@@ -1,14 +1,17 @@
 /**
  * assets/js/beta/labs_extra.js
- * Heredogramas SVG (AD, AR, XR, XD), Cariótipo (Classificação de Denver + Não-Disjunção)
- * e Gerador de Questões do Modo Desafio multi-categoria.
+ * Módulos completos em 3 camadas:
+ * - Heredogramas SVG (4 padrões, legenda, diagnóstico interativo, probabilidade condicional)
+ * - Cariótipo Denver (braços p/q, centrômero, bandas G, 8 condições incl. 5p-, Meiose I/II Materna/Paterna)
+ * - Matriz de 64 Códons
+ * - Modo Desafio (Geradores dinâmicos infinitos + Sobrevivência + Estatísticas)
  */
 
 export const PEDIGREE_PATTERNS = {
   AD: {
     name: 'Autossômica Dominante',
     desc: 'Manifesta-se em todas as gerações (transmissão vertical). Afetados têm ao menos um progenitor afetado; ambos os sexos são igualmente atingidos.',
-    recurrence: '50% de chance para cada filho de casal afetado heterozigoto (Aa × aa).',
+    recurrence: '50% de chance para cada filho de casal afetado heterozigoto (Aa × aa). Probabilidade condicional de indivíduo não afetado ser portador: 0%.',
     affected: new Set(['I-1', 'II-1', 'II-3', 'III-1']),
     carriers: new Set(),
     genotypes: {
@@ -20,13 +23,13 @@ export const PEDIGREE_PATTERNS = {
   AR: {
     name: 'Autossômica Recessiva',
     desc: 'Pode saltar gerações. Pais fenotipicamente normais e portadores (Aa × Aa) podem ter filhos afetados (aa) de ambos os sexos (25%).',
-    recurrence: '25% afetado (aa), 50% portador (Aa), 25% normal (AA) em casal Aa × Aa.',
+    recurrence: '25% afetado (aa) em casal Aa × Aa. Probabilidade condicional (Bayes): um irmão não afetado de afetado (II-1) tem 2/3 (66,7%) de chance de ser portador (Aa).',
     affected: new Set(['II-2', 'III-2']),
     carriers: new Set(['I-1', 'I-2', 'II-3', 'II-4']),
     genotypes: {
       'I-1': 'Aa', 'I-2': 'Aa',
-      'II-1': 'AA', 'II-2': 'aa', 'II-3': 'Aa', 'II-4': 'Aa',
-      'III-1': 'AA', 'III-2': 'aa', 'III-3': 'Aa', 'III-4': 'Aa'
+      'II-1': 'AA/Aa', 'II-2': 'aa', 'II-3': 'Aa', 'II-4': 'Aa',
+      'III-1': 'AA/Aa', 'III-2': 'aa', 'III-3': 'AA/Aa', 'III-4': 'AA/Aa'
     }
   },
   XR: {
@@ -76,15 +79,15 @@ export function renderPedigreeSvg(patternKey, options = {}) {
   ];
 
   const lines = [
-    [198, 44, 302, 44],   // I-1 — I-2
-    [250, 44, 250, 92],   // descida I
-    [100, 92, 290, 92],   // barra II
+    [198, 44, 302, 44],
+    [250, 44, 250, 92],
+    [100, 92, 290, 92],
     [100, 92, 100, 118],
     [190, 92, 190, 118],
     [290, 92, 290, 118],
-    [308, 136, 382, 136], // II-3 — II-4
-    [345, 136, 345, 184], // descida II
-    [220, 184, 460, 184], // barra III
+    [308, 136, 382, 136],
+    [345, 136, 345, 184],
+    [220, 184, 460, 184],
     [220, 184, 220, 210],
     [300, 184, 300, 210],
     [380, 184, 380, 210],
@@ -145,26 +148,39 @@ export function renderPedigreeSvg(patternKey, options = {}) {
 }
 
 export const KARYOTYPE_CONDITIONS = {
-  normal_m: { name: 'Normal Masculino', iscn: '46, XY', extra: null, sex: ['X', 'Y'], desc: 'Cariótipo euploide masculino padrão com 22 pares de autossomos e par sexual XY.' },
-  normal_f: { name: 'Normal Feminino', iscn: '46, XX', extra: null, sex: ['X', 'X'], desc: 'Cariótipo euploide feminino padrão com 22 pares de autossomos e par sexual XX.' },
-  down: { name: 'Síndrome de Down', iscn: '47, XX/XY, +21', extra: 21, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 21 (Grupo G), geralmente decorrente de não-disjunção na Meiose I materna.' },
-  edwards: { name: 'Síndrome de Edwards', iscn: '47, XX/XY, +18', extra: 18, sex: ['X', 'X'], desc: 'Trissomia do cromossomo 18 (Grupo E), associada a alterações cardíacas e neuromotoras severas.' },
-  patau: { name: 'Síndrome de Patau', iscn: '47, XX/XY, +13', extra: 13, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 13 (Grupo D), causada por não-disjunção meiótica.' },
-  turner: { name: 'Síndrome de Turner', iscn: '45, X', extra: null, sex: ['X'], desc: 'Monossomia do cromossomo X (única monossomia viável na espécie humana).' },
-  klinefelter: { name: 'Síndrome de Klinefelter', iscn: '47, XXY', extra: null, sex: ['X', 'X', 'Y'], desc: 'Trissomia sexual XXY resultante de não-disjunção em gametas paternos ou maternos.' }
+  normal_m: { name: 'Normal Masculino', iscn: '46, XY', extra: null, delPair: null, sex: ['X', 'Y'], desc: 'Cariótipo euploide masculino padrão com 22 pares de autossomos e par sexual XY.' },
+  normal_f: { name: 'Normal Feminino', iscn: '46, XX', extra: null, delPair: null, sex: ['X', 'X'], desc: 'Cariótipo euploide feminino padrão com 22 pares de autossomos e par sexual XX.' },
+  down: { name: 'Síndrome de Down', iscn: '47, XX/XY, +21', extra: 21, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 21 (Grupo G, acrocêntrico), geralmente decorrente de não-disjunção na Meiose I materna.' },
+  edwards: { name: 'Síndrome de Edwards', iscn: '47, XX/XY, +18', extra: 18, delPair: null, sex: ['X', 'X'], desc: 'Trissomia do cromossomo 18 (Grupo E, submetacêntrico), associada a alterações cardíacas e neuromotoras severas.' },
+  patau: { name: 'Síndrome de Patau', iscn: '47, XX/XY, +13', extra: 13, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 13 (Grupo D, acrocêntrico), causada por não-disjunção meiótica.' },
+  turner: { name: 'Síndrome de Turner', iscn: '45, X', extra: null, delPair: null, sex: ['X'], desc: 'Monossomia do cromossomo X (única monossomia viável na espécie humana).' },
+  klinefelter: { name: 'Síndrome de Klinefelter', iscn: '47, XXY', extra: null, delPair: null, sex: ['X', 'X', 'Y'], desc: 'Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).' },
+  criduchat: { name: 'Síndrome de Cri-du-Chat', iscn: '46, XX, del(5p)', extra: null, delPair: 5, sex: ['X', 'X'], desc: 'Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).' }
 };
 
 export const DENVER_GROUPS = [
-  { group: 'A', pairs: [1, 2, 3], h: 52 },
-  { group: 'B', pairs: [4, 5], h: 46 },
-  { group: 'C', pairs: [6, 7, 8, 9, 10, 11, 12], h: 38 },
-  { group: 'D', pairs: [13, 14, 15], h: 32 },
-  { group: 'E', pairs: [16, 17, 18], h: 27 },
-  { group: 'F', pairs: [19, 20], h: 22 },
-  { group: 'G', pairs: [21, 22], h: 18 }
+  { group: 'A', pairs: [1, 2, 3], h: 54, morph: 'Metacêntrico', pRatio: 0.48 },
+  { group: 'B', pairs: [4, 5], h: 48, morph: 'Submetacêntrico', pRatio: 0.30 },
+  { group: 'C', pairs: [6, 7, 8, 9, 10, 11, 12], h: 40, morph: 'Submetacêntrico', pRatio: 0.34 },
+  { group: 'D', pairs: [13, 14, 15], h: 34, morph: 'Acrocêntrico', pRatio: 0.14 },
+  { group: 'E', pairs: [16, 17, 18], h: 29, morph: 'Submetacêntrico', pRatio: 0.32 },
+  { group: 'F', pairs: [19, 20], h: 24, morph: 'Metacêntrico', pRatio: 0.46 },
+  { group: 'G', pairs: [21, 22], h: 20, morph: 'Acrocêntrico', pRatio: 0.16 }
 ];
 
-export function simulateNondisjunction(phase = 'meiosis1') {
+export function simulateNondisjunction(phase = 'meiosis1', origin = 'maternal') {
+  if (origin === 'paternal') {
+    if (phase === 'meiosis1') {
+      return {
+        gametes: ['XY (n+1)', 'XY (n+1)', '0 (n-1)', '0 (n-1)'],
+        zygotes: '50% Klinefelter (47, XXY) · 50% Turner (45, X) · 0% Normais'
+      };
+    }
+    return {
+      gametes: ['X (n)', 'Y (n)', 'XX ou YY (n+1)', '0 (n-1)'],
+      zygotes: '50% Normais (XX/XY) · 25% Triplo X ou XYY · 25% Turner (45, X)'
+    };
+  }
   if (phase === 'meiosis1') {
     return {
       gametes: ['n + 1 (Dissômico)', 'n + 1 (Dissômico)', 'n - 1 (Nulissômico)', 'n - 1 (Nulissômico)'],
@@ -177,6 +193,17 @@ export function simulateNondisjunction(phase = 'meiosis1') {
   };
 }
 
+export const CODON_64 = {
+  UUU:'Phe', UUC:'Phe', UUA:'Leu', UUG:'Leu', CUU:'Leu', CUC:'Leu', CUA:'Leu', CUG:'Leu',
+  AUU:'Ile', AUC:'Ile', AUA:'Ile', AUG:'Met*', GUU:'Val', GUC:'Val', GUA:'Val', GUG:'Val',
+  UCU:'Ser', UCC:'Ser', UCA:'Ser', UCG:'Ser', CCU:'Pro', CCC:'Pro', CCA:'Pro', CCG:'Pro',
+  ACU:'Thr', ACC:'Thr', ACA:'Thr', ACG:'Thr', GCU:'Ala', GCC:'Ala', GCA:'Ala', GCG:'Ala',
+  UAU:'Tyr', UAC:'Tyr', UAA:'STOP', UAG:'STOP', CAU:'His', CAC:'His', CAA:'Gln', CAG:'Gln',
+  AAU:'Asn', AAC:'Asn', AAA:'Lys', AAG:'Lys', GAU:'Asp', GAC:'Asp', GAA:'Glu', GAG:'Glu',
+  UGU:'Cys', UGC:'Cys', UGA:'STOP', UGG:'Trp', CGU:'Arg', CGC:'Arg', CGA:'Arg', CGG:'Arg',
+  AGU:'Ser', AGC:'Ser', AGA:'Arg', AGG:'Arg', GGU:'Gly', GGC:'Gly', GGA:'Gly', GGG:'Gly'
+};
+
 export const QUIZ_BANK = [
   { cat: 'molecular', q: 'Um códon UAG surgiu no meio do éxon 2 do gene HBB. Qual o tipo de mutação?', opts: ['Silenciosa', 'Missense', 'Nonsense', 'Stoploss'], ans: 2 },
   { cat: 'molecular', q: 'Na fita molde de DNA 3\'-TAC-5\', qual é o RNAm transcrito e o aminoácido?', opts: ['5\'-AUG-3\' → Metionina', '5\'-UAC-3\' → Tirosina', '5\'-GUA-3\' → Valina', '5\'-CAU-3\' → Histidina'], ans: 0 },
@@ -186,3 +213,46 @@ export const QUIZ_BANK = [
   { cat: 'popgen', q: 'Em equilíbrio de Hardy-Weinberg, se q = 0,3, qual a frequência esperada de heterozigotos (2pq)?', opts: ['0,09', '0,21', '0,42', '0,49'], ans: 2 },
   { cat: 'karyotype', q: 'Qual a notação ISCN correta para uma mulher com Síndrome de Turner?', opts: ['47, XX, +21', '45, X', '47, XXY', '46, XY'], ans: 1 }
 ];
+
+export function generateDynamicQuestion(cat = 'all') {
+  const cats = ['molecular', 'popgen'];
+  const chosen = cat === 'all' ? cats[Math.floor(Math.random() * cats.length)] : cat;
+
+  if (chosen === 'molecular') {
+    const keys = Object.keys(CODON_64);
+    const codon = keys[Math.floor(Math.random() * keys.length)];
+    const ansAa = CODON_64[codon];
+    const pool = [...new Set(Object.values(CODON_64))].filter(x => x !== ansAa);
+    const distractors = [];
+    while (distractors.length < 3) {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (!distractors.includes(pick)) distractors.push(pick);
+    }
+    const opts = [ansAa, ...distractors].sort(() => Math.random() - 0.5);
+    return {
+      cat: 'molecular',
+      q: `[Gerada] Qual aminoácido (ou sinal) corresponde ao códon de RNAm 5'-${codon}-3'?`,
+      opts,
+      ans: opts.indexOf(ansAa)
+    };
+  }
+
+  if (chosen === 'popgen') {
+    const q = Number((0.1 + Math.floor(Math.random() * 4) * 0.1).toFixed(1));
+    const p = Number((1 - q).toFixed(1));
+    const het = Number((2 * p * q).toFixed(2));
+    const opts = [het.toFixed(2), (p * p).toFixed(2), (q * q).toFixed(2), (p * q).toFixed(2)]
+      .filter((v, i, a) => a.indexOf(v) === i);
+    while (opts.length < 4) opts.push((Math.random() * 0.5).toFixed(2));
+    const sorted = opts.sort(() => Math.random() - 0.5);
+    return {
+      cat: 'popgen',
+      q: `[Gerada] Em equilíbrio de Hardy-Weinberg com q = ${q}, qual a frequência esperada de heterozigotos (2pq)?`,
+      opts: sorted,
+      ans: sorted.indexOf(het.toFixed(2))
+    };
+  }
+
+  const filtered = cat === 'all' ? QUIZ_BANK : QUIZ_BANK.filter(x => x.cat === cat);
+  return filtered[Math.floor(Math.random() * filtered.length)] || QUIZ_BANK[0];
+}

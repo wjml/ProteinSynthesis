@@ -73,7 +73,8 @@
       <div class="atlas-grid">
         <article class="atlas-article">
           <div class="mendel-mode-tabs" id="atlas-chapter-tabs" style="margin-bottom:14px;">
-            <button type="button" class="beta-btn-mini active" data-atlas-ch="diseases">Cap. 4 · Doença Falciforme</button>
+            <button type="button" class="beta-btn-mini active" data-atlas-ch="diseases">Cap. 4 · Doença
+              Falciforme</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="dna">Cap. 1 · DNA &amp; Chargaff</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="rna">Cap. 2 · RNA &amp; Splicing</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="codons">Cap. 3 · Código Genético</button>
@@ -81,96 +82,109 @@
 
           <div id="atlas-ch-diseases" class="atlas-chapter">
           <div class="atlas-kicker">Capítulo Interativo · Patologia Molecular</div>
-          <h1>Doença Falciforme: quando uma única base altera toda a fisiologia</h1>
+          <h1>Como uma única mutação altera a proteína e a fisiologia</h1>
           <p class="atlas-lead">
-            Diferente de textos estáticos, este artigo embute experimentos vivos em três camadas de profundidade.
-            Altere a camada no topo para revelar detalhes de polaridade, leitura de ribossomo e impacto hidrofóbico.
+            Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 camadas.
           </p>
 
           <div class="inline-experiment-card">
             <div class="inline-exp-header">
               <div>
-                <strong><i class="fas fa-vial"></i> Experimento Embutido · Códon 6 do Gene <em>HBB</em></strong>
-                <span class="layer-chip" data-visible-layers="intermediate advanced">Transversão c.20A&gt;T</span>
+                <strong><i class="fas fa-vial"></i> Experimento Embutido</strong>
+                <select id="atlas-disease-select" class="beta-btn-mini" style="margin-left:8px;">
+                  <option value="sickle">Anemia Falciforme (HBB · Glu6Val)</option>
+                  <option value="thalassemia">Beta-Talassemia (Stop Prematuro)</option>
+                  <option value="cftr">Fibrose Cística (CFTR · ΔF508)</option>
+                </select>
               </div>
-              <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo HBB">
-                <button type="button" class="inline-allele-btn active" data-allele="wt">GAG (Normal · HbA)</button>
-                <button type="button" class="inline-allele-btn" data-allele="mut">GTG (Mutante · HbS)</button>
+
+              <div class="inline-exp-body">
+                <div class="inline-metric">
+                  <span class="metric-caption">DNA Molde → RNAm</span>
+                  <div class="mono inline-codon" id="atlas-inline-codon">3'-CTC-5' → 5'-GAG-3'</div>
+                </div>
+                <div class="inline-metric">
+                  <span class="metric-caption">Aminoácido Traduzido</span>
+                  <div class="inline-aa" id="atlas-inline-aa">Ácido Glutâmico (Glu · Polar Ácido)</div>
+                </div>
+                <div class="inline-metric" data-visible-layers="intermediate advanced">
+                  <span class="metric-caption">Fenótipo Eritrocitário</span>
+                  <div class="inline-pheno" id="atlas-inline-pheno">Hemácia bicôncava flexível (Normal)</div>
+                </div>
+              </div>
+
+              <div class="inline-advanced-note" data-visible-layers="advanced">
+                <strong>Nível Avançado (Kyte-Doolittle &amp; Estrutura):</strong>
+                <span id="atlas-inline-adv">
+                  Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.
+                </span>
+              </div>
+
+              <div class="inline-exp-footer">
+                <button type="button" class="beta-btn-secondary" id="atlas-send-to-bench">
+                  <i class="fas fa-external-link-alt"></i> Abrir sequência completa na Bancada
+                </button>
               </div>
             </div>
 
-            <div class="inline-exp-body">
-              <div class="inline-metric">
-                <span class="metric-caption">DNA Molde → RNAm</span>
-                <div class="mono inline-codon" id="atlas-inline-codon">3'-CTC-5' → 5'-GAG-3'</div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card">
+                <h3>Camada Básica: Fluxo DNA → Proteína</h3>
+                <p>A RNA polimerase lê a fita molde 3'→5' e sintetiza RNAm 5'→3', agrupado em trincas (códons).</p>
               </div>
-              <div class="inline-metric">
-                <span class="metric-caption">Aminoácido Traduzido</span>
-                <div class="inline-aa" id="atlas-inline-aa">Ácido Glutâmico (Glu · Polar Ácido)</div>
+              <div class="concept-card" data-visible-layers="intermediate advanced">
+                <h3>Camada Intermediária: Splicing &amp; Anticódons</h3>
+                <p>Em eucariotos, íntrons são removidos antes da tradução, onde o tRNA pareia anticódons complementares
+                  ao
+                  RNAm.</p>
               </div>
-              <div class="inline-metric" data-visible-layers="intermediate advanced">
-                <span class="metric-caption">Fenótipo Eritrocitário</span>
-                <div class="inline-pheno" id="atlas-inline-pheno">Hemácia bicôncava flexível (Normal)</div>
+              <div class="concept-card" data-visible-layers="advanced">
+                <h3>Camada Avançada: Propriedades Físico-Químicas</h3>
+                <p>O dobramento proteico depende da distribuição de carga líquida (pH 7.4), ponto isoelétrico (pI) e
+                  índice GRAVY.</p>
               </div>
             </div>
-
-            <div class="inline-advanced-note" data-visible-layers="advanced">
-              <strong>Nível Avançado (Kyte-Doolittle &amp; Estrutura):</strong>
-              <span id="atlas-inline-adv">
-                Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.
-              </span>
-            </div>
-
-            <div class="inline-exp-footer">
-              <button type="button" class="beta-btn-secondary" id="atlas-send-to-bench">
-                <i class="fas fa-external-link-alt"></i> Abrir sequência completa na Bancada
-              </button>
-            </div>
-          </div>
-
-          <div class="atlas-concepts-grid">
-            <div class="concept-card">
-              <h3>Camada Básica: Fluxo DNA → Proteína</h3>
-              <p>A RNA polimerase lê a fita molde 3'→5' e sintetiza RNAm 5'→3', agrupado em trincas (códons).</p>
-            </div>
-            <div class="concept-card" data-visible-layers="intermediate advanced">
-              <h3>Camada Intermediária: Splicing &amp; Anticódons</h3>
-              <p>Em eucariotos, íntrons são removidos antes da tradução, onde o tRNA pareia anticódons complementares ao
-                RNAm.</p>
-            </div>
-            <div class="concept-card" data-visible-layers="advanced">
-              <h3>Camada Avançada: Propriedades Físico-Químicas</h3>
-              <p>O dobramento proteico depende da distribuição de carga líquida (pH 7.4), ponto isoelétrico (pI) e
-                índice GRAVY.</p>
-            </div>
-          </div>
           </div><!-- /#atlas-ch-diseases -->
 
           <div id="atlas-ch-dna" class="atlas-chapter" hidden>
             <div class="atlas-kicker">Capítulo 1 · Estrutura do DNA &amp; Regra de Chargaff</div>
-            <h1>Antiparalelismo e Proporções de Bases</h1>
-            <p class="atlas-lead">Na dupla-hélice, Adenina pareia com Timina (2 pontes de H) e Guanina com Citosina (3 pontes de H). Ajuste %A abaixo para calcular todas as frações:</p>
+            <h1>Antiparalelismo, Replicação e Proporções de Bases</h1>
+            <p class="atlas-lead">Na dupla-hélice, Adenina pareia com Timina (2 pontes de H) e Guanina com Citosina (3
+              pontes de H). Ajuste %A abaixo para calcular todas as frações:</p>
             <div class="inline-experiment-card">
-              <label>Porcentagem de Adenina (%A): <input type="range" id="chargaff-a" min="5" max="45" value="28"> <strong class="mono" id="chargaff-a-val">28%</strong></label>
+              <label>Porcentagem de Adenina (%A): <input type="range" id="chargaff-a" min="5" max="45" value="28">
+                <strong class="mono" id="chargaff-a-val">28%</strong></label>
               <div id="chargaff-output" class="biochem-metrics"></div>
+            </div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card"><h3>Básica: Fita Dupla</h3><p>Duas cadeias polinucleotídicas complementares (A=T, C≡G) unidas por pontes de hidrogênio.</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Antiparalelismo</h3><p>Uma fita corre 3'→5' e a complementar corre 5'→3', estabilizadas pelo esqueleto açúcar-fosfato.</p></div>
+              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Garfo de Replicação</h3><p>Helicase abre a hélice; DNA Pol III sintetiza a fita líder contínua e a fita tardia em fragmentos de Okazaki unidos pela DNA Ligase.</p></div>
             </div>
           </div>
 
           <div id="atlas-ch-rna" class="atlas-chapter" hidden>
             <div class="atlas-kicker">Capítulo 2 · Transcrição &amp; Processamento do RNA</div>
             <h1>Do Pré-RNAm ao RNAm Maduro</h1>
-            <p class="atlas-lead">Em eucariotos, o transcrito primário passa por cap 5', cauda poli-A e remoção de íntrons (splicing).</p>
+            <p class="atlas-lead">Em eucariotos, o transcrito primário passa por cap 5', cauda poli-A e remoção de
+              íntrons (splicing).</p>
             <div class="inline-experiment-card">
-              <label class="wt-compare-toggle"><input type="checkbox" id="atlas-splicing-toggle" checked> <span>Aplicar Splicing (remover íntrons)</span></label>
+              <label class="wt-compare-toggle"><input type="checkbox" id="atlas-splicing-toggle" checked> <span>Aplicar
+                  Splicing (remover íntrons)</span></label>
               <div id="atlas-splicing-view" class="mono" style="margin-top:10px; font-size:0.95rem;"></div>
+            </div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card"><h3>Básica: RNA Mensageiro</h3><p>Carrega a cópia codificante do DNA até o ribossomo substituindo Timina (T) por Uracila (U).</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: tRNA &amp; rRNA</h3><p>tRNA transporta aminoácidos específicos via anticódon; rRNA compõe a subunidade catalítica do ribossomo.</p></div>
+              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Splicing Alternativo &amp; ncRNAs</h3><p>O spliceossomo (snRNAs) permite que um mesmo gene gere múltiplas isoformas proteicas; miRNAs regulam a tradução.</p></div>
             </div>
           </div>
 
           <div id="atlas-ch-codons" class="atlas-chapter" hidden>
             <div class="atlas-kicker">Capítulo 3 · Código Genético Degenerado</div>
-            <h1>Explorador Rápido de Códons</h1>
-            <p class="atlas-lead">61 códons codificam 20 aminoácidos e 3 sinalizam parada (UAA, UAG, UGA). Clique em um códon para testá-lo na Bancada:</p>
-            <div id="atlas-codon-quickgrid" class="classic-shortcuts"></div>
+            <h1>Matriz Completa de 64 Códons</h1>
+            <p class="atlas-lead">61 códons codificam 20 aminoácidos e 3 sinalizam parada (UAA, UAG, UGA). Clique em qualquer códon para enviá-lo à Bancada Molecular:</p>
+            <div id="atlas-codon-quickgrid" class="codon-64-grid mono"></div>
           </div>
         </article>
 
@@ -228,7 +242,8 @@
 
           <div class="beta-card">
             <div class="card-kicker">Atalho de Versão</div>
-            <p class="muted-text">Todos os setores principais já estão disponíveis nativamente aqui. Você pode alternar para a versão clássica no topo a qualquer momento.</p>
+            <p class="muted-text">Todos os setores principais já estão disponíveis nativamente aqui. Você pode alternar
+              para a versão clássica no topo a qualquer momento.</p>
           </div>
         </aside>
 
@@ -387,9 +402,11 @@
                 <h2>Editor Genômico CRISPR-Cas9</h2>
                 <span class="badge mono">PAM: 5'-NGG-3'</span>
               </div>
-              <p class="muted-text">Analisa a sequência ativa na Bancada Molecular para localizar sítios PAM, avaliar especificidade (GC / Pol III) e simular reparo por NHEJ ou HDR.</p>
+              <p class="muted-text">Analisa a sequência ativa na Bancada Molecular para localizar sítios PAM, avaliar
+                especificidade (GC / Pol III) e simular reparo por NHEJ ou HDR.</p>
               <div class="crispr-controls">
-                <button type="button" class="beta-btn-primary" id="crispr-scan-btn"><i class="fas fa-crosshairs"></i> Buscar Sítios PAM</button>
+                <button type="button" class="beta-btn-primary" id="crispr-scan-btn"><i class="fas fa-crosshairs"></i>
+                  Buscar Sítios PAM</button>
                 <div class="crispr-repair-mode" data-visible-layers="intermediate advanced">
                   <label><input type="radio" name="crispr-mode" value="nhej" checked> NHEJ (Indel)</label>
                   <label><input type="radio" name="crispr-mode" value="hdr"> HDR (Template)</label>
@@ -400,7 +417,8 @@
                 </label>
               </div>
               <div class="crispr-donor-row" data-visible-layers="intermediate advanced">
-                <input type="text" id="crispr-grna-filter" class="wb-dna-input mono" placeholder="Filtrar por sub-sequência do gRNA (opcional)..." data-visible-layers="advanced">
+                <input type="text" id="crispr-grna-filter" class="wb-dna-input mono"
+                  placeholder="Filtrar por sub-sequência do gRNA (opcional)..." data-visible-layers="advanced">
                 <input type="text" id="crispr-donor-input" class="wb-dna-input mono"
                   placeholder="Template doador HDR (ex.: GACTCCTCTG)...">
               </div>
@@ -421,9 +439,12 @@
                 <h2>Laboratório de Genética Mendeliana</h2>
                 <div class="mendel-mode-tabs" id="mendel-mode-tabs">
                   <button type="button" class="beta-btn-mini active" data-mendel-tab="mono">Monoíbrido (2×2)</button>
-                  <button type="button" class="beta-btn-mini" data-mendel-tab="di" data-visible-layers="intermediate advanced">Diíbrido (4×4)</button>
-                  <button type="button" class="beta-btn-mini" data-mendel-tab="abo" data-visible-layers="intermediate advanced">Sistema ABO</button>
-                  <button type="button" class="beta-btn-mini" data-mendel-tab="epistasis" data-visible-layers="advanced">Epistasia</button>
+                  <button type="button" class="beta-btn-mini" data-mendel-tab="di"
+                    data-visible-layers="intermediate advanced">Diíbrido (4×4)</button>
+                  <button type="button" class="beta-btn-mini" data-mendel-tab="abo"
+                    data-visible-layers="intermediate advanced">Sistema ABO</button>
+                  <button type="button" class="beta-btn-mini" data-mendel-tab="epistasis"
+                    data-visible-layers="advanced">Epistasia</button>
                 </div>
               </div>
 
@@ -543,10 +564,14 @@
                     <option value="q2">A partir de afetados (aa / q²)</option>
                   </select>
                 </label>
-                <label id="hw-p-wrap">p(A): <input type="number" id="hw-p" min="0" max="1" step="0.05" value="0.6"></label>
-                <label data-visible-layers="intermediate advanced">N total: <input type="number" id="hw-n" min="20" max="5000" value="200"></label>
-                <label data-visible-layers="intermediate advanced">Obs AA: <input type="number" id="hw-aa-dom" min="0" value="70"></label>
-                <label data-visible-layers="intermediate advanced">Obs Aa: <input type="number" id="hw-aa-het" min="0" value="95"></label>
+                <label id="hw-p-wrap">p(A): <input type="number" id="hw-p" min="0" max="1" step="0.05"
+                    value="0.6"></label>
+                <label data-visible-layers="intermediate advanced">N total: <input type="number" id="hw-n" min="20"
+                    max="5000" value="200"></label>
+                <label data-visible-layers="intermediate advanced">Obs AA: <input type="number" id="hw-aa-dom" min="0"
+                    value="70"></label>
+                <label data-visible-layers="intermediate advanced">Obs Aa: <input type="number" id="hw-aa-het" min="0"
+                    value="95"></label>
                 <label>Obs aa: <input type="number" id="hw-aa-rec" min="0" value="35"></label>
                 <button type="button" class="beta-btn-primary" id="hw-calc-btn">Calcular</button>
               </div>
@@ -554,7 +579,8 @@
               <div id="hw-bar-chart" class="hw-bar-chart" data-visible-layers="intermediate advanced"></div>
               <div class="hydropathy-box" data-visible-layers="advanced">
                 <div class="wb-section-head">
-                  <div class="strand-panel-title">DERIVA &amp; SELEÇÃO NATURAL (50 GERAÇÕES · 5 RÉPLICAS MONTE CARLO)</div>
+                  <div class="strand-panel-title">DERIVA &amp; SELEÇÃO NATURAL (50 GERAÇÕES · 5 RÉPLICAS MONTE CARLO)
+                  </div>
                   <button type="button" class="beta-btn-secondary" id="hw-drift-btn">Simular</button>
                 </div>
                 <div class="popgen-controls">
@@ -572,7 +598,8 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Laboratório de Heredogramas (3 Gerações)</h2>
-                <button type="button" class="beta-btn-secondary" id="pedigree-export-btn"><i class="fas fa-download"></i> Exportar SVG</button>
+                <button type="button" class="beta-btn-secondary" id="pedigree-export-btn"><i
+                    class="fas fa-download"></i> Exportar SVG</button>
               </div>
               <div class="mendel-controls">
                 <label>Padrão de Herança:
@@ -589,6 +616,17 @@
                 </label>
               </div>
               <div id="pedigree-svg-host" class="pedigree-svg-host"></div>
+              <div class="pedigree-legend mono" data-visible-layers="intermediate advanced">
+                <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span>
+              </div>
+              <div id="pedigree-guess-box" class="mendel-controls" hidden>
+                <span>Palpite diagnóstico:</span>
+                <button type="button" class="beta-btn-mini" data-guess="AD">AD</button>
+                <button type="button" class="beta-btn-mini" data-guess="AR">AR</button>
+                <button type="button" class="beta-btn-mini" data-guess="XR">XR</button>
+                <button type="button" class="beta-btn-mini" data-guess="XD">XD</button>
+                <span id="pedigree-guess-fb" class="mono"></span>
+              </div>
               <p id="pedigree-desc" class="muted-text"></p>
               <div id="pedigree-recurrence" class="mendel-summary" data-visible-layers="advanced"></div>
             </div>
@@ -611,6 +649,7 @@
                     <option value="patau">Síndrome de Patau (+13)</option>
                     <option value="turner">Síndrome de Turner (45, X)</option>
                     <option value="klinefelter">Síndrome de Klinefelter (47, XXY)</option>
+                    <option value="criduchat">Síndrome de Cri-du-Chat (46, XX, del(5p))</option>
                   </select>
                 </label>
               </div>
@@ -619,10 +658,16 @@
               <div class="hydropathy-box" data-visible-layers="advanced">
                 <div class="wb-section-head">
                   <div class="strand-panel-title">SIMULADOR DE NÃO-DISJUNÇÃO MEIÓTICA</div>
-                  <select id="karyo-meiosis-phase">
-                    <option value="meiosis1">Não-Disjunção na Meiose I</option>
-                    <option value="meiosis2">Não-Disjunção na Meiose II</option>
-                  </select>
+                  <div class="wb-compare-group">
+                    <select id="karyo-meiosis-origin">
+                      <option value="maternal">Origem Materna (Ovogênese)</option>
+                      <option value="paternal">Origem Paterna (Espermatogênese)</option>
+                    </select>
+                    <select id="karyo-meiosis-phase">
+                      <option value="meiosis1">Não-Disjunção na Meiose I</option>
+                      <option value="meiosis2">Não-Disjunção na Meiose II</option>
+                    </select>
+                  </div>
                 </div>
                 <div id="karyo-meiosis-out" class="mendel-summary mono"></div>
               </div>
@@ -681,9 +726,19 @@
           <div class="card-kicker">Modo Desafio Multi-Categoria</div>
           <div class="wb-section-head">
             <h2>Quiz Científico Interativo</h2>
-            <span class="badge mono" id="quiz-score-badge">Acertos: 0 / 0</span>
+            <div class="wb-compare-group">
+              <span class="badge mono" id="quiz-lives-badge" hidden>♥♥♥</span>
+              <span class="badge mono" id="quiz-score-badge">Acertos: 0 / 0</span>
+              <span class="badge mono" id="quiz-best-badge">Recorde: 0</span>
+            </div>
           </div>
           <div class="mendel-controls">
+            <label>Modo:
+              <select id="beta-quiz-mode">
+                <option value="practice">Prática (Livre)</option>
+                <option value="survival">Sobrevivência (3 Vidas)</option>
+              </select>
+            </label>
             <label>Eixo Temático:
               <select id="beta-quiz-cat">
                 <option value="all">Todas as Categorias</option>
@@ -699,6 +754,7 @@
           <p class="muted-text" id="eval-case-prompt"></p>
           <div class="eval-options" id="eval-options"></div>
           <div id="eval-feedback" class="eval-feedback" hidden></div>
+          <div id="quiz-axis-stats" class="quiz-axis-stats mono" data-visible-layers="intermediate advanced"></div>
         </div>
 
         <div class="beta-card">

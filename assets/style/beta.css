@@ -301,9 +301,14 @@ body.dark-theme .beta-btn-mini.active { color: #0d1117; }
 .karyo-denver-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 10px 0; }
 .karyo-pair { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.74rem; }
 .karyo-chroms { display: flex; align-items: flex-end; gap: 3px; min-height: 56px; }
-.chrom-bar { width: 8px; border-radius: 4px; background: var(--muted); }
-.chrom-bar.is-anomaly { background: var(--base-t); }
-.chrom-bar.is-sex { background: var(--base-u); }
+.chrom-bar { width: 9px; border-radius: 3px; background: linear-gradient(180deg, var(--muted) 0%, var(--muted) 40%, transparent 45%, var(--muted) 50%, var(--muted) 100%); position: relative; }
+.chrom-bar.is-anomaly { background: linear-gradient(180deg, var(--base-t) 0%, var(--base-t) 40%, transparent 45%, var(--base-t) 50%, var(--base-t) 100%); }
+.chrom-bar.is-sex { background: linear-gradient(180deg, var(--base-u) 0%, var(--base-u) 40%, transparent 45%, var(--base-u) 50%, var(--base-u) 100%); }
+.pedigree-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+.codon-64-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.codon-64-btn { padding: 6px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 0.75rem; cursor: pointer; text-align: center; }
+.codon-64-btn:hover { border-color: var(--accent); color: var(--accent); }
+.quiz-axis-stats { margin-top: 12px; font-size: 0.76rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; }
 .crispr-result-box { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
 .punnett-grid { display: grid; grid-template-columns: repeat(3, 88px); gap: 6px; margin: 12px 0; }
 .punnett-cell { padding: 12px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); text-align: center; font-family: var(--font-mono); font-weight: 700; }
