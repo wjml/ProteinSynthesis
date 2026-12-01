@@ -73,8 +73,7 @@
       <div class="atlas-grid">
         <article class="atlas-article">
           <div class="mendel-mode-tabs" id="atlas-chapter-tabs" style="margin-bottom:14px;">
-            <button type="button" class="beta-btn-mini active" data-atlas-ch="diseases">Cap. 4 · Doença
-              Falciforme</button>
+            <button type="button" class="beta-btn-mini active" data-atlas-ch="diseases">Cap. 4 · Doença Falciforme</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="dna">Cap. 1 · DNA &amp; Chargaff</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="rna">Cap. 2 · RNA &amp; Splicing</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="codons">Cap. 3 · Código Genético</button>
@@ -97,63 +96,65 @@
                   <option value="cftr">Fibrose Cística (CFTR · ΔF508)</option>
                 </select>
               </div>
-
-              <div class="inline-exp-body">
-                <div class="inline-metric">
-                  <span class="metric-caption">DNA Molde → RNAm</span>
-                  <div class="mono inline-codon" id="atlas-inline-codon">3'-CTC-5' → 5'-GAG-3'</div>
-                </div>
-                <div class="inline-metric">
-                  <span class="metric-caption">Aminoácido Traduzido</span>
-                  <div class="inline-aa" id="atlas-inline-aa">Ácido Glutâmico (Glu · Polar Ácido)</div>
-                </div>
-                <div class="inline-metric" data-visible-layers="intermediate advanced">
-                  <span class="metric-caption">Fenótipo Eritrocitário</span>
-                  <div class="inline-pheno" id="atlas-inline-pheno">Hemácia bicôncava flexível (Normal)</div>
-                </div>
-              </div>
-
-              <div class="inline-advanced-note" data-visible-layers="advanced">
-                <strong>Nível Avançado (Kyte-Doolittle &amp; Estrutura):</strong>
-                <span id="atlas-inline-adv">
-                  Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.
-                </span>
-              </div>
-
-              <div class="inline-exp-footer">
-                <button type="button" class="beta-btn-secondary" id="atlas-send-to-bench">
-                  <i class="fas fa-external-link-alt"></i> Abrir sequência completa na Bancada
-                </button>
+              <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo HBB">
+                <button type="button" class="inline-allele-btn active" data-allele="wt">GAG (Normal · HbA)</button>
+                <button type="button" class="inline-allele-btn" data-allele="mut">GTG (Mutante · HbS)</button>
               </div>
             </div>
 
-            <div class="atlas-concepts-grid">
-              <div class="concept-card">
-                <h3>Camada Básica: Fluxo DNA → Proteína</h3>
-                <p>A RNA polimerase lê a fita molde 3'→5' e sintetiza RNAm 5'→3', agrupado em trincas (códons).</p>
+            <div class="inline-exp-body">
+              <div class="inline-metric">
+                <span class="metric-caption">DNA Molde → RNAm</span>
+                <div class="mono inline-codon" id="atlas-inline-codon">3'-CTC-5' → 5'-GAG-3'</div>
               </div>
-              <div class="concept-card" data-visible-layers="intermediate advanced">
-                <h3>Camada Intermediária: Splicing &amp; Anticódons</h3>
-                <p>Em eucariotos, íntrons são removidos antes da tradução, onde o tRNA pareia anticódons complementares
-                  ao
-                  RNAm.</p>
+              <div class="inline-metric">
+                <span class="metric-caption">Aminoácido Traduzido</span>
+                <div class="inline-aa" id="atlas-inline-aa">Ácido Glutâmico (Glu · Polar Ácido)</div>
               </div>
-              <div class="concept-card" data-visible-layers="advanced">
-                <h3>Camada Avançada: Propriedades Físico-Químicas</h3>
-                <p>O dobramento proteico depende da distribuição de carga líquida (pH 7.4), ponto isoelétrico (pI) e
-                  índice GRAVY.</p>
+              <div class="inline-metric" data-visible-layers="intermediate advanced">
+                <span class="metric-caption">Fenótipo Eritrocitário</span>
+                <div class="inline-pheno" id="atlas-inline-pheno">Hemácia bicôncava flexível (Normal)</div>
               </div>
             </div>
+
+            <div class="inline-advanced-note" data-visible-layers="advanced">
+              <strong>Nível Avançado (Kyte-Doolittle &amp; Estrutura):</strong>
+              <span id="atlas-inline-adv">
+                Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.
+              </span>
+            </div>
+
+            <div class="inline-exp-footer">
+              <button type="button" class="beta-btn-secondary" id="atlas-send-to-bench">
+                <i class="fas fa-external-link-alt"></i> Abrir sequência completa na Bancada
+              </button>
+            </div>
+          </div>
+
+          <div class="atlas-concepts-grid">
+            <div class="concept-card">
+              <h3>Camada Básica: Fluxo DNA → Proteína</h3>
+              <p>A RNA polimerase lê a fita molde 3'→5' e sintetiza RNAm 5'→3', agrupado em trincas (códons).</p>
+            </div>
+            <div class="concept-card" data-visible-layers="intermediate advanced">
+              <h3>Camada Intermediária: Splicing &amp; Anticódons</h3>
+              <p>Em eucariotos, íntrons são removidos antes da tradução, onde o tRNA pareia anticódons complementares ao
+                RNAm.</p>
+            </div>
+            <div class="concept-card" data-visible-layers="advanced">
+              <h3>Camada Avançada: Propriedades Físico-Químicas</h3>
+              <p>O dobramento proteico depende da distribuição de carga líquida (pH 7.4), ponto isoelétrico (pI) e
+                índice GRAVY.</p>
+            </div>
+          </div>
           </div><!-- /#atlas-ch-diseases -->
 
           <div id="atlas-ch-dna" class="atlas-chapter" hidden>
             <div class="atlas-kicker">Capítulo 1 · Estrutura do DNA &amp; Regra de Chargaff</div>
             <h1>Antiparalelismo, Replicação e Proporções de Bases</h1>
-            <p class="atlas-lead">Na dupla-hélice, Adenina pareia com Timina (2 pontes de H) e Guanina com Citosina (3
-              pontes de H). Ajuste %A abaixo para calcular todas as frações:</p>
+            <p class="atlas-lead">Na dupla-hélice, Adenina pareia com Timina (2 pontes de H) e Guanina com Citosina (3 pontes de H). Ajuste %A abaixo para calcular todas as frações:</p>
             <div class="inline-experiment-card">
-              <label>Porcentagem de Adenina (%A): <input type="range" id="chargaff-a" min="5" max="45" value="28">
-                <strong class="mono" id="chargaff-a-val">28%</strong></label>
+              <label>Porcentagem de Adenina (%A): <input type="range" id="chargaff-a" min="5" max="45" value="28"> <strong class="mono" id="chargaff-a-val">28%</strong></label>
               <div id="chargaff-output" class="biochem-metrics"></div>
             </div>
             <div class="atlas-concepts-grid">
@@ -166,11 +167,9 @@
           <div id="atlas-ch-rna" class="atlas-chapter" hidden>
             <div class="atlas-kicker">Capítulo 2 · Transcrição &amp; Processamento do RNA</div>
             <h1>Do Pré-RNAm ao RNAm Maduro</h1>
-            <p class="atlas-lead">Em eucariotos, o transcrito primário passa por cap 5', cauda poli-A e remoção de
-              íntrons (splicing).</p>
+            <p class="atlas-lead">Em eucariotos, o transcrito primário passa por cap 5', cauda poli-A e remoção de íntrons (splicing).</p>
             <div class="inline-experiment-card">
-              <label class="wt-compare-toggle"><input type="checkbox" id="atlas-splicing-toggle" checked> <span>Aplicar
-                  Splicing (remover íntrons)</span></label>
+              <label class="wt-compare-toggle"><input type="checkbox" id="atlas-splicing-toggle" checked> <span>Aplicar Splicing (remover íntrons)</span></label>
               <div id="atlas-splicing-view" class="mono" style="margin-top:10px; font-size:0.95rem;"></div>
             </div>
             <div class="atlas-concepts-grid">
@@ -242,8 +241,7 @@
 
           <div class="beta-card">
             <div class="card-kicker">Atalho de Versão</div>
-            <p class="muted-text">Todos os setores principais já estão disponíveis nativamente aqui. Você pode alternar
-              para a versão clássica no topo a qualquer momento.</p>
+            <p class="muted-text">Todos os setores principais já estão disponíveis nativamente aqui. Você pode alternar para a versão clássica no topo a qualquer momento.</p>
           </div>
         </aside>
 
@@ -598,8 +596,7 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Laboratório de Heredogramas (3 Gerações)</h2>
-                <button type="button" class="beta-btn-secondary" id="pedigree-export-btn"><i
-                    class="fas fa-download"></i> Exportar SVG</button>
+                <button type="button" class="beta-btn-secondary" id="pedigree-export-btn"><i class="fas fa-download"></i> Exportar SVG</button>
               </div>
               <div class="mendel-controls">
                 <label>Padrão de Herança:
