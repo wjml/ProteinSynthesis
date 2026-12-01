@@ -171,7 +171,7 @@ function renderMrnaTrack(container, dna, compDna, mrna, orfMeta = null, stopCodo
 }
 
 function renderHydropathyChart(profile, wildProfile = null, options = {}) {
-  const { leadPx = 0, isReverse = false, isSameAsWt = false, hasStop = false } = options;
+  const { leadPx = 0, isReverse = false, isSameAsWt = false, hasStop = false, minTotalW = 0 } = options;
   const host = $('wb-hydropathy-chart');
   const wtLegend = $('wb-hydro-legend-wt');
   if (wtLegend) {
@@ -192,7 +192,7 @@ function renderHydropathyChart(profile, wildProfile = null, options = {}) {
   const gap = 11;
   const stopExtra = hasStop ? 1 : 0;
   const maxLen = Math.max(orderedProfile.length + stopExtra, orderedWild ? orderedWild.length : 0);
-  const totalW = leadPx + maxLen * colW + Math.max(0, maxLen - 1) * gap;
+  const totalW = Math.max(minTotalW, leadPx + maxLen * colW + Math.max(0, maxLen - 1) * gap);
   const H = 130;
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
@@ -434,6 +434,11 @@ async function refreshWorkbench() {
 
   const pGrid = $('wb-protein-grid');
   pGrid.textContent = '';
+  const seqTrackWidth = cur.dna.length > 0 ? computePrefixPx(cur.dna.length - 1, cur.dna.length, orfMeta) + 26 : 0;
+  const diffTrackWidth = compareWt && wild && wild.dna.length > cur.dna.length
+    ? computePrefixPx(wild.dna.length - 1, wild.dna.length, orfMeta) + 26
+    : seqTrackWidth;
+  pGrid.style.minWidth = `${diffTrackWidth}px`;
   const activeProtein = (orfMeta && orfMeta.hasOrf) ? orfMeta.protein : (orfMeta && !orfMeta.hasOrf ? [] : cur.protein);
   const leadPx = (orfMeta && orfMeta.hasOrf) ? computePrefixPx(orfMeta.fwdStart, cur.dna.length, orfMeta) : 0;
   pGrid.style.paddingLeft = `${leadPx}px`;
@@ -492,6 +497,24 @@ async function refreshWorkbench() {
       stopCard.append(sAbbr, sName, sType);
       pGrid.appendChild(stopCard);
     }
+
+    // Espaço reservado para trinca incompleta (1 ou 2 bases ao final sem STOP) mantendo scrollWidth idêntico
+    const remBases = (!stopCodon && (!orfMeta || !orfMeta.isReverse))
+      ? (cur.dna.length - (orfMeta ? (orfMeta.offset || 0) : 0)) % 3
+      : 0;
+    if (remBases > 0 && (!orfMeta || orfMeta.hasOrf)) {
+      const remCard = document.createElement('div');
+      remCard.className = 'aa-card aa-incomplete';
+      const remW = remBases === 1 ? 26 : 55;
+      remCard.style.width = `${remW}px`;
+      remCard.style.flex = `0 0 ${remW}px`;
+      const remTxt = document.createElement('span');
+      remTxt.className = 'mono';
+      remTxt.style.fontSize = '0.72rem';
+      remTxt.textContent = `${remBases}nt`;
+      remCard.appendChild(remTxt);
+      pGrid.appendChild(remCard);
+    }
   }
 
   $('ins-length').textContent = `${cur.biochemistry.lengthAa} aa`;
@@ -511,7 +534,7 @@ async function refreshWorkbench() {
   renderHydropathyChart(
     activeHydro,
     compareWt && (!orfMeta || orfMeta.frame === '+1') && wild ? wild.biochemistry.hydropathyProfile : null,
-    { leadPx, isReverse: Boolean(orfMeta && orfMeta.isReverse), isSameAsWt: Boolean(wild && wild.dna === cur.dna), hasStop: hasStopInActive }
+    { leadPx, isReverse: Boolean(orfMeta && orfMeta.isReverse), isSameAsWt: Boolean(wild && wild.dna === cur.dna), hasStop: hasStopInActive, minTotalW: diffTrackWidth }
   );
 
   const orfList = $('wb-orf-list');
