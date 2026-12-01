@@ -586,24 +586,24 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 /* Topo (DNA Molde 3'->5'): encaixe apontando para baixo */
 .nt-top.nt-C { clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%); padding-bottom: 4px; }
 .nt-top.nt-G { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); padding-bottom: 4px; }
-.nt-top.nt-A { border-radius: 3px 3px 11px 11px; padding-bottom: 3px; }
+.nt-top.nt-A { border-radius: 3px 3px 13px 13px / 3px 3px 7.5px 7.5px; padding-bottom: 3px; }
 .nt-top.nt-T {
-  border-radius: 3px 3px 3px 3px;
+  border-radius: 3px 3px 0 0;
   padding-bottom: 5px;
-  -webkit-mask-image: radial-gradient(ellipse 10.5px 7.5px at 50% 100%, transparent 9.5px, black 10.3px);
-  mask-image: radial-gradient(ellipse 10.5px 7.5px at 50% 100%, transparent 9.5px, black 10.3px);
+  -webkit-mask-image: radial-gradient(ellipse 13px 7.5px at 50% 100%, transparent 97%, black 100%);
+  mask-image: radial-gradient(ellipse 13px 7.5px at 50% 100%, transparent 97%, black 100%);
 }
 
 /* Base inferior (DNA Complementar / RNAm): encaixe apontando para cima */
 .nt-bottom.nt-C { clip-path: polygon(0 24%, 50% 0, 100% 24%, 100% 100%, 0 100%); padding-top: 4px; }
 .nt-bottom.nt-G { clip-path: polygon(0 0, 50% 24%, 100% 0, 100% 100%, 0 100%); padding-top: 4px; }
-.nt-bottom.nt-A { border-radius: 11px 11px 3px 3px; padding-top: 3px; }
+.nt-bottom.nt-A { border-radius: 13px 13px 3px 3px / 7.5px 7.5px 3px 3px; padding-top: 3px; }
 .nt-bottom.nt-T,
 .nt-bottom.nt-U {
-  border-radius: 3px 3px 3px 3px;
+  border-radius: 0 0 3px 3px;
   padding-top: 5px;
-  -webkit-mask-image: radial-gradient(ellipse 10.5px 7.5px at 50% 0%, transparent 9.5px, black 10.3px);
-  mask-image: radial-gradient(ellipse 10.5px 7.5px at 50% 0%, transparent 9.5px, black 10.3px);
+  -webkit-mask-image: radial-gradient(ellipse 13px 7.5px at 50% 0%, transparent 97%, black 100%);
+  mask-image: radial-gradient(ellipse 13px 7.5px at 50% 0%, transparent 97%, black 100%);
 }
 
 .nt-shape.nt-mut { filter: brightness(1.08); }
