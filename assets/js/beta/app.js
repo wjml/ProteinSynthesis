@@ -9,6 +9,7 @@ import { findPamTargets, simulateCrisprRepair, computePunnett, computeDihybrid, 
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64, QUIZ_BANK, generateDynamicQuestion } from './labs_extra.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
 import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel } from './visuals_atlas.js';
+import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotypeBars, renderDriftSvg } from './visuals_labs.js';
 
 const LAYER_GUIDES = {
   basic: 'Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
@@ -851,6 +852,16 @@ async function init() {
   $('docente-print-btn').addEventListener('click', () => window.print());
   $('docente-export-md').addEventListener('click', exportMarkdownReport);
 
+  const urlSeq = new URLSearchParams(window.location.search).get('seq');
+  if (urlSeq) {
+    const cleanUrlSeq = urlSeq.toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+    if (cleanUrlSeq) {
+      $('wb-dna-input').value = cleanUrlSeq;
+      state.wildDna = cleanUrlSeq;
+      state.customTitle = 'Sequência via Link (?seq=)';
+    }
+  }
+
   await Promise.all([refreshWorkbench(), renderSnapshots(), renderNotebook()]);
   generateDocenteList();
 
@@ -868,6 +879,13 @@ async function init() {
 
   // CRISPR-Cas9
   let lastCrisprEdited = '';
+  const selectCrisprTarget = (dna, target) => {
+    const mode = document.querySelector('input[name="crispr-mode"]:checked')?.value || 'nhej';
+    lastCrisprEdited = simulateCrisprRepair(dna, target.cutPos, mode, $('crispr-donor-input')?.value || '');
+    renderCrisprMap($('crispr-map-svg'), dna, target);
+    $('crispr-result-box').hidden = false;
+    $('crispr-diff-preview').textContent = `- Original (${dna.length} nt): ${dna}\n+ Editado  (${lastCrisprEdited.length} nt): ${lastCrisprEdited}`;
+  };
   if ($('crispr-scan-btn')) {
     $('crispr-scan-btn').addEventListener('click', () => {
       const dna = $('wb-dna-input').value;
@@ -877,9 +895,11 @@ async function init() {
       listEl.textContent = '';
       const targets = findPamTargets(dna, { includeNag, grnaFilter });
       if (!targets.length) {
+        renderCrisprMap($('crispr-map-svg'), dna, null);
         listEl.textContent = 'Nenhum sítio PAM encontrado com os filtros atuais (exige ≥20 nt a montante).';
         return;
       }
+      selectCrisprTarget(dna, targets[0]);
       targets.forEach((t, idx) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -889,10 +909,7 @@ async function init() {
         b.addEventListener('click', () => {
           listEl.querySelectorAll('.orf-item').forEach(el => el.classList.remove('active'));
           b.classList.add('active');
-          const mode = document.querySelector('input[name="crispr-mode"]:checked')?.value || 'nhej';
-          lastCrisprEdited = simulateCrisprRepair(dna, t.cutPos, mode, $('crispr-donor-input')?.value || '');
-          $('crispr-result-box').hidden = false;
-          $('crispr-diff-preview').textContent = `- Original (${dna.length} nt): ${dna}\n+ Editado  (${lastCrisprEdited.length} nt): ${lastCrisprEdited}`;
+          selectCrisprTarget(dna, t);
         });
         listEl.appendChild(b);
       });
@@ -929,12 +946,22 @@ async function init() {
     grid.textContent = '';
     ['×', g2[0], g2[1], g1[0], cells[0], cells[1], g1[1], cells[2], cells[3]].forEach((txt, i) => {
       const c = document.createElement('div');
-      c.className = `punnett-cell${i < 3 || i === 3 || i === 6 ? ' punnett-head' : ''}`;
+      const isHead = i < 3 || i === 3 || i === 6;
+      let cls = '';
+      if (!isHead) cls = txt === 'AA' ? ' is-dom' : (txt === 'Aa' ? (dom === 'complete' ? ' is-dom' : ' is-het') : ' is-rec');
+      c.className = `punnett-cell${isHead ? ' punnett-head' : cls}`;
       c.textContent = txt;
       grid.appendChild(c);
     });
     const genoStr = Object.entries(counts).map(([k, v]) => `${k}: ${(v / 4) * 100}%`).join(' | ');
     const domCount = (counts.AA || 0) + (counts.Aa || 0);
+    const barItems = dom === 'complete'
+      ? [
+          ...(domCount ? [{ label: 'Dominante (A_)', count: domCount }] : []),
+          ...(counts.aa ? [{ label: 'Recessivo (aa)', count: counts.aa }] : [])
+        ]
+      : Object.entries(counts).map(([k, v]) => ({ label: `Fenótipo ${k}`, count: v }));
+    renderPhenotypeBars($('mendel-bars'), barItems);
     const phenoStr = dom === 'complete'
       ? `Fenótipos: ${(domCount / 4) * 100}% Dominante | ${((counts.aa || 0) / 4) * 100}% Recessivo`
       : `Fenótipos (${dom}): ${genoStr}`;
@@ -963,12 +990,16 @@ async function init() {
       rh.textContent = gam;
       grid.appendChild(rh);
       for (let col = 0; col < 4; col++) {
+        const geno = cells[r * 4 + col];
         const c = document.createElement('div');
-        c.className = 'punnett-cell';
-        c.textContent = cells[r * 4 + col];
+        const hasA = geno.includes('A');
+        const hasB = geno.includes('B');
+        c.className = `punnett-cell ${hasA && hasB ? 'is-dom' : (hasA || hasB ? 'is-het' : 'is-rec')}`;
+        c.textContent = geno;
         grid.appendChild(c);
       }
     });
+    renderPhenotypeBars($('mendel-di-bars'), Object.entries(phenoCounts).map(([label, count]) => ({ label, count })));
     $('mendel-di-summary').textContent = Object.entries(phenoCounts).map(([k, v]) => `${k}: ${v}/16 (${((v / 16) * 100).toFixed(1)}%)`).join(' | ');
   };
   ['mendel-di-p1', 'mendel-di-p2'].forEach(id => $(id)?.addEventListener('change', renderDihybrid));
@@ -983,10 +1014,12 @@ async function init() {
     grid.textContent = '';
     ['×', g2[0], g2[1], g1[0], cells[0], cells[1], g1[1], cells[2], cells[3]].forEach((item, i) => {
       const c = document.createElement('div');
-      c.className = `punnett-cell${i < 3 || i === 3 || i === 6 ? ' punnett-head' : ''}`;
       if (typeof item === 'string') {
+        c.className = 'punnett-cell punnett-head';
         c.textContent = item;
       } else {
+        const cls = item.ph === 'AB' ? 'is-het' : (item.ph === 'O' ? 'is-rec' : 'is-dom');
+        c.className = `punnett-cell ${cls}`;
         c.textContent = item.geno;
         const sm = document.createElement('small');
         sm.textContent = `Tipo ${item.ph}`;
@@ -994,6 +1027,7 @@ async function init() {
       }
       grid.appendChild(c);
     });
+    renderPhenotypeBars($('abo-bars'), Object.entries(phenos).map(([k, v]) => ({ label: `Tipo ${k}`, count: v })));
     $('abo-summary').textContent = Object.entries(phenos).map(([k, v]) => `Tipo ${k}: ${(v / 4) * 100}%`).join(' | ');
   };
   ['abo-p1', 'abo-p2'].forEach(id => $(id)?.addEventListener('change', renderAbo));
@@ -1012,6 +1046,7 @@ async function init() {
       c.textContent = h;
       grid.appendChild(c);
     });
+    const phenoKeys = Object.keys(res.phenos);
     res.g1.forEach((gam, r) => {
       const rh = document.createElement('div');
       rh.className = 'punnett-cell punnett-head';
@@ -1019,8 +1054,10 @@ async function init() {
       grid.appendChild(rh);
       for (let col = 0; col < 4; col++) {
         const cellObj = res.labeledCells[r * 4 + col];
+        const pIdx = phenoKeys.indexOf(cellObj.label);
+        const cls = pIdx === 0 ? 'is-dom' : (pIdx === 1 ? 'is-het' : 'is-rec');
         const c = document.createElement('div');
-        c.className = 'punnett-cell';
+        c.className = `punnett-cell ${cls}`;
         c.textContent = cellObj.geno;
         const sm = document.createElement('small');
         sm.textContent = cellObj.label;
@@ -1028,6 +1065,7 @@ async function init() {
         grid.appendChild(c);
       }
     });
+    renderPhenotypeBars($('epistasis-bars'), Object.entries(res.phenos).map(([label, count]) => ({ label, count })));
     $('epistasis-summary').textContent = Object.entries(res.phenos).map(([k, v]) => `${k}: ${v}/16`).join(' | ');
   };
   $('epistasis-select')?.addEventListener('change', renderEpistasis);
@@ -1097,23 +1135,7 @@ async function init() {
       waa: Number($('hw-w-bb')?.value || 0.6)
     };
     const runs = simulateDriftAndSelection(p0, n, 50, fitness, 5);
-    const host = $('hw-drift-chart');
-    if (!host) return;
-    host.textContent = '';
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('viewBox', '0 0 600 150');
-    const colors = ['var(--accent)', 'var(--base-t)', 'var(--base-c)', 'var(--base-u)', 'var(--danger)'];
-    runs.forEach((series, idx) => {
-      const poly = document.createElementNS(svgNS, 'polyline');
-      poly.setAttribute('fill', 'none');
-      poly.setAttribute('stroke', colors[idx % colors.length]);
-      poly.setAttribute('stroke-width', idx === 0 ? '2.5' : '1.5');
-      poly.setAttribute('stroke-opacity', idx === 0 ? '1' : '0.65');
-      poly.setAttribute('points', series.map((v, i) => `${(i / 50) * 580 + 10},${140 - v * 130}`).join(' '));
-      svg.appendChild(poly);
-    });
-    host.appendChild(svg);
+    renderDriftSvg($('hw-drift-chart'), runs, p0);
   };
   $('hw-calc-btn')?.addEventListener('click', () => { renderHw(); renderDrift(); });
   $('hw-drift-btn')?.addEventListener('click', renderDrift);
@@ -1163,7 +1185,7 @@ async function init() {
   });
   renderPedigree();
 
-  // Cariótipo (Classificação de Denver com p/q, del(5p) + Não-Disjunção Materna/Paterna)
+  // Cariótipo (Classificação de Denver com ideogramas SVG p/q, del(5p) + Meiose SVG)
   const renderKaryo = () => {
     const key = $('karyo-select')?.value || 'normal_m';
     const cond = KARYOTYPE_CONDITIONS[key] || KARYOTYPE_CONDITIONS.normal_m;
@@ -1178,15 +1200,17 @@ async function init() {
         const isDel = cond.delPair === pair;
         const box = document.createElement('div');
         box.className = 'karyo-pair';
-        box.title = `${grp.morph} (Grupo ${grp.group})`;
+        box.title = `${grp.morph} (Grupo ${grp.group} · p=${Math.round(grp.pRatio * 100)}%)`;
         const chroms = document.createElement('div');
         chroms.className = 'karyo-chroms';
         for (let i = 0; i < count; i++) {
-          const bar = document.createElement('span');
           const anomalous = count === 3 || (isDel && i === 1);
-          bar.className = `chrom-bar${anomalous ? ' is-anomaly' : ''}`;
-          bar.style.height = `${isDel && i === 1 ? Math.round(grp.h * 0.72) : grp.h}px`;
-          chroms.appendChild(bar);
+          chroms.appendChild(renderChromosomeSvg({
+            h: grp.h,
+            pRatio: grp.pRatio,
+            isAnomaly: anomalous,
+            isDeletedP: isDel && i === 1
+          }));
         }
         const lbl = document.createElement('span');
         lbl.className = 'mono';
@@ -1200,10 +1224,12 @@ async function init() {
     const sexChroms = document.createElement('div');
     sexChroms.className = 'karyo-chroms';
     cond.sex.forEach((s) => {
-      const bar = document.createElement('span');
-      bar.className = 'chrom-bar is-sex';
-      bar.style.height = s === 'X' ? '40px' : '20px';
-      sexChroms.appendChild(bar);
+      sexChroms.appendChild(renderChromosomeSvg({
+        h: s === 'X' ? 42 : 22,
+        pRatio: s === 'X' ? 0.36 : 0.22,
+        isSex: true,
+        isAnomaly: cond.sex.length !== 2
+      }));
     });
     const sexLbl = document.createElement('span');
     sexLbl.className = 'mono';
@@ -1215,6 +1241,7 @@ async function init() {
     const phase = $('karyo-meiosis-phase')?.value || 'meiosis1';
     const origin = $('karyo-meiosis-origin')?.value || 'maternal';
     const sim = simulateNondisjunction(phase, origin);
+    renderMeiosisSvg($('karyo-meiosis-svg'), phase, origin, sim);
     if ($('karyo-meiosis-out')) {
       $('karyo-meiosis-out').textContent = `Gametas: ${sim.gametes.join(' | ')} → Fecundação (n): ${sim.zygotes}`;
     }

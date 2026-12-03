@@ -478,6 +478,7 @@
                 <input type="text" id="crispr-donor-input" class="wb-dna-input mono"
                   placeholder="Template doador HDR (ex.: GACTCCTCTG)...">
               </div>
+              <div id="crispr-map-svg" class="atlas-svg-stage" style="margin-bottom:10px;" hidden></div>
               <div id="crispr-targets-list" class="orf-list"></div>
               <div id="crispr-result-box" class="crispr-result-box" hidden>
                 <div class="strand-panel-title">PRÉVIA DA EDIÇÃO (DIFF)</div>
@@ -530,6 +531,7 @@
                   </label>
                 </div>
                 <div id="mendel-punnett-grid" class="punnett-grid"></div>
+                <div id="mendel-bars" class="pheno-bars-wrap"></div>
                 <div id="mendel-summary" class="mendel-summary mono"></div>
               </div>
 
@@ -556,6 +558,7 @@
                   </label>
                 </div>
                 <div id="mendel-di-grid" class="punnett-grid-5"></div>
+                <div id="mendel-di-bars" class="pheno-bars-wrap"></div>
                 <div id="mendel-di-summary" class="mendel-summary mono"></div>
               </div>
 
@@ -584,6 +587,7 @@
                   </label>
                 </div>
                 <div id="abo-grid" class="punnett-grid"></div>
+                <div id="abo-bars" class="pheno-bars-wrap"></div>
                 <div id="abo-summary" class="mendel-summary mono"></div>
               </div>
 
@@ -601,6 +605,7 @@
                 </div>
                 <p id="epistasis-desc" class="muted-text"></p>
                 <div id="epistasis-grid" class="punnett-grid-5"></div>
+                <div id="epistasis-bars" class="pheno-bars-wrap"></div>
                 <div id="epistasis-summary" class="mendel-summary mono"></div>
               </div>
             </div>
@@ -725,6 +730,7 @@
                     </select>
                   </div>
                 </div>
+                <div id="karyo-meiosis-svg" class="atlas-svg-stage" style="margin-bottom:8px;"></div>
                 <div id="karyo-meiosis-out" class="mendel-summary mono"></div>
               </div>
             </div>
