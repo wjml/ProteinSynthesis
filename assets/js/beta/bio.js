@@ -16,8 +16,8 @@ export const FALLBACK_DISEASES = [
     id: 'thalassemia',
     gene: 'HBB',
     title: 'Beta-Talassemia (Stop Prematuro)',
-    variant: 'c.16G>T (p.Gly6*)',
-    wildDna: 'TACCACGTGGACTGAGGACTCCTC',
+    variant: 'c.18G>A (p.Trp6*)',
+    wildDna: 'TACCACGTGGACTGAACCCTCCTC',
     mutDna: 'TACCACGTGGACTGAATCCTCCTC'
   },
   {

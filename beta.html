@@ -96,6 +96,9 @@
                 <div id="chargaff-output" class="biochem-metrics"></div>
                 <div id="chargaff-helix-svg" class="atlas-svg-stage"></div>
               </div>
+              <div class="inline-exp-footer">
+                <button type="button" class="beta-btn-secondary" id="atlas-open-repl-btn"><i class="fas fa-clone"></i> Ver Animação da Replicação do DNA</button>
+              </div>
             </div>
             <div class="atlas-concepts-grid">
               <div class="concept-card">
@@ -180,9 +183,9 @@
                     <option value="cftr">Fibrose Cística (CFTR · ΔF508)</option>
                   </select>
                 </div>
-                <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo HBB">
-                  <button type="button" class="inline-allele-btn active" data-allele="wt">GAG (Normal · HbA)</button>
-                  <button type="button" class="inline-allele-btn" data-allele="mut">GTG (Mutante · HbS)</button>
+                <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo">
+                  <button type="button" class="inline-allele-btn active" id="atlas-allele-wt" data-allele="wt">GAG (Normal · HbA)</button>
+                  <button type="button" class="inline-allele-btn" id="atlas-allele-mut" data-allele="mut">GTG (Mutante · HbS)</button>
                 </div>
               </div>
 
@@ -192,11 +195,11 @@
                   <div class="mono inline-codon" id="atlas-inline-codon">3'-CTC-5' → 5'-GAG-3'</div>
                 </div>
                 <div class="inline-metric">
-                  <span class="metric-caption">Aminoácido Traduzido</span>
+                  <span class="metric-caption">Aminoácido / Sinal</span>
                   <div class="inline-aa" id="atlas-inline-aa">Ácido Glutâmico (Glu · Polar Ácido)</div>
                 </div>
-                <div class="inline-metric" data-visible-layers="intermediate advanced">
-                  <span class="metric-caption">Fenótipo Eritrocitário</span>
+                <div class="inline-metric">
+                  <span class="metric-caption">Fenótipo Celular / Clínico</span>
                   <div class="inline-pheno" id="atlas-inline-pheno">Hemácia bicôncava flexível (Normal)</div>
                 </div>
               </div>
@@ -219,19 +222,16 @@
 
             <div class="atlas-concepts-grid">
               <div class="concept-card">
-                <h3>Camada Básica: Fluxo DNA → Proteína</h3>
-                <p>A RNA polimerase lê a fita molde 3'→5' e sintetiza RNAm 5'→3', agrupado em trincas (códons).</p>
+                <h3>Básica: Tipos de Mutação</h3>
+                <p>Trocas pontuais podem mudar 1 aminoácido (<em>missense</em>, HbS) ou gerar parada prematura (<em>nonsense</em>, Beta-Talassemia); perdas de 3 bases removem 1 resíduo (ΔF508).</p>
               </div>
               <div class="concept-card" data-visible-layers="intermediate advanced">
-                <h3>Camada Intermediária: Splicing &amp; Anticódons</h3>
-                <p>Em eucariotos, íntrons são removidos antes da tradução, onde o tRNA pareia anticódons complementares
-                  ao
-                  RNAm.</p>
+                <h3>Intermediária: Estrutura &amp; Função</h3>
+                <p>Alterar um único resíduo crítico pode comprometer a solubilidade (polímero HbS), truncar a proteína (β-globina) ou impedir o dobramento no RE (canal CFTR).</p>
               </div>
               <div class="concept-card" data-visible-layers="advanced">
-                <h3>Camada Avançada: Propriedades Físico-Químicas</h3>
-                <p>O dobramento proteico depende da distribuição de carga líquida (pH 7.4), ponto isoelétrico (pI) e
-                  índice GRAVY.</p>
+                <h3>Avançada: Hidropatia &amp; Dosagem</h3>
+                <p>Na HbS, Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico inter-tetrâmeros; mutações nonsense ativam degradação de mRNA (NMD), agravando talassemias.</p>
               </div>
             </div>
           </div><!-- /#atlas-ch-diseases -->
@@ -318,6 +318,22 @@
                 </div>
               </div>
               <div id="atlas-cytogen-svg" class="atlas-svg-stage"></div>
+              <div class="atlas-pedigree-subbox">
+                <div class="inline-exp-header" style="margin-bottom:8px;">
+                  <strong><i class="fas fa-sitemap"></i> Guia Visual de Heredogramas</strong>
+                  <select id="atlas-pedigree-select" class="beta-btn-mini" aria-label="Padrão de herança no heredograma">
+                    <option value="AD">Autossômica Dominante (AD)</option>
+                    <option value="AR" selected>Autossômica Recessiva (AR)</option>
+                    <option value="XR">Ligada ao X Recessiva (XR)</option>
+                    <option value="XD">Ligada ao X Dominante (XD)</option>
+                  </select>
+                </div>
+                <div id="atlas-pedigree-svg" class="pedigree-svg-host" style="margin-bottom:6px;"></div>
+                <div class="pedigree-legend mono" style="margin-bottom:4px;">
+                  <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span>
+                </div>
+                <p id="atlas-pedigree-desc" class="muted-text" style="margin:0; font-size:0.8rem;"></p>
+              </div>
               <div class="inline-exp-footer wb-compare-group">
                 <button type="button" class="beta-btn-secondary" data-open-lab="karyotype"><i class="fas fa-external-link-alt"></i> Explorar Cariótipo (Denver)</button>
                 <button type="button" class="beta-btn-secondary" data-open-lab="pedigree"><i class="fas fa-external-link-alt"></i> Explorar Heredogramas SVG</button>
@@ -329,16 +345,46 @@
               <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Aneuploidias &amp; Risco Familial</h3><p>Não-disjunção origina trissomias (+21, +18, +13, XXY) e monossomia 45,X; deleções terminais como del(5p) alteram a estrutura sem mudar o nº total.</p></div>
             </div>
           </div>
+
+          <!-- P2: Glossário Rápido Contextual do Capítulo -->
+          <section class="atlas-glossary-box" id="atlas-glossary-box" aria-label="Glossário do capítulo">
+            <div class="atlas-sub-head">
+              <span class="strand-panel-title"><i class="fas fa-spell-check"></i> Glossário Rápido do Capítulo (clique no termo)</span>
+            </div>
+            <div id="atlas-glossary-chips" class="atlas-glossary-chips"></div>
+            <div id="atlas-glossary-def" class="atlas-glossary-def" hidden></div>
+          </section>
+
+          <!-- P2: Micro-Questão Formativa do Capítulo -->
+          <section class="atlas-quickcheck-box" id="atlas-quickcheck-box" aria-label="Cheque seu entendimento">
+            <div class="wb-section-head" style="margin-bottom:8px;">
+              <span class="strand-panel-title"><i class="fas fa-check-circle"></i> Cheque seu Entendimento</span>
+              <button type="button" class="beta-btn-mini" id="atlas-qc-next">Outra Questão</button>
+            </div>
+            <p id="atlas-qc-prompt" class="muted-text" style="margin-bottom:8px; font-weight:600; color:var(--fg);"></p>
+            <div id="atlas-qc-opts" class="atlas-qc-opts"></div>
+            <div id="atlas-qc-fb" class="eval-feedback" hidden></div>
+          </section>
+
+          <!-- P1: Paginação Sequencial & Progresso -->
+          <nav class="atlas-pager" aria-label="Navegação entre capítulos do Atlas">
+            <button type="button" class="beta-btn-secondary" id="atlas-prev-btn"><i class="fas fa-arrow-left"></i> Capítulo Anterior</button>
+            <span class="mono muted-text" id="atlas-progress-label">Capítulo 1 de 8</span>
+            <button type="button" class="beta-btn-primary" id="atlas-next-btn">Próximo Capítulo <i class="fas fa-arrow-right"></i></button>
+          </nav>
         </article>
 
         <aside class="atlas-sidebar">
           <div class="beta-card">
-            <h3><i class="fas fa-book"></i> Caderno do Aluno (IndexedDB)</h3>
-            <p class="muted-text">Suas anotações ficam salvas localmente no navegador mesmo offline.</p>
-            <textarea id="notebook-input" class="beta-textarea" rows="5"
-              placeholder="Registre hipóteses, observações sobre mutações ou anotações de aula..."></textarea>
-            <button type="button" class="beta-btn-primary" id="notebook-save-btn">
-              <i class="fas fa-save"></i> Salvar Nota
+            <div class="wb-section-head" style="margin-bottom:6px;">
+              <h3 style="margin:0;"><i class="fas fa-book"></i> Caderno do Aluno</h3>
+              <button type="button" class="beta-btn-mini" id="notebook-export-btn" title="Exportar todas as anotações em Markdown"><i class="fas fa-download"></i> .md</button>
+            </div>
+            <p id="notebook-prompt-hint" class="muted-text" style="font-size:0.8rem;">Registre hipóteses sobre o capítulo atual (salvo offline em IndexedDB).</p>
+            <textarea id="notebook-input" class="beta-textarea" rows="4"
+              placeholder="Escreva sua observação ou hipótese deste capítulo..."></textarea>
+            <button type="button" class="beta-btn-primary full-width" id="notebook-save-btn">
+              <i class="fas fa-save"></i> Salvar Nota (<span id="notebook-ch-tag">Cap. 1</span>)
             </button>
             <ul id="notebook-list" class="notebook-list"></ul>
           </div>
@@ -443,6 +489,17 @@
                 <label for="wb-dna-input" class="sr-only">Sequência de DNA Molde (3' para 5')</label>
                 <input type="text" id="wb-dna-input" class="mono wb-dna-input" value=""
                   placeholder="Digite ou cole bases A, T, C, G (ou selecione uma referência ao lado)...">
+              </div>
+
+              <div id="wb-welcome-banner" class="wb-welcome-banner">
+                <div>
+                  <strong>Novo por aqui?</strong>
+                  <span class="muted-text">Explore a teoria interativa no Atlas Vivo ou carregue um caso clínico para começar a traduzir.</span>
+                </div>
+                <div class="wb-compare-group">
+                  <button type="button" class="beta-btn-secondary" id="wb-go-atlas-btn"><i class="fas fa-book-open"></i> Começar pelo Atlas (Cap. 1)</button>
+                  <button type="button" class="beta-btn-primary" id="wb-load-hbs-btn"><i class="fas fa-vial"></i> Carregar Caso HbS</button>
+                </div>
               </div>
 
               <!-- Trilha Visual Unificada das Fitas (Tabulação + Scroll Sincronizado) -->

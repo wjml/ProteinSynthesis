@@ -3,13 +3,14 @@
  * Controlador principal do Modo Beta 2.0 (3 Modos Cognitivos + 3 Camadas de Visualização).
  */
 
-import { analyzeDna, fetchDiseases, generateRandomCodingDna } from './bio.js';
-import { addRecord, listRecords, getPref, setPref } from './store.js';
+import { analyzeDna, fetchDiseases, generateRandomCodingDna, FALLBACK_DISEASES } from './bio.js';
+import { addRecord, listRecords, deleteRecord, getPref, setPref } from './store.js';
 import { findPamTargets, simulateCrisprRepair, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeHardyWeinberg, simulateDriftAndSelection } from './labs.js';
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64 } from './labs_extra.js';
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem } from './quiz_bank.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
-import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel, renderAtlasCrisprSvg, renderAtlasMendelSvg, renderAtlasPopgenSvg, renderAtlasCytogenSvg } from './visuals_atlas.js';
+import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel, renderAtlasCrisprSvg, renderAtlasMendelSvg, renderAtlasPopgenSvg, renderAtlasCytogenSvg, renderAtlasPedigreeSvg } from './visuals_atlas.js';
+import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META, renderChapterGlossary, createQuickCheckController } from './atlas_extras.js';
 import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotypeBars, renderDriftSvg } from './visuals_labs.js';
 
 const LAYER_GUIDES = {
@@ -348,6 +349,9 @@ async function refreshWorkbench() {
   const raw = input.value;
   const cleaned = raw.toUpperCase().replace(/[^ATCGU]/g, '');
 
+  const welcomeBanner = $('wb-welcome-banner');
+  if (welcomeBanner) welcomeBanner.hidden = Boolean(cleaned);
+
   if (!cleaned) {
     state.currentAnalysis = null;
     state.wildAnalysis = null;
@@ -618,10 +622,42 @@ async function renderSnapshots() {
 async function renderNotebook() {
   const notes = await listRecords('notebook');
   const ul = $('notebook-list');
+  if (!ul) return;
   ul.textContent = '';
-  notes.slice(0, 6).forEach((n) => {
+  if (!notes.length) {
+    const empty = document.createElement('li');
+    empty.className = 'muted-text';
+    empty.textContent = 'Nenhuma nota salva ainda.';
+    ul.appendChild(empty);
+    return;
+  }
+  notes.forEach((n) => {
     const li = document.createElement('li');
-    li.textContent = n.text;
+    li.className = 'notebook-item';
+    const body = document.createElement('div');
+    body.className = 'notebook-item-body';
+    if (n.chapterTag) {
+      const tag = document.createElement('span');
+      tag.className = 'notebook-item-tag mono';
+      tag.textContent = n.chapterTag;
+      body.appendChild(tag);
+    }
+    const txt = document.createElement('span');
+    txt.className = 'notebook-item-text';
+    txt.textContent = n.text;
+    body.appendChild(txt);
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'notebook-del-btn';
+    del.title = 'Excluir nota';
+    del.setAttribute('aria-label', 'Excluir nota');
+    del.textContent = '✕';
+    del.addEventListener('click', async () => {
+      await deleteRecord('notebook', n.id);
+      renderNotebook();
+    });
+    li.append(body, del);
     ul.appendChild(li);
   });
 }
@@ -813,28 +849,34 @@ async function init() {
     refreshWorkbench();
   });
 
-  // Atlas Inline Experiment
-  document.querySelectorAll('.inline-allele-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.inline-allele-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const isMut = btn.dataset.allele === 'mut';
-      $('atlas-inline-codon').textContent = isMut ? "3'-CAC-5' → 5'-GUG-3'" : "3'-CTC-5' → 5'-GAG-3'";
-      $('atlas-inline-aa').textContent = isMut ? 'Valina (Val · Apolar Hidrofóbico)' : 'Ácido Glutâmico (Glu · Polar Ácido)';
-      $('atlas-inline-pheno').textContent = isMut ? 'Polimerização em desoxi-Hb (Foice)' : 'Hemácia bicôncava flexível (Normal)';
-      $('atlas-inline-adv').textContent = isMut
-        ? 'Val possui índice de hidropatia +4.2 (hidrofóbico), criando ponto de adesão entre tetrâmeros.'
-        : 'Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.';
-    });
+  $('wb-go-atlas-btn')?.addEventListener('click', () => setMode('atlas'));
+  $('wb-load-hbs-btn')?.addEventListener('click', () => {
+    document.querySelector('#wb-ref-list .ref-item')?.click();
   });
-  $('atlas-send-to-bench').addEventListener('click', () => setMode('workbench'));
 
-  $('notebook-save-btn').addEventListener('click', async () => {
+  // Caderno do Aluno (IndexedDB: nota contextualizada por capítulo + exportação .md)
+  let currentAtlasCh = 'dna';
+  $('notebook-save-btn')?.addEventListener('click', async () => {
     const text = $('notebook-input').value.trim();
     if (!text) return;
-    await addRecord('notebook', { text });
+    const chTag = ATLAS_CHAPTER_META[currentAtlasCh]?.tag || 'Atlas';
+    await addRecord('notebook', { text, chapter: currentAtlasCh, chapterTag: chTag });
     $('notebook-input').value = '';
     renderNotebook();
+  });
+  $('notebook-export-btn')?.addEventListener('click', async () => {
+    const notes = await listRecords('notebook');
+    if (!notes.length) return;
+    const md = [
+      '# Caderno do Aluno — ProteinSynthesis Atlas Vivo',
+      '',
+      ...notes.map((n, i) => `## ${i + 1}. ${n.chapterTag || 'Nota'}\n${n.text}\n`)
+    ].join('\n');
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'caderno-atlas-proteinsynthesis.md';
+    a.click();
   });
 
   // Avaliação & Docente
@@ -1253,25 +1295,34 @@ async function init() {
   renderKaryo();
   renderMeiosis();
 
-  // Atlas Vivo Multi-Capítulo (Doenças, Chargaff, Splicing, Matriz 64 Códons)
+  // Atlas Vivo Multi-Capítulo (Capítulos 1 a 8 em ordem crescente + P0/P1/P2)
   const ATLAS_DISEASES = {
     sickle: {
-      wt: ["3'-CTC-5' → 5'-GAG-3'", 'Ácido Glutâmico (Glu · Polar Ácido)', 'Hemácia bicôncava flexível (Normal)', 'Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a β-globina solúvel.'],
+      wtBtn: 'GAG (Normal · HbA)',
+      mutBtn: 'GTG (Mutante · HbS)',
+      wt: ["3'-CTC-5' → 5'-GAG-3'", 'Ácido Glutâmico (Glu · Polar Ácido)', 'Hemácia bicôncava flexível (Normal)', 'Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.'],
       mut: ["3'-CAC-5' → 5'-GUG-3'", 'Valina (Val · Apolar Hidrofóbico)', 'Polimerização em desoxi-Hb (Foice)', 'Val possui índice +4.2 (hidrofóbico), criando ponto de adesão entre tetrâmeros.']
     },
     thalassemia: {
-      wt: ["3'-GGA-5' → 5'-CCU-3'", 'Prolina (Pro · Apolar)', 'Cadeia β-globina completa (146 aa)', 'Tradução prossegue normalmente até o códon de parada fisiológico.'],
-      mut: ["3'-ATC-5' → 5'-UAG-3'", 'STOP (Parada Prematura Âmbar)', 'Cadeia truncada (Beta-Talassemia)', 'O códon UAG recruta fatores de liberação (eRF1), interrompendo a síntese prematuramente.']
+      wtBtn: 'UGG (Normal · Trp38)',
+      mutBtn: 'UAG (Mutante · Stop*)',
+      wt: ["3'-ACC-5' → 5'-UGG-3'", 'Triptofano (Trp · Apolar)', 'Cadeia β-globina íntegra (146 aa)', 'O códon UGG codifica Trp; a tradução segue normalmente até o códon de parada fisiológico.'],
+      mut: ["3'-ATC-5' → 5'-UAG-3'", 'STOP (Parada Prematura Âmbar)', 'Cadeia truncada (Beta-Talassemia)', 'Troca pontual única C>T no molde (G>A no RNAm) converte UGG em UAG, recrutando eRF1 e truncando a síntese.']
     },
     cftr: {
+      wtBtn: 'UUU (Normal · Phe508)',
+      mutBtn: 'ΔUUU (Mutante · ΔF508)',
       wt: ["3'-AAA-5' → 5'-UUU-3'", 'Fenilalanina (Phe508 · Apolar)', 'Canal CFTR dobrado na membrana', 'Transporte normal de íons Cl⁻ através do epitélio respiratório.'],
-      mut: ["3'-del(AAA)-5' → ΔUUU", 'Deleção ΔF508 (In-frame)', 'Retenção no Retículo Endoplasmático', 'A perda de Phe508 impede o dobramento correto, levando à degradação proteassômica.']
+      mut: ["3'-del(AAA)-5' → ΔUUU", 'Deleção ΔF508 (In-frame)', 'Retenção no Retículo Endoplasmático', 'Perda in-frame de 3 nt remove Phe508, impedindo o dobramento correto do canal CFTR.']
     }
   };
   const renderAtlasDisease = () => {
     const dKey = $('atlas-disease-select')?.value || 'sickle';
+    const dObj = ATLAS_DISEASES[dKey] || ATLAS_DISEASES.sickle;
     const isMut = document.querySelector('.inline-allele-btn.active')?.dataset.allele === 'mut';
-    const info = (ATLAS_DISEASES[dKey] || ATLAS_DISEASES.sickle)[isMut ? 'mut' : 'wt'];
+    const info = dObj[isMut ? 'mut' : 'wt'];
+    if ($('atlas-allele-wt')) $('atlas-allele-wt').textContent = dObj.wtBtn;
+    if ($('atlas-allele-mut')) $('atlas-allele-mut').textContent = dObj.mutBtn;
     $('atlas-inline-codon').textContent = info[0];
     $('atlas-inline-aa').textContent = info[1];
     $('atlas-inline-pheno').textContent = info[2];
@@ -1286,19 +1337,82 @@ async function init() {
       renderAtlasDisease();
     });
   });
+  $('atlas-send-to-bench')?.addEventListener('click', () => {
+    const dKey = $('atlas-disease-select')?.value || 'sickle';
+    const isMut = document.querySelector('.inline-allele-btn.active')?.dataset.allele === 'mut';
+    const catalog = state.diseases.length ? state.diseases : FALLBACK_DISEASES;
+    const found = catalog.find(d => d.id === dKey) || catalog[0];
+    if (found) {
+      state.activeRef = found;
+      state.customTitle = '';
+      state.wildDna = found.wildDna;
+      $('wb-dna-input').value = isMut ? found.mutDna : found.wildDna;
+      if ($('wb-compare-wt')) $('wb-compare-wt').checked = true;
+      document.querySelectorAll('#wb-ref-list .ref-item').forEach((el) => {
+        el.classList.toggle('active', el.textContent.startsWith(found.gene) && el.textContent.includes(found.title));
+      });
+    }
+    setMode('workbench');
+    document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+    refreshWorkbench();
+  });
   renderAtlasDisease();
 
-  document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const ch = btn.dataset.atlasCh;
-      document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach(b => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.atlas-article .atlas-chapter').forEach((el) => {
-        el.hidden = el.id !== `atlas-ch-${ch}`;
-      });
+  // Progresso, Glossário, Cheque Rápido & Paginação Sequencial do Atlas (Cap. 1 -> 8)
+  const visitedSet = new Set(JSON.parse(getPref('proteinSynthesis.atlasVisited', '["dna"]') || '["dna"]'));
+  const quickCheck = createQuickCheckController();
+
+  const selectAtlasChapter = (ch) => {
+    if (!ATLAS_CHAPTER_ORDER.includes(ch)) return;
+    currentAtlasCh = ch;
+    visitedSet.add(ch);
+    setPref('proteinSynthesis.atlasVisited', JSON.stringify([...visitedSet]));
+
+    document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.atlasCh === ch);
+      b.classList.toggle('is-visited', visitedSet.has(b.dataset.atlasCh));
     });
+    document.querySelectorAll('.atlas-article .atlas-chapter').forEach((el) => {
+      el.hidden = el.id !== `atlas-ch-${ch}`;
+    });
+
+    const idx = ATLAS_CHAPTER_ORDER.indexOf(ch);
+    const meta = ATLAS_CHAPTER_META[ch] || ATLAS_CHAPTER_META.dna;
+    if ($('atlas-progress-label')) $('atlas-progress-label').textContent = `Capítulo ${idx + 1} de ${ATLAS_CHAPTER_ORDER.length}`;
+    if ($('atlas-prev-btn')) $('atlas-prev-btn').disabled = idx === 0;
+    if ($('atlas-next-btn')) $('atlas-next-btn').disabled = idx === ATLAS_CHAPTER_ORDER.length - 1;
+    if ($('notebook-ch-tag')) $('notebook-ch-tag').textContent = meta.tag;
+    if ($('notebook-prompt-hint')) $('notebook-prompt-hint').textContent = meta.hint;
+
+    renderChapterGlossary(ch);
+    quickCheck.renderForChapter(ch);
+  };
+
+  document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((btn) => {
+    btn.addEventListener('click', () => selectAtlasChapter(btn.dataset.atlasCh));
+  });
+  $('atlas-prev-btn')?.addEventListener('click', () => {
+    const idx = ATLAS_CHAPTER_ORDER.indexOf(currentAtlasCh);
+    if (idx > 0) selectAtlasChapter(ATLAS_CHAPTER_ORDER[idx - 1]);
+  });
+  $('atlas-next-btn')?.addEventListener('click', () => {
+    const idx = ATLAS_CHAPTER_ORDER.indexOf(currentAtlasCh);
+    if (idx < ATLAS_CHAPTER_ORDER.length - 1) selectAtlasChapter(ATLAS_CHAPTER_ORDER[idx + 1]);
+  });
+  selectAtlasChapter('dna');
+
+  // Cap. 1 -> Abrir animação da Replicação do DNA diretamente
+  $('atlas-open-repl-btn')?.addEventListener('click', async () => {
+    if (!state.currentAnalysis?.dna) {
+      const demo = (state.diseases[0] || FALLBACK_DISEASES[0]).wildDna;
+      state.wildDna = demo;
+      $('wb-dna-input').value = demo;
+      await refreshWorkbench();
+    }
+    $('wb-replication-btn')?.click();
   });
 
-  // Capítulos 5 a 8 do Atlas Vivo (CRISPR, Mendel, PopGen HW, Citogenética)
+  // Capítulos 5 a 8 do Atlas Vivo (CRISPR, Mendel, PopGen HW, Citogenética + Heredogramas)
   document.querySelectorAll('[data-atlas-crispr]').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-atlas-crispr]').forEach(b => b.classList.toggle('active', b === btn));
@@ -1326,6 +1440,12 @@ async function init() {
     });
   });
   renderAtlasCytogenSvg($('atlas-cytogen-svg'), 'normal');
+
+  const updateAtlasPedigree = () => {
+    renderAtlasPedigreeSvg($('atlas-pedigree-svg'), $('atlas-pedigree-desc'), $('atlas-pedigree-select')?.value || 'AR');
+  };
+  $('atlas-pedigree-select')?.addEventListener('change', updateAtlasPedigree);
+  updateAtlasPedigree();
 
   document.querySelectorAll('[data-open-lab]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1397,7 +1517,16 @@ async function init() {
     refreshWorkbench();
   };
 
-  const wheelCtrl = renderCodonWheel($('atlas-codon-wheel-svg'), $('atlas-codon-detail'), sendCodonToBench);
+  const syncCodonMatrixHighlight = (selectedCodon, info) => {
+    const abbr = String(info?.abbr || '').replace('*', '').toUpperCase();
+    document.querySelectorAll('#atlas-codon-quickgrid .codon-64-btn').forEach((btn) => {
+      const c = btn.dataset.codon;
+      btn.classList.toggle('is-active', c === selectedCodon);
+      btn.classList.toggle('is-synonym', Boolean(abbr && c !== selectedCodon && btn.dataset.aa === abbr));
+    });
+  };
+
+  const wheelCtrl = renderCodonWheel($('atlas-codon-wheel-svg'), $('atlas-codon-detail'), sendCodonToBench, syncCodonMatrixHighlight);
 
   const codonGrid = $('atlas-codon-quickgrid');
   if (codonGrid) {
@@ -1405,11 +1534,15 @@ async function init() {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'codon-64-btn';
+      b.dataset.codon = codon;
+      b.dataset.aa = aa.replace('*', '').toUpperCase();
       b.textContent = `${codon} · ${aa}`;
       b.addEventListener('mouseenter', () => wheelCtrl?.selectCodon(codon));
+      b.addEventListener('focus', () => wheelCtrl?.selectCodon(codon));
       b.addEventListener('click', () => sendCodonToBench(codon));
       codonGrid.appendChild(b);
     });
+    wheelCtrl?.selectCodon('AUG');
   }
 
   // Modo Desafio Multi-Categoria (108 questões revisadas + 7 geradores dinâmicos visuais)

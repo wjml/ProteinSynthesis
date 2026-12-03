@@ -86,11 +86,11 @@ export const DISEASE_CATALOG = [
     id: 'thalassemia',
     gene: 'HBB',
     title: 'Beta-Talassemia (Stop Prematuro)',
-    variant: 'c.16G>T (p.Gly6*)',
+    variant: 'c.18G>A (p.Trp6*)',
     inheritance: 'Autossômica Recessiva',
-    wildDna: 'TACCACGTGGACTGAGGACTCCTC',
+    wildDna: 'TACCACGTGGACTGAACCCTCCTC',
     mutDna: 'TACCACGTGGACTGAATCCTCCTC',
-    summary: 'Mutação nonsense converte um códon codificante em códon de parada prematuro (UAG), truncando a síntese da cadeia beta-globina.'
+    summary: 'Transição pontual C>T no molde (UGG → UAG) cria códon de parada prematuro Âmbar, truncando a síntese da cadeia beta-globina.'
   },
   {
     id: 'cftr',

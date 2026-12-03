@@ -883,13 +883,37 @@ body.dark-theme .ribo-codon-pill.is-current { color: #0d1117; }
 .codon-wheel-svg { max-width: 410px; margin: 0 auto; }
 .wheel-sector { cursor: pointer; transition: fill-opacity 0.15s ease, stroke-width 0.15s ease; }
 .wheel-sector:hover { fill-opacity: 0.55; }
+.wheel-sector:focus-visible { outline: 2px solid var(--fg); fill-opacity: 0.65; }
 .wheel-sector.is-active { fill-opacity: 0.72; stroke: var(--fg); stroke-width: 2; }
+.codon-64-btn.is-active { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 700; }
+body.dark-theme .codon-64-btn.is-active { color: #0d1117; }
+.codon-64-btn.is-synonym { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* Atlas Vivo: P1/P2 (Heredograma, Glossário, Micro-Questão, Paginador, Caderno e Banner Bancada) */
+.atlas-pedigree-subbox { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.atlas-glossary-box, .atlas-quickcheck-box { margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); }
+.atlas-glossary-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.glossary-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+.glossary-chip:hover, .glossary-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.atlas-glossary-def { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: var(--surface); border-left: 3px solid var(--accent); font-size: 0.84rem; line-height: 1.5; }
+.atlas-qc-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.atlas-pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.beta-btn-mini.is-visited:not(.active)::after { content: " ✓"; color: var(--success); font-weight: 700; }
+.notebook-list { max-height: 320px; overflow-y: auto; }
+.notebook-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.notebook-item-body { flex: 1; min-width: 0; }
+.notebook-item-tag { display: inline-block; font-size: 0.68rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 999px; padding: 1px 7px; margin-bottom: 4px; }
+.notebook-item-text { display: block; word-break: break-word; line-height: 1.45; }
+.notebook-del-btn { border: none; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.8rem; padding: 2px 5px; border-radius: 4px; }
+.notebook-del-btn:hover { color: var(--danger); background: var(--danger-soft); }
+.wb-welcome-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 12px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-border); font-size: 0.84rem; }
+.wb-welcome-banner strong { display: block; color: var(--accent); margin-bottom: 2px; }
 .wheel-detail-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
 .wheel-detail-img { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin: 8px 0; display: flex; justify-content: center; }
 .wheel-detail-img img { max-height: 125px; width: auto; object-fit: contain; display: block; }
 
 @media (max-width: 640px) {
-  .aa-dlg-grid, .chargaff-visual-split, .codon-studio-grid { grid-template-columns: 1fr; }
+  .aa-dlg-grid, .chargaff-visual-split, .codon-studio-grid, .atlas-qc-opts { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 1080px) {

@@ -1,0 +1,167 @@
+/**
+ * assets/js/beta/atlas_extras.js
+ * P2 do Atlas Vivo: Glossário Contextual Rápido, Roteiros do Caderno e Cheque Formativo por Capítulo.
+ */
+
+import { STATIC_QUIZ_BANK } from './quiz_bank.js';
+
+export const ATLAS_CHAPTER_ORDER = ['dna', 'rna', 'codons', 'diseases', 'crispr', 'mendel', 'popgen', 'cytogen'];
+
+export const ATLAS_CHAPTER_META = {
+  dna: { num: 1, tag: 'Cap. 1 · DNA', cat: 'molecular', hint: 'Anote: o que acontece com o %GC e com as pontes de H quando você diminui %A?' },
+  rna: { num: 2, tag: 'Cap. 2 · RNA', cat: 'molecular', hint: 'Anote: qual a diferença prática entre excisar íntrons e pular um éxon (splicing alternativo)?' },
+  codons: { num: 3, tag: 'Cap. 3 · Códons', cat: 'molecular', hint: 'Anote: quantos códons diferentes levam ao mesmo aminoácido e por que isso protege contra mutações?' },
+  diseases: { num: 4, tag: 'Cap. 4 · Patologias', cat: 'molecular', hint: 'Anote: compare como 1 troca de base (HbS), 1 parada (Talassemia) e 1 deleção (ΔF508) afetam a proteína.' },
+  crispr: { num: 5, tag: 'Cap. 5 · CRISPR', cat: 'molecular', hint: 'Anote: quando um laboratório prefere reparo por NHEJ em vez de HDR?' },
+  mendel: { num: 6, tag: 'Cap. 6 · Mendel', cat: 'mendel', hint: 'Anote: qual a diferença entre dominância (mesmo gene) e epistasia (genes diferentes)?' },
+  popgen: { num: 7, tag: 'Cap. 7 · Populações', cat: 'popgen', hint: 'Anote: em que valor de p os heterozigotos (2pq) atingem 50% e por que alelos raros se escondem em Aa?' },
+  cytogen: { num: 8, tag: 'Cap. 8 · Citogenética', cat: 'karyotype', hint: 'Anote: por que erro na Meiose I afeta 100% dos gametas, enquanto na Meiose II afeta apenas 50%?' }
+};
+
+export const ATLAS_GLOSSARY = {
+  dna: [
+    { term: "3' e 5'", def: "Extremidades químicas do esqueleto açúcar-fosfato (carbonos 3' e 5' da desoxirribose). As duas fitas correm em direções opostas (antiparalelas)." },
+    { term: 'Purinas vs. Pirimidinas', def: 'Purinas (A e G) têm 2 anéis aromáticos; Pirimidinas (T e C) têm 1 anel. Parear sempre 1 purina + 1 pirimidina mantém o diâmetro constante da hélice.' },
+    { term: 'Tm (Desnaturação)', def: 'Temperatura em que 50% da dupla-hélice de DNA se separa. Sequências ricas em G≡C (3 pontes H) exigem mais calor para separar do que A=T (2 pontes H).' },
+    { term: 'Fragmentos de Okazaki', def: 'Pequenos blocos descontínuos sintetizados na fita tardia (5\'→3\') durante a replicação, depois unidos pela DNA Ligase.' }
+  ],
+  rna: [
+    { term: 'm⁷G (Cap 5\')', def: 'Nucleotídeo metilado adicionado à ponta 5\' do pré-RNAm eucariótico para protegê-lo contra degradação e auxiliar no acoplamento ao ribossomo.' },
+    { term: 'Sítios GU–AG', def: 'Sequências conservadas nas extremidades de quase todo íntron eucariótico que sinalizam ao spliceossomo onde cortar.' },
+    { term: 'Laço (Lariat)', def: 'Estrutura circular temporária formada pelo íntron removido durante a reação de splicing antes de ser degradado.' },
+    { term: 'Isoforma Proteica', def: 'Versões diferentes de uma proteína geradas a partir de um mesmo gene graças ao splicing alternativo de éxons.' }
+  ],
+  codons: [
+    { term: 'Degeneração (Redundância)', def: 'Existem 61 códons codificantes para 20 aminoácidos — vários códons distintos codificam o mesmo aminoácido (sem ambiguidade).' },
+    { term: 'Posição Wobble', def: 'A 3ª base do códon (ponta 3\'), que frequentemente tolera variações sem alterar o aminoácido traduzido.' },
+    { term: 'Anticódon', def: 'Trinca complementar no tRNA (3\'→5\') que pareia com o códon do mRNA (5\'→3\') no ribossomo.' },
+    { term: 'Prefixo AUG (Início)', def: 'Todo polipeptídeo precisa iniciar em AUG (Metionina); por isso enviamos TAC + códon para visualizar a tradução na Bancada.' }
+  ],
+  diseases: [
+    { term: 'Missense', def: 'Troca de 1 base que substitui um aminoácido por outro (ex.: Glu6Val na anemia falciforme HbS).' },
+    { term: 'Nonsense', def: 'Troca pontual que transforma um códon comum em códon de parada prematuro (UAA, UAG ou UGA), encurtando a proteína.' },
+    { term: 'Deleção In-Frame (Δ)', def: 'Perda de múltiplo de 3 bases (como 3 nt na Fibrose Cística ΔF508): remove um aminoácido sem deslocar o quadro restante.' },
+    { term: 'Hidropatia (KD)', def: 'Escala de Kyte-Doolittle que mede se um aminoácido é hidrofílico (negativo, solúvel em água) ou hidrofóbico (positivo).' }
+  ],
+  crispr: [
+    { term: 'PAM (5\'-NGG-3\')', def: 'Motivo Adjacente ao Protoespaçador obrigatório para a Cas9 reconhecer o alvo; "N" significa qualquer base (A, T, C ou G).' },
+    { term: 'DSB (Quebra Dupla Fita)', def: 'Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.' },
+    { term: 'Região Seed (8–10 nt)', def: 'Trecho do RNA guia colado ao PAM onde qualquer erro de pareamento impede o corte; essencial para evitar cortes off-target.' },
+    { term: 'NHEJ vs. HDR', def: 'NHEJ junta as pontas rapidamente gerando erros (knockout); HDR usa um molde doador para editar/corrigir a sequência com precisão.' }
+  ],
+  mendel: [
+    { term: 'Notação B_E_', def: 'O sublinhado "_" indica que o segundo alelo pode ser dominante ou recessivo (ex.: B_ inclui tanto BB quanto Bb).' },
+    { term: 'Codominância', def: 'Ambos os alelos do heterozigoto se manifestam plenamente ao mesmo tempo (como antígenos A e B no sangue AB).' },
+    { term: 'Epistasia', def: 'Quando um gene mascara ou impede a expressão fenotípica de outro gene não-alelo na mesma via (ex.: ee em labradores).' },
+    { term: 'Poligenia', def: 'Traços contínuos (altura, peso em peixes, cor de pele) controlados pela soma de vários genes + ambiente.' }
+  ],
+  popgen: [
+    { term: 'p² / 2pq / q²', def: 'Proporções esperadas de homozigotos dominantes (AA), heterozigotos (Aa) e recessivos (aa) em equilíbrio de Hardy-Weinberg.' },
+    { term: 'Portador em Rarefações', def: 'Quando q é pequeno (ex.: q=0,01), 2pq (~2%) é quase 200x maior que q² (0,01%), mantendo alelos raros ocultos em heterozigotos saudáveis.' },
+    { term: 'Deriva Genética (Ne)', def: 'Oscilação aleatória de frequências alélicas de geração em geração — muito intensa em populações pequenas (baixo tamanho efetivo Ne).' },
+    { term: 'Teste χ² (Qui-quadrado)', def: 'Compara frequências observadas com esperadas: χ² > 3,84 (gl=1) aponta desvio significativo do equilíbrio.' }
+  ],
+  cytogen: [
+    { term: 'Euploidia vs. Aneuploidia', def: 'Euploidia (46 cromossomos humanos) = múltiplo exato de n. Aneuploidia = ganho (+1 trissomia) ou perda (−1 monossomia) de cromossomo isolado.' },
+    { term: 'ISCN (ex.: 47, XX, +21)', def: 'Nomenclatura padrão de citogenética indicando total cromossômico, par sexual e cromossomo extra ou deletado.' },
+    { term: 'Braços p e q / del(5p)', def: 'Braço curto ("p", de petit) e braço longo ("q") separados pelo centrômero. del(5p) indica perda parcial do braço curto do par 5.' },
+    { term: 'Hemizigoto', def: 'Indivíduo com apenas 1 cópia de um gene ligado ao cromossomo X (homens XY); basta 1 alelo recessivo para manifestar o fenótipo.' }
+  ]
+};
+
+export function renderChapterGlossary(ch) {
+  const chipsHost = document.getElementById('atlas-glossary-chips');
+  const defHost = document.getElementById('atlas-glossary-def');
+  if (!chipsHost || !defHost) return;
+
+  const items = ATLAS_GLOSSARY[ch] || [];
+  chipsHost.textContent = '';
+  defHost.hidden = true;
+  defHost.textContent = '';
+
+  items.forEach((it, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `glossary-chip${idx === 0 ? ' active' : ''}`;
+    btn.textContent = it.term;
+    btn.addEventListener('click', () => {
+      chipsHost.querySelectorAll('.glossary-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      defHost.hidden = false;
+      defHost.innerHTML = `<strong>${it.term}:</strong> ${it.def}`;
+    });
+    chipsHost.appendChild(btn);
+  });
+  if (items[0]) {
+    defHost.hidden = false;
+    defHost.innerHTML = `<strong>${items[0].term}:</strong> ${items[0].def}`;
+  }
+}
+
+export function createQuickCheckController() {
+  const promptEl = document.getElementById('atlas-qc-prompt');
+  const optsHost = document.getElementById('atlas-qc-opts');
+  const fbEl = document.getElementById('atlas-qc-fb');
+  const nextBtn = document.getElementById('atlas-qc-next');
+  let curCh = 'dna';
+  let cursor = 0;
+
+  const renderForChapter = (ch) => {
+    curCh = ch || curCh;
+    if (!promptEl || !optsHost || !fbEl) return;
+
+    const meta = ATLAS_CHAPTER_META[curCh] || ATLAS_CHAPTER_META.dna;
+    const catTarget = meta.cat;
+    // Filtra questões mais aderentes ao capítulo quando possível
+    let pool = STATIC_QUIZ_BANK.filter(q => q.cat === catTarget);
+    if (curCh === 'cytogen') {
+      pool = STATIC_QUIZ_BANK.filter(q => q.cat === 'karyotype' || q.cat === 'pedigree');
+    } else if (curCh === 'diseases') {
+      const disPool = pool.filter(q => /falciforme|talassemia|missense|nonsense|frameshift/i.test(q.q));
+      if (disPool.length) pool = disPool;
+    } else if (curCh === 'rna') {
+      const rnaPool = pool.filter(q => /RNA|íntrons|splicing|anticódon|tradução/i.test(q.q));
+      if (rnaPool.length) pool = rnaPool;
+    } else if (curCh === 'codons') {
+      const codPool = pool.filter(q => /códon|AUG|degenerado|universal|aminoácido/i.test(q.q));
+      if (codPool.length) pool = codPool;
+    }
+    if (!pool.length) pool = STATIC_QUIZ_BANK;
+
+    const item = pool[cursor % pool.length];
+    const opts = [item.correct, ...item.distractors].sort(() => Math.random() - 0.5);
+    const ansIdx = opts.indexOf(item.correct);
+
+    promptEl.textContent = item.q;
+    optsHost.textContent = '';
+    optsHost.dataset.answered = '0';
+    fbEl.hidden = true;
+    fbEl.textContent = '';
+
+    opts.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'eval-opt-btn';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        if (optsHost.dataset.answered === '1') return;
+        optsHost.dataset.answered = '1';
+        const ok = i === ansIdx;
+        b.classList.add(ok ? 'is-right' : 'is-wrong');
+        if (!ok) optsHost.querySelectorAll('.eval-opt-btn')[ansIdx]?.classList.add('is-right');
+        fbEl.hidden = false;
+        fbEl.textContent = ok
+          ? `Correto! ${item.exp || ''}`
+          : `Gabarito: ${item.correct}. ${item.exp || ''}`;
+      });
+      optsHost.appendChild(b);
+    });
+  };
+
+  nextBtn?.addEventListener('click', () => {
+    cursor++;
+    renderForChapter(curCh);
+  });
+
+  return { renderForChapter };
+}

@@ -51,6 +51,20 @@ export async function listRecords(storeName) {
   }
 }
 
+export async function deleteRecord(storeName, id) {
+  try {
+    const db = await openDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      const req = tx.objectStore(storeName).delete(id);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return false;
+  }
+}
+
 export function getPref(key, fallback) {
   try {
     return localStorage.getItem(key) || fallback;

@@ -8,6 +8,7 @@
  */
 
 import { CODONS } from './bio.js';
+import { renderPedigreeSvg, PEDIGREE_PATTERNS } from './labs_extra.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -161,23 +162,24 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28) {
 
     const meta = document.createElement('div');
     meta.className = 'chargaff-meta mono';
-    meta.textContent = `A/T = 1.00 · G/C = 1.00 · Conteúdo GC = ${gcTotal}% · Média de ${avgHbonds} pontes de H/pb`;
+    const tmRel = (64.9 + 0.41 * gcTotal).toFixed(1);
+    meta.textContent = `A=T (${a}%) · G=C (${g}%) · Purinas (A+G)=50% = Pirimidinas (T+C) · GC=${gcTotal}% · ${avgHbonds} H/pb · Tm~${tmRel}°C`;
     barHost.append(stack, meta);
   }
 
   if (helixHost) {
     helixHost.textContent = '';
-    const svg = elSvg('svg', { viewBox: '0 0 280 120', role: 'img', 'aria-label': 'Dupla hélice antiparalela de DNA' });
+    const svg = elSvg('svg', { viewBox: '0 0 280 126', role: 'img', 'aria-label': 'Dupla hélice antiparalela de DNA' });
     const steps = 10;
     const pts1 = [];
     const pts2 = [];
     const atCount = Math.max(1, Math.round((2 * a / 100) * steps));
 
     for (let i = 0; i <= steps; i++) {
-      const x = 28 + (i / steps) * 224;
+      const x = 32 + (i / steps) * 216;
       const phase = (i / steps) * Math.PI * 2;
-      const y1 = 60 + Math.sin(phase) * 34;
-      const y2 = 60 - Math.sin(phase) * 34;
+      const y1 = 62 + Math.sin(phase) * 32;
+      const y2 = 62 - Math.sin(phase) * 32;
       pts1.push(`${x.toFixed(1)},${y1.toFixed(1)}`);
       pts2.push(`${x.toFixed(1)},${y2.toFixed(1)}`);
 
@@ -198,10 +200,12 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28) {
 
     svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3, points: pts1.join(' ') }));
     svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--muted)', 'stroke-width': 3, points: pts2.join(' ') }));
-    svg.appendChild(elSvg('text', { x: 8, y: 63, 'font-size': 10, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "3'"));
-    svg.appendChild(elSvg('text', { x: 260, y: 63, 'font-size': 10, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "5'"));
-    svg.appendChild(elSvg('text', { x: 8, y: 22, 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "5'→3'"));
-    svg.appendChild(elSvg('text', { x: 140, y: 113, 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--muted)' }, 'Dupla-hélice antiparalela (A=T · G≡C)'));
+    // Polaridades completas das 2 fitas antiparalelas
+    svg.appendChild(elSvg('text', { x: 8, y: 52, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "5'"));
+    svg.appendChild(elSvg('text', { x: 8, y: 76, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "3'"));
+    svg.appendChild(elSvg('text', { x: 254, y: 52, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "5'"));
+    svg.appendChild(elSvg('text', { x: 254, y: 76, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "3'"));
+    svg.appendChild(elSvg('text', { x: 140, y: 118, 'text-anchor': 'middle', 'font-size': 8.6, fill: 'var(--muted)' }, 'Purina (2 anéis) ↔ Pirimidina (1 anel) · A=T · G≡C'));
 
     helixHost.appendChild(svg);
   }
@@ -318,7 +322,7 @@ function aaColor(info) {
   return 'var(--accent)';
 }
 
-export function renderCodonWheel(svgHost, detailHost, onSelectCodon) {
+export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChange) {
   if (!svgHost) return;
   svgHost.textContent = '';
 
@@ -393,15 +397,23 @@ export function renderCodonWheel(svgHost, detailHost, onSelectCodon) {
     btn.type = 'button';
     btn.className = 'beta-btn-primary full-width';
     btn.innerHTML = `<i class="fas fa-external-link-alt"></i> Enviar ${codon} para a Bancada`;
-    btn.addEventListener('click', () => onSelectCodon?.(codon));
+    btn.addEventListener('click', () => onSendCodon?.(codon));
+
+    const hintNote = document.createElement('p');
+    hintNote.className = 'muted-text';
+    hintNote.style.cssText = 'font-size:0.75rem; margin:8px 0 0;';
+    hintNote.textContent = codon === 'AUG'
+      ? 'Será enviada uma fita iniciadora (AUG) pronta para traduzir na Bancada.'
+      : `Ao enviar à Bancada, um códon iniciador AUG é anteposto (TAC + trinca) para que o ribossomo traduza ${info.abbr}.`;
 
     detailHost.append(head, title);
     if (info.abbr !== 'STOP') detailHost.appendChild(imgWrap);
-    detailHost.append(meta, btn);
+    detailHost.append(meta, btn, hintNote);
 
     svg.querySelectorAll('.wheel-sector').forEach((s) => {
       s.classList.toggle('is-active', s.dataset.codon === codon);
     });
+    onActiveChange?.(codon, info);
   };
 
   // Anel 1 (Centro -> 1ª Base 5')
@@ -453,6 +465,9 @@ export function renderCodonWheel(svgHost, detailHost, onSelectCodon) {
           d: arcSectorPath(cx, cy, 124, 174, a3Start, a3End),
           class: 'wheel-sector',
           'data-codon': codon,
+          tabindex: '0',
+          role: 'button',
+          'aria-label': `Códon ${codon}, codifica ${info.name}`,
           fill: aaColor(info),
           'fill-opacity': 0.24,
           stroke: 'var(--surface)',
@@ -462,6 +477,12 @@ export function renderCodonWheel(svgHost, detailHost, onSelectCodon) {
         ttl.textContent = `${codon} → ${info.name} (${info.abbr})`;
         sec.appendChild(ttl);
         sec.addEventListener('click', () => updateInspector(codon));
+        sec.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            updateInspector(codon);
+          }
+        });
         svg.appendChild(sec);
 
         // Letra da 3ª base
@@ -520,13 +541,20 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej') {
   svg.appendChild(elSvg('rect', { x: 20, y: 20, width: 346, height: 68, rx: 22, fill: 'var(--accent-soft)', stroke: 'var(--accent-border)', 'stroke-width': 1.5 }));
   svg.appendChild(elSvg('text', { x: 36, y: 36, 'font-size': 9.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'CAS9 + sgRNA (20 nt)'));
 
-  // Fita alvo de DNA
-  svg.appendChild(elSvg('rect', { x: 30, y: 46, width: 214, height: 22, rx: 5, fill: 'rgba(37,99,235,0.18)', stroke: 'var(--base-a)' }));
-  svg.appendChild(elSvg('text', { x: 137, y: 61, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, 'Protospacer · Seed (8 nt)'));
+  // Polaridades 5' e 3' da fita codificante (não-alvo com PAM 5'-NGG-3')
+  svg.appendChild(elSvg('text', { x: 18, y: 61, 'text-anchor': 'end', 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "5'"));
+  svg.appendChild(elSvg('text', { x: 314, y: 61, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "3'"));
+
+  // Fita não-alvo (protospacer + PAM 5'-NGG-3')
+  svg.appendChild(elSvg('rect', { x: 24, y: 46, width: 220, height: 22, rx: 5, fill: 'rgba(37,99,235,0.18)', stroke: 'var(--base-a)' }));
+  svg.appendChild(elSvg('text', { x: 134, y: 61, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, 'Protospacer · Seed (8 nt)'));
 
   // PAM TGG
   svg.appendChild(elSvg('rect', { x: 248, y: 46, width: 58, height: 22, rx: 5, fill: 'var(--base-t)' }));
   svg.appendChild(elSvg('text', { x: 277, y: 61, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#fff' }, 'PAM TGG'));
+
+  // Nota de polaridade da fita alvo pareada ao sgRNA
+  svg.appendChild(elSvg('text', { x: 170, y: 81, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "sgRNA hibridiza na fita alvo complementar (3'→5')"));
 
   // Linha de corte DSB 3pb antes do PAM
   svg.appendChild(elSvg('line', { x1: 214, y1: 18, x2: 214, y2: 84, stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '3 2' }));
@@ -551,10 +579,10 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej') {
   svg.appendChild(elSvg('text', { x: 502, y: 74, 'text-anchor': 'middle', 'font-size': 8.8, fill: 'var(--muted)' },
     isHdr ? 'Correção pontual sem frameshift' : 'Frameshift → Knockout do gene'));
 
-  svg.appendChild(elSvg('text', { x: 300, y: 118, 'text-anchor': 'middle', 'font-size': 9.5, fill: 'var(--muted)' },
+  svg.appendChild(elSvg('text', { x: 300, y: 118, 'text-anchor': 'middle', 'font-size': 9.1, fill: 'var(--muted)' },
     isHdr
-      ? 'Com DNA doador homólogo, a célula copia a sequência terapêutica exata no local clivado pela Cas9.'
-      : 'Sem molde doador, a ligação de extremidades não-homólogas gera indels capazes de silenciar o gene-alvo.'));
+      ? 'DSB = Quebra Dupla Fita · N em NGG = A, T, C ou G · HDR copia o molde doador exato.'
+      : 'DSB = Quebra Dupla Fita · N em NGG = A, T, C ou G · NHEJ gera indels (knockout gênico).'));
 
   host.appendChild(svg);
 }
@@ -727,5 +755,13 @@ export function renderAtlasCytogenSvg(host, mode = 'normal') {
 
   svg.appendChild(elSvg('text', { x: 300, y: 102, 'text-anchor': 'middle', 'font-size': 9.2, fill: 'var(--muted)' }, cfg.note));
   host.appendChild(svg);
+}
+
+export function renderAtlasPedigreeSvg(host, descHost, patternKey = 'AR') {
+  if (!host) return;
+  host.textContent = '';
+  const pat = PEDIGREE_PATTERNS[patternKey] || PEDIGREE_PATTERNS.AR;
+  host.appendChild(renderPedigreeSvg(patternKey, { showGenotypes: false, showCarriers: true }));
+  if (descHost) descHost.textContent = `${pat.name}: ${pat.desc}`;
 }
 
