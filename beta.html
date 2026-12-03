@@ -58,7 +58,7 @@
         <span id="beta-theme-label">Escuro</span>
       </button>
 
-      <a href="/" class="beta-classic-link" id="beta-to-classic" title="Voltar para a versão clássica">
+      <a href="/classic" class="beta-classic-link" id="beta-to-classic" title="Abrir a versão clássica">
         <i class="fas fa-arrow-left"></i> Versão Clássica
       </a>
     </div>
@@ -73,88 +73,13 @@
       <div class="atlas-grid">
         <article class="atlas-article">
           <div class="mendel-mode-tabs" id="atlas-chapter-tabs" style="margin-bottom:14px;">
-            <button type="button" class="beta-btn-mini active" data-atlas-ch="diseases">Cap. 4 · Doença
-              Falciforme</button>
-            <button type="button" class="beta-btn-mini" data-atlas-ch="dna">Cap. 1 · DNA &amp; Chargaff</button>
+            <button type="button" class="beta-btn-mini active" data-atlas-ch="dna">Cap. 1 · DNA &amp; Chargaff</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="rna">Cap. 2 · RNA &amp; Splicing</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="codons">Cap. 3 · Código Genético</button>
+            <button type="button" class="beta-btn-mini" data-atlas-ch="diseases">Cap. 4 · Patologia Molecular</button>
           </div>
 
-          <div id="atlas-ch-diseases" class="atlas-chapter">
-            <div class="atlas-kicker">Capítulo Interativo · Patologia Molecular</div>
-            <h1>Como uma única mutação altera a proteína e a fisiologia</h1>
-            <p class="atlas-lead">
-              Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3
-              camadas.
-            </p>
-
-            <div class="inline-experiment-card">
-              <div class="inline-exp-header">
-                <div>
-                  <strong><i class="fas fa-vial"></i> Experimento Embutido</strong>
-                  <select id="atlas-disease-select" class="beta-btn-mini" style="margin-left:8px;">
-                    <option value="sickle">Anemia Falciforme (HBB · Glu6Val)</option>
-                    <option value="thalassemia">Beta-Talassemia (Stop Prematuro)</option>
-                    <option value="cftr">Fibrose Cística (CFTR · ΔF508)</option>
-                  </select>
-                </div>
-                <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo HBB">
-                  <button type="button" class="inline-allele-btn active" data-allele="wt">GAG (Normal · HbA)</button>
-                  <button type="button" class="inline-allele-btn" data-allele="mut">GTG (Mutante · HbS)</button>
-                </div>
-              </div>
-
-              <div class="inline-exp-body">
-                <div class="inline-metric">
-                  <span class="metric-caption">DNA Molde → RNAm</span>
-                  <div class="mono inline-codon" id="atlas-inline-codon">3'-CTC-5' → 5'-GAG-3'</div>
-                </div>
-                <div class="inline-metric">
-                  <span class="metric-caption">Aminoácido Traduzido</span>
-                  <div class="inline-aa" id="atlas-inline-aa">Ácido Glutâmico (Glu · Polar Ácido)</div>
-                </div>
-                <div class="inline-metric" data-visible-layers="intermediate advanced">
-                  <span class="metric-caption">Fenótipo Eritrocitário</span>
-                  <div class="inline-pheno" id="atlas-inline-pheno">Hemácia bicôncava flexível (Normal)</div>
-                </div>
-              </div>
-
-              <div class="inline-advanced-note" data-visible-layers="advanced">
-                <strong>Nível Avançado (Kyte-Doolittle &amp; Estrutura):</strong>
-                <span id="atlas-inline-adv">
-                  Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.
-                </span>
-              </div>
-
-              <div id="atlas-disease-svg" class="atlas-svg-stage" style="margin-top:12px;"></div>
-
-              <div class="inline-exp-footer">
-                <button type="button" class="beta-btn-secondary" id="atlas-send-to-bench">
-                  <i class="fas fa-external-link-alt"></i> Abrir sequência completa na Bancada
-                </button>
-              </div>
-            </div>
-
-            <div class="atlas-concepts-grid">
-              <div class="concept-card">
-                <h3>Camada Básica: Fluxo DNA → Proteína</h3>
-                <p>A RNA polimerase lê a fita molde 3'→5' e sintetiza RNAm 5'→3', agrupado em trincas (códons).</p>
-              </div>
-              <div class="concept-card" data-visible-layers="intermediate advanced">
-                <h3>Camada Intermediária: Splicing &amp; Anticódons</h3>
-                <p>Em eucariotos, íntrons são removidos antes da tradução, onde o tRNA pareia anticódons complementares
-                  ao
-                  RNAm.</p>
-              </div>
-              <div class="concept-card" data-visible-layers="advanced">
-                <h3>Camada Avançada: Propriedades Físico-Químicas</h3>
-                <p>O dobramento proteico depende da distribuição de carga líquida (pH 7.4), ponto isoelétrico (pI) e
-                  índice GRAVY.</p>
-              </div>
-            </div>
-          </div><!-- /#atlas-ch-diseases -->
-
-          <div id="atlas-ch-dna" class="atlas-chapter" hidden>
+          <div id="atlas-ch-dna" class="atlas-chapter">
             <div class="atlas-kicker">Capítulo 1 · Estrutura do DNA &amp; Regra de Chargaff</div>
             <h1>Antiparalelismo, Replicação e Proporções de Bases</h1>
             <p class="atlas-lead">Na dupla-hélice, Adenina pareia com Timina (2 pontes de H) e Guanina com Citosina (3
@@ -232,6 +157,80 @@
             </div>
             <div id="atlas-codon-quickgrid" class="codon-64-grid mono" style="margin-top:14px;"></div>
           </div>
+
+          <div id="atlas-ch-diseases" class="atlas-chapter" hidden>
+            <div class="atlas-kicker">Capítulo 4 · Patologia Molecular</div>
+            <h1>Como uma única mutação altera a proteína e a fisiologia</h1>
+            <p class="atlas-lead">
+              Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3
+              camadas.
+            </p>
+
+            <div class="inline-experiment-card">
+              <div class="inline-exp-header">
+                <div>
+                  <strong><i class="fas fa-vial"></i> Experimento Embutido</strong>
+                  <select id="atlas-disease-select" class="beta-btn-mini" style="margin-left:8px;">
+                    <option value="sickle">Anemia Falciforme (HBB · Glu6Val)</option>
+                    <option value="thalassemia">Beta-Talassemia (Stop Prematuro)</option>
+                    <option value="cftr">Fibrose Cística (CFTR · ΔF508)</option>
+                  </select>
+                </div>
+                <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo HBB">
+                  <button type="button" class="inline-allele-btn active" data-allele="wt">GAG (Normal · HbA)</button>
+                  <button type="button" class="inline-allele-btn" data-allele="mut">GTG (Mutante · HbS)</button>
+                </div>
+              </div>
+
+              <div class="inline-exp-body">
+                <div class="inline-metric">
+                  <span class="metric-caption">DNA Molde → RNAm</span>
+                  <div class="mono inline-codon" id="atlas-inline-codon">3'-CTC-5' → 5'-GAG-3'</div>
+                </div>
+                <div class="inline-metric">
+                  <span class="metric-caption">Aminoácido Traduzido</span>
+                  <div class="inline-aa" id="atlas-inline-aa">Ácido Glutâmico (Glu · Polar Ácido)</div>
+                </div>
+                <div class="inline-metric" data-visible-layers="intermediate advanced">
+                  <span class="metric-caption">Fenótipo Eritrocitário</span>
+                  <div class="inline-pheno" id="atlas-inline-pheno">Hemácia bicôncava flexível (Normal)</div>
+                </div>
+              </div>
+
+              <div class="inline-advanced-note" data-visible-layers="advanced">
+                <strong>Nível Avançado (Kyte-Doolittle &amp; Estrutura):</strong>
+                <span id="atlas-inline-adv">
+                  Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.
+                </span>
+              </div>
+
+              <div id="atlas-disease-svg" class="atlas-svg-stage" style="margin-top:12px;"></div>
+
+              <div class="inline-exp-footer">
+                <button type="button" class="beta-btn-secondary" id="atlas-send-to-bench">
+                  <i class="fas fa-external-link-alt"></i> Abrir sequência completa na Bancada
+                </button>
+              </div>
+            </div>
+
+            <div class="atlas-concepts-grid">
+              <div class="concept-card">
+                <h3>Camada Básica: Fluxo DNA → Proteína</h3>
+                <p>A RNA polimerase lê a fita molde 3'→5' e sintetiza RNAm 5'→3', agrupado em trincas (códons).</p>
+              </div>
+              <div class="concept-card" data-visible-layers="intermediate advanced">
+                <h3>Camada Intermediária: Splicing &amp; Anticódons</h3>
+                <p>Em eucariotos, íntrons são removidos antes da tradução, onde o tRNA pareia anticódons complementares
+                  ao
+                  RNAm.</p>
+              </div>
+              <div class="concept-card" data-visible-layers="advanced">
+                <h3>Camada Avançada: Propriedades Físico-Químicas</h3>
+                <p>O dobramento proteico depende da distribuição de carga líquida (pH 7.4), ponto isoelétrico (pI) e
+                  índice GRAVY.</p>
+              </div>
+            </div>
+          </div><!-- /#atlas-ch-diseases -->
         </article>
 
         <aside class="atlas-sidebar">
@@ -816,9 +815,21 @@
                 <option value="karyotype">Cariótipo</option>
               </select>
             </label>
+            <label>Dificuldade:
+              <select id="beta-quiz-diff">
+                <option value="all">Todas</option>
+                <option value="facil">Fácil</option>
+                <option value="medio">Média</option>
+                <option value="dificil">Difícil</option>
+              </select>
+            </label>
             <button type="button" class="beta-btn-secondary" id="beta-quiz-next">Próxima Questão</button>
           </div>
+          <div class="wb-compare-group" style="margin-bottom:8px;">
+            <span class="orf-frame-badge mono" id="quiz-meta-badge">Banco: 109 questões + 7 geradores</span>
+          </div>
           <p class="muted-text" id="eval-case-prompt"></p>
+          <div id="eval-visual-host" class="quiz-visual-host" hidden></div>
           <div class="eval-options" id="eval-options"></div>
           <div id="eval-feedback" class="eval-feedback" hidden></div>
           <div id="quiz-axis-stats" class="quiz-axis-stats mono" data-visible-layers="intermediate advanced"></div>

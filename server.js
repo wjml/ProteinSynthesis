@@ -31,17 +31,13 @@ app.use(function (req, res, next) {
   next();
 });
 
-app.get('/', function (req, res) {
-   res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-app.get('/index.html', function (req, res) {
-   res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-// Modo Beta — nova geração modular e em camadas de visualização
-app.get(['/beta', '/beta.html'], function (req, res) {
+// Visualização padrão: Beta 2.0 na raiz (/), mantendo a versão clássica em /classic e /index.html
+app.get(['/', '/beta', '/beta.html'], function (req, res) {
    res.sendFile(path.join(__dirname, 'beta.html'));
+});
+
+app.get(['/classic', '/classic.html', '/index.html'], function (req, res) {
+   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // API REST v1 — motor bioinformático e catálogo científico

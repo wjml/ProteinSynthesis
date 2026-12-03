@@ -777,7 +777,10 @@ body.dark-theme .inline-allele-btn.active { color: #0d1117; }
 }
 .eval-opt-btn.is-right { border-color: var(--success); background: var(--success-soft); font-weight: 700; }
 .eval-opt-btn.is-wrong { border-color: var(--danger); background: var(--danger-soft); }
-.eval-feedback { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); font-size: 0.86rem; }
+.eval-feedback { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--surface-alt); font-size: 0.86rem; line-height: 1.5; }
+.quiz-visual-host { margin: 10px 0 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+.quiz-visual-host svg { max-height: 210px; width: 100%; display: block; }
+.quiz-karyo-preview { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; align-items: flex-end; padding: 6px 0; }
 
 .docente-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
 .docente-controls input { width: 64px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }

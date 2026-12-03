@@ -6,7 +6,8 @@
 import { analyzeDna, fetchDiseases, generateRandomCodingDna } from './bio.js';
 import { addRecord, listRecords, getPref, setPref } from './store.js';
 import { findPamTargets, simulateCrisprRepair, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeHardyWeinberg, simulateDriftAndSelection } from './labs.js';
-import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64, QUIZ_BANK, generateDynamicQuestion } from './labs_extra.js';
+import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64 } from './labs_extra.js';
+import { STATIC_QUIZ_BANK, buildDynamicQuizItem } from './quiz_bank.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
 import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel } from './visuals_atlas.js';
 import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotypeBars, renderDriftSvg } from './visuals_labs.js';
@@ -1376,7 +1377,7 @@ async function init() {
     });
   }
 
-  // Modo Desafio Multi-Categoria (Geradores Dinâmicos + Sobrevivência + Estatísticas)
+  // Modo Desafio Multi-Categoria (108 questões revisadas + 7 geradores dinâmicos visuais)
   let quizIdx = 0;
   let quizScore = 0;
   let quizTotal = 0;
@@ -1385,17 +1386,76 @@ async function init() {
   let bestScore = Number(getPref('proteinSynthesis.betaQuizBest', '0')) || 0;
   if ($('quiz-best-badge')) $('quiz-best-badge').textContent = `Recorde: ${bestScore}`;
 
+  const CAT_LABELS = {
+    molecular: 'Genética Molecular',
+    mendel: 'Genética Mendeliana',
+    pedigree: 'Heredogramas',
+    popgen: 'Genética Populacional',
+    karyotype: 'Cariótipo'
+  };
+  const DIFF_LABELS = { facil: 'Fácil', medio: 'Média', dificil: 'Difícil' };
+
+  const shuffleList = (arr) => {
+    const out = [...arr];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
+
+  let staticDeck = [];
+  const rebuildStaticDeck = () => {
+    const cat = $('beta-quiz-cat')?.value || 'all';
+    const diff = $('beta-quiz-diff')?.value || 'all';
+    const filtered = STATIC_QUIZ_BANK.filter(q => (cat === 'all' || q.cat === cat) && (diff === 'all' || q.diff === diff));
+    staticDeck = shuffleList(filtered);
+  };
+  rebuildStaticDeck();
+
   const renderQuiz = () => {
     const mode = $('beta-quiz-mode')?.value || 'practice';
     const cat = $('beta-quiz-cat')?.value || 'all';
+    const diff = $('beta-quiz-diff')?.value || 'all';
     if ($('quiz-lives-badge')) {
       $('quiz-lives-badge').hidden = mode !== 'survival';
-      $('quiz-lives-badge').textContent = '♥'.repeat(Math.max(0, quizLives)) || 'Game Over';
+      $('quiz-lives-badge').textContent = '♥'.repeat(Math.max(0, quizLives)) || 'Fim de Jogo';
     }
-    const useDynamic = quizIdx % 2 === 1 && (cat === 'all' || cat === 'molecular' || cat === 'popgen');
-    const pool = cat === 'all' ? QUIZ_BANK : QUIZ_BANK.filter(q => q.cat === cat);
-    const item = useDynamic ? generateDynamicQuestion(cat) : pool[Math.floor(quizIdx / 2) % pool.length];
+
+    const useDynamic = (quizIdx % 4 === 3 || !staticDeck.length);
+    let item;
+    if (useDynamic) {
+      item = buildDynamicQuizItem(cat);
+    } else {
+      const raw = staticDeck[quizIdx % staticDeck.length];
+      const opts = shuffleList([raw.correct, ...raw.distractors]);
+      item = {
+        cat: raw.cat,
+        diff: raw.diff,
+        isDynamic: false,
+        q: raw.q,
+        opts,
+        ans: opts.indexOf(raw.correct),
+        exp: raw.exp
+      };
+    }
     if (!item) return;
+
+    if ($('quiz-meta-badge')) {
+      const poolLen = staticDeck.length || STATIC_QUIZ_BANK.length;
+      $('quiz-meta-badge').textContent = `${CAT_LABELS[item.cat] || item.cat} · ${DIFF_LABELS[item.diff] || 'Média'} · ${item.isDynamic ? 'Gerada ao vivo' : `Banco (${poolLen})`}`;
+    }
+
+    const visHost = $('eval-visual-host');
+    if (visHost) {
+      visHost.textContent = '';
+      if (typeof item.renderVisual === 'function') {
+        item.renderVisual(visHost);
+        visHost.hidden = false;
+      } else {
+        visHost.hidden = true;
+      }
+    }
 
     $('eval-case-prompt').textContent = item.q;
     const optsHost = $('eval-options');
@@ -1426,26 +1486,33 @@ async function init() {
           if ($('quiz-lives-badge')) $('quiz-lives-badge').textContent = '♥'.repeat(Math.max(0, quizLives)) || 'Fim de Jogo';
         }
         btn.classList.add(ok ? 'is-right' : 'is-wrong');
+        if (!ok) {
+          optsHost.querySelectorAll('.eval-opt-btn')[item.ans]?.classList.add('is-right');
+        }
         $('quiz-score-badge').textContent = `Acertos: ${quizScore} / ${quizTotal}`;
         if ($('quiz-axis-stats')) {
-          $('quiz-axis-stats').textContent = Object.entries(axisStats).map(([k, v]) => `${k}: ${v.ok}/${v.tot}`).join(' | ');
+          $('quiz-axis-stats').textContent = Object.entries(axisStats).map(([k, v]) => `${CAT_LABELS[k] || k}: ${v.ok}/${v.tot}`).join(' | ');
         }
         $('eval-feedback').hidden = false;
+        const expSuffix = item.exp ? ` — ${item.exp}` : '';
+        const overSuffix = mode === 'survival' && quizLives <= 0 ? ' Vidas esgotadas — altere o modo ou clique em Próxima Questão para reiniciar.' : '';
         $('eval-feedback').textContent = ok
-          ? 'Resposta correta!'
-          : `Incorreto. Resposta esperada: ${item.opts[item.ans]}.${mode === 'survival' && quizLives <= 0 ? ' Vidas esgotadas — altere o modo ou reinicie.' : ''}`;
+          ? `Resposta correta!${expSuffix}`
+          : `Incorreto. Gabarito: ${item.opts[item.ans]}.${expSuffix}${overSuffix}`;
       });
       optsHost.appendChild(btn);
     });
     optsHost.dataset.answered = '0';
   };
-  $('beta-quiz-mode')?.addEventListener('change', () => { quizLives = 3; quizScore = 0; quizTotal = 0; quizIdx = 0; $('quiz-score-badge').textContent = 'Acertos: 0 / 0'; renderQuiz(); });
-  $('beta-quiz-cat')?.addEventListener('change', () => { quizIdx = 0; renderQuiz(); });
+  $('beta-quiz-mode')?.addEventListener('change', () => { quizLives = 3; quizScore = 0; quizTotal = 0; quizIdx = 0; $('quiz-score-badge').textContent = 'Acertos: 0 / 0'; rebuildStaticDeck(); renderQuiz(); });
+  $('beta-quiz-cat')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
+  $('beta-quiz-diff')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
   $('beta-quiz-next')?.addEventListener('click', () => {
     if ($('beta-quiz-mode')?.value === 'survival' && quizLives <= 0) {
       quizLives = 3; quizScore = 0; quizTotal = 0; $('quiz-score-badge').textContent = 'Acertos: 0 / 0';
     }
     quizIdx++;
+    if (staticDeck.length && quizIdx % staticDeck.length === 0) rebuildStaticDeck();
     renderQuiz();
   });
   renderQuiz();
