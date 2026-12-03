@@ -7,6 +7,7 @@ import { analyzeDna, fetchDiseases, generateRandomCodingDna } from './bio.js';
 import { addRecord, listRecords, getPref, setPref } from './store.js';
 import { findPamTargets, simulateCrisprRepair, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeHardyWeinberg, simulateDriftAndSelection } from './labs.js';
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64, QUIZ_BANK, generateDynamicQuestion } from './labs_extra.js';
+import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
 
 const LAYER_GUIDES = {
   basic: 'Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
@@ -364,6 +365,7 @@ async function refreshWorkbench() {
       const el = $(id);
       if (el) el.textContent = '—';
     });
+    renderCompositionChart($('ins-comp-chart'), []);
     return;
   }
 
@@ -456,8 +458,10 @@ async function refreshWorkbench() {
       const wAa = wild && wild.protein[idx];
       const isPrimaryFrame = !orfMeta || orfMeta.frame === '+1';
       const changed = compareWt && isPrimaryFrame && wAa && wAa.abbr !== aa.abbr;
-      const card = document.createElement('div');
+      const card = document.createElement('button');
+      card.type = 'button';
       card.className = `aa-card${changed ? ' aa-mut' : ''}`;
+      card.title = `Clique para ver a fórmula 2D e propriedades de ${aa.name}`;
       const abbr = document.createElement('div');
       abbr.className = 'aa-card-abbr mono';
       abbr.textContent = `${aa.position} · ${aa.abbr}`;
@@ -475,6 +479,7 @@ async function refreshWorkbench() {
       type.className = 'aa-card-type';
       type.textContent = aa.type;
       card.appendChild(type);
+      card.addEventListener('click', () => openAaDialog(aa, changed ? wAa : null));
       pGrid.appendChild(card);
     });
 
@@ -524,6 +529,7 @@ async function refreshWorkbench() {
   $('ins-charge').textContent = `${cur.biochemistry.netCharge74 >= 0 ? '+' : ''}${cur.biochemistry.netCharge74}`;
   $('ins-gravy').textContent = String(cur.biochemistry.gravy);
   $('wb-gravy-badge').textContent = `GRAVY: ${cur.biochemistry.gravy}`;
+  renderCompositionChart($('ins-comp-chart'), activeProtein);
 
   const activeHydro = (orfMeta && orfMeta.hasOrf)
     ? activeProtein.map(p => ({ pos: p.position, abbr: p.abbr, kd: p.kd }))
@@ -764,6 +770,28 @@ async function init() {
     state.wildDna = dna;
     $('wb-dna-input').value = dna;
     refreshWorkbench();
+  });
+
+  const loadCodingDemo = () => {
+    const dna = state.diseases[0]?.wildDna || generateRandomCodingDna(6);
+    state.activeRef = state.diseases[0] || null;
+    state.wildDna = dna;
+    $('wb-dna-input').value = dna;
+    refreshWorkbench();
+  };
+
+  initRibosomeController({
+    getContext: () => {
+      const isAdv = document.body.getAttribute('data-layer') === 'advanced';
+      const orfMeta = isAdv ? getActiveOrfMeta(state.currentAnalysis, state.selectedOrfFrame) : null;
+      return { analysis: state.currentAnalysis, orfMeta };
+    },
+    onLoadDemo: loadCodingDemo
+  });
+
+  initReplicationController({
+    getDna: () => state.currentAnalysis?.dna || '',
+    onLoadDemo: loadCodingDemo
   });
   $('wb-snapshot-btn').addEventListener('click', async () => {
     await addRecord('snapshots', { label: state.activeRef ? state.activeRef.gene : 'Custom', dna: $('wb-dna-input').value });

@@ -30,7 +30,7 @@ export const FALLBACK_DISEASES = [
   }
 ];
 
-const CODONS = {
+export const CODONS = {
   UUU: { aa: 'F', abbr: 'PHE', name: 'Fenilalanina', type: 'Apolar', mw: 165.19, kd: 2.8 },
   UUC: { aa: 'F', abbr: 'PHE', name: 'Fenilalanina', type: 'Apolar', mw: 165.19, kd: 2.8 },
   UUA: { aa: 'L', abbr: 'LEU', name: 'Leucina', type: 'Apolar', mw: 131.17, kd: 3.8 },
@@ -103,11 +103,13 @@ function analyzeLocal(rawInput) {
   const rnaMap = { A: 'U', T: 'A', C: 'G', G: 'C' };
   const complementDna = dna.split('').map(b => compMap[b] || b).join('');
   const mrna = dna.split('').map(b => rnaMap[b] || '').join('');
+  const codons = [];
   const protein = [];
   for (let i = 0; i + 2 < mrna.length; i += 3) {
     const c = mrna.slice(i, i + 3);
     const info = CODONS[c];
     if (!info) continue;
+    codons.push({ codon: c, ...info, startNt: i + 1 });
     if (info.abbr === 'STOP') break;
     protein.push({ codon: c, ...info, position: protein.length + 1 });
   }
@@ -159,6 +161,7 @@ function analyzeLocal(rawInput) {
     mrna,
     lengthNt: dna.length,
     gcPercent,
+    codons,
     protein,
     biochemistry: {
       lengthAa: protein.length,

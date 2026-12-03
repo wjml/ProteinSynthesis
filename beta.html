@@ -73,116 +73,145 @@
       <div class="atlas-grid">
         <article class="atlas-article">
           <div class="mendel-mode-tabs" id="atlas-chapter-tabs" style="margin-bottom:14px;">
-            <button type="button" class="beta-btn-mini active" data-atlas-ch="diseases">Cap. 4 · Doença Falciforme</button>
+            <button type="button" class="beta-btn-mini active" data-atlas-ch="diseases">Cap. 4 · Doença
+              Falciforme</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="dna">Cap. 1 · DNA &amp; Chargaff</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="rna">Cap. 2 · RNA &amp; Splicing</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="codons">Cap. 3 · Código Genético</button>
           </div>
 
           <div id="atlas-ch-diseases" class="atlas-chapter">
-          <div class="atlas-kicker">Capítulo Interativo · Patologia Molecular</div>
-          <h1>Como uma única mutação altera a proteína e a fisiologia</h1>
-          <p class="atlas-lead">
-            Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 camadas.
-          </p>
+            <div class="atlas-kicker">Capítulo Interativo · Patologia Molecular</div>
+            <h1>Como uma única mutação altera a proteína e a fisiologia</h1>
+            <p class="atlas-lead">
+              Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3
+              camadas.
+            </p>
 
-          <div class="inline-experiment-card">
-            <div class="inline-exp-header">
-              <div>
-                <strong><i class="fas fa-vial"></i> Experimento Embutido</strong>
-                <select id="atlas-disease-select" class="beta-btn-mini" style="margin-left:8px;">
-                  <option value="sickle">Anemia Falciforme (HBB · Glu6Val)</option>
-                  <option value="thalassemia">Beta-Talassemia (Stop Prematuro)</option>
-                  <option value="cftr">Fibrose Cística (CFTR · ΔF508)</option>
-                </select>
+            <div class="inline-experiment-card">
+              <div class="inline-exp-header">
+                <div>
+                  <strong><i class="fas fa-vial"></i> Experimento Embutido</strong>
+                  <select id="atlas-disease-select" class="beta-btn-mini" style="margin-left:8px;">
+                    <option value="sickle">Anemia Falciforme (HBB · Glu6Val)</option>
+                    <option value="thalassemia">Beta-Talassemia (Stop Prematuro)</option>
+                    <option value="cftr">Fibrose Cística (CFTR · ΔF508)</option>
+                  </select>
+                </div>
+                <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo HBB">
+                  <button type="button" class="inline-allele-btn active" data-allele="wt">GAG (Normal · HbA)</button>
+                  <button type="button" class="inline-allele-btn" data-allele="mut">GTG (Mutante · HbS)</button>
+                </div>
               </div>
-              <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo HBB">
-                <button type="button" class="inline-allele-btn active" data-allele="wt">GAG (Normal · HbA)</button>
-                <button type="button" class="inline-allele-btn" data-allele="mut">GTG (Mutante · HbS)</button>
+
+              <div class="inline-exp-body">
+                <div class="inline-metric">
+                  <span class="metric-caption">DNA Molde → RNAm</span>
+                  <div class="mono inline-codon" id="atlas-inline-codon">3'-CTC-5' → 5'-GAG-3'</div>
+                </div>
+                <div class="inline-metric">
+                  <span class="metric-caption">Aminoácido Traduzido</span>
+                  <div class="inline-aa" id="atlas-inline-aa">Ácido Glutâmico (Glu · Polar Ácido)</div>
+                </div>
+                <div class="inline-metric" data-visible-layers="intermediate advanced">
+                  <span class="metric-caption">Fenótipo Eritrocitário</span>
+                  <div class="inline-pheno" id="atlas-inline-pheno">Hemácia bicôncava flexível (Normal)</div>
+                </div>
+              </div>
+
+              <div class="inline-advanced-note" data-visible-layers="advanced">
+                <strong>Nível Avançado (Kyte-Doolittle &amp; Estrutura):</strong>
+                <span id="atlas-inline-adv">
+                  Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.
+                </span>
+              </div>
+
+              <div class="inline-exp-footer">
+                <button type="button" class="beta-btn-secondary" id="atlas-send-to-bench">
+                  <i class="fas fa-external-link-alt"></i> Abrir sequência completa na Bancada
+                </button>
               </div>
             </div>
 
-            <div class="inline-exp-body">
-              <div class="inline-metric">
-                <span class="metric-caption">DNA Molde → RNAm</span>
-                <div class="mono inline-codon" id="atlas-inline-codon">3'-CTC-5' → 5'-GAG-3'</div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card">
+                <h3>Camada Básica: Fluxo DNA → Proteína</h3>
+                <p>A RNA polimerase lê a fita molde 3'→5' e sintetiza RNAm 5'→3', agrupado em trincas (códons).</p>
               </div>
-              <div class="inline-metric">
-                <span class="metric-caption">Aminoácido Traduzido</span>
-                <div class="inline-aa" id="atlas-inline-aa">Ácido Glutâmico (Glu · Polar Ácido)</div>
+              <div class="concept-card" data-visible-layers="intermediate advanced">
+                <h3>Camada Intermediária: Splicing &amp; Anticódons</h3>
+                <p>Em eucariotos, íntrons são removidos antes da tradução, onde o tRNA pareia anticódons complementares
+                  ao
+                  RNAm.</p>
               </div>
-              <div class="inline-metric" data-visible-layers="intermediate advanced">
-                <span class="metric-caption">Fenótipo Eritrocitário</span>
-                <div class="inline-pheno" id="atlas-inline-pheno">Hemácia bicôncava flexível (Normal)</div>
+              <div class="concept-card" data-visible-layers="advanced">
+                <h3>Camada Avançada: Propriedades Físico-Químicas</h3>
+                <p>O dobramento proteico depende da distribuição de carga líquida (pH 7.4), ponto isoelétrico (pI) e
+                  índice GRAVY.</p>
               </div>
             </div>
-
-            <div class="inline-advanced-note" data-visible-layers="advanced">
-              <strong>Nível Avançado (Kyte-Doolittle &amp; Estrutura):</strong>
-              <span id="atlas-inline-adv">
-                Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.
-              </span>
-            </div>
-
-            <div class="inline-exp-footer">
-              <button type="button" class="beta-btn-secondary" id="atlas-send-to-bench">
-                <i class="fas fa-external-link-alt"></i> Abrir sequência completa na Bancada
-              </button>
-            </div>
-          </div>
-
-          <div class="atlas-concepts-grid">
-            <div class="concept-card">
-              <h3>Camada Básica: Fluxo DNA → Proteína</h3>
-              <p>A RNA polimerase lê a fita molde 3'→5' e sintetiza RNAm 5'→3', agrupado em trincas (códons).</p>
-            </div>
-            <div class="concept-card" data-visible-layers="intermediate advanced">
-              <h3>Camada Intermediária: Splicing &amp; Anticódons</h3>
-              <p>Em eucariotos, íntrons são removidos antes da tradução, onde o tRNA pareia anticódons complementares ao
-                RNAm.</p>
-            </div>
-            <div class="concept-card" data-visible-layers="advanced">
-              <h3>Camada Avançada: Propriedades Físico-Químicas</h3>
-              <p>O dobramento proteico depende da distribuição de carga líquida (pH 7.4), ponto isoelétrico (pI) e
-                índice GRAVY.</p>
-            </div>
-          </div>
           </div><!-- /#atlas-ch-diseases -->
 
           <div id="atlas-ch-dna" class="atlas-chapter" hidden>
             <div class="atlas-kicker">Capítulo 1 · Estrutura do DNA &amp; Regra de Chargaff</div>
             <h1>Antiparalelismo, Replicação e Proporções de Bases</h1>
-            <p class="atlas-lead">Na dupla-hélice, Adenina pareia com Timina (2 pontes de H) e Guanina com Citosina (3 pontes de H). Ajuste %A abaixo para calcular todas as frações:</p>
+            <p class="atlas-lead">Na dupla-hélice, Adenina pareia com Timina (2 pontes de H) e Guanina com Citosina (3
+              pontes de H). Ajuste %A abaixo para calcular todas as frações:</p>
             <div class="inline-experiment-card">
-              <label>Porcentagem de Adenina (%A): <input type="range" id="chargaff-a" min="5" max="45" value="28"> <strong class="mono" id="chargaff-a-val">28%</strong></label>
+              <label>Porcentagem de Adenina (%A): <input type="range" id="chargaff-a" min="5" max="45" value="28">
+                <strong class="mono" id="chargaff-a-val">28%</strong></label>
               <div id="chargaff-output" class="biochem-metrics"></div>
             </div>
             <div class="atlas-concepts-grid">
-              <div class="concept-card"><h3>Básica: Fita Dupla</h3><p>Duas cadeias polinucleotídicas complementares (A=T, C≡G) unidas por pontes de hidrogênio.</p></div>
-              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Antiparalelismo</h3><p>Uma fita corre 3'→5' e a complementar corre 5'→3', estabilizadas pelo esqueleto açúcar-fosfato.</p></div>
-              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Garfo de Replicação</h3><p>Helicase abre a hélice; DNA Pol III sintetiza a fita líder contínua e a fita tardia em fragmentos de Okazaki unidos pela DNA Ligase.</p></div>
+              <div class="concept-card">
+                <h3>Básica: Fita Dupla</h3>
+                <p>Duas cadeias polinucleotídicas complementares (A=T, C≡G) unidas por pontes de hidrogênio.</p>
+              </div>
+              <div class="concept-card" data-visible-layers="intermediate advanced">
+                <h3>Intermediária: Antiparalelismo</h3>
+                <p>Uma fita corre 3'→5' e a complementar corre 5'→3', estabilizadas pelo esqueleto açúcar-fosfato.</p>
+              </div>
+              <div class="concept-card" data-visible-layers="advanced">
+                <h3>Avançada: Garfo de Replicação</h3>
+                <p>Helicase abre a hélice; DNA Pol III sintetiza a fita líder contínua e a fita tardia em fragmentos de
+                  Okazaki unidos pela DNA Ligase.</p>
+              </div>
             </div>
           </div>
 
           <div id="atlas-ch-rna" class="atlas-chapter" hidden>
             <div class="atlas-kicker">Capítulo 2 · Transcrição &amp; Processamento do RNA</div>
             <h1>Do Pré-RNAm ao RNAm Maduro</h1>
-            <p class="atlas-lead">Em eucariotos, o transcrito primário passa por cap 5', cauda poli-A e remoção de íntrons (splicing).</p>
+            <p class="atlas-lead">Em eucariotos, o transcrito primário passa por cap 5', cauda poli-A e remoção de
+              íntrons (splicing).</p>
             <div class="inline-experiment-card">
-              <label class="wt-compare-toggle"><input type="checkbox" id="atlas-splicing-toggle" checked> <span>Aplicar Splicing (remover íntrons)</span></label>
+              <label class="wt-compare-toggle"><input type="checkbox" id="atlas-splicing-toggle" checked> <span>Aplicar
+                  Splicing (remover íntrons)</span></label>
               <div id="atlas-splicing-view" class="mono" style="margin-top:10px; font-size:0.95rem;"></div>
             </div>
             <div class="atlas-concepts-grid">
-              <div class="concept-card"><h3>Básica: RNA Mensageiro</h3><p>Carrega a cópia codificante do DNA até o ribossomo substituindo Timina (T) por Uracila (U).</p></div>
-              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: tRNA &amp; rRNA</h3><p>tRNA transporta aminoácidos específicos via anticódon; rRNA compõe a subunidade catalítica do ribossomo.</p></div>
-              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Splicing Alternativo &amp; ncRNAs</h3><p>O spliceossomo (snRNAs) permite que um mesmo gene gere múltiplas isoformas proteicas; miRNAs regulam a tradução.</p></div>
+              <div class="concept-card">
+                <h3>Básica: RNA Mensageiro</h3>
+                <p>Carrega a cópia codificante do DNA até o ribossomo substituindo Timina (T) por Uracila (U).</p>
+              </div>
+              <div class="concept-card" data-visible-layers="intermediate advanced">
+                <h3>Intermediária: tRNA &amp; rRNA</h3>
+                <p>tRNA transporta aminoácidos específicos via anticódon; rRNA compõe a subunidade catalítica do
+                  ribossomo.</p>
+              </div>
+              <div class="concept-card" data-visible-layers="advanced">
+                <h3>Avançada: Splicing Alternativo &amp; ncRNAs</h3>
+                <p>O spliceossomo (snRNAs) permite que um mesmo gene gere múltiplas isoformas proteicas; miRNAs regulam
+                  a tradução.</p>
+              </div>
             </div>
           </div>
 
           <div id="atlas-ch-codons" class="atlas-chapter" hidden>
             <div class="atlas-kicker">Capítulo 3 · Código Genético Degenerado</div>
             <h1>Matriz Completa de 64 Códons</h1>
-            <p class="atlas-lead">61 códons codificam 20 aminoácidos e 3 sinalizam parada (UAA, UAG, UGA). Clique em qualquer códon para enviá-lo à Bancada Molecular:</p>
+            <p class="atlas-lead">61 códons codificam 20 aminoácidos e 3 sinalizam parada (UAA, UAG, UGA). Clique em
+              qualquer códon para enviá-lo à Bancada Molecular:</p>
             <div id="atlas-codon-quickgrid" class="codon-64-grid mono"></div>
           </div>
         </article>
@@ -241,7 +270,8 @@
 
           <div class="beta-card">
             <div class="card-kicker">Atalho de Versão</div>
-            <p class="muted-text">Todos os setores principais já estão disponíveis nativamente aqui. Você pode alternar para a versão clássica no topo a qualquer momento.</p>
+            <p class="muted-text">Todos os setores principais já estão disponíveis nativamente aqui. Você pode alternar
+              para a versão clássica no topo a qualquer momento.</p>
           </div>
         </aside>
 
@@ -254,6 +284,16 @@
                   <h1 id="wb-seq-header" class="wb-title" title="Clique duas vezes para renomear">Nenhuma sequência
                     inserida</h1>
                   <span class="mono wb-stats" id="wb-seq-stats">0 nt · 0 aa · GC 0%</span>
+                </div>
+                <div class="wb-visual-tools">
+                  <button type="button" class="beta-btn-secondary" id="wb-replication-btn"
+                    title="Animar replicação semiconservativa do DNA">
+                    <i class="fas fa-clone"></i> Replicação
+                  </button>
+                  <button type="button" class="beta-btn-secondary" id="wb-ribosome-btn"
+                    title="Animar tradução passo a passo no ribossomo">
+                    <i class="fas fa-atom"></i> Ribossomo
+                  </button>
                 </div>
               </div>
 
@@ -596,7 +636,8 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Laboratório de Heredogramas (3 Gerações)</h2>
-                <button type="button" class="beta-btn-secondary" id="pedigree-export-btn"><i class="fas fa-download"></i> Exportar SVG</button>
+                <button type="button" class="beta-btn-secondary" id="pedigree-export-btn"><i
+                    class="fas fa-download"></i> Exportar SVG</button>
               </div>
               <div class="mendel-controls">
                 <label>Padrão de Herança:
@@ -704,6 +745,11 @@
                 <strong class="mono" id="ins-gravy">0.00</strong>
               </div>
             </div>
+
+            <div class="ins-comp-wrap" id="ins-comp-wrap" data-visible-layers="intermediate advanced">
+              <div class="strand-panel-title" style="margin-bottom:8px;">Composição Química</div>
+              <div id="ins-comp-chart" class="ins-comp-chart"></div>
+            </div>
           </div>
 
           <div class="beta-card">
@@ -788,6 +834,188 @@
         <button type="button" id="fasta-confirm-btn" class="beta-btn-primary">Analisar via API</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Modal Estrutural 2D do Aminoácido -->
+  <dialog id="aa-dialog" class="beta-dialog aa-dialog">
+    <form method="dialog" class="dialog-form">
+      <div class="dlg-head">
+        <div>
+          <div class="card-kicker mono" id="aa-dlg-pos">Resíduo #1 · MET</div>
+          <h3 id="aa-dlg-title" style="margin:0;">Metionina</h3>
+        </div>
+        <span class="aa-dlg-class mono" id="aa-dlg-class">Apolar</span>
+      </div>
+
+      <div class="aa-dlg-grid">
+        <div class="aa-dlg-img-wrap">
+          <img id="aa-dlg-img" src="" alt="Fórmula estrutural 2D do aminoácido" />
+        </div>
+        <div class="aa-dlg-specs">
+          <div class="biochem-metrics" style="margin-top:0;">
+            <div class="metric-tile"><span>Códon (RNAm)</span><strong class="mono" id="aa-dlg-codon">5'-AUG-3'</strong>
+            </div>
+            <div class="metric-tile"><span>Anticódon (tRNA)</span><strong class="mono"
+                id="aa-dlg-anticodon">3'-UAC-5'</strong></div>
+            <div class="metric-tile"><span>Massa Molar</span><strong class="mono" id="aa-dlg-mw">149.21 Da</strong>
+            </div>
+            <div class="metric-tile"><span>Hidropatia (KD)</span><strong class="mono" id="aa-dlg-kd">+1.9</strong></div>
+          </div>
+          <div class="aa-dlg-meta">
+            <div class="mono" id="aa-dlg-pka" style="font-size:0.78rem; color:var(--accent); font-weight:600;"></div>
+            <p id="aa-dlg-note" class="muted-text" style="margin:4px 0 0;"></p>
+          </div>
+          <div id="aa-dlg-mut" class="eval-feedback" hidden></div>
+        </div>
+      </div>
+
+      <div class="dialog-actions" style="margin-top:14px;">
+        <button type="submit" value="close" class="beta-btn-primary">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal Animação: Ribossomo em Ação -->
+  <dialog id="ribosome-dialog" class="beta-dialog beta-dialog-lg">
+    <div class="dlg-head">
+      <div>
+        <div class="card-kicker">Tradução Ribossomal Passo a Passo</div>
+        <h3 style="margin:0;"><i class="fas fa-atom"></i> Ribossomo em Ação</h3>
+      </div>
+      <div class="wb-compare-group">
+        <span class="orf-frame-badge mono" id="ribo-frame-badge">Quadro +1 (5'→3')</span>
+        <button type="button" class="beta-btn-mini" id="ribo-close-btn" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+
+    <div id="ribo-empty-box" class="crispr-result-box" hidden>
+      <p class="muted-text" style="margin:0;">
+        Nenhum <strong>códon de iniciação (AUG)</strong> válido foi localizado no quadro ativo. Carregue uma sequência
+        codificante de exemplo para animar a tradução.
+      </p>
+      <div>
+        <button type="button" class="beta-btn-primary" id="ribo-load-demo-btn">Carregar Sequência Codificante</button>
+      </div>
+    </div>
+
+    <div id="ribo-stage" class="ribo-stage">
+      <div class="ribo-shell">
+        <div class="ribo-subunit-50s">
+          <div class="ribo-sites-row mono">
+            <span class="ribo-site" id="ribo-site-e">E · Vazio</span>
+            <span class="ribo-site is-p" id="ribo-site-p">P · Vazio</span>
+            <span class="ribo-site is-a" id="ribo-site-a">A · Vazio</span>
+          </div>
+          <div class="ribo-trna-dock">
+            <div class="ribo-trna-box" id="ribo-trna-box">
+              <span class="ribo-trna-cargo mono" id="ribo-trna-cargo">MET</span>
+              <svg id="ribo-trna-svg" class="ribo-trna-svg" viewBox="0 0 64 50" aria-hidden="true">
+                <path
+                  d="M26 4 H38 V16 C48 16 54 22 50 29 C46 35 38 31 38 35 V44 H26 V35 C26 31 18 35 14 29 C10 22 16 16 26 16 Z"
+                  fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2" />
+              </svg>
+              <span class="ribo-trna-anti mono" id="ribo-trna-anticodon">UAC</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ribo-mrna-bar">
+          <span class="end-badge end-5 mono">5'</span>
+          <div class="ribo-codons" id="ribo-codons"></div>
+          <span class="end-badge end-3 mono">3'</span>
+        </div>
+
+        <div class="ribo-subunit-30s mono">Subunidade Menor (30S / 40S) · Leitura 5' → 3'</div>
+      </div>
+
+      <div class="ribo-chain-wrap">
+        <span class="strand-panel-title">Cadeia Polipeptídica Nascente (N → C)</span>
+        <div class="ribo-chain" id="ribo-chain"></div>
+      </div>
+
+      <p class="ribo-status mono" id="ribo-status" role="status" aria-live="polite"></p>
+
+      <div class="wb-actions-bar" style="margin-bottom:0;">
+        <div class="wb-actions">
+          <button type="button" class="beta-btn-primary" id="ribo-play-btn"><i class="fas fa-play"></i>
+            Reproduzir</button>
+          <button type="button" class="beta-btn-secondary" id="ribo-step-btn"><i class="fas fa-step-forward"></i> Passo
+            +1</button>
+          <button type="button" class="beta-btn-secondary" id="ribo-reset-btn"><i class="fas fa-undo"></i>
+            Reiniciar</button>
+        </div>
+        <label class="wt-compare-toggle">
+          <span>Velocidade:</span>
+          <select id="ribo-speed" class="beta-btn-mini">
+            <option value="1500">Lenta</option>
+            <option value="950" selected>Normal</option>
+            <option value="520">Rápida</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal Animação: Replicação Semiconservativa do DNA -->
+  <dialog id="replication-dialog" class="beta-dialog beta-dialog-lg">
+    <div class="dlg-head">
+      <div>
+        <div class="card-kicker">Helicase · DNA Polimerase III · DNA Ligase</div>
+        <h3 style="margin:0;"><i class="fas fa-clone"></i> Replicação Semiconservativa</h3>
+      </div>
+      <button type="button" class="beta-btn-mini" id="repl-close-btn" aria-label="Fechar">✕</button>
+    </div>
+
+    <div id="repl-empty-box" class="crispr-result-box" hidden>
+      <p class="muted-text" style="margin:0;">Insira uma sequência de DNA na Bancada para visualizar a abertura da
+        forquilha e a síntese das fitas líder e tardia.</p>
+      <div>
+        <button type="button" class="beta-btn-primary" id="repl-load-demo-btn">Carregar Sequência de Exemplo</button>
+      </div>
+    </div>
+
+    <div id="repl-stage" class="repl-stage">
+      <div class="repl-legend mono">
+        <span><i class="repl-dot is-tpl"></i> Molde Parental</span>
+        <span><i class="repl-dot is-lead"></i> Fita Líder (5'→3' contínua)</span>
+        <span><i class="repl-dot is-lag"></i> Fita Tardia (Fragmentos de Okazaki)</span>
+        <span>✂ Helicase</span>
+      </div>
+
+      <div class="repl-labels-col">
+        <div class="repl-track-frame">
+          <div class="repl-side-labels mono">
+            <span>Nova (5'←3')</span>
+            <span>Molde (5'→3')</span>
+            <span>Forquilha</span>
+            <span>Molde (3'→5')</span>
+            <span>Nova (5'→3')</span>
+          </div>
+          <div class="repl-fork-scroll" id="repl-fork-scroll"></div>
+        </div>
+      </div>
+
+      <p class="ribo-status mono" id="repl-status" role="status" aria-live="polite"></p>
+
+      <div class="wb-actions-bar" style="margin-bottom:0;">
+        <div class="wb-actions">
+          <button type="button" class="beta-btn-primary" id="repl-play-btn"><i class="fas fa-play"></i>
+            Reproduzir</button>
+          <button type="button" class="beta-btn-secondary" id="repl-step-btn"><i class="fas fa-step-forward"></i> Passo
+            +1</button>
+          <button type="button" class="beta-btn-secondary" id="repl-reset-btn"><i class="fas fa-undo"></i>
+            Reiniciar</button>
+        </div>
+        <label class="wt-compare-toggle">
+          <span>Velocidade:</span>
+          <select id="repl-speed" class="beta-btn-mini">
+            <option value="720">Lenta</option>
+            <option value="420" selected>Normal</option>
+            <option value="220">Rápida</option>
+          </select>
+        </label>
+      </div>
+    </div>
   </dialog>
 
   <script type="module" src="/assets/js/beta/app.js"></script>

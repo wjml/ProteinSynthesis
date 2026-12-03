@@ -56,6 +56,7 @@ body.dark-theme {
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -281,7 +282,8 @@ body.dark-theme .beta-btn-primary { color: #0d1117; }
 }
 .shortcut-pill:hover { border-color: var(--accent); color: var(--accent); }
 
-.wb-header-row { margin-bottom: 10px; }
+.wb-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.wb-visual-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .lab-switcher { display: flex; flex-direction: column; gap: 6px; }
 .crispr-controls, .mendel-controls, .popgen-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
 .crispr-donor-row { margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -672,7 +674,12 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
   border-radius: 8px;
   padding: 8px 4px;
   text-align: center;
+  color: inherit;
+  font-family: inherit;
 }
+button.aa-card { cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
+button.aa-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
+button.aa-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .aa-card.aa-mut { border-color: var(--danger); background: var(--danger-soft); }
 .aa-card-abbr { font-weight: 700; font-size: 0.9rem; }
 .aa-card-name { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
@@ -767,8 +774,88 @@ body.dark-theme .inline-allele-btn.active { color: #0d1117; }
 .docente-preview { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.84rem; line-height: 1.65; }
 
 .beta-dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--fg); padding: 20px; width: min(520px, 92vw); }
+.beta-dialog-lg { width: min(780px, 95vw); }
+.aa-dialog { width: min(640px, 94vw); }
 .beta-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.dlg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+
+/* Inspector: Rosca de Composição Química */
+.ins-comp-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.comp-donut-wrap { display: flex; align-items: center; gap: 14px; }
+.comp-legend { flex: 1; display: flex; flex-direction: column; gap: 5px; font-size: 0.76rem; }
+.comp-legend-row { display: flex; align-items: center; gap: 6px; }
+.comp-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; }
+.comp-lbl { color: var(--muted); flex: 1; }
+.comp-val { font-size: 0.75rem; }
+
+/* Modal Aminoácido 2D */
+.aa-dlg-class { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--accent); background: var(--surface-alt); }
+.aa-dlg-grid { display: grid; grid-template-columns: 210px 1fr; gap: 16px; align-items: start; }
+.aa-dlg-img-wrap { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; align-items: center; justify-content: center; }
+.aa-dlg-img-wrap img { width: 100%; height: auto; max-height: 200px; object-fit: contain; display: block; }
+.aa-dlg-meta { margin-top: 10px; padding: 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-size: 0.82rem; }
+
+/* Modal Ribossomo em Ação */
+.ribo-stage { display: flex; flex-direction: column; gap: 14px; }
+.ribo-shell { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ribo-subunit-50s { background: var(--surface); border: 1px solid var(--accent-border); border-radius: 26px 26px 10px 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ribo-sites-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: 0.75rem; font-weight: 700; }
+.ribo-site { padding: 4px 8px; border-radius: 7px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted); }
+.ribo-site.is-p { border-color: var(--accent-border); color: var(--accent); }
+.ribo-site.is-a { border-color: var(--base-t); color: var(--base-t); }
+.ribo-trna-dock { min-height: 78px; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+.ribo-trna-box { display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: 0.35; transform: translateY(-12px); transition: transform 0.28s ease, opacity 0.25s ease; }
+.ribo-trna-box.is-docked { opacity: 1; transform: translateY(0); }
+.ribo-trna-box.is-leaving { opacity: 0.18; transform: translateX(-44px) translateY(-6px); }
+.ribo-trna-cargo { font-size: 0.72rem; font-weight: 700; color: #fff; background: var(--accent); padding: 2px 8px; border-radius: 999px; }
+.ribo-trna-svg { width: 52px; height: 40px; }
+.ribo-trna-svg.is-release path { stroke: var(--base-u); fill: rgba(137, 87, 229, 0.14); }
+.ribo-trna-anti { font-size: 0.74rem; font-weight: 700; color: var(--accent); }
+.ribo-mrna-bar { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.ribo-codons { flex: 1; display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; }
+.ribo-codon-pill { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-alt); font-size: 0.84rem; font-weight: 700; flex: 0 0 auto; transition: all 0.2s ease; }
+.ribo-codon-pill.is-next { border-style: dashed; border-color: var(--accent); }
+.ribo-codon-pill.is-current { background: var(--accent); color: #fff; border-color: var(--accent); transform: scale(1.06); }
+body.dark-theme .ribo-codon-pill.is-current { color: #0d1117; }
+.ribo-codon-pill.is-done { opacity: 0.52; }
+.ribo-codon-pill.is-stop { border-color: var(--base-u); color: var(--base-u); }
+.ribo-codon-pill.is-stop.is-current { background: var(--base-u); color: #fff; }
+.ribo-subunit-30s { text-align: center; font-size: 0.72rem; color: var(--muted); background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px 8px 18px 18px; padding: 5px 10px; }
+.ribo-chain-wrap { display: flex; flex-direction: column; gap: 6px; }
+.ribo-chain { min-height: 36px; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+.ribo-chain-aa { padding: 4px 8px; border-radius: 6px; border: 1.5px solid var(--accent); background: var(--surface); font-size: 0.76rem; font-weight: 700; }
+.ribo-status { margin: 0; font-size: 0.8rem; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--fg); }
+
+/* Modal Replicação Semiconservativa */
+.repl-stage { display: flex; flex-direction: column; gap: 12px; }
+.repl-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.75rem; color: var(--muted); }
+.repl-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+.repl-dot.is-tpl { background: var(--muted); }
+.repl-dot.is-lead { background: var(--accent); }
+.repl-dot.is-lag { background: var(--base-t); }
+.repl-track-frame { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.repl-side-labels { display: flex; flex-direction: column; justify-content: space-between; padding: 10px 8px; background: var(--surface-alt); border-right: 1px solid var(--border); font-size: 0.68rem; font-weight: 700; color: var(--muted); flex: 0 0 96px; }
+.repl-fork-scroll { flex: 1; display: flex; gap: 4px; overflow-x: auto; padding: 10px 12px; align-items: stretch; }
+.repl-col { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 24px; flex: 0 0 24px; transition: transform 0.2s ease; position: relative; }
+.repl-col.is-okazaki-gap { margin-left: 6px; }
+.repl-col.is-okazaki-gap.is-ligated::before { content: "—"; position: absolute; top: 3px; left: -9px; color: var(--success); font-weight: 700; font-size: 0.75rem; }
+.repl-nt { width: 24px; height: 24px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: #fff; }
+.repl-nt.bg-A { background: var(--base-a); }
+.repl-nt.bg-T { background: var(--base-t); }
+.repl-nt.bg-C { background: var(--base-c); }
+.repl-nt.bg-G { background: var(--base-g); }
+.repl-nt.is-pending { background: var(--surface-alt); color: var(--muted); border: 1px dashed var(--border); }
+.repl-nt.is-template { opacity: 0.86; }
+.repl-nt.is-new { box-shadow: 0 0 0 2px var(--accent); }
+.repl-nt.is-new.is-lagging { box-shadow: 0 0 0 2px var(--base-t); }
+.repl-fork-mid { height: 14px; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; color: var(--muted); transition: height 0.2s ease; }
+.repl-col.is-open .repl-fork-mid { height: 26px; color: var(--accent); opacity: 0.6; }
+.repl-col.is-fork .repl-fork-mid { height: 22px; color: var(--danger); font-weight: 700; transform: scale(1.2); }
+
+@media (max-width: 640px) {
+  .aa-dlg-grid { grid-template-columns: 1fr; }
+}
 
 @media (max-width: 1080px) {
   .workbench-grid, .atlas-grid, .eval-grid { grid-template-columns: 1fr; }
