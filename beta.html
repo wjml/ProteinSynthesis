@@ -1239,20 +1239,27 @@
 
     <div id="repl-stage" class="repl-stage">
       <div class="repl-legend mono">
-        <span><i class="repl-dot is-tpl" aria-hidden="true"></i> Molde Parental</span>
+        <span><i class="repl-dot is-tpl" aria-hidden="true"></i> Moldes Parentais (externos)</span>
         <span><i class="repl-dot is-lead" aria-hidden="true"></i> Fita Líder (→ 5'→3' contínua)</span>
-        <span><i class="repl-dot is-lag" aria-hidden="true"></i> Fita Tardia (← Fragmentos de Okazaki)</span>
-        <span>⟨◇ Helicase (forquilha Y)</span>
+        <span><i class="repl-dot is-lag" aria-hidden="true"></i> Fita Tardia (← Okazaki 5'→3')</span>
+        <span><i class="repl-dot is-primer" aria-hidden="true"></i> Primer RNA (Primase)</span>
+        <span><i class="repl-dot is-lig" aria-hidden="true"></i> Selo DNA Ligase</span>
+      </div>
+
+      <div class="repl-hud mono" id="repl-hud">
+        <span class="orf-frame-badge" id="repl-hud-pos">Forquilha: 0 / 0 pb</span>
+        <span class="orf-frame-badge" id="repl-hud-frag">Okazaki: aguardando</span>
+        <span class="orf-frame-badge" id="repl-hud-enzymes">Enzimas: Helicase pronta</span>
       </div>
 
       <div class="repl-labels-col">
         <div class="repl-track-frame">
           <div class="repl-side-labels mono">
-            <span>Nova (5'←3')</span>
-            <span>Molde (5'→3')</span>
-            <span>Forquilha</span>
-            <span>Molde (3'→5')</span>
-            <span>Nova (5'→3')</span>
+            <span class="repl-lbl-tpl">Molde 5'→3' <small>Parental</small></span>
+            <span class="repl-lbl-lag">Nova 3'←5' <small>← Okazaki</small></span>
+            <span class="repl-lbl-fork">Forquilha <small>Helicase · H</small></span>
+            <span class="repl-lbl-lead">Nova 5'→3' <small>Líder →</small></span>
+            <span class="repl-lbl-tpl">Molde 3'→5' <small>Parental</small></span>
           </div>
           <div class="repl-fork-scroll" id="repl-fork-scroll"></div>
         </div>

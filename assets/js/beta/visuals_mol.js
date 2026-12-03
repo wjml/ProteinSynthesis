@@ -491,6 +491,9 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   const stage = document.getElementById('repl-stage');
   const forkTrack = document.getElementById('repl-fork-scroll');
   const statusEl = document.getElementById('repl-status');
+  const hudPosEl = document.getElementById('repl-hud-pos');
+  const hudFragEl = document.getElementById('repl-hud-frag');
+  const hudEnzEl = document.getElementById('repl-hud-enzymes');
   const playBtn = document.getElementById('repl-play-btn');
   const stepBtn = document.getElementById('repl-step-btn');
   const resetBtn = document.getElementById('repl-reset-btn');
@@ -512,12 +515,19 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir';
   };
 
-  const setBaseCell = (el, base, cls) => {
-    el.className = `repl-nt mono ${base ? `bg-${base}` : 'is-pending'} ${cls}`;
-    el.textContent = base || '·';
+  const makeShape = (base, posCls, extraCls = '') => {
+    const el = document.createElement('div');
+    if (base) {
+      el.className = `nt-shape ${posCls} nt-${base} bg-${base} ${extraCls}`.trim();
+      el.textContent = base;
+    } else {
+      el.className = `nt-shape ${posCls} repl-nt-wait ${extraCls}`.trim();
+      el.textContent = '·';
+    }
+    return el;
   };
 
-  // DOM persistente: cria os nós 1 única vez ao abrir o modal (permite transições CSS 2D/3D em 60 fps)
+  // DOM persistente: cria os nós 1 única vez preservando geometria Purina/Pirimidina e Pontes H da Bancada
   const buildForkDom = () => {
     if (!forkTrack) return;
     forkTrack.textContent = '';
@@ -526,24 +536,53 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     const okSize = 3;
 
     for (let i = 0; i < n; i++) {
-      const col = document.createElement('div');
+      const topBase = repl.comp[i]; // Molde Superior 5'->3'
+      const botBase = repl.dna[i];  // Molde Inferior 3'->5'
+      const hbStr = (botBase === 'A' || botBase === 'T') ? '..' : '...';
       const isOkazakiBoundary = i > 0 && i % okSize === 0;
+      const isFragEnd = (i % okSize === okSize - 1) || (i === n - 1);
+
+      const col = document.createElement('div');
       col.className = `repl-col${isOkazakiBoundary ? ' is-okazaki-gap' : ''}`;
 
-      const lagEl = document.createElement('span');
-      const tpl2El = document.createElement('span');
-      setBaseCell(tpl2El, repl.comp[i], 'is-template');
+      // 1. Molde Parental Superior (5'->3', pontas viradas p/ baixo)
+      const tplTop = document.createElement('div');
+      tplTop.className = 'repl-tpl-top';
+      tplTop.appendChild(makeShape(topBase, 'nt-top', 'is-parental'));
 
+      // 2. Canal Filha Superior (Pontes H + Nova Fita Tardia Okazaki 3'<-5')
+      const lagWrap = document.createElement('div');
+      lagWrap.className = 'repl-daughter-lag';
+      const lagHb = document.createElement('span');
+      lagHb.className = 'hbond repl-hb-lag';
+      lagHb.textContent = hbStr;
+      const lagEl = makeShape('', 'nt-bottom', 'repl-daughter-nt');
+      lagWrap.append(lagHb, lagEl);
+
+      // 3. Zona Central da Forquilha (Pontes H parentais <-> Helicase <-> Canal aberto)
       const helicase = document.createElement('div');
-      helicase.className = 'repl-fork-mid';
+      helicase.className = 'repl-fork-mid hbond';
 
-      const tpl1El = document.createElement('span');
-      setBaseCell(tpl1El, repl.dna[i], 'is-template');
-      const leadEl = document.createElement('span');
+      // 4. Canal Filha Inferior (Nova Fita Líder 5'->3' + Pontes H)
+      const leadWrap = document.createElement('div');
+      leadWrap.className = 'repl-daughter-lead';
+      const leadEl = makeShape('', 'nt-top', 'repl-daughter-nt');
+      const leadHb = document.createElement('span');
+      leadHb.className = 'hbond repl-hb-lead';
+      leadHb.textContent = hbStr;
+      leadWrap.append(leadEl, leadHb);
 
-      col.append(lagEl, tpl2El, helicase, tpl1El, leadEl);
+      // 5. Molde Parental Inferior (3'->5', pontas viradas p/ cima)
+      const tplBot = document.createElement('div');
+      tplBot.className = 'repl-tpl-bot';
+      tplBot.appendChild(makeShape(botBase, 'nt-bottom', 'is-parental'));
+
+      col.append(tplTop, lagWrap, helicase, leadWrap, tplBot);
       forkTrack.appendChild(col);
-      repl.cols.push({ col, lagEl, helicase, leadEl, i });
+      repl.cols.push({
+        col, lagWrap, lagHb, lagEl, helicase, leadWrap, leadEl,
+        topBase, botBase, hbStr, i, isFragEnd
+      });
     }
   };
 
@@ -552,24 +591,80 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     const n = repl.dna.length;
     const okSize = 3;
 
-    repl.cols.forEach(({ col, lagEl, helicase, leadEl, i }) => {
+    repl.cols.forEach(({ col, lagWrap, lagEl, helicase, leadEl, topBase, botBase, hbStr, i }) => {
       const isOpen = i < repl.idx;
       const isFork = i === repl.idx;
       const fragEnd = Math.min(n, Math.floor(i / okSize) * okSize + okSize);
-      const isLigated = isOpen && repl.idx >= fragEnd;
+      const lagReady = isOpen && repl.idx >= fragEnd;
+      const isPrimer = lagReady && i === fragEnd - 1;
+      const prevFragReady = i > 0 && i % okSize === 0 && repl.idx >= fragEnd;
+      const isPol3Tip = isOpen && i === repl.idx - 1;
+      const retroStep = lagReady ? (fragEnd - 1 - i) : 0;
 
       col.classList.toggle('is-open', isOpen);
       col.classList.toggle('is-fork', isFork);
-      col.classList.toggle('is-ligated', isLigated);
+      col.classList.toggle('is-lag-ready', lagReady);
+      col.classList.toggle('is-lag-waiting', isOpen && !lagReady);
+      col.classList.toggle('is-primer', isPrimer);
+      col.classList.toggle('is-ligated', prevFragReady);
+      col.classList.toggle('is-pol3-tip', isPol3Tip);
 
-      const lagBase = isOpen ? (COMP_DNA[repl.comp[i]] || repl.dna[i]) : '';
-      const leadBase = isOpen ? (COMP_DNA[repl.dna[i]] || repl.comp[i]) : '';
-      setBaseCell(lagEl, lagBase, isOpen ? 'is-new is-lagging' : '');
-      setBaseCell(leadEl, leadBase, isOpen ? 'is-new is-leading' : '');
+      // Fita Líder (5'->3' contínua atrás da Helicase)
+      const leadBase = COMP_DNA[botBase] || topBase;
+      if (isOpen) {
+        leadEl.className = `nt-shape nt-top nt-${leadBase} bg-${leadBase} repl-daughter-nt`;
+        leadEl.textContent = leadBase;
+      } else {
+        leadEl.className = 'nt-shape nt-top repl-nt-wait repl-daughter-nt';
+        leadEl.textContent = '·';
+      }
 
-      helicase.textContent = isFork ? '◇' : (isOpen ? '⇕' : '∶');
-      helicase.title = isFork ? 'Helicase abrindo a dupla-hélice em forquilha Y' : (isOpen ? 'Fitas separadas' : 'Dupla-hélice pareada');
+      // Fita Tardia (Okazaki: 5'->3' retrógrado após exposição do bloco de 3 nt)
+      const lagBase = COMP_DNA[topBase] || botBase;
+      lagWrap.style.transitionDelay = lagReady ? `${retroStep * 70}ms` : '0ms';
+      if (lagReady) {
+        lagEl.className = `nt-shape nt-bottom nt-${lagBase} bg-${lagBase} repl-daughter-nt${isPrimer ? ' is-primer-nt' : ''}`;
+        lagEl.textContent = lagBase;
+        lagEl.title = isPrimer ? `Primer RNA (Primase · 5' do fragmento de Okazaki)` : `Fita Tardia (${lagBase})`;
+      } else {
+        lagEl.className = 'nt-shape nt-bottom repl-nt-wait repl-daughter-nt';
+        lagEl.textContent = isOpen ? '·' : '';
+        lagEl.title = isOpen ? 'ssDNA exposto aguardando conclusão do bloco de Okazaki' : '';
+      }
+
+      if (isFork) {
+        helicase.className = 'repl-fork-mid is-helicase-node';
+        helicase.textContent = '◇';
+        helicase.title = `Helicase rompendo ${hbStr.length} pontes de H (${botBase}↔${topBase})`;
+      } else if (!isOpen) {
+        helicase.className = 'repl-fork-mid hbond';
+        helicase.textContent = hbStr;
+        helicase.title = `${hbStr.length} pontes de H (${botBase}↔${topBase})`;
+      } else {
+        helicase.className = 'repl-fork-mid hbond is-split';
+        helicase.textContent = '';
+        helicase.title = 'Fitas parentais separadas';
+      }
     });
+
+    // Atualiza HUD fixo sem mudar tamanho de janela
+    const fragNum = repl.idx === 0 ? 0 : Math.ceil(repl.idx / okSize);
+    const totalFrags = Math.ceil(n / okSize);
+    const closedBlock = repl.idx > 0 && (repl.idx % okSize === 0 || repl.idx === n);
+    if (hudPosEl) hudPosEl.textContent = `Forquilha: ${repl.idx} / ${n} pb`;
+    if (hudFragEl) {
+      hudFragEl.textContent = repl.idx === 0
+        ? `Okazaki: 0/${totalFrags} blocos`
+        : (closedBlock
+          ? `Okazaki #${fragNum}/${totalFrags}: Completo ✓`
+          : `Okazaki #${fragNum}/${totalFrags}: Expondo ssDNA…`);
+    }
+    if (hudEnzEl) {
+      if (repl.idx === 0) hudEnzEl.textContent = 'Enzimas: Helicase posicionada';
+      else if (repl.idx === n) hudEnzEl.textContent = 'Enzimas: DNA Ligase selou nicks';
+      else if (closedBlock) hudEnzEl.textContent = 'Enzimas: Primase + Pol III ◀ + Ligase';
+      else hudEnzEl.textContent = 'Enzimas: Helicase + Pol III → (Líder)';
+    }
 
     const activeCol = forkTrack.querySelector('.repl-col.is-fork');
     activeCol?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -582,7 +677,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     buildForkDom();
     updateForkView();
     if (statusEl) {
-      statusEl.textContent = 'Dupla-hélice parental íntegra. Helicase pronta para abrir a forquilha (Espaço / →).';
+      statusEl.textContent = 'Dupla-hélice parental fechada (A=T 2 pontes · G≡C 3 pontes). Use Reproduzir ou Passo +1 (Espaço / →).';
     }
   };
 
@@ -590,7 +685,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     const n = repl.dna.length;
     if (repl.idx >= n) {
       setPlayUI(false);
-      if (statusEl) statusEl.textContent = 'Replicação semiconservativa concluída: 2 moléculas-filhas idênticas (1 fita parental + 1 nova).';
+      if (statusEl) statusEl.textContent = 'Replicação semiconservativa concluída: cada dupla-hélice filha conserva 1 molde parental + 1 fita nova.';
       return false;
     }
 
@@ -598,13 +693,15 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     updateForkView();
 
     const pos = repl.idx;
+    const isClosed = pos % 3 === 0 || pos === n;
+    const fragNum = Math.ceil(pos / 3);
     if (statusEl) {
       if (pos === n) {
-        statusEl.textContent = 'DNA Ligase selou o último fragmento de Okazaki — 2 duplas-hélices semiconservativas completas!';
-      } else if (pos % 3 === 0) {
-        statusEl.textContent = `Posição ${pos}/${n}: DNA Ligase une o fragmento de Okazaki concluído na fita tardia.`;
+        statusEl.textContent = `Base ${pos}/${n}: Último fragmento de Okazaki (#${fragNum}) sintetizado ← e selado pela DNA Ligase.`;
+      } else if (isClosed) {
+        statusEl.textContent = `Base ${pos}/${n}: Primase inicia Primer 5', Pol III sintetiza Okazaki #${fragNum} (←) e DNA Ligase sela a junção.`;
       } else {
-        statusEl.textContent = `Posição ${pos}/${n}: Helicase desenrola a hélice; DNA Pol III sintetiza fita líder contínua e fragmento de Okazaki.`;
+        statusEl.textContent = `Base ${pos}/${n}: Helicase rompe pontes H; Pol III estende Fita Líder (→) enquanto molde superior expõe ssDNA.`;
       }
     }
     return repl.idx < n;
