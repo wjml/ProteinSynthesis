@@ -795,6 +795,7 @@ body.dark-theme .inline-allele-btn.active { color: #0d1117; }
 
 .beta-dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--fg); padding: 20px; width: min(520px, 92vw); }
 .beta-dialog-lg { width: min(880px, 96vw); margin: 3.5vh auto; max-height: 93dvh; overflow-y: auto; }
+.beta-dialog-xl { width: min(1200px, 96vw); margin: 3vh auto; max-height: 94dvh; overflow-y: auto; }
 .aa-dialog { width: min(640px, 94vw); }
 .beta-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
@@ -872,74 +873,86 @@ body.dark-theme .ribo-codon-pill.is-current { color: #0d1117; }
 .repl-leg-pill.is-lag .repl-swatch { background: var(--base-t); }
 .repl-leg-pill.is-helicase { border-color: rgba(220, 38, 38, 0.35); background: var(--danger-soft); color: var(--danger); }
 .repl-leg-pill.is-topo { border-color: rgba(37, 99, 235, 0.35); background: rgba(37, 99, 235, 0.1); color: var(--base-a); }
+.repl-leg-pill.is-ssb { border-color: rgba(194, 120, 3, 0.45); background: var(--surface); color: var(--base-t); }
+.repl-swatch.is-ssb-sw { height: 10px; border-radius: 999px; border: 1.5px dashed var(--base-t); background: var(--surface-alt); }
 .repl-leg-pill.is-lig { border-color: rgba(22, 163, 74, 0.4); background: var(--success-soft); color: var(--success); }
 .leg-ico { width: 18px; height: 13px; display: block; flex: 0 0 auto; }
 
 .repl-hud { display: flex; flex-wrap: wrap; gap: 8px; min-height: 26px; font-variant-numeric: tabular-nums; }
 .repl-track-frame { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-.repl-side-labels { display: flex; flex-direction: column; justify-content: space-between; padding: 14px 10px; background: var(--surface-alt); border-right: 1px solid var(--border); font-size: 0.67rem; font-weight: 700; color: var(--muted); flex: 0 0 142px; line-height: 1.2; }
-.repl-side-labels small { display: block; font-size: 0.59rem; opacity: 0.85; font-weight: 600; }
-.repl-dir-tag { font-style: normal; padding: 1px 4px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); margin-right: 3px; }
+.repl-side-labels { display: flex; flex-direction: column; justify-content: space-between; padding: 20px 12px; background: var(--surface-alt); border-right: 1px solid var(--border); font-size: 0.72rem; font-weight: 700; color: var(--muted); flex: 0 0 150px; line-height: 1.2; }
+.repl-side-labels small { display: block; font-size: 0.61rem; opacity: 0.85; font-weight: 500; margin-top: 1px; }
 .repl-lbl-tpl { color: var(--fg); }
 .repl-lbl-lag { color: var(--base-t); }
 .repl-lbl-lead { color: var(--accent); }
 .repl-lbl-fork { color: var(--danger); }
-.repl-side-ends-right { display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 16px 7px; background: var(--surface-alt); border-left: 1px solid var(--border); font-size: 0.72rem; font-weight: 700; flex: 0 0 28px; color: var(--muted); }
+.repl-side-ends-left, .repl-side-ends-right { display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 20px 6px; background: var(--surface); font-size: 0.71rem; font-weight: 700; flex: 0 0 42px; color: var(--muted); }
+.repl-side-ends-left { border-right: 1px solid var(--border); }
+.repl-side-ends-right { border-left: 1px solid var(--border); }
 .repl-end-tpl { color: var(--fg); }
 .repl-end-lag { color: var(--base-t); }
 .repl-end-lead { color: var(--accent); }
 .repl-end-fork { color: var(--danger); }
 
-.repl-fork-scroll { flex: 1; display: flex; gap: 3px; overflow-x: auto; padding: 20px 16px; align-items: center; min-height: 262px; perspective: 850px; }
-.repl-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 26px; flex: 0 0 26px; position: relative; transform-style: preserve-3d; }
-.repl-col .nt-shape { width: 26px; height: 28px; font-size: 0.78rem; }
-.repl-col.is-okazaki-gap { margin-left: 14px; }
+.repl-fork-scroll { flex: 1; display: flex; gap: 4px; overflow-x: auto; padding: 26px 18px 24px; align-items: center; min-height: 298px; perspective: 850px; }
+.repl-origin-dock { display: flex; align-items: center; justify-content: center; flex: 0 0 28px; width: 28px; height: 28px; margin-right: 2px; transition: opacity 0.25s ease, width 0.25s ease, margin 0.25s ease; }
+.repl-origin-dock.is-active-hel { opacity: 1; }
+.repl-origin-dock:not(.is-active-hel) { opacity: 0; width: 0; flex-basis: 0; margin: 0; overflow: hidden; pointer-events: none; }
 
-/* Ligações Fosfodiéster + Esferas de Fosfato em TODAS as 4 fitas */
-.repl-backbone { position: relative; width: 32px; height: 4px; border-radius: 2px; margin: 2px 0; transition: opacity 0.25s ease, background 0.25s ease; }
-.repl-backbone.is-parental { background: var(--muted); opacity: 0.85; }
+.repl-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 30px; flex: 0 0 30px; position: relative; transform-style: preserve-3d; }
+.repl-col .nt-shape { width: 28px; height: 29px; font-size: 0.79rem; }
+
+/* Ligações Fosfodiéster Contínuas + Esferas de Fosfato (junção 3'-O-P-O-5') */
+.repl-backbone { position: relative; width: 34px; height: 4px; margin: 3px -2px; border-radius: 1px; transition: opacity 0.25s ease, background 0.25s ease, width 0.22s ease, margin 0.22s ease; }
+.repl-backbone.is-parental { background: var(--muted); opacity: 0.9; }
 .repl-backbone.is-leading { background: var(--accent); }
-.repl-backbone.is-lagging { width: 28px; background: var(--base-t); }
+.repl-backbone.is-lagging { background: var(--base-t); }
+.repl-col.is-lag-nick-left:not(.is-ligated) .repl-backbone.is-lagging { width: 25px; margin-left: 7px; border-left: 2.5px solid var(--danger); }
 .repl-col.is-primer .repl-backbone.is-lagging { background: var(--base-u); }
-.repl-col.is-lag-waiting .repl-backbone.is-lagging { opacity: 0.15; }
-.repl-p-dot { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 7px; height: 7px; border-radius: 50%; background: var(--surface); border: 1.8px solid currentColor; z-index: 2; }
+.repl-col.is-lag-waiting .repl-backbone.is-lagging { opacity: 0.14; }
+.repl-p-dot { position: absolute; left: 0; top: 50%; transform: translate(-50%, -50%); width: 7px; height: 7px; border-radius: 50%; background: var(--surface); border: 1.8px solid currentColor; z-index: 2; }
+.repl-col:first-of-type .repl-p-dot { left: 50%; }
 .repl-backbone.is-parental .repl-p-dot { color: var(--muted); }
 .repl-backbone.is-leading .repl-p-dot { color: var(--accent); }
 .repl-backbone.is-lagging .repl-p-dot { color: var(--base-t); }
 .repl-col.is-primer .repl-backbone.is-lagging .repl-p-dot { color: var(--base-u); }
+.repl-col.is-lag-nick-left:not(.is-ligated) .repl-backbone.is-lagging .repl-p-dot { left: 100%; }
 
-.repl-pol-badge { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.56rem; font-weight: 700; white-space: nowrap; pointer-events: none; line-height: 1; z-index: 5; }
-.repl-backbone.is-leading .repl-pol-badge { top: -14px; color: var(--accent); }
-.repl-backbone.is-lagging .repl-pol-badge { bottom: -17px; color: var(--base-t); }
-.repl-pol-badge.is-enzyme-pill { padding: 1.5px 5px; border-radius: 999px; color: #fff !important; box-shadow: 0 1px 4px rgba(0,0,0,0.2); animation: aaPopIn 0.22s ease; }
+.repl-pol-badge { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.57rem; font-weight: 700; white-space: nowrap; pointer-events: none; line-height: 1; z-index: 5; }
+.repl-backbone.is-leading .repl-pol-badge { bottom: calc(100% + 5px); color: var(--accent); }
+.repl-backbone.is-lagging .repl-pol-badge { top: calc(100% + 9px); color: var(--base-t); }
+.repl-pol-badge.is-enzyme-pill { padding: 2px 5px; border-radius: 999px; color: #fff !important; box-shadow: 0 1px 4px rgba(0,0,0,0.2); animation: aaPopIn 0.22s ease; }
 .repl-pol-badge.is-lead-enz { background: var(--accent); }
 .repl-pol-badge.is-primer-enz { background: var(--base-u); }
 .repl-pol-badge.is-lag-enz { background: var(--base-t); }
-.repl-pol-badge.is-primer-lbl { left: 26%; color: var(--base-u) !important; }
+.repl-pol-badge.is-lag-enz.is-shifted-right { left: 68%; }
+.repl-pol-badge.is-pol1-enz { background: var(--success); left: 26%; }
+.repl-pol-badge.is-primer-lbl { color: var(--base-u) !important; }
 
-/* Selo SVG Covalente da DNA Ligase unindo o fosfodiéster entre blocos de Okazaki */
-.repl-ligase-svg { position: absolute; bottom: -6px; left: -17px; width: 22px; height: 16px; opacity: 0; pointer-events: none; z-index: 6; transition: opacity 0.25s ease, transform 0.25s ease; }
+/* Selo SVG Covalente da DNA Ligase exatamente sobre a junção entre blocos de Okazaki */
+.repl-ligase-svg { position: absolute; bottom: -6px; left: -13px; width: 22px; height: 16px; opacity: 0; pointer-events: none; z-index: 6; transition: opacity 0.25s ease, transform 0.25s ease; }
 .repl-col.is-ligated .repl-ligase-svg { opacity: 1; }
 .repl-col.is-just-ligated .repl-ligase-svg { transform: scale(1.22); }
 
 /* Forma em Y contínua da forquilha (fechado à direita -> vértice Helicase diagonal -> aberto à esquerda) */
 .repl-tpl-top, .repl-tpl-bot { display: flex; flex-direction: column; align-items: center; position: relative; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); z-index: 2; }
-.repl-col:not(.is-open):not(.is-fork) .repl-tpl-top { transform: translateY(59px); }
-.repl-col:not(.is-open):not(.is-fork) .repl-tpl-bot { transform: translateY(-59px); }
-.repl-col.is-fork .repl-tpl-top { transform: translateY(28px) rotate(-10deg); }
-.repl-col.is-fork .repl-tpl-bot { transform: translateY(-28px) rotate(10deg); }
+.repl-col:not(.is-open):not(.is-fork) .repl-tpl-top { transform: translateY(61px); }
+.repl-col:not(.is-open):not(.is-fork) .repl-tpl-bot { transform: translateY(-61px); }
+.repl-col.is-fork .repl-tpl-top { transform: translateY(29px) rotate(-10deg); }
+.repl-col.is-fork .repl-tpl-bot { transform: translateY(-29px) rotate(10deg); }
 
 .repl-daughter-lag, .repl-daughter-lead { position: relative; display: flex; flex-direction: column; align-items: center; transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
 .repl-col:not(.is-open) .repl-daughter-lag,
 .repl-col:not(.is-open) .repl-daughter-lead { opacity: 0; transform: scaleY(0.2); pointer-events: none; }
-.repl-col.is-lag-waiting .repl-hb-lag { opacity: 0.18; }
-.repl-col.is-lag-waiting .repl-daughter-lag .nt-shape { background: var(--surface-alt); color: var(--base-t); border: 1.5px dashed var(--base-t); font-size: 0.65rem; }
+.repl-col.is-lag-waiting .repl-hb-lag { opacity: 0.16; }
+.repl-col.is-lag-waiting .repl-daughter-lag .nt-shape.is-ssb-nt { background: var(--surface-alt); color: var(--base-t); border: 1.5px dashed var(--base-t); font-size: 0.61rem; font-weight: 700; border-radius: 999px; height: 22px; margin: 3.5px 0; }
 .repl-col.is-pol3-tip .repl-daughter-lead .nt-shape { box-shadow: 0 0 0 2px var(--accent); }
 .nt-shape.is-primer-nt { box-shadow: inset 0 0 0 2px #fff; }
+.nt-shape.is-pol1-repaired { box-shadow: 0 0 0 2px var(--success); }
 .nt-shape.repl-nt-wait { background: var(--surface-alt); color: var(--muted); border: 1px dashed var(--border); }
 
 .repl-hb-lag, .repl-hb-lead { width: 100%; height: 11px; display: flex; align-items: center; justify-content: center; }
-.repl-fork-mid { width: 100%; height: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; z-index: 3; }
+.repl-fork-mid { width: 100%; height: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; z-index: 3; }
 .repl-enz-svg { display: block; }
 .is-helicase-svg { width: 28px; height: 22px; animation: aaPopIn 0.25s ease; }
 .is-topo-svg { width: 26px; height: 18px; }
@@ -1039,6 +1052,9 @@ body.dark-theme .codon-64-btn.is-active { color: #0d1117; }
   .atlas-article { padding: 18px 16px; }
   .aa-dlg-grid, .chargaff-visual-split, .codon-studio-grid, .atlas-qc-opts { grid-template-columns: 1fr; }
   .inline-toggle-group { flex-wrap: wrap; }
+  .repl-side-labels { flex: 0 0 92px; padding: 14px 6px; font-size: 0.62rem; }
+  .repl-side-labels small { display: none; }
+  .repl-side-ends-left, .repl-side-ends-right { flex: 0 0 32px; padding: 14px 3px; font-size: 0.62rem; }
   .beta-btn-mini, .glossary-chip, .inline-allele-btn, .codon-64-btn, .layer-btn, .beta-icon-btn, .beta-classic-link {
     min-height: 40px;
     display: inline-flex;

@@ -1220,10 +1220,10 @@
   </dialog>
 
   <!-- Modal Animação: Replicação Semiconservativa do DNA -->
-  <dialog id="replication-dialog" class="beta-dialog beta-dialog-lg">
+  <dialog id="replication-dialog" class="beta-dialog beta-dialog-xl">
     <div class="dlg-head">
       <div>
-        <div class="card-kicker">Helicase · DNA Polimerase III · DNA Ligase</div>
+        <div class="card-kicker">Topoisomerase · Helicase · SSB · Primase · DNA Pol III &amp; I · DNA Ligase</div>
         <h3 style="margin:0;"><i class="fas fa-clone"></i> Replicação Semiconservativa</h3>
       </div>
       <button type="button" class="beta-btn-mini" id="repl-close-btn" aria-label="Fechar">✕</button>
@@ -1242,34 +1242,42 @@
         <span class="repl-leg-pill is-tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (fosfodiéster contínuo)</span>
         <span class="repl-leg-pill is-helicase"><svg class="leg-ico" viewBox="0 0 18 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 17,7 14,13 6,13" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.6"/></svg> Helicase</span>
         <span class="repl-leg-pill is-topo"><svg class="leg-ico" viewBox="0 0 16 14" aria-hidden="true"><circle cx="8" cy="7" r="5" fill="none" stroke="var(--base-a)" stroke-width="2" stroke-dasharray="6 3"/></svg> Topoisomerase</span>
-        <span class="repl-leg-pill is-lead"><i class="repl-swatch" aria-hidden="true"></i> Fita Líder Contínua (Pol III 5'→3' →)</span>
+        <span class="repl-leg-pill is-ssb"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> SSB (ssDNA)</span>
+        <span class="repl-leg-pill is-lead"><i class="repl-swatch" aria-hidden="true"></i> Fita Líder Contínua (Pol III ▶)</span>
         <span class="repl-leg-pill is-primer"><i class="repl-swatch" aria-hidden="true"></i> Primer RNA (Primase)</span>
-        <span class="repl-leg-pill is-lag"><i class="repl-swatch" aria-hidden="true"></i> Okazaki Descontínuo (← 5'→3')</span>
-        <span class="repl-leg-pill is-lig"><svg class="leg-ico" viewBox="0 0 20 12" aria-hidden="true"><line x1="1" y1="6" x2="19" y2="6" stroke="var(--success)" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="6" r="3.5" fill="var(--success)"/></svg> Selo DNA Ligase</span>
+        <span class="repl-leg-pill is-lag"><i class="repl-swatch" aria-hidden="true"></i> Okazaki (Pol III ◀)</span>
+        <span class="repl-leg-pill is-lig"><svg class="leg-ico" viewBox="0 0 20 12" aria-hidden="true"><line x1="1" y1="6" x2="19" y2="6" stroke="var(--success)" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="6" r="3.5" fill="var(--success)"/></svg> Pol I (reparo) + Ligase</span>
       </div>
 
       <div class="repl-hud mono" id="repl-hud">
         <span class="orf-frame-badge" id="repl-hud-pos">Forquilha: 0 / 0 pb</span>
         <span class="orf-frame-badge" id="repl-hud-frag">Okazaki: 0/0 blocos</span>
-        <span class="orf-frame-badge" id="repl-hud-enzymes">Enzimas: Topoisomerase + Helicase prontas</span>
+        <span class="orf-frame-badge" id="repl-hud-enzymes">Enzimas: Dupla-hélice intacta (Origem)</span>
       </div>
 
       <div class="repl-labels-col">
         <div class="repl-track-frame">
-          <div class="repl-side-labels mono">
-            <span class="repl-lbl-tpl"><i class="repl-dir-tag">5'→</i> Molde Sup. <small>Parental · Fosfodiéster</small></span>
-            <span class="repl-lbl-lag"><i class="repl-dir-tag">3'←5'</i> Fita Tardia <small>Primer + Okazaki ◀</small></span>
-            <span class="repl-lbl-fork">Forquilha Y <small>Helicase · Topo</small></span>
-            <span class="repl-lbl-lead"><i class="repl-dir-tag">5'→3'</i> Fita Líder <small>Pol III Contínua ▶</small></span>
-            <span class="repl-lbl-tpl"><i class="repl-dir-tag">3'→</i> Molde Inf. <small>Parental · Fosfodiéster</small></span>
+          <div class="repl-side-labels">
+            <span class="repl-lbl-tpl">Molde Superior <small>Parental · Fosfodiéster</small></span>
+            <span class="repl-lbl-lag">Fita Tardia <small>Okazaki · Primase · Pol I/III</small></span>
+            <span class="repl-lbl-fork">Forquilha Y <small>Helicase · Topo · SSB</small></span>
+            <span class="repl-lbl-lead">Fita Líder <small>Pol III Contínua</small></span>
+            <span class="repl-lbl-tpl">Molde Inferior <small>Parental · Fosfodiéster</small></span>
+          </div>
+          <div class="repl-side-ends-left mono" aria-label="Polaridade inicial das fitas">
+            <span class="repl-end-tpl">5'→</span>
+            <span class="repl-end-lag">3'←</span>
+            <span class="repl-end-fork">Ori</span>
+            <span class="repl-end-lead">5'→</span>
+            <span class="repl-end-tpl">3'→</span>
           </div>
           <div class="repl-fork-scroll" id="repl-fork-scroll"></div>
-          <div class="repl-side-ends-right mono" aria-hidden="true">
-            <span class="repl-end-tpl">3'</span>
-            <span class="repl-end-lag">5'</span>
-            <span class="repl-end-fork">Y</span>
-            <span class="repl-end-lead">3'</span>
-            <span class="repl-end-tpl">5'</span>
+          <div class="repl-side-ends-right mono" aria-label="Polaridade final das fitas">
+            <span class="repl-end-tpl">→3'</span>
+            <span class="repl-end-lag">←5'</span>
+            <span class="repl-end-fork">Y→</span>
+            <span class="repl-end-lead">→3'</span>
+            <span class="repl-end-tpl">→5'</span>
           </div>
         </div>
       </div>
