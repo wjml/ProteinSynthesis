@@ -9,7 +9,7 @@ import { findPamTargets, simulateCrisprRepair, computePunnett, computeDihybrid, 
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64 } from './labs_extra.js';
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem } from './quiz_bank.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
-import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel } from './visuals_atlas.js';
+import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel, renderAtlasCrisprSvg, renderAtlasMendelSvg, renderAtlasPopgenSvg, renderAtlasCytogenSvg } from './visuals_atlas.js';
 import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotypeBars, renderDriftSvg } from './visuals_labs.js';
 
 const LAYER_GUIDES = {
@@ -1292,10 +1292,45 @@ async function init() {
     btn.addEventListener('click', () => {
       const ch = btn.dataset.atlasCh;
       document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach(b => b.classList.toggle('active', b === btn));
-      ['diseases', 'dna', 'rna', 'codons'].forEach(c => {
-        const el = $(`atlas-ch-${c}`);
-        if (el) el.hidden = c !== ch;
+      document.querySelectorAll('.atlas-article .atlas-chapter').forEach((el) => {
+        el.hidden = el.id !== `atlas-ch-${ch}`;
       });
+    });
+  });
+
+  // Capítulos 5 a 8 do Atlas Vivo (CRISPR, Mendel, PopGen HW, Citogenética)
+  document.querySelectorAll('[data-atlas-crispr]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-atlas-crispr]').forEach(b => b.classList.toggle('active', b === btn));
+      renderAtlasCrisprSvg($('atlas-crispr-svg'), btn.dataset.atlasCrispr);
+    });
+  });
+  renderAtlasCrisprSvg($('atlas-crispr-svg'), 'nhej');
+
+  const updateAtlasMendel = () => renderAtlasMendelSvg($('atlas-mendel-svg'), $('atlas-mendel-select')?.value || 'complete');
+  $('atlas-mendel-select')?.addEventListener('change', updateAtlasMendel);
+  updateAtlasMendel();
+
+  const updateAtlasPopgen = () => {
+    const pVal = Number($('atlas-hw-p')?.value || 0.5);
+    if ($('atlas-hw-p-val')) $('atlas-hw-p-val').textContent = pVal.toFixed(2);
+    renderAtlasPopgenSvg($('atlas-popgen-svg'), pVal);
+  };
+  $('atlas-hw-p')?.addEventListener('input', updateAtlasPopgen);
+  updateAtlasPopgen();
+
+  document.querySelectorAll('[data-atlas-cyto]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-atlas-cyto]').forEach(b => b.classList.toggle('active', b === btn));
+      renderAtlasCytogenSvg($('atlas-cytogen-svg'), btn.dataset.atlasCyto);
+    });
+  });
+  renderAtlasCytogenSvg($('atlas-cytogen-svg'), 'normal');
+
+  document.querySelectorAll('[data-open-lab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setMode('workbench');
+      document.querySelector(`#beta-lab-switcher [data-lab="${btn.dataset.openLab}"]`)?.click();
     });
   });
   const updateChargaff = () => {

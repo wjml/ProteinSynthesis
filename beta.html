@@ -77,6 +77,10 @@
             <button type="button" class="beta-btn-mini" data-atlas-ch="rna">Cap. 2 · RNA &amp; Splicing</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="codons">Cap. 3 · Código Genético</button>
             <button type="button" class="beta-btn-mini" data-atlas-ch="diseases">Cap. 4 · Patologia Molecular</button>
+            <button type="button" class="beta-btn-mini" data-atlas-ch="crispr">Cap. 5 · CRISPR-Cas9</button>
+            <button type="button" class="beta-btn-mini" data-atlas-ch="mendel">Cap. 6 · Mendel &amp; Epistasia</button>
+            <button type="button" class="beta-btn-mini" data-atlas-ch="popgen">Cap. 7 · Populações (HW)</button>
+            <button type="button" class="beta-btn-mini" data-atlas-ch="cytogen">Cap. 8 · Citogenética</button>
           </div>
 
           <div id="atlas-ch-dna" class="atlas-chapter">
@@ -231,6 +235,100 @@
               </div>
             </div>
           </div><!-- /#atlas-ch-diseases -->
+
+          <div id="atlas-ch-crispr" class="atlas-chapter" hidden>
+            <div class="atlas-kicker">Capítulo 5 · Edição Genômica Programável</div>
+            <h1>Como o sistema CRISPR-Cas9 localiza, cliva e edita o DNA</h1>
+            <p class="atlas-lead">Guiada por um RNA de 20 nt adjacente a um motivo PAM (5'-NGG-3'), a endonuclease Cas9 provoca quebra dupla fita (DSB) reparada por via NHEJ ou HDR.</p>
+            <div class="inline-experiment-card">
+              <div class="inline-exp-header">
+                <strong><i class="fas fa-cut"></i> Simulação da Via de Reparo</strong>
+                <div class="inline-toggle-group" role="group" aria-label="Via de reparo CRISPR">
+                  <button type="button" class="beta-btn-mini active" data-atlas-crispr="nhej">NHEJ (Knockout / Indel)</button>
+                  <button type="button" class="beta-btn-mini" data-atlas-crispr="hdr">HDR (Correção c/ Molde)</button>
+                </div>
+              </div>
+              <div id="atlas-crispr-svg" class="atlas-svg-stage"></div>
+              <div class="inline-exp-footer">
+                <button type="button" class="beta-btn-secondary" data-open-lab="crispr"><i class="fas fa-external-link-alt"></i> Buscar alvos PAM no Editor CRISPR</button>
+              </div>
+            </div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card"><h3>Básica: RNA Guia + Cas9</h3><p>O sgRNA pareia por complementaridade de bases com o DNA-alvo, funcionando como GPS molecular da nuclease Cas9.</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Motivo PAM &amp; Corte</h3><p>Sem a sequência PAM (5'-NGG-3') adjacente, a Cas9 não abre a dupla-hélice; o corte ocorre exatamente 3 pb a montante do PAM.</p></div>
+              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Região Seed &amp; Off-Target</h3><p>Os 8–10 nt proximais ao PAM (região seed) exigem pareamento estrito para evitar cortes fora do alvo; tratos Poly-T abortam transcrição U6.</p></div>
+            </div>
+          </div>
+
+          <div id="atlas-ch-mendel" class="atlas-chapter" hidden>
+            <div class="atlas-kicker">Capítulo 6 · Herança Mendeliana &amp; Interações Gênicas</div>
+            <h1>Segregação, Dominância, Alelos Múltiplos e Epistasia</h1>
+            <p class="atlas-lead">Alterne os modelos abaixo para visualizar como diferentes relações entre alelos e genes não-alelos transformam as proporções fenotípicas da F2.</p>
+            <div class="inline-experiment-card">
+              <div class="inline-exp-header">
+                <strong><i class="fas fa-seedling"></i> Cenário Genético</strong>
+                <select id="atlas-mendel-select" class="beta-btn-mini">
+                  <option value="complete">Dominância Completa (3 : 1)</option>
+                  <option value="incomplete">Dominância Incompleta (1 : 2 : 1)</option>
+                  <option value="abo">Sistema ABO / Codominância</option>
+                  <option value="epistasis">Epistasia Recessiva (9 : 3 : 4)</option>
+                </select>
+              </div>
+              <div id="atlas-mendel-svg" class="atlas-svg-stage"></div>
+              <div class="inline-exp-footer">
+                <button type="button" class="beta-btn-secondary" data-open-lab="mendel"><i class="fas fa-external-link-alt"></i> Abrir Quadros de Punnett na Bancada</button>
+              </div>
+            </div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card"><h3>Básica: 1ª Lei de Mendel</h3><p>Os dois alelos de um gene segregam-se na meiose, garantindo que cada gameta carregue apenas uma cópia.</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Além da Dominância</h3><p>Na dominância incompleta o heterozigoto é intermediário; na codominância (IᴬIᴮ) ambos os produtos gênicos se expressam juntos.</p></div>
+              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Epistasia &amp; Poligenia</h3><p>Epistasia ocorre quando um lócus mascara a expressão de outro gene não-alelo na via bioquímica (ex.: ee em labradores).</p></div>
+            </div>
+          </div>
+
+          <div id="atlas-ch-popgen" class="atlas-chapter" hidden>
+            <div class="atlas-kicker">Capítulo 7 · Genética de Populações &amp; Evolução</div>
+            <h1>Equilíbrio de Hardy-Weinberg, Seleção e Deriva</h1>
+            <p class="atlas-lead">Deslize a frequência alélica <strong>p(A)</strong> para observar na parábola como as frequências genotípicas p², 2pq e q² variam numa população em equilíbrio.</p>
+            <div class="inline-experiment-card">
+              <label>Frequência alélica p(A): <input type="range" id="atlas-hw-p" min="0.05" max="0.95" step="0.05" value="0.50"> <strong class="mono" id="atlas-hw-p-val">0.50</strong></label>
+              <div id="atlas-popgen-svg" class="atlas-svg-stage" style="margin-top:10px;"></div>
+              <div class="inline-exp-footer">
+                <button type="button" class="beta-btn-secondary" data-open-lab="popgen"><i class="fas fa-external-link-alt"></i> Simular Deriva &amp; Seleção (Monte Carlo)</button>
+              </div>
+            </div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card"><h3>Básica: Equilíbrio Nulo</h3><p>Na ausência de evolução, p + q = 1 e os heterozigotos (2pq) atingem seu máximo teórico de 50% quando p = q = 0,5.</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Teste χ²</h3><p>Desvios significativos entre frequências observadas e esperadas (χ² &gt; 3,84) sinalizam forças evolutivas ou endogamia.</p></div>
+              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Deriva &amp; Sobredominância</h3><p>Populações pequenas (baixo Nₑ) sofrem oscilações aleatórias severas; quando w(Aa) &gt; w(AA), a seleção mantém o polimorfismo.</p></div>
+            </div>
+          </div>
+
+          <div id="atlas-ch-cytogen" class="atlas-chapter" hidden>
+            <div class="atlas-kicker">Capítulo 8 · Citogenética Humana &amp; Heredogramas</div>
+            <h1>Segregação Meiótica, Cariótipo e Árvores Genealógicas</h1>
+            <p class="atlas-lead">Compare abaixo o resultado cromossômico da meiose normal frente aos erros de não-disjunção na Meiose I e Meiose II.</p>
+            <div class="inline-experiment-card">
+              <div class="inline-exp-header">
+                <strong><i class="fas fa-dna"></i> Simulador de Segregação Meiótica</strong>
+                <div class="inline-toggle-group" role="group" aria-label="Tipo de segregação meiótica">
+                  <button type="button" class="beta-btn-mini active" data-atlas-cyto="normal">Meiose Normal</button>
+                  <button type="button" class="beta-btn-mini" data-atlas-cyto="m1">Não-Disjunção M-I</button>
+                  <button type="button" class="beta-btn-mini" data-atlas-cyto="m2">Não-Disjunção M-II</button>
+                </div>
+              </div>
+              <div id="atlas-cytogen-svg" class="atlas-svg-stage"></div>
+              <div class="inline-exp-footer wb-compare-group">
+                <button type="button" class="beta-btn-secondary" data-open-lab="karyotype"><i class="fas fa-external-link-alt"></i> Explorar Cariótipo (Denver)</button>
+                <button type="button" class="beta-btn-secondary" data-open-lab="pedigree"><i class="fas fa-external-link-alt"></i> Explorar Heredogramas SVG</button>
+              </div>
+            </div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card"><h3>Básica: Euploidia &amp; Símbolos</h3><p>Células somáticas humanas possuem 46 cromossomos (22 pares autossômicos + XX/XY). Em heredogramas, □ é masculino e ○ feminino.</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Classificação de Denver</h3><p>Pares de 1 a 22 são organizados em grupos A–G conforme tamanho e posição centromérica (metacêntrico, submetacêntrico, acrocêntrico).</p></div>
+              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Aneuploidias &amp; Risco Familial</h3><p>Não-disjunção origina trissomias (+21, +18, +13, XXY) e monossomia 45,X; deleções terminais como del(5p) alteram a estrutura sem mudar o nº total.</p></div>
+            </div>
+          </div>
         </article>
 
         <aside class="atlas-sidebar">
