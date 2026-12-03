@@ -289,8 +289,6 @@ body.dark-theme .beta-btn-primary { color: #0d1117; }
 .crispr-donor-row { margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
 .crispr-diff-lines { font-size: 0.84rem; white-space: pre-wrap; word-break: break-all; line-height: 1.7; }
 .mendel-mode-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.beta-btn-mini.active { background: var(--accent); color: #fff; border-color: transparent; }
-body.dark-theme .beta-btn-mini.active { color: #0d1117; }
 .punnett-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(76px, 1fr)); gap: 6px; margin: 12px 0; overflow-x: auto; }
 .punnett-cell small { display: block; font-size: 0.66rem; font-weight: 500; color: var(--muted); margin-top: 3px; }
 .hw-bar-chart { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -337,6 +335,8 @@ body.dark-theme .beta-btn-mini.active { color: #0d1117; }
   cursor: pointer;
 }
 .beta-btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+.beta-btn-mini.active, .beta-btn-mini.active:hover { background: var(--accent); color: #fff; border-color: transparent; }
+body.dark-theme .beta-btn-mini.active, body.dark-theme .beta-btn-mini.active:hover { color: #0d1117; }
 .aa-card.aa-stop { border-color: var(--base-u); border-top-color: var(--base-u); background: rgba(137, 87, 229, 0.1); }
 .aa-card.aa-stop .aa-card-abbr { color: var(--base-u); }
 .aa-card.aa-incomplete { border-style: dashed; border-top-style: dashed; border-color: var(--border); opacity: 0.65; display: flex; flex-direction: column; justify-content: center; align-items: center; }
@@ -853,8 +853,30 @@ body.dark-theme .ribo-codon-pill.is-current { color: #0d1117; }
 .repl-col.is-open .repl-fork-mid { height: 26px; color: var(--accent); opacity: 0.6; }
 .repl-col.is-fork .repl-fork-mid { height: 22px; color: var(--danger); font-weight: 700; transform: scale(1.2); }
 
+/* Atlas Vivo: Ilustrações SVG, Chargaff e Roda de Códons */
+.atlas-svg-stage { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+.atlas-svg-stage svg { width: 100%; height: auto; display: block; }
+.chargaff-bar-wrap { display: flex; flex-direction: column; gap: 6px; }
+.chargaff-bar-track { display: flex; height: 26px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+.chargaff-seg { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.76rem; font-weight: 700; transition: width 0.2s ease; }
+.chargaff-seg.bg-A { background: var(--base-a); }
+.chargaff-seg.bg-T { background: var(--base-t); }
+.chargaff-seg.bg-C { background: var(--base-c); }
+.chargaff-seg.bg-G { background: var(--base-g); }
+.chargaff-meta { font-size: 0.76rem; color: var(--muted); }
+.chargaff-visual-split { display: grid; grid-template-columns: 1fr 290px; gap: 12px; align-items: center; margin-top: 10px; }
+.codon-studio-grid { display: grid; grid-template-columns: 1fr 270px; gap: 16px; align-items: start; }
+.codon-wheel-host { display: flex; justify-content: center; align-items: center; padding: 12px; }
+.codon-wheel-svg { max-width: 410px; margin: 0 auto; }
+.wheel-sector { cursor: pointer; transition: fill-opacity 0.15s ease, stroke-width 0.15s ease; }
+.wheel-sector:hover { fill-opacity: 0.55; }
+.wheel-sector.is-active { fill-opacity: 0.72; stroke: var(--fg); stroke-width: 2; }
+.wheel-detail-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wheel-detail-img { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin: 8px 0; display: flex; justify-content: center; }
+.wheel-detail-img img { max-height: 125px; width: auto; object-fit: contain; display: block; }
+
 @media (max-width: 640px) {
-  .aa-dlg-grid { grid-template-columns: 1fr; }
+  .aa-dlg-grid, .chargaff-visual-split, .codon-studio-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 1080px) {

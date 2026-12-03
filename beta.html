@@ -126,6 +126,8 @@
                 </span>
               </div>
 
+              <div id="atlas-disease-svg" class="atlas-svg-stage" style="margin-top:12px;"></div>
+
               <div class="inline-exp-footer">
                 <button type="button" class="beta-btn-secondary" id="atlas-send-to-bench">
                   <i class="fas fa-external-link-alt"></i> Abrir sequência completa na Bancada
@@ -160,7 +162,11 @@
             <div class="inline-experiment-card">
               <label>Porcentagem de Adenina (%A): <input type="range" id="chargaff-a" min="5" max="45" value="28">
                 <strong class="mono" id="chargaff-a-val">28%</strong></label>
-              <div id="chargaff-output" class="biochem-metrics"></div>
+              <div id="chargaff-bar" class="chargaff-bar-wrap" style="margin-top:10px;"></div>
+              <div class="chargaff-visual-split">
+                <div id="chargaff-output" class="biochem-metrics"></div>
+                <div id="chargaff-helix-svg" class="atlas-svg-stage"></div>
+              </div>
             </div>
             <div class="atlas-concepts-grid">
               <div class="concept-card">
@@ -185,9 +191,17 @@
             <p class="atlas-lead">Em eucariotos, o transcrito primário passa por cap 5', cauda poli-A e remoção de
               íntrons (splicing).</p>
             <div class="inline-experiment-card">
-              <label class="wt-compare-toggle"><input type="checkbox" id="atlas-splicing-toggle" checked> <span>Aplicar
-                  Splicing (remover íntrons)</span></label>
-              <div id="atlas-splicing-view" class="mono" style="margin-top:10px; font-size:0.95rem;"></div>
+              <div class="inline-exp-header" style="margin-bottom:8px;">
+                <div class="wb-compare-group">
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-splicing-toggle" checked> <span>Aplicar
+                      Splicing (remover íntrons)</span></label>
+                  <label class="wt-compare-toggle" data-visible-layers="advanced"><input type="checkbox" id="atlas-splicing-alt">
+                    <span>Splicing Alternativo (pular Éxon 2)</span></label>
+                </div>
+                <button type="button" class="beta-btn-secondary" id="atlas-splicing-send-btn"><i class="fas fa-external-link-alt"></i> Testar Isoforma na Bancada</button>
+              </div>
+              <div id="atlas-splicing-diagram" class="atlas-svg-stage"></div>
+              <div id="atlas-splicing-view" class="mono muted-text" style="margin-top:8px; font-size:0.84rem;"></div>
             </div>
             <div class="atlas-concepts-grid">
               <div class="concept-card">
@@ -209,10 +223,14 @@
 
           <div id="atlas-ch-codons" class="atlas-chapter" hidden>
             <div class="atlas-kicker">Capítulo 3 · Código Genético Degenerado</div>
-            <h1>Matriz Completa de 64 Códons</h1>
-            <p class="atlas-lead">61 códons codificam 20 aminoácidos e 3 sinalizam parada (UAA, UAG, UGA). Clique em
-              qualquer códon para enviá-lo à Bancada Molecular:</p>
-            <div id="atlas-codon-quickgrid" class="codon-64-grid mono"></div>
+            <h1>Roda de Códons SVG &amp; Matriz Completa</h1>
+            <p class="atlas-lead">Leia do centro (1ª base 5') para a borda (3ª base 3') ou clique em qualquer códon da
+              tabela abaixo para enviá-lo à Bancada Molecular:</p>
+            <div class="codon-studio-grid">
+              <div id="atlas-codon-wheel-svg" class="atlas-svg-stage codon-wheel-host"></div>
+              <div id="atlas-codon-detail" class="beta-card codon-wheel-detail"></div>
+            </div>
+            <div id="atlas-codon-quickgrid" class="codon-64-grid mono" style="margin-top:14px;"></div>
           </div>
         </article>
 

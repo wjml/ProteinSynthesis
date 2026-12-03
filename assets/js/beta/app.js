@@ -8,6 +8,7 @@ import { addRecord, listRecords, getPref, setPref } from './store.js';
 import { findPamTargets, simulateCrisprRepair, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeHardyWeinberg, simulateDriftAndSelection } from './labs.js';
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64, QUIZ_BANK, generateDynamicQuestion } from './labs_extra.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
+import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel } from './visuals_atlas.js';
 
 const LAYER_GUIDES = {
   basic: 'Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
@@ -1247,6 +1248,7 @@ async function init() {
     $('atlas-inline-aa').textContent = info[1];
     $('atlas-inline-pheno').textContent = info[2];
     $('atlas-inline-adv').textContent = info[3];
+    renderDiseaseSvg($('atlas-disease-svg'), dKey, isMut);
   };
   $('atlas-disease-select')?.addEventListener('change', renderAtlasDisease);
   document.querySelectorAll('.inline-allele-btn').forEach((btn) => {
@@ -1256,6 +1258,7 @@ async function init() {
       renderAtlasDisease();
     });
   });
+  renderAtlasDisease();
 
   document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1273,45 +1276,75 @@ async function init() {
     const t = a;
     const gc = (100 - 2 * a) / 2;
     const out = $('chargaff-output');
-    if (!out) return;
-    out.textContent = '';
-    [['A', `${a}%`], ['T', `${t}%`], ['C', `${gc}%`], ['G', `${gc}%`]].forEach(([k, v]) => {
-      const tile = document.createElement('div');
-      tile.className = 'metric-tile';
-      tile.innerHTML = `<span>${k}</span><strong class="mono">${v}</strong>`;
-      out.appendChild(tile);
-    });
+    if (out) {
+      out.textContent = '';
+      [['A', `${a}%`], ['T', `${t}%`], ['C', `${gc}%`], ['G', `${gc}%`]].forEach(([k, v]) => {
+        const tile = document.createElement('div');
+        tile.className = 'metric-tile';
+        tile.innerHTML = `<span>${k}</span><strong class="mono">${v}</strong>`;
+        out.appendChild(tile);
+      });
+    }
+    renderChargaffVisual($('chargaff-bar'), $('chargaff-helix-svg'), a);
   };
   $('chargaff-a')?.addEventListener('input', updateChargaff);
   updateChargaff();
 
   const updateSplicing = () => {
     const spliced = Boolean($('atlas-splicing-toggle')?.checked);
+    const skipExon2 = spliced && Boolean($('atlas-splicing-alt')?.checked);
+    if ($('atlas-splicing-alt')) $('atlas-splicing-alt').disabled = !spliced;
+    renderSplicingDiagram($('atlas-splicing-diagram'), { spliced, skipExon2 });
     const view = $('atlas-splicing-view');
     if (view) {
-      view.textContent = spliced
-        ? "5'-[Éxon 1: AUG GUG]-[Éxon 2: CAC CUG]-[Éxon 3: GAG UAA]-3' (RNAm maduro)"
-        : "5'-[Éxon 1: AUG GUG]--[Íntron: guaagu...cag]--[Éxon 2: CAC CUG]--[Íntron: guac...ag]--[Éxon 3: GAG UAA]-3'";
+      if (!spliced) {
+        view.textContent = "Pré-RNAm: 5'-[Éxon 1: AUG GUG]--[Íntron 1]--[Éxon 2: CAC CUG]--[Íntron 2]--[Éxon 3: GAG UAA]-3'";
+      } else if (skipExon2) {
+        view.textContent = "Isoforma Alternativa (ΔÉxon 2): 5'-[Éxon 1: AUG GUG]-[Éxon 3: GAG UAA]-3' (3 aa)";
+      } else {
+        view.textContent = "RNAm Maduro: 5'-[Éxon 1: AUG GUG]-[Éxon 2: CAC CUG]-[Éxon 3: GAG UAA]-3' (5 aa)";
+      }
     }
   };
   $('atlas-splicing-toggle')?.addEventListener('change', updateSplicing);
+  $('atlas-splicing-alt')?.addEventListener('change', updateSplicing);
+  $('atlas-splicing-send-btn')?.addEventListener('click', () => {
+    const spliced = Boolean($('atlas-splicing-toggle')?.checked);
+    const skipExon2 = spliced && Boolean($('atlas-splicing-alt')?.checked);
+    state.activeRef = null;
+    state.customTitle = skipExon2 ? 'Isoforma Splicing Alternativo (ΔÉxon 2)' : 'RNAm Maduro (Éxons 1–3)';
+    // DNA molde 3'->5' correspondente aos éxons AUG GUG (CAC CUG) GAG UAA
+    const dna = skipExon2 ? 'TACCACCTCATT' : 'TACCACGTGGACCTCATT';
+    state.wildDna = 'TACCACGTGGACCTCATT';
+    $('wb-dna-input').value = dna;
+    setMode('workbench');
+    document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+    refreshWorkbench();
+  });
   updateSplicing();
+
+  const sendCodonToBench = (codon) => {
+    const rnaToDna = { A: 'T', U: 'A', C: 'G', G: 'C' };
+    const dnaTrip = codon.split('').map(x => rnaToDna[x]).join('');
+    state.activeRef = null;
+    state.customTitle = `Códon ${codon} (${CODON_64[codon] || ''})`;
+    $('wb-dna-input').value = codon === 'AUG' ? 'TACAAAGGG' : `TAC${dnaTrip}`;
+    setMode('workbench');
+    document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+    refreshWorkbench();
+  };
+
+  const wheelCtrl = renderCodonWheel($('atlas-codon-wheel-svg'), $('atlas-codon-detail'), sendCodonToBench);
 
   const codonGrid = $('atlas-codon-quickgrid');
   if (codonGrid) {
-    const rnaToDna = { A: 'T', U: 'A', C: 'G', G: 'C' };
     Object.entries(CODON_64).forEach(([codon, aa]) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'codon-64-btn';
       b.textContent = `${codon} · ${aa}`;
-      b.addEventListener('click', () => {
-        const dnaTrip = codon.split('').map(x => rnaToDna[x]).join('');
-        $('wb-dna-input').value = codon === 'AUG' ? 'TACAAAGGG' : `TAC${dnaTrip}`;
-        setMode('workbench');
-        document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
-        refreshWorkbench();
-      });
+      b.addEventListener('mouseenter', () => wheelCtrl?.selectCodon(codon));
+      b.addEventListener('click', () => sendCodonToBench(codon));
       codonGrid.appendChild(b);
     });
   }
