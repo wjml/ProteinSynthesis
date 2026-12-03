@@ -134,7 +134,7 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
   svg.appendChild(elSvg('text', { x: 272, y: 146, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: !isM1 ? 'var(--danger)' : 'var(--muted)' },
     !isM1 ? '✕ Não-Disjunção M-II' : 'Meiose II Normal'));
 
-  // 4 Gametas finais
+  // 4 Gametas finais com bastões cromossômicos ilustrativos
   (sim.gametes || []).forEach((gText, idx) => {
     const cy = gYs[idx];
     const isPlus = gText.includes('+1');
@@ -142,10 +142,19 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
     const stroke = isPlus ? 'var(--base-t)' : (isMinus ? 'var(--danger)' : 'var(--success)');
     svg.appendChild(elSvg('rect', {
       x: 316, y: cy - 13, width: 142, height: 26, rx: 13,
-      fill: 'var(--surface)', stroke, 'stroke-width': 1.7
+      fill: 'var(--surface)', stroke, 'stroke-width': 1.7,
+      'stroke-dasharray': isMinus ? '4 2' : ''
     }));
+    if (isPlus) {
+      svg.appendChild(elSvg('rect', { x: 325, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
+      svg.appendChild(elSvg('rect', { x: 330, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
+    } else if (!isMinus) {
+      svg.appendChild(elSvg('rect', { x: 327, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
+    } else {
+      svg.appendChild(elSvg('circle', { cx: 329, cy, r: 4, fill: 'none', stroke, 'stroke-dasharray': '2 2' }));
+    }
     svg.appendChild(elSvg('text', {
-      x: 387, y: cy + 4, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700,
+      x: 394, y: cy + 4, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 700,
       'font-family': 'IBM Plex Mono, monospace', fill: stroke
     }, gText));
   });
@@ -295,8 +304,13 @@ export function renderDriftSvg(host, trajectories, p0) {
     }));
   });
 
-  // Legenda compacta (R1..R5) e eixo Y
-  svg.appendChild(elSvg('text', { x: padL + 4, y: 11, 'font-size': 8.8, fill: 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' }, `p₀=${p0.toFixed(2)} (pontilhado) · Réplicas R1–R5`));
+  // Legenda compacta colorida (R1..R5) e eixo Y
+  svg.appendChild(elSvg('text', { x: padL + 4, y: 11, 'font-size': 8.6, fill: 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' }, `p₀=${p0.toFixed(2)} (pontilhado) · Réplicas:`));
+  colors.forEach((clr, idx) => {
+    const lx = 264 + idx * 44;
+    svg.appendChild(elSvg('circle', { cx: lx, cy: 8.5, r: 3.2, fill: clr }));
+    svg.appendChild(elSvg('text', { x: lx + 6, y: 11, 'font-size': 8.4, fill: clr, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace' }, `R${idx + 1}`));
+  });
 
   // Rótulos eixo X
   [0, 10, 20, 30, 40, 50].forEach((g) => {

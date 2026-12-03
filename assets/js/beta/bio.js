@@ -27,6 +27,14 @@ export const FALLBACK_DISEASES = [
     variant: 'c.1521_1523delCTT',
     wildDna: 'TACTAGTAGAAACCACAA',
     mutDna: 'TACTAGTAGCCACAA'
+  },
+  {
+    id: 'hbb_crispr',
+    gene: 'HBB · Éxon 1 (57 nt)',
+    title: 'Segmento Estendido c/ PAMs NGG',
+    variant: 'p.Glu6Val + 3 sítios PAM',
+    wildDna: 'TACCACGTGGACTGAGGACTCCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
+    mutDna: 'TACCACGTGGACTGACACCTCCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT'
   }
 ];
 
@@ -189,15 +197,17 @@ export async function fetchDiseases() {
   return FALLBACK_DISEASES;
 }
 
-export async function analyzeDna(rawSequence) {
+export async function analyzeDna(rawSequence, { signal } = {}) {
   try {
     const res = await fetch('/api/v1/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sequence: rawSequence })
+      body: JSON.stringify({ sequence: rawSequence }),
+      signal
     });
     if (res.ok) return await res.json();
-  } catch {
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
     // Offline fallback
   }
   return analyzeLocal(rawSequence);

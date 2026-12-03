@@ -101,6 +101,16 @@ export const DISEASE_CATALOG = [
     wildDna: 'TACTAGTAGAAACCACAA',
     mutDna: 'TACTAGTAGCCACAA',
     summary: 'Deleção in-frame de 3 nucleotídeos remove a Fenilalanina (UUU) na posição 508 do canal de cloreto CFTR.'
+  },
+  {
+    id: 'hbb_crispr',
+    gene: 'HBB · Éxon 1 (57 nt)',
+    title: 'Segmento Estendido c/ PAMs NGG',
+    variant: 'p.Glu6Val + 3 sítios PAM',
+    inheritance: 'Autossômica Recessiva',
+    wildDna: 'TACCACGTGGACTGAGGACTCCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
+    mutDna: 'TACCACGTGGACTGACACCTCCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
+    summary: 'Éxon 1 estendido de HBB com múltiplos motivos PAM 5\'-NGG-3\' a montante (≥20 nt) para testes reais no Editor CRISPR-Cas9 e 6 ORFs.'
   }
 ];
 

@@ -226,9 +226,13 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
   const stage = document.getElementById('ribo-stage');
   const codonsTrack = document.getElementById('ribo-codons');
   const trnaBox = document.getElementById('ribo-trna-box');
+  const trnaPrev = document.getElementById('ribo-trna-prev');
+  const trnaPrevCargo = document.getElementById('ribo-trna-prev-cargo');
+  const trnaPrevAnti = document.getElementById('ribo-trna-prev-anti');
   const trnaAnticodon = document.getElementById('ribo-trna-anticodon');
   const trnaCargo = document.getElementById('ribo-trna-cargo');
   const trnaBody = document.getElementById('ribo-trna-svg');
+  const aaBead = document.getElementById('ribo-aa-bead');
   const chainHost = document.getElementById('ribo-chain');
   const siteE = document.getElementById('ribo-site-e');
   const siteP = document.getElementById('ribo-site-p');
@@ -252,8 +256,8 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     ribo.playing = playing;
     if (!playBtn) return;
     playBtn.innerHTML = playing
-      ? '<i class="fas fa-pause"></i> Pausar'
-      : '<i class="fas fa-play"></i> Reproduzir';
+      ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar'
+      : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir';
   };
 
   const buildStepsFromContext = () => {
@@ -312,9 +316,16 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     if (siteP) siteP.textContent = 'P · Vazio';
     if (siteA) siteA.textContent = ribo.steps[0] ? `A · ${ribo.steps[0].codon}` : 'A · Vazio';
     if (trnaBox) trnaBox.className = 'ribo-trna-box';
+    if (trnaPrev) {
+      trnaPrev.className = 'ribo-trna-box ribo-trna-prev';
+      trnaPrev.classList.remove('is-occupied', 'is-exiting');
+    }
+    if (trnaPrevCargo) trnaPrevCargo.textContent = '—';
+    if (trnaPrevAnti) trnaPrevAnti.textContent = '---';
+    if (aaBead) aaBead.setAttribute('fill', 'var(--accent)');
     if (trnaAnticodon) trnaAnticodon.textContent = '---';
     if (trnaCargo) trnaCargo.textContent = 'Aguardando';
-    if (statusEl) statusEl.textContent = 'Ribossomo montado no códon de início. Pressione Reproduzir ou Passo +1.';
+    if (statusEl) statusEl.textContent = 'Ribossomo montado no códon de início. Pressione Reproduzir ou Passo +1 (Espaço / →).';
   };
 
   const executeStep = (autoContinue = false) => {
@@ -335,17 +346,31 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     pills[ribo.idx]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 
     const anti = anticodonFor(st.codon);
+    const aaClr = st.kind === 'stop' ? 'var(--base-u)' : classColorForType(st.aa.type);
     if (siteA) siteA.textContent = `A · ${st.codon}`;
     if (siteP) siteP.textContent = ribo.prevAa ? `P · ${ribo.prevAa.abbr}` : 'P · Livre';
+    if (trnaPrev) {
+      trnaPrev.classList.toggle('is-occupied', Boolean(ribo.prevAa));
+      trnaPrev.classList.remove('is-exiting');
+      if (ribo.prevAa) {
+        if (trnaPrevCargo) trnaPrevCargo.textContent = ribo.prevAa.abbr;
+        if (trnaPrevAnti) trnaPrevAnti.textContent = anticodonFor(ribo.prevAa.codon);
+      }
+    }
     if (trnaAnticodon) trnaAnticodon.textContent = st.kind === 'stop' ? 'eRF1' : anti;
+    if (aaBead) aaBead.setAttribute('fill', aaClr);
     if (trnaCargo) {
       trnaCargo.textContent = st.kind === 'stop' ? 'Liberação' : `${st.aa.abbr}`;
-      trnaCargo.style.background = st.kind === 'stop' ? 'var(--base-u)' : classColorForType(st.aa.type);
+      trnaCargo.style.background = aaClr;
     }
     if (trnaBody) trnaBody.classList.toggle('is-release', st.kind === 'stop');
     if (trnaBox) {
       trnaBox.classList.remove('is-leaving');
       trnaBox.classList.add('is-docked');
+      trnaBox.animate?.([
+        { opacity: 0.25, transform: 'translate(32px, -18px) rotate(8deg)' },
+        { opacity: 1, transform: 'translate(0, 0) rotate(0deg)' }
+      ], { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
     }
 
     if (statusEl) {
@@ -361,12 +386,16 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
       pills[ribo.idx]?.classList.add('is-done');
       if (st.kind !== 'stop' && chainHost) {
         const chip = document.createElement('span');
-        chip.className = 'ribo-chain-aa mono';
+        chip.className = 'ribo-chain-aa mono is-pop';
         chip.textContent = st.aa.abbr;
         chip.title = `${st.aa.name} (${st.codon})`;
-        chip.style.borderColor = classColorForType(st.aa.type);
+        chip.style.borderColor = aaClr;
+        chip.style.setProperty('--aa-bead', aaClr);
         chainHost.appendChild(chip);
-        if (siteE && ribo.prevAa) siteE.textContent = `E · Sai tRNA (${ribo.prevAa.abbr})`;
+        if (siteE && ribo.prevAa) {
+          siteE.textContent = `E · Sai tRNA (${ribo.prevAa.abbr})`;
+          trnaPrev?.classList.add('is-exiting');
+        }
         ribo.prevAa = st.aa;
         if (siteP) siteP.textContent = `P · ${st.aa.abbr}-peptidil`;
       } else if (st.kind === 'stop') {
@@ -433,6 +462,20 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
   });
 
   resetBtn?.addEventListener('click', resetStage);
+
+  dialog.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'SELECT') return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      playBtn?.click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepBtn?.click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      resetBtn?.click();
+    }
+  });
 }
 
 /**
@@ -454,7 +497,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   const speedSel = document.getElementById('repl-speed');
   const closeBtn = document.getElementById('repl-close-btn');
 
-  const repl = { dna: '', comp: '', idx: 0, playing: false, timers: [] };
+  const repl = { dna: '', comp: '', idx: 0, playing: false, timers: [], cols: [] };
 
   const clearTimers = () => {
     repl.timers.forEach(clearTimeout);
@@ -465,52 +508,69 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     repl.playing = playing;
     if (!playBtn) return;
     playBtn.innerHTML = playing
-      ? '<i class="fas fa-pause"></i> Pausar'
-      : '<i class="fas fa-play"></i> Reproduzir';
+      ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar'
+      : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir';
   };
 
-  const makeCell = (base, roleClass = '') => {
-    const el = document.createElement('span');
-    el.className = `repl-nt mono ${base ? `bg-${base}` : 'is-pending'} ${roleClass}`;
+  const setBaseCell = (el, base, cls) => {
+    el.className = `repl-nt mono ${base ? `bg-${base}` : 'is-pending'} ${cls}`;
     el.textContent = base || '·';
-    return el;
   };
 
-  const renderGrid = () => {
+  // DOM persistente: cria os nós 1 única vez ao abrir o modal (permite transições CSS 2D/3D em 60 fps)
+  const buildForkDom = () => {
     if (!forkTrack) return;
     forkTrack.textContent = '';
+    repl.cols = [];
     const n = repl.dna.length;
     const okSize = 3;
 
     for (let i = 0; i < n; i++) {
       const col = document.createElement('div');
-      const isOpen = i < repl.idx;
-      const isFork = i === repl.idx;
       const isOkazakiBoundary = i > 0 && i % okSize === 0;
-      const fragEnd = Math.min(n, Math.floor(i / okSize) * okSize + okSize);
-      const isLigated = isOpen && repl.idx >= fragEnd;
+      col.className = `repl-col${isOkazakiBoundary ? ' is-okazaki-gap' : ''}`;
 
-      col.className = `repl-col${isOpen ? ' is-open' : ''}${isFork ? ' is-fork' : ''}${isOkazakiBoundary ? ' is-okazaki-gap' : ''}${isLigated ? ' is-ligated' : ''}`;
+      const lagEl = document.createElement('span');
+      const tpl2El = document.createElement('span');
+      setBaseCell(tpl2El, repl.comp[i], 'is-template');
 
-      // Topo: Fita Nova Tardia (5'->3' descontínua em fragmentos de Okazaki) + Molde 2 (5'->3')
-      const lagBase = isOpen ? (COMP_DNA[repl.comp[i]] || repl.dna[i]) : '';
-      const lagEl = makeCell(lagBase, isOpen ? 'is-new is-lagging' : '');
-      const tpl2El = makeCell(repl.comp[i], 'is-template');
-
-      // Zona central da forquilha (Helicase)
       const helicase = document.createElement('div');
       helicase.className = 'repl-fork-mid';
-      helicase.textContent = isFork ? '✂' : (isOpen ? '⇕' : '∶');
-      helicase.title = isFork ? 'Helicase abrindo a dupla-hélice' : (isOpen ? 'Fitas separadas' : 'Dupla-hélice pareada');
 
-      // Base: Molde 1 (3'->5') + Fita Nova Líder (5'->3' contínua)
-      const tpl1El = makeCell(repl.dna[i], 'is-template');
-      const leadBase = isOpen ? (COMP_DNA[repl.dna[i]] || repl.comp[i]) : '';
-      const leadEl = makeCell(leadBase, isOpen ? 'is-new is-leading' : '');
+      const tpl1El = document.createElement('span');
+      setBaseCell(tpl1El, repl.dna[i], 'is-template');
+      const leadEl = document.createElement('span');
 
       col.append(lagEl, tpl2El, helicase, tpl1El, leadEl);
       forkTrack.appendChild(col);
+      repl.cols.push({ col, lagEl, helicase, leadEl, i });
     }
+  };
+
+  const updateForkView = () => {
+    if (!forkTrack) return;
+    const n = repl.dna.length;
+    const okSize = 3;
+
+    repl.cols.forEach(({ col, lagEl, helicase, leadEl, i }) => {
+      const isOpen = i < repl.idx;
+      const isFork = i === repl.idx;
+      const fragEnd = Math.min(n, Math.floor(i / okSize) * okSize + okSize);
+      const isLigated = isOpen && repl.idx >= fragEnd;
+
+      col.classList.toggle('is-open', isOpen);
+      col.classList.toggle('is-fork', isFork);
+      col.classList.toggle('is-ligated', isLigated);
+
+      const lagBase = isOpen ? (COMP_DNA[repl.comp[i]] || repl.dna[i]) : '';
+      const leadBase = isOpen ? (COMP_DNA[repl.dna[i]] || repl.comp[i]) : '';
+      setBaseCell(lagEl, lagBase, isOpen ? 'is-new is-lagging' : '');
+      setBaseCell(leadEl, leadBase, isOpen ? 'is-new is-leading' : '');
+
+      helicase.textContent = isFork ? '◇' : (isOpen ? '⇕' : '∶');
+      helicase.title = isFork ? 'Helicase abrindo a dupla-hélice em forquilha Y' : (isOpen ? 'Fitas separadas' : 'Dupla-hélice pareada');
+    });
+
     const activeCol = forkTrack.querySelector('.repl-col.is-fork');
     activeCol?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   };
@@ -519,9 +579,10 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     clearTimers();
     setPlayUI(false);
     repl.idx = 0;
-    renderGrid();
+    buildForkDom();
+    updateForkView();
     if (statusEl) {
-      statusEl.textContent = 'Dupla-hélice parental íntegra. Helicase pronta para abrir a forquilha de replicação.';
+      statusEl.textContent = 'Dupla-hélice parental íntegra. Helicase pronta para abrir a forquilha (Espaço / →).';
     }
   };
 
@@ -534,12 +595,12 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     }
 
     repl.idx++;
-    renderGrid();
+    updateForkView();
 
     const pos = repl.idx;
     if (statusEl) {
       if (pos === n) {
-        statusEl.textContent = `DNA Ligase selou o último fragmento de Okazaki — 2 duplas-hélices semiconservativas completas!`;
+        statusEl.textContent = 'DNA Ligase selou o último fragmento de Okazaki — 2 duplas-hélices semiconservativas completas!';
       } else if (pos % 3 === 0) {
         statusEl.textContent = `Posição ${pos}/${n}: DNA Ligase une o fragmento de Okazaki concluído na fita tardia.`;
       } else {
@@ -599,4 +660,18 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   });
 
   resetBtn?.addEventListener('click', resetStage);
+
+  dialog.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'SELECT') return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      playBtn?.click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepBtn?.click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      resetBtn?.click();
+    }
+  });
 }

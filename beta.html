@@ -52,6 +52,11 @@
         <button type="button" class="layer-btn" data-layer-target="advanced" aria-pressed="false">Avançada</button>
       </div>
 
+      <button type="button" class="beta-icon-btn" id="beta-search-btn" title="Busca Rápida no Atlas e Laboratórios (Ctrl+K)">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <span>Buscar</span>
+      </button>
+
       <button type="button" class="beta-icon-btn" id="beta-theme-toggle" aria-pressed="false"
         title="Alternar tema claro/escuro">
         <i class="fas fa-moon" id="beta-theme-icon"></i>
@@ -509,13 +514,24 @@
                   <button type="button" class="base-insert-btn base-t" data-base="T">+ T</button>
                   <button type="button" class="base-insert-btn base-c" data-base="C">+ C</button>
                   <button type="button" class="base-insert-btn base-g" data-base="G">+ G</button>
+                  <button type="button" class="beta-btn-secondary" id="wb-undo-btn" title="Desfazer última edição (Ctrl+Z)" disabled>
+                    <i class="fas fa-undo" aria-hidden="true"></i> Desfazer
+                  </button>
                   <button type="button" class="beta-btn-secondary" id="wb-random-btn"
                     title="Gerar sequência codificante aleatória">
-                    <i class="fas fa-random"></i> Aleatória
+                    <i class="fas fa-random" aria-hidden="true"></i> Aleatória
                   </button>
                   <button type="button" class="beta-btn-secondary" id="wb-snapshot-btn"
                     title="Salvar estado atual em IndexedDB">
-                    <i class="fas fa-camera"></i> Snapshot
+                    <i class="fas fa-camera" aria-hidden="true"></i> Snapshot
+                  </button>
+                  <button type="button" class="beta-btn-secondary" id="wb-share-btn"
+                    title="Copiar link direto com a sequência (?seq=)">
+                    <i class="fas fa-link" aria-hidden="true"></i> Link
+                  </button>
+                  <button type="button" class="beta-btn-secondary" id="wb-export-json-btn"
+                    title="Exportar análise bioinformática em JSON" data-visible-layers="advanced">
+                    <i class="fas fa-code" aria-hidden="true"></i> JSON
                   </button>
                 </div>
                 <div class="wb-compare-group" data-visible-layers="intermediate advanced">
@@ -844,6 +860,7 @@
                   <button type="button" class="beta-btn-secondary" id="hw-drift-btn">Simular</button>
                 </div>
                 <div class="popgen-controls">
+                  <label>Nₑ (Tam. efetivo): <input type="number" id="hw-ne" min="20" max="1000" step="20" value="200"></label>
                   <label>w(AA): <input type="number" id="hw-w-aa" min="0" max="2" step="0.05" value="1.0"></label>
                   <label>w(Aa): <input type="number" id="hw-w-ab" min="0" max="2" step="0.05" value="1.15"></label>
                   <label>w(aa): <input type="number" id="hw-w-bb" min="0" max="2" step="0.05" value="0.6"></label>
@@ -993,6 +1010,7 @@
           <div class="wb-section-head">
             <h2>Quiz Científico Interativo</h2>
             <div class="wb-compare-group">
+              <span class="badge mono" id="quiz-streak-badge" hidden>Combo ×0</span>
               <span class="badge mono" id="quiz-lives-badge" hidden>♥♥♥</span>
               <span class="badge mono" id="quiz-score-badge">Acertos: 0 / 0</span>
               <span class="badge mono" id="quiz-best-badge">Recorde: 0</span>
@@ -1141,13 +1159,23 @@
             <span class="ribo-site is-p" id="ribo-site-p">P · Vazio</span>
             <span class="ribo-site is-a" id="ribo-site-a">A · Vazio</span>
           </div>
-          <div class="ribo-trna-dock">
+          <div class="ribo-trna-dock" id="ribo-trna-dock">
+            <div class="ribo-trna-box ribo-trna-prev" id="ribo-trna-prev" aria-hidden="true">
+              <span class="ribo-trna-cargo mono" id="ribo-trna-prev-cargo">—</span>
+              <svg class="ribo-trna-svg is-p-site" viewBox="0 0 72 56">
+                <path d="M31 6 H41 V18 C52 16 61 21 59 29 C57 36 47 34 42 30 V43 H30 V30 C25 34 15 36 13 29 C11 21 20 16 31 18 Z"
+                  fill="var(--surface-alt)" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+              <span class="ribo-trna-anti mono" id="ribo-trna-prev-anti">---</span>
+            </div>
             <div class="ribo-trna-box" id="ribo-trna-box">
               <span class="ribo-trna-cargo mono" id="ribo-trna-cargo">MET</span>
-              <svg id="ribo-trna-svg" class="ribo-trna-svg" viewBox="0 0 64 50" aria-hidden="true">
+              <svg id="ribo-trna-svg" class="ribo-trna-svg" viewBox="0 0 72 56" aria-hidden="true">
+                <circle id="ribo-aa-bead" cx="36" cy="6" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5" />
                 <path
-                  d="M26 4 H38 V16 C48 16 54 22 50 29 C46 35 38 31 38 35 V44 H26 V35 C26 31 18 35 14 29 C10 22 16 16 26 16 Z"
-                  fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2" />
+                  d="M31 11 H41 V21 C53 19 62 24 60 32 C58 39 48 37 42 33 V46 H30 V33 C24 37 14 39 12 32 C10 24 19 19 31 21 Z"
+                  fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M31 49 H41" stroke="var(--base-t)" stroke-width="2.5" stroke-linecap="round" />
               </svg>
               <span class="ribo-trna-anti mono" id="ribo-trna-anticodon">UAC</span>
             </div>
@@ -1211,10 +1239,10 @@
 
     <div id="repl-stage" class="repl-stage">
       <div class="repl-legend mono">
-        <span><i class="repl-dot is-tpl"></i> Molde Parental</span>
-        <span><i class="repl-dot is-lead"></i> Fita Líder (5'→3' contínua)</span>
-        <span><i class="repl-dot is-lag"></i> Fita Tardia (Fragmentos de Okazaki)</span>
-        <span>✂ Helicase</span>
+        <span><i class="repl-dot is-tpl" aria-hidden="true"></i> Molde Parental</span>
+        <span><i class="repl-dot is-lead" aria-hidden="true"></i> Fita Líder (→ 5'→3' contínua)</span>
+        <span><i class="repl-dot is-lag" aria-hidden="true"></i> Fita Tardia (← Fragmentos de Okazaki)</span>
+        <span>⟨◇ Helicase (forquilha Y)</span>
       </div>
 
       <div class="repl-labels-col">
@@ -1251,6 +1279,18 @@
         </label>
       </div>
     </div>
+  </dialog>
+
+  <!-- Modal Busca Rápida (Ctrl+K) -->
+  <dialog id="search-dialog" class="beta-dialog">
+    <div class="dlg-head" style="margin-bottom:8px;">
+      <h3 style="margin:0;"><i class="fas fa-search" aria-hidden="true"></i> Busca Rápida (Atlas, Glossário &amp; Labs)</h3>
+      <button type="button" class="beta-btn-mini" id="search-close-btn" aria-label="Fechar busca">✕</button>
+    </div>
+    <label for="search-input" class="sr-only">Buscar capítulo, termo ou laboratório</label>
+    <input type="text" id="search-input" class="wb-dna-input" style="width:100%; min-width:0; margin-bottom:10px; letter-spacing:0;"
+      placeholder="Digite: CRISPR, NMD, Epistasia, ΔF508, Populações, Cariótipo...">
+    <div id="search-results" class="search-results-list"></div>
   </dialog>
 
   <script type="module" src="/assets/js/beta/app.js"></script>

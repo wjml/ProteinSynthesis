@@ -177,7 +177,8 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28) {
 
     for (let i = 0; i <= steps; i++) {
       const x = 32 + (i / steps) * 216;
-      const phase = (i / steps) * Math.PI * 2;
+      // Modulação sutil sugere sulco maior vs sulco menor em 3D
+      const phase = (i / steps) * Math.PI * 2 + 0.18 * Math.sin((i / steps) * Math.PI * 2);
       const y1 = 62 + Math.sin(phase) * 32;
       const y2 = 62 - Math.sin(phase) * 32;
       pts1.push(`${x.toFixed(1)},${y1.toFixed(1)}`);
@@ -185,21 +186,28 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28) {
 
       if (i > 0 && i < steps) {
         const isAt = i <= atCount;
+        // Degrau assimétrico 60% Purina (2 anéis) ↔ 40% Pirimidina (1 anel)
+        const joinY = y1 + (y2 - y1) * 0.6;
         svg.appendChild(elSvg('line', {
           x1: x.toFixed(1), y1: y1.toFixed(1),
-          x2: x.toFixed(1), y2: ((y1 + y2) / 2).toFixed(1),
-          stroke: isAt ? 'var(--base-a)' : 'var(--base-c)', 'stroke-width': 3.5, 'stroke-linecap': 'round'
+          x2: x.toFixed(1), y2: joinY.toFixed(1),
+          stroke: isAt ? 'var(--base-a)' : 'var(--base-g)', 'stroke-width': 3.6, 'stroke-linecap': 'round'
         }));
         svg.appendChild(elSvg('line', {
-          x1: x.toFixed(1), y1: ((y1 + y2) / 2).toFixed(1),
+          x1: x.toFixed(1), y1: joinY.toFixed(1),
           x2: x.toFixed(1), y2: y2.toFixed(1),
-          stroke: isAt ? 'var(--base-t)' : 'var(--base-g)', 'stroke-width': 3.5, 'stroke-linecap': 'round'
+          stroke: isAt ? 'var(--base-t)' : 'var(--base-c)', 'stroke-width': 3.6, 'stroke-linecap': 'round'
+        }));
+        svg.appendChild(elSvg('circle', {
+          cx: x.toFixed(1), cy: joinY.toFixed(1), r: 1.6, fill: 'var(--surface)'
         }));
       }
     }
 
-    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3, points: pts1.join(' ') }));
-    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--muted)', 'stroke-width': 3, points: pts2.join(' ') }));
+    // Fita traseira + halo de profundidade para cruzamento 3D da fita frontal
+    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--muted)', 'stroke-width': 2.8, opacity: 0.72, points: pts2.join(' ') }));
+    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--surface)', 'stroke-width': 5.6, 'stroke-linecap': 'round', points: pts1.join(' ') }));
+    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3.1, 'stroke-linecap': 'round', points: pts1.join(' ') }));
     // Polaridades completas das 2 fitas antiparalelas
     svg.appendChild(elSvg('text', { x: 8, y: 52, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "5'"));
     svg.appendChild(elSvg('text', { x: 8, y: 76, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "3'"));
@@ -263,9 +271,14 @@ export function renderSplicingDiagram(host, { spliced = true, skipExon2 = false 
     const endX = skipExon2 ? 320 : 416;
     svg.appendChild(elSvg('line', { x1: 42, y1: 70, x2: endX, y2: 70, stroke: 'var(--accent)', 'stroke-width': 3 }));
 
-    // Laços (lariat) excisados acima com branch point A
-    svg.appendChild(elSvg('path', { d: 'M144 48 C144 14, 198 14, 198 34 C198 46, 174 46, 174 32', fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 1.8, 'stroke-dasharray': '3 2', opacity: 0.78 }));
-    svg.appendChild(elSvg('text', { x: 171, y: 13, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--base-u)' }, skipExon2 ? 'Íntrons 1+2 + Éxon 2 (laço no ponto A)' : 'Íntrons excisados (laço no ponto A)'));
+    // Dois laços paralelos do spliceossomo + Cauda Poli-A com esferas A·A·A·A
+    svg.appendChild(elSvg('path', { d: 'M144 48 C144 16, 186 16, 186 34 C186 44, 166 44, 166 31', fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 1.8, 'stroke-dasharray': '3 2', opacity: 0.8 }));
+    if (!skipExon2) {
+      svg.appendChild(elSvg('path', { d: 'M252 48 C252 16, 294 16, 294 34 C294 44, 274 44, 274 31', fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 1.8, 'stroke-dasharray': '3 2', opacity: 0.8 }));
+    }
+    svg.appendChild(elSvg('circle', { cx: 165, cy: 23, r: 5.5, fill: 'var(--surface)', stroke: 'var(--base-a)', 'stroke-width': 1.3 }));
+    svg.appendChild(elSvg('text', { x: 165, y: 25.5, 'text-anchor': 'middle', 'font-size': 6.8, 'font-weight': 700, fill: 'var(--base-a)' }, 'A'));
+    svg.appendChild(elSvg('text', { x: skipExon2 ? 200 : 228, y: 12, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--base-u)' }, skipExon2 ? 'Íntrons + Éxon 2 (spliceossomo · ponto A)' : 'Íntrons 1 & 2 excisados (laços no ponto A)'));
 
     drawExon(64, 102, 'Éxon 1', 'AUG GUG', 'var(--accent)');
     if (skipExon2) {
@@ -276,8 +289,12 @@ export function renderSplicingDiagram(host, { spliced = true, skipExon2 = false 
     }
 
     const tailX = skipExon2 ? 286 : 394;
-    svg.appendChild(elSvg('rect', { x: tailX, y: 58, width: 108, height: 24, rx: 12, fill: 'var(--surface-alt)', stroke: 'var(--accent)' }));
-    svg.appendChild(elSvg('text', { x: tailX + 54, y: 74, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'Cauda Poli-A'));
+    svg.appendChild(elSvg('rect', { x: tailX, y: 58, width: 122, height: 24, rx: 12, fill: 'var(--surface-alt)', stroke: 'var(--accent)' }));
+    [0, 1, 2, 3].forEach((b) => {
+      svg.appendChild(elSvg('circle', { cx: tailX + 16 + b * 14, cy: 70, r: 5.5, fill: 'var(--base-a)' }));
+      svg.appendChild(elSvg('text', { x: tailX + 16 + b * 14, y: 72.5, 'text-anchor': 'middle', 'font-size': 6.8, 'font-weight': 700, fill: '#fff' }, 'A'));
+    });
+    svg.appendChild(elSvg('text', { x: tailX + 94, y: 73.5, 'text-anchor': 'middle', 'font-size': 8.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'Poli-A'));
     svg.appendChild(elSvg('text', { x: 320, y: 112, 'text-anchor': 'middle', 'font-size': 9.8, fill: 'var(--accent)', 'font-weight': 600 },
       skipExon2 ? 'Isoforma Alternativa (ΔÉxon 2: perde 2 resíduos/domínio interno) pronta p/ tradução' : 'RNAm Maduro (Éxons 1 + 2 + 3) com Cap 5\' e Cauda Poli-A'));
   }
@@ -544,60 +561,74 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej') {
 
   const isHdr = repairMode === 'hdr';
   const svg = elSvg('svg', {
-    viewBox: '0 0 600 138',
+    viewBox: '0 0 600 164',
     role: 'img',
-    'aria-label': `Esquema CRISPR-Cas9 com reparo ${isHdr ? 'HDR' : 'NHEJ'}`
+    'aria-label': `Esquema CRISPR-Cas9 (R-loop, RuvC/HNH) com reparo ${isHdr ? 'HDR' : 'NHEJ'}`
   });
 
-  // Corte DSB acima do complexo Cas9 para evitar sobreposição de texto
-  svg.appendChild(elSvg('text', { x: 214, y: 13, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--danger)' }, '✂ Corte DSB (-3 pb)'));
+  // Rótulo DSB acima do complexo Cas9 para zero sobreposição
+  svg.appendChild(elSvg('text', { x: 222, y: 14, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 700, fill: 'var(--danger)' }, '✂ Corte DSB (-3 pb)'));
 
-  // Complexo Cas9 + sgRNA
-  svg.appendChild(elSvg('rect', { x: 20, y: 20, width: 346, height: 68, rx: 22, fill: 'var(--accent-soft)', stroke: 'var(--accent-border)', 'stroke-width': 1.5 }));
-  svg.appendChild(elSvg('text', { x: 36, y: 36, 'font-size': 9.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'CAS9 + sgRNA (20 nt)'));
+  // Complexo Cas9 translúcido envolvendo bolha R-loop de 2 fitas
+  svg.appendChild(elSvg('rect', { x: 18, y: 22, width: 356, height: 104, rx: 26, fill: 'var(--accent-soft)', stroke: 'var(--accent-border)', 'stroke-width': 1.5 }));
+  svg.appendChild(elSvg('text', { x: 32, y: 37, 'font-size': 8.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'CAS9 (R-LOOP 2 FITAS)'));
 
-  // Polaridades 5' e 3' da fita codificante (não-alvo com PAM 5'-NGG-3')
-  svg.appendChild(elSvg('text', { x: 18, y: 61, 'text-anchor': 'end', 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "5'"));
-  svg.appendChild(elSvg('text', { x: 314, y: 61, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "3'"));
+  // Fita não-alvo deslocada no topo (5' -> 3' com PAM TGG)
+  svg.appendChild(elSvg('path', {
+    d: 'M24 66 L76 66 Q98 48 134 48 L240 48 Q254 48 264 66 L320 66',
+    fill: 'none', stroke: 'var(--muted)', 'stroke-width': 2.2
+  }));
+  svg.appendChild(elSvg('text', { x: 15, y: 69, 'text-anchor': 'end', 'font-size': 9, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "5'"));
+  svg.appendChild(elSvg('text', { x: 326, y: 69, 'font-size': 9, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "3'"));
+  svg.appendChild(elSvg('text', { x: 142, y: 61, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Fita não-alvo'));
 
-  // Fita não-alvo (protospacer + PAM 5'-NGG-3')
-  svg.appendChild(elSvg('rect', { x: 24, y: 46, width: 220, height: 22, rx: 5, fill: 'rgba(37,99,235,0.18)', stroke: 'var(--base-a)' }));
-  svg.appendChild(elSvg('text', { x: 134, y: 61, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, 'Protospacer · Seed (8 nt)'));
+  // PAM NGG na fita não-alvo 5'-NGG-3'
+  svg.appendChild(elSvg('rect', { x: 264, y: 55, width: 52, height: 20, rx: 5, fill: 'var(--base-t)' }));
+  svg.appendChild(elSvg('text', { x: 290, y: 68.5, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#fff' }, 'PAM NGG'));
 
-  // PAM TGG
-  svg.appendChild(elSvg('rect', { x: 248, y: 46, width: 58, height: 22, rx: 5, fill: 'var(--base-t)' }));
-  svg.appendChild(elSvg('text', { x: 277, y: 61, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#fff' }, 'PAM TGG'));
+  // Fita alvo inferior (3' -> 5') pareada ao sgRNA (híbrido RNA:DNA)
+  svg.appendChild(elSvg('path', {
+    d: 'M24 98 L76 98 Q98 110 134 110 L240 110 Q254 110 264 98 L320 98',
+    fill: 'none', stroke: 'var(--fg)', 'stroke-width': 2.2
+  }));
+  svg.appendChild(elSvg('text', { x: 15, y: 102, 'text-anchor': 'end', 'font-size': 8.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "3'"));
+  svg.appendChild(elSvg('text', { x: 326, y: 102, 'font-size': 8.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "5'"));
 
-  // Nota de polaridade da fita alvo pareada ao sgRNA
-  svg.appendChild(elSvg('text', { x: 170, y: 81, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "sgRNA hibridiza na fita alvo complementar (3'→5')"));
+  // sgRNA pareando na fita alvo complementar (20 nt + Seed 8 nt)
+  svg.appendChild(elSvg('rect', { x: 96, y: 84, width: 146, height: 17, rx: 4, fill: 'rgba(37,99,235,0.20)', stroke: 'var(--base-a)', 'stroke-width': 1.4 }));
+  svg.appendChild(elSvg('text', { x: 169, y: 95.5, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, "sgRNA 5'→3' · Seed (8nt)"));
 
-  // Linha de corte DSB 3pb antes do PAM
-  svg.appendChild(elSvg('line', { x1: 214, y1: 18, x2: 214, y2: 84, stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '3 2' }));
+  // Domínios catalíticos RuvC (topo) e HNH (base) + linha de corte DSB -3 pb
+  svg.appendChild(elSvg('line', { x1: 222, y1: 18, x2: 222, y2: 124, stroke: 'var(--danger)', 'stroke-width': 2, 'stroke-dasharray': '3 2' }));
+  svg.appendChild(elSvg('polygon', { points: '216,44 228,44 222,54', fill: 'var(--danger)' }));
+  svg.appendChild(elSvg('text', { x: 230, y: 52, 'font-size': 7.5, 'font-weight': 700, fill: 'var(--danger)' }, 'RuvC'));
+  svg.appendChild(elSvg('polygon', { points: '216,118 228,118 222,108', fill: 'var(--danger)' }));
+  svg.appendChild(elSvg('text', { x: 230, y: 118, 'font-size': 7.5, 'font-weight': 700, fill: 'var(--danger)' }, 'HNH'));
 
   // Seta para desfecho
-  svg.appendChild(elSvg('line', { x1: 374, y1: 54, x2: 404, y2: 54, stroke: 'var(--accent)', 'stroke-width': 2.2 }));
-  svg.appendChild(elSvg('polygon', { points: '404,49 414,54 404,59', fill: 'var(--accent)' }));
+  svg.appendChild(elSvg('line', { x1: 378, y1: 74, x2: 406, y2: 74, stroke: 'var(--accent)', 'stroke-width': 2.2 }));
+  svg.appendChild(elSvg('polygon', { points: '406,69 416,74 406,79', fill: 'var(--accent)' }));
 
   // Caixa de Desfecho NHEJ ou HDR
   svg.appendChild(elSvg('rect', {
-    x: 418, y: 20, width: 168, height: 68, rx: 10,
+    x: 420, y: 30, width: 168, height: 88, rx: 10,
     fill: isHdr ? 'var(--success-soft)' : 'var(--danger-soft)',
     stroke: isHdr ? 'var(--success)' : 'var(--danger)',
     'stroke-width': 1.6
   }));
   svg.appendChild(elSvg('text', {
-    x: 502, y: 39, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700,
+    x: 504, y: 52, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700,
     'font-family': 'IBM Plex Mono, monospace', fill: isHdr ? 'var(--success)' : 'var(--danger)'
   }, isHdr ? 'VIA HDR (PRECISA)' : 'VIA NHEJ (INDEL)'));
-  svg.appendChild(elSvg('text', { x: 502, y: 58, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' },
+  svg.appendChild(elSvg('text', { x: 504, y: 74, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' },
     isHdr ? 'Molde doador → GAG (HbA)' : 'Deleção/Inserção aleatória'));
-  svg.appendChild(elSvg('text', { x: 502, y: 74, 'text-anchor': 'middle', 'font-size': 8.8, fill: 'var(--muted)' },
+  svg.appendChild(elSvg('text', { x: 504, y: 94, 'text-anchor': 'middle', 'font-size': 8.8, fill: 'var(--muted)' },
     isHdr ? 'Correção pontual sem frameshift' : 'Frameshift → Knockout do gene'));
 
-  svg.appendChild(elSvg('text', { x: 300, y: 118, 'text-anchor': 'middle', 'font-size': 9.1, fill: 'var(--muted)' },
+  svg.appendChild(elSvg('text', { x: 300, y: 148, 'text-anchor': 'middle', 'font-size': 9.1, fill: 'var(--muted)' },
     isHdr
-      ? 'DSB = Quebra Dupla Fita · N em NGG = A, T, C ou G · HDR copia o molde doador exato.'
-      : 'DSB = Quebra Dupla Fita · N em NGG = A, T, C ou G · NHEJ gera indels (knockout gênico).'));
+      ? 'DSB = Quebra Dupla Fita (RuvC + HNH) · N em NGG = A, T, C ou G · HDR copia o molde doador exato.'
+      : 'DSB = Quebra Dupla Fita (RuvC + HNH) · N em NGG = A, T, C ou G · NHEJ gera indels (desligamento gênico).'));
 
   host.appendChild(svg);
 }
@@ -768,32 +799,47 @@ export function renderAtlasCytogenSvg(host, mode = 'normal') {
   if (!host) return;
   host.textContent = '';
 
-  const svg = elSvg('svg', { viewBox: '0 0 600 120', role: 'img', 'aria-label': `Segregação cromossômica ${mode}` });
+  const svg = elSvg('svg', { viewBox: '0 0 600 132', role: 'img', 'aria-label': `Segregação cromossômica ${mode}` });
   const configs = {
     normal: { title: 'MEIOSE NORMAL (DISJUNÇÃO CORRETA)', gametes: ['n', 'n', 'n', 'n'], color: 'var(--success)', note: '100% gametas euploides normais (23 cromossomos em humanos)' },
-    m1: { title: 'NÃO-DISJUNÇÃO NA MEIOSE I (HOMÓLOGOS)', gametes: ['n+1', 'n+1', 'n−1', 'n−1'], color: 'var(--danger)', note: '100% gametas aneuploides (2 trissômicos + 2 monossômicos ao fecundar)' },
+    m1: { title: 'NÃO-DISJUNÇÃO NA MEIOSE I (HOMÓLOGOS)', gametes: ['n+1', 'n+1', 'n−1', 'n−1'], color: 'var(--danger)', note: '100% gametas aneuploides (2 dissômicos + 2 nulissômicos)' },
     m2: { title: 'NÃO-DISJUNÇÃO NA MEIOSE II (CROMÁTIDES)', gametes: ['n', 'n', 'n+1', 'n−1'], color: 'var(--base-t)', note: '50% gametas normais + 25% dissômicos (n+1) + 25% nulissômicos (n−1)' }
   };
   const cfg = configs[mode] || configs.normal;
 
-  svg.appendChild(elSvg('rect', { x: 10, y: 8, width: 580, height: 104, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+  svg.appendChild(elSvg('rect', { x: 10, y: 8, width: 580, height: 116, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
   svg.appendChild(elSvg('text', { x: 24, y: 26, 'font-size': 10, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: cfg.color }, cfg.title));
 
-  // Célula 2n -> 4 gametas
-  svg.appendChild(elSvg('circle', { cx: 66, cy: 62, r: 22, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 2 }));
-  svg.appendChild(elSvg('text', { x: 66, y: 66, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, '2n'));
-  svg.appendChild(elSvg('line', { x1: 90, y1: 62, x2: 146, y2: 62, stroke: cfg.color, 'stroke-width': 2 }));
+  // Célula 2n (com par de bastões cromossômicos desenhados) -> 4 gametas
+  svg.appendChild(elSvg('circle', { cx: 66, cy: 62, r: 24, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 2 }));
+  svg.appendChild(elSvg('rect', { x: 58, y: 46, width: 5, height: 14, rx: 2, fill: 'var(--accent)' }));
+  svg.appendChild(elSvg('rect', { x: 69, y: 46, width: 5, height: 14, rx: 2, fill: 'var(--base-a)' }));
+  svg.appendChild(elSvg('text', { x: 66, y: 74, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, '2n'));
+  svg.appendChild(elSvg('line', { x1: 92, y1: 62, x2: 146, y2: 62, stroke: cfg.color, 'stroke-width': 2 }));
   svg.appendChild(elSvg('polygon', { points: '146,57 156,62 146,67', fill: cfg.color }));
 
   cfg.gametes.forEach((g, idx) => {
-    const gx = 186 + idx * 96;
+    const gx = 192 + idx * 95;
     const isAnom = g !== 'n';
+    const isZero = g.includes('−');
     const stroke = isAnom ? cfg.color : 'var(--success)';
-    svg.appendChild(elSvg('circle', { cx: gx, cy: 60, r: 22, fill: 'var(--surface)', stroke, 'stroke-width': 2 }));
-    svg.appendChild(elSvg('text', { x: gx, y: 64, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: stroke }, g));
+    svg.appendChild(elSvg('circle', {
+      cx: gx, cy: 60, r: 24, fill: 'var(--surface)', stroke, 'stroke-width': 2,
+      'stroke-dasharray': isZero ? '4 3' : ''
+    }));
+    // Bastões cromossômicos internos para leitura intuitiva (0, 1 ou 2 cópias)
+    if (g === 'n') {
+      svg.appendChild(elSvg('rect', { x: gx - 2.5, y: 44, width: 5, height: 13, rx: 2, fill: 'var(--success)' }));
+    } else if (g.includes('+')) {
+      svg.appendChild(elSvg('rect', { x: gx - 7, y: 44, width: 5, height: 13, rx: 2, fill: stroke }));
+      svg.appendChild(elSvg('rect', { x: gx + 2, y: 44, width: 5, height: 13, rx: 2, fill: stroke }));
+    } else {
+      svg.appendChild(elSvg('rect', { x: gx - 2.5, y: 44, width: 5, height: 13, rx: 2, fill: 'none', stroke: 'var(--muted)', 'stroke-dasharray': '2 2' }));
+    }
+    svg.appendChild(elSvg('text', { x: gx, y: 72, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: stroke }, g));
   });
 
-  svg.appendChild(elSvg('text', { x: 300, y: 102, 'text-anchor': 'middle', 'font-size': 9.2, fill: 'var(--muted)' }, cfg.note));
+  svg.appendChild(elSvg('text', { x: 300, y: 110, 'text-anchor': 'middle', 'font-size': 9.2, fill: 'var(--muted)' }, cfg.note));
   host.appendChild(svg);
 }
 
