@@ -920,9 +920,36 @@ body.dark-theme .codon-64-btn.is-active { color: #0d1117; }
 .wheel-detail-img img { max-height: 125px; width: auto; object-fit: contain; display: block; }
 .atlas-popgen-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.86rem; }
 .atlas-popgen-summary { margin: 10px 0 0; font-size: 0.78rem; padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--fg); line-height: 1.45; }
+.atlas-utility-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.atlas-jump-nb-btn { display: none; }
 
 @media (min-width: 1081px) {
   .atlas-sidebar { position: sticky; top: 76px; max-height: calc(100dvh - 96px); overflow-y: auto; }
+}
+
+@media (max-width: 1080px) {
+  .workbench-grid, .atlas-grid, .eval-grid { grid-template-columns: 1fr; }
+  .atlas-jump-nb-btn { display: inline-flex; align-items: center; gap: 6px; }
+}
+
+@media (max-width: 960px) {
+  #atlas-chapter-tabs {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 16px 6px 0;
+    -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+  }
+  #atlas-chapter-tabs::-webkit-scrollbar { display: none; }
+  #atlas-chapter-tabs .beta-btn-mini {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    padding: 7px 12px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -933,31 +960,20 @@ body.dark-theme .codon-64-btn.is-active { color: #0d1117; }
   .atlas-article { padding: 18px 16px; }
   .aa-dlg-grid, .chargaff-visual-split, .codon-studio-grid, .atlas-qc-opts { grid-template-columns: 1fr; }
   .inline-toggle-group { flex-wrap: wrap; }
-  #atlas-chapter-tabs {
-    flex-wrap: nowrap;
-    max-width: 100%;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: 2px 0 6px;
-  }
-  #atlas-chapter-tabs::-webkit-scrollbar { display: none; }
-  #atlas-chapter-tabs .beta-btn-mini {
-    flex: 0 0 auto;
-    scroll-snap-align: start;
-    padding: 8px 12px;
-  }
   .beta-btn-mini, .glossary-chip, .inline-allele-btn, .codon-64-btn, .layer-btn, .beta-icon-btn, .beta-classic-link {
     min-height: 40px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 5px;
   }
 }
 
-@media (max-width: 1080px) {
-  .workbench-grid, .atlas-grid, .eval-grid { grid-template-columns: 1fr; }
+@media (max-width: 520px) {
+  .atlas-svg-stage, .pedigree-svg-host { overflow-x: auto; }
+  #atlas-splicing-diagram svg, #atlas-crispr-svg svg, #atlas-mendel-svg svg, #atlas-popgen-svg svg, #atlas-cytogen-svg svg, #atlas-pedigree-svg svg {
+    min-width: 440px;
+  }
 }
 
 @media print {

@@ -59,11 +59,12 @@ export const PEDIGREE_PATTERNS = {
 };
 
 export function renderPedigreeSvg(patternKey, options = {}) {
-  const { showGenotypes = true, showCarriers = true } = options;
+  const { showGenotypes = true, showCarriers = true, showProband = true } = options;
   const pat = PEDIGREE_PATTERNS[patternKey] || PEDIGREE_PATTERNS.AR;
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('viewBox', '0 0 560 280');
+  const probandId = patternKey === 'AR' || patternKey === 'XD' ? 'III-2' : 'III-1';
 
   const nodes = [
     { id: 'I-1', x: 180, y: 44, sex: 'M' },
@@ -132,6 +133,17 @@ export function renderPedigreeSvg(patternKey, options = {}) {
       dot.setAttribute('r', 5);
       dot.setAttribute('fill', 'var(--accent)');
       svg.appendChild(dot);
+    }
+
+    if (showProband && n.id === probandId) {
+      const arrow = document.createElementNS(svgNS, 'text');
+      arrow.setAttribute('x', n.x - 24);
+      arrow.setAttribute('y', n.y + 18);
+      arrow.setAttribute('font-size', '14');
+      arrow.setAttribute('font-weight', '700');
+      arrow.setAttribute('fill', 'var(--danger)');
+      arrow.textContent = '↗';
+      svg.appendChild(arrow);
     }
 
     const lbl = document.createElementNS(svgNS, 'text');

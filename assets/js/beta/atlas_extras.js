@@ -110,7 +110,10 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
 
   const updateProgressBadge = () => {
     if (progEl && solvedSet) {
-      progEl.textContent = `${solvedSet.size}/${ATLAS_CHAPTER_ORDER.length} check-ups`;
+      const done = solvedSet.size;
+      progEl.textContent = done >= ATLAS_CHAPTER_ORDER.length
+        ? `${done}/${ATLAS_CHAPTER_ORDER.length} concluídos ✓`
+        : `${done}/${ATLAS_CHAPTER_ORDER.length} check-ups`;
     }
   };
 
@@ -170,9 +173,24 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
           updateProgressBadge();
         }
         fbEl.hidden = false;
-        fbEl.textContent = ok
+        fbEl.textContent = '';
+        const span = document.createElement('span');
+        span.textContent = ok
           ? `Correto! ${item.exp || ''}`
           : `Gabarito: ${item.correct}. ${item.exp || ''}`;
+        fbEl.appendChild(span);
+        if (!ok) {
+          const rev = document.createElement('button');
+          rev.type = 'button';
+          rev.className = 'beta-btn-mini';
+          rev.style.marginLeft = '10px';
+          rev.textContent = 'Rever experimento ↑';
+          rev.addEventListener('click', () => {
+            document.querySelector(`#atlas-ch-${curCh} .inline-experiment-card`)
+              ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+          fbEl.appendChild(rev);
+        }
       });
       optsHost.appendChild(b);
     });

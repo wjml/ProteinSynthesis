@@ -1380,9 +1380,16 @@ async function init() {
       const isCur = b.dataset.atlasCh === ch;
       if (isCur) activeTab = b;
       b.classList.toggle('active', isCur);
+      b.setAttribute('aria-selected', isCur ? 'true' : 'false');
       b.classList.toggle('is-visited', visitedSet.has(b.dataset.atlasCh));
     });
     activeTab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if ($('atlas-tts-btn')) {
+      $('atlas-tts-btn').setAttribute('aria-pressed', 'false');
+      $('atlas-tts-btn').innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
+    }
 
     document.querySelectorAll('.atlas-article .atlas-chapter').forEach((el) => {
       el.hidden = el.id !== `atlas-ch-${ch}`;
@@ -1399,8 +1406,8 @@ async function init() {
       nextBtn.disabled = false;
       nextBtn.dataset.action = isLast ? 'evaluation' : 'next';
       nextBtn.innerHTML = isLast
-        ? 'Ir para Avaliação Completa <i class="fas fa-graduation-cap"></i>'
-        : 'Próximo Capítulo <i class="fas fa-arrow-right"></i>';
+        ? 'Ir para Avaliação Completa <i class="fas fa-graduation-cap" aria-hidden="true"></i>'
+        : 'Próximo Capítulo <i class="fas fa-arrow-right" aria-hidden="true"></i>';
     }
     if ($('notebook-ch-tag')) $('notebook-ch-tag').textContent = meta.tag;
     if ($('notebook-prompt-hint')) $('notebook-prompt-hint').textContent = meta.hint;
@@ -1409,9 +1416,54 @@ async function init() {
     quickCheck.renderForChapter(ch);
   };
 
-  document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((btn) => {
+  document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((btn, i, list) => {
     btn.addEventListener('click', () => selectAtlasChapter(btn.dataset.atlasCh));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const next = e.key === 'ArrowRight' ? list[(i + 1) % list.length] : list[(i - 1 + list.length) % list.length];
+      selectAtlasChapter(next.dataset.atlasCh);
+      next.focus();
+    });
   });
+
+  // DUA: Leitura em Voz Alta (SpeechSynthesis pt-BR) & Atalho de Caderno para Tablet/Mobile
+  const ttsBtn = $('atlas-tts-btn');
+  if (ttsBtn) {
+    if (!('speechSynthesis' in window)) {
+      ttsBtn.hidden = true;
+    } else {
+      ttsBtn.addEventListener('click', () => {
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          ttsBtn.setAttribute('aria-pressed', 'false');
+          ttsBtn.innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
+          return;
+        }
+        const art = document.querySelector(`#atlas-ch-${currentAtlasCh}`);
+        if (!art) return;
+        const parts = [...art.querySelectorAll('h1, .atlas-lead, .concept-card:not([hidden])')]
+          .filter(el => el.offsetParent !== null)
+          .map(el => el.textContent.trim());
+        const u = new SpeechSynthesisUtterance(parts.join('. '));
+        u.lang = 'pt-BR';
+        u.onend = () => {
+          ttsBtn.setAttribute('aria-pressed', 'false');
+          ttsBtn.innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
+        };
+        ttsBtn.setAttribute('aria-pressed', 'true');
+        ttsBtn.innerHTML = '<i class="fas fa-stop" aria-hidden="true"></i> Parar Áudio';
+        window.speechSynthesis.speak(u);
+      });
+    }
+  }
+  $('atlas-jump-notebook-btn')?.addEventListener('click', () => {
+    $('atlas-sidebar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => $('notebook-input')?.focus({ preventScroll: true }), 350);
+  });
+
+  // Garante aria-hidden="true" em todos os ícones decorativos para leitores de tela
+  document.querySelectorAll('i.fas, i.far, i.fab').forEach((ic) => ic.setAttribute('aria-hidden', 'true'));
   $('atlas-prev-btn')?.addEventListener('click', () => {
     const idx = ATLAS_CHAPTER_ORDER.indexOf(currentAtlasCh);
     if (idx > 0) selectAtlasChapter(ATLAS_CHAPTER_ORDER[idx - 1]);

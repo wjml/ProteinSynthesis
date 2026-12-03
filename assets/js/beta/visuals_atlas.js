@@ -81,7 +81,7 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false) {
   } else if (diseaseKey === 'thalassemia') {
     svg.appendChild(elSvg('rect', { x: 8, y: 8, width: 404, height: 96, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
     svg.appendChild(elSvg('text', { x: 20, y: 25, 'font-size': 10, 'font-weight': 700, fill: 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' },
-      isMut ? 'MUTAÇÃO NONSENSE (UAG PREMATURO)' : 'TRADUÇÃO COMPLETA DA β-GLOBINA'));
+      isMut ? 'MUTAÇÃO NONSENSE (UAG PREMATURO · RECORTE 1–7)' : 'RECORTE N-TERMINAL β-GLOBINA (CÓDONS 1–7)'));
 
     // Trilho de RNAm + códons
     const codons = isMut ? ['AUG', 'GUG', 'CAC', 'CUG', 'ACU', 'UAG'] : ['AUG', 'GUG', 'CAC', 'CUG', 'ACU', 'CCU', 'GAG'];
@@ -366,8 +366,19 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
     head.append(tag, cls);
 
     const title = document.createElement('h3');
-    title.style.margin = '8px 0 6px';
-    title.textContent = info.abbr === 'STOP' ? `Códon de Parada · ${info.name}` : `${info.name} (${info.abbr} · ${info.aa})`;
+    title.style.margin = '8px 0 4px';
+    const STOP_NAMES = { UAA: 'Ocre (UAA)', UAG: 'Âmbar (UAG)', UGA: 'Opala (UGA)' };
+    title.textContent = info.abbr === 'STOP'
+      ? `Códon de Parada · ${STOP_NAMES[codon] || info.name}`
+      : `${info.name} (${info.abbr} · ${info.aa})`;
+
+    const degBadge = document.createElement('div');
+    degBadge.className = 'muted-text mono';
+    degBadge.style.cssText = 'font-size:0.75rem; margin:0 0 8px;';
+    const synCount = Object.values(CODONS).filter(v => v.abbr === info.abbr).length;
+    degBadge.textContent = info.abbr === 'STOP'
+      ? `Degenerescência: ${synCount} códons de terminação (Ocre/Âmbar/Opala)`
+      : `Degenerescência: ${synCount} ${synCount === 1 ? 'códon único' : 'códons sinônimos'} para ${info.abbr}`;
 
     const imgWrap = document.createElement('div');
     if (info.abbr !== 'STOP') {
@@ -400,7 +411,7 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'beta-btn-primary full-width';
-    btn.innerHTML = `<i class="fas fa-external-link-alt"></i> Enviar ${codon} para a Bancada`;
+    btn.innerHTML = `<i class="fas fa-external-link-alt" aria-hidden="true"></i> Enviar ${codon} para a Bancada`;
     btn.addEventListener('click', () => onSendCodon?.(codon));
 
     const hintNote = document.createElement('p');
@@ -410,7 +421,7 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
       ? 'Será enviada uma fita iniciadora (AUG) pronta para traduzir na Bancada.'
       : `Ao enviar à Bancada, um códon iniciador AUG é anteposto (TAC + trinca) para que o ribossomo traduza ${info.abbr}.`;
 
-    detailHost.append(head, title);
+    detailHost.append(head, title, degBadge);
     if (info.abbr !== 'STOP') detailHost.appendChild(imgWrap);
     detailHost.append(meta, btn, hintNote);
 
@@ -790,7 +801,7 @@ export function renderAtlasPedigreeSvg(host, descHost, patternKey = 'AR') {
   if (!host) return;
   host.textContent = '';
   const pat = PEDIGREE_PATTERNS[patternKey] || PEDIGREE_PATTERNS.AR;
-  host.appendChild(renderPedigreeSvg(patternKey, { showGenotypes: false, showCarriers: true }));
+  host.appendChild(renderPedigreeSvg(patternKey, { showGenotypes: false, showCarriers: true, showProband: true }));
   if (descHost) descHost.textContent = `${pat.name}: ${pat.desc}`;
 }
 

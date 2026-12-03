@@ -72,15 +72,19 @@
     <section class="beta-view" id="view-atlas" hidden>
       <div class="atlas-grid">
         <article class="atlas-article">
-          <div class="mendel-mode-tabs" id="atlas-chapter-tabs" style="margin-bottom:14px;">
-            <button type="button" class="beta-btn-mini active" data-atlas-ch="dna">Cap. 1 · DNA &amp; Chargaff</button>
-            <button type="button" class="beta-btn-mini" data-atlas-ch="rna">Cap. 2 · RNA &amp; Splicing</button>
-            <button type="button" class="beta-btn-mini" data-atlas-ch="codons">Cap. 3 · Código Genético</button>
-            <button type="button" class="beta-btn-mini" data-atlas-ch="diseases">Cap. 4 · Patologia Molecular</button>
-            <button type="button" class="beta-btn-mini" data-atlas-ch="crispr">Cap. 5 · CRISPR-Cas9</button>
-            <button type="button" class="beta-btn-mini" data-atlas-ch="mendel">Cap. 6 · Mendel &amp; Epistasia</button>
-            <button type="button" class="beta-btn-mini" data-atlas-ch="popgen">Cap. 7 · Populações (HW)</button>
-            <button type="button" class="beta-btn-mini" data-atlas-ch="cytogen">Cap. 8 · Citogenética</button>
+          <div class="mendel-mode-tabs" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas Vivo" style="margin-bottom:10px;">
+            <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-atlas-ch="dna">Cap. 1 · DNA &amp; Chargaff</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="rna">Cap. 2 · RNA &amp; Splicing</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="codons">Cap. 3 · Código Genético</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="diseases">Cap. 4 · Patologia Molecular</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="crispr">Cap. 5 · CRISPR-Cas9</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="mendel">Cap. 6 · Mendel &amp; Epistasia</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="popgen">Cap. 7 · Populações (HW)</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="cytogen">Cap. 8 · Citogenética</button>
+          </div>
+          <div class="atlas-utility-bar">
+            <button type="button" class="beta-btn-mini" id="atlas-tts-btn" aria-pressed="false" title="Ouvir resumo deste capítulo em voz alta (pt-BR)"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo</button>
+            <button type="button" class="beta-btn-mini atlas-jump-nb-btn" id="atlas-jump-notebook-btn"><i class="fas fa-book" aria-hidden="true"></i> Caderno ↓</button>
           </div>
 
           <div id="atlas-ch-dna" class="atlas-chapter">
@@ -259,8 +263,8 @@
                 <p>Alterar um único resíduo crítico pode comprometer a solubilidade (polímero HbS), truncar a proteína (β-globina) ou impedir o dobramento no RE (canal CFTR).</p>
               </div>
               <div class="concept-card" data-visible-layers="advanced">
-                <h3>Avançada: Hidropatia, NMD &amp; HGVS</h3>
-                <p>Na HbS (c.20A&gt;T; p.Glu6Val), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; em talassemias (c.18G&gt;A / p.Trp6* no modelo, homólogo a p.Trp38*), NMD degrada o mRNA; CFTR segue c.1521_1523delCTT.</p>
+                <h3>Avançada: Hidropatia, NMD, HGVS &amp; ACMG</h3>
+                <p>Na HbS (c.20A&gt;T; p.Glu6Val), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; em talassemias (c.18G&gt;A / p.Trp6* no modelo, homólogo a p.Trp38*), NMD degrada o mRNA; variantes +1G&gt;A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.</p>
               </div>
             </div>
           </div><!-- /#atlas-ch-diseases -->
@@ -271,22 +275,22 @@
             <p class="atlas-lead">Guiada por um RNA de 20 nt adjacente a um motivo PAM (5'-NGG-3'), a endonuclease Cas9 provoca quebra dupla fita (DSB) reparada por via NHEJ ou HDR.</p>
             <div class="inline-experiment-card">
               <div class="inline-exp-header">
-                <strong><i class="fas fa-cut"></i> Simulação da Via de Reparo</strong>
+                <strong><i class="fas fa-cut" aria-hidden="true"></i> Simulação da Via de Reparo</strong>
                 <div class="inline-toggle-group" role="group" aria-label="Via de reparo CRISPR">
-                  <button type="button" class="beta-btn-mini active" data-atlas-crispr="nhej">NHEJ (Knockout / Indel)</button>
+                  <button type="button" class="beta-btn-mini active" data-atlas-crispr="nhej">NHEJ (Desliga gene · Knockout)</button>
                   <button type="button" class="beta-btn-mini" data-atlas-crispr="hdr">HDR (Correção c/ Molde)</button>
                 </div>
               </div>
               <div id="atlas-crispr-svg" class="atlas-svg-stage"></div>
               <div class="inline-exp-footer">
-                <button type="button" class="beta-btn-secondary" data-open-lab="crispr"><i class="fas fa-external-link-alt"></i> Buscar alvos PAM no Editor CRISPR</button>
+                <button type="button" class="beta-btn-secondary" data-open-lab="crispr"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Buscar alvos PAM no Editor CRISPR</button>
               </div>
             </div>
             <div class="atlas-concepts-grid">
               <div class="concept-card"><h3>Básica: RNA Guia + Cas9</h3><p>O sgRNA pareia por complementaridade de bases com o DNA-alvo, funcionando como GPS molecular da nuclease Cas9.</p></div>
               <div class="concept-card" data-visible-layers="basic"><h3>Na Prática: Tesoura vs. Conserto</h3><p>Alterne entre NHEJ (desliga o gene por pequenos erros) e HDR (substitui o trecho defeituoso usando um molde de DNA saudável).</p></div>
               <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Motivo PAM &amp; Corte</h3><p>Sem a sequência PAM (5'-NGG-3') adjacente, a Cas9 não abre a dupla-hélice; o corte ocorre exatamente 3 pb a montante do PAM.</p></div>
-              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Região Seed &amp; Off-Target</h3><p>Os 8–10 nt proximais ao PAM (região seed) exigem pareamento estrito para evitar cortes fora do alvo; tratos Poly-T abortam transcrição U6.</p></div>
+              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Seed, Cas12a &amp; Base Editing</h3><p>Os 8–10 nt da região seed evitam cortes fora do alvo (off-target); Cas12a usa PAM 5'-TTTV-3' e Base/Prime Editing editam bases sem gerar DSB.</p></div>
             </div>
           </div>
 
@@ -327,7 +331,7 @@
                 <label data-visible-layers="intermediate advanced">Seleção contra aa (s): <input type="range" id="atlas-hw-s" min="0" max="0.80" step="0.05" value="0"> <strong class="mono" id="atlas-hw-s-val">0.00</strong></label>
               </div>
               <div id="atlas-popgen-svg" class="atlas-svg-stage" style="margin-top:10px;"></div>
-              <p id="atlas-popgen-summary" class="muted-text mono atlas-popgen-summary"></p>
+              <p id="atlas-popgen-summary" class="muted-text mono atlas-popgen-summary" aria-live="polite"></p>
               <div class="inline-exp-footer">
                 <button type="button" class="beta-btn-secondary" data-open-lab="popgen"><i class="fas fa-external-link-alt"></i> Simular Deriva &amp; Seleção (Monte Carlo)</button>
               </div>
@@ -366,7 +370,7 @@
                 </div>
                 <div id="atlas-pedigree-svg" class="pedigree-svg-host" style="margin-bottom:6px;"></div>
                 <div class="pedigree-legend mono" style="margin-bottom:4px;">
-                  <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span>
+                  <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span><span>↗ Probando</span><span>= Consanguinidade</span><span>/ Falecido</span>
                 </div>
                 <p id="atlas-pedigree-desc" class="muted-text" style="margin:0; font-size:0.8rem;"></p>
               </div>
@@ -389,14 +393,14 @@
               <span class="strand-panel-title"><i class="fas fa-spell-check"></i> Glossário Rápido do Capítulo (clique no termo)</span>
             </div>
             <div id="atlas-glossary-chips" class="atlas-glossary-chips"></div>
-            <div id="atlas-glossary-def" class="atlas-glossary-def" hidden></div>
+            <div id="atlas-glossary-def" class="atlas-glossary-def" aria-live="polite" hidden></div>
           </section>
 
           <!-- P2: Micro-Questão Formativa do Capítulo -->
           <section class="atlas-quickcheck-box" id="atlas-quickcheck-box" aria-label="Cheque seu entendimento">
             <div class="wb-section-head" style="margin-bottom:8px;">
               <div class="wb-compare-group">
-                <span class="strand-panel-title"><i class="fas fa-check-circle"></i> Cheque seu Entendimento</span>
+                <span class="strand-panel-title"><i class="fas fa-check-circle" aria-hidden="true"></i> Cheque seu Entendimento</span>
                 <span class="orf-frame-badge" id="atlas-qc-diff">Básico</span>
                 <span class="orf-frame-badge" id="atlas-qc-progress">0/8 check-ups</span>
               </div>
@@ -404,7 +408,7 @@
             </div>
             <p id="atlas-qc-prompt" class="muted-text" style="margin-bottom:8px; font-weight:600; color:var(--fg);"></p>
             <div id="atlas-qc-opts" class="atlas-qc-opts"></div>
-            <div id="atlas-qc-fb" class="eval-feedback" hidden></div>
+            <div id="atlas-qc-fb" class="eval-feedback" aria-live="polite" hidden></div>
           </section>
 
           <!-- P1: Paginação Sequencial & Progresso -->
@@ -415,7 +419,7 @@
           </nav>
         </article>
 
-        <aside class="atlas-sidebar">
+        <aside class="atlas-sidebar" id="atlas-sidebar">
           <div class="beta-card">
             <div class="wb-section-head" style="margin-bottom:6px;">
               <h3 style="margin:0;"><i class="fas fa-book"></i> Caderno do Aluno</h3>
@@ -485,7 +489,7 @@
                 <div class="wb-title-group">
                   <h1 id="wb-seq-header" class="wb-title" title="Clique duas vezes para renomear">Nenhuma sequência
                     inserida</h1>
-                  <span class="mono wb-stats" id="wb-seq-stats">0 nt · 0 aa · GC 0%</span>
+                  <span class="mono wb-stats" id="wb-seq-stats" aria-live="polite">0 nt · 0 aa · GC 0%</span>
                 </div>
                 <div class="wb-visual-tools">
                   <button type="button" class="beta-btn-secondary" id="wb-replication-btn"
@@ -517,11 +521,11 @@
                 <div class="wb-compare-group" data-visible-layers="intermediate advanced">
                   <label class="wt-compare-toggle">
                     <input type="checkbox" id="wb-compare-wt" checked>
-                    <span>Comparar com Wild-Type</span>
+                    <span>Comparar com Original (Wild-Type)</span>
                   </label>
                   <button type="button" class="beta-btn-mini" id="wb-set-wt-btn"
-                    title="Definir sequência atual como referência Wild-Type">
-                    Definir como WT
+                    title="Definir sequência atual como referência Original (Wild-Type)">
+                    Definir Original (WT)
                   </button>
                 </div>
               </div>
@@ -606,7 +610,7 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <div class="strand-panel-title">CADEIA POLIPEPTÍDICA SINTETIZADA</div>
-                <span class="mutation-badge" id="wb-mutation-badge">Aguardando sequência</span>
+                <span class="mutation-badge" id="wb-mutation-badge" aria-live="polite">Aguardando sequência</span>
               </div>
               <div class="duplex-box protein-box">
                 <div class="strand-ends strand-ends-left mono">
