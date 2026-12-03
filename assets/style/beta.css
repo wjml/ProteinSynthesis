@@ -794,7 +794,7 @@ body.dark-theme .inline-allele-btn.active { color: #0d1117; }
 .docente-preview { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.84rem; line-height: 1.65; }
 
 .beta-dialog { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--fg); padding: 20px; width: min(520px, 92vw); }
-.beta-dialog-lg { width: min(820px, 96vw); margin: 4vh auto; max-height: 92dvh; overflow-y: auto; }
+.beta-dialog-lg { width: min(880px, 96vw); margin: 3.5vh auto; max-height: 93dvh; overflow-y: auto; }
 .aa-dialog { width: min(640px, 94vw); }
 .beta-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
@@ -858,49 +858,93 @@ body.dark-theme .ribo-codon-pill.is-current { color: #0d1117; }
 }
 .is-pop { animation: aaPopIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-/* Modal Replicação Semiconservativa (Formas Purina/Pirimidina + Pontes H + Forquilha Y 2D/3D) */
+/* Modal Replicação Semiconservativa (Forquilha Y, Fosfodiéster, Pontes H Centradas & Enzimas SVG) */
 .repl-stage { display: flex; flex-direction: column; gap: 10px; }
-.repl-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.74rem; color: var(--muted); }
-.repl-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
-.repl-dot.is-tpl { background: var(--muted); }
-.repl-dot.is-lead { background: var(--accent); }
-.repl-dot.is-lag { background: var(--base-t); }
-.repl-dot.is-primer { background: var(--base-u); }
-.repl-dot.is-lig { background: var(--success); }
+.repl-legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.72rem; }
+.repl-leg-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--fg); font-weight: 600; }
+.repl-swatch { width: 14px; height: 6px; border-radius: 3px; display: inline-block; flex: 0 0 14px; }
+.repl-leg-pill.is-tpl .repl-swatch { background: var(--muted); }
+.repl-leg-pill.is-lead { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+.repl-leg-pill.is-lead .repl-swatch { background: var(--accent); }
+.repl-leg-pill.is-primer { border-color: rgba(126, 34, 206, 0.45); background: rgba(126, 34, 206, 0.12); color: var(--base-u); }
+.repl-leg-pill.is-primer .repl-swatch { background: var(--base-u); }
+.repl-leg-pill.is-lag { border-color: rgba(194, 120, 3, 0.45); background: rgba(194, 120, 3, 0.12); color: var(--base-t); }
+.repl-leg-pill.is-lag .repl-swatch { background: var(--base-t); }
+.repl-leg-pill.is-helicase { border-color: rgba(220, 38, 38, 0.35); background: var(--danger-soft); color: var(--danger); }
+.repl-leg-pill.is-topo { border-color: rgba(37, 99, 235, 0.35); background: rgba(37, 99, 235, 0.1); color: var(--base-a); }
+.repl-leg-pill.is-lig { border-color: rgba(22, 163, 74, 0.4); background: var(--success-soft); color: var(--success); }
+.leg-ico { width: 18px; height: 13px; display: block; flex: 0 0 auto; }
+
 .repl-hud { display: flex; flex-wrap: wrap; gap: 8px; min-height: 26px; font-variant-numeric: tabular-nums; }
 .repl-track-frame { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-.repl-side-labels { display: flex; flex-direction: column; justify-content: space-between; padding: 14px 10px; background: var(--surface-alt); border-right: 1px solid var(--border); font-size: 0.68rem; font-weight: 700; color: var(--muted); flex: 0 0 112px; line-height: 1.2; }
-.repl-side-labels small { display: block; font-size: 0.6rem; opacity: 0.85; font-weight: 600; }
+.repl-side-labels { display: flex; flex-direction: column; justify-content: space-between; padding: 14px 10px; background: var(--surface-alt); border-right: 1px solid var(--border); font-size: 0.67rem; font-weight: 700; color: var(--muted); flex: 0 0 142px; line-height: 1.2; }
+.repl-side-labels small { display: block; font-size: 0.59rem; opacity: 0.85; font-weight: 600; }
+.repl-dir-tag { font-style: normal; padding: 1px 4px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); margin-right: 3px; }
 .repl-lbl-tpl { color: var(--fg); }
 .repl-lbl-lag { color: var(--base-t); }
 .repl-lbl-lead { color: var(--accent); }
 .repl-lbl-fork { color: var(--danger); }
-.repl-fork-scroll { flex: 1; display: flex; gap: 4px; overflow-x: auto; padding: 14px 14px 16px; align-items: center; min-height: 214px; perspective: 850px; }
+.repl-side-ends-right { display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 16px 7px; background: var(--surface-alt); border-left: 1px solid var(--border); font-size: 0.72rem; font-weight: 700; flex: 0 0 28px; color: var(--muted); }
+.repl-end-tpl { color: var(--fg); }
+.repl-end-lag { color: var(--base-t); }
+.repl-end-lead { color: var(--accent); }
+.repl-end-fork { color: var(--danger); }
+
+.repl-fork-scroll { flex: 1; display: flex; gap: 3px; overflow-x: auto; padding: 20px 16px; align-items: center; min-height: 262px; perspective: 850px; }
 .repl-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 26px; flex: 0 0 26px; position: relative; transform-style: preserve-3d; }
 .repl-col .nt-shape { width: 26px; height: 28px; font-size: 0.78rem; }
-.repl-col.is-okazaki-gap { margin-left: 10px; }
-.repl-col.is-okazaki-gap.is-ligated::after { content: "🔗"; position: absolute; top: 53px; left: -12px; font-size: 0.66rem; color: var(--success); pointer-events: none; animation: aaPopIn 0.25s ease; }
+.repl-col.is-okazaki-gap { margin-left: 14px; }
 
-.repl-tpl-top, .repl-tpl-bot { position: relative; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); z-index: 2; }
-.repl-tpl-top::before, .repl-tpl-bot::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; border-radius: 50%; background: var(--muted); border: 1.5px solid var(--bg); }
-.repl-tpl-top::before { top: -5px; }
-.repl-tpl-bot::after { bottom: -5px; }
-.repl-col:not(.is-open) .repl-tpl-top { transform: translateY(42px); }
-.repl-col:not(.is-open) .repl-tpl-bot { transform: translateY(-42px); }
+/* Ligações Fosfodiéster + Esferas de Fosfato em TODAS as 4 fitas */
+.repl-backbone { position: relative; width: 32px; height: 4px; border-radius: 2px; margin: 2px 0; transition: opacity 0.25s ease, background 0.25s ease; }
+.repl-backbone.is-parental { background: var(--muted); opacity: 0.85; }
+.repl-backbone.is-leading { background: var(--accent); }
+.repl-backbone.is-lagging { width: 28px; background: var(--base-t); }
+.repl-col.is-primer .repl-backbone.is-lagging { background: var(--base-u); }
+.repl-col.is-lag-waiting .repl-backbone.is-lagging { opacity: 0.15; }
+.repl-p-dot { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 7px; height: 7px; border-radius: 50%; background: var(--surface); border: 1.8px solid currentColor; z-index: 2; }
+.repl-backbone.is-parental .repl-p-dot { color: var(--muted); }
+.repl-backbone.is-leading .repl-p-dot { color: var(--accent); }
+.repl-backbone.is-lagging .repl-p-dot { color: var(--base-t); }
+.repl-col.is-primer .repl-backbone.is-lagging .repl-p-dot { color: var(--base-u); }
 
-.repl-daughter-lag, .repl-daughter-lead { display: flex; flex-direction: column; align-items: center; transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.repl-pol-badge { position: absolute; left: 50%; transform: translateX(-50%); font-size: 0.56rem; font-weight: 700; white-space: nowrap; pointer-events: none; line-height: 1; z-index: 5; }
+.repl-backbone.is-leading .repl-pol-badge { top: -14px; color: var(--accent); }
+.repl-backbone.is-lagging .repl-pol-badge { bottom: -17px; color: var(--base-t); }
+.repl-pol-badge.is-enzyme-pill { padding: 1.5px 5px; border-radius: 999px; color: #fff !important; box-shadow: 0 1px 4px rgba(0,0,0,0.2); animation: aaPopIn 0.22s ease; }
+.repl-pol-badge.is-lead-enz { background: var(--accent); }
+.repl-pol-badge.is-primer-enz { background: var(--base-u); }
+.repl-pol-badge.is-lag-enz { background: var(--base-t); }
+.repl-pol-badge.is-primer-lbl { left: 26%; color: var(--base-u) !important; }
+
+/* Selo SVG Covalente da DNA Ligase unindo o fosfodiéster entre blocos de Okazaki */
+.repl-ligase-svg { position: absolute; bottom: -6px; left: -17px; width: 22px; height: 16px; opacity: 0; pointer-events: none; z-index: 6; transition: opacity 0.25s ease, transform 0.25s ease; }
+.repl-col.is-ligated .repl-ligase-svg { opacity: 1; }
+.repl-col.is-just-ligated .repl-ligase-svg { transform: scale(1.22); }
+
+/* Forma em Y contínua da forquilha (fechado à direita -> vértice Helicase diagonal -> aberto à esquerda) */
+.repl-tpl-top, .repl-tpl-bot { display: flex; flex-direction: column; align-items: center; position: relative; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); z-index: 2; }
+.repl-col:not(.is-open):not(.is-fork) .repl-tpl-top { transform: translateY(59px); }
+.repl-col:not(.is-open):not(.is-fork) .repl-tpl-bot { transform: translateY(-59px); }
+.repl-col.is-fork .repl-tpl-top { transform: translateY(28px) rotate(-10deg); }
+.repl-col.is-fork .repl-tpl-bot { transform: translateY(-28px) rotate(10deg); }
+
+.repl-daughter-lag, .repl-daughter-lead { position: relative; display: flex; flex-direction: column; align-items: center; transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
 .repl-col:not(.is-open) .repl-daughter-lag,
-.repl-col:not(.is-open) .repl-daughter-lead { opacity: 0; transform: scaleY(0.25); pointer-events: none; }
-.repl-col.is-lag-waiting .repl-hb-lag { opacity: 0.2; }
-.repl-col.is-lag-waiting .repl-daughter-lag .nt-shape { background: var(--surface-alt); color: var(--base-t); border: 1.5px dashed var(--base-t); }
-.repl-col.is-pol3-tip .repl-daughter-lead .nt-shape { box-shadow: 0 0 0 2px var(--accent), 0 0 8px var(--accent); }
-.nt-shape.is-primer-nt { box-shadow: inset 0 0 0 2px var(--base-u); }
+.repl-col:not(.is-open) .repl-daughter-lead { opacity: 0; transform: scaleY(0.2); pointer-events: none; }
+.repl-col.is-lag-waiting .repl-hb-lag { opacity: 0.18; }
+.repl-col.is-lag-waiting .repl-daughter-lag .nt-shape { background: var(--surface-alt); color: var(--base-t); border: 1.5px dashed var(--base-t); font-size: 0.65rem; }
+.repl-col.is-pol3-tip .repl-daughter-lead .nt-shape { box-shadow: 0 0 0 2px var(--accent); }
+.nt-shape.is-primer-nt { box-shadow: inset 0 0 0 2px #fff; }
 .nt-shape.repl-nt-wait { background: var(--surface-alt); color: var(--muted); border: 1px dashed var(--border); }
 
-.repl-hb-lag, .repl-hb-lead { height: 10px; line-height: 6px; font-size: 0.7rem; }
-.repl-fork-mid { height: 18px; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: var(--muted); transition: transform 0.3s ease, color 0.2s ease; }
-.repl-fork-mid.is-helicase-node { color: var(--danger); font-size: 1rem; font-weight: 700; transform: scale(1.25) rotate(90deg); }
-.repl-fork-mid.is-split { opacity: 0.2; }
+.repl-hb-lag, .repl-hb-lead { width: 100%; height: 11px; display: flex; align-items: center; justify-content: center; }
+.repl-fork-mid { width: 100%; height: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; z-index: 3; }
+.repl-enz-svg { display: block; }
+.is-helicase-svg { width: 28px; height: 22px; animation: aaPopIn 0.25s ease; }
+.is-topo-svg { width: 26px; height: 18px; }
+.hbond-dots.is-dim-hb { opacity: 0.5; }
+.repl-y-dir { font-size: 0.7rem; color: var(--danger); font-weight: 700; opacity: 0.45; }
 
 .aa-card.aa-mut { animation: aaPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
 .search-results-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
