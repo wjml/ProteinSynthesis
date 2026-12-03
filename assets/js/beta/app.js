@@ -1304,10 +1304,10 @@ async function init() {
       mut: ["3'-CAC-5' → 5'-GUG-3'", 'Valina (Val · Apolar Hidrofóbico)', 'Polimerização em desoxi-Hb (Foice)', 'Val possui índice +4.2 (hidrofóbico), criando ponto de adesão entre tetrâmeros.']
     },
     thalassemia: {
-      wtBtn: 'UGG (Normal · Trp38)',
+      wtBtn: 'UGG (Normal · Trp6)',
       mutBtn: 'UAG (Mutante · Stop*)',
       wt: ["3'-ACC-5' → 5'-UGG-3'", 'Triptofano (Trp · Apolar)', 'Cadeia β-globina íntegra (146 aa)', 'O códon UGG codifica Trp; a tradução segue normalmente até o códon de parada fisiológico.'],
-      mut: ["3'-ATC-5' → 5'-UAG-3'", 'STOP (Parada Prematura Âmbar)', 'Cadeia truncada (Beta-Talassemia)', 'Troca pontual única C>T no molde (G>A no RNAm) converte UGG em UAG, recrutando eRF1 e truncando a síntese.']
+      mut: ["3'-ATC-5' → 5'-UAG-3'", 'STOP (Parada Prematura Âmbar)', 'Cadeia truncada (Beta-Talassemia)', 'Troca pontual única c.18G>A (p.Trp6* no modelo 24 pb, homóloga à β⁰-talassemia humana HBB c.114G>A / p.Trp38*) gera UAG prematuro e aciona NMD.']
     },
     cftr: {
       wtBtn: 'UUU (Normal · Phe508)',
@@ -1360,7 +1360,14 @@ async function init() {
 
   // Progresso, Glossário, Cheque Rápido & Paginação Sequencial do Atlas (Cap. 1 -> 8)
   const visitedSet = new Set(JSON.parse(getPref('proteinSynthesis.atlasVisited', '["dna"]') || '["dna"]'));
-  const quickCheck = createQuickCheckController();
+  const solvedQuizSet = new Set(JSON.parse(getPref('proteinSynthesis.atlasQuizDone', '[]') || '[]'));
+  const quickCheck = createQuickCheckController({
+    solvedSet: solvedQuizSet,
+    onSolved: (chSolved) => {
+      solvedQuizSet.add(chSolved);
+      setPref('proteinSynthesis.atlasQuizDone', JSON.stringify([...solvedQuizSet]));
+    }
+  });
 
   const selectAtlasChapter = (ch) => {
     if (!ATLAS_CHAPTER_ORDER.includes(ch)) return;
@@ -1368,19 +1375,33 @@ async function init() {
     visitedSet.add(ch);
     setPref('proteinSynthesis.atlasVisited', JSON.stringify([...visitedSet]));
 
+    let activeTab = null;
     document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.atlasCh === ch);
+      const isCur = b.dataset.atlasCh === ch;
+      if (isCur) activeTab = b;
+      b.classList.toggle('active', isCur);
       b.classList.toggle('is-visited', visitedSet.has(b.dataset.atlasCh));
     });
+    activeTab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
     document.querySelectorAll('.atlas-article .atlas-chapter').forEach((el) => {
       el.hidden = el.id !== `atlas-ch-${ch}`;
     });
 
     const idx = ATLAS_CHAPTER_ORDER.indexOf(ch);
+    const total = ATLAS_CHAPTER_ORDER.length;
+    const isLast = idx === total - 1;
     const meta = ATLAS_CHAPTER_META[ch] || ATLAS_CHAPTER_META.dna;
-    if ($('atlas-progress-label')) $('atlas-progress-label').textContent = `Capítulo ${idx + 1} de ${ATLAS_CHAPTER_ORDER.length}`;
+    if ($('atlas-progress-label')) $('atlas-progress-label').textContent = `Capítulo ${idx + 1} de ${total} · ${visitedSet.size}/${total} lidos`;
     if ($('atlas-prev-btn')) $('atlas-prev-btn').disabled = idx === 0;
-    if ($('atlas-next-btn')) $('atlas-next-btn').disabled = idx === ATLAS_CHAPTER_ORDER.length - 1;
+    const nextBtn = $('atlas-next-btn');
+    if (nextBtn) {
+      nextBtn.disabled = false;
+      nextBtn.dataset.action = isLast ? 'evaluation' : 'next';
+      nextBtn.innerHTML = isLast
+        ? 'Ir para Avaliação Completa <i class="fas fa-graduation-cap"></i>'
+        : 'Próximo Capítulo <i class="fas fa-arrow-right"></i>';
+    }
     if ($('notebook-ch-tag')) $('notebook-ch-tag').textContent = meta.tag;
     if ($('notebook-prompt-hint')) $('notebook-prompt-hint').textContent = meta.hint;
 
@@ -1396,6 +1417,11 @@ async function init() {
     if (idx > 0) selectAtlasChapter(ATLAS_CHAPTER_ORDER[idx - 1]);
   });
   $('atlas-next-btn')?.addEventListener('click', () => {
+    const nextBtn = $('atlas-next-btn');
+    if (nextBtn?.dataset.action === 'evaluation') {
+      setMode('evaluation');
+      return;
+    }
     const idx = ATLAS_CHAPTER_ORDER.indexOf(currentAtlasCh);
     if (idx < ATLAS_CHAPTER_ORDER.length - 1) selectAtlasChapter(ATLAS_CHAPTER_ORDER[idx + 1]);
   });
@@ -1427,10 +1453,13 @@ async function init() {
 
   const updateAtlasPopgen = () => {
     const pVal = Number($('atlas-hw-p')?.value || 0.5);
+    const sVal = Number($('atlas-hw-s')?.value || 0);
     if ($('atlas-hw-p-val')) $('atlas-hw-p-val').textContent = pVal.toFixed(2);
-    renderAtlasPopgenSvg($('atlas-popgen-svg'), pVal);
+    if ($('atlas-hw-s-val')) $('atlas-hw-s-val').textContent = sVal.toFixed(2);
+    renderAtlasPopgenSvg($('atlas-popgen-svg'), pVal, sVal, $('atlas-popgen-summary'));
   };
   $('atlas-hw-p')?.addEventListener('input', updateAtlasPopgen);
+  $('atlas-hw-s')?.addEventListener('input', updateAtlasPopgen);
   updateAtlasPopgen();
 
   document.querySelectorAll('[data-atlas-cyto]').forEach((btn) => {

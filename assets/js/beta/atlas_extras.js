@@ -27,7 +27,7 @@ export const ATLAS_GLOSSARY = {
   ],
   rna: [
     { term: 'm⁷G (Cap 5\')', def: 'Nucleotídeo metilado adicionado à ponta 5\' do pré-RNAm eucariótico para protegê-lo contra degradação e auxiliar no acoplamento ao ribossomo.' },
-    { term: 'Sítios GU–AG', def: 'Sequências conservadas nas extremidades de quase todo íntron eucariótico que sinalizam ao spliceossomo onde cortar.' },
+    { term: 'Sítios GU–AG & Ponto A', def: 'Extremidades conservadas do íntron (GU e AG) e a Adenina do ponto de ramificação (branch point A), onde o spliceossomo fecha o laço.' },
     { term: 'Laço (Lariat)', def: 'Estrutura circular temporária formada pelo íntron removido durante a reação de splicing antes de ser degradado.' },
     { term: 'Isoforma Proteica', def: 'Versões diferentes de uma proteína geradas a partir de um mesmo gene graças ao splicing alternativo de éxons.' }
   ],
@@ -98,13 +98,21 @@ export function renderChapterGlossary(ch) {
   }
 }
 
-export function createQuickCheckController() {
+export function createQuickCheckController({ onSolved, solvedSet } = {}) {
   const promptEl = document.getElementById('atlas-qc-prompt');
   const optsHost = document.getElementById('atlas-qc-opts');
   const fbEl = document.getElementById('atlas-qc-fb');
   const nextBtn = document.getElementById('atlas-qc-next');
+  const diffEl = document.getElementById('atlas-qc-diff');
+  const progEl = document.getElementById('atlas-qc-progress');
   let curCh = 'dna';
   let cursor = 0;
+
+  const updateProgressBadge = () => {
+    if (progEl && solvedSet) {
+      progEl.textContent = `${solvedSet.size}/${ATLAS_CHAPTER_ORDER.length} check-ups`;
+    }
+  };
 
   const renderForChapter = (ch) => {
     curCh = ch || curCh;
@@ -129,7 +137,15 @@ export function createQuickCheckController() {
     if (!pool.length) pool = STATIC_QUIZ_BANK;
 
     const item = pool[cursor % pool.length];
-    const opts = [item.correct, ...item.distractors].sort(() => Math.random() - 0.5);
+    const diffLabel = { facil: 'Básico', medio: 'Intermediário', dificil: 'Difícil' }[item.diff] || 'Geral';
+    if (diffEl) diffEl.textContent = diffLabel;
+    updateProgressBadge();
+
+    const opts = [item.correct, ...item.distractors];
+    for (let k = opts.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [opts[k], opts[j]] = [opts[j], opts[k]];
+    }
     const ansIdx = opts.indexOf(item.correct);
 
     promptEl.textContent = item.q;
@@ -149,6 +165,10 @@ export function createQuickCheckController() {
         const ok = i === ansIdx;
         b.classList.add(ok ? 'is-right' : 'is-wrong');
         if (!ok) optsHost.querySelectorAll('.eval-opt-btn')[ansIdx]?.classList.add('is-right');
+        if (ok && onSolved) {
+          onSolved(curCh);
+          updateProgressBadge();
+        }
         fbEl.hidden = false;
         fbEl.textContent = ok
           ? `Correto! ${item.exp || ''}`
@@ -163,5 +183,5 @@ export function createQuickCheckController() {
     renderForChapter(curCh);
   });
 
-  return { renderForChapter };
+  return { renderForChapter, updateProgressBadge };
 }

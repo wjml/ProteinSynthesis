@@ -237,31 +237,35 @@ export function renderSplicingDiagram(host, { spliced = true, skipExon2 = false 
   };
 
   if (!spliced) {
-    // Pré-RNAm linear com íntrons visíveis
+    // Pré-RNAm linear com íntrons visíveis, sítios GU..AG e branch point A
     svg.appendChild(elSvg('line', { x1: 42, y1: 70, x2: 560, y2: 70, stroke: 'var(--muted)', 'stroke-width': 3 }));
     drawExon(52, 92, 'Éxon 1', 'AUG GUG', 'var(--accent)');
     // Íntron 1
     svg.appendChild(elSvg('rect', { x: 152, y: 58, width: 92, height: 24, rx: 5, fill: 'var(--surface-alt)', stroke: 'var(--muted)', 'stroke-dasharray': '4 3' }));
-    svg.appendChild(elSvg('text', { x: 198, y: 74, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Íntron 1 (GU..AG)'));
+    svg.appendChild(elSvg('text', { x: 198, y: 74, 'text-anchor': 'middle', 'font-size': 8.6, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Íntron 1 GU·A·AG'));
     svg.appendChild(elSvg('path', { d: 'M152 54 Q198 18 244 54', fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 1.6, 'stroke-dasharray': '3 3' }));
+    svg.appendChild(elSvg('circle', { cx: 212, cy: 36, r: 6.5, fill: 'var(--surface)', stroke: 'var(--base-a)', 'stroke-width': 1.5 }));
+    svg.appendChild(elSvg('text', { x: 212, y: 39, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, fill: 'var(--base-a)' }, 'A'));
 
     drawExon(252, 92, 'Éxon 2', 'CAC CUG', 'var(--base-a)');
     // Íntron 2
     svg.appendChild(elSvg('rect', { x: 352, y: 58, width: 92, height: 24, rx: 5, fill: 'var(--surface-alt)', stroke: 'var(--muted)', 'stroke-dasharray': '4 3' }));
-    svg.appendChild(elSvg('text', { x: 398, y: 74, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Íntron 2 (GU..AG)'));
+    svg.appendChild(elSvg('text', { x: 398, y: 74, 'text-anchor': 'middle', 'font-size': 8.6, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Íntron 2 GU·A·AG'));
     svg.appendChild(elSvg('path', { d: 'M352 54 Q398 18 444 54', fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 1.6, 'stroke-dasharray': '3 3' }));
+    svg.appendChild(elSvg('circle', { cx: 412, cy: 36, r: 6.5, fill: 'var(--surface)', stroke: 'var(--base-a)', 'stroke-width': 1.5 }));
+    svg.appendChild(elSvg('text', { x: 412, y: 39, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, fill: 'var(--base-a)' }, 'A'));
 
     drawExon(452, 92, 'Éxon 3', 'GAG UAA', 'var(--base-c)');
     svg.appendChild(elSvg('text', { x: 584, y: 74, 'font-size': 10, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'AAAA...'));
-    svg.appendChild(elSvg('text', { x: 320, y: 112, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--muted)' }, 'Pré-RNAm imaturo: spliceossomo reconhece sítios GU–AG dos íntrons'));
+    svg.appendChild(elSvg('text', { x: 320, y: 112, 'text-anchor': 'middle', 'font-size': 9.8, fill: 'var(--muted)' }, 'Pré-RNAm: spliceossomo reconhece GU–AG e o ponto de ramificação (A) dos íntrons'));
   } else {
     // RNAm Maduro com íntrons excisados em laço acima
     const endX = skipExon2 ? 320 : 416;
     svg.appendChild(elSvg('line', { x1: 42, y1: 70, x2: endX, y2: 70, stroke: 'var(--accent)', 'stroke-width': 3 }));
 
-    // Laços (lariat) excisados acima
-    svg.appendChild(elSvg('path', { d: 'M144 48 C144 14, 198 14, 198 34 C198 46, 174 46, 174 32', fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 1.8, 'stroke-dasharray': '3 2', opacity: 0.7 }));
-    svg.appendChild(elSvg('text', { x: 171, y: 14, 'text-anchor': 'middle', 'font-size': 8.5, fill: 'var(--base-u)' }, skipExon2 ? 'Íntrons 1+2 + Éxon 2 (excisados)' : 'Íntrons excisados (laço)'));
+    // Laços (lariat) excisados acima com branch point A
+    svg.appendChild(elSvg('path', { d: 'M144 48 C144 14, 198 14, 198 34 C198 46, 174 46, 174 32', fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 1.8, 'stroke-dasharray': '3 2', opacity: 0.78 }));
+    svg.appendChild(elSvg('text', { x: 171, y: 13, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--base-u)' }, skipExon2 ? 'Íntrons 1+2 + Éxon 2 (laço no ponto A)' : 'Íntrons excisados (laço no ponto A)'));
 
     drawExon(64, 102, 'Éxon 1', 'AUG GUG', 'var(--accent)');
     if (skipExon2) {
@@ -274,8 +278,8 @@ export function renderSplicingDiagram(host, { spliced = true, skipExon2 = false 
     const tailX = skipExon2 ? 286 : 394;
     svg.appendChild(elSvg('rect', { x: tailX, y: 58, width: 108, height: 24, rx: 12, fill: 'var(--surface-alt)', stroke: 'var(--accent)' }));
     svg.appendChild(elSvg('text', { x: tailX + 54, y: 74, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'Cauda Poli-A'));
-    svg.appendChild(elSvg('text', { x: 320, y: 112, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--accent)', 'font-weight': 600 },
-      skipExon2 ? 'Isoforma Alternativa (Éxon 1 + Éxon 3) pronta para tradução no ribossomo' : 'RNAm Maduro (Éxons 1 + 2 + 3) com Cap 5\' e Cauda Poli-A'));
+    svg.appendChild(elSvg('text', { x: 320, y: 112, 'text-anchor': 'middle', 'font-size': 9.8, fill: 'var(--accent)', 'font-weight': 600 },
+      skipExon2 ? 'Isoforma Alternativa (ΔÉxon 2: perde 2 resíduos/domínio interno) pronta p/ tradução' : 'RNAm Maduro (Éxons 1 + 2 + 3) com Cap 5\' e Cauda Poli-A'));
   }
 
   host.appendChild(svg);
@@ -630,9 +634,10 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
   host.textContent = '';
 
   const sc = ATLAS_MENDEL_SCENARIOS[mode] || ATLAS_MENDEL_SCENARIOS.complete;
-  const svg = elSvg('svg', { viewBox: '0 0 600 124', role: 'img', 'aria-label': sc.cross });
+  const hasBlank = mode === 'complete' || mode === 'epistasis';
+  const svg = elSvg('svg', { viewBox: `0 0 600 ${hasBlank ? 138 : 124}`, role: 'img', 'aria-label': sc.cross });
 
-  svg.appendChild(elSvg('text', { x: 16, y: 22, 'font-size': 10.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, sc.cross));
+  svg.appendChild(elSvg('text', { x: 16, y: 22, 'font-size': 11, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, sc.cross));
 
   const colW = Math.floor(568 / sc.items.length);
 
@@ -640,9 +645,14 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
     const cx = 16 + idx * colW + colW / 2;
     svg.appendChild(elSvg('rect', { x: 20 + idx * colW, y: 34, width: colW - 8, height: 76, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
     svg.appendChild(elSvg('circle', { cx, cy: 58, r: 13, fill: it.color, opacity: 0.9, stroke: 'var(--border)', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: cx, y: 86, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'currentColor' }, it.label));
-    svg.appendChild(elSvg('text', { x: cx, y: 100, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, it.ratio));
+    svg.appendChild(elSvg('text', { x: cx, y: 86, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: 'currentColor' }, it.label));
+    svg.appendChild(elSvg('text', { x: cx, y: 100, 'text-anchor': 'middle', 'font-size': 9.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, it.ratio));
   });
+
+  if (hasBlank) {
+    svg.appendChild(elSvg('text', { x: 300, y: 129, 'text-anchor': 'middle', 'font-size': 9.2, fill: 'var(--muted)' },
+      'Notação "_" = qualquer segundo alelo (ex.: B_ equivale a BB ou Bb)'));
+  }
 
   host.appendChild(svg);
 }
@@ -650,7 +660,7 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
 /* ═══════════════════════════════════════════════════════════════
  * CAPÍTULO 7: EQUILÍBRIO DE HARDY-WEINBERG (PARÁBOLA CLÁSSICA)
  * ═══════════════════════════════════════════════════════════════ */
-export function renderAtlasPopgenSvg(host, p = 0.5) {
+export function renderAtlasPopgenSvg(host, p = 0.5, s = 0, summaryHost = null) {
   if (!host) return;
   host.textContent = '';
 
@@ -658,6 +668,9 @@ export function renderAtlasPopgenSvg(host, p = 0.5) {
   const p2 = p * p;
   const pq2 = 2 * p * q;
   const q2 = q * q;
+  const wBar = p2 + pq2 + q2 * (1 - s);
+  const pNext = s > 0 && wBar > 0 ? (p2 + 0.5 * pq2) / wBar : p;
+  const deltaP = pNext - p;
 
   const W = 580;
   const H = 172;
@@ -675,7 +688,7 @@ export function renderAtlasPopgenSvg(host, p = 0.5) {
   [0, 0.5, 1].forEach((yVal) => {
     const y = toY(yVal);
     svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: padL - 6, y: y + 3, 'text-anchor': 'end', 'font-size': 9, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `${Math.round(yVal * 100)}%`));
+    svg.appendChild(elSvg('text', { x: padL - 6, y: y + 3, 'text-anchor': 'end', 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `${Math.round(yVal * 100)}%`));
   });
 
   const buildCurve = (fn, color) => {
@@ -695,19 +708,26 @@ export function renderAtlasPopgenSvg(host, p = 0.5) {
   const cx = toX(p);
   svg.appendChild(elSvg('line', { x1: cx, x2: cx, y1: padT, y2: H - padB, stroke: 'var(--fg)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
 
+  // Seta discreta mostrando direção de seleção se s > 0
+  if (s > 0 && Math.abs(deltaP) > 0.001) {
+    const nx = toX(Math.min(0.98, pNext));
+    svg.appendChild(elSvg('line', { x1: cx, y1: padT + 8, x2: nx, y2: padT + 8, stroke: 'var(--danger)', 'stroke-width': 2.4 }));
+    svg.appendChild(elSvg('circle', { cx: nx, cy: padT + 8, r: 3.5, fill: 'var(--danger)' }));
+  }
+
   [
-    { y: p2, color: 'var(--accent)', label: `p² ${(p2 * 100).toFixed(0)}%` },
-    { y: pq2, color: 'var(--base-a)', label: `2pq ${(pq2 * 100).toFixed(0)}%` },
-    { y: q2, color: 'var(--base-t)', label: `q² ${(q2 * 100).toFixed(0)}%` }
+    { y: p2, color: 'var(--accent)' },
+    { y: pq2, color: 'var(--base-a)' },
+    { y: q2, color: 'var(--base-t)' }
   ].forEach((pt) => {
-    svg.appendChild(elSvg('circle', { cx, cy: toY(pt.y), r: 4.5, fill: pt.color, stroke: 'var(--surface)', 'stroke-width': 1.5 }));
+    svg.appendChild(elSvg('circle', { cx, cy: toY(pt.y), r: 4.8, fill: pt.color, stroke: 'var(--surface)', 'stroke-width': 1.5 }));
   });
 
   [0, 0.25, 0.5, 0.75, 1].forEach((pv) => {
-    svg.appendChild(elSvg('text', { x: toX(pv), y: H - 7, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `p=${pv.toFixed(2)}`));
+    svg.appendChild(elSvg('text', { x: toX(pv), y: H - 7, 'text-anchor': 'middle', 'font-size': 9.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `p=${pv.toFixed(2)}`));
   });
 
-  svg.appendChild(elSvg('text', { x: padL, y: 14, 'font-size': 9.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' },
+  svg.appendChild(elSvg('text', { x: padL, y: 14, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' },
     `p=${p.toFixed(2)} · q=${q.toFixed(2)}`));
   [
     { x: 158, color: 'var(--accent)', txt: `AA (p²): ${(p2 * 100).toFixed(1)}%` },
@@ -715,10 +735,19 @@ export function renderAtlasPopgenSvg(host, p = 0.5) {
     { x: 438, color: 'var(--base-t)', txt: `aa (q²): ${(q2 * 100).toFixed(1)}%` }
   ].forEach((leg) => {
     svg.appendChild(elSvg('circle', { cx: leg.x, cy: 11, r: 4, fill: leg.color }));
-    svg.appendChild(elSvg('text', { x: leg.x + 8, y: 14, 'font-size': 9, 'font-family': 'IBM Plex Mono, monospace', fill: leg.color, 'font-weight': 700 }, leg.txt));
+    svg.appendChild(elSvg('text', { x: leg.x + 8, y: 14, 'font-size': 9.2, 'font-family': 'IBM Plex Mono, monospace', fill: leg.color, 'font-weight': 700 }, leg.txt));
   });
 
   host.appendChild(svg);
+
+  if (summaryHost) {
+    const nAA = Math.round(p2 * 1000);
+    const nAa = Math.round(pq2 * 1000);
+    const naa = Math.max(0, 1000 - nAA - nAa);
+    const ratio = q2 > 0 ? (pq2 / q2).toFixed(1) : '∞';
+    const selTxt = s > 0 ? ` · Com seleção s=${s.toFixed(2)} vs aa: Δp = +${(deltaP * 100).toFixed(2)}%/geração (p'=${pNext.toFixed(3)})` : '';
+    summaryHost.textContent = `Em 1.000 indivíduos (ex.: cardume ou população): ${nAA} AA · ${nAa} Aa portadores · ${naa} aa afetados (portadores superam afetados em ${ratio}×)${selTxt}.`;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════
