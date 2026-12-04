@@ -240,6 +240,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
   const frameBadge = document.getElementById('ribo-frame-badge');
   const statusEl = document.getElementById('ribo-status');
   const playBtn = document.getElementById('ribo-play-btn');
+  const backBtn = document.getElementById('ribo-back-btn');
   const stepBtn = document.getElementById('ribo-step-btn');
   const resetBtn = document.getElementById('ribo-reset-btn');
   const speedSel = document.getElementById('ribo-speed');
@@ -325,6 +326,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     if (aaBead) aaBead.setAttribute('fill', 'var(--accent)');
     if (trnaAnticodon) trnaAnticodon.textContent = '---';
     if (trnaCargo) trnaCargo.textContent = 'Aguardando';
+    if (backBtn) backBtn.disabled = true;
     if (statusEl) statusEl.textContent = 'Ribossomo montado no códon de início. Pressione Reproduzir ou Passo +1 (Espaço / →).';
   };
 
@@ -417,6 +419,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
         trnaBox.classList.add('is-leaving');
       }
       ribo.idx++;
+      if (backBtn) backBtn.disabled = ribo.idx <= 0;
       if (autoContinue && ribo.playing) {
         if (ribo.idx >= ribo.steps.length) {
           setPlayUI(false);
@@ -448,7 +451,41 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 
   demoBtn?.addEventListener('click', () => {
     onLoadDemo?.();
-    repl.timers.push(setTimeout(() => { if (!dialog.open) openModal(); }, 120));
+    ribo.timers.push(setTimeout(() => { if (!dialog.open) openModal(); }, 120));
+  });
+
+  const stepBack = () => {
+    if (ribo.idx <= 0) return;
+    const target = ribo.idx - 1;
+    resetStage();
+    for (let k = 0; k < target; k++) {
+      const st = ribo.steps[k];
+      if (chainHost) {
+        const bead = document.createElement('span');
+        bead.className = `ribo-chain-aa${st.kind === 'stop' ? ' is-stop' : ''}`;
+        bead.style.borderColor = st.kind === 'stop' ? 'var(--base-u)' : classColorForType(st.aa.type);
+        bead.textContent = st.kind === 'stop' ? 'STOP' : `${st.aa.abbr}#${k + 1}`;
+        chainHost.appendChild(bead);
+      }
+      if (st.kind !== 'stop') ribo.prevAa = st.aa;
+    }
+    ribo.idx = target;
+    if (backBtn) backBtn.disabled = ribo.idx <= 0;
+    const pills = codonsTrack?.querySelectorAll('.ribo-codon-pill') || [];
+    pills.forEach((p, idx) => {
+      p.classList.toggle('is-current', idx === ribo.idx);
+      p.classList.toggle('is-next', idx === ribo.idx + 1);
+    });
+    if (ribo.idx > 0 && statusEl) {
+      const prevSt = ribo.steps[ribo.idx - 1];
+      statusEl.textContent = `Recuado ao passo ${ribo.idx}/${ribo.steps.length}: ${prevSt.codon} (${prevSt.aa.name}).`;
+    }
+  };
+
+  backBtn?.addEventListener('click', () => {
+    clearTimers();
+    setPlayUI(false);
+    stepBack();
   });
 
   playBtn?.addEventListener('click', () => {
@@ -481,9 +518,25 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
       stepBtn?.click();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      resetBtn?.click();
+      if (backBtn && !backBtn.disabled) backBtn.click();
+      else resetBtn?.click();
     }
   });
+}
+
+/**
+ * Calcula limites exatos da máquina de estados da replicação para qualquer n e okLen.
+ */
+export function computeReplicationStepLimits(n, okLen) {
+  const safeN = Math.max(1, n);
+  const lastStart = Math.floor((safeN - 1) / okLen) * okLen;
+  const lastLen = safeN - lastStart;
+  const hasPrev = lastStart > 0;
+  const stepMat = safeN + lastLen;
+  const stepLig = hasPrev ? stepMat + 1 : stepMat;
+  const completeOpen = stepLig + 1;
+  const maxPos = completeOpen + 1;
+  return { lastStart, lastLen, hasPrev, stepMat, stepLig, completeOpen, maxPos };
 }
 
 /**
@@ -503,6 +556,12 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   const hudPosEl = document.getElementById('repl-hud-pos');
   const hudFragEl = document.getElementById('repl-hud-frag');
   const hudEnzEl = document.getElementById('repl-hud-enzymes');
+  const bidirMiniEl = document.getElementById('repl-bidir-mini');
+  const scrubberEl = document.getElementById('repl-scrubber');
+  const tromboneToggle = document.getElementById('repl-trombone-toggle');
+  const eukCtxWrap = document.getElementById('repl-euk-ctx-wrap');
+  const eukInternalBtn = document.getElementById('repl-euk-internal');
+  const eukTelomereBtn = document.getElementById('repl-euk-telomere');
   const playBtn = document.getElementById('repl-play-btn');
   const backBtn = document.getElementById('repl-back-btn');
   const stepBtn = document.getElementById('repl-step-btn');
@@ -617,7 +676,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
 
   const repl = {
     dna: '', comp: '', idx: 0, animP: 0, rafId: 0,
-    playing: false, timers: [], sceneSvg: null, org: 'prok',
+    playing: false, timers: [], sceneSvg: null, org: 'prok', eukCtx: 'internal',
     cpHits: 0, cpTotal: 0, askedSteps: new Set(), resumeAfterCp: false, manualIdx: 0
   };
   const getOrg = () => ORG_MODELS[repl.org] || ORG_MODELS.prok;
@@ -631,6 +690,17 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     if (eukBtn) {
       eukBtn.classList.toggle('active', o.key === 'euk');
       eukBtn.setAttribute('aria-pressed', String(o.key === 'euk'));
+    }
+    if (eukCtxWrap) eukCtxWrap.hidden = o.key !== 'euk';
+    if (eukInternalBtn) {
+      const isInt = repl.eukCtx === 'internal';
+      eukInternalBtn.classList.toggle('active', isInt);
+      eukInternalBtn.setAttribute('aria-pressed', String(isInt));
+    }
+    if (eukTelomereBtn) {
+      const isTel = repl.eukCtx === 'telomere';
+      eukTelomereBtn.classList.toggle('active', isTel);
+      eukTelomereBtn.setAttribute('aria-pressed', String(isTel));
     }
     if (kickerEl) kickerEl.textContent = o.kicker;
     if (legHelEl) legHelEl.textContent = `${o.hel} + ${o.primase}`;
@@ -957,18 +1027,8 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     }
   };
 
-  // Limites exatos da máquina de estados para qualquer n e okLen (incluindo conclusão completa do último Okazaki)
-  const getStepLimits = (n, okLen) => {
-    const safeN = Math.max(1, n);
-    const lastStart = Math.floor((safeN - 1) / okLen) * okLen;
-    const lastLen = safeN - lastStart;
-    const hasPrev = lastStart > 0;
-    const stepMat = safeN + lastLen;
-    const stepLig = hasPrev ? stepMat + 1 : stepMat;
-    const completeOpen = stepLig + 1;
-    const maxPos = completeOpen + 1;
-    return { lastStart, lastLen, hasPrev, stepMat, stepLig, completeOpen, maxPos };
-  };
+  // Limites exatos da máquina de estados para qualquer n e okLen (delegado à função pura exportada)
+  const getStepLimits = (n, okLen) => computeReplicationStepLimits(n, okLen);
 
   const sampleRibbonAt = (samples, xq) => {
     if (!samples.length) return { yA: 165, yB: 165, depth: 0, amp: 0 };
@@ -1406,6 +1466,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
 
       const leadPrimerFixStep = Math.min(okLen, limits.stepMat);
       const isFinalView = animP >= limits.completeOpen + 0.001;
+      const isTelomereMode = o.key === 'euk' && repl.eukCtx === 'telomere';
       for (let i = 0; i <= semiEndCol; i++) {
         const cx = colX(i);
         const span = findSemiSpan(cx);
@@ -1417,7 +1478,8 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         const st = blockState(fragStart);
         const baseReady = isFinalView || (st.t >= 0 && i >= st.polTipIdx);
         const isPrimerCol = i === st.fragEnd - 1;
-        const isLagPrimer = baseReady && isPrimerCol && !st.isPrimerReplaced;
+        const isTerminalGap = isTelomereMode && isFinalView && i === n - 1;
+        const isLagPrimer = baseReady && isPrimerCol && !st.isPrimerReplaced && !isTerminalGap;
         const isPrimaseActive = !isFinalView && isPrimerCol && st.t === 0;
         const prevBlockReady = fragStart >= okLen && blockState(fragStart - okLen);
 
@@ -1432,6 +1494,19 @@ export function initReplicationController({ getDna, onLoadDemo }) {
           leadChildOp, 1, 0, 0, span.sC.depthA ?? 1, span.sC.depthB ?? 1
         );
 
+        // Primase inicial na Fita Líder (i = 0) durante 0.45 -> 1.55 mostrando que ambas as fitas iniciam com RNA 5'
+        if (i === 0 && animP >= 0.45 && animP <= 1.55) {
+          const lpOp = smoothstep(0.45, 0.75, animP) * (1 - smoothstep(1.15, 1.55, animP));
+          if (lpOp > 0.04) {
+            enzFrontLayer.push(
+              `<g data-focus="hel" opacity="${lpOp.toFixed(2)}">`,
+              `<ellipse cx="${cx}" cy="222" rx="12" ry="7.2" fill="color-mix(in srgb, var(--enz-primase) 22%, transparent)" stroke="var(--enz-primase)" stroke-width="1.7"/>`,
+              `<text x="${cx}" y="224.2" text-anchor="middle" font-size="6.1" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-primase)">${o.primase}</text>`,
+              `</g>`
+            );
+          }
+        }
+
         // Fita Tardia Superior: molde superior sempre 100% visível; novo nucleotídeo encaixa após chegada do substrato
         const dnaLagB = COMP_DNA[topB] || botB;
         const lagShowB = isLagPrimer && dnaLagB === 'T' ? 'U' : dnaLagB;
@@ -1439,15 +1514,24 @@ export function initReplicationController({ getDna, onLoadDemo }) {
           (st.t === 0 && isPrimerCol) ||
           (st.isLagPolActive && i === st.polTipIdx)
         );
-        const waitLagChild = !baseReady || (isNewlyAddedLag && stepFrac < 0.48);
+        const waitLagChild = isTerminalGap || !baseReady || (isNewlyAddedLag && stepFrac < 0.48);
         const lagChildOp = isNewlyAddedLag ? smoothstep(0.46, 0.74, stepFrac) : 1;
-        // Crossfade orgânico U -> DNA quando Pol I / FEN1 atua sobre o primer 5'
-        if (isPrimerCol && st.isPol1Active && !isFinalView) {
+        // Crossfade orgânico U -> DNA quando Pol I / FEN1 atua sobre o primer 5' (exceto ponta telomérica sem 3'-OH)
+        if (isPrimerCol && st.isPol1Active && !isFinalView && !(isTelomereMode && i === n - 1)) {
           const repT = smoothstep(0.35, 0.82, stepFrac);
           drawPairCapsules(rungsTarget, cx, span.topA, span.topB, topB, dnaLagB === 'T' ? 'U' : dnaLagB, false, true, false, hb, 1, 1 - repT, 0, 0, span.sC.depthA ?? 1, span.sC.depthB ?? 1);
           drawPairCapsules(rungsTarget, cx, span.topA, span.topB, topB, dnaLagB, false, false, false, hb, 1, repT, 0, 0, span.sC.depthA ?? 1, span.sC.depthB ?? 1);
         } else {
           drawPairCapsules(rungsTarget, cx, span.topA, span.topB, topB, lagShowB, false, isLagPrimer, waitLagChild, hb, 1, lagChildOp, 0, 0, span.sC.depthA ?? 1, span.sC.depthB ?? 1);
+        }
+        if (isTerminalGap) {
+          topCallouts.push({ x: cx, text: "3' overhang", bg: 'var(--enz-topo)', fg: '#fff' });
+          enzFrontLayer.push(
+            `<g data-focus="lag">`,
+            `<rect x="${cx - 12}" y="72" width="24" height="22" rx="6" fill="color-mix(in srgb, var(--enz-topo) 20%, transparent)" stroke="var(--enz-topo)" stroke-width="1.6" stroke-dasharray="3 2"/>`,
+            `<text x="${cx}" y="85.2" text-anchor="middle" font-size="5.5" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)">TERT</text>`,
+            `</g>`
+          );
         }
         if (isNewlyAddedLag) {
           // Enquanto dNTP/rNTP chega, SSB se afasta suavemente sem deixar vazio
@@ -1466,8 +1550,10 @@ export function initReplicationController({ getDna, onLoadDemo }) {
           const isNewestSsb = animP > 1 && animP <= n + 1 && i === semiEndCol && forkFloat - i < 1.25;
           const ssbOp = isNewestSsb ? smoothstep(0.05, 0.50, stepFrac) : 1;
           enzFrontLayer.push(
-            `<ellipse cx="${cx}" cy="44" rx="11.5" ry="6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2" opacity="${ssbOp.toFixed(2)}"/>`,
-            `<text x="${cx}" y="46.2" text-anchor="middle" font-size="5.8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)" opacity="${ssbOp.toFixed(2)}">${o.ssb}</text>`
+            `<g data-focus="ssb" opacity="${ssbOp.toFixed(2)}">`,
+            `<ellipse cx="${cx}" cy="44" rx="11.5" ry="6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2"/>`,
+            `<text x="${cx}" y="46.2" text-anchor="middle" font-size="5.8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)">${o.ssb}</text>`,
+            `</g>`
           );
         }
 
@@ -1531,12 +1617,24 @@ export function initReplicationController({ getDna, onLoadDemo }) {
           const lagCx = st.isLagPolActive ? colX(st.polFloat) : colX(fragStart);
           const lagOp = st.isLagPolActive ? (st.t === 1 ? smoothstep(0.05, 0.32, stepFrac) : 1) : (1 - smoothstep(0.0, 0.28, stepFrac));
           enzFrontLayer.push(
-            `<g opacity="${lagOp.toFixed(2)}">`,
+            `<g data-focus="lag" opacity="${lagOp.toFixed(2)}">`,
             `<ellipse cx="${(lagCx + 12).toFixed(1)}" cy="68" rx="4.2" ry="26" fill="none" stroke="var(--strand-lag)" stroke-width="2.2" opacity="0.72"/>`,
             `<path d="M ${lagCx - 12} 38 H ${lagCx + 10} A 9 9 0 0 1 ${lagCx + 10} 98 H ${lagCx - 12} V 89 H ${lagCx + 5} V 47 H ${lagCx - 12} Z" fill="color-mix(in srgb, var(--pol-lag) 18%, transparent)" stroke="var(--pol-lag)" stroke-width="1.9" stroke-linejoin="round"/>`,
             `</g>`
           );
           if (st.isLagPolActive) topCallouts.push({ x: lagCx, text: o.polLag, bg: 'var(--strand-lag)', fg: '#fff' });
+          // Alça Trombone opcional (coordena síntese antiparalela da Fita Tardia com o replissoma τ)
+          if (tromboneToggle?.checked && st.isLagPolActive && animP <= n + 1.2) {
+            const leadSyncX = Math.min(colX(n - 1), startX + Math.max(0, boundary) * pitch);
+            const hubX = (lagCx + leadSyncX) * 0.5;
+            enzBackLayer.push(
+              `<g data-focus="lag" opacity="${(0.85 * lagOp).toFixed(2)}">`,
+              `<path d="M ${lagCx.toFixed(1)} 98 C ${(lagCx - 18).toFixed(1)} 136, ${(hubX - 24).toFixed(1)} 150, ${hubX.toFixed(1)} 165 C ${(hubX + 18).toFixed(1)} 180, ${(leadSyncX - 18).toFixed(1)} 212, ${leadSyncX.toFixed(1)} 232" fill="none" stroke="var(--strand-lag)" stroke-width="2.2" stroke-dasharray="5 3"/>`,
+              `<circle cx="${hubX.toFixed(1)}" cy="165" r="8.5" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.8"/>`,
+              `<text x="${hubX.toFixed(1)}" y="167.8" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--pol-lag)">τ</text>`,
+              `</g>`
+            );
+          }
         }
 
         // Rótulo 5' RNA inicial da Fita Líder e remoção explícita por Pol I / FEN1
@@ -1567,7 +1665,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         const leadExitOp = animP <= n + 1 ? smoothstep(1.05, 1.45, animP) : (1 - smoothstep(n + 1.05, n + 1.85, animP));
         if (leadExitOp > 0.04) {
           enzFrontLayer.push(
-            `<g opacity="${leadExitOp.toFixed(2)}">`,
+            `<g data-focus="lead" opacity="${leadExitOp.toFixed(2)}">`,
             `<ellipse cx="${(leadCx - 12).toFixed(1)}" cy="262" rx="4.2" ry="26" fill="none" stroke="var(--strand-lead)" stroke-width="2.2" opacity="0.72"/>`,
             `<path d="M ${leadCx - 10} 232 H ${leadCx + 12} V 241 H ${leadCx - 5} V 283 H ${leadCx + 12} V 292 H ${leadCx - 10} A 9 9 0 0 1 ${leadCx - 10} 232 Z" fill="color-mix(in srgb, var(--pol-lead) 18%, transparent)" stroke="var(--pol-lead)" stroke-width="1.9" stroke-linejoin="round"/>`,
             `</g>`
@@ -1728,6 +1826,20 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         hudEnzEl.textContent = `Enzimas: ${active.join(' · ')}`;
       }
     }
+    if (bidirMiniEl) {
+      const openFrac = Math.min(1, Math.max(0, (animP - 0.1) / Math.max(1, n)));
+      const halfW = (4 + 26 * openFrac).toFixed(1);
+      const xOri = 54;
+      bidirMiniEl.innerHTML = [
+        `<svg width="110" height="18" viewBox="0 0 110 18" aria-hidden="true">`,
+        `<line x1="6" y1="9" x2="104" y2="9" stroke="var(--tpl-bot)" stroke-width="1.6"/>`,
+        `<ellipse cx="${xOri}" cy="9" rx="${halfW}" ry="5.5" fill="var(--bg)" stroke="var(--strand-lead)" stroke-width="1.6"/>`,
+        `<circle cx="${xOri}" cy="9" r="2" fill="var(--enz-hel)"/>`,
+        `<rect x="${(xOri + Number(halfW) - 4).toFixed(1)}" y="1.5" width="12" height="15" rx="2" fill="none" stroke="var(--enz-hel)" stroke-width="1.1" stroke-dasharray="2 1"/>`,
+        `</svg>`,
+        `<span>Ori → Dir.</span>`
+      ].join('');
+    }
   };
 
   const animateToTarget = (targetPos) => {
@@ -1832,6 +1944,17 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         ],
         ok: 0,
         why: `Isso mesmo! Ao desenrolar a dupla-hélice, acumula-se tensão torsional positiva à frente; a ${o.topoFull} cliva transitoriamente e relaxa a tensão.`
+      },
+      {
+        id: 'proofread',
+        q: `Por que os primers de RNA (U) precisam ser removidos e substituídos por DNA durante a maturação?`,
+        opts: [
+          `Porque a Primase (${o.primase}) não possui revisão exonucleásica 3'→5' (proofreading), enquanto ${o.primerFix} e as polimerases replicativas corrigem erros`,
+          `Porque a Uracila forma 4 pontes de hidrogênio com a Guanina, travando a helicase`,
+          `Porque a DNA Ligase só consegue selar ligações peptídicas entre aminoácidos`
+        ],
+        ok: 0,
+        why: `Correto! A Primase inicia sem revisão 3'→5'; por isso ${o.primerFix} remove o RNA inicial e preenche com DNA de alta fidelidade antes da Ligase selar o nick.`
       }
     ];
   };
@@ -1895,6 +2018,10 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     const okLen = o.okazakiLen;
     const limits = getStepLimits(n, okLen);
     if (backBtn) backBtn.disabled = pos <= 0;
+    if (scrubberEl) {
+      scrubberEl.max = String(limits.maxPos);
+      scrubberEl.value = String(pos);
+    }
     if (!statusEl) return;
 
     if (pos <= 0) {
@@ -1906,9 +2033,13 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       return;
     }
     if (pos >= limits.maxPos) {
-      statusEl.textContent = o.key === 'euk'
-        ? `Replicação e maturação concluídas (${n}/${n} pb): ${o.primerFixFull} + ${o.ligase} selaram todos os fragmentos de Okazaki e as hélices re-enrolam ✓ (em telômeros lineares, Telomerase repõe a ponta 5')`
-        : `Replicação concluída (${n}/${n} pb): último Okazaki maturado (${o.primerFix} + ${o.ligase}) e 2 duplas-hélices semiconservativas re-enroladas ✓`;
+      if (o.key === 'euk' && repl.eukCtx === 'telomere') {
+        statusEl.textContent = `Extremidade telomérica (${n}/${n} pb): remoção do último primer 5' deixou 3' overhang terminal; Telomerase (TERT+TERC) estende o molde 3' para evitar encurtamento ✓`;
+      } else {
+        statusEl.textContent = o.key === 'euk'
+          ? `Replicação e maturação concluídas (${n}/${n} pb): ${o.primerFixFull} + ${o.ligase} selaram todos os fragmentos de Okazaki e as hélices re-enrolam ✓ (em telômeros lineares, Telomerase repõe a ponta 5')`
+          : `Replicação concluída (${n}/${n} pb): último Okazaki maturado (${o.primerFix} + ${o.ligase}) e 2 duplas-hélices semiconservativas re-enroladas ✓`;
+      }
       return;
     }
     if (pos === limits.completeOpen) {
@@ -2020,13 +2151,50 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     resetStage();
   };
 
+  const jumpToPos = (targetPos) => {
+    const limits = getStepLimits(repl.dna.length, getOrg().okazakiLen);
+    const clamped = Math.max(0, Math.min(limits.maxPos, Math.round(targetPos)));
+    clearTimers();
+    setPlayUI(false);
+    repl.idx = clamped;
+    repl.animP = clamped;
+    renderReplicationScene(clamped);
+    scrollForkToFocus();
+    updateStatusForPos(clamped);
+  };
+
   prokBtn?.addEventListener('click', () => switchOrganism('prok'));
   eukBtn?.addEventListener('click', () => switchOrganism('euk'));
+  eukInternalBtn?.addEventListener('click', () => {
+    repl.eukCtx = 'internal';
+    applyOrganismMeta();
+    renderReplicationScene(repl.animP);
+    updateStatusForPos(repl.idx);
+  });
+  eukTelomereBtn?.addEventListener('click', () => {
+    repl.eukCtx = 'telomere';
+    applyOrganismMeta();
+    renderReplicationScene(repl.animP);
+    updateStatusForPos(repl.idx);
+  });
+  tromboneToggle?.addEventListener('change', () => renderReplicationScene(repl.animP));
+  scrubberEl?.addEventListener('input', () => jumpToPos(Number(scrubberEl.value)));
+
   dialog.querySelectorAll('.repl-leg-pill[data-focus]').forEach((pill) => {
+    const f = pill.dataset.focus;
     pill.addEventListener('click', () => {
-      const note = getOrg().focusNotes?.[pill.dataset.focus];
+      const note = getOrg().focusNotes?.[f];
       if (note && statusEl) statusEl.textContent = note;
     });
+    const setHover = (on) => {
+      if (!repl.sceneSvg) return;
+      if (on && f) repl.sceneSvg.dataset.focusHover = f;
+      else delete repl.sceneSvg.dataset.focusHover;
+    };
+    pill.addEventListener('mouseenter', () => setHover(true));
+    pill.addEventListener('mouseleave', () => setHover(false));
+    pill.addEventListener('focus', () => setHover(true));
+    pill.addEventListener('blur', () => setHover(false));
   });
   forkTrack?.addEventListener('click', (e) => {
     const hit = e.target.closest?.('.repl-svg-enz-hit[data-enz]');

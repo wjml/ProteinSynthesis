@@ -1206,6 +1206,8 @@
         <div class="wb-actions">
           <button type="button" class="beta-btn-primary" id="ribo-play-btn"><i class="fas fa-play"></i>
             Reproduzir</button>
+          <button type="button" class="beta-btn-secondary" id="ribo-back-btn" title="Recuar 1 passo (←)" disabled><i class="fas fa-step-backward"></i>
+            Passo -1</button>
           <button type="button" class="beta-btn-secondary" id="ribo-step-btn"><i class="fas fa-step-forward"></i> Passo
             +1</button>
           <button type="button" class="beta-btn-secondary" id="ribo-reset-btn"><i class="fas fa-undo"></i>
@@ -1235,6 +1237,10 @@
           <button type="button" class="beta-btn-mini active" id="repl-org-prok" data-org="prok" aria-pressed="true">Procarioto (E. coli)</button>
           <button type="button" class="beta-btn-mini" id="repl-org-euk" data-org="euk" aria-pressed="false">Eucarioto (Humana)</button>
         </div>
+        <div class="repl-mode-switch" id="repl-euk-ctx-wrap" hidden role="group" aria-label="Contexto cromossômico eucariótico">
+          <button type="button" class="beta-btn-mini active" id="repl-euk-internal" aria-pressed="true">Segmento Interno</button>
+          <button type="button" class="beta-btn-mini" id="repl-euk-telomere" aria-pressed="false">Telômero (3' overhang)</button>
+        </div>
         <button type="button" class="beta-btn-mini" id="repl-close-btn" aria-label="Fechar">✕</button>
       </div>
     </div>
@@ -1261,6 +1267,14 @@
         <span class="orf-frame-badge" id="repl-hud-pos">Forquilha: 0 / 0 pb</span>
         <span class="orf-frame-badge" id="repl-hud-frag">Okazaki: 0/0 blocos</span>
         <span class="orf-frame-badge" id="repl-hud-enzymes">Enzimas: Dupla-hélice intacta (Origem)</span>
+        <span class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" title="Bolha de replicação bidirecional: este palco amplia a forquilha direita"></span>
+      </div>
+
+      <div class="repl-scrubber-wrap" id="repl-scrubber-wrap">
+        <input type="range" id="repl-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da replicação">
+        <div class="repl-scrubber-marks mono" aria-hidden="true">
+          <span>Origem</span><span>Forquilha</span><span>Maturação</span><span>Concluído</span>
+        </div>
       </div>
 
       <div class="repl-labels-col">
@@ -1319,6 +1333,10 @@
             Desafio</button>
         </div>
         <div class="repl-right-controls">
+          <label class="wt-compare-toggle" title="Exibe a alça trombone ligando a polimerase da Fita Tardia ao replissoma (τ)">
+            <input type="checkbox" id="repl-trombone-toggle">
+            <span>Alça Trombone</span>
+          </label>
           <label class="wt-compare-toggle" title="Pausa automaticamente em marcos da forquilha para testar sua compreensão">
             <input type="checkbox" id="repl-checkpoint-toggle">
             <span>Checkpoint automático</span>
