@@ -85,10 +85,14 @@ function getActiveOrfMeta(analysis, frame) {
   return analysis.orfs.find(o => o.frame === frame) || null;
 }
 
+const NT_COL_W = 22;
+const NT_BASE_GAP = 3;
+const NT_CODON_GAP = 9;
+
 function computePrefixPx(startIdx, len, orfMeta) {
   let px = 0;
   for (let i = 0; i < startIdx; i++) {
-    px += isCodonBoundary(i, len, orfMeta) ? 37 : 29;
+    px += isCodonBoundary(i, len, orfMeta) ? (NT_COL_W + NT_CODON_GAP) : (NT_COL_W + NT_BASE_GAP);
   }
   return px;
 }
@@ -196,8 +200,8 @@ function renderHydropathyChart(profile, wildProfile = null, options = {}) {
   }
   const orderedProfile = isReverse ? [...profile].reverse() : profile;
   const orderedWild = wildProfile ? (isReverse ? [...wildProfile].reverse() : wildProfile) : null;
-  const colW = 84;
-  const gap = 11;
+  const colW = NT_COL_W * 3 + NT_BASE_GAP * 2;
+  const gap = NT_CODON_GAP;
   const stopExtra = hasStop ? 1 : 0;
   const maxLen = Math.max(orderedProfile.length + stopExtra, orderedWild ? orderedWild.length : 0);
   const totalW = Math.max(minTotalW, leadPx + maxLen * colW + Math.max(0, maxLen - 1) * gap);
@@ -472,9 +476,9 @@ async function refreshWorkbench() {
 
   const pGrid = $('wb-protein-grid');
   pGrid.textContent = '';
-  const seqTrackWidth = cur.dna.length > 0 ? computePrefixPx(cur.dna.length - 1, cur.dna.length, orfMeta) + 26 : 0;
+  const seqTrackWidth = cur.dna.length > 0 ? computePrefixPx(cur.dna.length - 1, cur.dna.length, orfMeta) + NT_COL_W : 0;
   const diffTrackWidth = compareWt && wild && wild.dna.length > cur.dna.length
-    ? computePrefixPx(wild.dna.length - 1, wild.dna.length, orfMeta) + 26
+    ? computePrefixPx(wild.dna.length - 1, wild.dna.length, orfMeta) + NT_COL_W
     : seqTrackWidth;
   pGrid.style.minWidth = `${diffTrackWidth}px`;
   const activeProtein = (orfMeta && orfMeta.hasOrf) ? orfMeta.protein : (orfMeta && !orfMeta.hasOrf ? [] : cur.protein);
@@ -546,7 +550,7 @@ async function refreshWorkbench() {
     if (remBases > 0 && (!orfMeta || orfMeta.hasOrf)) {
       const remCard = document.createElement('div');
       remCard.className = 'aa-card aa-incomplete';
-      const remW = remBases === 1 ? 26 : 55;
+      const remW = remBases === 1 ? NT_COL_W : (NT_COL_W * 2 + NT_BASE_GAP);
       remCard.style.width = `${remW}px`;
       remCard.style.flex = `0 0 ${remW}px`;
       const remTxt = document.createElement('span');
@@ -804,12 +808,32 @@ async function init() {
     });
   }
 
-  $('wb-dna-input').addEventListener('input', () => {
+  const enforceUppercaseInput = (el, preserveFastaHeaders = false) => {
+    if (!el || typeof el.value !== 'string') return;
+    const raw = el.value;
+    const next = preserveFastaHeaders
+      ? raw.split('\n').map(line => (line.trimStart().startsWith('>') ? line : line.toUpperCase())).join('\n')
+      : raw.toUpperCase();
+    if (next !== raw) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      el.value = next;
+      if (typeof start === 'number' && typeof end === 'number') {
+        try { el.setSelectionRange(start, end); } catch { /* noop */ }
+      }
+    }
+  };
+
+  $('wb-dna-input').addEventListener('input', (e) => {
+    enforceUppercaseInput(e.target);
     pushUndoSnapshot(lastObservedDna);
     lastObservedDna = $('wb-dna-input').value;
     clearTimeout(wbDebounceTimer);
     wbDebounceTimer = setTimeout(refreshWorkbench, 110);
   });
+  $('crispr-grna-filter')?.addEventListener('input', (e) => enforceUppercaseInput(e.target));
+  $('crispr-donor-input')?.addEventListener('input', (e) => enforceUppercaseInput(e.target));
+  $('fasta-textarea')?.addEventListener('input', (e) => enforceUppercaseInput(e.target, true));
   $('wb-compare-wt').addEventListener('change', refreshWorkbench);
   if ($('wb-set-wt-btn')) {
     $('wb-set-wt-btn').addEventListener('click', () => {

@@ -549,6 +549,7 @@
               <div class="wb-input-row">
                 <label for="wb-dna-input" class="sr-only">Sequência de DNA Molde (3' para 5')</label>
                 <input type="text" id="wb-dna-input" class="mono wb-dna-input" value=""
+                  autocapitalize="characters" autocomplete="off" spellcheck="false"
                   placeholder="Digite ou cole bases A, T, C, G (ou selecione uma referência ao lado)...">
               </div>
 
@@ -689,8 +690,10 @@
               </div>
               <div class="crispr-donor-row" data-visible-layers="intermediate advanced">
                 <input type="text" id="crispr-grna-filter" class="wb-dna-input mono"
+                  autocapitalize="characters" autocomplete="off" spellcheck="false"
                   placeholder="Filtrar por sub-sequência do gRNA (opcional)..." data-visible-layers="advanced">
                 <input type="text" id="crispr-donor-input" class="wb-dna-input mono"
+                  autocapitalize="characters" autocomplete="off" spellcheck="false"
                   placeholder="Template doador HDR (ex.: GACTCCTCTG)...">
               </div>
               <div id="crispr-map-svg" class="atlas-svg-stage" style="margin-bottom:10px;" hidden></div>
@@ -1081,6 +1084,7 @@
     <form method="dialog" class="dialog-form">
       <h3>Importar Sequência FASTA ou Texto</h3>
       <textarea id="fasta-textarea" class="beta-textarea mono" rows="6"
+        autocapitalize="characters" autocomplete="off" spellcheck="false"
         placeholder=">HBB_fragment&#10;TACGTGCACCTGACTCCTCTGGAG"></textarea>
       <div class="dialog-actions">
         <button type="submit" value="cancel" class="beta-btn-secondary">Cancelar</button>

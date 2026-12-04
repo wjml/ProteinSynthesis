@@ -940,6 +940,12 @@ body.dark-theme .beta-btn-mini.active:hover {
   letter-spacing: 1px;
 }
 
+#wb-dna-input,
+#crispr-grna-filter,
+#crispr-donor-input {
+  text-transform: uppercase;
+}
+
 .wt-compare-toggle {
   display: inline-flex;
   align-items: center;
@@ -1106,19 +1112,19 @@ body:not([data-layer="basic"]) .duplex-grid::after {
   border-radius: 2px;
 }
 
-/* Coluna de par de bases (largura fixa 26px para tabulação exata) */
+/* Coluna de par de bases (largura 22px — ~85% para maior densidade e tabulação exata) */
 .bp-col {
-  width: 26px;
+  width: 22px;
   margin-right: 3px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 0 0 26px;
+  flex: 0 0 22px;
   position: relative;
 }
 
 .bp-col.codon-end {
-  margin-right: 11px;
+  margin-right: 9px;
 }
 
 .bp-col.out-of-orf {
@@ -1130,11 +1136,11 @@ body:not([data-layer="basic"]) .duplex-grid::after {
 .bp-col.has-phosphate-top::before {
   content: "";
   position: absolute;
-  top: -10px;
+  top: -9px;
   left: 50%;
   transform: translateX(-50%);
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--accent);
   border: 1.5px solid var(--bg);
@@ -1145,11 +1151,11 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 .mrna-grid .bp-col.has-phosphate-bottom::after {
   content: "";
   position: absolute;
-  bottom: -10px;
+  bottom: -9px;
   left: 50%;
   transform: translateX(-50%);
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--accent);
   border: 1.5px solid var(--bg);
@@ -1170,26 +1176,26 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 .nt-wrap.is-orf-start::after {
   content: "AUG";
   position: absolute;
-  top: -15px;
+  top: -13px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 0.56rem;
+  font-size: 0.5rem;
   font-family: var(--font-mono);
   font-weight: 700;
   color: var(--accent);
   white-space: nowrap;
 }
 
-/* Formas purinas / pirimidinas com encaixe simétrico e maior razão letra/forma */
+/* Formas purinas / pirimidinas (~85% do porte original) com encaixe simétrico */
 .nt-shape {
-  width: 26px;
-  height: 30px;
+  width: 22px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.72rem;
   line-height: 1;
   color: #f8fafc;
   position: relative;
@@ -1228,39 +1234,39 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 }
 
 .nt-top.nt-A {
-  border-radius: 3px 3px 13px 13px / 3px 3px 7.5px 7.5px;
+  border-radius: 2.5px 2.5px 11px 11px / 2.5px 2.5px 6.5px 6.5px;
   padding-bottom: 3px;
 }
 
 .nt-top.nt-T {
-  border-radius: 3px 3px 0 0;
-  padding-bottom: 5px;
-  -webkit-mask-image: radial-gradient(ellipse 13px 7.5px at 50% 100%, transparent 97%, black 100%);
-  mask-image: radial-gradient(ellipse 13px 7.5px at 50% 100%, transparent 97%, black 100%);
+  border-radius: 2.5px 2.5px 0 0;
+  padding-bottom: 4px;
+  -webkit-mask-image: radial-gradient(ellipse 11px 6.5px at 50% 100%, transparent 97%, black 100%);
+  mask-image: radial-gradient(ellipse 11px 6.5px at 50% 100%, transparent 97%, black 100%);
 }
 
 /* Base inferior (DNA Complementar / RNAm): encaixe apontando para cima */
 .nt-bottom.nt-C {
   clip-path: polygon(0 24%, 50% 0, 100% 24%, 100% 100%, 0 100%);
-  padding-top: 4px;
+  padding-top: 3px;
 }
 
 .nt-bottom.nt-G {
   clip-path: polygon(0 0, 50% 24%, 100% 0, 100% 100%, 0 100%);
-  padding-top: 4px;
+  padding-top: 3px;
 }
 
 .nt-bottom.nt-A {
-  border-radius: 13px 13px 3px 3px / 7.5px 7.5px 3px 3px;
+  border-radius: 11px 11px 2.5px 2.5px / 6.5px 6.5px 2.5px 2.5px;
   padding-top: 3px;
 }
 
 .nt-bottom.nt-T,
 .nt-bottom.nt-U {
-  border-radius: 0 0 3px 3px;
-  padding-top: 5px;
-  -webkit-mask-image: radial-gradient(ellipse 13px 7.5px at 50% 0%, transparent 97%, black 100%);
-  mask-image: radial-gradient(ellipse 13px 7.5px at 50% 0%, transparent 97%, black 100%);
+  border-radius: 0 0 2.5px 2.5px;
+  padding-top: 4px;
+  -webkit-mask-image: radial-gradient(ellipse 11px 6.5px at 50% 0%, transparent 97%, black 100%);
+  mask-image: radial-gradient(ellipse 11px 6.5px at 50% 0%, transparent 97%, black 100%);
 }
 
 .nt-shape.nt-mut {
@@ -1286,16 +1292,16 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 
 /* Pontes de hidrogênio (2 para A=T, 3 para G≡C) */
 .hbond-dots {
-  height: 11px;
+  height: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2.5px;
+  gap: 2px;
 }
 
 .hbond-dots span {
-  width: 2.5px;
-  height: 2.5px;
+  width: 2.2px;
+  height: 2.2px;
   border-radius: 50%;
   background: var(--muted);
   opacity: 0.65;
@@ -1305,12 +1311,12 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 22px;
-  flex: 0 0 26px;
-  border-radius: 5px;
+  width: 22px;
+  height: 19px;
+  flex: 0 0 22px;
+  border-radius: 4.5px;
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: 0.68rem;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
@@ -1351,7 +1357,7 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
   color: var(--danger);
 }
 
-/* Tabulação exata: 1 códon = 3 bases (26*3 + 3*2 = 84px) + 11px gap */
+/* Tabulação exata: 1 códon = 3 bases (22*3 + 3*2 = 72px) + 9px gap */
 .protein-scroll {
   padding: 8px 14px;
 }
@@ -1359,18 +1365,18 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 .protein-grid {
   display: inline-flex;
   flex-wrap: nowrap;
-  gap: 11px;
+  gap: 9px;
   min-width: max-content;
 }
 
 .aa-card {
-  width: 84px;
-  flex: 0 0 84px;
+  width: 72px;
+  flex: 0 0 72px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: 3px solid var(--accent);
-  border-radius: 8px;
-  padding: 8px 4px;
+  border-radius: 7px;
+  padding: 6px 3px;
   text-align: center;
   color: inherit;
   font-family: inherit;
@@ -1399,20 +1405,23 @@ button.aa-card:focus-visible {
 
 .aa-card-abbr {
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
 }
 
 .aa-card-name {
-  font-size: 0.78rem;
+  font-size: 0.68rem;
   color: var(--muted);
   margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .aa-card-type {
-  font-size: 0.7rem;
-  margin-top: 6px;
+  font-size: 0.62rem;
+  margin-top: 5px;
   display: inline-block;
-  padding: 2px 7px;
+  padding: 2px 5px;
   border-radius: 999px;
   background: var(--surface-alt);
   border: 1px solid var(--border);

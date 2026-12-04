@@ -1,4 +1,4 @@
-const CACHE_NAME = 'protein-synthesis-v19';
+const CACHE_NAME = 'protein-synthesis-v20';
 const ASSETS = [
   './',
   './classic',
