@@ -668,63 +668,75 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     return t * t * (3 - 2 * t);
   };
 
-  // Constrói o contorno complementar chave-fechadura em SVG com altura homogênea (alinhada a Síntese & ORFs)
-  const buildBaseShapePath = (x, ySpine, h, hw, sgn, b) => {
+  // Constrói o contorno complementar chave-fechadura ancorado diretamente na curva da fita fosfodiéster [yL, yC, yR]
+  const buildBaseShapePath = (x, span, yTip, relief, hw, sgn, b) => {
     const xL = (x - hw).toFixed(1);
     const xR = (x + hw).toFixed(1);
     const xM = x.toFixed(1);
-    const y0 = ySpine.toFixed(1);
-    const yTip = (ySpine + sgn * h).toFixed(1);
+    const clampSide = (ySide, yBound) => (sgn > 0 ? Math.min(ySide, yBound) : Math.max(ySide, yBound));
+    const yTipM = yTip;
+    const yShoulder = clampSide(yTip - sgn * relief, yTipM);
+    const rL = clampSide(span[0], b === 'G' || b === 'T' || b === 'U' ? yTipM : yShoulder).toFixed(1);
+    const rC = clampSide(span[1], yTipM - sgn * 1.5).toFixed(1);
+    const rR = clampSide(span[2], b === 'G' || b === 'T' || b === 'U' ? yTipM : yShoulder).toFixed(1);
+    const tipStr = yTipM.toFixed(1);
+    const shStr = yShoulder.toFixed(1);
+
     if (b === 'C') {
-      const yS = (ySpine + sgn * h * 0.72).toFixed(1);
-      return `M ${xL} ${y0} L ${xL} ${yS} L ${xM} ${yTip} L ${xR} ${yS} L ${xR} ${y0} Z`;
+      return `M ${xL} ${rL} L ${xM} ${rC} L ${xR} ${rR} L ${xR} ${shStr} L ${xM} ${tipStr} L ${xL} ${shStr} Z`;
     }
     if (b === 'G') {
-      const yV = (ySpine + sgn * h * 0.72).toFixed(1);
-      return `M ${xL} ${y0} L ${xL} ${yTip} L ${xM} ${yV} L ${xR} ${yTip} L ${xR} ${y0} Z`;
+      const yV = (yTipM - sgn * relief).toFixed(1);
+      return `M ${xL} ${rL} L ${xM} ${rC} L ${xR} ${rR} L ${xR} ${tipStr} L ${xM} ${yV} L ${xL} ${tipStr} Z`;
     }
     if (b === 'A') {
-      const yS = (ySpine + sgn * h * 0.68).toFixed(1);
-      const yQ = (ySpine + sgn * h * 1.24).toFixed(1);
-      return `M ${xL} ${y0} L ${xL} ${yS} Q ${xM} ${yQ} ${xR} ${yS} L ${xR} ${y0} Z`;
+      const yQ = (yTipM + sgn * relief * 0.72).toFixed(1);
+      return `M ${xL} ${rL} L ${xM} ${rC} L ${xR} ${rR} L ${xR} ${shStr} Q ${xM} ${yQ} ${xL} ${shStr} Z`;
     }
-    const yQ = (ySpine + sgn * h * 0.36).toFixed(1);
-    return `M ${xL} ${y0} L ${xL} ${yTip} Q ${xM} ${yQ} ${xR} ${yTip} L ${xR} ${y0} Z`;
+    const yQ = (yTipM - sgn * relief * 1.85).toFixed(1);
+    return `M ${xL} ${rL} L ${xM} ${rC} L ${xR} ${rR} L ${xR} ${tipStr} Q ${xM} ${yQ} ${xL} ${tipStr} Z`;
   };
 
-  const drawSingleBaseShape = (targetArr, x, ySpine, h, hw, sgn, base, col, isPrimerHighlight, opacity) => {
+  const drawSingleBaseShape = (targetArr, x, span, yTip, relief, hw, sgn, base, col, isPrimerHighlight, opacity) => {
+    const hCenter = (yTip - span[1]) * sgn;
+    if (hCenter < 3.0) return;
     const stroke = isPrimerHighlight
       ? ' stroke="var(--surface)" stroke-width="1.4"'
-      : ' stroke="rgba(15,23,42,0.12)" stroke-width="0.6"';
-    targetArr.push(`<path d="${buildBaseShapePath(x, ySpine, h, hw, sgn, base)}" fill="${col}"${stroke} opacity="${opacity.toFixed(2)}"/>`);
-    if (h >= 11.5) {
-      const centerFrac = (base === 'G' || base === 'T' || base === 'U') ? 0.40 : 0.48;
-      const textY = ySpine + sgn * h * centerFrac + 2.7;
+      : ' stroke="rgba(15,23,42,0.10)" stroke-width="0.6"';
+    targetArr.push(`<path d="${buildBaseShapePath(x, span, yTip, relief, hw, sgn, base)}" fill="${col}"${stroke} opacity="${opacity.toFixed(2)}"/>`);
+    if (hCenter >= 12) {
+      const textFrac = (base === 'G' || base === 'T' || base === 'U') ? 0.42 : 0.50;
+      const textY = span[1] + (yTip - span[1]) * textFrac + 2.7;
       targetArr.push(`<text x="${x.toFixed(1)}" y="${textY.toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="#fff" opacity="${opacity.toFixed(2)}">${base}</text>`);
     }
   };
 
-  // Bases nitrogenadas com altura uniforme, formatos complementares e pontes de H alinhadas no eixo central
-  const drawPairCapsules = (targetArr, x, yTop, yBot, topB, botB, isPrimerTop, isPrimerBot, isWaitBot, hbCount, opacity = 1) => {
-    const gap = Math.abs(yBot - yTop);
+  // Bases nitrogenadas preenchendo integralmente até a fita fosfodiéster (sem lacunas mesmo nas curvas), com pontes de H alinhadas no eixo médio
+  const drawPairCapsules = (targetArr, x, spanTop, spanBot, topB, botB, isPrimerTop, isPrimerBot, isWaitBot, hbCount, opacity = 1) => {
+    const topArr = Array.isArray(spanTop) ? spanTop : [spanTop, spanTop, spanTop];
+    const botArr = Array.isArray(spanBot) ? spanBot : [spanBot, spanBot, spanBot];
+    const yTopC = topArr[1];
+    const yBotC = botArr[1];
+    const gap = Math.abs(yBotC - yTopC);
     if (gap < 11) return;
-    const sgn = yBot >= yTop ? 1 : -1;
+    const sgn = yBotC >= yTopC ? 1 : -1;
     const hw = 9.5;
-    const avail = Math.max(4, gap - 6);
-    const capH = Math.min(18, Math.max(3.5, (avail - 6.5) / 2));
+    const center = (yTopC + yBotC) / 2;
+    const hbHalf = Math.min(5.2, Math.max(2.6, gap * 0.16));
+    const yTipTop = isWaitBot ? (yTopC + sgn * Math.min(18, gap * 0.38)) : (center - sgn * hbHalf);
+    const yTipBot = center + sgn * hbHalf;
+    const hAvail = (yTipTop - yTopC) * sgn;
+    const relief = Math.min(5.2, Math.max(1.2, hAvail * 0.36));
 
     const colTop = BASE_COLORS[isPrimerTop ? 'U' : topB] || 'var(--muted)';
     const colBot = BASE_COLORS[isPrimerBot ? 'U' : botB] || 'var(--muted)';
-    const yTStart = yTop + sgn * 2;
-    drawSingleBaseShape(targetArr, x, yTStart, capH, hw, sgn, topB, colTop, isPrimerTop, opacity);
+    drawSingleBaseShape(targetArr, x, topArr, yTipTop, relief, hw, sgn, topB, colTop, isPrimerTop, opacity);
 
     if (!isWaitBot) {
-      const yBStart = yBot - sgn * 2;
-      drawSingleBaseShape(targetArr, x, yBStart, capH, hw, -sgn, botB, colBot, isPrimerBot, opacity);
+      drawSingleBaseShape(targetArr, x, botArr, yTipBot, relief, hw, -sgn, botB, colBot, isPrimerBot, opacity);
 
       // Pontes de H centradas exatamente no eixo médio do dúplex (alinhadas horizontalmente)
       if (gap >= 22) {
-        const center = (yTop + yBot) / 2;
         for (let d = 0; d < hbCount; d++) {
           const dxDot = (d - (hbCount - 1) / 2) * 3.4;
           targetArr.push(`<circle cx="${(x + dxDot).toFixed(1)}" cy="${center.toFixed(1)}" r="1.25" fill="var(--muted)" opacity="${(0.8 * opacity).toFixed(2)}"/>`);
@@ -951,12 +963,19 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       const startHelIdx = mode === 'init' ? 0 : Math.max(0, forkIdx + 1);
       for (let i = startHelIdx; i < n; i++) {
         const cx = colX(i);
-        const pt = findSample(cx);
-        if (!pt) continue;
+        const ptL = findSample(cx - 9.5);
+        const ptC = findSample(cx);
+        const ptR = findSample(cx + 9.5);
+        if (!ptC) continue;
         const botB = repl.dna[i];
         const topB = repl.comp[i];
         const hb = (botB === 'A' || botB === 'T') ? 2 : 3;
-        drawPairCapsules(rungsLayer, cx, pt.yA, pt.yB, topB, botB, false, false, false, hb, 0.96);
+        drawPairCapsules(
+          rungsLayer, cx,
+          [ptL.yA, ptC.yA, ptR.yA],
+          [ptL.yB, ptC.yB, ptR.yB],
+          topB, botB, false, false, false, hb, 0.96
+        );
       }
 
       // Curvas em Y conectando braços abertos -> vértice Helicase -> entrada da dupla-hélice
@@ -1080,7 +1099,9 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       // Cápsulas de bases + Primers + Selos Ligase + Polimerases C-Clamp nas fitas abertas
       for (let i = 0; i <= semiEndCol; i++) {
         const cx = colX(i);
+        const sL = findSemi(cx - 9.5);
         const s = findSemi(cx);
+        const sR = findSemi(cx + 9.5);
         const topB = repl.comp[i];
         const botB = repl.dna[i];
         const hb = (botB === 'A' || botB === 'T') ? 2 : 3;
@@ -1101,12 +1122,22 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         const dnaLeadB = COMP_DNA[botB] || topB;
         const isLeadPrimer = i === 0 && openCount < okLen && mode !== 'complete';
         const leadShowB = isLeadPrimer && dnaLeadB === 'T' ? 'U' : dnaLeadB;
-        drawPairCapsules(rungsLayer, cx, s.yBotA, s.yBotB, leadShowB, botB, isLeadPrimer, false, false, hb, capAlpha);
+        drawPairCapsules(
+          rungsLayer, cx,
+          [sL.yBotA, s.yBotA, sR.yBotA],
+          [sL.yBotB, s.yBotB, sR.yBotB],
+          leadShowB, botB, isLeadPrimer, false, false, hb, capAlpha
+        );
 
         // Fita Tardia Superior
         const dnaLagB = COMP_DNA[topB] || botB;
         const lagShowB = isLagPrimer && dnaLagB === 'T' ? 'U' : dnaLagB;
-        drawPairCapsules(rungsLayer, cx, s.yTopA, s.yTopB, topB, lagShowB, false, isLagPrimer, !lagReady, hb, capAlpha);
+        drawPairCapsules(
+          rungsLayer, cx,
+          [sL.yTopA, s.yTopA, sR.yTopA],
+          [sL.yTopB, s.yTopB, sR.yTopB],
+          topB, lagShowB, false, isLagPrimer, !lagReady, hb, capAlpha
+        );
 
         // SSB/RPA abraçando fita simples molde superior exposta (yTopA = 44)
         if (!lagReady) {
