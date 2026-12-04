@@ -448,7 +448,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 
   demoBtn?.addEventListener('click', () => {
     onLoadDemo?.();
-    setTimeout(openModal, 120);
+    repl.timers.push(setTimeout(() => { if (!dialog.open) openModal(); }, 120));
   });
 
   playBtn?.addEventListener('click', () => {
@@ -472,7 +472,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
   resetBtn?.addEventListener('click', resetStage);
 
   dialog.addEventListener('keydown', (e) => {
-    if (e.target.closest('button, select, input, a, summary')) return;
+    if (e.target.closest('button, select, input, a, summary, [role="button"]')) return;
     if (e.key === ' ') {
       e.preventDefault();
       playBtn?.click();
@@ -504,6 +504,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   const hudFragEl = document.getElementById('repl-hud-frag');
   const hudEnzEl = document.getElementById('repl-hud-enzymes');
   const playBtn = document.getElementById('repl-play-btn');
+  const backBtn = document.getElementById('repl-back-btn');
   const stepBtn = document.getElementById('repl-step-btn');
   const resetBtn = document.getElementById('repl-reset-btn');
   const speedSel = document.getElementById('repl-speed');
@@ -515,9 +516,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   const legTopoEl = document.getElementById('repl-leg-topo');
   const legSsbEl = document.getElementById('repl-leg-ssb');
   const legLeadEl = document.getElementById('repl-leg-lead');
-  const legPrimerEl = document.getElementById('repl-leg-primer');
   const legLagEl = document.getElementById('repl-leg-lag');
-  const legLigEl = document.getElementById('repl-leg-lig');
   const subLagEl = document.getElementById('repl-sub-lag');
   const subForkEl = document.getElementById('repl-sub-fork');
   const subLeadEl = document.getElementById('repl-sub-lead');
@@ -714,56 +713,68 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   };
 
   // Bases nitrogenadas preenchendo até a fita fosfodiéster com escorço 3D sutil e pontes de H centradas
-  const drawPairCapsules = (targetArr, x, spanTop, spanBot, topB, botB, isPrimerTop, isPrimerBot, isWaitBot, hbCount, opacity = 1) => {
+  const drawPairCapsules = (targetArr, x, spanTop, spanBot, topB, botB, isPrimerTop, isPrimerBot, isWaitBot, hbCount, opacity = 1, opacityBot = null) => {
+    const opTop = opacity;
+    const opBot = opacityBot ?? opacity;
     const topArr = Array.isArray(spanTop) ? spanTop : [spanTop, spanTop, spanTop];
     const botArr = Array.isArray(spanBot) ? spanBot : [spanBot, spanBot, spanBot];
     const yTopC = topArr[1];
     const yBotC = botArr[1];
     const gap = Math.abs(yBotC - yTopC);
-    if (gap < 11 || opacity <= 0.02) return;
+    if (gap < 11 || Math.max(opTop, opBot) <= 0.02) return;
     const sgn = yBotC >= yTopC ? 1 : -1;
     const hw = 9.5 * (0.76 + 0.24 * Math.min(1, gap / 46));
     const center = (yTopC + yBotC) / 2;
     const hbHalf = Math.min(5.2, Math.max(2.6, gap * 0.16));
-    const yTipTop = isWaitBot ? (yTopC + sgn * Math.min(18, gap * 0.38)) : (center - sgn * hbHalf);
-    const yTipBot = center + sgn * hbHalf;
+    // Se as fitas já foram separadas pela helicase (gap > 70), evita esticar nucleotídeos pelo vão da bolha e rompe pontes de H
+    const splitT = smoothstep(66, 86, gap);
+    const maxArm = 19;
+    const pairedTipTop = isWaitBot ? (yTopC + sgn * Math.min(18, gap * 0.38)) : (center - sgn * hbHalf);
+    const pairedTipBot = center + sgn * hbHalf;
+    const splitTipTop = yTopC + sgn * maxArm;
+    const splitTipBot = yBotC - sgn * maxArm;
+    const yTipTop = pairedTipTop * (1 - splitT) + splitTipTop * splitT;
+    const yTipBot = pairedTipBot * (1 - splitT) + splitTipBot * splitT;
     const hAvail = (yTipTop - yTopC) * sgn;
     const relief = Math.min(5.2, Math.max(1.2, hAvail * 0.36));
 
     const colTop = BASE_COLORS[isPrimerTop ? 'U' : topB] || 'var(--muted)';
     const colBot = BASE_COLORS[isPrimerBot ? 'U' : botB] || 'var(--muted)';
-    drawSingleBaseShape(targetArr, x, topArr, yTipTop, relief, hw, sgn, topB, colTop, isPrimerTop, opacity);
+    drawSingleBaseShape(targetArr, x, topArr, yTipTop, relief, hw, sgn, topB, colTop, isPrimerTop, opTop);
 
-    if (!isWaitBot) {
-      drawSingleBaseShape(targetArr, x, botArr, yTipBot, relief, hw, -sgn, botB, colBot, isPrimerBot, opacity);
+    if (!isWaitBot && opBot > 0.02) {
+      drawSingleBaseShape(targetArr, x, botArr, yTipBot, relief, hw, -sgn, botB, colBot, isPrimerBot, opBot);
 
-      // Pontes de H centradas exatamente no eixo médio do dúplex (alinhadas horizontalmente)
-      if (gap >= 22) {
+      // Pontes de H centradas no eixo médio (rompem suavemente durante a abertura na origem)
+      const hbFade = 1 - smoothstep(64, 80, gap);
+      if (gap >= 22 && hbFade > 0.04) {
         for (let d = 0; d < hbCount; d++) {
           const dxDot = (d - (hbCount - 1) / 2) * 3.4;
-          targetArr.push(`<circle cx="${(x + dxDot).toFixed(1)}" cy="${center.toFixed(1)}" r="1.25" fill="var(--muted)" opacity="${(0.8 * opacity).toFixed(2)}"/>`);
+          targetArr.push(`<circle cx="${(x + dxDot).toFixed(1)}" cy="${center.toFixed(1)}" r="1.25" fill="var(--muted)" opacity="${(0.8 * Math.min(opTop, opBot) * hbFade).toFixed(2)}"/>`);
         }
       }
     }
   };
 
-  // Distribuidor anti-colisão horizontal para pílulas nas faixas dedicadas (topo / fundo)
+  // Distribuidor anti-colisão horizontal em 2 subfaixas independentes (sem sobreposição vertical)
   const renderCalloutLane = (items, baseY, altOffset, maxWidth = 9999) => {
     const sorted = [...items].sort((a, b) => a.x - b.x);
-    let lastX = -999;
-    let lane = 0;
+    const lastX = [-999, -999];
     const out = [];
     for (const it of sorted) {
-      const w = Math.max(36, it.text.length * 6.2 + 12);
+      const w = Math.max(34, it.text.length * 5.8 + 12);
       const cx = Math.max(w / 2 + 6, Math.min(maxWidth - w / 2 - 6, it.x));
-      if (cx - lastX < (w * 0.55 + 26)) lane = lane ? 0 : 1;
-      else lane = 0;
+      const pad = w * 0.5 + 8;
+      let lane = 0;
+      if (cx - lastX[0] < pad) {
+        lane = (cx - lastX[1] >= pad || lastX[1] <= lastX[0]) ? 1 : 0;
+      }
       const y = baseY + lane * altOffset;
-      lastX = cx + w * 0.45;
+      lastX[lane] = cx + w * 0.5;
       out.push(
         `<g transform="translate(${cx.toFixed(1)}, ${y.toFixed(1)})">`,
-        `<rect x="${(-w / 2).toFixed(1)}" y="-9" width="${w.toFixed(1)}" height="17" rx="8.5" fill="${it.bg}" stroke="${it.stroke || it.bg}" stroke-width="1"/>`,
-        `<text x="0" y="2.8" text-anchor="middle" font-size="8.6" font-weight="700" font-family="var(--font-mono)" fill="${it.fg || '#fff'}">${it.text}</text>`,
+        `<rect x="${(-w / 2).toFixed(1)}" y="-7" width="${w.toFixed(1)}" height="14" rx="7" fill="${it.bg}" stroke="${it.stroke || it.bg}" stroke-width="1"/>`,
+        `<text x="0" y="2.7" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="${it.fg || '#fff'}">${it.text}</text>`,
         `</g>`
       );
     }
@@ -780,10 +791,58 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       svg.setAttribute('height', '330');
       svg.setAttribute('role', 'img');
       svg.setAttribute('aria-label', 'Forquilha de replicação semiconservativa do DNA');
+      const layers = [
+        'origin', 'back', 'enz-back', 'halo', 'rungs',
+        'front', 'enz-front', 'cols', 'callouts-top', 'callouts-bot'
+      ];
+      layers.forEach((name) => {
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.id = `repl-layer-${name}`;
+        svg.appendChild(g);
+      });
       forkTrack.appendChild(svg);
       repl.sceneSvg = svg;
     }
     return repl.sceneSvg;
+  };
+
+  // Substrato livre (dNTP / rNTP) deslizando do lúmen livre da forquilha ao sítio catalítico da polimerase
+  const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isTopDuplex) => {
+    if (progress <= 0.04 || progress >= 0.88) return;
+    const t = smoothstep(0.04, 0.78, progress);
+    const dirY = isTopDuplex ? 1 : -1; // entra do interior aberto da forquilha (evita colidir com fitas/pílulas externas)
+    const sx = tx - 14 * (1 - t);
+    const sy = ty + dirY * 42 * (1 - t);
+    const fade = progress < 0.18
+      ? smoothstep(0.04, 0.18, progress)
+      : (progress > 0.72 ? (1 - smoothstep(0.72, 0.88, progress)) : 1);
+    const col = BASE_COLORS[isRna ? 'U' : base] || 'var(--accent)';
+    const w = 13;
+    const h = 15;
+    const tpY = sy + dirY * (h / 2 + 3);
+    layerArr.push(
+      `<g opacity="${(0.96 * fade).toFixed(2)}">`,
+      `<line x1="${sx.toFixed(1)}" y1="${(sy - dirY * 8).toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="2.4 2" opacity="0.55"/>`,
+      `<rect x="${(sx - w / 2).toFixed(1)}" y="${(sy - h / 2).toFixed(1)}" width="${w}" height="${h}" rx="3.2" fill="${col}" stroke="var(--surface)" stroke-width="1.2"/>`,
+      `<text x="${sx.toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="#fff">${base}</text>`,
+      `<circle cx="${(sx - 3.6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="1.45" fill="var(--supercoil)"/>`,
+      `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="1.45" fill="var(--supercoil)"/>`,
+      `<circle cx="${(sx + 3.6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="1.45" fill="var(--supercoil)"/>`,
+      `</g>`
+    );
+  };
+
+  // Limites exatos da máquina de estados para qualquer n e okLen (incluindo conclusão completa do último Okazaki)
+  const getStepLimits = (n, okLen) => {
+    const safeN = Math.max(1, n);
+    const lastStart = Math.floor((safeN - 1) / okLen) * okLen;
+    const lastLen = safeN - lastStart;
+    const hasPrev = lastStart > 0;
+    const stepMat = safeN + lastLen;
+    const stepLig = hasPrev ? stepMat + 1 : stepMat;
+    const completeOpen = stepLig + 1;
+    const maxPos = completeOpen + 1;
+    return { lastStart, lastLen, hasPrev, stepMat, stepLig, completeOpen, maxPos };
   };
 
   const sampleRibbonAt = (samples, xq) => {
@@ -893,7 +952,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     }
   };
 
-  // Cena SVG 100% homogênea: 3 estados explícitos ('init' | 'forking' | 'complete')
+  // Cena SVG 100% homogênea orientada continuamente por animP (zero saltos ou piscadas)
   const renderReplicationScene = (animP) => {
     const svg = ensureSceneSvg();
     const n = repl.dna.length;
@@ -901,8 +960,10 @@ export function initReplicationController({ getDna, onLoadDemo }) {
 
     const o = getOrg();
     const okLen = o.okazakiLen;
+    const limits = getStepLimits(n, okLen);
     const pos = repl.idx;
-    const mode = pos === 0 ? 'init' : (pos > n ? 'complete' : 'forking');
+    const isAtComplete = animP >= limits.completeOpen + 0.001;
+    const mode = animP < 0.001 ? 'init' : (isAtComplete ? 'complete' : 'forking');
 
     const pitch = 29;
     const startX = 48;
@@ -914,31 +975,48 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     svg.setAttribute('width', String(totalW));
     svg.setAttribute('viewBox', `0 0 ${totalW} 330`);
 
-    const openCount = pos === 0 ? 0 : Math.min(n, pos - 1);
-    const forkIdx = mode === 'forking' ? pos - 1 : -1;
-    const topoIdx = mode === 'forking' && forkIdx < n - 1 ? Math.min(n - 1, forkIdx + 5) : -1;
-
+    // Classes síncronas no DOM preservando contrato dos controles & Playwright
+    const syncOpen = pos === 0 ? 0 : Math.min(n, pos - 1);
+    const syncFork = pos >= 1 && pos <= n ? pos - 1 : -1;
     trackFrame?.classList.toggle('is-pre-fork', pos === 0);
     trackFrame?.classList.toggle('is-pre-synth', pos <= 1);
-    trackFrame?.classList.toggle('is-right-closed', pos <= n);
-    trackFrame?.classList.toggle('is-complete', mode === 'complete');
+    trackFrame?.classList.toggle('is-right-closed', pos < limits.maxPos);
+    trackFrame?.classList.toggle('is-complete', pos >= limits.maxPos);
 
-    const closeT = mode === 'complete' ? Math.max(0, Math.min(1, animP - n)) : 0;
-    const stepFrac = mode === 'forking' ? Math.max(0, Math.min(1, animP - (pos - 1))) : 1;
-    const animOpenFloat = mode === 'init' ? 0 : Math.min(n, Math.max(0, animP - 1));
-    const forkAnimIdx = mode === 'forking'
-      ? Math.max(0, Math.min(n - 1, animP - 1))
-      : (mode === 'complete' ? (n - 1) + closeT * 1.45 : -1);
-    const forkX = mode === 'forking'
-      ? startX + forkAnimIdx * pitch
-      : (mode === 'init' ? startX - 18 : startX + forkAnimIdx * pitch);
-    const topoX = mode === 'forking' && forkIdx < n - 1
-      ? Math.min(xEnd - 6, startX + (forkAnimIdx + 5) * pitch)
-      : xEnd + 999;
-    const topoOp = mode === 'forking' && topoIdx >= 0
-      ? (forkAnimIdx <= n - 5 ? 1 : (1 - smoothstep(n - 5, n - 1.3, forkAnimIdx)))
-      : 0;
+    // Variáveis 100% contínuas derivadas de animP
+    const entryT = smoothstep(0, 1, Math.min(1, animP));
+    const opCont = Math.max(0, animP - 1);
+    const forkFloat = Math.min(n + 0.65, Math.max(0, opCont));
+    const closeT = animP > limits.completeOpen ? Math.max(0, Math.min(1, animP - limits.completeOpen)) : 0;
 
+    // Separação passo-a-passo contínua sem descontinuidade no contorno prevOpen -> currAnimOpen
+    const prevOpen = animP <= 1 ? 0 : Math.floor(Math.max(0, opCont - 1e-6));
+    const stepFrac = animP <= 1 ? entryT : Math.max(0, Math.min(1, opCont - prevOpen));
+    const currStepOpen = animP <= 1 ? 0 : Math.min(limits.completeOpen, prevOpen + 1);
+    const effOpen = Math.min(n, currStepOpen);
+
+    // Posição contínua do motor helicásico (da Origem 24 até colX(0)=48 em 0->1, depois deslizando até sair em xEnd)
+    const forkX = animP <= 1
+      ? 24 + (startX - 24) * entryT
+      : startX + forkFloat * pitch;
+    const boundary = animP <= 1 ? 0 : Math.min(n, Math.max(0, forkFloat - 0.5));
+    const xOpenEnd = animP <= 1
+      ? (startX - 12)
+      : (forkFloat <= 0.5
+        ? (startX - 12) + (forkFloat / 0.5) * 12
+        : Math.min(xEnd, startX + boundary * pitch));
+
+    // Topoisomerase entra suavemente em 0->1, acompanha 5 bases à frente e dissolve antes da extremidade livre
+    const topoX = Math.min(xEnd - 6, startX + (forkFloat + 5) * pitch);
+    const topoDropY = animP < 1 ? -34 * (1 - smoothstep(0.12, 0.90, animP)) : 0;
+    let topoOp = 0;
+    if (animP > 0.04 && forkFloat < n - 1.1) {
+      const enterOp = animP < 1 ? smoothstep(0.12, 0.88, animP) : 1;
+      const exitOp = forkFloat <= n - 5 ? 1 : (1 - smoothstep(n - 5, n - 1.1, forkFloat));
+      topoOp = enterOp * exitOp;
+    }
+
+    const originLayer = [];
     const backLayer = [];
     const enzBackLayer = [];
     const haloLayer = [];
@@ -950,71 +1028,78 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     const botCallouts = [];
 
     // =========================================================================
-    // 1. DUPLA-HÉLICE PARENTAL ORIGINAL + FORQUILHA Y CONTÍNUA C1
+    // 1. DUPLA-HÉLICE PARENTAL ORIGINAL (sempre ancorada em xEnd para 0 saltos em 0->1)
     // =========================================================================
-    if (mode !== 'complete') {
-      const yFromCut = Math.max(startX - 12, forkX - 1.30 * pitch);
-      const duplexStartX = mode === 'init' ? startX - 12 : yFromCut;
-      const xJoinHelix = forkX + 0.65 * pitch;
+    const parentStartCol = Math.ceil(boundary - 1e-6);
+    if (parentStartCol < n && xOpenEnd < xEnd - 1) {
       const step = 4;
+      const duplexStartX = animP <= 1 ? (startX - 12) : xOpenEnd;
+      const xJoinHelix = Math.min(
+        xEnd,
+        animP <= 1
+          ? startX + 0.65 * pitch
+          : (forkFloat <= 0.5
+            ? startX + (0.65 + 0.80 * (forkFloat / 0.5)) * pitch
+            : xOpenEnd + 1.45 * pitch)
+      );
       const pSamples = [];
       const wRelax = Math.PI / (3.8 * pitch);
       const wTight = Math.PI / (1.60 * pitch);
-      const hasCoil = mode === 'forking' && topoOp > 0.04 && topoX > xJoinHelix + 10;
+      const hasCoil = animP > 0.05 && topoOp > 0.04 && topoX > forkX + 16;
 
-      if (mode === 'init') {
-        let phi = 0.0;
-        for (let x = duplexStartX; x <= xEnd + 0.5; x += step) {
-          const cx = Math.min(x, xEnd);
-          const initEnv = cx > startX + 2.2 * pitch ? smoothstep(startX + 2.2 * pitch, startX + 4.8 * pitch, cx) : 0;
-          const yA = yMid - 33 * Math.cos(phi);
-          const yB = yMid + 33 * Math.cos(phi);
-          pSamples.push({ x: cx, yA, yB, depth: Math.sin(phi), amp: 33, coil: false });
-          if (x >= xEnd) break;
-          phi += wRelax * initEnv * step;
+      // Sempre integra de trás para frente a partir de xEnd fixo -> zero deslocamento da hélice distal em init -> step 1!
+      const xs = [];
+      for (let x = duplexStartX; x < xEnd; x += step) xs.push(x);
+      xs.push(xEnd);
+      const phis = new Array(xs.length);
+      const coils = new Array(xs.length);
+      let phi = 0.35;
+      for (let k = xs.length - 1; k >= 0; k--) {
+        const cx = xs[k];
+        let coilBlend = 0;
+        if (hasCoil && cx < topoX - 2) {
+          coilBlend = cx <= topoX - 18 ? 1 : (1 - smoothstep(topoX - 18, topoX - 2, cx));
         }
-      } else {
-        // Integração reversa a partir de xEnd fixo + giro local de destorção entre Helicase e Topoisomerase
-        const xs = [];
-        for (let x = duplexStartX; x < xEnd; x += step) xs.push(x);
-        xs.push(xEnd);
-        const phis = new Array(xs.length);
-        const coils = new Array(xs.length);
-        let phi = 0.35;
-        for (let k = xs.length - 1; k >= 0; k--) {
-          const cx = xs[k];
-          let coilBlend = 0;
-          if (hasCoil && cx < topoX - 2) {
-            coilBlend = cx <= topoX - 18 ? 1 : (1 - smoothstep(topoX - 18, topoX - 2, cx));
-          }
-          const spinEnv = hasCoil && cx < topoX - 2 ? (1 - smoothstep(forkX - 10, topoX - 2, cx)) : 0;
-          phis[k] = phi + (animP * 0.45) * spinEnv * topoOp;
-          coils[k] = coilBlend * topoOp;
-          if (k > 0) {
-            const dx = xs[k] - xs[k - 1];
-            const midX = 0.5 * (xs[k] + xs[k - 1]);
-            const midBlend = hasCoil && midX < topoX - 2
-              ? (midX <= topoX - 18 ? 1 : (1 - smoothstep(topoX - 18, topoX - 2, midX))) * topoOp
-              : 0;
-            phi -= (wRelax + (wTight - wRelax) * midBlend) * dx;
-          }
+        const spinEnv = hasCoil && cx < topoX - 2 ? (1 - smoothstep(forkX - 10, topoX - 2, cx)) : 0;
+        phis[k] = phi + (animP * 0.45) * spinEnv * topoOp;
+        coils[k] = coilBlend * topoOp * entryT;
+        if (k > 0) {
+          const dx = xs[k] - xs[k - 1];
+          const midX = 0.5 * (xs[k] + xs[k - 1]);
+          const midBlend = hasCoil && midX < topoX - 2
+            ? (midX <= topoX - 18 ? 1 : (1 - smoothstep(topoX - 18, topoX - 2, midX))) * topoOp * entryT
+            : 0;
+          phi -= (wRelax + (wTight - wRelax) * midBlend) * dx;
         }
-        for (let k = 0; k < xs.length; k++) {
-          const cx = xs[k];
-          const c = coils[k];
-          const amp = 33 - 6 * c;
-          const yHelA = yMid - amp * Math.cos(phis[k]);
-          const yHelB = yMid + amp * Math.cos(phis[k]);
-          const uZip = smoothstep(yFromCut, xJoinHelix, cx);
-          pSamples.push({
-            x: cx,
-            yA: 44 * (1 - uZip) + yHelA * uZip,
-            yB: 286 * (1 - uZip) + yHelB * uZip,
-            depth: Math.sin(phis[k]) * uZip,
-            amp: amp * uZip + 121 * (1 - uZip),
-            coil: c > 0.15 && cx >= forkX + 8
-          });
+      }
+      for (let k = 0; k < xs.length; k++) {
+        const cx = xs[k];
+        const c = coils[k];
+        const amp = 33 - 6 * c;
+        const yHelA = yMid - amp * Math.cos(phis[k]);
+        const yHelB = yMid + amp * Math.cos(phis[k]);
+        let yA = yHelA;
+        let yB = yHelB;
+        let dLoc = Math.sin(phis[k]);
+        let ampLoc = amp;
+        if (animP <= 1) {
+          // Bolha cresce gradualmente de yHelA/yHelB na esquerda até (44, 286) conforme entryT 0 -> 1
+          const armFactor = entryT * (1 - smoothstep(startX - 10, startX + 0.65 * pitch, cx));
+          yA = yHelA * (1 - armFactor) + 44 * armFactor;
+          yB = yHelB * (1 - armFactor) + 286 * armFactor;
+          dLoc = Math.sin(phis[k]) * (1 - armFactor);
+          ampLoc = amp * (1 - armFactor) + 121 * armFactor;
+        } else {
+          const uZip = smoothstep(duplexStartX, xJoinHelix, cx);
+          yA = 44 * (1 - uZip) + yHelA * uZip;
+          yB = 286 * (1 - uZip) + yHelB * uZip;
+          dLoc = Math.sin(phis[k]) * uZip;
+          ampLoc = amp * uZip + 121 * (1 - uZip);
         }
+        pSamples.push({
+          x: cx, yA, yB, depth: dLoc, amp: ampLoc,
+          coil: c > 0.15 && cx >= Math.max(forkX + 10, startX + 0.35 * pitch)
+        });
       }
 
       if (pSamples.length > 1) {
@@ -1023,35 +1108,21 @@ export function initReplicationController({ getDna, onLoadDemo }) {
           const dTop = `M ${stressPts.map(s => `${s.x.toFixed(1)} ${s.yA.toFixed(1)}`).join(' L ')}`;
           const dBot = `M ${stressPts.map(s => `${s.x.toFixed(1)} ${s.yB.toFixed(1)}`).join(' L ')}`;
           haloLayer.push(
-            `<path d="${dTop}" fill="none" stroke="var(--supercoil)" stroke-width="10.5" stroke-linecap="round" opacity="${(0.24 * topoOp).toFixed(2)}"/>`,
-            `<path d="${dBot}" fill="none" stroke="var(--supercoil)" stroke-width="10.5" stroke-linecap="round" opacity="${(0.24 * topoOp).toFixed(2)}"/>`
+            `<path d="${dTop}" fill="none" stroke="var(--supercoil)" stroke-width="10.5" stroke-linecap="round" opacity="${(0.24 * topoOp * entryT).toFixed(2)}"/>`,
+            `<path d="${dBot}" fill="none" stroke="var(--supercoil)" stroke-width="10.5" stroke-linecap="round" opacity="${(0.24 * topoOp * entryT).toFixed(2)}"/>`
           );
           const scMidX = (stressPts[0].x + stressPts[stressPts.length - 1].x) / 2;
           if (stressPts[stressPts.length - 1].x - stressPts[0].x >= 26) {
             enzFrontLayer.push(
-              `<text x="${scMidX.toFixed(1)}" y="${yMid - 36}" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--supercoil)" opacity="${topoOp.toFixed(2)}">Torção (+)</text>`
+              `<text x="${scMidX.toFixed(1)}" y="${yMid - 36}" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--supercoil)" opacity="${(topoOp * entryT).toFixed(2)}">Torção (+)</text>`
             );
           }
         }
-        drawHelicalRibbon(
-          pSamples,
-          (s) => [s.yA, s.yB],
-          'var(--tpl-top)',
-          'var(--tpl-bot)',
-          backLayer,
-          haloLayer,
-          frontLayer
-        );
-        emitFixedPhosphates(
-          pSamples, startX, pitch, n,
-          (s) => [s.yA, s.yB],
-          'var(--tpl-top)', 'var(--tpl-bot)',
-          backLayer, frontLayer, true, true
-        );
+        drawHelicalRibbon(pSamples, (s) => [s.yA, s.yB], 'var(--tpl-top)', 'var(--tpl-bot)', backLayer, haloLayer, frontLayer);
+        emitFixedPhosphates(pSamples, startX, pitch, n, (s) => [s.yA, s.yB], 'var(--tpl-top)', 'var(--tpl-bot)', backLayer, frontLayer, true, true);
       }
 
-      const startHelIdx = mode === 'init' ? 0 : Math.max(0, forkIdx + 1);
-      for (let i = startHelIdx; i < n; i++) {
+      for (let i = parentStartCol; i < n; i++) {
         const cx = colX(i);
         const ptL = sampleRibbonAt(pSamples, cx - 9.5);
         const ptC = sampleRibbonAt(pSamples, cx);
@@ -1069,41 +1140,43 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     }
 
     // =========================================================================
-    // 2. DUPLAS-HÉLICES SEMICONSERVADAS + CRONOLOGIA ESCALONADA DE OKAZAKI
+    // 2. DUPLAS-HÉLICES SEMICONSERVADAS + MATURAÇÃO COMPLETA DE OKAZAKI
     // =========================================================================
-    const semiEndCol = mode === 'complete' ? n - 1 : Math.floor(animOpenFloat - 1);
+    const semiEndCol = animP <= 1 ? -1 : Math.min(n - 1, Math.floor(boundary - 1e-6));
+
+    // Estado bioquímico por bloco sincronizado estritamente com currStepOpen (sem pular último bloco!)
     const blockState = (fragStart) => {
       const fragEnd = Math.min(n, fragStart + okLen);
       const nextEnd = Math.min(n, fragEnd + okLen);
-      const t = openCount - fragEnd;
+      const t = currStepOpen - fragEnd;
       const blockLen = fragEnd - fragStart;
-      const matStep = nextEnd + (nextEnd - fragEnd);
-      const fullySynth = mode === 'complete' || t >= blockLen - 1;
-      const polTipIdx = mode === 'complete'
+      const hasSucc = fragEnd < n;
+      const nextLen = hasSucc ? nextEnd - fragEnd : 0;
+      const matStep = hasSucc ? nextEnd + nextLen : limits.stepMat;
+      const isFinalStep = animP >= limits.completeOpen + 0.001;
+      const fullySynth = isFinalStep || t >= blockLen - 1;
+      const polTipIdx = isFinalStep
         ? fragStart
         : (t < 0 ? fragEnd : Math.max(fragStart, (fragEnd - 1) - t));
-      const polFloat = mode === 'complete'
+      const polFloat = isFinalStep
         ? fragStart
         : (t <= 0 ? (fragEnd - 1) : (t < blockLen ? (fragEnd - 1) - (t - 1 + smoothstep(0, 1, stepFrac)) : fragStart));
-      const isLagPolActive = mode === 'forking' && t >= 1 && t <= blockLen - 1;
-      const isPrimerReplaced = mode === 'complete' || (fragEnd < n && openCount >= matStep);
-      const isPol1Active = (mode === 'forking' && fragEnd < n && openCount === matStep) || (mode === 'complete' && fragEnd === n);
-      const nickReadyNext = mode === 'complete' || (fragEnd < n && openCount >= matStep + 1);
-      return { fragEnd, nextEnd, t, matStep, fullySynth, polTipIdx, polFloat, isLagPolActive, isPrimerReplaced, isPol1Active, nickReadyNext };
+      const isLagPolActive = !isFinalStep && currStepOpen <= limits.stepLig && t >= 1 && t <= blockLen - 1;
+      const isPrimerReplaced = isFinalStep || currStepOpen >= (hasSucc ? matStep : limits.stepLig);
+      const isPol1Active = !isFinalStep && currStepOpen === (hasSucc ? matStep : limits.stepLig);
+      const nickReadyNext = isFinalStep || !hasSucc || currStepOpen >= matStep + 1;
+      return { fragEnd, nextEnd, t, blockLen, matStep, fullySynth, polTipIdx, polFloat, isLagPolActive, isPrimerReplaced, isPol1Active, nickReadyNext };
     };
 
     if (semiEndCol >= 0) {
       const xFirstLeft = startX - 12;
-      const xPenultArm = colX(Math.max(0, n - 2));
-      const xRightArm = mode === 'complete'
-        ? xPenultArm + (xEnd - xPenultArm) * smoothstep(0, 0.45, closeT)
-        : colX(semiEndCol);
+      const xRightArm = xOpenEnd;
       const activeBuffer = okLen + 5;
       const penultTwistEnd = Math.max(xFirstLeft, colX(Math.max(0, (n - 1) - activeBuffer)));
       const finalTwistEnd = colX(Math.max(2, n - 3));
-      const leftTwistEndX = mode === 'complete'
+      const leftTwistEndX = animP >= limits.completeOpen
         ? penultTwistEnd + (finalTwistEnd - penultTwistEnd) * closeT
-        : (animOpenFloat >= okLen + 6 ? colX(Math.max(0, animOpenFloat - activeBuffer)) : -1);
+        : (boundary >= okLen + 5.5 ? colX(Math.max(0, boundary - activeBuffer)) : -1);
 
       const step = 4;
       const semiSamples = [];
@@ -1132,63 +1205,16 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         if (x >= xRightArm) break;
       }
 
-      // Ponte orgânica suave da fita líder e molde superior até a entrada da forquilha em 'forking' / 'complete'
-      if (mode === 'forking') {
-        const xBridgeEnd = Math.max(xRightArm, forkX - 1.25 * pitch);
-        if (xBridgeEnd > xRightArm + 0.5) {
-          frontLayer.push(
-            `<line x1="${xRightArm.toFixed(1)}" y1="44" x2="${xBridgeEnd.toFixed(1)}" y2="44" stroke="var(--tpl-top)" stroke-width="4.5" stroke-linecap="round"/>`,
-            `<line x1="${xRightArm.toFixed(1)}" y1="286" x2="${xBridgeEnd.toFixed(1)}" y2="286" stroke="var(--tpl-bot)" stroke-width="4.5" stroke-linecap="round"/>`
-          );
-        }
-      } else if (mode === 'complete' && closeT < 0.85) {
-        const fade = 1 - smoothstep(0.05, 0.85, closeT);
-        const xFrom = Math.min(xRightArm, colX(Math.max(0, n - 2)));
-        const tipX = Math.min(xEnd + 18, forkX);
-        frontLayer.push(
-          `<path d="M ${xFrom.toFixed(1)} 44 C ${(xFrom + 14).toFixed(1)} 44, ${(tipX - 10).toFixed(1)} 108, ${tipX.toFixed(1)} 124" fill="none" stroke="var(--tpl-top)" stroke-width="4.6" stroke-linecap="round" opacity="${fade.toFixed(2)}"/>`,
-          `<path d="M ${xFrom.toFixed(1)} 286 C ${(xFrom + 14).toFixed(1)} 286, ${(tipX - 10).toFixed(1)} 222, ${tipX.toFixed(1)} 206" fill="none" stroke="var(--tpl-bot)" stroke-width="4.6" stroke-linecap="round" opacity="${fade.toFixed(2)}"/>`
-        );
-      }
-
       if (semiSamples.length > 1) {
-        // 2A. Fita Líder Inferior completa (molde + nova contínua) + contas fosfato fixas
-        drawHelicalRibbon(
-          semiSamples,
-          (s) => [s.yBotA, s.yBotB],
-          'var(--accent)',
-          'var(--tpl-bot)',
-          backLayer,
-          haloLayer,
-          frontLayer
-        );
-        emitFixedPhosphates(
-          semiSamples, startX, pitch, n,
-          (s) => [s.yBotA, s.yBotB],
-          'var(--accent)', 'var(--tpl-bot)',
-          backLayer, frontLayer, true, true
-        );
+        // 2A. Fita Líder Inferior completa + contas fosfato fixas
+        drawHelicalRibbon(semiSamples, (s) => [s.yBotA, s.yBotB], 'var(--accent)', 'var(--tpl-bot)', backLayer, haloLayer, frontLayer);
+        emitFixedPhosphates(semiSamples, startX, pitch, n, (s) => [s.yBotA, s.yBotB], 'var(--accent)', 'var(--tpl-bot)', backLayer, frontLayer, true, true);
 
-        // 2B. Molde Superior parental contínuo + contas fosfato fixas no molde
-        drawHelicalRibbon(
-          semiSamples,
-          (s) => [s.yTopA, s.yTopB],
-          'var(--tpl-top)',
-          'var(--base-t)',
-          backLayer,
-          haloLayer,
-          frontLayer,
-          true,
-          false
-        );
-        emitFixedPhosphates(
-          semiSamples, startX, pitch, n,
-          (s) => [s.yTopA, s.yTopB],
-          'var(--tpl-top)', 'var(--base-t)',
-          backLayer, frontLayer, true, false
-        );
+        // 2B. Molde Superior parental contínuo + contas fosfato fixas
+        drawHelicalRibbon(semiSamples, (s) => [s.yTopA, s.yTopB], 'var(--tpl-top)', 'var(--base-t)', backLayer, haloLayer, frontLayer, true, false);
+        emitFixedPhosphates(semiSamples, startX, pitch, n, (s) => [s.yTopA, s.yTopB], 'var(--tpl-top)', 'var(--base-t)', backLayer, frontLayer, true, false);
 
-        // 2C. Segmentos da Fita Tardia (Okazaki) respeitando quebras nos nicks não selados e crescimento 5'->3'
+        // 2C. Segmentos da Fita Tardia (Okazaki)
         const lagRanges = [];
         let curRange = null;
         for (let bs = 0; bs < n; bs += okLen) {
@@ -1214,25 +1240,8 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         lagRanges.forEach((rg) => {
           const segSamples = semiSamples.filter(s => s.x >= rg.xL - 2 && s.x <= rg.xR + 2);
           if (segSamples.length > 1) {
-            drawHelicalRibbon(
-              segSamples,
-              (s) => [s.yTopA, s.yTopB],
-              'var(--tpl-top)',
-              'var(--base-t)',
-              backLayer,
-              haloLayer,
-              frontLayer,
-              false,
-              true
-            );
-            emitFixedPhosphates(
-              segSamples, startX, pitch, n,
-              (s) => [s.yTopA, s.yTopB],
-              'var(--tpl-top)', 'var(--base-t)',
-              backLayer, frontLayer, false, true,
-              null,
-              (idx) => unsealedNicks.has(idx)
-            );
+            drawHelicalRibbon(segSamples, (s) => [s.yTopA, s.yTopB], 'var(--tpl-top)', 'var(--base-t)', backLayer, haloLayer, frontLayer, false, true);
+            emitFixedPhosphates(segSamples, startX, pitch, n, (s) => [s.yTopA, s.yTopB], 'var(--tpl-top)', 'var(--base-t)', backLayer, frontLayer, false, true, null, (idx) => unsealedNicks.has(idx));
           }
         });
       }
@@ -1250,7 +1259,8 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         };
       };
 
-      // Cápsulas de bases + Primers + Selos Ligase + Polimerases C-Clamp nas fitas abertas
+      const leadPrimerFixStep = Math.min(okLen, limits.stepMat);
+      const isFinalView = animP >= limits.completeOpen + 0.001;
       for (let i = 0; i <= semiEndCol; i++) {
         const cx = colX(i);
         const span = findSemiSpan(cx);
@@ -1260,46 +1270,63 @@ export function initReplicationController({ getDna, onLoadDemo }) {
 
         const fragStart = Math.floor(i / okLen) * okLen;
         const st = blockState(fragStart);
-        const baseReady = mode === 'complete' || (st.t >= 0 && i >= st.polTipIdx);
+        const baseReady = isFinalView || (st.t >= 0 && i >= st.polTipIdx);
         const isPrimerCol = i === st.fragEnd - 1;
         const isLagPrimer = baseReady && isPrimerCol && !st.isPrimerReplaced;
-        const isPrimaseActive = mode === 'forking' && isPrimerCol && st.t === 0;
+        const isPrimaseActive = !isFinalView && isPrimerCol && st.t === 0;
         const prevBlockReady = fragStart >= okLen && blockState(fragStart - okLen);
 
-        // Fita Líder Inferior
-        const capAlpha = i === n - 1 && mode === 'complete' ? smoothstep(0.05, 0.45, closeT) : 1;
+        // Fita Líder Inferior: fita molde sempre 100% opaca; apenas dNTP recém-pareado aparece com chegada suave
         const dnaLeadB = COMP_DNA[botB] || topB;
-        const isLeadPrimer = i === 0 && openCount < okLen && mode !== 'complete';
+        const isLeadPrimer = i === 0 && currStepOpen < leadPrimerFixStep && !isFinalView;
         const leadShowB = isLeadPrimer && dnaLeadB === 'T' ? 'U' : dnaLeadB;
-        drawPairCapsules(rungsLayer, cx, span.botA, span.botB, leadShowB, botB, isLeadPrimer, false, false, hb, capAlpha);
+        const isLeadActiveTarget = animP > 1 && animP <= n + 1 && i === effOpen - 1;
+        const leadChildOp = isLeadActiveTarget ? smoothstep(0.45, 0.90, stepFrac) : 1;
+        drawPairCapsules(rungsLayer, cx, span.botA, span.botB, leadShowB, botB, isLeadPrimer, false, false, hb, leadChildOp, 1);
 
-        // Fita Tardia Superior (ssDNA -> primer 5' U -> alongamento retrógrado Pol III -> DNA)
+        // Fita Tardia Superior: molde superior sempre 100% visível; novo nucleotídeo encaixa após chegada do substrato
         const dnaLagB = COMP_DNA[topB] || botB;
         const lagShowB = isLagPrimer && dnaLagB === 'T' ? 'U' : dnaLagB;
-        const lagFadeIn = mode === 'forking' && baseReady && i === st.polTipIdx && st.t >= 0
-          ? smoothstep(0.05, 0.60, stepFrac)
-          : capAlpha;
-        drawPairCapsules(rungsLayer, cx, span.topA, span.topB, topB, lagShowB, false, isLagPrimer, !baseReady, hb, lagFadeIn);
+        const isNewlyAddedLag = !isFinalView && (
+          (st.t === 0 && isPrimerCol) ||
+          (st.isLagPolActive && i === st.polTipIdx)
+        );
+        const waitLagChild = !baseReady || (isNewlyAddedLag && stepFrac < 0.48);
+        const lagChildOp = isNewlyAddedLag ? smoothstep(0.46, 0.90, stepFrac) : 1;
+        drawPairCapsules(rungsLayer, cx, span.topA, span.topB, topB, lagShowB, false, isLagPrimer, waitLagChild, hb, 1, lagChildOp);
+        if (isNewlyAddedLag && lagChildOp < 0.95) {
+          // Enquanto dNTP/rNTP chega, SSB se afasta suavemente sem deixar vazio
+          const ssbFade = 1 - smoothstep(0.32, 0.72, stepFrac);
+          if (i < st.fragEnd - 1 && ssbFade > 0.05) {
+            enzFrontLayer.push(
+              `<ellipse cx="${cx}" cy="44" rx="11.5" ry="6" fill="var(--surface)" stroke="var(--base-t)" stroke-width="1.5" stroke-dasharray="3 2" opacity="${ssbFade.toFixed(2)}"/>`,
+              `<text x="${cx}" y="46.2" text-anchor="middle" font-size="5.8" font-weight="700" font-family="var(--font-mono)" fill="var(--base-t)" opacity="${ssbFade.toFixed(2)}">${o.ssb}</text>`
+            );
+          }
+          drawSubstrateArrive(enzFrontLayer, cx, 78, isPrimaseActive ? 'U' : dnaLagB, isPrimaseActive, stepFrac, true);
+        }
 
-        // SSB/RPA abraçando fita simples molde superior exposta antes da passagem da ◀ Pol III
+        // SSB/RPA estática sobre molde simples exposto antes de ◀ Pol III
         if (!baseReady) {
-          const isNewestSsb = mode === 'forking' && i === semiEndCol;
-          const ssbOp = isNewestSsb ? smoothstep(0, 0.45, stepFrac) : 1;
+          const isNewestSsb = animP > 1 && animP <= n + 1 && i === semiEndCol && forkFloat - i < 1.25;
+          const ssbOp = isNewestSsb ? smoothstep(0.05, 0.55, stepFrac) : 1;
           enzFrontLayer.push(
             `<ellipse cx="${cx}" cy="44" rx="11.5" ry="6" fill="var(--surface)" stroke="var(--base-t)" stroke-width="1.5" stroke-dasharray="3 2" opacity="${ssbOp.toFixed(2)}"/>`,
             `<text x="${cx}" y="46.2" text-anchor="middle" font-size="5.8" font-weight="700" font-family="var(--font-mono)" fill="var(--base-t)" opacity="${ssbOp.toFixed(2)}">${o.ssb}</text>`
           );
         }
 
-        // Nick aberto após Pol I / FEN1 -> Selo covalente Ligase (L) no passo seguinte
+        // Nick aberto após Pol I -> Selo covalente Ligase (L) no passo seguinte com entrada suave
         if (i > 0 && i % okLen === 0 && st.fullySynth && prevBlockReady) {
           const jx = cx - pitch / 2;
           const sLag = sampleRibbonAt(semiSamples, jx);
           const yLag = sLag.yTopB ?? 92;
           if (prevBlockReady.nickReadyNext) {
+            const isJustSealed = currStepOpen === prevBlockReady.matStep + 1;
+            const sealOp = isJustSealed ? smoothstep(0.10, 0.70, stepFrac) : 1;
             enzFrontLayer.push(
-              `<circle cx="${jx.toFixed(1)}" cy="${yLag.toFixed(1)}" r="5.2" fill="var(--success)" stroke="var(--surface)" stroke-width="1.4"/>`,
-              `<text x="${jx.toFixed(1)}" y="${(yLag + 2.2).toFixed(1)}" text-anchor="middle" font-size="6.6" font-weight="700" fill="#fff">L</text>`
+              `<circle cx="${jx.toFixed(1)}" cy="${yLag.toFixed(1)}" r="5.2" fill="var(--success)" stroke="var(--surface)" stroke-width="1.4" opacity="${sealOp.toFixed(2)}"/>`,
+              `<text x="${jx.toFixed(1)}" y="${(yLag + 2.2).toFixed(1)}" text-anchor="middle" font-size="6.6" font-weight="700" fill="#fff" opacity="${sealOp.toFixed(2)}">L</text>`
             );
           } else if (prevBlockReady.isPrimerReplaced) {
             enzFrontLayer.push(
@@ -1308,23 +1335,24 @@ export function initReplicationController({ getDna, onLoadDemo }) {
           }
         }
 
-        // Pol I / FEN1 exatamente sobre a coluna do primer substituído
+        // Pol I / FEN1 deslizando para baixo sobre a coluna do primer substituído
         if (isPrimerCol && st.isPol1Active) {
-          if (mode === 'forking') {
-            enzFrontLayer.push(
-              `<rect x="${cx - 11}" y="68" width="22" height="27" rx="5" fill="rgba(22,163,74,0.18)" stroke="var(--success)" stroke-width="1.7"/>`
-            );
-          }
+          const pol1In = smoothstep(0.05, 0.45, stepFrac);
+          const dy = -12 * (1 - pol1In);
+          enzFrontLayer.push(
+            `<rect x="${cx - 11}" y="${(68 + dy).toFixed(1)}" width="22" height="27" rx="5" fill="rgba(22,163,74,0.18)" stroke="var(--success)" stroke-width="1.7" opacity="${pol1In.toFixed(2)}"/>`
+          );
           topCallouts.push({ x: cx, text: o.primerFix, bg: 'var(--success)', fg: 'var(--on-accent)' });
         }
 
         // Primase no início do bloco (t === 0) ou rótulo discreto 5' RNA
         if (isPrimaseActive) {
-          const primOp = smoothstep(0.05, 0.45, stepFrac);
+          const primIn = smoothstep(0.05, 0.45, stepFrac);
+          const dy = 12 * (1 - primIn);
           topCallouts.push({ x: cx, text: o.primase, bg: 'var(--base-u)', fg: '#fff' });
           enzFrontLayer.push(
-            `<ellipse cx="${cx}" cy="108" rx="12" ry="7.5" fill="rgba(126,34,206,0.20)" stroke="var(--base-u)" stroke-width="1.8" opacity="${primOp.toFixed(2)}"/>`,
-            `<text x="${cx}" y="110.3" text-anchor="middle" font-size="6.4" font-weight="700" fill="var(--base-u)" opacity="${primOp.toFixed(2)}">${o.primase}</text>`
+            `<ellipse cx="${cx}" cy="${(108 + dy).toFixed(1)}" rx="12" ry="7.5" fill="rgba(126,34,206,0.20)" stroke="var(--base-u)" stroke-width="1.8" opacity="${primIn.toFixed(2)}"/>`,
+            `<text x="${cx}" y="${(110.3 + dy).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="700" fill="var(--base-u)" opacity="${primIn.toFixed(2)}">${o.primase}</text>`
           );
         } else if (isLagPrimer) {
           topCallouts.push({ x: cx, text: "5' RNA", bg: 'var(--surface)', stroke: 'var(--base-u)', fg: 'var(--base-u)' });
@@ -1339,136 +1367,184 @@ export function initReplicationController({ getDna, onLoadDemo }) {
           topCallouts.push({ x: lagCx, text: o.polLag, bg: 'var(--pol-lag)', fg: 'var(--on-accent)' });
         }
 
-        // Rótulo 5' RNA do primer inicial da Fita Líder e maturação explícita por Pol I / FEN1 quando o bloco inicial fecha
+        // Rótulo 5' RNA inicial da Fita Líder e remoção explícita por Pol I / FEN1
         if (i === 0 && isLeadPrimer) {
           botCallouts.push({ x: cx, text: "5' RNA", bg: 'var(--surface)', stroke: 'var(--base-u)', fg: 'var(--base-u)' });
-        } else if (i === 0 && mode === 'forking' && openCount === okLen) {
+        } else if (i === 0 && !isFinalView && currStepOpen === leadPrimerFixStep) {
+          const pol1LeadIn = smoothstep(0.05, 0.45, stepFrac);
           enzFrontLayer.push(
-            `<rect x="${cx - 11}" y="236" width="22" height="27" rx="5" fill="rgba(22,163,74,0.18)" stroke="var(--success)" stroke-width="1.7"/>`
+            `<rect x="${cx - 11}" y="${(236 + 10 * (1 - pol1LeadIn)).toFixed(1)}" width="22" height="27" rx="5" fill="rgba(22,163,74,0.18)" stroke="var(--success)" stroke-width="1.7" opacity="${pol1LeadIn.toFixed(2)}"/>`
           );
           botCallouts.push({ x: cx, text: o.primerFix, bg: 'var(--success)', fg: 'var(--on-accent)' });
         }
       }
 
-      // Polimerase C-Clamp Azul-Cobalto na Fita Líder deslizando fluidamente com animOpenFloat
-      const showLeadClamp = mode === 'forking' || (mode === 'complete' && closeT < 0.72);
+      // Chegada do substrato dNTP/rNTP ativo na ponta 3' da Fita Líder durante todo o passo (0..0.92)
+      if (animP > 1 && animP <= n + 1 && effOpen >= 1 && effOpen <= n) {
+        const targetCol = effOpen - 1;
+        const botB = repl.dna[targetCol];
+        const dnaLeadB = COMP_DNA[botB] || repl.comp[targetCol];
+        const isLeadPrimerTarget = targetCol === 0 && currStepOpen < leadPrimerFixStep && !isFinalView;
+        drawSubstrateArrive(enzFrontLayer, colX(targetCol), 248, dnaLeadB, isLeadPrimerTarget, stepFrac, false);
+      }
+
+      // Pinça Polimerase Azul-Cobalto na Fita Líder: desliza até o fim e desacopla suavemente quando helicase conclui n
+      const showLeadClamp = animP > 1 && animP <= n + 1.85;
       if (showLeadClamp && semiEndCol >= 0) {
-        const leadFloatIdx = mode === 'forking' ? Math.max(0, animOpenFloat - 1) : (n - 1);
-        const leadCx = startX + Math.min(n - 1, leadFloatIdx) * pitch;
-        const leadOp = mode === 'complete' ? (1 - smoothstep(0.05, 0.72, closeT)) : 1;
-        enzFrontLayer.push(
-          `<path d="M ${leadCx - 10} 232 H ${leadCx + 12} V 241 H ${leadCx - 5} V 283 H ${leadCx + 12} V 292 H ${leadCx - 10} A 9 9 0 0 1 ${leadCx - 10} 232 Z" fill="rgba(29,78,216,0.18)" stroke="var(--pol-lead)" stroke-width="1.9" stroke-linejoin="round" opacity="${leadOp.toFixed(2)}"/>`
-        );
-        if (mode === 'forking') {
-          botCallouts.push({ x: leadCx, text: o.polLead, bg: 'var(--pol-lead)', fg: 'var(--on-accent)' });
+        const leadCx = Math.min(colX(n - 1), startX + Math.max(0, boundary) * pitch);
+        const leadExitOp = animP <= n + 1 ? smoothstep(1.05, 1.45, animP) : (1 - smoothstep(n + 1.05, n + 1.85, animP));
+        if (leadExitOp > 0.04) {
+          enzFrontLayer.push(
+            `<path d="M ${leadCx - 10} 232 H ${leadCx + 12} V 241 H ${leadCx - 5} V 283 H ${leadCx + 12} V 292 H ${leadCx - 10} A 9 9 0 0 1 ${leadCx - 10} 232 Z" fill="rgba(29,78,216,0.18)" stroke="var(--pol-lead)" stroke-width="1.9" stroke-linejoin="round" opacity="${leadExitOp.toFixed(2)}"/>`
+          );
+          if (animP <= n + 1.2) {
+            botCallouts.push({ x: leadCx, text: o.polLead, bg: 'var(--pol-lead)', fg: 'var(--on-accent)' });
+          }
         }
       }
     }
 
     // =========================================================================
-    // 3. ENZIMAS NA ORIGEM / FORQUILHA / TOPOISOMERASE PROEMINENTE
+    // 3. ENZIMAS NA ORIGEM (MCM->CMG / DnaA->DnaB), FORQUILHA E TOPOISOMERASE
     // =========================================================================
-    // Marcador SVG de origem para Playwright & acessibilidade (estatico sem deslocar trilho)
-    const originHelLabel = o.initHel || o.hel;
-    const originMarkup = mode === 'init'
-      ? `<g class="repl-origin-dock is-active-hel" aria-label="Origem de replicação">` +
-        `<polygon points="8,165 18,149 34,149 42,165 34,181 18,181" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2"/>` +
-        `<text x="24" y="168" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--danger)">${originHelLabel}</text>` +
-        `<circle cx="48" cy="126" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>` +
-        `<circle cx="48" cy="204" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>` +
-        `<text x="48" y="128.5" text-anchor="middle" font-size="6" font-weight="700" fill="var(--accent)">${o.initLabel}</text>` +
-        `<text x="48" y="206.5" text-anchor="middle" font-size="6" font-weight="700" fill="var(--accent)">${o.initLabel}</text></g>`
-      : `<g class="repl-origin-dock"></g>`;
+    // Marcador SVG de origem com transição contínua das proteínas iniciadoras DnaA/ORC
+    if (animP <= 0.95) {
+      const oriOp = 1 - smoothstep(0.15, 0.90, animP);
+      const spread = 16 * entryT;
+      const oriClass = animP < 0.01 ? 'repl-origin-dock is-active-hel' : 'repl-origin-dock';
+      originLayer.push(
+        `<g class="${oriClass}" aria-label="Origem de replicação" opacity="${oriOp.toFixed(2)}">`,
+        `<circle cx="48" cy="${(126 - spread).toFixed(1)}" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>`,
+        `<circle cx="48" cy="${(204 + spread).toFixed(1)}" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>`,
+        `<text x="48" y="${(128.5 - spread).toFixed(1)}" text-anchor="middle" font-size="6" font-weight="700" fill="var(--accent)">${o.initLabel}</text>`,
+        `<text x="48" y="${(206.5 + spread).toFixed(1)}" text-anchor="middle" font-size="6" font-weight="700" fill="var(--accent)">${o.initLabel}</text>`,
+        `</g>`
+      );
+    } else {
+      originLayer.push(`<g class="repl-origin-dock"></g>`);
+    }
 
-    // Helicase direcional na forquilha (com seta de sentido no molde correto: sup. DnaB / inf. CMG)
-    if (mode === 'forking' || (mode === 'complete' && closeT < 0.85)) {
+    // Motor Helicásico Contínuo (desliza de 24 -> 48 em 0->1 com acoplamento Cdc45/GINS para MCM->CMG, e sai após base n)
+    const showHexamer = animP <= n + 1.75;
+    if (showHexamer) {
       const biasY = o.key === 'prok' ? 148 : 182;
-      const helOp = mode === 'complete' ? (1 - smoothstep(0.05, 0.85, closeT)) : 1;
+      const helOp = animP > n + 1 ? (1 - smoothstep(n + 1.05, n + 1.75, animP)) : 1;
+      const showNewLblOp = o.key === 'euk' ? smoothstep(0.35, 0.85, animP) : 1;
+      const showOldLblOp = o.key === 'euk' ? (1 - smoothstep(0.35, 0.85, animP)) : 0;
+
+      // Subunidades ativadoras Cdc45 / GINS convergindo para transformar MCM em CMG em 0->1
+      if (o.key === 'euk' && animP <= 1.2) {
+        const dockT = smoothstep(0.10, 0.78, Math.min(1, animP));
+        const subDist = 26 * (1 - dockT);
+        const subOp = smoothstep(0.05, 0.35, animP) * (animP > 1 ? (1 - smoothstep(1.0, 1.2, animP)) : 1);
+        const lblOp = subOp * (subDist > 6 ? 1 : smoothstep(2, 6, subDist));
+        if (subOp > 0.04) {
+          const yCdc = yMid - 18 - subDist;
+          const yGins = yMid + 18 + subDist;
+          enzFrontLayer.push(
+            `<circle cx="${(forkX + 1).toFixed(1)}" cy="${yCdc.toFixed(1)}" r="4.8" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.2" opacity="${subOp.toFixed(2)}"/>`,
+            `<circle cx="${(forkX + 1).toFixed(1)}" cy="${yGins.toFixed(1)}" r="4.8" fill="var(--base-t)" stroke="var(--surface)" stroke-width="1.2" opacity="${subOp.toFixed(2)}"/>`,
+            lblOp > 0.05 ? `<text x="${(forkX - 6).toFixed(1)}" y="${(yCdc + 2).toFixed(1)}" text-anchor="end" font-size="5.6" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)" opacity="${lblOp.toFixed(2)}">Cdc45</text>` : '',
+            lblOp > 0.05 ? `<text x="${(forkX - 6).toFixed(1)}" y="${(yGins + 2).toFixed(1)}" text-anchor="end" font-size="5.6" font-weight="700" font-family="var(--font-mono)" fill="var(--base-t)" opacity="${lblOp.toFixed(2)}">GINS</text>` : ''
+          );
+        }
+      }
+
       enzFrontLayer.push(
         `<g class="repl-svg-enz-hit" data-enz="hel" tabindex="0" role="button" aria-label="${o.helFull}" opacity="${helOp.toFixed(2)}">`,
-        `<polygon points="${forkX - 18},${yMid} ${forkX - 8},${yMid - 17} ${forkX + 10},${yMid - 17} ${forkX + 20},${yMid} ${forkX + 10},${yMid + 17} ${forkX - 8},${yMid + 17}" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.2"/>`,
-        `<line x1="${forkX - 7}" y1="${biasY}" x2="${forkX + 6}" y2="${biasY}" stroke="var(--danger)" stroke-width="2.2" stroke-linecap="round"/>`,
-        `<polygon points="${forkX + 5},${biasY - 3} ${forkX + 11},${biasY} ${forkX + 5},${biasY + 3}" fill="var(--danger)"/>`,
-        `<text x="${forkX + 1}" y="${yMid + 3}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">${o.hel}</text>`,
+        `<polygon points="${(forkX - 18).toFixed(1)},${yMid} ${(forkX - 8).toFixed(1)},${yMid - 17} ${(forkX + 10).toFixed(1)},${yMid - 17} ${(forkX + 20).toFixed(1)},${yMid} ${(forkX + 10).toFixed(1)},${yMid + 17} ${(forkX - 8).toFixed(1)},${yMid + 17}" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.2"/>`,
+        entryT > 0.25 ? `<line x1="${(forkX - 7).toFixed(1)}" y1="${biasY}" x2="${(forkX + 6).toFixed(1)}" y2="${biasY}" stroke="var(--danger)" stroke-width="2.2" stroke-linecap="round" opacity="${entryT.toFixed(2)}"/>` : '',
+        entryT > 0.25 ? `<polygon points="${(forkX + 5).toFixed(1)},${biasY - 3} ${(forkX + 11).toFixed(1)},${biasY} ${(forkX + 5).toFixed(1)},${biasY + 3}" fill="var(--danger)" opacity="${entryT.toFixed(2)}"/>` : '',
+        showOldLblOp > 0.04 ? `<text x="${(forkX + 1).toFixed(1)}" y="${yMid + 3}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)" opacity="${showOldLblOp.toFixed(2)}">${o.initHel || o.hel}</text>` : '',
+        showNewLblOp > 0.04 ? `<text x="${(forkX + 1).toFixed(1)}" y="${yMid + 3}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)" opacity="${showNewLblOp.toFixed(2)}">${o.hel}</text>` : '',
         `</g>`
       );
     }
 
-    // TOPOISOMERASE PROEMINENTE (ativa apenas quando a forquilha avança, com fade suave no final livre)
-    if (mode === 'forking' && topoOp > 0.04) {
+    // TOPOISOMERASE PROEMINENTE (desce suavemente ao entrar em 0->1, acompanha torção e desacopla antes da ponta livre)
+    if (topoOp > 0.04) {
+      const ty = yMid + topoDropY;
       enzBackLayer.push(
-        `<ellipse cx="${topoX.toFixed(1)}" cy="${yMid}" rx="17" ry="48" fill="rgba(109, 40, 217, 0.20)" stroke="var(--base-u)" stroke-width="3.2" opacity="${topoOp.toFixed(2)}"/>`
+        `<ellipse cx="${topoX.toFixed(1)}" cy="${ty.toFixed(1)}" rx="17" ry="48" fill="rgba(109, 40, 217, 0.20)" stroke="var(--base-u)" stroke-width="3.2" opacity="${topoOp.toFixed(2)}"/>`
       );
       enzFrontLayer.push(
         `<g class="repl-svg-enz-hit" data-enz="topo" tabindex="0" role="button" aria-label="${o.topoFull}" opacity="${topoOp.toFixed(2)}">`,
-        `<path d="M ${(topoX - 12).toFixed(1)} ${yMid - 31} A 17 48 0 0 1 ${(topoX + 12).toFixed(1)} ${yMid - 31}" fill="none" stroke="var(--base-u)" stroke-width="6.5" stroke-linecap="round"/>`,
-        `<path d="M ${(topoX - 12).toFixed(1)} ${yMid + 31} A 17 48 0 0 0 ${(topoX + 12).toFixed(1)} ${yMid + 31}" fill="none" stroke="var(--base-u)" stroke-width="6.5" stroke-linecap="round"/>`,
-        `<path d="M ${(topoX - 14).toFixed(1)} ${yMid - 28} C ${(topoX - 18).toFixed(1)} ${yMid - 48}, ${(topoX + 18).toFixed(1)} ${yMid - 48}, ${(topoX + 14).toFixed(1)} ${yMid - 28}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round"/>`,
-        `<line x1="${topoX.toFixed(1)}" y1="${yMid - 50}" x2="${topoX.toFixed(1)}" y2="${yMid - 64}" stroke="var(--base-u)" stroke-width="1.5" stroke-dasharray="2.5 2"/>`,
-        `<rect x="${(topoX - 30).toFixed(1)}" y="${yMid - 81}" width="60" height="17" rx="8.5" fill="var(--base-u)"/>`,
-        `<text x="${topoX.toFixed(1)}" y="${yMid - 69.5}" text-anchor="middle" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="#fff">${o.topo}</text>`,
-        `<text x="${topoX.toFixed(1)}" y="${yMid + 60}" text-anchor="middle" font-size="7.1" font-weight="700" font-family="var(--font-mono)" fill="var(--base-u)">−↻ alívio</text>`,
+        `<path d="M ${(topoX - 12).toFixed(1)} ${(ty - 31).toFixed(1)} A 17 48 0 0 1 ${(topoX + 12).toFixed(1)} ${(ty - 31).toFixed(1)}" fill="none" stroke="var(--base-u)" stroke-width="6.5" stroke-linecap="round"/>`,
+        `<path d="M ${(topoX - 12).toFixed(1)} ${(ty + 31).toFixed(1)} A 17 48 0 0 0 ${(topoX + 12).toFixed(1)} ${(ty + 31).toFixed(1)}" fill="none" stroke="var(--base-u)" stroke-width="6.5" stroke-linecap="round"/>`,
+        `<path d="M ${(topoX - 14).toFixed(1)} ${(ty - 28).toFixed(1)} C ${(topoX - 18).toFixed(1)} ${(ty - 48).toFixed(1)}, ${(topoX + 18).toFixed(1)} ${(ty - 48).toFixed(1)}, ${(topoX + 14).toFixed(1)} ${(ty - 28).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-linecap="round"/>`,
+        `<line x1="${topoX.toFixed(1)}" y1="${(ty - 50).toFixed(1)}" x2="${topoX.toFixed(1)}" y2="${(ty - 64).toFixed(1)}" stroke="var(--base-u)" stroke-width="1.5" stroke-dasharray="2.5 2"/>`,
+        `<rect x="${(topoX - 30).toFixed(1)}" y="${(ty - 81).toFixed(1)}" width="60" height="17" rx="8.5" fill="var(--base-u)"/>`,
+        `<text x="${topoX.toFixed(1)}" y="${(ty - 69.5).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="#fff">${o.topo}</text>`,
+        `<text x="${topoX.toFixed(1)}" y="${(ty + 60).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="700" font-family="var(--font-mono)" fill="var(--base-u)">−↻ alívio</text>`,
         `</g>`
       );
     }
 
-    // Grupos <g class="repl-col"> visíveis para seleção Playwright e semântica de cada posição
+    // Grupos <g class="repl-col"> síncronos para seleção Playwright & acessibilidade
     for (let i = 0; i < n; i++) {
-      const isColOpen = mode === 'complete' || i < openCount;
-      const isColFork = mode === 'forking' && i === forkIdx;
+      const isColOpen = pos >= limits.maxPos || i < syncOpen;
+      const isColFork = i === syncFork;
       const cy = isColFork ? yMid : (isColOpen ? 68 : yMid);
       colMarkers.push(`<g class="repl-col${isColFork ? ' is-fork' : ''}${isColOpen ? ' is-open' : ''}" data-i="${i}"><rect x="${colX(i) - 10}" y="${cy - 8}" width="20" height="16" fill="transparent"/></g>`);
     }
 
-    svg.innerHTML =
-      originMarkup +
-      `<g id="repl-layer-back">${backLayer.join('')}</g>` +
-      `<g id="repl-layer-enz-back">${enzBackLayer.join('')}</g>` +
-      `<g id="repl-layer-halo">${haloLayer.join('')}</g>` +
-      `<g id="repl-layer-rungs">${rungsLayer.join('')}</g>` +
-      `<g id="repl-layer-front">${frontLayer.join('')}</g>` +
-      `<g id="repl-layer-enz-front">${enzFrontLayer.join('')}</g>` +
-      `<g id="repl-layer-cols">${colMarkers.join('')}</g>` +
-      `<g id="repl-layer-callouts-top">${renderCalloutLane(topCallouts, 15, 13, totalW)}</g>` +
-      `<g id="repl-layer-callouts-bot">${renderCalloutLane(botCallouts, 315, -13, totalW)}</g>`;
+    const fillLayer = (id, html) => {
+      const el = svg.querySelector(`#${id}`);
+      if (el) el.innerHTML = html;
+    };
+    fillLayer('repl-layer-origin', originLayer.join(''));
+    fillLayer('repl-layer-back', backLayer.join(''));
+    fillLayer('repl-layer-enz-back', enzBackLayer.join(''));
+    fillLayer('repl-layer-halo', haloLayer.join(''));
+    fillLayer('repl-layer-rungs', rungsLayer.join(''));
+    fillLayer('repl-layer-front', frontLayer.join(''));
+    fillLayer('repl-layer-enz-front', enzFrontLayer.join(''));
+    fillLayer('repl-layer-cols', colMarkers.join(''));
+    fillLayer('repl-layer-callouts-top', renderCalloutLane(topCallouts, 12, 16, totalW));
+    fillLayer('repl-layer-callouts-bot', renderCalloutLane(botCallouts, 319, -16, totalW));
 
-    // Atualiza HUD fixo com cronologia escalonada exata
-    const fragNum = openCount === 0 ? 0 : Math.ceil(openCount / okLen);
+    // Atualiza HUD fixo respeitando limits.maxPos e totalFrags
+    const shownOpen = pos === 0 ? 0 : Math.min(n, pos - 1);
     const totalFrags = Math.ceil(n / okLen);
+    const fragNum = shownOpen === 0 ? 0 : Math.min(totalFrags, Math.ceil(shownOpen / okLen));
     let anyPrimase = false;
     let anyLagPol = false;
     let anyPol1 = false;
     let anyLigase = false;
-    if (mode === 'forking') {
-      for (let bs = 0; bs < n; bs += okLen) {
-        const st = blockState(bs);
+    for (let bs = 0; bs < n; bs += okLen) {
+      const st = blockState(bs);
+      if (animP < limits.maxPos - 0.001) {
         if (st.t === 0) anyPrimase = true;
         if (st.isLagPolActive) anyLagPol = true;
         if (st.isPol1Active) anyPol1 = true;
-        if (st.fragEnd < n && openCount === st.matStep + 1) anyLigase = true;
+        if (st.fragEnd < n && currStepOpen === st.matStep + 1) anyLigase = true;
       }
     }
-    if (hudPosEl) hudPosEl.textContent = `Abertas: ${openCount} / ${n} pb`;
+    if (hudPosEl) hudPosEl.textContent = `Abertas: ${shownOpen} / ${n} pb`;
     if (hudFragEl) {
       if (pos === 0) hudFragEl.textContent = `Okazaki (${okLen} nt): 0/${totalFrags} blocos`;
       else if (pos === 1) hudFragEl.textContent = `Okazaki (${okLen} nt): 0/${totalFrags} (iniciando clivagem)`;
-      else if (pos > n) hudFragEl.textContent = `Okazaki: ${totalFrags}/${totalFrags} maduros (100% DNA)`;
+      else if (pos >= limits.maxPos) hudFragEl.textContent = `Okazaki: ${totalFrags}/${totalFrags} maduros (100% DNA)`;
       else if (anyPrimase) hudFragEl.textContent = `Okazaki #${fragNum}/${totalFrags}: ${o.primase} deposita Primer 5'`;
       else if (anyLagPol) hudFragEl.textContent = `Okazaki: ${o.polLag} sintetiza 5'→3'`;
+      else if (anyPol1) hudFragEl.textContent = `Okazaki: ${o.primerFix} remove RNA 5'`;
+      else if (anyLigase) hudFragEl.textContent = `Okazaki: ${o.ligase} sela fosfodiéster (L)`;
       else hudFragEl.textContent = `Okazaki #${fragNum}/${totalFrags}: ${o.ssb} protege ssDNA…`;
     }
     if (hudEnzEl) {
       if (pos === 0) hudEnzEl.textContent = `${o.label}: ${o.initLabel} · ${o.initHel || o.hel} na origem (pré-abertura)`;
-      else if (pos === 1) hudEnzEl.textContent = `Enzimas: ${o.hel} abrindo 1º par · ${o.topo} alivia torção+`;
-      else if (pos > n) hudEnzEl.textContent = `Enzimas: ${o.primerFix} + ${o.ligase} concluíram ✓`;
+      else if (pos === 1) hudEnzEl.textContent = `Enzimas: ${o.hel} acoplada · ${o.topo} alivia torção+`;
+      else if (pos >= limits.maxPos) hudEnzEl.textContent = `Enzimas: ${o.primerFix} + ${o.ligase} concluíram ✓`;
       else {
-        const active = [o.topo, o.hel];
+        const active = [];
+        if (pos <= n && topoOp > 0.1) active.push(o.topo);
+        if (pos <= n + 1) active.push(o.hel);
         if (anyPrimase) active.push(o.primase);
         if (anyLagPol) active.push(o.polLag);
         if (anyPol1) active.push(o.primerFix);
         if (anyLigase) active.push(`${o.ligase} (L)`);
-        if (!anyPrimase && !anyLagPol) active.push(o.ssb);
-        active.push(o.polLead);
+        if (!anyPrimase && !anyLagPol && !anyPol1 && !anyLigase) active.push(o.ssb);
+        if (pos <= n + 1) active.push(o.polLead);
         hudEnzEl.textContent = `Enzimas: ${active.join(' · ')}`;
       }
     }
@@ -1486,8 +1562,11 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       renderReplicationScene(repl.animP);
       return;
     }
+    const speed = Number(speedSel?.value || 420);
+    const n = repl.dna.length;
+    const limits = getStepLimits(n, getOrg().okazakiLen);
+    const dur = Math.min(speed * 0.82, targetPos >= limits.maxPos ? 460 : (targetPos === 1 ? 380 : 320));
     const startT = performance.now();
-    const dur = targetPos > repl.dna.length ? 420 : 240;
     const tickAnim = (now) => {
       const raw = Math.min(1, (now - startT) / dur);
       const eased = 1 - (1 - raw) ** 3;
@@ -1501,16 +1580,17 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         renderReplicationScene(repl.animP);
       }
     };
-    // Render frame 0 imediatamente para atualizar classes síncronas (.is-fork/.is-open) antes de qualquer espera
     renderReplicationScene(fromP);
     repl.rafId = requestAnimationFrame(tickAnim);
   };
 
   const scrollForkToFocus = () => {
     if (!forkTrack) return;
+    const n = repl.dna.length;
+    const focusCol = Math.min(Math.max(0, n - 1), Math.max(0, repl.idx - 1));
     const target = repl.idx === 0
       ? 0
-      : Math.max(0, 48 + Math.max(0, repl.idx - 1) * 29 - forkTrack.clientWidth * 0.42);
+      : Math.max(0, 48 + focusCol * 29 - forkTrack.clientWidth * 0.42);
     forkTrack.scrollTo({ left: target, behavior: 'smooth' });
   };
 
@@ -1519,7 +1599,8 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     cpCard.hidden = true;
     const shouldResume = repl.resumeAfterCp;
     repl.resumeAfterCp = false;
-    if (shouldResume && repl.idx <= repl.dna.length) {
+    const limits = getStepLimits(repl.dna.length, getOrg().okazakiLen);
+    if (shouldResume && repl.idx < limits.maxPos) {
       setPlayUI(true);
       tickPlay();
     }
@@ -1628,6 +1709,68 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     cpCard.hidden = false;
   };
 
+  const updateStatusForPos = (pos) => {
+    const n = repl.dna.length;
+    const o = getOrg();
+    const okLen = o.okazakiLen;
+    const limits = getStepLimits(n, okLen);
+    if (backBtn) backBtn.disabled = pos <= 0;
+    if (!statusEl) return;
+
+    if (pos <= 0) {
+      statusEl.textContent = `${o.label} — Iniciação pré-abertura (0/${n} pb): ${o.initDesc} na origem (ao iniciar a abertura, ${o.topoFull} alivia a torção positiva — Espaço / →).`;
+      return;
+    }
+    if (pos === 1) {
+      statusEl.textContent = `Abertura (base 1/${n}): ${o.helFull} rompe pontes de H (${o.key === 'euk' ? 'Cdc45 + GINS acoplam ao MCM formando CMG' : 'DnaA recruta DnaB'}); ${o.topoFull} relaxa torção positiva.`;
+      return;
+    }
+    if (pos >= limits.maxPos) {
+      statusEl.textContent = o.key === 'euk'
+        ? `Replicação e maturação concluídas (${n}/${n} pb): ${o.primerFixFull} + ${o.ligase} selaram todos os fragmentos de Okazaki e as hélices re-enrolam ✓ (em telômeros lineares, Telomerase repõe a ponta 5')`
+        : `Replicação concluída (${n}/${n} pb): último Okazaki maturado (${o.primerFix} + ${o.ligase}) e 2 duplas-hélices semiconservativas re-enroladas ✓`;
+      return;
+    }
+    if (pos === limits.completeOpen) {
+      statusEl.textContent = limits.hasPrev
+        ? `Maturação finalizada (${n}/${n} pb): ${o.ligase} (L) sela a última junção inter-Okazaki e ${o.primerFix} substitui o último primer 5' (U→DNA); próximo passo conclui dissociação e re-enrolamento.`
+        : `Maturação finalizada (${n}/${n} pb): ${o.primerFix} substitui o primer 5' único (U→DNA); próximo passo conclui dissociação enzimática e re-enrolamento completo.`;
+      return;
+    }
+
+    const openCount = pos - 1;
+    const isPrimaseStep = openCount > 0 && (openCount % okLen === 0 || openCount === n) && openCount <= n;
+    const fragNum = Math.max(1, Math.ceil(Math.min(openCount, n) / okLen));
+    let polStepMsg = '';
+    for (let bs = 0; bs < n; bs += okLen) {
+      const fe = Math.min(n, bs + okLen);
+      const ne = Math.min(n, fe + okLen);
+      const t = openCount - fe;
+      const bl = fe - bs;
+      const hasSucc = fe < n;
+      const matStep = hasSucc ? (ne + (ne - fe)) : limits.stepMat;
+      if (hasSucc && openCount === matStep) {
+        polStepMsg = `${o.primerFix} substitui o primer 5' (U→DNA) no Okazaki #${Math.floor(bs / okLen) + 1}`;
+      } else if (hasSucc && openCount === matStep + 1) {
+        polStepMsg = `${o.ligase} (L) sela o nick fosfodiéster após o Okazaki #${Math.floor(bs / okLen) + 1}`;
+      } else if (!hasSucc && openCount === limits.stepLig) {
+        polStepMsg = `${o.primerFix} substitui o último primer 5' (U→DNA) no Okazaki #${Math.floor(bs / okLen) + 1}`;
+      } else if (t >= 1 && t <= bl - 1) {
+        polStepMsg = `${o.polLag} alonga 5'→3' (base #${t + 1}/${bl} do Okazaki #${Math.floor(bs / okLen) + 1})`;
+      }
+    }
+
+    if (openCount > n) {
+      statusEl.textContent = `Maturação pós-forquilha (${n}/${n} pb abertas): ${polStepMsg || `${o.primerFix} / ${o.ligase} concluem a Fita Tardia`}.`;
+    } else if (isPrimaseStep) {
+      statusEl.textContent = `Abertas ${openCount}/${n} pb: ${o.primase} deposita Primer RNA 5' (U) no bloco #${fragNum}${polStepMsg ? `; ${polStepMsg}` : '.'}`;
+    } else if (polStepMsg) {
+      statusEl.textContent = `Abertas ${openCount}/${n} pb: ${polStepMsg}; ${o.polLead} estende a Fita Líder e ${o.topo} alivia torção (+).`;
+    } else {
+      statusEl.textContent = `Abertas ${openCount}/${n} pb (${o.hel} no par ${pos}): ${o.topo} relaxa o superenrolamento à frente; ${o.polLead} avança na Líder e ${o.ssb} protege ssDNA.`;
+    }
+  };
+
   const resetStage = () => {
     clearTimers();
     setPlayUI(false);
@@ -1639,62 +1782,29 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     applyOrganismMeta();
     renderReplicationScene(0);
     scrollForkToFocus();
-    const o = getOrg();
-    if (statusEl) {
-      statusEl.textContent = `${o.label} — Iniciação pré-abertura (0/${repl.dna.length} pb): ${o.initDesc} na origem (ao iniciar a abertura, ${o.topoFull} alivia a torção positiva — Espaço / →).`;
-    }
+    updateStatusForPos(0);
   };
 
   const advanceOne = () => {
-    const n = repl.dna.length;
-    const o = getOrg();
-    const okLen = o.okazakiLen;
-    if (repl.idx > n) {
+    const limits = getStepLimits(repl.dna.length, getOrg().okazakiLen);
+    if (repl.idx >= limits.maxPos) {
       setPlayUI(false);
       return false;
     }
-
     repl.idx++;
     animateToTarget(repl.idx);
     scrollForkToFocus();
+    updateStatusForPos(repl.idx);
+    return repl.idx < limits.maxPos;
+  };
 
-    const pos = repl.idx;
-    const openCount = pos - 1;
-    const isPrimaseStep = openCount > 0 && openCount % okLen === 0;
-    const fragNum = Math.max(1, Math.ceil(openCount / okLen));
-    let polStepMsg = '';
-    if (pos >= 2 && pos <= n) {
-      for (let bs = 0; bs < n; bs += okLen) {
-        const fe = Math.min(n, bs + okLen);
-        const ne = Math.min(n, fe + okLen);
-        const t = openCount - fe;
-        const bl = fe - bs;
-        const matStep = ne + (ne - fe);
-        if (fe < n && openCount === matStep) {
-          polStepMsg = `${o.primerFix} substitui o primer 5' (U→DNA) na junção anterior`;
-        } else if (fe < n && openCount === matStep + 1) {
-          polStepMsg = `${o.ligase} (L) sela o nick fosfodiéster entre blocos de Okazaki`;
-        } else if (t >= 1 && t <= bl - 1) {
-          polStepMsg = `${o.polLag} alonga 5'→3' (base #${t + 1}/${bl} do Okazaki #${Math.floor(bs / okLen) + 1})`;
-        }
-      }
-    }
-    if (statusEl) {
-      if (pos === 1) {
-        statusEl.textContent = `Abertura (base 1/${n}): ${o.helFull} rompe pontes de H; as fitas parentais enrolam mais apertadamente antes de ${o.topoFull} aliviar a torção.`;
-      } else if (pos > n) {
-        statusEl.textContent = o.key === 'euk'
-          ? `Segmento interno maturado (${n}/${n} pb): ${o.primerFixFull} + ${o.ligase} selaram os nicks (em extremidades lineares reais, a perda do último primer 5' é resolvida pela Telomerase) ✓`
-          : `Replicação concluída (${n}/${n} pb): 2 duplas-hélices semiconservativas completas (1 fita molde + 1 fita nova cada) ✓`;
-      } else if (isPrimaseStep) {
-        statusEl.textContent = `Abertas ${openCount}/${n} pb: ${o.primase} deposita Primer RNA 5' (U) no bloco #${fragNum}${polStepMsg ? `; ${polStepMsg}` : '.'}`;
-      } else if (polStepMsg) {
-        statusEl.textContent = `Abertas ${openCount}/${n} pb: ${polStepMsg}; ${o.polLead} estende a Fita Líder e ${o.topo} alivia torção (+).`;
-      } else {
-        statusEl.textContent = `Abertas ${openCount}/${n} pb (${o.hel} no par ${pos}): ${o.topo} relaxa o superenrolamento à frente; ${o.polLead} avança na Líder e ${o.ssb} protege ssDNA.`;
-      }
-    }
-    return repl.idx <= n;
+  const stepBackOne = () => {
+    if (repl.idx <= 0) return false;
+    repl.idx--;
+    animateToTarget(repl.idx);
+    scrollForkToFocus();
+    updateStatusForPos(repl.idx);
+    return true;
   };
 
   const maybeAutoCheckpoint = () => {
@@ -1743,6 +1853,15 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     const note = hit && getOrg().focusNotes?.[hit.dataset.enz];
     if (note && statusEl) statusEl.textContent = note;
   });
+  forkTrack?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const hit = e.target.closest?.('.repl-svg-enz-hit[data-enz]');
+    const note = hit && getOrg().focusNotes?.[hit.dataset.enz];
+    if (note && statusEl) {
+      e.preventDefault();
+      statusEl.textContent = note;
+    }
+  });
   challengeBtn?.addEventListener('click', () => {
     const wasResume = repl.resumeAfterCp || repl.playing;
     clearTimers();
@@ -1775,7 +1894,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
 
   demoBtn?.addEventListener('click', () => {
     onLoadDemo?.();
-    setTimeout(openModal, 120);
+    repl.timers.push(setTimeout(() => { if (!dialog.open) openModal(); }, 120));
   });
 
   playBtn?.addEventListener('click', () => {
@@ -1784,22 +1903,30 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       setPlayUI(false);
       return;
     }
-    if (repl.idx > repl.dna.length) resetStage();
+    const limits = getStepLimits(repl.dna.length, getOrg().okazakiLen);
+    if (repl.idx >= limits.maxPos) resetStage();
     setPlayUI(true);
     tickPlay();
+  });
+
+  backBtn?.addEventListener('click', () => {
+    clearTimers();
+    setPlayUI(false);
+    stepBackOne();
   });
 
   stepBtn?.addEventListener('click', () => {
     clearTimers();
     setPlayUI(false);
-    if (repl.idx > repl.dna.length) resetStage();
+    const limits = getStepLimits(repl.dna.length, getOrg().okazakiLen);
+    if (repl.idx >= limits.maxPos) resetStage();
     else advanceOne();
   });
 
   resetBtn?.addEventListener('click', resetStage);
 
   dialog.addEventListener('keydown', (e) => {
-    if (e.target.closest('button, select, input, a, summary')) return;
+    if (e.target.closest('button, select, input, a, summary, [role="button"]')) return;
     if (e.key === ' ') {
       e.preventDefault();
       playBtn?.click();
@@ -1808,7 +1935,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       stepBtn?.click();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      resetBtn?.click();
+      if (backBtn && !backBtn.disabled) backBtn.click();
     }
   });
 }
