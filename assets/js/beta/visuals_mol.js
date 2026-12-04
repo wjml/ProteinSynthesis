@@ -994,37 +994,63 @@ export function initReplicationController({ getDna, onLoadDemo }) {
 
       const step = 4;
       const semiSamples = [];
-      let sPhi = mode === 'complete' ? 0.0 : 0.25;
       const wSemi = Math.PI / (4.2 * pitch);
 
-      for (let x = xFirstLeft; x <= xRightArm + 0.5; x += step) {
-        const cx = Math.min(x, xRightArm);
-        const amp = 24;
-        let helFactor = 0;
-        let cosP = 1;
-        let sinP = 0;
-        if (mode === 'complete') {
-          // Ao concluir, TODA a extensão de ambas as duplas-hélices volta a enrolar continuamente (fase integrada C1)
-          const initEnv = cx > startX + 1.5 * pitch ? smoothstep(startX + 1.5 * pitch, startX + 4.0 * pitch, cx) : 0;
-          helFactor = initEnv;
-          cosP = Math.cos(sPhi);
-          sinP = Math.sin(sPhi);
-          if (x < xRightArm) sPhi += wSemi * initEnv * step;
-        } else if (leftTwistEndX > xFirstLeft && cx <= leftTwistEndX) {
-          helFactor = 1 - smoothstep(leftTwistEndX - 34, leftTwistEndX, cx);
-          cosP = (1 - helFactor) + Math.cos(sPhi) * helFactor;
-          sinP = Math.sin(sPhi) * helFactor;
-          if (x < xRightArm) sPhi += wSemi * step;
+      if (mode === 'complete') {
+        // Enrola continuamente desde o início (esquerda já replicada) até as últimas ~3 bases abertas na DIREITA (onde a replicação terminou)
+        const rightFlatX = colX(Math.max(2, n - 3));
+        const rightTaperStart = Math.max(xFirstLeft + 24, rightFlatX - 2.0 * pitch);
+        const xs = [];
+        for (let x = xFirstLeft; x < xRightArm; x += step) xs.push(x);
+        xs.push(xRightArm);
+        const envs = xs.map(cx => (cx <= rightTaperStart ? 1 : (cx >= rightFlatX ? 0 : 1 - smoothstep(rightTaperStart, rightFlatX, cx))));
+        let sumEnvDx = 0;
+        for (let k = 0; k < xs.length - 1; k++) {
+          sumEnvDx += 0.5 * (envs[k] + envs[k + 1]) * (xs[k + 1] - xs[k]);
         }
-        const depth = helFactor > 0.05 ? sinP : 0;
-        const dy = amp * cosP;
-        semiSamples.push({
-          x: cx,
-          yTopA: 68 - dy, yTopB: 68 + dy,
-          yBotA: 262 - dy, yBotB: 262 + dy,
-          depth, amp: helFactor * amp
-        });
-        if (x >= xRightArm) break;
+        const twists = Math.max(1, Math.round((sumEnvDx * wSemi) / (2 * Math.PI)));
+        const wExact = sumEnvDx > 0.01 ? (twists * 2 * Math.PI) / sumEnvDx : wSemi;
+        let phiC = 0;
+        for (let k = 0; k < xs.length; k++) {
+          const cx = xs[k];
+          const helFactor = envs[k];
+          const amp = 24;
+          const dy = amp * Math.cos(phiC);
+          semiSamples.push({
+            x: cx,
+            yTopA: 68 - dy, yTopB: 68 + dy,
+            yBotA: 262 - dy, yBotB: 262 + dy,
+            depth: helFactor > 0.05 ? Math.sin(phiC) : 0,
+            amp: helFactor * amp
+          });
+          if (k < xs.length - 1) {
+            phiC += 0.5 * (envs[k] + envs[k + 1]) * (xs[k + 1] - xs[k]) * wExact;
+          }
+        }
+      } else {
+        let sPhi = 0.25;
+        for (let x = xFirstLeft; x <= xRightArm + 0.5; x += step) {
+          const cx = Math.min(x, xRightArm);
+          const amp = 24;
+          let helFactor = 0;
+          let cosP = 1;
+          let sinP = 0;
+          if (leftTwistEndX > xFirstLeft && cx <= leftTwistEndX) {
+            helFactor = 1 - smoothstep(leftTwistEndX - 34, leftTwistEndX, cx);
+            cosP = (1 - helFactor) + Math.cos(sPhi) * helFactor;
+            sinP = Math.sin(sPhi) * helFactor;
+            if (x < xRightArm) sPhi += wSemi * step;
+          }
+          const depth = helFactor > 0.05 ? sinP : 0;
+          const dy = amp * cosP;
+          semiSamples.push({
+            x: cx,
+            yTopA: 68 - dy, yTopB: 68 + dy,
+            yBotA: 262 - dy, yBotB: 262 + dy,
+            depth, amp: helFactor * amp
+          });
+          if (x >= xRightArm) break;
+        }
       }
 
       if (semiSamples.length > 1) {
