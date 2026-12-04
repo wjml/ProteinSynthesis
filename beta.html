@@ -1245,15 +1245,12 @@
 
     <div id="repl-stage" class="repl-stage">
       <div class="repl-legend mono" aria-label="Legenda visual das enzimas e fitas">
-        <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (hélice)</button>
-        <button type="button" class="repl-leg-pill is-helicase" data-focus="hel"><svg class="leg-ico" viewBox="0 0 20 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 19,7 14,13 6,13" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.6"/></svg> <span id="repl-leg-hel">Helicase DnaB</span></button>
-        <button type="button" class="repl-leg-pill is-supercoil" data-focus="coil"><svg class="leg-ico" viewBox="0 0 22 14" aria-hidden="true"><path d="M1,11 C5,11 7,3 11,3 C15,3 17,11 21,11" fill="none" stroke="var(--supercoil)" stroke-width="2"/><path d="M1,3 C5,3 7,11 11,11 C15,11 17,3 21,3" fill="none" stroke="var(--supercoil)" stroke-width="2" opacity="0.65"/></svg> Superenrolamento+</button>
-        <button type="button" class="repl-leg-pill is-topo" data-focus="topo"><svg class="leg-ico" viewBox="0 0 18 14" aria-hidden="true"><path d="M5,2 A5,5 0 1,1 5,12 M13,2 A5,5 0 1,0 13,12" fill="none" stroke="var(--base-a)" stroke-width="2" stroke-linecap="round"/></svg> <span id="repl-leg-topo">DNA Girase (Topo II)</span></button>
-        <button type="button" class="repl-leg-pill is-ssb" data-focus="ssb"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> <span id="repl-leg-ssb">SSB (ssDNA)</span></button>
+        <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (fósfodiéster)</button>
+        <button type="button" class="repl-leg-pill is-helicase" data-focus="hel"><svg class="leg-ico" viewBox="0 0 22 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 19,7 14,13 6,13" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.6"/></svg> <span id="repl-leg-hel">DnaB + DnaG Primase</span></button>
+        <button type="button" class="repl-leg-pill is-topo" data-focus="topo"><svg class="leg-ico" viewBox="0 0 20 14" aria-hidden="true"><ellipse cx="10" cy="7" rx="5" ry="6" fill="rgba(109,40,217,0.18)" stroke="var(--base-u)" stroke-width="2"/></svg> <span id="repl-leg-topo">Torção+ · DNA Girase</span></button>
+        <button type="button" class="repl-leg-pill is-ssb" data-focus="ssb"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> <span id="repl-leg-ssb">SSB (molde ssDNA)</span></button>
         <button type="button" class="repl-leg-pill is-lead" data-focus="lead"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lead">Fita Líder (Pol III ▶)</span></button>
-        <button type="button" class="repl-leg-pill is-primer" data-focus="primer"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-primer">Primer RNA (DnaG)</span></button>
-        <button type="button" class="repl-leg-pill is-lag" data-focus="lag"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lag">Okazaki (◀ Pol III)</span></button>
-        <button type="button" class="repl-leg-pill is-lig" data-focus="lig"><svg class="leg-ico" viewBox="0 0 20 12" aria-hidden="true"><line x1="1" y1="6" x2="19" y2="6" stroke="var(--success)" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="6" r="3.5" fill="var(--success)"/></svg> <span id="repl-leg-lig">Pol I + Ligase</span></button>
+        <button type="button" class="repl-leg-pill is-lag" data-focus="lag"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lag">Okazaki (◀ Pol III) · Pol I + Ligase</span></button>
       </div>
 
       <div class="repl-hud mono" id="repl-hud">

@@ -33,7 +33,8 @@
   --supercoil-soft: rgba(234, 88, 12, 0.12);
   --tpl-top: #475569;
   --tpl-bot: #64748b;
-  --repl-pad-y: 20px;
+  --on-accent: #ffffff;
+  --repl-pad-y: 26px;
 }
 
 body.dark-theme {
@@ -62,6 +63,7 @@ body.dark-theme {
   --supercoil-soft: rgba(251, 146, 60, 0.14);
   --tpl-top: #94a3b8;
   --tpl-bot: #cbd5e1;
+  --on-accent: #0d1117;
 }
 
 *,
@@ -2242,9 +2244,9 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
 }
 
 .repl-leg-pill.is-topo {
-  border-color: rgba(37, 99, 235, 0.35);
-  background: rgba(37, 99, 235, 0.1);
-  color: var(--base-a);
+  border-color: rgba(126, 34, 206, 0.42);
+  background: rgba(126, 34, 206, 0.11);
+  color: var(--base-u);
 }
 
 .repl-leg-pill.is-supercoil {
@@ -2310,7 +2312,7 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
 .repl-side-ends-left,
 .repl-side-ends-right {
   display: grid;
-  grid-template-rows: 42px 62px 54px 62px 42px;
+  grid-template-rows: 38px 58px 86px 58px 38px;
   align-items: center;
   padding: var(--repl-pad-y) 10px;
   background: var(--surface-alt);
@@ -2405,357 +2407,59 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
 
 .repl-track-frame.is-pre-fork .repl-side-labels .is-row-tpl-top,
 .repl-track-frame.is-pre-fork .repl-side-ends-left .is-row-tpl-top {
-  transform: translateY(81px);
+  transform: translateY(96px);
 }
 
 .repl-track-frame.is-pre-fork .repl-side-labels .is-row-tpl-bot,
 .repl-track-frame.is-pre-fork .repl-side-ends-left .is-row-tpl-bot {
-  transform: translateY(-81px);
+  transform: translateY(-96px);
 }
 
 .repl-track-frame.is-right-closed .repl-side-ends-right .is-row-lag,
 .repl-track-frame.is-right-closed .repl-side-ends-right .is-row-fork,
-.repl-track-frame.is-right-closed .repl-side-ends-right .is-row-lead {
+.repl-track-frame.is-right-closed .repl-side-ends-right .is-row-lead,
+.repl-track-frame.is-complete .repl-side-ends-right .is-row-fork {
   opacity: 0;
   pointer-events: none;
 }
 
 .repl-track-frame.is-right-closed .repl-side-ends-right .is-row-tpl-top {
-  transform: translateY(81px);
+  transform: translateY(96px);
 }
 
 .repl-track-frame.is-right-closed .repl-side-ends-right .is-row-tpl-bot {
-  transform: translateY(-81px);
+  transform: translateY(-96px);
 }
 
 .repl-fork-scroll {
   position: relative;
   flex: 1;
-  display: flex;
-  gap: 4px;
   overflow-x: auto;
-  padding: var(--repl-pad-y) 18px;
-  align-items: flex-start;
-  height: 302px;
-  perspective: 850px;
+  overflow-y: hidden;
+  padding: 0;
+  height: 330px;
 }
 
-.repl-parental-svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 302px;
-  pointer-events: none;
-  z-index: 1;
-  overflow: visible;
-}
-
-.repl-origin-dock {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 262px;
-  margin-right: 2px;
-  position: relative;
-  z-index: 3;
-}
-
-.repl-origin-dock:not(.is-active-hel) {
-  display: none;
-}
-
-.repl-col {
-  display: grid;
-  grid-template-rows: 42px 62px 54px 62px 42px;
-  align-items: center;
-  justify-items: center;
-  width: 30px;
-  height: 262px;
-  flex: 0 0 30px;
-  position: relative;
-  z-index: 2;
-  transform-style: preserve-3d;
-}
-
-.repl-col .nt-shape {
-  width: 28px;
-  height: 29px;
-  font-size: 0.79rem;
-}
-
-/* Ligações Fosfodiéster Filhas + Esferas de Fosfato (parentais desenhadas pelo SVG spline contínuo) */
-.repl-backbone {
-  position: relative;
-  width: 34px;
-  height: 4px;
-  margin: 2px -2px;
-  border-radius: 1px;
-  transition: opacity 0.25s ease, background 0.25s ease, width 0.22s ease, margin 0.22s ease;
-}
-
-.repl-backbone.is-leading {
-  background: var(--accent);
-}
-
-.repl-backbone.is-lagging {
-  background: var(--base-t);
-}
-
-.repl-col.is-lag-nick-left:not(.is-ligated) .repl-backbone.is-lagging {
-  width: 25px;
-  margin-left: 7px;
-  border-left: 2.5px solid var(--danger);
-}
-
-.repl-col.is-primer .repl-backbone.is-lagging {
-  background: var(--base-u);
-}
-
-.repl-col.is-lag-waiting .repl-backbone.is-lagging {
-  opacity: 0.14;
-}
-
-.repl-p-dot {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 1.8px solid currentColor;
-  z-index: 2;
-}
-
-.repl-col:first-of-type .repl-p-dot {
-  left: 50%;
-}
-
-.repl-backbone.is-leading .repl-p-dot {
-  color: var(--accent);
-}
-
-.repl-backbone.is-lagging .repl-p-dot {
-  color: var(--base-t);
-}
-
-.repl-col.is-primer .repl-backbone.is-lagging .repl-p-dot {
-  color: var(--base-u);
-}
-
-.repl-col.is-lag-nick-left:not(.is-ligated) .repl-backbone.is-lagging .repl-p-dot {
-  left: 100%;
-}
-
-.repl-pol-badge {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.57rem;
-  font-weight: 700;
-  white-space: nowrap;
-  pointer-events: none;
-  line-height: 1;
-  z-index: 5;
-}
-
-.repl-backbone.is-leading .repl-pol-badge {
-  bottom: calc(100% + 5px);
-  color: var(--accent);
-}
-
-.repl-backbone.is-lagging .repl-pol-badge {
-  top: calc(100% + 9px);
-  color: var(--base-t);
-}
-
-.repl-pol-badge.is-enzyme-pill {
-  padding: 2px 5px;
-  border-radius: 999px;
-  color: #fff !important;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-  animation: aaPopIn 0.22s ease;
-}
-
-body.dark-theme .repl-pol-badge.is-enzyme-pill,
-body.dark-theme .ribo-trna-cargo,
-body.dark-theme #quiz-streak-badge {
-  color: #0d1117 !important;
-}
-
-.repl-pol-badge.is-lead-enz {
-  background: var(--accent);
-}
-
-.repl-pol-badge.is-primer-enz {
-  background: var(--base-u);
-}
-
-body.dark-theme .repl-pol-badge.is-primer-enz {
-  color: #fff !important;
-}
-
-.repl-pol-badge.is-lag-enz {
-  background: var(--base-t);
-}
-
-.repl-pol-badge.is-lag-enz.is-lane-2 {
-  top: calc(100% + 22px);
-}
-
-.repl-pol-badge.is-pol1-enz {
-  background: var(--success);
-  left: 34%;
-}
-
-.repl-pol-badge.is-primer-lbl {
-  color: var(--base-u) !important;
-}
-
-/* Selo SVG Covalente da DNA Ligase exatamente sobre a junção entre blocos de Okazaki */
-.repl-ligase-svg {
-  position: absolute;
-  bottom: -6px;
-  left: -13px;
-  width: 22px;
-  height: 16px;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 6;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.repl-col.is-ligated .repl-ligase-svg {
-  opacity: 1;
-}
-
-.repl-col.is-just-ligated .repl-ligase-svg {
-  transform: scale(1.22);
-}
-
-/* Forma em Y contínua da forquilha (tangent slope +16deg topo / -16deg base -> fechado +-81px) */
-.repl-tpl-top,
-.repl-tpl-bot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 2;
-}
-
-.repl-tpl-top {
-  align-self: end;
-  margin-bottom: 1px;
-}
-
-.repl-tpl-bot {
-  align-self: start;
-  margin-top: 1px;
-}
-
-.repl-col:not(.is-open):not(.is-fork) .nt-shape.is-parental {
-  opacity: 0;
-  transform: scale(0.32);
-  pointer-events: none;
-}
-
-.repl-col:not(.is-open):not(.is-fork) .repl-tpl-top {
-  transform: translateY(81px);
-}
-
-.repl-col:not(.is-open):not(.is-fork) .repl-tpl-bot {
-  transform: translateY(-81px);
-}
-
-.repl-col.is-fork .repl-tpl-top {
-  transform: translateY(43px) rotate(16deg);
-}
-
-.repl-col.is-fork .repl-tpl-bot {
-  transform: translateY(-43px) rotate(-16deg);
-}
-
-.repl-daughter-lag,
-.repl-daughter-lead {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.repl-col:not(.is-open) .repl-daughter-lag,
-.repl-col:not(.is-open) .repl-daughter-lead {
-  opacity: 0;
-  transform: scaleY(0.2);
-  pointer-events: none;
-}
-
-.repl-col.is-lag-waiting .repl-hb-lag {
-  opacity: 0.14;
-}
-
-.repl-col.is-lag-waiting .repl-daughter-lag .nt-shape.repl-nt-wait {
-  opacity: 0.28;
-  border-color: var(--base-t);
-}
-
-.repl-col.is-pol3-tip .repl-daughter-lead .nt-shape {
-  box-shadow: 0 0 0 2px var(--accent);
-}
-
-.nt-shape.is-primer-nt {
-  box-shadow: inset 0 0 0 2px var(--surface);
-}
-
-.nt-shape.is-pol1-repaired {
-  box-shadow: 0 0 0 2px var(--success);
-}
-
-.nt-shape.repl-nt-wait {
-  background: var(--surface-alt);
-  color: var(--muted);
-  border: 1px dashed var(--border);
-}
-
-.repl-hb-lag,
-.repl-hb-lead {
-  width: 100%;
-  height: 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.repl-fork-mid {
-  width: 100%;
-  height: 54px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  position: relative;
-  z-index: 3;
-}
-
-.repl-enz-svg {
+.repl-scene-svg {
   display: block;
-}
-
-.is-helicase-svg {
-  width: 28px;
-  height: 22px;
-  animation: aaPopIn 0.25s ease;
+  height: 330px;
+  min-width: 100%;
+  user-select: none;
 }
 
 .repl-svg-enz-hit {
   pointer-events: auto;
   cursor: pointer;
+}
+
+.repl-svg-enz-hit:hover,
+.repl-svg-enz-hit:focus-visible {
+  filter: drop-shadow(0 0 4px var(--base-u));
+}
+
+body.dark-theme .ribo-trna-cargo,
+body.dark-theme #quiz-streak-badge {
+  color: #0d1117 !important;
 }
 
 .hbond-dots.is-dim-hb {
