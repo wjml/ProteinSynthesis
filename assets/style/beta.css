@@ -33,6 +33,8 @@
   --supercoil-soft: rgba(234, 88, 12, 0.12);
   --tpl-top: #475569;
   --tpl-bot: #64748b;
+  --pol-lead: #1d4ed8;
+  --pol-lag: #be185d;
   --on-accent: #ffffff;
   --repl-pad-y: 26px;
 }
@@ -63,6 +65,8 @@ body.dark-theme {
   --supercoil-soft: rgba(251, 146, 60, 0.14);
   --tpl-top: #94a3b8;
   --tpl-bot: #cbd5e1;
+  --pol-lead: #38bdf8;
+  --pol-lag: #f472b6;
   --on-accent: #0d1117;
 }
 
