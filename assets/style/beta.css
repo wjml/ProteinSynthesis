@@ -30,11 +30,21 @@
   --success: #16a34a;
   --success-soft: #f0fdf4;
   --supercoil: #ea580c;
-  --supercoil-soft: rgba(234, 88, 12, 0.12);
+  --supercoil-soft: rgba(234, 88, 12, 0.14);
   --tpl-top: #475569;
   --tpl-bot: #64748b;
-  --pol-lead: #1d4ed8;
-  --pol-lag: #be185d;
+  --strand-lead: #0284c7;
+  --strand-lag: #db2777;
+  --enz-hel: #9f1239;
+  --enz-hel-soft: rgba(159, 18, 57, 0.13);
+  --enz-topo: #4338ca;
+  --enz-topo-soft: rgba(67, 56, 202, 0.14);
+  --enz-ssb: #78716c;
+  --enz-primase: #0f766e;
+  --enz-fix: #65a30d;
+  --enz-lig: #ca8a04;
+  --pol-lead: #1e293b;
+  --pol-lag: #334155;
   --on-accent: #ffffff;
   --repl-pad-y: 26px;
 }
@@ -62,11 +72,21 @@ body.dark-theme {
   --success: #3fb950;
   --success-soft: rgba(63, 185, 80, 0.14);
   --supercoil: #fb923c;
-  --supercoil-soft: rgba(251, 146, 60, 0.14);
+  --supercoil-soft: rgba(251, 146, 60, 0.16);
   --tpl-top: #94a3b8;
   --tpl-bot: #cbd5e1;
-  --pol-lead: #38bdf8;
-  --pol-lag: #f472b6;
+  --strand-lead: #22d3ee;
+  --strand-lag: #f472b6;
+  --enz-hel: #fb7185;
+  --enz-hel-soft: rgba(251, 113, 133, 0.16);
+  --enz-topo: #818cf8;
+  --enz-topo-soft: rgba(129, 140, 248, 0.18);
+  --enz-ssb: #a8a29e;
+  --enz-primase: #2dd4bf;
+  --enz-fix: #a3e635;
+  --enz-lig: #facc15;
+  --pol-lead: #e2e8f0;
+  --pol-lag: #cbd5e1;
   --on-accent: #0d1117;
 }
 
@@ -2180,18 +2200,18 @@ body.dark-theme .ribo-codon-pill.is-current {
 }
 
 .repl-leg-pill.is-lead {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-color: color-mix(in srgb, var(--strand-lead) 45%, transparent);
+  background: color-mix(in srgb, var(--strand-lead) 12%, transparent);
+  color: var(--strand-lead);
 }
 
 .repl-leg-pill.is-lead .repl-swatch {
-  background: var(--accent);
+  background: var(--strand-lead);
 }
 
 .repl-leg-pill.is-primer {
-  border-color: rgba(126, 34, 206, 0.45);
-  background: rgba(126, 34, 206, 0.12);
+  border-color: color-mix(in srgb, var(--base-u) 45%, transparent);
+  background: color-mix(in srgb, var(--base-u) 12%, transparent);
   color: var(--base-u);
 }
 
@@ -2200,13 +2220,13 @@ body.dark-theme .ribo-codon-pill.is-current {
 }
 
 .repl-leg-pill.is-lag {
-  border-color: rgba(194, 120, 3, 0.45);
-  background: rgba(194, 120, 3, 0.12);
-  color: var(--base-t);
+  border-color: color-mix(in srgb, var(--strand-lag) 45%, transparent);
+  background: color-mix(in srgb, var(--strand-lag) 12%, transparent);
+  color: var(--strand-lag);
 }
 
 .repl-leg-pill.is-lag .repl-swatch {
-  background: var(--base-t);
+  background: var(--strand-lag);
 }
 
 .repl-head-tools {
@@ -2251,15 +2271,15 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
 }
 
 .repl-leg-pill.is-helicase {
-  border-color: rgba(220, 38, 38, 0.35);
-  background: var(--danger-soft);
-  color: var(--danger);
+  border-color: color-mix(in srgb, var(--enz-hel) 40%, transparent);
+  background: var(--enz-hel-soft);
+  color: var(--enz-hel);
 }
 
 .repl-leg-pill.is-topo {
-  border-color: rgba(126, 34, 206, 0.42);
-  background: rgba(126, 34, 206, 0.11);
-  color: var(--base-u);
+  border-color: color-mix(in srgb, var(--enz-topo) 42%, transparent);
+  background: var(--enz-topo-soft);
+  color: var(--enz-topo);
 }
 
 .repl-leg-pill.is-supercoil {
@@ -2279,22 +2299,22 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
 }
 
 .repl-leg-pill.is-ssb {
-  border-color: rgba(194, 120, 3, 0.45);
+  border-color: color-mix(in srgb, var(--enz-ssb) 45%, transparent);
   background: var(--surface);
-  color: var(--base-t);
+  color: var(--enz-ssb);
 }
 
 .repl-swatch.is-ssb-sw {
   height: 10px;
   border-radius: 999px;
-  border: 1.5px dashed var(--base-t);
+  border: 1.5px dashed var(--enz-ssb);
   background: var(--surface-alt);
 }
 
 .repl-leg-pill.is-lig {
-  border-color: rgba(22, 163, 74, 0.4);
-  background: var(--success-soft);
-  color: var(--success);
+  border-color: color-mix(in srgb, var(--enz-lig) 45%, transparent);
+  background: color-mix(in srgb, var(--enz-lig) 12%, transparent);
+  color: var(--enz-lig);
 }
 
 .leg-ico {
@@ -2354,15 +2374,15 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
 }
 
 .repl-lbl-lag {
-  color: var(--base-t);
+  color: var(--strand-lag);
 }
 
 .repl-lbl-lead {
-  color: var(--accent);
+  color: var(--strand-lead);
 }
 
 .repl-lbl-fork {
-  color: var(--danger);
+  color: var(--enz-hel);
 }
 
 .repl-side-ends-left,
@@ -2387,15 +2407,15 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
 }
 
 .repl-end-lag {
-  color: var(--base-t);
+  color: var(--strand-lag);
 }
 
 .repl-end-lead {
-  color: var(--accent);
+  color: var(--strand-lead);
 }
 
 .repl-end-fork {
-  color: var(--danger);
+  color: var(--enz-hel);
 }
 
 .repl-side-labels>*,
