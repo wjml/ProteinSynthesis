@@ -1339,9 +1339,14 @@ export function initReplicationController({ getDna, onLoadDemo }) {
           topCallouts.push({ x: lagCx, text: o.polLag, bg: 'var(--pol-lag)', fg: 'var(--on-accent)' });
         }
 
-        // Rótulo 5' RNA do primer inicial da Fita Líder
+        // Rótulo 5' RNA do primer inicial da Fita Líder e maturação explícita por Pol I / FEN1 quando o bloco inicial fecha
         if (i === 0 && isLeadPrimer) {
           botCallouts.push({ x: cx, text: "5' RNA", bg: 'var(--surface)', stroke: 'var(--base-u)', fg: 'var(--base-u)' });
+        } else if (i === 0 && mode === 'forking' && openCount === okLen) {
+          enzFrontLayer.push(
+            `<rect x="${cx - 11}" y="236" width="22" height="27" rx="5" fill="rgba(22,163,74,0.18)" stroke="var(--success)" stroke-width="1.7"/>`
+          );
+          botCallouts.push({ x: cx, text: o.primerFix, bg: 'var(--success)', fg: 'var(--on-accent)' });
         }
       }
 
@@ -1402,6 +1407,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         `<line x1="${topoX.toFixed(1)}" y1="${yMid - 50}" x2="${topoX.toFixed(1)}" y2="${yMid - 64}" stroke="var(--base-u)" stroke-width="1.5" stroke-dasharray="2.5 2"/>`,
         `<rect x="${(topoX - 30).toFixed(1)}" y="${yMid - 81}" width="60" height="17" rx="8.5" fill="var(--base-u)"/>`,
         `<text x="${topoX.toFixed(1)}" y="${yMid - 69.5}" text-anchor="middle" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="#fff">${o.topo}</text>`,
+        `<text x="${topoX.toFixed(1)}" y="${yMid + 60}" text-anchor="middle" font-size="7.1" font-weight="700" font-family="var(--font-mono)" fill="var(--base-u)">−↻ alívio</text>`,
         `</g>`
       );
     }
@@ -1635,7 +1641,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     scrollForkToFocus();
     const o = getOrg();
     if (statusEl) {
-      statusEl.textContent = `${o.label} — Iniciação (0/${repl.dna.length} pb, 1 forquilha da bolha bidirecional): ${o.initDesc}; ${o.topoFull} previne superenrolamento positivo (Espaço / →).`;
+      statusEl.textContent = `${o.label} — Iniciação pré-abertura (0/${repl.dna.length} pb): ${o.initDesc} na origem (ao iniciar a abertura, ${o.topoFull} alivia a torção positiva — Espaço / →).`;
     }
   };
 
