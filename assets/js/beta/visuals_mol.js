@@ -489,6 +489,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   const emptyBox = document.getElementById('repl-empty-box');
   const demoBtn = document.getElementById('repl-load-demo-btn');
   const stage = document.getElementById('repl-stage');
+  const trackFrame = document.getElementById('repl-track-frame');
   const forkTrack = document.getElementById('repl-fork-scroll');
   const statusEl = document.getElementById('repl-status');
   const hudPosEl = document.getElementById('repl-hud-pos');
@@ -500,7 +501,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   const speedSel = document.getElementById('repl-speed');
   const closeBtn = document.getElementById('repl-close-btn');
 
-  const repl = { dna: '', comp: '', idx: 0, playing: false, timers: [], cols: [], originDock: null };
+  const repl = { dna: '', comp: '', idx: 0, playing: false, timers: [], cols: [], originDock: null, parentalSvg: null };
 
   const clearTimers = () => {
     repl.timers.forEach(clearTimeout);
@@ -553,12 +554,74 @@ export function initReplicationController({ getDna, onLoadDemo }) {
 
   const OKAZAKI_LEN = 4;
 
+  const buildSmoothSplinePath = (pts) => {
+    if (!pts.length) return '';
+    let d = `M ${pts[0].x - 13} ${pts[0].y} L ${pts[0].x} ${pts[0].y}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      const dx = (b.x - a.x) * 0.48;
+      d += ` C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
+    }
+    const last = pts[pts.length - 1];
+    d += ` L ${last.x + 13} ${last.y}`;
+    return d;
+  };
+
+  const renderParentalSpline = (n, openCount, forkIdx, pos) => {
+    const svg = repl.parentalSvg;
+    if (!svg || n <= 0) return;
+    const dockOffset = pos === 0 ? 38 : 0;
+    const pitch = 34; // col 30px + gap 4px
+    const startX = 18 + dockOffset + 15;
+    const totalW = startX + (n - 1) * pitch + 32;
+    svg.setAttribute('width', String(totalW));
+    svg.setAttribute('viewBox', `0 0 ${totalW} 302`);
+
+    const topPts = [];
+    const botPts = [];
+    for (let i = 0; i < n; i++) {
+      const x = startX + i * pitch;
+      const isOpen = i < openCount;
+      const isFork = i === forkIdx;
+      topPts.push({ x, y: isOpen ? 27 : (isFork ? 70 : 108) });
+      botPts.push({ x, y: isOpen ? 275 : (isFork ? 232 : 194) });
+    }
+
+    const dTop = buildSmoothSplinePath(topPts);
+    const dBot = buildSmoothSplinePath(botPts);
+    const dotsMarkup = [];
+    for (let i = 0; i < n - 1; i++) {
+      const mx = (topPts[i].x + topPts[i + 1].x) / 2;
+      const myTop = (topPts[i].y + topPts[i + 1].y) / 2;
+      const myBot = (botPts[i].y + botPts[i + 1].y) / 2;
+      dotsMarkup.push(
+        `<circle cx="${mx}" cy="${myTop}" r="3.4" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.8"/>`,
+        `<circle cx="${mx}" cy="${myBot}" r="3.4" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.8"/>`
+      );
+    }
+
+    svg.innerHTML =
+      `<path d="${dTop}" fill="none" stroke="var(--muted)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>` +
+      `<path d="${dBot}" fill="none" stroke="var(--muted)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>` +
+      dotsMarkup.join('');
+  };
+
   // DOM persistente: cria os nós 1 única vez preservando geometria Purina/Pirimidina, Fosfodiéster contínuo e Pontes H centradas
   const buildForkDom = () => {
     if (!forkTrack) return;
     forkTrack.textContent = '';
     repl.cols = [];
     const n = repl.dna.length;
+
+    // SVG contínuo das fitas parentais (sem desconexão na curva em Y da forquilha)
+    const parentalSvg = document.createElementNS(SVG_NS, 'svg');
+    parentalSvg.id = 'repl-parental-svg';
+    parentalSvg.setAttribute('class', 'repl-parental-svg');
+    parentalSvg.setAttribute('height', '302');
+    parentalSvg.setAttribute('aria-hidden', 'true');
+    forkTrack.appendChild(parentalSvg);
+    repl.parentalSvg = parentalSvg;
 
     // Ancoragem da Helicase antes da 1ª base (Ori) para iniciar sem base pré-aberta no passo 0
     const originDock = document.createElement('div');
@@ -579,13 +642,10 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       const col = document.createElement('div');
       col.className = 'repl-col';
 
-      // 1. Molde Parental Superior (5'->3' + trilho fosfodiéster parental contínuo + esfera P)
+      // 1. Molde Parental Superior (5'->3', backbone desenhado pelo SVG contínuo)
       const tplTop = document.createElement('div');
       tplTop.className = 'repl-tpl-top';
-      const railTop = document.createElement('div');
-      railTop.className = 'repl-backbone is-parental';
-      railTop.innerHTML = '<span class="repl-p-dot"></span>';
-      tplTop.append(railTop, makeShape(topBase, 'nt-top', 'is-parental'));
+      tplTop.appendChild(makeShape(topBase, 'nt-top', 'is-parental'));
 
       // 2. Canal Filha Superior (Pontes H centradas + Nova Fita Tardia Okazaki 3'<-5' + trilho + Ligase)
       const lagWrap = document.createElement('div');
@@ -595,7 +655,6 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       const railLag = document.createElement('div');
       railLag.className = 'repl-backbone is-lagging';
       railLag.innerHTML = '<span class="repl-p-dot"></span><span class="repl-pol-badge" aria-hidden="true"></span>';
-      // Selo SVG covalente de DNA Ligase + anel da enzima na borda esquerda de blocos i % OKAZAKI_LEN === 0
       let ligBridge = null;
       if (isOkazakiStart) {
         ligBridge = makeMiniSvg(22, 16, 'repl-ligase-svg',
@@ -621,13 +680,10 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       const leadHb = makeHbondDots(hbCount, 'repl-hb-lead');
       leadWrap.append(railLead, leadEl, leadHb);
 
-      // 5. Molde Parental Inferior (3'->5' + trilho fosfodiéster parental contínuo + esfera P)
+      // 5. Molde Parental Inferior (3'->5', backbone desenhado pelo SVG contínuo)
       const tplBot = document.createElement('div');
       tplBot.className = 'repl-tpl-bot';
-      const railBot = document.createElement('div');
-      railBot.className = 'repl-backbone is-parental';
-      railBot.innerHTML = '<span class="repl-p-dot"></span>';
-      tplBot.append(makeShape(botBase, 'nt-bottom', 'is-parental'), railBot);
+      tplBot.appendChild(makeShape(botBase, 'nt-bottom', 'is-parental'));
 
       col.append(tplTop, lagWrap, midZone, leadWrap, tplBot);
       forkTrack.appendChild(col);
@@ -646,7 +702,11 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     const forkIdx = (pos >= 1 && pos <= n) ? (pos - 1) : -1;
     const topoIdx = forkIdx >= 0 ? (forkIdx + 2 < n ? forkIdx + 2 : -1) : (pos === 0 && n > 2 ? 2 : -1);
 
+    trackFrame?.classList.toggle('is-pre-fork', pos === 0);
+    trackFrame?.classList.toggle('is-pre-synth', pos <= 1);
+    trackFrame?.classList.toggle('is-right-closed', pos <= n);
     repl.originDock?.classList.toggle('is-active-hel', pos === 0);
+    renderParentalSpline(n, openCount, forkIdx, pos);
 
     repl.cols.forEach(({ col, lagWrap, lagEl, railLag, midZone, leadEl, railLead, topBase, botBase, hbCount, i }) => {
       const isOpen = i < openCount;

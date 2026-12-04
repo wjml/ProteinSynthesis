@@ -879,14 +879,17 @@ body.dark-theme .ribo-codon-pill.is-current { color: #0d1117; }
 .leg-ico { width: 18px; height: 13px; display: block; flex: 0 0 auto; }
 
 .repl-hud { display: flex; flex-wrap: wrap; gap: 8px; min-height: 26px; font-variant-numeric: tabular-nums; }
-.repl-track-frame { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-.repl-side-labels { display: flex; flex-direction: column; justify-content: space-between; padding: 20px 12px; background: var(--surface-alt); border-right: 1px solid var(--border); font-size: 0.72rem; font-weight: 700; color: var(--muted); flex: 0 0 150px; line-height: 1.2; }
+.repl-track-frame { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; align-items: stretch; }
+.repl-side-labels,
+.repl-side-ends-left,
+.repl-side-ends-right { display: grid; grid-template-rows: 42px 62px 54px 62px 42px; align-items: center; padding: 20px 10px; background: var(--surface-alt); font-size: 0.72rem; font-weight: 700; color: var(--muted); line-height: 1.2; }
+.repl-side-labels { flex: 0 0 150px; padding: 20px 12px; border-right: 1px solid var(--border); }
 .repl-side-labels small { display: block; font-size: 0.61rem; opacity: 0.85; font-weight: 500; margin-top: 1px; }
 .repl-lbl-tpl { color: var(--fg); }
 .repl-lbl-lag { color: var(--base-t); }
 .repl-lbl-lead { color: var(--accent); }
 .repl-lbl-fork { color: var(--danger); }
-.repl-side-ends-left, .repl-side-ends-right { display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 20px 6px; background: var(--surface); font-size: 0.71rem; font-weight: 700; flex: 0 0 42px; color: var(--muted); }
+.repl-side-ends-left, .repl-side-ends-right { justify-items: center; padding: 20px 6px; background: var(--surface); font-size: 0.71rem; flex: 0 0 42px; }
 .repl-side-ends-left { border-right: 1px solid var(--border); }
 .repl-side-ends-right { border-left: 1px solid var(--border); }
 .repl-end-tpl { color: var(--fg); }
@@ -894,17 +897,34 @@ body.dark-theme .ribo-codon-pill.is-current { color: #0d1117; }
 .repl-end-lead { color: var(--accent); }
 .repl-end-fork { color: var(--danger); }
 
-.repl-fork-scroll { flex: 1; display: flex; gap: 4px; overflow-x: auto; padding: 26px 18px 24px; align-items: center; min-height: 298px; perspective: 850px; }
-.repl-origin-dock { display: flex; align-items: center; justify-content: center; flex: 0 0 28px; width: 28px; height: 28px; margin-right: 2px; transition: opacity 0.25s ease, width 0.25s ease, margin 0.25s ease; }
-.repl-origin-dock.is-active-hel { opacity: 1; }
-.repl-origin-dock:not(.is-active-hel) { opacity: 0; width: 0; flex-basis: 0; margin: 0; overflow: hidden; pointer-events: none; }
+.repl-side-labels > *, .repl-side-ends-left > *, .repl-side-ends-right > * { transition: opacity 0.28s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); }
+.repl-track-frame.is-pre-fork .repl-side-labels .is-row-fork,
+.repl-track-frame.is-pre-fork .repl-side-ends-left .is-row-fork { opacity: 0; pointer-events: none; }
+.repl-track-frame.is-pre-synth .repl-side-labels .is-row-lag,
+.repl-track-frame.is-pre-synth .repl-side-labels .is-row-lead,
+.repl-track-frame.is-pre-synth .repl-side-ends-left .is-row-lag,
+.repl-track-frame.is-pre-synth .repl-side-ends-left .is-row-lead { opacity: 0; pointer-events: none; }
+.repl-track-frame.is-pre-fork .repl-side-labels .is-row-tpl-top,
+.repl-track-frame.is-pre-fork .repl-side-ends-left .is-row-tpl-top { transform: translateY(81px); }
+.repl-track-frame.is-pre-fork .repl-side-labels .is-row-tpl-bot,
+.repl-track-frame.is-pre-fork .repl-side-ends-left .is-row-tpl-bot { transform: translateY(-81px); }
 
-.repl-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 30px; flex: 0 0 30px; position: relative; transform-style: preserve-3d; }
+.repl-track-frame.is-right-closed .repl-side-ends-right .is-row-lag,
+.repl-track-frame.is-right-closed .repl-side-ends-right .is-row-fork,
+.repl-track-frame.is-right-closed .repl-side-ends-right .is-row-lead { opacity: 0; pointer-events: none; }
+.repl-track-frame.is-right-closed .repl-side-ends-right .is-row-tpl-top { transform: translateY(81px); }
+.repl-track-frame.is-right-closed .repl-side-ends-right .is-row-tpl-bot { transform: translateY(-81px); }
+
+.repl-fork-scroll { position: relative; flex: 1; display: flex; gap: 4px; overflow-x: auto; padding: 20px 18px; align-items: flex-start; height: 302px; perspective: 850px; }
+.repl-parental-svg { position: absolute; top: 0; left: 0; height: 302px; pointer-events: none; z-index: 1; overflow: visible; }
+.repl-origin-dock { display: flex; align-items: center; justify-content: center; flex: 0 0 32px; width: 32px; height: 262px; margin-right: 2px; position: relative; z-index: 3; }
+.repl-origin-dock:not(.is-active-hel) { display: none; }
+
+.repl-col { display: grid; grid-template-rows: 42px 62px 54px 62px 42px; align-items: center; justify-items: center; width: 30px; height: 262px; flex: 0 0 30px; position: relative; z-index: 2; transform-style: preserve-3d; }
 .repl-col .nt-shape { width: 28px; height: 29px; font-size: 0.79rem; }
 
-/* Ligações Fosfodiéster Contínuas + Esferas de Fosfato (junção 3'-O-P-O-5') */
-.repl-backbone { position: relative; width: 34px; height: 4px; margin: 3px -2px; border-radius: 1px; transition: opacity 0.25s ease, background 0.25s ease, width 0.22s ease, margin 0.22s ease; }
-.repl-backbone.is-parental { background: var(--muted); opacity: 0.9; }
+/* Ligações Fosfodiéster Filhas + Esferas de Fosfato (parentais desenhadas pelo SVG spline contínuo) */
+.repl-backbone { position: relative; width: 34px; height: 4px; margin: 2px -2px; border-radius: 1px; transition: opacity 0.25s ease, background 0.25s ease, width 0.22s ease, margin 0.22s ease; }
 .repl-backbone.is-leading { background: var(--accent); }
 .repl-backbone.is-lagging { background: var(--base-t); }
 .repl-col.is-lag-nick-left:not(.is-ligated) .repl-backbone.is-lagging { width: 25px; margin-left: 7px; border-left: 2.5px solid var(--danger); }
@@ -912,7 +932,6 @@ body.dark-theme .ribo-codon-pill.is-current { color: #0d1117; }
 .repl-col.is-lag-waiting .repl-backbone.is-lagging { opacity: 0.14; }
 .repl-p-dot { position: absolute; left: 0; top: 50%; transform: translate(-50%, -50%); width: 7px; height: 7px; border-radius: 50%; background: var(--surface); border: 1.8px solid currentColor; z-index: 2; }
 .repl-col:first-of-type .repl-p-dot { left: 50%; }
-.repl-backbone.is-parental .repl-p-dot { color: var(--muted); }
 .repl-backbone.is-leading .repl-p-dot { color: var(--accent); }
 .repl-backbone.is-lagging .repl-p-dot { color: var(--base-t); }
 .repl-col.is-primer .repl-backbone.is-lagging .repl-p-dot { color: var(--base-u); }
@@ -934,12 +953,14 @@ body.dark-theme .ribo-codon-pill.is-current { color: #0d1117; }
 .repl-col.is-ligated .repl-ligase-svg { opacity: 1; }
 .repl-col.is-just-ligated .repl-ligase-svg { transform: scale(1.22); }
 
-/* Forma em Y contínua da forquilha (fechado à direita -> vértice Helicase diagonal -> aberto à esquerda) */
+/* Forma em Y contínua da forquilha (tangent slope +16deg topo / -16deg base -> fechado +-81px) */
 .repl-tpl-top, .repl-tpl-bot { display: flex; flex-direction: column; align-items: center; position: relative; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1); z-index: 2; }
-.repl-col:not(.is-open):not(.is-fork) .repl-tpl-top { transform: translateY(61px); }
-.repl-col:not(.is-open):not(.is-fork) .repl-tpl-bot { transform: translateY(-61px); }
-.repl-col.is-fork .repl-tpl-top { transform: translateY(29px) rotate(-10deg); }
-.repl-col.is-fork .repl-tpl-bot { transform: translateY(-29px) rotate(10deg); }
+.repl-tpl-top { align-self: end; margin-bottom: 1px; }
+.repl-tpl-bot { align-self: start; margin-top: 1px; }
+.repl-col:not(.is-open):not(.is-fork) .repl-tpl-top { transform: translateY(81px); }
+.repl-col:not(.is-open):not(.is-fork) .repl-tpl-bot { transform: translateY(-81px); }
+.repl-col.is-fork .repl-tpl-top { transform: translateY(43px) rotate(16deg); }
+.repl-col.is-fork .repl-tpl-bot { transform: translateY(-43px) rotate(-16deg); }
 
 .repl-daughter-lag, .repl-daughter-lead { position: relative; display: flex; flex-direction: column; align-items: center; transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
 .repl-col:not(.is-open) .repl-daughter-lag,
@@ -952,7 +973,7 @@ body.dark-theme .ribo-codon-pill.is-current { color: #0d1117; }
 .nt-shape.repl-nt-wait { background: var(--surface-alt); color: var(--muted); border: 1px dashed var(--border); }
 
 .repl-hb-lag, .repl-hb-lead { width: 100%; height: 11px; display: flex; align-items: center; justify-content: center; }
-.repl-fork-mid { width: 100%; height: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; z-index: 3; }
+.repl-fork-mid { width: 100%; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; z-index: 3; }
 .repl-enz-svg { display: block; }
 .is-helicase-svg { width: 28px; height: 22px; animation: aaPopIn 0.25s ease; }
 .is-topo-svg { width: 26px; height: 18px; }
