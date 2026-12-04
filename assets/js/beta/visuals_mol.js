@@ -792,8 +792,8 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     const hw = 9.5 * (0.76 + 0.24 * Math.min(1, gap / 46));
     const center = (yTopC + yBotC) / 2;
     const hbHalf = Math.min(5.2, Math.max(2.6, gap * 0.16));
-    // Em abertura de forquilha (gap > 56), base mantém comprimento anatômico fixo e gira perpendicular à fita
-    const splitT = smoothstep(54, 78, gap);
+    // Em abertura de forquilha (gap > 64), base mantém comprimento anatômico fixo e gira perpendicular à fita
+    const splitT = smoothstep(64, 86, gap);
     const maxArm = 18.5;
     const pairedTipTop = isWaitBot ? (yTopC + sgn * Math.min(maxArm, gap * 0.40)) : (center - sgn * hbHalf);
     const pairedTipBot = center + sgn * hbHalf;
@@ -1902,7 +1902,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       return;
     }
     if (pos === 1) {
-      statusEl.textContent = `Abertura (base 1/${n}): ${o.helFull} rompe pontes de H (${o.key === 'euk' ? 'Cdc45 + GINS acoplam ao MCM formando CMG' : 'DnaA recruta DnaB'}); ${o.topoFull} relaxa torção positiva.`;
+      statusEl.textContent = `Abertura (base 1/${n}): ${o.helFull} rompe pontes de H (${o.key === 'euk' ? 'Cdc45 + GINS acoplam ao MCM formando CMG' : 'DnaA recruta DnaB'}); ${o.primase} inicia o primer 5' na Líder e ${o.topoFull} relaxa torção (+).`;
       return;
     }
     if (pos >= limits.maxPos) {
@@ -2010,7 +2010,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       return;
     }
     if (maybeAutoCheckpoint()) return;
-    const speed = Number(speedSel?.value || 420);
+    const speed = Number(speedSel?.value || 650);
     repl.timers.push(setTimeout(tickPlay, speed));
   };
 
