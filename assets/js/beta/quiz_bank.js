@@ -862,13 +862,22 @@ export function buildDynamicQuizItem(cat = 'all') {
       expText = 'A trinca ATT na fita molde transcreve para o códon de parada UAA no meio da cadeia.';
     } else {
       const pos = 4;
-      const alt = ['A', 'T', 'C', 'G'].find(b => b !== orig[pos] && trans(toRna(`${orig.slice(0, pos)}${b}${orig.slice(pos + 1)}`)).join() !== trans(toRna(orig)).join()) || 'G';
+      const origRes = trans(toRna(orig));
+      const alt = ['A', 'T', 'C', 'G'].find((b) => {
+        if (b === orig[pos]) return false;
+        const candRes = trans(toRna(`${orig.slice(0, pos)}${b}${orig.slice(pos + 1)}`));
+        return candRes.join() !== origRes.join() && !candRes.includes('STOP');
+      }) || 'G';
       mut = `${orig.slice(0, pos)}${alt}${orig.slice(pos + 1)}`;
-      const changedAa = trans(toRna(mut)).join('-') !== trans(toRna(orig)).join('-');
-      ansLabel = changedAa ? 'Missense (Sentido Trocado)' : 'Silenciosa (Sinônima)';
-      expText = changedAa
-        ? 'A substituição de base altera um códon, trocando o aminoácido codificado.'
-        : 'A substituição gera um códon sinônimo que preserva o mesmo aminoácido.';
+      const mutRes = trans(toRna(mut));
+      const isStop = mutRes.includes('STOP');
+      const changedAa = mutRes.join('-') !== origRes.join('-');
+      ansLabel = isStop ? 'Nonsense (Parada Prematura)' : (changedAa ? 'Missense (Sentido Trocado)' : 'Silenciosa (Sinônima)');
+      expText = isStop
+        ? 'A substituição gerou um códon de parada prematura (STOP), caracterizando mutação nonsense.'
+        : (changedAa
+          ? 'A substituição de base altera um códon sem gerar STOP, trocando o aminoácido codificado.'
+          : 'A substituição gera um códon sinônimo que preserva o mesmo aminoácido.');
     }
     const opts = shuffled(['Silenciosa (Sinônima)', 'Missense (Sentido Trocado)', 'Nonsense (Parada Prematura)', 'Frameshift (Deslocamento)']);
     return {

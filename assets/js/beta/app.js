@@ -31,6 +31,8 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
+let onLayerChangeCb = null;
+
 function setLayer(layer) {
   document.body.setAttribute('data-layer', layer);
   setPref('proteinSynthesis.betaLayer', layer);
@@ -41,6 +43,7 @@ function setLayer(layer) {
   });
   const guide = $('wb-layer-guide');
   if (guide) guide.textContent = LAYER_GUIDES[layer] || LAYER_GUIDES.intermediate;
+  onLayerChangeCb?.(layer);
 }
 
 function setMode(mode) {
@@ -638,7 +641,12 @@ async function renderSnapshots() {
     seq.textContent = `${snap.dna.slice(0, 9)}…`;
     btn.append(label, seq);
     btn.addEventListener('click', () => {
+      pushUndoSnapshot($('wb-dna-input').value);
+      state.customTitle = '';
+      state.wildDna = snap.dna;
+      state.selectedOrfFrame = null;
       $('wb-dna-input').value = snap.dna;
+      lastObservedDna = snap.dna;
       refreshWorkbench();
     });
     host.appendChild(btn);
@@ -760,6 +768,8 @@ async function init() {
       refList.querySelectorAll('.ref-item').forEach(el => el.classList.remove('active'));
       btn.classList.add('active');
       state.activeRef = d;
+      state.customTitle = '';
+      state.selectedOrfFrame = null;
       state.wildDna = d.wildDna;
       $('wb-dna-input').value = d.mutDna;
       lastObservedDna = d.mutDna;
@@ -870,6 +880,8 @@ async function init() {
     pushUndoSnapshot($('wb-dna-input').value);
     const dna = generateRandomCodingDna(6);
     state.activeRef = null;
+    state.customTitle = '';
+    state.selectedOrfFrame = null;
     state.wildDna = dna;
     $('wb-dna-input').value = dna;
     lastObservedDna = dna;
@@ -879,8 +891,11 @@ async function init() {
   const loadCodingDemo = () => {
     const dna = state.diseases[0]?.wildDna || generateRandomCodingDna(6);
     state.activeRef = state.diseases[0] || null;
+    state.customTitle = '';
+    state.selectedOrfFrame = null;
     state.wildDna = dna;
     $('wb-dna-input').value = dna;
+    lastObservedDna = dna;
     refreshWorkbench();
   };
 
@@ -908,8 +923,11 @@ async function init() {
   $('fasta-confirm-btn').addEventListener('click', async () => {
     const res = await analyzeDna($('fasta-textarea').value);
     state.activeRef = null;
+    state.customTitle = '';
+    state.selectedOrfFrame = null;
     state.wildDna = res.dna;
     $('wb-dna-input').value = res.dna;
+    lastObservedDna = res.dna;
     dialog.close();
     refreshWorkbench();
   });
@@ -944,18 +962,7 @@ async function init() {
     a.click();
   });
 
-  // Avaliação & Docente
-  document.querySelectorAll('.eval-opt-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const ok = btn.dataset.correct === 'true';
-      btn.classList.add(ok ? 'is-right' : 'is-wrong');
-      const fb = $('eval-feedback');
-      fb.hidden = false;
-      fb.textContent = ok
-        ? 'Correto! GAG → GUG troca Ácido Glutâmico (polar ácido) por Valina (apolar), caracterizando missense não-conservativa.'
-        : 'Incorreto. Observe que houve troca de aminoácido com mudança de classe química (ácido → apolar).';
-    });
-  });
+  // Avaliação & Docente (opções dinâmicas renderizadas por renderQuiz)
   $('docente-generate-btn').addEventListener('click', generateDocenteList);
   $('docente-print-btn').addEventListener('click', () => window.print());
   $('docente-export-md').addEventListener('click', exportMarkdownReport);
@@ -1208,11 +1215,18 @@ async function init() {
   // Genética Populacional (Hardy-Weinberg por p ou q², barras Obs vs Esp, Deriva + Seleção)
   const renderHw = () => {
     const mode = $('hw-input-mode')?.value || 'p';
-    const obsAA = Number($('hw-aa-dom')?.value || 70);
-    const obsAa = Number($('hw-aa-het')?.value || 95);
+    const isBasic = document.body.getAttribute('data-layer') === 'basic';
+    const obsAAInput = Number($('hw-aa-dom')?.value || 70);
+    const obsAaInput = Number($('hw-aa-het')?.value || 95);
     const obsaa = Number($('hw-aa-rec')?.value || 35);
-    const n = mode === 'q2' ? Math.max(1, obsAA + obsAa + obsaa) : Number($('hw-n')?.value || 200);
+    const totalSlider = Number($('hw-n')?.value || 200);
+    const n = mode === 'q2'
+      ? (isBasic ? Math.max(obsaa + 1, totalSlider) : Math.max(1, obsAAInput + obsAaInput + obsaa))
+      : totalSlider;
     const p = mode === 'q2' ? Math.max(0, 1 - Math.sqrt(Math.max(0, obsaa / n))) : Number($('hw-p')?.value || 0.6);
+    const q = 1 - p;
+    const obsAA = isBasic && mode === 'q2' ? Math.round(p * p * n) : obsAAInput;
+    const obsAa = isBasic && mode === 'q2' ? Math.max(0, n - obsAA - obsaa) : obsAaInput;
     if ($('hw-p') && mode === 'q2') $('hw-p').value = p.toFixed(3);
     const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa);
     const box = $('hw-results');
@@ -1668,11 +1682,13 @@ async function init() {
     const spliced = Boolean($('atlas-splicing-toggle')?.checked);
     const skipExon2 = spliced && Boolean($('atlas-splicing-alt')?.checked);
     state.activeRef = null;
+    state.selectedOrfFrame = null;
     state.customTitle = skipExon2 ? 'Isoforma Splicing Alternativo (ΔÉxon 2)' : 'RNAm Maduro (Éxons 1–3)';
     // DNA molde 3'->5' correspondente aos éxons AUG GUG (CAC CUG) GAG UAA
     const dna = skipExon2 ? 'TACCACCTCATT' : 'TACCACGTGGACCTCATT';
     state.wildDna = 'TACCACGTGGACCTCATT';
     $('wb-dna-input').value = dna;
+    lastObservedDna = dna;
     setMode('workbench');
     document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
     refreshWorkbench();
@@ -1682,9 +1698,13 @@ async function init() {
   const sendCodonToBench = (codon) => {
     const rnaToDna = { A: 'T', U: 'A', C: 'G', G: 'C' };
     const dnaTrip = codon.split('').map(x => rnaToDna[x]).join('');
+    const dna = codon === 'AUG' ? 'TACAAAGGG' : `TAC${dnaTrip}`;
     state.activeRef = null;
+    state.selectedOrfFrame = null;
     state.customTitle = `Códon ${codon} (${CODON_64[codon] || ''})`;
-    $('wb-dna-input').value = codon === 'AUG' ? 'TACAAAGGG' : `TAC${dnaTrip}`;
+    state.wildDna = dna;
+    $('wb-dna-input').value = dna;
+    lastObservedDna = dna;
     setMode('workbench');
     document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
     refreshWorkbench();
@@ -1858,12 +1878,21 @@ async function init() {
     });
     optsHost.dataset.answered = '0';
   };
-  $('beta-quiz-mode')?.addEventListener('change', () => { quizLives = 3; quizScore = 0; quizTotal = 0; quizIdx = 0; $('quiz-score-badge').textContent = 'Acertos: 0 / 0'; rebuildStaticDeck(); renderQuiz(); });
+  const resetQuizCounters = () => {
+    quizLives = 3;
+    quizScore = 0;
+    quizTotal = 0;
+    quizStreak = 0;
+    $('quiz-score-badge').textContent = 'Acertos: 0 / 0';
+    const sb = $('quiz-streak-badge');
+    if (sb) { sb.hidden = true; sb.textContent = 'Sequência: 0'; }
+  };
+  $('beta-quiz-mode')?.addEventListener('change', () => { resetQuizCounters(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
   $('beta-quiz-cat')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
   $('beta-quiz-diff')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
   $('beta-quiz-next')?.addEventListener('click', () => {
     if ($('beta-quiz-mode')?.value === 'survival' && quizLives <= 0) {
-      quizLives = 3; quizScore = 0; quizTotal = 0; $('quiz-score-badge').textContent = 'Acertos: 0 / 0';
+      resetQuizCounters();
     }
     quizIdx++;
     if (staticDeck.length && quizIdx % staticDeck.length === 0) rebuildStaticDeck();
@@ -1940,6 +1969,11 @@ async function init() {
       opt?.click();
     }
   });
+
+  onLayerChangeCb = () => {
+    refreshWorkbench();
+    renderPedigree();
+  };
 }
 
 document.addEventListener('DOMContentLoaded', init);

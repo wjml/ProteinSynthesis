@@ -197,10 +197,10 @@ export function renderCrisprMap(host, dna, target) {
   const totalLen = Math.max(1, dna.length);
   const mapX = (pos) => 24 + (pos / totalLen) * 592;
 
-  // Barra da fita completa de DNA
+  // Barra da fita completa de DNA (fita não-alvo 5'→3' com Protospacer + PAM NGG à direita)
   svg.appendChild(elSvg('rect', { x: 24, y: 42, width: 592, height: 16, rx: 4, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
-  svg.appendChild(elSvg('text', { x: 14, y: 54, 'text-anchor': 'end', 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)', 'font-weight': 700 }, "3'"));
-  svg.appendChild(elSvg('text', { x: 622, y: 54, 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)', 'font-weight': 700 }, "5'"));
+  svg.appendChild(elSvg('text', { x: 14, y: 54, 'text-anchor': 'end', 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)', 'font-weight': 700 }, "5'"));
+  svg.appendChild(elSvg('text', { x: 622, y: 54, 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)', 'font-weight': 700 }, "3'"));
 
   // Protospacer (20 nt)
   const px1 = mapX(protoStart);

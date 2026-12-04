@@ -105,6 +105,40 @@ export const CODONS = {
   GGG: { aa: 'G', abbr: 'GLY', name: 'Glicina', type: 'Apolar', mw: 75.07, kd: -0.4 }
 };
 
+const PKA_RESIDUE = {
+  N: 9.69, C: 2.34,
+  D: 3.65, E: 4.25, Y: 10.07, CY: 8.18,
+  H: 6.00, K: 10.53, R: 12.48
+};
+
+function computeProteinCharge(protein, pH) {
+  if (!protein.length) return 0;
+  const counts = { D: 0, E: 0, C: 0, Y: 0, H: 0, K: 0, R: 0 };
+  protein.forEach((r) => {
+    if (Object.prototype.hasOwnProperty.call(counts, r.aa)) counts[r.aa]++;
+  });
+  let q = 1 / (1 + 10 ** (pH - PKA_RESIDUE.N)) - 1 / (1 + 10 ** (PKA_RESIDUE.C - pH));
+  [['D', PKA_RESIDUE.D], ['E', PKA_RESIDUE.E], ['C', PKA_RESIDUE.CY], ['Y', PKA_RESIDUE.Y]].forEach(([aa, pka]) => {
+    if (counts[aa]) q -= counts[aa] / (1 + 10 ** (pka - pH));
+  });
+  [['H', PKA_RESIDUE.H], ['K', PKA_RESIDUE.K], ['R', PKA_RESIDUE.R]].forEach(([aa, pka]) => {
+    if (counts[aa]) q += counts[aa] / (1 + 10 ** (pH - pka));
+  });
+  return q;
+}
+
+function estimateIsoelectricPoint(protein) {
+  if (!protein.length) return 7.0;
+  let lo = 0;
+  let hi = 14;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (computeProteinCharge(protein, mid) > 0) lo = mid;
+    else hi = mid;
+  }
+  return Number(((lo + hi) / 2).toFixed(2));
+}
+
 function analyzeLocal(rawInput) {
   const dna = String(rawInput).toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
   const compMap = { A: 'T', T: 'A', C: 'G', G: 'C' };
@@ -162,6 +196,9 @@ function analyzeLocal(rawInput) {
   scanOrfs(mrna, "Fita Molde (3'→5')", '+', false);
   scanOrfs(revMrna, "Fita Reversa (5'→3' ←)", '-', true);
 
+  const netCharge74 = protein.length ? Number(computeProteinCharge(protein, 7.4).toFixed(2)) : 0;
+  const pI = protein.length ? estimateIsoelectricPoint(protein) : 7.0;
+
   return {
     header: 'Análise Local (Offline)',
     dna,
@@ -175,8 +212,8 @@ function analyzeLocal(rawInput) {
       lengthAa: protein.length,
       mwDa,
       mwKda: Number((mwDa / 1000).toFixed(2)),
-      pI: 6.8,
-      netCharge74: 0,
+      pI,
+      netCharge74,
       gravy,
       hydropathyProfile: protein.map(r => ({ pos: r.position, abbr: r.abbr, kd: r.kd }))
     },
