@@ -1223,10 +1223,16 @@
   <dialog id="replication-dialog" class="beta-dialog beta-dialog-xl">
     <div class="dlg-head">
       <div>
-        <div class="card-kicker">Topoisomerase · Helicase · SSB · Primase · DNA Pol III &amp; I · DNA Ligase</div>
+        <div class="card-kicker" id="repl-kicker">DNA Girase (Topo II) · DnaB Helicase · SSB · DnaG Primase · Pol III &amp; I · DNA Ligase</div>
         <h3 style="margin:0;"><i class="fas fa-clone"></i> Replicação Semiconservativa</h3>
       </div>
-      <button type="button" class="beta-btn-mini" id="repl-close-btn" aria-label="Fechar">✕</button>
+      <div class="repl-head-tools">
+        <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da replicação">
+          <button type="button" class="beta-btn-mini active" id="repl-org-prok" data-org="prok">Procarioto (E. coli)</button>
+          <button type="button" class="beta-btn-mini" id="repl-org-euk" data-org="euk">Eucarioto (Humana)</button>
+        </div>
+        <button type="button" class="beta-btn-mini" id="repl-close-btn" aria-label="Fechar">✕</button>
+      </div>
     </div>
 
     <div id="repl-empty-box" class="crispr-result-box" hidden>
@@ -1240,13 +1246,14 @@
     <div id="repl-stage" class="repl-stage">
       <div class="repl-legend mono" aria-label="Legenda visual das enzimas e fitas">
         <span class="repl-leg-pill is-tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (fosfodiéster contínuo)</span>
-        <span class="repl-leg-pill is-helicase"><svg class="leg-ico" viewBox="0 0 18 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 17,7 14,13 6,13" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.6"/></svg> Helicase</span>
-        <span class="repl-leg-pill is-topo"><svg class="leg-ico" viewBox="0 0 16 14" aria-hidden="true"><circle cx="8" cy="7" r="5" fill="none" stroke="var(--base-a)" stroke-width="2" stroke-dasharray="6 3"/></svg> Topoisomerase</span>
-        <span class="repl-leg-pill is-ssb"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> SSB (ssDNA)</span>
-        <span class="repl-leg-pill is-lead"><i class="repl-swatch" aria-hidden="true"></i> Fita Líder Contínua (Pol III ▶)</span>
-        <span class="repl-leg-pill is-primer"><i class="repl-swatch" aria-hidden="true"></i> Primer RNA (Primase)</span>
-        <span class="repl-leg-pill is-lag"><i class="repl-swatch" aria-hidden="true"></i> Okazaki (Pol III ◀)</span>
-        <span class="repl-leg-pill is-lig"><svg class="leg-ico" viewBox="0 0 20 12" aria-hidden="true"><line x1="1" y1="6" x2="19" y2="6" stroke="var(--success)" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="6" r="3.5" fill="var(--success)"/></svg> Pol I (reparo) + Ligase</span>
+        <span class="repl-leg-pill is-helicase"><svg class="leg-ico" viewBox="0 0 18 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 17,7 14,13 6,13" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.6"/></svg> <span id="repl-leg-hel">Helicase DnaB</span></span>
+        <span class="repl-leg-pill is-topo"><svg class="leg-ico" viewBox="0 0 16 14" aria-hidden="true"><circle cx="8" cy="7" r="5" fill="none" stroke="var(--base-a)" stroke-width="2" stroke-dasharray="6 3"/></svg> <span id="repl-leg-topo">DNA Girase (Topo II)</span></span>
+        <span class="repl-leg-pill is-supercoil"><span aria-hidden="true">∿</span> Torção+ (pré-Topo)</span>
+        <span class="repl-leg-pill is-ssb"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> <span id="repl-leg-ssb">SSB (ssDNA)</span></span>
+        <span class="repl-leg-pill is-lead"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lead">Fita Líder (Pol III ▶)</span></span>
+        <span class="repl-leg-pill is-primer"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-primer">Primer RNA (DnaG)</span></span>
+        <span class="repl-leg-pill is-lag"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lag">Okazaki (◀ Pol III)</span></span>
+        <span class="repl-leg-pill is-lig"><svg class="leg-ico" viewBox="0 0 20 12" aria-hidden="true"><line x1="1" y1="6" x2="19" y2="6" stroke="var(--success)" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="6" r="3.5" fill="var(--success)"/></svg> <span id="repl-leg-lig">Pol I + Ligase</span></span>
       </div>
 
       <div class="repl-hud mono" id="repl-hud">
@@ -1256,12 +1263,12 @@
       </div>
 
       <div class="repl-labels-col">
-        <div class="repl-track-frame is-pre-open is-right-closed" id="repl-track-frame">
+        <div class="repl-track-frame is-pre-fork is-pre-synth is-right-closed" id="repl-track-frame">
           <div class="repl-side-labels">
             <span class="repl-lbl-tpl is-row-tpl-top">Molde Superior <small>Parental · Fosfodiéster</small></span>
-            <span class="repl-lbl-lag is-row-lag">Fita Tardia <small>Okazaki · Primase · Pol I/III</small></span>
-            <span class="repl-lbl-fork is-row-fork">Forquilha Y <small>Helicase · Topo · SSB</small></span>
-            <span class="repl-lbl-lead is-row-lead">Fita Líder <small>Pol III Contínua</small></span>
+            <span class="repl-lbl-lag is-row-lag">Fita Tardia <small id="repl-sub-lag">Okazaki (4 nt) · DnaG · Pol I/III</small></span>
+            <span class="repl-lbl-fork is-row-fork">Forquilha Y <small id="repl-sub-fork">DnaB · Girase · SSB</small></span>
+            <span class="repl-lbl-lead is-row-lead">Fita Líder <small id="repl-sub-lead">Pol III Contínua</small></span>
             <span class="repl-lbl-tpl is-row-tpl-bot">Molde Inferior <small>Parental · Fosfodiéster</small></span>
           </div>
           <div class="repl-side-ends-left mono" aria-label="Polaridade inicial das fitas">
@@ -1284,6 +1291,19 @@
 
       <p class="ribo-status mono" id="repl-status" role="status" aria-live="polite"></p>
 
+      <div id="repl-checkpoint-card" class="repl-checkpoint-card" hidden>
+        <div class="repl-cp-head">
+          <strong class="repl-cp-title"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint na Forquilha</strong>
+          <span class="orf-frame-badge mono" id="repl-cp-score">Acertos: 0 / 0</span>
+        </div>
+        <p class="repl-cp-q" id="repl-cp-q"></p>
+        <div class="repl-cp-opts" id="repl-cp-opts"></div>
+        <div class="repl-cp-foot">
+          <span class="repl-cp-fb" id="repl-cp-fb" role="status" aria-live="polite"></span>
+          <button type="button" class="beta-btn-mini" id="repl-cp-next">Fechar Checkpoint</button>
+        </div>
+      </div>
+
       <div class="wb-actions-bar" style="margin-bottom:0;">
         <div class="wb-actions">
           <button type="button" class="beta-btn-primary" id="repl-play-btn"><i class="fas fa-play"></i>
@@ -1292,15 +1312,23 @@
             +1</button>
           <button type="button" class="beta-btn-secondary" id="repl-reset-btn"><i class="fas fa-undo"></i>
             Reiniciar</button>
+          <button type="button" class="beta-btn-secondary" id="repl-challenge-btn" title="Abrir questão didática sobre o passo atual"><i class="fas fa-question-circle"></i>
+            Desafio</button>
         </div>
-        <label class="wt-compare-toggle">
-          <span>Velocidade:</span>
-          <select id="repl-speed" class="beta-btn-mini">
-            <option value="720">Lenta</option>
-            <option value="420" selected>Normal</option>
-            <option value="220">Rápida</option>
-          </select>
-        </label>
+        <div class="repl-right-controls">
+          <label class="wt-compare-toggle" title="Pausa automaticamente em marcos da forquilha para testar sua compreensão">
+            <input type="checkbox" id="repl-checkpoint-toggle">
+            <span>Checkpoint automático</span>
+          </label>
+          <label class="wt-compare-toggle">
+            <span>Velocidade:</span>
+            <select id="repl-speed" class="beta-btn-mini">
+              <option value="720">Lenta</option>
+              <option value="420" selected>Normal</option>
+              <option value="220">Rápida</option>
+            </select>
+          </label>
+        </div>
       </div>
     </div>
   </dialog>
