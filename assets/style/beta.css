@@ -2350,6 +2350,72 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
   gap: 6px;
   margin-left: auto;
   padding: 2px 8px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.repl-bidir-mini:hover,
+.repl-bidir-mini[aria-pressed="true"] {
+  border-color: var(--enz-hel);
+  background: var(--enz-hel-soft);
+}
+
+.repl-fork-dir-note {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--enz-hel);
+  background: var(--enz-hel-soft);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.repl-mol-popover {
+  position: absolute;
+  top: 8px;
+  right: 52px;
+  z-index: 6;
+  max-width: 310px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--strand-lead);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  font-size: 0.76rem;
+  line-height: 1.42;
+}
+
+.repl-mol-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.repl-mol-pop-head strong {
+  font-size: 0.78rem;
+  color: var(--fg);
+}
+
+.repl-pop-dir {
+  margin-left: auto;
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--strand-lead);
+}
+
+.repl-mol-popover p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.repl-track-frame {
+  position: relative;
 }
 
 .repl-scrubber-wrap {

@@ -1268,18 +1268,23 @@
         <span class="orf-frame-badge" id="repl-hud-pos">Forquilha: 0 / 0 pb</span>
         <span class="orf-frame-badge" id="repl-hud-frag">Okazaki: 0/0 blocos</span>
         <span class="orf-frame-badge" id="repl-hud-enzymes">Enzimas: Dupla-hélice intacta (Origem)</span>
-        <span class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" title="Bolha de replicação bidirecional: este palco amplia a forquilha direita"></span>
+        <button type="button" class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" aria-pressed="false" title="Bolha bidirecional: clique para alternar visão entre Forquilha Direita e Forquilha Esquerda"></button>
       </div>
 
-      <div class="repl-scrubber-wrap" id="repl-scrubber-wrap">
-        <input type="range" id="repl-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da replicação">
-        <div class="repl-scrubber-marks mono" aria-hidden="true">
-          <span>Origem</span><span>Forquilha</span><span>Maturação</span><span>Concluído</span>
-        </div>
-      </div>
+      <p id="repl-fork-dir-note" class="repl-fork-dir-note mono" hidden>
+        ⇄ Espelho da Forquilha Esquerda: na bolha bidirecional, a <strong>fita superior (5'→3')</strong> passa a atuar como <strong>Fita Líder contínua</strong> para a esquerda, enquanto a <strong>fita inferior (3'→5')</strong> torna-se a <strong>Fita Tardia (Okazaki)</strong>. Clique novamente em "Ori" para voltar à Forquilha Direita.
+      </p>
 
       <div class="repl-labels-col">
         <div class="repl-track-frame is-pre-fork is-pre-synth is-right-closed" id="repl-track-frame">
+          <div class="repl-mol-popover" id="repl-mol-popover" hidden role="dialog" aria-label="Detalhes moleculares">
+            <div class="repl-mol-pop-head">
+              <strong id="repl-pop-title"></strong>
+              <span class="mono repl-pop-dir" id="repl-pop-dir"></span>
+              <button type="button" class="beta-btn-mini" id="repl-pop-close" aria-label="Fechar detalhe">✕</button>
+            </div>
+            <p id="repl-pop-body"></p>
+          </div>
           <div class="repl-side-labels">
             <span class="repl-lbl-tpl is-row-tpl-top">Molde Superior <small>Parental · Fosfodiéster</small></span>
             <span class="repl-lbl-lag is-row-lag">Fita Tardia <small id="repl-sub-lag">Okazaki (4 nt) · DnaG · Pol I/III</small></span>
@@ -1320,6 +1325,13 @@
         </div>
       </div>
 
+      <div class="repl-scrubber-wrap" id="repl-scrubber-wrap">
+        <input type="range" id="repl-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da replicação">
+        <div class="repl-scrubber-marks mono" aria-hidden="true">
+          <span>Origem</span><span>Forquilha</span><span>Maturação</span><span>Concluído</span>
+        </div>
+      </div>
+
       <div class="wb-actions-bar" style="margin-bottom:0;">
         <div class="wb-actions">
           <button type="button" class="beta-btn-primary" id="repl-play-btn"><i class="fas fa-play"></i>
@@ -1330,6 +1342,8 @@
             +1</button>
           <button type="button" class="beta-btn-secondary" id="repl-reset-btn"><i class="fas fa-undo"></i>
             Reiniciar</button>
+          <button type="button" class="beta-btn-secondary" id="repl-mismatch-btn" title="Simular incorporação de base incorreta e revisão exonucleásica 3'→5' (proofreading)"><i class="fas fa-exclamation-triangle"></i>
+            Simular Erro (Exo)</button>
           <button type="button" class="beta-btn-secondary" id="repl-challenge-btn" title="Abrir questão didática sobre o passo atual"><i class="fas fa-question-circle"></i>
             Desafio</button>
         </div>

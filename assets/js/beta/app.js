@@ -941,6 +941,7 @@ async function init() {
 
   initReplicationController({
     getDna: () => state.currentAnalysis?.dna || '',
+    getWildDna: () => state.wildDna || '',
     onLoadDemo: loadCodingDemo
   });
   $('wb-snapshot-btn').addEventListener('click', async () => {

@@ -9,6 +9,15 @@
 
 import { CODONS } from './bio.js';
 
+import {
+  computeReplicationStepLimits,
+  sampleRibbonAt,
+  findMismatchBase,
+  buildMolecularPopoverInfo
+} from './replication_engine.js';
+
+export { computeReplicationStepLimits };
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export const AA_DETAILS = {
@@ -534,24 +543,9 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 }
 
 /**
- * Calcula limites exatos da máquina de estados da replicação para qualquer n e okLen.
- */
-export function computeReplicationStepLimits(n, okLen) {
-  const safeN = Math.max(1, n);
-  const lastStart = Math.floor((safeN - 1) / okLen) * okLen;
-  const lastLen = safeN - lastStart;
-  const hasPrev = lastStart > 0;
-  const stepMat = safeN + lastLen;
-  const stepLig = hasPrev ? stepMat + 1 : stepMat;
-  const completeOpen = stepLig + 1;
-  const maxPos = completeOpen + 1;
-  return { lastStart, lastLen, hasPrev, stepMat, stepLig, completeOpen, maxPos };
-}
-
-/**
  * Controlador da animação interativa "Replicação Semiconservativa do DNA".
  */
-export function initReplicationController({ getDna, onLoadDemo }) {
+export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
   const dialog = document.getElementById('replication-dialog');
   const openBtn = document.getElementById('wb-replication-btn');
   if (!dialog || !openBtn) return;
@@ -566,6 +560,12 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   const hudFragEl = document.getElementById('repl-hud-frag');
   const hudEnzEl = document.getElementById('repl-hud-enzymes');
   const bidirMiniEl = document.getElementById('repl-bidir-mini');
+  const forkDirNoteEl = document.getElementById('repl-fork-dir-note');
+  const molPopoverEl = document.getElementById('repl-mol-popover');
+  const popTitleEl = document.getElementById('repl-pop-title');
+  const popDirEl = document.getElementById('repl-pop-dir');
+  const popBodyEl = document.getElementById('repl-pop-body');
+  const popCloseBtn = document.getElementById('repl-pop-close');
   const scrubberEl = document.getElementById('repl-scrubber');
   const tromboneToggle = document.getElementById('repl-trombone-toggle');
   const eukCtxWrap = document.getElementById('repl-euk-ctx-wrap');
@@ -575,6 +575,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   const backBtn = document.getElementById('repl-back-btn');
   const stepBtn = document.getElementById('repl-step-btn');
   const resetBtn = document.getElementById('repl-reset-btn');
+  const mismatchBtn = document.getElementById('repl-mismatch-btn');
   const speedSel = document.getElementById('repl-speed');
   const closeBtn = document.getElementById('repl-close-btn');
   const prokBtn = document.getElementById('repl-org-prok');
@@ -684,11 +685,26 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   };
 
   const repl = {
-    dna: '', comp: '', idx: 0, animP: 0, rafId: 0,
-    playing: false, timers: [], sceneSvg: null, org: 'prok', eukCtx: 'internal',
+    dna: '', wildDna: '', comp: '', idx: 0, animP: 0, rafId: 0,
+    playing: false, timers: [], sceneSvg: null, org: 'prok', eukCtx: 'internal', forkDir: 'right',
+    mismatchCol: -1, mismatchPhase: 0, mismatchRaf: 0,
     cpHits: 0, cpTotal: 0, askedSteps: new Set(), resumeAfterCp: false, manualIdx: 0
   };
   const getOrg = () => ORG_MODELS[repl.org] || ORG_MODELS.prok;
+
+  const openMolPopover = (kind, meta = {}) => {
+    const info = buildMolecularPopoverInfo(kind, getOrg(), meta);
+    if (!info) return;
+    if (statusEl) statusEl.textContent = `${info.title} (${info.dir}): ${info.body}`;
+    if (!molPopoverEl) return;
+    if (popTitleEl) popTitleEl.textContent = info.title;
+    if (popDirEl) popDirEl.textContent = info.dir;
+    if (popBodyEl) popBodyEl.textContent = info.body;
+    molPopoverEl.hidden = false;
+  };
+  const closeMolPopover = () => {
+    if (molPopoverEl) molPopoverEl.hidden = true;
+  };
 
   const applyOrganismMeta = () => {
     const o = getOrg();
@@ -729,6 +745,12 @@ export function initReplicationController({ getDna, onLoadDemo }) {
       cancelAnimationFrame(repl.rafId);
       repl.rafId = 0;
     }
+    if (repl.mismatchRaf) {
+      cancelAnimationFrame(repl.mismatchRaf);
+      repl.mismatchRaf = 0;
+    }
+    repl.mismatchCol = -1;
+    repl.mismatchPhase = 0;
   };
 
   const setPlayUI = (playing) => {
@@ -1038,37 +1060,8 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     }
   };
 
-  // Limites exatos da máquina de estados para qualquer n e okLen (delegado à função pura exportada)
+  // Limites exatos da máquina de estados para qualquer n e okLen (delegado ao motor puro)
   const getStepLimits = (n, okLen) => computeReplicationStepLimits(n, okLen);
-
-  // Lookup O(1) para amostras de passo uniforme (com fallback seguro)
-  const sampleRibbonAt = (samples, xq) => {
-    const len = samples.length;
-    if (!len) return { yA: 165, yB: 165, depth: 0, amp: 0 };
-    if (len === 1 || xq <= samples[0].x) return samples[0];
-    if (xq >= samples[len - 1].x) return samples[len - 1];
-    const stepEst = samples[1].x - samples[0].x;
-    let k = stepEst > 0.01 ? Math.floor((xq - samples[0].x) / stepEst) : 0;
-    if (k < 0) k = 0;
-    if (k > len - 2) k = len - 2;
-    while (k > 0 && samples[k].x > xq) k--;
-    while (k < len - 2 && samples[k + 1].x < xq) k++;
-    const a = samples[k];
-    const b = samples[k + 1];
-    const t = (xq - a.x) / Math.max(0.01, b.x - a.x);
-    return {
-      yA: a.yA + (b.yA - a.yA) * t,
-      yB: a.yB + (b.yB - a.yB) * t,
-      yTopA: a.yTopA !== undefined ? a.yTopA + (b.yTopA - a.yTopA) * t : undefined,
-      yTopB: a.yTopB !== undefined ? a.yTopB + (b.yTopB - a.yTopB) * t : undefined,
-      yBotA: a.yBotA !== undefined ? a.yBotA + (b.yBotA - a.yBotA) * t : undefined,
-      yBotB: a.yBotB !== undefined ? a.yBotB + (b.yBotB - a.yBotB) * t : undefined,
-      depth: (a.depth ?? 0) + ((b.depth ?? 0) - (a.depth ?? 0)) * t,
-      depthA: a.depthA !== undefined ? a.depthA + (b.depthA - a.depthA) * t : undefined,
-      depthB: a.depthB !== undefined ? a.depthB + (b.depthB - a.depthB) * t : undefined,
-      amp: a.amp + (b.amp - a.amp) * t
-    };
-  };
 
   // Fita fosfodiéster 3D (+20% espessura) em 4 faixas de profundidade, sombra traseira e brilho especular frontal
   const drawHelicalRibbon = (samples, getYs, colorA, colorB, backArr, haloArr, frontArr, drawA = true, drawB = true, getDepths = null, focusA = null, focusB = null) => {
@@ -1178,7 +1171,8 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     const startX = 48;
     const colX = (i) => startX + i * pitch;
     const xEnd = colX(n - 1) + 18;
-    const totalW = Math.max(820, xEnd + 24);
+    const isTelomereActive = o.key === 'euk' && repl.eukCtx === 'telomere';
+    const totalW = Math.max(820, xEnd + (isTelomereActive ? 116 : 24));
     const yMid = 165;
 
     svg.setAttribute('width', String(totalW));
@@ -1534,20 +1528,47 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         );
         const waitLagChild = isTerminalGap || !baseReady || (isNewlyAddedLag && stepFrac < 0.48);
         const lagChildOp = isNewlyAddedLag ? smoothstep(0.46, 0.74, stepFrac) : 1;
-        // Crossfade orgânico U -> DNA quando Pol I / FEN1 atua sobre o primer 5' (exceto ponta telomérica sem 3'-OH)
+        // Crossfade orgânico U -> DNA quando Pol I / FEN1 atua sobre o primer 5' (com 5'-flap em Eucariotos)
         if (isPrimerCol && st.isPol1Active && !isFinalView && !(isTelomereMode && i === n - 1)) {
           const repT = smoothstep(0.35, 0.82, stepFrac);
           drawPairCapsules(rungsTarget, cx, span.topA, span.topB, topB, dnaLagB === 'T' ? 'U' : dnaLagB, false, true, false, hb, 1, 1 - repT, 0, 0, span.sC.depthA ?? 1, span.sC.depthB ?? 1);
           drawPairCapsules(rungsTarget, cx, span.topA, span.topB, topB, dnaLagB, false, false, false, hb, 1, repT, 0, 0, span.sC.depthA ?? 1, span.sC.depthB ?? 1);
+          if (o.key === 'euk') {
+            const flapOut = 1 - smoothstep(0.55, 0.96, stepFrac);
+            const lift = 14 * smoothstep(0.08, 0.65, stepFrac);
+            if (flapOut > 0.05) {
+              enzFrontLayer.push(
+                `<g class="repl-svg-enz-hit" data-enz="flap" data-focus="lag" tabindex="0" role="button" aria-label="FEN1 cliva 5'-flap de RNA" opacity="${flapOut.toFixed(2)}">`,
+                `<path d="M ${(cx - 2).toFixed(1)} 90 Q ${(cx + 10).toFixed(1)} ${(82 - lift).toFixed(1)}, ${(cx + 18).toFixed(1)} ${(72 - lift).toFixed(1)}" fill="none" stroke="var(--base-u)" stroke-width="3.2" stroke-linecap="round"/>`,
+                `<text x="${(cx + 19).toFixed(1)}" y="${(70 - lift).toFixed(1)}" font-size="6.2" font-weight="700" font-family="var(--font-mono)" fill="var(--base-u)">5'-flap ✂</text>`,
+                `</g>`
+              );
+            }
+          }
         } else {
           drawPairCapsules(rungsTarget, cx, span.topA, span.topB, topB, lagShowB, false, isLagPrimer, waitLagChild, hb, 1, lagChildOp, 0, 0, span.sC.depthA ?? 1, span.sC.depthB ?? 1);
         }
+        // Marcador discreto de variante clínica da Bancada (ex.: HbS c.20A>T) copiada semiconservativamente
+        if (repl.wildDna && repl.wildDna.length === n && repl.wildDna[i] !== repl.dna[i]) {
+          enzFrontLayer.push(
+            `<g class="repl-svg-enz-hit" data-enz="mut" data-focus="tpl" tabindex="0" role="button" aria-label="Posição variante clínica (${repl.wildDna[i]}→${repl.dna[i]})">`,
+            `<circle cx="${cx}" cy="34" r="4.2" fill="var(--danger)" stroke="var(--surface)" stroke-width="1"/>`,
+            `<text x="${cx}" y="36.2" text-anchor="middle" font-size="5.6" font-weight="700" fill="#fff">★</text>`,
+            `<circle cx="${cx}" cy="296" r="4.2" fill="var(--danger)" stroke="var(--surface)" stroke-width="1"/>`,
+            `<text x="${cx}" y="298.2" text-anchor="middle" font-size="5.6" font-weight="700" fill="#fff">★</text>`,
+            `</g>`
+          );
+        }
         if (isTerminalGap) {
           topCallouts.push({ x: cx, text: "3' overhang", bg: 'var(--enz-topo)', fg: '#fff' });
+          const extX = cx + 14;
           enzFrontLayer.push(
-            `<g data-focus="lag">`,
-            `<rect x="${cx - 12}" y="72" width="24" height="22" rx="6" fill="color-mix(in srgb, var(--enz-topo) 20%, transparent)" stroke="var(--enz-topo)" stroke-width="1.6" stroke-dasharray="3 2"/>`,
-            `<text x="${cx}" y="85.2" text-anchor="middle" font-size="5.5" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)">TERT</text>`,
+            `<g class="repl-svg-enz-hit" data-enz="tert" data-focus="lag" tabindex="0" role="button" aria-label="Telomerase (TERT + TERC) estende TTAGGG">`,
+            `<path d="M ${cx} 44 H ${extX + 68}" fill="none" stroke="var(--tpl-top)" stroke-width="5.2" stroke-dasharray="4 2" stroke-linecap="round"/>`,
+            `<text x="${extX + 34}" y="38" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--tpl-top)">5'-TTAGGG-3'</text>`,
+            `<rect x="${cx - 10}" y="58" width="90" height="36" rx="9" fill="color-mix(in srgb, var(--enz-topo) 18%, var(--surface))" stroke="var(--enz-topo)" stroke-width="1.8"/>`,
+            `<text x="${cx + 35}" y="72" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)">TERT (Telomerase)</text>`,
+            `<text x="${cx + 35}" y="84" text-anchor="middle" font-size="6.3" font-weight="700" font-family="var(--font-mono)" fill="var(--base-u)">TERC: 3'-AAUCCC-5'</text>`,
             `</g>`
           );
         }
@@ -1650,7 +1671,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
             const leadSyncX = Math.min(colX(n - 1), startX + Math.max(0, boundary) * pitch);
             const hubX = (lagCx + leadSyncX) * 0.5;
             enzBackLayer.push(
-              `<g data-focus="lag" opacity="${(0.85 * lagOp).toFixed(2)}">`,
+              `<g class="repl-svg-enz-hit" data-enz="tau" data-focus="lag" tabindex="0" role="button" aria-label="Subunidade τ (Alça Trombone)" opacity="${(0.85 * lagOp).toFixed(2)}">`,
               `<path d="M ${lagCx.toFixed(1)} 98 C ${(lagCx - 18).toFixed(1)} 136, ${(hubX - 24).toFixed(1)} 150, ${hubX.toFixed(1)} 165 C ${(hubX + 18).toFixed(1)} 180, ${(leadSyncX - 18).toFixed(1)} 212, ${leadSyncX.toFixed(1)} 232" fill="none" stroke="var(--strand-lag)" stroke-width="2.2" stroke-dasharray="5 3"/>`,
               `<circle cx="${hubX.toFixed(1)}" cy="165" r="8.5" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.8"/>`,
               `<text x="${hubX.toFixed(1)}" y="167.8" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--pol-lag)">τ</text>`,
@@ -1687,7 +1708,7 @@ export function initReplicationController({ getDna, onLoadDemo }) {
         const leadExitOp = animP <= n + 1 ? smoothstep(1.05, 1.45, animP) : (1 - smoothstep(n + 1.05, n + 1.85, animP));
         if (leadExitOp > 0.04) {
           enzFrontLayer.push(
-            `<g data-focus="lead" opacity="${leadExitOp.toFixed(2)}">`,
+            `<g class="repl-svg-enz-hit" data-enz="clamp" data-focus="lead" tabindex="0" role="button" aria-label="Grampo deslizante β-clamp / PCNA" opacity="${leadExitOp.toFixed(2)}">`,
             `<ellipse cx="${(leadCx - 12).toFixed(1)}" cy="262" rx="4.2" ry="26" fill="none" stroke="var(--strand-lead)" stroke-width="2.2" opacity="0.72"/>`,
             `<path d="M ${leadCx - 10} 232 H ${leadCx + 12} V 241 H ${leadCx - 5} V 283 H ${leadCx + 12} V 292 H ${leadCx - 10} A 9 9 0 0 1 ${leadCx - 10} 232 Z" fill="color-mix(in srgb, var(--pol-lead) 18%, transparent)" stroke="var(--pol-lead)" stroke-width="1.9" stroke-linejoin="round"/>`,
             `</g>`
@@ -1695,6 +1716,48 @@ export function initReplicationController({ getDna, onLoadDemo }) {
           if (animP <= n + 1.2) {
             botCallouts.push({ x: leadCx, text: o.polLead, bg: 'var(--strand-lead)', fg: '#fff' });
           }
+        }
+      }
+
+      // Simulação interativa de Erro (Mismatch) + Revisão Exonucleásica 3'→5' (Proofreading)
+      if (repl.mismatchCol >= 0 && repl.mismatchCol <= semiEndCol && repl.mismatchPhase > 0 && repl.mismatchPhase < 1) {
+        const mc = repl.mismatchCol;
+        const mx = colX(mc);
+        const mp = repl.mismatchPhase;
+        const tmplB = repl.dna[mc];
+        const okB = COMP_DNA[tmplB] || repl.comp[mc];
+        const wrongB = findMismatchBase(okB);
+        if (mp < 0.34) {
+          const tIn = smoothstep(0.0, 0.24, mp);
+          const wy = 248 - 32 * (1 - tIn);
+          enzFrontLayer.push(
+            `<g class="repl-svg-enz-hit" data-enz="exo" tabindex="0" role="button" aria-label="Erro de pareamento (Mismatch)">`,
+            `<circle cx="${mx}" cy="252" r="15" fill="rgba(220,38,38,0.22)" stroke="var(--danger)" stroke-width="2" stroke-dasharray="3 2"/>`,
+            `<rect x="${mx - 8}" y="${(wy - 9).toFixed(1)}" width="16" height="17" rx="3.5" fill="var(--danger)" stroke="#fff" stroke-width="1.4"/>`,
+            `<text x="${mx}" y="${(wy + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="#fff">${wrongB}</text>`,
+            `</g>`
+          );
+          botCallouts.push({ x: mx, text: `⚠ Mismatch ${tmplB}·${wrongB}`, bg: 'var(--danger)', fg: '#fff' });
+        } else if (mp < 0.68) {
+          const tEx = smoothstep(0.34, 0.66, mp);
+          const ex = mx - 18 * tEx;
+          const ey = 248 - 44 * tEx;
+          const fadeEx = 1 - smoothstep(0.56, 0.68, mp);
+          enzFrontLayer.push(
+            `<g class="repl-svg-enz-hit" data-enz="exo" tabindex="0" role="button" aria-label="Exonuclease 3'→5' (Proofreading)">`,
+            `<rect x="${mx - 22}" y="226" width="44" height="15" rx="7.5" fill="var(--enz-hel)" stroke="var(--surface)" stroke-width="1"/>`,
+            `<text x="${mx}" y="236" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="#fff">Exo 3'→5'</text>`,
+            `<g opacity="${fadeEx.toFixed(2)}">`,
+            `<rect x="${(ex - 7.5).toFixed(1)}" y="${(ey - 8).toFixed(1)}" width="15" height="15" rx="3" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.2"/>`,
+            `<text x="${ex.toFixed(1)}" y="${(ey + 2.5).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="#fff">${wrongB}</text>`,
+            `<text x="${(ex - 10).toFixed(1)}" y="${(ey + 2).toFixed(1)}" text-anchor="end" font-size="6.2" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">dNMP ✕</text>`,
+            `</g></g>`
+          );
+          botCallouts.push({ x: mx, text: "Exo 3'→5' excisa erro", bg: 'var(--enz-hel)', fg: '#fff' });
+        } else {
+          const tFix = smoothstep(0.68, 1.0, mp);
+          drawSubstrateArrive(enzFrontLayer, mx, 248, okB, false, tFix, false);
+          botCallouts.push({ x: mx, text: `✓ Corrigido (${tmplB}=${okB})`, bg: 'var(--success)', fg: '#fff' });
         }
       }
     }
@@ -1850,16 +1913,19 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     }
     if (bidirMiniEl) {
       const openFrac = Math.min(1, Math.max(0, (animP - 0.1) / Math.max(1, n)));
-      const halfW = (4 + 26 * openFrac).toFixed(1);
+      const halfW = 4 + 26 * openFrac;
       const xOri = 54;
+      const isLeft = repl.forkDir === 'left';
+      const boxX = isLeft ? (xOri - halfW - 8) : (xOri + halfW - 4);
+      bidirMiniEl.setAttribute('aria-pressed', String(isLeft));
       bidirMiniEl.innerHTML = [
         `<svg width="110" height="18" viewBox="0 0 110 18" aria-hidden="true">`,
         `<line x1="6" y1="9" x2="104" y2="9" stroke="var(--tpl-bot)" stroke-width="1.6"/>`,
-        `<ellipse cx="${xOri}" cy="9" rx="${halfW}" ry="5.5" fill="var(--bg)" stroke="var(--strand-lead)" stroke-width="1.6"/>`,
+        `<ellipse cx="${xOri}" cy="9" rx="${halfW.toFixed(1)}" ry="5.5" fill="var(--bg)" stroke="var(--strand-lead)" stroke-width="1.6"/>`,
         `<circle cx="${xOri}" cy="9" r="2" fill="var(--enz-hel)"/>`,
-        `<rect x="${(xOri + Number(halfW) - 4).toFixed(1)}" y="1.5" width="12" height="15" rx="2" fill="none" stroke="var(--enz-hel)" stroke-width="1.1" stroke-dasharray="2 1"/>`,
+        `<rect x="${boxX.toFixed(1)}" y="1.5" width="12" height="15" rx="2" fill="none" stroke="var(--enz-hel)" stroke-width="1.2" stroke-dasharray="2 1"/>`,
         `</svg>`,
-        `<span>Ori → Dir.</span>`
+        `<span>${isLeft ? '← Esq. · Ori' : 'Ori → Dir.'}</span>`
       ].join('');
     }
   };
@@ -2223,18 +2289,71 @@ export function initReplicationController({ getDna, onLoadDemo }) {
     pill.addEventListener('focus', () => setHover(true));
     pill.addEventListener('blur', () => setHover(false));
   });
+  bidirMiniEl?.addEventListener('click', () => {
+    repl.forkDir = repl.forkDir === 'right' ? 'left' : 'right';
+    if (forkDirNoteEl) forkDirNoteEl.hidden = repl.forkDir !== 'left';
+    renderReplicationScene(repl.animP);
+  });
+  popCloseBtn?.addEventListener('click', closeMolPopover);
+  mismatchBtn?.addEventListener('click', () => {
+    if (!repl.dna.length) return;
+    clearTimers();
+    setPlayUI(false);
+    const n = repl.dna.length;
+    if (repl.idx < 3 || repl.idx > n) {
+      const target = Math.min(n, Math.max(2, 4));
+      repl.idx = target;
+      repl.animP = target;
+      updateStatusForPos(target);
+      scrollForkToFocus(true);
+    }
+    repl.mismatchCol = Math.min(n - 1, Math.max(0, repl.idx - 2));
+    const tmplB = repl.dna[repl.mismatchCol];
+    const okB = COMP_DNA[tmplB] || repl.comp[repl.mismatchCol];
+    const wrongB = findMismatchBase(okB);
+    openMolPopover('exo', { pair: `${tmplB}·${wrongB}` });
+    if (statusEl) {
+      statusEl.textContent = `Simulação de Proofreading (pos ${repl.mismatchCol + 1}): erro ${tmplB}·${wrongB} detectado → domínio Exo 3'→5' excisa dNMP incorreto e insere ${okB} cognato.`;
+    }
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduce) {
+      repl.mismatchPhase = 0.5;
+      renderReplicationScene(repl.animP);
+      return;
+    }
+    const startT = performance.now();
+    const dur = 1650;
+    const tickErr = (now) => {
+      const p = Math.min(1, (now - startT) / dur);
+      repl.mismatchPhase = p;
+      renderReplicationScene(repl.animP);
+      if (p < 1) {
+        repl.mismatchRaf = requestAnimationFrame(tickErr);
+      } else {
+        repl.mismatchRaf = 0;
+        repl.mismatchCol = -1;
+        repl.mismatchPhase = 0;
+        renderReplicationScene(repl.animP);
+        if (statusEl) statusEl.textContent = `Revisão Exo 3'→5' concluída: erro ${tmplB}·${wrongB} excisado e substituído pelo par correto ${tmplB}=${okB} ✓`;
+      }
+    };
+    repl.mismatchRaf = requestAnimationFrame(tickErr);
+  });
+
   forkTrack?.addEventListener('click', (e) => {
     const hit = e.target.closest?.('.repl-svg-enz-hit[data-enz]');
-    const note = hit && getOrg().focusNotes?.[hit.dataset.enz];
-    if (note && statusEl) statusEl.textContent = note;
+    if (hit) {
+      openMolPopover(hit.dataset.enz);
+      return;
+    }
+    closeMolPopover();
   });
   forkTrack?.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const hit = e.target.closest?.('.repl-svg-enz-hit[data-enz]');
-    const note = hit && getOrg().focusNotes?.[hit.dataset.enz];
-    if (note && statusEl) {
+    if (hit) {
       e.preventDefault();
-      statusEl.textContent = note;
+      openMolPopover(hit.dataset.enz);
     }
   });
   challengeBtn?.addEventListener('click', () => {
@@ -2255,7 +2374,9 @@ export function initReplicationController({ getDna, onLoadDemo }) {
   const openModal = () => {
     const dna = getDna();
     repl.dna = dna;
+    repl.wildDna = getWildDna?.() || '';
     repl.comp = dna.split('').map(b => COMP_DNA[b] || b).join('');
+    closeMolPopover();
     const hasDna = dna.length > 0;
     if (emptyBox) emptyBox.hidden = hasDna;
     if (stage) stage.hidden = !hasDna;
