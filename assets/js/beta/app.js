@@ -10,7 +10,7 @@ import { PEDIGREE_PATTERNS, computeBayesianCarrierRisk, renderPedigreeSvg, KARYO
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem } from './quiz_bank.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
 import { initTranscriptionController } from './transcription_studio.js';
-import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel, renderAtlasCrisprSvg, renderAtlasMendelSvg, renderAtlasPopgenSvg, renderAtlasCytogenSvg, renderAtlasPedigreeSvg } from './visuals_atlas.js';
+import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel, renderAtlasCrisprSvg, renderAtlasMendelSvg, renderAtlasPopgenSvg, renderAtlasCytogenSvg, renderAtlasPedigreeSvg, renderCentralDogmaVisual } from './visuals_atlas.js';
 import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META, ATLAS_GLOSSARY, renderChapterGlossary, createQuickCheckController } from './atlas_extras.js';
 import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotypeBars, renderDriftSvg } from './visuals_labs.js';
 
@@ -1006,7 +1006,7 @@ async function init() {
   });
 
   // Caderno do Aluno (IndexedDB: nota contextualizada por capítulo + exportação .md)
-  let currentAtlasCh = 'dna';
+  let currentAtlasCh = 'dogma';
   $('notebook-save-btn')?.addEventListener('click', async () => {
     const text = $('notebook-input').value.trim();
     if (!text) return;
@@ -1661,8 +1661,8 @@ async function init() {
   });
   renderAtlasDisease();
 
-  // Progresso, Glossário, Cheque Rápido & Paginação Sequencial do Atlas (Cap. 1 -> 8)
-  const visitedSet = new Set(JSON.parse(getPref('proteinSynthesis.atlasVisited', '["dna"]') || '["dna"]'));
+  // Progresso, Glossário, Cheque Rápido & Paginação Sequencial do Atlas (Cap. 1 -> 9)
+  const visitedSet = new Set(JSON.parse(getPref('proteinSynthesis.atlasVisited', '["dogma"]') || '["dogma"]'));
   const solvedQuizSet = new Set(JSON.parse(getPref('proteinSynthesis.atlasQuizDone', '[]') || '[]'));
   const quickCheck = createQuickCheckController({
     solvedSet: solvedQuizSet,
@@ -1671,6 +1671,35 @@ async function init() {
       setPref('proteinSynthesis.atlasQuizDone', JSON.stringify([...solvedQuizSet]));
     }
   });
+
+  // Cap. 1: Dogma Central da Biologia Molecular (Fluxo Geral + Visão Celular + Atalhos aos 3 Simuladores)
+  let dogmaView = 'flow';
+  let dogmaStage = 'replication';
+  const renderDogmaChapter = () => {
+    $('dogma-view-flow')?.classList.toggle('active', dogmaView === 'flow');
+    $('dogma-view-flow')?.setAttribute('aria-pressed', String(dogmaView === 'flow'));
+    $('dogma-view-cell')?.classList.toggle('active', dogmaView === 'cell');
+    $('dogma-view-cell')?.setAttribute('aria-pressed', String(dogmaView === 'cell'));
+    renderCentralDogmaVisual($('atlas-dogma-svg'), $('atlas-dogma-detail'), {
+      view: dogmaView,
+      activeStage: dogmaStage,
+      onSelectStage: (st) => {
+        dogmaStage = st;
+        renderDogmaChapter();
+      },
+      onOpenSim: async (st) => {
+        setMode('workbench');
+        document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+        if (!state.currentAnalysis?.dna) await loadCodingDemo();
+        if (st === 'transcription') $('wb-transcription-btn')?.click();
+        else if (st === 'translation') $('wb-ribosome-btn')?.click();
+        else $('wb-replication-btn')?.click();
+      }
+    });
+  };
+  $('dogma-view-flow')?.addEventListener('click', () => { dogmaView = 'flow'; renderDogmaChapter(); });
+  $('dogma-view-cell')?.addEventListener('click', () => { dogmaView = 'cell'; renderDogmaChapter(); });
+  renderDogmaChapter();
 
   const selectAtlasChapter = (ch) => {
     if (!ATLAS_CHAPTER_ORDER.includes(ch)) return;
@@ -1780,7 +1809,7 @@ async function init() {
     const idx = ATLAS_CHAPTER_ORDER.indexOf(currentAtlasCh);
     if (idx < ATLAS_CHAPTER_ORDER.length - 1) selectAtlasChapter(ATLAS_CHAPTER_ORDER[idx + 1]);
   });
-  selectAtlasChapter('dna');
+  selectAtlasChapter('dogma');
 
   // Cap. 1 -> Abrir animação da Replicação do DNA diretamente
   $('atlas-open-repl-btn')?.addEventListener('click', async () => {
@@ -1920,6 +1949,7 @@ async function init() {
 
   const codonGrid = $('atlas-codon-quickgrid');
   if (codonGrid) {
+    let lockedCodon = 'AUG';
     Object.entries(CODON_64).forEach(([codon, aa]) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -1929,9 +1959,13 @@ async function init() {
       b.textContent = `${codon} · ${aa}`;
       b.addEventListener('mouseenter', () => wheelCtrl?.selectCodon(codon));
       b.addEventListener('focus', () => wheelCtrl?.selectCodon(codon));
-      b.addEventListener('click', () => sendCodonToBench(codon));
+      b.addEventListener('click', () => {
+        lockedCodon = codon;
+        wheelCtrl?.selectCodon(codon);
+      });
       codonGrid.appendChild(b);
     });
+    codonGrid.addEventListener('mouseleave', () => wheelCtrl?.selectCodon(lockedCodon));
     wheelCtrl?.selectCodon('AUG');
   }
 
@@ -2154,7 +2188,7 @@ async function init() {
     });
     items.push(
       {
-        kind: 'Simulador 3D',
+        kind: 'Simulador',
         title: 'Replicação Semiconservativa do DNA',
         sub: 'Forquilha Y, Helicase DnaB/CMG, Girase, Okazaki, Alça Trombone e Telômero',
         act: async () => {
@@ -2166,7 +2200,7 @@ async function init() {
       },
       {
         kind: 'Simulador',
-        title: 'Estúdio de Transcrição & Splicing',
+        title: 'Transcrição & Splicing',
         sub: "RNA Pol II / σ⁷⁰, bolha de transcrição, Cap 5', Spliceossomo (Lariat), Exon Skipping e Poli-A",
         act: async () => {
           setMode('workbench');
@@ -2177,7 +2211,7 @@ async function init() {
       },
       {
         kind: 'Simulador',
-        title: 'Ribossomo 2.0 em Ação (Tradução)',
+        title: 'Tradução (Ribossomo 70S/80S)',
         sub: 'Subunidades 70S/80S, ribozima 23S/28S rRNA, Wobble, Polissomo e Checkpoints',
         act: async () => {
           setMode('workbench');

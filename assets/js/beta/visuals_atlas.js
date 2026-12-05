@@ -359,130 +359,168 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
 
   let activeCodon = 'AUG';
 
-  const updateInspector = (codon) => {
-    activeCodon = codon;
-    const info = CODONS[codon];
-    if (!detailHost || !info) return;
+  // Constrói o painel lateral UMA ÚNICA VEZ com altura fixa (evita piscar e saltos na tabela 64 códons!)
+  const ui = {};
+  if (detailHost) {
     detailHost.textContent = '';
-
-    const rnaToDna = { A: 'T', U: 'A', C: 'G', G: 'C' };
-    const rnaComp = { A: 'U', U: 'A', C: 'G', G: 'C' };
-    const dna = codon.split('').map(b => rnaToDna[b]).join('');
-    const anti = codon.split('').map(b => rnaComp[b]).join('');
-
     const head = document.createElement('div');
     head.className = 'wheel-detail-head';
-    const tag = document.createElement('span');
-    tag.className = 'orf-frame-badge mono';
-    tag.textContent = `5'-${codon}-3'`;
-    const cls = document.createElement('span');
-    cls.className = 'aa-card-type';
-    cls.style.borderColor = aaColor(info);
-    cls.style.color = aaColor(info);
-    cls.textContent = info.type;
-    head.append(tag, cls);
+    ui.tag = document.createElement('span');
+    ui.tag.className = 'orf-frame-badge mono';
+    ui.cls = document.createElement('span');
+    ui.cls.className = 'aa-card-type';
+    head.append(ui.tag, ui.cls);
 
-    const title = document.createElement('h3');
-    title.style.margin = '8px 0 4px';
-    const STOP_NAMES = { UAA: 'Ocre (UAA)', UAG: 'Âmbar (UAG)', UGA: 'Opala (UGA)' };
-    title.textContent = info.abbr === 'STOP'
-      ? `Códon de Parada · ${STOP_NAMES[codon] || info.name}`
-      : `${info.name} (${info.abbr} · ${info.aa})`;
+    ui.title = document.createElement('h3');
+    ui.title.className = 'wheel-detail-title';
 
-    const degBadge = document.createElement('div');
-    degBadge.className = 'muted-text mono';
-    degBadge.style.cssText = 'font-size:0.75rem; margin:0 0 8px;';
-    const synCount = Object.values(CODONS).filter(v => v.abbr === info.abbr).length;
-    degBadge.textContent = info.abbr === 'STOP'
-      ? `Degenerescência: ${synCount} códons de terminação (Ocre/Âmbar/Opala)`
-      : `Degenerescência: ${synCount} ${synCount === 1 ? 'códon único' : 'códons sinônimos'} para ${info.abbr}`;
+    ui.degBadge = document.createElement('div');
+    ui.degBadge.className = 'muted-text mono wheel-detail-deg';
 
-    const imgWrap = document.createElement('div');
-    if (info.abbr !== 'STOP') {
-      imgWrap.className = 'wheel-detail-img';
-      const img = document.createElement('img');
-      img.src = `assets/images/aminoacids/${info.abbr}.png`;
-      img.alt = `Estrutura 2D de ${info.name}`;
-      imgWrap.appendChild(img);
-    }
+    // Área de mídia com altura fixa para AA (PNG 2D) ou STOP (sinalização sem colapsar altura!)
+    ui.mediaBox = document.createElement('div');
+    ui.mediaBox.className = 'wheel-detail-img';
+    ui.img = document.createElement('img');
+    ui.img.alt = 'Estrutura 2D do aminoácido';
+    ui.stopPill = document.createElement('div');
+    ui.stopPill.className = 'wheel-stop-card mono';
+    ui.stopPill.hidden = true;
+    ui.mediaBox.append(ui.img, ui.stopPill);
 
     const meta = document.createElement('div');
     meta.className = 'biochem-metrics';
-    [
-      ['DNA Molde', `3'-${dna}-5'`],
-      ['Anticódon tRNA', `3'-${anti}-5'`],
-      ['Massa Molar', info.abbr === 'STOP' ? 'Sinal' : `${info.mw} Da`],
-      ['Hidropatia KD', info.abbr === 'STOP' ? 'Parada' : `${info.kd > 0 ? '+' : ''}${info.kd}`]
-    ].forEach(([k, v]) => {
+    ui.metrics = [];
+    ['DNA Molde', 'Anticódon tRNA', 'Massa Molar', 'Hidropatia KD'].forEach((k) => {
       const tile = document.createElement('div');
       tile.className = 'metric-tile';
       const sp = document.createElement('span');
       sp.textContent = k;
       const st = document.createElement('strong');
       st.className = 'mono';
-      st.textContent = v;
       tile.append(sp, st);
       meta.appendChild(tile);
+      ui.metrics.push(st);
     });
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'beta-btn-primary full-width';
-    btn.innerHTML = `<i class="fas fa-external-link-alt" aria-hidden="true"></i> Enviar ${codon} para a Bancada`;
-    btn.addEventListener('click', () => onSendCodon?.(codon));
+    ui.btn = document.createElement('button');
+    ui.btn.type = 'button';
+    ui.btn.className = 'beta-btn-primary full-width';
+    ui.btn.addEventListener('click', () => onSendCodon?.(activeCodon));
 
-    const hintNote = document.createElement('p');
-    hintNote.className = 'muted-text';
-    hintNote.style.cssText = 'font-size:0.75rem; margin:8px 0 0;';
-    hintNote.textContent = codon === 'AUG'
-      ? 'Será enviada uma fita iniciadora (AUG) pronta para traduzir na Bancada.'
-      : `Ao enviar à Bancada, um códon iniciador AUG é anteposto (TAC + trinca) para que o ribossomo traduza ${info.abbr}.`;
+    ui.hintNote = document.createElement('p');
+    ui.hintNote.className = 'muted-text wheel-detail-hint';
 
-    detailHost.append(head, title, degBadge);
-    if (info.abbr !== 'STOP') detailHost.appendChild(imgWrap);
-    detailHost.append(meta, btn, hintNote);
+    detailHost.append(head, ui.title, ui.degBadge, ui.mediaBox, meta, ui.btn, ui.hintNote);
+  }
 
-    svg.querySelectorAll('.wheel-sector').forEach((s) => {
-      s.classList.toggle('is-active', s.dataset.codon === codon);
-    });
+  const STOP_NAMES = { UAA: 'Ocre (UAA)', UAG: 'Âmbar (UAG)', UGA: 'Opala (UGA)' };
+  const rnaToDna = { A: 'T', U: 'A', C: 'G', G: 'C' };
+  const rnaComp = { A: 'U', U: 'A', C: 'G', G: 'C' };
+
+  const updateInspector = (codon) => {
+    const info = CODONS[codon];
+    if (!info) return;
+    activeCodon = codon;
+
+    if (detailHost && ui.tag) {
+      const dna = codon.split('').map(b => rnaToDna[b]).join('');
+      const anti = codon.split('').map(b => rnaComp[b]).join('');
+      const clr = aaColor(info);
+      const isStop = info.abbr === 'STOP';
+      const synCount = Object.values(CODONS).filter(v => v.abbr === info.abbr).length;
+
+      ui.tag.textContent = `5'-${codon}-3'`;
+      ui.cls.style.borderColor = clr;
+      ui.cls.style.color = clr;
+      ui.cls.textContent = info.type;
+      ui.title.textContent = isStop
+        ? `Códon de Parada · ${STOP_NAMES[codon] || info.name}`
+        : `${info.name} (${info.abbr} · ${info.aa})`;
+      ui.degBadge.textContent = isStop
+        ? `Degenerescência: ${synCount} códons de terminação (Ocre/Âmbar/Opala)`
+        : `Degenerescência: ${synCount} ${synCount === 1 ? 'códon único' : 'códons sinônimos'} para ${info.abbr}`;
+
+      if (isStop) {
+        ui.img.hidden = true;
+        ui.stopPill.hidden = false;
+        ui.stopPill.textContent = `■ STOP (${STOP_NAMES[codon] || codon}) · Fator RF1/RF2 / eRF1`;
+      } else {
+        const nextSrc = `assets/images/aminoacids/${info.abbr}.png`;
+        if (ui.img.getAttribute('src') !== nextSrc) ui.img.setAttribute('src', nextSrc);
+        ui.img.alt = `Estrutura 2D de ${info.name}`;
+        ui.img.hidden = false;
+        ui.stopPill.hidden = true;
+      }
+
+      ui.metrics[0].textContent = `3'-${dna}-5'`;
+      ui.metrics[1].textContent = `3'-${anti}-5'`;
+      ui.metrics[2].textContent = isStop ? 'Sinal' : `${info.mw} Da`;
+      ui.metrics[3].textContent = isStop ? 'Parada' : `${info.kd > 0 ? '+' : ''}${info.kd}`;
+      ui.btn.textContent = `Enviar ${codon} para a Bancada →`;
+      ui.hintNote.textContent = codon === 'AUG'
+        ? 'Será enviada uma fita iniciadora (AUG) pronta para traduzir na Bancada.'
+        : `Ao enviar à Bancada, um códon iniciador AUG é anteposto (TAC + trinca) para que o ribossomo traduza ${info.abbr}.`;
+    }
+
+    // Destaque radial coordenado nos 3 anéis (1ª base -> 2ª base -> 3ª base) sem piscar a roda
+    const b1Cur = codon[0];
+    const b12Cur = codon.slice(0, 2);
+    svg.querySelectorAll('.wheel-r1').forEach((s) => s.classList.toggle('is-path-active', s.dataset.b1 === b1Cur));
+    svg.querySelectorAll('.wheel-r2').forEach((s) => s.classList.toggle('is-path-active', s.dataset.b12 === b12Cur));
+    svg.querySelectorAll('.wheel-sector').forEach((s) => s.classList.toggle('is-active', s.dataset.codon === codon));
     onActiveChange?.(codon, info);
   };
 
-  // Anel 1 (Centro -> 1ª Base 5')
+  // Anel 1 (Centro -> 1ª Base 5') — agora interativo e com opacidade equilibrada
   WHEEL_BASES.forEach((b1, i1) => {
     const a1Start = i1 * 90;
     const a1End = a1Start + 90;
     const p1 = elSvg('path', {
       d: arcSectorPath(cx, cy, 34, 78, a1Start, a1End),
+      class: 'wheel-ring-btn wheel-r1',
+      'data-b1': b1,
+      tabindex: '0',
+      role: 'button',
+      'aria-label': `1ª base ${b1}`,
       fill: BASE_FILL[b1],
-      'fill-opacity': 0.85,
+      'fill-opacity': 0.36,
       stroke: 'var(--surface)',
       'stroke-width': 2
     });
+    p1.addEventListener('click', () => updateInspector(`${b1}${activeCodon[1]}${activeCodon[2]}`));
+    p1.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); updateInspector(`${b1}${activeCodon[1]}${activeCodon[2]}`); } });
     svg.appendChild(p1);
     const l1Pos = polarToCartesian(cx, cy, 56, a1Start + 45);
     svg.appendChild(elSvg('text', {
       x: l1Pos.x.toFixed(1), y: (l1Pos.y + 5).toFixed(1),
-      'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700,
-      'font-family': 'IBM Plex Mono, monospace', fill: '#fff', 'pointer-events': 'none'
+      'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800,
+      'font-family': 'IBM Plex Mono, monospace', fill: 'var(--text)', 'pointer-events': 'none'
     }, b1));
 
-    // Anel 2 (2ª Base)
+    // Anel 2 (2ª Base) — interativo e equilibrado
     WHEEL_BASES.forEach((b2, i2) => {
       const a2Start = a1Start + i2 * 22.5;
       const a2End = a2Start + 22.5;
-      svg.appendChild(elSvg('path', {
+      const p2 = elSvg('path', {
         d: arcSectorPath(cx, cy, 80, 122, a2Start, a2End),
+        class: 'wheel-ring-btn wheel-r2',
+        'data-b12': `${b1}${b2}`,
+        tabindex: '0',
+        role: 'button',
+        'aria-label': `1ª e 2ª bases ${b1}${b2}`,
         fill: BASE_FILL[b2],
-        'fill-opacity': 0.72,
+        'fill-opacity': 0.28,
         stroke: 'var(--surface)',
         'stroke-width': 1.5
-      }));
+      });
+      p2.addEventListener('click', () => updateInspector(`${b1}${b2}${activeCodon[2]}`));
+      p2.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); updateInspector(`${b1}${b2}${activeCodon[2]}`); } });
+      svg.appendChild(p2);
       const l2Pos = polarToCartesian(cx, cy, 101, a2Start + 11.25);
       svg.appendChild(elSvg('text', {
         x: l2Pos.x.toFixed(1), y: (l2Pos.y + 3.5).toFixed(1),
-        'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700,
-        'font-family': 'IBM Plex Mono, monospace', fill: '#fff', 'pointer-events': 'none'
+        'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800,
+        'font-family': 'IBM Plex Mono, monospace', fill: 'var(--text)', 'pointer-events': 'none'
       }, b2));
 
       // Anel 3 (3ª Base 3' + Aminoácido)
@@ -501,7 +539,7 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
           role: 'button',
           'aria-label': `Códon ${codon}, codifica ${info.name}`,
           fill: aaColor(info),
-          'fill-opacity': 0.24,
+          'fill-opacity': 0.22,
           stroke: 'var(--surface)',
           'stroke-width': 1
         });
@@ -849,5 +887,277 @@ export function renderAtlasPedigreeSvg(host, descHost, patternKey = 'AR') {
   const pat = PEDIGREE_PATTERNS[patternKey] || PEDIGREE_PATTERNS.AR;
   host.appendChild(renderPedigreeSvg(patternKey, { showGenotypes: false, showCarriers: true, showProband: true }));
   if (descHost) descHost.textContent = `${pat.name}: ${pat.desc}`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * CAPÍTULO 1: DOGMA CENTRAL DA BIOLOGIA MOLECULAR (FLUXO & CÉLULA)
+ * ═══════════════════════════════════════════════════════════════ */
+const DOGMA_STAGES = {
+  replication: {
+    id: 'replication',
+    title: '1. Replicação Semiconservativa (DNA ⇄ DNA)',
+    dir: "Síntese 5'→3' · Núcleo (Fase S)",
+    enzymes: 'Helicase (CMG / DnaB) · Topoisomerase · Primase · DNA Polimerases · DNA Ligase',
+    summary: 'Cada fita parental da dupla-hélice serve de molde para sintetizar uma fita complementar nova, garantindo cópia fiel do genoma antes da divisão celular.',
+    ctaLabel: 'Abrir Simulador de Replicação →'
+  },
+  transcription: {
+    id: 'transcription',
+    title: '2. Transcrição & Processamento (DNA → RNAm)',
+    dir: "Molde 3'→5' → RNA 5'→3'",
+    enzymes: "RNA Polimerase II (ou σ⁷⁰) · Cap 5' (m⁷G) · Spliceossomo (GU–A–AG) · Poli-A Polimerase",
+    summary: 'Um segmento gênico é aberto localmente em bolha de transcrição (~12 pb) para sintetizar pré-RNAm complementar (U no lugar de T). Em eucariotos, íntrons são excisados em laço Lariat.',
+    ctaLabel: 'Abrir Transcrição & Splicing →'
+  },
+  translation: {
+    id: 'translation',
+    title: '3. Tradução Ribossomal (RNAm → Proteína)',
+    dir: "Leitura 5'→3' → Cadeia N→C",
+    enzymes: 'Ribossomo 80S/70S (ribozima 28S/23S rRNA) · Aminoacil-tRNAs · eEF1A/eEF2 · eRF1',
+    summary: 'No citoplasma, o ribossomo decodifica cada trinca (códon) do RNAm via anticódon do tRNA e catalisa ligações peptídicas formando a proteína funcional enovelada.',
+    ctaLabel: 'Abrir Simulador de Tradução →'
+  },
+  reverse: {
+    id: 'reverse',
+    title: 'Fluxo Especial · Transcrição Reversa (RNA → DNA)',
+    dir: "Molde RNA 3'→5' → cDNA 5'→3'",
+    enzymes: 'Transcriptase Reversa (Retrovírus) · Telomerase (TERT + molde interno TERC)',
+    summary: 'Exceção prevista por Francis Crick (1970): enzimas RNA-dependentes sintetizam DNA a partir de RNA — essencial em retrovírus e na extensão dos telômeros humanos.',
+    ctaLabel: 'Ver Telomerase na Replicação →'
+  }
+};
+
+export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', activeStage = 'replication', onSelectStage, onOpenSim } = {}) {
+  if (!host) return;
+  host.textContent = '';
+
+  const isCell = view === 'cell';
+  const svg = elSvg('svg', {
+    viewBox: '0 0 740 310',
+    class: 'dogma-atlas-svg',
+    role: 'img',
+    'aria-label': isCell
+      ? 'Esquema celular do Dogma Central: Núcleo, Poro Nuclear e Citoplasma'
+      : 'Esquema do Dogma Central da Biologia Molecular: Replicação, Transcrição, Transcrição Reversa e Tradução'
+  });
+
+  const drawMiniHelix = (x0, y0, len, amp, cycles) => {
+    const g = elSvg('g');
+    const step = 4;
+    let d1 = '';
+    let d2 = '';
+    const baseClrs = ['var(--base-a)', 'var(--base-t)', 'var(--base-c)', 'var(--base-g)'];
+    for (let dx = 0; dx <= len; dx += step) {
+      const ang = (dx / len) * Math.PI * 2 * cycles;
+      const y1 = y0 - amp * Math.cos(ang);
+      const y2 = y0 - amp * Math.cos(ang + 2.38);
+      d1 += `${dx === 0 ? 'M' : 'L'} ${(x0 + dx).toFixed(1)} ${y1.toFixed(1)} `;
+      d2 += `${dx === 0 ? 'M' : 'L'} ${(x0 + dx).toFixed(1)} ${y2.toFixed(1)} `;
+      if (dx > 4 && dx < len - 4 && dx % 12 === 0) {
+        const bi = (dx / 12) % 4;
+        const ym = (y1 + y2) / 2;
+        g.appendChild(elSvg('line', { x1: x0 + dx, y1: y1, x2: x0 + dx, y2: ym, stroke: baseClrs[bi], 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
+        g.appendChild(elSvg('line', { x1: x0 + dx, y1: ym, x2: x0 + dx, y2: y2, stroke: baseClrs[(bi + 1) % 4], 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
+      }
+    }
+    g.appendChild(elSvg('path', { d: d1, fill: 'none', stroke: 'var(--tpl-top)', 'stroke-width': 3.4, 'stroke-linecap': 'round' }));
+    g.appendChild(elSvg('path', { d: d2, fill: 'none', stroke: 'var(--tpl-bot)', 'stroke-width': 3.4, 'stroke-linecap': 'round' }));
+    return g;
+  };
+
+  const makeHitCard = (stageId, x, y, w, h, title, accent) => {
+    const isSel = activeStage === stageId;
+    const g = elSvg('g', {
+      class: `dogma-svg-hit dogma-stage-card${isSel ? ' is-selected' : ''}`,
+      'data-dogma-stage': stageId,
+      tabindex: '0',
+      role: 'button',
+      'aria-label': title
+    });
+    g.appendChild(elSvg('rect', {
+      x, y, width: w, height: h, rx: 12,
+      fill: isSel ? `color-mix(in srgb, ${accent} 12%, var(--surface))` : 'var(--surface)',
+      stroke: isSel ? accent : 'var(--border)',
+      'stroke-width': isSel ? 2.4 : 1.4
+    }));
+    g.appendChild(elSvg('text', {
+      x: x + w / 2, y: y + 18, 'text-anchor': 'middle',
+      'font-size': 9.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace',
+      fill: accent
+    }, title));
+    g.addEventListener('click', () => onSelectStage?.(stageId));
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onSelectStage?.(stageId);
+      }
+    });
+    return g;
+  };
+
+  if (!isCell) {
+    // 1. Replicação (DNA ⇄ DNA)
+    const gRepl = makeHitCard('replication', 16, 14, 212, 274, '1. REPLICAÇÃO (DNA ⇄ DNA)', 'var(--strand-lead)');
+    gRepl.appendChild(elSvg('path', {
+      d: 'M 92 46 C 38 46, 32 106, 82 112',
+      fill: 'none', stroke: 'var(--strand-lead)', 'stroke-width': 2.6, 'stroke-dasharray': '5 3',
+      class: 'dogma-flow-dash'
+    }));
+    gRepl.appendChild(elSvg('polygon', { points: '80,106 92,113 79,118', fill: 'var(--strand-lead)' }));
+    gRepl.appendChild(drawMiniHelix(42, 78, 162, 16, 2.5));
+    gRepl.appendChild(elSvg('path', { d: 'M 32 186 H 70 C 90 156, 152 156, 172 186 H 212', fill: 'none', stroke: 'var(--tpl-top)', 'stroke-width': 3.4 }));
+    gRepl.appendChild(elSvg('path', { d: 'M 32 196 H 70 C 90 226, 152 226, 172 196 H 212', fill: 'none', stroke: 'var(--tpl-bot)', 'stroke-width': 3.4 }));
+    gRepl.appendChild(elSvg('path', { d: 'M 82 174 C 102 164, 138 164, 158 174', fill: 'none', stroke: 'var(--strand-lag)', 'stroke-width': 3.2, 'stroke-dasharray': '8 3' }));
+    gRepl.appendChild(elSvg('path', { d: 'M 82 208 C 102 218, 138 218, 158 208', fill: 'none', stroke: 'var(--strand-lead)', 'stroke-width': 3.2 }));
+    gRepl.appendChild(elSvg('rect', { x: 103, y: 158, width: 38, height: 18, rx: 6, fill: 'color-mix(in srgb, var(--strand-lag) 24%, var(--surface))', stroke: 'var(--strand-lag)', 'stroke-width': 1.6 }));
+    gRepl.appendChild(elSvg('rect', { x: 103, y: 206, width: 38, height: 18, rx: 6, fill: 'color-mix(in srgb, var(--strand-lead) 24%, var(--surface))', stroke: 'var(--strand-lead)', 'stroke-width': 1.6 }));
+    gRepl.appendChild(elSvg('text', { x: 122, y: 170, 'text-anchor': 'middle', 'font-size': 7.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lag)' }, 'Pol δ/III'));
+    gRepl.appendChild(elSvg('text', { x: 122, y: 218, 'text-anchor': 'middle', 'font-size': 7.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)' }, 'Pol ε/III'));
+    gRepl.appendChild(elSvg('text', { x: 122, y: 254, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, '2 Duplas-Hélices Filhas'));
+    gRepl.appendChild(elSvg('text', { x: 122, y: 270, 'text-anchor': 'middle', 'font-size': 7.6, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)' }, 'Semiconservativa'));
+    svg.appendChild(gRepl);
+
+    // Seta 1 -> 2
+    svg.appendChild(elSvg('path', { d: 'M 232 128 H 260', stroke: 'var(--accent)', 'stroke-width': 3, class: 'dogma-flow-dash', 'stroke-dasharray': '6 3' }));
+    svg.appendChild(elSvg('polygon', { points: '256,122 266,128 256,134', fill: 'var(--accent)' }));
+
+    // 2. Transcrição & Splicing (DNA -> RNA)
+    const gTx = makeHitCard('transcription', 268, 14, 212, 224, '2. TRANSCRIÇÃO (DNA → RNA)', 'var(--base-u)');
+    gTx.appendChild(elSvg('path', { d: 'M 282 96 H 322 C 342 68, 402 68, 422 96 H 464', fill: 'none', stroke: 'var(--tpl-top)', 'stroke-width': 3.4 }));
+    gTx.appendChild(elSvg('path', { d: 'M 282 106 H 322 C 342 134, 402 134, 422 106 H 464', fill: 'none', stroke: 'var(--tpl-bot)', 'stroke-width': 3.4 }));
+    gTx.appendChild(elSvg('ellipse', { cx: 380, cy: 101, rx: 46, ry: 34, fill: 'color-mix(in srgb, var(--enz-topo) 18%, var(--surface))', stroke: 'var(--enz-topo)', 'stroke-width': 2 }));
+    gTx.appendChild(elSvg('text', { x: 380, y: 78, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--enz-topo)' }, 'RNA Pol II'));
+    gTx.appendChild(elSvg('path', { d: 'M 298 154 Q 330 132, 354 112 H 402', fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 3.8, 'stroke-linecap': 'round' }));
+    gTx.appendChild(elSvg('text', { x: 296, y: 168, 'font-size': 8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, "5' Cap · pré-RNAm"));
+    gTx.appendChild(elSvg('rect', { x: 286, y: 186, width: 46, height: 18, rx: 5, fill: 'color-mix(in srgb, var(--strand-lead) 22%, var(--surface))', stroke: 'var(--strand-lead)', 'stroke-width': 1.5 }));
+    gTx.appendChild(elSvg('rect', { x: 338, y: 186, width: 46, height: 18, rx: 5, fill: 'color-mix(in srgb, var(--strand-lead) 22%, var(--surface))', stroke: 'var(--strand-lead)', 'stroke-width': 1.5 }));
+    gTx.appendChild(elSvg('rect', { x: 390, y: 186, width: 68, height: 18, rx: 9, fill: 'color-mix(in srgb, var(--enz-lig) 22%, var(--surface))', stroke: 'var(--enz-lig)', 'stroke-width': 1.5 }));
+    gTx.appendChild(elSvg('text', { x: 309, y: 198, 'text-anchor': 'middle', 'font-size': 7, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)' }, 'Éxon 1'));
+    gTx.appendChild(elSvg('text', { x: 361, y: 198, 'text-anchor': 'middle', 'font-size': 7, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)' }, 'Éxon 2'));
+    gTx.appendChild(elSvg('text', { x: 424, y: 198, 'text-anchor': 'middle', 'font-size': 6.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--text)' }, "Poli-A 3'"));
+    gTx.appendChild(elSvg('text', { x: 374, y: 224, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Splicing (GU·A·AG) → Maduro'));
+    svg.appendChild(gTx);
+
+    // Transcrição Reversa
+    const gRev = makeHitCard('reverse', 268, 246, 212, 42, '↺ TRANSCRIÇÃO REVERSA (RNA → DNA)', 'var(--enz-hel)');
+    gRev.appendChild(elSvg('text', { x: 374, y: 277, 'text-anchor': 'middle', 'font-size': 7.4, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Transcriptase Reversa · Telomerase'));
+    svg.appendChild(gRev);
+
+    // Seta 2 -> 3
+    svg.appendChild(elSvg('path', { d: 'M 484 128 H 512', stroke: 'var(--accent)', 'stroke-width': 3, class: 'dogma-flow-dash', 'stroke-dasharray': '6 3' }));
+    svg.appendChild(elSvg('polygon', { points: '508,122 518,128 508,134', fill: 'var(--accent)' }));
+
+    // 3. Tradução (RNA -> Proteína)
+    const gTr = makeHitCard('translation', 520, 14, 204, 274, '3. TRADUÇÃO (RNA → PROTEÍNA)', 'var(--accent)');
+    gTr.appendChild(elSvg('path', { d: 'M 556 178 C 552 126, 594 108, 622 108 C 650 108, 690 126, 686 178 Z', fill: 'color-mix(in srgb, var(--accent) 18%, var(--surface))', stroke: 'var(--accent)', 'stroke-width': 2 }));
+    gTr.appendChild(elSvg('rect', { x: 562, y: 196, width: 118, height: 26, rx: 13, fill: 'color-mix(in srgb, var(--strand-lead) 16%, var(--surface))', stroke: 'var(--strand-lead)', 'stroke-width': 1.8 }));
+    gTr.appendChild(elSvg('line', { x1: 534, y1: 188, x2: 710, y2: 188, stroke: 'var(--base-u)', 'stroke-width': 4, 'stroke-linecap': 'round' }));
+    gTr.appendChild(elSvg('text', { x: 621, y: 212, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)' }, 'Ribossomo 80S/70S'));
+    gTr.appendChild(elSvg('path', { d: 'M 634 142 H 644 V 176 H 634 Z', fill: 'color-mix(in srgb, var(--base-t) 25%, var(--surface))', stroke: 'var(--base-t)', 'stroke-width': 1.6 }));
+    gTr.appendChild(elSvg('circle', { cx: 639, cy: 136, r: 6, fill: 'var(--base-t)' }));
+    gTr.appendChild(elSvg('text', { x: 668, y: 140, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, 'tRNA'));
+    const aaPts = [[616, 114, 'var(--base-a)'], [602, 96, 'var(--base-t)'], [588, 84, 'var(--accent)'], [574, 72, 'var(--base-g)'], [590, 56, 'var(--base-c)'], [610, 52, 'var(--base-a)'], [628, 60, 'var(--base-t)']];
+    let pLine = '';
+    aaPts.forEach(([ax, ay], idx) => { pLine += `${idx === 0 ? 'M' : 'L'} ${ax} ${ay} `; });
+    gTr.appendChild(elSvg('path', { d: pLine, fill: 'none', stroke: 'var(--text)', 'stroke-width': 2 }));
+    aaPts.forEach(([ax, ay, clr]) => {
+      gTr.appendChild(elSvg('circle', { cx: ax, cy: ay, r: 7, fill: clr, stroke: 'var(--surface)', 'stroke-width': 1.4 }));
+    });
+    gTr.appendChild(elSvg('text', { x: 668, y: 62, 'text-anchor': 'middle', 'font-size': 8.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'Proteína'));
+    gTr.appendChild(elSvg('text', { x: 621, y: 254, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Códons → Aminoácidos'));
+    gTr.appendChild(elSvg('text', { x: 621, y: 270, 'text-anchor': 'middle', 'font-size': 7.6, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'N-terminal → C-terminal'));
+    svg.appendChild(gTr);
+  } else {
+    // Visão Celular Compartimentada: Núcleo -> Poro Nuclear -> Citoplasma
+    svg.appendChild(elSvg('rect', { x: 8, y: 8, width: 724, height: 294, rx: 16, fill: 'color-mix(in srgb, var(--accent) 5%, var(--bg))', stroke: 'var(--border)', 'stroke-width': 1.4 }));
+    svg.appendChild(elSvg('text', { x: 714, y: 28, 'text-anchor': 'end', 'font-size': 9.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'CITOPLASMA'));
+
+    svg.appendChild(elSvg('path', {
+      d: 'M 14 14 H 286 C 344 14, 366 78, 366 130 H 352 C 352 84, 332 28, 280 28 H 14 Z',
+      fill: 'color-mix(in srgb, var(--enz-hel) 14%, var(--surface))', stroke: 'var(--enz-hel)', 'stroke-width': 2
+    }));
+    svg.appendChild(elSvg('path', {
+      d: 'M 14 296 H 286 C 344 296, 366 232, 366 184 H 352 C 352 226, 332 282, 280 282 H 14 Z',
+      fill: 'color-mix(in srgb, var(--enz-hel) 14%, var(--surface))', stroke: 'var(--enz-hel)', 'stroke-width': 2
+    }));
+    svg.appendChild(elSvg('rect', { x: 14, y: 28, width: 336, height: 254, rx: 10, fill: 'color-mix(in srgb, var(--enz-hel) 7%, var(--surface))', opacity: 0.55 }));
+    svg.appendChild(elSvg('text', { x: 28, y: 46, 'font-size': 9.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--enz-hel)' }, 'NÚCLEO CELULAR'));
+    svg.appendChild(elSvg('text', { x: 359, y: 122, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--enz-hel)' }, 'Poro'));
+    svg.appendChild(elSvg('text', { x: 359, y: 198, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--enz-hel)' }, 'Nuclear'));
+
+    const gNucRepl = makeHitCard('replication', 28, 58, 290, 82, 'REPLICAÇÃO (DNA ⇄ DNA)', 'var(--strand-lead)');
+    gNucRepl.appendChild(drawMiniHelix(44, 106, 256, 15, 3.5));
+    svg.appendChild(gNucRepl);
+
+    const gNucTx = makeHitCard('transcription', 28, 154, 290, 118, "TRANSCRIÇÃO & SPLICING (Cap 5' · Poli-A)", 'var(--base-u)');
+    gNucTx.appendChild(elSvg('path', { d: 'M 42 204 H 96 C 118 180, 178 180, 200 204 H 302', fill: 'none', stroke: 'var(--tpl-top)', 'stroke-width': 3.2 }));
+    gNucTx.appendChild(elSvg('path', { d: 'M 42 214 H 96 C 118 238, 178 238, 200 214 H 302', fill: 'none', stroke: 'var(--tpl-bot)', 'stroke-width': 3.2 }));
+    gNucTx.appendChild(elSvg('ellipse', { cx: 150, cy: 209, rx: 38, ry: 24, fill: 'color-mix(in srgb, var(--enz-topo) 20%, var(--surface))', stroke: 'var(--enz-topo)', 'stroke-width': 1.8 }));
+    gNucTx.appendChild(elSvg('text', { x: 150, y: 212, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--enz-topo)' }, 'RNA Pol II'));
+    gNucTx.appendChild(elSvg('path', { d: 'M 150 222 Q 210 250, 294 246', fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 3.8, 'stroke-linecap': 'round' }));
+    gNucTx.appendChild(elSvg('text', { x: 220, y: 263, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, 'pré-RNAm → RNAm maduro'));
+    svg.appendChild(gNucTx);
+
+    svg.appendChild(elSvg('path', {
+      d: 'M 322 206 C 348 190, 366 158, 424 158',
+      fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 3.6, 'stroke-dasharray': '7 3',
+      class: 'dogma-flow-dash'
+    }));
+    svg.appendChild(elSvg('polygon', { points: '420,152 432,158 420,164', fill: 'var(--base-u)' }));
+    svg.appendChild(elSvg('text', { x: 394, y: 146, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, 'RNAm maduro'));
+
+    const gCytTr = makeHitCard('translation', 436, 56, 276, 218, 'TRADUÇÃO NO RIBOSSOMO 80S', 'var(--accent)');
+    gCytTr.appendChild(elSvg('path', { d: 'M 498 186 C 492 130, 540 112, 574 112 C 608 112, 654 130, 650 186 Z', fill: 'color-mix(in srgb, var(--accent) 18%, var(--surface))', stroke: 'var(--accent)', 'stroke-width': 2 }));
+    gCytTr.appendChild(elSvg('rect', { x: 506, y: 204, width: 136, height: 28, rx: 14, fill: 'color-mix(in srgb, var(--strand-lead) 16%, var(--surface))', stroke: 'var(--strand-lead)', 'stroke-width': 1.8 }));
+    gCytTr.appendChild(elSvg('line', { x1: 454, y1: 196, x2: 694, y2: 196, stroke: 'var(--base-u)', 'stroke-width': 4, 'stroke-linecap': 'round' }));
+    gCytTr.appendChild(elSvg('text', { x: 574, y: 221, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)' }, 'Subunidades 60S + 40S'));
+    gCytTr.appendChild(elSvg('rect', { x: 600, y: 142, width: 12, height: 34, rx: 4, fill: 'color-mix(in srgb, var(--base-t) 25%, var(--surface))', stroke: 'var(--base-t)', 'stroke-width': 1.6 }));
+    gCytTr.appendChild(elSvg('circle', { cx: 606, cy: 136, r: 6, fill: 'var(--base-t)' }));
+    gCytTr.appendChild(elSvg('text', { x: 636, y: 142, 'font-size': 8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, 'tRNA'));
+    const pBeads = [[566, 118, 'var(--base-a)'], [550, 100, 'var(--base-t)'], [534, 88, 'var(--accent)'], [552, 74, 'var(--base-g)'], [572, 72, 'var(--base-c)'], [592, 82, 'var(--base-a)'], [612, 76, 'var(--accent)']];
+    pBeads.forEach(([bx, by, clr], idx) => {
+      if (idx > 0) {
+        gCytTr.appendChild(elSvg('line', { x1: pBeads[idx - 1][0], y1: pBeads[idx - 1][1], x2: bx, y2: by, stroke: 'var(--text)', 'stroke-width': 2 }));
+      }
+      gCytTr.appendChild(elSvg('circle', { cx: bx, cy: by, r: 7.5, fill: clr, stroke: 'var(--surface)', 'stroke-width': 1.5 }));
+    });
+    gCytTr.appendChild(elSvg('text', { x: 656, y: 80, 'text-anchor': 'middle', 'font-size': 8.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'Proteína'));
+    gCytTr.appendChild(elSvg('text', { x: 574, y: 256, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Enovelamento co-traducional no citosol'));
+    svg.appendChild(gCytTr);
+  }
+
+  host.appendChild(svg);
+
+  const st = DOGMA_STAGES[activeStage] || DOGMA_STAGES.replication;
+  if (detailHost) {
+    detailHost.textContent = '';
+    const head = document.createElement('div');
+    head.className = 'wb-section-head';
+    head.style.marginBottom = '6px';
+    const h3 = document.createElement('strong');
+    h3.textContent = st.title;
+    const dir = document.createElement('span');
+    dir.className = 'orf-frame-badge mono';
+    dir.textContent = st.dir;
+    head.append(h3, dir);
+
+    const enz = document.createElement('div');
+    enz.className = 'mono muted-text';
+    enz.style.cssText = 'font-size:0.78rem; margin-bottom:6px;';
+    enz.textContent = `Complexos moleculares: ${st.enzymes}`;
+
+    const desc = document.createElement('p');
+    desc.className = 'muted-text';
+    desc.style.margin = '0 0 10px';
+    desc.textContent = st.summary;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'beta-btn-primary';
+    btn.textContent = st.ctaLabel;
+    btn.addEventListener('click', () => onOpenSim?.(st.id));
+
+    detailHost.append(head, enz, desc, btn);
+  }
 }
 

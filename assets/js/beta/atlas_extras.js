@@ -5,20 +5,27 @@
 
 import { STATIC_QUIZ_BANK } from './quiz_bank.js';
 
-export const ATLAS_CHAPTER_ORDER = ['dna', 'rna', 'codons', 'diseases', 'crispr', 'mendel', 'popgen', 'cytogen'];
+export const ATLAS_CHAPTER_ORDER = ['dogma', 'dna', 'rna', 'codons', 'diseases', 'crispr', 'mendel', 'popgen', 'cytogen'];
 
 export const ATLAS_CHAPTER_META = {
-  dna: { num: 1, tag: 'Cap. 1 · DNA', cat: 'molecular', hint: 'Anote: o que acontece com o %GC e com as pontes de H quando você diminui %A?' },
-  rna: { num: 2, tag: 'Cap. 2 · RNA', cat: 'molecular', hint: 'Anote: qual a diferença prática entre excisar íntrons e pular um éxon (splicing alternativo)?' },
-  codons: { num: 3, tag: 'Cap. 3 · Códons', cat: 'molecular', hint: 'Anote: quantos códons diferentes levam ao mesmo aminoácido e por que isso protege contra mutações?' },
-  diseases: { num: 4, tag: 'Cap. 4 · Patologias', cat: 'molecular', hint: 'Anote: compare como 1 troca de base (HbS), 1 parada (Talassemia) e 1 deleção (ΔF508) afetam a proteína.' },
-  crispr: { num: 5, tag: 'Cap. 5 · CRISPR', cat: 'molecular', hint: 'Anote: quando um laboratório prefere reparo por NHEJ em vez de HDR?' },
-  mendel: { num: 6, tag: 'Cap. 6 · Mendel', cat: 'mendel', hint: 'Anote: qual a diferença entre dominância (mesmo gene) e epistasia (genes diferentes)?' },
-  popgen: { num: 7, tag: 'Cap. 7 · Populações', cat: 'popgen', hint: 'Anote: em que valor de p os heterozigotos (2pq) atingem 50% e por que alelos raros se escondem em Aa?' },
-  cytogen: { num: 8, tag: 'Cap. 8 · Citogenética', cat: 'karyotype', hint: 'Anote: por que erro na Meiose I afeta 100% dos gametas, enquanto na Meiose II afeta apenas 50%?' }
+  dogma: { num: 1, tag: 'Cap. 1 · Dogma Central', cat: 'molecular', hint: 'Anote: qual a diferença entre Replicação (DNA→DNA), Transcrição (DNA→RNA), Tradução (RNA→Proteína) e Transcrição Reversa (RNA→DNA)?' },
+  dna: { num: 2, tag: 'Cap. 2 · DNA', cat: 'molecular', hint: 'Anote: o que acontece com o %GC e com as pontes de H quando você diminui %A?' },
+  rna: { num: 3, tag: 'Cap. 3 · RNA', cat: 'molecular', hint: 'Anote: qual a diferença prática entre excisar íntrons e pular um éxon (splicing alternativo)?' },
+  codons: { num: 4, tag: 'Cap. 4 · Códons', cat: 'molecular', hint: 'Anote: quantos códons diferentes levam ao mesmo aminoácido e por que isso protege contra mutações?' },
+  diseases: { num: 5, tag: 'Cap. 5 · Patologias', cat: 'molecular', hint: 'Anote: compare como 1 troca de base (HbS), 1 parada (Talassemia) e 1 deleção (ΔF508) afetam a proteína.' },
+  crispr: { num: 6, tag: 'Cap. 6 · CRISPR', cat: 'molecular', hint: 'Anote: quando um laboratório prefere reparo por NHEJ em vez de HDR?' },
+  mendel: { num: 7, tag: 'Cap. 7 · Mendel', cat: 'mendel', hint: 'Anote: qual a diferença entre dominância (mesmo gene) e epistasia (genes diferentes)?' },
+  popgen: { num: 8, tag: 'Cap. 8 · Populações', cat: 'popgen', hint: 'Anote: em que valor de p os heterozigotos (2pq) atingem 50% e por que alelos raros se escondem em Aa?' },
+  cytogen: { num: 9, tag: 'Cap. 9 · Citogenética', cat: 'karyotype', hint: 'Anote: por que erro na Meiose I afeta 100% dos gametas, enquanto na Meiose II afeta apenas 50%?' }
 };
 
 export const ATLAS_GLOSSARY = {
+  dogma: [
+    { term: 'Dogma Central (Crick, 1958)', def: 'Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.' },
+    { term: 'Transcrição Reversa', def: 'Exceção especializada catalisada pela Transcriptase Reversa (em retrovírus como HIV e na Telomerase TERT), sintetizando DNA complementar (cDNA) a partir de um molde de RNA.' },
+    { term: 'Compartimentação Eucariótica', def: 'Em eucariotos, Replicação e Transcrição/Splicing ocorrem no Núcleo; o RNAm maduro atravessa o Poro Nuclear para ser traduzido pelos Ribossomos 80S no Citoplasma.' },
+    { term: 'Acoplamento Procariótico', def: 'Sem envoltório nuclear, bactérias acoplam Transcrição e Tradução no mesmo compartimento — ribossomos 70S iniciam a tradução do RNAm antes mesmo de a RNA Polimerase terminar.' }
+  ],
   dna: [
     { term: "3' e 5'", def: "Extremidades químicas do esqueleto açúcar-fosfato (carbonos 3' e 5' da desoxirribose). As duas fitas correm em direções opostas (antiparalelas)." },
     { term: 'Purinas vs. Pirimidinas', def: 'Purinas (A e G) têm 2 anéis aromáticos; Pirimidinas (T e C) têm 1 anel. Parear sempre 1 purina + 1 pirimidina mantém o diâmetro constante da hélice.' },
@@ -105,7 +112,7 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
   const nextBtn = document.getElementById('atlas-qc-next');
   const diffEl = document.getElementById('atlas-qc-diff');
   const progEl = document.getElementById('atlas-qc-progress');
-  let curCh = 'dna';
+  let curCh = 'dogma';
   let cursor = 0;
 
   const updateProgressBadge = () => {
@@ -121,11 +128,14 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
     curCh = ch || curCh;
     if (!promptEl || !optsHost || !fbEl) return;
 
-    const meta = ATLAS_CHAPTER_META[curCh] || ATLAS_CHAPTER_META.dna;
+    const meta = ATLAS_CHAPTER_META[curCh] || ATLAS_CHAPTER_META.dogma;
     const catTarget = meta.cat;
     // Filtra questões mais aderentes ao capítulo quando possível
     let pool = STATIC_QUIZ_BANK.filter(q => q.cat === catTarget);
-    if (curCh === 'cytogen') {
+    if (curCh === 'dogma') {
+      const dogPool = pool.filter(q => /dogma|replicação|transcrição|tradução|ribossomo|polimerase/i.test(q.q));
+      if (dogPool.length) pool = dogPool;
+    } else if (curCh === 'cytogen') {
       pool = STATIC_QUIZ_BANK.filter(q => q.cat === 'karyotype' || q.cat === 'pedigree');
     } else if (curCh === 'diseases') {
       const disPool = pool.filter(q => /falciforme|talassemia|missense|nonsense|frameshift/i.test(q.q));

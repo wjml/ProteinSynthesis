@@ -1079,18 +1079,27 @@ body.dark-theme .base-g { color: var(--base-g); }
   border-radius: 999px;
 }
 
-/* Fita de grupo fosfato & ligações fosfodiéster (esferas de fosfato + haste fosfodiéster) */
+/* Fita de grupo fosfato & ligações fosfodiéster — nivelada visualmente à cena de Replicação */
+.dna-helix-cap {
+  width: 28px;
+  height: 74px;
+  flex: 0 0 28px;
+  align-self: center;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
 .duplex-grid {
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: stretch;
   position: relative;
   min-width: max-content;
-  padding-top: 10px;
+  padding-top: 5px;
 }
 
 body:not([data-layer="basic"]) .duplex-grid {
-  padding-bottom: 10px;
+  padding-bottom: 5px;
 }
 
 .mrna-grid {
@@ -1102,43 +1111,43 @@ body:not([data-layer="basic"]) .duplex-grid {
 }
 
 .mrna-grid:not(.diff-grid) {
-  padding-bottom: 10px;
+  padding-bottom: 5px;
 }
 
 .duplex-grid::before {
   content: "";
   position: absolute;
-  top: 2px;
+  top: 0;
   left: 0;
   right: 0;
-  height: 3.5px;
+  height: 5.5px;
   background: var(--tpl-top);
-  opacity: 0.7;
-  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  border-radius: 3px;
 }
 
 body:not([data-layer="basic"]) .duplex-grid::after {
   content: "";
   position: absolute;
-  bottom: 2px;
+  bottom: 0;
   left: 0;
   right: 0;
-  height: 3.5px;
+  height: 5.5px;
   background: var(--tpl-bot);
-  opacity: 0.7;
-  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  border-radius: 3px;
 }
 
 .mrna-grid:not(.diff-grid)::after {
   content: "";
   position: absolute;
-  bottom: 2px;
+  bottom: 0;
   left: 0;
   right: 0;
-  height: 3.5px;
-  background: var(--strand-lead);
-  opacity: 0.75;
-  border-radius: 2px;
+  height: 5.5px;
+  background: var(--base-u);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
 }
 
 /* Coluna de par de bases (largura 22px — ~85% para maior densidade e tabulação exata) */
@@ -1161,18 +1170,18 @@ body:not([data-layer="basic"]) .duplex-grid::after {
   transition: opacity 0.2s ease;
 }
 
-/* Grupo fosfato (1 esfera por nucleotídeo, alinhada à linha fosfodiéster) */
+/* Grupo fosfato (esfera branca centrada diretamente sobre a fita fosfodiéster, como na Replicação) */
 .bp-col.has-phosphate-top::before {
   content: "";
   position: absolute;
-  top: -9px;
+  top: -5px;
   left: 50%;
   transform: translateX(-50%);
-  width: 6px;
-  height: 6px;
+  width: 5.5px;
+  height: 5.5px;
   border-radius: 50%;
-  background: var(--accent);
-  border: 1.5px solid var(--bg);
+  background: var(--surface);
+  border: 1.5px solid var(--tpl-top);
   z-index: 2;
 }
 
@@ -1180,15 +1189,19 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 .mrna-grid .bp-col.has-phosphate-bottom::after {
   content: "";
   position: absolute;
-  bottom: -9px;
+  bottom: -5px;
   left: 50%;
   transform: translateX(-50%);
-  width: 6px;
-  height: 6px;
+  width: 5.5px;
+  height: 5.5px;
   border-radius: 50%;
-  background: var(--accent);
-  border: 1.5px solid var(--bg);
+  background: var(--surface);
+  border: 1.5px solid var(--tpl-bot);
   z-index: 2;
+}
+
+.mrna-grid .bp-col.has-phosphate-bottom::after {
+  border-color: var(--base-u);
 }
 
 /* Wrapper para contorno completo (inclusive em formas com clip-path/mask) */
@@ -2208,6 +2221,116 @@ body.dark-theme .ribo-codon-pill.is-current {
 
 .hw-det-curve {
   pointer-events: none;
+}
+
+/* Roda de Códons: destaque radial suave + altura fixa anti-salto */
+.wheel-ring-btn {
+  cursor: pointer;
+  transition: fill-opacity 0.16s ease, stroke-width 0.16s ease;
+}
+
+.wheel-ring-btn:hover {
+  fill-opacity: 0.62;
+}
+
+.wheel-ring-btn.is-path-active {
+  fill-opacity: 0.84;
+  stroke: var(--text);
+  stroke-width: 2.2;
+}
+
+.wheel-sector {
+  cursor: pointer;
+  transition: fill-opacity 0.14s ease, stroke 0.14s ease;
+}
+
+.wheel-sector:hover {
+  fill-opacity: 0.52;
+}
+
+.wheel-sector.is-active {
+  fill-opacity: 0.88;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.wheel-detail-title {
+  margin: 8px 0 4px;
+  min-height: 2.6rem;
+  line-height: 1.25;
+}
+
+.wheel-detail-deg {
+  font-size: 0.75rem;
+  margin: 0 0 8px;
+  min-height: 2.1rem;
+}
+
+.wheel-detail-img {
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.wheel-detail-img img {
+  max-height: 102px;
+  width: auto;
+  object-fit: contain;
+}
+
+.wheel-stop-card {
+  width: 100%;
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--base-u);
+  background: color-mix(in srgb, var(--base-u) 12%, var(--surface));
+  color: var(--base-u);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.wheel-detail-hint {
+  font-size: 0.75rem;
+  margin: 8px 0 0;
+  min-height: 2.8rem;
+}
+
+/* Atlas Cap. 1: Dogma Central da Biologia Molecular */
+.dogma-atlas-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes dogmaFlowDash {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+.dogma-flow-dash {
+  animation: dogmaFlowDash 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dogma-flow-dash {
+    animation: none;
+  }
+}
+
+.dogma-detail-card {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 
 .ribo-chain-wrap {

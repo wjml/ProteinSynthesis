@@ -78,22 +78,58 @@
       <div class="atlas-grid">
         <article class="atlas-article">
           <div class="mendel-mode-tabs" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas Vivo" style="margin-bottom:10px;">
-            <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-atlas-ch="dna">Cap. 1 · DNA &amp; Chargaff</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="rna">Cap. 2 · RNA &amp; Splicing</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="codons">Cap. 3 · Código Genético</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="diseases">Cap. 4 · Patologia Molecular</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="crispr">Cap. 5 · CRISPR-Cas9</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="mendel">Cap. 6 · Mendel &amp; Epistasia</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="popgen">Cap. 7 · Populações (HW)</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="cytogen">Cap. 8 · Citogenética</button>
+            <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-atlas-ch="dogma">Cap. 1 · Dogma Central</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="dna">Cap. 2 · DNA &amp; Chargaff</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="rna">Cap. 3 · RNA &amp; Splicing</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="codons">Cap. 4 · Código Genético</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="diseases">Cap. 5 · Patologia Molecular</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="crispr">Cap. 6 · CRISPR-Cas9</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="mendel">Cap. 7 · Mendel &amp; Epistasia</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="popgen">Cap. 8 · Populações (HW)</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="cytogen">Cap. 9 · Citogenética</button>
           </div>
           <div class="atlas-utility-bar">
             <button type="button" class="beta-btn-mini" id="atlas-tts-btn" aria-pressed="false" title="Ouvir resumo deste capítulo em voz alta (pt-BR)"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo</button>
             <button type="button" class="beta-btn-mini atlas-jump-nb-btn" id="atlas-jump-notebook-btn"><i class="fas fa-book" aria-hidden="true"></i> Caderno ↓</button>
           </div>
 
-          <div id="atlas-ch-dna" class="atlas-chapter">
-            <div class="atlas-kicker">Capítulo 1 · Estrutura do DNA &amp; Regra de Chargaff</div>
+          <div id="atlas-ch-dogma" class="atlas-chapter">
+            <div class="atlas-kicker">Capítulo 1 · Dogma Central da Biologia Molecular</div>
+            <h1>O Fluxo da Informação Genética: DNA → RNA → Proteína</h1>
+            <p class="atlas-lead">Formulado por Francis Crick, o Dogma Central organiza como a informação hereditária é copiada (<strong>Replicação</strong>), transcrita em mensageiro (<strong>Transcrição &amp; Splicing</strong>) e decodificada em proteínas funcionais (<strong>Tradução</strong>). Clique em qualquer etapa abaixo para explorar e abrir seu simulador interativo:</p>
+            <div class="inline-experiment-card">
+              <div class="inline-exp-header" style="margin-bottom:8px;">
+                <div class="repl-mode-switch" role="group" aria-label="Visão do Dogma Central">
+                  <button type="button" class="beta-btn-mini active" id="dogma-view-flow" aria-pressed="true">Fluxo Geral (+ Transcrição Reversa)</button>
+                  <button type="button" class="beta-btn-mini" id="dogma-view-cell" aria-pressed="false">Visão Celular (Núcleo → Citoplasma)</button>
+                </div>
+                <span class="badge mono">DNA ⇄ DNA → RNA → Proteína</span>
+              </div>
+              <div id="atlas-dogma-svg" class="atlas-svg-stage"></div>
+              <div id="atlas-dogma-detail" class="dogma-detail-card"></div>
+            </div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card">
+                <h3>1. Replicação (DNA → DNA)</h3>
+                <p>Garante a transmissão fiel do genoma às células-filhas por mecanismo semiconservativo em forquilhas bidirecionais.</p>
+              </div>
+              <div class="concept-card">
+                <h3>2. Transcrição (DNA → RNA)</h3>
+                <p>A RNA Polimerase sintetiza RNA 5'→3' a partir da fita molde 3'→5'; em eucariotos, Cap 5', Splicing e Cauda Poli-A geram RNAm maduro.</p>
+              </div>
+              <div class="concept-card">
+                <h3>3. Tradução (RNA → Proteína)</h3>
+                <p>Ribossomos (80S/70S) leem códons 5'→3' com auxílio de tRNAs e sintetizam polipeptídeos N→C que se enovelam em proteínas ativas.</p>
+              </div>
+              <div class="concept-card" data-visible-layers="intermediate advanced">
+                <h3>Exceção: Transcrição Reversa</h3>
+                <p>Retrovírus e a Telomerase humana (TERT+TERC) sintetizam DNA a partir de molde de RNA, sem violar a barreira proteína → ácido nucleico.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="atlas-ch-dna" class="atlas-chapter" hidden>
+            <div class="atlas-kicker">Capítulo 2 · Estrutura do DNA &amp; Regra de Chargaff</div>
             <h1>Antiparalelismo, Replicação e Proporções de Bases</h1>
             <p class="atlas-lead">Na dupla-hélice, Adenina pareia com Timina (2 pontes de H) e Guanina com Citosina (3
               pontes de H). Ajuste %A abaixo para calcular todas as frações:</p>
@@ -131,7 +167,7 @@
           </div>
 
           <div id="atlas-ch-rna" class="atlas-chapter" hidden>
-            <div class="atlas-kicker">Capítulo 2 · Transcrição &amp; Processamento do RNA</div>
+            <div class="atlas-kicker">Capítulo 3 · Transcrição &amp; Processamento do RNA</div>
             <h1>Do Pré-RNAm ao RNAm Maduro</h1>
             <p class="atlas-lead">Em eucariotos, o transcrito primário passa por cap 5', cauda poli-A e remoção de
               íntrons (splicing).</p>
@@ -170,7 +206,7 @@
           </div>
 
           <div id="atlas-ch-codons" class="atlas-chapter" hidden>
-            <div class="atlas-kicker">Capítulo 3 · Código Genético Degenerado</div>
+            <div class="atlas-kicker">Capítulo 4 · Código Genético Degenerado</div>
             <h1>Roda de Códons SVG &amp; Matriz Completa</h1>
             <p class="atlas-lead">Leia do centro (1ª base 5') para a borda (3ª base 3') ou clique em qualquer códon da
               tabela abaixo para enviá-lo à Bancada Molecular:</p>
@@ -200,7 +236,7 @@
           </div>
 
           <div id="atlas-ch-diseases" class="atlas-chapter" hidden>
-            <div class="atlas-kicker">Capítulo 4 · Patologia Molecular</div>
+            <div class="atlas-kicker">Capítulo 5 · Patologia Molecular</div>
             <h1>Como uma única mutação altera a proteína e a fisiologia</h1>
             <p class="atlas-lead">
               Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3
@@ -275,7 +311,7 @@
           </div><!-- /#atlas-ch-diseases -->
 
           <div id="atlas-ch-crispr" class="atlas-chapter" hidden>
-            <div class="atlas-kicker">Capítulo 5 · Edição Genômica Programável</div>
+            <div class="atlas-kicker">Capítulo 6 · Edição Genômica Programável</div>
             <h1>Como o sistema CRISPR-Cas9 localiza, cliva e edita o DNA</h1>
             <p class="atlas-lead">Guiada por um RNA de 20 nt adjacente a um motivo PAM (5'-NGG-3'), a endonuclease Cas9 provoca quebra dupla fita (DSB) reparada por via NHEJ ou HDR.</p>
             <div class="inline-experiment-card">
@@ -300,7 +336,7 @@
           </div>
 
           <div id="atlas-ch-mendel" class="atlas-chapter" hidden>
-            <div class="atlas-kicker">Capítulo 6 · Herança Mendeliana &amp; Interações Gênicas</div>
+            <div class="atlas-kicker">Capítulo 7 · Herança Mendeliana &amp; Interações Gênicas</div>
             <h1>Segregação, Dominância, Alelos Múltiplos e Epistasia</h1>
             <p class="atlas-lead">Alterne os modelos abaixo para visualizar como diferentes relações entre alelos e genes não-alelos transformam as proporções fenotípicas da F2.</p>
             <div class="inline-experiment-card">
@@ -327,7 +363,7 @@
           </div>
 
           <div id="atlas-ch-popgen" class="atlas-chapter" hidden>
-            <div class="atlas-kicker">Capítulo 7 · Genética de Populações &amp; Evolução</div>
+            <div class="atlas-kicker">Capítulo 8 · Genética de Populações &amp; Evolução</div>
             <h1>Equilíbrio de Hardy-Weinberg, Seleção e Deriva</h1>
             <p class="atlas-lead">Deslize a frequência alélica <strong>p(A)</strong> para observar na parábola como as frequências genotípicas p², 2pq e q² variam numa população em equilíbrio.</p>
             <div class="inline-experiment-card">
@@ -350,7 +386,7 @@
           </div>
 
           <div id="atlas-ch-cytogen" class="atlas-chapter" hidden>
-            <div class="atlas-kicker">Capítulo 8 · Citogenética Humana &amp; Heredogramas</div>
+            <div class="atlas-kicker">Capítulo 9 · Citogenética Humana &amp; Heredogramas</div>
             <h1>Segregação Meiótica, Cariótipo e Árvores Genealógicas</h1>
             <p class="atlas-lead">Compare abaixo o resultado cromossômico da meiose normal frente aos erros de não-disjunção na Meiose I e Meiose II.</p>
             <div class="inline-experiment-card">
@@ -499,7 +535,7 @@
                 <div class="wb-visual-tools">
                   <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-replication-btn"
                     title="Animar replicação semiconservativa do DNA">
-                    <i class="fas fa-clone"></i> Replicação 3D
+                    <i class="fas fa-clone"></i> Replicação
                   </button>
                   <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-transcription-btn"
                     title="Animar transcrição (RNA Pol II), Cap 5', Spliceossomo e Cauda Poli-A">
@@ -507,7 +543,7 @@
                   </button>
                   <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-ribosome-btn"
                     title="Animar tradução passo a passo no ribossomo 70S/80S">
-                    <i class="fas fa-atom"></i> Ribossomo 2.0
+                    <i class="fas fa-atom"></i> Tradução
                   </button>
                 </div>
               </div>
@@ -564,7 +600,7 @@
                 </div>
                 <div class="wb-compare-group">
                   <button type="button" class="beta-btn-secondary" id="wb-go-atlas-btn"><i class="fas fa-book-open"></i> Começar pelo Atlas (Cap. 1)</button>
-                  <button type="button" class="beta-btn-secondary" id="wb-welcome-repl-btn"><i class="fas fa-clone"></i> Ver Replicação 3D</button>
+                  <button type="button" class="beta-btn-secondary" id="wb-welcome-repl-btn"><i class="fas fa-clone"></i> Ver Replicação</button>
                   <button type="button" class="beta-btn-primary" id="wb-load-hbs-btn"><i class="fas fa-vial"></i> Carregar Caso HbS</button>
                 </div>
               </div>
@@ -582,9 +618,17 @@
                       <span class="end-badge end-3">3'</span>
                       <span class="end-badge end-5" data-visible-layers="intermediate advanced">5'</span>
                     </div>
+                    <svg class="dna-helix-cap is-left" viewBox="0 0 28 74" aria-hidden="true" data-visible-layers="intermediate advanced">
+                      <path d="M 2 58 C 11 58, 12 16, 20 12 C 23 10.5, 25 10, 28 10" fill="none" stroke="var(--tpl-top)" stroke-width="4.6" stroke-linecap="round"/>
+                      <path d="M 2 16 C 11 16, 12 58, 20 62 C 23 63.5, 25 64, 28 64" fill="none" stroke="var(--tpl-bot)" stroke-width="4.6" stroke-linecap="round"/>
+                    </svg>
                     <div class="strand-scroll" id="wb-scroll-dna" tabindex="0" aria-label="Trilha rolável da dupla-hélice de DNA">
                       <div class="duplex-grid" id="wb-duplex-grid"></div>
                     </div>
+                    <svg class="dna-helix-cap is-right" viewBox="0 0 28 74" aria-hidden="true" data-visible-layers="intermediate advanced">
+                      <path d="M 0 10 C 3 10, 5 10.5, 8 12 C 16 16, 17 58, 26 58" fill="none" stroke="var(--tpl-top)" stroke-width="4.6" stroke-linecap="round"/>
+                      <path d="M 0 64 C 3 64, 5 63.5, 8 62 C 16 58, 17 16, 26 16" fill="none" stroke="var(--tpl-bot)" stroke-width="4.6" stroke-linecap="round"/>
+                    </svg>
                     <div class="strand-ends strand-ends-right mono">
                       <span class="end-badge end-5">5'</span>
                       <span class="end-badge end-3" data-visible-layers="intermediate advanced">3'</span>
@@ -1188,7 +1232,7 @@
     <div class="dlg-head">
       <div>
         <div class="card-kicker" id="ribo-kicker">Subunidades 60S + 40S · Ribozima 28S rRNA · eEF1A/eEF2 · eRF1</div>
-        <h3 id="ribo-title" style="margin:0;"><i class="fas fa-atom"></i> Ribossomo 2.0 em Ação</h3>
+        <h3 id="ribo-title" style="margin:0;"><i class="fas fa-atom"></i> Tradução (Ribossomo)</h3>
       </div>
       <div class="repl-head-tools">
         <div class="repl-mode-switch" role="group" aria-label="Tipo de ribossomo">
