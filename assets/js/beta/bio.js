@@ -128,7 +128,7 @@ function computeProteinCharge(protein, pH) {
 }
 
 function estimateIsoelectricPoint(protein) {
-  if (!protein.length) return 7.0;
+  if (!protein.length) return 0;
   let lo = 0;
   let hi = 14;
   for (let i = 0; i < 24; i++) {
@@ -139,8 +139,20 @@ function estimateIsoelectricPoint(protein) {
   return Number(((lo + hi) / 2).toFixed(2));
 }
 
-function analyzeLocal(rawInput) {
-  const dna = String(rawInput).toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+export function analyzeLocal(rawInput) {
+  const lines = String(rawInput || '').split(/\r?\n/);
+  let header = 'Sequência Local';
+  const seqLines = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    if (trimmed.startsWith('>')) {
+      header = trimmed.slice(1).trim() || header;
+    } else {
+      seqLines.push(trimmed);
+    }
+  }
+  const dna = seqLines.join('').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
   const compMap = { A: 'T', T: 'A', C: 'G', G: 'C' };
   const rnaMap = { A: 'U', T: 'A', C: 'G', G: 'C' };
   const complementDna = dna.split('').map(b => compMap[b] || b).join('');
@@ -177,10 +189,11 @@ function analyzeLocal(rawInput) {
             p.push({ codon: seqRna.slice(j, j + 3), ...info, position: p.length + 1 });
           }
           const ntLen = p.length * 3 + (hasStop ? 3 : 0);
-          const fwdStart = isReverse ? Math.max(0, dna.length - (i + ntLen)) : i;
-          const fwdEnd = isReverse ? dna.length - i : i + ntLen;
-          best = { startNt: i + 1, fwdStart, fwdEnd, lengthAa: p.length, hasStop, mrna: seqRna.slice(i, i + ntLen), protein: p, preview: p.map(x => x.aa).join('') };
-          break;
+          if (!best || p.length > best.lengthAa) {
+            const fwdStart = isReverse ? Math.max(0, dna.length - (i + ntLen)) : i;
+            const fwdEnd = isReverse ? dna.length - i : i + ntLen;
+            best = { startNt: i + 1, fwdStart, fwdEnd, lengthAa: p.length, hasStop, mrna: seqRna.slice(i, i + ntLen), protein: p, preview: p.map(x => x.aa).join('') };
+          }
         }
       }
       orfs.push({
@@ -197,10 +210,10 @@ function analyzeLocal(rawInput) {
   scanOrfs(revMrna, "Fita Reversa (5'→3' ←)", '-', true);
 
   const netCharge74 = protein.length ? Number(computeProteinCharge(protein, 7.4).toFixed(2)) : 0;
-  const pI = protein.length ? estimateIsoelectricPoint(protein) : 7.0;
+  const pI = protein.length ? estimateIsoelectricPoint(protein) : 0;
 
   return {
-    header: 'Análise Local (Offline)',
+    header: header || 'Análise Local (Offline)',
     dna,
     complementDna,
     mrna,

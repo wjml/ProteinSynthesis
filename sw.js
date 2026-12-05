@@ -1,9 +1,10 @@
-const CACHE_NAME = 'protein-synthesis-v29';
+const CACHE_NAME = 'protein-synthesis-v30';
 const ASSETS = [
   './',
+  './beta',
+  './beta.html',
   './classic',
   './index.html',
-  './beta',
   './assets/style/beta.css',
   './assets/js/beta/store.js',
   './assets/js/beta/bio.js',
@@ -105,9 +106,9 @@ self.addEventListener('fetch', function (event) {
       })
       .catch(function () {
         return caches.match(event.request).then(function (cached) {
-          // Fallback: se tem no cache, serve; senão, devolve o index.html
-          // (para que rotas SPA funcionem offline mesmo sem cache individual)
-          return cached || caches.match('./index.html');
+          if (cached) return cached;
+          const isClassic = event.request.url.includes('/classic') || event.request.url.includes('/index.html');
+          return caches.match(isClassic ? './index.html' : './beta.html');
         });
       })
   );

@@ -497,11 +497,11 @@
                   <span class="mono wb-stats" id="wb-seq-stats" aria-live="polite">0 nt · 0 aa · GC 0%</span>
                 </div>
                 <div class="wb-visual-tools">
-                  <button type="button" class="beta-btn-secondary" id="wb-replication-btn"
+                  <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-replication-btn"
                     title="Animar replicação semiconservativa do DNA">
-                    <i class="fas fa-clone"></i> Replicação
+                    <i class="fas fa-clone"></i> Replicação 3D
                   </button>
-                  <button type="button" class="beta-btn-secondary" id="wb-ribosome-btn"
+                  <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-ribosome-btn"
                     title="Animar tradução passo a passo no ribossomo">
                     <i class="fas fa-atom"></i> Ribossomo
                   </button>
@@ -560,6 +560,7 @@
                 </div>
                 <div class="wb-compare-group">
                   <button type="button" class="beta-btn-secondary" id="wb-go-atlas-btn"><i class="fas fa-book-open"></i> Começar pelo Atlas (Cap. 1)</button>
+                  <button type="button" class="beta-btn-secondary" id="wb-welcome-repl-btn"><i class="fas fa-clone"></i> Ver Replicação 3D</button>
                   <button type="button" class="beta-btn-primary" id="wb-load-hbs-btn"><i class="fas fa-vial"></i> Carregar Caso HbS</button>
                 </div>
               </div>
@@ -890,9 +891,9 @@
                     <option value="XD">Ligada ao X Dominante (XD)</option>
                   </select>
                 </label>
-                <label class="wt-compare-toggle" data-visible-layers="advanced">
+                <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
                   <input type="checkbox" id="pedigree-blind-mode">
-                  <span>Modo Diagnóstico (ocultar genótipos)</span>
+                  <span>Modo Diagnóstico (ocultar genótipos e padrão)</span>
                 </label>
               </div>
               <div id="pedigree-svg-host" class="pedigree-svg-host"></div>
@@ -1192,7 +1193,7 @@
           <span class="end-badge end-3 mono">3'</span>
         </div>
 
-        <div class="ribo-subunit-30s mono">Subunidade Menor (40S / 30S) · Leitura 5' → 3'</div>
+        <div class="ribo-subunit-30s mono">Subunidade Menor (40S Eucarioto / 30S Procarioto) · Leitura 5' → 3'</div>
       </div>
 
       <div class="ribo-chain-wrap">

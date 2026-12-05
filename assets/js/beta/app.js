@@ -340,13 +340,20 @@ function classifyMutation(wild, cur) {
   if (!wild || !cur || wild.dna === cur.dna) {
     return { label: 'Referência (Wild-Type)', isMut: false };
   }
-  if (wild.dna.length !== cur.dna.length) {
-    return { label: 'Frameshift (Deslocamento) / Indel', isMut: true };
+  const deltaNt = cur.dna.length - wild.dna.length;
+  if (deltaNt !== 0) {
+    if (Math.abs(deltaNt) % 3 === 0) {
+      const aaCount = Math.abs(deltaNt) / 3;
+      const kind = deltaNt < 0 ? 'Deleção' : 'Inserção';
+      return { label: `${kind} In-frame (${deltaNt > 0 ? '+' : ''}${deltaNt} nt / ${aaCount} aa)`, isMut: true };
+    }
+    return { label: `Frameshift (Deslocamento ${deltaNt > 0 ? '+' : ''}${deltaNt} nt)`, isMut: true };
   }
   const wAa = wild.protein.map(p => p.abbr).join('-');
   const cAa = cur.protein.map(p => p.abbr).join('-');
-  if (wAa === cAa) return { label: 'Mutação Silenciosa', isMut: false };
+  if (wAa === cAa) return { label: 'Mutação Silenciosa (Sinônima)', isMut: false };
   if (cur.protein.length < wild.protein.length) return { label: 'Mutação Nonsense (Stop Prematuro)', isMut: true };
+  if (cur.protein.length > wild.protein.length) return { label: 'Mutação Stoploss (Leitura Prolongada)', isMut: true };
   return { label: 'Mutação Missense', isMut: true };
 }
 
@@ -912,7 +919,7 @@ async function init() {
     refreshWorkbench();
   });
 
-  const loadCodingDemo = () => {
+  const loadCodingDemo = async () => {
     const dna = state.diseases[0]?.wildDna || generateRandomCodingDna(6);
     state.activeRef = state.diseases[0] || null;
     state.customTitle = '';
@@ -920,7 +927,7 @@ async function init() {
     state.wildDna = dna;
     $('wb-dna-input').value = dna;
     lastObservedDna = dna;
-    refreshWorkbench();
+    await refreshWorkbench();
   };
 
   initRibosomeController({
@@ -959,6 +966,25 @@ async function init() {
   $('wb-go-atlas-btn')?.addEventListener('click', () => setMode('atlas'));
   $('wb-load-hbs-btn')?.addEventListener('click', () => {
     document.querySelector('#wb-ref-list .ref-item')?.click();
+  });
+  $('wb-welcome-repl-btn')?.addEventListener('click', async () => {
+    if (!state.currentAnalysis?.dna) await loadCodingDemo();
+    $('wb-replication-btn')?.click();
+  });
+  document.querySelectorAll('[data-open-ribo]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!state.currentAnalysis?.dna) await loadCodingDemo();
+      setMode('workbench');
+      document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+      $('wb-ribosome-btn')?.click();
+    });
+  });
+  document.querySelectorAll('[data-jump-atlas]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ch = btn.dataset.jumpAtlas;
+      setMode('atlas');
+      if (ch) selectAtlasChapter(ch);
+    });
   });
 
   // Caderno do Aluno (IndexedDB: nota contextualizada por capítulo + exportação .md)
@@ -1013,6 +1039,9 @@ async function init() {
         const panel = $(`lab-panel-${id}`);
         if (panel) panel.hidden = id !== target;
       });
+      if (target === 'crispr' && $('wb-dna-input')?.value.trim() && !$('crispr-targets-list')?.children.length) {
+        $('crispr-scan-btn')?.click();
+      }
     });
   });
 
@@ -1316,13 +1345,18 @@ async function init() {
   renderHw();
   renderDrift();
 
-  // Heredogramas SVG (4 padrões + modo diagnóstico interativo + exportação SVG)
+  // Heredogramas SVG (4 padrões + modo diagnóstico sem spoiler + exportação SVG)
   const renderPedigree = () => {
-    const key = $('pedigree-pattern-select')?.value || 'AR';
+    const sel = $('pedigree-pattern-select');
+    const key = sel?.value || 'AR';
     const blind = Boolean($('pedigree-blind-mode')?.checked);
     const layer = document.body.getAttribute('data-layer') || 'intermediate';
     const host = $('pedigree-svg-host');
     if (!host) return;
+    if (sel) {
+      sel.disabled = blind;
+      sel.hidden = blind;
+    }
     host.textContent = '';
     host.appendChild(renderPedigreeSvg(key, {
       showGenotypes: !blind && layer !== 'basic',
@@ -1331,8 +1365,8 @@ async function init() {
     const pat = PEDIGREE_PATTERNS[key];
     if ($('pedigree-guess-box')) $('pedigree-guess-box').hidden = !blind;
     if ($('pedigree-guess-fb')) $('pedigree-guess-fb').textContent = '';
-    if ($('pedigree-desc')) $('pedigree-desc').textContent = blind ? 'Modo diagnóstico ativo: analise os símbolos e escolha o padrão provável.' : `${pat.name}: ${pat.desc}`;
-    if ($('pedigree-recurrence')) $('pedigree-recurrence').textContent = `Risco & Probabilidade Condicional: ${pat.recurrence}`;
+    if ($('pedigree-desc')) $('pedigree-desc').textContent = blind ? 'Modo diagnóstico ativo: analise os símbolos e escolha o padrão provável (seletor oculto).' : `${pat.name}: ${pat.desc}`;
+    if ($('pedigree-recurrence')) $('pedigree-recurrence').textContent = blind ? 'Faça seu diagnóstico abaixo para revelar a probabilidade condicional.' : `Risco & Probabilidade Condicional: ${pat.recurrence}`;
   };
   document.querySelectorAll('#pedigree-guess-box [data-guess]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1343,10 +1377,21 @@ async function init() {
         fb.textContent = ok ? `✓ Correto (${PEDIGREE_PATTERNS[actual].name})!` : `✗ Tente analisar transmissão pai→filho e portadores.`;
         fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
       }
+      if (ok && $('pedigree-recurrence')) {
+        $('pedigree-recurrence').textContent = `Risco & Probabilidade Condicional: ${PEDIGREE_PATTERNS[actual].recurrence}`;
+      }
     });
   });
   $('pedigree-pattern-select')?.addEventListener('change', renderPedigree);
-  $('pedigree-blind-mode')?.addEventListener('change', renderPedigree);
+  $('pedigree-blind-mode')?.addEventListener('change', () => {
+    const sel = $('pedigree-pattern-select');
+    if ($('pedigree-blind-mode')?.checked && sel) {
+      const keys = Object.keys(PEDIGREE_PATTERNS);
+      const others = keys.filter(k => k !== sel.value);
+      sel.value = others[Math.floor(Math.random() * others.length)] || keys[0];
+    }
+    renderPedigree();
+  });
   $('pedigree-export-btn')?.addEventListener('click', () => {
     const svg = $('pedigree-svg-host')?.querySelector('svg');
     if (!svg) return;
@@ -1891,12 +1936,32 @@ async function init() {
         if ($('quiz-axis-stats')) {
           $('quiz-axis-stats').textContent = Object.entries(axisStats).map(([k, v]) => `${CAT_LABELS[k] || k}: ${v.ok}/${v.tot}`).join(' | ');
         }
-        $('eval-feedback').hidden = false;
+        const fbBox = $('eval-feedback');
+        fbBox.hidden = false;
         const expSuffix = item.exp ? ` — ${item.exp}` : '';
         const overSuffix = mode === 'survival' && quizLives <= 0 ? ' Vidas esgotadas — altere o modo ou clique em Próxima Questão para reiniciar.' : '';
-        $('eval-feedback').textContent = ok
+        fbBox.textContent = ok
           ? `Resposta correta!${expSuffix}`
           : `Incorreto. Gabarito: ${item.opts[item.ans]}.${expSuffix}${overSuffix}`;
+        if (!ok) {
+          const catToAtlas = {
+            molecular: 'dna', dogma: 'rna', codons: 'codons', mutacoes: 'diseases',
+            crispr: 'crispr', mendel: 'mendel', popgen: 'popgen', citogenetica: 'cytogen'
+          };
+          const targetCh = catToAtlas[item.cat];
+          if (targetCh && ATLAS_CHAPTER_META[targetCh]) {
+            const revBtn = document.createElement('button');
+            revBtn.type = 'button';
+            revBtn.className = 'beta-btn-mini';
+            revBtn.style.marginLeft = '10px';
+            revBtn.textContent = `📖 Revisar ${ATLAS_CHAPTER_META[targetCh].tag}`;
+            revBtn.addEventListener('click', () => {
+              setMode('atlas');
+              selectAtlasChapter(targetCh);
+            });
+            fbBox.appendChild(revBtn);
+          }
+        }
       });
       optsHost.appendChild(btn);
     });
@@ -1937,6 +2002,30 @@ async function init() {
         items.push({ kind: `Glossário · ${m.tag}`, title: g.term, sub: g.def, act: () => { setMode('atlas'); selectAtlasChapter(ch); $('atlas-glossary-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
       });
     });
+    items.push(
+      {
+        kind: 'Simulador 3D',
+        title: 'Replicação Semiconservativa do DNA',
+        sub: 'Forquilha Y, Helicase DnaB/CMG, Girase, Okazaki, Alça Trombone e Telômero',
+        act: async () => {
+          setMode('workbench');
+          document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+          if (!state.currentAnalysis?.dna) await loadCodingDemo();
+          $('wb-replication-btn')?.click();
+        }
+      },
+      {
+        kind: 'Simulador',
+        title: 'Ribossomo em Ação (Tradução)',
+        sub: 'Sítios E/P/A, pareamento tRNA-mRNA e cadeia polipeptídica',
+        act: async () => {
+          setMode('workbench');
+          document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+          if (!state.currentAnalysis?.dna) await loadCodingDemo();
+          $('wb-ribosome-btn')?.click();
+        }
+      }
+    );
     [['molecular', 'Bancada: Síntese & ORFs'], ['crispr', 'Lab: CRISPR-Cas9'], ['mendel', 'Lab: Genética Mendeliana'], ['popgen', 'Lab: Populações (HW)'], ['pedigree', 'Lab: Heredogramas SVG'], ['karyotype', 'Lab: Cariótipo (Denver)']].forEach(([id, lbl]) => {
       items.push({ kind: 'Laboratório', title: lbl, sub: 'Abrir na Bancada & Estúdio', act: () => { setMode('workbench'); document.querySelector(`#beta-lab-switcher [data-lab="${id}"]`)?.click(); } });
     });
@@ -1961,7 +2050,15 @@ async function init() {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'search-result-btn';
-      b.innerHTML = `<span class="notebook-item-tag mono">${it.kind}</span><strong>${it.title}</strong><small class="muted-text">${it.sub}</small>`;
+      const tag = document.createElement('span');
+      tag.className = 'notebook-item-tag mono';
+      tag.textContent = it.kind;
+      const strong = document.createElement('strong');
+      strong.textContent = it.title;
+      const sub = document.createElement('small');
+      sub.className = 'muted-text';
+      sub.textContent = it.sub;
+      b.append(tag, strong, sub);
       b.addEventListener('click', () => {
         searchDialog?.close();
         it.act();
@@ -1998,6 +2095,10 @@ async function init() {
     refreshWorkbench();
     renderPedigree();
   };
+
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);

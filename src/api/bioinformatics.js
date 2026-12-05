@@ -188,7 +188,6 @@ export function findSixFrameOrfs(dna) {
               preview: protein.map(p => p.aa).join('')
             };
           }
-          break;
         }
       }
       frames.push({

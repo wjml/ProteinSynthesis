@@ -1107,8 +1107,8 @@ body:not([data-layer="basic"]) .duplex-grid {
   left: 0;
   right: 0;
   height: 3.5px;
-  background: var(--muted);
-  opacity: 0.55;
+  background: var(--tpl-top);
+  opacity: 0.7;
   border-radius: 2px;
 }
 
@@ -1119,8 +1119,8 @@ body:not([data-layer="basic"]) .duplex-grid::after {
   left: 0;
   right: 0;
   height: 3.5px;
-  background: var(--muted);
-  opacity: 0.55;
+  background: var(--tpl-bot);
+  opacity: 0.7;
   border-radius: 2px;
 }
 
@@ -1131,8 +1131,8 @@ body:not([data-layer="basic"]) .duplex-grid::after {
   left: 0;
   right: 0;
   height: 3.5px;
-  background: var(--muted);
-  opacity: 0.55;
+  background: var(--strand-lead);
+  opacity: 0.75;
   border-radius: 2px;
 }
 
@@ -1194,7 +1194,18 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 
 .nt-wrap.is-mut {
   filter:
-    drop-shadow(1.5px 0 0 #ef4444) drop-shadow(-1.5px 0 0 #ef4444) drop-shadow(0 1.5px 0 #ef4444) drop-shadow(0 -1.5px 0 #ef4444);
+    drop-shadow(1.5px 0 0 var(--danger)) drop-shadow(-1.5px 0 0 var(--danger)) drop-shadow(0 1.5px 0 var(--danger)) drop-shadow(0 -1.5px 0 var(--danger));
+}
+
+.wb-visual-tools .is-sim-cta {
+  border-color: color-mix(in srgb, var(--strand-lead) 50%, var(--border));
+  background: color-mix(in srgb, var(--strand-lead) 8%, var(--surface));
+  font-weight: 600;
+}
+
+.wb-visual-tools .is-sim-cta:hover {
+  border-color: var(--strand-lead);
+  background: color-mix(in srgb, var(--strand-lead) 16%, var(--surface));
 }
 
 .nt-wrap.is-orf-start::after {
@@ -2532,7 +2543,8 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
 
 .repl-svg-enz-hit:hover,
 .repl-svg-enz-hit:focus-visible {
-  filter: drop-shadow(0 0 4px var(--base-u));
+  outline: none;
+  filter: drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 6px var(--enz-topo));
 }
 
 body.dark-theme .ribo-trna-cargo,
@@ -3089,10 +3101,23 @@ body.dark-theme .codon-64-btn.is-active {
     flex-wrap: wrap;
   }
 
+  .repl-legend {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .repl-leg-pill {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
   .repl-side-labels {
-    flex: 0 0 92px;
-    padding: var(--repl-pad-y) 6px;
-    font-size: 0.62rem;
+    flex: 0 0 72px;
+    padding: var(--repl-pad-y) 5px;
+    font-size: 0.6rem;
   }
 
   .repl-side-labels small {

@@ -21,23 +21,44 @@ app.use((req, res, next) => {
   next();
 });
 
-// Bloqueia acesso a arquivos/diretórios sensíveis ANTES do express.static
-const SENSITIVE_PATTERNS = ['server.js', 'package.json', 'package-lock.json', '.gitignore', 'auditoria.md', 'AUDITORIA-PROTEIN-SYNTHESIS.md', 'prompts-redesign-protein-synthesis.md'];
-app.use(function (req, res, next) {
-  const reqPath = req.path.replace(/^\//, '');
-  if (SENSITIVE_PATTERNS.includes(reqPath) || reqPath.startsWith('audit/') || reqPath.startsWith('src/') || reqPath.startsWith('.git/') || reqPath.startsWith('node_modules/')) {
-    return res.status(404).end();
+// Rate limit leve em memória para POST /api/v1/analyze (protege contra abuso sem bloquear testes)
+const analyzeHits = new Map();
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQ = 300;
+const rateLimitAnalyze = (req, res, next) => {
+  const ip = req.ip || req.socket?.remoteAddress || 'local';
+  const now = Date.now();
+  const rec = analyzeHits.get(ip);
+  if (!rec || now - rec.start > RATE_WINDOW_MS) {
+    analyzeHits.set(ip, { start: now, count: 1 });
+    return next();
   }
-  next();
-});
+  rec.count += 1;
+  if (rec.count > RATE_MAX_REQ) {
+    return res.status(429).json({ error: 'Limite de requisições excedido. Tente novamente em instantes.' });
+  }
+  return next();
+};
 
 // Visualização padrão: Beta 2.0 na raiz (/), mantendo a versão clássica em /classic e /index.html
 app.get(['/', '/beta', '/beta.html'], function (req, res) {
-   res.sendFile(path.join(__dirname, 'beta.html'));
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'beta.html'));
 });
 
 app.get(['/classic', '/classic.html', '/index.html'], function (req, res) {
-   res.sendFile(path.join(__dirname, 'index.html'));
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Allowlist explícita de arquivos PWA na raiz (substitui denylist frágil sobre __dirname)
+app.get('/manifest.json', function (req, res) {
+  res.sendFile(path.join(__dirname, 'manifest.json'));
+});
+
+app.get('/sw.js', function (req, res) {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'sw.js'));
 });
 
 // API REST v1 — motor bioinformático e catálogo científico
@@ -49,7 +70,7 @@ app.get('/api/v1/catalog/diseases', function (req, res) {
   res.json({ items: DISEASE_CATALOG });
 });
 
-app.post('/api/v1/analyze', function (req, res) {
+app.post('/api/v1/analyze', rateLimitAnalyze, function (req, res) {
   const sequence = req.body && typeof req.body.sequence === 'string' ? req.body.sequence : '';
   if (!sequence.trim()) {
     return res.status(400).json({ error: 'Sequência vazia ou inválida.' });
@@ -57,15 +78,35 @@ app.post('/api/v1/analyze', function (req, res) {
   if (sequence.length > 15000) {
     return res.status(413).json({ error: 'Sequência excede o limite de 15.000 caracteres.' });
   }
-  return res.json(analyzeSequence(sequence));
+  const result = analyzeSequence(sequence);
+  if (!result.dna || result.lengthNt === 0) {
+    return res.status(400).json({ error: 'Nenhum nucleotídeo válido (A, T, C, G, U) encontrado na sequência.' });
+  }
+  return res.json(result);
 });
 
-// Serve arquivos estáticos (html, css, js, imagens) APÓS rotas e bloqueio
-app.use(express.static(__dirname, {
+// Serve estritamente /assets (bloqueando qualquer exposição da raiz, testes ou código do servidor)
+app.use('/assets', express.static(path.join(__dirname, 'assets'), {
   dotfiles: 'ignore',
-  index: false
+  index: false,
+  etag: true
 }));
 
+// Handler global de JSON malformado / erros inesperados
+app.use(function (err, req, res, next) {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'JSON malformado no corpo da requisição.' });
+  }
+  if (err) {
+    return res.status(500).json({ error: 'Erro interno do servidor.' });
+  }
+  return next();
+});
+
+app.use(function (req, res) {
+  return res.status(404).end();
+});
+
 app.listen(port, function () {
-   console.log('Our app is running on http://localhost:' + port);
+  console.log('Our app is running on http://localhost:' + port);
 });
