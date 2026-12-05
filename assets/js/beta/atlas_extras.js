@@ -148,6 +148,12 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
       if (codPool.length) pool = codPool;
     }
     if (!pool.length) pool = STATIC_QUIZ_BANK;
+    // Na Camada Básica (Ensino Médio), prioriza questões de dificuldade fácil
+    const activeLayer = document.body?.getAttribute('data-layer');
+    if (activeLayer === 'basic') {
+      const easyPool = pool.filter(q => q.diff === 'facil');
+      if (easyPool.length) pool = easyPool;
+    }
 
     const item = pool[cursor % pool.length];
     const diffLabel = { facil: 'Básico', medio: 'Intermediário', dificil: 'Difícil' }[item.diff] || 'Geral';

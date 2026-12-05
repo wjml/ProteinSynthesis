@@ -6,10 +6,13 @@
 const DB_NAME = 'proteinSynthesisBetaDB';
 const DB_VERSION = 2;
 const MASTERY_FALLBACK_KEY = 'proteinSynthesis.masteryV1';
+let dbPromise = null;
 
 function openDb() {
-  return new Promise((resolve, reject) => {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) {
+      dbPromise = null;
       reject(new Error('IndexedDB indisponível'));
       return;
     }
@@ -26,19 +29,31 @@ function openDb() {
         db.createObjectStore('mastery', { keyPath: 'key' });
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onclose = () => { dbPromise = null; };
+      resolve(db);
+    };
+    req.onerror = () => {
+      dbPromise = null;
+      reject(req.error);
+    };
   });
+  return dbPromise;
 }
 
 export async function addRecord(storeName, record) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
-    const req = tx.objectStore(storeName).add({ ...record, createdAt: Date.now() });
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
+  try {
+    const db = await openDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      const req = tx.objectStore(storeName).add({ ...record, createdAt: Date.now() });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return null;
+  }
 }
 
 export async function listRecords(storeName) {

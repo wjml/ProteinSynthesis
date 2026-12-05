@@ -49,7 +49,10 @@ export function getReleaseFactorFor(codon = '', orgKey = 'euk') {
 
 /**
  * Classifica o pareamento da 3ª base do códon (posição Wobble / oscilação de Crick).
+ * Nota: `anticodon` chega em orientação 3'→5' (alinhada ao códon 5'→3'), portanto a 1ª base 5' do anticódon é `a[2]`.
  */
+const FOUR_BOX_PREFIXES = new Set(['GU', 'GC', 'AC', 'CC', 'UC', 'CU', 'GG', 'CG']);
+
 export function analyzeWobblePair(codon = '', anticodon = '') {
   const c = String(codon).toUpperCase();
   const a = String(anticodon).toUpperCase();
@@ -57,26 +60,25 @@ export function analyzeWobblePair(codon = '', anticodon = '') {
     return { kind: 'none', badge: '—', note: 'Sem códon ativo.' };
   }
   const c3 = c[2];
-  const a1 = a[0]; // 5' do anticódon pareia com 3' do códon (antiparalelo)
-  const isSingleCodon = c === 'AUG' || c === 'UGG';
-  if (isSingleCodon) {
+  const a5 = a[2]; // Posição 5' do anticódon (base 34 do tRNA) pareia com a 3ª base (3') do códon
+  if (c === 'AUG' || c === 'UGG') {
     return {
       kind: 'strict',
-      badge: `Estrito (${c3}≡${a1})`,
+      badge: `Estrito (${c3}≡5'${a5})`,
       note: `${c} é códon único (não degenerado): exige pareamento Watson-Crick rigoroso nas 3 posições.`
     };
   }
-  if ((c3 === 'U' || c3 === 'C') && (c.startsWith('GU') || c.startsWith('GC') || c.startsWith('AC') || c.startsWith('CC') || c.startsWith('UC') || c.startsWith('CU') || c.startsWith('GG') || c.startsWith('CG'))) {
+  if (FOUR_BOX_PREFIXES.has(c.slice(0, 2))) {
     return {
       kind: 'wobble-4',
-      badge: `Wobble 4× (${c3}↔5'${a1})`,
-      note: `Família degenerada de 4 códons: a 3ª base (${c3}) tolera pareamento não-canônico (G·U ou Inosina I na posição 5' do anticódon).`
+      badge: `Wobble 4× (${c3}↔5'${a5})`,
+      note: `Família degenerada de 4 códons: qualquer base na 3ª posição (${c3}) especifica o mesmo aminoácido (tolerância G·U ou Inosina I na posição 5' do anticódon).`
     };
   }
   return {
     kind: 'wobble-2',
-    badge: `Wobble 2× (${c3}↔5'${a1})`,
-    note: `Degenerescência na 3ª posição (${c3}): mutações silenciosas nessa base frequentemente preservam o mesmo aminoácido.`
+    badge: `Wobble 2× (${c3}↔5'${a5})`,
+    note: `Degenerescência na 3ª posição (${c3}): substituições purina↔purina ou pirimidina↔pirimidina preservam o mesmo aminoácido.`
   };
 }
 
@@ -386,3 +388,39 @@ export function buildTxPopoverInfo(kind, orgKey = 'euk', ctx = {}) {
     body: 'Clique sobre o promotor, RNA Polimerase, bolha, Cap 5\', Spliceossomo ou Cauda Poli-A para detalhes mecanísticos.'
   };
 }
+
+export const TX_CHECKPOINTS = [
+  {
+    id: 'tx-no-primer',
+    question: 'Qual é uma diferença bioquímica fundamental entre a RNA Polimerase II e a DNA Polimerase durante a iniciação?',
+    options: [
+      'A RNA Polimerase inicia a síntese 5\'→3\' de novo sem precisar de primer pré-existente',
+      'A RNA Polimerase sintetiza exclusivamente no sentido 3\'→5\'',
+      'A RNA Polimerase exige DnaG Primase e fragmentos de Okazaki'
+    ],
+    correct: 0,
+    explain: 'Diferente das DNA polimerases, a RNA polimerase abre a bolha (~12 pb) e inicia a polimerização 5\'→3\' de novo sem necessidade de primer.'
+  },
+  {
+    id: 'tx-lariat',
+    question: 'Durante o splicing eucariótico pelo Spliceossomo, qual nucleotídeo do íntron inicia o ataque 2\'-OH que forma o laço Lariat?',
+    options: [
+      'A Guanina do sítio aceptor AG-3\'',
+      'A Adenina (A) do ponto de ramificação (branch point), atacando o sítio doador 5\'-GU',
+      'A 7-metilguanosina do Cap 5\''
+    ],
+    correct: 1,
+    explain: 'O grupo 2\'-OH da Adenina do ponto de ramificação ataca o fosfodiéster do sítio doador 5\'-GU formando uma ligação covalente 2\'–5\' (Lariat).'
+  },
+  {
+    id: 'tx-alt',
+    question: 'Qual é a consequência biológica do Splicing Alternativo (como Exon Skipping)?',
+    options: [
+      'Um único gene pode gerar múltiplas isoformas proteicas com domínios e funções distintas',
+      'Transforma o RNAm diretamente em DNA genômico',
+      'Ocorre exclusivamente em bactérias (procariotos) acoplado ao ribossomo 70S'
+    ],
+    correct: 0,
+    explain: 'O splicing alternativo combina éxons de formas distintas por tecido ou estágio, ampliando muito o proteoma a partir do mesmo conjunto de genes.'
+  }
+];

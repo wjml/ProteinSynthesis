@@ -256,8 +256,14 @@ export async function analyzeDna(rawSequence, { signal } = {}) {
       signal
     });
     if (res.ok) return await res.json();
+    if (res.status >= 400 && res.status < 500) {
+      const errData = await res.json().catch(() => ({}));
+      if (res.status === 413 || res.status === 429) {
+        throw new Error(errData.error || `Erro HTTP ${res.status}`);
+      }
+    }
   } catch (err) {
-    if (err?.name === 'AbortError') throw err;
+    if (err?.name === 'AbortError' || /limite|excede/i.test(err?.message || '')) throw err;
     // Offline fallback
   }
   return analyzeLocal(rawSequence);
@@ -409,6 +415,12 @@ export function formatHgvsVariant(wild, cur) {
     pNotation = `p.${refAa}${diffIdx + 1}${altAa}fs`;
   } else if (deltaNt < 0 && Math.abs(deltaNt) % 3 === 0 && wP[diffIdx]) {
     pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}del`;
+  } else if (deltaNt > 0 && deltaNt % 3 === 0 && cP[diffIdx]) {
+    const prevAa = diffIdx > 0 && wP[diffIdx - 1] ? `${titleCaseAa(wP[diffIdx - 1].abbr)}${diffIdx}` : `Met1`;
+    const nextAa = wP[diffIdx] ? `${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}` : 'Ter';
+    const insCount = deltaNt / 3;
+    const insSeq = cP.slice(diffIdx, diffIdx + insCount).map(r => titleCaseAa(r.abbr)).join('');
+    pNotation = `p.${prevAa}_${nextAa}ins${insSeq}`;
   } else if (cP.length < wP.length && wP[diffIdx]) {
     pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}Ter`;
   } else if (wP[diffIdx] && cP[diffIdx]) {
@@ -416,4 +428,90 @@ export function formatHgvsVariant(wild, cur) {
   }
 
   return pNotation ? `${cNotation} (${pNotation})` : cNotation;
+}
+
+/**
+ * Converte sequência codificante 5'→3' (padrão FASTA / NCBI) para fita molde 3'→5' usada pela Bancada.
+ */
+export function convertCodingToTemplate(codingSeq = '') {
+  const clean = String(codingSeq).toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+  return clean.split('').map(b => COMP_CODING[b] || b).join('');
+}
+
+export const RESTRICTION_ENZYMES = [
+  { name: 'EcoRI', site: 'GAATTC', cutOffset: 1, overhang: "5'-AATT" },
+  { name: 'BamHI', site: 'GGATCC', cutOffset: 1, overhang: "5'-GATC" },
+  { name: 'HindIII', site: 'AAGCTT', cutOffset: 1, overhang: "5'-AGCT" },
+  { name: 'PstI', site: 'CTGCAG', cutOffset: 5, overhang: "3'-TGCA" },
+  { name: 'XbaI', site: 'TCTAGA', cutOffset: 1, overhang: "5'-CTAG" },
+  { name: 'SalI', site: 'GTCGAC', cutOffset: 1, overhang: "5'-TCGA" },
+  { name: 'SmaI', site: 'CCCGGG', cutOffset: 3, overhang: 'Cego' },
+  { name: 'NotI', site: 'GCGGCCGC', cutOffset: 2, overhang: "5'-GGCC" }
+];
+
+/**
+ * Varre sítios palindrômicos de enzimas de restrição na fita codificante (5'→3') e calcula fragmentos de digestão (pb).
+ */
+export function scanRestrictionSites(codingDna = '') {
+  const seq = String(codingDna).toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+  if (seq.length < 6) return { hits: [], fragments: seq.length ? [seq.length] : [] };
+  const hits = [];
+  RESTRICTION_ENZYMES.forEach((enz) => {
+    let idx = seq.indexOf(enz.site);
+    while (idx !== -1) {
+      hits.push({
+        enzyme: enz.name,
+        site: enz.site,
+        overhang: enz.overhang,
+        start: idx + 1,
+        cutPos: idx + enz.cutOffset
+      });
+      idx = seq.indexOf(enz.site, idx + 1);
+    }
+  });
+  hits.sort((a, b) => a.cutPos - b.cutPos);
+  const cuts = [...new Set(hits.map(h => h.cutPos))];
+  const fragments = [];
+  let prev = 0;
+  cuts.forEach((c) => {
+    if (c > prev) fragments.push(c - prev);
+    prev = c;
+  });
+  if (seq.length > prev) fragments.push(seq.length - prev);
+  return { hits, fragments };
+}
+
+/**
+ * Métricas avançadas de bioinformática & biotecnologia (ε280 Pace, %GC3, Tm oligo/primer).
+ */
+export function computeAdvancedBioMetrics(analysis) {
+  if (!analysis || !analysis.dna) {
+    return { eps280: 0, gc3Percent: 0, primerTm: 0, primerSeq: '' };
+  }
+  const protein = analysis.protein || [];
+  let nW = 0;
+  let nY = 0;
+  let nC = 0;
+  protein.forEach((r) => {
+    if (r.abbr === 'TRP') nW++;
+    else if (r.abbr === 'TYR') nY++;
+    else if (r.abbr === 'CYS') nC++;
+  });
+  const eps280 = nW * 5500 + nY * 1490 + Math.floor(nC / 2) * 125;
+
+  const codons = analysis.codons || [];
+  const gc3Count = codons.filter(c => c.codon && (c.codon[2] === 'G' || c.codon[2] === 'C')).length;
+  const gc3Percent = codons.length ? Number(((gc3Count / codons.length) * 100).toFixed(1)) : 0;
+
+  const coding = analysis.complementDna || '';
+  const primerSeq = coding.slice(0, Math.min(20, coding.length));
+  let primerTm = 0;
+  if (primerSeq.length > 0) {
+    const gc = (primerSeq.match(/[GC]/g) || []).length;
+    const at = primerSeq.length - gc;
+    primerTm = primerSeq.length < 14
+      ? Number((2 * at + 4 * gc).toFixed(1))
+      : Number((64.9 + (41 * (gc - 16.4)) / primerSeq.length).toFixed(1));
+  }
+  return { eps280, gc3Percent, primerTm, primerSeq };
 }

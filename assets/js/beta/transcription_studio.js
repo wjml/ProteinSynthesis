@@ -11,6 +11,7 @@
 
 import {
   TX_MODELS,
+  TX_CHECKPOINTS,
   buildPreMrnaModel,
   buildTxPopoverInfo
 } from './dogma_engine.js';
@@ -82,6 +83,12 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   const backBtn = document.getElementById('tx-back-btn');
   const stepBtn = document.getElementById('tx-step-btn');
   const resetBtn = document.getElementById('tx-reset-btn');
+  const challengeBtn = document.getElementById('tx-challenge-btn');
+  const cpCard = document.getElementById('tx-cp-card');
+  const cpCloseBtn = document.getElementById('tx-cp-close');
+  const cpQEl = document.getElementById('tx-cp-q');
+  const cpOptsEl = document.getElementById('tx-cp-opts');
+  const cpFbEl = document.getElementById('tx-cp-fb');
   const speedSel = document.getElementById('tx-speed');
   const closeBtn = document.getElementById('tx-close-btn');
 
@@ -93,6 +100,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     playing: false,
     timer: 0,
     rafId: 0,
+    cpIdx: 0,
     model: null
   };
 
@@ -596,7 +604,9 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     if (hudIsoEl) {
       hudIsoEl.textContent = tx.org === 'prok'
         ? 'Isoforma: Policistrônico / Sem Splicing'
-        : (tx.altSplice ? 'Isoforma: Alternativa (Éxons 1–3)' : 'Isoforma: Canônica (Éxons 1–2–3)');
+        : (m.exons.length <= 1
+          ? 'Isoforma: Éxon Único (< 9 nt)'
+          : (tx.altSplice ? 'Isoforma: Alternativa (Éxons 1–3)' : 'Isoforma: Canônica (Éxons 1–2–3)'));
     }
     if (statusEl) statusEl.textContent = info.text;
     if (scrubber) {
@@ -709,9 +719,40 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     rebuildModel(true);
   });
   altToggle?.addEventListener('change', () => {
+    clearTimers();
+    setPlayUI(false);
     tx.altSplice = Boolean(altToggle.checked);
     rebuildModel(false);
   });
+
+  const openTxCheckpoint = () => {
+    if (!cpCard || !cpQEl || !cpOptsEl || !cpFbEl) return;
+    const q = TX_CHECKPOINTS[tx.cpIdx % TX_CHECKPOINTS.length];
+    tx.cpIdx++;
+    cpQEl.textContent = q.question;
+    cpOptsEl.textContent = '';
+    cpFbEl.hidden = true;
+    cpFbEl.textContent = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'beta-btn-secondary';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        cpOptsEl.querySelectorAll('button').forEach((b, bi) => {
+          b.disabled = true;
+          if (bi === q.correct) b.classList.add('is-correct');
+          else if (bi === i) b.classList.add('is-wrong');
+        });
+        cpFbEl.textContent = (i === q.correct ? '✓ Correto! ' : '✗ Revise: ') + q.explain;
+        cpFbEl.hidden = false;
+      });
+      cpOptsEl.appendChild(btn);
+    });
+    cpCard.hidden = false;
+  };
+  challengeBtn?.addEventListener('click', openTxCheckpoint);
+  cpCloseBtn?.addEventListener('click', () => { if (cpCard) cpCard.hidden = true; });
 
   openRiboBtn?.addEventListener('click', () => {
     clearTimers();

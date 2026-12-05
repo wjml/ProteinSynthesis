@@ -173,20 +173,22 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28) {
     const steps = 10;
     const pts1 = [];
     const pts2 = [];
+    const smoothSteps = 40;
+    const rungStep = 4;
     const atCount = Math.max(1, Math.round((2 * a / 100) * steps));
 
-    for (let i = 0; i <= steps; i++) {
-      const x = 32 + (i / steps) * 216;
-      // Modulação sutil sugere sulco maior vs sulco menor em 3D
-      const phase = (i / steps) * Math.PI * 2 + 0.18 * Math.sin((i / steps) * Math.PI * 2);
+    for (let i = 0; i <= smoothSteps; i++) {
+      const frac = i / smoothSteps;
+      const x = 32 + frac * 216;
+      const phase = frac * Math.PI * 2 + 0.18 * Math.sin(frac * Math.PI * 2);
       const y1 = 62 + Math.sin(phase) * 32;
       const y2 = 62 - Math.sin(phase) * 32;
-      pts1.push(`${x.toFixed(1)},${y1.toFixed(1)}`);
-      pts2.push(`${x.toFixed(1)},${y2.toFixed(1)}`);
+      pts1.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y1.toFixed(1)}`);
+      pts2.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y2.toFixed(1)}`);
 
-      if (i > 0 && i < steps) {
-        const isAt = i <= atCount;
-        // Degrau assimétrico 60% Purina (2 anéis) ↔ 40% Pirimidina (1 anel)
+      if (i > 0 && i < smoothSteps && i % rungStep === 0) {
+        const rungIdx = i / rungStep;
+        const isAt = rungIdx <= atCount;
         const joinY = y1 + (y2 - y1) * 0.6;
         svg.appendChild(elSvg('line', {
           x1: x.toFixed(1), y1: y1.toFixed(1),
@@ -204,10 +206,10 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28) {
       }
     }
 
-    // Fita traseira + halo de profundidade para cruzamento 3D da fita frontal
-    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--muted)', 'stroke-width': 2.8, opacity: 0.72, points: pts2.join(' ') }));
-    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--surface)', 'stroke-width': 5.6, 'stroke-linecap': 'round', points: pts1.join(' ') }));
-    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3.1, 'stroke-linecap': 'round', points: pts1.join(' ') }));
+    // Fita traseira + halo de profundidade para cruzamento 3D suave da fita frontal
+    svg.appendChild(elSvg('path', { fill: 'none', stroke: 'var(--tpl-bot)', 'stroke-width': 3.4, opacity: 0.78, 'stroke-linecap': 'round', d: pts2.join(' ') }));
+    svg.appendChild(elSvg('path', { fill: 'none', stroke: 'var(--surface)', 'stroke-width': 6.4, 'stroke-linecap': 'round', d: pts1.join(' ') }));
+    svg.appendChild(elSvg('path', { fill: 'none', stroke: 'var(--tpl-top)', 'stroke-width': 3.8, 'stroke-linecap': 'round', d: pts1.join(' ') }));
     // Polaridades completas das 2 fitas antiparalelas
     svg.appendChild(elSvg('text', { x: 8, y: 52, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "5'"));
     svg.appendChild(elSvg('text', { x: 8, y: 76, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "3'"));

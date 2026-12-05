@@ -443,7 +443,7 @@
               <div class="wb-compare-group">
                 <span class="strand-panel-title"><i class="fas fa-check-circle" aria-hidden="true"></i> Cheque seu Entendimento</span>
                 <span class="orf-frame-badge" id="atlas-qc-diff">Básico</span>
-                <span class="orf-frame-badge" id="atlas-qc-progress">0/8 check-ups</span>
+                <span class="orf-frame-badge" id="atlas-qc-progress">0/9 check-ups</span>
               </div>
               <button type="button" class="beta-btn-mini" id="atlas-qc-next">Outra Questão</button>
             </div>
@@ -455,7 +455,7 @@
           <!-- P1: Paginação Sequencial & Progresso -->
           <nav class="atlas-pager" aria-label="Navegação entre capítulos do Atlas">
             <button type="button" class="beta-btn-secondary" id="atlas-prev-btn"><i class="fas fa-arrow-left"></i> Capítulo Anterior</button>
-            <span class="mono muted-text" id="atlas-progress-label">Capítulo 1 de 8</span>
+            <span class="mono muted-text" id="atlas-progress-label">Capítulo 1 de 9</span>
             <button type="button" class="beta-btn-primary" id="atlas-next-btn">Próximo Capítulo <i class="fas fa-arrow-right"></i></button>
           </nav>
         </article>
@@ -488,12 +488,12 @@
           <div class="beta-card">
             <div class="card-kicker">Módulos da Bancada</div>
             <div class="lab-switcher" id="beta-lab-switcher">
-              <button type="button" class="ref-item active" data-lab="molecular">🧬 Síntese &amp; ORFs</button>
-              <button type="button" class="ref-item" data-lab="crispr">✂️ CRISPR-Cas9</button>
-              <button type="button" class="ref-item" data-lab="mendel">🌱 Genética Mendeliana</button>
-              <button type="button" class="ref-item" data-lab="popgen">📊 Populações (HW)</button>
-              <button type="button" class="ref-item" data-lab="pedigree">👨‍👩‍👧 Heredogramas SVG</button>
-              <button type="button" class="ref-item" data-lab="karyotype">🔬 Cariótipo (Denver)</button>
+              <button type="button" class="ref-item active" data-lab="molecular"><i class="fas fa-dna" aria-hidden="true"></i> Síntese &amp; ORFs</button>
+              <button type="button" class="ref-item" data-lab="crispr"><i class="fas fa-cut" aria-hidden="true"></i> CRISPR-Cas9 / Cas12a</button>
+              <button type="button" class="ref-item" data-lab="mendel"><i class="fas fa-seedling" aria-hidden="true"></i> Genética Mendeliana</button>
+              <button type="button" class="ref-item" data-lab="popgen"><i class="fas fa-chart-line" aria-hidden="true"></i> Populações &amp; Melhoramento</button>
+              <button type="button" class="ref-item" data-lab="pedigree"><i class="fas fa-sitemap" aria-hidden="true"></i> Heredogramas &amp; Bayes</button>
+              <button type="button" class="ref-item" data-lab="karyotype"><i class="fas fa-th-large" aria-hidden="true"></i> Cariótipo &amp; Citogenética</button>
             </div>
           </div>
 
@@ -569,12 +569,28 @@
                     title="Copiar link direto com a sequência (?seq=)">
                     <i class="fas fa-link" aria-hidden="true"></i> Link
                   </button>
+                  <button type="button" class="beta-btn-secondary" id="wb-export-fasta-btn"
+                    title="Exportar sequência ativa em formato FASTA (.fasta)" data-visible-layers="intermediate advanced">
+                    <i class="fas fa-file-download" aria-hidden="true"></i> FASTA
+                  </button>
+                  <button type="button" class="beta-btn-secondary" id="wb-export-csv-btn"
+                    title="Exportar tabela de códons e hidropatia em CSV (.csv)" data-visible-layers="advanced">
+                    <i class="fas fa-table" aria-hidden="true"></i> CSV
+                  </button>
                   <button type="button" class="beta-btn-secondary" id="wb-export-json-btn"
                     title="Exportar análise bioinformática em JSON" data-visible-layers="advanced">
                     <i class="fas fa-code" aria-hidden="true"></i> JSON
                   </button>
+                  <button type="button" class="beta-btn-secondary" id="wb-save-note-btn"
+                    title="Registrar sequência atual e variante HGVS no Caderno do Aluno">
+                    <i class="fas fa-book" aria-hidden="true"></i> Caderno
+                  </button>
                 </div>
                 <div class="wb-compare-group" data-visible-layers="intermediate advanced">
+                  <label class="wt-compare-toggle" title="Converter entrada 5'→3' (padrão FASTA/NCBI) automaticamente para fita molde 3'→5'">
+                    <input type="checkbox" id="wb-coding-mode">
+                    <span>Entrada 5'→3' (NCBI)</span>
+                  </label>
                   <label class="wt-compare-toggle">
                     <input type="checkbox" id="wb-compare-wt" checked>
                     <span>Comparar com Original (Wild-Type)</span>
@@ -595,13 +611,15 @@
 
               <div id="wb-welcome-banner" class="wb-welcome-banner">
                 <div>
-                  <strong>Novo por aqui?</strong>
-                  <span class="muted-text">Explore a teoria interativa no Atlas Vivo ou carregue um caso clínico para começar a traduzir.</span>
+                  <strong>Roteiros Guiados por Nível:</strong>
+                  <span class="muted-text">Escolha uma trilha rápida (Ensino Médio, Graduação ou Pós/Biotec) ou explore o Atlas Vivo.</span>
                 </div>
                 <div class="wb-compare-group">
-                  <button type="button" class="beta-btn-secondary" id="wb-go-atlas-btn"><i class="fas fa-book-open"></i> Começar pelo Atlas (Cap. 1)</button>
+                  <button type="button" class="beta-btn-secondary" id="wb-go-atlas-btn"><i class="fas fa-book-open"></i> Atlas (Dogma Central)</button>
                   <button type="button" class="beta-btn-secondary" id="wb-welcome-repl-btn"><i class="fas fa-clone"></i> Ver Replicação</button>
-                  <button type="button" class="beta-btn-primary" id="wb-load-hbs-btn"><i class="fas fa-vial"></i> Carregar Caso HbS</button>
+                  <button type="button" class="beta-btn-primary" id="wb-load-hbs-btn"><i class="fas fa-vial"></i> EM: Anemia Falciforme (HbS)</button>
+                  <button type="button" class="beta-btn-secondary" id="wb-mission-grad-btn"><i class="fas fa-microscope"></i> Grad.: Fibrose Cística (ΔF508)</button>
+                  <button type="button" class="beta-btn-secondary" id="wb-mission-pos-btn"><i class="fas fa-cut"></i> Pós: CRISPR HBB (57 nt)</button>
                 </div>
               </div>
 
@@ -957,6 +975,19 @@
                 </div>
                 <div id="hw-drift-chart"></div>
               </div>
+              <div class="hydropathy-box" data-visible-layers="advanced">
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">MELHORAMENTO GENÉTICO QUANTITATIVO — EQUAÇÃO DO MELHORISTA (R = h² · S)</div>
+                  <span class="badge mono" id="breed-h2-badge">h² = 0.40</span>
+                </div>
+                <div class="popgen-controls">
+                  <label>Vₐ (Aditiva): <input type="number" id="breed-va" min="0" max="200" step="5" value="40"></label>
+                  <label>Vᴅ (Dominância): <input type="number" id="breed-vd" min="0" max="200" step="5" value="15"></label>
+                  <label>Vᴇ (Ambiente): <input type="number" id="breed-ve" min="0" max="200" step="5" value="45"></label>
+                  <label>Diferencial S: <input type="number" id="breed-s" min="-50" max="50" step="1" value="12"></label>
+                </div>
+                <div id="breed-out" class="mendel-summary mono"></div>
+              </div>
             </div>
           </div>
 
@@ -981,6 +1012,12 @@
                 <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
                   <input type="checkbox" id="pedigree-consang">
                   <span>Consanguinidade (= · F=1/16)</span>
+                </label>
+                <label data-visible-layers="advanced">Filhos homens normais (Bayes XR):
+                  <input type="number" id="pedigree-bayes-sons" min="0" max="6" value="0" style="width:54px;">
+                </label>
+                <label data-visible-layers="advanced">Freq. q (AR):
+                  <input type="number" id="pedigree-bayes-q" min="0.005" max="0.5" step="0.005" value="0.02" style="width:68px;">
                 </label>
                 <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
                   <input type="checkbox" id="pedigree-blind-mode">
@@ -1024,6 +1061,7 @@
                     <option value="klinefelter">Síndrome de Klinefelter (47, XXY)</option>
                     <option value="criduchat">Síndrome de Cri-du-Chat (46, XX, del(5p))</option>
                     <option value="philadelphia">Cromossomo Filadélfia — LMC (46, XY, t(9;22))</option>
+                    <option value="robertsonian">Translocação Robertsoniana (45, XX, rob(14;21))</option>
                   </select>
                 </label>
               </div>
@@ -1081,6 +1119,23 @@
                 <span>GRAVY</span>
                 <strong class="mono" id="ins-gravy">0.00</strong>
               </div>
+              <div class="metric-tile" data-visible-layers="advanced" title="Coeficiente de extinção molar a 280 nm (Pace)">
+                <span>ε₂₈₀ (M⁻¹cm⁻¹)</span>
+                <strong class="mono" id="ins-eps280">0</strong>
+              </div>
+              <div class="metric-tile" data-visible-layers="advanced" title="Conteúdo GC na 3ª base dos códons">
+                <span>%GC3</span>
+                <strong class="mono" id="ins-gc3">0%</strong>
+              </div>
+              <div class="metric-tile" data-visible-layers="advanced" title="Temperatura de melting (Tm) do primer 5'→3' (até 20 nt)">
+                <span>Tm Primer</span>
+                <strong class="mono" id="ins-tm">—</strong>
+              </div>
+            </div>
+
+            <div class="ins-comp-wrap" data-visible-layers="advanced">
+              <div class="strand-panel-title" style="margin-bottom:6px;">Biotecnologia · Enzimas de Restrição</div>
+              <div id="ins-restriction-box" class="mono muted-text" style="font-size:0.74rem; line-height:1.45;">Nenhum sítio de corte detectado.</div>
             </div>
 
             <div class="ins-comp-wrap" id="ins-comp-wrap" data-visible-layers="intermediate advanced">
@@ -1114,6 +1169,11 @@
             </div>
           </div>
           <div class="mendel-controls">
+            <div class="repl-mode-switch" role="group" aria-label="Perfil rápido do Quiz">
+              <button type="button" class="beta-btn-mini" id="quiz-preset-em">Ensino Médio / ENEM</button>
+              <button type="button" class="beta-btn-mini" id="quiz-preset-grad">Graduação</button>
+              <button type="button" class="beta-btn-mini" id="quiz-preset-pos">Pós / Avançado</button>
+            </div>
             <label>Modo:
               <select id="beta-quiz-mode">
                 <option value="practice">Prática (Livre)</option>
@@ -1394,6 +1454,16 @@
         <div class="tx-mature-strip mono" id="tx-mature-strip"></div>
       </div>
 
+      <div id="tx-cp-card" class="repl-cp-card" hidden>
+        <div class="repl-cp-head">
+          <strong>Checkpoint Formativo · Transcrição &amp; Splicing</strong>
+          <button type="button" class="beta-btn-mini" id="tx-cp-close" aria-label="Fechar checkpoint">✕</button>
+        </div>
+        <p id="tx-cp-q" style="margin:6px 0 8px;"></p>
+        <div id="tx-cp-opts" class="repl-cp-opts"></div>
+        <p id="tx-cp-fb" class="repl-cp-fb" hidden></p>
+      </div>
+
       <p class="ribo-status mono" id="tx-status" role="status" aria-live="polite"></p>
 
       <div class="repl-scrubber-wrap mono" id="tx-scrubber-wrap">
@@ -1411,6 +1481,8 @@
             +1</button>
           <button type="button" class="beta-btn-secondary" id="tx-reset-btn"><i class="fas fa-undo"></i>
             Reiniciar</button>
+          <button type="button" class="beta-btn-secondary" id="tx-challenge-btn" title="Testar conceito de transcrição e splicing"><i class="fas fa-graduation-cap"></i>
+            Checkpoint</button>
         </div>
         <label class="wt-compare-toggle">
           <span>Velocidade:</span>

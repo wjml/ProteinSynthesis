@@ -7,6 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.disable('x-powered-by');
 app.use(express.json({ limit: '256kb' }));
 
 const port = process.env.PORT || 8080;
@@ -25,6 +26,13 @@ app.use((req, res, next) => {
 const analyzeHits = new Map();
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQ = 300;
+// Expurgo periódico de chaves expiradas para evitar crescimento ilimitado em memória
+setInterval(() => {
+  const cutoff = Date.now() - RATE_WINDOW_MS;
+  for (const [key, rec] of analyzeHits.entries()) {
+    if (rec.start < cutoff) analyzeHits.delete(key);
+  }
+}, RATE_WINDOW_MS).unref?.();
 const rateLimitAnalyze = (req, res, next) => {
   const ip = req.ip || req.socket?.remoteAddress || 'local';
   const now = Date.now();

@@ -118,17 +118,24 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
   svg.appendChild(elSvg('text', { x: 136, y: 20, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: isM1 ? 'var(--danger)' : 'var(--muted)' },
     isM1 ? '✕ Não-Disjunção M-I' : 'Meiose I Normal'));
 
-  // Células pós-Meiose I
+  // Células pós-Meiose I (com díades duplicadas em X representando cromátides-irmãs ainda unidas!)
   const m1Labels = isM1 ? ['n + 1', 'n - 1'] : ['n', 'n'];
   [40, 108].forEach((cy, idx) => {
     const anom = isM1;
+    const strokeClr = anom ? 'var(--danger)' : 'var(--accent)';
     svg.appendChild(elSvg('circle', {
       cx: 204, cy, r: 22,
       fill: anom ? 'var(--danger-soft)' : 'var(--surface)',
-      stroke: anom ? 'var(--danger)' : 'var(--accent)', 'stroke-width': 1.8
+      stroke: strokeClr, 'stroke-width': 1.8
     }));
+    // Ilustra díades em X (2 díades em n+1, 1 díade em n, 0 em n-1)
+    const dyads = isM1 ? (idx === 0 ? [-7, 7] : []) : [0];
+    dyads.forEach((dx) => {
+      svg.appendChild(elSvg('line', { x1: 204 + dx - 3, y1: cy - 12, x2: 204 + dx + 3, y2: cy - 2, stroke: strokeClr, 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
+      svg.appendChild(elSvg('line', { x1: 204 + dx + 3, y1: cy - 12, x2: 204 + dx - 3, y2: cy - 2, stroke: strokeClr, 'stroke-width': 1.8, 'stroke-linecap': 'round' }));
+    });
     svg.appendChild(elSvg('text', {
-      x: 204, y: cy + 4, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700,
+      x: 204, y: cy + 12, 'text-anchor': 'middle', 'font-size': 9.4, 'font-weight': 700,
       'font-family': 'IBM Plex Mono, monospace', fill: anom ? 'var(--danger)' : 'currentColor'
     }, m1Labels[idx]));
   });

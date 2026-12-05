@@ -3,9 +3,9 @@
  * Controlador principal do Modo Beta 2.0 (3 Modos Cognitivos + 3 Camadas de Visualização).
  */
 
-import { analyzeDna, fetchDiseases, generateRandomCodingDna, alignNeedlemanWunsch, formatHgvsVariant, FALLBACK_DISEASES } from './bio.js';
+import { analyzeDna, analyzeLocal, fetchDiseases, generateRandomCodingDna, alignNeedlemanWunsch, formatHgvsVariant, convertCodingToTemplate, scanRestrictionSites, computeAdvancedBioMetrics, FALLBACK_DISEASES } from './bio.js';
 import { addRecord, listRecords, deleteRecord, getPref, setPref, saveMastery, loadMastery } from './store.js';
-import { findPamTargets, simulateCrisprRepair, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeLinkage, computeHardyWeinberg, computeDeterministicTrajectory, simulateDriftAndSelection } from './labs.js';
+import { findPamTargets, simulateCrisprRepair, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeLinkage, computeHardyWeinberg, computeBreedingResponse, computeDeterministicTrajectory, simulateDriftAndSelection } from './labs.js';
 import { PEDIGREE_PATTERNS, computeBayesianCarrierRisk, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64 } from './labs_extra.js';
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem } from './quiz_bank.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
@@ -31,6 +31,30 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function safeJsonParse(raw, fallback) {
+  try {
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function numInput(id, fallback) {
+  const el = $(id);
+  if (!el || el.value === '') return fallback;
+  const n = Number(el.value);
+  return Number.isFinite(n) ? n : fallback;
+}
 
 let onLayerChangeCb = null;
 
@@ -380,8 +404,10 @@ function pushUndoSnapshot(prevVal) {
 async function refreshWorkbench() {
   const input = $('wb-dna-input');
   const compareWt = $('wb-compare-wt')?.checked && Boolean(state.wildDna);
-  const raw = input.value;
-  const cleaned = raw.toUpperCase().replace(/[^ATCGU]/g, '');
+  const isCodingInput = Boolean($('wb-coding-mode')?.checked);
+  const rawInput = input.value;
+  const cleaned = rawInput.toUpperCase().replace(/[^ATCGU]/g, '');
+  const raw = isCodingInput ? convertCodingToTemplate(cleaned) : rawInput;
 
   const welcomeBanner = $('wb-welcome-banner');
   if (welcomeBanner) welcomeBanner.hidden = Boolean(cleaned);
@@ -406,10 +432,11 @@ async function refreshWorkbench() {
     const badge = $('wb-mutation-badge');
     badge.textContent = 'Aguardando sequência';
     badge.classList.remove('is-mut');
-    ['ins-length', 'ins-gc', 'ins-mw', 'ins-pi', 'ins-charge', 'ins-gravy'].forEach((id) => {
+    ['ins-length', 'ins-gc', 'ins-mw', 'ins-pi', 'ins-charge', 'ins-gravy', 'ins-eps280', 'ins-gc3', 'ins-tm'].forEach((id) => {
       const el = $(id);
       if (el) el.textContent = '—';
     });
+    if ($('ins-restriction-box')) $('ins-restriction-box').textContent = 'Nenhum sítio de corte detectado.';
     renderCompositionChart($('ins-comp-chart'), []);
     return;
   }
@@ -587,6 +614,20 @@ async function refreshWorkbench() {
   $('ins-charge').textContent = `${cur.biochemistry.netCharge74 >= 0 ? '+' : ''}${cur.biochemistry.netCharge74}`;
   $('ins-gravy').textContent = String(cur.biochemistry.gravy);
   $('wb-gravy-badge').textContent = `GRAVY: ${cur.biochemistry.gravy}`;
+  const advBio = computeAdvancedBioMetrics(cur);
+  if ($('ins-eps280')) $('ins-eps280').textContent = String(advBio.eps280);
+  if ($('ins-gc3')) $('ins-gc3').textContent = `${advBio.gc3Percent}%`;
+  if ($('ins-tm')) $('ins-tm').textContent = advBio.primerTm ? `${advBio.primerTm} °C` : '—';
+  const restBox = $('ins-restriction-box');
+  if (restBox) {
+    const dig = scanRestrictionSites(cur.complementDna || '');
+    if (dig.hits.length) {
+      const hitList = dig.hits.map(h => `${h.enzyme} (${h.site} @ nt ${h.start}, ${h.overhang})`).join(' · ');
+      restBox.textContent = `${hitList} | Fragmentos (gel): ${dig.fragments.join(' + ')} pb`;
+    } else {
+      restBox.textContent = 'Nenhum sítio palindrômico clássico (EcoRI/BamHI/HindIII/PstI/XbaI/SalI/SmaI/NotI) detectado.';
+    }
+  }
   renderCompositionChart($('ins-comp-chart'), activeProtein);
 
   const activeHydro = (orfMeta && orfMeta.hasOrf)
@@ -723,43 +764,63 @@ function generateDocenteList() {
   const preview = $('docente-preview');
   preview.textContent = '';
   const title = document.createElement('h3');
-  title.textContent = `Lista de Exercícios — Síntese de Proteínas (${count} questões)`;
+  title.textContent = `Lista de Exercícios A4 — Genética & Biologia Molecular (${count} questões · BNCC EM13CNT201 / EM13CNT205)`;
   preview.appendChild(title);
 
   const ol = document.createElement('ol');
   const keyOl = document.createElement('ol');
   for (let i = 0; i < count; i++) {
     const dna = generateRandomCodingDna(5);
+    const sol = analyzeLocal(dna);
     const li = document.createElement('li');
-    li.textContent = `Transcreva e traduza a fita molde (3'→5'): ${dna}`;
+    li.textContent = `[BNCC EM13CNT201] Transcreva (5'→3') e traduza (N→C) a fita molde de DNA (3'→5'): ${dna}`;
     ol.appendChild(li);
 
     const kLi = document.createElement('li');
     kLi.className = 'mono';
-    kLi.textContent = `DNA ${dna} (${dna.length / 3} códons)`;
+    const aaStr = sol.protein.map(p => p.abbr).join('-') || 'Sem tradução';
+    kLi.textContent = `DNA 3'-${dna}-5' → RNAm 5'-${sol.mrna}-3' → Proteína: ${aaStr} (${sol.biochemistry.lengthAa} aa · GC ${sol.gcPercent}%)`;
     keyOl.appendChild(kLi);
   }
   const keyTitle = document.createElement('h4');
-  keyTitle.textContent = 'Gabarito Docente';
+  keyTitle.textContent = 'Gabarito Docente Completo (DNA → RNAm → Proteína)';
   preview.append(ol, keyTitle, keyOl);
 }
 
 function exportMarkdownReport() {
   const cur = state.currentAnalysis;
-  if (!cur) return;
+  if (!cur) {
+    const preview = $('docente-preview');
+    if (preview) {
+      const warn = document.createElement('p');
+      warn.className = 'muted-text';
+      warn.textContent = '⚠ Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).';
+      preview.prepend(warn);
+    }
+    return;
+  }
+  const mut = classifyMutation(state.wildAnalysis, cur);
+  const hgvs = state.wildAnalysis ? formatHgvsVariant(state.wildAnalysis, cur) : '';
+  const adv = computeAdvancedBioMetrics(cur);
+  const dig = scanRestrictionSites(cur.complementDna || '');
+  const orfSummary = (cur.orfs || [])
+    .filter(o => o.hasOrf)
+    .map(o => `  - Quadro ${o.frame}: início nt ${o.startNt}, ${o.lengthAa} aa${o.hasStop ? ' (com STOP)' : ''}`)
+    .join('\n') || '  - Nenhum ORF completo localizado.';
   const md = [
-    `# Relatório Molecular — ${cur.header}`,
+    `# Relatório Científico — ${cur.header}`,
     `- **DNA Molde (3'→5'):** \`${cur.dna}\``,
+    `- **DNA Codificante (5'→3'):** \`${cur.complementDna}\``,
     `- **RNAm (5'→3'):** \`${cur.mrna}\``,
-    `- **Comprimento:** ${cur.lengthNt} nt | ${cur.biochemistry.lengthAa} aa | **GC:** ${cur.gcPercent}%`,
-    `- **Massa Molecular:** ${cur.biochemistry.mwKda} kDa | **pI:** ${cur.biochemistry.pI} | **GRAVY:** ${cur.biochemistry.gravy}`,
-    `- **Proteína:** ${cur.protein.map(p => p.abbr).join('-')}`
+    `- **Classificação / HGVS:** ${mut.label}${hgvs ? ` (\`${hgvs}\`)` : ''}`,
+    `- **Comprimento:** ${cur.lengthNt} nt | ${cur.biochemistry.lengthAa} aa | **GC:** ${cur.gcPercent}% | **%GC3:** ${adv.gc3Percent}%`,
+    `- **Bioquímica:** ${cur.biochemistry.mwKda} kDa | **pI:** ${cur.biochemistry.pI} | **Carga (pH 7.4):** ${cur.biochemistry.netCharge74} | **GRAVY:** ${cur.biochemistry.gravy} | **ε₂₈₀:** ${adv.eps280} M⁻¹cm⁻¹`,
+    `- **Tm Primer (5'→3', ${adv.primerSeq.length} nt):** ${adv.primerTm} °C (\`${adv.primerSeq}\`)`,
+    `- **Restrição:** ${dig.hits.length ? dig.hits.map(h => `${h.enzyme}@${h.start}`).join(', ') + ` (Fragmentos: ${dig.fragments.join('+')} pb)` : 'Sem sítios clássicos'}`,
+    `- **Proteína:** ${cur.protein.map(p => p.abbr).join('-')}`,
+    `## Quadros de Leitura (ORFs)\n${orfSummary}`
   ].join('\n');
-  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'relatorio-proteinsynthesis.md';
-  a.click();
+  downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'relatorio-proteinsynthesis.md');
 }
 
 async function init() {
@@ -910,14 +971,41 @@ async function init() {
       setTimeout(() => { btn.innerHTML = orig; }, 1400);
     }
   });
+  $('wb-export-fasta-btn')?.addEventListener('click', () => {
+    const cur = state.currentAnalysis;
+    if (!cur) return;
+    const fasta = `>${(cur.header || 'ProteinSynthesis').replace(/\s+/g, '_')}_coding_5to3\n${cur.complementDna}\n>${(cur.header || 'ProteinSynthesis').replace(/\s+/g, '_')}_template_3to5\n${cur.dna}\n`;
+    downloadBlob(new Blob([fasta], { type: 'text/plain;charset=utf-8' }), 'sequencia-proteinsynthesis.fasta');
+  });
+  $('wb-export-csv-btn')?.addEventListener('click', () => {
+    const cur = state.currentAnalysis;
+    if (!cur) return;
+    const rows = ['Pos,Codon,Aminoacido,Sigla,Classe,MW_Da,KyteDoolittle'];
+    (cur.protein || []).forEach((aa) => {
+      rows.push(`${aa.position},${aa.codon},"${aa.name}",${aa.abbr},"${aa.type}",${aa.mw},${aa.kd}`);
+    });
+    downloadBlob(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' }), 'proteina-proteinsynthesis.csv');
+  });
   $('wb-export-json-btn')?.addEventListener('click', () => {
     if (!state.currentAnalysis) return;
-    const blob = new Blob([JSON.stringify(state.currentAnalysis, null, 2)], { type: 'application/json;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'analise-proteinsynthesis.json';
-    a.click();
+    downloadBlob(new Blob([JSON.stringify(state.currentAnalysis, null, 2)], { type: 'application/json;charset=utf-8' }), 'analise-proteinsynthesis.json');
   });
+  $('wb-save-note-btn')?.addEventListener('click', async () => {
+    const cur = state.currentAnalysis;
+    if (!cur) return;
+    const mut = classifyMutation(state.wildAnalysis, cur);
+    const hgvs = state.wildAnalysis ? formatHgvsVariant(state.wildAnalysis, cur) : '';
+    const txt = `[Bancada] ${cur.header} (${cur.lengthNt} nt, ${cur.biochemistry.lengthAa} aa) · ${mut.label}${hgvs ? ` · ${hgvs}` : ''} · DNA: ${cur.dna.slice(0, 36)}`;
+    await addRecord('notebook', { text: txt, chapter: 'workbench', chapterTag: 'Bancada' });
+    await renderNotebook();
+    const btn = $('wb-save-note-btn');
+    if (btn) {
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Salvo!';
+      setTimeout(() => { btn.innerHTML = orig; }, 1400);
+    }
+  });
+  $('wb-coding-mode')?.addEventListener('change', refreshWorkbench);
   $('wb-random-btn').addEventListener('click', () => {
     pushUndoSnapshot($('wb-dna-input').value);
     const dna = generateRandomCodingDna(6);
@@ -970,7 +1058,10 @@ async function init() {
   const dialog = $('fasta-dialog');
   $('wb-open-fasta').addEventListener('click', () => dialog.showModal());
   $('fasta-confirm-btn').addEventListener('click', async () => {
-    const res = await analyzeDna($('fasta-textarea').value);
+    pushUndoSnapshot($('wb-dna-input').value);
+    const rawFasta = $('fasta-textarea').value;
+    const isCoding = Boolean($('wb-coding-mode')?.checked);
+    const res = await analyzeDna(isCoding ? convertCodingToTemplate(rawFasta.replace(/^>.*$/gm, '')) : rawFasta);
     state.activeRef = null;
     state.customTitle = '';
     state.selectedOrfFrame = null;
@@ -984,6 +1075,34 @@ async function init() {
   $('wb-go-atlas-btn')?.addEventListener('click', () => setMode('atlas'));
   $('wb-load-hbs-btn')?.addEventListener('click', () => {
     document.querySelector('#wb-ref-list .ref-item')?.click();
+  });
+  $('wb-mission-grad-btn')?.addEventListener('click', () => {
+    setLayer('advanced');
+    const catalog = state.diseases.length ? state.diseases : FALLBACK_DISEASES;
+    const cftr = catalog.find(d => d.id === 'cftr');
+    if (cftr) {
+      pushUndoSnapshot($('wb-dna-input').value);
+      state.activeRef = cftr;
+      state.wildDna = cftr.wildDna;
+      $('wb-dna-input').value = cftr.mutDna;
+      lastObservedDna = cftr.mutDna;
+      refreshWorkbench();
+    }
+  });
+  $('wb-mission-pos-btn')?.addEventListener('click', () => {
+    setLayer('advanced');
+    const catalog = state.diseases.length ? state.diseases : FALLBACK_DISEASES;
+    const ext = catalog.find(d => d.id === 'hbb_crispr') || catalog[catalog.length - 1];
+    if (ext) {
+      pushUndoSnapshot($('wb-dna-input').value);
+      state.activeRef = ext;
+      state.wildDna = ext.wildDna;
+      $('wb-dna-input').value = ext.mutDna;
+      lastObservedDna = ext.mutDna;
+      refreshWorkbench();
+      document.querySelector('#beta-lab-switcher [data-lab="crispr"]')?.click();
+      $('crispr-scan-btn')?.click();
+    }
   });
   $('wb-welcome-repl-btn')?.addEventListener('click', async () => {
     if (!state.currentAnalysis?.dna) await loadCodingDemo();
@@ -1024,10 +1143,7 @@ async function init() {
       ...notes.map((n, i) => `## ${i + 1}. ${n.chapterTag || 'Nota'}\n${n.text}\n`)
     ].join('\n');
     const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'caderno-atlas-proteinsynthesis.md';
-    a.click();
+    downloadBlob(blob, 'caderno-atlas-proteinsynthesis.md');
   });
 
   // Avaliação & Docente (opções dinâmicas renderizadas por renderQuiz)
@@ -1048,11 +1164,11 @@ async function init() {
   await Promise.all([refreshWorkbench(), renderSnapshots(), renderNotebook()]);
   generateDocenteList();
 
-  // Edição in-place de bases diretamente na fita de DNA (#wb-duplex-grid)
+  // Edição in-place de bases diretamente na fita de DNA (#wb-duplex-grid) + Atalho global Ctrl+Z
   const CYCLE_BASE = { A: 'T', T: 'C', C: 'G', G: 'A' };
   const editBaseAt = (idx, isDelete = false) => {
     const inp = $('wb-dna-input');
-    const dna = String(inp?.value || '').toUpperCase().replace(/[^ATCG]/g, '');
+    const dna = String(inp?.value || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
     if (idx < 0 || idx >= dna.length) return;
     pushUndoSnapshot(inp.value);
     const nextDna = isDelete
@@ -1062,6 +1178,16 @@ async function init() {
     lastObservedDna = nextDna;
     refreshWorkbench();
   };
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      if (e.target.closest('input, textarea')) return;
+      const undoBtn = $('wb-undo-btn');
+      if (undoBtn && !undoBtn.disabled) {
+        e.preventDefault();
+        undoBtn.click();
+      }
+    }
+  });
   $('wb-duplex-grid')?.addEventListener('click', (e) => {
     const chip = e.target.closest?.('.nt-editable[data-nt-idx]');
     if (!chip) return;
@@ -1164,7 +1290,9 @@ async function init() {
   if ($('crispr-apply-btn')) {
     $('crispr-apply-btn').addEventListener('click', () => {
       if (!lastCrisprEdited) return;
+      pushUndoSnapshot($('wb-dna-input').value);
       $('wb-dna-input').value = lastCrisprEdited;
+      lastObservedDna = lastCrisprEdited;
       document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
       refreshWorkbench();
     });
@@ -1374,8 +1502,11 @@ async function init() {
     }
     const barItems = Object.entries(res.phenoFreqs).map(([label, frac]) => ({ label, count: Math.round(frac * 1000) }));
     renderPhenotypeBars($('link-bars'), barItems);
-    const indep = r >= 0.49 ? 'Segregação independente (50 cM = 1:1:1:1 ou 9:3:3:1)' : `Genes ligados a ${res.cm} cM (desvio das leis de Mendel por ligação física)`;
-    $('link-summary').textContent = `${indep} · Recombinantes: ${(r * 100).toFixed(0)}% | Parentais: ${((1 - r) * 100).toFixed(0)}%`;
+    const indep = r >= 0.49 ? 'Segregação independente (50 cM = 1:1:1:1 ou 9:3:3:1)' : `Genes ligados a ${res.cm} cM`;
+    const mapStr = Number.isFinite(res.haldaneCm)
+      ? ` · Haldane: ${res.haldaneCm} cM | Kosambi: ${res.kosambiCm} cM`
+      : ' · Haldane/Kosambi: ∞ (não ligados)';
+    $('link-summary').textContent = `${indep}${mapStr} · Recombinantes: ${(r * 100).toFixed(0)}% | Parentais: ${((1 - r) * 100).toFixed(0)}%`;
   };
   ['link-r', 'link-phase', 'link-cross'].forEach(id => {
     $(id)?.addEventListener('input', renderLinkage);
@@ -1383,31 +1514,30 @@ async function init() {
   });
   renderLinkage();
 
-  // Genética Populacional (Hardy-Weinberg por p ou q², barras Obs vs Esp, Deriva + Seleção)
+  // Genética Populacional (Hardy-Weinberg por p ou q², barras Obs vs Esp, Deriva + Seleção + Melhoramento R=h²S)
   const renderHw = () => {
     const mode = $('hw-input-mode')?.value || 'p';
     const isBasic = document.body.getAttribute('data-layer') === 'basic';
-    const obsAAInput = Number($('hw-aa-dom')?.value || 70);
-    const obsAaInput = Number($('hw-aa-het')?.value || 95);
-    const obsaa = Number($('hw-aa-rec')?.value || 35);
-    const totalSlider = Number($('hw-n')?.value || 200);
+    const obsAAInput = numInput('hw-aa-dom', 70);
+    const obsAaInput = numInput('hw-aa-het', 95);
+    const obsaa = numInput('hw-aa-rec', 35);
+    const totalSlider = Math.max(1, numInput('hw-n', 200));
     const n = mode === 'q2'
       ? (isBasic ? Math.max(obsaa + 1, totalSlider) : Math.max(1, obsAAInput + obsAaInput + obsaa))
       : totalSlider;
-    const p = mode === 'q2' ? Math.max(0, 1 - Math.sqrt(Math.max(0, obsaa / n))) : Number($('hw-p')?.value || 0.6);
-    const q = 1 - p;
+    const p = mode === 'q2' ? Math.max(0, 1 - Math.sqrt(Math.max(0, obsaa / n))) : numInput('hw-p', 0.6);
     const obsAA = isBasic && mode === 'q2' ? Math.round(p * p * n) : obsAAInput;
     const obsAa = isBasic && mode === 'q2' ? Math.max(0, n - obsAA - obsaa) : obsAaInput;
     if ($('hw-p') && mode === 'q2') $('hw-p').value = p.toFixed(3);
-    const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa);
+    const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa, { useSampleMle: mode === 'q2' });
     const box = $('hw-results');
     if (!box) return;
     box.textContent = '';
     [
-      ['Alelo p / q', `${res.p} / ${res.q}`],
+      ['Alelo p / q (p̂ MLE)', `${res.p} / ${res.q} (${res.pHat})`],
       ['p² / 2pq / q²', `${res.p2} / ${res.pq2} / ${res.q2}`],
       ['Esperado (N)', `${res.expAA} / ${res.expAa} / ${res.expaa}`],
-      ['Teste χ² (gl=1)', `${res.chi2} (${res.inEquilibrium ? 'Em equilíbrio' : 'Desvio sig.'})`]
+      [`Teste χ² (gl=${res.df})`, `${res.chi2} (${res.inEquilibrium ? 'Em equilíbrio' : 'Desvio sig.'})`]
     ].forEach(([k, v]) => {
       const tile = document.createElement('div');
       tile.className = 'metric-tile';
@@ -1446,21 +1576,35 @@ async function init() {
     }
   };
   const renderDrift = () => {
-    const p0 = Number($('hw-p')?.value || 0.6);
-    const ne = Math.max(20, Number($('hw-ne')?.value || 200));
+    const p0 = numInput('hw-p', 0.6);
+    const ne = Math.max(20, numInput('hw-ne', 200));
     const fitness = {
-      wAA: Number($('hw-w-aa')?.value || 1),
-      wAa: Number($('hw-w-ab')?.value || 1.15),
-      waa: Number($('hw-w-bb')?.value || 0.6)
+      wAA: numInput('hw-w-aa', 1),
+      wAa: numInput('hw-w-ab', 1.15),
+      waa: numInput('hw-w-bb', 0.6)
     };
-    const migration = Math.max(0, Number($('hw-mig')?.value || 0));
-    const inbreedingF = Math.max(0, Number($('hw-inbreed')?.value || 0));
+    const migration = Math.max(0, numInput('hw-mig', 0));
+    const inbreedingF = Math.max(0, numInput('hw-inbreed', 0));
     const bottleneck = Boolean($('hw-bottleneck')?.checked);
     const opts = { migration, pMigrant: 0.5, inbreedingF, bottleneck };
     const runs = simulateDriftAndSelection(p0, ne, 50, fitness, 5, opts);
     const detSeries = computeDeterministicTrajectory(p0, 50, { fitness, ...opts });
     renderDriftSvg($('hw-drift-chart'), runs, p0, { detSeries, bottleneck });
   };
+  const renderBreeding = () => {
+    const res = computeBreedingResponse({
+      vA: numInput('breed-va', 40),
+      vD: numInput('breed-vd', 15),
+      vE: numInput('breed-ve', 45),
+      selectionDiff: numInput('breed-s', 12)
+    });
+    if ($('breed-h2-badge')) $('breed-h2-badge').textContent = `h² = ${res.h2.toFixed(2)} · H² = ${res.H2.toFixed(2)}`;
+    if ($('breed-out')) {
+      $('breed-out').textContent = `Vₚ = ${res.vP} | h² (restrita) = ${res.h2} | R = h²·S = ${res.R >= 0 ? '+' : ''}${res.R} un./geração → Média em 10 gerações: 100 → ${res.finalMean}`;
+    }
+  };
+  ['breed-va', 'breed-vd', 'breed-ve', 'breed-s'].forEach(id => $(id)?.addEventListener('change', renderBreeding));
+  renderBreeding();
   $('hw-calc-btn')?.addEventListener('click', () => { renderHw(); renderDrift(); });
   $('hw-drift-btn')?.addEventListener('click', renderDrift);
   ['hw-ne', 'hw-mig', 'hw-inbreed', 'hw-bottleneck'].forEach(id => $(id)?.addEventListener('change', renderDrift));
@@ -1488,10 +1632,12 @@ async function init() {
       consang
     }));
     const pat = PEDIGREE_PATTERNS[key];
+    const normalSons = numInput('pedigree-bayes-sons', 0);
+    const qFreq = numInput('pedigree-bayes-q', 0.02);
     if ($('pedigree-guess-box')) $('pedigree-guess-box').hidden = !blind;
     if ($('pedigree-guess-fb')) $('pedigree-guess-fb').textContent = '';
     if ($('pedigree-desc')) $('pedigree-desc').textContent = blind ? 'Modo diagnóstico ativo: analise os símbolos e escolha o padrão provável (seletor oculto).' : `${pat.name}: ${pat.desc}`;
-    if ($('pedigree-recurrence')) $('pedigree-recurrence').textContent = blind ? 'Faça seu diagnóstico abaixo para revelar a probabilidade condicional.' : `Risco & Probabilidade Condicional (Bayes): ${computeBayesianCarrierRisk(key, { consang })}`;
+    if ($('pedigree-recurrence')) $('pedigree-recurrence').textContent = blind ? 'Faça seu diagnóstico abaixo para revelar a probabilidade condicional.' : `Risco & Probabilidade Condicional (Bayes): ${computeBayesianCarrierRisk(key, { consang, normalSons, qFreq })}`;
   };
   document.querySelectorAll('#pedigree-guess-box [data-guess]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1503,12 +1649,14 @@ async function init() {
         fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
       }
       if (ok && $('pedigree-recurrence')) {
-        $('pedigree-recurrence').textContent = `Risco & Probabilidade Condicional (Bayes): ${computeBayesianCarrierRisk(actual, { consang: Boolean($('pedigree-consang')?.checked) })}`;
+        $('pedigree-recurrence').textContent = `Risco & Probabilidade Condicional (Bayes): ${computeBayesianCarrierRisk(actual, { consang: Boolean($('pedigree-consang')?.checked), normalSons: numInput('pedigree-bayes-sons', 0), qFreq: numInput('pedigree-bayes-q', 0.02) })}`;
       }
     });
   });
   $('pedigree-pattern-select')?.addEventListener('change', renderPedigree);
   $('pedigree-consang')?.addEventListener('change', renderPedigree);
+  $('pedigree-bayes-sons')?.addEventListener('change', renderPedigree);
+  $('pedigree-bayes-q')?.addEventListener('change', renderPedigree);
   $('pedigree-blind-mode')?.addEventListener('change', () => {
     const sel = $('pedigree-pattern-select');
     if ($('pedigree-blind-mode')?.checked && sel) {
@@ -1521,11 +1669,7 @@ async function init() {
   $('pedigree-export-btn')?.addEventListener('click', () => {
     const svg = $('pedigree-svg-host')?.querySelector('svg');
     if (!svg) return;
-    const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'heredograma-proteinsynthesis.svg';
-    a.click();
+    downloadBlob(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }), 'heredograma-proteinsynthesis.svg');
   });
   renderPedigree();
 
@@ -1662,8 +1806,8 @@ async function init() {
   renderAtlasDisease();
 
   // Progresso, Glossário, Cheque Rápido & Paginação Sequencial do Atlas (Cap. 1 -> 9)
-  const visitedSet = new Set(JSON.parse(getPref('proteinSynthesis.atlasVisited', '["dogma"]') || '["dogma"]'));
-  const solvedQuizSet = new Set(JSON.parse(getPref('proteinSynthesis.atlasQuizDone', '[]') || '[]'));
+  const visitedSet = new Set(safeJsonParse(getPref('proteinSynthesis.atlasVisited', '["dogma"]'), ['dogma']));
+  const solvedQuizSet = new Set(safeJsonParse(getPref('proteinSynthesis.atlasQuizDone', '[]'), []));
   const quickCheck = createQuickCheckController({
     solvedSet: solvedQuizSet,
     onSolved: (chSolved) => {
@@ -2129,8 +2273,9 @@ async function init() {
           : `Incorreto. Gabarito: ${item.opts[item.ans]}.${expSuffix}${overSuffix}`;
         if (!ok) {
           const catToAtlas = {
-            molecular: 'dna', dogma: 'rna', codons: 'codons', mutacoes: 'diseases',
-            crispr: 'crispr', mendel: 'mendel', popgen: 'popgen', citogenetica: 'cytogen'
+            molecular: 'dogma', dogma: 'dogma', dna: 'dna', rna: 'rna', codons: 'codons',
+            mutacoes: 'diseases', crispr: 'crispr', mendel: 'mendel',
+            popgen: 'popgen', pedigree: 'cytogen', karyotype: 'cytogen', citogenetica: 'cytogen'
           };
           const targetCh = catToAtlas[item.cat];
           if (targetCh && ATLAS_CHAPTER_META[targetCh]) {
@@ -2163,6 +2308,17 @@ async function init() {
   $('beta-quiz-mode')?.addEventListener('change', () => { resetQuizCounters(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
   $('beta-quiz-cat')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
   $('beta-quiz-diff')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
+  const applyQuizPreset = (layer, diff, activeId) => {
+    setLayer(layer);
+    if ($('beta-quiz-diff')) $('beta-quiz-diff').value = diff;
+    ['quiz-preset-em', 'quiz-preset-grad', 'quiz-preset-pos'].forEach(id => $(id)?.classList.toggle('active', id === activeId));
+    quizIdx = 0;
+    rebuildStaticDeck();
+    renderQuiz();
+  };
+  $('quiz-preset-em')?.addEventListener('click', () => applyQuizPreset('basic', 'facil', 'quiz-preset-em'));
+  $('quiz-preset-grad')?.addEventListener('click', () => applyQuizPreset('intermediate', 'medio', 'quiz-preset-grad'));
+  $('quiz-preset-pos')?.addEventListener('click', () => applyQuizPreset('advanced', 'dificil', 'quiz-preset-pos'));
   $('beta-quiz-next')?.addEventListener('click', () => {
     if ($('beta-quiz-mode')?.value === 'survival' && quizLives <= 0) {
       resetQuizCounters();

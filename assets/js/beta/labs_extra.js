@@ -70,15 +70,25 @@ export const PEDIGREE_PATTERNS = {
   }
 };
 
-export function computeBayesianCarrierRisk(patternKey, { consang = false } = {}) {
+export function computeBayesianCarrierRisk(patternKey, { consang = false, normalSons = 0, qFreq = 0.02 } = {}) {
+  const nSons = Math.max(0, Math.min(6, Math.round(Number(normalSons) || 0)));
+  const q = Math.max(0.001, Math.min(0.5, Number(qFreq) || 0.02));
+  const p = 1 - q;
   if (patternKey === 'AR') {
-    const base = 'Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = (1/2) / (3/4) = 2/3 (66,7%).';
+    const f = consang ? 1 / 16 : 0;
+    const riskPop = q * q;
+    const riskConsang = q * q + f * p * q;
+    const fold = riskPop > 0 ? (riskConsang / riskPop).toFixed(1) : '1.0';
+    const base = 'Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%).';
     return consang
-      ? `${base} Com consanguinidade entre primos de 1º grau (F = 1/16 = 6,25%), o risco de homozigose recessiva (aa) na geração III eleva-se de q² para q² + F·p·q.`
-      : base;
+      ? `${base} Com consanguinidade (F = 1/16, q = ${q}): risco aa sobe de ${(riskPop * 100).toFixed(2)}% para ${(riskConsang * 100).toFixed(2)}% (${fold}× maior).`
+      : `${base} Na população geral (q = ${q}), homozigose q² = ${(riskPop * 100).toFixed(2)}% e portadores 2pq = ${(2 * p * q * 100).toFixed(1)}%.`;
   }
   if (patternKey === 'XR') {
-    return 'Bayes (mulher com irmão afetado e mãe portadora): P(portadora XᴬXᵃ) = 50% a priori; cada filho homem não afetado reduz a chance a posteriori (ex.: 2 filhos normais → 20%).';
+    // P(portadora | n filhos homens normais) = (0.5 * 0.5^n) / (0.5 * 0.5^n + 0.5) = 1 / (1 + 2^n)
+    const post = 1 / (1 + Math.pow(2, nSons));
+    const childRisk = post * 0.25;
+    return `Bayes XR (mãe com risco a priori 50% e ${nSons} filho${nSons === 1 ? '' : 's'} homem${nSons === 1 ? '' : 'ns'} normal${nSons === 1 ? '' : 'is'}): P(portadora XᴬXᵃ) = ${(post * 100).toFixed(1)}% · Risco de próximo filho afetado = ${(childRisk * 100).toFixed(1)}%.`;
   }
   if (patternKey === 'MT') {
     return 'Herança não-mendeliana (mtDNA): probabilidade de transmissão materna ≈ 100% (risco clínico depende do limiar de heteroplasmia tecidual); transmissão paterna = 0%.';
@@ -215,7 +225,8 @@ export const KARYOTYPE_CONDITIONS = {
   turner: { name: 'Síndrome de Turner', iscn: '45, X', extra: null, delPair: null, sex: ['X'], desc: 'Monossomia do cromossomo X (única monossomia viável na espécie humana).' },
   klinefelter: { name: 'Síndrome de Klinefelter', iscn: '47, XXY', extra: null, delPair: null, sex: ['X', 'X', 'Y'], desc: 'Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).' },
   criduchat: { name: 'Síndrome de Cri-du-Chat', iscn: '46, XX, del(5p)', extra: null, delPair: 5, sex: ['X', 'X'], desc: 'Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).' },
-  philadelphia: { name: 'Cromossomo Filadélfia (LMC)', iscn: '46, XY, t(9;22)(q34;q11)', extra: null, delPair: null, translocPairs: [9, 22], sex: ['X', 'Y'], desc: 'Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22, criando o gene de fusão oncogênico BCR-ABL1 (tirosina quinase constitutiva) na Leucemia Mieloide Crônica.' }
+  philadelphia: { name: 'Cromossomo Filadélfia (LMC)', iscn: '46, XY, t(9;22)(q34;q11)', extra: null, delPair: null, translocPairs: [9, 22], sex: ['X', 'Y'], desc: 'Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22, criando o gene de fusão oncogênico BCR-ABL1 (tirosina quinase constitutiva) na Leucemia Mieloide Crônica.' },
+  robertsonian: { name: 'Portador Translocação Robertsoniana', iscn: '45, XX, rob(14;21)(q10;q10)', extra: null, delPair: null, translocPairs: [14, 21], sex: ['X', 'X'], desc: 'Fusão cêntrica dos braços longos de dois acrocêntricos (14 e 21). Portador fenotipicamente normal (45 cromossomos), mas com risco reprodutivo (~10–15%) de prole com Síndrome de Down por translocação.' }
 };
 
 export const DENVER_GROUPS = [
@@ -237,8 +248,8 @@ export function simulateNondisjunction(phase = 'meiosis1', origin = 'maternal') 
       };
     }
     return {
-      gametes: ['X (n)', 'Y (n)', 'XX ou YY (n+1)', '0 (n-1)'],
-      zygotes: '50% Normais (XX/XY) · 25% Triplo X ou XYY · 25% Turner (45, X)'
+      gametes: ['X (n)', 'X (n)', 'YY (n+1)', '0 (n-1)'],
+      zygotes: '50% Normais (46, XX) · 25% Síndrome XYY (47, XYY) · 25% Turner (45, X)'
     };
   }
   if (phase === 'meiosis1') {

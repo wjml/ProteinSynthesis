@@ -1,4 +1,4 @@
-const CACHE_NAME = 'protein-synthesis-v34';
+const CACHE_NAME = 'protein-synthesis-v35';
 const ASSETS = [
   './',
   './beta',
@@ -101,17 +101,22 @@ self.addEventListener('fetch', function (event) {
       .then(function (networkResponse) {
         if (networkResponse && networkResponse.ok) {
           const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then(function (cache) {
-            cache.put(event.request, responseClone);
-          });
+          event.waitUntil(
+            caches.open(CACHE_NAME).then(function (cache) {
+              return cache.put(event.request, responseClone);
+            })
+          );
         }
         return networkResponse;
       })
       .catch(function () {
         return caches.match(event.request).then(function (cached) {
           if (cached) return cached;
-          const isClassic = event.request.url.includes('/classic') || event.request.url.includes('/index.html');
-          return caches.match(isClassic ? './index.html' : './beta.html');
+          if (event.request.mode === 'navigate') {
+            const isClassic = event.request.url.includes('/classic') || event.request.url.includes('/index.html');
+            return caches.match(isClassic ? './index.html' : './beta.html');
+          }
+          return new Response('', { status: 503, statusText: 'Offline' });
         });
       })
   );

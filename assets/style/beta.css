@@ -12,6 +12,7 @@
   --surface: #ffffff;
   --surface-alt: #f3f1ec;
   --fg: #1c1917;
+  --text: var(--fg);
   --muted: #57534e;
   --border: #e5e2da;
   --accent: #0f766e;

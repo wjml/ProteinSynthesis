@@ -780,6 +780,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 
     const m = getModel();
     const stepIndex = ribo.idx;
+    ribo.animStepIdx = stepIndex;
     const st = ribo.steps[stepIndex];
     const speed = Number(speedSel?.value || 950);
     const pills = codonsTrack?.querySelectorAll('.ribo-codon-pill') || [];
@@ -847,6 +848,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 
     ribo.timers.push(setTimeout(() => {
       ribo.idx = stepIndex + 1;
+      ribo.animStepIdx = -1;
       if (backBtn) backBtn.disabled = ribo.idx <= 0;
       syncScrubberAndHud(ribo.idx);
       if (ribo.idx >= ribo.steps.length) renderRibosomeSvg(ribo.idx, 1);
@@ -945,7 +947,11 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     const hit = e.target.closest?.('.dogma-svg-hit[data-ribo-hit]');
     if (hit) {
       e.preventDefault();
-      openPopover(hit.dataset.riboHit);
+      const cur = ribo.steps[Math.min(ribo.idx, Math.max(0, ribo.steps.length - 1))];
+      openPopover(hit.dataset.riboHit, {
+        isStop: cur?.kind === 'stop',
+        rf: cur?.kind === 'stop' ? getReleaseFactorFor(cur.codon, ribo.org) : ''
+      });
     }
   });
 
@@ -981,12 +987,19 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     executeStep(true);
   });
 
-  stepBtn?.addEventListener('click', () => {
+  const stepBtnClick = () => {
+    // Se um passo ainda estiver no meio do timeout, consolida o estado antes de avançar (evita duplicar AA na cadeia!)
+    if (ribo.timers.length > 0 && ribo.animStepIdx >= 0) {
+      jumpToStep(Math.min(ribo.steps.length, ribo.animStepIdx + 1));
+      ribo.animStepIdx = -1;
+      return;
+    }
     clearTimers();
     setPlayUI(false);
     if (ribo.idx >= ribo.steps.length) resetStage();
     else executeStep(false);
-  });
+  };
+  stepBtn?.addEventListener('click', stepBtnClick);
 
   resetBtn?.addEventListener('click', resetStage);
 
@@ -2054,7 +2067,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
               `<text x="${cx}" y="46.2" text-anchor="middle" font-size="5.8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)" opacity="${ssbFade.toFixed(2)}">${o.ssb}</text>`
             );
           }
-          drawSubstrateArrive(enzFrontLayer, cx, 78, isPrimaseActive ? 'U' : dnaLagB, isPrimaseActive, stepFrac, true);
+          drawSubstrateArrive(enzFrontLayer, cx, 78, isPrimaseActive ? (dnaLagB === 'T' ? 'U' : dnaLagB) : dnaLagB, isPrimaseActive, stepFrac, true);
         }
 
         // SSB/RPA estática sobre molde simples exposto antes de ◀ Pol III

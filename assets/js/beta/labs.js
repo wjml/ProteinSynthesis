@@ -288,24 +288,34 @@ export function computeLinkage(rVal = 0.2, phase = 'coupling', cross = 'testcros
     });
   }
 
-  return { r, cm, phase, cross, gametes, cells, phenoFreqs };
+  const rSafe = Math.min(0.495, r);
+  const haldaneCm = r >= 0.495 ? Infinity : Number((-50 * Math.log(1 - 2 * rSafe)).toFixed(1));
+  const kosambiCm = r >= 0.495 ? Infinity : Number((25 * Math.log((1 + 2 * rSafe) / (1 - 2 * rSafe))).toFixed(1));
+
+  return { r, cm, haldaneCm, kosambiCm, phase, cross, gametes, cells, phenoFreqs };
 }
 
 // ─── Genética Populacional ───────────────────────────────────────────────────
 
-export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa) {
-  const p = Math.max(0, Math.min(1, Number(pVal)));
+export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSampleMle = false } = {}) {
+  const obsTotal = Math.max(0, Number(obsAA) + Number(obsAa) + Number(obaa));
+  const pHat = obsTotal > 0 ? (2 * Number(obsAA) + Number(obsAa)) / (2 * obsTotal) : Number(pVal);
+  const p = Math.max(0, Math.min(1, useSampleMle && obsTotal > 0 ? pHat : Number(pVal)));
   const q = Number((1 - p).toFixed(4));
-  const expAA = p * p * totalN;
-  const expAa = 2 * p * q * totalN;
-  const expaa = q * q * totalN;
+  const nRef = useSampleMle && obsTotal > 0 ? obsTotal : totalN;
+  const expAA = p * p * nRef;
+  const expAa = 2 * p * q * nRef;
+  const expaa = q * q * nRef;
   const chi2 =
     (expAA > 0 ? Math.pow(obsAA - expAA, 2) / expAA : 0) +
     (expAa > 0 ? Math.pow(obsAa - expAa, 2) / expAa : 0) +
     (expaa > 0 ? Math.pow(obaa - expaa, 2) / expaa : 0);
+  const df = useSampleMle ? 1 : 2;
+  const chi2Critical = df === 1 ? 3.841 : 5.991;
   return {
     p: Number(p.toFixed(3)),
     q: Number(q.toFixed(3)),
+    pHat: Number(pHat.toFixed(3)),
     p2: Number((p * p).toFixed(3)),
     pq2: Number((2 * p * q).toFixed(3)),
     q2: Number((q * q).toFixed(3)),
@@ -313,7 +323,36 @@ export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa) {
     expAa: Number(expAa.toFixed(1)),
     expaa: Number(expaa.toFixed(1)),
     chi2: Number(chi2.toFixed(3)),
-    inEquilibrium: chi2 < 3.841
+    df,
+    chi2Critical,
+    inEquilibrium: chi2 < chi2Critical
+  };
+}
+
+/**
+ * Melhoramento Genético Quantitativo — Equação do Melhorista (R = h² · S).
+ */
+export function computeBreedingResponse({ vA = 40, vD = 15, vE = 45, selectionDiff = 12, mean0 = 100, generations = 10 } = {}) {
+  const va = Math.max(0, Number(vA));
+  const vd = Math.max(0, Number(vD));
+  const ve = Math.max(0, Number(vE));
+  const vP = Math.max(0.0001, va + vd + ve);
+  const h2 = va / vP; // Herdabilidade sentido restrito
+  const H2 = (va + vd) / vP; // Herdabilidade sentido amplo
+  const S = Number(selectionDiff);
+  const R = h2 * S;
+  const trajectory = [];
+  for (let g = 0; g <= generations; g++) {
+    trajectory.push(Number((Number(mean0) + g * R).toFixed(2)));
+  }
+  return {
+    vP: Number(vP.toFixed(2)),
+    h2: Number(h2.toFixed(3)),
+    H2: Number(H2.toFixed(3)),
+    S: Number(S.toFixed(2)),
+    R: Number(R.toFixed(2)),
+    finalMean: trajectory[trajectory.length - 1],
+    trajectory
   };
 }
 
