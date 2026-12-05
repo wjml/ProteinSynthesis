@@ -16,7 +16,7 @@ export const FALLBACK_DISEASES = [
     id: 'thalassemia',
     gene: 'HBB',
     title: 'Beta-Talassemia (Stop Prematuro)',
-    variant: 'c.18G>A (p.Trp6*)',
+    variant: 'c.17G>A (p.Trp6*)',
     wildDna: 'TACCACGTGGACTGAACCCTCCTC',
     mutDna: 'TACCACGTGGACTGAATCCTCCTC'
   },
@@ -24,7 +24,7 @@ export const FALLBACK_DISEASES = [
     id: 'cftr',
     gene: 'CFTR',
     title: 'Fibrose Cística (ΔF508)',
-    variant: 'c.1521_1523delCTT',
+    variant: 'c.10_12delTTT (mod. ΔF508 · p.Phe508del)',
     wildDna: 'TACTAGTAGAAACCACAA',
     mutDna: 'TACTAGTAGCCACAA'
   },
@@ -32,9 +32,9 @@ export const FALLBACK_DISEASES = [
     id: 'hbb_crispr',
     gene: 'HBB · Éxon 1 (57 nt)',
     title: 'Segmento Estendido c/ PAMs NGG',
-    variant: 'p.Glu6Val + 3 sítios PAM',
+    variant: 'c.20A>T (p.Glu6Val) + PAMs NGG',
     wildDna: 'TACCACGTGGACTGAGGACTCCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
-    mutDna: 'TACCACGTGGACTGACACCTCCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT'
+    mutDna: 'TACCACGTGGACTGAGGACACCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT'
   }
 ];
 
@@ -105,8 +105,9 @@ export const CODONS = {
   GGG: { aa: 'G', abbr: 'GLY', name: 'Glicina', type: 'Apolar', mw: 75.07, kd: -0.4 }
 };
 
+// Valores de pKa polipeptídicos (terminais N/C em cadeia peptídica — paridade exata com servidor)
 const PKA_RESIDUE = {
-  N: 9.69, C: 2.34,
+  N: 8.0, C: 3.1,
   D: 3.65, E: 4.25, Y: 10.07, CY: 8.18,
   H: 6.00, K: 10.53, R: 12.48
 };
@@ -514,4 +515,32 @@ export function computeAdvancedBioMetrics(analysis) {
       : Number((64.9 + (41 * (gc - 16.4)) / primerSeq.length).toFixed(1));
   }
   return { eps280, gc3Percent, primerTm, primerSeq };
+}
+
+/**
+ * Calcula Uso Relativo de Códons Sinônimos (RSCU) para os códons traduzidos na sequência.
+ * RSCU = (observado do códon) / (esperado uniforme entre os k sinônimos do aminoácido).
+ */
+export function computeCodonUsageRscu(analysis) {
+  const codons = (analysis?.codons || []).filter(c => c.abbr && c.abbr !== 'STOP');
+  if (!codons.length) return [];
+  const synCountsByAa = {};
+  Object.values(CODONS).forEach((info) => {
+    if (info.abbr !== 'STOP') synCountsByAa[info.abbr] = (synCountsByAa[info.abbr] || 0) + 1;
+  });
+  const obsByCodon = {};
+  const obsByAa = {};
+  codons.forEach((c) => {
+    obsByCodon[c.codon] = (obsByCodon[c.codon] || 0) + 1;
+    obsByAa[c.abbr] = (obsByAa[c.abbr] || 0) + 1;
+  });
+  return Object.entries(obsByCodon)
+    .map(([codon, count]) => {
+      const abbr = CODONS[codon]?.abbr || '?';
+      const k = synCountsByAa[abbr] || 1;
+      const aaTot = obsByAa[abbr] || 1;
+      const rscu = Number(((count * k) / aaTot).toFixed(2));
+      return { codon, abbr, count, rscu };
+    })
+    .sort((a, b) => b.rscu - a.rscu || b.count - a.count);
 }

@@ -298,18 +298,19 @@ export function buildPreMrnaModel(templateDna = '', { org = 'euk', altSplice = f
   const preMrna = segments.map(s => s.seq).join('');
   const matureMrna = exons.filter(e => !e.skipped).map(e => e.seq).join('');
 
-  // Passos discretos determinísticos (0 = Promotor fechado, 1..txSteps = elongação na bolha, depois maturação)
+  // Passos discretos determinísticos (0 = Promotor fechado, 1..txSteps = elongação com Cap 5' co-transcricional!)
   const txSteps = Math.max(3, Math.min(12, Math.ceil(n / 2)));
+  const capCoTx = Math.max(2, Math.min(txSteps, Math.ceil(txSteps * 0.35)));
   const phases = isEuk
     ? {
         promoter: 0,
         elongStart: 1,
+        cap5: capCoTx,
         elongEnd: txSteps,
-        cap5: txSteps + 1,
-        spliceInit: txSteps + 2,
-        spliceLariat: txSteps + 3,
-        polyA: txSteps + 4,
-        mature: txSteps + 5
+        spliceInit: txSteps + 1,
+        spliceLariat: txSteps + 2,
+        polyA: txSteps + 3,
+        mature: txSteps + 4
       }
     : {
         promoter: 0,

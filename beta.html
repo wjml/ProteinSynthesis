@@ -715,6 +715,7 @@
                     <span class="legend-cur">── Atual</span>
                     <span class="legend-wt" id="wb-hydro-legend-wt" hidden>┄◇┄ Wild-Type</span>
                     <span class="muted-text" id="wb-gravy-badge">GRAVY: 0.00</span>
+                    <button type="button" class="beta-btn-mini" id="wb-hydro-png-btn" title="Exportar gráfico de hidropatia em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
                 </div>
                 <div class="duplex-box hydro-box">
@@ -776,6 +777,7 @@
                 <div id="crispr-diff-preview" class="mono crispr-diff-lines"></div>
                 <button type="button" class="beta-btn-primary" id="crispr-apply-btn">Aplicar Edição na Bancada
                   Molecular</button>
+                <button type="button" class="beta-btn-secondary" id="crispr-png-btn" title="Exportar mapa CRISPR em PNG"><i class="fas fa-image" aria-hidden="true"></i> Exportar PNG</button>
               </div>
             </div>
           </div>
@@ -924,6 +926,16 @@
                 <div id="link-grid" class="punnett-grid"></div>
                 <div id="link-bars" class="pheno-bars-wrap"></div>
                 <div id="link-summary" class="mendel-summary mono"></div>
+                <div class="hydropathy-box" style="margin-top:10px;">
+                  <div class="strand-panel-title" style="margin-bottom:6px;">MAPEAMENTO DE 3 PONTOS (A–B–C · INTERFERÊNCIA I = 1 − c)</div>
+                  <div class="popgen-controls">
+                    <label>Parentais: <input type="number" id="tp-par" min="0" value="760" style="width:70px;"></label>
+                    <label>SCO (A–B): <input type="number" id="tp-sco1" min="0" value="110" style="width:64px;"></label>
+                    <label>SCO (B–C): <input type="number" id="tp-sco2" min="0" value="120" style="width:64px;"></label>
+                    <label>DCO (Duplos): <input type="number" id="tp-dco" min="0" value="10" style="width:58px;"></label>
+                  </div>
+                  <div id="tp-out" class="mendel-summary mono"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -996,8 +1008,12 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Laboratório de Heredogramas (3 Gerações)</h2>
-                <button type="button" class="beta-btn-secondary" id="pedigree-export-btn"><i
-                    class="fas fa-download"></i> Exportar SVG</button>
+                <div class="wb-compare-group">
+                  <button type="button" class="beta-btn-secondary" id="pedigree-export-btn"><i
+                      class="fas fa-download"></i> SVG</button>
+                  <button type="button" class="beta-btn-secondary" id="pedigree-png-btn"><i
+                      class="fas fa-image"></i> PNG</button>
+                </div>
               </div>
               <div class="mendel-controls">
                 <label>Padrão de Herança:
@@ -1136,6 +1152,8 @@
             <div class="ins-comp-wrap" data-visible-layers="advanced">
               <div class="strand-panel-title" style="margin-bottom:6px;">Biotecnologia · Enzimas de Restrição</div>
               <div id="ins-restriction-box" class="mono muted-text" style="font-size:0.74rem; line-height:1.45;">Nenhum sítio de corte detectado.</div>
+              <div class="strand-panel-title" style="margin:10px 0 4px;">Uso de Códons (RSCU)</div>
+              <div id="ins-rscu-box" class="mono muted-text" style="font-size:0.73rem; line-height:1.45;">—</div>
             </div>
 
             <div class="ins-comp-wrap" id="ins-comp-wrap" data-visible-layers="intermediate advanced">
@@ -1215,6 +1233,15 @@
           <div class="card-kicker">Uso Docente · Lista &amp; Relatório Científico</div>
           <h2>Gerador de Exercícios A4 &amp; Relatório</h2>
           <div class="docente-controls">
+            <label>Eixo:
+              <select id="docente-axis">
+                <option value="mixed" selected>Misto (BNCC)</option>
+                <option value="molecular">Molecular (DNA→Proteína)</option>
+                <option value="mendel">Genética Mendeliana</option>
+                <option value="popgen">Populações (Hardy-Weinberg)</option>
+                <option value="pedigree">Heredogramas</option>
+              </select>
+            </label>
             <label>Questões:
               <input type="number" id="docente-count" min="1" max="10" value="3">
             </label>

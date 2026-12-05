@@ -3,9 +3,9 @@
  * Controlador principal do Modo Beta 2.0 (3 Modos Cognitivos + 3 Camadas de Visualização).
  */
 
-import { analyzeDna, analyzeLocal, fetchDiseases, generateRandomCodingDna, alignNeedlemanWunsch, formatHgvsVariant, convertCodingToTemplate, scanRestrictionSites, computeAdvancedBioMetrics, FALLBACK_DISEASES } from './bio.js';
+import { analyzeDna, analyzeLocal, fetchDiseases, generateRandomCodingDna, alignNeedlemanWunsch, formatHgvsVariant, convertCodingToTemplate, scanRestrictionSites, computeAdvancedBioMetrics, computeCodonUsageRscu, FALLBACK_DISEASES } from './bio.js';
 import { addRecord, listRecords, deleteRecord, getPref, setPref, saveMastery, loadMastery } from './store.js';
-import { findPamTargets, simulateCrisprRepair, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeLinkage, computeHardyWeinberg, computeBreedingResponse, computeDeterministicTrajectory, simulateDriftAndSelection } from './labs.js';
+import { findPamTargets, simulateCrisprRepair, checkHdrPamPreservation, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeLinkage, computeThreePointCross, computeHardyWeinberg, computeBreedingResponse, computeDeterministicTrajectory, simulateDriftAndSelection } from './labs.js';
 import { PEDIGREE_PATTERNS, computeBayesianCarrierRisk, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64 } from './labs_extra.js';
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem } from './quiz_bank.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
@@ -39,6 +39,40 @@ function downloadBlob(blob, filename) {
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png') {
+  if (!svgEl) return;
+  const clone = svgEl.cloneNode(true);
+  const rect = svgEl.getBoundingClientRect();
+  const vb = svgEl.viewBox?.baseVal;
+  const w = Math.max(300, Math.round(vb?.width || rect.width || 640));
+  const h = Math.max(120, Math.round(vb?.height || rect.height || 260));
+  clone.setAttribute('width', String(w));
+  clone.setAttribute('height', String(h));
+  const xml = new XMLSerializer().serializeToString(clone);
+  const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+  const svgUrl = URL.createObjectURL(svgBlob);
+  const img = new Image();
+  img.onload = () => {
+    const scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--surface')?.trim() || '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob((pngBlob) => {
+        if (pngBlob) downloadBlob(pngBlob, filename);
+      }, 'image/png');
+    }
+    URL.revokeObjectURL(svgUrl);
+  };
+  img.onerror = () => URL.revokeObjectURL(svgUrl);
+  img.src = svgUrl;
 }
 
 function safeJsonParse(raw, fallback) {
@@ -437,6 +471,7 @@ async function refreshWorkbench() {
       if (el) el.textContent = '—';
     });
     if ($('ins-restriction-box')) $('ins-restriction-box').textContent = 'Nenhum sítio de corte detectado.';
+    if ($('ins-rscu-box')) $('ins-rscu-box').textContent = '—';
     renderCompositionChart($('ins-comp-chart'), []);
     return;
   }
@@ -628,6 +663,13 @@ async function refreshWorkbench() {
       restBox.textContent = 'Nenhum sítio palindrômico clássico (EcoRI/BamHI/HindIII/PstI/XbaI/SalI/SmaI/NotI) detectado.';
     }
   }
+  const rscuBox = $('ins-rscu-box');
+  if (rscuBox) {
+    const rscu = computeCodonUsageRscu(cur);
+    rscuBox.textContent = rscu.length
+      ? rscu.slice(0, 8).map(r => `${r.codon}(${r.abbr}): ${r.rscu}`).join(' · ')
+      : '—';
+  }
   renderCompositionChart($('ins-comp-chart'), activeProtein);
 
   const activeHydro = (orfMeta && orfMeta.hasOrf)
@@ -761,6 +803,7 @@ async function renderNotebook() {
 
 function generateDocenteList() {
   const count = Math.max(1, Math.min(10, Number($('docente-count').value) || 3));
+  const axis = $('docente-axis')?.value || 'mixed';
   const preview = $('docente-preview');
   preview.textContent = '';
   const title = document.createElement('h3');
@@ -769,21 +812,44 @@ function generateDocenteList() {
 
   const ol = document.createElement('ol');
   const keyOl = document.createElement('ol');
+  const axisCycle = axis === 'mixed' ? ['molecular', 'mendel', 'popgen', 'pedigree'] : [axis];
   for (let i = 0; i < count; i++) {
-    const dna = generateRandomCodingDna(5);
-    const sol = analyzeLocal(dna);
+    const kind = axisCycle[i % axisCycle.length];
     const li = document.createElement('li');
-    li.textContent = `[BNCC EM13CNT201] Transcreva (5'→3') e traduza (N→C) a fita molde de DNA (3'→5'): ${dna}`;
-    ol.appendChild(li);
-
     const kLi = document.createElement('li');
     kLi.className = 'mono';
-    const aaStr = sol.protein.map(p => p.abbr).join('-') || 'Sem tradução';
-    kLi.textContent = `DNA 3'-${dna}-5' → RNAm 5'-${sol.mrna}-3' → Proteína: ${aaStr} (${sol.biochemistry.lengthAa} aa · GC ${sol.gcPercent}%)`;
+    if (kind === 'mendel') {
+      const pairs = [['Aa', 'Aa', '3:1 (75% dom. : 25% rec.)'], ['Aa', 'aa', '1:1 (50% dom. : 50% rec.)'], ['AaBb', 'AaBb', '9:3:3:1 (segregação independente)']];
+      const pick = pairs[i % pairs.length];
+      li.textContent = `[BNCC EM13CNT205 · Mendel] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ${pick[0]} × ${pick[1]} com dominância completa.`;
+      kLi.textContent = `Cruzamento ${pick[0]} × ${pick[1]} → Fenótipos: ${pick[2]}`;
+    } else if (kind === 'popgen') {
+      const qVals = [0.2, 0.3, 0.4];
+      const q = qVals[i % qVals.length];
+      const p = Number((1 - q).toFixed(2));
+      li.textContent = `[BNCC EM13CNT205 · Hardy-Weinberg] Em uma população em equilíbrio com q = ${q}, calcule p, p², 2pq (portadores) e q² em 1.000 indivíduos.`;
+      kLi.textContent = `p=${p}, q=${q} → AA=${Math.round(p * p * 1000)}, Aa=${Math.round(2 * p * q * 1000)}, aa=${Math.round(q * q * 1000)}`;
+    } else if (kind === 'pedigree') {
+      const pats = [
+        ['Autossômica Recessiva (AR)', 'Pais normais portadores (Aa × Aa) têm 25% de risco de filho afetado (aa); irmão normal tem 2/3 (66,7%) de chance de ser portador.'],
+        ['Ligada ao X Recessiva (XR)', 'Mãe portadora (XᴬXᵃ) × pai normal (XᴬY): 50% dos filhos homens afetados e 50% das filhas portadoras.'],
+        ['Herança Mitocondrial (MT)', 'Mãe afetada transmite a variante de mtDNA para 100% da prole; pai afetado transmite para 0%.']
+      ];
+      const pick = pats[i % pats.length];
+      li.textContent = `[BNCC EM13CNT201 · Heredogramas] Explique os critérios diagnósticos e o risco de recorrência do padrão de herança ${pick[0]}.`;
+      kLi.textContent = `${pick[0]}: ${pick[1]}`;
+    } else {
+      const dna = generateRandomCodingDna(5);
+      const sol = analyzeLocal(dna);
+      const aaStr = sol.protein.map(p => p.abbr).join('-') || 'Sem tradução';
+      li.textContent = `[BNCC EM13CNT201 · Molecular] Transcreva (5'→3') e traduza (N→C) a fita molde de DNA (3'→5'): ${dna}`;
+      kLi.textContent = `DNA 3'-${dna}-5' → RNAm 5'-${sol.mrna}-3' → Proteína: ${aaStr} (${sol.biochemistry.lengthAa} aa · GC ${sol.gcPercent}%)`;
+    }
+    ol.appendChild(li);
     keyOl.appendChild(kLi);
   }
   const keyTitle = document.createElement('h4');
-  keyTitle.textContent = 'Gabarito Docente Completo (DNA → RNAm → Proteína)';
+  keyTitle.textContent = 'Gabarito Docente Completo';
   preview.append(ol, keyTitle, keyOl);
 }
 
@@ -1005,7 +1071,16 @@ async function init() {
       setTimeout(() => { btn.innerHTML = orig; }, 1400);
     }
   });
-  $('wb-coding-mode')?.addEventListener('change', refreshWorkbench);
+  $('wb-hydro-png-btn')?.addEventListener('click', () => {
+    exportSvgAsPng($('wb-hydropathy-chart')?.querySelector('svg'), 'hidropatia-kyte-doolittle.png');
+  });
+  $('crispr-png-btn')?.addEventListener('click', () => {
+    exportSvgAsPng($('crispr-map-svg')?.querySelector('svg'), 'mapa-crispr.png');
+  });
+  $('pedigree-png-btn')?.addEventListener('click', () => {
+    exportSvgAsPng($('pedigree-svg-host')?.querySelector('svg'), 'heredograma-proteinsynthesis.png');
+  });
+  $('docente-axis')?.addEventListener('change', generateDocenteList);
   $('wb-random-btn').addEventListener('click', () => {
     pushUndoSnapshot($('wb-dna-input').value);
     const dna = generateRandomCodingDna(6);
@@ -1216,18 +1291,26 @@ async function init() {
     });
   });
 
-  // CRISPR-Cas9 & LbCas12a (Dual-Strand)
+  $('wb-coding-mode')?.addEventListener('change', refreshWorkbench);
+  // CRISPR-Cas9 & LbCas12a (Dual-Strand na fita codificante 5'->3' + Checagem PAM no HDR)
   let lastCrisprEdited = '';
-  const selectCrisprTarget = (dna, target) => {
+  const selectCrisprTarget = (codingDna, target) => {
     const mode = document.querySelector('input[name="crispr-mode"]:checked')?.value || 'nhej';
-    lastCrisprEdited = simulateCrisprRepair(dna, target.cutPos, mode, $('crispr-donor-input')?.value || '');
-    renderCrisprMap($('crispr-map-svg'), dna, target);
+    const donor = $('crispr-donor-input')?.value || '';
+    const editedCoding = simulateCrisprRepair(codingDna, target.cutPos, mode, donor);
+    const isCodingInput = Boolean($('wb-coding-mode')?.checked);
+    // Aplica na Bancada respeitando o modo ativo (Codificante 5'->3' ou Molde 3'->5')
+    lastCrisprEdited = isCodingInput ? editedCoding : convertCodingToTemplate(editedCoding);
+    renderCrisprMap($('crispr-map-svg'), codingDna, target);
     $('crispr-result-box').hidden = false;
     const cutTag = target.cutType === 'staggered' ? "corte escalonado 5'-overhang" : 'corte cego (DSB)';
-    $('crispr-diff-preview').textContent = `# ${target.nuclease === 'cas12a' ? 'LbCas12a' : 'SpCas9'} (${target.strand}) · PAM ${target.pam} · ${cutTag}\n- Original (${dna.length} nt): ${dna}\n+ Editado  (${lastCrisprEdited.length} nt): ${lastCrisprEdited}`;
+    const hdrCheck = mode === 'hdr' && donor.trim() ? `\n${checkHdrPamPreservation(editedCoding, target).note}` : '';
+    $('crispr-diff-preview').textContent = `# ${target.nuclease === 'cas12a' ? 'LbCas12a' : 'SpCas9'} (${target.strand}) · PAM ${target.pam} · ${cutTag}\n- Original 5'→3' (${codingDna.length} nt): ${codingDna}\n+ Editado  5'→3' (${editedCoding.length} nt): ${editedCoding}${hdrCheck}`;
   };
   const runCrisprScan = () => {
-    const dna = $('wb-dna-input').value;
+    const rawIn = String($('wb-dna-input').value || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+    const isCodingInput = Boolean($('wb-coding-mode')?.checked);
+    const dna = isCodingInput ? rawIn : convertCodingToTemplate(rawIn);
     const includeNag = Boolean($('crispr-include-nag')?.checked);
     const grnaFilter = $('crispr-grna-filter')?.value || '';
     const nuclease = $('crispr-nuclease')?.value || 'cas9';
@@ -1513,6 +1596,20 @@ async function init() {
     $(id)?.addEventListener('change', renderLinkage);
   });
   renderLinkage();
+
+  const renderThreePoint = () => {
+    const res = computeThreePointCross({
+      nPar: numInput('tp-par', 760),
+      nSco1: numInput('tp-sco1', 110),
+      nSco2: numInput('tp-sco2', 120),
+      nDco: numInput('tp-dco', 10)
+    });
+    if ($('tp-out')) {
+      $('tp-out').textContent = `Total N=${res.total} | d(A–B)=${res.dAB} cM · d(B–C)=${res.dBC} cM | DCO esp.=${res.expDco} | Coincidência c=${res.coc} | Interferência I=${res.interference}`;
+    }
+  };
+  ['tp-par', 'tp-sco1', 'tp-sco2', 'tp-dco'].forEach(id => $(id)?.addEventListener('change', renderThreePoint));
+  renderThreePoint();
 
   // Genética Populacional (Hardy-Weinberg por p ou q², barras Obs vs Esp, Deriva + Seleção + Melhoramento R=h²S)
   const renderHw = () => {
@@ -2185,7 +2282,7 @@ async function init() {
     const useDynamic = (quizIdx % 4 === 3 || !staticDeck.length);
     let item;
     if (useDynamic) {
-      item = buildDynamicQuizItem(cat);
+      item = buildDynamicQuizItem(cat, diff);
     } else {
       const raw = staticDeck[quizIdx % staticDeck.length];
       const opts = shuffleList([raw.correct, ...raw.distractors]);

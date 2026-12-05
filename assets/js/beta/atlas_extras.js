@@ -103,6 +103,45 @@ export function renderChapterGlossary(ch) {
     defHost.hidden = false;
     defHost.innerHTML = `<strong>${items[0].term}:</strong> ${items[0].def}`;
   }
+
+  // Tooltips clicáveis inline nos parágrafos do capítulo para termos do glossário (idempotente)
+  const chapterEl = document.getElementById(`atlas-ch-${ch}`);
+  if (chapterEl && !chapterEl.dataset.glossaryLinked) {
+    chapterEl.dataset.glossaryLinked = '1';
+    const keywords = items
+      .map((it) => ({ item: it, word: it.term.split(/[(:\/]/)[0].trim() }))
+      .filter((k) => k.word.length >= 4);
+    const paras = chapterEl.querySelectorAll('p.atlas-lead, .concept-card p');
+    paras.forEach((p) => {
+      keywords.forEach(({ item, word }) => {
+        const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`\\b(${escaped})\\b`, 'i');
+        for (const node of [...p.childNodes]) {
+          if (node.nodeType !== 3) continue;
+          const m = node.nodeValue.match(re);
+          if (!m) continue;
+          const idx = m.index;
+          const before = document.createTextNode(node.nodeValue.slice(0, idx));
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'glossary-inline-term';
+          btn.title = `${item.term}: ${item.def}`;
+          btn.textContent = m[0];
+          btn.addEventListener('click', () => {
+            defHost.hidden = false;
+            defHost.innerHTML = `<strong>${item.term}:</strong> ${item.def}`;
+            defHost.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+          const after = document.createTextNode(node.nodeValue.slice(idx + m[0].length));
+          p.insertBefore(before, node);
+          p.insertBefore(btn, node);
+          p.insertBefore(after, node);
+          p.removeChild(node);
+          break;
+        }
+      });
+    });
+  }
 }
 
 export function createQuickCheckController({ onSolved, solvedSet } = {}) {

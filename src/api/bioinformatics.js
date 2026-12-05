@@ -86,31 +86,31 @@ export const DISEASE_CATALOG = [
     id: 'thalassemia',
     gene: 'HBB',
     title: 'Beta-Talassemia (Stop Prematuro)',
-    variant: 'c.18G>A (p.Trp6*)',
+    variant: 'c.17G>A (p.Trp6*)',
     inheritance: 'Autossômica Recessiva',
     wildDna: 'TACCACGTGGACTGAACCCTCCTC',
     mutDna: 'TACCACGTGGACTGAATCCTCCTC',
-    summary: 'Transição pontual C>T no molde (UGG → UAG) cria códon de parada prematuro Âmbar, truncando a síntese da cadeia beta-globina.'
+    summary: 'Transição pontual C>T no molde (nt 17 · códon UGG → UAG) cria códon de parada prematuro Âmbar, truncando a síntese da cadeia beta-globina.'
   },
   {
     id: 'cftr',
     gene: 'CFTR',
     title: 'Fibrose Cística (ΔF508)',
-    variant: 'c.1521_1523delCTT (p.Phe508del)',
+    variant: 'c.10_12delTTT (mod. ΔF508 · p.Phe508del)',
     inheritance: 'Autossômica Recessiva',
     wildDna: 'TACTAGTAGAAACCACAA',
     mutDna: 'TACTAGTAGCCACAA',
-    summary: 'Deleção in-frame de 3 nucleotídeos remove a Fenilalanina (UUU) na posição 508 do canal de cloreto CFTR.'
+    summary: 'Deleção in-frame de 3 nucleotídeos remove a Fenilalanina (UUU) modelando a perda p.Phe508del no canal de cloreto CFTR.'
   },
   {
     id: 'hbb_crispr',
     gene: 'HBB · Éxon 1 (57 nt)',
     title: 'Segmento Estendido c/ PAMs NGG',
-    variant: 'p.Glu6Val + 3 sítios PAM',
+    variant: 'c.20A>T (p.Glu6Val) + PAMs NGG',
     inheritance: 'Autossômica Recessiva',
     wildDna: 'TACCACGTGGACTGAGGACTCCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
-    mutDna: 'TACCACGTGGACTGACACCTCCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
-    summary: 'Éxon 1 estendido de HBB com múltiplos motivos PAM 5\'-NGG-3\' a montante (≥20 nt) para testes reais no Editor CRISPR-Cas9 e 6 ORFs.'
+    mutDna: 'TACCACGTGGACTGAGGACACCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
+    summary: 'Éxon 1 estendido de HBB com a transversão CTC→CAC (p.Glu6Val) e múltiplos motivos PAM 5\'-NGG-3\' para testes reais no Editor CRISPR e 6 ORFs.'
   }
 ];
 
@@ -206,9 +206,10 @@ export function findSixFrameOrfs(dna) {
   return frames;
 }
 
+// Valores de pKa polipeptídicos (terminais N/C em cadeia peptídica — Bjellqvist / EMBOSS)
 const PKA = {
-  N_TERM: 9.69,
-  C_TERM: 2.34,
+  N_TERM: 8.0,
+  C_TERM: 3.1,
   D: 3.65,
   E: 4.25,
   C: 8.18,

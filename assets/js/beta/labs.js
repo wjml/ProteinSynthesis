@@ -118,6 +118,21 @@ export function simulateCrisprRepair(dna, cutPos, mode, donor = '') {
   return clean.slice(0, cutPos) + ins + clean.slice(cutPos);
 }
 
+/**
+ * Avalia se o template doador HDR preserva o sítio PAM (risco de re-clivagem pela Cas9/Cas12a após o reparo).
+ */
+export function checkHdrPamPreservation(editedDna, target) {
+  if (!editedDna || !target || !target.pam) return { intact: false, note: '' };
+  const clean = String(editedDna).toUpperCase();
+  const intact = clean.includes(target.pam);
+  return {
+    intact,
+    note: intact
+      ? `⚠ Alerta HDR: o motivo PAM (${target.pam}) segue intacto no molde editado — em laboratório, recomenda-se introduzir uma mutação silenciosa no PAM para evitar re-clivagem pela ${target.nuclease === 'cas12a' ? 'Cas12a' : 'SpCas9'}.`
+      : `✓ PAM (${target.pam}) interrompido no template HDR — reduz risco de re-clivagem após o reparo.`
+  };
+}
+
 // ─── Genética Mendeliana ─────────────────────────────────────────────────────
 
 function sortAlleles(a, b) {
@@ -293,6 +308,26 @@ export function computeLinkage(rVal = 0.2, phase = 'coupling', cross = 'testcros
   const kosambiCm = r >= 0.495 ? Infinity : Number((25 * Math.log((1 + 2 * rSafe) / (1 - 2 * rSafe))).toFixed(1));
 
   return { r, cm, haldaneCm, kosambiCm, phase, cross, gametes, cells, phenoFreqs };
+}
+
+/**
+ * Mapeamento de 3 Pontos (A–B–C): calcula distâncias d(A–B), d(B–C), Coeficiente de Coincidência (c) e Interferência (I = 1 - c).
+ */
+export function computeThreePointCross({ nPar = 760, nSco1 = 110, nSco2 = 120, nDco = 10 } = {}) {
+  const total = Math.max(1, Number(nPar) + Number(nSco1) + Number(nSco2) + Number(nDco));
+  const rAB = (Number(nSco1) + Number(nDco)) / total;
+  const rBC = (Number(nSco2) + Number(nDco)) / total;
+  const expDco = rAB * rBC * total;
+  const coc = expDco > 0 ? Number(nDco) / expDco : 0;
+  const interference = 1 - coc;
+  return {
+    total,
+    dAB: Number((rAB * 100).toFixed(1)),
+    dBC: Number((rBC * 100).toFixed(1)),
+    expDco: Number(expDco.toFixed(1)),
+    coc: Number(coc.toFixed(2)),
+    interference: Number(interference.toFixed(2))
+  };
 }
 
 // ─── Genética Populacional ───────────────────────────────────────────────────

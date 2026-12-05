@@ -41,7 +41,7 @@ export const PEDIGREE_PATTERNS = {
     genotypes: {
       'I-1': 'XᵃY', 'I-2': 'XᴬXᴬ',
       'II-1': 'XᴬXᵃ', 'II-2': 'XᴬY', 'II-3': 'XᴬXᵃ', 'II-4': 'XᴬY',
-      'III-1': 'XᵃY', 'III-2': 'XᴬXᴬ', 'III-3': 'XᴬY', 'III-4': 'XᵃY'
+      'III-1': 'XᵃY', 'III-2': 'XᴬXᴬ/XᴬXᵃ', 'III-3': 'XᴬY', 'III-4': 'XᵃY'
     }
   },
   XD: {
@@ -144,13 +144,29 @@ export function renderPedigreeSvg(patternKey, options = {}) {
   });
 
   if (consang) {
-    // Barra dupla de consanguinidade (=) entre II-3 e II-4
+    // Barra dupla de consanguinidade (=) entre II-3 e II-4 + arco indicando ancestral comum (primos de 1º grau)
     const dup = document.createElementNS(svgNS, 'line');
     dup.setAttribute('x1', '308'); dup.setAttribute('y1', '141');
     dup.setAttribute('x2', '382'); dup.setAttribute('y2', '141');
     dup.setAttribute('stroke', 'var(--danger)');
     dup.setAttribute('stroke-width', '2');
     svg.appendChild(dup);
+    const ancPath = document.createElementNS(svgNS, 'path');
+    ancPath.setAttribute('d', 'M 290 118 C 312 68, 378 68, 400 118');
+    ancPath.setAttribute('fill', 'none');
+    ancPath.setAttribute('stroke', 'var(--danger)');
+    ancPath.setAttribute('stroke-width', '1.4');
+    ancPath.setAttribute('stroke-dasharray', '4 3');
+    ancPath.setAttribute('opacity', '0.78');
+    svg.appendChild(ancPath);
+    const ancLbl = document.createElementNS(svgNS, 'text');
+    ancLbl.setAttribute('x', '345'); ancLbl.setAttribute('y', '79');
+    ancLbl.setAttribute('text-anchor', 'middle');
+    ancLbl.setAttribute('font-size', '8.2');
+    ancLbl.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    ancLbl.setAttribute('fill', 'var(--danger)');
+    ancLbl.textContent = 'Ancestral comum';
+    svg.appendChild(ancLbl);
     const fTag = document.createElementNS(svgNS, 'text');
     fTag.setAttribute('x', '345'); fTag.setAttribute('y', '128');
     fTag.setAttribute('text-anchor', 'middle');

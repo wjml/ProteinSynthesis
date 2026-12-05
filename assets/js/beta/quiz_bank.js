@@ -796,12 +796,12 @@ function shuffled(arr) {
 /**
  * Gera questão dinâmica rica em qualquer uma das 5 categorias (incluindo visuais SVG).
  */
-export function buildDynamicQuizItem(cat = 'all') {
+export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
   const cats = ['molecular', 'mendel', 'popgen', 'pedigree', 'karyotype'];
   const chosen = cat === 'all' ? cats[Math.floor(Math.random() * cats.length)] : cat;
 
   if (chosen === 'molecular') {
-    const pickKind = Math.random();
+    const pickKind = diff === 'dificil' ? 0.9 : (diff === 'facil' ? Math.random() * 0.64 : Math.random());
     if (pickKind < 0.34) {
       const sense = Object.keys(CODONS).filter(c => CODONS[c].abbr !== 'STOP');
       const codon = sense[Math.floor(Math.random() * sense.length)];

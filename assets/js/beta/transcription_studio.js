@@ -162,6 +162,12 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
           : 'A subunidade σ⁷⁰ reconhece os boxes -35 (TTGACA) e -10 (TATAAT / Pribnow), ancorando a RNA Polimerase no sítio +1.'
       };
     }
+    if (tx.org === 'euk' && step === ph.cap5) {
+      return {
+        badge: "Elongação + Cap 5' (Co-transcricional)",
+        text: "Enquanto a RNA Pol II ainda alonga o transcrito, a enzima capeadora adiciona o Cap 5' (7-metilguanosina em ligação 5'–5') à ponta emergente para protegê-la e recrutar o ribossomo 40S."
+      };
+    }
     if (step >= ph.elongStart && step <= ph.elongEnd) {
       const pct = Math.round((step / m.txSteps) * 100);
       const ntDone = Math.min(m.rawRna.length, Math.max(1, Math.round((step / m.txSteps) * m.rawRna.length)));
@@ -173,12 +179,6 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       };
     }
     if (tx.org === 'euk') {
-      if (step === ph.cap5) {
-        return {
-          badge: "Capeamento 5' (m⁷G)",
-          text: "Adição co-transcricional do Cap 5' (7-metilguanosina em ligação 5'–5') protegendo o pré-RNAm contra exonucleases e sinalizando o recrutamento do ribossomo 40S."
-        };
-      }
       if (step === ph.spliceInit) {
         return {
           badge: 'Spliceossomo (GU–A–AG)',

@@ -355,7 +355,7 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
   const svg = elSvg('svg', {
     viewBox: `0 0 ${size} ${size}`,
     class: 'codon-wheel-svg',
-    role: 'img',
+    role: 'group',
     'aria-label': 'Roda interativa do código genético (5\' para 3\')'
   });
 
@@ -937,7 +937,7 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
   const svg = elSvg('svg', {
     viewBox: '0 0 740 310',
     class: 'dogma-atlas-svg',
-    role: 'img',
+    role: 'group',
     'aria-label': isCell
       ? 'Esquema celular do Dogma Central: Núcleo, Poro Nuclear e Citoplasma'
       : 'Esquema do Dogma Central da Biologia Molecular: Replicação, Transcrição, Transcrição Reversa e Tradução'
