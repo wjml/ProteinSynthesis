@@ -1,4 +1,4 @@
-const CACHE_NAME = 'protein-synthesis-v31';
+const CACHE_NAME = 'protein-synthesis-v32';
 const ASSETS = [
   './',
   './beta',
@@ -12,6 +12,8 @@ const ASSETS = [
   './assets/js/beta/labs_extra.js',
   './assets/js/beta/quiz_bank.js',
   './assets/js/beta/replication_engine.js',
+  './assets/js/beta/dogma_engine.js',
+  './assets/js/beta/transcription_studio.js',
   './assets/js/beta/visuals_mol.js',
   './assets/js/beta/visuals_atlas.js',
   './assets/js/beta/visuals_labs.js',

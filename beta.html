@@ -501,9 +501,13 @@
                     title="Animar replicação semiconservativa do DNA">
                     <i class="fas fa-clone"></i> Replicação 3D
                   </button>
+                  <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-transcription-btn"
+                    title="Animar transcrição (RNA Pol II), Cap 5', Spliceossomo e Cauda Poli-A">
+                    <i class="fas fa-cut"></i> Transcrição &amp; Splicing
+                  </button>
                   <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-ribosome-btn"
-                    title="Animar tradução passo a passo no ribossomo">
-                    <i class="fas fa-atom"></i> Ribossomo
+                    title="Animar tradução passo a passo no ribossomo 70S/80S">
+                    <i class="fas fa-atom"></i> Ribossomo 2.0
                   </button>
                 </div>
               </div>
@@ -1133,14 +1137,18 @@
     </form>
   </dialog>
 
-  <!-- Modal Animação: Ribossomo em Ação -->
-  <dialog id="ribosome-dialog" class="beta-dialog beta-dialog-lg">
+  <!-- Modal Animação: Ribossomo 2.0 (70S / 80S Contínuo + Polissomo + Checkpoints) -->
+  <dialog id="ribosome-dialog" class="beta-dialog beta-dialog-xl" aria-labelledby="ribo-title">
     <div class="dlg-head">
       <div>
-        <div class="card-kicker">Tradução Ribossomal Passo a Passo</div>
-        <h3 id="ribo-title" style="margin:0;"><i class="fas fa-atom"></i> Ribossomo em Ação</h3>
+        <div class="card-kicker" id="ribo-kicker">Subunidades 60S + 40S · Ribozima 28S rRNA · eEF1A/eEF2 · eRF1</div>
+        <h3 id="ribo-title" style="margin:0;"><i class="fas fa-atom"></i> Ribossomo 2.0 em Ação</h3>
       </div>
-      <div class="wb-compare-group">
+      <div class="repl-head-tools">
+        <div class="repl-mode-switch" role="group" aria-label="Tipo de ribossomo">
+          <button type="button" class="beta-btn-mini active" id="ribo-org-euk" data-org="euk" aria-pressed="true">Eucarioto (80S)</button>
+          <button type="button" class="beta-btn-mini" id="ribo-org-prok" data-org="prok" aria-pressed="false">Procarioto (70S)</button>
+        </div>
         <span class="orf-frame-badge mono" id="ribo-frame-badge">Quadro +1 (5'→3')</span>
         <button type="button" class="beta-btn-mini" id="ribo-close-btn" aria-label="Fechar">✕</button>
       </div>
@@ -1157,34 +1165,33 @@
     </div>
 
     <div id="ribo-stage" class="ribo-stage">
+      <div class="repl-hud mono" id="ribo-hud">
+        <span class="orf-frame-badge" id="ribo-hud-step">Códon: 0 / 0</span>
+        <span class="orf-frame-badge" id="ribo-hud-wobble">Wobble: —</span>
+        <span class="orf-frame-badge" id="ribo-hud-factor">Fator: Met-tRNAi</span>
+        <label class="wt-compare-toggle" style="font-size:0.74rem; margin-left:auto;">
+          <input type="checkbox" id="ribo-polysome-toggle">
+          <span>Modo Polissomo</span>
+        </label>
+      </div>
+
       <div class="ribo-shell">
-        <div class="ribo-subunit-50s">
-          <div class="ribo-sites-row mono">
-            <span class="ribo-site" id="ribo-site-e">E · Vazio</span>
-            <span class="ribo-site is-p" id="ribo-site-p">P · Vazio</span>
-            <span class="ribo-site is-a" id="ribo-site-a">A · Vazio</span>
-          </div>
-          <div class="ribo-trna-dock" id="ribo-trna-dock">
-            <div class="ribo-trna-box ribo-trna-prev" id="ribo-trna-prev" aria-hidden="true">
-              <span class="ribo-trna-cargo mono" id="ribo-trna-prev-cargo">—</span>
-              <svg class="ribo-trna-svg is-p-site" viewBox="0 0 72 56">
-                <path d="M31 6 H41 V18 C52 16 61 21 59 29 C57 36 47 34 42 30 V43 H30 V30 C25 34 15 36 13 29 C11 21 20 16 31 18 Z"
-                  fill="var(--surface-alt)" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" />
-              </svg>
-              <span class="ribo-trna-anti mono" id="ribo-trna-prev-anti">---</span>
+        <div class="ribo-sites-row mono">
+          <span class="ribo-site" id="ribo-site-e">E · Vazio</span>
+          <span class="ribo-site is-p" id="ribo-site-p">P · Vazio</span>
+          <span class="ribo-site is-a" id="ribo-site-a">A · Vazio</span>
+        </div>
+
+        <div class="ribo-svg-wrap" id="ribo-svg-wrap" role="region" aria-label="Cena interativa do ribossomo">
+          <div class="repl-mol-popover" id="ribo-mol-popover" hidden role="dialog" aria-label="Detalhes do ribossomo">
+            <div class="repl-mol-pop-head">
+              <strong id="ribo-pop-title"></strong>
+              <span class="mono repl-pop-dir" id="ribo-pop-dir"></span>
+              <button type="button" class="beta-btn-mini" id="ribo-pop-close" aria-label="Fechar detalhe">✕</button>
             </div>
-            <div class="ribo-trna-box" id="ribo-trna-box">
-              <span class="ribo-trna-cargo mono" id="ribo-trna-cargo">MET</span>
-              <svg id="ribo-trna-svg" class="ribo-trna-svg" viewBox="0 0 72 56" aria-hidden="true">
-                <circle id="ribo-aa-bead" cx="36" cy="6" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5" />
-                <path
-                  d="M31 11 H41 V21 C53 19 62 24 60 32 C58 39 48 37 42 33 V46 H30 V33 C24 37 14 39 12 32 C10 24 19 19 31 21 Z"
-                  fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round" />
-                <path d="M31 49 H41" stroke="var(--base-t)" stroke-width="2.5" stroke-linecap="round" />
-              </svg>
-              <span class="ribo-trna-anti mono" id="ribo-trna-anticodon">UAC</span>
-            </div>
+            <p id="ribo-pop-body"></p>
           </div>
+          <svg id="ribo-scene-svg" class="ribo-scene-svg" viewBox="0 0 760 280" preserveAspectRatio="xMidYMid meet"></svg>
         </div>
 
         <div class="ribo-mrna-bar">
@@ -1192,8 +1199,6 @@
           <div class="ribo-codons" id="ribo-codons"></div>
           <span class="end-badge end-3 mono">3'</span>
         </div>
-
-        <div class="ribo-subunit-30s mono">Subunidade Menor (40S Eucarioto / 30S Procarioto) · Leitura 5' → 3'</div>
       </div>
 
       <div class="ribo-chain-wrap">
@@ -1201,7 +1206,22 @@
         <div class="ribo-chain" id="ribo-chain"></div>
       </div>
 
+      <div id="ribo-cp-card" class="repl-cp-card" hidden>
+        <div class="repl-cp-head">
+          <strong id="ribo-cp-title">Checkpoint Formativo · Tradução</strong>
+          <button type="button" class="beta-btn-mini" id="ribo-cp-close" aria-label="Fechar checkpoint">✕</button>
+        </div>
+        <p id="ribo-cp-q" style="margin:6px 0 8px;"></p>
+        <div id="ribo-cp-opts" class="repl-cp-opts"></div>
+        <p id="ribo-cp-fb" class="repl-cp-fb" hidden></p>
+      </div>
+
       <p class="ribo-status mono" id="ribo-status" role="status" aria-live="polite"></p>
+
+      <div class="repl-scrubber-wrap mono" id="ribo-scrubber-wrap">
+        <span id="ribo-scrubber-label">Passo 0 / 0</span>
+        <input type="range" id="ribo-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da tradução">
+      </div>
 
       <div class="wb-actions-bar" style="margin-bottom:0;">
         <div class="wb-actions">
@@ -1213,10 +1233,98 @@
             +1</button>
           <button type="button" class="beta-btn-secondary" id="ribo-reset-btn"><i class="fas fa-undo"></i>
             Reiniciar</button>
+          <button type="button" class="beta-btn-secondary" id="ribo-challenge-btn" title="Testar conceito de tradução"><i class="fas fa-graduation-cap"></i>
+            Checkpoint</button>
         </div>
         <label class="wt-compare-toggle">
           <span>Velocidade:</span>
           <select id="ribo-speed" class="beta-btn-mini">
+            <option value="1500">Lenta</option>
+            <option value="950" selected>Normal</option>
+            <option value="520">Rápida</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal Animação: Estúdio de Transcrição & Splicing -->
+  <dialog id="transcription-dialog" class="beta-dialog beta-dialog-xl" aria-labelledby="tx-title">
+    <div class="dlg-head">
+      <div>
+        <div class="card-kicker" id="tx-kicker">TATA Box · RNA Pol II · Bolha (~12 pb) · Cap 5' (m⁷G) · Spliceossomo (GU–A–AG) · Poli-A</div>
+        <h3 id="tx-title" style="margin:0;"><i class="fas fa-cut"></i> Estúdio de Transcrição &amp; Splicing</h3>
+      </div>
+      <div class="repl-head-tools">
+        <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da transcrição">
+          <button type="button" class="beta-btn-mini active" id="tx-org-euk" data-org="euk" aria-pressed="true">Eucarioto (RNA Pol II)</button>
+          <button type="button" class="beta-btn-mini" id="tx-org-prok" data-org="prok" aria-pressed="false">Procarioto (σ⁷⁰)</button>
+        </div>
+        <button type="button" class="beta-btn-mini" id="tx-close-btn" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+
+    <div id="tx-empty-box" class="crispr-result-box" hidden>
+      <p class="muted-text" style="margin:0;">Insira uma sequência de DNA na Bancada para simular a abertura da bolha de transcrição, síntese 5'→3' do pré-RNAm e maturação por splicing.</p>
+      <div>
+        <button type="button" class="beta-btn-primary" id="tx-load-demo-btn">Carregar Sequência de Exemplo</button>
+      </div>
+    </div>
+
+    <div id="tx-stage" class="ribo-stage">
+      <div class="repl-hud mono" id="tx-hud">
+        <span class="orf-frame-badge" id="tx-hud-phase">Etapa: Promotor</span>
+        <span class="orf-frame-badge" id="tx-hud-rna-len">RNA: 0 nt</span>
+        <span class="orf-frame-badge" id="tx-hud-isoform">Isoforma: Canônica (Éxons 1–2–3)</span>
+        <label class="wt-compare-toggle" id="tx-alt-splice-wrap" style="font-size:0.74rem; margin-left:auto;">
+          <input type="checkbox" id="tx-alt-splice-toggle">
+          <span>Splicing Alternativo (Pular Éxon 2)</span>
+        </label>
+      </div>
+
+      <div class="ribo-svg-wrap tx-svg-wrap" id="tx-svg-wrap" role="region" aria-label="Cena interativa de transcrição e splicing">
+        <div class="repl-mol-popover" id="tx-mol-popover" hidden role="dialog" aria-label="Detalhes da transcrição">
+          <div class="repl-mol-pop-head">
+            <strong id="tx-pop-title"></strong>
+            <span class="mono repl-pop-dir" id="tx-pop-dir"></span>
+            <button type="button" class="beta-btn-mini" id="tx-pop-close" aria-label="Fechar detalhe">✕</button>
+          </div>
+          <p id="tx-pop-body"></p>
+        </div>
+        <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="0 0 820 310" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="tx-mature-box">
+        <div class="wb-section-head" style="margin-bottom:4px;">
+          <span class="strand-panel-title">ARQUITETURA DO TRANSCRITO (PRÉ-RNAm → RNAm MADURO)</span>
+          <button type="button" class="beta-btn-mini" id="tx-open-ribo-btn" title="Abrir Ribossomo 2.0 com esta sequência">
+            Traduzir no Ribossomo →
+          </button>
+        </div>
+        <div class="tx-mature-strip mono" id="tx-mature-strip"></div>
+      </div>
+
+      <p class="ribo-status mono" id="tx-status" role="status" aria-live="polite"></p>
+
+      <div class="repl-scrubber-wrap mono" id="tx-scrubber-wrap">
+        <span id="tx-scrubber-label">Etapa 0 / 0</span>
+        <input type="range" id="tx-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da transcrição e splicing">
+      </div>
+
+      <div class="wb-actions-bar" style="margin-bottom:0;">
+        <div class="wb-actions">
+          <button type="button" class="beta-btn-primary" id="tx-play-btn"><i class="fas fa-play"></i>
+            Reproduzir</button>
+          <button type="button" class="beta-btn-secondary" id="tx-back-btn" title="Recuar 1 etapa (←)" disabled><i class="fas fa-step-backward"></i>
+            Passo -1</button>
+          <button type="button" class="beta-btn-secondary" id="tx-step-btn"><i class="fas fa-step-forward"></i> Passo
+            +1</button>
+          <button type="button" class="beta-btn-secondary" id="tx-reset-btn"><i class="fas fa-undo"></i>
+            Reiniciar</button>
+        </div>
+        <label class="wt-compare-toggle">
+          <span>Velocidade:</span>
+          <select id="tx-speed" class="beta-btn-mini">
             <option value="1500">Lenta</option>
             <option value="950" selected>Normal</option>
             <option value="520">Rápida</option>

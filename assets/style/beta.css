@@ -2099,6 +2099,97 @@ body.dark-theme .ribo-codon-pill.is-current {
   padding: 5px 10px;
 }
 
+/* Fase 3: Ribossomo 2.0 SVG Contínuo + Estúdio de Transcrição & Splicing */
+.ribo-svg-wrap {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.ribo-scene-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 310px;
+}
+
+.dogma-svg-hit {
+  cursor: pointer;
+  transition: filter 0.16s ease, opacity 0.16s ease;
+}
+
+.dogma-svg-hit:hover,
+.dogma-svg-hit:focus-visible {
+  filter: drop-shadow(0 0 6px var(--accent));
+  outline: none;
+}
+
+.tx-mature-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.tx-mature-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+}
+
+.tx-seg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.tx-seg-pill.is-cap {
+  background: color-mix(in srgb, var(--enz-topo) 16%, var(--surface));
+  border-color: var(--enz-topo);
+  color: var(--enz-topo);
+}
+
+.tx-seg-pill.is-exon {
+  background: color-mix(in srgb, var(--strand-lead) 16%, var(--surface));
+  border-color: var(--strand-lead);
+  color: var(--strand-lead);
+}
+
+.tx-seg-pill.is-intron {
+  background: color-mix(in srgb, var(--base-u) 12%, var(--surface));
+  border-color: var(--base-u);
+  border-style: dashed;
+  color: var(--base-u);
+}
+
+.tx-seg-pill.is-excised {
+  opacity: 0.42;
+  text-decoration: line-through;
+}
+
+.tx-seg-pill.is-polya {
+  background: color-mix(in srgb, var(--enz-lig) 16%, var(--surface));
+  border-color: var(--enz-lig);
+  color: var(--text);
+}
+
+.tx-seg-pill.is-term {
+  background: color-mix(in srgb, var(--enz-hel) 14%, var(--surface));
+  border-color: var(--enz-hel);
+  color: var(--enz-hel);
+}
+
 .ribo-chain-wrap {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,388 @@
+/**
+ * assets/js/beta/dogma_engine.js
+ * Motor puro (zero dependências de DOM) para:
+ * - Ribossomo 2.0 (70S Procarioto vs 80S Eucarioto, fatores de liberação, wobble, popovers e checkpoints)
+ * - Estúdio de Transcrição & Splicing (RNA Pol II / σ70, bolha de transcrição, Cap 5', Spliceossomo GU-A-AG / Lariat, Splicing Alternativo e Cauda Poli-A)
+ */
+
+const COMP_DNA_TO_RNA = { A: 'U', T: 'A', C: 'G', G: 'C' };
+const COMP_DNA = { A: 'T', T: 'A', C: 'G', G: 'C' };
+
+export const RIBO_MODELS = {
+  euk: {
+    key: 'euk',
+    label: 'Eucarioto (80S)',
+    largeSub: '60S',
+    smallSub: '40S',
+    ptcRna: '28S rRNA',
+    startSignal: "Cap 5' (m⁷G) + Kozak",
+    initTrna: 'Met-tRNAi',
+    efDecode: 'eEF1A·GTP',
+    efTransloc: 'eEF2·GTP',
+    rfLabel: 'eRF1 + eRF3·GTP',
+    kicker: 'Subunidades 60S + 40S · Ribozima 28S rRNA · eEF1A/eEF2 · eRF1'
+  },
+  prok: {
+    key: 'prok',
+    label: 'Procarioto (70S)',
+    largeSub: '50S',
+    smallSub: '30S',
+    ptcRna: '23S rRNA',
+    startSignal: 'Shine-Dalgarno (AGGAGG)',
+    initTrna: 'fMet-tRNAi',
+    efDecode: 'EF-Tu·GTP',
+    efTransloc: 'EF-G·GTP',
+    rfLabel: 'RF1 / RF2 + RF3·GTP',
+    kicker: 'Subunidades 50S + 30S · Ribozima 23S rRNA · EF-Tu/EF-G · RF1/RF2'
+  }
+};
+
+export function getReleaseFactorFor(codon = '', orgKey = 'euk') {
+  const c = String(codon).toUpperCase();
+  if (orgKey === 'prok') {
+    if (c === 'UAG') return 'RF1 + RF3·GTP';
+    if (c === 'UGA') return 'RF2 + RF3·GTP';
+    return 'RF1/RF2 + RF3·GTP';
+  }
+  return 'eRF1 + eRF3·GTP';
+}
+
+/**
+ * Classifica o pareamento da 3ª base do códon (posição Wobble / oscilação de Crick).
+ */
+export function analyzeWobblePair(codon = '', anticodon = '') {
+  const c = String(codon).toUpperCase();
+  const a = String(anticodon).toUpperCase();
+  if (c.length < 3 || a.length < 3) {
+    return { kind: 'none', badge: '—', note: 'Sem códon ativo.' };
+  }
+  const c3 = c[2];
+  const a1 = a[0]; // 5' do anticódon pareia com 3' do códon (antiparalelo)
+  const isSingleCodon = c === 'AUG' || c === 'UGG';
+  if (isSingleCodon) {
+    return {
+      kind: 'strict',
+      badge: `Estrito (${c3}≡${a1})`,
+      note: `${c} é códon único (não degenerado): exige pareamento Watson-Crick rigoroso nas 3 posições.`
+    };
+  }
+  if ((c3 === 'U' || c3 === 'C') && (c.startsWith('GU') || c.startsWith('GC') || c.startsWith('AC') || c.startsWith('CC') || c.startsWith('UC') || c.startsWith('CU') || c.startsWith('GG') || c.startsWith('CG'))) {
+    return {
+      kind: 'wobble-4',
+      badge: `Wobble 4× (${c3}↔5'${a1})`,
+      note: `Família degenerada de 4 códons: a 3ª base (${c3}) tolera pareamento não-canônico (G·U ou Inosina I na posição 5' do anticódon).`
+    };
+  }
+  return {
+    kind: 'wobble-2',
+    badge: `Wobble 2× (${c3}↔5'${a1})`,
+    note: `Degenerescência na 3ª posição (${c3}): mutações silenciosas nessa base frequentemente preservam o mesmo aminoácido.`
+  };
+}
+
+export function buildRibosomePopoverInfo(kind, orgKey = 'euk', ctx = {}) {
+  const m = RIBO_MODELS[orgKey] || RIBO_MODELS.euk;
+  const catalog = {
+    largeSub: {
+      title: `Subunidade Maior (${m.largeSub})`,
+      dir: `Ribozima ${m.ptcRna}`,
+      body: `Abriga o Centro Peptidil-Transferase (PTC), catalisado por ${m.ptcRna} (um RNA catalítico, não uma proteína!), além do túnel de saída polipeptídica.`
+    },
+    smallSub: {
+      title: `Subunidade Menor (${m.smallSub})`,
+      dir: "Leitura 5'→3'",
+      body: `Centro decodificador que posiciona o RNAm (${m.startSignal}) e verifica a geometria Watson-Crick das duas primeiras bases de cada códon.`
+    },
+    ptc: {
+      title: `Centro Peptidil-Transferase (${m.ptcRna})`,
+      dir: 'Ligação Peptídica',
+      body: `Ribozima que transfere a cadeia nascente ligada ao tRNA do Sítio P para o grupo amino do aminoácido recém-chegado no Sítio A (ataque nucleofílico sem gasto direto de ATP).`
+    },
+    siteE: {
+      title: 'Sítio E (Exit / Saída)',
+      dir: 'tRNA descarregado',
+      body: 'Recebe o tRNA já sem aminoácido após a translocação e promove sua ejeção para o citosol, onde será recarregado pela aminoacil-tRNA sintetase.'
+    },
+    siteP: {
+      title: 'Sítio P (Peptidil)',
+      dir: 'Cadeia Nascente',
+      body: `Único sítio que recebe diretamente o ${m.initTrna} na iniciação (AUG); durante o alongamento, segura o peptidil-tRNA conectado à proteína crescente.`
+    },
+    siteA: {
+      title: 'Sítio A (Aminoacil)',
+      dir: m.efDecode,
+      body: `Entrada de cada novo aminoacil-tRNA escoltado por ${m.efDecode}. Quando um códon STOP (UAA/UAG/UGA) chega aqui, liga-se ${m.rfLabel} em vez de um tRNA.`
+    },
+    tunnel: {
+      title: 'Túnel de Saída Polipeptídica',
+      dir: 'N-terminal → C-terminal',
+      body: 'Canal através da subunidade maior (~100 Å) por onde a cadeia polipeptídica emerge conforme cresce, iniciando o enovelamento co-traducional.'
+    },
+    factor: {
+      title: ctx.isStop ? `Fator de Liberação (${ctx.rf || m.rfLabel})` : `Fatores GTP (${m.efDecode} / ${m.efTransloc})`,
+      dir: 'Hidrólise de GTP',
+      body: ctx.isStop
+        ? `Mimetiza a forma de um tRNA no Sítio A e recruta uma molécula de água ao PTC para hidrolisar a ligação éster do peptidil-tRNA, liberando a proteína.`
+        : `${m.efDecode} garante fidelidade cinética na entrada do tRNA no Sítio A; em seguida, ${m.efTransloc} hidrolisa GTP para translocar o ribossomo exatamente 3 nt (1 códon).`
+    },
+    polysome: {
+      title: 'Polirribossomo (Polissomo)',
+      dir: 'Múltiplas Cópias',
+      body: 'Vários ribossomos percorrem simultaneamente o mesmo RNAm em fila (5\'→3\'), amplificando drasticamente a taxa de síntese da mesma proteína.'
+    }
+  };
+  return catalog[kind] || {
+    title: `Ribossomo ${m.label}`,
+    dir: "5'→3'",
+    body: 'Clique nas subunidades, sítios E/P/A, ribozima PTC ou fatores GTP para inspecionar cada etapa da tradução.'
+  };
+}
+
+export const RIBO_CHECKPOINTS = [
+  {
+    id: 'init-p',
+    question: 'Em qual sítio ribossomal o tRNA iniciador (Met-tRNAi / fMet-tRNAi) acopla diretamente sobre o códon AUG?',
+    options: [
+      'Sítio A (como todos os demais tRNAs)',
+      'Diretamente no Sítio P, deixando o Sítio A livre para o 2º códon',
+      'Sítio E, antes de migrar para o Sítio A'
+    ],
+    correct: 1,
+    explain: 'Apenas o tRNA iniciador entra diretamente no Sítio P; todos os aminoacil-tRNAs seguintes entram pelo Sítio A escoltados por EF-Tu / eEF1A.'
+  },
+  {
+    id: 'ptc-ribozyme',
+    question: 'Qual componente catalisa diretamente a formação da ligação peptídica no Centro Peptidil-Transferase (PTC)?',
+    options: [
+      'Uma proteína enzimática da subunidade menor (30S/40S)',
+      'O próprio RNA ribossomal da subunidade maior (23S/28S rRNA — uma ribozima)',
+      'A DNA polimerase ligada ao RNAm'
+    ],
+    correct: 1,
+    explain: 'O ribossomo é uma ribozima: o rRNA 23S (procariotos) ou 28S (eucariotos) da subunidade maior catalisa a transferência peptidil.'
+  },
+  {
+    id: 'stop-rf',
+    question: 'O que acontece quando um códon de parada (UAA, UAG ou UGA) entra no Sítio A?',
+    options: [
+      'Um tRNA especial chamado tRNA-STOP adiciona um aminoácido terminal',
+      'Um Fator de Liberação proteico (RF1/RF2 ou eRF1) entra no Sítio A e promove a hidrólise da cadeia',
+      'O ribossomo recua em direção à ponta 5\' e reinicia a leitura'
+    ],
+    correct: 1,
+    explain: 'Não existem tRNAs para códons de parada; fatores proteicos de liberação (RF1/RF2 em bactérias, eRF1 em eucariotos) liberam o polipeptídeo.'
+  },
+  {
+    id: 'transloc-gtp',
+    question: 'Qual fator dependente de GTP move o ribossomo exatamente 3 nucleotídeos (1 códon) no sentido 5\'→3\'?',
+    options: [
+      'EF-G (procariotos) / eEF2 (eucariotos)',
+      'DnaB Helicase',
+      'DNA Ligase I'
+    ],
+    correct: 0,
+    explain: 'A translocação coordenada de 3 nt (mantendo o quadro de leitura sem frameshift) é impulsionada por EF-G·GTP (70S) ou eEF2·GTP (80S).'
+  }
+];
+
+/* =========================================================================
+ * MOTOR DE TRANSCRIÇÃO & SPLICING (RNA Pol II / σ70, Bolha, Cap 5', Spliceossomo, Poli-A)
+ * ========================================================================= */
+
+export const TX_MODELS = {
+  euk: {
+    key: 'euk',
+    label: 'Eucarioto (RNA Pol II)',
+    polName: 'RNA Pol II',
+    polFull: 'RNA Polimerase II + TFIIH',
+    promoter: 'TATA Box (-30) + Inr',
+    hasProcessing: true,
+    termLabel: 'Clivagem AAUAAA + Cauda Poli-A',
+    kicker: "TATA Box · RNA Pol II · Bolha (~12 pb) · Cap 5' (m⁷G) · Spliceossomo (GU–A–AG) · Poli-A"
+  },
+  prok: {
+    key: 'prok',
+    label: 'Procarioto (σ⁷⁰ + RNA Pol)',
+    polName: 'RNA Pol (σ⁷⁰)',
+    polFull: "RNA Polimerase Holoenzima (α₂ββ'ω + σ⁷⁰)",
+    promoter: '-35 (TTGACA) · -10 (TATAAT)',
+    hasProcessing: false,
+    termLabel: 'Terminador em Grampo (Hairpin + UUUUU)',
+    kicker: "Promotor -35/-10 · Fator σ⁷⁰ · Bolha de Transcrição · Híbrido RNA:DNA · Terminador em Grampo"
+  }
+};
+
+const INTRON_1_RNA = 'GUAAGUAUCUAG'; // 12 nt: 5'-GU ... A (ramo idx 6) ... AG-3'
+const INTRON_2_RNA = 'GUGAGUAACCAG'; // 12 nt: 5'-GU ... A (ramo idx 6) ... AG-3'
+
+export function transcribeTemplateToRna(templateDna = '') {
+  return String(templateDna)
+    .toUpperCase()
+    .replace(/[^ATCG]/g, '')
+    .split('')
+    .map(b => COMP_DNA_TO_RNA[b] || 'N')
+    .join('');
+}
+
+export function complementTemplateToCoding(templateDna = '') {
+  return String(templateDna)
+    .toUpperCase()
+    .replace(/[^ATCG]/g, '')
+    .split('')
+    .map(b => COMP_DNA[b] || 'N')
+    .join('');
+}
+
+/**
+ * Constrói o modelo estrutural completo de Transcrição & Processamento (pré-RNAm → RNAm maduro)
+ * a partir da sequência de DNA molde ativa da Bancada.
+ */
+export function buildPreMrnaModel(templateDna = '', { org = 'euk', altSplice = false } = {}) {
+  const cleanDna = String(templateDna).toUpperCase().replace(/[^ATCG]/g, '');
+  if (!cleanDna.length) {
+    return {
+      org,
+      altSplice: false,
+      templateDna: '',
+      codingDna: '',
+      rawRna: '',
+      segments: [],
+      exons: [],
+      introns: [],
+      preMrna: '',
+      matureMrna: '',
+      totalSteps: 0,
+      phases: {}
+    };
+  }
+
+  const codingDna = complementTemplateToCoding(cleanDna);
+  const rawRna = transcribeTemplateToRna(cleanDna);
+  const n = cleanDna.length;
+
+  // Divide o RNA transcrito em 3 éxons coerentes (múltiplos de 3 quando possível para preservar códons)
+  const isEuk = org === 'euk';
+  let exons = [];
+  let introns = [];
+  let segments = [];
+
+  if (!isEuk || n < 9) {
+    exons = [{ id: 1, label: 'CDS (Éxon Único)', seq: rawRna, skipped: false }];
+    segments = [{ kind: 'exon', id: 1, label: isEuk ? 'Éxon 1' : 'RNAm (CDS)', seq: rawRna, skipped: false }];
+  } else {
+    const e1Len = Math.max(3, Math.floor((n / 3) / 3) * 3 || 3);
+    const e2Len = Math.max(3, Math.floor((n - e1Len) / 6) * 3 || 3);
+    const e1 = rawRna.slice(0, e1Len);
+    const e2 = rawRna.slice(e1Len, Math.min(n - 3, e1Len + e2Len));
+    const e3 = rawRna.slice(e1.length + e2.length);
+
+    exons = [
+      { id: 1, label: 'Éxon 1', seq: e1, skipped: false },
+      { id: 2, label: 'Éxon 2 (Cassete)', seq: e2, skipped: Boolean(altSplice) },
+      { id: 3, label: 'Éxon 3', seq: e3, skipped: false }
+    ].filter(e => e.seq.length > 0);
+
+    introns = [
+      { id: 1, label: 'Íntron 1', seq: INTRON_1_RNA, donor: 'GU', branchIdx: 6, acceptor: 'AG' },
+      { id: 2, label: 'Íntron 2', seq: INTRON_2_RNA, donor: 'GU', branchIdx: 6, acceptor: 'AG' }
+    ].slice(0, Math.max(0, exons.length - 1));
+
+    exons.forEach((ex, idx) => {
+      segments.push({ kind: 'exon', ...ex });
+      if (introns[idx]) segments.push({ kind: 'intron', ...introns[idx] });
+    });
+  }
+
+  const preMrna = segments.map(s => s.seq).join('');
+  const matureMrna = exons.filter(e => !e.skipped).map(e => e.seq).join('');
+
+  // Passos discretos determinísticos (0 = Promotor fechado, 1..txSteps = elongação na bolha, depois maturação)
+  const txSteps = Math.max(3, Math.min(12, Math.ceil(n / 2)));
+  const phases = isEuk
+    ? {
+        promoter: 0,
+        elongStart: 1,
+        elongEnd: txSteps,
+        cap5: txSteps + 1,
+        spliceInit: txSteps + 2,
+        spliceLariat: txSteps + 3,
+        polyA: txSteps + 4,
+        mature: txSteps + 5
+      }
+    : {
+        promoter: 0,
+        elongStart: 1,
+        elongEnd: txSteps,
+        terminator: txSteps + 1,
+        mature: txSteps + 2
+      };
+
+  return {
+    org,
+    altSplice: isEuk && Boolean(altSplice),
+    templateDna: cleanDna,
+    codingDna,
+    rawRna,
+    segments,
+    exons,
+    introns,
+    preMrna,
+    matureMrna,
+    txSteps,
+    totalSteps: phases.mature,
+    phases
+  };
+}
+
+export function buildTxPopoverInfo(kind, orgKey = 'euk', ctx = {}) {
+  const m = TX_MODELS[orgKey] || TX_MODELS.euk;
+  const catalog = {
+    promoter: {
+      title: `Região Promotora (${m.promoter})`,
+      dir: 'Reconhecimento',
+      body: orgKey === 'euk'
+        ? 'Fatores gerais de transcrição (TFIID/TBP) reconhecem a TATA Box (-30) e recrutam a RNA Pol II, enquanto TFIIH fosforila sua cauda CTD para iniciar a elongação.'
+        : 'A subunidade σ⁷⁰ reconhece os boxes -35 (TTGACA) e -10 (TATAAT / Pribnow), posicionando a RNA Polimerase no sítio +1 e liberando-se após a iniciação.'
+    },
+    rnapol: {
+      title: m.polFull,
+      dir: "Síntese 5'→3' (sem primer)",
+      body: 'Ao contrário da DNA polimerase, a RNA polimerase NÃO precisa de primer: abre a própria dupla-hélice (~12 pb) e polimeriza ribonucleotídeos (rNTP → rNMP + PPi) lendo o molde 3\'→5\'.'
+    },
+    bubble: {
+      title: 'Bolha de Transcrição & Híbrido RNA:DNA',
+      dir: '~8–9 pb pareados',
+      body: 'Apenas ~8–9 nucleotídeos do RNA nascente permanecem pareados ao molde de DNA dentro do sítio ativo; atrás da polimerase, a dupla-hélice parental volta a se fechar.'
+    },
+    cap5: {
+      title: "Cap 5' (7-metilguanosina · m⁷Gppp)",
+      dir: "Ponta 5' (ligação 5'–5')",
+      body: 'Adicionado co-transcricionalmente assim que o pré-RNAm emerge da RNA Pol II: protege contra 5\'-exonucleases e recruta o ribossomo 40S no citoplasma.'
+    },
+    spliceosome: {
+      title: 'Spliceossomo (U1 · U2 · U4/U5/U6 snRNPs)',
+      dir: "Sítios 5'-GU · A · AG-3'",
+      body: `Complexo ribonucleoproteico dinâmico que reconhece as fronteiras éxon-íntron (doador 5'-GU, ponto de ramificação A e aceptor AG-3') para excisar íntrons com precisão de 1 nucleotídeo.${ctx.altSplice ? ' No Splicing Alternativo ativo, o Éxon 2 (cassete) é pulado (Exon Skipping), gerando outra isoforma proteica!' : ''}`
+    },
+    lariat: {
+      title: 'Intermediário em Laço (Lariat Loop)',
+      dir: "Ligação 2'–5' fosfodiéster",
+      body: 'O grupo 2\'-OH da adenina do ponto de ramificação (A) ataca o sítio doador 5\'-GU formando um laço covalente 2\'–5\'; em seguida, o éxon a montante se liga ao éxon a jusante e o laço é degradado.'
+    },
+    polya: {
+      title: 'Clivagem AAUAAA + Cauda Poli-A',
+      dir: "+AAA...3' (PAP)",
+      body: 'CPSF reconhece o sinal poliadenilação (5\'-AAUAAA-3\'), cliva o pré-RNAm e a Poli-A Polimerase (PAP) adiciona ~150–250 adeninas independentes de molde, conferindo estabilidade e exportação nuclear.'
+    },
+    terminator: {
+      title: 'Terminador Rho-Independente (Grampo + Poli-U)',
+      dir: 'Dissociação intrínseca',
+      body: 'Uma sequência rica em GC forma um grampo (hairpin) estável no RNA nascente que pausa a RNA Polimerase, enquanto o trato fraco rU:dA promove a liberação imediata do transcrito.'
+    }
+  };
+  return catalog[kind] || {
+    title: m.label,
+    dir: "5'→3'",
+    body: 'Clique sobre o promotor, RNA Polimerase, bolha, Cap 5\', Spliceossomo ou Cauda Poli-A para detalhes mecanísticos.'
+  };
+}

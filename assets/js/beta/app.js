@@ -9,6 +9,7 @@ import { findPamTargets, simulateCrisprRepair, computePunnett, computeDihybrid, 
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64 } from './labs_extra.js';
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem } from './quiz_bank.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
+import { initTranscriptionController } from './transcription_studio.js';
 import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel, renderAtlasCrisprSvg, renderAtlasMendelSvg, renderAtlasPopgenSvg, renderAtlasCytogenSvg, renderAtlasPedigreeSvg } from './visuals_atlas.js';
 import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META, ATLAS_GLOSSARY, renderChapterGlossary, createQuickCheckController } from './atlas_extras.js';
 import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotypeBars, renderDriftSvg } from './visuals_labs.js';
@@ -943,6 +944,12 @@ async function init() {
     getDna: () => state.currentAnalysis?.dna || '',
     getWildDna: () => state.wildDna || '',
     onLoadDemo: loadCodingDemo
+  });
+
+  initTranscriptionController({
+    getDna: () => state.currentAnalysis?.dna || '',
+    onLoadDemo: loadCodingDemo,
+    onOpenRibosome: () => $('wb-ribosome-btn')?.click()
   });
   $('wb-snapshot-btn').addEventListener('click', async () => {
     await addRecord('snapshots', { label: state.activeRef ? state.activeRef.gene : 'Custom', dna: $('wb-dna-input').value });
@@ -2017,8 +2024,19 @@ async function init() {
       },
       {
         kind: 'Simulador',
-        title: 'Ribossomo em Ação (Tradução)',
-        sub: 'Sítios E/P/A, pareamento tRNA-mRNA e cadeia polipeptídica',
+        title: 'Estúdio de Transcrição & Splicing',
+        sub: "RNA Pol II / σ⁷⁰, bolha de transcrição, Cap 5', Spliceossomo (Lariat), Exon Skipping e Poli-A",
+        act: async () => {
+          setMode('workbench');
+          document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+          if (!state.currentAnalysis?.dna) await loadCodingDemo();
+          $('wb-transcription-btn')?.click();
+        }
+      },
+      {
+        kind: 'Simulador',
+        title: 'Ribossomo 2.0 em Ação (Tradução)',
+        sub: 'Subunidades 70S/80S, ribozima 23S/28S rRNA, Wobble, Polissomo e Checkpoints',
         act: async () => {
           setMode('workbench');
           document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
