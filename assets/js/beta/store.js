@@ -4,7 +4,8 @@
  */
 
 const DB_NAME = 'proteinSynthesisBetaDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
+const MASTERY_FALLBACK_KEY = 'proteinSynthesis.masteryV1';
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -20,6 +21,9 @@ function openDb() {
       }
       if (!db.objectStoreNames.contains('notebook')) {
         db.createObjectStore('notebook', { keyPath: 'id', autoIncrement: true });
+      }
+      if (!db.objectStoreNames.contains('mastery')) {
+        db.createObjectStore('mastery', { keyPath: 'key' });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -78,5 +82,42 @@ export function setPref(key, value) {
     localStorage.setItem(key, value);
   } catch {
     // Sem persistência disponível
+  }
+}
+
+export async function saveMastery(profile) {
+  const payload = { key: 'user', ...profile, updatedAt: Date.now() };
+  setPref(MASTERY_FALLBACK_KEY, JSON.stringify(payload));
+  try {
+    const db = await openDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction('mastery', 'readwrite');
+      const req = tx.objectStore('mastery').put(payload);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return false;
+  }
+}
+
+export async function loadMastery() {
+  try {
+    const db = await openDb();
+    const rec = await new Promise((resolve, reject) => {
+      const tx = db.transaction('mastery', 'readonly');
+      const req = tx.objectStore('mastery').get('user');
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+    if (rec) return rec;
+  } catch {
+    // Fallback localStorage
+  }
+  try {
+    const raw = getPref(MASTERY_FALLBACK_KEY, '');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
   }
 }

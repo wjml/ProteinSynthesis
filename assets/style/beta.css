@@ -919,7 +919,7 @@ body.dark-theme .beta-btn-mini.active:hover {
 
 .base-insert-btn {
   border: 1px solid var(--border);
-  background: var(--surface-alt);
+  background: var(--surface);
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 0.82rem;
@@ -929,20 +929,25 @@ body.dark-theme .beta-btn-mini.active:hover {
 }
 
 .base-a {
-  color: var(--base-a);
+  color: #1d4ed8;
 }
 
 .base-t {
-  color: var(--base-t);
+  color: #8a5200;
 }
 
 .base-c {
-  color: var(--base-c);
+  color: #146c35;
 }
 
 .base-g {
-  color: var(--base-g);
+  color: #b91c1c;
 }
+
+body.dark-theme .base-a { color: var(--base-a); }
+body.dark-theme .base-t { color: var(--base-t); }
+body.dark-theme .base-c { color: var(--base-c); }
+body.dark-theme .base-g { color: var(--base-g); }
 
 .wb-input-row {
   display: flex;
@@ -2188,6 +2193,21 @@ body.dark-theme .ribo-codon-pill.is-current {
   background: color-mix(in srgb, var(--enz-hel) 14%, var(--surface));
   border-color: var(--enz-hel);
   color: var(--enz-hel);
+}
+
+/* Fase 4: Edição in-place de bases no DNA + Curva determinística PopGen */
+.nt-editable {
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.nt-editable:hover {
+  transform: translateY(-2px) scale(1.06);
+  filter: brightness(1.08);
+}
+
+.hw-det-curve {
+  pointer-events: none;
 }
 
 .ribo-chain-wrap {

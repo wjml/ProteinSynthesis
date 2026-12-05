@@ -6,43 +6,100 @@
  * - Genética Populacional (HW por p ou q², χ² + barras Obs vs Esp, Deriva + Seleção Monte Carlo)
  */
 
-// ─── CRISPR-Cas9 ─────────────────────────────────────────────────────────────
+// ─── CRISPR-Cas9 & Cas12a (Dual-Strand) ──────────────────────────────────────
+
+const COMP_BASE = { A: 'T', T: 'A', C: 'G', G: 'C' };
+
+function reverseComplementDna(seq) {
+  return seq.split('').reverse().map(b => COMP_BASE[b] || b).join('');
+}
 
 export function findPamTargets(dna, options = {}) {
-  const { includeNag = false, grnaFilter = '' } = options;
+  const { includeNag = false, grnaFilter = '', nuclease = 'cas9', bothStrands = true } = options;
   const clean = String(dna || '').toUpperCase().replace(/[^ATCG]/g, '');
   const filter = String(grnaFilter || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
   const targets = [];
+  const totalLen = clean.length;
 
-  for (let i = 20; i + 2 < clean.length; i++) {
-    const pam = clean.slice(i, i + 3);
-    const isNgg = pam[1] === 'G' && pam[2] === 'G';
-    const isNag = includeNag && pam[1] === 'A' && pam[2] === 'G';
-    if (!isNgg && !isNag) continue;
+  const scanStrand = (seq, strand) => {
+    const isRev = strand === '-';
+    if (nuclease === 'cas12a') {
+      // LbCas12a / Cpf1: PAM 5'-TTTV-3' (V = A/C/G) a montante de 20 nt de protospacer; corte escalonado (+18 / +23)
+      for (let i = 0; i + 23 < seq.length; i++) {
+        const pam = seq.slice(i, i + 4);
+        if (!(pam[0] === 'T' && pam[1] === 'T' && pam[2] === 'T' && pam[3] !== 'T')) continue;
+        const protospacer = seq.slice(i + 4, i + 24);
+        if (filter && !protospacer.includes(filter)) continue;
 
-    const protospacer = clean.slice(i - 20, i);
-    if (filter && !protospacer.includes(filter)) continue;
+        const gc = ((protospacer.match(/[GC]/g) || []).length / 20) * 100;
+        // Em Cas12a a região Seed fica nos 6–8 nt proximais ao PAM (extremidade 5' do protospacer)
+        const seedGc = ((protospacer.slice(0, 8).match(/[GC]/g) || []).length / 8) * 100;
+        const hasPolyT = protospacer.includes('TTTT');
+        let score = 100 - Math.abs(50 - gc) * 0.8;
+        if (hasPolyT) score -= 20;
+        if (seedGc < 25 || seedGc > 85) score -= 10;
 
-    const gc = ((protospacer.match(/[GC]/g) || []).length / 20) * 100;
-    const seedGc = ((protospacer.slice(-8).match(/[GC]/g) || []).length / 8) * 100;
-    const hasPolyT = protospacer.includes('TTTT');
-    let score = 100 - Math.abs(50 - gc) * 0.8;
-    if (!isNgg) score -= 25;
-    if (hasPolyT) score -= 20;
-    if (seedGc < 25 || seedGc > 85) score -= 10;
+        const fwdProtoStart = isRev ? totalLen - (i + 24) : i + 4;
+        const fwdCutTop = isRev ? totalLen - (i + 22) : i + 22;
+        const fwdCutBot = isRev ? Math.max(0, totalLen - (i + 27)) : Math.min(totalLen, i + 27);
+        targets.push({
+          index: Math.max(0, fwdProtoStart),
+          cutPos: Math.max(1, Math.min(totalLen - 1, fwdCutTop)),
+          cutPosBottom: Math.max(1, Math.min(totalLen - 1, fwdCutBot)),
+          protospacer,
+          pam,
+          pamType: 'TTTV',
+          nuclease: 'cas12a',
+          cutType: 'staggered',
+          strand,
+          gc: Math.round(gc),
+          seedGc: Math.round(seedGc),
+          hasPolyT,
+          score: Math.max(5, Math.min(99, Math.round(score)))
+        });
+      }
+      return;
+    }
 
-    targets.push({
-      index: i - 20,
-      cutPos: i - 3,
-      protospacer,
-      pam,
-      pamType: isNgg ? 'NGG' : 'NAG',
-      gc: Math.round(gc),
-      seedGc: Math.round(seedGc),
-      hasPolyT,
-      score: Math.max(5, Math.min(99, Math.round(score)))
-    });
-  }
+    // SpCas9: 20 nt protospacer + PAM 5'-NGG-3' (ou 5'-NAG-3'); corte cego 3 pb antes do PAM
+    for (let i = 20; i + 2 < seq.length; i++) {
+      const pam = seq.slice(i, i + 3);
+      const isNgg = pam[1] === 'G' && pam[2] === 'G';
+      const isNag = includeNag && pam[1] === 'A' && pam[2] === 'G';
+      if (!isNgg && !isNag) continue;
+
+      const protospacer = seq.slice(i - 20, i);
+      if (filter && !protospacer.includes(filter)) continue;
+
+      const gc = ((protospacer.match(/[GC]/g) || []).length / 20) * 100;
+      const seedGc = ((protospacer.slice(-8).match(/[GC]/g) || []).length / 8) * 100;
+      const hasPolyT = protospacer.includes('TTTT');
+      let score = 100 - Math.abs(50 - gc) * 0.8;
+      if (!isNgg) score -= 25;
+      if (hasPolyT) score -= 20;
+      if (seedGc < 25 || seedGc > 85) score -= 10;
+
+      const fwdProtoStart = isRev ? totalLen - i : i - 20;
+      const fwdCut = isRev ? totalLen - (i - 3) : i - 3;
+      targets.push({
+        index: Math.max(0, fwdProtoStart),
+        cutPos: Math.max(1, Math.min(totalLen - 1, fwdCut)),
+        protospacer,
+        pam,
+        pamType: isNgg ? 'NGG' : 'NAG',
+        nuclease: 'cas9',
+        cutType: 'blunt',
+        strand,
+        gc: Math.round(gc),
+        seedGc: Math.round(seedGc),
+        hasPolyT,
+        score: Math.max(5, Math.min(99, Math.round(score)))
+      });
+    }
+  };
+
+  scanStrand(clean, '+');
+  if (bothStrands) scanStrand(reverseComplementDna(clean), '-');
   return targets.sort((a, b) => b.score - a.score);
 }
 
@@ -185,6 +242,55 @@ export function computeAbo(p1Key, p2Key) {
   return { g1, g2, cells, phenos };
 }
 
+/**
+ * Ligação Gênica & Crossing-over (fração de recombinação r ∈ [0, 0.5] / centiMorgans cM).
+ */
+export function computeLinkage(rVal = 0.2, phase = 'coupling', cross = 'testcross') {
+  const r = Math.max(0, Math.min(0.5, Number(rVal)));
+  const cm = Number((r * 100).toFixed(1));
+  const pPar = (1 - r) / 2;
+  const pRec = r / 2;
+  const gametes = phase === 'repulsion'
+    ? [
+        { g: 'AB', freq: pRec, type: 'Recombinante' },
+        { g: 'Ab', freq: pPar, type: 'Parental' },
+        { g: 'aB', freq: pPar, type: 'Parental' },
+        { g: 'ab', freq: pRec, type: 'Recombinante' }
+      ]
+    : [
+        { g: 'AB', freq: pPar, type: 'Parental' },
+        { g: 'Ab', freq: pRec, type: 'Recombinante' },
+        { g: 'aB', freq: pRec, type: 'Recombinante' },
+        { g: 'ab', freq: pPar, type: 'Parental' }
+      ];
+
+  const phenoFreqs = { 'A_B_': 0, 'A_bb': 0, 'aaB_': 0, 'aabb': 0 };
+  const cells = [];
+
+  if (cross === 'testcross') {
+    gametes.forEach((gm) => {
+      const pairA = [gm.g[0], 'a'].sort(sortAlleles).join('');
+      const pairB = [gm.g[1], 'b'].sort(sortAlleles).join('');
+      const pk = `${pairA.includes('A') ? 'A_' : 'aa'}${pairB.includes('B') ? 'B_' : 'bb'}`;
+      phenoFreqs[pk] += gm.freq;
+      cells.push({ geno: pairA + pairB, pct: Number((gm.freq * 100).toFixed(1)), type: gm.type, pk });
+    });
+  } else {
+    gametes.forEach((g1) => {
+      gametes.forEach((g2) => {
+        const pairA = [g1.g[0], g2.g[0]].sort(sortAlleles).join('');
+        const pairB = [g1.g[1], g2.g[1]].sort(sortAlleles).join('');
+        const pk = `${pairA.includes('A') ? 'A_' : 'aa'}${pairB.includes('B') ? 'B_' : 'bb'}`;
+        const prob = g1.freq * g2.freq;
+        phenoFreqs[pk] += prob;
+        cells.push({ geno: pairA + pairB, pct: Number((prob * 100).toFixed(1)), pk });
+      });
+    });
+  }
+
+  return { r, cm, phase, cross, gametes, cells, phenoFreqs };
+}
+
 // ─── Genética Populacional ───────────────────────────────────────────────────
 
 export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa) {
@@ -211,16 +317,39 @@ export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa) {
   };
 }
 
-export function simulateDriftAndSelection(p0, ne, generations = 50, fitness = { wAA: 1, wAa: 1, waa: 1 }, replicates = 5) {
+function nextDeterministicP(p, fitness, migration = 0, pMigrant = 0.5, inbreedingF = 0) {
+  const q = 1 - p;
+  const f = Math.max(0, Math.min(1, Number(inbreedingF || 0)));
+  const m = Math.max(0, Math.min(0.5, Number(migration || 0)));
+  const fAA = p * p * (1 - f) + p * f;
+  const fAa = 2 * p * q * (1 - f);
+  const faa = q * q * (1 - f) + q * f;
+  const wBar = fAA * fitness.wAA + fAa * fitness.wAa + faa * fitness.waa;
+  const pSel = wBar > 0 ? (fAA * fitness.wAA + 0.5 * fAa * fitness.wAa) / wBar : p;
+  const pNext = (1 - m) * pSel + m * pMigrant;
+  return Math.max(0, Math.min(1, pNext));
+}
+
+export function computeDeterministicTrajectory(p0, generations = 50, { fitness = { wAA: 1, wAa: 1, waa: 1 }, migration = 0, pMigrant = 0.5, inbreedingF = 0 } = {}) {
+  const series = [Number(p0.toFixed(3))];
+  let p = p0;
+  for (let g = 1; g <= generations; g++) {
+    p = nextDeterministicP(p, fitness, migration, pMigrant, inbreedingF);
+    series.push(Number(p.toFixed(3)));
+  }
+  return series;
+}
+
+export function simulateDriftAndSelection(p0, ne, generations = 50, fitness = { wAA: 1, wAa: 1, waa: 1 }, replicates = 5, options = {}) {
+  const { migration = 0, pMigrant = 0.5, inbreedingF = 0, bottleneck = false } = options;
   const runs = [];
-  const alleles = Math.max(10, ne * 2);
   for (let r = 0; r < replicates; r++) {
     const series = [p0];
     let p = p0;
     for (let g = 1; g <= generations; g++) {
-      const q = 1 - p;
-      const wBar = p * p * fitness.wAA + 2 * p * q * fitness.wAa + q * q * fitness.waa;
-      const pSel = wBar > 0 ? (p * p * fitness.wAA + p * q * fitness.wAa) / wBar : p;
+      const pSel = nextDeterministicP(p, fitness, migration, pMigrant, inbreedingF);
+      const effNe = bottleneck && g >= 15 && g <= 22 ? Math.min(ne, 10) : ne;
+      const alleles = Math.max(10, effNe * 2);
       let countA = 0;
       for (let i = 0; i < alleles; i++) {
         if (Math.random() < pSel) countA++;

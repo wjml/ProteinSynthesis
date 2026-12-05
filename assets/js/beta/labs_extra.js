@@ -55,11 +55,39 @@ export const PEDIGREE_PATTERNS = {
       'II-1': 'XᴬXᵃ', 'II-2': 'XᵃY', 'II-3': 'XᴬXᵃ', 'II-4': 'XᵃY',
       'III-1': 'XᵃY', 'III-2': 'XᴬXᵃ', 'III-3': 'XᵃY', 'III-4': 'XᵃXᵃ'
     }
+  },
+  MT: {
+    name: 'Herança Mitocondrial (Materna)',
+    desc: 'Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados transmitem a 0%.',
+    recurrence: '100% da prole de mãe afetada herda a variante de mtDNA (com expressividade variável por heteroplasmia); 0% da prole de pai afetado.',
+    affected: new Set(['I-2', 'II-1', 'II-2', 'II-3', 'III-1', 'III-2', 'III-3', 'III-4']),
+    carriers: new Set(),
+    genotypes: {
+      'I-1': 'mtWT', 'I-2': 'mtMut',
+      'II-1': 'mtMut', 'II-2': 'mtMut', 'II-3': 'mtMut', 'II-4': 'mtWT',
+      'III-1': 'mtMut', 'III-2': 'mtMut', 'III-3': 'mtMut', 'III-4': 'mtMut'
+    }
   }
 };
 
+export function computeBayesianCarrierRisk(patternKey, { consang = false } = {}) {
+  if (patternKey === 'AR') {
+    const base = 'Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = (1/2) / (3/4) = 2/3 (66,7%).';
+    return consang
+      ? `${base} Com consanguinidade entre primos de 1º grau (F = 1/16 = 6,25%), o risco de homozigose recessiva (aa) na geração III eleva-se de q² para q² + F·p·q.`
+      : base;
+  }
+  if (patternKey === 'XR') {
+    return 'Bayes (mulher com irmão afetado e mãe portadora): P(portadora XᴬXᵃ) = 50% a priori; cada filho homem não afetado reduz a chance a posteriori (ex.: 2 filhos normais → 20%).';
+  }
+  if (patternKey === 'MT') {
+    return 'Herança não-mendeliana (mtDNA): probabilidade de transmissão materna ≈ 100% (risco clínico depende do limiar de heteroplasmia tecidual); transmissão paterna = 0%.';
+  }
+  return PEDIGREE_PATTERNS[patternKey]?.recurrence || '';
+}
+
 export function renderPedigreeSvg(patternKey, options = {}) {
-  const { showGenotypes = true, showCarriers = true, showProband = true } = options;
+  const { showGenotypes = true, showCarriers = true, showProband = true, consang = false } = options;
   const pat = PEDIGREE_PATTERNS[patternKey] || PEDIGREE_PATTERNS.AR;
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
@@ -104,6 +132,25 @@ export function renderPedigreeSvg(patternKey, options = {}) {
     l.setAttribute('stroke-width', '2');
     svg.appendChild(l);
   });
+
+  if (consang) {
+    // Barra dupla de consanguinidade (=) entre II-3 e II-4
+    const dup = document.createElementNS(svgNS, 'line');
+    dup.setAttribute('x1', '308'); dup.setAttribute('y1', '141');
+    dup.setAttribute('x2', '382'); dup.setAttribute('y2', '141');
+    dup.setAttribute('stroke', 'var(--danger)');
+    dup.setAttribute('stroke-width', '2');
+    svg.appendChild(dup);
+    const fTag = document.createElementNS(svgNS, 'text');
+    fTag.setAttribute('x', '345'); fTag.setAttribute('y', '128');
+    fTag.setAttribute('text-anchor', 'middle');
+    fTag.setAttribute('font-size', '9');
+    fTag.setAttribute('font-weight', '700');
+    fTag.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    fTag.setAttribute('fill', 'var(--danger)');
+    fTag.textContent = 'F=1/16';
+    svg.appendChild(fTag);
+  }
 
   nodes.forEach((n) => {
     const isAff = pat.affected.has(n.id);
@@ -167,7 +214,8 @@ export const KARYOTYPE_CONDITIONS = {
   patau: { name: 'Síndrome de Patau', iscn: '47, XX/XY, +13', extra: 13, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 13 (Grupo D, acrocêntrico), causada por não-disjunção meiótica.' },
   turner: { name: 'Síndrome de Turner', iscn: '45, X', extra: null, delPair: null, sex: ['X'], desc: 'Monossomia do cromossomo X (única monossomia viável na espécie humana).' },
   klinefelter: { name: 'Síndrome de Klinefelter', iscn: '47, XXY', extra: null, delPair: null, sex: ['X', 'X', 'Y'], desc: 'Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).' },
-  criduchat: { name: 'Síndrome de Cri-du-Chat', iscn: '46, XX, del(5p)', extra: null, delPair: 5, sex: ['X', 'X'], desc: 'Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).' }
+  criduchat: { name: 'Síndrome de Cri-du-Chat', iscn: '46, XX, del(5p)', extra: null, delPair: 5, sex: ['X', 'X'], desc: 'Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).' },
+  philadelphia: { name: 'Cromossomo Filadélfia (LMC)', iscn: '46, XY, t(9;22)(q34;q11)', extra: null, delPair: null, translocPairs: [9, 22], sex: ['X', 'Y'], desc: 'Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22, criando o gene de fusão oncogênico BCR-ABL1 (tirosina quinase constitutiva) na Leucemia Mieloide Crônica.' }
 };
 
 export const DENVER_GROUPS = [

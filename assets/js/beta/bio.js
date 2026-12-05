@@ -274,3 +274,146 @@ export function generateRandomCodingDna(codonCount = 6) {
   rna += stops[Math.floor(Math.random() * stops.length)];
   return rna.split('').map(b => rnaToDna[b]).join('');
 }
+
+/**
+ * Alinhamento global de Needleman-Wunsch para comparação precisa de indels (WT × Atual).
+ */
+export function alignNeedlemanWunsch(seqA = '', seqB = '', { match = 2, mismatch = -1, gap = -2 } = {}) {
+  const a = String(seqA).toUpperCase();
+  const b = String(seqB).toUpperCase();
+  const n = a.length;
+  const m = b.length;
+
+  if (n * m > 65000) {
+    const maxL = Math.max(n, m);
+    const alignedA = a.padEnd(maxL, '-');
+    const alignedB = b.padEnd(maxL, '-');
+    let matches = 0;
+    for (let i = 0; i < maxL; i++) if (alignedA[i] === alignedB[i] && alignedA[i] !== '-') matches++;
+    return { alignedA, alignedB, score: matches * match, identityPct: maxL ? Number(((matches / maxL) * 100).toFixed(1)) : 100 };
+  }
+
+  const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = 0; i <= n; i++) dp[i][0] = i * gap;
+  for (let j = 0; j <= m; j++) dp[0][j] = j * gap;
+
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      const diag = dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? match : mismatch);
+      const up = dp[i - 1][j] + gap;
+      const left = dp[i][j - 1] + gap;
+      dp[i][j] = Math.max(diag, up, left);
+    }
+  }
+
+  let i = n;
+  let j = m;
+  const outA = [];
+  const outB = [];
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? match : mismatch)) {
+      outA.push(a[i - 1]);
+      outB.push(b[j - 1]);
+      i--;
+      j--;
+    } else if (i > 0 && dp[i][j] === dp[i - 1][j] + gap) {
+      outA.push(a[i - 1]);
+      outB.push('-');
+      i--;
+    } else {
+      outA.push('-');
+      outB.push(b[j - 1]);
+      j--;
+    }
+  }
+
+  const alignedA = outA.reverse().join('');
+  const alignedB = outB.reverse().join('');
+  let matches = 0;
+  for (let k = 0; k < alignedA.length; k++) {
+    if (alignedA[k] === alignedB[k] && alignedA[k] !== '-') matches++;
+  }
+  const identityPct = alignedA.length ? Number(((matches / alignedA.length) * 100).toFixed(1)) : 100;
+  return { alignedA, alignedB, score: dp[n][m], identityPct };
+}
+
+const COMP_CODING = { A: 'T', T: 'A', C: 'G', G: 'C' };
+
+function toCodingBase(b) {
+  return COMP_CODING[b] || b;
+}
+
+function titleCaseAa(abbr = '') {
+  if (!abbr || abbr === 'STOP') return 'Ter';
+  return abbr[0].toUpperCase() + abbr.slice(1).toLowerCase();
+}
+
+/**
+ * Gera notação HGVS simplificada (c. em fita codificante + p. proteico) a partir de WT × Atual.
+ */
+export function formatHgvsVariant(wild, cur) {
+  if (!wild || !cur || !wild.dna || !cur.dna || wild.dna === cur.dna) return '';
+  const { alignedA, alignedB } = alignNeedlemanWunsch(wild.dna, cur.dna);
+
+  let first = -1;
+  let last = -1;
+  for (let k = 0; k < alignedA.length; k++) {
+    if (alignedA[k] !== alignedB[k]) {
+      if (first === -1) first = k;
+      last = k;
+    }
+  }
+  if (first === -1) return '';
+
+  let wtPosAt = 0;
+  let startWt = 1;
+  let endWt = 1;
+  for (let k = 0; k <= last; k++) {
+    if (alignedA[k] !== '-') wtPosAt++;
+    if (k === first) startWt = Math.max(1, wtPosAt);
+    if (k === last) endWt = Math.max(startWt, wtPosAt);
+  }
+
+  const segA = alignedA.slice(first, last + 1).replace(/-/g, '');
+  const segB = alignedB.slice(first, last + 1).replace(/-/g, '');
+  let cNotation = '';
+  if (segA.length === 1 && segB.length === 1) {
+    cNotation = `c.${startWt}${toCodingBase(segA)}>${toCodingBase(segB)}`;
+  } else if (segA.length > 0 && segB.length === 0) {
+    cNotation = startWt === endWt ? `c.${startWt}del` : `c.${startWt}_${endWt}del`;
+  } else if (segA.length === 0 && segB.length > 0) {
+    const insCod = segB.split('').map(toCodingBase).join('');
+    cNotation = `c.${startWt}_${startWt + 1}ins${insCod}`;
+  } else {
+    const insCod = segB.split('').map(toCodingBase).join('');
+    cNotation = startWt === endWt ? `c.${startWt}delins${insCod}` : `c.${startWt}_${endWt}delins${insCod}`;
+  }
+
+  let pNotation = '';
+  const wP = wild.protein || [];
+  const cP = cur.protein || [];
+  const deltaNt = cur.dna.length - wild.dna.length;
+  const maxP = Math.max(wP.length, cP.length);
+  let diffIdx = -1;
+  for (let p = 0; p < maxP; p++) {
+    if (wP[p]?.abbr !== cP[p]?.abbr) {
+      diffIdx = p;
+      break;
+    }
+  }
+  if (diffIdx === -1) {
+    pNotation = 'p.(=)';
+  } else if (deltaNt !== 0 && Math.abs(deltaNt) % 3 !== 0) {
+    const refAa = titleCaseAa(wP[diffIdx]?.abbr || 'Xaa');
+    const altAa = titleCaseAa(cP[diffIdx]?.abbr || 'Ter');
+    pNotation = `p.${refAa}${diffIdx + 1}${altAa}fs`;
+  } else if (deltaNt < 0 && Math.abs(deltaNt) % 3 === 0 && wP[diffIdx]) {
+    pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}del`;
+  } else if (cP.length < wP.length && wP[diffIdx]) {
+    pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}Ter`;
+  } else if (wP[diffIdx] && cP[diffIdx]) {
+    pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}${titleCaseAa(cP[diffIdx].abbr)}`;
+  }
+
+  return pNotation ? `${cNotation} (${pNotation})` : cNotation;
+}

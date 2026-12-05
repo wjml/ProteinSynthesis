@@ -582,7 +582,7 @@
                       <span class="end-badge end-3">3'</span>
                       <span class="end-badge end-5" data-visible-layers="intermediate advanced">5'</span>
                     </div>
-                    <div class="strand-scroll" id="wb-scroll-dna">
+                    <div class="strand-scroll" id="wb-scroll-dna" tabindex="0" aria-label="Trilha rolável da dupla-hélice de DNA">
                       <div class="duplex-grid" id="wb-duplex-grid"></div>
                     </div>
                     <div class="strand-ends strand-ends-right mono">
@@ -602,7 +602,7 @@
                     <div class="strand-ends strand-ends-left mono">
                       <span class="end-badge end-5" id="wb-rna-end-left">5'</span>
                     </div>
-                    <div class="strand-scroll" id="wb-scroll-rna">
+                    <div class="strand-scroll" id="wb-scroll-rna" tabindex="0" aria-label="Trilha rolável do RNA mensageiro">
                       <div class="mrna-grid" id="wb-track-rna"></div>
                     </div>
                     <div class="strand-ends strand-ends-right mono">
@@ -617,7 +617,7 @@
                     <div class="strand-ends strand-ends-left mono">
                       <span class="end-badge end-diff">Δ</span>
                     </div>
-                    <div class="strand-scroll" id="wb-scroll-diff">
+                    <div class="strand-scroll" id="wb-scroll-diff" tabindex="0" aria-label="Trilha rolável de alinhamento Wild-Type versus Atual">
                       <div class="mrna-grid diff-grid" id="wb-track-diff"></div>
                     </div>
                     <div class="strand-ends strand-ends-right mono">
@@ -638,7 +638,7 @@
                 <div class="strand-ends strand-ends-left mono">
                   <span class="end-badge end-diff">aa</span>
                 </div>
-                <div class="strand-scroll protein-scroll" id="wb-scroll-protein">
+                <div class="strand-scroll protein-scroll" id="wb-scroll-protein" tabindex="0" aria-label="Trilha rolável da cadeia polipeptídica">
                   <div class="protein-grid" id="wb-protein-grid"></div>
                 </div>
                 <div class="strand-ends strand-ends-right mono">
@@ -661,7 +661,7 @@
                     <span class="end-badge end-diff">KD</span>
                     <span class="end-badge end-diff">-4.5</span>
                   </div>
-                  <div class="strand-scroll" id="wb-scroll-hydro">
+                  <div class="strand-scroll" id="wb-scroll-hydro" tabindex="0" aria-label="Gráfico rolável de hidropatia Kyte-Doolittle">
                     <div id="wb-hydropathy-chart" class="hydropathy-chart"></div>
                   </div>
                   <div class="strand-ends strand-ends-right mono">
@@ -676,14 +676,20 @@
           <div id="lab-panel-crispr" class="lab-panel" hidden>
             <div class="beta-card">
               <div class="wb-section-head">
-                <h2>Editor Genômico CRISPR-Cas9</h2>
-                <span class="badge mono">PAM: 5'-NGG-3'</span>
+                <h2>Editor Genômico CRISPR-Cas9 / Cas12a</h2>
+                <span class="badge mono" id="crispr-pam-badge">PAM: 5'-NGG-3' (±)</span>
               </div>
-              <p class="muted-text">Analisa a sequência ativa na Bancada Molecular para localizar sítios PAM, avaliar
-                especificidade (GC / Pol III) e simular reparo por NHEJ ou HDR.</p>
+              <p class="muted-text">Analisa ambas as fitas (+ e −) da sequência ativa para localizar sítios PAM, avaliar
+                especificidade (GC / Seed / Pol III) e simular corte cego (SpCas9) ou escalonado 5'-overhang (Cas12a) com NHEJ/HDR.</p>
               <div class="crispr-controls">
                 <button type="button" class="beta-btn-primary" id="crispr-scan-btn"><i class="fas fa-crosshairs"></i>
                   Buscar Sítios PAM</button>
+                <label data-visible-layers="intermediate advanced">Nuclease:
+                  <select id="crispr-nuclease" class="beta-btn-mini">
+                    <option value="cas9" selected>SpCas9 (5'-NGG-3' · Cego)</option>
+                    <option value="cas12a">LbCas12a / Cpf1 (5'-TTTV-3' · 5'-overhang)</option>
+                  </select>
+                </label>
                 <div class="crispr-repair-mode" data-visible-layers="intermediate advanced">
                   <label><input type="radio" name="crispr-mode" value="nhej" checked> NHEJ (Indel)</label>
                   <label><input type="radio" name="crispr-mode" value="hdr"> HDR (Template)</label>
@@ -725,6 +731,8 @@
                     data-visible-layers="intermediate advanced">Sistema ABO</button>
                   <button type="button" class="beta-btn-mini" data-mendel-tab="epistasis"
                     data-visible-layers="advanced">Epistasia</button>
+                  <button type="button" class="beta-btn-mini" data-mendel-tab="linkage"
+                    data-visible-layers="advanced">Ligação (cM)</button>
                 </div>
               </div>
 
@@ -831,6 +839,30 @@
                 <div id="epistasis-bars" class="pheno-bars-wrap"></div>
                 <div id="epistasis-summary" class="mendel-summary mono"></div>
               </div>
+
+              <!-- Ligação Gênica & Crossing-over (cM) -->
+              <div id="mendel-sub-linkage" class="mendel-subpanel" hidden>
+                <div class="mendel-controls">
+                  <label>Recombinação r (<span id="link-r-val" class="mono">20 cM</span>):
+                    <input type="range" id="link-r" min="0" max="0.5" step="0.02" value="0.2">
+                  </label>
+                  <label>Fase:
+                    <select id="link-phase">
+                      <option value="coupling" selected>Cis / Acoplamento (AB/ab)</option>
+                      <option value="repulsion">Trans / Repulsão (Ab/aB)</option>
+                    </select>
+                  </label>
+                  <label>Cruzamento:
+                    <select id="link-cross">
+                      <option value="testcross" selected>Cruzamento-teste (× ab/ab)</option>
+                      <option value="f2">F2 (Heterozigoto × Heterozigoto)</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="link-grid" class="punnett-grid"></div>
+                <div id="link-bars" class="pheno-bars-wrap"></div>
+                <div id="link-summary" class="mendel-summary mono"></div>
+              </div>
             </div>
           </div>
 
@@ -872,6 +904,12 @@
                   <label>w(AA): <input type="number" id="hw-w-aa" min="0" max="2" step="0.05" value="1.0"></label>
                   <label>w(Aa): <input type="number" id="hw-w-ab" min="0" max="2" step="0.05" value="1.15"></label>
                   <label>w(aa): <input type="number" id="hw-w-bb" min="0" max="2" step="0.05" value="0.6"></label>
+                  <label>Migração m: <input type="number" id="hw-mig" min="0" max="0.3" step="0.02" value="0"></label>
+                  <label>Endogamia F: <input type="number" id="hw-inbreed" min="0" max="0.9" step="0.05" value="0"></label>
+                  <label class="wt-compare-toggle">
+                    <input type="checkbox" id="hw-bottleneck">
+                    <span>Gargalo (G15–22)</span>
+                  </label>
                 </div>
                 <div id="hw-drift-chart"></div>
               </div>
@@ -893,7 +931,12 @@
                     <option value="AR" selected>Autossômica Recessiva (AR)</option>
                     <option value="XR">Ligada ao X Recessiva (XR)</option>
                     <option value="XD">Ligada ao X Dominante (XD)</option>
+                    <option value="MT">Herança Mitocondrial (Materna · mtDNA)</option>
                   </select>
+                </label>
+                <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
+                  <input type="checkbox" id="pedigree-consang">
+                  <span>Consanguinidade (= · F=1/16)</span>
                 </label>
                 <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
                   <input type="checkbox" id="pedigree-blind-mode">
@@ -910,6 +953,7 @@
                 <button type="button" class="beta-btn-mini" data-guess="AR">AR</button>
                 <button type="button" class="beta-btn-mini" data-guess="XR">XR</button>
                 <button type="button" class="beta-btn-mini" data-guess="XD">XD</button>
+                <button type="button" class="beta-btn-mini" data-guess="MT">MT</button>
                 <span id="pedigree-guess-fb" class="mono"></span>
               </div>
               <p id="pedigree-desc" class="muted-text"></p>
@@ -935,6 +979,7 @@
                     <option value="turner">Síndrome de Turner (45, X)</option>
                     <option value="klinefelter">Síndrome de Klinefelter (47, XXY)</option>
                     <option value="criduchat">Síndrome de Cri-du-Chat (46, XX, del(5p))</option>
+                    <option value="philadelphia">Cromossomo Filadélfia — LMC (46, XY, t(9;22))</option>
                   </select>
                 </label>
               </div>
@@ -1053,6 +1098,7 @@
           </div>
           <div class="wb-compare-group" style="margin-bottom:8px;">
             <span class="orf-frame-badge mono" id="quiz-meta-badge">Banco: 109 questões + 7 geradores</span>
+            <span class="orf-frame-badge mono" id="quiz-mastery-badge" hidden>Maestria salva: 0%</span>
           </div>
           <p class="muted-text" id="eval-case-prompt"></p>
           <div id="eval-visual-host" class="quiz-visual-host" hidden></div>
