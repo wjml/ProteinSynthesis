@@ -12,7 +12,8 @@ import { renderCompositionChart, openAaDialog, initRibosomeController, initRepli
 import { initTranscriptionController } from './transcription_studio.js';
 import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel, renderAtlasCrisprSvg, renderAtlasMendelSvg, renderAtlasPopgenSvg, renderAtlasCytogenSvg, renderAtlasPedigreeSvg, renderCentralDogmaVisual } from './visuals_atlas.js';
 import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META, ATLAS_GLOSSARY, renderChapterGlossary, createQuickCheckController } from './atlas_extras.js';
-import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotypeBars, renderDriftSvg } from './visuals_labs.js';
+import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotypeBars, renderDriftSvg, renderCrossingOverSvg } from './visuals_labs.js';
+import { initLocalIcons } from './icons.js';
 
 const LAYER_GUIDES = {
   basic: 'Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
@@ -27,8 +28,10 @@ const state = {
   wildDna: '',
   selectedOrfFrame: null,
   currentAnalysis: null,
-  wildAnalysis: null
+  wildAnalysis: null,
+  windowStart: 0
 };
+const MAX_VISUAL_NT = 360;
 
 const $ = (id) => document.getElementById(id);
 
@@ -234,14 +237,16 @@ function isCodonBoundary(i, len, orfMeta) {
   return i >= offset && (i - offset + 1) % 3 === 0;
 }
 
-function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMeta = null) {
+function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMeta = null, baseOffset = 0) {
   container.textContent = '';
   const hasOrf = orfMeta && orfMeta.hasOrf;
   for (let i = 0; i < dna.length; i++) {
+    const absIdx = baseOffset + i;
     const col = document.createElement('div');
     const isCodonEnd = isCodonBoundary(i, dna.length, orfMeta);
-    const outOfOrf = hasOrf && (i < orfMeta.fwdStart || i >= orfMeta.fwdEnd);
+    const outOfOrf = hasOrf && (absIdx < orfMeta.fwdStart || absIdx >= orfMeta.fwdEnd);
     col.className = `bp-col has-phosphate-top has-phosphate-bottom${isCodonEnd ? ' codon-end' : ''}${outOfOrf ? ' out-of-orf' : ''}`;
+    col.dataset.codonIdx = String(Math.floor(absIdx / 3));
 
     const bTop = dna[i];
     const bBot = compDna[i] || '';
@@ -249,10 +254,10 @@ function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMeta = nul
 
     const topEl = makeBaseShape(bTop, 'nt-top', isDiff);
     topEl.classList.add('nt-editable');
-    topEl.dataset.ntIdx = String(i);
+    topEl.dataset.ntIdx = String(absIdx);
     topEl.setAttribute('role', 'button');
     topEl.setAttribute('tabindex', '0');
-    topEl.title = `Posição ${i + 1} (${bTop}): clique para trocar base (A→T→C→G) · Shift+Clique para deletar`;
+    topEl.title = `Posição ${absIdx + 1} (${bTop}): clique para trocar base (A→T→C→G) · Shift+Clique para deletar`;
     if (orfMeta && orfMeta.isReverse) topEl.style.opacity = '0.55';
     col.appendChild(topEl);
 
@@ -273,7 +278,7 @@ function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMeta = nul
   }
 }
 
-function renderMrnaTrack(container, dna, compDna, mrna, orfMeta = null, stopCodons = new Set(['UAA', 'UAG', 'UGA'])) {
+function renderMrnaTrack(container, dna, compDna, mrna, orfMeta = null, stopCodons = new Set(['UAA', 'UAG', 'UGA']), baseOffset = 0) {
   container.textContent = '';
   const isRev = Boolean(orfMeta && orfMeta.isReverse);
   const compToRna = { A: 'U', T: 'A', C: 'G', G: 'C' };
@@ -282,9 +287,11 @@ function renderMrnaTrack(container, dna, compDna, mrna, orfMeta = null, stopCodo
   const offset = orfMeta ? (orfMeta.offset || 0) : 0;
 
   for (let i = 0; i < displaySeq.length; i++) {
+    const absIdx = baseOffset + i;
     const col = document.createElement('div');
     const isCodonEnd = isCodonBoundary(i, displaySeq.length, orfMeta);
-    const outOfOrf = hasOrf && (i < orfMeta.fwdStart || i >= orfMeta.fwdEnd);
+    const outOfOrf = hasOrf && (absIdx < orfMeta.fwdStart || absIdx >= orfMeta.fwdEnd);
+    col.dataset.codonIdx = String(Math.floor(absIdx / 3));
 
     let isStop = false;
     if (!outOfOrf) {
@@ -468,6 +475,8 @@ function renderHydropathyChart(profile, wildProfile = null, options = {}) {
 
   pts.forEach((p) => {
     const c = document.createElementNS(svgNS, 'circle');
+    c.setAttribute('class', 'hydro-pt');
+    c.setAttribute('data-codon-idx', String(Math.max(0, (p.pos || 1) - 1)));
     c.setAttribute('cx', p.x.toFixed(1));
     c.setAttribute('cy', p.y.toFixed(1));
     c.setAttribute('r', '4');
@@ -648,25 +657,65 @@ async function refreshWorkbench() {
   if ($('wb-rna-end-right')) $('wb-rna-end-right').textContent = isRev ? "5'" : "3'";
   if ($('wb-protein-dir')) $('wb-protein-dir').textContent = isRev ? 'C←N' : 'N→C';
 
-  renderDuplexDna($('wb-duplex-grid'), cur.dna, cur.complementDna, cmpDna, orfMeta);
-  renderMrnaTrack($('wb-track-rna'), cur.dna, cur.complementDna, cur.mrna, orfMeta);
+  // Proteção DOM para sequências muito longas (>360 nt): exibe janela deslizante mantendo 100% da análise global
+  const winBar = $('wb-window-bar');
+  const isWindowed = cur.dna.length > MAX_VISUAL_NT && !orfMeta;
+  if (!isWindowed) state.windowStart = 0;
+  else state.windowStart = Math.min(state.windowStart, Math.max(0, Math.floor((cur.dna.length - 1) / MAX_VISUAL_NT) * MAX_VISUAL_NT));
+  const winStart = isWindowed ? state.windowStart : 0;
+  const winEnd = isWindowed ? Math.min(cur.dna.length, winStart + MAX_VISUAL_NT) : cur.dna.length;
+  const visDna = isWindowed ? cur.dna.slice(winStart, winEnd) : cur.dna;
+  const visComp = isWindowed ? cur.complementDna.slice(winStart, winEnd) : cur.complementDna;
+  const visMrna = isWindowed ? cur.mrna.slice(winStart, winEnd) : cur.mrna;
+  const visCmpDna = isWindowed ? cmpDna.slice(winStart, winEnd) : cmpDna;
+  if (winBar) {
+    winBar.hidden = !isWindowed;
+    if (isWindowed) {
+      winBar.textContent = '';
+      const info = document.createElement('span');
+      info.textContent = `⚡ Modo alta performance: exibindo nt ${winStart + 1}–${winEnd} de ${cur.dna.length} (métricas, ORFs e exportações usam 100% da sequência)`;
+      const nav = document.createElement('div');
+      nav.className = 'wb-compare-group';
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'beta-btn-mini';
+      prevBtn.textContent = '◀ Anterior';
+      prevBtn.disabled = winStart <= 0;
+      prevBtn.addEventListener('click', () => { state.windowStart = Math.max(0, state.windowStart - MAX_VISUAL_NT); refreshWorkbench(); });
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'beta-btn-mini';
+      nextBtn.textContent = 'Próxima ▶';
+      nextBtn.disabled = winEnd >= cur.dna.length;
+      nextBtn.addEventListener('click', () => { state.windowStart = Math.min(cur.dna.length - 1, state.windowStart + MAX_VISUAL_NT); refreshWorkbench(); });
+      nav.append(prevBtn, nextBtn);
+      winBar.append(info, nav);
+    }
+  }
+
+  renderDuplexDna($('wb-duplex-grid'), visDna, visComp, visCmpDna, orfMeta, winStart);
+  renderMrnaTrack($('wb-track-rna'), visDna, visComp, visMrna, orfMeta, undefined, winStart);
 
   const diffEl = $('wb-track-diff');
   diffEl.textContent = '';
   if (compareWt && wild) {
-    const aln = alignNeedlemanWunsch(wild.dna, cur.dna);
+    const aln = alignNeedlemanWunsch(
+      isWindowed ? wild.dna.slice(winStart, winEnd) : wild.dna,
+      visDna
+    );
     const len = aln.alignedA.length;
     for (let i = 0; i < len; i++) {
       const col = document.createElement('div');
       const isCodonEnd = isCodonBoundary(i, len, orfMeta);
       col.className = `bp-col${isCodonEnd ? ' codon-end' : ''}`;
+      col.dataset.codonIdx = String(Math.floor((winStart + i) / 3));
       const span = document.createElement('span');
       const aCh = aln.alignedA[i];
       const bCh = aln.alignedB[i];
       const same = aCh === bCh && aCh !== '-';
       span.className = `nt-chip ${same ? '' : 'nt-mut'}`;
       span.textContent = same ? '·' : (bCh === '-' ? '−' : bCh);
-      span.title = same ? `Pos ${i + 1}: idêntico (${aCh})` : `WT ${aCh} → Atual ${bCh}`;
+      span.title = same ? `Pos ${winStart + i + 1}: idêntico (${aCh})` : `WT ${aCh} → Atual ${bCh}`;
       col.appendChild(span);
       diffEl.appendChild(col);
     }
@@ -687,16 +736,19 @@ async function refreshWorkbench() {
 
   const pGrid = $('wb-protein-grid');
   pGrid.textContent = '';
-  const seqTrackWidth = cur.dna.length > 0 ? computePrefixPx(cur.dna.length - 1, cur.dna.length, orfMeta) + NT_COL_W : 0;
-  const diffTrackWidth = compareWt && wild && wild.dna.length > cur.dna.length
+  const seqTrackWidth = visDna.length > 0 ? computePrefixPx(visDna.length - 1, visDna.length, orfMeta) + NT_COL_W : 0;
+  const diffTrackWidth = compareWt && wild && !isWindowed && wild.dna.length > cur.dna.length
     ? computePrefixPx(wild.dna.length - 1, wild.dna.length, orfMeta) + NT_COL_W
     : seqTrackWidth;
   pGrid.style.minWidth = `${diffTrackWidth}px`;
   const activeProtein = (orfMeta && orfMeta.hasOrf) ? orfMeta.protein : (orfMeta && !orfMeta.hasOrf ? [] : cur.protein);
+  const winAaStart = Math.floor(winStart / 3);
+  const winAaEnd = Math.ceil(winEnd / 3);
+  const visProtein = isWindowed ? activeProtein.slice(winAaStart, winAaEnd) : activeProtein;
   const leadPx = (orfMeta && orfMeta.hasOrf) ? computePrefixPx(orfMeta.fwdStart, cur.dna.length, orfMeta) : 0;
   pGrid.style.paddingLeft = `${leadPx}px`;
   pGrid.style.flexDirection = 'row';
-  const orderedProtein = (orfMeta && orfMeta.isReverse) ? [...activeProtein].reverse() : activeProtein;
+  const orderedProtein = (orfMeta && orfMeta.isReverse) ? [...visProtein].reverse() : visProtein;
 
   if (orfMeta && !orfMeta.hasOrf) {
     const msg = document.createElement('span');
@@ -718,6 +770,7 @@ async function refreshWorkbench() {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = `aa-card ${aaClassCss(aa.type)}${changed ? ' aa-mut' : ''}`;
+      card.dataset.codonIdx = String(idx);
       card.title = `Clique para ver a fórmula 2D e propriedades de ${aa.name}`;
       const abbr = document.createElement('div');
       abbr.className = 'aa-card-abbr mono';
@@ -811,14 +864,16 @@ async function refreshWorkbench() {
 
   const activeHydro = (orfMeta && orfMeta.hasOrf)
     ? activeProtein.map(p => ({ pos: p.position, abbr: p.abbr, kd: p.kd }))
-    : cur.biochemistry.hydropathyProfile;
+    : (isWindowed ? cur.biochemistry.hydropathyProfile.slice(winAaStart, winAaEnd) : cur.biochemistry.hydropathyProfile);
   const hasStopInActive = (!orfMeta || orfMeta.frame === '+1')
     ? Boolean((cur.codons || []).some(c => c.abbr === 'STOP'))
     : Boolean(orfMeta && orfMeta.hasStop);
   renderHydropathyChart(
     activeHydro,
-    compareWt && (!orfMeta || orfMeta.frame === '+1') && wild ? wild.biochemistry.hydropathyProfile : null,
-    { leadPx, isReverse: Boolean(orfMeta && orfMeta.isReverse), isSameAsWt: Boolean(wild && wild.dna === cur.dna), hasStop: hasStopInActive, minTotalW: diffTrackWidth }
+    compareWt && (!orfMeta || orfMeta.frame === '+1') && wild
+      ? (isWindowed ? wild.biochemistry.hydropathyProfile.slice(winAaStart, winAaEnd) : wild.biochemistry.hydropathyProfile)
+      : null,
+    { leadPx, isReverse: Boolean(orfMeta && orfMeta.isReverse), isSameAsWt: Boolean(wild && wild.dna === cur.dna), hasStop: hasStopInActive && !isWindowed, minTotalW: diffTrackWidth }
   );
 
   const orfList = $('wb-orf-list');
@@ -1104,6 +1159,7 @@ function exportMarkdownReport() {
 }
 
 async function init() {
+  initLocalIcons();
   applyTheme(getPref('proteinSynthesis.theme', 'light') === 'dark');
   applyProjectorMode(getPref('proteinSynthesis.projectorMode', '0') === '1');
   syncMissionsUI();
@@ -1527,6 +1583,30 @@ async function init() {
     editBaseAt(Number(chip.dataset.ntIdx), e.shiftKey);
   });
 
+  // Hover sincronizado DNA ↔ mRNA ↔ Alinhamento ↔ Proteína ↔ Hidropatia
+  const molPanel = $('lab-panel-molecular');
+  let activeSyncCodon = null;
+  const setSyncHover = (cIdx) => {
+    if (cIdx === activeSyncCodon) return;
+    molPanel?.querySelectorAll('.is-sync-hover').forEach(el => el.classList.remove('is-sync-hover'));
+    activeSyncCodon = cIdx;
+    if (cIdx !== null && cIdx !== '') {
+      molPanel?.querySelectorAll(`[data-codon-idx="${cIdx}"]`).forEach(el => el.classList.add('is-sync-hover'));
+    }
+  };
+  molPanel?.addEventListener('mouseover', (e) => {
+    const hit = e.target.closest?.('[data-codon-idx]');
+    setSyncHover(hit ? hit.dataset.codonIdx : null);
+  });
+  molPanel?.addEventListener('mouseleave', () => setSyncHover(null));
+  molPanel?.addEventListener('focusin', (e) => {
+    const hit = e.target.closest?.('[data-codon-idx]');
+    setSyncHover(hit ? hit.dataset.codonIdx : null);
+  });
+  molPanel?.addEventListener('focusout', (e) => {
+    if (!molPanel.contains(e.relatedTarget)) setSyncHover(null);
+  });
+
   // Sub-módulos da Bancada (Molecular, CRISPR, Mendel, PopGen, Heredogramas, Cariótipo) — Context-Aware
   document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1787,6 +1867,7 @@ async function init() {
     const cross = $('link-cross')?.value || 'testcross';
     const res = computeLinkage(r, phase, cross);
     if ($('link-r-val')) $('link-r-val').textContent = `${res.cm} cM`;
+    renderCrossingOverSvg($('link-crossover-svg'), r, phase);
     const grid = $('link-grid');
     if (!grid) return;
     grid.textContent = '';
@@ -2064,6 +2145,7 @@ async function init() {
           chroms.appendChild(renderChromosomeSvg({
             h: grp.h,
             pRatio: pairPRatio,
+            pairNum: pair,
             isAnomaly: anomalous,
             isDeletedP: isDel && i === 1,
             isTranslocated: isTransloc && !cond.robFusion && i === 1,
@@ -2087,6 +2169,7 @@ async function init() {
       sexChroms.appendChild(renderChromosomeSvg({
         h: s === 'X' ? 42 : 22,
         pRatio: s === 'X' ? 0.36 : 0.22,
+        pairNum: s,
         isSex: true,
         isAnomaly: cond.sex.length !== 2
       }));

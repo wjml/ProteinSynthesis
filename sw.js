@@ -1,11 +1,15 @@
-const CACHE_NAME = 'protein-synthesis-v40';
-const ASSETS = [
+const CACHE_BETA = 'protein-synthesis-beta-v41';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v41';
+const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
+
+const BETA_CORE_ASSETS = [
   './',
   './beta',
   './beta.html',
-  './classic',
-  './index.html',
+  './manifest.json',
   './assets/style/beta.css',
+  './assets/js/shared/bioinformatics.js',
+  './assets/js/beta/icons.js',
   './assets/js/beta/store.js',
   './assets/js/beta/bio.js',
   './assets/js/beta/labs.js',
@@ -19,22 +23,10 @@ const ASSETS = [
   './assets/js/beta/visuals_labs.js',
   './assets/js/beta/atlas_extras.js',
   './assets/js/beta/app.js',
-  './manifest.json',
-  './assets/style/fixed-elements.css',
-  './assets/style/pages.css',
-  './assets/style/app.css',
-  './assets/js/dom.js',
-  './assets/js/script.js',
-  './assets/js/exercises.js',
-  './assets/js/quiz.js',
-  './assets/js/export.js',
-  './assets/js/crispr.js',
-  './assets/js/karyotype.js',
-  './assets/js/popgen.js',
-  './assets/js/mendel.js',
-  './assets/js/simulator.js',
   './assets/images/Logo.svg',
   './assets/images/icon-beta.png',
+  './assets/images/icon-192.png',
+  './assets/images/icon-512.png',
   './assets/images/aminoacids/ALA.png',
   './assets/images/aminoacids/ARG.png',
   './assets/images/aminoacids/ASN.png',
@@ -57,67 +49,72 @@ const ASSETS = [
   './assets/images/aminoacids/VAL.png'
 ];
 
-self.addEventListener('install', function (event) {
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(function (cache) {
-        // addAll falha se 1 asset der erro; wrap para falhar graciosamente
-        return Promise.allSettled(
-          ASSETS.map(function (url) {
-            return cache.add(url).catch(function () {
-              console.warn('[SW] Falha ao cachear: ' + url);
-            });
-          })
-        );
-      })
-      .then(function () {
-        return self.skipWaiting();
-      })
+    caches.open(CACHE_BETA)
+      .then((cache) => Promise.allSettled(
+        BETA_CORE_ASSETS.map((url) => cache.add(url).catch(() => {
+          console.warn('[SW] Falha ao cachear:', url);
+        }))
+      ))
+      .then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener('activate', function (event) {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(
-        keys.map(function (key) {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
+    caches.keys()
+      .then((keys) => Promise.all(keys.map((k) => (!ACTIVE_CACHES.has(k) ? caches.delete(k) : null))))
+      .then(() => self.clients.claim())
+  );
+});
+
+function isClassicRequest(url) {
+  return url.pathname === '/classic' || url.pathname === '/index.html' ||
+    url.pathname.startsWith('/assets/style/app.css') ||
+    url.pathname.startsWith('/assets/style/pages.css') ||
+    url.pathname.startsWith('/assets/style/fixed-elements.css') ||
+    (url.pathname.startsWith('/assets/js/') && !url.pathname.startsWith('/assets/js/beta/') && !url.pathname.startsWith('/assets/js/shared/'));
+}
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+
+  const targetCache = isClassicRequest(url) ? CACHE_CLASSIC : CACHE_BETA;
+
+  // Navegação HTML: Network-First com fallback instantâneo para cache offline
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
           }
+          return res;
         })
-      );
-    }).then(function () {
-      return self.clients.claim();
-    })
-  );
-});
-
-self.addEventListener('fetch', function (event) {
-  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin) || event.request.url.includes('/api/')) {
+        .catch(() => caches.match(event.request).then((hit) => {
+          if (hit) return hit;
+          const isCls = url.pathname.includes('/classic') || url.pathname.includes('/index.html');
+          return caches.match(isCls ? './index.html' : './beta.html');
+        }))
+    );
     return;
   }
+
+  // Assets estáticos (/assets/, imagens, JS, CSS): Stale-While-Revalidate (instantâneo + atualização em segundo plano)
   event.respondWith(
-    fetch(event.request)
-      .then(function (networkResponse) {
-        if (networkResponse && networkResponse.ok) {
-          const responseClone = networkResponse.clone();
-          event.waitUntil(
-            caches.open(CACHE_NAME).then(function (cache) {
-              return cache.put(event.request, responseClone);
-            })
-          );
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
         }
-        return networkResponse;
-      })
-      .catch(function () {
-        return caches.match(event.request).then(function (cached) {
-          if (cached) return cached;
-          if (event.request.mode === 'navigate') {
-            const isClassic = event.request.url.includes('/classic') || event.request.url.includes('/index.html');
-            return caches.match(isClassic ? './index.html' : './beta.html');
-          }
-          return new Response('', { status: 503, statusText: 'Offline' });
-        });
-      })
+        return res;
+      }).catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
+      return cached || networkFetch;
+    })
   );
 });

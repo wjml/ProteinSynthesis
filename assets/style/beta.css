@@ -1534,6 +1534,8 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .mutation-badge.is-mut {
@@ -4075,6 +4077,55 @@ body.projector-mode .card-kicker {
   .docente-header-inputs {
     grid-template-columns: 1fr;
   }
+}
+
+/* Rodada D1: Ícones SVG Inline Locais (100% offline), Janela DOM longa e Hover Sincronizado */
+i.fas,
+i.far,
+i.fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.ui-ico {
+  width: 1em;
+  height: 1em;
+  display: block;
+  flex-shrink: 0;
+}
+
+.wb-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  font-size: 0.76rem;
+}
+
+.bp-col.is-sync-hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-radius: 4px;
+}
+
+.aa-card.is-sync-hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), 0 4px 12px rgba(15, 118, 110, 0.14);
+  transform: translateY(-2px);
+}
+
+.hydro-pt.is-sync-hover {
+  stroke: var(--fg);
+  stroke-width: 2.4;
 }
 
 @media print {

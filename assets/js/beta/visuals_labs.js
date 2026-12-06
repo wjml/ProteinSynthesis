@@ -22,9 +22,28 @@ function elSvg(tag, attrs = {}, text = '') {
 /* ═══════════════════════════════════════════════════════════════
  * 1. CARIÓTIPO: IDEOGRAMAS SVG (CENTRÔMERO p/q + BANDAMENTO G)
  * ═══════════════════════════════════════════════════════════════ */
+// Padrões determinísticos de bandamento G (Giemsa) característicos por par cromossômico humano (ISCN 400 bandas simplificado)
+const CHROM_GBANDS = {
+  1: { p: [[0.18, 0.14, 0.55], [0.48, 0.16, 0.72], [0.76, 0.12, 0.48]], q: [[0.14, 0.14, 0.65], [0.38, 0.15, 0.52], [0.62, 0.16, 0.76], [0.84, 0.1, 0.55]] },
+  2: { p: [[0.24, 0.16, 0.62], [0.64, 0.14, 0.55]], q: [[0.16, 0.12, 0.58], [0.42, 0.16, 0.72], [0.68, 0.14, 0.62]] },
+  3: { p: [[0.26, 0.18, 0.65], [0.66, 0.14, 0.52]], q: [[0.2, 0.16, 0.7], [0.54, 0.18, 0.6], [0.8, 0.1, 0.5]] },
+  4: { p: [[0.35, 0.24, 0.6]], q: [[0.18, 0.14, 0.68], [0.46, 0.18, 0.75], [0.74, 0.14, 0.55]] },
+  5: { p: [[0.32, 0.24, 0.62]], q: [[0.2, 0.15, 0.66], [0.5, 0.16, 0.72], [0.78, 0.12, 0.55]] },
+  9: { p: [[0.34, 0.22, 0.58]], q: [[0.12, 0.18, 0.78], [0.48, 0.16, 0.6], [0.76, 0.12, 0.5]] },
+  13: { p: [], q: [[0.18, 0.16, 0.72], [0.48, 0.18, 0.78], [0.78, 0.12, 0.55]] },
+  14: { p: [], q: [[0.22, 0.16, 0.68], [0.54, 0.18, 0.74], [0.8, 0.1, 0.52]] },
+  15: { p: [], q: [[0.2, 0.18, 0.7], [0.56, 0.16, 0.64]] },
+  18: { p: [[0.36, 0.24, 0.55]], q: [[0.24, 0.18, 0.74], [0.62, 0.2, 0.68]] },
+  21: { p: [], q: [[0.26, 0.24, 0.74], [0.68, 0.18, 0.55]] },
+  22: { p: [], q: [[0.28, 0.22, 0.68], [0.66, 0.16, 0.52]] },
+  X: { p: [[0.3, 0.24, 0.72]], q: [[0.22, 0.18, 0.74], [0.56, 0.16, 0.62], [0.8, 0.12, 0.55]] },
+  Y: { p: [[0.35, 0.22, 0.5]], q: [[0.22, 0.18, 0.55], [0.54, 0.34, 0.82]] }
+};
+
 export function renderChromosomeSvg({
   h = 40,
   pRatio = 0.34,
+  pairNum = null,
   isAnomaly = false,
   isSex = false,
   isDeletedP = false,
@@ -46,7 +65,7 @@ export function renderChromosomeSvg({
 
   const accent = isAnomaly ? 'var(--danger)' : (isSex ? 'var(--base-u)' : 'var(--accent)');
   const bodyFill = isAnomaly ? 'var(--danger-soft)' : (isSex ? 'rgba(137,87,229,0.16)' : 'var(--surface)');
-  const bandFill = isAnomaly ? 'var(--danger)' : (isSex ? 'var(--base-u)' : 'var(--muted)');
+  const bandFill = isAnomaly ? 'var(--danger)' : (isSex ? 'var(--base-u)' : 'var(--tpl-top)');
 
   const effRatio = isRobFusion ? 0.38 : pRatio;
   const topPad = isAcrocentric && !isRobFusion ? 5 : 2;
@@ -56,7 +75,7 @@ export function renderChromosomeSvg({
   const qTop = centroY + 1.5;
   const qH = Math.max(8, 2 + totalH - qTop);
 
-  // Satélites / regiões NOR características nos acrocêntricos (grupos D e G)
+  // Satélites / regiões NOR características nos acrocêntricos (grupos D e G: pares 13, 14, 15, 21, 22)
   if (isAcrocentric && !isRobFusion) {
     svg.appendChild(elSvg('line', { x1: 6, y1: 3, x2: 6, y2: pTop, stroke: accent, 'stroke-width': 1 }));
     svg.appendChild(elSvg('line', { x1: 10, y1: 3, x2: 10, y2: pTop, stroke: accent, 'stroke-width': 1 }));
@@ -79,9 +98,9 @@ export function renderChromosomeSvg({
     }));
   }
 
-  // Constrição centromérica
+  // Constrição centromérica com heterocromatina pericentromérica
   svg.appendChild(elSvg('ellipse', {
-    cx: 8, cy: centroY, rx: 3.2, ry: 1.8,
+    cx: 8, cy: centroY, rx: 3.3, ry: 1.9,
     fill: accent
   }));
 
@@ -99,17 +118,31 @@ export function renderChromosomeSvg({
     }));
   }
 
-  // Bandas G estilizadas nos braços p e q
-  if (pH >= 9) {
-    svg.appendChild(elSvg('rect', { x: 4, y: pTop + pH * 0.35, width: 8, height: 2.2, fill: bandFill, opacity: 0.45 }));
+  // Bandas G citogenéticas autênticas por par (p + q)
+  const gSpec = (pairNum && CHROM_GBANDS[pairNum]) || {
+    p: pH >= 9 ? [[0.35, 0.24, 0.58]] : [],
+    q: totalH >= 42 ? [[0.2, 0.14, 0.62], [0.48, 0.16, 0.72], [0.76, 0.12, 0.52]] : [[0.26, 0.18, 0.65], [0.64, 0.16, 0.55]]
+  };
+  if (pH >= 7) {
+    gSpec.p.forEach(([frac, hFrac, op]) => {
+      svg.appendChild(elSvg('rect', {
+        x: 3.9, y: (pTop + pH * frac).toFixed(1), width: 8.2, height: Math.max(1.8, pH * hFrac).toFixed(1),
+        rx: 0.6, fill: bandFill, opacity: op
+      }));
+    });
   }
-  const qBands = totalH >= 42 ? [0.22, 0.5, 0.76] : [0.3, 0.68];
-  qBands.forEach((frac) => {
-    svg.appendChild(elSvg('rect', {
-      x: 4, y: qTop + qH * frac, width: 8, height: 2.4,
-      fill: bandFill, opacity: 0.45
-    }));
+  gSpec.q.forEach(([frac, hFrac, op]) => {
+    const by = qTop + qH * frac;
+    const bh = Math.max(2, qH * hFrac);
+    if (by + bh <= qTop + qH - 1) {
+      svg.appendChild(elSvg('rect', {
+        x: 3.9, y: by.toFixed(1), width: 8.2, height: bh.toFixed(1),
+        rx: 0.6, fill: bandFill, opacity: op
+      }));
+    }
   });
+  // Brilho especular vertical sutil simulando cromátides 3D
+  svg.appendChild(elSvg('line', { x1: 5.4, y1: qTop + 3, x2: 5.4, y2: qTop + qH - 3, stroke: '#ffffff', 'stroke-width': 1.1, opacity: 0.35, 'stroke-linecap': 'round' }));
 
   return svg;
 }
@@ -443,6 +476,106 @@ export function renderDriftSvg(host, trajectories, p0, options = {}) {
   [0, 10, 20, 30, 40, 50].forEach((g) => {
     const x = padL + (g / 50) * plotW;
     svg.appendChild(elSvg('text', { x, y: H - 6, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `G${g}`));
+  });
+
+  host.appendChild(svg);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * 6. LIGAÇÃO GÊNICA: SVG VIVO DE CROSSING-OVER (QUIASMA NA PRÓFASE I)
+ * ═══════════════════════════════════════════════════════════════ */
+export function renderCrossingOverSvg(host, r = 0.2, phase = 'coupling') {
+  if (!host) return;
+  host.textContent = '';
+
+  const isCis = phase === 'coupling';
+  const par1 = isCis ? ['A', 'B'] : ['A', 'b'];
+  const par2 = isCis ? ['a', 'b'] : ['a', 'B'];
+  const rec1 = [par1[0], par2[1]];
+  const rec2 = [par2[0], par1[1]];
+  const pPct = (((1 - r) / 2) * 100).toFixed(0);
+  const rPct = ((r / 2) * 100).toFixed(0);
+  const chiasmaX = 112 + Math.round((r / 0.5) * 44);
+
+  const svg = elSvg('svg', {
+    viewBox: '0 0 600 132',
+    role: 'img',
+    'aria-label': `Crossing-over em fase ${isCis ? 'Cis' : 'Trans'} com taxa de recombinação ${(r * 100).toFixed(0)}%`
+  });
+
+  // Painel esquerdo: Bivalente na Prófase I com Quiasma dinâmico
+  svg.appendChild(elSvg('rect', { x: 6, y: 6, width: 256, height: 120, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+  svg.appendChild(elSvg('text', { x: 16, y: 21, 'font-size': 8.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
+    `BIVALENTE (PRÓFASE I · ${isCis ? 'CIS AB/ab' : 'TRANS Ab/aB'})`));
+
+  // Cromátide 1 (parental superior, azul/teal)
+  svg.appendChild(elSvg('line', { x1: 28, y1: 42, x2: 242, y2: 42, stroke: 'var(--accent)', 'stroke-width': 6, 'stroke-linecap': 'round' }));
+  // Cromátide 4 (parental inferior, âmbar)
+  svg.appendChild(elSvg('line', { x1: 28, y1: 104, x2: 242, y2: 104, stroke: 'var(--base-t)', 'stroke-width': 6, 'stroke-linecap': 'round' }));
+
+  // Cromátides internas 2 e 3: cruzam formando Quiasma se r > 0
+  if (r > 0.005) {
+    svg.appendChild(elSvg('path', {
+      d: `M 28 58 H ${chiasmaX - 18} C ${chiasmaX} 58, ${chiasmaX} 88, ${chiasmaX + 18} 88 H 242`,
+      fill: 'none', stroke: 'var(--accent)', 'stroke-width': 5.5, 'stroke-linecap': 'round'
+    }));
+    svg.appendChild(elSvg('path', {
+      d: `M 28 88 H ${chiasmaX - 18} C ${chiasmaX} 88, ${chiasmaX} 58, ${chiasmaX + 18} 58 H 242`,
+      fill: 'none', stroke: 'var(--base-t)', 'stroke-width': 5.5, 'stroke-linecap': 'round'
+    }));
+    svg.appendChild(elSvg('circle', { cx: chiasmaX, cy: 73, r: 8, fill: 'var(--danger-soft)', stroke: 'var(--danger)', 'stroke-width': 1.6, 'stroke-dasharray': '3 2' }));
+    svg.appendChild(elSvg('text', { x: chiasmaX, y: 118, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' },
+      `Quiasma · d = ${(r * 100).toFixed(0)} cM`));
+  } else {
+    svg.appendChild(elSvg('line', { x1: 28, y1: 58, x2: 242, y2: 58, stroke: 'var(--accent)', 'stroke-width': 5.5, 'stroke-linecap': 'round' }));
+    svg.appendChild(elSvg('line', { x1: 28, y1: 88, x2: 242, y2: 88, stroke: 'var(--base-t)', 'stroke-width': 5.5, 'stroke-linecap': 'round' }));
+    svg.appendChild(elSvg('text', { x: 134, y: 118, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
+      'Ligação Completa (r = 0 · Sem Quiasma)'));
+  }
+
+  // Centrômeros e marcadores dos loci A e B
+  [49, 96].forEach((cy, i) => {
+    svg.appendChild(elSvg('circle', { cx: 46, cy, r: 5.5, fill: 'var(--surface)', stroke: i === 0 ? 'var(--accent)' : 'var(--base-t)', 'stroke-width': 2 }));
+  });
+  const drawLocus = (x, y, txt, clr) => {
+    svg.appendChild(elSvg('rect', { x: x - 8, y: y - 7, width: 16, height: 14, rx: 4, fill: 'var(--surface)', stroke: clr, 'stroke-width': 1.4 }));
+    svg.appendChild(elSvg('text', { x, y: y + 3.2, 'text-anchor': 'middle', 'font-size': 8.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: clr }, txt));
+  };
+  drawLocus(82, 42, par1[0], 'var(--accent)');
+  drawLocus(82, 58, par1[0], 'var(--accent)');
+  drawLocus(82, 88, par2[0], 'var(--base-t)');
+  drawLocus(82, 104, par2[0], 'var(--base-t)');
+  drawLocus(214, 42, par1[1], 'var(--accent)');
+  drawLocus(214, 58, r > 0.005 ? par2[1] : par1[1], r > 0.005 ? 'var(--base-t)' : 'var(--accent)');
+  drawLocus(214, 88, r > 0.005 ? par1[1] : par2[1], r > 0.005 ? 'var(--accent)' : 'var(--base-t)');
+  drawLocus(214, 104, par2[1], 'var(--base-t)');
+
+  // Seta Meiose I + II
+  svg.appendChild(elSvg('path', { d: 'M 268 66 H 294', stroke: 'var(--muted)', 'stroke-width': 2.2 }));
+  svg.appendChild(elSvg('polygon', { points: '291,61 300,66 291,71', fill: 'var(--muted)' }));
+
+  // Painel direito: 4 Cromátides Resultantes (Gametas Parentais vs Recombinantes)
+  svg.appendChild(elSvg('rect', { x: 304, y: 6, width: 290, height: 120, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+  svg.appendChild(elSvg('text', { x: 316, y: 21, 'font-size': 8.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
+    '4 GAMETAS HAPLOIDES RESULTANTES'));
+
+  const gamRows = [
+    { y: 40, c1: 'var(--accent)', c2: 'var(--accent)', g: par1.join(''), pct: pPct, kind: 'Parental' },
+    { y: 62, c1: 'var(--accent)', c2: 'var(--base-t)', g: rec1.join(''), pct: rPct, kind: 'Recombinante' },
+    { y: 84, c1: 'var(--base-t)', c2: 'var(--accent)', g: rec2.join(''), pct: rPct, kind: 'Recombinante' },
+    { y: 106, c1: 'var(--base-t)', c2: 'var(--base-t)', g: par2.join(''), pct: pPct, kind: 'Parental' }
+  ];
+  gamRows.forEach((row) => {
+    const isRec = row.kind === 'Recombinante';
+    const dim = isRec && r <= 0.005 ? 0.35 : 1;
+    const gEl = elSvg('g', { opacity: dim });
+    gEl.appendChild(elSvg('line', { x1: 318, y1: row.y, x2: 392, y2: row.y, stroke: row.c1, 'stroke-width': 5.5, 'stroke-linecap': 'round' }));
+    gEl.appendChild(elSvg('line', { x1: 392, y1: row.y, x2: 452, y2: row.y, stroke: row.c2, 'stroke-width': 5.5, 'stroke-linecap': 'round' }));
+    gEl.appendChild(elSvg('text', { x: 468, y: row.y + 3.5, 'font-size': 9.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: isRec ? 'var(--base-a)' : 'var(--accent)' },
+      `${row.g} (${row.pct}%)`));
+    gEl.appendChild(elSvg('text', { x: 586, y: row.y + 3.2, 'text-anchor': 'end', 'font-size': 7.8, 'font-weight': 600, fill: isRec ? 'var(--danger)' : 'var(--muted)' },
+      row.kind));
+    svg.appendChild(gEl);
   });
 
   host.appendChild(svg);

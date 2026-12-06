@@ -1123,6 +1123,21 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     return g;
   };
 
+  // Gradientes 3D editoriais alinhados aos 3 estúdios (Replicação, Transcrição e Tradução)
+  const dogmaDefs = elSvg('defs');
+  const mkGrad = (id, c1, c2) => {
+    const lg = elSvg('linearGradient', { id, x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+    lg.appendChild(elSvg('stop', { offset: '0%', 'stop-color': c1, 'stop-opacity': 0.34 }));
+    lg.appendChild(elSvg('stop', { offset: '100%', 'stop-color': c2, 'stop-opacity': 0.08 }));
+    return lg;
+  };
+  dogmaDefs.append(
+    mkGrad('dogma-grad-pol', 'var(--enz-topo)', 'var(--base-u)'),
+    mkGrad('dogma-grad-ribo60', 'var(--accent)', 'var(--accent)'),
+    mkGrad('dogma-grad-ribo40', 'var(--strand-lead)', 'var(--strand-lead)')
+  );
+  svg.appendChild(dogmaDefs);
+
   if (!isCell) {
     // 1. Replicação (DNA ⇄ DNA)
     const gRepl = makeHitCard('replication', 16, 14, 212, 274, '1. REPLICAÇÃO (DNA ⇄ DNA)', 'var(--strand-lead)');
@@ -1153,8 +1168,12 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     const gTx = makeHitCard('transcription', 268, 14, 212, 224, '2. TRANSCRIÇÃO (DNA → RNA)', 'var(--base-u)');
     gTx.appendChild(elSvg('path', { d: 'M 282 96 H 322 C 342 68, 402 68, 422 96 H 464', fill: 'none', stroke: 'var(--tpl-top)', 'stroke-width': 3.4 }));
     gTx.appendChild(elSvg('path', { d: 'M 282 106 H 322 C 342 134, 402 134, 422 106 H 464', fill: 'none', stroke: 'var(--tpl-bot)', 'stroke-width': 3.4 }));
-    gTx.appendChild(elSvg('ellipse', { cx: 380, cy: 101, rx: 46, ry: 34, fill: 'color-mix(in srgb, var(--enz-topo) 18%, var(--surface))', stroke: 'var(--enz-topo)', 'stroke-width': 2 }));
-    gTx.appendChild(elSvg('text', { x: 380, y: 78, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--enz-topo)' }, 'RNA Pol II'));
+    // Silhueta bilobada 3D da RNA Pol II (combinando com Estúdio de Transcrição)
+    gTx.appendChild(elSvg('path', {
+      d: 'M 334 101 C 334 68, 362 62, 380 71 C 398 62, 426 68, 426 101 C 426 134, 398 139, 380 130 C 362 139, 334 134, 334 101 Z',
+      fill: 'url(#dogma-grad-pol)', stroke: 'var(--enz-topo)', 'stroke-width': 2
+    }));
+    gTx.appendChild(elSvg('text', { x: 380, y: 86, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--enz-topo)' }, 'RNA Pol II'));
     gTx.appendChild(elSvg('path', { d: 'M 298 154 Q 330 132, 354 112 H 402', fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 3.8, 'stroke-linecap': 'round' }));
     gTx.appendChild(elSvg('text', { x: 296, y: 168, 'font-size': 8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, "5' Cap · pré-RNAm"));
     gTx.appendChild(elSvg('rect', { x: 286, y: 186, width: 46, height: 18, rx: 5, fill: 'color-mix(in srgb, var(--strand-lead) 22%, var(--surface))', stroke: 'var(--strand-lead)', 'stroke-width': 1.5 }));
@@ -1177,8 +1196,8 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
 
     // 3. Tradução (RNA -> Proteína)
     const gTr = makeHitCard('translation', 520, 14, 204, 274, '3. TRADUÇÃO (RNA → PROTEÍNA)', 'var(--accent)');
-    gTr.appendChild(elSvg('path', { d: 'M 556 178 C 552 126, 594 108, 622 108 C 650 108, 690 126, 686 178 Z', fill: 'color-mix(in srgb, var(--accent) 18%, var(--surface))', stroke: 'var(--accent)', 'stroke-width': 2 }));
-    gTr.appendChild(elSvg('rect', { x: 562, y: 196, width: 118, height: 26, rx: 13, fill: 'color-mix(in srgb, var(--strand-lead) 16%, var(--surface))', stroke: 'var(--strand-lead)', 'stroke-width': 1.8 }));
+    gTr.appendChild(elSvg('path', { d: 'M 556 178 C 552 126, 594 108, 622 108 C 650 108, 690 126, 686 178 Z', fill: 'url(#dogma-grad-ribo60)', stroke: 'var(--accent)', 'stroke-width': 2 }));
+    gTr.appendChild(elSvg('rect', { x: 562, y: 196, width: 118, height: 26, rx: 13, fill: 'url(#dogma-grad-ribo40)', stroke: 'var(--strand-lead)', 'stroke-width': 1.8 }));
     gTr.appendChild(elSvg('line', { x1: 534, y1: 188, x2: 710, y2: 188, stroke: 'var(--base-u)', 'stroke-width': 4, 'stroke-linecap': 'round' }));
     gTr.appendChild(elSvg('text', { x: 621, y: 212, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)' }, 'Ribossomo 80S/70S'));
     gTr.appendChild(elSvg('path', { d: 'M 634 142 H 644 V 176 H 634 Z', fill: 'color-mix(in srgb, var(--base-t) 25%, var(--surface))', stroke: 'var(--base-t)', 'stroke-width': 1.6 }));

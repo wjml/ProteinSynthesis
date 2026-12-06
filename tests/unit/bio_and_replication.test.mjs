@@ -275,3 +275,13 @@ test('Rodada C: Quiz CRISPR/ENEM, getQuizHint e mapeamento Cap. 6 CRISPR no Atla
   assert.ok(getQuizHint(dynCrispr).length > 10);
   assert.equal(ATLAS_CHAPTER_META.crispr.cat, 'crispr');
 });
+
+test('Rodada D1: Núcleo bioinformático isomórfico único (shared === server === browser)', async () => {
+  const shared = await import('../../assets/js/shared/bioinformatics.js');
+  const srv = await import('../../src/api/bioinformatics.js');
+  const cli = await import('../../assets/js/beta/bio.js');
+  assert.strictEqual(srv.analyzeSequence, shared.analyzeSequence);
+  assert.strictEqual(cli.analyzeLocal, shared.analyzeSequence);
+  assert.strictEqual(cli.CODONS, shared.CODON_TABLE);
+  assert.strictEqual(cli.FALLBACK_DISEASES, shared.DISEASE_CATALOG);
+});
