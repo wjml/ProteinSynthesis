@@ -781,8 +781,120 @@ export const STATIC_QUIZ_BANK = [
     correct: 'Alteração no número cromossômico com ganho ou perda de um ou poucos cromossomos (não múltiplo exato de n)',
     distractors: ['Multiplicação de todo o conjunto haploide (como triploidia 3n)', 'Mutação pontual silenciosa', 'Deleção de um único nucleotídeo no DNA'],
     exp: 'Diferencia-se de euploidias (poliploidias 3n, 4n), nas quais todo o genoma haploide é multiplicado.'
+  },
+  // ── CRISPR & BIOTECNOLOGIA (6 questões) ───────────────────────────────────
+  {
+    cat: 'crispr', diff: 'facil',
+    q: 'No sistema CRISPR-SpCas9, qual é a função obrigatória da sequência PAM (5\'-NGG-3\') no DNA-alvo?',
+    correct: 'Servir de sinal de reconhecimento inicial para a Cas9 ancorar e abrir o DNA antes da clivagem',
+    distractors: ['Atuar como códon de parada para interromper a tradução da Cas9', 'Ligar os fragmentos de Okazaki após a edição', 'Remover íntrons do RNA guia (sgRNA) no núcleo'],
+    hint: 'Sem o motivo PAM adjacente ao protoespaçador, a Cas9 nem sequer desenrola a dupla-hélice local.',
+    exp: 'A SpCas9 reconhece 5\'-NGG-3\' na fita não-alvo; só então pareia o gRNA (R-loop) e cliva 3 pb a montante do PAM.'
+  },
+  {
+    cat: 'crispr', diff: 'medio',
+    q: 'Qual a principal diferença entre as vias de reparo NHEJ e HDR após uma quebra de dupla fita (DSB) induzida por CRISPR-Cas9?',
+    correct: 'NHEJ une as pontas diretamente gerando indels (ideal para knockout); HDR usa um molde doador para edição precisa',
+    distractors: ['NHEJ substitui exatamente 1 nucleotídeo sem erros; HDR sempre deleta o cromossomo inteiro', 'NHEJ ocorre apenas em bactérias; HDR ocorre apenas em vírus de RNA', 'Ambas produzem exclusivamente mutações silenciosas sem alterar proteínas'],
+    hint: 'Pense em qual via precisa de um DNA doador (template) fornecido pelo pesquisador.',
+    exp: 'NHEJ (Non-Homologous End Joining) é rápida e propensa a indels/frameshift; HDR (Homology-Directed Repair) copia a sequência exata do molde doador.'
+  },
+  {
+    cat: 'crispr', diff: 'dificil',
+    q: 'Em comparação com a SpCas9, qual característica distingue a nuclease LbCas12a (Cpf1)?',
+    correct: 'Reconhece PAM rico em T (5\'-TTTV-3\') na extremidade 5\' do protoespaçador e gera corte escalonado (5\'-overhang)',
+    distractors: ['Reconhece apenas 5\'-NGG-3\' e gera exclusivamente corte cego (blunt end)', 'Não precisa de RNA guia, reconhecendo proteínas diretamente', 'Atua apenas em RNA mensageiro sem clivar DNA'],
+    hint: 'Lembre-se do tipo de extremidade coesiva produzida pela Cas12a e da composição de seu PAM.',
+    exp: 'A Cas12a usa PAM 5\'-TTTV-3\' a montante (5\') e realiza clivagem escalonada (+18/+23 nt), deixando extremidades coesivas 5\'-overhang.'
+  },
+  {
+    cat: 'crispr', diff: 'dificil',
+    q: 'Por que o desenho de um molde doador HDR frequentemente inclui uma mutação silenciosa no sítio PAM (5\'-NGG-3\')?',
+    correct: 'Para impedir que a Cas9 reconheça e reclive o DNA já editado, sem alterar o aminoácido codificado',
+    distractors: ['Para aumentar a taxa de cortes off-target em outros cromossomos', 'Para transformar o gene editado em um íntron não traduzido', 'Para impedir a ligação da RNA polimerase II ao promotor'],
+    hint: 'O que acontece se o complexo Cas9-sgRNA continuar ativo na célula e o PAM continuar intacto após o reparo?',
+    exp: 'Se o PAM permanecer intacto após o HDR, a Cas9 pode cortar novamente e induzir indels por NHEJ destruindo a edição desejada.'
+  },
+  {
+    cat: 'crispr', diff: 'medio',
+    q: 'Na especificidade do RNA guia (sgRNA) de 20 nt na SpCas9, por que a região Seed (8–10 nt proximais ao PAM) é crítica?',
+    correct: 'Incompatibilidades (mismatches) nessa região impedem a formação estável do R-loop e bloqueiam a clivagem',
+    distractors: ['É a única parte do sgRNA traduzida em proteína pelo ribossomo', 'É onde ocorre a adição da cauda poli-A do RNA guia', 'Nessa região qualquer erro aumenta a eficiência de corte em 100%'],
+    hint: 'O pareamento do R-loop começa justamente colado ao PAM.',
+    exp: 'A nucleação do híbrido RNA:DNA inicia na região Seed proximal ao PAM; mismatches ali reduzem drasticamente o risco de clivagem off-target.'
+  },
+  {
+    cat: 'crispr', diff: 'medio',
+    q: 'Por que sequências de sgRNA contendo trechos de quatro ou mais timinas consecutivas (TTTT) são penalizadas no design de CRISPR?',
+    correct: 'Porque TTTT funciona como sinal de terminação prematura para a RNA Polimerase III (promotor U6)',
+    distractors: ['Porque TTTT destrói o domínio HNH da proteína Cas9', 'Porque a uracila não consegue formar pontes de hidrogênio com adenina', 'Porque impede a replicação do plasmídeo em E. coli'],
+    hint: 'Lembre-se de qual RNA polimerase transcreve o sgRNA a partir do promotor U6 em células eucarióticas.',
+    exp: 'Promotores U6/H1 recrutam RNA Pol III, que encerra a transcrição ao encontrar uma sequência poly-T (TTTT), truncando o sgRNA.'
+  },
+  // ── ESTILO ENEM CONTEXTUALIZADO (6 questões) ─────────────────────────────
+  {
+    cat: 'molecular', diff: 'facil', enem: true,
+    q: '[ENEM] A produção de insulina humana recombinante em bactérias Escherichia coli só é biologicamente possível graças a qual propriedade do código genético?',
+    correct: 'Universalidade — os mesmos códons especificam os mesmos aminoácidos em bactérias e humanos',
+    distractors: ['Ambiguidade — um mesmo códon pode codificar vários aminoácidos diferentes', 'Exclusividade eucariótica — apenas bactérias possuem ribossomos 80S', 'Reversibilidade — proteínas bacterianas são convertidas em DNA humano'],
+    hint: 'Como uma bactéria consegue "ler" um gene humano e montar exatamente a mesma proteína?',
+    exp: 'Por ser praticamente universal, o código genético permite que ribossomos bacterianos traduzam o cDNA humano da insulina corretamente.'
+  },
+  {
+    cat: 'molecular', diff: 'medio', enem: true,
+    q: '[ENEM] Na anemia falciforme, uma única substituição (GAG → GUG no RNAm) troca Ácido Glutâmico por Valina na β-globina. Mesmo alterando apenas 1 de 146 aminoácidos, o impacto clínico é severo porque:',
+    correct: 'Substitui um aminoácido polar/ácido por um apolar/hidrofóbico na superfície, promovendo polimerização da desoxi-HbS',
+    distractors: ['Interrompe imediatamente a tradução no códon 6 por gerar um códon de parada', 'Desloca todo o quadro de leitura (frameshift) dos 140 aminoácidos restantes', 'Impede a transcrição do gene HBB no núcleo celular'],
+    hint: 'Compare a polaridade (hidropatia) do Ácido Glutâmico com a da Valina.',
+    exp: 'A Valina hidrofóbica cria um ponto de encaixe com bolsos hidrofóbicos de tetrâmeros vizinhos, formando fibras rígidas que deformam a hemácia em foice.'
+  },
+  {
+    cat: 'mendel', diff: 'facil', enem: true,
+    q: '[ENEM] Em um banco de sangue, um paciente com fenótipo sanguíneo tipo O precisa de transfusão de concentrado de hemácias. Sabendo que o sistema ABO envolve codominância e alelos múltiplos (Iᴬ, Iᴮ, i), quais genótipos parentais podem gerar um filho tipo O?',
+    correct: 'Um casal com fenótipos A (Iᴬi) e B (Iᴮi), pois ambos carregam o alelo recessivo i',
+    distractors: ['Um pai AB (IᴬIᴮ) e uma mãe O (ii), que têm 50% de chance de filho tipo O', 'Dois pais homozigotos dominantes (IᴬIᴬ × IᴮIᴮ)', 'Apenas casais em que ambos os genitores sejam obrigatoriamente tipo O'],
+    hint: 'Para nascer ii (tipo O), a criança precisa receber um alelo i do pai E um alelo i da mãe.',
+    exp: 'Pais heterozigotos Iᴬi × Iᴮi podem transmitir o alelo i simultaneamente (probabilidade de 25%), originando filho ii (tipo O).'
+  },
+  {
+    cat: 'popgen', diff: 'medio', enem: true,
+    q: '[ENEM] O uso indiscriminado de antibióticos em hospitais tem acelerado o surgimento de "superbactérias". À luz da genética de populações, qual mecanismo explica corretamente esse fenômeno?',
+    correct: 'Seleção natural direcional: mutantes resistentes pré-existentes sobrevivem ao antibiótico e aumentam sua frequência alélica',
+    distractors: ['O antibiótico induz intencionalmente mutações benéficas para que a bactéria se adapte', 'Equilíbrio de Hardy-Weinberg perfeito, mantendo constantes todas as frequências alélicas', 'Ausência total de variabilidade genética nas colônias bacterianas originais'],
+    hint: 'As mutações ocorrem ao acaso antes ou depois do contato com o antibiótico?',
+    exp: 'A variação surge aleatoriamente (mutação/transferência horizontal); o antibiótico atua como agente seletivo aumentando o fitness relativo dos resistentes.'
+  },
+  {
+    cat: 'karyotype', diff: 'facil', enem: true,
+    q: '[ENEM] Em exames de cariótipo fetal pré-natal, o laudo 47, XY, +21 revela uma aneuploidia autossômica compatível com a Síndrome de Down. A causa celular mais frequente dessa condição é:',
+    correct: 'Não-disjunção dos cromossomos homólogos (ou cromátides-irmãs) do par 21 durante a meiose parental',
+    distractors: ['Quebra de ligações peptídicas durante a tradução no ribossomo', 'Substituição de uma única base nitrogenada no braço curto do cromossomo 5', 'Duplicação completa de todos os 23 pares cromossômicos (tetraploidia 4n)'],
+    hint: 'Como um gameta acaba carregando duas cópias do cromossomo 21 (n + 1) em vez de apenas uma?',
+    exp: 'A falha na separação cromossômica na Meiose I (mais comum) ou Meiose II gera gameta n + 1, que ao fecundar um gameta n forma zigoto 2n + 1.'
+  },
+  {
+    cat: 'crispr', diff: 'medio', enem: true,
+    q: '[ENEM] Em 2023 foi aprovada a primeira terapia gênica baseada em CRISPR-Cas9 para anemia falciforme (Casgevy), que edita células-tronco hematopoéticas do próprio paciente ex vivo para reativar a hemoglobina fetal (HbF). Essa terapia atua por:',
+    correct: 'Inativar por NHEJ o enhancer eritroide do gene repressor BCL11A, liberando a transcrição de γ-globina fetal',
+    distractors: ['Inserir genes de bactérias fotossintetizantes no núcleo das hemácias maduras', 'Substituir todos os cromossomos do paciente por um cariótipo sintético', 'Inibir permanentemente todos os ribossomos da medula óssea'],
+    hint: 'A HbF não tem a cadeia β mutada; desligar o "freio" (repressor BCL11A) volta a produzir hemoglobina fetal funcional.',
+    exp: 'O corte direcionado no sítio GATA1 do enhancer de BCL11A reduz esse repressor apenas na linhagem eritroide, reativando HbF (α₂γ₂) funcional.'
   }
 ];
+
+export function getQuizHint(item) {
+  if (!item) return '';
+  if (item.hint) return item.hint;
+  const byCat = {
+    molecular: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
+    crispr: 'Dica: verifique o motivo PAM (NGG na Cas9; TTTV na Cas12a), o tipo de reparo (NHEJ gera indels; HDR usa molde) e a região Seed.',
+    mendel: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
+    popgen: 'Dica: lembre-se de que p + q = 1 e p² + 2pq + q² = 1; heterozigotos correspondem sempre a 2pq.',
+    pedigree: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
+    karyotype: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.'
+  };
+  return byCat[item.cat] || 'Dica: releia os termos-chave do enunciado e relacione estrutura molecular à função biológica.';
+}
 
 function shuffled(arr) {
   const copy = [...arr];
@@ -797,8 +909,30 @@ function shuffled(arr) {
  * Gera questão dinâmica rica em qualquer uma das 5 categorias (incluindo visuais SVG).
  */
 export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
-  const cats = ['molecular', 'mendel', 'popgen', 'pedigree', 'karyotype'];
-  const chosen = cat === 'all' ? cats[Math.floor(Math.random() * cats.length)] : cat;
+  const cats = ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype'];
+  const chosen = (cat === 'all' || cat === 'enem') ? cats[Math.floor(Math.random() * cats.length)] : cat;
+
+  if (chosen === 'crispr') {
+    const isCas12a = Math.random() < 0.45;
+    const opts = isCas12a
+      ? shuffled(['5\'-TTTV-3\' com corte escalonado (5\'-overhang)', '5\'-NGG-3\' com corte cego (-3 nt)', '5\'-AUG-3\' na extremidade 3\'', '5\'-UAA-3\' sem necessidade de RNA guia'])
+      : shuffled(['5\'-NGG-3\' com corte cego 3 pb a montante do PAM', '5\'-TTTV-3\' com corte escalonado 18 pb após o PAM', '5\'-AAA-3\' exclusivamente em íntrons', 'Não utiliza sequência PAM para reconhecimento']);
+    const ansTxt = isCas12a
+      ? '5\'-TTTV-3\' com corte escalonado (5\'-overhang)'
+      : '5\'-NGG-3\' com corte cego 3 pb a montante do PAM';
+    return {
+      cat: 'crispr',
+      diff: 'medio',
+      isDynamic: true,
+      q: `Para planejar uma edição genômica usando a nuclease ${isCas12a ? 'LbCas12a (Cpf1)' : 'SpCas9'}, qual combinação de PAM e tipo de clivagem deve ser considerada?`,
+      opts,
+      ans: opts.indexOf(ansTxt),
+      hint: isCas12a ? 'A Cas12a prefere regiões ricas em Timina (T) e deixa pontas coesivas.' : 'A SpCas9 exige duas Guaninas (GG) na ponta 3\' do alvo.',
+      exp: isCas12a
+        ? 'LbCas12a reconhece PAM 5\'-TTTV-3\' (V = A/C/G) e gera quebra escalonada com 5\'-overhang.'
+        : 'SpCas9 reconhece PAM 5\'-NGG-3\' e realiza quebra de dupla fita cega (blunt DSB) 3 pb antes do PAM.'
+    };
+  }
 
   if (chosen === 'molecular') {
     const pickKind = diff === 'dificil' ? 0.9 : (diff === 'facil' ? Math.random() * 0.64 : Math.random());

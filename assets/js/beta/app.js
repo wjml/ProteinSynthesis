@@ -7,7 +7,7 @@ import { analyzeDna, analyzeLocal, fetchDiseases, generateRandomCodingDna, align
 import { addRecord, listRecords, deleteRecord, getPref, setPref, saveMastery, loadMastery } from './store.js';
 import { findPamTargets, simulateCrisprRepair, checkHdrPamPreservation, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeLinkage, computeThreePointCross, computeHardyWeinberg, computeBreedingResponse, computeDeterministicTrajectory, simulateDriftAndSelection } from './labs.js';
 import { PEDIGREE_PATTERNS, computeBayesianCarrierRisk, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction, CODON_64 } from './labs_extra.js';
-import { STATIC_QUIZ_BANK, buildDynamicQuizItem } from './quiz_bank.js';
+import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint } from './quiz_bank.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
 import { initTranscriptionController } from './transcription_studio.js';
 import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCodonWheel, renderAtlasCrisprSvg, renderAtlasMendelSvg, renderAtlasPopgenSvg, renderAtlasCytogenSvg, renderAtlasPedigreeSvg, renderCentralDogmaVisual } from './visuals_atlas.js';
@@ -165,6 +165,35 @@ function applyTheme(isDark) {
   if (icon) icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
   if (label) label.textContent = isDark ? 'Claro' : 'Escuro';
   setPref('proteinSynthesis.theme', isDark ? 'dark' : 'light');
+}
+
+function applyProjectorMode(enabled) {
+  document.body.classList.toggle('projector-mode', enabled);
+  const btn = $('beta-projector-btn');
+  if (btn) btn.setAttribute('aria-pressed', String(enabled));
+  setPref('proteinSynthesis.projectorMode', enabled ? '1' : '0');
+}
+
+const missionsDone = new Set(safeJsonParse(getPref('proteinSynthesis.missionsDone', '[]'), []));
+
+function syncMissionsUI() {
+  const list = $('wb-missions-list');
+  const badge = $('wb-missions-badge');
+  if (badge) badge.textContent = `${missionsDone.size} / 4`;
+  if (!list) return;
+  list.querySelectorAll('li[data-mission]').forEach((li) => {
+    const done = missionsDone.has(li.dataset.mission);
+    li.classList.toggle('is-done', done);
+    const chk = li.querySelector('.m-check');
+    if (chk) chk.textContent = done ? '✓' : '○';
+  });
+}
+
+function markMissionDone(id) {
+  if (!id || missionsDone.has(id)) return;
+  missionsDone.add(id);
+  setPref('proteinSynthesis.missionsDone', JSON.stringify([...missionsDone]));
+  syncMissionsUI();
 }
 
 function makeBaseShape(base, posClass, isMut = false) {
@@ -651,6 +680,11 @@ async function refreshWorkbench() {
   badge.textContent = hgvs ? `${mut.label} · ${hgvs}` : mut.label;
   badge.classList.toggle('is-mut', mut.isMut);
 
+  // Verificação automática das Missões Práticas da Bancada
+  if (state.activeRef?.id === 'sickle' && cur.dna === state.activeRef.wildDna) markMissionDone('hbs_cure');
+  if (mut.label.includes('Silenciosa')) markMissionDone('silent_mut');
+  if (mut.label.includes('Nonsense')) markMissionDone('nonsense_mut');
+
   const pGrid = $('wb-protein-grid');
   pGrid.textContent = '';
   const seqTrackWidth = cur.dna.length > 0 ? computePrefixPx(cur.dna.length - 1, cur.dna.length, orfMeta) + NT_COL_W : 0;
@@ -905,42 +939,106 @@ async function renderNotebook() {
 }
 
 function generateDocenteList() {
-  const count = Math.max(1, Math.min(10, Number($('docente-count').value) || 3));
+  const count = Math.max(1, Math.min(10, Number($('docente-count').value) || 4));
   const axis = $('docente-axis')?.value || 'mixed';
+  const version = $('docente-version')?.value || 'professor';
+  const isStudent = version === 'student';
+  const school = ($('docente-school')?.value || '').trim();
+  const teacher = ($('docente-teacher')?.value || '').trim();
+  const turma = ($('docente-class')?.value || '').trim();
+  if ($('docente-version-badge')) {
+    $('docente-version-badge').textContent = isStudent ? 'Versão Aluno' : 'Versão Professor';
+  }
   const preview = $('docente-preview');
   preview.textContent = '';
+
+  const examHead = document.createElement('div');
+  examHead.className = 'docente-exam-head';
+  const headParts = [
+    school ? `<strong>Instituição:</strong> ${school}` : '<strong>Instituição:</strong> ____________________________',
+    teacher ? `<strong>Professor(a):</strong> ${teacher}` : '<strong>Professor(a):</strong> ______________________',
+    turma ? `<strong>Turma:</strong> ${turma}` : '<strong>Turma:</strong> ____________'
+  ];
+  examHead.innerHTML = `${headParts.join(' &nbsp;·&nbsp; ')}<br><strong>Aluno(a):</strong> ________________________________________ &nbsp;·&nbsp; <strong>Data:</strong> ____/____/______ &nbsp;·&nbsp; <strong>Nota:</strong> ______`;
+  preview.appendChild(examHead);
+
   const title = document.createElement('h3');
   title.textContent = `Lista de Exercícios A4 — Genética & Biologia Molecular (${count} questões · BNCC EM13CNT201 / EM13CNT205)`;
   preview.appendChild(title);
 
+  const pickRand = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const ol = document.createElement('ol');
   const keyOl = document.createElement('ol');
-  const axisCycle = axis === 'mixed' ? ['molecular', 'mendel', 'popgen', 'pedigree'] : [axis];
+  const axisCycle = axis === 'mixed'
+    ? ['molecular', 'mendel', 'popgen', 'pedigree', 'karyotype', 'crispr']
+    : [axis];
+
   for (let i = 0; i < count; i++) {
     const kind = axisCycle[i % axisCycle.length];
     const li = document.createElement('li');
     const kLi = document.createElement('li');
     kLi.className = 'mono';
     if (kind === 'mendel') {
-      const pairs = [['Aa', 'Aa', '3:1 (75% dom. : 25% rec.)'], ['Aa', 'aa', '1:1 (50% dom. : 50% rec.)'], ['AaBb', 'AaBb', '9:3:3:1 (segregação independente)']];
-      const pick = pairs[i % pairs.length];
-      li.textContent = `[BNCC EM13CNT205 · Mendel] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ${pick[0]} × ${pick[1]} com dominância completa.`;
-      kLi.textContent = `Cruzamento ${pick[0]} × ${pick[1]} → Fenótipos: ${pick[2]}`;
-    } else if (kind === 'popgen') {
-      const qVals = [0.2, 0.3, 0.4];
-      const q = qVals[i % qVals.length];
-      const p = Number((1 - q).toFixed(2));
-      li.textContent = `[BNCC EM13CNT205 · Hardy-Weinberg] Em uma população em equilíbrio com q = ${q}, calcule p, p², 2pq (portadores) e q² em 1.000 indivíduos.`;
-      kLi.textContent = `p=${p}, q=${q} → AA=${Math.round(p * p * 1000)}, Aa=${Math.round(2 * p * q * 1000)}, aa=${Math.round(q * q * 1000)}`;
-    } else if (kind === 'pedigree') {
-      const pats = [
-        ['Autossômica Recessiva (AR)', 'Pais normais portadores (Aa × Aa) têm 25% de risco de filho afetado (aa); irmão normal tem 2/3 (66,7%) de chance de ser portador.'],
-        ['Ligada ao X Recessiva (XR)', 'Mãe portadora (XᴬXᵃ) × pai normal (XᴬY): 50% dos filhos homens afetados e 50% das filhas portadoras.'],
-        ['Herança Mitocondrial (MT)', 'Mãe afetada transmite a variante de mtDNA para 100% da prole; pai afetado transmite para 0%.']
+      const pairs = [
+        ['Aa', 'Aa', 'dominância completa', '3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa'],
+        ['Aa', 'aa', 'dominância completa (cruzamento-teste)', '1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa'],
+        ['AaBb', 'AaBb', 'segregação independente', '9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)'],
+        ['Iᴬi', 'Iᴮi', 'codominância (Sistema ABO)', '25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)'],
+        ['BbEe', 'BbEe', 'epistasia recessiva (Labrador)', '9 Preto (B_E_) : 3 Chocolate (bbE_) : 4 Dourado (__ee)']
       ];
-      const pick = pats[i % pats.length];
-      li.textContent = `[BNCC EM13CNT201 · Heredogramas] Explique os critérios diagnósticos e o risco de recorrência do padrão de herança ${pick[0]}.`;
-      kLi.textContent = `${pick[0]}: ${pick[1]}`;
+      const pick = pickRand(pairs);
+      li.textContent = `[BNCC EM13CNT205 · Mendel] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ${pick[0]} × ${pick[1]} (${pick[2]}).`;
+      kLi.textContent = `Cruzamento ${pick[0]} × ${pick[1]} → ${pick[3]}`;
+    } else if (kind === 'popgen') {
+      const q = pickRand([0.1, 0.2, 0.25, 0.3, 0.4]);
+      const p = Number((1 - q).toFixed(2));
+      const N = pickRand([500, 1000, 2000]);
+      li.textContent = `[BNCC EM13CNT205 · Hardy-Weinberg] Em uma população em equilíbrio com q = ${q}, calcule p, p², 2pq (portadores) e q² em ${N.toLocaleString('pt-BR')} indivíduos.`;
+      kLi.textContent = `p=${p}, q=${q} → AA=${Math.round(p * p * N)}, Aa=${Math.round(2 * p * q * N)}, aa=${Math.round(q * q * N)}`;
+    } else if (kind === 'pedigree') {
+      const patKey = pickRand(['AR', 'AD', 'XR', 'MT']);
+      const pat = PEDIGREE_PATTERNS[patKey];
+      const pTxt = document.createElement('div');
+      pTxt.textContent = '[BNCC EM13CNT201 · Heredogramas] Analise o heredograma abaixo, identifique o padrão de herança mais provável e justifique com critérios genealógicos:';
+      const svgWrap = document.createElement('div');
+      svgWrap.className = 'docente-svg-embed';
+      svgWrap.appendChild(renderPedigreeSvg(patKey, { showGenotypes: false, showCarriers: true }));
+      li.append(pTxt, svgWrap);
+      kLi.textContent = `${pat.name}: ${pat.desc}`;
+    } else if (kind === 'karyotype') {
+      const kKey = pickRand(['down', 'edwards', 'patau', 'turner', 'klinefelter', 'cri_du_chat', 'philadelphia']);
+      const cond = KARYOTYPE_CONDITIONS[kKey];
+      const pTxt = document.createElement('div');
+      pTxt.textContent = `[BNCC EM13CNT201 · Citogenética] A partir dos cromossomos destacados e da fórmula ISCN "${cond.iscn}", identifique a condição clínica e explique o mecanismo cromossômico envolvido:`;
+      const svgWrap = document.createElement('div');
+      svgWrap.className = 'docente-svg-embed quiz-karyo-preview';
+      [5, 13, 18, 21].forEach((pairNum) => {
+        const grp = DENVER_GROUPS.find(g => g.pairs.includes(pairNum));
+        const cnt = cond.extra === pairNum ? 3 : 2;
+        const isDel = cond.delPair === pairNum;
+        const box = document.createElement('div');
+        box.className = 'karyo-pair';
+        const ch = document.createElement('div');
+        ch.className = 'karyo-chroms';
+        for (let c = 0; c < cnt; c++) {
+          ch.appendChild(renderChromosomeSvg({ h: Math.round(grp.h * 0.78), pRatio: grp.pRatio, isAnomaly: cnt === 3 || (isDel && c === 1), isDeletedP: isDel && c === 1 }));
+        }
+        const lbl = document.createElement('span');
+        lbl.className = 'mono';
+        lbl.textContent = `Par ${pairNum}`;
+        box.append(ch, lbl);
+        svgWrap.appendChild(box);
+      });
+      li.append(pTxt, svgWrap);
+      kLi.textContent = `${cond.name} (${cond.iscn}): ${cond.desc}`;
+    } else if (kind === 'crispr') {
+      const isCas12a = Math.random() < 0.4;
+      li.textContent = isCas12a
+        ? '[BNCC EM13CNT304 · CRISPR] Compare as nucleases SpCas9 e LbCas12a quanto ao motivo PAM, extremidades do corte (cego vs. 5\'-overhang) e indique quando escolher NHEJ ou HDR.'
+        : '[BNCC EM13CNT304 · CRISPR] Em um protocolo de edição gênica com SpCas9 (PAM 5\'-NGG-3\'), explique a função do sgRNA (região Seed) e por que mutações silenciosas no PAM evitam reclivagem após HDR.';
+      kLi.textContent = isCas12a
+        ? 'SpCas9: PAM 5\'-NGG-3\', DSB cego (-3 pb); LbCas12a: PAM 5\'-TTTV-3\', corte escalonado 5\'-overhang. NHEJ → knockout (indels); HDR → edição precisa c/ molde.'
+        : 'Seed (8–10 nt proximais ao PAM) controla especificidade do R-loop; mutar silenciosamente o PAM no molde HDR impede nova clivagem pela Cas9 sem alterar o aminoácido.';
     } else {
       const dna = generateRandomCodingDna(5);
       const sol = analyzeLocal(dna);
@@ -948,12 +1046,25 @@ function generateDocenteList() {
       li.textContent = `[BNCC EM13CNT201 · Molecular] Transcreva (5'→3') e traduza (N→C) a fita molde de DNA (3'→5'): ${dna}`;
       kLi.textContent = `DNA 3'-${dna}-5' → RNAm 5'-${sol.mrna}-3' → Proteína: ${aaStr} (${sol.biochemistry.lengthAa} aa · GC ${sol.gcPercent}%)`;
     }
+    if (isStudent) {
+      const lines = document.createElement('div');
+      lines.className = 'docente-answer-lines';
+      lines.innerHTML = '<span></span><span></span>';
+      li.appendChild(lines);
+    }
     ol.appendChild(li);
     keyOl.appendChild(kLi);
   }
-  const keyTitle = document.createElement('h4');
-  keyTitle.textContent = 'Gabarito Docente Completo';
-  preview.append(ol, keyTitle, keyOl);
+  preview.appendChild(ol);
+
+  if (!isStudent) {
+    const keyWrap = document.createElement('div');
+    keyWrap.className = 'docente-answer-key';
+    const keyTitle = document.createElement('h4');
+    keyTitle.textContent = 'Gabarito Docente Completo (Página Separada na Impressão A4)';
+    keyWrap.append(keyTitle, keyOl);
+    preview.appendChild(keyWrap);
+  }
 }
 
 function exportMarkdownReport() {
@@ -994,6 +1105,8 @@ function exportMarkdownReport() {
 
 async function init() {
   applyTheme(getPref('proteinSynthesis.theme', 'light') === 'dark');
+  applyProjectorMode(getPref('proteinSynthesis.projectorMode', '0') === '1');
+  syncMissionsUI();
   setLayer(getPref('proteinSynthesis.betaLayer', 'intermediate'));
   setMode(getPref('proteinSynthesis.betaMode', 'workbench'));
 
@@ -1005,6 +1118,9 @@ async function init() {
   });
   $('beta-theme-toggle').addEventListener('click', () => {
     applyTheme(!document.body.classList.contains('dark-theme'));
+  });
+  $('beta-projector-btn')?.addEventListener('click', () => {
+    applyProjectorMode(!document.body.classList.contains('projector-mode'));
   });
   $('beta-to-classic').addEventListener('click', () => setPref('proteinSynthesis.uiMode', 'classic'));
 
@@ -1130,8 +1246,12 @@ async function init() {
   });
   $('wb-share-btn')?.addEventListener('click', async () => {
     const seq = state.currentAnalysis?.dna || $('wb-dna-input').value.trim();
-    if (!seq) return;
-    const url = `${location.origin}${location.pathname}?seq=${encodeURIComponent(seq)}`;
+    const params = new URLSearchParams();
+    params.set('mode', 'workbench');
+    params.set('lab', $('view-workbench')?.dataset.activeLab || 'molecular');
+    params.set('layer', document.body.getAttribute('data-layer') || 'intermediate');
+    if (seq) params.set('seq', seq);
+    const url = `${location.origin}${location.pathname}?${params.toString()}`;
     try { await navigator.clipboard?.writeText(url); } catch { /* fallback */ }
     flashButtonFeedback($('wb-share-btn'), '<i class="fas fa-check" aria-hidden="true"></i> Copiado!');
   });
@@ -1261,6 +1381,18 @@ async function init() {
     }
   });
 
+  $('onb-profile-em')?.addEventListener('click', () => {
+    setLayer('basic');
+    document.querySelector('#wb-ref-list .ref-item')?.click();
+  });
+  $('onb-profile-grad')?.addEventListener('click', () => {
+    setLayer('advanced');
+    $('wb-mission-grad-btn')?.click();
+  });
+  $('onb-profile-prof')?.addEventListener('click', () => {
+    setLayer('intermediate');
+    setMode('evaluation');
+  });
   $('wb-go-atlas-btn')?.addEventListener('click', () => setMode('atlas'));
   $('wb-load-hbs-btn')?.addEventListener('click', () => {
     document.querySelector('#wb-ref-list .ref-item')?.click();
@@ -1337,6 +1469,8 @@ async function init() {
 
   // Avaliação & Docente (opções dinâmicas renderizadas por renderQuiz)
   $('docente-generate-btn').addEventListener('click', generateDocenteList);
+  $('docente-version')?.addEventListener('change', generateDocenteList);
+  ['docente-school', 'docente-teacher', 'docente-class'].forEach(id => $(id)?.addEventListener('input', generateDocenteList));
   $('docente-print-btn').addEventListener('click', () => window.print());
   $('docente-export-md').addEventListener('click', exportMarkdownReport);
 
@@ -1494,6 +1628,7 @@ async function init() {
       pushUndoSnapshot($('wb-dna-input').value);
       $('wb-dna-input').value = lastCrisprEdited;
       lastObservedDna = lastCrisprEdited;
+      markMissionDone('crispr_edit');
       document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
       refreshWorkbench();
     });
@@ -2384,7 +2519,9 @@ async function init() {
   });
 
   const CAT_LABELS = {
+    enem: 'Estilo ENEM',
     molecular: 'Genética Molecular',
+    crispr: 'CRISPR & Biotecnologia',
     mendel: 'Genética Mendeliana',
     pedigree: 'Heredogramas',
     popgen: 'Genética Populacional',
@@ -2401,11 +2538,29 @@ async function init() {
     return out;
   };
 
+  let mistakesQueue = safeJsonParse(getPref('proteinSynthesis.quizMistakes', '[]'), []);
+  let reviewMistakesMode = false;
+  let currentQuizItem = null;
+
+  const syncMistakesButton = () => {
+    const btn = $('quiz-review-mistakes-btn');
+    if (!btn) return;
+    btn.hidden = mistakesQueue.length === 0 && !reviewMistakesMode;
+    btn.classList.toggle('active', reviewMistakesMode);
+    btn.innerHTML = reviewMistakesMode
+      ? `<i class="fas fa-times" aria-hidden="true"></i> Sair da Revisão (${mistakesQueue.length})`
+      : `<i class="fas fa-redo" aria-hidden="true"></i> Revisar Erros (${mistakesQueue.length})`;
+  };
+  syncMistakesButton();
+
   let staticDeck = [];
   const rebuildStaticDeck = () => {
     const cat = $('beta-quiz-cat')?.value || 'all';
     const diff = $('beta-quiz-diff')?.value || 'all';
-    const filtered = STATIC_QUIZ_BANK.filter(q => (cat === 'all' || q.cat === cat) && (diff === 'all' || q.diff === diff));
+    const filtered = STATIC_QUIZ_BANK.filter(q =>
+      (cat === 'all' || (cat === 'enem' ? Boolean(q.enem) : q.cat === cat)) &&
+      (diff === 'all' || q.diff === diff)
+    );
     staticDeck = shuffleList(filtered);
   };
   rebuildStaticDeck();
@@ -2419,28 +2574,57 @@ async function init() {
       $('quiz-lives-badge').textContent = '♥'.repeat(Math.max(0, quizLives)) || 'Fim de Jogo';
     }
 
-    const useDynamic = (quizIdx % 4 === 3 || !staticDeck.length);
     let item;
-    if (useDynamic) {
-      item = buildDynamicQuizItem(cat, diff);
-    } else {
-      const raw = staticDeck[quizIdx % staticDeck.length];
-      const opts = shuffleList([raw.correct, ...raw.distractors]);
+    if (reviewMistakesMode && mistakesQueue.length > 0) {
+      const saved = mistakesQueue[quizIdx % mistakesQueue.length];
+      const opts = shuffleList([saved.correct, ...saved.distractors]);
       item = {
-        cat: raw.cat,
-        diff: raw.diff,
+        cat: saved.cat,
+        diff: saved.diff,
         isDynamic: false,
-        q: raw.q,
+        isReview: true,
+        q: saved.q,
         opts,
-        ans: opts.indexOf(raw.correct),
-        exp: raw.exp
+        ans: opts.indexOf(saved.correct),
+        hint: saved.hint || '',
+        exp: saved.exp || ''
       };
+    } else {
+      if (reviewMistakesMode && !mistakesQueue.length) {
+        reviewMistakesMode = false;
+        syncMistakesButton();
+      }
+      const useDynamic = cat !== 'enem' && (quizIdx % 4 === 3 || !staticDeck.length);
+      if (useDynamic) {
+        item = buildDynamicQuizItem(cat, diff);
+      } else {
+        const raw = staticDeck[quizIdx % staticDeck.length];
+        const opts = shuffleList([raw.correct, ...raw.distractors]);
+        item = {
+          cat: raw.cat,
+          diff: raw.diff,
+          isDynamic: false,
+          q: raw.q,
+          opts,
+          ans: opts.indexOf(raw.correct),
+          hint: raw.hint || '',
+          exp: raw.exp
+        };
+      }
     }
     if (!item) return;
+    currentQuizItem = item;
+    if ($('eval-hint')) {
+      $('eval-hint').hidden = true;
+      $('eval-hint').textContent = '';
+    }
 
     if ($('quiz-meta-badge')) {
       const poolLen = staticDeck.length || STATIC_QUIZ_BANK.length;
-      $('quiz-meta-badge').textContent = `${CAT_LABELS[item.cat] || item.cat} · ${DIFF_LABELS[item.diff] || 'Média'} · ${item.isDynamic ? 'Gerada ao vivo' : `Banco (${poolLen})`}`;
+      const srcTag = item.isReview
+        ? `Caderno de Erros (${mistakesQueue.length})`
+        : (item.isDynamic ? 'Gerada ao vivo' : `Banco (${poolLen})`);
+      $('quiz-meta-badge').textContent = `${CAT_LABELS[item.cat] || item.cat} · ${DIFF_LABELS[item.diff] || 'Média'} · ${srcTag}`;
     }
 
     const visHost = $('eval-visual-host');
@@ -2474,6 +2658,13 @@ async function init() {
           quizScore++;
           quizStreak++;
           axisStats[item.cat].ok++;
+          // Remove do Caderno de Erros se foi acertada!
+          const mIdx = mistakesQueue.findIndex(m => m.q === item.q);
+          if (mIdx >= 0) {
+            mistakesQueue.splice(mIdx, 1);
+            setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakesQueue));
+            syncMistakesButton();
+          }
           if (quizScore > bestScore) {
             bestScore = quizScore;
             setPref('proteinSynthesis.betaQuizBest', String(bestScore));
@@ -2481,6 +2672,20 @@ async function init() {
           }
         } else {
           quizStreak = 0;
+          if (!mistakesQueue.some(m => m.q === item.q)) {
+            mistakesQueue.push({
+              cat: item.cat,
+              diff: item.diff,
+              q: item.q,
+              correct: item.opts[item.ans],
+              distractors: item.opts.filter((_o, idx2) => idx2 !== item.ans),
+              hint: item.hint || '',
+              exp: item.exp || ''
+            });
+            if (mistakesQueue.length > 30) mistakesQueue.shift();
+            setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakesQueue));
+            syncMistakesButton();
+          }
           if (mode === 'survival') {
             quizLives--;
             if ($('quiz-lives-badge')) $('quiz-lives-badge').textContent = '♥'.repeat(Math.max(0, quizLives)) || 'Fim de Jogo';
@@ -2556,6 +2761,18 @@ async function init() {
   $('quiz-preset-em')?.addEventListener('click', () => applyQuizPreset('basic', 'facil', 'quiz-preset-em'));
   $('quiz-preset-grad')?.addEventListener('click', () => applyQuizPreset('intermediate', 'medio', 'quiz-preset-grad'));
   $('quiz-preset-pos')?.addEventListener('click', () => applyQuizPreset('advanced', 'dificil', 'quiz-preset-pos'));
+  $('beta-quiz-hint-btn')?.addEventListener('click', () => {
+    const hBox = $('eval-hint');
+    if (!hBox || !currentQuizItem) return;
+    hBox.textContent = `💡 ${getQuizHint(currentQuizItem)}`;
+    hBox.hidden = false;
+  });
+  $('quiz-review-mistakes-btn')?.addEventListener('click', () => {
+    reviewMistakesMode = !reviewMistakesMode;
+    quizIdx = 0;
+    syncMistakesButton();
+    renderQuiz();
+  });
   $('beta-quiz-next')?.addEventListener('click', () => {
     if ($('beta-quiz-mode')?.value === 'survival' && quizLives <= 0) {
       resetQuizCounters();
@@ -2673,11 +2890,37 @@ async function init() {
     }
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') {
+      e.preventDefault();
+      applyProjectorMode(!document.body.classList.contains('projector-mode'));
+      return;
+    }
     if (!$('view-evaluation')?.hidden && ['1', '2', '3', '4'].includes(e.key)) {
       const opt = $('eval-options')?.querySelectorAll('.eval-opt-btn')[Number(e.key) - 1];
       opt?.click();
     }
   });
+
+  // Deep-Links completos (?mode=&lab=&layer=&ch=&blind=1)
+  const dl = new URLSearchParams(window.location.search);
+  const dlLayer = dl.get('layer');
+  if (['basic', 'intermediate', 'advanced'].includes(dlLayer)) setLayer(dlLayer);
+  const dlMode = dl.get('mode');
+  if (['atlas', 'workbench', 'evaluation'].includes(dlMode)) setMode(dlMode);
+  const dlCh = dl.get('ch');
+  if (dlCh && ATLAS_CHAPTER_META[dlCh]) {
+    if (!dlMode) setMode('atlas');
+    selectAtlasChapter(dlCh);
+  }
+  const dlLab = dl.get('lab');
+  if (dlLab && ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype'].includes(dlLab)) {
+    if (!dlMode) setMode('workbench');
+    document.querySelector(`#beta-lab-switcher [data-lab="${dlLab}"]`)?.click();
+  }
+  if (dl.get('blind') === '1' && $('pedigree-blind-mode')) {
+    $('pedigree-blind-mode').checked = true;
+    $('pedigree-blind-mode').dispatchEvent(new Event('change'));
+  }
 
   onLayerChangeCb = () => {
     refreshWorkbench();

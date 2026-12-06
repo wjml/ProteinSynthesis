@@ -13,7 +13,7 @@ export const ATLAS_CHAPTER_META = {
   rna: { num: 3, tag: 'Cap. 3 · RNA', cat: 'molecular', hint: 'Anote: qual a diferença prática entre excisar íntrons e pular um éxon (splicing alternativo)?' },
   codons: { num: 4, tag: 'Cap. 4 · Códons', cat: 'molecular', hint: 'Anote: quantos códons diferentes levam ao mesmo aminoácido e por que isso protege contra mutações?' },
   diseases: { num: 5, tag: 'Cap. 5 · Patologias', cat: 'molecular', hint: 'Anote: compare como 1 troca de base (HbS), 1 parada (Talassemia) e 1 deleção (ΔF508) afetam a proteína.' },
-  crispr: { num: 6, tag: 'Cap. 6 · CRISPR', cat: 'molecular', hint: 'Anote: quando um laboratório prefere reparo por NHEJ em vez de HDR?' },
+  crispr: { num: 6, tag: 'Cap. 6 · CRISPR', cat: 'crispr', hint: 'Anote: quando um laboratório prefere reparo por NHEJ em vez de HDR?' },
   mendel: { num: 7, tag: 'Cap. 7 · Mendel', cat: 'mendel', hint: 'Anote: qual a diferença entre dominância (mesmo gene) e epistasia (genes diferentes)?' },
   popgen: { num: 8, tag: 'Cap. 8 · Populações', cat: 'popgen', hint: 'Anote: em que valor de p os heterozigotos (2pq) atingem 50% e por que alelos raros se escondem em Aa?' },
   cytogen: { num: 9, tag: 'Cap. 9 · Citogenética', cat: 'karyotype', hint: 'Anote: por que erro na Meiose I afeta 100% dos gametas, enquanto na Meiose II afeta apenas 50%?' }
@@ -104,6 +104,106 @@ export function renderChapterGlossary(ch) {
     defHost.innerHTML = `<strong>${items[0].term}:</strong> ${items[0].def}`;
   }
 
+  // Modo Flashcards automático (revisão ativa dos termos do glossário do capítulo ou de todo o Atlas)
+  const fcToggle = document.getElementById('atlas-flashcard-toggle');
+  const fcStage = document.getElementById('atlas-flashcard-stage');
+  if (fcToggle && fcStage) {
+    fcStage.hidden = true;
+    fcToggle.setAttribute('aria-pressed', 'false');
+    fcToggle.classList.remove('active');
+    if (chipsHost) chipsHost.hidden = false;
+
+    const allItems = Object.entries(ATLAS_GLOSSARY).flatMap(([k, list]) =>
+      list.map((it) => ({ ...it, tag: ATLAS_CHAPTER_META[k]?.tag || k }))
+    );
+    let scope = 'chapter';
+    let idx = 0;
+    let flipped = false;
+    const mastered = new Set();
+
+    const getDeck = () => (scope === 'all' ? allItems : items.map((it) => ({ ...it, tag: ATLAS_CHAPTER_META[ch]?.tag || ch })));
+
+    const renderFlashcard = () => {
+      const deck = getDeck();
+      if (!deck.length) return;
+      const cur = deck[idx % deck.length];
+      fcStage.textContent = '';
+
+      const top = document.createElement('div');
+      top.className = 'wb-section-head';
+      top.style.marginBottom = '8px';
+      const meta = document.createElement('span');
+      meta.className = 'orf-frame-badge mono';
+      meta.textContent = `Card ${(idx % deck.length) + 1}/${deck.length} · ${cur.tag} · Dominados: ${mastered.size}`;
+      const scopeBtn = document.createElement('button');
+      scopeBtn.type = 'button';
+      scopeBtn.className = 'beta-btn-mini';
+      scopeBtn.textContent = scope === 'chapter' ? `Ver todos os ${allItems.length} termos` : 'Apenas este capítulo';
+      scopeBtn.addEventListener('click', () => {
+        scope = scope === 'chapter' ? 'all' : 'chapter';
+        idx = 0;
+        flipped = false;
+        renderFlashcard();
+      });
+      top.append(meta, scopeBtn);
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `atlas-flashcard${flipped ? ' is-flipped' : ''}`;
+      card.setAttribute('aria-label', flipped ? 'Definição do flashcard — clique para virar' : 'Termo do flashcard — clique para ver a definição');
+      const sideTag = document.createElement('span');
+      sideTag.className = 'fc-side-tag mono';
+      sideTag.textContent = flipped ? 'DEFINIÇÃO (clique para voltar)' : 'TERMO (clique para revelar)';
+      const body = document.createElement('div');
+      body.className = flipped ? 'fc-def' : 'fc-term';
+      body.textContent = flipped ? cur.def : cur.term;
+      card.append(sideTag, body);
+      card.addEventListener('click', () => {
+        flipped = !flipped;
+        renderFlashcard();
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'wb-compare-group';
+      actions.style.marginTop = '8px';
+      const againBtn = document.createElement('button');
+      againBtn.type = 'button';
+      againBtn.className = 'beta-btn-mini';
+      againBtn.textContent = '↺ Rever depois';
+      againBtn.addEventListener('click', () => {
+        idx = (idx + 1) % deck.length;
+        flipped = false;
+        renderFlashcard();
+      });
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'beta-btn-mini active';
+      okBtn.textContent = '✓ Dominei';
+      okBtn.addEventListener('click', () => {
+        mastered.add(cur.term);
+        idx = (idx + 1) % deck.length;
+        flipped = false;
+        renderFlashcard();
+      });
+      actions.append(againBtn, okBtn);
+      fcStage.append(top, card, actions);
+    };
+
+    fcToggle.onclick = () => {
+      const opening = fcStage.hidden;
+      fcStage.hidden = !opening;
+      fcToggle.classList.toggle('active', opening);
+      fcToggle.setAttribute('aria-pressed', String(opening));
+      if (chipsHost) chipsHost.hidden = opening;
+      if (defHost) defHost.hidden = opening;
+      if (opening) {
+        idx = 0;
+        flipped = false;
+        renderFlashcard();
+      }
+    };
+  }
+
   // Tooltips clicáveis inline nos parágrafos do capítulo para termos do glossário (idempotente)
   const chapterEl = document.getElementById(`atlas-ch-${ch}`);
   if (chapterEl && !chapterEl.dataset.glossaryLinked) {
@@ -174,6 +274,12 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
     if (curCh === 'dogma') {
       const dogPool = pool.filter(q => /dogma|replicação|transcrição|tradução|ribossomo|polimerase/i.test(q.q));
       if (dogPool.length) pool = dogPool;
+    } else if (curCh === 'dna') {
+      const dnaPool = pool.filter(q => /DNA|Chargaff|antiparalel|hidrogênio|purin|pirimidin|desoxirribose|replicação|Okazaki|helicase|complementar/i.test(q.q));
+      if (dnaPool.length) pool = dnaPool;
+    } else if (curCh === 'crispr') {
+      const crPool = STATIC_QUIZ_BANK.filter(q => q.cat === 'crispr' || /\b(CRISPR|Cas9|Cas12a|PAM|NHEJ|HDR)\b/i.test(q.q));
+      if (crPool.length) pool = crPool;
     } else if (curCh === 'cytogen') {
       pool = STATIC_QUIZ_BANK.filter(q => q.cat === 'karyotype' || q.cat === 'pedigree');
     } else if (curCh === 'diseases') {

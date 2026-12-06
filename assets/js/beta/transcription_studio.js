@@ -154,69 +154,92 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
 
   const describeStep = (step, m) => {
     const ph = m.phases;
+    const isBasic = document.body?.getAttribute('data-layer') === 'basic';
     if (step === ph.promoter) {
       return {
-        badge: 'Promotor (Complexo Fechado)',
-        text: tx.org === 'euk'
-          ? 'TFIID/TBP reconhece a TATA Box (-30) e posiciona a RNA Pol II + TFIIH sobre o sítio +1; a dupla-hélice B-DNA ainda está intacta.'
-          : 'A subunidade σ⁷⁰ reconhece os boxes -35 (TTGACA) e -10 (TATAAT / Pribnow), ancorando a RNA Polimerase no sítio +1.'
+        badge: isBasic ? 'Início (Promotor)' : 'Promotor (Complexo Fechado)',
+        text: isBasic
+          ? 'A enzima RNA Polimerase encaixa no início do gene (promotor), preparando-se para abrir o DNA e copiar a receita.'
+          : (tx.org === 'euk'
+            ? 'TFIID/TBP reconhece a TATA Box (-30) e posiciona a RNA Pol II + TFIIH sobre o sítio +1; a dupla-hélice B-DNA ainda está intacta.'
+            : 'A subunidade σ⁷⁰ reconhece os boxes -35 (TTGACA) e -10 (TATAAT / Pribnow), ancorando a RNA Polimerase no sítio +1.')
       };
     }
     if (tx.org === 'euk' && step === ph.cap5) {
       return {
-        badge: "Elongação + Cap 5' (Co-transcricional)",
-        text: "Enquanto a RNA Pol II ainda alonga o transcrito, a enzima capeadora adiciona o Cap 5' (7-metilguanosina em ligação 5'–5') à ponta emergente para protegê-la e recrutar o ribossomo 40S."
+        badge: isBasic ? "Proteção Cap 5'" : "Elongação + Cap 5' (Co-transcricional)",
+        text: isBasic
+          ? "Um 'capacete' protetor (Cap 5') é colocado na ponta inicial do RNA para protegê-lo até chegar ao ribossomo."
+          : "Enquanto a RNA Pol II ainda alonga o transcrito, a enzima capeadora adiciona o Cap 5' (7-metilguanosina em ligação 5'–5') à ponta emergente para protegê-la e recrutar o ribossomo 40S."
       };
     }
     if (step >= ph.elongStart && step <= ph.elongEnd) {
       const pct = Math.round((step / m.txSteps) * 100);
       const ntDone = Math.min(m.rawRna.length, Math.max(1, Math.round((step / m.txSteps) * m.rawRna.length)));
       return {
-        badge: `Elongação (${pct}%)`,
-        text: tx.org === 'euk'
-          ? `TFIIH fosforila a cauda CTD; RNA Pol II desliza 3'→5' no molde abrindo bolha (~12 pb), mantendo híbrido RNA:DNA (~8 pb) com entrada de rNTP→PPi (${ntDone}/${m.rawRna.length} nt) e re-enrolando o DNA atrás.`
-          : `Fator σ⁷⁰ dissocia-se após o escape do promotor; RNA Pol polimeriza rNTP→PPi (5'→3': ${ntDone}/${m.rawRna.length} nt) mantendo híbrido RNA:DNA dentro da bolha e re-enrolando o DNA atrás.`
+        badge: isBasic ? `Copiando RNA (${pct}%)` : `Elongação (${pct}%)`,
+        text: isBasic
+          ? `A RNA Polimerase lê a fita molde do DNA e monta a fita simples de RNA mensageiro (${ntDone}/${m.rawRna.length} bases, trocando T por U).`
+          : (tx.org === 'euk'
+            ? `TFIIH fosforila a cauda CTD; RNA Pol II desliza 3'→5' no molde abrindo bolha (~12 pb), mantendo híbrido RNA:DNA (~8 pb) com entrada de rNTP→PPi (${ntDone}/${m.rawRna.length} nt) e re-enrolando o DNA atrás.`
+            : `Fator σ⁷⁰ dissocia-se após o escape do promotor; RNA Pol polimeriza rNTP→PPi (5'→3': ${ntDone}/${m.rawRna.length} nt) mantendo híbrido RNA:DNA dentro da bolha e re-enrolando o DNA atrás.`)
       };
     }
     if (tx.org === 'euk') {
       if (step === ph.spliceInit) {
         return {
-          badge: 'Spliceossomo (GU–A–AG)',
-          text: tx.altSplice
-            ? "Spliceossomo (U1/U2/U4–U6 snRNPs) ancora sobre 5'-GU, ponto de ramificação A e AG-3' — fatores reguladores de Splicing Alternativo marcam o Éxon 2 para Exon Skipping."
-            : "Spliceossomo (U1/U2/U4/U5/U6 snRNPs) reconhece os nucleotídeos conservados 5'-GU, ponto de ramificação A e aceptor AG-3' nas fronteiras íntron-éxon."
+          badge: isBasic ? 'Preparando Splicing' : 'Spliceossomo (GU–A–AG)',
+          text: isBasic
+            ? (tx.altSplice
+              ? 'O Spliceossomo marca os íntrons e também o Éxon 2 para serem removidos (splicing alternativo — gera outra versão da proteína).'
+              : 'O Spliceossomo identifica os íntrons (trechos não usados na receita final) para removê-los.')
+            : (tx.altSplice
+              ? "Spliceossomo (U1/U2/U4–U6 snRNPs) ancora sobre 5'-GU, ponto de ramificação A e AG-3' — fatores reguladores de Splicing Alternativo marcam o Éxon 2 para Exon Skipping."
+              : "Spliceossomo (U1/U2/U4/U5/U6 snRNPs) reconhece os nucleotídeos conservados 5'-GU, ponto de ramificação A e aceptor AG-3' nas fronteiras íntron-éxon.")
         };
       }
       if (step === ph.spliceLariat) {
         return {
-          badge: 'Excisão em Laço (Lariat)',
-          text: tx.altSplice
-            ? "Ataque 2'-OH da Adenina (A) sobre 5'-GU fecha o laço Lariat (2'–5'), excisando Íntrons + Éxon 2 (cassete) enquanto Éxons 1 e 3 se ligam diretamente!"
-            : "Ataque nucleofílico 2'-OH da Adenina (A) fecha o laço Lariat (ligação 2'–5'), excisando Íntrons 1 e 2 e unindo Éxons 1, 2 e 3 sem erro de quadro."
+          badge: isBasic ? 'Corte dos Íntrons (Splicing)' : 'Excisão em Laço (Lariat)',
+          text: isBasic
+            ? (tx.altSplice
+              ? 'Os íntrons e o Éxon 2 são cortados em laço, e os Éxons 1 e 3 são colados juntos formando uma receita alternativa!'
+              : 'Os íntrons são cortados em formato de laço e os éxons (partes úteis) são colados em sequência contínua!')
+            : (tx.altSplice
+              ? "Ataque 2'-OH da Adenina (A) sobre 5'-GU fecha o laço Lariat (2'–5'), excisando Íntrons + Éxon 2 (cassete) enquanto Éxons 1 e 3 se ligam diretamente!"
+              : "Ataque nucleofílico 2'-OH da Adenina (A) fecha o laço Lariat (ligação 2'–5'), excisando Íntrons 1 e 2 e unindo Éxons 1, 2 e 3 sem erro de quadro.")
         };
       }
       if (step === ph.polyA) {
         return {
-          badge: 'Clivagem + Cauda Poli-A',
-          text: "CPSF cliva o pré-RNAm após 5'-AAUAAA-3' e a Poli-A Polimerase (PAP) adiciona esferas de adenina (+AAA...3') garantindo estabilidade e exportação pelo poro nuclear."
+          badge: isBasic ? 'Cauda Poli-A (Proteção)' : 'Clivagem + Cauda Poli-A',
+          text: isBasic
+            ? "Uma longa cauda de Adeninas (Poli-A) é adicionada ao final do RNAm para protegê-lo na viagem do núcleo ao citoplasma."
+            : "CPSF cliva o pré-RNAm após 5'-AAUAAA-3' e a Poli-A Polimerase (PAP) adiciona esferas de adenina (+AAA...3') garantindo estabilidade e exportação pelo poro nuclear."
         };
       }
       return {
-        badge: 'RNAm Maduro (Pronto p/ Tradução)',
-        text: tx.altSplice
-          ? `Maturação concluída (Isoforma Alternativa Éxons 1–3, ${m.matureMrna.length} nt): Cap 5' + Éxons 1+3 + Cauda Poli-A prontos para exportação e Tradução 80S.`
-          : `Maturação concluída (Isoforma Canônica Éxons 1–2–3, ${m.matureMrna.length} nt): Cap 5' + Éxons 1–2–3 + Cauda Poli-A prontos para o Ribossomo 80S.`
+        badge: isBasic ? 'RNAm Maduro (Pronto!)' : 'RNAm Maduro (Pronto p/ Tradução)',
+        text: isBasic
+          ? `Pronto! O RNA mensageiro maduro (${m.matureMrna.length} bases) já pode sair do núcleo e ir para o Ribossomo montar a proteína.`
+          : (tx.altSplice
+            ? `Maturação concluída (Isoforma Alternativa Éxons 1–3, ${m.matureMrna.length} nt): Cap 5' + Éxons 1+3 + Cauda Poli-A prontos para exportação e Tradução 80S.`
+            : `Maturação concluída (Isoforma Canônica Éxons 1–2–3, ${m.matureMrna.length} nt): Cap 5' + Éxons 1–2–3 + Cauda Poli-A prontos para o Ribossomo 80S.`)
       };
     }
     if (step === ph.terminator) {
       return {
-        badge: 'Terminador em Grampo',
-        text: "Região rica em GC dobra-se em grampo (hairpin) estável pausando a RNA Polimerase; o pareamento fraco rU:dA libera o RNAm imediatamente."
+        badge: isBasic ? 'Fim da Transcrição' : 'Terminador em Grampo',
+        text: isBasic
+          ? 'O RNA forma um grampo no final do gene, sinalizando para a RNA Polimerase soltar a nova fita.'
+          : "Região rica em GC dobra-se em grampo (hairpin) estável pausando a RNA Polimerase; o pareamento fraco rU:dA libera o RNAm imediatamente."
       };
     }
     return {
       badge: 'RNAm Procariótico Pronto',
-      text: `Transcrição concluída (${m.matureMrna.length} nt, sem íntrons/splicing): em bactérias, o ribossomo 70S acopla-se imediatamente para traduzir!`
+      text: isBasic
+        ? `Transcrição concluída (${m.matureMrna.length} bases): em bactérias não há íntrons, então o ribossomo já começa a traduzir!`
+        : `Transcrição concluída (${m.matureMrna.length} nt, sem íntrons/splicing): em bactérias, o ribossomo 70S acopla-se imediatamente para traduzir!`
     };
   };
 

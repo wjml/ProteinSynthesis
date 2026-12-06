@@ -946,17 +946,22 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     renderTrnaGameBar();
 
     if (statusEl) {
+      const isBasic = document.body?.getAttribute('data-layer') === 'basic';
       if (customStatus) {
         statusEl.textContent = customStatus;
       } else if (ribo.idx === 0) {
         const m = getModel();
-        statusEl.textContent = `Ribossomo ${m.label} montado no códon de início (${m.startSignal}). Pressione Reproduzir ou Passo +1 (Espaço / →).`;
+        statusEl.textContent = isBasic
+          ? 'Ribossomo pronto no início do RNAm! Ele vai ler 3 letras (códon) por vez para montar a proteína. Clique em Reproduzir ou Passo +1.'
+          : `Ribossomo ${m.label} montado no códon de início (${m.startSignal}). Pressione Reproduzir ou Passo +1 (Espaço / →).`;
       } else if (ribo.idx >= total) {
-        statusEl.textContent = 'Tradução concluída — cadeia polipeptídica liberada e subunidades dissociadas!';
+        statusEl.textContent = isBasic
+          ? 'Tradução concluída! A cadeia de aminoácidos (proteína) está completa e foi liberada.'
+          : 'Tradução concluída — cadeia polipeptídica liberada e subunidades dissociadas!';
       } else if (prev) {
         statusEl.textContent = prev.kind === 'stop'
-          ? `Passo ${ribo.idx}/${total}: códon de parada ${prev.codon} reconhecido.`
-          : `Passo ${ribo.idx}/${total}: ${prev.codon} (${prev.aa.name}) incorporado à cadeia nascente.`;
+          ? `Passo ${ribo.idx}/${total}: códon de parada ${prev.codon} reconhecido — fim da proteína.`
+          : `Passo ${ribo.idx}/${total}: códon ${prev.codon} adicionou ${prev.aa.name} (${prev.aa.abbr}) à cadeia.`;
       }
     }
   };
@@ -1007,13 +1012,20 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     syncScrubberAndHud(stepIndex);
 
     if (statusEl) {
+      const isBasic = document.body?.getAttribute('data-layer') === 'basic';
       if (isInitP) {
-        statusEl.textContent = `Iniciação (${m.label}): ${m.initTrna} (${anti}) acopla diretamente ao códon AUG no Sítio P, deixando o Sítio A livre para o 2º códon.`;
+        statusEl.textContent = isBasic
+          ? `Início: o primeiro tRNA (${anti}) encaixa no códon AUG trazendo Metionina (MET) para começar a proteína.`
+          : `Iniciação (${m.label}): ${m.initTrna} (${anti}) acopla diretamente ao códon AUG no Sítio P, deixando o Sítio A livre para o 2º códon.`;
       } else if (st.kind === 'stop') {
-        statusEl.textContent = `Códon de parada ${st.codon} no Sítio A: ${getReleaseFactorFor(st.codon, ribo.org)} recruta H₂O ao PTC e libera o polipeptídeo.`;
+        statusEl.textContent = isBasic
+          ? `Fim da receita! O códon de parada ${st.codon} não chama nenhum aminoácido e libera a proteína pronta.`
+          : `Códon de parada ${st.codon} no Sítio A: ${getReleaseFactorFor(st.codon, ribo.org)} recruta H₂O ao PTC e libera o polipeptídeo.`;
       } else {
         const w = analyzeWobblePair(st.codon, anti);
-        statusEl.textContent = `${m.efDecode} posiciona tRNA (${anti}) em ${st.codon} (${w.badge}); ribozima ${m.ptcRna} catalisa ligação peptídica para ${st.aa.name} (${st.aa.abbr}) e ${m.efTransloc} transloca 3 nt.`;
+        statusEl.textContent = isBasic
+          ? `O tRNA (anticódon ${anti}) reconhece o códon ${st.codon} e entrega ${st.aa.name} (${st.aa.abbr}), ligando-o à proteína enquanto o ribossomo avança 1 trinca.`
+          : `${m.efDecode} posiciona tRNA (${anti}) em ${st.codon} (${w.badge}); ribozima ${m.ptcRna} catalisa ligação peptídica para ${st.aa.name} (${st.aa.abbr}) e ${m.efTransloc} transloca 3 nt.`;
       }
     }
 
@@ -2847,6 +2859,26 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       scrubberEl.setAttribute('aria-valuetext', `Passo ${pos} de ${limits.maxPos} (${phaseTxt}, ${openShown}/${n} pb)`);
     }
     if (!statusEl) return;
+
+    const isBasicRepl = document.body?.getAttribute('data-layer') === 'basic';
+    if (isBasicRepl) {
+      const openCountB = Math.max(0, Math.min(n, pos - 1));
+      const fragNumB = Math.max(1, Math.ceil(Math.min(openCountB, n) / okLen));
+      if (pos <= 0) {
+        statusEl.textContent = `DNA pronto para duplicar (0/${n} pares abertos): clique em Reproduzir ou Passo +1 para ver a Helicase abrir a dupla-hélice!`;
+      } else if (pos === 1) {
+        statusEl.textContent = `Início da abertura (base 1/${n}): a Helicase começa a abrir o "zíper" do DNA separando as duas fitas originais.`;
+      } else if (pos >= limits.maxPos) {
+        statusEl.textContent = `Pronto! A duplicação terminou (${n}/${n} pares): agora existem 2 moléculas idênticas de DNA, cada uma com 1 fita antiga e 1 fita nova (semiconservativa) ✓`;
+      } else if (pos >= limits.completeOpen || (pos - 1) > n) {
+        statusEl.textContent = `Acabamento final (${n}/${n} pares abertos): a DNA Ligase cola os pedaços da fita tardia para fechar a nova dupla-hélice.`;
+      } else if (openCountB > 0 && (openCountB % okLen === 0 || openCountB === n)) {
+        statusEl.textContent = `Abertas ${openCountB}/${n} bases: a Primase coloca um marcador inicial (primer) para a DNA Polimerase construir o bloco #${fragNumB} da fita em pedaços.`;
+      } else {
+        statusEl.textContent = `Abertas ${openCountB}/${n} bases: a Helicase abre o "zíper" do DNA e a DNA Polimerase monta as fitas novas pareando A com T e C com G.`;
+      }
+      return;
+    }
 
     if (pos <= 0) {
       statusEl.textContent = `${o.label} — Iniciação pré-abertura (0/${n} pb): ${o.initDesc} na origem (ao iniciar a abertura, ${o.topoFull} alivia a torção positiva — Espaço / →).`;

@@ -259,3 +259,19 @@ test('Rodada A: HDR PAM posicional (+/-), Wobble AUA Ile, MT prole paterna, rob(
   // Cariótipo Robertsoniano define fusão [14, 21]
   assert.deepEqual(KARYOTYPE_CONDITIONS.robertsonian.robFusion, [14, 21]);
 });
+
+test('Rodada C: Quiz CRISPR/ENEM, getQuizHint e mapeamento Cap. 6 CRISPR no Atlas', async () => {
+  const { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint } = await import('../../assets/js/beta/quiz_bank.js');
+  const { ATLAS_CHAPTER_META } = await import('../../assets/js/beta/atlas_extras.js');
+
+  const crisprQs = STATIC_QUIZ_BANK.filter(q => q.cat === 'crispr');
+  const enemQs = STATIC_QUIZ_BANK.filter(q => q.enem === true);
+  assert.ok(crisprQs.length >= 6, `Esperava >= 6 questões CRISPR, veio ${crisprQs.length}`);
+  assert.ok(enemQs.length >= 6, `Esperava >= 6 questões ENEM, veio ${enemQs.length}`);
+
+  const dynCrispr = buildDynamicQuizItem('crispr', 'medio');
+  assert.equal(dynCrispr.cat, 'crispr');
+  assert.equal(dynCrispr.opts.length, 4);
+  assert.ok(getQuizHint(dynCrispr).length > 10);
+  assert.equal(ATLAS_CHAPTER_META.crispr.cat, 'crispr');
+});

@@ -204,7 +204,14 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
 
     await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
     await expect(page.locator('#view-evaluation')).toBeVisible();
-    await expect(page.locator('#quiz-meta-badge')).toContainText('Banco (109)');
+    await expect(page.locator('#quiz-meta-badge')).toContainText('Banco (121)');
+    await page.locator('#beta-quiz-hint-btn').click();
+    await expect(page.locator('#eval-hint')).toBeVisible();
+    await page.locator('#docente-version').selectOption('student');
+    await expect(page.locator('#docente-version-badge')).toContainText('Versão Aluno');
+    await expect(page.locator('#docente-preview .docente-answer-key')).toHaveCount(0);
+    await page.locator('#docente-version').selectOption('professor');
+    await expect(page.locator('#docente-preview .docente-answer-key')).toHaveCount(1);
     await page.locator('#beta-quiz-diff').selectOption('dificil');
     await expect(page.locator('#eval-options .eval-opt-btn')).toHaveCount(4);
     await page.locator('#beta-quiz-diff').selectOption('all');

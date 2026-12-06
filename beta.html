@@ -57,6 +57,11 @@
         <kbd class="topbar-kbd mono">Ctrl K</kbd>
       </button>
 
+      <button type="button" class="beta-icon-btn beta-icon-only" id="beta-projector-btn" aria-pressed="false"
+        aria-label="Alternar Modo Projetor (atalho P)" title="Modo Projetor / Lousa Digital (atalho P)">
+        <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>
+      </button>
+
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-theme-toggle" aria-pressed="false"
         aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
         <i class="fas fa-moon" id="beta-theme-icon" aria-hidden="true"></i>
@@ -428,13 +433,17 @@
             </div>
           </div>
 
-          <!-- P2: Glossário Rápido Contextual do Capítulo -->
+          <!-- P2: Glossário Rápido Contextual do Capítulo + Flashcards -->
           <section class="atlas-glossary-box" id="atlas-glossary-box" aria-label="Glossário do capítulo">
-            <div class="atlas-sub-head">
-              <span class="strand-panel-title"><i class="fas fa-spell-check"></i> Glossário Rápido do Capítulo (clique no termo)</span>
+            <div class="wb-section-head" style="margin-bottom:6px;">
+              <span class="strand-panel-title"><i class="fas fa-spell-check" aria-hidden="true"></i> Glossário Rápido do Capítulo (clique no termo)</span>
+              <button type="button" class="beta-btn-mini" id="atlas-flashcard-toggle" aria-pressed="false" title="Estudar termos em formato de Flashcards interativos">
+                <i class="fas fa-layer-group" aria-hidden="true"></i> Modo Flashcard
+              </button>
             </div>
             <div id="atlas-glossary-chips" class="atlas-glossary-chips"></div>
             <div id="atlas-glossary-def" class="atlas-glossary-def" aria-live="polite" hidden></div>
+            <div id="atlas-flashcard-stage" class="atlas-flashcard-stage" hidden></div>
           </section>
 
           <!-- P2: Micro-Questão Formativa do Capítulo -->
@@ -609,16 +618,23 @@
               </div>
 
               <div id="wb-welcome-banner" class="wb-welcome-banner">
-                <div>
-                  <strong>Roteiros Guiados por Nível:</strong>
-                  <span class="muted-text">Escolha uma trilha rápida (Ensino Médio, Graduação ou Pós/Biotec) ou explore o Atlas Vivo.</span>
+                <div class="wb-onboarding-row">
+                  <div>
+                    <strong>Comece pelo seu perfil ou escolha uma trilha rápida:</strong>
+                    <span class="muted-text">Ajusta automaticamente a profundidade científica, os controles e os simuladores.</span>
+                  </div>
+                  <div class="wb-compare-group" role="group" aria-label="Configuração rápida por perfil">
+                    <button type="button" class="beta-btn-mini" id="onb-profile-em"><i class="fas fa-user-graduate" aria-hidden="true"></i> Escola / ENEM</button>
+                    <button type="button" class="beta-btn-mini" id="onb-profile-grad"><i class="fas fa-flask" aria-hidden="true"></i> Graduação / Pós</button>
+                    <button type="button" class="beta-btn-mini" id="onb-profile-prof"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Sou Professor(a)</button>
+                  </div>
                 </div>
                 <div class="wb-compare-group">
-                  <button type="button" class="beta-btn-secondary" id="wb-go-atlas-btn"><i class="fas fa-book-open"></i> Atlas (Dogma Central)</button>
-                  <button type="button" class="beta-btn-secondary" id="wb-welcome-repl-btn"><i class="fas fa-clone"></i> Ver Replicação</button>
-                  <button type="button" class="beta-btn-primary" id="wb-load-hbs-btn"><i class="fas fa-vial"></i> EM: Anemia Falciforme (HbS)</button>
-                  <button type="button" class="beta-btn-secondary" id="wb-mission-grad-btn"><i class="fas fa-microscope"></i> Grad.: Fibrose Cística (ΔF508)</button>
-                  <button type="button" class="beta-btn-secondary" id="wb-mission-pos-btn"><i class="fas fa-cut"></i> Pós: CRISPR HBB (57 nt)</button>
+                  <button type="button" class="beta-btn-secondary" id="wb-go-atlas-btn"><i class="fas fa-book-open" aria-hidden="true"></i> Atlas (Dogma Central)</button>
+                  <button type="button" class="beta-btn-secondary" id="wb-welcome-repl-btn"><i class="fas fa-clone" aria-hidden="true"></i> Ver Replicação</button>
+                  <button type="button" class="beta-btn-primary" id="wb-load-hbs-btn"><i class="fas fa-vial" aria-hidden="true"></i> EM: Anemia Falciforme (HbS)</button>
+                  <button type="button" class="beta-btn-secondary" id="wb-mission-grad-btn"><i class="fas fa-microscope" aria-hidden="true"></i> Grad.: Fibrose Cística (ΔF508)</button>
+                  <button type="button" class="beta-btn-secondary" id="wb-mission-pos-btn"><i class="fas fa-cut" aria-hidden="true"></i> Pós: CRISPR HBB (57 nt)</button>
                 </div>
               </div>
 
@@ -739,6 +755,19 @@
                   </div>
                 </div>
               </div>
+
+              <details class="wb-missions-card" id="wb-missions-card">
+                <summary class="wb-missions-summary">
+                  <span><i class="fas fa-flag-checkered" aria-hidden="true"></i> Missões Práticas da Bancada (verificação automática ao vivo)</span>
+                  <span class="badge mono" id="wb-missions-badge">0 / 4</span>
+                </summary>
+                <ul class="wb-missions-list" id="wb-missions-list">
+                  <li data-mission="hbs_cure"><span class="m-check" aria-hidden="true">○</span> <strong>1. Terapia da HbS:</strong> Carregue Anemia Falciforme e clique na base mutada (pos. 20) do DNA até restaurar <code>GLU</code> (Wild-Type).</li>
+                  <li data-mission="silent_mut"><span class="m-check" aria-hidden="true">○</span> <strong>2. Mutação Silenciosa:</strong> Altere 1 base do DNA preservando exatamente a mesma cadeia de aminoácidos (posição <em>wobble</em>).</li>
+                  <li data-mission="nonsense_mut"><span class="m-check" aria-hidden="true">○</span> <strong>3. Stop Prematuro:</strong> Provoque uma mutação <code>Nonsense</code> encurtando a proteína (códon UAA/UAG/UGA).</li>
+                  <li data-mission="crispr_edit"><span class="m-check" aria-hidden="true">○</span> <strong>4. Edição CRISPR:</strong> Abra o lab CRISPR-Cas9, escolha um sítio PAM e aplique a edição na Bancada.</li>
+                </ul>
+              </details>
             </div>
           </div><!-- /#lab-panel-molecular -->
 
@@ -786,6 +815,15 @@
                   Molecular</button>
                 <button type="button" class="beta-btn-secondary" id="crispr-png-btn" title="Exportar mapa CRISPR em PNG"><i class="fas fa-image" aria-hidden="true"></i> Exportar PNG</button>
               </div>
+              <details class="lab-formulas-box">
+                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (CRISPR-Cas)</summary>
+                <ul>
+                  <li><strong>SpCas9:</strong> PAM <code>5'-NGG-3'</code> a jusante; DSB cego a <code>−3 pb</code> do PAM (domínios HNH + RuvC).</li>
+                  <li><strong>LbCas12a (Cpf1):</strong> PAM <code>5'-TTTV-3'</code> a montante; corte escalonado <code>+18/+23 nt</code> (<em>5'-overhang</em>).</li>
+                  <li><strong>Score heurístico:</strong> ótimo em GC 40–60%, região Seed (8 nt proximais ao PAM) balanceada e ausência de terminador <code>TTTT</code> (Pol III).</li>
+                  <li><em>Referências:</em> Jinek et al. (Science, 2012); Doench et al. (Nat. Biotechnol., 2016); Zetsche et al. (Cell, 2015).</li>
+                </ul>
+              </details>
             </div>
           </div>
 
@@ -944,6 +982,14 @@
                   <div id="tp-out" class="mendel-summary mono"></div>
                 </div>
               </div>
+              <details class="lab-formulas-box">
+                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Mendel &amp; Ligação)</summary>
+                <ul>
+                  <li><strong>Distância de Mapa (cM):</strong> <code>d = r × 100</code>; <strong>Haldane:</strong> <code>m = −50·ln(1 − 2r)</code>; <strong>Kosambi:</strong> <code>m = 25·ln((1 + 2r)/(1 − 2r))</code>.</li>
+                  <li><strong>Interferência (3 Pontos):</strong> <code>c = DCO_obs / (r₁·r₂·N)</code> e <code>I = 1 − c</code>.</li>
+                  <li><em>Referências:</em> Griffiths et al., <em>Introduction to Genetic Analysis</em> (12ª ed.); Pierce, <em>Genetics: A Conceptual Approach</em>.</li>
+                </ul>
+              </details>
             </div>
           </div>
 
@@ -1007,6 +1053,15 @@
                 </div>
                 <div id="breed-out" class="mendel-summary mono"></div>
               </div>
+              <details class="lab-formulas-box">
+                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Populações &amp; Melhoramento)</summary>
+                <ul>
+                  <li><strong>Hardy-Weinberg:</strong> <code>p + q = 1</code> e <code>p² + 2pq + q² = 1</code>; Qui-quadrado <code>χ² = Σ(O − E)² / E</code> (gl = 1, crítico <code>3,84</code> a α = 0,05).</li>
+                  <li><strong>Seleção &amp; Deriva:</strong> <code>p' = (p²·w_AA + pq·w_Aa) / w̄</code>; variância de deriva por geração <code>Var(Δp) = pq / (2·Nₑ)</code>.</li>
+                  <li><strong>Equação do Melhorista:</strong> <code>h² = Vₐ / (Vₐ + Vᴅ + Vᴇ)</code> e ganho genético por geração <code>R = h² · S</code>.</li>
+                  <li><em>Referências:</em> Hartl &amp; Clark, <em>Principles of Population Genetics</em>; Falconer &amp; Mackay, <em>Introduction to Quantitative Genetics</em>.</li>
+                </ul>
+              </details>
             </div>
           </div>
 
@@ -1062,6 +1117,14 @@
               </div>
               <p id="pedigree-desc" class="muted-text"></p>
               <div id="pedigree-recurrence" class="mendel-summary" data-visible-layers="advanced"></div>
+              <details class="lab-formulas-box">
+                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Aconselhamento &amp; Bayes)</summary>
+                <ul>
+                  <li><strong>Bayes (Portadora XR com k filhos homens normais):</strong> <code>P(Port.|k) = [P₀·(1/2)^k] / [P₀·(1/2)^k + (1 − P₀)]</code>.</li>
+                  <li><strong>Consanguinidade (primos de 1º grau):</strong> coeficiente de endogamia da prole <code>F = 2·(1/2)⁵ = 1/16 = 6,25%</code>.</li>
+                  <li><em>Referências:</em> Nussbaum, McInnes &amp; Willard, <em>Thompson &amp; Thompson Genetics in Medicine</em>; Bennett et al. (NSGC Pedigree Nomenclature).</li>
+                </ul>
+              </details>
             </div>
           </div>
 
@@ -1208,7 +1271,9 @@
             <label>Eixo Temático:
               <select id="beta-quiz-cat">
                 <option value="all">Todas as Categorias</option>
+                <option value="enem">Questões Estilo ENEM</option>
                 <option value="molecular">Genética Molecular</option>
+                <option value="crispr">CRISPR &amp; Biotecnologia</option>
                 <option value="mendel">Genética Mendeliana</option>
                 <option value="pedigree">Heredogramas</option>
                 <option value="popgen">Genética Populacional</option>
@@ -1225,10 +1290,17 @@
             </label>
           </div>
           <div class="wb-compare-group" style="margin-bottom:8px;">
-            <span class="orf-frame-badge mono" id="quiz-meta-badge">Banco: 109 questões + 7 geradores</span>
+            <span class="orf-frame-badge mono" id="quiz-meta-badge">Banco: 121 questões + 8 geradores</span>
             <span class="orf-frame-badge mono" id="quiz-mastery-badge" hidden>Maestria salva: 0%</span>
+            <button type="button" class="beta-btn-mini" id="beta-quiz-hint-btn" title="Ver dica pedagógica sem revelar o gabarito">
+              <i class="fas fa-lightbulb" aria-hidden="true"></i> Dica
+            </button>
+            <button type="button" class="beta-btn-mini" id="quiz-review-mistakes-btn" hidden title="Praticar questões erradas anteriormente">
+              <i class="fas fa-redo" aria-hidden="true"></i> Revisar Erros (0)
+            </button>
           </div>
           <p class="muted-text" id="eval-case-prompt"></p>
+          <div id="eval-hint" class="eval-hint" role="note" hidden></div>
           <div id="eval-visual-host" class="quiz-visual-host" hidden></div>
           <div class="eval-options" id="eval-options"></div>
           <div id="eval-feedback" class="eval-feedback" role="status" aria-live="polite" hidden></div>
@@ -1242,29 +1314,42 @@
           <div class="card-kicker">Uso Docente · Lista &amp; Relatório Científico</div>
           <div class="wb-section-head">
             <h2>Gerador de Exercícios A4 &amp; Relatório</h2>
-            <span class="badge mono">A4 + Gabarito</span>
+            <span class="badge mono" id="docente-version-badge">Versão Professor</span>
+          </div>
+          <div class="docente-header-inputs">
+            <input type="text" id="docente-school" class="docente-text-input" placeholder="Instituição / Escola (opcional)">
+            <input type="text" id="docente-teacher" class="docente-text-input" placeholder="Professor(a) (opcional)">
+            <input type="text" id="docente-class" class="docente-text-input" placeholder="Turma / Disciplina (opcional)">
           </div>
           <div class="docente-controls">
             <label>Eixo:
               <select id="docente-axis">
                 <option value="mixed" selected>Misto (BNCC)</option>
                 <option value="molecular">Molecular (DNA→Proteína)</option>
+                <option value="crispr">CRISPR-Cas9 / Cas12a</option>
                 <option value="mendel">Genética Mendeliana</option>
                 <option value="popgen">Populações (Hardy-Weinberg)</option>
-                <option value="pedigree">Heredogramas</option>
+                <option value="pedigree">Heredogramas (c/ SVG)</option>
+                <option value="karyotype">Cariótipo (c/ SVG)</option>
+              </select>
+            </label>
+            <label>Versão A4:
+              <select id="docente-version">
+                <option value="professor" selected>Professor (Gabarito pág. 2)</option>
+                <option value="student">Aluno (Sem Gabarito)</option>
               </select>
             </label>
             <label>Questões:
-              <input type="number" id="docente-count" min="1" max="10" value="3">
+              <input type="number" id="docente-count" min="1" max="10" value="4">
             </label>
             <button type="button" class="beta-btn-primary" id="docente-generate-btn">
-              <i class="fas fa-magic"></i> Gerar Lista
+              <i class="fas fa-magic" aria-hidden="true"></i> Sortear Lista
             </button>
             <button type="button" class="beta-btn-secondary" id="docente-print-btn">
-              <i class="fas fa-print"></i> Imprimir A4
+              <i class="fas fa-print" aria-hidden="true"></i> Imprimir A4
             </button>
             <button type="button" class="beta-btn-secondary" id="docente-export-md">
-              <i class="fas fa-file-alt"></i> Exportar Relatório (.md)
+              <i class="fas fa-file-alt" aria-hidden="true"></i> Relatório (.md)
             </button>
           </div>
           <div id="docente-preview" class="docente-preview"></div>
