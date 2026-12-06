@@ -68,6 +68,13 @@ export function analyzeWobblePair(codon = '', anticodon = '') {
       note: `${c} é códon único (não degenerado): exige pareamento Watson-Crick rigoroso nas 3 posições.`
     };
   }
+  if (c === 'AUU' || c === 'AUC' || c === 'AUA') {
+    return {
+      kind: 'wobble-3',
+      badge: `Wobble 3× Ile (${c3}↔5'${a5})`,
+      note: `Isoleucina possui 3 códons (AUU/AUC/AUA): atenção — trocar AUA por AUG altera Ile para Met (iniciação)! Em eucariotos, tRNA-Ile (5'-IAU-3') decodifica os 3 via Inosina.`
+    };
+  }
   if (FOUR_BOX_PREFIXES.has(c.slice(0, 2))) {
     return {
       kind: 'wobble-4',
@@ -214,8 +221,8 @@ export const TX_MODELS = {
   }
 };
 
-const INTRON_1_RNA = 'GUAAGUAUCUAG'; // 12 nt: 5'-GU ... A (ramo idx 6) ... AG-3'
-const INTRON_2_RNA = 'GUGAGUAACCAG'; // 12 nt: 5'-GU ... A (ramo idx 6) ... AG-3'
+const INTRON_1_RNA = 'GUAAGUAUCUAG'; // 12 nt: 5'-GU ... Branch A ... trato Py (UCU) ... AG-3'
+const INTRON_2_RNA = 'GUGAGUAUCUAG'; // 12 nt: 5'-GU ... Branch A ... trato Py (UCU) ... AG-3'
 
 export function transcribeTemplateToRna(templateDna = '') {
   return String(templateDna)

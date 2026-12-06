@@ -1,0 +1,261 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzeSequence, findSixFrameOrfs, parseFasta, DISEASE_CATALOG } from '../../src/api/bioinformatics.js';
+import { analyzeLocal, alignNeedlemanWunsch, formatHgvsVariant, convertCodingToTemplate, scanRestrictionSites, computeAdvancedBioMetrics, computeCodonUsageRscu, FALLBACK_DISEASES } from '../../assets/js/beta/bio.js';
+import { findPamTargets, checkHdrPamPreservation, computeLinkage, computeThreePointCross, computeHardyWeinberg, computeBreedingResponse, computeDeterministicTrajectory } from '../../assets/js/beta/labs.js';
+import { buildDynamicQuizItem } from '../../assets/js/beta/quiz_bank.js';
+import { PEDIGREE_PATTERNS, computeBayesianCarrierRisk, KARYOTYPE_CONDITIONS, simulateNondisjunction } from '../../assets/js/beta/labs_extra.js';
+import { computeReplicationStepLimits } from '../../assets/js/beta/visuals_mol.js';
+import {
+  sampleRibbonAt,
+  findMismatchBase,
+  buildMolecularPopoverInfo
+} from '../../assets/js/beta/replication_engine.js';
+import {
+  getReleaseFactorFor,
+  analyzeWobblePair,
+  buildRibosomePopoverInfo,
+  buildPreMrnaModel,
+  buildTxPopoverInfo
+} from '../../assets/js/beta/dogma_engine.js';
+
+test('parseFasta e analyzeLocal removem cabeçalho >FASTA e mantêm paridade offline/online', () => {
+  const raw = '>HBB_ATGC_HEADER\nTACCACGTGGACTGAGGACTCCTC';
+  const parsed = parseFasta(raw);
+  assert.equal(parsed.header, 'HBB_ATGC_HEADER');
+  assert.equal(parsed.sequence, 'TACCACGTGGACTGAGGACTCCTC');
+
+  const srv = analyzeSequence(raw);
+  const loc = analyzeLocal(raw);
+  assert.equal(loc.dna, srv.dna);
+  assert.equal(loc.lengthNt, 24);
+  assert.equal(loc.gcPercent, srv.gcPercent);
+  assert.equal(loc.biochemistry.lengthAa, srv.biochemistry.lengthAa);
+  assert.ok(Math.abs(loc.biochemistry.pI - srv.biochemistry.pI) <= 0.02);
+});
+
+test('findSixFrameOrfs e analyzeLocal localizam o ORF mais longo mesmo após um AUG curto precoce', () => {
+  // Frame +1 template: TAC(AUG) ATT(UAA) | TAC(AUG) CAC(GUG) GTG(CAC) GAC(CUG) TGA(ACU) GGA(CCU)
+  // 1º AUG: 1 aa + STOP; 2º AUG no mesmo frame: 6 aa (mais longo!)
+  const dna = 'TACATTTACCACGTGGACTGAGGA';
+  const srvOrfs = findSixFrameOrfs(dna);
+  const f1Srv = srvOrfs.find(f => f.frame === '+1');
+  assert.equal(f1Srv.hasOrf, true);
+  assert.equal(f1Srv.lengthAa, 6);
+  assert.equal(f1Srv.startNt, 7);
+
+  const locOrfs = analyzeLocal(dna).orfs;
+  const f1Loc = locOrfs.find(f => f.frame === '+1');
+  assert.equal(f1Loc.lengthAa, 6);
+  assert.equal(f1Loc.startNt, 7);
+});
+
+test('pI de proteína vazia é 0 tanto no servidor quanto offline', () => {
+  const srv = analyzeSequence('AT');
+  const loc = analyzeLocal('AT');
+  assert.equal(srv.biochemistry.pI, 0);
+  assert.equal(loc.biochemistry.pI, 0);
+});
+
+test('computeReplicationStepLimits preserva invariantes para n=1..24 em okLen=3 e okLen=4', () => {
+  for (const okLen of [3, 4]) {
+    for (let n = 1; n <= 24; n++) {
+      const lim = computeReplicationStepLimits(n, okLen);
+      assert.ok(lim.lastLen >= 1 && lim.lastLen <= okLen);
+      assert.equal(lim.hasPrev, n > okLen);
+      assert.equal(lim.stepMat, n + lim.lastLen);
+      assert.equal(lim.stepLig, lim.hasPrev ? lim.stepMat + 1 : lim.stepMat);
+      assert.equal(lim.completeOpen, lim.stepLig + 1);
+      assert.equal(lim.maxPos, lim.completeOpen + 1);
+    }
+  }
+});
+
+test('sampleRibbonAt executa lookup O(1) exato com interpolação linear e clamp nas bordas', () => {
+  const samples = [
+    { x: 10, yA: 100, yB: 200, depth: 0, amp: 20, yTopA: 40, yTopB: 80 },
+    { x: 20, yA: 120, yB: 180, depth: 1, amp: 10, yTopA: 50, yTopB: 70 },
+    { x: 30, yA: 140, yB: 160, depth: -1, amp: 0, yTopA: 60, yTopB: 60 }
+  ];
+  assert.deepEqual(sampleRibbonAt(samples, 5), samples[0]);
+  assert.deepEqual(sampleRibbonAt(samples, 50), samples[2]);
+  const mid = sampleRibbonAt(samples, 15);
+  assert.equal(mid.yA, 110);
+  assert.equal(mid.yB, 190);
+  assert.equal(mid.depth, 0.5);
+  assert.equal(mid.yTopA, 45);
+  assert.equal(sampleRibbonAt([], 15).yA, 165);
+});
+
+test('findMismatchBase retorna sempre base distinta e buildMolecularPopoverInfo cobre prok/euk', () => {
+  for (const b of ['A', 'T', 'C', 'G', 'U']) {
+    const wrong = findMismatchBase(b);
+    assert.notEqual(wrong, b);
+    assert.match(wrong, /^[ATCG]$/);
+  }
+  const prok = { key: 'prok', helFull: 'Helicase DnaB', topoFull: 'DNA Girase (Topo II)', ligase: 'DNA Ligase' };
+  const euk = { key: 'euk', helFull: 'Helicase CMG', topoFull: 'Topoisomerase I/II', ligase: 'DNA Ligase I' };
+  for (const kind of ['hel', 'topo', 'tau', 'tert', 'flap', 'exo', 'clamp', 'ligase', 'mut']) {
+    const pInfo = buildMolecularPopoverInfo(kind, prok, { pair: 'A·C' });
+    const eInfo = buildMolecularPopoverInfo(kind, euk, { pair: 'G·T' });
+    assert.ok(pInfo.title.length > 0 && pInfo.body.length > 0);
+    assert.ok(eInfo.title.length > 0 && eInfo.body.length > 0);
+  }
+  assert.match(buildMolecularPopoverInfo('exo', euk, { pair: 'G·T' }).body, /G·T/);
+  assert.match(buildMolecularPopoverInfo('tert', euk).body, /TERC: 3'-AAUCCC-5'/);
+});
+
+test('dogma_engine: fatores de liberação 70S/80S, Wobble e popovers do Ribossomo 2.0', () => {
+  assert.equal(getReleaseFactorFor('UAG', 'prok'), 'RF1 + RF3·GTP');
+  assert.equal(getReleaseFactorFor('UGA', 'prok'), 'RF2 + RF3·GTP');
+  assert.equal(getReleaseFactorFor('UAA', 'euk'), 'eRF1 + eRF3·GTP');
+  assert.equal(analyzeWobblePair('AUG', 'UAC').kind, 'strict');
+  assert.equal(analyzeWobblePair('GUC', 'CAG').kind, 'wobble-4');
+  assert.match(buildRibosomePopoverInfo('ptc', 'euk').title, /28S rRNA/);
+  assert.match(buildRibosomePopoverInfo('ptc', 'prok').title, /23S rRNA/);
+});
+
+test('dogma_engine: buildPreMrnaModel gera éxons/íntrons GU-A-AG, Exon Skipping e modo Procarioto', () => {
+  const dna = 'TACCACGTGGACTGAGGACTCCTC';
+  const eukCan = buildPreMrnaModel(dna, { org: 'euk', altSplice: false });
+  assert.equal(eukCan.exons.length, 3);
+  assert.equal(eukCan.introns.length, 2);
+  assert.equal(eukCan.introns[0].donor, 'GU');
+  assert.equal(eukCan.introns[0].acceptor, 'AG');
+  assert.equal(eukCan.matureMrna, eukCan.rawRna);
+  assert.ok(eukCan.preMrna.length > eukCan.matureMrna.length);
+
+  const eukAlt = buildPreMrnaModel(dna, { org: 'euk', altSplice: true });
+  assert.equal(eukAlt.exons[1].skipped, true);
+  assert.ok(eukAlt.matureMrna.length < eukCan.matureMrna.length);
+
+  const prok = buildPreMrnaModel(dna, { org: 'prok' });
+  assert.equal(prok.introns.length, 0);
+  assert.equal(prok.matureMrna, prok.rawRna);
+  assert.match(buildTxPopoverInfo('lariat', 'euk').body, /2'–5'/);
+  assert.match(buildTxPopoverInfo('terminator', 'prok').title, /Rho-Independente/);
+});
+
+test('Fase 4: alignNeedlemanWunsch e formatHgvsVariant alinham indels e formatam HbS e CFTR ΔF508', () => {
+  const aln = alignNeedlemanWunsch('TACTAGTAGAAAGAA', 'TACTAGTAGGAA');
+  assert.equal(aln.alignedA.length, aln.alignedB.length);
+  assert.ok(aln.alignedB.includes('---'));
+
+  const wtHbs = analyzeLocal('TACCACGTGGACTGAGGACTCCTC');
+  const mutHbs = analyzeLocal('TACCACGTGGACTGAGGACACCTC');
+  assert.equal(formatHgvsVariant(wtHbs, mutHbs), 'c.20A>T (p.Glu7Val)');
+
+  const wtCftr = analyzeLocal('TACTAGTAGAAAGAA');
+  const mutCftr = analyzeLocal('TACTAGTAGGAA');
+  assert.match(formatHgvsVariant(wtCftr, mutCftr), /^c\.10_12del/);
+});
+
+test('Fase 4: Laboratórios (CRISPR dual-strand Cas9/Cas12a, Ligação cM, PopGen determinística, MT Pedigree, Filadélfia)', () => {
+  const seq = 'TTTAACGTACGTACGTACGTACGTCCAGGTCGATCGATCGATCGATCGATCGGG';
+  const cas9 = findPamTargets(seq, { nuclease: 'cas9', bothStrands: true });
+  assert.ok(cas9.some(t => t.strand === '+') && cas9.some(t => t.strand === '-'));
+  const cas12a = findPamTargets(seq, { nuclease: 'cas12a', bothStrands: true });
+  assert.ok(cas12a.length >= 1 && cas12a[0].pamType === 'TTTV' && cas12a[0].cutType === 'staggered');
+
+  const link = computeLinkage(0.2, 'coupling', 'testcross');
+  assert.equal(link.cm, 20);
+  assert.equal(link.cells[0].pct, 40);
+  assert.equal(link.cells[1].pct, 10);
+
+  const det = computeDeterministicTrajectory(0.5, 20, { fitness: { wAA: 1.2, wAa: 1.0, waa: 0.8 }, migration: 0.05, pMigrant: 0.5, inbreedingF: 0.1 });
+  assert.equal(det.length, 21);
+  assert.ok(det[20] > det[0]);
+
+  assert.equal(PEDIGREE_PATTERNS.MT.affected.has('I-2'), true);
+  assert.match(computeBayesianCarrierRisk('AR', { consang: true }), /F = 1\/16/);
+  assert.deepEqual(KARYOTYPE_CONDITIONS.philadelphia.translocPairs, [9, 22]);
+});
+
+test('Painel 8 Especialistas: Biotecnologia (Restrição/Tm/ε280), Melhoramento R=h²S, Haldane/Kosambi, Bayes XR e Robertsoniana', () => {
+  // Orientação 5'->3' NCBI -> 3'->5' molde + inserção in-frame HGVS
+  assert.equal(convertCodingToTemplate('ATGGTGCAC'), 'TACCACGTG');
+  const wtIns = analyzeLocal('TACCACGTG');
+  const mutIns = analyzeLocal('TACCACGTCGTG');
+  assert.match(formatHgvsVariant(wtIns, mutIns), /ins/);
+
+  // Enzimas de restrição EcoRI + BamHI + métricas avançadas ε280 / %GC3 / Tm
+  const dig = scanRestrictionSites('ATGGAATTCGCGGGATCCTAA');
+  assert.equal(dig.hits.length, 2);
+  assert.equal(dig.hits[0].enzyme, 'EcoRI');
+  assert.equal(dig.hits[1].enzyme, 'BamHI');
+  assert.deepEqual(dig.fragments, [4, 9, 8]);
+  const adv = computeAdvancedBioMetrics(analyzeLocal('TACTGGATACAA')); // AUG-ACC-UAU-GUU -> Tyr(1490)
+  assert.ok(adv.eps280 >= 1490 && adv.primerTm > 0);
+
+  // Wobble corrigido (5' do anticódon = a[2]) + família 4-box completa (incl. GUA/GUG)
+  assert.equal(analyzeWobblePair('GUG', 'CAC').kind, 'wobble-4');
+  assert.match(analyzeWobblePair('AUG', 'UAC').badge, /G≡5'C/);
+
+  // Haldane & Kosambi + HW gl=1 (MLE) vs gl=2 (p fixo) + Equação do Melhorista R=h²S
+  const link = computeLinkage(0.2, 'coupling', 'testcross');
+  assert.ok(link.haldaneCm > link.kosambiCm && link.kosambiCm > link.cm);
+  const hwMle = computeHardyWeinberg(0.6, 200, 72, 96, 32, { useSampleMle: true });
+  assert.equal(hwMle.df, 1);
+  assert.equal(hwMle.chi2Critical, 3.841);
+  const breed = computeBreedingResponse({ vA: 40, vD: 15, vE: 45, selectionDiff: 10, mean0: 100, generations: 10 });
+  assert.equal(breed.h2, 0.4);
+  assert.equal(breed.R, 4);
+  assert.equal(breed.finalMean, 140);
+
+  // Aconselhamento Bayesiano paramétrico (XR com 2 filhos normais = 20.0%) + Meiose II paterna + Robertsoniana
+  assert.match(computeBayesianCarrierRisk('XR', { normalSons: 2 }), /20\.0%/);
+  assert.deepEqual(simulateNondisjunction('meiosis2', 'paternal').gametes, ['X (n)', 'X (n)', 'YY (n+1)', '0 (n-1)']);
+  assert.deepEqual(KARYOTYPE_CONDITIONS.robertsonian.translocPairs, [14, 21]);
+});
+
+test('Rodada 1: Catálogo corrigido, RSCU, 3 pontos, HDR PAM check, Cap 5 co-transcricional e Quiz diff', () => {
+  const srvHbb = DISEASE_CATALOG.find(d => d.id === 'hbb_crispr');
+  const locHbb = FALLBACK_DISEASES.find(d => d.id === 'hbb_crispr');
+  assert.equal(srvHbb.mutDna, locHbb.mutDna);
+  // Verifica transversão real CTC->CAC no códon 7 (p.Glu6Val em sequência estendida)
+  assert.equal(srvHbb.wildDna.slice(18, 21), 'CTC');
+  assert.equal(srvHbb.mutDna.slice(18, 21), 'CAC');
+
+  const rscu = computeCodonUsageRscu(analyzeLocal('TACCACGTGGACTGAGGACTCCTC'));
+  assert.ok(rscu.length >= 4 && rscu.every(r => r.rscu > 0));
+
+  const tp = computeThreePointCross({ nPar: 760, nSco1: 110, nSco2: 120, nDco: 10 });
+  assert.equal(tp.dAB, 12);
+  assert.equal(tp.dBC, 13);
+  assert.ok(tp.interference > 0.3);
+
+  const hdrWarn = checkHdrPamPreservation('AAAGGTTGGCC', { pam: 'TGG', nuclease: 'cas9' });
+  assert.equal(hdrWarn.intact, true);
+
+  const txEuk = buildPreMrnaModel('TACCACGTGGACTGAGGACTCCTC', { org: 'euk' });
+  assert.ok(txEuk.phases.cap5 <= txEuk.phases.elongEnd);
+
+  const hardQ = buildDynamicQuizItem('molecular', 'dificil');
+  assert.equal(hardQ.diff, 'dificil');
+});
+
+test('Rodada A: HDR PAM posicional (+/-), Wobble AUA Ile, MT prole paterna, rob(14;21) 45 cromossomos e Bayes XR', () => {
+  // PAM posicional não dispara falso positivo por AGG distante fora do locus
+  const seqWithDistantAgg = 'A'.repeat(20) + 'TCG' + 'C'.repeat(10) + 'AGG';
+  assert.equal(checkHdrPamPreservation(seqWithDistantAgg, { index: 0, pam: 'AGG', strand: '+', nuclease: 'cas9' }).intact, false);
+  // PAM na fita reversa (-) corresponde a CCN na fita +
+  const seqRevIntact = 'CCT' + 'A'.repeat(20);
+  assert.equal(checkHdrPamPreservation(seqRevIntact, { index: 3, pam: 'AGG', strand: '-', nuclease: 'cas9' }).intact, true);
+
+  // Wobble Ile 3-box (AUA nunca classificado como sinônimo purina<->purina com AUG)
+  const wIle = analyzeWobblePair('AUA', 'UAU');
+  assert.equal(wIle.kind, 'wobble-3');
+  assert.match(wIle.note, /AUG/);
+
+  // Pedigree MT inclui prole não-afetada do homem afetado II-2 (III-5, III-6)
+  assert.equal(PEDIGREE_PATTERNS.MT.genotypes['III-5'], 'mtWT');
+  assert.equal(PEDIGREE_PATTERNS.MT.affected.has('III-5'), false);
+
+  // Bayes XR distingue risco/gestação e feto masculino
+  const xrMsg = computeBayesianCarrierRisk('XR', { normalSons: 2 });
+  assert.match(xrMsg, /Risco\/gestação = 5\.0%/);
+  assert.match(xrMsg, /Feto masculino = 10\.0%/);
+
+  // Cariótipo Robertsoniano define fusão [14, 21]
+  assert.deepEqual(KARYOTYPE_CONDITIONS.robertsonian.robFusion, [14, 21]);
+});

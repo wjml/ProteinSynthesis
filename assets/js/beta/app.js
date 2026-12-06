@@ -41,16 +41,43 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png') {
-  if (!svgEl) return;
+function serializeStandaloneSvg(svgEl, { withBg = false } = {}) {
   const clone = svgEl.cloneNode(true);
   const rect = svgEl.getBoundingClientRect();
   const vb = svgEl.viewBox?.baseVal;
   const w = Math.max(300, Math.round(vb?.width || rect.width || 640));
   const h = Math.max(120, Math.round(vb?.height || rect.height || 260));
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('width', String(w));
   clone.setAttribute('height', String(h));
-  const xml = new XMLSerializer().serializeToString(clone);
+
+  const cs = getComputedStyle(document.body);
+  const fgColor = cs.getPropertyValue('--fg')?.trim() || cs.color || '#18181b';
+  const surfaceColor = cs.getPropertyValue('--surface')?.trim() || '#ffffff';
+
+  if (withBg) {
+    const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bgRect.setAttribute('x', String(vb?.x || 0));
+    bgRect.setAttribute('y', String(vb?.y || 0));
+    bgRect.setAttribute('width', String(vb?.width || w));
+    bgRect.setAttribute('height', String(vb?.height || h));
+    bgRect.setAttribute('fill', surfaceColor);
+    clone.insertBefore(bgRect, clone.firstChild);
+  }
+
+  let xml = new XMLSerializer().serializeToString(clone);
+  // Resolve todas as CSS custom properties var(--token) e currentColor para renderização fiel fora da página
+  xml = xml.replace(/var\(\s*(--[a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\s*\)/g, (_m, name, fb) => {
+    const val = cs.getPropertyValue(name)?.trim();
+    return val || (fb ? fb.trim() : fgColor);
+  });
+  xml = xml.replace(/\bcurrentColor\b/g, fgColor);
+  return { xml, w, h, surfaceColor };
+}
+
+function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png') {
+  if (!svgEl) return;
+  const { xml, w, h, surfaceColor } = serializeStandaloneSvg(svgEl, { withBg: false });
   const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
   const svgUrl = URL.createObjectURL(svgBlob);
   const img = new Image();
@@ -61,7 +88,7 @@ function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png') {
     canvas.height = h * scale;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--surface')?.trim() || '#ffffff';
+      ctx.fillStyle = surfaceColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.scale(scale, scale);
       ctx.drawImage(img, 0, 0, w, h);
@@ -73,6 +100,17 @@ function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png') {
   };
   img.onerror = () => URL.revokeObjectURL(svgUrl);
   img.src = svgUrl;
+}
+
+function flashButtonFeedback(btn, html, ms = 1400) {
+  if (!btn) return;
+  if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+  if (btn._flashTimer) clearTimeout(btn._flashTimer);
+  btn.innerHTML = html;
+  btn._flashTimer = setTimeout(() => {
+    btn.innerHTML = btn.dataset.origHtml;
+    btn._flashTimer = 0;
+  }, ms);
 }
 
 function safeJsonParse(raw, fallback) {
@@ -485,7 +523,10 @@ async function refreshWorkbench() {
     ]);
   } catch (err) {
     if (err?.name === 'AbortError') return;
-    throw err;
+    if ($('wb-seq-stats')) {
+      $('wb-seq-stats').textContent = `⚠ ${err?.message || 'Limite de requisição ou tamanho excedido'}`;
+    }
+    return;
   }
   if (!cur) return;
   if (!state.wildDna && cur.dna) state.wildDna = cur.dna;
@@ -982,9 +1023,9 @@ async function init() {
   $('wb-compare-wt').addEventListener('change', refreshWorkbench);
   if ($('wb-set-wt-btn')) {
     $('wb-set-wt-btn').addEventListener('click', () => {
-      const val = $('wb-dna-input').value.toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
-      if (!val) return;
-      state.wildDna = val;
+      const raw = $('wb-dna-input').value.toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+      if (!raw) return;
+      state.wildDna = $('wb-coding-mode')?.checked ? convertCodingToTemplate(raw) : raw;
       if ($('wb-compare-wt')) $('wb-compare-wt').checked = true;
       refreshWorkbench();
     });
@@ -1030,17 +1071,14 @@ async function init() {
     if (!seq) return;
     const url = `${location.origin}${location.pathname}?seq=${encodeURIComponent(seq)}`;
     try { await navigator.clipboard?.writeText(url); } catch { /* fallback */ }
-    const btn = $('wb-share-btn');
-    if (btn) {
-      const orig = btn.innerHTML;
-      btn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Copiado!';
-      setTimeout(() => { btn.innerHTML = orig; }, 1400);
-    }
+    flashButtonFeedback($('wb-share-btn'), '<i class="fas fa-check" aria-hidden="true"></i> Copiado!');
   });
   $('wb-export-fasta-btn')?.addEventListener('click', () => {
     const cur = state.currentAnalysis;
     if (!cur) return;
-    const fasta = `>${(cur.header || 'ProteinSynthesis').replace(/\s+/g, '_')}_coding_5to3\n${cur.complementDna}\n>${(cur.header || 'ProteinSynthesis').replace(/\s+/g, '_')}_template_3to5\n${cur.dna}\n`;
+    const baseName = (cur.header || 'ProteinSynthesis').replace(/\s+/g, '_');
+    // Convenção universal IUPAC/NCBI FASTA: sempre 5'→3' (DNA codificante + RNAm)
+    const fasta = `>${baseName}_DNA_coding_5to3\n${cur.complementDna}\n>${baseName}_mRNA_5to3\n${cur.mrna}\n`;
     downloadBlob(new Blob([fasta], { type: 'text/plain;charset=utf-8' }), 'sequencia-proteinsynthesis.fasta');
   });
   $('wb-export-csv-btn')?.addEventListener('click', () => {
@@ -1064,12 +1102,7 @@ async function init() {
     const txt = `[Bancada] ${cur.header} (${cur.lengthNt} nt, ${cur.biochemistry.lengthAa} aa) · ${mut.label}${hgvs ? ` · ${hgvs}` : ''} · DNA: ${cur.dna.slice(0, 36)}`;
     await addRecord('notebook', { text: txt, chapter: 'workbench', chapterTag: 'Bancada' });
     await renderNotebook();
-    const btn = $('wb-save-note-btn');
-    if (btn) {
-      const orig = btn.innerHTML;
-      btn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Salvo!';
-      setTimeout(() => { btn.innerHTML = orig; }, 1400);
-    }
+    flashButtonFeedback($('wb-save-note-btn'), '<i class="fas fa-check" aria-hidden="true"></i> Salvo!');
   });
   $('wb-hydro-png-btn')?.addEventListener('click', () => {
     exportSvgAsPng($('wb-hydropathy-chart')?.querySelector('svg'), 'hidropatia-kyte-doolittle.png');
@@ -1106,12 +1139,17 @@ async function init() {
 
   initRibosomeController({
     getContext: () => {
+      const ov = state.ribosomeOverride || null;
+      if (ov && ov.matureMrna) {
+        return { analysis: state.currentAnalysis, orfMeta: null, overrideMrna: ov.matureMrna, overrideLabel: ov.label };
+      }
       const isAdv = document.body.getAttribute('data-layer') === 'advanced';
       const orfMeta = isAdv ? getActiveOrfMeta(state.currentAnalysis, state.selectedOrfFrame) : null;
       return { analysis: state.currentAnalysis, orfMeta };
     },
     onLoadDemo: loadCodingDemo
   });
+  $('wb-ribosome-btn')?.addEventListener('click', (e) => { if (e.isTrusted) state.ribosomeOverride = null; }, true);
 
   initReplicationController({
     getDna: () => state.currentAnalysis?.dna || '',
@@ -1122,7 +1160,10 @@ async function init() {
   initTranscriptionController({
     getDna: () => state.currentAnalysis?.dna || '',
     onLoadDemo: loadCodingDemo,
-    onOpenRibosome: () => $('wb-ribosome-btn')?.click()
+    onOpenRibosome: (payload) => {
+      state.ribosomeOverride = payload?.matureMrna ? payload : null;
+      $('wb-ribosome-btn')?.click();
+    }
   });
   $('wb-snapshot-btn').addEventListener('click', async () => {
     await addRecord('snapshots', { label: state.activeRef ? state.activeRef.gene : 'Custom', dna: $('wb-dna-input').value });
@@ -1136,15 +1177,24 @@ async function init() {
     pushUndoSnapshot($('wb-dna-input').value);
     const rawFasta = $('fasta-textarea').value;
     const isCoding = Boolean($('wb-coding-mode')?.checked);
-    const res = await analyzeDna(isCoding ? convertCodingToTemplate(rawFasta.replace(/^>.*$/gm, '')) : rawFasta);
-    state.activeRef = null;
-    state.customTitle = '';
-    state.selectedOrfFrame = null;
-    state.wildDna = res.dna;
-    $('wb-dna-input').value = res.dna;
-    lastObservedDna = res.dna;
-    dialog.close();
-    refreshWorkbench();
+    const stripped = rawFasta.replace(/^>.*$/gm, '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+    if (!stripped) { dialog.close(); return; }
+    try {
+      const res = await analyzeDna(isCoding ? convertCodingToTemplate(stripped) : rawFasta);
+      state.activeRef = null;
+      state.customTitle = '';
+      state.selectedOrfFrame = null;
+      state.wildDna = res.dna;
+      // Evita dupla conversão: quando modo NCBI 5'→3' está ativo, grava a fita codificante 5'→3' no input!
+      const inputVal = isCoding ? (res.complementDna || stripped) : res.dna;
+      $('wb-dna-input').value = inputVal;
+      lastObservedDna = inputVal;
+      dialog.close();
+      await refreshWorkbench();
+    } catch (err) {
+      dialog.close();
+      if ($('wb-seq-stats')) $('wb-seq-stats').textContent = `⚠ ${err?.message || 'Erro ao analisar FASTA'}`;
+    }
   });
 
   $('wb-go-atlas-btn')?.addEventListener('click', () => setMode('atlas'));
@@ -1243,14 +1293,17 @@ async function init() {
   const CYCLE_BASE = { A: 'T', T: 'C', C: 'G', G: 'A' };
   const editBaseAt = (idx, isDelete = false) => {
     const inp = $('wb-dna-input');
-    const dna = String(inp?.value || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
-    if (idx < 0 || idx >= dna.length) return;
+    const isCoding = Boolean($('wb-coding-mode')?.checked);
+    const raw = String(inp?.value || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+    const tpl = isCoding ? convertCodingToTemplate(raw) : raw;
+    if (idx < 0 || idx >= tpl.length) return;
     pushUndoSnapshot(inp.value);
-    const nextDna = isDelete
-      ? dna.slice(0, idx) + dna.slice(idx + 1)
-      : dna.slice(0, idx) + (CYCLE_BASE[dna[idx]] || 'A') + dna.slice(idx + 1);
-    inp.value = nextDna;
-    lastObservedDna = nextDna;
+    const nextTpl = isDelete
+      ? tpl.slice(0, idx) + tpl.slice(idx + 1)
+      : tpl.slice(0, idx) + (CYCLE_BASE[tpl[idx]] || 'A') + tpl.slice(idx + 1);
+    const nextInput = isCoding ? convertCodingToTemplate(nextTpl) : nextTpl;
+    inp.value = nextInput;
+    lastObservedDna = nextInput;
     refreshWorkbench();
   };
   document.addEventListener('keydown', (e) => {
@@ -1626,15 +1679,22 @@ async function init() {
     const obsAA = isBasic && mode === 'q2' ? Math.round(p * p * n) : obsAAInput;
     const obsAa = isBasic && mode === 'q2' ? Math.max(0, n - obsAA - obsaa) : obsAaInput;
     if ($('hw-p') && mode === 'q2') $('hw-p').value = p.toFixed(3);
-    const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa, { useSampleMle: mode === 'q2' });
+    // Em modo q² (dominância completa): usa p = 1 - sqrt(aa/N) diretamente (useSampleMle: false), sem sobrescrever por contagem codominante!
+    const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa, { useSampleMle: mode !== 'q2' && !isBasic });
     const box = $('hw-results');
     if (!box) return;
     box.textContent = '';
+    const chiLabel = mode === 'q2'
+      ? (isBasic ? 'Estimativa q = √(aa/N)' : `Teste χ² (gl=${res.df})`)
+      : `Teste χ² (gl=${res.df})`;
+    const chiVal = mode === 'q2' && isBasic
+      ? 'Dominância completa (requer AA/Aa observados p/ χ²)'
+      : `${res.chi2} (${res.inEquilibrium ? 'Em equilíbrio' : 'Desvio sig.'})`;
     [
       ['Alelo p / q (p̂ MLE)', `${res.p} / ${res.q} (${res.pHat})`],
       ['p² / 2pq / q²', `${res.p2} / ${res.pq2} / ${res.q2}`],
       ['Esperado (N)', `${res.expAA} / ${res.expAa} / ${res.expaa}`],
-      [`Teste χ² (gl=${res.df})`, `${res.chi2} (${res.inEquilibrium ? 'Em equilíbrio' : 'Desvio sig.'})`]
+      [chiLabel, chiVal]
     ].forEach(([k, v]) => {
       const tile = document.createElement('div');
       tile.className = 'metric-tile';
@@ -1766,7 +1826,8 @@ async function init() {
   $('pedigree-export-btn')?.addEventListener('click', () => {
     const svg = $('pedigree-svg-host')?.querySelector('svg');
     if (!svg) return;
-    downloadBlob(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }), 'heredograma-proteinsynthesis.svg');
+    const { xml } = serializeStandaloneSvg(svg, { withBg: true });
+    downloadBlob(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }), 'heredograma-proteinsynthesis.svg');
   });
   renderPedigree();
 
@@ -1781,27 +1842,39 @@ async function init() {
     grid.textContent = '';
     DENVER_GROUPS.forEach((grp) => {
       grp.pairs.forEach((pair) => {
-        const count = cond.extra === pair ? 3 : 2;
+        const isRobHost = Array.isArray(cond.robFusion) && cond.robFusion[0] === pair;
+        const isRobDonor = Array.isArray(cond.robFusion) && cond.robFusion[1] === pair;
+        // Em rob(14;21): par 14 exibe 1× chr14 + 1× der(14;21), par 21 exibe 1× chr21 livre -> 45 cromossomos reais!
+        const count = cond.extra === pair ? 3 : (isRobDonor ? 1 : 2);
         const isDel = cond.delPair === pair;
         const isTransloc = Array.isArray(cond.translocPairs) && cond.translocPairs.includes(pair);
+        const isAcro = grp.group === 'D' || grp.group === 'G';
+        const pairPRatio = pair === 2 ? 0.38 : (pair === 16 ? 0.45 : grp.pRatio);
+        const pairMorph = pair === 2 ? 'Submetacêntrico' : (pair === 16 ? 'Metacêntrico' : grp.morph);
         const box = document.createElement('div');
         box.className = 'karyo-pair';
-        box.title = `${grp.morph} (Grupo ${grp.group} · p=${Math.round(grp.pRatio * 100)}%)${isTransloc ? ' · Translocação t(9;22)' : ''}`;
+        const txNote = isTransloc ? ` · ${cond.translocLabel || 'Translocação estrutural'}` : '';
+        box.title = `${pairMorph} (Grupo ${grp.group} · p=${Math.round(pairPRatio * 100)}%)${txNote}`;
         const chroms = document.createElement('div');
         chroms.className = 'karyo-chroms';
         for (let i = 0; i < count; i++) {
-          const anomalous = count === 3 || (isDel && i === 1) || (isTransloc && i === 1);
+          const isFusionChrom = isRobHost && i === 1;
+          const anomalous = count === 3 || (isDel && i === 1) || (isTransloc && !cond.robFusion && i === 1) || isFusionChrom || isRobDonor;
+          const translocMode = (key === 'philadelphia' && i === 1) ? (pair === 9 ? 'longer' : (pair === 22 ? 'shorter' : '')) : '';
           chroms.appendChild(renderChromosomeSvg({
             h: grp.h,
-            pRatio: grp.pRatio,
+            pRatio: pairPRatio,
             isAnomaly: anomalous,
             isDeletedP: isDel && i === 1,
-            isTranslocated: isTransloc && i === 1
+            isTranslocated: isTransloc && !cond.robFusion && i === 1,
+            translocMode,
+            isAcrocentric: isAcro,
+            isRobFusion: isFusionChrom
           }));
         }
         const lbl = document.createElement('span');
         lbl.className = 'mono';
-        lbl.textContent = `${pair} (${grp.group})`;
+        lbl.textContent = isRobHost ? `${pair} + der(14;21)` : (isRobDonor ? `${pair} (1 livre)` : `${pair} (${grp.group})`);
         box.append(chroms, lbl);
         grid.appendChild(box);
       });
@@ -1851,7 +1924,7 @@ async function init() {
       wtBtn: 'UGG (Normal · Trp6)',
       mutBtn: 'UAG (Mutante · Stop*)',
       wt: ["3'-ACC-5' → 5'-UGG-3'", 'Triptofano (Trp · Apolar)', 'Cadeia β-globina íntegra (146 aa)', 'O códon UGG codifica Trp; a tradução segue normalmente até o códon de parada fisiológico.'],
-      mut: ["3'-ATC-5' → 5'-UAG-3'", 'STOP (Parada Prematura Âmbar)', 'Cadeia truncada (Beta-Talassemia)', 'Troca pontual única c.18G>A (p.Trp6* no modelo 24 pb, homóloga à β⁰-talassemia humana HBB c.114G>A / p.Trp38*) gera UAG prematuro e aciona NMD.']
+      mut: ["3'-ATC-5' → 5'-UAG-3'", 'STOP (Parada Prematura Âmbar)', 'Cadeia truncada (Beta-Talassemia)', 'Troca pontual única c.17G>A (p.Trp6* no modelo 24 pb, homóloga à β⁰-talassemia humana HBB c.114G>A / p.Trp38*) gera UAG prematuro e aciona NMD.']
     },
     cftr: {
       wtBtn: 'UUU (Normal · Phe508)',
@@ -2020,10 +2093,12 @@ async function init() {
           .map(el => el.textContent.trim());
         const u = new SpeechSynthesisUtterance(parts.join('. '));
         u.lang = 'pt-BR';
-        u.onend = () => {
+        const resetTtsBtn = () => {
           ttsBtn.setAttribute('aria-pressed', 'false');
           ttsBtn.innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
         };
+        u.onend = resetTtsBtn;
+        u.onerror = resetTtsBtn;
         ttsBtn.setAttribute('aria-pressed', 'true');
         ttsBtn.innerHTML = '<i class="fas fa-stop" aria-hidden="true"></i> Parar Áudio';
         window.speechSynthesis.speak(u);

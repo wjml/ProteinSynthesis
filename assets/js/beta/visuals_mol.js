@@ -352,7 +352,23 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
   };
 
   const buildStepsFromContext = () => {
-    const { analysis, orfMeta } = getContext();
+    const { analysis, orfMeta, overrideMrna, overrideLabel } = getContext();
+    if (overrideMrna) {
+      const augIdx = overrideMrna.indexOf('AUG');
+      if (augIdx === -1) return { label: overrideLabel || "Isoforma (5'→3')", steps: [] };
+      const steps = [];
+      for (let i = augIdx; i + 2 < overrideMrna.length; i += 3) {
+        const codon = overrideMrna.slice(i, i + 3);
+        const info = CODONS[codon];
+        if (!info) continue;
+        if (info.abbr === 'STOP') {
+          steps.push({ kind: 'stop', codon, aa: null });
+          break;
+        }
+        steps.push({ kind: steps.length === 0 ? 'start' : 'sense', codon, aa: { codon, ...info, position: steps.length + 1 } });
+      }
+      return { label: overrideLabel || "Isoforma Splicing (5'→3')", steps };
+    }
     if (!analysis || !analysis.mrna) return { label: '', steps: [] };
 
     if (orfMeta && orfMeta.hasOrf) {
@@ -448,7 +464,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
       `<g class="dogma-svg-hit" data-ribo-hit="${hit}" tabindex="0" role="button" aria-label="${label}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${op.toFixed(2)}">`,
       // Folha de trevo (braço aceptor + alças D e TΨC + alça larga do anticódon 3'→5')
       `<path d="M -7 -26 H 7 V -10 C 20 -13 28 -7 26 2 C 24 10 14 8 8 4 V 18 Q 8 28 38 28 V 33 H -38 V 28 Q -8 28 -8 18 V 4 C -14 8 -24 10 -26 2 C -28 -7 -20 -13 -7 -10 Z" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="2" stroke-linejoin="round"/>`,
-      `<text x="0" y="24" text-anchor="middle" font-size="5.6" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">3' Anticódon 5'</text>`,
+      `<text x="0" y="25.5" text-anchor="middle" font-size="5.4" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">3'—5'</text>`,
       teethHtml,
       cargo ? `<rect x="-20" y="-44" width="40" height="15" rx="7.5" fill="${clr}" stroke="var(--surface)" stroke-width="1.3"/>` : '',
       cargo ? `<text x="0" y="-34" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="#fff">${cargo}</text>` : '',
@@ -494,7 +510,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     return riboLayers;
   };
 
-  const renderRibosomeSvg = (stepIdx, subPhase = 1) => {
+  const renderRibosomeSvg = (stepIdx, subPhase = 1, { idle = false } = {}) => {
     const layers = ensureRiboLayers();
     if (!layers) return;
     const m = getModel();
@@ -507,17 +523,14 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     const isInit = activeIdx === 0 && activeSt?.codon === 'AUG';
     const isStop = activeSt?.kind === 'stop';
 
-    // 3 subfases cinéticas contínuas rigorosamente sincronizadas:
-    // 1) Decodificação & encaixe chave-fechadura (0..0.38)
-    // 2) Peptidil-Transferase (PTC) — transferência da cadeia P → A (0.38..0.68)
-    // 3) Translocação híbrida de 1 códon exato (96 px = 3 nt) A→P→E (0.68..1.0)
-    const decodeT = Math.min(1, subPhase / 0.38);
-    const ptcT = subPhase > 0.38 ? Math.min(1, (subPhase - 0.38) / 0.30) : 0;
-    const translocT = (!isInit && !isStop && !done && subPhase > 0.68)
+    // Em modo idle (repouso antes de executar stepIdx): Sítio P abriga o passo anterior (stepIdx-1) e Sítio A aguarda livre o códon stepIdx!
+    const decodeT = idle ? 0 : Math.min(1, subPhase / 0.38);
+    const ptcT = idle ? 0 : (subPhase > 0.38 ? Math.min(1, (subPhase - 0.38) / 0.30) : 0);
+    const translocT = (!idle && !isInit && !isStop && !done && subPhase > 0.68)
       ? Math.min(1, (subPhase - 0.68) / 0.32)
       : 0;
     const easeTransloc = translocT * translocT * (3 - 2 * translocT);
-    const ptcActive = subPhase > 0.38 && subPhase < 0.76 && !isInit && !done;
+    const ptcActive = !idle && subPhase > 0.38 && subPhase < 0.76 && !isInit && !done;
     const slideShiftX = -RIBO_CODON_PITCH * easeTransloc;
     const ratchetDeg = translocT > 0 ? Math.sin(translocT * Math.PI) * 2.0 : 0;
 
@@ -547,19 +560,19 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
       polyParts.push(`</g>`);
     }
 
-    // 2. Camada Subunidade Maior (60S/50S) + Túnel + Sítios E/P/A (96 px centro-a-centro) + PTC
+    // 2. Camada Subunidade Maior (60S/50S) + Túnel + Sítios E/P/A (96 px centro-a-centro) + PTC (sem colisões!)
     const largeParts = [];
     largeParts.push(`<g transform="translate(0,${yTop.toFixed(1)})">`);
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="largeSub" tabindex="0" role="button" aria-label="Subunidade Maior ${m.largeSub}">`,
       `<path d="M 196 176 C 186 82, 248 44, 356 44 L 360 80 L 400 80 L 404 44 C 520 44, 574 82, 564 176 Z" fill="url(#riboLargeGrad)" stroke="var(--accent)" stroke-width="2.2"/>`,
-      `<text x="228" y="72" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${m.largeSub}</text>`,
+      `<text x="248" y="72" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${m.largeSub}</text>`,
       `</g>`
     );
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="tunnel" tabindex="0" role="button" aria-label="Túnel de saída polipeptídica">`,
       `<rect x="358" y="38" width="44" height="44" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-dasharray="3 2" stroke-width="1.4"/>`,
-      `<text x="380" y="51" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Túnel</text>`,
+      `<text x="352" y="57" text-anchor="end" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Túnel</text>`,
       `</g>`
     );
     [
@@ -569,30 +582,28 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     ].forEach((pk) => {
       largeParts.push(
         `<g class="dogma-svg-hit" data-ribo-hit="${pk.id}" tabindex="0" role="button" aria-label="Sítio ${pk.label}">`,
-        `<rect x="${pk.x - 45}" y="84" width="90" height="90" rx="13" fill="var(--surface)" stroke="${pk.clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.92"/>`,
-        `<text x="${pk.id === 'siteP' ? pk.x - 36 : pk.x}" y="97" text-anchor="${pk.id === 'siteP' ? 'start' : 'middle'}" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${pk.clr}">Sítio ${pk.label}</text>`,
+        `<rect x="${pk.x - 45}" y="86" width="90" height="88" rx="13" fill="var(--surface)" stroke="${pk.clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.92"/>`,
+        `<text x="${pk.id === 'siteP' ? pk.x - 36 : pk.x}" y="99" text-anchor="${pk.id === 'siteP' ? 'start' : 'middle'}" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${pk.clr}">Sítio ${pk.label}</text>`,
         `</g>`
       );
     });
+    // PTC posicionado acima das bordas dos sítios P/A (y=68) com fundo opaco — zero invasão das caixas!
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="ptc" tabindex="0" role="button" aria-label="Centro Peptidil-Transferase (${m.ptcRna})">`,
-      `<ellipse cx="428" cy="112" rx="${ptcActive ? 31 : 25}" ry="${ptcActive ? 13 : 10.5}" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 36%, var(--surface))' : 'color-mix(in srgb, var(--enz-fix) 16%, var(--surface))'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.4}"/>`,
-      `<text x="428" y="115" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--text)">${m.ptcRna}</text>`,
-      ptcActive ? `<path d="M 392 104 Q 428 84 464 104" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
-      ptcActive && !isStop ? `<text x="428" y="89" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
+      `<rect x="406" y="56" width="66" height="22" rx="11" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 34%, var(--surface))' : 'var(--surface)'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.5}"/>`,
+      `<text x="439" y="70" text-anchor="middle" font-size="7.1" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${m.ptcRna}</text>`,
+      ptcActive ? `<path d="M 392 106 Q 428 84 464 106" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
+      ptcActive && !isStop ? `<text x="428" y="92" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
       `</g>`
     );
     largeParts.push(`</g>`);
 
     // 3. Camada Cadeia Polipeptídica Nascente (BIOLOGICAMENTE EXATA + Z-ORDER ATRÁS DOS CÍRCULOS + CURVA CITOPLASMÁTICA)
-    // Regra biológica: durante iniciação (stepIdx=0), não há cadeia acima (apenas Met no CCA do tRNAi).
-    // No alongamento, a cadeia pré-existente (0..stepIdx-1) permanece ligada ao tRNA do Sítio P até ptcT > 0.55;
-    // só então transfere-se ao tRNA do Sítio A (x=476) e desliza junto com ele até o Sítio P (x=380)!
     const chainLines = [];
     const chainBeads = [];
     const chainCount = done
       ? ribo.steps.filter(s => s.kind !== 'stop').length
-      : (isInit ? 0 : (ptcT >= 0.55 && !isStop ? Math.min(stepIdx + 1, ribo.steps.length) : Math.min(stepIdx, ribo.steps.length)));
+      : (isInit ? 0 : (!idle && ptcT >= 0.55 && !isStop ? Math.min(stepIdx + 1, ribo.steps.length) : Math.min(stepIdx, ribo.steps.length)));
     const allBuiltAas = ribo.steps.slice(0, chainCount).filter(s => s.kind !== 'stop').map(s => s.aa);
     const MAX_VISIBLE_BEADS = 10;
     const hiddenNCount = Math.max(0, allBuiltAas.length - MAX_VISIBLE_BEADS);
@@ -600,16 +611,15 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 
     if (visibleAas.length > 0) {
       let anchorX = SITE_P_X;
-      if (!done && !isStop) {
+      if (!done && !idle && !isStop) {
         if (ptcT > 0 && translocT === 0) {
           anchorX = SITE_P_X + (SITE_A_X - SITE_P_X) * smoothstep(0.15, 0.85, ptcT);
         } else if (translocT > 0) {
-          anchorX = SITE_A_X + slideShiftX; // Segue o peptidil-tRNA de A → P pixel a pixel!
+          anchorX = SITE_A_X + slideShiftX;
         }
       }
       const releaseLift = done ? -14 : 0;
       const nodes = [];
-      // Constrói do C-terminal (mais recente, próximo ao túnel) para o N-terminal (saindo no citoplasma à esquerda)
       visibleAas.slice().reverse().forEach((aa, bi) => {
         let nx;
         let ny;
@@ -627,16 +637,12 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
         nodes.push({ x: nx, y: ny, aa });
       });
 
-      // Primeiro TODAS as linhas de ligação peptídica (z-order abaixo das esferas → NUNCA sobrepõem letras!)
       if (!done) {
-        // Ligação éster covalente direto do braço CCA 3' do tRNA ativo (y=116) até o C-terminal da cadeia (sem duplicar AA!)
         chainLines.push(`<path d="M ${anchorX.toFixed(1)} ${(116 + releaseLift).toFixed(1)} Q ${((anchorX + nodes[0].x) * 0.5).toFixed(1)} ${(88 + releaseLift).toFixed(1)} ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>`);
       }
       for (let i = 0; i < nodes.length - 1; i++) {
         chainLines.push(`<line x1="${nodes[i].x.toFixed(1)}" y1="${nodes[i].y.toFixed(1)}" x2="${nodes[i + 1].x.toFixed(1)}" y2="${nodes[i + 1].y.toFixed(1)}" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round" opacity="0.78"/>`);
       }
-
-      // Depois TODAS as esferas de aminoácidos + rótulos legíveis por cima das linhas
       nodes.forEach(({ x, y, aa }) => {
         const clr = classColorForType(aa.type);
         chainBeads.push(
@@ -644,8 +650,6 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
           `<text x="${x.toFixed(1)}" y="${(y + 2.7).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">${aa.abbr}</text>`
         );
       });
-
-      // Selo N-terminal (+K aa) caso a proteína exceda 10 resíduos (nada some do nada!)
       const nTip = nodes[nodes.length - 1];
       const nBadgeText = hiddenNCount > 0 ? `N (+${hiddenNCount} aa)` : 'N-term';
       const nBadgeW = hiddenNCount > 0 ? 54 : 38;
@@ -675,70 +679,78 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     };
 
     if (!done && activeSt) {
-      // Sítio E: tRNA descarregado saindo para o citosol
-      if (exitSt && exitSt.kind !== 'stop') {
-        const exShift = -14 - 44 * Math.max(decodeT * 0.35, easeTransloc);
-        const exOp = Math.max(0.08, 0.78 * (1 - easeTransloc * 0.85));
-        trnaParts.push(drawTrnaSvg(SITE_E_X + exShift, trnaBaseY - easeTransloc * 14, '', anticodonFor(exitSt.codon), 'var(--muted)', { opacity: exOp, hit: 'siteE', ariaLabel: `tRNA saindo no Sítio E (${exitSt.aa.abbr})` }));
+      // Sítio E: tRNA descarregado saindo suavemente para cima dentro do limite da 60S (nunca cruza a parede!)
+      if (!idle && exitSt && exitSt.kind !== 'stop' && easeTransloc < 0.85) {
+        const exShift = -14 * Math.max(decodeT * 0.4, easeTransloc);
+        const exLift = 18 * easeTransloc;
+        const exOp = Math.max(0.06, 0.72 * (1 - easeTransloc));
+        trnaParts.push(drawTrnaSvg(SITE_E_X + exShift, trnaBaseY - exLift, '', anticodonFor(exitSt.codon), 'var(--muted)', { opacity: exOp, hit: 'siteE', ariaLabel: `tRNA saindo no Sítio E (${exitSt.aa.abbr})` }));
+      } else if (idle && exitSt && exitSt.kind !== 'stop') {
+        trnaParts.push(drawTrnaSvg(SITE_E_X, trnaBaseY, '', anticodonFor(exitSt.codon), 'var(--muted)', { opacity: 0.42, hit: 'siteE', ariaLabel: `tRNA descarregado no Sítio E (${exitSt.aa.abbr})` }));
       }
 
-      // Sítio P: tRNA iniciador (step 0) ou peptidil-tRNA deslizando P → E na translocação
+      // Sítio P: em idle no passo 0 aguarda Met-tRNAi; nos demais passos segura o peptidil-tRNA (prevSt) com pontes H!
       if (isInit && stepIdx === 0) {
-        const initInY = trnaBaseY - (1 - decodeT) * 26;
-        const initClr = classColorForType(activeSt.aa.type);
-        const initTag = ribo.org === 'prok' ? 'fMet' : 'Met';
-        trnaParts.push(drawTrnaSvg(SITE_P_X, initInY, initTag, anticodonFor(activeSt.codon), initClr, { hit: 'siteP', ariaLabel: `${m.initTrna} no Sítio P` }));
-        if (decodeT > 0.65) emitCodonHBonds(SITE_P_X, activeSt.codon, (decodeT - 0.65) / 0.35);
+        if (!idle) {
+          const initInY = trnaBaseY - (1 - decodeT) * 26;
+          const initClr = classColorForType(activeSt.aa.type);
+          const initTag = ribo.org === 'prok' ? 'fMet' : 'Met';
+          trnaParts.push(drawTrnaSvg(SITE_P_X, initInY, initTag, anticodonFor(activeSt.codon), initClr, { hit: 'siteP', ariaLabel: `${m.initTrna} no Sítio P` }));
+          if (decodeT > 0.65) emitCodonHBonds(SITE_P_X, activeSt.codon, (decodeT - 0.65) / 0.35);
+        } else {
+          trnaParts.push(`<text x="${SITE_P_X}" y="142" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)" opacity="0.85">Aguardando ${m.initTrna}</text>`);
+        }
       } else if (prevSt && prevSt.kind !== 'stop') {
         const pClr = classColorForType(prevSt.aa.type);
         const pX = SITE_P_X + slideShiftX;
-        // Sem pílula duplicada no tRNA-P quando a cadeia acima já exibe o resíduo C-terminal ligado ao seu CCA 3'
         trnaParts.push(drawTrnaSvg(pX, trnaBaseY, '', anticodonFor(prevSt.codon), pClr, { hit: 'siteP', ariaLabel: `Peptidil-tRNA no Sítio P (${prevSt.aa.abbr})` }));
-        if (easeTransloc < 0.35) emitCodonHBonds(pX, prevSt.codon, 1 - easeTransloc / 0.35);
+        if (idle || easeTransloc < 0.35) emitCodonHBonds(pX, prevSt.codon, idle ? 1 : (1 - easeTransloc / 0.35));
       }
 
-      // Sítio A: aminoacil-tRNA chegando com eEF1A/EF-Tu·GTP, encaixando anticódon 1:1 e deslizando A → P
+      // Sítio A: em idle permanece LIVRE aguardando o tRNA cognato (sincronia 100% com Desafio tRNA!); na animação entra e transloca!
       if (!isInit) {
-        const aX = SITE_A_X + (1 - decodeT) * 44 + slideShiftX;
-        const aY = trnaBaseY - (1 - decodeT) * 24;
-        const aClr = isStop ? 'var(--base-u)' : classColorForType(activeSt.aa.type);
-        const rfShort = ribo.org === 'prok' ? (activeSt.codon === 'UGA' ? 'RF2' : 'RF1') : 'eRF1';
-        const showCargoA = isStop || ptcT < 0.55; // Após PTC transferir a cadeia p/ o tRNA-A, o resíduo aparece na cadeia sem duplicar!
-        trnaParts.push(drawTrnaSvg(
-          aX,
-          aY,
-          showCargoA ? (isStop ? rfShort : activeSt.aa.abbr) : '',
-          isStop ? 'STOP' : anticodonFor(activeSt.codon),
-          aClr,
-          { isStop, hit: isStop ? 'factor' : 'siteA', ariaLabel: isStop ? `Fator de liberação ${rfShort}` : `Aminoacil-tRNA ${activeSt.aa.abbr} no Sítio A` }
-        ));
-        if (!isStop && decodeT > 0.65) {
-          // Pontes de H visíveis tanto no encaixe em Sítio A (decodeT) quanto após assentar no Sítio P (easeTransloc > 0.7)
-          const hbOp = easeTransloc < 0.35
-            ? Math.min(1, (decodeT - 0.65) / 0.35) * (1 - easeTransloc / 0.35)
-            : (easeTransloc > 0.72 ? (easeTransloc - 0.72) / 0.28 : 0);
-          emitCodonHBonds(aX, activeSt.codon, hbOp);
-        }
+        if (idle) {
+          trnaParts.push(`<text x="${SITE_A_X}" y="142" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="${isStop ? 'var(--base-u)' : 'var(--base-t)'}" opacity="0.88">${isStop ? `Aguardando ${getReleaseFactorFor(activeSt.codon, ribo.org).split(' ')[0]}` : `Livre (${activeSt.codon})`}</text>`);
+        } else {
+          const aX = SITE_A_X + (1 - decodeT) * 44 + slideShiftX;
+          const aY = trnaBaseY - (1 - decodeT) * 24;
+          const aClr = isStop ? 'var(--base-u)' : classColorForType(activeSt.aa.type);
+          const rfShort = ribo.org === 'prok' ? (activeSt.codon === 'UGA' ? 'RF2' : 'RF1') : 'eRF1';
+          const showCargoA = isStop || ptcT < 0.55;
+          trnaParts.push(drawTrnaSvg(
+            aX,
+            aY,
+            showCargoA ? (isStop ? rfShort : activeSt.aa.abbr) : '',
+            isStop ? 'STOP' : anticodonFor(activeSt.codon),
+            aClr,
+            { isStop, hit: isStop ? 'factor' : 'siteA', ariaLabel: isStop ? `Fator de liberação ${rfShort}` : `Aminoacil-tRNA ${activeSt.aa.abbr} no Sítio A` }
+          ));
+          if (!isStop && decodeT > 0.65) {
+            const hbOp = easeTransloc < 0.35
+              ? Math.min(1, (decodeT - 0.65) / 0.35) * (1 - easeTransloc / 0.35)
+              : (easeTransloc > 0.72 ? (easeTransloc - 0.72) / 0.28 : 0);
+            emitCodonHBonds(aX, activeSt.codon, hbOp);
+          }
 
-        // Fatores GTP dinâmicos (eEF1A/EF-Tu → GDP+Pi → eEF2/EF-G)
-        const isTranslocPhase = subPhase > 0.68 && !isStop;
-        const factorText = isStop
-          ? getReleaseFactorFor(activeSt.codon, ribo.org)
-          : (isTranslocPhase ? m.efTransloc : m.efDecode);
-        const fx = isTranslocPhase ? (576 - 14 * Math.sin(translocT * Math.PI)) : (578 + (1 - decodeT) * 18);
-        trnaParts.push(
-          `<g class="dogma-svg-hit" data-ribo-hit="factor" tabindex="0" role="button" aria-label="Fator ${factorText}">`,
-          `<rect x="${fx.toFixed(1)}" y="102" width="114" height="22" rx="11" fill="color-mix(in srgb, var(--enz-topo) 18%, var(--surface))" stroke="var(--enz-topo)" stroke-width="1.6"/>`,
-          `<text x="${(fx + 57).toFixed(1)}" y="116" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${factorText}</text>`,
-          `</g>`
-        );
-        if (!isStop && ((subPhase > 0.30 && subPhase < 0.62) || subPhase > 0.80)) {
-          const gdpT = subPhase > 0.80 ? (subPhase - 0.80) / 0.20 : (subPhase - 0.30) / 0.32;
-          const gx = 636 + gdpT * 34;
-          const gy = 136 + gdpT * 20;
-          const gOp = 1 - Math.abs(gdpT - 0.45) * 1.4;
-          if (gOp > 0.08) {
-            trnaParts.push(`<text x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)" opacity="${gOp.toFixed(2)}">GDP + Pi ↗</text>`);
+          const isTranslocPhase = subPhase > 0.68 && !isStop;
+          const factorText = isStop
+            ? getReleaseFactorFor(activeSt.codon, ribo.org)
+            : (isTranslocPhase ? m.efTransloc : m.efDecode);
+          const fx = isTranslocPhase ? (576 - 14 * Math.sin(translocT * Math.PI)) : (578 + (1 - decodeT) * 18);
+          trnaParts.push(
+            `<g class="dogma-svg-hit" data-ribo-hit="factor" tabindex="0" role="button" aria-label="Fator ${factorText}">`,
+            `<rect x="${fx.toFixed(1)}" y="102" width="114" height="22" rx="11" fill="color-mix(in srgb, var(--enz-topo) 18%, var(--surface))" stroke="var(--enz-topo)" stroke-width="1.6"/>`,
+            `<text x="${(fx + 57).toFixed(1)}" y="116" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${factorText}</text>`,
+            `</g>`
+          );
+          if (!isStop && ((subPhase > 0.30 && subPhase < 0.62) || subPhase > 0.80)) {
+            const gdpT = subPhase > 0.80 ? (subPhase - 0.80) / 0.20 : (subPhase - 0.30) / 0.32;
+            const gx = 636 + gdpT * 34;
+            const gy = 136 + gdpT * 20;
+            const gOp = 1 - Math.abs(gdpT - 0.45) * 1.4;
+            if (gOp > 0.08) {
+              trnaParts.push(`<text x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)" opacity="${gOp.toFixed(2)}">GDP + Pi ↗</text>`);
+            }
           }
         }
       }
@@ -924,12 +936,13 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 
     const cur = ribo.steps[ribo.idx];
     const prev = ribo.idx > 0 ? ribo.steps[ribo.idx - 1] : null;
+    const isAtInit = ribo.idx === 0 && cur?.codon === 'AUG';
     if (siteE) siteE.textContent = ribo.idx > 1 && ribo.steps[ribo.idx - 2]?.aa ? `E · Sai tRNA (${ribo.steps[ribo.idx - 2].aa.abbr})` : 'E · Vazio';
-    if (siteP) siteP.textContent = ribo.prevAa ? `P · ${ribo.prevAa.abbr}-peptidil` : 'P · Vazio';
-    if (siteA) siteA.textContent = cur ? `A · ${cur.codon}` : 'A · Vazio';
+    if (siteP) siteP.textContent = isAtInit ? `P · ${cur.codon} (iniciação)` : (ribo.prevAa ? `P · ${ribo.prevAa.abbr}-peptidil` : 'P · Vazio');
+    if (siteA) siteA.textContent = isAtInit ? 'A · Livre' : (cur ? `A · ${cur.codon}` : 'A · Vazio');
 
     syncScrubberAndHud(ribo.idx);
-    renderRibosomeSvg(ribo.idx, 1);
+    renderRibosomeSvg(ribo.idx, 0, { idle: true });
     renderTrnaGameBar();
 
     if (statusEl) {
@@ -1044,7 +1057,8 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
       ribo.animStepIdx = -1;
       if (backBtn) backBtn.disabled = ribo.idx <= 0;
       syncScrubberAndHud(ribo.idx);
-      if (ribo.idx >= ribo.steps.length) renderRibosomeSvg(ribo.idx, 1);
+      if (ribo.idx >= ribo.steps.length) renderRibosomeSvg(ribo.idx, 1, { idle: true });
+      else renderRibosomeSvg(ribo.idx, 0, { idle: true });
       renderTrnaGameBar();
       if (autoContinue && ribo.playing) {
         if (ribo.idx >= ribo.steps.length) {
@@ -1121,7 +1135,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
   });
   polysomeToggle?.addEventListener('change', () => {
     ribo.polysome = Boolean(polysomeToggle.checked);
-    renderRibosomeSvg(ribo.idx, 1);
+    renderRibosomeSvg(ribo.idx, 0, { idle: true });
   });
   gameToggle?.addEventListener('change', () => {
     ribo.gameMode = Boolean(gameToggle.checked);
@@ -2381,11 +2395,12 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
           if (tromboneToggle?.checked && st.isLagPolActive && animP <= n + 1.2) {
             const leadSyncX = Math.min(colX(n - 1), startX + Math.max(0, boundary) * pitch);
             const hubX = (lagCx + leadSyncX) * 0.5;
+            const hubLbl = o.key === 'euk' ? 'Ctf4' : 'τ';
             enzBackLayer.push(
-              `<g class="repl-svg-enz-hit" data-enz="tau" data-focus="lag" tabindex="0" role="button" aria-label="Subunidade τ (Alça Trombone)" opacity="${(0.85 * lagOp).toFixed(2)}">`,
+              `<g class="repl-svg-enz-hit" data-enz="tau" data-focus="lag" tabindex="0" role="button" aria-label="Acoplador ${hubLbl} (Alça Trombone)" opacity="${(0.85 * lagOp).toFixed(2)}">`,
               `<path d="M ${lagCx.toFixed(1)} 98 C ${(lagCx - 18).toFixed(1)} 136, ${(hubX - 24).toFixed(1)} 150, ${hubX.toFixed(1)} 165 C ${(hubX + 18).toFixed(1)} 180, ${(leadSyncX - 18).toFixed(1)} 212, ${leadSyncX.toFixed(1)} 232" fill="none" stroke="var(--strand-lag)" stroke-width="2.2" stroke-dasharray="5 3"/>`,
-              `<circle cx="${hubX.toFixed(1)}" cy="165" r="8.5" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.8"/>`,
-              `<text x="${hubX.toFixed(1)}" y="167.8" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--pol-lag)">τ</text>`,
+              `<circle cx="${hubX.toFixed(1)}" cy="165" r="${o.key === 'euk' ? 11 : 8.5}" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.8"/>`,
+              `<text x="${hubX.toFixed(1)}" y="167.8" text-anchor="middle" font-size="${o.key === 'euk' ? 6.4 : 7.5}" font-weight="700" font-family="var(--font-mono)" fill="var(--pol-lag)">${hubLbl}</text>`,
               `</g>`
             );
           }

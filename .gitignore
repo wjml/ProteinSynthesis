@@ -13,8 +13,11 @@ documentacao-interface.md
 build-simulator.mjs
 *.artifact.json
 
-# Testes e logs
-tests/
+# Testes (apenas artefatos gerados) e logs
+tests/report/
+tests/test-results/
+tests/screenshots/
+playwright-report/
 test-results/
 audit/logs.json
 audit/screenshots/

@@ -58,13 +58,14 @@ export const PEDIGREE_PATTERNS = {
   },
   MT: {
     name: 'Herança Mitocondrial (Materna)',
-    desc: 'Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados transmitem a 0%.',
-    recurrence: '100% da prole de mãe afetada herda a variante de mtDNA (com expressividade variável por heteroplasmia); 0% da prole de pai afetado.',
+    desc: 'Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.',
+    recurrence: '100% da prole de mãe afetada herda a variante de mtDNA (expressividade variável por heteroplasmia); 0% da prole de pai afetado.',
     affected: new Set(['I-2', 'II-1', 'II-2', 'II-3', 'III-1', 'III-2', 'III-3', 'III-4']),
     carriers: new Set(),
     genotypes: {
       'I-1': 'mtWT', 'I-2': 'mtMut',
-      'II-1': 'mtMut', 'II-2': 'mtMut', 'II-3': 'mtMut', 'II-4': 'mtWT',
+      'II-1': 'mtMut', 'II-2': 'mtMut', 'II-5': 'mtWT', 'II-3': 'mtMut', 'II-4': 'mtWT',
+      'III-5': 'mtWT', 'III-6': 'mtWT',
       'III-1': 'mtMut', 'III-2': 'mtMut', 'III-3': 'mtMut', 'III-4': 'mtMut'
     }
   }
@@ -81,17 +82,18 @@ export function computeBayesianCarrierRisk(patternKey, { consang = false, normal
     const fold = riskPop > 0 ? (riskConsang / riskPop).toFixed(1) : '1.0';
     const base = 'Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%).';
     return consang
-      ? `${base} Com consanguinidade (F = 1/16, q = ${q}): risco aa sobe de ${(riskPop * 100).toFixed(2)}% para ${(riskConsang * 100).toFixed(2)}% (${fold}× maior).`
+      ? `${base} Prole de primos de 1º grau (F = 1/16, q = ${q}): risco populacional aa sobe de ${(riskPop * 100).toFixed(2)}% para ${(riskConsang * 100).toFixed(2)}% (${fold}× maior).`
       : `${base} Na população geral (q = ${q}), homozigose q² = ${(riskPop * 100).toFixed(2)}% e portadores 2pq = ${(2 * p * q * 100).toFixed(1)}%.`;
   }
   if (patternKey === 'XR') {
     // P(portadora | n filhos homens normais) = (0.5 * 0.5^n) / (0.5 * 0.5^n + 0.5) = 1 / (1 + 2^n)
     const post = 1 / (1 + Math.pow(2, nSons));
-    const childRisk = post * 0.25;
-    return `Bayes XR (mãe com risco a priori 50% e ${nSons} filho${nSons === 1 ? '' : 's'} homem${nSons === 1 ? '' : 'ns'} normal${nSons === 1 ? '' : 'is'}): P(portadora XᴬXᵃ) = ${(post * 100).toFixed(1)}% · Risco de próximo filho afetado = ${(childRisk * 100).toFixed(1)}%.`;
+    const pregRisk = post * 0.25;
+    const maleRisk = post * 0.5;
+    return `Bayes XR (risco a priori 50% · ${nSons} filho${nSons === 1 ? '' : 's'} homem${nSons === 1 ? '' : 'ns'} normal${nSons === 1 ? '' : 'is'}): P(portadora XᴬXᵃ) = ${(post * 100).toFixed(1)}% · Risco/gestação = ${(pregRisk * 100).toFixed(1)}% · Feto masculino = ${(maleRisk * 100).toFixed(1)}%.`;
   }
   if (patternKey === 'MT') {
-    return 'Herança não-mendeliana (mtDNA): probabilidade de transmissão materna ≈ 100% (risco clínico depende do limiar de heteroplasmia tecidual); transmissão paterna = 0%.';
+    return 'Herança não-mendeliana (mtDNA): transmissão materna ≈ 100% (limiar de heteroplasmia tecidual); transmissão paterna (II-2 → III-5/III-6) = 0%.';
   }
   return PEDIGREE_PATTERNS[patternKey]?.recurrence || '';
 }
@@ -101,37 +103,75 @@ export function renderPedigreeSvg(patternKey, options = {}) {
   const pat = PEDIGREE_PATTERNS[patternKey] || PEDIGREE_PATTERNS.AR;
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('viewBox', '0 0 560 280');
+  const isMt = patternKey === 'MT';
+  svg.setAttribute('viewBox', '0 0 640 302');
   const probandId = patternKey === 'AR' || patternKey === 'XD' ? 'III-2' : 'III-1';
 
-  const nodes = [
-    { id: 'I-1', x: 180, y: 44, sex: 'M' },
-    { id: 'I-2', x: 320, y: 44, sex: 'F' },
-    { id: 'II-1', x: 100, y: 136, sex: 'F' },
-    { id: 'II-2', x: 190, y: 136, sex: 'M' },
-    { id: 'II-3', x: 290, y: 136, sex: 'F' },
-    { id: 'II-4', x: 400, y: 136, sex: 'M' },
-    { id: 'III-1', x: 220, y: 228, sex: 'M' },
-    { id: 'III-2', x: 300, y: 228, sex: 'F' },
-    { id: 'III-3', x: 380, y: 228, sex: 'M' },
-    { id: 'III-4', x: 460, y: 228, sex: 'M' }
-  ];
+  const nodes = isMt
+    ? [
+        { id: 'I-1', x: 230, y: 40, sex: 'M' },
+        { id: 'I-2', x: 380, y: 40, sex: 'F' },
+        { id: 'II-1', x: 86, y: 132, sex: 'F' },
+        { id: 'II-2', x: 184, y: 132, sex: 'M' },
+        { id: 'II-5', x: 266, y: 132, sex: 'F' },
+        { id: 'II-3', x: 392, y: 132, sex: 'F' },
+        { id: 'II-4', x: 492, y: 132, sex: 'M' },
+        { id: 'III-5', x: 184, y: 230, sex: 'M' },
+        { id: 'III-6', x: 266, y: 230, sex: 'F' },
+        { id: 'III-1', x: 356, y: 230, sex: 'M' },
+        { id: 'III-2', x: 432, y: 230, sex: 'F' },
+        { id: 'III-3', x: 508, y: 230, sex: 'M' },
+        { id: 'III-4', x: 584, y: 230, sex: 'M' }
+      ]
+    : [
+        { id: 'I-1', x: 210, y: 40, sex: 'M' },
+        { id: 'I-2', x: 370, y: 40, sex: 'F' },
+        { id: 'II-1', x: 118, y: 132, sex: 'F' },
+        { id: 'II-2', x: 224, y: 132, sex: 'M' },
+        { id: 'II-3', x: 340, y: 132, sex: 'F' },
+        { id: 'II-4', x: 468, y: 132, sex: 'M' },
+        { id: 'III-1', x: 244, y: 230, sex: 'M' },
+        { id: 'III-2', x: 350, y: 230, sex: 'F' },
+        { id: 'III-3', x: 456, y: 230, sex: 'M' },
+        { id: 'III-4', x: 562, y: 230, sex: 'M' }
+      ];
 
-  const lines = [
-    [198, 44, 302, 44],
-    [250, 44, 250, 92],
-    [100, 92, 290, 92],
-    [100, 92, 100, 118],
-    [190, 92, 190, 118],
-    [290, 92, 290, 118],
-    [308, 136, 382, 136],
-    [345, 136, 345, 184],
-    [220, 184, 460, 184],
-    [220, 184, 220, 210],
-    [300, 184, 300, 210],
-    [380, 184, 380, 210],
-    [460, 184, 460, 210]
-  ];
+  const lines = isMt
+    ? [
+        [248, 40, 362, 40],
+        [305, 40, 305, 88],
+        [86, 88, 392, 88],
+        [86, 88, 86, 114],
+        [184, 88, 184, 114],
+        [392, 88, 392, 114],
+        [202, 132, 248, 132],
+        [225, 132, 225, 182],
+        [184, 182, 266, 182],
+        [184, 182, 184, 212],
+        [266, 182, 266, 212],
+        [410, 132, 474, 132],
+        [442, 132, 442, 182],
+        [356, 182, 584, 182],
+        [356, 182, 356, 212],
+        [432, 182, 432, 212],
+        [508, 182, 508, 212],
+        [584, 182, 584, 212]
+      ]
+    : [
+        [228, 40, 352, 40],
+        [290, 40, 290, 88],
+        [118, 88, 340, 88],
+        [118, 88, 118, 114],
+        [224, 88, 224, 114],
+        [340, 88, 340, 114],
+        [358, 132, 450, 132],
+        [404, 132, 404, 182],
+        [244, 182, 562, 182],
+        [244, 182, 244, 212],
+        [350, 182, 350, 212],
+        [456, 182, 456, 212],
+        [562, 182, 562, 212]
+      ];
 
   lines.forEach(([x1, y1, x2, y2]) => {
     const l = document.createElementNS(svgNS, 'line');
@@ -144,37 +184,40 @@ export function renderPedigreeSvg(patternKey, options = {}) {
   });
 
   if (consang) {
-    // Barra dupla de consanguinidade (=) entre II-3 e II-4 + arco indicando ancestral comum (primos de 1º grau)
+    // Barra dupla de consanguinidade (=) entre II-3 e II-4 + arco ancestral comum + F=1/16 atribuído corretamente à PROLE III
+    const xL = isMt ? 410 : 358;
+    const xR = isMt ? 474 : 450;
+    const xM = (xL + xR) / 2;
     const dup = document.createElementNS(svgNS, 'line');
-    dup.setAttribute('x1', '308'); dup.setAttribute('y1', '141');
-    dup.setAttribute('x2', '382'); dup.setAttribute('y2', '141');
+    dup.setAttribute('x1', String(xL)); dup.setAttribute('y1', '137');
+    dup.setAttribute('x2', String(xR)); dup.setAttribute('y2', '137');
     dup.setAttribute('stroke', 'var(--danger)');
     dup.setAttribute('stroke-width', '2');
     svg.appendChild(dup);
     const ancPath = document.createElementNS(svgNS, 'path');
-    ancPath.setAttribute('d', 'M 290 118 C 312 68, 378 68, 400 118');
+    ancPath.setAttribute('d', `M ${xL - 18} 114 C ${xM - 30} 64, ${xM + 30} 64, ${xR + 18} 114`);
     ancPath.setAttribute('fill', 'none');
     ancPath.setAttribute('stroke', 'var(--danger)');
     ancPath.setAttribute('stroke-width', '1.4');
     ancPath.setAttribute('stroke-dasharray', '4 3');
-    ancPath.setAttribute('opacity', '0.78');
+    ancPath.setAttribute('opacity', '0.8');
     svg.appendChild(ancPath);
     const ancLbl = document.createElementNS(svgNS, 'text');
-    ancLbl.setAttribute('x', '345'); ancLbl.setAttribute('y', '79');
+    ancLbl.setAttribute('x', String(xM)); ancLbl.setAttribute('y', '74');
     ancLbl.setAttribute('text-anchor', 'middle');
     ancLbl.setAttribute('font-size', '8.2');
     ancLbl.setAttribute('font-family', 'IBM Plex Mono, monospace');
     ancLbl.setAttribute('fill', 'var(--danger)');
-    ancLbl.textContent = 'Ancestral comum';
+    ancLbl.textContent = 'Ancestral comum (primos)';
     svg.appendChild(ancLbl);
     const fTag = document.createElementNS(svgNS, 'text');
-    fTag.setAttribute('x', '345'); fTag.setAttribute('y', '128');
+    fTag.setAttribute('x', String(xM)); fTag.setAttribute('y', '175');
     fTag.setAttribute('text-anchor', 'middle');
-    fTag.setAttribute('font-size', '9');
+    fTag.setAttribute('font-size', '8.8');
     fTag.setAttribute('font-weight', '700');
     fTag.setAttribute('font-family', 'IBM Plex Mono, monospace');
     fTag.setAttribute('fill', 'var(--danger)');
-    fTag.textContent = 'F=1/16';
+    fTag.textContent = 'Prole III: F=1/16';
     svg.appendChild(fTag);
   }
 
@@ -219,13 +262,27 @@ export function renderPedigreeSvg(patternKey, options = {}) {
       svg.appendChild(arrow);
     }
 
+    // Rótulo em 2 linhas (<tspan>) eliminando qualquer colisão horizontal em III-3/III-4 e XR!
     const lbl = document.createElementNS(svgNS, 'text');
-    lbl.setAttribute('x', n.x); lbl.setAttribute('y', n.y + 30);
+    lbl.setAttribute('x', n.x); lbl.setAttribute('y', n.y + 29);
     lbl.setAttribute('text-anchor', 'middle');
-    lbl.setAttribute('font-size', '10.5');
+    lbl.setAttribute('font-size', '9.8');
+    lbl.setAttribute('font-weight', '700');
     lbl.setAttribute('font-family', 'IBM Plex Mono, monospace');
     lbl.setAttribute('fill', 'currentColor');
-    lbl.textContent = showGenotypes ? `${n.id} (${pat.genotypes[n.id]})` : n.id;
+    const tId = document.createElementNS(svgNS, 'tspan');
+    tId.setAttribute('x', n.x);
+    tId.textContent = n.id;
+    lbl.appendChild(tId);
+    if (showGenotypes && pat.genotypes[n.id]) {
+      const tGeno = document.createElementNS(svgNS, 'tspan');
+      tGeno.setAttribute('x', n.x);
+      tGeno.setAttribute('dy', '12.5');
+      tGeno.setAttribute('font-size', '8.8');
+      tGeno.setAttribute('font-weight', '600');
+      tGeno.textContent = `(${pat.genotypes[n.id]})`;
+      lbl.appendChild(tGeno);
+    }
     svg.appendChild(lbl);
   });
 
@@ -241,18 +298,18 @@ export const KARYOTYPE_CONDITIONS = {
   turner: { name: 'Síndrome de Turner', iscn: '45, X', extra: null, delPair: null, sex: ['X'], desc: 'Monossomia do cromossomo X (única monossomia viável na espécie humana).' },
   klinefelter: { name: 'Síndrome de Klinefelter', iscn: '47, XXY', extra: null, delPair: null, sex: ['X', 'X', 'Y'], desc: 'Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).' },
   criduchat: { name: 'Síndrome de Cri-du-Chat', iscn: '46, XX, del(5p)', extra: null, delPair: 5, sex: ['X', 'X'], desc: 'Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).' },
-  philadelphia: { name: 'Cromossomo Filadélfia (LMC)', iscn: '46, XY, t(9;22)(q34;q11)', extra: null, delPair: null, translocPairs: [9, 22], sex: ['X', 'Y'], desc: 'Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22, criando o gene de fusão oncogênico BCR-ABL1 (tirosina quinase constitutiva) na Leucemia Mieloide Crônica.' },
-  robertsonian: { name: 'Portador Translocação Robertsoniana', iscn: '45, XX, rob(14;21)(q10;q10)', extra: null, delPair: null, translocPairs: [14, 21], sex: ['X', 'X'], desc: 'Fusão cêntrica dos braços longos de dois acrocêntricos (14 e 21). Portador fenotipicamente normal (45 cromossomos), mas com risco reprodutivo (~10–15%) de prole com Síndrome de Down por translocação.' }
+  philadelphia: { name: 'Cromossomo Filadélfia (LMC)', iscn: '46, XY, t(9;22)(q34;q11)', extra: null, delPair: null, translocPairs: [9, 22], translocLabel: 'Translocação recíproca t(9;22)(q34;q11)', sex: ['X', 'Y'], desc: 'Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22 (der(9) alongado e der(22) Filadélfia encurtado), criando o gene de fusão oncogênico BCR-ABL1 na LMC.' },
+  robertsonian: { name: 'Portador Translocação Robertsoniana', iscn: '45, XX, rob(14;21)(q10;q10)', extra: null, delPair: null, translocPairs: [14, 21], robFusion: [14, 21], translocLabel: 'Fusão cêntrica rob(14;21)(q10;q10)', sex: ['X', 'X'], desc: 'Fusão cêntrica dos braços longos de dois acrocêntricos (14 e 21) formando 1 cromossomo derivado der(14;21): total de 45 cromossomos. Portador fenotipicamente normal, com risco (~10–15%) de prole com Síndrome de Down por translocação.' }
 };
 
 export const DENVER_GROUPS = [
-  { group: 'A', pairs: [1, 2, 3], h: 54, morph: 'Metacêntrico', pRatio: 0.48 },
+  { group: 'A', pairs: [1, 2, 3], h: 54, morph: 'Metacêntrico (2: Submetacêntrico)', pRatio: 0.48 },
   { group: 'B', pairs: [4, 5], h: 48, morph: 'Submetacêntrico', pRatio: 0.30 },
   { group: 'C', pairs: [6, 7, 8, 9, 10, 11, 12], h: 40, morph: 'Submetacêntrico', pRatio: 0.34 },
-  { group: 'D', pairs: [13, 14, 15], h: 34, morph: 'Acrocêntrico', pRatio: 0.14 },
-  { group: 'E', pairs: [16, 17, 18], h: 29, morph: 'Submetacêntrico', pRatio: 0.32 },
+  { group: 'D', pairs: [13, 14, 15], h: 34, morph: 'Acrocêntrico (c/ satélites NOR)', pRatio: 0.14 },
+  { group: 'E', pairs: [16, 17, 18], h: 29, morph: 'Submetacêntrico (16: Metacêntrico)', pRatio: 0.32 },
   { group: 'F', pairs: [19, 20], h: 24, morph: 'Metacêntrico', pRatio: 0.46 },
-  { group: 'G', pairs: [21, 22], h: 20, morph: 'Acrocêntrico', pRatio: 0.16 }
+  { group: 'G', pairs: [21, 22], h: 20, morph: 'Acrocêntrico (c/ satélites NOR)', pRatio: 0.16 }
 ];
 
 export function simulateNondisjunction(phase = 'meiosis1', origin = 'maternal') {
@@ -290,56 +347,3 @@ export const CODON_64 = {
   UGU:'Cys', UGC:'Cys', UGA:'STOP', UGG:'Trp', CGU:'Arg', CGC:'Arg', CGA:'Arg', CGG:'Arg',
   AGU:'Ser', AGC:'Ser', AGA:'Arg', AGG:'Arg', GGU:'Gly', GGC:'Gly', GGA:'Gly', GGG:'Gly'
 };
-
-export const QUIZ_BANK = [
-  { cat: 'molecular', q: 'Um códon UAG surgiu no meio do éxon 2 do gene HBB. Qual o tipo de mutação?', opts: ['Silenciosa', 'Missense', 'Nonsense', 'Stoploss'], ans: 2 },
-  { cat: 'molecular', q: 'Na fita molde de DNA 3\'-TAC-5\', qual é o RNAm transcrito e o aminoácido?', opts: ['5\'-AUG-3\' → Metionina', '5\'-UAC-3\' → Tirosina', '5\'-GUA-3\' → Valina', '5\'-CAU-3\' → Histidina'], ans: 0 },
-  { cat: 'mendel', q: 'No cruzamento AaBb × AaBb sem epistasia, qual a proporção fenotípica esperada?', opts: ['9:3:4', '9:3:3:1', '12:3:1', '3:1'], ans: 1 },
-  { cat: 'mendel', q: 'Qual proporção fenotípica caracteriza a Epistasia Recessiva?', opts: ['15:1', '9:7', '9:3:4', '12:3:1'], ans: 2 },
-  { cat: 'pedigree', q: 'Um homem afetado transmite a característica para 100% de suas filhas e 0% de seus filhos. O padrão é:', opts: ['Autossômica Recessiva', 'Ligada ao X Dominante', 'Ligada ao X Recessiva', 'Mitocondrial'], ans: 1 },
-  { cat: 'popgen', q: 'Em equilíbrio de Hardy-Weinberg, se q = 0,3, qual a frequência esperada de heterozigotos (2pq)?', opts: ['0,09', '0,21', '0,42', '0,49'], ans: 2 },
-  { cat: 'karyotype', q: 'Qual a notação ISCN correta para uma mulher com Síndrome de Turner?', opts: ['47, XX, +21', '45, X', '47, XXY', '46, XY'], ans: 1 }
-];
-
-export function generateDynamicQuestion(cat = 'all') {
-  const cats = ['molecular', 'popgen'];
-  const chosen = cat === 'all' ? cats[Math.floor(Math.random() * cats.length)] : cat;
-
-  if (chosen === 'molecular') {
-    const keys = Object.keys(CODON_64);
-    const codon = keys[Math.floor(Math.random() * keys.length)];
-    const ansAa = CODON_64[codon];
-    const pool = [...new Set(Object.values(CODON_64))].filter(x => x !== ansAa);
-    const distractors = [];
-    while (distractors.length < 3) {
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      if (!distractors.includes(pick)) distractors.push(pick);
-    }
-    const opts = [ansAa, ...distractors].sort(() => Math.random() - 0.5);
-    return {
-      cat: 'molecular',
-      q: `[Gerada] Qual aminoácido (ou sinal) corresponde ao códon de RNAm 5'-${codon}-3'?`,
-      opts,
-      ans: opts.indexOf(ansAa)
-    };
-  }
-
-  if (chosen === 'popgen') {
-    const q = Number((0.1 + Math.floor(Math.random() * 4) * 0.1).toFixed(1));
-    const p = Number((1 - q).toFixed(1));
-    const het = Number((2 * p * q).toFixed(2));
-    const opts = [het.toFixed(2), (p * p).toFixed(2), (q * q).toFixed(2), (p * q).toFixed(2)]
-      .filter((v, i, a) => a.indexOf(v) === i);
-    while (opts.length < 4) opts.push((Math.random() * 0.5).toFixed(2));
-    const sorted = opts.sort(() => Math.random() - 0.5);
-    return {
-      cat: 'popgen',
-      q: `[Gerada] Em equilíbrio de Hardy-Weinberg com q = ${q}, qual a frequência esperada de heterozigotos (2pq)?`,
-      opts: sorted,
-      ans: sorted.indexOf(het.toFixed(2))
-    };
-  }
-
-  const filtered = cat === 'all' ? QUIZ_BANK : QUIZ_BANK.filter(x => x.cat === cat);
-  return filtered[Math.floor(Math.random() * filtered.length)] || QUIZ_BANK[0];
-}

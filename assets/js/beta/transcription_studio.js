@@ -915,7 +915,11 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     clearTimers();
     setPlayUI(false);
     dialog.close();
-    onOpenRibosome?.();
+    const matureMrna = tx.model?.matureMrna || '';
+    const altLabel = tx.org === 'prok'
+      ? "RNAm Procariótico (5'→3')"
+      : (tx.altSplice ? "Isoforma Alternativa (ΔÉxon 2)" : "Isoforma Canônica (Éxons 1–2–3)");
+    onOpenRibosome?.({ matureMrna, label: altLabel });
   });
 
   scrubber?.addEventListener('input', () => {

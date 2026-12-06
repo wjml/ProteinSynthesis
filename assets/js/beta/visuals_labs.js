@@ -22,13 +22,24 @@ function elSvg(tag, attrs = {}, text = '') {
 /* ═══════════════════════════════════════════════════════════════
  * 1. CARIÓTIPO: IDEOGRAMAS SVG (CENTRÔMERO p/q + BANDAMENTO G)
  * ═══════════════════════════════════════════════════════════════ */
-export function renderChromosomeSvg({ h = 40, pRatio = 0.34, isAnomaly = false, isSex = false, isDeletedP = false, isTranslocated = false }) {
+export function renderChromosomeSvg({
+  h = 40,
+  pRatio = 0.34,
+  isAnomaly = false,
+  isSex = false,
+  isDeletedP = false,
+  isTranslocated = false,
+  translocMode = '',
+  isAcrocentric = false,
+  isRobFusion = false
+}) {
   const w = 16;
-  const totalH = Math.max(22, h);
+  const adjH = translocMode === 'longer' ? Math.round(h * 1.18) : (translocMode === 'shorter' ? Math.max(18, Math.round(h * 0.72)) : h);
+  const totalH = Math.max(20, isRobFusion ? Math.max(46, Math.round(h * 1.38)) : adjH);
   const svg = elSvg('svg', {
-    viewBox: `0 0 ${w} ${totalH + 4}`,
+    viewBox: `0 0 ${w} ${totalH + 6}`,
     width: w,
-    height: totalH + 4,
+    height: totalH + 6,
     class: 'chrom-svg',
     'aria-hidden': 'true'
   });
@@ -37,16 +48,28 @@ export function renderChromosomeSvg({ h = 40, pRatio = 0.34, isAnomaly = false, 
   const bodyFill = isAnomaly ? 'var(--danger-soft)' : (isSex ? 'rgba(137,87,229,0.16)' : 'var(--surface)');
   const bandFill = isAnomaly ? 'var(--danger)' : (isSex ? 'var(--base-u)' : 'var(--muted)');
 
-  const centroY = 2 + Math.round(totalH * pRatio);
-  const pTop = isDeletedP ? 2 + Math.round((centroY - 2) * 0.58) : 2;
+  const effRatio = isRobFusion ? 0.38 : pRatio;
+  const topPad = isAcrocentric && !isRobFusion ? 5 : 2;
+  const centroY = topPad + Math.round((totalH - topPad + 2) * effRatio);
+  const pTop = isDeletedP ? topPad + Math.round((centroY - topPad) * 0.58) : topPad;
   const pH = Math.max(4, centroY - pTop - 1.5);
   const qTop = centroY + 1.5;
   const qH = Math.max(8, 2 + totalH - qTop);
 
-  // Braço curto (p)
+  // Satélites / regiões NOR características nos acrocêntricos (grupos D e G)
+  if (isAcrocentric && !isRobFusion) {
+    svg.appendChild(elSvg('line', { x1: 6, y1: 3, x2: 6, y2: pTop, stroke: accent, 'stroke-width': 1 }));
+    svg.appendChild(elSvg('line', { x1: 10, y1: 3, x2: 10, y2: pTop, stroke: accent, 'stroke-width': 1 }));
+    svg.appendChild(elSvg('circle', { cx: 6, cy: 2.2, r: 1.5, fill: accent }));
+    svg.appendChild(elSvg('circle', { cx: 10, cy: 2.2, r: 1.5, fill: accent }));
+  }
+
+  // Braço curto (p) — ou braço q21 fundido em der(14;21)
   svg.appendChild(elSvg('rect', {
     x: 3, y: pTop, width: 10, height: pH, rx: 4,
-    fill: bodyFill, stroke: accent, 'stroke-width': 1.4
+    fill: isRobFusion ? 'rgba(126,34,206,0.22)' : bodyFill,
+    stroke: isRobFusion ? 'var(--base-u)' : accent,
+    'stroke-width': 1.4
   }));
   // Marcador de deleção terminal 5p- (Cri-du-Chat)
   if (isDeletedP) {
@@ -67,9 +90,9 @@ export function renderChromosomeSvg({ h = 40, pRatio = 0.34, isAnomaly = false, 
     x: 3, y: qTop, width: 10, height: qH, rx: 4,
     fill: bodyFill, stroke: accent, 'stroke-width': 1.4
   }));
-  // Segmento translocado recíproco t(9;22) no terminal do braço longo q
-  if (isTranslocated) {
-    const tipH = Math.max(5, Math.round(qH * 0.34));
+  // Segmento translocado recíproco t(9;22) no terminal do braço longo q (der(9) alongado / der(22) Filadélfia encurtado)
+  if (isTranslocated && !isRobFusion) {
+    const tipH = Math.max(5, Math.round(qH * (translocMode === 'longer' ? 0.36 : 0.28)));
     svg.appendChild(elSvg('rect', {
       x: 3, y: qTop + qH - tipH, width: 10, height: tipH, rx: 3,
       fill: 'var(--base-u)', stroke: 'var(--danger)', 'stroke-width': 1.2, opacity: 0.85
@@ -99,7 +122,7 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
   host.textContent = '';
 
   const svg = elSvg('svg', {
-    viewBox: '0 0 600 156',
+    viewBox: '0 0 600 166',
     role: 'img',
     'aria-label': `Diagrama de não-disjunção na ${phase} de origem ${origin}`
   });
@@ -149,16 +172,19 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
   svg.appendChild(elSvg('text', { x: 272, y: 146, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: !isM1 ? 'var(--danger)' : 'var(--muted)' },
     !isM1 ? '✕ Não-Disjunção M-II' : 'Meiose II Normal'));
 
-  // 4 Gametas finais com bastões cromossômicos ilustrativos
+  // 4 Gametas finais com bastões cromossômicos ilustrativos (regex tolerante a espaço "n + 1" / "n+1" e "n - 1" / "n-1")
+  const isOogenesis = origin === 'maternal';
   (sim.gametes || []).forEach((gText, idx) => {
     const cy = gYs[idx];
-    const isPlus = gText.includes('+1');
-    const isMinus = gText.includes('-1');
+    const isPlus = /\+\s*1/.test(gText);
+    const isMinus = /[-−]\s*1/.test(gText);
     const stroke = isPlus ? 'var(--base-t)' : (isMinus ? 'var(--danger)' : 'var(--success)');
+    const isPolar = isOogenesis && idx > 0;
     svg.appendChild(elSvg('rect', {
-      x: 316, y: cy - 13, width: 142, height: 26, rx: 13,
-      fill: 'var(--surface)', stroke, 'stroke-width': 1.7,
-      'stroke-dasharray': isMinus ? '4 2' : ''
+      x: 316, y: cy - 13, width: 146, height: 26, rx: 13,
+      fill: 'var(--surface)', stroke, 'stroke-width': isPolar ? 1.3 : 1.8,
+      'stroke-dasharray': isMinus ? '4 2' : (isPolar ? '3 2' : ''),
+      opacity: isPolar ? 0.78 : 1
     }));
     if (isPlus) {
       svg.appendChild(elSvg('rect', { x: 325, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
@@ -169,10 +195,14 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
       svg.appendChild(elSvg('circle', { cx: 329, cy, r: 4, fill: 'none', stroke, 'stroke-dasharray': '2 2' }));
     }
     svg.appendChild(elSvg('text', {
-      x: 394, y: cy + 4, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 700,
+      x: 396, y: cy + 3.8, 'text-anchor': 'middle', 'font-size': 8.9, 'font-weight': 700,
       'font-family': 'IBM Plex Mono, monospace', fill: stroke
-    }, gText));
+    }, isOogenesis ? (idx === 0 ? `${gText} ★` : `${gText} (CP)`) : gText));
   });
+  if (isOogenesis) {
+    svg.appendChild(elSvg('text', { x: 430, y: 159, 'text-anchor': 'middle', 'font-size': 7.5, fill: 'var(--muted)' },
+      '★ Ovócito maduro · (CP) Corpúsculo polar (mesmo perfil de risco)'));
+  }
 
   // Painel de zigotos resultantes
   svg.appendChild(elSvg('rect', { x: 472, y: 16, width: 120, height: 118, rx: 10, fill: 'var(--accent-soft)', stroke: 'var(--accent-border)' }));

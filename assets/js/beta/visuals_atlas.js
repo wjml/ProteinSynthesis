@@ -100,7 +100,7 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false) {
     svg.appendChild(elSvg('text', { x: 20, y: 22, 'font-size': 9.4, 'font-weight': 700, fill: isMut ? 'var(--danger)' : 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' },
       isMut ? 'MUTAÇÃO NONSENSE (UAG PREMATURO · β-GLOBINA TRUNCADA)' : 'TRADUÇÃO ÍNTEGRA DA β-GLOBINA + DOMÍNIO HEME'));
 
-    const codons = isMut ? ['AUG', 'GUG', 'CAC', 'CUG', 'ACU', 'UAG'] : ['AUG', 'GUG', 'CAC', 'CUG', 'ACU', 'CCU', 'GAG'];
+    const codons = isMut ? ['AUG', 'GUG', 'CAC', 'CUG', 'ACU', 'UAG'] : ['AUG', 'GUG', 'CAC', 'CUG', 'ACU', 'UGG', 'GAG'];
     codons.forEach((c, idx) => {
       const x = 20 + idx * 46;
       const isStop = c === 'UAG';

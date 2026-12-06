@@ -123,13 +123,28 @@ export function simulateCrisprRepair(dna, cutPos, mode, donor = '') {
  */
 export function checkHdrPamPreservation(editedDna, target) {
   if (!editedDna || !target || !target.pam) return { intact: false, note: '' };
-  const clean = String(editedDna).toUpperCase();
-  const intact = clean.includes(target.pam);
+  const clean = String(editedDna).toUpperCase().replace(/[^ATCG]/g, '');
+  const isCas12a = target.nuclease === 'cas12a';
+  const isRev = target.strand === '-';
+  const pamLen = target.pam.length || (isCas12a ? 4 : 3);
+  const expectedOnPlus = isRev ? reverseComplementDna(target.pam) : target.pam;
+  let intact = false;
+  if (Number.isFinite(target.index)) {
+    const protoStart = Math.max(0, target.index);
+    const protoEnd = protoStart + 20;
+    const pamStart = isCas12a
+      ? (isRev ? protoEnd : Math.max(0, protoStart - pamLen))
+      : (isRev ? Math.max(0, protoStart - pamLen) : protoEnd);
+    const slice = clean.slice(Math.max(0, pamStart - 1), Math.min(clean.length, pamStart + pamLen + 1));
+    intact = slice.includes(expectedOnPlus);
+  } else {
+    intact = clean.includes(expectedOnPlus);
+  }
   return {
     intact,
     note: intact
-      ? `⚠ Alerta HDR: o motivo PAM (${target.pam}) segue intacto no molde editado — em laboratório, recomenda-se introduzir uma mutação silenciosa no PAM para evitar re-clivagem pela ${target.nuclease === 'cas12a' ? 'Cas12a' : 'SpCas9'}.`
-      : `✓ PAM (${target.pam}) interrompido no template HDR — reduz risco de re-clivagem após o reparo.`
+      ? `⚠ Alerta HDR: o motivo PAM (${target.pam}${isRev ? ` / ${expectedOnPlus} na fita +` : ''}) segue intacto no locus editado — recomenda-se introduzir mutação silenciosa no PAM para evitar re-clivagem pela ${isCas12a ? 'Cas12a' : 'SpCas9'}.`
+      : `✓ PAM (${target.pam}) interrompido no locus HDR — reduz risco de re-clivagem após o reparo.`
   };
 }
 

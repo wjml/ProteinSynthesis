@@ -2170,7 +2170,26 @@ body.dark-theme .ribo-codon-pill.is-current {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 310px;
+  max-height: 280px;
+}
+
+#ribosome-dialog .ribo-scene-svg {
+  max-height: 238px;
+}
+
+#ribosome-dialog .ribo-chain {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.beta-dialog-xl .wb-actions-bar {
+  position: sticky;
+  bottom: -16px;
+  z-index: 6;
+  background: var(--surface);
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--border);
 }
 
 .dogma-svg-hit {
