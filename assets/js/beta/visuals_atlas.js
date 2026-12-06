@@ -42,57 +42,69 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false) {
 
     const drawTetramer = (cx, cy, sc = 1, mut = false) => {
       const g = elSvg('g', { transform: `translate(${cx},${cy}) scale(${sc})` });
-      // 2 subunidades α (topo-esq, baixo-dir) + 2 subunidades β (topo-dir, baixo-esq)
+      // 2 subunidades α (topo-esq, baixo-dir) + 2 subunidades β (topo-dir, baixo-esq) com separação limpa rótulo ↔ Heme
       const subs = [
-        { x: -11, y: -9, lbl: 'α₁', fill: 'rgba(15,118,110,0.22)', stroke: 'var(--accent)' },
-        { x: 11, y: -9, lbl: 'β₁', fill: mut ? 'rgba(220,38,38,0.22)' : 'rgba(37,99,235,0.20)', stroke: mut ? 'var(--danger)' : 'var(--base-a)' },
-        { x: -11, y: 9, lbl: 'β₂', fill: mut ? 'rgba(220,38,38,0.22)' : 'rgba(37,99,235,0.20)', stroke: mut ? 'var(--danger)' : 'var(--base-a)' },
-        { x: 11, y: 9, lbl: 'α₂', fill: 'rgba(15,118,110,0.22)', stroke: 'var(--accent)' }
+        { x: -12.5, y: -11, lbl: 'α₁', fill: 'rgba(15,118,110,0.20)', stroke: 'var(--accent)' },
+        { x: 12.5, y: -11, lbl: 'β₁', fill: mut ? 'rgba(220,38,38,0.20)' : 'rgba(37,99,235,0.18)', stroke: mut ? 'var(--danger)' : 'var(--base-a)' },
+        { x: -12.5, y: 11, lbl: 'β₂', fill: mut ? 'rgba(220,38,38,0.20)' : 'rgba(37,99,235,0.18)', stroke: mut ? 'var(--danger)' : 'var(--base-a)' },
+        { x: 12.5, y: 11, lbl: 'α₂', fill: 'rgba(15,118,110,0.20)', stroke: 'var(--accent)' }
       ];
       subs.forEach((s) => {
-        g.appendChild(elSvg('circle', { cx: s.x, cy: s.y, r: 10.5, fill: s.fill, stroke: s.stroke, 'stroke-width': 1.5 }));
-        // Disco heme central
-        g.appendChild(elSvg('circle', { cx: s.x, cy: s.y, r: 2.3, fill: '#b45309', opacity: 0.85 }));
-        g.appendChild(elSvg('text', { x: s.x, y: s.y + 8.5, 'text-anchor': 'middle', 'font-size': 6.2, 'font-weight': 700, fill: s.stroke }, s.lbl));
+        g.appendChild(elSvg('circle', { cx: s.x, cy: s.y, r: 12.2, fill: s.fill, stroke: s.stroke, 'stroke-width': 1.4 }));
+        g.appendChild(elSvg('text', { x: s.x, y: s.y - 2.2, 'text-anchor': 'middle', 'font-size': 6.8, 'font-weight': 700, fill: s.stroke }, s.lbl));
+        // Grupo Heme (Fe²⁺) separado na metade inferior da globina
+        g.appendChild(elSvg('circle', { cx: s.x, cy: s.y + 5.6, r: 2.8, fill: '#b45309', stroke: '#fde68a', 'stroke-width': 0.7 }));
       });
       if (mut) {
         // Saliência hidrofóbica Val6 (direita) + bolso receptor Phe85/Leu88 (esquerda)
-        g.appendChild(elSvg('polygon', { points: '20,-13 27,-9 20,-5', fill: 'var(--danger)' }));
-        g.appendChild(elSvg('path', { d: 'M-21,-13 L-16,-9 L-21,-5', fill: 'var(--bg)', stroke: 'var(--danger)', 'stroke-width': 1.3 }));
+        g.appendChild(elSvg('polygon', { points: '23.5,-15 30.5,-11 23.5,-7', fill: 'var(--danger)' }));
+        g.appendChild(elSvg('path', { d: 'M-24.5,-15 L-19,-11 L-24.5,-7', fill: 'var(--bg)', stroke: 'var(--danger)', 'stroke-width': 1.3 }));
       }
       svg.appendChild(g);
     };
 
     if (isMut) {
       // Polímero rígido encaixando Val6 → bolso hidrofóbico
-      svg.appendChild(elSvg('line', { x1: 28, y1: 62, x2: 186, y2: 62, stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '3 2', opacity: 0.45 }));
-      drawTetramer(50, 62, 0.88, true);
-      drawTetramer(106, 62, 0.88, true);
-      drawTetramer(162, 62, 0.88, true);
+      svg.appendChild(elSvg('line', { x1: 24, y1: 60, x2: 190, y2: 60, stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '3 2', opacity: 0.45 }));
+      drawTetramer(47, 60, 0.84, true);
+      drawTetramer(106, 60, 0.84, true);
+      drawTetramer(165, 60, 0.84, true);
       svg.appendChild(elSvg('text', { x: 107, y: 99, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--danger)', 'font-weight': 700 }, 'Encaixe Val6 → Bolso hidrofóbico'));
       svg.appendChild(elSvg('text', { x: 107, y: 111, 'text-anchor': 'middle', 'font-size': 8, fill: 'var(--muted)' }, 'Polimerização em fibras desoxi-HbS'));
     } else {
-      drawTetramer(56, 60, 0.92, false);
-      drawTetramer(146, 64, 0.92, false);
+      drawTetramer(58, 59, 0.9, false);
+      drawTetramer(148, 63, 0.9, false);
       svg.appendChild(elSvg('text', { x: 107, y: 101, 'text-anchor': 'middle', 'font-size': 8.6, fill: 'var(--accent)', 'font-weight': 700 }, 'Tetrâmeros α₂β₂ livres e solúveis'));
       svg.appendChild(elSvg('text', { x: 107, y: 112, 'text-anchor': 'middle', 'font-size': 8, fill: 'var(--muted)' }, 'Glu6 polar repele agregação'));
     }
 
-    // Lado direito: Morfologia da Hemácia com detalhe interno
+    // Lado direito: Morfologia da Hemácia com profundidade bicôncava (gradiente radial + especular)
+    const defs = elSvg('defs');
+    const rbcGrad = elSvg('radialGradient', { id: 'atlas-rbc-biconcave', cx: '46%', cy: '44%', r: '56%' });
+    rbcGrad.appendChild(elSvg('stop', { offset: '0%', 'stop-color': '#fecaca', 'stop-opacity': 0.35 }));
+    rbcGrad.appendChild(elSvg('stop', { offset: '42%', 'stop-color': '#ef4444', 'stop-opacity': 0.25 }));
+    rbcGrad.appendChild(elSvg('stop', { offset: '78%', 'stop-color': '#dc2626', 'stop-opacity': 0.56 }));
+    rbcGrad.appendChild(elSvg('stop', { offset: '100%', 'stop-color': '#991b1b', 'stop-opacity': 0.72 }));
+    defs.appendChild(rbcGrad);
+    svg.appendChild(defs);
+
     svg.appendChild(elSvg('rect', { x: 214, y: 6, width: 198, height: 112, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
     svg.appendChild(elSvg('text', { x: 224, y: 22, 'font-size': 9.4, 'font-weight': 700, fill: 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' }, 'ERITRÓCITO'));
     if (isMut) {
       svg.appendChild(elSvg('path', {
         d: 'M284 36 C268 58, 278 88, 316 92 C344 94, 360 80, 360 68 C344 76, 314 74, 304 54 C300 45, 294 38, 284 36 Z',
-        fill: 'rgba(220,38,38,0.22)', stroke: 'var(--danger)', 'stroke-width': 2.2
+        fill: 'url(#atlas-rbc-biconcave)', stroke: 'var(--danger)', 'stroke-width': 2.2
       }));
       // Fibras internas de HbS distorcendo a membrana
       svg.appendChild(elSvg('path', { d: 'M284 54 Q306 78 346 80', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 1.4, 'stroke-dasharray': '4 2' }));
       svg.appendChild(elSvg('path', { d: 'M288 64 Q310 84 342 84', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 1.2, 'stroke-dasharray': '3 2' }));
       svg.appendChild(elSvg('text', { x: 313, y: 109, 'text-anchor': 'middle', 'font-size': 8.8, fill: 'var(--danger)', 'font-weight': 700 }, 'Foice rígida (vaso-oclusão)'));
     } else {
-      svg.appendChild(elSvg('ellipse', { cx: 313, cy: 62, rx: 38, ry: 23, fill: 'rgba(220,38,38,0.18)', stroke: 'var(--danger)', 'stroke-width': 2.1 }));
-      svg.appendChild(elSvg('ellipse', { cx: 313, cy: 62, rx: 18, ry: 9, fill: 'var(--bg)', stroke: 'var(--danger)', 'stroke-width': 1.2, 'stroke-opacity': 0.55 }));
+      // Sombra sutil sob a hemácia + disco bicôncavo volumétrico + brilho especular
+      svg.appendChild(elSvg('ellipse', { cx: 315, cy: 86, rx: 30, ry: 5, fill: 'rgba(15,23,42,0.10)' }));
+      svg.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 38, ry: 23, fill: 'url(#atlas-rbc-biconcave)', stroke: 'var(--danger)', 'stroke-width': 2 }));
+      svg.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 17, ry: 8.5, fill: 'var(--bg)', 'fill-opacity': 0.65, stroke: 'var(--danger)', 'stroke-width': 1.1, 'stroke-opacity': 0.5 }));
+      svg.appendChild(elSvg('path', { d: 'M288 49 Q302 41 322 43', fill: 'none', stroke: '#ffffff', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.55 }));
       svg.appendChild(elSvg('text', { x: 313, y: 109, 'text-anchor': 'middle', 'font-size': 8.8, fill: 'var(--accent)', 'font-weight': 700 }, 'Disco bicôncavo flexível'));
     }
   } else if (diseaseKey === 'thalassemia') {

@@ -33,38 +33,38 @@
 
     <nav class="beta-modes" aria-label="Modos cognitivos">
       <button type="button" class="beta-mode-btn" data-mode="atlas" aria-pressed="false">
-        <i class="fas fa-book-open"></i> 1 · Atlas Vivo
+        <i class="fas fa-book-open" aria-hidden="true"></i> Atlas Vivo
       </button>
       <button type="button" class="beta-mode-btn active" data-mode="workbench" aria-pressed="true">
-        <i class="fas fa-microscope"></i> 2 · Bancada &amp; Estúdio
+        <i class="fas fa-microscope" aria-hidden="true"></i> Bancada
       </button>
       <button type="button" class="beta-mode-btn" data-mode="evaluation" aria-pressed="false">
-        <i class="fas fa-graduation-cap"></i> 3 · Avaliação &amp; Docente
+        <i class="fas fa-graduation-cap" aria-hidden="true"></i> Avaliação
       </button>
     </nav>
 
     <div class="beta-topbar-actions">
       <div class="layer-switcher" role="group" aria-label="Camada de visualização científica">
-        <span class="layer-label">Camada:</span>
+        <span class="layer-label sr-only">Camada:</span>
         <button type="button" class="layer-btn" data-layer-target="basic" aria-pressed="false">Básica</button>
         <button type="button" class="layer-btn active" data-layer-target="intermediate"
           aria-pressed="true">Intermediária</button>
         <button type="button" class="layer-btn" data-layer-target="advanced" aria-pressed="false">Avançada</button>
       </div>
 
-      <button type="button" class="beta-icon-btn" id="beta-search-btn" title="Busca Rápida no Atlas e Laboratórios (Ctrl+K)">
+      <button type="button" class="beta-icon-btn" id="beta-search-btn" aria-label="Busca rápida no Atlas e Laboratórios (Ctrl+K)" title="Busca Rápida no Atlas e Laboratórios (Ctrl+K)">
         <i class="fas fa-search" aria-hidden="true"></i>
-        <span>Buscar</span>
+        <kbd class="topbar-kbd mono">Ctrl K</kbd>
       </button>
 
-      <button type="button" class="beta-icon-btn" id="beta-theme-toggle" aria-pressed="false"
-        title="Alternar tema claro/escuro">
-        <i class="fas fa-moon" id="beta-theme-icon"></i>
-        <span id="beta-theme-label">Escuro</span>
+      <button type="button" class="beta-icon-btn beta-icon-only" id="beta-theme-toggle" aria-pressed="false"
+        aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
+        <i class="fas fa-moon" id="beta-theme-icon" aria-hidden="true"></i>
+        <span id="beta-theme-label" class="sr-only">Escuro</span>
       </button>
 
-      <a href="/classic" class="beta-classic-link" id="beta-to-classic" title="Abrir a versão clássica">
-        <i class="fas fa-arrow-left"></i> Versão Clássica
+      <a href="/classic" class="beta-classic-link" id="beta-to-classic" aria-label="Abrir a versão clássica" title="Abrir a versão clássica">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i> <span>Clássico</span>
       </a>
     </div>
   </header>
@@ -470,7 +470,8 @@
             <textarea id="notebook-input" class="beta-textarea" rows="4"
               placeholder="Escreva sua observação ou hipótese deste capítulo..."></textarea>
             <button type="button" class="beta-btn-primary full-width" id="notebook-save-btn">
-              <i class="fas fa-save"></i> Salvar Nota (<span id="notebook-ch-tag">Cap. 1</span>)
+              <i class="fas fa-save" aria-hidden="true"></i>
+              <span>Salvar Nota (<span id="notebook-ch-tag">Cap. 1</span>)</span>
             </button>
             <ul id="notebook-list" class="notebook-list"></ul>
           </div>
@@ -481,11 +482,11 @@
     <!-- ═══════════════════════════════════════════════════════════════
          MODO 2: BANCADA & ESTÚDIO (Workbench + 3 Camadas + Snapshots)
          ═══════════════════════════════════════════════════════════════ -->
-    <section class="beta-view active" id="view-workbench">
+    <section class="beta-view active" id="view-workbench" data-active-lab="molecular">
       <div class="workbench-grid">
         <!-- Painel Esquerdo: Estúdio, Referências & ORFs -->
         <aside class="wb-rail">
-          <div class="beta-card">
+          <div class="beta-card wb-modules-card" id="wb-modules-card">
             <div class="card-kicker">Módulos da Bancada</div>
             <div class="lab-switcher" id="beta-lab-switcher">
               <button type="button" class="ref-item active" data-lab="molecular"><i class="fas fa-dna" aria-hidden="true"></i> Síntese &amp; ORFs</button>
@@ -501,11 +502,11 @@
             <div class="card-kicker">Sequências de Referência</div>
             <div class="ref-list" id="wb-ref-list"></div>
             <button type="button" class="beta-btn-secondary full-width" id="wb-open-fasta">
-              <i class="fas fa-file-import"></i> Importar FASTA / Texto
+              <i class="fas fa-file-import" aria-hidden="true"></i> Importar FASTA / Texto
             </button>
           </div>
 
-          <div class="beta-card" data-visible-layers="advanced">
+          <div class="beta-card" id="wb-orfs-card" data-visible-layers="advanced">
             <div class="card-kicker">Quadros de Leitura (6 ORFs)</div>
             <p class="muted-text orf-help">
               ORF (<em>Open Reading Frame</em>): trecho contínuo entre códon de início (<strong>AUG</strong>) e parada
@@ -513,12 +514,6 @@
             </p>
             <div id="wb-orf-list" class="orf-list"></div>
             <div id="wb-orf-preview" class="orf-preview mono" hidden></div>
-          </div>
-
-          <div class="beta-card">
-            <div class="card-kicker">Atalho de Versão</div>
-            <p class="muted-text">Todos os setores principais já estão disponíveis nativamente aqui. Você pode alternar
-              para a versão clássica no topo a qualquer momento.</p>
           </div>
         </aside>
 
@@ -581,6 +576,10 @@
                     title="Exportar análise bioinformática em JSON" data-visible-layers="advanced">
                     <i class="fas fa-code" aria-hidden="true"></i> JSON
                   </button>
+                  <button type="button" class="beta-btn-secondary" id="wb-export-md-btn"
+                    title="Exportar relatório científico completo em Markdown (.md)" data-visible-layers="intermediate advanced">
+                    <i class="fas fa-file-alt" aria-hidden="true"></i> Relatório .md
+                  </button>
                   <button type="button" class="beta-btn-secondary" id="wb-save-note-btn"
                     title="Registrar sequência atual e variante HGVS no Caderno do Aluno">
                     <i class="fas fa-book" aria-hidden="true"></i> Caderno
@@ -629,6 +628,7 @@
                   <div class="strand-panel-title-row">
                     <span class="strand-panel-title">DNA — FITA MOLDE <span
                         data-visible-layers="intermediate advanced">&amp; COMPLEMENTAR (PONTES DE H)</span></span>
+                    <span class="wb-edit-hint">💡 Clique em uma base para mutar (Shift+clique remove)</span>
                     <span class="orf-frame-badge mono" id="wb-orf-banner" data-visible-layers="advanced" hidden></span>
                   </div>
                   <div class="duplex-box dna-duplex-box">
@@ -714,6 +714,13 @@
                   <div class="hydro-legend mono" id="wb-hydro-legend">
                     <span class="legend-cur">── Atual</span>
                     <span class="legend-wt" id="wb-hydro-legend-wt" hidden>┄◇┄ Wild-Type</span>
+                    <label class="hydro-win-label">Janela:
+                      <select id="wb-hydro-window" aria-label="Janela deslizante de hidropatia Kyte-Doolittle">
+                        <option value="1" selected>1 aa (Resíduo)</option>
+                        <option value="9">9 aa (Solubilidade)</option>
+                        <option value="19">19 aa (TM +1.6)</option>
+                      </select>
+                    </label>
                     <span class="muted-text" id="wb-gravy-badge">GRAVY: 0.00</span>
                     <button type="button" class="beta-btn-mini" id="wb-hydro-png-btn" title="Exportar gráfico de hidropatia em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
@@ -1042,7 +1049,7 @@
               </div>
               <div id="pedigree-svg-host" class="pedigree-svg-host"></div>
               <div class="pedigree-legend mono" data-visible-layers="intermediate advanced">
-                <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span>
+                <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span><span>↗ Probando</span><span>= Consanguinidade</span>
               </div>
               <div id="pedigree-guess-box" class="mendel-controls" hidden>
                 <span>Palpite diagnóstico:</span>
@@ -1216,7 +1223,6 @@
                 <option value="dificil">Difícil</option>
               </select>
             </label>
-            <button type="button" class="beta-btn-secondary" id="beta-quiz-next">Próxima Questão</button>
           </div>
           <div class="wb-compare-group" style="margin-bottom:8px;">
             <span class="orf-frame-badge mono" id="quiz-meta-badge">Banco: 109 questões + 7 geradores</span>
@@ -1226,12 +1232,18 @@
           <div id="eval-visual-host" class="quiz-visual-host" hidden></div>
           <div class="eval-options" id="eval-options"></div>
           <div id="eval-feedback" class="eval-feedback" role="status" aria-live="polite" hidden></div>
-          <div id="quiz-axis-stats" class="quiz-axis-stats mono" data-visible-layers="intermediate advanced"></div>
+          <div class="eval-quiz-footer">
+            <div id="quiz-axis-stats" class="quiz-axis-stats mono" data-visible-layers="intermediate advanced"></div>
+            <button type="button" class="beta-btn-primary" id="beta-quiz-next">Próxima Questão →</button>
+          </div>
         </div>
 
         <div class="beta-card">
           <div class="card-kicker">Uso Docente · Lista &amp; Relatório Científico</div>
-          <h2>Gerador de Exercícios A4 &amp; Relatório</h2>
+          <div class="wb-section-head">
+            <h2>Gerador de Exercícios A4 &amp; Relatório</h2>
+            <span class="badge mono">A4 + Gabarito</span>
+          </div>
           <div class="docente-controls">
             <label>Eixo:
               <select id="docente-axis">
@@ -1396,12 +1408,12 @@
         <div class="ribo-chain" id="ribo-chain"></div>
       </div>
 
-      <div id="ribo-cp-card" class="repl-cp-card" hidden>
+      <div id="ribo-cp-card" class="repl-checkpoint-card" hidden>
         <div class="repl-cp-head">
-          <strong id="ribo-cp-title">Checkpoint Formativo · Tradução</strong>
+          <strong class="repl-cp-title" id="ribo-cp-title">Checkpoint Formativo · Tradução</strong>
           <button type="button" class="beta-btn-mini" id="ribo-cp-close" aria-label="Fechar checkpoint">✕</button>
         </div>
-        <p id="ribo-cp-q" style="margin:6px 0 8px;"></p>
+        <p id="ribo-cp-q" class="repl-cp-q"></p>
         <div id="ribo-cp-opts" class="repl-cp-opts"></div>
         <p id="ribo-cp-fb" class="repl-cp-fb" hidden></p>
       </div>
@@ -1410,7 +1422,7 @@
 
       <div class="repl-scrubber-wrap mono" id="ribo-scrubber-wrap">
         <span id="ribo-scrubber-label">Passo 0 / 0</span>
-        <input type="range" id="ribo-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da tradução">
+        <input type="range" id="ribo-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da tradução">
       </div>
 
       <div class="wb-actions-bar" style="margin-bottom:0;">
@@ -1494,12 +1506,12 @@
         <div class="tx-mature-strip mono" id="tx-mature-strip"></div>
       </div>
 
-      <div id="tx-cp-card" class="repl-cp-card" hidden>
+      <div id="tx-cp-card" class="repl-checkpoint-card" hidden>
         <div class="repl-cp-head">
-          <strong>Checkpoint Formativo · Transcrição &amp; Splicing</strong>
+          <strong class="repl-cp-title">Checkpoint Formativo · Transcrição &amp; Splicing</strong>
           <button type="button" class="beta-btn-mini" id="tx-cp-close" aria-label="Fechar checkpoint">✕</button>
         </div>
-        <p id="tx-cp-q" style="margin:6px 0 8px;"></p>
+        <p id="tx-cp-q" class="repl-cp-q"></p>
         <div id="tx-cp-opts" class="repl-cp-opts"></div>
         <p id="tx-cp-fb" class="repl-cp-fb" hidden></p>
       </div>
@@ -1508,7 +1520,7 @@
 
       <div class="repl-scrubber-wrap mono" id="tx-scrubber-wrap">
         <span id="tx-scrubber-label">Etapa 0 / 0</span>
-        <input type="range" id="tx-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da transcrição e splicing">
+        <input type="range" id="tx-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da transcrição e splicing">
       </div>
 
       <div class="wb-actions-bar" style="margin-bottom:0;">

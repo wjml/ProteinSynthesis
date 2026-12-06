@@ -284,10 +284,24 @@ function renderMrnaTrack(container, dna, compDna, mrna, orfMeta = null, stopCodo
   }
 }
 
+function applyHydroWindow(arr, winSize = 1) {
+  if (!arr || winSize <= 1) return arr || [];
+  const half = Math.floor(winSize / 2);
+  return arr.map((item, idx) => {
+    const start = Math.max(0, idx - half);
+    const end = Math.min(arr.length - 1, idx + half);
+    let sum = 0;
+    for (let j = start; j <= end; j++) sum += arr[j].kd;
+    const avg = Number((sum / (end - start + 1)).toFixed(2));
+    return { ...item, kd: avg, rawKd: item.kd };
+  });
+}
+
 function renderHydropathyChart(profile, wildProfile = null, options = {}) {
   const { leadPx = 0, isReverse = false, isSameAsWt = false, hasStop = false, minTotalW = 0 } = options;
   const host = $('wb-hydropathy-chart');
   const wtLegend = $('wb-hydro-legend-wt');
+  const winSize = Math.max(1, Number($('wb-hydro-window')?.value) || 1);
   if (wtLegend) {
     wtLegend.hidden = !(wildProfile && wildProfile.length);
     wtLegend.textContent = isSameAsWt
@@ -300,19 +314,23 @@ function renderHydropathyChart(profile, wildProfile = null, options = {}) {
     host.textContent = 'Insira ao menos 1 códon traduzível para visualizar o perfil.';
     return;
   }
-  const orderedProfile = isReverse ? [...profile].reverse() : profile;
-  const orderedWild = wildProfile ? (isReverse ? [...wildProfile].reverse() : wildProfile) : null;
+  const windowedCur = applyHydroWindow(profile, winSize);
+  const windowedWild = wildProfile ? applyHydroWindow(wildProfile, winSize) : null;
+  const orderedProfile = isReverse ? [...windowedCur].reverse() : windowedCur;
+  const orderedWild = windowedWild ? (isReverse ? [...windowedWild].reverse() : windowedWild) : null;
   const colW = NT_COL_W * 3 + NT_BASE_GAP * 2;
   const gap = NT_CODON_GAP;
   const stopExtra = hasStop ? 1 : 0;
   const maxLen = Math.max(orderedProfile.length + stopExtra, orderedWild ? orderedWild.length : 0);
   const totalW = Math.max(minTotalW, leadPx + maxLen * colW + Math.max(0, maxLen - 1) * gap);
-  const H = 130;
+  const H = 148;
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${totalW} ${H}`);
   svg.style.width = `${totalW}px`;
   svg.style.height = `${H}px`;
+
+  const kdToY = (kd) => H / 2 - (kd / 4.5) * (H / 2 - 24);
 
   const zeroLine = document.createElementNS(svgNS, 'line');
   zeroLine.setAttribute('x1', 0);
@@ -324,9 +342,37 @@ function renderHydropathyChart(profile, wildProfile = null, options = {}) {
   zeroLine.setAttribute('stroke-dasharray', '4 4');
   svg.appendChild(zeroLine);
 
+  // Limiar clássico de hélice transmembrana (+1.6) quando janela deslizante (9 ou 19 aa) está ativa
+  if (winSize >= 9) {
+    const tmY = kdToY(1.6);
+    const tmLine = document.createElementNS(svgNS, 'line');
+    tmLine.setAttribute('x1', 0);
+    tmLine.setAttribute('x2', totalW);
+    tmLine.setAttribute('y1', tmY.toFixed(1));
+    tmLine.setAttribute('y2', tmY.toFixed(1));
+    tmLine.setAttribute('stroke', 'var(--danger)');
+    tmLine.setAttribute('stroke-opacity', '0.45');
+    tmLine.setAttribute('stroke-width', '1.2');
+    tmLine.setAttribute('stroke-dasharray', '4 3');
+    svg.appendChild(tmLine);
+
+    const tmLbl = document.createElementNS(svgNS, 'text');
+    tmLbl.setAttribute('x', '3');
+    tmLbl.setAttribute('y', (tmY - 3).toFixed(1));
+    tmLbl.setAttribute('font-size', '7.8');
+    tmLbl.setAttribute('font-weight', '700');
+    tmLbl.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    tmLbl.setAttribute('fill', 'var(--danger)');
+    tmLbl.setAttribute('stroke', 'var(--bg)');
+    tmLbl.setAttribute('stroke-width', '3');
+    tmLbl.setAttribute('paint-order', 'stroke');
+    tmLbl.textContent = '+1.6';
+    svg.appendChild(tmLbl);
+  }
+
   const toPts = (arr) => arr.map((p, idx) => ({
     x: leadPx + idx * (colW + gap) + colW / 2,
-    y: H / 2 - (p.kd / 4.5) * (H / 2 - 20),
+    y: kdToY(p.kd),
     ...p
   }));
 
@@ -375,12 +421,16 @@ function renderHydropathyChart(profile, wildProfile = null, options = {}) {
 
       if (idx >= orderedProfile.length) {
         const wLbl = document.createElementNS(svgNS, 'text');
+        const wy = Math.max(13, Math.min(H - 6, p.kd >= 0 ? p.y - 9 : p.y + 15));
         wLbl.setAttribute('x', p.x.toFixed(1));
-        wLbl.setAttribute('y', (p.kd >= 0 ? p.y - 8 : p.y + 14).toFixed(1));
+        wLbl.setAttribute('y', wy.toFixed(1));
         wLbl.setAttribute('text-anchor', 'middle');
         wLbl.setAttribute('font-size', '9.5');
         wLbl.setAttribute('font-family', 'IBM Plex Mono, monospace');
         wLbl.setAttribute('fill', 'var(--base-t)');
+        wLbl.setAttribute('stroke', 'var(--bg)');
+        wLbl.setAttribute('stroke-width', '3.5');
+        wLbl.setAttribute('paint-order', 'stroke');
         wLbl.textContent = `WT ${(p.kd > 0 ? '+' : '') + p.kd.toFixed(1)}`;
         svg.appendChild(wLbl);
       }
@@ -394,18 +444,24 @@ function renderHydropathyChart(profile, wildProfile = null, options = {}) {
     c.setAttribute('r', '4');
     c.setAttribute('fill', p.kd >= 0 ? 'var(--danger)' : 'var(--accent)');
     const title = document.createElementNS(svgNS, 'title');
-    title.textContent = `${p.pos} · ${p.abbr}: ${p.kd}`;
+    title.textContent = winSize > 1
+      ? `${p.pos} · ${p.abbr}: média(w=${winSize}) ${p.kd} (resíduo: ${p.rawKd})`
+      : `${p.pos} · ${p.abbr}: ${p.kd}`;
     c.appendChild(title);
     svg.appendChild(c);
 
     const lbl = document.createElementNS(svgNS, 'text');
+    const ly = Math.max(13, Math.min(H - 6, p.kd >= 0 ? p.y - 9 : p.y + 15));
     lbl.setAttribute('x', p.x.toFixed(1));
-    lbl.setAttribute('y', (p.kd >= 0 ? p.y - 8 : p.y + 14).toFixed(1));
+    lbl.setAttribute('y', ly.toFixed(1));
     lbl.setAttribute('text-anchor', 'middle');
-    lbl.setAttribute('font-size', '10');
+    lbl.setAttribute('font-size', '9.8');
     lbl.setAttribute('font-family', 'IBM Plex Mono, monospace');
     lbl.setAttribute('fill', 'currentColor');
-    lbl.setAttribute('fill-opacity', '0.72');
+    lbl.setAttribute('fill-opacity', '0.82');
+    lbl.setAttribute('stroke', 'var(--bg)');
+    lbl.setAttribute('stroke-width', '3.5');
+    lbl.setAttribute('paint-order', 'stroke');
     lbl.textContent = (p.kd > 0 ? '+' : '') + p.kd.toFixed(1);
     svg.appendChild(lbl);
   });
@@ -614,6 +670,12 @@ async function refreshWorkbench() {
     msg.textContent = `Nenhum códon de iniciação (AUG) encontrado no quadro ${orfMeta.frame}.`;
     pGrid.appendChild(msg);
   } else {
+    const aaClassCss = (t = '') => {
+      if (t.includes('Ácido')) return 'aa-cls-acid';
+      if (t.includes('Básico')) return 'aa-cls-basic';
+      if (t.includes('Polar')) return 'aa-cls-polar';
+      return 'aa-cls-apolar';
+    };
     orderedProtein.forEach((aa) => {
       const idx = aa.position - 1;
       const wAa = wild && wild.protein[idx];
@@ -621,7 +683,7 @@ async function refreshWorkbench() {
       const changed = compareWt && isPrimaryFrame && wAa && wAa.abbr !== aa.abbr;
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `aa-card${changed ? ' aa-mut' : ''}`;
+      card.className = `aa-card ${aaClassCss(aa.type)}${changed ? ' aa-mut' : ''}`;
       card.title = `Clique para ver a fórmula 2D e propriedades de ${aa.name}`;
       const abbr = document.createElement('div');
       abbr.className = 'aa-card-abbr mono';
@@ -1094,6 +1156,8 @@ async function init() {
     if (!state.currentAnalysis) return;
     downloadBlob(new Blob([JSON.stringify(state.currentAnalysis, null, 2)], { type: 'application/json;charset=utf-8' }), 'analise-proteinsynthesis.json');
   });
+  $('wb-export-md-btn')?.addEventListener('click', exportMarkdownReport);
+  $('wb-hydro-window')?.addEventListener('change', refreshWorkbench);
   $('wb-save-note-btn')?.addEventListener('click', async () => {
     const cur = state.currentAnalysis;
     if (!cur) return;
@@ -1329,10 +1393,11 @@ async function init() {
     editBaseAt(Number(chip.dataset.ntIdx), e.shiftKey);
   });
 
-  // Sub-módulos da Bancada (Molecular, CRISPR, Mendel, PopGen, Heredogramas, Cariótipo)
+  // Sub-módulos da Bancada (Molecular, CRISPR, Mendel, PopGen, Heredogramas, Cariótipo) — Context-Aware
   document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.lab;
+      if ($('view-workbench')) $('view-workbench').dataset.activeLab = target;
       document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach(b => b.classList.toggle('active', b === btn));
       ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype'].forEach((id) => {
         const panel = $(`lab-panel-${id}`);

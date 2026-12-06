@@ -231,7 +231,7 @@ export function renderCrisprMap(host, dna, target) {
   host.hidden = false;
 
   const svg = elSvg('svg', {
-    viewBox: '0 0 640 122',
+    viewBox: '0 0 640 138',
     role: 'img',
     'aria-label': `Mapa do alvo CRISPR-${target.nuclease === 'cas12a' ? 'Cas12a' : 'Cas9'} com PAM ${target.pam}`
   });
@@ -258,30 +258,31 @@ export function renderCrisprMap(host, dna, target) {
   const envMid = (envL + envR) / 2;
   const envW = Math.max(70, envR - envL);
   svg.appendChild(elSvg('path', {
-    d: `M${envL.toFixed(1)} 52 C${envL.toFixed(1)} 20, ${(envMid - envW * 0.14).toFixed(1)} 16, ${envMid.toFixed(1)} 28 C${(envMid + envW * 0.14).toFixed(1)} 16, ${envR.toFixed(1)} 20, ${envR.toFixed(1)} 52 C${envR.toFixed(1)} 84, ${(envMid + envW * 0.16).toFixed(1)} 88, ${envMid.toFixed(1)} 78 C${(envMid - envW * 0.16).toFixed(1)} 88, ${envL.toFixed(1)} 84, ${envL.toFixed(1)} 52 Z`,
+    d: `M${envL.toFixed(1)} 60 C${envL.toFixed(1)} 30, ${(envMid - envW * 0.14).toFixed(1)} 26, ${envMid.toFixed(1)} 37 C${(envMid + envW * 0.14).toFixed(1)} 26, ${envR.toFixed(1)} 30, ${envR.toFixed(1)} 60 C${envR.toFixed(1)} 90, ${(envMid + envW * 0.16).toFixed(1)} 94, ${envMid.toFixed(1)} 84 C${(envMid - envW * 0.16).toFixed(1)} 94, ${envL.toFixed(1)} 90, ${envL.toFixed(1)} 60 Z`,
     fill: isCas12a ? 'rgba(126,34,206,0.09)' : 'rgba(15,118,110,0.09)',
     stroke: isCas12a ? 'var(--base-u)' : 'var(--accent)',
     'stroke-width': 1.5, 'stroke-dasharray': '5 3'
   }));
+  const nucLblX = Math.max(88, Math.min(552, envMid));
   svg.appendChild(elSvg('text', {
-    x: (envL + 10).toFixed(1), y: 88,
-    'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace',
+    x: nucLblX.toFixed(1), y: 106, 'text-anchor': 'middle',
+    'font-size': 8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace',
     fill: isCas12a ? 'var(--base-u)' : 'var(--accent)'
   }, isCas12a ? 'LbCas12a (REC · RuvC)' : 'SpCas9 (REC · RuvC / HNH)'));
 
   // Dupla fita de DNA (+ superior, - inferior)
-  svg.appendChild(elSvg('rect', { x: 24, y: 42, width: 592, height: 11, rx: 3, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
-  svg.appendChild(elSvg('rect', { x: 24, y: 57, width: 592, height: 11, rx: 3, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
-  svg.appendChild(elSvg('text', { x: 14, y: 51, 'text-anchor': 'end', 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)', 'font-weight': 700 }, "+5'"));
-  svg.appendChild(elSvg('text', { x: 622, y: 51, 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)', 'font-weight': 700 }, "3'+"));
-  svg.appendChild(elSvg('text', { x: 14, y: 66, 'text-anchor': 'end', 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', 'font-weight': 700 }, "-3'"));
-  svg.appendChild(elSvg('text', { x: 622, y: 66, 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', 'font-weight': 700 }, "5'-"));
+  svg.appendChild(elSvg('rect', { x: 24, y: 49, width: 592, height: 11, rx: 3, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
+  svg.appendChild(elSvg('rect', { x: 24, y: 64, width: 592, height: 11, rx: 3, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
+  svg.appendChild(elSvg('text', { x: 14, y: 58, 'text-anchor': 'end', 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)', 'font-weight': 700 }, "+5'"));
+  svg.appendChild(elSvg('text', { x: 622, y: 58, 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)', 'font-weight': 700 }, "3'+"));
+  svg.appendChild(elSvg('text', { x: 14, y: 73, 'text-anchor': 'end', 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', 'font-weight': 700 }, "-3'"));
+  svg.appendChild(elSvg('text', { x: 622, y: 73, 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', 'font-weight': 700 }, "5'-"));
 
   // Protospacer + R-loop (20 nt)
-  const strandY = isRev ? 56 : 41;
+  const strandY = isRev ? 63 : 48;
   svg.appendChild(elSvg('rect', { x: px1, y: strandY, width: Math.max(8, px2 - px1), height: 13, rx: 3, fill: 'rgba(37,99,235,0.22)', stroke: 'var(--base-a)', 'stroke-width': 1.5 }));
   svg.appendChild(elSvg('path', {
-    d: `M ${px1.toFixed(1)} ${isRev ? 69 : 41} Q ${((px1 + px2) / 2).toFixed(1)} ${isRev ? 79 : 31} ${px2.toFixed(1)} ${isRev ? 69 : 41}`,
+    d: `M ${px1.toFixed(1)} ${isRev ? 76 : 48} Q ${((px1 + px2) / 2).toFixed(1)} ${isRev ? 86 : 38} ${px2.toFixed(1)} ${isRev ? 76 : 48}`,
     fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 1.8, 'stroke-dasharray': '3 2'
   }));
 
@@ -292,26 +293,42 @@ export function renderCrisprMap(host, dna, target) {
   const sx2 = mapX(seedEnd);
   svg.appendChild(elSvg('rect', { x: sx1, y: strandY, width: Math.max(6, sx2 - sx1), height: 13, rx: 2, fill: 'rgba(15,118,110,0.34)', stroke: 'var(--accent)', 'stroke-width': 1.5 }));
 
-  // PAM (NGG/NAG ou TTTV)
+  // PAM (NGG/NAG ou TTTV) com anti-colisão horizontal contra o rótulo do corte
   svg.appendChild(elSvg('rect', { x: pamX1, y: strandY - 1, width: Math.max(8, pamX2 - pamX1), height: 15, rx: 3, fill: 'var(--base-t)' }));
-  svg.appendChild(elSvg('text', { x: (pamX1 + pamX2) / 2, y: 26, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, `PAM ${target.pam} (${target.strand})`));
+  const cutX = mapX(target.cutPos);
+  const cutCenterX = (isCas12a && target.cutPosBottom !== undefined) ? (cutX + mapX(target.cutPosBottom)) / 2 : cutX;
+  const pamCenterX = Math.max(60, Math.min(580, (pamX1 + pamX2) / 2));
+  const pamY = Math.abs(pamCenterX - cutCenterX) < 118 ? 29 : 16;
+  svg.appendChild(elSvg('text', {
+    x: pamCenterX.toFixed(1), y: pamY, 'text-anchor': 'middle',
+    'font-size': 9, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace',
+    fill: 'var(--base-t)', stroke: 'var(--bg)', 'stroke-width': 3, 'paint-order': 'stroke'
+  }, `PAM ${target.pam} (${target.strand})`));
 
   // Corte DSB (cego para Cas9 ou escalonado 5'-overhang para Cas12a)
-  const cutX = mapX(target.cutPos);
+  const clampedCutLblX = Math.max(66, Math.min(574, cutCenterX));
   if (isCas12a && target.cutPosBottom !== undefined) {
     const cutX2 = mapX(target.cutPosBottom);
     svg.appendChild(elSvg('path', {
-      d: `M ${cutX.toFixed(1)} 30 V 55 H ${cutX2.toFixed(1)} V 76`,
+      d: `M ${cutX.toFixed(1)} 34 V 62 H ${cutX2.toFixed(1)} V 84`,
       fill: 'none', stroke: 'var(--danger)', 'stroke-width': 2.1, 'stroke-dasharray': '3 2'
     }));
-    svg.appendChild(elSvg('text', { x: (cutX + cutX2) / 2, y: 16, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--danger)' }, "✂ 5'-overhang"));
+    svg.appendChild(elSvg('text', {
+      x: clampedCutLblX.toFixed(1), y: 15, 'text-anchor': 'middle',
+      'font-size': 9.4, 'font-weight': 700, fill: 'var(--danger)',
+      stroke: 'var(--bg)', 'stroke-width': 3, 'paint-order': 'stroke'
+    }, "✂ 5'-overhang"));
   } else {
-    svg.appendChild(elSvg('line', { x1: cutX, y1: 28, x2: cutX, y2: 76, stroke: 'var(--danger)', 'stroke-width': 2, 'stroke-dasharray': '3 2' }));
-    svg.appendChild(elSvg('text', { x: cutX, y: 16, 'text-anchor': 'middle', 'font-size': 9.8, 'font-weight': 700, fill: 'var(--danger)' }, '✂ DSB (RuvC/HNH)'));
+    svg.appendChild(elSvg('line', { x1: cutX, y1: 32, x2: cutX, y2: 84, stroke: 'var(--danger)', 'stroke-width': 2, 'stroke-dasharray': '3 2' }));
+    svg.appendChild(elSvg('text', {
+      x: clampedCutLblX.toFixed(1), y: 15, 'text-anchor': 'middle',
+      'font-size': 9.4, 'font-weight': 700, fill: 'var(--danger)',
+      stroke: 'var(--bg)', 'stroke-width': 3, 'paint-order': 'stroke'
+    }, '✂ DSB (RuvC/HNH)'));
   }
 
   // Legenda detalhada abaixo
-  svg.appendChild(elSvg('text', { x: 24, y: 108, 'font-size': 9.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' },
+  svg.appendChild(elSvg('text', { x: 24, y: 126, 'font-size': 9, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' },
     `${isCas12a ? 'Cas12a' : 'SpCas9'} (${target.strand}) · gRNA: ${target.protospacer} · Corte: nt ${target.cutPos} · GC ${target.gc}% (Seed ${target.seedGc}%) · Score ${target.score}%`));
 
   host.appendChild(svg);
@@ -357,10 +374,10 @@ export function renderDriftSvg(host, trajectories, p0, options = {}) {
   const { detSeries = null, bottleneck = false } = options;
 
   const W = 600;
-  const H = 176;
+  const H = 190;
   const padL = 34;
   const padR = 14;
-  const padT = 14;
+  const padT = 28;
   const padB = 24;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
@@ -414,12 +431,12 @@ export function renderDriftSvg(host, trajectories, p0, options = {}) {
     }));
   }
 
-  // Legenda compacta colorida (R1..R5 + E[p])
-  svg.appendChild(elSvg('text', { x: padL + 4, y: 11, 'font-size': 8.2, fill: 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' }, `p₀=${p0.toFixed(2)} · ┄ E[p] determ. ·`));
+  // Legenda compacta colorida (R1..R5 + E[p]) isolada acima do eixo 1.0 (padT=28)
+  svg.appendChild(elSvg('text', { x: padL + 2, y: 14, 'font-size': 8.4, fill: 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' }, `p₀=${p0.toFixed(2)} · ┄ E[p] determ. ·`));
   colors.forEach((clr, idx) => {
-    const lx = 264 + idx * 44;
-    svg.appendChild(elSvg('circle', { cx: lx, cy: 8.5, r: 3.2, fill: clr }));
-    svg.appendChild(elSvg('text', { x: lx + 6, y: 11, 'font-size': 8.4, fill: clr, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace' }, `R${idx + 1}`));
+    const lx = 266 + idx * 44;
+    svg.appendChild(elSvg('circle', { cx: lx, cy: 11.2, r: 3.2, fill: clr }));
+    svg.appendChild(elSvg('text', { x: lx + 6, y: 14, 'font-size': 8.4, fill: clr, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace' }, `R${idx + 1}`));
   });
 
   // Rótulos eixo X
