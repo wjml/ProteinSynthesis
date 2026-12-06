@@ -117,8 +117,18 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het')
   const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Eletroferograma Sanger capilar modo ${zygosity}` });
   svg.appendChild(elSvg('rect', { x: 2, y: 2, width: W - 4, height: H - 4, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
 
-  // Cores padrão de eletroforese capilar Sanger (ABI Prism)
-  const clrMap = { A: '#16a34a', T: '#dc2626', C: '#2563eb', G: '#b45309' };
+  // Cores padrão de eletroforese capilar Sanger (ABI Prism adaptadas Light/Dark WCAG AA)
+  const clrMap = {
+    A: 'var(--sanger-a)',
+    T: 'var(--sanger-t)',
+    C: 'var(--sanger-c)',
+    G: 'var(--sanger-g)'
+  };
+  ['A', 'C', 'G', 'T'].forEach((b, bi) => {
+    const lx = W - 122 + bi * 28;
+    svg.appendChild(elSvg('circle', { cx: lx, cy: 13, r: 3.2, fill: clrMap[b] }));
+    svg.appendChild(elSvg('text', { x: lx + 6, y: 15.8, 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: clrMap[b] }, b));
+  });
 
   // Constrói 4 canais gaussianos contínuos (A, T, C, G)
   const samples = 260;
@@ -231,9 +241,12 @@ export function renderQpcrSvg(host, params) {
     { label: 'Ref Trat.', ct: params.ctRefTreat, clr: 'var(--strand-lead)', dash: '2 2' }
   ];
 
-  // Logística centrada de forma que f(Ct) = 0.15 (ln(0.15/0.85) ≈ -1.735)
-  const k = 0.55;
+  // Logística calibrada pela eficiência PCR (E%): maior eficiência → inclinação exponencial mais íngreme
+  const effToSlope = (ePct) => 0.55 * (Math.log(1 + Math.max(40, Math.min(130, Number(ePct) || 100)) / 100) / Math.LN2);
+  const kTarget = effToSlope(params.effTarget);
+  const kRef = effToSlope(params.effRef);
   curves.forEach((cv, idx) => {
+    const k = idx < 2 ? kTarget : kRef;
     const mid = cv.ct + 1.735 / k;
     const pts = [];
     for (let cyc = 0; cyc <= 40; cyc += 0.5) {
@@ -253,6 +266,8 @@ export function renderQpcrSvg(host, params) {
     svg.appendChild(elSvg('circle', { cx: lx, cy: ly, r: 3.4, fill: cv.clr }));
     svg.appendChild(elSvg('text', { x: lx + 7, y: ly + 3, 'font-size': 8.1, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: cv.clr }, `${cv.label} (Ct ${cv.ct.toFixed(1)})`));
   });
+  svg.appendChild(elSvg('text', { x: padL + 4, y: padT + 10, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
+    `Eficiência: E_alvo=${Number(params.effTarget || 100).toFixed(0)}% · E_ref=${Number(params.effRef || 100).toFixed(0)}%`));
 
   host.appendChild(svg);
 }
@@ -633,8 +648,8 @@ export function initResearchStudio({
       sw_motif: {
         mode: 'protein',
         algorithm: 'local',
-        a: 'QQQQQMVHLTPEEKSAVTALWGKVNVDZZZZZ',
-        b: 'RRRRMVHLTPDEKSAVTALWGKVNVEPPPPP'
+        a: 'WWWWWDDDDDMVHLTPEEKSAVTALWGKVNVDWWWWW',
+        b: 'PPPPPMVHLTPDEKSAVTALWGKVNVEPPPPP'
       }
     };
     const renderPairwise = () => {
@@ -660,12 +675,18 @@ export function initResearchStudio({
       }
       view.textContent = '';
       const chunk = 52;
+      let curA = res.algorithm === 'local' ? Math.max(1, res.startA || 1) : 1;
+      let curB = res.algorithm === 'local' ? Math.max(1, res.startB || 1) : 1;
       for (let s = 0; s < res.length; s += chunk) {
         const block = document.createElement('div');
         block.className = 'pw-block';
         const subA = res.alignedA.slice(s, s + chunk);
         const subM = res.midline.slice(s, s + chunk);
         const subB = res.alignedB.slice(s, s + chunk);
+        const advA = subA.replace(/-/g, '').length;
+        const advB = subB.replace(/-/g, '').length;
+        const lblA = advA > 0 ? curA : Math.max(1, curA - 1);
+        const lblB = advB > 0 ? curB : Math.max(1, curB - 1);
 
         const makeRow = (lbl, str, refMid) => {
           const row = document.createElement('div');
@@ -687,11 +708,13 @@ export function initResearchStudio({
         midRow.className = 'pw-row pw-mid';
         midRow.textContent = `      ${subM}`;
         block.append(
-          makeRow(`A ${String(s + 1).padStart(3, ' ')} `, subA, subM),
+          makeRow(`A ${String(lblA).padStart(3, ' ')} `, subA, subM),
           midRow,
-          makeRow(`B ${String(s + 1).padStart(3, ' ')} `, subB, subM)
+          makeRow(`B ${String(lblB).padStart(3, ' ')} `, subB, subM)
         );
         view.appendChild(block);
+        curA += advA;
+        curB += advB;
       }
     };
     document.querySelectorAll('[data-pw-preset]').forEach((btn) => {

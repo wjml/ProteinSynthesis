@@ -683,3 +683,72 @@ test('Rodada J2 (Pedagogia & LMS): Moodle GIFT, Forms CSV, BNCC, Casos 3 Etapas,
   assert.equal(prog.mockBestPct, 75);
   assert.ok(prog.overallPct >= 45 && prog.overallPct <= 60);
 });
+
+test('Rodada K (Auditoria 11 Personas): Rigor Científico, NMD, PGx, VCF, Tavtigian ACMG, SW, LMS Segurança & Caps 10-11', async () => {
+  const j1 = await import('../../assets/js/beta/advanced_genomics_engines.js');
+  const res = await import('../../assets/js/beta/research_engines.js');
+  const labs = await import('../../assets/js/beta/labs.js');
+  const ped = await import('../../assets/js/beta/pedagogy_engines.js');
+  const atlas = await import('../../assets/js/beta/atlas_extras.js');
+  const bio = await import('../../assets/js/shared/bioinformatics.js');
+
+  // 1. Operons: merodiploides & inducerExclusion & no_translation
+  const lacInEx = j1.simulateLacOperon({ glucose: true, lactose: true, genotype: 'wt' });
+  assert.equal(lacInEx.inducerExclusion, true);
+  assert.equal(j1.simulateLacOperon({ glucose: false, lactose: false, genotype: 'mero_oc_cis' }).levelPct, 2);
+  assert.equal(j1.simulateLacOperon({ glucose: false, lactose: true, genotype: 'mero_is_trans' }).levelPct, 2);
+  assert.equal(j1.simulateTrpOperon({ tryptophan: 'no_translation' }).antiterminator, false);
+  assert.equal(j1.simulateTrpOperon({ tryptophan: 'no_translation' }).levelPct, 1);
+
+  // 2. Reparo LIG4 em NHEJ & BRCA het vs hom
+  assert.match(j1.DNA_REPAIR_PATHWAYS.NHEJ.disease, /LIG4/);
+  assert.equal(j1.evaluateSyntheticLethality({ brcaStatus: 'het', parpInhibitor: true }).syntheticLethality, false);
+  assert.ok(j1.evaluateSyntheticLethality({ brcaStatus: 'het', parpInhibitor: true }).viabilityPct >= 80);
+
+  // 3. NMD start-proximal <=100 nt & íntron na 3'-UTR
+  assert.equal(j1.evaluateNmdRule({ exonLengths: [120, 140, 130, 180], ptcPosNt: 45 }).outcome, 'escape');
+  assert.equal(j1.evaluateNmdRule({ exonLengths: [120, 140, 130, 180], ptcPosNt: 450, has3UtrIntron: true }).outcome, 'nmd');
+
+  // 4. CPIC AS calibration & VCF multialélico / SB / vaf=null
+  assert.equal(j1.evaluatePharmacogenetics('CYP2D6', '*1/*10').score, 1.25);
+  assert.equal(j1.evaluatePharmacogenetics('DPYD', '*1/HapB3').score, 1.5);
+  const vcfMulti = j1.parseAndEvaluateVcf([
+    'chr7\t140753336\trs113488022\tA\tT,G\t99\tPASS\tGENE=BRAF;SB=10,10,8,9\tGT:DP:AD:GQ\t0/1:100:60,30,10:95',
+    'chr1\t1000\tno_ad\tC\tT\t90\tPASS\tGENE=BRCA1\tGT:DP:GQ\t0/1:50:90'
+  ].join('\n'));
+  assert.equal(vcfMulti.total, 3);
+  assert.equal(vcfMulti.variants[0].alt, 'T');
+  assert.equal(vcfMulti.variants[1].alt, 'G');
+  assert.equal(vcfMulti.variants[2].vaf, null);
+
+  // 5. Sherman paradox (FMR1 paterno nunca >200) & FXN AR
+  const patFmr1 = j1.simulateAnticipationPedigree('FMR1', 85, 'paternal');
+  assert.ok(patFmr1.generations.every(g => g.repeats <= 200));
+  assert.match(j1.classifyRepeatExpansion('FXN', 120).clinicalNote, /bialélica/i);
+
+  // 6. Research Engines: SantaLucia dNTP chelation, Bulmer vE=0, ACMG Tavtigian, SW U->T & noLocalHit
+  const tmLowDntp = res.computeSantaLuciaTm('GCATGCTAGCATCGATCG', { dntpMm: 0 });
+  const tmHighDntp = res.computeSantaLuciaTm('GCATGCTAGCATCGATCG', { dntpMm: 2.0 });
+  assert.ok(tmLowDntp.tm > tmHighDntp.tm);
+  assert.equal(res.simulateBulmerEffect({ vA: 40, vD: 0, vE: 0 }).h2Init, 1);
+  assert.equal(res.classifyAcmg2015(['PVS1', 'PS3', 'BP4']).tier, 'P');
+  assert.ok(res.classifyAcmg2015(['PVS1', 'PS3']).bayesPoints >= 10);
+  const swNoHit = res.computePairwiseAlignment('AAAA', 'CCCC', { mode: 'dna', algorithm: 'local' });
+  assert.equal(swNoHit.startA, 0);
+  const swU = res.computePairwiseAlignment('AUGGUG', 'ATGGTG', { mode: 'dna', algorithm: 'global' });
+  assert.equal(swU.identityPct, 100);
+
+  // 7. HW monomórfico & estimador pI precisão & código mitocondrial
+  assert.equal(labs.computeHardyWeinberg(0, 100, 1, 0, 99).chi2, Infinity);
+  assert.equal(labs.computeHardyWeinberg(0, 100, 0, 0, 100).df, 0);
+  assert.equal(bio.GENETIC_CODES.mito_vert.starts.has('AUU'), true);
+
+  // 8. GIFT {} / ####, CSV formula guard & Atlas Caps 10-11
+  const giftEssay = ped.formatMoodleGift([{ kind: 'regulation', text: 'Explique lac', keyText: 'CAP+LacI' }]);
+  assert.match(giftEssay, /####CAP\+LacI/);
+  const safeCsv = ped.formatGoogleFormsCsv([{ cat: 'clinical', q: '=HYPERLINK("bad")', opts: ['+1', '-2', '@x', 'Ok'], ans: 3, exp: '=sum' }]);
+  assert.match(safeCsv, /"'=HYPERLINK/);
+  assert.match(safeCsv, /"'\+1"/);
+  assert.equal(atlas.ATLAS_CHAPTER_ORDER.includes('regulation'), true);
+  assert.equal(atlas.ATLAS_CHAPTER_ORDER.includes('clinical'), true);
+});

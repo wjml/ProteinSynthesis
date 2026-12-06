@@ -94,6 +94,8 @@
             <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="mendel">Cap. 7 · Mendel &amp; Epistasia</button>
             <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="popgen">Cap. 8 · Populações (HW)</button>
             <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="cytogen">Cap. 9 · Citogenética</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="regulation">Cap. 10 · Regulação &amp; NMD</button>
+            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="clinical">Cap. 11 · Genômica Clínica</button>
           </div>
           <div class="atlas-utility-bar">
             <button type="button" class="beta-btn-mini" id="atlas-tts-btn" aria-pressed="false" title="Ouvir resumo deste capítulo em voz alta (pt-BR)"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo</button>
@@ -442,6 +444,48 @@
             </div>
           </div>
 
+          <div id="atlas-ch-regulation" class="atlas-chapter" hidden>
+            <div class="atlas-kicker">Capítulo 10 · Regulação Gênica, Reparo de DNA, Epigenética &amp; NMD</div>
+            <h1>Do Controle Procarionte à Vigilância Pós-Transcricional</h1>
+            <p class="atlas-lead">A expressão gênica é ajustada por circuitos metabólicos bacterianos (<strong>operons lac/trp</strong>), marcas reversíveis de <strong>cromatina/imprinting</strong>, <strong>reparo de DNA</strong> e degradação de transcritos truncados via <strong>NMD</strong>.</p>
+            <div class="inline-experiment-card">
+              <div class="inline-exp-header">
+                <strong><i class="fas fa-layer-group" aria-hidden="true"></i> Pontos-Chave para Simular na Bancada</strong>
+                <span class="badge mono">lac/trp · BRCA×PARPi · 50–55 nt</span>
+              </div>
+              <div class="inline-exp-footer wb-compare-group">
+                <button type="button" class="beta-btn-secondary" data-open-lab="regulation"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Abrir Lab Regulação, Reparo &amp; NMD</button>
+              </div>
+            </div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card"><h3>Básica: Operon lac (Duplo Controle)</h3><p>Só atinge 100% quando há falta de glicose (↑cAMP-CAP liga promotor) e presença de lactose (alolactose solta LacI). Merodiploides distinguem cis (Oᶜ) vs trans (I⁺).</p></div>
+              <div class="concept-card" data-visible-layers="basic intermediate"><h3>Atenuação no Operon trp</h3><p>Escassez de Trp estaciona ribossomo em UGG-UGG do líder trpL (14 aa), formando antiterminador 2–3; excesso de Trp fecha terminador 3–4.</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Letalidade Sintética &amp; 15q</h3><p>Inibidores PARP1 aprisionam BER em SSBs causando colapso letal em tumores BRCA⁻/⁻ pós-LOH (sem HR), poupando células somáticas BRCA⁺/⁻.</p></div>
+              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Regra NMD 50–55 nt</h3><p>PTCs ≥50–55 nt antes da última junção retêm a EJC (−24 nt) e disparam decaimento UPF1; há escape start-proximal (≤100 nt) e ativação por íntron em 3'-UTR.</p></div>
+            </div>
+          </div>
+
+          <div id="atlas-ch-clinical" class="atlas-chapter" hidden>
+            <div class="atlas-kicker">Capítulo 11 · Genômica Clínica, Farmacogenética CPIC, NGS/VCF &amp; Trincas</div>
+            <h1>Medicina Genômica de Bancada ao Laudo</h1>
+            <p class="atlas-lead">Integre escores funcionais <strong>CPIC</strong> de fármacos, interpretação crítica de variantes em arquivos <strong>VCF 4.2</strong> (DP, VAF, GQ, SOR) e doenças por <strong>expansão de repetições</strong>.</p>
+            <div class="inline-experiment-card">
+              <div class="inline-exp-header">
+                <strong><i class="fas fa-microscope" aria-hidden="true"></i> Pontos-Chave para Simular na Bancada</strong>
+                <span class="badge mono">CPIC · IGV Pileup · FMR1/HTT</span>
+              </div>
+              <div class="inline-exp-footer wb-compare-group">
+                <button type="button" class="beta-btn-secondary" data-open-lab="clinical"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Abrir Lab Genômica Clínica &amp; NGS</button>
+              </div>
+            </div>
+            <div class="atlas-concepts-grid">
+              <div class="concept-card"><h3>Básica: Farmacogenética CPIC</h3><p>Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (≥AS 1,5 em HapB3) exige −50% de 5-FU.</p></div>
+              <div class="concept-card" data-visible-layers="basic intermediate"><h3>Controle de Qualidade VCF &amp; VAF</h3><p>Variantes germinativas heterozigotas têm VAF ~50% com leituras equilibradas Fwd/Rev (SOR ≤ 3,5). Viés de fita (SOR altos) e baixa cobertura (DP &lt; 20×) apontam artefatos.</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: LOH &amp; ACMG Bayesiano</h3><p>Em tumores sólidos, LOH e pureza tumoral podem elevar mutações somáticas a VAF 50–85%. Na ACMG, BA1 (&gt;5%) barra patogenicidade isolada.</p></div>
+              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Paradoxo de Sherman &amp; Antecipação</h3><p>Pré-mutações CGG em FMR1 (55–200×) expandem para &gt;200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.</p></div>
+            </div>
+          </div>
+
           <!-- P2: Glossário Rápido Contextual do Capítulo + Flashcards -->
           <section class="atlas-glossary-box" id="atlas-glossary-box" aria-label="Glossário do capítulo">
             <div class="wb-section-head u-mb-6">
@@ -461,7 +505,7 @@
               <div class="wb-compare-group">
                 <span class="strand-panel-title"><i class="fas fa-check-circle" aria-hidden="true"></i> Cheque seu Entendimento</span>
                 <span class="orf-frame-badge" id="atlas-qc-diff">Básico</span>
-                <span class="orf-frame-badge" id="atlas-qc-progress">0/9 check-ups</span>
+                <span class="orf-frame-badge" id="atlas-qc-progress">0/11 check-ups</span>
               </div>
               <button type="button" class="beta-btn-mini" id="atlas-qc-next">Outra Questão</button>
             </div>
@@ -507,7 +551,7 @@
         <aside class="wb-rail">
           <div class="beta-card wb-modules-card" id="wb-modules-card">
             <div class="card-kicker">Módulos da Bancada</div>
-            <div class="lab-switcher" id="beta-lab-switcher">
+            <div class="lab-switcher" id="beta-lab-switcher" role="tablist" aria-label="Módulos da Bancada">
               <button type="button" class="ref-item active" data-lab="molecular"><i class="fas fa-dna" aria-hidden="true"></i> Síntese &amp; ORFs</button>
               <button type="button" class="ref-item" data-lab="crispr"><i class="fas fa-cut" aria-hidden="true"></i> CRISPR-Cas9 / Cas12a</button>
               <button type="button" class="ref-item" data-lab="mendel"><i class="fas fa-seedling" aria-hidden="true"></i> Genética Mendeliana</button>
@@ -902,7 +946,7 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Laboratório de Genética Mendeliana</h2>
-                <div class="mendel-mode-tabs" id="mendel-mode-tabs">
+                <div class="mendel-mode-tabs" id="mendel-mode-tabs" role="tablist" aria-label="Modos de Genética Mendeliana">
                   <button type="button" class="beta-btn-mini active" data-mendel-tab="mono">Monoíbrido (2×2)</button>
                   <button type="button" class="beta-btn-mini" data-mendel-tab="di"
                     data-visible-layers="intermediate advanced">Diíbrido (4×4)</button>
@@ -1325,7 +1369,7 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Estúdio de Pesquisa &amp; Diagnóstico Molecular</h2>
-                <div class="mendel-mode-tabs" id="research-mode-tabs">
+                <div class="mendel-mode-tabs" id="research-mode-tabs" role="tablist" aria-label="Ferramentas de Pesquisa e Diagnóstico">
                   <button type="button" class="beta-btn-mini active" data-res-tab="pcr">PCR &amp; Gel RFLP</button>
                   <button type="button" class="beta-btn-mini" data-res-tab="sanger">Sanger &amp; RT-qPCR</button>
                   <button type="button" class="beta-btn-mini" data-res-tab="pairwise">Alinhamento Pairwise</button>
@@ -1484,7 +1528,7 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Regulação Gênica, Reparo de DNA, Epigenética &amp; NMD</h2>
-                <div class="mendel-mode-tabs" id="reg-mode-tabs">
+                <div class="mendel-mode-tabs" id="reg-mode-tabs" role="tablist" aria-label="Sub-módulos de Regulação e Reparo">
                   <button type="button" class="beta-btn-mini active" data-reg-tab="operon">Operons lac / trp</button>
                   <button type="button" class="beta-btn-mini" data-reg-tab="repair">Reparo &amp; PARPi</button>
                   <button type="button" class="beta-btn-mini" data-reg-tab="epigenetics">Epigenética &amp; Imprinting</button>
@@ -1519,6 +1563,8 @@
                       <option value="lacI-">lacI⁻ (Repressor Ausente)</option>
                       <option value="lacIs">lacIˢ (Super-Repressor)</option>
                       <option value="oc">Oᶜ (Operador Constitutivo)</option>
+                      <option value="mero_oc_cis">Merodiploide F' Oᶜ Z⁻ / O⁺ Z⁺ (Cis)</option>
+                      <option value="mero_is_trans">Merodiploide F' Iˢ / I⁺ (Trans)</option>
                     </select>
                   </label>
                   <label>Triptofano (trpL):
@@ -1526,6 +1572,7 @@
                       <option value="low" selected>Escasso (Antiterminador 2–3)</option>
                       <option value="medium">Moderado (Atenuação parcial)</option>
                       <option value="high">Alto (Terminador 3–4 + TrpR)</option>
+                      <option value="no_translation">Sem Tradução de trpL (1–2 · 3–4)</option>
                     </select>
                   </label>
                 </div>
@@ -1546,7 +1593,13 @@
                 </div>
                 <div id="repair-detail-box" class="mendel-summary mono u-mb-10"></div>
                 <div class="popgen-controls u-mb-8">
-                  <label class="wt-compare-toggle"><input type="checkbox" id="sl-brca-check" checked> <span>Deficiência BRCA1/2 (Tumor HR⁻)</span></label>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="sl-brca-check" checked> <span>Deficiência BRCA1/2 (HR)</span></label>
+                  <label>Zigosidade BRCA:
+                    <select id="sl-brca-zygosity">
+                      <option value="hom" selected>Bialélica Tumor BRCA⁻/⁻ (LOH)</option>
+                      <option value="het">Heterozigoto Portador BRCA⁺/⁻</option>
+                    </select>
+                  </label>
                   <label class="wt-compare-toggle"><input type="checkbox" id="sl-parpi-check" checked> <span>Inibidor de PARP1 (Olaparibe · BER bloqueado)</span></label>
                 </div>
                 <div id="repair-svg-host" class="atlas-svg-stage u-my-8"></div>
@@ -1572,6 +1625,7 @@
                       <option value="pws_upd_mat">Prader-Willi (UPD Materna 15q)</option>
                       <option value="as_del_mat">Angelman (Deleção Materna 15q)</option>
                       <option value="as_upd_pat">Angelman (UPD Paterna 15q)</option>
+                      <option value="as_ube3a_mut">Angelman (Mutação UBE3A Materna · MS-MLPA Normal)</option>
                       <option value="x_inactivation">Inativação do X (XIST / Corpúsculo de Barr)</option>
                     </select>
                   </label>
@@ -1589,7 +1643,9 @@
                   <label>Posição do Códon Prematuro (PTC): <strong class="mono" id="nmd-ptc-val">nt 260</strong>
                     <input type="range" id="nmd-ptc-slider" min="30" max="555" step="5" value="260">
                   </label>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="nmd-3utr-intron-check"> <span>Íntron na 3'-UTR</span></label>
                   <div class="wb-compare-group">
+                    <button type="button" class="beta-btn-mini" data-nmd-preset="45">Start-proximal (≤100 nt)</button>
                     <button type="button" class="beta-btn-mini" data-nmd-preset="220">Éxon 2 (NMD &gt;55 nt)</button>
                     <button type="button" class="beta-btn-mini" data-nmd-preset="338">Limiar (52 nt)</button>
                     <button type="button" class="beta-btn-mini" data-nmd-preset="365">Escape (&lt;50 nt)</button>
@@ -1618,7 +1674,7 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Genômica Clínica, Farmacogenética &amp; Mini-NGS</h2>
-                <div class="mendel-mode-tabs" id="clin-mode-tabs">
+                <div class="mendel-mode-tabs" id="clin-mode-tabs" role="tablist" aria-label="Sub-módulos de Genômica Clínica">
                   <button type="button" class="beta-btn-mini active" data-clin-tab="pgx">Farmacogenética CPIC</button>
                   <button type="button" class="beta-btn-mini" data-clin-tab="ngs">Mini-NGS &amp; VCF</button>
                   <button type="button" class="beta-btn-mini" data-clin-tab="repeats">Mutações Dinâmicas</button>
@@ -1665,7 +1721,7 @@
                 <div class="vcf-table-wrap u-mb-10">
                   <table class="vcf-table mono">
                     <thead>
-                      <tr><th>Gene</th><th>Posição</th><th>Alelo</th><th>DP</th><th>VAF</th><th>GQ</th><th>Classificação</th></tr>
+                      <tr><th>Gene</th><th>Posição</th><th>Alelo</th><th>DP</th><th>VAF</th><th>GQ</th><th>SB</th><th>Classificação</th></tr>
                     </thead>
                     <tbody id="vcf-table-body"></tbody>
                   </table>
@@ -1828,6 +1884,8 @@
                 <option value="pedigree">Heredogramas</option>
                 <option value="popgen">Genética Populacional</option>
                 <option value="karyotype">Cariótipo</option>
+                <option value="regulation">Regulação, Reparo &amp; NMD</option>
+                <option value="clinical">Genômica Clínica, PGx &amp; VCF</option>
               </select>
             </label>
             <label>Dificuldade:
@@ -1841,7 +1899,7 @@
             </label>
           </div>
           <div class="wb-compare-group u-mb-8">
-            <span class="orf-frame-badge mono" id="quiz-meta-badge">Banco: 121 questões + 8 geradores</span>
+            <span class="orf-frame-badge mono" id="quiz-meta-badge">Banco dinâmico + geradores ao vivo</span>
             <span class="orf-frame-badge mono" id="quiz-mastery-badge" hidden>Maestria salva: 0%</span>
             <button type="button" class="beta-btn-mini" id="beta-quiz-hint-btn" title="Ver dica pedagógica sem revelar o gabarito">
               <i class="fas fa-lightbulb" aria-hidden="true"></i> Dica
@@ -1886,6 +1944,8 @@
                 <option value="popgen">Populações (Hardy-Weinberg)</option>
                 <option value="pedigree">Heredogramas (c/ SVG)</option>
                 <option value="karyotype">Cariótipo (c/ SVG)</option>
+                <option value="regulation">Regulação, Reparo &amp; NMD</option>
+                <option value="clinical">Genômica Clínica &amp; VCF</option>
               </select>
             </label>
             <label>Versão A4:
@@ -1945,7 +2005,15 @@
                 <option value="15">15 questões (45 min)</option>
               </select>
             </label>
+            <label>Tempo:
+              <select id="enem-timer-mode" aria-label="Modo de cronômetro">
+                <option value="standard" selected>Padrão ENEM (1×)</option>
+                <option value="aee">+50% Tempo (AEE / TEA)</option>
+                <option value="untimed">Sem Cronômetro</option>
+              </select>
+            </label>
             <button type="button" class="beta-btn-primary" id="enem-start-btn"><i class="fas fa-play" aria-hidden="true"></i> Iniciar Simulado</button>
+            <button type="button" class="beta-btn-mini" id="enem-tts-btn" aria-pressed="false" title="Ler questão atual em voz alta"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
           </div>
           <div id="enem-stage" hidden>
             <div class="enem-nav-pills u-mb-8" id="enem-nav-pills"></div>
@@ -1978,6 +2046,7 @@
                 <option value="case_fmr1">Caso 4 · X Frágil (Trincas CGG &amp; CpG)</option>
               </select>
               <button type="button" class="beta-btn-secondary" id="case-open-lab-btn"><i class="fas fa-flask" aria-hidden="true"></i> Abrir no Lab</button>
+              <button type="button" class="beta-btn-mini" id="case-tts-btn" aria-pressed="false" title="Ler etapa do caso clínico em voz alta"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
             </div>
           </div>
           <p id="case-summary-text" class="muted-text u-mb-8"></p>
@@ -2258,7 +2327,7 @@
           </div>
           <p id="tx-pop-body"></p>
         </div>
-        <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="0 0 820 310" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="0 0 820 340" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
 
       <div class="tx-mature-box">

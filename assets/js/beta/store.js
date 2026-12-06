@@ -87,7 +87,8 @@ export async function deleteRecord(storeName, id) {
 
 export function getPref(key, fallback) {
   try {
-    return localStorage.getItem(key) || fallback;
+    const v = localStorage.getItem(key);
+    return v !== null ? v : fallback;
   } catch {
     return fallback;
   }
@@ -96,9 +97,27 @@ export function getPref(key, fallback) {
 export function setPref(key, value) {
   try {
     localStorage.setItem(key, value);
+    return true;
   } catch {
-    // Sem persistência disponível
+    // Sem persistência disponível ou QuotaExceededError
+    return false;
   }
+}
+
+export function getJsonPref(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null || raw === '') return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function getJsonPrefArray(key, fallback = []) {
+  const val = getJsonPref(key, fallback);
+  return Array.isArray(val) ? val : fallback;
 }
 
 export async function saveMastery(profile) {

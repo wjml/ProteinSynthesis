@@ -71,8 +71,8 @@ export function sampleRibbonAt(samples, xq) {
  * Escolhe uma base incorreta (mismatch clássico G·T / A·C) diferente da base cognata.
  */
 export function findMismatchBase(correctBase) {
-  const map = { A: 'C', T: 'G', C: 'A', G: 'T', U: 'G' };
-  return map[correctBase] || 'C';
+  const map = { A: 'G', G: 'A', T: 'C', C: 'T', U: 'C' };
+  return map[correctBase] || 'G';
 }
 
 /**
@@ -90,8 +90,10 @@ export function buildMolecularPopoverInfo(kind, org, meta = {}) {
     },
     topo: {
       title: org?.topoFull || (isEuk ? 'Topoisomerase I/II' : 'DNA Girase (Topo II)'),
-      dir: '−↻ alívio torsional',
-      body: 'Cliva transitoriamente o esqueleto fosfodiéster à frente da forquilha para relaxar o superenrolamento positivo (+ΔTw) e volta a selá-lo sem perda de bases.'
+      dir: '−↻ alívio torsional (+ΔWr/+ΔTw)',
+      body: isEuk
+        ? 'Topoisomerase I (independente de ATP, corte simples) e Topo IIα (dependente de ATP, corte duplo) relaxam o superenrolamento positivo (+ΔWr/+ΔTw/+ΔLk) à frente da forquilha sem perda de bases.'
+        : 'DNA Girase (Topoisomerase II bacteriana, dependente de ATP) alivia o superenrolamento positivo (+ΔWr/+ΔTw) à frente da forquilha introduzindo superenrolamentos negativos e selando a dupla fita.'
     },
     tau: {
       title: isEuk ? 'Acoplamento Replissomal (Pol ε / Pol δ)' : 'Carregador de Grampo (Subunidade τ)',
@@ -101,7 +103,7 @@ export function buildMolecularPopoverInfo(kind, org, meta = {}) {
     tert: {
       title: 'Telomerase (TERT + TERC)',
       dir: "3'→5' RNA → 5'→3' DNA",
-      body: "Transcriptase reversa ribonucleoproteica: usa seu molde interno de RNA (TERC: 3'-AAUCCC-5') para estender repetições 5'-TTAGGG-3' na ponta 3' overhang, resolvendo o problema da replicação terminal."
+      body: "Transcriptase reversa ribonucleoproteica: usa seu molde interno de RNA (TERC: 3'-AAUCCC-5' dentro da região de 11 nt 3'-CAAUCCCAAUC-5') para estender repetições 5'-TTAGGG-3' na ponta 3' overhang, resolvendo o problema da replicação terminal."
     },
     flap: {
       title: 'FEN1 (Flap Endonuclease 1)',

@@ -927,6 +927,232 @@ export const STATIC_QUIZ_BANK = [
     distractors: ['Para permitir que ambas as fitas corram no mesmo sentido 5\'→3\'', 'Para que a RNA polimerase sintetize proteínas diretamente sobre o DNA', 'Para eliminar os grupos fosfato da espinha dorsal'],
     hint: 'Purinas possuem 2 anéis aromáticos e pirimidinas possuem 1 anel. O que ocorreria se duas purinas pareassem?',
     exp: 'Parear sempre 1 purina (2 anéis) + 1 pirimidina (1 anel) garante largura uniforme de 3 anéis (~2 nm), evitando distorções estéricas na hélice antiparalela 5\'→3\' / 3\'→5\'.'
+  },
+  // ── Rodada K: Regulação Gênica, Reparo, Epigenética & NMD (14 questões) ──
+  {
+    cat: 'regulation', diff: 'facil', enem: true,
+    q: '[Operon lac · Jacob & Monod] Em Escherichia coli crescendo em meio rico em glicose e lactose simultaneamente, a expressão de lacZYA permanece baixa até a glicose acabar porque:',
+    correct: 'Falta o complexo ativador cAMP-CAP devido à inibição da adenilato ciclase (repressão catabólica)',
+    distractors: ['A lactose impede a RNA polimerase de reconhecer qualquer promotor', 'O repressor LacI liga-se irreversivelmente à glicose no operador', 'A proteína cAMP-CAP bloqueia os ribossomos 70S'],
+    hint: 'Mesmo com LacI solto pela alolactose, a RNA polimerase precisa do recrutamento de cAMP-CAP.',
+    exp: 'Alta glicose mantém AMPc baixo (além de EIIA^Glc inibir LacY); sem cAMP-CAP no sítio CAP, a RNA Pol II/RNAP tem afinidade basal mínima pelo promotor lac.'
+  },
+  {
+    cat: 'regulation', diff: 'medio',
+    q: '[Operon lac · Merodiploides] Uma cepa merodiploide F\' lacI⁻ Oᶜ lacZ⁺ / lacI⁺ O⁺ lacZ⁻ é cultivada sem lactose (glicose baixa). O fenótipo esperado de síntese de β-galactosidase (lacZ⁺) será:',
+    correct: 'Constitutiva (sempre ligada), porque o operador mutante Oᶜ atua em cis permitindo transcrição do alelo lacZ⁺ adjacente mesmo com LacI⁺ funcional',
+    distractors: ['Totalmente reprimida, pois lacI⁺ atua em trans e silencia Oᶜ', 'Inativa por ausência do gene lacY no cromossomo', 'Induzível apenas com glicose alta'],
+    hint: 'Operadores (Oᶜ) são elementos regulatórios cis-atuantes; proteínas (LacI) são trans-atuantes.',
+    exp: 'Oᶜ não liga o repressor LacI⁺. Como lacZ⁺ está ligado em cis a Oᶜ, a β-galactosidase é expressa constitutivamente.'
+  },
+  {
+    cat: 'regulation', diff: 'dificil',
+    q: '[Operon lac · Super-repressor lacIˢ] Em um merodiploide F\' lacIˢ O⁺ lacZ⁺ / lacI⁺ O⁺ lacZ⁻ exposto à lactose, observa-se ausência de β-galactosidase porque:',
+    correct: 'A subunidade mutante LacIˢ domina em trans (negativo dominante), prendendo-se a O⁺ sem responder à alolactose',
+    distractors: ['O plasmídeo F\' impede a replicação do cromossomo bacteriano', 'A alolactose destrói exclusivamente o RNAm de lacI⁺', 'A mutação lacIˢ converte o promotor lac em terminador trpL'],
+    hint: 'O alelo lacIˢ perde afinidade pelo indutor alolactose, mas mantém o domínio de ligação ao DNA.',
+    exp: 'Proteínas LacI difundem em trans; portanto, lacIˢ é dominante sobre lacI⁺ e bloqueia o operador O⁺ mesmo na presença de lactose.'
+  },
+  {
+    cat: 'regulation', diff: 'medio',
+    q: '[Operon trp · Atenuação] Na escassez intracelular de triptofano, o ribossomo estaciona sobre os dois códons UGG do peptídeo líder trpL (14 aa), favorecendo qual estrutura secundária no RNA nascente?',
+    correct: 'Pareamento antiterminador entre os segmentos 2 e 3, impedindo a formação do grampo terminador 3–4',
+    distractors: ['Grampo terminador 3–4 seguido de cauda poli-U causando parada da RNA polimerase', 'Ligação covalente do holorepressor TrpR ao ribossomo 70S', 'Excisão do íntron trpL por spliceossomo U1–U6'],
+    hint: 'Quando o ribossomo cobre o segmento 1 e parte em UGG-UGG, os segmentos 2 e 3 ficam livres para parear.',
+    exp: 'O estacionamento nos códons Trp (UGG-UGG) expõe o segmento 2, que pareia com 3 (antiterminador), permitindo à RNA polimerase transcrever trpEDCBA.'
+  },
+  {
+    cat: 'regulation', diff: 'dificil',
+    q: '[Operon trp · Acoplamento Procariótico] Caso uma mutação elimine o códon de iniciação AUG de trpL (impedindo a entrada de qualquer ribossomo), qual será a consequência mesmo em ausência de triptofano?',
+    correct: 'Atenuação constitutiva (~1%), pois os segmentos 1–2 e 3–4 terminador dobram-se espontaneamente no RNA nu',
+    distractors: ['Transcrição máxima de trpEDCBA independente de TrpR', 'Formação permanente do antiterminador 2–3', 'Ativação da via de reparo por excisão de nucleotídeo'],
+    hint: 'Sem ribossomo cobrindo o segmento 1, 1 pareia com 2 e deixa 3 livre para parear com 4.',
+    exp: 'Sem tradução acoplada de trpL, a RNA polimerase forma as hastes-alça 1–2 e 3–4 (terminador Rho-independente), desligando o operon.'
+  },
+  {
+    cat: 'regulation', diff: 'facil', enem: true,
+    q: '[Reparo de DNA · NER] Pacientes com Xeroderma Pigmentoso desenvolvem queimaduras graves e tumores cutâneos precoces após exposição solar devido a defeitos enzimáticos na via NER, que normalmente remove:',
+    correct: 'Dímeros de pirimidina (CPD e 6-4PP) e adutos volumosos que distorcem a dupla-hélice de DNA',
+    distractors: ['Bases metiladas fisiológicas em ilhas CpG', 'Quebras cromossômicas durante o crossing-over mitocondrial', 'Códons de parada normais na ponta 3\' dos éxons'],
+    hint: 'A radiação UVB cria ligações covalentes anômalas entre timinas/citosinas adjacentes na mesma fita.',
+    exp: 'O Reparo por Excisão de Nucleotídeo (NER) excisa oligonucleotídeos (~24–32 nt) contendo dímeros induzidos por UV que distorcem a hélice.'
+  },
+  {
+    cat: 'regulation', diff: 'medio',
+    q: '[Reparo de DNA · NHEJ vs HR] Por que mutações bialélicas em LIG4 (DNA Ligase IV) causam Imunodeficiência Combinada Grave (SCID radiossensível) e microcefalia?',
+    correct: 'Porque LIG4 atua no complexo XRCC4–XLF–LIG4 da via NHEJ, essencial para selar quebras duplas DSB em G0/G1 e na recombinação V(D)J de linfócitos',
+    distractors: ['Porque LIG4 substitui os primers de RNA na fita líder em fase S', 'Porque LIG4 corrige bases oxidadas 8-oxoG via glicosilase OGG1', 'Porque LIG4 metila promotores maternos no cromossomo 15'],
+    hint: 'A diversificação de imunoglobulinas V(D)J depende da junção de extremidades não homólogas (NHEJ).',
+    exp: 'LIG4 pertence exclusivamente à via NHEJ (junto a Ku70/Ku80 e DNA-PKcs); sua perda causa falha no reparo DSB em G1 e parada na maturação linfocitária V(D)J.'
+  },
+  {
+    cat: 'regulation', diff: 'dificil',
+    q: '[Oncologia de Precisão · Letalidade Sintética] Por que inibidores de PARP1 (ex.: Olaparibe) eliminam seletivamente células tumorais BRCA1/2⁻/⁻ poupando tecidos somáticos heterozigotos (BRCA⁺/⁻) do paciente?',
+    correct: 'PARPi aprisiona PARP1 em SSBs gerando DSBs na replicação; células BRCA⁺/⁻ mantêm Recombinação Homóloga funcional, enquanto o tumor pós-LOH (BRCA⁻/⁻) sofre colapso mitótico',
+    distractors: ['Olaparibe só consegue atravessar a membrana de células com cromossomo Filadélfia', 'Tecidos normais utilizam uracila no lugar de timina para evitar quebras', 'Células BRCA⁻/⁻ sofrem ativação compensatória de TELOMERASE TERC'],
+    hint: 'Compare a reserva de Recombinação Homóloga (HR) entre células somáticas BRCA⁺/⁻ e o tumor que perdeu o 2º alelo (LOH).',
+    exp: 'A perda dos dois braços de reparo (PARP1 inibida + HR ausente em BRCA⁻/⁻) ilustra letalidade sintética; células BRCA⁺/⁻ preservam HR via alelo selvagem.'
+  },
+  {
+    cat: 'regulation', diff: 'facil', enem: true,
+    q: '[Epigenética · Cromatina] Como a hiperacetilação de lisinas nas caudas das histonas (por enzimas HAT) altera a expressão gênica sem mudar a sequência de DNA?',
+    correct: 'Neutraliza cargas positivas das lisinas, reduzindo a afinidade pelo DNA negativo e abrindo a eucromatina à RNA polimerase',
+    distractors: ['Adiciona grupos metil nas citosinas para recrutar MeCP2 e condensar a fibra', 'Substitui nucleotídeos C por T nos promotores TATA', 'Cliva os íntrons GU–AG no núcleo sem spliceossomo'],
+    hint: 'O DNA tem esqueleto fosfato negativo e lisinas não acetiladas têm carga positiva.',
+    exp: 'Acetiltransferases de histonas (HATs) removem a atração eletrostática forte histona(+)/DNA(−), descompactando a cromatina em eucromatina ativa.'
+  },
+  {
+    cat: 'regulation', diff: 'medio',
+    q: '[Imprinting 15q11-q13 · Diagnóstico] Uma criança apresenta ataxia severa, crises epilépticas e sorriso frequente típicos da Síndrome de Angelman, porém o teste MS-MLPA mostra padrão de metilação 50%/50% normal em SNRPN. A hipótese prioritária é:',
+    correct: 'Mutação pontual patogênica em UBE3A no alelo materno (~10–15% dos casos de Angelman), detectável apenas por sequenciamento de UBE3A',
+    distractors: ['Deleção materna extensa em 15q11-q13 (que mostraria 0% de banda metilada materna)', 'Dissomia uniparental paterna 15q (que mostraria padrão 100% paterno não metilado)', 'Trissomia livre do cromossomo 21'],
+    hint: 'Se a cópia materna está fisicamente presente e com imprinting correto em SNRPN, o defeito pode estar restrito à sequência codificante de UBE3A.',
+    exp: 'Deleção materna e UPD paterna alteram o MS-MLPA em SNRPN; variantes LOF pontuais em UBE3A materno preservam metilação normal e exigem sequenciamento.'
+  },
+  {
+    cat: 'regulation', diff: 'medio',
+    q: '[Inativação do X · Corpúsculo de Barr] Em indivíduos 46,XX, o lncRNA XIST recobre em cis um dos cromossomos X promovendo silenciamento via PRC2 (H3K27me3). Sobre os genes desse X inativo (Xi):',
+    correct: 'Cerca de 15–20% escapam da inativação, incluindo regiões pseudoautossômicas PAR1/PAR2 e genes dispersos no braço curto (Xp)',
+    distractors: ['100% dos genes de Xi são silenciados irreversivelmente, inclusive PAR1', 'XIST é traduzido em proteína citosólica ligada aos ribossomos 80S', 'Homens 46,XY exibem 1 corpúsculo de Barr em leucócitos normais'],
+    hint: 'Os genes que escapam explicam por que 45,X (Turner) e 47,XXY (Klinefelter) apresentam fenótipo clínico distinto de 46,XX/XY.',
+    exp: 'Genes em PAR1/PAR2 possuem homólogos no cromossomo Y e diversos genes de Xp escapam ao silenciamento mediado por XIST.'
+  },
+  {
+    cat: 'regulation', diff: 'medio',
+    q: '[NMD · Regra dos 50–55 nt] Uma mutação nonsense surge no penúltimo éxon, apenas 35 nucleotídeos à montante da última junção éxon-éxon (EJC). Segundo Nagy & Maquat, o transcrito tende a:',
+    correct: 'Escapar do NMD, pois o ribossomo desloca fisicamente a última EJC (ligada a −24 nt) antes de recrutar o complexo UPF1/SMG6',
+    distractors: ['Sofrer degradação total acelerada por excesso de EJCs na ponta 3\'', 'Ser convertido em DNA complementar pela telomerase', 'Perder o Cap 5\' antes de deixar o núcleo'],
+    hint: 'Compare a distância de 35 nt com o limiar canônico de 50–55 nt à montante da última junção.',
+    exp: 'Como a EJC reside ~20–24 nt acima da junção e o ribossomo cobre ~15–25 nt adiante, PTCs a <50 nt deslocam a última EJC e escapam do NMD, produzindo proteína truncada.'
+  },
+  {
+    cat: 'regulation', diff: 'dificil',
+    q: '[NMD · Exceções Canônicas] Em qual situação um códon de parada prematuro (PTC) localizado já dentro do último éxon codificante ainda consegue disparar decaimento mediado por NMD?',
+    correct: 'Quando há um íntron na região 3\'-UTR localizado a mais de 50–55 nt a jusante do STOP, depositando uma EJC pós-terminação',
+    distractors: ['Quando o PTC situa-se nos primeiros 50 nt após o códon AUG inicial (start-proximal)', 'Quando a cauda poli-A interage normalmente com PABP1 sem EJCs a jusante', 'Em bactérias que acoplam RNA Pol e ribossomo 70S'],
+    hint: 'O disparo de NMD depende de existir uma EJC residual >50–55 nt após o STOP — mesmo que fora da CDS.',
+    exp: 'Íntrons funcionais na 3\'-UTR deixam EJCs além do último códon de parada da CDS, recrutando UPF1 mesmo quando o PTC está no último éxon codificante.'
+  },
+  {
+    cat: 'regulation', diff: 'dificil',
+    q: '[NMD · Start-Proximal Escape] Variantes nonsense nos primeiros ~100 nt codificantes após o AUG frequentemente produzem menor degradação por NMD do que PTCs no meio do gene porque:',
+    correct: 'A proximidade ao complexo Cap/PABPC1–eIF4G e a reiniciação traducional em metioninas a jusante atenuam a ativação de UPF1',
+    distractors: ['A RNA polimerase reescreve o códon de parada em tirosina', 'Não existem pontes de hidrogênio nos primeiros 100 nt do DNA', 'Os éxons iniciais são sempre excisados no citoplasma'],
+    hint: 'Avalie o papel da arquitetura circular m⁷G–eIF4G–PABPC1 na tradução inicial.',
+    exp: 'Estudos pan-genômicos (Lindeboom 2016) mostram escape start-proximal até ~100–150 nt do AUG devido à proximidade física com PABPC1/eIF4G e reiniciação.'
+  },
+  // ── Rodada K: Genômica Clínica, PGx CPIC, VCF & Mutações Dinâmicas (14 questões) ──
+  {
+    cat: 'clinical', diff: 'facil', enem: true,
+    q: '[Farmacogenética · CYP2D6] Por que a diretriz CPIC recomenda evitar Codeína em pacientes metabolizadores lentos (PM, CYP2D6 *4/*4, Activity Score = 0)?',
+    correct: 'A Codeína é um pró-fármaco que depende de CYP2D6 para ser convertida em Morfina ativa, resultando em falha analgésica',
+    distractors: ['Metabolizadores lentos convertem Codeína 10× mais rápido em Morfina letal', 'O alelo *4/*4 bloqueia diretamente a absorção gástrica de paracetamol', 'CYP2D6 atua na degradação nuclear de íntrons U12'],
+    hint: 'Diferencie ativação metabólica de um pró-fármaco versus depuração/eliminação.',
+    exp: 'Em CYP2D6 PM (AS = 0), não há O-desmetilação de codeína em morfina, levando à ineficácia terapêutica (enquanto UM *1/*1×N gera toxicidade).'
+  },
+  {
+    cat: 'clinical', diff: 'medio',
+    q: '[Farmacogenética · CPIC 2019 CYP2D6] Pela harmonização CPIC/DPWG (Caudle 2019), o alelo de função reduzida CYP2D6 *10 recebe valor 0,25. Assim, qual é o Activity Score (AS) e fenótipo do diplotipo *1/*10?',
+    correct: 'AS = 1,25 (1,0 + 0,25) → Metabolizador Normal (NM; faixa NM atual de 1,25 a 2,25)',
+    distractors: ['AS = 0,5 → Metabolizador Lento (PM)', 'AS = 3,0 → Metabolizador Ultrarrápido (UM)', 'AS = 0,0 → Indicação de aumento de dose em 300%'],
+    hint: 'Na revisão de 2019, *10 foi recalibrado de 0,5 para 0,25, elevando *1/*10 a 1,25.',
+    exp: 'Com *1 = 1,0 e *10 = 0,25, *1/*10 soma AS = 1,25 (Metabolizador Normal na nova régua CPIC ≥1,25).'
+  },
+  {
+    cat: 'clinical', diff: 'dificil',
+    q: '[Farmacogenética · DPYD & 5-FU] Paciente oncológico heterozigoto para a variante de função reduzida HapB3 no gene DPYD (diplotipo *1/HapB3, AS = 1,5). Conforme diretriz CPIC para fluoropirimidinas:',
+    correct: 'Reduzir a dose inicial de 5-Fluorouracil ou Capecitabina em 50% já a partir de AS = 1,5 pelo risco de toxicidade hematológica/mucosite',
+    distractors: ['Manter 100% da dose padrão sem ajuste, pois apenas AS = 0 contraindica ajuste', 'Suspender qualquer antibiótico e dobrar a infusão de 5-FU', 'Substituir por Sinvastatina 80 mg/dia'],
+    hint: 'Desde a atualização CPIC (2018+), tanto AS = 1,0 quanto AS = 1,5 exigem redução inicial de 50%.',
+    exp: 'DPYD degrada >80% do 5-FU; redução de 25% da atividade total (AS 1,5 em *1/HapB3) já demanda corte de 50% na dose inicial com titulação.'
+  },
+  {
+    cat: 'clinical', diff: 'medio',
+    q: '[Farmacogenética · SLCO1B1 & Varfarina] Qual associação correta conecta variante farmacogenética ao efeito farmacocinético ou farmacodinâmico clínico?',
+    correct: 'SLCO1B1 c.521T>C reduz captação hepática de sinvastatina via OATP1B1 (↑AUC plasmática e miopatia); VKORC1 −1639G>A aumenta sensibilidade à varfarina',
+    distractors: ['SLCO1B1 *5/*5 acelera a eliminação biliar de estatinas exigindo doses triplicadas', 'VKORC1 −1639AA torna o paciente completamente resistente a anticoagulantes orais', 'CYP2C9 *2/*3 elimina a necessidade de monitoramento do RNI'],
+    hint: 'OATP1B1 é um transportador de influxo no hepatócito; menor captação eleva níveis musculares da estatina.',
+    exp: 'SLCO1B1 deficiente eleva a concentração sanguínea de sinvastatina (~220% em *5/*5), causando miopatia; VKORC1 A reduz expressão do alvo, exigindo menos varfarina.'
+  },
+  {
+    cat: 'clinical', diff: 'facil', enem: true,
+    q: '[Mini-NGS & VCF] Em um painel de sequenciamento germinativo germinal constitucional, uma variante heterozigota patogênica real de alta confiança tende a exibir qual Fração Alélica da Variante (VAF)?',
+    correct: 'Próxima a 50% (ex.: 40–60%), pois metade dos cromossomos homólogos da amostra possui o alelo alternativo',
+    distractors: ['Exatamente 1%, igual ao ruído basal de polimerase', 'Sempre 100% mesmo em heterozigotos assintomáticos', '0% com FILTER = PASS e GQ = 99'],
+    hint: 'Em indivíduo diploide heterozigoto (0/1), qual proporção esperada das leituras (reads) carrega o alelo ALT?',
+    exp: 'Heterozigotos constitucionais apresentam 1 alelo REF e 1 ALT, produzindo VAF média em torno de 0,50 (~45–55% com boa cobertura DP).'
+  },
+  {
+    cat: 'clinical', diff: 'medio',
+    q: '[NGS & Qualidade VCF · Strand Bias] Em uma chamada VCF, uma variante exibe VAF = 42%, porém apenas 12× de cobertura (DP), GQ = 11 e viés de fita SOR = 4,8 (todas as leituras ALT só na fita Forward). A conduta analítica é:',
+    correct: 'Classificar como provável artefato técnico (LowQual / Strand Bias), exigindo filtragem QC ou confirmação ortogonal',
+    distractors: ['Emitir laudo imediato como variante patogênica Classe 5 definitiva', 'Assumir homozigose germinativa pelo valor de SOR > 4', 'Ignorar o filtro DP pois SOR elevado prova ausência de erros'],
+    hint: 'Variantes verdadeiras aparecem equilibradamente tanto em leituras Forward (→) quanto Reverse (←), mantendo SOR baixo (≤ 3,5).',
+    exp: 'SOR elevado (>3,5) + baixa profundidade (DP < 20×) + GQ baixo indicam forte viés de fita/alinhamento típico de artefatos de sequenciamento.'
+  },
+  {
+    cat: 'clinical', diff: 'dificil',
+    q: '[NGS Oncologia · LOH & Pureza Tumoral] Por que o corte isolado de VAF ≥ 40% em arquivo VCF NÃO garante que uma variante tumoral seja germinativa sem analisar tecido normal ou cópias?',
+    correct: 'Porque alta pureza tumoral combinada com perda de heterozigosidade (LOH) do alelo selvagem pode elevar uma mutação somática para VAF 50–85%',
+    distractors: ['Porque variantes somáticas nunca aparecem em cromossomos autossômicos', 'Porque o formato VCFv4.2 não suporta campos DP ou AD', 'Porque mutações somáticas só ocorrem em RNA mensageiro'],
+    hint: 'Imagine um tumor com 80% de células neoplásicas onde o alelo selvagem foi deletado (LOH) e apenas o mutado sobrou.',
+    exp: 'Em biópsias tumorais, pureza e número de cópias (LOH/amplificação) alteram fortemente a VAF; pareamento tumor-normal (sangue/saliva) é padrão-ouro.'
+  },
+  {
+    cat: 'clinical', diff: 'medio',
+    q: '[Mutações Dinâmicas · Huntington] Na Doença de Huntington (gene HTT, trinca CAG no éxon 1), qual mecanismo molecular melhor descreve o impacto da expansão ≥ 40× CAG?',
+    correct: 'Ganho de função tóxico por trato expandido de poliglutamina (polyQ), levando a agregação proteica e perda seletiva de neurônios estriatais',
+    distractors: ['Metilação da ilha CpG na 5\'-UTR silenciando totalmente HTT como no X Frágil', 'Sequestro de MBNL1 exclusivamente por RNA intrônico GAA', 'Degradação completa do transcrito por NMD antes da tradução'],
+    hint: 'CAG codifica Glutamina (Gln) dentro do quadro aberto de leitura (Éxon 1 de HTT).',
+    exp: 'Na Doença de Huntington, a expansão CAG na região codificante produz proteína huntingtina com cauda poliQ tóxica (ganho de função autossômico dominante).'
+  },
+  {
+    cat: 'clinical', diff: 'dificil',
+    q: '[Mutações Dinâmicas · Paradoxo de Sherman (FMR1)] Um homem normal transmissor (NTM) carrega pré-mutação de 80 repetições CGG no gene FMR1 (Xq27.3). Sobre suas filhas e sua descendência direta:',
+    correct: 'Todas as suas filhas herdam o X com pré-mutação (sem expandir para >200× na espermatogênese), mas podem expandir o alelo para mutação completa nos próprios filhos (netos do NTM)',
+    distractors: ['Metade dos filhos homens do NTM herdam o alelo X expandido para >200× CGG', 'A espermatogênese sempre contrai o alelo para ≤ 20× CGG eliminando o risco familiar', 'As filhas do NTM desenvolvem Síndrome do X Frágil grave por transmissão paterna direta'],
+    hint: 'A expansão de pré-mutação CGG (>200) ocorre na transmissão materna; homens passam apenas X para filhas.',
+    exp: 'No Paradoxo de Sherman, homens transmissores (NTM) passam a pré-mutação estável para 100% das filhas (0% filhos); a expansão para >200× acontece na transmissão materna destas filhas.'
+  },
+  {
+    cat: 'clinical', diff: 'medio',
+    q: '[Mutações Dinâmicas · Distrofia Miotônica DM1] Na Distrofia Miotônica Tipo 1 (DMPK, 3\'-UTR CTG ≥50×), qual o mecanismo celular principal das alterações multissistêmicas?',
+    correct: 'Toxicidade mediada por RNA: a longa cauda CUG forma grampos nucleares que sequestram fatores de splicing como MBNL1, causando splicing fetal aberrante',
+    distractors: ['Inserção de múltiplos códons de triptofano na proteína DMPK traduzida', 'Deleção balanceada recíproca t(9;22) no braço curto do par 19', 'Inibição do complexo cAMP-CAP nos miócitos cardíacos'],
+    hint: 'A expansão CTG situa-se na 3\'-UTR (região não traduzida), agindo no nível de RNA.',
+    exp: 'Repetições CUG no RNAm de DMPK formam focos ribonucleoproteicos que sequestram MBNL1 e ativam CELF1, desregulando o splicing alternativo em músculo/coração.'
+  },
+  {
+    cat: 'clinical', diff: 'dificil',
+    q: '[Mutações Dinâmicas · Ataxia de Friedreich (FXN)] Diferente de HTT e DMPK (autossômicas dominantes), a Ataxia de Friedreich (expansão GAA no íntron 1 de FXN) apresenta herança:',
+    correct: 'Autossômica Recessiva por perda de função (triplex DNA/heterocromatina reduz frataxina mitocondrial); exige expansão bialélica (tipicamente 600–1200 GAA)',
+    distractors: ['Ligada ao X dominante com letalidade em homens hemizigotos', 'Mitocondrial materna com heteroplasmia de polyQ', 'Dominante com ganho tóxico de poliglutamina no éxon 1'],
+    hint: 'Carregadores heterozigotos com 1 alelo GAA expandido (~80–800×) são clinicamente assintomáticos.',
+    exp: 'Em FXN, expansões GAA intrônicas silenciam a transcrição da frataxina (AR): 1 alelo expandido gera portador sadio; doença requer expansão bialélica.'
+  },
+  {
+    cat: 'clinical', diff: 'medio',
+    q: '[Diagnóstico Clínico · SantaLucia & PCR] Ao desenhar iniciadores (primers) para PCR clínica pelo modelo termodinâmico Nearest-Neighbor (SantaLucia 2004), qual fator iônico eleva significativamente a Tm e riscos como self-hairpin?',
+    correct: 'Cátions monovalentes e Mg²⁺ livre (descontado o quelado por dNTPs) estabilizam o duplex, enquanto grampos 3\' estáveis desviam o primer da fita alvo',
+    distractors: ['Apenas a soma simples de G+C sem considerar ordem dos dinucleotídeos nem sais', 'A presença exclusiva de uracila no primer de sequenciamento', 'O aumento ilimitado de dNTPs reduz a temperatura por hidrólise de Mg²⁺ sem impacto algum na Tm'],
+    hint: 'O modelo Nearest-Neighbor depende de pares adjacentes (ΔH°/ΔS°) além de [Na⁺]/[Mg²⁺] e interações 3\' indesejadas.',
+    exp: 'SantaLucia & Hicks (2004) integram entalpia/entropia de vizinhos próximos com correção salina dependente de Mg²⁺ livre (após quelação por dNTPs).'
+  },
+  {
+    cat: 'clinical', diff: 'medio',
+    q: '[Classificação ACMG/AMP 2015] Em um painel genético para câncer hereditário, uma variante nula (PVS1) apresenta frequência populacional de 4,5% no gnomAD (BA1) e foi testada funcionalmente em ensaio PS3. Segundo regras ACMG/Tavtigian:',
+    correct: 'O critério BA1 (>5% ou >1% sem doença compatível) atua como stand-alone benigno (ou conflito crítico que impede chamar Patogênica sem revisão), reduzindo risco de falso-positivo',
+    distractors: ['A soma PVS1 + PS3 anula automaticamente BA1 e classifica como Patogênica', 'BP4 (in silico benigno) sozinho derruba PVS1 + PS3 para Benigna', 'Critérios da mesma família como PM1 + PP3 não podem coexistir'],
+    hint: 'Frequência populacional incompatível com doença mendeliana rara (BA1) é o critério mais forte contra patogenicidade.',
+    exp: 'Na matriz ACMG/AMP e no sistema Bayesiano de Tavtigian, BA1 é critério autônomo Benigno (−8 a −∞ pts) que trava classificação Patogênica precipitada.'
+  },
+  {
+    cat: 'clinical', diff: 'dificil',
+    q: '[Quantificação RT-qPCR · Método Pfaffl vs Livak] Quando um ensaio RT-qPCR apresenta eficiência de amplificação do gene alvo E = 88% e do gene de referência E = 100%, a fórmula matematicamente válida para razão relativa é:',
+    correct: 'Método de Pfaffl (2001): (E_alvo^ΔCt_alvo) / (E_ref^ΔCt_ref), pois Livak (2⁻ΔΔCt) pressupõe 100% de eficiência em ambos os amplicons',
+    distractors: ['Sempre 2⁻ΔΔCt independente da inclinação da curva padrão', 'Multiplicar os Cts brutos sem normalizador endógeno', 'Subtrair 100 de cada Ct para converter eficiência em porcentagem'],
+    hint: 'Compare o modelo assumindo duplicação perfeita por ciclo (base 2 = 100%) versus eficiências distintas medidas em curva padrão.',
+    exp: 'Pelas diretrizes MIQE, usar 2⁻ΔΔCt com E_alvo ≠ E_ref ≠ 100% introduz viés exponencial severo; o modelo de Pfaffl corrige cada razão pela sua eficiência real.'
   }
 ];
 
@@ -939,7 +1165,9 @@ export function getQuizHint(item) {
     mendel: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     popgen: 'Dica: lembre-se de que p + q = 1 e p² + 2pq + q² = 1; heterozigotos correspondem sempre a 2pq.',
     pedigree: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
-    karyotype: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.'
+    karyotype: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.',
+    regulation: 'Dica: em lac, lembre-se de CAP-cAMP (glicose) + LacI (lactose); em trpL, pareamento 2–3 = antiterminador; em NMD, cheque 50–55 nt à montante da última junção; em PARPi, pense em dupla perda BER+HR.',
+    clinical: 'Dica: verifique se o fármaco é pró-fármaco (Codeína→Morfina via CYP2D6) ou metabólito ativo (5-FU via DPYD), observe VAF (~50% het / ~100% hom) e SOR/DP no VCF, ou limiares de trincas (FMR1 >200 CGG).'
   };
   return byCat[item.cat] || 'Dica: releia os termos-chave do enunciado e relacione estrutura molecular à função biológica.';
 }
@@ -957,8 +1185,27 @@ function shuffled(arr) {
  * Gera questão dinâmica rica em qualquer uma das 5 categorias (incluindo visuais SVG).
  */
 export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
-  const cats = ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype'];
+  const cats = ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'regulation', 'clinical'];
   const chosen = (cat === 'all' || cat === 'enem') ? cats[Math.floor(Math.random() * cats.length)] : cat;
+
+  if (chosen === 'regulation' || chosen === 'clinical') {
+    const matching = STATIC_QUIZ_BANK.filter(q => q.cat === chosen && (diff === 'all' || (diff === 'em' ? q.diff !== 'dificil' : q.diff === diff)));
+    const pool = matching.length ? matching : STATIC_QUIZ_BANK.filter(q => q.cat === chosen);
+    if (pool.length) {
+      const raw = pool[Math.floor(Math.random() * pool.length)];
+      const opts = shuffled([raw.correct, ...raw.distractors]);
+      return {
+        cat: raw.cat,
+        diff: raw.diff,
+        isDynamic: true,
+        q: raw.q,
+        opts,
+        ans: opts.indexOf(raw.correct),
+        hint: raw.hint || '',
+        exp: raw.exp
+      };
+    }
+  }
 
   if (chosen === 'crispr') {
     const isCas12a = Math.random() < 0.45;

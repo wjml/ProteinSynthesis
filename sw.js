@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v50';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v50';
+const CACHE_BETA = 'protein-synthesis-beta-v51';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v51';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -18,30 +18,20 @@ const BETA_CORE_ASSETS = [
   './assets/fonts/inter-400-latin.woff2',
   './assets/js/shared/bioinformatics.js',
   './assets/js/beta/icons.js',
+  './assets/js/beta/a11y_tts.js',
   './assets/js/beta/qrcode_svg.js',
   './assets/js/beta/store.js',
   './assets/js/beta/bio.js',
   './assets/js/beta/bio_worker.js',
   './assets/js/beta/labs.js',
   './assets/js/beta/labs_extra.js',
-  './assets/js/beta/quiz_bank.js',
   './assets/js/beta/replication_engine.js',
   './assets/js/beta/dogma_engine.js',
-  './assets/js/beta/transcription_studio.js',
   './assets/js/beta/ribosome_studio.js',
   './assets/js/beta/replication_studio.js',
   './assets/js/beta/visuals_mol.js',
-  './assets/js/beta/visuals_atlas.js',
   './assets/js/beta/visuals_labs.js',
   './assets/js/beta/atlas_extras.js',
-  './assets/js/beta/atlas_studio.js',
-  './assets/js/beta/evaluation_studio.js',
-  './assets/js/beta/pedagogy_engines.js',
-  './assets/js/beta/pedagogy_studio.js',
-  './assets/js/beta/research_engines.js',
-  './assets/js/beta/research_studio.js',
-  './assets/js/beta/advanced_genomics_engines.js',
-  './assets/js/beta/advanced_genomics_studio.js',
   './assets/js/beta/app.js',
   './assets/images/Logo.svg',
   './assets/images/icon-beta.png'
@@ -93,11 +83,31 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request).then((hit) => {
+        .catch(async () => {
+          const hit = await caches.match(event.request, { ignoreSearch: true });
           if (hit) return hit;
           const isCls = url.pathname.includes('/classic') || url.pathname.includes('/index.html');
-          return caches.match(isCls ? './index.html' : './beta.html');
-        }))
+          return (await caches.match(isCls ? './index.html' : './beta.html'))
+            || (await caches.match('./'))
+            || new Response('Offline — conecte-se para carregar este modo.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+        })
+    );
+    return;
+  }
+
+  // Fontes e imagens imutáveis: Cache-First
+  if (url.pathname.startsWith('/assets/fonts/') || url.pathname.startsWith('/assets/images/')) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
+          }
+          return res;
+        }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+      })
     );
     return;
   }

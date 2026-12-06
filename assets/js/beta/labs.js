@@ -356,12 +356,12 @@ export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSamp
   const expAA = p * p * nRef;
   const expAa = 2 * p * q * nRef;
   const expaa = q * q * nRef;
-  const chi2 =
-    (expAA > 0 ? Math.pow(obsAA - expAA, 2) / expAA : 0) +
-    (expAa > 0 ? Math.pow(obsAa - expAa, 2) / expAa : 0) +
-    (expaa > 0 ? Math.pow(obaa - expaa, 2) / expaa : 0);
-  const df = useSampleMle ? 1 : 2;
-  const chi2Critical = df === 1 ? 3.841 : 5.991;
+  const term = (obs, exp) => (exp > 0 ? Math.pow(obs - exp, 2) / exp : (Number(obs) > 0 ? Infinity : 0));
+  const chi2Raw = term(obsAA, expAA) + term(obsAa, expAa) + term(obaa, expaa);
+  const monomorphic = p === 0 || p === 1;
+  const df = monomorphic ? 0 : (useSampleMle ? 1 : 2);
+  const chi2Critical = df === 0 ? 0 : (df === 1 ? 3.841 : 5.991);
+  const chi2 = Number.isFinite(chi2Raw) ? Number(chi2Raw.toFixed(3)) : Infinity;
   return {
     p: Number(p.toFixed(3)),
     q: Number(q.toFixed(3)),
@@ -372,10 +372,10 @@ export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSamp
     expAA: Number(expAA.toFixed(1)),
     expAa: Number(expAa.toFixed(1)),
     expaa: Number(expaa.toFixed(1)),
-    chi2: Number(chi2.toFixed(3)),
+    chi2,
     df,
     chi2Critical,
-    inEquilibrium: chi2 < chi2Critical
+    inEquilibrium: Number.isFinite(chi2) && (df === 0 ? chi2 === 0 : chi2 < chi2Critical)
   };
 }
 
@@ -438,12 +438,19 @@ export function simulateDriftAndSelection(p0, ne, generations = 50, fitness = { 
     for (let g = 1; g <= generations; g++) {
       const pSel = nextDeterministicP(p, fitness, migration, pMigrant, inbreedingF);
       const effNe = bottleneck && g >= 15 && g <= 22 ? Math.min(ne, 10) : ne;
-      const alleles = Math.max(10, effNe * 2);
+      const nDip = Math.max(5, Math.round(effNe));
+      const f = Math.max(0, Math.min(1, Number(inbreedingF || 0)));
+      const qSel = 1 - pSel;
+      // Amostragem multinomial diploide reproduz variância de deriva N_e / (1 + F)
+      const gAA = pSel * pSel * (1 - f) + pSel * f;
+      const gAa = 2 * pSel * qSel * (1 - f);
       let countA = 0;
-      for (let i = 0; i < alleles; i++) {
-        if (Math.random() < pSel) countA++;
+      for (let i = 0; i < nDip; i++) {
+        const rDraw = Math.random();
+        if (rDraw < gAA) countA += 2;
+        else if (rDraw < gAA + gAa) countA += 1;
       }
-      p = countA / alleles;
+      p = countA / (2 * nDip);
       series.push(Number(p.toFixed(3)));
     }
     runs.push(series);

@@ -73,3 +73,29 @@ test.describe('Acessibilidade', () => {
     });
   }
 });
+
+test.describe('Acessibilidade Beta 2.0 (Light & Dark Mode WCAG)', () => {
+  test('Beta 2.0 Dark Mode sem violações críticas em Bancada, Regulação/Clínica e Avaliação', async ({ page }) => {
+    await page.goto('/beta');
+    await page.locator('#beta-theme-toggle').click();
+    await expect(page.locator('body')).toHaveClass(/dark-theme/);
+
+    const rBench = await new AxeBuilder({ page }).analyze();
+    expect(rBench.violations.filter(v => v.impact === 'critical').length).toBe(0);
+
+    await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
+    await expect(page.locator('#operon-svg-host svg')).toBeVisible();
+    const rReg = await new AxeBuilder({ page }).analyze();
+    expect(rReg.violations.filter(v => v.impact === 'critical').length).toBe(0);
+
+    await page.locator('#beta-lab-switcher [data-lab="clinical"]').click();
+    await expect(page.locator('#pgx-svg-host svg')).toBeVisible();
+    const rClin = await new AxeBuilder({ page }).analyze();
+    expect(rClin.violations.filter(v => v.impact === 'critical').length).toBe(0);
+
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#eval-hub-tabs')).toBeVisible();
+    const rEval = await new AxeBuilder({ page }).analyze();
+    expect(rEval.violations.filter(v => v.impact === 'critical').length).toBe(0);
+  });
+});

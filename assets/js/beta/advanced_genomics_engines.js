@@ -17,15 +17,17 @@ export const LAC_GENOTYPES = {
   wt: { id: 'wt', label: 'Selvagem (lacI⁺ / O⁺)', desc: 'Repressor LacI funcional; alolactose induz liberação do operador.' },
   'lacI-': { id: 'lacI-', label: 'lacI⁻ (Repressor Ausente)', desc: 'Perda de função de LacI; operador sempre livre (expressão constitutiva modulada por CAP).' },
   lacIs: { id: 'lacIs', label: 'lacIˢ (Super-Repressor)', desc: 'Mutação no sítio da alolactose: LacI permanece ligado ao operador mesmo com lactose.' },
-  oc: { id: 'oc', label: 'Oᶜ (Operador Constitutivo)', desc: 'Operador mutado em cis; LacI não consegue ligar (transcrição constitutiva).' }
+  oc: { id: 'oc', label: 'Oᶜ (Operador Constitutivo)', desc: 'Operador mutado em cis; LacI não consegue ligar (transcrição constitutiva).' },
+  mero_oc_cis: { id: 'mero_oc_cis', label: "Merodiploide F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺", desc: 'Oᶜ atua apenas em cis (Z⁻ mutado permanece ligado a Oᶜ); o alelo Z⁺ sob O⁺ segue regulado por LacI⁺ (em trans) → Z⁺ permanece induzível!' },
+  mero_is_trans: { id: 'mero_is_trans', label: "Merodiploide F': IˢO⁺Z⁺ / I⁺O⁺Z⁺", desc: 'lacIˢ difunde no citoplasma (efeito trans-dominante), bloqueando ambos os operadores O⁺ mesmo com alolactose.' }
 };
 
 export function simulateLacOperon({ glucose = false, lactose = true, genotype = 'wt' } = {}) {
   const geno = LAC_GENOTYPES[genotype] ? genotype : 'wt';
-  const capActive = !glucose; // Baixa glicose -> ↑ cAMP -> complexo cAMP-CAP ativo
+  const capActive = !glucose; // Baixa glicose -> ↑ cAMP -> complexo cAMP-CAP ativo; Glicose alta -> EIIA^Glc desfosforilada inibe permease LacY (exclusão de indutor)
   let repressorBound = false;
-  if (geno === 'wt') repressorBound = !lactose;
-  else if (geno === 'lacIs') repressorBound = true;
+  if (geno === 'wt' || geno === 'mero_oc_cis') repressorBound = !lactose;
+  else if (geno === 'lacIs' || geno === 'mero_is_trans') repressorBound = true;
   else if (geno === 'lacI-' || geno === 'oc') repressorBound = false;
 
   let levelPct = 0;
@@ -34,15 +36,19 @@ export function simulateLacOperon({ glucose = false, lactose = true, genotype = 
 
   if (repressorBound) {
     levelPct = capActive ? 2 : 0;
-    stateLabel = geno === 'lacIs' ? 'Bloqueio Irreversível (lacIˢ)' : 'Reprimido (LacI no Operador)';
+    stateLabel = (geno === 'lacIs' || geno === 'mero_is_trans')
+      ? 'Bloqueio Irreversível (lacIˢ trans-dominante)'
+      : 'Reprimido (LacI no Operador)';
     tone = 'danger';
   } else if (capActive) {
     levelPct = 100;
-    stateLabel = 'Transcrição Máxima (ON · cAMP-CAP ativo)';
+    stateLabel = geno === 'mero_oc_cis'
+      ? 'Cis-Restrito: Z⁺ funcional induzido (Oᶜ só afeta Z⁻ em cis)'
+      : 'Transcrição Máxima (ON · cAMP-CAP ativo)';
     tone = 'success';
   } else {
     levelPct = 12;
-    stateLabel = 'Transcrição Basal Baixa (Repressão Catabólica por Glicose)';
+    stateLabel = 'Transcrição Basal Baixa (Exclusão de Indutor + ↓cAMP-CAP)';
     tone = 'warn';
   }
 
@@ -52,26 +58,39 @@ export function simulateLacOperon({ glucose = false, lactose = true, genotype = 
     lactose: Boolean(lactose),
     repressorBound,
     capActive,
+    inducerExclusion: Boolean(glucose && lactose),
     levelPct,
     stateLabel,
     tone,
     mrnaPolycistronic: levelPct >= 50 ? 'lacZ · lacY · lacA abundantes' : (levelPct > 5 ? 'lacZ · lacY · lacA traços' : 'Transcrito ausente'),
-    summary: `Operon lac [${LAC_GENOTYPES[geno].label}]: Glicose=${glucose ? 'Alta (↓cAMP)' : 'Baixa (↑cAMP-CAP)'} · Lactose=${lactose ? 'Presente' : 'Ausente'} → ${stateLabel} (${levelPct}%).`
+    summary: `Operon lac [${LAC_GENOTYPES[geno].label}]: Glicose=${glucose ? 'Alta (↓cAMP + EIIA^Glc inibe LacY)' : 'Baixa (↑cAMP-CAP)'} · Lactose=${lactose ? 'Presente (Alolactose)' : 'Ausente'} → ${stateLabel} (${levelPct}%).`
   };
 }
 
 export function simulateTrpOperon({ tryptophan = 'low' } = {}) {
-  const mode = ['high', 'medium', 'low'].includes(tryptophan) ? tryptophan : 'low';
+  const mode = ['high', 'medium', 'low', 'no_translation'].includes(tryptophan) ? tryptophan : 'low';
+  if (mode === 'no_translation') {
+    return {
+      tryptophan: mode,
+      trpRBound: false,
+      ribosomeStalled: false,
+      hairpin: '1–2 (Pausa) + 3–4 (Terminador por ausência de ribossomo)',
+      antiterminator: false,
+      levelPct: 1,
+      stateLabel: 'Atenuação Constitutiva (Sem Tradução de trpL · ~1%)',
+      summary: 'Sem ribossomo traduzindo trpL (14 aa), formam-se os grampos 1–2 e 3–4 terminador — demonstrando o acoplamento transcrição-tradução bacteriano.'
+    };
+  }
   if (mode === 'high') {
     return {
       tryptophan: mode,
       trpRBound: true,
       ribosomeStalled: false,
-      hairpin: '3–4 (Terminador Rho-independente + Cauda U)',
+      hairpin: '3–4 (Terminador Rho-independente + UUUUU-3\')',
       antiterminator: false,
       levelPct: 2,
-      stateLabel: 'Reprimido & Atenuado (OFF · ~2%)',
-      summary: 'Trp alto: TrpR-Trp bloqueia trpO e ribossomo traduz rapidamente os códons UGG-UGG do líder trpL, formando o grampo terminador 3–4.'
+      stateLabel: 'Reprimido (TrpR ~70×) & Atenuado (~10× · OFF ~2%)',
+      summary: 'Trp alto (↑ Trp-tRNA^Trp): TrpR-Trp bloqueia trpO (~70×) e ribossomo atravessa UGG-UGG parando apenas no STOP do líder trpL (14 aa), cobrindo o seg. 2 e formando o grampo terminador 3–4.'
     };
   }
   if (mode === 'medium') {
@@ -83,18 +102,18 @@ export function simulateTrpOperon({ tryptophan = 'low' } = {}) {
       antiterminator: false,
       levelPct: 28,
       stateLabel: 'Atenuação Parcial (~28%)',
-      summary: 'Trp moderado: operador parcialmente livre, porém tradução ainda rápida em trpL favorece terminação precoce no grampo 3–4 na maior parte das rodadas.'
+      summary: 'Trp moderado: operador parcialmente livre, porém disponibilidade suficiente de Trp-tRNA^Trp permite tradução rápida de trpL e terminação em 3–4 na maioria das transcrições.'
     };
   }
   return {
     tryptophan: mode,
     trpRBound: false,
     ribosomeStalled: true,
-    hairpin: '2–3 (Antiterminador)',
+    hairpin: '2–3 (Antiterminador · após pausa 1–2)',
     antiterminator: true,
     levelPct: 98,
     stateLabel: 'Antiterminação Ativa (ON · ~98%)',
-    summary: 'Trp escasso: TrpR inativo e ribossomo estaciona nos códons UGG-UGG do segmento 1 de trpL; o segmento 2 pareia com o 3 formando o grampo antiterminador 2–3 (trpEDCBA transcrito).'
+    summary: 'Trp escasso (↓ Trp-tRNA^Trp): TrpR inativo e ribossomo estaciona nos códons UGG-UGG (seg. 1 de trpL após pausa em 1–2); seg. 2 pareia com seg. 3 formando o grampo antiterminador 2–3 (trpEDCBA transcrito).'
   };
 }
 
@@ -107,9 +126,9 @@ export const DNA_REPAIR_PATHWAYS = {
     name: 'Reparo por Excisão de Base (BER)',
     lesion: 'Bases oxidadas (8-oxoG), desaminação (C→U), quebras de fita simples (SSB)',
     enzymes: ['DNA Glicosilase (OGG1)', 'APE1', 'PARP1', 'Pol β', 'XRCC1–LIG3'],
-    fidelity: 'Alta (1 nt ou patch curto)',
+    fidelity: 'Alta (1 nt ou patch longo 2–10 nt)',
     phase: 'Todas as fases (G1/S/G2)',
-    disease: 'Polipose associada a MUTYH (MAP) · Deficiência de LIG4'
+    disease: 'Polipose associada a MUTYH (MAP) · Polipose por NTHL1 · Síndrome Hiper-IgM tipo 5 (UNG) · AOA1 (APTX)'
   },
   NER: {
     id: 'NER',
@@ -145,54 +164,73 @@ export const DNA_REPAIR_PATHWAYS = {
     enzymes: ['Ku70/Ku80', 'DNA-PKcs', 'Artemis', 'Pol μ/λ', 'XRCC4–XLF–LIG4'],
     fidelity: 'Propensa a pequenos Indels (1–5 pb)',
     phase: 'Todas (dominante em G0/G1)',
-    disease: 'Imunodeficiência Combinada Grave (SCID radiossensível)'
+    disease: 'Imunodeficiência Combinada Grave (SCID radiossensível) · Síndrome LIG4 (LIG4)'
   }
 };
 
-export function evaluateSyntheticLethality({ brcaDeficient = false, parpInhibitor = false } = {}) {
-  const brca = Boolean(brcaDeficient);
+export function evaluateSyntheticLethality({ brcaDeficient, brcaStatus, parpInhibitor = false } = {}) {
+  const status = ['wt', 'het', 'hom'].includes(brcaStatus)
+    ? brcaStatus
+    : (brcaDeficient ? 'hom' : 'wt');
+  const brcaLost = status === 'hom';
   const parpi = Boolean(parpInhibitor);
-  if (brca && parpi) {
+  if (brcaLost && parpi) {
     return {
+      brcaStatus: 'hom',
       brcaDeficient: true,
       parpInhibitor: true,
       viabilityPct: 6,
       syntheticLethality: true,
       tone: 'danger',
-      status: 'Letalidade Sintética (Morte Celular Tumoral · DSBs Irreparáveis)',
-      mechanism: 'PARPi aprisiona PARP1 em quebras SSB → forquilhas de replicação colapsam em DSBs; sem BRCA1/BRCA2 (HR ausente), a célula recorre a NHEJ caótico e sofre catástrofe mitótica.'
+      status: 'Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular)',
+      mechanism: 'PARPi aprisiona PARP1 em SSBs e gera gaps pós-replicativos de ssDNA; sem BRCA1/2 (LOH no tumor), HR falha e MMEJ/POLQ + NHEJ caótico levam à catástrofe mitótica.'
     };
   }
-  if (!brca && parpi) {
+  if (status === 'het' && parpi) {
     return {
+      brcaStatus: 'het',
+      brcaDeficient: false,
+      parpInhibitor: true,
+      viabilityPct: 84,
+      syntheticLethality: false,
+      tone: 'success',
+      status: 'Janela Terapêutica (Célula Somática Portadora BRCA⁺/⁻ Preservada)',
+      mechanism: 'Embora portador germinativo heterozigoto, o alelo selvagem residual garante HR funcional (BRCA⁺/⁻), preservando tecidos normais enquanto ataca seletivamente o tumor BRCA⁻/⁻.'
+    };
+  }
+  if (status === 'wt' && parpi) {
+    return {
+      brcaStatus: 'wt',
       brcaDeficient: false,
       parpInhibitor: true,
       viabilityPct: 86,
       syntheticLethality: false,
       tone: 'accent',
-      status: 'Sobrevivência Preservada (Célula Normal BRCA⁺ com HR Ativa)',
+      status: 'Sobrevivência Preservada (Célula Normal BRCA⁺/⁺ com HR Ativa)',
       mechanism: 'PARPi gera DSBs associados à forquilha S, mas BRCA1/BRCA2/RAD51 íntegros resgatam o DNA por Recombinação Homóloga sem erro.'
     };
   }
-  if (brca && !parpi) {
+  if (brcaLost && !parpi) {
     return {
+      brcaStatus: 'hom',
       brcaDeficient: true,
       parpInhibitor: false,
       viabilityPct: 82,
       syntheticLethality: false,
       tone: 'warn',
-      status: 'Sobrevivência Tumoral (Compensação por BER/PARP1)',
-      mechanism: 'Mesmo com HR deficiente (BRCA⁻), o reparo rápido de quebras simples por PARP1 evita o colapso de forquilhas e mantém o tumor viável.'
+      status: 'Sobrevivência Tumoral (BRCA⁻/⁻ compensado por BER/PARP1)',
+      mechanism: 'Mesmo com HR deficiente pós-LOH (BRCA⁻/⁻), o reparo rápido de SSBs por PARP1 evita o colapso de forquilhas e mantém o tumor viável.'
     };
   }
   return {
+    brcaStatus: status,
     brcaDeficient: false,
     parpInhibitor: false,
     viabilityPct: 100,
     syntheticLethality: false,
     tone: 'success',
-    status: 'Homeostase Genômica (BER/PARP1 + HR/BRCA Íntegros)',
-    mechanism: 'Ambas as vias cooperam mantendo estabilidade cromossômica.'
+    status: status === 'het' ? 'Homeostase Somática (Portador BRCA⁺/⁻ sem PARPi)' : 'Homeostase Genômica (BER/PARP1 + HR/BRCA⁺/⁺ Íntegros)',
+    mechanism: 'HR e BER/PARP1 cooperam mantendo estabilidade cromossômica.'
   };
 }
 
@@ -228,7 +266,7 @@ export function simulateChromatinState({ cpgMethylationPct = 10, histoneAcetylat
     nucleosomeGap,
     state,
     tone,
-    marks: `${meth >= 60 ? '5mCpG ↑ + H3K9me3/H3K27me3' : 'CpG hipometilado'} · ${acet >= 60 ? 'H3K9ac/H3K27ac ↑ (HAT)' : 'Histonas hipoacetiladas (HDAC)'}`
+    marks: `${meth >= 60 ? 'Ilha CpG promotora 5mC ↑ + H3K27me3 (facult.) / H3K9me3 (constit.)' : 'Ilha CpG promotora hipometilada'} · ${acet >= 60 ? 'H3K9ac/H3K27ac ↑ (HAT)' : 'Histonas hipoacetiladas (HDAC)'}`
   };
 }
 
@@ -273,20 +311,28 @@ export const IMPRINTING_SCENARIOS = {
     phenotype: 'Síndrome de Angelman com cariótipo/aCGH quantitativo normal.',
     methylationTest: 'Dosagem 2 cópias, 0% metilação materna em SNRPN.'
   },
+  as_ube3a_mut: {
+    id: 'as_ube3a_mut',
+    name: 'Angelman (Mutação Patogênica em UBE3A Materno · ~10–15%)',
+    paternalAllele: 'UBE3A silenciado fisiologicamente em neurônios pelo transcrito antissenso UBE3A-ATS',
+    maternalAllele: '1 cópia materna presente, porém com variante patogênica LOF em UBE3A',
+    phenotype: 'Síndrome de Angelman com MS-MLPA 100% NORMAL (armadilha diagnóstica clássica: exige sequenciamento de UBE3A!).',
+    methylationTest: 'MS-MLPA: metilação 50%/50% e dosagem 2× normais; diagnóstico por sequenciamento NGS/Sanger de UBE3A.'
+  },
   x_inactivation: {
     id: 'x_inactivation',
     name: 'Lionização (Inativação do X · lncRNA XIST / Corpúsculo de Barr)',
     paternalAllele: 'Em 46,XX: escolha aleatória (~50:50) no embrião entre Xᵖᵃᵗ ou Xᵐᵃᵗ',
-    maternalAllele: 'XIST recobre o X inativo recrutando PRC2 (H3K27me3) e metilação CpG',
+    maternalAllele: 'XIST recobre o X inativo recrutando PRC2 (H3K27me3) e metilação de ilhas CpG',
     phenotype: 'Compensação de dose gênica e mosaicismo funcional (ex.: pelagem cálico / portadoras DMD/G6PD).',
-    methylationTest: 'Cromatina sexual (Corpúsculo de Barr = N_X − 1); 15–20% dos genes escapam na região PAR.'
+    methylationTest: 'Corpúsculo de Barr = N_X − 1; 15–20% dos genes do X escapam (regiões PAR1/PAR2 + genes dispersos em Xp como KDM6A).'
   }
 };
 
 /* ═══════════════════════════════════════════════════════════════
- * 4. NONSENSE-MEDIATED DECAY (NMD · REGRA 50–55 NT DA ÚLTIMA EJC)
+ * 4. NONSENSE-MEDIATED DECAY (NMD · REGRA 50–55 NT + START-PROXIMAL + 3'-UTR)
  * ═══════════════════════════════════════════════════════════════ */
-export function evaluateNmdRule({ exonLengths = [120, 140, 130, 180], ptcPosNt = 280 } = {}) {
+export function evaluateNmdRule({ exonLengths = [120, 140, 130, 180], ptcPosNt = 280, has3UtrIntron = false } = {}) {
   const exons = (Array.isArray(exonLengths) ? exonLengths : [120, 140, 130, 180])
     .map(v => Math.max(30, Math.round(Number(v) || 100)))
     .slice(0, 6);
@@ -300,7 +346,7 @@ export function evaluateNmdRule({ exonLengths = [120, 140, 130, 180], ptcPosNt =
   });
   const totalNt = cum;
   const lastExonStart = exonBounds[exonBounds.length - 1].start;
-  const lastEjcNt = lastExonStart - 1; // Última junção éxon-éxon fica ao final do penúltimo éxon
+  const lastEjcNt = lastExonStart - 1; // Última junção éxon-éxon; complexos EJC ligam ~20-24 nt à montante da junção
   const ptc = Math.max(1, Math.min(totalNt, Math.round(Number(ptcPosNt) || 1)));
   const ptcExonObj = exonBounds.find(b => ptc >= b.start && ptc <= b.end) || exonBounds[0];
   const distUpstreamOfLastEjc = lastEjcNt - ptc;
@@ -310,24 +356,34 @@ export function evaluateNmdRule({ exonLengths = [120, 140, 130, 180], ptcPosNt =
   let tone = 'accent';
   let proteinEffect = 'Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.';
 
-  if (ptc > lastEjcNt) {
+  if (ptc > lastEjcNt && !has3UtrIntron) {
     outcome = 'escape';
     label = 'Escape ao NMD (PTC no Último Éxon)';
     tone = 'danger';
-    proteinEffect = 'Proteína Truncada Estável: nenhuma EJC permanece a jusante do PTC; risco de ganho de função tóxico ou efeito dominante-negativo.';
+    proteinEffect = 'Proteína Truncada Estável: nenhuma junção/EJC permanece a jusante do PTC (interação eRF3–PABP1 impede decaimento); risco de efeito dominante-negativo.';
+  } else if (ptc > lastEjcNt && has3UtrIntron) {
+    outcome = 'nmd';
+    label = 'NMD Ativado por Íntron na 3\'-UTR (>55 nt após STOP)';
+    tone = 'accent';
+    proteinEffect = 'Exceção clássica: presença de íntron/EJC na 3\'-UTR após PTC no último éxon recruta UPF1 e desencadeia NMD.';
+  } else if (ptc <= 100) {
+    outcome = 'escape';
+    label = `Escape Start-Proximal (nt ${ptc} ≤ 100 nt do AUG)`;
+    tone = 'warn';
+    proteinEffect = 'Escape Proximal ao Início (Lindeboom 2016): interação PABPC1/eIF4G ou reiniciação traducional em AUG alternativo reduz drasticamente eficiência do NMD.';
   } else if (distUpstreamOfLastEjc < 50) {
     outcome = 'escape';
-    label = `Escape ao NMD (${distUpstreamOfLastEjc} nt < 50 nt da última EJC)`;
+    label = `Escape ao NMD (${distUpstreamOfLastEjc} nt < 50 nt da última junção)`;
     tone = 'danger';
-    proteinEffect = 'Proteína Truncada Estável: o ribossomo remove a última EJC por proximidade (<50 nt) antes da montagem do complexo de decaimento.';
+    proteinEffect = 'Proteína Truncada Estável: o ribossomo remove a última EJC (−24 nt antes da junção) por proximidade antes de montar o complexo UPF1.';
   } else if (distUpstreamOfLastEjc <= 55) {
     outcome = 'borderline';
-    label = `Zona Limiar NMD (${distUpstreamOfLastEjc} nt · Janela 50–55 nt)`;
+    label = `Zona Limiar NMD (${distUpstreamOfLastEjc} nt · Janela 50–55 nt à montante da última junção)`;
     tone = 'warn';
     proteinEffect = 'Eficiência Intermediária de NMD: fração variável escapa gerando mistura de haploinsuficiência e peptídeo truncado.';
   } else {
     outcome = 'nmd';
-    label = `NMD Ativado (${distUpstreamOfLastEjc} nt > 55 nt à montante da última EJC)`;
+    label = `NMD Ativado (${distUpstreamOfLastEjc} nt > 55 nt à montante da última junção)`;
     tone = 'accent';
   }
 
@@ -335,6 +391,7 @@ export function evaluateNmdRule({ exonLengths = [120, 140, 130, 180], ptcPosNt =
     totalNt,
     exonBounds,
     lastEjcNt,
+    has3UtrIntron: Boolean(has3UtrIntron),
     ptcPosNt: ptc,
     ptcExon: ptcExonObj.exon,
     distUpstreamOfLastEjc,
@@ -354,44 +411,51 @@ export const PGX_GENES = {
   CYP2D6: {
     id: 'CYP2D6',
     gene: 'CYP2D6',
+    usesAs: true,
     drug: 'Codeína (Analgesia) / Tamoxifeno',
     role: 'Bioativação hepática (Codeína → Morfina; Tamoxifeno → Endoxifeno)',
     diplotypes: {
       '*1/*1': { label: '*1/*1 (Normal × Normal)', score: 2.0, phenotype: 'Metabolizador Normal (NM)', zone: 'Terapêutica', pct: 55, tone: 'success', rec: 'Usar dose padrão conforme bula.' },
-      '*1/*4': { label: '*1/*4 (Normal × Nulo)', score: 1.0, phenotype: 'Metabolizador Intermediário (IM)', zone: 'Resposta Reduzida', pct: 32, tone: 'warn', rec: 'Monitorar eficácia; considerar alternativa não-CYP2D6 para tamoxifeno.' },
-      '*4/*4': { label: '*4/*4 (Nulo × Nulo)', score: 0.0, phenotype: 'Metabolizador Lento (PM)', zone: 'Falha Terapêutica', pct: 8, tone: 'danger', rec: 'Evitar Codeína (sem conversão para morfina) e Tamoxifeno (usar inibidor de aromatase / analgésico alternativo).' },
-      '*1/*1xN': { label: '*1/*1×N (Duplicação Funcional)', score: 3.0, phenotype: 'Metabolizador Ultrarrápido (UM)', zone: 'Toxicidade Grave', pct: 95, tone: 'danger', rec: 'CONTRAINDICADO Codeína/Tramadol: conversão massiva em morfina causa depressão respiratória potencialmente fatal.' }
+      '*1/*10': { label: '*1/*10 (Normal × Reduzido *10 · AS 1.25)', score: 1.25, phenotype: 'Metabolizador Normal (NM · limiar)', zone: 'Terapêutica (CPIC 2020)', pct: 48, tone: 'success', rec: 'Desde CPIC 2020 (*10 = 0.25), AS 1.25 mantém classificação NM.' },
+      '*1/*4': { label: '*1/*4 (Normal × Nulo · AS 1.0)', score: 1.0, phenotype: 'Metabolizador Intermediário (IM)', zone: 'Resposta Reduzida', pct: 32, tone: 'warn', rec: 'Monitorar eficácia; considerar alternativa não-CYP2D6 para tamoxifeno.' },
+      '*4/*4': { label: '*4/*4 (Nulo × Nulo · AS 0.0)', score: 0.0, phenotype: 'Metabolizador Lento (PM)', zone: 'Falha Terapêutica', pct: 8, tone: 'danger', rec: 'Evitar Codeína (sem conversão para morfina) e Tamoxifeno (usar inibidor de aromatase).' },
+      '*4/*4xN': { label: '*4/*4×N (Duplicação de Alelo Nulo!)', score: 0.0, phenotype: 'Metabolizador Lento (PM · Armadilha)', zone: 'Falha Terapêutica', pct: 8, tone: 'danger', rec: 'Atenção: duplicação de alelo nulo (*4×N) tem AS = 0.0 (PM), NÃO é ultrarrápido! Evitar Codeína.' },
+      '*1/*1xN': { label: '*1/*1×N (Duplicação Funcional · AS ≥ 3.0)', score: 3.0, phenotype: 'Metabolizador Ultrarrápido (UM)', zone: 'Toxicidade Grave', pct: 95, tone: 'danger', rec: 'CONTRAINDICADO Codeína/Tramadol: conversão massiva em morfina causa depressão respiratória potencialmente fatal.' }
     }
   },
   SLCO1B1: {
     id: 'SLCO1B1',
     gene: 'SLCO1B1 (rs4149056 c.521T>C)',
+    usesAs: false,
     drug: 'Sinvastatina / Atorvastatina',
-    role: 'Transportador OATP1B1 de captação hepática de estatinas',
+    role: 'Transportador OATP1B1 de captação hepática de estatinas (CPIC 2022)',
     diplotypes: {
       '*1/*1': { label: '*1/*1 (TT — Função Normal)', score: 2.0, phenotype: 'Função Normal', zone: 'Terapêutica', pct: 50, tone: 'success', rec: 'Prescrever dose inicial desejada com monitoramento clínico padrão.' },
-      '*1/*5': { label: '*1/*5 (TC — Função Diminuída)', score: 1.0, phenotype: 'Função Diminuída', zone: 'Risco Moderado Miopatia', pct: 74, tone: 'warn', rec: 'Limitar Sinvastatina ≤ 20 mg/dia ou trocar para Pravastatina / Rosuvastatina.' },
-      '*5/*5': { label: '*5/*5 (CC — Função Baixa)', score: 0.0, phenotype: 'Função Deficiente', zone: 'Alto Risco Rabdomiólise', pct: 94, tone: 'danger', rec: 'EVITAR Sinvastatina (↑AUC ~220%): prescrever estatina alternativa (Fluvastatina/Pravastatina) em dose ajustada.' }
+      '*1/*5': { label: '*1/*5 (TC — Função Diminuída)', score: 1.0, phenotype: 'Função Diminuída (OATP1B1)', zone: 'Risco Moderado Miopatia', pct: 74, tone: 'warn', rec: 'CPIC 2022: preferir estatina alternativa (Fluvastatina/Pravastatina) ou limitar Sinvastatina ≤ 20 mg/dia se indispensável.' },
+      '*5/*5': { label: '*5/*5 (CC — Função Baixa)', score: 0.0, phenotype: 'Função Deficiente (OATP1B1)', zone: 'Alto Risco Rabdomiólise', pct: 94, tone: 'danger', rec: 'EVITAR Sinvastatina (↑AUC ~220%): prescrever Fluvastatina/Pravastatina em dose ajustada.' }
     }
   },
   CYP2C9_VKORC1: {
     id: 'CYP2C9_VKORC1',
     gene: 'CYP2C9 + VKORC1 (−1639G>A)',
+    usesAs: true,
     drug: 'Varfarina (Anticoagulante Oral)',
-    role: 'Metabolismo S-varfarina (CYP2C9) + Alvo vitamina K epóxido redutase (VKORC1)',
+    role: 'Metabolismo S-varfarina (CYP2C9 AS) + Alvo farmacodinâmico VKORC1 (−1639G>A)',
     diplotypes: {
-      '*1/*1 + GG': { label: 'CYP2C9 *1/*1 + VKORC1 GG', score: 2.0, phenotype: 'Sensibilidade Normal', zone: 'Dose ~5–7 mg/dia', pct: 52, tone: 'success', rec: 'Dose padrão guiada por RNI (INR alvo 2,0–3,0).' },
-      '*1/*3 + GA': { label: 'CYP2C9 *1/*3 + VKORC1 GA', score: 1.0, phenotype: 'Sensibilidade Moderada', zone: 'Dose ~3–4 mg/dia', pct: 75, tone: 'warn', rec: 'Reduzir dose inicial em 30–40% para evitar supraterapêutica na 1ª semana.' },
-      '*2/*3 + AA': { label: 'CYP2C9 *2/*3 + VKORC1 AA', score: 0.3, phenotype: 'Alta Sensibilidade (Hemorragia)', zone: 'Dose ~0,5–2 mg/dia', pct: 93, tone: 'danger', rec: 'Iniciar com dose mínima (0,5–2 mg/dia) ou preferir DOAC não dependente de VKORC1.' }
+      '*1/*1 + GG': { label: 'CYP2C9 *1/*1 (AS 2.0) + VKORC1 GG', score: 2.0, phenotype: 'Sensibilidade Normal', zone: 'Dose ~5–7 mg/dia', pct: 52, tone: 'success', rec: 'Dose padrão guiada por RNI (INR alvo 2,0–3,0).' },
+      '*1/*3 + GA': { label: 'CYP2C9 *1/*3 (AS 1.0) + VKORC1 GA', score: 1.0, phenotype: 'Sensibilidade Moderada', zone: 'Dose ~3–4 mg/dia', pct: 75, tone: 'warn', rec: 'Reduzir dose inicial em 30–40% para evitar supraterapêutica na 1ª semana.' },
+      '*2/*3 + AA': { label: 'CYP2C9 *2/*3 (AS 0.5) + VKORC1 AA', score: 0.5, phenotype: 'Alta Sensibilidade (Hemorragia)', zone: 'Dose ~0,5–2 mg/dia', pct: 93, tone: 'danger', rec: 'Iniciar com dose mínima (0,5–2 mg/dia) ou preferir DOAC não dependente de VKORC1.' }
     }
   },
   DPYD: {
     id: 'DPYD',
-    gene: 'DPYD (rs3918290 c.1905+1G>A)',
+    gene: 'DPYD (CPIC Fluoropirimidinas)',
+    usesAs: true,
     drug: '5-Fluorouracil (5-FU) / Capecitabina',
     role: 'Enzima limitante do catabolismo de fluoropirimidinas (>80% da eliminação)',
     diplotypes: {
       '*1/*1': { label: '*1/*1 (Normal · AS 2.0)', score: 2.0, phenotype: 'Metabolizador Normal (NM)', zone: 'Terapêutica', pct: 50, tone: 'success', rec: 'Dose oncológica padrão.' },
+      '*1/HapB3': { label: '*1/HapB3 (Função Reduzida · AS 1.5)', score: 1.5, phenotype: 'Metabolizador Intermediário (IM)', zone: 'Toxicidade Moderada', pct: 68, tone: 'warn', rec: 'CPIC 2018+: reduzir dose inicial de 5-FU/Capecitabina em 50% já a partir de AS 1.5.' },
       '*1/*2A': { label: '*1/*2A (Deficiência Parcial · AS 1.0)', score: 1.0, phenotype: 'Metabolizador Intermediário (IM)', zone: 'Toxicidade Hematológica/GI', pct: 78, tone: 'warn', rec: 'Reduzir dose inicial de 5-FU / Capecitabina em 50% e titular conforme tolerância.' },
       '*2A/*2A': { label: '*2A/*2A (Nulo · AS 0.0)', score: 0.0, phenotype: 'Metabolizador Lento (PM)', zone: 'Toxicidade Sistêmica Fatal', pct: 98, tone: 'danger', rec: 'CONTRAINDICADO: risco grave de neutropenia febril e mucosite fatal; escolher esquema alternativo.' }
     }
@@ -406,98 +470,156 @@ export function evaluatePharmacogenetics(geneKey = 'CYP2D6', diplotype = '*1/*1'
   return {
     geneKey: gene.id,
     geneLabel: gene.gene,
+    usesAs: gene.usesAs,
     drug: gene.drug,
     role: gene.role,
     diplotype: dKey,
     availableDiplotypes: keys,
+    asBadge: gene.usesAs ? `AS ${info.score.toFixed(info.score % 0.5 === 0 && info.score % 1 !== 0 ? 1 : (info.score === 1.25 ? 2 : 1))}` : 'Sem AS (CPIC)',
     ...info
   };
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * 6. INTERPRETADOR MINI-NGS / VCF (DP · VAF · GQ · STRAND BIAS)
+ * 6. INTERPRETADOR MINI-NGS / VCF (DP · VAF · GQ · SOR/FS/SB · MULTIALÉLICOS)
  * ═══════════════════════════════════════════════════════════════ */
 export const VCF_PRESET_TEXT = [
   '##fileformat=VCFv4.2',
   '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSAMPLE',
-  'chr11\t5227002\trs334\tT\tA\t99\tPASS\tGENE=HBB;SB=0.8\tGT:DP:AD:GQ\t0/1:120:58,62:99',
-  'chr17\t7674220\tTP53_R248Q\tC\tT\t84\tPASS\tGENE=TP53;SB=1.1\tGT:DP:AD:GQ\t0/1:200:168,32:88',
-  'chr7\t117559590\trs113993960\tATCT\tA\t99\tPASS\tGENE=CFTR;SB=0.9\tGT:DP:AD:GQ\t1/1:95:3,92:99',
-  'chr12\t25245350\tKRAS_art\tC\tT\t14\tLowQual\tGENE=KRAS;SB=4.6\tGT:DP:AD:GQ\t0/1:12:11,1:11'
+  'chr11\t5227002\trs334\tT\tA\t99\tPASS\tGENE=HBB;SOR=0.8\tGT:DP:AD:GQ\t0/1:120:58,62:99',
+  'chr17\t7674220\tTP53_R248Q\tC\tT\t84\tPASS\tGENE=TP53;SOR=1.1\tGT:DP:AD:GQ\t0/1:200:168,32:88',
+  'chr7\t117559590\trs113993960\tATCT\tA\t99\tPASS\tGENE=CFTR;SOR=0.9\tGT:DP:AD:GQ\t1/1:95:3,92:99',
+  'chr12\t25245350\tKRAS_art\tC\tT\t14\tLowQual\tGENE=KRAS;SOR=4.6\tGT:DP:AD:GQ\t0/1:12:11,1:11'
 ].join('\n');
 
-export function parseAndEvaluateVcf(vcfText = '', { minDp = 20, minGq = 20, minVaf = 0.05 } = {}) {
-  const lines = String(vcfText || '').split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
-  const variants = [];
+const MAX_VCF_LINES = 500;
 
-  lines.forEach((line, idx) => {
-    const cols = line.split(/\t+|\s{2,}/).length >= 8 ? line.split(/\t+/) : line.split(/\s+/);
-    if (cols.length < 8) return;
-    const [chrom, posRaw, id, ref, alt, qualRaw, filter = 'PASS', info = '', fmt = 'GT:DP:AD:GQ', sample = ''] = cols;
+export function parseAndEvaluateVcf(vcfText = '', { minDp = 20, minGq = 20, minVaf = 0.05 } = {}) {
+  const allDataLines = String(vcfText || '').split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  const truncated = allDataLines.length > MAX_VCF_LINES;
+  const lines = allDataLines.slice(0, MAX_VCF_LINES);
+  const variants = [];
+  let skippedLines = 0;
+
+  lines.forEach((line) => {
+    const tabCols = line.split(/\t+/);
+    const cols = tabCols.length >= 8 ? tabCols : line.split(/\s+/);
+    if (cols.length < 8) { skippedLines++; return; }
+    const [chrom, posRaw, id, ref, altRaw, qualRaw, filter = 'PASS', info = '', fmt = 'GT:DP:AD:GQ', sample = ''] = cols;
     const fmtParts = fmt.split(':');
     const smpParts = sample.split(':');
     const rec = {};
     fmtParts.forEach((k, i) => { rec[k] = smpParts[i]; });
 
-    let adRef = 0;
-    let adAlt = 0;
-    if (rec.AD && rec.AD.includes(',')) {
-      const [rStr, aStr] = rec.AD.split(',');
-      adRef = Math.max(0, parseInt(rStr, 10) || 0);
-      adAlt = Math.max(0, parseInt(aStr, 10) || 0);
+    const alts = String(altRaw || '.').split(',').filter(Boolean);
+    const adParts = (rec.AD && rec.AD.includes(',')) ? rec.AD.split(',').map(x => Math.max(0, parseInt(x, 10) || 0)) : null;
+    const adSum = adParts ? adParts.reduce((a, b) => a + b, 0) : 0;
+    const parsedDp = parseInt(rec.DP, 10);
+    const dp = Math.max(1, (Number.isFinite(parsedDp) ? parsedDp : adSum) || 1);
+    const parsedGq = parseInt(rec.GQ, 10);
+    const parsedQual = parseInt(qualRaw, 10);
+    const gq = Number.isFinite(parsedGq) ? parsedGq : (Number.isFinite(parsedQual) ? parsedQual : 50);
+
+    // Suporte a SOR (GATK StrandOddsRatio), FS (FisherStrand), SB escalar legado e SB 4-tupla rf,rr,af,ar
+    let sb = 1.0;
+    let sbMetric = 'SOR';
+    const sorM = info.match(/(?:^|;)SOR=(\d+(?:\.\d+)?)(?:;|$)/i);
+    const sb4M = info.match(/(?:^|;)SB=(\d+),(\d+),(\d+),(\d+)(?:;|$)/i);
+    const sb1M = info.match(/(?:^|;)SB=(\d+(?:\.\d+)?)(?:;|$)/i);
+    const fsM = info.match(/(?:^|;)FS=(\d+(?:\.\d+)?)(?:;|$)/i);
+    if (sorM) {
+      sb = Number(sorM[1]);
+    } else if (sb4M) {
+      const [, rf, rr, af, ar] = sb4M.map(Number);
+      const fwd = (af + 1) / (rf + 1);
+      const rev = (ar + 1) / (rr + 1);
+      sb = Number(Math.max(fwd / rev, rev / fwd).toFixed(2));
+      sbMetric = 'SB₄';
+    } else if (sb1M) {
+      sb = Number(sb1M[1]);
+      sbMetric = 'SB';
     }
-    const dp = Math.max(1, parseInt(rec.DP, 10) || (adRef + adAlt) || 1);
-    if (!adRef && !adAlt) adRef = dp;
-    const gq = rec.GQ !== undefined ? (parseInt(rec.GQ, 10) || 0) : (parseInt(qualRaw, 10) || 50);
-    const sbMatch = info.match(/(?:^|;)SB=([0-9.]+)/i);
-    const sb = sbMatch ? Number(sbMatch[1]) : 1.0;
+    const fsVal = fsM ? Number(fsM[1]) : 0;
     const geneMatch = info.match(/(?:^|;)GENE=([^;]+)/i);
     const gene = geneMatch ? geneMatch[1] : '—';
-    const vaf = Number((adAlt / Math.max(1, adRef + adAlt)).toFixed(3));
-    const vafPct = Number((vaf * 100).toFixed(1));
-
     const passFilter = filter.toUpperCase() === 'PASS' || filter === '.';
-    const passQc = passFilter && dp >= minDp && gq >= minGq && vaf >= minVaf && sb <= 3.5;
 
-    let callClass = 'Somática / Mosaicismo';
-    let tone = 'accent';
-    if (!passQc) {
-      callClass = 'Artefato / Baixa Qualidade';
-      tone = 'muted';
-    } else if (vaf >= 0.85) {
-      callClass = 'Germinativa Homozigota';
-      tone = 'danger';
-    } else if (vaf >= 0.35) {
-      callClass = 'Germinativa Heterozigota';
-      tone = 'warn';
-    }
+    alts.forEach((alt, aIdx) => {
+      let adRef = adParts ? adParts[0] : (parseInt(rec.RO, 10) || dp);
+      let adAlt = 0;
+      let vaf = null;
 
-    variants.push({
-      index: idx + 1,
-      chrom,
-      pos: Number(posRaw) || 0,
-      id: id && id !== '.' ? id : `${chrom}:${posRaw}`,
-      gene,
-      ref,
-      alt,
-      gt: rec.GT || './.',
-      dp,
-      adRef,
-      adAlt,
-      vaf,
-      vafPct,
-      gq,
-      sb,
-      filter,
-      passQc,
-      callClass,
-      tone
+      if (adParts && adParts.length > aIdx + 1) {
+        adAlt = adParts[aIdx + 1];
+        const denom = Math.max(1, adSum || dp);
+        vaf = Number((adAlt / denom).toFixed(3));
+      } else if (rec.AO !== undefined) {
+        const aoList = String(rec.AO).split(',').map(x => Math.max(0, parseInt(x, 10) || 0));
+        adAlt = aoList[aIdx] || 0;
+        vaf = Number((adAlt / Math.max(1, adRef + aoList.reduce((a, b) => a + b, 0))).toFixed(3));
+      } else if (rec.AF !== undefined) {
+        const afList = String(rec.AF).split(',').map(Number);
+        if (Number.isFinite(afList[aIdx])) {
+          vaf = Number(Math.max(0, Math.min(1, afList[aIdx])).toFixed(3));
+          adAlt = Math.round(dp * vaf);
+          adRef = Math.max(0, dp - adAlt);
+        }
+      }
+
+      const vafPct = vaf !== null ? Number((vaf * 100).toFixed(1)) : null;
+      const vafOk = vaf !== null ? vaf >= minVaf : true;
+      const sbOk = sb <= 3.5 && fsVal <= 60;
+      const passQc = passFilter && dp >= minDp && gq >= minGq && vafOk && sbOk;
+
+      let callClass = 'Somática / Mosaicismo';
+      let tone = 'accent';
+      if (!passQc) {
+        callClass = 'Artefato / Baixa Qualidade';
+        tone = 'muted';
+      } else if (vaf === null) {
+        const gt = String(rec.GT || '');
+        callClass = (gt === '1/1' || gt === '1|1') ? 'Genótipo 1/1 (VAF N/D)' : 'Genótipo Heterozigoto (VAF N/D)';
+        tone = 'warn';
+      } else if (vaf >= 0.85) {
+        callClass = 'Germinativa Homozigota';
+        tone = 'danger';
+      } else if (vaf >= 0.35) {
+        callClass = 'Germinativa Heterozigota';
+        tone = 'warn';
+      }
+
+      variants.push({
+        index: variants.length + 1,
+        chrom,
+        pos: Number(posRaw) || 0,
+        id: id && id !== '.' ? id : `${chrom}:${posRaw}`,
+        gene,
+        ref,
+        alt,
+        gt: rec.GT || './.',
+        dp,
+        adRef,
+        adAlt,
+        vaf,
+        vafPct,
+        gq,
+        sb,
+        sbMetric,
+        fs: fsVal,
+        filter,
+        passQc,
+        callClass,
+        tone,
+        clinicalCaveat: 'Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.'
+      });
     });
   });
 
   return {
     total: variants.length,
     qcPassed: variants.filter(v => v.passQc).length,
+    skippedLines,
+    truncated,
     variants
   };
 }
@@ -544,7 +666,7 @@ export const REPEAT_DISORDERS = {
     gene: 'FXN (9q21.11)',
     disease: 'Ataxia de Friedreich',
     motif: 'GAA',
-    aaNote: 'Íntron 1 (Perda de frataxina)',
+    aaNote: 'Íntron 1 (Perda de frataxina · herança AR bialélica)',
     inheritance: 'Autossômica Recessiva (AR)',
     biasSex: 'neutral',
     thresholds: { normalMax: 33, intermediateMax: 65, reducedMax: 65, fullMin: 66 },
@@ -564,16 +686,22 @@ export function classifyRepeatExpansion(locusKey = 'HTT', repeats = 42) {
 
   if (r >= t.fullMin) {
     zone = 'full';
-    label = locus.id === 'FMR1' ? 'Mutação Completa (Metilação FMR1)' : 'Faixa Patogênica Completa';
+    if (locus.id === 'FMR1') {
+      label = 'Mutação Completa (Metilação FMR1)';
+      clinicalNote = 'Hipermetilação da ilha CpG silencia FMRP (X Frágil).';
+    } else if (locus.id === 'FXN') {
+      label = 'Alelo Expandido AR (≥66× GAA)';
+      clinicalNote = 'Herança Autossômica Recessiva: 1 alelo gera portador assintomático; doença clínica exige expansão bialélica (tipicamente 600–1200 GAA em ambos alelos).';
+    } else {
+      label = 'Faixa Patogênica Completa';
+      clinicalNote = `Acima do limiar (${t.fullMin}×): penetrância completa e instabilidade somática/meiótica.`;
+    }
     tone = 'danger';
-    clinicalNote = locus.id === 'FMR1'
-      ? 'Hipermetilação da ilha CpG silencia FMRP (X Frágil).'
-      : `Acima do limiar (${t.fullMin}×): penetrância completa e instabilidade somática/meiótica.`;
   } else if (locus.id === 'FMR1' && r > t.intermediateMax) {
     zone = 'premutation';
     label = 'Pré-Mutação (55–200× CGG)';
     tone = 'warn';
-    clinicalNote = 'Risco de FXTAS/FXPOI e altíssima expansão para >200× na transmissão materna.';
+    clinicalNote = 'Risco de FXTAS/FXPOI; expande para >200× APENAS na transmissão materna (homens transmissores passam apenas pré-mutação).';
   } else if (r > t.intermediateMax && r <= t.reducedMax) {
     zone = 'reduced';
     label = 'Penetrância Reduzida';
@@ -601,9 +729,15 @@ export function simulateAnticipationPedigree(locusKey = 'HTT', startRepeats = 38
   const locus = REPEAT_DISORDERS[locusKey] || REPEAT_DISORDERS.HTT;
   const r0 = Math.max(10, Math.round(Number(startRepeats) || 38));
   const stepJump = (base) => {
+    // FMR1: Paradoxo de Sherman — transmissão paterna nunca expande para mutação completa (>200)
+    if (locus.id === 'FMR1' && parentSex === 'paternal') {
+      return base >= 55 ? Math.min(180, base) : base;
+    }
     if (locus.id === 'FMR1' && parentSex === 'maternal' && base >= 55) return base + 125;
     if (locus.id === 'HTT' && parentSex === 'paternal' && base >= 34) return base + 9;
     if (locus.id === 'DMPK' && parentSex === 'maternal' && base >= 40) return base + 35;
+    // FXN (Autossômica Recessiva): não há antecipação dominante vertical clássica
+    if (locus.id === 'FXN') return base >= locus.thresholds.normalMax ? (parentSex === 'paternal' ? Math.max(20, base - 2) : base + 2) : base;
     return base >= locus.thresholds.normalMax ? base + 3 : base;
   };
   const r1 = stepJump(r0);
@@ -611,6 +745,10 @@ export function simulateAnticipationPedigree(locusKey = 'HTT', startRepeats = 38
   return {
     locusKey: locus.id,
     parentSex,
+    isAutosomalRecessive: locus.id === 'FXN',
+    shermanPaternalNote: locus.id === 'FMR1' && parentSex === 'paternal'
+      ? 'Paradoxo de Sherman: pais transmissores (NTM) passam apenas pré-mutação (≤200× CGG) às filhas; a expansão para >200× ocorre somente na meiose/embriogênese materna.'
+      : null,
     generations: [
       { gen: 'G1 (Avô/Avó)', ...classifyRepeatExpansion(locus.id, r0) },
       { gen: 'G2 (Pai/Mãe)', ...classifyRepeatExpansion(locus.id, r1) },

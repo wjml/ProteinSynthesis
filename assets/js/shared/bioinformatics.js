@@ -82,7 +82,7 @@ export const MITO_VERT_OVERRIDES = {
 
 export const GENETIC_CODES = {
   standard: { id: 'standard', ncbiId: 1, name: 'Nuclear Padrão (NCBI #1)', starts: new Set(['AUG']), stops: new Set(['UAA', 'UAG', 'UGA']) },
-  mito_vert: { id: 'mito_vert', ncbiId: 2, name: 'Mitocondrial Vertebrados (NCBI #2)', starts: new Set(['AUG', 'AUA']), stops: new Set(['UAA', 'UAG', 'AGA', 'AGG']) }
+  mito_vert: { id: 'mito_vert', ncbiId: 2, name: 'Mitocondrial Vertebrados (NCBI #2)', starts: new Set(['AUG', 'AUA', 'AUU', 'AUC', 'GUG']), stops: new Set(['UAA', 'UAG', 'AGA', 'AGG']) }
 };
 
 export function getCodonTable(geneticCode = 'standard') {
@@ -97,7 +97,7 @@ export const DISEASE_CATALOG = [
     id: 'sickle',
     gene: 'HBB',
     title: 'Anemia Falciforme (HbS)',
-    variant: 'c.20A>T (p.Glu6Val)',
+    variant: 'c.20A>T (p.Glu7Val HGVS / Glu6Val proteína madura)',
     inheritance: 'Autossômica Recessiva',
     wildDna: 'TACCACGTGGACTGAGGACTCCTC',
     mutDna: 'TACCACGTGGACTGAGGACACCTC',
@@ -252,8 +252,7 @@ const PKA = {
   R: 12.48
 };
 
-export function computeNetCharge(protein, pH = 7.4) {
-  if (!protein.length) return 0;
+function rawNetCharge(protein, pH = 7.4) {
   let charge = 1 / (1 + Math.pow(10, pH - PKA.N_TERM)) - 1 / (1 + Math.pow(10, PKA.C_TERM - pH));
   for (const res of protein) {
     if (res.aa === 'D' || res.aa === 'E' || res.aa === 'C' || res.aa === 'Y') {
@@ -262,16 +261,21 @@ export function computeNetCharge(protein, pH = 7.4) {
       charge += 1 / (1 + Math.pow(10, pH - PKA[res.aa]));
     }
   }
-  return Number(charge.toFixed(2));
+  return charge;
+}
+
+export function computeNetCharge(protein, pH = 7.4) {
+  if (!protein.length) return 0;
+  return Number(rawNetCharge(protein, pH).toFixed(2));
 }
 
 export function estimatePI(protein) {
   if (!protein.length) return 0;
   let low = 0;
   let high = 14;
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 28; i++) {
     const mid = (low + high) / 2;
-    const c = computeNetCharge(protein, mid);
+    const c = rawNetCharge(protein, mid);
     if (c > 0) low = mid;
     else high = mid;
   }

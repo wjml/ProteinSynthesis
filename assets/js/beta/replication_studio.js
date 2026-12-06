@@ -142,8 +142,8 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       polLeadLeg: 'Fita Líder (Pol ε ▶)',
       polLag: '◀ Pol δ',
       polLagLeg: 'Okazaki (◀ Pol δ)',
-      primerFix: 'Pol δ/FEN1',
-      primerFixFull: 'FEN1 cliva o RNA flap e Pol δ preenche com DNA',
+      primerFix: 'Pol δ / RNase H2 · FEN1',
+      primerFixFull: 'RNase H2 + FEN1 clivam o RNA iniciador/flap e Pol δ preenche com DNA',
       ligase: 'Ligase I',
       ligLeg: 'Pol δ/FEN1 + Ligase I',
       subLag: 'Okazaki 3 nt · Pol α · δ/FEN1',
@@ -158,14 +158,14 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         lead: 'Fita Líder: inicia com primer RNA 5\' (Pol α) e estende continuamente pela DNA Pol ε.',
         primer: 'Primer RNA (Pol α-Primase): oligo de RNA inicial exigido por todas as DNA polimerases.',
         lag: 'Fragmentos de Okazaki: blocos curtos (~100–200 nt in vivo; escala 3 nt aqui) sintetizados pela Pol δ.',
-        lig: 'Maturação: FEN1/RNase H1 remove o RNA, Pol δ preenche DNA e Ligase I sela o nick fosfodiéster.'
+        lig: 'Maturação: RNase H2 + FEN1 removem o primer RNA, Pol δ preenche DNA e Ligase I sela o nick fosfodiéster.'
       }
     }
   };
 
   const repl = {
     dna: '', wildDna: '', comp: '', idx: 0, animP: 0, rafId: 0,
-    playing: false, timers: [], sceneSvg: null, org: 'prok', eukCtx: 'internal', forkDir: 'right',
+    playing: false, timers: new Set(), sceneSvg: null, org: 'prok', eukCtx: 'internal', forkDir: 'right',
     mismatchCol: -1, mismatchPhase: 0, mismatchRaf: 0,
     cpHits: 0, cpTotal: 0, askedSteps: new Set(), resumeAfterCp: false, manualIdx: 0
   };
@@ -224,7 +224,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
 
   const clearTimers = () => {
     repl.timers.forEach(clearTimeout);
-    repl.timers = [];
+    repl.timers.clear();
     if (repl.rafId) {
       cancelAnimationFrame(repl.rafId);
       repl.rafId = 0;
@@ -754,7 +754,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
           ? startX + 0.65 * pitch
           : (forkFloat <= 0.5
             ? startX + (0.65 + 0.80 * (forkFloat / 0.5)) * pitch
-            : xOpenEnd + 1.45 * pitch)
+            : xOpenEnd + 2.15 * pitch)
       );
       const pSamples = [];
       const wRelax = Math.PI / (3.8 * pitch);
@@ -1094,21 +1094,21 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
           const ssbFade = 1 - smoothstep(0.28, 0.65, stepFrac);
           if (i < st.fragEnd - 1 && ssbFade > 0.05) {
             enzFrontLayer.push(
-              `<ellipse cx="${cx}" cy="44" rx="11.5" ry="6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2" opacity="${ssbFade.toFixed(2)}"/>`,
-              `<text x="${cx}" y="46.2" text-anchor="middle" font-size="5.8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)" opacity="${ssbFade.toFixed(2)}">${o.ssb}</text>`
+              `<ellipse cx="${cx}" cy="31" rx="11.5" ry="6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2" opacity="${ssbFade.toFixed(2)}"/>`,
+              `<text x="${cx}" y="33.2" text-anchor="middle" font-size="6.0" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)" opacity="${ssbFade.toFixed(2)}">${o.ssb}</text>`
             );
           }
           drawSubstrateArrive(enzFrontLayer, cx, 78, isPrimaseActive ? (dnaLagB === 'T' ? 'U' : dnaLagB) : dnaLagB, isPrimaseActive, stepFrac, true);
         }
 
-        // SSB/RPA estática sobre molde simples exposto antes de ◀ Pol III
+        // SSB/RPA estática sobre molde simples exposto antes de ◀ Pol III (elevada em y=31 acima do backbone)
         if (!baseReady) {
           const isNewestSsb = animP > 1 && animP <= n + 1 && i === semiEndCol && forkFloat - i < 1.25;
           const ssbOp = isNewestSsb ? smoothstep(0.05, 0.50, stepFrac) : 1;
           enzFrontLayer.push(
             `<g data-focus="ssb" opacity="${ssbOp.toFixed(2)}">`,
-            `<ellipse cx="${cx}" cy="44" rx="11.5" ry="6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2"/>`,
-            `<text x="${cx}" y="46.2" text-anchor="middle" font-size="5.8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)">${o.ssb}</text>`,
+            `<ellipse cx="${cx}" cy="31" rx="11.5" ry="6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2"/>`,
+            `<text x="${cx}" y="33.2" text-anchor="middle" font-size="6.0" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)">${o.ssb}</text>`,
             `</g>`
           );
         }
@@ -1171,15 +1171,15 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
           topCallouts.push({ x: cx, text: "5' RNA", bg: 'var(--surface)', stroke: 'var(--base-u)', fg: 'var(--base-u)' });
         }
 
-        // Pinça Polimerase + Grampo Deslizante (β-clamp/PCNA) na Fita Tardia com saída suave
+        // Pinça Polimerase (silhueta palma/dedos translúcida) + Grampo Deslizante (β-clamp/PCNA) na Fita Tardia
         const isLagPolExit = !isFinalView && st.t === st.blockLen && stepFrac < 0.28;
         if (i === fragStart && (st.isLagPolActive || isLagPolExit)) {
           const lagCx = st.isLagPolActive ? colX(st.polFloat) : colX(fragStart);
           const lagOp = st.isLagPolActive ? (st.t === 1 ? smoothstep(0.05, 0.32, stepFrac) : 1) : (1 - smoothstep(0.0, 0.28, stepFrac));
           enzFrontLayer.push(
             `<g data-focus="lag" opacity="${lagOp.toFixed(2)}">`,
-            `<ellipse cx="${(lagCx + 12).toFixed(1)}" cy="68" rx="4.2" ry="26" fill="none" stroke="var(--strand-lag)" stroke-width="2.2" opacity="0.72"/>`,
-            `<path d="M ${lagCx - 12} 38 H ${lagCx + 10} A 9 9 0 0 1 ${lagCx + 10} 98 H ${lagCx - 12} V 89 H ${lagCx + 5} V 47 H ${lagCx - 12} Z" fill="color-mix(in srgb, var(--pol-lag) 18%, transparent)" stroke="var(--pol-lag)" stroke-width="1.9" stroke-linejoin="round"/>`,
+            `<ellipse cx="${(lagCx + 12).toFixed(1)}" cy="68" rx="4.4" ry="26" fill="color-mix(in srgb, var(--strand-lag) 10%, transparent)" stroke="var(--strand-lag)" stroke-width="2.1" opacity="0.82"/>`,
+            `<path d="M ${lagCx - 12} 40 C ${lagCx - 4} 34, ${lagCx + 14} 36, ${lagCx + 15} 52 V 84 C ${lagCx + 14} 100, ${lagCx - 4} 102, ${lagCx - 12} 96 V 88 H ${lagCx + 5} V 48 H ${lagCx - 12} Z" fill="color-mix(in srgb, var(--pol-lag) 14%, transparent)" stroke="var(--pol-lag)" stroke-width="1.7" stroke-linejoin="round"/>`,
             `</g>`
           );
           if (st.isLagPolActive) topCallouts.push({ x: lagCx, text: o.polLag, bg: 'var(--strand-lag)', fg: '#fff' });
@@ -1228,8 +1228,8 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         if (leadExitOp > 0.04) {
           enzFrontLayer.push(
             `<g class="repl-svg-enz-hit" data-enz="clamp" data-focus="lead" tabindex="0" role="button" aria-label="Grampo deslizante β-clamp / PCNA" opacity="${leadExitOp.toFixed(2)}">`,
-            `<ellipse cx="${(leadCx - 11.5).toFixed(1)}" cy="262" rx="4.2" ry="25" fill="none" stroke="var(--strand-lead)" stroke-width="2.2" opacity="0.72"/>`,
-            `<path d="M ${leadCx - 9.5} 232 H ${leadCx + 10.5} V 241 H ${leadCx - 4.5} V 283 H ${leadCx + 10.5} V 292 H ${leadCx - 9.5} A 9 9 0 0 1 ${leadCx - 9.5} 232 Z" fill="color-mix(in srgb, var(--pol-lead) 18%, transparent)" stroke="var(--pol-lead)" stroke-width="1.9" stroke-linejoin="round"/>`,
+            `<ellipse cx="${(leadCx - 11.5).toFixed(1)}" cy="262" rx="4.4" ry="25" fill="color-mix(in srgb, var(--strand-lead) 10%, transparent)" stroke="var(--strand-lead)" stroke-width="2.1" opacity="0.82"/>`,
+            `<path d="M ${leadCx - 14} 248 C ${leadCx - 13} 231, ${leadCx + 3} 229, ${leadCx + 10.5} 233 V 242 H ${leadCx - 4.5} V 282 H ${leadCx + 10.5} V 291 C ${leadCx + 3} 295, ${leadCx - 13} 293, ${leadCx - 14} 276 Z" fill="color-mix(in srgb, var(--pol-lead) 14%, transparent)" stroke="var(--pol-lead)" stroke-width="1.7" stroke-linejoin="round"/>`,
             `</g>`
           );
           if (animP <= n + 1.2) {
@@ -1678,10 +1678,16 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       }
       return;
     }
+    const primerRnaChar = (colIdx) => {
+      const b = COMP_DNA[repl.dna[colIdx]] || repl.comp[colIdx] || 'A';
+      return b === 'T' ? 'rU' : `r${b}`;
+    };
     if (pos === limits.completeOpen) {
+      const lastStartCol = Math.max(0, Math.floor((n - 1) / okLen) * okLen);
+      const pTag = primerRnaChar(lastStartCol);
       statusEl.textContent = limits.hasPrev
-        ? `Maturação finalizada (${n}/${n} pb): ${o.ligase} (L) sela a última junção inter-Okazaki e ${o.primerFix} substitui o último primer 5' (U→DNA); próximo passo conclui dissociação e re-enrolamento.`
-        : `Maturação finalizada (${n}/${n} pb): ${o.primerFix} substitui o primer 5' único (U→DNA); próximo passo conclui dissociação enzimática e re-enrolamento completo.`;
+        ? `Maturação finalizada (${n}/${n} pb): ${o.ligase} (L) sela a última junção inter-Okazaki e ${o.primerFix} substitui o último primer 5' (${pTag}→DNA); próximo passo conclui dissociação e re-enrolamento.`
+        : `Maturação finalizada (${n}/${n} pb): ${o.primerFix} substitui o primer 5' único (${pTag}→DNA); próximo passo conclui dissociação enzimática e re-enrolamento completo.`;
       return;
     }
 
@@ -1696,12 +1702,14 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       const bl = fe - bs;
       const hasSucc = fe < n;
       const matStep = hasSucc ? (ne + (ne - fe)) : limits.stepMat;
+      const pCol = Math.max(0, fe - 1);
+      const pTag = primerRnaChar(pCol);
       if (hasSucc && openCount === matStep) {
-        polStepMsg = `${o.primerFix} substitui o primer 5' (U→DNA) no Okazaki #${Math.floor(bs / okLen) + 1}`;
+        polStepMsg = `${o.primerFix} substitui o primer 5' (${pTag}→DNA) no Okazaki #${Math.floor(bs / okLen) + 1}`;
       } else if (hasSucc && openCount === matStep + 1) {
         polStepMsg = `${o.ligase} (L) sela o nick fosfodiéster após o Okazaki #${Math.floor(bs / okLen) + 1}`;
       } else if (!hasSucc && openCount === limits.stepLig) {
-        polStepMsg = `${o.primerFix} substitui o último primer 5' (U→DNA) no Okazaki #${Math.floor(bs / okLen) + 1}`;
+        polStepMsg = `${o.primerFix} substitui o último primer 5' (${pTag}→DNA) no Okazaki #${Math.floor(bs / okLen) + 1}`;
       } else if (t >= 1 && t <= bl - 1) {
         polStepMsg = `${o.polLag} alonga 5'→3' (base #${t + 1}/${bl} do Okazaki #${Math.floor(bs / okLen) + 1})`;
       }
@@ -1710,7 +1718,8 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     if (openCount > n) {
       statusEl.textContent = `Maturação pós-forquilha (${n}/${n} pb abertas): ${polStepMsg || `${o.primerFix} / ${o.ligase} concluem a Fita Tardia`}.`;
     } else if (isPrimaseStep) {
-      statusEl.textContent = `Abertas ${openCount}/${n} pb: ${o.primase} deposita Primer RNA 5' (U) no bloco #${fragNum}${polStepMsg ? `; ${polStepMsg}` : '.'}`;
+      const pTag = primerRnaChar(Math.max(0, openCount - 1));
+      statusEl.textContent = `Abertas ${openCount}/${n} pb: ${o.primase} deposita Primer RNA 5' (${pTag}) no bloco #${fragNum}${polStepMsg ? `; ${polStepMsg}` : '.'}`;
     } else if (polStepMsg) {
       statusEl.textContent = `Abertas ${openCount}/${n} pb: ${polStepMsg}; ${o.polLead} estende a Fita Líder e ${o.topo} alivia torção (+).`;
     } else {
@@ -1778,7 +1787,11 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     }
     if (maybeAutoCheckpoint()) return;
     const speed = Number(speedSel?.value || 650);
-    repl.timers.push(setTimeout(tickPlay, speed));
+    const tid = setTimeout(() => {
+      repl.timers.delete(tid);
+      tickPlay();
+    }, speed);
+    repl.timers.add(tid);
   };
 
   const switchOrganism = (orgKey) => {

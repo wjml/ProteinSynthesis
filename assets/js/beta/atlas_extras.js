@@ -33,7 +33,7 @@ loadFlashcardsSrs().then((cards) => {
   srsLoaded = true;
 }).catch(() => { srsLoaded = true; });
 
-export const ATLAS_CHAPTER_ORDER = ['dogma', 'dna', 'rna', 'codons', 'diseases', 'crispr', 'mendel', 'popgen', 'cytogen'];
+export const ATLAS_CHAPTER_ORDER = ['dogma', 'dna', 'rna', 'codons', 'diseases', 'crispr', 'mendel', 'popgen', 'cytogen', 'regulation', 'clinical'];
 
 export const ATLAS_CHAPTER_META = {
   dogma: { num: 1, tag: 'Cap. 1 · Dogma Central', cat: 'molecular', hint: 'Anote: qual a diferença entre Replicação (DNA→DNA), Transcrição (DNA→RNA), Tradução (RNA→Proteína) e Transcrição Reversa (RNA→DNA)?' },
@@ -44,7 +44,9 @@ export const ATLAS_CHAPTER_META = {
   crispr: { num: 6, tag: 'Cap. 6 · CRISPR', cat: 'crispr', hint: 'Anote: quando um laboratório prefere reparo por NHEJ em vez de HDR?' },
   mendel: { num: 7, tag: 'Cap. 7 · Mendel', cat: 'mendel', hint: 'Anote: qual a diferença entre dominância (mesmo gene) e epistasia (genes diferentes)?' },
   popgen: { num: 8, tag: 'Cap. 8 · Populações', cat: 'popgen', hint: 'Anote: em que valor de p os heterozigotos (2pq) atingem 50% e por que alelos raros se escondem em Aa?' },
-  cytogen: { num: 9, tag: 'Cap. 9 · Citogenética', cat: 'karyotype', hint: 'Anote: por que erro na Meiose I afeta 100% dos gametas, enquanto na Meiose II afeta apenas 50%?' }
+  cytogen: { num: 9, tag: 'Cap. 9 · Citogenética', cat: 'karyotype', hint: 'Anote: por que erro na Meiose I afeta 100% dos gametas, enquanto na Meiose II afeta apenas 50%?' },
+  regulation: { num: 10, tag: 'Cap. 10 · Regulação & NMD', cat: 'regulation', hint: 'Anote: diferencie controle negativo/positivo no operon lac, atenuação 2–3 vs 3–4 em trpL, letalidade sintética e a regra 50–55 nt do NMD.' },
+  clinical: { num: 11, tag: 'Cap. 11 · Genômica Clínica', cat: 'clinical', hint: 'Anote: compare pró-fármaco (CYP2D6/Codeína) vs eliminação (DPYD/5-FU), interprete VAF/SOR no VCF e diferencie pré-mutação vs mutação completa CGG.' }
 };
 
 export const ATLAS_GLOSSARY = {
@@ -101,6 +103,18 @@ export const ATLAS_GLOSSARY = {
     { term: 'ISCN (ex.: 47, XX, +21)', def: 'Nomenclatura padrão de citogenética indicando total cromossômico, par sexual e cromossomo extra ou deletado.' },
     { term: 'Braços p e q / del(5p)', def: 'Braço curto ("p", de petit) e braço longo ("q") separados pelo centrômero. del(5p) indica perda parcial do braço curto do par 5.' },
     { term: 'Hemizigoto', def: 'Indivíduo com apenas 1 cópia de um gene ligado ao cromossomo X (homens XY); basta 1 alelo recessivo para manifestar o fenótipo.' }
+  ],
+  regulation: [
+    { term: 'cAMP-CAP & LacI (lac)', def: 'Ativação positiva por cAMP-CAP em baixa glicose combinada à liberação do repressor LacI pela alolactose.' },
+    { term: 'Letalidade Sintética', def: 'Morte seletiva de tumores BRCA⁻/⁻ (sem HR pós-LOH) ao bloquear PARP1/BER, mantendo tecidos BRCA⁺/⁻ viáveis.' },
+    { term: 'Imprinting Genômico (15q)', def: 'Expressão monoalélica dependente da origem parental por metilação CpG (SNRPN paterno / UBE3A materno).' },
+    { term: 'Regra NMD (50–55 nt)', def: 'Códon de parada prematuro ≥50–55 nt à montante da última junção éxon-éxon retém EJC (−24 nt) e dispara degradação via UPF1.' }
+  ],
+  clinical: [
+    { term: 'Activity Score (CPIC)', def: 'Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).' },
+    { term: 'VAF & Strand Bias (SOR)', def: 'Fração alélica de leituras ALT no NGS (~50% heterozigota germinativa); SOR > 3,5 indica viés de fita (provável artefato).' },
+    { term: 'Paradoxo de Sherman (FMR1)', def: 'Pré-mutações CGG (55–200×) expandem para mutação completa (>200×, metilada) somente na transmissão materna.' },
+    { term: 'Antecipação Genética', def: 'Agravo clínico e redução da idade de início ao longo das gerações por expansão meiótica de repetições instáveis (HTT, FMR1, DMPK).' }
   ]
 };
 
@@ -347,6 +361,10 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
     } else if (curCh === 'codons') {
       const codPool = pool.filter(q => /códon|AUG|degenerado|universal|aminoácido/i.test(q.q));
       if (codPool.length) pool = codPool;
+    } else if (curCh === 'regulation') {
+      pool = STATIC_QUIZ_BANK.filter(q => q.cat === 'regulation');
+    } else if (curCh === 'clinical') {
+      pool = STATIC_QUIZ_BANK.filter(q => q.cat === 'clinical');
     }
     if (!pool.length) pool = STATIC_QUIZ_BANK;
     // Na Camada Básica (Ensino Médio), prioriza questões de dificuldade fácil

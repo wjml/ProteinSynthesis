@@ -64,14 +64,16 @@ export function formatMoodleGift(rawQuestions = [], { category = 'ProteinSynthes
       }).join('\n');
       lines.push(`${tag}${escapeGiftText(q.prompt)} {\n${choices}\n}`, '');
     } else {
-      lines.push(`${tag}${escapeGiftText(q.prompt)} {\n  #${escapeGiftText(q.exp || 'Ver gabarito docente.')}\n}`, '');
+      lines.push(`${tag}${escapeGiftText(q.prompt)} {\n  ####${escapeGiftText(q.exp || 'Ver gabarito docente.')}\n}`, '');
     }
   });
   return lines.join('\n').trimEnd() + '\n';
 }
 
+const FORMULA_INJECTION_RE = /^[=+\-@\t\r]/;
 function csvCell(val = '') {
-  const s = String(val ?? '').replace(/\r?\n/g, ' ');
+  let s = String(val ?? '').replace(/\r?\n/g, ' ');
+  if (FORMULA_INJECTION_RE.test(s)) s = `'${s}`;
   return `"${s.replace(/"/g, '""')}"`;
 }
 
@@ -108,7 +110,7 @@ export const BNCC_LESSON_PLANS = {
     id: 'dogma_hbs',
     title: 'Do DNA ao Fenótipo Clínico: Dogma Central & Anemia Falciforme (HbS)',
     bnccCodes: ['EM13CNT201', 'EM13CNT205'],
-    level: 'Ensino Médio / Pré-Vestibular',
+    level: 'Ensino Médio (BNCC)',
     durationMin: 50,
     deepLink: { mode: 'workbench', lab: 'molecular', ch: 'diseases' },
     objectives: [
@@ -117,17 +119,17 @@ export const BNCC_LESSON_PLANS = {
       'Visualizar no gráfico de hidropatia o ganho de sítio hidrofóbico (valina).'
     ],
     timeline: [
-      { min: '0–10 min', stage: 'Problematização', action: 'Abrir Atlas Cap. 1 e Cap. 5 mostrando eritrócitos em foice e o fluxo DNA → RNAm → Proteína.' },
-      { min: '10–25 min', stage: 'Mão na Massa (Bancada)', action: 'Carregar referência HBB (HbS), ativar Comparar c/ Wild-Type e localizar o códon 7 na fita duplex.' },
-      { min: '25–40 min', stage: 'Simulador Vivo', action: 'Abrir Estúdio de Tradução (80S) e verificar o impacto da mudança Polar Ácido (Glu) → Apolar (Val).' },
-      { min: '40–50 min', stage: 'Checagem Formativa', action: 'Aplicar 4 questões do Quiz (Molecular / ENEM) ou gerar Lista A4 Tipo A+B com QR Code.' }
+      { min: '0–10 min', stage: 'Problematização', action: 'Abrir Atlas Cap. 1 e Cap. 5 mostrando eritrócitos em foice e o fluxo DNA → RNAm → Proteína.', nav: { mode: 'atlas', ch: 'diseases' } },
+      { min: '10–25 min', stage: 'Mão na Massa (Bancada)', action: 'Carregar referência HBB (HbS), ativar Comparar c/ Wild-Type e localizar o códon 7 na fita duplex.', nav: { mode: 'workbench', lab: 'molecular' } },
+      { min: '25–40 min', stage: 'Simulador Vivo', action: 'Abrir Estúdio de Tradução (80S) e verificar o impacto da mudança Polar Ácido (Glu) → Apolar (Val).', nav: { mode: 'workbench', lab: 'molecular' } },
+      { min: '40–50 min', stage: 'Checagem Formativa', action: 'Aplicar 4 questões do Quiz (Molecular / ENEM) ou gerar Lista A4 Tipo A+B com QR Code.', nav: { mode: 'evaluation' } }
     ]
   },
   crispr_bioetica: {
     id: 'crispr_bioetica',
     title: 'Edição Genômica CRISPR-Cas9/Cas12a & Bioética Terapêutica',
     bnccCodes: ['EM13CNT201', 'EM13CNT303', 'EM13CNT304'],
-    level: 'Ensino Médio / Graduação',
+    level: 'Ensino Médio (BNCC) & DCN Graduação',
     durationMin: 50,
     deepLink: { mode: 'workbench', lab: 'crispr', ch: 'crispr' },
     objectives: [
@@ -136,17 +138,17 @@ export const BNCC_LESSON_PLANS = {
       'Avaliar especificidade (região Seed) e potenciais off-targets em parálogos (HBD/HBG1).'
     ],
     timeline: [
-      { min: '0–10 min', stage: 'Contextualização', action: 'Explorar Cap. 6 do Atlas sobre imunidade bacteriana adaptativa e ensaios Casgevy em HbS.' },
-      { min: '10–30 min', stage: 'Busca de PAMs', action: 'Carregar HBB 57 nt na Bancada CRISPR, comparar alvos SpCas9 vs LbCas12a e aplicar edição HDR.' },
-      { min: '30–40 min', stage: 'Segurança Off-Target', action: 'Testar scanner de off-targets e discutir critérios éticos em células somáticas vs germinativas.' },
-      { min: '40–50 min', stage: 'Síntese Avaliativa', action: 'Registrar hipótese no Caderno do Aluno e resolver questões de Biotecnologia no Quiz.' }
+      { min: '0–10 min', stage: 'Contextualização', action: 'Explorar Cap. 6 do Atlas sobre imunidade bacteriana adaptativa e ensaios Casgevy em HbS.', nav: { mode: 'atlas', ch: 'crispr' } },
+      { min: '10–30 min', stage: 'Busca de PAMs', action: 'Carregar HBB 57 nt na Bancada CRISPR, comparar alvos SpCas9 vs LbCas12a e aplicar edição HDR.', nav: { mode: 'workbench', lab: 'crispr' } },
+      { min: '30–40 min', stage: 'Segurança Off-Target', action: 'Testar scanner de off-targets e discutir critérios éticos em células somáticas vs germinativas.', nav: { mode: 'workbench', lab: 'crispr' } },
+      { min: '40–50 min', stage: 'Síntese Avaliativa', action: 'Registrar hipótese no Caderno do Aluno e resolver questões de Biotecnologia no Quiz.', nav: { mode: 'evaluation' } }
     ]
   },
   mendel_epistasia: {
     id: 'mendel_epistasia',
     title: 'Da 1ª/2ª Lei de Mendel à Epistasia & Ligação Gênica (cM)',
     bnccCodes: ['EM13CNT202', 'EM13CNT205'],
-    level: 'Ensino Médio / Graduação',
+    level: 'Ensino Médio (BNCC) & DCN Genética Básica',
     durationMin: 50,
     deepLink: { mode: 'workbench', lab: 'mendel', ch: 'mendel' },
     objectives: [
@@ -155,17 +157,17 @@ export const BNCC_LESSON_PLANS = {
       'Ordenar 3 loci em mapas cromossômicos via coeficiente de coincidência e LOD Score.'
     ],
     timeline: [
-      { min: '0–10 min', stage: 'Revisão Visual', action: 'Projetar Punnett 2×2 e 4×4 usando Modo Projetor e Cortina de Gabarito para predição coletiva.' },
-      { min: '10–25 min', stage: 'Exploração Guiada', action: 'Alternar para Epistasia Recessiva (Labrador 9:3:4) e Ligação Cis vs Trans no módulo Mendel.' },
-      { min: '25–40 min', stage: 'Mapeamento 3 Pontos', action: 'Alterar contagens de DCO no mapeamento de 3 pontos observando efeito na interferência I = 1 − c.' },
-      { min: '40–50 min', stage: 'Avaliação Rápida', action: 'Exportar caderno anti-cola (Tipo A/B) para tarefa de casa.' }
+      { min: '0–10 min', stage: 'Revisão Visual', action: 'Projetar Punnett 2×2 e 4×4 usando Modo Projetor e Cortina de Gabarito para predição coletiva.', nav: { mode: 'workbench', lab: 'mendel' } },
+      { min: '10–25 min', stage: 'Exploração Guiada', action: 'Alternar para Epistasia Recessiva (Labrador 9:3:4) e Ligação Cis vs Trans no módulo Mendel.', nav: { mode: 'workbench', lab: 'mendel' } },
+      { min: '25–40 min', stage: 'Mapeamento 3 Pontos', action: 'Alterar contagens de DCO no mapeamento de 3 pontos observando efeito na interferência I = 1 − c.', nav: { mode: 'workbench', lab: 'mendel' } },
+      { min: '40–50 min', stage: 'Avaliação Rápida', action: 'Exportar caderno anti-cola (Tipo A/B) para tarefa de casa.', nav: { mode: 'evaluation' } }
     ]
   },
   popgen_evolucao: {
     id: 'popgen_evolucao',
     title: 'Equilíbrio de Hardy-Weinberg, Deriva Genética & Seleção Natural',
     bnccCodes: ['EM13CNT202', 'EM13CNT208'],
-    level: 'Ensino Médio / Graduação',
+    level: 'Ensino Médio (BNCC) & DCN Biologia Evolutiva',
     durationMin: 50,
     deepLink: { mode: 'workbench', lab: 'popgen', ch: 'popgen' },
     objectives: [
@@ -174,29 +176,29 @@ export const BNCC_LESSON_PLANS = {
       'Simular gargalo populacional e deriva estocástica em populações com Ne reduzido.'
     ],
     timeline: [
-      { min: '0–10 min', stage: 'Conceito Nulo', action: 'Demonstrar no Cap. 8 do Atlas os 5 pressupostos do modelo nulo de Hardy-Weinberg.' },
-      { min: '10–25 min', stage: 'Estimativa Populacional', action: 'Usar o calculador PopGen em modo q² e depois contagens observadas (χ²).' },
-      { min: '25–40 min', stage: 'Simulação Monte Carlo', action: 'Comparar Ne = 40 vs Ne = 500 com e sem Gargalo G15–22 nas 5 réplicas de deriva.' },
-      { min: '40–50 min', stage: 'Debate & Simulado', action: 'Responder 3 questões estilo ENEM de Evolução & Populações.' }
+      { min: '0–10 min', stage: 'Conceito Nulo', action: 'Demonstrar no Cap. 8 do Atlas os 5 pressupostos do modelo nulo de Hardy-Weinberg.', nav: { mode: 'atlas', ch: 'popgen' } },
+      { min: '10–25 min', stage: 'Estimativa Populacional', action: 'Usar o calculador PopGen em modo q² e depois contagens observadas (χ²).', nav: { mode: 'workbench', lab: 'popgen' } },
+      { min: '25–40 min', stage: 'Simulação Monte Carlo', action: 'Comparar Ne = 40 vs Ne = 500 com e sem Gargalo G15–22 nas 5 réplicas de deriva.', nav: { mode: 'workbench', lab: 'popgen' } },
+      { min: '40–50 min', stage: 'Debate & Simulado', action: 'Responder 3 questões estilo ENEM de Evolução & Populações.', nav: { mode: 'evaluation' } }
     ]
   },
   genomica_clinica: {
     id: 'genomica_clinica',
     title: 'Diagnóstico Molecular Moderno: PCR-RFLP, ACMG/AMP & Mini-NGS VCF',
-    bnccCodes: ['EM13CNT201', 'EM13CNT301', 'EM13CNT303'],
-    level: 'Graduação / Pós-Graduação',
+    bnccCodes: ['DCN-Biomed/Med (Genômica Clínica)', 'EM13CNT301', 'EM13CNT303'],
+    level: 'Graduação / Pós-Graduação (DCN Saúde & Biologia)',
     durationMin: 50,
-    deepLink: { mode: 'workbench', lab: 'clinical', ch: 'diseases' },
+    deepLink: { mode: 'workbench', lab: 'clinical', ch: 'clinical', subTab: 'ngs' },
     objectives: [
       'Interpretar corrida de gel RFLP (DdeI HbA vs HbS) e termodinâmica SantaLucia Tm.',
       'Distinguir variantes germinativas (VAF ~50%/100%) de somáticas e artefatos em arquivo VCF.',
       'Aplicar critérios ACMG 2015 e diretrizes CPIC de Farmacogenética na conduta clínica.'
     ],
     timeline: [
-      { min: '0–12 min', stage: 'Bancada Diagnóstica', action: 'Simular PCR-RFLP diagnóstico de HBB (294 pb) e conferir bandas DdeI no gel virtual.' },
-      { min: '12–28 min', stage: 'Interpretação NGS/VCF', action: 'Abrir Genômica Clínica → Mini-NGS & VCF e analisar DP, VAF e pileup Fwd/Rev de TP53 e KRAS.' },
-      { min: '28–42 min', stage: 'Laudo & CPIC', action: 'Combinar evidências ACMG (PS3/PM1/PP3) e ajustar prescrição de Codeína em CYP2D6 UM.' },
-      { min: '42–50 min', stage: 'Estudo de Caso', action: 'Concluir o Caso Clínico Multi-Etapa da Síndrome de Lynch / CYP2D6.' }
+      { min: '0–12 min', stage: 'Bancada Diagnóstica', action: 'Simular PCR-RFLP diagnóstico de HBB (294 pb) e conferir bandas DdeI no gel virtual.', nav: { mode: 'workbench', lab: 'research', subTab: 'pcr' } },
+      { min: '12–28 min', stage: 'Interpretação NGS/VCF', action: 'Abrir Genômica Clínica → Mini-NGS & VCF e analisar DP, VAF e pileup Fwd/Rev de TP53 e KRAS.', nav: { mode: 'workbench', lab: 'clinical', subTab: 'ngs' } },
+      { min: '28–42 min', stage: 'Laudo & CPIC', action: 'Combinar evidências ACMG (PS3/PM1/PP3) e ajustar prescrição de Codeína em CYP2D6 UM.', nav: { mode: 'workbench', lab: 'research', subTab: 'acmg' } },
+      { min: '42–50 min', stage: 'Estudo de Caso', action: 'Concluir o Caso Clínico Multi-Etapa da Síndrome de Lynch / CYP2D6.', nav: { mode: 'evaluation' } }
     ]
   }
 };
@@ -225,7 +227,7 @@ export const CLINICAL_CASE_TRAILS = {
     id: 'case_hbs',
     title: 'Caso 1 · Crises Vaso-Oclusivas & Diagnóstico HbA/HbS',
     summary: 'Paciente pediátrico, 6 anos, dactilite dolorosa recorrente e anemia hemolítica normocítica.',
-    jump: { mode: 'workbench', lab: 'research' },
+    jump: { mode: 'workbench', lab: 'research', subTab: 'pcr' },
     steps: [
       {
         stage: 'Etapa 1/3 · Hipótese Molecular',
@@ -269,7 +271,7 @@ export const CLINICAL_CASE_TRAILS = {
     id: 'case_lynch',
     title: 'Caso 2 · Síndrome de Lynch & Instabilidade de Microssatélites',
     summary: 'Homem, 39 anos, adenocarcinoma colorretal proximal com história familiar em 3 gerações consecutivas.',
-    jump: { mode: 'workbench', lab: 'regulation' },
+    jump: { mode: 'workbench', lab: 'regulation', subTab: 'repair' },
     steps: [
       {
         stage: 'Etapa 1/3 · Padrão Genealógico',
@@ -313,7 +315,7 @@ export const CLINICAL_CASE_TRAILS = {
     id: 'case_codeine',
     title: 'Caso 3 · Farmacogenética CPIC & Emergência Pós-Operatória',
     summary: 'Criança pós-amigdalectomia apresentou sonolência severa e depressão respiratória após dose usual de Codeína.',
-    jump: { mode: 'workbench', lab: 'clinical' },
+    jump: { mode: 'workbench', lab: 'clinical', subTab: 'pgx' },
     steps: [
       {
         stage: 'Etapa 1/3 · Metabolismo Hepático',
@@ -357,7 +359,7 @@ export const CLINICAL_CASE_TRAILS = {
     id: 'case_fmr1',
     title: 'Caso 4 · Antecipação Genética & Epigenética (X Frágil)',
     summary: 'Menino com atraso de linguagem e macroorquidismo; avô materno desenvolveu tremor de intenção tardio (FXTAS).',
-    jump: { mode: 'workbench', lab: 'clinical' },
+    jump: { mode: 'workbench', lab: 'clinical', subTab: 'repeats' },
     steps: [
       {
         stage: 'Etapa 1/3 · Classificação da Trinca CGG',
@@ -422,23 +424,21 @@ export function buildEnemMockExam(staticBank = [], { count = 10, seedOffset = 0 
   const enemFirst = pool.filter(q => q.enem);
   const others = pool.filter(q => !q.enem);
 
-  const combined = [...enemFirst, ...others];
-  const picked = [];
-  const step = Math.max(1, Math.floor(combined.length / target));
-  const used = new Set();
-
-  for (let i = 0; i < combined.length && picked.length < target; i++) {
-    const idx = (i * step + seedOffset) % combined.length;
-    if (!used.has(idx)) {
+  const pickFrom = (arr, need, pickedList) => {
+    if (!arr.length || pickedList.length >= target) return;
+    const stride = Math.max(1, Math.floor(arr.length / Math.max(1, need)));
+    const used = new Set();
+    for (let i = 0; i < arr.length && pickedList.length < target; i++) {
+      const idx = (i * stride + seedOffset) % arr.length;
+      if (used.has(idx)) continue;
       used.add(idx);
-      const raw = combined[idx];
-      // Embaralhamento determinístico leve sem perder reprodutibilidade em testes
+      const raw = arr[idx];
       const opts = [raw.correct, ...raw.distractors.slice(0, 3)];
-      const rot = (idx + picked.length) % opts.length;
+      const rot = (idx + pickedList.length) % opts.length;
       const rotated = opts.map((_, k) => opts[(k + rot) % opts.length]);
       const ans = rotated.indexOf(raw.correct);
-      picked.push({
-        num: picked.length + 1,
+      pickedList.push({
+        num: pickedList.length + 1,
         cat: raw.cat || 'molecular',
         diff: raw.diff || 'medio',
         q: raw.q,
@@ -447,7 +447,11 @@ export function buildEnemMockExam(staticBank = [], { count = 10, seedOffset = 0 
         exp: raw.exp || ''
       });
     }
-  }
+  };
+
+  const picked = [];
+  pickFrom(enemFirst, target, picked);
+  if (picked.length < target) pickFrom(others, target - picked.length, picked);
 
   return {
     total: picked.length,
@@ -491,6 +495,7 @@ export function gradeEnemMockExam(exam, answersMap = {}, elapsedSec = 0) {
  * ═══════════════════════════════════════════════════════════════ */
 export function computeStudentProgressSummary({
   mastery = null,
+  extraAtlasSolved = [],
   mistakes = [],
   missionsDone = 0,
   totalMissions = 4,
@@ -512,8 +517,12 @@ export function computeStudentProgressSummary({
   });
 
   const quizAccuracyPct = quizTot > 0 ? Math.round((quizOk / quizTot) * 100) : 0;
-  const atlasSolved = Array.isArray(mastery?.atlasSolved) ? mastery.atlasSolved.length : 0;
-  const atlasTotal = 9;
+  const atlasUnion = new Set([
+    ...(Array.isArray(mastery?.atlasSolved) ? mastery.atlasSolved : []),
+    ...(Array.isArray(extraAtlasSolved) ? extraAtlasSolved : [])
+  ]);
+  const atlasSolved = atlasUnion.size;
+  const atlasTotal = 11;
   const casesDone = Array.isArray(casesCompleted) ? casesCompleted.length : 0;
   const mocks = Array.isArray(mockHistory) ? mockHistory : [];
   const mockBestPct = mocks.length ? Math.max(...mocks.map(m => Number(m?.pct) || 0)) : 0;
@@ -529,11 +538,14 @@ export function computeStudentProgressSummary({
     });
   }
 
-  // Índice composto de avanço global (Atlas 35%, Casos 25%, Missões 20%, Quiz/Simulado 20%)
+  // Índice composto de avanço global (Atlas 35%, Casos 25%, Missões 20%, Quiz/Simulado ponderado 20%)
   const compAtlas = Math.min(1, atlasSolved / atlasTotal) * 35;
   const compCases = Math.min(1, casesDone / Math.max(1, totalCases)) * 25;
   const compMissions = Math.min(1, Number(missionsDone) / Math.max(1, totalMissions)) * 20;
-  const compEval = (Math.max(quizAccuracyPct, mockBestPct) / 100) * 20;
+  const evalWeightPct = (quizTot > 0 && mocks.length > 0)
+    ? (0.6 * quizAccuracyPct + 0.4 * mockBestPct)
+    : (quizTot > 0 ? quizAccuracyPct : mockBestPct);
+  const compEval = (evalWeightPct / 100) * 20;
   const overallPct = Math.round(compAtlas + compCases + compMissions + compEval);
 
   return {

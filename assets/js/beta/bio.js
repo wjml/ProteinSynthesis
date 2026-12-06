@@ -49,15 +49,32 @@ export async function fetchDiseases() {
   return FALLBACK_DISEASES;
 }
 
+const MAX_CLIENT_ANALYZE_LEN = 50_000;
 let bioWorker = null;
 let workerReqId = 0;
 const workerPending = new Map();
+
+function resetBioWorker() {
+  if (bioWorker) {
+    try { bioWorker.terminate(); } catch { /* noop */ }
+    bioWorker = null;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', resetBioWorker);
+}
 
 function analyzeInWorker(rawSequence, { signal, geneticCode = 'standard' } = {}) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
       return;
+    }
+    // Coalesce requisições antigas pendentes para evitar acúmulo em fila ao digitar rápido
+    for (const [oldId, oldEntry] of workerPending.entries()) {
+      workerPending.delete(oldId);
+      oldEntry.reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
     }
     try {
       if (!bioWorker) {
@@ -70,13 +87,15 @@ function analyzeInWorker(rawSequence, { signal, geneticCode = 'standard' } = {})
           if (error) entry.reject(new Error(error));
           else entry.resolve(result);
         };
-        bioWorker.onerror = () => {
-          bioWorker = null;
+        const fallbackAll = () => {
+          resetBioWorker();
           for (const entry of workerPending.values()) {
             entry.resolve(analyzeLocal(entry.rawSequence, { geneticCode: entry.geneticCode }));
           }
           workerPending.clear();
         };
+        bioWorker.onerror = fallbackAll;
+        bioWorker.onmessageerror = fallbackAll;
       }
       const id = ++workerReqId;
       const onAbort = () => {
@@ -92,13 +111,18 @@ function analyzeInWorker(rawSequence, { signal, geneticCode = 'standard' } = {})
       });
       bioWorker.postMessage({ id, sequence: rawSequence, geneticCode });
     } catch {
+      resetBioWorker();
       resolve(analyzeLocal(rawSequence, { geneticCode }));
     }
   });
 }
 
 export async function analyzeDna(rawSequence, { signal, geneticCode = 'standard', preferServer = false } = {}) {
-  const seqStr = String(rawSequence || '');
+  const fullStr = String(rawSequence || '');
+  if (fullStr.length > MAX_CLIENT_ANALYZE_LEN) {
+    throw new Error(`Sequência excede o limite de segurança de ${MAX_CLIENT_ANALYZE_LEN.toLocaleString('pt-BR')} caracteres.`);
+  }
+  const seqStr = fullStr;
   if (!preferServer) {
     if (seqStr.length > 2000 && typeof Worker !== 'undefined') {
       return analyzeInWorker(seqStr, { signal, geneticCode });

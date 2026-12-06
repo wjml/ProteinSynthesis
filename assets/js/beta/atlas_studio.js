@@ -6,7 +6,8 @@
 
 import { FALLBACK_DISEASES, CODONS } from './bio.js';
 import { hydrateIcons } from './icons.js';
-import { getPref, setPref } from './store.js';
+import { getPref, setPref, getJsonPrefArray } from './store.js';
+import { normalizeScientificSpeech, cancelAllTts } from './a11y_tts.js';
 import { CODON_64 } from './labs_extra.js';
 import {
   renderDiseaseSvg,
@@ -28,15 +29,6 @@ import {
 } from './atlas_extras.js';
 
 const $ = (id) => document.getElementById(id);
-
-function safeJsonParse(raw, fallback) {
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 const ATLAS_DISEASES = {
   sickle: {
@@ -112,9 +104,9 @@ export function initAtlasStudio({
   });
   renderAtlasDisease();
 
-  // Progresso, Glossário, Cheque Rápido & Paginação Sequencial do Atlas (Cap. 1 -> 9)
-  const visitedSet = new Set(safeJsonParse(getPref('proteinSynthesis.atlasVisited', '["dogma"]'), ['dogma']));
-  const solvedQuizSet = new Set(safeJsonParse(getPref('proteinSynthesis.atlasQuizDone', '[]'), []));
+  // Progresso, Glossário, Cheque Rápido & Paginação Sequencial do Atlas (Cap. 1 -> 11)
+  const visitedSet = new Set(getJsonPrefArray('proteinSynthesis.atlasVisited', ['dogma']));
+  const solvedQuizSet = new Set(getJsonPrefArray('proteinSynthesis.atlasQuizDone', []));
   const quickCheck = createQuickCheckController({
     solvedSet: solvedQuizSet,
     onSolved: (chSolved) => {
@@ -168,7 +160,7 @@ export function initAtlasStudio({
     });
     activeTab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    cancelAllTts();
     if ($('atlas-tts-btn')) {
       $('atlas-tts-btn').setAttribute('aria-pressed', 'false');
       $('atlas-tts-btn').innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
@@ -219,19 +211,17 @@ export function initAtlasStudio({
       ttsBtn.hidden = true;
     } else {
       ttsBtn.addEventListener('click', () => {
-        if (window.speechSynthesis.speaking) {
-          window.speechSynthesis.cancel();
-          ttsBtn.setAttribute('aria-pressed', 'false');
-          ttsBtn.innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
-          hydrateIcons(ttsBtn);
+        if (ttsBtn.getAttribute('aria-pressed') === 'true') {
+          cancelAllTts();
           return;
         }
+        cancelAllTts();
         const art = document.querySelector(`#atlas-ch-${currentAtlasCh}`);
         if (!art) return;
         const parts = [...art.querySelectorAll('h1, .atlas-lead, .concept-card:not([hidden])')]
           .filter(el => el.offsetParent !== null)
           .map(el => el.textContent.trim());
-        const u = new SpeechSynthesisUtterance(parts.join('. '));
+        const u = new SpeechSynthesisUtterance(normalizeScientificSpeech(parts.join('. ')));
         u.lang = 'pt-BR';
         const resetTtsBtn = () => {
           ttsBtn.setAttribute('aria-pressed', 'false');

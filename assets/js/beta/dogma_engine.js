@@ -61,11 +61,25 @@ export function analyzeWobblePair(codon = '', anticodon = '') {
   }
   const c3 = c[2];
   const a5 = a[2]; // Posição 5' do anticódon (base 34 do tRNA) pareia com a 3ª base (3') do códon
+  if (c === 'UAA' || c === 'UAG' || c === 'UGA') {
+    return {
+      kind: 'stop',
+      badge: `STOP (${c} · RF1/RF2/eRF1)`,
+      note: `${c} é códon de terminação reconhecido por fatores de liberação proteicos (RF1/RF2 em procariotos; eRF1 em eucariotos), e não por anticódon de tRNA.`
+    };
+  }
   if (c === 'AUG' || c === 'UGG') {
     return {
       kind: 'strict',
       badge: `Estrito (${c3}≡5'${a5})`,
       note: `${c} é códon único (não degenerado): exige pareamento Watson-Crick rigoroso nas 3 posições.`
+    };
+  }
+  if (c === 'UGU' || c === 'UGC') {
+    return {
+      kind: 'wobble-2',
+      badge: `Wobble 2× Cys (${c3}↔5'${a5})`,
+      note: `Cisteína possui 2 códons (UGU/UGC): atenção — UGA é STOP e UGG codifica Triptofano (Trp)!`
     };
   }
   if (c === 'AUU' || c === 'AUC' || c === 'AUA') {

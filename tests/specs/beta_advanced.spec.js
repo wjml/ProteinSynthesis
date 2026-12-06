@@ -240,4 +240,62 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     expect(overflow).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
+
+  test('Rodada K — J1 controles avançados, Atlas Caps 10–11, Lazy modals & ENEM/Casos aprimorados', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await page.locator('#wb-ref-list .ref-item').first().click();
+
+    // Simulador de Transcrição carrega on-demand no 1º clique sem perder o clique
+    await page.locator('#wb-transcription-btn').click();
+    await expect(page.locator('#transcription-dialog')).toBeVisible();
+    await expect(page.locator('#tx-scene-svg')).toBeVisible();
+    await page.locator('#tx-close-btn').click();
+
+    // J1: merodiploide lac, BRCA het, NMD 3'UTR e tabela VCF c/ coluna SB
+    await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
+    await page.locator('#lac-genotype-select').selectOption('mero_oc_cis');
+    await expect(page.locator('#operon-lac-badge')).toContainText('100%');
+    await page.locator('#lac-lactose-select').selectOption('absent');
+    await expect(page.locator('#operon-lac-badge')).toContainText('2%');
+    await page.locator('#reg-mode-tabs [data-reg-tab="repair"]').click();
+    await page.locator('#sl-brca-zygosity').selectOption('het');
+    await expect(page.locator('#sl-summary-out')).toContainText('Janela Terapêutica');
+    await page.locator('#reg-mode-tabs [data-reg-tab="nmd"]').click();
+    await page.locator('[data-nmd-preset="460"]').click();
+    await page.locator('#nmd-3utr-intron-check').check();
+    await expect(page.locator('#nmd-outcome-badge')).toContainText('NMD Ativado');
+
+    await page.locator('#beta-lab-switcher [data-lab="clinical"]').click();
+    await page.locator('#clin-mode-tabs [data-clin-tab="ngs"]').click();
+    await expect(page.locator('.vcf-table thead th')).toHaveCount(8);
+
+    // Atlas Capítulos 10 e 11
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="regulation"]').click();
+    await expect(page.locator('#atlas-ch-regulation')).toBeVisible();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="clinical"]').click();
+    await expect(page.locator('#atlas-ch-clinical')).toBeVisible();
+
+    // ENEM AEE (+50%) + Revisão comentada + Casos sequenciais
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await page.locator('#eval-hub-tabs [data-eval-tab="enem"]').click();
+    await page.locator('#enem-timer-mode').selectOption('aee');
+    await page.locator('#enem-count-select').selectOption('5');
+    await page.locator('#enem-start-btn').click();
+    await expect(page.locator('#enem-timer-badge')).toContainText('22:');
+    await page.locator('#enem-finish-btn').click();
+    await expect(page.locator('#enem-result-box details')).toBeVisible();
+
+    await page.locator('#eval-hub-tabs [data-eval-tab="cases"]').click();
+    await expect(page.locator('#case-stepper-bar button').nth(1)).toBeDisabled();
+    await page.locator('#case-step-options .eval-opt-btn').first().click();
+    await expect(page.locator('#case-stepper-bar button').nth(1)).toBeEnabled();
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
 });

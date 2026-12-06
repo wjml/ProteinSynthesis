@@ -147,7 +147,7 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     await expect(page.locator('#atlas-chapter-tabs [data-atlas-ch="dogma"]')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#atlas-glossary-def')).toHaveAttribute('aria-live', 'polite');
     const chOrder = await page.locator('#atlas-chapter-tabs [data-atlas-ch]').evaluateAll(els => els.map(e => e.dataset.atlasCh));
-    expect(chOrder).toEqual(['dogma', 'dna', 'rna', 'codons', 'diseases', 'crispr', 'mendel', 'popgen', 'cytogen']);
+    expect(chOrder).toEqual(['dogma', 'dna', 'rna', 'codons', 'diseases', 'crispr', 'mendel', 'popgen', 'cytogen', 'regulation', 'clinical']);
     await expect(page.locator('#atlas-ch-dogma')).toBeVisible();
     await expect(page.locator('#atlas-dogma-svg svg')).toBeVisible();
     await page.locator('#dogma-view-cell').click();
@@ -194,9 +194,13 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     await page.locator('#atlas-chapter-tabs [data-atlas-ch="cytogen"]').click();
     await expect(page.locator('#atlas-cytogen-svg svg')).toBeVisible();
     await expect(page.locator('#atlas-pedigree-svg svg')).toBeVisible();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="regulation"]').click();
+    await expect(page.locator('#atlas-ch-regulation')).toBeVisible();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="clinical"]').click();
+    await expect(page.locator('#atlas-ch-clinical')).toBeVisible();
     await expect(page.locator('#atlas-next-btn')).toContainText('Ir para Avaliação Completa');
     await expect(page.locator('#atlas-qc-diff')).toBeVisible();
-    await expect(page.locator('#atlas-qc-progress')).toContainText('/9 check-ups');
+    await expect(page.locator('#atlas-qc-progress')).toContainText('/11 check-ups');
 
     // Enviar doença selecionada do Atlas para a Bancada (CFTR ΔF508 = Deleção In-frame de 3 nt)
     await page.locator('#atlas-chapter-tabs [data-atlas-ch="diseases"]').click();
@@ -217,7 +221,7 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
 
     await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
     await expect(page.locator('#view-evaluation')).toBeVisible();
-    await expect(page.locator('#quiz-meta-badge')).toContainText('Banco (127)');
+    await expect(page.locator('#quiz-meta-badge')).toContainText('Banco (155)');
     await page.locator('#beta-quiz-hint-btn').click();
     await expect(page.locator('#eval-hint')).toBeVisible();
     await page.locator('#docente-version').selectOption('student');

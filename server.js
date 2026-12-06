@@ -9,7 +9,9 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', 1);
+if (process.env.TRUST_PROXY) {
+  app.set('trust proxy', process.env.TRUST_PROXY === '1' ? 1 : process.env.TRUST_PROXY);
+}
 app.use(express.json({ limit: '256kb' }));
 
 // Compressão Brotli/Gzip nativa (zero dependências externas) para payloads >= 1 KB
@@ -35,8 +37,8 @@ app.use((req, res, next) => {
   };
 
   const canCompress = () => {
-    if (res.statusCode < 200 || res.statusCode >= 300 || res.statusCode === 204) return false;
-    if (res.getHeader('Content-Encoding')) return false;
+    if (res.statusCode < 200 || res.statusCode >= 300 || res.statusCode === 204 || res.statusCode === 206) return false;
+    if (res.getHeader('Content-Encoding') || res.getHeader('Content-Range')) return false;
     const ct = String(res.getHeader('Content-Type') || '');
     return COMPRESSIBLE_RE.test(ct);
   };
@@ -111,6 +113,7 @@ app.use((req, res, next) => {
     }
     const finishCompressed = (err, compressed) => {
       restoreRes();
+      if (res.writableEnded || res.headersSent) return;
       if (err || !compressed) {
         if (pendingHeadArgs) origWriteHead(...pendingHeadArgs);
         return origEnd(raw, cb);
@@ -143,7 +146,7 @@ const port = process.env.PORT || 8080;
 
 // Headers de segurança e CSP estrita para Beta 2.0 (zero CDN / zero inline script) vs Clássico legado
 const BETA_CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none';";
-const CLASSIC_CSP = "default-src 'self'; style-src 'self' https://fonts.googleapis.com https://use.fontawesome.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://use.fontawesome.com; img-src 'self' data: blob:; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://formspree.io;";
+const CLASSIC_CSP = "default-src 'self'; style-src 'self' https://fonts.googleapis.com https://use.fontawesome.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://use.fontawesome.com; img-src 'self' data: blob:; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://formspree.io; object-src 'none'; base-uri 'self'; frame-ancestors 'none';";
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -155,11 +158,11 @@ app.use((req, res, next) => {
   next();
 });
 
-// Rate limit leve em memória para POST /api/v1/analyze (protege contra abuso sem bloquear testes)
+// Rate limit leve em memória para POST /api/v1/analyze (cap 10.000 chaves LRU)
 const analyzeHits = new Map();
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQ = 300;
-// Expurgo periódico de chaves expiradas para evitar crescimento ilimitado em memória
+const RATE_MAX_KEYS = 10_000;
 setInterval(() => {
   const cutoff = Date.now() - RATE_WINDOW_MS;
   for (const [key, rec] of analyzeHits.entries()) {
@@ -171,6 +174,10 @@ const rateLimitAnalyze = (req, res, next) => {
   const now = Date.now();
   const rec = analyzeHits.get(ip);
   if (!rec || now - rec.start > RATE_WINDOW_MS) {
+    if (!rec && analyzeHits.size >= RATE_MAX_KEYS) {
+      const oldestKey = analyzeHits.keys().next().value;
+      if (oldestKey !== undefined) analyzeHits.delete(oldestKey);
+    }
     analyzeHits.set(ip, { start: now, count: 1 });
     return next();
   }

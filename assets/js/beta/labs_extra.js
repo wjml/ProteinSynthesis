@@ -292,9 +292,9 @@ export function renderPedigreeSvg(patternKey, options = {}) {
 export const KARYOTYPE_CONDITIONS = {
   normal_m: { name: 'Normal Masculino', iscn: '46,XY', extra: null, delPair: null, sex: ['X', 'Y'], desc: 'Cariótipo euploide masculino padrão com 22 pares de autossomos e par sexual XY.' },
   normal_f: { name: 'Normal Feminino', iscn: '46,XX', extra: null, delPair: null, sex: ['X', 'X'], desc: 'Cariótipo euploide feminino padrão com 22 pares de autossomos e par sexual XX.' },
-  down: { name: 'Síndrome de Down', iscn: '47,XX/XY,+21', extra: 21, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 21 (Grupo G, acrocêntrico), geralmente decorrente de não-disjunção na Meiose I materna.' },
-  edwards: { name: 'Síndrome de Edwards', iscn: '47,XX/XY,+18', extra: 18, delPair: null, sex: ['X', 'X'], desc: 'Trissomia do cromossomo 18 (Grupo E, submetacêntrico), associada a alterações cardíacas e neuromotoras severas.' },
-  patau: { name: 'Síndrome de Patau', iscn: '47,XX/XY,+13', extra: 13, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 13 (Grupo D, acrocêntrico), causada por não-disjunção meiótica.' },
+  down: { name: 'Síndrome de Down', iscn: '47,XY,+21', extra: 21, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia livre do cromossomo 21 (Grupo G, acrocêntrico; sexo pode ser XX ou XY), geralmente decorrente de não-disjunção na Meiose I materna.' },
+  edwards: { name: 'Síndrome de Edwards', iscn: '47,XX,+18', extra: 18, delPair: null, sex: ['X', 'X'], desc: 'Trissomia livre do cromossomo 18 (Grupo E, submetacêntrico; sexo pode ser XX ou XY), associada a alterações cardíacas e neuromotoras severas.' },
+  patau: { name: 'Síndrome de Patau', iscn: '47,XY,+13', extra: 13, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia livre do cromossomo 13 (Grupo D, acrocêntrico; sexo pode ser XX ou XY), causada por não-disjunção meiótica.' },
   turner: { name: 'Síndrome de Turner', iscn: '45,X', extra: null, delPair: null, sex: ['X'], desc: 'Monossomia do cromossomo X (única monossomia viável na espécie humana).' },
   klinefelter: { name: 'Síndrome de Klinefelter', iscn: '47,XXY', extra: null, delPair: null, sex: ['X', 'X', 'Y'], desc: 'Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).' },
   criduchat: { name: 'Síndrome de Cri-du-Chat', iscn: '46,XX,del(5)(p15)', extra: null, delPair: 5, sex: ['X', 'X'], desc: 'Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).' },
@@ -322,7 +322,7 @@ export function simulateNondisjunction(phase = 'meiosis1', origin = 'maternal') 
     }
     return {
       gametes: ['X (n)', 'X (n)', 'YY (n+1)', '0 (n-1)'],
-      zygotes: '50% Normais (46,XX) · 25% Síndrome XYY (47,XYY) · 25% Turner (45,X)'
+      zygotes: 'No espermatócito II Y: 50% normais (46,XX) · 25% 47,XYY · 25% Turner (45,X) (ou, se no espermatócito II X: gametas XX (n+1) geram 25% Trissomia X 47,XXX)'
     };
   }
   if (phase === 'meiosis1') {

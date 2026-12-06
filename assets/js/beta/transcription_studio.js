@@ -511,23 +511,28 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       }
     }
 
+    frontLayer.push(`<text x="134" y="61" text-anchor="start" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5' Codif.</text>`);
+    frontLayer.push(`<text x="134" y="130" text-anchor="start" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3' Molde</text>`);
     frontLayer.push(`<text x="767" y="81" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3' Codif.</text>`);
     frontLayer.push(`<text x="767" y="106" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5' Molde</text>`);
 
-    // Silhueta bilobada orgânica da RNA Polimerase (pinça de caranguejo com fenda catalítica e íon Mg²⁺)
-    const polOp = animStep > ph.elongEnd + 0.5 ? 0.50 : 0.96;
+    // Silhueta bilobada orgânica da RNA Polimerase com dissociação explícita na terminação
+    const termLiftT = animStep >= ph.elongEnd + 0.35 ? smoothstep(ph.elongEnd + 0.35, m.totalSteps, animStep) : 0;
+    const polDy = -16 * termLiftT;
+    const polOp = termLiftT > 0 ? Math.max(0.42, 0.96 - 0.54 * termLiftT) : 0.96;
     polBackLayer.push(
-      `<g opacity="${polOp}" pointer-events="none">`,
+      `<g transform="translate(0,${polDy.toFixed(1)})" opacity="${polOp.toFixed(2)}" pointer-events="none">`,
       `<path d="M ${(polX - 88).toFixed(1)} ${dnaMidY + 4} C ${(polX - 92).toFixed(1)} ${dnaMidY - 52}, ${(polX - 24).toFixed(1)} ${dnaMidY - 58}, ${polX.toFixed(1)} ${dnaMidY - 46} C ${(polX + 26).toFixed(1)} ${dnaMidY - 58}, ${(polX + 94).toFixed(1)} ${dnaMidY - 50}, ${(polX + 90).toFixed(1)} ${dnaMidY + 2} C ${(polX + 92).toFixed(1)} ${dnaMidY + 54}, ${(polX + 28).toFixed(1)} ${dnaMidY + 60}, ${polX.toFixed(1)} ${dnaMidY + 50} C ${(polX - 26).toFixed(1)} ${dnaMidY + 60}, ${(polX - 84).toFixed(1)} ${dnaMidY + 56}, ${(polX - 88).toFixed(1)} ${dnaMidY + 4} Z" fill="url(#tx-grad-pol)" stroke="var(--accent)" stroke-width="2"/>`,
       `<circle cx="${(polX + 26).toFixed(1)}" cy="${dnaMidY + 6}" r="4.8" fill="rgba(217,119,6,0.22)" stroke="var(--enz-lig)" stroke-width="1.2"/>`,
       `<text x="${(polX + 26).toFixed(1)}" y="${dnaMidY + 8}" text-anchor="middle" font-size="4.6" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Mg²⁺</text>`,
       `</g>`
     );
     enzLayer.push(
-      `<g class="dogma-svg-hit" data-tx-hit="rnapol" tabindex="0" role="button" aria-label="${meta.polFull}">`,
+      `<g class="dogma-svg-hit" data-tx-hit="rnapol" tabindex="0" role="button" aria-label="${meta.polFull}" transform="translate(0,${polDy.toFixed(1)})">`,
       `<rect x="${(polX - 54).toFixed(1)}" y="29" width="108" height="19" rx="9.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>`,
       `<text x="${polX.toFixed(1)}" y="41.5" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${meta.polName}</text>`,
-      `</g>`
+      `</g>`,
+      termLiftT > 0.6 ? `<g transform="translate(0,${polDy.toFixed(1)})" pointer-events="none"><rect x="${(polX - 46).toFixed(1)}" y="150" width="92" height="16" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.2"/><text x="${polX.toFixed(1)}" y="160.8" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Terminação ✓</text></g>` : ''
     );
 
     // Cofator regulatório dinâmico: TFIIH fosforila cauda CTD (Eucarioto) ou σ⁷⁰ dissocia-se (Procarioto)
@@ -661,19 +666,21 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     }
 
     // ─── FAIXA 2: PROCESSAMENTO CO-TRANSCRICIONAL, SPLICEOSSOMO INTERATIVO & CAUDA POLI-A ───
+    svgEl.setAttribute('viewBox', '0 0 820 340');
     const procLayer = [];
-    procLayer.push(`<rect x="12" y="188" width="796" height="118" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
-    procLayer.push(`<text x="26" y="204" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? "2. PROCESSAMENTO DO PRÉ-RNAm (CAP 5' · SPLICEOSSOMO GU–A–AG · LAÇO LARIAT · POLI-A)" : "2. TRANSCRITO PROCARIÓTICO CONTÍNUO & TERMINADOR RHO-INDEPENDENTE"}</text>`);
+    procLayer.push(`<rect x="12" y="188" width="796" height="144" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
+    procLayer.push(`<text x="26" y="205" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? "2. PROCESSAMENTO DO PRÉ-RNAm (CAP 5' · SPLICEOSSOMO GU–A–AG · LAÇO LARIAT · POLI-A)" : "2. TRANSCRITO PROCARIÓTICO CONTÍNUO & TERMINADOR RHO-INDEPENDENTE"}</text>`);
 
-    const trackY = 266;
+    const trackY = 294;
     if (animStep < 0.15) {
-      procLayer.push(`<text x="410" y="256" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Avance para abrir a bolha de transcrição e acompanhar a síntese e maturação do RNA</text>`);
+      procLayer.push(`<text x="410" y="274" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Avance para abrir a bolha de transcrição e acompanhar a síntese e maturação do RNA</text>`);
     } else if (isEuk) {
       const capT = smoothstep(ph.cap5 - 0.85, ph.cap5, animStep);
       const spliceDockT = smoothstep(ph.spliceInit - 0.85, ph.spliceInit, animStep);
       const lariatT = smoothstep(ph.spliceLariat - 0.85, ph.spliceLariat, animStep);
       const polyAT = smoothstep(ph.polyA - 0.85, ph.polyA, animStep);
-      const canTriggerSplice = animStep >= ph.cap5 && animStep < ph.spliceLariat - 0.05;
+      const canTriggerSplice = animStep >= ph.spliceInit - 0.35 && animStep < ph.spliceLariat - 0.05;
+      const segCount = Math.max(1, m.segments.length);
 
       let curX = 48;
       if (capT > 0.04) {
@@ -682,7 +689,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
           `<g class="dogma-svg-hit" data-tx-hit="cap5" tabindex="0" role="button" aria-label="Cap 5' 7-metilguanosina" opacity="${capT.toFixed(2)}">`,
           `<circle cx="${curX + 18}" cy="${capY.toFixed(1)}" r="17" fill="color-mix(in srgb, var(--enz-topo) 24%, var(--surface))" stroke="var(--enz-topo)" stroke-width="2"/>`,
           `<text x="${curX + 18}" y="${(capY - 2).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">m⁷G</text>`,
-          `<text x="${curX + 18}" y="${(capY + 8).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">Cap 5'</text>`,
+          `<text x="${curX + 18}" y="${(capY + 8).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">Cap 5'</text>`,
           `</g>`
         );
         curX += 44;
@@ -696,11 +703,15 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       const intronWCur = intronWFull * (1 - lariatT);
       let drawX = curX;
       m.segments.forEach((seg, segIdx) => {
+        const segWindow = (segIdx / segCount) * 0.72;
+        const synthOp = smoothstep(segWindow, Math.min(0.95, segWindow + 0.18), elongFrac);
+        if (synthOp <= 0.04 && segIdx > 0) return;
+        const segVisOp = Math.max(0.18, synthOp);
         if (seg.kind === 'exon') {
           const skipT = seg.skipped ? lariatT : 0;
           const wCur = exonW * (1 - skipT);
           const yLift = seg.skipped ? -38 * skipT : 0;
-          const op = seg.skipped ? Math.max(0, 1 - skipT * 1.15) : 1;
+          const op = (seg.skipped ? Math.max(0, 1 - skipT * 1.15) : 1) * segVisOp;
           if (op > 0.05) {
             procLayer.push(
               `<g opacity="${op.toFixed(2)}">`,
@@ -715,7 +726,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
           const midX = drawX + intronWCur * 0.5;
           if (lariatT < 0.92) {
             const archH = 10 + 36 * lariatT;
-            const iOp = 1 - smoothstep(0.65, 0.95, lariatT);
+            const iOp = (1 - smoothstep(0.65, 0.95, lariatT)) * segVisOp;
             const triggerAttr = canTriggerSplice ? ' data-tx-action="excise-lariat"' : '';
             procLayer.push(
               `<g class="dogma-svg-hit" data-tx-hit="spliceosome"${triggerAttr} tabindex="0" role="button" aria-label="${canTriggerSplice ? `Acionar Spliceossomo e excisar ${seg.label} (GU·A·AG)` : `Spliceossomo sobre ${seg.label}`}" opacity="${iOp.toFixed(2)}">`,
@@ -725,18 +736,18 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
               `<text x="${midX.toFixed(1)}" y="${(trackY - archH * 0.52 + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">A</text>`,
               `<text x="${(drawX + intronWCur - 16).toFixed(1)}" y="${(trackY - 7).toFixed(1)}" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">AG</text>`,
               spliceDockT > 0.08 ? `<ellipse cx="${midX.toFixed(1)}" cy="${(trackY - 22 - 12 * lariatT).toFixed(1)}" rx="44" ry="12" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6" opacity="${spliceDockT.toFixed(2)}"/>` : '',
-              spliceDockT > 0.08 ? `<text x="${midX.toFixed(1)}" y="${(trackY - 19 - 12 * lariatT).toFixed(1)}" text-anchor="middle" font-size="6.6" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)" opacity="${spliceDockT.toFixed(2)}">U1·U2·U4/5/6</text>` : '',
-              canTriggerSplice && segIdx === 1 ? `<rect x="${(midX - 42).toFixed(1)}" y="${(trackY - 46).toFixed(1)}" width="84" height="16" rx="8" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 35.5).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">Excisar Lariat</text>` : '',
+              spliceDockT > 0.08 ? `<text x="${midX.toFixed(1)}" y="${(trackY - 19 - 12 * lariatT).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)" opacity="${spliceDockT.toFixed(2)}">U1·U2·U4/5/6</text>` : '',
+              canTriggerSplice && segIdx === 1 ? `<rect x="${(midX - 44).toFixed(1)}" y="${(trackY - 56).toFixed(1)}" width="88" height="17" rx="8.5" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 45).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="#fff">Excisar Lariat</text>` : '',
               `</g>`
             );
           }
           if (lariatT > 0.35) {
             const larOp = smoothstep(0.35, 0.85, lariatT);
-            const ly = trackY - 22 - 18 * lariatT;
+            const ly = trackY - 26 - 16 * lariatT;
             procLayer.push(
               `<g class="dogma-svg-hit" data-tx-hit="lariat" tabindex="0" role="button" aria-label="Laço Lariat excisado" opacity="${larOp.toFixed(2)}">`,
               `<path d="M ${midX.toFixed(1)} ${(ly + 14).toFixed(1)} C ${(midX - 24).toFixed(1)} ${(ly - 16).toFixed(1)}, ${(midX + 24).toFixed(1)} ${(ly - 16).toFixed(1)}, ${(midX + 4).toFixed(1)} ${(ly + 12).toFixed(1)} L ${(midX + 16).toFixed(1)} ${(ly + 16).toFixed(1)}" fill="none" stroke="var(--base-u)" stroke-width="2.2" stroke-dasharray="3 2"/>`,
-              `<text x="${midX.toFixed(1)}" y="${(ly - 12).toFixed(1)}" text-anchor="middle" font-size="6.6" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${m.altSplice ? 'Lariat (Íntrons+Éxon 2)' : "Laço Lariat (2'-5')"}</text>`,
+              `<text x="${midX.toFixed(1)}" y="${(ly - 13).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${m.altSplice ? 'Lariat (Íntrons+Éxon 2)' : "Laço Lariat (2'-5')"}</text>`,
               `</g>`
             );
           }

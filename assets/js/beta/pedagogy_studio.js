@@ -9,7 +9,7 @@
  */
 
 import { STATIC_QUIZ_BANK } from './quiz_bank.js';
-import { getPref, setPref, loadMastery, loadFlashcardsSrs } from './store.js';
+import { getPref, setPref, saveMastery, loadMastery, loadFlashcardsSrs, getJsonPrefArray } from './store.js';
 import { hydrateIcons } from './icons.js';
 import {
   formatMoodleGift,
@@ -23,48 +23,21 @@ import {
   computeStudentProgressSummary
 } from './pedagogy_engines.js';
 
+import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
+export { bindTtsButton };
+
 const $ = (id) => document.getElementById(id);
 
-function safeJsonParse(raw, fallback) {
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-export function bindTtsButton(btn, getTextFn, defaultHtml = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir') {
-  if (!btn || btn.dataset.ttsBound === '1') return;
-  btn.dataset.ttsBound = '1';
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    btn.hidden = true;
-    return;
-  }
-  const resetBtn = () => {
-    btn.setAttribute('aria-pressed', 'false');
-    btn.innerHTML = defaultHtml;
-    hydrateIcons(btn);
-  };
-  btn.addEventListener('click', () => {
-    if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-      resetBtn();
-      return;
-    }
-    const text = String(getTextFn?.() || '').trim();
-    if (!text) return;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'pt-BR';
-    u.rate = 1.02;
-    u.onend = resetBtn;
-    u.onerror = resetBtn;
-    btn.setAttribute('aria-pressed', 'true');
-    btn.innerHTML = '<i class="fas fa-stop" aria-hidden="true"></i> Parar';
-    hydrateIcons(btn);
-    window.speechSynthesis.speak(u);
-  });
-}
+const AXIS_LABELS_PT = {
+  molecular: 'Genética Molecular',
+  crispr: 'CRISPR & Biotecnologia',
+  mendel: 'Genética Mendeliana',
+  pedigree: 'Heredogramas',
+  popgen: 'Genética Populacional',
+  karyotype: 'Cariótipo & Citogenética',
+  regulation: 'Regulação, Reparo & NMD',
+  clinical: 'Genômica Clínica & VCF'
+};
 
 export function initPedagogyHub({
   setMode,
@@ -77,6 +50,8 @@ export function initPedagogyHub({
 } = {}) {
   // 1. Abas do Hub de Avaliação (Core default visível)
   const switchEvalTab = (tab) => {
+    cancelAllTts();
+    if (tab !== 'enem') stopMockTimer();
     document.querySelectorAll('#eval-hub-tabs [data-eval-tab]').forEach((b) => {
       const active = b.dataset.evalTab === tab;
       b.classList.toggle('active', active);
@@ -92,7 +67,13 @@ export function initPedagogyHub({
     btn.addEventListener('click', () => switchEvalTab(btn.dataset.evalTab));
   });
 
-  // 2. TTS no Quiz
+  const openSubTabIfNeeded = (subTab) => {
+    if (!subTab) return;
+    const btn = document.querySelector(`[data-reg-tab="${subTab}"], [data-clin-tab="${subTab}"], [data-res-tab="${subTab}"]`);
+    btn?.click();
+  };
+
+  // 2. TTS no Quiz, ENEM e Casos Clínicos
   bindTtsButton($('beta-quiz-tts-btn'), () => {
     const item = getCurrentQuizItem?.();
     if (!item) return '';
@@ -100,13 +81,24 @@ export function initPedagogyHub({
     return `${item.q}. ${optsTxt}`;
   }, '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir');
 
-  // 3. Exportação LMS (Moodle GIFT + Google Forms CSV)
+  // 3. Exportação LMS (Moodle GIFT + Google Forms CSV c/ estratificação mista)
   const gatherLmsQuestions = () => {
     const axis = $('docente-axis')?.value || 'mixed';
     const count = Math.max(1, Math.min(10, Number($('docente-count')?.value) || 4));
-    const mcMatches = STATIC_QUIZ_BANK.filter(q => axis === 'mixed' || q.cat === axis).slice(0, count);
-    if (mcMatches.length) return mcMatches;
-    return getDocenteItems?.() || [];
+    if (axis !== 'mixed') {
+      const mcMatches = STATIC_QUIZ_BANK.filter(q => q.cat === axis).slice(0, count);
+      return mcMatches.length ? mcMatches : (getDocenteItems?.() || []);
+    }
+    const cats = [...new Set(STATIC_QUIZ_BANK.map(q => q.cat))];
+    const picked = [];
+    for (let round = 0; picked.length < count && round < 10; round++) {
+      cats.forEach((c) => {
+        if (picked.length >= count) return;
+        const pool = STATIC_QUIZ_BANK.filter(q => q.cat === c);
+        if (pool[round]) picked.push(pool[round]);
+      });
+    }
+    return picked.length ? picked : (getDocenteItems?.() || []);
   };
   $('docente-export-gift')?.addEventListener('click', () => {
     const qs = gatherLmsQuestions();
@@ -121,13 +113,14 @@ export function initPedagogyHub({
     showToast?.(`Exportado Google Forms CSV (${qs.length} questões).`);
   });
 
-  // 4. Simulado ENEM Cronometrado
+  // 4. Simulado ENEM Cronometrado (Padrão / +50% AEE / Sem Cronômetro + Revisão + Erros/Maestria)
   let mockExam = null;
   let mockIdx = 0;
   let mockAnswers = {};
   let mockTimerId = 0;
-  let mockStartedAt = 0;
-  let mockRemainingSec = 0;
+  let mockStartedPerf = 0;
+  let mockEndPerf = 0;
+  let mockUntimed = false;
 
   const formatMmSs = (sec) => {
     const s = Math.max(0, Math.round(sec));
@@ -136,20 +129,28 @@ export function initPedagogyHub({
     return `${mm}:${ss}`;
   };
 
-  const stopMockTimer = () => {
+  function stopMockTimer() {
     if (mockTimerId) {
       clearInterval(mockTimerId);
       mockTimerId = 0;
     }
-  };
+  }
+  window.addEventListener('pagehide', stopMockTimer);
 
-  const finishMockExam = () => {
+  bindTtsButton($('enem-tts-btn'), () => {
+    const q = mockExam?.questions?.[mockIdx];
+    if (!q) return '';
+    return `${q.q}. ${q.opts.map((o, i) => `Alternativa ${i + 1}: ${o}`).join('. ')}`;
+  }, '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir');
+
+  const finishMockExam = async () => {
     if (!mockExam) return;
     stopMockTimer();
-    const elapsedSec = Math.max(1, Math.round((Date.now() - mockStartedAt) / 1000));
+    cancelAllTts();
+    const elapsedSec = Math.max(1, Math.round((performance.now() - mockStartedPerf) / 1000));
     const result = gradeEnemMockExam(mockExam, mockAnswers, elapsedSec);
 
-    const history = safeJsonParse(getPref('proteinSynthesis.mockHistory', '[]'), []);
+    const history = getJsonPrefArray('proteinSynthesis.mockHistory', []);
     history.unshift({
       date: new Date().toLocaleDateString('pt-BR'),
       score: result.score,
@@ -159,6 +160,40 @@ export function initPedagogyHub({
     });
     if (history.length > 10) history.pop();
     setPref('proteinSynthesis.mockHistory', JSON.stringify(history));
+
+    // Persiste erros no Caderno de Erros & atualiza Maestria por eixo
+    try {
+      const mistakes = getJsonPrefArray('proteinSynthesis.quizMistakes', []);
+      const mastery = (await loadMastery()) || {};
+      const axisStats = mastery.axisStats && typeof mastery.axisStats === 'object' ? { ...mastery.axisStats } : {};
+      mockExam.questions.forEach((q, idx) => {
+        axisStats[q.cat] = axisStats[q.cat] || { ok: 0, tot: 0 };
+        axisStats[q.cat].tot++;
+        const ok = mockAnswers[idx] !== undefined && Number(mockAnswers[idx]) === q.ans;
+        if (ok) {
+          axisStats[q.cat].ok++;
+        } else if (!mistakes.some(m => m.q === q.q)) {
+          mistakes.push({
+            cat: q.cat,
+            diff: q.diff,
+            q: q.q,
+            correct: q.opts[q.ans],
+            distractors: q.opts.filter((_o, i2) => i2 !== q.ans),
+            hint: '',
+            exp: q.exp || ''
+          });
+          if (mistakes.length > 30) mistakes.shift();
+        }
+      });
+      setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakes));
+      await saveMastery({
+        bestScore: Math.max(Number(mastery.bestScore) || 0, result.score),
+        axisStats,
+        atlasSolved: Array.isArray(mastery.atlasSolved) ? mastery.atlasSolved : []
+      });
+    } catch {
+      // Falha não-crítica de persistência local
+    }
 
     if ($('enem-stage')) $('enem-stage').hidden = true;
     const resBox = $('enem-result-box');
@@ -176,10 +211,25 @@ export function initPedagogyHub({
         const axPct = st.tot ? Math.round((st.ok / st.tot) * 100) : 0;
         const row = document.createElement('div');
         row.className = 'progress-axis-row mono';
-        row.textContent = `${ax}: ${st.ok}/${st.tot} (${axPct}%)`;
+        row.textContent = `${AXIS_LABELS_PT[ax] || ax}: ${st.ok}/${st.tot} (${axPct}%)`;
         breakdown.appendChild(row);
       });
-      resBox.append(h3, meta, breakdown);
+
+      const reviewWrap = document.createElement('details');
+      reviewWrap.className = 'lab-formulas-box u-mt-10';
+      const sumEl = document.createElement('summary');
+      sumEl.textContent = `Revisão comentada (${result.total} questões)`;
+      reviewWrap.appendChild(sumEl);
+      mockExam.questions.forEach((q, idx) => {
+        const picked = mockAnswers[idx];
+        const ok = picked !== undefined && Number(picked) === q.ans;
+        const card = document.createElement('div');
+        card.className = 'mendel-summary u-mt-8';
+        card.textContent = `${ok ? '✓' : '✗'} Q${q.num}: ${q.q}\nSua resposta: ${picked !== undefined ? q.opts[picked] : 'Em branco'} | Gabarito: ${q.opts[q.ans]}${q.exp ? `\nComentário: ${q.exp}` : ''}`;
+        reviewWrap.appendChild(card);
+      });
+
+      resBox.append(h3, meta, breakdown, reviewWrap);
     }
   };
 
@@ -206,7 +256,7 @@ export function initPedagogyHub({
       });
     }
 
-    if ($('enem-q-meta')) $('enem-q-meta').textContent = `Questão ${q.num}/${mockExam.total} · ${q.cat} (${q.diff})`;
+    if ($('enem-q-meta')) $('enem-q-meta').textContent = `Questão ${q.num}/${mockExam.total} · ${AXIS_LABELS_PT[q.cat] || q.cat} (${q.diff})`;
     if ($('enem-q-prompt')) $('enem-q-prompt').textContent = q.q;
 
     const optsHost = $('enem-q-options');
@@ -233,22 +283,30 @@ export function initPedagogyHub({
   $('enem-start-btn')?.addEventListener('click', () => {
     stopMockTimer();
     const count = Number($('enem-count-select')?.value || 10);
+    const timerMode = $('enem-timer-mode')?.value || 'standard';
     mockExam = buildEnemMockExam(STATIC_QUIZ_BANK, { count, seedOffset: Date.now() % STATIC_QUIZ_BANK.length });
     mockIdx = 0;
     mockAnswers = {};
-    mockStartedAt = Date.now();
-    mockRemainingSec = mockExam.durationSec;
+    mockStartedPerf = performance.now();
+    mockUntimed = timerMode === 'untimed';
+    const mult = timerMode === 'aee' ? 1.5 : 1.0;
+    const totalSec = Math.round(mockExam.durationSec * mult);
+    mockEndPerf = mockStartedPerf + totalSec * 1000;
 
-    if ($('enem-timer-badge')) $('enem-timer-badge').textContent = formatMmSs(mockRemainingSec);
+    if ($('enem-timer-badge')) {
+      $('enem-timer-badge').textContent = mockUntimed ? 'Livre (Sem Tempo)' : formatMmSs(totalSec);
+    }
     if ($('enem-result-box')) $('enem-result-box').hidden = true;
     if ($('enem-stage')) $('enem-stage').hidden = false;
     renderMockQuestion();
 
-    mockTimerId = setInterval(() => {
-      mockRemainingSec--;
-      if ($('enem-timer-badge')) $('enem-timer-badge').textContent = formatMmSs(mockRemainingSec);
-      if (mockRemainingSec <= 0) finishMockExam();
-    }, 1000);
+    if (!mockUntimed) {
+      mockTimerId = setInterval(() => {
+        const rem = Math.max(0, Math.ceil((mockEndPerf - performance.now()) / 1000));
+        if ($('enem-timer-badge')) $('enem-timer-badge').textContent = formatMmSs(rem);
+        if (rem <= 0) finishMockExam();
+      }, 500);
+    }
   });
   $('enem-prev-btn')?.addEventListener('click', () => {
     if (mockIdx > 0) { mockIdx--; renderMockQuestion(); }
@@ -258,12 +316,24 @@ export function initPedagogyHub({
   });
   $('enem-finish-btn')?.addEventListener('click', finishMockExam);
 
-  // 5. Casos Clínicos Multi-Etapa
+  // 5. Casos Clínicos Multi-Etapa (Embaralhamento + Progressão Sequencial + Domínio >=2/3)
   let activeCaseId = 'case_hbs';
   let activeCaseStep = 0;
+  const caseProgress = {};
+  const caseOptOrders = {};
+
+  bindTtsButton($('case-tts-btn'), () => {
+    const c = CLINICAL_CASE_TRAILS[activeCaseId];
+    const st = c?.steps?.[activeCaseStep];
+    if (!st) return '';
+    const order = caseOptOrders[`${activeCaseId}:${activeCaseStep}`] || st.opts.map((_, idx) => idx);
+    return `${c.summary} ${st.prompt}. ${order.map((oi, k) => `Alternativa ${k + 1}: ${st.opts[oi]}`).join('. ')}`;
+  }, '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir');
+
   const renderClinicalCase = () => {
     activeCaseId = $('case-select')?.value || 'case_hbs';
     const c = CLINICAL_CASE_TRAILS[activeCaseId] || CLINICAL_CASE_TRAILS.case_hbs;
+    const cProg = (caseProgress[c.id] = caseProgress[c.id] || { unlocked: 0, scores: {} });
     const st = c.steps[activeCaseStep] || c.steps[0];
     if ($('case-summary-text')) $('case-summary-text').textContent = c.summary;
 
@@ -275,7 +345,9 @@ export function initPedagogyHub({
         pill.type = 'button';
         pill.className = 'beta-btn-mini';
         if (idx === activeCaseStep) pill.classList.add('active');
-        pill.textContent = `Etapa ${idx + 1}`;
+        pill.disabled = idx > cProg.unlocked;
+        const doneState = cProg.scores[idx];
+        pill.textContent = doneState === true ? `✓ Etapa ${idx + 1}` : (doneState === false ? `✗ Etapa ${idx + 1}` : `Etapa ${idx + 1}`);
         pill.addEventListener('click', () => {
           activeCaseStep = idx;
           renderClinicalCase();
@@ -294,29 +366,60 @@ export function initPedagogyHub({
       $('case-next-step-btn').hidden = activeCaseStep >= c.steps.length - 1;
     }
 
+    const orderKey = `${c.id}:${activeCaseStep}`;
+    if (!caseOptOrders[orderKey]) {
+      const idxs = st.opts.map((_, idx) => idx);
+      for (let i = idxs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [idxs[i], idxs[j]] = [idxs[j], idxs[i]];
+      }
+      caseOptOrders[orderKey] = idxs;
+    }
+    const order = caseOptOrders[orderKey];
+
     const optsHost = $('case-step-options');
     if (optsHost) {
       optsHost.textContent = '';
-      st.opts.forEach((opt, i) => {
+      order.forEach((origIdx) => {
+        const opt = st.opts[origIdx];
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'eval-opt-btn';
         btn.textContent = opt;
         btn.addEventListener('click', () => {
-          const ev = evaluateClinicalCaseStep(c.id, activeCaseStep, i);
-          optsHost.querySelectorAll('.eval-opt-btn').forEach(b => { b.disabled = true; b.classList.remove('is-right', 'is-wrong'); });
+          const ev = evaluateClinicalCaseStep(c.id, activeCaseStep, origIdx);
+          const allBtns = [...optsHost.querySelectorAll('.eval-opt-btn')];
+          allBtns.forEach(b => { b.disabled = true; b.classList.remove('is-right', 'is-wrong'); });
           btn.classList.add(ev.ok ? 'is-right' : 'is-wrong');
-          if (!ev.ok) optsHost.querySelectorAll('.eval-opt-btn')[ev.correctIndex]?.classList.add('is-right');
+          btn.textContent = `${ev.ok ? '✓' : '✗'} ${opt}`;
+          if (!ev.ok) {
+            const dispRight = order.indexOf(ev.correctIndex);
+            if (dispRight >= 0 && allBtns[dispRight]) {
+              allBtns[dispRight].classList.add('is-right');
+              allBtns[dispRight].textContent = `✓ ${ev.correctText}`;
+            }
+          }
+
+          cProg.scores[activeCaseStep] = ev.ok;
+          cProg.unlocked = Math.min(c.steps.length - 1, Math.max(cProg.unlocked, activeCaseStep + 1));
+          const pills = stepper?.querySelectorAll('button');
+          if (pills && pills[activeCaseStep + 1]) pills[activeCaseStep + 1].disabled = false;
+
           const fb = $('case-step-feedback');
+          const answeredCount = Object.keys(cProg.scores).length;
+          const okCount = Object.values(cProg.scores).filter(Boolean).length;
+          const masteryMsg = answeredCount === c.steps.length
+            ? (okCount >= 2 ? `\n✓ Caso consolidado (${okCount}/${c.steps.length} acertos).` : `\nReprovado para domínio (${okCount}/${c.steps.length} — mínimo 2/3 para concluir).`)
+            : '';
           if (fb) {
             fb.hidden = false;
-            fb.textContent = `${ev.ok ? 'Conduta correta!' : `Gabarito: ${ev.correctText}.`} — ${ev.rationale}`;
+            fb.textContent = `${ev.ok ? '✓ Conduta correta!' : `✗ Gabarito: ${ev.correctText}.`} — ${ev.rationale}${masteryMsg}`;
           }
-          if (ev.ok && activeCaseStep === c.steps.length - 1) {
-            const done = new Set(safeJsonParse(getPref('proteinSynthesis.casesCompleted', '[]'), []));
+          if (answeredCount === c.steps.length && okCount >= 2) {
+            const done = new Set(getJsonPrefArray('proteinSynthesis.casesCompleted', []));
             done.add(c.id);
             setPref('proteinSynthesis.casesCompleted', JSON.stringify([...done]));
-            showToast?.(`Caso concluído: ${c.title}!`);
+            showToast?.(`Caso concluído (${okCount}/3): ${c.title}!`);
           }
         });
         optsHost.appendChild(btn);
@@ -339,10 +442,11 @@ export function initPedagogyHub({
     if (!c?.jump) return;
     setMode?.(c.jump.mode);
     if (c.jump.lab) openLab?.(c.jump.lab);
+    if (c.jump.subTab) setTimeout(() => openSubTabIfNeeded(c.jump.subTab), 60);
   });
   renderClinicalCase();
 
-  // 6. Roteiros de Aula BNCC (50 min)
+  // 6. Roteiros de Aula BNCC / DCN (50 min com etapas clicáveis)
   const renderBnccPlan = () => {
     const id = $('bncc-plan-select')?.value || 'dogma_hbs';
     const plan = BNCC_LESSON_PLANS[id] || BNCC_LESSON_PLANS.dogma_hbs;
@@ -361,6 +465,19 @@ export function initPedagogyHub({
         act.className = 'u-mt-6 u-mb-0';
         act.textContent = step.action;
         card.append(tm, act);
+        if (step.nav) {
+          const goBtn = document.createElement('button');
+          goBtn.type = 'button';
+          goBtn.className = 'beta-btn-mini u-mt-6';
+          goBtn.textContent = 'Abrir etapa →';
+          goBtn.addEventListener('click', () => {
+            setMode?.(step.nav.mode);
+            if (step.nav.lab) openLab?.(step.nav.lab);
+            if (step.nav.ch && step.nav.mode === 'atlas') selectAtlasChapter?.(step.nav.ch);
+            if (step.nav.subTab) setTimeout(() => openSubTabIfNeeded(step.nav.subTab), 60);
+          });
+          card.appendChild(goBtn);
+        }
         tl.appendChild(card);
       });
     }
@@ -385,13 +502,16 @@ export function initPedagogyHub({
   // 7. Painel "Meu Progresso"
   const renderProgressDashboard = async () => {
     const [mastery, srsMap] = await Promise.all([loadMastery(), loadFlashcardsSrs()]);
-    const mistakes = safeJsonParse(getPref('proteinSynthesis.quizMistakes', '[]'), []);
-    const missionsArr = safeJsonParse(getPref('proteinSynthesis.missionsDone', '[]'), []);
-    const casesCompleted = safeJsonParse(getPref('proteinSynthesis.casesCompleted', '[]'), []);
-    const mockHistory = safeJsonParse(getPref('proteinSynthesis.mockHistory', '[]'), []);
+    const mistakes = getJsonPrefArray('proteinSynthesis.quizMistakes', []);
+    const missionsArr = getJsonPrefArray('proteinSynthesis.missionsDone', []);
+    const casesCompleted = getJsonPrefArray('proteinSynthesis.casesCompleted', []);
+    const mockHistory = getJsonPrefArray('proteinSynthesis.mockHistory', []);
+
+    const extraAtlasSolved = getJsonPrefArray('proteinSynthesis.atlasQuizDone', []);
 
     const sum = computeStudentProgressSummary({
       mastery,
+      extraAtlasSolved,
       mistakes,
       missionsDone: Array.isArray(missionsArr) ? missionsArr.length : 0,
       totalMissions: 4,
@@ -435,7 +555,7 @@ export function initPedagogyHub({
           const row = document.createElement('div');
           row.className = 'hw-bar-row mono';
           const lbl = document.createElement('span');
-          lbl.textContent = ax.axis;
+          lbl.textContent = AXIS_LABELS_PT[ax.axis] || ax.axis;
           const track = document.createElement('div');
           track.className = 'hw-bar-track';
           const fill = document.createElement('div');
@@ -459,6 +579,7 @@ export function initPedagogyHub({
 
   return {
     switchEvalTab,
-    renderProgressDashboard
+    renderProgressDashboard,
+    stopMockTimer
   };
 }

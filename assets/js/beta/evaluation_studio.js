@@ -5,7 +5,7 @@
  */
 
 import { analyzeLocal, generateRandomCodingDna } from './bio.js';
-import { getPref, setPref, saveMastery, loadMastery } from './store.js';
+import { getPref, setPref, saveMastery, loadMastery, getJsonPrefArray } from './store.js';
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS } from './labs_extra.js';
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint } from './quiz_bank.js';
 import { ATLAS_CHAPTER_META } from './atlas_extras.js';
@@ -15,15 +15,6 @@ import { hydrateIcons } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 
-function safeJsonParse(raw, fallback) {
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
 const CAT_LABELS = {
   enem: 'Estilo ENEM',
   molecular: 'Genética Molecular',
@@ -31,13 +22,17 @@ const CAT_LABELS = {
   mendel: 'Genética Mendeliana',
   pedigree: 'Heredogramas',
   popgen: 'Genética Populacional',
-  karyotype: 'Cariótipo'
+  karyotype: 'Cariótipo',
+  regulation: 'Regulação, Reparo & NMD',
+  clinical: 'Genômica Clínica & VCF'
 };
 const DIFF_LABELS = { facil: 'Fácil', medio: 'Média', dificil: 'Difícil', em: 'Fácil + Média' };
 
 export function resolveAtlasChapterForQuestion(item = {}) {
   const txt = `${item.q || ''} ${item.exp || ''}`;
   const cat = String(item.cat || '').toLowerCase();
+  if (cat === 'regulation' || /\b(operon|lacI|trpL|atenuação|PARP1?|BRCA|letalidade sintética|imprinting|Angelman|Prader-Willi|XIST|NMD|EJC|50–55)\b/i.test(txt)) return 'regulation';
+  if (cat === 'clinical' || /\b(CPIC|CYP2D6|SLCO1B1|DPYD|VCF|VAF|SOR|SantaLucia|Pfaffl|ACMG|Huntington|FMR1|Sherman|DMPK|FXN|trincas)\b/i.test(txt)) return 'clinical';
   if (cat === 'crispr') return 'crispr';
   if (cat === 'mendel') return 'mendel';
   if (cat === 'popgen') return 'popgen';
@@ -63,7 +58,7 @@ let cachedDocenteBank = null;
 function buildDocenteQuestions(count, axis, avoidTexts = null) {
   const pickRand = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const axisCycle = axis === 'mixed'
-    ? ['molecular', 'mendel', 'popgen', 'pedigree', 'karyotype', 'crispr']
+    ? ['molecular', 'mendel', 'popgen', 'pedigree', 'karyotype', 'crispr', 'regulation', 'clinical']
     : [axis];
 
   const items = [];
@@ -123,6 +118,29 @@ function buildDocenteQuestions(count, axis, avoidTexts = null) {
             ? 'SpCas9: PAM 5\'-NGG-3\', DSB cego (-3 pb); LbCas12a: PAM 5\'-TTTV-3\', corte escalonado 5\'-overhang. NHEJ → knockout (indels); HDR → edição precisa c/ molde.'
             : 'Seed (8–10 nt proximais ao PAM) controla especificidade do R-loop; mutar silenciosamente o PAM no molde HDR impede nova clivagem pela Cas9 sem alterar o aminoácido.'
         };
+      } else if (kind === 'regulation' || kind === 'clinical') {
+        const regBank = [
+          {
+            text: '[DCN/BNCC · Operon lac] Em E. coli crescendo com glicose baixa + lactose presente em cepa merodiploide F\' Oᶜ lacZ⁻ / O⁺ lacZ⁺, explique a expressão esperada de lacZ⁺ sem lactose.',
+            keyText: 'Operador Oᶜ atua apenas em cis sobre lacZ⁻; em trans, LacI⁺ reprime O⁺ lacZ⁺ na ausência de lactose → β-galactosidase (~0%, reprimida).'
+          },
+          {
+            text: '[DCN · NMD & Epigenética] Explique como a regra dos 50–55 nt à montante da última junção éxon-éxon determina se uma variante nonsense sofre degradação (haploinsuficiência) ou produz peptídeo truncado.',
+            keyText: 'PTCs ≥50–55 nt à montante da última junção mantêm a EJC (−24 nt) recrutando UPF1/SMG6 (NMD); PTCs <50 nt ou no último éxon deslocam EJC e escapam.'
+          }
+        ];
+        const clinBank = [
+          {
+            text: '[DCN Genômica · Farmacogenética CPIC] Diferencie a conduta clínica esperada para Codeína em paciente CYP2D6 *4/*4 (PM) versus CYP2D6 *1/*1×N (UM).',
+            keyText: 'Codeína é pró-fármaco: *4/*4 (AS 0) gera falha analgésica por falta de conversão em morfina; *1/*1×N (AS ≥3) gera intoxicação opioide grave — ambos evitam codeína.'
+          },
+          {
+            text: '[DCN Bioinformática · NGS/VCF] Ao revisar uma chamada VCF em tumor sólido (DP=180×, VAF=52%, SOR=0.9), por que não se deve assumir origem germinativa sem amostra normal pareada?',
+            keyText: 'Alta pureza tumoral + perda de heterozigosidade (LOH) do alelo selvagem elevam VAF somática para 50–85%; pareamento germinativo normal é padrão-ouro.'
+          }
+        ];
+        const pick = pickRand(kind === 'regulation' ? regBank : clinBank);
+        candidate = { kind, text: pick.text, keyText: pick.keyText };
       } else {
         const dna = generateRandomCodingDna(5);
         const sol = analyzeLocal(dna);
@@ -375,7 +393,7 @@ export function initEvaluationStudio({
     }
   });
 
-  let mistakesQueue = safeJsonParse(getPref('proteinSynthesis.quizMistakes', '[]'), []);
+  let mistakesQueue = getJsonPrefArray('proteinSynthesis.quizMistakes', []);
   let reviewMistakesMode = false;
   let currentQuizItem = null;
 
@@ -546,8 +564,13 @@ export function initEvaluationStudio({
           if (quizStreak >= 2) stBadge.classList.add('is-pop');
         }
         btn.classList.add(ok ? 'is-right' : 'is-wrong');
+        btn.textContent = `${ok ? '✓' : '✗'} ${opt}`;
         if (!ok) {
-          optsHost.querySelectorAll('.eval-opt-btn')[item.ans]?.classList.add('is-right');
+          const rightBtn = optsHost.querySelectorAll('.eval-opt-btn')[item.ans];
+          if (rightBtn) {
+            rightBtn.classList.add('is-right');
+            rightBtn.textContent = `✓ ${item.opts[item.ans]}`;
+          }
         }
         if ($('quiz-score-badge')) $('quiz-score-badge').textContent = `Acertos: ${quizScore} / ${quizTotal}`;
         updateMasteryBadge();
@@ -559,8 +582,8 @@ export function initEvaluationStudio({
           const expSuffix = item.exp ? ` — ${item.exp}` : '';
           const overSuffix = mode === 'survival' && quizLives <= 0 ? ' Vidas esgotadas — altere o modo ou clique em Próxima Questão para reiniciar.' : '';
           fbBox.textContent = ok
-            ? `Resposta correta!${expSuffix}`
-            : `Incorreto. Gabarito: ${item.opts[item.ans]}.${expSuffix}${overSuffix}`;
+            ? `✓ Resposta correta!${expSuffix}`
+            : `✗ Incorreto. Gabarito: ${item.opts[item.ans]}.${expSuffix}${overSuffix}`;
           if (!ok) {
             const targetCh = resolveAtlasChapterForQuestion(item);
             if (targetCh && ATLAS_CHAPTER_META[targetCh]) {
