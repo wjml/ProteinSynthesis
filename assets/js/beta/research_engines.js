@@ -266,11 +266,24 @@ export function analyzeThreePointEightClasses(counts = {}) {
   const midIdx = diffCount(pG, dMatch)[0] ?? 1;
   const locusNames = ['A', 'B', 'C'];
   const midGene = locusNames[midIdx];
-  const flankers = locusNames.filter((_, idx) => idx !== midIdx);
+  const flankIndices = [0, 1, 2].filter(idx => idx !== midIdx);
+  const flankers = flankIndices.map(idx => locusNames[idx]);
   const order = `${flankers[0]} — ${midGene} — ${flankers[1]}`;
 
-  const rec1 = sco1.sum + dco.sum;
-  const rec2 = sco2.sum + dco.sum;
+  // Associa cada par SCO ao intervalo exato da ordem (flankers[0]—midGene vs midGene—flankers[1])
+  const pairMatchesFlanker = (pair, flankIdx) => [pair.a.g, pair.b.g].some((g) => {
+    const diffs = diffCount(pG, g);
+    return diffs.length === 1 && diffs[0] === flankIdx;
+  });
+  let scoLeft = sco1;
+  let scoRight = sco2;
+  if (pairMatchesFlanker(sco2, flankIndices[0]) && !pairMatchesFlanker(sco1, flankIndices[0])) {
+    scoLeft = sco2;
+    scoRight = sco1;
+  }
+
+  const rec1 = scoLeft.sum + dco.sum;
+  const rec2 = scoRight.sum + dco.sum;
   const r1 = rec1 / total;
   const r2 = rec2 / total;
   const expectedDco = r1 * r2 * total;

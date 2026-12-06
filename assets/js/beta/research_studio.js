@@ -127,18 +127,21 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het')
 
     for (let s = 0; s < samples; s++) {
       const x = padL + (s / (samples - 1)) * (W - padL * 2);
-      const g = Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
       if (zygosity === 'wt' && b1) {
+        const g = Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
         channels[b1][s] += g * 1.0;
       } else if (zygosity === 'mut' && b2) {
+        const g = Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
         channels[b2][s] += g * 1.0;
-      } else {
-        if (isDiff) {
-          channels[b1][s] += g * 0.54;
-          channels[b2][s] += g * 0.54;
-        } else if (b1) {
-          channels[b1][s] += g * 1.0;
-        }
+      } else if (isDiff) {
+        // Deslocamento sutil de fase (±0.95 px) + assimetria realista (0.58 vs 0.48) para revelar ambos os picos no heterozigoto
+        const g1 = Math.exp(-0.5 * ((x - (cx - 0.95)) / sigma) ** 2);
+        const g2 = Math.exp(-0.5 * ((x - (cx + 0.95)) / sigma) ** 2);
+        if (b1) channels[b1][s] += g1 * 0.58;
+        if (b2) channels[b2][s] += g2 * 0.48;
+      } else if (b1) {
+        const g = Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
+        channels[b1][s] += g * 1.0;
       }
     }
 
@@ -158,7 +161,7 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het')
     }
   }
 
-  // Linha de base e curvas dos 4 fluoróforos
+  // Linha de base e curvas dos 4 fluoróforos (fill suave + traço nítido)
   svg.appendChild(elSvg('line', { x1: padL, x2: W - padL, y1: baseY, y2: baseY, stroke: 'var(--border)', 'stroke-width': 1 }));
   ['A', 'T', 'C', 'G'].forEach((b) => {
     const arr = channels[b];
@@ -168,6 +171,10 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het')
       const y = baseY - Math.min(1.05, arr[s]) * peakH;
       pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
+    const firstX = padL.toFixed(1);
+    const lastX = (W - padL).toFixed(1);
+    const areaD = `M ${firstX},${baseY} L ${pts.join(' L ')} L ${lastX},${baseY} Z`;
+    svg.appendChild(elSvg('path', { d: areaD, fill: clrMap[b], 'fill-opacity': '0.12', stroke: 'none' }));
     svg.appendChild(elSvg('polyline', { fill: 'none', stroke: clrMap[b], 'stroke-width': 1.85, points: pts.join(' ') }));
   });
 

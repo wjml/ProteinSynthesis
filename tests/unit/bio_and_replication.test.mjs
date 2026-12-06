@@ -405,3 +405,38 @@ test('Rodada F: Código Mitocondrial (NCBI #2), QR Code SVG, Pairwise DNA/Prot, 
   assert.equal(ldMax.dPrime, 1);
   assert.equal(ldMax.r2, 1);
 });
+
+test('Rodada G (P0): 3-Pontos sco1/sco2 sem inversão, ENEM Difícil, Quiz STOP real e chaves de Cariótipo', async () => {
+  const eng = await import('../../assets/js/beta/research_engines.js');
+  const qb = await import('../../assets/js/beta/quiz_bank.js');
+  const le = await import('../../assets/js/beta/labs_extra.js');
+
+  // P0-4: Intervalo 1 (A-B) = 8% < Intervalo 2 (B-C) = 20% -> d1Cm deve ser ~8 e d2Cm ~20 (não invertido!)
+  const tp = eng.analyzeThreePointEightClasses({
+    ABC: 360, abc: 360,     // parental (720)
+    aBC: 35, Abc: 35,       // sco recombinando A (70) -> intervalo A-B
+    ABc: 95, abC: 95,       // sco recombinando C (190) -> intervalo B-C
+    AbC: 10, aBc: 10        // dco recombinando B (20) -> B central -> ordem A - B - C
+  });
+  assert.equal(tp.order, 'A — B — C');
+  assert.equal(tp.d1Cm, 9);   // (70 + 20) / 1000 = 9.0 cM
+  assert.equal(tp.d2Cm, 21);  // (190 + 20) / 1000 = 21.0 cM
+  assert.ok(tp.d1Cm < tp.d2Cm);
+
+  // P0-3: ENEM + Difícil existe no STATIC_QUIZ_BANK
+  const enemDificil = qb.STATIC_QUIZ_BANK.filter(q => q.enem && q.diff === 'dificil');
+  assert.ok(enemDificil.length >= 3);
+
+  // P0-5: Nenhuma mutação com códon de parada prematuro rotulada como Missense
+  for (let i = 0; i < 30; i++) {
+    const item = qb.buildDynamicQuizItem('molecular', 'dificil');
+    if (item && item.opts && item.opts[item.ans]) {
+      assert.ok(!(item.exp.includes('parada prematura') && item.opts[item.ans].includes('Missense')));
+    }
+  }
+
+  // P0-2: Todos os IDs sorteados pelo Gerador Docente existem em KARYOTYPE_CONDITIONS
+  ['down', 'edwards', 'patau', 'turner', 'klinefelter', 'criduchat', 'philadelphia', 'robertsonian'].forEach((k) => {
+    assert.ok(Boolean(le.KARYOTYPE_CONDITIONS[k]), `Falta KARYOTYPE_CONDITIONS.${k}`);
+  });
+});

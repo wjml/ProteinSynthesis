@@ -205,7 +205,12 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       eukTelomereBtn.classList.toggle('active', isTel);
       eukTelomereBtn.setAttribute('aria-pressed', String(isTel));
     }
-    if (kickerEl) kickerEl.textContent = o.kicker;
+    const isBasic = document.body?.getAttribute('data-layer') === 'basic';
+    if (kickerEl) {
+      kickerEl.textContent = isBasic
+        ? 'Replicação Semiconservativa · Abertura da dupla-hélice e cópia das duas fitas'
+        : o.kicker;
+    }
     if (legHelEl) legHelEl.textContent = `${o.hel} + ${o.primase}`;
     if (legTopoEl) legTopoEl.textContent = `Torção+ · ${o.topoFull}`;
     if (legSsbEl) legSsbEl.textContent = o.ssbLeg;
@@ -1925,6 +1930,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     repl.dna = dna;
     repl.wildDna = getWildDna?.() || '';
     repl.comp = dna.split('').map(b => COMP_DNA[b] || b).join('');
+    applyOrganismMeta();
     closeMolPopover();
     const hasDna = dna.length > 0;
     if (emptyBox) emptyBox.hidden = hasDna;

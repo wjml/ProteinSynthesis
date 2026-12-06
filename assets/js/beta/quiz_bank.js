@@ -7,7 +7,7 @@
 import { CODONS, generateRandomCodingDna } from './bio.js';
 import { computePunnett } from './labs.js';
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS } from './labs_extra.js';
-import { renderChromosomeSvg } from './visuals_labs.js';
+import { renderKaryotypePreviewPairs } from './visuals_labs.js';
 
 export const STATIC_QUIZ_BANK = [
   // ── GENÉTICA MOLECULAR (37 questões revisadas) ─────────────────────────────
@@ -879,6 +879,30 @@ export const STATIC_QUIZ_BANK = [
     distractors: ['Inserir genes de bactérias fotossintetizantes no núcleo das hemácias maduras', 'Substituir todos os cromossomos do paciente por um cariótipo sintético', 'Inibir permanentemente todos os ribossomos da medula óssea'],
     hint: 'A HbF não tem a cadeia β mutada; desligar o "freio" (repressor BCL11A) volta a produzir hemoglobina fetal funcional.',
     exp: 'O corte direcionado no sítio GATA1 do enhancer de BCL11A reduz esse repressor apenas na linhagem eritroide, reativando HbF (α₂γ₂) funcional.'
+  },
+  {
+    cat: 'molecular', diff: 'dificil', enem: true,
+    q: '[ENEM · Biotecnologia] No diagnóstico molecular da anemia falciforme por PCR-RFLP com a enzima DdeI (sítio 5\'-CTNAG-3\'), a troca GAG → GTG (HbS) abole o sítio de corte no éxon 1 de HBB. Ao analisar um gel de eletroforese de um casal heterozigoto (HbAS × HbAS), qual padrão diagnostica uma criança homozigota HbSS?',
+    correct: 'Apenas a banda longa não clivada (sem bandas menores de clivagem pela DdeI)',
+    distractors: ['Duas bandas curtas idênticas ao padrão homozigoto HbAA normal', 'Três bandas simultâneas (uma não clivada e duas clivadas), idêntico aos pais heterozigotos', 'Ausência total de DNA amplificado na PCR devido à mutação pontual'],
+    hint: 'Se ambos os alelos perderam o sítio de reconhecimento da enzima de restrição DdeI, o amplicon permanece inteiro após a digestão.',
+    exp: 'Em homozigotos HbSS (sem sítio DdeI nos dois alelos), não há clivagem e observa-se apenas o fragmento íntegro maior, ao contrário do HbAA (2 fragmentos) e do HbAS (3 bandas).'
+  },
+  {
+    cat: 'pedigree', diff: 'dificil', enem: true,
+    q: '[ENEM · Genética Clínica] Um casal fenotipicamente normal tem um filho homem afetado por uma doença recessiva ligada ao cromossomo X (XR) rara. Qual é a probabilidade de a próxima gestação resultar em um menino afetado?',
+    correct: '25% (50% de chance de nascer menino × 50% de herdar o cromossomo X mutante materno)',
+    distractors: ['50% independentemente do sexo biológico fetal', '0%, pois o pai é fenotipicamente normal e não transmite o alelo', '100% entre os filhos homens, pois todas as mães portadoras transmitem o alelo'],
+    hint: 'A mãe é obrigatoriamente heterozigota portadora (XᴬXᵃ). Calcule P(menino) × P(receber Xᵃ).',
+    exp: 'Sendo a mãe portadora obrigatória (XᴬXᵃ) e o pai XᴬY, 1 em cada 4 gestações (XᵃY) gera menino afetado (25% global; 50% considerando apenas filhos homens).'
+  },
+  {
+    cat: 'crispr', diff: 'dificil', enem: true,
+    q: '[ENEM · Engenharia Genética] Para corrigir com precisão uma mutação pontual patogênica via reparo homólogo (HDR) mediado por SpCas9, pesquisadores adicionam ao DNA doador uma mutação sinônima que altera o motivo PAM (5\'-NGG-3\'). Essa estratégia é fundamental porque:',
+    correct: 'Impede que o complexo Cas9-sgRNA reclive o alelo já corrigido sem alterar o aminoácido codificado',
+    distractors: ['Aumenta o recrutamento da via NHEJ para inserir deleções aleatórias no íntron', 'Converte a proteína Cas9 em transcriptase reversa mitocondrial', 'Substitui o códon de iniciação AUG por UGA para acelerar a tradução'],
+    hint: 'Se o alelo corrigido ainda preservar intacto o alvo + PAM, o que a Cas9 ativa continuará fazendo com ele?',
+    exp: 'Sem bloquear o reconhecimento da Cas9 após a recombinação homóloga, o alelo reparado sofreria novos cortes (NHEJ/indels); a troca sinônima no PAM protege o produto editado mantendo a proteína normal.'
   }
 ];
 
@@ -974,13 +998,18 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
     const orig = generateRandomCodingDna(5);
     const toRna = (d) => d.replace(/A/g, 'u').replace(/T/g, 'a').replace(/C/g, 'g').replace(/G/g, 'c').toUpperCase();
     const trans = (r) => {
-      const res = [];
+      const aa = [];
+      let stopped = false;
       for (let i = 0; i + 2 < r.length; i += 3) {
         const info = CODONS[r.slice(i, i + 3)];
-        if (!info || info.abbr === 'STOP') break;
-        res.push(info.abbr);
+        if (!info) break;
+        if (info.abbr === 'STOP') {
+          stopped = true;
+          break;
+        }
+        aa.push(info.abbr);
       }
-      return res;
+      return { aa, stopped };
     };
     const kind = shuffled(['frameshift', 'nonsense', 'missense'])[0];
     let mut = orig;
@@ -996,16 +1025,16 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
       expText = 'A trinca ATT na fita molde transcreve para o códon de parada UAA no meio da cadeia.';
     } else {
       const pos = 4;
-      const origRes = trans(toRna(orig));
+      const origInfo = trans(toRna(orig));
       const alt = ['A', 'T', 'C', 'G'].find((b) => {
         if (b === orig[pos]) return false;
-        const candRes = trans(toRna(`${orig.slice(0, pos)}${b}${orig.slice(pos + 1)}`));
-        return candRes.join() !== origRes.join() && !candRes.includes('STOP');
+        const candInfo = trans(toRna(`${orig.slice(0, pos)}${b}${orig.slice(pos + 1)}`));
+        return candInfo.aa.join() !== origInfo.aa.join() && candInfo.aa.length >= origInfo.aa.length;
       }) || 'G';
       mut = `${orig.slice(0, pos)}${alt}${orig.slice(pos + 1)}`;
-      const mutRes = trans(toRna(mut));
-      const isStop = mutRes.includes('STOP');
-      const changedAa = mutRes.join('-') !== origRes.join('-');
+      const mutInfo = trans(toRna(mut));
+      const isStop = mutInfo.stopped && mutInfo.aa.length < origInfo.aa.length;
+      const changedAa = mutInfo.aa.join('-') !== origInfo.aa.join('-');
       ansLabel = isStop ? 'Nonsense (Parada Prematura)' : (changedAa ? 'Missense (Sentido Trocado)' : 'Silenciosa (Sinônima)');
       expText = isStop
         ? 'A substituição gerou um códon de parada prematura (STOP), caracterizando mutação nonsense.'
@@ -1109,46 +1138,7 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
       host.textContent = '';
       const row = document.createElement('div');
       row.className = 'quiz-karyo-preview';
-      // Mostra pares-chave (5, 13, 18, 21 e sexual) em SVG compacto
-      [5, 13, 18, 21].forEach((pairNum) => {
-        const grp = DENVER_GROUPS.find(g => g.pairs.includes(pairNum));
-        const count = cond.extra === pairNum ? 3 : 2;
-        const isDel = cond.delPair === pairNum;
-        const box = document.createElement('div');
-        box.className = 'karyo-pair';
-        const chroms = document.createElement('div');
-        chroms.className = 'karyo-chroms';
-        for (let i = 0; i < count; i++) {
-          chroms.appendChild(renderChromosomeSvg({
-            h: grp.h,
-            pRatio: grp.pRatio,
-            isAnomaly: count === 3 || (isDel && i === 1),
-            isDeletedP: isDel && i === 1
-          }));
-        }
-        const lbl = document.createElement('span');
-        lbl.className = 'mono';
-        lbl.textContent = `Par ${pairNum}`;
-        box.append(chroms, lbl);
-        row.appendChild(box);
-      });
-      const sexBox = document.createElement('div');
-      sexBox.className = 'karyo-pair';
-      const sexChroms = document.createElement('div');
-      sexChroms.className = 'karyo-chroms';
-      cond.sex.forEach((s) => {
-        sexChroms.appendChild(renderChromosomeSvg({
-          h: s === 'X' ? 42 : 22,
-          pRatio: s === 'X' ? 0.36 : 0.22,
-          isSex: true,
-          isAnomaly: cond.sex.length !== 2
-        }));
-      });
-      const sLbl = document.createElement('span');
-      sLbl.className = 'mono';
-      sLbl.textContent = cond.sex.join('');
-      sexBox.append(sexChroms, sLbl);
-      row.appendChild(sexBox);
+      renderKaryotypePreviewPairs(row, cond, DENVER_GROUPS, 1);
       host.appendChild(row);
     }
   };

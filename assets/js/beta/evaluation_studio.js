@@ -9,7 +9,7 @@ import { getPref, setPref, saveMastery, loadMastery } from './store.js';
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS } from './labs_extra.js';
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint } from './quiz_bank.js';
 import { ATLAS_CHAPTER_META } from './atlas_extras.js';
-import { renderChromosomeSvg } from './visuals_labs.js';
+import { renderKaryotypePreviewPairs } from './visuals_labs.js';
 import { renderQrCodeSvg } from './qrcode_svg.js';
 
 const $ = (id) => document.getElementById(id);
@@ -87,8 +87,8 @@ function buildDocenteQuestions(count, axis) {
         keyText: `${pat.name}: ${pat.desc}`
       });
     } else if (kind === 'karyotype') {
-      const kKey = pickRand(['down', 'edwards', 'patau', 'turner', 'klinefelter', 'cri_du_chat', 'philadelphia']);
-      const cond = KARYOTYPE_CONDITIONS[kKey];
+      const kKey = pickRand(['down', 'edwards', 'patau', 'turner', 'klinefelter', 'criduchat', 'philadelphia', 'robertsonian']);
+      const cond = KARYOTYPE_CONDITIONS[kKey] || KARYOTYPE_CONDITIONS.down;
       items.push({
         kind,
         cond,
@@ -138,30 +138,14 @@ function renderQuestionLi(item, isStudent) {
     pTxt.textContent = item.text;
     const svgWrap = document.createElement('div');
     svgWrap.className = 'docente-svg-embed';
-    svgWrap.appendChild(renderPedigreeSvg(item.patKey, { showGenotypes: false, showCarriers: true }));
+    svgWrap.appendChild(renderPedigreeSvg(item.patKey, { showGenotypes: false, showCarriers: false }));
     li.append(pTxt, svgWrap);
   } else if (item.kind === 'karyotype') {
     const pTxt = document.createElement('div');
     pTxt.textContent = item.text;
     const svgWrap = document.createElement('div');
     svgWrap.className = 'docente-svg-embed quiz-karyo-preview';
-    [5, 13, 18, 21].forEach((pairNum) => {
-      const grp = DENVER_GROUPS.find(g => g.pairs.includes(pairNum));
-      const cnt = item.cond.extra === pairNum ? 3 : 2;
-      const isDel = item.cond.delPair === pairNum;
-      const box = document.createElement('div');
-      box.className = 'karyo-pair';
-      const ch = document.createElement('div');
-      ch.className = 'karyo-chroms';
-      for (let c = 0; c < cnt; c++) {
-        ch.appendChild(renderChromosomeSvg({ h: Math.round(grp.h * 0.78), pRatio: grp.pRatio, isAnomaly: cnt === 3 || (isDel && c === 1), isDeletedP: isDel && c === 1 }));
-      }
-      const lbl = document.createElement('span');
-      lbl.className = 'mono';
-      lbl.textContent = `Par ${pairNum}`;
-      box.append(ch, lbl);
-      svgWrap.appendChild(box);
-    });
+    renderKaryotypePreviewPairs(svgWrap, item.cond, DENVER_GROUPS, 0.78);
     li.append(pTxt, svgWrap);
   } else {
     li.textContent = item.text;
@@ -169,7 +153,7 @@ function renderQuestionLi(item, isStudent) {
   if (isStudent) {
     const lines = document.createElement('div');
     lines.className = 'docente-answer-lines';
-    lines.innerHTML = '<span></span><span></span>';
+    lines.append(document.createElement('span'), document.createElement('span'));
     li.appendChild(lines);
   }
   return li;
@@ -221,12 +205,29 @@ export function generateDocenteList(forceReshuffle = false) {
     examHead.className = 'docente-exam-head';
     const metaBox = document.createElement('div');
     metaBox.className = 'docente-head-meta';
-    const headParts = [
-      school ? `<strong>Instituição:</strong> ${school}` : '<strong>Instituição:</strong> ____________________________',
-      teacher ? `<strong>Professor(a):</strong> ${teacher}` : '<strong>Professor(a):</strong> ______________________',
-      turma ? `<strong>Turma:</strong> ${turma}` : '<strong>Turma:</strong> ____________'
-    ];
-    metaBox.innerHTML = `<div class="docente-form-pill mono">CADERNO TIPO ${form.code}</div>${headParts.join(' &nbsp;·&nbsp; ')}<br><strong>Aluno(a):</strong> ________________________________________ &nbsp;·&nbsp; <strong>Data:</strong> ____/____/______ &nbsp;·&nbsp; <strong>Nota:</strong> ______`;
+    const formPill = document.createElement('div');
+    formPill.className = 'docente-form-pill mono';
+    formPill.textContent = `CADERNO TIPO ${form.code}`;
+    metaBox.appendChild(formPill);
+
+    const appendMetaField = (parent, label, value, fallback) => {
+      const st = document.createElement('strong');
+      st.textContent = label;
+      parent.appendChild(st);
+      parent.appendChild(document.createTextNode(` ${value || fallback}`));
+    };
+    appendMetaField(metaBox, 'Instituição:', school, '____________________________');
+    metaBox.appendChild(document.createTextNode(' \u00A0·\u00A0 '));
+    appendMetaField(metaBox, 'Professor(a):', teacher, '______________________');
+    metaBox.appendChild(document.createTextNode(' \u00A0·\u00A0 '));
+    appendMetaField(metaBox, 'Turma:', turma, '____________');
+    metaBox.appendChild(document.createElement('br'));
+    appendMetaField(metaBox, 'Aluno(a):', '', '________________________________________');
+    metaBox.appendChild(document.createTextNode(' \u00A0·\u00A0 '));
+    appendMetaField(metaBox, 'Data:', '', '____/____/______');
+    metaBox.appendChild(document.createTextNode(' \u00A0·\u00A0 '));
+    appendMetaField(metaBox, 'Nota:', '', '______');
+
     examHead.appendChild(metaBox);
 
     if (includeQr) {
@@ -350,10 +351,13 @@ export function initEvaluationStudio({
   const rebuildStaticDeck = () => {
     const cat = $('beta-quiz-cat')?.value || 'all';
     const diff = $('beta-quiz-diff')?.value || 'all';
-    const filtered = STATIC_QUIZ_BANK.filter(q =>
+    let filtered = STATIC_QUIZ_BANK.filter(q =>
       (cat === 'all' || (cat === 'enem' ? Boolean(q.enem) : q.cat === cat)) &&
       (diff === 'all' || q.diff === diff)
     );
+    if (!filtered.length && diff !== 'all') {
+      filtered = STATIC_QUIZ_BANK.filter(q => (cat === 'all' || (cat === 'enem' ? Boolean(q.enem) : q.cat === cat)));
+    }
     staticDeck = shuffleList(filtered);
   };
   rebuildStaticDeck();
@@ -387,7 +391,7 @@ export function initEvaluationStudio({
         reviewMistakesMode = false;
         syncMistakesButton();
       }
-      const useDynamic = cat !== 'enem' && (quizIdx % 4 === 3 || !staticDeck.length);
+      const useDynamic = !staticDeck.length || (cat !== 'enem' && quizIdx % 4 === 3);
       if (useDynamic) {
         item = buildDynamicQuizItem(cat, diff);
       } else {

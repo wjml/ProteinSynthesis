@@ -44,7 +44,7 @@ export const AA_DETAILS = {
 
 const CLASS_META = [
   { key: 'apolar', label: 'Apolar', color: 'var(--base-t)', match: (t) => t.includes('Apolar') },
-  { key: 'polar', label: 'Polar Neutro', color: 'var(--accent)', match: (t) => t.includes('Polar') },
+  { key: 'polar', label: 'Polar Neutro', color: 'var(--chem-polar)', match: (t) => t.includes('Polar') },
   { key: 'acid', label: 'Ácido (-)', color: 'var(--base-g)', match: (t) => t.includes('Ácido') },
   { key: 'basic', label: 'Básico (+)', color: 'var(--base-a)', match: (t) => t.includes('Básico') }
 ];
@@ -326,7 +326,12 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 
   const syncOrgUI = () => {
     const m = getModel();
-    if (kickerEl) kickerEl.textContent = m.kicker;
+    const isBasic = document.body?.getAttribute('data-layer') === 'basic';
+    if (kickerEl) {
+      kickerEl.textContent = isBasic
+        ? 'Ribossomo · Leitura do RNAm em trincas (códons) → Montagem da proteína'
+        : m.kicker;
+    }
     if (orgEukBtn) {
       orgEukBtn.classList.toggle('active', ribo.org === 'euk');
       orgEukBtn.setAttribute('aria-pressed', String(ribo.org === 'euk'));

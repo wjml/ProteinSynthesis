@@ -140,7 +140,12 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
 
   const syncOrgUI = () => {
     const meta = getOrgMeta();
-    if (kickerEl) kickerEl.textContent = meta.kicker;
+    const isBasic = document.body?.getAttribute('data-layer') === 'basic';
+    if (kickerEl) {
+      kickerEl.textContent = isBasic
+        ? 'Transcrição · Cópia do DNA em RNA mensageiro (RNAm) + Splicing'
+        : meta.kicker;
+    }
     if (orgEukBtn) {
       orgEukBtn.classList.toggle('active', tx.org === 'euk');
       orgEukBtn.setAttribute('aria-pressed', String(tx.org === 'euk'));

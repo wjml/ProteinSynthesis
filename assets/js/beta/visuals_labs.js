@@ -147,6 +147,68 @@ export function renderChromosomeSvg({
   return svg;
 }
 
+export function renderKaryotypePreviewPairs(container, cond, denverGroups, scale = 0.78) {
+  if (!container || !cond) return;
+  const pairsToShow = cond.translocPairs
+    ? (cond.robFusion ? [5, 14, 18, 21] : [5, ...cond.translocPairs, 21]).filter((v, idx, arr) => arr.indexOf(v) === idx)
+    : [5, 13, 18, 21];
+
+  pairsToShow.forEach((pairNum) => {
+    const grp = denverGroups.find(g => g.pairs.includes(pairNum)) || denverGroups[2];
+    const h = Math.round(grp.h * scale);
+    const isAcro = grp.group === 'D' || grp.group === 'G';
+    const isRob14 = Boolean(cond.robFusion && pairNum === cond.robFusion[0]);
+    const isRob21 = Boolean(cond.robFusion && pairNum === cond.robFusion[1]);
+    const isTrans = Boolean(!cond.robFusion && cond.translocPairs && cond.translocPairs.includes(pairNum));
+    const isDel = cond.delPair === pairNum;
+    const count = cond.extra === pairNum ? 3 : (isRob21 ? 1 : 2);
+
+    const box = document.createElement('div');
+    box.className = 'karyo-pair';
+    const chroms = document.createElement('div');
+    chroms.className = 'karyo-chroms';
+    for (let c = 0; c < count; c++) {
+      const robFusion = isRob14 && c === 1;
+      const transFlag = isTrans && c === 1;
+      chroms.appendChild(renderChromosomeSvg({
+        h,
+        pRatio: grp.pRatio,
+        pairNum,
+        isAcrocentric: isAcro,
+        isAnomaly: count === 3 || isRob21 || robFusion || transFlag || (isDel && c === 1),
+        isDeletedP: isDel && c === 1,
+        isTranslocated: transFlag,
+        translocMode: transFlag ? (pairNum === 9 ? 'longer' : 'shorter') : '',
+        isRobFusion: robFusion
+      }));
+    }
+    const lbl = document.createElement('span');
+    lbl.className = 'mono';
+    lbl.textContent = isRob14 ? 'Par 14 + der(14;21)' : (isTrans ? (pairNum === 9 ? 'Par 9 / der(9)' : 'Par 22 / der(22)') : `Par ${pairNum}`);
+    box.append(chroms, lbl);
+    container.appendChild(box);
+  });
+
+  const sexBox = document.createElement('div');
+  sexBox.className = 'karyo-pair';
+  const sexChroms = document.createElement('div');
+  sexChroms.className = 'karyo-chroms';
+  (cond.sex || ['X', 'Y']).forEach((s) => {
+    sexChroms.appendChild(renderChromosomeSvg({
+      h: Math.round((s === 'X' ? 42 : 22) * scale),
+      pRatio: s === 'X' ? 0.36 : 0.22,
+      pairNum: s,
+      isSex: true,
+      isAnomaly: (cond.sex || []).length !== 2
+    }));
+  });
+  const sLbl = document.createElement('span');
+  sLbl.className = 'mono';
+  sLbl.textContent = (cond.sex || ['X', 'Y']).join('');
+  sexBox.append(sexChroms, sLbl);
+  container.appendChild(sexBox);
+}
+
 /* ═══════════════════════════════════════════════════════════════
  * 2. CARIÓTIPO: DIAGRAMA SVG DE NÃO-DISJUNÇÃO MEIÓTICA
  * ═══════════════════════════════════════════════════════════════ */

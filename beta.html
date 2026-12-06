@@ -1448,7 +1448,7 @@
           </div>
 
           <div class="beta-card">
-            <div class="card-kicker">Snapshots (IndexedDB)</div>
+            <div class="card-kicker">Sequências Salvas</div>
             <div id="wb-snapshots-list" class="snapshots-list"></div>
           </div>
         </aside>
@@ -1645,11 +1645,11 @@
         <h3 id="ribo-title" style="margin:0;"><i class="fas fa-atom"></i> Tradução (Ribossomo)</h3>
       </div>
       <div class="repl-head-tools">
-        <div class="repl-mode-switch" role="group" aria-label="Tipo de ribossomo">
+        <div class="repl-mode-switch" role="group" aria-label="Tipo de ribossomo" data-visible-layers="intermediate advanced">
           <button type="button" class="beta-btn-mini active" id="ribo-org-euk" data-org="euk" aria-pressed="true">Eucarioto (80S)</button>
           <button type="button" class="beta-btn-mini" id="ribo-org-prok" data-org="prok" aria-pressed="false">Procarioto (70S)</button>
         </div>
-        <span class="orf-frame-badge mono" id="ribo-frame-badge">Quadro +1 (5'→3')</span>
+        <span class="orf-frame-badge mono" id="ribo-frame-badge" data-visible-layers="intermediate advanced">Quadro +1 (5'→3')</span>
         <button type="button" class="beta-btn-mini" id="ribo-close-btn" aria-label="Fechar">✕</button>
       </div>
     </div>
@@ -1667,13 +1667,13 @@
     <div id="ribo-stage" class="ribo-stage">
       <div class="repl-hud mono" id="ribo-hud">
         <span class="orf-frame-badge" id="ribo-hud-step">Códon: 0 / 0</span>
-        <span class="orf-frame-badge" id="ribo-hud-wobble">Wobble: —</span>
-        <span class="orf-frame-badge" id="ribo-hud-factor">Fator: Met-tRNAi</span>
+        <span class="orf-frame-badge" id="ribo-hud-wobble" data-visible-layers="intermediate advanced">Wobble: —</span>
+        <span class="orf-frame-badge" id="ribo-hud-factor" data-visible-layers="intermediate advanced">Fator: Met-tRNAi</span>
         <label class="wt-compare-toggle" style="font-size:0.74rem; margin-left:auto;">
           <input type="checkbox" id="ribo-game-toggle">
           <span>Desafio tRNA</span>
         </label>
-        <label class="wt-compare-toggle" style="font-size:0.74rem;">
+        <label class="wt-compare-toggle" style="font-size:0.74rem;" data-visible-layers="intermediate advanced">
           <input type="checkbox" id="ribo-polysome-toggle">
           <span>Modo Polissomo</span>
         </label>
@@ -1769,7 +1769,7 @@
         <h3 id="tx-title" style="margin:0;"><i class="fas fa-cut"></i> Estúdio de Transcrição &amp; Splicing</h3>
       </div>
       <div class="repl-head-tools">
-        <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da transcrição">
+        <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da transcrição" data-visible-layers="intermediate advanced">
           <button type="button" class="beta-btn-mini active" id="tx-org-euk" data-org="euk" aria-pressed="true">Eucarioto (RNA Pol II)</button>
           <button type="button" class="beta-btn-mini" id="tx-org-prok" data-org="prok" aria-pressed="false">Procarioto (σ⁷⁰)</button>
         </div>
@@ -1788,8 +1788,8 @@
       <div class="repl-hud mono" id="tx-hud">
         <span class="orf-frame-badge" id="tx-hud-phase">Etapa: Promotor</span>
         <span class="orf-frame-badge" id="tx-hud-rna-len">RNA: 0 nt</span>
-        <span class="orf-frame-badge" id="tx-hud-isoform">Isoforma: Canônica (Éxons 1–2–3)</span>
-        <label class="wt-compare-toggle" id="tx-alt-splice-wrap" style="font-size:0.74rem; margin-left:auto;">
+        <span class="orf-frame-badge" id="tx-hud-isoform" data-visible-layers="intermediate advanced">Isoforma: Canônica (Éxons 1–2–3)</span>
+        <label class="wt-compare-toggle" id="tx-alt-splice-wrap" style="font-size:0.74rem; margin-left:auto;" data-visible-layers="intermediate advanced">
           <input type="checkbox" id="tx-alt-splice-toggle">
           <span>Splicing Alternativo (Pular Éxon 2)</span>
         </label>
@@ -1867,11 +1867,11 @@
         <h3 id="repl-title" style="margin:0;"><i class="fas fa-clone"></i> Replicação Semiconservativa</h3>
       </div>
       <div class="repl-head-tools">
-        <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da replicação">
+        <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da replicação" data-visible-layers="intermediate advanced">
           <button type="button" class="beta-btn-mini active" id="repl-org-prok" data-org="prok" aria-pressed="true">Procarioto (E. coli)</button>
           <button type="button" class="beta-btn-mini" id="repl-org-euk" data-org="euk" aria-pressed="false">Eucarioto (Humana)</button>
         </div>
-        <div class="repl-mode-switch" id="repl-euk-ctx-wrap" hidden role="group" aria-label="Contexto cromossômico eucariótico">
+        <div class="repl-mode-switch" id="repl-euk-ctx-wrap" hidden role="group" aria-label="Contexto cromossômico eucariótico" data-visible-layers="intermediate advanced">
           <button type="button" class="beta-btn-mini active" id="repl-euk-internal" aria-pressed="true">Segmento Interno</button>
           <button type="button" class="beta-btn-mini" id="repl-euk-telomere" aria-pressed="false">Telômero (3' overhang)</button>
         </div>
@@ -1899,9 +1899,9 @@
 
       <div class="repl-hud mono" id="repl-hud">
         <span class="orf-frame-badge" id="repl-hud-pos">Forquilha: 0 / 0 pb</span>
-        <span class="orf-frame-badge" id="repl-hud-frag">Okazaki: 0/0 blocos</span>
+        <span class="orf-frame-badge" id="repl-hud-frag" data-visible-layers="intermediate advanced">Okazaki: 0/0 blocos</span>
         <span class="orf-frame-badge" id="repl-hud-enzymes">Enzimas: Dupla-hélice intacta (Origem)</span>
-        <button type="button" class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" aria-pressed="false" title="Bolha bidirecional: clique para alternar visão entre Forquilha Direita e Forquilha Esquerda"></button>
+        <button type="button" class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" aria-pressed="false" data-visible-layers="intermediate advanced" title="Bolha bidirecional: clique para alternar visão entre Forquilha Direita e Forquilha Esquerda"></button>
       </div>
 
       <p id="repl-fork-dir-note" class="repl-fork-dir-note mono" hidden>
@@ -1975,13 +1975,13 @@
             +1</button>
           <button type="button" class="beta-btn-secondary" id="repl-reset-btn"><i class="fas fa-undo"></i>
             Reiniciar</button>
-          <button type="button" class="beta-btn-secondary" id="repl-mismatch-btn" title="Simular incorporação de base incorreta e revisão exonucleásica 3'→5' (proofreading)"><i class="fas fa-exclamation-triangle"></i>
+          <button type="button" class="beta-btn-secondary" id="repl-mismatch-btn" data-visible-layers="intermediate advanced" title="Simular incorporação de base incorreta e revisão exonucleásica 3'→5' (proofreading)"><i class="fas fa-exclamation-triangle"></i>
             Simular Erro (Exo)</button>
           <button type="button" class="beta-btn-secondary" id="repl-challenge-btn" title="Abrir questão didática sobre o passo atual"><i class="fas fa-question-circle"></i>
             Desafio</button>
         </div>
         <div class="repl-right-controls">
-          <label class="wt-compare-toggle" title="Exibe a alça trombone ligando a polimerase da Fita Tardia ao replissoma (τ)">
+          <label class="wt-compare-toggle" data-visible-layers="intermediate advanced" title="Exibe a alça trombone ligando a polimerase da Fita Tardia ao replissoma (τ)">
             <input type="checkbox" id="repl-trombone-toggle">
             <span>Alça Trombone</span>
           </label>

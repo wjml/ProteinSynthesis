@@ -48,6 +48,7 @@
   --pol-lead: #1e293b;
   --pol-lag: #334155;
   --on-accent: #ffffff;
+  --chem-polar: #0f766e;
   --repl-pad-y: 26px;
 }
 
@@ -57,18 +58,19 @@ body.dark-theme {
   --surface: #161b22;
   --surface-alt: #21262d;
   --fg: #e6edf3;
+  --text: var(--fg);
   --muted: #8b949e;
   --border: #30363d;
-  --accent: #58a6ff;
-  --accent-hover: #79c0ff;
-  --accent-soft: rgba(88, 166, 255, 0.14);
-  --accent-border: rgba(88, 166, 255, 0.35);
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-border: rgba(45, 212, 191, 0.35);
 
-  --base-a: #2f6feb;
-  --base-t: #b07d1e;
-  --base-c: #238636;
-  --base-g: #cf433c;
-  --base-u: #8957e5;
+  --base-a: #3b82f6;
+  --base-t: #d99b26;
+  --base-c: #2ea043;
+  --base-g: #ef5350;
+  --base-u: #a371f7;
 
   --danger: #f85149;
   --danger-soft: rgba(248, 81, 73, 0.14);
@@ -90,7 +92,8 @@ body.dark-theme {
   --enz-lig: #facc15;
   --pol-lead: #e2e8f0;
   --pol-lag: #cbd5e1;
-  --on-accent: #0d1117;
+  --on-accent: #042f2e;
+  --chem-polar: #2dd4bf;
 }
 
 *,
@@ -419,11 +422,11 @@ body.dark-theme .layer-btn.active {
 
 .beta-btn-primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 body.dark-theme .beta-btn-primary {
-  color: #0d1117;
+  color: var(--on-accent);
 }
 
 .beta-btn-secondary {
@@ -1946,13 +1949,18 @@ body.dark-theme .inline-allele-btn.active {
   margin: 12px 0;
 }
 
-.docente-controls input {
+.docente-controls input:not([type="checkbox"]) {
   width: 64px;
   padding: 6px 8px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--fg);
+}
+
+.docente-controls input[type="checkbox"] {
+  width: auto;
+  padding: 0;
 }
 
 .docente-preview {
@@ -4418,6 +4426,90 @@ body.dark-theme .wb-export-dropdown {
 
   .tp8-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Rodada G (P0-8): Modais simuladores responsivos e legíveis em mobile 390px */
+  .beta-dialog-xl {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    padding: 12px 10px;
+    border: none;
+  }
+
+  .beta-dialog-xl .dlg-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: start;
+    margin-bottom: 10px;
+  }
+
+  .beta-dialog-xl .repl-head-tools {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .beta-dialog-xl .repl-mode-switch {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .beta-dialog-xl .repl-mode-switch .beta-btn-mini {
+    min-height: 32px;
+    font-size: 0.72rem;
+    padding: 4px 8px;
+  }
+
+  #ribo-close-btn,
+  #tx-close-btn,
+  #repl-close-btn {
+    margin-left: auto;
+    min-height: 32px;
+  }
+
+  .beta-dialog-xl .ribo-svg-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .beta-dialog-xl .ribo-scene-svg {
+    min-width: 560px;
+    max-height: none;
+  }
+
+  .beta-dialog-xl .wb-actions-bar {
+    position: static;
+    padding: 8px 0 2px;
+    gap: 6px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .beta-dialog-xl .wb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .beta-dialog-xl .wb-actions > button {
+    padding: 6px 9px;
+    font-size: 0.76rem;
+    min-height: 36px;
+  }
+
+  .beta-dialog-xl .repl-right-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.75rem;
   }
 }
 
