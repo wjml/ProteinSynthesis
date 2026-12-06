@@ -502,6 +502,7 @@
               <button type="button" class="ref-item" data-lab="popgen"><i class="fas fa-chart-line" aria-hidden="true"></i> Populações &amp; Melhoramento</button>
               <button type="button" class="ref-item" data-lab="pedigree"><i class="fas fa-sitemap" aria-hidden="true"></i> Heredogramas &amp; Bayes</button>
               <button type="button" class="ref-item" data-lab="karyotype"><i class="fas fa-th-large" aria-hidden="true"></i> Cariótipo &amp; Citogenética</button>
+              <button type="button" class="ref-item" data-lab="research"><i class="fas fa-flask" aria-hidden="true"></i> Pesquisa &amp; Pós (PCR · Gel · ACMG)</button>
             </div>
           </div>
 
@@ -816,6 +817,19 @@
                   Molecular</button>
                 <button type="button" class="beta-btn-secondary" id="crispr-png-btn" title="Exportar mapa CRISPR em PNG"><i class="fas fa-image" aria-hidden="true"></i> Exportar PNG</button>
               </div>
+              <div class="hydropathy-box" data-visible-layers="advanced">
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">BASE EDITING (CBE / ABE · JANELA NT 4–8) &amp; SCANNER DE OFF-TARGETS</div>
+                  <div class="wb-compare-group">
+                    <button type="button" class="beta-btn-mini" id="crispr-cbe-btn" title="Simular Cytosine Base Editor (C→T sem quebra dupla)">CBE (C→T)</button>
+                    <button type="button" class="beta-btn-mini" id="crispr-abe-btn" title="Simular Adenine Base Editor (A→G sem quebra dupla)">ABE (A→G)</button>
+                    <button type="button" class="beta-btn-mini" id="crispr-offtarget-btn" title="Rastrear sítios off-target (≤4 mismatches, CFD)">Off-Targets</button>
+                    <button type="button" class="beta-btn-mini active" id="crispr-base-apply-btn" hidden>Aplicar Base Edit</button>
+                  </div>
+                </div>
+                <div id="crispr-base-edit-out" class="mendel-summary mono">Selecione um alvo PAM acima para simular edição de bases sem DSB (CBE/ABE) ou escanear off-targets.</div>
+                <div id="crispr-offtarget-out" class="muted-text mono" style="font-size:0.76rem; margin-top:6px;"></div>
+              </div>
               <details class="lab-formulas-box">
                 <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (CRISPR-Cas)</summary>
                 <ul>
@@ -983,6 +997,20 @@
                   </div>
                   <div id="tp-out" class="mendel-summary mono"></div>
                 </div>
+                <details class="lab-formulas-box" data-visible-layers="advanced">
+                  <summary><i class="fas fa-table" aria-hidden="true"></i> Mapeamento de 3 Pontos: 8 Classes Fenotípicas Brutas + LOD Score (Z ≥ 3)</summary>
+                  <div class="tp8-grid">
+                    <label>ABC: <input type="number" id="tp8-ABC" min="0" value="380"></label>
+                    <label>abc: <input type="number" id="tp8-abc" min="0" value="374"></label>
+                    <label>ABc: <input type="number" id="tp8-ABc" min="0" value="58"></label>
+                    <label>abC: <input type="number" id="tp8-abC" min="0" value="62"></label>
+                    <label>AbC: <input type="number" id="tp8-AbC" min="0" value="5"></label>
+                    <label>aBc: <input type="number" id="tp8-aBc" min="0" value="5"></label>
+                    <label>Abc: <input type="number" id="tp8-Abc" min="0" value="56"></label>
+                    <label>aBC: <input type="number" id="tp8-aBC" min="0" value="60"></label>
+                  </div>
+                  <div id="tp8-out" class="mendel-summary mono research-out-pre"></div>
+                </details>
               </div>
               <details class="lab-formulas-box">
                 <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Mendel &amp; Ligação)</summary>
@@ -1052,8 +1080,11 @@
                   <label>Vᴅ (Dominância): <input type="number" id="breed-vd" min="0" max="200" step="5" value="15"></label>
                   <label>Vᴇ (Ambiente): <input type="number" id="breed-ve" min="0" max="200" step="5" value="45"></label>
                   <label>Diferencial S: <input type="number" id="breed-s" min="-50" max="50" step="1" value="12"></label>
+                  <label>Intensidade i (Bulmer): <input type="number" id="breed-bulmer-i" min="0.2" max="2.6" step="0.1" value="1.4"></label>
                 </div>
                 <div id="breed-out" class="mendel-summary mono"></div>
+                <div id="breed-bulmer-svg" class="atlas-svg-stage" style="margin-top:10px;"></div>
+                <div id="breed-bulmer-out" class="muted-text mono" style="font-size:0.78rem; margin-top:6px;"></div>
               </div>
               <details class="lab-formulas-box">
                 <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Populações &amp; Melhoramento)</summary>
@@ -1171,6 +1202,107 @@
                 </div>
                 <div id="karyo-meiosis-svg" class="atlas-svg-stage" style="margin-bottom:8px;"></div>
                 <div id="karyo-meiosis-out" class="mendel-summary mono"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-MÓDULO: PESQUISA & PÓS (PCR SANTALUCIA · GEL RFLP · SANGER · qPCR · ACMG 2015 · NSGC) -->
+          <div id="lab-panel-research" class="lab-panel" hidden>
+            <div class="beta-card">
+              <div class="wb-section-head">
+                <h2>Estúdio de Pesquisa &amp; Diagnóstico Molecular</h2>
+                <div class="mendel-mode-tabs" id="research-mode-tabs">
+                  <button type="button" class="beta-btn-mini active" data-res-tab="pcr">PCR &amp; Gel RFLP</button>
+                  <button type="button" class="beta-btn-mini" data-res-tab="sanger">Sanger &amp; RT-qPCR</button>
+                  <button type="button" class="beta-btn-mini" data-res-tab="acmg">ACMG / AMP 2015</button>
+                  <button type="button" class="beta-btn-mini" data-res-tab="nsgc">Construtor NSGC</button>
+                </div>
+              </div>
+
+              <!-- Sub-aba 1: Designer de Primers SantaLucia NN + Gel de Agarose Virtual -->
+              <div id="research-sub-pcr" class="mendel-subpanel">
+                <p class="muted-text">Desenha primers Forward/Reverse sobre a sequência ativa usando termodinâmica <strong>SantaLucia (1998) Nearest-Neighbor</strong> e simula digestão de restrição / <strong>PCR-RFLP</strong> (ex.: <em>DdeI</em> diferenciando HbA vs. HbS) em gel de agarose UV.</p>
+                <div class="popgen-controls">
+                  <label>Tamanho Primer (nt): <input type="number" id="pcr-primer-len" min="12" max="26" value="18" style="width:60px;"></label>
+                  <label>[Na⁺] (mM): <input type="number" id="pcr-na-mm" min="10" max="200" step="10" value="50" style="width:68px;"></label>
+                  <label>Enzima (Gel):
+                    <select id="gel-enzyme-select" aria-label="Enzima de restrição para gel virtual"></select>
+                  </label>
+                  <label>Topologia:
+                    <select id="gel-topology-select" aria-label="Topologia do DNA no gel">
+                      <option value="linear" selected>Linear (PCR / Amplicon)</option>
+                      <option value="circular">Circular (Plasmídeo)</option>
+                    </select>
+                  </label>
+                  <button type="button" class="beta-btn-primary" id="pcr-run-btn">Atualizar PCR &amp; Gel</button>
+                  <button type="button" class="beta-btn-secondary" id="gel-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                </div>
+                <div id="pcr-primers-out" class="mendel-summary mono research-out-pre"></div>
+                <div id="gel-svg-host" class="atlas-svg-stage" style="margin:10px 0;"></div>
+                <div id="gel-summary-out" class="muted-text mono" style="font-size:0.78rem;"></div>
+              </div>
+
+              <!-- Sub-aba 2: Eletroferograma Sanger + RT-qPCR ΔΔCt -->
+              <div id="research-sub-sanger" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">ELETROFEROGRAMA SANGER (4 CANAIS CAPILARES · PICO DUPLO EM HETEROZIGOTO)</div>
+                  <div class="wb-compare-group">
+                    <select id="sanger-zygosity" aria-label="Zigosidade no eletroferograma Sanger">
+                      <option value="het" selected>Heterozigoto (WT / Mut — pico duplo)</option>
+                      <option value="wt">Homozigoto Wild-Type (WT/WT)</option>
+                      <option value="mut">Homozigoto Mutante (Mut/Mut)</option>
+                    </select>
+                    <button type="button" class="beta-btn-mini" id="sanger-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
+                </div>
+                <div id="sanger-svg-host" class="atlas-svg-stage" style="margin-bottom:14px;"></div>
+
+                <div class="hydropathy-box">
+                  <div class="strand-panel-title" style="margin-bottom:8px;">RT-qPCR QUANTITATIVO — MÉTODO ΔΔCt (LIVAK &amp; SCHMITTGEN · 2⁻ΔΔCt)</div>
+                  <div class="popgen-controls">
+                    <label>Ct Alvo (Ctrl): <input type="number" id="qpcr-t-ctrl" step="0.1" min="5" max="39" value="24.0" style="width:66px;"></label>
+                    <label>Ct Ref (Ctrl): <input type="number" id="qpcr-r-ctrl" step="0.1" min="5" max="39" value="18.5" style="width:66px;"></label>
+                    <label>Ct Alvo (Trat): <input type="number" id="qpcr-t-treat" step="0.1" min="5" max="39" value="21.0" style="width:66px;"></label>
+                    <label>Ct Ref (Trat): <input type="number" id="qpcr-r-treat" step="0.1" min="5" max="39" value="18.6" style="width:66px;"></label>
+                    <label>Eficiência E (%): <input type="number" id="qpcr-eff" step="1" min="75" max="110" value="100" style="width:64px;"></label>
+                  </div>
+                  <div id="qpcr-svg-host" class="atlas-svg-stage" style="margin:8px 0;"></div>
+                  <div id="qpcr-out" class="mendel-summary mono"></div>
+                </div>
+              </div>
+
+              <!-- Sub-aba 3: Classificador Clínico ACMG / AMP 2015 -->
+              <div id="research-sub-acmg" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div>
+                    <div class="strand-panel-title">CLASSIFICADOR DE VARIANTES CLÍNICAS — ACMG / AMP (RICHARDS ET AL., 2015)</div>
+                    <p class="muted-text" style="margin:4px 0 0;">Marque as evidências disponíveis para calcular automaticamente a classe clínica (P / LP / VUS / LB / B).</p>
+                  </div>
+                  <div class="wb-compare-group">
+                    <span id="acmg-tier-badge" class="mutation-badge">VUS</span>
+                    <button type="button" class="beta-btn-mini" id="acmg-clear-btn">Limpar</button>
+                  </div>
+                </div>
+                <div id="acmg-rule-out" class="mendel-summary mono" style="margin-bottom:10px;"></div>
+                <div id="acmg-criteria-grid" class="acmg-grid"></div>
+              </div>
+
+              <!-- Sub-aba 4: Construtor Editável de Heredogramas NSGC -->
+              <div id="research-sub-nsgc" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div>
+                    <div class="strand-panel-title">CONSTRUTOR INTERATIVO DE HEREDOGRAMAS (PADRÃO NSGC)</div>
+                    <p class="muted-text" style="margin:4px 0 0;">Clique em qualquer indivíduo para alternar <strong>Normal → Afetado → Portador (⊙)</strong> · <strong>Shift+Clique</strong> alterna Sexo (□/○) · <strong>Alt+Clique</strong> marca Falecido (/).</p>
+                  </div>
+                  <div class="wb-compare-group">
+                    <label class="wt-compare-toggle"><input type="checkbox" id="nsgc-consang-toggle"> <span>Consanguinidade (=)</span></label>
+                    <button type="button" class="beta-btn-mini" id="nsgc-reset-btn">Resetar</button>
+                    <button type="button" class="beta-btn-mini" id="nsgc-svg-btn"><i class="fas fa-download" aria-hidden="true"></i> SVG</button>
+                    <button type="button" class="beta-btn-mini" id="nsgc-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
+                </div>
+                <div id="nsgc-svg-host" class="pedigree-svg-host"></div>
+                <div id="nsgc-infer-out" class="mendel-summary mono"></div>
               </div>
             </div>
           </div>

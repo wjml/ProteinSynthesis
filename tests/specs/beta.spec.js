@@ -127,6 +127,18 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     await expect(page.locator('#karyo-iscn')).toContainText('rob(14;21)');
     await expect(page.locator('#karyo-denver-grid svg.chrom-svg')).toHaveCount(45);
 
+    // Rodada D2: Estúdio Pesquisa & Pós (PCR SantaLucia + Gel RFLP, Sanger/qPCR, ACMG 2015, Construtor NSGC)
+    await page.locator('#beta-lab-switcher [data-lab="research"]').click();
+    await expect(page.locator('#lab-panel-research')).toBeVisible();
+    await expect(page.locator('#gel-svg-host svg')).toBeVisible();
+    await page.locator('#research-mode-tabs [data-res-tab="sanger"]').click();
+    await expect(page.locator('#sanger-svg-host svg')).toBeVisible();
+    await expect(page.locator('#qpcr-svg-host svg')).toBeVisible();
+    await page.locator('#research-mode-tabs [data-res-tab="acmg"]').click();
+    await expect(page.locator('#acmg-tier-badge')).toContainText('Patogênica');
+    await page.locator('#research-mode-tabs [data-res-tab="nsgc"]').click();
+    await expect(page.locator('#nsgc-svg-host svg')).toBeVisible();
+
     // Modos Cognitivos (Atlas Vivo 9 capítulos em ordem crescente 1->9 + Avaliação Quiz completo)
     await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
     await expect(page.locator('#view-atlas')).toBeVisible();

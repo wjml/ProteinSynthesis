@@ -285,3 +285,65 @@ test('Rodada D1: Núcleo bioinformático isomórfico único (shared === server =
   assert.strictEqual(cli.CODONS, shared.CODON_TABLE);
   assert.strictEqual(cli.FALLBACK_DISEASES, shared.DISEASE_CATALOG);
 });
+
+test('Rodada D2: Motores de Pós-Graduação (SantaLucia NN, Gel RFLP DdeI, CBE/ABE, 8 Classes LOD, Bulmer, ACMG 2015, RT-qPCR e NSGC)', async () => {
+  const eng = await import('../../assets/js/beta/research_engines.js');
+
+  // 1. SantaLucia 1998 Nearest-Neighbor Primers
+  const hbbWt = 'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTG';
+  const hbbMut = 'ATGGTGCACCTGACTCCTGTGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTG';
+  const pair = eng.designPrimerPair(hbbWt, { targetLen: 18, naMm: 50 });
+  assert.equal(pair.valid, true);
+  assert.ok(pair.fwd.tm > 40 && pair.fwd.tm < 80, `Tm Fwd fora do esperado: ${pair.fwd.tm}`);
+  assert.ok(pair.rev.tm > 40 && pair.rev.tm < 80, `Tm Rev fora do esperado: ${pair.rev.tm}`);
+
+  // 2. Gel PCR-RFLP com DdeI (CTNAG): cliva HbA (CTGAG), perde o sítio em HbS (CTGTG)!
+  const digWt = eng.simulateVirtualDigest(hbbWt, 'DdeI (HbS RFLP)', 'linear');
+  const digMut = eng.simulateVirtualDigest(hbbMut, 'DdeI (HbS RFLP)', 'linear');
+  assert.equal(digWt.cuts.length, 1);
+  assert.equal(digWt.fragments.length, 2);
+  assert.equal(digMut.cuts.length, 0);
+  assert.deepEqual(digMut.fragments, [hbbMut.length]);
+  const digCirc = eng.simulateVirtualDigest('AAAGAATTCGGGGAATTCAAA', 'EcoRI', 'circular');
+  assert.equal(digCirc.fragments.length, 2);
+
+  // 3. Base Editing (CBE C->T / ABE A->G na janela nt 4–8) + Off-Targets
+  const targetMock = { index: 0, strand: '+', protospacer: 'ATGGTGCACCTGACTCCTGT', pam: 'GGA' };
+  const cbe = eng.simulateBaseEditing('ATGGTGCACCTGACTCCTGTGGAG', targetMock, 'CBE');
+  assert.ok(cbe.edits.length >= 1 && cbe.edits.every(e => e.from === 'C' && e.to === 'T'));
+  const abe = eng.simulateBaseEditing('ATGGTGCACCTGACTCCTGTGGAG', targetMock, 'ABE');
+  assert.ok(abe.edits.length >= 1 && abe.edits.every(e => e.from === 'A' && e.to === 'G'));
+  const off = eng.scanCrisprOffTargets('ATGGTGCACCTGACTCCTGTTGGCCCATGGTGCACCTGACACCTGTTGG', targetMock.protospacer, 3);
+  assert.ok(off.length >= 1);
+
+  // 4. 3 Pontos (8 Classes Brutas) + LOD >= 3
+  const tp8 = eng.analyzeThreePointEightClasses({ ABC: 380, abc: 374, ABc: 58, abC: 62, AbC: 5, aBc: 5, Abc: 56, aBC: 60 });
+  assert.equal(tp8.midGene, 'B');
+  assert.equal(tp8.significant, true);
+  assert.ok(tp8.lod1 > 50 && tp8.lod2 > 50);
+
+  // 5. Efeito Bulmer reduz h2 e ganho acumulado vs modelo ingênuo
+  const bul = eng.simulateBulmerEffect({ vA: 40, vD: 15, vE: 45, intensityI: 1.4, generations: 10 });
+  assert.ok(bul.h2Final < bul.h2Init);
+  assert.ok(bul.meanBulmerFinal < bul.meanNaiveFinal);
+
+  // 6. ACMG / AMP 2015
+  assert.equal(eng.classifyAcmg2015(['PVS1', 'PS3']).tier, 'P');
+  assert.equal(eng.classifyAcmg2015(['PVS1', 'PM2']).tier, 'LP');
+  assert.equal(eng.classifyAcmg2015(['BA1']).tier, 'B');
+  assert.equal(eng.classifyAcmg2015(['PVS1', 'PS3', 'BA1']).tier, 'VUS');
+
+  // 7. RT-qPCR ΔΔCt (E=100%, ΔΔCt = -3.1 -> ~8.57x)
+  const qpcr = eng.computeQpcrDdct({ ctTargetCtrl: 24.0, ctRefCtrl: 18.5, ctTargetTreat: 21.0, ctRefTreat: 18.6, efficiencyPct: 100 });
+  assert.equal(qpcr.ddCt, -3.1);
+  assert.ok(qpcr.foldChange > 8 && qpcr.foldChange < 9);
+
+  // 8. Inferência NSGC (pais normais com filho afetado -> AR fortemente sugerida, exclui AD)
+  const pats = eng.inferCustomPedigreePatterns([
+    { id: 'I-1', sex: 'M', status: 'normal' },
+    { id: 'I-2', sex: 'F', status: 'normal' },
+    { id: 'II-1', sex: 'M', status: 'affected', parents: ['I-1', 'I-2'] }
+  ]);
+  assert.ok(pats.some(p => p.includes('AR')));
+  assert.ok(!pats.some(p => p.includes('(AD)')));
+});

@@ -14,6 +14,7 @@ import { renderDiseaseSvg, renderChargaffVisual, renderSplicingDiagram, renderCo
 import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META, ATLAS_GLOSSARY, renderChapterGlossary, createQuickCheckController } from './atlas_extras.js';
 import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotypeBars, renderDriftSvg, renderCrossingOverSvg } from './visuals_labs.js';
 import { initLocalIcons } from './icons.js';
+import { initResearchStudio } from './research_studio.js';
 
 const LAYER_GUIDES = {
   basic: 'Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
@@ -1607,26 +1608,33 @@ async function init() {
     if (!molPanel.contains(e.relatedTarget)) setSyncHover(null);
   });
 
-  // Sub-módulos da Bancada (Molecular, CRISPR, Mendel, PopGen, Heredogramas, Cariótipo) — Context-Aware
+  // Sub-módulos da Bancada (Molecular, CRISPR, Mendel, PopGen, Heredogramas, Cariótipo, Pesquisa & Pós) — Context-Aware
+  let researchStudioApi = null;
   document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.lab;
       if ($('view-workbench')) $('view-workbench').dataset.activeLab = target;
       document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach(b => b.classList.toggle('active', b === btn));
-      ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype'].forEach((id) => {
+      ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research'].forEach((id) => {
         const panel = $(`lab-panel-${id}`);
         if (panel) panel.hidden = id !== target;
       });
       if (target === 'crispr' && $('wb-dna-input')?.value.trim() && !$('crispr-targets-list')?.children.length) {
         $('crispr-scan-btn')?.click();
       }
+      if (target === 'research') {
+        researchStudioApi?.refreshPcrAndSanger();
+      }
     });
   });
 
   $('wb-coding-mode')?.addEventListener('change', refreshWorkbench);
-  // CRISPR-Cas9 & LbCas12a (Dual-Strand na fita codificante 5'->3' + Checagem PAM no HDR)
+  // CRISPR-Cas9 & LbCas12a (Dual-Strand na fita codificante 5'->3' + Checagem PAM no HDR + Base Editing)
   let lastCrisprEdited = '';
+  let lastCrisprTarget = null;
   const selectCrisprTarget = (codingDna, target) => {
+    lastCrisprTarget = target;
+    if ($('crispr-base-apply-btn')) $('crispr-base-apply-btn').hidden = true;
     const mode = document.querySelector('input[name="crispr-mode"]:checked')?.value || 'nhej';
     const donor = $('crispr-donor-input')?.value || '';
     const editedCoding = simulateCrisprRepair(codingDna, target.cutPos, mode, donor);
@@ -2914,7 +2922,7 @@ async function init() {
         }
       }
     );
-    [['molecular', 'Bancada: Síntese & ORFs'], ['crispr', 'Lab: CRISPR-Cas9'], ['mendel', 'Lab: Genética Mendeliana'], ['popgen', 'Lab: Populações (HW)'], ['pedigree', 'Lab: Heredogramas SVG'], ['karyotype', 'Lab: Cariótipo (Denver)']].forEach(([id, lbl]) => {
+    [['molecular', 'Bancada: Síntese & ORFs'], ['crispr', 'Lab: CRISPR-Cas9 / Base Editing'], ['mendel', 'Lab: Genética Mendeliana & 3 Pontos'], ['popgen', 'Lab: Populações & Bulmer'], ['pedigree', 'Lab: Heredogramas SVG'], ['karyotype', 'Lab: Cariótipo (Denver)'], ['research', 'Lab: Pesquisa & Pós (PCR · Gel · Sanger · qPCR · ACMG · NSGC)']].forEach(([id, lbl]) => {
       items.push({ kind: 'Laboratório', title: lbl, sub: 'Abrir na Bancada & Estúdio', act: () => { setMode('workbench'); document.querySelector(`#beta-lab-switcher [data-lab="${id}"]`)?.click(); } });
     });
     (state.diseases.length ? state.diseases : FALLBACK_DISEASES).forEach((d) => {
@@ -2984,6 +2992,32 @@ async function init() {
     }
   });
 
+  researchStudioApi = initResearchStudio({
+    getContext: () => {
+      const isCodingInput = Boolean($('wb-coding-mode')?.checked);
+      const rawIn = String($('wb-dna-input')?.value || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+      const codingDna = state.currentAnalysis?.complementDna || (isCodingInput ? rawIn : convertCodingToTemplate(rawIn));
+      return {
+        currentAnalysis: state.currentAnalysis,
+        wildAnalysis: state.wildAnalysis,
+        codingDna,
+        isCodingInput
+      };
+    },
+    getActiveCrisprTarget: () => lastCrisprTarget,
+    onApplyEditedDna: (newInputDna) => {
+      pushUndoSnapshot($('wb-dna-input').value);
+      $('wb-dna-input').value = newInputDna;
+      lastObservedDna = newInputDna;
+      markMissionDone('crispr_edit');
+      document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+      refreshWorkbench();
+    },
+    exportSvgAsPng,
+    serializeStandaloneSvg,
+    downloadBlob
+  });
+
   // Deep-Links completos (?mode=&lab=&layer=&ch=&blind=1)
   const dl = new URLSearchParams(window.location.search);
   const dlLayer = dl.get('layer');
@@ -2996,7 +3030,7 @@ async function init() {
     selectAtlasChapter(dlCh);
   }
   const dlLab = dl.get('lab');
-  if (dlLab && ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype'].includes(dlLab)) {
+  if (dlLab && ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research'].includes(dlLab)) {
     if (!dlMode) setMode('workbench');
     document.querySelector(`#beta-lab-switcher [data-lab="${dlLab}"]`)?.click();
   }

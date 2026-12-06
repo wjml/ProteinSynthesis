@@ -467,12 +467,15 @@ body.dark-theme .beta-btn-primary {
   display: none !important;
 }
 
-#view-workbench[data-active-lab="crispr"] .workbench-grid {
+#view-workbench[data-active-lab="crispr"] .workbench-grid,
+#view-workbench[data-active-lab="research"] .workbench-grid {
   grid-template-columns: 236px 1fr;
 }
 
 #view-workbench[data-active-lab="crispr"] #wb-orfs-card,
-#view-workbench[data-active-lab="crispr"] .wb-inspector {
+#view-workbench[data-active-lab="crispr"] .wb-inspector,
+#view-workbench[data-active-lab="research"] #wb-orfs-card,
+#view-workbench[data-active-lab="research"] .wb-inspector {
   display: none !important;
 }
 
@@ -4126,6 +4129,67 @@ i.fab {
 .hydro-pt.is-sync-hover {
   stroke: var(--fg);
   stroke-width: 2.4;
+}
+
+/* Rodada D2: Pesquisa & Pós (ACMG 2015, 8 Classes 3-Pontos, Primers & Gel) */
+.research-out-pre {
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.tp8-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(105px, 1fr));
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.tp8-grid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.tp8-grid input {
+  width: 64px;
+}
+
+.acmg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.acmg-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.acmg-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.acmg-chip strong {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .tp8-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media print {
