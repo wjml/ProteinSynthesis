@@ -412,14 +412,14 @@ export function renderCrisprMap(host, dna, target) {
       x: clampedCutLblX.toFixed(1), y: 15, 'text-anchor': 'middle',
       'font-size': 9.4, 'font-weight': 700, fill: 'var(--danger)',
       stroke: 'var(--bg)', 'stroke-width': 3, 'paint-order': 'stroke'
-    }, "✂ 5'-overhang"));
+    }, "5'-overhang"));
   } else {
     svg.appendChild(elSvg('line', { x1: cutX, y1: 32, x2: cutX, y2: 84, stroke: 'var(--danger)', 'stroke-width': 2, 'stroke-dasharray': '3 2' }));
     svg.appendChild(elSvg('text', {
       x: clampedCutLblX.toFixed(1), y: 15, 'text-anchor': 'middle',
       'font-size': 9.4, 'font-weight': 700, fill: 'var(--danger)',
       stroke: 'var(--bg)', 'stroke-width': 3, 'paint-order': 'stroke'
-    }, '✂ DSB (RuvC/HNH)'));
+    }, 'DSB (RuvC/HNH)'));
   }
 
   // Legenda detalhada abaixo

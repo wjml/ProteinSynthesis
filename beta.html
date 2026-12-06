@@ -57,6 +57,11 @@
         <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>
       </button>
 
+      <button type="button" class="beta-icon-btn beta-icon-only" id="beta-curtain-btn" aria-pressed="false"
+        hidden aria-label="Alternar Cortina de Resposta (atalho R)" title="Cortina de Resposta — oculta gabaritos na projeção (atalho R)">
+        <i class="fas fa-eye-slash" id="beta-curtain-icon" aria-hidden="true"></i>
+      </button>
+
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-theme-toggle" aria-pressed="false"
         aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
         <i class="fas fa-moon" id="beta-theme-icon" aria-hidden="true"></i>
@@ -214,7 +219,14 @@
               <div id="atlas-codon-wheel-svg" class="atlas-svg-stage codon-wheel-host"></div>
               <div id="atlas-codon-detail" class="beta-card codon-wheel-detail"></div>
             </div>
-            <div id="atlas-codon-quickgrid" class="codon-64-grid mono" style="margin-top:14px;"></div>
+            <div class="codon-64-legend mono" aria-label="Legenda de classes químicas dos códons">
+              <span class="codon-leg-item"><i class="codon-swatch is-apolar" aria-hidden="true"></i> Apolar</span>
+              <span class="codon-leg-item"><i class="codon-swatch is-polar" aria-hidden="true"></i> Polar Neutro</span>
+              <span class="codon-leg-item"><i class="codon-swatch is-acid" aria-hidden="true"></i> Ácido (−)</span>
+              <span class="codon-leg-item"><i class="codon-swatch is-basic" aria-hidden="true"></i> Básico (+)</span>
+              <span class="codon-leg-item"><i class="codon-swatch is-stop" aria-hidden="true"></i> STOP</span>
+            </div>
+            <div id="atlas-codon-quickgrid" class="codon-64-grid mono" style="margin-top:10px;"></div>
             <div class="atlas-concepts-grid" style="margin-top:16px;">
               <div class="concept-card">
                 <h3>Básica: Leitura em Trincas</h3>
@@ -570,6 +582,18 @@
                       <i class="fas fa-download" aria-hidden="true"></i> Exportar / Salvar <span class="wb-caret" aria-hidden="true">▾</span>
                     </summary>
                     <div class="wb-export-dropdown">
+                      <button type="button" class="beta-btn-secondary" id="wb-copy-coding-btn"
+                        title="Copiar fita codificante 5'→3' para a área de transferência">
+                        <i class="fas fa-copy" aria-hidden="true"></i> Copiar DNA 5'→3'
+                      </button>
+                      <button type="button" class="beta-btn-secondary" id="wb-copy-revcomp-btn"
+                        title="Copiar reverso complementar (3'→5' ↔ 5'→3') para a área de transferência">
+                        <i class="fas fa-copy" aria-hidden="true"></i> Copiar Rev-Comp
+                      </button>
+                      <button type="button" class="beta-btn-secondary" id="wb-copy-prot1-btn"
+                        title="Copiar sequência proteica em código de 1 letra" data-visible-layers="intermediate advanced">
+                        <i class="fas fa-copy" aria-hidden="true"></i> Copiar Proteína (1-letra)
+                      </button>
                       <button type="button" class="beta-btn-secondary" id="wb-share-btn"
                         title="Copiar link direto com a sequência (?seq=)">
                         <i class="fas fa-link" aria-hidden="true"></i> Copiar Link (?seq=)
@@ -657,7 +681,7 @@
                   <div class="strand-panel-title-row">
                     <span class="strand-panel-title">DNA — FITA MOLDE <span
                         data-visible-layers="intermediate advanced">&amp; COMPLEMENTAR (PONTES DE H)</span></span>
-                    <span class="wb-edit-hint">💡 Clique/toque numa base para mutar, inserir ou deletar</span>
+                    <span class="wb-edit-hint"><i class="fas fa-lightbulb" aria-hidden="true"></i> Clique/toque numa base para mutar, inserir ou deletar</span>
                     <span class="orf-frame-badge mono" id="wb-orf-banner" data-visible-layers="advanced" hidden></span>
                   </div>
                   <div class="duplex-box dna-duplex-box">
@@ -780,6 +804,15 @@
                   <li data-mission="silent_mut"><span class="m-check" aria-hidden="true">○</span> <strong>2. Mutação Silenciosa:</strong> Altere 1 base do DNA preservando exatamente a mesma cadeia de aminoácidos (posição <em>wobble</em>).</li>
                   <li data-mission="nonsense_mut"><span class="m-check" aria-hidden="true">○</span> <strong>3. Stop Prematuro:</strong> Provoque uma mutação <code>Nonsense</code> encurtando a proteína (códon UAA/UAG/UGA).</li>
                   <li data-mission="crispr_edit"><span class="m-check" aria-hidden="true">○</span> <strong>4. Edição CRISPR:</strong> Abra o lab CRISPR-Cas9, escolha um sítio PAM e aplique a edição na Bancada.</li>
+                </ul>
+              </details>
+              <details class="lab-formulas-box">
+                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Bioquímica &amp; Sequência)</summary>
+                <ul>
+                  <li><strong>pI (Henderson-Hasselbalch):</strong> raiz numérica onde carga líquida <code>Z(pH) = Σ Qᵢ⁺ − Σ Qⱼ⁻ = 0</code> usando pKₐ dos grupos N/C-terminais e cadeias laterais ionizáveis.</li>
+                  <li><strong>Coeficiente ε₂₈₀ (Pace et al., 1995):</strong> <code>ε₂₈₀ = 5500·nTrp + 1490·nTyr + 125·⌊nCys/2⌋</code> (M⁻¹cm⁻¹).</li>
+                  <li><strong>Hidropatia (Kyte-Doolittle, 1982):</strong> índice médio <code>GRAVY = (Σ KDᵢ)/N</code>; picos <code>≥ +1,6</code> em janelas de 19 aa sugerem hélices transmembrana.</li>
+                  <li><strong>RSCU (Sharp &amp; Li, 1987):</strong> <code>RSCU = (n_códon · k_sinônimos) / n_aa</code>; valores <code>&gt; 1</code> indicam preferência traducional (viés de códons).</li>
                 </ul>
               </details>
             </div>
@@ -1254,6 +1287,14 @@
                 <div id="molcyto-svg-host" class="atlas-svg-stage" style="margin:8px 0;"></div>
                 <div id="molcyto-summary" class="mendel-summary mono"></div>
               </div>
+              <details class="lab-formulas-box">
+                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Citogenética &amp; ISCN 2024)</summary>
+                <ul>
+                  <li><strong>ISCN 2024:</strong> nomenclatura compacta sem espaços pós-vírgula (<code>46,XX</code>; <code>47,XY,+21</code>; <code>46,XY,t(9;22)(q34;q11)</code>; <code>45,XX,rob(14;21)(q10;q10)</code>).</li>
+                  <li><strong>Classificação de Denver:</strong> grupos <code>A–G</code> por tamanho decrescente e razão do braço curto <code>p/(p+q)</code>; pares 13–15 (D) e 21–22 (G) são acrocêntricos com satélites NOR.</li>
+                  <li><strong>Razão aCGH:</strong> <code>log₂(Teste/Ref)</code> = <code>0,00</code> (2 cópias), <code>−1,00</code> (deleção heterozigota, 1 cópia) e <code>+0,58</code> (duplicação, 3 cópias).</li>
+                </ul>
+              </details>
             </div>
           </div>
 
@@ -1395,6 +1436,15 @@
                 </div>
                 <div id="pw-aln-view" class="pw-aln-view mono" aria-live="polite"></div>
               </div>
+              <details class="lab-formulas-box">
+                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Pesquisa &amp; Diagnóstico Molecular)</summary>
+                <ul>
+                  <li><strong>Tm Nearest-Neighbor (SantaLucia &amp; Hicks, 2004):</strong> <code>Tm = ΔH° / [ΔS° + ΔS_sal + R·ln(Cₜ/4)] − 273,15</code> com equivalente monovalente <code>[Na⁺]_eq = [Na⁺] + 3,3·√[Mg²⁺]</code>.</li>
+                  <li><strong>RT-qPCR (Pfaffl, 2001):</strong> razão <code>R = E_alvo^(ΔCt_alvo) / E_ref^(ΔCt_ref)</code> (MIQE recomenda <code>E ∈ [90%, 110%]</code>).</li>
+                  <li><strong>ACMG/AMP (Richards et al., 2015):</strong> combinação ponderada <code>PVS / PS / PM / PP</code> e <code>BA / BS / BP</code>; evidências fortes conflitantes classificam como <code>VUS</code>.</li>
+                  <li><strong>Alinhamento &amp; LD:</strong> Needleman-Wunsch (1970) global <code>O(n·m)</code>; <code>χ² = 2N·r²</code> para <code>N</code> diploides (<code>2N</code> haplótipos).</li>
+                </ul>
+              </details>
             </div>
           </div>
         </div><!-- /.wb-center -->
@@ -1508,6 +1558,7 @@
             <label>Dificuldade:
               <select id="beta-quiz-diff">
                 <option value="all">Todas</option>
+                <option value="em">Fácil + Média (ENEM)</option>
                 <option value="facil">Fácil</option>
                 <option value="medio">Média</option>
                 <option value="dificil">Difícil</option>
@@ -1545,6 +1596,7 @@
             <input type="text" id="docente-school" class="docente-text-input" placeholder="Instituição / Escola (opcional)">
             <input type="text" id="docente-teacher" class="docente-text-input" placeholder="Professor(a) (opcional)">
             <input type="text" id="docente-class" class="docente-text-input" placeholder="Turma / Disciplina (opcional)">
+            <input type="url" id="docente-qr-base" class="docente-text-input docente-qr-base-input mono" placeholder="URL base do QR Code (ex.: https://seusite.edu.br/beta — opcional)">
           </div>
           <div class="docente-controls">
             <label>Eixo:
@@ -1746,7 +1798,7 @@
         <input type="range" id="ribo-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da tradução">
       </div>
 
-      <div class="wb-actions-bar" style="margin-bottom:0;">
+      <div class="wb-actions-bar sim-transport-bar" style="margin-bottom:0;">
         <div class="wb-actions">
           <button type="button" class="beta-btn-primary" id="ribo-play-btn"><i class="fas fa-play"></i>
             Reproduzir</button>
@@ -1844,7 +1896,7 @@
         <input type="range" id="tx-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da transcrição e splicing">
       </div>
 
-      <div class="wb-actions-bar" style="margin-bottom:0;">
+      <div class="wb-actions-bar sim-transport-bar" style="margin-bottom:0;">
         <div class="wb-actions">
           <button type="button" class="beta-btn-primary" id="tx-play-btn"><i class="fas fa-play"></i>
             Reproduzir</button>
@@ -1975,7 +2027,7 @@
         </div>
       </div>
 
-      <div class="wb-actions-bar" style="margin-bottom:0;">
+      <div class="wb-actions-bar sim-transport-bar" style="margin-bottom:0;">
         <div class="wb-actions">
           <button type="button" class="beta-btn-primary" id="repl-play-btn"><i class="fas fa-play"></i>
             Reproduzir</button>
@@ -1985,10 +2037,10 @@
             +1</button>
           <button type="button" class="beta-btn-secondary" id="repl-reset-btn"><i class="fas fa-undo"></i>
             Reiniciar</button>
+          <button type="button" class="beta-btn-secondary" id="repl-challenge-btn" title="Abrir questão didática sobre o passo atual"><i class="fas fa-graduation-cap"></i>
+            Checkpoint</button>
           <button type="button" class="beta-btn-secondary" id="repl-mismatch-btn" data-visible-layers="intermediate advanced" title="Simular incorporação de base incorreta e revisão exonucleásica 3'→5' (proofreading)"><i class="fas fa-exclamation-triangle"></i>
             Simular Erro (Exo)</button>
-          <button type="button" class="beta-btn-secondary" id="repl-challenge-btn" title="Abrir questão didática sobre o passo atual"><i class="fas fa-question-circle"></i>
-            Desafio</button>
         </div>
         <div class="repl-right-controls">
           <label class="wt-compare-toggle" data-visible-layers="intermediate advanced" title="Exibe a alça trombone ligando a polimerase da Fita Tardia ao replissoma (τ)">
@@ -2023,6 +2075,8 @@
       placeholder="Digite: CRISPR, NMD, Epistasia, ΔF508, Populações, Cariótipo...">
     <div id="search-results" class="search-results-list"></div>
   </dialog>
+
+  <div id="beta-toast" class="beta-toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="/assets/js/beta/app.js"></script>
 </body>

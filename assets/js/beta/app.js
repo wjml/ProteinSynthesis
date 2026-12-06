@@ -3,7 +3,7 @@
  * Controlador principal do Modo Beta 2.0 (3 Modos Cognitivos + 3 Camadas de Visualização).
  */
 
-import { analyzeDna, fetchDiseases, generateRandomCodingDna, alignNeedlemanWunsch, formatHgvsVariant, convertCodingToTemplate, scanRestrictionSites, computeAdvancedBioMetrics, computeCodonUsageRscu, FALLBACK_DISEASES, GENETIC_CODES } from './bio.js';
+import { analyzeDna, fetchDiseases, generateRandomCodingDna, alignNeedlemanWunsch, formatHgvsVariant, convertCodingToTemplate, reverseComplementDna, scanRestrictionSites, computeAdvancedBioMetrics, computeCodonUsageRscu, FALLBACK_DISEASES, GENETIC_CODES } from './bio.js';
 import { addRecord, listRecords, deleteRecord, getPref, setPref } from './store.js';
 import { findPamTargets, simulateCrisprRepair, checkHdrPamPreservation, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeLinkage, computeThreePointCross, computeHardyWeinberg, computeBreedingResponse, computeDeterministicTrajectory, simulateDriftAndSelection } from './labs.js';
 import { PEDIGREE_PATTERNS, computeBayesianCarrierRisk, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction } from './labs_extra.js';
@@ -171,10 +171,70 @@ function applyTheme(isDark) {
   setPref('proteinSynthesis.theme', isDark ? 'dark' : 'light');
 }
 
+const MISSION_TITLES = {
+  hbs_cure: 'Terapia da HbS (restaurar GLU)',
+  silent_mut: 'Mutação Silenciosa (wobble)',
+  nonsense_mut: 'Stop Prematuro (Nonsense)',
+  crispr_edit: 'Edição CRISPR na Bancada'
+};
+
+let toastTimer = null;
+function showBetaToast(msg, iconCls = 'fa-check-circle') {
+  const el = $('beta-toast');
+  if (!el || !msg) return;
+  el.textContent = '';
+  const ico = document.createElement('i');
+  ico.className = `fas ${iconCls}`;
+  ico.setAttribute('aria-hidden', 'true');
+  el.append(ico, document.createTextNode(` ${msg}`));
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
+}
+
+async function copyTextSafe(text, btn) {
+  if (!text) return;
+  let copied = false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    }
+  } catch { /* fallback */ }
+  if (!copied) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      copied = document.execCommand('copy');
+      ta.remove();
+    } catch { /* noop */ }
+  }
+  if (btn) flashButtonFeedback(btn, '<i class="fas fa-check" aria-hidden="true"></i> Copiado!');
+  showBetaToast('Sequência copiada para a área de transferência.', 'fa-copy');
+}
+
+function applyAnswerCurtain(enabled) {
+  document.body.classList.toggle('projector-curtain', enabled);
+  const btn = $('beta-curtain-btn');
+  const icon = $('beta-curtain-icon');
+  if (btn) btn.setAttribute('aria-pressed', String(enabled));
+  if (icon) icon.className = enabled ? 'fas fa-eye-slash' : 'fas fa-eye';
+  setPref('proteinSynthesis.answerCurtain', enabled ? '1' : '0');
+}
+
 function applyProjectorMode(enabled) {
   document.body.classList.toggle('projector-mode', enabled);
   const btn = $('beta-projector-btn');
   if (btn) btn.setAttribute('aria-pressed', String(enabled));
+  const curtainBtn = $('beta-curtain-btn');
+  if (curtainBtn) curtainBtn.hidden = !enabled;
+  if (!enabled) applyAnswerCurtain(false);
+  else applyAnswerCurtain(getPref('proteinSynthesis.answerCurtain', '0') === '1');
   setPref('proteinSynthesis.projectorMode', enabled ? '1' : '0');
 }
 
@@ -198,6 +258,8 @@ function markMissionDone(id) {
   missionsDone.add(id);
   setPref('proteinSynthesis.missionsDone', JSON.stringify([...missionsDone]));
   syncMissionsUI();
+  const title = MISSION_TITLES[id] || id;
+  showBetaToast(`Missão concluída (${missionsDone.size}/4): ${title}!`, 'fa-trophy');
 }
 
 function makeBaseShape(base, posClass, isMut = false) {
@@ -676,7 +738,7 @@ async function refreshWorkbench() {
     if (isWindowed) {
       winBar.textContent = '';
       const info = document.createElement('span');
-      info.textContent = `⚡ Modo alta performance: exibindo nt ${winStart + 1}–${winEnd} de ${cur.dna.length} (métricas, ORFs e exportações usam 100% da sequência)`;
+      info.textContent = `Alta performance: exibindo nt ${winStart + 1}–${winEnd} de ${cur.dna.length} (métricas, ORFs e exportações usam 100% da sequência)`;
       const nav = document.createElement('div');
       nav.className = 'wb-compare-group';
       const prevBtn = document.createElement('button');
@@ -1009,11 +1071,12 @@ async function renderNotebook() {
 function exportMarkdownReport() {
   const cur = state.currentAnalysis;
   if (!cur) {
+    showBetaToast('Carregue ou digite uma sequência na Bancada antes de exportar o Relatório (.md).', 'fa-exclamation-triangle');
     const preview = $('docente-preview');
     if (preview) {
       const warn = document.createElement('p');
       warn.className = 'muted-text';
-      warn.textContent = '⚠ Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).';
+      warn.textContent = 'Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).';
       preview.prepend(warn);
     }
     return;
@@ -1022,24 +1085,31 @@ function exportMarkdownReport() {
   const hgvs = state.wildAnalysis ? formatHgvsVariant(state.wildAnalysis, cur) : '';
   const adv = computeAdvancedBioMetrics(cur);
   const dig = scanRestrictionSites(cur.complementDna || '');
+  const rscuTop = computeCodonUsageRscu(cur).slice(0, 6).map(r => `${r.codon}(${r.abbr})=${r.rscu}`).join(', ') || '—';
+  const codeLabel = GENETIC_CODES[cur.geneticCode]?.name || 'Nuclear Padrão (NCBI #1)';
+  const prot1Letter = cur.protein.map(p => p.aa).join('') || '—';
   const orfSummary = (cur.orfs || [])
     .filter(o => o.hasOrf)
     .map(o => `  - Quadro ${o.frame}: início nt ${o.startNt}, ${o.lengthAa} aa${o.hasStop ? ' (com STOP)' : ''}`)
     .join('\n') || '  - Nenhum ORF completo localizado.';
   const md = [
     `# Relatório Científico — ${cur.header}`,
+    `- **Código Genético:** ${codeLabel}`,
     `- **DNA Molde (3'→5'):** \`${cur.dna}\``,
     `- **DNA Codificante (5'→3'):** \`${cur.complementDna}\``,
     `- **RNAm (5'→3'):** \`${cur.mrna}\``,
     `- **Classificação / HGVS:** ${mut.label}${hgvs ? ` (\`${hgvs}\`)` : ''}`,
     `- **Comprimento:** ${cur.lengthNt} nt | ${cur.biochemistry.lengthAa} aa | **GC:** ${cur.gcPercent}% | **%GC3:** ${adv.gc3Percent}%`,
     `- **Bioquímica:** ${cur.biochemistry.mwKda} kDa | **pI:** ${cur.biochemistry.pI} | **Carga (pH 7.4):** ${cur.biochemistry.netCharge74} | **GRAVY:** ${cur.biochemistry.gravy} | **ε₂₈₀:** ${adv.eps280} M⁻¹cm⁻¹`,
+    `- **RSCU (Top códons):** ${rscuTop}`,
     `- **Tm Primer (5'→3', ${adv.primerSeq.length} nt):** ${adv.primerTm} °C (\`${adv.primerSeq}\`)`,
     `- **Restrição:** ${dig.hits.length ? dig.hits.map(h => `${h.enzyme}@${h.start}`).join(', ') + ` (Fragmentos: ${dig.fragments.join('+')} pb)` : 'Sem sítios clássicos'}`,
-    `- **Proteína:** ${cur.protein.map(p => p.abbr).join('-')}`,
+    `- **Proteína (3 letras):** ${cur.protein.map(p => p.abbr).join('-')}`,
+    `- **Proteína (1 letra):** \`${prot1Letter}\``,
     `## Quadros de Leitura (ORFs)\n${orfSummary}`
   ].join('\n');
   downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'relatorio-proteinsynthesis.md');
+  showBetaToast('Relatório Científico (.md) exportado com sucesso.');
 }
 
 async function init() {
@@ -1061,6 +1131,9 @@ async function init() {
   });
   $('beta-projector-btn')?.addEventListener('click', () => {
     applyProjectorMode(!document.body.classList.contains('projector-mode'));
+  });
+  $('beta-curtain-btn')?.addEventListener('click', () => {
+    applyAnswerCurtain(!document.body.classList.contains('projector-curtain'));
   });
   $('beta-to-classic').addEventListener('click', () => setPref('proteinSynthesis.uiMode', 'classic'));
 
@@ -1184,6 +1257,22 @@ async function init() {
     $('wb-dna-input').value = prev;
     lastObservedDna = prev;
     refreshWorkbench();
+  });
+  $('wb-copy-coding-btn')?.addEventListener('click', () => {
+    const seq = state.currentAnalysis?.complementDna || '';
+    if (!seq) return showBetaToast('Insira uma sequência na Bancada primeiro.', 'fa-exclamation-triangle');
+    copyTextSafe(seq, $('wb-copy-coding-btn'));
+  });
+  $('wb-copy-revcomp-btn')?.addEventListener('click', () => {
+    const comp = state.currentAnalysis?.complementDna || '';
+    const revComp = comp ? reverseComplementDna(comp) : '';
+    if (!revComp) return showBetaToast('Insira uma sequência na Bancada primeiro.', 'fa-exclamation-triangle');
+    copyTextSafe(revComp, $('wb-copy-revcomp-btn'));
+  });
+  $('wb-copy-prot1-btn')?.addEventListener('click', () => {
+    const aa1 = (state.currentAnalysis?.protein || []).map(p => p.aa).join('');
+    if (!aa1) return showBetaToast('Nenhum aminoácido traduzido para copiar.', 'fa-exclamation-triangle');
+    copyTextSafe(aa1, $('wb-copy-prot1-btn'));
   });
   $('wb-share-btn')?.addEventListener('click', async () => {
     const seq = state.currentAnalysis?.dna || $('wb-dna-input').value.trim();
@@ -1569,10 +1658,21 @@ async function init() {
     if (!e.target?.isConnected || basePopover.contains(e.target) || e.target.closest?.('#wb-duplex-grid')) return;
     closeBasePopover();
   });
+  let lastDnaPointerType = 'mouse';
+  $('wb-duplex-grid')?.addEventListener('pointerdown', (e) => {
+    lastDnaPointerType = e.pointerType || 'mouse';
+  });
   $('wb-duplex-grid')?.addEventListener('click', (e) => {
     const chip = e.target.closest?.('.nt-editable[data-nt-idx]');
     if (!chip) return;
-    editBaseAt(Number(chip.dataset.ntIdx), e.shiftKey);
+    const idx = Number(chip.dataset.ntIdx);
+    if (lastDnaPointerType === 'touch' && (basePopover?.hidden || activePopoverIdx !== idx)) {
+      lastDnaPointerType = 'mouse';
+      openBasePopover(idx);
+      return;
+    }
+    lastDnaPointerType = 'mouse';
+    editBaseAt(idx, e.shiftKey);
   });
   $('wb-duplex-grid')?.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -2348,6 +2448,13 @@ async function init() {
       e.preventDefault();
       applyProjectorMode(!document.body.classList.contains('projector-mode'));
       return;
+    }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'r') {
+      if (document.body.classList.contains('projector-mode') || !$('view-evaluation')?.hidden || !$('view-atlas')?.hidden) {
+        e.preventDefault();
+        applyAnswerCurtain(!document.body.classList.contains('projector-curtain'));
+        return;
+      }
     }
     if (!$('view-evaluation')?.hidden && ['1', '2', '3', '4'].includes(e.key)) {
       const opt = $('eval-options')?.querySelectorAll('.eval-opt-btn')[Number(e.key) - 1];

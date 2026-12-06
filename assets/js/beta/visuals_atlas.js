@@ -677,7 +677,7 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej') {
   });
 
   // Rótulo DSB acima do complexo Cas9 para zero sobreposição
-  svg.appendChild(elSvg('text', { x: 222, y: 14, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 700, fill: 'var(--danger)' }, '✂ Corte DSB (-3 pb)'));
+  svg.appendChild(elSvg('text', { x: 222, y: 14, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 700, fill: 'var(--danger)' }, 'Corte DSB (-3 pb)'));
 
   // Complexo Cas9 translúcido envolvendo bolha R-loop de 2 fitas
   svg.appendChild(elSvg('rect', { x: 18, y: 22, width: 356, height: 104, rx: 26, fill: 'var(--accent-soft)', stroke: 'var(--accent-border)', 'stroke-width': 1.5 }));

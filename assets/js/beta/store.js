@@ -6,12 +6,13 @@
 const DB_NAME = 'proteinSynthesisBetaDB';
 const DB_VERSION = 2;
 const MASTERY_FALLBACK_KEY = 'proteinSynthesis.masteryV1';
+const SRS_FALLBACK_KEY = 'proteinSynthesis.flashcardsSrsV1';
 let dbPromise = null;
 
 function openDb() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
-    if (!('indexedDB' in window)) {
+    if (typeof window === 'undefined' || !('indexedDB' in window)) {
       dbPromise = null;
       reject(new Error('IndexedDB indisponível'));
       return;
@@ -134,5 +135,42 @@ export async function loadMastery() {
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
+  }
+}
+
+export async function saveFlashcardsSrs(srsMap) {
+  const payload = { key: 'flashcardsSrs', cards: srsMap || {}, updatedAt: Date.now() };
+  setPref(SRS_FALLBACK_KEY, JSON.stringify(payload));
+  try {
+    const db = await openDb();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction('mastery', 'readwrite');
+      const req = tx.objectStore('mastery').put(payload);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return false;
+  }
+}
+
+export async function loadFlashcardsSrs() {
+  try {
+    const db = await openDb();
+    const rec = await new Promise((resolve, reject) => {
+      const tx = db.transaction('mastery', 'readonly');
+      const req = tx.objectStore('mastery').get('flashcardsSrs');
+      req.onsuccess = () => resolve(req.result?.cards || null);
+      req.onerror = () => reject(req.error);
+    });
+    if (rec && typeof rec === 'object') return rec;
+  } catch {
+    // Fallback localStorage
+  }
+  try {
+    const raw = getPref(SRS_FALLBACK_KEY, '');
+    return raw ? (JSON.parse(raw)?.cards || {}) : {};
+  } catch {
+    return {};
   }
 }

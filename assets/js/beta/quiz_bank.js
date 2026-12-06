@@ -903,6 +903,30 @@ export const STATIC_QUIZ_BANK = [
     distractors: ['Aumenta o recrutamento da via NHEJ para inserir deleções aleatórias no íntron', 'Converte a proteína Cas9 em transcriptase reversa mitocondrial', 'Substitui o códon de iniciação AUG por UGA para acelerar a tradução'],
     hint: 'Se o alelo corrigido ainda preservar intacto o alvo + PAM, o que a Cas9 ativa continuará fazendo com ele?',
     exp: 'Sem bloquear o reconhecimento da Cas9 após a recombinação homóloga, o alelo reparado sofreria novos cortes (NHEJ/indels); a troca sinônima no PAM protege o produto editado mantendo a proteína normal.'
+  },
+  {
+    cat: 'molecular', diff: 'facil', enem: true,
+    q: '[Cap. 2 · Regra de Chargaff] Uma molécula de DNA dupla-hélice apresenta 28% de adenina (A). De acordo com a relação de Chargaff, qual é o percentual esperado de guanina (G)?',
+    correct: '22% (pois A = T = 28%, restando 44% divididos igualmente entre G e C)',
+    distractors: ['28%, mantendo proporção 1:1 com adenina', '44%, correspondendo ao complemento direto de A + T', '14%, metade do percentual de adenina'],
+    hint: 'Em dupla fita: %A = %T e %G = %C, somando 100% no total.',
+    exp: 'Se %A = 28%, então %T = 28% (%A + %T = 56%). Os 44% restantes pertencem igualmente a C e G (%G = %C = 22%).'
+  },
+  {
+    cat: 'molecular', diff: 'facil', enem: true,
+    q: '[Cap. 2 · Estrutura do DNA] Por que uma região de DNA rica em pares G≡C possui temperatura de desnaturação (Tm) maior do que uma região rica em pares A=T?',
+    correct: 'Porque o pareamento G≡C forma 3 ligações (pontes) de hidrogênio, enquanto A=T forma apenas 2',
+    distractors: ['Porque os pares G≡C contêm uracila no lugar de timina', 'Porque a ligação fosfodiéster só existe entre guanina e citosina', 'Porque A e T são ambas pirimidinas de anel simples'],
+    hint: 'Compare o número de pontes de hidrogênio entre as bases complementares do DNA.',
+    exp: 'Cada par G≡C estabiliza a dupla-hélice com 3 ligações de hidrogênio (além de maior empilhamento π), exigindo maior energia térmica para separar as fitas.'
+  },
+  {
+    cat: 'molecular', diff: 'medio',
+    q: '[Cap. 2 · Antiparalelismo] Na dupla-hélice de DNA de Watson e Crick, por que o pareamento ocorre sempre entre uma purina (A/G) e uma pirimidina (T/C) em fitas antiparalelas?',
+    correct: 'Para manter constante o diâmetro (~2 nm) da dupla-hélice ao longo de toda a molécula',
+    distractors: ['Para permitir que ambas as fitas corram no mesmo sentido 5\'→3\'', 'Para que a RNA polimerase sintetize proteínas diretamente sobre o DNA', 'Para eliminar os grupos fosfato da espinha dorsal'],
+    hint: 'Purinas possuem 2 anéis aromáticos e pirimidinas possuem 1 anel. O que ocorreria se duas purinas pareassem?',
+    exp: 'Parear sempre 1 purina (2 anéis) + 1 pirimidina (1 anel) garante largura uniforme de 3 anéis (~2 nm), evitando distorções estéricas na hélice antiparalela 5\'→3\' / 3\'→5\'.'
   }
 ];
 

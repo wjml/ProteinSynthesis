@@ -32,7 +32,21 @@ const CAT_LABELS = {
   popgen: 'Genética Populacional',
   karyotype: 'Cariótipo'
 };
-const DIFF_LABELS = { facil: 'Fácil', medio: 'Média', dificil: 'Difícil' };
+const DIFF_LABELS = { facil: 'Fácil', medio: 'Média', dificil: 'Difícil', em: 'Fácil + Média' };
+
+export function resolveAtlasChapterForQuestion(item = {}) {
+  const txt = `${item.q || ''} ${item.exp || ''}`;
+  const cat = String(item.cat || '').toLowerCase();
+  if (cat === 'crispr') return 'crispr';
+  if (cat === 'mendel') return 'mendel';
+  if (cat === 'popgen') return 'popgen';
+  if (cat === 'pedigree' || cat === 'karyotype' || cat === 'citogenetica') return 'cytogen';
+  if (cat === 'dna' || /Chargaff|antiparalel|desoxirribose|purin|pirimidin|Okazaki|helicase|semiconservat|dupla[- ]hélice|Tm/i.test(txt)) return 'dna';
+  if (cat === 'rna' || /spliceossomo|splicing|lariat|íntron|éxon|Cap 5'|poli-A/i.test(txt)) return 'rna';
+  if (cat === 'codons' || /wobble|degener|códon|anticódon|trinca/i.test(txt)) return 'codons';
+  if (cat === 'mutacoes' || /falciforme|HbS|talassemia|fibrose cística|ΔF508|missense|nonsense|frameshift/i.test(txt)) return 'diseases';
+  return 'dogma';
+}
 
 const shuffleList = (arr) => {
   const out = [...arr];
@@ -45,7 +59,7 @@ const shuffleList = (arr) => {
 
 let cachedDocenteBank = null;
 
-function buildDocenteQuestions(count, axis) {
+function buildDocenteQuestions(count, axis, avoidTexts = null) {
   const pickRand = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const axisCycle = axis === 'mixed'
     ? ['molecular', 'mendel', 'popgen', 'pedigree', 'karyotype', 'crispr']
@@ -54,81 +68,94 @@ function buildDocenteQuestions(count, axis) {
   const items = [];
   for (let i = 0; i < count; i++) {
     const kind = axisCycle[i % axisCycle.length];
-    if (kind === 'mendel') {
-      const pairs = [
-        ['Aa', 'Aa', 'dominância completa', '3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa'],
-        ['Aa', 'aa', 'dominância completa (cruzamento-teste)', '1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa'],
-        ['AaBb', 'AaBb', 'segregação independente', '9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)'],
-        ['Iᴬi', 'Iᴮi', 'codominância (Sistema ABO)', '25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)'],
-        ['BbEe', 'BbEe', 'epistasia recessiva (Labrador)', '9 Preto (B_E_) : 3 Chocolate (bbE_) : 4 Dourado (__ee)']
-      ];
-      const pick = pickRand(pairs);
-      items.push({
-        kind,
-        text: `[BNCC EM13CNT205 · Mendel] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ${pick[0]} × ${pick[1]} (${pick[2]}).`,
-        keyText: `Cruzamento ${pick[0]} × ${pick[1]} → ${pick[3]}`
-      });
-    } else if (kind === 'popgen') {
-      const q = pickRand([0.1, 0.2, 0.25, 0.3, 0.4]);
-      const p = Number((1 - q).toFixed(2));
-      const N = pickRand([500, 1000, 2000]);
-      items.push({
-        kind,
-        text: `[BNCC EM13CNT205 · Hardy-Weinberg] Em uma população em equilíbrio com q = ${q}, calcule p, p², 2pq (portadores) e q² em ${N.toLocaleString('pt-BR')} indivíduos.`,
-        keyText: `p=${p}, q=${q} → AA=${Math.round(p * p * N)}, Aa=${Math.round(2 * p * q * N)}, aa=${Math.round(q * q * N)}`
-      });
-    } else if (kind === 'pedigree') {
-      const patKey = pickRand(['AR', 'AD', 'XR', 'MT']);
-      const pat = PEDIGREE_PATTERNS[patKey];
-      items.push({
-        kind,
-        patKey,
-        text: '[BNCC EM13CNT201 · Heredogramas] Analise o heredograma abaixo, identifique o padrão de herança mais provável e justifique com critérios genealógicos:',
-        keyText: `${pat.name}: ${pat.desc}`
-      });
-    } else if (kind === 'karyotype') {
-      const kKey = pickRand(['down', 'edwards', 'patau', 'turner', 'klinefelter', 'criduchat', 'philadelphia', 'robertsonian']);
-      const cond = KARYOTYPE_CONDITIONS[kKey] || KARYOTYPE_CONDITIONS.down;
-      items.push({
-        kind,
-        cond,
-        text: `[BNCC EM13CNT201 · Citogenética] A partir dos cromossomos destacados e da fórmula ISCN "${cond.iscn}", identifique a condição clínica e explique o mecanismo cromossômico envolvido:`,
-        keyText: `${cond.name} (${cond.iscn}): ${cond.desc}`
-      });
-    } else if (kind === 'crispr') {
-      const isCas12a = Math.random() < 0.4;
-      items.push({
-        kind,
-        text: isCas12a
-          ? '[BNCC EM13CNT304 · CRISPR] Compare as nucleases SpCas9 e LbCas12a quanto ao motivo PAM, extremidades do corte (cego vs. 5\'-overhang) e indique quando escolher NHEJ ou HDR.'
-          : '[BNCC EM13CNT304 · CRISPR] Em um protocolo de edição gênica com SpCas9 (PAM 5\'-NGG-3\'), explique a função do sgRNA (região Seed) e por que mutações silenciosas no PAM evitam reclivagem após HDR.',
-        keyText: isCas12a
-          ? 'SpCas9: PAM 5\'-NGG-3\', DSB cego (-3 pb); LbCas12a: PAM 5\'-TTTV-3\', corte escalonado 5\'-overhang. NHEJ → knockout (indels); HDR → edição precisa c/ molde.'
-          : 'Seed (8–10 nt proximais ao PAM) controla especificidade do R-loop; mutar silenciosamente o PAM no molde HDR impede nova clivagem pela Cas9 sem alterar o aminoácido.'
-      });
-    } else {
-      const dna = generateRandomCodingDna(5);
-      const sol = analyzeLocal(dna);
-      const aaStr = sol.protein.map(p => p.abbr).join('-') || 'Sem tradução';
-      items.push({
-        kind: 'molecular',
-        dna,
-        text: `[BNCC EM13CNT201 · Molecular] Transcreva (5'→3') e traduza (N→C) a fita molde de DNA (3'→5'): ${dna}`,
-        keyText: `DNA 3'-${dna}-5' → RNAm 5'-${sol.mrna}-3' → Proteína: ${aaStr} (${sol.biochemistry.lengthAa} aa · GC ${sol.gcPercent}%)`
-      });
+    let candidate = null;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      if (kind === 'mendel') {
+        const pairs = [
+          ['Aa', 'Aa', 'dominância completa', '3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa'],
+          ['Aa', 'aa', 'dominância completa (cruzamento-teste)', '1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa'],
+          ['AaBb', 'AaBb', 'segregação independente', '9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)'],
+          ['Iᴬi', 'Iᴮi', 'codominância (Sistema ABO)', '25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)'],
+          ['BbEe', 'BbEe', 'epistasia recessiva (Labrador)', '9 Preto (B_E_) : 3 Chocolate (bbE_) : 4 Dourado (__ee)']
+        ];
+        const pick = pickRand(pairs);
+        candidate = {
+          kind,
+          text: `[BNCC EM13CNT205 · Mendel] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ${pick[0]} × ${pick[1]} (${pick[2]}).`,
+          keyText: `Cruzamento ${pick[0]} × ${pick[1]} → ${pick[3]}`
+        };
+      } else if (kind === 'popgen') {
+        const q = pickRand([0.1, 0.2, 0.25, 0.3, 0.4]);
+        const p = Number((1 - q).toFixed(2));
+        const N = pickRand([500, 1000, 2000]);
+        candidate = {
+          kind,
+          text: `[BNCC EM13CNT205 · Hardy-Weinberg] Em uma população em equilíbrio com q = ${q}, calcule p, p², 2pq (portadores) e q² em ${N.toLocaleString('pt-BR')} indivíduos.`,
+          keyText: `p=${p}, q=${q} → AA=${Math.round(p * p * N)}, Aa=${Math.round(2 * p * q * N)}, aa=${Math.round(q * q * N)}`
+        };
+      } else if (kind === 'pedigree') {
+        const patKey = pickRand(['AR', 'AD', 'XR', 'MT']);
+        const pat = PEDIGREE_PATTERNS[patKey];
+        candidate = {
+          kind,
+          patKey,
+          text: `[BNCC EM13CNT201 · Heredogramas] Analise o heredograma abaixo (caso ${attempt + i + 1}), identifique o padrão de herança mais provável e justifique com critérios genealógicos:`,
+          keyText: `${pat.name}: ${pat.desc}`
+        };
+      } else if (kind === 'karyotype') {
+        const kKey = pickRand(['down', 'edwards', 'patau', 'turner', 'klinefelter', 'criduchat', 'philadelphia', 'robertsonian']);
+        const cond = KARYOTYPE_CONDITIONS[kKey] || KARYOTYPE_CONDITIONS.down;
+        candidate = {
+          kind,
+          cond,
+          text: `[BNCC EM13CNT201 · Citogenética] A partir dos cromossomos destacados e da fórmula ISCN "${cond.iscn}", identifique a condição clínica e explique o mecanismo cromossômico envolvido:`,
+          keyText: `${cond.name} (${cond.iscn}): ${cond.desc}`
+        };
+      } else if (kind === 'crispr') {
+        const isCas12a = attempt % 2 === 1 ? true : Math.random() < 0.45;
+        candidate = {
+          kind,
+          text: isCas12a
+            ? '[BNCC EM13CNT304 · CRISPR] Compare as nucleases SpCas9 e LbCas12a quanto ao motivo PAM, extremidades do corte (cego vs. 5\'-overhang) e indique quando escolher NHEJ ou HDR.'
+            : '[BNCC EM13CNT304 · CRISPR] Em um protocolo de edição gênica com SpCas9 (PAM 5\'-NGG-3\'), explique a função do sgRNA (região Seed) e por que mutações silenciosas no PAM evitam reclivagem após HDR.',
+          keyText: isCas12a
+            ? 'SpCas9: PAM 5\'-NGG-3\', DSB cego (-3 pb); LbCas12a: PAM 5\'-TTTV-3\', corte escalonado 5\'-overhang. NHEJ → knockout (indels); HDR → edição precisa c/ molde.'
+            : 'Seed (8–10 nt proximais ao PAM) controla especificidade do R-loop; mutar silenciosamente o PAM no molde HDR impede nova clivagem pela Cas9 sem alterar o aminoácido.'
+        };
+      } else {
+        const dna = generateRandomCodingDna(5);
+        const sol = analyzeLocal(dna);
+        const aaStr = sol.protein.map(p => p.abbr).join('-') || 'Sem tradução';
+        candidate = {
+          kind: 'molecular',
+          dna,
+          text: `[BNCC EM13CNT201 · Molecular] Transcreva (5'→3') e traduza (N→C) a fita molde de DNA (3'→5'): ${dna}`,
+          keyText: `DNA 3'-${dna}-5' → RNAm 5'-${sol.mrna}-3' → Proteína: ${aaStr} (${sol.biochemistry.lengthAa} aa · GC ${sol.gcPercent}%)`
+        };
+      }
+      if (!avoidTexts || !avoidTexts.has(candidate.text)) break;
     }
+    if (avoidTexts && candidate) avoidTexts.add(candidate.text);
+    items.push(candidate);
   }
   return items;
 }
 
-function permuteFormB(items) {
-  if (items.length <= 1) return [...items];
-  // Rotação + inversão determinística para garantir ordem anti-cola distinta da Prova A
-  const rev = [...items].reverse();
-  if (rev.length > 2 && rev[0] === items[0]) {
-    rev.push(rev.shift());
+function sanitizeQrBaseUrl(rawUrl = '') {
+  const trimmed = String(rawUrl || '').trim();
+  if (trimmed) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '') || parsed.origin;
+      }
+    } catch {
+      // Ignora URL inválida e usa origem atual
+    }
   }
-  return rev;
+  return (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null')
+    ? `${window.location.origin}${window.location.pathname}`
+    : 'https://proteinsynthesis.app/beta';
 }
 
 function renderQuestionLi(item, isStudent) {
@@ -179,21 +206,19 @@ export function generateDocenteList(forceReshuffle = false) {
   preview.textContent = '';
 
   if (forceReshuffle || !cachedDocenteBank || cachedDocenteBank.count !== count || cachedDocenteBank.axis !== axis) {
-    cachedDocenteBank = { count, axis, items: buildDocenteQuestions(count, axis) };
+    const usedTexts = new Set();
+    const itemsA = buildDocenteQuestions(count, axis, usedTexts);
+    const itemsB = buildDocenteQuestions(count, axis, usedTexts);
+    cachedDocenteBank = { count, axis, itemsA, itemsB };
   }
 
   const forms = formType === 'AB'
-    ? [{ code: 'A', items: cachedDocenteBank.items }, { code: 'B', items: permuteFormB(cachedDocenteBank.items) }]
-    : [{ code: formType, items: formType === 'B' ? permuteFormB(cachedDocenteBank.items) : cachedDocenteBank.items }];
+    ? [{ code: 'A', items: cachedDocenteBank.itemsA }, { code: 'B', items: cachedDocenteBank.itemsB }]
+    : [{ code: formType, items: formType === 'B' ? cachedDocenteBank.itemsB : cachedDocenteBank.itemsA }];
 
   const activeSeq = String($('wb-dna-input')?.value || '').toUpperCase().replace(/[^ATCG]/g, '').slice(0, 48);
-  const firstMol = cachedDocenteBank.items.find(it => it.dna)?.dna || activeSeq;
-  const baseOrigin = (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null')
-    ? `${window.location.origin}${window.location.pathname}`
-    : 'https://proteinsynthesis.app/beta';
-  const qrUrl = firstMol
-    ? `${baseOrigin}?mode=workbench&seq=${firstMol}`
-    : `${baseOrigin}?mode=evaluation`;
+  const customQrBase = $('docente-qr-base')?.value ?? getPref('proteinSynthesis.docenteQrBase', '');
+  const baseOrigin = sanitizeQrBaseUrl(customQrBase);
 
   const answerKeys = [];
 
@@ -231,6 +256,10 @@ export function generateDocenteList(forceReshuffle = false) {
     examHead.appendChild(metaBox);
 
     if (includeQr) {
+      const formMol = form.items.find(it => it.dna)?.dna || activeSeq;
+      const qrUrl = formMol
+        ? `${baseOrigin}?mode=workbench&seq=${formMol}`
+        : `${baseOrigin}?mode=evaluation`;
       const qrBox = document.createElement('div');
       qrBox.className = 'docente-qr-box';
       qrBox.appendChild(renderQrCodeSvg(qrUrl, { px: 76, quiet: 2, ariaLabel: `QR Code da Prova Tipo ${form.code} para abrir na Bancada` }));
@@ -294,6 +323,14 @@ export function initEvaluationStudio({
   $('docente-form-type')?.addEventListener('change', () => generateDocenteList(false));
   $('docente-qr-toggle')?.addEventListener('change', () => generateDocenteList(false));
   $('docente-count')?.addEventListener('change', () => generateDocenteList(true));
+  const qrBaseEl = $('docente-qr-base');
+  if (qrBaseEl) {
+    qrBaseEl.value = getPref('proteinSynthesis.docenteQrBase', '');
+    qrBaseEl.addEventListener('input', () => {
+      setPref('proteinSynthesis.docenteQrBase', qrBaseEl.value.trim());
+      generateDocenteList(false);
+    });
+  }
   ['docente-school', 'docente-teacher', 'docente-class'].forEach(id => $(id)?.addEventListener('input', () => generateDocenteList(false)));
   $('docente-print-btn')?.addEventListener('click', () => window.print());
   $('docente-export-md')?.addEventListener('click', exportMarkdownReport);
@@ -348,12 +385,17 @@ export function initEvaluationStudio({
   syncMistakesButton();
 
   let staticDeck = [];
+  const matchesDiff = (qDiff, filterDiff) => {
+    if (filterDiff === 'all') return true;
+    if (filterDiff === 'em') return qDiff === 'facil' || qDiff === 'medio';
+    return qDiff === filterDiff;
+  };
   const rebuildStaticDeck = () => {
     const cat = $('beta-quiz-cat')?.value || 'all';
     const diff = $('beta-quiz-diff')?.value || 'all';
     let filtered = STATIC_QUIZ_BANK.filter(q =>
       (cat === 'all' || (cat === 'enem' ? Boolean(q.enem) : q.cat === cat)) &&
-      (diff === 'all' || q.diff === diff)
+      matchesDiff(q.diff, diff)
     );
     if (!filtered.length && diff !== 'all') {
       filtered = STATIC_QUIZ_BANK.filter(q => (cat === 'all' || (cat === 'enem' ? Boolean(q.enem) : q.cat === cat)));
@@ -513,18 +555,16 @@ export function initEvaluationStudio({
             ? `Resposta correta!${expSuffix}`
             : `Incorreto. Gabarito: ${item.opts[item.ans]}.${expSuffix}${overSuffix}`;
           if (!ok) {
-            const catToAtlas = {
-              molecular: 'dogma', dogma: 'dogma', dna: 'dna', rna: 'rna', codons: 'codons',
-              mutacoes: 'diseases', crispr: 'crispr', mendel: 'mendel',
-              popgen: 'popgen', pedigree: 'cytogen', karyotype: 'cytogen', citogenetica: 'cytogen'
-            };
-            const targetCh = catToAtlas[item.cat];
+            const targetCh = resolveAtlasChapterForQuestion(item);
             if (targetCh && ATLAS_CHAPTER_META[targetCh]) {
               const revBtn = document.createElement('button');
               revBtn.type = 'button';
               revBtn.className = 'beta-btn-mini';
               revBtn.style.marginLeft = '10px';
-              revBtn.textContent = `📖 Revisar ${ATLAS_CHAPTER_META[targetCh].tag}`;
+              const ico = document.createElement('i');
+              ico.className = 'fas fa-book-open';
+              ico.setAttribute('aria-hidden', 'true');
+              revBtn.append(ico, document.createTextNode(` Revisar ${ATLAS_CHAPTER_META[targetCh].tag}`));
               revBtn.addEventListener('click', () => {
                 setMode('atlas');
                 selectAtlasChapter?.(targetCh);
@@ -549,9 +589,20 @@ export function initEvaluationStudio({
     if (sb) { sb.hidden = true; sb.textContent = 'Sequência: 0'; }
   };
 
+  const clearQuizPresetActive = () => {
+    ['quiz-preset-em', 'quiz-preset-grad', 'quiz-preset-pos'].forEach(id => $(id)?.classList.remove('active'));
+  };
+  const syncInitialPresetBadge = () => {
+    const curLayer = document.body?.getAttribute('data-layer') || 'intermediate';
+    const idMap = { basic: 'quiz-preset-em', intermediate: 'quiz-preset-grad', advanced: 'quiz-preset-pos' };
+    clearQuizPresetActive();
+    $(idMap[curLayer] || 'quiz-preset-grad')?.classList.add('active');
+  };
+  syncInitialPresetBadge();
+
   $('beta-quiz-mode')?.addEventListener('change', () => { resetQuizCounters(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
-  $('beta-quiz-cat')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
-  $('beta-quiz-diff')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
+  $('beta-quiz-cat')?.addEventListener('change', () => { clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
+  $('beta-quiz-diff')?.addEventListener('change', () => { clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
 
   const applyQuizPreset = (layer, diff, activeId) => {
     setLayer(layer);
@@ -561,14 +612,18 @@ export function initEvaluationStudio({
     rebuildStaticDeck();
     renderQuiz();
   };
-  $('quiz-preset-em')?.addEventListener('click', () => applyQuizPreset('basic', 'facil', 'quiz-preset-em'));
+  $('quiz-preset-em')?.addEventListener('click', () => applyQuizPreset('basic', 'em', 'quiz-preset-em'));
   $('quiz-preset-grad')?.addEventListener('click', () => applyQuizPreset('intermediate', 'medio', 'quiz-preset-grad'));
   $('quiz-preset-pos')?.addEventListener('click', () => applyQuizPreset('advanced', 'dificil', 'quiz-preset-pos'));
 
   $('beta-quiz-hint-btn')?.addEventListener('click', () => {
     const hBox = $('eval-hint');
     if (!hBox || !currentQuizItem) return;
-    hBox.textContent = `💡 ${getQuizHint(currentQuizItem)}`;
+    hBox.textContent = '';
+    const ico = document.createElement('i');
+    ico.className = 'fas fa-lightbulb';
+    ico.setAttribute('aria-hidden', 'true');
+    hBox.append(ico, document.createTextNode(` ${getQuizHint(currentQuizItem)}`));
     hBox.hidden = false;
   });
   $('quiz-review-mistakes-btn')?.addEventListener('click', () => {

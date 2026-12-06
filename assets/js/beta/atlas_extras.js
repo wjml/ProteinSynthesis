@@ -4,6 +4,34 @@
  */
 
 import { STATIC_QUIZ_BANK } from './quiz_bank.js';
+import { loadFlashcardsSrs, saveFlashcardsSrs } from './store.js';
+
+export const LEITNER_INTERVALS_MS = [
+  0,
+  1 * 86400000,
+  3 * 86400000,
+  7 * 86400000,
+  14 * 86400000
+];
+
+export function advanceLeitnerCard(entry = null, knew = true, nowMs = Date.now()) {
+  const prevBox = Math.max(1, Math.min(5, Number(entry?.box) || 1));
+  const nextBox = knew ? Math.min(5, prevBox + 1) : 1;
+  const interval = LEITNER_INTERVALS_MS[nextBox - 1] || 0;
+  return {
+    box: nextBox,
+    reviews: (Number(entry?.reviews) || 0) + 1,
+    lastReviewedAt: nowMs,
+    nextReviewAt: knew ? nowMs + interval : nowMs
+  };
+}
+
+let srsCache = {};
+let srsLoaded = false;
+loadFlashcardsSrs().then((cards) => {
+  if (cards && typeof cards === 'object') srsCache = cards;
+  srsLoaded = true;
+}).catch(() => { srsLoaded = true; });
 
 export const ATLAS_CHAPTER_ORDER = ['dogma', 'dna', 'rna', 'codons', 'diseases', 'crispr', 'mendel', 'popgen', 'cytogen'];
 
@@ -119,14 +147,34 @@ export function renderChapterGlossary(ch) {
     let scope = 'chapter';
     let idx = 0;
     let flipped = false;
-    const mastered = new Set();
 
-    const getDeck = () => (scope === 'all' ? allItems : items.map((it) => ({ ...it, tag: ATLAS_CHAPTER_META[ch]?.tag || ch })));
+    const getDeck = () => {
+      const rawDeck = scope === 'all'
+        ? allItems
+        : items.map((it) => ({ ...it, tag: ATLAS_CHAPTER_META[ch]?.tag || ch }));
+      const now = Date.now();
+      return [...rawDeck].sort((a, b) => {
+        const sa = srsCache[a.term];
+        const sb = srsCache[b.term];
+        const dueA = !sa || (sa.nextReviewAt || 0) <= now ? 0 : 1;
+        const dueB = !sb || (sb.nextReviewAt || 0) <= now ? 0 : 1;
+        if (dueA !== dueB) return dueA - dueB;
+        return (sa?.box || 1) - (sb?.box || 1);
+      });
+    };
 
     const renderFlashcard = () => {
       const deck = getDeck();
       if (!deck.length) return;
       const cur = deck[idx % deck.length];
+      const entry = srsCache[cur.term] || { box: 1, reviews: 0, nextReviewAt: 0 };
+      const now = Date.now();
+      const dueCount = deck.filter(d => {
+        const s = srsCache[d.term];
+        return !s || (s.nextReviewAt || 0) <= now;
+      }).length;
+      const masteredCount = Object.values(srsCache).filter(s => (s?.box || 1) >= 4).length;
+
       fcStage.textContent = '';
 
       const top = document.createElement('div');
@@ -134,7 +182,7 @@ export function renderChapterGlossary(ch) {
       top.style.marginBottom = '8px';
       const meta = document.createElement('span');
       meta.className = 'orf-frame-badge mono';
-      meta.textContent = `Card ${(idx % deck.length) + 1}/${deck.length} · ${cur.tag} · Dominados: ${mastered.size}`;
+      meta.textContent = `Card ${(idx % deck.length) + 1}/${deck.length} · ${cur.tag} · Caixa ${entry.box}/5 · Pendentes: ${dueCount} · Dominados: ${masteredCount}`;
       const scopeBtn = document.createElement('button');
       scopeBtn.type = 'button';
       scopeBtn.className = 'beta-btn-mini';
@@ -169,8 +217,10 @@ export function renderChapterGlossary(ch) {
       const againBtn = document.createElement('button');
       againBtn.type = 'button';
       againBtn.className = 'beta-btn-mini';
-      againBtn.textContent = '↺ Rever depois';
+      againBtn.textContent = '↺ Errei (Caixa 1)';
       againBtn.addEventListener('click', () => {
+        srsCache[cur.term] = advanceLeitnerCard(srsCache[cur.term], false);
+        saveFlashcardsSrs(srsCache);
         idx = (idx + 1) % deck.length;
         flipped = false;
         renderFlashcard();
@@ -178,9 +228,10 @@ export function renderChapterGlossary(ch) {
       const okBtn = document.createElement('button');
       okBtn.type = 'button';
       okBtn.className = 'beta-btn-mini active';
-      okBtn.textContent = '✓ Dominei';
+      okBtn.textContent = entry.box >= 5 ? '✓ Manter Caixa 5 (14d)' : `✓ Acertei → Caixa ${Math.min(5, entry.box + 1)}`;
       okBtn.addEventListener('click', () => {
-        mastered.add(cur.term);
+        srsCache[cur.term] = advanceLeitnerCard(srsCache[cur.term], true);
+        saveFlashcardsSrs(srsCache);
         idx = (idx + 1) % deck.length;
         flipped = false;
         renderFlashcard();
@@ -189,7 +240,7 @@ export function renderChapterGlossary(ch) {
       fcStage.append(top, card, actions);
     };
 
-    fcToggle.onclick = () => {
+    fcToggle.onclick = async () => {
       const opening = fcStage.hidden;
       fcStage.hidden = !opening;
       fcToggle.classList.toggle('active', opening);
@@ -197,6 +248,11 @@ export function renderChapterGlossary(ch) {
       if (chipsHost) chipsHost.hidden = opening;
       if (defHost) defHost.hidden = opening;
       if (opening) {
+        if (!srsLoaded) {
+          const loaded = await loadFlashcardsSrs();
+          if (loaded && typeof loaded === 'object') srsCache = { ...loaded, ...srsCache };
+          srsLoaded = true;
+        }
         idx = 0;
         flipped = false;
         renderFlashcard();
@@ -275,7 +331,7 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
       const dogPool = pool.filter(q => /dogma|replicação|transcrição|tradução|ribossomo|polimerase/i.test(q.q));
       if (dogPool.length) pool = dogPool;
     } else if (curCh === 'dna') {
-      const dnaPool = pool.filter(q => /DNA|Chargaff|antiparalel|hidrogênio|purin|pirimidin|desoxirribose|replicação|Okazaki|helicase|complementar/i.test(q.q));
+      const dnaPool = pool.filter(q => /Chargaff|antiparalel|hidrogênio|purin|pirimidin|desoxirribose|Okazaki|helicase|semiconservat|Tm|pontes/i.test(q.q));
       if (dnaPool.length) pool = dnaPool;
     } else if (curCh === 'crispr') {
       const crPool = STATIC_QUIZ_BANK.filter(q => q.cat === 'crispr' || /\b(CRISPR|Cas9|Cas12a|PAM|NHEJ|HDR)\b/i.test(q.q));

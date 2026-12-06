@@ -4,7 +4,7 @@
  * Glossário/Flashcards, Cheque Rápido, DUA Leitura em Voz Alta e navegação sequencial).
  */
 
-import { FALLBACK_DISEASES } from './bio.js';
+import { FALLBACK_DISEASES, CODONS } from './bio.js';
 import { getPref, setPref } from './store.js';
 import { CODON_64 } from './labs_extra.js';
 import {
@@ -400,10 +400,18 @@ export function initAtlasStudio({
   const codonGrid = $('atlas-codon-quickgrid');
   if (codonGrid) {
     let lockedCodon = 'AUG';
+    const codonClassCss = (type = '', aaTxt = '') => {
+      if (aaTxt === 'STOP' || type === 'Término') return 'codon-cls-stop';
+      if (type.includes('Ácido')) return 'codon-cls-acid';
+      if (type.includes('Básico')) return 'codon-cls-basic';
+      if (type.includes('Polar')) return 'codon-cls-polar';
+      return 'codon-cls-apolar';
+    };
     Object.entries(CODON_64).forEach(([codon, aa]) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'codon-64-btn';
+      const chemCls = codonClassCss(CODONS[codon]?.type || '', aa);
+      b.className = `codon-64-btn ${chemCls}`;
       b.dataset.codon = codon;
       b.dataset.aa = aa.replace('*', '').toUpperCase();
       b.textContent = `${codon} · ${aa}`;

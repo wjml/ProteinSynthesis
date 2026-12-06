@@ -724,7 +724,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
               `<text x="${(drawX + intronWCur - 16).toFixed(1)}" y="${(trackY - 7).toFixed(1)}" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">AG</text>`,
               spliceDockT > 0.08 ? `<ellipse cx="${midX.toFixed(1)}" cy="${(trackY - 22 - 12 * lariatT).toFixed(1)}" rx="44" ry="12" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6" opacity="${spliceDockT.toFixed(2)}"/>` : '',
               spliceDockT > 0.08 ? `<text x="${midX.toFixed(1)}" y="${(trackY - 19 - 12 * lariatT).toFixed(1)}" text-anchor="middle" font-size="6.6" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)" opacity="${spliceDockT.toFixed(2)}">U1·U2·U4/5/6</text>` : '',
-              canTriggerSplice && segIdx === 1 ? `<rect x="${(midX - 42).toFixed(1)}" y="${(trackY - 46).toFixed(1)}" width="84" height="16" rx="8" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 35.5).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">⚡ Excisar Lariat</text>` : '',
+              canTriggerSplice && segIdx === 1 ? `<rect x="${(midX - 42).toFixed(1)}" y="${(trackY - 46).toFixed(1)}" width="84" height="16" rx="8" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 35.5).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">Excisar Lariat</text>` : '',
               `</g>`
             );
           }
@@ -997,7 +997,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       setPlayUI(false);
       animateToStep(tx.model.phases.spliceLariat, false);
       if (statusEl) {
-        statusEl.textContent = '⚡ Splicing acionado manualmente! Spliceossomo (U1·U2·U4/U5/U6) catalisa transesterificação em GU·A·AG, libera Laço Lariat e liga os éxons!';
+        statusEl.textContent = 'Splicing acionado manualmente! Spliceossomo (U1·U2·U4/U5/6) catalisa transesterificação em GU·A·AG, libera Laço Lariat e liga os éxons!';
       }
       return;
     }

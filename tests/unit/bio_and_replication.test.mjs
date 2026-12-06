@@ -529,3 +529,39 @@ test('Rodada H1 (P1): SantaLucia 2004 + Mg2+, RFLP 294pb, RSCU Mito, ACMG confli
   const mutSl = shared.analyzeSequence('TACTTTAATAAAAAA');
   assert.match(bio.formatHgvsVariant(wtSl, mutSl), /p\.Ter3Leuext\*/);
 });
+
+test('Rodada H2 (Pedagogia & UX P1): Leitner SRS, questões Cap.2 DNA/Chargaff e remediação exata de capítulos', async () => {
+  const { STATIC_QUIZ_BANK } = await import('../../assets/js/beta/quiz_bank.js');
+  const { advanceLeitnerCard } = await import('../../assets/js/beta/atlas_extras.js');
+  const { resolveAtlasChapterForQuestion } = await import('../../assets/js/beta/evaluation_studio.js');
+
+  // Cap. 2 DNA & Chargaff presente no banco (>= 127)
+  assert.ok(STATIC_QUIZ_BANK.length >= 127, `Banco deveria ter >=127 questões, tem ${STATIC_QUIZ_BANK.length}`);
+  const dnaCap2 = STATIC_QUIZ_BANK.filter(q => /Chargaff|antiparalel|pontes.*hidrogênio|ligações.*hidrogênio/i.test(q.q));
+  assert.ok(dnaCap2.length >= 2);
+
+  // Remediação pós-erro aponta capítulo exato
+  assert.equal(resolveAtlasChapterForQuestion({ cat: 'molecular', q: 'Pela regra de Chargaff no DNA...' }), 'dna');
+  assert.equal(resolveAtlasChapterForQuestion({ cat: 'molecular', q: 'Como o spliceossomo remove íntrons via lariat?' }), 'rna');
+  assert.equal(resolveAtlasChapterForQuestion({ cat: 'molecular', q: 'Qual é o efeito do códon wobble?' }), 'codons');
+  assert.equal(resolveAtlasChapterForQuestion({ cat: 'molecular', q: 'Na anemia falciforme (HbS)...' }), 'diseases');
+  assert.equal(resolveAtlasChapterForQuestion({ cat: 'crispr', q: 'PAM NGG Cas9' }), 'crispr');
+  assert.equal(resolveAtlasChapterForQuestion({ cat: 'popgen', q: 'Equilíbrio de HW' }), 'popgen');
+
+  // Flashcards SRS Leitner caixas 1 -> 5 e reset em erro
+  const t0 = 1_700_000_000_000;
+  let card = advanceLeitnerCard(null, true, t0);
+  assert.equal(card.box, 2);
+  assert.equal(card.nextReviewAt, t0 + 86400000);
+  card = advanceLeitnerCard(card, true, t0);
+  assert.equal(card.box, 3);
+  card = advanceLeitnerCard(card, true, t0);
+  assert.equal(card.box, 4);
+  card = advanceLeitnerCard(card, true, t0);
+  assert.equal(card.box, 5);
+  card = advanceLeitnerCard(card, true, t0);
+  assert.equal(card.box, 5);
+  const reset = advanceLeitnerCard(card, false, t0);
+  assert.equal(reset.box, 1);
+  assert.equal(reset.nextReviewAt, t0);
+});
