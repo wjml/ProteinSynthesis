@@ -1347,6 +1347,10 @@
         <span class="orf-frame-badge" id="ribo-hud-wobble">Wobble: —</span>
         <span class="orf-frame-badge" id="ribo-hud-factor">Fator: Met-tRNAi</span>
         <label class="wt-compare-toggle" style="font-size:0.74rem; margin-left:auto;">
+          <input type="checkbox" id="ribo-game-toggle">
+          <span>Desafio tRNA</span>
+        </label>
+        <label class="wt-compare-toggle" style="font-size:0.74rem;">
           <input type="checkbox" id="ribo-polysome-toggle">
           <span>Modo Polissomo</span>
         </label>
@@ -1368,7 +1372,16 @@
             </div>
             <p id="ribo-pop-body"></p>
           </div>
-          <svg id="ribo-scene-svg" class="ribo-scene-svg" viewBox="0 0 760 280" preserveAspectRatio="xMidYMid meet"></svg>
+          <svg id="ribo-scene-svg" class="ribo-scene-svg" viewBox="0 0 760 306" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div id="ribo-game-bar" class="ribo-game-bar" hidden>
+          <div class="ribo-game-head mono">
+            <strong id="ribo-game-prompt">Escolha o tRNA cognato para o Sítio A:</strong>
+            <span class="orf-frame-badge" id="ribo-game-score">Acertos: 0 / 0 · Combo ×0</span>
+          </div>
+          <div class="ribo-game-opts" id="ribo-game-opts"></div>
+          <p class="ribo-game-fb mono" id="ribo-game-fb" hidden role="status" aria-live="polite"></p>
         </div>
 
         <div class="ribo-mrna-bar">

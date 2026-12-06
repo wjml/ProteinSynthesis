@@ -1959,8 +1959,46 @@ body.dark-theme .inline-allele-btn.active {
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
+}
+
+.ribo-game-bar {
+  margin: 4px 0 2px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--accent-border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ribo-game-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+}
+
+.ribo-game-opts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ribo-game-opt {
+  flex: 1 1 150px;
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.ribo-game-fb {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--accent);
 }
 
 .ribo-site {
@@ -2854,6 +2892,18 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
   height: 330px;
   min-width: 100%;
   user-select: none;
+}
+
+/* Simetria rotacional C₂ da Forquilha Esquerda (←): inverte linhas Líder↔Tardia no grid lateral e mantém textos SVG eretos */
+.repl-track-frame.is-left-fork .is-row-tpl-top { grid-row: 1; }
+.repl-track-frame.is-left-fork .is-row-lead { grid-row: 2; }
+.repl-track-frame.is-left-fork .is-row-fork { grid-row: 3; }
+.repl-track-frame.is-left-fork .is-row-lag { grid-row: 4; }
+.repl-track-frame.is-left-fork .is-row-tpl-bot { grid-row: 5; }
+.repl-track-frame.is-left-fork .repl-scene-svg text {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(-1, -1);
 }
 
 .repl-svg-enz-hit {
