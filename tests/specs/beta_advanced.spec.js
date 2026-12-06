@@ -19,7 +19,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     }));
 
     expect(bootMetrics.domCount).toBeLessThan(1300);
-    expect(bootMetrics.lazyRemaining).toBe(8);
+    expect(bootMetrics.lazyRemaining).toBe(10);
     expect(bootMetrics.spriteSymbols).toBeGreaterThanOrEqual(25);
     expect(bootMetrics.svgUses).toBeGreaterThanOrEqual(10);
     expect(bootMetrics.unhydratedFa).toBe(0);
@@ -139,6 +139,56 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#atlas-crispr-svg svg')).toBeVisible();
 
     // Verificar zero overflow horizontal no viewport atual (desktop/tablet/mobile via Playwright projects)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('Rodada J1 — Regulação/NMD/Reparo, Genômica Clínica/VCF/CPIC e Smith-Waterman BLOSUM62', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+
+    // Lab Regulação, Epigenética & Reparo
+    await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
+    await expect(page.locator('#lab-panel-regulation')).toBeVisible();
+    await expect(page.locator('#operon-svg-host svg')).toBeVisible();
+    await page.locator('#lac-genotype-select').selectOption('lacIs');
+    await expect(page.locator('#operon-lac-badge')).toContainText('2%');
+
+    await page.locator('#reg-mode-tabs [data-reg-tab="repair"]').click();
+    await expect(page.locator('#sl-summary-out')).toContainText('Letalidade Sintética');
+
+    await page.locator('#reg-mode-tabs [data-reg-tab="epigenetics"]').click();
+    await page.locator('#imp-scenario-select').selectOption('pws_upd_mat');
+    await expect(page.locator('#imp-detail-out')).toContainText('MS-MLPA');
+
+    await page.locator('#reg-mode-tabs [data-reg-tab="nmd"]').click();
+    await page.locator('[data-nmd-preset="365"]').click();
+    await expect(page.locator('#nmd-outcome-badge')).toContainText('Escape');
+
+    // Lab Genômica Clínica & NGS
+    await page.locator('#beta-lab-switcher [data-lab="clinical"]').click();
+    await expect(page.locator('#lab-panel-clinical')).toBeVisible();
+    await page.locator('#pgx-gene-select').selectOption('CYP2D6');
+    await page.locator('#pgx-diplotype-select').selectOption('*1/*1xN');
+    await expect(page.locator('#pgx-out')).toContainText('CONTRAINDICADO');
+
+    await page.locator('#clin-mode-tabs [data-clin-tab="ngs"]').click();
+    await expect(page.locator('#vcf-table-body tr')).toHaveCount(4);
+    await expect(page.locator('#vcf-pileup-svg svg')).toBeVisible();
+
+    await page.locator('#clin-mode-tabs [data-clin-tab="repeats"]').click();
+    await page.locator('#rep-locus-select').selectOption('FMR1');
+    await expect(page.locator('#rep-summary-out')).toContainText('X Frágil');
+
+    // Pesquisa & Pós: Smith-Waterman BLOSUM62
+    await page.locator('#beta-lab-switcher [data-lab="research"]').click();
+    await page.locator('#research-mode-tabs [data-res-tab="pairwise"]').click();
+    await page.locator('[data-pw-preset="sw_motif"]').click();
+    await expect(page.locator('#pw-stats-badge')).toContainText('Smith-Waterman (BLOSUM62)');
+
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);

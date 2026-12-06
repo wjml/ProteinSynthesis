@@ -515,6 +515,8 @@
               <button type="button" class="ref-item" data-lab="pedigree"><i class="fas fa-sitemap" aria-hidden="true"></i> Heredogramas &amp; Bayes</button>
               <button type="button" class="ref-item" data-lab="karyotype"><i class="fas fa-th-large" aria-hidden="true"></i> Cariótipo &amp; Citogenética</button>
               <button type="button" class="ref-item" data-lab="research"><i class="fas fa-flask" aria-hidden="true"></i> Pesquisa &amp; Pós (PCR · Gel · ACMG)</button>
+              <button type="button" class="ref-item" data-lab="regulation"><i class="fas fa-layer-group" aria-hidden="true"></i> Regulação, Epigenética &amp; Reparo</button>
+              <button type="button" class="ref-item" data-lab="clinical"><i class="fas fa-microscope" aria-hidden="true"></i> Genômica Clínica &amp; NGS</button>
             </div>
           </div>
 
@@ -1430,15 +1432,22 @@
               <!-- Sub-aba 5: Alinhamento Pairwise Livre (Needleman-Wunsch · DNA ou Proteína) -->
               <div id="research-sub-pairwise" class="mendel-subpanel" hidden>
                 <div class="wb-section-head">
-                  <div class="strand-panel-title">ALINHAMENTO GLOBAL PAIRWISE (NEEDLEMAN-WUNSCH · DNA / PROTEÍNA)</div>
+                  <div class="strand-panel-title">ALINHAMENTO PAIRWISE (GOTOH AFIM · BLOSUM62 / SMITH-WATERMAN)</div>
                   <div class="wb-compare-group">
+                    <select id="pw-algo-select" aria-label="Algoritmo de alinhamento pairwise">
+                      <option value="global" selected>Global (Needleman-Wunsch-Gotoh)</option>
+                      <option value="local">Local (Smith-Waterman · Domínios)</option>
+                    </select>
                     <select id="pw-mode-select" aria-label="Tipo de sequência para alinhamento pairwise">
                       <option value="dna" selected>DNA / RNA (A, T, C, G, U)</option>
-                      <option value="protein">Proteína (20 aa · Similaridade Bioquímica)</option>
+                      <option value="protein">Proteína (20 aa · BLOSUM62)</option>
                     </select>
+                    <label class="u-fs-74">Gap Open: <input type="number" id="pw-gap-open" min="1" max="25" value="5" class="u-w-54"></label>
+                    <label class="u-fs-74">Ext: <input type="number" id="pw-gap-extend" min="1" max="10" value="1" class="u-w-54"></label>
                     <button type="button" class="beta-btn-mini" data-pw-preset="hbs">HbA × HbS</button>
                     <button type="button" class="beta-btn-mini" data-pw-preset="cftr">CFTR ΔF508</button>
                     <button type="button" class="beta-btn-mini" data-pw-preset="prot">Proteína β-Glob.</button>
+                    <button type="button" class="beta-btn-mini" data-pw-preset="sw_motif">SW Domínio</button>
                     <button type="button" class="beta-btn-mini" id="pw-load-bench-btn">Usar Bancada</button>
                   </div>
                 </div>
@@ -1463,6 +1472,241 @@
                   <li><strong>RT-qPCR (Pfaffl, 2001):</strong> razão <code>R = E_alvo^(ΔCt_alvo) / E_ref^(ΔCt_ref)</code> (MIQE recomenda <code>E ∈ [90%, 110%]</code>).</li>
                   <li><strong>ACMG/AMP (Richards et al., 2015):</strong> combinação ponderada <code>PVS / PS / PM / PP</code> e <code>BA / BS / BP</code>; evidências fortes conflitantes classificam como <code>VUS</code>.</li>
                   <li><strong>Alinhamento &amp; LD:</strong> Needleman-Wunsch (1970) global <code>O(n·m)</code>; <code>χ² = 2N·r²</code> para <code>N</code> diploides (<code>2N</code> haplótipos).</li>
+                </ul>
+              </details>
+            </div>
+      </template>
+    </div>
+
+          <!-- SUB-MÓDULO: REGULAÇÃO GÊNICA, REPARO DE DNA, EPIGENÉTICA & NMD -->
+          <div id="lab-panel-regulation" class="lab-panel" hidden>
+      <template data-lazy-tpl>
+            <div class="beta-card">
+              <div class="wb-section-head">
+                <h2>Regulação Gênica, Reparo de DNA, Epigenética &amp; NMD</h2>
+                <div class="mendel-mode-tabs" id="reg-mode-tabs">
+                  <button type="button" class="beta-btn-mini active" data-reg-tab="operon">Operons lac / trp</button>
+                  <button type="button" class="beta-btn-mini" data-reg-tab="repair">Reparo &amp; PARPi</button>
+                  <button type="button" class="beta-btn-mini" data-reg-tab="epigenetics">Epigenética &amp; Imprinting</button>
+                  <button type="button" class="beta-btn-mini" data-reg-tab="nmd">Splicing &amp; NMD (50–55 nt)</button>
+                </div>
+              </div>
+
+              <div id="reg-sub-operon" class="mendel-subpanel">
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">CONTROLE TRANSCRICIONAL EM PROCARIOTOS (OPERON LAC &amp; ATENUAÇÃO TRP)</div>
+                  <div class="wb-compare-group">
+                    <span id="operon-lac-badge" class="badge mono">lac: 100%</span>
+                    <button type="button" class="beta-btn-mini" id="operon-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
+                </div>
+                <div class="popgen-controls">
+                  <label>Glicose (lac):
+                    <select id="lac-glucose-select">
+                      <option value="low" selected>Baixa (↑ cAMP-CAP ativo)</option>
+                      <option value="high">Alta (↓ cAMP · Repressão Catabólica)</option>
+                    </select>
+                  </label>
+                  <label>Lactose (Alolactose):
+                    <select id="lac-lactose-select">
+                      <option value="present" selected>Presente (Indutor)</option>
+                      <option value="absent">Ausente</option>
+                    </select>
+                  </label>
+                  <label>Genótipo lac:
+                    <select id="lac-genotype-select">
+                      <option value="wt" selected>Selvagem (lacI⁺ / O⁺)</option>
+                      <option value="lacI-">lacI⁻ (Repressor Ausente)</option>
+                      <option value="lacIs">lacIˢ (Super-Repressor)</option>
+                      <option value="oc">Oᶜ (Operador Constitutivo)</option>
+                    </select>
+                  </label>
+                  <label>Triptofano (trpL):
+                    <select id="trp-level-select">
+                      <option value="low" selected>Escasso (Antiterminador 2–3)</option>
+                      <option value="medium">Moderado (Atenuação parcial)</option>
+                      <option value="high">Alto (Terminador 3–4 + TrpR)</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="operon-svg-host" class="atlas-svg-stage u-my-10"></div>
+                <div id="operon-summary-out" class="mendel-summary mono"></div>
+              </div>
+
+              <div id="reg-sub-repair" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">VIAS DE REPARO &amp; LETALIDADE SINTÉTICA (BRCA1/2 × INIBIDOR PARP)</div>
+                  <select id="repair-pathway-select" aria-label="Via de reparo de DNA">
+                    <option value="MMR" selected>MMR (Pareamento Incorreto · Lynch)</option>
+                    <option value="BER">BER (Excisão de Base · PARP1/OGG1)</option>
+                    <option value="NER">NER (Excisão de Nucleotídeo · XP)</option>
+                    <option value="HR">HR (Recombinação Homóloga · BRCA1/2)</option>
+                    <option value="NHEJ">NHEJ (Ligação Não Homóloga)</option>
+                  </select>
+                </div>
+                <div id="repair-detail-box" class="mendel-summary mono u-mb-10"></div>
+                <div class="popgen-controls u-mb-8">
+                  <label class="wt-compare-toggle"><input type="checkbox" id="sl-brca-check" checked> <span>Deficiência BRCA1/2 (Tumor HR⁻)</span></label>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="sl-parpi-check" checked> <span>Inibidor de PARP1 (Olaparibe · BER bloqueado)</span></label>
+                </div>
+                <div id="repair-svg-host" class="atlas-svg-stage u-my-8"></div>
+                <div id="sl-summary-out" class="mendel-summary mono"></div>
+              </div>
+
+              <div id="reg-sub-epigenetics" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">EPIGENÉTICA (CpG / HISTONAS) &amp; IMPRINTING GENÔMICO (15q11-q13 / XIST)</div>
+                  <span id="epi-state-badge" class="badge mono">Abertura —</span>
+                </div>
+                <div class="popgen-controls u-mb-8">
+                  <label>Metilação CpG: <strong class="mono" id="epi-meth-val">15%</strong>
+                    <input type="range" id="epi-meth-slider" min="0" max="100" step="5" value="15">
+                  </label>
+                  <label>Acetilação Histonas (HAT): <strong class="mono" id="epi-acet-val">85%</strong>
+                    <input type="range" id="epi-acet-slider" min="0" max="100" step="5" value="85">
+                  </label>
+                  <label>Cenário Clínico de Imprinting:
+                    <select id="imp-scenario-select">
+                      <option value="normal_15q" selected>15q11-q13 Normal (SNRPN paterno / UBE3A materno)</option>
+                      <option value="pws_del_pat">Prader-Willi (Deleção Paterna 15q)</option>
+                      <option value="pws_upd_mat">Prader-Willi (UPD Materna 15q)</option>
+                      <option value="as_del_mat">Angelman (Deleção Materna 15q)</option>
+                      <option value="as_upd_pat">Angelman (UPD Paterna 15q)</option>
+                      <option value="x_inactivation">Inativação do X (XIST / Corpúsculo de Barr)</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="epi-svg-host" class="atlas-svg-stage u-my-8"></div>
+                <div id="imp-detail-out" class="mendel-summary mono"></div>
+              </div>
+
+              <div id="reg-sub-nmd" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">NONSENSE-MEDIATED DECAY (NMD · REGRA DOS 50–55 NT DA ÚLTIMA EJC)</div>
+                  <span id="nmd-outcome-badge" class="badge mono">NMD Ativado</span>
+                </div>
+                <div class="popgen-controls u-mb-8">
+                  <label>Posição do Códon Prematuro (PTC): <strong class="mono" id="nmd-ptc-val">nt 260</strong>
+                    <input type="range" id="nmd-ptc-slider" min="30" max="555" step="5" value="260">
+                  </label>
+                  <div class="wb-compare-group">
+                    <button type="button" class="beta-btn-mini" data-nmd-preset="220">Éxon 2 (NMD &gt;55 nt)</button>
+                    <button type="button" class="beta-btn-mini" data-nmd-preset="338">Limiar (52 nt)</button>
+                    <button type="button" class="beta-btn-mini" data-nmd-preset="365">Escape (&lt;50 nt)</button>
+                    <button type="button" class="beta-btn-mini" data-nmd-preset="460">Último Éxon (Escape)</button>
+                  </div>
+                </div>
+                <div id="nmd-svg-host" class="atlas-svg-stage u-my-8"></div>
+                <div id="nmd-summary-out" class="mendel-summary mono"></div>
+              </div>
+
+              <details class="lab-formulas-box">
+                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Referências Científicas (Regulação, Reparo &amp; NMD)</summary>
+                <ul>
+                  <li><strong>Operons (Jacob &amp; Monod / Yanofsky):</strong> ativação dual em <em>lac</em> (cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em <em>trpL</em>.</li>
+                  <li><strong>Letalidade Sintética:</strong> inibidores PARP1 (Olaparibe) geram colapso de forquilhas S letal em tumores com HR deficiente (BRCA1/2⁻).</li>
+                  <li><strong>Regra NMD (Nagy &amp; Maquat, 1998):</strong> PTC ≥50–55 nt à montante da última junção éxon-éxon (EJC) dispara degradação mediada por UPF1/SMG6.</li>
+                </ul>
+              </details>
+            </div>
+      </template>
+    </div>
+
+          <!-- SUB-MÓDULO: GENÔMICA CLÍNICA, FARMACOGENÉTICA CPIC & NGS/VCF -->
+          <div id="lab-panel-clinical" class="lab-panel" hidden>
+      <template data-lazy-tpl>
+            <div class="beta-card">
+              <div class="wb-section-head">
+                <h2>Genômica Clínica, Farmacogenética &amp; Mini-NGS</h2>
+                <div class="mendel-mode-tabs" id="clin-mode-tabs">
+                  <button type="button" class="beta-btn-mini active" data-clin-tab="pgx">Farmacogenética CPIC</button>
+                  <button type="button" class="beta-btn-mini" data-clin-tab="ngs">Mini-NGS &amp; VCF</button>
+                  <button type="button" class="beta-btn-mini" data-clin-tab="repeats">Mutações Dinâmicas</button>
+                </div>
+              </div>
+
+              <div id="clin-sub-pgx" class="mendel-subpanel">
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">DOSAGEM GUIADA POR GENÓTIPO (DIRETRIZES CPIC)</div>
+                  <span id="pgx-phenotype-badge" class="badge mono">NM · AS 2.0</span>
+                </div>
+                <div class="popgen-controls u-mb-8">
+                  <label>Gene / Fármaco:
+                    <select id="pgx-gene-select">
+                      <option value="CYP2D6" selected>CYP2D6 · Codeína / Tamoxifeno</option>
+                      <option value="SLCO1B1">SLCO1B1 · Sinvastatina (Miopatia)</option>
+                      <option value="CYP2C9_VKORC1">CYP2C9 + VKORC1 · Varfarina</option>
+                      <option value="DPYD">DPYD · 5-Fluorouracil / Capecitabina</option>
+                    </select>
+                  </label>
+                  <label>Diótipo / Genótipo:
+                    <select id="pgx-diplotype-select"></select>
+                  </label>
+                </div>
+                <div id="pgx-svg-host" class="atlas-svg-stage u-my-8"></div>
+                <div id="pgx-out" class="mendel-summary mono"></div>
+              </div>
+
+              <div id="clin-sub-ngs" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">INTERPRETADOR VCF 4.2 &amp; PILEUP DE LEITURAS (DP · VAF · GQ · STRAND BIAS)</div>
+                  <div class="wb-compare-group">
+                    <span id="vcf-summary-badge" class="badge mono">0/0 PASS</span>
+                    <button type="button" class="beta-btn-mini" id="vcf-reset-btn">Restaurar Preset</button>
+                  </div>
+                </div>
+                <textarea id="vcf-input" class="beta-textarea mono" rows="5" spellcheck="false" aria-label="Conteúdo VCF para interpretação clínica"></textarea>
+                <div class="popgen-controls u-my-8">
+                  <label>Min DP: <input type="number" id="vcf-min-dp" min="1" max="200" value="20" class="u-w-60"></label>
+                  <label>Min GQ: <input type="number" id="vcf-min-gq" min="1" max="99" value="20" class="u-w-60"></label>
+                  <label>Min VAF: <input type="number" id="vcf-min-vaf" min="0.01" max="0.99" step="0.01" value="0.05" class="u-w-66"></label>
+                  <button type="button" class="beta-btn-primary" id="vcf-analyze-btn">Avaliar Variantes VCF</button>
+                </div>
+                <div class="vcf-table-wrap u-mb-10">
+                  <table class="vcf-table mono">
+                    <thead>
+                      <tr><th>Gene</th><th>Posição</th><th>Alelo</th><th>DP</th><th>VAF</th><th>GQ</th><th>Classificação</th></tr>
+                    </thead>
+                    <tbody id="vcf-table-body"></tbody>
+                  </table>
+                </div>
+                <div id="vcf-pileup-svg" class="atlas-svg-stage"></div>
+              </div>
+
+              <div id="clin-sub-repeats" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">EXPANSÃO DE TRINCAS (MICROSSATÉLITES) &amp; ANTECIPAÇÃO GENÉTICA</div>
+                  <span id="rep-class-badge" class="badge mono">Patogênica</span>
+                </div>
+                <div class="popgen-controls u-mb-8">
+                  <label>Locus / Doença:
+                    <select id="rep-locus-select">
+                      <option value="HTT" selected>HTT (CAG) · Doença de Huntington</option>
+                      <option value="FMR1">FMR1 (CGG) · Síndrome do X Frágil</option>
+                      <option value="DMPK">DMPK (CTG) · Distrofia Miotônica 1</option>
+                      <option value="FXN">FXN (GAA) · Ataxia de Friedreich</option>
+                    </select>
+                  </label>
+                  <label>Repetições (G1): <strong class="mono" id="rep-count-val">42×</strong>
+                    <input type="range" id="rep-count-slider" min="10" max="230" step="1" value="42">
+                  </label>
+                  <label>Transmissão Parental:
+                    <select id="rep-parent-sex">
+                      <option value="paternal" selected>Paterna (Espermatogênese · viés HTT)</option>
+                      <option value="maternal">Materna (Ovogênese · expansão FMR1/DMPK)</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="rep-svg-host" class="atlas-svg-stage u-my-8"></div>
+                <div id="rep-summary-out" class="mendel-summary mono"></div>
+              </div>
+
+              <details class="lab-formulas-box">
+                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Referências Clínicas (CPIC · NGS VCF · Trincas)</summary>
+                <ul>
+                  <li><strong>CPIC (Clinical Pharmacogenetics Implementation Consortium):</strong> <em>CYP2D6</em> × Codeína/Tamoxifeno; <em>SLCO1B1</em> × Sinvastatina; <em>DPYD</em> × Fluoropirimidinas.</li>
+                  <li><strong>NGS VAF:</strong> <code>VAF = AD_alt / DP</code>; germinativas heterozigotas orbitam ~<code>40–60%</code>, homozigotas ~<code>90–100%</code> e somáticas/mosaico <code>5–30%</code>.</li>
+                  <li><strong>Antecipação:</strong> deslizamento da DNA polimerase (<em>strand slippage</em>) expande repetições a cada geração, antecipando início clínico e gravidade.</li>
                 </ul>
               </details>
             </div>

@@ -565,3 +565,57 @@ test('Rodada H2 (Pedagogia & UX P1): Leitner SRS, questões Cap.2 DNA/Chargaff e
   assert.equal(reset.box, 1);
   assert.equal(reset.nextReviewAt, t0);
 });
+
+test('Rodada J1 (Expansão Científica): Operons, Reparo/PARPi, Epigenética, NMD, CPIC, VCF, Trincas e BLOSUM62/SW', async () => {
+  const j1 = await import('../../assets/js/beta/advanced_genomics_engines.js');
+  const eng = await import('../../assets/js/beta/research_engines.js');
+
+  // 1. Operons lac e trp
+  assert.equal(j1.simulateLacOperon({ glucose: false, lactose: true, genotype: 'wt' }).levelPct, 100);
+  assert.equal(j1.simulateLacOperon({ glucose: true, lactose: true, genotype: 'wt' }).levelPct, 12);
+  assert.equal(j1.simulateLacOperon({ glucose: false, lactose: true, genotype: 'lacIs' }).repressorBound, true);
+  assert.equal(j1.simulateLacOperon({ glucose: false, lactose: false, genotype: 'oc' }).levelPct, 100);
+  assert.equal(j1.simulateTrpOperon({ tryptophan: 'low' }).antiterminator, true);
+  assert.equal(j1.simulateTrpOperon({ tryptophan: 'high' }).trpRBound, true);
+
+  // 2. Reparo & Letalidade Sintética BRCA x PARPi
+  assert.equal(j1.evaluateSyntheticLethality({ brcaDeficient: true, parpInhibitor: true }).syntheticLethality, true);
+  assert.ok(j1.evaluateSyntheticLethality({ brcaDeficient: true, parpInhibitor: true }).viabilityPct < 15);
+  assert.equal(j1.evaluateSyntheticLethality({ brcaDeficient: false, parpInhibitor: true }).syntheticLethality, false);
+
+  // 3. Epigenética & NMD (regra 50–55 nt)
+  const euc = j1.simulateChromatinState({ cpgMethylationPct: 5, histoneAcetylationPct: 90 });
+  const het = j1.simulateChromatinState({ cpgMethylationPct: 90, histoneAcetylationPct: 10 });
+  assert.ok(euc.opennessPct > het.opennessPct);
+  assert.equal(j1.evaluateNmdRule({ exonLengths: [120, 140, 130, 180], ptcPosNt: 220 }).outcome, 'nmd');
+  assert.equal(j1.evaluateNmdRule({ exonLengths: [120, 140, 130, 180], ptcPosNt: 338 }).outcome, 'borderline');
+  assert.equal(j1.evaluateNmdRule({ exonLengths: [120, 140, 130, 180], ptcPosNt: 365 }).outcome, 'escape');
+  assert.equal(j1.evaluateNmdRule({ exonLengths: [120, 140, 130, 180], ptcPosNt: 450 }).outcome, 'escape');
+
+  // 4. Farmacogenética CPIC & Mini-NGS VCF
+  assert.equal(j1.evaluatePharmacogenetics('CYP2D6', '*1/*1xN').zone, 'Toxicidade Grave');
+  assert.equal(j1.evaluatePharmacogenetics('DPYD', '*2A/*2A').score, 0);
+  const vcf = j1.parseAndEvaluateVcf(j1.VCF_PRESET_TEXT, { minDp: 20, minGq: 20, minVaf: 0.05 });
+  assert.equal(vcf.total, 4);
+  assert.equal(vcf.qcPassed, 3);
+  assert.equal(vcf.variants[0].callClass, 'Germinativa Heterozigota');
+  assert.equal(vcf.variants[1].callClass, 'Somática / Mosaicismo');
+  assert.equal(vcf.variants[2].callClass, 'Germinativa Homozigota');
+  assert.equal(vcf.variants[3].callClass, 'Artefato / Baixa Qualidade');
+
+  // 5. Mutações dinâmicas & Antecipação
+  assert.equal(j1.classifyRepeatExpansion('HTT', 42).zone, 'full');
+  assert.equal(j1.classifyRepeatExpansion('FMR1', 85).zone, 'premutation');
+  const pedFmr1 = j1.simulateAnticipationPedigree('FMR1', 85, 'maternal');
+  assert.equal(pedFmr1.generations[1].zone, 'full');
+
+  // 6. BLOSUM62 + Gotoh + Smith-Waterman
+  assert.equal(eng.BLOSUM62.W.W, 11);
+  assert.equal(eng.BLOSUM62.E.V, -2);
+  const sw = eng.computePairwiseAlignment('QQQQQMVHLTPEEKSAVZZZZZ', 'RRRRMVHLTPDEKSAVPPPP', { mode: 'protein', algorithm: 'local' });
+  assert.equal(sw.valid, true);
+  assert.equal(sw.algorithm, 'local');
+  assert.equal(sw.matrixLabel, 'BLOSUM62');
+  assert.ok(sw.alignedA.includes('MVHLTP'));
+  assert.ok(sw.conservative >= 1);
+});

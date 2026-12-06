@@ -715,18 +715,47 @@ export function inferCustomPedigreePatterns(members = []) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * 9. ALINHAMENTO PAIRWISE LIVRE (NEEDLEMAN-WUNSCH · DNA / PROTEÍNA)
+ * 9. ALINHAMENTO PAIRWISE LIVRE (GOTOH AFIM + BLOSUM62 + SMITH-WATERMAN)
  * ═══════════════════════════════════════════════════════════════ */
-const AA_GROUPS = ['AVILMFYW', 'STNQ', 'DE', 'KRH', 'CGP'];
-function isConservativeAa(a, b) {
-  return AA_GROUPS.some(g => g.includes(a) && g.includes(b));
-}
+const BLOSUM62_ORDER = 'ARNDCQEGHILKMFPSTWYV*';
+const BLOSUM62_ROWS = [
+  /* A */ [ 4,-1,-2,-2, 0,-1,-1, 0,-2,-1,-1,-1,-1,-2,-1, 1, 0,-3,-2, 0,-4],
+  /* R */ [-1, 5, 0,-2,-3, 1, 0,-2, 0,-3,-2, 2,-1,-3,-2,-1,-1,-3,-2,-3,-4],
+  /* N */ [-2, 0, 6, 1,-3, 0, 0, 0, 1,-3,-3, 0,-2,-3,-2, 1, 0,-4,-2,-3,-4],
+  /* D */ [-2,-2, 1, 6,-3, 0, 2,-1,-1,-3,-4,-1,-3,-3,-1, 0,-1,-4,-3,-3,-4],
+  /* C */ [ 0,-3,-3,-3, 9,-3,-4,-3,-3,-1,-1,-3,-1,-2,-3,-1,-1,-2,-2,-1,-4],
+  /* Q */ [-1, 1, 0, 0,-3, 5, 2,-2, 0,-3,-2, 1, 0,-3,-1, 0,-1,-2,-1,-2,-4],
+  /* E */ [-1, 0, 0, 2,-4, 2, 5,-2, 0,-3,-3, 1,-2,-3,-1, 0,-1,-3,-2,-2,-4],
+  /* G */ [ 0,-2, 0,-1,-3,-2,-2, 6,-2,-4,-4,-2,-3,-3,-2, 0,-2,-2,-3,-3,-4],
+  /* H */ [-2, 0, 1,-1,-3, 0, 0,-2, 8,-3,-3,-1,-2,-1,-2,-1,-2,-2, 2,-3,-4],
+  /* I */ [-1,-3,-3,-3,-1,-3,-3,-4,-3, 4, 2,-3, 1, 0,-3,-2,-1,-3,-1, 3,-4],
+  /* L */ [-1,-2,-3,-4,-1,-2,-3,-4,-3, 2, 4,-2, 2, 0,-3,-2,-1,-2,-1, 1,-4],
+  /* K */ [-1, 2, 0,-1,-3, 1, 1,-2,-1,-3,-2, 5,-1,-3,-1, 0,-1,-3,-2,-2,-4],
+  /* M */ [-1,-1,-2,-3,-1, 0,-2,-3,-2, 1, 2,-1, 5, 0,-2,-1,-1,-1,-1, 1,-4],
+  /* F */ [-2,-3,-3,-3,-2,-3,-3,-3,-1, 0, 0,-3, 0, 6,-4,-2,-2, 1, 3,-1,-4],
+  /* P */ [-1,-2,-2,-1,-3,-1,-1,-2,-2,-3,-3,-1,-2,-4, 7,-1,-1,-4,-3,-2,-4],
+  /* S */ [ 1,-1, 1, 0,-1, 0, 0, 0,-1,-2,-2, 0,-1,-2,-1, 4, 1,-3,-2,-2,-4],
+  /* T */ [ 0,-1, 0,-1,-1,-1,-1,-2,-2,-1,-1,-1,-1,-2,-1, 1, 5,-2,-2, 0,-4],
+  /* W */ [-3,-3,-4,-4,-2,-2,-3,-2,-2,-3,-2,-3,-1, 1,-4,-3,-2,11, 2,-3,-4],
+  /* Y */ [-2,-2,-2,-3,-2,-1,-2,-3, 2,-1,-1,-2,-1, 3,-3,-2,-2, 2, 7,-1,-4],
+  /* V */ [ 0,-3,-3,-3,-1,-2,-2,-3,-3, 3, 1,-2, 1,-1,-2,-2, 0,-3,-1, 4,-4],
+  /* * */ [-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4,-4, 1]
+];
+export const BLOSUM62 = Object.fromEntries(
+  [...BLOSUM62_ORDER].map((aa1, i) => [
+    aa1,
+    Object.fromEntries([...BLOSUM62_ORDER].map((aa2, j) => [aa2, BLOSUM62_ROWS[i][j]]))
+  ])
+);
 
 export function computePairwiseAlignment(rawA = '', rawB = '', {
   mode = 'dna',
-  match = mode === 'protein' ? 4 : 2,
-  mismatch = mode === 'protein' ? -2 : -1,
-  gap = mode === 'protein' ? -3 : -2
+  algorithm = 'global',
+  gapOpen,
+  gapExtend,
+  gap,
+  match = 2,
+  mismatch = -1
 } = {}) {
   const cleanRe = mode === 'protein' ? /[^ACDEFGHIKLMNPQRSTVWY*]/g : /[^ATCGU]/g;
   const a = String(rawA || '').replace(/^>.*$/gm, '').toUpperCase().replace(cleanRe, '').slice(0, 260);
@@ -737,27 +766,74 @@ export function computePairwiseAlignment(rawA = '', rawB = '', {
     return { valid: false, reason: 'Informe duas sequências válidas para alinhar.' };
   }
 
+  const isLocal = algorithm === 'local';
+  const gOpen = gapOpen !== undefined ? -Math.abs(Number(gapOpen)) : (gap !== undefined ? 0 : (mode === 'protein' ? -10 : -5));
+  const gExt = gapExtend !== undefined ? -Math.abs(Number(gapExtend)) : (gap !== undefined ? -Math.abs(Number(gap)) : -1);
+
   const scorePair = (ca, cb) => {
-    if (ca === cb) return match;
-    if (mode === 'protein' && isConservativeAa(ca, cb)) return 1;
-    return mismatch;
+    if (mode === 'protein') {
+      return BLOSUM62[ca]?.[cb] ?? -4;
+    }
+    return ca === cb ? match : mismatch;
   };
 
-  const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
-  for (let i = 0; i <= n; i++) dp[i][0] = i * gap;
-  for (let j = 0; j <= m; j++) dp[0][j] = j * gap;
+  const NEG_INF = -1e8;
+  const M = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  const Ix = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  const Iy = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
 
-  for (let i = 1; i <= n; i++) {
+  if (!isLocal) {
+    M[0][0] = 0;
+    Ix[0][0] = NEG_INF;
+    Iy[0][0] = NEG_INF;
+    for (let i = 1; i <= n; i++) {
+      M[i][0] = NEG_INF;
+      Ix[i][0] = gOpen + i * gExt;
+      Iy[i][0] = NEG_INF;
+    }
     for (let j = 1; j <= m; j++) {
-      const diag = dp[i - 1][j - 1] + scorePair(a[i - 1], b[j - 1]);
-      const up = dp[i - 1][j] + gap;
-      const left = dp[i][j - 1] + gap;
-      dp[i][j] = Math.max(diag, up, left);
+      M[0][j] = NEG_INF;
+      Ix[0][j] = NEG_INF;
+      Iy[0][j] = gOpen + j * gExt;
     }
   }
 
-  let i = n;
-  let j = m;
+  let bestScore = isLocal ? 0 : NEG_INF;
+  let bestI = 0;
+  let bestJ = 0;
+  let bestState = 'M';
+
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      const sub = scorePair(a[i - 1], b[j - 1]);
+      let mVal = Math.max(M[i - 1][j - 1], Ix[i - 1][j - 1], Iy[i - 1][j - 1]) + sub;
+      let ixVal = Math.max(M[i - 1][j] + gOpen + gExt, Ix[i - 1][j] + gExt, Iy[i - 1][j] + gOpen + gExt);
+      let iyVal = Math.max(M[i][j - 1] + gOpen + gExt, Iy[i][j - 1] + gExt, Ix[i][j - 1] + gOpen + gExt);
+      if (isLocal) {
+        mVal = Math.max(0, mVal);
+        ixVal = Math.max(0, ixVal);
+        iyVal = Math.max(0, iyVal);
+        if (mVal >= bestScore) { bestScore = mVal; bestI = i; bestJ = j; bestState = 'M'; }
+      }
+      M[i][j] = mVal;
+      Ix[i][j] = ixVal;
+      Iy[i][j] = iyVal;
+    }
+  }
+
+  let i = isLocal ? bestI : n;
+  let j = isLocal ? bestJ : m;
+  let state = isLocal ? bestState : 'M';
+  if (!isLocal) {
+    const endVals = [
+      ['M', M[n][m]],
+      ['Ix', Ix[n][m]],
+      ['Iy', Iy[n][m]]
+    ].sort((x, y) => y[1] - x[1]);
+    state = endVals[0][0];
+    bestScore = endVals[0][1];
+  }
+
   const outA = [];
   const outMid = [];
   const outB = [];
@@ -766,52 +842,84 @@ export function computePairwiseAlignment(rawA = '', rawB = '', {
   let mismatches = 0;
   let gaps = 0;
 
-  while (i > 0 || j > 0) {
-    if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + scorePair(a[i - 1], b[j - 1])) {
+  while (isLocal ? (i > 0 && j > 0) : (i > 0 || j > 0)) {
+    if (isLocal && state === 'M' && M[i][j] === 0) break;
+    if (isLocal && state === 'Ix' && Ix[i][j] === 0) break;
+    if (isLocal && state === 'Iy' && Iy[i][j] === 0) break;
+
+    if (state === 'M' && i > 0 && j > 0) {
       const ca = a[i - 1];
       const cb = b[j - 1];
+      const sub = scorePair(ca, cb);
+      const prev = M[i][j] - sub;
       outA.push(ca);
       outB.push(cb);
       if (ca === cb) {
         outMid.push('|');
         matches++;
-      } else if (mode === 'protein' && isConservativeAa(ca, cb)) {
+      } else if (mode === 'protein' && sub > 0) {
         outMid.push(':');
         conservative++;
       } else {
         outMid.push('.');
         mismatches++;
       }
+      if (prev === M[i - 1][j - 1]) state = 'M';
+      else if (prev === Ix[i - 1][j - 1]) state = 'Ix';
+      else state = 'Iy';
       i--;
       j--;
-    } else if (i > 0 && dp[i][j] === dp[i - 1][j] + gap) {
+      if (isLocal && prev === 0 && M[i][j] === 0) break;
+    } else if (state === 'Ix' && i > 0) {
       outA.push(a[i - 1]);
       outMid.push(' ');
       outB.push('-');
       gaps++;
+      const cur = Ix[i][j];
+      if (cur === Ix[i - 1][j] + gExt) state = 'Ix';
+      else if (cur === M[i - 1][j] + gOpen + gExt) state = 'M';
+      else state = 'Iy';
       i--;
-    } else {
+    } else if (j > 0) {
       outA.push('-');
       outMid.push(' ');
       outB.push(b[j - 1]);
       gaps++;
+      const cur = Iy[i][j];
+      if (cur === Iy[i][j - 1] + gExt) state = 'Iy';
+      else if (cur === M[i][j - 1] + gOpen + gExt) state = 'M';
+      else state = 'Ix';
       j--;
+    } else {
+      break;
     }
   }
 
   const alignedA = outA.reverse().join('');
   const midline = outMid.reverse().join('');
   const alignedB = outB.reverse().join('');
-  const length = alignedA.length;
+  const length = Math.max(1, alignedA.length);
+  const startA = i + 1;
+  const endA = isLocal ? bestI : n;
+  const startB = j + 1;
+  const endB = isLocal ? bestJ : m;
 
   return {
     valid: true,
     mode,
+    algorithm: isLocal ? 'local' : 'global',
+    matrixLabel: mode === 'protein' ? 'BLOSUM62' : 'DNA +2/−1',
+    gapOpen: gOpen,
+    gapExtend: gExt,
+    startA,
+    endA,
+    startB,
+    endB,
     alignedA,
     midline,
     alignedB,
-    score: dp[n][m],
-    length,
+    score: bestScore,
+    length: alignedA.length,
     matches,
     conservative,
     mismatches,

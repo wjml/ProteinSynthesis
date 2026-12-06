@@ -626,15 +626,25 @@ export function initResearchStudio({
       },
       prot: {
         mode: 'protein',
+        algorithm: 'global',
         a: 'MVHLTPEEKSAVTALWGKVNVDEVGGEALGR',
         b: 'MVHLTPVEKSAVTALWGKVNVDELGGEALGR'
+      },
+      sw_motif: {
+        mode: 'protein',
+        algorithm: 'local',
+        a: 'QQQQQMVHLTPEEKSAVTALWGKVNVDZZZZZ',
+        b: 'RRRRMVHLTPDEKSAVTALWGKVNVEPPPPP'
       }
     };
     const renderPairwise = () => {
       const mode = $('pw-mode-select')?.value || 'dna';
+      const algorithm = $('pw-algo-select')?.value || 'global';
+      const gapOpen = Number($('pw-gap-open')?.value ?? (mode === 'protein' ? 10 : 5));
+      const gapExtend = Number($('pw-gap-extend')?.value ?? 1);
       const seqA = $('pw-seq-a')?.value || '';
       const seqB = $('pw-seq-b')?.value || '';
-      const res = computePairwiseAlignment(seqA, seqB, { mode });
+      const res = computePairwiseAlignment(seqA, seqB, { mode, algorithm, gapOpen, gapExtend });
       const badge = $('pw-stats-badge');
       const view = $('pw-aln-view');
       if (!view) return;
@@ -644,8 +654,9 @@ export function initResearchStudio({
         return;
       }
       if (badge) {
-        const simExtra = mode === 'protein' ? ` · Similaridade ${res.similarityPct}%` : '';
-        badge.textContent = `Score ${res.score} · Identidade ${res.identityPct}%${simExtra} · Gaps ${res.gaps} (${res.gapsPct}%)`;
+        const simExtra = mode === 'protein' ? ` · Positivos ${res.similarityPct}%` : '';
+        const locExtra = res.algorithm === 'local' ? ` · SW A[${res.startA}..${res.endA}]×B[${res.startB}..${res.endB}]` : '';
+        badge.textContent = `${res.algorithm === 'local' ? 'Smith-Waterman' : 'NW-Gotoh'} (${res.matrixLabel}) · Score ${res.score} · Identidade ${res.identityPct}%${simExtra}${locExtra} · Gaps ${res.gaps}`;
       }
       view.textContent = '';
       const chunk = 52;
@@ -688,6 +699,7 @@ export function initResearchStudio({
         const p = PW_PRESETS[btn.dataset.pwPreset];
         if (!p) return;
         if ($('pw-mode-select')) $('pw-mode-select').value = p.mode;
+        if ($('pw-algo-select') && p.algorithm) $('pw-algo-select').value = p.algorithm;
         if ($('pw-seq-a')) $('pw-seq-a').value = p.a;
         if ($('pw-seq-b')) $('pw-seq-b').value = p.b;
         renderPairwise();
@@ -710,7 +722,12 @@ export function initResearchStudio({
       renderPairwise();
     });
     $('pw-run-btn')?.addEventListener('click', renderPairwise);
-    $('pw-mode-select')?.addEventListener('change', renderPairwise);
+    $('pw-mode-select')?.addEventListener('change', () => {
+      const m = $('pw-mode-select')?.value;
+      if ($('pw-gap-open')) $('pw-gap-open').value = m === 'protein' ? '10' : '5';
+      renderPairwise();
+    });
+    ['pw-algo-select', 'pw-gap-open', 'pw-gap-extend'].forEach(id => $(id)?.addEventListener('change', renderPairwise));
     renderPairwise();
   };
 
