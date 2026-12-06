@@ -513,3 +513,290 @@ export function inferCustomPedigreePatterns(members = []) {
   }
   return compat;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+ * 9. ALINHAMENTO PAIRWISE LIVRE (NEEDLEMAN-WUNSCH · DNA / PROTEÍNA)
+ * ═══════════════════════════════════════════════════════════════ */
+const AA_GROUPS = ['AVILMFYW', 'STNQ', 'DE', 'KRH', 'CGP'];
+function isConservativeAa(a, b) {
+  return AA_GROUPS.some(g => g.includes(a) && g.includes(b));
+}
+
+export function computePairwiseAlignment(rawA = '', rawB = '', {
+  mode = 'dna',
+  match = mode === 'protein' ? 4 : 2,
+  mismatch = mode === 'protein' ? -2 : -1,
+  gap = mode === 'protein' ? -3 : -2
+} = {}) {
+  const cleanRe = mode === 'protein' ? /[^ACDEFGHIKLMNPQRSTVWY*]/g : /[^ATCGU]/g;
+  const a = String(rawA || '').replace(/^>.*$/gm, '').toUpperCase().replace(cleanRe, '').slice(0, 260);
+  const b = String(rawB || '').replace(/^>.*$/gm, '').toUpperCase().replace(cleanRe, '').slice(0, 260);
+  const n = a.length;
+  const m = b.length;
+  if (!n || !m) {
+    return { valid: false, reason: 'Informe duas sequências válidas para alinhar.' };
+  }
+
+  const scorePair = (ca, cb) => {
+    if (ca === cb) return match;
+    if (mode === 'protein' && isConservativeAa(ca, cb)) return 1;
+    return mismatch;
+  };
+
+  const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = 0; i <= n; i++) dp[i][0] = i * gap;
+  for (let j = 0; j <= m; j++) dp[0][j] = j * gap;
+
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      const diag = dp[i - 1][j - 1] + scorePair(a[i - 1], b[j - 1]);
+      const up = dp[i - 1][j] + gap;
+      const left = dp[i][j - 1] + gap;
+      dp[i][j] = Math.max(diag, up, left);
+    }
+  }
+
+  let i = n;
+  let j = m;
+  const outA = [];
+  const outMid = [];
+  const outB = [];
+  let matches = 0;
+  let conservative = 0;
+  let mismatches = 0;
+  let gaps = 0;
+
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + scorePair(a[i - 1], b[j - 1])) {
+      const ca = a[i - 1];
+      const cb = b[j - 1];
+      outA.push(ca);
+      outB.push(cb);
+      if (ca === cb) {
+        outMid.push('|');
+        matches++;
+      } else if (mode === 'protein' && isConservativeAa(ca, cb)) {
+        outMid.push(':');
+        conservative++;
+      } else {
+        outMid.push('.');
+        mismatches++;
+      }
+      i--;
+      j--;
+    } else if (i > 0 && dp[i][j] === dp[i - 1][j] + gap) {
+      outA.push(a[i - 1]);
+      outMid.push(' ');
+      outB.push('-');
+      gaps++;
+      i--;
+    } else {
+      outA.push('-');
+      outMid.push(' ');
+      outB.push(b[j - 1]);
+      gaps++;
+      j--;
+    }
+  }
+
+  const alignedA = outA.reverse().join('');
+  const midline = outMid.reverse().join('');
+  const alignedB = outB.reverse().join('');
+  const length = alignedA.length;
+
+  return {
+    valid: true,
+    mode,
+    alignedA,
+    midline,
+    alignedB,
+    score: dp[n][m],
+    length,
+    matches,
+    conservative,
+    mismatches,
+    gaps,
+    identityPct: Number(((matches / length) * 100).toFixed(1)),
+    similarityPct: Number((((matches + conservative) / length) * 100).toFixed(1)),
+    gapsPct: Number(((gaps / length) * 100).toFixed(1))
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * 10. CITOGENÉTICA MOLECULAR (BANDAS G ~5 Mb vs FISH ~100 kb vs aCGH ~10 kb)
+ * ═══════════════════════════════════════════════════════════════ */
+export const MOLECULAR_CYTO_CASES = {
+  digeorge: {
+    id: 'digeorge',
+    name: 'Síndrome de DiGeorge / Velocardiofacial',
+    locus: '22q11.21',
+    coords: 'chr22:18.9–21.8 Mb (GRCh38)',
+    sizeMb: 3.0,
+    type: 'del',
+    log2Target: -1.0,
+    fishProbeCount: 1,
+    fishControlCount: 2,
+    genes: 'TBX1, COMT, HIRA',
+    gBandVisible: false,
+    gBandNote: 'Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb).',
+    fishNote: '2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada.',
+    acghNote: 'Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).'
+  },
+  williams: {
+    id: 'williams',
+    name: 'Síndrome de Williams-Beuren',
+    locus: '7q11.23',
+    coords: 'chr7:73.3–74.8 Mb (GRCh38)',
+    sizeMb: 1.5,
+    type: 'del',
+    log2Target: -1.0,
+    fishProbeCount: 1,
+    fishControlCount: 2,
+    genes: 'ELN (Elastina), LIMK1, GTF2I',
+    gBandVisible: false,
+    gBandNote: 'Normal (46,XX/XY) — microdeleção de 1,5 Mb totalmente invisível em Bandas G.',
+    fishNote: '2 sinais verdes (controle 7q31) + 1 sinal vermelho (sonda ELN) → Hemizigose confirmada.',
+    acghNote: 'Queda de log₂ ≈ −1,00 delimitando exatamente 1,5 Mb (26–28 genes).'
+  },
+  pws_as: {
+    id: 'pws_as',
+    name: 'Síndrome de Prader-Willi / Angelman',
+    locus: '15q11.2–q13.1',
+    coords: 'chr15:23.6–28.6 Mb (GRCh38)',
+    sizeMb: 5.2,
+    type: 'del',
+    log2Target: -1.0,
+    fishProbeCount: 1,
+    fishControlCount: 2,
+    genes: 'SNRPN (PWS) / UBE3A (AS)',
+    gBandVisible: true,
+    gBandNote: 'No limite da alta resolução (~5,2 Mb) — pode sugerir deleção, mas requer confirmação molecular + metilação.',
+    fishNote: '2 controles (CEP15) + 1 sinal SNRPN vermelho → Deleção confirmada (não distingue origem parental).',
+    acghNote: 'Queda de log₂ ≈ −1,00 de 5,2 Mb entre breakpoints BP1/BP2 e BP3 (SNP-array/MS-MLPA define origem parental).'
+  },
+  smith_magenis: {
+    id: 'smith_magenis',
+    name: 'Síndrome de Smith-Magenis',
+    locus: '17p11.2',
+    coords: 'chr17:16.7–20.4 Mb (GRCh38)',
+    sizeMb: 3.7,
+    type: 'del',
+    log2Target: -1.0,
+    fishProbeCount: 1,
+    fishControlCount: 2,
+    genes: 'RAI1 (gene crítico)',
+    gBandVisible: false,
+    gBandNote: 'Frequentemente normal (~3,7 Mb abaixo do limiar padrão de 5 Mb).',
+    fishNote: '2 sinais verdes (17q) + 1 sinal vermelho (RAI1) → Microdeleção intersticial 17p11.2.',
+    acghNote: 'Queda de log₂ ≈ −1,00 em 3,7 Mb flanqueada por LCRs (NAHR).'
+  },
+  cmt1a: {
+    id: 'cmt1a',
+    name: 'Charcot-Marie-Tooth Tipo 1A (Duplicação)',
+    locus: '17p12',
+    coords: 'chr17:14.1–15.5 Mb (GRCh38)',
+    sizeMb: 1.4,
+    type: 'dup',
+    log2Target: 0.585,
+    fishProbeCount: 3,
+    fishControlCount: 2,
+    genes: 'PMP22 (efeito de dosagem 3×)',
+    gBandVisible: false,
+    gBandNote: 'Normal — microduplicação de 1,4 Mb indetectável por citogenética clássica.',
+    fishNote: '2 sinais verdes (controle) + 3 sinais vermelhos em interfase (sonda PMP22) → Duplicação em tandem.',
+    acghNote: 'Ganho de log₂(3/2) ≈ +0,58 em 1,4 Mb confirmando triplicação de dose do gene PMP22.'
+  },
+  normal: {
+    id: 'normal',
+    name: 'Controle Euploide Normal (Sem CNV)',
+    locus: '22q11.21 (Referência)',
+    coords: 'chr22:18.9–21.8 Mb (GRCh38)',
+    sizeMb: 0,
+    type: 'normal',
+    log2Target: 0,
+    fishProbeCount: 2,
+    fishControlCount: 2,
+    genes: 'Dosagem diploide normal (2 cópias)',
+    gBandVisible: false,
+    gBandNote: 'Normal (46,XX/XY) — sem alterações numéricas ou estruturais visíveis.',
+    fishNote: '2 sinais verdes (controle) + 2 sinais vermelhos (alvo) → Padrão diploide normal.',
+    acghNote: 'Sondas distribuídas em torno de log₂(2/2) = 0,00 sem desvios significativos.'
+  }
+};
+
+export function analyzeMolecularCytogenetics(caseId = 'digeorge') {
+  const c = MOLECULAR_CYTO_CASES[caseId] || MOLECULAR_CYTO_CASES.digeorge;
+  // Gera 36 sondas aCGH determinísticas (flancos normais + região crítica central)
+  const probes = [];
+  for (let i = 0; i < 36; i++) {
+    const inCritical = i >= 11 && i <= 24;
+    const jitter = (((i * 37) % 11) - 5) * 0.028;
+    const base = inCritical ? c.log2Target : 0;
+    probes.push({
+      idx: i,
+      inCritical,
+      log2: Number((base + jitter).toFixed(2))
+    });
+  }
+  return { ...c, probes };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * 11. DESEQUILÍBRIO DE LIGAÇÃO (LD: D, D', r², χ² E DECAIMENTO D_t)
+ * ═══════════════════════════════════════════════════════════════ */
+export function computeLinkageDisequilibrium({
+  fAB = 0.40,
+  fAb = 0.10,
+  faB = 0.10,
+  fab = 0.40,
+  r = 0.10,
+  N = 500,
+  generations = 30
+} = {}) {
+  const raw = [Math.max(0, Number(fAB) || 0), Math.max(0, Number(fAb) || 0), Math.max(0, Number(faB) || 0), Math.max(0, Number(fab) || 0)];
+  const sum = raw.reduce((a, b) => a + b, 0) || 1;
+  const [pAB, pAb, paB, pab] = raw.map(v => v / sum);
+
+  const pA = pAB + pAb;
+  const qa = 1 - pA;
+  const pB = pAB + paB;
+  const qb = 1 - pB;
+
+  const D = pAB * pab - pAb * paB;
+  const dMax = D >= 0
+    ? Math.min(pA * qb, qa * pB)
+    : Math.min(pA * pB, qa * qb);
+  const dPrime = dMax > 1e-12 ? Math.min(1, Math.abs(D) / dMax) : 0;
+  const denomR2 = pA * qa * pB * qb;
+  const r2 = denomR2 > 1e-12 ? Math.min(1, (D * D) / denomR2) : 0;
+  const chi2 = Math.max(1, Number(N) || 500) * r2;
+  const rec = Math.max(0, Math.min(0.5, Number(r) || 0));
+  const halfLife = rec > 1e-9 ? Number((Math.log(0.5) / Math.log(1 - rec)).toFixed(1)) : Infinity;
+
+  const gens = Math.max(5, Math.min(100, Math.round(Number(generations) || 30)));
+  const trajectory = [];
+  for (let t = 0; t <= gens; t++) {
+    const dt = D * Math.pow(1 - rec, t);
+    trajectory.push({ gen: t, D: Number(dt.toFixed(4)) });
+  }
+
+  return {
+    haplotypes: {
+      AB: Number(pAB.toFixed(4)),
+      Ab: Number(pAb.toFixed(4)),
+      aB: Number(paB.toFixed(4)),
+      ab: Number(pab.toFixed(4))
+    },
+    pA: Number(pA.toFixed(4)),
+    pB: Number(pB.toFixed(4)),
+    D: Number(D.toFixed(4)),
+    dMax: Number(dMax.toFixed(4)),
+    dPrime: Number(dPrime.toFixed(4)),
+    r2: Number(r2.toFixed(4)),
+    chi2: Number(chi2.toFixed(2)),
+    significant: chi2 >= 3.84,
+    r: rec,
+    halfLife,
+    trajectory
+  };
+}

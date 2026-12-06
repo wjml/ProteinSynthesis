@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v43';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v43';
+const CACHE_BETA = 'protein-synthesis-beta-v44';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v44';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -7,9 +7,29 @@ const BETA_CORE_ASSETS = [
   './beta',
   './beta.html',
   './manifest.json',
+  './assets/style/fonts.css',
   './assets/style/beta.css',
+  './assets/fonts/ibm-plex-mono-400-latin.woff2',
+  './assets/fonts/ibm-plex-mono-400-latin-ext.woff2',
+  './assets/fonts/ibm-plex-mono-500-latin.woff2',
+  './assets/fonts/ibm-plex-mono-500-latin-ext.woff2',
+  './assets/fonts/ibm-plex-mono-600-latin.woff2',
+  './assets/fonts/ibm-plex-mono-600-latin-ext.woff2',
+  './assets/fonts/ibm-plex-mono-700-latin.woff2',
+  './assets/fonts/ibm-plex-mono-700-latin-ext.woff2',
+  './assets/fonts/ibm-plex-serif-400-italic-latin.woff2',
+  './assets/fonts/ibm-plex-serif-400-italic-latin-ext.woff2',
+  './assets/fonts/ibm-plex-serif-500-latin.woff2',
+  './assets/fonts/ibm-plex-serif-500-latin-ext.woff2',
+  './assets/fonts/ibm-plex-serif-600-latin.woff2',
+  './assets/fonts/ibm-plex-serif-600-latin-ext.woff2',
+  './assets/fonts/ibm-plex-serif-700-latin.woff2',
+  './assets/fonts/ibm-plex-serif-700-latin-ext.woff2',
+  './assets/fonts/inter-400-latin.woff2',
+  './assets/fonts/inter-400-latin-ext.woff2',
   './assets/js/shared/bioinformatics.js',
   './assets/js/beta/icons.js',
+  './assets/js/beta/qrcode_svg.js',
   './assets/js/beta/store.js',
   './assets/js/beta/bio.js',
   './assets/js/beta/labs.js',

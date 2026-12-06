@@ -3,7 +3,7 @@
  * Controlador principal do Modo Beta 2.0 (3 Modos Cognitivos + 3 Camadas de Visualização).
  */
 
-import { analyzeDna, fetchDiseases, generateRandomCodingDna, alignNeedlemanWunsch, formatHgvsVariant, convertCodingToTemplate, scanRestrictionSites, computeAdvancedBioMetrics, computeCodonUsageRscu, FALLBACK_DISEASES } from './bio.js';
+import { analyzeDna, fetchDiseases, generateRandomCodingDna, alignNeedlemanWunsch, formatHgvsVariant, convertCodingToTemplate, scanRestrictionSites, computeAdvancedBioMetrics, computeCodonUsageRscu, FALLBACK_DISEASES, GENETIC_CODES } from './bio.js';
 import { addRecord, listRecords, deleteRecord, getPref, setPref } from './store.js';
 import { findPamTargets, simulateCrisprRepair, checkHdrPamPreservation, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeLinkage, computeThreePointCross, computeHardyWeinberg, computeBreedingResponse, computeDeterministicTrajectory, simulateDriftAndSelection } from './labs.js';
 import { PEDIGREE_PATTERNS, computeBayesianCarrierRisk, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction } from './labs_extra.js';
@@ -609,12 +609,13 @@ async function refreshWorkbench() {
     return;
   }
 
+  const geneticCode = $('wb-genetic-code')?.value === 'mito_vert' ? 'mito_vert' : 'standard';
   let cur;
   let wild;
   try {
     [cur, wild] = await Promise.all([
-      analyzeDna(raw, { signal }),
-      compareWt ? analyzeDna(state.wildDna, { signal }) : Promise.resolve(null)
+      analyzeDna(raw, { signal, geneticCode }),
+      compareWt ? analyzeDna(state.wildDna, { signal, geneticCode }) : Promise.resolve(null)
     ]);
   } catch (err) {
     if (err?.name === 'AbortError') return;
@@ -631,7 +632,8 @@ async function refreshWorkbench() {
 
   const titleText = state.customTitle || (state.activeRef ? `${state.activeRef.gene} — ${state.activeRef.title}` : cur.header);
   $('wb-seq-header').textContent = titleText;
-  $('wb-seq-stats').textContent = `${cur.lengthNt} nt · ${cur.biochemistry.lengthAa} aa · GC ${cur.gcPercent}%`;
+  const codeTag = geneticCode === 'mito_vert' ? ' · mtDNA (NCBI #2)' : '';
+  $('wb-seq-stats').textContent = `${cur.lengthNt} nt · ${cur.biochemistry.lengthAa} aa · GC ${cur.gcPercent}%${codeTag}`;
 
   const cmpDna = compareWt ? state.wildDna : '';
   const isAdv = document.body.getAttribute('data-layer') === 'advanced';
@@ -694,8 +696,9 @@ async function refreshWorkbench() {
     }
   }
 
+  const stopCodonsSet = (GENETIC_CODES[geneticCode] || GENETIC_CODES.standard).stops;
   renderDuplexDna($('wb-duplex-grid'), visDna, visComp, visCmpDna, orfMeta, winStart);
-  renderMrnaTrack($('wb-track-rna'), visDna, visComp, visMrna, orfMeta, undefined, winStart);
+  renderMrnaTrack($('wb-track-rna'), visDna, visComp, visMrna, orfMeta, stopCodonsSet, winStart);
 
   const diffEl = $('wb-track-diff');
   diffEl.textContent = '';
@@ -784,6 +787,12 @@ async function refreshWorkbench() {
         const detail = document.createElement('div');
         detail.className = 'aa-mut-detail';
         detail.textContent = `Antes: ${wAa.abbr}`;
+        card.appendChild(detail);
+      } else if (aa.mitoReassigned) {
+        const detail = document.createElement('div');
+        detail.className = 'aa-mut-detail';
+        detail.style.color = 'var(--accent)';
+        detail.textContent = `mtDNA (${aa.codon})`;
         card.appendChild(detail);
       }
       const type = document.createElement('span');
@@ -1127,6 +1136,7 @@ async function init() {
   $('crispr-donor-input')?.addEventListener('input', (e) => enforceUppercaseInput(e.target));
   $('fasta-textarea')?.addEventListener('input', (e) => enforceUppercaseInput(e.target, true));
   $('wb-compare-wt').addEventListener('change', refreshWorkbench);
+  $('wb-genetic-code')?.addEventListener('change', refreshWorkbench);
   if ($('wb-set-wt-btn')) {
     $('wb-set-wt-btn').addEventListener('click', () => {
       const raw = $('wb-dna-input').value.toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');

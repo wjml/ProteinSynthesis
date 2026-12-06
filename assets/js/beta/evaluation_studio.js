@@ -10,6 +10,7 @@ import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROU
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint } from './quiz_bank.js';
 import { ATLAS_CHAPTER_META } from './atlas_extras.js';
 import { renderChromosomeSvg } from './visuals_labs.js';
+import { renderQrCodeSvg } from './qrcode_svg.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -42,47 +43,17 @@ const shuffleList = (arr) => {
   return out;
 };
 
-export function generateDocenteList() {
-  const count = Math.max(1, Math.min(10, Number($('docente-count')?.value) || 4));
-  const axis = $('docente-axis')?.value || 'mixed';
-  const version = $('docente-version')?.value || 'professor';
-  const isStudent = version === 'student';
-  const school = ($('docente-school')?.value || '').trim();
-  const teacher = ($('docente-teacher')?.value || '').trim();
-  const turma = ($('docente-class')?.value || '').trim();
-  if ($('docente-version-badge')) {
-    $('docente-version-badge').textContent = isStudent ? 'Versão Aluno' : 'Versão Professor';
-  }
-  const preview = $('docente-preview');
-  if (!preview) return;
-  preview.textContent = '';
+let cachedDocenteBank = null;
 
-  const examHead = document.createElement('div');
-  examHead.className = 'docente-exam-head';
-  const headParts = [
-    school ? `<strong>Instituição:</strong> ${school}` : '<strong>Instituição:</strong> ____________________________',
-    teacher ? `<strong>Professor(a):</strong> ${teacher}` : '<strong>Professor(a):</strong> ______________________',
-    turma ? `<strong>Turma:</strong> ${turma}` : '<strong>Turma:</strong> ____________'
-  ];
-  examHead.innerHTML = `${headParts.join(' &nbsp;·&nbsp; ')}<br><strong>Aluno(a):</strong> ________________________________________ &nbsp;·&nbsp; <strong>Data:</strong> ____/____/______ &nbsp;·&nbsp; <strong>Nota:</strong> ______`;
-  preview.appendChild(examHead);
-
-  const title = document.createElement('h3');
-  title.textContent = `Lista de Exercícios A4 — Genética & Biologia Molecular (${count} questões · BNCC EM13CNT201 / EM13CNT205)`;
-  preview.appendChild(title);
-
+function buildDocenteQuestions(count, axis) {
   const pickRand = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const ol = document.createElement('ol');
-  const keyOl = document.createElement('ol');
   const axisCycle = axis === 'mixed'
     ? ['molecular', 'mendel', 'popgen', 'pedigree', 'karyotype', 'crispr']
     : [axis];
 
+  const items = [];
   for (let i = 0; i < count; i++) {
     const kind = axisCycle[i % axisCycle.length];
-    const li = document.createElement('li');
-    const kLi = document.createElement('li');
-    kLi.className = 'mono';
     if (kind === 'mendel') {
       const pairs = [
         ['Aa', 'Aa', 'dominância completa', '3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa'],
@@ -92,82 +63,218 @@ export function generateDocenteList() {
         ['BbEe', 'BbEe', 'epistasia recessiva (Labrador)', '9 Preto (B_E_) : 3 Chocolate (bbE_) : 4 Dourado (__ee)']
       ];
       const pick = pickRand(pairs);
-      li.textContent = `[BNCC EM13CNT205 · Mendel] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ${pick[0]} × ${pick[1]} (${pick[2]}).`;
-      kLi.textContent = `Cruzamento ${pick[0]} × ${pick[1]} → ${pick[3]}`;
+      items.push({
+        kind,
+        text: `[BNCC EM13CNT205 · Mendel] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ${pick[0]} × ${pick[1]} (${pick[2]}).`,
+        keyText: `Cruzamento ${pick[0]} × ${pick[1]} → ${pick[3]}`
+      });
     } else if (kind === 'popgen') {
       const q = pickRand([0.1, 0.2, 0.25, 0.3, 0.4]);
       const p = Number((1 - q).toFixed(2));
       const N = pickRand([500, 1000, 2000]);
-      li.textContent = `[BNCC EM13CNT205 · Hardy-Weinberg] Em uma população em equilíbrio com q = ${q}, calcule p, p², 2pq (portadores) e q² em ${N.toLocaleString('pt-BR')} indivíduos.`;
-      kLi.textContent = `p=${p}, q=${q} → AA=${Math.round(p * p * N)}, Aa=${Math.round(2 * p * q * N)}, aa=${Math.round(q * q * N)}`;
+      items.push({
+        kind,
+        text: `[BNCC EM13CNT205 · Hardy-Weinberg] Em uma população em equilíbrio com q = ${q}, calcule p, p², 2pq (portadores) e q² em ${N.toLocaleString('pt-BR')} indivíduos.`,
+        keyText: `p=${p}, q=${q} → AA=${Math.round(p * p * N)}, Aa=${Math.round(2 * p * q * N)}, aa=${Math.round(q * q * N)}`
+      });
     } else if (kind === 'pedigree') {
       const patKey = pickRand(['AR', 'AD', 'XR', 'MT']);
       const pat = PEDIGREE_PATTERNS[patKey];
-      const pTxt = document.createElement('div');
-      pTxt.textContent = '[BNCC EM13CNT201 · Heredogramas] Analise o heredograma abaixo, identifique o padrão de herança mais provável e justifique com critérios genealógicos:';
-      const svgWrap = document.createElement('div');
-      svgWrap.className = 'docente-svg-embed';
-      svgWrap.appendChild(renderPedigreeSvg(patKey, { showGenotypes: false, showCarriers: true }));
-      li.append(pTxt, svgWrap);
-      kLi.textContent = `${pat.name}: ${pat.desc}`;
+      items.push({
+        kind,
+        patKey,
+        text: '[BNCC EM13CNT201 · Heredogramas] Analise o heredograma abaixo, identifique o padrão de herança mais provável e justifique com critérios genealógicos:',
+        keyText: `${pat.name}: ${pat.desc}`
+      });
     } else if (kind === 'karyotype') {
       const kKey = pickRand(['down', 'edwards', 'patau', 'turner', 'klinefelter', 'cri_du_chat', 'philadelphia']);
       const cond = KARYOTYPE_CONDITIONS[kKey];
-      const pTxt = document.createElement('div');
-      pTxt.textContent = `[BNCC EM13CNT201 · Citogenética] A partir dos cromossomos destacados e da fórmula ISCN "${cond.iscn}", identifique a condição clínica e explique o mecanismo cromossômico envolvido:`;
-      const svgWrap = document.createElement('div');
-      svgWrap.className = 'docente-svg-embed quiz-karyo-preview';
-      [5, 13, 18, 21].forEach((pairNum) => {
-        const grp = DENVER_GROUPS.find(g => g.pairs.includes(pairNum));
-        const cnt = cond.extra === pairNum ? 3 : 2;
-        const isDel = cond.delPair === pairNum;
-        const box = document.createElement('div');
-        box.className = 'karyo-pair';
-        const ch = document.createElement('div');
-        ch.className = 'karyo-chroms';
-        for (let c = 0; c < cnt; c++) {
-          ch.appendChild(renderChromosomeSvg({ h: Math.round(grp.h * 0.78), pRatio: grp.pRatio, isAnomaly: cnt === 3 || (isDel && c === 1), isDeletedP: isDel && c === 1 }));
-        }
-        const lbl = document.createElement('span');
-        lbl.className = 'mono';
-        lbl.textContent = `Par ${pairNum}`;
-        box.append(ch, lbl);
-        svgWrap.appendChild(box);
+      items.push({
+        kind,
+        cond,
+        text: `[BNCC EM13CNT201 · Citogenética] A partir dos cromossomos destacados e da fórmula ISCN "${cond.iscn}", identifique a condição clínica e explique o mecanismo cromossômico envolvido:`,
+        keyText: `${cond.name} (${cond.iscn}): ${cond.desc}`
       });
-      li.append(pTxt, svgWrap);
-      kLi.textContent = `${cond.name} (${cond.iscn}): ${cond.desc}`;
     } else if (kind === 'crispr') {
       const isCas12a = Math.random() < 0.4;
-      li.textContent = isCas12a
-        ? '[BNCC EM13CNT304 · CRISPR] Compare as nucleases SpCas9 e LbCas12a quanto ao motivo PAM, extremidades do corte (cego vs. 5\'-overhang) e indique quando escolher NHEJ ou HDR.'
-        : '[BNCC EM13CNT304 · CRISPR] Em um protocolo de edição gênica com SpCas9 (PAM 5\'-NGG-3\'), explique a função do sgRNA (região Seed) e por que mutações silenciosas no PAM evitam reclivagem após HDR.';
-      kLi.textContent = isCas12a
-        ? 'SpCas9: PAM 5\'-NGG-3\', DSB cego (-3 pb); LbCas12a: PAM 5\'-TTTV-3\', corte escalonado 5\'-overhang. NHEJ → knockout (indels); HDR → edição precisa c/ molde.'
-        : 'Seed (8–10 nt proximais ao PAM) controla especificidade do R-loop; mutar silenciosamente o PAM no molde HDR impede nova clivagem pela Cas9 sem alterar o aminoácido.';
+      items.push({
+        kind,
+        text: isCas12a
+          ? '[BNCC EM13CNT304 · CRISPR] Compare as nucleases SpCas9 e LbCas12a quanto ao motivo PAM, extremidades do corte (cego vs. 5\'-overhang) e indique quando escolher NHEJ ou HDR.'
+          : '[BNCC EM13CNT304 · CRISPR] Em um protocolo de edição gênica com SpCas9 (PAM 5\'-NGG-3\'), explique a função do sgRNA (região Seed) e por que mutações silenciosas no PAM evitam reclivagem após HDR.',
+        keyText: isCas12a
+          ? 'SpCas9: PAM 5\'-NGG-3\', DSB cego (-3 pb); LbCas12a: PAM 5\'-TTTV-3\', corte escalonado 5\'-overhang. NHEJ → knockout (indels); HDR → edição precisa c/ molde.'
+          : 'Seed (8–10 nt proximais ao PAM) controla especificidade do R-loop; mutar silenciosamente o PAM no molde HDR impede nova clivagem pela Cas9 sem alterar o aminoácido.'
+      });
     } else {
       const dna = generateRandomCodingDna(5);
       const sol = analyzeLocal(dna);
       const aaStr = sol.protein.map(p => p.abbr).join('-') || 'Sem tradução';
-      li.textContent = `[BNCC EM13CNT201 · Molecular] Transcreva (5'→3') e traduza (N→C) a fita molde de DNA (3'→5'): ${dna}`;
-      kLi.textContent = `DNA 3'-${dna}-5' → RNAm 5'-${sol.mrna}-3' → Proteína: ${aaStr} (${sol.biochemistry.lengthAa} aa · GC ${sol.gcPercent}%)`;
+      items.push({
+        kind: 'molecular',
+        dna,
+        text: `[BNCC EM13CNT201 · Molecular] Transcreva (5'→3') e traduza (N→C) a fita molde de DNA (3'→5'): ${dna}`,
+        keyText: `DNA 3'-${dna}-5' → RNAm 5'-${sol.mrna}-3' → Proteína: ${aaStr} (${sol.biochemistry.lengthAa} aa · GC ${sol.gcPercent}%)`
+      });
     }
-    if (isStudent) {
-      const lines = document.createElement('div');
-      lines.className = 'docente-answer-lines';
-      lines.innerHTML = '<span></span><span></span>';
-      li.appendChild(lines);
-    }
-    ol.appendChild(li);
-    keyOl.appendChild(kLi);
   }
-  preview.appendChild(ol);
+  return items;
+}
+
+function permuteFormB(items) {
+  if (items.length <= 1) return [...items];
+  // Rotação + inversão determinística para garantir ordem anti-cola distinta da Prova A
+  const rev = [...items].reverse();
+  if (rev.length > 2 && rev[0] === items[0]) {
+    rev.push(rev.shift());
+  }
+  return rev;
+}
+
+function renderQuestionLi(item, isStudent) {
+  const li = document.createElement('li');
+  if (item.kind === 'pedigree') {
+    const pTxt = document.createElement('div');
+    pTxt.textContent = item.text;
+    const svgWrap = document.createElement('div');
+    svgWrap.className = 'docente-svg-embed';
+    svgWrap.appendChild(renderPedigreeSvg(item.patKey, { showGenotypes: false, showCarriers: true }));
+    li.append(pTxt, svgWrap);
+  } else if (item.kind === 'karyotype') {
+    const pTxt = document.createElement('div');
+    pTxt.textContent = item.text;
+    const svgWrap = document.createElement('div');
+    svgWrap.className = 'docente-svg-embed quiz-karyo-preview';
+    [5, 13, 18, 21].forEach((pairNum) => {
+      const grp = DENVER_GROUPS.find(g => g.pairs.includes(pairNum));
+      const cnt = item.cond.extra === pairNum ? 3 : 2;
+      const isDel = item.cond.delPair === pairNum;
+      const box = document.createElement('div');
+      box.className = 'karyo-pair';
+      const ch = document.createElement('div');
+      ch.className = 'karyo-chroms';
+      for (let c = 0; c < cnt; c++) {
+        ch.appendChild(renderChromosomeSvg({ h: Math.round(grp.h * 0.78), pRatio: grp.pRatio, isAnomaly: cnt === 3 || (isDel && c === 1), isDeletedP: isDel && c === 1 }));
+      }
+      const lbl = document.createElement('span');
+      lbl.className = 'mono';
+      lbl.textContent = `Par ${pairNum}`;
+      box.append(ch, lbl);
+      svgWrap.appendChild(box);
+    });
+    li.append(pTxt, svgWrap);
+  } else {
+    li.textContent = item.text;
+  }
+  if (isStudent) {
+    const lines = document.createElement('div');
+    lines.className = 'docente-answer-lines';
+    lines.innerHTML = '<span></span><span></span>';
+    li.appendChild(lines);
+  }
+  return li;
+}
+
+export function generateDocenteList(forceReshuffle = false) {
+  const count = Math.max(1, Math.min(10, Number($('docente-count')?.value) || 4));
+  const axis = $('docente-axis')?.value || 'mixed';
+  const version = $('docente-version')?.value || 'professor';
+  const formType = $('docente-form-type')?.value || 'A';
+  const includeQr = $('docente-qr-toggle') ? Boolean($('docente-qr-toggle').checked) : true;
+  const isStudent = version === 'student';
+  const school = ($('docente-school')?.value || '').trim();
+  const teacher = ($('docente-teacher')?.value || '').trim();
+  const turma = ($('docente-class')?.value || '').trim();
+
+  if ($('docente-version-badge')) {
+    const fTag = formType === 'AB' ? 'Tipos A + B' : `Tipo ${formType}`;
+    $('docente-version-badge').textContent = `${isStudent ? 'Versão Aluno' : 'Versão Professor'} · ${fTag}`;
+  }
+  const preview = $('docente-preview');
+  if (!preview) return;
+  preview.textContent = '';
+
+  if (forceReshuffle || !cachedDocenteBank || cachedDocenteBank.count !== count || cachedDocenteBank.axis !== axis) {
+    cachedDocenteBank = { count, axis, items: buildDocenteQuestions(count, axis) };
+  }
+
+  const forms = formType === 'AB'
+    ? [{ code: 'A', items: cachedDocenteBank.items }, { code: 'B', items: permuteFormB(cachedDocenteBank.items) }]
+    : [{ code: formType, items: formType === 'B' ? permuteFormB(cachedDocenteBank.items) : cachedDocenteBank.items }];
+
+  const activeSeq = String($('wb-dna-input')?.value || '').toUpperCase().replace(/[^ATCG]/g, '').slice(0, 48);
+  const firstMol = cachedDocenteBank.items.find(it => it.dna)?.dna || activeSeq;
+  const baseOrigin = (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null')
+    ? `${window.location.origin}${window.location.pathname}`
+    : 'https://proteinsynthesis.app/beta';
+  const qrUrl = firstMol
+    ? `${baseOrigin}?mode=workbench&seq=${firstMol}`
+    : `${baseOrigin}?mode=evaluation`;
+
+  const answerKeys = [];
+
+  forms.forEach((form, fIdx) => {
+    const sheet = document.createElement('div');
+    sheet.className = fIdx > 0 ? 'docente-form-sheet is-page-break' : 'docente-form-sheet';
+
+    const examHead = document.createElement('div');
+    examHead.className = 'docente-exam-head';
+    const metaBox = document.createElement('div');
+    metaBox.className = 'docente-head-meta';
+    const headParts = [
+      school ? `<strong>Instituição:</strong> ${school}` : '<strong>Instituição:</strong> ____________________________',
+      teacher ? `<strong>Professor(a):</strong> ${teacher}` : '<strong>Professor(a):</strong> ______________________',
+      turma ? `<strong>Turma:</strong> ${turma}` : '<strong>Turma:</strong> ____________'
+    ];
+    metaBox.innerHTML = `<div class="docente-form-pill mono">CADERNO TIPO ${form.code}</div>${headParts.join(' &nbsp;·&nbsp; ')}<br><strong>Aluno(a):</strong> ________________________________________ &nbsp;·&nbsp; <strong>Data:</strong> ____/____/______ &nbsp;·&nbsp; <strong>Nota:</strong> ______`;
+    examHead.appendChild(metaBox);
+
+    if (includeQr) {
+      const qrBox = document.createElement('div');
+      qrBox.className = 'docente-qr-box';
+      qrBox.appendChild(renderQrCodeSvg(qrUrl, { px: 76, quiet: 2, ariaLabel: `QR Code da Prova Tipo ${form.code} para abrir na Bancada` }));
+      const cap = document.createElement('span');
+      cap.className = 'mono';
+      cap.textContent = `Tipo ${form.code} · Bancada`;
+      qrBox.appendChild(cap);
+      examHead.appendChild(qrBox);
+    }
+    sheet.appendChild(examHead);
+
+    const title = document.createElement('h3');
+    title.textContent = `Lista de Exercícios A4 (Tipo ${form.code}) — Genética & Biologia Molecular (${count} questões · BNCC EM13CNT201 / EM13CNT205)`;
+    sheet.appendChild(title);
+
+    const ol = document.createElement('ol');
+    const keyOl = document.createElement('ol');
+    form.items.forEach((item) => {
+      ol.appendChild(renderQuestionLi(item, isStudent));
+      const kLi = document.createElement('li');
+      kLi.className = 'mono';
+      kLi.textContent = item.keyText;
+      keyOl.appendChild(kLi);
+    });
+    sheet.appendChild(ol);
+    preview.appendChild(sheet);
+    answerKeys.push({ code: form.code, keyOl });
+  });
 
   if (!isStudent) {
     const keyWrap = document.createElement('div');
     keyWrap.className = 'docente-answer-key';
     const keyTitle = document.createElement('h4');
     keyTitle.textContent = 'Gabarito Docente Completo (Página Separada na Impressão A4)';
-    keyWrap.append(keyTitle, keyOl);
+    keyWrap.appendChild(keyTitle);
+    answerKeys.forEach(({ code, keyOl }) => {
+      if (answerKeys.length > 1) {
+        const sub = document.createElement('h5');
+        sub.className = 'mono';
+        sub.style.margin = '10px 0 4px';
+        sub.textContent = `Gabarito — Caderno Tipo ${code}`;
+        keyWrap.appendChild(sub);
+      }
+      keyWrap.appendChild(keyOl);
+    });
     preview.appendChild(keyWrap);
   }
 }
@@ -180,13 +287,16 @@ export function initEvaluationStudio({
   exportMarkdownReport
 }) {
   // Painel Docente A4
-  $('docente-axis')?.addEventListener('change', generateDocenteList);
-  $('docente-generate-btn')?.addEventListener('click', generateDocenteList);
-  $('docente-version')?.addEventListener('change', generateDocenteList);
-  ['docente-school', 'docente-teacher', 'docente-class'].forEach(id => $(id)?.addEventListener('input', generateDocenteList));
+  $('docente-axis')?.addEventListener('change', () => generateDocenteList(true));
+  $('docente-generate-btn')?.addEventListener('click', () => generateDocenteList(true));
+  $('docente-version')?.addEventListener('change', () => generateDocenteList(false));
+  $('docente-form-type')?.addEventListener('change', () => generateDocenteList(false));
+  $('docente-qr-toggle')?.addEventListener('change', () => generateDocenteList(false));
+  $('docente-count')?.addEventListener('change', () => generateDocenteList(true));
+  ['docente-school', 'docente-teacher', 'docente-class'].forEach(id => $(id)?.addEventListener('input', () => generateDocenteList(false)));
   $('docente-print-btn')?.addEventListener('click', () => window.print());
   $('docente-export-md')?.addEventListener('click', exportMarkdownReport);
-  generateDocenteList();
+  generateDocenteList(true);
 
   // Modo Desafio Multi-Categoria (121 questões revisadas + 7 geradores dinâmicos visuais)
   let quizIdx = 0;

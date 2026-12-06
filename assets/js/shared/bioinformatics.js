@@ -71,6 +71,27 @@ export const CODON_TABLE = {
   GGG: { aa: 'G', abbr: 'GLY', name: 'Glicina', type: 'Apolar', mw: 75.07, kd: -0.4 }
 };
 
+// Código Genético Mitocondrial de Vertebrados (NCBI Translation Table 2):
+// UGA -> Trp (em vez de Stop), AUA -> Met (em vez de Ile), AGA/AGG -> Stop (em vez de Arg)
+export const MITO_VERT_OVERRIDES = {
+  UGA: { aa: 'W', abbr: 'TRP', name: 'Triptofano (mtDNA)', type: 'Apolar', mw: 204.23, kd: -0.9, mitoReassigned: true },
+  AUA: { aa: 'M', abbr: 'MET', name: 'Metionina (mtDNA)', type: 'Início / Apolar', mw: 149.21, kd: 1.9, mitoReassigned: true },
+  AGA: { aa: '*', abbr: 'STOP', name: 'Parada (mtDNA)', type: 'Códon de Parada', mw: 0, kd: 0, mitoReassigned: true },
+  AGG: { aa: '*', abbr: 'STOP', name: 'Parada (mtDNA)', type: 'Códon de Parada', mw: 0, kd: 0, mitoReassigned: true }
+};
+
+export const GENETIC_CODES = {
+  standard: { id: 'standard', ncbiId: 1, name: 'Nuclear Padrão (NCBI #1)', starts: new Set(['AUG']), stops: new Set(['UAA', 'UAG', 'UGA']) },
+  mito_vert: { id: 'mito_vert', ncbiId: 2, name: 'Mitocondrial Vertebrados (NCBI #2)', starts: new Set(['AUG', 'AUA']), stops: new Set(['UAA', 'UAG', 'AGA', 'AGG']) }
+};
+
+export function getCodonTable(geneticCode = 'standard') {
+  if (geneticCode === 'mito_vert') {
+    return { ...CODON_TABLE, ...MITO_VERT_OVERRIDES };
+  }
+  return CODON_TABLE;
+}
+
 export const DISEASE_CATALOG = [
   {
     id: 'sickle',
@@ -111,6 +132,16 @@ export const DISEASE_CATALOG = [
     wildDna: 'TACCACGTGGACTGAGGACTCCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
     mutDna: 'TACCACGTGGACTGAGGACACCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
     summary: 'Éxon 1 estendido de HBB com a transversão CTC→CAC (p.Glu6Val) e múltiplos motivos PAM 5\'-NGG-3\' para testes reais no Editor CRISPR e 6 ORFs.'
+  },
+  {
+    id: 'mt_co1',
+    gene: 'MT-CO1',
+    title: 'Citocromo c Oxidase I (Código Mitocondrial)',
+    variant: 'NCBI Tabela 2 (AUA=Met · UGA=Trp · AGA=Stop)',
+    inheritance: 'Mitocondrial (Materna)',
+    wildDna: 'TACAAGTATACTGGCCCTTCTATT',
+    mutDna: 'TACAAGTATACTGGCCCTTCTATT',
+    summary: 'Segmento didático de mtDNA com códons AUA, UGA e AGA: no código nuclear interrompe no códon 4 (UGA=Stop), mas na Tabela 2 Mitocondrial traduz 6 aa até o sinal AGA=Stop.'
   }
 ];
 
@@ -145,12 +176,13 @@ export function transcribeTemplate(dna) {
   return dna.split('').map(b => DNA_TO_RNA[b] || '').join('');
 }
 
-export function translateRna(rna, offset = 0) {
+export function translateRna(rna, offset = 0, geneticCode = 'standard') {
+  const table = getCodonTable(geneticCode);
   const codons = [];
   const protein = [];
   for (let i = offset; i + 2 < rna.length; i += 3) {
     const codon = rna.slice(i, i + 3);
-    const info = CODON_TABLE[codon];
+    const info = table[codon];
     if (!info) continue;
     codons.push({ codon, ...info, startNt: i + 1 });
     if (info.abbr === 'STOP') break;
@@ -159,18 +191,19 @@ export function translateRna(rna, offset = 0) {
   return { codons, protein };
 }
 
-export function findSixFrameOrfs(dna) {
+export function findSixFrameOrfs(dna, geneticCode = 'standard') {
   const fwdRna = transcribeTemplate(dna);
   const revDna = reverseComplementDna(dna);
   const revRna = transcribeTemplate(revDna);
+  const starts = (GENETIC_CODES[geneticCode] || GENETIC_CODES.standard).starts;
   const frames = [];
 
   const scan = (rna, strandLabel, sign, isReverse) => {
     for (let offset = 0; offset < 3; offset++) {
       let bestOrf = null;
       for (let i = offset; i + 2 < rna.length; i += 3) {
-        if (rna.slice(i, i + 3) === 'AUG') {
-          const { protein, codons } = translateRna(rna, i);
+        if (starts.has(rna.slice(i, i + 3))) {
+          const { protein, codons } = translateRna(rna, i, geneticCode);
           const hasStop = codons.some(c => c.abbr === 'STOP');
           const lengthAa = protein.length;
           if (!bestOrf || lengthAa > bestOrf.lengthAa) {
@@ -245,11 +278,12 @@ export function estimatePI(protein) {
   return Number(((low + high) / 2).toFixed(2));
 }
 
-export function analyzeSequence(rawInput) {
+export function analyzeSequence(rawInput, { geneticCode = 'standard' } = {}) {
+  const codeKey = geneticCode === 'mito_vert' ? 'mito_vert' : 'standard';
   const { header, sequence: dna } = parseFasta(rawInput);
   const compDna = complementDna(dna);
   const mrna = transcribeTemplate(dna);
-  const { codons, protein } = translateRna(mrna, 0);
+  const { codons, protein } = translateRna(mrna, 0, codeKey);
   const gcCount = (dna.match(/[GC]/g) || []).length;
   const gcPercent = dna.length ? Number(((gcCount / dna.length) * 100).toFixed(1)) : 0;
 
@@ -262,6 +296,7 @@ export function analyzeSequence(rawInput) {
 
   return {
     header,
+    geneticCode: codeKey,
     dna,
     complementDna: compDna,
     mrna,
@@ -278,6 +313,6 @@ export function analyzeSequence(rawInput) {
       gravy,
       hydropathyProfile: protein.map(r => ({ pos: r.position, abbr: r.abbr, kd: r.kd }))
     },
-    orfs: findSixFrameOrfs(dna)
+    orfs: findSixFrameOrfs(dna, codeKey)
   };
 }

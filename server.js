@@ -86,7 +86,8 @@ app.post('/api/v1/analyze', rateLimitAnalyze, function (req, res) {
   if (sequence.length > 15000) {
     return res.status(413).json({ error: 'Sequência excede o limite de 15.000 caracteres.' });
   }
-  const result = analyzeSequence(sequence);
+  const geneticCode = req.body && req.body.geneticCode === 'mito_vert' ? 'mito_vert' : 'standard';
+  const result = analyzeSequence(sequence, { geneticCode });
   if (!result.dna || result.lengthNt === 0) {
     return res.status(400).json({ error: 'Nenhum nucleotídeo válido (A, T, C, G, U) encontrado na sequência.' });
   }

@@ -19,7 +19,10 @@ import {
   ACMG_CRITERIA,
   classifyAcmg2015,
   computeQpcrDdct,
-  inferCustomPedigreePatterns
+  inferCustomPedigreePatterns,
+  computePairwiseAlignment,
+  analyzeMolecularCytogenetics,
+  computeLinkageDisequilibrium
 } from './research_engines.js';
 import { convertCodingToTemplate } from './bio.js';
 
@@ -415,7 +418,7 @@ export function initResearchStudio({
     btn.addEventListener('click', () => {
       const tab = btn.dataset.resTab;
       document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach(b => b.classList.toggle('active', b === btn));
-      ['pcr', 'sanger', 'acmg', 'nsgc'].forEach((id) => {
+      ['pcr', 'sanger', 'pairwise', 'acmg', 'nsgc'].forEach((id) => {
         const p = $(`research-sub-${id}`);
         if (p) p.hidden = id !== tab;
       });
@@ -615,6 +618,295 @@ export function initResearchStudio({
   };
   ['breed-va', 'breed-vd', 'breed-ve', 'breed-bulmer-i'].forEach(id => $(id)?.addEventListener('change', renderBulmer));
   renderBulmer();
+
+  // 8. Rodada F (5C): Alinhamento Pairwise Livre (DNA / Proteína)
+  const PW_PRESETS = {
+    hbs: {
+      mode: 'dna',
+      a: 'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCC',
+      b: 'ATGGTGCACCTGACTCCTGTGGAGAAGTCTGCC'
+    },
+    cftr: {
+      mode: 'dna',
+      a: 'ATCATCTTTGGTGTTTCCTATGATGAATATAGA',
+      b: 'ATCATCGGTGTTTCCTATGATGAATATAGA'
+    },
+    prot: {
+      mode: 'protein',
+      a: 'MVHLTPEEKSAVTALWGKVNVDEVGGEALGR',
+      b: 'MVHLTPVEKSAVTALWGKVNVDELGGEALGR'
+    }
+  };
+  const renderPairwise = () => {
+    const mode = $('pw-mode-select')?.value || 'dna';
+    const seqA = $('pw-seq-a')?.value || '';
+    const seqB = $('pw-seq-b')?.value || '';
+    const res = computePairwiseAlignment(seqA, seqB, { mode });
+    const badge = $('pw-stats-badge');
+    const view = $('pw-aln-view');
+    if (!view) return;
+    if (!res.valid) {
+      if (badge) badge.textContent = 'Aguardando sequências';
+      view.textContent = res.reason;
+      return;
+    }
+    if (badge) {
+      const simExtra = mode === 'protein' ? ` · Similaridade ${res.similarityPct}%` : '';
+      badge.textContent = `Score ${res.score} · Identidade ${res.identityPct}%${simExtra} · Gaps ${res.gaps} (${res.gapsPct}%)`;
+    }
+    view.textContent = '';
+    const chunk = 52;
+    for (let s = 0; s < res.length; s += chunk) {
+      const block = document.createElement('div');
+      block.className = 'pw-block';
+      const subA = res.alignedA.slice(s, s + chunk);
+      const subM = res.midline.slice(s, s + chunk);
+      const subB = res.alignedB.slice(s, s + chunk);
+
+      const makeRow = (lbl, str, refMid) => {
+        const row = document.createElement('div');
+        row.className = 'pw-row';
+        const tag = document.createElement('span');
+        tag.className = 'pw-lbl';
+        tag.textContent = lbl;
+        row.appendChild(tag);
+        for (let i = 0; i < str.length; i++) {
+          const ch = document.createElement('span');
+          const mCh = refMid[i];
+          ch.className = mCh === '|' ? 'pw-ch is-match' : (mCh === ':' ? 'pw-ch is-cons' : (str[i] === '-' ? 'pw-ch is-gap' : 'pw-ch is-diff'));
+          ch.textContent = str[i];
+          row.appendChild(ch);
+        }
+        return row;
+      };
+      const midRow = document.createElement('div');
+      midRow.className = 'pw-row pw-mid';
+      midRow.textContent = `      ${subM}`;
+      block.append(
+        makeRow(`A ${String(s + 1).padStart(3, ' ')} `, subA, subM),
+        midRow,
+        makeRow(`B ${String(s + 1).padStart(3, ' ')} `, subB, subM)
+      );
+      view.appendChild(block);
+    }
+  };
+  document.querySelectorAll('[data-pw-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = PW_PRESETS[btn.dataset.pwPreset];
+      if (!p) return;
+      if ($('pw-mode-select')) $('pw-mode-select').value = p.mode;
+      if ($('pw-seq-a')) $('pw-seq-a').value = p.a;
+      if ($('pw-seq-b')) $('pw-seq-b').value = p.b;
+      renderPairwise();
+    });
+  });
+  $('pw-load-bench-btn')?.addEventListener('click', () => {
+    const ctx = getContext();
+    const mode = $('pw-mode-select')?.value || 'dna';
+    if (mode === 'protein') {
+      const protCur = (ctx.currentAnalysis?.protein || []).map(p => p.aa).join('');
+      const protWt = (ctx.wildAnalysis?.protein || []).map(p => p.aa).join('');
+      if (protWt && $('pw-seq-a')) $('pw-seq-a').value = protWt;
+      if (protCur && $('pw-seq-b')) $('pw-seq-b').value = protCur;
+    } else {
+      const wt = ctx.wildAnalysis?.complementDna || ctx.codingDna;
+      const cur = ctx.currentAnalysis?.complementDna || ctx.codingDna;
+      if (wt && $('pw-seq-a')) $('pw-seq-a').value = wt;
+      if (cur && $('pw-seq-b')) $('pw-seq-b').value = cur;
+    }
+    renderPairwise();
+  });
+  $('pw-run-btn')?.addEventListener('click', renderPairwise);
+  $('pw-mode-select')?.addEventListener('change', renderPairwise);
+  renderPairwise();
+
+  // 9. Rodada F (5E): Citogenética Molecular (Bandas G ~5 Mb vs FISH ~100 kb vs aCGH ~10 kb)
+  const renderMolecularCytoSvg = (host, data) => {
+    if (!host) return;
+    host.textContent = '';
+    const W = 720;
+    const H = 205;
+    const svg = elSvg('svg', {
+      viewBox: `0 0 ${W} ${H}`,
+      role: 'img',
+      'aria-label': `Comparativo Citogenética Molecular (${data.name}): Bandas G, FISH e aCGH`
+    });
+
+    // Painel 1: Bandas G (~5 Mb)
+    svg.appendChild(elSvg('rect', { x: 6, y: 6, width: 176, height: 193, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+    svg.appendChild(elSvg('text', { x: 16, y: 22, 'font-size': 8.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' }, '1. BANDAS G (~5 Mb)'));
+    svg.appendChild(elSvg('text', { x: 16, y: 34, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `Locus ${data.locus}`));
+    [62, 120].forEach((cx, ci) => {
+      svg.appendChild(elSvg('rect', { x: cx - 10, y: 48, width: 20, height: 42, rx: 9, fill: 'var(--surface)', stroke: 'var(--fg)', 'stroke-width': 1.5 }));
+      svg.appendChild(elSvg('rect', { x: cx - 10, y: 94, width: 20, height: 70, rx: 9, fill: 'var(--surface)', stroke: 'var(--fg)', 'stroke-width': 1.5 }));
+      svg.appendChild(elSvg('circle', { cx, cy: 92, r: 4.5, fill: 'var(--muted)' }));
+      [56, 72, 108, 128, 146].forEach((by, bi) => {
+        const isLocusBand = ci === 1 && bi === 2 && data.gBandVisible;
+        svg.appendChild(elSvg('rect', {
+          x: cx - 8.5, y: by, width: 17, height: isLocusBand ? 4 : 7,
+          fill: isLocusBand ? 'var(--danger)' : (bi % 2 === 0 ? 'var(--fg)' : 'var(--muted)'),
+          opacity: isLocusBand ? 0.85 : 0.45
+        }));
+      });
+    });
+    const gBadgeClr = data.gBandVisible ? 'var(--base-t)' : 'var(--muted)';
+    svg.appendChild(elSvg('text', { x: 94, y: 185, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: gBadgeClr },
+      data.gBandVisible ? 'Limítrofe (~5 Mb)' : 'Invisível (< 5 Mb)'));
+
+    // Painel 2: FISH Interfásico (~100 kb)
+    svg.appendChild(elSvg('rect', { x: 192, y: 6, width: 186, height: 193, rx: 10, fill: '#0c162b', stroke: '#233554' }));
+    svg.appendChild(elSvg('text', { x: 202, y: 22, 'font-size': 8.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: '#e2e8f0' }, '2. FISH (~100 kb)'));
+    svg.appendChild(elSvg('text', { x: 202, y: 34, 'font-size': 7.4, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8' }, 'Núcleo DAPI (Interfase)'));
+    svg.appendChild(elSvg('circle', { cx: 285, cy: 104, r: 54, fill: '#172d58', stroke: '#3b82f6', 'stroke-width': 1.8 }));
+    // 2 sinais controle verdes (CEP)
+    [[262, 86], [308, 120]].forEach(([sx, sy]) => {
+      svg.appendChild(elSvg('circle', { cx: sx, cy: sy, r: 7, fill: '#22c55e', opacity: 0.28 }));
+      svg.appendChild(elSvg('circle', { cx: sx, cy: sy, r: 4, fill: '#4ade80' }));
+    });
+    // Sinais sonda alvo vermelhos (1 = del, 2 = normal, 3 = dup)
+    const redCoords = data.fishProbeCount === 1
+      ? [[272, 92]]
+      : (data.fishProbeCount === 3 ? [[272, 92], [296, 114], [304, 104]] : [[272, 92], [298, 114]]);
+    redCoords.forEach(([sx, sy]) => {
+      svg.appendChild(elSvg('circle', { cx: sx, cy: sy, r: 7.5, fill: '#ef4444', opacity: 0.34 }));
+      svg.appendChild(elSvg('circle', { cx: sx, cy: sy, r: 4.2, fill: '#f87171' }));
+    });
+    svg.appendChild(elSvg('text', { x: 285, y: 174, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: '#4ade80' }, `● Controle: ${data.fishControlCount} sinais`));
+    svg.appendChild(elSvg('text', { x: 285, y: 188, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: '#fca5a5' }, `● Alvo: ${data.fishProbeCount} sinal(is)`));
+
+    // Painel 3: aCGH / Array (~10 kb)
+    const ax = 388;
+    const aw = 326;
+    svg.appendChild(elSvg('rect', { x: ax, y: 6, width: aw, height: 193, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+    svg.appendChild(elSvg('text', { x: ax + 12, y: 22, 'font-size': 8.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' }, '3. aCGH / MICROARRAY (~10 kb)'));
+    svg.appendChild(elSvg('text', { x: ax + aw - 10, y: 22, 'text-anchor': 'end', 'font-size': 7.3, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, data.coords));
+
+    const plotL = ax + 36;
+    const plotR = ax + aw - 14;
+    const plotT = 38;
+    const plotB = 166;
+    const log2ToY = (v) => plotT + ((1.0 - v) / 2.5) * (plotB - plotT); // +1.0 -> plotT, -1.5 -> plotB
+
+    // Região crítica sombreada se CNV
+    if (data.type !== 'normal') {
+      const rx1 = plotL + (11 / 35) * (plotR - plotL);
+      const rx2 = plotL + (24 / 35) * (plotR - plotL);
+      svg.appendChild(elSvg('rect', {
+        x: rx1.toFixed(1), y: plotT, width: (rx2 - rx1).toFixed(1), height: plotB - plotT,
+        fill: data.type === 'del' ? 'var(--danger-soft)' : 'var(--accent-soft)', opacity: 0.7
+      }));
+    }
+
+    // Linhas guia log2: +0.58 (dup), 0.0 (normal), -1.0 (del)
+    [[0.58, '+0.58', 'var(--accent)'], [0, '0.0', 'var(--muted)'], [-1.0, '−1.0', 'var(--danger)']].forEach(([val, lbl, clr]) => {
+      const y = log2ToY(val);
+      svg.appendChild(elSvg('line', { x1: plotL, y1: y.toFixed(1), x2: plotR, y2: y.toFixed(1), stroke: clr, 'stroke-width': val === 0 ? 1.2 : 1, 'stroke-dasharray': val === 0 ? '' : '4 3', opacity: 0.7 }));
+      svg.appendChild(elSvg('text', { x: plotL - 4, y: (y + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: clr }, lbl));
+    });
+
+    // 36 sondas aCGH
+    data.probes.forEach((p, idx) => {
+      const px = plotL + (idx / (data.probes.length - 1)) * (plotR - plotL);
+      const py = log2ToY(p.log2);
+      const clr = p.inCritical && data.type === 'del'
+        ? 'var(--danger)'
+        : (p.inCritical && data.type === 'dup' ? 'var(--accent)' : 'var(--strand-lead)');
+      svg.appendChild(elSvg('circle', { cx: px.toFixed(1), cy: py.toFixed(1), r: p.inCritical && data.type !== 'normal' ? 3.2 : 2.3, fill: clr }));
+    });
+    svg.appendChild(elSvg('text', { x: (plotL + plotR) / 2, y: 186, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
+      `Genes críticos: ${data.genes}`));
+
+    host.appendChild(svg);
+  };
+
+  const renderMolCyto = () => {
+    const id = $('molcyto-select')?.value || 'digeorge';
+    const data = analyzeMolecularCytogenetics(id);
+    renderMolecularCytoSvg($('molcyto-svg-host'), data);
+    if ($('molcyto-summary')) {
+      $('molcyto-summary').textContent =
+        `${data.name} (${data.locus} · ${data.sizeMb ? `${data.sizeMb} Mb` : 'Euploide'})\n` +
+        `• Bandas G: ${data.gBandNote}\n• FISH: ${data.fishNote}\n• aCGH: ${data.acghNote}`;
+    }
+  };
+  $('molcyto-select')?.addEventListener('change', renderMolCyto);
+  $('molcyto-png-btn')?.addEventListener('click', () => exportSvgAsPng($('molcyto-svg-host')?.querySelector('svg'), 'citogenetica-molecular-fish-acgh.png'));
+  renderMolCyto();
+
+  // 10. Rodada F (5F): Desequilíbrio de Ligação (LD: D, D', r², χ² & Decaimento D_t)
+  const renderLdDecaySvg = (host, ld) => {
+    if (!host) return;
+    host.textContent = '';
+    const W = 560;
+    const H = 152;
+    const padL = 44;
+    const padR = 16;
+    const padT = 22;
+    const padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Curva de decaimento do Desequilíbrio de Ligação D ao longo de 30 gerações' });
+    svg.appendChild(elSvg('rect', { x: 0, y: 0, width: W, height: H, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+    svg.appendChild(elSvg('text', { x: padL, y: 15, 'font-size': 8.4, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' },
+      `DECAIMENTO DE LD: Dₜ = D₀(1 − r)ᵗ  (r = ${ld.r.toFixed(2)} · t½ = ${Number.isFinite(ld.halfLife) ? `${ld.halfLife} ger.` : '∞'})`));
+
+    const maxAbsD = Math.max(0.25, Math.abs(ld.D));
+    const dToY = (d) => padT + ((maxAbsD - d) / (2 * maxAbsD)) * plotH;
+    const zeroY = dToY(0);
+    svg.appendChild(elSvg('line', { x1: padL, y1: zeroY.toFixed(1), x2: W - padR, y2: zeroY.toFixed(1), stroke: 'var(--muted)', 'stroke-dasharray': '4 3', opacity: 0.6 }));
+    [[maxAbsD, `+${maxAbsD.toFixed(2)}`], [0, '0.00'], [-maxAbsD, `−${maxAbsD.toFixed(2)}`]].forEach(([v, txt]) => {
+      svg.appendChild(elSvg('text', { x: padL - 5, y: (dToY(v) + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, txt));
+    });
+
+    const pts = ld.trajectory.map((pt, i) => {
+      const x = padL + (i / (ld.trajectory.length - 1)) * plotW;
+      const y = dToY(pt.D);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.6, points: pts }));
+
+    [0, 10, 20, 30].forEach((g) => {
+      const x = padL + (g / 30) * plotW;
+      svg.appendChild(elSvg('text', { x: x.toFixed(1), y: H - 8, 'text-anchor': 'middle', 'font-size': 8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `G${g}`));
+    });
+    host.appendChild(svg);
+  };
+
+  const renderLd = () => {
+    const ld = computeLinkageDisequilibrium({
+      fAB: Number($('ld-fab-up')?.value ?? 0.4),
+      fAb: Number($('ld-fAb')?.value ?? 0.1),
+      faB: Number($('ld-faB')?.value ?? 0.1),
+      fab: Number($('ld-fab-lo')?.value ?? 0.4),
+      r: Number($('ld-r')?.value ?? 0.1),
+      N: Number($('ld-n')?.value ?? 500),
+      generations: 30
+    });
+    renderLdDecaySvg($('ld-svg-host'), ld);
+    if ($('ld-out')) {
+      $('ld-out').textContent =
+        `p(A)=${ld.pA} · p(B)=${ld.pB} | D = ${ld.D} (Dmax = ${ld.dMax}) | Lewontin D' = ${ld.dPrime} | r² = ${ld.r2} (GWAS) | χ² = ${ld.chi2} (${ld.significant ? 'LD Significativo p < 0,05 ✓' : 'Equilíbrio de Ligação NS'}) | t½ = ${Number.isFinite(ld.halfLife) ? `${ld.halfLife} ger.` : '∞'}`;
+    }
+  };
+  document.querySelectorAll('[data-ld-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const map = {
+        strong: [0.40, 0.10, 0.10, 0.40, 0.10],
+        eq: [0.25, 0.25, 0.25, 0.25, 0.10],
+        max: [0.50, 0.00, 0.00, 0.50, 0.05]
+      };
+      const v = map[btn.dataset.ldPreset];
+      if (!v) return;
+      if ($('ld-fab-up')) $('ld-fab-up').value = v[0];
+      if ($('ld-fAb')) $('ld-fAb').value = v[1];
+      if ($('ld-faB')) $('ld-faB').value = v[2];
+      if ($('ld-fab-lo')) $('ld-fab-lo').value = v[3];
+      if ($('ld-r')) $('ld-r').value = v[4];
+      renderLd();
+    });
+  });
+  ['ld-fab-up', 'ld-fAb', 'ld-faB', 'ld-fab-lo', 'ld-r', 'ld-n'].forEach(id => $(id)?.addEventListener('change', renderLd));
+  renderLd();
 
   return { refreshPcrAndSanger: () => { renderPcrAndGel(); renderSanger(); } };
 }

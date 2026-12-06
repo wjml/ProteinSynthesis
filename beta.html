@@ -9,10 +9,7 @@
   <meta name="theme-color" content="#0d1117">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/assets/images/icon-beta.png" type="image/png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/style/fonts.css">
   <link rel="stylesheet" href="/assets/style/beta.css">
   <title>ProteinSynthesis Beta 2.0 | Bancada &amp; Atlas Genético</title>
 </head>
@@ -613,6 +610,13 @@
                     title="Definir sequência atual como referência Original (Wild-Type)">
                     Definir Original (WT)
                   </button>
+                  <label class="wt-compare-toggle" data-visible-layers="advanced" title="Alternar entre Código Genético Nuclear Padrão (NCBI #1) e Mitocondrial de Vertebrados (NCBI #2: UGA=Trp, AUA=Met, AGA/AGG=Stop)">
+                    <span>Código:</span>
+                    <select id="wb-genetic-code" aria-label="Tabela do código genético">
+                      <option value="standard" selected>Nuclear (NCBI #1)</option>
+                      <option value="mito_vert">Mitocondrial (NCBI #2)</option>
+                    </select>
+                  </label>
                 </div>
               </div>
 
@@ -1094,6 +1098,26 @@
                 <div id="breed-bulmer-svg" class="atlas-svg-stage" style="margin-top:10px;"></div>
                 <div id="breed-bulmer-out" class="muted-text mono" style="font-size:0.78rem; margin-top:6px;"></div>
               </div>
+              <div class="hydropathy-box" data-visible-layers="advanced">
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">DESEQUILÍBRIO DE LIGAÇÃO (LD: D, D', r² &amp; DECAIMENTO Dₜ = D₀(1 − r)ᵗ)</div>
+                  <div class="wb-compare-group">
+                    <button type="button" class="beta-btn-mini" data-ld-preset="strong">LD Forte</button>
+                    <button type="button" class="beta-btn-mini" data-ld-preset="eq">Equilíbrio (D=0)</button>
+                    <button type="button" class="beta-btn-mini" data-ld-preset="max">LD Máximo (r²=1)</button>
+                  </div>
+                </div>
+                <div class="popgen-controls">
+                  <label>f(AB): <input type="number" id="ld-fab-up" min="0" max="1" step="0.05" value="0.40" style="width:66px;"></label>
+                  <label>f(Ab): <input type="number" id="ld-fAb" min="0" max="1" step="0.05" value="0.10" style="width:66px;"></label>
+                  <label>f(aB): <input type="number" id="ld-faB" min="0" max="1" step="0.05" value="0.10" style="width:66px;"></label>
+                  <label>f(ab): <input type="number" id="ld-fab-lo" min="0" max="1" step="0.05" value="0.40" style="width:66px;"></label>
+                  <label>Recomb. r: <input type="number" id="ld-r" min="0.01" max="0.50" step="0.01" value="0.10" style="width:66px;"></label>
+                  <label>N: <input type="number" id="ld-n" min="20" max="10000" step="50" value="500" style="width:74px;"></label>
+                </div>
+                <div id="ld-svg-host" class="atlas-svg-stage" style="margin-top:8px;"></div>
+                <div id="ld-out" class="mendel-summary mono" style="margin-top:6px;"></div>
+              </div>
               <details class="lab-formulas-box">
                 <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Populações &amp; Melhoramento)</summary>
                 <ul>
@@ -1211,6 +1235,24 @@
                 <div id="karyo-meiosis-svg" class="atlas-svg-stage" style="margin-bottom:8px;"></div>
                 <div id="karyo-meiosis-out" class="mendel-summary mono"></div>
               </div>
+              <div class="hydropathy-box" data-visible-layers="advanced">
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">CITOGENÉTICA MOLECULAR — BANDAS G (~5 Mb) × FISH (~100 kb) × aCGH (~10 kb)</div>
+                  <div class="wb-compare-group">
+                    <select id="molcyto-select" aria-label="Síndrome de microdeleção ou microduplicação">
+                      <option value="digeorge" selected>DiGeorge / VCF (del 22q11.21 · 3,0 Mb)</option>
+                      <option value="williams">Williams-Beuren (del 7q11.23 · 1,5 Mb)</option>
+                      <option value="pws_as">Prader-Willi / Angelman (del 15q11-q13 · 5,2 Mb)</option>
+                      <option value="smith_magenis">Smith-Magenis (del 17p11.2 · 3,7 Mb)</option>
+                      <option value="cmt1a">Charcot-Marie-Tooth 1A (dup 17p12 · 1,4 Mb)</option>
+                      <option value="normal">Controle Euploide Normal (2 cópias)</option>
+                    </select>
+                    <button type="button" class="beta-btn-mini" id="molcyto-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
+                </div>
+                <div id="molcyto-svg-host" class="atlas-svg-stage" style="margin:8px 0;"></div>
+                <div id="molcyto-summary" class="mendel-summary mono"></div>
+              </div>
             </div>
           </div>
 
@@ -1222,6 +1264,7 @@
                 <div class="mendel-mode-tabs" id="research-mode-tabs">
                   <button type="button" class="beta-btn-mini active" data-res-tab="pcr">PCR &amp; Gel RFLP</button>
                   <button type="button" class="beta-btn-mini" data-res-tab="sanger">Sanger &amp; RT-qPCR</button>
+                  <button type="button" class="beta-btn-mini" data-res-tab="pairwise">Alinhamento Pairwise</button>
                   <button type="button" class="beta-btn-mini" data-res-tab="acmg">ACMG / AMP 2015</button>
                   <button type="button" class="beta-btn-mini" data-res-tab="nsgc">Construtor NSGC</button>
                 </div>
@@ -1311,6 +1354,36 @@
                 </div>
                 <div id="nsgc-svg-host" class="pedigree-svg-host"></div>
                 <div id="nsgc-infer-out" class="mendel-summary mono"></div>
+              </div>
+
+              <!-- Sub-aba 5: Alinhamento Pairwise Livre (Needleman-Wunsch · DNA ou Proteína) -->
+              <div id="research-sub-pairwise" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">ALINHAMENTO GLOBAL PAIRWISE (NEEDLEMAN-WUNSCH · DNA / PROTEÍNA)</div>
+                  <div class="wb-compare-group">
+                    <select id="pw-mode-select" aria-label="Tipo de sequência para alinhamento pairwise">
+                      <option value="dna" selected>DNA / RNA (A, T, C, G, U)</option>
+                      <option value="protein">Proteína (20 aa · Similaridade Bioquímica)</option>
+                    </select>
+                    <button type="button" class="beta-btn-mini" data-pw-preset="hbs">HbA × HbS</button>
+                    <button type="button" class="beta-btn-mini" data-pw-preset="cftr">CFTR ΔF508</button>
+                    <button type="button" class="beta-btn-mini" data-pw-preset="prot">Proteína β-Glob.</button>
+                    <button type="button" class="beta-btn-mini" id="pw-load-bench-btn">Usar Bancada</button>
+                  </div>
+                </div>
+                <div class="pw-inputs-grid">
+                  <label>Sequência A (Referência):
+                    <textarea id="pw-seq-a" class="beta-textarea mono" rows="2" spellcheck="false">ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCC</textarea>
+                  </label>
+                  <label>Sequência B (Consulta / Variante):
+                    <textarea id="pw-seq-b" class="beta-textarea mono" rows="2" spellcheck="false">ATGGTGCACCTGACTCCTGTGGAGAAGTCTGCC</textarea>
+                  </label>
+                </div>
+                <div class="popgen-controls" style="margin-top:8px;">
+                  <button type="button" class="beta-btn-primary" id="pw-run-btn">Executar Alinhamento Global</button>
+                  <span id="pw-stats-badge" class="badge mono">Identidade: —</span>
+                </div>
+                <div id="pw-aln-view" class="pw-aln-view mono" aria-live="polite"></div>
               </div>
             </div>
           </div>
@@ -1481,8 +1554,19 @@
                 <option value="student">Aluno (Sem Gabarito)</option>
               </select>
             </label>
+            <label>Caderno (Anti-Cola):
+              <select id="docente-form-type" aria-label="Tipo de caderno de prova">
+                <option value="A" selected>Prova Tipo A</option>
+                <option value="B">Prova Tipo B (Embaralhada)</option>
+                <option value="AB">Tipo A + B (Anti-Cola)</option>
+              </select>
+            </label>
             <label>Questões:
               <input type="number" id="docente-count" min="1" max="10" value="4">
+            </label>
+            <label class="wt-compare-toggle" title="Embutir QR Code SVG 100% local apontando para a Bancada Digital">
+              <input type="checkbox" id="docente-qr-toggle" checked>
+              <span>QR Code</span>
             </label>
             <button type="button" class="beta-btn-primary" id="docente-generate-btn">
               <i class="fas fa-magic" aria-hidden="true"></i> Sortear Lista

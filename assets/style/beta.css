@@ -4281,10 +4281,139 @@ body.dark-theme .wb-export-dropdown {
   background: var(--danger-soft);
 }
 
+/* Rodada F: QR Code Docente A4 (Tipo A / B Anti-Cola) + Alinhamento Pairwise */
+.docente-exam-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.docente-head-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.docente-form-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  margin: 0 8px 5px 0;
+}
+
+.docente-qr-box {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  color: #111827;
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+.docente-form-sheet.is-page-break {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--border);
+}
+
+.pw-inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pw-inputs-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pw-aln-view {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  overflow-x: auto;
+}
+
+.pw-block {
+  margin-bottom: 10px;
+}
+
+.pw-block:last-child {
+  margin-bottom: 0;
+}
+
+.pw-row {
+  white-space: pre;
+}
+
+.pw-lbl {
+  color: var(--muted);
+}
+
+.pw-mid {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.pw-ch {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+}
+
+.pw-ch.is-match {
+  color: var(--fg);
+}
+
+.pw-ch.is-cons {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.pw-ch.is-diff {
+  color: var(--danger);
+  background: var(--danger-soft);
+  font-weight: 800;
+  border-radius: 2px;
+}
+
+.pw-ch.is-gap {
+  color: var(--base-t);
+  font-weight: 800;
+}
+
+#molcyto-summary {
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
 @media (max-width: 640px) {
   .wb-export-dropdown {
     left: 0;
     right: auto;
+  }
+
+  .pw-inputs-grid {
+    grid-template-columns: 1fr;
   }
 
   .tp8-grid {
@@ -4303,11 +4432,13 @@ body.dark-theme .wb-export-dropdown {
     display: none !important;
   }
 
+  .docente-form-sheet.is-page-break,
   .docente-answer-key {
     break-before: page;
     page-break-before: always;
     border-top: none;
     padding-top: 0;
+    margin-top: 0;
   }
 
   body {

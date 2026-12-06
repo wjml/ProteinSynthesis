@@ -347,3 +347,61 @@ test('Rodada D2: Motores de Pós-Graduação (SantaLucia NN, Gel RFLP DdeI, CBE/
   assert.ok(pats.some(p => p.includes('AR')));
   assert.ok(!pats.some(p => p.includes('(AD)')));
 });
+
+test('Rodada F: Código Mitocondrial (NCBI #2), QR Code SVG, Pairwise DNA/Prot, FISH/aCGH e LD (D, D\', r²)', async () => {
+  const shared = await import('../../assets/js/shared/bioinformatics.js');
+  const eng = await import('../../assets/js/beta/research_engines.js');
+  const qr = await import('../../assets/js/beta/qrcode_svg.js');
+
+  // 5D. Código Genético Mitocondrial (MT-CO1: AUA=Met, UGA=Trp, AGA=Stop)
+  const mtSeq = 'TACAAGTATACTGGCCCTTCTATT';
+  const nuc = shared.analyzeSequence(mtSeq, { geneticCode: 'standard' });
+  const mito = shared.analyzeSequence(mtSeq, { geneticCode: 'mito_vert' });
+  assert.equal(nuc.protein.length, 3); // AUG(Met)-UUC(Phe)-AUA(Ile)-UGA(STOP)
+  assert.equal(nuc.protein[2].abbr, 'ILE');
+  assert.equal(mito.protein.length, 6); // AUG(Met)-UUC(Phe)-AUA(Met)-UGA(Trp)-CCG(Pro)-GGA(Gly)-AGA(STOP)
+  assert.equal(mito.protein[2].abbr, 'MET');
+  assert.equal(mito.protein[3].abbr, 'TRP');
+
+  // 5B. QR Code ISO/IEC 18004 local (finder patterns e versão válida)
+  const mat = qr.encodeQrMatrix('https://proteinsynthesis.app/beta?mode=workbench&seq=TACCACGTGGACTGAGGACACCTC');
+  assert.ok(mat.version >= 3 && mat.version <= 8);
+  assert.equal(mat.grid.length, mat.size);
+  assert.equal(mat.grid[0][0], 1);
+  assert.equal(mat.grid[3][3], 1);
+  assert.equal(mat.grid[mat.size - 8][8], 1); // Dark module obrigatório
+
+  // 5C. Pairwise DNA (CFTR ΔF508 -> 3 gaps) & Proteína (substituição conservativa V/L)
+  const pwDna = eng.computePairwiseAlignment('ATCATCTTTGGTGTT', 'ATCATCGGTGTT', { mode: 'dna' });
+  assert.equal(pwDna.valid, true);
+  assert.equal(pwDna.gaps, 3);
+  const pwProt = eng.computePairwiseAlignment('MVHLTPEE', 'MVHLTPVE', { mode: 'protein' });
+  assert.equal(pwProt.matches, 7);
+  assert.equal(pwProt.mismatches, 1);
+
+  // 5E. Citogenética Molecular (DiGeorge del vs CMT1A dup)
+  const dg = eng.analyzeMolecularCytogenetics('digeorge');
+  assert.equal(dg.gBandVisible, false);
+  assert.equal(dg.fishProbeCount, 1);
+  assert.equal(dg.log2Target, -1.0);
+  const cmt = eng.analyzeMolecularCytogenetics('cmt1a');
+  assert.equal(cmt.fishProbeCount, 3);
+  assert.ok(cmt.log2Target > 0.55 && cmt.log2Target < 0.62);
+
+  // 5F. Desequilíbrio de Ligação (LD forte, equilíbrio D=0, LD máximo r²=1)
+  const ldStrong = eng.computeLinkageDisequilibrium({ fAB: 0.4, fAb: 0.1, faB: 0.1, fab: 0.4, r: 0.1, N: 500 });
+  assert.equal(ldStrong.D, 0.15);
+  assert.equal(ldStrong.dPrime, 0.6);
+  assert.equal(ldStrong.r2, 0.36);
+  assert.equal(ldStrong.significant, true);
+  assert.ok(ldStrong.halfLife > 6 && ldStrong.halfLife < 7);
+
+  const ldEq = eng.computeLinkageDisequilibrium({ fAB: 0.25, fAb: 0.25, faB: 0.25, fab: 0.25, r: 0.1, N: 500 });
+  assert.equal(ldEq.D, 0);
+  assert.equal(ldEq.r2, 0);
+  assert.equal(ldEq.significant, false);
+
+  const ldMax = eng.computeLinkageDisequilibrium({ fAB: 0.5, fAb: 0, faB: 0, fab: 0.5, r: 0.05, N: 500 });
+  assert.equal(ldMax.dPrime, 1);
+  assert.equal(ldMax.r2, 1);
+});

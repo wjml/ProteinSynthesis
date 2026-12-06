@@ -6,6 +6,8 @@
 
 import {
   CODON_TABLE as CODONS,
+  GENETIC_CODES,
+  getCodonTable,
   DISEASE_CATALOG as FALLBACK_DISEASES,
   analyzeSequence as analyzeLocal,
   parseFasta,
@@ -20,6 +22,8 @@ import {
 
 export {
   CODONS,
+  GENETIC_CODES,
+  getCodonTable,
   FALLBACK_DISEASES,
   analyzeLocal,
   parseFasta,
@@ -45,12 +49,12 @@ export async function fetchDiseases() {
   return FALLBACK_DISEASES;
 }
 
-export async function analyzeDna(rawSequence, { signal } = {}) {
+export async function analyzeDna(rawSequence, { signal, geneticCode = 'standard' } = {}) {
   try {
     const res = await fetch('/api/v1/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sequence: rawSequence }),
+      body: JSON.stringify({ sequence: rawSequence, geneticCode }),
       signal
     });
     if (res.ok) return await res.json();
@@ -64,7 +68,7 @@ export async function analyzeDna(rawSequence, { signal } = {}) {
     if (err?.name === 'AbortError' || /limite|excede/i.test(err?.message || '')) throw err;
     // Offline fallback
   }
-  return analyzeLocal(rawSequence);
+  return analyzeLocal(rawSequence, { geneticCode });
 }
 
 export function generateRandomCodingDna(codonCount = 6) {
