@@ -193,4 +193,51 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     expect(overflow).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
+
+  test('Rodada J2 — Simulado ENEM, Casos Clínicos 3 Etapas, Roteiros BNCC, Meu Progresso, LMS e TTS', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#eval-hub-tabs')).toBeVisible();
+    await expect(page.locator('#beta-quiz-tts-btn')).toBeAttached();
+    await expect(page.locator('#docente-export-gift')).toBeVisible();
+    await expect(page.locator('#docente-export-csv')).toBeVisible();
+
+    // Simulado ENEM Cronometrado
+    await page.locator('#eval-hub-tabs [data-eval-tab="enem"]').click();
+    await page.locator('#enem-count-select').selectOption('5');
+    await page.locator('#enem-start-btn').click();
+    await expect(page.locator('#enem-stage')).toBeVisible();
+    await page.locator('#enem-q-options .eval-opt-btn').first().click();
+    await page.locator('#enem-finish-btn').click();
+    await expect(page.locator('#enem-result-box')).toContainText('Resultado:');
+
+    // Casos Clínicos 3 Etapas
+    await page.locator('#eval-hub-tabs [data-eval-tab="cases"]').click();
+    await page.locator('#case-select').selectOption('case_lynch');
+    await expect(page.locator('#case-stepper-bar button')).toHaveCount(3);
+    await page.locator('#case-step-options .eval-opt-btn').first().click();
+    await expect(page.locator('#case-step-feedback')).toBeVisible();
+
+    // Roteiros BNCC 50 min
+    await page.locator('#eval-hub-tabs [data-eval-tab="bncc"]').click();
+    await page.locator('#bncc-plan-select').selectOption('crispr_bioetica');
+    await expect(page.locator('#bncc-timeline-host .bncc-step-card')).toHaveCount(4);
+
+    // Meu Progresso
+    await page.locator('#eval-hub-tabs [data-eval-tab="progress"]').click();
+    await expect(page.locator('#progress-kpi-grid .metric-tile')).toHaveCount(4);
+    await expect(page.locator('#progress-footer-meta')).toContainText('Simulados realizados: 1');
+
+    // TTS buttons nos simuladores
+    await expect(page.locator('#ribo-tts-btn')).toBeAttached();
+    await expect(page.locator('#tx-tts-btn')).toBeAttached();
+    await expect(page.locator('#repl-tts-btn')).toBeAttached();
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
 });

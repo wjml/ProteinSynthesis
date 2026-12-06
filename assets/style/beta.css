@@ -4734,6 +4734,55 @@ body.dark-theme .wb-export-dropdown {
 .vcf-table tbody tr.is-selected {
   background: var(--accent-soft);
 }
+
+.eval-hub-tabs {
+  flex-wrap: wrap;
+}
+
+.enem-nav-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.enem-nav-pill.is-answered:not(.active) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bncc-timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.bncc-step-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+}
+
+.progress-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.progress-axis-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-axis-row {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+}
 }
 
 @layer utilities {

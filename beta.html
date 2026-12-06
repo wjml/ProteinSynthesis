@@ -1785,7 +1785,15 @@
          ═══════════════════════════════════════════════════════════════ -->
     <section class="beta-view" id="view-evaluation" hidden>
       <template data-lazy-tpl>
+      <div class="mendel-mode-tabs eval-hub-tabs u-mb-10" id="eval-hub-tabs" role="tablist" aria-label="Central Pedagógica e Avaliação">
+        <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-eval-tab="core"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Quiz &amp; Gerador A4</button>
+        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="enem"><i class="fas fa-bolt" aria-hidden="true"></i> Simulado ENEM</button>
+        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="cases"><i class="fas fa-microscope" aria-hidden="true"></i> Casos Clínicos (3 Etapas)</button>
+        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="bncc"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Roteiros BNCC (50 min)</button>
+        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="progress"><i class="fas fa-trophy" aria-hidden="true"></i> Meu Progresso</button>
+      </div>
 
+      <div id="eval-tab-core">
       <div class="eval-grid">
         <div class="beta-card">
           <div class="card-kicker">Modo Desafio Multi-Categoria</div>
@@ -1837,6 +1845,9 @@
             <span class="orf-frame-badge mono" id="quiz-mastery-badge" hidden>Maestria salva: 0%</span>
             <button type="button" class="beta-btn-mini" id="beta-quiz-hint-btn" title="Ver dica pedagógica sem revelar o gabarito">
               <i class="fas fa-lightbulb" aria-hidden="true"></i> Dica
+            </button>
+            <button type="button" class="beta-btn-mini" id="beta-quiz-tts-btn" aria-pressed="false" title="Ler enunciado e alternativas em voz alta">
+              <i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir
             </button>
             <button type="button" class="beta-btn-mini" id="quiz-review-mistakes-btn" hidden title="Praticar questões erradas anteriormente">
               <i class="fas fa-redo" aria-hidden="true"></i> Revisar Erros (0)
@@ -1906,8 +1917,119 @@
             <button type="button" class="beta-btn-secondary" id="docente-export-md">
               <i class="fas fa-file-alt" aria-hidden="true"></i> Relatório (.md)
             </button>
+            <button type="button" class="beta-btn-secondary" id="docente-export-gift" title="Exportar banco em formato Moodle GIFT (.txt)">
+              <i class="fas fa-file-download" aria-hidden="true"></i> Moodle GIFT
+            </button>
+            <button type="button" class="beta-btn-secondary" id="docente-export-csv" title="Exportar planilha CSV compatível com Google Forms">
+              <i class="fas fa-table" aria-hidden="true"></i> Forms CSV
+            </button>
           </div>
           <div id="docente-preview" class="docente-preview"></div>
+        </div>
+      </div>
+      </div><!-- /#eval-tab-core -->
+
+      <!-- Sub-aba: Simulado ENEM Cronometrado -->
+      <div id="eval-tab-enem" hidden>
+        <div class="beta-card">
+          <div class="card-kicker">Modo Cronometrado · Ciências da Natureza</div>
+          <div class="wb-section-head">
+            <h2>Simulado ENEM Cronometrado</h2>
+            <span class="badge mono" id="enem-timer-badge">30:00</span>
+          </div>
+          <div class="popgen-controls u-mb-10">
+            <label>Questões:
+              <select id="enem-count-select">
+                <option value="5">5 questões (15 min)</option>
+                <option value="10" selected>10 questões (30 min)</option>
+                <option value="15">15 questões (45 min)</option>
+              </select>
+            </label>
+            <button type="button" class="beta-btn-primary" id="enem-start-btn"><i class="fas fa-play" aria-hidden="true"></i> Iniciar Simulado</button>
+          </div>
+          <div id="enem-stage" hidden>
+            <div class="enem-nav-pills u-mb-8" id="enem-nav-pills"></div>
+            <div class="orf-frame-badge mono u-mb-6" id="enem-q-meta">Questão 1</div>
+            <p id="enem-q-prompt" class="u-fg-semibold u-mb-8"></p>
+            <div class="eval-options" id="enem-q-options"></div>
+            <div class="eval-quiz-footer u-mt-10">
+              <div class="wb-compare-group">
+                <button type="button" class="beta-btn-secondary" id="enem-prev-btn">← Anterior</button>
+                <button type="button" class="beta-btn-secondary" id="enem-next-btn">Próxima →</button>
+              </div>
+              <button type="button" class="beta-btn-primary" id="enem-finish-btn"><i class="fas fa-flag-checkered" aria-hidden="true"></i> Entregar Simulado</button>
+            </div>
+          </div>
+          <div id="enem-result-box" class="crispr-result-box u-mt-10" hidden></div>
+        </div>
+      </div>
+
+      <!-- Sub-aba: Casos Clínicos Multi-Etapa -->
+      <div id="eval-tab-cases" hidden>
+        <div class="beta-card">
+          <div class="card-kicker">Raciocínio Investigativo · 3 Etapas por Caso</div>
+          <div class="wb-section-head">
+            <h2>Casos Clínicos Multi-Etapa</h2>
+            <div class="wb-compare-group">
+              <select id="case-select" aria-label="Selecionar caso clínico">
+                <option value="case_hbs" selected>Caso 1 · Anemia Falciforme (HbS &amp; RFLP)</option>
+                <option value="case_lynch">Caso 2 · Síndrome de Lynch (MMR &amp; NMD)</option>
+                <option value="case_codeine">Caso 3 · CYP2D6 Ultrarrápido (CPIC &amp; VCF)</option>
+                <option value="case_fmr1">Caso 4 · X Frágil (Trincas CGG &amp; CpG)</option>
+              </select>
+              <button type="button" class="beta-btn-secondary" id="case-open-lab-btn"><i class="fas fa-flask" aria-hidden="true"></i> Abrir no Lab</button>
+            </div>
+          </div>
+          <p id="case-summary-text" class="muted-text u-mb-8"></p>
+          <div class="mendel-mode-tabs u-mb-8" id="case-stepper-bar"></div>
+          <h3 id="case-step-title" class="u-mb-6">Etapa 1/3</h3>
+          <p id="case-step-prompt" class="u-fg-semibold u-mb-8"></p>
+          <div id="case-step-options" class="eval-options"></div>
+          <div id="case-step-feedback" class="eval-feedback u-mt-8" role="status" aria-live="polite" hidden></div>
+          <div class="dialog-actions u-mt-10">
+            <button type="button" class="beta-btn-primary" id="case-next-step-btn">Avançar Etapa →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-aba: Roteiros de Aula BNCC 50 min -->
+      <div id="eval-tab-bncc" hidden>
+        <div class="beta-card">
+          <div class="card-kicker">Planejamento Docente · Sequência Didática 50 min</div>
+          <div class="wb-section-head">
+            <h2>Roteiros de Aula BNCC</h2>
+            <span class="badge mono" id="bncc-codes-badge">EM13CNT201</span>
+          </div>
+          <div class="popgen-controls u-mb-8">
+            <label>Tema da Aula:
+              <select id="bncc-plan-select">
+                <option value="dogma_hbs" selected>Dogma Central &amp; Anemia Falciforme (50 min)</option>
+                <option value="crispr_bioetica">CRISPR-Cas9/Cas12a &amp; Bioética (50 min)</option>
+                <option value="mendel_epistasia">Mendel, Epistasia &amp; 3 Pontos (50 min)</option>
+                <option value="popgen_evolucao">Hardy-Weinberg &amp; Deriva (50 min)</option>
+                <option value="genomica_clinica">Diagnóstico Molecular, NGS &amp; CPIC (50 min)</option>
+              </select>
+            </label>
+            <button type="button" class="beta-btn-primary" id="bncc-open-lab-btn"><i class="fas fa-dna" aria-hidden="true"></i> Abrir Bancada da Aula</button>
+            <button type="button" class="beta-btn-secondary" id="bncc-export-md"><i class="fas fa-file-alt" aria-hidden="true"></i> Baixar Plano (.md)</button>
+          </div>
+          <p id="bncc-plan-meta" class="muted-text u-mb-10"></p>
+          <div id="bncc-timeline-host" class="bncc-timeline"></div>
+        </div>
+      </div>
+
+      <!-- Sub-aba: Painel "Meu Progresso" -->
+      <div id="eval-tab-progress" hidden>
+        <div class="beta-card">
+          <div class="card-kicker">Consolidado Offline (IndexedDB &amp; LocalStorage)</div>
+          <div class="wb-section-head">
+            <h2>Meu Progresso em Genética</h2>
+            <button type="button" class="beta-btn-mini" id="progress-refresh-btn"><i class="fas fa-redo" aria-hidden="true"></i> Atualizar</button>
+          </div>
+          <div id="progress-kpi-grid" class="progress-kpi-grid u-mb-10"></div>
+          <div class="strand-panel-title u-mb-6">DESEMPENHO POR EIXO TEMÁTICO</div>
+          <div id="progress-axis-bars" class="hw-bar-chart u-mb-10"></div>
+          <div id="progress-footer-meta" class="mendel-summary mono"></div>
         </div>
       </div>
       </template>
@@ -1980,6 +2102,7 @@
           <button type="button" class="beta-btn-mini" id="ribo-org-prok" data-org="prok" aria-pressed="false">Procarioto (70S)</button>
         </div>
         <span class="orf-frame-badge mono" id="ribo-frame-badge" data-visible-layers="intermediate advanced">Quadro +1 (5'→3')</span>
+        <button type="button" class="beta-btn-mini" id="ribo-tts-btn" aria-pressed="false" title="Ouvir etapa atual da tradução"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="ribo-close-btn" aria-label="Fechar">✕</button>
       </div>
     </div>
@@ -2103,6 +2226,7 @@
           <button type="button" class="beta-btn-mini active" id="tx-org-euk" data-org="euk" aria-pressed="true">Eucarioto (RNA Pol II)</button>
           <button type="button" class="beta-btn-mini" id="tx-org-prok" data-org="prok" aria-pressed="false">Procarioto (σ⁷⁰)</button>
         </div>
+        <button type="button" class="beta-btn-mini" id="tx-tts-btn" aria-pressed="false" title="Ouvir etapa atual da transcrição"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="tx-close-btn" aria-label="Fechar">✕</button>
       </div>
     </div>
@@ -2205,6 +2329,7 @@
           <button type="button" class="beta-btn-mini active" id="repl-euk-internal" aria-pressed="true">Segmento Interno</button>
           <button type="button" class="beta-btn-mini" id="repl-euk-telomere" aria-pressed="false">Telômero (3' overhang)</button>
         </div>
+        <button type="button" class="beta-btn-mini" id="repl-tts-btn" aria-pressed="false" title="Ouvir etapa atual da replicação"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="repl-close-btn" aria-label="Fechar">✕</button>
       </div>
     </div>

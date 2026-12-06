@@ -14,6 +14,7 @@ import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotype
 import { initLocalIcons, hydrateIcons, hydrateIconEl } from './icons.js';
 import { initResearchStudio } from './research_studio.js';
 import { initAdvancedGenomicsStudio } from './advanced_genomics_studio.js';
+import { initPedagogyHub, bindTtsButton } from './pedagogy_studio.js';
 import { initAtlasStudio } from './atlas_studio.js';
 import { initEvaluationStudio } from './evaluation_studio.js';
 
@@ -2400,18 +2401,28 @@ async function init() {
   // Garante aria-hidden="true" em todos os ícones decorativos para leitores de tela
   document.querySelectorAll('i.fas, i.far, i.fab').forEach((ic) => ic.setAttribute('aria-hidden', 'true'));
 
-  // Avaliação, Quiz Multi-Categoria & Painel Docente A4 (módulo dedicado evaluation_studio.js)
+  // Avaliação, Quiz Multi-Categoria, LMS & Hub Pedagógico (montagem sob demanda)
   let evalMounted = false;
+  let pedagogyApi = null;
   lazyHooks.evaluation = () => {
     if (evalMounted) return;
     evalMounted = true;
     hydrateLazyHost($('view-evaluation'));
-    initEvaluationStudio({
+    const evalApi = initEvaluationStudio({
       setLayer,
       setMode,
       selectAtlasChapter,
       getSolvedQuizSet: () => atlasStudioApi?.getSolvedQuizSet(),
       exportMarkdownReport
+    });
+    pedagogyApi = initPedagogyHub({
+      setMode,
+      selectAtlasChapter,
+      openLab: (labId) => document.querySelector(`#beta-lab-switcher [data-lab="${labId}"]`)?.click(),
+      getDocenteItems: evalApi.getDocenteItems,
+      getCurrentQuizItem: evalApi.getCurrentQuizItem,
+      downloadBlob,
+      showToast: showBetaToast
     });
   };
 
@@ -2465,6 +2476,9 @@ async function init() {
     );
     [['molecular', 'Bancada: Síntese & ORFs'], ['crispr', 'Lab: CRISPR-Cas9 / Base Editing'], ['mendel', 'Lab: Genética Mendeliana & 3 Pontos'], ['popgen', 'Lab: Populações & Bulmer'], ['pedigree', 'Lab: Heredogramas SVG'], ['karyotype', 'Lab: Cariótipo (Denver)'], ['research', 'Lab: Pesquisa & Pós (PCR · Gel · Sanger · qPCR · ACMG · NSGC · Smith-Waterman)'], ['regulation', 'Lab: Operons lac/trp, Reparo PARPi, Epigenética & NMD'], ['clinical', 'Lab: Farmacogenética CPIC, Mini-NGS/VCF & Trincas']].forEach(([id, lbl]) => {
       items.push({ kind: 'Laboratório', title: lbl, sub: 'Abrir na Bancada & Estúdio', act: () => { setMode('workbench'); document.querySelector(`#beta-lab-switcher [data-lab="${id}"]`)?.click(); } });
+    });
+    [['enem', 'Simulado ENEM Cronometrado'], ['cases', 'Casos Clínicos Multi-Etapa'], ['bncc', 'Roteiros de Aula BNCC (50 min)'], ['progress', 'Meu Progresso & Maestria']].forEach(([tab, lbl]) => {
+      items.push({ kind: 'Pedagogia', title: lbl, sub: 'Central de Avaliação & LMS', act: () => { setMode('evaluation'); pedagogyApi?.switchEvalTab(tab); } });
     });
     (state.diseases.length ? state.diseases : FALLBACK_DISEASES).forEach((d) => {
       items.push({ kind: 'Referência DNA', title: `${d.gene} · ${d.title}`, sub: d.variant, act: () => { state.activeRef = d; state.wildDna = d.wildDna; $('wb-dna-input').value = d.mutDna; lastObservedDna = d.mutDna; setMode('workbench'); document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click(); refreshWorkbench(); } });
@@ -2567,6 +2581,19 @@ async function init() {
   });
 
   advancedGenomicsApi = initAdvancedGenomicsStudio({ exportSvgAsPng });
+
+  // Acessibilidade TTS (Web Speech pt-BR) nos 3 simuladores moleculares
+  const ttsPairs = [
+    ['ribo-tts-btn', 'ribosome-dialog', () => $('ribo-status')?.textContent || $('ribo-title')?.textContent],
+    ['tx-tts-btn', 'transcription-dialog', () => $('tx-status')?.textContent || $('tx-title')?.textContent],
+    ['repl-tts-btn', 'replication-dialog', () => $('repl-status')?.textContent || $('repl-title')?.textContent]
+  ];
+  ttsPairs.forEach(([btnId, dlgId, getFn]) => {
+    bindTtsButton($(btnId), getFn, '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir');
+    $(dlgId)?.addEventListener('close', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+  });
 
   // Deep-Links completos (?mode=&lab=&layer=&ch=&blind=1)
   const dl = new URLSearchParams(window.location.search);

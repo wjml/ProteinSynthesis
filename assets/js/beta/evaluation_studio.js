@@ -654,6 +654,8 @@ export function initEvaluationStudio({
 
   return {
     generateDocenteList,
-    renderQuiz
+    renderQuiz,
+    getDocenteItems: () => [...(cachedDocenteBank?.itemsA || [])],
+    getCurrentQuizItem: () => currentQuizItem
   };
 }

@@ -619,3 +619,67 @@ test('Rodada J1 (Expansão Científica): Operons, Reparo/PARPi, Epigenética, NM
   assert.ok(sw.alignedA.includes('MVHLTP'));
   assert.ok(sw.conservative >= 1);
 });
+
+test('Rodada J2 (Pedagogia & LMS): Moodle GIFT, Forms CSV, BNCC, Casos 3 Etapas, ENEM Mock e Meu Progresso', async () => {
+  const ped = await import('../../assets/js/beta/pedagogy_engines.js');
+
+  // 1. Escaping & Formatação Moodle GIFT (múltipla escolha + dissertativa)
+  const gift = ped.formatMoodleGift([
+    { cat: 'molecular', q: 'DNA {5\'->3\'}: AT=GC?', opts: ['Sim: 100%', 'Nao ~50%'], ans: 0, exp: 'Regra = Chargaff #1' },
+    { kind: 'mendel', text: 'Cruzamento Aa x Aa', keyText: '3:1' }
+  ]);
+  assert.match(gift, /\$CATEGORY: \$course\$\/ProteinSynthesis\/Genetica/);
+  assert.match(gift, /::PS_Q01/);
+  assert.match(gift, /\\\{5'->3'\\\}/);
+  assert.match(gift, /=Sim\\: 100% #Regra \\= Chargaff \\#1/);
+  assert.match(gift, /~Nao \\~50%/);
+  assert.match(gift, /::PS_Q02[\s\S]*#3\\:1/);
+
+  // 2. Google Forms CSV com UTF-8 BOM e RFC 4180 quotes
+  const csv = ped.formatGoogleFormsCsv([
+    { cat: 'crispr', diff: 'medio', q: 'Qual PAM de "SpCas9"?', opts: ['NGG', 'TTTV', 'AAA', 'CCC'], ans: 0, exp: 'Cas9 usa NGG' }
+  ]);
+  assert.ok(csv.startsWith('\uFEFF'));
+  assert.match(csv, /""SpCas9""/);
+  assert.match(csv, /"A: NGG"/);
+
+  // 3. Roteiros de Aula BNCC 50 min
+  assert.ok(Object.keys(ped.BNCC_LESSON_PLANS).length >= 5);
+  const md = ped.formatLessonPlanMarkdown('dogma_hbs');
+  assert.match(md, /EM13CNT201/);
+  assert.match(md, /50 minutos/);
+
+  // 4. Casos Clínicos Multi-Etapa
+  assert.equal(ped.CLINICAL_CASE_TRAILS.case_hbs.steps.length, 3);
+  assert.equal(ped.evaluateClinicalCaseStep('case_hbs', 0, 0).ok, true);
+  assert.equal(ped.evaluateClinicalCaseStep('case_hbs', 0, 2).ok, false);
+
+  // 5. Simulado ENEM & Meu Progresso
+  const { STATIC_QUIZ_BANK } = await import('../../assets/js/beta/quiz_bank.js');
+  const exam = ped.buildEnemMockExam(STATIC_QUIZ_BANK, { count: 8 });
+  assert.equal(exam.total, 8);
+  assert.equal(exam.durationSec, 8 * 180);
+  const ansMap = {};
+  exam.questions.forEach((q, idx) => { ansMap[idx] = idx < 6 ? q.ans : (q.ans + 1) % q.opts.length; });
+  const graded = ped.gradeEnemMockExam(exam, ansMap, 480);
+  assert.equal(graded.score, 6);
+  assert.equal(graded.pct, 75);
+  assert.equal(graded.avgSecPerQ, 60);
+
+  const prog = ped.computeStudentProgressSummary({
+    mastery: { bestScore: 10, atlasSolved: ['dogma', 'dna', 'rna'], axisStats: { molecular: { ok: 8, tot: 10 } } },
+    mistakes: [{ q: 'x' }],
+    missionsDone: 2,
+    totalMissions: 4,
+    casesCompleted: ['case_hbs', 'case_lynch'],
+    totalCases: 4,
+    mockHistory: [{ pct: 75 }],
+    srsMap: { dogma: { box: 2, nextReviewAt: 100 }, dna: { box: 3, nextReviewAt: 9999999999999 } },
+    nowMs: 500
+  });
+  assert.equal(prog.atlasSolved, 3);
+  assert.equal(prog.quizAccuracyPct, 80);
+  assert.equal(prog.srsDue, 1);
+  assert.equal(prog.mockBestPct, 75);
+  assert.ok(prog.overallPct >= 45 && prog.overallPct <= 60);
+});
