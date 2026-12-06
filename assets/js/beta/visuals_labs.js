@@ -524,8 +524,11 @@ export function renderCrossingOverSvg(host, r = 0.2, phase = 'coupling') {
       fill: 'none', stroke: 'var(--base-t)', 'stroke-width': 5.5, 'stroke-linecap': 'round'
     }));
     svg.appendChild(elSvg('circle', { cx: chiasmaX, cy: 73, r: 8, fill: 'var(--danger-soft)', stroke: 'var(--danger)', 'stroke-width': 1.6, 'stroke-dasharray': '3 2' }));
-    svg.appendChild(elSvg('text', { x: chiasmaX, y: 118, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' },
-      `Quiasma · d = ${(r * 100).toFixed(0)} cM`));
+    const chiasmaLabel = r >= 0.499
+      ? 'Segregação Indep. (r = 0,50 · d → ∞)'
+      : `Quiasma · r = ${(r * 100).toFixed(0)}% (${(r * 100).toFixed(0)} cM)`;
+    svg.appendChild(elSvg('text', { x: 134, y: 118, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' },
+      chiasmaLabel));
   } else {
     svg.appendChild(elSvg('line', { x1: 28, y1: 58, x2: 242, y2: 58, stroke: 'var(--accent)', 'stroke-width': 5.5, 'stroke-linecap': 'round' }));
     svg.appendChild(elSvg('line', { x1: 28, y1: 88, x2: 242, y2: 88, stroke: 'var(--base-t)', 'stroke-width': 5.5, 'stroke-linecap': 'round' }));

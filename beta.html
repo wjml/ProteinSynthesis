@@ -568,30 +568,37 @@
                     title="Salvar estado atual em IndexedDB">
                     <i class="fas fa-camera" aria-hidden="true"></i> Snapshot
                   </button>
-                  <button type="button" class="beta-btn-secondary" id="wb-share-btn"
-                    title="Copiar link direto com a sequência (?seq=)">
-                    <i class="fas fa-link" aria-hidden="true"></i> Link
-                  </button>
-                  <button type="button" class="beta-btn-secondary" id="wb-export-fasta-btn"
-                    title="Exportar sequência ativa em formato FASTA (.fasta)" data-visible-layers="intermediate advanced">
-                    <i class="fas fa-file-download" aria-hidden="true"></i> FASTA
-                  </button>
-                  <button type="button" class="beta-btn-secondary" id="wb-export-csv-btn"
-                    title="Exportar tabela de códons e hidropatia em CSV (.csv)" data-visible-layers="advanced">
-                    <i class="fas fa-table" aria-hidden="true"></i> CSV
-                  </button>
-                  <button type="button" class="beta-btn-secondary" id="wb-export-json-btn"
-                    title="Exportar análise bioinformática em JSON" data-visible-layers="advanced">
-                    <i class="fas fa-code" aria-hidden="true"></i> JSON
-                  </button>
-                  <button type="button" class="beta-btn-secondary" id="wb-export-md-btn"
-                    title="Exportar relatório científico completo em Markdown (.md)" data-visible-layers="intermediate advanced">
-                    <i class="fas fa-file-alt" aria-hidden="true"></i> Relatório .md
-                  </button>
-                  <button type="button" class="beta-btn-secondary" id="wb-save-note-btn"
-                    title="Registrar sequência atual e variante HGVS no Caderno do Aluno">
-                    <i class="fas fa-book" aria-hidden="true"></i> Caderno
-                  </button>
+                  <details class="wb-export-menu" id="wb-export-menu">
+                    <summary class="beta-btn-secondary" title="Opções de exportação, link direto e caderno">
+                      <i class="fas fa-download" aria-hidden="true"></i> Exportar / Salvar <span class="wb-caret" aria-hidden="true">▾</span>
+                    </summary>
+                    <div class="wb-export-dropdown">
+                      <button type="button" class="beta-btn-secondary" id="wb-share-btn"
+                        title="Copiar link direto com a sequência (?seq=)">
+                        <i class="fas fa-link" aria-hidden="true"></i> Copiar Link (?seq=)
+                      </button>
+                      <button type="button" class="beta-btn-secondary" id="wb-save-note-btn"
+                        title="Registrar sequência atual e variante HGVS no Caderno do Aluno">
+                        <i class="fas fa-book" aria-hidden="true"></i> Salvar no Caderno
+                      </button>
+                      <button type="button" class="beta-btn-secondary" id="wb-export-fasta-btn"
+                        title="Exportar sequência ativa em formato FASTA (.fasta)" data-visible-layers="intermediate advanced">
+                        <i class="fas fa-file-download" aria-hidden="true"></i> Exportar FASTA (.fasta)
+                      </button>
+                      <button type="button" class="beta-btn-secondary" id="wb-export-md-btn"
+                        title="Exportar relatório científico completo em Markdown (.md)" data-visible-layers="intermediate advanced">
+                        <i class="fas fa-file-alt" aria-hidden="true"></i> Relatório Científico (.md)
+                      </button>
+                      <button type="button" class="beta-btn-secondary" id="wb-export-csv-btn"
+                        title="Exportar tabela de códons e hidropatia em CSV (.csv)" data-visible-layers="advanced">
+                        <i class="fas fa-table" aria-hidden="true"></i> Tabela de Códons (.csv)
+                      </button>
+                      <button type="button" class="beta-btn-secondary" id="wb-export-json-btn"
+                        title="Exportar análise bioinformática em JSON" data-visible-layers="advanced">
+                        <i class="fas fa-code" aria-hidden="true"></i> Análise Completa (.json)
+                      </button>
+                    </div>
+                  </details>
                 </div>
                 <div class="wb-compare-group" data-visible-layers="intermediate advanced">
                   <label class="wt-compare-toggle" title="Converter entrada 5'→3' (padrão FASTA/NCBI) automaticamente para fita molde 3'→5'">
@@ -646,7 +653,7 @@
                   <div class="strand-panel-title-row">
                     <span class="strand-panel-title">DNA — FITA MOLDE <span
                         data-visible-layers="intermediate advanced">&amp; COMPLEMENTAR (PONTES DE H)</span></span>
-                    <span class="wb-edit-hint">💡 Clique em uma base para mutar (Shift+clique remove)</span>
+                    <span class="wb-edit-hint">💡 Clique/toque numa base para mutar, inserir ou deletar</span>
                     <span class="orf-frame-badge mono" id="wb-orf-banner" data-visible-layers="advanced" hidden></span>
                   </div>
                   <div class="duplex-box dna-duplex-box">
@@ -670,6 +677,7 @@
                       <span class="end-badge end-3" data-visible-layers="intermediate advanced">3'</span>
                     </div>
                   </div>
+                  <div id="wb-base-popover" class="wb-base-popover mono" role="region" aria-label="Editor rápido de nucleotídeo" hidden></div>
                 </div>
 
                 <div class="strand-panel">

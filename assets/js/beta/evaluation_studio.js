@@ -1,0 +1,481 @@
+/**
+ * assets/js/beta/evaluation_studio.js
+ * Controlador modular de Avaliação & Docente (Banco de 121 questões + 7 geradores dinâmicos,
+ * Dicas, Caderno de Erros, Maestria persistente em IndexedDB e Gerador de Provas A4 Aluno/Professor).
+ */
+
+import { analyzeLocal, generateRandomCodingDna } from './bio.js';
+import { getPref, setPref, saveMastery, loadMastery } from './store.js';
+import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS } from './labs_extra.js';
+import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint } from './quiz_bank.js';
+import { ATLAS_CHAPTER_META } from './atlas_extras.js';
+import { renderChromosomeSvg } from './visuals_labs.js';
+
+const $ = (id) => document.getElementById(id);
+
+function safeJsonParse(raw, fallback) {
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+const CAT_LABELS = {
+  enem: 'Estilo ENEM',
+  molecular: 'Genética Molecular',
+  crispr: 'CRISPR & Biotecnologia',
+  mendel: 'Genética Mendeliana',
+  pedigree: 'Heredogramas',
+  popgen: 'Genética Populacional',
+  karyotype: 'Cariótipo'
+};
+const DIFF_LABELS = { facil: 'Fácil', medio: 'Média', dificil: 'Difícil' };
+
+const shuffleList = (arr) => {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
+export function generateDocenteList() {
+  const count = Math.max(1, Math.min(10, Number($('docente-count')?.value) || 4));
+  const axis = $('docente-axis')?.value || 'mixed';
+  const version = $('docente-version')?.value || 'professor';
+  const isStudent = version === 'student';
+  const school = ($('docente-school')?.value || '').trim();
+  const teacher = ($('docente-teacher')?.value || '').trim();
+  const turma = ($('docente-class')?.value || '').trim();
+  if ($('docente-version-badge')) {
+    $('docente-version-badge').textContent = isStudent ? 'Versão Aluno' : 'Versão Professor';
+  }
+  const preview = $('docente-preview');
+  if (!preview) return;
+  preview.textContent = '';
+
+  const examHead = document.createElement('div');
+  examHead.className = 'docente-exam-head';
+  const headParts = [
+    school ? `<strong>Instituição:</strong> ${school}` : '<strong>Instituição:</strong> ____________________________',
+    teacher ? `<strong>Professor(a):</strong> ${teacher}` : '<strong>Professor(a):</strong> ______________________',
+    turma ? `<strong>Turma:</strong> ${turma}` : '<strong>Turma:</strong> ____________'
+  ];
+  examHead.innerHTML = `${headParts.join(' &nbsp;·&nbsp; ')}<br><strong>Aluno(a):</strong> ________________________________________ &nbsp;·&nbsp; <strong>Data:</strong> ____/____/______ &nbsp;·&nbsp; <strong>Nota:</strong> ______`;
+  preview.appendChild(examHead);
+
+  const title = document.createElement('h3');
+  title.textContent = `Lista de Exercícios A4 — Genética & Biologia Molecular (${count} questões · BNCC EM13CNT201 / EM13CNT205)`;
+  preview.appendChild(title);
+
+  const pickRand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const ol = document.createElement('ol');
+  const keyOl = document.createElement('ol');
+  const axisCycle = axis === 'mixed'
+    ? ['molecular', 'mendel', 'popgen', 'pedigree', 'karyotype', 'crispr']
+    : [axis];
+
+  for (let i = 0; i < count; i++) {
+    const kind = axisCycle[i % axisCycle.length];
+    const li = document.createElement('li');
+    const kLi = document.createElement('li');
+    kLi.className = 'mono';
+    if (kind === 'mendel') {
+      const pairs = [
+        ['Aa', 'Aa', 'dominância completa', '3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa'],
+        ['Aa', 'aa', 'dominância completa (cruzamento-teste)', '1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa'],
+        ['AaBb', 'AaBb', 'segregação independente', '9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)'],
+        ['Iᴬi', 'Iᴮi', 'codominância (Sistema ABO)', '25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)'],
+        ['BbEe', 'BbEe', 'epistasia recessiva (Labrador)', '9 Preto (B_E_) : 3 Chocolate (bbE_) : 4 Dourado (__ee)']
+      ];
+      const pick = pickRand(pairs);
+      li.textContent = `[BNCC EM13CNT205 · Mendel] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ${pick[0]} × ${pick[1]} (${pick[2]}).`;
+      kLi.textContent = `Cruzamento ${pick[0]} × ${pick[1]} → ${pick[3]}`;
+    } else if (kind === 'popgen') {
+      const q = pickRand([0.1, 0.2, 0.25, 0.3, 0.4]);
+      const p = Number((1 - q).toFixed(2));
+      const N = pickRand([500, 1000, 2000]);
+      li.textContent = `[BNCC EM13CNT205 · Hardy-Weinberg] Em uma população em equilíbrio com q = ${q}, calcule p, p², 2pq (portadores) e q² em ${N.toLocaleString('pt-BR')} indivíduos.`;
+      kLi.textContent = `p=${p}, q=${q} → AA=${Math.round(p * p * N)}, Aa=${Math.round(2 * p * q * N)}, aa=${Math.round(q * q * N)}`;
+    } else if (kind === 'pedigree') {
+      const patKey = pickRand(['AR', 'AD', 'XR', 'MT']);
+      const pat = PEDIGREE_PATTERNS[patKey];
+      const pTxt = document.createElement('div');
+      pTxt.textContent = '[BNCC EM13CNT201 · Heredogramas] Analise o heredograma abaixo, identifique o padrão de herança mais provável e justifique com critérios genealógicos:';
+      const svgWrap = document.createElement('div');
+      svgWrap.className = 'docente-svg-embed';
+      svgWrap.appendChild(renderPedigreeSvg(patKey, { showGenotypes: false, showCarriers: true }));
+      li.append(pTxt, svgWrap);
+      kLi.textContent = `${pat.name}: ${pat.desc}`;
+    } else if (kind === 'karyotype') {
+      const kKey = pickRand(['down', 'edwards', 'patau', 'turner', 'klinefelter', 'cri_du_chat', 'philadelphia']);
+      const cond = KARYOTYPE_CONDITIONS[kKey];
+      const pTxt = document.createElement('div');
+      pTxt.textContent = `[BNCC EM13CNT201 · Citogenética] A partir dos cromossomos destacados e da fórmula ISCN "${cond.iscn}", identifique a condição clínica e explique o mecanismo cromossômico envolvido:`;
+      const svgWrap = document.createElement('div');
+      svgWrap.className = 'docente-svg-embed quiz-karyo-preview';
+      [5, 13, 18, 21].forEach((pairNum) => {
+        const grp = DENVER_GROUPS.find(g => g.pairs.includes(pairNum));
+        const cnt = cond.extra === pairNum ? 3 : 2;
+        const isDel = cond.delPair === pairNum;
+        const box = document.createElement('div');
+        box.className = 'karyo-pair';
+        const ch = document.createElement('div');
+        ch.className = 'karyo-chroms';
+        for (let c = 0; c < cnt; c++) {
+          ch.appendChild(renderChromosomeSvg({ h: Math.round(grp.h * 0.78), pRatio: grp.pRatio, isAnomaly: cnt === 3 || (isDel && c === 1), isDeletedP: isDel && c === 1 }));
+        }
+        const lbl = document.createElement('span');
+        lbl.className = 'mono';
+        lbl.textContent = `Par ${pairNum}`;
+        box.append(ch, lbl);
+        svgWrap.appendChild(box);
+      });
+      li.append(pTxt, svgWrap);
+      kLi.textContent = `${cond.name} (${cond.iscn}): ${cond.desc}`;
+    } else if (kind === 'crispr') {
+      const isCas12a = Math.random() < 0.4;
+      li.textContent = isCas12a
+        ? '[BNCC EM13CNT304 · CRISPR] Compare as nucleases SpCas9 e LbCas12a quanto ao motivo PAM, extremidades do corte (cego vs. 5\'-overhang) e indique quando escolher NHEJ ou HDR.'
+        : '[BNCC EM13CNT304 · CRISPR] Em um protocolo de edição gênica com SpCas9 (PAM 5\'-NGG-3\'), explique a função do sgRNA (região Seed) e por que mutações silenciosas no PAM evitam reclivagem após HDR.';
+      kLi.textContent = isCas12a
+        ? 'SpCas9: PAM 5\'-NGG-3\', DSB cego (-3 pb); LbCas12a: PAM 5\'-TTTV-3\', corte escalonado 5\'-overhang. NHEJ → knockout (indels); HDR → edição precisa c/ molde.'
+        : 'Seed (8–10 nt proximais ao PAM) controla especificidade do R-loop; mutar silenciosamente o PAM no molde HDR impede nova clivagem pela Cas9 sem alterar o aminoácido.';
+    } else {
+      const dna = generateRandomCodingDna(5);
+      const sol = analyzeLocal(dna);
+      const aaStr = sol.protein.map(p => p.abbr).join('-') || 'Sem tradução';
+      li.textContent = `[BNCC EM13CNT201 · Molecular] Transcreva (5'→3') e traduza (N→C) a fita molde de DNA (3'→5'): ${dna}`;
+      kLi.textContent = `DNA 3'-${dna}-5' → RNAm 5'-${sol.mrna}-3' → Proteína: ${aaStr} (${sol.biochemistry.lengthAa} aa · GC ${sol.gcPercent}%)`;
+    }
+    if (isStudent) {
+      const lines = document.createElement('div');
+      lines.className = 'docente-answer-lines';
+      lines.innerHTML = '<span></span><span></span>';
+      li.appendChild(lines);
+    }
+    ol.appendChild(li);
+    keyOl.appendChild(kLi);
+  }
+  preview.appendChild(ol);
+
+  if (!isStudent) {
+    const keyWrap = document.createElement('div');
+    keyWrap.className = 'docente-answer-key';
+    const keyTitle = document.createElement('h4');
+    keyTitle.textContent = 'Gabarito Docente Completo (Página Separada na Impressão A4)';
+    keyWrap.append(keyTitle, keyOl);
+    preview.appendChild(keyWrap);
+  }
+}
+
+export function initEvaluationStudio({
+  setLayer,
+  setMode,
+  selectAtlasChapter,
+  getSolvedQuizSet,
+  exportMarkdownReport
+}) {
+  // Painel Docente A4
+  $('docente-axis')?.addEventListener('change', generateDocenteList);
+  $('docente-generate-btn')?.addEventListener('click', generateDocenteList);
+  $('docente-version')?.addEventListener('change', generateDocenteList);
+  ['docente-school', 'docente-teacher', 'docente-class'].forEach(id => $(id)?.addEventListener('input', generateDocenteList));
+  $('docente-print-btn')?.addEventListener('click', () => window.print());
+  $('docente-export-md')?.addEventListener('click', exportMarkdownReport);
+  generateDocenteList();
+
+  // Modo Desafio Multi-Categoria (121 questões revisadas + 7 geradores dinâmicos visuais)
+  let quizIdx = 0;
+  let quizScore = 0;
+  let quizTotal = 0;
+  let quizLives = 3;
+  let quizStreak = 0;
+  const axisStats = {};
+  let bestScore = Number(getPref('proteinSynthesis.betaQuizBest', '0')) || 0;
+  if ($('quiz-best-badge')) $('quiz-best-badge').textContent = `Recorde: ${bestScore}`;
+
+  const updateMasteryBadge = () => {
+    const totals = Object.values(axisStats).reduce((acc, v) => ({ ok: acc.ok + (v.ok || 0), tot: acc.tot + (v.tot || 0) }), { ok: 0, tot: 0 });
+    const badge = $('quiz-mastery-badge');
+    if (badge && totals.tot > 0) {
+      badge.hidden = false;
+      badge.textContent = `Maestria: ${Math.round((totals.ok / totals.tot) * 100)}% (${totals.ok}/${totals.tot})`;
+    }
+    if ($('quiz-axis-stats') && totals.tot > 0) {
+      $('quiz-axis-stats').textContent = Object.entries(axisStats).map(([k, v]) => `${CAT_LABELS[k] || k}: ${v.ok}/${v.tot}`).join(' | ');
+    }
+  };
+  loadMastery().then((saved) => {
+    if (!saved) return;
+    if (saved.bestScore && saved.bestScore > bestScore) {
+      bestScore = saved.bestScore;
+      if ($('quiz-best-badge')) $('quiz-best-badge').textContent = `Recorde: ${bestScore}`;
+    }
+    if (saved.axisStats && typeof saved.axisStats === 'object') {
+      Object.entries(saved.axisStats).forEach(([k, v]) => { axisStats[k] = { ok: v.ok || 0, tot: v.tot || 0 }; });
+      updateMasteryBadge();
+    }
+  });
+
+  let mistakesQueue = safeJsonParse(getPref('proteinSynthesis.quizMistakes', '[]'), []);
+  let reviewMistakesMode = false;
+  let currentQuizItem = null;
+
+  const syncMistakesButton = () => {
+    const btn = $('quiz-review-mistakes-btn');
+    if (!btn) return;
+    btn.hidden = mistakesQueue.length === 0 && !reviewMistakesMode;
+    btn.classList.toggle('active', reviewMistakesMode);
+    btn.innerHTML = reviewMistakesMode
+      ? `<i class="fas fa-times" aria-hidden="true"></i> Sair da Revisão (${mistakesQueue.length})`
+      : `<i class="fas fa-redo" aria-hidden="true"></i> Revisar Erros (${mistakesQueue.length})`;
+  };
+  syncMistakesButton();
+
+  let staticDeck = [];
+  const rebuildStaticDeck = () => {
+    const cat = $('beta-quiz-cat')?.value || 'all';
+    const diff = $('beta-quiz-diff')?.value || 'all';
+    const filtered = STATIC_QUIZ_BANK.filter(q =>
+      (cat === 'all' || (cat === 'enem' ? Boolean(q.enem) : q.cat === cat)) &&
+      (diff === 'all' || q.diff === diff)
+    );
+    staticDeck = shuffleList(filtered);
+  };
+  rebuildStaticDeck();
+
+  const renderQuiz = () => {
+    const mode = $('beta-quiz-mode')?.value || 'practice';
+    const cat = $('beta-quiz-cat')?.value || 'all';
+    const diff = $('beta-quiz-diff')?.value || 'all';
+    if ($('quiz-lives-badge')) {
+      $('quiz-lives-badge').hidden = mode !== 'survival';
+      $('quiz-lives-badge').textContent = '♥'.repeat(Math.max(0, quizLives)) || 'Fim de Jogo';
+    }
+
+    let item;
+    if (reviewMistakesMode && mistakesQueue.length > 0) {
+      const saved = mistakesQueue[quizIdx % mistakesQueue.length];
+      const opts = shuffleList([saved.correct, ...saved.distractors]);
+      item = {
+        cat: saved.cat,
+        diff: saved.diff,
+        isDynamic: false,
+        isReview: true,
+        q: saved.q,
+        opts,
+        ans: opts.indexOf(saved.correct),
+        hint: saved.hint || '',
+        exp: saved.exp || ''
+      };
+    } else {
+      if (reviewMistakesMode && !mistakesQueue.length) {
+        reviewMistakesMode = false;
+        syncMistakesButton();
+      }
+      const useDynamic = cat !== 'enem' && (quizIdx % 4 === 3 || !staticDeck.length);
+      if (useDynamic) {
+        item = buildDynamicQuizItem(cat, diff);
+      } else {
+        const raw = staticDeck[quizIdx % staticDeck.length];
+        const opts = shuffleList([raw.correct, ...raw.distractors]);
+        item = {
+          cat: raw.cat,
+          diff: raw.diff,
+          isDynamic: false,
+          q: raw.q,
+          opts,
+          ans: opts.indexOf(raw.correct),
+          hint: raw.hint || '',
+          exp: raw.exp
+        };
+      }
+    }
+    if (!item) return;
+    currentQuizItem = item;
+    if ($('eval-hint')) {
+      $('eval-hint').hidden = true;
+      $('eval-hint').textContent = '';
+    }
+
+    if ($('quiz-meta-badge')) {
+      const poolLen = staticDeck.length || STATIC_QUIZ_BANK.length;
+      const srcTag = item.isReview
+        ? `Caderno de Erros (${mistakesQueue.length})`
+        : (item.isDynamic ? 'Gerada ao vivo' : `Banco (${poolLen})`);
+      $('quiz-meta-badge').textContent = `${CAT_LABELS[item.cat] || item.cat} · ${DIFF_LABELS[item.diff] || 'Média'} · ${srcTag}`;
+    }
+
+    const visHost = $('eval-visual-host');
+    if (visHost) {
+      visHost.textContent = '';
+      if (typeof item.renderVisual === 'function') {
+        item.renderVisual(visHost);
+        visHost.hidden = false;
+      } else {
+        visHost.hidden = true;
+      }
+    }
+
+    if ($('eval-case-prompt')) $('eval-case-prompt').textContent = item.q;
+    const optsHost = $('eval-options');
+    if (!optsHost) return;
+    optsHost.textContent = '';
+    if ($('eval-feedback')) $('eval-feedback').hidden = true;
+    item.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'eval-opt-btn';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        if (optsHost.dataset.answered === '1' || (mode === 'survival' && quizLives <= 0)) return;
+        optsHost.dataset.answered = '1';
+        quizTotal++;
+        const ok = i === item.ans;
+        axisStats[item.cat] = axisStats[item.cat] || { ok: 0, tot: 0 };
+        axisStats[item.cat].tot++;
+        if (ok) {
+          quizScore++;
+          quizStreak++;
+          axisStats[item.cat].ok++;
+          const mIdx = mistakesQueue.findIndex(m => m.q === item.q);
+          if (mIdx >= 0) {
+            mistakesQueue.splice(mIdx, 1);
+            setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakesQueue));
+            syncMistakesButton();
+          }
+          if (quizScore > bestScore) {
+            bestScore = quizScore;
+            setPref('proteinSynthesis.betaQuizBest', String(bestScore));
+            if ($('quiz-best-badge')) $('quiz-best-badge').textContent = `Recorde: ${bestScore}`;
+          }
+        } else {
+          quizStreak = 0;
+          if (!mistakesQueue.some(m => m.q === item.q)) {
+            mistakesQueue.push({
+              cat: item.cat,
+              diff: item.diff,
+              q: item.q,
+              correct: item.opts[item.ans],
+              distractors: item.opts.filter((_o, idx2) => idx2 !== item.ans),
+              hint: item.hint || '',
+              exp: item.exp || ''
+            });
+            if (mistakesQueue.length > 30) mistakesQueue.shift();
+            setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakesQueue));
+            syncMistakesButton();
+          }
+          if (mode === 'survival') {
+            quizLives--;
+            if ($('quiz-lives-badge')) $('quiz-lives-badge').textContent = '♥'.repeat(Math.max(0, quizLives)) || 'Fim de Jogo';
+          }
+        }
+        const stBadge = $('quiz-streak-badge');
+        if (stBadge) {
+          stBadge.hidden = quizStreak < 2;
+          stBadge.textContent = `Combo ×${quizStreak}`;
+          stBadge.classList.remove('is-pop');
+          void stBadge.offsetWidth;
+          if (quizStreak >= 2) stBadge.classList.add('is-pop');
+        }
+        btn.classList.add(ok ? 'is-right' : 'is-wrong');
+        if (!ok) {
+          optsHost.querySelectorAll('.eval-opt-btn')[item.ans]?.classList.add('is-right');
+        }
+        if ($('quiz-score-badge')) $('quiz-score-badge').textContent = `Acertos: ${quizScore} / ${quizTotal}`;
+        updateMasteryBadge();
+        const solvedSet = getSolvedQuizSet?.();
+        saveMastery({ bestScore, axisStats, atlasSolved: solvedSet ? [...solvedSet] : [] });
+        const fbBox = $('eval-feedback');
+        if (fbBox) {
+          fbBox.hidden = false;
+          const expSuffix = item.exp ? ` — ${item.exp}` : '';
+          const overSuffix = mode === 'survival' && quizLives <= 0 ? ' Vidas esgotadas — altere o modo ou clique em Próxima Questão para reiniciar.' : '';
+          fbBox.textContent = ok
+            ? `Resposta correta!${expSuffix}`
+            : `Incorreto. Gabarito: ${item.opts[item.ans]}.${expSuffix}${overSuffix}`;
+          if (!ok) {
+            const catToAtlas = {
+              molecular: 'dogma', dogma: 'dogma', dna: 'dna', rna: 'rna', codons: 'codons',
+              mutacoes: 'diseases', crispr: 'crispr', mendel: 'mendel',
+              popgen: 'popgen', pedigree: 'cytogen', karyotype: 'cytogen', citogenetica: 'cytogen'
+            };
+            const targetCh = catToAtlas[item.cat];
+            if (targetCh && ATLAS_CHAPTER_META[targetCh]) {
+              const revBtn = document.createElement('button');
+              revBtn.type = 'button';
+              revBtn.className = 'beta-btn-mini';
+              revBtn.style.marginLeft = '10px';
+              revBtn.textContent = `📖 Revisar ${ATLAS_CHAPTER_META[targetCh].tag}`;
+              revBtn.addEventListener('click', () => {
+                setMode('atlas');
+                selectAtlasChapter?.(targetCh);
+              });
+              fbBox.appendChild(revBtn);
+            }
+          }
+        }
+      });
+      optsHost.appendChild(btn);
+    });
+    optsHost.dataset.answered = '0';
+  };
+
+  const resetQuizCounters = () => {
+    quizLives = 3;
+    quizScore = 0;
+    quizTotal = 0;
+    quizStreak = 0;
+    if ($('quiz-score-badge')) $('quiz-score-badge').textContent = 'Acertos: 0 / 0';
+    const sb = $('quiz-streak-badge');
+    if (sb) { sb.hidden = true; sb.textContent = 'Sequência: 0'; }
+  };
+
+  $('beta-quiz-mode')?.addEventListener('change', () => { resetQuizCounters(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
+  $('beta-quiz-cat')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
+  $('beta-quiz-diff')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
+
+  const applyQuizPreset = (layer, diff, activeId) => {
+    setLayer(layer);
+    if ($('beta-quiz-diff')) $('beta-quiz-diff').value = diff;
+    ['quiz-preset-em', 'quiz-preset-grad', 'quiz-preset-pos'].forEach(id => $(id)?.classList.toggle('active', id === activeId));
+    quizIdx = 0;
+    rebuildStaticDeck();
+    renderQuiz();
+  };
+  $('quiz-preset-em')?.addEventListener('click', () => applyQuizPreset('basic', 'facil', 'quiz-preset-em'));
+  $('quiz-preset-grad')?.addEventListener('click', () => applyQuizPreset('intermediate', 'medio', 'quiz-preset-grad'));
+  $('quiz-preset-pos')?.addEventListener('click', () => applyQuizPreset('advanced', 'dificil', 'quiz-preset-pos'));
+
+  $('beta-quiz-hint-btn')?.addEventListener('click', () => {
+    const hBox = $('eval-hint');
+    if (!hBox || !currentQuizItem) return;
+    hBox.textContent = `💡 ${getQuizHint(currentQuizItem)}`;
+    hBox.hidden = false;
+  });
+  $('quiz-review-mistakes-btn')?.addEventListener('click', () => {
+    reviewMistakesMode = !reviewMistakesMode;
+    quizIdx = 0;
+    syncMistakesButton();
+    renderQuiz();
+  });
+  $('beta-quiz-next')?.addEventListener('click', () => {
+    if ($('beta-quiz-mode')?.value === 'survival' && quizLives <= 0) {
+      resetQuizCounters();
+    }
+    quizIdx++;
+    if (staticDeck.length && quizIdx % staticDeck.length === 0) rebuildStaticDeck();
+    renderQuiz();
+  });
+
+  renderQuiz();
+
+  return {
+    generateDocenteList,
+    renderQuiz
+  };
+}

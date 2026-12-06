@@ -1547,10 +1547,6 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 }
 
 /* Tabulação exata: 1 códon = 3 bases (22*3 + 3*2 = 72px) + 9px gap */
-.protein-scroll {
-  padding: 8px 14px;
-}
-
 .protein-grid {
   display: inline-flex;
   flex-wrap: nowrap;
@@ -1846,6 +1842,8 @@ body.dark-theme .inline-allele-btn.active {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
 }
 
 .notebook-list li {
@@ -2470,16 +2468,21 @@ body.dark-theme .ribo-codon-pill.is-current {
 
 .wheel-sector {
   cursor: pointer;
-  transition: fill-opacity 0.14s ease, stroke 0.14s ease;
+  transition: fill-opacity 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease;
 }
 
 .wheel-sector:hover {
-  fill-opacity: 0.52;
+  fill-opacity: 0.55;
+}
+
+.wheel-sector:focus-visible {
+  outline: 2px solid var(--fg);
+  fill-opacity: 0.65;
 }
 
 .wheel-sector.is-active {
-  fill-opacity: 0.88;
-  stroke: var(--text);
+  fill-opacity: 0.72;
+  stroke: var(--fg);
   stroke-width: 2;
 }
 
@@ -2496,17 +2499,22 @@ body.dark-theme .ribo-codon-pill.is-current {
 }
 
 .wheel-detail-img {
-  height: 112px;
+  min-height: 112px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  margin: 8px 0 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 10px;
 }
 
 .wheel-detail-img img {
-  max-height: 102px;
+  max-height: 125px;
   width: auto;
   object-fit: contain;
+  display: block;
 }
 
 .wheel-stop-card {
@@ -2896,10 +2904,6 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
   color: var(--muted);
 }
 
-.repl-track-frame {
-  position: relative;
-}
-
 .repl-scrubber-wrap {
   display: flex;
   flex-direction: column;
@@ -2937,6 +2941,7 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
 }
 
 .repl-track-frame {
+  position: relative;
   display: flex;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -3339,26 +3344,6 @@ body.dark-theme #quiz-streak-badge {
   margin: 0 auto;
 }
 
-.wheel-sector {
-  cursor: pointer;
-  transition: fill-opacity 0.15s ease, stroke-width 0.15s ease;
-}
-
-.wheel-sector:hover {
-  fill-opacity: 0.55;
-}
-
-.wheel-sector:focus-visible {
-  outline: 2px solid var(--fg);
-  fill-opacity: 0.65;
-}
-
-.wheel-sector.is-active {
-  fill-opacity: 0.72;
-  stroke: var(--fg);
-  stroke-width: 2;
-}
-
 .codon-64-btn.is-active {
   border-color: var(--accent);
   background: var(--accent);
@@ -3451,11 +3436,6 @@ body.dark-theme .codon-64-btn.is-active {
   font-weight: 700;
 }
 
-.notebook-list {
-  max-height: 320px;
-  overflow-y: auto;
-}
-
 .notebook-item {
   display: flex;
   justify-content: space-between;
@@ -3527,23 +3507,6 @@ body.dark-theme .codon-64-btn.is-active {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-}
-
-.wheel-detail-img {
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px;
-  margin: 8px 0;
-  display: flex;
-  justify-content: center;
-}
-
-.wheel-detail-img img {
-  max-height: 125px;
-  width: auto;
-  object-fit: contain;
-  display: block;
 }
 
 .atlas-popgen-controls {
@@ -3666,17 +3629,23 @@ body.dark-theme .codon-64-btn.is-active {
   .wb-center {
     order: 1;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   #wb-ref-card,
   #wb-orfs-card {
     order: 2;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .wb-inspector {
     order: 3;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .atlas-grid,
@@ -4186,7 +4155,138 @@ i.fab {
   flex-shrink: 0;
 }
 
+/* Rodada E: Menu Exportar / Salvar + Popover Touch para Bases na Fita */
+.wb-export-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.wb-export-menu > summary {
+  list-style: none;
+  user-select: none;
+}
+
+.wb-export-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.wb-export-menu[open] > summary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.wb-export-menu[open] .wb-caret {
+  display: inline-block;
+  transform: rotate(180deg);
+}
+
+.wb-export-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 45;
+  min-width: 224px;
+  max-width: min(260px, calc(100vw - 40px));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+}
+
+body.dark-theme .wb-export-dropdown {
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+.wb-export-dropdown > button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  border-color: transparent;
+  background: transparent;
+}
+
+.wb-export-dropdown > button:hover,
+.wb-export-dropdown > button:focus-visible {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+.wb-base-popover {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--accent-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.wb-base-popover[hidden] {
+  display: none !important;
+}
+
+.wb-pop-pos {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.wb-pop-group,
+.wb-pop-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.wb-pop-base {
+  min-width: 30px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wb-pop-base:hover {
+  border-color: var(--accent);
+}
+
+.wb-pop-base.is-current {
+  outline: 2px solid var(--fg);
+  outline-offset: 1px;
+}
+
+.wb-pop-actions .is-danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+}
+
+.wb-pop-actions .is-danger:hover {
+  background: var(--danger-soft);
+}
+
 @media (max-width: 640px) {
+  .wb-export-dropdown {
+    left: 0;
+    right: auto;
+  }
+
   .tp8-grid {
     grid-template-columns: repeat(2, 1fr);
   }

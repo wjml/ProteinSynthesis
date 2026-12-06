@@ -1195,14 +1195,61 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     svg.appendChild(elSvg('polygon', { points: '508,122 518,128 508,134', fill: 'var(--accent)' }));
 
     // 3. Tradução (RNA -> Proteína)
+    const drawCloverleafTrna = (parent, cx, topY, mrnaY, labelX) => {
+      const stemTop = topY + 6;
+      const armY = topY + 18;
+      const footY = mrnaY - 8;
+      const pathD = [
+        `M ${cx - 3.2} ${stemTop}`,
+        `L ${cx - 3.2} ${armY - 5}`,
+        `C ${cx - 13} ${armY - 9}, ${cx - 15} ${armY + 7}, ${cx - 4.5} ${armY + 4}`,
+        `L ${cx - 4.5} ${footY - 4}`,
+        `C ${cx - 8} ${footY + 2}, ${cx + 8} ${footY + 2}, ${cx + 4.5} ${footY - 4}`,
+        `L ${cx + 4.5} ${armY + 4}`,
+        `C ${cx + 15} ${armY + 7}, ${cx + 13} ${armY - 9}, ${cx + 3.2} ${armY - 5}`,
+        `L ${cx + 3.2} ${stemTop}`,
+        'Z'
+      ].join(' ');
+      parent.appendChild(elSvg('path', {
+        d: pathD,
+        fill: 'color-mix(in srgb, var(--base-t) 24%, var(--surface))',
+        stroke: 'var(--base-t)',
+        'stroke-width': 1.6,
+        'stroke-linejoin': 'round'
+      }));
+      // 3 bases do anticódon encaixando no códon do mRNA
+      [-4.2, 0, 4.2].forEach((dx, bi) => {
+        const clr = ['var(--base-a)', 'var(--base-u)', 'var(--base-g)'][bi];
+        parent.appendChild(elSvg('rect', {
+          x: (cx + dx - 1.5).toFixed(1),
+          y: (footY - 0.5).toFixed(1),
+          width: 3,
+          height: 4.5,
+          rx: 1,
+          fill: clr
+        }));
+        parent.appendChild(elSvg('circle', {
+          cx: (cx + dx).toFixed(1),
+          cy: (mrnaY - 2.3).toFixed(1),
+          r: 0.9,
+          fill: 'var(--muted)'
+        }));
+      });
+      // Aminoácido ligado na extremidade aceptora 3'-CCA
+      parent.appendChild(elSvg('circle', { cx, cy: topY, r: 6, fill: 'var(--base-t)', stroke: 'var(--surface)', 'stroke-width': 1.4 }));
+      parent.appendChild(elSvg('circle', { cx: cx - 1.8, cy: topY - 1.8, r: 1.6, fill: '#fff', opacity: 0.55 }));
+      parent.appendChild(elSvg('text', {
+        x: labelX, y: topY - 4, 'font-size': 7.6, 'font-weight': 700,
+        'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)'
+      }, 'tRNA'));
+    };
+
     const gTr = makeHitCard('translation', 520, 14, 204, 274, '3. TRADUÇÃO (RNA → PROTEÍNA)', 'var(--accent)');
     gTr.appendChild(elSvg('path', { d: 'M 556 178 C 552 126, 594 108, 622 108 C 650 108, 690 126, 686 178 Z', fill: 'url(#dogma-grad-ribo60)', stroke: 'var(--accent)', 'stroke-width': 2 }));
     gTr.appendChild(elSvg('rect', { x: 562, y: 196, width: 118, height: 26, rx: 13, fill: 'url(#dogma-grad-ribo40)', stroke: 'var(--strand-lead)', 'stroke-width': 1.8 }));
     gTr.appendChild(elSvg('line', { x1: 534, y1: 188, x2: 710, y2: 188, stroke: 'var(--base-u)', 'stroke-width': 4, 'stroke-linecap': 'round' }));
     gTr.appendChild(elSvg('text', { x: 621, y: 212, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)' }, 'Ribossomo 80S/70S'));
-    gTr.appendChild(elSvg('path', { d: 'M 634 142 H 644 V 176 H 634 Z', fill: 'color-mix(in srgb, var(--base-t) 25%, var(--surface))', stroke: 'var(--base-t)', 'stroke-width': 1.6 }));
-    gTr.appendChild(elSvg('circle', { cx: 639, cy: 136, r: 6, fill: 'var(--base-t)' }));
-    gTr.appendChild(elSvg('text', { x: 668, y: 140, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, 'tRNA'));
+    drawCloverleafTrna(gTr, 639, 136, 188, 678);
     const aaPts = [[616, 114, 'var(--base-a)'], [602, 96, 'var(--base-t)'], [588, 84, 'var(--accent)'], [574, 72, 'var(--base-g)'], [590, 56, 'var(--base-c)'], [610, 52, 'var(--base-a)'], [628, 60, 'var(--base-t)']];
     let pLine = '';
     aaPts.forEach(([ax, ay], idx) => { pLine += `${idx === 0 ? 'M' : 'L'} ${ax} ${ay} `; });
@@ -1258,17 +1305,29 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     gCytTr.appendChild(elSvg('rect', { x: 506, y: 204, width: 136, height: 28, rx: 14, fill: 'color-mix(in srgb, var(--strand-lead) 16%, var(--surface))', stroke: 'var(--strand-lead)', 'stroke-width': 1.8 }));
     gCytTr.appendChild(elSvg('line', { x1: 454, y1: 196, x2: 694, y2: 196, stroke: 'var(--base-u)', 'stroke-width': 4, 'stroke-linecap': 'round' }));
     gCytTr.appendChild(elSvg('text', { x: 574, y: 221, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)' }, 'Subunidades 60S + 40S'));
-    gCytTr.appendChild(elSvg('rect', { x: 600, y: 142, width: 12, height: 34, rx: 4, fill: 'color-mix(in srgb, var(--base-t) 25%, var(--surface))', stroke: 'var(--base-t)', 'stroke-width': 1.6 }));
-    gCytTr.appendChild(elSvg('circle', { cx: 606, cy: 136, r: 6, fill: 'var(--base-t)' }));
-    gCytTr.appendChild(elSvg('text', { x: 636, y: 142, 'font-size': 8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, 'tRNA'));
-    const pBeads = [[566, 118, 'var(--base-a)'], [550, 100, 'var(--base-t)'], [534, 88, 'var(--accent)'], [552, 74, 'var(--base-g)'], [572, 72, 'var(--base-c)'], [592, 82, 'var(--base-a)'], [612, 76, 'var(--accent)']];
+    // tRNA em trevo encaixado no mRNA (visão celular)
+    const cytCx = 606;
+    const cytTopY = 136;
+    const cytArmY = 154;
+    const cytFootY = 188;
+    gCytTr.appendChild(elSvg('path', {
+      d: `M ${cytCx - 3.4} ${cytTopY + 6} L ${cytCx - 3.4} ${cytArmY - 5} C ${cytCx - 14} ${cytArmY - 9}, ${cytCx - 16} ${cytArmY + 7}, ${cytCx - 4.8} ${cytArmY + 4} L ${cytCx - 4.8} ${cytFootY - 4} C ${cytCx - 8.5} ${cytFootY + 2}, ${cytCx + 8.5} ${cytFootY + 2}, ${cytCx + 4.8} ${cytFootY - 4} L ${cytCx + 4.8} ${cytArmY + 4} C ${cytCx + 16} ${cytArmY + 7}, ${cytCx + 14} ${cytArmY - 9}, ${cytCx + 3.4} ${cytArmY - 5} L ${cytCx + 3.4} ${cytTopY + 6} Z`,
+      fill: 'color-mix(in srgb, var(--base-t) 24%, var(--surface))', stroke: 'var(--base-t)', 'stroke-width': 1.6, 'stroke-linejoin': 'round'
+    }));
+    [-4.2, 0, 4.2].forEach((dx, bi) => {
+      gCytTr.appendChild(elSvg('rect', { x: (cytCx + dx - 1.5).toFixed(1), y: (cytFootY - 0.5).toFixed(1), width: 3, height: 4.5, rx: 1, fill: ['var(--base-a)', 'var(--base-u)', 'var(--base-g)'][bi] }));
+    });
+    gCytTr.appendChild(elSvg('circle', { cx: cytCx, cy: cytTopY, r: 6, fill: 'var(--base-t)', stroke: 'var(--surface)', 'stroke-width': 1.4 }));
+    gCytTr.appendChild(elSvg('circle', { cx: cytCx - 1.8, cy: cytTopY - 1.8, r: 1.6, fill: '#fff', opacity: 0.55 }));
+    gCytTr.appendChild(elSvg('text', { x: 650, y: 144, 'font-size': 8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, 'tRNA'));
+    const pBeads = [[564, 120, 'var(--base-a)'], [546, 108, 'var(--base-t)'], [530, 96, 'var(--accent)'], [548, 86, 'var(--base-g)'], [568, 86, 'var(--base-c)'], [588, 92, 'var(--base-a)'], [608, 88, 'var(--accent)']];
     pBeads.forEach(([bx, by, clr], idx) => {
       if (idx > 0) {
         gCytTr.appendChild(elSvg('line', { x1: pBeads[idx - 1][0], y1: pBeads[idx - 1][1], x2: bx, y2: by, stroke: 'var(--text)', 'stroke-width': 2 }));
       }
-      gCytTr.appendChild(elSvg('circle', { cx: bx, cy: by, r: 7.5, fill: clr, stroke: 'var(--surface)', 'stroke-width': 1.5 }));
+      gCytTr.appendChild(elSvg('circle', { cx: bx, cy: by, r: 6.5, fill: clr, stroke: 'var(--surface)', 'stroke-width': 1.5 }));
     });
-    gCytTr.appendChild(elSvg('text', { x: 656, y: 80, 'text-anchor': 'middle', 'font-size': 8.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'Proteína'));
+    gCytTr.appendChild(elSvg('text', { x: 654, y: 92, 'text-anchor': 'middle', 'font-size': 8.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'Proteína'));
     gCytTr.appendChild(elSvg('text', { x: 574, y: 256, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Enovelamento co-traducional no citosol'));
     svg.appendChild(gCytTr);
   }

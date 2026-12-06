@@ -1,0 +1,1234 @@
+/**
+ * assets/js/beta/ribosome_studio.js
+ * Estúdio de Tradução (Ribossomo 70S/80S), Composição Química SVG e Modal Estrutural 2D dos Aminoácidos.
+ */
+
+import { CODONS } from './bio.js';
+import {
+  RIBO_MODELS,
+  getReleaseFactorFor,
+  analyzeWobblePair,
+  buildRibosomePopoverInfo,
+  RIBO_CHECKPOINTS
+} from './dogma_engine.js';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const smoothstep = (e0, e1, x) => {
+  const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
+
+export const AA_DETAILS = {
+  ALA: { pka: '—', note: 'Cadeia lateral metil compacta; comum em α-hélices e núcleos hidrofóbicos.' },
+  ARG: { pka: '12.48', note: 'Grupo guanidínio positivamente carregado em pH fisiológico; forma pontes salinas.' },
+  ASN: { pka: '—', note: 'Amida polar neutra; sítio frequente de N-glicosilação em proteínas secretadas.' },
+  ASP: { pka: '3.65', note: 'Ácido carboxílico desprotonado (-1 em pH 7.4); atua em sítios catalíticos e ligação a Ca²⁺/Mg²⁺.' },
+  CYS: { pka: '8.18', note: 'Grupo tiol (-SH) capaz de formar pontes dissulfeto (-S–S-) covalentes estabilizadoras.' },
+  GLN: { pka: '—', note: 'Amida polar neutra; doadora e aceptora de ligações de hidrogênio na superfície proteica.' },
+  GLU: { pka: '4.25', note: 'Ácido carboxílico negativo em pH 7.4; na HbA mantém solubilidade (trocado por Val na HbS).' },
+  GLY: { pka: '—', note: 'Único aminoácido aquiral (cadeia H); confere alta flexibilidade a dobras β (loops).' },
+  HIS: { pka: '6.00', note: 'Anel imidazol com pKa próximo ao pH fisiológico; atua como tampão e coordenador de heme.' },
+  ILE: { pka: '—', note: 'Cadeia alifática ramificada altamente hidrofóbica (KD +4.5); estabiliza o núcleo proteico.' },
+  LEU: { pka: '—', note: 'Resíduo hidrofóbico abundante em zíperes de leucina e domínios transmembrana.' },
+  LYS: { pka: '10.53', note: 'Amina primária positiva (+1 em pH 7.4); alvo de acetilação/metilação em histonas.' },
+  MET: { pka: '—', note: 'Resíduo iniciador universal (códon AUG) com tioéter apolar.' },
+  PHE: { pka: '—', note: 'Anel benzênico aromático hidrofóbico; absorve UV próximo a 257 nm.' },
+  PRO: { pka: '—', note: 'Cadeia cíclica rígida (iminoácido); interrompe α-hélices e favorece voltas β.' },
+  SER: { pka: '—', note: 'Hidroxila polar nucleofílica; principal sítio de fosforilação por quinases e serina proteases.' },
+  THR: { pka: '—', note: 'Hidroxila secundária polar; participa de O-glicosilação e sinalização celular.' },
+  TRP: { pka: '—', note: 'Maior aminoácido (anel indol aromático); principal responsável pela absorbância a 280 nm.' },
+  TYR: { pka: '10.07', note: 'Fenol aromático polar; regulado por tirosina quinases e precursor de catecolaminas.' },
+  VAL: { pka: '—', note: 'Cadeia isopropil hidrofóbica ramificada; favorece folhas β e interações apolares.' }
+};
+
+const CLASS_META = [
+  { key: 'apolar', label: 'Apolar', color: 'var(--base-t)', match: (t) => t.includes('Apolar') },
+  { key: 'polar', label: 'Polar Neutro', color: 'var(--accent)', match: (t) => t.includes('Polar') },
+  { key: 'acid', label: 'Ácido (-)', color: 'var(--base-g)', match: (t) => t.includes('Ácido') },
+  { key: 'basic', label: 'Básico (+)', color: 'var(--base-a)', match: (t) => t.includes('Básico') }
+];
+
+const COMP_RNA = { A: 'U', U: 'A', C: 'G', G: 'C' };
+const COMP_DNA = { A: 'T', T: 'A', C: 'G', G: 'C' };
+
+export function anticodonFor(codon = '') {
+  return String(codon).split('').map(b => COMP_RNA[b] || '?').join('');
+}
+
+export function classColorForType(type = '') {
+  const found = CLASS_META.find(c => c.match(type));
+  return found ? found.color : 'var(--accent)';
+}
+
+/**
+ * Renderiza gráfico SVG de rosca + legenda de composição química no Inspector Direito.
+ */
+export function renderCompositionChart(host, protein = []) {
+  if (!host) return;
+  host.textContent = '';
+
+  if (!protein || !protein.length) {
+    const empty = document.createElement('span');
+    empty.className = 'empty-track-msg';
+    empty.textContent = 'Sem resíduos traduzidos.';
+    host.appendChild(empty);
+    return;
+  }
+
+  const counts = CLASS_META.map(meta => ({
+    ...meta,
+    count: protein.filter(aa => meta.match(aa.type || '')).length
+  }));
+  const total = protein.length;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'comp-donut-wrap';
+
+  const size = 92;
+  const cx = size / 2;
+  const cy = size / 2;
+  const r = 34;
+  const circ = 2 * Math.PI * r;
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('aria-label', 'Distribuição por classe química dos aminoácidos');
+
+  const bgRing = document.createElementNS(SVG_NS, 'circle');
+  bgRing.setAttribute('cx', cx);
+  bgRing.setAttribute('cy', cy);
+  bgRing.setAttribute('r', r);
+  bgRing.setAttribute('fill', 'none');
+  bgRing.setAttribute('stroke', 'var(--border)');
+  bgRing.setAttribute('stroke-width', '12');
+  svg.appendChild(bgRing);
+
+  let offset = 0;
+  counts.forEach((seg) => {
+    if (!seg.count) return;
+    const len = (seg.count / total) * circ;
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('cx', cx);
+    circle.setAttribute('cy', cy);
+    circle.setAttribute('r', r);
+    circle.setAttribute('fill', 'none');
+    circle.setAttribute('stroke', seg.color);
+    circle.setAttribute('stroke-width', '12');
+    circle.setAttribute('stroke-dasharray', `${len.toFixed(2)} ${(circ - len).toFixed(2)}`);
+    circle.setAttribute('stroke-dashoffset', (-offset).toFixed(2));
+    circle.setAttribute('transform', `rotate(-90 ${cx} ${cy})`);
+    const title = document.createElementNS(SVG_NS, 'title');
+    title.textContent = `${seg.label}: ${seg.count} aa (${((seg.count / total) * 100).toFixed(0)}%)`;
+    circle.appendChild(title);
+    svg.appendChild(circle);
+    offset += len;
+  });
+
+  const centerVal = document.createElementNS(SVG_NS, 'text');
+  centerVal.setAttribute('x', cx);
+  centerVal.setAttribute('y', cy - 1);
+  centerVal.setAttribute('text-anchor', 'middle');
+  centerVal.setAttribute('font-size', '14');
+  centerVal.setAttribute('font-weight', '700');
+  centerVal.setAttribute('font-family', 'IBM Plex Mono, monospace');
+  centerVal.setAttribute('fill', 'currentColor');
+  centerVal.textContent = String(total);
+
+  const centerSub = document.createElementNS(SVG_NS, 'text');
+  centerSub.setAttribute('x', cx);
+  centerSub.setAttribute('y', cy + 12);
+  centerSub.setAttribute('text-anchor', 'middle');
+  centerSub.setAttribute('font-size', '8.5');
+  centerSub.setAttribute('font-family', 'IBM Plex Mono, monospace');
+  centerSub.setAttribute('fill', 'var(--muted)');
+  centerSub.textContent = 'aa';
+  svg.append(centerVal, centerSub);
+
+  const legend = document.createElement('div');
+  legend.className = 'comp-legend';
+  counts.forEach((seg) => {
+    const pct = Math.round((seg.count / total) * 100);
+    const row = document.createElement('div');
+    row.className = 'comp-legend-row';
+    const dot = document.createElement('span');
+    dot.className = 'comp-dot';
+    dot.style.background = seg.color;
+    const lbl = document.createElement('span');
+    lbl.className = 'comp-lbl';
+    lbl.textContent = seg.label;
+    const val = document.createElement('strong');
+    val.className = 'mono comp-val';
+    val.textContent = `${seg.count} (${pct}%)`;
+    row.append(dot, lbl, val);
+    legend.appendChild(row);
+  });
+
+  wrap.append(svg, legend);
+  host.appendChild(wrap);
+}
+
+/**
+ * Abre o modal estrutural 2D de um aminoácido clicado na cadeia polipeptídica.
+ */
+export function openAaDialog(aa, wildAa = null) {
+  const dialog = document.getElementById('aa-dialog');
+  if (!dialog || !aa) return;
+
+  const details = AA_DETAILS[aa.abbr] || { pka: '—', note: '' };
+  const img = document.getElementById('aa-dlg-img');
+  if (img) {
+    img.src = `assets/images/aminoacids/${aa.abbr}.png`;
+    img.alt = `Fórmula estrutural 2D de ${aa.name} (${aa.abbr})`;
+  }
+
+  const posEl = document.getElementById('aa-dlg-pos');
+  const titleEl = document.getElementById('aa-dlg-title');
+  const badgeEl = document.getElementById('aa-dlg-class');
+  const codonEl = document.getElementById('aa-dlg-codon');
+  const antiEl = document.getElementById('aa-dlg-anticodon');
+  const mwEl = document.getElementById('aa-dlg-mw');
+  const kdEl = document.getElementById('aa-dlg-kd');
+  const pkaEl = document.getElementById('aa-dlg-pka');
+  const noteEl = document.getElementById('aa-dlg-note');
+  const mutEl = document.getElementById('aa-dlg-mut');
+
+  if (posEl) posEl.textContent = `Resíduo #${aa.position} · ${aa.abbr} (${aa.aa})`;
+  if (titleEl) titleEl.textContent = aa.name;
+  if (badgeEl) {
+    badgeEl.textContent = aa.type;
+    badgeEl.style.borderColor = classColorForType(aa.type);
+    badgeEl.style.color = classColorForType(aa.type);
+  }
+  if (codonEl) codonEl.textContent = `5'-${aa.codon}-3'`;
+  if (antiEl) antiEl.textContent = `3'-${anticodonFor(aa.codon)}-5'`;
+  if (mwEl) mwEl.textContent = `${aa.mw} Da`;
+  if (kdEl) kdEl.textContent = `${aa.kd > 0 ? '+' : ''}${aa.kd}`;
+  if (pkaEl) pkaEl.textContent = details.pka === '—' ? 'Não ionizável' : `pKa ${details.pka}`;
+  if (noteEl) noteEl.textContent = details.note;
+
+  if (mutEl) {
+    if (wildAa && wildAa.abbr !== aa.abbr) {
+      mutEl.hidden = false;
+      mutEl.textContent = `Mutação comparada ao Wild-Type: ${wildAa.name} (${wildAa.abbr}, KD ${wildAa.kd}) → ${aa.name} (${aa.abbr}, KD ${aa.kd}).`;
+    } else {
+      mutEl.hidden = true;
+    }
+  }
+
+  if (!dialog.open) dialog.showModal();
+}
+
+/**
+ * Controlador da animação interativa "Ribossomo 2.0 em Ação" (SVG contínuo 70S/80S + Polissomo + Scrubber + Checkpoints).
+ */
+export function initRibosomeController({ getContext, onLoadDemo }) {
+  const dialog = document.getElementById('ribosome-dialog');
+  const openBtn = document.getElementById('wb-ribosome-btn');
+  if (!dialog || !openBtn) return;
+
+  const emptyBox = document.getElementById('ribo-empty-box');
+  const demoBtn = document.getElementById('ribo-load-demo-btn');
+  const stage = document.getElementById('ribo-stage');
+  const kickerEl = document.getElementById('ribo-kicker');
+  const orgEukBtn = document.getElementById('ribo-org-euk');
+  const orgProkBtn = document.getElementById('ribo-org-prok');
+  const gameToggle = document.getElementById('ribo-game-toggle');
+  const gameBar = document.getElementById('ribo-game-bar');
+  const gamePromptEl = document.getElementById('ribo-game-prompt');
+  const gameScoreEl = document.getElementById('ribo-game-score');
+  const gameOptsEl = document.getElementById('ribo-game-opts');
+  const gameFbEl = document.getElementById('ribo-game-fb');
+  const polysomeToggle = document.getElementById('ribo-polysome-toggle');
+  const hudStepEl = document.getElementById('ribo-hud-step');
+  const hudWobbleEl = document.getElementById('ribo-hud-wobble');
+  const hudFactorEl = document.getElementById('ribo-hud-factor');
+  const svgEl = document.getElementById('ribo-scene-svg');
+  const svgWrap = document.getElementById('ribo-svg-wrap');
+  const popEl = document.getElementById('ribo-mol-popover');
+  const popTitleEl = document.getElementById('ribo-pop-title');
+  const popDirEl = document.getElementById('ribo-pop-dir');
+  const popBodyEl = document.getElementById('ribo-pop-body');
+  const popCloseBtn = document.getElementById('ribo-pop-close');
+  const codonsTrack = document.getElementById('ribo-codons');
+  const chainHost = document.getElementById('ribo-chain');
+  const siteE = document.getElementById('ribo-site-e');
+  const siteP = document.getElementById('ribo-site-p');
+  const siteA = document.getElementById('ribo-site-a');
+  const frameBadge = document.getElementById('ribo-frame-badge');
+  const statusEl = document.getElementById('ribo-status');
+  const scrubber = document.getElementById('ribo-scrubber');
+  const scrubberLabel = document.getElementById('ribo-scrubber-label');
+  const playBtn = document.getElementById('ribo-play-btn');
+  const backBtn = document.getElementById('ribo-back-btn');
+  const stepBtn = document.getElementById('ribo-step-btn');
+  const resetBtn = document.getElementById('ribo-reset-btn');
+  const challengeBtn = document.getElementById('ribo-challenge-btn');
+  const cpCard = document.getElementById('ribo-cp-card');
+  const cpCloseBtn = document.getElementById('ribo-cp-close');
+  const cpQEl = document.getElementById('ribo-cp-q');
+  const cpOptsEl = document.getElementById('ribo-cp-opts');
+  const cpFbEl = document.getElementById('ribo-cp-fb');
+  const speedSel = document.getElementById('ribo-speed');
+  const closeBtn = document.getElementById('ribo-close-btn');
+
+  const ribo = {
+    steps: [],
+    idx: 0,
+    playing: false,
+    timers: [],
+    raf: 0,
+    prevAa: null,
+    org: 'euk',
+    polysome: false,
+    gameMode: false,
+    gameHits: 0,
+    gameTotal: 0,
+    gameStreak: 0,
+    cpIdx: 0,
+    subPhase: 0,
+    animStepIdx: -1
+  };
+
+  const getModel = () => RIBO_MODELS[ribo.org] || RIBO_MODELS.euk;
+
+  const clearTimers = () => {
+    ribo.timers.forEach(clearTimeout);
+    ribo.timers = [];
+    if (ribo.raf) {
+      cancelAnimationFrame(ribo.raf);
+      ribo.raf = 0;
+    }
+  };
+
+  const closePopover = () => {
+    if (popEl) popEl.hidden = true;
+  };
+
+  const openPopover = (kind, ctx = {}) => {
+    if (!popEl) return;
+    const info = buildRibosomePopoverInfo(kind, ribo.org, ctx);
+    if (popTitleEl) popTitleEl.textContent = info.title;
+    if (popDirEl) popDirEl.textContent = info.dir;
+    if (popBodyEl) popBodyEl.textContent = info.body;
+    popEl.hidden = false;
+  };
+
+  const setPlayUI = (playing) => {
+    ribo.playing = playing;
+    if (!playBtn) return;
+    playBtn.innerHTML = playing
+      ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar'
+      : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir';
+  };
+
+  const syncOrgUI = () => {
+    const m = getModel();
+    if (kickerEl) kickerEl.textContent = m.kicker;
+    if (orgEukBtn) {
+      orgEukBtn.classList.toggle('active', ribo.org === 'euk');
+      orgEukBtn.setAttribute('aria-pressed', String(ribo.org === 'euk'));
+    }
+    if (orgProkBtn) {
+      orgProkBtn.classList.toggle('active', ribo.org === 'prok');
+      orgProkBtn.setAttribute('aria-pressed', String(ribo.org === 'prok'));
+    }
+  };
+
+  const buildStepsFromContext = () => {
+    const { analysis, orfMeta, overrideMrna, overrideLabel } = getContext();
+    if (overrideMrna) {
+      const augIdx = overrideMrna.indexOf('AUG');
+      if (augIdx === -1) return { label: overrideLabel || "Isoforma (5'→3')", steps: [] };
+      const steps = [];
+      for (let i = augIdx; i + 2 < overrideMrna.length; i += 3) {
+        const codon = overrideMrna.slice(i, i + 3);
+        const info = CODONS[codon];
+        if (!info) continue;
+        if (info.abbr === 'STOP') {
+          steps.push({ kind: 'stop', codon, aa: null });
+          break;
+        }
+        steps.push({ kind: steps.length === 0 ? 'start' : 'sense', codon, aa: { codon, ...info, position: steps.length + 1 } });
+      }
+      return { label: overrideLabel || "Isoforma Splicing (5'→3')", steps };
+    }
+    if (!analysis || !analysis.mrna) return { label: '', steps: [] };
+
+    if (orfMeta && orfMeta.hasOrf) {
+      const steps = orfMeta.protein.map(aa => ({
+        kind: aa.abbr === 'MET' && aa.position === 1 ? 'start' : 'sense',
+        codon: aa.codon,
+        aa
+      }));
+      if (orfMeta.hasStop && orfMeta.mrna.length >= 3) {
+        steps.push({ kind: 'stop', codon: orfMeta.mrna.slice(-3), aa: null });
+      }
+      return { label: `Quadro ${orfMeta.frame} (${orfMeta.isReverse ? 'Reverso' : 'Direto'})`, steps };
+    }
+
+    const mrna = analysis.mrna;
+    const augIdx = mrna.indexOf('AUG');
+    if (augIdx === -1) return { label: "Tradução (5'→3')", steps: [] };
+
+    const steps = [];
+    for (let i = augIdx; i + 2 < mrna.length; i += 3) {
+      const codon = mrna.slice(i, i + 3);
+      const info = CODONS[codon];
+      if (!info) continue;
+      if (info.abbr === 'STOP') {
+        steps.push({ kind: 'stop', codon, aa: null });
+        break;
+      }
+      steps.push({ kind: steps.length === 0 ? 'start' : 'sense', codon, aa: { codon, ...info, position: steps.length + 1 } });
+    }
+    const frameNum = (augIdx % 3) + 1;
+    return { label: `Quadro +${frameNum} (5'→3')`, steps };
+  };
+
+  const RIBO_BASE_PITCH = 32; // 1 códon (3 nt) = 96 px contínuos sem lacunas!
+  const RIBO_CODON_PITCH = RIBO_BASE_PITCH * 3;
+  const SITE_E_X = 284;
+  const SITE_P_X = 380;
+  const SITE_A_X = 476;
+
+  const RIBO_BASE_COLORS = {
+    A: 'var(--base-a)',
+    U: 'var(--base-u)',
+    C: 'var(--base-c)',
+    G: 'var(--base-g)'
+  };
+
+  const riboKeyBasePath = (cx, yAttach, hLen, sgn, b) => {
+    const hw = 8.0;
+    const rel = Math.min(4.4, hLen * 0.34);
+    const xL = (cx - hw).toFixed(1);
+    const xR = (cx + hw).toFixed(1);
+    const xM = cx.toFixed(1);
+    const y0 = yAttach.toFixed(1);
+    const yTip = (yAttach + sgn * hLen).toFixed(1);
+    const ySh = (yAttach + sgn * Math.max(2.5, hLen - rel)).toFixed(1);
+    if (b === 'C') return `M ${xL} ${y0} H ${xR} V ${ySh} L ${xM} ${yTip} L ${xL} ${ySh} Z`;
+    if (b === 'G') return `M ${xL} ${y0} H ${xR} V ${yTip} L ${xM} ${ySh} L ${xL} ${yTip} Z`;
+    if (b === 'A') {
+      const yQ = (yAttach + sgn * (hLen + rel * 0.62)).toFixed(1);
+      return `M ${xL} ${y0} H ${xR} V ${ySh} Q ${xM} ${yQ} ${xL} ${ySh} Z`;
+    }
+    const yQ = (yAttach + sgn * Math.max(2.0, hLen - rel * 1.65)).toFixed(1);
+    return `M ${xL} ${y0} H ${xR} V ${yTip} Q ${xM} ${yQ} ${xL} ${yTip} Z`;
+  };
+
+  // tRNA com braço aceptor CCA 3' e 3 bases chave-fechadura no loop do anticódon alinhadas 1:1 (-32, 0, +32) ao códon do mRNA!
+  const drawTrnaSvg = (cx, cy, cargo, anti, clr, opts = {}) => {
+    const op = opts.opacity ?? 1;
+    const scale = opts.scale ?? 1;
+    const isStop = Boolean(opts.isStop);
+    const hit = opts.hit || 'siteA';
+    const label = opts.ariaLabel || `tRNA ${cargo}`;
+    if (isStop) {
+      return [
+        `<g class="dogma-svg-hit" data-ribo-hit="${hit}" tabindex="0" role="button" aria-label="${label}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${op.toFixed(2)}">`,
+        `<path d="M -18 -26 L 18 -26 L 26 -4 L 12 34 L -12 34 L -26 -4 Z" fill="color-mix(in srgb, var(--base-u) 20%, var(--surface))" stroke="var(--base-u)" stroke-width="2.2" stroke-linejoin="round"/>`,
+        `<text x="0" y="-8" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${cargo}</text>`,
+        `<text x="0" y="8" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">H₂O → PTC</text>`,
+        `<text x="0" y="25" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${anti}</text>`,
+        `</g>`
+      ].join('');
+    }
+    const antiBases = String(anti || '').slice(0, 3).split('');
+    const teethHtml = antiBases.map((ab, bi) => {
+      const bx = (bi - 1) * RIBO_BASE_PITCH;
+      const bClr = RIBO_BASE_COLORS[ab] || clr;
+      return [
+        `<path d="${riboKeyBasePath(bx, 31, 14.5, 1, ab)}" fill="${bClr}"/>`,
+        `<text x="${bx}" y="41.2" text-anchor="middle" font-size="6.9" font-weight="800" font-family="var(--font-mono)" fill="#fff">${ab}</text>`
+      ].join('');
+    }).join('');
+    return [
+      `<g class="dogma-svg-hit" data-ribo-hit="${hit}" tabindex="0" role="button" aria-label="${label}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${op.toFixed(2)}">`,
+      // Folha de trevo (braço aceptor + alças D e TΨC + alça larga do anticódon 3'→5')
+      `<path d="M -7 -26 H 7 V -10 C 20 -13 28 -7 26 2 C 24 10 14 8 8 4 V 18 Q 8 28 38 28 V 33 H -38 V 28 Q -8 28 -8 18 V 4 C -14 8 -24 10 -26 2 C -28 -7 -20 -13 -7 -10 Z" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="2" stroke-linejoin="round"/>`,
+      `<text x="0" y="25.5" text-anchor="middle" font-size="5.4" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">3'—5'</text>`,
+      teethHtml,
+      cargo ? `<rect x="-20" y="-44" width="40" height="15" rx="7.5" fill="${clr}" stroke="var(--surface)" stroke-width="1.3"/>` : '',
+      cargo ? `<text x="0" y="-34" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="#fff">${cargo}</text>` : '',
+      `</g>`
+    ].join('');
+  };
+
+  // Camadas <g> estáticas + defs/clipPath criados uma única vez (preserva DOM/foco no rAF)
+  let riboLayers = null;
+  const ensureRiboLayers = () => {
+    if (!svgEl) return null;
+    if (!riboLayers || !svgEl.querySelector('#ribo-layer-mrna')) {
+      svgEl.innerHTML = [
+        '<defs>',
+        '  <linearGradient id="riboLargeGrad" x1="0" y1="0" x2="0" y2="1">',
+        '    <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 18%, var(--surface))"/>',
+        '    <stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 7%, var(--surface-alt))"/>',
+        '  </linearGradient>',
+        '  <linearGradient id="riboSmallGrad" x1="0" y1="0" x2="0" y2="1">',
+        '    <stop offset="0%" stop-color="color-mix(in srgb, var(--strand-lead) 14%, var(--surface))"/>',
+        '    <stop offset="100%" stop-color="color-mix(in srgb, var(--strand-lead) 6%, var(--surface-alt))"/>',
+        '  </linearGradient>',
+        '  <clipPath id="ribo-mrna-clip">',
+        '    <rect x="136" y="0" width="576" height="350"/>',
+        '  </clipPath>',
+        '</defs>',
+        '<g id="ribo-layer-polysome"></g>',
+        '<g id="ribo-layer-large"></g>',
+        '<g id="ribo-layer-chain"></g>',
+        '<g id="ribo-layer-trna"></g>',
+        '<g id="ribo-layer-mrna"></g>',
+        '<g id="ribo-layer-small"></g>'
+      ].join('');
+      riboLayers = {
+        polysome: svgEl.querySelector('#ribo-layer-polysome'),
+        large: svgEl.querySelector('#ribo-layer-large'),
+        chain: svgEl.querySelector('#ribo-layer-chain'),
+        trna: svgEl.querySelector('#ribo-layer-trna'),
+        mrna: svgEl.querySelector('#ribo-layer-mrna'),
+        small: svgEl.querySelector('#ribo-layer-small')
+      };
+    }
+    return riboLayers;
+  };
+
+  const renderRibosomeSvg = (stepIdx, subPhase = 1, { idle = false } = {}) => {
+    const layers = ensureRiboLayers();
+    if (!layers) return;
+    const m = getModel();
+    const total = ribo.steps.length;
+    const done = stepIdx >= total && total > 0;
+    const activeIdx = done ? total - 1 : Math.max(0, stepIdx);
+    const activeSt = ribo.steps[activeIdx] || null;
+    const prevSt = activeIdx > 0 ? ribo.steps[activeIdx - 1] : null;
+    const exitSt = activeIdx > 1 ? ribo.steps[activeIdx - 2] : null;
+    const isInit = activeIdx === 0 && activeSt?.codon === 'AUG';
+    const isStop = activeSt?.kind === 'stop';
+
+    // Em modo idle (repouso antes de executar stepIdx): Sítio P abriga o passo anterior (stepIdx-1) e Sítio A aguarda livre o códon stepIdx!
+    const decodeT = idle ? 0 : Math.min(1, subPhase / 0.38);
+    const ptcT = idle ? 0 : (subPhase > 0.38 ? Math.min(1, (subPhase - 0.38) / 0.30) : 0);
+    const translocT = (!idle && !isInit && !isStop && !done && subPhase > 0.68)
+      ? Math.min(1, (subPhase - 0.68) / 0.32)
+      : 0;
+    const easeTransloc = translocT * translocT * (3 - 2 * translocT);
+    const ptcActive = !idle && subPhase > 0.38 && subPhase < 0.76 && !isInit && !done;
+    const slideShiftX = -RIBO_CODON_PITCH * easeTransloc;
+    const ratchetDeg = translocT > 0 ? Math.sin(translocT * Math.PI) * 2.0 : 0;
+
+    // Headroom citoplasmático no topo (+18px) para a cadeia nascente curvar sem cortar!
+    const yOff = (ribo.polysome ? 28 : 0) + 18;
+    const dissocDy = done ? -12 : 0;
+    const yTop = yOff + dissocDy;
+
+    // 1. Camada Polissomo
+    const polyParts = [];
+    if (ribo.polysome) {
+      const miniRibos = [170, 380, 590];
+      polyParts.push(`<g class="dogma-svg-hit" data-ribo-hit="polysome" tabindex="0" role="button" aria-label="Polirribossomo: múltiplos ribossomos no mesmo RNAm">`);
+      polyParts.push(`<line x1="70" y1="20" x2="690" y2="20" stroke="var(--base-u)" stroke-width="2.4" stroke-dasharray="5 3"/>`);
+      polyParts.push(`<text x="56" y="23" text-anchor="end" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">5'</text>`);
+      polyParts.push(`<text x="702" y="23" text-anchor="start" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">3'</text>`);
+      miniRibos.forEach((rx, idx) => {
+        const chainLen = idx + 2;
+        const shift = ((activeIdx % 3) * 8) + easeTransloc * 6;
+        const mx = rx + shift;
+        polyParts.push(`<ellipse cx="${mx.toFixed(1)}" cy="18" rx="24" ry="9.5" fill="color-mix(in srgb, var(--accent) 22%, var(--surface))" stroke="var(--accent)" stroke-width="1.5"/>`);
+        polyParts.push(`<text x="${mx.toFixed(1)}" y="21" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${m.largeSub}/${m.smallSub} #${idx + 1}</text>`);
+        for (let b = 0; b < chainLen; b++) {
+          polyParts.push(`<circle cx="${(mx - 6 + b * 6).toFixed(1)}" cy="${6 - (b % 2) * 2}" r="2.4" fill="var(--strand-lead)"/>`);
+        }
+      });
+      polyParts.push(`</g>`);
+    }
+
+    // 2. Camada Subunidade Maior (60S/50S) + Túnel + Sítios E/P/A (96 px centro-a-centro) + PTC (sem colisões!)
+    const largeParts = [];
+    largeParts.push(`<g transform="translate(0,${yTop.toFixed(1)})">`);
+    largeParts.push(
+      `<g class="dogma-svg-hit" data-ribo-hit="largeSub" tabindex="0" role="button" aria-label="Subunidade Maior ${m.largeSub}">`,
+      `<path d="M 196 176 C 186 82, 248 44, 356 44 L 360 80 L 400 80 L 404 44 C 520 44, 574 82, 564 176 Z" fill="url(#riboLargeGrad)" stroke="var(--accent)" stroke-width="2.2"/>`,
+      `<text x="248" y="72" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${m.largeSub}</text>`,
+      `</g>`
+    );
+    largeParts.push(
+      `<g class="dogma-svg-hit" data-ribo-hit="tunnel" tabindex="0" role="button" aria-label="Túnel de saída polipeptídica">`,
+      `<rect x="358" y="38" width="44" height="44" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-dasharray="3 2" stroke-width="1.4"/>`,
+      `<text x="352" y="57" text-anchor="end" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Túnel</text>`,
+      `</g>`
+    );
+    [
+      { id: 'siteE', x: SITE_E_X, label: 'E', clr: 'var(--muted)' },
+      { id: 'siteP', x: SITE_P_X, label: 'P', clr: 'var(--accent)' },
+      { id: 'siteA', x: SITE_A_X, label: 'A', clr: 'var(--base-t)' }
+    ].forEach((pk) => {
+      largeParts.push(
+        `<g class="dogma-svg-hit" data-ribo-hit="${pk.id}" tabindex="0" role="button" aria-label="Sítio ${pk.label}">`,
+        `<rect x="${pk.x - 45}" y="86" width="90" height="88" rx="13" fill="var(--surface)" stroke="${pk.clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.92"/>`,
+        `<text x="${pk.id === 'siteP' ? pk.x - 36 : pk.x}" y="99" text-anchor="${pk.id === 'siteP' ? 'start' : 'middle'}" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${pk.clr}">Sítio ${pk.label}</text>`,
+        `</g>`
+      );
+    });
+    // PTC posicionado acima das bordas dos sítios P/A (y=68) com fundo opaco — zero invasão das caixas!
+    largeParts.push(
+      `<g class="dogma-svg-hit" data-ribo-hit="ptc" tabindex="0" role="button" aria-label="Centro Peptidil-Transferase (${m.ptcRna})">`,
+      `<rect x="406" y="56" width="66" height="22" rx="11" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 34%, var(--surface))' : 'var(--surface)'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.5}"/>`,
+      `<text x="439" y="70" text-anchor="middle" font-size="7.1" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${m.ptcRna}</text>`,
+      ptcActive ? `<path d="M 392 106 Q 428 84 464 106" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
+      ptcActive && !isStop ? `<text x="428" y="92" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
+      `</g>`
+    );
+    largeParts.push(`</g>`);
+
+    // 3. Camada Cadeia Polipeptídica Nascente (BIOLOGICAMENTE EXATA + Z-ORDER ATRÁS DOS CÍRCULOS + CURVA CITOPLASMÁTICA)
+    const chainLines = [];
+    const chainBeads = [];
+    const chainCount = done
+      ? ribo.steps.filter(s => s.kind !== 'stop').length
+      : (isInit ? 0 : (!idle && ptcT >= 0.55 && !isStop ? Math.min(stepIdx + 1, ribo.steps.length) : Math.min(stepIdx, ribo.steps.length)));
+    const allBuiltAas = ribo.steps.slice(0, chainCount).filter(s => s.kind !== 'stop').map(s => s.aa);
+    const MAX_VISIBLE_BEADS = 10;
+    const hiddenNCount = Math.max(0, allBuiltAas.length - MAX_VISIBLE_BEADS);
+    const visibleAas = allBuiltAas.slice(-MAX_VISIBLE_BEADS);
+
+    if (visibleAas.length > 0) {
+      let anchorX = SITE_P_X;
+      if (!done && !idle && !isStop) {
+        if (ptcT > 0 && translocT === 0) {
+          anchorX = SITE_P_X + (SITE_A_X - SITE_P_X) * smoothstep(0.15, 0.85, ptcT);
+        } else if (translocT > 0) {
+          anchorX = SITE_A_X + slideShiftX;
+        }
+      }
+      const releaseLift = done ? -14 : 0;
+      const nodes = [];
+      visibleAas.slice().reverse().forEach((aa, bi) => {
+        let nx;
+        let ny;
+        if (bi === 0) {
+          nx = 380;
+          ny = 66 + releaseLift;
+        } else if (bi === 1) {
+          nx = 374;
+          ny = 41 + releaseLift;
+        } else {
+          const k = bi - 2;
+          nx = 348 - k * 25;
+          ny = 20 + Math.sin(k * 1.05) * 6 + releaseLift;
+        }
+        nodes.push({ x: nx, y: ny, aa });
+      });
+
+      if (!done) {
+        chainLines.push(`<path d="M ${anchorX.toFixed(1)} ${(116 + releaseLift).toFixed(1)} Q ${((anchorX + nodes[0].x) * 0.5).toFixed(1)} ${(88 + releaseLift).toFixed(1)} ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>`);
+      }
+      for (let i = 0; i < nodes.length - 1; i++) {
+        chainLines.push(`<line x1="${nodes[i].x.toFixed(1)}" y1="${nodes[i].y.toFixed(1)}" x2="${nodes[i + 1].x.toFixed(1)}" y2="${nodes[i + 1].y.toFixed(1)}" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round" opacity="0.78"/>`);
+      }
+      nodes.forEach(({ x, y, aa }) => {
+        const clr = classColorForType(aa.type);
+        chainBeads.push(
+          `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10.2" fill="${clr}" stroke="var(--surface)" stroke-width="1.7"/>`,
+          `<text x="${x.toFixed(1)}" y="${(y + 2.7).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">${aa.abbr}</text>`
+        );
+      });
+      const nTip = nodes[nodes.length - 1];
+      const nBadgeText = hiddenNCount > 0 ? `N (+${hiddenNCount} aa)` : 'N-term';
+      const nBadgeW = hiddenNCount > 0 ? 54 : 38;
+      chainBeads.push(
+        `<rect x="${(nTip.x - nBadgeW - 14).toFixed(1)}" y="${(nTip.y - 8).toFixed(1)}" width="${nBadgeW}" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/>`,
+        `<text x="${(nTip.x - nBadgeW / 2 - 14).toFixed(1)}" y="${(nTip.y + 2.6).toFixed(1)}" text-anchor="middle" font-size="6.1" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${nBadgeText}</text>`
+      );
+    }
+
+    // 4. Camada tRNAs + Encaixe Chave-Fechadura (Pontes de H 2/3) + Fatores GTP
+    const trnaParts = [];
+    trnaParts.push(`<g transform="translate(0,${yTop.toFixed(1)})">`);
+    const trnaBaseY = 142;
+
+    const emitCodonHBonds = (cx, codonStr, op) => {
+      if (op <= 0.05 || !codonStr || codonStr.length < 3) return;
+      for (let bi = 0; bi < 3; bi++) {
+        const b = codonStr[bi];
+        const hb = (b === 'G' || b === 'C') ? 3 : 2;
+        const bx = cx + (bi - 1) * RIBO_BASE_PITCH;
+        const dotClr = bi === 2 ? 'var(--enz-lig)' : 'var(--accent)';
+        for (let d = 0; d < hb; d++) {
+          const dx = bx + (d - (hb - 1) / 2) * 3.4;
+          trnaParts.push(`<circle cx="${dx.toFixed(1)}" cy="191" r="${bi === 2 ? 1.55 : 1.35}" fill="${dotClr}" opacity="${op.toFixed(2)}"/>`);
+        }
+      }
+    };
+
+    if (!done && activeSt) {
+      // Sítio E: tRNA descarregado saindo suavemente para cima dentro do limite da 60S (nunca cruza a parede!)
+      if (!idle && exitSt && exitSt.kind !== 'stop' && easeTransloc < 0.85) {
+        const exShift = -14 * Math.max(decodeT * 0.4, easeTransloc);
+        const exLift = 18 * easeTransloc;
+        const exOp = Math.max(0.06, 0.72 * (1 - easeTransloc));
+        trnaParts.push(drawTrnaSvg(SITE_E_X + exShift, trnaBaseY - exLift, '', anticodonFor(exitSt.codon), 'var(--muted)', { opacity: exOp, hit: 'siteE', ariaLabel: `tRNA saindo no Sítio E (${exitSt.aa.abbr})` }));
+      } else if (idle && exitSt && exitSt.kind !== 'stop') {
+        trnaParts.push(drawTrnaSvg(SITE_E_X, trnaBaseY, '', anticodonFor(exitSt.codon), 'var(--muted)', { opacity: 0.42, hit: 'siteE', ariaLabel: `tRNA descarregado no Sítio E (${exitSt.aa.abbr})` }));
+      }
+
+      // Sítio P: em idle no passo 0 aguarda Met-tRNAi; nos demais passos segura o peptidil-tRNA (prevSt) com pontes H!
+      if (isInit && stepIdx === 0) {
+        if (!idle) {
+          const initInY = trnaBaseY - (1 - decodeT) * 26;
+          const initClr = classColorForType(activeSt.aa.type);
+          const initTag = ribo.org === 'prok' ? 'fMet' : 'Met';
+          trnaParts.push(drawTrnaSvg(SITE_P_X, initInY, initTag, anticodonFor(activeSt.codon), initClr, { hit: 'siteP', ariaLabel: `${m.initTrna} no Sítio P` }));
+          if (decodeT > 0.65) emitCodonHBonds(SITE_P_X, activeSt.codon, (decodeT - 0.65) / 0.35);
+        } else {
+          trnaParts.push(`<text x="${SITE_P_X}" y="142" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)" opacity="0.85">Aguardando ${m.initTrna}</text>`);
+        }
+      } else if (prevSt && prevSt.kind !== 'stop') {
+        const pClr = classColorForType(prevSt.aa.type);
+        const pX = SITE_P_X + slideShiftX;
+        trnaParts.push(drawTrnaSvg(pX, trnaBaseY, '', anticodonFor(prevSt.codon), pClr, { hit: 'siteP', ariaLabel: `Peptidil-tRNA no Sítio P (${prevSt.aa.abbr})` }));
+        if (idle || easeTransloc < 0.35) emitCodonHBonds(pX, prevSt.codon, idle ? 1 : (1 - easeTransloc / 0.35));
+      }
+
+      // Sítio A: em idle permanece LIVRE aguardando o tRNA cognato (sincronia 100% com Desafio tRNA!); na animação entra e transloca!
+      if (!isInit) {
+        if (idle) {
+          trnaParts.push(`<text x="${SITE_A_X}" y="142" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="${isStop ? 'var(--base-u)' : 'var(--base-t)'}" opacity="0.88">${isStop ? `Aguardando ${getReleaseFactorFor(activeSt.codon, ribo.org).split(' ')[0]}` : `Livre (${activeSt.codon})`}</text>`);
+        } else {
+          const aX = SITE_A_X + (1 - decodeT) * 44 + slideShiftX;
+          const aY = trnaBaseY - (1 - decodeT) * 24;
+          const aClr = isStop ? 'var(--base-u)' : classColorForType(activeSt.aa.type);
+          const rfShort = ribo.org === 'prok' ? (activeSt.codon === 'UGA' ? 'RF2' : 'RF1') : 'eRF1';
+          const showCargoA = isStop || ptcT < 0.55;
+          trnaParts.push(drawTrnaSvg(
+            aX,
+            aY,
+            showCargoA ? (isStop ? rfShort : activeSt.aa.abbr) : '',
+            isStop ? 'STOP' : anticodonFor(activeSt.codon),
+            aClr,
+            { isStop, hit: isStop ? 'factor' : 'siteA', ariaLabel: isStop ? `Fator de liberação ${rfShort}` : `Aminoacil-tRNA ${activeSt.aa.abbr} no Sítio A` }
+          ));
+          if (!isStop && decodeT > 0.65) {
+            const hbOp = easeTransloc < 0.35
+              ? Math.min(1, (decodeT - 0.65) / 0.35) * (1 - easeTransloc / 0.35)
+              : (easeTransloc > 0.72 ? (easeTransloc - 0.72) / 0.28 : 0);
+            emitCodonHBonds(aX, activeSt.codon, hbOp);
+          }
+
+          const isTranslocPhase = subPhase > 0.68 && !isStop;
+          const factorText = isStop
+            ? getReleaseFactorFor(activeSt.codon, ribo.org)
+            : (isTranslocPhase ? m.efTransloc : m.efDecode);
+          const fx = isTranslocPhase ? (576 - 14 * Math.sin(translocT * Math.PI)) : (578 + (1 - decodeT) * 18);
+          trnaParts.push(
+            `<g class="dogma-svg-hit" data-ribo-hit="factor" tabindex="0" role="button" aria-label="Fator ${factorText}">`,
+            `<rect x="${fx.toFixed(1)}" y="102" width="114" height="22" rx="11" fill="color-mix(in srgb, var(--enz-topo) 18%, var(--surface))" stroke="var(--enz-topo)" stroke-width="1.6"/>`,
+            `<text x="${(fx + 57).toFixed(1)}" y="116" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${factorText}</text>`,
+            `</g>`
+          );
+          if (!isStop && ((subPhase > 0.30 && subPhase < 0.62) || subPhase > 0.80)) {
+            const gdpT = subPhase > 0.80 ? (subPhase - 0.80) / 0.20 : (subPhase - 0.30) / 0.32;
+            const gx = 636 + gdpT * 34;
+            const gy = 136 + gdpT * 20;
+            const gOp = 1 - Math.abs(gdpT - 0.45) * 1.4;
+            if (gOp > 0.08) {
+              trnaParts.push(`<text x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)" opacity="${gOp.toFixed(2)}">GDP + Pi ↗</text>`);
+            }
+          }
+        }
+      }
+    }
+    trnaParts.push(`</g>`);
+
+    // 5. Camada mRNA CONTÍNUA (100% sem lacunas entre códons, recorte SVG limpo, 1 fosfato/nt!)
+    const mrnaParts = [];
+    const mrnaY = 216 + yOff;
+    mrnaParts.push(`<line x1="42" y1="${mrnaY}" x2="716" y2="${mrnaY}" stroke="var(--base-u)" stroke-width="5.2" stroke-linecap="round"/>`);
+    mrnaParts.push(`<text x="32" y="${mrnaY + 4}" text-anchor="end" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">5'</text>`);
+    mrnaParts.push(`<text x="726" y="${mrnaY + 4}" text-anchor="start" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">3'</text>`);
+    mrnaParts.push(`<rect x="44" y="${mrnaY - 10.5}" width="88" height="21" rx="10.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>`);
+    mrnaParts.push(`<text x="88" y="${mrnaY + 2.5}" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${ribo.org === 'euk' ? "m⁷G Cap · Kozak" : "Shine-Dalgarno"}</text>`);
+
+    const slotBaseIdx = isInit ? 1 : activeIdx;
+    mrnaParts.push(`<g clip-path="url(#ribo-mrna-clip)">`);
+    for (let offset = -3; offset <= 3; offset++) {
+      const idx = slotBaseIdx + offset;
+      const st = ribo.steps[idx];
+      if (!st) continue;
+      const sx = SITE_A_X + offset * RIBO_CODON_PITCH + slideShiftX;
+      if (sx + 64 < 120 || sx - 64 > 730) continue;
+      const isCur = idx === activeIdx && !done;
+      mrnaParts.push(`<rect x="${(sx - 44).toFixed(1)}" y="${mrnaY - 22}" width="88" height="28" rx="6" fill="none" stroke="${isCur ? (st.kind === 'stop' ? 'var(--base-u)' : 'var(--accent)') : 'var(--border)'}" stroke-width="${isCur ? 1.8 : 1}" stroke-dasharray="${isCur ? '' : '3 2'}" opacity="${isCur ? '0.92' : '0.55'}"/>`);
+      for (let bi = 0; bi < 3; bi++) {
+        const b = st.codon[bi];
+        const bx = sx + (bi - 1) * RIBO_BASE_PITCH;
+        const bClr = RIBO_BASE_COLORS[b] || 'var(--accent)';
+        mrnaParts.push(`<circle cx="${(bx - RIBO_BASE_PITCH * 0.5).toFixed(1)}" cy="${mrnaY}" r="2.2" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.2"/>`);
+        mrnaParts.push(`<path d="${riboKeyBasePath(bx, mrnaY - 2.2, 16.5, -1, b)}" fill="${bClr}"/>`);
+        mrnaParts.push(`<text x="${bx.toFixed(1)}" y="${mrnaY - 7.8}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">${b}</text>`);
+      }
+    }
+    mrnaParts.push(`</g>`);
+
+    // 6. Camada Subunidade Menor (40S / 30S)
+    const smallY = 232 + yOff + (done ? 10 : 0);
+    const smallParts = [
+      `<g class="dogma-svg-hit" data-ribo-hit="smallSub" tabindex="0" role="button" aria-label="Subunidade Menor ${m.smallSub}" transform="rotate(${ratchetDeg.toFixed(2)} 380 ${smallY + 20})">`,
+      `<path d="M 210 ${smallY} H 550 C 550 ${smallY + 40}, 490 ${smallY + 46}, 380 ${smallY + 46} C 270 ${smallY + 46}, 210 ${smallY + 40}, 210 ${smallY} Z" fill="url(#riboSmallGrad)" stroke="var(--strand-lead)" stroke-width="2"/>`,
+      `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.6" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">Subunidade Menor ${m.smallSub} · Centro Decodificador (5' → 3')</text>`,
+      `</g>`
+    ];
+
+    svgEl.setAttribute('viewBox', `0 0 760 ${ribo.polysome ? 334 : 306}`);
+    layers.polysome.innerHTML = polyParts.join('');
+    layers.large.innerHTML = largeParts.join('');
+    layers.chain.innerHTML = `<g transform="translate(0,${yTop.toFixed(1)})">${chainLines.join('')}${chainBeads.join('')}</g>`;
+    layers.trna.innerHTML = trnaParts.join('');
+    layers.mrna.innerHTML = mrnaParts.join('');
+    layers.small.innerHTML = smallParts.join('');
+  };
+
+  // Micro-jogo interativo "Desafio tRNA": escolher o anticódon cognato (3'→5') para acoplar no Sítio A
+  const renderTrnaGameBar = () => {
+    if (!gameBar || !gameOptsEl) return;
+    if (!ribo.gameMode || ribo.idx >= ribo.steps.length) {
+      gameBar.hidden = true;
+      return;
+    }
+    const st = ribo.steps[ribo.idx];
+    if (!st || st.kind === 'stop') {
+      gameBar.hidden = true;
+      return;
+    }
+    const targetCodon = st.codon;
+    const correctAnti = anticodonFor(targetCodon);
+    const allSenseCodons = Object.keys(CODONS).filter(c => CODONS[c].abbr !== 'STOP' && anticodonFor(c) !== correctAnti);
+    const d1Codon = allSenseCodons[(ribo.idx * 7 + 3) % allSenseCodons.length];
+    const d2Codon = allSenseCodons[(ribo.idx * 13 + 11) % allSenseCodons.length];
+    const choices = [
+      { anti: correctAnti, aa: st.aa.abbr, ok: true },
+      { anti: anticodonFor(d1Codon), aa: CODONS[d1Codon].abbr, ok: false },
+      { anti: anticodonFor(d2Codon), aa: CODONS[d2Codon].abbr, ok: false }
+    ];
+    const rot = (ribo.idx + targetCodon.charCodeAt(0)) % 3;
+    const ordered = choices.slice(rot).concat(choices.slice(0, rot));
+
+    if (gamePromptEl) {
+      gamePromptEl.textContent = ribo.idx === 0
+        ? `Iniciação · Códon 5'-${targetCodon}-3' no Sítio P — escolha o tRNA iniciador cognato (3'→5'):`
+        : `Decodificação · Códon 5'-${targetCodon}-3' no Sítio A — escolha o aminoacil-tRNA cognato (3'→5'):`;
+    }
+    if (gameScoreEl) gameScoreEl.textContent = `Acertos: ${ribo.gameHits} / ${ribo.gameTotal} · Combo ×${ribo.gameStreak}`;
+    if (gameFbEl) gameFbEl.hidden = true;
+    gameOptsEl.textContent = '';
+
+    ordered.forEach((ch) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'beta-btn-secondary ribo-game-opt mono';
+      btn.textContent = `tRNA-${ch.aa} (3'-${ch.anti}-5')`;
+      btn.addEventListener('click', () => {
+        ribo.gameTotal++;
+        if (ch.ok) {
+          ribo.gameHits++;
+          ribo.gameStreak++;
+          btn.classList.add('is-correct');
+          if (gameFbEl) {
+            gameFbEl.textContent = `✓ Pareamento Watson-Crick exato! 5'-${targetCodon}-3' ↔ 3'-${ch.anti}-5' (${ch.aa}) acopla no ribossomo.`;
+            gameFbEl.hidden = false;
+          }
+          gameOptsEl.querySelectorAll('button').forEach(b => { b.disabled = true; });
+          if (gameScoreEl) gameScoreEl.textContent = `Acertos: ${ribo.gameHits} / ${ribo.gameTotal} · Combo ×${ribo.gameStreak}`;
+          executeStep(false);
+        } else {
+          ribo.gameStreak = 0;
+          btn.classList.add('is-wrong');
+          btn.disabled = true;
+          if (gameFbEl) {
+            gameFbEl.textContent = `✗ Rejeitado pelo Centro Decodificador (eEF1A/EF-Tu): 3'-${ch.anti}-5' não pareia com 5'-${targetCodon}-3'. Tente outro tRNA!`;
+            gameFbEl.hidden = false;
+          }
+          if (gameScoreEl) gameScoreEl.textContent = `Acertos: ${ribo.gameHits} / ${ribo.gameTotal} · Combo ×${ribo.gameStreak}`;
+        }
+      });
+      gameOptsEl.appendChild(btn);
+    });
+    gameBar.hidden = false;
+  };
+
+  const syncScrubberAndHud = (currentIdx) => {
+    const m = getModel();
+    const total = ribo.steps.length;
+    if (scrubber) {
+      scrubber.max = String(total);
+      scrubber.value = String(Math.min(total, Math.max(0, currentIdx)));
+    }
+    if (scrubberLabel) scrubberLabel.textContent = `Passo ${Math.min(total, currentIdx)} / ${total}`;
+    if (hudStepEl) hudStepEl.textContent = `Códon: ${Math.min(total, currentIdx)} / ${total}`;
+    const st = ribo.steps[Math.min(Math.max(0, currentIdx), Math.max(0, total - 1))];
+    if (hudWobbleEl) {
+      if (!st || st.kind === 'stop') {
+        hudWobbleEl.textContent = st?.kind === 'stop' ? 'Wobble: STOP (sem tRNA)' : 'Wobble: —';
+      } else {
+        const w = analyzeWobblePair(st.codon, anticodonFor(st.codon));
+        hudWobbleEl.textContent = w.badge;
+        hudWobbleEl.title = w.note;
+      }
+    }
+    if (hudFactorEl) {
+      if (currentIdx === 0) hudFactorEl.textContent = `Iniciação: ${m.initTrna}`;
+      else if (st?.kind === 'stop') hudFactorEl.textContent = `Liberação: ${getReleaseFactorFor(st.codon, ribo.org)}`;
+      else hudFactorEl.textContent = `Alongamento: ${m.efDecode} / ${m.efTransloc}`;
+    }
+  };
+
+  const rebuildChainUpTo = (count) => {
+    if (!chainHost) return;
+    chainHost.textContent = '';
+    ribo.prevAa = null;
+    for (let k = 0; k < count; k++) {
+      const st = ribo.steps[k];
+      if (!st || st.kind === 'stop') continue;
+      const aaClr = classColorForType(st.aa.type);
+      const bead = document.createElement('span');
+      bead.className = 'ribo-chain-aa mono';
+      bead.style.borderColor = aaClr;
+      bead.style.setProperty('--aa-bead', aaClr);
+      bead.title = `${st.aa.name} (${st.codon})`;
+      bead.textContent = st.aa.abbr;
+      chainHost.appendChild(bead);
+      ribo.prevAa = st.aa;
+    }
+  };
+
+  const jumpToStep = (targetIdx, customStatus = '') => {
+    clearTimers();
+    setPlayUI(false);
+    const total = ribo.steps.length;
+    const clamped = Math.max(0, Math.min(total, targetIdx));
+    ribo.idx = clamped;
+    rebuildChainUpTo(clamped);
+    if (backBtn) backBtn.disabled = ribo.idx <= 0;
+
+    const pills = codonsTrack?.querySelectorAll('.ribo-codon-pill') || [];
+    pills.forEach((p, idx) => {
+      p.classList.toggle('is-done', idx < ribo.idx);
+      p.classList.toggle('is-current', idx === ribo.idx);
+      p.classList.toggle('is-next', idx === ribo.idx + 1);
+    });
+
+    const cur = ribo.steps[ribo.idx];
+    const prev = ribo.idx > 0 ? ribo.steps[ribo.idx - 1] : null;
+    const isAtInit = ribo.idx === 0 && cur?.codon === 'AUG';
+    if (siteE) siteE.textContent = ribo.idx > 1 && ribo.steps[ribo.idx - 2]?.aa ? `E · Sai tRNA (${ribo.steps[ribo.idx - 2].aa.abbr})` : 'E · Vazio';
+    if (siteP) siteP.textContent = isAtInit ? `P · ${cur.codon} (iniciação)` : (ribo.prevAa ? `P · ${ribo.prevAa.abbr}-peptidil` : 'P · Vazio');
+    if (siteA) siteA.textContent = isAtInit ? 'A · Livre' : (cur ? `A · ${cur.codon}` : 'A · Vazio');
+
+    syncScrubberAndHud(ribo.idx);
+    renderRibosomeSvg(ribo.idx, 0, { idle: true });
+    renderTrnaGameBar();
+
+    if (statusEl) {
+      const isBasic = document.body?.getAttribute('data-layer') === 'basic';
+      if (customStatus) {
+        statusEl.textContent = customStatus;
+      } else if (ribo.idx === 0) {
+        const m = getModel();
+        statusEl.textContent = isBasic
+          ? 'Ribossomo pronto no início do RNAm! Ele vai ler 3 letras (códon) por vez para montar a proteína. Clique em Reproduzir ou Passo +1.'
+          : `Ribossomo ${m.label} montado no códon de início (${m.startSignal}). Pressione Reproduzir ou Passo +1 (Espaço / →).`;
+      } else if (ribo.idx >= total) {
+        statusEl.textContent = isBasic
+          ? 'Tradução concluída! A cadeia de aminoácidos (proteína) está completa e foi liberada.'
+          : 'Tradução concluída — cadeia polipeptídica liberada e subunidades dissociadas!';
+      } else if (prev) {
+        statusEl.textContent = prev.kind === 'stop'
+          ? `Passo ${ribo.idx}/${total}: códon de parada ${prev.codon} reconhecido — fim da proteína.`
+          : `Passo ${ribo.idx}/${total}: códon ${prev.codon} adicionou ${prev.aa.name} (${prev.aa.abbr}) à cadeia.`;
+      }
+    }
+  };
+
+  const resetStage = () => {
+    clearTimers();
+    setPlayUI(false);
+    closePopover();
+    if (codonsTrack) {
+      codonsTrack.textContent = '';
+      ribo.steps.forEach((st, i) => {
+        const pill = document.createElement('div');
+        pill.className = `ribo-codon-pill mono${st.kind === 'stop' ? ' is-stop' : ''}${i === 0 ? ' is-next' : ''}`;
+        pill.textContent = st.codon;
+        codonsTrack.appendChild(pill);
+      });
+    }
+    jumpToStep(0);
+  };
+
+  const executeStep = (autoContinue = false) => {
+    if (ribo.idx >= ribo.steps.length) {
+      setPlayUI(false);
+      if (statusEl) statusEl.textContent = 'Tradução concluída — complexo ribossomal dissociado.';
+      return;
+    }
+
+    const m = getModel();
+    const stepIndex = ribo.idx;
+    ribo.animStepIdx = stepIndex;
+    const st = ribo.steps[stepIndex];
+    const speed = Number(speedSel?.value || 950);
+    const pills = codonsTrack?.querySelectorAll('.ribo-codon-pill') || [];
+    pills.forEach((p, idx) => {
+      p.classList.remove('is-current', 'is-next');
+      if (idx === stepIndex) p.classList.add('is-current');
+      if (idx === stepIndex + 1) p.classList.add('is-next');
+    });
+    pills[stepIndex]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+    const anti = anticodonFor(st.codon);
+    const aaClr = st.kind === 'stop' ? 'var(--base-u)' : classColorForType(st.aa.type);
+    const isInitP = stepIndex === 0 && st.codon === 'AUG';
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+    if (siteA) siteA.textContent = isInitP ? 'A · Livre (próx. códon)' : `A · ${st.codon}`;
+    if (siteP) siteP.textContent = isInitP ? `P · ${st.codon} (${st.aa.abbr})` : (ribo.prevAa ? `P · ${ribo.prevAa.abbr}` : 'P · Livre');
+    syncScrubberAndHud(stepIndex);
+
+    if (statusEl) {
+      const isBasic = document.body?.getAttribute('data-layer') === 'basic';
+      if (isInitP) {
+        statusEl.textContent = isBasic
+          ? `Início: o primeiro tRNA (${anti}) encaixa no códon AUG trazendo Metionina (MET) para começar a proteína.`
+          : `Iniciação (${m.label}): ${m.initTrna} (${anti}) acopla diretamente ao códon AUG no Sítio P, deixando o Sítio A livre para o 2º códon.`;
+      } else if (st.kind === 'stop') {
+        statusEl.textContent = isBasic
+          ? `Fim da receita! O códon de parada ${st.codon} não chama nenhum aminoácido e libera a proteína pronta.`
+          : `Códon de parada ${st.codon} no Sítio A: ${getReleaseFactorFor(st.codon, ribo.org)} recruta H₂O ao PTC e libera o polipeptídeo.`;
+      } else {
+        const w = analyzeWobblePair(st.codon, anti);
+        statusEl.textContent = isBasic
+          ? `O tRNA (anticódon ${anti}) reconhece o códon ${st.codon} e entrega ${st.aa.name} (${st.aa.abbr}), ligando-o à proteína enquanto o ribossomo avança 1 trinca.`
+          : `${m.efDecode} posiciona tRNA (${anti}) em ${st.codon} (${w.badge}); ribozima ${m.ptcRna} catalisa ligação peptídica para ${st.aa.name} (${st.aa.abbr}) e ${m.efTransloc} transloca 3 nt.`;
+      }
+    }
+
+    const phaseDelay = autoContinue ? speed * 0.45 : 260;
+    const leaveDelay = autoContinue ? speed * 0.78 : 500;
+
+    if (reduceMotion) {
+      renderRibosomeSvg(stepIndex, 0.75);
+    } else {
+      const startT = performance.now();
+      const animDur = Math.max(240, leaveDelay);
+      const tickRibo = (now) => {
+        const frac = Math.min(1, (now - startT) / animDur);
+        renderRibosomeSvg(stepIndex, frac);
+        if (frac < 1) ribo.raf = requestAnimationFrame(tickRibo);
+        else ribo.raf = 0;
+      };
+      ribo.raf = requestAnimationFrame(tickRibo);
+    }
+
+    ribo.timers.push(setTimeout(() => {
+      pills[stepIndex]?.classList.add('is-done');
+      if (st.kind !== 'stop' && chainHost) {
+        const chip = document.createElement('span');
+        chip.className = 'ribo-chain-aa mono is-pop';
+        chip.textContent = st.aa.abbr;
+        chip.title = `${st.aa.name} (${st.codon})`;
+        chip.style.borderColor = aaClr;
+        chip.style.setProperty('--aa-bead', aaClr);
+        chainHost.appendChild(chip);
+        if (siteE && ribo.prevAa) siteE.textContent = `E · Sai tRNA (${ribo.prevAa.abbr})`;
+        ribo.prevAa = st.aa;
+        if (siteP) siteP.textContent = `P · ${st.aa.abbr}-peptidil`;
+      } else if (st.kind === 'stop') {
+        if (siteP) siteP.textContent = 'P · Peptídeo liberado';
+      }
+    }, phaseDelay));
+
+    ribo.timers.push(setTimeout(() => {
+      ribo.idx = stepIndex + 1;
+      ribo.animStepIdx = -1;
+      if (backBtn) backBtn.disabled = ribo.idx <= 0;
+      syncScrubberAndHud(ribo.idx);
+      if (ribo.idx >= ribo.steps.length) renderRibosomeSvg(ribo.idx, 1, { idle: true });
+      else renderRibosomeSvg(ribo.idx, 0, { idle: true });
+      renderTrnaGameBar();
+      if (autoContinue && ribo.playing) {
+        if (ribo.idx >= ribo.steps.length) {
+          setPlayUI(false);
+          if (statusEl) statusEl.textContent = 'Tradução concluída — cadeia polipeptídica liberada!';
+        } else {
+          ribo.timers.push(setTimeout(() => executeStep(true), Math.max(120, speed * 0.22)));
+        }
+      } else if (ribo.idx >= ribo.steps.length && statusEl) {
+        statusEl.textContent = 'Tradução concluída — cadeia polipeptídica liberada!';
+      }
+    }, leaveDelay));
+  };
+
+  const openCheckpoint = () => {
+    if (!cpCard || !cpQEl || !cpOptsEl || !cpFbEl) return;
+    const q = RIBO_CHECKPOINTS[ribo.cpIdx % RIBO_CHECKPOINTS.length];
+    ribo.cpIdx++;
+    cpQEl.textContent = q.question;
+    cpOptsEl.textContent = '';
+    cpFbEl.hidden = true;
+    cpFbEl.textContent = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'beta-btn-secondary';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        cpOptsEl.querySelectorAll('button').forEach((b, bi) => {
+          b.disabled = true;
+          if (bi === q.correct) b.classList.add('is-correct');
+          else if (bi === i) b.classList.add('is-wrong');
+        });
+        cpFbEl.textContent = (i === q.correct ? '✓ Correto! ' : '✗ Revise: ') + q.explain;
+        cpFbEl.hidden = false;
+      });
+      cpOptsEl.appendChild(btn);
+    });
+    cpCard.hidden = false;
+  };
+
+  const openModal = () => {
+    const built = buildStepsFromContext();
+    ribo.steps = built.steps;
+    syncOrgUI();
+    if (frameBadge) frameBadge.textContent = built.label || "Tradução 5'→3'";
+    if (cpCard) cpCard.hidden = true;
+
+    const hasSteps = ribo.steps.length > 0;
+    if (emptyBox) emptyBox.hidden = hasSteps;
+    if (stage) stage.hidden = !hasSteps;
+    if (hasSteps) resetStage();
+    if (!dialog.open) dialog.showModal();
+  };
+
+  openBtn.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); dialog.close(); });
+  dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); });
+  popCloseBtn?.addEventListener('click', closePopover);
+  cpCloseBtn?.addEventListener('click', () => { if (cpCard) cpCard.hidden = true; });
+  challengeBtn?.addEventListener('click', openCheckpoint);
+
+  orgEukBtn?.addEventListener('click', () => {
+    ribo.org = 'euk';
+    syncOrgUI();
+    closePopover();
+    jumpToStep(ribo.idx);
+  });
+  orgProkBtn?.addEventListener('click', () => {
+    ribo.org = 'prok';
+    syncOrgUI();
+    closePopover();
+    jumpToStep(ribo.idx);
+  });
+  polysomeToggle?.addEventListener('change', () => {
+    ribo.polysome = Boolean(polysomeToggle.checked);
+    renderRibosomeSvg(ribo.idx, 0, { idle: true });
+  });
+  gameToggle?.addEventListener('change', () => {
+    ribo.gameMode = Boolean(gameToggle.checked);
+    if (ribo.gameMode) {
+      clearTimers();
+      setPlayUI(false);
+    }
+    renderTrnaGameBar();
+  });
+
+  svgWrap?.addEventListener('click', (e) => {
+    const hit = e.target.closest?.('.dogma-svg-hit[data-ribo-hit]');
+    if (hit) {
+      const cur = ribo.steps[Math.min(ribo.idx, Math.max(0, ribo.steps.length - 1))];
+      openPopover(hit.dataset.riboHit, {
+        isStop: cur?.kind === 'stop',
+        rf: cur?.kind === 'stop' ? getReleaseFactorFor(cur.codon, ribo.org) : ''
+      });
+      return;
+    }
+    if (!e.target.closest?.('#ribo-mol-popover')) closePopover();
+  });
+  svgWrap?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const hit = e.target.closest?.('.dogma-svg-hit[data-ribo-hit]');
+    if (hit) {
+      e.preventDefault();
+      const cur = ribo.steps[Math.min(ribo.idx, Math.max(0, ribo.steps.length - 1))];
+      openPopover(hit.dataset.riboHit, {
+        isStop: cur?.kind === 'stop',
+        rf: cur?.kind === 'stop' ? getReleaseFactorFor(cur.codon, ribo.org) : ''
+      });
+    }
+  });
+
+  scrubber?.addEventListener('input', () => {
+    jumpToStep(Number(scrubber.value || 0));
+  });
+
+  demoBtn?.addEventListener('click', async () => {
+    await onLoadDemo?.();
+    openModal();
+  });
+
+  backBtn?.addEventListener('click', () => {
+    if (ribo.idx <= 0) return;
+    const target = ribo.idx - 1;
+    const prevSt = target > 0 ? ribo.steps[target - 1] : null;
+    const msg = prevSt
+      ? (prevSt.kind === 'stop'
+        ? `Recuado ao passo ${target}/${ribo.steps.length}: códon de parada ${prevSt.codon}.`
+        : `Recuado ao passo ${target}/${ribo.steps.length}: ${prevSt.codon} (${prevSt.aa.name}).`)
+      : '';
+    jumpToStep(target, msg);
+  });
+
+  playBtn?.addEventListener('click', () => {
+    if (ribo.playing) {
+      clearTimers();
+      setPlayUI(false);
+      return;
+    }
+    if (ribo.idx >= ribo.steps.length) resetStage();
+    setPlayUI(true);
+    executeStep(true);
+  });
+
+  const stepBtnClick = () => {
+    // Se um passo ainda estiver no meio do timeout, consolida o estado antes de avançar (evita duplicar AA na cadeia!)
+    if (ribo.timers.length > 0 && ribo.animStepIdx >= 0) {
+      jumpToStep(Math.min(ribo.steps.length, ribo.animStepIdx + 1));
+      ribo.animStepIdx = -1;
+      return;
+    }
+    clearTimers();
+    setPlayUI(false);
+    if (ribo.idx >= ribo.steps.length) resetStage();
+    else executeStep(false);
+  };
+  stepBtn?.addEventListener('click', stepBtnClick);
+
+  resetBtn?.addEventListener('click', resetStage);
+
+  dialog.addEventListener('keydown', (e) => {
+    if (e.target.closest('button, select, input, a, summary, [role="button"]')) return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      playBtn?.click();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepBtn?.click();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (backBtn && !backBtn.disabled) backBtn.click();
+      else resetBtn?.click();
+    }
+  });
+}
