@@ -704,16 +704,26 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej') {
   svg.appendChild(elSvg('text', { x: 15, y: 102, 'text-anchor': 'end', 'font-size': 8.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "3'"));
   svg.appendChild(elSvg('text', { x: 326, y: 102, 'font-size': 8.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "5'"));
 
+  // Pontes de hidrogênio verticais entre sgRNA e fita-alvo (híbrido RNA:DNA)
+  for (let hx = 104; hx <= 236; hx += 12) {
+    svg.appendChild(elSvg('line', {
+      x1: hx, y1: 101, x2: hx, y2: 110,
+      stroke: 'var(--base-a)', 'stroke-width': 1.2, 'stroke-dasharray': '2 2', opacity: 0.75
+    }));
+  }
+
   // sgRNA pareando na fita alvo complementar (20 nt + Seed 8 nt)
   svg.appendChild(elSvg('rect', { x: 96, y: 84, width: 146, height: 17, rx: 4, fill: 'rgba(37,99,235,0.20)', stroke: 'var(--base-a)', 'stroke-width': 1.4 }));
   svg.appendChild(elSvg('text', { x: 169, y: 95.5, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, "sgRNA 5'→3' · Seed (8nt)"));
 
-  // Domínios catalíticos RuvC (topo) e HNH (base) + linha de corte DSB -3 pb
+  // Domínios catalíticos RuvC (pílula abaixo da borda Cas9 e acima da fita superior) e HNH (base) + linha de corte DSB -3 pb
   svg.appendChild(elSvg('line', { x1: 222, y1: 18, x2: 222, y2: 124, stroke: 'var(--danger)', 'stroke-width': 2, 'stroke-dasharray': '3 2' }));
-  svg.appendChild(elSvg('polygon', { points: '216,44 228,44 222,54', fill: 'var(--danger)' }));
-  svg.appendChild(elSvg('text', { x: 230, y: 52, 'font-size': 7.5, 'font-weight': 700, fill: 'var(--danger)' }, 'RuvC'));
-  svg.appendChild(elSvg('polygon', { points: '216,118 228,118 222,108', fill: 'var(--danger)' }));
-  svg.appendChild(elSvg('text', { x: 230, y: 118, 'font-size': 7.5, 'font-weight': 700, fill: 'var(--danger)' }, 'HNH'));
+  svg.appendChild(elSvg('rect', { x: 204, y: 24, width: 36, height: 14, rx: 4, fill: 'var(--surface)', stroke: 'var(--danger)', 'stroke-width': 1 }));
+  svg.appendChild(elSvg('text', { x: 222, y: 34, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, fill: 'var(--danger)' }, 'RuvC'));
+  svg.appendChild(elSvg('polygon', { points: '217,40 227,40 222,48', fill: 'var(--danger)' }));
+  svg.appendChild(elSvg('polygon', { points: '217,121 227,121 222,113', fill: 'var(--danger)' }));
+  svg.appendChild(elSvg('rect', { x: 230, y: 112, width: 30, height: 12, rx: 3, fill: 'var(--surface)', stroke: 'var(--danger)', 'stroke-width': 0.8 }));
+  svg.appendChild(elSvg('text', { x: 245, y: 121, 'text-anchor': 'middle', 'font-size': 7.3, 'font-weight': 700, fill: 'var(--danger)' }, 'HNH'));
 
   // Seta para desfecho
   svg.appendChild(elSvg('line', { x1: 378, y1: 74, x2: 406, y2: 74, stroke: 'var(--accent)', 'stroke-width': 2.2 }));

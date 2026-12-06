@@ -1046,6 +1046,7 @@
                 <label>Modo de cálculo:
                   <select id="hw-input-mode">
                     <option value="p">A partir da frequência p(A)</option>
+                    <option value="counts">A partir das contagens (p̂ MLE)</option>
                     <option value="q2">A partir de afetados (aa / q²)</option>
                   </select>
                 </label>
@@ -1113,7 +1114,7 @@
                   <label>f(aB): <input type="number" id="ld-faB" min="0" max="1" step="0.05" value="0.10" style="width:66px;"></label>
                   <label>f(ab): <input type="number" id="ld-fab-lo" min="0" max="1" step="0.05" value="0.40" style="width:66px;"></label>
                   <label>Recomb. r: <input type="number" id="ld-r" min="0.01" max="0.50" step="0.01" value="0.10" style="width:66px;"></label>
-                  <label>N: <input type="number" id="ld-n" min="20" max="10000" step="50" value="500" style="width:74px;"></label>
+                  <label title="Número de indivíduos diploides (equivalente a 2N haplótipos)">N (dipl.): <input type="number" id="ld-n" min="20" max="10000" step="50" value="500" style="width:74px;"></label>
                 </div>
                 <div id="ld-svg-host" class="atlas-svg-stage" style="margin-top:8px;"></div>
                 <div id="ld-out" class="mendel-summary mono" style="margin-top:6px;"></div>
@@ -1198,21 +1199,21 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Citogenética &amp; Cariótipo (Classificação de Denver)</h2>
-                <span class="badge mono" id="karyo-iscn">46, XY</span>
+                <span class="badge mono" id="karyo-iscn">46,XY</span>
               </div>
               <div class="mendel-controls">
                 <label>Condição Clínica:
                   <select id="karyo-select">
-                    <option value="normal_m">Normal Masculino (46, XY)</option>
-                    <option value="normal_f">Normal Feminino (46, XX)</option>
+                    <option value="normal_m">Normal Masculino (46,XY)</option>
+                    <option value="normal_f">Normal Feminino (46,XX)</option>
                     <option value="down">Síndrome de Down (+21)</option>
                     <option value="edwards">Síndrome de Edwards (+18)</option>
                     <option value="patau">Síndrome de Patau (+13)</option>
-                    <option value="turner">Síndrome de Turner (45, X)</option>
-                    <option value="klinefelter">Síndrome de Klinefelter (47, XXY)</option>
-                    <option value="criduchat">Síndrome de Cri-du-Chat (46, XX, del(5p))</option>
-                    <option value="philadelphia">Cromossomo Filadélfia — LMC (46, XY, t(9;22))</option>
-                    <option value="robertsonian">Translocação Robertsoniana (45, XX, rob(14;21))</option>
+                    <option value="turner">Síndrome de Turner (45,X)</option>
+                    <option value="klinefelter">Síndrome de Klinefelter (47,XXY)</option>
+                    <option value="criduchat">Síndrome de Cri-du-Chat (46,XX,del(5)(p15))</option>
+                    <option value="philadelphia">Cromossomo Filadélfia — LMC (46,XY,t(9;22))</option>
+                    <option value="robertsonian">Translocação Robertsoniana (45,XX,rob(14;21))</option>
                   </select>
                 </label>
               </div>
@@ -1270,12 +1271,13 @@
                 </div>
               </div>
 
-              <!-- Sub-aba 1: Designer de Primers SantaLucia NN + Gel de Agarose Virtual -->
+              <!-- Sub-aba 1: Designer de Primers SantaLucia & Hicks (2004) + Gel Virtual -->
               <div id="research-sub-pcr" class="mendel-subpanel">
-                <p class="muted-text">Desenha primers Forward/Reverse sobre a sequência ativa usando termodinâmica <strong>SantaLucia (1998) Nearest-Neighbor</strong> e simula digestão de restrição / <strong>PCR-RFLP</strong> (ex.: <em>DdeI</em> diferenciando HbA vs. HbS) em gel de agarose UV.</p>
+                <p class="muted-text">Desenha primers Forward/Reverse sobre a sequência ativa usando termodinâmica <strong>SantaLucia &amp; Hicks (2004) Nearest-Neighbor</strong> (com correção <code>[Na⁺]</code> + <code>[Mg²⁺]</code>) e simula digestão de restrição / <strong>PCR-RFLP</strong> (ex.: <em>DdeI</em> diferenciando HbA vs. HbS) em gel UV.</p>
                 <div class="popgen-controls">
                   <label>Tamanho Primer (nt): <input type="number" id="pcr-primer-len" min="12" max="26" value="18" style="width:60px;"></label>
-                  <label>[Na⁺] (mM): <input type="number" id="pcr-na-mm" min="10" max="200" step="10" value="50" style="width:68px;"></label>
+                  <label>[Na⁺] (mM): <input type="number" id="pcr-na-mm" min="10" max="200" step="10" value="50" style="width:64px;"></label>
+                  <label>[Mg²⁺] (mM): <input type="number" id="pcr-mg-mm" min="0" max="5" step="0.5" value="1.5" style="width:58px;"></label>
                   <label>Enzima (Gel):
                     <select id="gel-enzyme-select" aria-label="Enzima de restrição para gel virtual"></select>
                   </label>
@@ -1285,6 +1287,7 @@
                       <option value="circular">Circular (Plasmídeo)</option>
                     </select>
                   </label>
+                  <button type="button" class="beta-btn-secondary" id="pcr-load-hbb294-btn" title="Carregar amplicon diagnóstico clínico de 294 pb do gene HBB (DdeI: HbA 175+119 pb vs HbS 294 pb)">HBB Diagnóstico (294 pb)</button>
                   <button type="button" class="beta-btn-primary" id="pcr-run-btn">Atualizar PCR &amp; Gel</button>
                   <button type="button" class="beta-btn-secondary" id="gel-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                 </div>
@@ -1309,13 +1312,14 @@
                 <div id="sanger-svg-host" class="atlas-svg-stage" style="margin-bottom:14px;"></div>
 
                 <div class="hydropathy-box">
-                  <div class="strand-panel-title" style="margin-bottom:8px;">RT-qPCR QUANTITATIVO — MÉTODO ΔΔCt (LIVAK &amp; SCHMITTGEN · 2⁻ΔΔCt)</div>
+                  <div class="strand-panel-title" style="margin-bottom:8px;">RT-qPCR QUANTITATIVO — LIVAK (2⁻ΔΔCt) &amp; PFAFFL (2001)</div>
                   <div class="popgen-controls">
                     <label>Ct Alvo (Ctrl): <input type="number" id="qpcr-t-ctrl" step="0.1" min="5" max="39" value="24.0" style="width:66px;"></label>
                     <label>Ct Ref (Ctrl): <input type="number" id="qpcr-r-ctrl" step="0.1" min="5" max="39" value="18.5" style="width:66px;"></label>
                     <label>Ct Alvo (Trat): <input type="number" id="qpcr-t-treat" step="0.1" min="5" max="39" value="21.0" style="width:66px;"></label>
                     <label>Ct Ref (Trat): <input type="number" id="qpcr-r-treat" step="0.1" min="5" max="39" value="18.6" style="width:66px;"></label>
-                    <label>Eficiência E (%): <input type="number" id="qpcr-eff" step="1" min="75" max="110" value="100" style="width:64px;"></label>
+                    <label>E Alvo (%): <input type="number" id="qpcr-eff" step="1" min="75" max="125" value="100" style="width:62px;"></label>
+                    <label>E Ref (%): <input type="number" id="qpcr-eff-ref" step="1" min="75" max="125" value="100" style="width:62px;"></label>
                   </div>
                   <div id="qpcr-svg-host" class="atlas-svg-stage" style="margin:8px 0;"></div>
                   <div id="qpcr-out" class="mendel-summary mono"></div>
@@ -1351,6 +1355,12 @@
                     <button type="button" class="beta-btn-mini" id="nsgc-svg-btn"><i class="fas fa-download" aria-hidden="true"></i> SVG</button>
                     <button type="button" class="beta-btn-mini" id="nsgc-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
+                </div>
+                <div class="wb-compare-group" id="nsgc-tool-bar" role="group" aria-label="Ferramenta de toque do heredograma NSGC" style="margin-bottom:8px;">
+                  <span class="muted-text" style="font-size:0.78rem;">Modo de clique/toque:</span>
+                  <button type="button" class="beta-btn-mini active" data-nsgc-tool="status">Estado (●/⊙)</button>
+                  <button type="button" class="beta-btn-mini" data-nsgc-tool="sex">Sexo (□/○)</button>
+                  <button type="button" class="beta-btn-mini" data-nsgc-tool="deceased">Falecido (/)</button>
                 </div>
                 <div id="nsgc-svg-host" class="pedigree-svg-host"></div>
                 <div id="nsgc-infer-out" class="mendel-summary mono"></div>

@@ -677,6 +677,11 @@ body.dark-theme .beta-btn-primary {
   font-size: 0.8rem;
 }
 
+.hw-bar-row > span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .hw-bars {
   display: flex;
   flex-direction: column;
@@ -763,23 +768,10 @@ body.dark-theme .beta-btn-primary {
   white-space: nowrap;
 }
 
-.pheno-bar-track {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-
-.pheno-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.25s ease;
-}
-
 .pheno-bar-val {
   text-align: right;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .punnett-cell.is-dom {
@@ -904,7 +896,8 @@ body.dark-theme .beta-btn-primary {
 
 #hw-drift-chart svg {
   width: 100%;
-  height: 176px;
+  height: auto;
+  max-height: 220px;
   display: block;
 }
 
@@ -1190,7 +1183,7 @@ body.dark-theme .base-g { color: #f87171; }
   flex: 1;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 8px 14px;
+  padding: 8px 18px 8px 14px;
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, 0.34) transparent;
 }
@@ -1233,6 +1226,7 @@ body.dark-theme .base-g { color: #f87171; }
   position: relative;
   min-width: max-content;
   padding-top: 5px;
+  padding-right: 12px;
 }
 
 body:not([data-layer="basic"]) .duplex-grid {
@@ -2347,11 +2341,18 @@ body.dark-theme .ribo-codon-pill.is-current {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 280px;
+  max-height: 38vh;
 }
 
 #ribosome-dialog .ribo-scene-svg {
-  max-height: 238px;
+  max-height: 36vh;
+}
+
+@media (max-width: 900px) {
+  .ribo-scene-svg,
+  #ribosome-dialog .ribo-scene-svg {
+    max-height: 32vh;
+  }
 }
 
 #ribosome-dialog .ribo-chain {

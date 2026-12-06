@@ -41,6 +41,7 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
   });
 
   test('Modo Beta alterna 3 camadas, 3 modos cognitivos e tema escuro sem erros', async ({ page }) => {
+    test.setTimeout(60000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 

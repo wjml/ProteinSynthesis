@@ -1,22 +1,23 @@
 /**
  * assets/js/beta/research_engines.js
- * Motores puros de Pós-Graduação & Pesquisa (Rodada D2 — Perfis PhD Geneticista & PhD Biomédico):
- * 1. Designer de Primers PCR (SantaLucia 1998 Nearest-Neighbor + Hairpin/Dimer check)
- * 2. Gel de Agarose Virtual (Restrição Linear/Circular + PCR-RFLP incl. DdeI p/ HbS)
- * 3. CRISPR Base Editing (CBE C→T / ABE A→G na janela nt 4–8) + Scanner de Off-Targets
+ * Motores puros de Pós-Graduação & Pesquisa:
+ * 1. Designer de Primers PCR (SantaLucia & Hicks 2004 Nearest-Neighbor + [Mg²⁺] + Hairpin/Dimer check)
+ * 2. Gel de Agarose/PAGE Virtual (Restrição Linear/Circular + PCR-RFLP incl. DdeI 294 pb p/ HbS)
+ * 3. CRISPR Base Editing (CBE C→T / ABE A→G na janela nt 4–8) + Scanner de Off-Targets (Cas9 & Cas12a)
  * 4. Mapeamento de 3 Pontos a partir das 8 Classes Fenotípicas Brutas + LOD Score
- * 5. Efeito Bulmer (desequilíbrio de ligação sob seleção direcional)
+ * 5. Efeito Bulmer (fator k exato sob seleção truncada normal)
  * 6. Classificador Clínico ACMG/AMP 2015 (Richards et al., 2015)
- * 7. RT-qPCR (ΔΔCt, eficiência E e curvas sigmoidais) + Sanger (heterozigoto pico duplo)
- * 8. Inferência de Compatibilidade NSGC para Heredogramas Editáveis
+ * 7. RT-qPCR (Livak ΔΔCt & Pfaffl 2001 c/ eficiências independentes + validação MIQE) + Sanger
+ * 8. Inferência de Compatibilidade NSGC para Heredogramas Editáveis (AD/AR/XR/XD/MT)
+ * 9. Pairwise Needleman-Wunsch, Citogenética Molecular e Desequilíbrio de Ligação (2N haplótipos)
  */
 
 import { reverseComplementDna } from '../shared/bioinformatics.js';
 
 /* ═══════════════════════════════════════════════════════════════
- * 1. DESIGNER DE PRIMERS PCR — SANTALUCIA (1998) NEAREST-NEIGHBOR
+ * 1. DESIGNER DE PRIMERS PCR — SANTALUCIA & HICKS (2004) + [Mg²⁺]
  * ═══════════════════════════════════════════════════════════════ */
-// Parâmetros unificados de SantaLucia (PNAS 1998): [ΔH° (kcal/mol), ΔS° (cal/mol·K)]
+// Parâmetros unificados de SantaLucia & Hicks (Annu. Rev. Biophys. 2004): [ΔH° (kcal/mol), ΔS° (cal/mol·K)]
 const NN_PARAMS = {
   AA: [-7.9, -22.2], TT: [-7.9, -22.2],
   AT: [-7.2, -20.4], TA: [-7.2, -21.3],
@@ -28,15 +29,16 @@ const NN_PARAMS = {
   GG: [-8.0, -19.9], CC: [-8.0, -19.9]
 };
 
-export function computeSantaLuciaTm(rawSeq = '', { naMm = 50, primerNm = 250 } = {}) {
+export function computeSantaLuciaTm(rawSeq = '', { naMm = 50, mgMm = 1.5, primerNm = 250, oligoNm } = {}) {
   const seq = String(rawSeq || '').toUpperCase().replace(/[^ATCG]/g, '');
-  if (seq.length < 4) return { seq, len: seq.length, gcPct: 0, tm: 0, dH: 0, dS: 0, gcClamp: false, selfDimerRisk: false };
+  const mgVal = Math.max(0, Number(mgMm) || 0);
+  if (seq.length < 4) return { seq, len: seq.length, gcPct: 0, tm: 0, dH: 0, dS: 0, mgMm: mgVal, gcClamp: false, gc3Run: false, selfDimerRisk: false };
 
-  let dH = 0.2;  // iniciação com G/C ou A/T (simplificado unificado)
+  // SantaLucia & Hicks (2004): iniciação (+0.2 / -5.7) + penalidade por extremidade A/T (+2.2 / +6.9 por ponta A/T)
+  let dH = 0.2;
   let dS = -5.7;
-  // Penalidade de extremidade A/T terminal (SantaLucia 1998)
-  if (seq[0] === 'A' || seq[0] === 'T') { dH += 2.3; dS += 4.1; }
-  if (seq[seq.length - 1] === 'A' || seq[seq.length - 1] === 'T') { dH += 2.3; dS += 4.1; }
+  if (seq[0] === 'A' || seq[0] === 'T') { dH += 2.2; dS += 6.9; }
+  if (seq[seq.length - 1] === 'A' || seq[seq.length - 1] === 'T') { dH += 2.2; dS += 6.9; }
 
   for (let i = 0; i < seq.length - 1; i++) {
     const dinuc = seq.slice(i, i + 2);
@@ -45,14 +47,21 @@ export function computeSantaLuciaTm(rawSeq = '', { naMm = 50, primerNm = 250 } =
   }
 
   const R = 1.987; // cal/(mol·K)
-  const ct = Math.max(1e-9, primerNm * 1e-9);
-  const naM = Math.max(0.001, naMm / 1000);
-  // Correção de sal Owczarzy/SantaLucia: + 16.6 * log10([Na+])
-  const tmRaw = (dH * 1000) / (dS + R * Math.log(ct / 4)) - 273.15 + 16.6 * Math.log10(naM);
+  const concNm = Number(oligoNm ?? primerNm) || 250;
+  const ct = Math.max(1e-9, concNm * 1e-9);
+  const naM = Math.max(0.005, (Number(naMm) || 50) / 1000);
+  const mgM = mgVal / 1000;
+  // Equivalente monovalente (von Ahsen / SantaLucia 2004): [Na+]_eq = [Na+] + 3.3 * sqrt([Mg2+])
+  const monovalentEq = mgM > 0 ? naM + 3.3 * Math.sqrt(mgM) : naM;
+  const dSSalt = dS + 0.368 * (seq.length - 1) * Math.log(monovalentEq);
+  const tmRaw = (dH * 1000) / (dSSalt + R * Math.log(ct / 4)) - 273.15;
+
   const gcCount = (seq.match(/[GC]/g) || []).length;
   const gcPct = Number(((gcCount / seq.length) * 100).toFixed(1));
-  const last2 = seq.slice(-2);
-  const gcClamp = /[GC]/.test(seq[seq.length - 1]) && (last2.match(/[GC]/g) || []).length <= 2;
+  const tail5 = seq.slice(-5);
+  const gc5 = (tail5.match(/[GC]/g) || []).length;
+  const gcClamp = /[GC]$/.test(seq) && gc5 >= 1 && gc5 <= 3;
+  const gc3Run = /[GC]{4,}$/.test(seq);
 
   // Checagem rápida de auto-complementaridade 3' (4 nt terminais presentes no reverso complementar)
   const tail4 = seq.slice(-4);
@@ -65,24 +74,34 @@ export function computeSantaLuciaTm(rawSeq = '', { naMm = 50, primerNm = 250 } =
     gcPct,
     tm: Number(Math.max(0, tmRaw).toFixed(1)),
     dH: Number(dH.toFixed(1)),
-    dS: Number(dS.toFixed(1)),
+    dS: Number(dSSalt.toFixed(1)),
+    mgMm: mgVal,
     gcClamp,
+    gc3Run,
     selfDimerRisk
   };
 }
 
-export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, primerNm = 250 } = {}) {
+export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mgMm = 1.5, primerNm = 250 } = {}) {
   const clean = String(codingDna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
-  if (clean.length < 18) {
-    return { valid: false, reason: 'Sequência codificante precisa ter pelo menos 18 nt para desenhar um par de primers (use HBB 57 nt ou maior).' };
+  if (clean.length < 28) {
+    return { valid: false, reason: 'Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou "HBB Diagnóstico (294 pb)").' };
   }
   const len = Math.max(12, Math.min(26, Math.min(targetLen, Math.floor(clean.length / 2))));
   const fwdSeq = clean.slice(0, len);
   const revSeq = reverseComplementDna(clean.slice(-len));
-  const fwd = computeSantaLuciaTm(fwdSeq, { naMm, primerNm });
-  const rev = computeSantaLuciaTm(revSeq, { naMm, primerNm });
+  const fwd = computeSantaLuciaTm(fwdSeq, { naMm, mgMm, primerNm });
+  const rev = computeSantaLuciaTm(revSeq, { naMm, mgMm, primerNm });
   const deltaTm = Number(Math.abs(fwd.tm - rev.tm).toFixed(1));
   const taOpt = Number((Math.min(fwd.tm, rev.tm) - 3).toFixed(1));
+
+  const warnings = [];
+  if (clean.length < 2 * len) warnings.push(`sequência curta (${clean.length} pb < ${2 * len} pb: primers sobrepostos — use amplicon ≥150 pb)`);
+  if (len < 16) warnings.push('primer curto (<16 nt): baixa especificidade');
+  if (fwd.tm < 50 || rev.tm < 50) warnings.push('Tm < 50 °C (baixa estringência)');
+  if (deltaTm > 3) warnings.push(`ΔTm elevado (${deltaTm} °C)`);
+  if (fwd.gc3Run || rev.gc3Run) warnings.push('corrida 3\' ≥4 G/C');
+  if (fwd.selfDimerRisk || rev.selfDimerRisk) warnings.push('risco de auto-dímero 3\'');
 
   return {
     valid: true,
@@ -91,11 +110,31 @@ export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, pr
     rev,
     deltaTm,
     taOpt,
-    qualityNote: deltaTm <= 3 && !fwd.selfDimerRisk && !rev.selfDimerRisk
-      ? 'Par balanceado (ΔTm ≤ 3 °C, baixo risco de dímero 3\')'
-      : `Atenção: ${deltaTm > 3 ? `ΔTm elevado (${deltaTm} °C)` : ''}${deltaTm > 3 && (fwd.selfDimerRisk || rev.selfDimerRisk) ? ' · ' : ''}${(fwd.selfDimerRisk || rev.selfDimerRisk) ? 'risco de auto-dímero 3\'' : ''}`
+    qualityNote: warnings.length
+      ? `⚠ Atenção: ${warnings.join(' · ')}`
+      : 'Par balanceado (ΔTm ≤ 3 °C, Tm ≥ 50 °C, baixo risco de dímero 3\')'
   };
 }
+
+// Amplicon diagnóstico realista HBB (294 pb) para PCR-RFLP com DdeI: HbA cliva em 175 + 119 pb; HbS permanece 294 pb intacto.
+const HBB_UPSTREAM_159 =
+  'GTTGGTATCAAGGTTACAAGACAGGTTTAAGGAGACCAATAGAAACTGGGCATGTGGAGACAGAGAAGACTCTTGGGTTTCTGATAGGCACTGACTCTCTTTGCCTATTGGTCTATTTTCCCACCCTTGGGCAGGCTGCTGGTGGTCTACCCTTGGAC';
+const HBB_EXON_WT_135 =
+  'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGCTGCTGGTGGTCTACCCTTGGACCCAGAGGTTCTTTGAGTCCT';
+const HBB_EXON_MUT_135 =
+  'ATGGTGCACCTGACTCCTGTGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGCTGCTGGTGGTCTACCCTTGGACCCAGAGGTTCTTTGAGTCCT';
+
+export const HBB_DIAGNOSTIC_RFLP = {
+  label: 'HBB Diagnóstico PCR-RFLP (294 pb · DdeI)',
+  wt: HBB_UPSTREAM_159 + HBB_EXON_WT_135,
+  mut: HBB_UPSTREAM_159 + HBB_EXON_MUT_135
+};
+
+// Loci parálogos humanos da família beta-globina para análise comparativa de off-targets CRISPR
+export const HBB_PARALOG_LOCI = [
+  { label: 'HBD (δ-globina · parálogo)', seq: 'ATGGTGCATCTGACTCCTGAGGAGAAGACTGCTGTCAATGCCCTGTGGGGCAAAGTGAACGTG' },
+  { label: 'HBG1 (γ-globina · parálogo)', seq: 'ATGGGTCATTTCACAGAGGAGGACAAGGCTACTATCACAAGCCTGTGGGGCAAGGTGAATGTG' }
+];
 
 /* ═══════════════════════════════════════════════════════════════
  * 2. GEL DE AGAROSE VIRTUAL (LINEAR / CIRCULAR + PCR-RFLP DdeI)
@@ -148,6 +187,14 @@ export function simulateVirtualDigest(codingDna = '', enzymeName = 'DdeI (HbS RF
 export function simulateBaseEditing(codingDna = '', target = null, editor = 'CBE') {
   const seq = String(codingDna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
   if (!seq || !target) return { edited: seq, edits: [], summary: 'Selecione um alvo CRISPR primeiro.' };
+  if (target.nuclease === 'cas12a' || /^TTT[ACG]/i.test(String(target.pam || ''))) {
+    return {
+      editor,
+      edited: seq,
+      edits: [],
+      summary: 'Base Editing padrão (BE4/ABE8e) opera na janela nt 4–8 de SpCas9 (PAM NGG); para LbCas12a (PAM TTTV) utilize editores dCas12a dedicados (janela nt 8–13).'
+    };
+  }
 
   const isRev = target.strand === '-';
   const protoStart = Math.max(0, target.index);
@@ -176,47 +223,98 @@ export function simulateBaseEditing(codingDna = '', target = null, editor = 'CBE
   return { edited: arr.join(''), edits, summary };
 }
 
-export function scanCrisprOffTargets(codingDna = '', gRna = '', maxMismatches = 4) {
-  const seq = String(codingDna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+export function scanCrisprOffTargets(dnaOrLoci = '', gRna = '', maxMismatches = 4, { nuclease = 'cas9' } = {}) {
   const guide = String(gRna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
-  if (seq.length < 23 || guide.length !== 20) return [];
+  if (guide.length !== 20) return [];
 
+  const loci = Array.isArray(dnaOrLoci)
+    ? dnaOrLoci.map((entry, idx) => ({
+        label: entry?.label || `Locus ${idx + 1}`,
+        seq: String(entry?.seq || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '')
+      }))
+    : [{
+        label: 'Locus ativo',
+        seq: String(dnaOrLoci || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '')
+      }];
+
+  const isCas12a = nuclease === 'cas12a';
   const hits = [];
-  const evalStrand = (strandSeq, strand) => {
-    for (let i = 0; i <= strandSeq.length - 23; i++) {
-      const pam = strandSeq.slice(i + 20, i + 23);
-      if (!/^[ATCG](GG|AG)$/.test(pam)) continue;
-      const cand = strandSeq.slice(i, i + 20);
-      let mm = 0;
-      let seedMm = 0;
-      const mmPositions = [];
-      for (let k = 0; k < 20; k++) {
-        if (cand[k] !== guide[k]) {
-          mm++;
-          mmPositions.push(k + 1);
-          if (k >= 12) seedMm++; // 8 nt proximais ao PAM
+
+  for (const locus of loci) {
+    const seq = locus.seq;
+    if (seq.length < (isCas12a ? 24 : 23)) continue;
+
+    const evalStrand = (strandSeq, strand) => {
+      if (isCas12a) {
+        // LbCas12a: PAM 5'-TTTV-3' (4 nt) a montante de 20 nt de protospacer; Seed = primeiros 8 nt proximais ao PAM
+        for (let i = 0; i <= strandSeq.length - 24; i++) {
+          const pam = strandSeq.slice(i, i + 4);
+          if (!/^TTT[ACG]$/.test(pam)) continue;
+          const cand = strandSeq.slice(i + 4, i + 24);
+          let mm = 0;
+          let seedMm = 0;
+          const mmPositions = [];
+          for (let k = 0; k < 20; k++) {
+            if (cand[k] !== guide[k]) {
+              mm++;
+              mmPositions.push(k + 1);
+              if (k < 8) seedMm++;
+            }
+          }
+          if (mm >= 1 && mm <= maxMismatches) {
+            let risk = Math.pow(0.55, mm - seedMm) * Math.pow(0.25, seedMm);
+            risk = Number((Math.min(1, risk) * 100).toFixed(1));
+            hits.push({
+              locus: locus.label,
+              strand,
+              pos1: strand === '+' ? i + 5 : seq.length - (i + 23),
+              seq: cand,
+              pam,
+              mismatches: mm,
+              seedMismatches: seedMm,
+              mmPositions,
+              riskPct: risk
+            });
+          }
+        }
+      } else {
+        for (let i = 0; i <= strandSeq.length - 23; i++) {
+          const pam = strandSeq.slice(i + 20, i + 23);
+          if (!/^[ATCG](GG|AG)$/.test(pam)) continue;
+          const cand = strandSeq.slice(i, i + 20);
+          let mm = 0;
+          let seedMm = 0;
+          const mmPositions = [];
+          for (let k = 0; k < 20; k++) {
+            if (cand[k] !== guide[k]) {
+              mm++;
+              mmPositions.push(k + 1);
+              if (k >= 12) seedMm++; // 8 nt proximais ao PAM
+            }
+          }
+          if (mm >= 1 && mm <= maxMismatches) {
+            // Score heurístico inspirado em CFD (Doench 2016): penaliza mais mismatches na Seed e PAM NAG
+            let risk = Math.pow(0.55, mm - seedMm) * Math.pow(0.25, seedMm) * (pam.endsWith('GG') ? 1 : 0.25);
+            risk = Number((Math.min(1, risk) * 100).toFixed(1));
+            hits.push({
+              locus: locus.label,
+              strand,
+              pos1: strand === '+' ? i + 1 : seq.length - (i + 22),
+              seq: cand,
+              pam,
+              mismatches: mm,
+              seedMismatches: seedMm,
+              mmPositions,
+              riskPct: risk
+            });
+          }
         }
       }
-      if (mm >= 1 && mm <= maxMismatches) {
-        // Score heurístico inspirado em CFD (Doench 2016): penaliza mais mismatches na Seed e PAM NAG
-        let risk = Math.pow(0.55, mm - seedMm) * Math.pow(0.25, seedMm) * (pam.endsWith('GG') ? 1 : 0.25);
-        risk = Number((Math.min(1, risk) * 100).toFixed(1));
-        hits.push({
-          strand,
-          pos1: strand === '+' ? i + 1 : seq.length - (i + 22),
-          seq: cand,
-          pam,
-          mismatches: mm,
-          seedMismatches: seedMm,
-          mmPositions,
-          riskPct: risk
-        });
-      }
-    }
-  };
+    };
 
-  evalStrand(seq, '+');
-  evalStrand(reverseComplementDna(seq), '-');
+    evalStrand(seq, '+');
+    evalStrand(reverseComplementDna(seq), '-');
+  }
   return hits.sort((a, b) => b.riskPct - a.riskPct).slice(0, 8);
 }
 
@@ -311,10 +409,40 @@ export function analyzeThreePointEightClasses(counts = {}) {
 /* ═══════════════════════════════════════════════════════════════
  * 5. EFEITO BULMER (MELHORAMENTO GENÉTICO QUANTITATIVO)
  * ═══════════════════════════════════════════════════════════════ */
+function normPdf(x) {
+  return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+}
+
+// Aproximação rápida de CDF normal padrão (Abramowitz & Stegun 7.1.26, erro < 1.5e-7)
+function normCdf(x) {
+  const sign = x < 0 ? -1 : 1;
+  const z = Math.abs(x) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * z);
+  const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+  const erf = 1 - poly * Math.exp(-z * z);
+  return 0.5 * (1 + sign * erf);
+}
+
+// Resolve o ponto de truncamento normal x tal que i = φ(x) / (1 - Φ(x)) e devolve fator exato de Bulmer (1971) k = i(i - x)
+function computeExactBulmerParams(intensityI) {
+  let lo = -3.0;
+  let hi = 3.5;
+  for (let iter = 0; iter < 28; iter++) {
+    const mid = 0.5 * (lo + hi);
+    const pTail = Math.max(1e-9, 1 - normCdf(mid));
+    const iMid = normPdf(mid) / pTail;
+    if (iMid < intensityI) lo = mid;
+    else hi = mid;
+  }
+  const x = 0.5 * (lo + hi);
+  const pSel = Math.max(1e-6, 1 - normCdf(x));
+  const k = Math.max(0.05, Math.min(0.99, intensityI * (intensityI - x)));
+  return { x, pSel, k };
+}
+
 export function simulateBulmerEffect({ vA = 40, vD = 15, vE = 45, intensityI = 1.4, generations = 10 } = {}) {
-  // Fator de redução de variância sob seleção truncada: k ≈ i * (i - x); para p selecionada ~20% (i=1.4), k ≈ 0.78
   const iVal = Math.max(0.1, Math.min(2.8, Number(intensityI) || 1.4));
-  const k = Math.min(0.92, Math.max(0.25, 0.52 + 0.19 * iVal));
+  const { x, pSel, k } = computeExactBulmerParams(iVal);
   const vA0 = Math.max(0.1, Number(vA) || 40);
   const vNonA = Math.max(0, Number(vD) || 0) + Math.max(0.1, Number(vE) || 45);
   const h2Init = vA0 / (vA0 + vNonA);
@@ -346,7 +474,9 @@ export function simulateBulmerEffect({ vA = 40, vD = 15, vE = 45, intensityI = 1
   const last = series[series.length - 1];
   const pctReduction = Number((((vA0 - last.vA) / vA0) * 100).toFixed(1));
   return {
-    k: Number(k.toFixed(2)),
+    k: Number(k.toFixed(3)),
+    xTrunc: Number(x.toFixed(2)),
+    pSelectedPct: Number((pSel * 100).toFixed(1)),
     h2Init: Number(h2Init.toFixed(3)),
     h2Final: last.h2,
     vAFinal: last.vA,
@@ -371,13 +501,21 @@ export const ACMG_CRITERIA = [
   { code: 'PM3', group: 'PM', label: 'Detectada em trans com variante patogênica (doença AR)' },
   { code: 'PM4', group: 'PM', label: 'Alteração de comprimento in-frame (ex.: ΔF508) em região não-repetitiva' },
   { code: 'PM5', group: 'PM', label: 'Nova troca missense no mesmo resíduo de outra variante patogênica' },
+  { code: 'PM6', group: 'PM', label: 'De novo presumida sem confirmação de paternidade/maternidade' },
   { code: 'PP1', group: 'PP', label: 'Cossegregação com a doença em múltiplos familiares afetados' },
+  { code: 'PP2', group: 'PP', label: 'Missense em gene com baixa taxa de variação benigna' },
   { code: 'PP3', group: 'PP', label: 'Múltiplas linhas computacionais (REVEL/AlphaMissense/SpliceAI) deletérias' },
   { code: 'PP4', group: 'PP', label: 'Fenótipo do paciente altamente específico para o gene' },
   { code: 'BA1', group: 'BA', label: 'Frequência alélica > 5% em gnomAD (stand-alone benigna)' },
   { code: 'BS1', group: 'BS', label: 'Frequência alélica maior que o esperado para a prevalência da doença' },
+  { code: 'BS2', group: 'BS', label: 'Observada em adulto saudável para doença de penetrância completa' },
   { code: 'BS3', group: 'BS', label: 'Estudo funcional bem estabelecido sem efeito deletério' },
+  { code: 'BS4', group: 'BS', label: 'Falta de cossegregação em membros afetados da família' },
+  { code: 'BP1', group: 'BP', label: 'Missense em gene onde apenas variantes truncantes causam doença' },
+  { code: 'BP2', group: 'BP', label: 'Observada em trans com variante patogênica em AD ou em cis' },
+  { code: 'BP3', group: 'BP', label: 'Indel in-frame em região repetitiva sem função conhecida' },
   { code: 'BP4', group: 'BP', label: 'Predição in silico concorda com efeito benigno / neutro' },
+  { code: 'BP5', group: 'BP', label: 'Encontrada em caso com outra causa molecular definitiva' },
   { code: 'BP7', group: 'BP', label: 'Variante sinônima sem impacto predito em splicing' }
 ];
 
@@ -411,16 +549,20 @@ export function classifyAcmg2015(selectedCodes = []) {
 
   const hasPathEv = pvs + ps + pm + pp > 0;
   const hasBenEv = ba + bs + bp > 0;
+  const hasStrongConflict =
+    ((isPathogenic || isLikelyPathogenic) && (isBenign || isLikelyBenign)) ||
+    (hasPathEv && (ba >= 1 || bs >= 1)) ||
+    (hasBenEv && (pvs >= 1 || ps >= 1));
 
   let tier = 'VUS';
   let label = 'Variante de Significado Incerto (VUS)';
   let tone = 'warn';
   let rule = 'Critérios insuficientes ou conflitantes para classificação definitiva.';
 
-  if ((isPathogenic || isLikelyPathogenic) && (isBenign || isLikelyBenign)) {
+  if (hasStrongConflict) {
     tier = 'VUS';
     label = 'VUS (Evidências Conflitantes)';
-    rule = 'Há evidências fortes de patogenicidade e benignidade simultaneamente — requer revisão clínica.';
+    rule = 'Evidências patogênicas e benignas fortes conflitantes → classificar como VUS e revisar critérios (Richards et al., 2015).';
   } else if (isPathogenic) {
     tier = 'P';
     label = 'Patogênica (Classe 5)';
@@ -449,55 +591,89 @@ export function classifyAcmg2015(selectedCodes = []) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * 7. RT-qPCR (MÉTODO ΔΔCt DE LIVAK & SCHMITTGEN + EFICIÊNCIA E)
+ * 7. RT-qPCR (LIVAK ΔΔCt & PFAFFL 2001 c/ EFICIÊNCIAS INDEPENDENTES)
  * ═══════════════════════════════════════════════════════════════ */
 export function computeQpcrDdct({
   ctTargetCtrl = 24.0,
   ctRefCtrl = 18.5,
   ctTargetTreat = 21.0,
   ctRefTreat = 18.6,
-  efficiencyPct = 100
+  efficiencyPct = 100,
+  effTargetPct,
+  effRefPct
 } = {}) {
-  const eff = Math.max(70, Math.min(115, Number(efficiencyPct) || 100));
-  const base = 1 + eff / 100; // 2.00 para E = 100%
+  const effT = Math.max(70, Math.min(125, Number(effTargetPct ?? efficiencyPct) || 100));
+  const effR = Math.max(70, Math.min(125, Number(effRefPct ?? efficiencyPct) || 100));
+  const eT = 1 + effT / 100; // 2.00 para E = 100%
+  const eR = 1 + effR / 100;
   const dCtCtrl = Number((ctTargetCtrl - ctRefCtrl).toFixed(2));
   const dCtTreat = Number((ctTargetTreat - ctRefTreat).toFixed(2));
   const ddCt = Number((dCtTreat - dCtCtrl).toFixed(2));
-  const foldChange = Number(Math.pow(base, -ddCt).toFixed(2));
-  const log2Fc = Number((Math.log2(Math.max(1e-6, foldChange))).toFixed(2));
+  const dCtTarget = ctTargetCtrl - ctTargetTreat;
+  const dCtRef = ctRefCtrl - ctRefTreat;
+  const rawRatio = Math.pow(eT, dCtTarget) / Math.pow(eR, dCtRef);
+  const foldChange = Number(rawRatio.toFixed(2));
+  const log2Fc = Number((Math.log2(Math.max(1e-6, rawRatio))).toFixed(2));
+  const miqeOk = effT >= 90 && effT <= 110 && effR >= 90 && effR <= 110;
+  const miqeNote = miqeOk
+    ? 'MIQE (90–110% ✓)'
+    : `⚠ Alerta MIQE: eficiência fora da faixa 90–110% (Alvo=${effT}%, Ref=${effR}%)`;
   const direction = foldChange > 1.2
     ? `Superexpressão (${foldChange}× · +${log2Fc} log₂FC)`
     : (foldChange < 0.83
       ? `Repressão / Knockdown (${foldChange}× · ${log2Fc} log₂FC)`
       : `Expressão Basal Estável (${foldChange}×)`);
-  return { dCtCtrl, dCtTreat, ddCt, foldChange, log2Fc, eff, direction };
+  return {
+    dCtCtrl,
+    dCtTreat,
+    ddCt,
+    foldChange,
+    log2Fc,
+    eff: effT,
+    effTarget: effT,
+    effRef: effR,
+    method: Math.abs(effT - effR) < 1e-6 ? 'Livak (2⁻ΔΔCt)' : 'Pfaffl (2001)',
+    miqeOk,
+    miqeNote,
+    direction
+  };
 }
 
 /* ═══════════════════════════════════════════════════════════════
  * 8. INFERÊNCIA DE PADRÕES COMPATÍVEIS NO CONSTRUTOR NSGC
  * ═══════════════════════════════════════════════════════════════ */
 export function inferCustomPedigreePatterns(members = []) {
-  // members: [{ id, gen, sex: 'M'|'F', status: 'normal'|'affected'|'carrier', parents: [fatherId, motherId] }]
+  // members: [{ id, gen, sex: 'M'|'F', status: 'normal'|'affected'|'carrier', parents: [p1Id, p2Id] }]
   const byId = new Map(members.map(m => [m.id, m]));
   const affected = members.filter(m => m.status === 'affected');
   if (!affected.length) return ['Nenhum indivíduo afetado selecionado — clique nos símbolos para marcar afetados/portadores.'];
 
   const compat = [];
   let hasUnaffectedParentsOfAffected = false;
+  let hasTwoAffectedParentsWithUnaffectedKid = false;
   let hasMaleToMale = false;
   let hasFatherAffectedToAllDaughters = true;
   let hasFatherAffectedWithKids = false;
   let hasMotherAffectedWithUnaffectedKid = false;
+  let hasMotherAffectedWithUnaffectedSon = false;
+  let hasAffectedDaughterWithUnaffectedFather = false;
   let hasFatherAffectedWithAffectedKid = false;
 
   for (const m of members) {
     if (!m.parents || m.parents.length < 2) continue;
-    const dad = byId.get(m.parents[0]);
-    const mom = byId.get(m.parents[1]);
-    if (!dad || !mom) continue;
+    const pA = byId.get(m.parents[0]);
+    const pB = byId.get(m.parents[1]);
+    if (!pA || !pB) continue;
+
+    // Resolve pai e mãe dinamicamente por sexo (mesmo que usuário tenha invertido os sexos na árvore!)
+    const dad = pA.sex === 'M' && pB.sex !== 'M' ? pA : (pB.sex === 'M' && pA.sex !== 'M' ? pB : pA);
+    const mom = dad === pA ? pB : pA;
 
     if (m.status === 'affected' && dad.status !== 'affected' && mom.status !== 'affected') {
       hasUnaffectedParentsOfAffected = true;
+    }
+    if (dad.status === 'affected' && mom.status === 'affected' && m.status !== 'affected') {
+      hasTwoAffectedParentsWithUnaffectedKid = true;
     }
     if (dad.status === 'affected') {
       hasFatherAffectedWithKids = true;
@@ -507,15 +683,23 @@ export function inferCustomPedigreePatterns(members = []) {
     }
     if (mom.status === 'affected' && m.status !== 'affected') {
       hasMotherAffectedWithUnaffectedKid = true;
+      if (m.sex === 'M') hasMotherAffectedWithUnaffectedSon = true;
+    }
+    if (m.sex === 'F' && m.status === 'affected' && dad.status !== 'affected') {
+      hasAffectedDaughterWithUnaffectedFather = true;
     }
   }
 
   // AD: normalmente não pula geração (salvo penetrância incompleta)
   if (!hasUnaffectedParentsOfAffected) compat.push('Autossômica Dominante (AD)');
-  // AR: compatível sempre que não houver restrição contrária forte (especialmente se pula geração)
-  compat.push(hasUnaffectedParentsOfAffected ? 'Autossômica Recessiva (AR · fortemente sugerida)' : 'Autossômica Recessiva (AR · possível c/ casamentos de portadores)');
-  // XR: exclui transmissão pai → filho homem
-  if (!hasMaleToMale) compat.push('Ligada ao X Recessiva (XR)');
+  // AR: excluída se dois pais afetados (aa × aa) tiverem filho não afetado
+  if (!hasTwoAffectedParentsWithUnaffectedKid) {
+    compat.push(hasUnaffectedParentsOfAffected ? 'Autossômica Recessiva (AR · fortemente sugerida)' : 'Autossômica Recessiva (AR · possível c/ casamentos de portadores)');
+  }
+  // XR: exclui transmissão pai→filho homem, mãe afetada (XaXa) c/ filho não afetado, e filha afetada c/ pai normal
+  if (!hasMaleToMale && !hasMotherAffectedWithUnaffectedSon && !hasAffectedDaughterWithUnaffectedFather) {
+    compat.push('Ligada ao X Recessiva (XR)');
+  }
   // XD: exclui pai → filho homem e exige todas as filhas de pai afetado afetadas
   if (!hasMaleToMale && !hasUnaffectedParentsOfAffected && (!hasFatherAffectedWithKids || hasFatherAffectedToAllDaughters)) {
     compat.push('Ligada ao X Dominante (XD)');
@@ -523,6 +707,9 @@ export function inferCustomPedigreePatterns(members = []) {
   // MT: pai afetado nunca transmite; mãe afetada transmite para 100% da prole
   if (!hasFatherAffectedWithAffectedKid && !hasMotherAffectedWithUnaffectedKid && !hasUnaffectedParentsOfAffected) {
     compat.push('Mitocondrial (MT)');
+  }
+  if (!compat.length) {
+    return ['Padrão atípico (possível penetrância incompleta, mutação de novo, heterogeneidade ou fenocópia)'];
   }
   return compat;
 }
@@ -782,7 +969,8 @@ export function computeLinkageDisequilibrium({
   const dPrime = dMax > 1e-12 ? Math.min(1, Math.abs(D) / dMax) : 0;
   const denomR2 = pA * qa * pB * qb;
   const r2 = denomR2 > 1e-12 ? Math.min(1, (D * D) / denomR2) : 0;
-  const chi2 = Math.max(1, Number(N) || 500) * r2;
+  const haplotypesN = 2 * Math.max(1, Number(N) || 500);
+  const chi2 = haplotypesN * r2;
   const rec = Math.max(0, Math.min(0.5, Number(r) || 0));
   const halfLife = rec > 1e-9 ? Number((Math.log(0.5) / Math.log(1 - rec)).toFixed(1)) : Infinity;
 
@@ -806,6 +994,7 @@ export function computeLinkageDisequilibrium({
     dMax: Number(dMax.toFixed(4)),
     dPrime: Number(dPrime.toFixed(4)),
     r2: Number(r2.toFixed(4)),
+    haplotypesN,
     chi2: Number(chi2.toFixed(2)),
     significant: chi2 >= 3.84,
     r: rec,

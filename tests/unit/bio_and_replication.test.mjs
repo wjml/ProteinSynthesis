@@ -440,3 +440,92 @@ test('Rodada G (P0): 3-Pontos sco1/sco2 sem inversão, ENEM Difícil, Quiz STOP 
     assert.ok(Boolean(le.KARYOTYPE_CONDITIONS[k]), `Falta KARYOTYPE_CONDITIONS.${k}`);
   });
 });
+
+test('Rodada H1 (P1): SantaLucia 2004 + Mg2+, RFLP 294pb, RSCU Mito, ACMG conflitos, qPCR Pfaffl/MIQE, NSGC XR/AR, Bulmer exato, LD 2N, Cas12a e HGVS fsTerN/ext*', async () => {
+  const shared = await import('../../assets/js/shared/bioinformatics.js');
+  const bio = await import('../../assets/js/beta/bio.js');
+  const eng = await import('../../assets/js/beta/research_engines.js');
+  const le = await import('../../assets/js/beta/labs_extra.js');
+
+  // H1.1 SantaLucia & Hicks 2004 + [Mg2+] + gcClamp real + HBB Diagnóstico 294 pb
+  const tm0Mg = eng.computeSantaLuciaTm('ATGGTGCACCTGACTCCT', { naMm: 50, mgMm: 0 });
+  const tm15Mg = eng.computeSantaLuciaTm('ATGGTGCACCTGACTCCT', { naMm: 50, mgMm: 1.5 });
+  assert.ok(tm15Mg.tm > tm0Mg.tm, `[Mg2+] deveria elevar Tm (${tm15Mg.tm} vs ${tm0Mg.tm})`);
+  assert.equal(eng.computeSantaLuciaTm('ATGGTGCACCTGACAAAA').gcClamp, false);
+  assert.equal(eng.computeSantaLuciaTm('ATGGTGCACCTGACCGCG').gcClamp, false); // 4/5 G/C (risco de 3' clamp excessivo)
+  assert.equal(eng.computeSantaLuciaTm('ATGGTGCACCTGAAATGG').gcClamp, true);  // 2/5 G/C terminando em G -> ideal!
+
+  assert.equal(eng.HBB_DIAGNOSTIC_RFLP.wt.length, 294);
+  const rflpWt = eng.simulateVirtualDigest(eng.HBB_DIAGNOSTIC_RFLP.wt, 'DdeI (HbS RFLP)', 'linear');
+  const rflpMut = eng.simulateVirtualDigest(eng.HBB_DIAGNOSTIC_RFLP.mut, 'DdeI (HbS RFLP)', 'linear');
+  assert.deepEqual(rflpWt.fragments, [175, 119]);
+  assert.deepEqual(rflpMut.fragments, [294]);
+
+  // H1.2 RSCU respeita Tabela Mitocondrial (NCBI #2: AUA=Met, UGA=Trp)
+  const mitoAnalysis = shared.analyzeSequence('TACAAGTATACTGGCCCTTCTATT', { geneticCode: 'mito_vert' });
+  const mitoRscu = bio.computeCodonUsageRscu(mitoAnalysis);
+  assert.ok(mitoRscu.some(r => r.codon === 'UGA' && r.abbr === 'TRP'));
+  assert.ok(mitoRscu.some(r => r.codon === 'AUA' && r.abbr === 'MET'));
+
+  // H1.3 ACMG 2015 HbS Classe 5 real (sem PM2) + conflito direto PS3+BS1 -> VUS
+  assert.equal(eng.classifyAcmg2015(['PS3', 'PS4', 'PM1', 'PM3', 'PP3', 'PP4']).tier, 'P');
+  assert.equal(eng.classifyAcmg2015(['PS3', 'BS1']).tier, 'VUS');
+
+  // H1.4 qPCR Pfaffl (2001) com eficiências diferentes + flag MIQE
+  const pf = eng.computeQpcrDdct({ ctTargetCtrl: 24, ctRefCtrl: 18, ctTargetTreat: 21, ctRefTreat: 19, effTargetPct: 95, effRefPct: 105 });
+  assert.equal(pf.method, 'Pfaffl (2001)');
+  assert.equal(pf.miqeOk, true);
+  // (1.95)^(24-21) / (2.05)^(18-19) = 1.95^3 / 2.05^-1 = 7.414875 * 2.05 = 15.20
+  assert.ok(Math.abs(pf.foldChange - 15.2) < 0.05, `Pfaffl esperado ~15.20, veio ${pf.foldChange}`);
+  assert.equal(eng.computeQpcrDdct({ effTargetPct: 120, effRefPct: 100 }).miqeOk, false);
+
+  // H1.5 NSGC parent-sex dinâmico + regras XR/AR completas
+  // Mãe afetada + filho homem normal -> exclui XR! Pais invertidos [mãe, pai]
+  const patsXrExcl = eng.inferCustomPedigreePatterns([
+    { id: 'I-1', sex: 'F', status: 'affected' },
+    { id: 'I-2', sex: 'M', status: 'normal' },
+    { id: 'II-1', sex: 'M', status: 'normal', parents: ['I-1', 'I-2'] },
+    { id: 'II-2', sex: 'F', status: 'affected', parents: ['I-1', 'I-2'] }
+  ]);
+  assert.ok(!patsXrExcl.some(p => p.includes('(XR)')), `Não deveria incluir XR: ${patsXrExcl.join(', ')}`);
+  // Dois pais afetados com filho normal -> exclui AR!
+  const patsArExcl = eng.inferCustomPedigreePatterns([
+    { id: 'I-1', sex: 'M', status: 'affected' },
+    { id: 'I-2', sex: 'F', status: 'affected' },
+    { id: 'II-1', sex: 'F', status: 'normal', parents: ['I-1', 'I-2'] }
+  ]);
+  assert.ok(!patsArExcl.some(p => p.includes('(AR')));
+
+  // H1.6 Bulmer k exato para i=1.4 (~0.78), LD chi2 = 2*N*r2, Cas12a off-targets
+  const bul = eng.simulateBulmerEffect({ vA: 40, vD: 15, vE: 45, intensityI: 1.4, generations: 10 });
+  assert.ok(bul.k > 0.75 && bul.k < 0.81, `Bulmer k esperado ~0.78, veio ${bul.k}`);
+  const ld = eng.computeLinkageDisequilibrium({ fAB: 0.4, fAb: 0.1, faB: 0.1, fab: 0.4, r: 0.1, N: 500 });
+  assert.equal(ld.haplotypesN, 1000);
+  assert.equal(ld.chi2, 360);
+
+  const cas12aOff = eng.scanCrisprOffTargets(
+    [{ label: 'AlvoTeste', seq: 'TTTCACGTGGACTGAGGACACCTCGG' }],
+    'ACGTGGACTGAGGACACCTG',
+    2,
+    { nuclease: 'cas12a' }
+  );
+  assert.equal(cas12aOff.length, 1);
+  assert.equal(cas12aOff[0].pam, 'TTTC');
+  assert.equal(cas12aOff[0].locus, 'AlvoTeste');
+
+  // H1.7 ISCN 2024 sem espaço pós-vírgula + HGVS frameshift fsTerN e stop-loss ext*
+  assert.equal(le.KARYOTYPE_CONDITIONS.normal_m.iscn, '46,XY');
+  assert.equal(le.KARYOTYPE_CONDITIONS.philadelphia.iscn, '46,XY,t(9;22)(q34;q11)');
+  assert.equal(le.KARYOTYPE_CONDITIONS.robertsonian.iscn, '45,XX,rob(14;21)(q10;q10)');
+
+  const wtFs = shared.analyzeSequence('TACCTGGATATT'); // AUG-GAC-CUA-UAA (Met-Asp-Leu-STOP)
+  const mutFs = shared.analyzeSequence('TACCTGATATT');  // deleção 1 nt -> AUG-GAC-UAU-AA -> fs
+  assert.match(bio.formatHgvsVariant(wtFs, mutFs), /p\.Leu3TyrfsTer\?/);
+
+  const wtStop = shared.analyzeSequence('TACATTAAAGACATC'); // AUG-UAA-UUU... -> STOP na pos 2 (Met1-STOP)
+  const mutStop = shared.analyzeSequence('TACATAAAGACATC');  //? espera: UAA = molde ATT -> mut molde ATG -> RNA UAC (Tyr) + UAG(ATC)...
+  // Caso exato de stop-loss: molde WT TAC TTT ATT AAA AAA -> mRNA AUG AAA UAA UUU UUU (Met-Lys-STOP); mutante troca ATT(UAA) por AAT(UUA=Leu) -> Met-Lys-Leu-Phe-Phe (sem STOP -> ext*?)
+  const wtSl = shared.analyzeSequence('TACTTTATTAAAAAA');
+  const mutSl = shared.analyzeSequence('TACTTTAATAAAAAA');
+  assert.match(bio.formatHgvsVariant(wtSl, mutSl), /p\.Ter3Leuext\*/);
+});

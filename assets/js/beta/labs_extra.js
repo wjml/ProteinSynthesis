@@ -290,16 +290,16 @@ export function renderPedigreeSvg(patternKey, options = {}) {
 }
 
 export const KARYOTYPE_CONDITIONS = {
-  normal_m: { name: 'Normal Masculino', iscn: '46, XY', extra: null, delPair: null, sex: ['X', 'Y'], desc: 'Cariótipo euploide masculino padrão com 22 pares de autossomos e par sexual XY.' },
-  normal_f: { name: 'Normal Feminino', iscn: '46, XX', extra: null, delPair: null, sex: ['X', 'X'], desc: 'Cariótipo euploide feminino padrão com 22 pares de autossomos e par sexual XX.' },
-  down: { name: 'Síndrome de Down', iscn: '47, XX/XY, +21', extra: 21, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 21 (Grupo G, acrocêntrico), geralmente decorrente de não-disjunção na Meiose I materna.' },
-  edwards: { name: 'Síndrome de Edwards', iscn: '47, XX/XY, +18', extra: 18, delPair: null, sex: ['X', 'X'], desc: 'Trissomia do cromossomo 18 (Grupo E, submetacêntrico), associada a alterações cardíacas e neuromotoras severas.' },
-  patau: { name: 'Síndrome de Patau', iscn: '47, XX/XY, +13', extra: 13, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 13 (Grupo D, acrocêntrico), causada por não-disjunção meiótica.' },
-  turner: { name: 'Síndrome de Turner', iscn: '45, X', extra: null, delPair: null, sex: ['X'], desc: 'Monossomia do cromossomo X (única monossomia viável na espécie humana).' },
-  klinefelter: { name: 'Síndrome de Klinefelter', iscn: '47, XXY', extra: null, delPair: null, sex: ['X', 'X', 'Y'], desc: 'Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).' },
-  criduchat: { name: 'Síndrome de Cri-du-Chat', iscn: '46, XX, del(5p)', extra: null, delPair: 5, sex: ['X', 'X'], desc: 'Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).' },
-  philadelphia: { name: 'Cromossomo Filadélfia (LMC)', iscn: '46, XY, t(9;22)(q34;q11)', extra: null, delPair: null, translocPairs: [9, 22], translocLabel: 'Translocação recíproca t(9;22)(q34;q11)', sex: ['X', 'Y'], desc: 'Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22 (der(9) alongado e der(22) Filadélfia encurtado), criando o gene de fusão oncogênico BCR-ABL1 na LMC.' },
-  robertsonian: { name: 'Portador Translocação Robertsoniana', iscn: '45, XX, rob(14;21)(q10;q10)', extra: null, delPair: null, translocPairs: [14, 21], robFusion: [14, 21], translocLabel: 'Fusão cêntrica rob(14;21)(q10;q10)', sex: ['X', 'X'], desc: 'Fusão cêntrica dos braços longos de dois acrocêntricos (14 e 21) formando 1 cromossomo derivado der(14;21): total de 45 cromossomos. Portador fenotipicamente normal, com risco (~10–15%) de prole com Síndrome de Down por translocação.' }
+  normal_m: { name: 'Normal Masculino', iscn: '46,XY', extra: null, delPair: null, sex: ['X', 'Y'], desc: 'Cariótipo euploide masculino padrão com 22 pares de autossomos e par sexual XY.' },
+  normal_f: { name: 'Normal Feminino', iscn: '46,XX', extra: null, delPair: null, sex: ['X', 'X'], desc: 'Cariótipo euploide feminino padrão com 22 pares de autossomos e par sexual XX.' },
+  down: { name: 'Síndrome de Down', iscn: '47,XX/XY,+21', extra: 21, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 21 (Grupo G, acrocêntrico), geralmente decorrente de não-disjunção na Meiose I materna.' },
+  edwards: { name: 'Síndrome de Edwards', iscn: '47,XX/XY,+18', extra: 18, delPair: null, sex: ['X', 'X'], desc: 'Trissomia do cromossomo 18 (Grupo E, submetacêntrico), associada a alterações cardíacas e neuromotoras severas.' },
+  patau: { name: 'Síndrome de Patau', iscn: '47,XX/XY,+13', extra: 13, delPair: null, sex: ['X', 'Y'], desc: 'Trissomia do cromossomo 13 (Grupo D, acrocêntrico), causada por não-disjunção meiótica.' },
+  turner: { name: 'Síndrome de Turner', iscn: '45,X', extra: null, delPair: null, sex: ['X'], desc: 'Monossomia do cromossomo X (única monossomia viável na espécie humana).' },
+  klinefelter: { name: 'Síndrome de Klinefelter', iscn: '47,XXY', extra: null, delPair: null, sex: ['X', 'X', 'Y'], desc: 'Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).' },
+  criduchat: { name: 'Síndrome de Cri-du-Chat', iscn: '46,XX,del(5)(p15)', extra: null, delPair: 5, sex: ['X', 'X'], desc: 'Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).' },
+  philadelphia: { name: 'Cromossomo Filadélfia (LMC)', iscn: '46,XY,t(9;22)(q34;q11)', extra: null, delPair: null, translocPairs: [9, 22], translocLabel: 'Translocação recíproca t(9;22)(q34;q11)', sex: ['X', 'Y'], desc: 'Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22 (der(9) alongado e der(22) Filadélfia encurtado), criando o gene de fusão oncogênico BCR-ABL1 na LMC.' },
+  robertsonian: { name: 'Portador Translocação Robertsoniana', iscn: '45,XX,rob(14;21)(q10;q10)', extra: null, delPair: null, translocPairs: [14, 21], robFusion: [14, 21], translocLabel: 'Fusão cêntrica rob(14;21)(q10;q10)', sex: ['X', 'X'], desc: 'Fusão cêntrica dos braços longos de dois acrocêntricos (14 e 21) formando 1 cromossomo derivado der(14;21): total de 45 cromossomos. Portador fenotipicamente normal, com risco (~10–15%) de prole com Síndrome de Down por translocação.' }
 };
 
 export const DENVER_GROUPS = [
@@ -317,12 +317,12 @@ export function simulateNondisjunction(phase = 'meiosis1', origin = 'maternal') 
     if (phase === 'meiosis1') {
       return {
         gametes: ['XY (n+1)', 'XY (n+1)', '0 (n-1)', '0 (n-1)'],
-        zygotes: '50% Klinefelter (47, XXY) · 50% Turner (45, X) · 0% Normais'
+        zygotes: '50% Klinefelter (47,XXY) · 50% Turner (45,X) · 0% Normais'
       };
     }
     return {
       gametes: ['X (n)', 'X (n)', 'YY (n+1)', '0 (n-1)'],
-      zygotes: '50% Normais (46, XX) · 25% Síndrome XYY (47, XYY) · 25% Turner (45, X)'
+      zygotes: '50% Normais (46,XX) · 25% Síndrome XYY (47,XYY) · 25% Turner (45,X)'
     };
   }
   if (phase === 'meiosis1') {

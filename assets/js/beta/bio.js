@@ -212,9 +212,12 @@ export function formatHgvsVariant(wild, cur) {
   if (diffIdx === -1) {
     pNotation = 'p.(=)';
   } else if (deltaNt !== 0 && Math.abs(deltaNt) % 3 !== 0) {
-    const refAa = titleCaseAa(wP[diffIdx]?.abbr || 'Xaa');
+    const refAa = titleCaseAa(wP[diffIdx]?.abbr || (wild.codons?.[diffIdx]?.abbr === 'STOP' ? 'Ter' : 'Xaa'));
     const altAa = titleCaseAa(cP[diffIdx]?.abbr || 'Ter');
-    pNotation = `p.${refAa}${diffIdx + 1}${altAa}fs`;
+    const cCodons = cur.codons || [];
+    const stopIdx = cCodons.findIndex((c, idx) => idx >= diffIdx && c.abbr === 'STOP');
+    const terSuffix = stopIdx >= diffIdx ? `Ter${stopIdx - diffIdx + 1}` : 'Ter?';
+    pNotation = `p.${refAa}${diffIdx + 1}${altAa}fs${terSuffix}`;
   } else if (deltaNt < 0 && Math.abs(deltaNt) % 3 === 0 && wP[diffIdx]) {
     pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}del`;
   } else if (deltaNt > 0 && deltaNt % 3 === 0 && cP[diffIdx]) {
@@ -225,6 +228,10 @@ export function formatHgvsVariant(wild, cur) {
       ? `(${insCount}aa)`
       : cP.slice(diffIdx, diffIdx + insCount).map(r => titleCaseAa(r.abbr)).join('');
     pNotation = `p.${prevAa}_${nextAa}ins${insSeq}`;
+  } else if (diffIdx === wP.length && wild.codons?.[diffIdx]?.abbr === 'STOP' && cP[diffIdx]) {
+    const hasNewStop = (cur.codons || []).some((c, idx) => idx > diffIdx && c.abbr === 'STOP');
+    const extLen = cP.length - wP.length;
+    pNotation = `p.Ter${diffIdx + 1}${titleCaseAa(cP[diffIdx].abbr)}ext*${hasNewStop ? extLen : '?'}`;
   } else if (cP.length < wP.length && wP[diffIdx]) {
     pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}Ter`;
   } else if (wP[diffIdx] && cP[diffIdx]) {
@@ -327,8 +334,9 @@ export function computeAdvancedBioMetrics(analysis) {
 export function computeCodonUsageRscu(analysis) {
   const codons = (analysis?.codons || []).filter(c => c.abbr && c.abbr !== 'STOP');
   if (!codons.length) return [];
+  const table = getCodonTable(analysis?.geneticCode || 'standard');
   const synCountsByAa = {};
-  Object.values(CODONS).forEach((info) => {
+  Object.values(table).forEach((info) => {
     if (info.abbr !== 'STOP') synCountsByAa[info.abbr] = (synCountsByAa[info.abbr] || 0) + 1;
   });
   const obsByCodon = {};
@@ -339,7 +347,7 @@ export function computeCodonUsageRscu(analysis) {
   });
   return Object.entries(obsByCodon)
     .map(([codon, count]) => {
-      const abbr = CODONS[codon]?.abbr || '?';
+      const abbr = table[codon]?.abbr || '?';
       const k = synCountsByAa[abbr] || 1;
       const aaTot = obsByAa[abbr] || 1;
       const rscu = Number(((count * k) / aaTot).toFixed(2));

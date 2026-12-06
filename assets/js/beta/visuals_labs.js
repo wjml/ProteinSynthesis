@@ -217,7 +217,7 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
   host.textContent = '';
 
   const svg = elSvg('svg', {
-    viewBox: '0 0 600 166',
+    viewBox: '0 0 626 166',
     role: 'img',
     'aria-label': `Diagrama de não-disjunção na ${phase} de origem ${origin}`
   });
@@ -267,7 +267,7 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
   svg.appendChild(elSvg('text', { x: 272, y: 146, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: !isM1 ? 'var(--danger)' : 'var(--muted)' },
     !isM1 ? '✕ Não-Disjunção M-II' : 'Meiose II Normal'));
 
-  // 4 Gametas finais com bastões cromossômicos ilustrativos (regex tolerante a espaço "n + 1" / "n+1" e "n - 1" / "n-1")
+  // 4 Gametas finais com bastões cromossômicos ilustrativos e espaçamento amplo anti-colisão
   const isOogenesis = origin === 'maternal';
   (sim.gametes || []).forEach((gText, idx) => {
     const cy = gYs[idx];
@@ -276,36 +276,36 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
     const stroke = isPlus ? 'var(--base-t)' : (isMinus ? 'var(--danger)' : 'var(--success)');
     const isPolar = isOogenesis && idx > 0;
     svg.appendChild(elSvg('rect', {
-      x: 316, y: cy - 13, width: 146, height: 26, rx: 13,
+      x: 314, y: cy - 13, width: 174, height: 26, rx: 13,
       fill: 'var(--surface)', stroke, 'stroke-width': isPolar ? 1.3 : 1.8,
       'stroke-dasharray': isMinus ? '4 2' : (isPolar ? '3 2' : ''),
       opacity: isPolar ? 0.78 : 1
     }));
     if (isPlus) {
-      svg.appendChild(elSvg('rect', { x: 325, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
-      svg.appendChild(elSvg('rect', { x: 330, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
-    } else if (!isMinus) {
+      svg.appendChild(elSvg('rect', { x: 322, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
       svg.appendChild(elSvg('rect', { x: 327, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
+    } else if (!isMinus) {
+      svg.appendChild(elSvg('rect', { x: 324, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
     } else {
-      svg.appendChild(elSvg('circle', { cx: 329, cy, r: 4, fill: 'none', stroke, 'stroke-dasharray': '2 2' }));
+      svg.appendChild(elSvg('circle', { cx: 326, cy, r: 4.5, fill: 'none', stroke, 'stroke-dasharray': '2 2' }));
     }
     svg.appendChild(elSvg('text', {
-      x: 396, y: cy + 3.8, 'text-anchor': 'middle', 'font-size': 8.9, 'font-weight': 700,
+      x: 337, y: cy + 3.4, 'text-anchor': 'start', 'font-size': 8.0, 'font-weight': 700,
       'font-family': 'IBM Plex Mono, monospace', fill: stroke
     }, isOogenesis ? (idx === 0 ? `${gText} ★` : `${gText} (CP)`) : gText));
   });
   if (isOogenesis) {
-    svg.appendChild(elSvg('text', { x: 430, y: 159, 'text-anchor': 'middle', 'font-size': 7.5, fill: 'var(--muted)' },
+    svg.appendChild(elSvg('text', { x: 401, y: 159, 'text-anchor': 'middle', 'font-size': 7.5, fill: 'var(--muted)' },
       '★ Ovócito maduro · (CP) Corpúsculo polar (mesmo perfil de risco)'));
   }
 
   // Painel de zigotos resultantes
-  svg.appendChild(elSvg('rect', { x: 472, y: 16, width: 120, height: 118, rx: 10, fill: 'var(--accent-soft)', stroke: 'var(--accent-border)' }));
-  svg.appendChild(elSvg('text', { x: 532, y: 34, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--accent)' }, 'FECUNDAÇÃO (+n)'));
+  svg.appendChild(elSvg('rect', { x: 498, y: 16, width: 120, height: 118, rx: 10, fill: 'var(--accent-soft)', stroke: 'var(--accent-border)' }));
+  svg.appendChild(elSvg('text', { x: 558, y: 34, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--accent)' }, 'FECUNDAÇÃO (+n)'));
   const parts = String(sim.zygotes || '').split('·').map(s => s.trim());
   parts.forEach((p, idx) => {
     svg.appendChild(elSvg('text', {
-      x: 532, y: 58 + idx * 22, 'text-anchor': 'middle', 'font-size': 8.6, 'font-weight': 600,
+      x: 558, y: 58 + idx * 22, 'text-anchor': 'middle', 'font-size': 8.6, 'font-weight': 600,
       fill: 'currentColor'
     }, p));
   });

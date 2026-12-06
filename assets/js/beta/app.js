@@ -866,9 +866,12 @@ async function refreshWorkbench() {
   const rscuBox = $('ins-rscu-box');
   if (rscuBox) {
     const rscu = computeCodonUsageRscu(cur);
-    rscuBox.textContent = rscu.length
-      ? rscu.slice(0, 8).map(r => `${r.codon}(${r.abbr}): ${r.rscu}`).join(' · ')
-      : '—';
+    if (rscu.length) {
+      const shortWarn = cur.protein.length < 50 ? ` · (amostra curta: ${cur.protein.length} códons — RSCU robusto requer ≥50 códons)` : '';
+      rscuBox.textContent = rscu.slice(0, 8).map(r => `${r.codon}(${r.abbr}): ${r.rscu}`).join(' · ') + shortWarn;
+    } else {
+      rscuBox.textContent = '—';
+    }
   }
   renderCompositionChart($('ins-comp-chart'), activeProtein);
 
@@ -1963,13 +1966,14 @@ async function init() {
     const totalSlider = Math.max(1, numInput('hw-n', 200));
     const n = mode === 'q2'
       ? (isBasic ? Math.max(obsaa + 1, totalSlider) : Math.max(1, obsAAInput + obsAaInput + obsaa))
-      : totalSlider;
+      : (mode === 'counts' ? Math.max(1, obsAAInput + obsAaInput + obsaa) : totalSlider);
     const p = mode === 'q2' ? Math.max(0, 1 - Math.sqrt(Math.max(0, obsaa / n))) : numInput('hw-p', 0.6);
     const obsAA = isBasic && mode === 'q2' ? Math.round(p * p * n) : obsAAInput;
     const obsAa = isBasic && mode === 'q2' ? Math.max(0, n - obsAA - obsaa) : obsAaInput;
-    if ($('hw-p') && mode === 'q2') $('hw-p').value = p.toFixed(3);
-    // Em modo q² (dominância completa): usa p = 1 - sqrt(aa/N) diretamente (useSampleMle: false), sem sobrescrever por contagem codominante!
-    const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa, { useSampleMle: mode !== 'q2' && !isBasic });
+    // Em modo 'p': respeita estritamente p(A) informado pelo usuário; em 'counts': estima p̂ via MLE; em 'q2': usa p = 1 - sqrt(aa/N).
+    const useSampleMle = mode === 'counts';
+    const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa, { useSampleMle });
+    if ($('hw-p') && (mode === 'q2' || mode === 'counts')) $('hw-p').value = Number(res.p).toFixed(3);
     const box = $('hw-results');
     if (!box) return;
     box.textContent = '';
