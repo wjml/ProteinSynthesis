@@ -9,6 +9,7 @@
  *   aproximação física/ligação dos éxons (incl. Splicing Alternativo) e Cauda Poli-A / Grampo Terminador GC+UUUUU.
  */
 
+import { hydrateIcons } from './icons.js';
 import {
   TX_MODELS,
   TX_CHECKPOINTS,
@@ -123,6 +124,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     playBtn.innerHTML = playing
       ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar'
       : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir';
+    hydrateIcons(playBtn);
   };
 
   const closePopover = () => {

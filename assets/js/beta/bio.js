@@ -49,12 +49,67 @@ export async function fetchDiseases() {
   return FALLBACK_DISEASES;
 }
 
-export async function analyzeDna(rawSequence, { signal, geneticCode = 'standard' } = {}) {
+let bioWorker = null;
+let workerReqId = 0;
+const workerPending = new Map();
+
+function analyzeInWorker(rawSequence, { signal, geneticCode = 'standard' } = {}) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+      return;
+    }
+    try {
+      if (!bioWorker) {
+        bioWorker = new Worker(new URL('./bio_worker.js', import.meta.url), { type: 'module' });
+        bioWorker.onmessage = (e) => {
+          const { id, result, error } = e.data || {};
+          const entry = workerPending.get(id);
+          if (!entry) return;
+          workerPending.delete(id);
+          if (error) entry.reject(new Error(error));
+          else entry.resolve(result);
+        };
+        bioWorker.onerror = () => {
+          bioWorker = null;
+          for (const entry of workerPending.values()) {
+            entry.resolve(analyzeLocal(entry.rawSequence, { geneticCode: entry.geneticCode }));
+          }
+          workerPending.clear();
+        };
+      }
+      const id = ++workerReqId;
+      const onAbort = () => {
+        workerPending.delete(id);
+        reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+      };
+      signal?.addEventListener('abort', onAbort, { once: true });
+      workerPending.set(id, {
+        rawSequence,
+        geneticCode,
+        resolve: (val) => { signal?.removeEventListener('abort', onAbort); resolve(val); },
+        reject: (err) => { signal?.removeEventListener('abort', onAbort); reject(err); }
+      });
+      bioWorker.postMessage({ id, sequence: rawSequence, geneticCode });
+    } catch {
+      resolve(analyzeLocal(rawSequence, { geneticCode }));
+    }
+  });
+}
+
+export async function analyzeDna(rawSequence, { signal, geneticCode = 'standard', preferServer = false } = {}) {
+  const seqStr = String(rawSequence || '');
+  if (!preferServer) {
+    if (seqStr.length > 2000 && typeof Worker !== 'undefined') {
+      return analyzeInWorker(seqStr, { signal, geneticCode });
+    }
+    return analyzeLocal(seqStr, { geneticCode });
+  }
   try {
     const res = await fetch('/api/v1/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sequence: rawSequence, geneticCode }),
+      body: JSON.stringify({ sequence: seqStr, geneticCode }),
       signal
     });
     if (res.ok) return await res.json();
@@ -68,7 +123,7 @@ export async function analyzeDna(rawSequence, { signal, geneticCode = 'standard'
     if (err?.name === 'AbortError' || /limite|excede/i.test(err?.message || '')) throw err;
     // Offline fallback
   }
-  return analyzeLocal(rawSequence, { geneticCode });
+  return analyzeLocal(seqStr, { geneticCode });
 }
 
 export function generateRandomCodingDna(codonCount = 6) {

@@ -277,7 +277,7 @@ function encodeQrMatrix(text) {
   return { size: N, version: spec.v, mask: bestMask, grid: bestGrid };
 }
 
-export function renderQrCodeSvg(text, { px = 92, quiet = 2, ariaLabel = 'QR Code de acesso rápido' } = {}) {
+export function renderQrCodeSvg(text, { px = 92, quiet = 4, ariaLabel = 'QR Code de acesso rápido' } = {}) {
   const { size, grid } = encodeQrMatrix(text);
   const total = size + quiet * 2;
   const svg = document.createElementNS(SVG_NS, 'svg');

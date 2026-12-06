@@ -3,11 +3,21 @@
  * Escuro: BenchLab IDE
  */
 
+@layer tokens, base, layout, components, utilities, overrides;
+
+@layer tokens {
 :root {
   color-scheme: light;
   --font-sans: "Inter", "Work Sans", system-ui, sans-serif;
   --font-serif: "IBM Plex Serif", Georgia, serif;
   --font-mono: "IBM Plex Mono", monospace;
+
+  /* Escala Tipográfica Harmônica (5 degraus) */
+  --text-xs: 0.74rem;
+  --text-sm: 0.80rem;
+  --text-base: 0.92rem;
+  --text-lg: 1.12rem;
+  --text-xl: 1.40rem;
 
   --bg: #f8f7f4;
   --surface: #ffffff;
@@ -101,7 +111,9 @@ body.dark-theme {
   --chem-acid: var(--danger);
   --chem-basic: var(--base-a);
 }
+}
 
+@layer base {
 *,
 *::before,
 *::after {
@@ -172,7 +184,9 @@ body[data-layer="intermediate"] [data-visible-layers]:not([data-visible-layers~=
 body[data-layer="advanced"] [data-visible-layers]:not([data-visible-layers~="advanced"]) {
   display: none !important;
 }
+}
 
+@layer components {
 /* Topbar Unificada (1 linha limpa em desktop ≥1080px) */
 .beta-topbar {
   position: sticky;
@@ -4661,7 +4675,52 @@ body.dark-theme .wb-export-dropdown {
     font-size: 0.75rem;
   }
 }
+}
 
+@layer utilities {
+  .u-m-0 { margin: 0; }
+  .u-mt-0 { margin-top: 0; }
+  .u-mt-4 { margin-top: 4px; }
+  .u-mt-6 { margin-top: 6px; }
+  .u-mt-8 { margin-top: 8px; }
+  .u-mt-10 { margin-top: 10px; }
+  .u-mt-12 { margin-top: 12px; }
+  .u-mt-14 { margin-top: 14px; }
+  .u-mt-16 { margin-top: 16px; }
+  .u-mb-0 { margin-bottom: 0; }
+  .u-mb-4 { margin-bottom: 4px; }
+  .u-mb-6 { margin-bottom: 6px; }
+  .u-mb-8 { margin-bottom: 8px; }
+  .u-mb-10 { margin-bottom: 10px; }
+  .u-mb-14 { margin-bottom: 14px; }
+  .u-ml-8 { margin-left: 8px; }
+  .u-ml-auto { margin-left: auto; }
+  .u-my-8 { margin: 8px 0; }
+  .u-my-10 { margin: 10px 0; }
+  .u-fs-84 { font-size: 0.84rem; }
+  .u-fs-80 { font-size: var(--text-sm); }
+  .u-fs-78 { font-size: 0.78rem; }
+  .u-fs-76 { font-size: 0.76rem; }
+  .u-fs-74 { font-size: var(--text-xs); }
+  .u-fs-73 { font-size: 0.73rem; }
+  .u-lh-relaxed { line-height: 1.45; }
+  .u-fg-semibold { font-weight: 600; color: var(--fg); }
+  .u-accent-semibold { color: var(--accent); font-weight: 600; }
+  .u-w-full { width: 100%; }
+  .u-minw-0 { min-width: 0; }
+  .u-tracking-0 { letter-spacing: 0; }
+  .u-w-54 { width: 54px; }
+  .u-w-58 { width: 58px; }
+  .u-w-60 { width: 60px; }
+  .u-w-62 { width: 62px; }
+  .u-w-64 { width: 64px; }
+  .u-w-66 { width: 66px; }
+  .u-w-68 { width: 68px; }
+  .u-w-70 { width: 70px; }
+  .u-w-74 { width: 74px; }
+}
+
+@layer overrides {
 @media print {
 
   .beta-topbar,
@@ -4692,4 +4751,5 @@ body.dark-theme .wb-export-dropdown {
     border: none;
     padding: 0;
   }
+}
 }

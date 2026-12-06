@@ -3,6 +3,7 @@
  * Estúdio 3D de Replicação Semiconservativa do DNA (Forquilha Y, Helicase, Girase, Pol III/δ/ε, Okazaki e Telômero).
  */
 
+import { hydrateIcons } from './icons.js';
 import {
   computeReplicationStepLimits,
   sampleRibbonAt,
@@ -243,6 +244,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     playBtn.innerHTML = playing
       ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar'
       : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir';
+    hydrateIcons(playBtn);
   };
 
   const BASE_COLORS = { A: 'var(--base-a)', T: 'var(--base-t)', C: 'var(--base-c)', G: 'var(--base-g)', U: 'var(--base-u)' };

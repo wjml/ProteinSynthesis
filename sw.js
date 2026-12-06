@@ -1,37 +1,27 @@
-const CACHE_BETA = 'protein-synthesis-beta-v47';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v47';
+const CACHE_BETA = 'protein-synthesis-beta-v48';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v48';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
   './',
-  './beta',
-  './beta.html',
   './manifest.json',
   './assets/style/fonts.css',
   './assets/style/beta.css',
   './assets/fonts/ibm-plex-mono-400-latin.woff2',
-  './assets/fonts/ibm-plex-mono-400-latin-ext.woff2',
   './assets/fonts/ibm-plex-mono-500-latin.woff2',
-  './assets/fonts/ibm-plex-mono-500-latin-ext.woff2',
   './assets/fonts/ibm-plex-mono-600-latin.woff2',
-  './assets/fonts/ibm-plex-mono-600-latin-ext.woff2',
   './assets/fonts/ibm-plex-mono-700-latin.woff2',
-  './assets/fonts/ibm-plex-mono-700-latin-ext.woff2',
   './assets/fonts/ibm-plex-serif-400-italic-latin.woff2',
-  './assets/fonts/ibm-plex-serif-400-italic-latin-ext.woff2',
   './assets/fonts/ibm-plex-serif-500-latin.woff2',
-  './assets/fonts/ibm-plex-serif-500-latin-ext.woff2',
   './assets/fonts/ibm-plex-serif-600-latin.woff2',
-  './assets/fonts/ibm-plex-serif-600-latin-ext.woff2',
   './assets/fonts/ibm-plex-serif-700-latin.woff2',
-  './assets/fonts/ibm-plex-serif-700-latin-ext.woff2',
   './assets/fonts/inter-400-latin.woff2',
-  './assets/fonts/inter-400-latin-ext.woff2',
   './assets/js/shared/bioinformatics.js',
   './assets/js/beta/icons.js',
   './assets/js/beta/qrcode_svg.js',
   './assets/js/beta/store.js',
   './assets/js/beta/bio.js',
+  './assets/js/beta/bio_worker.js',
   './assets/js/beta/labs.js',
   './assets/js/beta/labs_extra.js',
   './assets/js/beta/quiz_bank.js',
@@ -50,29 +40,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/research_studio.js',
   './assets/js/beta/app.js',
   './assets/images/Logo.svg',
-  './assets/images/icon-beta.png',
-  './assets/images/icon-192.png',
-  './assets/images/icon-512.png',
-  './assets/images/aminoacids/ALA.png',
-  './assets/images/aminoacids/ARG.png',
-  './assets/images/aminoacids/ASN.png',
-  './assets/images/aminoacids/ASP.png',
-  './assets/images/aminoacids/CYS.png',
-  './assets/images/aminoacids/GLN.png',
-  './assets/images/aminoacids/GLU.png',
-  './assets/images/aminoacids/GLY.png',
-  './assets/images/aminoacids/HIS.png',
-  './assets/images/aminoacids/ILE.png',
-  './assets/images/aminoacids/LEU.png',
-  './assets/images/aminoacids/LYS.png',
-  './assets/images/aminoacids/MET.png',
-  './assets/images/aminoacids/PHE.png',
-  './assets/images/aminoacids/PRO.png',
-  './assets/images/aminoacids/SER.png',
-  './assets/images/aminoacids/THR.png',
-  './assets/images/aminoacids/TRP.png',
-  './assets/images/aminoacids/TYR.png',
-  './assets/images/aminoacids/VAL.png'
+  './assets/images/icon-beta.png'
 ];
 
 self.addEventListener('install', (event) => {

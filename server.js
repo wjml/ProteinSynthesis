@@ -1,5 +1,6 @@
 import express from 'express';
 import path from 'path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'url';
 import { analyzeSequence, DISEASE_CATALOG } from './src/api/bioinformatics.js';
 
@@ -8,7 +9,135 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '256kb' }));
+
+// Compressão Brotli/Gzip nativa (zero dependências externas) para payloads >= 1 KB
+const COMPRESSIBLE_RE = /^(?:text\/|application\/(?:javascript|json|manifest\+json|xml)|image\/svg\+xml)/i;
+app.use((req, res, next) => {
+  if (req.method === 'HEAD') return next();
+  const ae = String(req.headers['accept-encoding'] || '');
+  const enc = ae.includes('br') ? 'br' : (ae.includes('gzip') ? 'gzip' : null);
+  if (!enc) return next();
+
+  const origWrite = res.write.bind(res);
+  const origEnd = res.end.bind(res);
+  const origWriteHead = res.writeHead.bind(res);
+  const chunks = [];
+  let decided = false;
+  let passthrough = false;
+  let pendingHeadArgs = null;
+
+  const restoreRes = () => {
+    res.write = origWrite;
+    res.end = origEnd;
+    res.writeHead = origWriteHead;
+  };
+
+  const canCompress = () => {
+    if (res.statusCode < 200 || res.statusCode >= 300 || res.statusCode === 204) return false;
+    if (res.getHeader('Content-Encoding')) return false;
+    const ct = String(res.getHeader('Content-Type') || '');
+    return COMPRESSIBLE_RE.test(ct);
+  };
+
+  const switchPassthrough = () => {
+    passthrough = true;
+    decided = true;
+    restoreRes();
+    if (pendingHeadArgs) {
+      origWriteHead(...pendingHeadArgs);
+      pendingHeadArgs = null;
+    }
+    if (chunks.length) {
+      for (const c of chunks) origWrite(c);
+      chunks.length = 0;
+    }
+  };
+
+  res.writeHead = (...args) => {
+    const [statusCode, reason, headers] = args;
+    res.statusCode = statusCode;
+    const hdrObj = (reason && typeof reason === 'object') ? reason : headers;
+    if (hdrObj && typeof hdrObj === 'object') {
+      Object.entries(hdrObj).forEach(([k, v]) => {
+        if (v !== undefined) res.setHeader(k, v);
+      });
+    }
+    if (canCompress() && !passthrough) {
+      pendingHeadArgs = typeof reason === 'string' ? [statusCode, reason] : [statusCode];
+      return res;
+    }
+    restoreRes();
+    return origWriteHead(...args);
+  };
+
+  res.write = (chunk, encoding, cb) => {
+    if (!decided) {
+      if (!canCompress()) {
+        switchPassthrough();
+        return origWrite(chunk, encoding, cb);
+      }
+      decided = true;
+    }
+    if (passthrough) return origWrite(chunk, encoding, cb);
+    if (chunk !== undefined && chunk !== null) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, typeof encoding === 'string' ? encoding : 'utf8'));
+    }
+    if (typeof encoding === 'function') encoding();
+    else if (typeof cb === 'function') cb();
+    return true;
+  };
+
+  res.end = (chunk, encoding, cb) => {
+    if (typeof chunk === 'function') { cb = chunk; chunk = undefined; encoding = undefined; }
+    else if (typeof encoding === 'function') { cb = encoding; encoding = undefined; }
+    if (!decided) {
+      if (!canCompress()) switchPassthrough();
+      else decided = true;
+    }
+    if (passthrough) {
+      restoreRes();
+      return origEnd(chunk, encoding, cb);
+    }
+    if (chunk !== undefined && chunk !== null) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, typeof encoding === 'string' ? encoding : 'utf8'));
+    }
+    const raw = Buffer.concat(chunks);
+    if (raw.length < 1024) {
+      restoreRes();
+      if (pendingHeadArgs) origWriteHead(...pendingHeadArgs);
+      return origEnd(raw, cb);
+    }
+    const finishCompressed = (err, compressed) => {
+      restoreRes();
+      if (err || !compressed) {
+        if (pendingHeadArgs) origWriteHead(...pendingHeadArgs);
+        return origEnd(raw, cb);
+      }
+      res.removeHeader('Content-Length');
+      res.setHeader('Content-Encoding', enc);
+      const vary = res.getHeader('Vary');
+      if (!vary) res.setHeader('Vary', 'Accept-Encoding');
+      else if (!String(vary).toLowerCase().includes('accept-encoding')) {
+        res.setHeader('Vary', `${vary}, Accept-Encoding`);
+      }
+      const etag = res.getHeader('ETag');
+      if (etag && !String(etag).startsWith('W/')) res.setHeader('ETag', `W/${etag}`);
+      res.setHeader('Content-Length', compressed.length);
+      if (pendingHeadArgs) origWriteHead(...pendingHeadArgs);
+      return origEnd(compressed, cb);
+    };
+    if (enc === 'br') {
+      zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }, finishCompressed);
+    } else {
+      zlib.gzip(raw, finishCompressed);
+    }
+    return res;
+  };
+
+  return next();
+});
 
 const port = process.env.PORT || 8080;
 
@@ -98,6 +227,10 @@ app.post('/api/v1/analyze', rateLimitAnalyze, function (req, res) {
   return res.json(result);
 });
 
+// Cache longo para fontes WOFF2 e imagens imutáveis em /assets; demais /assets com ETag
+const immutableStaticOpts = { dotfiles: 'ignore', index: false, etag: true, maxAge: '7d' };
+app.use('/assets/fonts', express.static(path.join(__dirname, 'assets/fonts'), immutableStaticOpts));
+app.use('/assets/images', express.static(path.join(__dirname, 'assets/images'), immutableStaticOpts));
 // Serve estritamente /assets (bloqueando qualquer exposição da raiz, testes ou código do servidor)
 app.use('/assets', express.static(path.join(__dirname, 'assets'), {
   dotfiles: 'ignore',

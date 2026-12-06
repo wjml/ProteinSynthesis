@@ -76,16 +76,33 @@ function extractIconName(el) {
   return '';
 }
 
+function ensureIconSprite() {
+  if (typeof document === 'undefined' || !document.body) return null;
+  let sprite = document.getElementById('ui-icon-sprite');
+  if (sprite) return sprite;
+  sprite = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  sprite.id = 'ui-icon-sprite';
+  sprite.setAttribute('aria-hidden', 'true');
+  sprite.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;';
+  sprite.innerHTML = `<defs>${Object.entries(SVG_PATHS).map(([id, d]) =>
+    `<symbol id="ico-${id}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</symbol>`
+  ).join('')}</defs>`;
+  document.body.prepend(sprite);
+  return sprite;
+}
+
 export function hydrateIconEl(el) {
   const name = extractIconName(el);
   if (!name || el.dataset.svgIcon === name) return;
+  ensureIconSprite();
   el.dataset.svgIcon = name;
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<svg class="ui-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG_PATHS[name]}</svg>`;
+  el.innerHTML = `<svg class="ui-ico" width="1em" height="1em" aria-hidden="true"><use href="#ico-${name}"/></svg>`;
 }
 
 export function hydrateIcons(root = document) {
   if (!root?.querySelectorAll) return;
+  ensureIconSprite();
   if (root.nodeType === 1 && root.matches?.('i.fas, i.far, i.fab')) {
     hydrateIconEl(root);
   }
@@ -93,23 +110,6 @@ export function hydrateIcons(root = document) {
 }
 
 export function initLocalIcons() {
+  ensureIconSprite();
   hydrateIcons(document);
-  if (typeof MutationObserver === 'undefined' || !document.body) return;
-  const obs = new MutationObserver((mutations) => {
-    for (const m of mutations) {
-      if (m.type === 'attributes' && m.target?.nodeType === 1) {
-        if (m.target.matches?.('i.fas, i.far, i.fab')) hydrateIconEl(m.target);
-      } else if (m.type === 'childList') {
-        m.addedNodes.forEach((n) => {
-          if (n.nodeType === 1) hydrateIcons(n);
-        });
-      }
-    }
-  });
-  obs.observe(document.body, {
-    subtree: true,
-    childList: true,
-    attributes: true,
-    attributeFilter: ['class']
-  });
 }

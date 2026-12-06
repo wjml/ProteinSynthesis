@@ -80,9 +80,11 @@
          MODO 1: ATLAS VIVO (Teoria Interativa Inline + Caderno)
          ═══════════════════════════════════════════════════════════════ -->
     <section class="beta-view" id="view-atlas" hidden>
+      <template data-lazy-tpl>
+
       <div class="atlas-grid">
         <article class="atlas-article">
-          <div class="mendel-mode-tabs" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas Vivo" style="margin-bottom:10px;">
+          <div class="mendel-mode-tabs u-mb-10" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas Vivo">
             <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-atlas-ch="dogma">Cap. 1 · Dogma Central</button>
             <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="dna">Cap. 2 · DNA &amp; Chargaff</button>
             <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="rna">Cap. 3 · RNA &amp; Splicing</button>
@@ -103,7 +105,7 @@
             <h1>O Fluxo da Informação Genética: DNA → RNA → Proteína</h1>
             <p class="atlas-lead">Formulado por Francis Crick, o Dogma Central organiza como a informação hereditária é copiada (<strong>Replicação</strong>), transcrita em mensageiro (<strong>Transcrição &amp; Splicing</strong>) e decodificada em proteínas funcionais (<strong>Tradução</strong>). Clique em qualquer etapa abaixo para explorar e abrir seu simulador interativo:</p>
             <div class="inline-experiment-card">
-              <div class="inline-exp-header" style="margin-bottom:8px;">
+              <div class="inline-exp-header u-mb-8">
                 <div class="repl-mode-switch" role="group" aria-label="Visão do Dogma Central">
                   <button type="button" class="beta-btn-mini active" id="dogma-view-flow" aria-pressed="true">Fluxo Geral (+ Transcrição Reversa)</button>
                   <button type="button" class="beta-btn-mini" id="dogma-view-cell" aria-pressed="false">Visão Celular (Núcleo → Citoplasma)</button>
@@ -141,7 +143,7 @@
             <div class="inline-experiment-card">
               <label>Porcentagem de Adenina (%A): <input type="range" id="chargaff-a" min="5" max="45" value="28">
                 <strong class="mono" id="chargaff-a-val">28%</strong></label>
-              <div id="chargaff-bar" class="chargaff-bar-wrap" style="margin-top:10px;"></div>
+              <div id="chargaff-bar" class="chargaff-bar-wrap u-mt-10"></div>
               <div class="chargaff-visual-split">
                 <div id="chargaff-output" class="biochem-metrics"></div>
                 <div id="chargaff-helix-svg" class="atlas-svg-stage"></div>
@@ -177,7 +179,7 @@
             <p class="atlas-lead">Em eucariotos, o transcrito primário passa por cap 5', cauda poli-A e remoção de
               íntrons (splicing).</p>
             <div class="inline-experiment-card">
-              <div class="inline-exp-header" style="margin-bottom:8px;">
+              <div class="inline-exp-header u-mb-8">
                 <div class="wb-compare-group">
                   <label class="wt-compare-toggle"><input type="checkbox" id="atlas-splicing-toggle" checked> <span>Aplicar
                       Splicing (remover íntrons)</span></label>
@@ -187,7 +189,7 @@
                 <button type="button" class="beta-btn-secondary" id="atlas-splicing-send-btn"><i class="fas fa-external-link-alt"></i> Testar Isoforma na Bancada</button>
               </div>
               <div id="atlas-splicing-diagram" class="atlas-svg-stage"></div>
-              <div id="atlas-splicing-view" class="mono muted-text" style="margin-top:8px; font-size:0.84rem;"></div>
+              <div id="atlas-splicing-view" class="mono muted-text u-mt-8 u-fs-84"></div>
             </div>
             <div class="atlas-concepts-grid">
               <div class="concept-card">
@@ -226,8 +228,8 @@
               <span class="codon-leg-item"><i class="codon-swatch is-basic" aria-hidden="true"></i> Básico (+)</span>
               <span class="codon-leg-item"><i class="codon-swatch is-stop" aria-hidden="true"></i> STOP</span>
             </div>
-            <div id="atlas-codon-quickgrid" class="codon-64-grid mono" style="margin-top:10px;"></div>
-            <div class="atlas-concepts-grid" style="margin-top:16px;">
+            <div id="atlas-codon-quickgrid" class="codon-64-grid mono u-mt-10"></div>
+            <div class="atlas-concepts-grid u-mt-16">
               <div class="concept-card">
                 <h3>Básica: Leitura em Trincas</h3>
                 <p>Cada grupo de 3 bases do RNAm (códon) especifica 1 aminoácido ou um sinal de parada (STOP: UAA, UAG, UGA).</p>
@@ -259,7 +261,7 @@
               <div class="inline-exp-header">
                 <div>
                   <strong><i class="fas fa-vial"></i> Experimento Embutido</strong>
-                  <select id="atlas-disease-select" class="beta-btn-mini" style="margin-left:8px;">
+                  <select id="atlas-disease-select" class="beta-btn-mini u-ml-8">
                     <option value="sickle">Anemia Falciforme (HBB · Glu6Val)</option>
                     <option value="thalassemia">Beta-Talassemia (Stop Prematuro)</option>
                     <option value="cftr">Fibrose Cística (CFTR · ΔF508)</option>
@@ -293,7 +295,7 @@
                 </span>
               </div>
 
-              <div id="atlas-disease-svg" class="atlas-svg-stage" style="margin-top:12px;"></div>
+              <div id="atlas-disease-svg" class="atlas-svg-stage u-mt-12"></div>
 
               <div class="inline-exp-footer">
                 <button type="button" class="beta-btn-secondary" id="atlas-send-to-bench">
@@ -383,7 +385,7 @@
                 <label>Frequência alélica p(A): <input type="range" id="atlas-hw-p" min="0.05" max="0.95" step="0.05" value="0.50"> <strong class="mono" id="atlas-hw-p-val">0.50</strong></label>
                 <label data-visible-layers="intermediate advanced">Seleção contra aa (s): <input type="range" id="atlas-hw-s" min="0" max="0.80" step="0.05" value="0"> <strong class="mono" id="atlas-hw-s-val">0.00</strong></label>
               </div>
-              <div id="atlas-popgen-svg" class="atlas-svg-stage" style="margin-top:10px;"></div>
+              <div id="atlas-popgen-svg" class="atlas-svg-stage u-mt-10"></div>
               <p id="atlas-popgen-summary" class="muted-text mono atlas-popgen-summary" aria-live="polite"></p>
               <div class="inline-exp-footer">
                 <button type="button" class="beta-btn-secondary" data-open-lab="popgen"><i class="fas fa-external-link-alt"></i> Simular Deriva &amp; Seleção (Monte Carlo)</button>
@@ -412,7 +414,7 @@
               </div>
               <div id="atlas-cytogen-svg" class="atlas-svg-stage"></div>
               <div class="atlas-pedigree-subbox">
-                <div class="inline-exp-header" style="margin-bottom:8px;">
+                <div class="inline-exp-header u-mb-8">
                   <strong><i class="fas fa-sitemap"></i> Guia Visual de Heredogramas</strong>
                   <select id="atlas-pedigree-select" class="beta-btn-mini" aria-label="Padrão de herança no heredograma">
                     <option value="AD">Autossômica Dominante (AD)</option>
@@ -421,11 +423,11 @@
                     <option value="XD">Ligada ao X Dominante (XD)</option>
                   </select>
                 </div>
-                <div id="atlas-pedigree-svg" class="pedigree-svg-host" style="margin-bottom:6px;"></div>
-                <div class="pedigree-legend mono" style="margin-bottom:4px;">
+                <div id="atlas-pedigree-svg" class="pedigree-svg-host u-mb-6"></div>
+                <div class="pedigree-legend mono u-mb-4">
                   <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span><span>↗ Probando</span><span>= Consanguinidade</span><span>/ Falecido</span>
                 </div>
-                <p id="atlas-pedigree-desc" class="muted-text" style="margin:0; font-size:0.8rem;"></p>
+                <p id="atlas-pedigree-desc" class="muted-text u-m-0 u-fs-80"></p>
               </div>
               <div class="inline-exp-footer wb-compare-group">
                 <button type="button" class="beta-btn-secondary" data-open-lab="karyotype"><i class="fas fa-external-link-alt"></i> Explorar Cariótipo (Denver)</button>
@@ -442,7 +444,7 @@
 
           <!-- P2: Glossário Rápido Contextual do Capítulo + Flashcards -->
           <section class="atlas-glossary-box" id="atlas-glossary-box" aria-label="Glossário do capítulo">
-            <div class="wb-section-head" style="margin-bottom:6px;">
+            <div class="wb-section-head u-mb-6">
               <span class="strand-panel-title"><i class="fas fa-spell-check" aria-hidden="true"></i> Glossário Rápido do Capítulo (clique no termo)</span>
               <button type="button" class="beta-btn-mini" id="atlas-flashcard-toggle" aria-pressed="false" title="Estudar termos em formato de Flashcards interativos">
                 <i class="fas fa-layer-group" aria-hidden="true"></i> Modo Flashcard
@@ -455,7 +457,7 @@
 
           <!-- P2: Micro-Questão Formativa do Capítulo -->
           <section class="atlas-quickcheck-box" id="atlas-quickcheck-box" aria-label="Cheque seu entendimento">
-            <div class="wb-section-head" style="margin-bottom:8px;">
+            <div class="wb-section-head u-mb-8">
               <div class="wb-compare-group">
                 <span class="strand-panel-title"><i class="fas fa-check-circle" aria-hidden="true"></i> Cheque seu Entendimento</span>
                 <span class="orf-frame-badge" id="atlas-qc-diff">Básico</span>
@@ -463,7 +465,7 @@
               </div>
               <button type="button" class="beta-btn-mini" id="atlas-qc-next">Outra Questão</button>
             </div>
-            <p id="atlas-qc-prompt" class="muted-text" style="margin-bottom:8px; font-weight:600; color:var(--fg);"></p>
+            <p id="atlas-qc-prompt" class="muted-text u-mb-8 u-fg-semibold"></p>
             <div id="atlas-qc-opts" class="atlas-qc-opts"></div>
             <div id="atlas-qc-fb" class="eval-feedback" aria-live="polite" hidden></div>
           </section>
@@ -478,11 +480,11 @@
 
         <aside class="atlas-sidebar" id="atlas-sidebar">
           <div class="beta-card">
-            <div class="wb-section-head" style="margin-bottom:6px;">
-              <h3 style="margin:0;"><i class="fas fa-book"></i> Caderno do Aluno</h3>
+            <div class="wb-section-head u-mb-6">
+              <h3 class="u-m-0"><i class="fas fa-book"></i> Caderno do Aluno</h3>
               <button type="button" class="beta-btn-mini" id="notebook-export-btn" title="Exportar todas as anotações em Markdown"><i class="fas fa-download"></i> .md</button>
             </div>
-            <p id="notebook-prompt-hint" class="muted-text" style="font-size:0.8rem;">Registre hipóteses sobre o capítulo atual (salvo offline em IndexedDB).</p>
+            <p id="notebook-prompt-hint" class="muted-text u-fs-80">Registre hipóteses sobre o capítulo atual (salvo offline em IndexedDB).</p>
             <textarea id="notebook-input" class="beta-textarea" rows="4"
               placeholder="Escreva sua observação ou hipótese deste capítulo..."></textarea>
             <button type="button" class="beta-btn-primary full-width" id="notebook-save-btn">
@@ -493,6 +495,7 @@
           </div>
         </aside>
       </div>
+      </template>
     </section>
 
     <!-- ═══════════════════════════════════════════════════════════════
@@ -820,6 +823,8 @@
 
           <!-- SUB-MÓDULO: CRISPR-Cas9 -->
           <div id="lab-panel-crispr" class="lab-panel" hidden>
+      <template data-lazy-tpl>
+
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Editor Genômico CRISPR-Cas9 / Cas12a</h2>
@@ -853,7 +858,7 @@
                   autocapitalize="characters" autocomplete="off" spellcheck="false"
                   placeholder="Template doador HDR (ex.: GACTCCTCTG)...">
               </div>
-              <div id="crispr-map-svg" class="atlas-svg-stage" style="margin-bottom:10px;" hidden></div>
+              <div id="crispr-map-svg" class="atlas-svg-stage u-mb-10" hidden></div>
               <div id="crispr-targets-list" class="orf-list"></div>
               <div id="crispr-result-box" class="crispr-result-box" hidden>
                 <div class="strand-panel-title">PRÉVIA DA EDIÇÃO (DIFF)</div>
@@ -873,7 +878,7 @@
                   </div>
                 </div>
                 <div id="crispr-base-edit-out" class="mendel-summary mono">Selecione um alvo PAM acima para simular edição de bases sem DSB (CBE/ABE) ou escanear off-targets.</div>
-                <div id="crispr-offtarget-out" class="muted-text mono" style="font-size:0.76rem; margin-top:6px;"></div>
+                <div id="crispr-offtarget-out" class="muted-text mono u-fs-76 u-mt-6"></div>
               </div>
               <details class="lab-formulas-box">
                 <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (CRISPR-Cas)</summary>
@@ -885,10 +890,13 @@
                 </ul>
               </details>
             </div>
-          </div>
+      </template>
+    </div>
 
           <!-- SUB-MÓDULO: GENÉTICA MENDELIANA -->
           <div id="lab-panel-mendel" class="lab-panel" hidden>
+      <template data-lazy-tpl>
+
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Laboratório de Genética Mendeliana</h2>
@@ -1028,17 +1036,17 @@
                     </select>
                   </label>
                 </div>
-                <div id="link-crossover-svg" class="atlas-svg-stage" style="margin:10px 0;"></div>
+                <div id="link-crossover-svg" class="atlas-svg-stage u-my-10"></div>
                 <div id="link-grid" class="punnett-grid"></div>
                 <div id="link-bars" class="pheno-bars-wrap"></div>
                 <div id="link-summary" class="mendel-summary mono"></div>
-                <div class="hydropathy-box" style="margin-top:10px;">
-                  <div class="strand-panel-title" style="margin-bottom:6px;">MAPEAMENTO DE 3 PONTOS (A–B–C · INTERFERÊNCIA I = 1 − c)</div>
+                <div class="hydropathy-box u-mt-10">
+                  <div class="strand-panel-title u-mb-6">MAPEAMENTO DE 3 PONTOS (A–B–C · INTERFERÊNCIA I = 1 − c)</div>
                   <div class="popgen-controls">
-                    <label>Parentais: <input type="number" id="tp-par" min="0" value="760" style="width:70px;"></label>
-                    <label>SCO (A–B): <input type="number" id="tp-sco1" min="0" value="110" style="width:64px;"></label>
-                    <label>SCO (B–C): <input type="number" id="tp-sco2" min="0" value="120" style="width:64px;"></label>
-                    <label>DCO (Duplos): <input type="number" id="tp-dco" min="0" value="10" style="width:58px;"></label>
+                    <label>Parentais: <input class="u-w-70" type="number" id="tp-par" min="0" value="760"></label>
+                    <label>SCO (A–B): <input class="u-w-64" type="number" id="tp-sco1" min="0" value="110"></label>
+                    <label>SCO (B–C): <input class="u-w-64" type="number" id="tp-sco2" min="0" value="120"></label>
+                    <label>DCO (Duplos): <input class="u-w-58" type="number" id="tp-dco" min="0" value="10"></label>
                   </div>
                   <div id="tp-out" class="mendel-summary mono"></div>
                 </div>
@@ -1066,10 +1074,13 @@
                 </ul>
               </details>
             </div>
-          </div>
+      </template>
+    </div>
 
           <!-- SUB-MÓDULO: GENÉTICA POPULACIONAL (HARDY-WEINBERG + DERIVA + SELEÇÃO) -->
           <div id="lab-panel-popgen" class="lab-panel" hidden>
+      <template data-lazy-tpl>
+
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Equilíbrio de Hardy-Weinberg, Seleção &amp; Deriva</h2>
@@ -1129,8 +1140,8 @@
                   <label>Intensidade i (Bulmer): <input type="number" id="breed-bulmer-i" min="0.2" max="2.6" step="0.1" value="1.4"></label>
                 </div>
                 <div id="breed-out" class="mendel-summary mono"></div>
-                <div id="breed-bulmer-svg" class="atlas-svg-stage" style="margin-top:10px;"></div>
-                <div id="breed-bulmer-out" class="muted-text mono" style="font-size:0.78rem; margin-top:6px;"></div>
+                <div id="breed-bulmer-svg" class="atlas-svg-stage u-mt-10"></div>
+                <div id="breed-bulmer-out" class="muted-text mono u-fs-78 u-mt-6"></div>
               </div>
               <div class="hydropathy-box" data-visible-layers="advanced">
                 <div class="wb-section-head">
@@ -1142,15 +1153,15 @@
                   </div>
                 </div>
                 <div class="popgen-controls">
-                  <label>f(AB): <input type="number" id="ld-fab-up" min="0" max="1" step="0.05" value="0.40" style="width:66px;"></label>
-                  <label>f(Ab): <input type="number" id="ld-fAb" min="0" max="1" step="0.05" value="0.10" style="width:66px;"></label>
-                  <label>f(aB): <input type="number" id="ld-faB" min="0" max="1" step="0.05" value="0.10" style="width:66px;"></label>
-                  <label>f(ab): <input type="number" id="ld-fab-lo" min="0" max="1" step="0.05" value="0.40" style="width:66px;"></label>
-                  <label>Recomb. r: <input type="number" id="ld-r" min="0.01" max="0.50" step="0.01" value="0.10" style="width:66px;"></label>
-                  <label title="Número de indivíduos diploides (equivalente a 2N haplótipos)">N (dipl.): <input type="number" id="ld-n" min="20" max="10000" step="50" value="500" style="width:74px;"></label>
+                  <label>f(AB): <input class="u-w-66" type="number" id="ld-fab-up" min="0" max="1" step="0.05" value="0.40"></label>
+                  <label>f(Ab): <input class="u-w-66" type="number" id="ld-fAb" min="0" max="1" step="0.05" value="0.10"></label>
+                  <label>f(aB): <input class="u-w-66" type="number" id="ld-faB" min="0" max="1" step="0.05" value="0.10"></label>
+                  <label>f(ab): <input class="u-w-66" type="number" id="ld-fab-lo" min="0" max="1" step="0.05" value="0.40"></label>
+                  <label>Recomb. r: <input class="u-w-66" type="number" id="ld-r" min="0.01" max="0.50" step="0.01" value="0.10"></label>
+                  <label title="Número de indivíduos diploides (equivalente a 2N haplótipos)">N (dipl.): <input class="u-w-74" type="number" id="ld-n" min="20" max="10000" step="50" value="500"></label>
                 </div>
-                <div id="ld-svg-host" class="atlas-svg-stage" style="margin-top:8px;"></div>
-                <div id="ld-out" class="mendel-summary mono" style="margin-top:6px;"></div>
+                <div id="ld-svg-host" class="atlas-svg-stage u-mt-8"></div>
+                <div id="ld-out" class="mendel-summary mono u-mt-6"></div>
               </div>
               <details class="lab-formulas-box">
                 <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Populações &amp; Melhoramento)</summary>
@@ -1162,10 +1173,13 @@
                 </ul>
               </details>
             </div>
-          </div>
+      </template>
+    </div>
 
           <!-- SUB-MÓDULO: HEREDOGRAMAS SVG -->
           <div id="lab-panel-pedigree" class="lab-panel" hidden>
+      <template data-lazy-tpl>
+
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Laboratório de Heredogramas (3 Gerações)</h2>
@@ -1191,10 +1205,10 @@
                   <span>Consanguinidade (= · F=1/16)</span>
                 </label>
                 <label data-visible-layers="advanced">Filhos homens normais (Bayes XR):
-                  <input type="number" id="pedigree-bayes-sons" min="0" max="6" value="0" style="width:54px;">
+                  <input class="u-w-54" type="number" id="pedigree-bayes-sons" min="0" max="6" value="0">
                 </label>
                 <label data-visible-layers="advanced">Freq. q (AR):
-                  <input type="number" id="pedigree-bayes-q" min="0.005" max="0.5" step="0.005" value="0.02" style="width:68px;">
+                  <input class="u-w-68" type="number" id="pedigree-bayes-q" min="0.005" max="0.5" step="0.005" value="0.02">
                 </label>
                 <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
                   <input type="checkbox" id="pedigree-blind-mode">
@@ -1225,10 +1239,13 @@
                 </ul>
               </details>
             </div>
-          </div>
+      </template>
+    </div>
 
           <!-- SUB-MÓDULO: CARIÓTIPO (DENVER + NÃO-DISJUNÇÃO) -->
           <div id="lab-panel-karyotype" class="lab-panel" hidden>
+      <template data-lazy-tpl>
+
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Citogenética &amp; Cariótipo (Classificação de Denver)</h2>
@@ -1266,7 +1283,7 @@
                     </select>
                   </div>
                 </div>
-                <div id="karyo-meiosis-svg" class="atlas-svg-stage" style="margin-bottom:8px;"></div>
+                <div id="karyo-meiosis-svg" class="atlas-svg-stage u-mb-8"></div>
                 <div id="karyo-meiosis-out" class="mendel-summary mono"></div>
               </div>
               <div class="hydropathy-box" data-visible-layers="advanced">
@@ -1284,7 +1301,7 @@
                     <button type="button" class="beta-btn-mini" id="molcyto-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
                 </div>
-                <div id="molcyto-svg-host" class="atlas-svg-stage" style="margin:8px 0;"></div>
+                <div id="molcyto-svg-host" class="atlas-svg-stage u-my-8"></div>
                 <div id="molcyto-summary" class="mendel-summary mono"></div>
               </div>
               <details class="lab-formulas-box">
@@ -1296,10 +1313,13 @@
                 </ul>
               </details>
             </div>
-          </div>
+      </template>
+    </div>
 
           <!-- SUB-MÓDULO: PESQUISA & PÓS (PCR SANTALUCIA · GEL RFLP · SANGER · qPCR · ACMG 2015 · NSGC) -->
           <div id="lab-panel-research" class="lab-panel" hidden>
+      <template data-lazy-tpl>
+
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Estúdio de Pesquisa &amp; Diagnóstico Molecular</h2>
@@ -1316,9 +1336,9 @@
               <div id="research-sub-pcr" class="mendel-subpanel">
                 <p class="muted-text">Desenha primers Forward/Reverse sobre a sequência ativa usando termodinâmica <strong>SantaLucia &amp; Hicks (2004) Nearest-Neighbor</strong> (com correção <code>[Na⁺]</code> + <code>[Mg²⁺]</code>) e simula digestão de restrição / <strong>PCR-RFLP</strong> (ex.: <em>DdeI</em> diferenciando HbA vs. HbS) em gel UV.</p>
                 <div class="popgen-controls">
-                  <label>Tamanho Primer (nt): <input type="number" id="pcr-primer-len" min="12" max="26" value="18" style="width:60px;"></label>
-                  <label>[Na⁺] (mM): <input type="number" id="pcr-na-mm" min="10" max="200" step="10" value="50" style="width:64px;"></label>
-                  <label>[Mg²⁺] (mM): <input type="number" id="pcr-mg-mm" min="0" max="5" step="0.5" value="1.5" style="width:58px;"></label>
+                  <label>Tamanho Primer (nt): <input class="u-w-60" type="number" id="pcr-primer-len" min="12" max="26" value="18"></label>
+                  <label>[Na⁺] (mM): <input class="u-w-64" type="number" id="pcr-na-mm" min="10" max="200" step="10" value="50"></label>
+                  <label>[Mg²⁺] (mM): <input class="u-w-58" type="number" id="pcr-mg-mm" min="0" max="5" step="0.5" value="1.5"></label>
                   <label>Enzima (Gel):
                     <select id="gel-enzyme-select" aria-label="Enzima de restrição para gel virtual"></select>
                   </label>
@@ -1333,8 +1353,8 @@
                   <button type="button" class="beta-btn-secondary" id="gel-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                 </div>
                 <div id="pcr-primers-out" class="mendel-summary mono research-out-pre"></div>
-                <div id="gel-svg-host" class="atlas-svg-stage" style="margin:10px 0;"></div>
-                <div id="gel-summary-out" class="muted-text mono" style="font-size:0.78rem;"></div>
+                <div id="gel-svg-host" class="atlas-svg-stage u-my-10"></div>
+                <div id="gel-summary-out" class="muted-text mono u-fs-78"></div>
               </div>
 
               <!-- Sub-aba 2: Eletroferograma Sanger + RT-qPCR ΔΔCt -->
@@ -1350,19 +1370,19 @@
                     <button type="button" class="beta-btn-mini" id="sanger-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
                 </div>
-                <div id="sanger-svg-host" class="atlas-svg-stage" style="margin-bottom:14px;"></div>
+                <div id="sanger-svg-host" class="atlas-svg-stage u-mb-14"></div>
 
                 <div class="hydropathy-box">
-                  <div class="strand-panel-title" style="margin-bottom:8px;">RT-qPCR QUANTITATIVO — LIVAK (2⁻ΔΔCt) &amp; PFAFFL (2001)</div>
+                  <div class="strand-panel-title u-mb-8">RT-qPCR QUANTITATIVO — LIVAK (2⁻ΔΔCt) &amp; PFAFFL (2001)</div>
                   <div class="popgen-controls">
-                    <label>Ct Alvo (Ctrl): <input type="number" id="qpcr-t-ctrl" step="0.1" min="5" max="39" value="24.0" style="width:66px;"></label>
-                    <label>Ct Ref (Ctrl): <input type="number" id="qpcr-r-ctrl" step="0.1" min="5" max="39" value="18.5" style="width:66px;"></label>
-                    <label>Ct Alvo (Trat): <input type="number" id="qpcr-t-treat" step="0.1" min="5" max="39" value="21.0" style="width:66px;"></label>
-                    <label>Ct Ref (Trat): <input type="number" id="qpcr-r-treat" step="0.1" min="5" max="39" value="18.6" style="width:66px;"></label>
-                    <label>E Alvo (%): <input type="number" id="qpcr-eff" step="1" min="75" max="125" value="100" style="width:62px;"></label>
-                    <label>E Ref (%): <input type="number" id="qpcr-eff-ref" step="1" min="75" max="125" value="100" style="width:62px;"></label>
+                    <label>Ct Alvo (Ctrl): <input class="u-w-66" type="number" id="qpcr-t-ctrl" step="0.1" min="5" max="39" value="24.0"></label>
+                    <label>Ct Ref (Ctrl): <input class="u-w-66" type="number" id="qpcr-r-ctrl" step="0.1" min="5" max="39" value="18.5"></label>
+                    <label>Ct Alvo (Trat): <input class="u-w-66" type="number" id="qpcr-t-treat" step="0.1" min="5" max="39" value="21.0"></label>
+                    <label>Ct Ref (Trat): <input class="u-w-66" type="number" id="qpcr-r-treat" step="0.1" min="5" max="39" value="18.6"></label>
+                    <label>E Alvo (%): <input class="u-w-62" type="number" id="qpcr-eff" step="1" min="75" max="125" value="100"></label>
+                    <label>E Ref (%): <input class="u-w-62" type="number" id="qpcr-eff-ref" step="1" min="75" max="125" value="100"></label>
                   </div>
-                  <div id="qpcr-svg-host" class="atlas-svg-stage" style="margin:8px 0;"></div>
+                  <div id="qpcr-svg-host" class="atlas-svg-stage u-my-8"></div>
                   <div id="qpcr-out" class="mendel-summary mono"></div>
                 </div>
               </div>
@@ -1372,14 +1392,14 @@
                 <div class="wb-section-head">
                   <div>
                     <div class="strand-panel-title">CLASSIFICADOR DE VARIANTES CLÍNICAS — ACMG / AMP (RICHARDS ET AL., 2015)</div>
-                    <p class="muted-text" style="margin:4px 0 0;">Marque as evidências disponíveis para calcular automaticamente a classe clínica (P / LP / VUS / LB / B).</p>
+                    <p class="muted-text u-mt-4">Marque as evidências disponíveis para calcular automaticamente a classe clínica (P / LP / VUS / LB / B).</p>
                   </div>
                   <div class="wb-compare-group">
                     <span id="acmg-tier-badge" class="mutation-badge">VUS</span>
                     <button type="button" class="beta-btn-mini" id="acmg-clear-btn">Limpar</button>
                   </div>
                 </div>
-                <div id="acmg-rule-out" class="mendel-summary mono" style="margin-bottom:10px;"></div>
+                <div id="acmg-rule-out" class="mendel-summary mono u-mb-10"></div>
                 <div id="acmg-criteria-grid" class="acmg-grid"></div>
               </div>
 
@@ -1388,7 +1408,7 @@
                 <div class="wb-section-head">
                   <div>
                     <div class="strand-panel-title">CONSTRUTOR INTERATIVO DE HEREDOGRAMAS (PADRÃO NSGC)</div>
-                    <p class="muted-text" style="margin:4px 0 0;">Clique em qualquer indivíduo para alternar <strong>Normal → Afetado → Portador (⊙)</strong> · <strong>Shift+Clique</strong> alterna Sexo (□/○) · <strong>Alt+Clique</strong> marca Falecido (/).</p>
+                    <p class="muted-text u-mt-4">Clique em qualquer indivíduo para alternar <strong>Normal → Afetado → Portador (⊙)</strong> · <strong>Shift+Clique</strong> alterna Sexo (□/○) · <strong>Alt+Clique</strong> marca Falecido (/).</p>
                   </div>
                   <div class="wb-compare-group">
                     <label class="wt-compare-toggle"><input type="checkbox" id="nsgc-consang-toggle"> <span>Consanguinidade (=)</span></label>
@@ -1397,8 +1417,8 @@
                     <button type="button" class="beta-btn-mini" id="nsgc-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
                 </div>
-                <div class="wb-compare-group" id="nsgc-tool-bar" role="group" aria-label="Ferramenta de toque do heredograma NSGC" style="margin-bottom:8px;">
-                  <span class="muted-text" style="font-size:0.78rem;">Modo de clique/toque:</span>
+                <div class="wb-compare-group u-mb-8" id="nsgc-tool-bar" role="group" aria-label="Ferramenta de toque do heredograma NSGC">
+                  <span class="muted-text u-fs-78">Modo de clique/toque:</span>
                   <button type="button" class="beta-btn-mini active" data-nsgc-tool="status">Estado (●/⊙)</button>
                   <button type="button" class="beta-btn-mini" data-nsgc-tool="sex">Sexo (□/○)</button>
                   <button type="button" class="beta-btn-mini" data-nsgc-tool="deceased">Falecido (/)</button>
@@ -1430,7 +1450,7 @@
                     <textarea id="pw-seq-b" class="beta-textarea mono" rows="2" spellcheck="false">ATGGTGCACCTGACTCCTGTGGAGAAGTCTGCC</textarea>
                   </label>
                 </div>
-                <div class="popgen-controls" style="margin-top:8px;">
+                <div class="popgen-controls u-mt-8">
                   <button type="button" class="beta-btn-primary" id="pw-run-btn">Executar Alinhamento Global</button>
                   <span id="pw-stats-badge" class="badge mono">Identidade: —</span>
                 </div>
@@ -1446,7 +1466,8 @@
                 </ul>
               </details>
             </div>
-          </div>
+      </template>
+    </div>
         </div><!-- /.wb-center -->
 
         <!-- Painel Direito: Inspector Bioquímico & Snapshots -->
@@ -1495,14 +1516,14 @@
             </div>
 
             <div class="ins-comp-wrap" data-visible-layers="advanced">
-              <div class="strand-panel-title" style="margin-bottom:6px;">Biotecnologia · Enzimas de Restrição</div>
-              <div id="ins-restriction-box" class="mono muted-text" style="font-size:0.74rem; line-height:1.45;">Nenhum sítio de corte detectado.</div>
-              <div class="strand-panel-title" style="margin:10px 0 4px;">Uso de Códons (RSCU)</div>
-              <div id="ins-rscu-box" class="mono muted-text" style="font-size:0.73rem; line-height:1.45;">—</div>
+              <div class="strand-panel-title u-mb-6">Biotecnologia · Enzimas de Restrição</div>
+              <div id="ins-restriction-box" class="mono muted-text u-fs-74 u-lh-relaxed">Nenhum sítio de corte detectado.</div>
+              <div class="strand-panel-title u-mt-10 u-mb-4">Uso de Códons (RSCU)</div>
+              <div id="ins-rscu-box" class="mono muted-text u-fs-73 u-lh-relaxed">—</div>
             </div>
 
             <div class="ins-comp-wrap" id="ins-comp-wrap" data-visible-layers="intermediate advanced">
-              <div class="strand-panel-title" style="margin-bottom:8px;">Composição Química</div>
+              <div class="strand-panel-title u-mb-8">Composição Química</div>
               <div id="ins-comp-chart" class="ins-comp-chart"></div>
             </div>
           </div>
@@ -1519,6 +1540,8 @@
          MODO 3: AVALIAÇÃO & DOCENTE (Casos Clínicos + Gerador A4)
          ═══════════════════════════════════════════════════════════════ -->
     <section class="beta-view" id="view-evaluation" hidden>
+      <template data-lazy-tpl>
+
       <div class="eval-grid">
         <div class="beta-card">
           <div class="card-kicker">Modo Desafio Multi-Categoria</div>
@@ -1565,7 +1588,7 @@
               </select>
             </label>
           </div>
-          <div class="wb-compare-group" style="margin-bottom:8px;">
+          <div class="wb-compare-group u-mb-8">
             <span class="orf-frame-badge mono" id="quiz-meta-badge">Banco: 121 questões + 8 geradores</span>
             <span class="orf-frame-badge mono" id="quiz-mastery-badge" hidden>Maestria salva: 0%</span>
             <button type="button" class="beta-btn-mini" id="beta-quiz-hint-btn" title="Ver dica pedagógica sem revelar o gabarito">
@@ -1643,6 +1666,7 @@
           <div id="docente-preview" class="docente-preview"></div>
         </div>
       </div>
+      </template>
     </section>
   </main>
 
@@ -1666,7 +1690,7 @@
       <div class="dlg-head">
         <div>
           <div class="card-kicker mono" id="aa-dlg-pos">Resíduo #1 · MET</div>
-          <h3 id="aa-dlg-title" style="margin:0;">Metionina</h3>
+          <h3 class="u-m-0" id="aa-dlg-title">Metionina</h3>
         </div>
         <span class="aa-dlg-class mono" id="aa-dlg-class">Apolar</span>
       </div>
@@ -1676,7 +1700,7 @@
           <img id="aa-dlg-img" src="" alt="Fórmula estrutural 2D do aminoácido" />
         </div>
         <div class="aa-dlg-specs">
-          <div class="biochem-metrics" style="margin-top:0;">
+          <div class="biochem-metrics u-mt-0">
             <div class="metric-tile"><span>Códon (RNAm)</span><strong class="mono" id="aa-dlg-codon">5'-AUG-3'</strong>
             </div>
             <div class="metric-tile"><span>Anticódon (tRNA)</span><strong class="mono"
@@ -1686,14 +1710,14 @@
             <div class="metric-tile"><span>Hidropatia (KD)</span><strong class="mono" id="aa-dlg-kd">+1.9</strong></div>
           </div>
           <div class="aa-dlg-meta">
-            <div class="mono" id="aa-dlg-pka" style="font-size:0.78rem; color:var(--accent); font-weight:600;"></div>
-            <p id="aa-dlg-note" class="muted-text" style="margin:4px 0 0;"></p>
+            <div class="mono u-fs-78 u-accent-semibold" id="aa-dlg-pka"></div>
+            <p id="aa-dlg-note" class="muted-text u-mt-4"></p>
           </div>
           <div id="aa-dlg-mut" class="eval-feedback" hidden></div>
         </div>
       </div>
 
-      <div class="dialog-actions" style="margin-top:14px;">
+      <div class="dialog-actions u-mt-14">
         <button type="submit" value="close" class="beta-btn-primary">Fechar</button>
       </div>
     </form>
@@ -1704,7 +1728,7 @@
     <div class="dlg-head">
       <div>
         <div class="card-kicker" id="ribo-kicker">Subunidades 60S + 40S · Ribozima 28S rRNA · eEF1A/eEF2 · eRF1</div>
-        <h3 id="ribo-title" style="margin:0;"><i class="fas fa-atom"></i> Tradução (Ribossomo)</h3>
+        <h3 class="u-m-0" id="ribo-title"><i class="fas fa-atom"></i> Tradução (Ribossomo)</h3>
       </div>
       <div class="repl-head-tools">
         <div class="repl-mode-switch" role="group" aria-label="Tipo de ribossomo" data-visible-layers="intermediate advanced">
@@ -1717,7 +1741,7 @@
     </div>
 
     <div id="ribo-empty-box" class="crispr-result-box" hidden>
-      <p class="muted-text" style="margin:0;">
+      <p class="muted-text u-m-0">
         Nenhum <strong>códon de iniciação (AUG)</strong> válido foi localizado no quadro ativo. Carregue uma sequência
         codificante de exemplo para animar a tradução.
       </p>
@@ -1731,11 +1755,11 @@
         <span class="orf-frame-badge" id="ribo-hud-step">Códon: 0 / 0</span>
         <span class="orf-frame-badge" id="ribo-hud-wobble" data-visible-layers="intermediate advanced">Wobble: —</span>
         <span class="orf-frame-badge" id="ribo-hud-factor" data-visible-layers="intermediate advanced">Fator: Met-tRNAi</span>
-        <label class="wt-compare-toggle" style="font-size:0.74rem; margin-left:auto;">
+        <label class="wt-compare-toggle u-fs-74 u-ml-auto">
           <input type="checkbox" id="ribo-game-toggle">
           <span>Desafio tRNA</span>
         </label>
-        <label class="wt-compare-toggle" style="font-size:0.74rem;" data-visible-layers="intermediate advanced">
+        <label class="wt-compare-toggle u-fs-74" data-visible-layers="intermediate advanced">
           <input type="checkbox" id="ribo-polysome-toggle">
           <span>Modo Polissomo</span>
         </label>
@@ -1798,7 +1822,7 @@
         <input type="range" id="ribo-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da tradução">
       </div>
 
-      <div class="wb-actions-bar sim-transport-bar" style="margin-bottom:0;">
+      <div class="wb-actions-bar sim-transport-bar u-mb-0">
         <div class="wb-actions">
           <button type="button" class="beta-btn-primary" id="ribo-play-btn"><i class="fas fa-play"></i>
             Reproduzir</button>
@@ -1828,7 +1852,7 @@
     <div class="dlg-head">
       <div>
         <div class="card-kicker" id="tx-kicker">TATA Box · RNA Pol II · Bolha (~12 pb) · Cap 5' (m⁷G) · Spliceossomo (GU–A–AG) · Poli-A</div>
-        <h3 id="tx-title" style="margin:0;"><i class="fas fa-cut"></i> Estúdio de Transcrição &amp; Splicing</h3>
+        <h3 class="u-m-0" id="tx-title"><i class="fas fa-cut"></i> Estúdio de Transcrição &amp; Splicing</h3>
       </div>
       <div class="repl-head-tools">
         <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da transcrição" data-visible-layers="intermediate advanced">
@@ -1840,7 +1864,7 @@
     </div>
 
     <div id="tx-empty-box" class="crispr-result-box" hidden>
-      <p class="muted-text" style="margin:0;">Insira uma sequência de DNA na Bancada para simular a abertura da bolha de transcrição, síntese 5'→3' do pré-RNAm e maturação por splicing.</p>
+      <p class="muted-text u-m-0">Insira uma sequência de DNA na Bancada para simular a abertura da bolha de transcrição, síntese 5'→3' do pré-RNAm e maturação por splicing.</p>
       <div>
         <button type="button" class="beta-btn-primary" id="tx-load-demo-btn">Carregar Sequência de Exemplo</button>
       </div>
@@ -1851,7 +1875,7 @@
         <span class="orf-frame-badge" id="tx-hud-phase">Etapa: Promotor</span>
         <span class="orf-frame-badge" id="tx-hud-rna-len">RNA: 0 nt</span>
         <span class="orf-frame-badge" id="tx-hud-isoform" data-visible-layers="intermediate advanced">Isoforma: Canônica (Éxons 1–2–3)</span>
-        <label class="wt-compare-toggle" id="tx-alt-splice-wrap" style="font-size:0.74rem; margin-left:auto;" data-visible-layers="intermediate advanced">
+        <label class="wt-compare-toggle u-fs-74 u-ml-auto" id="tx-alt-splice-wrap" data-visible-layers="intermediate advanced">
           <input type="checkbox" id="tx-alt-splice-toggle">
           <span>Splicing Alternativo (Pular Éxon 2)</span>
         </label>
@@ -1870,7 +1894,7 @@
       </div>
 
       <div class="tx-mature-box">
-        <div class="wb-section-head" style="margin-bottom:4px;">
+        <div class="wb-section-head u-mb-4">
           <span class="strand-panel-title">ARQUITETURA DO TRANSCRITO (PRÉ-RNAm → RNAm MADURO)</span>
           <button type="button" class="beta-btn-mini" id="tx-open-ribo-btn" title="Abrir Ribossomo 2.0 com esta sequência">
             Traduzir no Ribossomo →
@@ -1896,7 +1920,7 @@
         <input type="range" id="tx-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da transcrição e splicing">
       </div>
 
-      <div class="wb-actions-bar sim-transport-bar" style="margin-bottom:0;">
+      <div class="wb-actions-bar sim-transport-bar u-mb-0">
         <div class="wb-actions">
           <button type="button" class="beta-btn-primary" id="tx-play-btn"><i class="fas fa-play"></i>
             Reproduzir</button>
@@ -1926,7 +1950,7 @@
     <div class="dlg-head">
       <div>
         <div class="card-kicker" id="repl-kicker">DNA Girase (Topo II) · DnaB Helicase · SSB · DnaG Primase · Pol III &amp; I · DNA Ligase</div>
-        <h3 id="repl-title" style="margin:0;"><i class="fas fa-clone"></i> Replicação Semiconservativa</h3>
+        <h3 class="u-m-0" id="repl-title"><i class="fas fa-clone"></i> Replicação Semiconservativa</h3>
       </div>
       <div class="repl-head-tools">
         <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da replicação" data-visible-layers="intermediate advanced">
@@ -1942,7 +1966,7 @@
     </div>
 
     <div id="repl-empty-box" class="crispr-result-box" hidden>
-      <p class="muted-text" style="margin:0;">Insira uma sequência de DNA na Bancada para visualizar a abertura da
+      <p class="muted-text u-m-0">Insira uma sequência de DNA na Bancada para visualizar a abertura da
         forquilha e a síntese das fitas líder e tardia.</p>
       <div>
         <button type="button" class="beta-btn-primary" id="repl-load-demo-btn">Carregar Sequência de Exemplo</button>
@@ -2027,7 +2051,7 @@
         </div>
       </div>
 
-      <div class="wb-actions-bar sim-transport-bar" style="margin-bottom:0;">
+      <div class="wb-actions-bar sim-transport-bar u-mb-0">
         <div class="wb-actions">
           <button type="button" class="beta-btn-primary" id="repl-play-btn"><i class="fas fa-play"></i>
             Reproduzir</button>
@@ -2066,12 +2090,12 @@
 
   <!-- Modal Busca Rápida (Ctrl+K) -->
   <dialog id="search-dialog" class="beta-dialog">
-    <div class="dlg-head" style="margin-bottom:8px;">
-      <h3 style="margin:0;"><i class="fas fa-search" aria-hidden="true"></i> Busca Rápida (Atlas, Glossário &amp; Labs)</h3>
+    <div class="dlg-head u-mb-8">
+      <h3 class="u-m-0"><i class="fas fa-search" aria-hidden="true"></i> Busca Rápida (Atlas, Glossário &amp; Labs)</h3>
       <button type="button" class="beta-btn-mini" id="search-close-btn" aria-label="Fechar busca">✕</button>
     </div>
     <label for="search-input" class="sr-only">Buscar capítulo, termo ou laboratório</label>
-    <input type="text" id="search-input" class="wb-dna-input" style="width:100%; min-width:0; margin-bottom:10px; letter-spacing:0;"
+    <input type="text" id="search-input" class="wb-dna-input u-w-full u-minw-0 u-mb-10 u-tracking-0"
       placeholder="Digite: CRISPR, NMD, Epistasia, ΔF508, Populações, Cariótipo...">
     <div id="search-results" class="search-results-list"></div>
   </dialog>

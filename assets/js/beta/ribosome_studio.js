@@ -3,6 +3,7 @@
  * Estúdio de Tradução (Ribossomo 70S/80S), Composição Química SVG e Modal Estrutural 2D dos Aminoácidos.
  */
 
+import { hydrateIcons } from './icons.js';
 import { CODONS } from './bio.js';
 import {
   RIBO_MODELS,
@@ -322,6 +323,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     playBtn.innerHTML = playing
       ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar'
       : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir';
+    hydrateIcons(playBtn);
   };
 
   const syncOrgUI = () => {

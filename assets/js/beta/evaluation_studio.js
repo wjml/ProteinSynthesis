@@ -11,6 +11,7 @@ import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint } from './quiz_bank
 import { ATLAS_CHAPTER_META } from './atlas_extras.js';
 import { renderKaryotypePreviewPairs } from './visuals_labs.js';
 import { renderQrCodeSvg } from './qrcode_svg.js';
+import { hydrateIcons } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -262,7 +263,7 @@ export function generateDocenteList(forceReshuffle = false) {
         : `${baseOrigin}?mode=evaluation`;
       const qrBox = document.createElement('div');
       qrBox.className = 'docente-qr-box';
-      qrBox.appendChild(renderQrCodeSvg(qrUrl, { px: 76, quiet: 2, ariaLabel: `QR Code da Prova Tipo ${form.code} para abrir na Bancada` }));
+      qrBox.appendChild(renderQrCodeSvg(qrUrl, { px: 76, quiet: 4, ariaLabel: `QR Code da Prova Tipo ${form.code} para abrir na Bancada` }));
       const cap = document.createElement('span');
       cap.className = 'mono';
       cap.textContent = `Tipo ${form.code} · Bancada`;
@@ -323,15 +324,20 @@ export function initEvaluationStudio({
   $('docente-form-type')?.addEventListener('change', () => generateDocenteList(false));
   $('docente-qr-toggle')?.addEventListener('change', () => generateDocenteList(false));
   $('docente-count')?.addEventListener('change', () => generateDocenteList(true));
+  let docenteDebounceTimer = 0;
+  const scheduleDocentePreview = () => {
+    clearTimeout(docenteDebounceTimer);
+    docenteDebounceTimer = setTimeout(() => generateDocenteList(false), 180);
+  };
   const qrBaseEl = $('docente-qr-base');
   if (qrBaseEl) {
     qrBaseEl.value = getPref('proteinSynthesis.docenteQrBase', '');
     qrBaseEl.addEventListener('input', () => {
       setPref('proteinSynthesis.docenteQrBase', qrBaseEl.value.trim());
-      generateDocenteList(false);
+      scheduleDocentePreview();
     });
   }
-  ['docente-school', 'docente-teacher', 'docente-class'].forEach(id => $(id)?.addEventListener('input', () => generateDocenteList(false)));
+  ['docente-school', 'docente-teacher', 'docente-class'].forEach(id => $(id)?.addEventListener('input', scheduleDocentePreview));
   $('docente-print-btn')?.addEventListener('click', () => window.print());
   $('docente-export-md')?.addEventListener('click', exportMarkdownReport);
   generateDocenteList(true);
@@ -381,6 +387,7 @@ export function initEvaluationStudio({
     btn.innerHTML = reviewMistakesMode
       ? `<i class="fas fa-times" aria-hidden="true"></i> Sair da Revisão (${mistakesQueue.length})`
       : `<i class="fas fa-redo" aria-hidden="true"></i> Revisar Erros (${mistakesQueue.length})`;
+    hydrateIcons(btn);
   };
   syncMistakesButton();
 
@@ -569,6 +576,7 @@ export function initEvaluationStudio({
                 setMode('atlas');
                 selectAtlasChapter?.(targetCh);
               });
+              hydrateIcons(revBtn);
               fbBox.appendChild(revBtn);
             }
           }
@@ -624,6 +632,7 @@ export function initEvaluationStudio({
     ico.className = 'fas fa-lightbulb';
     ico.setAttribute('aria-hidden', 'true');
     hBox.append(ico, document.createTextNode(` ${getQuizHint(currentQuizItem)}`));
+    hydrateIcons(hBox);
     hBox.hidden = false;
   });
   $('quiz-review-mistakes-btn')?.addEventListener('click', () => {

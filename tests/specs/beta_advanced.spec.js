@@ -1,0 +1,146 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => {
+  test('Budget inicial de DOM (<1300 nós), Lazy Mounting e SVG Sprite sem i.fas residual', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await expect(page.locator('#view-workbench')).toBeVisible();
+
+    const bootMetrics = await page.evaluate(() => ({
+      domCount: document.querySelectorAll('*').length,
+      lazyRemaining: document.querySelectorAll('template[data-lazy-tpl]').length,
+      spriteSymbols: document.querySelectorAll('#ui-icon-sprite symbol').length,
+      svgUses: document.querySelectorAll('svg.ui-ico use').length,
+      unhydratedFa: document.querySelectorAll('i.fas:not(:has(svg.ui-ico)), i.far:not(:has(svg.ui-ico)), i.fab:not(:has(svg.ui-ico))').length,
+      atlasSvgBefore: document.querySelectorAll('#atlas-dogma-svg svg').length,
+      evalOptsBefore: document.querySelectorAll('#eval-options .eval-opt-btn').length
+    }));
+
+    expect(bootMetrics.domCount).toBeLessThan(1300);
+    expect(bootMetrics.lazyRemaining).toBe(8);
+    expect(bootMetrics.spriteSymbols).toBeGreaterThanOrEqual(25);
+    expect(bootMetrics.svgUses).toBeGreaterThanOrEqual(10);
+    expect(bootMetrics.unhydratedFa).toBe(0);
+    expect(bootMetrics.atlasSvgBefore).toBe(0);
+    expect(bootMetrics.evalOptsBefore).toBe(0);
+
+    // Visitar Atlas monta #view-atlas sob demanda
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('#atlas-dogma-svg svg')).toBeVisible();
+    await expect(page.locator('#view-atlas template[data-lazy-tpl]')).toHaveCount(0);
+
+    // Visitar Avaliação monta #view-evaluation sob demanda
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#eval-options .eval-opt-btn')).toHaveCount(4);
+    await expect(page.locator('#view-evaluation template[data-lazy-tpl]')).toHaveCount(0);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('Headers HTTP: compressão br/gzip, cache longo em fontes/imagens e CSP estrita', async ({ request }) => {
+    const htmlRes = await request.get('/', {
+      headers: { 'Accept-Encoding': 'br, gzip' }
+    });
+    expect(htmlRes.ok()).toBeTruthy();
+    expect(htmlRes.headers()['content-encoding']).toMatch(/^(br|gzip)$/);
+    expect((htmlRes.headers()['vary'] || '').toLowerCase()).toContain('accept-encoding');
+    expect(htmlRes.headers()['x-content-type-options']).toBe('nosniff');
+    expect(htmlRes.headers()['x-frame-options']).toBe('DENY');
+    expect(htmlRes.headers()['content-security-policy']).toContain("script-src 'self'");
+    expect(htmlRes.headers()['content-security-policy']).toContain("object-src 'none'");
+
+    const cssRes = await request.get('/assets/style/beta.css', {
+      headers: { 'Accept-Encoding': 'br, gzip' }
+    });
+    expect(cssRes.ok()).toBeTruthy();
+    expect(cssRes.headers()['content-encoding']).toMatch(/^(br|gzip)$/);
+
+    const fontRes = await request.get('/assets/fonts/inter-400-latin.woff2');
+    expect(fontRes.ok()).toBeTruthy();
+    expect(fontRes.headers()['cache-control']).toContain('max-age=604800');
+
+    const imgRes = await request.get('/assets/images/icon-beta.png');
+    expect(imgRes.ok()).toBeTruthy();
+    expect(imgRes.headers()['cache-control']).toContain('max-age=604800');
+  });
+
+  test('Web Worker para sequência longa (>2000 nt) mantém UI responsiva e sem erros', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    const longSeq = 'ATGGCTAGCTAC'.repeat(210); // 2520 nt (> 2000 nt)
+    await page.locator('#wb-dna-input').fill(longSeq);
+    await expect(page.locator('#wb-seq-stats')).toContainText('2520 nt', { timeout: 10000 });
+    await expect(page.locator('#wb-protein-grid .aa-card').first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Docente A4 anti-XSS, debounce e QR Code com quiet zone 4', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#docente-school')).toBeVisible();
+
+    const xssPayload = 'Escola <img src=x onerror="window.__xssFired=true">';
+    await page.locator('#docente-school').fill(xssPayload);
+    await page.waitForTimeout(320); // > 180 ms debounce
+
+    const previewState = await page.evaluate(() => {
+      const preview = document.getElementById('docente-preview');
+      const qrSvg = preview?.querySelector('.docente-qr-box svg');
+      return {
+        text: preview?.textContent || '',
+        injectedImgs: preview?.querySelectorAll('img').length || 0,
+        xssFired: Boolean(window.__xssFired),
+        qrViewBox: qrSvg?.getAttribute('viewBox') || ''
+      };
+    });
+
+    expect(previewState.injectedImgs).toBe(0);
+    expect(previewState.xssFired).toBe(false);
+    expect(previewState.text).toContain('<img src=x');
+    // Matriz QR v2+ (>=25) + 4*2 quiet zone >= 33
+    const vbParts = previewState.qrViewBox.split(/\s+/).map(Number);
+    expect(vbParts.length).toBe(4);
+    expect(vbParts[2]).toBeGreaterThanOrEqual(33);
+    expect(errors).toEqual([]);
+  });
+
+  test('Deep-links e Pesquisa & Pós (PCR, Gel RFLP HbS, qPCR, ACMG e NSGC) funcionam sem overflow', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    // Deep-link direto em Heredograma modo cego
+    await page.goto('/beta?mode=workbench&lab=pedigree&blind=1');
+    await expect(page.locator('#lab-panel-pedigree')).toBeVisible();
+    await expect(page.locator('#pedigree-guess-box')).toBeVisible();
+    await expect(page.locator('#pedigree-pattern-select')).toBeHidden();
+
+    // Abrir Pesquisa & Pós e validar sub-módulos
+    await page.locator('#beta-lab-switcher [data-lab="research"]').click();
+    await expect(page.locator('#lab-panel-research')).toBeVisible();
+    await page.locator('#pcr-load-hbb294-btn').click();
+    await expect(page.locator('#gel-summary-out')).toContainText('HbS');
+
+    await page.locator('#research-mode-tabs [data-res-tab="pairwise"]').click();
+    await page.locator('#pw-run-btn').click();
+    await expect(page.locator('#pw-stats-badge')).toContainText('Identidade');
+
+    await page.locator('#research-mode-tabs [data-res-tab="acmg"]').click();
+    await expect(page.locator('#acmg-tier-badge')).toContainText('Patogênica');
+
+    // Deep-link em Atlas Cap. 6 CRISPR
+    await page.goto('/beta?mode=atlas&ch=crispr');
+    await expect(page.locator('#atlas-crispr-svg svg')).toBeVisible();
+
+    // Verificar zero overflow horizontal no viewport atual (desktop/tablet/mobile via Playwright projects)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+});

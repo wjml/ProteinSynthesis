@@ -5,6 +5,7 @@
  */
 
 import { FALLBACK_DISEASES, CODONS } from './bio.js';
+import { hydrateIcons } from './icons.js';
 import { getPref, setPref } from './store.js';
 import { CODON_64 } from './labs_extra.js';
 import {
@@ -171,6 +172,7 @@ export function initAtlasStudio({
     if ($('atlas-tts-btn')) {
       $('atlas-tts-btn').setAttribute('aria-pressed', 'false');
       $('atlas-tts-btn').innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
+      hydrateIcons($('atlas-tts-btn'));
     }
 
     document.querySelectorAll('.atlas-article .atlas-chapter').forEach((el) => {
@@ -190,6 +192,7 @@ export function initAtlasStudio({
       nextBtn.innerHTML = isLast
         ? 'Ir para Avaliação Completa <i class="fas fa-graduation-cap" aria-hidden="true"></i>'
         : 'Próximo Capítulo <i class="fas fa-arrow-right" aria-hidden="true"></i>';
+      hydrateIcons(nextBtn);
     }
     if ($('notebook-ch-tag')) $('notebook-ch-tag').textContent = meta.tag;
     if ($('notebook-prompt-hint')) $('notebook-prompt-hint').textContent = meta.hint;
@@ -220,6 +223,7 @@ export function initAtlasStudio({
           window.speechSynthesis.cancel();
           ttsBtn.setAttribute('aria-pressed', 'false');
           ttsBtn.innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
+          hydrateIcons(ttsBtn);
           return;
         }
         const art = document.querySelector(`#atlas-ch-${currentAtlasCh}`);
@@ -232,11 +236,13 @@ export function initAtlasStudio({
         const resetTtsBtn = () => {
           ttsBtn.setAttribute('aria-pressed', 'false');
           ttsBtn.innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
+          hydrateIcons(ttsBtn);
         };
         u.onend = resetTtsBtn;
         u.onerror = resetTtsBtn;
         ttsBtn.setAttribute('aria-pressed', 'true');
         ttsBtn.innerHTML = '<i class="fas fa-stop" aria-hidden="true"></i> Parar Áudio';
+        hydrateIcons(ttsBtn);
         window.speechSynthesis.speak(u);
       });
     }
