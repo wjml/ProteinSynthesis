@@ -402,4 +402,66 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     expect(overflow).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
+
+  test('Sanger completo (>24 nt), faixa Phred Q20 separada, scroll/zoom & Topo Prok/Euk na Replicação', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('/beta');
+
+    // Carregar referência estendida 57 nt para validar ausência do corte em 24 nt e scroll + zoom no Sanger
+    await page.locator('#wb-ref-list .ref-item', { hasText: '57 nt' }).first().click();
+    await page.locator('#beta-lab-switcher [data-lab="research"]').click();
+    await page.locator('#research-mode-tabs [data-res-tab="sanger"]').click();
+    const sangerSvg = page.locator('#sanger-svg-host svg');
+    await expect(sangerSvg).toBeVisible();
+    await expect(sangerSvg).toContainText('Q20');
+    await expect(sangerSvg).toContainText('Q40');
+    const initialMetrics = await page.evaluate(() => {
+      const host = document.getElementById('sanger-svg-host');
+      const svg = host?.querySelector('svg');
+      return {
+        svgW: svg ? Number(svg.getAttribute('width')) : 0,
+        scrollW: host?.scrollWidth || 0,
+        clientW: host?.clientWidth || 0,
+        readout: document.getElementById('sanger-range-readout')?.textContent || '',
+        rectBehindPeaks: svg ? [...svg.querySelectorAll('rect')].filter(r => Number(r.getAttribute('y')) > 50 && Number(r.getAttribute('height')) > 30).length : -1
+      };
+    });
+    expect(initialMetrics.readout).toContain('/ 57 pb');
+    expect(initialMetrics.svgW).toBeGreaterThan(1400);
+    expect(initialMetrics.scrollW).toBeGreaterThan(initialMetrics.clientW);
+    expect(initialMetrics.rectBehindPeaks).toBe(0);
+
+    // Zoom + amplia SVG, Ajustar ajusta à largura disponível
+    await page.locator('#sanger-zoom-in').click();
+    await expect(page.locator('#sanger-zoom-val')).toContainText('30 px/pb');
+    await page.locator('#sanger-zoom-fit').click();
+    const fitWidth = await page.evaluate(() => Number(document.querySelector('#sanger-svg-host svg')?.getAttribute('width') || 0));
+    expect(fitWidth).toBeLessThan(initialMetrics.svgW);
+
+    // Replicação: retornar à Síntese & ORFs e validar DNA Girase + ATP em Prok vs Topo I/II Nick ssDNA em Euk (0 NaN)
+    await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
+    await page.locator('#wb-replication-btn').click();
+    await expect(page.locator('#repl-scene-svg')).toBeVisible();
+    await page.locator('#repl-step-btn').click();
+    await page.locator('#repl-step-btn').click();
+    await page.locator('#repl-step-btn').click();
+    await expect(page.locator('#repl-scene-svg')).toContainText('GIR (Topo II)');
+    await expect(page.locator('#repl-scene-svg')).toContainText('ATP');
+    await expect(page.locator('#repl-scene-svg')).toContainText('Torção (+ΔLk)');
+    const prokHtml = await page.locator('#repl-scene-svg').innerHTML();
+    expect(prokHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+
+    await page.locator('#repl-org-euk').click();
+    await page.locator('#repl-step-btn').click();
+    await page.locator('#repl-step-btn').click();
+    await page.locator('#repl-step-btn').click();
+    await expect(page.locator('#repl-scene-svg')).toContainText('TOPO I/II');
+    await expect(page.locator('#repl-scene-svg')).toContainText('Nick ssDNA');
+    const eukHtml = await page.locator('#repl-scene-svg').innerHTML();
+    expect(eukHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+    await page.locator('#repl-close-btn').click();
+
+    expect(errors).toEqual([]);
+  });
 });

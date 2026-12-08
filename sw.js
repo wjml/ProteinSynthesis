@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v52';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v52';
+const CACHE_BETA = 'protein-synthesis-beta-v53';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v53';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -22,6 +22,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/labs.js',
   './assets/js/beta/labs_extra.js',
   './assets/js/beta/replication_engine.js',
+  './assets/js/beta/dna_glyphs.js',
   './assets/js/beta/dogma_engine.js',
   './assets/js/beta/ribosome_studio.js',
   './assets/js/beta/replication_studio.js',

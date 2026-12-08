@@ -18,6 +18,13 @@ import {
   buildPreMrnaModel,
   buildTxPopoverInfo
 } from '../../assets/js/beta/dogma_engine.js';
+import {
+  buildContouredBasePath,
+  buildLocalBasePath,
+  emitContouredBase,
+  emitLocalRotatedBase,
+  emitHBondDots
+} from '../../assets/js/beta/dna_glyphs.js';
 
 test('parseFasta e analyzeLocal removem cabeçalho >FASTA e mantêm paridade offline/online', () => {
   const raw = '>HBB_ATGC_HEADER\nTACCACGTGGACTGAGGACTCCTC';
@@ -839,7 +846,32 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v52/);
+  assert.match(swSrc, /protein-synthesis-beta-v53/);
+  assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
   assert.ok(!swSrc.includes('res.ok'));
   assert.match(swSrc, /res\.status === 200/);
+});
+
+test('Primitivas compartilhadas dna_glyphs geram geometria chave-fechadura limpa e ancorada (0 NaN, vBase=0)', async () => {
+  const out = [];
+  for (const base of ['A', 'T', 'C', 'G', 'U']) {
+    const contoured = buildContouredBasePath(100, [120, 122, 124], 138, 4.2, 8.0, 1, base);
+    assert.ok(contoured.startsWith('M ') && !/NaN|Infinity|undefined/.test(contoured));
+    const local = buildLocalBasePath(15, 4.2, 7.2, 1, base);
+    assert.ok(local.includes('0.0 ') && !/NaN|Infinity|undefined/.test(local));
+    emitContouredBase(out, {
+      x: 100, span: [120, 122, 124], yTip: 138, relief: 4.2, hw: 8.0, sgn: 1, base, col: 'var(--base-a)'
+    });
+    emitLocalRotatedBase(out, {
+      x: 100, yAttach: 122, angleDeg: 28, hLen: 15, relief: 4.2, hw: 7.2, sgn: 1, base, col: 'var(--base-t)'
+    });
+  }
+  emitHBondDots(out, { x: 100, yCenter: 150, hbCount: 3, opacity: 0.8 });
+  assert.ok(out.length >= 20);
+
+  const { computeSangerPhred } = await import('../../assets/js/beta/research_studio.js');
+  const qClean = computeSangerPhred(10, { isMixed: false, isDiff: false, isIndelShift: false });
+  const qHet = computeSangerPhred(19, { isMixed: true, isDiff: true, isIndelShift: false });
+  const qIndel = computeSangerPhred(15, { isMixed: true, isDiff: true, isIndelShift: true });
+  assert.ok(qClean >= 38 && qHet < 20 && qIndel < 20);
 });

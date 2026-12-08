@@ -141,30 +141,52 @@ export function renderAgaroseGelSvg(host, {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * 2. ELETROFEROGRAMA SANGER 4-CANAIS (+ PHRED Q-SCORE & INDEL HET)
+ * 2. ELETROFEROGRAMA SANGER 4-CANAIS (PHRED SEPARADO · SCROLL · ZOOM)
  * ═══════════════════════════════════════════════════════════════ */
-export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het', { showPhred = true } = {}) {
-  if (!host) return;
+export function computeSangerPhred(i, { isMixed, isDiff, isIndelShift, nearDiff = false }) {
+  if (isMixed && isIndelShift) {
+    return isDiff ? 12 + ((i * 5) % 5) : 22 + ((i * 3) % 4);
+  }
+  if (isMixed && isDiff) return 18;
+  const ripple = ((i * 7 + 3) % 5) - 1; // -1..+3
+  let q = i < 2 ? 34 + i * 2 : (i > 80 ? Math.max(24, 41 - Math.floor((i - 80) * 0.12)) : 40 + ripple);
+  if (nearDiff) q = Math.max(33, q - 3);
+  return Math.max(6, Math.min(48, q));
+}
+
+export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het', { showPhred = true, pxPerBase = 26 } = {}) {
+  if (!host) return { n: 0, pxPerBase: 26, padL: 36, variantPos: -1, indelPos: -1 };
   host.textContent = '';
 
-  const sWt = String(wtSeq || 'ATGGTGCACCTGACTCCTGAG').toUpperCase().replace(/[^ATCG]/g, '').slice(0, 24);
-  let sMut = String(mutSeq || sWt).toUpperCase().replace(/[^ATCG]/g, '').slice(0, 24);
-  const indelPos = zygosity === 'indel_het' ? Math.min(8, Math.max(3, Math.floor(sWt.length / 3))) : -1;
-  if (zygosity === 'indel_het' && sWt.length > indelPos + 2) {
-    // Modela deleção de 1 pb em heterozigose deslocando todos os picos subsequentes (-1 nt)
-    sMut = sWt.slice(0, indelPos) + sWt.slice(indelPos + 1) + (mutSeq[indelPos] || 'A');
+  const sWt = String(wtSeq || 'ATGGTGCACCTGACTCCTGAG').toUpperCase().replace(/[^ATCG]/g, '').slice(0, 300);
+  const sMutRaw = String(mutSeq || sWt).toUpperCase().replace(/[^ATCG]/g, '').slice(0, 300);
+  let sMut = sMutRaw;
+  const indelPos = zygosity === 'indel_het'
+    ? Math.min(Math.max(2, Math.floor(sWt.length / 3)), Math.max(2, sWt.length - 3))
+    : -1;
+  if (zygosity === 'indel_het' && sWt.length > indelPos + 1) {
+    // Modela deleção de 1 pb em heterozigose propagando sobreposição de fase até o fim da leitura
+    sMut = sWt.slice(0, indelPos) + sWt.slice(indelPos + 1) + (sMutRaw[indelPos] || 'A');
   }
-  const n = Math.max(1, Math.min(24, Math.max(sWt.length, sMut.length)));
+  const n = Math.max(1, Math.max(sWt.length, sMut.length));
 
-  const W = 620;
-  const H = 164;
-  const padL = 22;
-  const step = (W - padL * 2) / n;
-  const baseY = 126;
-  const peakH = 72;
+  const step = Math.max(12, Math.min(48, Number(pxPerBase) || 26));
+  const padL = 36;
+  const padR = 18;
+  const traceW = n * step;
+  const W = Math.max(580, Math.round(padL + padR + traceW));
+  const H = showPhred ? 190 : 146;
+  const baseY = showPhred ? 162 : 120;
+  const peakH = 74;
 
-  const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Eletroferograma Sanger capilar modo ${zygosity}` });
-  svg.appendChild(elSvg('rect', { x: 2, y: 2, width: W - 4, height: H - 4, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+  const svg = elSvg('svg', {
+    width: W,
+    height: H,
+    viewBox: `0 0 ${W} ${H}`,
+    role: 'img',
+    'aria-label': `Eletroferograma Sanger capilar modo ${zygosity} com ${n} pb`
+  });
+  svg.appendChild(elSvg('rect', { x: 1, y: 1, width: W - 2, height: H - 2, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
 
   const clrMap = {
     A: 'var(--sanger-a)',
@@ -172,95 +194,177 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     C: 'var(--sanger-c)',
     G: 'var(--sanger-g)'
   };
-  ['A', 'C', 'G', 'T'].forEach((b, bi) => {
-    const lx = W - 122 + bi * 28;
-    svg.appendChild(elSvg('circle', { cx: lx, cy: 13, r: 3.2, fill: clrMap[b] }));
-    svg.appendChild(elSvg('text', { x: lx + 6, y: 15.8, 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: clrMap[b] }, b));
-  });
+
+  // Faixa 1 (opcional): Phred Q-score dedicada acima da linha de bases (zero colisão com curvas!)
+  const stripTop = 10;
+  const stripBase = 44;
+  const stripH = 32;
   if (showPhred) {
-    svg.appendChild(elSvg('text', { x: padL, y: 15, 'font-size': 7.3, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
-      zygosity === 'indel_het' ? 'Phred Q ↓ após indel (-1 pb)' : 'Phred Q-score (barras de fundo)'));
+    const yQ20 = stripBase - (20 / 50) * stripH;
+    const yQ40 = stripBase - (40 / 50) * stripH;
+    svg.appendChild(elSvg('text', {
+      x: padL - 5, y: (yQ40 + 2.5).toFixed(1), 'text-anchor': 'end',
+      'font-size': 6.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)'
+    }, 'Q40'));
+    svg.appendChild(elSvg('text', {
+      x: padL - 5, y: (yQ20 + 2.5).toFixed(1), 'text-anchor': 'end',
+      'font-size': 6.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)'
+    }, 'Q20'));
+    svg.appendChild(elSvg('line', {
+      x1: padL, x2: padL + traceW, y1: yQ20.toFixed(1), y2: yQ20.toFixed(1),
+      stroke: 'var(--danger)', 'stroke-width': 0.85, 'stroke-dasharray': '3 3', opacity: 0.45
+    }));
+    svg.appendChild(elSvg('line', {
+      x1: padL, x2: padL + traceW, y1: 49, y2: 49,
+      stroke: 'var(--border)', 'stroke-width': 0.9, opacity: 0.75
+    }));
   }
 
-  const samples = 260;
-  const channels = { A: new Float32Array(samples), T: new Float32Array(samples), C: new Float32Array(samples), G: new Float32Array(samples) };
-  const sigma = step * 0.25;
+  const samplesPerBase = Math.max(14, Math.round(step * 0.65));
+  const samples = Math.max(260, n * samplesPerBase);
+  const sampleDx = traceW / (samples - 1);
+  const channels = {
+    A: new Float32Array(samples),
+    T: new Float32Array(samples),
+    C: new Float32Array(samples),
+    G: new Float32Array(samples)
+  };
+  const sigma = step * 0.235;
   const isMixed = zygosity === 'het' || zygosity === 'indel_het';
+  const yCall = showPhred ? 65 : 24;
+  let variantPos = -1;
+  let lastTickX = -999;
+  const tickEvery = step >= 28 ? 2 : (step >= 18 ? 5 : 10);
 
   for (let i = 0; i < n; i++) {
     const cx = padL + (i + 0.5) * step;
     const b1 = sWt[i] || sMut[i];
     const b2 = sMut[i] || sWt[i];
-    const isDiff = b1 && b2 && b1 !== b2;
+    const isDiff = Boolean(b1 && b2 && b1 !== b2);
     const isIndelShift = indelPos >= 0 && i >= indelPos;
+    if (variantPos < 0 && isMixed && (isDiff || isIndelShift)) variantPos = i;
+
+    const prevDiff = i > 0 && sWt[i - 1] && sMut[i - 1] && sWt[i - 1] !== sMut[i - 1];
+    const nextDiff = i + 1 < n && sWt[i + 1] && sMut[i + 1] && sWt[i + 1] !== sMut[i + 1];
+    const nearDiff = isMixed && !isIndelShift && (prevDiff || nextDiff);
+
+    const callTxt = (isMixed && isDiff) ? `${b1}/${b2}` : (zygosity === 'mut' ? (b2 || '—') : (b1 || '—'));
+    const qVal = computeSangerPhred(i, { isMixed, isDiff, isIndelShift, nearDiff });
+    const pErrPct = (Math.pow(10, -qVal / 10) * 100).toFixed(2);
 
     if (showPhred) {
-      const qVal = (isMixed && (isDiff || isIndelShift)) ? (isIndelShift ? 15 : 19) : 39;
-      const barH = (qVal / 45) * 44;
-      const barClr = qVal < 22 ? 'var(--danger)' : 'var(--accent)';
-      svg.appendChild(elSvg('rect', {
-        x: (cx - step * 0.34).toFixed(1),
-        y: (baseY - barH).toFixed(1),
-        width: (step * 0.68).toFixed(1),
+      const barH = Math.max(2, (qVal / 50) * stripH);
+      const barW = Math.max(4, step * 0.52);
+      const barClr = qVal >= 30 ? 'var(--accent)' : (qVal >= 20 ? 'var(--supercoil)' : 'var(--danger)');
+      const barOp = qVal < 20 ? 0.80 : (qVal < 30 ? 0.72 : 0.55);
+      const barEl = elSvg('rect', {
+        x: (cx - barW / 2).toFixed(1),
+        y: (stripBase - barH).toFixed(1),
+        width: barW.toFixed(1),
         height: barH.toFixed(1),
-        rx: 2,
+        rx: 1.5,
         fill: barClr,
-        opacity: qVal < 22 ? 0.16 : 0.08
+        opacity: barOp
+      });
+      barEl.appendChild(elSvg('title', {}, `Pos ${i + 1}: ${callTxt} · Phred Q${qVal} (P_erro ${pErrPct}%)`));
+      svg.appendChild(barEl);
+    }
+
+    // Indicação sutil de heterozigoto/indel sem retângulos cobrindo as curvas Gaussianas
+    const markVariant = (isDiff && isMixed) || (isIndelShift && i === indelPos);
+    if (markVariant) {
+      const pillW = Math.max(14, Math.min(26, step * 0.84));
+      svg.appendChild(elSvg('rect', {
+        x: (cx - pillW / 2).toFixed(1),
+        y: (yCall - 10.2).toFixed(1),
+        width: pillW.toFixed(1),
+        height: 13.5,
+        rx: 3.5,
+        fill: 'var(--danger-soft)',
+        stroke: 'var(--danger)',
+        'stroke-width': 0.65
+      }));
+      svg.appendChild(elSvg('line', {
+        x1: cx.toFixed(1), x2: cx.toFixed(1),
+        y1: (yCall + 4.5).toFixed(1), y2: baseY,
+        stroke: 'var(--danger)', 'stroke-width': 0.9, 'stroke-dasharray': '2 3', opacity: 0.28
       }));
     }
-
-    if ((isDiff && isMixed) || (isIndelShift && i === indelPos)) {
-      svg.appendChild(elSvg('rect', { x: cx - step * 0.45, y: 18, width: step * 0.9, height: baseY - 16, rx: 4, fill: 'var(--danger-soft)', opacity: 0.55 }));
+    if (isIndelShift && i === indelPos) {
+      svg.appendChild(elSvg('text', {
+        x: cx.toFixed(1), y: (yCall - 11.8).toFixed(1), 'text-anchor': 'middle',
+        'font-size': 6.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)'
+      }, '▼ indel'));
     }
 
-    for (let s = 0; s < samples; s++) {
-      const x = padL + (s / (samples - 1)) * (W - padL * 2);
+    // Amostragem gaussiana localizada O(samplesPerBase) por posição
+    const sStart = Math.max(0, Math.floor((cx - padL - step * 2.8) / sampleDx));
+    const sEnd = Math.min(samples - 1, Math.ceil((cx - padL + step * 2.8) / sampleDx));
+    const sigLocal = (isIndelShift && !isDiff) ? sigma * 1.12 : sigma;
+    const inv2Sig2 = -0.5 / (sigLocal * sigLocal);
+    const shiftX = Math.min(1.6, step * 0.045);
+
+    for (let s = sStart; s <= sEnd; s++) {
+      const x = padL + s * sampleDx;
       if (zygosity === 'wt' && b1) {
-        channels[b1][s] += Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
+        const dx = x - cx;
+        channels[b1][s] += Math.exp(dx * dx * inv2Sig2);
       } else if (zygosity === 'mut' && b2) {
-        channels[b2][s] += Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
+        const dx = x - cx;
+        channels[b2][s] += Math.exp(dx * dx * inv2Sig2);
       } else if (isMixed && (isDiff || isIndelShift)) {
-        const g1 = Math.exp(-0.5 * ((x - (cx - 0.95)) / sigma) ** 2);
-        const g2 = Math.exp(-0.5 * ((x - (cx + 1.15)) / sigma) ** 2);
-        if (b1) channels[b1][s] += g1 * 0.56;
-        if (b2) channels[b2][s] += g2 * 0.48;
+        const dx1 = x - (cx - shiftX);
+        const dx2 = x - (cx + shiftX);
+        if (b1) channels[b1][s] += Math.exp(dx1 * dx1 * inv2Sig2) * 0.56;
+        if (b2) channels[b2][s] += Math.exp(dx2 * dx2 * inv2Sig2) * 0.48;
       } else if (b1) {
-        channels[b1][s] += Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
+        const dx = x - cx;
+        channels[b1][s] += Math.exp(dx * dx * inv2Sig2);
       }
     }
 
-    const callTxt = (isMixed && isDiff) ? `${b1}/${b2}` : (zygosity === 'mut' ? (b2 || '—') : (b1 || '—'));
     const callClr = (isMixed && (isDiff || isIndelShift)) ? 'var(--danger)' : (clrMap[zygosity === 'mut' ? b2 : b1] || 'var(--fg)');
-    svg.appendChild(elSvg('text', {
-      x: cx.toFixed(1), y: 29, 'text-anchor': 'middle',
-      'font-size': isDiff && isMixed ? 7.8 : 9.2, 'font-weight': 800,
+    const callFont = step < 17 ? (isDiff && isMixed ? 6.4 : 7.4) : (isDiff && isMixed ? 7.4 : 9.0);
+    const callEl = elSvg('text', {
+      x: cx.toFixed(1), y: yCall, 'text-anchor': 'middle',
+      'font-size': callFont, 'font-weight': 800,
       'font-family': 'IBM Plex Mono, monospace', fill: callClr
-    }, callTxt));
-    if ((i + 1) % 3 === 1 || (isDiff && isMixed)) {
+    }, callTxt);
+    callEl.appendChild(elSvg('title', {}, `Pos ${i + 1}: ${callTxt} · Phred Q${qVal} (P_erro ${pErrPct}%)`));
+    svg.appendChild(callEl);
+
+    const isMajorTick = i === 0 || (i + 1) % tickEvery === 0 || (isDiff && isMixed && !isIndelShift) || i === indelPos;
+    if (isMajorTick && cx - lastTickX >= 18) {
       svg.appendChild(elSvg('text', {
-        x: cx.toFixed(1), y: 146, 'text-anchor': 'middle',
-        'font-size': 7.6, 'font-family': 'IBM Plex Mono, monospace', fill: isDiff ? 'var(--danger)' : 'var(--muted)'
+        x: cx.toFixed(1), y: baseY + 18, 'text-anchor': 'middle',
+        'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace',
+        fill: (isMixed && (isDiff || isIndelShift)) ? 'var(--danger)' : 'var(--muted)'
       }, String(i + 1)));
+      lastTickX = cx;
     }
   }
 
-  svg.appendChild(elSvg('line', { x1: padL, x2: W - padL, y1: baseY, y2: baseY, stroke: 'var(--border)', 'stroke-width': 1 }));
+  svg.appendChild(elSvg('line', { x1: padL, x2: padL + traceW, y1: baseY, y2: baseY, stroke: 'var(--border)', 'stroke-width': 1 }));
   ['A', 'T', 'C', 'G'].forEach((b) => {
     const arr = channels[b];
     const pts = [];
     for (let s = 0; s < samples; s++) {
-      const x = padL + (s / (samples - 1)) * (W - padL * 2);
+      const x = padL + s * sampleDx;
       const y = baseY - Math.min(1.05, arr[s]) * peakH;
       pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
     const firstX = padL.toFixed(1);
-    const lastX = (W - padL).toFixed(1);
+    const lastX = (padL + traceW).toFixed(1);
     const areaD = `M ${firstX},${baseY} L ${pts.join(' L ')} L ${lastX},${baseY} Z`;
-    svg.appendChild(elSvg('path', { d: areaD, fill: clrMap[b], 'fill-opacity': '0.12', stroke: 'none' }));
-    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: clrMap[b], 'stroke-width': 1.85, points: pts.join(' ') }));
+    svg.appendChild(elSvg('path', { d: areaD, fill: clrMap[b], 'fill-opacity': '0.06', stroke: 'none' }));
+    svg.appendChild(elSvg('polyline', {
+      fill: 'none', stroke: clrMap[b], 'stroke-width': 1.85,
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round', points: pts.join(' ')
+    }));
   });
 
   host.appendChild(svg);
+  return { n, pxPerBase: step, padL, variantPos, indelPos };
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -700,18 +804,86 @@ export function initResearchStudio({
     $('gel-png-btn')?.addEventListener('click', () => exportSvgAsPng($('gel-svg-host')?.querySelector('svg'), 'gel-agarose-rflp.png'));
     renderPcrAndGel();
 
-    // 2. Sanger 4-canais (Phred + Indel) + RT-qPCR (Amplificação & Melting)
-    const renderSanger = () => {
+    // 2. Sanger 4-canais (Phred Q-score separado · Scroll horizontal · Zoom px/pb) + RT-qPCR
+    let sangerZoom = safeNumInput($('sanger-zoom-slider'), 26, { min: 12, max: 48 });
+    let sangerMeta = { n: 24, pxPerBase: 26, padL: 36, variantPos: -1, indelPos: -1 };
+    const updateSangerRangeReadout = () => {
+      const host = $('sanger-svg-host');
+      const readoutEl = $('sanger-range-readout');
+      const zoomValEl = $('sanger-zoom-val');
+      const sliderEl = $('sanger-zoom-slider');
+      if (zoomValEl) zoomValEl.textContent = `${sangerZoom} px/pb`;
+      if (sliderEl && Number(sliderEl.value) !== sangerZoom) sliderEl.value = String(sangerZoom);
+      if (!readoutEl) return;
+      const { n, pxPerBase, padL, variantPos, indelPos } = sangerMeta;
+      if (!host || n <= 0) {
+        readoutEl.textContent = '0 / 0 pb';
+        return;
+      }
+      const viewW = host.clientWidth || (n * pxPerBase);
+      const firstBase = Math.max(1, Math.min(n, Math.floor((host.scrollLeft - padL) / pxPerBase) + 1));
+      const lastBase = Math.max(firstBase, Math.min(n, Math.ceil((host.scrollLeft + viewW - padL) / pxPerBase)));
+      const varTag = indelPos >= 0
+        ? ` · Indel @${indelPos + 1}`
+        : (variantPos >= 0 ? ` · Het @${variantPos + 1}` : '');
+      readoutEl.textContent = `${firstBase}–${lastBase} / ${n} pb${varTag}`;
+    };
+
+    const renderSanger = ({ preserveCenter = false, prevZoom = sangerZoom } = {}) => {
       const ctx = getContext();
       const curCoding = ctx.currentAnalysis?.complementDna || 'ATGGTGCACCTGACTCCTGTGGAG';
       const wtCoding = ctx.wildAnalysis?.complementDna || 'ATGGTGCACCTGACTCCTGAGGAG';
       const zyg = $('sanger-zygosity')?.value || 'het';
       const showPhred = $('sanger-phred-toggle') ? Boolean($('sanger-phred-toggle').checked) : true;
-      renderSangerSvg($('sanger-svg-host'), wtCoding, curCoding, zyg, { showPhred });
+      const host = $('sanger-svg-host');
+      const centerBase = (preserveCenter && host && prevZoom > 0)
+        ? (host.scrollLeft + host.clientWidth * 0.5 - (sangerMeta.padL || 36)) / prevZoom
+        : null;
+      sangerMeta = renderSangerSvg(host, wtCoding, curCoding, zyg, { showPhred, pxPerBase: sangerZoom });
+      if (centerBase !== null && host) {
+        const nextLeft = (sangerMeta.padL || 36) + centerBase * sangerZoom - host.clientWidth * 0.5;
+        host.scrollLeft = Math.max(0, nextLeft);
+      }
+      updateSangerRangeReadout();
     };
-    renderSangerFn = renderSanger;
-    $('sanger-zygosity')?.addEventListener('change', renderSanger);
-    $('sanger-phred-toggle')?.addEventListener('change', renderSanger);
+    const setSangerZoom = (nextPx) => {
+      const prev = sangerZoom;
+      const clamped = Math.max(12, Math.min(48, Math.round(nextPx / 2) * 2));
+      if (clamped === prev) {
+        updateSangerRangeReadout();
+        return;
+      }
+      sangerZoom = clamped;
+      renderSanger({ preserveCenter: true, prevZoom: prev });
+    };
+    renderSangerFn = () => renderSanger({ preserveCenter: false });
+    $('sanger-zygosity')?.addEventListener('change', () => renderSanger({ preserveCenter: false }));
+    $('sanger-phred-toggle')?.addEventListener('change', () => renderSanger({ preserveCenter: true }));
+    $('sanger-zoom-slider')?.addEventListener('input', (e) => setSangerZoom(Number(e.target.value)));
+    $('sanger-zoom-in')?.addEventListener('click', () => setSangerZoom(sangerZoom + 4));
+    $('sanger-zoom-out')?.addEventListener('click', () => setSangerZoom(sangerZoom - 4));
+    $('sanger-zoom-fit')?.addEventListener('click', () => {
+      const host = $('sanger-svg-host');
+      const n = Math.max(1, sangerMeta.n || 24);
+      const fitPx = host && host.clientWidth > 80
+        ? Math.max(12, Math.min(48, Math.floor((host.clientWidth - 68) / n)))
+        : 24;
+      sangerZoom = fitPx;
+      renderSanger({ preserveCenter: false });
+      if (host) host.scrollLeft = 0;
+      updateSangerRangeReadout();
+    });
+    $('sanger-svg-host')?.addEventListener('scroll', updateSangerRangeReadout, { passive: true });
+    document.querySelector('#research-mode-tabs [data-res-tab="sanger"]')?.addEventListener('click', () => {
+      requestAnimationFrame(updateSangerRangeReadout);
+    });
+    window.addEventListener('resize', updateSangerRangeReadout);
+    $('sanger-svg-host')?.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        setSangerZoom(sangerZoom + (e.deltaY < 0 ? 4 : -4));
+      }
+    }, { passive: false });
     $('sanger-png-btn')?.addEventListener('click', () => exportSvgAsPng($('sanger-svg-host')?.querySelector('svg'), 'eletroferograma-sanger.png'));
     renderSanger();
 

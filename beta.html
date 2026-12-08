@@ -1554,7 +1554,27 @@
                     <button type="button" class="beta-btn-mini" id="sanger-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
                 </div>
-                <div id="sanger-svg-host" class="atlas-svg-stage u-mb-14"></div>
+                <div class="sanger-stage-card u-mb-14">
+                  <div class="sanger-toolbar" role="toolbar" aria-label="Controles de visualização e zoom do eletroferograma Sanger">
+                    <div class="sanger-legend-group">
+                      <div class="sanger-legend" aria-label="Legenda de fluoróforos Sanger">
+                        <span class="sanger-key"><i class="sanger-dot is-a" aria-hidden="true"></i>A</span>
+                        <span class="sanger-key"><i class="sanger-dot is-c" aria-hidden="true"></i>C</span>
+                        <span class="sanger-key"><i class="sanger-dot is-g" aria-hidden="true"></i>G</span>
+                        <span class="sanger-key"><i class="sanger-dot is-t" aria-hidden="true"></i>T</span>
+                      </div>
+                      <span id="sanger-range-readout" class="sanger-readout mono" aria-live="polite">1–24 / 24 pb</span>
+                    </div>
+                    <div class="sanger-zoom-group">
+                      <button type="button" class="beta-btn-mini" id="sanger-zoom-out" aria-label="Diminuir zoom horizontal">−</button>
+                      <input type="range" id="sanger-zoom-slider" class="sanger-zoom-slider" min="12" max="48" step="2" value="26" aria-label="Zoom em pixels por base">
+                      <button type="button" class="beta-btn-mini" id="sanger-zoom-in" aria-label="Aumentar zoom horizontal">+</button>
+                      <span id="sanger-zoom-val" class="sanger-zoom-val mono">26 px/pb</span>
+                      <button type="button" class="beta-btn-mini" id="sanger-zoom-fit">Ajustar</button>
+                    </div>
+                  </div>
+                  <div id="sanger-svg-host" class="atlas-svg-stage sanger-viewport"></div>
+                </div>
 
                 <div class="hydropathy-box">
                   <div class="wb-section-head u-mb-8">

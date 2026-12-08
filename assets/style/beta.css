@@ -5106,6 +5106,90 @@ body.dark-theme .wb-export-dropdown {
   font-size: 0.72rem;
   color: var(--muted);
 }
+
+/* Eletroferograma Sanger: barra fixa (Phred/Zoom) + scroll horizontal */
+.sanger-stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.sanger-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.sanger-legend-group,
+.sanger-zoom-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sanger-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--fg);
+}
+
+.sanger-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sanger-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.sanger-dot.is-a { background: var(--sanger-a); }
+.sanger-dot.is-c { background: var(--sanger-c); }
+.sanger-dot.is-g { background: var(--sanger-g); }
+.sanger-dot.is-t { background: var(--sanger-t); }
+
+.sanger-readout,
+.sanger-zoom-val {
+  font-size: 0.74rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sanger-zoom-slider {
+  width: 96px;
+  accent-color: var(--accent);
+}
+
+.sanger-viewport {
+  border: 0;
+  border-radius: 0;
+  padding: 8px 10px;
+  background: var(--bg);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+}
+
+.sanger-viewport.atlas-svg-stage svg {
+  width: auto;
+  max-width: none;
+  height: auto;
+  display: block;
+}
 }
 
 @layer utilities {
