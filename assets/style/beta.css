@@ -5423,6 +5423,83 @@ body.dark-theme .wb-export-dropdown {
   }
 }
 
+.tx-isoform-preview {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: var(--fg);
+}
+
+.tx-isoform-preview.is-alt-active {
+  border-left-color: var(--base-t);
+  background: color-mix(in srgb, var(--base-t) 10%, var(--surface-alt));
+}
+
+.ribo-codon-ref {
+  max-height: 170px;
+  overflow-y: auto;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.ribo-codon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.ribo-codon-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ribo-codon-col-head {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+  margin-bottom: 2px;
+}
+
+.codon-cell {
+  font-size: 0.7rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: var(--fg);
+  border: 1px solid transparent;
+}
+
+.codon-cell.is-start {
+  color: var(--ok, #10b981);
+  font-weight: 700;
+}
+
+.codon-cell.is-stop {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.codon-cell.is-active-codon {
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  border-color: var(--accent);
+  font-weight: 800;
+}
+
+.sanger-abi-note {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
 @media (min-width: 681px) and (max-width: 1080px) {
   .wb-visual-tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));

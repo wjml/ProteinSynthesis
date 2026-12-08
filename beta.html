@@ -1675,6 +1675,7 @@
                     </div>
                   </div>
                   <div id="sanger-svg-host" class="atlas-svg-stage sanger-viewport"></div>
+                  <p class="sanger-abi-note mono">Padrão ABI 4-cor: A = verde · T = vermelho · C = azul · G = preto/escuro · Barras superiores: Phred Q-score</p>
                 </div>
 
                 <div class="hydropathy-box">
@@ -2511,12 +2512,18 @@
       <div class="ribo-chain-wrap">
         <div class="wb-section-head u-mb-4">
           <span class="strand-panel-title">Cadeia Polipeptídica Nascente (N → C)</span>
-          <button type="button" class="beta-btn-mini" id="ribo-open-struct-btn" title="Ver níveis estruturais 1ª, 2ª, 3ª e 4ª desta proteína">
-            <i class="fas fa-cubes" aria-hidden="true"></i> Dobrar Proteína (1ª–4ª) →
-          </button>
+          <div class="inline-toggle-group">
+            <button type="button" class="beta-btn-mini" id="ribo-codon-ref-btn" aria-expanded="false" title="Abrir tabela rápida dos 64 códons do código genético">
+              Tabela de Códons
+            </button>
+            <button type="button" class="beta-btn-mini" id="ribo-open-struct-btn" title="Ver níveis estruturais 1ª, 2ª, 3ª e 4ª desta proteína">
+              <i class="fas fa-cubes" aria-hidden="true"></i> Dobrar Proteína (1ª–4ª) →
+            </button>
+          </div>
         </div>
         <div class="ribo-chain" id="ribo-chain"></div>
       </div>
+      <div id="ribo-codon-ref-panel" class="ribo-codon-ref" hidden role="region" aria-label="Tabela rápida do código genético"></div>
 
       <div id="ribo-cp-card" class="repl-checkpoint-card" hidden>
         <div class="repl-cp-head">
@@ -2616,11 +2623,17 @@
       <div class="tx-mature-box">
         <div class="wb-section-head u-mb-4">
           <span class="strand-panel-title">ARQUITETURA DO TRANSCRITO (PRÉ-RNAm → RNAm MADURO)</span>
-          <button type="button" class="beta-btn-mini" id="tx-open-ribo-btn" title="Abrir Ribossomo 2.0 com esta sequência">
-            Traduzir no Ribossomo →
-          </button>
+          <div class="inline-toggle-group">
+            <button type="button" class="beta-btn-mini" id="tx-open-nmd-btn" data-visible-layers="intermediate advanced" title="Inspecionar regra EJC (−24 nt) e vigilância NMD">
+              Simular NMD (EJC) →
+            </button>
+            <button type="button" class="beta-btn-mini" id="tx-open-ribo-btn" title="Abrir Ribossomo 2.0 com esta sequência">
+              Traduzir no Ribossomo →
+            </button>
+          </div>
         </div>
         <div class="tx-mature-strip mono" id="tx-mature-strip"></div>
+        <p id="tx-isoform-preview" class="tx-isoform-preview mono" hidden></p>
       </div>
 
       <div id="tx-cp-card" class="repl-checkpoint-card" hidden>
@@ -2885,6 +2898,14 @@
             <button type="button" class="beta-btn-mini" id="prot-hbs-btn" aria-pressed="false">HbS (Val6 Hidrofóbico · Polimeriza)</button>
             <button type="button" class="beta-btn-primary" id="prot-cure-hbs-btn" hidden><i class="fas fa-magic" aria-hidden="true"></i> Corrigir HbS na Bancada →</button>
           </div>
+        </div>
+        <div class="prot-poe-card u-mt-8 u-mb-0" id="prot-hbs-poe" data-visible-layers="intermediate advanced">
+          <span class="prot-poe-q"><strong>Preveja (Alosteria R↔T):</strong> por que a crise falciforme piora sob baixa oxigenação (hipóxia)?</span>
+          <div class="inline-toggle-group" role="group" aria-label="Predição alostérica sobre HbS sob hipóxia">
+            <button type="button" class="beta-btn-mini" data-prot-hbs-poe="rt">Transição R→T expõe o bolso β vizinho para Val6 encaixar</button>
+            <button type="button" class="beta-btn-mini" data-prot-hbs-poe="break">O O₂ ausente quebra as ligações peptídicas da hemoglobina</button>
+          </div>
+          <p class="repl-cp-fb" id="prot-hbs-poe-fb" hidden></p>
         </div>
       </div>
 

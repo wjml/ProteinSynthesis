@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v57/);
+  assert.match(swSrc, /protein-synthesis-beta-v58/);
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
   assert.ok(swSrc.includes('./assets/js/beta/svg_3d_defs.js'));
   assert.ok(!swSrc.includes('res.ok'));
@@ -977,4 +977,32 @@ test('Sprint 3: DOGMA_CHECKPOINTS e PROT_CHECKPOINTS filtram por camada (basic/i
       assert.ok(filtered.length >= 1, `Deve haver ao menos 1 checkpoint em ${layer}`);
     }
   }
+});
+
+test('Rodada 4: Rigor Científico P1/P2 (Wobble I34/G34, CTD-Ser5P/Ser2P, EJC, Pol α-Primase/Topo I vs IIα, Iniciação 70S/80S)', async () => {
+  const dogma = await import('../../assets/js/beta/dogma_engine.js');
+  const replEng = await import('../../assets/js/beta/replication_engine.js');
+
+  const w4 = dogma.analyzeWobblePair('GUC', 'CAG');
+  assert.equal(w4.kind, 'wobble-4');
+  assert.match(w4.badge, /I34\/G34/);
+  assert.match(w4.note, /Inosina|ADAT/);
+
+  const ctdInfo = dogma.buildTxPopoverInfo('ctd', 'euk');
+  assert.match(ctdInfo.body, /CTD-Ser5P/);
+  assert.match(ctdInfo.body, /CTD-Ser2P/);
+
+  const ejcInfo = dogma.buildTxPopoverInfo('ejc', 'euk');
+  assert.match(ejcInfo.title, /EJC/);
+  assert.match(ejcInfo.body, /NMD/);
+
+  const initProk = dogma.buildRibosomePopoverInfo('initSignal', 'prok');
+  const initEuk = dogma.buildRibosomePopoverInfo('initSignal', 'euk');
+  assert.match(initProk.body, /16S rRNA/);
+  assert.match(initEuk.body, /eIF4E/);
+
+  const primEuk = replEng.buildMolecularPopoverInfo('primase', { key: 'euk' });
+  const topoEuk = replEng.buildMolecularPopoverInfo('topo', { key: 'euk' });
+  assert.match(primEuk.body, /RFC\/PCNA/);
+  assert.match(topoEuk.body, /Topo IIα/);
 });

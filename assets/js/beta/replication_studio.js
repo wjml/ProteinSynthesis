@@ -1120,8 +1120,8 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
           }
           drawSubstrateArrive(enzFrontLayer, cx, 78, isPrimaseActive ? (dnaLagB === 'T' ? 'U' : dnaLagB) : dnaLagB, isPrimaseActive, stepFrac, true, false);
         }
-        // Preview em espera do próximo dNTP na Fita Tardia quando pausado no fim do passo
-        if (!isFinalView && (stepFrac >= 0.90 || !repl.playing) && st.t >= 0 && st.t < st.blockLen - 1 && i === st.polTipIdx - 1) {
+        // Preview em espera do próximo dNTP na Fita Tardia apenas após o passo de deposição do primer RNA (st.t >= 1)
+        if (!isFinalView && (stepFrac >= 0.90 || !repl.playing) && st.t >= 1 && st.t < st.blockLen - 1 && i === st.polTipIdx - 1) {
           const nextLagB = COMP_DNA[topB] || botB;
           drawSubstrateArrive(enzFrontLayer, cx, 78, nextLagB, false, 0, true, true);
         }
@@ -1187,7 +1187,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
           const dy = 14 * (1 - primOp);
           if (isPrimaseActive) topCallouts.push({ x: cx, text: o.primase, bg: 'var(--enz-primase)', fg: '#fff' });
           enzFrontLayer.push(
-            `<g data-focus="hel" opacity="${primOp.toFixed(2)}">`,
+            `<g class="repl-svg-enz-hit" data-enz="primase" data-focus="hel" tabindex="0" role="button" aria-label="${o.primase}" opacity="${primOp.toFixed(2)}">`,
             `<ellipse cx="${cx}" cy="${(108 + dy).toFixed(1)}" rx="12.5" ry="7.8" fill="color-mix(in srgb, var(--enz-primase) 22%, transparent)" stroke="var(--enz-primase)" stroke-width="1.8"/>`,
             `<text x="${cx}" y="${(110.3 + dy).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="700" fill="var(--enz-primase)">${o.primase}</text>`,
             `</g>`
@@ -1208,16 +1208,20 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
             `</g>`
           );
           if (st.isLagPolActive) topCallouts.push({ x: lagCx, text: o.polLag, bg: 'var(--strand-lag)', fg: '#fff' });
-          // Alça Trombone opcional (coordena síntese antiparalela da Fita Tardia com o replissoma τ)
+          // Alça Trombone opcional (coordena síntese antiparalela da Fita Tardia com o replissoma τ / Ctf4 + dobramento físico do molde)
           if (tromboneToggle?.checked && st.isLagPolActive && animP <= n + 1.2) {
             const leadSyncX = Math.min(colX(n - 1), startX + Math.max(0, boundary) * pitch);
             const hubX = (lagCx + leadSyncX) * 0.5;
             const hubLbl = o.key === 'euk' ? 'Ctf4' : 'τ';
+            const isBasicRepl = document.body?.getAttribute('data-layer') === 'basic';
+            const loopTipX = Math.max(startX, lagCx - 30);
             enzBackLayer.push(
               `<g class="repl-svg-enz-hit" data-enz="tau" data-focus="lag" tabindex="0" role="button" aria-label="Acoplador ${hubLbl} (Alça Trombone)" opacity="${(0.85 * lagOp).toFixed(2)}">`,
+              `<path d="M ${loopTipX.toFixed(1)} 48 C ${(loopTipX - 24).toFixed(1)} 22, ${(hubX - 18).toFixed(1)} 28, ${(lagCx + 8).toFixed(1)} 72" fill="none" stroke="var(--tpl-top)" stroke-opacity="0.45" stroke-width="2.0" stroke-dasharray="4 2"/>`,
               `<path d="M ${lagCx.toFixed(1)} 98 C ${(lagCx - 18).toFixed(1)} 136, ${(hubX - 24).toFixed(1)} 150, ${hubX.toFixed(1)} 165 C ${(hubX + 18).toFixed(1)} 180, ${(leadSyncX - 18).toFixed(1)} 212, ${leadSyncX.toFixed(1)} 232" fill="none" stroke="var(--strand-lag)" stroke-width="2.2" stroke-dasharray="5 3"/>`,
-              `<circle cx="${hubX.toFixed(1)}" cy="165" r="${o.key === 'euk' ? 11 : 8.5}" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.8"/>`,
+              `<circle cx="${hubX.toFixed(1)}" cy="165" r="${o.key === 'euk' ? 11.5 : 8.5}" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.8"/>`,
               `<text x="${hubX.toFixed(1)}" y="167.8" text-anchor="middle" font-size="${o.key === 'euk' ? 6.4 : 7.5}" font-weight="700" font-family="var(--font-mono)" fill="var(--pol-lag)">${hubLbl}</text>`,
+              !isBasicRepl ? `<text x="${hubX.toFixed(1)}" y="183.5" text-anchor="middle" font-size="5.9" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${o.key === 'euk' ? 'Ctf4 (dinâmico)' : 'τ (acoplado)'}</text>` : '',
               `</g>`
             );
           }

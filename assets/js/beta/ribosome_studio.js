@@ -249,6 +249,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   if (!dialog || !openBtn) return;
 
   const openStructBtn = document.getElementById('ribo-open-struct-btn');
+  const codonRefBtn = document.getElementById('ribo-codon-ref-btn');
+  const codonRefPanel = document.getElementById('ribo-codon-ref-panel');
 
   const emptyBox = document.getElementById('ribo-empty-box');
   const demoBtn = document.getElementById('ribo-load-demo-btn');
@@ -897,10 +899,14 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     mrnaPts.push([716, yMrnaAt(716)]);
     const mrnaPathD = `M ${mrnaPts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')}`;
     mrnaParts.push(`<path d="${mrnaPathD}" fill="none" stroke="var(--base-u)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`);
-    mrnaParts.push(`<text x="32" y="${mrnaY + 4}" text-anchor="end" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">5'</text>`);
+    mrnaParts.push(`<text x="24" y="${mrnaY + 4}" text-anchor="end" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">5'</text>`);
     mrnaParts.push(`<text x="726" y="${mrnaY + 4}" text-anchor="start" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">3'</text>`);
-    mrnaParts.push(`<rect x="44" y="${mrnaY - 10.5}" width="88" height="21" rx="10.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>`);
-    mrnaParts.push(`<text x="88" y="${mrnaY + 2.5}" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? "Início (5')" : (ribo.org === 'euk' ? "m⁷G Cap · Kozak" : "Shine-Dalgarno")}</text>`);
+    mrnaParts.push(
+      `<g class="dogma-svg-hit" data-ribo-hit="initSignal" tabindex="0" role="button" aria-label="Sinal de iniciação 5' (${ribo.org === 'euk' ? 'm⁷G·eIF4E/4A → Kozak' : 'Shine-Dalgarno ↔ 16S rRNA'})">`,
+      `<rect x="30" y="${mrnaY - 10.5}" width="104" height="21" rx="10.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>`,
+      `<text x="82" y="${mrnaY + 2.3}" text-anchor="middle" font-size="6.1" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? "Início (5')" : (ribo.org === 'euk' ? "m⁷G·eIF4E/4A → Kozak" : "SD 5'-AGGAGG ↔ 16S")}</text>`,
+      `</g>`
+    );
 
     const slotBaseIdx = isInit ? 1 : activeIdx;
     mrnaParts.push(`<g clip-path="url(#ribo-mrna-clip)">`);
@@ -1093,6 +1099,43 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       else if (st?.kind === 'stop') hudFactorEl.textContent = `Liberação: ${getReleaseFactorFor(st.codon, ribo.org)}`;
       else hudFactorEl.textContent = `Alongamento: ${m.efDecode} / ${m.efTransloc}`;
     }
+    if (codonRefPanel && codonRefPanel.dataset.built === '1') {
+      const curCodon = st?.codon || '';
+      codonRefPanel.querySelectorAll('.codon-cell').forEach((cell) => {
+        cell.classList.toggle('is-active-codon', cell.dataset.codon === curCodon);
+      });
+    }
+  };
+
+  const ensureCodonRefTable = () => {
+    if (!codonRefPanel || codonRefPanel.dataset.built === '1') return;
+    codonRefPanel.textContent = '';
+    const bases = ['U', 'C', 'A', 'G'];
+    const grid = document.createElement('div');
+    grid.className = 'ribo-codon-grid';
+    bases.forEach((b1) => {
+      const col = document.createElement('div');
+      col.className = 'ribo-codon-col';
+      const head = document.createElement('div');
+      head.className = 'ribo-codon-col-head mono';
+      head.textContent = `1ª Base: ${b1}`;
+      col.appendChild(head);
+      bases.forEach((b2) => {
+        bases.forEach((b3) => {
+          const cdn = `${b1}${b2}${b3}`;
+          const info = CODONS[cdn];
+          const cell = document.createElement('span');
+          cell.className = `codon-cell mono${cdn === 'AUG' ? ' is-start' : ''}${info?.abbr === 'STOP' ? ' is-stop' : ''}`;
+          cell.dataset.codon = cdn;
+          cell.title = `${cdn}: ${info?.name || info?.abbr || ''}`;
+          cell.textContent = `${cdn} → ${info?.abbr === 'STOP' ? 'STOP' : (info?.abbr || '?')}`;
+          col.appendChild(cell);
+        });
+      });
+      grid.appendChild(col);
+    });
+    codonRefPanel.appendChild(grid);
+    codonRefPanel.dataset.built = '1';
   };
 
   const rebuildChainUpTo = (count) => {
@@ -1371,6 +1414,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     syncOrgUI();
     if (frameBadge) frameBadge.textContent = built.label || "Tradução 5'→3'";
     if (cpCard) cpCard.hidden = true;
+    if (codonRefPanel) codonRefPanel.hidden = true;
+    if (codonRefBtn) codonRefBtn.setAttribute('aria-expanded', 'false');
 
     const hasSteps = ribo.steps.length > 0;
     if (emptyBox) emptyBox.hidden = hasSteps;
@@ -1385,6 +1430,14 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   popCloseBtn?.addEventListener('click', closePopover);
   cpCloseBtn?.addEventListener('click', () => { if (cpCard) cpCard.hidden = true; });
   challengeBtn?.addEventListener('click', openCheckpoint);
+  codonRefBtn?.addEventListener('click', () => {
+    if (!codonRefPanel) return;
+    ensureCodonRefTable();
+    const show = codonRefPanel.hidden;
+    codonRefPanel.hidden = !show;
+    codonRefBtn.setAttribute('aria-expanded', String(show));
+    if (show) syncScrubberAndHud(ribo.idx);
+  });
 
   orgEukBtn?.addEventListener('click', () => {
     ribo.org = 'euk';

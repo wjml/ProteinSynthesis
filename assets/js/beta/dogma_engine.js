@@ -89,17 +89,29 @@ export function analyzeWobblePair(codon = '', anticodon = '') {
       note: `Isoleucina possui 3 códons (AUU/AUC/AUA): atenção — trocar AUA por AUG altera Ile para Met (iniciação)! Em eucariotos, tRNA-Ile (5'-IAU-3') decodifica os 3 via Inosina.`
     };
   }
+  const isStrictWc = (c3 === 'A' && a5 === 'U')
+    || (c3 === 'U' && a5 === 'A')
+    || (c3 === 'C' && a5 === 'G')
+    || (c3 === 'G' && a5 === 'C');
   if (FOUR_BOX_PREFIXES.has(c.slice(0, 2))) {
     return {
       kind: 'wobble-4',
-      badge: `Wobble 4× (${c3}↔5'${a5})`,
-      note: `Família degenerada de 4 códons: qualquer base na 3ª posição (${c3}) especifica o mesmo aminoácido (tolerância G·U ou Inosina I na posição 5' do anticódon).`
+      badge: isStrictWc
+        ? `Caixa 4× (WC ${c3}–5'${a5}; in vivo I34/G34)`
+        : `Wobble 4× (${c3}↔5'${a5})`,
+      note: isStrictWc
+        ? `Família degenerada de 4 códons: o pareamento exibido ${c3}–5'${a5} é Watson-Crick estrito; in vivo, o tRNA costuma empregar Inosina (I34 via desaminação ADAT em eucariotos) ou G34 (wobble U3·G34 em bactérias) para ler múltiplos códons.`
+        : `Família degenerada de 4 códons: tolerância G34·U3 ou Inosina (I34) na posição 5' (base 34) do anticódon.`
     };
   }
   return {
     kind: 'wobble-2',
-    badge: `Wobble 2× (${c3}↔5'${a5})`,
-    note: `Degenerescência na 3ª posição (${c3}): substituições purina↔purina ou pirimidina↔pirimidina preservam o mesmo aminoácido.`
+    badge: isStrictWc
+      ? `Caixa 2× (WC ${c3}–5'${a5}; wobble G34·U3)`
+      : `Wobble 2× (${c3}↔5'${a5})`,
+    note: isStrictWc
+      ? `Degenerescência na 3ª posição (${c3}): pareamento exibido ${c3}–5'${a5} é Watson-Crick; in vivo, tRNAs dessa família frequentemente utilizam oscilação G34·U3 ou U34·G3.`
+      : `Degenerescência na 3ª posição (${c3}): substituições purina↔purina ou pirimidina↔pirimidina preservam o mesmo aminoácido.`
   };
 }
 
@@ -114,7 +126,16 @@ export function buildRibosomePopoverInfo(kind, orgKey = 'euk', ctx = {}) {
     smallSub: {
       title: `Subunidade Menor (${m.smallSub})`,
       dir: "Leitura 5'→3'",
-      body: `Centro decodificador que posiciona o RNAm (${m.startSignal}) e verifica a geometria Watson-Crick das duas primeiras bases de cada códon.`
+      body: orgKey === 'prok'
+        ? `Subunidade 30S cujo 16S rRNA (3'-UCCUCC-5') pareia antiparalelamente à sequência Shine-Dalgarno (5'-AGGAGG-3') para posicionar AUG no Sítio P, checando geometria Watson-Crick nas duas primeiras bases.`
+        : `Centro decodificador (40S): após recrutamento pelo complexo eIF4F (eIF4E no Cap m⁷G + helicase eIF4A), o complexo 43S varre a 5'-UTR até o contexto Kozak (GCCRCCAUGG) e valida geometria Watson-Crick nas 2 primeiras bases.`
+    },
+    initSignal: {
+      title: orgKey === 'prok' ? 'Iniciação Procariótica (Shine-Dalgarno ↔ 16S rRNA)' : 'Iniciação Eucariótica (Cap m⁷G · eIF4E/4A → Kozak)',
+      dir: 'AUG no Sítio P',
+      body: orgKey === 'prok'
+        ? 'O motivo Shine-Dalgarno (5\'-AGGAGG-3\', ~7 nt a montante do AUG) pareia por pontes de H com a extremidade 3\' do 16S rRNA (3\'-UCCUCC-5\') na subunidade 30S, dispensando varredura desde a ponta 5\' e posicionando fMet-tRNAi diretamente no Sítio P.'
+        : 'Em eucariotos, eIF4E reconhece o Cap m⁷G 5\' enquanto a helicase eIF4A (do complexo eIF4F) desenrola estruturas secundárias da 5\'-UTR; o complexo de pré-iniciação 43S (40S + eIF2·GTP·Met-tRNAi) varre 5\'→3\' até encontrar AUG no contexto ótimo de Kozak.'
     },
     ptc: {
       title: `Centro Peptidil-Transferase (${m.ptcRna})`,
@@ -424,6 +445,16 @@ export function buildTxPopoverInfo(kind, orgKey = 'euk', ctx = {}) {
       title: 'Terminador Rho-Independente (Grampo + Poli-U)',
       dir: 'Dissociação intrínseca',
       body: 'Uma sequência rica em GC forma um grampo (hairpin) estável no RNA nascente que pausa a RNA Polimerase, enquanto o trato fraco rU:dA promove a liberação imediata do transcrito.'
+    },
+    ctd: {
+      title: 'Código de Fosforilação da Cauda CTD (RNA Pol II)',
+      dir: 'Ser5P → Ser2P',
+      body: 'Na iniciação, TFIIH fosforila Ser5 (CTD-Ser5P), recrutando as enzimas do Cap 5\' (m⁷G). Ao avançar na elongação, P-TEFb eleva Ser2P (CTD-Ser2P), acoplando o spliceossomo co-transcricional e o complexo CPSF/CstF da Poli-A.'
+    },
+    ejc: {
+      title: 'Complexo de Junção Éxon-Éxon (EJC · −20/−24 nt)',
+      dir: 'Régua para NMD',
+      body: 'Após a excisão do íntron em Lariat, o spliceossomo deposita o marcador proteico EJC ~20–24 nt a montante de cada junção éxon-éxon. Se o ribossomo encontrar um códon STOP prematuro >50–55 nt antes da última EJC, a via NMD (UPF1) degrada o RNAm defeituoso.'
     }
   };
   return catalog[kind] || {

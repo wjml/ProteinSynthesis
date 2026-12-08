@@ -679,4 +679,79 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Rodada 4: Rigor Científico P1/P2 (70S/80S, Tabela Códons, CTD/EJC/Isoforma→NMD, Ctf4, Chou-Fasman/gauche/R→T e ABI)', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+
+    await page.goto('/beta');
+    await page.locator('#wb-ref-list .ref-item').first().click();
+
+    // 1. Ribossomo 80S vs 70S + Tabela de 64 Códons
+    await page.locator('#wb-ribosome-btn').click();
+    await expect(page.locator('#ribo-scene-svg')).toContainText('eIF4E/4A → Kozak');
+    await page.locator('#ribo-org-prok').click();
+    await expect(page.locator('#ribo-scene-svg')).toContainText("SD 5'-AGGAGG ↔ 16S");
+    await page.locator('#ribo-codon-ref-btn').click();
+    await expect(page.locator('#ribo-codon-ref-panel')).toBeVisible();
+    await expect(page.locator('#ribo-codon-ref-panel .codon-cell')).toHaveCount(64);
+    await expect(page.locator('#ribo-codon-ref-panel .codon-cell.is-active-codon')).toBeVisible();
+    await page.locator('#ribo-close-btn').click();
+
+    // 2. Transcrição: CTD-Ser2P, Híbrido RNA:DNA, Isoforma Alternativa + EJC −24nt + Ponte NMD
+    await page.locator('#wb-transcription-btn').click();
+    await page.locator('#tx-scrubber').fill('3');
+    await page.locator('#tx-scrubber').dispatchEvent('input');
+    await expect(page.locator('#tx-scene-svg')).toContainText('CTD-Ser2P');
+    await page.locator('#tx-alt-splice-toggle').check();
+    await expect(page.locator('#tx-isoform-preview')).toBeVisible();
+    await expect(page.locator('#tx-isoform-preview')).toContainText('Proteína Canônica:');
+    await expect(page.locator('#tx-isoform-preview')).toContainText('Sem Éxon 2:');
+    const txMax = await page.locator('#tx-scrubber').getAttribute('max');
+    await page.locator('#tx-scrubber').fill(String(Number(txMax || 8) - 1));
+    await page.locator('#tx-scrubber').dispatchEvent('input');
+    await expect(page.locator('#tx-scene-svg')).toContainText('EJC −24nt');
+    const txHtml = await page.locator('#tx-scene-svg').innerHTML();
+    expect(txHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+    await page.locator('#tx-open-nmd-btn').click();
+    await expect(page.locator('#transcription-dialog')).toBeHidden();
+    await expect(page.locator('#nmd-summary-out')).toBeVisible();
+
+    // 3. Replicação: Alça Trombone em Eucarioto exibe Ctf4 (dinâmico) sem NaN
+    await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
+    await page.locator('#wb-replication-btn').click();
+    await page.locator('#repl-org-euk').click();
+    await page.locator('#repl-trombone-toggle').check();
+    await page.locator('#repl-scrubber').fill('11');
+    await page.locator('#repl-scrubber').dispatchEvent('input');
+    await expect(page.locator('#repl-scene-svg')).toContainText('Ctf4 (dinâmico)');
+    const replHtml = await page.locator('#repl-scene-svg').innerHTML();
+    expect(replHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+    await page.locator('#repl-close-btn').click();
+
+    // 4. Estrutura Proteica 1ª–4ª: Alerta Chou-Fasman (<15 aa), Efeito gauche (Colágeno) & Alosteria R→T HbS
+    await page.locator('#wb-protein-struct-btn').click();
+    await page.locator('#prot-scrubber').fill('100');
+    await page.locator('#prot-scrubber').dispatchEvent('input');
+    await expect(page.locator('#prot-struct-svg')).toContainText('Hélice A');
+
+    await page.locator('#prot-preset-select').selectOption('collagen');
+    await page.locator('#prot-scrubber').fill('300');
+    await page.locator('#prot-scrubber').dispatchEvent('input');
+    await expect(page.locator('#prot-struct-svg')).toContainText('efeito gauche');
+
+    await page.locator('#prot-preset-select').selectOption('hemoglobin');
+    await page.locator('#prot-hbs-btn').click();
+    await expect(page.locator('#prot-struct-svg')).toContainText('ESTADO T (DESOXI-HbS');
+    await page.locator('[data-prot-hbs-poe="rt"]').click();
+    await expect(page.locator('#prot-hbs-poe-fb')).toContainText('estado T');
+    await page.locator('#prot-close-btn').click();
+
+    // 5. Sanger: nota Padrão ABI 4-cor
+    await page.locator('#beta-lab-switcher [data-lab="research"]').click();
+    await page.locator('#research-mode-tabs [data-res-tab="sanger"]').click();
+    await expect(page.locator('.sanger-abi-note')).toContainText('Padrão ABI 4-cor');
+
+    expect(errors).toEqual([]);
+  });
 });

@@ -1519,6 +1519,13 @@ async function init() {
           onOpenRibosome: (payload) => {
             state.ribosomeOverride = payload?.matureMrna ? payload : null;
             $('wb-ribosome-btn')?.click();
+          },
+          onOpenNmd: async () => {
+            setMode('workbench');
+            document.querySelector('#beta-lab-switcher [data-lab="regulation"]')?.click();
+            await ensureLabMounted('regulation');
+            document.querySelector('#reg-mode-tabs [data-reg-tab="nmd"]')?.click();
+            $('nmd-summary-out')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
         });
         txMounted = true;

@@ -92,13 +92,22 @@ export function buildMolecularPopoverInfo(kind, org, meta = {}) {
       title: org?.topoFull || (isEuk ? 'Topoisomerase I/II' : 'DNA Girase (Topo II)'),
       dir: '−↻ alívio torsional (+ΔWr/+ΔTw)',
       body: isEuk
-        ? 'Topoisomerase I (independente de ATP, corte simples) e Topo IIα (dependente de ATP, corte duplo) relaxam o superenrolamento positivo (+ΔWr/+ΔTw/+ΔLk) à frente da forquilha sem perda de bases.'
+        ? 'Topo I (monômero, nick simples em ssDNA, sem ATP, ΔLk = ±1) e Topo IIα (homodímero, corte duplo dsDNA dependente de ATP, ΔLk = ±2, desenlaça pré-catenanos atrás da forquilha) relaxam o superenrolamento positivo sem perda de bases.'
         : 'DNA Girase (Topoisomerase II bacteriana, dependente de ATP) alivia o superenrolamento positivo (+ΔWr/+ΔTw) à frente da forquilha introduzindo superenrolamentos negativos e selando a dupla fita.'
     },
+    primase: {
+      title: isEuk ? 'Pol α-Primase (Complexo Bifuncional)' : 'DnaG Primase',
+      dir: 'Iniciação 5\'→3\' (RNA/DNA)',
+      body: isEuk
+        ? 'A subunidade primase sintetiza ~8–12 nt de RNA e o domínio Pol α estende ~20 nt de DNA iniciador; em seguida ocorre polymerase switching via RFC/PCNA para a DNA Pol δ altamente processiva na fita tardia.'
+        : 'Sintetiza curtos primers de RNA (5\'→3\') em intervalos periódicos sobre o molde simples estabilizado por SSB, fornecendo extremidade 3\'-OH livre para a DNA Pol III.'
+    },
     tau: {
-      title: isEuk ? 'Acoplamento Replissomal (Pol ε / Pol δ)' : 'Carregador de Grampo (Subunidade τ)',
+      title: isEuk ? 'Acoplamento Replissomal Ctf4 (Pol ε / Pol δ)' : 'Carregador de Grampo (Subunidade τ)',
       dir: 'Alça Trombone',
-      body: 'Mantém as polimerases da Fita Líder e da Fita Tardia fisicamente acopladas no mesmo replissoma: a fita tardia forma uma alça para que ambas avancem juntas.'
+      body: isEuk
+        ? 'Em eucariotos, Ctf4 conecta CMG a Pol α/Pol ε, enquanto a síntese dos fragmentos de Okazaki pela Pol δ é mais dinâmica e distributiva do que no replissoma bacteriano rígido.'
+        : 'Mantém as polimerases da Fita Líder e da Fita Tardia fisicamente acopladas no mesmo replissoma de E. coli: a fita tardia forma uma alça para que ambas avancem juntas.'
     },
     tert: {
       title: 'Telomerase (TERT + TERC)',

@@ -75,6 +75,8 @@ export function initProteinStructureController({ getContext, onCureHbS } = {}) {
   const hbaBtn = document.getElementById('prot-hba-btn');
   const hbsBtn = document.getElementById('prot-hbs-btn');
   const cureHbsBtn = document.getElementById('prot-cure-hbs-btn');
+  const hbsPoeCard = document.getElementById('prot-hbs-poe');
+  const hbsPoeFb = document.getElementById('prot-hbs-poe-fb');
   const cpCard = document.getElementById('prot-cp-card');
   const cpCloseBtn = document.getElementById('prot-cp-close');
   const cpQEl = document.getElementById('prot-cp-q');
@@ -508,7 +510,8 @@ export function initProteinStructureController({ getContext, onCureHbS } = {}) {
       underParts.push(`<text x="636" y="226" text-anchor="middle" font-size="7.4" font-family="var(--font-mono)" fill="var(--muted)">${isPara ? 'Pontes H inclinadas em fitas N→C paralelas (menor alinhamento)' : 'Ligações H inter-fitas colineares (mais estáveis que na folha paralela)'}</text>`);
 
       // Faixa Inferior: Análise Dinâmica da Sequência Ativa
-      underParts.push(`<rect x="26" y="256" width="808" height="64" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1"/>`);
+      const showShortCfNote = !isBasic && res.length < 15;
+      underParts.push(`<rect x="26" y="256" width="808" height="${showShortCfNote ? 76 : 64}" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.1"/>`);
       underParts.push(`<text x="42" y="275" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${isBasic ? `COMPOSIÇÃO DE DOBRAS DA SEQUÊNCIA ATIVA (${res.length} aminoácidos)` : `PREDIÇÃO CHOU-FASMAN DA SEQUÊNCIA ATIVA (${res.length} aa · Pα=${ss.meanPa} · Pβ=${ss.meanPb})`}</text>`);
       const barW = 776;
       const wA = Math.max(0, (ss.pctAlpha / 100) * barW);
@@ -521,6 +524,7 @@ export function initProteinStructureController({ getContext, onCureHbS } = {}) {
         `<text x="42" y="315" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">■ α-Hélice: ${ss.pctAlpha}%</text>`,
         `<text x="210" y="315" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--base-c)">■ Folha-β: ${ss.pctBeta}%</text>`,
         `<text x="370" y="315" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">■ Volta-β / Coil: ${ss.pctTurnCoil}%</text>`,
+        showShortCfNote ? `<text x="42" y="327.5" font-size="6.9" font-family="var(--font-mono)" fill="var(--muted)">Nota (&lt;15 aa): Chou-Fasman em trechos curtos superestima folha-β (na β-globina nativa, resíduos 5–18 formam a Hélice A).</text>` : '',
         `</g>`
       );
     }
@@ -684,6 +688,9 @@ export function initProteinStructureController({ getContext, onCureHbS } = {}) {
         });
         overlayParts.push(`<text x="430" y="254" text-anchor="middle" font-size="8.6" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">Tripla-hélice dextrogira ([α1(I)]₂α2(I) · Repetição Gly–Pro–Hidroxiprolina)</text>`);
         overlayParts.push(`<text x="430" y="274" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--muted)">Glicina (cadeia H) encaixa no eixo apertado; deficiência de Vitamina C impede hidroxilação → Escorbuto.</text>`);
+        if (!isBasic) {
+          overlayParts.push(`<text x="430" y="292" text-anchor="middle" font-size="7.2" font-family="var(--font-mono)" fill="var(--accent)">Prolil 4-hidroxilase (O₂, α-KG, Fe²⁺, Vit. C) gera 4(R)-Hidroxiprolina → efeito gauche estereoeletrônico pré-organiza a hélice.</text>`);
+        }
       } else if (model.key === 'insulin') {
         const sep = 26 * (1 - dock);
         overlayParts.push(
@@ -803,6 +810,9 @@ export function initProteinStructureController({ getContext, onCureHbS } = {}) {
         }
 
         overlayParts.push(`<text x="430" y="294" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="var(--muted)">Cada tetrâmero α₂β₂ coordena 4 Heme (Fe²⁺) · Nota: Posição 6 madura (Glu6Val) = Posição 7 (p.Glu7Val) com Met1 inicial.</text>`);
+        if (isSickle && !isBasic) {
+          overlayParts.push(`<text x="430" y="314" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">ESTADO T (DESOXI-HbS, BAIXA pO₂): transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.</text>`);
+        }
       }
       overlayParts.push(`</g>`);
     }
@@ -1043,6 +1053,25 @@ export function initProteinStructureController({ getContext, onCureHbS } = {}) {
     renderSvg();
   });
 
+  // Mini-POE 4ª Ordem (Alosteria R→T na HbS)
+  hbsPoeCard?.addEventListener('click', (e) => {
+    const btn = e.target.closest?.('[data-prot-hbs-poe]');
+    if (!btn) return;
+    const ans = btn.dataset.protHbsPoe;
+    const ok = ans === 'rt';
+    hbsPoeCard.querySelectorAll('[data-prot-hbs-poe]').forEach((b) => {
+      b.disabled = true;
+      b.classList.toggle('is-correct', b.dataset.protHbsPoe === 'rt');
+      if (!ok && b === btn) b.classList.add('is-wrong');
+    });
+    if (hbsPoeFb) {
+      hbsPoeFb.textContent = ok
+        ? '✓ Correto! Sem O₂, a HbS assume o estado T (desoxi), expondo o bolso Ala70/Phe85/Leu88 em β₂ para o encaixe hidrofóbico de Val6.'
+        : '✗ Não: ligações peptídicas permanecem intactas. A hipóxia favorece o estado T (desoxi-HbS), expondo o bolso hidrofóbico na subunidade β vizinha!';
+      hbsPoeFb.hidden = false;
+    }
+  });
+
   const openProtCheckpoint = () => {
     if (!cpCard || !cpQEl || !cpOptsEl || !cpFbEl) return;
     const layer = document.body?.getAttribute('data-layer') || 'intermediate';
@@ -1105,6 +1134,13 @@ export function initProteinStructureController({ getContext, onCureHbS } = {}) {
         });
       }
       if (poeFbEl) { poeFbEl.hidden = true; poeFbEl.textContent = ''; }
+      if (hbsPoeCard) {
+        hbsPoeCard.querySelectorAll('[data-prot-hbs-poe]').forEach((b) => {
+          b.disabled = false;
+          b.classList.remove('is-correct', 'is-wrong');
+        });
+      }
+      if (hbsPoeFb) { hbsPoeFb.hidden = true; hbsPoeFb.textContent = ''; }
       if (cpCard) cpCard.hidden = true;
       if (!dialog.open) dialog.showModal();
       renderSvg();
