@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v56/);
+  assert.match(swSrc, /protein-synthesis-beta-v57/);
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
   assert.ok(swSrc.includes('./assets/js/beta/svg_3d_defs.js'));
   assert.ok(!swSrc.includes('res.ok'));
@@ -956,4 +956,25 @@ test('Biblioteca 3D svg_3d_defs e emitHelixRibbon geram gradientes, Catmull-Rom 
   emitHelixRibbon(pts, true, 'var(--tpl-top)', back, halo, front);
   assert.ok(back.length > 0 && front.length > 0 && halo.length > 0);
   assert.ok(!/NaN|Infinity|undefined/.test([...back, ...halo, ...front].join('')));
+});
+
+test('Sprint 3: DOGMA_CHECKPOINTS e PROT_CHECKPOINTS filtram por camada (basic/intermediate/advanced)', async () => {
+  const dogma = await import('../../assets/js/beta/dogma_engine.js');
+  assert.ok(Array.isArray(dogma.DOGMA_CHECKPOINTS) && dogma.DOGMA_CHECKPOINTS.length >= 4);
+  assert.ok(Array.isArray(dogma.PROT_CHECKPOINTS) && dogma.PROT_CHECKPOINTS.length >= 4);
+
+  for (const bank of [dogma.DOGMA_CHECKPOINTS, dogma.PROT_CHECKPOINTS]) {
+    for (const q of bank) {
+      assert.equal(typeof q.question, 'string');
+      assert.ok(q.question.length > 10);
+      assert.ok(Array.isArray(q.options) && q.options.length >= 3);
+      assert.ok(Number.isInteger(q.correct) && q.correct >= 0 && q.correct < q.options.length);
+      assert.equal(typeof q.explain, 'string');
+      assert.ok(q.explain.length > 10);
+    }
+    for (const layer of ['basic', 'intermediate', 'advanced']) {
+      const filtered = dogma.getCheckpointsForLayer(bank, layer);
+      assert.ok(filtered.length >= 1, `Deve haver ao menos 1 checkpoint em ${layer}`);
+    }
+  }
 });

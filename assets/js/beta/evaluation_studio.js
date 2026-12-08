@@ -631,6 +631,9 @@ export function initEvaluationStudio({
     if (sb) { sb.hidden = true; sb.textContent = 'Sequência: 0'; }
   };
 
+  let userPickedDiff = false;
+  let inPresetApply = false;
+
   const clearQuizPresetActive = () => {
     ['quiz-preset-em', 'quiz-preset-grad', 'quiz-preset-pos'].forEach(id => $(id)?.classList.remove('active'));
   };
@@ -644,15 +647,36 @@ export function initEvaluationStudio({
 
   $('beta-quiz-mode')?.addEventListener('change', () => { resetQuizCounters(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
   $('beta-quiz-cat')?.addEventListener('change', () => { clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
-  $('beta-quiz-diff')?.addEventListener('change', () => { clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
+  $('beta-quiz-diff')?.addEventListener('change', () => { userPickedDiff = true; clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
 
   const applyQuizPreset = (layer, diff, activeId) => {
-    setLayer(layer);
+    inPresetApply = true;
+    userPickedDiff = true;
+    try {
+      setLayer(layer);
+    } finally {
+      inPresetApply = false;
+    }
     if ($('beta-quiz-diff')) $('beta-quiz-diff').value = diff;
     ['quiz-preset-em', 'quiz-preset-grad', 'quiz-preset-pos'].forEach(id => $(id)?.classList.toggle('active', id === activeId));
     quizIdx = 0;
     rebuildStaticDeck();
     renderQuiz();
+  };
+
+  const syncLayer = (layer) => {
+    if (inPresetApply) return;
+    syncInitialPresetBadge();
+    const diffEl = $('beta-quiz-diff');
+    if (diffEl && !userPickedDiff) {
+      const targetDiff = layer === 'basic' ? 'em' : 'all';
+      if (diffEl.value !== targetDiff) {
+        diffEl.value = targetDiff;
+        quizIdx = 0;
+        rebuildStaticDeck();
+        renderQuiz();
+      }
+    }
   };
   $('quiz-preset-em')?.addEventListener('click', () => applyQuizPreset('basic', 'em', 'quiz-preset-em'));
   $('quiz-preset-grad')?.addEventListener('click', () => applyQuizPreset('intermediate', 'medio', 'quiz-preset-grad'));
@@ -684,11 +708,17 @@ export function initEvaluationStudio({
     renderQuiz();
   });
 
+  if ((document.body?.getAttribute('data-layer') || 'intermediate') === 'basic' && $('beta-quiz-diff')) {
+    $('beta-quiz-diff').value = 'em';
+    rebuildStaticDeck();
+  }
+
   renderQuiz();
 
   return {
     generateDocenteList,
     renderQuiz,
+    syncLayer,
     getDocenteItems: () => [...(cachedDocenteBank?.itemsA || [])],
     getCurrentQuizItem: () => currentQuizItem
   };

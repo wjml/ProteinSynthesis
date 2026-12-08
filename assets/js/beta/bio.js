@@ -162,10 +162,8 @@ export function generateRandomCodingDna(codonCount = null, { geneticCode = 'stan
   const weights = [5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 9];
   let nCodons = Number(codonCount);
   if (!Number.isFinite(nCodons) || nCodons < 3) {
-    nCodons = pick(weights);
-    for (let t = 0; t < 4 && nCodons * 3 === prevLengthNt; t++) {
-      nCodons = pick(weights);
-    }
+    const pool = prevLengthNt ? weights.filter(w => w * 3 !== prevLengthNt) : weights;
+    nCodons = pick(pool.length ? pool : weights);
   }
   nCodons = Math.max(3, Math.round(nCodons));
   const internalCount = nCodons - 2;

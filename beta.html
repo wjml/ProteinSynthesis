@@ -824,14 +824,14 @@
               <div class="tracks-stack">
                 <div class="strand-panel">
                   <div class="strand-panel-title-row">
-                    <span class="strand-panel-title">DNA — FITA MOLDE <span
+                    <span class="strand-panel-title has-glossary" data-glossary="dna_template" tabindex="0">DNA — FITA MOLDE <span
                         data-visible-layers="intermediate advanced">&amp; COMPLEMENTAR (PONTES DE H)</span></span>
                     <span class="wb-edit-hint"><i class="fas fa-lightbulb" aria-hidden="true"></i> Clique/toque numa base para mutar, inserir ou deletar</span>
                     <span class="orf-frame-badge mono" id="wb-orf-banner" data-visible-layers="advanced" hidden></span>
                   </div>
                   <div class="duplex-box dna-duplex-box">
                     <div class="strand-ends strand-ends-left mono">
-                      <span class="end-badge end-3">3'</span>
+                      <span class="end-badge end-3 has-glossary" data-glossary="polarity" tabindex="0">3'</span>
                       <span class="end-badge end-5" data-visible-layers="intermediate advanced">5'</span>
                     </div>
                     <div class="strand-scroll" id="wb-scroll-dna" tabindex="0" aria-label="Trilha rolável da dupla-hélice de DNA">
@@ -847,7 +847,7 @@
 
                 <div class="strand-panel">
                   <div class="strand-panel-title-row">
-                    <span class="strand-panel-title" id="wb-rna-title">RNA MENSAGEIRO (5' → 3')</span>
+                    <span class="strand-panel-title has-glossary" id="wb-rna-title" data-glossary="mrna" tabindex="0">RNA MENSAGEIRO (5' → 3')</span>
                     <span class="orf-frame-badge mono" id="wb-tx-dir-badge"
                       data-visible-layers="intermediate advanced">Sentido: 5' → 3' (Direto)</span>
                   </div>
@@ -884,7 +884,7 @@
             <!-- Cadeia Polipeptídica + Gráfico Kyte-Doolittle (alinhados aos códons) -->
             <div class="beta-card">
               <div class="wb-section-head">
-                <div class="strand-panel-title">CADEIA POLIPEPTÍDICA SINTETIZADA</div>
+                <div class="strand-panel-title has-glossary" data-glossary="polypeptide" tabindex="0">CADEIA POLIPEPTÍDICA SINTETIZADA</div>
                 <span class="mutation-badge" id="wb-mutation-badge" aria-live="polite">Aguardando sequência</span>
               </div>
               <div class="duplex-box protein-box">
@@ -895,7 +895,7 @@
                   <div class="protein-grid" id="wb-protein-grid"></div>
                 </div>
                 <div class="strand-ends strand-ends-right mono">
-                  <span class="end-badge end-diff" id="wb-protein-dir">N→C</span>
+                  <span class="end-badge end-diff has-glossary" id="wb-protein-dir" data-glossary="protein_dir" tabindex="0">N→C</span>
                 </div>
               </div>
 
@@ -1001,6 +1001,16 @@
 
                 <p class="repl-status mono" id="dogma-status" role="status" aria-live="polite"></p>
 
+                <div id="dogma-cp-card" class="repl-checkpoint-card" hidden>
+                  <div class="repl-cp-head">
+                    <strong class="repl-cp-title">Checkpoint Formativo · Dogma Central</strong>
+                    <button type="button" class="beta-btn-mini" id="dogma-cp-close" aria-label="Fechar checkpoint">✕</button>
+                  </div>
+                  <p id="dogma-cp-q" class="repl-cp-q"></p>
+                  <div id="dogma-cp-opts" class="repl-cp-opts"></div>
+                  <p id="dogma-cp-fb" class="repl-cp-fb" hidden></p>
+                </div>
+
                 <div class="repl-scrubber-wrap mono">
                   <span id="dogma-scrubber-label">Fluxo: 0%</span>
                   <input type="range" id="dogma-scrubber" class="repl-scrubber" min="0" max="100" step="0.5" value="0" aria-label="Linha do tempo contínua do Dogma Central">
@@ -1012,6 +1022,7 @@
                     <button type="button" class="beta-btn-secondary" id="dogma-prev-btn"><i class="fas fa-step-backward" aria-hidden="true"></i> Fase -1</button>
                     <button type="button" class="beta-btn-secondary" id="dogma-next-btn"><i class="fas fa-step-forward" aria-hidden="true"></i> Fase +1</button>
                     <button type="button" class="beta-btn-secondary" id="dogma-reset-btn"><i class="fas fa-undo" aria-hidden="true"></i> Reiniciar</button>
+                    <button type="button" class="beta-btn-secondary" id="dogma-challenge-btn" title="Testar conceito do Dogma Central"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint</button>
                   </div>
                   <label class="wt-compare-toggle">
                     <span>Velocidade:</span>
@@ -2578,7 +2589,11 @@
         <span class="orf-frame-badge" id="tx-hud-phase">Etapa: Promotor</span>
         <span class="orf-frame-badge" id="tx-hud-rna-len">RNA: 0 nt</span>
         <span class="orf-frame-badge" id="tx-hud-isoform" data-visible-layers="intermediate advanced">Isoforma: Canônica (Éxons 1–2–3)</span>
-        <label class="wt-compare-toggle u-fs-74 u-ml-auto" id="tx-alt-splice-wrap" data-visible-layers="intermediate advanced">
+        <label class="wt-compare-toggle u-fs-74 u-ml-auto" id="tx-surgeon-wrap">
+          <input type="checkbox" id="tx-surgeon-toggle">
+          <span>Modo Cirurgião (Cortar Íntron)</span>
+        </label>
+        <label class="wt-compare-toggle u-fs-74" id="tx-alt-splice-wrap" data-visible-layers="intermediate advanced">
           <input type="checkbox" id="tx-alt-splice-toggle">
           <span>Splicing Alternativo (Pular Éxon 2)</span>
         </label>
@@ -2595,6 +2610,8 @@
         </div>
         <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="0 0 820 430" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
+
+      <div id="tx-surgeon-bar" class="ribo-game-bar" hidden></div>
 
       <div class="tx-mature-box">
         <div class="wb-section-head u-mb-4">
@@ -2679,16 +2696,16 @@
 
     <div id="repl-stage" class="repl-stage">
       <div class="repl-legend mono" aria-label="Legenda visual das enzimas e fitas">
-        <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (fosfodiéster)</button>
+        <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (DNA)</button>
         <button type="button" class="repl-leg-pill is-helicase" data-focus="hel"><svg class="leg-ico" viewBox="0 0 22 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 19,7 14,13 6,13" fill="var(--enz-hel-soft)" stroke="var(--enz-hel)" stroke-width="1.6"/></svg> <span id="repl-leg-hel">DnaB + DnaG Primase</span></button>
-        <button type="button" class="repl-leg-pill is-topo" data-focus="topo"><svg class="leg-ico" viewBox="0 0 20 14" aria-hidden="true"><ellipse cx="10" cy="7" rx="5" ry="6" fill="var(--enz-topo-soft)" stroke="var(--enz-topo)" stroke-width="2"/></svg> <span id="repl-leg-topo">DNA Girase (Alívio −)</span></button>
-        <button type="button" class="repl-leg-pill is-supercoil" data-focus="coil"><i class="repl-swatch" aria-hidden="true"></i> Torção (+)</button>
-        <button type="button" class="repl-leg-pill is-ssb" data-focus="ssb"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> <span id="repl-leg-ssb">SSB (molde ssDNA)</span></button>
-        <button type="button" class="repl-leg-pill is-primer" data-focus="primer"><i class="repl-swatch" aria-hidden="true"></i> Primer 5' RNA</button>
+        <button type="button" class="repl-leg-pill is-topo" data-focus="topo" data-visible-layers="intermediate advanced"><svg class="leg-ico" viewBox="0 0 20 14" aria-hidden="true"><ellipse cx="10" cy="7" rx="5" ry="6" fill="var(--enz-topo-soft)" stroke="var(--enz-topo)" stroke-width="2"/></svg> <span id="repl-leg-topo">DNA Girase (Alívio −)</span></button>
+        <button type="button" class="repl-leg-pill is-supercoil" data-focus="coil" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> Torção (+)</button>
+        <button type="button" class="repl-leg-pill is-ssb" data-focus="ssb" data-visible-layers="intermediate advanced"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> <span id="repl-leg-ssb">SSB (molde ssDNA)</span></button>
+        <button type="button" class="repl-leg-pill is-primer" data-focus="primer" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> Primer 5' RNA</button>
         <button type="button" class="repl-leg-pill is-lead" data-focus="lead"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lead">Fita Líder (Pol III ▶)</span></button>
         <button type="button" class="repl-leg-pill is-lag" data-focus="lag"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lag">Okazaki (◀ Pol III)</span></button>
-        <button type="button" class="repl-leg-pill is-lig" data-focus="lig"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lig">Pol I + Ligase (L)</span></button>
-        <button type="button" class="repl-leg-pill is-dntp" data-focus="lead"><i class="repl-swatch" aria-hidden="true"></i> dNTP → PPi</button>
+        <button type="button" class="repl-leg-pill is-lig" data-focus="lig" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lig">Pol I + Ligase (L)</span></button>
+        <button type="button" class="repl-leg-pill is-dntp" data-focus="lead" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> dNTP → PPi</button>
         <span class="repl-leg-pill is-mut" id="repl-leg-mut-pill" hidden>★ Variante (WT ≠ Mut)</span>
       </div>
 
@@ -2837,14 +2854,26 @@
       <!-- Sandbox de Desnaturação (Anfinsen) & Interações 3D -->
       <div class="prot-denat-box" id="prot-denat-box" hidden>
         <div class="wb-section-head u-mb-6">
-          <span class="strand-panel-title">Simulador de Desnaturação (Princípio de Anfinsen)</span>
+          <span class="strand-panel-title">Simulador de Desnaturação (Calor &amp; pH — Princípio de Anfinsen)</span>
           <button type="button" class="beta-btn-mini" id="prot-renature-btn"><i class="fas fa-undo" aria-hidden="true"></i> Renaturar (Condição Nativa)</button>
         </div>
         <div class="popgen-controls">
           <label>Temperatura: <input type="range" id="prot-temp-slider" min="20" max="95" step="5" value="37"> <strong class="mono" id="prot-temp-val">37 °C</strong></label>
           <label>pH: <input type="range" id="prot-ph-slider" min="1.5" max="12.5" step="0.5" value="7.4"> <strong class="mono" id="prot-ph-val">7.4</strong></label>
-          <label class="wt-compare-toggle"><input type="checkbox" id="prot-dtt-toggle"> <span>β-ME / DTT (cliva Cys–S–S–Cys)</span></label>
-          <label class="wt-compare-toggle"><input type="checkbox" id="prot-urea-toggle"> <span>Ureia 8 M (caotrópico)</span></label>
+          <label class="wt-compare-toggle" data-visible-layers="intermediate advanced"><input type="checkbox" id="prot-dtt-toggle"> <span>β-ME / DTT (cliva Cys–S–S–Cys)</span></label>
+          <label class="wt-compare-toggle" data-visible-layers="intermediate advanced"><input type="checkbox" id="prot-urea-toggle"> <span>Ureia 8 M (caotrópico)</span></label>
+        </div>
+        <div class="prot-slider-marks mono">
+          <span>Ref. Temp: 37 °C Corpo · 41 °C Febre · 70 °C Ovo cozinhando</span>
+          <span>Ref. pH: 2 Estômago · 7,4 Sangue · 11 Sabão</span>
+        </div>
+        <div class="prot-poe-card" id="prot-poe-card">
+          <span class="prot-poe-q"><strong>Preveja antes de aquecer a 85 °C:</strong> o que ocorre com a sequência de aminoácidos (1ª ordem)?</span>
+          <div class="inline-toggle-group" role="group" aria-label="Predição sobre desnaturação térmica">
+            <button type="button" class="beta-btn-mini" data-prot-poe="break">Quebra os aminoácidos</button>
+            <button type="button" class="beta-btn-mini" data-prot-poe="intact">Desmancha a forma 3D, mas a 1ª continua 100% intacta</button>
+          </div>
+          <p class="repl-cp-fb" id="prot-poe-fb" hidden></p>
         </div>
       </div>
 
@@ -2854,8 +2883,19 @@
           <div class="inline-toggle-group" role="group" aria-label="Variante de Hemoglobina">
             <button type="button" class="beta-btn-mini active" id="prot-hba-btn" aria-pressed="true">HbA (Glu6 Polar · Tetrâmero Solúvel)</button>
             <button type="button" class="beta-btn-mini" id="prot-hbs-btn" aria-pressed="false">HbS (Val6 Hidrofóbico · Polimeriza)</button>
+            <button type="button" class="beta-btn-primary" id="prot-cure-hbs-btn" hidden><i class="fas fa-magic" aria-hidden="true"></i> Corrigir HbS na Bancada →</button>
           </div>
         </div>
+      </div>
+
+      <div id="prot-cp-card" class="repl-checkpoint-card" hidden>
+        <div class="repl-cp-head">
+          <strong class="repl-cp-title">Checkpoint Formativo · Estrutura Proteica</strong>
+          <button type="button" class="beta-btn-mini" id="prot-cp-close" aria-label="Fechar checkpoint">✕</button>
+        </div>
+        <p id="prot-cp-q" class="repl-cp-q"></p>
+        <div id="prot-cp-opts" class="repl-cp-opts"></div>
+        <p id="prot-cp-fb" class="repl-cp-fb" hidden></p>
       </div>
 
       <p class="repl-status mono" id="prot-status" role="status" aria-live="polite"></p>
@@ -2871,6 +2911,7 @@
           <button type="button" class="beta-btn-secondary" id="prot-prev-btn"><i class="fas fa-step-backward" aria-hidden="true"></i> Nível -1</button>
           <button type="button" class="beta-btn-secondary" id="prot-next-btn"><i class="fas fa-step-forward" aria-hidden="true"></i> Nível +1</button>
           <button type="button" class="beta-btn-secondary" id="prot-reset-btn"><i class="fas fa-undo" aria-hidden="true"></i> 1ª Ordem</button>
+          <button type="button" class="beta-btn-secondary" id="prot-challenge-btn" title="Testar conceito estrutural"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint</button>
         </div>
       </div>
     </template>
@@ -2889,6 +2930,7 @@
   </dialog>
 
   <div id="beta-toast" class="beta-toast" role="status" aria-live="polite" hidden></div>
+  <div id="beta-glossary-tip" class="beta-glossary-tip" role="tooltip" hidden></div>
 
   <script type="module" src="/assets/js/beta/app.js"></script>
 </body>

@@ -560,4 +560,123 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Sprint 3: scaffolding real na camada Básica, POE, Cure HbS, Jogos tRNA 2.0/Cirurgião e Glossário', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+
+    await page.goto('/beta');
+    await page.locator('#wb-ref-list .ref-item').first().click();
+
+    // 1. Camada Básica: Missões Práticas abre automático + Glossário contextual
+    await page.locator('[data-layer-target="basic"]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-layer', 'basic');
+    const missionsOpen = await page.evaluate(() => Boolean(document.getElementById('wb-missions-card')?.open));
+    expect(missionsOpen).toBe(true);
+
+    const mrnaLabel = page.locator('[data-glossary="mrna"]');
+    await mrnaLabel.click();
+    await expect(page.locator('#beta-glossary-tip')).toBeVisible();
+    await expect(page.locator('#beta-glossary-tip')).toContainText('RNA Mensageiro');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#beta-glossary-tip')).toBeHidden();
+
+    // 2. Replicação em Básica: apenas 4 pílulas essenciais visíveis e sem jargão ΔLk
+    await page.locator('#wb-replication-btn').click();
+    await expect(page.locator('#repl-scene-svg')).toBeVisible();
+    const visibleReplPills = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('#replication-dialog .repl-legend .repl-leg-pill:not(#repl-leg-mut-pill)'))
+        .filter((el) => getComputedStyle(el).display !== 'none').length
+    );
+    expect(visibleReplPills).toBe(4);
+    await page.locator('#repl-step-btn').click();
+    await page.locator('#repl-step-btn').click();
+    await page.locator('#repl-step-btn').click();
+    const replBasicHtml = await page.locator('#repl-scene-svg').innerHTML();
+    expect(replBasicHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+    expect(replBasicHtml).not.toContain('ΔLk');
+    await page.locator('#repl-close-btn').click();
+
+    // 3. Estrutura Proteica em Básica: marcas cotidianas, DTT/Ureia ocultos, POE, Checkpoint e Cure HbS
+    await page.locator('#wb-protein-struct-btn').click();
+    await expect(page.locator('#prot-struct-svg')).toBeVisible();
+    await page.locator('#prot-scrubber').fill('200');
+    await page.locator('#prot-scrubber').dispatchEvent('input');
+    await expect(page.locator('#prot-denat-box')).toBeVisible();
+    await expect(page.locator('.prot-slider-marks')).toBeVisible();
+    await expect(page.locator('#prot-dtt-toggle')).not.toBeVisible();
+    await expect(page.locator('#prot-urea-toggle')).not.toBeVisible();
+
+    await page.locator('[data-prot-poe="intact"]').click();
+    await expect(page.locator('#prot-poe-fb')).toBeVisible();
+    await expect(page.locator('#prot-poe-fb')).toContainText('100% intactas');
+    await expect(page.locator('#prot-temp-val')).toContainText('85 °C');
+
+    await page.locator('#prot-challenge-btn').click();
+    await expect(page.locator('#prot-cp-card')).toBeVisible();
+    await page.locator('#prot-cp-opts button').first().click();
+    await expect(page.locator('#prot-cp-fb')).toBeVisible();
+
+    await page.locator('#prot-scrubber').fill('300');
+    await page.locator('#prot-scrubber').dispatchEvent('input');
+    await expect(page.locator('#prot-hb-box')).toBeVisible();
+    await page.locator('#prot-hbs-btn').click();
+    await expect(page.locator('#prot-cure-hbs-btn')).toBeVisible();
+    await page.locator('#prot-cure-hbs-btn').click();
+    await expect(page.locator('#protein-structure-dialog')).toBeHidden();
+    await expect(page.locator('#wb-duplex-grid .bp-col:nth-child(20)')).toHaveClass(/is-guided-target/);
+
+    // 4. Dogma Central em Básica: labels simplificados + Checkpoint
+    await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
+    await expect(page.locator('#dogma-unified-svg')).toBeVisible();
+    await expect(page.locator('#dogma-unified-svg')).toContainText(/Copiadora RNA|Ribossomo/);
+    await page.locator('#dogma-challenge-btn').click();
+    await expect(page.locator('#dogma-cp-card')).toBeVisible();
+    await page.locator('#dogma-cp-opts button').first().click();
+    await expect(page.locator('#dogma-cp-fb')).toBeVisible();
+
+    // 5. Avaliação auto-sincronizada em Básica -> 'em'
+    await page.locator('[data-mode="evaluation"]').click();
+    await expect(page.locator('#beta-quiz-diff')).toHaveValue('em');
+
+    // 6. Voltar para Intermediária & Bancada: Desafio tRNA 2.0 (SVG + rebote) e Modo Cirurgião
+    await page.locator('[data-layer-target="intermediate"]').click();
+    await page.locator('[data-mode="workbench"]').click();
+    await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
+
+    await page.locator('#wb-ribosome-btn').click();
+    await expect(page.locator('#ribo-scene-svg')).toBeVisible();
+    await page.locator('#ribo-game-toggle').check();
+    await expect(page.locator('#ribo-game-bar')).toBeVisible();
+    const svgChoices = page.locator('#ribo-scene-svg [data-ribo-trna-choice]');
+    await expect(svgChoices).toHaveCount(3);
+    // Encontrar uma opção errada para testar rejeição estérica no SVG
+    const wrongIdx = await page.evaluate(() => {
+      const promptText = document.getElementById('ribo-game-prompt')?.textContent || '';
+      const opts = Array.from(document.querySelectorAll('#ribo-game-opts button'));
+      const m = promptText.match(/\(([AUGC]{3})\)/);
+      const codon = m ? m[1] : '';
+      const comp = { A: 'U', U: 'A', C: 'G', G: 'C' };
+      const expectedAnti = codon ? codon.split('').reverse().map(b => comp[b]).join('') : '';
+      return opts.findIndex(b => expectedAnti && !b.textContent.includes(expectedAnti));
+    });
+    const clickTargetIdx = wrongIdx >= 0 ? wrongIdx : 0;
+    await page.locator(`#ribo-scene-svg [data-ribo-trna-choice="${clickTargetIdx}"]`).click();
+    await expect(page.locator('#ribo-game-fb')).toBeVisible();
+    const riboHtml = await page.locator('#ribo-scene-svg').innerHTML();
+    expect(riboHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+    await page.locator('#ribo-close-btn').click();
+
+    await page.locator('#wb-transcription-btn').click();
+    await expect(page.locator('#tx-scene-svg')).toBeVisible();
+    await page.locator('#tx-surgeon-toggle').check();
+    await expect(page.locator('#tx-surgeon-bar')).toBeVisible();
+    await page.locator('#tx-surgeon-bar button', { hasText: '−1 nt' }).click();
+    await expect(page.locator('#tx-surgeon-bar .ribo-game-fb')).toContainText('Frameshift');
+    await page.locator('#tx-surgeon-bar button', { hasText: "5'-GU" }).click();
+    await expect(page.locator('#tx-surgeon-bar .ribo-game-fb')).toContainText('Lariat');
+    await page.locator('#tx-close-btn').click();
+
+    expect(errors).toEqual([]);
+  });
 });

@@ -22,6 +22,7 @@ import {
   emit3dSphere
 } from './svg_3d_defs.js';
 import { resolveStructureModel, predictSecondaryStructure } from './protein_structure_engine.js';
+import { DOGMA_CHECKPOINTS, getCheckpointsForLayer } from './dogma_engine.js';
 import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
 import { hydrateIcons } from './icons.js';
 
@@ -83,6 +84,12 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   const nextBtn = document.getElementById('dogma-next-btn');
   const resetBtn = document.getElementById('dogma-reset-btn');
   const speedSel = document.getElementById('dogma-speed');
+  const challengeBtn = document.getElementById('dogma-challenge-btn');
+  const cpCard = document.getElementById('dogma-cp-card');
+  const cpCloseBtn = document.getElementById('dogma-cp-close');
+  const cpQEl = document.getElementById('dogma-cp-q');
+  const cpOptsEl = document.getElementById('dogma-cp-opts');
+  const cpFbEl = document.getElementById('dogma-cp-fb');
   const insBodyEl = document.getElementById('wb-ins-dogma-body');
 
   const phaseStops = [12, 34, 52, 70, 92];
@@ -96,6 +103,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     progress: 12,
     playing: false,
     rafId: 0,
+    cpIdx: 0,
     lastNarration: ''
   };
 
@@ -208,6 +216,8 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     }
 
     const isEuk = st.org === 'euk';
+    const layer = document.body?.getAttribute('data-layer') || 'intermediate';
+    const isBasic = layer === 'basic';
     const p = Math.max(0, Math.min(100, st.progress));
     const phaseIdx = getActivePhaseIndex(p);
 
@@ -218,9 +228,13 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       orgProkBtn.setAttribute('aria-pressed', String(!isEuk));
     }
     if (kickerEl) {
-      kickerEl.textContent = isEuk
-        ? 'Eucarioto: Núcleo (Replicação · Transcrição & Splicing) → Poro Nuclear → Citoplasma (80S · Dobramento 1ª–4ª)'
-        : 'Procarioto: Nucleoide/Citosol (Replicação θ → Transcrição & Tradução acopladas em Polissomo 70S → Dobramento 1ª–4ª)';
+      kickerEl.textContent = isBasic
+        ? (isEuk
+          ? 'Resumo da Célula: DNA é copiado e transcrito em RNA no Núcleo → sai pelo Poro → vira Proteína no Citoplasma'
+          : 'Resumo em Bactéria: DNA vira RNA e Proteína ao mesmo tempo no citoplasma (Polissomo 70S)')
+        : (isEuk
+          ? 'Eucarioto: Núcleo (Replicação · Transcrição & Splicing) → Poro Nuclear → Citoplasma (80S · Dobramento 1ª–4ª)'
+          : 'Procarioto: Nucleoide/Citosol (Replicação θ → Transcrição & Tradução acopladas em Polissomo 70S → Dobramento 1ª–4ª)');
     }
 
     phasePillsRoot?.querySelectorAll('[data-dogma-phase]').forEach((btn) => {
@@ -237,11 +251,23 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       geneBadgeEl.textContent = `${model.label}${mutSuffix}`;
     }
     if (compBadgeEl) compBadgeEl.textContent = `Compartimento: ${compByPhase[phaseIdx]}`;
-    if (dirBadgeEl) dirBadgeEl.textContent = 'Sentido: DNA 3\'→5\' · RNAm 5\'→3\' · Proteína N→C';
+    if (dirBadgeEl) dirBadgeEl.textContent = isBasic ? 'Fluxo: DNA → RNAm → Proteína' : 'Sentido: DNA 3\'→5\' · RNAm 5\'→3\' · Proteína N→C';
     if (scrubber) scrubber.value = String(Math.round(p * 2) / 2);
     if (scrubberLabel) scrubberLabel.textContent = `Fluxo: ${Math.round(p)}% · Fase ${phaseIdx + 1}/5`;
 
-    const narrations = isEuk ? [
+    const narrations = isBasic ? (isEuk ? [
+      `Fase 1 (Cópia do DNA): A Helicase abre o zíper da dupla-hélice e gera uma cópia fiel do gene no núcleo.`,
+      `Fase 2 (Transcrição): Uma fita mensageira (RNAm) copia a receita do gene; trechos não usados são recortados.`,
+      `Fase 3 (Saída pelo Poro): Só o RNAm pronto passa pela portinha do núcleo (Poro) rumo ao citoplasma.`,
+      `Fase 4 (Tradução no Ribossomo): O ribossomo lê o RNAm em trincas e encaixa aminoácidos em fila até formar a proteína.`,
+      `Fase 5 (Dobramento 3D): A fila de aminoácidos se dobra no formato 3D funcional da proteína.`
+    ] : [
+      `Fase 1 (Cópia em Bactéria): A Helicase abre o DNA e copia a dupla-hélice direto no citoplasma.`,
+      `Fase 2 (Transcrição): A receita em RNAm é copiada continuamente do DNA sem recortes.`,
+      `Fase 3 (Trabalho em Equipe 70S): Mal o RNA começa a nascer, ribossomos já se acoplam nele.`,
+      `Fase 4 (Fábrica Polissomo 70S): Vários ribossomos leem o mesmo RNA ao mesmo tempo montando proteínas.`,
+      `Fase 5 (Dobramento 3D): As proteínas recém-montadas se dobram na forma 3D ativa.`
+    ]) : (isEuk ? [
       `Fase 1 (Replicação · Núcleo): Helicase CMG abre o B-DNA 3D semiconservativamente (dNTP→PPi); Topo I/II relaxa torção (+); fita filha segue para expressão gênica.`,
       `Fase 2 (Transcrição & Splicing · Núcleo): RNA Pol II lê DNA molde 3'→5' (rNTP→PPi), adiciona Cap 5' (m⁷G), remove íntron em laço Lariat e inclui Cauda Poli-A.`,
       `Fase 3 (Exportação · Poro Nuclear): Somente o RNAm maduro atravessa fisicamente o canal do Complexo do Poro Nuclear (NPC) rumo ao citoplasma.`,
@@ -253,7 +279,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       `Fase 3 (Acoplamento Co-transcricional): Sequência Shine-Dalgarno no RNAm nascente recruta 30S + fMet-tRNA antes do término da transcrição.`,
       `Fase 4 (Polissomo 70S · Citosol): Múltiplos ribossomos 70S traduzem simultaneamente o RNAm em cadeias fMet→N→C (ribozima 23S rRNA).`,
       `Fase 5 (Dobramento Co-traducional): Trigger Factor + chaperoninas GroEL/GroES guiam o dobramento 1ª→2ª→3ª→4ª no citosol bacteriano.`
-    ];
+    ]);
     st.lastNarration = narrations[phaseIdx];
     if (statusEl) statusEl.textContent = st.lastNarration;
     if (insBodyEl) {
@@ -392,7 +418,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     dnaFrontParts.push(
       `<line x1="${repX0}" y1="122" x2="${Math.max(repX0 + 8, forkX - 10).toFixed(1)}" y2="122" stroke="var(--strand-lead)" stroke-width="3.2" stroke-linecap="round"/>`,
       `<polygon points="${(forkX - 12).toFixed(1)},114 ${(forkX - 5).toFixed(1)},103 ${(forkX + 7).toFixed(1)},103 ${(forkX + 14).toFixed(1)},114 ${(forkX + 7).toFixed(1)},125 ${(forkX - 5).toFixed(1)},125" fill="url(#dg3d-vol-accent)" stroke="var(--enz-hel)" stroke-width="1.8" filter="url(#dg3d-shadow)"/>`,
-      `<text x="${(forkX + 1).toFixed(1)}" y="116.5" text-anchor="middle" font-size="6.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-hel)">${isEuk ? 'CMG' : 'DnaB'}</text>`,
+      `<text x="${(forkX + 1).toFixed(1)}" y="116.5" text-anchor="middle" font-size="6.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-hel)">${isBasic ? 'Helicase' : (isEuk ? 'CMG' : 'DnaB')}</text>`,
       `<path d="M 218 150 C 218 172, 184 180, 184 206" fill="none" stroke="var(--strand-lead)" stroke-width="2.1" stroke-dasharray="4 3" marker-end="url(#dogma-arrow)"/>`,
       `<text x="228" y="176" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--strand-lead)">Duplex Filho (${dna.slice(0, 6)}…)</text>`
     );
@@ -444,7 +470,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
 
     // Bolha e RNA Polimerase 3D volumétrica
     dnaBackParts.push(`<ellipse cx="${txPolX.toFixed(1)}" cy="${txMidY}" rx="56" ry="30" fill="url(#dg3d-vol-accent)" stroke="var(--accent)" stroke-width="2" filter="url(#dg3d-shadow)"/>`);
-    dnaFrontParts.push(`<text x="${txPolX.toFixed(1)}" y="216" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isEuk ? 'RNA Pol II' : prokPolLabel}</text>`);
+    dnaFrontParts.push(`<text x="${txPolX.toFixed(1)}" y="216" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Copiadora RNA' : (isEuk ? 'RNA Pol II' : prokPolLabel)}</text>`);
 
     const rnaCols = Math.min(9, mrna.length);
     for (let i = 0; i < rnaCols; i++) {
@@ -467,12 +493,12 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       const spliceT = smoothstep(28, 44, p);
       rnaParts.push(
         `<circle cx="52" cy="256" r="9.5" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="1.4" filter="url(#dg3d-shadow)"/>`,
-        `<text x="52" y="258.5" text-anchor="middle" font-size="6.0" font-weight="800" font-family="var(--font-mono)" fill="#fff">m⁷G</text>`,
+        `<text x="52" y="258.5" text-anchor="middle" font-size="6.0" font-weight="800" font-family="var(--font-mono)" fill="#fff">${isBasic ? 'Capa' : 'm⁷G'}</text>`,
         `<rect x="74" y="318" width="72" height="22" rx="6" fill="url(#dg3d-vol-accent)" stroke="var(--accent)" stroke-width="1.5"/>`,
         `<text x="110" y="332" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Éxon 1</text>`,
         `<g transform="translate(0, ${(-14 * spliceT).toFixed(1)})" opacity="${(1 - 0.35 * spliceT).toFixed(2)}">`,
         `<path d="M 148 329 C 160 304, 198 304, 198 324 C 198 336, 168 336, 176 320" fill="none" stroke="var(--base-u)" stroke-width="2.1" stroke-dasharray="3 2"/>`,
-        `<text x="176" y="300" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">Lariat ✂</text>`,
+        `<text x="176" y="300" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${isBasic ? 'Recorte ✂' : 'Lariat ✂'}</text>`,
         `</g>`,
         `<rect x="${(206 - 52 * spliceT).toFixed(1)}" y="318" width="76" height="22" rx="6" fill="url(#dg3d-vol-accent)" stroke="var(--accent)" stroke-width="1.5"/>`,
         `<text x="${(244 - 52 * spliceT).toFixed(1)}" y="332" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Éxon 2</text>`,
@@ -538,7 +564,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       riboParts.push(
         `<path d="M ${(rx - rw).toFixed(1)} 178 C ${(rx - rw - 2).toFixed(1)} ${(178 - 72 * sc).toFixed(1)}, ${(rx + rw + 2).toFixed(1)} ${(178 - 72 * sc).toFixed(1)}, ${(rx + rw).toFixed(1)} 178 Z" fill="url(#dg3d-vol-accent)" stroke="var(--accent)" stroke-width="2.1" filter="url(#dg3d-shadow)"/>`,
         `<ellipse cx="${rx.toFixed(1)}" cy="194" rx="${(40 * sc).toFixed(1)}" ry="${(15 * sc).toFixed(1)}" fill="url(#dg3d-vol-lead)" stroke="var(--strand-lead)" stroke-width="1.9"/>`,
-        `<text x="${rx.toFixed(1)}" y="197" text-anchor="middle" font-size="${isMini ? '6.6' : '7.6'}" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isEuk ? '40S · 60S' : '30S · 50S'}</text>`,
+        `<text x="${rx.toFixed(1)}" y="197" text-anchor="middle" font-size="${isMini ? '6.6' : '7.6'}" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isBasic ? 'Ribossomo' : (isEuk ? '40S · 60S' : '30S · 50S')}</text>`,
         `<text x="${(rx - 14 * sc).toFixed(1)}" y="${(172 - 4 * sc).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">E · P · A</text>`
       );
       // Cadeia polipeptídica N→C (N-terminal distal livre; C-terminal ligado no ribossomo)
@@ -569,7 +595,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       });
       if (chainPts.length) {
         const nTip = chainPts[chainPts.length - 1];
-        riboParts.push(`<text x="${(nTip.x + 11).toFixed(1)}" y="${(nTip.y + 2.5).toFixed(1)}" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">N-term</text>`);
+        riboParts.push(`<text x="${(nTip.x + 11).toFixed(1)}" y="${(nTip.y + 2.5).toFixed(1)}" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Início' : 'N-term'}</text>`);
       }
     };
 
@@ -624,7 +650,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
         isMut: idx === mutAaIdx
       });
     });
-    foldParts.push(`<text x="${cxFold}" y="374" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">2ª/3ª: ${ss.pctAlpha}% α · ${ss.pctBeta}% β</text>`);
+    foldParts.push(`<text x="${cxFold}" y="374" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Dobra 3D Funcional' : `2ª/3ª: ${ss.pctAlpha}% α · ${ss.pctBeta}% β`}</text>`);
 
     const qx = 886;
     const qy = 312;
@@ -827,6 +853,37 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   document.getElementById('dogma-open-tx')?.addEventListener('click', () => { stopPlay(); onOpenModal?.('transcription'); });
   document.getElementById('dogma-open-ribo')?.addEventListener('click', () => { stopPlay(); onOpenModal?.('ribosome'); });
   document.getElementById('dogma-open-struct')?.addEventListener('click', () => { stopPlay(); onOpenModal?.('structure'); });
+
+  const openDogmaCheckpoint = () => {
+    if (!cpCard || !cpQEl || !cpOptsEl || !cpFbEl) return;
+    const layer = document.body?.getAttribute('data-layer') || 'intermediate';
+    const pool = getCheckpointsForLayer(DOGMA_CHECKPOINTS, layer);
+    const q = pool[st.cpIdx % pool.length];
+    st.cpIdx++;
+    cpQEl.textContent = q.question;
+    cpOptsEl.textContent = '';
+    cpFbEl.hidden = true;
+    cpFbEl.textContent = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'beta-btn-secondary';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        cpOptsEl.querySelectorAll('button').forEach((b, bi) => {
+          b.disabled = true;
+          if (bi === q.correct) b.classList.add('is-correct');
+          else if (bi === i) b.classList.add('is-wrong');
+        });
+        cpFbEl.textContent = (i === q.correct ? '✓ Correto! ' : '✗ Revise: ') + q.explain;
+        cpFbEl.hidden = false;
+      });
+      cpOptsEl.appendChild(btn);
+    });
+    cpCard.hidden = false;
+  };
+  challengeBtn?.addEventListener('click', openDogmaCheckpoint);
+  cpCloseBtn?.addEventListener('click', () => { if (cpCard) cpCard.hidden = true; });
 
   bindTtsButton(ttsBtn, () => st.lastNarration);
   renderScene();

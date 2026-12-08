@@ -219,11 +219,11 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         ? 'Replicação Semiconservativa · Abertura da dupla-hélice e cópia das duas fitas'
         : o.kicker;
     }
-    if (legHelEl) legHelEl.textContent = `${o.hel} + ${o.primase}`;
+    if (legHelEl) legHelEl.textContent = isBasic ? 'Helicase (abre o zíper)' : `${o.hel} + ${o.primase}`;
     if (legTopoEl) legTopoEl.textContent = o.key === 'prok' ? `${o.topoFull} (Alívio −)` : `${o.topoFull} (Relaxamento)`;
     if (legSsbEl) legSsbEl.textContent = o.ssbLeg;
-    if (legLeadEl) legLeadEl.textContent = o.polLeadLeg;
-    if (legLagEl) legLagEl.textContent = `Okazaki (${o.polLag})`;
+    if (legLeadEl) legLeadEl.textContent = isBasic ? 'Fita Líder (contínua)' : o.polLeadLeg;
+    if (legLagEl) legLagEl.textContent = isBasic ? 'Fita Tardia (em blocos)' : `Okazaki (${o.polLag})`;
     if (legLigEl) legLigEl.textContent = `${o.primerFix} + ${o.ligase} (L)`;
     if (legMutPill) legMutPill.hidden = !(repl.wildDna && repl.wildDna !== repl.dna);
     if (subLagEl) subLagEl.textContent = o.subLag;
@@ -847,7 +847,8 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
           }
 
           const scMidX = Math.max(sx0 + 30, Math.min(topoX - 58, (sx0 + sx1) / 2));
-          if (spanS >= 30 && scMidX <= topoX - 46) {
+          const isBasicSvg = document.body?.getAttribute('data-layer') === 'basic';
+          if (spanS >= 30 && scMidX <= topoX - 46 && !isBasicSvg) {
             enzFrontLayer.push(
               `<g data-focus="topo" opacity="${haloBaseOp.toFixed(2)}" pointer-events="none">`,
               `<rect x="${(scMidX - 33).toFixed(1)}" y="${yMid - 54}" width="66" height="15" rx="7.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="0.9"/>`,
@@ -1391,15 +1392,18 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       );
       const gatePulse = (0.45 + 0.50 * (0.5 + 0.5 * Math.sin(animP * 2.2))).toFixed(2);
       const pillW = isProk ? 72 : 64;
-      const topLabel = isProk ? 'GIR (Topo II)' : 'TOPO I/II';
+      const isBasicTopo = document.body?.getAttribute('data-layer') === 'basic';
+      const topLabel = isBasicTopo ? 'Destorce' : (isProk ? 'GIR (Topo II)' : 'TOPO I/II');
       const reliefLabelPhase = 0.5 - 0.5 * Math.cos(animP * Math.PI * 1.15);
       const isRelaxingNow = topoOp * entryT > 0.25 && reliefLabelPhase > 0.52;
       const atpLabelTxt = isRelaxingNow ? 'ATP→ADP' : 'ATP';
       const atpW = isRelaxingNow ? 42 : 28;
       const atpX = Math.min(totalW - atpW - 8, topoX + 39);
-      const botLabel = isRelaxingNow
-        ? (isProk ? 'Destorcendo ↺ (ΔLk=−2)' : 'Relaxando ↺ (+ΔLk→0)')
-        : (isProk ? 'dsDNA · ΔLk = −2' : 'Nick ssDNA · ΔLk→0');
+      const botLabel = isBasicTopo
+        ? (isRelaxingNow ? 'Aliviando torção' : 'Protege dupla-hélice')
+        : (isRelaxingNow
+          ? (isProk ? 'Destorcendo ↺ (ΔLk=−2)' : 'Relaxando ↺ (+ΔLk→0)')
+          : (isProk ? 'dsDNA · ΔLk = −2' : 'Nick ssDNA · ΔLk→0'));
       const coreCue = isProk
         ? [
             // Clivagem dupla transitória (G-segment) + passagem de segmento T

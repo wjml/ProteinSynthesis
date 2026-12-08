@@ -301,10 +301,14 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     playing: false,
     timers: new Set(),
     raf: 0,
+    rejectRaf: 0,
+    rejectAnim: null,
     prevAa: null,
     org: 'euk',
     polysome: false,
     gameMode: false,
+    gameChoices: [],
+    gameRejected: new Set(),
     gameHits: 0,
     gameTotal: 0,
     gameStreak: 0,
@@ -324,6 +328,11 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       cancelAnimationFrame(ribo.raf);
       ribo.raf = 0;
     }
+    if (ribo.rejectRaf) {
+      cancelAnimationFrame(ribo.rejectRaf);
+      ribo.rejectRaf = 0;
+    }
+    ribo.rejectAnim = null;
     ribo.animTarget = '';
   };
 
@@ -519,6 +528,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const layers = ensureRiboLayers();
     if (!layers) return;
     const m = getModel();
+    const isBasic = document.body?.getAttribute('data-layer') === 'basic';
     const total = ribo.steps.length;
     const done = stepIdx >= total && total > 0;
     const activeIdx = done ? total - 1 : Math.max(0, stepIdx);
@@ -583,7 +593,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="largeSub" tabindex="0" role="button" aria-label="Subunidade Maior ${m.largeSub}">`,
       `<path d="M 196 168 C 186 78, 248 44, 356 44 L 360 76 L 400 76 L 404 44 C 520 44, 574 78, 564 168 Z" fill="url(#riboLargeGrad)" stroke="var(--accent)" stroke-width="2.2" filter="url(#rb3d-shadow)"/>`,
-      `<text x="254" y="74" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${m.largeSub}</text>`,
+      `<text x="254" y="74" font-size="${isBasic ? '9.0' : '10.5'}" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Subunidade Maior' : m.largeSub}</text>`,
       `</g>`
     );
     largeParts.push(
@@ -607,8 +617,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     // PTC posicionado acima das bordas dos sítios P/A com fundo opaco — zero invasão das caixas!
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="ptc" tabindex="0" role="button" aria-label="Centro Peptidil-Transferase (${m.ptcRna})">`,
-      `<rect x="406" y="54" width="68" height="21" rx="10.5" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 34%, var(--surface))' : 'var(--surface)'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.5}"/>`,
-      `<text x="440" y="67.5" text-anchor="middle" font-size="7.3" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${m.ptcRna}</text>`,
+      `<rect x="406" y="54" width="${isBasic ? 82 : 68}" height="21" rx="10.5" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 34%, var(--surface))' : 'var(--surface)'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.5}"/>`,
+      `<text x="${isBasic ? 447 : 440}" y="67.5" text-anchor="middle" font-size="${isBasic ? '6.6' : '7.3'}" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${isBasic ? 'Montagem (PTC)' : m.ptcRna}</text>`,
       ptcActive ? `<path d="M 392 98 Q 428 84 464 98" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
       ptcActive && !isStop ? `<rect x="400" y="34" width="96" height="14" rx="7" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1.1"/><text x="448" y="43.5" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
       `</g>`
@@ -819,9 +829,11 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
           }
 
           const isTranslocPhase = subPhase > 0.68 && !isStop;
-          const factorText = isStop
-            ? getReleaseFactorFor(activeSt.codon, ribo.org)
-            : (isTranslocPhase ? m.efTransloc : m.efDecode);
+          const factorText = isBasic
+            ? (isStop ? 'Fator de Parada' : (isTranslocPhase ? 'Avança 1 códon' : 'Entrega tRNA'))
+            : (isStop
+              ? getReleaseFactorFor(activeSt.codon, ribo.org)
+              : (isTranslocPhase ? m.efTransloc : m.efDecode));
           const fx = isTranslocPhase ? (576 - 14 * Math.sin(translocT * Math.PI)) : (578 + (1 - decodeT) * 18);
           trnaParts.push(
             `<g class="dogma-svg-hit" data-ribo-hit="factor" tabindex="0" role="button" aria-label="Fator ${factorText}">`,
@@ -829,7 +841,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
             `<text x="${(fx + 57).toFixed(1)}" y="116" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${factorText}</text>`,
             `</g>`
           );
-          if (!isStop && ((subPhase > 0.30 && subPhase < 0.62) || subPhase > 0.80)) {
+          if (!isStop && !isBasic && ((subPhase > 0.30 && subPhase < 0.62) || subPhase > 0.80)) {
             const gdpT = subPhase > 0.80 ? (subPhase - 0.80) / 0.20 : (subPhase - 0.30) / 0.32;
             const gx = 636 + gdpT * 34;
             const gy = 136 + gdpT * 20;
@@ -840,6 +852,33 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
           }
         }
       }
+    }
+    // Candidatos interativos do Desafio tRNA 2.0 diretamente no citosol + Física de Rejeição Estérica
+    if (ribo.gameMode && ribo.gameChoices.length && idle && !done && !isStop) {
+      trnaParts.push(`<text x="580" y="28" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">DESAFIO tRNA (CLIQUE AQUI OU ABAIXO)</text>`);
+      ribo.gameChoices.forEach((ch, ci) => {
+        const isRej = ribo.gameRejected.has(ch.anti);
+        const cyChip = 36 + ci * 36;
+        const borderClr = isRej ? 'var(--danger)' : 'var(--accent)';
+        trnaParts.push(
+          `<g class="dogma-svg-hit" data-ribo-trna-choice="${ci}" tabindex="${isRej ? '-1' : '0'}" role="button" aria-label="Selecionar tRNA-${ch.aa} (${ch.anti})" opacity="${isRej ? '0.45' : '1'}">`,
+          `<rect x="578" y="${cyChip}" width="166" height="28" rx="14" fill="var(--surface)" stroke="${borderClr}" stroke-width="${isRej ? 1.3 : 1.8}" stroke-dasharray="${isRej ? '3 2' : 'none'}" filter="url(#rb3d-shadow)"/>`,
+          `<text x="661" y="${cyChip + 17.5}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="${isRej ? 'var(--danger)' : 'var(--fg)'}">${isRej ? '✗ ' : ''}tRNA-${ch.aa} (3'-${ch.anti}-5')</text>`,
+          `</g>`
+        );
+      });
+    }
+    if (ribo.rejectAnim) {
+      const ra = ribo.rejectAnim;
+      const bounce = Math.sin(ra.t * Math.PI);
+      const vib = Math.sin(ra.t * Math.PI * 6) * 7 * bounce;
+      const rxNow = 640 + (SITE_A_X - 640) * bounce + vib;
+      const ryNow = 104 + 26 * bounce;
+      trnaParts.push(drawTrnaSvg(rxNow, ryNow, ra.aa, ra.anti, 'var(--danger)', { cargoInk: '#fff', scale: 0.88, opacity: 0.94, hit: 'factor' }));
+      trnaParts.push(
+        `<rect x="${(rxNow - 42).toFixed(1)}" y="${(ryNow - 62).toFixed(1)}" width="84" height="16" rx="8" fill="var(--danger)" stroke="var(--surface)" stroke-width="1"/>`,
+        `<text x="${rxNow.toFixed(1)}" y="${(ryNow - 51).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">✗ Rejeitado!</text>`
+      );
     }
     trnaParts.push(`</g>`);
 
@@ -861,7 +900,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     mrnaParts.push(`<text x="32" y="${mrnaY + 4}" text-anchor="end" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">5'</text>`);
     mrnaParts.push(`<text x="726" y="${mrnaY + 4}" text-anchor="start" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">3'</text>`);
     mrnaParts.push(`<rect x="44" y="${mrnaY - 10.5}" width="88" height="21" rx="10.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>`);
-    mrnaParts.push(`<text x="88" y="${mrnaY + 2.5}" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${ribo.org === 'euk' ? "m⁷G Cap · Kozak" : "Shine-Dalgarno"}</text>`);
+    mrnaParts.push(`<text x="88" y="${mrnaY + 2.5}" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? "Início (5')" : (ribo.org === 'euk' ? "m⁷G Cap · Kozak" : "Shine-Dalgarno")}</text>`);
 
     const slotBaseIdx = isInit ? 1 : activeIdx;
     mrnaParts.push(`<g clip-path="url(#ribo-mrna-clip)">`);
@@ -909,7 +948,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const smallParts = [
       `<g class="dogma-svg-hit" data-ribo-hit="smallSub" tabindex="0" role="button" aria-label="Subunidade Menor ${m.smallSub}" opacity="${done ? '0.68' : '1'}" transform="translate(${dx40S.toFixed(1)},0) rotate(${ratchetDeg.toFixed(2)} 380 ${smallY + 20})">`,
       `<path d="M 210 ${smallY} H 550 C 550 ${smallY + 40}, 490 ${smallY + 46}, 380 ${smallY + 46} C 270 ${smallY + 46}, 210 ${smallY + 40}, 210 ${smallY} Z" fill="url(#riboSmallGrad)" stroke="var(--strand-lead)" stroke-width="2" filter="url(#rb3d-shadow)"/>`,
-      `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${m.smallSub} · Centro Decodificador · Leitura 5' → 3' ▶</text>`,
+      `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isBasic ? "Subunidade Menor · Leitura 5' → 3' ▶" : `${m.smallSub} · Centro Decodificador · Leitura 5' → 3' ▶`}</text>`,
       `</g>`
     ];
 
@@ -922,15 +961,75 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     layers.small.innerHTML = smallParts.join('');
   };
 
-  // Micro-jogo interativo "Desafio tRNA": escolher o anticódon cognato (3'→5') para acoplar no Sítio A
+  // Micro-jogo interativo "Desafio tRNA 2.0": cliques no SVG ou barra + rebote físico de rejeição estérica
+  const triggerTrnaReject = (ch) => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduce) return;
+    if (ribo.rejectRaf) cancelAnimationFrame(ribo.rejectRaf);
+    const startT = performance.now();
+    const dur = 480;
+    const stepReject = (now) => {
+      const frac = Math.min(1, (now - startT) / dur);
+      ribo.rejectAnim = { aa: ch.aa, anti: ch.anti, t: frac };
+      renderRibosomeSvg(ribo.idx, 0, { idle: true });
+      if (frac < 1) {
+        ribo.rejectRaf = requestAnimationFrame(stepReject);
+      } else {
+        ribo.rejectRaf = 0;
+        ribo.rejectAnim = null;
+        renderRibosomeSvg(ribo.idx, 0, { idle: true });
+      }
+    };
+    ribo.rejectRaf = requestAnimationFrame(stepReject);
+  };
+
+  const handleTrnaChoice = (choiceIdx) => {
+    const ch = ribo.gameChoices[choiceIdx];
+    const st = ribo.steps[ribo.idx];
+    if (!ch || !st || ribo.gameRejected.has(ch.anti)) return;
+    const targetCodon = st.codon;
+    const btns = gameOptsEl?.querySelectorAll('button') || [];
+    const btn = btns[choiceIdx];
+    ribo.gameTotal++;
+    if (ch.ok) {
+      ribo.gameHits++;
+      ribo.gameStreak++;
+      btn?.classList.add('is-correct');
+      if (gameFbEl) {
+        gameFbEl.textContent = `✓ Pareamento Watson-Crick exato! 5'-${targetCodon}-3' ↔ 3'-${ch.anti}-5' (${ch.aa}) acopla no ribossomo.`;
+        gameFbEl.hidden = false;
+      }
+      btns.forEach(b => { b.disabled = true; });
+      if (gameScoreEl) gameScoreEl.textContent = `Acertos: ${ribo.gameHits} / ${ribo.gameTotal} · Combo ×${ribo.gameStreak}`;
+      executeStep(false);
+    } else {
+      ribo.gameStreak = 0;
+      ribo.gameRejected.add(ch.anti);
+      if (btn) {
+        btn.classList.add('is-wrong');
+        btn.disabled = true;
+      }
+      if (gameFbEl) {
+        gameFbEl.textContent = `✗ Rejeitado pelo Centro Decodificador (eEF1A/EF-Tu): 3'-${ch.anti}-5' não pareia com 5'-${targetCodon}-3'. Tente outro tRNA!`;
+        gameFbEl.hidden = false;
+      }
+      if (gameScoreEl) gameScoreEl.textContent = `Acertos: ${ribo.gameHits} / ${ribo.gameTotal} · Combo ×${ribo.gameStreak}`;
+      triggerTrnaReject(ch);
+    }
+  };
+
   const renderTrnaGameBar = () => {
     if (!gameBar || !gameOptsEl) return;
     if (!ribo.gameMode || ribo.idx >= ribo.steps.length) {
+      ribo.gameChoices = [];
+      ribo.gameRejected.clear();
       gameBar.hidden = true;
       return;
     }
     const st = ribo.steps[ribo.idx];
     if (!st || st.kind === 'stop') {
+      ribo.gameChoices = [];
+      ribo.gameRejected.clear();
       gameBar.hidden = true;
       return;
     }
@@ -946,6 +1045,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     ];
     const rot = (ribo.idx + targetCodon.charCodeAt(0)) % 3;
     const ordered = choices.slice(rot).concat(choices.slice(0, rot));
+    ribo.gameChoices = ordered;
+    ribo.gameRejected.clear();
 
     if (gamePromptEl) {
       gamePromptEl.textContent = ribo.idx === 0
@@ -956,35 +1057,12 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     if (gameFbEl) gameFbEl.hidden = true;
     gameOptsEl.textContent = '';
 
-    ordered.forEach((ch) => {
+    ordered.forEach((ch, choiceIdx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'beta-btn-secondary ribo-game-opt mono';
       btn.textContent = `tRNA-${ch.aa} (3'-${ch.anti}-5')`;
-      btn.addEventListener('click', () => {
-        ribo.gameTotal++;
-        if (ch.ok) {
-          ribo.gameHits++;
-          ribo.gameStreak++;
-          btn.classList.add('is-correct');
-          if (gameFbEl) {
-            gameFbEl.textContent = `✓ Pareamento Watson-Crick exato! 5'-${targetCodon}-3' ↔ 3'-${ch.anti}-5' (${ch.aa}) acopla no ribossomo.`;
-            gameFbEl.hidden = false;
-          }
-          gameOptsEl.querySelectorAll('button').forEach(b => { b.disabled = true; });
-          if (gameScoreEl) gameScoreEl.textContent = `Acertos: ${ribo.gameHits} / ${ribo.gameTotal} · Combo ×${ribo.gameStreak}`;
-          executeStep(false);
-        } else {
-          ribo.gameStreak = 0;
-          btn.classList.add('is-wrong');
-          btn.disabled = true;
-          if (gameFbEl) {
-            gameFbEl.textContent = `✗ Rejeitado pelo Centro Decodificador (eEF1A/EF-Tu): 3'-${ch.anti}-5' não pareia com 5'-${targetCodon}-3'. Tente outro tRNA!`;
-            gameFbEl.hidden = false;
-          }
-          if (gameScoreEl) gameScoreEl.textContent = `Acertos: ${ribo.gameHits} / ${ribo.gameTotal} · Combo ×${ribo.gameStreak}`;
-        }
-      });
+      btn.addEventListener('click', () => handleTrnaChoice(choiceIdx));
       gameOptsEl.appendChild(btn);
     });
     gameBar.hidden = false;
@@ -992,6 +1070,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
   const syncScrubberAndHud = (currentIdx) => {
     const m = getModel();
+    const isBasic = document.body?.getAttribute('data-layer') === 'basic';
     const total = ribo.steps.length;
     if (scrubber) {
       scrubber.max = String(total);
@@ -1060,8 +1139,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     if (siteA) siteA.textContent = isAtInit ? 'A · Livre' : (cur ? `A · ${cur.codon}` : 'A · Vazio');
 
     syncScrubberAndHud(ribo.idx);
-    renderRibosomeSvg(ribo.idx, 0, { idle: true });
     renderTrnaGameBar();
+    renderRibosomeSvg(ribo.idx, 0, { idle: true });
 
     if (statusEl) {
       const isBasic = document.body?.getAttribute('data-layer') === 'basic';
@@ -1195,9 +1274,9 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       ribo.animTarget = '';
       if (backBtn) backBtn.disabled = ribo.idx <= 0;
       syncScrubberAndHud(ribo.idx);
+      renderTrnaGameBar();
       if (ribo.idx >= ribo.steps.length) renderRibosomeSvg(ribo.idx, 1, { idle: true });
       else renderRibosomeSvg(ribo.idx, 0, { idle: true });
-      renderTrnaGameBar();
       if (autoContinue && ribo.playing) {
         if (ribo.idx >= ribo.steps.length) {
           setPlayUI(false);
@@ -1330,9 +1409,15 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       setPlayUI(false);
     }
     renderTrnaGameBar();
+    renderRibosomeSvg(ribo.idx, 0, { idle: true });
   });
 
   svgWrap?.addEventListener('click', (e) => {
+    const trnaChoiceEl = e.target.closest?.('[data-ribo-trna-choice]');
+    if (trnaChoiceEl) {
+      handleTrnaChoice(Number(trnaChoiceEl.dataset.riboTrnaChoice));
+      return;
+    }
     const hit = e.target.closest?.('.dogma-svg-hit[data-ribo-hit]');
     if (hit) {
       const cur = ribo.steps[Math.min(ribo.idx, Math.max(0, ribo.steps.length - 1))];
@@ -1346,6 +1431,12 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   });
   svgWrap?.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
+    const trnaChoiceEl = e.target.closest?.('[data-ribo-trna-choice]');
+    if (trnaChoiceEl) {
+      e.preventDefault();
+      handleTrnaChoice(Number(trnaChoiceEl.dataset.riboTrnaChoice));
+      return;
+    }
     const hit = e.target.closest?.('.dogma-svg-hit[data-ribo-hit]');
     if (hit) {
       e.preventDefault();

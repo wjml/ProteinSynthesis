@@ -483,3 +483,105 @@ export const TX_CHECKPOINTS = [
     explain: 'O splicing alternativo combina éxons de formas distintas por tecido ou estágio, ampliando muito o proteoma a partir do mesmo conjunto de genes.'
   }
 ];
+
+export const DOGMA_CHECKPOINTS = [
+  {
+    id: 'dg-flow-comp',
+    layers: ['basic', 'intermediate'],
+    question: 'Em células eucarióticas, onde ocorre a transcrição (e splicing) antes da tradução nos ribossomos?',
+    options: [
+      'No núcleo celular; depois o RNAm maduro atravessa o Poro Nuclear (NPC) rumo ao citoplasma',
+      'Diretamente dentro do ribossomo citoplasmático, acoplado à replicação',
+      'Exclusivamente fora da membrana plasmática'
+    ],
+    correct: 0,
+    explain: 'Nos eucariotos, o envelope nuclear separa fisicamente transcrição/splicing (núcleo) da tradução 80S (citoplasma), filtrando o RNAm maduro pelo NPC.'
+  },
+  {
+    id: 'dg-nc-dir',
+    layers: ['basic', 'intermediate', 'advanced'],
+    question: 'Qual extremidade da cadeia polipeptídica emerge primeiro pelo túnel de saída do ribossomo?',
+    options: [
+      'A extremidade N-terminal (iniciador Met ou fMet em procariotos), enquanto o novo aa entra na ponta C-terminal',
+      'A extremidade C-terminal emerge livre primeiro',
+      'O aminoácido central surge antes das extremidades'
+    ],
+    correct: 0,
+    explain: 'A tradução progride rigorosamente de N→C: o primeiro aminoácido (Met/fMet) fica na ponta N-terminal livre e o último resíduo ligado ao peptidil-tRNA no Sítio P define o C-terminal.'
+  },
+  {
+    id: 'dg-crick-barrier',
+    layers: ['intermediate', 'advanced'],
+    question: 'O que estabelece a Barreira Central do Dogma Molecular formulada por Francis Crick (1970)?',
+    options: [
+      'Uma vez transferida para proteína, a informação sequencial NÃO pode retornar a RNA ou DNA (sem tradução reversa)',
+      'RNA nunca pode servir de molde para síntese de cDNA',
+      'DNA nunca sofre replicação semiconservativa'
+    ],
+    correct: 0,
+    explain: 'Fluxos especiais como Transcrição Reversa (RNA → cDNA) ocorrem em retrovírus, retrons e telomerase; porém, proteína → ácido nucleico jamais ocorre biologicamente.'
+  },
+  {
+    id: 'dg-hbs-cascade',
+    layers: ['basic', 'intermediate', 'advanced'],
+    question: 'Na Anemia Falciforme (HbS), como uma única troca de base no DNA afeta a fase 5 (4ª ordem)?',
+    options: [
+      'A mutação passa do DNA para o RNAm (GUG), troca Glutamato por Valina e faz tetrâmeros de HbS formarem fibras',
+      'A mutação é corrigida automaticamente pelo Poro Nuclear antes da tradução',
+      'Impede completamente a abertura da dupla-hélice na replicação'
+    ],
+    correct: 0,
+    explain: 'O fluxo do Dogma Central propaga fielmente a alteração genética (DNA → RNAm → Val6 hidrofóbica), expondo o sítio que polimeriza a desoxi-HbS em fibras.'
+  }
+];
+
+export const PROT_CHECKPOINTS = [
+  {
+    id: 'pr-anfinsen',
+    layers: ['basic', 'intermediate', 'advanced'],
+    question: 'Ao aquecer uma proteína globular a 85 °C (como cozinhar clara de ovo), o que acontece com suas ligações químicas?',
+    options: [
+      'As interações fracas da 3ª/2ª ordem se rompem, mas a cadeia de aminoácidos (ligações peptídicas da 1ª ordem) continua 100% intacta',
+      'Todos os aminoácidos são quebrados em átomos individuais de carbono e nitrogênio',
+      'A sequência genética do DNA volta a se enrolar na proteína'
+    ],
+    correct: 0,
+    explain: 'O calor desnatura o enovelamento nativo (hidrofóbico, pontes H e salinas), porém não tem energia para hidrolisar as ligações peptídicas covalentes da estrutura primária.'
+  },
+  {
+    id: 'pr-alpha-pro',
+    layers: ['intermediate', 'advanced'],
+    question: 'Por que o aminoácido Prolina (P) atua como "quebrador" de α-hélices clássicas (e estabiliza a hélice do Colágeno)?',
+    options: [
+      'Seu anel cíclico rígido liga-se ao próprio N amídico, removendo o H doador de ponte de hidrogênio i→i+4 e travando o ângulo φ',
+      'Porque forma duas pontes dissulfeto covalentes com a Glicina',
+      'Porque possui carga negativa -2 que repele o núcleo apolar'
+    ],
+    correct: 0,
+    explain: 'Sem hidrogênio amídico (N–H) disponível na ligação peptídica, a Prolina interrompe o padrão regular C=O(i)···H–N(i+4) da α-hélice e induz dobras ou hélices PP-II.'
+  },
+  {
+    id: 'pr-insulin-ss',
+    layers: ['intermediate', 'advanced'],
+    question: 'Na Insulina humana madura, quantas pontes dissulfeto (S–S) ocorrem DENTRO da Cadeia A vs. ENTRE Cadeia A e Cadeia B?',
+    options: [
+      '1 ponte intracadeia na Cadeia A (CysA6–CysA11) e 2 pontes intercadeia unindo A e B (A7–B7 e A20–B19)',
+      '2 pontes intracadeia na Cadeia A e nenhuma ligação com a Cadeia B',
+      'Apenas pontes salinas unem a Cadeia A e a Cadeia B'
+    ],
+    correct: 0,
+    explain: 'A Cadeia A (21 aa) possui 4 cisteínas: CysA6–CysA11 formam o único laço intracadeia, enquanto CysA7 e CysA20 ancoram as 2 pontes intercadeia com a Cadeia B.'
+  },
+  {
+    id: 'pr-hbs-beta',
+    layers: ['basic', 'intermediate', 'advanced'],
+    question: 'Qual interação intermolecular explica a polimerização em fibra da desoxi-HbS e o formato de foice da hemácia?',
+    options: [
+      'A Val6 (apolar) de uma subunidade β₁ encaixa no bolso hidrofóbico (Phe85/Leu88) da subunidade β₂ do tetrâmero vizinho',
+      'Ligação covalente irreversível entre duas cadeias α₁',
+      'Quebra das 4 moléculas de Heme com saída do ferro'
+    ],
+    correct: 0,
+    explain: 'Na transição R→T sem O₂, a Valina na posição 6 da globina-β (p.Glu7Val no HGVS antes do corte da Met1) encaixa no bolso β vizinho, gerando fibras rígidas de 14 filamentos.'
+  }
+];

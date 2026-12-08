@@ -42,6 +42,9 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   const orgProkBtn = document.getElementById('tx-org-prok');
   const altWrap = document.getElementById('tx-alt-splice-wrap');
   const altToggle = document.getElementById('tx-alt-splice-toggle');
+  const surgeonWrap = document.getElementById('tx-surgeon-wrap');
+  const surgeonToggle = document.getElementById('tx-surgeon-toggle');
+  const surgeonBar = document.getElementById('tx-surgeon-bar');
   const hudPhaseEl = document.getElementById('tx-hud-phase');
   const hudLenEl = document.getElementById('tx-hud-rna-len');
   const hudIsoEl = document.getElementById('tx-hud-isoform');
@@ -73,6 +76,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   const tx = {
     org: 'euk',
     altSplice: false,
+    surgeonMode: false,
     step: 0,
     animStep: 0,
     playing: false,
@@ -326,6 +330,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     if (!layers) return;
     const ph = m.phases;
     const isEuk = tx.org === 'euk';
+    const isBasic = document.body?.getAttribute('data-layer') === 'basic';
     const meta = getOrgMeta();
     const elongFrac = animStep <= 0 ? 0 : Math.min(1, animStep / Math.max(1, m.txSteps));
     const openT = smoothstep(0.05, 0.85, animStep) * (1 - smoothstep(ph.elongEnd + 0.15, ph.elongEnd + 0.95, animStep));
@@ -355,8 +360,8 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     enzLayer.push(
       `<g class="dogma-svg-hit" data-tx-hit="promoter" tabindex="0" role="button" aria-label="Promotor ${meta.promoter}">`,
       `<path d="M 22 76 C 22 63, 45 61, 73 70 C 101 61, 124 63, 124 76 L 124 122 C 124 133, 101 133, 73 124 C 45 133, 22 133, 22 122 Z" fill="url(#tx-grad-tbp)" stroke="var(--enz-topo)" stroke-width="1.8"/>`,
-      `<text x="73" y="95" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isEuk ? 'TATA Box (-30)' : '-35 / -10 Box'}</text>`,
-      `<text x="73" y="109" text-anchor="middle" font-size="7.0" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? 'Sela TBP / TFIID' : 'Pribnow (σ⁷⁰)'}</text>`,
+      `<text x="73" y="95" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isBasic ? 'Início do Gene' : (isEuk ? 'TATA Box (-30)' : '-35 / -10 Box')}</text>`,
+      `<text x="73" y="109" text-anchor="middle" font-size="7.0" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Promotor' : (isEuk ? 'Sela TBP / TFIID' : 'Pribnow (σ⁷⁰)')}</text>`,
       `</g>`
     );
 
@@ -482,7 +487,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       `<text x="${(polX + 28).toFixed(1)}" y="${dnaMidY + 8.2}" text-anchor="middle" font-size="5.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Mg²⁺</text>`,
       `</g>`
     );
-    const shownPolName = (!isEuk && animStep >= 1.5) ? 'RNA Pol (core)' : meta.polName;
+    const shownPolName = isBasic ? 'Copiadora RNA' : ((!isEuk && animStep >= 1.5) ? 'RNA Pol (core)' : meta.polName);
     enzLayer.push(
       `<g class="dogma-svg-hit" data-tx-hit="rnapol" tabindex="0" role="button" aria-label="${meta.polFull}" transform="translate(0,${polDy.toFixed(1)})">`,
       `<rect x="${(polX - 58).toFixed(1)}" y="34" width="116" height="21" rx="10.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.9"/>`,
@@ -492,7 +497,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     );
 
     // Cofator regulatório dinâmico: TFIIH fosforila cauda CTD (Eucarioto) ou σ⁷⁰ dissocia-se (Procarioto)
-    if (isEuk && animStep > 0.1 && animStep <= ph.elongEnd + 0.5) {
+    if (isEuk && !isBasic && animStep > 0.1 && animStep <= ph.elongEnd + 0.5) {
       const ctdGlow = smoothstep(0.1, 0.9, animStep);
       const ctdX = Math.max(198, polX - 96);
       enzLayer.push(
@@ -721,8 +726,8 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
             procLayer.push(
               `<g class="dogma-svg-hit" data-tx-hit="spliceosome"${triggerAttr} tabindex="0" role="button" aria-label="${canTriggerSplice ? `Acionar Spliceossomo e excisar ${seg.label} (GU·A·AG)` : `Spliceossomo sobre ${seg.label}`}" opacity="${iOp.toFixed(2)}">`,
               `<path d="M ${drawX.toFixed(1)} ${trackY} Q ${midX.toFixed(1)} ${(trackY - archH * 1.15).toFixed(1)} ${(drawX + intronWCur).toFixed(1)} ${trackY}" fill="none" stroke="var(--base-u)" stroke-width="3.4" stroke-dasharray="5 3"/>`,
-              `<text x="${(drawX + 10).toFixed(1)}" y="${(trackY - 8).toFixed(1)}" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5'-GU</text>`,
-              `<text x="${(drawX + intronWCur - 26).toFixed(1)}" y="${(trackY - 8).toFixed(1)}" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">AG-3'</text>`,
+              `<text x="${(drawX + 10).toFixed(1)}" y="${(trackY - 8).toFixed(1)}" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${isBasic ? "Corte 5'" : "5'-GU"}</text>`,
+              `<text x="${(drawX + intronWCur - 26).toFixed(1)}" y="${(trackY - 8).toFixed(1)}" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${isBasic ? "Corte 3'" : "AG-3'"}</text>`,
               `<circle cx="${midX.toFixed(1)}" cy="${bpY.toFixed(1)}" r="9.5" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.8"/>`,
               `<text x="${midX.toFixed(1)}" y="${(bpY + 3.0).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">A</text>`,
               // Passo spliceInit: snRNPs U1 (doador GU), U2 (ramificação A) e U2AF (aceptor AG) em posições distintas
@@ -754,7 +759,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         const beadCount = Math.max(2, Math.round(7 * polyAT));
         procLayer.push(
           `<g class="dogma-svg-hit" data-tx-hit="polya" tabindex="0" role="button" aria-label="Clivagem AAUAAA e Cauda Poli-A" opacity="${polyAT.toFixed(2)}">`,
-          `<text x="${(tailX + 26).toFixed(1)}" y="${trackY - 22}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">CPSF ✂ AAUAAA</text>`,
+          `<text x="${(tailX + 26).toFixed(1)}" y="${trackY - 22}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${isBasic ? 'Sinal de Fim' : 'CPSF ✂ AAUAAA'}</text>`,
           `<rect x="${tailX.toFixed(1)}" y="${trackY - 16}" width="${tailW}" height="32" rx="16" fill="color-mix(in srgb, var(--enz-lig) 24%, var(--surface))" stroke="var(--enz-lig)" stroke-width="2" filter="url(#tx3d-shadow)"/>`,
           Array.from({ length: beadCount }, (_, k) => `<circle cx="${(tailX + 20 + k * 21).toFixed(1)}" cy="${trackY - 4}" r="6.2" fill="url(#tx3d-bead-gold)"/><text x="${(tailX + 20 + k * 21).toFixed(1)}" y="${trackY - 1.5}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">A</text>`).join(''),
           `<text x="${(tailX + tailW / 2).toFixed(1)}" y="${trackY + 12}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--text)">Cauda Poli-A (PAP)</text>`,
@@ -891,6 +896,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     setPlayUI(false);
     closePopover();
     rebuildModel(true);
+    renderSurgeonBar();
     if (!dialog.open) dialog.showModal();
   };
 
@@ -910,6 +916,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     tx.org = 'euk';
     closePopover();
     rebuildModel(true);
+    renderSurgeonBar();
   });
   orgProkBtn?.addEventListener('click', () => {
     clearTimers();
@@ -917,12 +924,79 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     tx.org = 'prok';
     closePopover();
     rebuildModel(true);
+    renderSurgeonBar();
   });
+  const renderSurgeonBar = () => {
+    if (!surgeonBar) return;
+    const active = Boolean(tx.surgeonMode && tx.org === 'euk' && tx.model && tx.model.exons.length >= 2);
+    surgeonBar.hidden = !active;
+    if (surgeonWrap) surgeonWrap.hidden = tx.org !== 'euk';
+    if (!active) return;
+
+    surgeonBar.textContent = '';
+    const head = document.createElement('div');
+    head.className = 'ribo-game-head';
+    const prompt = document.createElement('strong');
+    prompt.className = 'ribo-game-prompt';
+    prompt.textContent = 'Cirurgião de Spliceossomo: onde realizar o corte do Íntron 1 para preservar os éxons?';
+    head.appendChild(prompt);
+
+    const opts = document.createElement('div');
+    opts.className = 'ribo-game-opts';
+    const fb = document.createElement('p');
+    fb.className = 'ribo-game-fb';
+    fb.hidden = true;
+
+    const choices = [
+      { id: 'exact', label: "Cortar fronteira exata 5'-GU ··· AG-3' (Íntron 1)", ok: true },
+      { id: 'shift', label: 'Cortar 1 base dentro do Éxon 1 (−1 nt)', ok: false },
+      { id: 'retain', label: 'Deixar Íntron 1 inteiro no RNAm maduro', ok: false }
+    ];
+    choices.forEach((ch) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'beta-btn-secondary ribo-game-opt mono';
+      btn.textContent = ch.label;
+      btn.addEventListener('click', () => {
+        if (ch.ok) {
+          btn.classList.add('is-correct');
+          opts.querySelectorAll('button').forEach(b => { b.disabled = true; });
+          fb.textContent = '✓ Corte cirúrgico perfeito! Quadro de leitura preservado e laço Lariat removido.';
+          fb.hidden = false;
+          if (tx.model) animateToStep(tx.model.phases.spliceLariat, false);
+        } else if (ch.id === 'shift') {
+          btn.classList.add('is-wrong');
+          btn.disabled = true;
+          fb.textContent = '✗ Erro de corte (−1 nt): deslocaria toda a leitura (Frameshift) gerando proteína truncada por STOP prematuro!';
+          fb.hidden = false;
+        } else {
+          btn.classList.add('is-wrong');
+          btn.disabled = true;
+          fb.textContent = '✗ Retenção de íntron: insere códons intrônicos e dispara degradação do mRNA (NMD)!';
+          fb.hidden = false;
+        }
+      });
+      opts.appendChild(btn);
+    });
+    surgeonBar.append(head, opts, fb);
+  };
+
   altToggle?.addEventListener('change', () => {
     clearTimers();
     setPlayUI(false);
     tx.altSplice = Boolean(altToggle.checked);
     rebuildModel(false);
+    renderSurgeonBar();
+  });
+
+  surgeonToggle?.addEventListener('change', () => {
+    tx.surgeonMode = Boolean(surgeonToggle.checked);
+    if (tx.surgeonMode && tx.org === 'euk' && tx.model && tx.step < tx.model.phases.spliceInit) {
+      clearTimers();
+      setPlayUI(false);
+      animateToStep(tx.model.phases.spliceInit, false);
+    }
+    renderSurgeonBar();
   });
 
   const openTxCheckpoint = () => {
