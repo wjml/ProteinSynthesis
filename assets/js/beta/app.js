@@ -19,6 +19,18 @@ const LAYER_GUIDES = {
   advanced: 'Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.'
 };
 
+const LAB_CONTEXT_GUIDES = {
+  dogma: { title: 'Dogma Central Integrado', body: 'Acompanhe o fluxo contínuo DNA → RNA → Proteína e alterne entre Eucarioto, Procarioto e Transcrição Reversa.' },
+  crispr: { title: 'Edição Gênica (CRISPR-Cas)', body: 'Localize alvos PAM (NGG/TTTV), avalie eficiência e compare reparo NHEJ vs HDR aplicado na bancada.' },
+  mendel: { title: 'Genética Mendeliana', body: 'Simule cruzamentos mono/diíbridos, sistema ABO, epistasia e mapeamento de distância genética (cM).' },
+  popgen: { title: 'Genética de Populações', body: 'Observe equilíbrio de Hardy-Weinberg, deriva genética (Nₑ), seleção natural e resposta à seleção (Bulmer).' },
+  pedigree: { title: 'Heredogramas & Bayes', body: 'Analise padrões de herança clássicos, calcule risco bayesiano e desenhe árvores clínicas no padrão NSGC.' },
+  karyotype: { title: 'Citogenética (Denver)', body: 'Explore grupos cromossômicos A–G, cariótipos ISCN e eventos de não-disjunção na Meiose I e II.' },
+  research: { title: 'Diagnóstico Molecular', body: 'Execute PCR, eletroforese, eletroferograma Sanger (Phred Q), qPCR, ACMG/ClinVar e alinhamento Smith-Waterman.' },
+  regulation: { title: 'Regulação, Epigenética & NMD', body: 'Controle circuitos lac/trp, letalidade sintética BRCA/PARPi, remodelamento cromatínico e regra NMD de 55 nt.' },
+  clinical: { title: 'Genômica Clínica & NGS', body: 'Inspecione variantes VCF 4.2, dosagem farmacogenética CPIC e doenças por expansão dinâmica de trincas.' }
+};
+
 const state = {
   diseases: [],
   activeRef: null,
@@ -141,6 +153,9 @@ function numInput(id, fallback) {
 
 let onLayerChangeCb = null;
 
+let syncInspectorContextCb = null;
+let onStructuralRefreshCb = null;
+
 function setLayer(layer) {
   document.body.setAttribute('data-layer', layer);
   setPref('proteinSynthesis.betaLayer', layer);
@@ -151,6 +166,7 @@ function setLayer(layer) {
   });
   const guide = $('wb-layer-guide');
   if (guide) guide.textContent = LAYER_GUIDES[layer] || LAYER_GUIDES.intermediate;
+  syncInspectorContextCb?.();
   onLayerChangeCb?.(layer);
 }
 
@@ -1027,6 +1043,7 @@ async function refreshWorkbench() {
     });
     orfList.appendChild(row);
   });
+  onStructuralRefreshCb?.();
 }
 
 async function renderSnapshots() {
@@ -1359,9 +1376,12 @@ async function init() {
   $('wb-hydro-png-btn')?.addEventListener('click', () => {
     exportSvgAsPng($('wb-hydropathy-chart')?.querySelector('svg'), 'hidropatia-kyte-doolittle.png');
   });
+  let lastRandomNtLen = 0;
   $('wb-random-btn').addEventListener('click', () => {
     pushUndoSnapshot($('wb-dna-input').value);
-    const dna = generateRandomCodingDna(6);
+    const geneticCode = $('wb-genetic-code')?.value || 'standard';
+    const dna = generateRandomCodingDna(null, { geneticCode, prevLengthNt: lastRandomNtLen });
+    lastRandomNtLen = dna.length;
     state.activeRef = null;
     state.customTitle = '';
     state.selectedOrfFrame = null;
@@ -1382,6 +1402,32 @@ async function init() {
     await refreshWorkbench();
   };
 
+  let structBootPromise = null;
+  let proteinStructApi = null;
+  const openProteinStructureModal = async (initialLevel = 1) => {
+    if (!state.currentAnalysis?.dna) await loadCodingDemo();
+    if (!proteinStructApi) {
+      if (!structBootPromise) {
+        structBootPromise = (async () => {
+          hydrateLazyHost($('protein-structure-dialog'));
+          const { initProteinStructureController } = await import('./protein_structure_studio.js');
+          proteinStructApi = initProteinStructureController({
+            getContext: () => ({
+              analysis: state.currentAnalysis,
+              wildAnalysis: state.wildAnalysis,
+              activeRef: state.activeRef,
+              customTitle: state.customTitle,
+              protein: state.currentAnalysis?.protein || []
+            })
+          });
+        })();
+      }
+      await structBootPromise;
+    }
+    proteinStructApi?.openModal(initialLevel);
+  };
+  $('wb-protein-struct-btn')?.addEventListener('click', () => openProteinStructureModal(1));
+
   initRibosomeController({
     getContext: () => {
       const ov = state.ribosomeOverride || null;
@@ -1392,9 +1438,29 @@ async function init() {
       const orfMeta = isAdv ? getActiveOrfMeta(state.currentAnalysis, state.selectedOrfFrame) : null;
       return { analysis: state.currentAnalysis, orfMeta };
     },
-    onLoadDemo: loadCodingDemo
+    onLoadDemo: loadCodingDemo,
+    onOpenStructure: (level) => openProteinStructureModal(level || 1)
   });
   $('wb-ribosome-btn')?.addEventListener('click', (e) => { if (e.isTrusted) state.ribosomeOverride = null; }, true);
+
+  // Recolher/Expandir Inspector da Camada Atual (3ª coluna da Bancada)
+  const wbGridEl = document.querySelector('#view-workbench .workbench-grid');
+  const applyInspectorCollapsed = (collapsed) => {
+    if (wbGridEl) wbGridEl.classList.toggle('is-inspector-collapsed', collapsed);
+    const toggleBtn = $('wb-inspector-toggle');
+    const expandBtn = $('wb-inspector-expand-btn');
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-pressed', String(collapsed));
+      toggleBtn.title = collapsed ? 'Exibir barra lateral direita' : 'Recolher barra lateral direita';
+    }
+    if (expandBtn) expandBtn.setAttribute('aria-expanded', String(!collapsed));
+    setPref('proteinSynthesis.inspectorCollapsed', collapsed ? '1' : '0');
+  };
+  applyInspectorCollapsed(getPref('proteinSynthesis.inspectorCollapsed', '0') === '1');
+  $('wb-inspector-toggle')?.addEventListener('click', () => {
+    applyInspectorCollapsed(!wbGridEl?.classList.contains('is-inspector-collapsed'));
+  });
+  $('wb-inspector-expand-btn')?.addEventListener('click', () => applyInspectorCollapsed(false));
 
   initReplicationController({
     getDna: () => state.currentAnalysis?.dna || '',
@@ -2413,7 +2479,33 @@ async function init() {
 
   let researchMountPromise = null;
   let advGenMountPromise = null;
+  let dogmaMountPromise = null;
+  let dogmaCentralApi = null;
   let researchTabsBound = false;
+  const syncInspectorContext = (target = $('view-workbench')?.dataset.activeLab || 'molecular') => {
+    const bioWrap = $('wb-ins-biochem-wrap');
+    const dogmaWrap = $('wb-ins-dogma-wrap');
+    const labGuide = $('wb-ins-lab-guide');
+    const labTitle = $('wb-ins-lab-title');
+    const labBody = $('wb-ins-lab-body');
+    const isMol = target === 'molecular';
+    const isDogma = target === 'dogma';
+    if (bioWrap) bioWrap.hidden = !isMol;
+    if (dogmaWrap) dogmaWrap.hidden = !isDogma;
+    if (labGuide) labGuide.hidden = isMol || isDogma;
+    const meta = LAB_CONTEXT_GUIDES[target];
+    if (meta && labTitle && labBody && !isMol && !isDogma) {
+      labTitle.textContent = meta.title;
+      labBody.textContent = meta.body;
+    }
+  };
+  syncInspectorContextCb = syncInspectorContext;
+  onStructuralRefreshCb = () => {
+    proteinStructApi?.refresh();
+    dogmaCentralApi?.refresh();
+  };
+  syncInspectorContext('molecular');
+
   const RESEARCH_STUDIO_LABS = new Set(['research', 'pedigree', 'crispr', 'mendel', 'popgen', 'karyotype']);
   const ensureLabMounted = (target) => {
     if (!target) return Promise.resolve();
@@ -2426,6 +2518,28 @@ async function init() {
       else if (target === 'popgen') mountPopgenLab();
       else if (target === 'pedigree') mountPedigreeLab();
       else if (target === 'karyotype') mountKaryotypeLab();
+    }
+    if (target === 'dogma') {
+      if (!dogmaMountPromise) {
+        dogmaMountPromise = import('./dogma_central_studio.js').then(({ initDogmaCentralStudio }) => {
+          dogmaCentralApi = initDogmaCentralStudio({
+            getContext: () => ({
+              analysis: state.currentAnalysis,
+              wildAnalysis: state.wildAnalysis,
+              activeRef: state.activeRef,
+              customTitle: state.customTitle
+            }),
+            onOpenModal: async (which) => {
+              if (!state.currentAnalysis?.dna) await loadCodingDemo();
+              if (which === 'replication') $('wb-replication-btn')?.click();
+              else if (which === 'transcription') $('wb-transcription-btn')?.click();
+              else if (which === 'ribosome') $('wb-ribosome-btn')?.click();
+              else if (which === 'structure') await openProteinStructureModal(1);
+            }
+          });
+        });
+      }
+      return dogmaMountPromise.then(() => { dogmaCentralApi?.refresh(); });
     }
     if (RESEARCH_STUDIO_LABS.has(target)) {
       if (!researchMountPromise) {
@@ -2484,13 +2598,15 @@ async function init() {
   document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.lab;
+      if (target !== 'dogma') dogmaCentralApi?.pause();
       const mountedP = ensureLabMounted(target);
       if ($('view-workbench')) $('view-workbench').dataset.activeLab = target;
       document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach(b => b.classList.toggle('active', b === btn));
-      ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'].forEach((id) => {
+      ['molecular', 'dogma', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'].forEach((id) => {
         const panel = $(`lab-panel-${id}`);
         if (panel) panel.hidden = id !== target;
       });
+      syncInspectorContext(target);
       if (target === 'crispr' && $('wb-dna-input')?.value.trim() && !$('crispr-targets-list')?.children.length) {
         $('crispr-scan-btn')?.click();
       }
@@ -2587,9 +2703,19 @@ async function init() {
           if (!state.currentAnalysis?.dna) await loadCodingDemo();
           $('wb-ribosome-btn')?.click();
         }
+      },
+      {
+        kind: 'Simulador',
+        title: 'Estrutura Proteica (1ª, 2ª, 3ª e 4ª)',
+        sub: 'Ligação peptídica, α-hélice/folha-β (Chou-Fasman), dobramento 3D, pontes S–S, desnaturação e HbS',
+        act: async () => {
+          setMode('workbench');
+          document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+          await openProteinStructureModal(1);
+        }
       }
     );
-    [['molecular', 'Bancada: Síntese & ORFs'], ['crispr', 'Lab: CRISPR-Cas9 / Base Editing'], ['mendel', 'Lab: Genética Mendeliana & 3 Pontos'], ['popgen', 'Lab: Populações & Bulmer'], ['pedigree', 'Lab: Heredogramas SVG, Bayes & Construtor NSGC'], ['karyotype', 'Lab: Cariótipo (Denver)'], ['research', 'Lab: Diagnóstico Molecular (PCR · Gel · Sanger · qPCR · ACMG · Smith-Waterman)'], ['regulation', 'Lab: Operons lac/trp, Reparo PARPi, Epigenética & NMD'], ['clinical', 'Lab: Farmacogenética CPIC, Mini-NGS/VCF & Trincas']].forEach(([id, lbl]) => {
+    [['molecular', 'Bancada: Síntese & ORFs'], ['dogma', 'Dogma Central: Visão Contínua'], ['crispr', 'Lab: CRISPR-Cas9 / Base Editing'], ['mendel', 'Lab: Genética Mendeliana & 3 Pontos'], ['popgen', 'Lab: Populações & Bulmer'], ['pedigree', 'Lab: Heredogramas SVG, Bayes & Construtor NSGC'], ['karyotype', 'Lab: Cariótipo (Denver)'], ['research', 'Lab: Diagnóstico Molecular (PCR · Gel · Sanger · qPCR · ACMG · Smith-Waterman)'], ['regulation', 'Lab: Operons lac/trp, Reparo PARPi, Epigenética & NMD'], ['clinical', 'Lab: Farmacogenética CPIC, Mini-NGS/VCF & Trincas']].forEach(([id, lbl]) => {
       items.push({ kind: 'Laboratório', title: lbl, sub: 'Abrir na Bancada & Estúdio', act: () => { setMode('workbench'); document.querySelector(`#beta-lab-switcher [data-lab="${id}"]`)?.click(); } });
     });
     items.push({ kind: 'Laboratório', title: 'Construtor Interativo de Heredogramas (NSGC)', sub: 'Editor NSGC em Heredogramas & Bayes', act: async () => { setMode('workbench'); document.querySelector('#beta-lab-switcher [data-lab="pedigree"]')?.click(); await ensureLabMounted('pedigree'); document.querySelector('#pedigree-mode-tabs [data-ped-tab="nsgc"]')?.click(); } });
@@ -2695,7 +2821,7 @@ async function init() {
     await selectAtlasChapter(dlCh);
   }
   const dlLab = dl.get('lab');
-  if (dlLab && ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'].includes(dlLab)) {
+  if (dlLab && ['molecular', 'dogma', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'].includes(dlLab)) {
     if (!dlMode) setMode('workbench');
     document.querySelector(`#beta-lab-switcher [data-lab="${dlLab}"]`)?.click();
     await ensureLabMounted(dlLab);

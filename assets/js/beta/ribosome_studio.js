@@ -226,10 +226,12 @@ export function openAaDialog(aa, wildAa = null) {
 /**
  * Controlador da animação interativa "Ribossomo 2.0 em Ação" (SVG contínuo 70S/80S + Polissomo + Scrubber + Checkpoints).
  */
-export function initRibosomeController({ getContext, onLoadDemo }) {
+export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure }) {
   const dialog = document.getElementById('ribosome-dialog');
   const openBtn = document.getElementById('wb-ribosome-btn');
   if (!dialog || !openBtn) return;
+
+  const openStructBtn = document.getElementById('ribo-open-struct-btn');
 
   const emptyBox = document.getElementById('ribo-empty-box');
   const demoBtn = document.getElementById('ribo-load-demo-btn');
@@ -1378,6 +1380,13 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
   stepBtn?.addEventListener('click', stepBtnClick);
 
   resetBtn?.addEventListener('click', resetStage);
+
+  openStructBtn?.addEventListener('click', () => {
+    clearTimers();
+    setPlayUI(false);
+    if (dialog.open) dialog.close();
+    onOpenStructure?.();
+  });
 
   dialog.addEventListener('keydown', (e) => {
     if (e.target.closest('button, select, input, a, summary, [role="button"]')) return;

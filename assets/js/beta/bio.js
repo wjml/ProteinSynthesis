@@ -150,15 +150,64 @@ export async function analyzeDna(rawSequence, { signal, geneticCode = 'standard'
   return analyzeLocal(seqStr, { geneticCode });
 }
 
-export function generateRandomCodingDna(codonCount = 6) {
-  const sense = Object.keys(CODONS).filter(c => CODONS[c].abbr !== 'STOP');
-  const stops = ['UAA', 'UAG', 'UGA'];
+export function generateRandomCodingDna(codonCount = null, { geneticCode = 'standard', prevLengthNt = 0 } = {}) {
+  const table = getCodonTable(geneticCode);
+  const allCodons = Object.keys(table);
+  const sense = allCodons.filter(c => table[c].abbr !== 'STOP');
+  const stops = allCodons.filter(c => table[c].abbr === 'STOP');
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const rnaToDna = { A: 'T', U: 'A', C: 'G', G: 'C' };
-  let rna = 'AUG';
-  for (let i = 0; i < codonCount - 2; i++) {
-    rna += sense[Math.floor(Math.random() * sense.length)];
+
+  // Distribuição centrada em ~20 nt (5–9 códons -> 15–27 nt, média 20,18 nt), evitando repetir o comprimento anterior
+  const weights = [5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 9];
+  let nCodons = Number(codonCount);
+  if (!Number.isFinite(nCodons) || nCodons < 3) {
+    nCodons = pick(weights);
+    for (let t = 0; t < 4 && nCodons * 3 === prevLengthNt; t++) {
+      nCodons = pick(weights);
+    }
   }
-  rna += stops[Math.floor(Math.random() * stops.length)];
+  nCodons = Math.max(3, Math.round(nCodons));
+  const internalCount = nCodons - 2;
+
+  const byAa = (set) => sense.filter(c => set.has(table[c].aa));
+  const hydro = byAa(new Set(['A', 'V', 'L', 'I', 'F', 'W', 'M']));
+  const acidic = byAa(new Set(['D', 'E']));
+  const basic = byAa(new Set(['K', 'R', 'H']));
+  const turns = byAa(new Set(['P', 'G']));
+  const cys = byAa(new Set(['C']));
+  const polar = byAa(new Set(['S', 'T', 'N', 'Q', 'Y']));
+
+  const chosen = [];
+  if (internalCount >= 1 && hydro.length) chosen.push(pick(hydro));
+  if (internalCount >= 4 && acidic.length && basic.length) {
+    chosen.push(pick(acidic), pick(basic));
+  }
+  if (internalCount >= 5 && turns.length && Math.random() < 0.55) {
+    chosen.push(pick(turns));
+  }
+  let forceCysIndices = null;
+  if (internalCount >= 5 && cys.length && Math.random() < 0.45 && chosen.length + 2 <= internalCount) {
+    // Marca par de Cisteínas separadas para formar ponte dissulfeto viável
+    forceCysIndices = [pick(cys), pick(cys)];
+  }
+  while (chosen.length + (forceCysIndices ? 2 : 0) < internalCount) {
+    const pool = Math.random() < 0.35 && polar.length ? polar : sense;
+    chosen.push(pick(pool));
+  }
+  // Embaralhamento Fisher-Yates
+  for (let i = chosen.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
+  }
+  if (forceCysIndices) {
+    // Insere Cisteínas com espaçamento >= 3 resíduos (extremidades internas)
+    chosen.splice(0, 0, forceCysIndices[0]);
+    const farIdx = Math.min(chosen.length, Math.max(3, chosen.length));
+    chosen.splice(farIdx, 0, forceCysIndices[1]);
+  }
+
+  const rna = `AUG${chosen.slice(0, internalCount).join('')}${stops.length ? pick(stops) : 'UAA'}`;
   return rna.split('').map(b => rnaToDna[b]).join('');
 }
 

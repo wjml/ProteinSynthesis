@@ -30,11 +30,20 @@ export function buildContouredBasePath(x, span, yTip, relief, hw, sgn, base) {
   const xM = x.toFixed(1);
   const clampSide = (ySide, yBound) => (sgn > 0 ? Math.min(ySide, yBound) : Math.max(ySide, yBound));
   const yTipM = yTip;
+  const hCenter = Math.abs(yTipM - span[1]);
+  const maxRootDelta = Math.min(4.2, Math.max(1.5, hCenter * 0.28));
+  // Clamp bilateral em [yL, yR] evita estiramento vertical momentâneo em rampas íngremes
+  const clampRoot = (ySide, yBound) => {
+    const bounded = sgn > 0
+      ? Math.max(span[1] - maxRootDelta, ySide)
+      : Math.min(span[1] + maxRootDelta, ySide);
+    return clampSide(bounded, yBound);
+  };
   const yShoulder = clampSide(yTip - sgn * relief, yTipM);
   const isNotch = base === 'G' || base === 'T' || base === 'U';
-  const rL = clampSide(span[0], isNotch ? yTipM : yShoulder).toFixed(1);
+  const rL = clampRoot(span[0], isNotch ? yTipM : yShoulder).toFixed(1);
   const rC = clampSide(span[1], yTipM - sgn * 1.5).toFixed(1);
-  const rR = clampSide(span[2], isNotch ? yTipM : yShoulder).toFixed(1);
+  const rR = clampRoot(span[2], isNotch ? yTipM : yShoulder).toFixed(1);
   const tipStr = yTipM.toFixed(1);
   const shStr = yShoulder.toFixed(1);
 

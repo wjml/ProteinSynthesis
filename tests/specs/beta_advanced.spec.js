@@ -19,7 +19,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     }));
 
     expect(bootMetrics.domCount).toBeLessThan(1300);
-    expect(bootMetrics.lazyRemaining).toBe(10);
+    expect(bootMetrics.lazyRemaining).toBe(12);
     expect(bootMetrics.spriteSymbols).toBeGreaterThanOrEqual(25);
     expect(bootMetrics.svgUses).toBeGreaterThanOrEqual(10);
     expect(bootMetrics.unhydratedFa).toBe(0);
@@ -359,13 +359,14 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     expect(errors).toEqual([]);
   });
 
-  test('Estabilidade geométrica do menu lateral e painel principal entre todos os 9 módulos da Bancada', async ({ page }) => {
+  test('Estabilidade geométrica e Inspector lateral direito entre todos os 10 módulos da Bancada', async ({ page }) => {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('/beta');
 
+    const isWideDesktop = await page.evaluate(() => window.innerWidth >= 1220);
     const isDesktop = await page.evaluate(() => window.innerWidth > 1080);
-    const labs = ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'];
+    const labs = ['molecular', 'dogma', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'];
     const rects = [];
 
     for (const lab of labs) {
@@ -375,10 +376,12 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
         const mod = document.getElementById('wb-modules-card')?.getBoundingClientRect();
         const ctr = document.querySelector('.wb-center')?.getBoundingClientRect();
         const pnl = document.getElementById(`lab-panel-${id}`)?.getBoundingClientRect();
+        const ins = document.getElementById('wb-inspector-aside')?.getBoundingClientRect();
         return {
           mod: mod ? { x: mod.x, y: mod.y, w: mod.width, h: mod.height } : null,
-          ctr: ctr ? { x: ctr.x, y: ctr.y, w: ctr.width } : null,
-          pnl: pnl ? { w: pnl.width } : null
+          ctr: ctr ? { x: ctr.x, y: ctr.y, w: ctr.width, right: ctr.right } : null,
+          pnl: pnl ? { w: pnl.width } : null,
+          ins: ins ? { x: ins.x, y: ins.y, w: ins.width } : null
         };
       }, lab);
       rects.push({ lab, ...box });
@@ -393,13 +396,78 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
         expect(Math.abs(r.mod.h - base.mod.h)).toBeLessThanOrEqual(1);
         expect(Math.abs(r.ctr.y - base.ctr.y)).toBeLessThanOrEqual(1);
       }
+      if (isWideDesktop) {
+        expect(r.ins.x, `Inspector deve permanecer na sidebar direita em ${r.lab}`).toBeGreaterThanOrEqual(r.ctr.right - 1);
+        expect(Math.abs(r.ins.y - r.ctr.y), `Inspector alinhado ao topo da bancada em ${r.lab}`).toBeLessThanOrEqual(1);
+      }
       expect(Math.abs(r.ctr.x - base.ctr.x)).toBeLessThanOrEqual(1);
       expect(Math.abs(r.ctr.w - base.ctr.w)).toBeLessThanOrEqual(1);
       expect(Math.abs(r.pnl.w - r.ctr.w)).toBeLessThanOrEqual(1);
     }
 
+    if (isWideDesktop) {
+      await page.locator('#wb-inspector-toggle').click();
+      await expect(page.locator('#wb-inspector-aside')).toBeHidden();
+      await expect(page.locator('#wb-inspector-expand-btn')).toBeVisible();
+      await page.locator('#wb-inspector-expand-btn').click();
+      await expect(page.locator('#wb-inspector-aside')).toBeVisible();
+    }
+
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('Sequência Aleatória variável (~20 nt), Estrutura Proteica (1ª–4ª) e Dogma Central Integrado', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('/beta');
+
+    // 1. Aleatória gera comprimentos variáveis (média ~20 nt, 15–27 nt)
+    const ntLens = [];
+    for (let i = 0; i < 6; i++) {
+      await page.locator('#wb-random-btn').click();
+      const txt = await page.locator('#wb-seq-stats').textContent();
+      const m = txt?.match(/^(\d+)\s*nt\b/);
+      const len = m ? Number(m[1]) : 0;
+      expect(len).toBeGreaterThanOrEqual(15);
+      expect(len).toBeLessThanOrEqual(27);
+      ntLens.push(len);
+    }
+    expect(new Set(ntLens).size).toBeGreaterThanOrEqual(2);
+
+    // 2. Estrutura das Proteínas (1ª, 2ª, 3ª, Desnaturação com 1ª intacta e 4ª HbA/HbS)
+    await page.locator('#wb-protein-struct-btn').click();
+    await expect(page.locator('#protein-structure-dialog')).toBeVisible();
+    await expect(page.locator('#prot-struct-svg')).toBeVisible();
+    await page.locator('#protein-structure-dialog [data-prot-level="2"]').click();
+    await expect(page.locator('#prot-status')).toContainText('2ª');
+    await page.locator('#protein-structure-dialog [data-prot-level="3"]').click();
+    await page.locator('#prot-urea-toggle').check();
+    await expect(page.locator('#prot-status')).toContainText('INTACTA');
+    await page.locator('#protein-structure-dialog [data-prot-level="4"]').click();
+    await page.locator('#prot-preset-select').selectOption('hemoglobin');
+    await page.locator('#prot-hbs-btn').click();
+    const protSvgHtml = await page.locator('#prot-struct-svg').innerHTML();
+    expect(protSvgHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+    await page.locator('#prot-close-btn').click();
+
+    // 3. Dogma Central integrado + Deep-link ?lab=dogma
+    await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
+    await expect(page.locator('#dogma-unified-svg')).toBeVisible();
+    await expect(page.locator('#wb-ins-dogma-wrap')).toBeVisible();
+    await page.locator('#dogma-next-btn').click();
+    await page.locator('#dogma-org-prok').click();
+    await expect(page.locator('#dogma-unified-svg')).toContainText('70S');
+    await page.locator('#dogma-rt-toggle').check();
+    await expect(page.locator('#dogma-unified-svg')).toContainText('Transcrição Reversa');
+    const dogmaSvgHtml = await page.locator('#dogma-unified-svg').innerHTML();
+    expect(dogmaSvgHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+
+    await page.goto('/beta?lab=dogma');
+    await expect(page.locator('#lab-panel-dogma')).toBeVisible();
+    await expect(page.locator('#dogma-unified-svg')).toBeVisible();
+
     expect(errors).toEqual([]);
   });
 
@@ -457,7 +525,8 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#repl-step-btn').click();
     await page.locator('#repl-step-btn').click();
     await expect(page.locator('#repl-scene-svg')).toContainText('TOPO I/II');
-    await expect(page.locator('#repl-scene-svg')).toContainText('Nick ssDNA');
+    await expect(page.locator('#repl-scene-svg')).toContainText(/Destorcendo|Nick ssDNA/);
+    await expect(page.locator('#repl-scene-svg')).toContainText('B-DNA relaxado');
     const eukHtml = await page.locator('#repl-scene-svg').innerHTML();
     expect(eukHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
     await page.locator('#repl-close-btn').click();

@@ -480,45 +480,60 @@ body.dark-theme .beta-btn-primary {
   margin-top: 10px;
 }
 
-/* MODO 2: BANCADA & ESTÚDIO (Grade Invariante 2 Colunas p/ 0 Saltos ao Alternar Módulos) */
+/* MODO 2: BANCADA & ESTÚDIO (Grade Invariante 3 Colunas p/ 0 Saltos ao Alternar Módulos) */
 .workbench-grid {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr) 290px;
   gap: 16px;
   align-items: start;
 }
 
-#view-workbench[data-active-lab="mendel"] #wb-ref-card,
-#view-workbench[data-active-lab="mendel"] #wb-orfs-card,
-#view-workbench[data-active-lab="mendel"] .wb-inspector,
-#view-workbench[data-active-lab="popgen"] #wb-ref-card,
-#view-workbench[data-active-lab="popgen"] #wb-orfs-card,
-#view-workbench[data-active-lab="popgen"] .wb-inspector,
-#view-workbench[data-active-lab="pedigree"] #wb-ref-card,
-#view-workbench[data-active-lab="pedigree"] #wb-orfs-card,
-#view-workbench[data-active-lab="pedigree"] .wb-inspector,
-#view-workbench[data-active-lab="karyotype"] #wb-ref-card,
-#view-workbench[data-active-lab="karyotype"] #wb-orfs-card,
-#view-workbench[data-active-lab="karyotype"] .wb-inspector,
-#view-workbench[data-active-lab="regulation"] #wb-ref-card,
-#view-workbench[data-active-lab="regulation"] #wb-orfs-card,
-#view-workbench[data-active-lab="regulation"] .wb-inspector,
-#view-workbench[data-active-lab="clinical"] #wb-ref-card,
-#view-workbench[data-active-lab="clinical"] #wb-orfs-card,
-#view-workbench[data-active-lab="clinical"] .wb-inspector {
+.workbench-grid.is-inspector-collapsed {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+
+.workbench-grid.is-inspector-collapsed .wb-inspector {
   display: none !important;
 }
 
-#view-workbench[data-active-lab="crispr"] #wb-orfs-card,
-#view-workbench[data-active-lab="crispr"] .wb-inspector,
-#view-workbench[data-active-lab="research"] #wb-orfs-card,
-#view-workbench[data-active-lab="research"] .wb-inspector {
+.wb-ins-expand-row {
+  display: none;
+  justify-content: flex-end;
+  margin-bottom: -6px;
+}
+
+.workbench-grid.is-inspector-collapsed .wb-ins-expand-row {
+  display: flex;
+}
+
+#view-workbench[data-active-lab="mendel"] #wb-ref-card,
+#view-workbench[data-active-lab="mendel"] #wb-orfs-card,
+#view-workbench[data-active-lab="popgen"] #wb-ref-card,
+#view-workbench[data-active-lab="popgen"] #wb-orfs-card,
+#view-workbench[data-active-lab="pedigree"] #wb-ref-card,
+#view-workbench[data-active-lab="pedigree"] #wb-orfs-card,
+#view-workbench[data-active-lab="karyotype"] #wb-ref-card,
+#view-workbench[data-active-lab="karyotype"] #wb-orfs-card,
+#view-workbench[data-active-lab="regulation"] #wb-ref-card,
+#view-workbench[data-active-lab="regulation"] #wb-orfs-card,
+#view-workbench[data-active-lab="clinical"] #wb-ref-card,
+#view-workbench[data-active-lab="clinical"] #wb-orfs-card {
   display: none !important;
+}
+
+#view-workbench[data-active-lab="dogma"] #wb-orfs-card,
+#view-workbench[data-active-lab="crispr"] #wb-orfs-card,
+#view-workbench[data-active-lab="research"] #wb-orfs-card {
+  display: none !important;
+}
+
+#view-workbench:not([data-active-lab="molecular"]) #wb-ins-biochem-wrap {
+  display: none;
 }
 
 .wb-rail {
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -535,17 +550,36 @@ body.dark-theme .beta-btn-primary {
 }
 
 .wb-inspector {
-  grid-column: 2;
-  grid-row: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
   min-width: 0;
 }
 
+.wb-ins-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.wb-ins-collapse-btn {
+  padding: 2px 7px;
+  line-height: 1.2;
+}
+
+.wb-ins-context-card {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
 .wb-inspector .biochem-metrics {
-  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .ref-list,
@@ -652,7 +686,7 @@ body.dark-theme .beta-btn-primary {
 
 .wb-visual-tools {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
 }
@@ -3185,6 +3219,7 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
 .repl-scene-svg[data-focus-hover="ssb"] [data-focus="ssb"],
 .repl-scene-svg[data-focus-hover="lead"] [data-focus="lead"],
 .repl-scene-svg[data-focus-hover="lag"] [data-focus="lag"],
+.repl-scene-svg[data-focus-hover="primer"] [data-focus="primer"],
 .repl-scene-svg[data-focus-hover="tpl"] [data-focus="tpl"] {
   opacity: 1;
 }
@@ -3921,6 +3956,28 @@ body.dark-theme #quiz-streak-badge {
   }
 }
 
+@media (max-width: 1219px) and (min-width: 1081px) {
+  .workbench-grid {
+    grid-template-columns: 228px minmax(0, 1fr);
+  }
+
+  .wb-rail {
+    grid-row: 1 / span 2;
+  }
+
+  .wb-inspector {
+    grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+    align-items: start;
+  }
+
+  .wb-visual-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1080px) {
   .workbench-grid {
     display: flex;
@@ -4186,6 +4243,10 @@ body.projector-mode .beta-main {
 
 body.projector-mode .workbench-grid {
   grid-template-columns: 1fr;
+}
+
+body.projector-mode .wb-ins-expand-row {
+  display: none !important;
 }
 
 body.projector-mode .wb-center {
@@ -5189,6 +5250,70 @@ body.dark-theme .wb-export-dropdown {
   max-width: none;
   height: auto;
   display: block;
+}
+
+/* MÓDULO DOGMA CENTRAL CONTÍNUO & ESTÚDIO DE ESTRUTURA PROTEICA (1ª–4ª) */
+.dogma-seq-bridge,
+.prot-struct-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.dogma-phase-pills,
+.prot-struct-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.dogma-phase-pills .beta-btn-mini.active,
+.prot-struct-tabs .beta-btn-mini.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.dogma-stage-frame,
+.prot-stage-wrap {
+  background: var(--bg);
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.dogma-unified-svg,
+.prot-struct-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.prot-struct-svg {
+  max-height: 278px;
+}
+
+.dogma-deep-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.prot-denat-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+@media (min-width: 681px) and (max-width: 1080px) {
+  .wb-visual-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 }
 

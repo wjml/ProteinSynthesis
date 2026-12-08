@@ -629,6 +629,7 @@
             <div class="card-kicker">Módulos da Bancada</div>
             <div class="lab-switcher" id="beta-lab-switcher" role="tablist" aria-label="Módulos da Bancada">
               <button type="button" class="ref-item active" data-lab="molecular"><i class="fas fa-dna" aria-hidden="true"></i> Síntese &amp; ORFs</button>
+              <button type="button" class="ref-item" data-lab="dogma"><i class="fas fa-project-diagram" aria-hidden="true"></i> Dogma Central</button>
               <button type="button" class="ref-item" data-lab="crispr"><i class="fas fa-cut" aria-hidden="true"></i> CRISPR-Cas9 / Cas12a</button>
               <button type="button" class="ref-item" data-lab="mendel"><i class="fas fa-seedling" aria-hidden="true"></i> Genética Mendeliana</button>
               <button type="button" class="ref-item" data-lab="popgen"><i class="fas fa-chart-line" aria-hidden="true"></i> Populações &amp; Melhoramento</button>
@@ -661,6 +662,11 @@
 
         <!-- Painel Central: Sub-módulos da Bancada -->
         <div class="wb-center">
+          <div class="wb-ins-expand-row" id="wb-inspector-restore-row">
+            <button type="button" class="beta-btn-mini" id="wb-inspector-expand-btn" title="Exibir barra lateral do Inspector">
+              <span>Mostrar Inspector</span> <span aria-hidden="true">⤢</span>
+            </button>
+          </div>
           <div id="lab-panel-molecular" class="lab-panel">
             <div class="beta-card">
               <div class="wb-header-row">
@@ -687,6 +693,12 @@
                     <span class="sim-cta-step mono">3</span>
                     <i class="fas fa-atom" aria-hidden="true"></i>
                     <span>Tradução</span>
+                  </button>
+                  <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-protein-struct-btn"
+                    title="Explorar os 4 níveis estruturais das proteínas (1ª, 2ª, 3ª e 4ª) e desnaturação">
+                    <span class="sim-cta-step mono">4</span>
+                    <i class="fas fa-cubes" aria-hidden="true"></i>
+                    <span>Estrutura (1ª–4ª)</span>
                   </button>
                 </div>
               </div>
@@ -942,6 +954,81 @@
               </details>
             </div>
           </div><!-- /#lab-panel-molecular -->
+
+          <!-- SUB-MÓDULO: DOGMA CENTRAL CONTÍNUO -->
+          <div id="lab-panel-dogma" class="lab-panel" hidden>
+            <template data-lazy-tpl>
+              <div class="beta-card dogma-hub-card">
+                <div class="wb-section-head">
+                  <div>
+                    <div class="card-kicker" id="dogma-kicker">Núcleo (Replicação · Transcrição · Splicing) → Poro Nuclear → Citoplasma (Tradução 80S · Dobramento 1ª–4ª)</div>
+                    <h2 class="u-m-0">Dogma Central Integrado — Fluxo Contínuo</h2>
+                  </div>
+                  <div class="wb-compare-group">
+                    <div class="repl-mode-switch" role="group" aria-label="Modelo celular do Dogma Central">
+                      <button type="button" class="beta-btn-mini active" id="dogma-org-euk" aria-pressed="true">Eucarioto</button>
+                      <button type="button" class="beta-btn-mini" id="dogma-org-prok" aria-pressed="false">Procarioto (70S acoplado)</button>
+                    </div>
+                    <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
+                      <input type="checkbox" id="dogma-rt-toggle"> <span>+ Transcrição Reversa</span>
+                    </label>
+                    <button type="button" class="beta-btn-mini" id="dogma-tts-btn" aria-pressed="false" title="Ouvir narração da fase atual">
+                      <i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir
+                    </button>
+                  </div>
+                </div>
+
+                <div class="dogma-seq-bridge mono" id="dogma-seq-banner">
+                  <span class="orf-frame-badge" id="dogma-gene-badge">Sequência da Bancada</span>
+                  <span class="orf-frame-badge" id="dogma-comp-badge">Compartimento: Núcleo</span>
+                  <span class="orf-frame-badge" id="dogma-dir-badge">Polaridade: DNA 3'→5' · RNA 5'→3' · Prot N→C</span>
+                </div>
+
+                <div class="dogma-phase-pills" id="dogma-phase-pills" role="group" aria-label="Fases do Dogma Central">
+                  <button type="button" class="beta-btn-mini active" data-dogma-phase="0">1. Replicação</button>
+                  <button type="button" class="beta-btn-mini" data-dogma-phase="1">2. Transcrição &amp; Splicing</button>
+                  <button type="button" class="beta-btn-mini" data-dogma-phase="2">3. Poro Nuclear / Envio</button>
+                  <button type="button" class="beta-btn-mini" data-dogma-phase="3">4. Tradução</button>
+                  <button type="button" class="beta-btn-mini" data-dogma-phase="4">5. Dobramento 1ª–4ª</button>
+                </div>
+
+                <div class="dogma-stage-frame atlas-svg-stage">
+                  <svg id="dogma-unified-svg" class="dogma-unified-svg" viewBox="0 0 920 420" role="region" aria-label="Animação contínua unificada do Dogma Central da Biologia Molecular"></svg>
+                </div>
+
+                <p class="repl-status mono" id="dogma-status" role="status" aria-live="polite"></p>
+
+                <div class="repl-scrubber-wrap mono">
+                  <span id="dogma-scrubber-label">Fluxo: 0%</span>
+                  <input type="range" id="dogma-scrubber" class="repl-scrubber" min="0" max="100" step="0.5" value="0" aria-label="Linha do tempo contínua do Dogma Central">
+                </div>
+
+                <div class="wb-actions-bar sim-transport-bar u-mb-10">
+                  <div class="wb-actions">
+                    <button type="button" class="beta-btn-primary" id="dogma-play-btn"><i class="fas fa-play" aria-hidden="true"></i> Reproduzir Fluxo</button>
+                    <button type="button" class="beta-btn-secondary" id="dogma-prev-btn"><i class="fas fa-step-backward" aria-hidden="true"></i> Fase -1</button>
+                    <button type="button" class="beta-btn-secondary" id="dogma-next-btn"><i class="fas fa-step-forward" aria-hidden="true"></i> Fase +1</button>
+                    <button type="button" class="beta-btn-secondary" id="dogma-reset-btn"><i class="fas fa-undo" aria-hidden="true"></i> Reiniciar</button>
+                  </div>
+                  <label class="wt-compare-toggle">
+                    <span>Velocidade:</span>
+                    <select id="dogma-speed" class="beta-btn-mini" aria-label="Velocidade do fluxo do Dogma Central">
+                      <option value="0.6">Lenta</option>
+                      <option value="1" selected>Normal</option>
+                      <option value="1.6">Rápida</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div class="dogma-deep-links" role="group" aria-label="Aprofundar em estúdios dedicados">
+                  <button type="button" class="beta-btn-secondary" id="dogma-open-repl"><i class="fas fa-clone" aria-hidden="true"></i> Estúdio de Replicação ↗</button>
+                  <button type="button" class="beta-btn-secondary" id="dogma-open-tx"><i class="fas fa-cut" aria-hidden="true"></i> Estúdio Transcrição &amp; Splicing ↗</button>
+                  <button type="button" class="beta-btn-secondary" id="dogma-open-ribo"><i class="fas fa-atom" aria-hidden="true"></i> Estúdio Ribossomo ↗</button>
+                  <button type="button" class="beta-btn-secondary" id="dogma-open-struct"><i class="fas fa-cubes" aria-hidden="true"></i> Estrutura Proteica (1ª–4ª) ↗</button>
+                </div>
+              </div>
+            </template>
+          </div><!-- /#lab-panel-dogma -->
 
           <!-- SUB-MÓDULO: CRISPR-Cas9 -->
           <div id="lab-panel-crispr" class="lab-panel" hidden>
@@ -1920,61 +2007,76 @@
     </div>
         </div><!-- /.wb-center -->
 
-        <!-- Painel Direito: Inspector Bioquímico & Snapshots -->
-        <aside class="wb-inspector">
+        <!-- Painel Direito: Inspector da Camada Atual & Snapshots (3ª coluna fixa) -->
+        <aside class="wb-inspector" id="wb-inspector-aside">
           <div class="beta-card">
-            <div class="card-kicker">Inspector da Camada Atual</div>
+            <div class="wb-ins-head">
+              <div class="card-kicker u-m-0">Inspector da Camada Atual</div>
+              <button type="button" class="beta-btn-mini wb-ins-collapse-btn" id="wb-inspector-toggle" aria-pressed="false" title="Recolher barra lateral direita">⤢</button>
+            </div>
             <p class="layer-guide-text" id="wb-layer-guide"></p>
 
-            <div class="biochem-metrics" data-visible-layers="intermediate advanced">
-              <div class="metric-tile">
-                <span>Resíduos</span>
-                <strong class="mono" id="ins-length">0 aa</strong>
+            <div id="wb-ins-biochem-wrap">
+              <div class="biochem-metrics" data-visible-layers="intermediate advanced">
+                <div class="metric-tile">
+                  <span>Resíduos</span>
+                  <strong class="mono" id="ins-length">0 aa</strong>
+                </div>
+                <div class="metric-tile">
+                  <span>Conteúdo GC</span>
+                  <strong class="mono" id="ins-gc">0%</strong>
+                </div>
+                <div class="metric-tile" data-visible-layers="advanced">
+                  <span>Massa Mol.</span>
+                  <strong class="mono" id="ins-mw">0 kDa</strong>
+                </div>
+                <div class="metric-tile" data-visible-layers="advanced">
+                  <span>pI Estimado</span>
+                  <strong class="mono" id="ins-pi">0.00</strong>
+                </div>
+                <div class="metric-tile" data-visible-layers="advanced">
+                  <span>Carga (pH 7.4)</span>
+                  <strong class="mono" id="ins-charge">0.00</strong>
+                </div>
+                <div class="metric-tile" data-visible-layers="advanced">
+                  <span>GRAVY</span>
+                  <strong class="mono" id="ins-gravy">0.00</strong>
+                </div>
+                <div class="metric-tile" data-visible-layers="advanced" title="Coeficiente de extinção molar a 280 nm (Pace)">
+                  <span>ε₂₈₀ (M⁻¹cm⁻¹)</span>
+                  <strong class="mono" id="ins-eps280">0</strong>
+                </div>
+                <div class="metric-tile" data-visible-layers="advanced" title="Conteúdo GC na 3ª base dos códons">
+                  <span>%GC3</span>
+                  <strong class="mono" id="ins-gc3">0%</strong>
+                </div>
+                <div class="metric-tile" data-visible-layers="advanced" title="Temperatura de melting (Tm) do primer 5'→3' (até 20 nt)">
+                  <span>Tm Primer</span>
+                  <strong class="mono" id="ins-tm">—</strong>
+                </div>
               </div>
-              <div class="metric-tile">
-                <span>Conteúdo GC</span>
-                <strong class="mono" id="ins-gc">0%</strong>
+
+              <div class="ins-comp-wrap" data-visible-layers="advanced">
+                <div class="strand-panel-title u-mb-6">Biotecnologia · Enzimas de Restrição</div>
+                <div id="ins-restriction-box" class="mono muted-text u-fs-74 u-lh-relaxed">Nenhum sítio de corte detectado.</div>
+                <div class="strand-panel-title u-mt-10 u-mb-4">Uso de Códons (RSCU)</div>
+                <div id="ins-rscu-box" class="mono muted-text u-fs-73 u-lh-relaxed">—</div>
               </div>
-              <div class="metric-tile" data-visible-layers="advanced">
-                <span>Massa Mol.</span>
-                <strong class="mono" id="ins-mw">0 kDa</strong>
-              </div>
-              <div class="metric-tile" data-visible-layers="advanced">
-                <span>pI Estimado</span>
-                <strong class="mono" id="ins-pi">0.00</strong>
-              </div>
-              <div class="metric-tile" data-visible-layers="advanced">
-                <span>Carga (pH 7.4)</span>
-                <strong class="mono" id="ins-charge">0.00</strong>
-              </div>
-              <div class="metric-tile" data-visible-layers="advanced">
-                <span>GRAVY</span>
-                <strong class="mono" id="ins-gravy">0.00</strong>
-              </div>
-              <div class="metric-tile" data-visible-layers="advanced" title="Coeficiente de extinção molar a 280 nm (Pace)">
-                <span>ε₂₈₀ (M⁻¹cm⁻¹)</span>
-                <strong class="mono" id="ins-eps280">0</strong>
-              </div>
-              <div class="metric-tile" data-visible-layers="advanced" title="Conteúdo GC na 3ª base dos códons">
-                <span>%GC3</span>
-                <strong class="mono" id="ins-gc3">0%</strong>
-              </div>
-              <div class="metric-tile" data-visible-layers="advanced" title="Temperatura de melting (Tm) do primer 5'→3' (até 20 nt)">
-                <span>Tm Primer</span>
-                <strong class="mono" id="ins-tm">—</strong>
+
+              <div class="ins-comp-wrap" id="ins-comp-wrap" data-visible-layers="intermediate advanced">
+                <div class="strand-panel-title u-mb-8">Composição Química</div>
+                <div id="ins-comp-chart" class="ins-comp-chart"></div>
               </div>
             </div>
 
-            <div class="ins-comp-wrap" data-visible-layers="advanced">
-              <div class="strand-panel-title u-mb-6">Biotecnologia · Enzimas de Restrição</div>
-              <div id="ins-restriction-box" class="mono muted-text u-fs-74 u-lh-relaxed">Nenhum sítio de corte detectado.</div>
-              <div class="strand-panel-title u-mt-10 u-mb-4">Uso de Códons (RSCU)</div>
-              <div id="ins-rscu-box" class="mono muted-text u-fs-73 u-lh-relaxed">—</div>
+            <div id="wb-ins-dogma-wrap" class="wb-ins-context-card" hidden>
+              <div class="strand-panel-title u-mb-6">Telemetria do Dogma Central</div>
+              <div class="mono muted-text u-fs-76 u-lh-relaxed" id="wb-ins-dogma-body">Selecione uma fase ou pressione Reproduzir para acompanhar DNA → RNA → Proteína.</div>
             </div>
 
-            <div class="ins-comp-wrap" id="ins-comp-wrap" data-visible-layers="intermediate advanced">
-              <div class="strand-panel-title u-mb-8">Composição Química</div>
-              <div id="ins-comp-chart" class="ins-comp-chart"></div>
+            <div id="wb-ins-lab-guide" class="wb-ins-context-card" hidden>
+              <div class="strand-panel-title u-mb-6" id="wb-ins-lab-title">Guia do Módulo Ativo</div>
+              <p class="muted-text u-fs-78 u-lh-relaxed u-m-0" id="wb-ins-lab-body">Use os controles centrais para explorar este laboratório.</p>
             </div>
           </div>
 
@@ -2393,7 +2495,12 @@
       </div>
 
       <div class="ribo-chain-wrap">
-        <span class="strand-panel-title">Cadeia Polipeptídica Nascente (N → C)</span>
+        <div class="wb-section-head u-mb-4">
+          <span class="strand-panel-title">Cadeia Polipeptídica Nascente (N → C)</span>
+          <button type="button" class="beta-btn-mini" id="ribo-open-struct-btn" title="Ver níveis estruturais 1ª, 2ª, 3ª e 4ª desta proteína">
+            <i class="fas fa-cubes" aria-hidden="true"></i> Dobrar Proteína (1ª–4ª) →
+          </button>
+        </div>
         <div class="ribo-chain" id="ribo-chain"></div>
       </div>
 
@@ -2685,6 +2792,85 @@
         </div>
       </div>
     </div>
+  </dialog>
+
+  <!-- Modal Animação: Níveis Estruturais das Proteínas (1ª, 2ª, 3ª e 4ª) -->
+  <dialog id="protein-structure-dialog" class="beta-dialog beta-dialog-xl" aria-labelledby="prot-struct-title">
+    <template data-lazy-tpl>
+      <div class="dlg-head">
+        <div>
+          <div class="card-kicker" id="prot-struct-kicker">Organização Hierárquica · Ligação Peptídica → α/β (Chou-Fasman) → Enovelamento 3D → Complexos Oligoméricos</div>
+          <h3 class="u-m-0" id="prot-struct-title"><i class="fas fa-cubes" aria-hidden="true"></i> Estrutura Polipeptídica (1ª a 4ª Ordem)</h3>
+        </div>
+        <div class="repl-head-tools">
+          <select id="prot-preset-select" class="beta-btn-mini" aria-label="Modelo polipeptídico">
+            <option value="workbench" selected>Proteína da Bancada</option>
+            <option value="hemoglobin">Hemoglobina α₂β₂ (HbA / HbS)</option>
+            <option value="insulin">Insulina Humana (S–S Intercadeia)</option>
+            <option value="collagen">Colágeno Tipo I (Tripla-Hélice)</option>
+          </select>
+          <button type="button" class="beta-btn-mini" id="prot-tts-btn" aria-pressed="false" title="Ouvir explicação do nível atual"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
+          <button type="button" class="beta-btn-mini" id="prot-close-btn" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+
+      <div class="prot-struct-tabs" id="prot-level-tabs" role="tablist" aria-label="Níveis estruturais das proteínas">
+        <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-prot-level="1">1ª Primária (Sequência N→C)</button>
+        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-prot-level="2">2ª Secundária (α-Hélice &amp; Folha-β)</button>
+        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-prot-level="3">3ª Terciária (Glóbulo &amp; Desnaturação)</button>
+        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-prot-level="4">4ª Quaternária (Subunidades)</button>
+      </div>
+
+      <div class="prot-struct-hud mono" id="prot-struct-hud">
+        <span class="orf-frame-badge" id="prot-hud-model">Peptídeo Ativo</span>
+        <span class="orf-frame-badge" id="prot-hud-bonds">Ligações Peptídicas (1ª): 100% Intactas</span>
+        <span class="orf-frame-badge" id="prot-hud-fold">Enovelamento Nativo: 100%</span>
+      </div>
+
+      <div class="prot-stage-wrap atlas-svg-stage">
+        <svg id="prot-struct-svg" class="prot-struct-svg" viewBox="0 0 860 340" role="region" aria-label="Visualização interativa dos quatro níveis estruturais polipeptídicos"></svg>
+      </div>
+
+      <!-- Sandbox de Desnaturação (Anfinsen) & Interações 3D -->
+      <div class="prot-denat-box" id="prot-denat-box" hidden>
+        <div class="wb-section-head u-mb-6">
+          <span class="strand-panel-title">Simulador de Desnaturação (Princípio de Anfinsen)</span>
+          <button type="button" class="beta-btn-mini" id="prot-renature-btn"><i class="fas fa-undo" aria-hidden="true"></i> Renaturar (Condição Nativa)</button>
+        </div>
+        <div class="popgen-controls">
+          <label>Temperatura: <input type="range" id="prot-temp-slider" min="20" max="95" step="5" value="37"> <strong class="mono" id="prot-temp-val">37 °C</strong></label>
+          <label>pH: <input type="range" id="prot-ph-slider" min="1.5" max="12.5" step="0.5" value="7.4"> <strong class="mono" id="prot-ph-val">7.4</strong></label>
+          <label class="wt-compare-toggle"><input type="checkbox" id="prot-dtt-toggle"> <span>β-ME / DTT (cliva Cys–S–S–Cys)</span></label>
+          <label class="wt-compare-toggle"><input type="checkbox" id="prot-urea-toggle"> <span>Ureia 8 M (caotrópico)</span></label>
+        </div>
+      </div>
+
+      <div class="prot-denat-box" id="prot-hb-box" hidden>
+        <div class="wb-section-head u-mb-0">
+          <span class="strand-panel-title">Patologia Quaternária (β-Globina · Posição 6)</span>
+          <div class="inline-toggle-group" role="group" aria-label="Variante de Hemoglobina">
+            <button type="button" class="beta-btn-mini active" id="prot-hba-btn" aria-pressed="true">HbA (Glu6 Polar · Tetrâmero Solúvel)</button>
+            <button type="button" class="beta-btn-mini" id="prot-hbs-btn" aria-pressed="false">HbS (Val6 Hidrofóbico · Polimeriza)</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="repl-status mono" id="prot-status" role="status" aria-live="polite"></p>
+
+      <div class="repl-scrubber-wrap mono">
+        <span id="prot-scrubber-label">Dobramento: 1ª</span>
+        <input type="range" id="prot-scrubber" class="repl-scrubber" min="0" max="300" step="2" value="0" aria-label="Progresso contínuo do dobramento de 1ª a 4ª ordem">
+      </div>
+
+      <div class="wb-actions-bar sim-transport-bar u-mb-0">
+        <div class="wb-actions">
+          <button type="button" class="beta-btn-primary" id="prot-play-btn"><i class="fas fa-play" aria-hidden="true"></i> Animar Dobramento (1ª→4ª)</button>
+          <button type="button" class="beta-btn-secondary" id="prot-prev-btn"><i class="fas fa-step-backward" aria-hidden="true"></i> Nível -1</button>
+          <button type="button" class="beta-btn-secondary" id="prot-next-btn"><i class="fas fa-step-forward" aria-hidden="true"></i> Nível +1</button>
+          <button type="button" class="beta-btn-secondary" id="prot-reset-btn"><i class="fas fa-undo" aria-hidden="true"></i> 1ª Ordem</button>
+        </div>
+      </div>
+    </template>
   </dialog>
 
   <!-- Modal Busca Rápida (Ctrl+K) -->

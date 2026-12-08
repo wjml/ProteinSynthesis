@@ -439,6 +439,7 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
   });
 
   test('Auditoria de Acessibilidade (axe-core) nos 3 modos (Bancada, Atlas, Avaliação) + FASTA & IndexedDB', async ({ page }) => {
+    test.setTimeout(60000);
     await page.goto('/');
     await expect(page.locator('#wb-dna-input')).toBeVisible();
 
@@ -464,10 +465,18 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
       expect(severe, `[mode=${mode}] ` + JSON.stringify(severe.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })), null, 2)).toEqual([]);
     }
     await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
+    await expect(page.locator('#dogma-unified-svg')).toBeVisible();
+    const dogmaAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    const dogmaSev = dogmaAxe.violations.filter(v => v.impact === 'critical' || v.impact === 'serious');
+    expect(dogmaSev, '[lab=dogma] ' + JSON.stringify(dogmaSev.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })), null, 2)).toEqual([]);
+    await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
+
     for (const [openSel, closeSel, label] of [
       ['#wb-transcription-btn', '#tx-close-btn', 'transcription'],
       ['#wb-ribosome-btn', '#ribo-close-btn', 'ribosome'],
-      ['#wb-replication-btn', '#repl-close-btn', 'replication']
+      ['#wb-replication-btn', '#repl-close-btn', 'replication'],
+      ['#wb-protein-struct-btn', '#prot-close-btn', 'protein-structure']
     ]) {
       await page.locator(openSel).click();
       const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();

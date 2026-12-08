@@ -14,6 +14,7 @@ import {
   GROOVE_OFFSET,
   BASE_COLORS,
   smoothstep,
+  buildLocalBasePath,
   emitContouredBase,
   emitLocalRotatedBase,
   emitHBondDots
@@ -314,11 +315,11 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     const topOpFinal = (topIsBack ? opTop * 0.78 : opTop) * crossVis;
     const botOpFinal = (botIsBack ? opBot * 0.78 : opBot) * crossVis;
 
-    // Regra estrita: zero rotação dentro do B-DNA pareado (gap <= 58); rotação perpendicular apenas na rampa aberta
-    const openRampT = smoothstep(58, 86, gap);
+    // Regra estrita: zero rotação dentro do B-DNA pareado; rotação perpendicular suave já em gap >= 48px
+    const openRampT = smoothstep(48, 66, gap);
     const effAngTop = Math.max(-68, Math.min(68, angleTop)) * openRampT;
     const effAngBot = Math.max(-68, Math.min(68, angleBot)) * openRampT;
-    if (openRampT > 0.08 && Math.abs(effAngTop) > 1.5) {
+    if (openRampT > 0.02 && Math.abs(effAngTop) > 1.0) {
       emitLocalRotatedBase(topDest, {
         x, yAttach: yTopC, angleDeg: effAngTop, hLen: hTop, relief: reliefTop,
         hw, sgn, base: topB, col: colTop, isPrimerHighlight: isPrimerTop, opacity: topOpFinal, fontSize: 7.6, maxAngle: 68
@@ -331,7 +332,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     }
 
     if (!isWaitBot && opBot > 0.02) {
-      if (openRampT > 0.08 && Math.abs(effAngBot) > 1.5) {
+      if (openRampT > 0.02 && Math.abs(effAngBot) > 1.0) {
         emitLocalRotatedBase(botDest, {
           x, yAttach: yBotC, angleDeg: effAngBot, hLen: hBot, relief: reliefBot,
           hw, sgn: -sgn, base: botB, col: colBot, isPrimerHighlight: isPrimerBot, opacity: botOpFinal, fontSize: 7.6, maxAngle: 68
@@ -425,52 +426,91 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     return repl.sceneSvg;
   };
 
-  // Ciclo completo 3 fases: aproximação dNTP/rNTP (3P) -> acoplamento no sítio -> liberação de pirofosfato PPi
-  const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isTopDuplex) => {
-    if (progress <= 0.02 || progress >= 0.99) return;
-    const dirY = isTopDuplex ? 1 : -1; // entra e libera PPi pelo lúmen interno aberto da forquilha
+  // Bloco construtor 3 partes: Base chave-fechadura + Pentose (2'-H dNTP / 2'-OH rNTP) + Trifosfato (α-β-γ) -> PPi
+  const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isTopDuplex, standby = false) => {
     const col = BASE_COLORS[isRna ? 'U' : base] || 'var(--strand-lead)';
+    const dirY = isTopDuplex ? 1 : -1;
+    const labelStr = `${isRna ? 'r' : 'd'}${base}TP`;
 
-    // Fase 1 & 2: chegada do dNTP/rNTP com 3 fosfatos (α, β, γ) em 0.02 -> 0.58
-    if (progress < 0.64) {
-      const t = smoothstep(0.02, 0.52, progress);
-      const sx = tx - 16 * (1 - t);
-      const sy = ty + dirY * 44 * (1 - t);
+    if (standby) {
+      // Preview nítido em espera (standby) quando pausado para que os blocos construtores fiquem sempre visíveis
+      const sx = tx - 2;
+      const sy = ty + dirY * 42;
+      const sugarFill = isRna ? 'color-mix(in srgb, var(--supercoil) 26%, var(--surface))' : 'var(--surface)';
+      const sugarStroke = isRna ? 'var(--base-u)' : col;
+      const pentY = sy + dirY * 14;
+      const tpY = sy + dirY * 24.5;
+      layerArr.push(
+        `<g data-focus="${isRna ? 'primer' : (isTopDuplex ? 'lag' : 'lead')}" opacity="0.95" pointer-events="none">`,
+        `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 4).toFixed(1)} Q ${(sx + 6).toFixed(1)} ${(sy - dirY * 20).toFixed(1)}, ${tx.toFixed(1)} ${(ty + dirY * 4).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="3.2 2.4" opacity="0.72"/>`,
+        `<path d="${buildLocalBasePath(13.5, 3.8, 7.6, -dirY, base)}" transform="translate(${sx.toFixed(1)}, ${sy.toFixed(1)})" fill="${col}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>`,
+        `<text x="${sx.toFixed(1)}" y="${(sy - dirY * 5.2 + 2.6).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="#fff">${base}</text>`,
+        // Anel pentose (pentágono 2'-H / 2'-OH)
+        `<polygon points="${(sx - 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${sx.toFixed(1)},${(pentY - 6.5).toFixed(1)} ${(sx + 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${(sx + 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)} ${(sx - 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)}" fill="${sugarFill}" stroke="${sugarStroke}" stroke-width="1.4"/>`,
+        // Cadeia 5'-trifosfato α-β-γ
+        `<line x1="${(sx - 6).toFixed(1)}" y1="${tpY.toFixed(1)}" x2="${(sx + 6).toFixed(1)}" y2="${tpY.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.5"/>`,
+        `<circle cx="${(sx - 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
+        `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
+        `<circle cx="${(sx + 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
+        `<rect x="${(sx + 10).toFixed(1)}" y="${(sy - 6.5).toFixed(1)}" width="34" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/>`,
+        `<text x="${(sx + 27).toFixed(1)}" y="${(sy + 3.0).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>`,
+        `</g>`
+      );
+      return;
+    }
+
+    if (progress <= 0.02) return;
+
+    // Fase 1 & 2: chegada pela trajetória curva Bezier com nucleotídeo completo + trifosfato α-β-γ
+    if (progress < 0.72) {
+      const t = smoothstep(0.02, 0.56, progress);
+      const sx = tx - 30 * (1 - t);
+      const sy = ty + dirY * 62 * (1 - t);
       const fade = progress < 0.14
         ? smoothstep(0.02, 0.14, progress)
-        : (progress > 0.50 ? (1 - smoothstep(0.50, 0.64, progress)) : 1);
-      const scale = 0.85 + 0.15 * t;
-      const w = 13.5 * scale;
-      const h = 15.5 * scale;
-      const tpY = sy + dirY * (h / 2 + 3.2);
+        : (progress > 0.56 ? (1 - smoothstep(0.56, 0.72, progress)) : 1);
+      const scale = 0.88 + 0.14 * t;
+      const bw = 18 * scale;
+      const bh = 18 * scale;
+      const tpY = sy + dirY * (bh / 2 + 6.5);
       layerArr.push(
-        `<g opacity="${(0.96 * fade).toFixed(2)}">`,
-        `<line x1="${sx.toFixed(1)}" y1="${(sy - dirY * 8).toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="2.4 2" opacity="0.5"/>`,
-        `<rect x="${(sx - w / 2).toFixed(1)}" y="${(sy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3.4" fill="${col}" stroke="var(--surface)" stroke-width="1.25"/>`,
-        `<text x="${sx.toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="#fff">${base}</text>`,
-        `<circle cx="${(sx - 3.8).toFixed(1)}" cy="${tpY.toFixed(1)}" r="1.55" fill="var(--supercoil)"/>`,
-        `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="1.55" fill="var(--supercoil)"/>`,
-        `<circle cx="${(sx + 3.8).toFixed(1)}" cy="${tpY.toFixed(1)}" r="1.55" fill="var(--supercoil)"/>`,
+        `<g opacity="${(0.98 * fade).toFixed(2)}" pointer-events="none">`,
+        `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 9).toFixed(1)} Q ${(sx + 8).toFixed(1)} ${((sy + ty) * 0.5).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.0" stroke-dasharray="3.5 2.5" opacity="0.72"/>`,
+        `<rect x="${(sx - bw / 2 - 2).toFixed(1)}" y="${(sy - bh / 2 - 2).toFixed(1)}" width="${(bw + 4).toFixed(1)}" height="${(bh + 4).toFixed(1)}" rx="5.2" fill="none" stroke="${col}" stroke-width="2.6" opacity="0.28"/>`,
+        `<rect x="${(sx - bw / 2).toFixed(1)}" y="${(sy - bh / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4.2" fill="${col}" stroke="var(--surface)" stroke-width="1.6"/>`,
+        `<text x="${sx.toFixed(1)}" y="${(sy + 3.0).toFixed(1)}" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">${base}</text>`,
+        `<line x1="${(sx - 5.5).toFixed(1)}" y1="${tpY.toFixed(1)}" x2="${(sx + 5.5).toFixed(1)}" y2="${tpY.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.5"/>`,
+        `<circle cx="${(sx - 5.5).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
+        `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
+        `<circle cx="${(sx + 5.5).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
+        `<rect x="${(sx + bw / 2 + 4).toFixed(1)}" y="${(sy - 6.8).toFixed(1)}" width="34" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/>`,
+        `<text x="${(sx + bw / 2 + 21).toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>`,
         `</g>`
       );
     }
 
-    // Fase 3: clivagem fosfodiéster 5'→3' & liberação do dímero pirofosfato (PPi) em 0.56 -> 0.99
+    // Flash fosfodiéster 3'-OH -> Pα no acoplamento
+    if (progress >= 0.48 && progress <= 0.78) {
+      const f = Math.sin(Math.PI * smoothstep(0.48, 0.78, progress));
+      layerArr.push(
+        `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${(7 + 10 * (1 - f)).toFixed(1)}" fill="none" stroke="var(--supercoil)" stroke-width="2.1" opacity="${(0.75 * f).toFixed(2)}"/>`
+      );
+    }
+
+    // Fase 3: liberação destacada do dímero pirofosfato (PPi) — visível inclusive ao pausar no fim do passo
     if (progress >= 0.56) {
-      const pT = smoothstep(0.56, 0.98, progress);
-      const pFade = (progress < 0.66 ? smoothstep(0.56, 0.66, progress) : 1) * (1 - smoothstep(0.82, 0.99, progress));
-      if (pFade > 0.04) {
-        const px = tx + 11 * pT;
-        const py = ty + dirY * (14 + 26 * pT);
-        layerArr.push(
-          `<g opacity="${pFade.toFixed(2)}">`,
-          `<circle cx="${(px - 2.3).toFixed(1)}" cy="${py.toFixed(1)}" r="1.75" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.6"/>`,
-          `<circle cx="${(px + 2.3).toFixed(1)}" cy="${py.toFixed(1)}" r="1.75" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.6"/>`,
-          `<line x1="${(px - 1.5).toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px + 1.5).toFixed(1)}" y2="${py.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.2"/>`,
-          `<text x="${(px + 6).toFixed(1)}" y="${(py + 2.1).toFixed(1)}" font-size="6.1" font-weight="700" font-family="var(--font-mono)" fill="var(--supercoil)">PPi</text>`,
-          `</g>`
-        );
-      }
+      const pT = smoothstep(0.56, 0.99, progress);
+      const pFade = progress < 0.70 ? smoothstep(0.56, 0.70, progress) : 0.85;
+      const px = tx + 18 * pT;
+      const py = ty + dirY * (16 + 24 * pT);
+      layerArr.push(
+        `<g opacity="${pFade.toFixed(2)}" pointer-events="none">`,
+        `<rect x="${(px - 8).toFixed(1)}" y="${(py - 6.5).toFixed(1)}" width="34" height="13" rx="6.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="1"/>`,
+        `<circle cx="${(px - 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,
+        `<circle cx="${(px + 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,
+        `<text x="${(px + 15.5).toFixed(1)}" y="${(py + 2.4).toFixed(1)}" text-anchor="middle" font-size="6.9" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">PPi</text>`,
+        `</g>`
+      );
     }
   };
 
@@ -693,8 +733,17 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       xs.push(xEnd);
       const phis = new Array(xs.length);
       const coils = new Array(xs.length);
+      const flats = new Array(xs.length);
+      const topoBusy = hasCoil && topoOp > 0.04;
+      const spinPhase = topoBusy ? (-animP * Math.PI * 1.45) : 0;
+      const reliefWave = topoBusy
+        ? Math.pow(0.5 - 0.5 * Math.cos(animP * Math.PI * 1.15), 1.0) * topoOp * entryT
+        : 0;
+      const gateZone = (cx) => {
+        if (!topoBusy || cx < stressStartX - 6 || cx > topoX + 1.9 * pitch) return 0;
+        return smoothstep(stressStartX - 6, topoX - 1.4 * pitch, cx) * (1 - smoothstep(topoX + 0.5 * pitch, topoX + 1.9 * pitch, cx));
+      };
       let phi = 0.35;
-      const boundedPulse = 0.24 * Math.sin(animP * 0.78);
       const coilEnvAt = (cx) => {
         if (!hasCoil || cx <= stressStartX - 6 || cx >= topoX - 4) return 0;
         const leftIn = smoothstep(stressStartX - 6, stressStartX + 8, cx);
@@ -704,27 +753,42 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       for (let k = xs.length - 1; k >= 0; k--) {
         const cx = xs[k];
         const coilBlend = coilEnvAt(cx);
-        const spinEnv = hasCoil && cx < topoX - 4 ? (1 - smoothstep(stressStartX - 6, topoX - 4, cx)) : 0;
-        phis[k] = phi + boundedPulse * spinEnv * topoOp;
-        coils[k] = coilBlend * topoOp * entryT;
+        const spinEnv = topoBusy && cx < topoX + 26 ? (1 - smoothstep(topoX - 10, topoX + 26, cx)) : 0;
+        phis[k] = phi + spinPhase * spinEnv * topoOp * entryT;
+        coils[k] = coilBlend * topoOp * entryT * (1 - 0.85 * reliefWave * gateZone(cx));
+        flats[k] = 0.88 * reliefWave * gateZone(cx);
         if (k > 0) {
           const dx = xs[k] - xs[k - 1];
           const midX = 0.5 * (xs[k] + xs[k - 1]);
           const midBlend = coilEnvAt(midX) * topoOp * entryT;
-          phi -= (wRelax + (wTight - wRelax) * midBlend) * dx;
+          const gateMid = gateZone(midX);
+          const flatMid = 0.88 * reliefWave * gateMid;
+          const wStressed = wRelax + (wTight - wRelax) * midBlend;
+          const wLoc = Math.max(0.12 * wRelax, wStressed * (1 - flatMid));
+          phi -= wLoc * dx;
         }
       }
+      // Referência única de paralelismo na janela catalítica da Topoisomerase para achatamento limpo (~88% linear)
+      let kTopo = xs.length - 1;
+      for (let k = 0; k < xs.length; k++) {
+        if (Math.abs(xs[k] - topoX) < Math.abs(xs[kTopo] - topoX)) kTopo = k;
+      }
+      const flatRefSign = Math.cos(phis[kTopo]) >= Math.cos(phis[kTopo] + GROOVE_OFFSET) ? 1 : -1;
+
       for (let k = 0; k < xs.length; k++) {
         const cx = xs[k];
         const c = coils[k];
-        const amp = 27 - 6.5 * c;
-        const writheY = c > 0.02 ? 3.4 * c * Math.sin((cx - stressStartX) * 0.062 - animP * 1.8) : 0;
-        const yHelA = yMid + writheY - amp * Math.cos(phis[k]);
-        const yHelB = yMid + writheY - amp * Math.cos(phis[k] + GROOVE_OFFSET);
+        const fl = flats[k];
+        const amp = (27 - 6.5 * c) * (1 - fl) + 27.5 * fl;
+        const writheY = (c > 0.02 ? 3.4 * c * Math.sin((cx - stressStartX) * 0.062 - animP * 1.8) : 0) * (1 - fl);
+        const cosA = Math.cos(phis[k]) * (1 - fl) + flatRefSign * fl;
+        const cosB = Math.cos(phis[k] + GROOVE_OFFSET) * (1 - fl) - flatRefSign * fl;
+        const yHelA = yMid + writheY - amp * cosA;
+        const yHelB = yMid + writheY - amp * cosB;
         let yA = yHelA;
         let yB = yHelB;
-        let dA = Math.sin(phis[k]);
-        let dB = Math.sin(phis[k] + GROOVE_OFFSET);
+        let dA = Math.sin(phis[k]) * (1 - fl);
+        let dB = Math.sin(phis[k] + GROOVE_OFFSET) * (1 - fl);
         let ampLoc = amp;
         let inClosedDuplex = true;
         if (animP <= 1) {
@@ -746,7 +810,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         }
         pSamples.push({
           x: cx, yA, yB, depthA: dA, depthB: dB, amp: ampLoc,
-          coil: hasCoil && c > 0.18 && inClosedDuplex && cx >= stressStartX && cx <= topoX - 6
+          coil: hasCoil && c > 0.14 && inClosedDuplex && cx >= stressStartX && cx <= topoX - 6
         });
       }
 
@@ -1052,7 +1116,12 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
               `<text x="${cx}" y="33.2" text-anchor="middle" font-size="6.0" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)" opacity="${ssbFade.toFixed(2)}">${o.ssb}</text>`
             );
           }
-          drawSubstrateArrive(enzFrontLayer, cx, 78, isPrimaseActive ? (dnaLagB === 'T' ? 'U' : dnaLagB) : dnaLagB, isPrimaseActive, stepFrac, true);
+          drawSubstrateArrive(enzFrontLayer, cx, 78, isPrimaseActive ? (dnaLagB === 'T' ? 'U' : dnaLagB) : dnaLagB, isPrimaseActive, stepFrac, true, false);
+        }
+        // Preview em espera do próximo dNTP na Fita Tardia quando pausado no fim do passo
+        if (!isFinalView && (stepFrac >= 0.90 || !repl.playing) && st.t >= 0 && st.t < st.blockLen - 1 && i === st.polTipIdx - 1) {
+          const nextLagB = COMP_DNA[topB] || botB;
+          drawSubstrateArrive(enzFrontLayer, cx, 78, nextLagB, false, 0, true, true);
         }
 
         // SSB/RPA estática sobre molde simples exposto antes de ◀ Pol III (elevada em y=31 acima do backbone)
@@ -1164,13 +1233,19 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         }
       }
 
-      // Chegada do substrato dNTP/rNTP + ejeção PPi na ponta 3' da Fita Líder (0..0.99)
+      // Chegada do substrato dNTP/rNTP + ejeção PPi e bloco standby na ponta 3' da Fita Líder
       if (animP > 1 && animP <= n + 1 && effOpen >= 1 && effOpen <= n) {
         const targetCol = effOpen - 1;
         const botB = repl.dna[targetCol];
         const dnaLeadB = COMP_DNA[botB] || repl.comp[targetCol];
         const isLeadPrimerTarget = targetCol === 0 && currStepOpen < leadPrimerFixStep && !isFinalView;
-        drawSubstrateArrive(enzFrontLayer, colX(targetCol), 248, dnaLeadB, isLeadPrimerTarget, stepFrac, false);
+        drawSubstrateArrive(enzFrontLayer, colX(targetCol), 248, dnaLeadB, isLeadPrimerTarget, stepFrac, false, false);
+        // Quando pausado ao término do passo, mantém o próximo bloco construtor em espera visível no lúmen
+        if ((stepFrac >= 0.90 || !repl.playing) && targetCol + 1 < n) {
+          const nextBot = repl.dna[targetCol + 1];
+          const nextLeadB = COMP_DNA[nextBot] || repl.comp[targetCol + 1];
+          drawSubstrateArrive(enzFrontLayer, colX(targetCol + 1), 248, nextLeadB, false, 0, false, true);
+        }
       }
 
       // Pinça Polimerase + Grampo Deslizante (β-clamp/PCNA) na Fita Líder
@@ -1315,9 +1390,15 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       );
       const gatePulse = (0.45 + 0.50 * (0.5 + 0.5 * Math.sin(animP * 2.2))).toFixed(2);
       const pillW = isProk ? 72 : 64;
-      const atpX = Math.min(totalW - 34, topoX + 39);
       const topLabel = isProk ? 'GIR (Topo II)' : 'TOPO I/II';
-      const botLabel = isProk ? 'dsDNA · ΔLk = −2' : 'Nick ssDNA · ΔLk→0';
+      const reliefLabelPhase = 0.5 - 0.5 * Math.cos(animP * Math.PI * 1.15);
+      const isRelaxingNow = topoOp * entryT > 0.25 && reliefLabelPhase > 0.52;
+      const atpLabelTxt = isRelaxingNow ? 'ATP→ADP' : 'ATP';
+      const atpW = isRelaxingNow ? 42 : 28;
+      const atpX = Math.min(totalW - atpW - 8, topoX + 39);
+      const botLabel = isRelaxingNow
+        ? (isProk ? 'Destorcendo ↺ (ΔLk=−2)' : 'Destorcendo ↺ (~90% linear)')
+        : (isProk ? 'dsDNA · ΔLk = −2' : 'Nick ssDNA · ΔLk→0');
       const coreCue = isProk
         ? [
             // Clivagem dupla transitória (G-segment) + passagem de segmento T
@@ -1347,7 +1428,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         `<rect x="${(topoX - pillW / 2).toFixed(1)}" y="${(ty - 81).toFixed(1)}" width="${pillW}" height="17" rx="8.5" fill="var(--enz-topo)"/>`,
         `<text x="${topoX.toFixed(1)}" y="${(ty - 69.5).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="700" font-family="var(--font-mono)" fill="#fff">${topLabel}</text>`,
         isProk
-          ? `<rect x="${atpX.toFixed(1)}" y="${(ty - 80).toFixed(1)}" width="28" height="15" rx="7.5" fill="color-mix(in srgb, var(--enz-lig) 18%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.2"/><text x="${(atpX + 14).toFixed(1)}" y="${(ty - 70.0).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">ATP</text>`
+          ? `<rect x="${atpX.toFixed(1)}" y="${(ty - 80).toFixed(1)}" width="${atpW}" height="15" rx="7.5" fill="color-mix(in srgb, var(--enz-lig) 18%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.2"/><text x="${(atpX + atpW * 0.5).toFixed(1)}" y="${(ty - 70.0).toFixed(1)}" text-anchor="middle" font-size="${isRelaxingNow ? '6.2' : '6.8'}" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${atpLabelTxt}</text>`
           : '',
         `<text x="${topoX.toFixed(1)}" y="${(ty + 59).toFixed(1)}" text-anchor="middle" font-size="6.9" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)">${botLabel}</text>`,
         `</g>`
@@ -1470,7 +1551,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     const speed = Number(speedSel?.value || 650);
     const n = repl.dna.length;
     const limits = getStepLimits(n, getOrg().okazakiLen);
-    const dur = Math.min(speed * 0.78, targetPos >= limits.maxPos || targetPos === 1 ? 620 : 500);
+    const dur = Math.min(speed * 0.88, targetPos >= limits.maxPos || targetPos === 1 ? 680 : 620);
     const startT = performance.now();
     const tickAnim = (now) => {
       const raw = Math.min(1, (now - startT) / dur);

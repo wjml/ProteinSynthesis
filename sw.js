@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v53';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v53';
+const CACHE_BETA = 'protein-synthesis-beta-v54';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v54';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [

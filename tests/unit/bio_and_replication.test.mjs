@@ -846,10 +846,39 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v53/);
+  assert.match(swSrc, /protein-synthesis-beta-v54/);
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
   assert.ok(!swSrc.includes('res.ok'));
   assert.match(swSrc, /res\.status === 200/);
+});
+
+test('Gerador aleatório gera comprimento variável (~20 nt) e motor estrutural 1ª–4ª preserva invariante de ligação peptídica', async () => {
+  const bio = await import('../../assets/js/beta/bio.js');
+  const lengths = [];
+  let prev = 0;
+  for (let i = 0; i < 24; i++) {
+    const seq = bio.generateRandomCodingDna(null, { prevLengthNt: prev });
+    assert.ok(seq.length >= 15 && seq.length <= 27 && seq.length % 3 === 0, `tamanho inesperado: ${seq.length}`);
+    if (prev) assert.notEqual(seq.length, prev, 'não deve repetir exatamente o comprimento anterior');
+    prev = seq.length;
+    lengths.push(seq.length);
+  }
+  const meanNt = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+  assert.ok(meanNt >= 16.5 && meanNt <= 23.5, `média fora da faixa esperada (~20 nt): ${meanNt}`);
+  assert.ok(new Set(lengths).size >= 3, 'esperado múltiplos tamanhos distintos');
+
+  const protMod = await import('../../assets/js/beta/protein_structure_engine.js');
+  const ssCollagen = protMod.predictSecondaryStructure(protMod.PROTEIN_STRUCTURE_PRESETS.collagen.seq);
+  assert.ok(ssCollagen.counts.turn + ssCollagen.counts.coil > 0);
+  const ssHbA = protMod.predictSecondaryStructure(protMod.PROTEIN_STRUCTURE_PRESETS.hemoglobin.seq);
+  assert.ok(ssHbA.pctAlpha >= 0 && ssHbA.meanPa > 0);
+
+  const natIns = protMod.analyzeTertiaryForces(protMod.PROTEIN_STRUCTURE_PRESETS.insulin.seq, { tempC: 37, pH: 7.4, hasDtt: false, hasUrea: false });
+  assert.ok(natIns.disulfidePairs.length >= 1 && natIns.ssIntact === true && natIns.foldedPct === 100);
+  const denIns = protMod.analyzeTertiaryForces(protMod.PROTEIN_STRUCTURE_PRESETS.insulin.seq, { tempC: 88, pH: 2.0, hasDtt: true, hasUrea: true });
+  assert.equal(denIns.primaryIntact, true, 'desnaturação não rompe ligações peptídicas da 1ª');
+  assert.equal(denIns.ssIntact, false);
+  assert.ok(denIns.foldedPct < 20);
 });
 
 test('Primitivas compartilhadas dna_glyphs geram geometria chave-fechadura limpa e ancorada (0 NaN, vBase=0)', async () => {
