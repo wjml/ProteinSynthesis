@@ -5308,7 +5308,8 @@ body.dark-theme .wb-export-dropdown {
   max-height: 278px;
 }
 
-.card-kicker.is-preserve-case {
+.card-kicker.is-preserve-case,
+.strand-panel-title.is-preserve-case {
   text-transform: none;
   letter-spacing: 0.02em;
 }

@@ -6,6 +6,18 @@
 import { hydrateIcons } from './icons.js';
 import { CODONS } from './bio.js';
 import {
+  BASE_COLORS,
+  baseInk,
+  buildLocalBasePath,
+  emitLocalRotatedBase
+} from './dna_glyphs.js';
+import {
+  build3dDefs,
+  classSphereFill,
+  catmullRomPath,
+  emit3dSphere
+} from './svg_3d_defs.js';
+import {
   RIBO_MODELS,
   getReleaseFactorFor,
   analyzeWobblePair,
@@ -66,10 +78,6 @@ export function classColorForType(type = '') {
 function chemInkForType(type = '') {
   const found = CLASS_META.find(c => c.match(type));
   return found ? `var(--on-chem-${found.key})` : 'var(--on-accent)';
-}
-
-function riboBaseInk(b = 'A') {
-  return `var(--on-base-${String(b || 'a').toLowerCase()}, #fff)`;
 }
 
 /**
@@ -425,43 +433,18 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   const SITE_P_X = 380;
   const SITE_A_X = 476;
 
-  const RIBO_BASE_COLORS = {
-    A: 'var(--base-a)',
-    U: 'var(--base-u)',
-    C: 'var(--base-c)',
-    G: 'var(--base-g)'
-  };
-
-  const riboKeyBasePath = (cx, yAttach, hLen, sgn, b) => {
-    const hw = 8.0;
-    const rel = Math.min(4.4, hLen * 0.34);
-    const xL = (cx - hw).toFixed(1);
-    const xR = (cx + hw).toFixed(1);
-    const xM = cx.toFixed(1);
-    const y0 = yAttach.toFixed(1);
-    const yTip = (yAttach + sgn * hLen).toFixed(1);
-    const ySh = (yAttach + sgn * Math.max(2.5, hLen - rel)).toFixed(1);
-    if (b === 'C') return `M ${xL} ${y0} H ${xR} V ${ySh} L ${xM} ${yTip} L ${xL} ${ySh} Z`;
-    if (b === 'G') return `M ${xL} ${y0} H ${xR} V ${yTip} L ${xM} ${ySh} L ${xL} ${yTip} Z`;
-    if (b === 'A') {
-      const yQ = (yAttach + sgn * (hLen + rel * 0.62)).toFixed(1);
-      return `M ${xL} ${y0} H ${xR} V ${ySh} Q ${xM} ${yQ} ${xL} ${ySh} Z`;
-    }
-    const yQ = (yAttach + sgn * Math.max(2.0, hLen - rel * 1.65)).toFixed(1);
-    return `M ${xL} ${y0} H ${xR} V ${yTip} Q ${xM} ${yQ} ${xL} ${yTip} Z`;
-  };
-
-  // tRNA com braço aceptor CCA 3' e 3 bases chave-fechadura no loop do anticódon alinhadas 1:1 (-32, 0, +32) ao códon do mRNA!
+  // tRNA com braço aceptor CCA 3' e 3 bases chave-fechadura (dna_glyphs.js) alinhadas ao códon!
   const drawTrnaSvg = (cx, cy, cargo, anti, clr, opts = {}) => {
     const op = opts.opacity ?? 1;
     const scale = opts.scale ?? 1;
     const isStop = Boolean(opts.isStop);
+    const cargoOp = opts.cargoOpacity ?? 1;
     const hit = opts.hit || 'siteA';
     const label = opts.ariaLabel || `tRNA ${cargo}`;
     if (isStop) {
       return [
         `<g class="dogma-svg-hit" data-ribo-hit="${hit}" tabindex="0" role="button" aria-label="${label}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${op.toFixed(2)}">`,
-        `<path d="M -18 -26 L 18 -26 L 26 -4 L 12 34 L -12 34 L -26 -4 Z" fill="color-mix(in srgb, var(--base-u) 20%, var(--surface))" stroke="var(--base-u)" stroke-width="2.2" stroke-linejoin="round"/>`,
+        `<path d="M -18 -26 L 18 -26 L 26 -4 L 12 34 L -12 34 L -26 -4 Z" fill="url(#rb3d-vol-u)" stroke="var(--base-u)" stroke-width="2.2" stroke-linejoin="round" filter="url(#rb3d-shadow)"/>`,
         `<text x="0" y="-8" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${cargo}</text>`,
         `<text x="0" y="8" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">H₂O → PTC</text>`,
         `<text x="0" y="25" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${anti}</text>`,
@@ -471,20 +454,18 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const antiBases = String(anti || '').slice(0, 3).split('');
     const teethHtml = antiBases.map((ab, bi) => {
       const bx = (bi - 1) * RIBO_BASE_PITCH;
-      const bClr = RIBO_BASE_COLORS[ab] || clr;
+      const bClr = BASE_COLORS[ab] || clr;
       return [
-        `<path d="${riboKeyBasePath(bx, 28, 13.5, 1, ab)}" fill="${bClr}"/>`,
-        `<text x="${bx}" y="38.2" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${riboBaseInk(ab)}">${ab}</text>`
+        `<path transform="translate(${bx}, 28)" d="${buildLocalBasePath(13.5, 4.4, 8.0, 1, ab)}" fill="${bClr}" stroke="var(--svg-ink-shadow)" stroke-width="0.6" stroke-linejoin="round"/>`,
+        `<text x="${bx}" y="38.2" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(ab)}">${ab}</text>`
       ].join('');
     }).join('');
     return [
       `<g class="dogma-svg-hit" data-ribo-hit="${hit}" tabindex="0" role="button" aria-label="${label}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${op.toFixed(2)}">`,
-      // Folha de trevo (braço aceptor + alças D e TΨC + alça larga do anticódon 3'→5' livre abaixo da 60S)
-      `<path d="M -7 -24 H 7 V -10 C 20 -13 28 -7 26 2 C 24 10 14 8 8 4 V 15 Q 8 24 38 24 V 28 H -38 V 24 Q -8 24 -8 15 V 4 C -14 8 -24 10 -26 2 C -28 -7 -20 -13 -7 -10 Z" fill="color-mix(in srgb, ${clr} 20%, var(--surface))" stroke="${clr}" stroke-width="2" stroke-linejoin="round"/>`,
+      `<path d="M -7 -24 H 7 V -10 C 20 -13 28 -7 26 2 C 24 10 14 8 8 4 V 15 Q 8 24 38 24 V 28 H -38 V 24 Q -8 24 -8 15 V 4 C -14 8 -24 10 -26 2 C -28 -7 -20 -13 -7 -10 Z" fill="color-mix(in srgb, ${clr} 20%, var(--surface))" stroke="${clr}" stroke-width="2" stroke-linejoin="round" filter="url(#rb3d-shadow)"/>`,
       `<text x="0" y="22" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">3'—5'</text>`,
       teethHtml,
-      cargo ? `<rect x="-20" y="-42" width="40" height="15" rx="7.5" fill="${clr}" stroke="var(--surface)" stroke-width="1.3"/>` : '',
-      cargo ? `<text x="0" y="-32" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="${chemInkForType(hit === 'factor' ? '' : clr) === 'var(--on-accent)' ? 'var(--on-chem-polar)' : '#fff'}">${cargo}</text>` : '',
+      cargo && cargoOp > 0.05 ? `<g opacity="${cargoOp.toFixed(2)}"><rect x="-20" y="-42" width="40" height="15" rx="7.5" fill="${clr}" stroke="var(--surface)" stroke-width="1.3"/><text x="0" y="-32" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="${opts.cargoInk || 'var(--on-accent)'}">${cargo}</text></g>` : '',
       `</g>`
     ].join('');
   };
@@ -496,13 +477,20 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     if (!riboLayers || !svgEl.querySelector('#ribo-layer-mrna')) {
       svgEl.innerHTML = [
         '<defs>',
+        build3dDefs('rb3d'),
         '  <linearGradient id="riboLargeGrad" x1="0" y1="0" x2="0" y2="1">',
-        '    <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 18%, var(--surface))"/>',
-        '    <stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 7%, var(--surface-alt))"/>',
+        '    <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 24%, var(--surface))"/>',
+        '    <stop offset="55%" stop-color="color-mix(in srgb, var(--accent) 13%, var(--surface))"/>',
+        '    <stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 6%, var(--surface-alt))"/>',
         '  </linearGradient>',
         '  <linearGradient id="riboSmallGrad" x1="0" y1="0" x2="0" y2="1">',
-        '    <stop offset="0%" stop-color="color-mix(in srgb, var(--strand-lead) 14%, var(--surface))"/>',
+        '    <stop offset="0%" stop-color="color-mix(in srgb, var(--strand-lead) 18%, var(--surface))"/>',
         '    <stop offset="100%" stop-color="color-mix(in srgb, var(--strand-lead) 6%, var(--surface-alt))"/>',
+        '  </linearGradient>',
+        '  <linearGradient id="riboTunnelGrad" x1="0" y1="0" x2="1" y2="0">',
+        '    <stop offset="0%" stop-color="color-mix(in srgb, var(--fg) 10%, var(--bg))"/>',
+        '    <stop offset="50%" stop-color="var(--bg)"/>',
+        '    <stop offset="100%" stop-color="color-mix(in srgb, var(--fg) 10%, var(--bg))"/>',
         '  </linearGradient>',
         '  <clipPath id="ribo-mrna-clip">',
         '    <rect x="136" y="0" width="576" height="350"/>',
@@ -594,13 +582,13 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     largeParts.push(`<g transform="translate(0,${yTop.toFixed(1)})" opacity="${done ? '0.68' : op60Init.toFixed(2)}">`);
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="largeSub" tabindex="0" role="button" aria-label="Subunidade Maior ${m.largeSub}">`,
-      `<path d="M 196 168 C 186 78, 248 44, 356 44 L 360 76 L 400 76 L 404 44 C 520 44, 574 78, 564 168 Z" fill="url(#riboLargeGrad)" stroke="var(--accent)" stroke-width="2.2"/>`,
+      `<path d="M 196 168 C 186 78, 248 44, 356 44 L 360 76 L 400 76 L 404 44 C 520 44, 574 78, 564 168 Z" fill="url(#riboLargeGrad)" stroke="var(--accent)" stroke-width="2.2" filter="url(#rb3d-shadow)"/>`,
       `<text x="254" y="74" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${m.largeSub}</text>`,
       `</g>`
     );
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="tunnel" tabindex="0" role="button" aria-label="Túnel de saída polipeptídica">`,
-      `<rect x="358" y="38" width="44" height="40" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-dasharray="3 2" stroke-width="1.4"/>`,
+      `<rect x="358" y="38" width="44" height="40" rx="8" fill="url(#riboTunnelGrad)" stroke="var(--border)" stroke-dasharray="3 2" stroke-width="1.4"/>`,
       `<text x="352" y="56" text-anchor="end" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Túnel</text>`,
       `</g>`
     );
@@ -611,7 +599,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     ].forEach((pk) => {
       largeParts.push(
         `<g class="dogma-svg-hit" data-ribo-hit="${pk.id}" tabindex="0" role="button" aria-label="Sítio ${pk.label}">`,
-        `<rect x="${pk.x - 45}" y="80" width="90" height="86" rx="12" fill="var(--surface)" stroke="${pk.clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.92"/>`,
+        `<rect x="${pk.x - 45}" y="80" width="90" height="86" rx="12" fill="color-mix(in srgb, ${pk.clr} 8%, var(--surface))" stroke="${pk.clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.94"/>`,
         `<text x="${pk.id === 'siteP' ? pk.x - 36 : pk.x}" y="92" text-anchor="${pk.id === 'siteP' ? 'start' : 'middle'}" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${pk.clr}">Sítio ${pk.label}</text>`,
         `</g>`
       );
@@ -694,18 +682,23 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     }
 
     if (nodes.length > 0) {
-      for (let i = 0; i < nodes.length - 1; i++) {
-        const bondOp = Math.min(nodes[i].op, nodes[i + 1].op) * 0.78;
-        chainLines.push(`<line x1="${nodes[i].x.toFixed(1)}" y1="${nodes[i].y.toFixed(1)}" x2="${nodes[i + 1].x.toFixed(1)}" y2="${nodes[i + 1].y.toFixed(1)}" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round" opacity="${bondOp.toFixed(2)}"/>`);
+      if (nodes.length > 1) {
+        chainLines.push(`<path d="${catmullRomPath(nodes, 0.5)}" fill="none" stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round" opacity="0.78"/>`);
       }
       nodes.forEach(({ x, y, aa, op }) => {
-        const clr = classColorForType(aa.type);
-        chainBeads.push(
-          `<g opacity="${op.toFixed(2)}">`,
-          `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10.0" fill="${clr}" stroke="var(--surface)" stroke-width="1.7"/>`,
-          `<text x="${x.toFixed(1)}" y="${(y + 2.7).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="${chemInkForType(aa.type)}">${aa.abbr}</text>`,
-          `</g>`
-        );
+        emit3dSphere(chainBeads, {
+          cx: x,
+          cy: y,
+          r: 10.0,
+          fill: classSphereFill(aa.type, 'rb3d'),
+          stroke: 'var(--surface)',
+          strokeWidth: 1.6,
+          label: aa.abbr,
+          ink: chemInkForType(aa.type),
+          fontSize: 6.2,
+          opacity: op,
+          shadowFilter: 'url(#rb3d-shadow)'
+        });
       });
       const nTip = nodes[nodes.length - 1];
       const nBadgeText = hiddenNCount > 0 ? `N (+${hiddenNCount} aa)` : 'N-term';
@@ -760,7 +753,11 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
           const initDockT = smoothstep(0.28, 0.72, subPhase);
           const initInX = SITE_P_X + dx40S;
           const initInY = trnaBaseY - (1 - initDockT) * 20;
-          trnaParts.push(drawTrnaSvg(initInX, initInY, initTag, anticodonFor(activeSt.codon), initClr, { hit: 'siteP', ariaLabel: `${m.initTrna} no Sítio P` }));
+          trnaParts.push(drawTrnaSvg(initInX, initInY, initTag, anticodonFor(activeSt.codon), initClr, {
+            cargoInk: chemInkForType(activeSt.aa.type),
+            hit: 'siteP',
+            ariaLabel: `${m.initTrna} no Sítio P`
+          }));
           if (initScanT < 0.92) {
             trnaParts.push(`<rect x="${(initInX - 46).toFixed(1)}" y="74" width="92" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="${initInX.toFixed(1)}" y="84.5" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Varredura 5'→3' ▶</text>`);
           }
@@ -798,14 +795,21 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
           const aX = SITE_A_X + (1 - decodeT) * 44 + slideShiftX;
           const aY = trnaBaseY - (1 - decodeT) * 24;
           const aClr = isStop ? 'var(--base-u)' : classColorForType(activeSt.aa.type);
-          const showCargoA = isStop || ptcT < 0.55;
+          // Fade suave na transferência de cargo ao PTC (sem pop abrupto)
+          const cargoFade = isStop ? 1 : (ptcT <= 0.35 ? 1 : Math.max(0, 1 - smoothstep(0.35, 0.62, ptcT)));
           trnaParts.push(drawTrnaSvg(
             aX,
             aY,
-            showCargoA ? (isStop ? rfShort : activeSt.aa.abbr) : '',
+            isStop ? rfShort : activeSt.aa.abbr,
             isStop ? 'STOP' : anticodonFor(activeSt.codon),
             aClr,
-            { isStop, hit: isStop ? 'factor' : 'siteA', ariaLabel: isStop ? `Fator de liberação ${rfShort}` : `Aminoacil-tRNA ${activeSt.aa.abbr} no Sítio A` }
+            {
+              isStop,
+              cargoOpacity: cargoFade,
+              cargoInk: isStop ? 'var(--on-base-u)' : chemInkForType(activeSt.aa.type),
+              hit: isStop ? 'factor' : 'siteA',
+              ariaLabel: isStop ? `Fator de liberação ${rfShort}` : `Aminoacil-tRNA ${activeSt.aa.abbr} no Sítio A`
+            }
           ));
           if (!isStop && decodeT > 0.65) {
             const hbOp = easeTransloc < 0.35
@@ -873,10 +877,23 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         const b = st.codon[bi];
         const bx = sx + (bi - 1) * RIBO_BASE_PITCH;
         const by = yMrnaAt(bx);
-        const bClr = RIBO_BASE_COLORS[b] || 'var(--accent)';
-        mrnaParts.push(`<circle cx="${(bx - RIBO_BASE_PITCH * 0.5).toFixed(1)}" cy="${yMrnaAt(bx - RIBO_BASE_PITCH * 0.5).toFixed(1)}" r="2.2" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.2"/>`);
-        mrnaParts.push(`<path d="${riboKeyBasePath(bx, by - 2.2, 16.5, -1, b)}" fill="${bClr}"/>`);
-        mrnaParts.push(`<text x="${bx.toFixed(1)}" y="${(by - 7.8).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="${riboBaseInk(b)}">${b}</text>`);
+        const dyM = yMrnaAt(bx + 3) - yMrnaAt(bx - 3);
+        const angDeg = (Math.atan2(dyM, 6) * 180) / Math.PI;
+        mrnaParts.push(`<circle cx="${(bx - RIBO_BASE_PITCH * 0.5).toFixed(1)}" cy="${yMrnaAt(bx - RIBO_BASE_PITCH * 0.5).toFixed(1)}" r="2.3" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.2"/>`);
+        emitLocalRotatedBase(mrnaParts, {
+          x: bx,
+          yAttach: by - 2.0,
+          angleDeg: angDeg,
+          hLen: 16.5,
+          relief: 4.4,
+          hw: 8.0,
+          sgn: -1,
+          base: b,
+          col: BASE_COLORS[b] || 'var(--accent)',
+          opacity: 0.98,
+          fontSize: 7.4,
+          maxAngle: 24
+        });
       }
     }
     if (translocT > 0.05) {
@@ -891,7 +908,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const smallY = 232 + yOff + (done ? 18 : 0);
     const smallParts = [
       `<g class="dogma-svg-hit" data-ribo-hit="smallSub" tabindex="0" role="button" aria-label="Subunidade Menor ${m.smallSub}" opacity="${done ? '0.68' : '1'}" transform="translate(${dx40S.toFixed(1)},0) rotate(${ratchetDeg.toFixed(2)} 380 ${smallY + 20})">`,
-      `<path d="M 210 ${smallY} H 550 C 550 ${smallY + 40}, 490 ${smallY + 46}, 380 ${smallY + 46} C 270 ${smallY + 46}, 210 ${smallY + 40}, 210 ${smallY} Z" fill="url(#riboSmallGrad)" stroke="var(--strand-lead)" stroke-width="2"/>`,
+      `<path d="M 210 ${smallY} H 550 C 550 ${smallY + 40}, 490 ${smallY + 46}, 380 ${smallY + 46} C 270 ${smallY + 46}, 210 ${smallY + 40}, 210 ${smallY} Z" fill="url(#riboSmallGrad)" stroke="var(--strand-lead)" stroke-width="2" filter="url(#rb3d-shadow)"/>`,
       `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${m.smallSub} · Centro Decodificador · Leitura 5' → 3' ▶</text>`,
       `</g>`
     ];
@@ -1148,52 +1165,12 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
     const fromSub = resumingFromSiteA ? 0.64 : 0;
     const toSub = manualSiteAPause ? 0.64 : 1.0;
+    const animDur = manualSiteAPause
+      ? 320
+      : Math.max(220, autoContinue ? speed * 0.78 : (resumingFromSiteA ? 300 : 500));
+    ribo.animTarget = manualSiteAPause ? 'siteA' : 'cycle';
 
-    if (manualSiteAPause) {
-      ribo.animTarget = 'siteA';
-      const dur = 320;
-      if (reduceMotion) {
-        renderRibosomeSvg(stepIndex, 0.64);
-      } else {
-        const startT = performance.now();
-        const tickSiteA = (now) => {
-          const frac = Math.min(1, (now - startT) / dur);
-          renderRibosomeSvg(stepIndex, fromSub + (toSub - fromSub) * frac);
-          if (frac < 1) ribo.raf = requestAnimationFrame(tickSiteA);
-          else ribo.raf = 0;
-        };
-        ribo.raf = requestAnimationFrame(tickSiteA);
-      }
-      addTimer(() => {
-        ribo.subState = 'siteA';
-        ribo.animTarget = '';
-        ribo.animStepIdx = -1;
-        if (backBtn) backBtn.disabled = false;
-        if (scrubberLabel) scrubberLabel.textContent = `Passo ${stepIndex} / ${ribo.steps.length} · Sítio A (PTC)`;
-        renderRibosomeSvg(stepIndex, 0.64);
-      }, dur + 10);
-      return;
-    }
-    ribo.animTarget = 'cycle';
-
-    const phaseDelay = autoContinue ? speed * 0.45 : (resumingFromSiteA ? 140 : 260);
-    const leaveDelay = autoContinue ? speed * 0.78 : (resumingFromSiteA ? 300 : 500);
-
-    if (reduceMotion) {
-      renderRibosomeSvg(stepIndex, 0.82);
-    } else {
-      const startT = performance.now();
-      const animDur = Math.max(220, leaveDelay);
-      const tickRibo = (now) => {
-        const frac = Math.min(1, (now - startT) / animDur);
-        renderRibosomeSvg(stepIndex, fromSub + (toSub - fromSub) * frac);
-        if (frac < 1) ribo.raf = requestAnimationFrame(tickRibo);
-        else ribo.raf = 0;
-      };
-      ribo.raf = requestAnimationFrame(tickRibo);
-    }
-
-    addTimer(() => {
+    const commitMidStep = () => {
       pills[stepIndex]?.classList.add('is-done');
       if (st.kind !== 'stop' && chainHost) {
         const chip = document.createElement('span');
@@ -1209,12 +1186,13 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       } else if (st.kind === 'stop') {
         if (siteP) siteP.textContent = 'P · Peptídeo liberado';
       }
-    }, phaseDelay);
+    };
 
-    addTimer(() => {
+    const finishCycleStep = () => {
       ribo.idx = stepIndex + 1;
       ribo.subState = 'idle';
       ribo.animStepIdx = -1;
+      ribo.animTarget = '';
       if (backBtn) backBtn.disabled = ribo.idx <= 0;
       syncScrubberAndHud(ribo.idx);
       if (ribo.idx >= ribo.steps.length) renderRibosomeSvg(ribo.idx, 1, { idle: true });
@@ -1230,7 +1208,53 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       } else if (ribo.idx >= ribo.steps.length && statusEl) {
         statusEl.textContent = 'Tradução concluída — cadeia polipeptídica liberada!';
       }
-    }, leaveDelay);
+    };
+
+    if (reduceMotion) {
+      if (manualSiteAPause) {
+        ribo.subState = 'siteA';
+        ribo.animTarget = '';
+        ribo.animStepIdx = -1;
+        if (backBtn) backBtn.disabled = false;
+        if (scrubberLabel) scrubberLabel.textContent = `Passo ${stepIndex} / ${ribo.steps.length} · Sítio A (PTC)`;
+        renderRibosomeSvg(stepIndex, 0.64);
+      } else {
+        renderRibosomeSvg(stepIndex, 0.82);
+        commitMidStep();
+        finishCycleStep();
+      }
+      return;
+    }
+
+    // Máquina de estados unificada dentro de um único loop rAF (elimina dessincronia rAF x setTimeout!)
+    let committedMid = false;
+    const startT = performance.now();
+    const tickUnified = (now) => {
+      const frac = Math.min(1, (now - startT) / animDur);
+      const subPhase = fromSub + (toSub - fromSub) * frac;
+      renderRibosomeSvg(stepIndex, subPhase);
+      if (!manualSiteAPause && !committedMid && subPhase >= 0.54) {
+        committedMid = true;
+        commitMidStep();
+      }
+      if (frac < 1) {
+        ribo.raf = requestAnimationFrame(tickUnified);
+        return;
+      }
+      ribo.raf = 0;
+      if (manualSiteAPause) {
+        ribo.subState = 'siteA';
+        ribo.animTarget = '';
+        ribo.animStepIdx = -1;
+        if (backBtn) backBtn.disabled = false;
+        if (scrubberLabel) scrubberLabel.textContent = `Passo ${stepIndex} / ${ribo.steps.length} · Sítio A (PTC)`;
+        renderRibosomeSvg(stepIndex, 0.64);
+      } else {
+        if (!committedMid) commitMidStep();
+        finishCycleStep();
+      }
+    };
+    ribo.raf = requestAnimationFrame(tickUnified);
   };
 
   const openCheckpoint = () => {
@@ -1372,7 +1396,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
   const stepBtnClick = () => {
     // Se estiver animando para o Sítio A, consolida no Sítio A sem pular a sub-etapa inspecionável!
-    if (ribo.timers.size > 0 && ribo.animStepIdx >= 0) {
+    if ((ribo.raf || ribo.timers.size > 0) && ribo.animStepIdx >= 0) {
       if (ribo.animTarget === 'siteA') {
         const idx = ribo.animStepIdx;
         clearTimers();

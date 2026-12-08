@@ -1,0 +1,159 @@
+/**
+ * assets/js/beta/svg_3d_defs.js
+ * Primitivas visuais compartilhadas de estética "3D Esquematizada" (BioRender / Nature em SVG puro),
+ * sem dependência de DOM para compatibilidade total em navegador e testes unitários Node.
+ */
+
+const SPHERE_PALETTE = [
+  { key: 'apolar', cssVar: 'var(--base-t)' },
+  { key: 'polar', cssVar: 'var(--chem-polar)' },
+  { key: 'acid', cssVar: 'var(--base-g)' },
+  { key: 'basic', cssVar: 'var(--base-a)' },
+  { key: 'accent', cssVar: 'var(--accent)' },
+  { key: 'danger', cssVar: 'var(--danger)' },
+  { key: 'gold', cssVar: 'var(--supercoil)' },
+  { key: 'topo', cssVar: 'var(--enz-topo)' },
+  { key: 'u', cssVar: 'var(--base-u)' }
+];
+
+const VOL_PALETTE = [
+  { key: 'accent', cssVar: 'var(--accent)' },
+  { key: 'lead', cssVar: 'var(--strand-lead)' },
+  { key: 'danger', cssVar: 'var(--danger)' },
+  { key: 'topo', cssVar: 'var(--enz-topo)' },
+  { key: 'u', cssVar: 'var(--base-u)' }
+];
+
+/**
+ * Gera markup interno para <defs> SVG com escopo por prefixo (evita colisão entre SVGs na página).
+ */
+export function build3dDefs(prefix = 's3d') {
+  const p = String(prefix || 's3d').replace(/[^a-zA-Z0-9_-]/g, '');
+  const parts = [];
+
+  // Gradientes radiais esféricos com foco especular superior-esquerdo (32%, 28%)
+  SPHERE_PALETTE.forEach(({ key, cssVar }) => {
+    parts.push(
+      `<radialGradient id="${p}-bead-${key}" cx="32%" cy="28%" r="72%" fx="30%" fy="26%">`,
+      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 42%, #ffffff)"/>`,
+      `  <stop offset="52%" stop-color="${cssVar}"/>`,
+      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 74%, #090d16)"/>`,
+      `</radialGradient>`
+    );
+  });
+
+  // Gradientes volumétricos lineares para subunidades ribossomais, enzimas e cápsulas proteicas
+  VOL_PALETTE.forEach(({ key, cssVar }) => {
+    parts.push(
+      `<linearGradient id="${p}-vol-${key}" x1="0%" y1="0%" x2="0%" y2="100%">`,
+      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 26%, var(--surface))"/>`,
+      `  <stop offset="55%" stop-color="color-mix(in srgb, ${cssVar} 14%, var(--surface))"/>`,
+      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 9%, var(--surface-alt))"/>`,
+      `</linearGradient>`
+    );
+  });
+
+  // Glóbulo translúcido e núcleo hidrofóbico âmbar quente
+  parts.push(
+    `<radialGradient id="${p}-vol-globule" cx="38%" cy="32%" r="68%">`,
+    `  <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 18%, var(--surface))"/>`,
+    `  <stop offset="68%" stop-color="color-mix(in srgb, var(--accent) 10%, var(--surface))"/>`,
+    `  <stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 22%, var(--surface-alt))"/>`,
+    `</radialGradient>`,
+    `<radialGradient id="${p}-vol-core" cx="42%" cy="36%" r="64%">`,
+    `  <stop offset="0%" stop-color="color-mix(in srgb, var(--base-t) 34%, var(--surface))"/>`,
+    `  <stop offset="100%" stop-color="color-mix(in srgb, var(--base-t) 16%, var(--surface))"/>`,
+    `</radialGradient>`,
+    `<filter id="${p}-shadow" x="-18%" y="-18%" width="140%" height="145%">`,
+    `  <feDropShadow dx="0" dy="2.2" stdDeviation="2.4" flood-color="#0f172a" flood-opacity="0.22"/>`,
+    `</filter>`
+  );
+
+  return parts.join('');
+}
+
+export function wrap3dDefs(prefix = 's3d', extraDefs = '') {
+  return `<defs>${build3dDefs(prefix)}${extraDefs}</defs>`;
+}
+
+/**
+ * Mapeia a classe química do aminoácido para o gradiente esférico correspondente.
+ */
+export function classSphereFill(type = '', prefix = 's3d') {
+  const p = String(prefix || 's3d').replace(/[^a-zA-Z0-9_-]/g, '');
+  if (type.includes('Apolar')) return `url(#${p}-bead-apolar)`;
+  if (type.includes('Polar')) return `url(#${p}-bead-polar)`;
+  if (type.includes('Ácido')) return `url(#${p}-bead-acid)`;
+  if (type.includes('Básico')) return `url(#${p}-bead-basic)`;
+  return `url(#${p}-bead-accent)`;
+}
+
+/**
+ * Gera caminho SVG cúbico suave (Catmull-Rom → Bézier cúbica) conectando pontos [{x, y}].
+ */
+export function catmullRomPath(pts = [], tension = 0.5) {
+  if (!Array.isArray(pts) || pts.length === 0) return '';
+  const valid = pts.filter(pt => pt && Number.isFinite(pt.x) && Number.isFinite(pt.y));
+  if (valid.length === 0) return '';
+  if (valid.length === 1) return `M ${valid[0].x.toFixed(1)} ${valid[0].y.toFixed(1)}`;
+  if (valid.length === 2) {
+    return `M ${valid[0].x.toFixed(1)} ${valid[0].y.toFixed(1)} L ${valid[1].x.toFixed(1)} ${valid[1].y.toFixed(1)}`;
+  }
+
+  const k = Math.max(0.1, Math.min(1, Number(tension) || 0.5)) / 3;
+  const segs = [`M ${valid[0].x.toFixed(1)} ${valid[0].y.toFixed(1)}`];
+  for (let i = 0; i < valid.length - 1; i++) {
+    const p0 = valid[Math.max(0, i - 1)];
+    const p1 = valid[i];
+    const p2 = valid[i + 1];
+    const p3 = valid[Math.min(valid.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) * k;
+    const cp1y = p1.y + (p2.y - p0.y) * k;
+    const cp2x = p2.x - (p3.x - p1.x) * k;
+    const cp2y = p2.y - (p3.y - p1.y) * k;
+    segs.push(`C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`);
+  }
+  return segs.join(' ');
+}
+
+/**
+ * Emite uma esfera 3D sombreada com brilho especular sutil, borda nítida e rótulo contrastado.
+ */
+export function emit3dSphere(targetArr, {
+  cx,
+  cy,
+  r = 10,
+  fill,
+  stroke = 'var(--surface)',
+  strokeWidth = 1.5,
+  label = '',
+  ink = '#fff',
+  fontSize = 7.8,
+  opacity = 1,
+  isMut = false,
+  shadowFilter = ''
+}) {
+  if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(r) || r <= 0.4) return;
+  const xStr = cx.toFixed(1);
+  const yStr = cy.toFixed(1);
+  const rStr = r.toFixed(1);
+  const opStr = Math.max(0, Math.min(1, Number(opacity) || 0)).toFixed(2);
+  const filterAttr = shadowFilter ? ` filter="${shadowFilter}"` : '';
+
+  if (opacity < 0.99) targetArr.push(`<g opacity="${opStr}">`);
+  if (isMut) {
+    targetArr.push(
+      `<circle cx="${xStr}" cy="${yStr}" r="${(r + 3.4).toFixed(1)}" fill="none" stroke="var(--danger)" stroke-width="1.8" stroke-dasharray="3 2"/>`
+    );
+  }
+  targetArr.push(
+    `<circle cx="${xStr}" cy="${yStr}" r="${rStr}" fill="${fill}" stroke="${isMut ? 'var(--danger)' : stroke}" stroke-width="${isMut ? Math.max(2, strokeWidth).toFixed(1) : strokeWidth}"${filterAttr}/>`,
+    `<circle cx="${(cx - r * 0.30).toFixed(1)}" cy="${(cy - r * 0.32).toFixed(1)}" r="${Math.max(1.4, r * 0.24).toFixed(1)}" fill="#ffffff" opacity="0.34" pointer-events="none"/>`
+  );
+  if (label) {
+    targetArr.push(
+      `<text x="${xStr}" y="${(cy + fontSize * 0.35).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="${ink}">${label}</text>`
+    );
+  }
+  if (opacity < 0.99) targetArr.push(`</g>`);
+}

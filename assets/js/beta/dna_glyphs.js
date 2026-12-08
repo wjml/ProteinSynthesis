@@ -166,3 +166,71 @@ export function emitHBondDots(targetArr, {
     );
   }
 }
+
+/**
+ * Emite fita B-DNA 3D em 4 bandas de profundidade com halo de cruzamento e brilho especular.
+ */
+export function emitHelixRibbon(pts, isTop, color, backArr, haloArr, frontArr, opts = {}) {
+  if (!Array.isArray(pts) || pts.length < 2) return;
+  const widths = opts.widths || [3.8, 4.4, 5.2, 5.8];
+  const opacities = opts.opacities || [0.52, 0.74, 0.94, 1.0];
+  const flatKey = opts.flatKey || 'bubEnv';
+  const flatThresh = opts.flatThresh ?? 0.45;
+  const haloColor = opts.haloColor || 'var(--bg)';
+
+  let runKey = null;
+  let runFront = true;
+  let runFlat = false;
+  let runBand = 2;
+  let runPts = [];
+
+  const flush = () => {
+    if (runPts.length < 2) return;
+    const d = `M ${runPts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')}`;
+    const w = widths[runBand];
+    const op = opacities[runBand];
+    const strokePath = `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+    if (runFront) {
+      if (!runFlat) {
+        haloArr.push(`<path d="${d}" fill="none" stroke="${haloColor}" stroke-width="${(w + 3.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+      }
+      frontArr.push(strokePath);
+      if (runBand === 3 && !runFlat) {
+        frontArr.push(`<path d="${d}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+      }
+    } else {
+      backArr.push(`<path d="${d}" fill="none" stroke="var(--svg-ink-shadow)" stroke-width="${(w + 1.1).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`);
+      backArr.push(strokePath);
+    }
+    runPts = [];
+  };
+
+  for (let k = 0; k < pts.length - 1; k++) {
+    const a = pts[k];
+    const b = pts[k + 1];
+    const y1 = isTop ? a.yTop : a.yBot;
+    const y2 = isTop ? b.yTop : b.yBot;
+    const isFlat = (a[flatKey] || 0) > flatThresh && (b[flatKey] || 0) > flatThresh;
+    const dMid = isTop ? (a.dTop + b.dTop) * 0.5 : (a.dBot + b.dBot) * 0.5;
+    const isFront = isFlat || dMid >= 0;
+    const band = isFlat ? 2 : (dMid < -0.45 ? 0 : (dMid < 0 ? 1 : (dMid < 0.48 ? 2 : 3)));
+    const key = `${isFront ? 1 : 0}|${isFlat ? 1 : 0}|${band}`;
+    if (!runPts.length) {
+      runKey = key;
+      runFront = isFront;
+      runFlat = isFlat;
+      runBand = band;
+      runPts = [[a.x, y1], [b.x, y2]];
+    } else if (key === runKey) {
+      runPts.push([b.x, y2]);
+    } else {
+      flush();
+      runKey = key;
+      runFront = isFront;
+      runFlat = isFlat;
+      runBand = band;
+      runPts = [[a.x, y1], [b.x, y2]];
+    }
+  }
+  flush();
+}

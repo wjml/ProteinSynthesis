@@ -23,8 +23,15 @@ import {
   buildLocalBasePath,
   emitContouredBase,
   emitLocalRotatedBase,
-  emitHBondDots
+  emitHBondDots,
+  emitHelixRibbon
 } from '../../assets/js/beta/dna_glyphs.js';
+import {
+  build3dDefs,
+  classSphereFill,
+  catmullRomPath,
+  emit3dSphere
+} from '../../assets/js/beta/svg_3d_defs.js';
 
 test('parseFasta e analyzeLocal removem cabeçalho >FASTA e mantêm paridade offline/online', () => {
   const raw = '>HBB_ATGC_HEADER\nTACCACGTGGACTGAGGACTCCTC';
@@ -846,8 +853,9 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v55/);
+  assert.match(swSrc, /protein-synthesis-beta-v56/);
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
+  assert.ok(swSrc.includes('./assets/js/beta/svg_3d_defs.js'));
   assert.ok(!swSrc.includes('res.ok'));
   assert.match(swSrc, /res\.status === 200/);
 });
@@ -920,4 +928,32 @@ test('Primitivas compartilhadas dna_glyphs geram geometria chave-fechadura limpa
   const qHet = computeSangerPhred(19, { isMixed: true, isDiff: true, isIndelShift: false });
   const qIndel = computeSangerPhred(15, { isMixed: true, isDiff: true, isIndelShift: true });
   assert.ok(qClean >= 38 && qHet < 20 && qIndel < 20);
+});
+
+test('Biblioteca 3D svg_3d_defs e emitHelixRibbon geram gradientes, Catmull-Rom e fitas B-DNA sem NaN', () => {
+  const defs = build3dDefs('ut3d');
+  assert.ok(defs.includes('ut3d-bead-apolar') && defs.includes('ut3d-bead-topo') && defs.includes('ut3d-vol-globule') && defs.includes('ut3d-shadow'));
+  assert.equal(classSphereFill('Apolar', 'ut3d'), 'url(#ut3d-bead-apolar)');
+  assert.equal(classSphereFill('Polar Neutro', 'ut3d'), 'url(#ut3d-bead-polar)');
+  assert.equal(classSphereFill('Ácido (-)', 'ut3d'), 'url(#ut3d-bead-acid)');
+  assert.equal(classSphereFill('Básico (+)', 'ut3d'), 'url(#ut3d-bead-basic)');
+
+  const curve = catmullRomPath([{ x: 10, y: 20 }, { x: 40, y: 10 }, { x: 70, y: 30 }, { x: 100, y: 15 }]);
+  assert.ok(curve.startsWith('M 10.0 20.0 C ') && !/NaN|Infinity|undefined/.test(curve));
+
+  const spheres = [];
+  emit3dSphere(spheres, { cx: 50, cy: 60, r: 10, fill: 'url(#ut3d-bead-apolar)', label: 'V', ink: 'var(--on-chem-apolar)', isMut: true });
+  assert.ok(spheres.join('').includes('V') && !/NaN|Infinity|undefined/.test(spheres.join('')));
+
+  const pts = [
+    { x: 0, yTop: 90, yBot: 110, dTop: -0.6, dBot: 0.6, bubEnv: 0 },
+    { x: 10, yTop: 95, yBot: 105, dTop: 0.3, dBot: -0.3, bubEnv: 0 },
+    { x: 20, yTop: 102, yBot: 98, dTop: 0.8, dBot: -0.8, bubEnv: 0 }
+  ];
+  const back = [];
+  const halo = [];
+  const front = [];
+  emitHelixRibbon(pts, true, 'var(--tpl-top)', back, halo, front);
+  assert.ok(back.length > 0 && front.length > 0 && halo.length > 0);
+  assert.ok(!/NaN|Infinity|undefined/.test([...back, ...halo, ...front].join('')));
 });

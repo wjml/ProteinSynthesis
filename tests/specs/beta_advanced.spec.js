@@ -436,36 +436,55 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     }
     expect(new Set(ntLens).size).toBeGreaterThanOrEqual(2);
 
-    // 2. Estrutura das Proteínas (1ª, 2ª, 3ª, Desnaturação com 1ª intacta e 4ª HbA/HbS)
+    // 2. Estrutura das Proteínas (1ª, 2ª, 3ª, Desnaturação com 1ª intacta e 4ª HbA/HbS + Colágeno 3D)
     await page.locator('#wb-protein-struct-btn').click();
     await expect(page.locator('#protein-structure-dialog')).toBeVisible();
     await expect(page.locator('#prot-struct-svg')).toBeVisible();
+    await expect(page.locator('#prot-struct-svg')).toContainText('Cα₁');
+    expect(await page.locator('#prot-struct-svg').innerHTML()).toContain('ps3d-bead-');
     await page.locator('#protein-structure-dialog [data-prot-level="2"]').click();
     await expect(page.locator('#prot-status')).toContainText('2ª');
     await page.locator('#protein-structure-dialog [data-prot-level="3"]').click();
     await page.locator('#prot-urea-toggle').check();
     await expect(page.locator('#prot-status')).toContainText('INTACTA');
     await page.locator('#protein-structure-dialog [data-prot-level="4"]').click();
+    await page.locator('#prot-preset-select').selectOption('collagen');
+    expect(await page.locator('#prot-struct-svg line').count()).toBeGreaterThanOrEqual(180);
     await page.locator('#prot-preset-select').selectOption('hemoglobin');
     await page.locator('#prot-hbs-btn').click();
     const protSvgHtml = await page.locator('#prot-struct-svg').innerHTML();
     expect(protSvgHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
     expect(protSvgHtml).toContain('β₂');
     expect(protSvgHtml).toContain('p.Glu7Val');
+    expect(protSvgHtml).toContain('Hemácia em foice');
     await page.locator('#prot-close-btn').click();
 
-    // 3. Dogma Central integrado + Deep-link ?lab=dogma (cadeia N→C correta com N-term)
+    // 3. Dogma Central integrado + Câmera Virtual + Deep-link ?lab=dogma (cadeia N→C correta com N-term)
     await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
     await expect(page.locator('#dogma-unified-svg')).toBeVisible();
     await expect(page.locator('#wb-ins-dogma-wrap')).toBeVisible();
+    expect(await page.locator('#dogma-unified-svg').getAttribute('viewBox')).toMatch(/^0\.0\s+0\.0\s+1040\.0\s+430\.0$/);
     await page.locator('#dogma-phase-pills [data-dogma-phase="3"]').click();
     await expect(page.locator('#dogma-unified-svg')).toContainText('N-term');
+    await page.locator('#dogma-cam-toggle').click();
+    await expect(page.locator('#dogma-cam-toggle')).toContainText('Foco Auto');
+    await expect.poll(async () => await page.locator('#dogma-unified-svg').getAttribute('viewBox')).toMatch(/560\.0\s+232\.0$/);
+    await page.locator('#dogma-cam-toggle').click();
+    await expect.poll(async () => await page.locator('#dogma-unified-svg').getAttribute('viewBox')).toMatch(/1040\.0\s+430\.0$/);
     await page.locator('#dogma-org-prok').click();
     await expect(page.locator('#dogma-unified-svg')).toContainText('70S');
     await page.locator('#dogma-rt-toggle').check();
     await expect(page.locator('#dogma-unified-svg')).toContainText('Transcrição Reversa');
     const dogmaSvgHtml = await page.locator('#dogma-unified-svg').innerHTML();
     expect(dogmaSvgHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+
+    // 4. Ribossomo 3D (rb3d defs + 0 NaN)
+    await page.locator('#dogma-open-ribo').click();
+    await expect(page.locator('#ribosome-dialog')).toBeVisible();
+    const riboHtml = await page.locator('#ribo-scene-svg').innerHTML();
+    expect(riboHtml).toContain('rb3d-');
+    expect(riboHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+    await page.locator('#ribo-close-btn').click();
 
     await page.goto('/beta?lab=dogma');
     await expect(page.locator('#lab-panel-dogma')).toBeVisible();

@@ -20,11 +20,14 @@ import {
 import {
   GROOVE_OFFSET,
   BASE_COLORS,
+  baseInk,
   smoothstep,
   emitContouredBase,
   emitLocalRotatedBase,
-  emitHBondDots
+  emitHBondDots,
+  emitHelixRibbon
 } from './dna_glyphs.js';
+import { build3dDefs } from './svg_3d_defs.js';
 
 export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome }) {
   const dialog = document.getElementById('transcription-dialog');
@@ -279,10 +282,11 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     if (!txLayers || !svgEl.querySelector('#tx-layer-enz')) {
       svgEl.innerHTML = [
         '<defs>',
+        build3dDefs('tx3d'),
         '  <linearGradient id="tx-grad-pol" x1="0" y1="0" x2="0" y2="1">',
-        '    <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"/>',
-        '    <stop offset="50%" stop-color="var(--surface)" stop-opacity="0.12"/>',
-        '    <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.26"/>',
+        '    <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.24"/>',
+        '    <stop offset="50%" stop-color="var(--surface)" stop-opacity="0.14"/>',
+        '    <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.28"/>',
         '  </linearGradient>',
         '  <linearGradient id="tx-grad-tbp" x1="0" y1="0" x2="1" y2="1">',
         '    <stop offset="0%" stop-color="var(--enz-topo)" stop-opacity="0.28"/>',
@@ -316,59 +320,6 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     return txLayers;
   };
 
-  // Agrupa segmentos contíguos da fita B-DNA em paths contínuos (idêntico à Replicação, c/ sombra traseira e brilho especular)
-  const emitTxRibbon = (pts, isTop, color, backArr, haloArr, frontArr) => {
-    const widths = [3.8, 4.4, 5.2, 5.8];
-    const opacities = [0.52, 0.74, 0.94, 1.0];
-    let runKey = null;
-    let runFront = true;
-    let runFlat = false;
-    let runBand = 2;
-    let runPts = [];
-    const flush = () => {
-      if (runPts.length < 2) return;
-      const d = `M ${runPts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')}`;
-      const w = widths[runBand];
-      const op = opacities[runBand];
-      const strokePath = `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
-      if (runFront) {
-        if (!runFlat) {
-          haloArr.push(`<path d="${d}" fill="none" stroke="var(--bg)" stroke-width="${(w + 3.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`);
-        }
-        frontArr.push(strokePath);
-        if (runBand === 3 && !runFlat) {
-          frontArr.push(`<path d="${d}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`);
-        }
-      } else {
-        backArr.push(`<path d="${d}" fill="none" stroke="var(--svg-ink-shadow)" stroke-width="${(w + 1.1).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`);
-        backArr.push(strokePath);
-      }
-      runPts = [];
-    };
-    for (let k = 0; k < pts.length - 1; k++) {
-      const a = pts[k];
-      const b = pts[k + 1];
-      const y1 = isTop ? a.yTop : a.yBot;
-      const y2 = isTop ? b.yTop : b.yBot;
-      const isFlat = a.bubEnv > 0.45 && b.bubEnv > 0.45;
-      const dMid = isTop ? (a.dTop + b.dTop) * 0.5 : (a.dBot + b.dBot) * 0.5;
-      const isFront = isFlat || dMid >= 0;
-      const band = isFlat ? 2 : (dMid < -0.45 ? 0 : (dMid < 0 ? 1 : (dMid < 0.48 ? 2 : 3)));
-      const key = `${isFront ? 1 : 0}|${isFlat ? 1 : 0}|${band}`;
-      if (!runPts.length) {
-        runKey = key; runFront = isFront; runFlat = isFlat; runBand = band;
-        runPts = [[a.x, y1], [b.x, y2]];
-      } else if (key === runKey) {
-        runPts.push([b.x, y2]);
-      } else {
-        flush();
-        runKey = key; runFront = isFront; runFlat = isFlat; runBand = band;
-        runPts = [[a.x, y1], [b.x, y2]];
-      }
-    }
-    flush();
-  };
-
   // Cena SVG 3D contínua movida por animStep (rAF 60fps) em camadas <g> estáticas
   const renderTxSvg = (animStep, m) => {
     const layers = ensureTxLayers();
@@ -384,7 +335,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     const dnaX1 = 738;
     const dnaMidY = 104;
     const polX = 224 + elongFrac * 412;
-    const bubHalf = 74;
+    const bubHalf = 82;
 
     const bgLayer = [];
     const polBackLayer = [];
@@ -429,9 +380,9 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       pts.push({ x, yTop, yBot, dTop, dBot, bubEnv });
     }
 
-    // Desenho 3D contínuo sem artefatos (haloLayer abaixo de frontLayer, igual à Replicação!)
-    emitTxRibbon(pts, true, 'var(--tpl-top)', backLayer, haloLayer, frontLayer);
-    emitTxRibbon(pts, false, 'var(--tpl-bot)', backLayer, haloLayer, frontLayer);
+    // Desenho 3D contínuo compartilhado via dna_glyphs.js (haloLayer abaixo de frontLayer)
+    emitHelixRibbon(pts, true, 'var(--tpl-top)', backLayer, haloLayer, frontLayer);
+    emitHelixRibbon(pts, false, 'var(--tpl-bot)', backLayer, haloLayer, frontLayer);
 
     const sampleAtX = (x) => {
       const idx = Math.min(pts.length - 1, Math.max(0, Math.round((x - dnaX0) / stepPx)));
@@ -444,8 +395,9 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     const totalCols = Math.floor((dnaX1 - dnaX0 - 16) / basePitch);
     const hybridBases = [];
     const exitedRnaBases = [];
-    const activeFrontX = polX + 24;
-    const hybridLeftX = polX - 64;
+    let conduitSvg = '';
+    const activeFrontX = polX + 34;
+    const hybridLeftX = polX - 76;
 
     const txHw = 7.2;
     for (let c = 0; c <= totalCols; c++) {
@@ -637,21 +589,28 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         emitHBondDots(rnaLayer, { x: bx, yCenter: dotY, hbCount: hb, opacity: 0.85, radius: 1.2, spacing: 3.2 });
       });
 
-      // Ponta 5' da fita emergente (com selo m⁷G Cap 5' co-transcricional assim que atinge ph.cap5!)
+      // Ponta 5' da fita emergente + conduto físico contínuo conectando Faixa 1 → Faixa 2
       const tipY = yRnaAt(tailStartX);
+      const conduitX0 = (isEuk && animStep >= ph.cap5 - 0.15) ? (tailStartX - 11) : (tailStartX - 4);
+      const conduitX1 = isEuk ? 65 : 54;
+      const conduitY1 = 351;
       if (isEuk && animStep >= ph.cap5 - 0.15) {
         rnaLayer.push(
-          `<circle cx="${(tailStartX - 11).toFixed(1)}" cy="${tipY.toFixed(1)}" r="10.5" fill="var(--enz-topo)" stroke="var(--surface)" stroke-width="1.5"/>`,
+          `<circle cx="${(tailStartX - 11).toFixed(1)}" cy="${tipY.toFixed(1)}" r="10.5" fill="url(#tx3d-bead-topo)" stroke="var(--surface)" stroke-width="1.5" filter="url(#tx3d-shadow)"/>`,
           `<text x="${(tailStartX - 11).toFixed(1)}" y="${(tipY + 2.8).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="#fff">m⁷G</text>`
         );
       } else {
         rnaLayer.push(`<text x="${(tailStartX - 6).toFixed(1)}" y="${(tipY + 3).toFixed(1)}" text-anchor="end" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5' RNA</text>`);
       }
+      if (animStep >= 0.25) {
+        conduitSvg = `<path d="M ${conduitX0.toFixed(1)} ${(tipY + 11).toFixed(1)} C ${Math.max(24, conduitX0 - 42).toFixed(1)} 230, 26 286, ${conduitX1} ${conduitY1}" fill="none" stroke="var(--base-u)" stroke-width="2.2" stroke-dasharray="5 3" opacity="${(0.78 * openT).toFixed(2)}"/>`;
+      }
       rnaLayer.push(`</g>`);
 
-      // Cinética de entrada rNTP (com 3 fosfatos α-β-γ + base) + ejeção de PPi no sítio 3'-OH ativo
-      if (animStep >= 0.4 && animStep <= ph.elongEnd) {
-        const subT = stepFrac > 0.01 ? stepFrac : 0.45;
+      // Cinética de entrada rNTP + ejeção de PPi apenas durante transição ativa (evita congelar em pausa!)
+      const showRntpKinetics = tx.playing || stepFrac > 0.02;
+      if (showRntpKinetics && animStep >= 0.4 && animStep <= ph.elongEnd) {
+        const subT = stepFrac;
         const nextBase = m.rawRna[(lastH.c + 1) % dnaLen] || 'A';
         const rntpX = lastH.bx + 24 + (1 - smoothstep(0.0, 0.55, subT)) * 28;
         const rntpY = yRna - 12 * (1 - smoothstep(0.0, 0.55, subT));
@@ -662,7 +621,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
           enzLayer.push(
             `<g opacity="${rntpOp.toFixed(2)}">`,
             `<rect x="${(rntpX - 11).toFixed(1)}" y="${(rntpY - 8).toFixed(1)}" width="16" height="16" rx="3.5" fill="${BASE_COLORS[nextBase]}" stroke="var(--surface)" stroke-width="1.2"/>`,
-            `<text x="${(rntpX - 3).toFixed(1)}" y="${(rntpY + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">${nextBase}</text>`,
+            `<text x="${(rntpX - 3).toFixed(1)}" y="${(rntpY + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(nextBase)}">${nextBase}</text>`,
             `<circle cx="${(rntpX + 9).toFixed(1)}" cy="${rntpY.toFixed(1)}" r="2.8" fill="var(--enz-lig)"/>`,
             `<circle cx="${(rntpX + 15).toFixed(1)}" cy="${rntpY.toFixed(1)}" r="2.8" fill="var(--enz-lig)"/>`,
             `<circle cx="${(rntpX + 21).toFixed(1)}" cy="${rntpY.toFixed(1)}" r="2.8" fill="var(--enz-lig)"/>`,
@@ -707,7 +666,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         const capY = trackY - (1 - capT) * 34;
         procLayer.push(
           `<g class="dogma-svg-hit" data-tx-hit="cap5" tabindex="0" role="button" aria-label="Cap 5' 7-metilguanosina" opacity="${capT.toFixed(2)}">`,
-          `<circle cx="${curX + 19}" cy="${capY.toFixed(1)}" r="19" fill="color-mix(in srgb, var(--enz-topo) 24%, var(--surface))" stroke="var(--enz-topo)" stroke-width="2.2"/>`,
+          `<circle cx="${curX + 19}" cy="${capY.toFixed(1)}" r="19" fill="url(#tx3d-vol-topo)" stroke="var(--enz-topo)" stroke-width="2.2" filter="url(#tx3d-shadow)"/>`,
           `<text x="${curX + 19}" y="${(capY - 2).toFixed(1)}" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">m⁷G</text>`,
           `<text x="${curX + 19}" y="${(capY + 9).toFixed(1)}" text-anchor="middle" font-size="7.0" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">Cap 5'</text>`,
           `</g>`
@@ -736,7 +695,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
           if (op > 0.05) {
             procLayer.push(
               `<g opacity="${op.toFixed(2)}">`,
-              `<rect x="${drawX.toFixed(1)}" y="${(trackY - 18 + yLift).toFixed(1)}" width="${Math.max(44, wCur).toFixed(1)}" height="36" rx="8" fill="color-mix(in srgb, var(--strand-lead) 22%, var(--surface))" stroke="var(--strand-lead)" stroke-width="2.2"/>`,
+              `<rect x="${drawX.toFixed(1)}" y="${(trackY - 18 + yLift).toFixed(1)}" width="${Math.max(44, wCur).toFixed(1)}" height="36" rx="8" fill="url(#tx3d-vol-lead)" stroke="var(--strand-lead)" stroke-width="2.2" filter="url(#tx3d-shadow)"/>`,
               `<text x="${(drawX + Math.max(44, wCur) / 2).toFixed(1)}" y="${(trackY - 3 + yLift).toFixed(1)}" text-anchor="middle" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${seg.label}</text>`,
               `<text x="${(drawX + Math.max(44, wCur) / 2).toFixed(1)}" y="${(trackY + 10.5 + yLift).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${seg.seq.slice(0, 10)}</text>`,
               `</g>`
@@ -796,12 +755,13 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         procLayer.push(
           `<g class="dogma-svg-hit" data-tx-hit="polya" tabindex="0" role="button" aria-label="Clivagem AAUAAA e Cauda Poli-A" opacity="${polyAT.toFixed(2)}">`,
           `<text x="${(tailX + 26).toFixed(1)}" y="${trackY - 22}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">CPSF ✂ AAUAAA</text>`,
-          `<rect x="${tailX.toFixed(1)}" y="${trackY - 16}" width="${tailW}" height="32" rx="16" fill="color-mix(in srgb, var(--enz-lig) 24%, var(--surface))" stroke="var(--enz-lig)" stroke-width="2"/>`,
-          Array.from({ length: beadCount }, (_, k) => `<circle cx="${(tailX + 20 + k * 21).toFixed(1)}" cy="${trackY - 4}" r="6.2" fill="var(--enz-lig)"/><text x="${(tailX + 20 + k * 21).toFixed(1)}" y="${trackY - 1.5}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">A</text>`).join(''),
+          `<rect x="${tailX.toFixed(1)}" y="${trackY - 16}" width="${tailW}" height="32" rx="16" fill="color-mix(in srgb, var(--enz-lig) 24%, var(--surface))" stroke="var(--enz-lig)" stroke-width="2" filter="url(#tx3d-shadow)"/>`,
+          Array.from({ length: beadCount }, (_, k) => `<circle cx="${(tailX + 20 + k * 21).toFixed(1)}" cy="${trackY - 4}" r="6.2" fill="url(#tx3d-bead-gold)"/><text x="${(tailX + 20 + k * 21).toFixed(1)}" y="${trackY - 1.5}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">A</text>`).join(''),
           `<text x="${(tailX + tailW / 2).toFixed(1)}" y="${trackY + 12}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--text)">Cauda Poli-A (PAP)</text>`,
           `</g>`
         );
       }
+      procLayer.push(`<text x="410" y="410" text-anchor="middle" font-size="7.2" font-family="var(--font-mono)" fill="var(--muted)">Arquitetura esquemática: íntrons genômicos evidenciados na maturação co-transcricional (CTD-Ser2P)</text>`);
     } else {
       const termT = smoothstep(ph.terminator - 0.85, ph.terminator, animStep);
       const barW = Math.max(150, Math.round(elongFrac * 475));
@@ -822,6 +782,8 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         );
       }
     }
+
+    if (conduitSvg) procLayer.push(conduitSvg);
 
     layers.bg.innerHTML = bgLayer.join('');
     layers.polBack.innerHTML = polBackLayer.join('');
