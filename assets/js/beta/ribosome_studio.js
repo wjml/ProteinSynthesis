@@ -10,7 +10,8 @@ import {
   getReleaseFactorFor,
   analyzeWobblePair,
   buildRibosomePopoverInfo,
-  RIBO_CHECKPOINTS
+  RIBO_CHECKPOINTS,
+  getCheckpointsForLayer
 } from './dogma_engine.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -290,6 +291,8 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     gameStreak: 0,
     cpIdx: 0,
     subPhase: 0,
+    subState: 'idle',
+    animTarget: '',
     animStepIdx: -1
   };
 
@@ -302,6 +305,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
       cancelAnimationFrame(ribo.raf);
       ribo.raf = 0;
     }
+    ribo.animTarget = '';
   };
 
   const addTimer = (fn, ms) => {
@@ -525,20 +529,27 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     const isInit = activeIdx === 0 && activeSt?.codon === 'AUG';
     const isStop = activeSt?.kind === 'stop';
 
-    // Em modo idle (repouso antes de executar stepIdx): Sítio P abriga o passo anterior (stepIdx-1) e Sítio A aguarda livre o códon stepIdx!
-    const decodeT = idle ? 0 : Math.min(1, subPhase / 0.38);
-    const ptcT = idle ? 0 : (subPhase > 0.38 ? Math.min(1, (subPhase - 0.38) / 0.30) : 0);
-    const translocT = (!idle && !isInit && !isStop && !done && subPhase > 0.68)
-      ? Math.min(1, (subPhase - 0.68) / 0.32)
+    // Em repouso (idle): Sítio P abriga prevSt e Sítio A aguarda. Em siteA/animação: Sítio A acopla e PTC transfere antes da translocação!
+    const decodeT = idle ? 0 : Math.min(1, subPhase / 0.36);
+    const ptcT = idle ? 0 : (subPhase > 0.36 ? Math.min(1, (subPhase - 0.36) / 0.28) : 0);
+    const translocT = (!idle && !isInit && !isStop && !done && subPhase > 0.64)
+      ? Math.min(1, (subPhase - 0.64) / 0.36)
       : 0;
     const easeTransloc = translocT * translocT * (3 - 2 * translocT);
-    const ptcActive = !idle && subPhase > 0.38 && subPhase < 0.76 && !isInit && !done;
+    const ptcActive = !idle && subPhase > 0.36 && subPhase <= 0.74 && !isInit && !done;
     const slideShiftX = -RIBO_CODON_PITCH * easeTransloc;
     const ratchetDeg = translocT > 0 ? Math.sin(translocT * Math.PI) * 2.0 : 0;
 
+    // Montagem progressiva na iniciação (40S varre até AUG -> acopla Met-tRNAi -> 60S une)
+    const initScanT = isInit ? (idle ? 0 : smoothstep(0, 0.42, subPhase)) : 1;
+    const dx40S = isInit ? -58 * (1 - initScanT) : 0;
+    const initJoin60T = isInit ? (idle ? 0 : smoothstep(0.66, 1.0, subPhase)) : 1;
+    const dy60Init = isInit ? -18 * (1 - initJoin60T) : 0;
+    const op60Init = isInit ? (0.74 + 0.26 * initJoin60T) : 1;
+
     // Headroom citoplasmático no topo (+22px) para a cadeia nascente curvar sem cortar mesmo no estado dissociado!
     const yOff = (ribo.polysome ? 28 : 0) + 22;
-    const dissocDy = done ? -12 : 0;
+    const dissocDy = done ? -12 : dy60Init;
     const yTop = yOff + dissocDy;
 
     // 1. Camada Polissomo
@@ -564,7 +575,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 
     // 2. Camada Subunidade Maior (60S/50S) + Túnel + Sítios E/P/A (borda inferior em y=166 acima da alça anticódon!)
     const largeParts = [];
-    largeParts.push(`<g transform="translate(0,${yTop.toFixed(1)})" opacity="${done ? '0.68' : '1'}">`);
+    largeParts.push(`<g transform="translate(0,${yTop.toFixed(1)})" opacity="${done ? '0.68' : op60Init.toFixed(2)}">`);
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="largeSub" tabindex="0" role="button" aria-label="Subunidade Maior ${m.largeSub}">`,
       `<path d="M 196 168 C 186 78, 248 44, 356 44 L 360 76 L 400 76 L 404 44 C 520 44, 574 78, 564 168 Z" fill="url(#riboLargeGrad)" stroke="var(--accent)" stroke-width="2.2"/>`,
@@ -594,70 +605,98 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
       `<g class="dogma-svg-hit" data-ribo-hit="ptc" tabindex="0" role="button" aria-label="Centro Peptidil-Transferase (${m.ptcRna})">`,
       `<rect x="406" y="54" width="68" height="21" rx="10.5" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 34%, var(--surface))' : 'var(--surface)'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.5}"/>`,
       `<text x="440" y="67.5" text-anchor="middle" font-size="7.3" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${m.ptcRna}</text>`,
-      ptcActive ? `<path d="M 392 98 Q 428 78 464 98" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
-      ptcActive && !isStop ? `<text x="428" y="86" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
+      ptcActive ? `<path d="M 392 98 Q 428 84 464 98" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
+      ptcActive && !isStop ? `<rect x="394" y="77" width="96" height="14" rx="7" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1.1"/><text x="442" y="86.5" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
       `</g>`
     );
     largeParts.push(`</g>`);
 
-    // 3. Camada Cadeia Polipeptídica Nascente (BIOLOGICAMENTE EXATA + Z-ORDER ATRÁS DOS CÍRCULOS + CURVA CITOPLASMÁTICA)
+    // 3. Camada Cadeia Polipeptídica Nascente (SPLINE PARAMÉTRICA CONTÍNUA + FADE N-TERMINAL, ZERO SOBRESCRITA!)
     const chainLines = [];
     const chainBeads = [];
-    const chainCount = done
-      ? ribo.steps.filter(s => s.kind !== 'stop').length
-      : (isInit ? 0 : (!idle && ptcT >= 0.55 && !isStop ? Math.min(stepIdx + 1, ribo.steps.length) : Math.min(stepIdx, ribo.steps.length)));
-    const allBuiltAas = ribo.steps.slice(0, chainCount).filter(s => s.kind !== 'stop').map(s => s.aa);
-    const MAX_VISIBLE_BEADS = 10;
-    const hiddenNCount = Math.max(0, allBuiltAas.length - MAX_VISIBLE_BEADS);
-    const visibleAas = allBuiltAas.slice(-MAX_VISIBLE_BEADS);
+    const chainPointAt = (s, releaseLift = 0) => {
+      if (s <= 0) return { x: 380, y: 66 + releaseLift };
+      if (s < 1) {
+        const t = s;
+        return { x: 380 - 6 * t, y: 66 - 24 * t + releaseLift };
+      }
+      if (s < 2) {
+        const t = s - 1;
+        return { x: 374 - 30 * t, y: 42 - 18 * t + releaseLift };
+      }
+      const k = s - 2;
+      return {
+        x: 344 - k * 24.5,
+        y: 24 + Math.sin(k * 0.92) * 4.5 + releaseLift
+      };
+    };
 
-    if (visibleAas.length > 0) {
+    const builtCount = done
+      ? ribo.steps.filter(s => s.kind !== 'stop').length
+      : (isInit ? 0 : Math.min(stepIdx, ribo.steps.length));
+    const existingAas = ribo.steps.slice(0, builtCount).filter(s => s.kind !== 'stop').map(s => s.aa);
+    const advance = (!done && !isInit && !idle && !isStop && subPhase > 0.44)
+      ? Math.min(1, (subPhase - 0.44) / 0.56)
+      : 0;
+    const easeAdv = advance * advance * (3 - 2 * advance);
+    const MAX_SPLINE_BEADS = 12;
+    const hiddenNCount = Math.max(0, existingAas.length - MAX_SPLINE_BEADS);
+    const visibleExisting = existingAas.slice(-(MAX_SPLINE_BEADS + 1));
+
+    const nodes = [];
+    const releaseLift = done ? -2 : 0;
+    if (visibleExisting.length > 0) {
       let anchorX = SITE_P_X;
       if (!done && !idle && !isStop) {
-        if (ptcT > 0 && translocT === 0) {
-          anchorX = SITE_P_X + (SITE_A_X - SITE_P_X) * smoothstep(0.15, 0.85, ptcT);
-        } else if (translocT > 0) {
-          anchorX = SITE_A_X + slideShiftX;
-        }
+        if (ptcT > 0 && translocT === 0) anchorX = SITE_P_X + (SITE_A_X - SITE_P_X) * smoothstep(0.15, 0.85, ptcT);
+        else if (translocT > 0) anchorX = SITE_A_X + slideShiftX;
       }
-      const releaseLift = done ? -2 : 0;
-      const nodes = [];
-      visibleAas.slice().reverse().forEach((aa, bi) => {
-        let nx;
-        let ny;
-        if (bi === 0) {
-          nx = 380;
-          ny = 66 + releaseLift;
-        } else if (bi === 1) {
-          nx = 374;
-          ny = 43 + releaseLift;
-        } else {
-          const k = bi - 2;
-          nx = 348 - k * 25;
-          ny = 25 + Math.sin(k * 1.05) * 4 + releaseLift;
-        }
-        nodes.push({ x: nx, y: ny, aa });
+      visibleExisting.slice().reverse().forEach((aa, ageIdx) => {
+        const sPos = ageIdx + easeAdv;
+        if (sPos > MAX_SPLINE_BEADS + 0.35) return;
+        const pt = chainPointAt(sPos, releaseLift);
+        const op = sPos > MAX_SPLINE_BEADS - 0.6 ? Math.max(0.06, 1 - (sPos - (MAX_SPLINE_BEADS - 0.6)) / 0.95) : 1;
+        nodes.push({ x: pt.x, y: pt.y, aa, op });
       });
 
       if (!done) {
-        chainLines.push(`<path d="M ${anchorX.toFixed(1)} ${(116 + releaseLift).toFixed(1)} Q ${((anchorX + nodes[0].x) * 0.5).toFixed(1)} ${(88 + releaseLift).toFixed(1)} ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>`);
+        const tailEnd = nodes[0];
+        if (tailEnd) {
+          chainLines.push(`<path d="M ${anchorX.toFixed(1)} ${(114 + releaseLift).toFixed(1)} Q ${((anchorX + tailEnd.x) * 0.5).toFixed(1)} ${(88 + releaseLift).toFixed(1)} ${tailEnd.x.toFixed(1)} ${tailEnd.y.toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>`);
+        }
       }
+    }
+
+    // Novo aminoácido no Sítio A desliza continuamente até o pé do túnel (s=0) à medida que easeAdv: 0->1
+    if (!done && !isInit && !idle && !isStop && activeSt?.aa && easeAdv > 0.04) {
+      const aXNow = SITE_A_X + (1 - decodeT) * 44 + slideShiftX;
+      const aYNow = 96;
+      const dest0 = chainPointAt(0, releaseLift);
+      const nx = aXNow * (1 - easeAdv) + dest0.x * easeAdv;
+      const ny = aYNow * (1 - easeAdv) + dest0.y * easeAdv;
+      nodes.unshift({ x: nx, y: ny, aa: activeSt.aa, op: 1 });
+    }
+
+    if (nodes.length > 0) {
       for (let i = 0; i < nodes.length - 1; i++) {
-        chainLines.push(`<line x1="${nodes[i].x.toFixed(1)}" y1="${nodes[i].y.toFixed(1)}" x2="${nodes[i + 1].x.toFixed(1)}" y2="${nodes[i + 1].y.toFixed(1)}" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round" opacity="0.78"/>`);
+        const bondOp = Math.min(nodes[i].op, nodes[i + 1].op) * 0.78;
+        chainLines.push(`<line x1="${nodes[i].x.toFixed(1)}" y1="${nodes[i].y.toFixed(1)}" x2="${nodes[i + 1].x.toFixed(1)}" y2="${nodes[i + 1].y.toFixed(1)}" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round" opacity="${bondOp.toFixed(2)}"/>`);
       }
-      nodes.forEach(({ x, y, aa }) => {
+      nodes.forEach(({ x, y, aa, op }) => {
         const clr = classColorForType(aa.type);
         chainBeads.push(
-          `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10.2" fill="${clr}" stroke="var(--surface)" stroke-width="1.7"/>`,
-          `<text x="${x.toFixed(1)}" y="${(y + 2.7).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">${aa.abbr}</text>`
+          `<g opacity="${op.toFixed(2)}">`,
+          `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10.0" fill="${clr}" stroke="var(--surface)" stroke-width="1.7"/>`,
+          `<text x="${x.toFixed(1)}" y="${(y + 2.7).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">${aa.abbr}</text>`,
+          `</g>`
         );
       });
       const nTip = nodes[nodes.length - 1];
       const nBadgeText = hiddenNCount > 0 ? `N (+${hiddenNCount} aa)` : 'N-term';
-      const nBadgeW = hiddenNCount > 0 ? 60 : 42;
+      const nBadgeW = hiddenNCount > 0 ? 64 : 44;
       chainBeads.push(
-        `<rect x="${(nTip.x - nBadgeW - 14).toFixed(1)}" y="${(nTip.y - 8).toFixed(1)}" width="${nBadgeW}" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/>`,
-        `<text x="${(nTip.x - nBadgeW / 2 - 14).toFixed(1)}" y="${(nTip.y + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${nBadgeText}</text>`
+        `<rect x="${Math.max(8, nTip.x - nBadgeW - 14).toFixed(1)}" y="${(nTip.y - 8).toFixed(1)}" width="${nBadgeW}" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/>`,
+        `<text x="${(Math.max(8, nTip.x - nBadgeW - 14) + nBadgeW / 2).toFixed(1)}" y="${(nTip.y + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${nBadgeText}</text>`
       );
       if (done) {
         chainBeads.push(
@@ -697,19 +736,26 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
         trnaParts.push(drawTrnaSvg(SITE_E_X, trnaBaseY, '', anticodonFor(exitSt.codon), 'var(--muted)', { opacity: 0.72, hit: 'siteE', ariaLabel: `tRNA descarregado no Sítio E (${exitSt.aa.abbr})` }));
       }
 
-      // Sítio P: em idle no passo 0 aguarda Met-tRNAi; nos demais passos segura o peptidil-tRNA (prevSt) com pontes H!
+      // Sítio P: na iniciação, Met-tRNAi acompanha varredura da subunidade menor até AUG; depois segura peptidil-tRNA
       if (isInit && stepIdx === 0) {
+        const initTag = ribo.org === 'prok' ? 'fMet' : 'Met';
+        const initClr = classColorForType(activeSt.aa.type);
         if (!idle) {
-          const initInY = trnaBaseY - (1 - decodeT) * 26;
-          const initClr = classColorForType(activeSt.aa.type);
-          const initTag = ribo.org === 'prok' ? 'fMet' : 'Met';
-          trnaParts.push(drawTrnaSvg(SITE_P_X, initInY, initTag, anticodonFor(activeSt.codon), initClr, { hit: 'siteP', ariaLabel: `${m.initTrna} no Sítio P` }));
-          if (decodeT > 0.65) emitCodonHBonds(SITE_P_X, activeSt.codon, (decodeT - 0.65) / 0.35);
+          const initDockT = smoothstep(0.28, 0.72, subPhase);
+          const initInX = SITE_P_X + dx40S;
+          const initInY = trnaBaseY - (1 - initDockT) * 20;
+          trnaParts.push(drawTrnaSvg(initInX, initInY, initTag, anticodonFor(activeSt.codon), initClr, { hit: 'siteP', ariaLabel: `${m.initTrna} no Sítio P` }));
+          if (initScanT < 0.92) {
+            trnaParts.push(`<rect x="${(initInX - 46).toFixed(1)}" y="74" width="92" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="${initInX.toFixed(1)}" y="84.5" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Varredura 5'→3' ▶</text>`);
+          }
+          if (initDockT > 0.65) emitCodonHBonds(initInX, activeSt.codon, (initDockT - 0.65) / 0.35);
         } else {
           trnaParts.push(
-            `<text x="${SITE_P_X}" y="131" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)" opacity="0.92">` +
-            `<tspan x="${SITE_P_X}" dy="0">Aguardando</tspan>` +
-            `<tspan x="${SITE_P_X}" dy="12">${m.initTrna}</tspan></text>`
+            `<g opacity="0.90">`,
+            `<text x="${SITE_P_X}" y="131" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">` +
+            `<tspan x="${SITE_P_X}" dy="0">Varredura (${m.smallSub})</tspan>` +
+            `<tspan x="${SITE_P_X}" dy="12">${m.initTrna} → AUG</tspan></text>`,
+            `</g>`
           );
         }
       } else if (prevSt && prevSt.kind !== 'stop') {
@@ -776,10 +822,21 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     }
     trnaParts.push(`</g>`);
 
-    // 5. Camada mRNA CONTÍNUA (100% sem lacunas entre códons, recorte SVG limpo, 1 fosfato/nt!)
+    // 5. Camada mRNA CONTÍNUA (onda helicoidal sutil nas extremidades 5'/3' + deslize visível ← 3 nt na translocação)
     const mrnaParts = [];
     const mrnaY = 216 + yOff;
-    mrnaParts.push(`<line x1="42" y1="${mrnaY}" x2="716" y2="${mrnaY}" stroke="var(--base-u)" stroke-width="5.2" stroke-linecap="round"/>`);
+    const wavePhaseShift = (activeIdx * RIBO_CODON_PITCH - slideShiftX) * 0.13;
+    const yMrnaAt = (x) => {
+      let env = 0;
+      if (x < 215) env = 1 - smoothstep(160, 215, x);
+      else if (x > 545) env = smoothstep(545, 600, x);
+      return mrnaY + 5.2 * Math.sin(x * 0.13 + wavePhaseShift) * env;
+    };
+    const mrnaPts = [];
+    for (let x = 42; x <= 716; x += 4) mrnaPts.push([x, yMrnaAt(x)]);
+    mrnaPts.push([716, yMrnaAt(716)]);
+    const mrnaPathD = `M ${mrnaPts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')}`;
+    mrnaParts.push(`<path d="${mrnaPathD}" fill="none" stroke="var(--base-u)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`);
     mrnaParts.push(`<text x="32" y="${mrnaY + 4}" text-anchor="end" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">5'</text>`);
     mrnaParts.push(`<text x="726" y="${mrnaY + 4}" text-anchor="start" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">3'</text>`);
     mrnaParts.push(`<rect x="44" y="${mrnaY - 10.5}" width="88" height="21" rx="10.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>`);
@@ -798,20 +855,27 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
       for (let bi = 0; bi < 3; bi++) {
         const b = st.codon[bi];
         const bx = sx + (bi - 1) * RIBO_BASE_PITCH;
+        const by = yMrnaAt(bx);
         const bClr = RIBO_BASE_COLORS[b] || 'var(--accent)';
-        mrnaParts.push(`<circle cx="${(bx - RIBO_BASE_PITCH * 0.5).toFixed(1)}" cy="${mrnaY}" r="2.2" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.2"/>`);
-        mrnaParts.push(`<path d="${riboKeyBasePath(bx, mrnaY - 2.2, 16.5, -1, b)}" fill="${bClr}"/>`);
-        mrnaParts.push(`<text x="${bx.toFixed(1)}" y="${mrnaY - 7.8}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">${b}</text>`);
+        mrnaParts.push(`<circle cx="${(bx - RIBO_BASE_PITCH * 0.5).toFixed(1)}" cy="${yMrnaAt(bx - RIBO_BASE_PITCH * 0.5).toFixed(1)}" r="2.2" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.2"/>`);
+        mrnaParts.push(`<path d="${riboKeyBasePath(bx, by - 2.2, 16.5, -1, b)}" fill="${bClr}"/>`);
+        mrnaParts.push(`<text x="${bx.toFixed(1)}" y="${(by - 7.8).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">${b}</text>`);
       }
+    }
+    if (translocT > 0.05) {
+      mrnaParts.push(
+        `<rect x="314" y="${mrnaY + 18}" width="132" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>`,
+        `<text x="380" y="${mrnaY + 28.5}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">mRNA desliza ◀ 3 nt</text>`
+      );
     }
     mrnaParts.push(`</g>`);
 
-    // 6. Camada Subunidade Menor (40S / 30S) com dissociação explícita ao concluir
+    // 6. Camada Subunidade Menor (40S / 30S) com varredura na iniciação e dissociação explícita ao concluir
     const smallY = 232 + yOff + (done ? 18 : 0);
     const smallParts = [
-      `<g class="dogma-svg-hit" data-ribo-hit="smallSub" tabindex="0" role="button" aria-label="Subunidade Menor ${m.smallSub}" opacity="${done ? '0.68' : '1'}" transform="rotate(${ratchetDeg.toFixed(2)} 380 ${smallY + 20})">`,
+      `<g class="dogma-svg-hit" data-ribo-hit="smallSub" tabindex="0" role="button" aria-label="Subunidade Menor ${m.smallSub}" opacity="${done ? '0.68' : '1'}" transform="translate(${dx40S.toFixed(1)},0) rotate(${ratchetDeg.toFixed(2)} 380 ${smallY + 20})">`,
       `<path d="M 210 ${smallY} H 550 C 550 ${smallY + 40}, 490 ${smallY + 46}, 380 ${smallY + 46} C 270 ${smallY + 46}, 210 ${smallY + 40}, 210 ${smallY} Z" fill="url(#riboSmallGrad)" stroke="var(--strand-lead)" stroke-width="2"/>`,
-      `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.6" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">Subunidade Menor ${m.smallSub} · Centro Decodificador (5' → 3')</text>`,
+      `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${m.smallSub} · Centro Decodificador · Leitura 5' → 3' ▶</text>`,
       `</g>`
     ];
 
@@ -943,6 +1007,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     const total = ribo.steps.length;
     const clamped = Math.max(0, Math.min(total, targetIdx));
     ribo.idx = clamped;
+    ribo.subState = 'idle';
     rebuildChainUpTo(clamped);
     if (backBtn) backBtn.disabled = ribo.idx <= 0;
 
@@ -1029,8 +1094,15 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
     const aaClr = st.kind === 'stop' ? 'var(--base-u)' : classColorForType(st.aa.type);
     const isInitP = stepIndex === 0 && st.codon === 'AUG';
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const manualSiteAPause = !autoContinue && !ribo.gameMode && !isInitP && ribo.subState === 'idle';
+    const resumingFromSiteA = !autoContinue && !ribo.gameMode && !isInitP && ribo.subState === 'siteA';
 
-    if (siteA) siteA.textContent = isInitP ? 'A · Livre (próx. códon)' : `A · ${st.codon}`;
+    if (siteA) {
+      if (isInitP) siteA.textContent = 'A · Livre (próx. códon)';
+      else if (st.kind === 'stop') siteA.textContent = `A · ${getReleaseFactorFor(st.codon, ribo.org)} (${st.codon})`;
+      else if (manualSiteAPause) siteA.textContent = `A · ${st.codon} (${st.aa.abbr} · PTC)`;
+      else siteA.textContent = `A · ${st.codon}`;
+    }
     if (siteP) siteP.textContent = isInitP ? `P · ${st.codon} (${st.aa.abbr})` : (ribo.prevAa ? `P · ${ribo.prevAa.abbr}` : 'P · Livre');
     syncScrubberAndHud(stepIndex);
 
@@ -1038,31 +1110,66 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
       const isBasic = document.body?.getAttribute('data-layer') === 'basic';
       if (isInitP) {
         statusEl.textContent = isBasic
-          ? `Início: o primeiro tRNA (${anti}) encaixa no códon AUG trazendo Metionina (MET) para começar a proteína.`
-          : `Iniciação (${m.label}): ${m.initTrna} (${anti}) acopla diretamente ao códon AUG no Sítio P, deixando o Sítio A livre para o 2º códon.`;
+          ? `Início: subunidade menor encontra AUG e ${anti} traz Metionina (MET) enquanto a maior se acopla.`
+          : `Iniciação (${m.label}): ${m.smallSub} varre 5'→3' até AUG, ${m.initTrna} (${anti}) pareia no Sítio P e ${m.largeSub} acopla.`;
       } else if (st.kind === 'stop') {
         statusEl.textContent = isBasic
-          ? `Fim da receita! O códon de parada ${st.codon} não chama nenhum aminoácido e libera a proteína pronta.`
+          ? `Fim da receita! O códon de parada ${st.codon} chama o fator de liberação e solta a proteína pronta.`
           : `Códon de parada ${st.codon} no Sítio A: ${getReleaseFactorFor(st.codon, ribo.org)} recruta H₂O ao PTC e libera o polipeptídeo.`;
+      } else if (manualSiteAPause) {
+        const w = analyzeWobblePair(st.codon, anti);
+        statusEl.textContent = isBasic
+          ? `Sítio A ocupado: tRNA (${anti}) pareia com ${st.codon} entregando ${st.aa.name} (${st.aa.abbr}). Clique Passo +1 para translocar.`
+          : `[Sub-etapa Sítio A] ${m.efDecode} ancora tRNA (${anti}) em ${st.codon} (${w.badge}); ribozima ${m.ptcRna} catalisa ligação peptídica para ${st.aa.name}. Pressione Passo +1 para translocar 3 nt.`;
       } else {
         const w = analyzeWobblePair(st.codon, anti);
         statusEl.textContent = isBasic
-          ? `O tRNA (anticódon ${anti}) reconhece o códon ${st.codon} e entrega ${st.aa.name} (${st.aa.abbr}), ligando-o à proteína enquanto o ribossomo avança 1 trinca.`
-          : `${m.efDecode} posiciona tRNA (${anti}) em ${st.codon} (${w.badge}); ribozima ${m.ptcRna} catalisa ligação peptídica para ${st.aa.name} (${st.aa.abbr}) e ${m.efTransloc} transloca 3 nt.`;
+          ? `O ribossomo desliza o RNAm em 1 códon e expulsa o tRNA vazio pelo Sítio E (${st.aa.abbr} alongado).`
+          : `${m.efTransloc} transloca o RNAm em ◀ 3 nt (${st.codon}, ${w.badge}), movendo peptidil-tRNA para o Sítio P e ejetando tRNA descarregado no Sítio E.`;
       }
     }
 
-    const phaseDelay = autoContinue ? speed * 0.45 : 260;
-    const leaveDelay = autoContinue ? speed * 0.78 : 500;
+    const fromSub = resumingFromSiteA ? 0.64 : 0;
+    const toSub = manualSiteAPause ? 0.64 : 1.0;
+
+    if (manualSiteAPause) {
+      ribo.animTarget = 'siteA';
+      const dur = 320;
+      if (reduceMotion) {
+        renderRibosomeSvg(stepIndex, 0.64);
+      } else {
+        const startT = performance.now();
+        const tickSiteA = (now) => {
+          const frac = Math.min(1, (now - startT) / dur);
+          renderRibosomeSvg(stepIndex, fromSub + (toSub - fromSub) * frac);
+          if (frac < 1) ribo.raf = requestAnimationFrame(tickSiteA);
+          else ribo.raf = 0;
+        };
+        ribo.raf = requestAnimationFrame(tickSiteA);
+      }
+      addTimer(() => {
+        ribo.subState = 'siteA';
+        ribo.animTarget = '';
+        ribo.animStepIdx = -1;
+        if (backBtn) backBtn.disabled = false;
+        if (scrubberLabel) scrubberLabel.textContent = `Passo ${stepIndex} / ${ribo.steps.length} · Sítio A (PTC)`;
+        renderRibosomeSvg(stepIndex, 0.64);
+      }, dur + 10);
+      return;
+    }
+    ribo.animTarget = 'cycle';
+
+    const phaseDelay = autoContinue ? speed * 0.45 : (resumingFromSiteA ? 140 : 260);
+    const leaveDelay = autoContinue ? speed * 0.78 : (resumingFromSiteA ? 300 : 500);
 
     if (reduceMotion) {
-      renderRibosomeSvg(stepIndex, 0.75);
+      renderRibosomeSvg(stepIndex, 0.82);
     } else {
       const startT = performance.now();
-      const animDur = Math.max(240, leaveDelay);
+      const animDur = Math.max(220, leaveDelay);
       const tickRibo = (now) => {
         const frac = Math.min(1, (now - startT) / animDur);
-        renderRibosomeSvg(stepIndex, frac);
+        renderRibosomeSvg(stepIndex, fromSub + (toSub - fromSub) * frac);
         if (frac < 1) ribo.raf = requestAnimationFrame(tickRibo);
         else ribo.raf = 0;
       };
@@ -1089,6 +1196,7 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 
     addTimer(() => {
       ribo.idx = stepIndex + 1;
+      ribo.subState = 'idle';
       ribo.animStepIdx = -1;
       if (backBtn) backBtn.disabled = ribo.idx <= 0;
       syncScrubberAndHud(ribo.idx);
@@ -1110,7 +1218,9 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
 
   const openCheckpoint = () => {
     if (!cpCard || !cpQEl || !cpOptsEl || !cpFbEl) return;
-    const q = RIBO_CHECKPOINTS[ribo.cpIdx % RIBO_CHECKPOINTS.length];
+    const layer = document.body?.getAttribute('data-layer') || 'intermediate';
+    const pool = getCheckpointsForLayer(RIBO_CHECKPOINTS, layer);
+    const q = pool[ribo.cpIdx % pool.length];
     ribo.cpIdx++;
     cpQEl.textContent = q.question;
     cpOptsEl.textContent = '';
@@ -1216,6 +1326,10 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
   });
 
   backBtn?.addEventListener('click', () => {
+    if (ribo.subState === 'siteA') {
+      jumpToStep(ribo.idx, `Sub-etapa revertida: Sítio A livre antes de ${ribo.steps[ribo.idx]?.codon || ''}.`);
+      return;
+    }
     if (ribo.idx <= 0) return;
     const target = ribo.idx - 1;
     const prevSt = target > 0 ? ribo.steps[target - 1] : null;
@@ -1233,14 +1347,25 @@ export function initRibosomeController({ getContext, onLoadDemo }) {
       setPlayUI(false);
       return;
     }
+    ribo.subState = 'idle';
     if (ribo.idx >= ribo.steps.length) resetStage();
     setPlayUI(true);
     executeStep(true);
   });
 
   const stepBtnClick = () => {
-    // Se um passo ainda estiver no meio do timeout, consolida o estado antes de avançar (evita duplicar AA na cadeia!)
+    // Se estiver animando para o Sítio A, consolida no Sítio A sem pular a sub-etapa inspecionável!
     if (ribo.timers.size > 0 && ribo.animStepIdx >= 0) {
+      if (ribo.animTarget === 'siteA') {
+        const idx = ribo.animStepIdx;
+        clearTimers();
+        ribo.subState = 'siteA';
+        ribo.animStepIdx = -1;
+        if (backBtn) backBtn.disabled = false;
+        if (scrubberLabel) scrubberLabel.textContent = `Passo ${idx} / ${ribo.steps.length} · Sítio A (PTC)`;
+        renderRibosomeSvg(idx, 0.64);
+        return;
+      }
       jumpToStep(Math.min(ribo.steps.length, ribo.animStepIdx + 1));
       ribo.animStepIdx = -1;
       return;

@@ -1159,6 +1159,24 @@ export const STATIC_QUIZ_BANK = [
 export function getQuizHint(item) {
   if (!item) return '';
   if (item.hint) return item.hint;
+  const txt = `${item.q || ''} ${item.exp || ''}`;
+  const kwRules = [
+    [/Chargaff|%A|%G|%C|%T|Tm/i, 'Dica: em DNA dupla-fita vale A = T e G = C (%A+%G = 50%); mais pares G≡C (3 pontes H) elevam a Tm.'],
+    [/splicing|lariat|íntron|éxon|spliceossomo/i, 'Dica: o spliceossomo reconhece 5\'-GU, ponto de ramificação A (laço 2\'–5\') e 3\'-AG; no splicing alternativo éxons-cassete podem ser pulados.'],
+    [/wobble|degener|sinônim/i, 'Dica: trocas na 3ª base do códon (posição wobble) costumam preservar o aminoácido; Met (AUG) e Trp (UGG) não têm sinônimos no código padrão.'],
+    [/falciforme|HbS|Glu6Val|Glu7Val|DdeI/i, 'Dica: HbS decorre de HBB c.20A>T (Glu→Val), expondo núcleo hidrofóbico em desoxi-Hb e abolindo o sítio DdeI (CTGAG→CTGTG).'],
+    [/talassemia|Trp16|stop prematuro/i, 'Dica: códons UAA/UAG/UGA prematuros truncam a tradução (eRF1) e costumam acionar NMD caso estejam >50–55 nt antes da última junção éxon-éxon.'],
+    [/fibrose cística|CFTR|ΔF508|Phe508del/i, 'Dica: ΔF508 é deleção in-frame de 3 nt (sem frameshift): remove uma Fenilalanina essencial para o dobramento no RE.'],
+    [/Cas12a|TTTV|Base Edit|CBE|ABE/i, 'Dica: LbCas12a usa PAM 5\'-TTTV-3\' e corte escalonado (5\'-overhang); Editores de Base (CBE C→T / ABE A→G) atuam na janela 4–8 sem DSB.'],
+    [/epistasia|9:3:4|12:3:1|9:7|15:1/i, 'Dica: na epistasia um lócus mascara a expressão fenotípica de outro gene não-alelo na mesma via metabólica (soma sempre 16 avos na F2).'],
+    [/ABO|codomin|Iᴬ|Iᴮ/i, 'Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).'],
+    [/ligação|recombinaç|cM|Kosambi|Haldane|3 pontos/i, 'Dica: localize o duplo crossover (classe mais rara) em comparação ao parental para descobrir o gene central; 1% de recombinação = 1 cM.'],
+    [/deriva|Bulmer|Ne|gargalo/i, 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.'],
+    [/não-disjunç|ISCN|robertsoniana|Filadélfia/i, 'Dica: erro na Meiose I afeta 100% dos gametas (dissômicos + nulissômicos); rob(14;21) reduz para 45 cromossomos equilibrados; t(9;22) gera BCR-ABL1.']
+  ];
+  for (const [re, msg] of kwRules) {
+    if (re.test(txt)) return msg;
+  }
   const byCat = {
     molecular: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
     crispr: 'Dica: verifique o motivo PAM (NGG na Cas9; TTTV na Cas12a), o tipo de reparo (NHEJ gera indels; HDR usa molde) e a região Seed.',

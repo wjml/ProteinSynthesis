@@ -12,6 +12,7 @@ import { CODON_64 } from './labs_extra.js';
 import {
   renderDiseaseSvg,
   renderChargaffVisual,
+  renderPurinePyrimidineSvg,
   renderSplicingDiagram,
   renderCodonWheel,
   renderAtlasCrisprSvg,
@@ -19,7 +20,9 @@ import {
   renderAtlasPopgenSvg,
   renderAtlasCytogenSvg,
   renderAtlasPedigreeSvg,
-  renderCentralDogmaVisual
+  renderCentralDogmaVisual,
+  renderAtlasRegulationSvg,
+  renderAtlasClinicalSvg
 } from './visuals_atlas.js';
 import {
   ATLAS_CHAPTER_ORDER,
@@ -38,10 +41,10 @@ const ATLAS_DISEASES = {
     mut: ["3'-CAC-5' → 5'-GUG-3'", 'Valina (Val · Apolar Hidrofóbico)', 'Polimerização em desoxi-Hb (Foice)', 'Val possui índice +4.2 (hidrofóbico), criando ponto de adesão entre tetrâmeros.']
   },
   thalassemia: {
-    wtBtn: 'UGG (Normal · Trp6)',
-    mutBtn: 'UAG (Mutante · Stop*)',
-    wt: ["3'-ACC-5' → 5'-UGG-3'", 'Triptofano (Trp · Apolar)', 'Cadeia β-globina íntegra (146 aa)', 'O códon UGG codifica Trp; a tradução segue normalmente até o códon de parada fisiológico.'],
-    mut: ["3'-ATC-5' → 5'-UAG-3'", 'STOP (Parada Prematura Âmbar)', 'Cadeia truncada (Beta-Talassemia)', 'Troca pontual única c.17G>A (p.Trp6* no modelo 24 pb, homóloga à β⁰-talassemia humana HBB c.114G>A / p.Trp38*) gera UAG prematuro e aciona NMD.']
+    wtBtn: 'UGG (Normal · Trp16)',
+    mutBtn: 'UAG (Mutante · Trp16*)',
+    wt: ["3'-ACC-5' → 5'-UGG-3'", 'Triptofano (Trp16 · Apolar)', 'Cadeia β-globina íntegra (146 aa)', 'No códon 16 do éxon 1 de HBB, UGG codifica Triptofano (Trp16; Trp15 na cadeia madura pós-Met1), permitindo a tradução completa até o stop fisiológico.'],
+    mut: ["3'-ATC-5' → 5'-UAG-3'", 'STOP (Parada Prematura Âmbar)', 'Cadeia truncada (Beta-Talassemia · NMD)', 'Variante clínica real HBB c.47G>A (p.Trp16*): troca C>T na fita molde (nt 47) converte UGG→UAG e aciona degradação via NMD (>55 nt antes da última EJC).']
   },
   cftr: {
     wtBtn: 'UUU (Normal · Phe508)',
@@ -267,14 +270,78 @@ export function initAtlasStudio({
     $('wb-replication-btn')?.click();
   });
 
-  // Capítulos 6 a 9 do Atlas Vivo (CRISPR, Mendel, PopGen HW, Citogenética + Heredogramas)
+  // Capítulos 6 a 11 do Atlas Vivo (CRISPR, Mendel, PopGen HW, Citogenética, Regulação & Genômica Clínica)
+  let crisprRepair = 'nhej';
+  let crisprStage = 4;
+  let crisprEditor = 'cas9';
+  let crisprPlayTimer = null;
+  const syncCrispr = () => {
+    document.querySelectorAll('[data-atlas-crispr]').forEach(b => b.classList.toggle('active', b.dataset.atlasCrispr === crisprRepair));
+    document.querySelectorAll('[data-crispr-stage]').forEach(b => b.classList.toggle('active', Number(b.dataset.crisprStage) === crisprStage));
+    document.querySelectorAll('[data-crispr-editor]').forEach(b => b.classList.toggle('active', b.dataset.crisprEditor === crisprEditor));
+    renderAtlasCrisprSvg($('atlas-crispr-svg'), crisprRepair, {
+      stage: crisprStage,
+      editor: crisprEditor,
+      captionHost: $('atlas-crispr-caption')
+    });
+  };
+  const stopCrisprPlay = () => {
+    if (crisprPlayTimer) {
+      clearInterval(crisprPlayTimer);
+      crisprPlayTimer = null;
+    }
+    const playBtn = $('atlas-crispr-play');
+    if (playBtn) {
+      playBtn.setAttribute('aria-pressed', 'false');
+      playBtn.classList.remove('active');
+      playBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir Etapas';
+      hydrateIcons(playBtn);
+    }
+  };
   document.querySelectorAll('[data-atlas-crispr]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-atlas-crispr]').forEach(b => b.classList.toggle('active', b === btn));
-      renderAtlasCrisprSvg($('atlas-crispr-svg'), btn.dataset.atlasCrispr);
+      crisprRepair = btn.dataset.atlasCrispr || 'nhej';
+      syncCrispr();
     });
   });
-  renderAtlasCrisprSvg($('atlas-crispr-svg'), 'nhej');
+  document.querySelectorAll('[data-crispr-stage]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stopCrisprPlay();
+      crisprStage = Number(btn.dataset.crisprStage) || 4;
+      syncCrispr();
+    });
+  });
+  document.querySelectorAll('[data-crispr-editor]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      crisprEditor = btn.dataset.crisprEditor || 'cas9';
+      syncCrispr();
+    });
+  });
+  $('atlas-crispr-play')?.addEventListener('click', () => {
+    if (crisprPlayTimer) {
+      stopCrisprPlay();
+      return;
+    }
+    crisprStage = 1;
+    syncCrispr();
+    const playBtn = $('atlas-crispr-play');
+    if (playBtn) {
+      playBtn.setAttribute('aria-pressed', 'true');
+      playBtn.classList.add('active');
+      playBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i> Pausar Etapas';
+      hydrateIcons(playBtn);
+    }
+    crisprPlayTimer = setInterval(() => {
+      const host = $('atlas-crispr-svg');
+      if (!host || !host.isConnected || host.offsetParent === null) {
+        stopCrisprPlay();
+        return;
+      }
+      crisprStage = crisprStage >= 4 ? 1 : crisprStage + 1;
+      syncCrispr();
+    }, 1500);
+  });
+  syncCrispr();
 
   const updateAtlasMendel = () => renderAtlasMendelSvg($('atlas-mendel-svg'), $('atlas-mendel-select')?.value || 'complete');
   $('atlas-mendel-select')?.addEventListener('change', updateAtlasMendel);
@@ -289,15 +356,113 @@ export function initAtlasStudio({
   };
   $('atlas-hw-p')?.addEventListener('input', updateAtlasPopgen);
   $('atlas-hw-s')?.addEventListener('input', updateAtlasPopgen);
-  updateAtlasPopgen();
-
-  document.querySelectorAll('[data-atlas-cyto]').forEach((btn) => {
+  document.querySelectorAll('#atlas-hw-presets [data-hw-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-atlas-cyto]').forEach(b => b.classList.toggle('active', b === btn));
-      renderAtlasCytogenSvg($('atlas-cytogen-svg'), btn.dataset.atlasCyto);
+      document.querySelectorAll('#atlas-hw-presets [data-hw-preset]').forEach(b => b.classList.toggle('active', b === btn));
+      const key = btn.dataset.hwPreset;
+      if (key === 'rare') {
+        if ($('atlas-hw-p')) $('atlas-hw-p').value = '0.95';
+        if ($('atlas-hw-s')) $('atlas-hw-s').value = '0';
+      } else if (key === 'selection') {
+        if ($('atlas-hw-p')) $('atlas-hw-p').value = '0.50';
+        if ($('atlas-hw-s')) $('atlas-hw-s').value = '0.60';
+      } else {
+        if ($('atlas-hw-p')) $('atlas-hw-p').value = '0.50';
+        if ($('atlas-hw-s')) $('atlas-hw-s').value = '0';
+      }
+      updateAtlasPopgen();
     });
   });
-  renderAtlasCytogenSvg($('atlas-cytogen-svg'), 'normal');
+  updateAtlasPopgen();
+
+  let cytoMode = 'normal';
+  let cytoPhase = 'meiosis2';
+  let cytoPlaying = false;
+  const syncCyto = () => {
+    document.querySelectorAll('[data-atlas-cyto]').forEach(b => b.classList.toggle('active', b.dataset.atlasCyto === cytoMode));
+    document.querySelectorAll('[data-cyto-phase]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.cytoPhase === cytoPhase);
+      if (b.dataset.cytoPhase === 'meiosis2') {
+        b.textContent = cytoMode === 'mitosis' ? 'Células-Filhas (2n)' : 'Meiose II / Gametas';
+      }
+    });
+    const playBtn = $('atlas-cyto-play');
+    if (playBtn) {
+      playBtn.setAttribute('aria-pressed', String(cytoPlaying));
+      playBtn.classList.toggle('active', cytoPlaying);
+      playBtn.innerHTML = cytoPlaying
+        ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar'
+        : '<i class="fas fa-play" aria-hidden="true"></i> Animar Fases';
+      hydrateIcons(playBtn);
+    }
+    renderAtlasCytogenSvg($('atlas-cytogen-svg'), cytoMode, {
+      phase: cytoPhase,
+      playing: cytoPlaying,
+      onPhaseChange: (nextPhase) => {
+        cytoPhase = nextPhase;
+        document.querySelectorAll('[data-cyto-phase]').forEach(b => b.classList.toggle('active', b.dataset.cytoPhase === nextPhase));
+      },
+      captionHost: $('atlas-cyto-caption')
+    });
+  };
+  document.querySelectorAll('[data-atlas-cyto]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      cytoMode = btn.dataset.atlasCyto || 'normal';
+      syncCyto();
+    });
+  });
+  document.querySelectorAll('[data-cyto-phase]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      cytoPlaying = false;
+      cytoPhase = btn.dataset.cytoPhase || 'meiosis2';
+      syncCyto();
+    });
+  });
+  $('atlas-cyto-play')?.addEventListener('click', () => {
+    cytoPlaying = !cytoPlaying;
+    syncCyto();
+  });
+  syncCyto();
+
+  // Cap. 10: Mini-Estúdio de Regulação & NMD
+  let atlasRegTab = 'lac';
+  const syncAtlasReg = () => {
+    document.querySelectorAll('#atlas-reg-tabs [data-atlas-reg]').forEach(b => b.classList.toggle('active', b.dataset.atlasReg === atlasRegTab));
+    if ($('atlas-reg-lac-opts')) $('atlas-reg-lac-opts').hidden = atlasRegTab !== 'lac';
+    if ($('atlas-reg-chr-opts')) $('atlas-reg-chr-opts').hidden = atlasRegTab !== 'chromatin';
+    renderAtlasRegulationSvg($('atlas-reg-svg'), {
+      tab: atlasRegTab,
+      lactose: Boolean($('atlas-lac-lactose')?.checked),
+      glucose: Boolean($('atlas-lac-glucose')?.checked),
+      acetylated: Boolean($('atlas-chrom-acet')?.checked),
+      ptcBeforeEjc: Boolean($('atlas-nmd-ptc')?.checked),
+      captionHost: $('atlas-reg-caption')
+    });
+  };
+  document.querySelectorAll('#atlas-reg-tabs [data-atlas-reg]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      atlasRegTab = btn.dataset.atlasReg || 'lac';
+      syncAtlasReg();
+    });
+  });
+  ['atlas-lac-lactose', 'atlas-lac-glucose', 'atlas-chrom-acet', 'atlas-nmd-ptc'].forEach((id) => {
+    $(id)?.addEventListener('change', syncAtlasReg);
+  });
+  syncAtlasReg();
+
+  // Cap. 11: Pipeline Clínico Interativo
+  let clinCase = 'hbs';
+  const syncAtlasClinical = () => {
+    document.querySelectorAll('#atlas-clin-cases [data-clin-case]').forEach(b => b.classList.toggle('active', b.dataset.clinCase === clinCase));
+    renderAtlasClinicalSvg($('atlas-clin-svg'), clinCase, $('atlas-clin-caption'));
+  };
+  document.querySelectorAll('#atlas-clin-cases [data-clin-case]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      clinCase = btn.dataset.clinCase || 'hbs';
+      syncAtlasClinical();
+    });
+  });
+  syncAtlasClinical();
 
   const updateAtlasPedigree = () => {
     renderAtlasPedigreeSvg($('atlas-pedigree-svg'), $('atlas-pedigree-desc'), $('atlas-pedigree-select')?.value || 'AR');
@@ -312,7 +477,8 @@ export function initAtlasStudio({
     });
   });
 
-  // Cap. 2: Regra de Chargaff
+  // Cap. 2: Regra de Chargaff + B-DNA 3D + Comparador Purina/Pirimidina
+  let chargaffAnimated = true;
   const updateChargaff = () => {
     const a = Number($('chargaff-a')?.value || 28);
     if ($('chargaff-a-val')) $('chargaff-a-val').textContent = `${a}%`;
@@ -328,9 +494,29 @@ export function initAtlasStudio({
         out.appendChild(tile);
       });
     }
-    renderChargaffVisual($('chargaff-bar'), $('chargaff-helix-svg'), a);
+    renderChargaffVisual($('chargaff-bar'), $('chargaff-helix-svg'), a, { animated: chargaffAnimated });
   };
   $('chargaff-a')?.addEventListener('input', updateChargaff);
+  $('chargaff-anim-toggle')?.addEventListener('click', () => {
+    chargaffAnimated = !chargaffAnimated;
+    const tog = $('chargaff-anim-toggle');
+    $('chargaff-helix-svg')?._setPaused?.(!chargaffAnimated);
+    if (tog) {
+      tog.classList.toggle('active', chargaffAnimated);
+      tog.setAttribute('aria-pressed', String(chargaffAnimated));
+      tog.innerHTML = chargaffAnimated
+        ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar 3D'
+        : '<i class="fas fa-play" aria-hidden="true"></i> Animar 3D';
+      hydrateIcons(tog);
+    }
+  });
+  document.querySelectorAll('#chargaff-pair-tabs [data-pair]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#chargaff-pair-tabs [data-pair]').forEach(b => b.classList.toggle('active', b === btn));
+      renderPurinePyrimidineSvg($('chargaff-pair-svg'), btn.dataset.pair, $('chargaff-pair-caption'));
+    });
+  });
+  renderPurinePyrimidineSvg($('chargaff-pair-svg'), 'AT', $('chargaff-pair-caption'));
   updateChargaff();
 
   // Cap. 3: Splicing & Splicing Alternativo
@@ -383,9 +569,17 @@ export function initAtlasStudio({
   };
 
   const syncCodonMatrixHighlight = (selectedCodon, info) => {
+    if (info?.prefix && !selectedCodon) {
+      document.querySelectorAll('#atlas-codon-quickgrid .codon-64-btn').forEach((btn) => {
+        btn.classList.remove('is-active', 'is-synonym');
+        btn.classList.toggle('is-prefix', Boolean(btn.dataset.codon?.startsWith(info.prefix)));
+      });
+      return;
+    }
     const abbr = String(info?.abbr || '').replace('*', '').toUpperCase();
     document.querySelectorAll('#atlas-codon-quickgrid .codon-64-btn').forEach((btn) => {
       const c = btn.dataset.codon;
+      btn.classList.remove('is-prefix');
       btn.classList.toggle('is-active', c === selectedCodon);
       btn.classList.toggle('is-synonym', Boolean(abbr && c !== selectedCodon && btn.dataset.aa === abbr));
     });

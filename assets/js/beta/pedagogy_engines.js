@@ -141,7 +141,7 @@ export const BNCC_LESSON_PLANS = {
       { min: '0–10 min', stage: 'Contextualização', action: 'Explorar Cap. 6 do Atlas sobre imunidade bacteriana adaptativa e ensaios Casgevy em HbS.', nav: { mode: 'atlas', ch: 'crispr' } },
       { min: '10–30 min', stage: 'Busca de PAMs', action: 'Carregar HBB 57 nt na Bancada CRISPR, comparar alvos SpCas9 vs LbCas12a e aplicar edição HDR.', nav: { mode: 'workbench', lab: 'crispr' } },
       { min: '30–40 min', stage: 'Segurança Off-Target', action: 'Testar scanner de off-targets e discutir critérios éticos em células somáticas vs germinativas.', nav: { mode: 'workbench', lab: 'crispr' } },
-      { min: '40–50 min', stage: 'Síntese Avaliativa', action: 'Registrar hipótese no Caderno do Aluno e resolver questões de Biotecnologia no Quiz.', nav: { mode: 'evaluation' } }
+      { min: '40–50 min', stage: 'Síntese Avaliativa', action: 'Registrar hipótese em Anotações e resolver questões de Biotecnologia no Quiz.', nav: { mode: 'evaluation' } }
     ]
   },
   mendel_epistasia: {
@@ -567,4 +567,30 @@ export function computeStudentProgressSummary({
     mockBestPct,
     axisBreakdown
   };
+}
+
+export function formatStudentProgressMarkdown(summary = {}, axisLabels = {}) {
+  const s = summary || {};
+  const lines = [
+    '# Meu Progresso em Genética & Biologia Molecular — ProteinSynthesis Beta 2.0',
+    `- **Data do relatório:** ${new Date().toLocaleDateString('pt-BR')}`,
+    `- **Avanço Global:** ${s.overallPct || 0}%`,
+    `- **Acurácia no Quiz:** ${s.quizAccuracyPct || 0}% (${s.quizOk || 0}/${s.quizTot || 0})`,
+    `- **Atlas Vivo:** ${s.atlasSolved || 0}/${s.atlasTotal || 11} capítulos concluídos`,
+    `- **Casos Clínicos & Missões:** ${s.casesDone || 0}/${s.totalCases || 4} casos · ${s.missionsDone || 0}/${s.totalMissions || 4} missões`,
+    `- **Simulados ENEM:** ${s.mockCount || 0} realizados (Melhor nota: ${s.mockBestPct || 0}%)`,
+    `- **Flashcards SRS:** ${s.srsReviewed || 0} termos revisados (${s.srsDue || 0} pendentes hoje)`,
+    `- **Caderno de Erros pendentes:** ${s.mistakesPending || 0}`,
+    '',
+    '## Desempenho por Eixo Temático'
+  ];
+  if (Array.isArray(s.axisBreakdown) && s.axisBreakdown.length) {
+    s.axisBreakdown.forEach((ax) => {
+      lines.push(`- **${axisLabels[ax.axis] || ax.axis}:** ${ax.pct}% (${ax.ok}/${ax.tot})`);
+    });
+  } else {
+    lines.push('- Nenhuma questão respondida ainda por eixo temático.');
+  }
+  lines.push('');
+  return lines.join('\n');
 }

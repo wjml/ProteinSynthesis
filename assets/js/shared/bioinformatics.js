@@ -107,11 +107,11 @@ export const DISEASE_CATALOG = [
     id: 'thalassemia',
     gene: 'HBB',
     title: 'Beta-Talassemia (Stop Prematuro)',
-    variant: 'c.17G>A (p.Trp6*)',
+    variant: 'c.47G>A (p.Trp16*)',
     inheritance: 'Autossômica Recessiva',
-    wildDna: 'TACCACGTGGACTGAACCCTCCTC',
-    mutDna: 'TACCACGTGGACTGAATCCTCCTC',
-    summary: 'Transição pontual C>T no molde (nt 17 · códon UGG → UAG) cria códon de parada prematuro Âmbar, truncando a síntese da cadeia beta-globina.'
+    wildDna: 'TACCACGTGGACTGAGGACTCCTCTTCAGACGGCAATGACGGGACACCCCGTTC',
+    mutDna: 'TACCACGTGGACTGAGGACTCCTCTTCAGACGGCAATGACGGGACATCCCGTTC',
+    summary: 'Variante clínica real de β⁰-talassemia no éxon 1 de HBB (c.47G>A · códon 16 UGG→UAG, p.Trp16* / Trp15* na cadeia madura): gera parada prematura Âmbar e aciona degradação via NMD.'
   },
   {
     id: 'cftr',
@@ -127,11 +127,11 @@ export const DISEASE_CATALOG = [
     id: 'hbb_crispr',
     gene: 'HBB · Éxon 1 (57 nt)',
     title: 'Segmento Estendido c/ PAMs NGG',
-    variant: 'c.20A>T (p.Glu6Val) + PAMs NGG',
+    variant: 'c.20A>T (p.Glu7Val / Glu6Val) + PAMs NGG',
     inheritance: 'Autossômica Recessiva',
-    wildDna: 'TACCACGTGGACTGAGGACTCCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
-    mutDna: 'TACCACGTGGACTGAGGACACCTCAAATGGCCTGAAACCTTTCGCCCAGGTTCCATT',
-    summary: 'Éxon 1 estendido de HBB com a transversão CTC→CAC (p.Glu6Val) e múltiplos motivos PAM 5\'-NGG-3\' para testes reais no Editor CRISPR e 6 ORFs.'
+    wildDna: 'TACCACGTGGACTGAGGACTCCTCTTCAGACGGCAATGACGGGACACCCCGTTCCAC',
+    mutDna: 'TACCACGTGGACTGAGGACACCTCTTCAGACGGCAATGACGGGACACCCCGTTCCAC',
+    summary: 'Éxon 1 autêntico de HBB (57 nt, códons 1–19) com a transversão CTC→CAC (p.Glu7Val) e múltiplos motivos PAM 5\'-NGG-3\' reais para testes no Editor CRISPR e 6 ORFs.'
   },
   {
     id: 'mt_co1',

@@ -171,57 +171,83 @@ export function alignNeedlemanWunsch(seqA = '', seqB = '', { match = 2, mismatch
   const n = a.length;
   const m = b.length;
 
-  if (n * m > 65000) {
-    const maxL = Math.max(n, m);
-    const alignedA = a.padEnd(maxL, '-');
-    const alignedB = b.padEnd(maxL, '-');
-    let matches = 0;
-    for (let i = 0; i < maxL; i++) if (alignedA[i] === alignedB[i] && alignedA[i] !== '-') matches++;
-    return { alignedA, alignedB, score: matches * match, identityPct: maxL ? Number(((matches / maxL) * 100).toFixed(1)) : 100 };
+  // Descasca prefixo e sufixo idênticos antes da matriz DP (permite alinhar sequências longas com indels locais)
+  let prefix = 0;
+  const minLen = Math.min(n, m);
+  while (prefix < minLen && a[prefix] === b[prefix]) prefix++;
+  let suffix = 0;
+  while (suffix < minLen - prefix && a[n - 1 - suffix] === b[m - 1 - suffix]) suffix++;
+
+  const aMid = a.slice(prefix, n - suffix);
+  const bMid = b.slice(prefix, m - suffix);
+  const nMid = aMid.length;
+  const mMid = bMid.length;
+  const prefStr = a.slice(0, prefix);
+  const sufStr = suffix > 0 ? a.slice(n - suffix) : '';
+
+  if (nMid === 0 && mMid === 0) {
+    return { alignedA: a, alignedB: b, score: n * match, identityPct: 100, truncated: false };
   }
 
-  const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
-  for (let i = 0; i <= n; i++) dp[i][0] = i * gap;
-  for (let j = 0; j <= m; j++) dp[0][j] = j * gap;
+  if (nMid * mMid > 65000) {
+    const maxMid = Math.max(nMid, mMid);
+    const alignedA = prefStr + aMid.padEnd(maxMid, '-') + sufStr;
+    const alignedB = prefStr + bMid.padEnd(maxMid, '-') + sufStr;
+    let matches = prefix + suffix;
+    for (let k = 0; k < maxMid; k++) {
+      if (aMid[k] && bMid[k] && aMid[k] === bMid[k]) matches++;
+    }
+    return {
+      alignedA,
+      alignedB,
+      score: matches * match,
+      identityPct: alignedA.length ? Number(((matches / alignedA.length) * 100).toFixed(1)) : 100,
+      truncated: true
+    };
+  }
 
-  for (let i = 1; i <= n; i++) {
-    for (let j = 1; j <= m; j++) {
-      const diag = dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? match : mismatch);
+  const dp = Array.from({ length: nMid + 1 }, () => new Int32Array(mMid + 1));
+  for (let i = 0; i <= nMid; i++) dp[i][0] = i * gap;
+  for (let j = 0; j <= mMid; j++) dp[0][j] = j * gap;
+
+  for (let i = 1; i <= nMid; i++) {
+    for (let j = 1; j <= mMid; j++) {
+      const diag = dp[i - 1][j - 1] + (aMid[i - 1] === bMid[j - 1] ? match : mismatch);
       const up = dp[i - 1][j] + gap;
       const left = dp[i][j - 1] + gap;
       dp[i][j] = Math.max(diag, up, left);
     }
   }
 
-  let i = n;
-  let j = m;
+  let i = nMid;
+  let j = mMid;
   const outA = [];
   const outB = [];
   while (i > 0 || j > 0) {
-    if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? match : mismatch)) {
-      outA.push(a[i - 1]);
-      outB.push(b[j - 1]);
+    if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + (aMid[i - 1] === bMid[j - 1] ? match : mismatch)) {
+      outA.push(aMid[i - 1]);
+      outB.push(bMid[j - 1]);
       i--;
       j--;
     } else if (i > 0 && dp[i][j] === dp[i - 1][j] + gap) {
-      outA.push(a[i - 1]);
+      outA.push(aMid[i - 1]);
       outB.push('-');
       i--;
     } else {
       outA.push('-');
-      outB.push(b[j - 1]);
+      outB.push(bMid[j - 1]);
       j--;
     }
   }
 
-  const alignedA = outA.reverse().join('');
-  const alignedB = outB.reverse().join('');
+  const alignedA = prefStr + outA.reverse().join('') + sufStr;
+  const alignedB = prefStr + outB.reverse().join('') + sufStr;
   let matches = 0;
   for (let k = 0; k < alignedA.length; k++) {
     if (alignedA[k] === alignedB[k] && alignedA[k] !== '-') matches++;
   }
   const identityPct = alignedA.length ? Number(((matches / alignedA.length) * 100).toFixed(1)) : 100;
-  return { alignedA, alignedB, score: dp[n][m], identityPct };
+  return { alignedA, alignedB, score: (prefix + suffix) * match + dp[nMid][mMid], identityPct, truncated: false };
 }
 
 const COMP_CODING = { A: 'T', T: 'A', C: 'G', G: 'C' };
@@ -240,7 +266,7 @@ function titleCaseAa(abbr = '') {
  */
 export function formatHgvsVariant(wild, cur) {
   if (!wild || !cur || !wild.dna || !cur.dna || wild.dna === cur.dna) return '';
-  const { alignedA, alignedB } = alignNeedlemanWunsch(wild.dna, cur.dna);
+  const { alignedA, alignedB, truncated } = alignNeedlemanWunsch(wild.dna, cur.dna);
 
   let first = -1;
   let last = -1;
@@ -259,6 +285,10 @@ export function formatHgvsVariant(wild, cur) {
     if (alignedA[k] !== '-') wtPosAt++;
     if (k === first) startWt = Math.max(1, wtPosAt);
     if (k === last) endWt = Math.max(startWt, wtPosAt);
+  }
+
+  if (truncated) {
+    return `c.${startWt}_${endWt}delins(complexo >255 nt) (p.?)`;
   }
 
   const segA = alignedA.slice(first, last + 1).replace(/-/g, '');

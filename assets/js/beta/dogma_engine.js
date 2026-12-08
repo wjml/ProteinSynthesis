@@ -161,9 +161,27 @@ export function buildRibosomePopoverInfo(kind, orgKey = 'euk', ctx = {}) {
   };
 }
 
+export function getCheckpointsForLayer(list = [], layer = 'intermediate') {
+  const matched = list.filter(q => !Array.isArray(q.layers) || q.layers.includes(layer));
+  return matched.length ? matched : list;
+}
+
 export const RIBO_CHECKPOINTS = [
   {
+    id: 'init-start',
+    layers: ['basic', 'intermediate'],
+    question: 'Qual códon do RNAm sinaliza o início da tradução no ribossomo e qual aminoácido ele codifica?',
+    options: [
+      'AUG (Metionina / Met) — códon iniciador',
+      'UAA — códon de parada Ocre',
+      'GGG — códon de Glicina'
+    ],
+    correct: 0,
+    explain: 'O ribossomo localiza a trinca 5\'-AUG-3\' para posicionar o primeiro aminoácido (Metionina) e definir o quadro de leitura.'
+  },
+  {
     id: 'init-p',
+    layers: ['basic', 'intermediate', 'advanced'],
     question: 'Em qual sítio ribossomal o tRNA iniciador (Met-tRNAi / fMet-tRNAi) acopla diretamente sobre o códon AUG?',
     options: [
       'Sítio A (como todos os demais tRNAs)',
@@ -175,6 +193,7 @@ export const RIBO_CHECKPOINTS = [
   },
   {
     id: 'ptc-ribozyme',
+    layers: ['intermediate', 'advanced'],
     question: 'Qual componente catalisa diretamente a formação da ligação peptídica no Centro Peptidil-Transferase (PTC)?',
     options: [
       'Uma proteína enzimática da subunidade menor (30S/40S)',
@@ -186,6 +205,7 @@ export const RIBO_CHECKPOINTS = [
   },
   {
     id: 'stop-rf',
+    layers: ['basic', 'intermediate', 'advanced'],
     question: 'O que acontece quando um códon de parada (UAA, UAG ou UGA) entra no Sítio A?',
     options: [
       'Um tRNA especial chamado tRNA-STOP adiciona um aminoácido terminal',
@@ -197,6 +217,7 @@ export const RIBO_CHECKPOINTS = [
   },
   {
     id: 'transloc-gtp',
+    layers: ['advanced'],
     question: 'Qual fator dependente de GTP move o ribossomo exatamente 3 nucleotídeos (1 códon) no sentido 5\'→3\'?',
     options: [
       'EF-G (procariotos) / eEF2 (eucariotos)',
@@ -329,9 +350,10 @@ export function buildPreMrnaModel(templateDna = '', { org = 'euk', altSplice = f
         cap5: capCoTx,
         elongEnd: txSteps,
         spliceInit: txSteps + 1,
-        spliceLariat: txSteps + 2,
-        polyA: txSteps + 3,
-        mature: txSteps + 4
+        spliceAttack: txSteps + 2,
+        spliceLariat: txSteps + 3,
+        polyA: txSteps + 4,
+        mature: txSteps + 5
       }
     : {
         promoter: 0,
@@ -413,7 +435,20 @@ export function buildTxPopoverInfo(kind, orgKey = 'euk', ctx = {}) {
 
 export const TX_CHECKPOINTS = [
   {
+    id: 'tx-uracil',
+    layers: ['basic', 'intermediate'],
+    question: 'Durante a transcrição, quando o molde de DNA apresenta Adenina (A), qual base ribonucleotídica é incorporada no RNA nascente?',
+    options: [
+      'Uracila (U), pois o RNA utiliza U no lugar de Timina (T)',
+      'Guanina (G)',
+      'Citosina (C)'
+    ],
+    correct: 0,
+    explain: 'No pareamento DNA→RNA: A do molde pareia com U (Uracila), T pareia com A, C pareia com G e G pareia com C.'
+  },
+  {
     id: 'tx-no-primer',
+    layers: ['basic', 'intermediate', 'advanced'],
     question: 'Qual é uma diferença bioquímica fundamental entre a RNA Polimerase II e a DNA Polimerase durante a iniciação?',
     options: [
       'A RNA Polimerase inicia a síntese 5\'→3\' de novo sem precisar de primer pré-existente',
@@ -425,6 +460,7 @@ export const TX_CHECKPOINTS = [
   },
   {
     id: 'tx-lariat',
+    layers: ['intermediate', 'advanced'],
     question: 'Durante o splicing eucariótico pelo Spliceossomo, qual nucleotídeo do íntron inicia o ataque 2\'-OH que forma o laço Lariat?',
     options: [
       'A Guanina do sítio aceptor AG-3\'',
@@ -436,6 +472,7 @@ export const TX_CHECKPOINTS = [
   },
   {
     id: 'tx-alt',
+    layers: ['basic', 'intermediate', 'advanced'],
     question: 'Qual é a consequência biológica do Splicing Alternativo (como Exon Skipping)?',
     options: [
       'Um único gene pode gerar múltiplas isoformas proteicas com domínios e funções distintas',

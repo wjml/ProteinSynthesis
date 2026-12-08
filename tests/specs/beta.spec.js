@@ -117,6 +117,9 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     await expect(page.locator('#pedigree-recurrence')).toContainText('20.0%');
     await page.locator('#pedigree-pattern-select').selectOption('MT');
     await expect(page.locator('#pedigree-desc')).toContainText('Mitocondrial');
+    await page.locator('#pedigree-mode-tabs [data-ped-tab="nsgc"]').click();
+    await expect(page.locator('#nsgc-svg-host svg')).toBeVisible();
+    await page.locator('#pedigree-mode-tabs [data-ped-tab="models"]').click();
 
     await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click();
     await expect(page.locator('#karyo-denver-grid .karyo-pair')).toHaveCount(23);
@@ -137,8 +140,6 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     await expect(page.locator('#qpcr-svg-host svg')).toBeVisible();
     await page.locator('#research-mode-tabs [data-res-tab="acmg"]').click();
     await expect(page.locator('#acmg-tier-badge')).toContainText('Patogênica');
-    await page.locator('#research-mode-tabs [data-res-tab="nsgc"]').click();
-    await expect(page.locator('#nsgc-svg-host svg')).toBeVisible();
 
     // Modos Cognitivos (Atlas Vivo 9 capítulos em ordem crescente 1->9 + Avaliação Quiz completo)
     await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
@@ -179,7 +180,7 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     await expect(page.locator('#atlas-disease-svg svg')).toBeVisible();
     await expect(page.locator('#atlas-allele-wt')).toBeVisible();
     await page.locator('#atlas-disease-select').selectOption('thalassemia');
-    await expect(page.locator('#atlas-allele-wt')).toContainText('Trp6');
+    await expect(page.locator('#atlas-allele-wt')).toContainText('Trp16');
     await expect(page.locator('#atlas-allele-mut')).toContainText('UAG');
     await expect(page.locator('#atlas-send-to-bench')).toBeVisible();
     await page.locator('#atlas-chapter-tabs [data-atlas-ch="crispr"]').click();
@@ -224,11 +225,14 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     await expect(page.locator('#quiz-meta-badge')).toContainText('Banco (155)');
     await page.locator('#beta-quiz-hint-btn').click();
     await expect(page.locator('#eval-hint')).toBeVisible();
+    await expect(page.locator('#docente-school')).toBeHidden();
+    await page.locator('#eval-hub-tabs [data-eval-tab="docente"]').click();
     await page.locator('#docente-version').selectOption('student');
     await expect(page.locator('#docente-version-badge')).toContainText('Versão Aluno');
     await expect(page.locator('#docente-preview .docente-answer-key')).toHaveCount(0);
     await page.locator('#docente-version').selectOption('professor');
     await expect(page.locator('#docente-preview .docente-answer-key')).toHaveCount(1);
+    await page.locator('#eval-hub-tabs [data-eval-tab="core"]').click();
     await page.locator('#beta-quiz-diff').selectOption('dificil');
     await expect(page.locator('#eval-options .eval-opt-btn')).toHaveCount(4);
     await page.locator('#beta-quiz-diff').selectOption('all');
@@ -444,6 +448,7 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     await page.locator('#fasta-textarea').fill('>Teste_FASTA\nTACCACGTGGACTGAGGACTCCTC');
     await page.locator('#fasta-confirm-btn').click();
     await expect(page.locator('#wb-seq-stats')).toHaveText(/^24 nt\b/);
+    await page.locator('#wb-export-menu > summary').click();
     await page.locator('#wb-snapshot-btn').click();
     await expect(page.locator('#wb-snapshots-list .snapshot-item').first()).toBeVisible();
     await page.reload();

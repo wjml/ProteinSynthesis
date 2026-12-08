@@ -9,11 +9,14 @@
  */
 
 import {
+  safeNumInput,
   designPrimerPair,
   HBB_DIAGNOSTIC_RFLP,
   HBB_PARALOG_LOCI,
   GEL_ENZYMES,
+  GEL_LADDERS,
   simulateVirtualDigest,
+  computeGelMigration,
   simulateBaseEditing,
   scanCrisprOffTargets,
   analyzeThreePointEightClasses,
@@ -21,6 +24,8 @@ import {
   ACMG_CRITERIA,
   classifyAcmg2015,
   computeQpcrDdct,
+  computeQpcrStandardCurve,
+  computeMeltCurve,
   inferCustomPedigreePatterns,
   computePairwiseAlignment,
   analyzeMolecularCytogenetics,
@@ -39,85 +44,124 @@ function elSvg(tag, attrs = {}, text = '') {
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * 1. GEL DE AGAROSE VIRTUAL (SVG UV + ESCALA LOGARÍTMICA + LADDER)
+ * 1. GEL DE AGAROSE / PAGE VIRTUAL (FERGUSON + CORANTES + LADDER)
  * ═══════════════════════════════════════════════════════════════ */
-export function renderAgaroseGelSvg(host, { ladder, lanes = [] } = {}) {
-  if (!host) return;
+export function renderAgaroseGelSvg(host, {
+  ladder,
+  lanes = [],
+  matrix = 'agarose',
+  gelPct = 2.0,
+  runMin = 45,
+  ladderKey = '100bp'
+} = {}) {
+  if (!host) return null;
   host.textContent = '';
 
   const sampleFrags = lanes.flatMap(l => l.frags || []).filter(v => Number.isFinite(v) && v > 0);
   const minFrag = sampleFrags.length ? Math.min(...sampleFrags) : 100;
-  const maxFrag = sampleFrags.length ? Math.max(...sampleFrags) : 500;
-  const isPage = minFrag < 50;
-  const activeLadder = ladder || (isPage ? [500, 200, 100, 50, 20, 10] : [1000, 500, 300, 200, 100, 50]);
-  const maxRef = Math.max(1500, maxFrag + 200, activeLadder[0] || 1000);
-  const minRef = isPage ? 6 : 20;
+  const effMatrix = matrix || (minFrag < 50 ? 'page' : 'agarose');
+  const effPct = gelPct || (effMatrix === 'page' ? 12 : 2.0);
+  const effLadderKey = ladderKey || (effMatrix === 'page' ? 'page_ultralow' : '100bp');
+
+  const mig = computeGelMigration({
+    lanes,
+    matrix: effMatrix,
+    gelPct: effPct,
+    runMin,
+    ladderKey: effLadderKey
+  });
+  if (Array.isArray(ladder) && ladder.length && mig.lanes[0]) {
+    mig.lanes[0].frags = ladder;
+    const recalc = computeGelMigration({ lanes: [{ label: 'Ladder', frags: ladder, isLadder: true }], matrix: effMatrix, gelPct: effPct, runMin, ladderKey: effLadderKey });
+    mig.lanes[0].bands = recalc.lanes[1]?.bands || mig.lanes[0].bands;
+  }
 
   const W = 580;
-  const H = 248;
-  const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Simulador de eletroforese em gel ${isPage ? 'PAGE 15%' : 'agarose 2,5%'} com ladder e fragmentos de restrição` });
+  const H = 256;
+  const yTop = 48;
+  const yBot = 212;
+  const gelSpan = yBot - yTop;
+  const rfToY = (rf) => yTop + Math.min(1.06, Math.max(0.02, rf)) * gelSpan;
+
+  const matLabel = mig.matrix === 'page' ? `PAGE ${mig.gelPct.toFixed(0)}%` : `AGAROSE ${mig.gelPct.toFixed(1)}%`;
+  const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Simulador de eletroforese em gel ${matLabel} (${mig.runMin} min) com ladder e fragmentos de restrição` });
 
   // Fundo escuro UV (transiluminador SYBR Safe / EtBr)
   svg.appendChild(elSvg('rect', { x: 4, y: 4, width: W - 8, height: H - 8, rx: 12, fill: '#0b1220', stroke: '#334155', 'stroke-width': 1.5 }));
-  svg.appendChild(elSvg('text', { x: 16, y: 20, 'font-size': 8.1, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8' },
-    isPage ? 'GEL DE POLIACRILAMIDA (PAGE 15% · UV 302 nm)' : 'GEL DE AGAROSE 2,5% (PCR-RFLP · UV 302 nm)'));
-  svg.appendChild(elSvg('text', { x: W - 16, y: 20, 'text-anchor': 'end', 'font-size': 8.1, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#38bdf8' }, 'Polo (−) topo → Polo (+) base'));
+  svg.appendChild(elSvg('text', { x: 16, y: 20, 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8' },
+    `GEL ${matLabel} · ${mig.runMin} min · UV 302 nm`));
+  svg.appendChild(elSvg('text', { x: W - 16, y: 20, 'text-anchor': 'end', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#38bdf8' }, 'Polo (−) topo → Polo (+) base'));
 
-  // Mapeamento logarítmico realista: mantém margem segura (y=48..200) acima do rótulo da canaleta (y=234)
-  const minLog = Math.log10(minRef);
-  const maxLog = Math.log10(maxRef);
-  const bpToY = (bp) => {
-    const clamped = Math.max(minRef, Math.min(maxRef, bp));
-    const frac = (maxLog - Math.log10(clamped)) / Math.max(0.1, maxLog - minLog);
-    return 48 + frac * 152;
-  };
+  // Corantes de rastreamento (Xileno Cianol & Azul de Bromofenol)
+  [
+    { lbl: `XC ~${mig.dyes.xcBp}pb`, rf: mig.dyes.xcRf, clr: '#a78bfa' },
+    { lbl: `BPB ~${mig.dyes.bpbBp}pb`, rf: mig.dyes.bpbRf, clr: '#38bdf8' }
+  ].forEach((d) => {
+    if (d.rf >= 0.05 && d.rf <= 1.01) {
+      const dy = rfToY(d.rf);
+      svg.appendChild(elSvg('line', { x1: 18, y1: dy.toFixed(1), x2: W - 18, y2: dy.toFixed(1), stroke: d.clr, 'stroke-width': 0.9, 'stroke-dasharray': '4 4', opacity: 0.45 }));
+      svg.appendChild(elSvg('text', { x: W - 18, y: (dy - 2.5).toFixed(1), 'text-anchor': 'end', 'font-size': 6.8, 'font-family': 'IBM Plex Mono, monospace', fill: d.clr, opacity: 0.85 }, d.lbl));
+    }
+  });
 
-  const allLanes = [{ label: 'Ladder', frags: activeLadder, isLadder: true }, ...lanes];
-  const colW = (W - 60) / Math.max(1, allLanes.length);
+  // Borda inferior do gel para sinalizar run-off
+  svg.appendChild(elSvg('line', { x1: 16, y1: yBot, x2: W - 16, y2: yBot, stroke: '#475569', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
 
-  allLanes.forEach((lane, idx) => {
-    const cx = 46 + idx * colW + colW * 0.42;
-    const bw = Math.min(54, colW * 0.52);
+  const colW = (W - 60) / Math.max(1, mig.lanes.length);
+
+  mig.lanes.forEach((lane, idx) => {
+    const cx = 44 + idx * colW + colW * 0.42;
+    const bw = Math.min(52, colW * 0.50);
     // Poço (well) no topo
     svg.appendChild(elSvg('rect', { x: cx - bw / 2, y: 30, width: bw, height: 10, rx: 2, fill: '#1e293b', stroke: '#64748b', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: cx, y: H - 14, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#e2e8f0' }, lane.label));
+    svg.appendChild(elSvg('text', { x: cx, y: H - 12, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#e2e8f0' }, lane.label));
 
-    (lane.frags || []).forEach((bp) => {
-      const y = bpToY(bp);
+    (lane.bands || []).forEach((band) => {
+      if (band.runOff) {
+        svg.appendChild(elSvg('text', { x: cx, y: yBot + 10, 'text-anchor': 'middle', 'font-size': 7.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#f87171' },
+          `${band.bp}pb ↓`));
+        return;
+      }
+      const y = rfToY(band.rf);
       const glow = lane.isLadder ? '#38bdf8' : '#34d399';
       svg.appendChild(elSvg('rect', { x: cx - bw / 2 - 2, y: y - 3.5, width: bw + 4, height: 7, rx: 3.5, fill: glow, opacity: 0.25 }));
       svg.appendChild(elSvg('rect', { x: cx - bw / 2, y: y - 1.8, width: bw, height: 3.6, rx: 1.8, fill: lane.isLadder ? '#7dd3fc' : '#6ee7b7' }));
       const lblX = lane.isLadder ? cx - bw / 2 - 4 : cx + bw / 2 + 4;
       const anchor = lane.isLadder ? 'end' : 'start';
-      svg.appendChild(elSvg('text', { x: lblX, y: y + 2.8, 'text-anchor': anchor, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: lane.isLadder ? '#94a3b8' : '#a7f3d0' }, `${bp}pb`));
+      svg.appendChild(elSvg('text', { x: lblX, y: y + 2.8, 'text-anchor': anchor, 'font-size': 7.3, 'font-family': 'IBM Plex Mono, monospace', fill: lane.isLadder ? '#94a3b8' : '#a7f3d0' }, `${band.bp}pb`));
     });
   });
 
   host.appendChild(svg);
+  return mig;
 }
 
 /* ═══════════════════════════════════════════════════════════════
- * 2. ELETROFEROGRAMA SANGER 4-CANAIS (WT / HETEROZIGOTO / MUT)
+ * 2. ELETROFEROGRAMA SANGER 4-CANAIS (+ PHRED Q-SCORE & INDEL HET)
  * ═══════════════════════════════════════════════════════════════ */
-export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het') {
+export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het', { showPhred = true } = {}) {
   if (!host) return;
   host.textContent = '';
 
   const sWt = String(wtSeq || 'ATGGTGCACCTGACTCCTGAG').toUpperCase().replace(/[^ATCG]/g, '').slice(0, 24);
-  const sMut = String(mutSeq || sWt).toUpperCase().replace(/[^ATCG]/g, '').slice(0, 24);
+  let sMut = String(mutSeq || sWt).toUpperCase().replace(/[^ATCG]/g, '').slice(0, 24);
+  const indelPos = zygosity === 'indel_het' ? Math.min(8, Math.max(3, Math.floor(sWt.length / 3))) : -1;
+  if (zygosity === 'indel_het' && sWt.length > indelPos + 2) {
+    // Modela deleção de 1 pb em heterozigose deslocando todos os picos subsequentes (-1 nt)
+    sMut = sWt.slice(0, indelPos) + sWt.slice(indelPos + 1) + (mutSeq[indelPos] || 'A');
+  }
   const n = Math.max(1, Math.min(24, Math.max(sWt.length, sMut.length)));
 
   const W = 620;
-  const H = 156;
+  const H = 164;
   const padL = 22;
   const step = (W - padL * 2) / n;
-  const baseY = 122;
-  const peakH = 74;
+  const baseY = 126;
+  const peakH = 72;
 
   const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Eletroferograma Sanger capilar modo ${zygosity}` });
   svg.appendChild(elSvg('rect', { x: 2, y: 2, width: W - 4, height: H - 4, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
 
-  // Cores padrão de eletroforese capilar Sanger (ABI Prism adaptadas Light/Dark WCAG AA)
   const clrMap = {
     A: 'var(--sanger-a)',
     T: 'var(--sanger-t)',
@@ -129,59 +173,73 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het')
     svg.appendChild(elSvg('circle', { cx: lx, cy: 13, r: 3.2, fill: clrMap[b] }));
     svg.appendChild(elSvg('text', { x: lx + 6, y: 15.8, 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: clrMap[b] }, b));
   });
+  if (showPhred) {
+    svg.appendChild(elSvg('text', { x: padL, y: 15, 'font-size': 7.3, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
+      zygosity === 'indel_het' ? 'Phred Q ↓ após indel (-1 pb)' : 'Phred Q-score (barras de fundo)'));
+  }
 
-  // Constrói 4 canais gaussianos contínuos (A, T, C, G)
   const samples = 260;
   const channels = { A: new Float32Array(samples), T: new Float32Array(samples), C: new Float32Array(samples), G: new Float32Array(samples) };
   const sigma = step * 0.25;
+  const isMixed = zygosity === 'het' || zygosity === 'indel_het';
 
   for (let i = 0; i < n; i++) {
     const cx = padL + (i + 0.5) * step;
     const b1 = sWt[i] || sMut[i];
     const b2 = sMut[i] || sWt[i];
     const isDiff = b1 && b2 && b1 !== b2;
+    const isIndelShift = indelPos >= 0 && i >= indelPos;
 
-    if (isDiff && zygosity === 'het') {
-      svg.appendChild(elSvg('rect', { x: cx - step * 0.45, y: 12, width: step * 0.9, height: baseY - 10, rx: 4, fill: 'var(--danger-soft)', opacity: 0.7 }));
+    if (showPhred) {
+      const qVal = (isMixed && (isDiff || isIndelShift)) ? (isIndelShift ? 15 : 19) : 39;
+      const barH = (qVal / 45) * 44;
+      const barClr = qVal < 22 ? 'var(--danger)' : 'var(--accent)';
+      svg.appendChild(elSvg('rect', {
+        x: (cx - step * 0.34).toFixed(1),
+        y: (baseY - barH).toFixed(1),
+        width: (step * 0.68).toFixed(1),
+        height: barH.toFixed(1),
+        rx: 2,
+        fill: barClr,
+        opacity: qVal < 22 ? 0.16 : 0.08
+      }));
+    }
+
+    if ((isDiff && isMixed) || (isIndelShift && i === indelPos)) {
+      svg.appendChild(elSvg('rect', { x: cx - step * 0.45, y: 18, width: step * 0.9, height: baseY - 16, rx: 4, fill: 'var(--danger-soft)', opacity: 0.55 }));
     }
 
     for (let s = 0; s < samples; s++) {
       const x = padL + (s / (samples - 1)) * (W - padL * 2);
       if (zygosity === 'wt' && b1) {
-        const g = Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
-        channels[b1][s] += g * 1.0;
+        channels[b1][s] += Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
       } else if (zygosity === 'mut' && b2) {
-        const g = Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
-        channels[b2][s] += g * 1.0;
-      } else if (isDiff) {
-        // Deslocamento sutil de fase (±0.95 px) + assimetria realista (0.58 vs 0.48) para revelar ambos os picos no heterozigoto
+        channels[b2][s] += Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
+      } else if (isMixed && (isDiff || isIndelShift)) {
         const g1 = Math.exp(-0.5 * ((x - (cx - 0.95)) / sigma) ** 2);
-        const g2 = Math.exp(-0.5 * ((x - (cx + 0.95)) / sigma) ** 2);
-        if (b1) channels[b1][s] += g1 * 0.58;
+        const g2 = Math.exp(-0.5 * ((x - (cx + 1.15)) / sigma) ** 2);
+        if (b1) channels[b1][s] += g1 * 0.56;
         if (b2) channels[b2][s] += g2 * 0.48;
       } else if (b1) {
-        const g = Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
-        channels[b1][s] += g * 1.0;
+        channels[b1][s] += Math.exp(-0.5 * ((x - cx) / sigma) ** 2);
       }
     }
 
-    // Chamada de base IUPAC acima do pico (ex.: A/T ou W em heterozigoto)
-    const callTxt = (zygosity === 'het' && isDiff) ? `${b1}/${b2}` : (zygosity === 'mut' ? (b2 || '—') : (b1 || '—'));
-    const callClr = (zygosity === 'het' && isDiff) ? 'var(--danger)' : (clrMap[zygosity === 'mut' ? b2 : b1] || 'var(--fg)');
+    const callTxt = (isMixed && isDiff) ? `${b1}/${b2}` : (zygosity === 'mut' ? (b2 || '—') : (b1 || '—'));
+    const callClr = (isMixed && (isDiff || isIndelShift)) ? 'var(--danger)' : (clrMap[zygosity === 'mut' ? b2 : b1] || 'var(--fg)');
     svg.appendChild(elSvg('text', {
-      x: cx.toFixed(1), y: 26, 'text-anchor': 'middle',
-      'font-size': isDiff && zygosity === 'het' ? 8.2 : 9.5, 'font-weight': 800,
+      x: cx.toFixed(1), y: 29, 'text-anchor': 'middle',
+      'font-size': isDiff && isMixed ? 7.8 : 9.2, 'font-weight': 800,
       'font-family': 'IBM Plex Mono, monospace', fill: callClr
     }, callTxt));
-    if ((i + 1) % 3 === 1 || (isDiff && zygosity === 'het')) {
+    if ((i + 1) % 3 === 1 || (isDiff && isMixed)) {
       svg.appendChild(elSvg('text', {
-        x: cx.toFixed(1), y: 142, 'text-anchor': 'middle',
-        'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: isDiff ? 'var(--danger)' : 'var(--muted)'
+        x: cx.toFixed(1), y: 146, 'text-anchor': 'middle',
+        'font-size': 7.6, 'font-family': 'IBM Plex Mono, monospace', fill: isDiff ? 'var(--danger)' : 'var(--muted)'
       }, String(i + 1)));
     }
   }
 
-  // Linha de base e curvas dos 4 fluoróforos (fill suave + traço nítido)
   svg.appendChild(elSvg('line', { x1: padL, x2: W - padL, y1: baseY, y2: baseY, stroke: 'var(--border)', 'stroke-width': 1 }));
   ['A', 'T', 'C', 'G'].forEach((b) => {
     const arr = channels[b];
@@ -197,6 +255,55 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het')
     svg.appendChild(elSvg('path', { d: areaD, fill: clrMap[b], 'fill-opacity': '0.12', stroke: 'none' }));
     svg.appendChild(elSvg('polyline', { fill: 'none', stroke: clrMap[b], 'stroke-width': 1.85, points: pts.join(' ') }));
   });
+
+  host.appendChild(svg);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * 3. CURVAS RT-qPCR (AMPLIFICAÇÃO & MELTING -dF/dT)
+ * ═══════════════════════════════════════════════════════════════ */
+export function renderQpcrMeltSvg(host, meltData) {
+  if (!host || !meltData?.curve?.length) return;
+  host.textContent = '';
+
+  const W = 580;
+  const H = 196;
+  const padL = 40;
+  const padR = 16;
+  const padT = 30;
+  const padB = 26;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Curva de Melting SYBR Green (−dF/dT) com Tm ${meltData.tmAmplicon} °C` });
+
+  [0, 0.5, 1].forEach((v) => {
+    const y = padT + (1 - v) * plotH;
+    svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
+  });
+  [65, 73.5, 80, 85, 90, 95].forEach((t) => {
+    const x = padL + ((t - 65) / 30) * plotW;
+    svg.appendChild(elSvg('text', { x: x.toFixed(1), y: H - 7, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `${t}°C`));
+  });
+
+  const pts = meltData.curve.map((pt) => {
+    const x = padL + ((pt.temp - 65) / 30) * plotW;
+    const y = padT + (1 - Math.min(1.05, pt.dFdT)) * plotH;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  const areaD = `M ${padL},${padT + plotH} L ${pts.replace(/ /g, ' L ')} L ${W - padR},${padT + plotH} Z`;
+  svg.appendChild(elSvg('path', { d: areaD, fill: 'var(--accent)', 'fill-opacity': '0.16', stroke: 'none' }));
+  svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.4, points: pts }));
+
+  const tmX = padL + ((meltData.tmAmplicon - 65) / 30) * plotW;
+  svg.appendChild(elSvg('line', { x1: tmX.toFixed(1), y1: padT, x2: tmX.toFixed(1), y2: padT + plotH, stroke: 'var(--accent)', 'stroke-dasharray': '3 3' }));
+  svg.appendChild(elSvg('text', { x: tmX.toFixed(1), y: 18, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
+    `Amplicon Específico (Tm ${meltData.tmAmplicon} °C)`));
+
+  if (meltData.hasPrimerDimer) {
+    const dX = padL + ((73.5 - 65) / 30) * plotW;
+    svg.appendChild(elSvg('line', { x1: dX.toFixed(1), y1: padT + 40, x2: dX.toFixed(1), y2: padT + plotH, stroke: 'var(--danger)', 'stroke-dasharray': '3 3' }));
+    svg.appendChild(elSvg('text', { x: dX.toFixed(1), y: padT + 34, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '⚠ Dímero (73,5 °C)'));
+  }
 
   host.appendChild(svg);
 }
@@ -471,25 +578,46 @@ export function initResearchStudio({
       btn.addEventListener('click', () => {
         const tab = btn.dataset.resTab;
         document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach(b => b.classList.toggle('active', b === btn));
-        ['pcr', 'sanger', 'pairwise', 'acmg', 'nsgc'].forEach((id) => {
+        ['pcr', 'sanger', 'pairwise', 'acmg'].forEach((id) => {
           const p = $(`research-sub-${id}`);
           if (p) p.hidden = id !== tab;
         });
       });
     });
 
-    // 1. Designer de Primers (SantaLucia NN) + Gel de Agarose Virtual (PCR-RFLP)
+    // 1. Designer de Primers (SantaLucia NN) + Gel de Agarose / PAGE Virtual (PCR-RFLP)
     const enzSel = $('gel-enzyme-select');
+    const enz2Sel = $('gel-enzyme2-select');
     if (enzSel && !enzSel.options.length) {
       GEL_ENZYMES.forEach((e) => {
         const opt = document.createElement('option');
         opt.value = e.name;
         opt.textContent = `${e.name} (${e.site})`;
         enzSel.appendChild(opt);
+        if (enz2Sel) {
+          const opt2 = document.createElement('option');
+          opt2.value = e.name;
+          opt2.textContent = `${e.name} (${e.site})`;
+          enz2Sel.appendChild(opt2);
+        }
       });
     }
 
     let useHbbDiagnostic = false;
+    $('gel-matrix-select')?.addEventListener('change', () => {
+      const mat = $('gel-matrix-select')?.value;
+      const pctEl = $('gel-pct-input');
+      const ladEl = $('gel-ladder-select');
+      if (mat === 'page') {
+        if (pctEl && safeNumInput(pctEl, 2) < 5) pctEl.value = '10';
+        if (ladEl && ladEl.value === '100bp') ladEl.value = 'page_ultralow';
+      } else {
+        if (pctEl && safeNumInput(pctEl, 10) > 4.5) pctEl.value = '2.0';
+        if (ladEl && ladEl.value === 'page_ultralow') ladEl.value = '100bp';
+      }
+      renderPcrAndGel();
+    });
+
     const renderPcrAndGel = () => {
       const ctx = getContext();
       const curCoding = useHbbDiagnostic
@@ -498,19 +626,25 @@ export function initResearchStudio({
       const wtCoding = useHbbDiagnostic
         ? HBB_DIAGNOSTIC_RFLP.wt
         : (ctx.wildAnalysis?.complementDna || 'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTG');
-      const pLen = Number($('pcr-primer-len')?.value || 18);
-      const naMm = Number($('pcr-na-mm')?.value || 50);
-      const mgMm = Number($('pcr-mg-mm')?.value ?? 1.5);
+      const pLen = safeNumInput($('pcr-primer-len'), 18, { min: 12, max: 26 });
+      const naMm = safeNumInput($('pcr-na-mm'), 50, { min: 5, max: 500 });
+      const mgMm = safeNumInput($('pcr-mg-mm'), 1.5, { min: 0, max: 10 });
+      const dntpMm = safeNumInput($('pcr-dntp-mm'), 0.8, { min: 0, max: 4 });
+      const primerNm = safeNumInput($('pcr-primer-nm'), 250, { min: 25, max: 2000 });
+      const taRaw = $('pcr-ta-override')?.value ?? '';
+      const taOverride = taRaw !== '' ? safeNumInput(taRaw, null, { min: 30, max: 80 }) : null;
+      const cycles = safeNumInput($('pcr-cycles'), 30, { min: 15, max: 45 });
 
-      const pair = designPrimerPair(curCoding, { targetLen: pLen, naMm, mgMm });
+      const pair = designPrimerPair(curCoding, { targetLen: pLen, naMm, mgMm, dntpMm, primerNm, taOverride, cycles });
       const out = $('pcr-primers-out');
       if (out) {
         if (!pair.valid) {
           out.textContent = pair.reason;
         } else {
           const srcTag = useHbbDiagnostic ? `[${HBB_DIAGNOSTIC_RFLP.label}] ` : '';
+          const taInfo = taOverride !== null ? `${pair.taUsed} °C manual (ótimo ${pair.taOpt} °C)` : `${pair.taOpt} °C`;
           out.textContent =
-            `${srcTag}Amplicon: ${pair.ampliconBp} pb | Ta ótima ≈ ${pair.taOpt} °C | ΔTm = ${pair.deltaTm} °C ([Na⁺]=${naMm} mM, [Mg²⁺]=${mgMm} mM)\n` +
+            `${srcTag}Amplicon: ${pair.ampliconBp} pb | Ta: ${taInfo} | ${pair.cycles} ciclos | ΔTm = ${pair.deltaTm} °C ([Na⁺]=${naMm} mM, [Mg²⁺]=${mgMm} mM, dNTP=${pair.dntpMm} mM, Primer=${pair.primerNm} nM)\n` +
             `${pair.qualityNote}\n` +
             `Fwd (5'→3', ${pair.fwd.len} nt): ${pair.fwd.seq} · Tm ${pair.fwd.tm} °C · GC ${pair.fwd.gcPct}% · Clamp ${pair.fwd.gcClamp ? '✓' : '—'}\n` +
             `Rev (5'→3', ${pair.rev.len} nt): ${pair.rev.seq} · Tm ${pair.rev.tm} °C · GC ${pair.rev.gcPct}% · Clamp ${pair.rev.gcClamp ? '✓' : '—'}`;
@@ -518,19 +652,29 @@ export function initResearchStudio({
       }
 
       const enzName = $('gel-enzyme-select')?.value || GEL_ENZYMES[0].name;
+      const enz2Name = $('gel-enzyme2-select')?.value || 'none';
       const topo = $('gel-topology-select')?.value || 'linear';
-      const digWt = simulateVirtualDigest(wtCoding, enzName, topo);
-      const digCur = simulateVirtualDigest(curCoding, enzName, topo);
-      renderAgaroseGelSvg($('gel-svg-host'), {
-        lanes: [
-          { label: useHbbDiagnostic ? 'HbA (WT)' : 'WT Dig.', frags: digWt.fragments },
-          { label: useHbbDiagnostic ? 'HbS (Mut)' : 'Atual Dig.', frags: digCur.fragments },
-          { label: 'Sem Corte', frags: [curCoding.length] }
-        ]
-      });
+      const matrix = $('gel-matrix-select')?.value || 'agarose';
+      const gelPct = safeNumInput($('gel-pct-input'), matrix === 'page' ? 10 : 2.0, { min: 0.7, max: 15 });
+      const ladderKey = $('gel-ladder-select')?.value || (matrix === 'page' ? 'page_ultralow' : '100bp');
+      const runMin = safeNumInput($('gel-runtime-min'), 45, { min: 15, max: 90 });
+      const showHet = $('gel-het-lane') ? Boolean($('gel-het-lane').checked) : true;
+
+      const digWt = simulateVirtualDigest(wtCoding, enzName, topo, enz2Name);
+      const digCur = simulateVirtualDigest(curCoding, enzName, topo, enz2Name);
+      const hetFrags = [...new Set([...digWt.fragments, ...digCur.fragments])].sort((a, b) => b - a);
+      const lanes = [
+        { label: useHbbDiagnostic ? 'HbAA (WT)' : 'WT Dig.', frags: digWt.fragments },
+        ...(showHet ? [{ label: useHbbDiagnostic ? 'HbAS (Het)' : 'Het WT/Mut', frags: hetFrags }] : []),
+        { label: useHbbDiagnostic ? 'HbSS (Mut)' : 'Atual Dig.', frags: digCur.fragments },
+        { label: 'Sem Corte', frags: [curCoding.length] }
+      ];
+      const mig = renderAgaroseGelSvg($('gel-svg-host'), { lanes, matrix, gelPct, runMin, ladderKey });
       if ($('gel-summary-out')) {
+        const alertTxt = mig?.alerts?.length ? `\n${mig.alerts.join(' · ')}` : '';
         $('gel-summary-out').textContent =
-          `${digCur.enzyme} (${topo}): ${useHbbDiagnostic ? 'HbA' : 'WT'} → [${digWt.fragments.join(' + ')} pb] (${digWt.cuts.length} corte(s)) | ${useHbbDiagnostic ? 'HbS' : 'Atual'} → [${digCur.fragments.join(' + ')} pb] (${digCur.cuts.length} corte(s)) · ${digCur.note || ''}`;
+          `${digCur.enzyme} (${topo}) · ${mig?.ladderLabel || ''} · ${matrix === 'page' ? `PAGE ${gelPct}%` : `Agarose ${gelPct}%`} (${runMin} min): ` +
+          `${useHbbDiagnostic ? 'HbAA' : 'WT'} → [${digWt.fragments.join(' + ')} pb] | ${useHbbDiagnostic ? 'HbSS' : 'Atual'} → [${digCur.fragments.join(' + ')} pb] · ${digCur.note || ''}${alertTxt}`;
       }
     };
     renderPcrAndGelFn = () => {
@@ -538,7 +682,10 @@ export function initResearchStudio({
       $('pcr-load-hbb294-btn')?.classList.remove('active');
       renderPcrAndGel();
     };
-    ['pcr-primer-len', 'pcr-na-mm', 'pcr-mg-mm', 'gel-enzyme-select', 'gel-topology-select'].forEach(id => $(id)?.addEventListener('change', renderPcrAndGel));
+    [
+      'pcr-primer-len', 'pcr-na-mm', 'pcr-mg-mm', 'pcr-dntp-mm', 'pcr-primer-nm', 'pcr-ta-override', 'pcr-cycles',
+      'gel-enzyme-select', 'gel-enzyme2-select', 'gel-topology-select', 'gel-pct-input', 'gel-ladder-select', 'gel-runtime-min', 'gel-het-lane'
+    ].forEach(id => $(id)?.addEventListener('change', renderPcrAndGel));
     $('pcr-load-hbb294-btn')?.addEventListener('click', () => {
       useHbbDiagnostic = !useHbbDiagnostic;
       $('pcr-load-hbb294-btn')?.classList.toggle('active', useHbbDiagnostic);
@@ -549,42 +696,72 @@ export function initResearchStudio({
     $('gel-png-btn')?.addEventListener('click', () => exportSvgAsPng($('gel-svg-host')?.querySelector('svg'), 'gel-agarose-rflp.png'));
     renderPcrAndGel();
 
-    // 2. Sanger 4-canais + RT-qPCR (Livak & Pfaffl 2001)
+    // 2. Sanger 4-canais (Phred + Indel) + RT-qPCR (Amplificação & Melting)
     const renderSanger = () => {
       const ctx = getContext();
       const curCoding = ctx.currentAnalysis?.complementDna || 'ATGGTGCACCTGACTCCTGTGGAG';
       const wtCoding = ctx.wildAnalysis?.complementDna || 'ATGGTGCACCTGACTCCTGAGGAG';
       const zyg = $('sanger-zygosity')?.value || 'het';
-      renderSangerSvg($('sanger-svg-host'), wtCoding, curCoding, zyg);
+      const showPhred = $('sanger-phred-toggle') ? Boolean($('sanger-phred-toggle').checked) : true;
+      renderSangerSvg($('sanger-svg-host'), wtCoding, curCoding, zyg, { showPhred });
     };
     renderSangerFn = renderSanger;
     $('sanger-zygosity')?.addEventListener('change', renderSanger);
+    $('sanger-phred-toggle')?.addEventListener('change', renderSanger);
     $('sanger-png-btn')?.addEventListener('click', () => exportSvgAsPng($('sanger-svg-host')?.querySelector('svg'), 'eletroferograma-sanger.png'));
     renderSanger();
 
+    let qpcrView = 'amp';
     const renderQpcr = () => {
       const params = {
-        ctTargetCtrl: Number($('qpcr-t-ctrl')?.value ?? 24.0),
-        ctRefCtrl: Number($('qpcr-r-ctrl')?.value ?? 18.5),
-        ctTargetTreat: Number($('qpcr-t-treat')?.value ?? 21.0),
-        ctRefTreat: Number($('qpcr-r-treat')?.value ?? 18.6),
-        effTargetPct: Number($('qpcr-eff')?.value ?? 100),
-        effRefPct: Number($('qpcr-eff-ref')?.value ?? 100)
+        ctTargetCtrl: safeNumInput($('qpcr-t-ctrl'), 24.0, { min: 1, max: 45 }),
+        ctRefCtrl: safeNumInput($('qpcr-r-ctrl'), 18.5, { min: 1, max: 45 }),
+        ctTargetTreat: safeNumInput($('qpcr-t-treat'), 21.0, { min: 1, max: 45 }),
+        ctRefTreat: safeNumInput($('qpcr-r-treat'), 18.6, { min: 1, max: 45 }),
+        effTargetPct: safeNumInput($('qpcr-eff'), 100, { min: 70, max: 125 }),
+        effRefPct: safeNumInput($('qpcr-eff-ref'), 100, { min: 70, max: 125 })
       };
       const res = computeQpcrDdct(params);
-      renderQpcrSvg($('qpcr-svg-host'), params);
+      const stdT = computeQpcrStandardCurve(res.effTarget);
+      if (qpcrView === 'melt') {
+        const hasDimer = Boolean($('qpcr-dimer-toggle')?.checked);
+        renderQpcrMeltSvg($('qpcr-svg-host'), computeMeltCurve({ tmAmplicon: 82.5, hasPrimerDimer: hasDimer }));
+      } else {
+        renderQpcrSvg($('qpcr-svg-host'), {
+          ...params,
+          effTarget: res.effTarget,
+          effRef: res.effRef
+        });
+      }
       if ($('qpcr-out')) {
         $('qpcr-out').textContent =
-          `${res.method} · ΔCt(Ctrl)=${res.dCtCtrl} | ΔCt(Trat)=${res.dCtTreat} | ΔΔCt=${res.ddCt} | E_alvo=${res.effTarget}% · E_ref=${res.effRef}% → ${res.direction} · ${res.miqeNote}`;
+          `${res.method} · ΔCt(Ctrl)=${res.dCtCtrl} | ΔCt(Trat)=${res.dCtTreat} | ΔΔCt=${res.ddCt} | E_alvo=${res.effTarget}% (Slope=${stdT.slope}, R²=${stdT.r2}) · E_ref=${res.effRef}% → ${res.direction} · ${res.miqeNote}`;
       }
     };
-    ['qpcr-t-ctrl', 'qpcr-r-ctrl', 'qpcr-t-treat', 'qpcr-r-treat', 'qpcr-eff', 'qpcr-eff-ref'].forEach(id => $(id)?.addEventListener('change', renderQpcr));
+    document.querySelectorAll('#qpcr-view-tabs [data-qpcr-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        qpcrView = btn.dataset.qpcrView || 'amp';
+        document.querySelectorAll('#qpcr-view-tabs [data-qpcr-view]').forEach(b => b.classList.toggle('active', b === btn));
+        renderQpcr();
+      });
+    });
+    ['qpcr-t-ctrl', 'qpcr-r-ctrl', 'qpcr-t-treat', 'qpcr-r-treat', 'qpcr-eff', 'qpcr-eff-ref', 'qpcr-dimer-toggle'].forEach(id => $(id)?.addEventListener('change', renderQpcr));
     renderQpcr();
 
-    // 3. Classificador Clínico ACMG/AMP 2015
+    // 3. Classificador Clínico ACMG / AMP 2015 + Barra Bayesiana Tavtigian + Presets
     const acmgGrid = $('acmg-criteria-grid');
-    // Default clínico realista para HbS c.20A>T (p.Glu7Val): Classe 5 Patogênica SEM PM2 (MAF > 10% em populações africanas!)
-    const acmgSelected = new Set(['PS3', 'PS4', 'PM1', 'PM3', 'PP3', 'PP4']);
+    const ACMG_PRESETS = {
+      hbs: ['PS3', 'PS4', 'PM1', 'PM3', 'PP3', 'PP4'],
+      brca1: ['PVS1', 'PM2', 'PP1', 'PP4'],
+      tp53: ['PM1', 'PM2', 'PP3'],
+      benign: ['BA1', 'BS2', 'BP4']
+    };
+    const acmgSelected = new Set(ACMG_PRESETS.hbs);
+    const syncAcmgCheckboxes = () => {
+      acmgGrid?.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.checked = acmgSelected.has(cb.value);
+      });
+    };
     const renderAcmgResult = () => {
       const res = classifyAcmg2015([...acmgSelected]);
       const badge = $('acmg-tier-badge');
@@ -593,6 +770,35 @@ export function initResearchStudio({
         badge.className = `mutation-badge${res.tone === 'danger' ? ' is-mut' : ''}`;
       }
       if ($('acmg-rule-out')) $('acmg-rule-out').textContent = res.rule;
+      const bar = $('acmg-bayes-bar');
+      if (bar) {
+        bar.textContent = '';
+        const top = document.createElement('div');
+        top.className = 'acmg-bayes-meta';
+        const lbl = document.createElement('strong');
+        lbl.className = 'mono';
+        lbl.textContent = `Probabilidade Posterior Bayesiana (Tavtigian): ${res.posteriorPct}% (${res.bayesPoints} pts)`;
+        const tierTxt = document.createElement('span');
+        tierTxt.className = 'mono';
+        tierTxt.textContent = res.posteriorPct >= 99 ? 'Classe 5 (≥99%)' : (res.posteriorPct >= 90 ? 'Classe 4 (90–98,9%)' : (res.posteriorPct > 10 ? 'VUS (10–89,9%)' : 'Benigna (<10%)'));
+        top.append(lbl, tierTxt);
+
+        const track = document.createElement('div');
+        track.className = 'acmg-bayes-track';
+        const marker = document.createElement('div');
+        marker.className = 'acmg-bayes-marker';
+        marker.style.left = `${Math.max(1, Math.min(99, res.posteriorPct))}%`;
+        track.appendChild(marker);
+
+        const ticks = document.createElement('div');
+        ticks.className = 'acmg-bayes-meta mono';
+        ['0% Benigna', '10% VUS', '90% LP', '99–100% Patogênica'].forEach((t) => {
+          const sp = document.createElement('span');
+          sp.textContent = t;
+          ticks.appendChild(sp);
+        });
+        bar.append(top, track, ticks);
+      }
     };
     if (acmgGrid) {
       acmgGrid.textContent = '';
@@ -606,6 +812,7 @@ export function initResearchStudio({
         cb.addEventListener('change', () => {
           if (cb.checked) acmgSelected.add(c.code);
           else acmgSelected.delete(c.code);
+          document.querySelectorAll('#acmg-presets [data-acmg-preset]').forEach(b => b.classList.remove('active'));
           renderAcmgResult();
         });
         const codeEl = document.createElement('strong');
@@ -618,14 +825,25 @@ export function initResearchStudio({
       });
       renderAcmgResult();
     }
+    document.querySelectorAll('#acmg-presets [data-acmg-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const list = ACMG_PRESETS[btn.dataset.acmgPreset];
+        if (!list) return;
+        acmgSelected.clear();
+        list.forEach(c => acmgSelected.add(c));
+        document.querySelectorAll('#acmg-presets [data-acmg-preset]').forEach(b => b.classList.toggle('active', b === btn));
+        syncAcmgCheckboxes();
+        renderAcmgResult();
+      });
+    });
     $('acmg-clear-btn')?.addEventListener('click', () => {
       acmgSelected.clear();
-      acmgGrid?.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+      document.querySelectorAll('#acmg-presets [data-acmg-preset]').forEach(b => b.classList.remove('active'));
+      syncAcmgCheckboxes();
       renderAcmgResult();
     });
 
-    // 4. Construtor Editável NSGC
-    initNsgcBuilder({ exportSvgAsPng, serializeStandaloneSvg, downloadBlob });
+    // Sub-aba Pairwise (aba NSGC agora vive em Heredogramas & Bayes)
 
     // 8. Rodada F (5C): Alinhamento Pairwise Livre (DNA / Proteína)
     const PW_PRESETS = {
@@ -655,8 +873,8 @@ export function initResearchStudio({
     const renderPairwise = () => {
       const mode = $('pw-mode-select')?.value || 'dna';
       const algorithm = $('pw-algo-select')?.value || 'global';
-      const gapOpen = Number($('pw-gap-open')?.value ?? (mode === 'protein' ? 10 : 5));
-      const gapExtend = Number($('pw-gap-extend')?.value ?? 1);
+      const gapOpen = safeNumInput($('pw-gap-open'), mode === 'protein' ? 10 : 5, { min: 1, max: 30 });
+      const gapExtend = safeNumInput($('pw-gap-extend'), 1, { min: 0, max: 10 });
       const seqA = $('pw-seq-a')?.value || '';
       const seqB = $('pw-seq-b')?.value || '';
       const res = computePairwiseAlignment(seqA, seqB, { mode, algorithm, gapOpen, gapExtend });
@@ -800,18 +1018,22 @@ export function initResearchStudio({
     if (mounted.has('mendel')) return;
     mounted.add('mendel');
 
-    // 6. Extensão Mendel Ligação: 8 Classes Fenotípicas Brutas + LOD Score
+    // 6. Extensão Mendel Ligação: 8 Classes Fenotípicas Brutas + LOD Score + Kosambi/Haldane
     const renderEightClass = () => {
       const res = analyzeThreePointEightClasses({
-        ABC: $('tp8-ABC')?.value, abc: $('tp8-abc')?.value,
-        ABc: $('tp8-ABc')?.value, abC: $('tp8-abC')?.value,
-        AbC: $('tp8-AbC')?.value, aBc: $('tp8-aBc')?.value,
-        Abc: $('tp8-Abc')?.value, aBC: $('tp8-aBC')?.value
+        ABC: safeNumInput($('tp8-ABC'), 0, { min: 0 }), abc: safeNumInput($('tp8-abc'), 0, { min: 0 }),
+        ABc: safeNumInput($('tp8-ABc'), 0, { min: 0 }), abC: safeNumInput($('tp8-abC'), 0, { min: 0 }),
+        AbC: safeNumInput($('tp8-AbC'), 0, { min: 0 }), aBc: safeNumInput($('tp8-aBc'), 0, { min: 0 }),
+        Abc: safeNumInput($('tp8-Abc'), 0, { min: 0 }), aBC: safeNumInput($('tp8-aBC'), 0, { min: 0 })
       });
       if ($('tp8-out')) {
+        if (!res.valid) {
+          $('tp8-out').textContent = res.reason;
+          return;
+        }
         $('tp8-out').textContent =
-          `Ordem deduzida: ${res.order} (gene central: ${res.midGene}) | Parentais: ${res.parentalPair} | DCO: ${res.dcoPair}\n` +
-          `Distâncias: ${res.d1Cm} cM & ${res.d2Cm} cM | Coincidência c = ${res.c} · Interferência I = ${res.I} | LOD₁ = ${res.lod1}, LOD₂ = ${res.lod2} (${res.significant ? 'Ligação Significativa Z ≥ 3 ✓' : 'Abaixo de Z = 3'})`;
+          `Ordem deduzida: ${res.order} (gene central: ${res.midGene} · ${res.phase}) | Parentais: ${res.parentalPair} | DCO: ${res.dcoPair}\n` +
+          `Distâncias: ${res.d1Cm} cM (Kosambi ${res.kosambi1Cm} / Haldane ${res.haldane1Cm}) & ${res.d2Cm} cM (Kosambi ${res.kosambi2Cm} / Haldane ${res.haldane2Cm}) | c = ${res.c} · I = ${res.I} | LOD₁ = ${res.lod1}, LOD₂ = ${res.lod2} (${res.significant ? 'Ligação Significativa Z ≥ 3 ✓' : 'Abaixo de Z = 3'})`;
       }
     };
     ['tp8-ABC', 'tp8-abc', 'tp8-ABc', 'tp8-abC', 'tp8-AbC', 'tp8-aBc', 'tp8-Abc', 'tp8-aBC'].forEach(id => $(id)?.addEventListener('change', renderEightClass));
@@ -825,10 +1047,10 @@ export function initResearchStudio({
     // 7. Extensão PopGen Melhoramento: Efeito Bulmer
     const renderBulmer = () => {
       const sim = simulateBulmerEffect({
-        vA: Number($('breed-va')?.value ?? 40),
-        vD: Number($('breed-vd')?.value ?? 15),
-        vE: Number($('breed-ve')?.value ?? 45),
-        intensityI: Number($('breed-bulmer-i')?.value ?? 1.4),
+        vA: safeNumInput($('breed-va'), 40, { min: 0 }),
+        vD: safeNumInput($('breed-vd'), 15, { min: 0 }),
+        vE: safeNumInput($('breed-ve'), 45, { min: 0 }),
+        intensityI: safeNumInput($('breed-bulmer-i'), 1.4, { min: 0.1, max: 2.8 }),
         generations: 10
       });
       renderBulmerSvg($('breed-bulmer-svg'), sim);
@@ -880,12 +1102,12 @@ export function initResearchStudio({
 
     const renderLd = () => {
       const ld = computeLinkageDisequilibrium({
-        fAB: Number($('ld-fab-up')?.value ?? 0.4),
-        fAb: Number($('ld-fAb')?.value ?? 0.1),
-        faB: Number($('ld-faB')?.value ?? 0.1),
-        fab: Number($('ld-fab-lo')?.value ?? 0.4),
-        r: Number($('ld-r')?.value ?? 0.1),
-        N: Number($('ld-n')?.value ?? 500),
+        fAB: safeNumInput($('ld-fab-up'), 0.4, { min: 0, max: 1 }),
+        fAb: safeNumInput($('ld-fAb'), 0.1, { min: 0, max: 1 }),
+        faB: safeNumInput($('ld-faB'), 0.1, { min: 0, max: 1 }),
+        fab: safeNumInput($('ld-fab-lo'), 0.4, { min: 0, max: 1 }),
+        r: safeNumInput($('ld-r'), 0.1, { min: 0, max: 0.5 }),
+        N: safeNumInput($('ld-n'), 500, { min: 10 }),
         generations: 30
       });
       renderLdDecaySvg($('ld-svg-host'), ld);
@@ -1045,9 +1267,16 @@ export function initResearchStudio({
     renderMolCyto();
   };
 
+  const mountPedigreeLab = () => {
+    if (mounted.has('pedigree')) return;
+    mounted.add('pedigree');
+    initNsgcBuilder({ exportSvgAsPng, serializeStandaloneSvg, downloadBlob });
+  };
+
   return {
     mountLab: (labId) => {
       if (labId === 'research') mountResearchLab();
+      else if (labId === 'pedigree') mountPedigreeLab();
       else if (labId === 'crispr') mountCrisprLab();
       else if (labId === 'mendel') mountMendelLab();
       else if (labId === 'popgen') mountPopgenLab();

@@ -29,6 +29,14 @@ const NN_PARAMS = {
   GG: [-8.0, -19.9], CC: [-8.0, -19.9]
 };
 
+export function safeNumInput(rawOrEl, fallback, { min = -Infinity, max = Infinity } = {}) {
+  const raw = rawOrEl && typeof rawOrEl === 'object' && 'value' in rawOrEl ? rawOrEl.value : rawOrEl;
+  if (raw === '' || raw === null || raw === undefined) return fallback;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(min, Math.min(max, parsed));
+}
+
 export function computeSantaLuciaTm(rawSeq = '', { naMm = 50, mgMm = 1.5, dntpMm = 0.8, primerNm = 250, oligoNm } = {}) {
   const seq = String(rawSeq || '').toUpperCase().replace(/[^ATCG]/g, '');
   const mgVal = Math.max(0, Number(mgMm) || 0);
@@ -92,7 +100,7 @@ export function computeSantaLuciaTm(rawSeq = '', { naMm = 50, mgMm = 1.5, dntpMm
   };
 }
 
-export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mgMm = 1.5, dntpMm = 0.8, primerNm = 250 } = {}) {
+export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mgMm = 1.5, dntpMm = 0.8, primerNm = 250, taOverride = null, cycles = 30 } = {}) {
   const clean = String(codingDna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
   if (clean.length < 28) {
     return { valid: false, reason: 'Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou "HBB Diagnóstico (294 pb)").' };
@@ -104,6 +112,9 @@ export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mg
   const rev = computeSantaLuciaTm(revSeq, { naMm, mgMm, dntpMm, primerNm });
   const deltaTm = Number(Math.abs(fwd.tm - rev.tm).toFixed(1));
   const taOpt = Number((Math.min(fwd.tm, rev.tm) - 3).toFixed(1));
+  const hasManualTa = taOverride !== null && taOverride !== undefined && taOverride !== '' && Number.isFinite(Number(taOverride)) && Number(taOverride) > 0;
+  const taUsed = hasManualTa ? Number(Number(taOverride).toFixed(1)) : taOpt;
+  const cyclesUsed = Math.max(15, Math.min(45, Math.round(Number(cycles) || 30)));
   const heteroDimerRisk =
     reverseComplementDna(revSeq).includes(fwdSeq.slice(-4)) ||
     reverseComplementDna(fwdSeq).includes(revSeq.slice(-4));
@@ -113,6 +124,10 @@ export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mg
   if (len < 16) warnings.push('primer curto (<16 nt): baixa especificidade');
   if (fwd.tm < 50 || rev.tm < 50) warnings.push('Tm < 50 °C (baixa estringência)');
   if (deltaTm > 3) warnings.push(`ΔTm elevado (${deltaTm} °C)`);
+  if (hasManualTa && taUsed > Math.min(fwd.tm, rev.tm) + 3) warnings.push(`Ta manual (${taUsed} °C) > Tm + 3 °C: risco de falha de anelamento`);
+  if (hasManualTa && taUsed < Math.min(fwd.tm, rev.tm) - 6) warnings.push(`Ta manual (${taUsed} °C) muito baixa: risco de bandas inespecíficas`);
+  if (cyclesUsed > 35) warnings.push(`${cyclesUsed} ciclos: risco de platô e artefatos inespecíficos`);
+  if (cyclesUsed < 22) warnings.push(`${cyclesUsed} ciclos: baixo rendimento no gel`);
   if (fwd.gc3Run || rev.gc3Run) warnings.push('corrida 3\' ≥4 G/C');
   if (fwd.selfDimerRisk || rev.selfDimerRisk) warnings.push('risco de auto-dímero 3\'');
   if (heteroDimerRisk) warnings.push('risco de heterodímero Fwd×Rev 3\'');
@@ -125,6 +140,10 @@ export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mg
     rev,
     deltaTm,
     taOpt,
+    taUsed,
+    cycles: cyclesUsed,
+    dntpMm: Number(dntpMm) || 0.8,
+    primerNm: Number(primerNm) || 250,
     heteroDimerRisk,
     qualityNote: warnings.length
       ? `⚠ Atenção: ${warnings.join(' · ')}`
@@ -165,18 +184,35 @@ export const GEL_ENZYMES = [
   { name: 'HaeIII', site: 'GGCC', regex: /GGCC/g, cutOffset: 2, note: 'Corte frequente 4-pb (blunt)' }
 ];
 
-export function simulateVirtualDigest(codingDna = '', enzymeName = 'DdeI (HbS RFLP)', topology = 'linear') {
+export const GEL_LADDERS = {
+  '50bp': { label: 'Ladder 50 pb (50–1000 pb)', frags: [1000, 750, 500, 300, 200, 150, 100, 50] },
+  '100bp': { label: 'Ladder 100 pb (100–1500 pb)', frags: [1500, 1000, 700, 500, 300, 200, 100] },
+  '1kb': { label: 'Ladder 1 kb (250–10000 pb)', frags: [10000, 6000, 3000, 1500, 1000, 500, 250] },
+  '1kbplus': { label: 'Ladder 1 kb Plus (100–5000 pb)', frags: [5000, 3000, 1500, 1000, 500, 300, 200, 100] },
+  page_ultralow: { label: 'Ultra-Low PAGE (10–300 pb)', frags: [300, 200, 150, 100, 50, 25, 10] }
+};
+
+export function simulateVirtualDigest(codingDna = '', enzymeName = 'DdeI (HbS RFLP)', topology = 'linear', secondEnzymeName = 'none') {
   const seq = String(codingDna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
   if (!seq.length) return { cuts: [], fragments: [], topology, enzyme: enzymeName };
-  const enz = GEL_ENZYMES.find(e => e.name === enzymeName) || GEL_ENZYMES[0];
-  const cuts = [];
-  const re = new RegExp(enz.regex.source, 'g');
-  let m;
-  while ((m = re.exec(seq)) !== null) {
-    cuts.push(m.index + enz.cutOffset);
-    re.lastIndex = m.index + 1;
+  const enz1 = GEL_ENZYMES.find(e => e.name === enzymeName) || GEL_ENZYMES[0];
+  const enz2 = secondEnzymeName && secondEnzymeName !== 'none' && secondEnzymeName !== enz1.name
+    ? GEL_ENZYMES.find(e => e.name === secondEnzymeName)
+    : null;
+  const activeEnzymes = enz2 ? [enz1, enz2] : [enz1];
+  const cutSet = new Set();
+  for (const enz of activeEnzymes) {
+    const re = new RegExp(enz.regex.source, 'g');
+    let m;
+    while ((m = re.exec(seq)) !== null) {
+      cutSet.add(m.index + enz.cutOffset);
+      re.lastIndex = m.index + 1;
+    }
   }
-  if (!cuts.length) return { cuts: [], fragments: [seq.length], topology, enzyme: enz.name, note: enz.note };
+  const cuts = [...cutSet].sort((a, b) => a - b);
+  const enzLabel = enz2 ? `${enz1.name} + ${enz2.name}` : enz1.name;
+  const noteLabel = enz2 ? `Digestão dupla (${enz1.site} + ${enz2.site})` : enz1.note;
+  if (!cuts.length) return { cuts: [], fragments: [seq.length], topology, enzyme: enzLabel, note: noteLabel };
 
   const fragments = [];
   if (topology === 'circular') {
@@ -194,7 +230,94 @@ export function simulateVirtualDigest(codingDna = '', enzymeName = 'DdeI (HbS RF
     if (seq.length > prev) fragments.push(seq.length - prev);
   }
   fragments.sort((a, b) => b - a);
-  return { cuts, fragments, topology, enzyme: enz.name, note: enz.note };
+  return { cuts, fragments, topology, enzyme: enzLabel, note: noteLabel };
+}
+
+export function computeGelMigration({
+  lanes = [],
+  matrix = 'agarose',
+  gelPct = 2.0,
+  runMin = 45,
+  ladderKey = '100bp'
+} = {}) {
+  const mat = matrix === 'page' ? 'page' : 'agarose';
+  const pct = mat === 'page'
+    ? Math.max(5, Math.min(15, safeNumInput(gelPct, 10)))
+    : Math.max(0.7, Math.min(4.0, safeNumInput(gelPct, 2.0)));
+  const minutes = Math.max(15, Math.min(90, safeNumInput(runMin, 45)));
+  const timeScale = minutes / 45;
+  const ladObj = GEL_LADDERS[ladderKey] || (mat === 'page' ? GEL_LADDERS.page_ultralow : GEL_LADDERS['100bp']);
+
+  const bpToRf = (bp) => {
+    const logBp = Math.log10(Math.max(5, Number(bp) || 100));
+    if (mat === 'page') {
+      const topLog = 2.95 + 0.06 * (10 - pct);
+      const denom = Math.max(1.35, 1.95 - 0.03 * (pct - 10));
+      const rf = ((topLog - logBp) / denom) * timeScale;
+      return Number(Math.max(0.03, rf).toFixed(4));
+    }
+    const topLog = 3.80 + 0.28 * (2.0 - pct);
+    const denom = Math.max(1.55, 2.15 + 0.20 * (2.0 - pct));
+    const rf = ((topLog - logBp) / denom) * timeScale;
+    return Number(Math.max(0.03, rf).toFixed(4));
+  };
+
+  const bpbEquivBp = mat === 'page' ? Math.max(18, Math.round(80 - pct * 3.5)) : Math.max(80, Math.round(450 - pct * 120));
+  const xcEquivBp = mat === 'page' ? Math.max(70, Math.round(260 - pct * 10)) : Math.max(900, Math.round(5200 - pct * 1100));
+  const dyes = {
+    bpbBp: bpbEquivBp,
+    bpbRf: bpToRf(bpbEquivBp),
+    xcBp: xcEquivBp,
+    xcRf: bpToRf(xcEquivBp)
+  };
+
+  const allLanes = [{ label: 'Ladder', frags: ladObj.frags, isLadder: true }, ...lanes];
+  const sampleFrags = lanes.flatMap(l => l.frags || []).filter(v => Number.isFinite(v) && v > 0);
+  const runOffList = [];
+  const coMigList = [];
+  const resAlerts = [];
+
+  const mappedLanes = allLanes.map((lane) => {
+    const bands = (lane.frags || []).map((bp) => {
+      const rf = bpToRf(bp);
+      const runOff = rf > 1.0;
+      if (!lane.isLadder && runOff) runOffList.push(`${lane.label}: ${bp} pb`);
+      return { bp, rf, runOff };
+    });
+    if (!lane.isLadder) {
+      for (let i = 0; i < bands.length; i++) {
+        for (let j = i + 1; j < bands.length; j++) {
+          if (bands[i].bp !== bands[j].bp && Math.abs(bands[i].rf - bands[j].rf) < 0.028) {
+            coMigList.push(`${lane.label} (${bands[i].bp}/${bands[j].bp} pb)`);
+          }
+        }
+      }
+    }
+    return { ...lane, bands };
+  });
+
+  if (runOffList.length) {
+    resAlerts.push(`⚠ Run-off (saiu do gel): ${[...new Set(runOffList)].join(', ')} — aumente % ou reduza tempo`);
+  }
+  if (coMigList.length) {
+    resAlerts.push(`⚠ Baixa resolução (co-migração): ${[...new Set(coMigList)].join(', ')}`);
+  }
+  if (mat === 'agarose' && pct < 1.5 && sampleFrags.some(b => b < 120)) {
+    resAlerts.push('💡 Fragmentos <120 pb difusos em agarose <1,5%: tente ≥2,5% ou PAGE');
+  } else if (mat === 'page' && sampleFrags.some(b => b > 1200)) {
+    resAlerts.push('💡 Fragmentos >1200 pb retidos no topo em PAGE: tente Agarose 0,8–1,2%');
+  }
+
+  return {
+    matrix: mat,
+    gelPct: pct,
+    runMin: minutes,
+    ladderKey,
+    ladderLabel: ladObj.label,
+    dyes,
+    lanes: mappedLanes,
+    alerts: resAlerts
+  };
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -365,11 +488,38 @@ export function analyzeThreePointEightClasses(counts = {}) {
     { a: classes[6], b: classes[7], sum: classes[6].n + classes[7].n }
   ].sort((x, y) => y.sum - x.sum);
 
-  const total = pairs.reduce((acc, p) => acc + p.sum, 0) || 1;
+  const rawTotal = pairs.reduce((acc, p) => acc + p.sum, 0);
+  if (rawTotal <= 0) {
+    return {
+      valid: false,
+      total: 0,
+      order: '—',
+      midGene: '—',
+      phase: 'Indeterminada',
+      parentalPair: '— (0)',
+      dcoPair: '— (0)',
+      d1Cm: 0,
+      d2Cm: 0,
+      haldane1Cm: 0,
+      kosambi1Cm: 0,
+      haldane2Cm: 0,
+      kosambi2Cm: 0,
+      c: 0,
+      I: 0,
+      lod1: 0,
+      lod2: 0,
+      significant: false,
+      reason: 'Informe contagens maiores que zero nas classes fenotípicas para calcular ligação e LOD.'
+    };
+  }
+  const total = rawTotal;
   const parental = pairs[0];
   const sco1 = pairs[1];
   const sco2 = pairs[2];
   const dco = pairs[3];
+  const phase = (parental.a.g === 'ABC' || parental.a.g === 'abc')
+    ? 'Acoplamento (ABC / abc)'
+    : `Repulsão (${parental.a.g} / ${parental.b.g})`;
 
   // Deduz qual gene está no meio comparando o DCO ao Parental (o gene que trocou isoladamente é o central!)
   const pG = parental.a.g;
@@ -405,15 +555,30 @@ export function analyzeThreePointEightClasses(counts = {}) {
   const I = 1 - c;
   const lod1 = computeLodScore(rec1, total);
   const lod2 = computeLodScore(rec2, total);
+  const mapFn = (r) => {
+    const rSafe = Math.min(0.495, Math.max(0, r));
+    return {
+      haldane: r >= 0.495 ? Infinity : Number((-50 * Math.log(1 - 2 * rSafe)).toFixed(1)),
+      kosambi: r >= 0.495 ? Infinity : Number((25 * Math.log((1 + 2 * rSafe) / (1 - 2 * rSafe))).toFixed(1))
+    };
+  };
+  const m1 = mapFn(r1);
+  const m2 = mapFn(r2);
 
   return {
+    valid: true,
     total,
     order,
     midGene,
+    phase,
     parentalPair: `${parental.a.g}/${parental.b.g} (${parental.sum})`,
     dcoPair: `${dco.a.g}/${dco.b.g} (${dco.sum})`,
     d1Cm: Number((r1 * 100).toFixed(1)),
     d2Cm: Number((r2 * 100).toFixed(1)),
+    haldane1Cm: m1.haldane,
+    kosambi1Cm: m1.kosambi,
+    haldane2Cm: m2.haldane,
+    kosambi2Cm: m2.kosambi,
     c: Number(c.toFixed(3)),
     I: Number(I.toFixed(3)),
     lod1,
@@ -572,8 +737,12 @@ export function classifyAcmg2015(selectedCodes = []) {
   const conflictNote = exclusivePairs.length
     ? ` ⚠ Atenção: critérios conflitantes/redundantes (${exclusivePairs.map(([a, b]) => `${a}+${b}`).join(', ')}).`
     : '';
-  // Sistema bayesiano Tavtigian et al. (2018/2020): PVS=+8, PS=+4, PM=+2, PP=+1, BP=-1, BS=-4, BA=-8
+  // Sistema bayesiano Tavtigian et al. (2018/2020): Prior P = 0,10, O_PVSt = 350, PVS=+8, PS=+4, PM=+2, PP=+1, BP=-1, BS=-4, BA=-8
   const bayesPoints = pvs * 8 + ps * 4 + pm * 2 + pp - bp - bs * 4 - ba * 8;
+  const priorOdds = 0.1 / 0.9;
+  const postOdds = priorOdds * Math.pow(350, bayesPoints / 8);
+  const posteriorProb = postOdds / (1 + postOdds);
+  const posteriorPct = Number((posteriorProb * 100).toFixed(2));
   // Conflito forte real somente quando evidências patogênicas fortes/muito fortes (PVS/PS) colidem com benignas fortes (BA/BS)
   const hasStrongConflict =
     ((pvs >= 1 || ps >= 1) && (ba >= 1 || bs >= 1)) ||
@@ -618,7 +787,43 @@ export function classifyAcmg2015(selectedCodes = []) {
     rule = `Evidências parciais (${pvs} PVS, ${ps} PS, ${pm} PM, ${pp} PP | ${ba} BA, ${bs} BS, ${bp} BP · ${bayesPoints} pts) abaixo do limiar de classe.${conflictNote}`;
   }
 
-  return { tier, label, tone, rule, bayesPoints, exclusivePairs, counts: { pvs, ps, pm, pp, ba, bs, bp } };
+  return {
+    tier,
+    label,
+    tone,
+    rule,
+    bayesPoints,
+    posteriorProb: Number(posteriorProb.toFixed(4)),
+    posteriorPct,
+    exclusivePairs,
+    counts: { pvs, ps, pm, pp, ba, bs, bp }
+  };
+}
+
+export function computeQpcrStandardCurve(effPct = 100) {
+  const eff = Math.max(70, Math.min(125, safeNumInput(effPct, 100)));
+  const slope = Number((-1 / Math.log10(1 + eff / 100)).toFixed(2));
+  const r2 = eff >= 90 && eff <= 110 ? 0.997 : 0.968;
+  const baseCt = 19.0;
+  const points = [0, -1, -2, -3, -4].map(logDil => ({
+    logDil,
+    ct: Number((baseCt - slope * logDil).toFixed(2))
+  }));
+  return { eff, slope, r2, points };
+}
+
+export function computeMeltCurve({ tmAmplicon = 82.5, hasPrimerDimer = false } = {}) {
+  const tm = safeNumInput(tmAmplicon, 82.5, { min: 68, max: 94 });
+  const curve = [];
+  for (let temp = 65; temp <= 95; temp += 0.5) {
+    const mainPeak = Math.exp(-0.5 * ((temp - tm) / 1.15) ** 2);
+    const dimerPeak = hasPrimerDimer ? 0.34 * Math.exp(-0.5 * ((temp - 73.5) / 1.05) ** 2) : 0;
+    curve.push({
+      temp: Number(temp.toFixed(1)),
+      dFdT: Number((mainPeak + dimerPeak).toFixed(4))
+    });
+  }
+  return { tmAmplicon: tm, hasPrimerDimer: Boolean(hasPrimerDimer), curve };
 }
 
 /* ═══════════════════════════════════════════════════════════════

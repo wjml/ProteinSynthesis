@@ -290,8 +290,19 @@ export function generateDocenteList(forceReshuffle = false) {
     }
     sheet.appendChild(examHead);
 
+    const CODE_BY_KIND = {
+      molecular: 'EM13CNT201',
+      pedigree: 'EM13CNT201',
+      karyotype: 'EM13CNT201',
+      mendel: 'EM13CNT205',
+      popgen: 'EM13CNT205',
+      crispr: 'EM13CNT304',
+      regulation: 'DCN Genômica',
+      clinical: 'DCN Genômica'
+    };
+    const bnccCodes = [...new Set(form.items.map(it => CODE_BY_KIND[it.kind] || 'EM13CNT201'))];
     const title = document.createElement('h3');
-    title.textContent = `Lista de Exercícios A4 (Tipo ${form.code}) — Genética & Biologia Molecular (${count} questões · BNCC EM13CNT201 / EM13CNT205)`;
+    title.textContent = `Lista de Exercícios A4 (Tipo ${form.code}) — Genética & Biologia Molecular (${count} questões · ${bnccCodes.join(' / ')})`;
     sheet.appendChild(title);
 
     const ol = document.createElement('ol');

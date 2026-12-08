@@ -752,3 +752,94 @@ test('Rodada K (Auditoria 11 Personas): Rigor Científico, NMD, PGx, VCF, Tavtig
   assert.equal(atlas.ATLAS_CHAPTER_ORDER.includes('regulation'), true);
   assert.equal(atlas.ATLAS_CHAPTER_ORDER.includes('clinical'), true);
 });
+
+test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR Melt, ACMG Bayes, 3-Pt Zero, Cas12a(-), HDR Indel, NW Trim, Progresso MD e SW v52', async () => {
+  const fs = await import('node:fs');
+  const shared = await import('../../assets/js/shared/bioinformatics.js');
+  const bio = await import('../../assets/js/beta/bio.js');
+  const labs = await import('../../assets/js/beta/labs.js');
+  const eng = await import('../../assets/js/beta/research_engines.js');
+  const ped = await import('../../assets/js/beta/pedagogy_engines.js');
+  const dogma = await import('../../assets/js/beta/dogma_engine.js');
+
+  // 1. HBB real Beta-Talassemia c.47G>A (p.Trp16*) e HBB Éxon 1 (57 nt)
+  const thal = shared.DISEASE_CATALOG.find(d => d.id === 'thalassemia');
+  assert.equal(thal.wildDna.length, 54);
+  assert.equal(thal.variant, 'c.47G>A (p.Trp16*)');
+  const thalHgvs = bio.formatHgvsVariant(shared.analyzeSequence(thal.wildDna), shared.analyzeSequence(thal.mutDna));
+  assert.equal(thalHgvs, 'c.47G>A (p.Trp16Ter)');
+  const hbb57 = shared.DISEASE_CATALOG.find(d => d.id === 'hbb_crispr');
+  assert.equal(hbb57.wildDna.length, 57);
+  assert.equal(hbb57.wildDna.slice(18, 21), 'CTC');
+  assert.equal(hbb57.mutDna.slice(18, 21), 'CAC');
+
+  // 2. safeNumInput, PCR ciclos/Ta override, Digestão Dupla & Gel Ferguson/PAGE/run-off
+  assert.equal(eng.safeNumInput('', 2.0), 2.0);
+  assert.equal(eng.safeNumInput('0', 5, { min: 0, max: 10 }), 0);
+  const pcrManual = eng.designPrimerPair(eng.HBB_DIAGNOSTIC_RFLP.wt, { targetLen: 18, taOverride: 75, cycles: 40 });
+  assert.equal(pcrManual.taUsed, 75);
+  assert.equal(pcrManual.cycles, 40);
+  assert.match(pcrManual.qualityNote, /falha de anelamento/);
+  assert.match(pcrManual.qualityNote, /40 ciclos/);
+
+  const doubleDig = eng.simulateVirtualDigest(eng.HBB_DIAGNOSTIC_RFLP.wt, 'DdeI (HbS RFLP)', 'linear', 'HaeIII');
+  assert.match(doubleDig.enzyme, /DdeI.*HaeIII/);
+  assert.ok(doubleDig.fragments.length >= 2);
+
+  const runOffMig = eng.computeGelMigration({
+    lanes: [{ label: 'Curto', frags: [50] }],
+    matrix: 'agarose',
+    gelPct: 0.8,
+    runMin: 60,
+    ladderKey: '100bp'
+  });
+  assert.equal(runOffMig.lanes[1].bands[0].runOff, true);
+  assert.ok(runOffMig.alerts.some(a => a.includes('Run-off')));
+
+  // 3. qPCR Curva Padrão & Melting + ACMG Bayes posterior
+  const std100 = eng.computeQpcrStandardCurve(100);
+  assert.equal(std100.slope, -3.32);
+  const melt = eng.computeMeltCurve({ tmAmplicon: 83.0, hasPrimerDimer: true });
+  assert.ok(melt.curve.length > 40);
+  const dimerPt = melt.curve.find(p => p.temp === 73.5);
+  assert.ok(dimerPt.dFdT > 0.25);
+  const acmgP = eng.classifyAcmg2015(['PVS1', 'PS3']);
+  assert.ok(acmgP.posteriorPct >= 99);
+
+  // 4. Mapeamento 3-Pontos zero-input guard + Haldane/Kosambi + Fase
+  assert.equal(eng.analyzeThreePointEightClasses({ ABC: 0, abc: 0, ABc: 0, abC: 0, AbC: 0, aBc: 0, Abc: 0, aBC: 0 }).valid, false);
+  assert.equal(labs.computeThreePointCross({ nPar: 0, nSco1: 0, nSco2: 0, nDco: 0 }).valid, false);
+  const tpValid = eng.analyzeThreePointEightClasses({ ABC: 360, abc: 360, aBC: 35, Abc: 35, ABc: 95, abC: 95, AbC: 10, aBc: 10 });
+  assert.equal(tpValid.valid, true);
+  assert.ok(tpValid.kosambi2Cm > tpValid.d2Cm);
+  assert.match(tpValid.phase, /Acoplamento/);
+
+  // 5. Cas12a fita '-' (cutPos < cutPosBottom), HDR Indel por flancos e NW prefix/suffix trim
+  const revCas12Seq = 'TTTCGAAAAAAAAAACCCCCCCCCCAAAA'; // contém TTTV ou reverso GAAA -> TTTV na fita -
+  const targetsCas12 = labs.findPamTargets('TTTTTGGGGGGGGGGCCCCCCCCCCAAAGAAATTT', { nuclease: 'cas12a', bothStrands: true });
+  const revTargets = targetsCas12.filter(t => t.strand === '-');
+  assert.ok(revTargets.length >= 1 && revTargets.every(t => t.cutPos < t.cutPosBottom));
+
+  const origDna = 'ATGCGTACGTACGTTAGCTAGCTAGCTAATCG';
+  const hdrDel = labs.simulateCrisprRepair(origDna, 14, 'hdr', 'GTACGCTAGC'); // encurta removendo TACGT com flancos GTACG / CTAGC
+  assert.ok(hdrDel.length < origDna.length && hdrDel.includes('GTACGCTAGC'));
+
+  const longPref = 'A'.repeat(280);
+  const longSuf = 'G'.repeat(280);
+  const nwLong = bio.alignNeedlemanWunsch(`${longPref}TTT${longSuf}`, `${longPref}CCC${longSuf}`);
+  assert.equal(nwLong.truncated, false);
+  assert.ok(nwLong.identityPct > 99);
+  const hgvsComplex = bio.formatHgvsVariant(shared.analyzeSequence('A'.repeat(270)), shared.analyzeSequence('C'.repeat(270)));
+  assert.match(hgvsComplex, /complexo >255 nt/);
+
+  // 6. Checkpoints por camada & Markdown "Meu Progresso" & SW v52
+  assert.ok(dogma.getCheckpointsForLayer(dogma.RIBO_CHECKPOINTS, 'basic').length >= 2);
+  const progMd = ped.formatStudentProgressMarkdown({ overallPct: 68, atlasSolved: 8, atlasTotal: 11, axisBreakdown: [{ axis: 'molecular', pct: 80, ok: 4, tot: 5 }] }, { molecular: 'Genética Molecular' });
+  assert.match(progMd, /Avanço Global:\*\* 68%/);
+  assert.match(progMd, /Genética Molecular:\*\* 80%/);
+
+  const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
+  assert.match(swSrc, /protein-synthesis-beta-v52/);
+  assert.ok(!swSrc.includes('res.ok'));
+  assert.match(swSrc, /res\.status === 200/);
+});

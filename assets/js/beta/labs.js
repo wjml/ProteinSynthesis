@@ -40,8 +40,9 @@ export function findPamTargets(dna, options = {}) {
         if (seedGc < 25 || seedGc > 85) score -= 10;
 
         const fwdProtoStart = isRev ? totalLen - (i + 24) : i + 4;
-        const fwdCutTop = isRev ? totalLen - (i + 22) : i + 22;
-        const fwdCutBot = isRev ? Math.max(0, totalLen - (i + 27)) : Math.min(totalLen, i + 27);
+        // Na fita '-', a fita alvo é a superior (+) e a não-alvo é a inferior (−): manter cutPos < cutPosBottom em ambas as fitas
+        const fwdCutTop = isRev ? totalLen - (i + 27) : i + 22;
+        const fwdCutBot = isRev ? totalLen - (i + 22) : i + 27;
         targets.push({
           index: Math.max(0, fwdProtoStart),
           cutPos: Math.max(1, Math.min(totalLen - 1, fwdCutTop)),
@@ -107,6 +108,20 @@ export function simulateCrisprRepair(dna, cutPos, mode, donor = '') {
   const clean = String(dna || '').toUpperCase().replace(/[^ATCG]/g, '');
   if (mode === 'hdr' && donor.trim()) {
     const cleanDonor = donor.toUpperCase().replace(/[^ATCG]/g, '');
+    if (cleanDonor.length >= 10) {
+      for (let armLen = 6; armLen >= 4; armLen--) {
+        const leftArm = cleanDonor.slice(0, armLen);
+        const rightArm = cleanDonor.slice(-armLen);
+        const winStart = Math.max(0, cutPos - 28);
+        const winEnd = Math.min(clean.length, cutPos + 28);
+        const leftIdx = clean.indexOf(leftArm, winStart);
+        const rightSearchFrom = Math.max(0, cutPos - 2);
+        const rightIdx = clean.indexOf(rightArm, rightSearchFrom);
+        if (leftIdx !== -1 && leftIdx <= cutPos + 2 && rightIdx !== -1 && rightIdx <= winEnd && leftIdx < rightIdx) {
+          return clean.slice(0, leftIdx) + cleanDonor + clean.slice(rightIdx + armLen);
+        }
+      }
+    }
     const start = Math.max(0, cutPos - Math.floor(cleanDonor.length / 2));
     return clean.slice(0, start) + cleanDonor + clean.slice(start + cleanDonor.length);
   }
@@ -329,16 +344,49 @@ export function computeLinkage(rVal = 0.2, phase = 'coupling', cross = 'testcros
  * Mapeamento de 3 Pontos (A–B–C): calcula distâncias d(A–B), d(B–C), Coeficiente de Coincidência (c) e Interferência (I = 1 - c).
  */
 export function computeThreePointCross({ nPar = 760, nSco1 = 110, nSco2 = 120, nDco = 10 } = {}) {
-  const total = Math.max(1, Number(nPar) + Number(nSco1) + Number(nSco2) + Number(nDco));
-  const rAB = (Number(nSco1) + Number(nDco)) / total;
-  const rBC = (Number(nSco2) + Number(nDco)) / total;
-  const expDco = rAB * rBC * total;
-  const coc = expDco > 0 ? Number(nDco) / expDco : 0;
+  const p = Math.max(0, Number(nPar) || 0);
+  const s1 = Math.max(0, Number(nSco1) || 0);
+  const s2 = Math.max(0, Number(nSco2) || 0);
+  const dco = Math.max(0, Number(nDco) || 0);
+  const rawTotal = p + s1 + s2 + dco;
+  if (rawTotal <= 0) {
+    return {
+      valid: false,
+      total: 0,
+      dAB: 0,
+      dBC: 0,
+      haldaneAB: 0,
+      kosambiAB: 0,
+      haldaneBC: 0,
+      kosambiBC: 0,
+      expDco: 0,
+      coc: 0,
+      interference: 0
+    };
+  }
+  const rAB = (s1 + dco) / rawTotal;
+  const rBC = (s2 + dco) / rawTotal;
+  const expDco = rAB * rBC * rawTotal;
+  const coc = expDco > 0 ? dco / expDco : 0;
   const interference = 1 - coc;
+  const mapFn = (r) => {
+    const rSafe = Math.min(0.495, Math.max(0, r));
+    return {
+      haldane: r >= 0.495 ? Infinity : Number((-50 * Math.log(1 - 2 * rSafe)).toFixed(1)),
+      kosambi: r >= 0.495 ? Infinity : Number((25 * Math.log((1 + 2 * rSafe) / (1 - 2 * rSafe))).toFixed(1))
+    };
+  };
+  const mAB = mapFn(rAB);
+  const mBC = mapFn(rBC);
   return {
-    total,
+    valid: true,
+    total: rawTotal,
     dAB: Number((rAB * 100).toFixed(1)),
     dBC: Number((rBC * 100).toFixed(1)),
+    haldaneAB: mAB.haldane,
+    kosambiAB: mAB.kosambi,
+    haldaneBC: mBC.haldane,
+    kosambiBC: mBC.kosambi,
     expDco: Number(expDco.toFixed(1)),
     coc: Number(coc.toFixed(2)),
     interference: Number(interference.toFixed(2))

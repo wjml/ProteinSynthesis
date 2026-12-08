@@ -20,7 +20,8 @@ import {
   evaluateClinicalCaseStep,
   buildEnemMockExam,
   gradeEnemMockExam,
-  computeStudentProgressSummary
+  computeStudentProgressSummary,
+  formatStudentProgressMarkdown
 } from './pedagogy_engines.js';
 
 import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
@@ -57,7 +58,7 @@ export function initPedagogyHub({
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', String(active));
     });
-    ['core', 'enem', 'cases', 'bncc', 'progress'].forEach((id) => {
+    ['core', 'enem', 'cases', 'bncc', 'progress', 'docente'].forEach((id) => {
       const el = $(`eval-tab-${id}`);
       if (el) el.hidden = id !== tab;
     });
@@ -500,6 +501,7 @@ export function initPedagogyHub({
   renderBnccPlan();
 
   // 7. Painel "Meu Progresso"
+  let lastProgressSummary = null;
   const renderProgressDashboard = async () => {
     const [mastery, srsMap] = await Promise.all([loadMastery(), loadFlashcardsSrs()]);
     const mistakes = getJsonPrefArray('proteinSynthesis.quizMistakes', []);
@@ -520,6 +522,7 @@ export function initPedagogyHub({
       mockHistory,
       srsMap
     });
+    lastProgressSummary = sum;
 
     const kpiHost = $('progress-kpi-grid');
     if (kpiHost) {
@@ -576,6 +579,13 @@ export function initPedagogyHub({
     }
   };
   $('progress-refresh-btn')?.addEventListener('click', renderProgressDashboard);
+  $('progress-export-md')?.addEventListener('click', async () => {
+    if (!lastProgressSummary) await renderProgressDashboard();
+    const md = formatStudentProgressMarkdown(lastProgressSummary || computeStudentProgressSummary({}), AXIS_LABELS_PT);
+    downloadBlob?.(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'meu-progresso-genetica.md');
+    showToast?.('Relatório "Meu Progresso" (.md) exportado.');
+  });
+  $('progress-print-btn')?.addEventListener('click', () => window.print());
 
   return {
     switchEvalTab,

@@ -84,6 +84,8 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     await page.goto('/beta');
     await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#docente-school')).toBeHidden();
+    await page.locator('#eval-hub-tabs [data-eval-tab="docente"]').click();
     await expect(page.locator('#docente-school')).toBeVisible();
 
     const xssPayload = 'Escola <img src=x onerror="window.__xssFired=true">';
@@ -202,6 +204,8 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
     await expect(page.locator('#eval-hub-tabs')).toBeVisible();
     await expect(page.locator('#beta-quiz-tts-btn')).toBeAttached();
+    await expect(page.locator('#docente-export-gift')).toBeHidden();
+    await page.locator('#eval-hub-tabs [data-eval-tab="docente"]').click();
     await expect(page.locator('#docente-export-gift')).toBeVisible();
     await expect(page.locator('#docente-export-csv')).toBeVisible();
 
@@ -293,6 +297,62 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#case-stepper-bar button').nth(1)).toBeDisabled();
     await page.locator('#case-step-options .eval-opt-btn').first().click();
     await expect(page.locator('#case-stepper-bar button').nth(1)).toBeEnabled();
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('Rodada L4 & K2 — PCR/Gel Avançado, qPCR Melting, ACMG Bayes, NSGC em Heredogramas, Resiliência localStorage e Exportação Progresso', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    // Simula chaves de localStorage corrompidas antes de carregar o app (resiliência offline K2)
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem('proteinSynthesis.quizMistakes', '{INVALID_JSON');
+        localStorage.setItem('proteinSynthesis.atlasVisited', 'corrompido!!!');
+        localStorage.setItem('proteinSynthesis.mockHistory', '{"nao": "array"}');
+      } catch { /* ignore */ }
+    });
+
+    await page.goto('/beta');
+    await expect(page.locator('.beta-topbar')).toBeVisible();
+
+    // Pesquisa & Pós: PCR Parâmetros Avançados recolhíveis + digestão dupla + PAGE + qPCR Melt + ACMG Bayes
+    await page.locator('#beta-lab-switcher [data-lab="research"]').click();
+    await expect(page.locator('#pcr-gel-advanced-params')).toBeVisible();
+    await page.locator('#pcr-gel-advanced-params summary').click();
+    await expect(page.locator('#gel-matrix-select')).toBeVisible();
+    await page.locator('#pcr-load-hbb294-btn').click();
+    await page.locator('#gel-enzyme2-select').selectOption('HaeIII');
+    await expect(page.locator('#gel-summary-out')).toContainText('DdeI (HbS RFLP) + HaeIII');
+    await page.locator('#gel-matrix-select').selectOption('page');
+    await expect(page.locator('#gel-summary-out')).toContainText('PAGE 10%');
+
+    await page.locator('#research-mode-tabs [data-res-tab="sanger"]').click();
+    await page.locator('#sanger-zygosity').selectOption('indel_het');
+    await expect(page.locator('#sanger-svg-host svg')).toContainText('indel');
+    await page.locator('#qpcr-view-tabs [data-qpcr-view="melt"]').click();
+    await page.locator('#qpcr-dimer-toggle').check();
+    await expect(page.locator('#qpcr-svg-host svg')).toContainText('Dímero');
+
+    await page.locator('#research-mode-tabs [data-res-tab="acmg"]').click();
+    await page.locator('#acmg-presets [data-acmg-preset="brca1"]').click();
+    await expect(page.locator('#acmg-bayes-bar')).toContainText('99');
+
+    // NSGC Construtor dedicado em Heredogramas & Bayes (L1 + K2)
+    await page.locator('#beta-lab-switcher [data-lab="pedigree"]').click();
+    await page.locator('#pedigree-mode-tabs [data-ped-tab="nsgc"]').click();
+    await expect(page.locator('#nsgc-svg-host svg')).toBeVisible();
+
+    // Avaliação: botão de exportar Meu Progresso (.md) e Quiz sem Gerador Docente misturado
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#eval-tab-core')).toBeVisible();
+    await expect(page.locator('#eval-tab-docente')).toBeHidden();
+    await page.locator('#eval-hub-tabs [data-eval-tab="progress"]').click();
+    await expect(page.locator('#progress-export-md')).toBeVisible();
+    await expect(page.locator('#progress-print-btn')).toBeVisible();
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);

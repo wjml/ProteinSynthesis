@@ -99,7 +99,7 @@
           </div>
           <div class="atlas-utility-bar">
             <button type="button" class="beta-btn-mini" id="atlas-tts-btn" aria-pressed="false" title="Ouvir resumo deste capítulo em voz alta (pt-BR)"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo</button>
-            <button type="button" class="beta-btn-mini atlas-jump-nb-btn" id="atlas-jump-notebook-btn"><i class="fas fa-book" aria-hidden="true"></i> Caderno ↓</button>
+            <button type="button" class="beta-btn-mini atlas-jump-nb-btn" id="atlas-jump-notebook-btn"><i class="fas fa-book" aria-hidden="true"></i> Anotações ↓</button>
           </div>
 
           <div id="atlas-ch-dogma" class="atlas-chapter">
@@ -143,12 +143,28 @@
             <p class="atlas-lead">Na dupla-hélice, Adenina pareia com Timina (2 pontes de H) e Guanina com Citosina (3
               pontes de H). Ajuste %A abaixo para calcular todas as frações:</p>
             <div class="inline-experiment-card">
-              <label>Porcentagem de Adenina (%A): <input type="range" id="chargaff-a" min="5" max="45" value="28">
-                <strong class="mono" id="chargaff-a-val">28%</strong></label>
+              <div class="inline-exp-header u-mb-8">
+                <label>Porcentagem de Adenina (%A): <input type="range" id="chargaff-a" min="5" max="45" value="28">
+                  <strong class="mono" id="chargaff-a-val">28%</strong></label>
+                <button type="button" class="beta-btn-mini active" id="chargaff-anim-toggle" aria-pressed="true"><i class="fas fa-pause" aria-hidden="true"></i> Pausar 3D</button>
+              </div>
               <div id="chargaff-bar" class="chargaff-bar-wrap u-mt-10"></div>
               <div class="chargaff-visual-split">
                 <div id="chargaff-output" class="biochem-metrics"></div>
                 <div id="chargaff-helix-svg" class="atlas-svg-stage"></div>
+              </div>
+              <div class="chargaff-pair-box">
+                <div class="inline-exp-header u-mb-8">
+                  <strong>Purina (2 anéis: A, G) ↔ Pirimidina (1 anel: T, C)</strong>
+                  <div class="inline-toggle-group" id="chargaff-pair-tabs" role="group" aria-label="Comparador Purina versus Pirimidina">
+                    <button type="button" class="beta-btn-mini active" data-pair="AT">A=T (2H · 2,0 nm)</button>
+                    <button type="button" class="beta-btn-mini" data-pair="GC">G≡C (3H · 2,0 nm)</button>
+                    <button type="button" class="beta-btn-mini" data-pair="PURPUR">Erro Pur+Pur (&gt;2,3 nm)</button>
+                    <button type="button" class="beta-btn-mini" data-pair="PYRPYR">Erro Pir+Pir (&lt;1,7 nm)</button>
+                  </div>
+                </div>
+                <div id="chargaff-pair-svg" class="atlas-svg-stage"></div>
+                <p id="chargaff-pair-caption" class="atlas-mini-caption muted-text" aria-live="polite"></p>
               </div>
               <div class="inline-exp-footer">
                 <button type="button" class="beta-btn-secondary" id="atlas-open-repl-btn"><i class="fas fa-clone"></i> Ver Animação da Replicação do DNA</button>
@@ -185,7 +201,7 @@
                 <div class="wb-compare-group">
                   <label class="wt-compare-toggle"><input type="checkbox" id="atlas-splicing-toggle" checked> <span>Aplicar
                       Splicing (remover íntrons)</span></label>
-                  <label class="wt-compare-toggle" data-visible-layers="advanced"><input type="checkbox" id="atlas-splicing-alt">
+                  <label class="wt-compare-toggle" data-visible-layers="intermediate advanced"><input type="checkbox" id="atlas-splicing-alt">
                     <span>Splicing Alternativo (pular Éxon 2)</span></label>
                 </div>
                 <button type="button" class="beta-btn-secondary" id="atlas-splicing-send-btn"><i class="fas fa-external-link-alt"></i> Testar Isoforma na Bancada</button>
@@ -321,7 +337,7 @@
               </div>
               <div class="concept-card" data-visible-layers="advanced">
                 <h3>Avançada: Hidropatia, NMD, HGVS &amp; ACMG</h3>
-                <p>Na HbS (c.20A&gt;T; HGVS p.Glu7Val = Glu6Val na β-globina madura pós-clivagem da Met1), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; em talassemias (c.17G&gt;A / p.Trp6* no modelo, homólogo a p.Trp38*), NMD degrada o mRNA; variantes +1G&gt;A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.</p>
+                <p>Na HbS (c.20A&gt;T; HGVS p.Glu7Val = Glu6Val na β-globina madura pós-clivagem da Met1), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; em β⁰-talassemia (HBB real c.47G&gt;A / p.Trp16*, códon 16 do éxon 1), NMD degrada o mRNA; variantes +1G&gt;A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.</p>
               </div>
             </div>
           </div><!-- /#atlas-ch-diseases -->
@@ -332,13 +348,28 @@
             <p class="atlas-lead">Guiada por um RNA de 20 nt adjacente a um motivo PAM (5'-NGG-3'), a endonuclease Cas9 provoca quebra dupla fita (DSB) reparada por via NHEJ ou HDR.</p>
             <div class="inline-experiment-card">
               <div class="inline-exp-header">
-                <strong><i class="fas fa-cut" aria-hidden="true"></i> Simulação da Via de Reparo</strong>
+                <strong><i class="fas fa-cut" aria-hidden="true"></i> Simulação da Via de Reparo &amp; Editores</strong>
                 <div class="inline-toggle-group" role="group" aria-label="Via de reparo CRISPR">
                   <button type="button" class="beta-btn-mini active" data-atlas-crispr="nhej">NHEJ (Desliga gene · Knockout)</button>
                   <button type="button" class="beta-btn-mini" data-atlas-crispr="hdr">HDR (Correção c/ Molde)</button>
                 </div>
               </div>
+              <div class="atlas-mini-toolbar">
+                <div class="inline-toggle-group" id="atlas-crispr-editors" role="group" aria-label="Comparador de sistemas CRISPR">
+                  <button type="button" class="beta-btn-mini active" data-crispr-editor="cas9">SpCas9 (NGG)</button>
+                  <button type="button" class="beta-btn-mini" data-crispr-editor="cas12a">LbCas12a (TTTV)</button>
+                  <button type="button" class="beta-btn-mini" data-crispr-editor="base">Base Editor (CBE/ABE)</button>
+                </div>
+                <div class="inline-toggle-group" id="atlas-crispr-stages" role="group" aria-label="Estágio molecular do mecanismo CRISPR">
+                  <button type="button" class="beta-btn-mini" data-crispr-stage="1">1. Busca PAM</button>
+                  <button type="button" class="beta-btn-mini" data-crispr-stage="2">2. R-loop (20 nt)</button>
+                  <button type="button" class="beta-btn-mini" data-crispr-stage="3">3. Clivagem</button>
+                  <button type="button" class="beta-btn-mini active" data-crispr-stage="4">4. Reparo</button>
+                  <button type="button" class="beta-btn-mini" id="atlas-crispr-play" aria-pressed="false"><i class="fas fa-play" aria-hidden="true"></i> Reproduzir Etapas</button>
+                </div>
+              </div>
               <div id="atlas-crispr-svg" class="atlas-svg-stage"></div>
+              <p id="atlas-crispr-caption" class="atlas-mini-caption muted-text" aria-live="polite"></p>
               <div class="inline-exp-footer">
                 <button type="button" class="beta-btn-secondary" data-open-lab="crispr"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Buscar alvos PAM no Editor CRISPR</button>
               </div>
@@ -387,6 +418,14 @@
                 <label>Frequência alélica p(A): <input type="range" id="atlas-hw-p" min="0.05" max="0.95" step="0.05" value="0.50"> <strong class="mono" id="atlas-hw-p-val">0.50</strong></label>
                 <label data-visible-layers="intermediate advanced">Seleção contra aa (s): <input type="range" id="atlas-hw-s" min="0" max="0.80" step="0.05" value="0"> <strong class="mono" id="atlas-hw-s-val">0.00</strong></label>
               </div>
+              <div class="atlas-mini-toolbar">
+                <span class="muted-text u-fs-78">Cenários rápidos:</span>
+                <div class="inline-toggle-group" id="atlas-hw-presets" role="group" aria-label="Cenários pré-definidos de Hardy-Weinberg">
+                  <button type="button" class="beta-btn-mini" data-hw-preset="rare">Alelo Raro (q=0,05)</button>
+                  <button type="button" class="beta-btn-mini active" data-hw-preset="balanced">Equilíbrio 50/50</button>
+                  <button type="button" class="beta-btn-mini" data-hw-preset="selection">Seleção Forte (s=0,60)</button>
+                </div>
+              </div>
               <div id="atlas-popgen-svg" class="atlas-svg-stage u-mt-10"></div>
               <p id="atlas-popgen-summary" class="muted-text mono atlas-popgen-summary" aria-live="polite"></p>
               <div class="inline-exp-footer">
@@ -407,14 +446,26 @@
             <p class="atlas-lead">Compare abaixo o resultado cromossômico da meiose normal frente aos erros de não-disjunção na Meiose I e Meiose II.</p>
             <div class="inline-experiment-card">
               <div class="inline-exp-header">
-                <strong><i class="fas fa-dna"></i> Simulador de Segregação Meiótica</strong>
-                <div class="inline-toggle-group" role="group" aria-label="Tipo de segregação meiótica">
+                <strong><i class="fas fa-dna"></i> Simulador Dinâmico de Mitose &amp; Meiose</strong>
+                <div class="inline-toggle-group" role="group" aria-label="Tipo de divisão e segregação cromossômica">
+                  <button type="button" class="beta-btn-mini" data-atlas-cyto="mitosis">Mitose (2n → 2n)</button>
                   <button type="button" class="beta-btn-mini active" data-atlas-cyto="normal">Meiose Normal</button>
                   <button type="button" class="beta-btn-mini" data-atlas-cyto="m1">Não-Disjunção M-I</button>
                   <button type="button" class="beta-btn-mini" data-atlas-cyto="m2">Não-Disjunção M-II</button>
                 </div>
               </div>
+              <div class="atlas-mini-toolbar">
+                <div class="inline-toggle-group" id="atlas-cyto-phases" role="group" aria-label="Fases da divisão celular">
+                  <button type="button" class="beta-btn-mini" data-cyto-phase="prophase">Prófase</button>
+                  <button type="button" class="beta-btn-mini" data-cyto-phase="metaphase">Metáfase</button>
+                  <button type="button" class="beta-btn-mini" data-cyto-phase="anaphase">Anáfase</button>
+                  <button type="button" class="beta-btn-mini" data-cyto-phase="telophase">Telófase</button>
+                  <button type="button" class="beta-btn-mini active" data-cyto-phase="meiosis2">Meiose II / Gametas</button>
+                </div>
+                <button type="button" class="beta-btn-mini" id="atlas-cyto-play" aria-pressed="false"><i class="fas fa-play" aria-hidden="true"></i> Animar Fases</button>
+              </div>
               <div id="atlas-cytogen-svg" class="atlas-svg-stage"></div>
+              <p id="atlas-cyto-caption" class="atlas-mini-caption muted-text" aria-live="polite"></p>
               <div class="atlas-pedigree-subbox">
                 <div class="inline-exp-header u-mb-8">
                   <strong><i class="fas fa-sitemap"></i> Guia Visual de Heredogramas</strong>
@@ -450,9 +501,24 @@
             <p class="atlas-lead">A expressão gênica é ajustada por circuitos metabólicos bacterianos (<strong>operons lac/trp</strong>), marcas reversíveis de <strong>cromatina/imprinting</strong>, <strong>reparo de DNA</strong> e degradação de transcritos truncados via <strong>NMD</strong>.</p>
             <div class="inline-experiment-card">
               <div class="inline-exp-header">
-                <strong><i class="fas fa-layer-group" aria-hidden="true"></i> Pontos-Chave para Simular na Bancada</strong>
-                <span class="badge mono">lac/trp · BRCA×PARPi · 50–55 nt</span>
+                <strong><i class="fas fa-layer-group" aria-hidden="true"></i> Mini-Estúdio de Regulação Gênica &amp; NMD</strong>
+                <div class="inline-toggle-group" id="atlas-reg-tabs" role="group" aria-label="Modo de regulação gênica">
+                  <button type="button" class="beta-btn-mini active" data-atlas-reg="lac">Operon lac (E. coli)</button>
+                  <button type="button" class="beta-btn-mini" data-atlas-reg="chromatin">Cromatina &amp; NMD (Eucarioto)</button>
+                </div>
               </div>
+              <div class="atlas-mini-toolbar" id="atlas-reg-controls">
+                <div class="wb-compare-group" id="atlas-reg-lac-opts">
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-lac-lactose" checked> <span>Lactose presente (alolactose solta LacI)</span></label>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-lac-glucose"> <span>Glicose presente (↓ cAMP · sem CAP)</span></label>
+                </div>
+                <div class="wb-compare-group" id="atlas-reg-chr-opts" hidden>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-chrom-acet" checked> <span>Acetilação de Histonas (HAT · Eucromatina)</span></label>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-nmd-ptc" checked> <span>PTC &gt;55 nt antes da última EJC (Ativa NMD)</span></label>
+                </div>
+              </div>
+              <div id="atlas-reg-svg" class="atlas-svg-stage"></div>
+              <p id="atlas-reg-caption" class="atlas-mini-caption muted-text" aria-live="polite"></p>
               <div class="inline-exp-footer wb-compare-group">
                 <button type="button" class="beta-btn-secondary" data-open-lab="regulation"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Abrir Lab Regulação, Reparo &amp; NMD</button>
               </div>
@@ -471,9 +537,16 @@
             <p class="atlas-lead">Integre escores funcionais <strong>CPIC</strong> de fármacos, interpretação crítica de variantes em arquivos <strong>VCF 4.2</strong> (DP, VAF, GQ, SOR) e doenças por <strong>expansão de repetições</strong>.</p>
             <div class="inline-experiment-card">
               <div class="inline-exp-header">
-                <strong><i class="fas fa-microscope" aria-hidden="true"></i> Pontos-Chave para Simular na Bancada</strong>
-                <span class="badge mono">CPIC · IGV Pileup · FMR1/HTT</span>
+                <strong><i class="fas fa-microscope" aria-hidden="true"></i> Pipeline Clínico: QC VCF → ACMG → Laudo &amp; Conduta</strong>
+                <div class="inline-toggle-group" id="atlas-clin-cases" role="group" aria-label="Casos clínicos de genômica">
+                  <button type="button" class="beta-btn-mini active" data-clin-case="hbs">HBB HbS</button>
+                  <button type="button" class="beta-btn-mini" data-clin-case="brca1">BRCA1 LoF</button>
+                  <button type="button" class="beta-btn-mini" data-clin-case="tp53">TP53 VUS</button>
+                  <button type="button" class="beta-btn-mini" data-clin-case="cyp2c19">CYP2C19*2</button>
+                </div>
               </div>
+              <div id="atlas-clin-svg" class="atlas-svg-stage"></div>
+              <p id="atlas-clin-caption" class="atlas-mini-caption muted-text" aria-live="polite"></p>
               <div class="inline-exp-footer wb-compare-group">
                 <button type="button" class="beta-btn-secondary" data-open-lab="clinical"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Abrir Lab Genômica Clínica &amp; NGS</button>
               </div>
@@ -517,7 +590,7 @@
           <!-- P1: Paginação Sequencial & Progresso -->
           <nav class="atlas-pager" aria-label="Navegação entre capítulos do Atlas">
             <button type="button" class="beta-btn-secondary" id="atlas-prev-btn"><i class="fas fa-arrow-left"></i> Capítulo Anterior</button>
-            <span class="mono muted-text" id="atlas-progress-label">Capítulo 1 de 9</span>
+            <span class="mono muted-text" id="atlas-progress-label">Capítulo 1 de 11</span>
             <button type="button" class="beta-btn-primary" id="atlas-next-btn">Próximo Capítulo <i class="fas fa-arrow-right"></i></button>
           </nav>
         </article>
@@ -525,16 +598,19 @@
         <aside class="atlas-sidebar" id="atlas-sidebar">
           <div class="beta-card">
             <div class="wb-section-head u-mb-6">
-              <h3 class="u-m-0"><i class="fas fa-book"></i> Caderno do Aluno</h3>
-              <button type="button" class="beta-btn-mini" id="notebook-export-btn" title="Exportar todas as anotações em Markdown"><i class="fas fa-download"></i> .md</button>
+              <h3 class="u-m-0"><i class="fas fa-book" aria-hidden="true"></i> Anotações</h3>
+              <button type="button" class="beta-btn-mini" id="notebook-export-btn" title="Exportar todas as anotações em Markdown"><i class="fas fa-download" aria-hidden="true"></i> .md</button>
             </div>
-            <p id="notebook-prompt-hint" class="muted-text u-fs-80">Registre hipóteses sobre o capítulo atual (salvo offline em IndexedDB).</p>
             <textarea id="notebook-input" class="beta-textarea" rows="4"
-              placeholder="Escreva sua observação ou hipótese deste capítulo..."></textarea>
+              placeholder="Escreva suas observações deste capítulo (salvo offline em IndexedDB)..."></textarea>
             <button type="button" class="beta-btn-primary full-width" id="notebook-save-btn">
               <i class="fas fa-save" aria-hidden="true"></i>
               <span>Salvar Nota (<span id="notebook-ch-tag">Cap. 1</span>)</span>
             </button>
+            <details class="notebook-reflect">
+              <summary class="muted-text u-fs-78"><i class="fas fa-lightbulb" aria-hidden="true"></i> Sugestão de reflexão</summary>
+              <p id="notebook-prompt-hint" class="muted-text u-fs-78">Registre hipóteses sobre o capítulo atual (salvo offline em IndexedDB).</p>
+            </details>
             <ul id="notebook-list" class="notebook-list"></ul>
           </div>
         </aside>
@@ -593,28 +669,36 @@
                     inserida</h1>
                   <span class="mono wb-stats" id="wb-seq-stats" aria-live="polite">0 nt · 0 aa · GC 0%</span>
                 </div>
-                <div class="wb-visual-tools">
+                <div class="wb-visual-tools" role="group" aria-label="Simuladores do Dogma Central">
                   <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-replication-btn"
                     title="Animar replicação semiconservativa do DNA">
-                    <i class="fas fa-clone"></i> Replicação
+                    <span class="sim-cta-step mono">1</span>
+                    <i class="fas fa-clone" aria-hidden="true"></i>
+                    <span>Replicação</span>
                   </button>
                   <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-transcription-btn"
                     title="Animar transcrição (RNA Pol II), Cap 5', Spliceossomo e Cauda Poli-A">
-                    <i class="fas fa-cut"></i> Transcrição &amp; Splicing
+                    <span class="sim-cta-step mono">2</span>
+                    <i class="fas fa-cut" aria-hidden="true"></i>
+                    <span>Transcrição &amp; Splicing</span>
                   </button>
                   <button type="button" class="beta-btn-secondary is-sim-cta" id="wb-ribosome-btn"
                     title="Animar tradução passo a passo no ribossomo 70S/80S">
-                    <i class="fas fa-atom"></i> Tradução
+                    <span class="sim-cta-step mono">3</span>
+                    <i class="fas fa-atom" aria-hidden="true"></i>
+                    <span>Tradução</span>
                   </button>
                 </div>
               </div>
 
               <div class="wb-actions-bar">
                 <div class="wb-actions">
-                  <button type="button" class="base-insert-btn base-a" data-base="A">+ A</button>
-                  <button type="button" class="base-insert-btn base-t" data-base="T">+ T</button>
-                  <button type="button" class="base-insert-btn base-c" data-base="C">+ C</button>
-                  <button type="button" class="base-insert-btn base-g" data-base="G">+ G</button>
+                  <div class="base-insert-group" role="group" aria-label="Inserir nucleotídeo">
+                    <button type="button" class="base-insert-btn base-a" data-base="A">+ A</button>
+                    <button type="button" class="base-insert-btn base-t" data-base="T">+ T</button>
+                    <button type="button" class="base-insert-btn base-c" data-base="C">+ C</button>
+                    <button type="button" class="base-insert-btn base-g" data-base="G">+ G</button>
+                  </div>
                   <button type="button" class="beta-btn-secondary" id="wb-undo-btn" title="Desfazer última edição (Ctrl+Z)" disabled>
                     <i class="fas fa-undo" aria-hidden="true"></i> Desfazer
                   </button>
@@ -622,15 +706,15 @@
                     title="Gerar sequência codificante aleatória">
                     <i class="fas fa-random" aria-hidden="true"></i> Aleatória
                   </button>
-                  <button type="button" class="beta-btn-secondary" id="wb-snapshot-btn"
-                    title="Salvar estado atual em IndexedDB">
-                    <i class="fas fa-camera" aria-hidden="true"></i> Snapshot
-                  </button>
                   <details class="wb-export-menu" id="wb-export-menu">
-                    <summary class="beta-btn-secondary" title="Opções de exportação, link direto e caderno">
+                    <summary class="beta-btn-secondary" title="Opções de exportação, snapshot, link direto e anotações">
                       <i class="fas fa-download" aria-hidden="true"></i> Exportar / Salvar <span class="wb-caret" aria-hidden="true">▾</span>
                     </summary>
                     <div class="wb-export-dropdown">
+                      <button type="button" class="beta-btn-secondary" id="wb-snapshot-btn"
+                        title="Salvar estado atual em IndexedDB (Sequências Salvas)">
+                        <i class="fas fa-camera" aria-hidden="true"></i> Salvar Snapshot
+                      </button>
                       <button type="button" class="beta-btn-secondary" id="wb-copy-coding-btn"
                         title="Copiar fita codificante 5'→3' para a área de transferência">
                         <i class="fas fa-copy" aria-hidden="true"></i> Copiar DNA 5'→3'
@@ -648,8 +732,8 @@
                         <i class="fas fa-link" aria-hidden="true"></i> Copiar Link (?seq=)
                       </button>
                       <button type="button" class="beta-btn-secondary" id="wb-save-note-btn"
-                        title="Registrar sequência atual e variante HGVS no Caderno do Aluno">
-                        <i class="fas fa-book" aria-hidden="true"></i> Salvar no Caderno
+                        title="Registrar sequência atual e variante HGVS em Anotações">
+                        <i class="fas fa-book" aria-hidden="true"></i> Salvar em Anotações
                       </button>
                       <button type="button" class="beta-btn-secondary" id="wb-export-fasta-btn"
                         title="Exportar sequência ativa em formato FASTA (.fasta)" data-visible-layers="intermediate advanced">
@@ -738,17 +822,9 @@
                       <span class="end-badge end-3">3'</span>
                       <span class="end-badge end-5" data-visible-layers="intermediate advanced">5'</span>
                     </div>
-                    <svg class="dna-helix-cap is-left" viewBox="0 0 28 74" aria-hidden="true" data-visible-layers="intermediate advanced">
-                      <path d="M 2 58 C 11 58, 12 16, 20 12 C 23 10.5, 25 10, 28 10" fill="none" stroke="var(--tpl-top)" stroke-width="4.6" stroke-linecap="round"/>
-                      <path d="M 2 16 C 11 16, 12 58, 20 62 C 23 63.5, 25 64, 28 64" fill="none" stroke="var(--tpl-bot)" stroke-width="4.6" stroke-linecap="round"/>
-                    </svg>
                     <div class="strand-scroll" id="wb-scroll-dna" tabindex="0" aria-label="Trilha rolável da dupla-hélice de DNA">
                       <div class="duplex-grid" id="wb-duplex-grid"></div>
                     </div>
-                    <svg class="dna-helix-cap is-right" viewBox="0 0 28 74" aria-hidden="true" data-visible-layers="intermediate advanced">
-                      <path d="M 0 10 C 3 10, 5 10.5, 8 12 C 16 16, 17 58, 26 58" fill="none" stroke="var(--tpl-top)" stroke-width="4.6" stroke-linecap="round"/>
-                      <path d="M 0 64 C 3 64, 5 63.5, 8 62 C 16 58, 17 16, 26 16" fill="none" stroke="var(--tpl-bot)" stroke-width="4.6" stroke-linecap="round"/>
-                    </svg>
                     <div class="strand-ends strand-ends-right mono">
                       <span class="end-badge end-5">5'</span>
                       <span class="end-badge end-3" data-visible-layers="intermediate advanced">3'</span>
@@ -1228,62 +1304,91 @@
 
             <div class="beta-card">
               <div class="wb-section-head">
-                <h2>Laboratório de Heredogramas (3 Gerações)</h2>
-                <div class="wb-compare-group">
-                  <button type="button" class="beta-btn-secondary" id="pedigree-export-btn"><i
-                      class="fas fa-download"></i> SVG</button>
-                  <button type="button" class="beta-btn-secondary" id="pedigree-png-btn"><i
-                      class="fas fa-image"></i> PNG</button>
+                <h2>Laboratório de Heredogramas &amp; Bayes</h2>
+                <div class="mendel-mode-tabs" id="pedigree-mode-tabs" role="tablist" aria-label="Ferramentas de Heredogramas">
+                  <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-ped-tab="models">Modelos &amp; Bayes</button>
+                  <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-ped-tab="nsgc">Construtor Editável NSGC</button>
                 </div>
               </div>
-              <div class="mendel-controls">
-                <label>Padrão de Herança:
-                  <select id="pedigree-pattern-select">
-                    <option value="AD">Autossômica Dominante (AD)</option>
-                    <option value="AR" selected>Autossômica Recessiva (AR)</option>
-                    <option value="XR">Ligada ao X Recessiva (XR)</option>
-                    <option value="XD">Ligada ao X Dominante (XD)</option>
-                    <option value="MT">Herança Mitocondrial (Materna · mtDNA)</option>
-                  </select>
-                </label>
-                <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
-                  <input type="checkbox" id="pedigree-consang">
-                  <span>Consanguinidade (= · F=1/16)</span>
-                </label>
-                <label data-visible-layers="advanced">Filhos homens normais (Bayes XR):
-                  <input class="u-w-54" type="number" id="pedigree-bayes-sons" min="0" max="6" value="0">
-                </label>
-                <label data-visible-layers="advanced">Freq. q (AR):
-                  <input class="u-w-68" type="number" id="pedigree-bayes-q" min="0.005" max="0.5" step="0.005" value="0.02">
-                </label>
-                <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
-                  <input type="checkbox" id="pedigree-blind-mode">
-                  <span>Modo Diagnóstico (ocultar genótipos e padrão)</span>
-                </label>
+
+              <div id="pedigree-sub-models" class="mendel-subpanel">
+                <div class="mendel-controls">
+                  <label>Padrão de Herança:
+                    <select id="pedigree-pattern-select">
+                      <option value="AD">Autossômica Dominante (AD)</option>
+                      <option value="AR" selected>Autossômica Recessiva (AR)</option>
+                      <option value="XR">Ligada ao X Recessiva (XR)</option>
+                      <option value="XD">Ligada ao X Dominante (XD)</option>
+                      <option value="MT">Herança Mitocondrial (Materna · mtDNA)</option>
+                    </select>
+                  </label>
+                  <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
+                    <input type="checkbox" id="pedigree-consang">
+                    <span>Consanguinidade (= · F=1/16)</span>
+                  </label>
+                  <label data-visible-layers="advanced">Filhos homens normais (Bayes XR):
+                    <input class="u-w-54" type="number" id="pedigree-bayes-sons" min="0" max="6" value="0">
+                  </label>
+                  <label data-visible-layers="advanced">Freq. q (AR):
+                    <input class="u-w-68" type="number" id="pedigree-bayes-q" min="0.005" max="0.5" step="0.005" value="0.02">
+                  </label>
+                  <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
+                    <input type="checkbox" id="pedigree-blind-mode">
+                    <span>Modo Diagnóstico (ocultar genótipos e padrão)</span>
+                  </label>
+                  <button type="button" class="beta-btn-secondary" id="pedigree-export-btn"><i
+                      class="fas fa-download" aria-hidden="true"></i> SVG</button>
+                  <button type="button" class="beta-btn-secondary" id="pedigree-png-btn"><i
+                      class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                </div>
+                <div id="pedigree-svg-host" class="pedigree-svg-host"></div>
+                <div class="pedigree-legend mono" data-visible-layers="intermediate advanced">
+                  <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span><span>↗ Probando</span><span>= Consanguinidade</span>
+                </div>
+                <div id="pedigree-guess-box" class="mendel-controls" hidden>
+                  <span>Palpite diagnóstico:</span>
+                  <button type="button" class="beta-btn-mini" data-guess="AD">AD</button>
+                  <button type="button" class="beta-btn-mini" data-guess="AR">AR</button>
+                  <button type="button" class="beta-btn-mini" data-guess="XR">XR</button>
+                  <button type="button" class="beta-btn-mini" data-guess="XD">XD</button>
+                  <button type="button" class="beta-btn-mini" data-guess="MT">MT</button>
+                  <span id="pedigree-guess-fb" class="mono"></span>
+                </div>
+                <p id="pedigree-desc" class="muted-text"></p>
+                <div id="pedigree-recurrence" class="mendel-summary" data-visible-layers="advanced"></div>
+                <details class="lab-formulas-box">
+                  <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Aconselhamento &amp; Bayes)</summary>
+                  <ul>
+                    <li><strong>Bayes (Portadora XR com k filhos homens normais):</strong> <code>P(Port.|k) = [P₀·(1/2)^k] / [P₀·(1/2)^k + (1 − P₀)]</code>.</li>
+                    <li><strong>Consanguinidade (primos de 1º grau):</strong> coeficiente de endogamia da prole <code>F = 2·(1/2)⁵ = 1/16 = 6,25%</code>.</li>
+                    <li><em>Referências:</em> Nussbaum, McInnes &amp; Willard, <em>Thompson &amp; Thompson Genetics in Medicine</em>; Bennett et al. (NSGC Pedigree Nomenclature).</li>
+                  </ul>
+                </details>
               </div>
-              <div id="pedigree-svg-host" class="pedigree-svg-host"></div>
-              <div class="pedigree-legend mono" data-visible-layers="intermediate advanced">
-                <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span><span>↗ Probando</span><span>= Consanguinidade</span>
+
+              <!-- Sub-aba 2: Construtor Editável de Heredogramas NSGC -->
+              <div id="pedigree-sub-nsgc" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div>
+                    <div class="strand-panel-title">CONSTRUTOR INTERATIVO DE HEREDOGRAMAS (PADRÃO NSGC)</div>
+                    <p class="muted-text u-mt-4">Clique em qualquer indivíduo para alternar <strong>Normal → Afetado → Portador (⊙)</strong> · <strong>Shift+Clique</strong> alterna Sexo (□/○) · <strong>Alt+Clique</strong> marca Falecido (/).</p>
+                  </div>
+                  <div class="wb-compare-group">
+                    <label class="wt-compare-toggle"><input type="checkbox" id="nsgc-consang-toggle"> <span>Consanguinidade (=)</span></label>
+                    <button type="button" class="beta-btn-mini" id="nsgc-reset-btn">Resetar</button>
+                    <button type="button" class="beta-btn-mini" id="nsgc-svg-btn"><i class="fas fa-download" aria-hidden="true"></i> SVG</button>
+                    <button type="button" class="beta-btn-mini" id="nsgc-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
+                </div>
+                <div class="wb-compare-group u-mb-8" id="nsgc-tool-bar" role="group" aria-label="Ferramenta de toque do heredograma NSGC">
+                  <span class="muted-text u-fs-78">Modo de clique/toque:</span>
+                  <button type="button" class="beta-btn-mini active" data-nsgc-tool="status">Estado (●/⊙)</button>
+                  <button type="button" class="beta-btn-mini" data-nsgc-tool="sex">Sexo (□/○)</button>
+                  <button type="button" class="beta-btn-mini" data-nsgc-tool="deceased">Falecido (/)</button>
+                </div>
+                <div id="nsgc-svg-host" class="pedigree-svg-host"></div>
+                <div id="nsgc-infer-out" class="mendel-summary mono"></div>
               </div>
-              <div id="pedigree-guess-box" class="mendel-controls" hidden>
-                <span>Palpite diagnóstico:</span>
-                <button type="button" class="beta-btn-mini" data-guess="AD">AD</button>
-                <button type="button" class="beta-btn-mini" data-guess="AR">AR</button>
-                <button type="button" class="beta-btn-mini" data-guess="XR">XR</button>
-                <button type="button" class="beta-btn-mini" data-guess="XD">XD</button>
-                <button type="button" class="beta-btn-mini" data-guess="MT">MT</button>
-                <span id="pedigree-guess-fb" class="mono"></span>
-              </div>
-              <p id="pedigree-desc" class="muted-text"></p>
-              <div id="pedigree-recurrence" class="mendel-summary" data-visible-layers="advanced"></div>
-              <details class="lab-formulas-box">
-                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Aconselhamento &amp; Bayes)</summary>
-                <ul>
-                  <li><strong>Bayes (Portadora XR com k filhos homens normais):</strong> <code>P(Port.|k) = [P₀·(1/2)^k] / [P₀·(1/2)^k + (1 − P₀)]</code>.</li>
-                  <li><strong>Consanguinidade (primos de 1º grau):</strong> coeficiente de endogamia da prole <code>F = 2·(1/2)⁵ = 1/16 = 6,25%</code>.</li>
-                  <li><em>Referências:</em> Nussbaum, McInnes &amp; Willard, <em>Thompson &amp; Thompson Genetics in Medicine</em>; Bennett et al. (NSGC Pedigree Nomenclature).</li>
-                </ul>
-              </details>
             </div>
       </template>
     </div>
@@ -1374,7 +1479,6 @@
                   <button type="button" class="beta-btn-mini" data-res-tab="sanger">Sanger &amp; RT-qPCR</button>
                   <button type="button" class="beta-btn-mini" data-res-tab="pairwise">Alinhamento Pairwise</button>
                   <button type="button" class="beta-btn-mini" data-res-tab="acmg">ACMG / AMP 2015</button>
-                  <button type="button" class="beta-btn-mini" data-res-tab="nsgc">Construtor NSGC</button>
                 </div>
               </div>
 
@@ -1398,6 +1502,38 @@
                   <button type="button" class="beta-btn-primary" id="pcr-run-btn">Atualizar PCR &amp; Gel</button>
                   <button type="button" class="beta-btn-secondary" id="gel-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                 </div>
+                <details class="wb-advanced-params" id="pcr-gel-advanced-params">
+                  <summary><i class="fas fa-sliders-h" aria-hidden="true"></i> Parâmetros Avançados (PCR &amp; Eletroforese)</summary>
+                  <div class="popgen-controls wb-adv-grid">
+                    <label>[dNTP] (mM): <input class="u-w-58" type="number" id="pcr-dntp-mm" min="0" max="4" step="0.2" value="0.8"></label>
+                    <label>[Primer] (nM): <input class="u-w-64" type="number" id="pcr-primer-nm" min="50" max="1000" step="50" value="250"></label>
+                    <label>Ta Manual (°C): <input class="u-w-62" type="number" id="pcr-ta-override" min="35" max="75" step="0.5" placeholder="Auto"></label>
+                    <label>Ciclos: <input class="u-w-58" type="number" id="pcr-cycles" min="15" max="45" step="1" value="30"></label>
+                    <label>Matriz:
+                      <select id="gel-matrix-select" aria-label="Matriz eletroforética do gel">
+                        <option value="agarose" selected>Agarose (Submarino)</option>
+                        <option value="page">Poliacrilamida (PAGE)</option>
+                      </select>
+                    </label>
+                    <label>% Gel: <input class="u-w-58" type="number" id="gel-pct-input" min="0.7" max="15" step="0.1" value="2.0"></label>
+                    <label>Ladder:
+                      <select id="gel-ladder-select" aria-label="Marcador de peso molecular (Ladder)">
+                        <option value="50bp">50 pb (50–1000 pb)</option>
+                        <option value="100bp" selected>100 pb (100–1500 pb)</option>
+                        <option value="1kb">1 kb (250–10000 pb)</option>
+                        <option value="1kbplus">1 kb Plus (100–5000 pb)</option>
+                        <option value="page_ultralow">Ultra-Low PAGE (10–300 pb)</option>
+                      </select>
+                    </label>
+                    <label>Corrida (min): <input class="u-w-58" type="number" id="gel-runtime-min" min="15" max="90" step="5" value="45"></label>
+                    <label>2ª Enzima:
+                      <select id="gel-enzyme2-select" aria-label="Segunda enzima para digestão dupla">
+                        <option value="none" selected>Nenhuma (Simples)</option>
+                      </select>
+                    </label>
+                    <label class="wt-compare-toggle"><input type="checkbox" id="gel-het-lane" checked> <span>Canaleta Heterozigoto (WT/Mut)</span></label>
+                  </div>
+                </details>
                 <div id="pcr-primers-out" class="mendel-summary mono research-out-pre"></div>
                 <div id="gel-svg-host" class="atlas-svg-stage u-my-10"></div>
                 <div id="gel-summary-out" class="muted-text mono u-fs-78"></div>
@@ -1408,10 +1544,12 @@
                 <div class="wb-section-head">
                   <div class="strand-panel-title">ELETROFEROGRAMA SANGER (4 CANAIS CAPILARES · PICO DUPLO EM HETEROZIGOTO)</div>
                   <div class="wb-compare-group">
+                    <label class="wt-compare-toggle"><input type="checkbox" id="sanger-phred-toggle" checked> <span>Phred Q-score</span></label>
                     <select id="sanger-zygosity" aria-label="Zigosidade no eletroferograma Sanger">
                       <option value="het" selected>Heterozigoto (WT / Mut — pico duplo)</option>
                       <option value="wt">Homozigoto Wild-Type (WT/WT)</option>
                       <option value="mut">Homozigoto Mutante (Mut/Mut)</option>
+                      <option value="indel_het">Indel Heterozigoto (picos duplos sobrepostos)</option>
                     </select>
                     <button type="button" class="beta-btn-mini" id="sanger-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
@@ -1419,7 +1557,16 @@
                 <div id="sanger-svg-host" class="atlas-svg-stage u-mb-14"></div>
 
                 <div class="hydropathy-box">
-                  <div class="strand-panel-title u-mb-8">RT-qPCR QUANTITATIVO — LIVAK (2⁻ΔΔCt) &amp; PFAFFL (2001)</div>
+                  <div class="wb-section-head u-mb-8">
+                    <div class="strand-panel-title">RT-qPCR QUANTITATIVO — LIVAK (2⁻ΔΔCt) &amp; PFAFFL (2001)</div>
+                    <div class="wb-compare-group">
+                      <div class="inline-toggle-group" id="qpcr-view-tabs" role="group" aria-label="Visualização qPCR">
+                        <button type="button" class="beta-btn-mini active" data-qpcr-view="amp">Amplificação</button>
+                        <button type="button" class="beta-btn-mini" data-qpcr-view="melt">Curva de Melting</button>
+                      </div>
+                      <label class="wt-compare-toggle"><input type="checkbox" id="qpcr-dimer-toggle"> <span>Dímero de primer (Melt)</span></label>
+                    </div>
+                  </div>
                   <div class="popgen-controls">
                     <label>Ct Alvo (Ctrl): <input class="u-w-66" type="number" id="qpcr-t-ctrl" step="0.1" min="5" max="39" value="24.0"></label>
                     <label>Ct Ref (Ctrl): <input class="u-w-66" type="number" id="qpcr-r-ctrl" step="0.1" min="5" max="39" value="18.5"></label>
@@ -1438,42 +1585,25 @@
                 <div class="wb-section-head">
                   <div>
                     <div class="strand-panel-title">CLASSIFICADOR DE VARIANTES CLÍNICAS — ACMG / AMP (RICHARDS ET AL., 2015)</div>
-                    <p class="muted-text u-mt-4">Marque as evidências disponíveis para calcular automaticamente a classe clínica (P / LP / VUS / LB / B).</p>
+                    <p class="muted-text u-mt-4">Marque as evidências disponíveis ou escolha um caso clínico para calcular a classe e probabilidade bayesiana (Tavtigian).</p>
                   </div>
                   <div class="wb-compare-group">
                     <span id="acmg-tier-badge" class="mutation-badge">VUS</span>
                     <button type="button" class="beta-btn-mini" id="acmg-clear-btn">Limpar</button>
                   </div>
                 </div>
-                <div id="acmg-rule-out" class="mendel-summary mono u-mb-10"></div>
+                <div class="wb-compare-group u-mb-8" id="acmg-presets" role="group" aria-label="Casos clínicos pré-configurados ACMG">
+                  <button type="button" class="beta-btn-mini active" data-acmg-preset="hbs">HBB HbS (Classe 5)</button>
+                  <button type="button" class="beta-btn-mini" data-acmg-preset="brca1">BRCA1 Null (Classe 5)</button>
+                  <button type="button" class="beta-btn-mini" data-acmg-preset="tp53">TP53 Missense (VUS)</button>
+                  <button type="button" class="beta-btn-mini" data-acmg-preset="benign">Polimorfismo BA1 (Classe 1)</button>
+                </div>
+                <div id="acmg-rule-out" class="mendel-summary mono u-mb-8"></div>
+                <div id="acmg-bayes-bar" class="acmg-bayes-bar u-mb-10" aria-live="polite"></div>
                 <div id="acmg-criteria-grid" class="acmg-grid"></div>
               </div>
 
-              <!-- Sub-aba 4: Construtor Editável de Heredogramas NSGC -->
-              <div id="research-sub-nsgc" class="mendel-subpanel" hidden>
-                <div class="wb-section-head">
-                  <div>
-                    <div class="strand-panel-title">CONSTRUTOR INTERATIVO DE HEREDOGRAMAS (PADRÃO NSGC)</div>
-                    <p class="muted-text u-mt-4">Clique em qualquer indivíduo para alternar <strong>Normal → Afetado → Portador (⊙)</strong> · <strong>Shift+Clique</strong> alterna Sexo (□/○) · <strong>Alt+Clique</strong> marca Falecido (/).</p>
-                  </div>
-                  <div class="wb-compare-group">
-                    <label class="wt-compare-toggle"><input type="checkbox" id="nsgc-consang-toggle"> <span>Consanguinidade (=)</span></label>
-                    <button type="button" class="beta-btn-mini" id="nsgc-reset-btn">Resetar</button>
-                    <button type="button" class="beta-btn-mini" id="nsgc-svg-btn"><i class="fas fa-download" aria-hidden="true"></i> SVG</button>
-                    <button type="button" class="beta-btn-mini" id="nsgc-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
-                  </div>
-                </div>
-                <div class="wb-compare-group u-mb-8" id="nsgc-tool-bar" role="group" aria-label="Ferramenta de toque do heredograma NSGC">
-                  <span class="muted-text u-fs-78">Modo de clique/toque:</span>
-                  <button type="button" class="beta-btn-mini active" data-nsgc-tool="status">Estado (●/⊙)</button>
-                  <button type="button" class="beta-btn-mini" data-nsgc-tool="sex">Sexo (□/○)</button>
-                  <button type="button" class="beta-btn-mini" data-nsgc-tool="deceased">Falecido (/)</button>
-                </div>
-                <div id="nsgc-svg-host" class="pedigree-svg-host"></div>
-                <div id="nsgc-infer-out" class="mendel-summary mono"></div>
-              </div>
-
-              <!-- Sub-aba 5: Alinhamento Pairwise Livre (Needleman-Wunsch · DNA ou Proteína) -->
+              <!-- Sub-aba 4: Alinhamento Pairwise Livre (Needleman-Wunsch · DNA ou Proteína) -->
               <div id="research-sub-pairwise" class="mendel-subpanel" hidden>
                 <div class="wb-section-head">
                   <div class="strand-panel-title">ALINHAMENTO PAIRWISE (GOTOH AFIM · BLOSUM62 / SMITH-WATERMAN)</div>
@@ -1842,16 +1972,16 @@
     <section class="beta-view" id="view-evaluation" hidden>
       <template data-lazy-tpl>
       <div class="mendel-mode-tabs eval-hub-tabs u-mb-10" id="eval-hub-tabs" role="tablist" aria-label="Central Pedagógica e Avaliação">
-        <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-eval-tab="core"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Quiz &amp; Gerador A4</button>
+        <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-eval-tab="core"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Quiz Interativo</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="enem"><i class="fas fa-bolt" aria-hidden="true"></i> Simulado ENEM</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="cases"><i class="fas fa-microscope" aria-hidden="true"></i> Casos Clínicos (3 Etapas)</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="bncc"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Roteiros BNCC (50 min)</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="progress"><i class="fas fa-trophy" aria-hidden="true"></i> Meu Progresso</button>
+        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="docente"><i class="fas fa-file-alt" aria-hidden="true"></i> Gerador de Listas (Docente)</button>
       </div>
 
       <div id="eval-tab-core">
-      <div class="eval-grid">
-        <div class="beta-card">
+        <div class="beta-card eval-quiz-card">
           <div class="card-kicker">Modo Desafio Multi-Categoria</div>
           <div class="wb-section-head">
             <h2>Quiz Científico Interativo</h2>
@@ -1921,72 +2051,6 @@
             <button type="button" class="beta-btn-primary" id="beta-quiz-next">Próxima Questão →</button>
           </div>
         </div>
-
-        <div class="beta-card">
-          <div class="card-kicker">Uso Docente · Lista &amp; Relatório Científico</div>
-          <div class="wb-section-head">
-            <h2>Gerador de Exercícios A4 &amp; Relatório</h2>
-            <span class="badge mono" id="docente-version-badge">Versão Professor</span>
-          </div>
-          <div class="docente-header-inputs">
-            <input type="text" id="docente-school" class="docente-text-input" placeholder="Instituição / Escola (opcional)">
-            <input type="text" id="docente-teacher" class="docente-text-input" placeholder="Professor(a) (opcional)">
-            <input type="text" id="docente-class" class="docente-text-input" placeholder="Turma / Disciplina (opcional)">
-            <input type="url" id="docente-qr-base" class="docente-text-input docente-qr-base-input mono" placeholder="URL base do QR Code (ex.: https://seusite.edu.br/beta — opcional)">
-          </div>
-          <div class="docente-controls">
-            <label>Eixo:
-              <select id="docente-axis">
-                <option value="mixed" selected>Misto (BNCC)</option>
-                <option value="molecular">Molecular (DNA→Proteína)</option>
-                <option value="crispr">CRISPR-Cas9 / Cas12a</option>
-                <option value="mendel">Genética Mendeliana</option>
-                <option value="popgen">Populações (Hardy-Weinberg)</option>
-                <option value="pedigree">Heredogramas (c/ SVG)</option>
-                <option value="karyotype">Cariótipo (c/ SVG)</option>
-                <option value="regulation">Regulação, Reparo &amp; NMD</option>
-                <option value="clinical">Genômica Clínica &amp; VCF</option>
-              </select>
-            </label>
-            <label>Versão A4:
-              <select id="docente-version">
-                <option value="professor" selected>Professor (Gabarito pág. 2)</option>
-                <option value="student">Aluno (Sem Gabarito)</option>
-              </select>
-            </label>
-            <label>Caderno (Anti-Cola):
-              <select id="docente-form-type" aria-label="Tipo de caderno de prova">
-                <option value="A" selected>Prova Tipo A</option>
-                <option value="B">Prova Tipo B (Embaralhada)</option>
-                <option value="AB">Tipo A + B (Anti-Cola)</option>
-              </select>
-            </label>
-            <label>Questões:
-              <input type="number" id="docente-count" min="1" max="10" value="4">
-            </label>
-            <label class="wt-compare-toggle" title="Embutir QR Code SVG 100% local apontando para a Bancada Digital">
-              <input type="checkbox" id="docente-qr-toggle" checked>
-              <span>QR Code</span>
-            </label>
-            <button type="button" class="beta-btn-primary" id="docente-generate-btn">
-              <i class="fas fa-magic" aria-hidden="true"></i> Sortear Lista
-            </button>
-            <button type="button" class="beta-btn-secondary" id="docente-print-btn">
-              <i class="fas fa-print" aria-hidden="true"></i> Imprimir A4
-            </button>
-            <button type="button" class="beta-btn-secondary" id="docente-export-md">
-              <i class="fas fa-file-alt" aria-hidden="true"></i> Relatório (.md)
-            </button>
-            <button type="button" class="beta-btn-secondary" id="docente-export-gift" title="Exportar banco em formato Moodle GIFT (.txt)">
-              <i class="fas fa-file-download" aria-hidden="true"></i> Moodle GIFT
-            </button>
-            <button type="button" class="beta-btn-secondary" id="docente-export-csv" title="Exportar planilha CSV compatível com Google Forms">
-              <i class="fas fa-table" aria-hidden="true"></i> Forms CSV
-            </button>
-          </div>
-          <div id="docente-preview" class="docente-preview"></div>
-        </div>
-      </div>
       </div><!-- /#eval-tab-core -->
 
       <!-- Sub-aba: Simulado ENEM Cronometrado -->
@@ -2093,12 +2157,84 @@
           <div class="card-kicker">Consolidado Offline (IndexedDB &amp; LocalStorage)</div>
           <div class="wb-section-head">
             <h2>Meu Progresso em Genética</h2>
-            <button type="button" class="beta-btn-mini" id="progress-refresh-btn"><i class="fas fa-redo" aria-hidden="true"></i> Atualizar</button>
+            <div class="wb-compare-group">
+              <button type="button" class="beta-btn-mini" id="progress-export-md" title="Baixar relatório de progresso em Markdown"><i class="fas fa-download" aria-hidden="true"></i> .md</button>
+              <button type="button" class="beta-btn-mini" id="progress-print-btn" title="Imprimir resumo do aluno"><i class="fas fa-print" aria-hidden="true"></i> Imprimir</button>
+              <button type="button" class="beta-btn-mini" id="progress-refresh-btn"><i class="fas fa-redo" aria-hidden="true"></i> Atualizar</button>
+            </div>
           </div>
           <div id="progress-kpi-grid" class="progress-kpi-grid u-mb-10"></div>
           <div class="strand-panel-title u-mb-6">DESEMPENHO POR EIXO TEMÁTICO</div>
           <div id="progress-axis-bars" class="hw-bar-chart u-mb-10"></div>
           <div id="progress-footer-meta" class="mendel-summary mono"></div>
+        </div>
+      </div>
+
+      <!-- Sub-aba: Gerador de Listas (Uso Docente) -->
+      <div id="eval-tab-docente" hidden>
+        <div class="beta-card">
+          <div class="card-kicker">Uso Docente · Lista A4, Moodle GIFT, Google Forms CSV &amp; Relatório Científico</div>
+          <div class="wb-section-head">
+            <h2>Gerador de Exercícios A4 &amp; Relatório</h2>
+            <span class="badge mono" id="docente-version-badge">Versão Professor</span>
+          </div>
+          <div class="docente-header-inputs">
+            <input type="text" id="docente-school" class="docente-text-input" placeholder="Instituição / Escola (opcional)">
+            <input type="text" id="docente-teacher" class="docente-text-input" placeholder="Professor(a) (opcional)">
+            <input type="text" id="docente-class" class="docente-text-input" placeholder="Turma / Disciplina (opcional)">
+            <input type="url" id="docente-qr-base" class="docente-text-input docente-qr-base-input mono" placeholder="URL base do QR Code (ex.: https://seusite.edu.br/beta — opcional)">
+          </div>
+          <div class="docente-controls">
+            <label>Eixo:
+              <select id="docente-axis">
+                <option value="mixed" selected>Misto (BNCC)</option>
+                <option value="molecular">Molecular (DNA→Proteína)</option>
+                <option value="crispr">CRISPR-Cas9 / Cas12a</option>
+                <option value="mendel">Genética Mendeliana</option>
+                <option value="popgen">Populações (Hardy-Weinberg)</option>
+                <option value="pedigree">Heredogramas (c/ SVG)</option>
+                <option value="karyotype">Cariótipo (c/ SVG)</option>
+                <option value="regulation">Regulação, Reparo &amp; NMD</option>
+                <option value="clinical">Genômica Clínica &amp; VCF</option>
+              </select>
+            </label>
+            <label>Versão A4:
+              <select id="docente-version">
+                <option value="professor" selected>Professor (Gabarito pág. 2)</option>
+                <option value="student">Aluno (Sem Gabarito)</option>
+              </select>
+            </label>
+            <label>Caderno (Anti-Cola):
+              <select id="docente-form-type" aria-label="Tipo de caderno de prova">
+                <option value="A" selected>Prova Tipo A</option>
+                <option value="B">Prova Tipo B (Embaralhada)</option>
+                <option value="AB">Tipo A + B (Anti-Cola)</option>
+              </select>
+            </label>
+            <label>Questões:
+              <input type="number" id="docente-count" min="1" max="10" value="4">
+            </label>
+            <label class="wt-compare-toggle" title="Embutir QR Code SVG 100% local apontando para a Bancada Digital">
+              <input type="checkbox" id="docente-qr-toggle" checked>
+              <span>QR Code</span>
+            </label>
+            <button type="button" class="beta-btn-primary" id="docente-generate-btn">
+              <i class="fas fa-magic" aria-hidden="true"></i> Sortear Lista
+            </button>
+            <button type="button" class="beta-btn-secondary" id="docente-print-btn">
+              <i class="fas fa-print" aria-hidden="true"></i> Imprimir A4
+            </button>
+            <button type="button" class="beta-btn-secondary" id="docente-export-md">
+              <i class="fas fa-file-alt" aria-hidden="true"></i> Relatório (.md)
+            </button>
+            <button type="button" class="beta-btn-secondary" id="docente-export-gift" title="Exportar banco em formato Moodle GIFT (.txt)">
+              <i class="fas fa-file-download" aria-hidden="true"></i> Moodle GIFT
+            </button>
+            <button type="button" class="beta-btn-secondary" id="docente-export-csv" title="Exportar planilha CSV compatível com Google Forms">
+              <i class="fas fa-table" aria-hidden="true"></i> Forms CSV
+            </button>
+          </div>
+          <div id="docente-preview" class="docente-preview"></div>
         </div>
       </div>
       </template>
@@ -2327,7 +2463,7 @@
           </div>
           <p id="tx-pop-body"></p>
         </div>
-        <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="0 0 820 340" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="0 0 820 430" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
 
       <div class="tx-mature-box">
@@ -2413,12 +2549,17 @@
 
     <div id="repl-stage" class="repl-stage">
       <div class="repl-legend mono" aria-label="Legenda visual das enzimas e fitas">
-        <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (fósfodiéster)</button>
+        <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (fosfodiéster)</button>
         <button type="button" class="repl-leg-pill is-helicase" data-focus="hel"><svg class="leg-ico" viewBox="0 0 22 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 19,7 14,13 6,13" fill="var(--enz-hel-soft)" stroke="var(--enz-hel)" stroke-width="1.6"/></svg> <span id="repl-leg-hel">DnaB + DnaG Primase</span></button>
-        <button type="button" class="repl-leg-pill is-topo" data-focus="topo"><svg class="leg-ico" viewBox="0 0 20 14" aria-hidden="true"><ellipse cx="10" cy="7" rx="5" ry="6" fill="var(--enz-topo-soft)" stroke="var(--enz-topo)" stroke-width="2"/></svg> <span id="repl-leg-topo">Torção+ · DNA Girase</span></button>
+        <button type="button" class="repl-leg-pill is-topo" data-focus="topo"><svg class="leg-ico" viewBox="0 0 20 14" aria-hidden="true"><ellipse cx="10" cy="7" rx="5" ry="6" fill="var(--enz-topo-soft)" stroke="var(--enz-topo)" stroke-width="2"/></svg> <span id="repl-leg-topo">DNA Girase (Alívio −)</span></button>
+        <button type="button" class="repl-leg-pill is-supercoil" data-focus="coil"><i class="repl-swatch" aria-hidden="true"></i> Torção (+)</button>
         <button type="button" class="repl-leg-pill is-ssb" data-focus="ssb"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> <span id="repl-leg-ssb">SSB (molde ssDNA)</span></button>
+        <button type="button" class="repl-leg-pill is-primer" data-focus="primer"><i class="repl-swatch" aria-hidden="true"></i> Primer 5' RNA</button>
         <button type="button" class="repl-leg-pill is-lead" data-focus="lead"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lead">Fita Líder (Pol III ▶)</span></button>
-        <button type="button" class="repl-leg-pill is-lag" data-focus="lag"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lag">Okazaki (◀ Pol III) · Pol I + Ligase</span></button>
+        <button type="button" class="repl-leg-pill is-lag" data-focus="lag"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lag">Okazaki (◀ Pol III)</span></button>
+        <button type="button" class="repl-leg-pill is-lig" data-focus="lig"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lig">Pol I + Ligase (L)</span></button>
+        <button type="button" class="repl-leg-pill is-dntp" data-focus="lead"><i class="repl-swatch" aria-hidden="true"></i> dNTP → PPi</button>
+        <span class="repl-leg-pill is-mut" id="repl-leg-mut-pill" hidden>★ Variante (WT ≠ Mut)</span>
       </div>
 
       <div class="repl-hud mono" id="repl-hud">

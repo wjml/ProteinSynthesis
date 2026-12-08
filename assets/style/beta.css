@@ -626,18 +626,25 @@ body.dark-theme .beta-btn-primary {
 
 .wb-header-row {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.wb-title-group {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .wb-visual-tools {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
+  width: 100%;
 }
 
 .lab-switcher {
@@ -862,24 +869,31 @@ body.dark-theme .beta-btn-primary {
 
 .codon-64-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 6px;
 }
 
 .codon-64-btn {
-  padding: 6px;
+  height: 34px;
+  padding: 0 6px;
   border-radius: 7px;
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--fg);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
+  line-height: 1;
   cursor: pointer;
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: box-shadow 0.14s ease, background-color 0.14s ease;
 }
 
 .codon-64-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .quiz-axis-stats {
@@ -951,10 +965,15 @@ body.dark-theme .beta-btn-primary {
 }
 
 .aa-mut-detail {
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: 0.62rem;
+  font-weight: 700;
   color: var(--danger);
-  margin-top: 3px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.aa-mut-detail.is-mito {
+  color: var(--accent);
 }
 
 .wb-actions-bar {
@@ -964,14 +983,21 @@ body.dark-theme .beta-btn-primary {
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
 }
 
 .wb-title {
-  font-size: 1.2rem;
+  font-size: 1.18rem;
+  line-height: 1.3;
   margin: 0;
   cursor: text;
   border-bottom: 1px dashed transparent;
-  display: inline-block;
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wb-title:hover {
@@ -1080,6 +1106,16 @@ body.dark-theme .beta-btn-mini.active:hover {
   gap: 6px;
   flex-wrap: wrap;
   align-items: center;
+}
+
+.base-insert-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
 }
 
 .base-insert-btn {
@@ -1258,16 +1294,7 @@ body.dark-theme .base-g { color: #f87171; }
   background: rgba(148, 163, 184, 0.62);
 }
 
-/* Fita de grupo fosfato & ligações fosfodiéster — nivelada visualmente à cena de Replicação */
-.dna-helix-cap {
-  width: 28px;
-  height: 74px;
-  flex: 0 0 28px;
-  align-self: center;
-  opacity: 0.92;
-  pointer-events: none;
-}
-
+/* Alinhamento 1:1 das trilhas moleculares na Bancada (DNA, RNAm, Wild-Type e Proteína) */
 .duplex-grid {
   display: inline-flex;
   flex-wrap: nowrap;
@@ -1275,7 +1302,6 @@ body.dark-theme .base-g { color: #f87171; }
   position: relative;
   min-width: max-content;
   padding-top: 5px;
-  padding-right: 12px;
 }
 
 body:not([data-layer="basic"]) .duplex-grid {
@@ -1396,14 +1422,38 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 }
 
 .wb-visual-tools .is-sim-cta {
-  border-color: color-mix(in srgb, var(--strand-lead) 50%, var(--border));
-  background: color-mix(in srgb, var(--strand-lead) 8%, var(--surface));
-  font-weight: 600;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 48%, var(--border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 13%, var(--surface)), color-mix(in srgb, var(--strand-lead) 8%, var(--surface)));
+  color: var(--fg);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.wb-visual-tools .is-sim-cta .sim-cta-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  flex-shrink: 0;
 }
 
 .wb-visual-tools .is-sim-cta:hover {
-  border-color: var(--strand-lead);
-  background: color-mix(in srgb, var(--strand-lead) 16%, var(--surface));
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--surface)), color-mix(in srgb, var(--strand-lead) 14%, var(--surface)));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .nt-wrap.is-orf-start::after {
@@ -1603,6 +1653,11 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 .aa-card {
   width: 72px;
   flex: 0 0 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: 3px solid var(--accent);
@@ -1656,23 +1711,45 @@ button.aa-card:focus-visible {
 
 .aa-card-abbr {
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .aa-card-name {
-  font-size: 0.64rem;
+  font-size: 0.63rem;
   color: var(--muted);
-  margin-top: 2px;
   line-height: 1.18;
   white-space: normal;
   word-break: normal;
-  min-height: 1.5em;
+  min-height: 2.36em;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aa-card-meta {
+  display: none;
+  width: 100%;
+}
+
+.protein-grid.has-aa-meta .aa-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.35em;
 }
 
 .aa-card-type {
-  font-size: 0.6rem;
-  margin-top: 4px;
-  display: inline-block;
+  font-size: 0.58rem;
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25em;
+  width: 100%;
+  line-height: 1.12;
   padding: 2px 4px;
   border-radius: 999px;
   background: var(--surface-alt);
@@ -1900,6 +1977,35 @@ body.dark-theme .inline-allele-btn.active {
   font-size: 0.82rem;
 }
 
+.eval-quiz-card {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.notebook-reflect {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.notebook-reflect summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  user-select: none;
+}
+
+.notebook-reflect summary::-webkit-details-marker {
+  display: none;
+}
+
+.notebook-reflect p {
+  margin: 6px 0 0;
+  line-height: 1.45;
+}
+
 /* MODO 3: AVALIAÇÃO & DOCENTE */
 .eval-grid {
   display: grid;
@@ -2075,6 +2181,15 @@ body.dark-theme .docente-preview {
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 14px;
+}
+
+#replication-dialog .dlg-head {
+  flex-wrap: wrap;
+}
+
+#replication-dialog .dlg-head > div:first-child {
+  min-width: 0;
+  flex: 1 1 340px;
 }
 
 /* Inspector: Rosca de Composição Química */
@@ -2414,6 +2529,10 @@ body.dark-theme .ribo-codon-pill.is-current {
   max-height: clamp(320px, 46vh, 460px);
 }
 
+#transcription-dialog .ribo-scene-svg {
+  max-height: clamp(380px, 56vh, 560px);
+}
+
 @media (max-width: 900px) {
   .ribo-scene-svg,
   #ribosome-dialog .ribo-scene-svg {
@@ -2525,25 +2644,37 @@ body.dark-theme .ribo-codon-pill.is-current {
   pointer-events: none;
 }
 
-/* Roda de Códons: destaque radial suave + altura fixa anti-salto */
+/* Roda de Códons: destaque radial suave + seleção progressiva + altura fixa anti-salto */
 .wheel-ring-btn {
   cursor: pointer;
-  transition: fill-opacity 0.16s ease, stroke-width 0.16s ease;
+  outline: none;
+  transition: fill-opacity 0.16s ease, opacity 0.16s ease, stroke-width 0.16s ease;
 }
 
 .wheel-ring-btn:hover {
   fill-opacity: 0.62;
 }
 
+.wheel-ring-btn:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 5px var(--accent));
+}
+
 .wheel-ring-btn.is-path-active {
   fill-opacity: 0.84;
-  stroke: var(--text);
+  stroke: var(--accent);
   stroke-width: 2.2;
+}
+
+.wheel-ring-btn.is-dimmed,
+.wheel-sector.is-dimmed {
+  opacity: 0.28;
 }
 
 .wheel-sector {
   cursor: pointer;
-  transition: fill-opacity 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease;
+  outline: none;
+  transition: fill-opacity 0.15s ease, opacity 0.15s ease, stroke 0.15s ease, stroke-width 0.15s ease;
 }
 
 .wheel-sector:hover {
@@ -2551,31 +2682,32 @@ body.dark-theme .ribo-codon-pill.is-current {
 }
 
 .wheel-sector:focus-visible {
-  outline: 2px solid var(--fg);
+  outline: none;
+  filter: drop-shadow(0 0 5px var(--accent));
   fill-opacity: 0.65;
 }
 
 .wheel-sector.is-active {
-  fill-opacity: 0.72;
-  stroke: var(--fg);
-  stroke-width: 2;
+  fill-opacity: 0.76;
+  stroke: var(--accent);
+  stroke-width: 2.2;
 }
 
 .wheel-detail-title {
   margin: 8px 0 4px;
-  min-height: 2.6rem;
+  min-height: 2.9rem;
   line-height: 1.25;
 }
 
 .wheel-detail-deg {
   font-size: 0.75rem;
   margin: 0 0 8px;
-  min-height: 2.1rem;
+  min-height: 2.5rem;
 }
 
 .wheel-detail-img {
-  min-height: 112px;
-  background: #fff;
+  height: 120px;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px;
@@ -2583,29 +2715,35 @@ body.dark-theme .ribo-codon-pill.is-current {
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
 }
 
 .wheel-detail-img img {
-  max-height: 125px;
+  max-height: 102px;
   width: auto;
   object-fit: contain;
   display: block;
+  background: #fff;
+  border-radius: 6px;
+  padding: 4px;
 }
 
 .wheel-stop-card {
   width: 100%;
-  height: 86px;
+  height: 102px;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 10px 14px;
-  border-radius: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
   border: 1.5px dashed var(--base-u);
   background: color-mix(in srgb, var(--base-u) 12%, var(--surface));
   color: var(--base-u);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
   font-weight: 700;
+  box-sizing: border-box;
 }
 
 .wheel-detail-hint {
@@ -2893,6 +3031,24 @@ body.dark-theme .repl-mode-switch .beta-btn-mini.active {
   border-color: color-mix(in srgb, var(--enz-lig) 45%, transparent);
   background: color-mix(in srgb, var(--enz-lig) 12%, transparent);
   color: var(--enz-lig);
+}
+
+.repl-leg-pill.is-lig .repl-swatch,
+.repl-leg-pill.is-supercoil .repl-swatch,
+.repl-leg-pill.is-dntp .repl-swatch {
+  background: currentColor;
+}
+
+.repl-leg-pill.is-dntp {
+  border-color: color-mix(in srgb, var(--enz-lig) 45%, transparent);
+  background: color-mix(in srgb, var(--enz-lig) 10%, var(--surface));
+  color: var(--enz-lig);
+}
+
+.repl-leg-pill.is-mut {
+  border-color: color-mix(in srgb, var(--danger) 48%, transparent);
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .leg-ico {
@@ -3404,20 +3560,23 @@ body.dark-theme #quiz-streak-badge {
 
 .codon-studio-grid {
   display: grid;
-  grid-template-columns: 1fr 270px;
+  grid-template-columns: 1fr 290px;
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .codon-wheel-host {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 12px;
+  padding: 14px;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .codon-wheel-svg {
-  max-width: 410px;
+  max-width: 460px;
+  width: 100%;
   margin: 0 auto;
 }
 
@@ -3473,19 +3632,46 @@ body.dark-theme #quiz-streak-badge {
 }
 
 .codon-64-btn.is-active {
-  border-color: var(--accent);
-  border-left-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  color: var(--fg);
+  font-weight: 800;
 }
 
 .codon-64-btn.is-synonym {
-  border-color: var(--accent);
-  border-left-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.codon-64-btn.is-prefix {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.chargaff-pair-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.atlas-mini-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.atlas-mini-caption {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.u-fs-78 {
+  font-size: 0.78rem;
 }
 
 /* Atlas Vivo: P1/P2 (Heredograma, Glossário, Micro-Questão, Paginador, Caderno e Banner Bancada) */
@@ -3633,6 +3819,15 @@ body.dark-theme #quiz-streak-badge {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.wheel-detail-head .aa-card-type {
+  width: auto;
+  min-height: 0;
+  margin-top: 0;
+  padding: 2px 10px;
+  font-size: 0.72rem;
+  flex-shrink: 0;
 }
 
 .atlas-popgen-controls {
@@ -3866,7 +4061,8 @@ body.dark-theme #quiz-streak-badge {
   .aa-dlg-grid,
   .chargaff-visual-split,
   .codon-studio-grid,
-  .atlas-qc-opts {
+  .atlas-qc-opts,
+  .wb-visual-tools {
     grid-template-columns: 1fr;
   }
 
@@ -4828,6 +5024,69 @@ body.dark-theme .wb-export-dropdown {
   border: 1px solid var(--border);
   font-size: 0.8rem;
 }
+
+.wb-advanced-params {
+  margin: 10px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+}
+
+.wb-advanced-params summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.wb-adv-grid {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.acmg-bayes-bar {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 0.78rem;
+}
+
+.acmg-bayes-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--success) 0%, var(--success) 10%, var(--supercoil) 10%, var(--supercoil) 90%, var(--danger) 90%, var(--danger) 100%);
+  margin: 6px 0 4px;
+  overflow: visible;
+}
+
+.acmg-bayes-marker {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--fg);
+  border: 1px solid var(--surface);
+  transform: translateX(-50%);
+  transition: left 0.2s ease;
+}
+
+.acmg-bayes-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
 }
 
 @layer utilities {
@@ -4879,7 +5138,11 @@ body.dark-theme .wb-export-dropdown {
   .beta-topbar,
   #view-atlas,
   #view-workbench,
-  .eval-grid>.beta-card:first-child,
+  #eval-hub-tabs,
+  #eval-tab-core,
+  #eval-tab-enem,
+  #eval-tab-cases,
+  #eval-tab-bncc,
   .docente-controls,
   .docente-header-inputs {
     display: none !important;
@@ -4904,4 +5167,5 @@ body.dark-theme .wb-export-dropdown {
     border: none;
     padding: 0;
   }
+}
 }

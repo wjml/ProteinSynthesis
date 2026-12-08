@@ -715,7 +715,11 @@ async function refreshWorkbench() {
   state.wildAnalysis = wild;
 
   const titleText = state.customTitle || (state.activeRef ? `${state.activeRef.gene} — ${state.activeRef.title}` : cur.header);
-  $('wb-seq-header').textContent = titleText;
+  const seqHeader = $('wb-seq-header');
+  if (seqHeader) {
+    seqHeader.textContent = titleText;
+    seqHeader.title = `${titleText} (clique duas vezes para renomear)`;
+  }
   const codeTag = geneticCode === 'mito_vert' ? ' · mtDNA (NCBI #2)' : '';
   $('wb-seq-stats').textContent = `${cur.lengthNt} nt · ${cur.biochemistry.lengthAa} aa · GC ${cur.gcPercent}%${codeTag}`;
 
@@ -850,6 +854,13 @@ async function refreshWorkbench() {
       if (t.includes('Polar')) return 'aa-cls-polar';
       return 'aa-cls-apolar';
     };
+    const hasAnyMeta = orderedProtein.some((aa) => {
+      const idx = aa.position - 1;
+      const wAa = wild && wild.protein[idx];
+      const isPrimaryFrame = !orfMeta || orfMeta.frame === '+1';
+      return (compareWt && isPrimaryFrame && wAa && wAa.abbr !== aa.abbr) || Boolean(aa.mitoReassigned);
+    });
+    pGrid.classList.toggle('has-aa-meta', hasAnyMeta);
     orderedProtein.forEach((aa) => {
       const idx = aa.position - 1;
       const wAa = wild && wild.protein[idx];
@@ -866,23 +877,23 @@ async function refreshWorkbench() {
       const name = document.createElement('div');
       name.className = 'aa-card-name';
       name.textContent = aa.name;
-      card.append(abbr, name);
+      const metaSlot = document.createElement('div');
+      metaSlot.className = 'aa-card-meta';
       if (changed) {
-        const detail = document.createElement('div');
+        const detail = document.createElement('span');
         detail.className = 'aa-mut-detail';
         detail.textContent = `Antes: ${wAa.abbr}`;
-        card.appendChild(detail);
+        metaSlot.appendChild(detail);
       } else if (aa.mitoReassigned) {
-        const detail = document.createElement('div');
-        detail.className = 'aa-mut-detail';
-        detail.style.color = 'var(--accent)';
+        const detail = document.createElement('span');
+        detail.className = 'aa-mut-detail is-mito';
         detail.textContent = `mtDNA (${aa.codon})`;
-        card.appendChild(detail);
+        metaSlot.appendChild(detail);
       }
       const type = document.createElement('span');
       type.className = 'aa-card-type';
       type.textContent = aa.type;
-      card.appendChild(type);
+      card.append(abbr, name, metaSlot, type);
       card.addEventListener('click', () => openAaDialog(aa, changed ? wAa : null));
       pGrid.appendChild(card);
     });
@@ -900,10 +911,12 @@ async function refreshWorkbench() {
       const sName = document.createElement('div');
       sName.className = 'aa-card-name';
       sName.textContent = stopCodon.name || 'Códon de Parada';
+      const sMeta = document.createElement('div');
+      sMeta.className = 'aa-card-meta';
       const sType = document.createElement('span');
       sType.className = 'aa-card-type mono';
       sType.textContent = stopCodon.codon || 'Término';
-      stopCard.append(sAbbr, sName, sType);
+      stopCard.append(sAbbr, sName, sMeta, sType);
       pGrid.appendChild(stopCard);
     }
 
@@ -1411,9 +1424,11 @@ async function init() {
     await txBootPromise;
     $('wb-transcription-btn')?.click();
   });
-  $('wb-snapshot-btn').addEventListener('click', async () => {
+  $('wb-snapshot-btn')?.addEventListener('click', async () => {
     await addRecord('snapshots', { label: state.activeRef ? state.activeRef.gene : 'Custom', dna: $('wb-dna-input').value });
-    renderSnapshots();
+    await renderSnapshots();
+    flashButtonFeedback($('wb-snapshot-btn'), '<i class="fas fa-check" aria-hidden="true"></i> Salvo!');
+    showBetaToast('Snapshot salvo offline em Sequências Salvas.', 'fa-camera');
   });
 
   // FASTA Modal
@@ -1537,7 +1552,7 @@ async function init() {
         setMode,
         loadCodingDemo
       });
-      // Caderno do Aluno (IndexedDB: nota contextualizada por capítulo + exportação .md)
+      // Anotações (IndexedDB: nota contextualizada por capítulo + exportação .md)
       $('notebook-save-btn')?.addEventListener('click', async () => {
         const text = $('notebook-input').value.trim();
         if (!text) return;
@@ -1551,12 +1566,12 @@ async function init() {
         const notes = await listRecords('notebook');
         if (!notes.length) return;
         const md = [
-          '# Caderno do Aluno — ProteinSynthesis Atlas Vivo',
+          '# Anotações — ProteinSynthesis Atlas Vivo',
           '',
           ...notes.map((n, i) => `## ${i + 1}. ${n.chapterTag || 'Nota'}\n${n.text}\n`)
         ].join('\n');
         const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-        downloadBlob(blob, 'caderno-atlas-proteinsynthesis.md');
+        downloadBlob(blob, 'anotacoes-atlas-proteinsynthesis.md');
       });
       renderNotebook();
     })();
@@ -1587,7 +1602,7 @@ async function init() {
   if (exportMenu) {
     exportMenu.querySelectorAll('button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const delay = (btn.id === 'wb-share-btn' || btn.id === 'wb-save-note-btn') ? 550 : 60;
+        const delay = (btn.id === 'wb-share-btn' || btn.id === 'wb-save-note-btn' || btn.id === 'wb-snapshot-btn') ? 550 : 60;
         setTimeout(() => { exportMenu.open = false; }, delay);
       });
     });
@@ -2230,8 +2245,21 @@ async function init() {
   renderDrift();
   };
 
-  // Heredogramas SVG (5 padrões incl. Mitocondrial + Consanguinidade + Bayes + exportação SVG)
+  // Heredogramas SVG (5 padrões incl. Mitocondrial + Consanguinidade + Bayes + Sub-aba Construtor Editável NSGC)
   const mountPedigreeLab = () => {
+  document.querySelectorAll('#pedigree-mode-tabs [data-ped-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.pedTab;
+      document.querySelectorAll('#pedigree-mode-tabs [data-ped-tab]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      if ($('pedigree-sub-models')) $('pedigree-sub-models').hidden = tab !== 'models';
+      if ($('pedigree-sub-nsgc')) $('pedigree-sub-nsgc').hidden = tab !== 'nsgc';
+    });
+  });
+  bindAccessibleTablist('#pedigree-mode-tabs', '[data-ped-tab]');
   $('pedigree-png-btn')?.addEventListener('click', () => {
     exportSvgAsPng($('pedigree-svg-host')?.querySelector('svg'), 'heredograma-proteinsynthesis.png');
   });
@@ -2385,6 +2413,8 @@ async function init() {
 
   let researchMountPromise = null;
   let advGenMountPromise = null;
+  let researchTabsBound = false;
+  const RESEARCH_STUDIO_LABS = new Set(['research', 'pedigree', 'crispr', 'mendel', 'popgen', 'karyotype']);
   const ensureLabMounted = (target) => {
     if (!target) return Promise.resolve();
     const firstMount = !mountedLabs.has(target);
@@ -2397,7 +2427,7 @@ async function init() {
       else if (target === 'pedigree') mountPedigreeLab();
       else if (target === 'karyotype') mountKaryotypeLab();
     }
-    if (target === 'research') {
+    if (RESEARCH_STUDIO_LABS.has(target)) {
       if (!researchMountPromise) {
         researchMountPromise = import('./research_studio.js').then(({ initResearchStudio }) => {
           researchStudioApi = initResearchStudio({
@@ -2425,11 +2455,15 @@ async function init() {
             serializeStandaloneSvg,
             downloadBlob
           });
-          bindAccessibleTablist('#research-mode-tabs', '[data-res-tab]');
-          researchStudioApi.mountLab('research');
         });
       }
-      return researchMountPromise.then(() => researchStudioApi?.mountLab('research'));
+      return researchMountPromise.then(() => {
+        if (target === 'research' && !researchTabsBound) {
+          researchTabsBound = true;
+          bindAccessibleTablist('#research-mode-tabs', '[data-res-tab]');
+        }
+        researchStudioApi?.mountLab(target);
+      });
     }
     if (target === 'regulation' || target === 'clinical') {
       if (!advGenMountPromise) {
@@ -2555,10 +2589,11 @@ async function init() {
         }
       }
     );
-    [['molecular', 'Bancada: Síntese & ORFs'], ['crispr', 'Lab: CRISPR-Cas9 / Base Editing'], ['mendel', 'Lab: Genética Mendeliana & 3 Pontos'], ['popgen', 'Lab: Populações & Bulmer'], ['pedigree', 'Lab: Heredogramas SVG'], ['karyotype', 'Lab: Cariótipo (Denver)'], ['research', 'Lab: Pesquisa & Pós (PCR · Gel · Sanger · qPCR · ACMG · NSGC · Smith-Waterman)'], ['regulation', 'Lab: Operons lac/trp, Reparo PARPi, Epigenética & NMD'], ['clinical', 'Lab: Farmacogenética CPIC, Mini-NGS/VCF & Trincas']].forEach(([id, lbl]) => {
+    [['molecular', 'Bancada: Síntese & ORFs'], ['crispr', 'Lab: CRISPR-Cas9 / Base Editing'], ['mendel', 'Lab: Genética Mendeliana & 3 Pontos'], ['popgen', 'Lab: Populações & Bulmer'], ['pedigree', 'Lab: Heredogramas SVG, Bayes & Construtor NSGC'], ['karyotype', 'Lab: Cariótipo (Denver)'], ['research', 'Lab: Pesquisa & Pós (PCR · Gel · Sanger · qPCR · ACMG · Smith-Waterman)'], ['regulation', 'Lab: Operons lac/trp, Reparo PARPi, Epigenética & NMD'], ['clinical', 'Lab: Farmacogenética CPIC, Mini-NGS/VCF & Trincas']].forEach(([id, lbl]) => {
       items.push({ kind: 'Laboratório', title: lbl, sub: 'Abrir na Bancada & Estúdio', act: () => { setMode('workbench'); document.querySelector(`#beta-lab-switcher [data-lab="${id}"]`)?.click(); } });
     });
-    [['enem', 'Simulado ENEM Cronometrado'], ['cases', 'Casos Clínicos Multi-Etapa'], ['bncc', 'Roteiros de Aula BNCC (50 min)'], ['progress', 'Meu Progresso & Maestria']].forEach(([tab, lbl]) => {
+    items.push({ kind: 'Laboratório', title: 'Construtor Interativo de Heredogramas (NSGC)', sub: 'Editor NSGC em Heredogramas & Bayes', act: async () => { setMode('workbench'); document.querySelector('#beta-lab-switcher [data-lab="pedigree"]')?.click(); await ensureLabMounted('pedigree'); document.querySelector('#pedigree-mode-tabs [data-ped-tab="nsgc"]')?.click(); } });
+    [['enem', 'Simulado ENEM Cronometrado'], ['cases', 'Casos Clínicos Multi-Etapa'], ['bncc', 'Roteiros de Aula BNCC (50 min)'], ['progress', 'Meu Progresso & Maestria'], ['docente', 'Gerador de Listas A4 & LMS (Docente)']].forEach(([tab, lbl]) => {
       items.push({ kind: 'Pedagogia', title: lbl, sub: 'Central de Avaliação & LMS', act: async () => { await setMode('evaluation'); pedagogyApi?.switchEvalTab(tab); } });
     });
     disList.forEach((d) => {
@@ -2664,6 +2699,10 @@ async function init() {
     if (!dlMode) setMode('workbench');
     document.querySelector(`#beta-lab-switcher [data-lab="${dlLab}"]`)?.click();
     await ensureLabMounted(dlLab);
+    const dlTab = dl.get('tab');
+    if (dlLab === 'pedigree' && dlTab === 'nsgc') {
+      document.querySelector('#pedigree-mode-tabs [data-ped-tab="nsgc"]')?.click();
+    }
   }
   if (dl.get('blind') === '1' && $('pedigree-blind-mode')) {
     $('pedigree-blind-mode').checked = true;

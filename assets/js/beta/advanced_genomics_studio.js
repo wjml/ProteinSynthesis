@@ -22,6 +22,7 @@ import {
   classifyRepeatExpansion,
   simulateAnticipationPedigree
 } from './advanced_genomics_engines.js';
+import { safeNumInput } from './research_engines.js';
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -617,14 +618,31 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
     };
 
     const renderVcf = () => {
-      const minDp = Number($('vcf-min-dp')?.value ?? 20);
-      const minGq = Number($('vcf-min-gq')?.value ?? 20);
-      const minVaf = Number($('vcf-min-vaf')?.value ?? 0.05);
-      const parsed = parseAndEvaluateVcf($('vcf-input')?.value || VCF_PRESET_TEXT, { minDp, minGq, minVaf });
+      const minDp = safeNumInput($('vcf-min-dp'), 20, { min: 1, max: 500 });
+      const minGq = safeNumInput($('vcf-min-gq'), 20, { min: 0, max: 99 });
+      const minVaf = safeNumInput($('vcf-min-vaf'), 0.05, { min: 0, max: 1 });
+      const rawVcf = ($('vcf-input')?.value || '').trim();
+      const tbody = $('vcf-table-body');
+      if (!rawVcf) {
+        if ($('vcf-summary-badge')) $('vcf-summary-badge').textContent = 'VCF vazio — cole variantes ou clique em Restaurar Exemplo';
+        if (tbody) {
+          tbody.textContent = '';
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 8;
+          td.className = 'muted-text';
+          td.textContent = 'Nenhuma linha VCF informada. Cole registros VCF acima ou clique em "Restaurar Exemplo".';
+          tr.appendChild(td);
+          tbody.appendChild(tr);
+        }
+        const pileupHost = $('vcf-pileup-svg');
+        if (pileupHost) pileupHost.textContent = '';
+        return;
+      }
+      const parsed = parseAndEvaluateVcf(rawVcf, { minDp, minGq, minVaf });
       if ($('vcf-summary-badge')) {
         $('vcf-summary-badge').textContent = `${parsed.qcPassed}/${parsed.total} variantes PASS QC`;
       }
-      const tbody = $('vcf-table-body');
       if (tbody) {
         tbody.textContent = '';
         parsed.variants.forEach((v, idx) => {
@@ -668,7 +686,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
     // 3. Mutações Dinâmicas & Antecipação (Faixas de Limiar + Mini-Heredograma 3 Gerações)
     const renderRepeats = () => {
       const locusKey = $('rep-locus-select')?.value || 'HTT';
-      const repeats = Number($('rep-count-slider')?.value ?? 42);
+      const repeats = safeNumInput($('rep-count-slider'), 42, { min: 1, max: 500 });
       const parentSex = $('rep-parent-sex')?.value || 'paternal';
       if ($('rep-count-val')) $('rep-count-val').textContent = `${repeats}×`;
       const cls = classifyRepeatExpansion(locusKey, repeats);

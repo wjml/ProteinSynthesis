@@ -65,6 +65,8 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
   const legSsbEl = document.getElementById('repl-leg-ssb');
   const legLeadEl = document.getElementById('repl-leg-lead');
   const legLagEl = document.getElementById('repl-leg-lag');
+  const legLigEl = document.getElementById('repl-leg-lig');
+  const legMutPill = document.getElementById('repl-leg-mut-pill');
   const subLagEl = document.getElementById('repl-sub-lag');
   const subForkEl = document.getElementById('repl-sub-fork');
   const subLeadEl = document.getElementById('repl-sub-lead');
@@ -123,7 +125,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       key: 'euk',
       label: 'Eucarioto (Homo sapiens)',
       okazakiLen: 3,
-      kicker: 'ORC · Topo I/II · Helicase CMG · RPA · Pol α-Primase · Pol ε & δ · FEN1 · Ligase I',
+      kicker: 'ORC · Topo\u00A0I/II · CMG · RPA · Pol\u00A0α · Pol\u00A0ε/δ · FEN1 · Ligase\u00A0I',
       initLabel: 'ORC',
       initHel: 'MCM',
       initDesc: 'Complexo ORC/Cdc6/Cdt1 recruta duplo-hexâmero MCM para origem eucariótica',
@@ -213,10 +215,12 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         : o.kicker;
     }
     if (legHelEl) legHelEl.textContent = `${o.hel} + ${o.primase}`;
-    if (legTopoEl) legTopoEl.textContent = `Torção+ · ${o.topoFull}`;
+    if (legTopoEl) legTopoEl.textContent = `${o.topoFull} (Alívio −)`;
     if (legSsbEl) legSsbEl.textContent = o.ssbLeg;
     if (legLeadEl) legLeadEl.textContent = o.polLeadLeg;
-    if (legLagEl) legLagEl.textContent = `Okazaki (${o.polLag}) · ${o.primerFix} + ${o.ligase}`;
+    if (legLagEl) legLagEl.textContent = `Okazaki (${o.polLag})`;
+    if (legLigEl) legLigEl.textContent = `${o.primerFix} + ${o.ligase} (L)`;
+    if (legMutPill) legMutPill.hidden = !(repl.wildDna && repl.wildDna !== repl.dna);
     if (subLagEl) subLagEl.textContent = o.subLag;
     if (subForkEl) subForkEl.textContent = o.subFork;
     if (subLeadEl) subLeadEl.textContent = o.subLead;
@@ -375,20 +379,20 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     const gap = Math.abs(yBotC - yTopC);
     if (gap < 11 || Math.max(opTop, opBot) <= 0.02) return;
     const sgn = yBotC >= yTopC ? 1 : -1;
-    const hw = 9.5 * (0.76 + 0.24 * Math.min(1, gap / 46));
+    const hw = 9.2 * (0.82 + 0.18 * Math.min(1, gap / 44));
     const center = (yTopC + yBotC) / 2;
     const hbHalf = Math.min(5.2, Math.max(2.6, gap * 0.16));
-    // Em abertura de forquilha (gap > 64), base mantém comprimento anatômico fixo e gira perpendicular à fita
-    const splitT = smoothstep(64, 86, gap);
-    const maxArm = 18.5;
-    const pairedTipTop = isWaitBot ? (yTopC + sgn * Math.min(maxArm, gap * 0.40)) : (center - sgn * hbHalf);
-    const pairedTipBot = center + sgn * hbHalf;
-    const splitTipTop = yTopC + sgn * maxArm;
-    const splitTipBot = yBotC - sgn * maxArm;
-    const yTipTop = pairedTipTop * (1 - splitT) + splitTipTop * splitT;
-    const yTipBot = pairedTipBot * (1 - splitT) + splitTipBot * splitT;
-    const hAvail = Math.abs(yTipTop - yTopC);
-    const relief = Math.min(5.0, Math.max(1.2, hAvail * 0.36));
+    // Comprimento anatômico rígido e constante mesmo na rampa íngreme da Helicase (sem estiramento vertical!)
+    const splitT = smoothstep(54, 78, gap);
+    const rampT = Math.max(splitT, smoothstep(44, 58, gap));
+    const maxArm = 18.0;
+    const pairedArm = Math.min(maxArm, Math.max(0, gap * 0.5 - hbHalf));
+    const hTop = isWaitBot ? Math.min(maxArm, gap * 0.40) : (pairedArm * (1 - splitT) + maxArm * splitT);
+    const hBot = pairedArm * (1 - splitT) + maxArm * splitT;
+    const yTipTop = yTopC + sgn * hTop;
+    const yTipBot = yBotC - sgn * hBot;
+    const reliefTop = Math.min(5.0, Math.max(1.2, hTop * 0.36));
+    const reliefBot = Math.min(5.0, Math.max(1.2, hBot * 0.36));
 
     const colTop = BASE_COLORS[isPrimerTop ? 'U' : topB] || 'var(--muted)';
     const colBot = BASE_COLORS[isPrimerBot ? 'U' : botB] || 'var(--muted)';
@@ -400,20 +404,19 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     const topOpFinal = topIsBack ? opTop * 0.78 : opTop;
     const botOpFinal = botIsBack ? opBot * 0.78 : opBot;
 
-    const effAngTop = angleTop * splitT;
-    const effAngBot = angleBot * splitT;
-    if (Math.abs(effAngTop) > 1.2 || splitT > 0.25) {
-      drawRotatedBaseShape(topDest, x, yTopC, effAngTop, hAvail, relief, hw, sgn, topB, colTop, isPrimerTop, topOpFinal);
+    const effAngTop = angleTop * Math.max(rampT, Math.min(1, Math.abs(angleTop) / 14));
+    const effAngBot = angleBot * Math.max(rampT, Math.min(1, Math.abs(angleBot) / 14));
+    if (Math.abs(effAngTop) > 1.2 || rampT > 0.12) {
+      drawRotatedBaseShape(topDest, x, yTopC, effAngTop, hTop, reliefTop, hw, sgn, topB, colTop, isPrimerTop, topOpFinal);
     } else {
-      drawSingleBaseShape(topDest, x, topArr, yTipTop, relief, hw, sgn, topB, colTop, isPrimerTop, topOpFinal);
+      drawSingleBaseShape(topDest, x, topArr, yTipTop, reliefTop, hw, sgn, topB, colTop, isPrimerTop, topOpFinal);
     }
 
     if (!isWaitBot && opBot > 0.02) {
-      const hAvailBot = Math.abs(yTipBot - yBotC);
-      if (Math.abs(effAngBot) > 1.2 || splitT > 0.25) {
-        drawRotatedBaseShape(botDest, x, yBotC, effAngBot, hAvailBot, relief, hw, -sgn, botB, colBot, isPrimerBot, botOpFinal);
+      if (Math.abs(effAngBot) > 1.2 || rampT > 0.12) {
+        drawRotatedBaseShape(botDest, x, yBotC, effAngBot, hBot, reliefBot, hw, -sgn, botB, colBot, isPrimerBot, botOpFinal);
       } else {
-        drawSingleBaseShape(botDest, x, botArr, yTipBot, relief, hw, -sgn, botB, colBot, isPrimerBot, botOpFinal);
+        drawSingleBaseShape(botDest, x, botArr, yTipBot, reliefBot, hw, -sgn, botB, colBot, isPrimerBot, botOpFinal);
       }
 
       // Pontes de H: atenuam suavemente nos cruzamentos da hélice e rompem ao abrir a bolha
@@ -791,7 +794,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       for (let k = 0; k < xs.length; k++) {
         const cx = xs[k];
         const c = coils[k];
-        const amp = 33 - 6 * c;
+        const amp = 28 - 5 * c;
         const yHelA = yMid - amp * Math.cos(phis[k]);
         const yHelB = yMid - amp * Math.cos(phis[k] + GROOVE_OFFSET);
         let yA = yHelA;
@@ -1360,7 +1363,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         `<line x1="${topoX.toFixed(1)}" y1="${(ty - 50).toFixed(1)}" x2="${topoX.toFixed(1)}" y2="${(ty - 64).toFixed(1)}" stroke="var(--enz-topo)" stroke-width="1.5" stroke-dasharray="2.5 2"/>`,
         `<rect x="${(topoX - 30).toFixed(1)}" y="${(ty - 81).toFixed(1)}" width="60" height="17" rx="8.5" fill="var(--enz-topo)"/>`,
         `<text x="${topoX.toFixed(1)}" y="${(ty - 69.5).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="#fff">${o.topo}</text>`,
-        `<text x="${topoX.toFixed(1)}" y="${(ty + 60).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)">−↻ alívio</text>`,
+        `<text x="${topoX.toFixed(1)}" y="${(ty + 60).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)">Alívio (−)</text>`,
         `</g>`
       );
     }
@@ -1513,9 +1516,11 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
 
   const buildCheckpointPool = () => {
     const o = getOrg();
-    return [
+    const layer = document.body?.getAttribute('data-layer') || 'intermediate';
+    const all = [
       {
         id: 'hel',
+        layers: ['basic', 'intermediate', 'advanced'],
         q: `No vértice da forquilha em ${o.label}, quais ligações químicas a helicase ${o.hel} rompe diretamente para separar as duas fitas moldes?`,
         opts: [
           'Pontes de hidrogênio entre pares complementares (A=T 2 · G≡C 3)',
@@ -1527,6 +1532,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       },
       {
         id: 'pol',
+        layers: ['basic', 'intermediate', 'advanced'],
         q: `Por que a Fita Tardia (molde 5'→3') é sintetizada em blocos descontínuos de Okazaki (${o.okazakiLen} nt neste modelo) no sentido oposto à abertura?`,
         opts: [
           `Porque ${o.polLag.replace('◀ ', '')} adiciona nucleotídeos exclusivamente na direção química 5'→3' (sobre o 3'-OH livre)`,
@@ -1538,6 +1544,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       },
       {
         id: 'fix',
+        layers: ['intermediate', 'advanced'],
         q: `Antes que a ${o.ligase} sele o fosfodiéster entre dois fragmentos de Okazaki, qual enzima remove os ribonucleotídeos do primer RNA (U)?`,
         opts: [
           o.primerFixFull,
@@ -1549,6 +1556,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       },
       {
         id: 'topo',
+        layers: ['intermediate', 'advanced'],
         q: `Para que serve a onda de torção positiva aliviada logo à frente da helicase pela ${o.topoFull}?`,
         opts: [
           'Evitar que o superenrolamento positivo acumulado trave o avanço da forquilha Y',
@@ -1560,6 +1568,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       },
       {
         id: 'proofread',
+        layers: ['advanced'],
         q: `Por que os primers de RNA (U) precisam ser removidos e substituídos por DNA durante a maturação?`,
         opts: [
           `Porque a Primase (${o.primase}) não possui revisão exonucleásica 3'→5' (proofreading), enquanto ${o.primerFix} e as polimerases replicativas corrigem erros`,
@@ -1570,6 +1579,8 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         why: `Correto! A Primase inicia sem revisão 3'→5'; por isso ${o.primerFix} remove o RNA inicial e preenche com DNA de alta fidelidade antes da Ligase selar o nick.`
       }
     ];
+    const filtered = all.filter(item => item.layers.includes(layer));
+    return filtered.length ? filtered : all;
   };
 
   const openCheckpoint = (idxOrId, fromAuto = false) => {

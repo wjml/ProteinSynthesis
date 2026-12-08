@@ -13,6 +13,7 @@ import { hydrateIcons } from './icons.js';
 import {
   TX_MODELS,
   TX_CHECKPOINTS,
+  getCheckpointsForLayer,
   buildPreMrnaModel,
   buildTxPopoverInfo
 } from './dogma_engine.js';
@@ -33,9 +34,8 @@ function smoothstep(e0, e1, x) {
 }
 
 // Forma chave-fechadura idêntica à Replicação (ancorada em x, yAttach crescendo na direção sgn = +1 ou -1)
-function keyBasePath(cx, yAttach, hLen, sgn, b) {
-  const hw = 6.2;
-  const rel = Math.min(4.0, hLen * 0.34);
+function keyBasePath(cx, yAttach, hLen, sgn, b, hw = 7.4) {
+  const rel = Math.min(4.4, hLen * 0.34);
   const xL = (cx - hw).toFixed(1);
   const xR = (cx + hw).toFixed(1);
   const xM = cx.toFixed(1);
@@ -50,6 +50,24 @@ function keyBasePath(cx, yAttach, hLen, sgn, b) {
   }
   const yQ = (yAttach + sgn * Math.max(2.0, hLen - rel * 1.65)).toFixed(1);
   return `M ${xL} ${y0} H ${xR} V ${yTip} Q ${xM} ${yQ} ${xL} ${yTip} Z`;
+}
+
+// Contorno local rotacionado perpendicularmente à curvatura da fita simples de RNA
+function keyLocalPath(hLen, sgn, b, hw = 7.1) {
+  const rel = Math.min(4.2, hLen * 0.34);
+  const xL = (-hw).toFixed(1);
+  const xR = hw.toFixed(1);
+  const y0 = (sgn * 1.6).toFixed(1);
+  const yTip = (sgn * hLen).toFixed(1);
+  const ySh = (sgn * Math.max(2.5, hLen - rel)).toFixed(1);
+  if (b === 'C') return `M ${xL} ${y0} H ${xR} V ${ySh} L 0 ${yTip} L ${xL} ${ySh} Z`;
+  if (b === 'G') return `M ${xL} ${y0} H ${xR} V ${yTip} L 0 ${ySh} L ${xL} ${yTip} Z`;
+  if (b === 'A') {
+    const yQ = (sgn * (hLen + rel * 0.65)).toFixed(1);
+    return `M ${xL} ${y0} H ${xR} V ${ySh} Q 0 ${yQ} ${xL} ${ySh} Z`;
+  }
+  const yQ = (sgn * Math.max(2.0, hLen - rel * 1.65)).toFixed(1);
+  return `M ${xL} ${y0} H ${xR} V ${yTip} Q 0 ${yQ} ${xL} ${yTip} Z`;
 }
 
 export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome }) {
@@ -195,26 +213,34 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     if (tx.org === 'euk') {
       if (step === ph.spliceInit) {
         return {
-          badge: isBasic ? 'Preparando Splicing' : 'Spliceossomo (GU–A–AG)',
+          badge: isBasic ? 'Preparando Splicing' : 'Reconhecimento U1 · U2 · U2AF',
           text: isBasic
             ? (tx.altSplice
               ? 'O Spliceossomo marca os íntrons e também o Éxon 2 para serem removidos (splicing alternativo — gera outra versão da proteína).'
-              : 'O Spliceossomo identifica os íntrons (trechos não usados na receita final) para removê-los.')
+              : 'As peças do Spliceossomo identificam exatamente onde cada íntron começa e termina para fazer o corte.')
             : (tx.altSplice
-              ? "Spliceossomo (U1/U2/U4–U6 snRNPs) ancora sobre 5'-GU, ponto de ramificação A e AG-3' — fatores reguladores de Splicing Alternativo marcam o Éxon 2 para Exon Skipping."
-              : "Spliceossomo (U1/U2/U4/U5/U6 snRNPs) reconhece os nucleotídeos conservados 5'-GU, ponto de ramificação A e aceptor AG-3' nas fronteiras íntron-éxon.")
+              ? "Passo 1/2 do Splicing: snRNP U1 liga-se ao doador 5'-GU e snRNP U2 + U2AF marcam o ponto de ramificação A e AG-3' — reguladores pulam o Éxon 2."
+              : "Passo 1/2 do Splicing: snRNP U1 ancora no doador 5'-GU, snRNP U2 expõe a Adenina (A · 2'-OH) de ramificação e U2AF marca o aceptor AG-3'.")
+        };
+      }
+      if (step === ph.spliceAttack) {
+        return {
+          badge: isBasic ? 'Dobramento do Íntron' : "Ataque 2'-OH + U4/U5/U6",
+          text: isBasic
+            ? 'O íntron se dobra aproximando suas pontas para ser cortado fora sem desperdiçar os éxons vizinhos.'
+            : "Passo 2/2 do Splicing: tri-snRNP U4/U5/U6 dobra o íntron e o grupo 2'-OH da Adenina ataca o sítio 5'-GU, fechando a ligação fosfodiéster 2'–5' do Laço Lariat."
         };
       }
       if (step === ph.spliceLariat) {
         return {
-          badge: isBasic ? 'Corte dos Íntrons (Splicing)' : 'Excisão em Laço (Lariat)',
+          badge: isBasic ? 'Corte dos Íntrons (Splicing)' : 'Excisão Lariat & Ligação de Éxons',
           text: isBasic
             ? (tx.altSplice
               ? 'Os íntrons e o Éxon 2 são cortados em laço, e os Éxons 1 e 3 são colados juntos formando uma receita alternativa!'
               : 'Os íntrons são cortados em formato de laço e os éxons (partes úteis) são colados em sequência contínua!')
             : (tx.altSplice
-              ? "Ataque 2'-OH da Adenina (A) sobre 5'-GU fecha o laço Lariat (2'–5'), excisando Íntrons + Éxon 2 (cassete) enquanto Éxons 1 e 3 se ligam diretamente!"
-              : "Ataque nucleofílico 2'-OH da Adenina (A) fecha o laço Lariat (ligação 2'–5'), excisando Íntrons 1 e 2 e unindo Éxons 1, 2 e 3 sem erro de quadro.")
+              ? "3'-OH do Éxon 1 ataca o aceptor AG-3': Laço Lariat (Íntrons + Éxon 2) é excisado e os Éxons 1 e 3 se ligam em mRNA alternativo contínuo ✓."
+              : "3'-OH do Éxon a montante ataca AG-3': os Laços Lariat (2'-5') são excisados e os Éxons 1, 2 e 3 são ligados covalentemente sem erro de quadro ✓.")
         };
       }
       if (step === ph.polyA) {
@@ -391,8 +417,8 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
 
     const dnaX0 = 136;
     const dnaX1 = 762;
-    const dnaMidY = 92;
-    const polX = 196 + elongFrac * 474;
+    const dnaMidY = 104;
+    const polX = 198 + elongFrac * 468;
     const bubHalf = 74;
 
     const bgLayer = [];
@@ -405,31 +431,31 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     const enzLayer = [];
 
     // ─── FAIXA 1: DUPLA-HÉLICE B-DNA 3D + BOLHA DE TRANSCRIÇÃO DESLIZANTE ───
-    bgLayer.push(`<rect x="12" y="10" width="796" height="172" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
-    bgLayer.push(`<text x="26" y="25" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">1. TRANSCRIÇÃO NO B-DNA 3D (MOLDE 3'→5' · SÍNTESE RNA 5'→3' · RE-ENROLAMENTO TRASEIRO)</text>`);
+    bgLayer.push(`<rect x="12" y="10" width="796" height="194" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
+    bgLayer.push(`<text x="26" y="27" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">1. TRANSCRIÇÃO NO B-DNA 3D (MOLDE 3'→5' · SÍNTESE RNA 5'→3' · RE-ENROLAMENTO TRASEIRO)</text>`);
 
     // Promotor com TBP/TFIID esculpido em formato de sela (ou complexo σ⁷⁰) abraçando o DNA
     enzLayer.push(
       `<g class="dogma-svg-hit" data-tx-hit="promoter" tabindex="0" role="button" aria-label="Promotor ${meta.promoter}">`,
-      `<path d="M 24 70 C 24 58, 46 56, 72 64 C 98 56, 122 58, 122 70 L 122 108 C 122 118, 98 118, 72 110 C 46 118, 24 118, 24 108 Z" fill="url(#tx-grad-tbp)" stroke="var(--enz-topo)" stroke-width="1.7"/>`,
-      `<text x="73" y="85" text-anchor="middle" font-size="7.3" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isEuk ? 'TATA Box (-30)' : '-35 / -10 Box'}</text>`,
-      `<text x="73" y="98" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? 'Sela TBP / TFIID' : 'Pribnow (σ⁷⁰)'}</text>`,
+      `<path d="M 22 76 C 22 63, 45 61, 73 70 C 101 61, 124 63, 124 76 L 124 122 C 124 133, 101 133, 73 124 C 45 133, 22 133, 22 122 Z" fill="url(#tx-grad-tbp)" stroke="var(--enz-topo)" stroke-width="1.8"/>`,
+      `<text x="73" y="95" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isEuk ? 'TATA Box (-30)' : '-35 / -10 Box'}</text>`,
+      `<text x="73" y="109" text-anchor="middle" font-size="7.0" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? 'Sela TBP / TFIID' : 'Pribnow (σ⁷⁰)'}</text>`,
       `</g>`
     );
 
     // Amostragem 3D B-DNA com abertura suave na bolha centrada em polX (mesma estética da Replicação)
     const stepPx = 4;
-    const wHelix = Math.PI / 76;
+    const wHelix = Math.PI / 80;
     const pts = [];
     for (let x = dnaX0; x <= dnaX1; x += stepPx) {
       const dist = Math.abs(x - polX);
       const bubEnv = openT * (1 - smoothstep(bubHalf - 20, bubHalf + 18, dist));
       const phi = (x - dnaX0) * wHelix + 0.35;
-      const ampHel = 21;
+      const ampHel = 24;
       const yHelTop = dnaMidY - ampHel * Math.cos(phi);
       const yHelBot = dnaMidY - ampHel * Math.cos(phi + GROOVE_OFFSET);
-      const yBubTop = dnaMidY - 38;
-      const yBubBot = dnaMidY + 34;
+      const yBubTop = dnaMidY - 40;
+      const yBubBot = dnaMidY + 36;
       const yTop = yHelTop * (1 - bubEnv) + yBubTop * bubEnv;
       const yBot = yHelBot * (1 - bubEnv) + yBubBot * bubEnv;
       const dTop = Math.sin(phi) * (1 - bubEnv);
@@ -448,15 +474,15 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
 
     // Nucleotídeos chave-fechadura reais + 1 conta fosfato limpa por nucleotídeo
     const dnaLen = Math.max(1, m.templateDna.length);
-    const basePitch = 21;
+    const basePitch = 24;
     const totalCols = Math.floor((dnaX1 - dnaX0 - 16) / basePitch);
     const hybridBases = [];
     const exitedRnaBases = [];
     const activeFrontX = polX + 24;
-    const hybridLeftX = polX - 62;
+    const hybridLeftX = polX - 64;
 
     for (let c = 0; c <= totalCols; c++) {
-      const bx = dnaX0 + 12 + c * basePitch;
+      const bx = dnaX0 + 14 + c * basePitch;
       const sp = sampleAtX(bx);
       const pPos = sampleAtX(bx - basePitch * 0.5);
       const seqIdx = c % dnaLen;
@@ -468,71 +494,71 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       if (c > 0) {
         const topF = pPos.bubEnv > 0.45 || pPos.dTop >= 0;
         const botF = pPos.bubEnv > 0.45 || pPos.dBot >= 0;
-        (topF ? frontLayer : backLayer).push(`<circle cx="${(bx - basePitch * 0.5).toFixed(1)}" cy="${pPos.yTop.toFixed(1)}" r="2.35" fill="var(--surface)" stroke="var(--tpl-top)" stroke-width="1.35" opacity="${topF ? '1' : '0.68'}"/>`);
-        (botF ? frontLayer : backLayer).push(`<circle cx="${(bx - basePitch * 0.5).toFixed(1)}" cy="${pPos.yBot.toFixed(1)}" r="2.35" fill="var(--surface)" stroke="var(--tpl-bot)" stroke-width="1.35" opacity="${botF ? '1' : '0.68'}"/>`);
+        (topF ? frontLayer : backLayer).push(`<circle cx="${(bx - basePitch * 0.5).toFixed(1)}" cy="${pPos.yTop.toFixed(1)}" r="2.5" fill="var(--surface)" stroke="var(--tpl-top)" stroke-width="1.4" opacity="${topF ? '1' : '0.68'}"/>`);
+        (botF ? frontLayer : backLayer).push(`<circle cx="${(bx - basePitch * 0.5).toFixed(1)}" cy="${pPos.yBot.toFixed(1)}" r="2.5" fill="var(--surface)" stroke="var(--tpl-bot)" stroke-width="1.4" opacity="${botF ? '1' : '0.68'}"/>`);
       }
 
       const gapY = sp.yBot - sp.yTop;
       if (sp.bubEnv > 0.52) {
         // Bolha aberta: fita codificante (em cima, despareada) e molde (embaixo, pareada ao RNA)
         rungLayer.push(
-          `<path d="${keyBasePath(bx, sp.yTop + 2, 13.5, 1, topB)}" fill="${BASE_COLORS[topB]}" opacity="0.90"/>`,
-          `<text x="${bx}" y="${(sp.yTop + 11.8).toFixed(1)}" text-anchor="middle" font-size="6.6" font-weight="800" font-family="var(--font-mono)" fill="#fff">${topB}</text>`,
-          `<path d="${keyBasePath(bx, sp.yBot - 2, 13.5, -1, botB)}" fill="${BASE_COLORS[botB]}"/>`,
-          `<text x="${bx}" y="${(sp.yBot - 6.6).toFixed(1)}" text-anchor="middle" font-size="6.6" font-weight="800" font-family="var(--font-mono)" fill="#fff">${botB}</text>`
+          `<path d="${keyBasePath(bx, sp.yTop + 2, 15.2, 1, topB)}" fill="${BASE_COLORS[topB]}" opacity="0.92"/>`,
+          `<text x="${bx}" y="${(sp.yTop + 13.0).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">${topB}</text>`,
+          `<path d="${keyBasePath(bx, sp.yBot - 2, 15.2, -1, botB)}" fill="${BASE_COLORS[botB]}"/>`,
+          `<text x="${bx}" y="${(sp.yBot - 7.6).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">${botB}</text>`
         );
         if (bx >= hybridLeftX && bx <= activeFrontX) {
           hybridBases.push({ bx, yMolde: sp.yBot, rnaB, botB, c });
         }
-      } else if (Math.abs(gapY) > 13) {
+      } else if (Math.abs(gapY) > 14) {
         // B-DNA helicoidal 3D intacto (antes ou re-enrolado atrás da bolha) com pontes H
         const sgn = gapY > 0 ? 1 : -1;
-        const hHalf = Math.min(13.5, Math.abs(gapY) * 0.40);
+        const hHalf = Math.min(15.0, Math.abs(gapY) * 0.40);
         const hb = (botB === 'A' || botB === 'T') ? 2 : 3;
         rungLayer.push(
           `<path d="${keyBasePath(bx, sp.yTop + sgn * 2, hHalf, sgn, topB)}" fill="${BASE_COLORS[topB]}" opacity="0.92"/>`,
           `<path d="${keyBasePath(bx, sp.yBot - sgn * 2, hHalf, -sgn, botB)}" fill="${BASE_COLORS[botB]}" opacity="0.92"/>`
         );
-        if (hHalf >= 9.2) {
+        if (hHalf >= 9.6) {
           rungLayer.push(
-            `<text x="${bx}" y="${(sp.yTop + sgn * (hHalf * 0.56) + 2.2).toFixed(1)}" text-anchor="middle" font-size="6" font-weight="800" font-family="var(--font-mono)" fill="#fff">${topB}</text>`,
-            `<text x="${bx}" y="${(sp.yBot - sgn * (hHalf * 0.56) + 2.2).toFixed(1)}" text-anchor="middle" font-size="6" font-weight="800" font-family="var(--font-mono)" fill="#fff">${botB}</text>`
+            `<text x="${bx}" y="${(sp.yTop + sgn * (hHalf * 0.56) + 2.4).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="#fff">${topB}</text>`,
+            `<text x="${bx}" y="${(sp.yBot - sgn * (hHalf * 0.56) + 2.4).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="#fff">${botB}</text>`
           );
           const midDotY = (sp.yTop + sp.yBot) * 0.5;
           for (let d = 0; d < hb; d++) {
-            const dx = bx + (d - (hb - 1) / 2) * 3;
-            rungLayer.push(`<circle cx="${dx.toFixed(1)}" cy="${midDotY.toFixed(1)}" r="1.05" fill="var(--muted)" opacity="0.72"/>`);
+            const dx = bx + (d - (hb - 1) / 2) * 3.2;
+            rungLayer.push(`<circle cx="${dx.toFixed(1)}" cy="${midDotY.toFixed(1)}" r="1.15" fill="var(--muted)" opacity="0.76"/>`);
           }
         }
       }
       // Registra bases já transcritas que saíram pelo canal de saída da RNA Pol (cauda 5' completa!)
-      if (openT > 0.1 && bx < hybridLeftX && bx >= dnaX0 + 10) {
+      if (openT > 0.1 && bx < hybridLeftX && bx >= dnaX0 + 12) {
         exitedRnaBases.push({ bx, rnaB, c });
       }
     }
 
-    frontLayer.push(`<text x="134" y="61" text-anchor="start" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5' Codif.</text>`);
-    frontLayer.push(`<text x="134" y="130" text-anchor="start" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3' Molde</text>`);
-    frontLayer.push(`<text x="767" y="81" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3' Codif.</text>`);
-    frontLayer.push(`<text x="767" y="106" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5' Molde</text>`);
+    frontLayer.push(`<text x="134" y="68" text-anchor="start" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5' Codif.</text>`);
+    frontLayer.push(`<text x="134" y="148" text-anchor="start" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3' Molde</text>`);
+    frontLayer.push(`<text x="767" y="92" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3' Codif.</text>`);
+    frontLayer.push(`<text x="767" y="121" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5' Molde</text>`);
 
     // Silhueta bilobada orgânica da RNA Polimerase com dissociação explícita na terminação
     const termLiftT = animStep >= ph.elongEnd + 0.35 ? smoothstep(ph.elongEnd + 0.35, m.totalSteps, animStep) : 0;
-    const polDy = -16 * termLiftT;
+    const polDy = -14 * termLiftT;
     const polOp = termLiftT > 0 ? Math.max(0.42, 0.96 - 0.54 * termLiftT) : 0.96;
     polBackLayer.push(
       `<g transform="translate(0,${polDy.toFixed(1)})" opacity="${polOp.toFixed(2)}" pointer-events="none">`,
-      `<path d="M ${(polX - 88).toFixed(1)} ${dnaMidY + 4} C ${(polX - 92).toFixed(1)} ${dnaMidY - 52}, ${(polX - 24).toFixed(1)} ${dnaMidY - 58}, ${polX.toFixed(1)} ${dnaMidY - 46} C ${(polX + 26).toFixed(1)} ${dnaMidY - 58}, ${(polX + 94).toFixed(1)} ${dnaMidY - 50}, ${(polX + 90).toFixed(1)} ${dnaMidY + 2} C ${(polX + 92).toFixed(1)} ${dnaMidY + 54}, ${(polX + 28).toFixed(1)} ${dnaMidY + 60}, ${polX.toFixed(1)} ${dnaMidY + 50} C ${(polX - 26).toFixed(1)} ${dnaMidY + 60}, ${(polX - 84).toFixed(1)} ${dnaMidY + 56}, ${(polX - 88).toFixed(1)} ${dnaMidY + 4} Z" fill="url(#tx-grad-pol)" stroke="var(--accent)" stroke-width="2"/>`,
-      `<circle cx="${(polX + 26).toFixed(1)}" cy="${dnaMidY + 6}" r="4.8" fill="rgba(217,119,6,0.22)" stroke="var(--enz-lig)" stroke-width="1.2"/>`,
-      `<text x="${(polX + 26).toFixed(1)}" y="${dnaMidY + 8}" text-anchor="middle" font-size="4.6" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Mg²⁺</text>`,
+      `<path d="M ${(polX - 92).toFixed(1)} ${dnaMidY + 4} C ${(polX - 96).toFixed(1)} ${dnaMidY - 56}, ${(polX - 26).toFixed(1)} ${dnaMidY - 62}, ${polX.toFixed(1)} ${dnaMidY - 48} C ${(polX + 28).toFixed(1)} ${dnaMidY - 62}, ${(polX + 98).toFixed(1)} ${dnaMidY - 54}, ${(polX + 94).toFixed(1)} ${dnaMidY + 2} C ${(polX + 96).toFixed(1)} ${dnaMidY + 56}, ${(polX + 28).toFixed(1)} ${dnaMidY + 62}, ${polX.toFixed(1)} ${dnaMidY + 52} C ${(polX - 28).toFixed(1)} ${dnaMidY + 62}, ${(polX - 88).toFixed(1)} ${dnaMidY + 58}, ${(polX - 92).toFixed(1)} ${dnaMidY + 4} Z" fill="url(#tx-grad-pol)" stroke="var(--accent)" stroke-width="2.2"/>`,
+      `<circle cx="${(polX + 28).toFixed(1)}" cy="${dnaMidY + 6}" r="5.2" fill="rgba(217,119,6,0.22)" stroke="var(--enz-lig)" stroke-width="1.3"/>`,
+      `<text x="${(polX + 28).toFixed(1)}" y="${dnaMidY + 8.2}" text-anchor="middle" font-size="5.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Mg²⁺</text>`,
       `</g>`
     );
     enzLayer.push(
       `<g class="dogma-svg-hit" data-tx-hit="rnapol" tabindex="0" role="button" aria-label="${meta.polFull}" transform="translate(0,${polDy.toFixed(1)})">`,
-      `<rect x="${(polX - 54).toFixed(1)}" y="29" width="108" height="19" rx="9.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>`,
-      `<text x="${polX.toFixed(1)}" y="41.5" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${meta.polName}</text>`,
+      `<rect x="${(polX - 58).toFixed(1)}" y="34" width="116" height="21" rx="10.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.9"/>`,
+      `<text x="${polX.toFixed(1)}" y="47.8" text-anchor="middle" font-size="8.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${meta.polName}</text>`,
       `</g>`,
-      termLiftT > 0.6 ? `<g transform="translate(0,${polDy.toFixed(1)})" pointer-events="none"><rect x="${(polX - 46).toFixed(1)}" y="150" width="92" height="16" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.2"/><text x="${polX.toFixed(1)}" y="160.8" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Terminação ✓</text></g>` : ''
+      termLiftT > 0.6 ? `<g transform="translate(0,${polDy.toFixed(1)})" pointer-events="none"><rect x="${(polX - 48).toFixed(1)}" y="166" width="96" height="18" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.3"/><text x="${polX.toFixed(1)}" y="177.8" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Terminação ✓</text></g>` : ''
     );
 
     // Cofator regulatório dinâmico: TFIIH fosforila cauda CTD (Eucarioto) ou σ⁷⁰ dissocia-se (Procarioto)
@@ -559,44 +585,67 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       );
     }
 
-    // Fita de RNA NASCENTE COMPLETA: híbrido RNA:DNA dentro da bolha + fita simples helicoidal emergente com TODOS os nucleotídeos!
+    // Fita de RNA NASCENTE COMPLETA: híbrido RNA:DNA na bolha + fita simples helicoidal 3D fluida emergente
     if (hybridBases.length > 0 && openT > 0.1) {
       const firstH = hybridBases[0];
       const lastH = hybridBases[hybridBases.length - 1];
       const yRna = dnaMidY - 2;
-      const yExitBase = 154;
+      const yExitBase = 171;
 
-      // Calcula caminho contínuo da fita de RNA desde a ponta 5' externa (ondulação helicoidal de fita simples) até o 3'-OH ativo
       const rnaPathPts = [];
       const tailStartX = exitedRnaBases.length ? Math.max(dnaX0 - 4, exitedRnaBases[0].bx - 12) : Math.max(dnaX0 - 4, firstH.bx - 36);
+      const wRna = Math.PI / 52;
       const yRnaAt = (x) => {
         if (x >= firstH.bx - 4) return yRna;
-        const tExit = smoothstep(firstH.bx - 46, firstH.bx - 4, x);
-        const wave = 5.5 * Math.sin((x - dnaX0) * 0.085 + animStep * 0.4) * (1 - tExit);
+        const tExit = smoothstep(firstH.bx - 72, firstH.bx - 4, x);
+        const phase = (x - dnaX0) * wRna - elongFrac * 4.2;
+        const wave = 6.5 * Math.sin(phase) * (1 - tExit);
         return (yExitBase + wave) * (1 - tExit) + yRna * tExit;
       };
-      for (let x = tailStartX; x <= lastH.bx + 6; x += 6) {
-        rnaPathPts.push([x, yRnaAt(x)]);
+      const slopeDegAt = (x) => {
+        const dy = yRnaAt(x + 3) - yRnaAt(x - 3);
+        const deg = (Math.atan2(dy, 6) * 180) / Math.PI;
+        return Math.max(-38, Math.min(38, deg));
+      };
+      for (let x = tailStartX; x <= lastH.bx + 6; x += 3) {
+        const tExit = x >= firstH.bx - 4 ? 1 : smoothstep(firstH.bx - 72, firstH.bx - 4, x);
+        const depth = Math.cos((x - dnaX0) * wRna - elongFrac * 4.2) * (1 - tExit);
+        rnaPathPts.push([x, yRnaAt(x), depth]);
       }
-      rnaPathPts.push([lastH.bx + 6, yRna]);
+      rnaPathPts.push([lastH.bx + 6, yRna, 1]);
       const rnaD = `M ${rnaPathPts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')}`;
 
+      // Renderiza fita 3D modulada por profundidade + reflexo especular (mesma coesão visual do B-DNA)
       rnaLayer.push(
         `<g class="dogma-svg-hit" data-tx-hit="bubble" tabindex="0" role="button" aria-label="Fita de RNA nascente 5'→3' e híbrido RNA:DNA" opacity="${openT.toFixed(2)}">`,
-        `<path d="${rnaD}" fill="none" stroke="var(--surface)" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round"/>`,
-        `<path d="${rnaD}" fill="none" stroke="var(--base-u)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>`
+        `<path d="${rnaD}" fill="none" stroke="var(--surface)" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+        `<path d="${rnaD}" fill="none" stroke="var(--base-u)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`
       );
+      for (let k = 0; k < rnaPathPts.length - 1; k++) {
+        const [x1, y1, d1] = rnaPathPts[k];
+        const [x2, y2, d2] = rnaPathPts[k + 1];
+        if ((d1 + d2) * 0.5 > 0.15) {
+          rnaLayer.push(`<line x1="${x1.toFixed(1)}" y1="${(y1 - 0.8).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${(y2 - 0.8).toFixed(1)}" stroke="#fff" stroke-width="1.35" stroke-linecap="round" opacity="0.34"/>`);
+        }
+      }
 
-      // Nucleotídeos visíveis na cauda 5' emergente (FORA da RNA Pol II!) com fosfatos e bases chave-fechadura
+      // Nucleotídeos na cauda 5' emergente rotacionados perpendicularmente à onda do RNA (letras retas a 0°)
       exitedRnaBases.forEach(({ bx, rnaB }, idx) => {
         const ry = yRnaAt(bx);
+        const deg = slopeDegAt(bx);
         const py = yRnaAt(bx - basePitch * 0.5);
         if (idx > 0) {
-          rnaLayer.push(`<circle cx="${(bx - basePitch * 0.5).toFixed(1)}" cy="${py.toFixed(1)}" r="2.2" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.3"/>`);
+          rnaLayer.push(`<circle cx="${(bx - basePitch * 0.5).toFixed(1)}" cy="${py.toFixed(1)}" r="2.4" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.4"/>`);
         }
+        const rad = (deg * Math.PI) / 180;
+        const hTail = 13.8;
+        const nx = -Math.sin(rad);
+        const ny = Math.cos(rad);
+        const lx = bx + nx * (hTail * 0.54);
+        const ly = ry + ny * (hTail * 0.54) + 2.4;
         rnaLayer.push(
-          `<path d="${keyBasePath(bx, ry + 2.2, 12.2, 1, rnaB)}" fill="${BASE_COLORS[rnaB]}" opacity="0.94"/>`,
-          `<text x="${bx}" y="${(ry + 11).toFixed(1)}" text-anchor="middle" font-size="6.1" font-weight="800" font-family="var(--font-mono)" fill="#fff">${rnaB}</text>`
+          `<path transform="translate(${bx.toFixed(1)}, ${ry.toFixed(1)}) rotate(${deg.toFixed(1)})" d="${keyLocalPath(hTail, 1, rnaB, 6.8)}" fill="${BASE_COLORS[rnaB]}" opacity="0.95"/>`,
+          `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="#fff">${rnaB}</text>`
         );
       });
 
@@ -605,16 +654,16 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         const hb = (botB === 'A' || botB === 'T') ? 2 : 3;
         if (idx > 0 || exitedRnaBases.length > 0) {
           const px = bx - basePitch * 0.5;
-          rnaLayer.push(`<circle cx="${px.toFixed(1)}" cy="${yRnaAt(px).toFixed(1)}" r="2.2" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.3"/>`);
+          rnaLayer.push(`<circle cx="${px.toFixed(1)}" cy="${yRnaAt(px).toFixed(1)}" r="2.4" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.4"/>`);
         }
         rnaLayer.push(
-          `<path d="${keyBasePath(bx, yRna + 2.2, 13.2, 1, rnaB)}" fill="${BASE_COLORS[rnaB]}"/>`,
-          `<text x="${bx}" y="${(yRna + 11.4).toFixed(1)}" text-anchor="middle" font-size="6.5" font-weight="800" font-family="var(--font-mono)" fill="#fff">${rnaB}</text>`
+          `<path d="${keyBasePath(bx, yRna + 2.2, 14.8, 1, rnaB, 7.2)}" fill="${BASE_COLORS[rnaB]}"/>`,
+          `<text x="${bx}" y="${(yRna + 12.6).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="800" font-family="var(--font-mono)" fill="#fff">${rnaB}</text>`
         );
-        const dotY = (yRna + 16 + (yMolde - 15.5)) * 0.5;
+        const dotY = (yRna + 17.5 + (yMolde - 17.0)) * 0.5;
         for (let d = 0; d < hb; d++) {
-          const dx = bx + (d - (hb - 1) / 2) * 3.1;
-          rnaLayer.push(`<circle cx="${dx.toFixed(1)}" cy="${dotY.toFixed(1)}" r="1.15" fill="var(--muted)"/>`);
+          const dx = bx + (d - (hb - 1) / 2) * 3.2;
+          rnaLayer.push(`<circle cx="${dx.toFixed(1)}" cy="${dotY.toFixed(1)}" r="1.2" fill="var(--muted)"/>`);
         }
       });
 
@@ -622,11 +671,11 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       const tipY = yRnaAt(tailStartX);
       if (isEuk && animStep >= ph.cap5 - 0.15) {
         rnaLayer.push(
-          `<circle cx="${(tailStartX - 10).toFixed(1)}" cy="${tipY.toFixed(1)}" r="9.5" fill="var(--enz-topo)" stroke="var(--surface)" stroke-width="1.4"/>`,
-          `<text x="${(tailStartX - 10).toFixed(1)}" y="${(tipY + 2.6).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">m⁷G</text>`
+          `<circle cx="${(tailStartX - 11).toFixed(1)}" cy="${tipY.toFixed(1)}" r="10.5" fill="var(--enz-topo)" stroke="var(--surface)" stroke-width="1.5"/>`,
+          `<text x="${(tailStartX - 11).toFixed(1)}" y="${(tipY + 2.8).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="#fff">m⁷G</text>`
         );
       } else {
-        rnaLayer.push(`<text x="${(tailStartX - 6).toFixed(1)}" y="${(tipY + 3).toFixed(1)}" text-anchor="end" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5' RNA</text>`);
+        rnaLayer.push(`<text x="${(tailStartX - 6).toFixed(1)}" y="${(tipY + 3).toFixed(1)}" text-anchor="end" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5' RNA</text>`);
       }
       rnaLayer.push(`</g>`);
 
@@ -665,89 +714,104 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       }
     }
 
-    // ─── FAIXA 2: PROCESSAMENTO CO-TRANSCRICIONAL, SPLICEOSSOMO INTERATIVO & CAUDA POLI-A ───
-    svgEl.setAttribute('viewBox', '0 0 820 340');
+    // ─── FAIXA 2: PROCESSAMENTO PROGRESSIVO DO PRÉ-RNAm (CAP 5' · U1/U2 · ATAQUE 2'-OH · LARIAT · POLI-A) ───
+    svgEl.setAttribute('viewBox', '0 0 820 430');
     const procLayer = [];
-    procLayer.push(`<rect x="12" y="188" width="796" height="144" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
-    procLayer.push(`<text x="26" y="205" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? "2. PROCESSAMENTO DO PRÉ-RNAm (CAP 5' · SPLICEOSSOMO GU–A–AG · LAÇO LARIAT · POLI-A)" : "2. TRANSCRITO PROCARIÓTICO CONTÍNUO & TERMINADOR RHO-INDEPENDENTE"}</text>`);
+    procLayer.push(`<rect x="12" y="212" width="796" height="210" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
+    procLayer.push(`<text x="26" y="230" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? "2. PROCESSAMENTO PASSO A PASSO DO PRÉ-RNAm (CAP 5' · U1/U2 → ATAQUE 2'-OH → LARIAT · POLI-A)" : "2. TRANSCRITO PROCARIÓTICO CONTÍNUO & TERMINADOR RHO-INDEPENDENTE"}</text>`);
 
-    const trackY = 294;
+    const trackY = 370;
     if (animStep < 0.15) {
-      procLayer.push(`<text x="410" y="274" text-anchor="middle" font-size="10" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Avance para abrir a bolha de transcrição e acompanhar a síntese e maturação do RNA</text>`);
+      procLayer.push(`<text x="410" y="324" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Avance para abrir a bolha de transcrição e acompanhar a síntese e maturação do RNA</text>`);
     } else if (isEuk) {
       const capT = smoothstep(ph.cap5 - 0.85, ph.cap5, animStep);
       const spliceDockT = smoothstep(ph.spliceInit - 0.85, ph.spliceInit, animStep);
+      const attackT = smoothstep(ph.spliceAttack - 0.85, ph.spliceAttack, animStep);
       const lariatT = smoothstep(ph.spliceLariat - 0.85, ph.spliceLariat, animStep);
       const polyAT = smoothstep(ph.polyA - 0.85, ph.polyA, animStep);
       const canTriggerSplice = animStep >= ph.spliceInit - 0.35 && animStep < ph.spliceLariat - 0.05;
       const segCount = Math.max(1, m.segments.length);
 
-      let curX = 48;
+      let curX = 46;
       if (capT > 0.04) {
-        const capY = trackY - (1 - capT) * 28;
+        const capY = trackY - (1 - capT) * 34;
         procLayer.push(
           `<g class="dogma-svg-hit" data-tx-hit="cap5" tabindex="0" role="button" aria-label="Cap 5' 7-metilguanosina" opacity="${capT.toFixed(2)}">`,
-          `<circle cx="${curX + 18}" cy="${capY.toFixed(1)}" r="17" fill="color-mix(in srgb, var(--enz-topo) 24%, var(--surface))" stroke="var(--enz-topo)" stroke-width="2"/>`,
-          `<text x="${curX + 18}" y="${(capY - 2).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">m⁷G</text>`,
-          `<text x="${curX + 18}" y="${(capY + 8).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">Cap 5'</text>`,
+          `<circle cx="${curX + 19}" cy="${capY.toFixed(1)}" r="19" fill="color-mix(in srgb, var(--enz-topo) 24%, var(--surface))" stroke="var(--enz-topo)" stroke-width="2.2"/>`,
+          `<text x="${curX + 19}" y="${(capY - 2).toFixed(1)}" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">m⁷G</text>`,
+          `<text x="${curX + 19}" y="${(capY + 9).toFixed(1)}" text-anchor="middle" font-size="7.0" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">Cap 5'</text>`,
           `</g>`
         );
-        curX += 44;
+        curX += 46;
       } else {
-        procLayer.push(`<text x="${curX + 6}" y="${trackY + 4}" font-size="8.8" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">5'-</text>`);
+        procLayer.push(`<text x="${curX + 6}" y="${trackY + 4}" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">5'-</text>`);
         curX += 24;
       }
 
       const exonW = 122;
-      const intronWFull = 104;
+      const intronWFull = 108;
       const intronWCur = intronWFull * (1 - lariatT);
       let drawX = curX;
+      let prevKeptExonEnd = 0;
       m.segments.forEach((seg, segIdx) => {
         const segWindow = (segIdx / segCount) * 0.72;
         const synthOp = smoothstep(segWindow, Math.min(0.95, segWindow + 0.18), elongFrac);
         if (synthOp <= 0.04 && segIdx > 0) return;
-        const segVisOp = Math.max(0.18, synthOp);
+        const segVisOp = Math.max(0.20, synthOp);
         if (seg.kind === 'exon') {
           const skipT = seg.skipped ? lariatT : 0;
           const wCur = exonW * (1 - skipT);
-          const yLift = seg.skipped ? -38 * skipT : 0;
+          const yLift = seg.skipped ? -54 * skipT : 0;
           const op = (seg.skipped ? Math.max(0, 1 - skipT * 1.15) : 1) * segVisOp;
           if (op > 0.05) {
             procLayer.push(
               `<g opacity="${op.toFixed(2)}">`,
-              `<rect x="${drawX.toFixed(1)}" y="${(trackY - 15 + yLift).toFixed(1)}" width="${Math.max(40, wCur).toFixed(1)}" height="30" rx="7" fill="color-mix(in srgb, var(--strand-lead) 22%, var(--surface))" stroke="var(--strand-lead)" stroke-width="2"/>`,
-              `<text x="${(drawX + Math.max(40, wCur) / 2).toFixed(1)}" y="${(trackY - 2 + yLift).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${seg.label}</text>`,
-              `<text x="${(drawX + Math.max(40, wCur) / 2).toFixed(1)}" y="${(trackY + 9 + yLift).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${seg.seq.slice(0, 10)}</text>`,
+              `<rect x="${drawX.toFixed(1)}" y="${(trackY - 18 + yLift).toFixed(1)}" width="${Math.max(44, wCur).toFixed(1)}" height="36" rx="8" fill="color-mix(in srgb, var(--strand-lead) 22%, var(--surface))" stroke="var(--strand-lead)" stroke-width="2.2"/>`,
+              `<text x="${(drawX + Math.max(44, wCur) / 2).toFixed(1)}" y="${(trackY - 3 + yLift).toFixed(1)}" text-anchor="middle" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${seg.label}</text>`,
+              `<text x="${(drawX + Math.max(44, wCur) / 2).toFixed(1)}" y="${(trackY + 10.5 + yLift).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${seg.seq.slice(0, 10)}</text>`,
               `</g>`
             );
+            if (!seg.skipped && prevKeptExonEnd > 0 && lariatT > 0.72) {
+              const seamOp = smoothstep(0.72, 0.96, lariatT);
+              const jx = (prevKeptExonEnd + drawX) * 0.5;
+              procLayer.push(
+                `<circle cx="${jx.toFixed(1)}" cy="${trackY}" r="7.5" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5" opacity="${seamOp.toFixed(2)}"/>`,
+                `<text x="${jx.toFixed(1)}" y="${trackY + 2.8}" text-anchor="middle" font-size="7.6" font-weight="800" fill="var(--success)" opacity="${seamOp.toFixed(2)}">✓</text>`
+              );
+            }
           }
+          if (!seg.skipped) prevKeptExonEnd = drawX + wCur;
           drawX += wCur + (skipT < 0.9 ? 4 : 0);
         } else {
           const midX = drawX + intronWCur * 0.5;
           if (lariatT < 0.92) {
-            const archH = 10 + 36 * lariatT;
+            const archH = 12 + 34 * Math.max(attackT * 0.65, lariatT);
             const iOp = (1 - smoothstep(0.65, 0.95, lariatT)) * segVisOp;
             const triggerAttr = canTriggerSplice ? ' data-tx-action="excise-lariat"' : '';
+            const bpY = trackY - archH * 0.58 - 10 * attackT;
             procLayer.push(
               `<g class="dogma-svg-hit" data-tx-hit="spliceosome"${triggerAttr} tabindex="0" role="button" aria-label="${canTriggerSplice ? `Acionar Spliceossomo e excisar ${seg.label} (GU·A·AG)` : `Spliceossomo sobre ${seg.label}`}" opacity="${iOp.toFixed(2)}">`,
-              `<path d="M ${drawX.toFixed(1)} ${trackY} Q ${midX.toFixed(1)} ${(trackY - archH).toFixed(1)} ${(drawX + intronWCur).toFixed(1)} ${trackY}" fill="none" stroke="var(--base-u)" stroke-width="3.2" stroke-dasharray="5 3"/>`,
-              `<text x="${(drawX + 11).toFixed(1)}" y="${(trackY - 7).toFixed(1)}" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">GU</text>`,
-              `<circle cx="${midX.toFixed(1)}" cy="${(trackY - archH * 0.52).toFixed(1)}" r="7.5" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.6"/>`,
-              `<text x="${midX.toFixed(1)}" y="${(trackY - archH * 0.52 + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">A</text>`,
-              `<text x="${(drawX + intronWCur - 16).toFixed(1)}" y="${(trackY - 7).toFixed(1)}" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">AG</text>`,
-              spliceDockT > 0.08 ? `<ellipse cx="${midX.toFixed(1)}" cy="${(trackY - 22 - 12 * lariatT).toFixed(1)}" rx="44" ry="12" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6" opacity="${spliceDockT.toFixed(2)}"/>` : '',
-              spliceDockT > 0.08 ? `<text x="${midX.toFixed(1)}" y="${(trackY - 19 - 12 * lariatT).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)" opacity="${spliceDockT.toFixed(2)}">U1·U2·U4/5/6</text>` : '',
-              canTriggerSplice && segIdx === 1 ? `<rect x="${(midX - 44).toFixed(1)}" y="${(trackY - 56).toFixed(1)}" width="88" height="17" rx="8.5" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 45).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="#fff">Excisar Lariat</text>` : '',
+              `<path d="M ${drawX.toFixed(1)} ${trackY} Q ${midX.toFixed(1)} ${(trackY - archH * 1.15).toFixed(1)} ${(drawX + intronWCur).toFixed(1)} ${trackY}" fill="none" stroke="var(--base-u)" stroke-width="3.4" stroke-dasharray="5 3"/>`,
+              `<text x="${(drawX + 10).toFixed(1)}" y="${(trackY - 8).toFixed(1)}" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5'-GU</text>`,
+              `<text x="${(drawX + intronWCur - 26).toFixed(1)}" y="${(trackY - 8).toFixed(1)}" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">AG-3'</text>`,
+              `<circle cx="${midX.toFixed(1)}" cy="${bpY.toFixed(1)}" r="9.5" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.8"/>`,
+              `<text x="${midX.toFixed(1)}" y="${(bpY + 3.0).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">A</text>`,
+              // Passo spliceInit: snRNPs U1 (doador GU), U2 (ramificação A) e U2AF (aceptor AG) em posições distintas
+              spliceDockT > 0.08 && attackT < 0.7 ? `<g opacity="${(spliceDockT * (1 - attackT * 0.6)).toFixed(2)}"><circle cx="${(drawX + 16).toFixed(1)}" cy="${(trackY - 26).toFixed(1)}" r="10.5" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6"/><text x="${(drawX + 16).toFixed(1)}" y="${(trackY - 23.2).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">U1</text><ellipse cx="${midX.toFixed(1)}" cy="${(bpY - 20).toFixed(1)}" rx="15" ry="9.5" fill="color-mix(in srgb, var(--accent) 20%, var(--surface))" stroke="var(--accent)" stroke-width="1.6"/><text x="${midX.toFixed(1)}" y="${(bpY - 17.2).toFixed(1)}" text-anchor="middle" font-size="7.0" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">U2</text><circle cx="${(drawX + intronWCur - 16).toFixed(1)}" cy="${(trackY - 26).toFixed(1)}" r="11" fill="color-mix(in srgb, var(--enz-lig) 20%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.5"/><text x="${(drawX + intronWCur - 16).toFixed(1)}" y="${(trackY - 23.5).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">U2AF</text></g>` : '',
+              // Passo spliceAttack: ataque nucleofílico 2'-OH -> 5'-GU + anel catalítico U4/U5/U6
+              attackT > 0.08 ? `<g opacity="${attackT.toFixed(2)}"><path d="M ${(midX - 8).toFixed(1)} ${(bpY - 2).toFixed(1)} Q ${(drawX + 18).toFixed(1)} ${(bpY - 24).toFixed(1)} ${(drawX + 12).toFixed(1)} ${(trackY - 10).toFixed(1)}" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="3 2"/><rect x="${(midX - 53).toFixed(1)}" y="${(bpY - 36).toFixed(1)}" width="106" height="18" rx="9" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6"/><text x="${midX.toFixed(1)}" y="${(bpY - 24.2).toFixed(1)}" text-anchor="middle" font-size="7.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">U4/U5/U6 · 2'-OH→GU</text></g>` : '',
+              canTriggerSplice && segIdx === 1 ? `<rect x="${(midX - 48).toFixed(1)}" y="${(trackY - 102).toFixed(1)}" width="96" height="20" rx="10" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 89).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="#fff">Excisar Lariat</text>` : '',
               `</g>`
             );
           }
-          if (lariatT > 0.35) {
-            const larOp = smoothstep(0.35, 0.85, lariatT);
-            const ly = trackY - 26 - 16 * lariatT;
+          if (lariatT > 0.25) {
+            const larOp = smoothstep(0.25, 0.85, lariatT);
+            const ly = trackY - 76 - 20 * lariatT;
+            const lx = m.altSplice && segIdx > 1 ? midX - 24 : midX;
             procLayer.push(
               `<g class="dogma-svg-hit" data-tx-hit="lariat" tabindex="0" role="button" aria-label="Laço Lariat excisado" opacity="${larOp.toFixed(2)}">`,
-              `<path d="M ${midX.toFixed(1)} ${(ly + 14).toFixed(1)} C ${(midX - 24).toFixed(1)} ${(ly - 16).toFixed(1)}, ${(midX + 24).toFixed(1)} ${(ly - 16).toFixed(1)}, ${(midX + 4).toFixed(1)} ${(ly + 12).toFixed(1)} L ${(midX + 16).toFixed(1)} ${(ly + 16).toFixed(1)}" fill="none" stroke="var(--base-u)" stroke-width="2.2" stroke-dasharray="3 2"/>`,
-              `<text x="${midX.toFixed(1)}" y="${(ly - 13).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${m.altSplice ? 'Lariat (Íntrons+Éxon 2)' : "Laço Lariat (2'-5')"}</text>`,
+              `<path d="M ${lx.toFixed(1)} ${(ly + 14).toFixed(1)} C ${(lx - 26).toFixed(1)} ${(ly - 18).toFixed(1)}, ${(lx + 26).toFixed(1)} ${(ly - 18).toFixed(1)}, ${(lx + 4).toFixed(1)} ${(ly + 12).toFixed(1)} L ${(lx + 18).toFixed(1)} ${(ly + 18).toFixed(1)}" fill="none" stroke="var(--base-u)" stroke-width="2.4" stroke-dasharray="3 2"/>`,
+              `<text x="${lx.toFixed(1)}" y="${(ly - 14).toFixed(1)}" text-anchor="middle" font-size="7.8" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${m.altSplice ? 'Lariat (Íntrons+Éxon 2)' : "Laço Lariat (2'-5')"}</text>`,
               `</g>`
             );
           }
@@ -756,29 +820,31 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       });
 
       if (polyAT > 0.05) {
-        const tailX = drawX + 8;
-        const tailW = Math.round(142 * polyAT);
+        const tailX = drawX + 10;
+        const tailW = Math.max(64, Math.round(166 * polyAT));
+        const beadCount = Math.max(2, Math.round(7 * polyAT));
         procLayer.push(
           `<g class="dogma-svg-hit" data-tx-hit="polya" tabindex="0" role="button" aria-label="Clivagem AAUAAA e Cauda Poli-A" opacity="${polyAT.toFixed(2)}">`,
-          `<rect x="${tailX.toFixed(1)}" y="${trackY - 14}" width="${Math.max(48, tailW)}" height="28" rx="14" fill="color-mix(in srgb, var(--enz-lig) 24%, var(--surface))" stroke="var(--enz-lig)" stroke-width="2"/>`,
-          `<text x="${(tailX + Math.max(48, tailW) / 2).toFixed(1)}" y="${trackY - 1}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--text)">AAUAAA · AAAAAAAA-3'</text>`,
-          `<text x="${(tailX + Math.max(48, tailW) / 2).toFixed(1)}" y="${trackY + 9}" text-anchor="middle" font-size="6.2" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Cauda Poli-A (PAP)</text>`,
+          `<text x="${(tailX + 26).toFixed(1)}" y="${trackY - 22}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">CPSF ✂ AAUAAA</text>`,
+          `<rect x="${tailX.toFixed(1)}" y="${trackY - 16}" width="${tailW}" height="32" rx="16" fill="color-mix(in srgb, var(--enz-lig) 24%, var(--surface))" stroke="var(--enz-lig)" stroke-width="2"/>`,
+          Array.from({ length: beadCount }, (_, k) => `<circle cx="${(tailX + 20 + k * 21).toFixed(1)}" cy="${trackY - 4}" r="6.2" fill="var(--enz-lig)"/><text x="${(tailX + 20 + k * 21).toFixed(1)}" y="${trackY - 1.5}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">A</text>`).join(''),
+          `<text x="${(tailX + tailW / 2).toFixed(1)}" y="${trackY + 12}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--text)">Cauda Poli-A (PAP)</text>`,
           `</g>`
         );
       }
     } else {
       const termT = smoothstep(ph.terminator - 0.85, ph.terminator, animStep);
-      const barW = Math.max(120, Math.round(elongFrac * 470));
-      procLayer.push(`<rect x="46" y="${trackY - 15}" width="${barW}" height="30" rx="8" fill="color-mix(in srgb, var(--strand-lead) 22%, var(--surface))" stroke="var(--strand-lead)" stroke-width="2"/>`);
-      procLayer.push(`<text x="${46 + barW / 2}" y="${trackY + 4}" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">5' RNAm Procariótico (sem íntrons · ${m.matureMrna.length} nt) 3'</text>`);
+      const barW = Math.max(130, Math.round(elongFrac * 475));
+      procLayer.push(`<rect x="46" y="${trackY - 18}" width="${barW}" height="36" rx="9" fill="color-mix(in srgb, var(--strand-lead) 22%, var(--surface))" stroke="var(--strand-lead)" stroke-width="2.2"/>`);
+      procLayer.push(`<text x="${46 + barW / 2}" y="${trackY + 4}" text-anchor="middle" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">5' RNAm Procariótico (sem íntrons · ${m.matureMrna.length} nt) 3'</text>`);
       if (termT > 0.05) {
-        const hx = 46 + barW + 26;
-        const hStem = 34 * termT;
+        const hx = 46 + barW + 28;
+        const hStem = 42 * termT;
         procLayer.push(
           `<g class="dogma-svg-hit" data-tx-hit="terminator" tabindex="0" role="button" aria-label="Terminador Rho-independente em grampo GC + UUUUU" opacity="${termT.toFixed(2)}">`,
-          `<path d="M ${hx - 24} ${trackY} H ${hx - 6} V ${(trackY - hStem).toFixed(1)} A 12 12 0 1 1 ${hx + 18} ${(trackY - hStem).toFixed(1)} V ${trackY} H ${hx + 84}" fill="none" stroke="var(--enz-hel)" stroke-width="3.2" stroke-linecap="round"/>`,
-          `<text x="${hx + 6}" y="${(trackY - hStem - 15).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-hel)">Grampo GC</text>`,
-          `<text x="${hx + 54}" y="${trackY + 15}" text-anchor="middle" font-size="7.8" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">UUUUU-3'</text>`,
+          `<path d="M ${hx - 24} ${trackY} H ${hx - 6} V ${(trackY - hStem).toFixed(1)} A 13 13 0 1 1 ${hx + 20} ${(trackY - hStem).toFixed(1)} V ${trackY} H ${hx + 88}" fill="none" stroke="var(--enz-hel)" stroke-width="3.4" stroke-linecap="round"/>`,
+          `<text x="${hx + 7}" y="${(trackY - hStem - 18).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-hel)">Grampo GC</text>`,
+          `<text x="${hx + 58}" y="${trackY + 18}" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">UUUUU-3'</text>`,
           `</g>`
         );
       }
@@ -925,7 +991,9 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
 
   const openTxCheckpoint = () => {
     if (!cpCard || !cpQEl || !cpOptsEl || !cpFbEl) return;
-    const q = TX_CHECKPOINTS[tx.cpIdx % TX_CHECKPOINTS.length];
+    const layer = document.body?.getAttribute('data-layer') || 'intermediate';
+    const pool = getCheckpointsForLayer(TX_CHECKPOINTS, layer);
+    const q = pool[tx.cpIdx % pool.length];
     tx.cpIdx++;
     cpQEl.textContent = q.question;
     cpOptsEl.textContent = '';

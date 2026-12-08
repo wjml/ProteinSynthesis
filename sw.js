@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v51';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v51';
+const CACHE_BETA = 'protein-synthesis-beta-v52';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v52';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -8,12 +8,8 @@ const BETA_CORE_ASSETS = [
   './assets/style/fonts.css',
   './assets/style/beta.css',
   './assets/fonts/ibm-plex-mono-400-latin.woff2',
-  './assets/fonts/ibm-plex-mono-500-latin.woff2',
   './assets/fonts/ibm-plex-mono-600-latin.woff2',
   './assets/fonts/ibm-plex-mono-700-latin.woff2',
-  './assets/fonts/ibm-plex-serif-400-italic-latin.woff2',
-  './assets/fonts/ibm-plex-serif-500-latin.woff2',
-  './assets/fonts/ibm-plex-serif-600-latin.woff2',
   './assets/fonts/ibm-plex-serif-700-latin.woff2',
   './assets/fonts/inter-400-latin.woff2',
   './assets/js/shared/bioinformatics.js',
@@ -77,7 +73,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.status === 200) {
             const copy = res.clone();
             event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
           }
@@ -101,7 +97,7 @@ self.addEventListener('fetch', (event) => {
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
         return fetch(event.request).then((res) => {
-          if (res && res.ok) {
+          if (res && res.status === 200) {
             const copy = res.clone();
             event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
           }
@@ -116,7 +112,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request).then((res) => {
-        if (res && res.ok) {
+        if (res && res.status === 200) {
           const copy = res.clone();
           event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
         }
