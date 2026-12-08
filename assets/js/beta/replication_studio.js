@@ -29,7 +29,7 @@ const COMP_DNA = { A: 'T', T: 'A', C: 'G', G: 'C' };
 /**
  * Controlador da animação interativa "Replicação Semiconservativa do DNA".
  */
-export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
+export function initReplicationController({ getDna, getWildDna, getPreferredOrg, onLoadDemo }) {
   const dialog = document.getElementById('replication-dialog');
   const openBtn = document.getElementById('wb-replication-btn');
   if (!dialog || !openBtn) return;
@@ -173,6 +173,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
   const repl = {
     dna: '', wildDna: '', comp: '', idx: 0, animP: 0, rafId: 0,
     playing: false, timers: new Set(), sceneSvg: null, org: 'prok', eukCtx: 'internal', forkDir: 'right',
+    userPickedOrg: false, lastAutoRefKey: '',
     mismatchCol: -1, mismatchPhase: 0, mismatchRaf: 0, mismatchCtx: null,
     cpHits: 0, cpTotal: 0, askedSteps: new Set(), resumeAfterCp: false, manualIdx: 0
   };
@@ -1901,7 +1902,8 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     repl.timers.add(tid);
   };
 
-  const switchOrganism = (orgKey) => {
+  const switchOrganism = (orgKey, isManual = true) => {
+    if (isManual) repl.userPickedOrg = true;
     if (repl.org === orgKey) return;
     repl.org = orgKey;
     resetStage();
@@ -1921,8 +1923,8 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     updateStatusForPos(clamped);
   };
 
-  prokBtn?.addEventListener('click', () => switchOrganism('prok'));
-  eukBtn?.addEventListener('click', () => switchOrganism('euk'));
+  prokBtn?.addEventListener('click', () => switchOrganism('prok', true));
+  eukBtn?.addEventListener('click', () => switchOrganism('euk', true));
   eukInternalBtn?.addEventListener('click', () => {
     repl.eukCtx = 'internal';
     applyOrganismMeta();
@@ -2099,6 +2101,15 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
     repl.dna = dna;
     repl.wildDna = getWildDna?.() || '';
     repl.comp = dna.split('').map(b => COMP_DNA[b] || b).join('');
+    const pref = getPreferredOrg?.();
+    const nextRefKey = pref?.refKey || '';
+    if (nextRefKey !== repl.lastAutoRefKey) {
+      repl.lastAutoRefKey = nextRefKey;
+      repl.userPickedOrg = false;
+    }
+    if (!repl.userPickedOrg && pref?.org) {
+      repl.org = pref.org;
+    }
     applyOrganismMeta();
     closeMolPopover();
     const hasDna = dna.length > 0;

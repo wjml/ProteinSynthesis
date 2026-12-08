@@ -1546,6 +1546,16 @@ async function init() {
   initReplicationController({
     getDna: () => state.currentAnalysis?.dna || '',
     getWildDna: () => state.wildDna || '',
+    getPreferredOrg: () => {
+      const ref = state.activeRef;
+      const dnaLen = state.currentAnalysis?.dna?.length || 0;
+      const isHumanRef = Boolean(
+        ref
+        && dnaLen >= 12
+        && (/^(sickle|thalassemia|cftr|hbb_crispr|mito_co1)$/.test(ref.id || '') || /^(HBB|CFTR|MT-CO1)$/i.test(ref.gene || ''))
+      );
+      return { org: isHumanRef ? 'euk' : null, refKey: isHumanRef ? `${ref.id}:${ref.gene}` : '' };
+    },
     onLoadDemo: loadCodingDemo
   });
 

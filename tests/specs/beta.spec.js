@@ -310,6 +310,8 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
 
     await page.locator('#wb-replication-btn').click();
     await expect(page.locator('#replication-dialog')).toBeVisible();
+    await expect(page.locator('#repl-org-euk')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#repl-org-prok').click();
     await expect(page.locator('#repl-back-btn')).toBeDisabled();
     await expect(page.locator('#repl-fork-scroll .repl-origin-dock.is-active-hel')).toBeVisible();
     await expect(page.locator('#repl-fork-scroll .repl-col.is-open')).toHaveCount(0);

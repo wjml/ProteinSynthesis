@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v60/);
+  assert.match(swSrc, /protein-synthesis-beta-v61/);
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
   assert.ok(swSrc.includes('./assets/js/beta/svg_3d_defs.js'));
   assert.ok(!swSrc.includes('res.ok'));

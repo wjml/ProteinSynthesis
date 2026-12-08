@@ -1219,6 +1219,32 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     }
   };
 
+  const animateRibosomeGlide = ({ stepIdx, fromSub, toSub, durationMs = 230, finalIdx, finalSub = 0, finalIdle = true }) => {
+    if (ribo.raf) {
+      cancelAnimationFrame(ribo.raf);
+      ribo.raf = 0;
+    }
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduceMotion || !ribo.steps.length || stepIdx < 0 || stepIdx >= ribo.steps.length) {
+      renderRibosomeSvg(finalIdx, finalSub, { idle: finalIdle });
+      return;
+    }
+    const startT = performance.now();
+    const tickGlide = (now) => {
+      const frac = Math.min(1, (now - startT) / Math.max(80, durationMs));
+      const ease = frac * frac * (3 - 2 * frac);
+      const sub = fromSub + (toSub - fromSub) * ease;
+      renderRibosomeSvg(stepIdx, sub);
+      if (frac < 1) {
+        ribo.raf = requestAnimationFrame(tickGlide);
+      } else {
+        ribo.raf = 0;
+        renderRibosomeSvg(finalIdx, finalSub, { idle: finalIdle });
+      }
+    };
+    ribo.raf = requestAnimationFrame(tickGlide);
+  };
+
   const resetStage = () => {
     clearTimers();
     setPlayUI(false);
@@ -1515,7 +1541,18 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   });
 
   scrubber?.addEventListener('input', () => {
-    jumpToStep(Number(scrubber.value || 0));
+    const prevIdx = ribo.idx;
+    const nextIdx = Number(scrubber.value || 0);
+    jumpToStep(nextIdx);
+    if (prevIdx !== nextIdx) {
+      if (nextIdx < prevIdx) {
+        animateRibosomeGlide({ stepIdx: nextIdx, fromSub: 0.92, toSub: 0, durationMs: 180, finalIdx: nextIdx, finalSub: 0 });
+      } else {
+        const glideStep = Math.max(0, nextIdx - 1);
+        const isEnd = nextIdx >= ribo.steps.length;
+        animateRibosomeGlide({ stepIdx: glideStep, fromSub: 0.12, toSub: 1.0, durationMs: 180, finalIdx: nextIdx, finalSub: isEnd ? 1 : 0 });
+      }
+    }
   });
 
   demoBtn?.addEventListener('click', async () => {
@@ -1525,7 +1562,9 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
   backBtn?.addEventListener('click', () => {
     if (ribo.subState === 'siteA') {
-      jumpToStep(ribo.idx, `Sub-etapa revertida: Sítio A livre antes de ${ribo.steps[ribo.idx]?.codon || ''}.`);
+      const curIdx = ribo.idx;
+      jumpToStep(curIdx, `Sub-etapa revertida: Sítio A livre antes de ${ribo.steps[curIdx]?.codon || ''}.`);
+      animateRibosomeGlide({ stepIdx: curIdx, fromSub: 0.64, toSub: 0, durationMs: 210, finalIdx: curIdx, finalSub: 0 });
       return;
     }
     if (ribo.idx <= 0) return;
@@ -1537,6 +1576,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         : `Recuado ao passo ${target}/${ribo.steps.length}: ${prevSt.codon} (${prevSt.aa.name}).`)
       : '';
     jumpToStep(target, msg);
+    animateRibosomeGlide({ stepIdx: target, fromSub: 1.0, toSub: 0, durationMs: 240, finalIdx: target, finalSub: 0 });
   });
 
   playBtn?.addEventListener('click', () => {

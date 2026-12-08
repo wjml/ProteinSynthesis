@@ -533,6 +533,8 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
     await page.locator('#wb-replication-btn').click();
     await expect(page.locator('#repl-scene-svg')).toBeVisible();
+    await expect(page.locator('#repl-org-euk')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#repl-org-prok').click();
     await page.locator('#repl-step-btn').click();
     await page.locator('#repl-step-btn').click();
     await page.locator('#repl-step-btn').click();
@@ -897,16 +899,29 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#prot-close-btn').click();
     await expect(page.locator('#wb-missions-badge')).toContainText('/ 5');
 
-    // 5. Proofreading Reflexo Interativo na Replicação (botão Erro Exo está disponível em Intermediária/Avançada)
+    // 5. Proofreading Reflexo Interativo na Replicação + Auto-Eucarioto vindo de HBB
     await page.locator('.layer-btn[data-layer-target="intermediate"]').click();
     await page.locator('#wb-replication-btn').click();
     await expect(page.locator('#repl-scene-svg')).toBeVisible();
+    await expect(page.locator('#repl-org-euk')).toHaveAttribute('aria-pressed', 'true');
     await page.locator('#repl-mismatch-btn').click();
     const exoHit = page.locator('#repl-scene-svg [data-enz="exo-fix"]');
     await expect(exoHit).toBeVisible();
     await exoHit.click();
     await expect(page.locator('#repl-status')).toContainText(/Reflexo Exonucleásico|Revisão manual Exo 3'→5'/);
     await page.locator('#repl-close-btn').click();
+
+    // 5b. Ribossomo: interpolação reversa via Passo -1 e scrubber sem NaN
+    await page.locator('#wb-ribosome-btn').click();
+    await expect(page.locator('#ribo-scene-svg')).toBeVisible();
+    await page.locator('#ribo-step-btn').click();
+    await page.locator('#ribo-step-btn').click();
+    await page.locator('#ribo-back-btn').click();
+    await page.locator('#ribo-scrubber').fill('0');
+    await page.locator('#ribo-scrubber').dispatchEvent('input');
+    const riboRevHtml = await page.locator('#ribo-scene-svg').innerHTML();
+    expect(riboRevHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+    await page.locator('#ribo-close-btn').click();
 
     // 6. Modo Predição (POE) no Operon lac
     await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
