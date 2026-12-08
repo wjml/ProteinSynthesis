@@ -40,15 +40,23 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false) {
     svg.appendChild(elSvg('text', { x: 18, y: 22, 'font-size': 9.4, 'font-weight': 700, fill: isMut ? 'var(--danger)' : 'var(--accent)', 'font-family': 'IBM Plex Mono, monospace' },
       isMut ? 'HbS (α₂β₂ˢ · Val6 Hidrofóbico)' : 'HbA (α₂β₂ · Glu6 Solúvel)'));
 
-    const drawTetramer = (cx, cy, sc = 1, mut = false) => {
+    const drawTetramer = (cx, cy, sc = 1, mut = false, tIdx = 0) => {
       const g = elSvg('g', { transform: `translate(${cx},${cy}) scale(${sc})` });
-      // 2 subunidades α (topo-esq, baixo-dir) + 2 subunidades β (topo-dir, baixo-esq) com separação limpa rótulo ↔ Heme
-      const subs = [
-        { x: -12.5, y: -11, lbl: 'α₁', fill: 'rgba(15,118,110,0.20)', stroke: 'var(--accent)' },
-        { x: 12.5, y: -11, lbl: 'β₁', fill: mut ? 'rgba(220,38,38,0.20)' : 'rgba(37,99,235,0.18)', stroke: mut ? 'var(--danger)' : 'var(--base-a)' },
-        { x: -12.5, y: 11, lbl: 'β₂', fill: mut ? 'rgba(220,38,38,0.20)' : 'rgba(37,99,235,0.18)', stroke: mut ? 'var(--danger)' : 'var(--base-a)' },
-        { x: 12.5, y: 11, lbl: 'α₂', fill: 'rgba(15,118,110,0.20)', stroke: 'var(--accent)' }
-      ];
+      // Alternância espacial ao longo da fibra garante contato intermolecular estrito β–β (Val6 → bolso Phe85/Leu88 na β vizinha)
+      const flip = tIdx % 2 === 1;
+      const subs = flip
+        ? [
+            { x: 12.5, y: -11, lbl: 'α₁', fill: 'rgba(15,118,110,0.20)', stroke: 'var(--accent)' },
+            { x: -12.5, y: -11, lbl: 'β₂', fill: mut ? 'rgba(220,38,38,0.20)' : 'rgba(37,99,235,0.18)', stroke: mut ? 'var(--danger)' : 'var(--base-a)' },
+            { x: 12.5, y: 11, lbl: 'β₁', fill: mut ? 'rgba(220,38,38,0.20)' : 'rgba(37,99,235,0.18)', stroke: mut ? 'var(--danger)' : 'var(--base-a)' },
+            { x: -12.5, y: 11, lbl: 'α₂', fill: 'rgba(15,118,110,0.20)', stroke: 'var(--accent)' }
+          ]
+        : [
+            { x: -12.5, y: -11, lbl: 'α₁', fill: 'rgba(15,118,110,0.20)', stroke: 'var(--accent)' },
+            { x: 12.5, y: -11, lbl: 'β₁', fill: mut ? 'rgba(220,38,38,0.20)' : 'rgba(37,99,235,0.18)', stroke: mut ? 'var(--danger)' : 'var(--base-a)' },
+            { x: -12.5, y: 11, lbl: 'β₂', fill: mut ? 'rgba(220,38,38,0.20)' : 'rgba(37,99,235,0.18)', stroke: mut ? 'var(--danger)' : 'var(--base-a)' },
+            { x: 12.5, y: 11, lbl: 'α₂', fill: 'rgba(15,118,110,0.20)', stroke: 'var(--accent)' }
+          ];
       subs.forEach((s) => {
         g.appendChild(elSvg('circle', { cx: s.x, cy: s.y, r: 12.2, fill: s.fill, stroke: s.stroke, 'stroke-width': 1.4 }));
         g.appendChild(elSvg('text', { x: s.x, y: s.y - 2.2, 'text-anchor': 'middle', 'font-size': 6.8, 'font-weight': 700, fill: s.stroke }, s.lbl));
@@ -56,20 +64,21 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false) {
         g.appendChild(elSvg('circle', { cx: s.x, cy: s.y + 5.6, r: 2.8, fill: '#b45309', stroke: '#fde68a', 'stroke-width': 0.7 }));
       });
       if (mut) {
-        // Saliência hidrofóbica Val6 (direita) + bolso receptor Phe85/Leu88 (esquerda)
-        g.appendChild(elSvg('polygon', { points: '23.5,-15 30.5,-11 23.5,-7', fill: 'var(--danger)' }));
-        g.appendChild(elSvg('path', { d: 'M-24.5,-15 L-19,-11 L-24.5,-7', fill: 'var(--bg)', stroke: 'var(--danger)', 'stroke-width': 1.3 }));
+        if (!flip) {
+          g.appendChild(elSvg('polygon', { points: '23.5,-15 30.5,-11 23.5,-7', fill: 'var(--danger)' }));
+        } else {
+          g.appendChild(elSvg('path', { d: 'M-24.5,-15 L-19,-11 L-24.5,-7', fill: 'var(--bg)', stroke: 'var(--danger)', 'stroke-width': 1.3 }));
+        }
       }
       svg.appendChild(g);
     };
 
     if (isMut) {
-      // Polímero rígido encaixando Val6 → bolso hidrofóbico
-      svg.appendChild(elSvg('line', { x1: 24, y1: 60, x2: 190, y2: 60, stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '3 2', opacity: 0.45 }));
-      drawTetramer(47, 60, 0.84, true);
-      drawTetramer(106, 60, 0.84, true);
-      drawTetramer(165, 60, 0.84, true);
-      svg.appendChild(elSvg('text', { x: 107, y: 99, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--danger)', 'font-weight': 700 }, 'Encaixe Val6 → Bolso hidrofóbico'));
+      // Dois tetrâmeros acoplados via contato estrito β₁ (Val6) -> bolso Phe85/Leu88 (β₂ vizinha)
+      svg.appendChild(elSvg('line', { x1: 68, y1: 50, x2: 146, y2: 50, stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '3 2', opacity: 0.72 }));
+      drawTetramer(62, 60, 0.92, true, 0);
+      drawTetramer(152, 60, 0.92, true, 1);
+      svg.appendChild(elSvg('text', { x: 107, y: 99, 'text-anchor': 'middle', 'font-size': 8.0, fill: 'var(--danger)', 'font-weight': 700 }, 'Val6 (β₁) → Bolso Phe85/Leu88 (β₂)'));
       svg.appendChild(elSvg('text', { x: 107, y: 111, 'text-anchor': 'middle', 'font-size': 8, fill: 'var(--muted)' }, 'Polimerização em fibras desoxi-HbS'));
     } else {
       drawTetramer(58, 59, 0.9, false);
@@ -1445,11 +1454,24 @@ export function renderAtlasCytogenSvg(host, mode = 'normal', { phase = 'meiosis2
       gStatic.appendChild(elSvg('rect', { x: gx - 8, y: gy - 14, width: 5, height: 13, rx: 2, fill: 'var(--accent)' }));
       gStatic.appendChild(elSvg('rect', { x: gx + 3, y: gy - 14, width: 5, height: 13, rx: 2, fill: 'var(--base-t)' }));
     } else if (g === 'n') {
+      // Meiose normal pós-crossing-over: 1 parental materna, 1 recombinante azul/âmbar, 1 recombinante âmbar/azul, 1 parental paterna
       const clr = idx < 2 ? 'var(--accent)' : 'var(--base-t)';
+      const tipClr = idx === 1 ? 'var(--base-t)' : (idx === 2 ? 'var(--accent)' : null);
       gStatic.appendChild(elSvg('rect', { x: gx - 2.5, y: gy - 14, width: 5, height: 13, rx: 2, fill: clr }));
+      if (tipClr) {
+        gStatic.appendChild(elSvg('rect', { x: gx - 2.5, y: gy - 5.5, width: 5, height: 4.5, rx: 1.5, fill: tipClr }));
+      }
     } else if (g.includes('+')) {
-      gStatic.appendChild(elSvg('rect', { x: gx - 8, y: gy - 14, width: 5, height: 13, rx: 2, fill: 'var(--accent)' }));
-      gStatic.appendChild(elSvg('rect', { x: gx + 3, y: gy - 14, width: 5, height: 13, rx: 2, fill: 'var(--base-t)' }));
+      if (mode === 'm2') {
+        // Não-Disjunção na Meiose II: ISODISSOMIA (duas cromátides-irmãs da mesma origem parental, sendo 1 recombinante)
+        gStatic.appendChild(elSvg('rect', { x: gx - 8, y: gy - 14, width: 5, height: 13, rx: 2, fill: 'var(--base-t)' }));
+        gStatic.appendChild(elSvg('rect', { x: gx + 3, y: gy - 14, width: 5, height: 13, rx: 2, fill: 'var(--base-t)' }));
+        gStatic.appendChild(elSvg('rect', { x: gx + 3, y: gy - 5.5, width: 5, height: 4.5, rx: 1.5, fill: 'var(--accent)' }));
+      } else {
+        // Não-Disjunção na Meiose I: HETERODISSOMIA (1 cromátide materna + 1 paterna)
+        gStatic.appendChild(elSvg('rect', { x: gx - 8, y: gy - 14, width: 5, height: 13, rx: 2, fill: 'var(--accent)' }));
+        gStatic.appendChild(elSvg('rect', { x: gx + 3, y: gy - 14, width: 5, height: 13, rx: 2, fill: 'var(--base-t)' }));
+      }
     } else {
       gStatic.appendChild(elSvg('rect', { x: gx - 2.5, y: gy - 14, width: 5, height: 13, rx: 2, fill: 'none', stroke: 'var(--muted)', 'stroke-dasharray': '2 2' }));
     }
@@ -1466,6 +1488,9 @@ export function renderAtlasCytogenSvg(host, mode = 'normal', { phase = 'meiosis2
       }
     } else {
       g.appendChild(elSvg('line', { x1: 0, y1: -12, x2: 0, y2: 12, stroke: color, 'stroke-width': 4, 'stroke-linecap': 'round' }));
+      if (chiasmaTipColor) {
+        g.appendChild(elSvg('line', { x1: 0, y1: 5, x2: 0, y2: 12, stroke: chiasmaTipColor, 'stroke-width': 4.2, 'stroke-linecap': 'round' }));
+      }
     }
     g.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 2.5, fill: 'var(--surface)', stroke: color, 'stroke-width': 1.2 }));
     parent.appendChild(g);
@@ -1554,7 +1579,11 @@ export function renderAtlasCytogenSvg(host, mode = 'normal', { phase = 'meiosis2
   };
 
   svg.appendChild(elSvg('text', { x: 330, y: 210, 'text-anchor': 'middle', 'font-size': 8.6, fill: 'var(--muted)' },
-    'Cromátides azul (materna) e âmbar (paterna) · Pontas trocadas indicam recombinação por crossing-over'));
+    mode === 'mitosis'
+      ? 'Mitose: 2 células-filhas diploides (2n) geneticamente idênticas (sem crossing-over)'
+      : (mode === 'm2'
+        ? 'Não-Disjunção M-II: gameta (n+1) recebe 2 cromátides-irmãs da mesma origem (isodissomia)'
+        : 'Cromátides azul (materna) e âmbar (paterna) · Pontas trocadas indicam recombinação por crossing-over')));
 
   host.appendChild(svg);
   if (captionHost) captionHost.textContent = cfg.caption;
@@ -1602,7 +1631,7 @@ export function renderAtlasPedigreeSvg(host, descHost, patternKey = 'AR') {
 const DOGMA_STAGES = {
   replication: {
     id: 'replication',
-    title: '1. Replicação Semiconservativa (DNA ⇄ DNA)',
+    title: '1. Replicação Semiconservativa (DNA ↻ DNA)',
     dir: "Síntese 5'→3' · Núcleo (Fase S)",
     enzymes: 'Helicase (CMG / DnaB) · Topoisomerase · Primase · DNA Polimerases · DNA Ligase',
     summary: 'Cada fita parental da dupla-hélice serve de molde para sintetizar uma fita complementar nova, garantindo cópia fiel do genoma antes da divisão celular.',
@@ -1763,7 +1792,7 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
 
   if (!isCell) {
     // 1. Replicação (DNA ⇄ DNA) com seta cíclica limpa acima da dupla-hélice (zero colisão)
-    const gRepl = makeHitCard('replication', 16, 14, 212, 274, '1. REPLICAÇÃO (DNA ⇄ DNA)', 'var(--strand-lead)');
+    const gRepl = makeHitCard('replication', 16, 14, 212, 274, '1. REPLICAÇÃO (DNA ↻ DNA)', 'var(--strand-lead)');
     gRepl.appendChild(elSvg('path', {
       d: 'M 68 62 C 68 43, 174 43, 174 62',
       fill: 'none', stroke: 'var(--strand-lead)', 'stroke-width': 2.4, 'stroke-dasharray': '5 3',
@@ -1913,7 +1942,7 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     svg.appendChild(elSvg('text', { x: 28, y: 46, 'font-size': 9.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--enz-hel)' }, 'NÚCLEO CELULAR'));
     svg.appendChild(elSvg('text', { x: 392, y: 126, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--enz-hel)' }, 'Poro Nuclear'));
 
-    const gNucRepl = makeHitCard('replication', 28, 58, 290, 82, 'REPLICAÇÃO (DNA ⇄ DNA)', 'var(--strand-lead)');
+    const gNucRepl = makeHitCard('replication', 28, 58, 290, 82, 'REPLICAÇÃO (DNA ↻ DNA)', 'var(--strand-lead)');
     gNucRepl.appendChild(drawMiniHelix(44, 106, 256, 15, 3.5));
     svg.appendChild(gNucRepl);
 

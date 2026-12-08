@@ -148,9 +148,11 @@ export function predictSecondaryStructure(input) {
 /**
  * Analisa forças estabilizadoras da 3ª ordem e o impacto de agentes desnaturantes (Princípio de Anfinsen).
  */
-export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = false, hasUrea = false } = {}) {
+export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = false, hasUrea = false, presetKey = '' } = {}) {
   const residues = normalizeResidues(input);
   const n = residues.length;
+  const aaStr = residues.map(r => r.aa).join('');
+  const isInsulinA = presetKey === 'insulin' || aaStr.startsWith('GIVEQCCTSIC');
   const cysPositions = [];
   const acidPositions = [];
   const basePositions = [];
@@ -165,18 +167,24 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
     if (r.aa === 'S' || r.aa === 'T' || r.aa === 'N' || r.aa === 'Q' || r.aa === 'Y' || r.aa === 'W') hBondPositions.push(idx);
   });
 
-  // Pareamento Cys–S–S–Cys requer espaçamento >= 3 resíduos (evita tensão estérica de laço mínimo)
+  // Pareamento Cys–S–S–Cys: Insulina A possui apenas 1 ponte intracadeia (CysA6–CysA11); A7 e A20 são intercadeia (A+B)
   const disulfidePairs = [];
-  const usedCys = new Set();
-  for (let i = 0; i < cysPositions.length; i++) {
-    if (usedCys.has(i)) continue;
-    for (let j = i + 1; j < cysPositions.length; j++) {
-      if (usedCys.has(j)) continue;
-      if (cysPositions[j] - cysPositions[i] >= 3) {
-        usedCys.add(i);
-        usedCys.add(j);
-        disulfidePairs.push([cysPositions[i], cysPositions[j]]);
-        break;
+  let interchainCysCount = 0;
+  if (isInsulinA && cysPositions.includes(5) && cysPositions.includes(10)) {
+    disulfidePairs.push([5, 10]);
+    interchainCysCount = cysPositions.filter(p => p !== 5 && p !== 10).length;
+  } else {
+    const usedCys = new Set();
+    for (let i = 0; i < cysPositions.length; i++) {
+      if (usedCys.has(i)) continue;
+      for (let j = i + 1; j < cysPositions.length; j++) {
+        if (usedCys.has(j)) continue;
+        if (cysPositions[j] - cysPositions[i] >= 3) {
+          usedCys.add(i);
+          usedCys.add(j);
+          disulfidePairs.push([cysPositions[i], cysPositions[j]]);
+          break;
+        }
       }
     }
   }
@@ -207,7 +215,12 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
   const reasons = [];
   if (tempC >= 60) reasons.push(`Calor (${tempC} °C) agita e rompe pontes H e núcleo hidrofóbico`);
   if (phStress > 0.15) reasons.push(`pH ${pH.toFixed(1)} altera ionização (carga ${chargeAtPh >= 0 ? '+' : ''}${chargeAtPh}) e rompe pontes salinas`);
-  if (hasDtt) reasons.push(disulfidePairs.length ? 'β-ME/DTT reduz Cys–S–S–Cys → 2 Cys–SH' : 'β-ME/DTT ativo (sem Cys–S–S–Cys pareadas nesta cadeia)');
+  if (hasDtt) {
+    const thiolCount = disulfidePairs.length * 2;
+    reasons.push(disulfidePairs.length
+      ? `β-ME/DTT reduz Cys–S–S–Cys → ${thiolCount} Cys–SH`
+      : 'β-ME/DTT ativo (sem Cys–S–S–Cys intracadeia pareadas)');
+  }
   if (hasUrea) reasons.push('Ureia 8 M desfaz a camada de solvatação apolar (caotrópico)');
 
   return {
@@ -217,7 +230,8 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
     hydroCorePositions,
     hBondPositions,
     disulfidePairs,
-    freeCysCount: cysPositions.length - disulfidePairs.length * 2,
+    interchainCysCount,
+    freeCysCount: Math.max(0, cysPositions.length - disulfidePairs.length * 2),
     saltBridges,
     saltIntact: phStress < 0.4 && tempStress < 0.7 && !hasUrea,
     ssIntact,
@@ -233,47 +247,87 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
 /**
  * Resolve o modelo polipeptídico ativo para o Estúdio Estrutural e Dogma Central.
  */
-export function resolveStructureModel(presetKey, analysis, { forceSickleVariant = false } = {}) {
+export function resolveStructureModel(presetKey, analysis, {
+  forceSickleVariant = false,
+  title = '',
+  activeRef = null,
+  wildAnalysis = null
+} = {}) {
   if (presetKey !== 'workbench' && PROTEIN_STRUCTURE_PRESETS[presetKey]) {
     const p = PROTEIN_STRUCTURE_PRESETS[presetKey];
     const useMut = presetKey === 'hemoglobin' && forceSickleVariant;
     const seq = useMut ? p.mutantSeq : p.seq;
     return {
       key: presetKey,
+      quaternaryKind: presetKey === 'hemoglobin' ? (useMut ? 'hbs' : 'hba') : presetKey,
       label: useMut ? 'Hemoglobina S (HbS · Glu6Val Mutante)' : p.label,
       residues: normalizeResidues(seq),
       isSickleMode: useMut,
+      isHemoglobinLike: presetKey === 'hemoglobin',
       quaternaryTitle: useMut ? 'Polimerização Fibrosa da HbS (Desoxi-HbS)' : p.quaternaryTitle,
       quaternaryDesc: useMut
-        ? 'Val6 hidrofóbica na β-globina acopla no bolso Phe85/Leu88 do tetrâmero vizinho, formando fibras rígidas de 14 filamentos (afoiçamento).'
-        : p.quaternaryDesc
+        ? 'Val6 hidrofóbica na cadeia β (Glu6Val madura = p.Glu7Val HGVS c.20A>T) acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).'
+        : `${p.quaternaryDesc}${presetKey === 'hemoglobin' ? ' Nota: Glu6 na β-globina madura equivale à posição 7 (p.Glu7Val) com Met1 inicial.' : ''}`
     };
   }
 
   const activeProt = analysis?.protein?.filter(r => r && r.aa !== '*') || [];
   const aaStr = activeProt.map(r => r.aa).join('');
+  const refTitle = String(title || activeRef?.title || analysis?.header || '').trim();
+  const isHbRef = activeRef?.id === 'sickle' || activeRef?.gene === 'HBB' && !/talassemia/i.test(refTitle);
   const isHbS = forceSickleVariant || (/^MVHLTPVE/.test(aaStr) || /^VHLTPVE/.test(aaStr));
-  const isHbA = /^MVHLTPEE/.test(aaStr) || /^VHLTPEE/.test(aaStr);
+  const isHbA = !isHbS && (/^MVHLTPEE/.test(aaStr) || /^VHLTPEE/.test(aaStr) || (isHbRef && aaStr.startsWith('MVH')));
+
+  const wildLen = wildAnalysis?.protein?.filter(r => r && r.aa !== '*')?.length || 0;
+  const hasStop = Boolean((analysis?.codons || []).some(c => c.abbr === 'STOP'));
+  const isTruncated = activeProt.length >= 2 && (
+    activeRef?.id === 'thalassemia' ||
+    /talassemia|nonsense/i.test(refTitle) ||
+    (wildLen > 0 && activeProt.length < wildLen - 1 && !isHbS) ||
+    (hasStop && activeProt.length <= 6 && !isHbA && !isHbS)
+  );
+  const isCftr = activeRef?.id === 'cftr' || activeRef?.gene === 'CFTR' || /CFTR|Fibrose/i.test(refTitle);
+
+  let quaternaryKind = 'monomer';
+  let quaternaryTitle = 'Cadeia Polipeptídica Monomérica / Domínio Funcional';
+  let quaternaryDesc = 'Nem toda proteína forma oligômeros: muitas atuam como monômeros dobrados ou integram complexos específicos conforme seus domínios.';
+
+  if (isTruncated) {
+    quaternaryKind = 'truncated';
+    quaternaryTitle = 'Peptídeo Truncado (STOP Prematuro · Alvo de Degradação NMD)';
+    quaternaryDesc = `Códon de parada precoce interrompe a tradução em ${activeProt.length} aa; o transcrito/peptídeo incompleto sofre degradação (NMD/proteassoma) e não monta complexo quaternário.`;
+  } else if (isCftr) {
+    quaternaryKind = 'cftr';
+    quaternaryTitle = 'Canal Monomérico CFTR (Membrana · Dobramento no RE)';
+    quaternaryDesc = 'CFTR atua como canal de Cl⁻ monomérico (2 domínios TMD + 2 NBD + R); deleção ΔF508 impede o enovelamento no retículo endoplasmático e leva à degradação via ERAD.';
+  } else if (isHbS) {
+    quaternaryKind = 'hbs';
+    quaternaryTitle = 'Polimerização Fibrosa HbS (Tetrâmeros α₂β₂ · contato β–β)';
+    quaternaryDesc = 'Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).';
+  } else if (isHbA) {
+    quaternaryKind = 'hba';
+    quaternaryTitle = 'Tetrâmero α₂β₂ + 4 Grupos Heme (Fe²⁺) Solúvel';
+    quaternaryDesc = 'Glu6 polar na posição 6 madura (= posição 7 com Met1) mantém repulsão eletrostática na superfície de β₁/β₂, evitando fibras insolúveis.';
+  }
 
   const fallback = PROTEIN_STRUCTURE_PRESETS.hemoglobin;
   const residues = activeProt.length >= 2
     ? normalizeResidues(activeProt)
     : normalizeResidues(fallback.seq);
 
+  const displayTitle = refTitle && refTitle !== 'Sequência Sem Título'
+    ? `${refTitle} (${residues.length} aa)`
+    : (activeProt.length >= 2 ? `Peptídeo da Bancada (${residues.length} aa)` : fallback.label);
+
   return {
     key: 'workbench',
-    label: analysis?.header && activeProt.length >= 2
-      ? `${analysis.header} (${residues.length} aa)`
-      : (activeProt.length >= 2 ? `Peptídeo da Bancada (${residues.length} aa)` : fallback.label),
+    quaternaryKind,
+    label: displayTitle,
     residues,
     isFromWorkbench: activeProt.length >= 2,
     isSickleMode: isHbS,
     isHemoglobinLike: isHbS || isHbA || activeProt.length < 2,
-    quaternaryTitle: isHbS
-      ? 'Polimerização Fibrosa HbS (Tetrâmeros α₂β₂ agregados)'
-      : 'Complexo Oligomérico α₂β₂ (ou Dímero Funcional)',
-    quaternaryDesc: isHbS
-      ? 'Substituição polar→apolar (Glu→Val) cria placa hidrofóbica superficial que desencadeia associação quaternária anômala em fibras insolúveis.'
-      : 'Associação não-covalente (ou por pontes S–S intercadeia) de ≥2 subunidades polipeptídicas formando uma proteína oligomérica ativa.'
+    quaternaryTitle,
+    quaternaryDesc
   };
 }

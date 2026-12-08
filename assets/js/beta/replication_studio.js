@@ -14,6 +14,7 @@ import {
   GROOVE_OFFSET,
   BASE_COLORS,
   smoothstep,
+  baseInk,
   buildLocalBasePath,
   emitContouredBase,
   emitLocalRotatedBase,
@@ -219,7 +220,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         : o.kicker;
     }
     if (legHelEl) legHelEl.textContent = `${o.hel} + ${o.primase}`;
-    if (legTopoEl) legTopoEl.textContent = `${o.topoFull} (Alívio −)`;
+    if (legTopoEl) legTopoEl.textContent = o.key === 'prok' ? `${o.topoFull} (Alívio −)` : `${o.topoFull} (Relaxamento)`;
     if (legSsbEl) legSsbEl.textContent = o.ssbLeg;
     if (legLeadEl) legLeadEl.textContent = o.polLeadLeg;
     if (legLagEl) legLagEl.textContent = `Okazaki (${o.polLag})`;
@@ -444,7 +445,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         `<g data-focus="${isRna ? 'primer' : (isTopDuplex ? 'lag' : 'lead')}" opacity="0.95" pointer-events="none">`,
         `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 4).toFixed(1)} Q ${(sx + 6).toFixed(1)} ${(sy - dirY * 20).toFixed(1)}, ${tx.toFixed(1)} ${(ty + dirY * 4).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="3.2 2.4" opacity="0.72"/>`,
         `<path d="${buildLocalBasePath(13.5, 3.8, 7.6, -dirY, base)}" transform="translate(${sx.toFixed(1)}, ${sy.toFixed(1)})" fill="${col}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>`,
-        `<text x="${sx.toFixed(1)}" y="${(sy - dirY * 5.2 + 2.6).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="#fff">${base}</text>`,
+        `<text x="${sx.toFixed(1)}" y="${(sy - dirY * 5.2 + 2.6).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(isRna ? 'U' : base)}">${base}</text>`,
         // Anel pentose (pentágono 2'-H / 2'-OH)
         `<polygon points="${(sx - 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${sx.toFixed(1)},${(pentY - 6.5).toFixed(1)} ${(sx + 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${(sx + 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)} ${(sx - 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)}" fill="${sugarFill}" stroke="${sugarStroke}" stroke-width="1.4"/>`,
         // Cadeia 5'-trifosfato α-β-γ
@@ -478,7 +479,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
         `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 9).toFixed(1)} Q ${(sx + 8).toFixed(1)} ${((sy + ty) * 0.5).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.0" stroke-dasharray="3.5 2.5" opacity="0.72"/>`,
         `<rect x="${(sx - bw / 2 - 2).toFixed(1)}" y="${(sy - bh / 2 - 2).toFixed(1)}" width="${(bw + 4).toFixed(1)}" height="${(bh + 4).toFixed(1)}" rx="5.2" fill="none" stroke="${col}" stroke-width="2.6" opacity="0.28"/>`,
         `<rect x="${(sx - bw / 2).toFixed(1)}" y="${(sy - bh / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4.2" fill="${col}" stroke="var(--surface)" stroke-width="1.6"/>`,
-        `<text x="${sx.toFixed(1)}" y="${(sy + 3.0).toFixed(1)}" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">${base}</text>`,
+        `<text x="${sx.toFixed(1)}" y="${(sy + 3.0).toFixed(1)}" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(isRna ? 'U' : base)}">${base}</text>`,
         `<line x1="${(sx - 5.5).toFixed(1)}" y1="${tpY.toFixed(1)}" x2="${(sx + 5.5).toFixed(1)}" y2="${tpY.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.5"/>`,
         `<circle cx="${(sx - 5.5).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
         `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
@@ -1397,7 +1398,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       const atpW = isRelaxingNow ? 42 : 28;
       const atpX = Math.min(totalW - atpW - 8, topoX + 39);
       const botLabel = isRelaxingNow
-        ? (isProk ? 'Destorcendo ↺ (ΔLk=−2)' : 'Destorcendo ↺ (~90% linear)')
+        ? (isProk ? 'Destorcendo ↺ (ΔLk=−2)' : 'Relaxando ↺ (+ΔLk→0)')
         : (isProk ? 'dsDNA · ΔLk = −2' : 'Nick ssDNA · ΔLk→0');
       const coreCue = isProk
         ? [
@@ -1769,7 +1770,7 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       return;
     }
     const primerRnaChar = (colIdx) => {
-      const b = COMP_DNA[repl.dna[colIdx]] || repl.comp[colIdx] || 'A';
+      const b = COMP_DNA[repl.comp[colIdx]] || repl.dna[colIdx] || 'A';
       return b === 'T' ? 'rU' : `r${b}`;
     };
     if (pos === limits.completeOpen) {

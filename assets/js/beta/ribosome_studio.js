@@ -63,6 +63,15 @@ export function classColorForType(type = '') {
   return found ? found.color : 'var(--accent)';
 }
 
+function chemInkForType(type = '') {
+  const found = CLASS_META.find(c => c.match(type));
+  return found ? `var(--on-chem-${found.key})` : 'var(--on-accent)';
+}
+
+function riboBaseInk(b = 'A') {
+  return `var(--on-base-${String(b || 'a').toLowerCase()}, #fff)`;
+}
+
 /**
  * Renderiza gráfico SVG de rosca + legenda de composição química no Inspector Direito.
  */
@@ -465,7 +474,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       const bClr = RIBO_BASE_COLORS[ab] || clr;
       return [
         `<path d="${riboKeyBasePath(bx, 28, 13.5, 1, ab)}" fill="${bClr}"/>`,
-        `<text x="${bx}" y="38.2" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">${ab}</text>`
+        `<text x="${bx}" y="38.2" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${riboBaseInk(ab)}">${ab}</text>`
       ].join('');
     }).join('');
     return [
@@ -475,7 +484,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       `<text x="0" y="22" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">3'—5'</text>`,
       teethHtml,
       cargo ? `<rect x="-20" y="-42" width="40" height="15" rx="7.5" fill="${clr}" stroke="var(--surface)" stroke-width="1.3"/>` : '',
-      cargo ? `<text x="0" y="-32" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="#fff">${cargo}</text>` : '',
+      cargo ? `<text x="0" y="-32" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="${chemInkForType(hit === 'factor' ? '' : clr) === 'var(--on-accent)' ? 'var(--on-chem-polar)' : '#fff'}">${cargo}</text>` : '',
       `</g>`
     ].join('');
   };
@@ -562,15 +571,20 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       polyParts.push(`<line x1="70" y1="20" x2="690" y2="20" stroke="var(--base-u)" stroke-width="2.4" stroke-dasharray="5 3"/>`);
       polyParts.push(`<text x="56" y="23" text-anchor="end" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">5'</text>`);
       polyParts.push(`<text x="702" y="23" text-anchor="start" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">3'</text>`);
-      miniRibos.forEach((rx, idx) => {
+      miniRibos.forEach((_rx, idx) => {
         const chainLen = idx + 2;
-        const shift = ((activeIdx % 3) * 8) + easeTransloc * 6;
-        const mx = rx + shift;
+        const adv = (activeIdx + easeTransloc) * 26;
+        const span = 520;
+        const rawPos = (idx * 175 + adv) % span;
+        const mx = 120 + rawPos;
+        const edgeFade = Math.min(1, Math.min(rawPos / 36, (span - rawPos) / 36));
+        polyParts.push(`<g opacity="${(0.3 + 0.7 * edgeFade).toFixed(2)}">`);
         polyParts.push(`<ellipse cx="${mx.toFixed(1)}" cy="18" rx="24" ry="9.5" fill="color-mix(in srgb, var(--accent) 22%, var(--surface))" stroke="var(--accent)" stroke-width="1.5"/>`);
         polyParts.push(`<text x="${mx.toFixed(1)}" y="21" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${m.largeSub}/${m.smallSub} #${idx + 1}</text>`);
         for (let b = 0; b < chainLen; b++) {
           polyParts.push(`<circle cx="${(mx - 6 + b * 6).toFixed(1)}" cy="${6 - (b % 2) * 2}" r="2.4" fill="var(--strand-lead)"/>`);
         }
+        polyParts.push(`</g>`);
       });
       polyParts.push(`</g>`);
     }
@@ -581,7 +595,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="largeSub" tabindex="0" role="button" aria-label="Subunidade Maior ${m.largeSub}">`,
       `<path d="M 196 168 C 186 78, 248 44, 356 44 L 360 76 L 400 76 L 404 44 C 520 44, 574 78, 564 168 Z" fill="url(#riboLargeGrad)" stroke="var(--accent)" stroke-width="2.2"/>`,
-      `<text x="242" y="68" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${m.largeSub}</text>`,
+      `<text x="254" y="74" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${m.largeSub}</text>`,
       `</g>`
     );
     largeParts.push(
@@ -608,7 +622,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       `<rect x="406" y="54" width="68" height="21" rx="10.5" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 34%, var(--surface))' : 'var(--surface)'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.5}"/>`,
       `<text x="440" y="67.5" text-anchor="middle" font-size="7.3" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${m.ptcRna}</text>`,
       ptcActive ? `<path d="M 392 98 Q 428 84 464 98" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
-      ptcActive && !isStop ? `<rect x="394" y="77" width="96" height="14" rx="7" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1.1"/><text x="442" y="86.5" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
+      ptcActive && !isStop ? `<rect x="400" y="34" width="96" height="14" rx="7" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1.1"/><text x="448" y="43.5" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
       `</g>`
     );
     largeParts.push(`</g>`);
@@ -689,7 +703,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         chainBeads.push(
           `<g opacity="${op.toFixed(2)}">`,
           `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10.0" fill="${clr}" stroke="var(--surface)" stroke-width="1.7"/>`,
-          `<text x="${x.toFixed(1)}" y="${(y + 2.7).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">${aa.abbr}</text>`,
+          `<text x="${x.toFixed(1)}" y="${(y + 2.7).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="${chemInkForType(aa.type)}">${aa.abbr}</text>`,
           `</g>`
         );
       });
@@ -769,7 +783,9 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
       // Sítio A: em idle exibe silhueta pontilhada de ancoragem aguardando o tRNA cognato; na animação entra e transloca!
       if (!isInit) {
-        const rfShort = ribo.org === 'prok' ? (activeSt.codon === 'UGA' ? 'RF2' : 'RF1') : 'eRF1';
+        const rfShort = ribo.org === 'prok'
+          ? (activeSt.codon === 'UAA' ? 'RF1/RF2' : (activeSt.codon === 'UGA' ? 'RF2' : 'RF1'))
+          : 'eRF1';
         if (idle) {
           const guideClr = isStop ? 'var(--base-u)' : 'var(--base-t)';
           trnaParts.push(
@@ -782,7 +798,6 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
           const aX = SITE_A_X + (1 - decodeT) * 44 + slideShiftX;
           const aY = trnaBaseY - (1 - decodeT) * 24;
           const aClr = isStop ? 'var(--base-u)' : classColorForType(activeSt.aa.type);
-          const rfShort = ribo.org === 'prok' ? (activeSt.codon === 'UGA' ? 'RF2' : 'RF1') : 'eRF1';
           const showCargoA = isStop || ptcT < 0.55;
           trnaParts.push(drawTrnaSvg(
             aX,
@@ -861,7 +876,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         const bClr = RIBO_BASE_COLORS[b] || 'var(--accent)';
         mrnaParts.push(`<circle cx="${(bx - RIBO_BASE_PITCH * 0.5).toFixed(1)}" cy="${yMrnaAt(bx - RIBO_BASE_PITCH * 0.5).toFixed(1)}" r="2.2" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.2"/>`);
         mrnaParts.push(`<path d="${riboKeyBasePath(bx, by - 2.2, 16.5, -1, b)}" fill="${bClr}"/>`);
-        mrnaParts.push(`<text x="${bx.toFixed(1)}" y="${(by - 7.8).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="#fff">${b}</text>`);
+        mrnaParts.push(`<text x="${bx.toFixed(1)}" y="${(by - 7.8).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="${riboBaseInk(b)}">${b}</text>`);
       }
     }
     if (translocT > 0.05) {

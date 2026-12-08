@@ -89,6 +89,14 @@ export function buildLocalBasePath(hLen, relief, hw, sgn, base) {
 }
 
 /**
+ * Cor de contraste adaptativa para letras sobre bases nitrogenadas (Light/Dark WCAG).
+ */
+export function baseInk(base) {
+  const b = String(base || 'a').toLowerCase();
+  return `var(--on-base-${b === 'u' ? 'u' : (b === 't' ? 't' : (b === 'c' ? 'c' : (b === 'g' ? 'g' : 'a')))}, #fff)`;
+}
+
+/**
  * Emite uma base vertical ancorada no contorno fosfodiéster [yL, yC, yR].
  */
 export function emitContouredBase(targetArr, {
@@ -99,7 +107,7 @@ export function emitContouredBase(targetArr, {
   if (hCenter < 3.0 || opacity <= 0.02) return;
   const stroke = isPrimerHighlight
     ? ' stroke="var(--surface)" stroke-width="1.4" stroke-linejoin="round"'
-    : ' stroke="rgba(15,23,42,0.16)" stroke-width="0.7" stroke-linejoin="round"';
+    : ' stroke="var(--svg-ink-shadow)" stroke-width="0.7" stroke-linejoin="round"';
   targetArr.push(
     `<path d="${buildContouredBasePath(x, span, yTip, relief, hw, sgn, base)}" fill="${col}"${stroke} opacity="${opacity.toFixed(2)}"/>`
   );
@@ -108,7 +116,7 @@ export function emitContouredBase(targetArr, {
     const textFrac = (base === 'G' || base === 'T' || base === 'U') ? 0.40 : 0.50;
     const textY = span[1] + (yTip - span[1]) * textFrac + fontSize * 0.34;
     targetArr.push(
-      `<text x="${x.toFixed(1)}" y="${textY.toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="#fff" opacity="${fontFade.toFixed(2)}">${base}</text>`
+      `<text x="${x.toFixed(1)}" y="${textY.toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(base)}" opacity="${fontFade.toFixed(2)}">${base}</text>`
     );
   }
 }
@@ -125,7 +133,7 @@ export function emitLocalRotatedBase(targetArr, {
   const clampedAng = Math.max(-maxAngle, Math.min(maxAngle, angleDeg));
   const stroke = isPrimerHighlight
     ? ' stroke="var(--surface)" stroke-width="1.4" stroke-linejoin="round"'
-    : ' stroke="rgba(15,23,42,0.16)" stroke-width="0.7" stroke-linejoin="round"';
+    : ' stroke="var(--svg-ink-shadow)" stroke-width="0.7" stroke-linejoin="round"';
   targetArr.push(
     `<path transform="translate(${x.toFixed(1)}, ${yAttach.toFixed(1)}) rotate(${clampedAng.toFixed(1)})" d="${buildLocalBasePath(hLen, relief, hw, sgn, base)}" fill="${col}"${stroke} opacity="${opacity.toFixed(2)}"/>`
   );
@@ -138,7 +146,7 @@ export function emitLocalRotatedBase(targetArr, {
     const tx = x + nx * (hLen * textFrac);
     const ty = yAttach + ny * (hLen * textFrac) + fontSize * 0.34;
     targetArr.push(
-      `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="#fff" opacity="${fontFade.toFixed(2)}">${base}</text>`
+      `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(base)}" opacity="${fontFade.toFixed(2)}">${base}</text>`
     );
   }
 }

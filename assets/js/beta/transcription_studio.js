@@ -340,7 +340,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
           frontArr.push(`<path d="${d}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`);
         }
       } else {
-        backArr.push(`<path d="${d}" fill="none" stroke="rgba(15,23,42,0.14)" stroke-width="${(w + 1.1).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`);
+        backArr.push(`<path d="${d}" fill="none" stroke="var(--svg-ink-shadow)" stroke-width="${(w + 1.1).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`);
         backArr.push(strokePath);
       }
       runPts = [];
@@ -381,9 +381,9 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     const stepFrac = animStep - Math.floor(animStep);
 
     const dnaX0 = 136;
-    const dnaX1 = 762;
+    const dnaX1 = 738;
     const dnaMidY = 104;
-    const polX = 198 + elongFrac * 468;
+    const polX = 224 + elongFrac * 412;
     const bubHalf = 74;
 
     const bgLayer = [];
@@ -516,8 +516,8 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
 
     frontLayer.push(`<text x="134" y="68" text-anchor="start" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5' Codif.</text>`);
     frontLayer.push(`<text x="134" y="148" text-anchor="start" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3' Molde</text>`);
-    frontLayer.push(`<text x="767" y="92" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3' Codif.</text>`);
-    frontLayer.push(`<text x="767" y="121" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5' Molde</text>`);
+    frontLayer.push(`<text x="744" y="92" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3' Codif.</text>`);
+    frontLayer.push(`<text x="744" y="121" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5' Molde</text>`);
 
     // Silhueta bilobada orgânica da RNA Polimerase com dissociação explícita na terminação
     const termLiftT = animStep >= ph.elongEnd + 0.35 ? smoothstep(ph.elongEnd + 0.35, m.totalSteps, animStep) : 0;
@@ -530,10 +530,11 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       `<text x="${(polX + 28).toFixed(1)}" y="${dnaMidY + 8.2}" text-anchor="middle" font-size="5.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Mg²⁺</text>`,
       `</g>`
     );
+    const shownPolName = (!isEuk && animStep >= 1.5) ? 'RNA Pol (core)' : meta.polName;
     enzLayer.push(
       `<g class="dogma-svg-hit" data-tx-hit="rnapol" tabindex="0" role="button" aria-label="${meta.polFull}" transform="translate(0,${polDy.toFixed(1)})">`,
       `<rect x="${(polX - 58).toFixed(1)}" y="34" width="116" height="21" rx="10.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.9"/>`,
-      `<text x="${polX.toFixed(1)}" y="47.8" text-anchor="middle" font-size="8.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${meta.polName}</text>`,
+      `<text x="${polX.toFixed(1)}" y="47.8" text-anchor="middle" font-size="8.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${shownPolName}</text>`,
       `</g>`,
       termLiftT > 0.6 ? `<g transform="translate(0,${polDy.toFixed(1)})" pointer-events="none"><rect x="${(polX - 48).toFixed(1)}" y="166" width="96" height="18" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.3"/><text x="${polX.toFixed(1)}" y="177.8" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Terminação ✓</text></g>` : ''
     );
@@ -803,9 +804,12 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       }
     } else {
       const termT = smoothstep(ph.terminator - 0.85, ph.terminator, animStep);
-      const barW = Math.max(130, Math.round(elongFrac * 475));
+      const barW = Math.max(150, Math.round(elongFrac * 475));
+      const prokLabel = barW < 230
+        ? "5' RNAm 3'"
+        : (barW < 330 ? `5' RNAm (${m.matureMrna.length} nt) 3'` : `5' RNAm Procariótico (sem íntrons · ${m.matureMrna.length} nt) 3'`);
       procLayer.push(`<rect x="46" y="${trackY - 18}" width="${barW}" height="36" rx="9" fill="color-mix(in srgb, var(--strand-lead) 22%, var(--surface))" stroke="var(--strand-lead)" stroke-width="2.2"/>`);
-      procLayer.push(`<text x="${46 + barW / 2}" y="${trackY + 4}" text-anchor="middle" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">5' RNAm Procariótico (sem íntrons · ${m.matureMrna.length} nt) 3'</text>`);
+      procLayer.push(`<text x="${46 + barW / 2}" y="${trackY + 4}" text-anchor="middle" font-size="8.8" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${prokLabel}</text>`);
       if (termT > 0.05) {
         const hx = 46 + barW + 28;
         const hStem = 42 * termT;

@@ -66,6 +66,16 @@
   --sanger-t: #dc2626;
   --sanger-c: #2563eb;
   --sanger-g: #334155;
+  --on-base-a: #ffffff;
+  --on-base-t: #ffffff;
+  --on-base-c: #ffffff;
+  --on-base-g: #ffffff;
+  --on-base-u: #ffffff;
+  --on-chem-apolar: #ffffff;
+  --on-chem-polar: #ffffff;
+  --on-chem-acid: #ffffff;
+  --on-chem-basic: #ffffff;
+  --svg-ink-shadow: rgba(15, 23, 42, 0.16);
   --repl-pad-y: 26px;
 }
 
@@ -118,6 +128,10 @@ body.dark-theme {
   --sanger-t: #f87171;
   --sanger-c: #60a5fa;
   --sanger-g: #cbd5e1;
+  --on-base-t: #0d1117;
+  --on-chem-apolar: #0d1117;
+  --on-chem-polar: #042f2e;
+  --svg-ink-shadow: rgba(230, 237, 243, 0.22);
 }
 }
 
@@ -2576,7 +2590,7 @@ body.dark-theme .ribo-codon-pill.is-current {
 }
 
 #ribosome-dialog .ribo-scene-svg {
-  max-height: clamp(320px, 46vh, 460px);
+  max-height: clamp(240px, 34vh, 330px);
 }
 
 #transcription-dialog .ribo-scene-svg {
@@ -5292,6 +5306,11 @@ body.dark-theme .wb-export-dropdown {
 
 .prot-struct-svg {
   max-height: 278px;
+}
+
+.card-kicker.is-preserve-case {
+  text-transform: none;
+  letter-spacing: 0.02em;
 }
 
 .dogma-deep-links {

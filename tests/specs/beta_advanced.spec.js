@@ -450,13 +450,16 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#prot-hbs-btn').click();
     const protSvgHtml = await page.locator('#prot-struct-svg').innerHTML();
     expect(protSvgHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+    expect(protSvgHtml).toContain('β₂');
+    expect(protSvgHtml).toContain('p.Glu7Val');
     await page.locator('#prot-close-btn').click();
 
-    // 3. Dogma Central integrado + Deep-link ?lab=dogma
+    // 3. Dogma Central integrado + Deep-link ?lab=dogma (cadeia N→C correta com N-term)
     await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
     await expect(page.locator('#dogma-unified-svg')).toBeVisible();
     await expect(page.locator('#wb-ins-dogma-wrap')).toBeVisible();
-    await page.locator('#dogma-next-btn').click();
+    await page.locator('#dogma-phase-pills [data-dogma-phase="3"]').click();
+    await expect(page.locator('#dogma-unified-svg')).toContainText('N-term');
     await page.locator('#dogma-org-prok').click();
     await expect(page.locator('#dogma-unified-svg')).toContainText('70S');
     await page.locator('#dogma-rt-toggle').check();
@@ -507,7 +510,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     const fitWidth = await page.evaluate(() => Number(document.querySelector('#sanger-svg-host svg')?.getAttribute('width') || 0));
     expect(fitWidth).toBeLessThan(initialMetrics.svgW);
 
-    // Replicação: retornar à Síntese & ORFs e validar DNA Girase + ATP em Prok vs Topo I/II Nick ssDNA em Euk (0 NaN)
+    // Replicação: retornar à Síntese & ORFs e validar DNA Girase + ATP em Prok vs Topo I/II Relaxamento em Euk (0 NaN)
     await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
     await page.locator('#wb-replication-btn').click();
     await expect(page.locator('#repl-scene-svg')).toBeVisible();
@@ -517,6 +520,11 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#repl-scene-svg')).toContainText('GIR (Topo II)');
     await expect(page.locator('#repl-scene-svg')).toContainText('ATP');
     await expect(page.locator('#repl-scene-svg')).toContainText('Torção (+ΔLk)');
+    // Primer RNA da fita tardia em 57 nt (molde superior 5' G -> primer deve ser rC, não rG!)
+    await page.locator('#repl-scrubber').fill('5');
+    await page.locator('#repl-scrubber').dispatchEvent('input');
+    await expect(page.locator('#repl-status')).toContainText('Primer RNA');
+    await expect(page.locator('#repl-status')).not.toContainText('(rG)');
     const prokHtml = await page.locator('#repl-scene-svg').innerHTML();
     expect(prokHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
 
@@ -525,7 +533,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#repl-step-btn').click();
     await page.locator('#repl-step-btn').click();
     await expect(page.locator('#repl-scene-svg')).toContainText('TOPO I/II');
-    await expect(page.locator('#repl-scene-svg')).toContainText(/Destorcendo|Nick ssDNA/);
+    await expect(page.locator('#repl-scene-svg')).toContainText(/Relaxando|Destorcendo|Nick ssDNA/);
     await expect(page.locator('#repl-scene-svg')).toContainText('B-DNA relaxado');
     const eukHtml = await page.locator('#repl-scene-svg').innerHTML();
     expect(eukHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);

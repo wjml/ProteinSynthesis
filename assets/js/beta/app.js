@@ -1415,8 +1415,10 @@ async function init() {
             getContext: () => ({
               analysis: state.currentAnalysis,
               wildAnalysis: state.wildAnalysis,
+              wildDna: state.wildDna,
               activeRef: state.activeRef,
               customTitle: state.customTitle,
+              title: state.customTitle || (state.activeRef ? `${state.activeRef.gene} — ${state.activeRef.title}` : (state.currentAnalysis?.header || '')),
               protein: state.currentAnalysis?.protein || []
             })
           });
@@ -2526,8 +2528,10 @@ async function init() {
             getContext: () => ({
               analysis: state.currentAnalysis,
               wildAnalysis: state.wildAnalysis,
+              wildDna: state.wildDna,
               activeRef: state.activeRef,
-              customTitle: state.customTitle
+              customTitle: state.customTitle,
+              title: state.customTitle || (state.activeRef ? `${state.activeRef.gene} — ${state.activeRef.title}` : (state.currentAnalysis?.header || ''))
             }),
             onOpenModal: async (which) => {
               if (!state.currentAnalysis?.dna) await loadCodingDemo();
@@ -2838,6 +2842,8 @@ async function init() {
   onLayerChangeCb = () => {
     refreshWorkbench();
     renderPedigreeFn?.();
+    proteinStructApi?.refresh();
+    dogmaCentralApi?.refresh();
   };
 
   const savedInitialMode = getPref('proteinSynthesis.betaMode', 'workbench');

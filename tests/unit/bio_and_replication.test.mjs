@@ -846,7 +846,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v54/);
+  assert.match(swSrc, /protein-synthesis-beta-v55/);
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
   assert.ok(!swSrc.includes('res.ok'));
   assert.match(swSrc, /res\.status === 200/);
@@ -873,12 +873,29 @@ test('Gerador aleatório gera comprimento variável (~20 nt) e motor estrutural 
   const ssHbA = protMod.predictSecondaryStructure(protMod.PROTEIN_STRUCTURE_PRESETS.hemoglobin.seq);
   assert.ok(ssHbA.pctAlpha >= 0 && ssHbA.meanPa > 0);
 
-  const natIns = protMod.analyzeTertiaryForces(protMod.PROTEIN_STRUCTURE_PRESETS.insulin.seq, { tempC: 37, pH: 7.4, hasDtt: false, hasUrea: false });
-  assert.ok(natIns.disulfidePairs.length >= 1 && natIns.ssIntact === true && natIns.foldedPct === 100);
-  const denIns = protMod.analyzeTertiaryForces(protMod.PROTEIN_STRUCTURE_PRESETS.insulin.seq, { tempC: 88, pH: 2.0, hasDtt: true, hasUrea: true });
+  const natIns = protMod.analyzeTertiaryForces(protMod.PROTEIN_STRUCTURE_PRESETS.insulin.seq, { tempC: 37, pH: 7.4, hasDtt: false, hasUrea: false, presetKey: 'insulin' });
+  assert.equal(natIns.disulfidePairs.length, 1, 'Insulina A possui exatamente 1 ponte S–S intracadeia (CysA6–CysA11)');
+  assert.equal(natIns.interchainCysCount, 2, 'Insulina A possui 2 Cys intercadeia (A7 e A20)');
+  assert.ok(natIns.ssIntact === true && natIns.foldedPct === 100);
+  const denIns = protMod.analyzeTertiaryForces(protMod.PROTEIN_STRUCTURE_PRESETS.insulin.seq, { tempC: 88, pH: 2.0, hasDtt: true, hasUrea: true, presetKey: 'insulin' });
   assert.equal(denIns.primaryIntact, true, 'desnaturação não rompe ligações peptídicas da 1ª');
   assert.equal(denIns.ssIntact, false);
+  assert.ok(denIns.statusSummary.includes('2 Cys–SH'));
   assert.ok(denIns.foldedPct < 20);
+
+  const twoDisulfides = protMod.analyzeTertiaryForces('ACDEFCGHIKCLMNC', { tempC: 37, pH: 7.4, hasDtt: true });
+  assert.equal(twoDisulfides.disulfidePairs.length, 2);
+  assert.ok(twoDisulfides.statusSummary.includes('4 Cys–SH'), '2 pontes reduzidas geram 4 grupos –SH');
+
+  const truncModel = protMod.resolveStructureModel('workbench', { protein: [{ aa: 'M' }, { aa: 'V' }, { aa: 'H' }], codons: [{ abbr: 'STOP' }] }, { title: 'HBB — Beta-Talassemia (Stop Prematuro)' });
+  assert.equal(truncModel.quaternaryKind, 'truncated');
+  const cftrModel = protMod.resolveStructureModel('workbench', { protein: [{ aa: 'M' }, { aa: 'Q' }, { aa: 'R' }] }, { title: 'CFTR — Fibrose Cística (ΔF508)' });
+  assert.equal(cftrModel.quaternaryKind, 'cftr');
+  const monoModel = protMod.resolveStructureModel('workbench', { protein: [{ aa: 'M' }, { aa: 'A' }, { aa: 'L' }] }, { title: 'Peptídeo Sintético' });
+  assert.equal(monoModel.quaternaryKind, 'monomer');
+  const hbsModel = protMod.resolveStructureModel('hemoglobin', null, { forceSickleVariant: true });
+  assert.equal(hbsModel.quaternaryKind, 'hbs');
+  assert.match(hbsModel.quaternaryDesc, /p\.Glu7Val/);
 });
 
 test('Primitivas compartilhadas dna_glyphs geram geometria chave-fechadura limpa e ancorada (0 NaN, vBase=0)', async () => {
