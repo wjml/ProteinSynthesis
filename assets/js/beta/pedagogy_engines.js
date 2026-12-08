@@ -114,15 +114,15 @@ export const BNCC_LESSON_PLANS = {
     durationMin: 50,
     deepLink: { mode: 'workbench', lab: 'molecular', ch: 'diseases' },
     objectives: [
-      'Compreender transcrição 5\'→3\' antiparalela a partir da fita molde 3\'→5\'.',
-      'Relacionar troca de 1 nucleotídeo (c.20A>T → GAG>GUG) à substituição Glu7Val na β-globina.',
-      'Visualizar no gráfico de hidropatia o ganho de sítio hidrofóbico (valina).'
+      'Compreender transcrição 5\'→3\' antiparalela a partir da fita molde 3\'→5\' no Dogma Central Integrado.',
+      'Relacionar troca de 1 nucleotídeo (c.20A>T → GAG>GUG) à substituição Glu7Val na Estrutura Polipeptídica (1ª–4ª) da β-globina.',
+      'Conectar a dobra 3D e o experimento POE de desnaturação térmica de Anfinsen (85 °C) ao ganho de sítio hidrofóbico e à falcização da hemácia (4ª ordem).'
     ],
     timeline: [
-      { min: '0–10 min', stage: 'Problematização', action: 'Abrir Atlas Cap. 1 e Cap. 5 mostrando eritrócitos em foice e o fluxo DNA → RNAm → Proteína.', nav: { mode: 'atlas', ch: 'diseases' } },
-      { min: '10–25 min', stage: 'Mão na Massa (Bancada)', action: 'Carregar referência HBB (HbS), ativar Comparar c/ Wild-Type e localizar o códon 7 na fita duplex.', nav: { mode: 'workbench', lab: 'molecular' } },
-      { min: '25–40 min', stage: 'Simulador Vivo', action: 'Abrir Estúdio de Tradução (80S) e verificar o impacto da mudança Polar Ácido (Glu) → Apolar (Val).', nav: { mode: 'workbench', lab: 'molecular' } },
-      { min: '40–50 min', stage: 'Checagem Formativa', action: 'Aplicar 4 questões do Quiz (Molecular / ENEM) ou gerar Lista A4 Tipo A+B com QR Code.', nav: { mode: 'evaluation' } }
+      { min: '0–10 min', stage: 'Problematização', action: 'Abrir Atlas Cap. 1 e Cap. 5 mostrando o fluxo DNA → RNAm → Proteína (Dobramento 1ª–4ª) e eritrócitos em foice.', nav: { mode: 'atlas', ch: 'diseases' } },
+      { min: '10–25 min', stage: 'Dogma Contínuo & Bancada', action: 'Carregar HBB (HbS), observar o Dogma Central Integrado (Núcleo → Poro → Ribossomo 80S) e localizar o códon 7 na fita duplex.', nav: { mode: 'workbench', lab: 'dogma' } },
+      { min: '25–40 min', stage: 'Estrutura (1ª–4ª) & Anfinsen', action: 'Abrir Estrutura (1ª–4ª), testar o POE de desnaturação de Anfinsen a 85 °C (3ª ordem) e comparar hemácia HbS vs HbA curada na 4ª Ordem.', nav: { mode: 'workbench', lab: 'molecular' } },
+      { min: '40–50 min', stage: 'Checagem Formativa', action: 'Concluir a Missão 5 ("Salve a Hemácia"), resolver 4 questões do Quiz (ENEM/Molecular) ou gerar Lista A4 Tipo A+B.', nav: { mode: 'evaluation' } }
     ]
   },
   crispr_bioetica: {

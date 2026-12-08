@@ -5602,6 +5602,104 @@ body.dark-theme .wb-export-dropdown {
   display: none;
 }
 
+.wb-basic-tour-card {
+  border-left: 4px solid var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.wb-tour-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wb-tour-desc {
+  margin: 2px 0 8px;
+  font-size: 0.84rem;
+  color: var(--fg);
+}
+
+.wb-tour-dismiss {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wb-tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-switcher .ref-item[data-lab-level]::after {
+  content: attr(data-lab-level);
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.lab-switcher .ref-item[data-lab-level="Básico"]::after {
+  border-color: color-mix(in srgb, var(--success) 52%, var(--border));
+}
+
+.lab-switcher .ref-item[data-lab-level="Interm."]::after {
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+}
+
+.lab-switcher .ref-item[data-lab-level="Avanç."]::after {
+  border-color: color-mix(in srgb, var(--base-t) 55%, var(--border));
+}
+
+body[data-layer="basic"] .eval-hub-tabs .is-teacher-tab:not(.active) {
+  border-style: dashed;
+  background: var(--surface-alt);
+  color: var(--fg);
+}
+
+.lac-poe-card {
+  margin: 6px 0 10px;
+}
+
+@keyframes mismatchPulseRing {
+  0%, 100% {
+    stroke-opacity: 0.95;
+    fill-opacity: 0.28;
+  }
+  50% {
+    stroke-opacity: 0.45;
+    fill-opacity: 0.10;
+  }
+}
+
+.repl-svg-enz-hit.is-mismatch-reflex {
+  cursor: pointer;
+}
+
+.repl-svg-enz-hit.is-mismatch-reflex circle {
+  animation: mismatchPulseRing 0.85s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repl-svg-enz-hit.is-mismatch-reflex circle {
+    animation: none;
+  }
+}
+
+.repl-svg-enz-hit.is-mismatch-reflex:focus-visible rect {
+  stroke-width: 2.4;
+}
+
 @media (min-width: 681px) and (max-width: 1080px) {
   .wb-visual-tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));

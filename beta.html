@@ -610,14 +610,14 @@
               <button type="button" class="beta-btn-mini" id="notebook-export-btn" title="Exportar todas as anotações em Markdown"><i class="fas fa-download" aria-hidden="true"></i> .md</button>
             </div>
             <textarea id="notebook-input" class="beta-textarea" rows="4"
-              placeholder="Escreva suas observações deste capítulo (salvo offline em IndexedDB)..."></textarea>
+              placeholder="Escreva suas observações deste capítulo (salvo localmente neste navegador, mesmo offline)..."></textarea>
             <button type="button" class="beta-btn-primary full-width" id="notebook-save-btn">
               <i class="fas fa-save" aria-hidden="true"></i>
               <span>Salvar Nota (<span id="notebook-ch-tag">Cap. 1</span>)</span>
             </button>
             <details class="notebook-reflect">
               <summary class="muted-text u-fs-78"><i class="fas fa-lightbulb" aria-hidden="true"></i> Sugestão de reflexão</summary>
-              <p id="notebook-prompt-hint" class="muted-text u-fs-78">Registre hipóteses sobre o capítulo atual (salvo offline em IndexedDB).</p>
+              <p id="notebook-prompt-hint" class="muted-text u-fs-78">Registre hipóteses sobre o capítulo atual (salvo localmente neste navegador, mesmo offline).</p>
             </details>
             <ul id="notebook-list" class="notebook-list"></ul>
           </div>
@@ -636,16 +636,16 @@
           <div class="beta-card wb-modules-card" id="wb-modules-card">
             <div class="card-kicker">Módulos da Bancada</div>
             <div class="lab-switcher" id="beta-lab-switcher" role="tablist" aria-label="Módulos da Bancada">
-              <button type="button" class="ref-item active" data-lab="molecular"><i class="fas fa-dna" aria-hidden="true"></i> Síntese &amp; ORFs</button>
-              <button type="button" class="ref-item" data-lab="dogma"><i class="fas fa-project-diagram" aria-hidden="true"></i> Dogma Central</button>
-              <button type="button" class="ref-item" data-lab="crispr"><i class="fas fa-cut" aria-hidden="true"></i> CRISPR-Cas9 / Cas12a</button>
-              <button type="button" class="ref-item" data-lab="mendel"><i class="fas fa-seedling" aria-hidden="true"></i> Genética Mendeliana</button>
-              <button type="button" class="ref-item" data-lab="popgen"><i class="fas fa-chart-line" aria-hidden="true"></i> Populações &amp; Melhoramento</button>
-              <button type="button" class="ref-item" data-lab="pedigree"><i class="fas fa-sitemap" aria-hidden="true"></i> Heredogramas &amp; Bayes</button>
-              <button type="button" class="ref-item" data-lab="karyotype"><i class="fas fa-th-large" aria-hidden="true"></i> Cariótipo &amp; Citogenética</button>
-              <button type="button" class="ref-item" data-lab="research"><i class="fas fa-flask" aria-hidden="true"></i> Diagnóstico Molecular</button>
-              <button type="button" class="ref-item" data-lab="regulation"><i class="fas fa-layer-group" aria-hidden="true"></i> Regulação, Epigenética &amp; Reparo</button>
-              <button type="button" class="ref-item" data-lab="clinical"><i class="fas fa-microscope" aria-hidden="true"></i> Genômica Clínica &amp; NGS</button>
+              <button type="button" class="ref-item active" data-lab="molecular" data-lab-level="Básico"><i class="fas fa-dna" aria-hidden="true"></i> Síntese &amp; ORFs</button>
+              <button type="button" class="ref-item" data-lab="dogma" data-lab-level="Básico"><i class="fas fa-project-diagram" aria-hidden="true"></i> Dogma Central</button>
+              <button type="button" class="ref-item" data-lab="crispr" data-lab-level="Interm."><i class="fas fa-cut" aria-hidden="true"></i> CRISPR-Cas9 / Cas12a</button>
+              <button type="button" class="ref-item" data-lab="mendel" data-lab-level="Básico"><i class="fas fa-seedling" aria-hidden="true"></i> Genética Mendeliana</button>
+              <button type="button" class="ref-item" data-lab="popgen" data-lab-level="Interm."><i class="fas fa-chart-line" aria-hidden="true"></i> Populações &amp; Melhoramento</button>
+              <button type="button" class="ref-item" data-lab="pedigree" data-lab-level="Interm."><i class="fas fa-sitemap" aria-hidden="true"></i> Heredogramas &amp; Bayes</button>
+              <button type="button" class="ref-item" data-lab="karyotype" data-lab-level="Interm."><i class="fas fa-th-large" aria-hidden="true"></i> Cariótipo &amp; Citogenética</button>
+              <button type="button" class="ref-item" data-lab="research" data-lab-level="Avanç."><i class="fas fa-flask" aria-hidden="true"></i> Diagnóstico Molecular</button>
+              <button type="button" class="ref-item" data-lab="regulation" data-lab-level="Avanç."><i class="fas fa-layer-group" aria-hidden="true"></i> Regulação, Epigenética &amp; Reparo</button>
+              <button type="button" class="ref-item" data-lab="clinical" data-lab-level="Avanç."><i class="fas fa-microscope" aria-hidden="true"></i> Genômica Clínica &amp; NGS</button>
             </div>
           </div>
 
@@ -676,6 +676,24 @@
             </button>
           </div>
           <div id="lab-panel-molecular" class="lab-panel">
+            <section class="beta-card wb-basic-tour-card" id="wb-basic-tour-card" hidden aria-label="Roteiro rápido para iniciantes">
+              <div class="wb-tour-head">
+                <div>
+                  <div class="card-kicker">Bem-vindo à Camada Básica</div>
+                  <p class="wb-tour-desc">Comece pelo fluxo essencial <strong>DNA → RNA → Proteína</strong> em 4 passos guiados:</p>
+                </div>
+                <div class="wb-tour-dismiss">
+                  <button type="button" class="beta-btn-mini" id="wb-tour-dismiss-btn">Não mostrar novamente</button>
+                  <button type="button" class="beta-btn-mini" id="wb-tour-close-btn" aria-label="Ocultar roteiro nesta sessão">✕</button>
+                </div>
+              </div>
+              <div class="wb-tour-actions">
+                <button type="button" class="beta-btn-mini" data-tour-go="atlas">1. Atlas Cap. 1</button>
+                <button type="button" class="beta-btn-mini" data-tour-go="missions">2. Missões Práticas</button>
+                <button type="button" class="beta-btn-mini" data-tour-go="dogma">3. Dogma Central</button>
+                <button type="button" class="beta-btn-mini" data-tour-go="structure">4. Estrutura (1ª–4ª)</button>
+              </div>
+            </section>
             <div class="beta-card">
               <div class="wb-header-row">
                 <div class="wb-title-group">
@@ -732,7 +750,7 @@
                     </summary>
                     <div class="wb-export-dropdown">
                       <button type="button" class="beta-btn-secondary" id="wb-snapshot-btn"
-                        title="Salvar estado atual em IndexedDB (Sequências Salvas)">
+                        title="Salvar estado atual localmente neste navegador (Sequências Salvas)">
                         <i class="fas fa-camera" aria-hidden="true"></i> Salvar Snapshot
                       </button>
                       <button type="button" class="beta-btn-secondary" id="wb-copy-coding-btn"
@@ -942,13 +960,14 @@
               <details class="wb-missions-card" id="wb-missions-card">
                 <summary class="wb-missions-summary">
                   <span><i class="fas fa-flag-checkered" aria-hidden="true"></i> Missões Práticas da Bancada (verificação automática ao vivo)</span>
-                  <span class="badge mono" id="wb-missions-badge">0 / 4</span>
+                  <span class="badge mono" id="wb-missions-badge">0 / 5</span>
                 </summary>
                 <ul class="wb-missions-list" id="wb-missions-list">
                   <li data-mission="hbs_cure"><span class="m-check" aria-hidden="true">○</span> <strong>1. Terapia da HbS:</strong> Carregue Anemia Falciforme e clique na base mutada (pos. 20) do DNA até restaurar <code>GLU</code> (Wild-Type).</li>
                   <li data-mission="silent_mut"><span class="m-check" aria-hidden="true">○</span> <strong>2. Mutação Silenciosa:</strong> Altere 1 base do DNA preservando exatamente a mesma cadeia de aminoácidos (posição <em>wobble</em>).</li>
                   <li data-mission="nonsense_mut"><span class="m-check" aria-hidden="true">○</span> <strong>3. Stop Prematuro:</strong> Provoque uma mutação <code>Nonsense</code> encurtando a proteína (códon UAA/UAG/UGA).</li>
                   <li data-mission="crispr_edit"><span class="m-check" aria-hidden="true">○</span> <strong>4. Edição CRISPR:</strong> Abra o lab CRISPR-Cas9, escolha um sítio PAM e aplique a edição na Bancada.</li>
+                  <li data-mission="hbs_rbc"><span class="m-check" aria-hidden="true">○</span> <strong>5. Salve a Hemácia (4ª Ordem):</strong> Após restaurar <code>HbA</code> na Missão 1, abra <em>Estrutura (1ª–4ª)</em> na <strong>4ª Ordem</strong> para confirmar a hemácia saudável!</li>
                 </ul>
               </details>
               <details class="lab-formulas-box">
@@ -1836,6 +1855,15 @@
                     </select>
                   </label>
                 </div>
+                <div class="prot-poe-card lac-poe-card" id="lac-poe-card" role="region" aria-label="Predição POE do Operon lac">
+                  <span class="prot-poe-q"><strong>Predição (POE):</strong> Qual será a transcrição de <code>lacZYA</code> nesta combinação de glicose, lactose e genótipo?</span>
+                  <div class="prot-poe-btns">
+                    <button type="button" class="beta-btn-mini" data-lac-poe="high">Alta (≥ 50%)</button>
+                    <button type="button" class="beta-btn-mini" data-lac-poe="low">Basal (6–49%)</button>
+                    <button type="button" class="beta-btn-mini" data-lac-poe="off">Reprimida / OFF (≤ 5%)</button>
+                  </div>
+                  <div id="lac-poe-fb" class="prot-poe-fb" aria-live="polite" hidden></div>
+                </div>
                 <div id="operon-svg-host" class="atlas-svg-stage u-my-10"></div>
                 <div id="operon-summary-out" class="mendel-summary mono"></div>
               </div>
@@ -2123,9 +2151,9 @@
         <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-eval-tab="core"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Quiz Interativo</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="enem"><i class="fas fa-bolt" aria-hidden="true"></i> Simulado ENEM</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="cases"><i class="fas fa-microscope" aria-hidden="true"></i> Casos Clínicos (3 Etapas)</button>
-        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="bncc"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Roteiros BNCC (50 min)</button>
+        <button type="button" class="beta-btn-mini is-teacher-tab" role="tab" aria-selected="false" data-eval-tab="bncc"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Roteiros BNCC (50 min)</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="progress"><i class="fas fa-trophy" aria-hidden="true"></i> Meu Progresso</button>
-        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="docente"><i class="fas fa-file-alt" aria-hidden="true"></i> Gerador de Listas (Docente)</button>
+        <button type="button" class="beta-btn-mini is-teacher-tab" role="tab" aria-selected="false" data-eval-tab="docente"><i class="fas fa-file-alt" aria-hidden="true"></i> Gerador de Listas (Docente)</button>
       </div>
 
       <div id="eval-tab-core">
@@ -2302,7 +2330,7 @@
       <!-- Sub-aba: Painel "Meu Progresso" -->
       <div id="eval-tab-progress" hidden>
         <div class="beta-card">
-          <div class="card-kicker">Consolidado Offline (IndexedDB &amp; LocalStorage)</div>
+          <div class="card-kicker">Consolidado Offline (Armazenamento Local do Navegador)</div>
           <div class="wb-section-head">
             <h2>Meu Progresso em Genética</h2>
             <div class="wb-compare-group">

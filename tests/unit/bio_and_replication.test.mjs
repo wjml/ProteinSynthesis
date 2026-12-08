@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v59/);
+  assert.match(swSrc, /protein-synthesis-beta-v60/);
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
   assert.ok(swSrc.includes('./assets/js/beta/svg_3d_defs.js'));
   assert.ok(!swSrc.includes('res.ok'));
@@ -1005,4 +1005,15 @@ test('Rodada 4: Rigor Científico P1/P2 (Wobble I34/G34, CTD-Ser5P/Ser2P, EJC, P
   const topoEuk = replEng.buildMolecularPopoverInfo('topo', { key: 'euk' });
   assert.match(primEuk.body, /RFC\/PCNA/);
   assert.match(topoEuk.body, /Topo IIα/);
+});
+
+test('Rodada 6: Plano BNCC dogma_hbs integra Dogma Central, Estrutura (1ª–4ª) e POE de Anfinsen', async () => {
+  const ped = await import('../../assets/js/beta/pedagogy_engines.js');
+  const plan = ped.BNCC_LESSON_PLANS.dogma_hbs;
+  assert.ok(plan && Array.isArray(plan.objectives) && Array.isArray(plan.timeline));
+  const combined = [...plan.objectives, ...plan.timeline.map(t => t.action)].join(' ');
+  assert.match(combined, /Dogma Central/i);
+  assert.match(combined, /Estrutura.*1ª–4ª/i);
+  assert.match(combined, /Anfinsen/i);
+  assert.ok(plan.timeline.some(t => t.nav?.lab === 'dogma'));
 });

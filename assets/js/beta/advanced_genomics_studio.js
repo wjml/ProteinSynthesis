@@ -210,7 +210,45 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
 
       host.appendChild(svg);
     };
-    ['lac-glucose-select', 'lac-lactose-select', 'lac-genotype-select', 'trp-level-select'].forEach(id => $(id)?.addEventListener('change', renderOperons));
+    const lacPoeCard = $('lac-poe-card');
+    const lacPoeFb = $('lac-poe-fb');
+    const resetLacPoe = () => {
+      if (!lacPoeCard) return;
+      lacPoeCard.querySelectorAll('[data-lac-poe]').forEach((b) => {
+        b.disabled = false;
+        b.classList.remove('is-correct', 'is-wrong');
+      });
+      if (lacPoeFb) {
+        lacPoeFb.hidden = true;
+        lacPoeFb.textContent = '';
+      }
+    };
+    lacPoeCard?.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('[data-lac-poe]');
+      if (!btn || btn.disabled) return;
+      const glucose = $('lac-glucose-select')?.value === 'high';
+      const lactose = $('lac-lactose-select')?.value === 'present';
+      const genotype = $('lac-genotype-select')?.value || 'wt';
+      const lac = simulateLacOperon({ glucose, lactose, genotype });
+      const expected = lac.levelPct >= 50 ? 'high' : (lac.levelPct > 5 ? 'low' : 'off');
+      const ok = btn.dataset.lacPoe === expected;
+      lacPoeCard.querySelectorAll('[data-lac-poe]').forEach((b) => {
+        b.disabled = true;
+        b.classList.toggle('is-correct', b.dataset.lacPoe === expected);
+        if (!ok && b === btn) b.classList.add('is-wrong');
+      });
+      if (lacPoeFb) {
+        const capState = lac.capActive ? 'cAMP-CAP ativo' : 'cAMP-CAP inativo';
+        const opState = lac.repressorBound ? 'LacI ligado ao operador O' : 'Operador livre de LacI';
+        lacPoeFb.textContent = `${ok ? '✓ Predição correta!' : '✗ Revise o mecanismo:'} lacZYA = ${lac.levelPct}% (${capState}; ${opState}).`;
+        lacPoeFb.hidden = false;
+      }
+    });
+    ['lac-glucose-select', 'lac-lactose-select', 'lac-genotype-select'].forEach(id => $(id)?.addEventListener('change', () => {
+      resetLacPoe();
+      renderOperons();
+    }));
+    $('trp-level-select')?.addEventListener('change', renderOperons);
     $('operon-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('operon-svg-host')?.querySelector('svg'), 'operon-lac-trp.png'));
     renderOperons();
 

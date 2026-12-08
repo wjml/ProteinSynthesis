@@ -837,4 +837,88 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Rodada 6: Tour Básica, selos de nível, abas docentes secundárias, Missão 5, Reflexo Exo 3\'→5\' e POE Operon lac', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+
+    await page.goto('/beta');
+
+    // 1. Selos de nível nos 10 módulos + zero "IndexedDB" nos rótulos visíveis do aluno
+    const levels = await page.evaluate(() => Array.from(document.querySelectorAll('#beta-lab-switcher .ref-item')).map(el => el.dataset.labLevel));
+    expect(levels.length).toBe(10);
+    expect(levels.every(lv => ['Básico', 'Interm.', 'Avanç.'].includes(lv))).toBe(true);
+    const indexedDbTextCount = await page.evaluate(() => {
+      const a = document.getElementById('notebook-input')?.getAttribute('placeholder') || '';
+      const b = document.getElementById('notebook-prompt-hint')?.textContent || '';
+      const c = document.getElementById('wb-snapshot-btn')?.getAttribute('title') || '';
+      return [a, b, c].filter(t => /IndexedDB/i.test(t)).length;
+    });
+    expect(indexedDbTextCount).toBe(0);
+
+    // 2. Tour guiado automático na camada Básica + persistência "Não mostrar novamente"
+    await expect(page.locator('#wb-basic-tour-card')).toBeHidden();
+    await page.locator('.layer-btn[data-layer-target="basic"]').click();
+    await expect(page.locator('#wb-basic-tour-card')).toBeVisible();
+    await expect(page.locator('#wb-basic-tour-card [data-tour-go]')).toHaveCount(4);
+
+    // 3. Abas docentes na Avaliação continuam acessíveis e clicáveis na Básica
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    const teacherTabs = page.locator('#eval-hub-tabs .is-teacher-tab');
+    await expect(teacherTabs).toHaveCount(2);
+    await teacherTabs.first().click();
+    await expect(page.locator('#eval-tab-bncc')).toBeVisible();
+    await expect(page.locator('#eval-tab-bncc')).toContainText('Dogma Central');
+
+    // Retorna para Bancada e dispensa o Tour com persistência
+    await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    await expect(page.locator('#wb-basic-tour-card')).toBeVisible();
+    await page.locator('#wb-tour-dismiss-btn').click();
+    await expect(page.locator('#wb-basic-tour-card')).toBeHidden();
+    await page.reload();
+    await page.locator('.layer-btn[data-layer-target="basic"]').click();
+    await expect(page.locator('#wb-basic-tour-card')).toBeHidden();
+
+    // 4. Missão 5 ("Salve a Hemácia"): curar HbS -> HbA e abrir Estrutura 4ª Ordem
+    await expect(page.locator('#wb-missions-badge')).toHaveText('0 / 5');
+    const sickleBtn = page.locator('#wb-ref-list .ref-item', { hasText: 'Falciforme' });
+    await sickleBtn.click();
+    const col20 = page.locator('#wb-duplex-grid .bp-col').nth(19);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const done = await page.locator('#wb-missions-list [data-mission="hbs_cure"]').evaluate(el => el.classList.contains('is-done'));
+      if (done) break;
+      await col20.click();
+    }
+    await expect(page.locator('#wb-missions-list [data-mission="hbs_cure"]')).toHaveClass(/is-done/);
+    await page.locator('#wb-protein-struct-btn').click();
+    await expect(page.locator('#protein-structure-dialog')).toBeVisible();
+    await page.locator('#prot-level-tabs [data-prot-level="4"]').click();
+    await expect(page.locator('#wb-missions-list [data-mission="hbs_rbc"]')).toHaveClass(/is-done/);
+    await page.locator('#prot-close-btn').click();
+    await expect(page.locator('#wb-missions-badge')).toContainText('/ 5');
+
+    // 5. Proofreading Reflexo Interativo na Replicação (botão Erro Exo está disponível em Intermediária/Avançada)
+    await page.locator('.layer-btn[data-layer-target="intermediate"]').click();
+    await page.locator('#wb-replication-btn').click();
+    await expect(page.locator('#repl-scene-svg')).toBeVisible();
+    await page.locator('#repl-mismatch-btn').click();
+    const exoHit = page.locator('#repl-scene-svg [data-enz="exo-fix"]');
+    await expect(exoHit).toBeVisible();
+    await exoHit.click();
+    await expect(page.locator('#repl-status')).toContainText(/Reflexo Exonucleásico|Revisão manual Exo 3'→5'/);
+    await page.locator('#repl-close-btn').click();
+
+    // 6. Modo Predição (POE) no Operon lac
+    await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
+    await expect(page.locator('#lac-poe-card')).toBeVisible();
+    await page.locator('#lac-poe-card [data-lac-poe="high"]').click();
+    await expect(page.locator('#lac-poe-fb')).toBeVisible();
+    await expect(page.locator('#lac-poe-fb')).toContainText('✓ Predição correta!');
+    await page.locator('#lac-lactose-select').selectOption('absent');
+    await expect(page.locator('#lac-poe-fb')).toBeHidden();
+    await page.locator('#lac-poe-card [data-lac-poe="off"]').click();
+    await expect(page.locator('#lac-poe-fb')).toContainText('✓ Predição correta!');
+
+    expect(errors).toEqual([]);
+  });
 });

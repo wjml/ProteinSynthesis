@@ -48,7 +48,7 @@ function upperKeepGreek(str = '') {
   return String(str || '').replace(/[a-zà-ü]/g, ch => ch.toUpperCase());
 }
 
-export function initProteinStructureController({ getContext, onCureHbS } = {}) {
+export function initProteinStructureController({ getContext, onCureHbS, onLevelView } = {}) {
   const dialog = document.getElementById('protein-structure-dialog');
   if (!dialog) return null;
 
@@ -220,6 +220,9 @@ export function initProteinStructureController({ getContext, onCureHbS } = {}) {
     const p = Math.max(0, Math.min(300, st.progress));
     const activeLevel = p < 50 ? 1 : (p < 150 ? 2 : (p < 250 ? 3 : 4));
     st.level = activeLevel;
+    if (dialog.open && activeLevel === 4) {
+      onLevelView?.(activeLevel, model);
+    }
     const layer = document.body?.getAttribute('data-layer') || 'intermediate';
     const isBasic = layer === 'basic';
 

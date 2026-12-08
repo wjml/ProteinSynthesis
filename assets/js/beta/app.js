@@ -155,6 +155,14 @@ let onLayerChangeCb = null;
 
 let syncInspectorContextCb = null;
 let onStructuralRefreshCb = null;
+let tourClosedSession = false;
+
+function syncBasicTourCard(layer) {
+  const card = $('wb-basic-tour-card');
+  if (!card) return;
+  const dismissed = getPref('proteinSynthesis.basicTourDismissed', '0') === '1';
+  card.hidden = layer !== 'basic' || tourClosedSession || dismissed;
+}
 
 function setLayer(layer) {
   document.body.setAttribute('data-layer', layer);
@@ -170,6 +178,7 @@ function setLayer(layer) {
     const mCard = $('wb-missions-card');
     if (mCard) mCard.open = true;
   }
+  syncBasicTourCard(layer);
   syncInspectorContextCb?.();
   onLayerChangeCb?.(layer);
 }
@@ -213,8 +222,10 @@ const MISSION_TITLES = {
   hbs_cure: 'Terapia da HbS (restaurar GLU)',
   silent_mut: 'Mutação Silenciosa (wobble)',
   nonsense_mut: 'Stop Prematuro (Nonsense)',
-  crispr_edit: 'Edição CRISPR na Bancada'
+  crispr_edit: 'Edição CRISPR na Bancada',
+  hbs_rbc: 'Salve a Hemácia (4ª Ordem HbA)'
 };
+const MISSION_TOTAL = Object.keys(MISSION_TITLES).length;
 
 let toastTimer = null;
 function showBetaToast(msg, iconCls = 'fa-check-circle') {
@@ -285,7 +296,7 @@ const missionsDone = new Set(getJsonPrefArray('proteinSynthesis.missionsDone', [
 function syncMissionsUI() {
   const list = $('wb-missions-list');
   const badge = $('wb-missions-badge');
-  if (badge) badge.textContent = `${missionsDone.size} / 4`;
+  if (badge) badge.textContent = `${missionsDone.size} / ${MISSION_TOTAL}`;
   if (!list) return;
   list.querySelectorAll('li[data-mission]').forEach((li) => {
     const done = missionsDone.has(li.dataset.mission);
@@ -301,7 +312,7 @@ function markMissionDone(id) {
   setPref('proteinSynthesis.missionsDone', JSON.stringify([...missionsDone]));
   syncMissionsUI();
   const title = MISSION_TITLES[id] || id;
-  showBetaToast(`Missão concluída (${missionsDone.size}/4): ${title}!`, 'fa-trophy');
+  showBetaToast(`Missão concluída (${missionsDone.size}/${MISSION_TOTAL}): ${title}!`, 'fa-trophy');
 }
 
 function makeBaseShape(base, posClass, isMut = false) {
@@ -1207,6 +1218,33 @@ async function init() {
   });
   $('beta-to-classic').addEventListener('click', () => setPref('proteinSynthesis.uiMode', 'classic'));
 
+  $('wb-tour-dismiss-btn')?.addEventListener('click', () => {
+    setPref('proteinSynthesis.basicTourDismissed', '1');
+    tourClosedSession = true;
+    syncBasicTourCard(document.body.getAttribute('data-layer'));
+  });
+  $('wb-tour-close-btn')?.addEventListener('click', () => {
+    tourClosedSession = true;
+    syncBasicTourCard(document.body.getAttribute('data-layer'));
+  });
+  $('wb-basic-tour-card')?.addEventListener('click', async (e) => {
+    const go = e.target.closest?.('[data-tour-go]')?.dataset.tourGo;
+    if (!go) return;
+    if (go === 'atlas') {
+      await setMode('atlas');
+    } else if (go === 'missions') {
+      const mCard = $('wb-missions-card');
+      if (mCard) {
+        mCard.open = true;
+        mCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } else if (go === 'dogma') {
+      document.querySelector('#beta-lab-switcher [data-lab="dogma"]')?.click();
+    } else if (go === 'structure') {
+      await openProteinStructureModal(4);
+    }
+  });
+
   state.diseases = await fetchDiseases();
   const refList = $('wb-ref-list');
   state.diseases.forEach((d) => {
@@ -1439,6 +1477,12 @@ async function init() {
               title: state.customTitle || (state.activeRef ? `${state.activeRef.gene} — ${state.activeRef.title}` : (state.currentAnalysis?.header || '')),
               protein: state.currentAnalysis?.protein || []
             }),
+            onLevelView: (level, model) => {
+              if (level === 4 && missionsDone.has('hbs_cure') && model && !model.isSickleMode
+                  && (model.quaternaryKind === 'hba' || state.activeRef?.id === 'sickle')) {
+                markMissionDone('hbs_rbc');
+              }
+            },
             onCureHbS: async () => {
               await setMode('workbench');
               document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
