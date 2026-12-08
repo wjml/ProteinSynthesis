@@ -754,4 +754,87 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Rodada 5: Correções Topo/Girase, RNAm fim real, Inspector hover, Atlas 3D 4-blocos/bases RNA, Mitose 3D & trpL', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', err => errors.push(err.message));
+
+    await page.goto('/beta');
+    await page.locator('#wb-ref-list .ref-item').first().click();
+
+    // 1. Inspector hover-only (#wb-layer-guide oculto por padrão e visível no hover)
+    const hiddenOpacity = await page.evaluate(() => getComputedStyle(document.getElementById('wb-layer-guide')).opacity);
+    expect(hiddenOpacity).toBe('0');
+    await page.locator('.wb-ins-kicker-wrap').hover();
+    await expect(page.locator('#wb-layer-guide')).toBeVisible();
+    await page.mouse.move(10, 10);
+
+    // 2. Replicação sem embolamento dentro da Topoisomerase/Girase (Δy suave entre vértices das fitas)
+    await page.locator('#wb-replication-btn').click();
+    await expect(page.locator('#repl-scene-svg')).toBeVisible();
+    for (const stepVal of ['6', '12']) {
+      await page.locator('#repl-scrubber').fill(stepVal);
+      await page.locator('#repl-scrubber').dispatchEvent('input');
+      const maxJump = await page.evaluate(() => {
+        const paths = Array.from(document.querySelectorAll('#repl-scene-svg path[data-focus="tpl"]'));
+        let worst = 0;
+        for (const p of paths) {
+          const d = p.getAttribute('d') || '';
+          const nums = d.replace(/[MLC]/g, ' ').trim().split(/[\s,]+/).map(Number).filter(Number.isFinite);
+          for (let i = 3; i < nums.length; i += 2) {
+            const dx = Math.abs(nums[i - 1] - nums[i - 3]);
+            const dy = Math.abs(nums[i] - nums[i - 2]);
+            if (dx > 0.5 && dx < 8) worst = Math.max(worst, dy);
+          }
+        }
+        return worst;
+      });
+      expect(maxJump).toBeLessThan(26);
+    }
+    const replR5Html = await page.locator('#repl-scene-svg').innerHTML();
+    expect(replR5Html).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+    await page.locator('#repl-close-btn').click();
+
+    // 3. Ribossomo com fim real de RNAm após término da leitura dos códons
+    await page.locator('#wb-ribosome-btn').click();
+    const riboMax = await page.locator('#ribo-scrubber').getAttribute('max');
+    await page.locator('#ribo-scrubber').fill(String(riboMax || 8));
+    await page.locator('#ribo-scrubber').dispatchEvent('input');
+    const mrnaEnd = await page.evaluate(() => Number(document.querySelector('#ribo-scene-svg [data-ribo-mrna-end]')?.getAttribute('data-ribo-mrna-end') || 0));
+    expect(mrnaEnd).toBeGreaterThan(200);
+    expect(mrnaEnd).toBeLessThan(700);
+    await page.locator('#ribo-close-btn').click();
+
+    // 4. Atlas Vivo Cap. 1: 4 blocos 3D + bases do RNAm apontando PARA CIMA + Visão Celular 3D
+    await page.locator('[data-mode="atlas"]').click();
+    await expect(page.locator('#atlas-dogma-svg svg')).toBeVisible();
+    await expect(page.locator('#atlas-dogma-svg [data-dogma-stage="folding"]')).toBeVisible();
+    await page.locator('#atlas-dogma-svg [data-dogma-stage="folding"]').click();
+    await expect(page.locator('#atlas-dogma-detail')).toContainText('Abrir Estrutura Proteica (1ª–4ª) →');
+    const mrnaBasesPointUp = await page.evaluate(() => {
+      const tips = Array.from(document.querySelectorAll('#atlas-dogma-svg [data-atlas-mrna-base="1"]'));
+      return tips.length >= 3 && tips.every(r => Number(r.getAttribute('y')) < 190);
+    });
+    expect(mrnaBasesPointUp).toBe(true);
+    await page.locator('#dogma-view-cell').click();
+    await expect(page.locator('#atlas-dogma-svg svg')).toContainText('NÚCLEO CELULAR');
+    await expect(page.locator('#atlas-dogma-svg svg')).toContainText('DOBRAMENTO');
+    const atlasDogmaHtml = await page.locator('#atlas-dogma-svg').innerHTML();
+    expect(atlasDogmaHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+
+    // 5. Atlas Cap. 9 (Mitose/Meiose 3D) e Operon trpL com pareamento visível
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="cytogen"]').click();
+    await expect(page.locator('#atlas-cytogen-svg svg')).toBeVisible();
+    const cytoHtml = await page.locator('#atlas-cytogen-svg').innerHTML();
+    expect(cytoHtml).toContain('mit3d-shadow');
+    expect(cytoHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+
+    await page.locator('[data-mode="workbench"]').click();
+    await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
+    await expect(page.locator('#operon-svg-host svg')).toBeVisible();
+    const trpRungs = await page.locator('#operon-svg-host svg [data-trpl-rung]').count();
+    expect(trpRungs).toBeGreaterThanOrEqual(4);
+
+    expect(errors).toEqual([]);
+  });
 });

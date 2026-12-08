@@ -5500,6 +5500,108 @@ body.dark-theme .wb-export-dropdown {
   color: var(--muted);
 }
 
+.wb-inspector .beta-card {
+  overflow: visible;
+}
+
+.wb-ins-kicker-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: help;
+}
+
+.wb-ins-kicker-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.wb-ins-info-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.wb-ins-kicker-wrap .layer-guide-text {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(255px, calc(100vw - 40px));
+  z-index: 40;
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--accent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.wb-ins-kicker-wrap:hover .layer-guide-text,
+.wb-ins-kicker-wrap:focus-within .layer-guide-text {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.atlas-tabs-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.atlas-tabs-shell .mendel-mode-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.atlas-tabs-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.atlas-tabs-arrow.is-prev { left: 2px; }
+.atlas-tabs-arrow.is-next { right: 2px; }
+
+.atlas-tabs-arrow[hidden] {
+  display: none;
+}
+
 @media (min-width: 681px) and (max-width: 1080px) {
   .wb-visual-tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));

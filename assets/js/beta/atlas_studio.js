@@ -139,6 +139,7 @@ export function initAtlasStudio({
         if (!getCurrentDna?.()) await loadCodingDemo?.();
         if (st === 'transcription') $('wb-transcription-btn')?.click();
         else if (st === 'translation') $('wb-ribosome-btn')?.click();
+        else if (st === 'folding') $('wb-protein-struct-btn')?.click();
         else $('wb-replication-btn')?.click();
       }
     });
@@ -194,7 +195,28 @@ export function initAtlasStudio({
 
     renderChapterGlossary(ch);
     quickCheck.renderForChapter(ch);
+    requestAnimationFrame(() => syncAtlasTabsArrows());
   };
+
+  const tabsShell = $('atlas-tabs-shell');
+  const tabsTrack = $('atlas-chapter-tabs');
+  const tabsPrevBtn = $('atlas-tabs-prev');
+  const tabsNextBtn = $('atlas-tabs-next');
+  const syncAtlasTabsArrows = () => {
+    if (!tabsTrack) return;
+    const hasOverflow = tabsTrack.scrollWidth > tabsTrack.clientWidth + 4;
+    const canPrev = hasOverflow && tabsTrack.scrollLeft > 4;
+    const canNext = hasOverflow && (tabsTrack.scrollLeft + tabsTrack.clientWidth < tabsTrack.scrollWidth - 4);
+    if (tabsPrevBtn) tabsPrevBtn.hidden = !canPrev;
+    if (tabsNextBtn) tabsNextBtn.hidden = !canNext;
+    tabsShell?.classList.toggle('has-left-fade', canPrev);
+    tabsShell?.classList.toggle('has-right-fade', canNext);
+  };
+  tabsTrack?.addEventListener('scroll', syncAtlasTabsArrows, { passive: true });
+  window.addEventListener('resize', syncAtlasTabsArrows);
+  tabsPrevBtn?.addEventListener('click', () => tabsTrack?.scrollBy({ left: -220, behavior: 'smooth' }));
+  tabsNextBtn?.addEventListener('click', () => tabsTrack?.scrollBy({ left: 220, behavior: 'smooth' }));
+  requestAnimationFrame(syncAtlasTabsArrows);
 
   document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((btn, i, list) => {
     btn.addEventListener('click', () => selectAtlasChapter(btn.dataset.atlasCh));

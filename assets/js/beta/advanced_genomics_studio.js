@@ -157,24 +157,47 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
           'font-family': 'IBM Plex Mono, monospace', fill: isActive ? 'var(--fg)' : 'var(--muted)'
         }, lbl));
       });
-      // Caixa 2D grampo trpL à direita (x=444..622)
+      // Caixa 2D grampo trpL à direita (x=444..622) com pareamento G≡C / A=U visível nas hastes
       svg.appendChild(elSvg('rect', { x: 444, y: 144, width: 178, height: 112, rx: 8, fill: 'var(--surface)', stroke: 'var(--border)' }));
+      const drawHairpinRungs = (xL, xR, yTop, yBot, count, pairClr) => {
+        const xm = (xL + xR) * 0.5;
+        for (let r = 0; r < count; r++) {
+          const yr = yTop + (r + 0.5) * ((yBot - yTop) / count);
+          svg.appendChild(elSvg('line', {
+            x1: xL + 2.5, y1: yr.toFixed(1), x2: xm - 2.8, y2: yr.toFixed(1),
+            stroke: pairClr, 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: 0.78, 'data-trpl-rung': '1'
+          }));
+          svg.appendChild(elSvg('line', {
+            x1: xm + 2.8, y1: yr.toFixed(1), x2: xR - 2.5, y2: yr.toFixed(1),
+            stroke: pairClr, 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: 0.78
+          }));
+          svg.appendChild(elSvg('circle', { cx: xm.toFixed(1), cy: yr.toFixed(1), r: 1.0, fill: 'var(--muted)' }));
+        }
+      };
       if (trp.antiterminator) {
-        // Antiterminador 2–3 + ribossomo opaco (fill var(--surface)) preso em UGG-UGG
+        // Antiterminador 2–3 + degraus de pareamento + ribossomo opaco preso em UGG-UGG
+        drawHairpinRungs(498, 524, 182, 224, 5, 'var(--accent)');
         svg.appendChild(elSvg('path', { d: 'M 462 228 H 498 V 180 C 498 164, 524 164, 524 180 V 228 H 584', fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3 }));
         svg.appendChild(elSvg('ellipse', { cx: 472, cy: 228, rx: 16, ry: 10, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 1.7 }));
         svg.appendChild(elSvg('text', { x: 472, y: 231, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--accent)' }, 'Ribo'));
-        svg.appendChild(elSvg('text', { x: 511, y: 196, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, '2–3'));
+        svg.appendChild(elSvg('text', { x: 511, y: 174, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, '2–3'));
         svg.appendChild(elSvg('text', { x: 533, y: 247, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--success)' }, 'Antiterminador → ON'));
       } else if (trpMode === 'no_translation') {
+        drawHairpinRungs(474, 496, 184, 224, 4, 'var(--muted)');
+        drawHairpinRungs(526, 548, 184, 224, 4, 'var(--danger)');
         svg.appendChild(elSvg('path', { d: 'M 456 228 H 474 V 182 C 474 168, 496 168, 496 182 V 228 H 526 V 182 C 526 168, 548 168, 548 182 V 228 H 592', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 2.8 }));
-        svg.appendChild(elSvg('text', { x: 485, y: 196, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, fill: 'var(--muted)' }, '1–2'));
-        svg.appendChild(elSvg('text', { x: 537, y: 196, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, fill: 'var(--danger)' }, '3–4'));
+        svg.appendChild(elSvg('text', { x: 485, y: 174, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--muted)' }, '1–2'));
+        svg.appendChild(elSvg('text', { x: 537, y: 174, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--danger)' }, '3–4'));
         svg.appendChild(elSvg('text', { x: 533, y: 247, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'Sem Ribo: 1–2 + 3–4 STOP'));
       } else {
-        svg.appendChild(elSvg('path', { d: 'M 462 228 H 524 V 178 C 524 162, 550 162, 550 178 V 228 H 598', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 3 }));
-        svg.appendChild(elSvg('text', { x: 537, y: 196, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '3–4'));
-        svg.appendChild(elSvg('text', { x: 576, y: 221, 'font-size': 7.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'UUUUU'));
+        drawHairpinRungs(524, 550, 180, 224, 5, 'var(--danger)');
+        svg.appendChild(elSvg('path', { d: 'M 462 228 H 524 V 178 C 524 162, 550 162, 550 178 V 228 H 604', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 3 }));
+        svg.appendChild(elSvg('text', { x: 537, y: 172, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '3–4'));
+        [0, 1, 2, 3, 4].forEach((ui) => {
+          const ux = 562 + ui * 9.5;
+          svg.appendChild(elSvg('circle', { cx: ux, cy: 221, r: 4.1, fill: 'var(--base-u)', stroke: 'var(--surface)', 'stroke-width': 0.9 }));
+          svg.appendChild(elSvg('text', { x: ux, y: 223.2, 'text-anchor': 'middle', 'font-size': 5.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: '#fff' }, 'U'));
+        });
         svg.appendChild(elSvg('text', { x: 533, y: 247, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'Terminador Rho-indep.'));
       }
 

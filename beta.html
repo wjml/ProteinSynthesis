@@ -84,18 +84,22 @@
 
       <div class="atlas-grid">
         <article class="atlas-article">
-          <div class="mendel-mode-tabs u-mb-10" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas Vivo">
-            <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-atlas-ch="dogma">Cap. 1 · Dogma Central</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="dna">Cap. 2 · DNA &amp; Chargaff</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="rna">Cap. 3 · RNA &amp; Splicing</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="codons">Cap. 4 · Código Genético</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="diseases">Cap. 5 · Patologia Molecular</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="crispr">Cap. 6 · CRISPR-Cas9</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="mendel">Cap. 7 · Mendel &amp; Epistasia</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="popgen">Cap. 8 · Populações (HW)</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="cytogen">Cap. 9 · Citogenética</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="regulation">Cap. 10 · Regulação &amp; NMD</button>
-            <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="clinical">Cap. 11 · Genômica Clínica</button>
+          <div class="atlas-tabs-shell u-mb-10" id="atlas-tabs-shell">
+            <button type="button" class="atlas-tabs-arrow is-prev" id="atlas-tabs-prev" aria-label="Rolar capítulos para a esquerda" hidden>‹</button>
+            <div class="mendel-mode-tabs" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas Vivo">
+              <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-atlas-ch="dogma">Cap. 1 · Dogma Central</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="dna">Cap. 2 · DNA &amp; Chargaff</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="rna">Cap. 3 · RNA &amp; Splicing</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="codons">Cap. 4 · Código Genético</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="diseases">Cap. 5 · Patologia Molecular</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="crispr">Cap. 6 · CRISPR-Cas9</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="mendel">Cap. 7 · Mendel &amp; Epistasia</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="popgen">Cap. 8 · Populações (HW)</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="cytogen">Cap. 9 · Citogenética</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="regulation">Cap. 10 · Regulação &amp; NMD</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="clinical">Cap. 11 · Genômica Clínica</button>
+            </div>
+            <button type="button" class="atlas-tabs-arrow is-next" id="atlas-tabs-next" aria-label="Rolar capítulos para a direita" hidden>›</button>
           </div>
           <div class="atlas-utility-bar">
             <button type="button" class="beta-btn-mini" id="atlas-tts-btn" aria-pressed="false" title="Ouvir resumo deste capítulo em voz alta (pt-BR)"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo</button>
@@ -128,7 +132,11 @@
               </div>
               <div class="concept-card">
                 <h3>3. Tradução (RNA → Proteína)</h3>
-                <p>Ribossomos (80S/70S) leem códons 5'→3' com auxílio de tRNAs e sintetizam polipeptídeos N→C que se enovelam em proteínas ativas.</p>
+                <p>Ribossomos (80S/70S) leem códons 5'→3' com auxílio de tRNAs e sintetizam polipeptídeos N→C.</p>
+              </div>
+              <div class="concept-card">
+                <h3>4. Dobramento (1ª → 4ª Ordem)</h3>
+                <p>A cadeia N→C adota α-hélices/folhas-β (2ª), glóbulo 3D funcional (3ª) e complexos oligoméricos (4ª) pelo princípio de Anfinsen.</p>
               </div>
               <div class="concept-card" data-visible-layers="intermediate advanced">
                 <h3>Exceção: Transcrição Reversa</h3>
@@ -2026,10 +2034,13 @@
         <aside class="wb-inspector" id="wb-inspector-aside">
           <div class="beta-card">
             <div class="wb-ins-head">
-              <div class="card-kicker u-m-0">Inspector da Camada Atual</div>
+              <div class="wb-ins-kicker-wrap" tabindex="0" aria-describedby="wb-layer-guide">
+                <span class="card-kicker u-m-0">Inspector da Camada Atual</span>
+                <span class="wb-ins-info-dot" aria-hidden="true">?</span>
+                <p class="layer-guide-text" id="wb-layer-guide" role="tooltip"></p>
+              </div>
               <button type="button" class="beta-btn-mini wb-ins-collapse-btn" id="wb-inspector-toggle" aria-pressed="false" title="Recolher barra lateral direita">⤢</button>
             </div>
-            <p class="layer-guide-text" id="wb-layer-guide"></p>
 
             <div id="wb-ins-biochem-wrap">
               <div class="biochem-metrics" data-visible-layers="intermediate advanced">

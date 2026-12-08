@@ -736,13 +736,13 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       const coils = new Array(xs.length);
       const flats = new Array(xs.length);
       const topoBusy = hasCoil && topoOp > 0.04;
-      const spinPhase = topoBusy ? (-animP * Math.PI * 1.45) : 0;
+      const spinWave = topoBusy ? Math.sin(animP * Math.PI * 1.15) * 0.42 * Math.PI * topoOp * entryT : 0;
       const reliefWave = topoBusy
         ? Math.pow(0.5 - 0.5 * Math.cos(animP * Math.PI * 1.15), 1.0) * topoOp * entryT
         : 0;
       const gateZone = (cx) => {
-        if (!topoBusy || cx < stressStartX - 6 || cx > topoX + 1.9 * pitch) return 0;
-        return smoothstep(stressStartX - 6, topoX - 1.4 * pitch, cx) * (1 - smoothstep(topoX + 0.5 * pitch, topoX + 1.9 * pitch, cx));
+        if (!topoBusy || cx < stressStartX - 6 || cx > topoX + 2.1 * pitch) return 0;
+        return smoothstep(stressStartX - 6, topoX - 1.1 * pitch, cx) * (1 - smoothstep(topoX + 0.6 * pitch, topoX + 2.1 * pitch, cx));
       };
       let phi = 0.35;
       const coilEnvAt = (cx) => {
@@ -754,10 +754,10 @@ export function initReplicationController({ getDna, getWildDna, onLoadDemo }) {
       for (let k = xs.length - 1; k >= 0; k--) {
         const cx = xs[k];
         const coilBlend = coilEnvAt(cx);
-        const spinEnv = topoBusy && cx < topoX + 26 ? (1 - smoothstep(topoX - 10, topoX + 26, cx)) : 0;
-        phis[k] = phi + spinPhase * spinEnv * topoOp * entryT;
-        coils[k] = coilBlend * topoOp * entryT * (1 - 0.85 * reliefWave * gateZone(cx));
-        flats[k] = 0.88 * reliefWave * gateZone(cx);
+        const gateK = gateZone(cx);
+        phis[k] = phi + spinWave * gateK;
+        coils[k] = coilBlend * topoOp * entryT * (1 - 0.85 * reliefWave * gateK);
+        flats[k] = 0.88 * reliefWave * gateK;
         if (k > 0) {
           const dx = xs[k] - xs[k - 1];
           const midX = 0.5 * (xs[k] + xs[k - 1]);

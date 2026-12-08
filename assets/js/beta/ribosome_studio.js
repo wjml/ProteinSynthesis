@@ -894,13 +894,27 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       else if (x > 545) env = smoothstep(545, 600, x);
       return mrnaY + 5.2 * Math.sin(x * 0.13 + wavePhaseShift) * env;
     };
+    const slotBaseIdx = isInit ? 1 : activeIdx;
+    const lastIdx = Math.max(0, ribo.steps.length - 1);
+    const lastCenterX = SITE_A_X + (lastIdx - slotBaseIdx) * RIBO_CODON_PITCH + slideShiftX;
+    const rawEndX = lastCenterX + 46 + (done ? 14 : 22);
+    const mrnaEndX = Math.max(152, Math.min(716, rawEndX));
+    const showRealEnd = rawEndX <= 716;
+
     const mrnaPts = [];
-    for (let x = 42; x <= 716; x += 4) mrnaPts.push([x, yMrnaAt(x)]);
-    mrnaPts.push([716, yMrnaAt(716)]);
+    for (let x = 42; x <= mrnaEndX; x += 4) mrnaPts.push([x, yMrnaAt(x)]);
+    mrnaPts.push([mrnaEndX, yMrnaAt(mrnaEndX)]);
     const mrnaPathD = `M ${mrnaPts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')}`;
-    mrnaParts.push(`<path d="${mrnaPathD}" fill="none" stroke="var(--base-u)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`);
+    mrnaParts.push(`<path d="${mrnaPathD}" data-ribo-mrna-end="${mrnaEndX.toFixed(1)}" fill="none" stroke="var(--base-u)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`);
     mrnaParts.push(`<text x="24" y="${mrnaY + 4}" text-anchor="end" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">5'</text>`);
-    mrnaParts.push(`<text x="726" y="${mrnaY + 4}" text-anchor="start" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">3'</text>`);
+    if (showRealEnd) {
+      const endY = yMrnaAt(mrnaEndX);
+      const endTag = (ribo.org === 'euk' && mrnaEndX <= 650) ? "Poli-A 3'" : "3'";
+      mrnaParts.push(`<circle cx="${mrnaEndX.toFixed(1)}" cy="${endY.toFixed(1)}" r="3.8" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.8"/>`);
+      mrnaParts.push(`<text x="${(mrnaEndX + 10).toFixed(1)}" y="${(endY + 3.5).toFixed(1)}" text-anchor="start" font-size="8.8" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${endTag}</text>`);
+    } else {
+      mrnaParts.push(`<text x="726" y="${mrnaY + 4}" text-anchor="start" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">3'</text>`);
+    }
     mrnaParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="initSignal" tabindex="0" role="button" aria-label="Sinal de iniciação 5' (${ribo.org === 'euk' ? 'm⁷G·eIF4E/4A → Kozak' : 'Shine-Dalgarno ↔ 16S rRNA'})">`,
       `<rect x="30" y="${mrnaY - 10.5}" width="104" height="21" rx="10.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>`,
@@ -908,7 +922,6 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       `</g>`
     );
 
-    const slotBaseIdx = isInit ? 1 : activeIdx;
     mrnaParts.push(`<g clip-path="url(#ribo-mrna-clip)">`);
     for (let offset = -3; offset <= 3; offset++) {
       const idx = slotBaseIdx + offset;
