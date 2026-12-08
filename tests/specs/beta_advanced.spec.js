@@ -358,4 +358,48 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     expect(overflow).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
+
+  test('Estabilidade geométrica do menu lateral e painel principal entre todos os 9 módulos da Bancada', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('/beta');
+
+    const isDesktop = await page.evaluate(() => window.innerWidth > 1080);
+    const labs = ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'];
+    const rects = [];
+
+    for (const lab of labs) {
+      await page.locator(`#beta-lab-switcher [data-lab="${lab}"]`).click();
+      await expect(page.locator(`#lab-panel-${lab}`)).toBeVisible();
+      const box = await page.evaluate((id) => {
+        const mod = document.getElementById('wb-modules-card')?.getBoundingClientRect();
+        const ctr = document.querySelector('.wb-center')?.getBoundingClientRect();
+        const pnl = document.getElementById(`lab-panel-${id}`)?.getBoundingClientRect();
+        return {
+          mod: mod ? { x: mod.x, y: mod.y, w: mod.width, h: mod.height } : null,
+          ctr: ctr ? { x: ctr.x, y: ctr.y, w: ctr.width } : null,
+          pnl: pnl ? { w: pnl.width } : null
+        };
+      }, lab);
+      rects.push({ lab, ...box });
+    }
+
+    const base = rects[0];
+    for (const r of rects) {
+      if (isDesktop) {
+        expect(Math.abs(r.mod.x - base.mod.x)).toBeLessThanOrEqual(1);
+        expect(Math.abs(r.mod.y - base.mod.y)).toBeLessThanOrEqual(1);
+        expect(Math.abs(r.mod.w - base.mod.w)).toBeLessThanOrEqual(1);
+        expect(Math.abs(r.mod.h - base.mod.h)).toBeLessThanOrEqual(1);
+        expect(Math.abs(r.ctr.y - base.ctr.y)).toBeLessThanOrEqual(1);
+      }
+      expect(Math.abs(r.ctr.x - base.ctr.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(r.ctr.w - base.ctr.w)).toBeLessThanOrEqual(1);
+      expect(Math.abs(r.pnl.w - r.ctr.w)).toBeLessThanOrEqual(1);
+    }
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
 });

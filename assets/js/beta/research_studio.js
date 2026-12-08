@@ -116,10 +116,10 @@ export function renderAgaroseGelSvg(host, {
     svg.appendChild(elSvg('rect', { x: cx - bw / 2, y: 30, width: bw, height: 10, rx: 2, fill: '#1e293b', stroke: '#64748b', 'stroke-width': 1 }));
     svg.appendChild(elSvg('text', { x: cx, y: H - 12, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#e2e8f0' }, lane.label));
 
+    const runOffBps = [];
     (lane.bands || []).forEach((band) => {
       if (band.runOff) {
-        svg.appendChild(elSvg('text', { x: cx, y: yBot + 10, 'text-anchor': 'middle', 'font-size': 7.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#f87171' },
-          `${band.bp}pb ↓`));
+        runOffBps.push(band.bp);
         return;
       }
       const y = rfToY(band.rf);
@@ -130,6 +130,10 @@ export function renderAgaroseGelSvg(host, {
       const anchor = lane.isLadder ? 'end' : 'start';
       svg.appendChild(elSvg('text', { x: lblX, y: y + 2.8, 'text-anchor': anchor, 'font-size': 7.3, 'font-family': 'IBM Plex Mono, monospace', fill: lane.isLadder ? '#94a3b8' : '#a7f3d0' }, `${band.bp}pb`));
     });
+    if (runOffBps.length) {
+      svg.appendChild(elSvg('text', { x: cx, y: yBot + 11, 'text-anchor': 'middle', 'font-size': 7.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#f87171' },
+        `${runOffBps.join('/')} pb ↓`));
+    }
   });
 
   host.appendChild(svg);

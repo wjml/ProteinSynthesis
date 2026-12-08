@@ -143,6 +143,7 @@ a:focus-visible {
 
 html {
   scroll-padding-top: 128px;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -479,21 +480,12 @@ body.dark-theme .beta-btn-primary {
   margin-top: 10px;
 }
 
-/* MODO 2: BANCADA & ESTÚDIO (Layout Context-Aware por Laboratório) */
+/* MODO 2: BANCADA & ESTÚDIO (Grade Invariante 2 Colunas p/ 0 Saltos ao Alternar Módulos) */
 .workbench-grid {
   display: grid;
-  grid-template-columns: 240px 1fr 290px;
+  grid-template-columns: 240px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
-}
-
-#view-workbench[data-active-lab="mendel"] .workbench-grid,
-#view-workbench[data-active-lab="popgen"] .workbench-grid,
-#view-workbench[data-active-lab="pedigree"] .workbench-grid,
-#view-workbench[data-active-lab="karyotype"] .workbench-grid,
-#view-workbench[data-active-lab="regulation"] .workbench-grid,
-#view-workbench[data-active-lab="clinical"] .workbench-grid {
-  grid-template-columns: 224px 1fr;
 }
 
 #view-workbench[data-active-lab="mendel"] #wb-ref-card,
@@ -517,11 +509,6 @@ body.dark-theme .beta-btn-primary {
   display: none !important;
 }
 
-#view-workbench[data-active-lab="crispr"] .workbench-grid,
-#view-workbench[data-active-lab="research"] .workbench-grid {
-  grid-template-columns: 236px 1fr;
-}
-
 #view-workbench[data-active-lab="crispr"] #wb-orfs-card,
 #view-workbench[data-active-lab="crispr"] .wb-inspector,
 #view-workbench[data-active-lab="research"] #wb-orfs-card,
@@ -529,13 +516,36 @@ body.dark-theme .beta-btn-primary {
   display: none !important;
 }
 
-.wb-rail,
-.wb-center,
-.wb-inspector {
+.wb-rail {
+  grid-column: 1;
+  grid-row: 1 / span 2;
   display: flex;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+}
+
+.wb-center {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.wb-inspector {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+.wb-inspector .biochem-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
 }
 
 .ref-list,
@@ -656,6 +666,12 @@ body.dark-theme .beta-btn-primary {
 .lab-switcher .ref-item {
   justify-content: flex-start;
   gap: 10px;
+  font-weight: 500;
+}
+
+.lab-switcher .ref-item.active {
+  font-weight: 500;
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .lab-switcher .ref-item i {
@@ -3951,6 +3967,8 @@ body.dark-theme #quiz-streak-badge {
 
   .wb-center {
     order: 1;
+    grid-column: auto;
+    grid-row: auto;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -3966,6 +3984,10 @@ body.dark-theme #quiz-streak-badge {
 
   .wb-inspector {
     order: 3;
+    display: flex;
+    flex-direction: column;
+    grid-column: auto;
+    grid-row: auto;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -4162,16 +4184,12 @@ body.projector-mode .beta-main {
   padding: 16px 28px;
 }
 
-body.projector-mode .workbench-grid,
-body.projector-mode #view-workbench[data-active-lab="crispr"] .workbench-grid,
-body.projector-mode #view-workbench[data-active-lab="research"] .workbench-grid,
-body.projector-mode #view-workbench[data-active-lab="regulation"] .workbench-grid,
-body.projector-mode #view-workbench[data-active-lab="clinical"] .workbench-grid,
-body.projector-mode #view-workbench[data-active-lab="mendel"] .workbench-grid,
-body.projector-mode #view-workbench[data-active-lab="popgen"] .workbench-grid,
-body.projector-mode #view-workbench[data-active-lab="pedigree"] .workbench-grid,
-body.projector-mode #view-workbench[data-active-lab="karyotype"] .workbench-grid {
+body.projector-mode .workbench-grid {
   grid-template-columns: 1fr;
+}
+
+body.projector-mode .wb-center {
+  grid-column: 1;
 }
 
 body.projector-mode .wb-rail,
@@ -4926,6 +4944,7 @@ body.dark-theme .wb-export-dropdown {
 .wb-center,
 .lab-panel,
 .mendel-subpanel {
+  width: 100%;
   min-width: 0;
   max-width: 100%;
 }

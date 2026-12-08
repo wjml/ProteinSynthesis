@@ -2589,7 +2589,7 @@ async function init() {
         }
       }
     );
-    [['molecular', 'Bancada: Síntese & ORFs'], ['crispr', 'Lab: CRISPR-Cas9 / Base Editing'], ['mendel', 'Lab: Genética Mendeliana & 3 Pontos'], ['popgen', 'Lab: Populações & Bulmer'], ['pedigree', 'Lab: Heredogramas SVG, Bayes & Construtor NSGC'], ['karyotype', 'Lab: Cariótipo (Denver)'], ['research', 'Lab: Pesquisa & Pós (PCR · Gel · Sanger · qPCR · ACMG · Smith-Waterman)'], ['regulation', 'Lab: Operons lac/trp, Reparo PARPi, Epigenética & NMD'], ['clinical', 'Lab: Farmacogenética CPIC, Mini-NGS/VCF & Trincas']].forEach(([id, lbl]) => {
+    [['molecular', 'Bancada: Síntese & ORFs'], ['crispr', 'Lab: CRISPR-Cas9 / Base Editing'], ['mendel', 'Lab: Genética Mendeliana & 3 Pontos'], ['popgen', 'Lab: Populações & Bulmer'], ['pedigree', 'Lab: Heredogramas SVG, Bayes & Construtor NSGC'], ['karyotype', 'Lab: Cariótipo (Denver)'], ['research', 'Lab: Diagnóstico Molecular (PCR · Gel · Sanger · qPCR · ACMG · Smith-Waterman)'], ['regulation', 'Lab: Operons lac/trp, Reparo PARPi, Epigenética & NMD'], ['clinical', 'Lab: Farmacogenética CPIC, Mini-NGS/VCF & Trincas']].forEach(([id, lbl]) => {
       items.push({ kind: 'Laboratório', title: lbl, sub: 'Abrir na Bancada & Estúdio', act: () => { setMode('workbench'); document.querySelector(`#beta-lab-switcher [data-lab="${id}"]`)?.click(); } });
     });
     items.push({ kind: 'Laboratório', title: 'Construtor Interativo de Heredogramas (NSGC)', sub: 'Editor NSGC em Heredogramas & Bayes', act: async () => { setMode('workbench'); document.querySelector('#beta-lab-switcher [data-lab="pedigree"]')?.click(); await ensureLabMounted('pedigree'); document.querySelector('#pedigree-mode-tabs [data-ped-tab="nsgc"]')?.click(); } });
