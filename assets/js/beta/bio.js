@@ -17,7 +17,8 @@ import {
   translateRna,
   findSixFrameOrfs,
   computeNetCharge,
-  estimatePI
+  estimatePI,
+  computeSantaLuciaTm
 } from '../shared/bioinformatics.js';
 
 export {
@@ -453,7 +454,7 @@ export function scanRestrictionSites(codingDna = '') {
  */
 export function computeAdvancedBioMetrics(analysis) {
   if (!analysis || !analysis.dna) {
-    return { eps280: 0, gc3Percent: 0, primerTm: 0, primerSeq: '' };
+    return { eps280: 0, eps280Ox: 0, eps280Red: 0, nCys: 0, gc3Percent: 0, primerTm: 0, primerSeq: '' };
   }
   const protein = analysis.protein || [];
   let nW = 0;
@@ -464,7 +465,8 @@ export function computeAdvancedBioMetrics(analysis) {
     else if (r.abbr === 'TYR') nY++;
     else if (r.abbr === 'CYS') nC++;
   });
-  const eps280 = nW * 5500 + nY * 1490 + Math.floor(nC / 2) * 125;
+  const eps280Red = nW * 5500 + nY * 1490;
+  const eps280Ox = eps280Red + Math.floor(nC / 2) * 125;
 
   const codons = analysis.codons || [];
   const gc3Count = codons.filter(c => c.codon && (c.codon[2] === 'G' || c.codon[2] === 'C')).length;
@@ -473,14 +475,14 @@ export function computeAdvancedBioMetrics(analysis) {
   const coding = analysis.complementDna || '';
   const primerSeq = coding.slice(0, Math.min(20, coding.length));
   let primerTm = 0;
-  if (primerSeq.length > 0) {
+  if (primerSeq.length >= 4) {
+    primerTm = computeSantaLuciaTm(primerSeq).tm;
+  } else if (primerSeq.length > 0) {
     const gc = (primerSeq.match(/[GC]/g) || []).length;
     const at = primerSeq.length - gc;
-    primerTm = primerSeq.length < 14
-      ? Number((2 * at + 4 * gc).toFixed(1))
-      : Number((64.9 + (41 * (gc - 16.4)) / primerSeq.length).toFixed(1));
+    primerTm = Number((2 * at + 4 * gc).toFixed(1));
   }
-  return { eps280, gc3Percent, primerTm, primerSeq };
+  return { eps280: eps280Ox, eps280Ox, eps280Red, nCys: nC, gc3Percent, primerTm, primerSeq };
 }
 
 /**

@@ -44,6 +44,8 @@ export function initPedagogyHub({
   setMode,
   selectAtlasChapter,
   openLab,
+  openQuizMistakes,
+  openAtlasFlashcards,
   getDocenteItems,
   getCurrentQuizItem,
   downloadBlob,
@@ -280,6 +282,21 @@ export function initPedagogyHub({
     if ($('enem-prev-btn')) $('enem-prev-btn').disabled = mockIdx === 0;
     if ($('enem-next-btn')) $('enem-next-btn').disabled = mockIdx >= mockExam.total - 1;
   };
+
+  const enemTimerSel = $('enem-timer-mode');
+  if (enemTimerSel) {
+    const savedTimer = getPref('proteinSynthesis.enemTimerMode', 'standard');
+    enemTimerSel.value = (savedTimer === 'aee' || savedTimer === 'aee50') ? 'aee' : (savedTimer === 'untimed' ? 'untimed' : 'standard');
+    enemTimerSel.addEventListener('change', () => {
+      setPref('proteinSynthesis.enemTimerMode', enemTimerSel.value || 'standard');
+    });
+    window.addEventListener('beta:settings-changed', (ev) => {
+      if (ev?.detail && 'enemTimerMode' in ev.detail) {
+        const m = ev.detail.enemTimerMode;
+        enemTimerSel.value = (m === 'aee' || m === 'aee50') ? 'aee' : (m === 'untimed' ? 'untimed' : 'standard');
+      }
+    });
+  }
 
   $('enem-start-btn')?.addEventListener('click', () => {
     stopMockTimer();
@@ -543,6 +560,36 @@ export function initPedagogyHub({
         tile.append(s, st);
         kpiHost.appendChild(tile);
       });
+    }
+
+    let actionBar = $('progress-action-bar');
+    if (!actionBar && kpiHost?.parentElement) {
+      actionBar = document.createElement('div');
+      actionBar.id = 'progress-action-bar';
+      actionBar.className = 'progress-action-bar';
+      kpiHost.insertAdjacentElement('afterend', actionBar);
+    }
+    if (actionBar) {
+      actionBar.textContent = '';
+      const revBtn = document.createElement('button');
+      revBtn.type = 'button';
+      revBtn.id = 'progress-review-mistakes-btn';
+      revBtn.className = 'beta-btn-secondary';
+      revBtn.textContent = sum.mistakesPending > 0
+        ? `Revisar Erros no Quiz (${sum.mistakesPending})`
+        : 'Praticar no Quiz';
+      revBtn.addEventListener('click', () => openQuizMistakes?.());
+
+      const srsBtn = document.createElement('button');
+      srsBtn.type = 'button';
+      srsBtn.id = 'progress-practice-srs-btn';
+      srsBtn.className = 'beta-btn-secondary';
+      srsBtn.textContent = sum.srsDue > 0
+        ? `Praticar Flashcards Pendentes (${sum.srsDue})`
+        : 'Praticar Flashcards SRS no Atlas';
+      srsBtn.addEventListener('click', () => openAtlasFlashcards?.());
+
+      actionBar.append(revBtn, srsBtn);
     }
 
     const detail = $('progress-axis-bars');

@@ -146,21 +146,40 @@ export const BNCC_LESSON_PLANS = {
   },
   mendel_epistasia: {
     id: 'mendel_epistasia',
-    title: 'Da 1ª/2ª Lei de Mendel à Epistasia & Ligação Gênica (cM)',
+    title: 'Da 1ª/2ª Lei de Mendel à Epistasia & Sistema ABO',
     bnccCodes: ['EM13CNT202', 'EM13CNT205'],
-    level: 'Ensino Médio (BNCC) & DCN Genética Básica',
+    level: 'Ensino Médio (BNCC — 50 min)',
     durationMin: 50,
     deepLink: { mode: 'workbench', lab: 'mendel', ch: 'mendel' },
     objectives: [
-      'Prever proporções fenotípicas e genotípicas em cruzamentos mono/diíbridos e ABO.',
-      'Explicar desvios de 9:3:3:1 por epistasia (9:3:4 / 12:3:1 / 9:7) e ligação gênica (recombinação < 50%).',
-      'Ordenar 3 loci em mapas cromossômicos via coeficiente de coincidência e LOD Score.'
+      'Prever proporções fenotípicas e genotípicas em cruzamentos mono/diíbridos e sistema sanguíneo ABO.',
+      'Explicar desvios de 9:3:3:1 por epistasia (Labrador 9:3:4 / abóbora 12:3:1 / complementar 9:7).',
+      'Diferenciar segregação independente (50% recomb.) de genes ligados no mesmo cromossomo.'
     ],
     timeline: [
       { min: '0–10 min', stage: 'Revisão Visual', action: 'Projetar Punnett 2×2 e 4×4 usando Modo Projetor e Cortina de Gabarito para predição coletiva.', nav: { mode: 'workbench', lab: 'mendel' } },
-      { min: '10–25 min', stage: 'Exploração Guiada', action: 'Alternar para Epistasia Recessiva (Labrador 9:3:4) e Ligação Cis vs Trans no módulo Mendel.', nav: { mode: 'workbench', lab: 'mendel' } },
-      { min: '25–40 min', stage: 'Mapeamento 3 Pontos', action: 'Alterar contagens de DCO no mapeamento de 3 pontos observando efeito na interferência I = 1 − c.', nav: { mode: 'workbench', lab: 'mendel' } },
+      { min: '10–25 min', stage: 'Sistema ABO & Epistasia', action: 'Testar codominância/alelos múltiplos (ABO) e Epistasia Recessiva (Labrador 9:3:4) no módulo Mendel.', nav: { mode: 'workbench', lab: 'mendel' } },
+      { min: '25–40 min', stage: 'Ligação Gênica Introdutória', action: 'Ajustar a taxa de recombinação (r) de 50% para 20% e observar o quiasma na Prófase I.', nav: { mode: 'workbench', lab: 'mendel', subTab: 'linkage' } },
       { min: '40–50 min', stage: 'Avaliação Rápida', action: 'Exportar caderno anti-cola (Tipo A/B) para tarefa de casa.', nav: { mode: 'evaluation' } }
+    ]
+  },
+  mapeamento_grad: {
+    id: 'mapeamento_grad',
+    title: 'Ligação Gênica, Mapeamento de 3 Pontos, Interferência & LOD Score',
+    bnccCodes: ['DCN-Genética (Mapeamento)', 'EM13CNT205'],
+    level: 'Graduação (DCN Genética — 90 min)',
+    durationMin: 90,
+    deepLink: { mode: 'workbench', lab: 'mendel', ch: 'mendel', subTab: 'linkage' },
+    objectives: [
+      'Comparar fases de acoplamento (Cis) e repulsão (Trans) em cruzamentos-teste de dois pontos.',
+      'Ordenar 3 loci a partir das 8 classes fenotípicas e calcular coeficiente de coincidência (c) e interferência (I = 1 − c).',
+      'Distinguir distância observada (% recomb.) das funções de mapeamento de Haldane e Kosambi e interpretar LOD Score (≥ 3,0).'
+    ],
+    timeline: [
+      { min: '0–20 min', stage: 'Fase Cis/Trans & Funções de Mapa', action: 'Comparar r = 0,20 vs 0,40 em Ligação Gênica, contrastando % recomb., Haldane e Kosambi.', nav: { mode: 'workbench', lab: 'mendel', subTab: 'linkage' } },
+      { min: '20–45 min', stage: 'Mapeamento de 3 Pontos (8 Classes)', action: 'Identificar classes parentais, SCO1, SCO2 e DCO para determinar o gene central e calcular I = 1 − c.', nav: { mode: 'workbench', lab: 'mendel', subTab: 'linkage' } },
+      { min: '45–70 min', stage: 'LOD Score & Desequilíbrio de Ligação', action: 'Avaliar evidência estatística de ligação (Z = log₁₀) e explorar D′/r² em genética populacional.', nav: { mode: 'workbench', lab: 'popgen' } },
+      { min: '70–90 min', stage: 'Síntese & Lista Avaliativa', action: 'Resolver questões de nível difícil de Ligação no Quiz e gerar Lista A4 para a turma.', nav: { mode: 'evaluation' } }
     ]
   },
   popgen_evolucao: {
@@ -186,8 +205,8 @@ export const BNCC_LESSON_PLANS = {
     id: 'genomica_clinica',
     title: 'Diagnóstico Molecular Moderno: PCR-RFLP, ACMG/AMP & Mini-NGS VCF',
     bnccCodes: ['DCN-Biomed/Med (Genômica Clínica)', 'EM13CNT301', 'EM13CNT303'],
-    level: 'Graduação / Pós-Graduação (DCN Saúde & Biologia)',
-    durationMin: 50,
+    level: 'Graduação / Pós-Graduação (DCN Saúde & Biologia — 90 min)',
+    durationMin: 90,
     deepLink: { mode: 'workbench', lab: 'clinical', ch: 'clinical', subTab: 'ngs' },
     objectives: [
       'Interpretar corrida de gel RFLP (DdeI HbA vs HbS) e termodinâmica SantaLucia Tm.',
@@ -195,10 +214,10 @@ export const BNCC_LESSON_PLANS = {
       'Aplicar critérios ACMG 2015 e diretrizes CPIC de Farmacogenética na conduta clínica.'
     ],
     timeline: [
-      { min: '0–12 min', stage: 'Bancada Diagnóstica', action: 'Simular PCR-RFLP diagnóstico de HBB (294 pb) e conferir bandas DdeI no gel virtual.', nav: { mode: 'workbench', lab: 'research', subTab: 'pcr' } },
-      { min: '12–28 min', stage: 'Interpretação NGS/VCF', action: 'Abrir Genômica Clínica → Mini-NGS & VCF e analisar DP, VAF e pileup Fwd/Rev de TP53 e KRAS.', nav: { mode: 'workbench', lab: 'clinical', subTab: 'ngs' } },
-      { min: '28–42 min', stage: 'Laudo & CPIC', action: 'Combinar evidências ACMG (PS3/PM1/PP3) e ajustar prescrição de Codeína em CYP2D6 UM.', nav: { mode: 'workbench', lab: 'research', subTab: 'acmg' } },
-      { min: '42–50 min', stage: 'Estudo de Caso', action: 'Concluir o Caso Clínico Multi-Etapa da Síndrome de Lynch / CYP2D6.', nav: { mode: 'evaluation' } }
+      { min: '0–20 min', stage: 'Bancada Diagnóstica', action: 'Simular PCR-RFLP diagnóstico de HBB (294 pb) e conferir bandas DdeI no gel virtual.', nav: { mode: 'workbench', lab: 'research', subTab: 'pcr' } },
+      { min: '20–45 min', stage: 'Interpretação NGS/VCF', action: 'Abrir Genômica Clínica → Mini-NGS & VCF e analisar DP, VAF e pileup Fwd/Rev de TP53 e KRAS.', nav: { mode: 'workbench', lab: 'clinical', subTab: 'ngs' } },
+      { min: '45–70 min', stage: 'Laudo & CPIC', action: 'Combinar evidências ACMG (PS3/PM1/PP3) e ajustar prescrição de Codeína em CYP2D6 UM.', nav: { mode: 'workbench', lab: 'research', subTab: 'acmg' } },
+      { min: '70–90 min', stage: 'Estudo de Caso', action: 'Concluir o Caso Clínico Multi-Etapa da Síndrome de Lynch / CYP2D6.', nav: { mode: 'evaluation' } }
     ]
   }
 };
@@ -213,7 +232,7 @@ export function formatLessonPlanMarkdown(planId = 'dogma_hbs') {
     '## Objetivos de Aprendizagem',
     ...p.objectives.map(o => `- ${o}`),
     '',
-    '## Cronograma Executável (50 minutos)',
+    `## Cronograma Executável (${p.durationMin} minutos)`,
     ...p.timeline.map(t => `- **${t.min} · ${t.stage}:** ${t.action}`),
     ''
   ].join('\n');

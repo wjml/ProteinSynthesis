@@ -1,0 +1,388 @@
+/**
+ * assets/js/beta/settings_modal.js
+ * Menu de Configurações Unificado da Beta 2.0 (lazy template, sincronização bidirecional ao vivo,
+ * persistência offline via store.js e backup/restauração JSON local).
+ */
+
+import { getPref, setPref, listRecords, addRecord, loadMastery, saveMastery, loadFlashcardsSrs, saveFlashcardsSrs } from './store.js';
+import { hydrateIcons } from './icons.js';
+import { getTtsRate, setTtsRate } from './a11y_tts.js';
+
+export const SETTINGS_DEFAULTS = {
+  theme: 'light',            // 'light' | 'dark'
+  cbSafe: false,             // Paleta Okabe-Ito
+  reduceMotion: 'system',    // 'system' | 'reduce'
+  ttsRate: 1.0,              // 0.85 | 1.0 | 1.25
+  layer: 'intermediate',     // 'basic' | 'intermediate' | 'advanced'
+  inspectorMode: 'auto',     // 'auto' | 'always_open'
+  codingMode: false,         // false = Molde 3'→5' | true = Codificante 5'→3' NCBI
+  geneticCode: 'standard',   // 'standard' | 'mito_vert'
+  animSpeedMult: 1,          // 0.5 | 1 | 1.5 | 2
+  studioDefaultOrg: 'auto',  // 'auto' | 'euk' | 'prok'
+  autoCheckpoint: false,     // Pausar automaticamente em Checkpoints
+  poeMode: 'on',             // 'on' | 'off'
+  enemTimerMode: 'standard'  // 'standard' | 'aee' | 'untimed'
+};
+
+export function getAppSettings() {
+  const rateNum = Number(getPref('proteinSynthesis.ttsRate', String(SETTINGS_DEFAULTS.ttsRate)));
+  const multNum = Number(getPref('proteinSynthesis.animSpeedMult', String(SETTINGS_DEFAULTS.animSpeedMult)));
+  return {
+    theme: getPref('proteinSynthesis.theme', SETTINGS_DEFAULTS.theme) === 'dark' ? 'dark' : 'light',
+    cbSafe: getPref('proteinSynthesis.cbSafe', '0') === '1',
+    reduceMotion: getPref('proteinSynthesis.reduceMotion', SETTINGS_DEFAULTS.reduceMotion) === 'reduce' ? 'reduce' : 'system',
+    ttsRate: Number.isFinite(rateNum) && rateNum >= 0.7 && rateNum <= 1.5 ? rateNum : 1.0,
+    layer: getPref('proteinSynthesis.betaLayer', SETTINGS_DEFAULTS.layer) || 'intermediate',
+    inspectorMode: getPref('proteinSynthesis.inspectorMode', SETTINGS_DEFAULTS.inspectorMode) === 'always_open' ? 'always_open' : 'auto',
+    codingMode: getPref('proteinSynthesis.defaultCodingMode', '0') === '1',
+    geneticCode: getPref('proteinSynthesis.defaultGeneticCode', SETTINGS_DEFAULTS.geneticCode) === 'mito_vert' ? 'mito_vert' : 'standard',
+    animSpeedMult: [0.5, 1, 1.5, 2].includes(multNum) ? multNum : 1,
+    studioDefaultOrg: ['auto', 'euk', 'prok'].includes(getPref('proteinSynthesis.studioDefaultOrg', 'auto'))
+      ? getPref('proteinSynthesis.studioDefaultOrg', 'auto')
+      : 'auto',
+    autoCheckpoint: getPref('proteinSynthesis.autoCheckpoint', '0') === '1',
+    poeMode: getPref('proteinSynthesis.poeMode', 'on') === 'off' ? 'off' : 'on',
+    enemTimerMode: (() => {
+      const raw = getPref('proteinSynthesis.enemTimerMode', 'standard');
+      if (raw === 'aee' || raw === 'aee50') return 'aee';
+      return raw === 'untimed' ? 'untimed' : 'standard';
+    })()
+  };
+}
+
+export function isReducedMotionPreferred() {
+  if (typeof document !== 'undefined' && document.body?.classList.contains('reduce-motion')) return true;
+  if (getPref('proteinSynthesis.reduceMotion', 'system') === 'reduce') return true;
+  return Boolean(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+}
+
+export function applyAnimSpeedToSelects(mult = 1) {
+  const m = Number(mult) || 1;
+  // Mapeia multiplicador (0.5x/1x/1.5x/2x) para opções existentes dos estúdios (lenta / normal / rápida)
+  const riboTxVal = m <= 0.75 ? '1500' : (m >= 1.4 ? '520' : '950');
+  const replVal = m <= 0.75 ? '1100' : (m >= 1.4 ? '320' : '650');
+  ['ribo-speed', 'tx-speed'].forEach((id) => {
+    const sel = document.getElementById(id);
+    if (sel) sel.value = riboTxVal;
+  });
+  const replSel = document.getElementById('repl-speed');
+  if (replSel) replSel.value = replVal;
+}
+
+export function emitSettingsChanged(detail = {}) {
+  try {
+    window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail }));
+  } catch { /* ignore */ }
+}
+
+async function buildBackupPayload() {
+  const prefs = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('proteinSynthesis.')) {
+        prefs[k] = localStorage.getItem(k);
+      }
+    }
+  } catch { /* ignore */ }
+  const [snapshots, notebook, mastery, srs] = await Promise.all([
+    listRecords('snapshots'),
+    listRecords('notebook'),
+    loadMastery(),
+    loadFlashcardsSrs()
+  ]);
+  return {
+    app: 'ProteinSynthesis Beta 2.0',
+    schemaVersion: 2,
+    exportedAt: new Date().toISOString(),
+    prefs,
+    snapshots: snapshots || [],
+    notebook: notebook || [],
+    mastery: mastery || null,
+    srs: srs || {}
+  };
+}
+
+async function restoreBackupPayload(payload) {
+  if (!payload || typeof payload !== 'object') throw new Error('Arquivo JSON inválido.');
+  if (payload.prefs && typeof payload.prefs === 'object') {
+    Object.entries(payload.prefs).forEach(([k, v]) => {
+      if (k.startsWith('proteinSynthesis.') && typeof v === 'string') {
+        setPref(k, v);
+      }
+    });
+  }
+  if (payload.mastery && typeof payload.mastery === 'object') {
+    await saveMastery(payload.mastery);
+  }
+  if (payload.srs && typeof payload.srs === 'object') {
+    await saveFlashcardsSrs(payload.srs);
+  }
+  if (Array.isArray(payload.snapshots)) {
+    for (const s of payload.snapshots.slice(0, 30)) {
+      if (s && s.dna) await addRecord('snapshots', { label: s.label || 'Restaurado', dna: s.dna });
+    }
+  }
+  if (Array.isArray(payload.notebook)) {
+    for (const n of payload.notebook.slice(0, 50)) {
+      if (n && n.text) await addRecord('notebook', { chapter: n.chapter || 'dogma', text: n.text });
+    }
+  }
+}
+
+export function initSettingsModal({
+  hydrateLazyHost,
+  applyTheme,
+  applyColorblindMode,
+  applyReduceMotion,
+  applyProjectorMode,
+  applyAnswerCurtain,
+  setLayer,
+  reactivateBasicTour,
+  applyInspectorMode,
+  applyCodingMode,
+  applyGeneticCode,
+  downloadBlob,
+  showToast,
+  onClearProgress
+} = {}) {
+  const dialog = document.getElementById('settings-dialog');
+  const openBtn = document.getElementById('beta-settings-btn');
+  if (!dialog) return null;
+
+  let mounted = false;
+  let clearConfirmArmed = false;
+  let clearConfirmTimer = 0;
+
+  const $ = (id) => document.getElementById(id);
+
+  const syncFormFromLiveState = () => {
+    if (!mounted) return;
+    const cfg = getAppSettings();
+    const isDark = document.body.classList.contains('dark-theme');
+    const isCb = document.body.classList.contains('cb-safe');
+    const isProj = document.body.classList.contains('projector-mode');
+    const isCurt = document.body.classList.contains('projector-curtain');
+    const curLayer = document.body.getAttribute('data-layer') || cfg.layer;
+    const codingEl = $('wb-coding-mode');
+    const codeSel = $('wb-genetic-code');
+    const cpEl = $('repl-checkpoint-toggle');
+    const enemSel = $('enem-timer-mode');
+
+    if ($('cfg-theme')) $('cfg-theme').value = isDark ? 'dark' : 'light';
+    if ($('cfg-cb-safe')) $('cfg-cb-safe').value = isCb ? 'okabe-ito' : 'default';
+    if ($('cfg-reduce-motion')) $('cfg-reduce-motion').value = cfg.reduceMotion;
+    if ($('cfg-projector')) $('cfg-projector').checked = isProj;
+    if ($('cfg-curtain')) $('cfg-curtain').checked = isCurt;
+    if ($('cfg-tts-rate')) $('cfg-tts-rate').value = String(getTtsRate());
+
+    if ($('cfg-layer')) $('cfg-layer').value = curLayer;
+    if ($('cfg-inspector-mode')) $('cfg-inspector-mode').value = cfg.inspectorMode;
+    if ($('cfg-coding-mode')) $('cfg-coding-mode').value = (codingEl ? codingEl.checked : cfg.codingMode) ? 'coding' : 'template';
+    if ($('cfg-genetic-code')) $('cfg-genetic-code').value = codeSel ? codeSel.value : cfg.geneticCode;
+
+    if ($('cfg-anim-speed')) $('cfg-anim-speed').value = String(cfg.animSpeedMult);
+    if ($('cfg-studio-org')) $('cfg-studio-org').value = cfg.studioDefaultOrg;
+    if ($('cfg-auto-checkpoint')) $('cfg-auto-checkpoint').checked = cpEl ? cpEl.checked : cfg.autoCheckpoint;
+    if ($('cfg-poe-mode')) $('cfg-poe-mode').value = cfg.poeMode;
+    if ($('cfg-enem-timer')) $('cfg-enem-timer').value = enemSel ? enemSel.value : cfg.enemTimerMode;
+  };
+
+  const resetClearArm = () => {
+    clearConfirmArmed = false;
+    if (clearConfirmTimer) {
+      clearTimeout(clearConfirmTimer);
+      clearConfirmTimer = 0;
+    }
+    const btn = $('cfg-clear-data-btn');
+    if (btn) {
+      btn.textContent = 'Limpar progresso e notas locais';
+      btn.classList.remove('is-armed');
+    }
+  };
+
+  const mountModal = () => {
+    if (mounted) return;
+    hydrateLazyHost?.(dialog);
+    hydrateIcons(dialog);
+    mounted = true;
+
+    $('settings-close-btn')?.addEventListener('click', () => dialog.close());
+    $('settings-done-btn')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', resetClearArm);
+
+    // 1. Aparência & Acessibilidade
+    $('cfg-theme')?.addEventListener('change', (e) => {
+      applyTheme?.(e.target.value === 'dark');
+    });
+    $('cfg-cb-safe')?.addEventListener('change', (e) => {
+      applyColorblindMode?.(e.target.value === 'okabe-ito');
+    });
+    $('cfg-reduce-motion')?.addEventListener('change', (e) => {
+      applyReduceMotion?.(e.target.value === 'reduce');
+    });
+    $('cfg-projector')?.addEventListener('change', (e) => {
+      applyProjectorMode?.(Boolean(e.target.checked));
+    });
+    $('cfg-curtain')?.addEventListener('change', (e) => {
+      applyAnswerCurtain?.(Boolean(e.target.checked));
+    });
+    $('cfg-tts-rate')?.addEventListener('change', (e) => {
+      const r = setTtsRate(Number(e.target.value));
+      showToast?.(`Velocidade da leitura em voz alta: ${r}×.`, 'fa-volume-up');
+      emitSettingsChanged({ ttsRate: r });
+    });
+
+    // 2. Nível Científico & Interface
+    $('cfg-layer')?.addEventListener('change', (e) => {
+      setLayer?.(e.target.value);
+    });
+    $('cfg-reactivate-tour-btn')?.addEventListener('click', () => {
+      reactivateBasicTour?.();
+      showToast?.('Tour Guiado da Camada Básica reativado.', 'fa-check');
+    });
+    $('cfg-inspector-mode')?.addEventListener('change', (e) => {
+      applyInspectorMode?.(e.target.value);
+    });
+    $('cfg-coding-mode')?.addEventListener('change', (e) => {
+      const isCoding = e.target.value === 'coding';
+      setPref('proteinSynthesis.defaultCodingMode', isCoding ? '1' : '0');
+      applyCodingMode?.(isCoding);
+    });
+    $('cfg-genetic-code')?.addEventListener('change', (e) => {
+      const code = e.target.value === 'mito_vert' ? 'mito_vert' : 'standard';
+      setPref('proteinSynthesis.defaultGeneticCode', code);
+      applyGeneticCode?.(code);
+    });
+
+    // 3. Simuladores, Jogos & Avaliação
+    $('cfg-anim-speed')?.addEventListener('change', (e) => {
+      const mult = Number(e.target.value) || 1;
+      setPref('proteinSynthesis.animSpeedMult', String(mult));
+      applyAnimSpeedToSelects(mult);
+      emitSettingsChanged({ animSpeedMult: mult });
+    });
+    $('cfg-studio-org')?.addEventListener('change', (e) => {
+      const org = e.target.value || 'auto';
+      setPref('proteinSynthesis.studioDefaultOrg', org);
+      emitSettingsChanged({ studioDefaultOrg: org });
+    });
+    $('cfg-auto-checkpoint')?.addEventListener('change', (e) => {
+      const on = Boolean(e.target.checked);
+      setPref('proteinSynthesis.autoCheckpoint', on ? '1' : '0');
+      const replCp = $('repl-checkpoint-toggle');
+      if (replCp) replCp.checked = on;
+      emitSettingsChanged({ autoCheckpoint: on });
+    });
+    $('cfg-poe-mode')?.addEventListener('change', (e) => {
+      const mode = e.target.value === 'off' ? 'off' : 'on';
+      setPref('proteinSynthesis.poeMode', mode);
+      emitSettingsChanged({ poeMode: mode });
+    });
+    $('cfg-enem-timer')?.addEventListener('change', (e) => {
+      const mode = e.target.value || 'standard';
+      setPref('proteinSynthesis.enemTimerMode', mode);
+      const enemSel = $('enem-timer-mode');
+      if (enemSel) {
+        enemSel.value = mode;
+        enemSel.dispatchEvent(new Event('change'));
+      }
+      emitSettingsChanged({ enemTimerMode: mode });
+    });
+
+    // 4. Dados Locais (Offline)
+    $('cfg-reset-prefs-btn')?.addEventListener('click', () => {
+      applyTheme?.(false);
+      applyColorblindMode?.(false);
+      applyReduceMotion?.(false);
+      applyProjectorMode?.(false);
+      applyAnswerCurtain?.(false);
+      setTtsRate(1.0);
+      setLayer?.('intermediate');
+      applyInspectorMode?.('auto');
+      setPref('proteinSynthesis.defaultCodingMode', '0');
+      applyCodingMode?.(false);
+      setPref('proteinSynthesis.defaultGeneticCode', 'standard');
+      applyGeneticCode?.('standard');
+      setPref('proteinSynthesis.animSpeedMult', '1');
+      applyAnimSpeedToSelects(1);
+      setPref('proteinSynthesis.studioDefaultOrg', 'auto');
+      setPref('proteinSynthesis.autoCheckpoint', '0');
+      const replCp = $('repl-checkpoint-toggle');
+      if (replCp) replCp.checked = false;
+      setPref('proteinSynthesis.poeMode', 'on');
+      setPref('proteinSynthesis.enemTimerMode', 'standard');
+      const enemSel = $('enem-timer-mode');
+      if (enemSel) enemSel.value = 'standard';
+      emitSettingsChanged({ reset: true, poeMode: 'on' });
+      syncFormFromLiveState();
+      showToast?.('Preferências restauradas para o padrão.', 'fa-undo');
+    });
+
+    $('cfg-export-backup-btn')?.addEventListener('click', async () => {
+      const data = await buildBackupPayload();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+      downloadBlob?.(blob, `proteinsynthesis-backup-${new Date().toISOString().slice(0, 10)}.json`);
+      showToast?.('Backup local (.json) exportado com sucesso.', 'fa-download');
+    });
+
+    const importFileInput = $('cfg-import-file');
+    $('cfg-import-backup-btn')?.addEventListener('click', () => importFileInput?.click());
+    importFileInput?.addEventListener('change', async () => {
+      const file = importFileInput.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        await restoreBackupPayload(parsed);
+        const restored = getAppSettings();
+        applyTheme?.(restored.theme === 'dark');
+        applyColorblindMode?.(restored.cbSafe);
+        applyReduceMotion?.(restored.reduceMotion === 'reduce');
+        setTtsRate(restored.ttsRate);
+        setLayer?.(restored.layer);
+        applyInspectorMode?.(restored.inspectorMode);
+        applyCodingMode?.(restored.codingMode);
+        applyGeneticCode?.(restored.geneticCode);
+        applyAnimSpeedToSelects(restored.animSpeedMult);
+        emitSettingsChanged({ restored: true, poeMode: restored.poeMode });
+        syncFormFromLiveState();
+        showToast?.('Backup local restaurado com sucesso!', 'fa-check');
+      } catch (err) {
+        showToast?.(`Falha ao importar backup: ${err?.message || 'JSON inválido'}.`, 'fa-exclamation-triangle');
+      } finally {
+        importFileInput.value = '';
+      }
+    });
+
+    $('cfg-clear-data-btn')?.addEventListener('click', async () => {
+      const btn = $('cfg-clear-data-btn');
+      if (!clearConfirmArmed) {
+        clearConfirmArmed = true;
+        if (btn) {
+          btn.textContent = 'Clique novamente para confirmar limpeza';
+          btn.classList.add('is-armed');
+        }
+        clearConfirmTimer = setTimeout(resetClearArm, 5000);
+        return;
+      }
+      resetClearArm();
+      await onClearProgress?.();
+      syncFormFromLiveState();
+      showToast?.('Progresso, flashcards e notas locais limpos.', 'fa-check');
+    });
+  };
+
+  const openModal = () => {
+    mountModal();
+    syncFormFromLiveState();
+    if (!dialog.open) dialog.showModal();
+  };
+
+  openBtn?.addEventListener('click', openModal);
+
+  return {
+    openModal,
+    syncFormFromLiveState
+  };
+}

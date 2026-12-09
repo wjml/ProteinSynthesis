@@ -4,14 +4,15 @@
  */
 
 import { analyzeDna, fetchDiseases, generateRandomCodingDna, alignNeedlemanWunsch, formatHgvsVariant, convertCodingToTemplate, reverseComplementDna, scanRestrictionSites, computeAdvancedBioMetrics, computeCodonUsageRscu, FALLBACK_DISEASES, GENETIC_CODES } from './bio.js';
-import { addRecord, listRecords, deleteRecord, getPref, setPref, getJsonPrefArray } from './store.js';
+import { addRecord, listRecords, deleteRecord, getPref, setPref, getJsonPrefArray, saveMastery, saveFlashcardsSrs } from './store.js';
 import { findPamTargets, simulateCrisprRepair, checkHdrPamPreservation, computePunnett, computeDihybrid, computeEpistasis, computeAbo, computeLinkage, computeThreePointCross, computeHardyWeinberg, computeBreedingResponse, computeDeterministicTrajectory, simulateDriftAndSelection } from './labs.js';
 import { PEDIGREE_PATTERNS, computeBayesianCarrierRisk, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction } from './labs_extra.js';
 import { renderCompositionChart, openAaDialog, initRibosomeController, initReplicationController } from './visuals_mol.js';
 import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META, ATLAS_GLOSSARY } from './atlas_extras.js';
 import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap, renderPhenotypeBars, renderDriftSvg, renderCrossingOverSvg } from './visuals_labs.js';
 import { initLocalIcons, hydrateIcons, hydrateIconEl } from './icons.js';
-import { bindTtsButton, cancelAllTts, bindAccessibleTablist } from './a11y_tts.js';
+import { bindTtsButton, cancelAllTts, bindAccessibleTablist, setTtsRate } from './a11y_tts.js';
+import { getAppSettings, applyAnimSpeedToSelects, emitSettingsChanged, initSettingsModal } from './settings_modal.js';
 
 const LAYER_GUIDES = {
   basic: 'Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
@@ -26,7 +27,7 @@ const LAB_CONTEXT_GUIDES = {
   popgen: { title: 'Genética de Populações', body: 'Observe equilíbrio de Hardy-Weinberg, deriva genética (Nₑ), seleção natural e resposta à seleção (Bulmer).' },
   pedigree: { title: 'Heredogramas & Bayes', body: 'Analise padrões de herança clássicos, calcule risco bayesiano e desenhe árvores clínicas no padrão NSGC.' },
   karyotype: { title: 'Citogenética (Denver)', body: 'Explore grupos cromossômicos A–G, cariótipos ISCN e eventos de não-disjunção na Meiose I e II.' },
-  research: { title: 'Diagnóstico Molecular', body: 'Execute PCR, eletroforese, eletroferograma Sanger (Phred Q), qPCR, ACMG/ClinVar e alinhamento Smith-Waterman.' },
+  research: { title: 'Diagnóstico Molecular', body: 'Execute PCR, eletroforese, eletroferograma Sanger (Phred Q), qPCR, ACMG/ClinVar e alinhamento Needleman-Wunsch / Smith-Waterman (BLOSUM62).' },
   regulation: { title: 'Regulação, Epigenética & NMD', body: 'Controle circuitos lac/trp, letalidade sintética BRCA/PARPi, remodelamento cromatínico e regra NMD de 55 nt.' },
   clinical: { title: 'Genômica Clínica & NGS', body: 'Inspecione variantes VCF 4.2, dosagem farmacogenética CPIC e doenças por expansão dinâmica de trincas.' }
 };
@@ -177,6 +178,12 @@ function setLayer(layer) {
   if (layer === 'basic') {
     const mCard = $('wb-missions-card');
     if (mCard) mCard.open = true;
+  }
+  const labsMore = $('wb-labs-more');
+  if (labsMore) {
+    const activeLab = $('view-workbench')?.dataset.activeLab || 'molecular';
+    const isBasicLab = activeLab === 'molecular' || activeLab === 'dogma' || activeLab === 'mendel';
+    labsMore.open = layer !== 'basic' || !isBasicLab;
   }
   syncBasicTourCard(layer);
   syncInspectorContextCb?.();
@@ -368,6 +375,13 @@ function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMeta = nul
     const bBot = compDna[i] || '';
     const isDiff = Boolean(compareSeq && compareSeq[i] && compareSeq[i] !== bTop);
 
+    const tick = document.createElement('span');
+    tick.className = `bp-ruler-tick mono${isDiff ? ' is-diff' : ''}`;
+    tick.setAttribute('aria-hidden', 'true');
+    const pos1 = absIdx + 1;
+    tick.textContent = (pos1 === 1 || pos1 % 5 === 0 || isDiff) ? String(pos1) : '';
+    col.appendChild(tick);
+
     const topEl = makeBaseShape(bTop, 'nt-top', isDiff);
     topEl.classList.add('nt-editable');
     topEl.dataset.ntIdx = String(absIdx);
@@ -493,6 +507,38 @@ function renderHydropathyChart(profile, wildProfile = null, options = {}) {
   zeroLine.setAttribute('stroke-opacity', '0.25');
   zeroLine.setAttribute('stroke-dasharray', '4 4');
   svg.appendChild(zeroLine);
+
+  // Eixo Y graduado (+4.5, 0.0, -4.5) com linhas de grade sutis
+  [
+    { kd: 4.5, label: '+4.5', dy: 9 },
+    { kd: 0, label: '0.0', dy: -3 },
+    { kd: -4.5, label: '-4.5', dy: -3 }
+  ].forEach(({ kd, label, dy }) => {
+    const y = kdToY(kd);
+    if (kd !== 0) {
+      const gl = document.createElementNS(svgNS, 'line');
+      gl.setAttribute('x1', 0);
+      gl.setAttribute('x2', totalW);
+      gl.setAttribute('y1', y.toFixed(1));
+      gl.setAttribute('y2', y.toFixed(1));
+      gl.setAttribute('stroke', 'currentColor');
+      gl.setAttribute('stroke-opacity', '0.12');
+      gl.setAttribute('stroke-dasharray', '2 4');
+      svg.appendChild(gl);
+    }
+    const yLbl = document.createElementNS(svgNS, 'text');
+    yLbl.setAttribute('x', '3');
+    yLbl.setAttribute('y', (y + dy).toFixed(1));
+    yLbl.setAttribute('font-size', '7.6');
+    yLbl.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    yLbl.setAttribute('fill', 'currentColor');
+    yLbl.setAttribute('fill-opacity', '0.68');
+    yLbl.setAttribute('stroke', 'var(--bg)');
+    yLbl.setAttribute('stroke-width', '3');
+    yLbl.setAttribute('paint-order', 'stroke');
+    yLbl.textContent = label;
+    svg.appendChild(yLbl);
+  });
 
   // Limiar clássico de hélice transmembrana (+1.6) quando janela deslizante (9 ou 19 aa) está ativa
   if (winSize >= 9) {
@@ -992,7 +1038,11 @@ async function refreshWorkbench() {
   $('ins-gravy').textContent = String(cur.biochemistry.gravy);
   $('wb-gravy-badge').textContent = `GRAVY: ${cur.biochemistry.gravy}`;
   const advBio = computeAdvancedBioMetrics(cur);
-  if ($('ins-eps280')) $('ins-eps280').textContent = String(advBio.eps280);
+  if ($('ins-eps280')) {
+    $('ins-eps280').textContent = advBio.nCys >= 2
+      ? `${advBio.eps280Ox} (ox) / ${advBio.eps280Red} (red)`
+      : String(advBio.eps280Red);
+  }
   if ($('ins-gc3')) $('ins-gc3').textContent = `${advBio.gc3Percent}%`;
   if ($('ins-tm')) $('ins-tm').textContent = advBio.primerTm ? `${advBio.primerTm} °C` : '—';
   const restBox = $('ins-restriction-box');
@@ -1195,7 +1245,30 @@ function exportMarkdownReport() {
 
 async function init() {
   initLocalIcons();
+  let researchStudioApi = null;
+  const initialCfg = getAppSettings();
   applyTheme(getPref('proteinSynthesis.theme', 'light') === 'dark');
+  const applyColorblindMode = (enabled) => {
+    document.body.classList.toggle('cb-safe', Boolean(enabled));
+    const btn = $('beta-cb-toggle');
+    if (btn) btn.setAttribute('aria-pressed', String(Boolean(enabled)));
+    setPref('proteinSynthesis.cbSafe', enabled ? '1' : '0');
+    researchStudioApi?.refreshPcrAndSanger?.();
+    emitSettingsChanged({ cbSafe: Boolean(enabled) });
+  };
+  const applyReduceMotion = (enabled) => {
+    document.body.classList.toggle('reduce-motion', Boolean(enabled));
+    setPref('proteinSynthesis.reduceMotion', enabled ? 'reduce' : 'system');
+    emitSettingsChanged({ reduceMotion: enabled ? 'reduce' : 'system' });
+  };
+  applyColorblindMode(initialCfg.cbSafe);
+  applyReduceMotion(initialCfg.reduceMotion === 'reduce');
+  setTtsRate(initialCfg.ttsRate);
+  if ($('wb-coding-mode') && initialCfg.codingMode) $('wb-coding-mode').checked = true;
+  if ($('wb-genetic-code') && initialCfg.geneticCode) $('wb-genetic-code').value = initialCfg.geneticCode;
+  applyAnimSpeedToSelects(initialCfg.animSpeedMult);
+  if ($('repl-checkpoint-toggle') && initialCfg.autoCheckpoint) $('repl-checkpoint-toggle').checked = true;
+
   applyProjectorMode(getPref('proteinSynthesis.projectorMode', '0') === '1');
   syncMissionsUI();
   setLayer(getPref('proteinSynthesis.betaLayer', 'intermediate'));
@@ -1210,6 +1283,9 @@ async function init() {
   $('beta-theme-toggle').addEventListener('click', () => {
     applyTheme(!document.body.classList.contains('dark-theme'));
   });
+  $('beta-cb-toggle')?.addEventListener('click', () => {
+    applyColorblindMode(!document.body.classList.contains('cb-safe'));
+  });
   $('beta-projector-btn')?.addEventListener('click', () => {
     applyProjectorMode(!document.body.classList.contains('projector-mode'));
   });
@@ -1217,6 +1293,10 @@ async function init() {
     applyAnswerCurtain(!document.body.classList.contains('projector-curtain'));
   });
   $('beta-to-classic').addEventListener('click', () => setPref('proteinSynthesis.uiMode', 'classic'));
+
+  $('wb-tour-load-hbs-btn')?.addEventListener('click', () => {
+    document.querySelector('#wb-ref-list .ref-item')?.click();
+  });
 
   $('wb-tour-dismiss-btn')?.addEventListener('click', () => {
     setPref('proteinSynthesis.basicTourDismissed', '1');
@@ -1247,25 +1327,39 @@ async function init() {
 
   state.diseases = await fetchDiseases();
   const refList = $('wb-ref-list');
+  const mobileRefSel = $('wb-mobile-ref-select');
+  const selectReferenceDisease = (d, activeBtn = null) => {
+    if (!d) return;
+    pushUndoSnapshot($('wb-dna-input').value);
+    refList.querySelectorAll('.ref-item').forEach(el => el.classList.toggle('active', el === activeBtn || el.dataset.refId === d.id));
+    if (mobileRefSel) mobileRefSel.value = d.id;
+    state.activeRef = d;
+    state.customTitle = '';
+    state.selectedOrfFrame = null;
+    state.wildDna = d.wildDna;
+    $('wb-dna-input').value = d.mutDna;
+    lastObservedDna = d.mutDna;
+    if ($('wb-compare-wt')) $('wb-compare-wt').checked = true;
+    refreshWorkbench();
+  };
   state.diseases.forEach((d) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ref-item';
+    btn.dataset.refId = d.id || '';
     btn.textContent = `${d.gene} · ${d.title}`;
-    btn.addEventListener('click', () => {
-      pushUndoSnapshot($('wb-dna-input').value);
-      refList.querySelectorAll('.ref-item').forEach(el => el.classList.remove('active'));
-      btn.classList.add('active');
-      state.activeRef = d;
-      state.customTitle = '';
-      state.selectedOrfFrame = null;
-      state.wildDna = d.wildDna;
-      $('wb-dna-input').value = d.mutDna;
-      lastObservedDna = d.mutDna;
-      if ($('wb-compare-wt')) $('wb-compare-wt').checked = true;
-      refreshWorkbench();
-    });
+    btn.addEventListener('click', () => selectReferenceDisease(d, btn));
     refList.appendChild(btn);
+    if (mobileRefSel) {
+      const opt = document.createElement('option');
+      opt.value = d.id || '';
+      opt.textContent = `${d.gene} · ${d.title}`;
+      mobileRefSel.appendChild(opt);
+    }
+  });
+  mobileRefSel?.addEventListener('change', (e) => {
+    const found = state.diseases.find(d => d.id === e.target.value);
+    if (found) selectReferenceDisease(found);
   });
 
   // Renomear título da sequência com duplo clique
@@ -1525,8 +1619,10 @@ async function init() {
   $('wb-ribosome-btn')?.addEventListener('click', (e) => { if (e.isTrusted) state.ribosomeOverride = null; }, true);
 
   // Recolher/Expandir Inspector da Camada Atual (3ª coluna da Bancada)
+  const WIDE_INSPECTOR_LABS = new Set(['research', 'clinical', 'karyotype', 'popgen', 'pedigree', 'regulation']);
   const wbGridEl = document.querySelector('#view-workbench .workbench-grid');
-  const applyInspectorCollapsed = (collapsed) => {
+  let inspectorMode = getPref('proteinSynthesis.inspectorMode', 'auto') === 'always_open' ? 'always_open' : 'auto';
+  const applyInspectorCollapsed = (collapsed, persist = false) => {
     if (wbGridEl) wbGridEl.classList.toggle('is-inspector-collapsed', collapsed);
     const toggleBtn = $('wb-inspector-toggle');
     const expandBtn = $('wb-inspector-expand-btn');
@@ -1535,18 +1631,35 @@ async function init() {
       toggleBtn.title = collapsed ? 'Exibir barra lateral direita' : 'Recolher barra lateral direita';
     }
     if (expandBtn) expandBtn.setAttribute('aria-expanded', String(!collapsed));
-    setPref('proteinSynthesis.inspectorCollapsed', collapsed ? '1' : '0');
+    if (persist) setPref('proteinSynthesis.inspectorCollapsed', collapsed ? '1' : '0');
   };
-  applyInspectorCollapsed(getPref('proteinSynthesis.inspectorCollapsed', '0') === '1');
+  const applyInspectorForLab = (labId = $('view-workbench')?.dataset.activeLab || 'molecular') => {
+    if (inspectorMode === 'always_open') {
+      applyInspectorCollapsed(false, false);
+      return;
+    }
+    if (WIDE_INSPECTOR_LABS.has(labId)) {
+      applyInspectorCollapsed(true, false);
+    } else {
+      applyInspectorCollapsed(getPref('proteinSynthesis.inspectorCollapsed', '0') === '1', false);
+    }
+  };
+  applyInspectorForLab('molecular');
   $('wb-inspector-toggle')?.addEventListener('click', () => {
-    applyInspectorCollapsed(!wbGridEl?.classList.contains('is-inspector-collapsed'));
+    const next = !wbGridEl?.classList.contains('is-inspector-collapsed');
+    const curLab = $('view-workbench')?.dataset.activeLab || 'molecular';
+    applyInspectorCollapsed(next, !WIDE_INSPECTOR_LABS.has(curLab));
   });
-  $('wb-inspector-expand-btn')?.addEventListener('click', () => applyInspectorCollapsed(false));
+  $('wb-inspector-expand-btn')?.addEventListener('click', () => applyInspectorCollapsed(false, false));
 
   initReplicationController({
     getDna: () => state.currentAnalysis?.dna || '',
     getWildDna: () => state.wildDna || '',
     getPreferredOrg: () => {
+      const prefOrg = getPref('proteinSynthesis.studioDefaultOrg', 'auto');
+      if (prefOrg === 'euk' || prefOrg === 'prok') {
+        return { org: prefOrg, refKey: `pref:${prefOrg}` };
+      }
       const ref = state.activeRef;
       const dnaLen = state.currentAnalysis?.dna?.length || 0;
       const isHumanRef = Boolean(
@@ -1631,9 +1744,10 @@ async function init() {
     setLayer('advanced');
     $('wb-mission-grad-btn')?.click();
   });
-  $('onb-profile-prof')?.addEventListener('click', () => {
+  $('onb-profile-prof')?.addEventListener('click', async () => {
     setLayer('intermediate');
-    setMode('evaluation');
+    await setMode('evaluation');
+    pedagogyApi?.switchEvalTab('bncc');
   });
   $('wb-go-atlas-btn')?.addEventListener('click', () => setMode('atlas'));
   $('wb-load-hbs-btn')?.addEventListener('click', () => {
@@ -1958,7 +2072,6 @@ async function init() {
   });
 
   // Sub-módulos da Bancada (Montagem sob demanda + Guards por aba)
-  let researchStudioApi = null;
   let advancedGenomicsApi = null;
   let lastCrisprEdited = '';
   let lastCrisprTarget = null;
@@ -2219,7 +2332,7 @@ async function init() {
       const res = computeLinkage(r, phase, cross);
       const isUnlinked = r >= 0.499;
       if ($('link-r-val')) {
-        $('link-r-val').textContent = isUnlinked ? '50% recomb. (indep.)' : `${res.cm} cM`;
+        $('link-r-val').textContent = isUnlinked ? '50% recomb. (indep.)' : `${res.cm}% recomb. (${res.cm} u.m.)`;
       }
       renderCrossingOverSvg($('link-crossover-svg'), r, phase);
       const grid = $('link-grid');
@@ -2275,7 +2388,7 @@ async function init() {
       renderPhenotypeBars($('link-bars'), barItems);
       const indep = isUnlinked
         ? 'Segregação independente (r = 0,50 · d → ∞ · 1:1:1:1 ou 9:3:3:1)'
-        : `Genes ligados a ${res.cm} cM`;
+        : `Genes ligados a ${res.cm}% recomb. (${res.cm} u.m.)`;
       const mapStr = Number.isFinite(res.haldaneCm)
         ? ` · Haldane: ${res.haldaneCm} cM | Kosambi: ${res.kosambiCm} cM`
         : ' · Haldane/Kosambi: ∞ (não ligados)';
@@ -2350,6 +2463,10 @@ async function init() {
       const barsHost = $('hw-bar-chart');
       if (barsHost) {
         barsHost.textContent = '';
+        const legend = document.createElement('div');
+        legend.className = 'hw-legend';
+        legend.innerHTML = '<span class="hw-legend-item"><span class="hw-swatch is-obs" aria-hidden="true"></span> Observado</span><span class="hw-legend-item"><span class="hw-swatch is-exp" aria-hidden="true"></span> Esperado (HW)</span>';
+        barsHost.appendChild(legend);
         const maxVal = Math.max(obsAA, obsAa, obsaa, res.expAA, res.expAa, res.expaa, 1);
         [['AA', obsAA, res.expAA], ['Aa', obsAa, res.expAa], ['aa', obsaa, res.expaa]].forEach(([lbl, obs, exp]) => {
           const row = document.createElement('div');
@@ -2370,6 +2487,10 @@ async function init() {
           row.append(l, bars, vals);
           barsHost.appendChild(row);
         });
+        const axisX = document.createElement('div');
+        axisX.className = 'hw-axis-x mono';
+        axisX.innerHTML = `<span>0 ind.</span><span>${Math.round(maxVal / 2)} ind.</span><span>${Math.round(maxVal)} ind.</span>`;
+        barsHost.appendChild(axisX);
       }
     };
     const renderDrift = () => {
@@ -2707,7 +2828,10 @@ async function init() {
         const panel = $(`lab-panel-${id}`);
         if (panel) panel.hidden = id !== target;
       });
+      const labsMore = $('wb-labs-more');
+      if (labsMore && labsMore.contains(btn)) labsMore.open = true;
       syncInspectorContext(target);
+      applyInspectorForLab(target);
       if (target === 'crispr' && $('wb-dna-input')?.value.trim() && !$('crispr-targets-list')?.children.length) {
         $('crispr-scan-btn')?.click();
       }
@@ -2744,6 +2868,15 @@ async function init() {
         setMode,
         selectAtlasChapter,
         openLab: (labId) => document.querySelector(`#beta-lab-switcher [data-lab="${labId}"]`)?.click(),
+        openQuizMistakes: () => {
+          pedagogyApi?.switchEvalTab('core');
+          evalApi.startMistakesReview?.();
+        },
+        openAtlasFlashcards: async () => {
+          await setMode('atlas');
+          const btn = $('atlas-flashcard-toggle');
+          if (btn && btn.getAttribute('aria-pressed') !== 'true') btn.click();
+        },
         getDocenteItems: evalApi.getDocenteItems,
         getCurrentQuizItem: evalApi.getCurrentQuizItem,
         downloadBlob,
@@ -2871,8 +3004,67 @@ async function init() {
     searchInput?.select();
   };
   $('beta-search-btn')?.addEventListener('click', openSearch);
+  $('wb-mobile-search-btn')?.addEventListener('click', openSearch);
   $('search-close-btn')?.addEventListener('click', () => searchDialog?.close());
   searchInput?.addEventListener('input', () => renderSearch(searchInput.value));
+
+  const settingsModalApi = initSettingsModal({
+    hydrateLazyHost,
+    applyTheme,
+    applyColorblindMode,
+    applyReduceMotion,
+    applyProjectorMode,
+    applyAnswerCurtain,
+    setLayer,
+    reactivateBasicTour: () => {
+      setPref('proteinSynthesis.basicTourDismissed', '0');
+      tourClosedSession = false;
+      syncBasicTourCard(document.body.getAttribute('data-layer'));
+    },
+    applyInspectorMode: (mode) => {
+      inspectorMode = mode === 'always_open' ? 'always_open' : 'auto';
+      setPref('proteinSynthesis.inspectorMode', inspectorMode);
+      applyInspectorForLab();
+    },
+    applyCodingMode: (isCoding) => {
+      const cb = $('wb-coding-mode');
+      if (cb && cb.checked !== isCoding) {
+        cb.checked = isCoding;
+        cb.dispatchEvent(new Event('change'));
+      }
+    },
+    applyGeneticCode: (code) => {
+      const sel = $('wb-genetic-code');
+      if (sel && sel.value !== code) {
+        sel.value = code;
+        sel.dispatchEvent(new Event('change'));
+      }
+    },
+    downloadBlob,
+    showToast: showBetaToast,
+    onClearProgress: async () => {
+      missionsDone.clear();
+      setPref('proteinSynthesis.missionsDone', '[]');
+      setPref('proteinSynthesis.quizMistakes', '[]');
+      setPref('proteinSynthesis.casesCompleted', '[]');
+      setPref('proteinSynthesis.mockHistory', '[]');
+      setPref('proteinSynthesis.atlasQuizDone', '[]');
+      setPref('proteinSynthesis.betaQuizBest', '0');
+      syncMissionsUI();
+      await Promise.all([
+        saveMastery({ bestScore: 0, axisStats: {}, atlasSolved: [] }),
+        saveFlashcardsSrs({})
+      ]);
+      const [snaps, notes] = await Promise.all([listRecords('snapshots'), listRecords('notebook')]);
+      await Promise.all([
+        ...(snaps || []).map(s => s?.id !== undefined ? deleteRecord('snapshots', s.id) : Promise.resolve()),
+        ...(notes || []).map(n => n?.id !== undefined ? deleteRecord('notebook', n.id) : Promise.resolve())
+      ]);
+      await Promise.all([renderSnapshots(), renderNotebook()]);
+      pedagogyApi?.renderProgressDashboard?.();
+    }
+  });
+  $('wb-mobile-settings-btn')?.addEventListener('click', () => settingsModalApi?.openModal());
 
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {

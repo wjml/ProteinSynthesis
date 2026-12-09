@@ -104,8 +104,14 @@ export function renderAgaroseGelSvg(host, {
     }
   });
 
-  // Borda inferior do gel para sinalizar run-off
+  // Borda inferior do gel para sinalizar run-off + eixo vertical de escala (pb)
   svg.appendChild(elSvg('line', { x1: 16, y1: yBot, x2: W - 16, y2: yBot, stroke: '#475569', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
+  svg.appendChild(elSvg('line', { x1: 16, y1: yTop, x2: 16, y2: yBot, stroke: '#475569', 'stroke-width': 1 }));
+  svg.appendChild(elSvg('text', {
+    x: 11, y: (yTop + yBot) / 2, 'text-anchor': 'middle',
+    'font-size': 7.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8',
+    transform: `rotate(-90 11 ${((yTop + yBot) / 2).toFixed(1)})`
+  }, 'Tamanho (pb)'));
 
   const colW = (W - 60) / Math.max(1, mig.lanes.length);
 
@@ -171,13 +177,14 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
   const n = Math.max(1, Math.max(sWt.length, sMut.length));
 
   const step = Math.max(12, Math.min(48, Number(pxPerBase) || 26));
-  const padL = 36;
+  const padL = 44;
   const padR = 18;
   const traceW = n * step;
   const W = Math.max(580, Math.round(padL + padR + traceW));
-  const H = showPhred ? 190 : 146;
+  const H = showPhred ? 202 : 158;
   const baseY = showPhred ? 162 : 120;
   const peakH = 74;
+  const isCbSafe = Boolean(typeof document !== 'undefined' && document.body?.classList?.contains('cb-safe'));
 
   const svg = elSvg('svg', {
     width: W,
@@ -187,6 +194,21 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     'aria-label': `Eletroferograma Sanger capilar modo ${zygosity} com ${n} pb`
   });
   svg.appendChild(elSvg('rect', { x: 1, y: 1, width: W - 2, height: H - 2, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+  if (showPhred) {
+    svg.appendChild(elSvg('text', {
+      x: 10, y: 28, 'text-anchor': 'middle', 'font-size': 6.6, 'font-weight': 700,
+      'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', transform: 'rotate(-90 10 28)'
+    }, 'Phred (Q)'));
+  }
+  svg.appendChild(elSvg('text', {
+    x: 11, y: baseY - peakH * 0.5, 'text-anchor': 'middle', 'font-size': 7.0, 'font-weight': 700,
+    'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)',
+    transform: `rotate(-90 11 ${(baseY - peakH * 0.5).toFixed(1)})`
+  }, 'RFU'));
+  svg.appendChild(elSvg('text', {
+    x: (padL + traceW / 2).toFixed(1), y: H - 6, 'text-anchor': 'middle',
+    'font-size': 7.4, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)'
+  }, 'Posição (pb)'));
 
   const clrMap = {
     A: 'var(--sanger-a)',
@@ -357,10 +379,25 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     const lastX = (padL + traceW).toFixed(1);
     const areaD = `M ${firstX},${baseY} L ${pts.join(' L ')} L ${lastX},${baseY} Z`;
     svg.appendChild(elSvg('path', { d: areaD, fill: clrMap[b], 'fill-opacity': '0.06', stroke: 'none' }));
-    svg.appendChild(elSvg('polyline', {
+    const polyAttrs = {
       fill: 'none', stroke: clrMap[b], 'stroke-width': 1.85,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round', points: pts.join(' ')
-    }));
+    };
+    if (isCbSafe && b === 'T') polyAttrs['stroke-dasharray'] = '5 2.5';
+    svg.appendChild(elSvg('polyline', polyAttrs));
+    if (isCbSafe && b === 'T') {
+      for (let i = 0; i < n; i++) {
+        const activeBase = zygosity === 'mut' ? sMut[i] : sWt[i];
+        const isTPeak = activeBase === 'T' || (isMixed && (sWt[i] === 'T' || sMut[i] === 'T'));
+        if (isTPeak) {
+          const cx = padL + (i + 0.5) * step;
+          svg.appendChild(elSvg('text', {
+            x: cx.toFixed(1), y: (baseY - peakH + 10).toFixed(1), 'text-anchor': 'middle',
+            'font-size': 7.0, fill: clrMap.T, 'aria-hidden': 'true'
+          }, '◆'));
+        }
+      }
+    }
   });
 
   host.appendChild(svg);
@@ -423,31 +460,48 @@ export function renderQpcrSvg(host, params) {
   if (!host) return;
   host.textContent = '';
 
+  const isLog = params.scaleMode === 'log';
   const W = 580;
-  const H = 196;
-  const padL = 38;
+  const H = 208;
+  const padL = 48;
   const padR = 16;
   const padT = 38;
-  const padB = 26;
+  const padB = 34;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
-  const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Curvas sigmoidais de amplificação RT-qPCR em 40 ciclos (Alvo e Referência Ctrl/Trat)' });
+  const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Curvas de amplificação RT-qPCR em escala ${isLog ? 'logarítmica' : 'linear'} em 40 ciclos` });
+
+  const toNormY = (f) => {
+    if (!isLog) return Math.max(0, Math.min(1, f));
+    const lg = Math.log10(Math.max(0.005, Math.min(1, f)));
+    return Math.max(0, Math.min(1, (lg - (-2.3)) / 2.3));
+  };
 
   // Grade & Eixos
-  [0, 0.5, 1].forEach((v) => {
-    const y = padT + (1 - v) * plotH;
-    svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: padL - 6, y: y + 3, 'text-anchor': 'end', 'font-size': 8.4, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, v === 0 ? '0' : `${v * 100}%`));
+  const yTicks = isLog
+    ? [{ n: toNormY(0.01), lbl: '10⁻²' }, { n: toNormY(0.1), lbl: '10⁻¹' }, { n: toNormY(1), lbl: '10⁰' }]
+    : [{ n: 0, lbl: '0' }, { n: 0.5, lbl: '50%' }, { n: 1, lbl: '100%' }];
+  yTicks.forEach(({ n, lbl }) => {
+    const y = padT + (1 - n) * plotH;
+    svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: y.toFixed(1), y2: y.toFixed(1), stroke: 'var(--border)', 'stroke-width': 1 }));
+    svg.appendChild(elSvg('text', { x: padL - 6, y: (y + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, lbl));
   });
+  svg.appendChild(elSvg('text', {
+    x: 12, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 8.0, 'font-weight': 700,
+    'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)',
+    transform: `rotate(-90 12 ${(padT + plotH / 2).toFixed(1)})`
+  }, isLog ? 'log₁₀(ΔRn)' : 'ΔRn (Linear)'));
+
   [0, 10, 20, 30, 40].forEach((c) => {
     const x = padL + (c / 40) * plotW;
-    svg.appendChild(elSvg('text', { x, y: H - 7, 'text-anchor': 'middle', 'font-size': 8.6, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `C${c}`));
+    svg.appendChild(elSvg('text', { x, y: H - 18, 'text-anchor': 'middle', 'font-size': 8.4, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `C${c}`));
   });
+  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Ciclo PCR'));
 
   // Limiar de detecção (Threshold = 15% RFU)
-  const thY = padT + (1 - 0.15) * plotH;
-  svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: thY, y2: thY, stroke: 'var(--danger)', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }));
-  svg.appendChild(elSvg('text', { x: W - padR - 2, y: thY - 4, 'text-anchor': 'end', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'Threshold (Ct)'));
+  const thY = padT + (1 - toNormY(0.15)) * plotH;
+  svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: thY.toFixed(1), y2: thY.toFixed(1), stroke: 'var(--danger)', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }));
+  svg.appendChild(elSvg('text', { x: W - padR - 2, y: (thY - 4).toFixed(1), 'text-anchor': 'end', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'Threshold (Ct)'));
 
   const curves = [
     { label: 'Alvo Trat.', ct: params.ctTargetTreat, clr: 'var(--accent)', dash: '' },
@@ -467,7 +521,7 @@ export function renderQpcrSvg(host, params) {
     for (let cyc = 0; cyc <= 40; cyc += 0.5) {
       const f = 1 / (1 + Math.exp(-k * (cyc - mid)));
       const x = padL + (cyc / 40) * plotW;
-      const y = padT + (1 - f) * plotH;
+      const y = padT + (1 - toNormY(f)) * plotH;
       pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
     svg.appendChild(elSvg('polyline', { fill: 'none', stroke: cv.clr, 'stroke-width': 2.1, 'stroke-dasharray': cv.dash, points: pts.join(' ') }));
@@ -723,9 +777,11 @@ export function initResearchStudio({
         if (pctEl && safeNumInput(pctEl, 10) > 4.5) pctEl.value = '2.0';
         if (ladEl && ladEl.value === 'page_ultralow') ladEl.value = '100bp';
       }
+      userPickedGelMatrix = true;
       renderPcrAndGel();
     });
 
+    let userPickedGelMatrix = false;
     const renderPcrAndGel = () => {
       const ctx = getContext();
       const curCoding = useHbbDiagnostic
@@ -762,14 +818,31 @@ export function initResearchStudio({
       const enzName = $('gel-enzyme-select')?.value || GEL_ENZYMES[0].name;
       const enz2Name = $('gel-enzyme2-select')?.value || 'none';
       const topo = $('gel-topology-select')?.value || 'linear';
-      const matrix = $('gel-matrix-select')?.value || 'agarose';
-      const gelPct = safeNumInput($('gel-pct-input'), matrix === 'page' ? 10 : 2.0, { min: 0.7, max: 15 });
-      const ladderKey = $('gel-ladder-select')?.value || (matrix === 'page' ? 'page_ultralow' : '100bp');
-      const runMin = safeNumInput($('gel-runtime-min'), 45, { min: 15, max: 90 });
-      const showHet = $('gel-het-lane') ? Boolean($('gel-het-lane').checked) : true;
-
       const digWt = simulateVirtualDigest(wtCoding, enzName, topo, enz2Name);
       const digCur = simulateVirtualDigest(curCoding, enzName, topo, enz2Name);
+      const maxSampleBp = Math.max(...digWt.fragments, ...digCur.fragments, curCoding.length || 0);
+      let matrix = $('gel-matrix-select')?.value || 'agarose';
+      let gelPct = safeNumInput($('gel-pct-input'), matrix === 'page' ? 10 : 2.0, { min: 0.7, max: 15 });
+      let ladderKey = $('gel-ladder-select')?.value || (matrix === 'page' ? 'page_ultralow' : '100bp');
+      if (!userPickedGelMatrix) {
+        if (maxSampleBp > 0 && maxSampleBp < 50) {
+          matrix = 'page';
+          gelPct = 12;
+          ladderKey = 'page_ultralow';
+          if ($('gel-matrix-select')) $('gel-matrix-select').value = 'page';
+          if ($('gel-pct-input')) $('gel-pct-input').value = '12';
+          if ($('gel-ladder-select')) $('gel-ladder-select').value = 'page_ultralow';
+        } else if (useHbbDiagnostic && matrix === 'page') {
+          matrix = 'agarose';
+          gelPct = 2.0;
+          ladderKey = '100bp';
+          if ($('gel-matrix-select')) $('gel-matrix-select').value = 'agarose';
+          if ($('gel-pct-input')) $('gel-pct-input').value = '2.0';
+          if ($('gel-ladder-select')) $('gel-ladder-select').value = '100bp';
+        }
+      }
+      const runMin = safeNumInput($('gel-runtime-min'), 45, { min: 15, max: 90 });
+      const showHet = $('gel-het-lane') ? Boolean($('gel-het-lane').checked) : true;
       const hetFrags = [...new Set([...digWt.fragments, ...digCur.fragments])].sort((a, b) => b - a);
       const lanes = [
         { label: useHbbDiagnostic ? 'HbAA (WT)' : 'WT Dig.', frags: digWt.fragments },
@@ -888,6 +961,7 @@ export function initResearchStudio({
     renderSanger();
 
     let qpcrView = 'amp';
+    let qpcrScale = 'linear';
     const renderQpcr = () => {
       const params = {
         ctTargetCtrl: safeNumInput($('qpcr-t-ctrl'), 24.0, { min: 1, max: 45 }),
@@ -899,6 +973,28 @@ export function initResearchStudio({
       };
       const res = computeQpcrDdct(params);
       const stdT = computeQpcrStandardCurve(res.effTarget);
+      const kpiBar = $('qpcr-kpi-bar');
+      if (kpiBar) {
+        kpiBar.textContent = '';
+        const fcVal = res.foldChange !== undefined ? `${res.foldChange}×` : `${Math.pow(2, -Number(res.ddCt || 0)).toFixed(2)}×`;
+        const miqeOk = res.effTarget >= 90 && res.effTarget <= 110 && res.effRef >= 90 && res.effRef <= 110;
+        [
+          ['ΔΔCt', String(res.ddCt)],
+          ['Fold Change', fcVal],
+          ['Regulação', res.direction || '—'],
+          ['MIQE (90–110%)', miqeOk ? '✓ Aprovado' : '⚠ Ajustar E%']
+        ].forEach(([k, v]) => {
+          const chip = document.createElement('div');
+          chip.className = 'qpcr-kpi-chip';
+          const sp = document.createElement('span');
+          sp.textContent = k;
+          const st = document.createElement('strong');
+          st.className = 'mono';
+          st.textContent = v;
+          chip.append(sp, st);
+          kpiBar.appendChild(chip);
+        });
+      }
       if (qpcrView === 'melt') {
         const hasDimer = Boolean($('qpcr-dimer-toggle')?.checked);
         renderQpcrMeltSvg($('qpcr-svg-host'), computeMeltCurve({ tmAmplicon: 82.5, hasPrimerDimer: hasDimer }));
@@ -906,7 +1002,8 @@ export function initResearchStudio({
         renderQpcrSvg($('qpcr-svg-host'), {
           ...params,
           effTarget: res.effTarget,
-          effRef: res.effRef
+          effRef: res.effRef,
+          scaleMode: qpcrScale
         });
       }
       if ($('qpcr-out')) {
@@ -918,6 +1015,17 @@ export function initResearchStudio({
       btn.addEventListener('click', () => {
         qpcrView = btn.dataset.qpcrView || 'amp';
         document.querySelectorAll('#qpcr-view-tabs [data-qpcr-view]').forEach(b => b.classList.toggle('active', b === btn));
+        renderQpcr();
+      });
+    });
+    document.querySelectorAll('#qpcr-scale-tabs [data-qpcr-scale]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        qpcrScale = btn.dataset.qpcrScale === 'log' ? 'log' : 'linear';
+        document.querySelectorAll('#qpcr-scale-tabs [data-qpcr-scale]').forEach(b => {
+          const on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
         renderQpcr();
       });
     });

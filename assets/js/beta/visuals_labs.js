@@ -277,9 +277,9 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
     const isPolar = isOogenesis && idx > 0;
     svg.appendChild(elSvg('rect', {
       x: 314, y: cy - 13, width: 174, height: 26, rx: 13,
-      fill: 'var(--surface)', stroke, 'stroke-width': isPolar ? 1.3 : 1.8,
+      fill: isMinus ? 'var(--danger-soft)' : 'var(--surface)', stroke, 'stroke-width': isPolar ? 1.4 : 1.8,
       'stroke-dasharray': isMinus ? '4 2' : (isPolar ? '3 2' : ''),
-      opacity: isPolar ? 0.78 : 1
+      opacity: isPolar ? 0.88 : 1
     }));
     if (isPlus) {
       svg.appendChild(elSvg('rect', { x: 322, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
@@ -287,11 +287,11 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
     } else if (!isMinus) {
       svg.appendChild(elSvg('rect', { x: 324, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));
     } else {
-      svg.appendChild(elSvg('circle', { cx: 326, cy, r: 4.5, fill: 'none', stroke, 'stroke-dasharray': '2 2' }));
+      svg.appendChild(elSvg('circle', { cx: 326, cy, r: 4.5, fill: 'none', stroke, 'stroke-width': 1.4, 'stroke-dasharray': '2 2' }));
     }
     svg.appendChild(elSvg('text', {
       x: 337, y: cy + 3.4, 'text-anchor': 'start', 'font-size': 8.0, 'font-weight': 700,
-      'font-family': 'IBM Plex Mono, monospace', fill: stroke
+      'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)'
     }, isOogenesis ? (idx === 0 ? `${gText} ★` : `${gText} (CP)`) : gText));
   });
   if (isOogenesis) {
@@ -469,11 +469,11 @@ export function renderDriftSvg(host, trajectories, p0, options = {}) {
   const { detSeries = null, bottleneck = false } = options;
 
   const W = 600;
-  const H = 190;
-  const padL = 34;
+  const H = 204;
+  const padL = 46;
   const padR = 14;
   const padT = 28;
-  const padB = 24;
+  const padB = 36;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -491,28 +491,38 @@ export function renderDriftSvg(host, trajectories, p0, options = {}) {
   [0, 0.5, 1].forEach((val) => {
     const y = padT + (1 - val) * plotH;
     svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: padL - 6, y: y + 3, 'text-anchor': 'end', 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, val.toFixed(1)));
+    svg.appendChild(elSvg('text', { x: padL - 6, y: y + 3, 'text-anchor': 'end', 'font-size': 9.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, val.toFixed(1)));
   });
 
-  // Linha de referência p0 inicial
-  const p0Y = padT + (1 - p0) * plotH;
-  svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: p0Y, y2: p0Y, stroke: 'var(--muted)', 'stroke-width': 1.2, 'stroke-dasharray': '4 4' }));
+  // Título do eixo Y
+  svg.appendChild(elSvg('text', {
+    x: 12, y: padT + plotH / 2, 'text-anchor': 'middle',
+    'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)',
+    transform: `rotate(-90 12 ${(padT + plotH / 2).toFixed(1)})`
+  }, 'Frequência alélica (p)'));
 
-  // 5 réplicas Monte Carlo (mantém exatamente 5 <polyline>)
+  // Linha de referência p0 inicial (pontilhado fino 2 4)
+  const p0Y = padT + (1 - p0) * plotH;
+  svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: p0Y, y2: p0Y, stroke: 'var(--muted)', 'stroke-width': 1.2, 'stroke-dasharray': '2 4' }));
+
+  // 5 réplicas Monte Carlo (mantém exatamente 5 <polyline>, cada uma com dash distinto p/ daltonismo)
   const colors = ['var(--accent)', 'var(--base-a)', 'var(--base-t)', 'var(--base-u)', 'var(--danger)'];
+  const dashes = ['', '6 2.5', '3 2.5', '8 2 2 2', '1.8 2.2'];
   trajectories.forEach((series, idx) => {
     const denom = Math.max(1, series.length - 1);
     const pts = series.map((v, i) => `${(padL + (i / denom) * plotW).toFixed(1)},${(padT + (1 - v) * plotH).toFixed(1)}`).join(' ');
-    svg.appendChild(elSvg('polyline', {
+    const attrs = {
       fill: 'none',
       stroke: colors[idx % colors.length],
-      'stroke-width': idx === 0 ? 2.4 : 1.6,
-      'stroke-opacity': idx === 0 ? 0.92 : 0.68,
+      'stroke-width': idx === 0 ? 2.4 : 1.7,
+      'stroke-opacity': idx === 0 ? 0.94 : 0.74,
       points: pts
-    }));
+    };
+    if (dashes[idx % dashes.length]) attrs['stroke-dasharray'] = dashes[idx % dashes.length];
+    svg.appendChild(elSvg('polyline', attrs));
   });
 
-  // Curva determinística esperada (N -> ∞) como <path> tracejado de destaque
+  // Curva determinística esperada (N -> ∞) como <path> tracejado longo 7 3
   if (Array.isArray(detSeries) && detSeries.length > 1) {
     const denom = detSeries.length - 1;
     const d = detSeries.map((v, i) => `${i === 0 ? 'M' : 'L'} ${(padL + (i / denom) * plotW).toFixed(1)} ${(padT + (1 - v) * plotH).toFixed(1)}`).join(' ');
@@ -522,23 +532,26 @@ export function renderDriftSvg(host, trajectories, p0, options = {}) {
       fill: 'none',
       stroke: 'var(--text)',
       'stroke-width': 2.2,
-      'stroke-dasharray': '6 3'
+      'stroke-dasharray': '7 3'
     }));
   }
 
-  // Legenda compacta colorida (R1..R5 + E[p]) isolada acima do eixo 1.0 (padT=28)
-  svg.appendChild(elSvg('text', { x: padL + 2, y: 14, 'font-size': 8.4, fill: 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' }, `p₀=${p0.toFixed(2)} · ┄ E[p] determ. ·`));
+  // Legenda compacta colorida + traço (p₀, E[p], R1..R5) isolada acima do eixo 1.0 (padT=28)
+  svg.appendChild(elSvg('text', { x: padL + 2, y: 14, 'font-size': 8.2, fill: 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' }, `⋯ p₀=${p0.toFixed(2)} · ━ E[p] determ. ·`));
   colors.forEach((clr, idx) => {
-    const lx = 266 + idx * 44;
-    svg.appendChild(elSvg('circle', { cx: lx, cy: 11.2, r: 3.2, fill: clr }));
-    svg.appendChild(elSvg('text', { x: lx + 6, y: 14, 'font-size': 8.4, fill: clr, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace' }, `R${idx + 1}`));
+    const lx = 278 + idx * 58;
+    const lineAttrs = { x1: lx, y1: 11.2, x2: lx + 14, y2: 11.2, stroke: clr, 'stroke-width': 2.1 };
+    if (dashes[idx % dashes.length]) lineAttrs['stroke-dasharray'] = dashes[idx % dashes.length];
+    svg.appendChild(elSvg('line', lineAttrs));
+    svg.appendChild(elSvg('text', { x: lx + 18, y: 14, 'font-size': 8.2, fill: clr, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace' }, `R${idx + 1}`));
   });
 
-  // Rótulos eixo X
+  // Rótulos e título do eixo X
   [0, 10, 20, 30, 40, 50].forEach((g) => {
     const x = padL + (g / 50) * plotW;
-    svg.appendChild(elSvg('text', { x, y: H - 6, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `G${g}`));
+    svg.appendChild(elSvg('text', { x, y: H - 18, 'text-anchor': 'middle', 'font-size': 9.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `G${g}`));
   });
+  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Geração (t)'));
 
   host.appendChild(svg);
 }

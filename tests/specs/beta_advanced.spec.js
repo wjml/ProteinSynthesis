@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => {
   test('Budget inicial de DOM (<1300 nós), Lazy Mounting e SVG Sprite sem i.fas residual', async ({ page }) => {
@@ -19,7 +20,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     }));
 
     expect(bootMetrics.domCount).toBeLessThan(1300);
-    expect(bootMetrics.lazyRemaining).toBe(12);
+    expect(bootMetrics.lazyRemaining).toBe(13);
     expect(bootMetrics.spriteSymbols).toBeGreaterThanOrEqual(25);
     expect(bootMetrics.svgUses).toBeGreaterThanOrEqual(10);
     expect(bootMetrics.unhydratedFa).toBe(0);
@@ -373,6 +374,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     const isWideDesktop = await page.evaluate(() => window.innerWidth >= 1220);
     const isDesktop = await page.evaluate(() => window.innerWidth > 1080);
     const labs = ['molecular', 'dogma', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'];
+    const wideAutoCollapse = new Set(['popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical']);
     const rects = [];
 
     for (const lab of labs) {
@@ -383,11 +385,13 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
         const ctr = document.querySelector('.wb-center')?.getBoundingClientRect();
         const pnl = document.getElementById(`lab-panel-${id}`)?.getBoundingClientRect();
         const ins = document.getElementById('wb-inspector-aside')?.getBoundingClientRect();
+        const collapsed = Boolean(document.querySelector('#view-workbench .workbench-grid')?.classList.contains('is-inspector-collapsed'));
         return {
           mod: mod ? { x: mod.x, y: mod.y, w: mod.width, h: mod.height } : null,
           ctr: ctr ? { x: ctr.x, y: ctr.y, w: ctr.width, right: ctr.right } : null,
           pnl: pnl ? { w: pnl.width } : null,
-          ins: ins ? { x: ins.x, y: ins.y, w: ins.width } : null
+          ins: ins ? { x: ins.x, y: ins.y, w: ins.width } : null,
+          collapsed
         };
       }, lab);
       rects.push({ lab, ...box });
@@ -403,20 +407,28 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
         expect(Math.abs(r.ctr.y - base.ctr.y)).toBeLessThanOrEqual(1);
       }
       if (isWideDesktop) {
-        expect(r.ins.x, `Inspector deve permanecer na sidebar direita em ${r.lab}`).toBeGreaterThanOrEqual(r.ctr.right - 1);
-        expect(Math.abs(r.ins.y - r.ctr.y), `Inspector alinhado ao topo da bancada em ${r.lab}`).toBeLessThanOrEqual(1);
+        if (wideAutoCollapse.has(r.lab)) {
+          expect(r.collapsed, `Inspector deve auto-colapsar no lab largo ${r.lab}`).toBe(true);
+          expect(r.ctr.w, `Área central deve expandir no lab largo ${r.lab}`).toBeGreaterThan(base.ctr.w);
+        } else {
+          expect(r.collapsed, `Inspector deve permanecer aberto em ${r.lab}`).toBe(false);
+          expect(r.ins.x, `Inspector deve permanecer na sidebar direita em ${r.lab}`).toBeGreaterThanOrEqual(r.ctr.right - 1);
+          expect(Math.abs(r.ins.y - r.ctr.y), `Inspector alinhado ao topo da bancada em ${r.lab}`).toBeLessThanOrEqual(1);
+          expect(Math.abs(r.ctr.w - base.ctr.w)).toBeLessThanOrEqual(1);
+        }
       }
       expect(Math.abs(r.ctr.x - base.ctr.x)).toBeLessThanOrEqual(1);
-      expect(Math.abs(r.ctr.w - base.ctr.w)).toBeLessThanOrEqual(1);
       expect(Math.abs(r.pnl.w - r.ctr.w)).toBeLessThanOrEqual(1);
     }
 
     if (isWideDesktop) {
-      await page.locator('#wb-inspector-toggle').click();
+      // No último lab ('clinical'), Inspector está auto-colapsado; expande ao clicar em Mostrar Guia
       await expect(page.locator('#wb-inspector-aside')).toBeHidden();
       await expect(page.locator('#wb-inspector-expand-btn')).toBeVisible();
       await page.locator('#wb-inspector-expand-btn').click();
       await expect(page.locator('#wb-inspector-aside')).toBeVisible();
+      await page.locator('#wb-inspector-toggle').click();
+      await expect(page.locator('#wb-inspector-aside')).toBeHidden();
     }
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -1052,6 +1064,97 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     expect(firstOptText).not.toMatch(/^[✓✗]/);
     await page.locator('#eval-hub-tabs [data-eval-tab="progress"]').click();
     await expect(page.locator('#progress-kpi-grid')).toContainText('/5 missões');
+
+    expect(errors).toEqual([]);
+  });
+
+  test('Onda 2: Menu de Configurações, Okabe-Ito WCAG AA, Básica, DataViz Científico, A4 64 códons e Progresso acionável', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/beta');
+
+    // 1. Menu de Configurações Unificado (#settings-dialog) + Okabe-Ito + Reduce Motion + POE off + Inspector always_open
+    await page.locator('#beta-settings-btn').click();
+    await expect(page.locator('#settings-dialog')).toBeVisible();
+    await expect(page.locator('#settings-dialog')).toHaveAttribute('aria-labelledby', 'settings-dialog-title');
+    await page.locator('#cfg-cb-safe').selectOption('okabe-ito');
+    await expect(page.locator('body')).toHaveClass(/cb-safe/);
+    await page.locator('#cfg-reduce-motion').selectOption('reduce');
+    await expect(page.locator('body')).toHaveClass(/reduce-motion/);
+    await page.locator('#cfg-poe-mode').selectOption('off');
+    await page.locator('#cfg-inspector-mode').selectOption('always_open');
+    await page.locator('#settings-done-btn').click();
+    await expect(page.locator('#settings-dialog')).toBeHidden();
+
+    // axe-core com Okabe-Ito ativo (claro e escuro)
+    const axeLight = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeLight.violations).toEqual([]);
+    await page.locator('#beta-theme-toggle').click();
+    const axeDark = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeDark.violations).toEqual([]);
+    await page.locator('#beta-theme-toggle').click();
+
+    // 2. POE desativado revela Operon lac diretamente e Inspector fica aberto com always_open
+    await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
+    await expect(page.locator('#lac-poe-card')).toBeHidden();
+    await expect(page.locator('#operon-lac-badge')).not.toContainText('preveja');
+    await expect(page.locator('#wb-inspector-aside')).toBeVisible();
+
+    // Restaurar preferências padrão pelo Menu de Configurações
+    await page.locator('#beta-settings-btn').click();
+    await page.locator('#cfg-reset-prefs-btn').click();
+    await expect(page.locator('body')).not.toHaveClass(/cb-safe/);
+    await expect(page.locator('body')).not.toHaveClass(/reduce-motion/);
+    await page.locator('#settings-close-btn').click();
+
+    // 3. Camada Básica: onboarding unificado + acordeão recolhido
+    await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
+    await page.locator('.layer-btn[data-layer-target="basic"]').click();
+    await expect(page.locator('#wb-basic-tour-card')).toBeVisible();
+    await expect(page.locator('#wb-welcome-banner')).toBeHidden();
+    const moreOpenOnBasic = await page.locator('#wb-labs-more').evaluate(el => el.open);
+    expect(moreOpenOnBasic).toBe(false);
+
+    // 4. DataViz Científico (régua DNA, eixo Y Hidropatia, HW legenda, Gel PAGE auto, qPCR Log10 + KPIs, Cariótipo legenda, VCF régua)
+    await page.locator('.layer-btn[data-layer-target="advanced"]').click();
+    await page.locator('#wb-ref-list .ref-item').first().click();
+    await expect(page.locator('#wb-duplex-grid .bp-ruler-tick').first()).toHaveText('1');
+    await expect(page.locator('#wb-hydropathy-chart svg')).toContainText('+4.5');
+    await expect(page.locator('#wb-hydropathy-chart svg')).toContainText('-4.5');
+
+    await page.locator('#beta-lab-switcher [data-lab="popgen"]').click();
+    await expect(page.locator('#hw-bar-chart .hw-legend')).toBeVisible();
+    await expect(page.locator('#hw-bar-chart .hw-axis-x')).toBeVisible();
+    await expect(page.locator('#hw-drift-chart svg')).toContainText('Frequência alélica (p)');
+
+    await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click();
+    await expect(page.locator('#lab-panel-karyotype .karyo-legend')).toBeVisible();
+
+    await page.locator('#beta-lab-switcher [data-lab="research"]').click();
+    await expect(page.locator('#gel-summary-out')).toContainText('PAGE 12%');
+    await page.locator('#research-mode-tabs [data-res-tab="sanger"]').click();
+    await expect(page.locator('#sanger-svg-host svg')).toContainText('Posição (pb)');
+    await expect(page.locator('#qpcr-kpi-bar .qpcr-kpi-chip')).toHaveCount(4);
+    await page.locator('#qpcr-scale-tabs [data-qpcr-scale="log"]').click();
+    await expect(page.locator('#qpcr-svg-host svg')).toContainText('log₁₀(ΔRn)');
+
+    await page.locator('#beta-lab-switcher [data-lab="clinical"]').click();
+    await page.locator('#clin-mode-tabs [data-clin-tab="ngs"]').click();
+    await expect(page.locator('#vcf-pileup-svg svg')).toContainText('0×');
+
+    // 5. Docência A4 com tabela compacta de 64 códons + Meu Progresso acionável
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await page.locator('#eval-hub-tabs [data-eval-tab="docente"]').click();
+    await page.locator('#docente-axis').selectOption('molecular');
+    await expect(page.locator('#docente-preview .docente-codon-ref').first()).toBeVisible();
+    await expect(page.locator('#docente-preview .docente-codon-cell')).toHaveCount(16);
+
+    await page.locator('#eval-hub-tabs [data-eval-tab="progress"]').click();
+    await expect(page.locator('#progress-action-bar')).toBeVisible();
+    await page.locator('#progress-practice-srs-btn').click();
+    await expect(page.locator('#view-atlas')).toBeVisible();
+    await expect(page.locator('#atlas-flashcard-stage')).toBeVisible();
 
     expect(errors).toEqual([]);
   });

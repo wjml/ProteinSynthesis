@@ -23,6 +23,7 @@ import {
   simulateAnticipationPedigree
 } from './advanced_genomics_engines.js';
 import { safeNumInput } from './research_engines.js';
+import { getPref } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -66,8 +67,11 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
     });
 
     // 1. Operon lac & trp (Nature/BioRender 2D diagram + alças trpL + EIIA^Glc)
-    let lacPoeRevealed = false;
+    const isPoeEnabled = () => getPref('proteinSynthesis.poeMode', 'on') !== 'off';
+    let lacPoeRevealed = !isPoeEnabled();
     const renderOperons = () => {
+      const poeCardEl = $('lac-poe-card');
+      if (poeCardEl) poeCardEl.hidden = !isPoeEnabled();
       const glucose = $('lac-glucose-select')?.value === 'high';
       const lactose = $('lac-lactose-select')?.value === 'present';
       const genotype = $('lac-genotype-select')?.value || 'wt';
@@ -236,8 +240,9 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
     const lacPoeCard = $('lac-poe-card');
     const lacPoeFb = $('lac-poe-fb');
     const resetLacPoe = () => {
-      lacPoeRevealed = false;
+      lacPoeRevealed = !isPoeEnabled();
       if (!lacPoeCard) return;
+      lacPoeCard.hidden = !isPoeEnabled();
       lacPoeCard.querySelectorAll('[data-lac-poe]').forEach((b) => {
         b.disabled = false;
         b.classList.remove('is-correct', 'is-wrong');
@@ -247,6 +252,12 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
         lacPoeFb.textContent = '';
       }
     };
+    window.addEventListener('beta:settings-changed', (ev) => {
+      if (ev?.detail && 'poeMode' in ev.detail) {
+        resetLacPoe();
+        renderOperons();
+      }
+    });
     lacPoeCard?.addEventListener('click', (e) => {
       const btn = e.target.closest?.('[data-lac-poe]');
       if (!btn || btn.disabled) return;
@@ -649,28 +660,53 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       host.textContent = '';
       if (!v) return;
       const vafDisp = v.vafPct !== null ? `${v.vafPct}%` : 'N/D';
-      const svg = makeStageSvg('0 0 640 208', `Pileup IGV de leituras NGS para variante ${v.id}`);
-      svg.appendChild(elSvg('rect', { x: 4, y: 4, width: 632, height: 200, rx: 10, fill: '#0f172a', stroke: '#334155' }));
-      svg.appendChild(elSvg('text', { x: 18, y: 23, 'font-size': 10.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#f8fafc' },
+      const posNum = Number(v.pos) || 1000;
+      const maxDp = Math.max(40, Math.ceil((Number(v.dp) || 20) / 20) * 20);
+      const svg = makeStageSvg('0 0 640 226', `Pileup IGV de leituras NGS para variante ${v.id}`);
+      svg.appendChild(elSvg('rect', { x: 4, y: 4, width: 632, height: 218, rx: 10, fill: 'var(--surface)', stroke: 'var(--border)' }));
+      svg.appendChild(elSvg('text', { x: 18, y: 22, 'font-size': 9.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' },
         `IGV PILEUP · ${v.gene} (${v.chrom}:${v.pos} ${v.ref}>${v.alt}) · DP=${v.dp}× · VAF=${vafDisp} · ${v.sbMetric}=${v.sb}`));
 
-      // Track 1: Histograma de Cobertura (Coverage track y=32..62)
-      svg.appendChild(elSvg('rect', { x: 24, y: 32, width: 520, height: 30, rx: 4, fill: '#1e293b', stroke: '#334155', 'stroke-width': 0.8 }));
+      // Régua genômica de coordenadas acima da cobertura
+      const trackX = 44;
+      const trackW = 496;
+      const locusX = trackX + trackW * 0.5;
+      svg.appendChild(elSvg('line', { x1: trackX, x2: trackX + trackW, y1: 35, y2: 35, stroke: 'var(--border)', 'stroke-width': 1 }));
+      [
+        [trackX, `${v.chrom}:${Math.max(1, posNum - 10)}`, 'start'],
+        [locusX, `${v.chrom}:${posNum}`, 'middle'],
+        [trackX + trackW, `${v.chrom}:${posNum + 10}`, 'end']
+      ].forEach(([tx, lbl, anc]) => {
+        svg.appendChild(elSvg('line', { x1: tx, x2: tx, y1: 32, y2: 38, stroke: 'var(--muted)', 'stroke-width': 1 }));
+        svg.appendChild(elSvg('text', { x: tx, y: 31, 'text-anchor': anc, 'font-size': 6.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, lbl));
+      });
+
+      // Track 1: Histograma de Cobertura com eixo Y real (0x..maxDp×)
+      svg.appendChild(elSvg('rect', { x: trackX, y: 42, width: trackW, height: 34, rx: 4, fill: 'var(--surface-alt)', stroke: 'var(--border)', 'stroke-width': 0.9 }));
+      [
+        [48, `${maxDp}×`],
+        [61, `${Math.round(maxDp / 2)}×`],
+        [75, '0×']
+      ].forEach(([ty, lbl]) => {
+        svg.appendChild(elSvg('text', { x: trackX - 5, y: ty, 'text-anchor': 'end', 'font-size': 6.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, lbl));
+      });
       const bins = 26;
-      const bw = 520 / bins;
+      const bw = trackW / bins;
       const effVaf = v.vaf !== null ? v.vaf : 0.5;
+      const dpRatio = Math.min(1, Math.max(0.08, (Number(v.dp) || 10) / maxDp));
       for (let bi = 0; bi < bins; bi++) {
         const isLocus = bi === 13;
-        const hTot = Math.min(26, Math.max(8, Math.round(12 + (v.dp >= 20 ? 12 : 4) - Math.abs(bi - 13) * 0.4)));
-        const bx = 24 + bi * bw + 1;
-        svg.appendChild(elSvg('rect', { x: bx, y: 62 - hTot, width: bw - 2, height: hTot, fill: '#475569' }));
+        const shape = Math.max(0.55, 1 - Math.abs(bi - 13) * 0.025);
+        const hTot = Math.min(31, Math.max(4, Math.round(dpRatio * 30 * shape)));
+        const bx = trackX + bi * bw + 1;
+        svg.appendChild(elSvg('rect', { x: bx.toFixed(1), y: (76 - hTot).toFixed(1), width: (bw - 2).toFixed(1), height: hTot, fill: 'var(--tpl-bot)', opacity: 0.72 }));
         if (isLocus && effVaf > 0) {
           const hAlt = Math.max(2, Math.round(hTot * effVaf));
-          svg.appendChild(elSvg('rect', { x: bx, y: 62 - hAlt, width: bw - 2, height: hAlt, fill: '#f59e0b' }));
+          svg.appendChild(elSvg('rect', { x: bx.toFixed(1), y: (76 - hAlt).toFixed(1), width: (bw - 2).toFixed(1), height: hAlt, fill: 'var(--base-t)' }));
         }
       }
-      svg.appendChild(elSvg('text', { x: 552, y: 49, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8' }, `Cov ${v.dp}×`));
-      svg.appendChild(elSvg('text', { x: 294, y: 74, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: '#38bdf8' },
+      svg.appendChild(elSvg('text', { x: 548, y: 60, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `DP ${v.dp}×`));
+      svg.appendChild(elSvg('text', { x: locusX, y: 88, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
         `Ref: ${v.ref}  |  Alt: ${v.alt}`));
 
       // Track 2: 11 leituras alinhadas Fwd / Rev com marca de variante no centro
@@ -679,22 +715,23 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
         ? Math.max(v.adAlt > 0 ? 1 : 0, Math.round(effVaf * totalReads))
         : (v.gt === '1/1' || v.gt === '1|1' ? totalReads : Math.round(totalReads / 2));
       for (let i = 0; i < totalReads; i++) {
-        const y = 82 + i * 10.5;
+        const y = 96 + i * 10.6;
         const isAlt = i < altCount;
         const isFwd = v.sb > 3.5 ? true : (i % 2 === 0);
-        const rx = 24 + (i % 3) * 12;
+        const rx = trackX + (i % 3) * 10;
         svg.appendChild(elSvg('rect', {
-          x: rx, y, width: 512, height: 6.5, rx: 3,
-          fill: isAlt ? '#1e293b' : '#334155', stroke: isAlt ? '#f59e0b' : 'none', 'stroke-width': 0.9
+          x: rx, y, width: trackW - 20, height: 6.8, rx: 3,
+          fill: isAlt ? 'color-mix(in srgb, var(--base-t) 16%, var(--surface-alt))' : 'var(--surface-alt)',
+          stroke: isAlt ? 'var(--base-t)' : 'var(--border)', 'stroke-width': 0.9
         }));
         if (isAlt) {
-          svg.appendChild(elSvg('rect', { x: 288, y: y - 0.5, width: 12, height: 7.5, rx: 2, fill: '#f59e0b' }));
-          svg.appendChild(elSvg('text', { x: 294, y: y + 5.6, 'text-anchor': 'middle', 'font-size': 6.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: '#0f172a' }, v.alt.slice(0, 2)));
+          svg.appendChild(elSvg('rect', { x: locusX - 6, y: y - 0.5, width: 12, height: 7.8, rx: 2, fill: 'var(--base-t)' }));
+          svg.appendChild(elSvg('text', { x: locusX, y: y + 5.6, 'text-anchor': 'middle', 'font-size': 6.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-base-t)' }, v.alt.slice(0, 2)));
         }
-        svg.appendChild(elSvg('text', { x: 552, y: y + 6, 'font-size': 7.4, 'font-family': 'IBM Plex Mono, monospace', fill: isAlt ? '#fde68a' : '#94a3b8' },
+        svg.appendChild(elSvg('text', { x: 548, y: y + 6, 'font-size': 7.4, 'font-family': 'IBM Plex Mono, monospace', fill: isAlt ? 'var(--fg)' : 'var(--muted)' },
           `${isAlt ? v.alt : v.ref} ${isFwd ? '→Fwd' : '←Rev'}`));
       }
-      svg.appendChild(elSvg('line', { x1: 294, y1: 30, x2: 294, y2: 196, stroke: '#38bdf8', 'stroke-width': 1.1, 'stroke-dasharray': '3 3' }));
+      svg.appendChild(elSvg('line', { x1: locusX, y1: 38, x2: locusX, y2: 214, stroke: 'var(--accent)', 'stroke-width': 1.1, 'stroke-dasharray': '3 3' }));
       host.appendChild(svg);
       if (caveat) {
         const p = document.createElement('p');

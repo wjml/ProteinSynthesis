@@ -133,6 +133,60 @@ body.dark-theme {
   --on-chem-polar: #042f2e;
   --svg-ink-shadow: rgba(230, 237, 243, 0.22);
 }
+
+/* Paleta Daltônica Okabe-Ito (WCAG AA em claro e escuro) */
+body.cb-safe {
+  --base-a: #0072b2;
+  --base-t: #9a6300;
+  --base-c: #007a59;
+  --base-g: #b84b00;
+  --base-u: #9b3f74;
+  --danger: #b84b00;
+  --success: #007a59;
+  --strand-lead: #0072b2;
+  --strand-lag: #9b3f74;
+  --chem-apolar: #9a6300;
+  --chem-polar: #007a59;
+  --chem-acid: #b84b00;
+  --chem-basic: #0072b2;
+  --sanger-a: #007a59;
+  --sanger-t: #b84b00;
+  --sanger-c: #0072b2;
+  --sanger-g: #334155;
+  --on-base-a: #ffffff;
+  --on-base-t: #ffffff;
+  --on-base-c: #ffffff;
+  --on-base-g: #ffffff;
+  --on-base-u: #ffffff;
+}
+
+body.dark-theme.cb-safe {
+  --base-a: #56b4e9;
+  --base-t: #e69f00;
+  --base-c: #009e73;
+  --base-g: #d55e00;
+  --base-u: #cc79a7;
+  --danger: #f07b3f;
+  --success: #2dd4a4;
+  --strand-lead: #56b4e9;
+  --strand-lag: #cc79a7;
+  --chem-apolar: #e69f00;
+  --chem-polar: #2dd4a4;
+  --chem-acid: #f07b3f;
+  --chem-basic: #56b4e9;
+  --sanger-a: #2dd4a4;
+  --sanger-t: #f07b3f;
+  --sanger-c: #56b4e9;
+  --sanger-g: #e2e8f0;
+  --on-base-a: #0d1117;
+  --on-base-t: #0d1117;
+  --on-base-c: #0d1117;
+  --on-base-g: #ffffff;
+  --on-base-u: #0d1117;
+  --on-chem-apolar: #0d1117;
+  --on-chem-polar: #0d1117;
+  --on-chem-basic: #0d1117;
+}
 }
 
 @layer base {
@@ -5808,6 +5862,467 @@ body[data-layer="basic"] .eval-hub-tabs .is-teacher-tab:not(.active) {
   .wb-visual-tools {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* ============================================================
+ * ONDA 2: Configurações Unificadas, Okabe-Ito, Scaffolding Básica,
+ * Mobile Quickbar, DataViz Científico e Docência
+ * ============================================================ */
+#beta-cb-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Menu de Configurações Unificado (#settings-dialog) */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.settings-section {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-section h4,
+.settings-section-title {
+  margin: 0 0 2px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--fg);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.80rem;
+  color: var(--fg);
+}
+
+.settings-row.is-check {
+  justify-content: flex-start;
+  cursor: pointer;
+}
+
+.settings-row > label,
+.settings-row > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.settings-row select {
+  flex: 0 0 auto;
+  max-width: 58%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.78rem;
+  font-family: inherit;
+}
+
+.settings-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.settings-inline-actions,
+.settings-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.settings-status {
+  margin: 4px 0 0;
+  min-height: 1.2em;
+  font-size: 0.76rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.is-danger-btn {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+  color: var(--danger);
+}
+
+.is-danger-btn.is-armed {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+@media (max-width: 720px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+  .settings-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .settings-row.is-check {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .settings-row select {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+/* Camada Básica: onboarding unificado e acordeão dos 7 módulos avançados */
+body[data-layer="basic"] #wb-welcome-banner {
+  display: none;
+}
+
+body.dark-theme .wb-welcome-banner .muted-text {
+  color: #b1bac4;
+}
+
+body:not([data-layer="basic"]) .lab-more-summary {
+  display: none;
+}
+
+.lab-basic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body:not([data-layer="basic"]) .lab-advanced-details,
+body:not([data-layer="basic"]) .lab-more-list {
+  display: contents;
+}
+
+body[data-layer="basic"] .lab-advanced-details {
+  margin-top: 6px;
+  border-top: 1px dashed var(--border);
+  padding-top: 6px;
+}
+
+body[data-layer="basic"] .lab-more-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  user-select: none;
+}
+
+body[data-layer="basic"] .lab-more-summary::-webkit-details-marker {
+  display: none;
+}
+
+body[data-layer="basic"] .lab-more-summary::after {
+  content: "▸";
+  font-size: 0.78rem;
+  transition: transform 0.16s ease;
+}
+
+body[data-layer="basic"] .lab-advanced-details[open] .lab-more-summary::after {
+  transform: rotate(90deg);
+}
+
+body[data-layer="basic"] .lab-more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+/* Barra de atalho móvel (<= 640px) */
+.wb-mobile-quickbar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .wb-mobile-quickbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    min-height: 48px;
+    padding: 6px 8px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+  .wb-mobile-quickbar select {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 36px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.80rem;
+    font-family: inherit;
+  }
+  .wb-mobile-quickbar .beta-icon-btn {
+    flex: 0 0 auto;
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+
+/* Gradientes sutis de rolagem horizontal (fade mask) */
+#atlas-chapter-tabs {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+
+@media (max-width: 1080px) {
+  .wb-modules-card .lab-switcher {
+    align-items: center;
+  }
+  .wb-modules-card .lab-basic-list {
+    flex-direction: row;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+  body[data-layer] .wb-modules-card .lab-advanced-details {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 6px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+  body[data-layer] .wb-modules-card .lab-more-summary {
+    white-space: nowrap;
+    padding: 7px 11px;
+    flex: 0 0 auto;
+  }
+  body[data-layer] .wb-modules-card .lab-more-list {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .lab-switcher {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+  }
+}
+
+/* Régua numérica acima das bases do DNA Duplex */
+.bp-ruler-tick {
+  display: block;
+  min-height: 13px;
+  line-height: 13px;
+  font-size: 0.62rem;
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: 2px;
+  user-select: none;
+}
+
+.bp-ruler-tick.is-diff {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* Legenda e eixo X do gráfico Hardy-Weinberg */
+.hw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.hw-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hw-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.hw-swatch.is-obs {
+  background: var(--accent);
+}
+
+.hw-swatch.is-exp {
+  background: var(--base-a);
+  opacity: 0.78;
+}
+
+.hw-axis-x {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+/* Barra de KPIs qPCR acima da dobra */
+.qpcr-kpi-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.qpcr-kpi-chip {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qpcr-kpi-chip span {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.qpcr-kpi-chip strong {
+  font-size: 0.86rem;
+  color: var(--fg);
+}
+
+/* Legenda de cores do Cariótipo (Denver) */
+.karyo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin: 6px 0 10px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.karyo-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.karyo-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid var(--border);
+}
+
+.karyo-swatch.is-normal {
+  background: var(--surface-alt);
+  border-color: var(--accent);
+}
+
+.karyo-swatch.is-trisomy {
+  background: color-mix(in srgb, var(--danger) 28%, var(--surface));
+  border-color: var(--danger);
+}
+
+.karyo-swatch.is-mono {
+  background: color-mix(in srgb, var(--base-t) 32%, var(--surface));
+  border-color: var(--base-t);
+}
+
+.karyo-swatch.is-sex {
+  background: color-mix(in srgb, var(--base-a) 24%, var(--surface));
+  border-color: var(--base-a);
+}
+
+/* Tabela compacta de 64 códons para impressão A4 no Modo Docente */
+.docente-codon-ref {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  break-inside: avoid;
+}
+
+.docente-codon-ref h5 {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  color: var(--fg);
+}
+
+.docente-codon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 8px;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.docente-codon-cell {
+  padding: 2px 4px;
+  border-bottom: 1px dotted var(--border);
+}
+
+/* Barra de ações acionáveis no Meu Progresso */
+.progress-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
 }
 }
 

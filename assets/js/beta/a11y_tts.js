@@ -34,6 +34,24 @@ export function normalizeScientificSpeech(raw = '') {
 }
 
 const activeResetHandlers = new Set();
+let ttsRate = 1.0;
+try {
+  const savedRate = Number(typeof localStorage !== 'undefined' ? localStorage.getItem('proteinSynthesis.ttsRate') : NaN);
+  if (Number.isFinite(savedRate) && savedRate >= 0.7 && savedRate <= 1.5) ttsRate = savedRate;
+} catch { /* ignore */ }
+
+export function getTtsRate() {
+  return ttsRate;
+}
+
+export function setTtsRate(rate) {
+  const num = Number(rate);
+  ttsRate = Number.isFinite(num) ? Math.max(0.7, Math.min(1.5, Number(num.toFixed(2)))) : 1.0;
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem('proteinSynthesis.ttsRate', String(ttsRate));
+  } catch { /* ignore */ }
+  return ttsRate;
+}
 
 export function cancelAllTts() {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -65,7 +83,7 @@ export function bindTtsButton(btn, getTextFn, defaultHtml = '<i class="fas fa-vo
     if (!text) return;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'pt-BR';
-    u.rate = 1.0;
+    u.rate = ttsRate;
     u.onend = resetBtn;
     u.onerror = resetBtn;
     btn.setAttribute('aria-pressed', 'true');

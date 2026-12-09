@@ -5,6 +5,7 @@
  */
 
 import { analyzeLocal, generateRandomCodingDna } from './bio.js';
+import { CODON_TABLE } from '../shared/bioinformatics.js';
 import { getPref, setPref, saveMastery, loadMastery, getJsonPrefArray } from './store.js';
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS } from './labs_extra.js';
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint } from './quiz_bank.js';
@@ -315,6 +316,30 @@ export function generateDocenteList(forceReshuffle = false) {
       keyOl.appendChild(kLi);
     });
     sheet.appendChild(ol);
+    if (form.items.some(it => it.kind === 'molecular')) {
+      const refBox = document.createElement('div');
+      refBox.className = 'docente-codon-ref';
+      const refTitle = document.createElement('h5');
+      refTitle.textContent = 'Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)';
+      const grid = document.createElement('div');
+      grid.className = 'docente-codon-grid mono';
+      const bases = ['U', 'C', 'A', 'G'];
+      for (const b1 of bases) {
+        for (const b2 of bases) {
+          const cell = document.createElement('div');
+          cell.className = 'docente-codon-cell';
+          const entries = bases.map((b3) => {
+            const c = `${b1}${b2}${b3}`;
+            const info = CODON_TABLE[c];
+            return `${c}:${info?.abbr || '?'}`;
+          });
+          cell.textContent = entries.join(' · ');
+          grid.appendChild(cell);
+        }
+      }
+      refBox.append(refTitle, grid);
+      sheet.appendChild(refBox);
+    }
     preview.appendChild(sheet);
     answerKeys.push({ code: form.code, keyOl });
   });
@@ -713,10 +738,19 @@ export function initEvaluationStudio({
 
   renderQuiz();
 
+  const startMistakesReview = () => {
+    mistakesQueue = getJsonPrefArray('proteinSynthesis.quizMistakes', []);
+    reviewMistakesMode = mistakesQueue.length > 0;
+    quizIdx = 0;
+    syncMistakesButton();
+    renderQuiz();
+  };
+
   return {
     generateDocenteList,
     renderQuiz,
     syncLayer,
+    startMistakesReview,
     getDocenteItems: () => [...(cachedDocenteBank?.itemsA || [])],
     getCurrentQuizItem: () => currentQuizItem
   };

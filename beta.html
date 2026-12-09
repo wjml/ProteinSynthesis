@@ -62,10 +62,20 @@
         <i class="fas fa-eye-slash" id="beta-curtain-icon" aria-hidden="true"></i>
       </button>
 
+      <button type="button" class="beta-icon-btn beta-icon-only" id="beta-cb-toggle" aria-pressed="false"
+        aria-label="Alternar paleta daltônica Okabe-Ito" title="Paleta Daltônica (Okabe-Ito)">
+        <i class="fas fa-eye" aria-hidden="true"></i>
+      </button>
+
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-theme-toggle" aria-pressed="false"
         aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
         <i class="fas fa-moon" id="beta-theme-icon" aria-hidden="true"></i>
         <span id="beta-theme-label" class="sr-only">Escuro</span>
+      </button>
+
+      <button type="button" class="beta-icon-btn beta-icon-only" id="beta-settings-btn"
+        aria-label="Configurações unificadas" title="Configurações Unificadas">
+        <i class="fas fa-cog" aria-hidden="true"></i>
       </button>
 
       <a href="/classic" class="beta-classic-link" id="beta-to-classic" aria-label="Abrir a versão clássica" title="Abrir a versão clássica">
@@ -635,17 +645,24 @@
         <aside class="wb-rail">
           <div class="beta-card wb-modules-card" id="wb-modules-card">
             <div class="card-kicker">Módulos da Bancada</div>
-            <div class="lab-switcher" id="beta-lab-switcher" role="tablist" aria-label="Módulos da Bancada">
-              <button type="button" class="ref-item active" data-lab="molecular" data-lab-level="Básico"><i class="fas fa-dna" aria-hidden="true"></i> Síntese &amp; ORFs</button>
-              <button type="button" class="ref-item" data-lab="dogma" data-lab-level="Básico"><i class="fas fa-project-diagram" aria-hidden="true"></i> Dogma Central</button>
-              <button type="button" class="ref-item" data-lab="crispr" data-lab-level="Interm."><i class="fas fa-cut" aria-hidden="true"></i> CRISPR-Cas9 / Cas12a</button>
-              <button type="button" class="ref-item" data-lab="mendel" data-lab-level="Básico"><i class="fas fa-seedling" aria-hidden="true"></i> Genética Mendeliana</button>
-              <button type="button" class="ref-item" data-lab="popgen" data-lab-level="Interm."><i class="fas fa-chart-line" aria-hidden="true"></i> Populações &amp; Melhoramento</button>
-              <button type="button" class="ref-item" data-lab="pedigree" data-lab-level="Interm."><i class="fas fa-sitemap" aria-hidden="true"></i> Heredogramas &amp; Bayes</button>
-              <button type="button" class="ref-item" data-lab="karyotype" data-lab-level="Interm."><i class="fas fa-th-large" aria-hidden="true"></i> Cariótipo &amp; Citogenética</button>
-              <button type="button" class="ref-item" data-lab="research" data-lab-level="Avanç."><i class="fas fa-flask" aria-hidden="true"></i> Diagnóstico Molecular</button>
-              <button type="button" class="ref-item" data-lab="regulation" data-lab-level="Avanç."><i class="fas fa-layer-group" aria-hidden="true"></i> Regulação, Epigenética &amp; Reparo</button>
-              <button type="button" class="ref-item" data-lab="clinical" data-lab-level="Avanç."><i class="fas fa-microscope" aria-hidden="true"></i> Genômica Clínica &amp; NGS</button>
+            <div class="lab-switcher" id="beta-lab-switcher" role="navigation" aria-label="Módulos da Bancada">
+              <div class="lab-basic-list" role="tablist" aria-label="Módulos básicos">
+                <button type="button" class="ref-item active" data-lab="molecular" data-lab-level="Básico"><i class="fas fa-dna" aria-hidden="true"></i> Síntese &amp; ORFs</button>
+                <button type="button" class="ref-item" data-lab="dogma" data-lab-level="Básico"><i class="fas fa-project-diagram" aria-hidden="true"></i> Dogma Central</button>
+                <button type="button" class="ref-item" data-lab="mendel" data-lab-level="Básico"><i class="fas fa-seedling" aria-hidden="true"></i> Genética Mendeliana</button>
+              </div>
+              <details class="lab-advanced-details" id="wb-labs-more" open>
+                <summary class="lab-more-summary mono">Explorar módulos Interm. &amp; Avanç. (+7)</summary>
+                <div class="lab-more-list" role="tablist" aria-label="Módulos intermediários e avançados">
+                  <button type="button" class="ref-item" data-lab="crispr" data-lab-level="Interm."><i class="fas fa-cut" aria-hidden="true"></i> CRISPR-Cas9 / Cas12a</button>
+                  <button type="button" class="ref-item" data-lab="popgen" data-lab-level="Interm."><i class="fas fa-chart-line" aria-hidden="true"></i> Populações &amp; Melhoramento</button>
+                  <button type="button" class="ref-item" data-lab="pedigree" data-lab-level="Interm."><i class="fas fa-sitemap" aria-hidden="true"></i> Heredogramas &amp; Bayes</button>
+                  <button type="button" class="ref-item" data-lab="karyotype" data-lab-level="Interm."><i class="fas fa-th-large" aria-hidden="true"></i> Cariótipo &amp; Citogenética</button>
+                  <button type="button" class="ref-item" data-lab="research" data-lab-level="Avanç."><i class="fas fa-flask" aria-hidden="true"></i> Diagnóstico Molecular</button>
+                  <button type="button" class="ref-item" data-lab="regulation" data-lab-level="Avanç."><i class="fas fa-layer-group" aria-hidden="true"></i> Regulação, Epigenética &amp; Reparo</button>
+                  <button type="button" class="ref-item" data-lab="clinical" data-lab-level="Avanç."><i class="fas fa-microscope" aria-hidden="true"></i> Genômica Clínica &amp; NGS</button>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -670,9 +687,16 @@
 
         <!-- Painel Central: Sub-módulos da Bancada -->
         <div class="wb-center">
+          <div class="wb-mobile-quickbar" id="wb-mobile-quickbar" aria-label="Atalhos rápidos no celular">
+            <select id="wb-mobile-ref-select" class="beta-btn-mini" aria-label="Selecionar sequência de referência rápida">
+              <option value="">Escolher sequência...</option>
+            </select>
+            <button type="button" class="beta-btn-mini" id="wb-mobile-search-btn" aria-label="Busca rápida"><i class="fas fa-search" aria-hidden="true"></i></button>
+            <button type="button" class="beta-btn-mini" id="wb-mobile-settings-btn" aria-label="Configurações"><i class="fas fa-cog" aria-hidden="true"></i></button>
+          </div>
           <div class="wb-ins-expand-row" id="wb-inspector-restore-row">
             <button type="button" class="beta-btn-mini" id="wb-inspector-expand-btn" title="Exibir barra lateral do Inspector">
-              <span>Mostrar Inspector</span> <span aria-hidden="true">⤢</span>
+              <span>Mostrar Guia</span> <span aria-hidden="true">⤢</span>
             </button>
           </div>
           <div id="lab-panel-molecular" class="lab-panel">
@@ -688,6 +712,7 @@
                 </div>
               </div>
               <div class="wb-tour-actions">
+                <button type="button" class="beta-btn-primary" id="wb-tour-load-hbs-btn"><i class="fas fa-vial" aria-hidden="true"></i> Testar Anemia Falciforme (HbS)</button>
                 <button type="button" class="beta-btn-mini" data-tour-go="atlas">1. Atlas Cap. 1</button>
                 <button type="button" class="beta-btn-mini" data-tour-go="missions">2. Missões Práticas</button>
                 <button type="button" class="beta-btn-mini" data-tour-go="dogma">3. Dogma Central</button>
@@ -1270,7 +1295,7 @@
               <!-- Ligação Gênica & Crossing-over (cM) -->
               <div id="mendel-sub-linkage" class="mendel-subpanel" hidden>
                 <div class="mendel-controls">
-                  <label>Recombinação r (<span id="link-r-val" class="mono">20 cM</span>):
+                  <label>Recombinação r (<span id="link-r-val" class="mono">20% recomb. (20 u.m.)</span>):
                     <input type="range" id="link-r" min="0" max="0.5" step="0.02" value="0.2">
                   </label>
                   <label>Fase:
@@ -1546,6 +1571,12 @@
                   </select>
                 </label>
               </div>
+              <div class="karyo-legend mono" aria-label="Legenda de cores do cariótipo">
+                <span class="karyo-leg-item"><i class="karyo-swatch is-auto" aria-hidden="true"></i> Autossomo</span>
+                <span class="karyo-leg-item"><i class="karyo-swatch is-sex" aria-hidden="true"></i> Sexual (X/Y)</span>
+                <span class="karyo-leg-item"><i class="karyo-swatch is-anom" aria-hidden="true"></i> Anomalia / Aneuploidia</span>
+                <span class="karyo-leg-item"><i class="karyo-swatch is-trans" aria-hidden="true"></i> Translocação / Derivado</span>
+              </div>
               <div id="karyo-denver-grid" class="karyo-denver-grid"></div>
               <p id="karyo-desc" class="muted-text" data-visible-layers="intermediate advanced"></p>
               <div class="hydropathy-box" data-visible-layers="advanced">
@@ -1713,6 +1744,10 @@
                         <button type="button" class="beta-btn-mini active" data-qpcr-view="amp">Amplificação</button>
                         <button type="button" class="beta-btn-mini" data-qpcr-view="melt">Curva de Melting</button>
                       </div>
+                      <div class="inline-toggle-group" id="qpcr-scale-tabs" role="group" aria-label="Escala do eixo Y qPCR">
+                        <button type="button" class="beta-btn-mini active" data-qpcr-scale="linear">Linear</button>
+                        <button type="button" class="beta-btn-mini" data-qpcr-scale="log">Log₁₀ (ΔRn)</button>
+                      </div>
                       <label class="wt-compare-toggle"><input type="checkbox" id="qpcr-dimer-toggle"> <span>Dímero de primer (Melt)</span></label>
                     </div>
                   </div>
@@ -1724,6 +1759,7 @@
                     <label>E Alvo (%): <input class="u-w-62" type="number" id="qpcr-eff" step="1" min="75" max="125" value="100"></label>
                     <label>E Ref (%): <input class="u-w-62" type="number" id="qpcr-eff-ref" step="1" min="75" max="125" value="100"></label>
                   </div>
+                  <div id="qpcr-kpi-bar" class="qpcr-kpi-bar mono" aria-live="polite"></div>
                   <div id="qpcr-svg-host" class="atlas-svg-stage u-my-8"></div>
                   <div id="qpcr-out" class="mendel-summary mono"></div>
                 </div>
@@ -2312,11 +2348,12 @@
           <div class="popgen-controls u-mb-8">
             <label>Tema da Aula:
               <select id="bncc-plan-select">
-                <option value="dogma_hbs" selected>Dogma Central &amp; Anemia Falciforme (50 min)</option>
-                <option value="crispr_bioetica">CRISPR-Cas9/Cas12a &amp; Bioética (50 min)</option>
-                <option value="mendel_epistasia">Mendel, Epistasia &amp; 3 Pontos (50 min)</option>
-                <option value="popgen_evolucao">Hardy-Weinberg &amp; Deriva (50 min)</option>
-                <option value="genomica_clinica">Diagnóstico Molecular, NGS &amp; CPIC (50 min)</option>
+                <option value="dogma_hbs" selected>EM (50 min) · Dogma Central &amp; Anemia Falciforme</option>
+                <option value="crispr_bioetica">EM (50 min) · CRISPR-Cas9/Cas12a &amp; Bioética</option>
+                <option value="mendel_epistasia">EM (50 min) · Mendel, Sistema ABO &amp; Epistasia</option>
+                <option value="popgen_evolucao">EM (50 min) · Hardy-Weinberg &amp; Deriva Genética</option>
+                <option value="mapeamento_grad">Grad. (90 min) · Ligação, Mapeamento 3 Pontos &amp; LOD</option>
+                <option value="genomica_clinica">Grad./Pós (90 min) · Diagnóstico Molecular, NGS &amp; CPIC</option>
               </select>
             </label>
             <button type="button" class="beta-btn-primary" id="bncc-open-lab-btn"><i class="fas fa-dna" aria-hidden="true"></i> Abrir Bancada da Aula</button>
@@ -3009,6 +3046,155 @@
     <input type="text" id="search-input" class="wb-dna-input u-w-full u-minw-0 u-mb-10 u-tracking-0"
       placeholder="Digite: CRISPR, NMD, Epistasia, ΔF508, Populações, Cariótipo...">
     <div id="search-results" class="search-results-list"></div>
+  </dialog>
+
+  <!-- Modal Configurações Unificadas (Lazy Template) -->
+  <dialog id="settings-dialog" class="beta-dialog beta-dialog-lg" aria-labelledby="settings-dialog-title">
+    <template data-lazy-tpl>
+      <div class="dlg-head u-mb-10">
+        <div>
+          <div class="card-kicker">Preferências Locais (Offline · Sincronização ao Vivo)</div>
+          <h3 id="settings-dialog-title" class="u-m-0"><i class="fas fa-cog" aria-hidden="true"></i> Configurações Unificadas</h3>
+        </div>
+        <button type="button" class="beta-btn-mini" id="settings-close-btn" aria-label="Fechar configurações">✕</button>
+      </div>
+
+      <div class="settings-grid">
+        <section class="settings-section">
+          <h4>Aparência &amp; Acessibilidade</h4>
+          <label class="settings-row">
+            <span>Tema da interface</span>
+            <select id="cfg-theme">
+              <option value="light">Claro (Editorial)</option>
+              <option value="dark">Escuro (BenchLab IDE)</option>
+            </select>
+          </label>
+          <label class="settings-row">
+            <span>Paleta para daltonismo</span>
+            <select id="cfg-cb-safe">
+              <option value="default">Padrão</option>
+              <option value="okabe-ito">Okabe-Ito (Daltônica)</option>
+            </select>
+          </label>
+          <label class="settings-row">
+            <span>Movimento reduzido</span>
+            <select id="cfg-reduce-motion">
+              <option value="system">Seguir sistema</option>
+              <option value="reduce">Reduzir animações</option>
+            </select>
+          </label>
+          <label class="settings-row">
+            <span>Velocidade da Leitura em Voz Alta (TTS)</span>
+            <select id="cfg-tts-rate">
+              <option value="0.85">0.85× (Pausada)</option>
+              <option value="1">1.0× (Padrão)</option>
+              <option value="1.25">1.25× (Ágil)</option>
+            </select>
+          </label>
+          <label class="settings-row is-check">
+            <input type="checkbox" id="cfg-projector">
+            <span>Modo Projetor / Lousa Digital (atalho P)</span>
+          </label>
+          <label class="settings-row is-check">
+            <input type="checkbox" id="cfg-curtain">
+            <span>Cortina de Gabarito (oculta respostas · atalho R)</span>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h4>Nível Científico &amp; Interface</h4>
+          <label class="settings-row">
+            <span>Camada científica padrão</span>
+            <select id="cfg-layer">
+              <option value="basic">Básica (EM / Introdução)</option>
+              <option value="intermediate">Intermediária (Graduação)</option>
+              <option value="advanced">Avançada (Pós / Pesquisa)</option>
+            </select>
+          </label>
+          <label class="settings-row">
+            <span>Inspector direito nos Labs</span>
+            <select id="cfg-inspector-mode">
+              <option value="auto">Auto-colapsar nos Labs largos</option>
+              <option value="always_open">Sempre aberto</option>
+            </select>
+          </label>
+          <label class="settings-row">
+            <span>Orientação padrão de entrada DNA</span>
+            <select id="cfg-coding-mode">
+              <option value="template">Molde 3'→5'</option>
+              <option value="coding">Codificante 5'→3' (NCBI)</option>
+            </select>
+          </label>
+          <label class="settings-row">
+            <span>Código genético padrão</span>
+            <select id="cfg-genetic-code">
+              <option value="standard">Nuclear Padrão (NCBI #1)</option>
+              <option value="mito_vert">Mitocondrial Vertebrados (NCBI #2)</option>
+            </select>
+          </label>
+          <div class="settings-row">
+            <span>Tour Guiado da Camada Básica</span>
+            <button type="button" class="beta-btn-mini" id="cfg-reactivate-tour-btn">Reativar Tour</button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h4>Simuladores, Jogos &amp; Avaliação</h4>
+          <label class="settings-row">
+            <span>Velocidade padrão das animações</span>
+            <select id="cfg-anim-speed">
+              <option value="0.5">0.5× (Lenta)</option>
+              <option value="1">1× (Normal)</option>
+              <option value="1.5">1.5× (Ágil)</option>
+              <option value="2">2× (Rápida)</option>
+            </select>
+          </label>
+          <label class="settings-row">
+            <span>Organismo padrão dos Estúdios</span>
+            <select id="cfg-studio-org">
+              <option value="auto">Automático pelo gene</option>
+              <option value="euk">Eucarioto (80S / Pol II)</option>
+              <option value="prok">Procarioto (70S / σ⁷⁰)</option>
+            </select>
+          </label>
+          <label class="settings-row">
+            <span>Modo POE (Preveja antes de revelar)</span>
+            <select id="cfg-poe-mode">
+              <option value="on">Ativado (Preveja primeiro)</option>
+              <option value="off">Desativado (Revelar direto)</option>
+            </select>
+          </label>
+          <label class="settings-row">
+            <span>Tempo do Simulado ENEM</span>
+            <select id="cfg-enem-timer">
+              <option value="standard">Padrão (3 min/questão)</option>
+              <option value="aee">AEE +50% (4,5 min/questão)</option>
+              <option value="untimed">Sem Cronômetro</option>
+            </select>
+          </label>
+          <label class="settings-row is-check">
+            <input type="checkbox" id="cfg-auto-checkpoint">
+            <span>Pausar automaticamente em Checkpoints/Marcos</span>
+          </label>
+        </section>
+
+        <section class="settings-section">
+          <h4>Dados Locais (Offline)</h4>
+          <p class="muted-text u-fs-78 u-m-0">Todas as preferências, notas e progresso ficam salvos localmente neste navegador.</p>
+          <div class="settings-data-actions">
+            <button type="button" class="beta-btn-secondary" id="cfg-reset-prefs-btn"><i class="fas fa-undo" aria-hidden="true"></i> Restaurar preferências padrão</button>
+            <button type="button" class="beta-btn-secondary" id="cfg-export-backup-btn"><i class="fas fa-download" aria-hidden="true"></i> Exportar backup (.json)</button>
+            <button type="button" class="beta-btn-secondary" id="cfg-import-backup-btn"><i class="fas fa-file-import" aria-hidden="true"></i> Restaurar backup (.json)</button>
+            <input type="file" id="cfg-import-file" accept="application/json,.json" hidden>
+            <button type="button" class="beta-btn-secondary is-danger-btn" id="cfg-clear-data-btn">Limpar progresso e notas locais</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="dialog-actions u-mt-14">
+        <button type="button" id="settings-done-btn" class="beta-btn-primary">Concluído</button>
+      </div>
+    </template>
   </dialog>
 
   <div id="beta-toast" class="beta-toast" role="status" aria-live="polite" hidden></div>

@@ -12,92 +12,19 @@
  * 9. Pairwise Needleman-Wunsch, Citogenética Molecular e Desequilíbrio de Ligação (2N haplótipos)
  */
 
-import { reverseComplementDna } from '../shared/bioinformatics.js';
+import { reverseComplementDna, computeSantaLuciaTm } from '../shared/bioinformatics.js';
+
+export { computeSantaLuciaTm };
 
 /* ═══════════════════════════════════════════════════════════════
  * 1. DESIGNER DE PRIMERS PCR — SANTALUCIA & HICKS (2004) + [Mg²⁺]
  * ═══════════════════════════════════════════════════════════════ */
-// Parâmetros unificados de SantaLucia & Hicks (Annu. Rev. Biophys. 2004): [ΔH° (kcal/mol), ΔS° (cal/mol·K)]
-const NN_PARAMS = {
-  AA: [-7.6, -21.3], TT: [-7.6, -21.3],
-  AT: [-7.2, -20.4], TA: [-7.2, -21.3],
-  CA: [-8.5, -22.7], TG: [-8.5, -22.7],
-  GT: [-8.4, -22.4], AC: [-8.4, -22.4],
-  CT: [-7.8, -21.0], AG: [-7.8, -21.0],
-  GA: [-8.2, -22.2], TC: [-8.2, -22.2],
-  CG: [-10.6, -27.2], GC: [-9.8, -24.4],
-  GG: [-8.0, -19.9], CC: [-8.0, -19.9]
-};
-
 export function safeNumInput(rawOrEl, fallback, { min = -Infinity, max = Infinity } = {}) {
   const raw = rawOrEl && typeof rawOrEl === 'object' && 'value' in rawOrEl ? rawOrEl.value : rawOrEl;
   if (raw === '' || raw === null || raw === undefined) return fallback;
   const parsed = Number(raw);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.max(min, Math.min(max, parsed));
-}
-
-export function computeSantaLuciaTm(rawSeq = '', { naMm = 50, mgMm = 1.5, dntpMm = 0.8, primerNm = 250, oligoNm } = {}) {
-  const seq = String(rawSeq || '').toUpperCase().replace(/[^ATCG]/g, '');
-  const mgVal = Math.max(0, Number(mgMm) || 0);
-  const dntpVal = Math.max(0, Number(dntpMm) || 0);
-  if (seq.length < 4) return { seq, len: seq.length, gcPct: 0, tm: 0, dH: 0, dS: 0, mgMm: mgVal, mgFreeMm: 0, gcClamp: false, gc3Run: false, selfDimerRisk: false, hairpinRisk: false };
-
-  // SantaLucia & Hicks (2004): iniciação (+0.2 / -5.7) + penalidade por extremidade A/T (+2.2 / +6.9 por ponta A/T)
-  let dH = 0.2;
-  let dS = -5.7;
-  if (seq[0] === 'A' || seq[0] === 'T') { dH += 2.2; dS += 6.9; }
-  if (seq[seq.length - 1] === 'A' || seq[seq.length - 1] === 'T') { dH += 2.2; dS += 6.9; }
-
-  for (let i = 0; i < seq.length - 1; i++) {
-    const dinuc = seq.slice(i, i + 2);
-    const p = NN_PARAMS[dinuc];
-    if (p) { dH += p[0]; dS += p[1]; }
-  }
-
-  const R = 1.987; // cal/(mol·K)
-  const concNm = Number(oligoNm ?? primerNm) || 250;
-  const ct = Math.max(1e-9, concNm * 1e-9);
-  const naM = Math.max(0.005, (Number(naMm) || 50) / 1000);
-  // Mg²⁺ livre após quelação estequiométrica pelos dNTPs (~0.8 mM)
-  const mgFreeMm = mgVal > 0 ? Math.max(0, mgVal - dntpVal) : 0;
-  const mgM = mgFreeMm / 1000;
-  const monovalentEq = mgM > 0 ? naM + 3.3 * Math.sqrt(mgM) : naM;
-  const dSSalt = dS + 0.368 * (seq.length - 1) * Math.log(monovalentEq);
-  const tmRaw = (dH * 1000) / (dSSalt + R * Math.log(ct / 4)) - 273.15;
-
-  const gcCount = (seq.match(/[GC]/g) || []).length;
-  const gcPct = Number(((gcCount / seq.length) * 100).toFixed(1));
-  const tail5 = seq.slice(-5);
-  const gc5 = (tail5.match(/[GC]/g) || []).length;
-  const gcClamp = /[GC]$/.test(seq) && gc5 >= 1 && gc5 <= 3;
-  const gc3Run = /[GC]{4,}$/.test(seq);
-
-  // Checagem de auto-dímero 3' (≥4 pb c/ ≥2 G/C) e hairpin interno (stem ≥4 pb com loop ≥3 nt)
-  const tail4 = seq.slice(-4);
-  const rc = reverseComplementDna(seq);
-  const selfDimerRisk = rc.includes(tail4) && (tail4.match(/[GC]/g) || []).length >= 2;
-  let hairpinRisk = false;
-  for (let i = 0; i <= seq.length - 11 && !hairpinRisk; i++) {
-    const stem = seq.slice(i, i + 4);
-    if ((stem.match(/[GC]/g) || []).length < 2) continue;
-    if (seq.slice(i + 7).includes(reverseComplementDna(stem))) hairpinRisk = true;
-  }
-
-  return {
-    seq,
-    len: seq.length,
-    gcPct,
-    tm: Number(Math.max(0, tmRaw).toFixed(1)),
-    dH: Number(dH.toFixed(1)),
-    dS: Number(dSSalt.toFixed(1)),
-    mgMm: mgVal,
-    mgFreeMm: Number(mgFreeMm.toFixed(2)),
-    gcClamp,
-    gc3Run,
-    selfDimerRisk,
-    hairpinRisk
-  };
 }
 
 export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mgMm = 1.5, dntpMm = 0.8, primerNm = 250, taOverride = null, cycles = 30 } = {}) {
@@ -356,10 +283,14 @@ export function simulateBaseEditing(codingDna = '', target = null, editor = 'CBE
   }
 
   const label = editor === 'ABE' ? 'ABE (A·T → G·C · TadA-8e)' : 'CBE (C·G → T·A · APOBEC1)';
+  const bystanderRisk = edits.length > 1;
+  const bystanderWarn = bystanderRisk
+    ? ` ⚠ Risco de bystander editing (${edits.length} bases na janela nt 4–8).`
+    : '';
   const summary = edits.length
-    ? `${label}: ${edits.length} edição(ões) sem DSB na janela nt 4–8 → ${edits.map(e => `nt ${e.pos1} (${e.from}→${e.to}, pos. gRNA ${e.winPos})`).join(', ')}.`
+    ? `${label}: ${edits.length} edição(ões) sem DSB na janela nt 4–8 → ${edits.map(e => `nt ${e.pos1} (${e.from}→${e.to}, pos. gRNA ${e.winPos})`).join(', ')}.${bystanderWarn}`
     : `${label}: nenhuma base-alvo (${editor === 'ABE' ? 'A' : 'C'}) encontrada na janela ativa nt 4–8 deste protospacer.`;
-  return { edited: arr.join(''), edits, summary };
+  return { edited: arr.join(''), edits, bystanderRisk, summary };
 }
 
 export function scanCrisprOffTargets(dnaOrLoci = '', gRna = '', maxMismatches = 4, { nuclease = 'cas9' } = {}) {

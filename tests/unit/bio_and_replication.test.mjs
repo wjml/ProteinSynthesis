@@ -853,7 +853,8 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v62/);
+  assert.match(swSrc, /protein-synthesis-beta-v63/);
+  assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
   assert.ok(swSrc.includes('./assets/js/beta/svg_3d_defs.js'));
   assert.ok(!swSrc.includes('res.ok'));
@@ -1053,4 +1054,51 @@ test('Onda 1: Histidina pH<=6.5 em pontes salinas, Leitner SRS sem salto de card
   assert.equal(aboQ.diff, 'facil');
   assert.equal(aboQ.correct, 'Tipo A');
   assert.equal(quiz.STATIC_QUIZ_BANK.some(q => /\(pois /i.test(q.correct)), false);
+});
+
+test('Onda 2: SantaLucia NN unificado, ε280 ox/red, Base Editing bystanderRisk, TTS rate e planos EM/Graduação', async () => {
+  const shared = await import('../../assets/js/shared/bioinformatics.js');
+  const research = await import('../../assets/js/beta/research_engines.js');
+  const bio = await import('../../assets/js/beta/bio.js');
+  const tts = await import('../../assets/js/beta/a11y_tts.js');
+  const ped = await import('../../assets/js/beta/pedagogy_engines.js');
+
+  // 1. Paridade SantaLucia 2004 entre shared/bioinformatics.js, research_engines.js e bio.js
+  const primer = 'ATGGTGCACCTGACTCCTGT';
+  const tmShared = shared.computeSantaLuciaTm(primer);
+  const tmRes = research.computeSantaLuciaTm(primer);
+  assert.deepEqual(tmShared, tmRes);
+  const an = shared.analyzeSequence('TAC' + 'CACGTGGACTGAGGACACA'); // complementDna começa com ATGGTGCACCTGACTCCTGT
+  const adv = bio.computeAdvancedBioMetrics(an);
+  assert.equal(adv.primerTm, shared.computeSantaLuciaTm(an.complementDna.slice(0, 20)).tm);
+
+  // 2. ε280 oxidado vs reduzido para proteína com >=2 Cys (2 Cys -> 1 cistina -> +125 M^-1 cm^-1)
+  const cysProt = {
+    dna: 'TACACAACAACC',
+    complementDna: 'ATGTGTTGTTGG',
+    protein: [{ aa: 'M', abbr: 'MET' }, { aa: 'C', abbr: 'CYS' }, { aa: 'C', abbr: 'CYS' }, { aa: 'W', abbr: 'TRP' }],
+    codons: [{ codon: 'AUG', abbr: 'MET' }, { codon: 'UGU', abbr: 'CYS' }, { codon: 'UGU', abbr: 'CYS' }, { codon: 'UGG', abbr: 'TRP' }]
+  };
+  const epsMetrics = bio.computeAdvancedBioMetrics(cysProt);
+  assert.equal(epsMetrics.nCys, 2);
+  assert.equal(epsMetrics.eps280Red, 5500);
+  assert.equal(epsMetrics.eps280Ox, 5625);
+
+  // 3. Base Editing bystanderRisk quando há >=2 C na janela (pos 4..8)
+  const beMulti = research.simulateBaseEditing('AAACCCGGGGTTTTTTTTTTAGG', { index: 0, strand: '+', nuclease: 'cas9' }, 'CBE');
+  assert.equal(beMulti.bystanderRisk, true);
+  assert.match(beMulti.summary, /bystander/i);
+
+  // 4. TTS rate setter/getter com clamping
+  assert.equal(tts.setTtsRate(1.25), 1.25);
+  assert.equal(tts.getTtsRate(), 1.25);
+  assert.equal(tts.setTtsRate(1.0), 1.0);
+
+  // 5. Separação EM (50 min) vs Graduação (90 min) nos roteiros BNCC
+  assert.equal(ped.BNCC_LESSON_PLANS.mendel_epistasia.durationMin, 50);
+  assert.doesNotMatch(ped.formatLessonPlanMarkdown('mendel_epistasia'), /3 Pontos|LOD Score/i);
+  assert.equal(ped.BNCC_LESSON_PLANS.mapeamento_grad.durationMin, 90);
+  assert.match(ped.formatLessonPlanMarkdown('mapeamento_grad'), /90 minutos/);
+  assert.equal(ped.BNCC_LESSON_PLANS.genomica_clinica.durationMin, 90);
+  assert.match(ped.formatLessonPlanMarkdown('genomica_clinica'), /90 minutos/);
 });
