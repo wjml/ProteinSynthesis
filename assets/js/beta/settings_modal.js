@@ -58,7 +58,7 @@ export function isReducedMotionPreferred() {
 
 export function applyAnimSpeedToSelects(mult = 1) {
   const m = Number(mult) || 1;
-  // Mapeia multiplicador (0.5x/1x/1.5x/2x) para opções existentes dos estúdios (lenta / normal / rápida)
+  // Mapeia multiplicador (0.5x/1x/1.5x/2x) para opções existentes dos 5 estúdios
   const riboTxVal = m <= 0.75 ? '1500' : (m >= 1.4 ? '520' : '950');
   const replVal = m <= 0.75 ? '1100' : (m >= 1.4 ? '320' : '650');
   ['ribo-speed', 'tx-speed'].forEach((id) => {
@@ -67,6 +67,10 @@ export function applyAnimSpeedToSelects(mult = 1) {
   });
   const replSel = document.getElementById('repl-speed');
   if (replSel) replSel.value = replVal;
+  ['prot-speed', 'dogma-speed'].forEach((id) => {
+    const sel = document.getElementById(id);
+    if (sel) sel.value = String(m);
+  });
 }
 
 export function emitSettingsChanged(detail = {}) {

@@ -4,6 +4,7 @@
  */
 
 import { hydrateIcons } from './icons.js';
+import { createStudioTransport } from './studio_transport.js';
 import {
   computeReplicationStepLimits,
   sampleRibbonAt,
@@ -29,10 +30,12 @@ const COMP_DNA = { A: 'T', T: 'A', C: 'G', G: 'C' };
 /**
  * Controlador da animação interativa "Replicação Semiconservativa do DNA".
  */
-export function initReplicationController({ getDna, getWildDna, getPreferredOrg, onLoadDemo }) {
+export function initReplicationController({ getDna, getWildDna, getPreferredOrg, onLoadDemo, onOpenTranscription }) {
   const dialog = document.getElementById('replication-dialog');
   const openBtn = document.getElementById('wb-replication-btn');
   if (!dialog || !openBtn) return;
+
+  const openTxBridgeBtn = document.getElementById('repl-open-tx-btn');
 
   const emptyBox = document.getElementById('repl-empty-box');
   const demoBtn = document.getElementById('repl-load-demo-btn');
@@ -1312,11 +1315,16 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           const wy = 248 - 32 * (1 - tIn);
           const badgeW = 172;
           const badgeX = Math.max(badgeW / 2 + 8, Math.min(totalW - badgeW / 2 - 8, mx));
+          const ringR = 21;
+          const ringCirc = 2 * Math.PI * ringR;
+          const waitFrac = Math.max(0, Math.min(1, repl.mismatchWaitFrac ?? 1));
+          const ringOff = (ringCirc * (1 - waitFrac)).toFixed(1);
           enzFrontLayer.push(
             `<g class="repl-svg-enz-hit is-mismatch-reflex" data-enz="exo-fix" tabindex="0" role="button" aria-label="Excisar erro de pareamento com Exonuclease 3'→5'">`,
             `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="194" width="${badgeW}" height="74" rx="10" fill="rgba(0,0,0,0.001)"/>`,
             `<path d="M ${(mx - 14).toFixed(1)} 238 Q ${mx.toFixed(1)} 225 ${(mx + 14).toFixed(1)} 238" fill="none" stroke="var(--danger)" stroke-width="2.4" stroke-dasharray="3 2"/>`,
             `<circle cx="${mx}" cy="252" r="${pulse.toFixed(1)}" fill="rgba(220,38,38,0.24)" stroke="var(--danger)" stroke-width="2.2" stroke-dasharray="3 2"/>`,
+            `<circle class="repl-reflex-ring" cx="${mx}" cy="${wy.toFixed(1)}" r="${ringR}" fill="none" stroke="var(--danger)" stroke-width="2.6" stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringOff}" transform="rotate(-90 ${mx} ${wy.toFixed(1)})"/>`,
             `<line x1="${badgeX.toFixed(1)}" y1="214" x2="${mx}" y2="${(wy - 9).toFixed(1)}" stroke="var(--danger)" stroke-width="1.3" stroke-dasharray="2.5 2"/>`,
             `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="196" width="${badgeW}" height="18" rx="9" fill="var(--danger)" stroke="#fff" stroke-width="1.2"/>`,
             `<text x="${badgeX.toFixed(1)}" y="207.8" text-anchor="middle" font-size="7.3" font-weight="800" font-family="var(--font-mono)" fill="#fff">⚠ Erro! Clique para Excisar (Exo 3'→5')</text>`,
@@ -1991,15 +1999,24 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     if (!ctx || ctx.phase !== 'wait') return;
     ctx.phase = 'fix';
     ctx.resolvedByUser = byUser;
+    repl.proofTotal = (repl.proofTotal || 0) + 1;
+    if (byUser) repl.proofHits = (repl.proofHits || 0) + 1;
+    if (repl.mismatchWaitRaf) {
+      cancelAnimationFrame(repl.mismatchWaitRaf);
+      repl.mismatchWaitRaf = 0;
+    }
     if (repl.mismatchRaf) {
       cancelAnimationFrame(repl.mismatchRaf);
       repl.mismatchRaf = 0;
     }
     const { tmplB, okB, wrongB } = ctx;
+    const fidelityStr = byUser
+      ? `Fidelidade: 10⁻⁷ (Exo 3'→5' ativa · ${repl.proofHits}/${repl.proofTotal} acertos)`
+      : `Fidelidade: 10⁻⁴ (revisão tardia · ${repl.proofHits || 0}/${repl.proofTotal} acertos)`;
     if (statusEl) {
       statusEl.textContent = byUser
-        ? `✓ Reflexo Exonucleásico! Você acionou Exo 3'→5': clivando dNMP (${wrongB}) e restaurando ${tmplB}=${okB}...`
-        : `[Fase 2/3 · Proofreading] DNA Polimerase recua 3'→5': domínio exonucleásico (Exo 3'→5') cliva a ligação fosfodiéster e ejeta dNMP (${wrongB}).`;
+        ? `✓ Reflexo Exonucleásico! Você acionou Exo 3'→5': clivando dNMP (${wrongB}) e restaurando ${tmplB}=${okB} · ${fidelityStr}`
+        : `[Fase 2/3 · Proofreading] DNA Polimerase recua 3'→5': domínio exonucleásico (Exo 3'→5') cliva dNMP (${wrongB}) · ${fidelityStr}`;
     }
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     if (reduce) {
@@ -2067,17 +2084,39 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       statusEl.textContent = `[Fase 1/3 · Reflexo Exo 3'→5'] Posição ${repl.mismatchCol + 1}: erro ${tmplB}·${wrongB}! Clique na base vermelha para excisar (ou aguarde revisão automática).`;
     }
     repl.mismatchPhase = 0.24;
+    repl.mismatchWaitFrac = 1;
     renderReplicationScene(repl.animP);
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const reduce = document.body?.classList.contains('reduce-motion') || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     if (reduce) {
       return;
     }
+    const waitStart = performance.now();
+    const waitDur = 3200;
+    const tickWaitRing = (now) => {
+      if (repl.mismatchCtx?.phase !== 'wait') {
+        repl.mismatchWaitRaf = 0;
+        return;
+      }
+      const remFrac = Math.max(0, 1 - (now - waitStart) / waitDur);
+      repl.mismatchWaitFrac = remFrac;
+      const ringEl = repl.sceneSvg?.querySelector('.repl-reflex-ring');
+      if (ringEl) {
+        const circ = 2 * Math.PI * 21;
+        ringEl.setAttribute('stroke-dashoffset', (circ * (1 - remFrac)).toFixed(1));
+      }
+      if (remFrac > 0) {
+        repl.mismatchWaitRaf = requestAnimationFrame(tickWaitRing);
+      } else {
+        repl.mismatchWaitRaf = 0;
+      }
+    };
+    repl.mismatchWaitRaf = requestAnimationFrame(tickWaitRing);
     const waitTimer = setTimeout(() => {
       repl.timers.delete(waitTimer);
       if (repl.mismatchCtx?.phase === 'wait') {
         startMismatchFixPhase(false);
       }
-    }, 3200);
+    }, waitDur);
     repl.timers.add(waitTimer);
   });
 
@@ -2180,17 +2219,29 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
 
   resetBtn?.addEventListener('click', resetStage);
 
-  dialog.addEventListener('keydown', (e) => {
-    if (e.target.closest('button, select, input, a, summary, [role="button"]')) return;
-    if (e.key === ' ') {
-      e.preventDefault();
-      playBtn?.click();
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      stepBtn?.click();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
+  openTxBridgeBtn?.addEventListener('click', () => {
+    clearTimers();
+    setPlayUI(false);
+    if (dialog.open) dialog.close();
+    onOpenTranscription?.();
+  });
+
+  createStudioTransport({
+    rootEl: dialog,
+    onTogglePlay: () => playBtn?.click(),
+    onStepPrev: () => {
       if (backBtn && !backBtn.disabled) backBtn.click();
+    },
+    onStepNext: () => stepBtn?.click(),
+    onReset: () => resetBtn?.click(),
+    onSettingsChange: (detail) => {
+      if (detail?.studioDefaultOrg === 'euk' || detail?.studioDefaultOrg === 'prok') {
+        repl.org = detail.studioDefaultOrg;
+        if (dialog.open) {
+          applyOrganismMeta();
+          resetStage();
+        }
+      }
     }
   });
 }

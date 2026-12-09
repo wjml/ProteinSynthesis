@@ -1158,4 +1158,87 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Onda 3: SVG 3D v2 (Atlas/Labs/Estúdios), Transporte Unificado, Cirurgião SVG, Proofreading anel, tRNA 2.0 e Casos Clínicos', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/beta');
+
+    // 1. Lab CRISPR exibe ilustração inicial 3D mesmo antes de buscar PAMs
+    await page.locator('#beta-lab-switcher [data-lab="crispr"]').click();
+    await expect(page.locator('#crispr-map-svg svg')).toBeVisible();
+    const crisprHtml = await page.locator('#crispr-map-svg svg').innerHTML();
+    expect(crisprHtml).toContain('cr3d-rad-accent');
+    expect(crisprHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
+
+    // 2. Dogma Central: modo Câmera Foco Auto aplica vinheta .is-follow-cam
+    await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
+    await page.locator('#dogma-cam-toggle').click();
+    const hasVignette = await page.locator('#dogma-unified-svg').evaluate(el => el.parentElement.classList.contains('is-follow-cam'));
+    expect(hasVignette).toBe(true);
+
+    // 3. Carregar HBB HbS e testar ponte Replicação -> Transcrição + Proofreading anel + placar 10^-7
+    await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
+    await page.locator('#wb-ref-list .ref-item').first().click();
+    await page.locator('#wb-replication-btn').click();
+    await expect(page.locator('#replication-dialog')).toBeVisible();
+    await page.locator('#repl-mismatch-btn').click();
+    await expect(page.locator('#repl-scene-svg .repl-reflex-ring')).toBeVisible();
+    await page.locator('#repl-scene-svg [data-enz="exo-fix"]').click();
+    await expect(page.locator('#repl-status')).toContainText('10⁻⁷');
+    await page.locator('#repl-open-tx-btn').click();
+    await expect(page.locator('#transcription-dialog')).toBeVisible();
+
+    // 4. Transcrição: Cirurgião de Spliceossomo com alvos clicáveis no SVG + frameshift ao vivo
+    await page.locator('#tx-surgeon-toggle').check();
+    await expect(page.locator('#tx-scene-svg [data-splice-cut="shift"]')).toBeVisible();
+    await page.locator('#tx-scene-svg [data-splice-cut="shift"]').click();
+    await expect(page.locator('#tx-mature-strip')).toContainText('FRAMESHIFT');
+    await page.locator('#tx-scene-svg [data-splice-cut="exact"]').click();
+    await expect(page.locator('#tx-surgeon-bar .ribo-game-fb')).toContainText('Corte cirúrgico perfeito');
+    await expect(page.locator('#tx-status')).toContainText('Laços Lariat');
+    await page.locator('#tx-close-btn').click();
+
+    // 5. Ribossomo 3D + Desafio tRNA 2.0 (quase-cognatos + drag/click + recorde)
+    await page.locator('#wb-ribosome-btn').click();
+    await expect(page.locator('#ribosome-dialog')).toBeVisible();
+    const riboHtml = await page.locator('#ribo-scene-svg').innerHTML();
+    expect(riboHtml).toContain('rb3d-rad-accent');
+    await page.locator('#ribo-game-toggle').check();
+    await expect(page.locator('#ribo-game-opts button')).toHaveCount(3);
+    await page.locator('#ribo-close-btn').click();
+
+    // 6. Estrutura Proteica: tubo 3D + seletor #prot-speed + clique em resíduo abrindo #aa-dialog
+    await page.locator('#wb-protein-struct-btn').click();
+    await expect(page.locator('#protein-structure-dialog')).toBeVisible();
+    await page.locator('#prot-speed').selectOption('2');
+    await expect(page.locator('#prot-speed')).toHaveValue('2');
+    await page.locator('#prot-struct-svg [data-prot-res-idx="0"]').click();
+    await expect(page.locator('#aa-dialog')).toBeVisible();
+    await page.locator('#aa-close-btn').click();
+    await page.locator('#prot-close-btn').click();
+
+    // 7. Atlas Caps. 5, 6 e 10 com SVGs 3D sem NaN
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="diseases"]').click();
+    await expect(page.locator('#atlas-disease-svg svg')).toBeVisible();
+    expect(await page.locator('#atlas-disease-svg svg').innerHTML()).toContain('a5d-bead-accent');
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="crispr"]').click();
+    expect(await page.locator('#atlas-crispr-svg svg').innerHTML()).toContain('a6c-rad-accent');
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="regulation"]').click();
+    expect(await page.locator('#atlas-reg-svg svg').innerHTML()).toContain('a10r-rad-topo');
+
+    // 8. Casos Clínicos: Abrir no Lab exibe #wb-case-return-banner + Voltar + Refazer Caso
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await page.locator('#eval-hub-tabs [data-eval-tab="cases"]').click();
+    await page.locator('#case-open-lab-btn').click();
+    await expect(page.locator('#wb-case-return-banner')).toBeVisible();
+    await page.locator('#wb-case-return-btn').click();
+    await expect(page.locator('#eval-tab-cases')).toBeVisible();
+    await page.locator('#case-reset-btn').click();
+    await expect(page.locator('#case-step-title')).toContainText('Etapa 1/3');
+
+    expect(errors).toEqual([]);
+  });
 });

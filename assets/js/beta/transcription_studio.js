@@ -29,6 +29,7 @@ import {
 } from './dna_glyphs.js';
 import { build3dDefs } from './svg_3d_defs.js';
 import { translateRna } from './bio.js';
+import { createStudioTransport } from './studio_transport.js';
 
 export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome, onOpenNmd }) {
   const dialog = document.getElementById('transcription-dialog');
@@ -770,8 +771,22 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
               spliceDockT > 0.08 && attackT < 0.7 ? `<g opacity="${(spliceDockT * (1 - attackT * 0.6)).toFixed(2)}"><circle cx="${(drawX + 16).toFixed(1)}" cy="${(trackY - 26).toFixed(1)}" r="10.5" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6"/><text x="${(drawX + 16).toFixed(1)}" y="${(trackY - 23.2).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">U1</text><ellipse cx="${midX.toFixed(1)}" cy="${(bpY - 20).toFixed(1)}" rx="15" ry="9.5" fill="color-mix(in srgb, var(--accent) 20%, var(--surface))" stroke="var(--accent)" stroke-width="1.6"/><text x="${midX.toFixed(1)}" y="${(bpY - 17.2).toFixed(1)}" text-anchor="middle" font-size="7.0" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">U2</text><circle cx="${(drawX + intronWCur - 16).toFixed(1)}" cy="${(trackY - 26).toFixed(1)}" r="11" fill="color-mix(in srgb, var(--enz-lig) 20%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.5"/><text x="${(drawX + intronWCur - 16).toFixed(1)}" y="${(trackY - 23.5).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">U2AF</text></g>` : '',
               // Passo spliceAttack: ataque nucleofílico 2'-OH -> 5'-GU + anel catalítico U4/U5/U6
               attackT > 0.08 ? `<g opacity="${attackT.toFixed(2)}"><path d="M ${(midX - 8).toFixed(1)} ${(bpY - 2).toFixed(1)} Q ${(drawX + 18).toFixed(1)} ${(bpY - 24).toFixed(1)} ${(drawX + 12).toFixed(1)} ${(trackY - 10).toFixed(1)}" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="3 2"/><rect x="${(midX - 53).toFixed(1)}" y="${(bpY - 36).toFixed(1)}" width="106" height="18" rx="9" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6"/><text x="${midX.toFixed(1)}" y="${(bpY - 24.2).toFixed(1)}" text-anchor="middle" font-size="7.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">U4/U5/U6 · 2'-OH→GU</text></g>` : '',
-              canTriggerSplice && segIdx === 1 ? `<rect x="${(midX - 48).toFixed(1)}" y="${(trackY - 102).toFixed(1)}" width="96" height="20" rx="10" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 89).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="#fff">Excisar Lariat</text>` : '',
-              `</g>`
+              canTriggerSplice && segIdx === 1 && !tx.surgeonMode ? `<rect x="${(midX - 48).toFixed(1)}" y="${(trackY - 102).toFixed(1)}" width="96" height="20" rx="10" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 89).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="#fff">Excisar Lariat</text>` : '',
+              `</g>`,
+              tx.surgeonMode && tx.org === 'euk' && segIdx === 1 ? [
+                `<g class="dogma-svg-hit tx-splice-cut-hit" data-splice-cut="shift" tabindex="0" role="button" aria-label="Cortar 1 base dentro do Éxon 1 (−1 nt)">`,
+                `<rect x="${Math.max(58, drawX - 52).toFixed(1)}" y="${(trackY - 96).toFixed(1)}" width="84" height="20" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>`,
+                `<text x="${Math.max(100, drawX - 10).toFixed(1)}" y="${(trackY - 83).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">✂ −1 nt Éxon 1</text>`,
+                `</g>`,
+                `<g class="dogma-svg-hit tx-splice-cut-hit" data-splice-cut="exact" tabindex="0" role="button" aria-label="Cortar fronteira exata 5'-GU ··· AG-3' do Íntron 1">`,
+                `<rect x="${(midX - 48).toFixed(1)}" y="${(trackY - 120).toFixed(1)}" width="96" height="21" rx="10.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.4"/>`,
+                `<text x="${midX.toFixed(1)}" y="${(trackY - 106.5).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--on-accent)">✂ 5'-GU · AG-3'</text>`,
+                `</g>`,
+                `<g class="dogma-svg-hit tx-splice-cut-hit" data-splice-cut="retain" tabindex="0" role="button" aria-label="Reter Íntron 1 no RNAm maduro">`,
+                `<rect x="${(midX - 46).toFixed(1)}" y="${(trackY + 14).toFixed(1)}" width="92" height="17" rx="8.5" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.4" stroke-dasharray="3 2"/>`,
+                `<text x="${midX.toFixed(1)}" y="${(trackY + 25.2).toFixed(1)}" text-anchor="middle" font-size="6.9" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">Reter Íntron 1</text>`,
+                `</g>`
+              ].join('') : ''
             );
           }
           if (lariatT > 0.25 && (!m.altSplice || segIdx === 1)) {
@@ -962,6 +977,54 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     rebuildModel(true);
     renderSurgeonBar();
   });
+  let surgeonFbEl = null;
+  let surgeonOptsEl = null;
+
+  const evaluateSurgeonCut = (cutId) => {
+    if (!tx.surgeonMode || !tx.model) return;
+    const btns = surgeonOptsEl ? [...surgeonOptsEl.querySelectorAll('button')] : [];
+    const targetBtn = btns.find(b => b.dataset.spliceCut === cutId);
+    if (cutId === 'exact') {
+      targetBtn?.classList.add('is-correct');
+      btns.forEach(b => { b.disabled = true; });
+      if (surgeonFbEl) {
+        surgeonFbEl.textContent = '✓ Corte cirúrgico perfeito em 5\'-GU ··· AG-3\'! Quadro de leitura preservado e laço Lariat removido.';
+        surgeonFbEl.hidden = false;
+      }
+      if (statusEl) statusEl.textContent = '✓ Cirurgião de Spliceossomo: fronteira GU–A–AG excisada com preservação do quadro de leitura!';
+      animateToStep(tx.model.phases.spliceLariat, false);
+    } else if (cutId === 'shift') {
+      if (targetBtn) {
+        targetBtn.classList.add('is-wrong');
+        targetBtn.disabled = true;
+      }
+      const shiftedRna = (tx.model.matureMrna || 'AUGGUGCACCUGACUCCUGAG').slice(1);
+      const trRes = translateRna(shiftedRna);
+      const fsProt = (trRes?.protein || []).slice(0, 6).map(a => a.abbr).join('–') || 'STOP';
+      if (surgeonFbEl) {
+        surgeonFbEl.textContent = `✗ Erro de corte (−1 nt · Frameshift ao vivo!): leitura deslocada → ${fsProt}–STOP prematuro (truncamento / NMD)!`;
+        surgeonFbEl.hidden = false;
+      }
+      const stripEl = document.getElementById('tx-mature-strip');
+      if (stripEl) {
+        stripEl.textContent = `⚠ FRAMESHIFT (−1 nt): 5'-${shiftedRna.slice(0, 18)}… → ${fsProt}–STOP prematuro!`;
+      }
+    } else {
+      if (targetBtn) {
+        targetBtn.classList.add('is-wrong');
+        targetBtn.disabled = true;
+      }
+      if (surgeonFbEl) {
+        surgeonFbEl.textContent = '✗ Retenção de íntron: insere sequência intrônica com códon de parada precoce e dispara degradação via NMD!';
+        surgeonFbEl.hidden = false;
+      }
+      const stripEl = document.getElementById('tx-mature-strip');
+      if (stripEl) {
+        stripEl.textContent = '⚠ RETENÇÃO DE ÍNTRON 1: sequência intrônica mantida → STOP prematuro >55 nt antes da EJC (alvo NMD)!';
+      }
+    }
+  };
+
   const renderSurgeonBar = () => {
     if (!surgeonBar) return;
     const active = Boolean(tx.surgeonMode && tx.org === 'euk' && tx.model && tx.model.exons.length >= 2);
@@ -974,7 +1037,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     head.className = 'ribo-game-head';
     const prompt = document.createElement('strong');
     prompt.className = 'ribo-game-prompt';
-    prompt.textContent = 'Cirurgião de Spliceossomo: onde realizar o corte do Íntron 1 para preservar os éxons?';
+    prompt.textContent = 'Cirurgião de Spliceossomo: clique no alvo de corte no SVG (ou escolha abaixo) para excisar o Íntron 1 sem frameshift:';
     head.appendChild(prompt);
 
     const opts = document.createElement('div');
@@ -982,36 +1045,22 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     const fb = document.createElement('p');
     fb.className = 'ribo-game-fb';
     fb.hidden = true;
+    surgeonOptsEl = opts;
+    surgeonFbEl = fb;
 
+    // Ordem embaralhada (evita resposta correta fixa no botão 0)
     const choices = [
-      { id: 'exact', label: "Cortar fronteira exata 5'-GU ··· AG-3' (Íntron 1)", ok: true },
       { id: 'shift', label: 'Cortar 1 base dentro do Éxon 1 (−1 nt)', ok: false },
+      { id: 'exact', label: "Cortar fronteira exata 5'-GU ··· AG-3' (Íntron 1)", ok: true },
       { id: 'retain', label: 'Deixar Íntron 1 inteiro no RNAm maduro', ok: false }
     ];
     choices.forEach((ch) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'beta-btn-secondary ribo-game-opt mono';
+      btn.dataset.spliceCut = ch.id;
       btn.textContent = ch.label;
-      btn.addEventListener('click', () => {
-        if (ch.ok) {
-          btn.classList.add('is-correct');
-          opts.querySelectorAll('button').forEach(b => { b.disabled = true; });
-          fb.textContent = '✓ Corte cirúrgico perfeito! Quadro de leitura preservado e laço Lariat removido.';
-          fb.hidden = false;
-          if (tx.model) animateToStep(tx.model.phases.spliceLariat, false);
-        } else if (ch.id === 'shift') {
-          btn.classList.add('is-wrong');
-          btn.disabled = true;
-          fb.textContent = '✗ Erro de corte (−1 nt): deslocaria toda a leitura (Frameshift) gerando proteína truncada por STOP prematuro!';
-          fb.hidden = false;
-        } else {
-          btn.classList.add('is-wrong');
-          btn.disabled = true;
-          fb.textContent = '✗ Retenção de íntron: insere códons intrônicos e dispara degradação do mRNA (NMD)!';
-          fb.hidden = false;
-        }
-      });
+      btn.addEventListener('click', () => evaluateSurgeonCut(ch.id));
       opts.appendChild(btn);
     });
     surgeonBar.append(head, opts, fb);
@@ -1139,6 +1188,11 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   };
 
   svgWrap?.addEventListener('click', (e) => {
+    const cutHit = e.target.closest?.('[data-splice-cut]');
+    if (cutHit && tx.surgeonMode) {
+      evaluateSurgeonCut(cutHit.dataset.spliceCut);
+      return;
+    }
     const hit = e.target.closest?.('.dogma-svg-hit[data-tx-hit]');
     if (hit) {
       handleTxHit(hit);
@@ -1148,6 +1202,12 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   });
   svgWrap?.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
+    const cutHit = e.target.closest?.('[data-splice-cut]');
+    if (cutHit && tx.surgeonMode) {
+      e.preventDefault();
+      evaluateSurgeonCut(cutHit.dataset.spliceCut);
+      return;
+    }
     const hit = e.target.closest?.('.dogma-svg-hit[data-tx-hit]');
     if (hit) {
       e.preventDefault();
@@ -1155,18 +1215,23 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     }
   });
 
-  dialog.addEventListener('keydown', (e) => {
-    if (e.target.closest('button, select, input, a, summary, [role="button"]')) return;
-    if (e.key === ' ') {
-      e.preventDefault();
-      playBtn?.click();
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      stepBtn?.click();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
+  createStudioTransport({
+    rootEl: dialog,
+    onTogglePlay: () => playBtn?.click(),
+    onStepPrev: () => {
       if (backBtn && !backBtn.disabled) backBtn.click();
       else resetBtn?.click();
+    },
+    onStepNext: () => stepBtn?.click(),
+    onReset: () => resetBtn?.click(),
+    onSettingsChange: (detail) => {
+      if (detail?.studioDefaultOrg === 'euk' || detail?.studioDefaultOrg === 'prok') {
+        tx.org = detail.studioDefaultOrg;
+        if (dialog.open) {
+          rebuildModel(true);
+          renderSurgeonBar();
+        }
+      }
     }
   });
 }

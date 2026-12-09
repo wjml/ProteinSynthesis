@@ -5,6 +5,8 @@
 
 import { hydrateIcons } from './icons.js';
 import { CODONS } from './bio.js';
+import { createStudioTransport } from './studio_transport.js';
+import { getPref, setPref } from './store.js';
 import {
   BASE_COLORS,
   baseInk,
@@ -623,7 +625,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     largeParts.push(`<g transform="translate(0,${yTop.toFixed(1)})" opacity="${canonicalDone ? '0.68' : op60Init.toFixed(2)}">`);
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="largeSub" tabindex="0" role="button" aria-label="Subunidade Maior ${m.largeSub}">`,
-      `<path d="M 196 168 C 186 78, 248 44, 356 44 L 360 76 L 400 76 L 404 44 C 520 44, 574 78, 564 168 Z" fill="url(#riboLargeGrad)" stroke="var(--accent)" stroke-width="2.2" filter="url(#rb3d-shadow)"/>`,
+      `<path d="M 196 168 C 186 78, 248 44, 356 44 L 360 76 L 400 76 L 404 44 C 520 44, 574 78, 564 168 Z" fill="url(#rb3d-rad-accent)" stroke="var(--accent)" stroke-width="2.2" filter="url(#rb3d-shadow)"/>`,
+      `<path d="M 218 106 C 232 62, 276 52, 344 52" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.34" pointer-events="none"/>`,
       `<text x="${isBasic ? '218' : '254'}" y="74" font-size="${isBasic ? '9.0' : '10.5'}" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Subunidade Maior' : m.largeSub}</text>`,
       `</g>`
     );
@@ -1004,7 +1007,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const smallY = 232 + yOff + (canonicalDone ? 18 : 0);
     const smallParts = [
       `<g class="dogma-svg-hit" data-ribo-hit="smallSub" tabindex="0" role="button" aria-label="Subunidade Menor ${m.smallSub}" opacity="${canonicalDone ? '0.68' : '1'}" transform="translate(${dx40S.toFixed(1)},0) rotate(${ratchetDeg.toFixed(2)} 380 ${smallY + 20})">`,
-      `<path d="M 210 ${smallY} H 550 C 550 ${smallY + 40}, 490 ${smallY + 46}, 380 ${smallY + 46} C 270 ${smallY + 46}, 210 ${smallY + 40}, 210 ${smallY} Z" fill="url(#riboSmallGrad)" stroke="var(--strand-lead)" stroke-width="2" filter="url(#rb3d-shadow)"/>`,
+      `<path d="M 210 ${smallY} H 550 C 550 ${smallY + 40}, 490 ${smallY + 46}, 380 ${smallY + 46} C 270 ${smallY + 46}, 210 ${smallY + 40}, 210 ${smallY} Z" fill="url(#rb3d-rad-lead)" stroke="var(--strand-lead)" stroke-width="2" filter="url(#rb3d-shadow)"/>`,
+      `<path d="M 232 ${smallY + 8} H 528" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.32" pointer-events="none"/>`,
       `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isBasic ? "Subunidade Menor · Leitura 5' → 3' ▶" : `${m.smallSub} · Centro Decodificador · Leitura 5' → 3' ▶`}</text>`,
       `</g>`
     ];
@@ -1051,6 +1055,10 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     if (ch.ok) {
       ribo.gameHits++;
       ribo.gameStreak++;
+      const prevBest = Number(getPref('proteinSynthesis.trnaBestStreak', '0')) || 0;
+      if (ribo.gameStreak > prevBest) {
+        setPref('proteinSynthesis.trnaBestStreak', String(ribo.gameStreak));
+      }
       btn?.classList.add('is-correct');
       if (gameFbEl) {
         gameFbEl.textContent = `✓ Pareamento Watson-Crick exato! 5'-${targetCodon}-3' ↔ 3'-${ch.anti}-5' (${ch.aa}) acopla no ribossomo.`;
@@ -1093,12 +1101,19 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const targetCodon = st.codon;
     const correctAnti = anticodonFor(targetCodon);
     const allSenseCodons = Object.keys(CODONS).filter(c => CODONS[c].abbr !== 'STOP' && anticodonFor(c) !== correctAnti);
-    const d1Codon = allSenseCodons[(ribo.idx * 7 + 3) % allSenseCodons.length];
-    const d2Codon = allSenseCodons[(ribo.idx * 13 + 11) % allSenseCodons.length];
+    const diffCount = (a, b) => (a[0] !== b[0] ? 1 : 0) + (a[1] !== b[1] ? 1 : 0) + (a[2] !== b[2] ? 1 : 0);
+    const nearCognates = allSenseCodons.filter(c => diffCount(c, targetCodon) === 1 && c[2] === targetCodon[2] && CODONS[c].abbr !== st.aa.abbr);
+    const d1Codon = nearCognates.length
+      ? nearCognates[(ribo.idx * 5 + 1) % nearCognates.length]
+      : allSenseCodons[(ribo.idx * 7 + 3) % allSenseCodons.length];
+    const nonCognates = allSenseCodons.filter(c => diffCount(c, targetCodon) >= 2 && c !== d1Codon);
+    const d2Codon = nonCognates.length
+      ? nonCognates[(ribo.idx * 11 + 3) % nonCognates.length]
+      : allSenseCodons[(ribo.idx * 13 + 11) % allSenseCodons.length];
     const choices = [
-      { anti: correctAnti, aa: st.aa.abbr, ok: true },
-      { anti: anticodonFor(d1Codon), aa: CODONS[d1Codon].abbr, ok: false },
-      { anti: anticodonFor(d2Codon), aa: CODONS[d2Codon].abbr, ok: false }
+      { anti: correctAnti, aa: st.aa.abbr, ok: true, kind: 'cognato' },
+      { anti: anticodonFor(d1Codon), aa: CODONS[d1Codon].abbr, ok: false, kind: 'quase-cognato' },
+      { anti: anticodonFor(d2Codon), aa: CODONS[d2Codon].abbr, ok: false, kind: 'não-cognato' }
     ];
     const rot = (ribo.idx + targetCodon.charCodeAt(0)) % 3;
     const ordered = choices.slice(rot).concat(choices.slice(0, rot));
@@ -1107,10 +1122,11 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
     if (gamePromptEl) {
       gamePromptEl.textContent = ribo.idx === 0
-        ? `Iniciação · Códon 5'-${targetCodon}-3' no Sítio P — escolha o tRNA iniciador cognato (3'→5'):`
-        : `Decodificação · Códon 5'-${targetCodon}-3' no Sítio A — escolha o aminoacil-tRNA cognato (3'→5'):`;
+        ? `Iniciação · Códon 5'-${targetCodon}-3' no Sítio P — clique ou arraste o tRNA iniciador cognato (3'→5'):`
+        : `Decodificação · Códon 5'-${targetCodon}-3' no Sítio A — clique ou arraste o aminoacil-tRNA cognato (3'→5'):`;
     }
-    if (gameScoreEl) gameScoreEl.textContent = `Acertos: ${ribo.gameHits} / ${ribo.gameTotal} · Combo ×${ribo.gameStreak}`;
+    const bestStreak = Math.max(ribo.gameStreak, Number(getPref('proteinSynthesis.trnaBestStreak', '0')) || 0);
+    if (gameScoreEl) gameScoreEl.textContent = `Acertos: ${ribo.gameHits} / ${ribo.gameTotal} · Combo ×${ribo.gameStreak} (Recorde ×${bestStreak})`;
     if (gameFbEl) gameFbEl.hidden = true;
     gameOptsEl.textContent = '';
 
@@ -1118,10 +1134,30 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'beta-btn-secondary ribo-game-opt mono';
+      btn.dataset.trnaChoiceIdx = String(choiceIdx);
+      btn.draggable = true;
       btn.textContent = `tRNA-${ch.aa} (3'-${ch.anti}-5')`;
       btn.addEventListener('click', () => handleTrnaChoice(choiceIdx));
+      btn.addEventListener('dragstart', (ev) => {
+        ev.dataTransfer?.setData('text/plain', String(choiceIdx));
+        svgEl?.classList.add('is-trna-drop-ready');
+      });
+      btn.addEventListener('dragend', () => svgEl?.classList.remove('is-trna-drop-ready'));
       gameOptsEl.appendChild(btn);
     });
+    if (svgEl && svgEl.dataset.trnaDropBound !== '1') {
+      svgEl.dataset.trnaDropBound = '1';
+      svgEl.addEventListener('dragover', (ev) => {
+        if (ribo.gameMode) ev.preventDefault();
+      });
+      svgEl.addEventListener('drop', (ev) => {
+        if (!ribo.gameMode) return;
+        ev.preventDefault();
+        svgEl.classList.remove('is-trna-drop-ready');
+        const idx = Number(ev.dataTransfer?.getData('text/plain'));
+        if (Number.isInteger(idx) && idx >= 0) handleTrnaChoice(idx);
+      });
+    }
     gameBar.hidden = false;
   };
 
@@ -1667,18 +1703,20 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     onOpenStructure?.();
   });
 
-  dialog.addEventListener('keydown', (e) => {
-    if (e.target.closest('button, select, input, a, summary, [role="button"]')) return;
-    if (e.key === ' ') {
-      e.preventDefault();
-      playBtn?.click();
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      stepBtn?.click();
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
+  createStudioTransport({
+    rootEl: dialog,
+    onTogglePlay: () => playBtn?.click(),
+    onStepPrev: () => {
       if (backBtn && !backBtn.disabled) backBtn.click();
       else resetBtn?.click();
+    },
+    onStepNext: () => stepBtn?.click(),
+    onReset: () => resetBtn?.click(),
+    onSettingsChange: (detail) => {
+      if (detail?.studioDefaultOrg === 'euk' || detail?.studioDefaultOrg === 'prok') {
+        ribo.org = detail.studioDefaultOrg;
+        if (dialog.open) resetStage();
+      }
     }
   });
 }

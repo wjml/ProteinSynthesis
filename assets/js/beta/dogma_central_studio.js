@@ -25,6 +25,8 @@ import { resolveStructureModel, predictSecondaryStructure } from './protein_stru
 import { DOGMA_CHECKPOINTS, getCheckpointsForLayer } from './dogma_engine.js';
 import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
 import { hydrateIcons } from './icons.js';
+import { createStudioTransport } from './studio_transport.js';
+import { getPref } from './store.js';
 
 function chemInk(type = '') {
   if (type.includes('Apolar')) return 'var(--on-chem-apolar)';
@@ -152,8 +154,10 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   };
 
   const syncCamButton = () => {
-    if (!camToggleBtn) return;
+    const stageWrap = svgEl?.parentElement;
     const isFollow = st.camMode === 'follow';
+    if (stageWrap) stageWrap.classList.toggle('is-follow-cam', isFollow);
+    if (!camToggleBtn) return;
     camToggleBtn.classList.toggle('active', isFollow);
     camToggleBtn.setAttribute('aria-pressed', String(isFollow));
     camToggleBtn.innerHTML = `<i class="fas fa-video" aria-hidden="true"></i> ${isFollow ? 'Câmera: Foco Auto' : 'Câmera: Geral'}`;
@@ -691,12 +695,12 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       const rtEnz = isEuk ? 'RT / TERT' : 'RT Retroviral / Retron';
       rtParts.push(
         `<g>`,
-        `<path d="M 338 346 C 276 376, 88 376, 62 152" fill="none" stroke="var(--danger)" stroke-width="2.1" stroke-dasharray="5 3"/>`,
-        `<polygon points="58,158 62,146 67,158" fill="var(--danger)"/>`,
-        `<rect x="112" y="348" width="232" height="20" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.2"/>`,
-        `<text x="228" y="361" text-anchor="middle" font-size="6.7" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">Transcrição Reversa (RNA → cDNA · ${rtEnz})</text>`,
-        `<rect x="556" y="388" width="424" height="16" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>`,
-        `<text x="768" y="398.5" text-anchor="middle" font-size="6.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Barreira Central (Crick): Proteína ↛ RNA/DNA (sem tradução reversa)</text>`,
+        `<path d="M 332 344 C 266 382, 82 380, 62 156" fill="none" stroke="var(--danger)" stroke-width="2.1" stroke-dasharray="5 3"/>`,
+        `<polygon points="58,162 62,150 67,162" fill="var(--danger)"/>`,
+        `<rect x="108" y="356" width="238" height="20" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.2"/>`,
+        `<text x="227" y="369" text-anchor="middle" font-size="6.7" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">Transcrição Reversa (RNA → cDNA · ${rtEnz})</text>`,
+        `<rect x="556" y="394" width="424" height="16" rx="8" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>`,
+        `<text x="768" y="404.5" text-anchor="middle" font-size="6.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Barreira Central (Crick): Proteína ↛ RNA/DNA (sem tradução reversa)</text>`,
         `</g>`
       );
     }
@@ -837,6 +841,30 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     stopPlay();
     st.progress = Number(scrubber.value) || 0;
     renderScene();
+  });
+
+  createStudioTransport({
+    rootEl: panel,
+    isActiveFn: () => Boolean(panel && !panel.hidden && !document.querySelector('dialog[open]')),
+    speedSelectEl: speedSel,
+    initialSpeedMult: Number(getPref('proteinSynthesis.animSpeedMult', '1')) || 1,
+    onTogglePlay: animatePlay,
+    onStepPrev: () => {
+      const curIdx = getActivePhaseIndex(st.progress);
+      animateToPhase(phaseStops[Math.max(0, curIdx - 1)] ?? 0);
+    },
+    onStepNext: () => {
+      const curIdx = getActivePhaseIndex(st.progress);
+      animateToPhase(phaseStops[Math.min(phaseStops.length - 1, curIdx + 1)] ?? 100);
+    },
+    onReset: () => animateToPhase(0),
+    onSettingsChange: (detail) => {
+      if (detail?.studioDefaultOrg === 'euk' || detail?.studioDefaultOrg === 'prok') {
+        stopPlay();
+        st.org = detail.studioDefaultOrg;
+        renderScene();
+      }
+    }
   });
   playBtn?.addEventListener('click', animatePlay);
   prevBtn?.addEventListener('click', () => {

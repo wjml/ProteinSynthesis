@@ -42,27 +42,48 @@ export function build3dDefs(prefix = 's3d') {
     );
   });
 
-  // Gradientes volumétricos lineares para subunidades ribossomais, enzimas e cápsulas proteicas
+  // Gradientes volumétricos lineares reforçados (v2) + radiais (foco 32%, 28%) + cilindros 3D para cápsulas e cromátides
   VOL_PALETTE.forEach(({ key, cssVar }) => {
     parts.push(
       `<linearGradient id="${p}-vol-${key}" x1="0%" y1="0%" x2="0%" y2="100%">`,
-      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 26%, var(--surface))"/>`,
-      `  <stop offset="55%" stop-color="color-mix(in srgb, ${cssVar} 14%, var(--surface))"/>`,
-      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 9%, var(--surface-alt))"/>`,
+      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 38%, var(--surface))"/>`,
+      `  <stop offset="52%" stop-color="color-mix(in srgb, ${cssVar} 20%, var(--surface))"/>`,
+      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 12%, var(--surface-alt))"/>`,
+      `</linearGradient>`,
+      `<radialGradient id="${p}-rad-${key}" cx="32%" cy="28%" r="74%" fx="30%" fy="26%">`,
+      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 30%, #ffffff)"/>`,
+      `  <stop offset="55%" stop-color="color-mix(in srgb, ${cssVar} 24%, var(--surface))"/>`,
+      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 40%, var(--surface-alt))"/>`,
+      `</radialGradient>`,
+      `<linearGradient id="${p}-cyl-${key}" x1="0%" y1="0%" x2="100%" y2="0%">`,
+      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 28%, var(--surface-alt))"/>`,
+      `  <stop offset="28%" stop-color="color-mix(in srgb, ${cssVar} 14%, #ffffff)"/>`,
+      `  <stop offset="68%" stop-color="color-mix(in srgb, ${cssVar} 22%, var(--surface))"/>`,
+      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 44%, var(--surface-alt))"/>`,
+      `</linearGradient>`,
+      `<linearGradient id="${p}-cap-${key}" x1="0%" y1="0%" x2="0%" y2="100%">`,
+      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 52%, #ffffff)"/>`,
+      `  <stop offset="48%" stop-color="${cssVar}"/>`,
+      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 76%, #090d16)"/>`,
       `</linearGradient>`
     );
   });
 
-  // Glóbulo translúcido e núcleo hidrofóbico âmbar quente
+  // Glóbulo translúcido, tubo 3D especular e núcleo hidrofóbico âmbar quente
   parts.push(
-    `<radialGradient id="${p}-vol-globule" cx="38%" cy="32%" r="68%">`,
-    `  <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 18%, var(--surface))"/>`,
-    `  <stop offset="68%" stop-color="color-mix(in srgb, var(--accent) 10%, var(--surface))"/>`,
-    `  <stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 22%, var(--surface-alt))"/>`,
+    `<linearGradient id="${p}-tube" x1="0%" y1="0%" x2="0%" y2="100%">`,
+    `  <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 42%, #ffffff)"/>`,
+    `  <stop offset="45%" stop-color="var(--accent)"/>`,
+    `  <stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 68%, #090d16)"/>`,
+    `</linearGradient>`,
+    `<radialGradient id="${p}-vol-globule" cx="32%" cy="28%" r="70%">`,
+    `  <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 22%, var(--surface))"/>`,
+    `  <stop offset="68%" stop-color="color-mix(in srgb, var(--accent) 12%, var(--surface))"/>`,
+    `  <stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 26%, var(--surface-alt))"/>`,
     `</radialGradient>`,
-    `<radialGradient id="${p}-vol-core" cx="42%" cy="36%" r="64%">`,
-    `  <stop offset="0%" stop-color="color-mix(in srgb, var(--base-t) 34%, var(--surface))"/>`,
-    `  <stop offset="100%" stop-color="color-mix(in srgb, var(--base-t) 16%, var(--surface))"/>`,
+    `<radialGradient id="${p}-vol-core" cx="32%" cy="28%" r="66%">`,
+    `  <stop offset="0%" stop-color="color-mix(in srgb, var(--base-t) 36%, var(--surface))"/>`,
+    `  <stop offset="100%" stop-color="color-mix(in srgb, var(--base-t) 18%, var(--surface))"/>`,
     `</radialGradient>`,
     `<filter id="${p}-shadow" x="-18%" y="-18%" width="140%" height="145%">`,
     `  <feDropShadow dx="0" dy="2.2" stdDeviation="2.4" flood-color="#0f172a" flood-opacity="0.22"/>`,
@@ -156,4 +177,204 @@ export function emit3dSphere(targetArr, {
     );
   }
   if (opacity < 0.99) targetArr.push(`</g>`);
+}
+
+/**
+ * Emite uma cápsula 3D esquematizada (éxons, blocos de operons, promotores, PAM) com reflexo especular (32%, 28%).
+ */
+export function emit3dCapsule(targetArr, {
+  x = 0,
+  y = 0,
+  width = 80,
+  height = 28,
+  rx = 8,
+  fill = 'var(--accent)',
+  stroke = 'var(--surface)',
+  strokeWidth = 1.4,
+  label = '',
+  sublabel = '',
+  ink = '#ffffff',
+  fontSize = 9.2,
+  opacity = 1,
+  shadowFilter = ''
+} = {}) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(width) || !Number.isFinite(height) || width <= 1 || height <= 1) return;
+  const opStr = Math.max(0, Math.min(1, Number(opacity) || 0)).toFixed(2);
+  const filterAttr = shadowFilter ? ` filter="${shadowFilter}"` : '';
+  const r = Math.min(rx, height / 2, width / 2);
+  const specW = Math.max(6, width - Math.max(10, r * 1.4));
+  const specH = Math.max(2.2, Math.min(5.5, height * 0.22));
+  const specX = x + Math.max(4, (width - specW) * 0.32);
+  const specY = y + Math.max(2, height * 0.12);
+
+  if (opacity < 0.99) targetArr.push(`<g opacity="${opStr}">`);
+  targetArr.push(
+    `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" rx="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"${filterAttr}/>`,
+    `<rect x="${specX.toFixed(1)}" y="${specY.toFixed(1)}" width="${specW.toFixed(1)}" height="${specH.toFixed(1)}" rx="${(specH / 2).toFixed(1)}" fill="#ffffff" opacity="0.28" pointer-events="none"/>`
+  );
+  if (label && sublabel) {
+    targetArr.push(
+      `<text x="${(x + width / 2).toFixed(1)}" y="${(y + height * 0.44).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="${ink}">${label}</text>`,
+      `<text x="${(x + width / 2).toFixed(1)}" y="${(y + height * 0.78).toFixed(1)}" text-anchor="middle" font-size="${Math.max(6.4, fontSize - 1.5).toFixed(1)}" font-family="var(--font-mono)" fill="${ink}" opacity="0.90">${sublabel}</text>`
+    );
+  } else if (label) {
+    targetArr.push(
+      `<text x="${(x + width / 2).toFixed(1)}" y="${(y + height / 2 + fontSize * 0.34).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="${ink}">${label}</text>`
+    );
+  }
+  if (opacity < 0.99) targetArr.push(`</g>`);
+}
+
+/**
+ * Emite um blob enzimático orgânico 3D (simples ou bilobado REC+NUC para SpCas9/Cas12a/RNA Pol II/CAP/LacI)
+ * com iluminação global superior-esquerda (32%, 28%), rim-light e sombra suave.
+ */
+export function emit3dEnzymeBlob(targetArr, {
+  cx = 100,
+  cy = 60,
+  rx = 48,
+  ry = 28,
+  fill = 'var(--accent-soft)',
+  stroke = 'var(--accent)',
+  strokeWidth = 1.6,
+  bilobed = false,
+  label = '',
+  sublabel = '',
+  ink = 'var(--fg)',
+  fontSize = 8.4,
+  opacity = 1,
+  shadowFilter = ''
+} = {}) {
+  if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(rx) || !Number.isFinite(ry) || rx <= 2 || ry <= 2) return;
+  const opStr = Math.max(0, Math.min(1, Number(opacity) || 0)).toFixed(2);
+  const filterAttr = shadowFilter ? ` filter="${shadowFilter}"` : '';
+
+  if (opacity < 0.99) targetArr.push(`<g opacity="${opStr}">`);
+  if (bilobed) {
+    const xL = cx - rx;
+    const xR = cx + rx;
+    const yT = cy - ry;
+    const yB = cy + ry;
+    const pinchT = cy - ry * 0.62;
+    const pinchB = cy + ry * 0.64;
+    const d = [
+      `M ${xL.toFixed(1)} ${cy.toFixed(1)}`,
+      `C ${xL.toFixed(1)} ${yT.toFixed(1)}, ${(cx - rx * 0.24).toFixed(1)} ${(yT - ry * 0.08).toFixed(1)}, ${cx.toFixed(1)} ${pinchT.toFixed(1)}`,
+      `C ${(cx + rx * 0.24).toFixed(1)} ${(yT - ry * 0.08).toFixed(1)}, ${xR.toFixed(1)} ${yT.toFixed(1)}, ${xR.toFixed(1)} ${cy.toFixed(1)}`,
+      `C ${xR.toFixed(1)} ${yB.toFixed(1)}, ${(cx + rx * 0.24).toFixed(1)} ${(yB + ry * 0.08).toFixed(1)}, ${cx.toFixed(1)} ${pinchB.toFixed(1)}`,
+      `C ${(cx - rx * 0.24).toFixed(1)} ${(yB + ry * 0.08).toFixed(1)}, ${xL.toFixed(1)} ${yB.toFixed(1)}, ${xL.toFixed(1)} ${cy.toFixed(1)} Z`
+    ].join(' ');
+    targetArr.push(
+      `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"${filterAttr}/>`,
+      `<path d="M ${(xL + rx * 0.22).toFixed(1)} ${(cy - ry * 0.48).toFixed(1)} Q ${(cx - rx * 0.42).toFixed(1)} ${(yT + ry * 0.14).toFixed(1)} ${(cx - rx * 0.10).toFixed(1)} ${(pinchT + ry * 0.12).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.38" pointer-events="none"/>`
+    );
+  } else {
+    targetArr.push(
+      `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"${filterAttr}/>`,
+      `<path d="M ${(cx - rx * 0.56).toFixed(1)} ${(cy - ry * 0.34).toFixed(1)} Q ${(cx - rx * 0.18).toFixed(1)} ${(cy - ry * 0.72).toFixed(1)} ${(cx + rx * 0.22).toFixed(1)} ${(cy - ry * 0.52).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round" opacity="0.38" pointer-events="none"/>`
+    );
+  }
+  if (label) {
+    targetArr.push(
+      `<text x="${cx.toFixed(1)}" y="${(sublabel ? cy - 2 : cy + fontSize * 0.34).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="${ink}">${label}</text>`
+    );
+  }
+  if (sublabel) {
+    targetArr.push(
+      `<text x="${cx.toFixed(1)}" y="${(cy + fontSize + 1.5).toFixed(1)}" text-anchor="middle" font-size="${Math.max(6.2, fontSize - 1.4).toFixed(1)}" font-family="var(--font-mono)" fill="${ink}" opacity="0.86">${sublabel}</text>`
+    );
+  }
+  if (opacity < 0.99) targetArr.push(`</g>`);
+}
+
+/**
+ * Emite cromátide 3D com gradiente cilíndrico, clipPath para bandas G reais, centrômero e brilho especular.
+ */
+export function emit3dChromatid(targetArr, {
+  x = 3,
+  y = 2,
+  width = 10,
+  height = 40,
+  pRatio = 0.34,
+  bodyFill = 'var(--surface)',
+  accent = 'var(--accent)',
+  bandFill = 'var(--tpl-top)',
+  bandsP = [],
+  bandsQ = [],
+  clipId = 'chr-clip',
+  isDeletedP = false,
+  isRobFusion = false,
+  isTranslocated = false,
+  translocMode = ''
+} = {}) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(width) || !Number.isFinite(height) || height <= 6) return;
+  const effRatio = isRobFusion ? 0.38 : Math.max(0.14, Math.min(0.55, Number(pRatio) || 0.34));
+  const centroY = y + Math.round(height * effRatio);
+  const pTop = isDeletedP ? y + Math.round((centroY - y) * 0.58) : y;
+  const pH = Math.max(4, centroY - pTop - 1.5);
+  const qTop = centroY + 1.5;
+  const qH = Math.max(8, y + height - qTop);
+  const rArm = Math.min(4.2, width / 2);
+  const cx = x + width / 2;
+  const safeClip = String(clipId || 'chr').replace(/[^a-zA-Z0-9_-]/g, '');
+
+  targetArr.push(
+    `<defs><clipPath id="${safeClip}-p"><rect x="${x.toFixed(1)}" y="${pTop.toFixed(1)}" width="${width.toFixed(1)}" height="${pH.toFixed(1)}" rx="${rArm.toFixed(1)}"/></clipPath>`,
+    `<clipPath id="${safeClip}-q"><rect x="${x.toFixed(1)}" y="${qTop.toFixed(1)}" width="${width.toFixed(1)}" height="${qH.toFixed(1)}" rx="${rArm.toFixed(1)}"/></clipPath></defs>`
+  );
+
+  // Braço curto p
+  targetArr.push(
+    `<rect x="${x.toFixed(1)}" y="${pTop.toFixed(1)}" width="${width.toFixed(1)}" height="${pH.toFixed(1)}" rx="${rArm.toFixed(1)}" fill="${isRobFusion ? 'color-mix(in srgb, var(--base-u) 24%, var(--surface))' : bodyFill}" stroke="${isRobFusion ? 'var(--base-u)' : accent}" stroke-width="1.35"/>`
+  );
+  if (isDeletedP) {
+    targetArr.push(
+      `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${width.toFixed(1)}" height="${Math.max(4, pTop - y).toFixed(1)}" rx="3" fill="none" stroke="var(--danger)" stroke-width="1.2" stroke-dasharray="2 2"/>`
+    );
+  }
+  if (pH >= 6 && Array.isArray(bandsP) && bandsP.length) {
+    targetArr.push(`<g clip-path="url(#${safeClip}-p)">`);
+    bandsP.forEach(([frac, hFrac, op]) => {
+      targetArr.push(
+        `<rect x="${x.toFixed(1)}" y="${(pTop + pH * frac).toFixed(1)}" width="${width.toFixed(1)}" height="${Math.max(1.8, pH * hFrac).toFixed(1)}" fill="${bandFill}" opacity="${op}"/>`
+      );
+    });
+    targetArr.push(`</g>`);
+  }
+
+  // Constrição centromérica com relevo
+  targetArr.push(
+    `<ellipse cx="${cx.toFixed(1)}" cy="${centroY.toFixed(1)}" rx="${(width * 0.34).toFixed(1)}" ry="1.9" fill="${accent}"/>`
+  );
+
+  // Braço longo q
+  targetArr.push(
+    `<rect x="${x.toFixed(1)}" y="${qTop.toFixed(1)}" width="${width.toFixed(1)}" height="${qH.toFixed(1)}" rx="${rArm.toFixed(1)}" fill="${bodyFill}" stroke="${accent}" stroke-width="1.35"/>`
+  );
+  if (Array.isArray(bandsQ) && bandsQ.length) {
+    targetArr.push(`<g clip-path="url(#${safeClip}-q)">`);
+    bandsQ.forEach(([frac, hFrac, op]) => {
+      const by = qTop + qH * frac;
+      const bh = Math.max(2, qH * hFrac);
+      if (by + bh <= qTop + qH) {
+        targetArr.push(
+          `<rect x="${x.toFixed(1)}" y="${by.toFixed(1)}" width="${width.toFixed(1)}" height="${bh.toFixed(1)}" fill="${bandFill}" opacity="${op}"/>`
+        );
+      }
+    });
+    if (isTranslocated && !isRobFusion) {
+      const tipH = Math.max(5, Math.round(qH * (translocMode === 'longer' ? 0.36 : 0.28)));
+      targetArr.push(
+        `<rect x="${x.toFixed(1)}" y="${(qTop + qH - tipH).toFixed(1)}" width="${width.toFixed(1)}" height="${tipH}" fill="var(--base-u)" stroke="var(--danger)" stroke-width="1.1" opacity="0.86"/>`
+      );
+    }
+    targetArr.push(`</g>`);
+  }
+
+  // Filete especular cilíndrico 3D (iluminação 32%)
+  const specX = x + width * 0.28;
+  if (pH >= 6) {
+    targetArr.push(`<line x1="${specX.toFixed(1)}" y1="${(pTop + 2).toFixed(1)}" x2="${specX.toFixed(1)}" y2="${(pTop + pH - 2).toFixed(1)}" stroke="#ffffff" stroke-width="1.2" opacity="0.42" stroke-linecap="round" pointer-events="none"/>`);
+  }
+  targetArr.push(`<line x1="${specX.toFixed(1)}" y1="${(qTop + 2.5).toFixed(1)}" x2="${specX.toFixed(1)}" y2="${(qTop + qH - 2.5).toFixed(1)}" stroke="#ffffff" stroke-width="1.3" opacity="0.44" stroke-linecap="round" pointer-events="none"/>`);
 }

@@ -853,8 +853,9 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v63/);
+  assert.match(swSrc, /protein-synthesis-beta-v64/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
+  assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
   assert.ok(swSrc.includes('./assets/js/beta/svg_3d_defs.js'));
   assert.ok(!swSrc.includes('res.ok'));
@@ -1101,4 +1102,44 @@ test('Onda 2: SantaLucia NN unificado, ε280 ox/red, Base Editing bystanderRisk,
   assert.match(ped.formatLessonPlanMarkdown('mapeamento_grad'), /90 minutos/);
   assert.equal(ped.BNCC_LESSON_PLANS.genomica_clinica.durationMin, 90);
   assert.match(ped.formatLessonPlanMarkdown('genomica_clinica'), /90 minutos/);
+});
+
+test('Onda 3: SVG 3D v2 (emit3dCapsule/EnzymeBlob/Chromatid) sem NaN e transporte unificado studio_transport', async () => {
+  const s3d = await import('../../assets/js/beta/svg_3d_defs.js');
+  const tr = await import('../../assets/js/beta/studio_transport.js');
+
+  const defs = s3d.build3dDefs('t3d');
+  assert.ok(defs.includes('t3d-rad-accent') && defs.includes('t3d-cyl-accent') && defs.includes('t3d-tube'));
+  assert.ok(defs.includes('cx="32%" cy="28%"'));
+  assert.equal(/NaN|Infinity|undefined/.test(defs), false);
+
+  const out = [];
+  s3d.emit3dCapsule(out, { x: 10, y: 20, width: 90, height: 30, label: 'Éxon 1', sublabel: 'AUG GUG' });
+  s3d.emit3dEnzymeBlob(out, { cx: 120, cy: 60, rx: 55, ry: 28, bilobed: true, label: 'SpCas9' });
+  s3d.emit3dChromatid(out, { x: 3, y: 2, width: 10, height: 42, pRatio: 0.35, bandsP: [[0.3, 0.2, 0.6]], bandsQ: [[0.2, 0.15, 0.7]], clipId: 'u1' });
+  const joined = out.join('');
+  assert.equal(/NaN|Infinity|undefined/.test(joined), false);
+  assert.ok(joined.includes('Éxon 1') && joined.includes('SpCas9') && joined.includes('clipPath'));
+
+  // Transporte unificado: presets, clamping e disparo de atalhos
+  assert.equal(tr.SPEED_PRESETS.length, 4);
+  assert.equal(tr.clampSpeedMult(0.5), 0.5);
+  assert.equal(tr.clampSpeedMult(1.5), 1.5);
+  assert.equal(tr.clampSpeedMult(9), 2);
+  let played = 0;
+  let stepped = 0;
+  let reset = 0;
+  const ctrl = tr.createStudioTransport({
+    isActiveFn: () => true,
+    onTogglePlay: () => { played++; },
+    onStepNext: () => { stepped++; },
+    onReset: () => { reset++; }
+  });
+  ctrl.handleKeyDown({ key: ' ', code: 'Space', preventDefault: () => {} });
+  ctrl.handleKeyDown({ key: 'ArrowRight', preventDefault: () => {} });
+  ctrl.handleKeyDown({ key: 'r', preventDefault: () => {} });
+  assert.equal(played, 1);
+  assert.equal(stepped, 1);
+  assert.equal(reset, 1);
+  ctrl.destroy();
 });

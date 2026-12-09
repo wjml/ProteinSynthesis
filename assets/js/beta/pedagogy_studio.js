@@ -44,6 +44,7 @@ export function initPedagogyHub({
   setMode,
   selectAtlasChapter,
   openLab,
+  showCaseReturnBanner,
   openQuizMistakes,
   openAtlasFlashcards,
   getDocenteItems,
@@ -458,9 +459,21 @@ export function initPedagogyHub({
   $('case-open-lab-btn')?.addEventListener('click', () => {
     const c = CLINICAL_CASE_TRAILS[activeCaseId];
     if (!c?.jump) return;
+    showCaseReturnBanner?.(c);
     setMode?.(c.jump.mode);
     if (c.jump.lab) openLab?.(c.jump.lab);
     if (c.jump.subTab) setTimeout(() => openSubTabIfNeeded(c.jump.subTab), 60);
+  });
+  $('case-reset-btn')?.addEventListener('click', () => {
+    const c = CLINICAL_CASE_TRAILS[activeCaseId];
+    if (!c) return;
+    delete caseProgress[c.id];
+    Object.keys(caseOptOrders).forEach((k) => {
+      if (k.startsWith(`${c.id}:`)) delete caseOptOrders[k];
+    });
+    activeCaseStep = 0;
+    renderClinicalCase();
+    showToast?.(`Caso reiniciado: ${c.title}.`, 'fa-undo');
   });
   renderClinicalCase();
 
@@ -621,8 +634,9 @@ export function initPedagogyHub({
     }
 
     if ($('progress-footer-meta')) {
+      const trnaBest = Number(getPref('proteinSynthesis.trnaBestStreak', '0')) || 0;
       $('progress-footer-meta').textContent =
-        `Caderno de Erros pendentes: ${sum.mistakesPending} | Flashcards SRS revisados: ${sum.srsReviewed} (${sum.srsDue} para revisar hoje) | Simulados realizados: ${sum.mockCount} (Melhor: ${sum.mockBestPct}%)`;
+        `Caderno de Erros pendentes: ${sum.mistakesPending} | Flashcards SRS revisados: ${sum.srsReviewed} (${sum.srsDue} para revisar hoje) | Simulados realizados: ${sum.mockCount} (Melhor: ${sum.mockBestPct}%) | Recorde Desafio tRNA: ×${trnaBest}`;
     }
   };
   $('progress-refresh-btn')?.addEventListener('click', renderProgressDashboard);

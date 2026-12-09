@@ -24,6 +24,7 @@ import {
 } from './advanced_genomics_engines.js';
 import { safeNumInput } from './research_engines.js';
 import { getPref } from './store.js';
+import { build3dDefs, emit3dCapsule, emit3dEnzymeBlob, emit3dSphere } from './svg_3d_defs.js';
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -99,6 +100,9 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       if (!host) return;
       host.textContent = '';
       const svg = makeStageSvg('0 0 640 282', 'Diagrama estrutural dos operons bacterianos lac e trp');
+      const agDefs = elSvg('defs');
+      agDefs.innerHTML = build3dDefs('ag3d');
+      svg.appendChild(agDefs);
       svg.appendChild(elSvg('rect', { x: 4, y: 4, width: 632, height: 274, rx: 10, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
 
       // Bloco Superior: Operon lac (mascarado até predição POE para evitar spoiler)
@@ -106,7 +110,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
         lacPoeRevealed ? `OPERON LAC · ${lac.stateLabel}` : 'OPERON LAC · Aguardando predição POE'));
       svg.appendChild(elSvg('line', { x1: 24, y1: 68, x2: 616, y2: 68, stroke: 'var(--muted)', 'stroke-width': 3.5 }));
 
-      const chipFill = (toneClr, active = true) => (active ? `color-mix(in srgb, ${toneClr} 22%, var(--surface))` : 'var(--surface)');
+      const chipFill = (toneClr, active = true) => (active ? `color-mix(in srgb, ${toneClr} 24%, var(--surface))` : 'var(--surface)');
       const lacBlocks = lacPoeRevealed ? [
         [28, 56, 'CAP', lac.capActive ? 'var(--accent)' : 'var(--muted)', lac.capActive],
         [90, 56, 'P (Prom.)', 'var(--strand-lead)', true],
@@ -122,29 +126,36 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
         [346, 124, 'lacY (Perm.)', 'var(--muted)', false],
         [478, 128, 'lacA (Trans.)', 'var(--muted)', false]
       ];
+      const opParts = [];
       lacBlocks.forEach(([x, w, lbl, clr, isActive]) => {
-        svg.appendChild(elSvg('rect', {
-          x, y: 53, width: w, height: 28, rx: 6,
-          fill: chipFill(clr, isActive), stroke: clr, 'stroke-width': isActive ? 1.8 : 1.1
-        }));
-        svg.appendChild(elSvg('text', {
-          x: x + w / 2, y: 71, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 700,
-          'font-family': 'IBM Plex Mono, monospace', fill: isActive ? 'var(--fg)' : 'var(--muted)'
-        }, lbl));
+        emit3dCapsule(opParts, {
+          x, y: 53, width: w, height: 28, rx: 7,
+          fill: chipFill(clr, isActive), stroke: clr, strokeWidth: isActive ? 1.8 : 1.1,
+          label: lbl, ink: isActive ? 'var(--fg)' : 'var(--muted)', fontSize: 9.0,
+          shadowFilter: isActive ? 'url(#ag3d-shadow)' : ''
+        });
       });
       if (lacPoeRevealed) {
         if (lac.capActive) {
-          svg.appendChild(elSvg('rect', { x: 26, y: 29, width: 60, height: 18, rx: 9, fill: 'var(--accent)', stroke: 'var(--surface)' }));
-          svg.appendChild(elSvg('text', { x: 56, y: 41, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, fill: 'var(--on-accent)' }, 'cAMP-CAP'));
-          svg.appendChild(elSvg('path', { d: 'M 86 38 Q 104 34 114 49', fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.6 }));
+          emit3dEnzymeBlob(opParts, {
+            cx: 56, cy: 38, rx: 32, ry: 11,
+            fill: 'url(#ag3d-rad-accent)', stroke: 'var(--accent)', strokeWidth: 1.5,
+            label: 'cAMP-CAP', ink: 'var(--accent)', fontSize: 7.4, shadowFilter: 'url(#ag3d-shadow)'
+          });
+          opParts.push(`<path d="M 88 38 Q 104 34 114 49" fill="none" stroke="var(--accent)" stroke-width="1.6"/>`);
         }
         if (lac.repressorBound) {
-          // Tetrâmero LacI em 4 subunidades sobre O
-          [[173, 39], [185, 39], [173, 47], [185, 47]].forEach(([cx, cy]) => {
-            svg.appendChild(elSvg('circle', { cx, cy, r: 5.8, fill: 'var(--danger)', stroke: 'var(--surface)', 'stroke-width': 1 }));
+          // Tetrâmero LacI 3D em 4 subunidades esféricas sobre O
+          [[173, 38], [185, 38], [173, 47], [185, 47]].forEach(([cx, cy]) => {
+            emit3dSphere(opParts, { cx, cy, r: 5.8, fill: 'url(#ag3d-bead-danger)', stroke: 'var(--surface)', strokeWidth: 1, shadowFilter: 'url(#ag3d-shadow)' });
           });
-          svg.appendChild(elSvg('text', { x: 200, y: 46, 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'LacI'));
+          opParts.push(`<text x="200" y="46" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--danger)">LacI</text>`);
         }
+      }
+      const opG = elSvg('g');
+      opG.innerHTML = opParts.join('');
+      svg.appendChild(opG);
+      if (lacPoeRevealed) {
         if (lac.inducerExclusion) {
           svg.appendChild(elSvg('rect', { x: 422, y: 28, width: 194, height: 18, rx: 9, fill: 'var(--danger-soft)', stroke: 'var(--danger)', 'stroke-width': 1.2 }));
           svg.appendChild(elSvg('text', { x: 519, y: 40, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'EIIA^Glc bloqueia LacY (Exclusão indutor)'));
@@ -174,16 +185,18 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
         [92, 134, 'Líder trpL (1·2·3·4)', trp.antiterminator ? 'var(--accent)' : 'var(--supercoil)', true],
         [232, 198, 'trpE · D · C · B · A', trp.levelPct >= 50 ? 'var(--accent)' : 'var(--muted)', trp.levelPct >= 50]
       ];
+      const trpParts = [];
       trpBlocks.forEach(([x, w, lbl, clr, isActive]) => {
-        svg.appendChild(elSvg('rect', {
-          x, y: 157, width: w, height: 28, rx: 6,
-          fill: chipFill(clr, isActive), stroke: clr, 'stroke-width': isActive ? 1.8 : 1.1
-        }));
-        svg.appendChild(elSvg('text', {
-          x: x + w / 2, y: 175, 'text-anchor': 'middle', 'font-size': 8.8, 'font-weight': 700,
-          'font-family': 'IBM Plex Mono, monospace', fill: isActive ? 'var(--fg)' : 'var(--muted)'
-        }, lbl));
+        emit3dCapsule(trpParts, {
+          x, y: 157, width: w, height: 28, rx: 7,
+          fill: chipFill(clr, isActive), stroke: clr, strokeWidth: isActive ? 1.8 : 1.1,
+          label: lbl, ink: isActive ? 'var(--fg)' : 'var(--muted)', fontSize: 8.6,
+          shadowFilter: isActive ? 'url(#ag3d-shadow)' : ''
+        });
       });
+      const trpG = elSvg('g');
+      trpG.innerHTML = trpParts.join('');
+      svg.appendChild(trpG);
       // Caixa 2D grampo trpL à direita (x=444..622) com pareamento G≡C / A=U visível nas hastes
       svg.appendChild(elSvg('rect', { x: 444, y: 144, width: 178, height: 112, rx: 8, fill: 'var(--surface)', stroke: 'var(--border)' }));
       const drawHairpinRungs = (xL, xR, yTop, yBot, count, pairClr) => {

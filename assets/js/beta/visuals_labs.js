@@ -8,7 +8,10 @@
  * - Genética Populacional: Eixos, grade e linha de referência no gráfico Monte Carlo
  */
 
+import { build3dDefs, emit3dCapsule, emit3dEnzymeBlob, emit3dChromatid } from './svg_3d_defs.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
+let chromClipSeq = 0;
 
 function elSvg(tag, attrs = {}, text = '') {
   const node = document.createElementNS(SVG_NS, tag);
@@ -64,86 +67,44 @@ export function renderChromosomeSvg({
   });
 
   const accent = isAnomaly ? 'var(--danger)' : (isSex ? 'var(--base-u)' : 'var(--accent)');
-  const bodyFill = isAnomaly ? 'var(--danger-soft)' : (isSex ? 'rgba(137,87,229,0.16)' : 'var(--surface)');
+  const cylKey = isAnomaly ? 'danger' : (isSex ? 'u' : 'accent');
   const bandFill = isAnomaly ? 'var(--danger)' : (isSex ? 'var(--base-u)' : 'var(--tpl-top)');
+  const clipUid = `chr${++chromClipSeq}`;
 
-  const effRatio = isRobFusion ? 0.38 : pRatio;
   const topPad = isAcrocentric && !isRobFusion ? 5 : 2;
-  const centroY = topPad + Math.round((totalH - topPad + 2) * effRatio);
-  const pTop = isDeletedP ? topPad + Math.round((centroY - topPad) * 0.58) : topPad;
-  const pH = Math.max(4, centroY - pTop - 1.5);
-  const qTop = centroY + 1.5;
-  const qH = Math.max(8, 2 + totalH - qTop);
-
-  // Satélites / regiões NOR características nos acrocêntricos (grupos D e G: pares 13, 14, 15, 21, 22)
-  if (isAcrocentric && !isRobFusion) {
-    svg.appendChild(elSvg('line', { x1: 6, y1: 3, x2: 6, y2: pTop, stroke: accent, 'stroke-width': 1 }));
-    svg.appendChild(elSvg('line', { x1: 10, y1: 3, x2: 10, y2: pTop, stroke: accent, 'stroke-width': 1 }));
-    svg.appendChild(elSvg('circle', { cx: 6, cy: 2.2, r: 1.5, fill: accent }));
-    svg.appendChild(elSvg('circle', { cx: 10, cy: 2.2, r: 1.5, fill: accent }));
-  }
-
-  // Braço curto (p) — ou braço q21 fundido em der(14;21)
-  svg.appendChild(elSvg('rect', {
-    x: 3, y: pTop, width: 10, height: pH, rx: 4,
-    fill: isRobFusion ? 'rgba(126,34,206,0.22)' : bodyFill,
-    stroke: isRobFusion ? 'var(--base-u)' : accent,
-    'stroke-width': 1.4
-  }));
-  // Marcador de deleção terminal 5p- (Cri-du-Chat)
-  if (isDeletedP) {
-    svg.appendChild(elSvg('rect', {
-      x: 3, y: 2, width: 10, height: Math.max(4, pTop - 2), rx: 3,
-      fill: 'none', stroke: 'var(--danger)', 'stroke-width': 1.2, 'stroke-dasharray': '2 2'
-    }));
-  }
-
-  // Constrição centromérica com heterocromatina pericentromérica
-  svg.appendChild(elSvg('ellipse', {
-    cx: 8, cy: centroY, rx: 3.3, ry: 1.9,
-    fill: accent
-  }));
-
-  // Braço longo (q)
-  svg.appendChild(elSvg('rect', {
-    x: 3, y: qTop, width: 10, height: qH, rx: 4,
-    fill: bodyFill, stroke: accent, 'stroke-width': 1.4
-  }));
-  // Segmento translocado recíproco t(9;22) no terminal do braço longo q (der(9) alongado / der(22) Filadélfia encurtado)
-  if (isTranslocated && !isRobFusion) {
-    const tipH = Math.max(5, Math.round(qH * (translocMode === 'longer' ? 0.36 : 0.28)));
-    svg.appendChild(elSvg('rect', {
-      x: 3, y: qTop + qH - tipH, width: 10, height: tipH, rx: 3,
-      fill: 'var(--base-u)', stroke: 'var(--danger)', 'stroke-width': 1.2, opacity: 0.85
-    }));
-  }
-
-  // Bandas G citogenéticas autênticas por par (p + q)
   const gSpec = (pairNum && CHROM_GBANDS[pairNum]) || {
-    p: pH >= 9 ? [[0.35, 0.24, 0.58]] : [],
+    p: totalH >= 28 ? [[0.35, 0.24, 0.58]] : [],
     q: totalH >= 42 ? [[0.2, 0.14, 0.62], [0.48, 0.16, 0.72], [0.76, 0.12, 0.52]] : [[0.26, 0.18, 0.65], [0.64, 0.16, 0.55]]
   };
-  if (pH >= 7) {
-    gSpec.p.forEach(([frac, hFrac, op]) => {
-      svg.appendChild(elSvg('rect', {
-        x: 3.9, y: (pTop + pH * frac).toFixed(1), width: 8.2, height: Math.max(1.8, pH * hFrac).toFixed(1),
-        rx: 0.6, fill: bandFill, opacity: op
-      }));
-    });
-  }
-  gSpec.q.forEach(([frac, hFrac, op]) => {
-    const by = qTop + qH * frac;
-    const bh = Math.max(2, qH * hFrac);
-    if (by + bh <= qTop + qH - 1) {
-      svg.appendChild(elSvg('rect', {
-        x: 3.9, y: by.toFixed(1), width: 8.2, height: bh.toFixed(1),
-        rx: 0.6, fill: bandFill, opacity: op
-      }));
-    }
-  });
-  // Brilho especular vertical sutil simulando cromátides 3D
-  svg.appendChild(elSvg('line', { x1: 5.4, y1: qTop + 3, x2: 5.4, y2: qTop + qH - 3, stroke: '#ffffff', 'stroke-width': 1.1, opacity: 0.35, 'stroke-linecap': 'round' }));
 
+  const parts = [`<defs>${build3dDefs(clipUid)}</defs>`];
+  // Satélites / regiões NOR características nos acrocêntricos (grupos D e G: pares 13, 14, 15, 21, 22)
+  if (isAcrocentric && !isRobFusion) {
+    parts.push(
+      `<line x1="6" y1="3" x2="6" y2="${topPad}" stroke="${accent}" stroke-width="1"/>`,
+      `<line x1="10" y1="3" x2="10" y2="${topPad}" stroke="${accent}" stroke-width="1"/>`,
+      `<circle cx="6" cy="2.2" r="1.5" fill="${accent}"/>`,
+      `<circle cx="10" cy="2.2" r="1.5" fill="${accent}"/>`
+    );
+  }
+  emit3dChromatid(parts, {
+    x: 3,
+    y: topPad,
+    width: 10,
+    height: totalH - topPad + 2,
+    pRatio,
+    bodyFill: `url(#${clipUid}-cyl-${cylKey})`,
+    accent,
+    bandFill,
+    bandsP: gSpec.p,
+    bandsQ: gSpec.q,
+    clipId: clipUid,
+    isDeletedP,
+    isRobFusion,
+    isTranslocated,
+    translocMode
+  });
+  svg.innerHTML = parts.join('');
   return svg;
 }
 
@@ -319,17 +280,54 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
 export function renderCrisprMap(host, dna, target) {
   if (!host) return;
   host.textContent = '';
+  host.hidden = false;
   if (!dna || !target) {
-    host.hidden = true;
+    // Ilustração esquemática inicial 3D (SpCas9 bilobada + gRNA + PAM NGG) antes da varredura
+    const svgEmpty = elSvg('svg', {
+      viewBox: '0 0 640 132',
+      role: 'img',
+      'aria-label': 'Esquema inicial CRISPR-Cas9: complexo ribonucleoproteico SpCas9, gRNA 20 nt e sítio PAM NGG'
+    });
+    const parts = [`<defs>${build3dDefs('cr3d')}</defs>`];
+    parts.push(`<rect x="4" y="4" width="632" height="124" rx="10" fill="var(--bg)" stroke="var(--border)"/>`);
+    emit3dEnzymeBlob(parts, {
+      cx: 320, cy: 64, rx: 168, ry: 46, bilobed: true,
+      fill: 'url(#cr3d-rad-accent)', stroke: 'var(--accent)', strokeWidth: 1.6,
+      shadowFilter: 'url(#cr3d-shadow)'
+    });
+    parts.push(
+      `<rect x="28" y="52" width="584" height="9" rx="3" fill="var(--surface-alt)" stroke="var(--border)"/>`,
+      `<rect x="28" y="68" width="584" height="9" rx="3" fill="var(--surface-alt)" stroke="var(--border)"/>`,
+      `<path d="M 184 52 Q 290 36 396 52" fill="none" stroke="var(--base-u)" stroke-width="2.1" stroke-dasharray="4 2"/>`
+    );
+    emit3dCapsule(parts, {
+      x: 184, y: 50, width: 212, height: 14, rx: 4,
+      fill: 'url(#cr3d-cap-lead)', stroke: 'var(--base-a)', strokeWidth: 1.2,
+      label: 'gRNA Protospacer (20 nt · Seed 8 nt)', ink: '#ffffff', fontSize: 7.4
+    });
+    emit3dCapsule(parts, {
+      x: 400, y: 49, width: 64, height: 16, rx: 4,
+      fill: 'var(--base-t)', stroke: 'var(--surface)', strokeWidth: 1.1,
+      label: 'PAM NGG', ink: '#ffffff', fontSize: 7.5
+    });
+    parts.push(
+      `<line x1="364" y1="34" x2="364" y2="86" stroke="var(--danger)" stroke-width="2" stroke-dasharray="3 2"/>`,
+      `<text x="364" y="26" text-anchor="middle" font-size="8.0" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--danger)">DSB (−3 pb)</text>`,
+      `<text x="320" y="114" text-anchor="middle" font-size="8.4" font-family="IBM Plex Mono, monospace" fill="var(--muted)">Carregue uma sequência (≥24 nt) e clique em "Buscar Sítios PAM" para mapear alvos reais SpCas9/Cas12a.</text>`
+    );
+    svgEmpty.innerHTML = parts.join('');
+    host.appendChild(svgEmpty);
     return;
   }
-  host.hidden = false;
 
   const svg = elSvg('svg', {
     viewBox: '0 0 640 138',
     role: 'img',
     'aria-label': `Mapa do alvo CRISPR-${target.nuclease === 'cas12a' ? 'Cas12a' : 'Cas9'} com PAM ${target.pam}`
   });
+  const crDefs = elSvg('defs');
+  crDefs.innerHTML = build3dDefs('cr3d');
+  svg.appendChild(crDefs);
 
   const isCas12a = target.nuclease === 'cas12a';
   const isRev = target.strand === '-';
@@ -343,7 +341,7 @@ export function renderCrisprMap(host, dna, target) {
   const totalLen = Math.max(1, dna.length);
   const mapX = (pos) => 24 + (pos / totalLen) * 592;
 
-  // Silhueta editorial bilobada da nuclease (REC + NUC com domínios RuvC/HNH envolvendo o R-loop)
+  // Silhueta 3D bilobada da nuclease (REC + NUC com domínios RuvC/HNH envolvendo o R-loop)
   const px1 = mapX(protoStart);
   const px2 = mapX(protoEnd);
   const pamX1 = mapX(pamStart);
@@ -352,12 +350,16 @@ export function renderCrisprMap(host, dna, target) {
   const envR = Math.min(620, Math.max(px2, pamX2) + 18);
   const envMid = (envL + envR) / 2;
   const envW = Math.max(70, envR - envL);
-  svg.appendChild(elSvg('path', {
-    d: `M${envL.toFixed(1)} 60 C${envL.toFixed(1)} 30, ${(envMid - envW * 0.14).toFixed(1)} 26, ${envMid.toFixed(1)} 37 C${(envMid + envW * 0.14).toFixed(1)} 26, ${envR.toFixed(1)} 30, ${envR.toFixed(1)} 60 C${envR.toFixed(1)} 90, ${(envMid + envW * 0.16).toFixed(1)} 94, ${envMid.toFixed(1)} 84 C${(envMid - envW * 0.16).toFixed(1)} 94, ${envL.toFixed(1)} 90, ${envL.toFixed(1)} 60 Z`,
-    fill: isCas12a ? 'rgba(126,34,206,0.09)' : 'rgba(15,118,110,0.09)',
-    stroke: isCas12a ? 'var(--base-u)' : 'var(--accent)',
-    'stroke-width': 1.5, 'stroke-dasharray': '5 3'
-  }));
+  const blobG = elSvg('g');
+  const blobParts = [];
+  emit3dEnzymeBlob(blobParts, {
+    cx: envMid, cy: 61, rx: envW / 2, ry: 31, bilobed: true,
+    fill: isCas12a ? 'url(#cr3d-rad-u)' : 'url(#cr3d-rad-accent)',
+    stroke: isCas12a ? 'var(--base-u)' : 'var(--accent)', strokeWidth: 1.5,
+    shadowFilter: 'url(#cr3d-shadow)'
+  });
+  blobG.innerHTML = blobParts.join('');
+  svg.appendChild(blobG);
   const nucLblX = Math.max(88, Math.min(552, envMid));
   svg.appendChild(elSvg('text', {
     x: nucLblX.toFixed(1), y: 106, 'text-anchor': 'middle',

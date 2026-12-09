@@ -694,6 +694,13 @@
             <button type="button" class="beta-btn-mini" id="wb-mobile-search-btn" aria-label="Busca rápida"><i class="fas fa-search" aria-hidden="true"></i></button>
             <button type="button" class="beta-btn-mini" id="wb-mobile-settings-btn" aria-label="Configurações"><i class="fas fa-cog" aria-hidden="true"></i></button>
           </div>
+          <div class="wb-case-return-banner" id="wb-case-return-banner" hidden role="region" aria-label="Retorno ao Caso Clínico">
+            <span id="wb-case-return-label" class="u-fg-semibold">Investigando Caso Clínico</span>
+            <div class="inline-toggle-group">
+              <button type="button" class="beta-btn-primary" id="wb-case-return-btn">Voltar para o Caso Clínico →</button>
+              <button type="button" class="beta-btn-mini" id="wb-case-return-close" aria-label="Dispensar aviso de caso clínico">✕</button>
+            </div>
+          </div>
           <div class="wb-ins-expand-row" id="wb-inspector-restore-row">
             <button type="button" class="beta-btn-mini" id="wb-inspector-expand-btn" title="Exibir barra lateral do Inspector">
               <span>Mostrar Guia</span> <span aria-hidden="true">⤢</span>
@@ -2322,6 +2329,7 @@
                 <option value="case_fmr1">Caso 4 · X Frágil (Trincas CGG &amp; CpG)</option>
               </select>
               <button type="button" class="beta-btn-secondary" id="case-open-lab-btn"><i class="fas fa-flask" aria-hidden="true"></i> Abrir no Lab</button>
+              <button type="button" class="beta-btn-mini" id="case-reset-btn" title="Reiniciar as 3 etapas deste caso clínico"><i class="fas fa-undo" aria-hidden="true"></i> Refazer Caso</button>
               <button type="button" class="beta-btn-mini" id="case-tts-btn" aria-pressed="false" title="Ler etapa do caso clínico em voz alta"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
             </div>
           </div>
@@ -2897,6 +2905,8 @@
             Checkpoint</button>
           <button type="button" class="beta-btn-secondary" id="repl-mismatch-btn" data-visible-layers="intermediate advanced" title="Simular incorporação de base incorreta e revisão exonucleásica 3'→5' (proofreading)"><i class="fas fa-exclamation-triangle"></i>
             Simular Erro (Exo)</button>
+          <button type="button" class="beta-btn-mini" id="repl-open-tx-btn" title="Continuar fluxo para Transcrição & Splicing com este DNA">
+            Transcrever DNA →</button>
         </div>
         <div class="repl-right-controls">
           <label class="wt-compare-toggle" data-visible-layers="intermediate advanced" title="Exibe a alça trombone ligando a polimerase da Fita Tardia ao replissoma (τ)">
@@ -3031,6 +3041,15 @@
           <button type="button" class="beta-btn-secondary" id="prot-reset-btn"><i class="fas fa-undo" aria-hidden="true"></i> 1ª Ordem</button>
           <button type="button" class="beta-btn-secondary" id="prot-challenge-btn" title="Testar conceito estrutural"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint</button>
         </div>
+        <label class="wt-compare-toggle">
+          <span>Velocidade:</span>
+          <select id="prot-speed" class="beta-btn-mini" aria-label="Velocidade da animação de dobramento proteico">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
       </div>
       </div>
     </template>

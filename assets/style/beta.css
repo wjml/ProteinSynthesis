@@ -6324,6 +6324,63 @@ body[data-layer="basic"] .lab-more-list {
   gap: 8px;
   margin: 10px 0 12px;
 }
+
+/* ============================================================
+ * ONDA 3: Vinheta Dogma Foco Auto, Serious Games & Banner de Caso
+ * ============================================================ */
+.is-follow-cam {
+  position: relative;
+}
+
+.is-follow-cam::before,
+.is-follow-cam::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.is-follow-cam::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--surface) 0%, transparent 100%);
+}
+
+.is-follow-cam::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--surface) 0%, transparent 100%);
+}
+
+.prot-res-hit,
+.tx-splice-cut-hit {
+  cursor: pointer;
+}
+
+.prot-res-hit:focus-visible,
+.tx-splice-cut-hit:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+#ribo-scene-svg.is-trna-drop-ready {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+.wb-case-return-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  font-size: 0.80rem;
+}
 }
 
 @layer utilities {

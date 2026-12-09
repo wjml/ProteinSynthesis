@@ -1577,6 +1577,7 @@ async function init() {
                 markMissionDone('hbs_rbc');
               }
             },
+            onInspectAa: openAaDialog,
             onCureHbS: async () => {
               await setMode('workbench');
               document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
@@ -1669,7 +1670,10 @@ async function init() {
       );
       return { org: isHumanRef ? 'euk' : null, refKey: isHumanRef ? `${ref.id}:${ref.gene}` : '' };
     },
-    onLoadDemo: loadCodingDemo
+    onLoadDemo: loadCodingDemo,
+    onOpenTranscription: () => {
+      $('wb-transcription-btn')?.click();
+    }
   });
 
   let txMounted = false;
@@ -2164,6 +2168,7 @@ async function init() {
     };
     $('crispr-scan-btn')?.addEventListener('click', runCrisprScan);
     $('crispr-nuclease')?.addEventListener('change', runCrisprScan);
+    renderCrisprMap($('crispr-map-svg'), '', null);
     if ($('crispr-apply-btn')) {
       $('crispr-apply-btn').addEventListener('click', () => {
         if (!lastCrisprEdited) return;
@@ -2864,10 +2869,27 @@ async function init() {
         exportMarkdownReport
       });
       evalStudioApi = evalApi;
+      const caseReturnBanner = $('wb-case-return-banner');
+      const caseReturnLabel = $('wb-case-return-label');
+      $('wb-case-return-btn')?.addEventListener('click', async () => {
+        if (caseReturnBanner) caseReturnBanner.hidden = true;
+        await setMode('evaluation');
+        pedagogyApi?.switchEvalTab('cases');
+      });
+      $('wb-case-return-close')?.addEventListener('click', () => {
+        if (caseReturnBanner) caseReturnBanner.hidden = true;
+      });
       pedagogyApi = initPedagogyHub({
         setMode,
         selectAtlasChapter,
         openLab: (labId) => document.querySelector(`#beta-lab-switcher [data-lab="${labId}"]`)?.click(),
+        showCaseReturnBanner: (caseObj) => {
+          if (!caseReturnBanner) return;
+          if (caseReturnLabel && caseObj?.title) {
+            caseReturnLabel.textContent = `Investigando: ${caseObj.title}`;
+          }
+          caseReturnBanner.hidden = false;
+        },
         openQuizMistakes: () => {
           pedagogyApi?.switchEvalTab('core');
           evalApi.startMistakesReview?.();

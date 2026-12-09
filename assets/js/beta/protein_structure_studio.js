@@ -22,6 +22,8 @@ import {
   catmullRomPath,
   emit3dSphere
 } from './svg_3d_defs.js';
+import { createStudioTransport } from './studio_transport.js';
+import { getPref } from './store.js';
 
 function smoothstep(e0, e1, x) {
   const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
@@ -48,12 +50,13 @@ function upperKeepGreek(str = '') {
   return String(str || '').replace(/[a-zà-ü]/g, ch => ch.toUpperCase());
 }
 
-export function initProteinStructureController({ getContext, onCureHbS, onLevelView } = {}) {
+export function initProteinStructureController({ getContext, onCureHbS, onLevelView, onInspectAa } = {}) {
   const dialog = document.getElementById('protein-structure-dialog');
   if (!dialog) return null;
 
   const kickerEl = document.getElementById('prot-struct-kicker');
   const presetSel = document.getElementById('prot-preset-select');
+  const speedSel = document.getElementById('prot-speed');
   const closeBtn = document.getElementById('prot-close-btn');
   const ttsBtn = document.getElementById('prot-tts-btn');
   const tabsRoot = document.getElementById('prot-level-tabs');
@@ -107,7 +110,10 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     forceHbS: false,
     cpIdx: 0,
     renatureNote: '',
-    lastStatusText: ''
+    lastStatusText: '',
+    allostericT: 0,
+    allostericRaf: 0,
+    lastResidues: []
   };
 
   const levelTargets = { 1: 0, 2: 100, 3: 200, 4: 300 };
@@ -635,6 +641,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     }
 
     // ─── MORPHING GEOMÉTRICO CONTÍNUO DOS MESMOS RESÍDUOS (1ª ↔ 2ª ↔ 3ª) ───
+    st.lastResidues = showRes;
     if (p < 252) {
       const morphOp = 1 - smoothstep(218, 252, p);
       // Em repouso da 2ª Ordem (p ∈ [75..138]), esconde o backbone linear extra pois o ribbon 3D da hélice já assume a frente/trás
@@ -643,10 +650,15 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         const visPts = resCoords.filter(pt => pt.vis > 0.12);
         if (visPts.length > 1) {
           const dChain = catmullRomPath(visPts, 0.55);
-          morphBackParts.push(`<path d="${dChain}" fill="none" stroke="var(--fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="${(0.72 * morphOp).toFixed(2)}"/>`);
+          // Tubo 3D especular (sombra externa + corpo tubular + reflexo branco)
+          morphBackParts.push(
+            `<path d="${dChain}" fill="none" stroke="color-mix(in srgb, var(--fg) 42%, #090d16)" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round" opacity="${(0.32 * morphOp).toFixed(2)}"/>`,
+            `<path d="${dChain}" fill="none" stroke="url(#ps3d-tube)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity="${(0.88 * morphOp).toFixed(2)}"/>`,
+            `<path d="${dChain}" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="${(0.42 * morphOp).toFixed(2)}" pointer-events="none"/>`
+          );
         }
       }
-      // Z-sort das esferas 3D para profundidade autêntica durante hélice e glóbulo
+      // Z-sort das esferas 3D para profundidade autêntica durante hélice e glóbulo (clicáveis → openAaDialog)
       const sortedCoords = resCoords
         .filter(pt => pt.vis > 0.06)
         .sort((a, b) => a.z - b.z);
@@ -655,6 +667,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         if (totalOp <= 0.05) return;
         const isProIn2 = pt.r.aa === 'P' && p >= 50 && p <= 145;
         const target = pt.z >= 0 ? morphFrontParts : morphBackParts;
+        target.push(`<g class="prot-res-hit" data-prot-res-idx="${pt.i}" role="button" tabindex="0" aria-label="Inspecionar aminoácido ${pt.i + 1}: ${pt.r.name || pt.r.abbr} (${pt.r.abbr})">`);
         emit3dSphere(target, {
           cx: pt.x,
           cy: pt.y,
@@ -669,6 +682,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           isMut: pt.isMut,
           shadowFilter: pt.z >= 0 ? 'url(#ps3d-shadow)' : ''
         });
+        target.push(`</g>`);
         if (p < 62) {
           const lblOp = totalOp * (1 - smoothstep(32, 62, p));
           if (lblOp > 0.08 && pt.i < showRes1Count) {
@@ -844,7 +858,10 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
 
         overlayParts.push(`<text x="430" y="294" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="var(--muted)">Cada tetrâmero α₂β₂ coordena 4 Heme (Fe²⁺) · Nota: Posição 6 madura (Glu6Val) = Posição 7 (p.Glu7Val) com Met1 inicial.</text>`);
         if (isSickle && !isBasic) {
-          overlayParts.push(`<text x="430" y="314" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">ESTADO T (DESOXI-HbS, BAIXA pO₂): transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.</text>`);
+          const rtTag = st.allostericT > 0.05
+            ? ` · R→T (${Math.round(st.allostericT * 100)}% desoxi-T)`
+            : '';
+          overlayParts.push(`<text x="430" y="314" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">ESTADO T (DESOXI-HbS, BAIXA pO₂)${rtTag}: transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.</text>`);
         }
       }
       overlayParts.push(`</g>`);
@@ -902,7 +919,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     }
     const startP = st.progress;
     const startT = performance.now();
-    const totalMs = 5400;
+    const speedMult = Number(speedSel?.value || getPref('proteinSynthesis.animSpeedMult', '1')) || 1;
+    const totalMs = 5400 / Math.max(0.5, Math.min(2, speedMult));
     const tick = (now) => {
       if (!st.playing) return;
       const frac = (now - startT) / (totalMs * ((300 - startP) / 300 || 1));
@@ -1086,7 +1104,26 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     renderSvg();
   });
 
-  // Mini-POE 4ª Ordem (Alosteria R→T na HbS)
+  // Mini-POE 4ª Ordem (Alosteria R→T na HbS com animação R→T ao responder)
+  const animateAllostericRT = () => {
+    if (st.allostericRaf) cancelAnimationFrame(st.allostericRaf);
+    const reduce = document.body?.classList.contains('reduce-motion') || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (reduce) {
+      st.allostericT = 1;
+      renderSvg();
+      return;
+    }
+    const startT = performance.now();
+    const dur = 680;
+    const stepRT = (now) => {
+      const f = Math.min(1, (now - startT) / dur);
+      st.allostericT = f * f * (3 - 2 * f);
+      renderSvg();
+      if (f < 1) st.allostericRaf = requestAnimationFrame(stepRT);
+      else st.allostericRaf = 0;
+    };
+    st.allostericRaf = requestAnimationFrame(stepRT);
+  };
   hbsPoeCard?.addEventListener('click', (e) => {
     const btn = e.target.closest?.('[data-prot-hbs-poe]');
     if (!btn) return;
@@ -1102,6 +1139,32 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         ? '✓ Correto! Sem O₂, a HbS assume o estado T (desoxi), expondo o bolso Ala70/Phe85/Leu88 em β₂ para o encaixe hidrofóbico de Val6.'
         : '✗ Não: ligações peptídicas permanecem intactas. A hipóxia favorece o estado T (desoxi-HbS), expondo o bolso hidrofóbico na subunidade β vizinha!';
       hbsPoeFb.hidden = false;
+    }
+    animateAllostericRT();
+  });
+
+  // Resíduos clicáveis na Estrutura Proteica → abre modal 2D do Aminoácido (openAaDialog)
+  const inspectResidueFromEvent = (target) => {
+    const hit = target?.closest?.('[data-prot-res-idx]');
+    if (!hit || !onInspectAa) return false;
+    const idx = Number(hit.dataset.protResIdx);
+    const aa = st.lastResidues?.[idx];
+    if (!aa) return false;
+    onInspectAa({
+      aa: aa.aa,
+      abbr: aa.abbr,
+      name: aa.name || aa.abbr,
+      type: aa.type || 'Apolar',
+      kd: aa.kd ?? 0,
+      mw: aa.mw ?? 110,
+      codon: aa.codon || ''
+    });
+    return true;
+  };
+  svgEl?.addEventListener('click', (e) => inspectResidueFromEvent(e.target));
+  svgEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (inspectResidueFromEvent(e.target)) e.preventDefault();
     }
   });
 
@@ -1146,6 +1209,16 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   prevBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(levelTargets[Math.max(1, st.level - 1)]); });
   nextBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(levelTargets[Math.min(4, st.level + 1)]); });
   resetBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(0); });
+
+  createStudioTransport({
+    rootEl: dialog,
+    speedSelectEl: speedSel,
+    initialSpeedMult: Number(getPref('proteinSynthesis.animSpeedMult', '1')) || 1,
+    onTogglePlay: togglePlay,
+    onStepPrev: () => { st.renatureNote = ''; animateToProgress(levelTargets[Math.max(1, st.level - 1)]); },
+    onStepNext: () => { st.renatureNote = ''; animateToProgress(levelTargets[Math.min(4, st.level + 1)]); },
+    onReset: () => { st.renatureNote = ''; animateToProgress(0); }
+  });
 
   bindTtsButton(ttsBtn, () => st.lastStatusText);
   closeBtn?.addEventListener('click', () => { stopAnim(); stopThermal(); cancelAllTts(); dialog.close(); });
