@@ -375,13 +375,11 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     await page.locator('#repl-scrubber').fill('11');
     await page.locator('#repl-scrubber').dispatchEvent('input');
     await expect(page.locator('#repl-scene-svg')).toContainText('Ctf4');
-    // Simulação interativa de Erro (Mismatch) + Revisão Exo 3'→5' + Popover molecular
+    // Simulação interativa de Erro (Mismatch) + Revisão Exo 3'→5' (sem popover cobrindo a forquilha no reflexo)
     await page.locator('#repl-mismatch-btn').click();
-    await expect(page.locator('#repl-mol-popover')).toBeVisible();
-    await expect(page.locator('#repl-pop-title')).toContainText("Exo");
-    await expect(page.locator('#repl-status')).toContainText("Exo 3'→5'");
-    await page.locator('#repl-pop-close').click();
     await expect(page.locator('#repl-mol-popover')).toBeHidden();
+    await expect(page.locator('#repl-scene-svg [data-enz="exo-fix"]')).toBeVisible();
+    await expect(page.locator('#repl-status')).toContainText("Exo 3'→5'");
     // Alterna para Telômero e salta ao fim via scrubber (TERT + TERC catalítico)
     await page.locator('#repl-euk-telomere').click();
     const maxVal = await page.locator('#repl-scrubber').getAttribute('max');

@@ -57,7 +57,7 @@ export const AA_DETAILS = {
 };
 
 const CLASS_META = [
-  { key: 'apolar', label: 'Apolar', color: 'var(--base-t)', match: (t) => t.includes('Apolar') },
+  { key: 'apolar', label: 'Apolar', color: 'var(--chem-apolar)', match: (t) => t.includes('Apolar') },
   { key: 'polar', label: 'Polar Neutro', color: 'var(--chem-polar)', match: (t) => t.includes('Polar') },
   { key: 'acid', label: 'Ácido (-)', color: 'var(--base-g)', match: (t) => t.includes('Ácido') },
   { key: 'basic', label: 'Básico (+)', color: 'var(--base-a)', match: (t) => t.includes('Básico') }
@@ -235,6 +235,11 @@ export function openAaDialog(aa, wildAa = null) {
     } else {
       mutEl.hidden = true;
     }
+  }
+
+  if (dialog.dataset.closeWired !== '1') {
+    dialog.dataset.closeWired = '1';
+    document.getElementById('aa-close-btn')?.addEventListener('click', () => dialog.close());
   }
 
   if (!dialog.open) dialog.showModal();
@@ -526,6 +531,29 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     return riboLayers;
   };
 
+  const hasCanonicalStop = () => ribo.steps.some(s => s.kind === 'stop');
+
+  const aaLabelForStep = (step, stepIndex) => {
+    if (!step || step.kind === 'stop') return '';
+    if (ribo.org === 'prok' && stepIndex === 0 && step.codon === 'AUG') return 'fMet';
+    return step.aa?.abbr || '';
+  };
+
+  const getCompletionStatusText = () => {
+    const isBasic = document.body?.getAttribute('data-layer') === 'basic';
+    if (hasCanonicalStop()) {
+      return isBasic
+        ? 'Tradução concluída! O códon de parada liberou a cadeia de aminoácidos (proteína) completa.'
+        : 'Tradução concluída — códon STOP reconhecido, cadeia polipeptídica liberada e subunidades dissociadas!';
+    }
+    if (isBasic) {
+      return 'Fim do fragmento sem códon STOP: o ribossomo estagna na ponta 3′ (não há liberação canônica sem STOP).';
+    }
+    return ribo.org === 'prok'
+      ? 'Fim do fragmento sem códon STOP (mRNA truncado): ribossomo 70S estagna na ponta 3′ (em bactérias, tmRNA/SmpB resgata via trans-tradução).'
+      : 'Fim do fragmento sem códon STOP (Non-Stop Decay · NSD): sem eRF1, o ribossomo 80S estagna na ponta 3′ e Dom34/Hbs1–exossomo recicla o transcrito.';
+  };
+
   const renderRibosomeSvg = (stepIdx, subPhase = 1, { idle = false } = {}) => {
     const layers = ensureRiboLayers();
     if (!layers) return;
@@ -591,17 +619,18 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
     // 2. Camada Subunidade Maior (60S/50S) + Túnel + Sítios E/P/A (borda inferior em y=166 acima da alça anticódon!)
     const largeParts = [];
-    largeParts.push(`<g transform="translate(0,${yTop.toFixed(1)})" opacity="${done ? '0.68' : op60Init.toFixed(2)}">`);
+    const canonicalDone = done && hasCanonicalStop();
+    largeParts.push(`<g transform="translate(0,${yTop.toFixed(1)})" opacity="${canonicalDone ? '0.68' : op60Init.toFixed(2)}">`);
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="largeSub" tabindex="0" role="button" aria-label="Subunidade Maior ${m.largeSub}">`,
       `<path d="M 196 168 C 186 78, 248 44, 356 44 L 360 76 L 400 76 L 404 44 C 520 44, 574 78, 564 168 Z" fill="url(#riboLargeGrad)" stroke="var(--accent)" stroke-width="2.2" filter="url(#rb3d-shadow)"/>`,
-      `<text x="254" y="74" font-size="${isBasic ? '9.0' : '10.5'}" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Subunidade Maior' : m.largeSub}</text>`,
+      `<text x="${isBasic ? '218' : '254'}" y="74" font-size="${isBasic ? '9.0' : '10.5'}" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Subunidade Maior' : m.largeSub}</text>`,
       `</g>`
     );
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="tunnel" tabindex="0" role="button" aria-label="Túnel de saída polipeptídica">`,
       `<rect x="358" y="38" width="44" height="40" rx="8" fill="url(#riboTunnelGrad)" stroke="var(--border)" stroke-dasharray="3 2" stroke-width="1.4"/>`,
-      `<text x="352" y="56" text-anchor="end" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Túnel</text>`,
+      `<text x="352" y="74" text-anchor="end" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Túnel</text>`,
       `</g>`
     );
     [
@@ -650,32 +679,34 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const builtCount = done
       ? ribo.steps.filter(s => s.kind !== 'stop').length
       : (isInit ? 0 : Math.min(stepIdx, ribo.steps.length));
-    const existingAas = ribo.steps.slice(0, builtCount).filter(s => s.kind !== 'stop').map(s => s.aa);
+    const existingEntries = ribo.steps.slice(0, builtCount)
+      .map((s, si) => ({ step: s, stepIndex: si }))
+      .filter(e => e.step.kind !== 'stop');
     const advance = (!done && !isInit && !idle && !isStop && subPhase > 0.44)
       ? Math.min(1, (subPhase - 0.44) / 0.56)
       : 0;
     const easeAdv = advance * advance * (3 - 2 * advance);
     const MAX_SPLINE_BEADS = 12;
-    const hiddenNCount = Math.max(0, existingAas.length - MAX_SPLINE_BEADS);
-    const visibleExisting = existingAas.slice(-(MAX_SPLINE_BEADS + 1));
+    const hiddenNCount = Math.max(0, existingEntries.length - MAX_SPLINE_BEADS);
+    const visibleExisting = existingEntries.slice(-(MAX_SPLINE_BEADS + 1));
 
     const nodes = [];
-    const releaseLift = done ? -2 : 0;
+    const releaseLift = canonicalDone ? -2 : 0;
     if (visibleExisting.length > 0) {
       let anchorX = SITE_P_X;
       if (!done && !idle && !isStop) {
         if (ptcT > 0 && translocT === 0) anchorX = SITE_P_X + (SITE_A_X - SITE_P_X) * smoothstep(0.15, 0.85, ptcT);
         else if (translocT > 0) anchorX = SITE_A_X + slideShiftX;
       }
-      visibleExisting.slice().reverse().forEach((aa, ageIdx) => {
+      visibleExisting.slice().reverse().forEach((entry, ageIdx) => {
         const sPos = ageIdx + easeAdv;
         if (sPos > MAX_SPLINE_BEADS + 0.35) return;
         const pt = chainPointAt(sPos, releaseLift);
         const op = sPos > MAX_SPLINE_BEADS - 0.6 ? Math.max(0.06, 1 - (sPos - (MAX_SPLINE_BEADS - 0.6)) / 0.95) : 1;
-        nodes.push({ x: pt.x, y: pt.y, aa, op });
+        nodes.push({ x: pt.x, y: pt.y, aa: entry.step.aa, label: aaLabelForStep(entry.step, entry.stepIndex), op });
       });
 
-      if (!done) {
+      if (!canonicalDone) {
         const tailEnd = nodes[0];
         if (tailEnd) {
           chainLines.push(`<path d="M ${anchorX.toFixed(1)} ${(114 + releaseLift).toFixed(1)} Q ${((anchorX + tailEnd.x) * 0.5).toFixed(1)} ${(88 + releaseLift).toFixed(1)} ${tailEnd.x.toFixed(1)} ${tailEnd.y.toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>`);
@@ -690,14 +721,14 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       const dest0 = chainPointAt(0, releaseLift);
       const nx = aXNow * (1 - easeAdv) + dest0.x * easeAdv;
       const ny = aYNow * (1 - easeAdv) + dest0.y * easeAdv;
-      nodes.unshift({ x: nx, y: ny, aa: activeSt.aa, op: 1 });
+      nodes.unshift({ x: nx, y: ny, aa: activeSt.aa, label: aaLabelForStep(activeSt, activeIdx), op: 1 });
     }
 
     if (nodes.length > 0) {
       if (nodes.length > 1) {
         chainLines.push(`<path d="${catmullRomPath(nodes, 0.5)}" fill="none" stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round" opacity="0.78"/>`);
       }
-      nodes.forEach(({ x, y, aa, op }) => {
+      nodes.forEach(({ x, y, aa, label, op }) => {
         emit3dSphere(chainBeads, {
           cx: x,
           cy: y,
@@ -705,9 +736,9 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
           fill: classSphereFill(aa.type, 'rb3d'),
           stroke: 'var(--surface)',
           strokeWidth: 1.6,
-          label: aa.abbr,
+          label: label || aa.abbr,
           ink: chemInkForType(aa.type),
-          fontSize: 6.2,
+          fontSize: (label || aa.abbr).length > 3 ? 5.6 : 6.2,
           opacity: op,
           shadowFilter: 'url(#rb3d-shadow)'
         });
@@ -715,15 +746,30 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       const nTip = nodes[nodes.length - 1];
       const nBadgeText = hiddenNCount > 0 ? `N (+${hiddenNCount} aa)` : 'N-term';
       const nBadgeW = hiddenNCount > 0 ? 64 : 44;
+      const badgeAbove = nTip.x > 350;
+      const nBadgeX = badgeAbove
+        ? Math.max(8, nTip.x - nBadgeW / 2)
+        : Math.max(8, nTip.x - nBadgeW - 14);
+      const nBadgeY = badgeAbove
+        ? Math.max(4, nTip.y - 28)
+        : (nTip.y - 8);
       chainBeads.push(
-        `<rect x="${Math.max(8, nTip.x - nBadgeW - 14).toFixed(1)}" y="${(nTip.y - 8).toFixed(1)}" width="${nBadgeW}" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/>`,
-        `<text x="${(Math.max(8, nTip.x - nBadgeW - 14) + nBadgeW / 2).toFixed(1)}" y="${(nTip.y + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${nBadgeText}</text>`
+        `<rect x="${nBadgeX.toFixed(1)}" y="${nBadgeY.toFixed(1)}" width="${nBadgeW}" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/>`,
+        `<text x="${(nBadgeX + nBadgeW / 2).toFixed(1)}" y="${(nBadgeY + 10.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${nBadgeText}</text>`
       );
       if (done) {
-        chainBeads.push(
-          `<rect x="442" y="18" width="128" height="20" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>`,
-          `<text x="506" y="31" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Polipeptídeo liberado ✓</text>`
-        );
+        if (canonicalDone) {
+          chainBeads.push(
+            `<rect x="442" y="18" width="128" height="20" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>`,
+            `<text x="506" y="31" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Polipeptídeo liberado ✓</text>`
+          );
+        } else {
+          const nsdText = ribo.org === 'prok' ? 'Sem STOP · tmRNA (70S)' : 'Sem STOP · Estagnado (NSD)';
+          chainBeads.push(
+            `<rect x="424" y="18" width="154" height="20" rx="10" fill="color-mix(in srgb, var(--base-t) 16%, var(--surface))" stroke="var(--chem-apolar)" stroke-width="1.5"/>`,
+            `<text x="501" y="31" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--chem-apolar)">${nsdText}</text>`
+          );
+        }
       }
     }
 
@@ -855,20 +901,12 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         }
       }
     }
-    // Candidatos interativos do Desafio tRNA 2.0 diretamente no citosol + Física de Rejeição Estérica
+    // Indicador discreto do Desafio tRNA 2.0 no citosol (botões ficam apenas na barra #ribo-game-bar para evitar duplicação)
     if (ribo.gameMode && ribo.gameChoices.length && idle && !done && !isStop) {
-      trnaParts.push(`<text x="580" y="28" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">DESAFIO tRNA (CLIQUE AQUI OU ABAIXO)</text>`);
-      ribo.gameChoices.forEach((ch, ci) => {
-        const isRej = ribo.gameRejected.has(ch.anti);
-        const cyChip = 36 + ci * 36;
-        const borderClr = isRej ? 'var(--danger)' : 'var(--accent)';
-        trnaParts.push(
-          `<g class="dogma-svg-hit" data-ribo-trna-choice="${ci}" tabindex="${isRej ? '-1' : '0'}" role="button" aria-label="Selecionar tRNA-${ch.aa} (${ch.anti})" opacity="${isRej ? '0.45' : '1'}">`,
-          `<rect x="578" y="${cyChip}" width="166" height="28" rx="14" fill="var(--surface)" stroke="${borderClr}" stroke-width="${isRej ? 1.3 : 1.8}" stroke-dasharray="${isRej ? '3 2' : 'none'}" filter="url(#rb3d-shadow)"/>`,
-          `<text x="661" y="${cyChip + 17.5}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="${isRej ? 'var(--danger)' : 'var(--fg)'}">${isRej ? '✗ ' : ''}tRNA-${ch.aa} (3'-${ch.anti}-5')</text>`,
-          `</g>`
-        );
-      });
+      trnaParts.push(
+        `<rect x="578" y="34" width="166" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3"/>`,
+        `<text x="661" y="49" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Escolha o tRNA abaixo ↓</text>`
+      );
     }
     if (ribo.rejectAnim) {
       const ra = ribo.rejectAnim;
@@ -962,10 +1000,10 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     }
     mrnaParts.push(`</g>`);
 
-    // 6. Camada Subunidade Menor (40S / 30S) com varredura na iniciação e dissociação explícita ao concluir
-    const smallY = 232 + yOff + (done ? 18 : 0);
+    // 6. Camada Subunidade Menor (40S / 30S) com varredura na iniciação e dissociação explícita apenas com STOP canônico
+    const smallY = 232 + yOff + (canonicalDone ? 18 : 0);
     const smallParts = [
-      `<g class="dogma-svg-hit" data-ribo-hit="smallSub" tabindex="0" role="button" aria-label="Subunidade Menor ${m.smallSub}" opacity="${done ? '0.68' : '1'}" transform="translate(${dx40S.toFixed(1)},0) rotate(${ratchetDeg.toFixed(2)} 380 ${smallY + 20})">`,
+      `<g class="dogma-svg-hit" data-ribo-hit="smallSub" tabindex="0" role="button" aria-label="Subunidade Menor ${m.smallSub}" opacity="${canonicalDone ? '0.68' : '1'}" transform="translate(${dx40S.toFixed(1)},0) rotate(${ratchetDeg.toFixed(2)} 380 ${smallY + 20})">`,
       `<path d="M 210 ${smallY} H 550 C 550 ${smallY + 40}, 490 ${smallY + 46}, 380 ${smallY + 46} C 270 ${smallY + 46}, 210 ${smallY + 40}, 210 ${smallY} Z" fill="url(#riboSmallGrad)" stroke="var(--strand-lead)" stroke-width="2" filter="url(#rb3d-shadow)"/>`,
       `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isBasic ? "Subunidade Menor · Leitura 5' → 3' ▶" : `${m.smallSub} · Centro Decodificador · Leitura 5' → 3' ▶`}</text>`,
       `</g>`
@@ -1164,7 +1202,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       bead.style.borderColor = aaClr;
       bead.style.setProperty('--aa-bead', aaClr);
       bead.title = `${st.aa.name} (${st.codon})`;
-      bead.textContent = st.aa.abbr;
+      bead.textContent = aaLabelForStep(st, k);
       chainHost.appendChild(bead);
       ribo.prevAa = st.aa;
     }
@@ -1190,8 +1228,9 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const cur = ribo.steps[ribo.idx];
     const prev = ribo.idx > 0 ? ribo.steps[ribo.idx - 1] : null;
     const isAtInit = ribo.idx === 0 && cur?.codon === 'AUG';
-    if (siteE) siteE.textContent = ribo.idx > 1 && ribo.steps[ribo.idx - 2]?.aa ? `E · Sai tRNA (${ribo.steps[ribo.idx - 2].aa.abbr})` : 'E · Vazio';
-    if (siteP) siteP.textContent = isAtInit ? `P · ${cur.codon} (iniciação)` : (ribo.prevAa ? `P · ${ribo.prevAa.abbr}-peptidil` : 'P · Vazio');
+    const prevLabel = prev && prev.kind !== 'stop' ? aaLabelForStep(prev, ribo.idx - 1) : '';
+    if (siteE) siteE.textContent = ribo.idx > 1 && ribo.steps[ribo.idx - 2]?.aa ? `E · Sai tRNA (${aaLabelForStep(ribo.steps[ribo.idx - 2], ribo.idx - 2)})` : 'E · Vazio';
+    if (siteP) siteP.textContent = isAtInit ? `P · ${cur.codon} (iniciação)` : (prevLabel ? `P · ${prevLabel}-peptidil` : 'P · Vazio');
     if (siteA) siteA.textContent = isAtInit ? 'A · Livre' : (cur ? `A · ${cur.codon}` : 'A · Vazio');
 
     syncScrubberAndHud(ribo.idx);
@@ -1208,9 +1247,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
           ? 'Ribossomo pronto no início do RNAm! Ele vai ler 3 letras (códon) por vez para montar a proteína. Clique em Reproduzir ou Passo +1.'
           : `Ribossomo ${m.label} montado no códon de início (${m.startSignal}). Pressione Reproduzir ou Passo +1 (Espaço / →).`;
       } else if (ribo.idx >= total) {
-        statusEl.textContent = isBasic
-          ? 'Tradução concluída! A cadeia de aminoácidos (proteína) está completa e foi liberada.'
-          : 'Tradução concluída — cadeia polipeptídica liberada e subunidades dissociadas!';
+        statusEl.textContent = getCompletionStatusText();
       } else if (prev) {
         statusEl.textContent = prev.kind === 'stop'
           ? `Passo ${ribo.idx}/${total}: códon de parada ${prev.codon} reconhecido — fim da proteína.`
@@ -1268,7 +1305,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     }
     if (ribo.idx >= ribo.steps.length) {
       setPlayUI(false);
-      if (statusEl) statusEl.textContent = 'Tradução concluída — complexo ribossomal dissociado.';
+      if (statusEl) statusEl.textContent = getCompletionStatusText();
       return;
     }
 
@@ -1298,14 +1335,15 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       else if (manualSiteAPause) siteA.textContent = `A · ${st.codon} (${st.aa.abbr} · PTC)`;
       else siteA.textContent = `A · ${st.codon}`;
     }
-    if (siteP) siteP.textContent = isInitP ? `P · ${st.codon} (${st.aa.abbr})` : (ribo.prevAa ? `P · ${ribo.prevAa.abbr}` : 'P · Livre');
+    const curStepLabel = aaLabelForStep(st, stepIndex);
+    if (siteP) siteP.textContent = isInitP ? `P · ${st.codon} (${curStepLabel})` : (ribo.prevAa ? `P · ${ribo.prevAa.abbr}` : 'P · Livre');
     syncScrubberAndHud(stepIndex);
 
     if (statusEl) {
       const isBasic = document.body?.getAttribute('data-layer') === 'basic';
       if (isInitP) {
         statusEl.textContent = isBasic
-          ? `Início: subunidade menor encontra AUG e ${anti} traz Metionina (MET) enquanto a maior se acopla.`
+          ? `Início: subunidade menor encontra AUG e ${anti} traz ${ribo.org === 'prok' ? 'Formilmetionina (fMet)' : 'Metionina (MET)'} enquanto a maior se acopla.`
           : `Iniciação (${m.label}): ${m.smallSub} varre 5'→3' até AUG, ${m.initTrna} (${anti}) pareia no Sítio P e ${m.largeSub} acopla.`;
       } else if (st.kind === 'stop') {
         statusEl.textContent = isBasic
@@ -1336,14 +1374,14 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       if (st.kind !== 'stop' && chainHost) {
         const chip = document.createElement('span');
         chip.className = 'ribo-chain-aa mono is-pop';
-        chip.textContent = st.aa.abbr;
+        chip.textContent = curStepLabel;
         chip.title = `${st.aa.name} (${st.codon})`;
         chip.style.borderColor = aaClr;
         chip.style.setProperty('--aa-bead', aaClr);
         chainHost.appendChild(chip);
         if (siteE && ribo.prevAa) siteE.textContent = `E · Sai tRNA (${ribo.prevAa.abbr})`;
-        ribo.prevAa = st.aa;
-        if (siteP) siteP.textContent = `P · ${st.aa.abbr}-peptidil`;
+        ribo.prevAa = { ...st.aa, abbr: curStepLabel };
+        if (siteP) siteP.textContent = `P · ${curStepLabel}-peptidil`;
       } else if (st.kind === 'stop') {
         if (siteP) siteP.textContent = 'P · Peptídeo liberado';
       }
@@ -1362,12 +1400,12 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       if (autoContinue && ribo.playing) {
         if (ribo.idx >= ribo.steps.length) {
           setPlayUI(false);
-          if (statusEl) statusEl.textContent = 'Tradução concluída — cadeia polipeptídica liberada!';
+          if (statusEl) statusEl.textContent = getCompletionStatusText();
         } else {
           addTimer(() => executeStep(true), Math.max(120, speed * 0.22));
         }
       } else if (ribo.idx >= ribo.steps.length && statusEl) {
-        statusEl.textContent = 'Tradução concluída — cadeia polipeptídica liberada!';
+        statusEl.textContent = getCompletionStatusText();
       }
     };
 
@@ -1460,7 +1498,12 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     if (emptyBox) emptyBox.hidden = hasSteps;
     if (stage) stage.hidden = !hasSteps;
     if (hasSteps) resetStage();
-    if (!dialog.open) dialog.showModal();
+    if (dialog.dataset.closeWired !== '1') {
+    dialog.dataset.closeWired = '1';
+    document.getElementById('aa-close-btn')?.addEventListener('click', () => dialog.close());
+  }
+
+  if (!dialog.open) dialog.showModal();
   };
 
   openBtn.addEventListener('click', openModal);

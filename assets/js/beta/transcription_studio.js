@@ -141,6 +141,8 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       orgProkBtn.setAttribute('aria-pressed', String(tx.org === 'prok'));
     }
     if (altWrap) altWrap.hidden = tx.org !== 'euk';
+    if (openNmdBtn) openNmdBtn.hidden = tx.org !== 'euk';
+    if (surgeonWrap) surgeonWrap.hidden = tx.org !== 'euk';
   };
 
   const describeStep = (step, m) => {
@@ -172,7 +174,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         text: isBasic
           ? `A RNA Polimerase lê a fita molde do DNA e monta a fita simples de RNA mensageiro (${ntDone}/${m.rawRna.length} bases, trocando T por U).`
           : (tx.org === 'euk'
-            ? `TFIIH fosforila a cauda CTD; RNA Pol II desliza 3'→5' no molde abrindo bolha (~12 pb), mantendo híbrido RNA:DNA (~8 pb) com entrada de rNTP→PPi (${ntDone}/${m.rawRna.length} nt) e re-enrolando o DNA atrás.`
+            ? `P-TEFb (CDK9) fosforila CTD-Ser2P (após Ser5P por TFIIH na iniciação); RNA Pol II desliza 3'→5' no molde abrindo bolha (~12 pb), mantendo híbrido RNA:DNA (~8 pb) com entrada de rNTP→PPi (${ntDone}/${m.rawRna.length} nt) e re-enrolando o DNA atrás.`
             : `Fator σ⁷⁰ dissocia-se após o escape do promotor; RNA Pol polimeriza rNTP→PPi (5'→3': ${ntDone}/${m.rawRna.length} nt) mantendo híbrido RNA:DNA dentro da bolha e re-enrolando o DNA atrás.`)
       };
     }

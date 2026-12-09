@@ -77,7 +77,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'molecular', diff: 'facil',
     q: 'Em qual local celular ocorre a tradução em células eucarióticas?',
-    correct: 'Nos ribossomos (no citosol ou aderidos ao retículo endoplasmático rugoso)',
+    correct: 'Nos ribossomos',
     distractors: ['No interior do núcleo', 'Exclusivamente dentro da mitocôndria', 'No aparelho de Golgi'],
     exp: 'Após ser exportado do núcleo, o mRNA maduro é traduzido por ribossomos citosólicos ou do RER.'
   },
@@ -189,7 +189,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'molecular', diff: 'dificil',
     q: 'Uma inserção de 3 nucleotídeos em fase (in-frame) numa região codificante geralmente resulta em:',
-    correct: 'Adição de um aminoácido extra sem deslocar o quadro de leitura (salvo se formar STOP)',
+    correct: 'Adição de um aminoácido extra sem deslocar o quadro de leitura',
     distractors: ['Deslocamento de quadro em toda a proteína seguinte', 'Eliminação obrigatória de um aminoácido anterior', 'Remoção de todos os íntrons adjacentes'],
     exp: 'Múltiplos de 3 adicionam ou removem códons inteiros sem deslocar os códons seguintes.'
   },
@@ -289,7 +289,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'mendel', diff: 'facil',
     q: 'O que caracteriza um indivíduo heterozigoto para um lócus?',
-    correct: 'Possui dois alelos diferentes para aquele gene (ex.: Aa)',
+    correct: 'Possui dois alelos diferentes para aquele gene',
     distractors: ['Possui dois alelos idênticos (ex.: AA ou aa)', 'Possui apenas um cromossomo autossômico', 'Não expressa nenhum RNAm'],
     exp: 'Na heterozigose, um homólogo carrega um alelo (ex.: A) e o outro carrega outro alelo (a).'
   },
@@ -317,7 +317,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'mendel', diff: 'facil',
     q: 'No cruzamento Aa × Aa (dominância completa), qual é a proporção fenotípica esperada na prole?',
-    correct: '3 : 1 (dominante : recessivo)',
+    correct: '3 : 1',
     distractors: ['1 : 1', '1 : 2 : 1', '9 : 3 : 3 : 1'],
     exp: 'Tanto AA (1/4) quanto Aa (2/4) exibem o fenótipo dominante (3/4), contra 1/4 aa.'
   },
@@ -373,7 +373,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'mendel', diff: 'medio',
     q: 'O que caracteriza a herança poligênica (quantitativa)?',
-    correct: 'Múltiplos genes contribuem aditivamente para o caráter, gerando variação contínua (ex.: altura)',
+    correct: 'Múltiplos genes contribuem aditivamente para o caráter, gerando variação contínua',
     distractors: ['Um único gene controla múltiplos órgãos isoladamente', 'Um gene apresenta apenas fenótipos binários', 'O caráter independe completamente do DNA'],
     exp: 'Distribuições contínuas (em sino) são típicas de caracteres poligênicos modulados pelo ambiente.'
   },
@@ -443,35 +443,35 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'mendel', diff: 'facil',
     q: 'Além da codominância, o sistema ABO ilustra qual conceito clássico de herança?',
-    correct: 'Alelos múltiplos (3 alelos possíveis na população: Iᴬ, Iᴮ e i)',
+    correct: 'Alelos múltiplos',
     distractors: ['Herança citoplasmática mitocondrial', 'Ligação restrita ao cromossomo Y', 'Poliploidia autossômica'],
     exp: 'Polialelia ocorre quando um lócus possui três ou mais variantes alélicas na população.'
   },
   {
     cat: 'mendel', diff: 'medio',
     q: 'Qual é a relação de dominância entre os três alelos do sistema ABO?',
-    correct: 'Iᴬ e Iᴮ são codominantes entre si, e ambos dominam o alelo i (recessivo)',
+    correct: 'Iᴬ e Iᴮ são codominantes entre si, e ambos dominam o alelo i',
     distractors: ['Iᴬ domina Iᴮ, que domina i', 'Todos os 3 alelos são recessivos', 'O alelo i domina Iᴬ e Iᴮ'],
     exp: 'Resulta nos 4 fenótipos: A (IᴬIᴬ, Iᴬi), B (IᴮIᴮ, Iᴮi), AB (IᴬIᴮ) e O (ii).'
   },
   {
-    cat: 'mendel', diff: 'medio',
+    cat: 'mendel', diff: 'facil',
     q: 'Um indivíduo com genótipo Iᴬi pertence a qual grupo sanguíneo ABO?',
-    correct: 'Tipo A (pois Iᴬ é dominante sobre i)',
+    correct: 'Tipo A',
     distractors: ['Tipo AB', 'Tipo O', 'Tipo B'],
     exp: 'O alelo Iᴬ produz glicosiltransferase A funcional; o alelo i não produz enzima ativa.'
   },
   {
-    cat: 'mendel', diff: 'medio',
+    cat: 'mendel', diff: 'facil',
     q: 'Quantos genótipos ABO distintos determinam o fenótipo Tipo O?',
-    correct: 'Apenas 1: ii (homozigoto recessivo)',
+    correct: 'Apenas 1 genótipo (ii)',
     distractors: ['2 genótipos diferentes', '3 genótipos possíveis', '4 genótipos possíveis'],
     exp: 'Ausência de antígenos A e B nas hemácias exige duas cópias do alelo nulo i.'
   },
   {
     cat: 'mendel', diff: 'dificil',
     q: 'Um casal com sangue A (Iᴬi) e B (Iᴮi) pode gerar filhos de quais tipos sanguíneos?',
-    correct: 'Todos os 4 tipos: A, B, AB ou O (25% cada)',
+    correct: 'Todos os 4 tipos: A, B, AB ou O',
     distractors: ['Apenas A ou B', 'Somente AB', 'Apenas AB ou O'],
     exp: 'O cruzamento Iᴬi × Iᴮi produz IᴬIᴮ (AB), Iᴬi (A), Iᴮi (B) e ii (O) em igual probabilidade.'
   },
@@ -671,7 +671,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'pedigree', diff: 'dificil',
     q: 'Em uma condição ligada ao X recessiva, todas as filhas de um pai afetado serão, no mínimo:',
-    correct: 'Portadoras obrigatórias (heterozigotas), pois recebem o X afetado do pai',
+    correct: 'Portadoras obrigatórias',
     distractors: ['Sempre afetadas, qualquer que seja a mãe', 'Livres do alelo mutado', 'Portadoras somente se a mãe também for portadora'],
     exp: 'Podem ser afetadas caso a mãe também transmita o alelo recessivo; caso contrário serão portadoras.'
   },
@@ -851,7 +851,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'mendel', diff: 'facil', enem: true,
     q: '[ENEM] Em um banco de sangue, um paciente com fenótipo sanguíneo tipo O precisa de transfusão de concentrado de hemácias. Sabendo que o sistema ABO envolve codominância e alelos múltiplos (Iᴬ, Iᴮ, i), quais genótipos parentais podem gerar um filho tipo O?',
-    correct: 'Um casal com fenótipos A (Iᴬi) e B (Iᴮi), pois ambos carregam o alelo recessivo i',
+    correct: 'Um casal com fenótipos A (Iᴬi) e B (Iᴮi)',
     distractors: ['Um pai AB (IᴬIᴮ) e uma mãe O (ii), que têm 50% de chance de filho tipo O', 'Dois pais homozigotos dominantes (IᴬIᴬ × IᴮIᴮ)', 'Apenas casais em que ambos os genitores sejam obrigatoriamente tipo O'],
     hint: 'Para nascer ii (tipo O), a criança precisa receber um alelo i do pai E um alelo i da mãe.',
     exp: 'Pais heterozigotos Iᴬi × Iᴮi podem transmitir o alelo i simultaneamente (probabilidade de 25%), originando filho ii (tipo O).'
@@ -907,7 +907,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'molecular', diff: 'facil', enem: true,
     q: '[Cap. 2 · Regra de Chargaff] Uma molécula de DNA dupla-hélice apresenta 28% de adenina (A). De acordo com a relação de Chargaff, qual é o percentual esperado de guanina (G)?',
-    correct: '22% (pois A = T = 28%, restando 44% divididos igualmente entre G e C)',
+    correct: '22%',
     distractors: ['28%, mantendo proporção 1:1 com adenina', '44%, correspondendo ao complemento direto de A + T', '14%, metade do percentual de adenina'],
     hint: 'Em dupla fita: %A = %T e %G = %C, somando 100% no total.',
     exp: 'Se %A = 28%, então %T = 28% (%A + %T = 56%). Os 44% restantes pertencem igualmente a C e G (%G = %C = 22%).'
@@ -964,7 +964,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'regulation', diff: 'dificil',
     q: '[Operon trp · Acoplamento Procariótico] Caso uma mutação elimine o códon de iniciação AUG de trpL (impedindo a entrada de qualquer ribossomo), qual será a consequência mesmo em ausência de triptofano?',
-    correct: 'Atenuação constitutiva (~1%), pois os segmentos 1–2 e 3–4 terminador dobram-se espontaneamente no RNA nu',
+    correct: 'Atenuação constitutiva (~1%) com formação dos grampos 1–2 e 3–4 terminador',
     distractors: ['Transcrição máxima de trpEDCBA independente de TrpR', 'Formação permanente do antiterminador 2–3', 'Ativação da via de reparo por excisão de nucleotídeo'],
     hint: 'Sem ribossomo cobrindo o segmento 1, 1 pareia com 2 e deixa 3 livre para parear com 4.',
     exp: 'Sem tradução acoplada de trpL, a RNA polimerase forma as hastes-alça 1–2 e 3–4 (terminador Rho-independente), desligando o operon.'
@@ -1020,7 +1020,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'regulation', diff: 'medio',
     q: '[NMD · Regra dos 50–55 nt] Uma mutação nonsense surge no penúltimo éxon, apenas 35 nucleotídeos à montante da última junção éxon-éxon (EJC). Segundo Nagy & Maquat, o transcrito tende a:',
-    correct: 'Escapar do NMD, pois o ribossomo desloca fisicamente a última EJC (ligada a −24 nt) antes de recrutar o complexo UPF1/SMG6',
+    correct: 'Escapar do NMD com deslocamento da última EJC pelo ribossomo',
     distractors: ['Sofrer degradação total acelerada por excesso de EJCs na ponta 3\'', 'Ser convertido em DNA complementar pela telomerase', 'Perder o Cap 5\' antes de deixar o núcleo'],
     hint: 'Compare a distância de 35 nt com o limiar canônico de 50–55 nt à montante da última junção.',
     exp: 'Como a EJC reside ~20–24 nt acima da junção e o ribossomo cobre ~15–25 nt adiante, PTCs a <50 nt deslocam a última EJC e escapam do NMD, produzindo proteína truncada.'
@@ -1077,7 +1077,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'clinical', diff: 'facil', enem: true,
     q: '[Mini-NGS & VCF] Em um painel de sequenciamento germinativo germinal constitucional, uma variante heterozigota patogênica real de alta confiança tende a exibir qual Fração Alélica da Variante (VAF)?',
-    correct: 'Próxima a 50% (ex.: 40–60%), pois metade dos cromossomos homólogos da amostra possui o alelo alternativo',
+    correct: 'Próxima a 50% (40–60%)',
     distractors: ['Exatamente 1%, igual ao ruído basal de polimerase', 'Sempre 100% mesmo em heterozigotos assintomáticos', '0% com FILTER = PASS e GQ = 99'],
     hint: 'Em indivíduo diploide heterozigoto (0/1), qual proporção esperada das leituras (reads) carrega o alelo ALT?',
     exp: 'Heterozigotos constitucionais apresentam 1 alelo REF e 1 ALT, produzindo VAF média em torno de 0,50 (~45–55% com boa cobertura DP).'
@@ -1149,7 +1149,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'clinical', diff: 'dificil',
     q: '[Quantificação RT-qPCR · Método Pfaffl vs Livak] Quando um ensaio RT-qPCR apresenta eficiência de amplificação do gene alvo E = 88% e do gene de referência E = 100%, a fórmula matematicamente válida para razão relativa é:',
-    correct: 'Método de Pfaffl (2001): (E_alvo^ΔCt_alvo) / (E_ref^ΔCt_ref), pois Livak (2⁻ΔΔCt) pressupõe 100% de eficiência em ambos os amplicons',
+    correct: 'Método de Pfaffl (2001): (E_alvo^ΔCt_alvo) / (E_ref^ΔCt_ref)',
     distractors: ['Sempre 2⁻ΔΔCt independente da inclinação da curva padrão', 'Multiplicar os Cts brutos sem normalizador endógeno', 'Subtrair 100 de cada Ct para converter eficiência em porcentagem'],
     hint: 'Compare o modelo assumindo duplicação perfeita por ciclo (base 2 = 100%) versus eficiências distintas medidas em curva padrão.',
     exp: 'Pelas diretrizes MIQE, usar 2⁻ΔΔCt com E_alvo ≠ E_ref ≠ 100% introduz viés exponencial severo; o modelo de Pfaffl corrige cada razão pela sua eficiência real.'

@@ -239,7 +239,7 @@ export const CLINICAL_CASE_TRAILS = {
           'Inativação epigenética por hipermetilação da ilha CpG paterna'
         ],
         ans: 0,
-        rationale: 'A troca polar → apolar (Glu → Val na posição 7 madura/6 pós-Met) cria um ponto de nucleação hidrofóbica que polimeriza desoxi-HbS.'
+        rationale: 'A troca polar → apolar (Glu → Val na posição 6 da cadeia madura pós-Met1 / posição 7 HGVS p.Glu7Val) cria um ponto de nucleação hidrofóbica que polimeriza desoxi-HbS.'
       },
       {
         stage: 'Etapa 2/3 · Confirmação Laboratorial (PCR-RFLP)',
@@ -498,7 +498,7 @@ export function computeStudentProgressSummary({
   extraAtlasSolved = [],
   mistakes = [],
   missionsDone = 0,
-  totalMissions = 4,
+  totalMissions = 5,
   casesCompleted = [],
   totalCases = 4,
   mockHistory = [],
@@ -577,7 +577,7 @@ export function formatStudentProgressMarkdown(summary = {}, axisLabels = {}) {
     `- **Avanço Global:** ${s.overallPct || 0}%`,
     `- **Acurácia no Quiz:** ${s.quizAccuracyPct || 0}% (${s.quizOk || 0}/${s.quizTot || 0})`,
     `- **Atlas Vivo:** ${s.atlasSolved || 0}/${s.atlasTotal || 11} capítulos concluídos`,
-    `- **Casos Clínicos & Missões:** ${s.casesDone || 0}/${s.totalCases || 4} casos · ${s.missionsDone || 0}/${s.totalMissions || 4} missões`,
+    `- **Casos Clínicos & Missões:** ${s.casesDone || 0}/${s.totalCases || 4} casos · ${s.missionsDone || 0}/${s.totalMissions || 5} missões`,
     `- **Simulados ENEM:** ${s.mockCount || 0} realizados (Melhor nota: ${s.mockBestPct || 0}%)`,
     `- **Flashcards SRS:** ${s.srsReviewed || 0} termos revisados (${s.srsDue || 0} pendentes hoje)`,
     `- **Caderno de Erros pendentes:** ${s.mistakesPending || 0}`,

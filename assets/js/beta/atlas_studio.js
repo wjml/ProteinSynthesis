@@ -36,7 +36,7 @@ const $ = (id) => document.getElementById(id);
 const ATLAS_DISEASES = {
   sickle: {
     wtBtn: 'GAG (Normal · HbA)',
-    mutBtn: 'GTG (Mutante · HbS)',
+    mutBtn: 'GUG (Mutante · HbS)',
     wt: ["3'-CTC-5' → 5'-GAG-3'", 'Ácido Glutâmico (Glu · Polar Ácido)', 'Hemácia bicôncava flexível (Normal)', 'Glu possui índice de hidropatia -3.5 (hidrofílico), mantendo a superfície da β-globina solúvel.'],
     mut: ["3'-CAC-5' → 5'-GUG-3'", 'Valina (Val · Apolar Hidrofóbico)', 'Polimerização em desoxi-Hb (Foice)', 'Val possui índice +4.2 (hidrofóbico), criando ponto de adesão entre tetrâmeros.']
   },

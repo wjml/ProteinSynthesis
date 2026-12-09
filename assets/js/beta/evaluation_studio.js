@@ -575,12 +575,10 @@ export function initEvaluationStudio({
           if (quizStreak >= 2) stBadge.classList.add('is-pop');
         }
         btn.classList.add(ok ? 'is-right' : 'is-wrong');
-        btn.textContent = `${ok ? '✓' : '✗'} ${opt}`;
         if (!ok) {
           const rightBtn = optsHost.querySelectorAll('.eval-opt-btn')[item.ans];
           if (rightBtn) {
             rightBtn.classList.add('is-right');
-            rightBtn.textContent = `✓ ${item.opts[item.ans]}`;
           }
         }
         if ($('quiz-score-badge')) $('quiz-score-badge').textContent = `Acertos: ${quizScore} / ${quizTotal}`;

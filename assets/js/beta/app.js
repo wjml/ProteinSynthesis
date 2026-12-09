@@ -1598,6 +1598,7 @@ async function init() {
   // FASTA Modal
   const dialog = $('fasta-dialog');
   $('wb-open-fasta').addEventListener('click', () => dialog.showModal());
+  $('fasta-close-btn')?.addEventListener('click', () => dialog.close());
   $('fasta-confirm-btn').addEventListener('click', async () => {
     pushUndoSnapshot($('wb-dna-input').value);
     const rawFasta = $('fasta-textarea').value;

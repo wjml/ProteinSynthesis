@@ -147,6 +147,20 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     return psLayers;
   };
 
+  const resetDenatState = () => {
+    st.tempC = 37;
+    st.pH = 7.4;
+    st.hasDtt = false;
+    st.hasUrea = false;
+    st.renatureNote = '';
+    if (tempSlider) tempSlider.value = '37';
+    if (tempValEl) tempValEl.textContent = '37 °C';
+    if (phSlider) phSlider.value = '7.4';
+    if (phValEl) phValEl.textContent = '7.4';
+    if (dttToggle) dttToggle.checked = false;
+    if (ureaToggle) ureaToggle.checked = false;
+  };
+
   const stopThermal = () => {
     if (st.thermalRaf) {
       cancelAnimationFrame(st.thermalRaf);
@@ -257,11 +271,23 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         : 'Ligações Peptídicas (1ª): 100% Intactas';
     }
     if (hudFoldEl) {
-      hudFoldEl.textContent = activeLevel >= 3
-        ? (isBasic ? `Forma 3D Preservada: ${forces.foldedPct}%` : `Enovelamento Nativo: ${forces.foldedPct}%`)
-        : (isBasic
+      if (activeLevel === 4) {
+        const quatLabels = {
+          hbs: isBasic ? 'Equipe 4ª: HbS forma fibras (desoxi)' : 'Estado 4ª: Polimerização desoxi-HbS (37 °C · pH 7,4)',
+          hba: isBasic ? 'Equipe 4ª: 4 cadeias solúveis (HbA)' : 'Estado 4ª: Tetrâmero α₂β₂ solúvel (37 °C · pH 7,4)',
+          collagen: isBasic ? 'Equipe 4ª: 3 cadeias trançadas (Colágeno)' : 'Estado 4ª: Tripla-hélice [α1(I)]₂α2(I) (Tm ≈ 39–41 °C)',
+          insulin: isBasic ? 'Equipe 4ª: Cadeias A + B unidas por S–S' : 'Estado 4ª: Heterodímero A+B (3 pontes S–S)',
+          truncated: 'Estado 4ª: Ausente (peptídeo truncado · NMD)',
+          cftr: 'Estado 4ª: Canal monomérico (sem oligômero)'
+        };
+        hudFoldEl.textContent = quatLabels[model.quaternaryKind] || 'Estado 4ª: Monômero funcional (1 cadeia)';
+      } else if (activeLevel === 3) {
+        hudFoldEl.textContent = isBasic ? `Forma 3D Preservada: ${forces.foldedPct}%` : `Enovelamento Nativo: ${forces.foldedPct}%`;
+      } else {
+        hudFoldEl.textContent = isBasic
           ? `Espiral ${ss.pctAlpha}% · Folha ${ss.pctBeta}% · Curvas ${ss.pctTurnCoil}%`
-          : `α-Hélice ${ss.pctAlpha}% · Folha-β ${ss.pctBeta}% · Volta/Coil ${ss.pctTurnCoil}%`);
+          : `α-Hélice ${ss.pctAlpha}% · Folha-β ${ss.pctBeta}% · Volta/Coil ${ss.pctTurnCoil}%`;
+      }
     }
     if (scrubber) scrubber.value = String(Math.round(p));
     if (scrubberLabel) scrubberLabel.textContent = `Dobramento: ${activeLevel}ª Ordem (${Math.round((p / 300) * 100)}%)`;
@@ -703,8 +729,12 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           `<text x="430" y="${(120 - sep).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">CADEIA A (21 aa · 1 ponte intracadeia CysA6–CysA11)</text>`,
           `<rect x="150" y="${(202 + sep).toFixed(1)}" width="560" height="64" rx="30" fill="url(#ps3d-vol-lead)" stroke="var(--base-c)" stroke-width="2.4" filter="url(#ps3d-shadow)"/>`,
           `<text x="430" y="${(239 + sep).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-c)">CADEIA B (30 aa · clivada da pró-insulina)</text>`,
-          `<line x1="286" y1="${(144 - sep).toFixed(1)}" x2="286" y2="${(202 + sep).toFixed(1)}" stroke="url(#ps3d-bead-gold)" stroke-width="4.4"/>`,
-          `<line x1="574" y1="${(144 - sep).toFixed(1)}" x2="574" y2="${(202 + sep).toFixed(1)}" stroke="url(#ps3d-bead-gold)" stroke-width="4.4"/>`,
+          `<line x1="286" y1="${(144 - sep).toFixed(1)}" x2="286" y2="${(202 + sep).toFixed(1)}" stroke="var(--supercoil)" stroke-width="3.6" stroke-linecap="round"/>`,
+          `<line x1="574" y1="${(144 - sep).toFixed(1)}" x2="574" y2="${(202 + sep).toFixed(1)}" stroke="var(--supercoil)" stroke-width="3.6" stroke-linecap="round"/>`,
+          `<circle cx="286" cy="${(144 - sep).toFixed(1)}" r="3.2" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="1"/>`,
+          `<circle cx="286" cy="${(202 + sep).toFixed(1)}" r="3.2" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="1"/>`,
+          `<circle cx="574" cy="${(144 - sep).toFixed(1)}" r="3.2" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="1"/>`,
+          `<circle cx="574" cy="${(202 + sep).toFixed(1)}" r="3.2" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="1"/>`,
           `<rect x="256" y="164" width="60" height="18" rx="9" fill="var(--surface)" stroke="var(--supercoil)" stroke-width="1.3"/>`,
           `<text x="286" y="176" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">S–S A7–B7</text>`,
           `<rect x="540" y="164" width="68" height="18" rx="9" fill="var(--surface)" stroke="var(--supercoil)" stroke-width="1.3"/>`,
@@ -930,7 +960,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
 
   presetSel?.addEventListener('change', () => {
     st.preset = presetSel.value || 'workbench';
-    st.renatureNote = '';
+    resetDenatState();
     if (st.preset === 'hemoglobin') st.forceHbS = false;
     renderSvg();
   });
@@ -1127,7 +1157,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       stopThermal();
       st.preset = 'workbench';
       st.forceHbS = false;
-      st.renatureNote = '';
+      resetDenatState();
       if (presetSel) presetSel.value = 'workbench';
       st.progress = levelTargets[initialLevel] ?? 0;
       if (poeCard) {

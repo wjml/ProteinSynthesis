@@ -66,6 +66,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
     });
 
     // 1. Operon lac & trp (Nature/BioRender 2D diagram + alças trpL + EIIA^Glc)
+    let lacPoeRevealed = false;
     const renderOperons = () => {
       const glucose = $('lac-glucose-select')?.value === 'high';
       const lactose = $('lac-lactose-select')?.value === 'present';
@@ -75,11 +76,19 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       const trp = simulateTrpOperon({ tryptophan: trpMode });
 
       if ($('operon-lac-badge')) {
-        $('operon-lac-badge').textContent = `lac: ${lac.levelPct}%`;
-        $('operon-lac-badge').className = `badge mono ${lac.levelPct >= 50 ? 'is-ok' : ''}`;
+        if (lacPoeRevealed) {
+          $('operon-lac-badge').textContent = `lac: ${lac.levelPct}%`;
+          $('operon-lac-badge').className = `badge mono ${lac.levelPct >= 50 ? 'is-ok' : ''}`;
+        } else {
+          $('operon-lac-badge').textContent = 'lac: ?% (preveja)';
+          $('operon-lac-badge').className = 'badge mono';
+        }
       }
       if ($('operon-summary-out')) {
-        $('operon-summary-out').textContent = `${lac.summary}\n${trp.summary}`;
+        const lacLine = lacPoeRevealed
+          ? lac.summary
+          : 'Operon lac: selecione sua predição no quadro POE acima para revelar o nível de expressão.';
+        $('operon-summary-out').textContent = `${lacLine}\n${trp.summary}`;
       }
 
       const host = $('operon-svg-host');
@@ -88,19 +97,26 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       const svg = makeStageSvg('0 0 640 282', 'Diagrama estrutural dos operons bacterianos lac e trp');
       svg.appendChild(elSvg('rect', { x: 4, y: 4, width: 632, height: 274, rx: 10, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
 
-      // Bloco Superior: Operon lac
+      // Bloco Superior: Operon lac (mascarado até predição POE para evitar spoiler)
       svg.appendChild(elSvg('text', { x: 18, y: 23, 'font-size': 10.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' },
-        `OPERON LAC · ${lac.stateLabel}`));
+        lacPoeRevealed ? `OPERON LAC · ${lac.stateLabel}` : 'OPERON LAC · Aguardando predição POE'));
       svg.appendChild(elSvg('line', { x1: 24, y1: 68, x2: 616, y2: 68, stroke: 'var(--muted)', 'stroke-width': 3.5 }));
 
       const chipFill = (toneClr, active = true) => (active ? `color-mix(in srgb, ${toneClr} 22%, var(--surface))` : 'var(--surface)');
-      const lacBlocks = [
+      const lacBlocks = lacPoeRevealed ? [
         [28, 56, 'CAP', lac.capActive ? 'var(--accent)' : 'var(--muted)', lac.capActive],
         [90, 56, 'P (Prom.)', 'var(--strand-lead)', true],
         [152, 54, 'O (Op.)', lac.repressorBound ? 'var(--danger)' : 'var(--success)', true],
         [214, 124, 'lacZ (β-gal)', lac.levelPct >= 50 ? 'var(--accent)' : 'var(--muted)', lac.levelPct >= 50],
         [346, 124, 'lacY (Perm.)', lac.levelPct >= 50 ? 'var(--accent)' : 'var(--muted)', lac.levelPct >= 50],
         [478, 128, 'lacA (Trans.)', lac.levelPct >= 50 ? 'var(--accent)' : 'var(--muted)', lac.levelPct >= 50]
+      ] : [
+        [28, 56, 'CAP (?)', 'var(--muted)', false],
+        [90, 56, 'P (Prom.)', 'var(--strand-lead)', true],
+        [152, 54, 'O (?)', 'var(--muted)', false],
+        [214, 124, 'lacZ (β-gal)', 'var(--muted)', false],
+        [346, 124, 'lacY (Perm.)', 'var(--muted)', false],
+        [478, 128, 'lacA (Trans.)', 'var(--muted)', false]
       ];
       lacBlocks.forEach(([x, w, lbl, clr, isActive]) => {
         svg.appendChild(elSvg('rect', {
@@ -112,29 +128,36 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
           'font-family': 'IBM Plex Mono, monospace', fill: isActive ? 'var(--fg)' : 'var(--muted)'
         }, lbl));
       });
-      if (lac.capActive) {
-        svg.appendChild(elSvg('rect', { x: 26, y: 29, width: 60, height: 18, rx: 9, fill: 'var(--accent)', stroke: 'var(--surface)' }));
-        svg.appendChild(elSvg('text', { x: 56, y: 41, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, fill: 'var(--on-accent)' }, 'cAMP-CAP'));
-        svg.appendChild(elSvg('path', { d: 'M 86 38 Q 104 34 114 49', fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.6 }));
+      if (lacPoeRevealed) {
+        if (lac.capActive) {
+          svg.appendChild(elSvg('rect', { x: 26, y: 29, width: 60, height: 18, rx: 9, fill: 'var(--accent)', stroke: 'var(--surface)' }));
+          svg.appendChild(elSvg('text', { x: 56, y: 41, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, fill: 'var(--on-accent)' }, 'cAMP-CAP'));
+          svg.appendChild(elSvg('path', { d: 'M 86 38 Q 104 34 114 49', fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.6 }));
+        }
+        if (lac.repressorBound) {
+          // Tetrâmero LacI em 4 subunidades sobre O
+          [[173, 39], [185, 39], [173, 47], [185, 47]].forEach(([cx, cy]) => {
+            svg.appendChild(elSvg('circle', { cx, cy, r: 5.8, fill: 'var(--danger)', stroke: 'var(--surface)', 'stroke-width': 1 }));
+          });
+          svg.appendChild(elSvg('text', { x: 200, y: 46, 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'LacI'));
+        }
+        if (lac.inducerExclusion) {
+          svg.appendChild(elSvg('rect', { x: 422, y: 28, width: 194, height: 18, rx: 9, fill: 'var(--danger-soft)', stroke: 'var(--danger)', 'stroke-width': 1.2 }));
+          svg.appendChild(elSvg('text', { x: 519, y: 40, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'EIIA^Glc bloqueia LacY (Exclusão indutor)'));
+        }
+        // Barra RNA Polimerase lacZYA
+        svg.appendChild(elSvg('text', { x: 24, y: 100, 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `RNAm lacZYA: ${lac.levelPct}%`));
+        svg.appendChild(elSvg('rect', { x: 214, y: 91, width: 392, height: 10, rx: 5, fill: 'var(--border)' }));
+        svg.appendChild(elSvg('rect', {
+          x: 214, y: 91, width: Math.max(6, Math.round((lac.levelPct / 100) * 392)), height: 10, rx: 5,
+          fill: lac.levelPct >= 50 ? 'var(--success)' : (lac.levelPct > 0 ? 'var(--supercoil)' : 'var(--danger)')
+        }));
+      } else {
+        svg.appendChild(elSvg('rect', { x: 214, y: 28, width: 224, height: 18, rx: 9, fill: 'var(--accent-soft)', stroke: 'var(--accent)', 'stroke-width': 1.1, 'stroke-dasharray': '3 2' }));
+        svg.appendChild(elSvg('text', { x: 326, y: 40, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'Preveja acima para revelar cAMP-CAP / LacI'));
+        svg.appendChild(elSvg('text', { x: 24, y: 100, 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'RNAm lacZYA: ?% (preveja)'));
+        svg.appendChild(elSvg('rect', { x: 214, y: 91, width: 392, height: 10, rx: 5, fill: 'var(--surface)', stroke: 'var(--border)', 'stroke-dasharray': '4 3' }));
       }
-      if (lac.repressorBound) {
-        // Tetrâmero LacI em 4 subunidades sobre O
-        [[173, 39], [185, 39], [173, 47], [185, 47]].forEach(([cx, cy]) => {
-          svg.appendChild(elSvg('circle', { cx, cy, r: 5.8, fill: 'var(--danger)', stroke: 'var(--surface)', 'stroke-width': 1 }));
-        });
-        svg.appendChild(elSvg('text', { x: 200, y: 46, 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'LacI'));
-      }
-      if (lac.inducerExclusion) {
-        svg.appendChild(elSvg('rect', { x: 422, y: 28, width: 194, height: 18, rx: 9, fill: 'var(--danger-soft)', stroke: 'var(--danger)', 'stroke-width': 1.2 }));
-        svg.appendChild(elSvg('text', { x: 519, y: 40, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'EIIA^Glc bloqueia LacY (Exclusão indutor)'));
-      }
-      // Barra RNA Polimerase lacZYA
-      svg.appendChild(elSvg('text', { x: 24, y: 100, 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `RNAm lacZYA: ${lac.levelPct}%`));
-      svg.appendChild(elSvg('rect', { x: 214, y: 91, width: 392, height: 10, rx: 5, fill: 'var(--border)' }));
-      svg.appendChild(elSvg('rect', {
-        x: 214, y: 91, width: Math.max(6, Math.round((lac.levelPct / 100) * 392)), height: 10, rx: 5,
-        fill: lac.levelPct >= 50 ? 'var(--success)' : (lac.levelPct > 0 ? 'var(--supercoil)' : 'var(--danger)')
-      }));
 
       // Bloco Inferior: Operon trp + Esquema 2D das alças trpL
       svg.appendChild(elSvg('line', { x1: 18, y1: 118, x2: 622, y2: 118, stroke: 'var(--border)', 'stroke-dasharray': '4 4' }));
@@ -213,6 +236,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
     const lacPoeCard = $('lac-poe-card');
     const lacPoeFb = $('lac-poe-fb');
     const resetLacPoe = () => {
+      lacPoeRevealed = false;
       if (!lacPoeCard) return;
       lacPoeCard.querySelectorAll('[data-lac-poe]').forEach((b) => {
         b.disabled = false;
@@ -232,6 +256,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       const lac = simulateLacOperon({ glucose, lactose, genotype });
       const expected = lac.levelPct >= 50 ? 'high' : (lac.levelPct > 5 ? 'low' : 'off');
       const ok = btn.dataset.lacPoe === expected;
+      lacPoeRevealed = true;
       lacPoeCard.querySelectorAll('[data-lac-poe]').forEach((b) => {
         b.disabled = true;
         b.classList.toggle('is-correct', b.dataset.lacPoe === expected);
@@ -243,6 +268,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
         lacPoeFb.textContent = `${ok ? '✓ Predição correta!' : '✗ Revise o mecanismo:'} lacZYA = ${lac.levelPct}% (${capState}; ${opState}).`;
         lacPoeFb.hidden = false;
       }
+      renderOperons();
     });
     ['lac-glucose-select', 'lac-lactose-select', 'lac-genotype-select'].forEach(id => $(id)?.addEventListener('change', () => {
       resetLacPoe();
@@ -370,7 +396,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
         }));
         // Voltas da dupla-hélice ao redor do octâmero
         svg.appendChild(elSvg('path', { d: `M ${cx - 17} 63 Q ${cx} 54 ${cx + 17} 63 M ${cx - 17} 74 Q ${cx} 65 ${cx + 17} 74`, fill: 'none', stroke: 'var(--strand-lead)', 'stroke-width': 2 }));
-        svg.appendChild(elSvg('text', { x: cx, y: 71, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' }, 'H2-H4'));
+        svg.appendChild(elSvg('text', { x: cx, y: 71, 'text-anchor': 'middle', 'font-size': 6.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' }, 'H2A–H4'));
         if (acet >= 45) {
           svg.appendChild(elSvg('line', { x1: cx + 10, y1: 52, x2: cx + 16, y2: 43, stroke: 'var(--success)', 'stroke-width': 1.5 }));
           svg.appendChild(elSvg('circle', { cx: cx + 18, cy: 40, r: 7, fill: 'var(--success)', stroke: 'var(--surface)' }));

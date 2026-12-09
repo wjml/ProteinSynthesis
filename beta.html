@@ -295,7 +295,7 @@
                 </div>
                 <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo">
                   <button type="button" class="inline-allele-btn active" id="atlas-allele-wt" data-allele="wt">GAG (Normal · HbA)</button>
-                  <button type="button" class="inline-allele-btn" id="atlas-allele-mut" data-allele="mut">GTG (Mutante · HbS)</button>
+                  <button type="button" class="inline-allele-btn" id="atlas-allele-mut" data-allele="mut">GUG (Mutante · HbS)</button>
                 </div>
               </div>
 
@@ -2418,28 +2418,34 @@
   </main>
 
   <!-- Modal FASTA -->
-  <dialog id="fasta-dialog" class="beta-dialog">
+  <dialog id="fasta-dialog" class="beta-dialog" aria-labelledby="fasta-dialog-title">
     <form method="dialog" class="dialog-form">
-      <h3>Importar Sequência FASTA ou Texto</h3>
+      <div class="dlg-head u-mb-8">
+        <h3 id="fasta-dialog-title" class="u-m-0">Importar Sequência FASTA ou Texto</h3>
+        <button type="button" class="beta-btn-mini" id="fasta-close-btn" aria-label="Fechar">✕</button>
+      </div>
       <textarea id="fasta-textarea" class="beta-textarea mono" rows="6"
         autocapitalize="characters" autocomplete="off" spellcheck="false"
         placeholder=">HBB_fragment&#10;TACGTGCACCTGACTCCTCTGGAG"></textarea>
       <div class="dialog-actions">
         <button type="submit" value="cancel" class="beta-btn-secondary">Cancelar</button>
-        <button type="button" id="fasta-confirm-btn" class="beta-btn-primary">Analisar via API</button>
+        <button type="button" id="fasta-confirm-btn" class="beta-btn-primary">Importar e Analisar Sequência</button>
       </div>
     </form>
   </dialog>
 
   <!-- Modal Estrutural 2D do Aminoácido -->
-  <dialog id="aa-dialog" class="beta-dialog aa-dialog">
+  <dialog id="aa-dialog" class="beta-dialog aa-dialog" aria-labelledby="aa-dlg-title">
     <form method="dialog" class="dialog-form">
       <div class="dlg-head">
         <div>
           <div class="card-kicker mono" id="aa-dlg-pos">Resíduo #1 · MET</div>
           <h3 class="u-m-0" id="aa-dlg-title">Metionina</h3>
         </div>
-        <span class="aa-dlg-class mono" id="aa-dlg-class">Apolar</span>
+        <div class="repl-head-tools">
+          <span class="aa-dlg-class mono" id="aa-dlg-class">Apolar</span>
+          <button type="button" class="beta-btn-mini" id="aa-close-btn" aria-label="Fechar">✕</button>
+        </div>
       </div>
 
       <div class="aa-dlg-grid">
@@ -2499,6 +2505,7 @@
     </div>
 
     <div id="ribo-stage" class="ribo-stage">
+      <div class="dlg-body">
       <div class="repl-hud mono" id="ribo-hud">
         <span class="orf-frame-badge" id="ribo-hud-step">Códon: 0 / 0</span>
         <span class="orf-frame-badge" id="ribo-hud-wobble" data-visible-layers="intermediate advanced">Wobble: —</span>
@@ -2573,7 +2580,9 @@
         <div id="ribo-cp-opts" class="repl-cp-opts"></div>
         <p id="ribo-cp-fb" class="repl-cp-fb" hidden></p>
       </div>
+      </div>
 
+      <div class="dlg-footer">
       <p class="ribo-status mono" id="ribo-status" role="status" aria-live="polite"></p>
 
       <div class="repl-scrubber-wrap mono" id="ribo-scrubber-wrap">
@@ -2603,6 +2612,7 @@
           </select>
         </label>
       </div>
+      </div>
     </div>
   </dialog>
 
@@ -2631,6 +2641,7 @@
     </div>
 
     <div id="tx-stage" class="ribo-stage">
+      <div class="dlg-body">
       <div class="repl-hud mono" id="tx-hud">
         <span class="orf-frame-badge" id="tx-hud-phase">Etapa: Promotor</span>
         <span class="orf-frame-badge" id="tx-hud-rna-len">RNA: 0 nt</span>
@@ -2684,7 +2695,9 @@
         <div id="tx-cp-opts" class="repl-cp-opts"></div>
         <p id="tx-cp-fb" class="repl-cp-fb" hidden></p>
       </div>
+      </div>
 
+      <div class="dlg-footer">
       <p class="ribo-status mono" id="tx-status" role="status" aria-live="polite"></p>
 
       <div class="repl-scrubber-wrap mono" id="tx-scrubber-wrap">
@@ -2713,6 +2726,7 @@
             <option value="520">Rápida</option>
           </select>
         </label>
+      </div>
       </div>
     </div>
   </dialog>
@@ -2747,6 +2761,7 @@
     </div>
 
     <div id="repl-stage" class="repl-stage">
+      <div class="dlg-body">
       <div class="repl-legend mono" aria-label="Legenda visual das enzimas e fitas">
         <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (DNA)</button>
         <button type="button" class="repl-leg-pill is-helicase" data-focus="hel"><svg class="leg-ico" viewBox="0 0 22 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 19,7 14,13 6,13" fill="var(--enz-hel-soft)" stroke="var(--enz-hel)" stroke-width="1.6"/></svg> <span id="repl-leg-hel">DnaB + DnaG Primase</span></button>
@@ -2821,7 +2836,9 @@
           <button type="button" class="beta-btn-mini" id="repl-cp-next">Fechar Checkpoint</button>
         </div>
       </div>
+      </div>
 
+      <div class="dlg-footer">
       <div class="repl-scrubber-wrap" id="repl-scrubber-wrap">
         <input type="range" id="repl-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da replicação">
         <div class="repl-scrubber-marks mono" aria-hidden="true">
@@ -2863,6 +2880,7 @@
           </label>
         </div>
       </div>
+      </div>
     </div>
   </dialog>
 
@@ -2886,6 +2904,7 @@
         </div>
       </div>
 
+      <div class="dlg-body">
       <div class="prot-struct-tabs" id="prot-level-tabs" role="tablist" aria-label="Níveis estruturais das proteínas">
         <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-prot-level="1">1ª Primária (Sequência N→C)</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-prot-level="2">2ª Secundária (α-Hélice &amp; Folha-β)</button>
@@ -2957,7 +2976,9 @@
         <div id="prot-cp-opts" class="repl-cp-opts"></div>
         <p id="prot-cp-fb" class="repl-cp-fb" hidden></p>
       </div>
+      </div>
 
+      <div class="dlg-footer">
       <p class="repl-status mono" id="prot-status" role="status" aria-live="polite"></p>
 
       <div class="repl-scrubber-wrap mono">
@@ -2974,13 +2995,14 @@
           <button type="button" class="beta-btn-secondary" id="prot-challenge-btn" title="Testar conceito estrutural"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint</button>
         </div>
       </div>
+      </div>
     </template>
   </dialog>
 
   <!-- Modal Busca Rápida (Ctrl+K) -->
-  <dialog id="search-dialog" class="beta-dialog">
+  <dialog id="search-dialog" class="beta-dialog" aria-labelledby="search-dialog-title">
     <div class="dlg-head u-mb-8">
-      <h3 class="u-m-0"><i class="fas fa-search" aria-hidden="true"></i> Busca Rápida (Atlas, Glossário &amp; Labs)</h3>
+      <h3 id="search-dialog-title" class="u-m-0"><i class="fas fa-search" aria-hidden="true"></i> Busca Rápida (Atlas, Glossário &amp; Labs)</h3>
       <button type="button" class="beta-btn-mini" id="search-close-btn" aria-label="Fechar busca">✕</button>
     </div>
     <label for="search-input" class="sr-only">Buscar capítulo, termo ou laboratório</label>

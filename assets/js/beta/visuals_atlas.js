@@ -2273,11 +2273,11 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
 
   const cases = {
     hbs: {
-      title: 'HBB c.20A>T (p.Glu6Val / HbS)',
-      vcf: { dp: '124×', vaf: '49%', sor: '0.8 (PASS)' },
-      acmg: { cls: 'PATOGÊNICA', tags: 'PS3 · PM3 · PP3', clr: 'var(--danger)' },
-      action: { l1: 'Aconselhamento Genético (AR)', l2: 'Hidroxiureia / Seguimento', clr: 'var(--accent)' },
-      caption: 'Heterozigoto ou homozigoto com excelente cobertura (DP 124×, VAF ~49%, sem viés de fita). Variante clássica com forte evidência funcional (PS3).'
+      title: 'HBB c.20A>T (p.Glu7Val / Glu6Val madura · HbS)',
+      vcf: { dp: '124×', vaf: '99% (Hom. 1/1 · HbSS)', sor: '0.8 (PASS)' },
+      acmg: { cls: 'PATOGÊNICA', tags: 'PS3·PS4·PM1·PM3·PP3·PP4', clr: 'var(--danger)' },
+      action: { l1: 'Anemia Falciforme (HbSS · AR)', l2: 'Hidroxiureia / Seguimento', clr: 'var(--accent)' },
+      caption: 'Homozigoto 1/1 (HbSS) com excelente cobertura (DP 124×, VAF ~99%, sem viés de fita). Variante clássica HBB c.20A>T (p.Glu7Val; Glu6Val na β-globina madura) com evidência ACMG robusta (PS3·PS4·PM1·PM3·PP3·PP4), elegível a Hidroxiureia e seguimento hematológico.'
     },
     brca1: {
       title: 'BRCA1 c.5266dupC (p.Gln1756Profs*)',
@@ -2309,7 +2309,7 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
   svg.appendChild(elSvg('rect', { x: 24, y: 40, width: 184, height: 112, rx: 10, fill: 'var(--surface)', stroke: 'var(--strand-lead)', 'stroke-width': 1.5 }));
   svg.appendChild(elSvg('text', { x: 116, y: 58, 'text-anchor': 'middle', 'font-size': 8.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)' }, '1. QC VCF (NGS)'));
   svg.appendChild(elSvg('text', { x: 38, y: 80, 'font-size': 8.4, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, `Cobertura (DP): ${cfg.vcf.dp}`));
-  svg.appendChild(elSvg('text', { x: 38, y: 100, 'font-size': 8.4, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, `Fração (VAF): ${cfg.vcf.vaf}`));
+  svg.appendChild(elSvg('text', { x: 38, y: 100, 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, `Fração (VAF): ${cfg.vcf.vaf}`));
   svg.appendChild(elSvg('text', { x: 38, y: 120, 'font-size': 8.4, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--success)' }, `Viés SOR: ${cfg.vcf.sor}`));
   svg.appendChild(elSvg('rect', { x: 38, y: 132, width: 156, height: 10, rx: 5, fill: 'var(--success-soft)' }));
   svg.appendChild(elSvg('rect', { x: 38, y: 132, width: 132, height: 10, rx: 5, fill: 'var(--success)' }));
@@ -2321,7 +2321,7 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
   svg.appendChild(elSvg('text', { x: 338, y: 58, 'text-anchor': 'middle', 'font-size': 8.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: cfg.acmg.clr }, '2. INTERPRETAÇÃO'));
   svg.appendChild(elSvg('rect', { x: 266, y: 72, width: 144, height: 26, rx: 8, fill: `color-mix(in srgb, ${cfg.acmg.clr} 18%, var(--surface))`, stroke: cfg.acmg.clr }));
   svg.appendChild(elSvg('text', { x: 338, y: 89, 'text-anchor': 'middle', 'font-size': 9.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: cfg.acmg.clr }, cfg.acmg.cls));
-  svg.appendChild(elSvg('text', { x: 338, y: 122, 'text-anchor': 'middle', 'font-size': 8.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, cfg.acmg.tags));
+  svg.appendChild(elSvg('text', { x: 338, y: 122, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, cfg.acmg.tags));
 
   svg.appendChild(elSvg('path', { d: 'M 434 96 H 458', stroke: 'var(--accent)', 'stroke-width': 2.5, 'stroke-dasharray': '5 3', class: 'dogma-flow-dash' }));
   svg.appendChild(elSvg('polygon', { points: '456,90 466,96 456,102', fill: 'var(--accent)' }));

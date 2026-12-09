@@ -684,7 +684,7 @@ test('Rodada J2 (Pedagogia & LMS): Moodle GIFT, Forms CSV, BNCC, Casos 3 Etapas,
     mastery: { bestScore: 10, atlasSolved: ['dogma', 'dna', 'rna'], axisStats: { molecular: { ok: 8, tot: 10 } } },
     mistakes: [{ q: 'x' }],
     missionsDone: 2,
-    totalMissions: 4,
+    totalMissions: 5,
     casesCompleted: ['case_hbs', 'case_lynch'],
     totalCases: 4,
     mockHistory: [{ pct: 75 }],
@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v61/);
+  assert.match(swSrc, /protein-synthesis-beta-v62/);
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
   assert.ok(swSrc.includes('./assets/js/beta/svg_3d_defs.js'));
   assert.ok(!swSrc.includes('res.ok'));
@@ -1016,4 +1016,41 @@ test('Rodada 6: Plano BNCC dogma_hbs integra Dogma Central, Estrutura (1ª–4ª
   assert.match(combined, /Estrutura.*1ª–4ª/i);
   assert.match(combined, /Anfinsen/i);
   assert.ok(plan.timeline.some(t => t.nav?.lab === 'dogma'));
+});
+
+test('Onda 1: Histidina pH<=6.5 em pontes salinas, Leitner SRS sem salto de card, MISSION_TOTAL=5 e HGVS case_hbs', async () => {
+  const prot = await import('../../assets/js/beta/protein_structure_engine.js');
+  const atlas = await import('../../assets/js/beta/atlas_extras.js');
+  const ped = await import('../../assets/js/beta/pedagogy_engines.js');
+  const quiz = await import('../../assets/js/beta/quiz_bank.js');
+
+  // 1. Histidina (pKa ~6.0) só forma ponte salina em pH <= 6.5 (neutra a pH 7.4)
+  const hisPh74 = prot.analyzeTertiaryForces('ADEH', { tempC: 37, pH: 7.4 });
+  const hisPh60 = prot.analyzeTertiaryForces('ADEH', { tempC: 37, pH: 6.0 });
+  assert.equal(hisPh74.saltBridges.length, 0, 'His não deve formar ponte salina a pH 7.4');
+  assert.equal(hisPh60.saltBridges.length, 1, 'His protonada deve formar ponte salina a pH 6.0');
+
+  // 2. Leitner SRS: acertar card A não pula card B; errar card B avança para card C
+  const now = 1_000_000;
+  const srs = {
+    A: { box: 2, nextReviewAt: now + 86_400_000 }
+  };
+  const deckAfterHitA = [{ term: 'B' }, { term: 'C' }, { term: 'D' }, { term: 'A' }];
+  const idxAfterHitA = atlas.computeNextLeitnerIndex(deckAfterHitA, 'A', 0, srs, now);
+  assert.equal(deckAfterHitA[idxAfterHitA].term, 'B', 'Acertar A deve exibir B sem pular');
+
+  const idxAfterMissB = atlas.computeNextLeitnerIndex(deckAfterHitA, 'B', idxAfterHitA, srs, now);
+  assert.equal(deckAfterHitA[idxAfterMissB].term, 'C', 'Errar B deve avançar para C');
+
+  // 3. Default totalMissions = 5 e texto HGVS corrigido em case_hbs
+  const defProg = ped.computeStudentProgressSummary({ missionsDone: 5 });
+  assert.equal(defProg.totalMissions, 5);
+  assert.match(ped.CLINICAL_CASE_TRAILS.case_hbs.steps[0].rationale, /posição 6 da cadeia madura.*posição 7 HGVS/);
+
+  // 4. Quiz sem explicação (pois ...) na resposta correta de ABO e calibrado para facil
+  const aboQ = quiz.STATIC_QUIZ_BANK.find(q => q.q.includes('genótipo Iᴬi'));
+  assert.ok(aboQ);
+  assert.equal(aboQ.diff, 'facil');
+  assert.equal(aboQ.correct, 'Tipo A');
+  assert.equal(quiz.STATIC_QUIZ_BANK.some(q => /\(pois /i.test(q.correct)), false);
 });

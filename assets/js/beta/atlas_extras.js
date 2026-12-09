@@ -129,6 +129,20 @@ export const ATLAS_GLOSSARY = {
   ]
 };
 
+export function computeNextLeitnerIndex(nextDeck, curTerm, currentIdx, srsCache, now = Date.now()) {
+  if (!nextDeck.length || nextDeck.length === 1) return 0;
+  const nextDueCount = nextDeck.filter((d) => {
+    const s = srsCache[d.term];
+    return !s || (s.nextReviewAt || 0) <= now;
+  }).length;
+  let nextIdx = currentIdx % nextDeck.length;
+  if (nextDueCount > 0 && nextIdx >= nextDueCount) nextIdx = 0;
+  if (nextDeck[nextIdx]?.term === curTerm) {
+    nextIdx = (nextIdx + 1) % (nextDueCount > 0 ? nextDueCount : nextDeck.length);
+  }
+  return nextIdx;
+}
+
 export function renderChapterGlossary(ch) {
   const chipsHost = document.getElementById('atlas-glossary-chips');
   const defHost = document.getElementById('atlas-glossary-def');
@@ -244,7 +258,7 @@ export function renderChapterGlossary(ch) {
       againBtn.addEventListener('click', () => {
         srsCache[cur.term] = advanceLeitnerCard(srsCache[cur.term], false);
         saveFlashcardsSrs(srsCache);
-        idx = (idx + 1) % deck.length;
+        idx = computeNextLeitnerIndex(getDeck(), cur.term, idx, srsCache);
         flipped = false;
         renderFlashcard();
       });
@@ -255,7 +269,7 @@ export function renderChapterGlossary(ch) {
       okBtn.addEventListener('click', () => {
         srsCache[cur.term] = advanceLeitnerCard(srsCache[cur.term], true);
         saveFlashcardsSrs(srsCache);
-        idx = (idx + 1) % deck.length;
+        idx = computeNextLeitnerIndex(getDeck(), cur.term, idx, srsCache);
         flipped = false;
         renderFlashcard();
       });

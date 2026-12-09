@@ -157,6 +157,8 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#lab-panel-regulation')).toBeVisible();
     await expect(page.locator('#operon-svg-host svg')).toBeVisible();
     await page.locator('#lac-genotype-select').selectOption('lacIs');
+    await expect(page.locator('#operon-lac-badge')).toContainText('?%');
+    await page.locator('#lac-poe-card [data-lac-poe="off"]').click();
     await expect(page.locator('#operon-lac-badge')).toContainText('2%');
 
     await page.locator('#reg-mode-tabs [data-reg-tab="repair"]').click();
@@ -261,8 +263,12 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     // J1: merodiploide lac, BRCA het, NMD 3'UTR e tabela VCF c/ coluna SB
     await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
     await page.locator('#lac-genotype-select').selectOption('mero_oc_cis');
+    await expect(page.locator('#operon-lac-badge')).toContainText('?%');
+    await page.locator('#lac-poe-card [data-lac-poe="high"]').click();
     await expect(page.locator('#operon-lac-badge')).toContainText('100%');
     await page.locator('#lac-lactose-select').selectOption('absent');
+    await expect(page.locator('#operon-lac-badge')).toContainText('?%');
+    await page.locator('#lac-poe-card [data-lac-poe="off"]').click();
     await expect(page.locator('#operon-lac-badge')).toContainText('2%');
     await page.locator('#reg-mode-tabs [data-reg-tab="repair"]').click();
     await page.locator('#sl-brca-zygosity').selectOption('het');
@@ -650,20 +656,21 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#ribo-scene-svg')).toBeVisible();
     await page.locator('#ribo-game-toggle').check();
     await expect(page.locator('#ribo-game-bar')).toBeVisible();
-    const svgChoices = page.locator('#ribo-scene-svg [data-ribo-trna-choice]');
-    await expect(svgChoices).toHaveCount(3);
+    // Sem duplicação de botões no SVG: 3 opções apenas na barra acessível #ribo-game-opts
+    await expect(page.locator('#ribo-scene-svg [data-ribo-trna-choice]')).toHaveCount(0);
+    await expect(page.locator('#ribo-game-opts .ribo-game-opt')).toHaveCount(3);
     // Encontrar uma opção errada para testar rejeição estérica no SVG
     const wrongIdx = await page.evaluate(() => {
       const promptText = document.getElementById('ribo-game-prompt')?.textContent || '';
       const opts = Array.from(document.querySelectorAll('#ribo-game-opts button'));
-      const m = promptText.match(/\(([AUGC]{3})\)/);
+      const m = promptText.match(/5'-([AUGC]{3})-3'/);
       const codon = m ? m[1] : '';
       const comp = { A: 'U', U: 'A', C: 'G', G: 'C' };
       const expectedAnti = codon ? codon.split('').reverse().map(b => comp[b]).join('') : '';
       return opts.findIndex(b => expectedAnti && !b.textContent.includes(expectedAnti));
     });
     const clickTargetIdx = wrongIdx >= 0 ? wrongIdx : 0;
-    await page.locator(`#ribo-scene-svg [data-ribo-trna-choice="${clickTargetIdx}"]`).click();
+    await page.locator('#ribo-game-opts .ribo-game-opt').nth(clickTargetIdx).click();
     await expect(page.locator('#ribo-game-fb')).toBeVisible();
     const riboHtml = await page.locator('#ribo-scene-svg').innerHTML();
     expect(riboHtml).not.toMatch(/\b(NaN|Infinity|undefined)\b/);
@@ -933,6 +940,118 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#lac-poe-fb')).toBeHidden();
     await page.locator('#lac-poe-card [data-lac-poe="off"]').click();
     await expect(page.locator('#lac-poe-fb')).toContainText('✓ Predição correta!');
+
+    expect(errors).toEqual([]);
+  });
+
+  test('Onda 1: Integridade científica, Modais XL sem overflow, WCAG P0, Cortina, NSD/fMet e POE Operon lac', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/beta');
+
+    // Carregar HBB HbS na camada Intermediária
+    await page.locator('.layer-btn[data-layer-target="intermediate"]').click();
+    await page.locator('#wb-ref-list .ref-item').first().click();
+
+    // 1. WCAG P0: aria-labelledby + botão ✕ em fasta-dialog, aa-dialog e search-dialog + label FASTA
+    await expect(page.locator('#fasta-dialog')).toHaveAttribute('aria-labelledby', 'fasta-dialog-title');
+    await expect(page.locator('#aa-dialog')).toHaveAttribute('aria-labelledby', 'aa-dlg-title');
+    await expect(page.locator('#search-dialog')).toHaveAttribute('aria-labelledby', 'search-dialog-title');
+    await expect(page.locator('#fasta-confirm-btn')).toHaveText('Importar e Analisar Sequência');
+    await page.locator('#wb-open-fasta').click();
+    await expect(page.locator('#fasta-close-btn')).toBeVisible();
+    await page.locator('#fasta-close-btn').click();
+    await expect(page.locator('#fasta-dialog')).toBeHidden();
+
+    await page.locator('#wb-protein-grid .aa-card').first().click();
+    await expect(page.locator('#aa-close-btn')).toBeVisible();
+    await page.locator('#aa-close-btn').click();
+    await expect(page.locator('#aa-dialog')).toBeHidden();
+
+    // 2. Modais XL com dialogOverflowY === 0 + correções de Proteína, Ribossomo, Transcrição e Replicação
+    const checkZeroDialogOverflow = async (dialogId) => {
+      const ov = await page.evaluate((id) => {
+        const d = document.getElementById(id);
+        return d ? (d.scrollHeight - d.clientHeight) : -1;
+      }, dialogId);
+      expect(ov, `Overflow em #${dialogId}`).toBeLessThanOrEqual(1);
+    };
+
+    // Proteína: 85 °C não vaza para 4ª Ordem + Insulina tem 2 linhas S–S verticais visíveis
+    await page.locator('#wb-protein-struct-btn').click();
+    await expect(page.locator('#protein-structure-dialog')).toBeVisible();
+    await checkZeroDialogOverflow('protein-structure-dialog');
+    await page.locator('#prot-level-tabs [data-prot-level="3"]').click();
+    await page.locator('#prot-temp-slider').fill('85');
+    await page.locator('#prot-temp-slider').dispatchEvent('input');
+    await expect(page.locator('#prot-hud-fold')).toContainText('%');
+    await page.locator('#prot-level-tabs [data-prot-level="4"]').click();
+    await expect(page.locator('#prot-hud-fold')).toContainText('Estado 4ª');
+    await expect(page.locator('#prot-hud-fold')).not.toContainText('Enovelamento Nativo');
+    await page.locator('#prot-preset-select').selectOption('insulin');
+    await page.locator('#prot-level-tabs [data-prot-level="4"]').click();
+    const insulinLines = await page.locator('#prot-struct-svg line[x1="286"][x2="286"][stroke="var(--supercoil)"], #prot-struct-svg line[x1="574"][x2="574"][stroke="var(--supercoil)"]').count();
+    expect(insulinLines).toBe(2);
+    await page.locator('#prot-close-btn').click();
+
+    // Ribossomo: NSD sem STOP + fMet em 70S + dialogOverflowY === 0
+    await page.locator('#wb-ribosome-btn').click();
+    await expect(page.locator('#ribosome-dialog')).toBeVisible();
+    await checkZeroDialogOverflow('ribosome-dialog');
+    const maxRibo = await page.locator('#ribo-scrubber').getAttribute('max');
+    await page.locator('#ribo-scrubber').fill(String(maxRibo));
+    await page.locator('#ribo-scrubber').dispatchEvent('input');
+    await expect(page.locator('#ribo-status')).toContainText('Non-Stop Decay');
+    await expect(page.locator('#ribo-scene-svg')).toContainText('Sem STOP');
+    await page.locator('#ribo-org-prok').click();
+    await expect(page.locator('#ribo-chain')).toContainText('fMet');
+    await page.locator('#ribo-close-btn').click();
+
+    // Transcrição: dialogOverflowY === 0, P-TEFb em elongação e oculta NMD em Procarioto
+    await page.locator('#wb-transcription-btn').click();
+    await expect(page.locator('#transcription-dialog')).toBeVisible();
+    await checkZeroDialogOverflow('transcription-dialog');
+    await page.locator('#tx-scrubber').fill('2');
+    await page.locator('#tx-scrubber').dispatchEvent('input');
+    await expect(page.locator('#tx-status')).toContainText('P-TEFb');
+    await page.locator('#tx-org-prok').click();
+    await expect(page.locator('#tx-open-nmd-btn')).toBeHidden();
+    await page.locator('#tx-close-btn').click();
+
+    // Replicação: dialogOverflowY === 0, Telômero 7/8 + 3' Overhang, Exo sem popover na janela de reflexo
+    await page.locator('#wb-replication-btn').click();
+    await expect(page.locator('#replication-dialog')).toBeVisible();
+    await checkZeroDialogOverflow('replication-dialog');
+    await page.locator('#repl-euk-telomere').click();
+    const maxRepl = await page.locator('#repl-scrubber').getAttribute('max');
+    await page.locator('#repl-scrubber').fill(String(maxRepl));
+    await page.locator('#repl-scrubber').dispatchEvent('input');
+    await expect(page.locator('#repl-hud-frag')).toContainText("7/8 maduros + 3' Overhang");
+    await page.locator('#repl-mismatch-btn').click();
+    await expect(page.locator('#repl-mol-popover')).toBeHidden();
+    await page.locator('#repl-close-btn').click();
+
+    // 3. Nucleossomos H2A–H4 no Lab Regulação -> Epigenética
+    await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
+    await page.locator('#reg-mode-tabs [data-reg-tab="epigenetics"]').click();
+    await expect(page.locator('#epi-svg-host svg')).toContainText('H2A–H4');
+
+    // 4. Atlas Cap. 5 (GUG) e Cap. 11 (VAF 99% HbSS + ACMG válido)
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="diseases"]').click();
+    await expect(page.locator('#atlas-allele-mut')).toHaveText('GUG (Mutante · HbS)');
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="clinical"]').click();
+    await expect(page.locator('#atlas-clin-svg')).toContainText('99% (Hom. 1/1 · HbSS)');
+    await expect(page.locator('#atlas-clin-svg')).toContainText('PS3·PS4·PM1·PM3·PP3·PP4');
+
+    // 5. Avaliação: Meu Progresso mostra /5 missões e Cortina não vaza ✓ no DOM do Quiz
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await page.locator('#eval-options .eval-opt-btn').first().click();
+    const firstOptText = await page.locator('#eval-options .eval-opt-btn').first().textContent();
+    expect(firstOptText).not.toMatch(/^[✓✗]/);
+    await page.locator('#eval-hub-tabs [data-eval-tab="progress"]').click();
+    await expect(page.locator('#progress-kpi-grid')).toContainText('/5 missões');
 
     expect(errors).toEqual([]);
   });

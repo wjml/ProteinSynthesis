@@ -365,7 +365,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     for (const it of sorted) {
       const w = Math.max(34, it.text.length * 5.8 + 12);
       const cx = Math.max(w / 2 + 6, Math.min(maxWidth - w / 2 - 6, it.x));
-      const pad = w * 0.5 + 8;
+      const pad = w * 0.5 + 10;
       let lane = 0;
       if (cx - lastX[0] < pad) {
         lane = (cx - lastX[1] >= pad || lastX[1] <= lastX[0]) ? 1 : 0;
@@ -374,8 +374,8 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       lastX[lane] = cx + w * 0.5;
       out.push(
         `<g transform="translate(${cx.toFixed(1)}, ${y.toFixed(1)})">`,
-        `<rect x="${(-w / 2).toFixed(1)}" y="-7" width="${w.toFixed(1)}" height="14" rx="7" fill="${it.bg}" stroke="${it.stroke || it.bg}" stroke-width="1"/>`,
-        `<text x="0" y="2.7" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="${it.fg || '#fff'}">${it.text}</text>`,
+        `<rect x="${(-w / 2).toFixed(1)}" y="-6.5" width="${w.toFixed(1)}" height="13" rx="6.5" fill="${it.bg}" stroke="${it.stroke || it.bg}" stroke-width="1"/>`,
+        `<text x="0" y="2.6" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="${it.fg || '#fff'}">${it.text}</text>`,
         `</g>`
       );
     }
@@ -1018,6 +1018,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       const leadPrimerFixStep = Math.min(okLen, limits.stepMat);
       const isFinalView = animP >= limits.completeOpen + 0.001;
       const isTelomereMode = o.key === 'euk' && repl.eukCtx === 'telomere';
+      let drewTrombone = false;
       for (let i = 0; i <= semiEndCol; i++) {
         const cx = colX(i);
         const span = findSemiSpan(cx);
@@ -1116,8 +1117,8 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           const ssbFade = 1 - smoothstep(0.28, 0.65, stepFrac);
           if (i < st.fragEnd - 1 && ssbFade > 0.05) {
             enzFrontLayer.push(
-              `<ellipse cx="${cx}" cy="31" rx="11.5" ry="6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2" opacity="${ssbFade.toFixed(2)}"/>`,
-              `<text x="${cx}" y="33.2" text-anchor="middle" font-size="6.0" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)" opacity="${ssbFade.toFixed(2)}">${o.ssb}</text>`
+              `<ellipse cx="${cx}" cy="36" rx="11.5" ry="5.6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2" opacity="${ssbFade.toFixed(2)}"/>`,
+              `<text x="${cx}" y="38.2" text-anchor="middle" font-size="6.0" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)" opacity="${ssbFade.toFixed(2)}">${o.ssb}</text>`
             );
           }
           drawSubstrateArrive(enzFrontLayer, cx, 78, isPrimaseActive ? (dnaLagB === 'T' ? 'U' : dnaLagB) : dnaLagB, isPrimaseActive, stepFrac, true, false);
@@ -1128,14 +1129,14 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           drawSubstrateArrive(enzFrontLayer, cx, 78, nextLagB, false, 0, true, true);
         }
 
-        // SSB/RPA estática sobre molde simples exposto antes de ◀ Pol III (elevada em y=31 acima do backbone)
+        // SSB/RPA estática sobre molde simples exposto antes de ◀ Pol III (posicionada em y=36 abaixo da faixa de callouts e acima do backbone)
         if (!baseReady) {
           const isNewestSsb = animP > 1 && animP <= n + 1 && i === semiEndCol && forkFloat - i < 1.25;
           const ssbOp = isNewestSsb ? smoothstep(0.05, 0.50, stepFrac) : 1;
           enzFrontLayer.push(
             `<g data-focus="ssb" opacity="${ssbOp.toFixed(2)}">`,
-            `<ellipse cx="${cx}" cy="31" rx="11.5" ry="6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2"/>`,
-            `<text x="${cx}" y="33.2" text-anchor="middle" font-size="6.0" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)">${o.ssb}</text>`,
+            `<ellipse cx="${cx}" cy="36" rx="11.5" ry="5.6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2"/>`,
+            `<text x="${cx}" y="38.2" text-anchor="middle" font-size="6.0" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)">${o.ssb}</text>`,
             `</g>`
           );
         }
@@ -1212,6 +1213,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           if (st.isLagPolActive) topCallouts.push({ x: lagCx, text: o.polLag, bg: 'var(--strand-lag)', fg: '#fff' });
           // Alça Trombone opcional (coordena síntese antiparalela da Fita Tardia com o replissoma τ / Ctf4 + dobramento físico do molde)
           if (tromboneToggle?.checked && st.isLagPolActive && animP <= n + 1.2) {
+            drewTrombone = true;
             const leadSyncX = Math.min(colX(n - 1), startX + Math.max(0, boundary) * pitch);
             const hubX = (lagCx + leadSyncX) * 0.5;
             const hubLbl = o.key === 'euk' ? 'Ctf4' : 'τ';
@@ -1239,6 +1241,26 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           );
           botCallouts.push({ x: cx, text: o.primerFix, bg: 'var(--enz-fix)', fg: 'var(--on-accent)' });
         }
+      }
+
+      // Alça Trombone em modo espera (exibida mesmo durante deposição de primer ou ssDNA protegido)
+      if (tromboneToggle?.checked && !drewTrombone && animP > 1.2 && animP <= n + 1.2 && semiEndCol >= 0) {
+        const lagAnchorCol = Math.max(0, Math.min(semiEndCol, Math.floor(semiEndCol / okLen) * okLen));
+        const lagAnchorX = colX(lagAnchorCol);
+        const leadSyncX = Math.min(colX(n - 1), startX + Math.max(0, boundary) * pitch);
+        const hubX = (lagAnchorX + leadSyncX) * 0.5;
+        const hubLbl = o.key === 'euk' ? 'Ctf4' : 'τ';
+        const isBasicRepl = document.body?.getAttribute('data-layer') === 'basic';
+        const loopTipX = Math.max(startX, lagAnchorX - 24);
+        enzBackLayer.push(
+          `<g class="repl-svg-enz-hit" data-enz="tau" data-focus="lag" tabindex="0" role="button" aria-label="Acoplador ${hubLbl} (Alça Trombone em espera)" opacity="0.68">`,
+          `<path d="M ${loopTipX.toFixed(1)} 48 C ${(loopTipX - 22).toFixed(1)} 24, ${(hubX - 18).toFixed(1)} 30, ${(lagAnchorX + 8).toFixed(1)} 72" fill="none" stroke="var(--tpl-top)" stroke-opacity="0.40" stroke-width="1.9" stroke-dasharray="4 2"/>`,
+          `<path d="M ${lagAnchorX.toFixed(1)} 98 C ${(lagAnchorX - 16).toFixed(1)} 136, ${(hubX - 22).toFixed(1)} 150, ${hubX.toFixed(1)} 165 C ${(hubX + 18).toFixed(1)} 180, ${(leadSyncX - 18).toFixed(1)} 212, ${leadSyncX.toFixed(1)} 232" fill="none" stroke="var(--strand-lag)" stroke-width="2.0" stroke-dasharray="5 3"/>`,
+          `<circle cx="${hubX.toFixed(1)}" cy="165" r="${o.key === 'euk' ? 11.5 : 8.5}" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.7"/>`,
+          `<text x="${hubX.toFixed(1)}" y="167.8" text-anchor="middle" font-size="${o.key === 'euk' ? 6.4 : 7.5}" font-weight="700" font-family="var(--font-mono)" fill="var(--pol-lag)">${hubLbl}</text>`,
+          !isBasicRepl ? `<text x="${hubX.toFixed(1)}" y="183.5" text-anchor="middle" font-size="5.9" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${o.key === 'euk' ? 'Ctf4 (em espera)' : 'τ (em espera)'}</text>` : '',
+          `</g>`
+        );
       }
 
       // Chegada do substrato dNTP/rNTP + ejeção PPi e bloco standby na ponta 3' da Fita Líder
@@ -1487,7 +1509,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     fillLayer('repl-layer-enz-front', enzFrontLayer.join(''));
     fillLayer('repl-layer-cols', colMarkers.join(''));
     const flipDirText = (txt) => (isLeftFork ? String(txt).replace(/▶/g, 'TMP_L').replace(/◀/g, '▶').replace(/TMP_L/g, '◀') : txt);
-    fillLayer('repl-layer-callouts-top', renderCalloutLane(topCallouts.map(it => ({ ...it, text: flipDirText(it.text) })), 12, 16, totalW));
+    fillLayer('repl-layer-callouts-top', renderCalloutLane(topCallouts.map(it => ({ ...it, text: flipDirText(it.text) })), 9, 14, totalW));
     fillLayer('repl-layer-callouts-bot', renderCalloutLane(botCallouts.map(it => ({ ...it, text: flipDirText(it.text) })), 319, -16, totalW));
 
     // Atualiza HUD fixo respeitando limits.maxPos e totalFrags
@@ -1511,7 +1533,9 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     if (hudFragEl) {
       if (pos === 0) hudFragEl.textContent = `Okazaki (${okLen} nt): 0/${totalFrags} blocos`;
       else if (pos === 1) hudFragEl.textContent = `Okazaki (${okLen} nt): 0/${totalFrags} (iniciando clivagem)`;
-      else if (pos >= limits.maxPos) hudFragEl.textContent = `Okazaki: ${totalFrags}/${totalFrags} maduros (100% DNA)`;
+      else if (pos >= limits.maxPos) hudFragEl.textContent = isTelomereActive
+        ? `Okazaki: ${Math.max(0, totalFrags - 1)}/${totalFrags} maduros + 3' Overhang`
+        : `Okazaki: ${totalFrags}/${totalFrags} maduros (100% DNA)`;
       else if (anyPrimase) hudFragEl.textContent = `Okazaki #${fragNum}/${totalFrags}: ${o.primase} deposita Primer 5'`;
       else if (anyLagPol) hudFragEl.textContent = `Okazaki: ${o.polLag} sintetiza 5'→3'`;
       else if (anyPol1) hudFragEl.textContent = `Okazaki: ${o.primerFix} remove RNA 5'`;
@@ -2038,7 +2062,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     const okB = COMP_DNA[tmplB] || repl.comp[repl.mismatchCol];
     const wrongB = findMismatchBase(okB);
     repl.mismatchCtx = { tmplB, okB, wrongB, resolvedByUser: false, phase: 'wait' };
-    openMolPopover('exo', { pair: `${tmplB}·${wrongB}` });
+    closeMolPopover();
     if (statusEl) {
       statusEl.textContent = `[Fase 1/3 · Reflexo Exo 3'→5'] Posição ${repl.mismatchCol + 1}: erro ${tmplB}·${wrongB}! Clique na base vermelha para excisar (ou aguarde revisão automática).`;
     }

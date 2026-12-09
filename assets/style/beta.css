@@ -58,7 +58,7 @@
   --pol-lead: #1e293b;
   --pol-lag: #334155;
   --on-accent: #ffffff;
-  --chem-apolar: var(--base-t);
+  --chem-apolar: #9a5b00;
   --chem-polar: #0f766e;
   --chem-acid: var(--danger);
   --chem-basic: var(--base-a);
@@ -2102,9 +2102,21 @@ body.dark-theme .inline-allele-btn.active {
   font-weight: 700;
 }
 
+.eval-opt-btn.is-right::before {
+  content: '✓ ';
+  font-weight: 800;
+  color: var(--success);
+}
+
 .eval-opt-btn.is-wrong {
   border-color: var(--danger);
   background: var(--danger-soft);
+}
+
+.eval-opt-btn.is-wrong::before {
+  content: '✗ ';
+  font-weight: 800;
+  color: var(--danger);
 }
 
 .eval-feedback {
@@ -2222,7 +2234,77 @@ body.dark-theme .docente-preview {
   width: min(1200px, 96vw);
   margin: 3vh auto;
   max-height: 94dvh;
+  overflow: hidden;
+  padding: 0;
+}
+
+.beta-dialog-xl[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.beta-dialog-xl > .dlg-head {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  z-index: 8;
+}
+
+.beta-dialog-xl > #ribo-stage:not([hidden]),
+.beta-dialog-xl > #tx-stage:not([hidden]),
+.beta-dialog-xl > #repl-stage:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.beta-dialog-xl > .crispr-result-box:not([hidden]) {
+  margin: 16px 20px;
+}
+
+.beta-dialog-xl .dlg-body {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.beta-dialog-xl .dlg-body > * {
+  flex-shrink: 0;
+}
+
+.beta-dialog-xl .dlg-footer {
+  flex: 0 0 auto;
+  padding: 8px 20px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 8;
+}
+
+.beta-dialog-xl .dlg-footer .ribo-status,
+.beta-dialog-xl .dlg-footer .repl-status {
+  margin: 0;
+}
+
+.beta-dialog-xl .dlg-footer .wb-actions-bar {
+  position: static;
+  bottom: auto;
+  padding: 4px 0 0;
+  border-top: none;
+}
+
+.tx-svg-wrap .ribo-scene-svg {
+  max-height: 350px;
 }
 
 .aa-dialog {
@@ -4140,7 +4222,7 @@ body.dark-theme #quiz-streak-badge {
     flex: 1;
     padding: 4px 6px;
     font-size: 0.72rem;
-    min-height: 34px !important;
+    min-height: 40px;
   }
 
   .beta-main {
@@ -4295,16 +4377,29 @@ body.projector-curtain #enem-result-box,
 body.projector-curtain #ribo-cp-fb,
 body.projector-curtain #tx-cp-fb,
 body.projector-curtain #repl-cp-fb,
-body.projector-curtain .repl-cp-fb {
+body.projector-curtain .repl-cp-fb,
+body.projector-curtain #wb-mutation-badge,
+body.projector-curtain .mutation-badge,
+body.projector-curtain .aa-mut-detail,
+body.projector-curtain #wb-track-rna,
+body.projector-curtain #wb-protein-grid,
+body.projector-curtain .punnett-cell:not(.punnett-head) {
   filter: blur(8px);
   user-select: none;
   pointer-events: none;
 }
 
-body.projector-curtain .eval-opt-btn.is-right {
-  background: var(--surface) !important;
+body.projector-curtain .eval-opt-btn.is-right,
+body.projector-curtain .eval-opt-btn.is-wrong {
+  background: var(--bg) !important;
   border-color: var(--border) !important;
   color: var(--fg) !important;
+  font-weight: 400 !important;
+}
+
+body.projector-curtain .eval-opt-btn.is-right::before,
+body.projector-curtain .eval-opt-btn.is-wrong::before {
+  content: none !important;
 }
 
 .sim-transport-bar {
@@ -4933,16 +5028,25 @@ body.dark-theme .wb-export-dropdown {
     max-height: 100dvh;
     margin: 0;
     border-radius: 0;
-    padding: 12px 10px;
+    padding: 0;
     border: none;
   }
 
-  .beta-dialog-xl .dlg-head {
+  .beta-dialog-xl > .dlg-head {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 8px;
     align-items: start;
-    margin-bottom: 10px;
+    margin-bottom: 0;
+    padding: 10px 12px;
+  }
+
+  .beta-dialog-xl .dlg-body {
+    padding: 10px 12px;
+  }
+
+  .beta-dialog-xl .dlg-footer {
+    padding: 8px 12px 10px;
   }
 
   .beta-dialog-xl .repl-head-tools {

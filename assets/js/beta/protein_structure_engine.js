@@ -162,7 +162,7 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
   residues.forEach((r, idx) => {
     if (r.aa === 'C') cysPositions.push(idx);
     if (r.aa === 'D' || r.aa === 'E') acidPositions.push(idx);
-    if (r.aa === 'K' || r.aa === 'R' || r.aa === 'H') basePositions.push(idx);
+    if (r.aa === 'K' || r.aa === 'R' || (r.aa === 'H' && pH <= 6.5)) basePositions.push(idx);
     if (r.kd >= 1.5) hydroCorePositions.push(idx);
     if (r.aa === 'S' || r.aa === 'T' || r.aa === 'N' || r.aa === 'Q' || r.aa === 'Y' || r.aa === 'W') hBondPositions.push(idx);
   });
@@ -189,7 +189,7 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
     }
   }
 
-  // Pareamento iônico (ponte salina) entre Asp⁻/Glu⁻ e Lys⁺/Arg⁺/His⁺
+  // Pareamento iônico (ponte salina) entre Asp⁻/Glu⁻ e Lys⁺/Arg⁺ (e His⁺ apenas em pH <= 6,5, pois pKa ≈ 6,0)
   const saltBridges = [];
   const pairLimit = Math.min(acidPositions.length, basePositions.length);
   for (let k = 0; k < pairLimit; k++) {

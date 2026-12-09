@@ -516,7 +516,7 @@ export function initPedagogyHub({
       extraAtlasSolved,
       mistakes,
       missionsDone: Array.isArray(missionsArr) ? missionsArr.length : 0,
-      totalMissions: 4,
+      totalMissions: 5,
       casesCompleted,
       totalCases: Object.keys(CLINICAL_CASE_TRAILS).length,
       mockHistory,
