@@ -1,0 +1,476 @@
+/* ProteinSynthesis Beta 2.0 — Breakpoints Canônicos (1200px / 900px / 640px) */
+
+@media (max-width: 1200px) {
+.atlas-sidebar {
+  position: static;
+  max-height: none;
+  overflow-y: visible;
+}
+
+.beta-topbar {
+    flex-wrap: wrap;
+  }
+
+.wb-visual-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+.workbench-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+.wb-rail {
+    display: contents;
+  }
+
+.wb-modules-card {
+    order: 0;
+    padding: 10px 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+.wb-modules-card .card-kicker {
+    margin-bottom: 6px;
+  }
+
+.wb-modules-card .lab-switcher {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+.wb-modules-card .lab-switcher::-webkit-scrollbar {
+    display: none;
+  }
+
+.wb-modules-card .lab-switcher .ref-item {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 7px 11px;
+  }
+
+.wb-center {
+    order: 1;
+    grid-column: auto;
+    grid-row: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+#wb-ref-card,
+  #wb-orfs-card {
+    order: 2;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+.wb-inspector {
+    order: 3;
+    display: flex;
+    flex-direction: column;
+    grid-column: auto;
+    grid-row: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+.atlas-grid,
+  .eval-grid {
+    grid-template-columns: 1fr;
+  }
+
+.atlas-jump-nb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+.wb-modules-card .lab-switcher {
+    align-items: center;
+  }
+
+.wb-modules-card .lab-basic-list {
+    flex-direction: row;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+body[data-layer] .wb-modules-card .lab-advanced-details {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 6px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+body[data-layer] .wb-modules-card .lab-more-summary {
+    white-space: nowrap;
+    padding: 7px 11px;
+    flex: 0 0 auto;
+  }
+
+body[data-layer] .wb-modules-card .lab-more-list {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 900px) {
+.ribo-scene-svg,
+  #ribosome-dialog .ribo-scene-svg {
+    max-height: clamp(260px, 38vh, 360px);
+  }
+
+.repl-cp-opts {
+    grid-template-columns: 1fr;
+  }
+
+#atlas-chapter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+#atlas-chapter-tabs .beta-btn-mini {
+    padding: 7px 12px;
+  }
+
+.settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+.settings-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+.settings-row.is-check {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+.settings-row select {
+    max-width: 100%;
+    width: 100%;
+  }
+
+.lab-switcher {
+    -webkit-mask-image: linear-gradient(90deg, black 0, black calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(90deg, black 0, black calc(100% - 20px), transparent 100%);
+  }
+}
+
+@media (max-width: 640px) {
+.beta-topbar {
+    position: static;
+    padding: 6px 10px;
+    gap: 6px;
+    min-height: auto;
+  }
+
+.beta-badge,
+  .topbar-kbd,
+  .beta-classic-link span {
+    display: none;
+  }
+
+.beta-topbar-actions {
+    display: contents;
+  }
+
+.beta-brand-group {
+    order: 0;
+    flex: 1 1 auto;
+  }
+
+#beta-search-btn,
+  #beta-projector-btn,
+  #beta-theme-toggle,
+  #beta-to-classic {
+    order: 1;
+    min-width: 34px;
+    padding: 0 8px;
+  }
+
+.beta-modes {
+    order: 2;
+    width: 100%;
+  }
+
+.beta-mode-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 6px 6px;
+    font-size: var(--text-xs);
+  }
+
+.layer-switcher {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+.layer-btn {
+    flex: 1;
+    padding: 4px 6px;
+    font-size: var(--text-xs);
+    min-height: 40px;
+  }
+
+.beta-main {
+    padding: 12px 10px;
+  }
+
+.atlas-article {
+    padding: 18px 16px;
+  }
+
+.aa-dlg-grid,
+  .chargaff-visual-split,
+  .codon-studio-grid,
+  .atlas-qc-opts,
+  .wb-visual-tools {
+    grid-template-columns: 1fr;
+  }
+
+.inline-toggle-group {
+    flex-wrap: wrap;
+  }
+
+.repl-legend {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+.repl-leg-pill {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+
+.repl-side-labels {
+    flex: 0 0 72px;
+    padding: var(--repl-pad-y) 5px;
+    font-size: var(--text-2xs);
+  }
+
+.repl-side-labels small {
+    display: none;
+  }
+
+.repl-side-ends-left,
+  .repl-side-ends-right {
+    flex: 0 0 32px;
+    padding: var(--repl-pad-y) 3px;
+    font-size: var(--text-2xs);
+  }
+
+.beta-btn-mini,
+  .glossary-chip,
+  .inline-allele-btn,
+  .codon-64-btn,
+  .layer-btn,
+  .beta-icon-btn,
+  .beta-classic-link {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+.atlas-svg-stage,
+  .pedigree-svg-host {
+    overflow-x: auto;
+  }
+
+#atlas-splicing-diagram svg,
+  #atlas-crispr-svg svg,
+  #atlas-mendel-svg svg,
+  #atlas-popgen-svg svg,
+  #atlas-cytogen-svg svg,
+  #atlas-pedigree-svg svg {
+    min-width: 440px;
+  }
+
+.pheno-bar-row {
+    grid-template-columns: 1fr auto;
+  }
+
+.docente-header-inputs {
+    grid-template-columns: 1fr;
+  }
+
+.wb-onboarding-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+.wb-onboarding-row > div:first-child {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+.wb-export-dropdown {
+    left: 0;
+    right: auto;
+  }
+
+.pw-inputs-grid {
+    grid-template-columns: 1fr;
+  }
+
+.tp8-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+.beta-dialog-xl {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    padding: 0;
+    border: none;
+  }
+
+.beta-dialog-xl > .dlg-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: start;
+    margin-bottom: 0;
+    padding: 10px 12px;
+  }
+
+.beta-dialog-xl .dlg-body {
+    padding: 10px 12px;
+  }
+
+.beta-dialog-xl .dlg-footer {
+    padding: 8px 12px 10px;
+  }
+
+.beta-dialog-xl .repl-head-tools {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+.beta-dialog-xl .repl-mode-switch {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+.beta-dialog-xl .repl-mode-switch .beta-btn-mini {
+    min-height: 32px;
+    font-size: var(--text-xs);
+    padding: 4px 8px;
+  }
+
+#ribo-close-btn,
+  #tx-close-btn,
+  #repl-close-btn {
+    margin-left: auto;
+    min-height: 32px;
+  }
+
+.beta-dialog-xl .ribo-svg-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+.beta-dialog-xl .ribo-scene-svg {
+    min-width: 560px;
+    max-height: none;
+  }
+
+.beta-dialog-xl .wb-actions-bar {
+    position: static;
+    padding: 8px 0 2px;
+    gap: 6px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+.beta-dialog-xl .wb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+.beta-dialog-xl .wb-actions > button {
+    padding: 6px 9px;
+    font-size: var(--text-xs);
+    min-height: 36px;
+  }
+
+.beta-dialog-xl .repl-right-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: var(--text-xs);
+  }
+
+.wb-mobile-quickbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    min-height: 48px;
+    padding: 6px 8px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+.wb-mobile-quickbar select {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 36px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: var(--text-sm);
+    font-family: inherit;
+  }
+
+.wb-mobile-quickbar .beta-icon-btn {
+    flex: 0 0 auto;
+    min-width: 36px;
+    min-height: 36px;
+  }
+}

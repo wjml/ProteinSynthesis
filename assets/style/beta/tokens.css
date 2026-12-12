@@ -1,0 +1,240 @@
+/* ProteinSynthesis Beta 2.0 — Design Tokens (Claro, Escuro & Okabe-Ito) */
+
+:root {
+  color-scheme: light;
+  --font-sans: "Inter", "Work Sans", system-ui, sans-serif;
+  --font-serif: "IBM Plex Serif", Georgia, serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  /* Escala Tipográfica Harmônica (5 degraus) */
+  --text-xs: 0.74rem;
+  --text-sm: 0.80rem;
+  --text-base: 0.92rem;
+  --text-lg: 1.12rem;
+  --text-xl: 1.40rem;
+
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --surface-alt: #f3f1ec;
+  --fg: #1c1917;
+  --text: var(--fg);
+  --muted: #57534e;
+  --border: #e5e2da;
+  --accent: #0f766e;
+  --accent-hover: #0d9488;
+  --accent-soft: #f0fdfa;
+  --accent-border: #99f6e4;
+
+  --base-a: #2563eb;
+  --base-t: #9a5b00;
+  --base-c: #15803d;
+  --base-g: #b91c1c;
+  --base-u: #7e22ce;
+
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --success: #16a34a;
+  --success-soft: #f0fdf4;
+  --supercoil: #9a3412;
+  --supercoil-soft: rgba(154, 52, 18, 0.12);
+  --tpl-top: #475569;
+  --tpl-bot: #64748b;
+  --strand-lead: #0369a1;
+  --strand-lag: #be185d;
+  --enz-hel: #9f1239;
+  --enz-hel-soft: rgba(159, 18, 57, 0.13);
+  --enz-topo: #4338ca;
+  --enz-topo-soft: rgba(67, 56, 202, 0.14);
+  --enz-ssb: #78716c;
+  --enz-primase: #0f766e;
+  --enz-fix: #4d7c0f;
+  --enz-lig: #854d0e;
+  --pol-lead: #1e293b;
+  --pol-lag: #334155;
+  --on-accent: #ffffff;
+  --chem-apolar: #9a5b00;
+  --chem-polar: #0f766e;
+  --chem-acid: var(--danger);
+  --chem-basic: var(--base-a);
+  --sanger-a: #16a34a;
+  --sanger-t: #dc2626;
+  --sanger-c: #2563eb;
+  --sanger-g: #334155;
+  --on-base-a: #ffffff;
+  --on-base-t: #ffffff;
+  --on-base-c: #ffffff;
+  --on-base-g: #ffffff;
+  --on-base-u: #ffffff;
+  --on-chem-apolar: #ffffff;
+  --on-chem-polar: #ffffff;
+  --on-chem-acid: #ffffff;
+  --on-chem-basic: #ffffff;
+  --svg-ink-shadow: rgba(15, 23, 42, 0.16);
+  --repl-pad-y: 26px;
+
+  /* Escala tipográfica completa (Onda 4) */
+  --text-2xs: 0.68rem;
+  --text-md: 1.02rem;
+  --text-2xl: 1.56rem;
+
+  /* Espaçamento, raios e elevação */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+  --shadow-dropdown: 0 12px 28px rgba(15, 23, 42, 0.14);
+  --surface-elevated: #ffffff;
+
+  /* Tokens semânticos (eliminam hex soltos e overrides dark-theme fora de tokens.css) */
+  --ink-on-dark: #ffffff;
+  --code-panel-bg: #0d1117;
+  --banner-muted: var(--muted);
+  --base-a-ink: #1d4ed8;
+  --base-t-ink: #8a5200;
+  --base-c-ink: #146c35;
+  --base-g-ink: #b91c1c;
+  --badge-apolar-fg: #9a5b00;
+  --quiz-opt-border: var(--border);
+  --quiz-opt-hover-bg: var(--accent-soft);
+  --paper-bg: #ffffff;
+  --paper-surface: #f8fafc;
+  --paper-surface-alt: #f1f5f9;
+  --paper-fg: #0f172a;
+  --paper-muted: #475569;
+  --paper-border: #cbd5e1;
+  --paper-accent: #0f766e;
+  --paper-accent-border: #ccfbf1;
+  --print-bg: #ffffff;
+  --print-fg: #000000;
+
+}
+
+body.dark-theme {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-alt: #21262d;
+  --fg: #e6edf3;
+  --text: var(--fg);
+  --muted: #8b949e;
+  --border: #30363d;
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-border: rgba(45, 212, 191, 0.35);
+
+  --base-a: #3b82f6;
+  --base-t: #d99b26;
+  --base-c: #2ea043;
+  --base-g: #ef5350;
+  --base-u: #a371f7;
+
+  --danger: #ff7b72;
+  --danger-soft: rgba(248, 81, 73, 0.14);
+  --success: #3fb950;
+  --success-soft: rgba(63, 185, 80, 0.14);
+  --supercoil: #fb923c;
+  --supercoil-soft: rgba(251, 146, 60, 0.16);
+  --tpl-top: #94a3b8;
+  --tpl-bot: #cbd5e1;
+  --strand-lead: #22d3ee;
+  --strand-lag: #f472b6;
+  --enz-hel: #fb7185;
+  --enz-hel-soft: rgba(251, 113, 133, 0.16);
+  --enz-topo: #818cf8;
+  --enz-topo-soft: rgba(129, 140, 248, 0.18);
+  --enz-ssb: #a8a29e;
+  --enz-primase: #2dd4bf;
+  --enz-fix: #a3e635;
+  --enz-lig: #facc15;
+  --pol-lead: #e2e8f0;
+  --pol-lag: #cbd5e1;
+  --on-accent: #042f2e;
+  --chem-apolar: var(--base-t);
+  --chem-polar: #2dd4bf;
+  --chem-acid: var(--danger);
+  --chem-basic: var(--base-a);
+  --sanger-a: #4ade80;
+  --sanger-t: #f87171;
+  --sanger-c: #60a5fa;
+  --sanger-g: #cbd5e1;
+  --on-base-t: #0d1117;
+  --on-chem-apolar: #0d1117;
+  --on-chem-polar: #042f2e;
+  --svg-ink-shadow: rgba(230, 237, 243, 0.22);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --shadow-dropdown: 0 14px 32px rgba(0, 0, 0, 0.45);
+  --surface-elevated: #1c222b;
+  --banner-muted: #b1bac4;
+  --base-a-ink: #60a5fa;
+  --base-t-ink: #fbbf24;
+  --base-c-ink: #4ade80;
+  --base-g-ink: #f87171;
+  --badge-apolar-fg: #f0a940;
+  --quiz-opt-border: #484f58;
+  --quiz-opt-hover-bg: rgba(45, 212, 191, 0.16);
+
+}
+
+/* Paleta Daltônica Okabe-Ito (WCAG AA em claro e escuro) */
+body.cb-safe {
+  --base-a: #0072b2;
+  --base-t: #9a6300;
+  --base-c: #007a59;
+  --base-g: #b84b00;
+  --base-u: #9b3f74;
+  --danger: #b84b00;
+  --success: #007a59;
+  --strand-lead: #0072b2;
+  --strand-lag: #9b3f74;
+  --chem-apolar: #9a6300;
+  --chem-polar: #007a59;
+  --chem-acid: #b84b00;
+  --chem-basic: #0072b2;
+  --sanger-a: #007a59;
+  --sanger-t: #b84b00;
+  --sanger-c: #0072b2;
+  --sanger-g: #334155;
+  --on-base-a: #ffffff;
+  --on-base-t: #ffffff;
+  --on-base-c: #ffffff;
+  --on-base-g: #ffffff;
+  --on-base-u: #ffffff;
+}
+
+body.dark-theme.cb-safe {
+  --base-a: #56b4e9;
+  --base-t: #e69f00;
+  --base-c: #009e73;
+  --base-g: #d55e00;
+  --base-u: #cc79a7;
+  --danger: #f07b3f;
+  --success: #2dd4a4;
+  --strand-lead: #56b4e9;
+  --strand-lag: #cc79a7;
+  --chem-apolar: #e69f00;
+  --chem-polar: #2dd4a4;
+  --chem-acid: #f07b3f;
+  --chem-basic: #56b4e9;
+  --sanger-a: #2dd4a4;
+  --sanger-t: #f07b3f;
+  --sanger-c: #56b4e9;
+  --sanger-g: #e2e8f0;
+  --on-base-a: #0d1117;
+  --on-base-t: #0d1117;
+  --on-base-c: #0d1117;
+  --on-base-g: #ffffff;
+  --on-base-u: #0d1117;
+  --on-chem-apolar: #0d1117;
+  --on-chem-polar: #0d1117;
+  --on-chem-basic: #0d1117;
+}

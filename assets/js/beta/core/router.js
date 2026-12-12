@@ -1,0 +1,209 @@
+/**
+ * assets/js/beta/core/router.js
+ * Roteamento de Modos Cognitivos (Atlas / Bancada / Avaliação), Camadas Progressivas
+ * (Básica / Intermediária / Avançada), Labs da Bancada, Deep-Links e cleanupInactiveStages.
+ */
+
+import { getPref, setPref } from '../store.js';
+import { cancelAllTts, bindAccessibleTablist } from '../a11y_tts.js';
+import { ATLAS_CHAPTER_META } from '../atlas_extras.js';
+import { shelveHost, unshelveHost } from './dom_shelf.js';
+
+const $ = (id) => document.getElementById(id);
+
+export const LAYER_GUIDES = {
+  basic: 'Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
+  intermediate: 'Camada Intermediária: adiciona fita complementar antiparalela (5\'→3\'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.',
+  advanced: 'Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.'
+};
+
+export const ALL_LAB_IDS = [
+  'molecular', 'dogma', 'crispr', 'mendel', 'popgen',
+  'pedigree', 'karyotype', 'research', 'regulation', 'clinical'
+];
+
+export function createRouter({
+  lazyHooks,
+  onBeforeLeaveMode,
+  onBeforeLeaveLab,
+  onAfterEnterMode,
+  onLayerChange,
+  onLabSelected,
+  syncBasicTourCard,
+  syncInspectorContext
+} = {}) {
+  let activeMode = 'workbench';
+  let activeLab = 'molecular';
+
+  const ensureLabVisibleInDom = (labId) => {
+    const panel = $(`lab-panel-${labId}`);
+    if (panel) unshelveHost(panel);
+    return panel;
+  };
+
+  const cleanupInactiveLabs = (keepLab) => {
+    ALL_LAB_IDS.forEach((id) => {
+      if (id === keepLab) return;
+      const panel = $(`lab-panel-${id}`);
+      if (!panel) return;
+      panel.hidden = true;
+      // Mantém #lab-panel-molecular no DOM enquanto na Bancada para que #wb-dna-input/#wb-coding-mode
+      // fiquem sempre acessíveis aos demais Labs (CRISPR, Pesquisa, Dogma, Configurações).
+      if (id !== 'molecular') shelveHost(panel);
+    });
+  };
+
+  const cleanupInactiveViews = (keepMode) => {
+    ['atlas', 'workbench', 'evaluation'].forEach((m) => {
+      if (m === keepMode) return;
+      const el = $(`view-${m}`);
+      if (!el) return;
+      el.hidden = true;
+      shelveHost(el);
+    });
+  };
+
+  const setLayer = (layer) => {
+    document.body.setAttribute('data-layer', layer);
+    setPref('proteinSynthesis.betaLayer', layer);
+    document.querySelectorAll('.layer-btn').forEach((btn) => {
+      const active = btn.dataset.layerTarget === layer;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    const guide = $('wb-layer-guide');
+    if (guide) guide.textContent = LAYER_GUIDES[layer] || LAYER_GUIDES.intermediate;
+    if (layer === 'basic') {
+      const mCard = $('wb-missions-card');
+      if (mCard) mCard.open = true;
+    }
+    const labsMore = $('wb-labs-more');
+    if (labsMore) {
+      const curLab = $('view-workbench')?.dataset.activeLab || activeLab || 'molecular';
+      const isBasicLab = curLab === 'molecular' || curLab === 'dogma' || curLab === 'mendel';
+      labsMore.open = layer !== 'basic' || !isBasicLab;
+    }
+    syncBasicTourCard?.(layer);
+    syncInspectorContext?.();
+    onLayerChange?.(layer);
+  };
+
+  const setMode = (mode) => {
+    cancelAllTts();
+    const prevMode = activeMode;
+    if (prevMode !== mode) {
+      onBeforeLeaveMode?.(prevMode, mode);
+    }
+    activeMode = mode;
+    setPref('proteinSynthesis.betaMode', mode);
+
+    // Restaura o host de destino da prateleira antes de exibir ou hidratar
+    const targetEl = $(`view-${mode}`);
+    if (targetEl) {
+      unshelveHost(targetEl);
+      targetEl.hidden = false;
+    }
+    if (mode === 'workbench') {
+      ensureLabVisibleInDom(activeLab);
+    }
+
+    // Guarda views inativas na prateleira para manter DOM ativo < 2.500 nós
+    cleanupInactiveViews(mode);
+
+    document.querySelectorAll('.beta-mode-btn').forEach((btn) => {
+      const active = btn.dataset.mode === mode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    const pending = mode === 'atlas'
+      ? lazyHooks?.atlas?.()
+      : (mode === 'evaluation' ? lazyHooks?.evaluation?.() : null);
+
+    if (pending && typeof pending.then === 'function') {
+      return pending.then(() => onAfterEnterMode?.(mode));
+    }
+    onAfterEnterMode?.(mode);
+    return pending;
+  };
+
+  const switchLab = (target) => {
+    if (!target) return;
+    const prevLab = activeLab;
+    if (prevLab !== target) {
+      onBeforeLeaveLab?.(prevLab, target);
+    }
+    activeLab = target;
+
+    // Restaura o lab alvo da prateleira antes de montar/exibir
+    const targetPanel = ensureLabVisibleInDom(target);
+    if (targetPanel) targetPanel.hidden = false;
+
+    // Guarda labs inativos na prateleira
+    cleanupInactiveLabs(target);
+
+    if ($('view-workbench')) $('view-workbench').dataset.activeLab = target;
+    document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.lab === target);
+    });
+    const labsMore = $('wb-labs-more');
+    const activeBtn = document.querySelector(`#beta-lab-switcher [data-lab="${target}"]`);
+    if (labsMore && activeBtn && labsMore.contains(activeBtn)) labsMore.open = true;
+
+    return onLabSelected?.(target);
+  };
+
+  const bindNavigation = () => {
+    document.querySelectorAll('.layer-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setLayer(btn.dataset.layerTarget));
+    });
+    document.querySelectorAll('.beta-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+    bindAccessibleTablist('#beta-lab-switcher', '[data-lab]');
+    document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchLab(btn.dataset.lab));
+    });
+  };
+
+  const applyDeepLinks = async ({ selectAtlasChapter, ensureLabMounted } = {}) => {
+    const dl = new URLSearchParams(window.location.search);
+    const dlLayer = dl.get('layer');
+    if (['basic', 'intermediate', 'advanced'].includes(dlLayer)) setLayer(dlLayer);
+    const dlMode = dl.get('mode');
+    if (['atlas', 'workbench', 'evaluation'].includes(dlMode)) await setMode(dlMode);
+    const dlCh = dl.get('ch');
+    if (dlCh && ATLAS_CHAPTER_META[dlCh]) {
+      if (!dlMode) await setMode('atlas');
+      await selectAtlasChapter?.(dlCh);
+    }
+    const dlLab = dl.get('lab');
+    if (dlLab && ALL_LAB_IDS.includes(dlLab)) {
+      if (!dlMode) await setMode('workbench');
+      await switchLab(dlLab);
+      await ensureLabMounted?.(dlLab);
+      const dlTab = dl.get('tab');
+      if (dlLab === 'pedigree' && dlTab === 'nsgc') {
+        document.querySelector('#pedigree-mode-tabs [data-ped-tab="nsgc"]')?.click();
+      }
+    }
+    if (dl.get('blind') === '1' && $('pedigree-blind-mode')) {
+      $('pedigree-blind-mode').checked = true;
+      $('pedigree-blind-mode').dispatchEvent(new Event('change'));
+    }
+    return { dlMode, dlLab };
+  };
+
+  return {
+    getActiveMode: () => activeMode,
+    getActiveLab: () => activeLab,
+    setLayer,
+    setMode,
+    switchLab,
+    ensureLabVisibleInDom,
+    cleanupInactiveLabs,
+    cleanupInactiveViews,
+    bindNavigation,
+    applyDeepLinks
+  };
+}

@@ -5,6 +5,7 @@
 
 import { hydrateIcons } from './icons.js';
 import { createStudioTransport } from './studio_transport.js';
+import { createSvgScenePool } from './svg_scene_pool.js';
 import {
   computeReplicationStepLimits,
   sampleRibbonAt,
@@ -30,7 +31,7 @@ const COMP_DNA = { A: 'T', T: 'A', C: 'G', G: 'C' };
 /**
  * Controlador da animação interativa "Replicação Semiconservativa do DNA".
  */
-export function initReplicationController({ getDna, getWildDna, getPreferredOrg, onLoadDemo, onOpenTranscription }) {
+export function initReplicationController({ getDna, getWildDna, getPreferredOrg, onLoadDemo, onOpenTranscription, bindOpenBtn = true }) {
   const dialog = document.getElementById('replication-dialog');
   const openBtn = document.getElementById('wb-replication-btn');
   if (!dialog || !openBtn) return;
@@ -1503,9 +1504,24 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       colMarkers.push(`<g class="repl-col${isColFork ? ' is-fork' : ''}${isColOpen ? ' is-open' : ''}" data-i="${i}"><rect x="${colX(i) - 10}" y="${cy - 8}" width="20" height="16" fill="transparent"/></g>`);
     }
 
+    if (!repl.scenePool || repl.scenePoolSvg !== svg) {
+      repl.scenePoolSvg = svg;
+      repl.scenePool = createSvgScenePool(svg, [
+        'repl-layer-origin', 'repl-layer-back', 'repl-layer-enz-back', 'repl-layer-rungs-back',
+        'repl-layer-halo', 'repl-layer-rungs', 'repl-layer-front', 'repl-layer-enz-front',
+        'repl-layer-cols', 'repl-layer-callouts-top', 'repl-layer-callouts-bot'
+      ]);
+      // Vincula grupos existentes por id ao pool
+      Object.entries(repl.layerEls || {}).forEach(([id, el]) => {
+        if (el) el.setAttribute('data-layer', id);
+      });
+    }
     const fillLayer = (id, html) => {
       const el = repl.layerEls?.[id] || svg.querySelector(`#${id}`);
-      if (el) el.innerHTML = html;
+      if (!el) return;
+      if (el._lastPoolHtml === html) return;
+      el._lastPoolHtml = html;
+      el.innerHTML = html;
     };
     fillLayer('repl-layer-origin', originLayer.join(''));
     fillLayer('repl-layer-back', backLayer.join(''));
@@ -1573,16 +1589,20 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       const xOri = 54;
       const isLeft = repl.forkDir === 'left';
       const boxX = isLeft ? (xOri - halfW - 8) : (xOri + halfW - 4);
-      bidirMiniEl.setAttribute('aria-pressed', String(isLeft));
-      bidirMiniEl.innerHTML = [
-        `<svg width="110" height="18" viewBox="0 0 110 18" aria-hidden="true">`,
-        `<line x1="6" y1="9" x2="104" y2="9" stroke="var(--tpl-bot)" stroke-width="1.6"/>`,
-        `<ellipse cx="${xOri}" cy="9" rx="${halfW.toFixed(1)}" ry="5.5" fill="var(--bg)" stroke="var(--strand-lead)" stroke-width="1.6"/>`,
-        `<circle cx="${xOri}" cy="9" r="2" fill="var(--enz-hel)"/>`,
-        `<rect x="${boxX.toFixed(1)}" y="1.5" width="12" height="15" rx="2" fill="none" stroke="var(--enz-hel)" stroke-width="1.2" stroke-dasharray="2 1"/>`,
-        `</svg>`,
-        `<span>${isLeft ? '← Esq. · Ori' : 'Ori → Dir.'}</span>`
-      ].join('');
+      const miniKey = `${isLeft ? 'L' : 'R'}|${Math.round(halfW * 2)}`;
+      if (bidirMiniEl.dataset.miniKey !== miniKey) {
+        bidirMiniEl.dataset.miniKey = miniKey;
+        bidirMiniEl.setAttribute('aria-pressed', String(isLeft));
+        bidirMiniEl.innerHTML = [
+          `<svg width="110" height="18" viewBox="0 0 110 18" aria-hidden="true">`,
+          `<line x1="6" y1="9" x2="104" y2="9" stroke="var(--tpl-bot)" stroke-width="1.6"/>`,
+          `<ellipse cx="${xOri}" cy="9" rx="${halfW.toFixed(1)}" ry="5.5" fill="var(--bg)" stroke="var(--strand-lead)" stroke-width="1.6"/>`,
+          `<circle cx="${xOri}" cy="9" r="2" fill="var(--enz-hel)"/>`,
+          `<rect x="${boxX.toFixed(1)}" y="1.5" width="12" height="15" rx="2" fill="none" stroke="var(--enz-hel)" stroke-width="1.2" stroke-dasharray="2 1"/>`,
+          `</svg>`,
+          `<span>${isLeft ? '← Esq. · Ori' : 'Ori → Dir.'}</span>`
+        ].join('');
+      }
     }
   };
 
@@ -1628,7 +1648,8 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     const rawX = repl.idx === 0 ? 0 : (48 + focusCol * 29);
     const visualX = repl.forkDir === 'left' ? Math.max(0, totalW - rawX) : rawX;
     const target = Math.max(0, visualX - forkTrack.clientWidth * 0.42);
-    forkTrack.scrollTo({ left: target, behavior: instant ? 'auto' : 'smooth' });
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
+    forkTrack.scrollTo({ left: target, behavior: (instant || reduce) ? 'auto' : 'smooth' });
   };
 
   const hideCheckpoint = () => {
@@ -1918,20 +1939,52 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     return true;
   };
 
+  // Máquina de estados contínua em um único loop rAF (elimina movimento aos soluços setTimeout × rAF)
   const tickPlay = () => {
-    if (!repl.playing) return;
-    const more = advanceOne();
-    if (!more) {
+    if (!repl.playing || !repl.dna.length) return;
+    const limits = getStepLimits(repl.dna.length, getOrg().okazakiLen);
+    if (repl.idx >= limits.maxPos) {
       setPlayUI(false);
       return;
     }
-    if (maybeAutoCheckpoint()) return;
-    const speed = Number(speedSel?.value || 650);
-    const tid = setTimeout(() => {
-      repl.timers.delete(tid);
-      tickPlay();
-    }, speed);
-    repl.timers.add(tid);
+    if (repl.rafId) cancelAnimationFrame(repl.rafId);
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
+    let lastTs = performance.now();
+    let lastInt = repl.idx;
+    const stepLoop = (now) => {
+      if (!repl.playing) {
+        repl.rafId = 0;
+        return;
+      }
+      const speed = Math.max(160, Number(speedSel?.value || 650));
+      const dt = Math.min(80, Math.max(0, now - lastTs));
+      lastTs = now;
+      repl.animP = Math.min(limits.maxPos, repl.animP + (dt / speed));
+      const curInt = Math.floor(repl.animP);
+      if (curInt > lastInt) {
+        lastInt = curInt;
+        repl.idx = curInt;
+        scrollForkToFocus();
+        updateStatusForPos(curInt);
+        if (maybeAutoCheckpoint()) {
+          repl.rafId = 0;
+          return;
+        }
+      }
+      renderReplicationScene(reduce ? repl.idx : repl.animP);
+      if (repl.animP >= limits.maxPos - 0.0001) {
+        repl.animP = limits.maxPos;
+        repl.idx = limits.maxPos;
+        renderReplicationScene(repl.idx);
+        scrollForkToFocus();
+        updateStatusForPos(repl.idx);
+        repl.rafId = 0;
+        setPlayUI(false);
+      } else {
+        repl.rafId = requestAnimationFrame(stepLoop);
+      }
+    };
+    repl.rafId = requestAnimationFrame(stepLoop);
   };
 
   const switchOrganism = (orgKey, isManual = true) => {
@@ -2182,7 +2235,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     if (!dialog.open) dialog.showModal();
   };
 
-  openBtn.addEventListener('click', openModal);
+  if (bindOpenBtn) openBtn.addEventListener('click', openModal);
   closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); dialog.close(); });
   dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); });
 
@@ -2244,5 +2297,22 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       }
     }
   });
+
+  return {
+    openModal,
+    purgeStage: () => {
+      clearTimers();
+      setPlayUI(false);
+      if (repl.layerEls) {
+        Object.values(repl.layerEls).forEach((el) => {
+          if (el) {
+            el.innerHTML = '';
+            el._lastPoolHtml = '';
+          }
+        });
+      }
+      repl.scenePool?.clear();
+    }
+  };
 }
 

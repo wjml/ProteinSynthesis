@@ -9,7 +9,8 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     await expect(page.locator('#view-workbench')).toBeVisible();
     await expect(page.locator('#beta-to-classic')).toHaveAttribute('href', '/classic');
 
-    await page.goto('/classic');
+    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (r) => r.abort());
+    await page.goto('/classic', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#beta-mode-btn')).toBeVisible();
     await expect(page.locator('#beta-mode-btn')).toHaveAttribute('href', '/');
     expect(errors).toEqual([]);

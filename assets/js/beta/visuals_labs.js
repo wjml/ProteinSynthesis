@@ -43,6 +43,25 @@ const CHROM_GBANDS = {
   Y: { p: [[0.35, 0.22, 0.5]], q: [[0.22, 0.18, 0.55], [0.54, 0.34, 0.82]] }
 };
 
+function ensureSharedChrom3dDefs() {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById('karyo-shared-3d-defs')) return;
+  const defsSvg = elSvg('svg', {
+    id: 'karyo-shared-3d-defs',
+    class: 'sr-only',
+    'aria-hidden': 'true',
+    focusable: 'false'
+  });
+  const cyl = (id, col) =>
+    `<linearGradient id="kch3d-cyl-${id}" x1="0%" y1="0%" x2="100%" y2="0%">`
+    + `<stop offset="0%" stop-color="color-mix(in srgb, ${col} 38%, var(--surface))"/>`
+    + `<stop offset="32%" stop-color="color-mix(in srgb, ${col} 18%, #ffffff)"/>`
+    + `<stop offset="100%" stop-color="color-mix(in srgb, ${col} 46%, var(--surface-alt))"/>`
+    + `</linearGradient>`;
+  defsSvg.innerHTML = `<defs>${cyl('accent', 'var(--accent)')}${cyl('danger', 'var(--danger)')}${cyl('u', 'var(--base-u)')}</defs>`;
+  document.body?.appendChild(defsSvg);
+}
+
 export function renderChromosomeSvg({
   h = 40,
   pRatio = 0.34,
@@ -55,6 +74,7 @@ export function renderChromosomeSvg({
   isAcrocentric = false,
   isRobFusion = false
 }) {
+  ensureSharedChrom3dDefs();
   const w = 16;
   const adjH = translocMode === 'longer' ? Math.round(h * 1.18) : (translocMode === 'shorter' ? Math.max(18, Math.round(h * 0.72)) : h);
   const totalH = Math.max(20, isRobFusion ? Math.max(46, Math.round(h * 1.38)) : adjH);
@@ -77,7 +97,7 @@ export function renderChromosomeSvg({
     q: totalH >= 42 ? [[0.2, 0.14, 0.62], [0.48, 0.16, 0.72], [0.76, 0.12, 0.52]] : [[0.26, 0.18, 0.65], [0.64, 0.16, 0.55]]
   };
 
-  const parts = [`<defs>${build3dDefs(clipUid)}</defs>`];
+  const parts = [];
   // Satélites / regiões NOR características nos acrocêntricos (grupos D e G: pares 13, 14, 15, 21, 22)
   if (isAcrocentric && !isRobFusion) {
     parts.push(
@@ -93,7 +113,7 @@ export function renderChromosomeSvg({
     width: 10,
     height: totalH - topPad + 2,
     pRatio,
-    bodyFill: `url(#${clipUid}-cyl-${cylKey})`,
+    bodyFill: `url(#kch3d-cyl-${cylKey})`,
     accent,
     bandFill,
     bandsP: gSpec.p,

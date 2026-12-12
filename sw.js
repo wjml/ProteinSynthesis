@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v64';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v64';
+const CACHE_BETA = 'protein-synthesis-beta-v65';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v65';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -7,6 +7,15 @@ const BETA_CORE_ASSETS = [
   './manifest.json',
   './assets/style/fonts.css',
   './assets/style/beta.css',
+  './assets/style/beta/tokens.css',
+  './assets/style/beta/base.css',
+  './assets/style/beta/layout.css',
+  './assets/style/beta/components.css',
+  './assets/style/beta/studios.css',
+  './assets/style/beta/labs.css',
+  './assets/style/beta/atlas_eval.css',
+  './assets/style/beta/responsive.css',
+  './assets/style/beta/utilities.css',
   './assets/fonts/ibm-plex-mono-400-latin.woff2',
   './assets/fonts/ibm-plex-mono-600-latin.woff2',
   './assets/fonts/ibm-plex-mono-700-latin.woff2',
@@ -24,6 +33,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/replication_engine.js',
   './assets/js/beta/dna_glyphs.js',
   './assets/js/beta/svg_3d_defs.js',
+  './assets/js/beta/svg_scene_pool.js',
   './assets/js/beta/dogma_engine.js',
   './assets/js/beta/ribosome_studio.js',
   './assets/js/beta/replication_studio.js',
@@ -32,6 +42,14 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/atlas_extras.js',
   './assets/js/beta/settings_modal.js',
   './assets/js/beta/studio_transport.js',
+  './assets/js/beta/core/svg_export.js',
+  './assets/js/beta/core/dom_shelf.js',
+  './assets/js/beta/core/projector.js',
+  './assets/js/beta/core/router.js',
+  './assets/js/beta/core/search_palette.js',
+  './assets/js/beta/core/glossary_tooltips.js',
+  './assets/js/beta/workbench/molecular_controller.js',
+  './assets/js/beta/workbench/basic_labs_controller.js',
   './assets/js/beta/app.js',
   './assets/images/Logo.svg',
   './assets/images/icon-beta.png'

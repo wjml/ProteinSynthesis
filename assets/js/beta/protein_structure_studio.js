@@ -24,6 +24,7 @@ import {
 } from './svg_3d_defs.js';
 import { createStudioTransport } from './studio_transport.js';
 import { getPref } from './store.js';
+import { createSvgScenePool, createMemoCache } from './svg_scene_pool.js';
 
 function smoothstep(e0, e1, x) {
   const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
@@ -119,6 +120,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   const levelTargets = { 1: 0, 2: 100, 3: 200, 4: 300 };
 
   let psLayers = null;
+  let psPool = null;
+  const dataMemo = createMemoCache();
   const ensurePsLayers = () => {
     if (!svgEl) return null;
     if (!psLayers || !svgEl.querySelector('#ps-bg')) {
@@ -136,18 +139,19 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         `    <stop offset="100%" stop-color="color-mix(in srgb, var(--danger) 75%, #090d16)"/>`,
         `  </radialGradient>`,
         `</defs>`,
-        `<g id="ps-bg"></g>`,
-        `<g id="ps-under"></g>`,
-        `<g id="ps-morph-back"></g>`,
-        `<g id="ps-morph-front"></g>`,
-        `<g id="ps-overlay"></g>`
+        `<g id="ps-bg" data-layer="bg"></g>`,
+        `<g id="ps-under" data-layer="under"></g>`,
+        `<g id="ps-morph-back" data-layer="morphBack"></g>`,
+        `<g id="ps-morph-front" data-layer="morphFront"></g>`,
+        `<g id="ps-overlay" data-layer="overlay"></g>`
       ].join('');
+      psPool = createSvgScenePool(svgEl, ['bg', 'under', 'morphBack', 'morphFront', 'overlay']);
       psLayers = {
-        bg: svgEl.querySelector('#ps-bg'),
-        under: svgEl.querySelector('#ps-under'),
-        morphBack: svgEl.querySelector('#ps-morph-back'),
-        morphFront: svgEl.querySelector('#ps-morph-front'),
-        overlay: svgEl.querySelector('#ps-overlay')
+        bg: psPool.getLayer('bg'),
+        under: psPool.getLayer('under'),
+        morphBack: psPool.getLayer('morphBack'),
+        morphFront: psPool.getLayer('morphFront'),
+        overlay: psPool.getLayer('overlay')
       };
     }
     return psLayers;
@@ -172,6 +176,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       cancelAnimationFrame(st.thermalRaf);
       st.thermalRaf = 0;
     }
+    psPool?.setTransform('morphBack', null);
+    psPool?.setTransform('morphFront', null);
   };
 
   const stopAnim = () => {
@@ -187,7 +193,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   };
 
   const syncThermalLoop = () => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
     const shouldRun = dialog.open && st.level === 3 && st.tempC > 42 && !reduce && !st.playing && !st.rafId;
     if (!shouldRun) {
       stopThermal();
@@ -197,13 +203,19 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     let lastTs = performance.now();
     const stepThermal = (now) => {
       if (!dialog.open || st.level !== 3 || st.tempC <= 42 || st.playing || st.rafId) {
-        st.thermalRaf = 0;
+        stopThermal();
         return;
       }
       const dt = Math.min(64, now - lastTs);
       lastTs = now;
       st.thermalPhase += dt * (0.008 + ((st.tempC - 42) / 55) * 0.014);
-      renderSvg();
+      // Agitação térmica retida via transform puro nos grupos <g> — ZERO .innerHTML a 60 fps!
+      const amp = Math.min(3.8, ((st.tempC - 42) / 48) * 3.4);
+      const jx = (Math.sin(st.thermalPhase * 1.9) * amp).toFixed(2);
+      const jy = (Math.cos(st.thermalPhase * 2.3) * amp * 0.85).toFixed(2);
+      const tf = `translate(${jx},${jy})`;
+      psPool?.setTransform('morphBack', tf);
+      psPool?.setTransform('morphFront', tf);
       st.thermalRaf = requestAnimationFrame(stepThermal);
     };
     st.thermalRaf = requestAnimationFrame(stepThermal);
@@ -212,24 +224,29 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   const computeCurrentData = () => {
     const ctx = getContext?.() || {};
     const analysis = ctx.analysis || null;
-    const model = resolveStructureModel(st.preset, analysis, {
-      forceSickleVariant: st.forceHbS,
-      title: ctx.title || ctx.customTitle || '',
-      activeRef: ctx.activeRef || null,
-      wildAnalysis: ctx.wildAnalysis || null
+    const dnaKey = analysis?.dna || '';
+    const wildKey = ctx.wildAnalysis?.dna || '';
+    const memoKey = `${st.preset}|${st.forceHbS ? 1 : 0}|${dnaKey}|${wildKey}|${ctx.activeRef?.id || ''}|${st.tempC}|${st.pH}|${st.hasDtt ? 1 : 0}|${st.hasUrea ? 1 : 0}`;
+    return dataMemo.get(memoKey, () => {
+      const model = resolveStructureModel(st.preset, analysis, {
+        forceSickleVariant: st.forceHbS,
+        title: ctx.title || ctx.customTitle || '',
+        activeRef: ctx.activeRef || null,
+        wildAnalysis: ctx.wildAnalysis || null
+      });
+      const wildRes = model.key === 'workbench' && ctx.wildAnalysis?.protein
+        ? ctx.wildAnalysis.protein.filter(r => r && r.aa !== '*')
+        : [];
+      const ss = predictSecondaryStructure(model.residues);
+      const forces = analyzeTertiaryForces(model.residues, {
+        tempC: st.tempC,
+        pH: st.pH,
+        hasDtt: st.hasDtt,
+        hasUrea: st.hasUrea,
+        presetKey: model.key
+      });
+      return { model, ss, forces, wildRes };
     });
-    const wildRes = model.key === 'workbench' && ctx.wildAnalysis?.protein
-      ? ctx.wildAnalysis.protein.filter(r => r && r.aa !== '*')
-      : [];
-    const ss = predictSecondaryStructure(model.residues);
-    const forces = analyzeTertiaryForces(model.residues, {
-      tempC: st.tempC,
-      pH: st.pH,
-      hasDtt: st.hasDtt,
-      hasUrea: st.hasUrea,
-      presetKey: model.key
-    });
-    return { model, ss, forces, wildRes };
   };
 
   const renderSvg = () => {
@@ -867,11 +884,11 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       overlayParts.push(`</g>`);
     }
 
-    layers.bg.innerHTML = bgParts.join('');
-    layers.under.innerHTML = underParts.join('');
-    layers.morphBack.innerHTML = morphBackParts.join('');
-    layers.morphFront.innerHTML = morphFrontParts.join('');
-    layers.overlay.innerHTML = overlayParts.join('');
+    psPool.renderStaticLayer('bg', 'static-v1', () => bgParts.join(''));
+    psPool.patchLayer('under', () => underParts.join(''));
+    psPool.patchLayer('morphBack', () => morphBackParts.join(''));
+    psPool.patchLayer('morphFront', () => morphFrontParts.join(''));
+    psPool.patchLayer('overlay', () => overlayParts.join(''));
     syncThermalLoop();
   };
 
@@ -944,17 +961,17 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     stopThermal();
     st.renatureNote = '';
     const targetP = levelTargets[lv] ?? 0;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (lv === 4 || reduce) {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
+    if (reduce) {
       st.progress = targetP;
       renderSvg();
       return;
     }
-    // Inicia já dentro da janela visual do nível selecionado para controles imediatos e assentamento suave
+    // Inicia dentro da janela visual do nível (incl. 4ª Ordem) para controles imediatos + morphing suave
     const settleFrom = Math.max(0, Math.min(300, targetP + (st.progress > targetP ? 14 : -14)));
     st.progress = settleFrom;
     renderSvg();
-    animateToProgress(targetP, { durationMs: 240 });
+    animateToProgress(targetP, { durationMs: 280 });
   });
   bindAccessibleTablist(tabsRoot, '[data-prot-level]');
 
@@ -1253,6 +1270,13 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     },
     refresh: () => {
       if (dialog.open) renderSvg();
+    },
+    purgeStage: () => {
+      stopAnim();
+      stopThermal();
+      cancelAllTts();
+      psPool?.clear();
+      dataMemo.invalidate();
     }
   };
 }

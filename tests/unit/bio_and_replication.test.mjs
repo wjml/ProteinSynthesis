@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v64/);
+  assert.match(swSrc, /protein-synthesis-beta-v65/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1142,4 +1142,105 @@ test('Onda 3: SVG 3D v2 (emit3dCapsule/EnzymeBlob/Chromatid) sem NaN e transport
   assert.equal(stepped, 1);
   assert.equal(reset, 1);
   ctrl.destroy();
+});
+
+test('Onda 4: svg_scene_pool (camadas retidas + memo), app.js init() < 300 linhas e invariantes do CSS modular', async () => {
+  const { createMemoCache, createSvgScenePool } = await import('../../assets/js/beta/svg_scene_pool.js');
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  // 1. createMemoCache: evita recálculo com a mesma chave
+  let calcCalls = 0;
+  const memo = createMemoCache();
+  assert.equal(memo.get('k1', () => ++calcCalls), 1);
+  assert.equal(memo.get('k1', () => ++calcCalls), 1);
+  assert.equal(memo.get('k2', () => ++calcCalls), 2);
+  assert.deepEqual(memo.stats(), { hits: 1, misses: 2 });
+  memo.invalidate();
+  assert.equal(memo.get('k2', () => ++calcCalls), 3);
+
+  // 2. createSvgScenePool: skip estático, patch diferencial, pool de nós e diff de atributos
+  const makeMockNode = (tag) => {
+    const attrs = new Map();
+    const children = [];
+    const node = {
+      tagName: tag,
+      innerHTML: '',
+      children,
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      removeAttribute: (k) => attrs.delete(k),
+      getAttribute: (k) => attrs.get(k) ?? null,
+      appendChild: (c) => { children.push(c); return c; },
+      querySelector: (sel) => {
+        const m = sel.match(/data-layer="([^"]+)"/);
+        if (!m) return null;
+        return children.find(c => c.getAttribute('data-layer') === m[1]) || null;
+      },
+      ownerDocument: { createElementNS: (_ns, t) => makeMockNode(t) }
+    };
+    return node;
+  };
+  const mockSvg = makeMockNode('svg');
+  const pool = createSvgScenePool(mockSvg, ['env', 'dyn', 'pooled']);
+
+  let staticBuilds = 0;
+  assert.equal(pool.renderStaticLayer('env', 'euk|full', () => { staticBuilds++; return '<rect/>'; }), true);
+  assert.equal(pool.renderStaticLayer('env', 'euk|full', () => { staticBuilds++; return '<rect/>'; }), false);
+  assert.equal(staticBuilds, 1);
+
+  assert.equal(pool.patchLayer('dyn', '<g>1</g>'), true);
+  assert.equal(pool.patchLayer('dyn', '<g>1</g>'), false); // skip idêntico
+  assert.equal(pool.patchLayer('dyn', '<g>2</g>'), true);
+
+  pool.beginFrame('pooled');
+  const n1 = pool.acquireNode('pooled', 'bead-0', 'circle', { cx: 10, cy: 20, r: 5 });
+  pool.endFrame('pooled');
+  pool.beginFrame('pooled');
+  const n1Again = pool.acquireNode('pooled', 'bead-0', 'circle', { cx: 10, cy: 25, r: 5 });
+  pool.endFrame('pooled');
+  assert.equal(n1, n1Again);
+  assert.equal(n1.getAttribute('cy'), '25');
+  pool.setTransform('pooled', 'translate(4,2)');
+  pool.setTransform('pooled', 'translate(4,2)');
+  const st = pool.stats();
+  assert.equal(st.staticSkips, 1);
+  assert.equal(st.nodeCreates, 1);
+  assert.equal(st.nodeReuses, 1);
+  assert.ok(st.attrSkips >= 3);
+  pool.clear();
+  assert.equal(pool.getLayer('env').innerHTML, '');
+
+  // 3. Decomposição de app.js: init() < 300 linhas
+  const appSrc = fs.readFileSync(new URL('../../assets/js/beta/app.js', import.meta.url), 'utf8');
+  const appLines = appSrc.split('\n');
+  const initStart = appLines.findIndex(l => /^async function init\(\)/.test(l));
+  assert.ok(initStart > 0);
+  const initLen = appLines.length - initStart;
+  assert.ok(initLen < 300, `Esperado app.js init() < 300 linhas, encontrado ${initLen}`);
+
+  // 4. Invariantes do CSS modular (100% offline, 0 hex/dark fora de tokens, 3 breakpoints, 0 u-w-54..74)
+  const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '../..');
+  const entryCss = fs.readFileSync(path.join(rootDir, 'assets/style/beta.css'), 'utf8');
+  assert.ok(entryCss.includes('@layer tokens, base, layout, components, responsive, utilities, overrides;'));
+  assert.ok(entryCss.includes("@import url('./beta/layout.css') layer(layout);"));
+  assert.ok(Buffer.byteLength(entryCss, 'utf8') >= 1024, 'beta.css deve ter >= 1 KB para compressão br/gzip');
+
+  const betaCssDir = path.join(rootDir, 'assets/style/beta');
+  const cssMods = fs.readdirSync(betaCssDir).filter(f => f.endsWith('.css'));
+  assert.ok(cssMods.includes('tokens.css') && cssMods.includes('layout.css') && cssMods.includes('responsive.css'));
+
+  const allowedWidths = new Set(['1200', '900', '640']);
+  for (const rel of ['assets/style/beta.css', ...cssMods.map(f => `assets/style/beta/${f}`)]) {
+    const txt = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+    if (!rel.endsWith('tokens.css')) {
+      assert.equal((txt.match(/#[0-9a-fA-F]{3,8}\b/g) || []).length, 0, `${rel} contém hex solto fora de tokens.css`);
+      assert.equal((txt.match(/body\.dark-theme/g) || []).length, 0, `${rel} contém body.dark-theme fora de tokens.css`);
+    }
+    assert.equal((txt.match(/\.u-w-\d+/g) || []).length, 0, `${rel} ainda contém utilitário u-w-* aposentado`);
+    for (const m of txt.matchAll(/@media[^{]*?(?:max|min)-width\s*:\s*(\d+)px/g)) {
+      assert.ok(allowedWidths.has(m[1]), `${rel} usa breakpoint não canônico: ${m[1]}px`);
+    }
+  }
+  const betaHtml = fs.readFileSync(path.join(rootDir, 'beta.html'), 'utf8');
+  assert.equal((betaHtml.match(/\bu-w-(?:54|58|60|62|64|66|68|70|74)\b/g) || []).length, 0);
 });

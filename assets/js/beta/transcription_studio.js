@@ -30,8 +30,9 @@ import {
 import { build3dDefs } from './svg_3d_defs.js';
 import { translateRna } from './bio.js';
 import { createStudioTransport } from './studio_transport.js';
+import { createSvgScenePool } from './svg_scene_pool.js';
 
-export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome, onOpenNmd }) {
+export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome, onOpenNmd, bindOpenBtn = true }) {
   const dialog = document.getElementById('transcription-dialog');
   const openBtn = document.getElementById('wb-transcription-btn');
   if (!dialog || !openBtn) return;
@@ -305,8 +306,9 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     }
   };
 
-  // Camadas <g> estáticas + gradientes 3D criados uma única vez (preserva DOM e foco durante rAF)
+  // Camadas <g> estáticas + gradientes 3D criados uma única vez (gerenciadas via svg_scene_pool)
   let txLayers = null;
+  let txPool = null;
   const ensureTxLayers = () => {
     if (!svgEl) return null;
     if (!txLayers || !svgEl.querySelector('#tx-layer-enz')) {
@@ -323,28 +325,29 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         '    <stop offset="100%" stop-color="var(--enz-topo)" stop-opacity="0.10"/>',
         '  </linearGradient>',
         '</defs>',
-        '<g id="tx-layer-bg"></g>',
-        '<g id="tx-layer-pol-back"></g>',
-        '<g id="tx-layer-back"></g>',
-        '<g id="tx-layer-rungs-back"></g>',
-        '<g id="tx-layer-halo"></g>',
-        '<g id="tx-layer-rungs"></g>',
-        '<g id="tx-layer-front"></g>',
-        '<g id="tx-layer-rna"></g>',
-        '<g id="tx-layer-enz"></g>',
-        '<g id="tx-layer-proc"></g>'
+        '<g id="tx-layer-bg" data-layer="bg"></g>',
+        '<g id="tx-layer-pol-back" data-layer="polBack"></g>',
+        '<g id="tx-layer-back" data-layer="back"></g>',
+        '<g id="tx-layer-rungs-back" data-layer="rungsBack"></g>',
+        '<g id="tx-layer-halo" data-layer="halo"></g>',
+        '<g id="tx-layer-rungs" data-layer="rungs"></g>',
+        '<g id="tx-layer-front" data-layer="front"></g>',
+        '<g id="tx-layer-rna" data-layer="rna"></g>',
+        '<g id="tx-layer-enz" data-layer="enz"></g>',
+        '<g id="tx-layer-proc" data-layer="proc"></g>'
       ].join('');
+      txPool = createSvgScenePool(svgEl, ['bg', 'polBack', 'back', 'rungsBack', 'halo', 'rungs', 'front', 'rna', 'enz', 'proc']);
       txLayers = {
-        bg: svgEl.querySelector('#tx-layer-bg'),
-        polBack: svgEl.querySelector('#tx-layer-pol-back'),
-        back: svgEl.querySelector('#tx-layer-back'),
-        rungsBack: svgEl.querySelector('#tx-layer-rungs-back'),
-        halo: svgEl.querySelector('#tx-layer-halo'),
-        rungs: svgEl.querySelector('#tx-layer-rungs'),
-        front: svgEl.querySelector('#tx-layer-front'),
-        rna: svgEl.querySelector('#tx-layer-rna'),
-        enz: svgEl.querySelector('#tx-layer-enz'),
-        proc: svgEl.querySelector('#tx-layer-proc')
+        bg: txPool.getLayer('bg'),
+        polBack: txPool.getLayer('polBack'),
+        back: txPool.getLayer('back'),
+        rungsBack: txPool.getLayer('rungsBack'),
+        halo: txPool.getLayer('halo'),
+        rungs: txPool.getLayer('rungs'),
+        front: txPool.getLayer('front'),
+        rna: txPool.getLayer('rna'),
+        enz: txPool.getLayer('enz'),
+        proc: txPool.getLayer('proc')
       };
     }
     return txLayers;
@@ -841,16 +844,16 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
 
     if (conduitSvg) procLayer.push(conduitSvg);
 
-    layers.bg.innerHTML = bgLayer.join('');
-    layers.polBack.innerHTML = polBackLayer.join('');
-    layers.back.innerHTML = backLayer.join('');
-    if (layers.rungsBack) layers.rungsBack.innerHTML = rungsBackLayer.join('');
-    layers.rungs.innerHTML = rungLayer.join('');
-    layers.halo.innerHTML = haloLayer.join('');
-    layers.front.innerHTML = frontLayer.join('');
-    layers.rna.innerHTML = rnaLayer.join('');
-    layers.enz.innerHTML = enzLayer.join('');
-    layers.proc.innerHTML = procLayer.join('');
+    txPool.renderStaticLayer('bg', `${tx.org}|${m.totalSteps}|${isBasic ? 1 : 0}`, () => bgLayer.join(''));
+    txPool.patchLayer('polBack', () => polBackLayer.join(''));
+    txPool.patchLayer('back', () => backLayer.join(''));
+    txPool.patchLayer('rungsBack', () => rungsBackLayer.join(''));
+    txPool.patchLayer('rungs', () => rungLayer.join(''));
+    txPool.patchLayer('halo', () => haloLayer.join(''));
+    txPool.patchLayer('front', () => frontLayer.join(''));
+    txPool.patchLayer('rna', () => rnaLayer.join(''));
+    txPool.patchLayer('enz', () => enzLayer.join(''));
+    txPool.patchLayer('proc', () => procLayer.join(''));
   };
 
   const syncHudAndMeta = (step, m) => {
@@ -927,19 +930,46 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     animateToStep(tx.step, true);
   };
 
+  // Máquina de estados contínua em um único loop rAF (elimina dessincronia setTimeout × rAF)
   const scheduleNext = () => {
     if (!tx.playing || !tx.model) return;
     if (tx.step >= tx.model.totalSteps) {
       setPlayUI(false);
       return;
     }
-    const ms = Number(speedSel?.value || 950);
-    tx.timer = setTimeout(() => {
-      if (!tx.playing) return;
-      animateToStep(Math.min(tx.model.totalSteps, tx.step + 1), false);
-      if (tx.step >= tx.model.totalSteps) setPlayUI(false);
-      else scheduleNext();
-    }, ms);
+    if (tx.rafId) cancelAnimationFrame(tx.rafId);
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
+    let lastTs = performance.now();
+    let lastSyncedInt = Math.floor(tx.animStep);
+    const tickUnified = (now) => {
+      if (!tx.playing || !tx.model) {
+        tx.rafId = 0;
+        return;
+      }
+      const m = tx.model;
+      const msPerStep = Math.max(180, Number(speedSel?.value || 950));
+      const dt = Math.min(80, Math.max(0, now - lastTs));
+      lastTs = now;
+      tx.animStep = Math.min(m.totalSteps, tx.animStep + (dt / msPerStep));
+      const curInt = Math.floor(tx.animStep);
+      if (curInt !== lastSyncedInt) {
+        lastSyncedInt = curInt;
+        tx.step = curInt;
+        syncHudAndMeta(curInt, m);
+      }
+      renderTxSvg(reduce ? curInt : tx.animStep, m);
+      if (tx.animStep >= m.totalSteps - 0.0001) {
+        tx.animStep = m.totalSteps;
+        tx.step = m.totalSteps;
+        syncHudAndMeta(tx.step, m);
+        renderTxSvg(tx.step, m);
+        tx.rafId = 0;
+        setPlayUI(false);
+      } else {
+        tx.rafId = requestAnimationFrame(tickUnified);
+      }
+    };
+    tx.rafId = requestAnimationFrame(tickUnified);
   };
 
   const openModal = () => {
@@ -951,7 +981,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     if (!dialog.open) dialog.showModal();
   };
 
-  openBtn.addEventListener('click', openModal);
+  if (bindOpenBtn) openBtn.addEventListener('click', openModal);
   closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); dialog.close(); });
   dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); });
   popCloseBtn?.addEventListener('click', closePopover);
@@ -1234,4 +1264,13 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       }
     }
   });
+
+  return {
+    openModal,
+    purgeStage: () => {
+      clearTimers();
+      setPlayUI(false);
+      txPool?.clear();
+    }
+  };
 }

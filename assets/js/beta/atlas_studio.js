@@ -8,6 +8,7 @@ import { FALLBACK_DISEASES, CODONS } from './bio.js';
 import { hydrateIcons } from './icons.js';
 import { getPref, setPref, getJsonPrefArray } from './store.js';
 import { normalizeScientificSpeech, cancelAllTts } from './a11y_tts.js';
+import { shelveHost, unshelveHost } from './core/dom_shelf.js';
 import { CODON_64 } from './labs_extra.js';
 import {
   renderDiseaseSvg,
@@ -148,6 +149,20 @@ export function initAtlasStudio({
   $('dogma-view-cell')?.addEventListener('click', () => { dogmaView = 'cell'; renderDogmaChapter(); });
   renderDogmaChapter();
 
+  let atlasChaptersReady = false;
+  const syncAtlasChapterShelf = (activeCh) => {
+    document.querySelectorAll('.atlas-article .atlas-chapter').forEach((el) => {
+      const isCur = el.id === `atlas-ch-${activeCh}`;
+      if (isCur) {
+        unshelveHost(el);
+        el.hidden = false;
+      } else {
+        el.hidden = true;
+        if (atlasChaptersReady) shelveHost(el);
+      }
+    });
+  };
+
   const selectAtlasChapter = (ch) => {
     if (!ATLAS_CHAPTER_ORDER.includes(ch)) return;
     currentAtlasCh = ch;
@@ -171,9 +186,7 @@ export function initAtlasStudio({
       hydrateIcons($('atlas-tts-btn'));
     }
 
-    document.querySelectorAll('.atlas-article .atlas-chapter').forEach((el) => {
-      el.hidden = el.id !== `atlas-ch-${ch}`;
-    });
+    syncAtlasChapterShelf(ch);
 
     const idx = ATLAS_CHAPTER_ORDER.indexOf(ch);
     const total = ATLAS_CHAPTER_ORDER.length;
@@ -284,6 +297,7 @@ export function initAtlasStudio({
 
   // Cap. 1 -> Abrir animação da Replicação do DNA diretamente
   $('atlas-open-repl-btn')?.addEventListener('click', async () => {
+    await setMode?.('workbench');
     if (!getCurrentDna?.()) {
       const list = getDiseases?.() || [];
       const demo = (list[0] || FALLBACK_DISEASES[0]).wildDna;
@@ -638,6 +652,10 @@ export function initAtlasStudio({
     codonGrid.addEventListener('mouseleave', () => wheelCtrl?.selectCodon(lockedCodon));
     wheelCtrl?.selectCodon('AUG');
   }
+
+  // Após todos os listeners dos 11 capítulos estarem vinculados, guarda os 10 inativos na prateleira (<2500 nós DOM)
+  atlasChaptersReady = true;
+  syncAtlasChapterShelf(currentAtlasCh);
 
   return {
     selectAtlasChapter,

@@ -6,6 +6,7 @@
 import { hydrateIcons } from './icons.js';
 import { CODONS } from './bio.js';
 import { createStudioTransport } from './studio_transport.js';
+import { createSvgScenePool } from './svg_scene_pool.js';
 import { getPref, setPref } from './store.js';
 import {
   BASE_COLORS,
@@ -250,7 +251,7 @@ export function openAaDialog(aa, wildAa = null) {
 /**
  * Controlador da animação interativa "Ribossomo 2.0 em Ação" (SVG contínuo 70S/80S + Polissomo + Scrubber + Checkpoints).
  */
-export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure }) {
+export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure, bindOpenBtn = true }) {
   const dialog = document.getElementById('ribosome-dialog');
   const openBtn = document.getElementById('wb-ribosome-btn');
   if (!dialog || !openBtn) return;
@@ -488,8 +489,9 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     ].join('');
   };
 
-  // Camadas <g> estáticas + defs/clipPath criados uma única vez (preserva DOM/foco no rAF)
+  // Camadas <g> estáticas + defs/clipPath criados uma única vez (gerenciadas via svg_scene_pool)
   let riboLayers = null;
+  let riboPool = null;
   const ensureRiboLayers = () => {
     if (!svgEl) return null;
     if (!riboLayers || !svgEl.querySelector('#ribo-layer-mrna')) {
@@ -514,20 +516,21 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         '    <rect x="136" y="0" width="576" height="350"/>',
         '  </clipPath>',
         '</defs>',
-        '<g id="ribo-layer-polysome"></g>',
-        '<g id="ribo-layer-large"></g>',
-        '<g id="ribo-layer-chain"></g>',
-        '<g id="ribo-layer-trna"></g>',
-        '<g id="ribo-layer-mrna"></g>',
-        '<g id="ribo-layer-small"></g>'
+        '<g id="ribo-layer-polysome" data-layer="polysome"></g>',
+        '<g id="ribo-layer-large" data-layer="large"></g>',
+        '<g id="ribo-layer-chain" data-layer="chain"></g>',
+        '<g id="ribo-layer-trna" data-layer="trna"></g>',
+        '<g id="ribo-layer-mrna" data-layer="mrna"></g>',
+        '<g id="ribo-layer-small" data-layer="small"></g>'
       ].join('');
+      riboPool = createSvgScenePool(svgEl, ['polysome', 'large', 'chain', 'trna', 'mrna', 'small']);
       riboLayers = {
-        polysome: svgEl.querySelector('#ribo-layer-polysome'),
-        large: svgEl.querySelector('#ribo-layer-large'),
-        chain: svgEl.querySelector('#ribo-layer-chain'),
-        trna: svgEl.querySelector('#ribo-layer-trna'),
-        mrna: svgEl.querySelector('#ribo-layer-mrna'),
-        small: svgEl.querySelector('#ribo-layer-small')
+        polysome: riboPool.getLayer('polysome'),
+        large: riboPool.getLayer('large'),
+        chain: riboPool.getLayer('chain'),
+        trna: riboPool.getLayer('trna'),
+        mrna: riboPool.getLayer('mrna'),
+        small: riboPool.getLayer('small')
       };
     }
     return riboLayers;
@@ -1014,12 +1017,13 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     ];
 
     svgEl.setAttribute('viewBox', `0 0 760 ${ribo.polysome ? 344 : 314}`);
-    layers.polysome.innerHTML = polyParts.join('');
-    layers.large.innerHTML = largeParts.join('');
-    layers.chain.innerHTML = `<g transform="translate(0,${yTop.toFixed(1)})">${chainLines.join('')}${chainBeads.join('')}</g>`;
-    layers.trna.innerHTML = trnaParts.join('');
-    layers.mrna.innerHTML = mrnaParts.join('');
-    layers.small.innerHTML = smallParts.join('');
+    riboPool.patchLayer('polysome', () => polyParts.join(''));
+    riboPool.patchLayer('large', () => largeParts.join(''));
+    riboPool.patchLayer('chain', () => `${chainLines.join('')}${chainBeads.join('')}`);
+    riboPool.setTransform('chain', `translate(0,${yTop.toFixed(1)})`);
+    riboPool.patchLayer('trna', () => trnaParts.join(''));
+    riboPool.patchLayer('mrna', () => mrnaParts.join(''));
+    riboPool.patchLayer('small', () => smallParts.join(''));
   };
 
   // Micro-jogo interativo "Desafio tRNA 2.0": cliques no SVG ou barra + rebote físico de rejeição estérica
@@ -1542,7 +1546,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   if (!dialog.open) dialog.showModal();
   };
 
-  openBtn.addEventListener('click', openModal);
+  if (bindOpenBtn) openBtn.addEventListener('click', openModal);
   closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); dialog.close(); });
   dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); });
   popCloseBtn?.addEventListener('click', closePopover);
@@ -1719,4 +1723,13 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       }
     }
   });
+
+  return {
+    openModal,
+    purgeStage: () => {
+      clearTimers();
+      setPlayUI(false);
+      riboPool?.clear();
+    }
+  };
 }

@@ -1,0 +1,63 @@
+/* ProteinSynthesis Beta 2.0 — Utilitários Semânticos */
+
+.u-m-0 { margin: 0; }
+
+.u-mt-0 { margin-top: 0; }
+
+.u-mt-4 { margin-top: 4px; }
+
+.u-mt-6 { margin-top: 6px; }
+
+.u-mt-8 { margin-top: 8px; }
+
+.u-mt-10 { margin-top: 10px; }
+
+.u-mt-12 { margin-top: 12px; }
+
+.u-mt-14 { margin-top: 14px; }
+
+.u-mt-16 { margin-top: 16px; }
+
+.u-mb-0 { margin-bottom: 0; }
+
+.u-mb-4 { margin-bottom: 4px; }
+
+.u-mb-6 { margin-bottom: 6px; }
+
+.u-mb-8 { margin-bottom: 8px; }
+
+.u-mb-10 { margin-bottom: 10px; }
+
+.u-mb-14 { margin-bottom: 14px; }
+
+.u-ml-8 { margin-left: 8px; }
+
+.u-ml-auto { margin-left: auto; }
+
+.u-my-8 { margin: 8px 0; }
+
+.u-my-10 { margin: 10px 0; }
+
+.u-fs-84 { font-size: var(--text-sm); }
+
+.u-fs-80 { font-size: var(--text-sm); }
+
+.u-fs-78 { font-size: var(--text-sm); }
+
+.u-fs-76 { font-size: var(--text-xs); }
+
+.u-fs-74 { font-size: var(--text-xs); }
+
+.u-fs-73 { font-size: var(--text-xs); }
+
+.u-lh-relaxed { line-height: 1.45; }
+
+.u-fg-semibold { font-weight: 600; color: var(--fg); }
+
+.u-accent-semibold { color: var(--accent); font-weight: 600; }
+
+.u-w-full { width: 100%; }
+
+.u-minw-0 { min-width: 0; }
+
+.u-tracking-0 { letter-spacing: 0; }

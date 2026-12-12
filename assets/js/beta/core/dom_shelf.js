@@ -1,0 +1,70 @@
+/**
+ * assets/js/beta/core/dom_shelf.js
+ * Orçamento de DOM ativo (< 2.500 nós): hidratação lazy de <template data-lazy-tpl>
+ * e prateleira (DocumentFragment shelf) para mover views/labs/diálogos inativos fora
+ * do documento sem destruir listeners, closures ou valores de formulário.
+ */
+
+import { hydrateIcons } from '../icons.js';
+
+const shelfMap = new WeakMap();
+
+/**
+ * Clona <template data-lazy-tpl> filho direto de `host`, remove o template,
+ * hidrata ícones SVG locais e marca ícones decorativos com aria-hidden="true".
+ */
+export function hydrateLazyHost(host) {
+  if (!host) return false;
+  const tpl = host.querySelector(':scope > template[data-lazy-tpl]');
+  if (!tpl) return false;
+  host.appendChild(tpl.content.cloneNode(true));
+  tpl.remove();
+  hydrateIcons(host);
+  host.querySelectorAll('i.fas, i.far, i.fab').forEach((ic) => ic.setAttribute('aria-hidden', 'true'));
+  return true;
+}
+
+/**
+ * Move os childNodes vivos de `host` para um DocumentFragment em memória,
+ * liberando-os do DOM ativo (document.querySelectorAll('*')) sem perder listeners nem estado.
+ */
+export function shelveHost(host) {
+  if (!host || shelfMap.has(host)) return false;
+  // Não guarda um host ainda não hidratado (que só tem <template data-lazy-tpl>)
+  if (host.querySelector(':scope > template[data-lazy-tpl]')) return false;
+  if (!host.childNodes.length) return false;
+  const frag = document.createDocumentFragment();
+  while (host.firstChild) {
+    frag.appendChild(host.firstChild);
+  }
+  shelfMap.set(host, frag);
+  return true;
+}
+
+/**
+ * Restaura sincronamente o DocumentFragment guardado para dentro de `host`.
+ */
+export function unshelveHost(host) {
+  if (!host) return false;
+  const frag = shelfMap.get(host);
+  if (!frag) return false;
+  shelfMap.delete(host);
+  host.appendChild(frag);
+  return true;
+}
+
+export function isHostShelved(host) {
+  return Boolean(host && shelfMap.has(host));
+}
+
+/**
+ * Limpa conteúdo SVG pesado de seletores internos (ex.: ao sair de uma view ou fechar estúdio).
+ */
+export function purgeSvgContainers(rootEl, selectors = []) {
+  if (!rootEl || !selectors.length) return;
+  for (const sel of selectors) {
+    rootEl.querySelectorAll(sel).forEach((el) => {
+      if (el) el.innerHTML = '';
+    });
+  }
+}

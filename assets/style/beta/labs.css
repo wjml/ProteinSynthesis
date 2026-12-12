@@ -1,0 +1,782 @@
+/* ProteinSynthesis Beta 2.0 — Laboratórios Especializados (CRISPR, Mendel, PopGen, Pedigree, Cariótipo, Pesquisa, Regulação, Clínica) */
+
+.lab-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lab-switcher .ref-item {
+  justify-content: flex-start;
+  gap: 10px;
+  font-weight: 500;
+}
+
+.lab-switcher .ref-item.active {
+  font-weight: 500;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.lab-switcher .ref-item i {
+  width: 18px;
+  text-align: center;
+  flex: 0 0 18px;
+}
+
+.crispr-controls,
+.mendel-controls,
+.popgen-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.crispr-donor-row {
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.crispr-diff-lines {
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.7;
+}
+
+.mendel-mode-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hw-bar-chart {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hw-bar-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 120px;
+  gap: 10px;
+  align-items: center;
+  font-size: var(--text-sm);
+}
+
+.hw-bar-row > span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hw-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hw-bar-obs {
+  height: 7px;
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.hw-bar-exp {
+  height: 7px;
+  background: var(--base-t);
+  border-radius: 4px;
+  opacity: 0.8;
+}
+
+.pedigree-svg-host {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.pedigree-svg-host svg {
+  width: 100%;
+  max-height: 260px;
+  display: block;
+}
+
+.karyo-denver-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 10px 0;
+}
+
+.karyo-pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-xs);
+}
+
+.karyo-chroms {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  min-height: 58px;
+}
+
+.pheno-bars-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.pheno-bar-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) 1fr 115px;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--text-xs);
+}
+
+.pheno-bar-lbl {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pheno-bar-val {
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pedigree-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.crispr-result-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mendel-summary {
+  font-size: var(--text-sm);
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+.popgen-controls input,
+.mendel-controls select {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+#hw-drift-chart svg {
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  display: block;
+}
+
+#wb-dna-input,
+#crispr-grna-filter,
+#crispr-donor-input {
+  text-transform: uppercase;
+}
+
+.inline-experiment-card {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.inline-exp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.inline-allele-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inline-allele-btn.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.inline-exp-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.inline-exp-footer {
+  margin-top: 12px;
+}
+
+.hw-det-curve {
+  pointer-events: none;
+}
+
+.wb-missions-card,
+.lab-formulas-box {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+
+.wb-missions-summary,
+.lab-formulas-box > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--fg);
+  list-style: none;
+}
+
+.lab-formulas-box > summary {
+  justify-content: flex-start;
+  color: var(--accent);
+}
+
+.wb-missions-list,
+.lab-formulas-box ul {
+  margin: 10px 0 2px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+.acmg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.acmg-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.acmg-chip:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.acmg-chip strong {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.pw-inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pw-inputs-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.pw-aln-view {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  overflow-x: auto;
+}
+
+.pw-block {
+  margin-bottom: 10px;
+}
+
+.pw-block:last-child {
+  margin-bottom: 0;
+}
+
+.pw-row {
+  white-space: pre;
+}
+
+.pw-lbl {
+  color: var(--muted);
+}
+
+.pw-mid {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.pw-ch {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+}
+
+.pw-ch.is-match {
+  color: var(--fg);
+}
+
+.pw-ch.is-cons {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.pw-ch.is-diff {
+  color: var(--danger);
+  background: var(--danger-soft);
+  font-weight: 800;
+  border-radius: 2px;
+}
+
+.pw-ch.is-gap {
+  color: var(--base-t);
+  font-weight: 800;
+}
+
+#pw-stats-badge {
+  white-space: normal;
+  max-width: 100%;
+  word-break: break-word;
+  border-radius: 10px;
+  line-height: 1.35;
+}
+
+.vcf-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.vcf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  min-width: 520px;
+}
+
+.vcf-table th,
+.vcf-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.vcf-table th {
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.vcf-table tbody tr {
+  cursor: pointer;
+}
+
+.vcf-table tbody tr:hover,
+.vcf-table tbody tr.is-selected {
+  background: var(--accent-soft);
+}
+
+.acmg-bayes-bar {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-size: var(--text-sm);
+}
+
+.acmg-bayes-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--success) 0%, var(--success) 10%, var(--supercoil) 10%, var(--supercoil) 90%, var(--danger) 90%, var(--danger) 100%);
+  margin: 6px 0 4px;
+  overflow: visible;
+}
+
+.acmg-bayes-marker {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--fg);
+  border: 1px solid var(--surface);
+  transform: translateX(-50%);
+  transition: left 0.2s ease;
+}
+
+.acmg-bayes-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.sanger-stage-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.sanger-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.sanger-legend-group,
+.sanger-zoom-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sanger-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--fg);
+}
+
+.sanger-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sanger-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.sanger-dot.is-a { background: var(--sanger-a); }
+
+.sanger-dot.is-c { background: var(--sanger-c); }
+
+.sanger-dot.is-g { background: var(--sanger-g); }
+
+.sanger-dot.is-t { background: var(--sanger-t); }
+
+.sanger-readout,
+.sanger-zoom-val {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sanger-zoom-slider {
+  width: 96px;
+  accent-color: var(--accent);
+}
+
+.sanger-viewport {
+  border: 0;
+  border-radius: 0;
+  padding: 8px 10px;
+  background: var(--bg);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+}
+
+.sanger-viewport.atlas-svg-stage svg {
+  width: auto;
+  max-width: none;
+  height: auto;
+  display: block;
+}
+
+.sanger-abi-note {
+  margin: 6px 0 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.atlas-tabs-shell .mendel-mode-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.lab-switcher .ref-item[data-lab-level]::after {
+  content: attr(data-lab-level);
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+
+.lab-switcher .ref-item[data-lab-level="Básico"]::after {
+  border-color: color-mix(in srgb, var(--success) 52%, var(--border));
+}
+
+.lab-switcher .ref-item[data-lab-level="Interm."]::after {
+  border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+}
+
+.lab-switcher .ref-item[data-lab-level="Avanç."]::after {
+  border-color: color-mix(in srgb, var(--base-t) 55%, var(--border));
+}
+
+body:not([data-layer="basic"]) .lab-more-summary {
+  display: none;
+}
+
+.lab-basic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body:not([data-layer="basic"]) .lab-advanced-details,
+body:not([data-layer="basic"]) .lab-more-list {
+  display: contents;
+}
+
+body[data-layer="basic"] .lab-advanced-details {
+  margin-top: 6px;
+  border-top: 1px dashed var(--border);
+  padding-top: 6px;
+}
+
+body[data-layer="basic"] .lab-more-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  user-select: none;
+}
+
+body[data-layer="basic"] .lab-more-summary::-webkit-details-marker {
+  display: none;
+}
+
+body[data-layer="basic"] .lab-more-summary::after {
+  content: "▸";
+  font-size: var(--text-sm);
+  transition: transform 0.16s ease;
+}
+
+body[data-layer="basic"] .lab-advanced-details[open] .lab-more-summary::after {
+  transform: rotate(90deg);
+}
+
+body[data-layer="basic"] .lab-more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.hw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.hw-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hw-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.hw-swatch.is-obs {
+  background: var(--accent);
+}
+
+.hw-swatch.is-exp {
+  background: var(--base-a);
+  opacity: 0.78;
+}
+
+.hw-axis-x {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border);
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+
+.qpcr-kpi-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.qpcr-kpi-chip {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qpcr-kpi-chip span {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+
+.qpcr-kpi-chip strong {
+  font-size: var(--text-base);
+  color: var(--fg);
+}
+
+.karyo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin: 6px 0 10px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.karyo-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.karyo-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid var(--border);
+}
+
+.karyo-swatch.is-normal {
+  background: var(--surface-alt);
+  border-color: var(--accent);
+}
+
+.karyo-swatch.is-trisomy {
+  background: color-mix(in srgb, var(--danger) 28%, var(--surface));
+  border-color: var(--danger);
+}
+
+.karyo-swatch.is-mono {
+  background: color-mix(in srgb, var(--base-t) 32%, var(--surface));
+  border-color: var(--base-t);
+}
+
+.karyo-swatch.is-sex {
+  background: color-mix(in srgb, var(--base-a) 24%, var(--surface));
+  border-color: var(--base-a);
+}

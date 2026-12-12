@@ -136,6 +136,8 @@ async function restoreBackupPayload(payload) {
 
 export function initSettingsModal({
   hydrateLazyHost,
+  shelveHost,
+  unshelveHost,
   applyTheme,
   applyColorblindMode,
   applyReduceMotion,
@@ -213,6 +215,10 @@ export function initSettingsModal({
 
     $('settings-close-btn')?.addEventListener('click', () => dialog.close());
     $('settings-done-btn')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      resetClearArm();
+      shelveHost?.(dialog);
+    });
     dialog.addEventListener('close', resetClearArm);
 
     // 1. Aparência & Acessibilidade
@@ -378,6 +384,7 @@ export function initSettingsModal({
   };
 
   const openModal = () => {
+    unshelveHost?.(dialog);
     mountModal();
     syncFormFromLiveState();
     if (!dialog.open) dialog.showModal();

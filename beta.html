@@ -1325,10 +1325,10 @@
                 <div class="hydropathy-box u-mt-10">
                   <div class="strand-panel-title u-mb-6">MAPEAMENTO DE 3 PONTOS (A–B–C · INTERFERÊNCIA I = 1 − c)</div>
                   <div class="popgen-controls">
-                    <label>Parentais: <input class="u-w-70" type="number" id="tp-par" min="0" value="760"></label>
-                    <label>SCO (A–B): <input class="u-w-64" type="number" id="tp-sco1" min="0" value="110"></label>
-                    <label>SCO (B–C): <input class="u-w-64" type="number" id="tp-sco2" min="0" value="120"></label>
-                    <label>DCO (Duplos): <input class="u-w-58" type="number" id="tp-dco" min="0" value="10"></label>
+                    <label>Parentais: <input class="field-num-lg" type="number" id="tp-par" min="0" value="760"></label>
+                    <label>SCO (A–B): <input class="field-num-md" type="number" id="tp-sco1" min="0" value="110"></label>
+                    <label>SCO (B–C): <input class="field-num-md" type="number" id="tp-sco2" min="0" value="120"></label>
+                    <label>DCO (Duplos): <input class="field-num-sm" type="number" id="tp-dco" min="0" value="10"></label>
                   </div>
                   <div id="tp-out" class="mendel-summary mono"></div>
                 </div>
@@ -1435,12 +1435,12 @@
                   </div>
                 </div>
                 <div class="popgen-controls">
-                  <label>f(AB): <input class="u-w-66" type="number" id="ld-fab-up" min="0" max="1" step="0.05" value="0.40"></label>
-                  <label>f(Ab): <input class="u-w-66" type="number" id="ld-fAb" min="0" max="1" step="0.05" value="0.10"></label>
-                  <label>f(aB): <input class="u-w-66" type="number" id="ld-faB" min="0" max="1" step="0.05" value="0.10"></label>
-                  <label>f(ab): <input class="u-w-66" type="number" id="ld-fab-lo" min="0" max="1" step="0.05" value="0.40"></label>
-                  <label>Recomb. r: <input class="u-w-66" type="number" id="ld-r" min="0.01" max="0.50" step="0.01" value="0.10"></label>
-                  <label title="Número de indivíduos diploides (equivalente a 2N haplótipos)">N (dipl.): <input class="u-w-74" type="number" id="ld-n" min="20" max="10000" step="50" value="500"></label>
+                  <label>f(AB): <input class="field-num-md" type="number" id="ld-fab-up" min="0" max="1" step="0.05" value="0.40"></label>
+                  <label>f(Ab): <input class="field-num-md" type="number" id="ld-fAb" min="0" max="1" step="0.05" value="0.10"></label>
+                  <label>f(aB): <input class="field-num-md" type="number" id="ld-faB" min="0" max="1" step="0.05" value="0.10"></label>
+                  <label>f(ab): <input class="field-num-md" type="number" id="ld-fab-lo" min="0" max="1" step="0.05" value="0.40"></label>
+                  <label>Recomb. r: <input class="field-num-md" type="number" id="ld-r" min="0.01" max="0.50" step="0.01" value="0.10"></label>
+                  <label title="Número de indivíduos diploides (equivalente a 2N haplótipos)">N (dipl.): <input class="field-num-lg" type="number" id="ld-n" min="20" max="10000" step="50" value="500"></label>
                 </div>
                 <div id="ld-svg-host" class="atlas-svg-stage u-mt-8"></div>
                 <div id="ld-out" class="mendel-summary mono u-mt-6"></div>
@@ -1487,10 +1487,10 @@
                     <span>Consanguinidade (= · F=1/16)</span>
                   </label>
                   <label data-visible-layers="advanced">Filhos homens normais (Bayes XR):
-                    <input class="u-w-54" type="number" id="pedigree-bayes-sons" min="0" max="6" value="0">
+                    <input class="field-num-sm" type="number" id="pedigree-bayes-sons" min="0" max="6" value="0">
                   </label>
                   <label data-visible-layers="advanced">Freq. q (AR):
-                    <input class="u-w-68" type="number" id="pedigree-bayes-q" min="0.005" max="0.5" step="0.005" value="0.02">
+                    <input class="field-num-lg" type="number" id="pedigree-bayes-q" min="0.005" max="0.5" step="0.005" value="0.02">
                   </label>
                   <label class="wt-compare-toggle" data-visible-layers="intermediate advanced">
                     <input type="checkbox" id="pedigree-blind-mode">
@@ -1652,9 +1652,9 @@
               <div id="research-sub-pcr" class="mendel-subpanel">
                 <p class="muted-text">Desenha primers Forward/Reverse sobre a sequência ativa usando termodinâmica <strong>SantaLucia &amp; Hicks (2004) Nearest-Neighbor</strong> (com correção <code>[Na⁺]</code> + <code>[Mg²⁺]</code>) e simula digestão de restrição / <strong>PCR-RFLP</strong> (ex.: <em>DdeI</em> diferenciando HbA vs. HbS) em gel UV.</p>
                 <div class="popgen-controls">
-                  <label>Tamanho Primer (nt): <input class="u-w-60" type="number" id="pcr-primer-len" min="12" max="26" value="18"></label>
-                  <label>[Na⁺] (mM): <input class="u-w-64" type="number" id="pcr-na-mm" min="10" max="200" step="10" value="50"></label>
-                  <label>[Mg²⁺] (mM): <input class="u-w-58" type="number" id="pcr-mg-mm" min="0" max="5" step="0.5" value="1.5"></label>
+                  <label>Tamanho Primer (nt): <input class="field-num-sm" type="number" id="pcr-primer-len" min="12" max="26" value="18"></label>
+                  <label>[Na⁺] (mM): <input class="field-num-md" type="number" id="pcr-na-mm" min="10" max="200" step="10" value="50"></label>
+                  <label>[Mg²⁺] (mM): <input class="field-num-sm" type="number" id="pcr-mg-mm" min="0" max="5" step="0.5" value="1.5"></label>
                   <label>Enzima (Gel):
                     <select id="gel-enzyme-select" aria-label="Enzima de restrição para gel virtual"></select>
                   </label>
@@ -1671,17 +1671,17 @@
                 <details class="wb-advanced-params" id="pcr-gel-advanced-params">
                   <summary><i class="fas fa-sliders-h" aria-hidden="true"></i> Parâmetros Avançados (PCR &amp; Eletroforese)</summary>
                   <div class="popgen-controls wb-adv-grid">
-                    <label>[dNTP] (mM): <input class="u-w-58" type="number" id="pcr-dntp-mm" min="0" max="4" step="0.2" value="0.8"></label>
-                    <label>[Primer] (nM): <input class="u-w-64" type="number" id="pcr-primer-nm" min="50" max="1000" step="50" value="250"></label>
-                    <label>Ta Manual (°C): <input class="u-w-62" type="number" id="pcr-ta-override" min="35" max="75" step="0.5" placeholder="Auto"></label>
-                    <label>Ciclos: <input class="u-w-58" type="number" id="pcr-cycles" min="15" max="45" step="1" value="30"></label>
+                    <label>[dNTP] (mM): <input class="field-num-sm" type="number" id="pcr-dntp-mm" min="0" max="4" step="0.2" value="0.8"></label>
+                    <label>[Primer] (nM): <input class="field-num-md" type="number" id="pcr-primer-nm" min="50" max="1000" step="50" value="250"></label>
+                    <label>Ta Manual (°C): <input class="field-num-md" type="number" id="pcr-ta-override" min="35" max="75" step="0.5" placeholder="Auto"></label>
+                    <label>Ciclos: <input class="field-num-sm" type="number" id="pcr-cycles" min="15" max="45" step="1" value="30"></label>
                     <label>Matriz:
                       <select id="gel-matrix-select" aria-label="Matriz eletroforética do gel">
                         <option value="agarose" selected>Agarose (Submarino)</option>
                         <option value="page">Poliacrilamida (PAGE)</option>
                       </select>
                     </label>
-                    <label>% Gel: <input class="u-w-58" type="number" id="gel-pct-input" min="0.7" max="15" step="0.1" value="2.0"></label>
+                    <label>% Gel: <input class="field-num-sm" type="number" id="gel-pct-input" min="0.7" max="15" step="0.1" value="2.0"></label>
                     <label>Ladder:
                       <select id="gel-ladder-select" aria-label="Marcador de peso molecular (Ladder)">
                         <option value="50bp">50 pb (50–1000 pb)</option>
@@ -1691,7 +1691,7 @@
                         <option value="page_ultralow">Ultra-Low PAGE (10–300 pb)</option>
                       </select>
                     </label>
-                    <label>Corrida (min): <input class="u-w-58" type="number" id="gel-runtime-min" min="15" max="90" step="5" value="45"></label>
+                    <label>Corrida (min): <input class="field-num-sm" type="number" id="gel-runtime-min" min="15" max="90" step="5" value="45"></label>
                     <label>2ª Enzima:
                       <select id="gel-enzyme2-select" aria-label="Segunda enzima para digestão dupla">
                         <option value="none" selected>Nenhuma (Simples)</option>
@@ -1759,12 +1759,12 @@
                     </div>
                   </div>
                   <div class="popgen-controls">
-                    <label>Ct Alvo (Ctrl): <input class="u-w-66" type="number" id="qpcr-t-ctrl" step="0.1" min="5" max="39" value="24.0"></label>
-                    <label>Ct Ref (Ctrl): <input class="u-w-66" type="number" id="qpcr-r-ctrl" step="0.1" min="5" max="39" value="18.5"></label>
-                    <label>Ct Alvo (Trat): <input class="u-w-66" type="number" id="qpcr-t-treat" step="0.1" min="5" max="39" value="21.0"></label>
-                    <label>Ct Ref (Trat): <input class="u-w-66" type="number" id="qpcr-r-treat" step="0.1" min="5" max="39" value="18.6"></label>
-                    <label>E Alvo (%): <input class="u-w-62" type="number" id="qpcr-eff" step="1" min="75" max="125" value="100"></label>
-                    <label>E Ref (%): <input class="u-w-62" type="number" id="qpcr-eff-ref" step="1" min="75" max="125" value="100"></label>
+                    <label>Ct Alvo (Ctrl): <input class="field-num-md" type="number" id="qpcr-t-ctrl" step="0.1" min="5" max="39" value="24.0"></label>
+                    <label>Ct Ref (Ctrl): <input class="field-num-md" type="number" id="qpcr-r-ctrl" step="0.1" min="5" max="39" value="18.5"></label>
+                    <label>Ct Alvo (Trat): <input class="field-num-md" type="number" id="qpcr-t-treat" step="0.1" min="5" max="39" value="21.0"></label>
+                    <label>Ct Ref (Trat): <input class="field-num-md" type="number" id="qpcr-r-treat" step="0.1" min="5" max="39" value="18.6"></label>
+                    <label>E Alvo (%): <input class="field-num-md" type="number" id="qpcr-eff" step="1" min="75" max="125" value="100"></label>
+                    <label>E Ref (%): <input class="field-num-md" type="number" id="qpcr-eff-ref" step="1" min="75" max="125" value="100"></label>
                   </div>
                   <div id="qpcr-kpi-bar" class="qpcr-kpi-bar mono" aria-live="polite"></div>
                   <div id="qpcr-svg-host" class="atlas-svg-stage u-my-8"></div>
@@ -1808,8 +1808,8 @@
                       <option value="dna" selected>DNA / RNA (A, T, C, G, U)</option>
                       <option value="protein">Proteína (20 aa · BLOSUM62)</option>
                     </select>
-                    <label class="u-fs-74">Gap Open: <input type="number" id="pw-gap-open" min="1" max="25" value="5" class="u-w-54"></label>
-                    <label class="u-fs-74">Ext: <input type="number" id="pw-gap-extend" min="1" max="10" value="1" class="u-w-54"></label>
+                    <label class="u-fs-74">Gap Open: <input type="number" id="pw-gap-open" min="1" max="25" value="5" class="field-num-sm"></label>
+                    <label class="u-fs-74">Ext: <input type="number" id="pw-gap-extend" min="1" max="10" value="1" class="field-num-sm"></label>
                     <button type="button" class="beta-btn-mini" data-pw-preset="hbs">HbA × HbS</button>
                     <button type="button" class="beta-btn-mini" data-pw-preset="cftr">CFTR ΔF508</button>
                     <button type="button" class="beta-btn-mini" data-pw-preset="prot">Proteína β-Glob.</button>
@@ -2044,9 +2044,9 @@
                 </div>
                 <textarea id="vcf-input" class="beta-textarea mono" rows="5" spellcheck="false" aria-label="Conteúdo VCF para interpretação clínica"></textarea>
                 <div class="popgen-controls u-my-8">
-                  <label>Min DP: <input type="number" id="vcf-min-dp" min="1" max="200" value="20" class="u-w-60"></label>
-                  <label>Min GQ: <input type="number" id="vcf-min-gq" min="1" max="99" value="20" class="u-w-60"></label>
-                  <label>Min VAF: <input type="number" id="vcf-min-vaf" min="0.01" max="0.99" step="0.01" value="0.05" class="u-w-66"></label>
+                  <label>Min DP: <input type="number" id="vcf-min-dp" min="1" max="200" value="20" class="field-num-sm"></label>
+                  <label>Min GQ: <input type="number" id="vcf-min-gq" min="1" max="99" value="20" class="field-num-sm"></label>
+                  <label>Min VAF: <input type="number" id="vcf-min-vaf" min="0.01" max="0.99" step="0.01" value="0.05" class="field-num-md"></label>
                   <button type="button" class="beta-btn-primary" id="vcf-analyze-btn">Avaliar Variantes VCF</button>
                 </div>
                 <div class="vcf-table-wrap u-mb-10">
@@ -2523,6 +2523,7 @@
 
   <!-- Modal Animação: Ribossomo 2.0 (70S / 80S Contínuo + Polissomo + Checkpoints) -->
   <dialog id="ribosome-dialog" class="beta-dialog beta-dialog-xl" aria-labelledby="ribo-title">
+    <template data-lazy-tpl>
     <div class="dlg-head">
       <div>
         <div class="card-kicker" id="ribo-kicker">Subunidades 60S + 40S · Ribozima 28S rRNA · eEF1A/eEF2 · eRF1</div>
@@ -2659,10 +2660,12 @@
       </div>
       </div>
     </div>
+    </template>
   </dialog>
 
   <!-- Modal Animação: Estúdio de Transcrição & Splicing -->
   <dialog id="transcription-dialog" class="beta-dialog beta-dialog-xl" aria-labelledby="tx-title">
+    <template data-lazy-tpl>
     <div class="dlg-head">
       <div>
         <div class="card-kicker" id="tx-kicker">TATA Box · RNA Pol II · Bolha (~12 pb) · Cap 5' (m⁷G) · Spliceossomo (GU–A–AG) · Poli-A</div>
@@ -2774,10 +2777,12 @@
       </div>
       </div>
     </div>
+    </template>
   </dialog>
 
   <!-- Modal Animação: Replicação Semiconservativa do DNA -->
   <dialog id="replication-dialog" class="beta-dialog beta-dialog-xl" aria-labelledby="repl-title">
+    <template data-lazy-tpl>
     <div class="dlg-head">
       <div>
         <div class="card-kicker" id="repl-kicker">DNA Girase (Topo II) · DnaB Helicase · SSB · DnaG Primase · Pol III &amp; I · DNA Ligase</div>
@@ -2929,6 +2934,7 @@
       </div>
       </div>
     </div>
+    </template>
   </dialog>
 
   <!-- Modal Animação: Níveis Estruturais das Proteínas (1ª, 2ª, 3ª e 4ª) -->

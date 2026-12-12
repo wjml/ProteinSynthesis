@@ -27,6 +27,7 @@ import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
 import { hydrateIcons } from './icons.js';
 import { createStudioTransport } from './studio_transport.js';
 import { getPref } from './store.js';
+import { createSvgScenePool, createMemoCache } from './svg_scene_pool.js';
 
 function chemInk(type = '') {
   if (type.includes('Apolar')) return 'var(--on-chem-apolar)';
@@ -110,6 +111,9 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   };
 
   let dgLayers = null;
+  let dgPool = null;
+  let lastCamBtnMode = null;
+  const modelMemo = createMemoCache();
   const ensureLayers = () => {
     if (!svgEl) return null;
     if (!dgLayers || !svgEl.querySelector('#dg-env')) {
@@ -119,30 +123,31 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
         `  <marker id="dogma-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--strand-lead)"/></marker>`,
         `  <marker id="dogma-arrow-fold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker>`,
         `</defs>`,
-        `<g id="dg-env"></g>`,
-        `<g id="dg-dna-back"></g>`,
-        `<g id="dg-dna-rungs-back"></g>`,
-        `<g id="dg-dna-rungs"></g>`,
-        `<g id="dg-dna-halo"></g>`,
-        `<g id="dg-dna-front"></g>`,
-        `<g id="dg-rna"></g>`,
-        `<g id="dg-ribo"></g>`,
-        `<g id="dg-npc"></g>`,
-        `<g id="dg-fold"></g>`,
-        `<g id="dg-rt"></g>`
+        `<g id="dg-env" data-layer="env"></g>`,
+        `<g id="dg-dna-back" data-layer="dnaBack"></g>`,
+        `<g id="dg-dna-rungs-back" data-layer="rungsBack"></g>`,
+        `<g id="dg-dna-rungs" data-layer="rungs"></g>`,
+        `<g id="dg-dna-halo" data-layer="halo"></g>`,
+        `<g id="dg-dna-front" data-layer="dnaFront"></g>`,
+        `<g id="dg-rna" data-layer="rna"></g>`,
+        `<g id="dg-ribo" data-layer="ribo"></g>`,
+        `<g id="dg-npc" data-layer="npc"></g>`,
+        `<g id="dg-fold" data-layer="fold"></g>`,
+        `<g id="dg-rt" data-layer="rt"></g>`
       ].join('');
+      dgPool = createSvgScenePool(svgEl, ['env', 'dnaBack', 'rungsBack', 'rungs', 'halo', 'dnaFront', 'rna', 'npc', 'ribo', 'fold', 'rt']);
       dgLayers = {
-        env: svgEl.querySelector('#dg-env'),
-        dnaBack: svgEl.querySelector('#dg-dna-back'),
-        rungsBack: svgEl.querySelector('#dg-dna-rungs-back'),
-        rungs: svgEl.querySelector('#dg-dna-rungs'),
-        halo: svgEl.querySelector('#dg-dna-halo'),
-        dnaFront: svgEl.querySelector('#dg-dna-front'),
-        rna: svgEl.querySelector('#dg-rna'),
-        npc: svgEl.querySelector('#dg-npc'),
-        ribo: svgEl.querySelector('#dg-ribo'),
-        fold: svgEl.querySelector('#dg-fold'),
-        rt: svgEl.querySelector('#dg-rt')
+        env: dgPool.getLayer('env'),
+        dnaBack: dgPool.getLayer('dnaBack'),
+        rungsBack: dgPool.getLayer('rungsBack'),
+        rungs: dgPool.getLayer('rungs'),
+        halo: dgPool.getLayer('halo'),
+        dnaFront: dgPool.getLayer('dnaFront'),
+        rna: dgPool.getLayer('rna'),
+        npc: dgPool.getLayer('npc'),
+        ribo: dgPool.getLayer('ribo'),
+        fold: dgPool.getLayer('fold'),
+        rt: dgPool.getLayer('rt')
       };
     }
     return dgLayers;
@@ -157,7 +162,8 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const stageWrap = svgEl?.parentElement;
     const isFollow = st.camMode === 'follow';
     if (stageWrap) stageWrap.classList.toggle('is-follow-cam', isFollow);
-    if (!camToggleBtn) return;
+    if (!camToggleBtn || lastCamBtnMode === st.camMode) return;
+    lastCamBtnMode = st.camMode;
     camToggleBtn.classList.toggle('active', isFollow);
     camToggleBtn.setAttribute('aria-pressed', String(isFollow));
     camToggleBtn.innerHTML = `<i class="fas fa-video" aria-hidden="true"></i> ${isFollow ? 'Câmera: Foco Auto' : 'Câmera: Geral'}`;
@@ -194,13 +200,16 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const wildDna = String(ctx.wildDna || '').toUpperCase();
     const dna = (analysis?.dna || 'TACCACGTGGACTGAGGACTCCTC').slice(0, 24);
     const mrna = (analysis?.mrna || dna.split('').map(b => DNA_TO_RNA[b] || 'A').join('')).slice(0, 24);
-    const model = resolveStructureModel('workbench', analysis, {
-      title: ctx.title || ctx.customTitle || '',
-      activeRef: ctx.activeRef || null,
-      wildAnalysis: ctx.wildAnalysis || null
+    const modelKey = `${dna}|${wildDna}|${ctx.activeRef?.id || ''}|${ctx.title || ctx.customTitle || ''}`;
+    const { model, ss } = modelMemo.get(modelKey, () => {
+      const m = resolveStructureModel('workbench', analysis, {
+        title: ctx.title || ctx.customTitle || '',
+        activeRef: ctx.activeRef || null,
+        wildAnalysis: ctx.wildAnalysis || null
+      });
+      return { model: m, ss: predictSecondaryStructure(m.residues) };
     });
     const wildProt = ctx.wildAnalysis?.protein?.filter(r => r && r.aa !== '*') || [];
-    const ss = predictSecondaryStructure(model.residues);
     const residues = model.residues.slice(0, 10);
 
     // Localiza mutação ativa para propagar ★ do DNA → RNA → Ribossomo → Glóbulo 3D!
@@ -705,17 +714,18 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       );
     }
 
-    layers.env.innerHTML = envParts.join('');
-    layers.dnaBack.innerHTML = dnaBackParts.join('');
-    layers.rungsBack.innerHTML = rungsBackParts.join('');
-    layers.rungs.innerHTML = rungsParts.join('');
-    layers.halo.innerHTML = haloParts.join('');
-    layers.dnaFront.innerHTML = dnaFrontParts.join('');
-    layers.rna.innerHTML = rnaParts.join('');
-    layers.npc.innerHTML = npcParts.join('');
-    layers.ribo.innerHTML = riboParts.join('');
-    layers.fold.innerHTML = foldParts.join('');
-    layers.rt.innerHTML = rtParts.join('');
+    const envKey = `${isEuk ? 'euk' : 'prok'}|${isBasic ? 'basic' : 'full'}`;
+    dgPool.renderStaticLayer('env', envKey, () => envParts.join(''));
+    dgPool.patchLayer('dnaBack', () => dnaBackParts.join(''));
+    dgPool.patchLayer('rungsBack', () => rungsBackParts.join(''));
+    dgPool.patchLayer('rungs', () => rungsParts.join(''));
+    dgPool.patchLayer('halo', () => haloParts.join(''));
+    dgPool.patchLayer('dnaFront', () => dnaFrontParts.join(''));
+    dgPool.patchLayer('rna', () => rnaParts.join(''));
+    dgPool.patchLayer('npc', () => npcParts.join(''));
+    dgPool.patchLayer('ribo', () => riboParts.join(''));
+    dgPool.patchLayer('fold', () => foldParts.join(''));
+    dgPool.renderStaticLayer('rt', `${st.showRt ? '1' : '0'}|${isEuk ? 'euk' : 'prok'}`, () => rtParts.join(''));
 
     if (!st.camTween) {
       const targetBox = st.camMode === 'follow' ? computeFollowBox(p) : OVERVIEW_BOX;
@@ -725,7 +735,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   };
 
   const tweenCameraTo = (targetBox, dur = 420) => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
     if (reduce) {
       applyViewBox(targetBox);
       return;
@@ -734,11 +744,14 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const startT = performance.now();
     st.camTween = { fromBox, toBox: targetBox.slice() };
     const stepCam = (now) => {
-      if (!st.camTween) return;
+      if (!st.camTween || st.playing) {
+        st.camTween = null;
+        return;
+      }
       const f = Math.min(1, (now - startT) / dur);
       const ease = f * f * (3 - 2 * f);
       applyViewBox(fromBox.map((v, idx) => v + (targetBox[idx] - v) * ease));
-      if (f < 1 && !st.playing) {
+      if (f < 1) {
         requestAnimationFrame(stepCam);
       } else {
         st.camTween = null;
@@ -769,8 +782,8 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       if (!st.playing) return;
       const frac = (now - startT) / (totalMs * ((100 - startP) / 100 || 1));
       const clampedFrac = Math.max(0, Math.min(1, frac));
-      const ease = clampedFrac < 0.5 ? 2 * clampedFrac * clampedFrac : 1 - Math.pow(-2 * clampedFrac + 2, 2) / 2;
-      st.progress = Math.min(100, startP + (100 - startP) * ease);
+      // Progressão temporal contínua uniforme (sem arrastar início/fim nem acelerar o Poro Nuclear)
+      st.progress = Math.min(100, startP + (100 - startP) * clampedFrac);
       renderScene();
       if (clampedFrac < 1 && st.progress < 100) {
         st.rafId = requestAnimationFrame(tick);
@@ -918,6 +931,12 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
 
   return {
     refresh: () => renderScene(),
-    pause: () => { stopPlay(); cancelAllTts(); }
+    pause: () => { stopPlay(); cancelAllTts(); },
+    purgeStage: () => {
+      stopPlay();
+      cancelAllTts();
+      dgPool?.clear();
+      modelMemo.invalidate();
+    }
   };
 }

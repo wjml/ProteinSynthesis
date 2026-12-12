@@ -1,0 +1,76 @@
+/* ProteinSynthesis Beta 2.0 — Base, Reset & Tipografia */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+html {
+  scroll-padding-top: 128px;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  margin: 0 0 0.5rem;
+}
+
+.sr-only,
+.skip-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  width: auto;
+  height: auto;
+  clip: auto;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: var(--ink-on-dark);
+  border-radius: 8px;
+  z-index: 999;
+}
+
+body[data-layer="basic"] [data-visible-layers]:not([data-visible-layers~="basic"]),
+body[data-layer="intermediate"] [data-visible-layers]:not([data-visible-layers~="intermediate"]),
+body[data-layer="advanced"] [data-visible-layers]:not([data-visible-layers~="advanced"]) {
+  display: none !important;
+}

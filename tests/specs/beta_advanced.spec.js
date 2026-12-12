@@ -20,7 +20,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     }));
 
     expect(bootMetrics.domCount).toBeLessThan(1300);
-    expect(bootMetrics.lazyRemaining).toBe(13);
+    expect(bootMetrics.lazyRemaining).toBe(16);
     expect(bootMetrics.spriteSymbols).toBeGreaterThanOrEqual(25);
     expect(bootMetrics.svgUses).toBeGreaterThanOrEqual(10);
     expect(bootMetrics.unhydratedFa).toBe(0);
@@ -238,10 +238,13 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#progress-kpi-grid .metric-tile')).toHaveCount(4);
     await expect(page.locator('#progress-footer-meta')).toContainText('Simulados realizados: 1');
 
-    // TTS buttons nos simuladores
-    await expect(page.locator('#ribo-tts-btn')).toBeAttached();
-    await expect(page.locator('#tx-tts-btn')).toBeAttached();
-    await expect(page.locator('#repl-tts-btn')).toBeAttached();
+    // TTS buttons nos simuladores (presentes nos lazy templates dos 3 diálogos XL desde a Onda 4)
+    const ttsTplCheck = await page.evaluate(() => ({
+      ribo: Boolean(document.querySelector('#ribosome-dialog template[data-lazy-tpl]')?.content?.querySelector('#ribo-tts-btn') || document.querySelector('#ribo-tts-btn')),
+      tx: Boolean(document.querySelector('#transcription-dialog template[data-lazy-tpl]')?.content?.querySelector('#tx-tts-btn') || document.querySelector('#tx-tts-btn')),
+      repl: Boolean(document.querySelector('#replication-dialog template[data-lazy-tpl]')?.content?.querySelector('#repl-tts-btn') || document.querySelector('#repl-tts-btn'))
+    }));
+    expect(ttsTplCheck).toEqual({ ribo: true, tx: true, repl: true });
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
@@ -1238,6 +1241,91 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#eval-tab-cases')).toBeVisible();
     await page.locator('#case-reset-btn').click();
     await expect(page.locator('#case-step-title')).toContainText('Etapa 1/3');
+
+    expect(errors).toEqual([]);
+  });
+
+  test('Onda 4: Orçamento de DOM ativo (<2500 nós após sessão longa), 16 lazy templates, svg_scene_pool e WCAG AA', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await expect(page.locator('#view-workbench')).toBeVisible();
+
+    const checkDomAndNan = async (stageLabel) => {
+      const m = await page.evaluate(() => {
+        const svgs = [...document.querySelectorAll('svg')];
+        let badSvg = 0;
+        for (const s of svgs) {
+          if (/\b(?:NaN|Infinity|undefined)\b/.test(s.innerHTML)) badSvg++;
+        }
+        return { domCount: document.querySelectorAll('*').length, badSvg };
+      });
+      expect(m.badSvg, `SVG com NaN/Infinity/undefined em ${stageLabel}`).toBe(0);
+      expect(m.domCount, `DOM ativo excedeu 2500 nós em ${stageLabel}: ${m.domCount}`).toBeLessThan(2500);
+      return m.domCount;
+    };
+
+    // 1. Visitar todos os 9 Labs na Bancada (testa shelveHost/unshelveHost)
+    await page.locator('.layer-btn[data-layer-target="advanced"]').click();
+    await page.locator('#wb-ref-list .ref-item').first().click();
+    for (const lab of ['dogma', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical', 'molecular']) {
+      await page.locator(`#beta-lab-switcher [data-lab="${lab}"]`).click();
+      await expect(page.locator(`#lab-panel-${lab}`)).toBeVisible();
+      await checkDomAndNan(`lab:${lab}`);
+    }
+
+    // 2. Abrir e fechar todos os 4 Estúdios XL (incl. os 3 novos lazy templates + térmico > 42 °C)
+    await page.locator('#wb-ribosome-btn').click();
+    await expect(page.locator('#ribosome-dialog')).toBeVisible();
+    await checkDomAndNan('dialog:ribosome');
+    await page.locator('#ribo-close-btn').click();
+
+    await page.locator('#wb-transcription-btn').click();
+    await expect(page.locator('#transcription-dialog')).toBeVisible();
+    await checkDomAndNan('dialog:transcription');
+    await page.locator('#tx-close-btn').click();
+
+    await page.locator('#wb-replication-btn').click();
+    await expect(page.locator('#replication-dialog')).toBeVisible();
+    await checkDomAndNan('dialog:replication');
+    await page.locator('#repl-close-btn').click();
+
+    await page.locator('#wb-protein-struct-btn').click();
+    await expect(page.locator('#protein-structure-dialog')).toBeVisible();
+    await page.locator('#prot-level-tabs [data-prot-level="3"]').click();
+    await page.locator('#prot-temp-slider').fill('75');
+    await page.locator('#prot-temp-slider').dispatchEvent('input');
+    await page.waitForTimeout(180);
+    await checkDomAndNan('dialog:protein-thermal');
+    await page.locator('#prot-close-btn').click();
+
+    // 3. Visitar Atlas Vivo (3 capítulos) e Avaliação (Quiz + Casos + Docente) e voltar à Bancada
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('#atlas-dogma-svg svg')).toBeVisible();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="diseases"]').click();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="crispr"]').click();
+    await checkDomAndNan('mode:atlas');
+
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#eval-options .eval-opt-btn')).toHaveCount(4);
+    await page.locator('#eval-hub-tabs [data-eval-tab="cases"]').click();
+    await page.locator('#eval-hub-tabs [data-eval-tab="docente"]').click();
+    await checkDomAndNan('mode:evaluation');
+
+    // Retorno pós-shelf à Bancada e reabertura de Estúdio
+    await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    await expect(page.locator('#wb-protein-grid .aa-card').first()).toBeVisible();
+    await checkDomAndNan('return:workbench');
+
+    // 4. axe-core WCAG AA em tema Claro e Escuro após modularização do CSS
+    const axeLight = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeLight.violations, `axe light: ${JSON.stringify(axeLight.violations.map(v => v.id))}`).toEqual([]);
+
+    await page.locator('#beta-theme-toggle').click();
+    await expect(page.locator('body')).toHaveClass(/dark-theme/);
+    const axeDark = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeDark.violations, `axe dark: ${JSON.stringify(axeDark.violations.map(v => v.id))}`).toEqual([]);
 
     expect(errors).toEqual([]);
   });

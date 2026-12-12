@@ -1,0 +1,674 @@
+/**
+ * assets/js/beta/workbench/basic_labs_controller.js
+ * Montagem sob demanda dos 5 laboratórios leves da Bancada:
+ * CRISPR-Cas9/Cas12a, Genética Mendeliana, Genética de Populações,
+ * Heredogramas SVG/Bayes e Cariótipo (Denver) + Meiose.
+ */
+
+import { convertCodingToTemplate } from '../bio.js';
+import {
+  findPamTargets, simulateCrisprRepair, checkHdrPamPreservation,
+  computePunnett, computeDihybrid, computeEpistasis, computeAbo,
+  computeLinkage, computeThreePointCross, computeHardyWeinberg,
+  computeBreedingResponse, computeDeterministicTrajectory, simulateDriftAndSelection
+} from '../labs.js';
+import {
+  PEDIGREE_PATTERNS, computeBayesianCarrierRisk, renderPedigreeSvg,
+  KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction
+} from '../labs_extra.js';
+import {
+  renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap,
+  renderPhenotypeBars, renderDriftSvg, renderCrossingOverSvg
+} from '../visuals_labs.js';
+import { exportSvgAsPng, serializeStandaloneSvg, downloadBlob, numInput, showBetaToast } from '../core/svg_export.js';
+import { bindAccessibleTablist } from '../a11y_tts.js';
+import { enforceUppercaseInput } from './molecular_controller.js';
+
+const $ = (id) => document.getElementById(id);
+
+export function createBasicLabsController({
+  state,
+  onApplyEditedDna,
+  onMarkMission,
+  onRefreshWorkbench,
+  onPushUndo,
+  onSwitchToMolecular
+} = {}) {
+  let lastCrisprEdited = '';
+  let lastCrisprTarget = null;
+  let renderPedigreeFn = null;
+
+  const pushUndoSnapshot = (v) => onPushUndo?.(v);
+  const refreshWorkbench = () => onRefreshWorkbench?.();
+  const markMissionDone = (id) => onMarkMission?.(id);
+
+  // CRISPR-Cas9 & LbCas12a (Dual-Strand na fita codificante 5'->3' + Checagem PAM no HDR + Base Editing)
+  const mountCrisprLab = () => {
+    $('crispr-grna-filter')?.addEventListener('input', (e) => enforceUppercaseInput(e.target));
+    $('crispr-donor-input')?.addEventListener('input', (e) => enforceUppercaseInput(e.target));
+    $('crispr-png-btn')?.addEventListener('click', () => {
+      exportSvgAsPng($('crispr-map-svg')?.querySelector('svg'), 'mapa-crispr.png');
+    });
+    const selectCrisprTarget = (codingDna, target) => {
+      lastCrisprTarget = target;
+      if ($('crispr-base-apply-btn')) $('crispr-base-apply-btn').hidden = true;
+      const mode = document.querySelector('input[name="crispr-mode"]:checked')?.value || 'nhej';
+      const donor = $('crispr-donor-input')?.value || '';
+      const editedCoding = simulateCrisprRepair(codingDna, target.cutPos, mode, donor);
+      const isCodingInput = Boolean($('wb-coding-mode')?.checked);
+      // Aplica na Bancada respeitando o modo ativo (Codificante 5'->3' ou Molde 3'->5')
+      lastCrisprEdited = isCodingInput ? editedCoding : convertCodingToTemplate(editedCoding);
+      renderCrisprMap($('crispr-map-svg'), codingDna, target);
+      $('crispr-result-box').hidden = false;
+      const cutTag = target.cutType === 'staggered' ? "corte escalonado 5'-overhang" : 'corte cego (DSB)';
+      const hdrCheck = mode === 'hdr' && donor.trim() ? `\n${checkHdrPamPreservation(editedCoding, target).note}` : '';
+      $('crispr-diff-preview').textContent = `# ${target.nuclease === 'cas12a' ? 'LbCas12a' : 'SpCas9'} (${target.strand}) · PAM ${target.pam} · ${cutTag}\n- Original 5'→3' (${codingDna.length} nt): ${codingDna}\n+ Editado  5'→3' (${editedCoding.length} nt): ${editedCoding}${hdrCheck}`;
+    };
+    const runCrisprScan = () => {
+      const rawIn = String($('wb-dna-input').value || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+      const isCodingInput = Boolean($('wb-coding-mode')?.checked);
+      const dna = isCodingInput ? rawIn : convertCodingToTemplate(rawIn);
+      const includeNag = Boolean($('crispr-include-nag')?.checked);
+      const grnaFilter = $('crispr-grna-filter')?.value || '';
+      const nuclease = $('crispr-nuclease')?.value || 'cas9';
+      if ($('crispr-pam-badge')) {
+        $('crispr-pam-badge').textContent = nuclease === 'cas12a' ? "PAM: 5'-TTTV-3' (±)" : "PAM: 5'-NGG-3' (±)";
+      }
+      const listEl = $('crispr-targets-list');
+      if (!listEl) return;
+      listEl.textContent = '';
+      const targets = findPamTargets(dna, { includeNag, grnaFilter, nuclease, bothStrands: true });
+      if (!targets.length) {
+        renderCrisprMap($('crispr-map-svg'), dna, null);
+        const cleanLen = dna.replace(/[^ATCG]/gi, '').length;
+        if (cleanLen < 25) {
+          listEl.textContent = '';
+          const msg = document.createElement('p');
+          msg.className = 'muted-text';
+          msg.style.marginBottom = '8px';
+          msg.textContent = `A sequência ativa tem ${cleanLen} nt (protospacer + PAM exige ≥23–24 nt contínuos).`;
+          const loadBtn = document.createElement('button');
+          loadBtn.type = 'button';
+          loadBtn.className = 'beta-btn-secondary';
+          loadBtn.textContent = 'Carregar HBB Estendido (57 nt) e Buscar PAMs';
+          loadBtn.addEventListener('click', () => {
+            const catalog = state.diseases.length ? state.diseases : FALLBACK_DISEASES;
+            const ext = catalog.find(d => d.id === 'hbb_crispr') || catalog[catalog.length - 1];
+            if (ext) {
+              state.activeRef = ext;
+              state.wildDna = ext.wildDna;
+              $('wb-dna-input').value = ext.mutDna;
+              
+              refreshWorkbench();
+              runCrisprScan();
+            }
+          });
+          listEl.append(msg, loadBtn);
+        } else {
+          listEl.textContent = `Nenhum sítio PAM (${nuclease === 'cas12a' ? 'TTTV' : 'NGG'}) encontrado nas fitas + e − com os filtros atuais.`;
+        }
+        return;
+      }
+      selectCrisprTarget(dna, targets[0]);
+      targets.forEach((t, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `orf-item${idx === 0 ? ' active' : ''}`;
+        const warn = t.hasPolyT ? ' · ⚠ Poly-T' : '';
+        const snippet = t.nuclease === 'cas12a' ? `[${t.pam}]${t.protospacer.slice(0, 8)}` : `${t.protospacer.slice(-8)}[${t.pam}]`;
+        b.textContent = `${t.pamType} (${t.strand}) #${idx + 1} (nt ${t.index + 1}) · ${snippet} · GC ${t.gc}% (Seed ${t.seedGc}%)${warn} · Score ${t.score}%`;
+        b.addEventListener('click', () => {
+          listEl.querySelectorAll('.orf-item').forEach(el => el.classList.remove('active'));
+          b.classList.add('active');
+          selectCrisprTarget(dna, t);
+        });
+        listEl.appendChild(b);
+      });
+    };
+    $('crispr-scan-btn')?.addEventListener('click', runCrisprScan);
+    $('crispr-nuclease')?.addEventListener('change', runCrisprScan);
+    renderCrisprMap($('crispr-map-svg'), '', null);
+    if ($('crispr-apply-btn')) {
+      $('crispr-apply-btn').addEventListener('click', () => {
+        if (!lastCrisprEdited) return;
+        pushUndoSnapshot($('wb-dna-input').value);
+        $('wb-dna-input').value = lastCrisprEdited;
+        
+        markMissionDone('crispr_edit');
+        document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+        refreshWorkbench();
+      });
+    }
+  };
+
+  // Genética Mendeliana (Monoíbrido, Diíbrido, ABO, Epistasia, Ligação cM)
+  const mountMendelLab = () => {
+    document.querySelectorAll('#mendel-mode-tabs [data-mendel-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.mendelTab;
+        document.querySelectorAll('#mendel-mode-tabs [data-mendel-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        ['mono', 'di', 'abo', 'epistasis', 'linkage'].forEach(t => {
+          const p = $(`mendel-sub-${t}`);
+          if (p) p.hidden = t !== tab;
+        });
+      });
+    });
+
+    const renderMendel = () => {
+      const p1 = $('mendel-p1')?.value || 'Aa';
+      const p2 = $('mendel-p2')?.value || 'Aa';
+      const dom = $('mendel-dom')?.value || 'complete';
+      const { g1, g2, cells, counts } = computePunnett(p1, p2);
+      const grid = $('mendel-punnett-grid');
+      if (!grid) return;
+      grid.textContent = '';
+      ['×', g2[0], g2[1], g1[0], cells[0], cells[1], g1[1], cells[2], cells[3]].forEach((txt, i) => {
+        const c = document.createElement('div');
+        const isHead = i < 3 || i === 3 || i === 6;
+        let cls = '';
+        if (!isHead) cls = txt === 'AA' ? ' is-dom' : (txt === 'Aa' ? (dom === 'complete' ? ' is-dom' : ' is-het') : ' is-rec');
+        c.className = `punnett-cell${isHead ? ' punnett-head' : cls}`;
+        c.textContent = txt;
+        grid.appendChild(c);
+      });
+      const genoStr = Object.entries(counts).map(([k, v]) => `${k}: ${(v / 4) * 100}%`).join(' | ');
+      const domCount = (counts.AA || 0) + (counts.Aa || 0);
+      const barItems = dom === 'complete'
+        ? [
+          ...(domCount ? [{ label: 'Dominante (A_)', count: domCount }] : []),
+          ...(counts.aa ? [{ label: 'Recessivo (aa)', count: counts.aa }] : [])
+        ]
+        : Object.entries(counts).map(([k, v]) => ({ label: `Fenótipo ${k}`, count: v }));
+      renderPhenotypeBars($('mendel-bars'), barItems);
+      const phenoStr = dom === 'complete'
+        ? `Fenótipos: ${(domCount / 4) * 100}% Dominante | ${((counts.aa || 0) / 4) * 100}% Recessivo`
+        : `Fenótipos (${dom}): ${genoStr}`;
+      $('mendel-summary').textContent = `Genótipos → ${genoStr} · ${phenoStr}`;
+    };
+    ['mendel-p1', 'mendel-p2', 'mendel-dom'].forEach(id => $(id)?.addEventListener('change', renderMendel));
+    renderMendel();
+
+    const renderDihybrid = () => {
+      const p1 = $('mendel-di-p1')?.value || 'AaBb';
+      const p2 = $('mendel-di-p2')?.value || 'AaBb';
+      const { g1, g2, cells, phenoCounts } = computeDihybrid(p1, p2);
+      const grid = $('mendel-di-grid');
+      if (!grid) return;
+      grid.textContent = '';
+      const hdr = ['×', ...g2];
+      hdr.forEach(h => {
+        const c = document.createElement('div');
+        c.className = 'punnett-cell punnett-head';
+        c.textContent = h;
+        grid.appendChild(c);
+      });
+      g1.forEach((gam, r) => {
+        const rh = document.createElement('div');
+        rh.className = 'punnett-cell punnett-head';
+        rh.textContent = gam;
+        grid.appendChild(rh);
+        for (let col = 0; col < 4; col++) {
+          const geno = cells[r * 4 + col];
+          const c = document.createElement('div');
+          const hasA = geno.includes('A');
+          const hasB = geno.includes('B');
+          c.className = `punnett-cell ${hasA && hasB ? 'is-dom' : (hasA || hasB ? 'is-het' : 'is-rec')}`;
+          c.textContent = geno;
+          grid.appendChild(c);
+        }
+      });
+      renderPhenotypeBars($('mendel-di-bars'), Object.entries(phenoCounts).map(([label, count]) => ({ label, count })));
+      $('mendel-di-summary').textContent = Object.entries(phenoCounts).map(([k, v]) => `${k}: ${v}/16 (${((v / 16) * 100).toFixed(1)}%)`).join(' | ');
+    };
+    ['mendel-di-p1', 'mendel-di-p2'].forEach(id => $(id)?.addEventListener('change', renderDihybrid));
+    renderDihybrid();
+
+    const renderAbo = () => {
+      const p1 = $('abo-p1')?.value || 'IAi';
+      const p2 = $('abo-p2')?.value || 'IBi';
+      const { g1, g2, cells, phenos } = computeAbo(p1, p2);
+      const grid = $('abo-grid');
+      if (!grid) return;
+      grid.textContent = '';
+      ['×', g2[0], g2[1], g1[0], cells[0], cells[1], g1[1], cells[2], cells[3]].forEach((item, i) => {
+        const c = document.createElement('div');
+        if (typeof item === 'string') {
+          c.className = 'punnett-cell punnett-head';
+          c.textContent = item;
+        } else {
+          const cls = item.ph === 'AB' ? 'is-het' : (item.ph === 'O' ? 'is-rec' : 'is-dom');
+          c.className = `punnett-cell ${cls}`;
+          c.textContent = item.geno;
+          const sm = document.createElement('small');
+          sm.textContent = `Tipo ${item.ph}`;
+          c.appendChild(sm);
+        }
+        grid.appendChild(c);
+      });
+      renderPhenotypeBars($('abo-bars'), Object.entries(phenos).map(([k, v]) => ({ label: `Tipo ${k}`, count: v })));
+      $('abo-summary').textContent = Object.entries(phenos).map(([k, v]) => `Tipo ${k}: ${(v / 4) * 100}%`).join(' | ');
+    };
+    ['abo-p1', 'abo-p2'].forEach(id => $(id)?.addEventListener('change', renderAbo));
+    renderAbo();
+
+    const renderEpistasis = () => {
+      const key = $('epistasis-select')?.value || 'recessive';
+      const res = computeEpistasis(key);
+      $('epistasis-desc').textContent = res.scenario.desc;
+      const grid = $('epistasis-grid');
+      if (!grid) return;
+      grid.textContent = '';
+      ['×', ...res.g2].forEach(h => {
+        const c = document.createElement('div');
+        c.className = 'punnett-cell punnett-head';
+        c.textContent = h;
+        grid.appendChild(c);
+      });
+      const phenoKeys = Object.keys(res.phenos);
+      res.g1.forEach((gam, r) => {
+        const rh = document.createElement('div');
+        rh.className = 'punnett-cell punnett-head';
+        rh.textContent = gam;
+        grid.appendChild(rh);
+        for (let col = 0; col < 4; col++) {
+          const cellObj = res.labeledCells[r * 4 + col];
+          const pIdx = phenoKeys.indexOf(cellObj.label);
+          const cls = pIdx === 0 ? 'is-dom' : (pIdx === 1 ? 'is-het' : 'is-rec');
+          const c = document.createElement('div');
+          c.className = `punnett-cell ${cls}`;
+          c.textContent = cellObj.geno;
+          const sm = document.createElement('small');
+          sm.textContent = cellObj.label;
+          c.appendChild(sm);
+          grid.appendChild(c);
+        }
+      });
+      renderPhenotypeBars($('epistasis-bars'), Object.entries(res.phenos).map(([label, count]) => ({ label, count })));
+      $('epistasis-summary').textContent = Object.entries(res.phenos).map(([k, v]) => `${k}: ${v}/16`).join(' | ');
+    };
+    $('epistasis-select')?.addEventListener('change', renderEpistasis);
+    renderEpistasis();
+
+    const renderLinkage = () => {
+      const r = Number($('link-r')?.value ?? 0.2);
+      const phase = $('link-phase')?.value || 'coupling';
+      const cross = $('link-cross')?.value || 'testcross';
+      const res = computeLinkage(r, phase, cross);
+      const isUnlinked = r >= 0.499;
+      if ($('link-r-val')) {
+        $('link-r-val').textContent = isUnlinked ? '50% recomb. (indep.)' : `${res.cm}% recomb. (${res.cm} u.m.)`;
+      }
+      renderCrossingOverSvg($('link-crossover-svg'), r, phase);
+      const grid = $('link-grid');
+      if (!grid) return;
+      grid.textContent = '';
+      if (cross === 'testcross') {
+        grid.className = 'punnett-grid-5';
+        ['Gameta', ...res.gametes.map(g => `${g.g} (${(g.freq * 100).toFixed(0)}%)`)].forEach((h) => {
+          const c = document.createElement('div');
+          c.className = 'punnett-cell punnett-head';
+          c.textContent = h;
+          grid.appendChild(c);
+        });
+        const rh = document.createElement('div');
+        rh.className = 'punnett-cell punnett-head';
+        rh.textContent = 'ab (100%)';
+        grid.appendChild(rh);
+        res.cells.forEach((cell) => {
+          const c = document.createElement('div');
+          c.className = `punnett-cell ${cell.type === 'Parental' ? 'is-dom' : 'is-het'}`;
+          c.textContent = `${cell.geno} · ${cell.pct}%`;
+          const sm = document.createElement('small');
+          sm.textContent = cell.type;
+          c.appendChild(sm);
+          grid.appendChild(c);
+        });
+      } else {
+        grid.className = 'punnett-grid-5';
+        ['×', ...res.gametes.map(g => g.g)].forEach((h) => {
+          const c = document.createElement('div');
+          c.className = 'punnett-cell punnett-head';
+          c.textContent = h;
+          grid.appendChild(c);
+        });
+        res.gametes.forEach((g1, row) => {
+          const rh = document.createElement('div');
+          rh.className = 'punnett-cell punnett-head';
+          rh.textContent = g1.g;
+          grid.appendChild(rh);
+          for (let col = 0; col < 4; col++) {
+            const cell = res.cells[row * 4 + col];
+            const c = document.createElement('div');
+            c.className = `punnett-cell ${cell.pk === 'A_B_' ? 'is-dom' : (cell.pk === 'aabb' ? 'is-rec' : 'is-het')}`;
+            c.textContent = cell.geno;
+            const sm = document.createElement('small');
+            sm.textContent = `${cell.pct}%`;
+            c.appendChild(sm);
+            grid.appendChild(c);
+          }
+        });
+      }
+      const barItems = Object.entries(res.phenoFreqs).map(([label, frac]) => ({ label, count: Math.round(frac * 1000) }));
+      renderPhenotypeBars($('link-bars'), barItems);
+      const indep = isUnlinked
+        ? 'Segregação independente (r = 0,50 · d → ∞ · 1:1:1:1 ou 9:3:3:1)'
+        : `Genes ligados a ${res.cm}% recomb. (${res.cm} u.m.)`;
+      const mapStr = Number.isFinite(res.haldaneCm)
+        ? ` · Haldane: ${res.haldaneCm} cM | Kosambi: ${res.kosambiCm} cM`
+        : ' · Haldane/Kosambi: ∞ (não ligados)';
+      $('link-summary').textContent = `${indep}${mapStr} · Recombinantes: ${(r * 100).toFixed(0)}% | Parentais: ${((1 - r) * 100).toFixed(0)}%`;
+    };
+    ['link-r', 'link-phase', 'link-cross'].forEach(id => {
+      $(id)?.addEventListener('input', renderLinkage);
+      $(id)?.addEventListener('change', renderLinkage);
+    });
+    renderLinkage();
+
+    const renderThreePoint = () => {
+      const res = computeThreePointCross({
+        nPar: numInput('tp-par', 760),
+        nSco1: numInput('tp-sco1', 110),
+        nSco2: numInput('tp-sco2', 120),
+        nDco: numInput('tp-dco', 10)
+      });
+      if ($('tp-out')) {
+        $('tp-out').textContent = `Total N=${res.total} | d(A–B)=${res.dAB} cM · d(B–C)=${res.dBC} cM | DCO esp.=${res.expDco} | Coincidência c=${res.coc} | Interferência I=${res.interference}`;
+      }
+    };
+    ['tp-par', 'tp-sco1', 'tp-sco2', 'tp-dco'].forEach(id => $(id)?.addEventListener('change', renderThreePoint));
+    renderThreePoint();
+  };
+
+  // Genética Populacional (Hardy-Weinberg por p ou q², barras Obs vs Esp, Deriva + Seleção + Melhoramento R=h²S)
+  const mountPopgenLab = () => {
+    const renderHw = () => {
+      const mode = $('hw-input-mode')?.value || 'p';
+      const isBasic = document.body.getAttribute('data-layer') === 'basic';
+      const obsAAInput = numInput('hw-aa-dom', 70);
+      const obsAaInput = numInput('hw-aa-het', 95);
+      const obsaa = numInput('hw-aa-rec', 35);
+      const totalSlider = Math.max(1, numInput('hw-n', 200));
+      const n = mode === 'q2'
+        ? (isBasic ? Math.max(obsaa + 1, totalSlider) : Math.max(1, obsAAInput + obsAaInput + obsaa))
+        : (mode === 'counts' ? Math.max(1, obsAAInput + obsAaInput + obsaa) : totalSlider);
+      const p = mode === 'q2' ? Math.max(0, 1 - Math.sqrt(Math.max(0, obsaa / n))) : numInput('hw-p', 0.6);
+      const obsAA = isBasic && mode === 'q2' ? Math.round(p * p * n) : obsAAInput;
+      const obsAa = isBasic && mode === 'q2' ? Math.max(0, n - obsAA - obsaa) : obsAaInput;
+      // Em modo 'p': respeita estritamente p(A) informado pelo usuário; em 'counts': estima p̂ via MLE; em 'q2': usa p = 1 - sqrt(aa/N).
+      const useSampleMle = mode === 'counts';
+      const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa, { useSampleMle });
+      if ($('hw-p') && (mode === 'q2' || mode === 'counts')) $('hw-p').value = Number(res.p).toFixed(3);
+      const box = $('hw-results');
+      if (!box) return;
+      box.textContent = '';
+      const chiLabel = mode === 'q2'
+        ? (isBasic ? 'Estimativa q = √(aa/N)' : `Teste χ² (gl=${res.df})`)
+        : `Teste χ² (gl=${res.df})`;
+      const chiVal = mode === 'q2' && isBasic
+        ? 'Dominância completa (requer AA/Aa observados p/ χ²)'
+        : `${res.chi2} (${res.inEquilibrium ? 'Em equilíbrio' : 'Desvio sig.'})`;
+      [
+        ['Alelo p / q (p̂ MLE)', `${res.p} / ${res.q} (${res.pHat})`],
+        ['p² / 2pq / q²', `${res.p2} / ${res.pq2} / ${res.q2}`],
+        ['Esperado (N)', `${res.expAA} / ${res.expAa} / ${res.expaa}`],
+        [chiLabel, chiVal]
+      ].forEach(([k, v]) => {
+        const tile = document.createElement('div');
+        tile.className = 'metric-tile';
+        const s = document.createElement('span');
+        s.textContent = k;
+        const st = document.createElement('strong');
+        st.className = 'mono';
+        st.textContent = v;
+        tile.append(s, st);
+        box.appendChild(tile);
+      });
+
+      const barsHost = $('hw-bar-chart');
+      if (barsHost) {
+        barsHost.textContent = '';
+        const legend = document.createElement('div');
+        legend.className = 'hw-legend';
+        legend.innerHTML = '<span class="hw-legend-item"><span class="hw-swatch is-obs" aria-hidden="true"></span> Observado</span><span class="hw-legend-item"><span class="hw-swatch is-exp" aria-hidden="true"></span> Esperado (HW)</span>';
+        barsHost.appendChild(legend);
+        const maxVal = Math.max(obsAA, obsAa, obsaa, res.expAA, res.expAa, res.expaa, 1);
+        [['AA', obsAA, res.expAA], ['Aa', obsAa, res.expAa], ['aa', obsaa, res.expaa]].forEach(([lbl, obs, exp]) => {
+          const row = document.createElement('div');
+          row.className = 'hw-bar-row mono';
+          const l = document.createElement('span');
+          l.textContent = lbl;
+          const bars = document.createElement('div');
+          bars.className = 'hw-bars';
+          const b1 = document.createElement('div');
+          b1.className = 'hw-bar-obs';
+          b1.style.width = `${(obs / maxVal) * 100}%`;
+          const b2 = document.createElement('div');
+          b2.className = 'hw-bar-exp';
+          b2.style.width = `${(exp / maxVal) * 100}%`;
+          bars.append(b1, b2);
+          const vals = document.createElement('span');
+          vals.textContent = `Obs ${obs} / Esp ${exp}`;
+          row.append(l, bars, vals);
+          barsHost.appendChild(row);
+        });
+        const axisX = document.createElement('div');
+        axisX.className = 'hw-axis-x mono';
+        axisX.innerHTML = `<span>0 ind.</span><span>${Math.round(maxVal / 2)} ind.</span><span>${Math.round(maxVal)} ind.</span>`;
+        barsHost.appendChild(axisX);
+      }
+    };
+    const renderDrift = () => {
+      const p0 = numInput('hw-p', 0.6);
+      const ne = Math.max(20, numInput('hw-ne', 200));
+      const fitness = {
+        wAA: numInput('hw-w-aa', 1),
+        wAa: numInput('hw-w-ab', 1.15),
+        waa: numInput('hw-w-bb', 0.6)
+      };
+      const migration = Math.max(0, numInput('hw-mig', 0));
+      const inbreedingF = Math.max(0, numInput('hw-inbreed', 0));
+      const bottleneck = Boolean($('hw-bottleneck')?.checked);
+      const opts = { migration, pMigrant: 0.5, inbreedingF, bottleneck };
+      const runs = simulateDriftAndSelection(p0, ne, 50, fitness, 5, opts);
+      const detSeries = computeDeterministicTrajectory(p0, 50, { fitness, ...opts });
+      renderDriftSvg($('hw-drift-chart'), runs, p0, { detSeries, bottleneck });
+    };
+    const renderBreeding = () => {
+      const res = computeBreedingResponse({
+        vA: numInput('breed-va', 40),
+        vD: numInput('breed-vd', 15),
+        vE: numInput('breed-ve', 45),
+        selectionDiff: numInput('breed-s', 12)
+      });
+      if ($('breed-h2-badge')) $('breed-h2-badge').textContent = `h² = ${res.h2.toFixed(2)} · H² = ${res.H2.toFixed(2)}`;
+      if ($('breed-out')) {
+        $('breed-out').textContent = `Vₚ = ${res.vP} | h² (restrita) = ${res.h2} | R = h²·S = ${res.R >= 0 ? '+' : ''}${res.R} un./geração → Média em 10 gerações: 100 → ${res.finalMean}`;
+      }
+    };
+    ['breed-va', 'breed-vd', 'breed-ve', 'breed-s'].forEach(id => $(id)?.addEventListener('change', renderBreeding));
+    renderBreeding();
+    $('hw-calc-btn')?.addEventListener('click', () => { renderHw(); renderDrift(); });
+    $('hw-drift-btn')?.addEventListener('click', renderDrift);
+    ['hw-ne', 'hw-mig', 'hw-inbreed', 'hw-bottleneck'].forEach(id => $(id)?.addEventListener('change', renderDrift));
+    $('hw-input-mode')?.addEventListener('change', renderHw);
+    renderHw();
+    renderDrift();
+  };
+
+  // Heredogramas SVG (5 padrões incl. Mitocondrial + Consanguinidade + Bayes + Sub-aba Construtor Editável NSGC)
+  const mountPedigreeLab = () => {
+    document.querySelectorAll('#pedigree-mode-tabs [data-ped-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.pedTab;
+        document.querySelectorAll('#pedigree-mode-tabs [data-ped-tab]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        if ($('pedigree-sub-models')) $('pedigree-sub-models').hidden = tab !== 'models';
+        if ($('pedigree-sub-nsgc')) $('pedigree-sub-nsgc').hidden = tab !== 'nsgc';
+      });
+    });
+    bindAccessibleTablist('#pedigree-mode-tabs', '[data-ped-tab]');
+    $('pedigree-png-btn')?.addEventListener('click', () => {
+      exportSvgAsPng($('pedigree-svg-host')?.querySelector('svg'), 'heredograma-proteinsynthesis.png');
+    });
+    const renderPedigree = () => {
+      const sel = $('pedigree-pattern-select');
+      const key = sel?.value || 'AR';
+      const blind = Boolean($('pedigree-blind-mode')?.checked);
+      const consang = Boolean($('pedigree-consang')?.checked);
+      const layer = document.body.getAttribute('data-layer') || 'intermediate';
+      const host = $('pedigree-svg-host');
+      if (!host) return;
+      if (sel) {
+        sel.disabled = blind;
+        sel.hidden = blind;
+      }
+      host.textContent = '';
+      host.appendChild(renderPedigreeSvg(key, {
+        showGenotypes: !blind && layer !== 'basic',
+        showCarriers: layer !== 'basic',
+        consang
+      }));
+      const pat = PEDIGREE_PATTERNS[key];
+      const normalSons = numInput('pedigree-bayes-sons', 0);
+      const qFreq = numInput('pedigree-bayes-q', 0.02);
+      if ($('pedigree-guess-box')) $('pedigree-guess-box').hidden = !blind;
+      if ($('pedigree-guess-fb')) $('pedigree-guess-fb').textContent = '';
+      if ($('pedigree-desc')) $('pedigree-desc').textContent = blind ? 'Modo diagnóstico ativo: analise os símbolos e escolha o padrão provável (seletor oculto).' : `${pat.name}: ${pat.desc}`;
+      if ($('pedigree-recurrence')) $('pedigree-recurrence').textContent = blind ? 'Faça seu diagnóstico abaixo para revelar a probabilidade condicional.' : `Risco & Probabilidade Condicional (Bayes): ${computeBayesianCarrierRisk(key, { consang, normalSons, qFreq })}`;
+    };
+    document.querySelectorAll('#pedigree-guess-box [data-guess]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const actual = $('pedigree-pattern-select')?.value || 'AR';
+        const ok = btn.dataset.guess === actual;
+        const fb = $('pedigree-guess-fb');
+        if (fb) {
+          fb.textContent = ok ? `✓ Correto (${PEDIGREE_PATTERNS[actual].name})!` : `✗ Tente analisar transmissão pai→filho, linhagem materna e portadores.`;
+          fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+        }
+        if (ok && $('pedigree-recurrence')) {
+          $('pedigree-recurrence').textContent = `Risco & Probabilidade Condicional (Bayes): ${computeBayesianCarrierRisk(actual, { consang: Boolean($('pedigree-consang')?.checked), normalSons: numInput('pedigree-bayes-sons', 0), qFreq: numInput('pedigree-bayes-q', 0.02) })}`;
+        }
+      });
+    });
+    $('pedigree-pattern-select')?.addEventListener('change', renderPedigree);
+    $('pedigree-consang')?.addEventListener('change', renderPedigree);
+    $('pedigree-bayes-sons')?.addEventListener('change', renderPedigree);
+    $('pedigree-bayes-q')?.addEventListener('change', renderPedigree);
+    $('pedigree-blind-mode')?.addEventListener('change', () => {
+      const sel = $('pedigree-pattern-select');
+      if ($('pedigree-blind-mode')?.checked && sel) {
+        const keys = Object.keys(PEDIGREE_PATTERNS);
+        const others = keys.filter(k => k !== sel.value);
+        sel.value = others[Math.floor(Math.random() * others.length)] || keys[0];
+      }
+      renderPedigree();
+    });
+    $('pedigree-export-btn')?.addEventListener('click', () => {
+      const svg = $('pedigree-svg-host')?.querySelector('svg');
+      if (!svg) return;
+      const { xml } = serializeStandaloneSvg(svg, { withBg: true });
+      downloadBlob(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }), 'heredograma-proteinsynthesis.svg');
+    });
+    renderPedigreeFn = renderPedigree;
+    renderPedigree();
+  };
+
+  // Cariótipo (Classificação de Denver com ideogramas SVG p/q, del(5p) + Meiose SVG)
+  const mountKaryotypeLab = () => {
+    const renderKaryo = () => {
+      const key = $('karyo-select')?.value || 'normal_m';
+      const cond = KARYOTYPE_CONDITIONS[key] || KARYOTYPE_CONDITIONS.normal_m;
+      if ($('karyo-iscn')) $('karyo-iscn').textContent = cond.iscn;
+      if ($('karyo-desc')) $('karyo-desc').textContent = cond.desc;
+      const grid = $('karyo-denver-grid');
+      if (!grid) return;
+      grid.textContent = '';
+      DENVER_GROUPS.forEach((grp) => {
+        grp.pairs.forEach((pair) => {
+          const isRobHost = Array.isArray(cond.robFusion) && cond.robFusion[0] === pair;
+          const isRobDonor = Array.isArray(cond.robFusion) && cond.robFusion[1] === pair;
+          // Em rob(14;21): par 14 exibe 1× chr14 + 1× der(14;21), par 21 exibe 1× chr21 livre -> 45 cromossomos reais!
+          const count = cond.extra === pair ? 3 : (isRobDonor ? 1 : 2);
+          const isDel = cond.delPair === pair;
+          const isTransloc = Array.isArray(cond.translocPairs) && cond.translocPairs.includes(pair);
+          const isAcro = grp.group === 'D' || grp.group === 'G';
+          const pairPRatio = pair === 2 ? 0.38 : (pair === 16 ? 0.45 : grp.pRatio);
+          const pairMorph = pair === 2 ? 'Submetacêntrico' : (pair === 16 ? 'Metacêntrico' : grp.morph);
+          const box = document.createElement('div');
+          box.className = 'karyo-pair';
+          const txNote = isTransloc ? ` · ${cond.translocLabel || 'Translocação estrutural'}` : '';
+          box.title = `${pairMorph} (Grupo ${grp.group} · p=${Math.round(pairPRatio * 100)}%)${txNote}`;
+          const chroms = document.createElement('div');
+          chroms.className = 'karyo-chroms';
+          for (let i = 0; i < count; i++) {
+            const isFusionChrom = isRobHost && i === 1;
+            const anomalous = count === 3 || (isDel && i === 1) || (isTransloc && !cond.robFusion && i === 1) || isFusionChrom || isRobDonor;
+            const translocMode = (key === 'philadelphia' && i === 1) ? (pair === 9 ? 'longer' : (pair === 22 ? 'shorter' : '')) : '';
+            chroms.appendChild(renderChromosomeSvg({
+              h: grp.h,
+              pRatio: pairPRatio,
+              pairNum: pair,
+              isAnomaly: anomalous,
+              isDeletedP: isDel && i === 1,
+              isTranslocated: isTransloc && !cond.robFusion && i === 1,
+              translocMode,
+              isAcrocentric: isAcro,
+              isRobFusion: isFusionChrom
+            }));
+          }
+          const lbl = document.createElement('span');
+          lbl.className = 'mono';
+          lbl.textContent = isRobHost ? `${pair} + der(14;21)` : (isRobDonor ? `${pair} (1 livre)` : `${pair} (${grp.group})`);
+          box.append(chroms, lbl);
+          grid.appendChild(box);
+        });
+      });
+      const sexBox = document.createElement('div');
+      sexBox.className = 'karyo-pair';
+      const sexChroms = document.createElement('div');
+      sexChroms.className = 'karyo-chroms';
+      cond.sex.forEach((s) => {
+        sexChroms.appendChild(renderChromosomeSvg({
+          h: s === 'X' ? 42 : 22,
+          pRatio: s === 'X' ? 0.36 : 0.22,
+          pairNum: s,
+          isSex: true,
+          isAnomaly: cond.sex.length !== 2
+        }));
+      });
+      const sexLbl = document.createElement('span');
+      sexLbl.className = 'mono';
+      sexLbl.textContent = cond.sex.join('');
+      sexBox.append(sexChroms, sexLbl);
+      grid.appendChild(sexBox);
+    };
+    const renderMeiosis = () => {
+      const phase = $('karyo-meiosis-phase')?.value || 'meiosis1';
+      const origin = $('karyo-meiosis-origin')?.value || 'maternal';
+      const sim = simulateNondisjunction(phase, origin);
+      renderMeiosisSvg($('karyo-meiosis-svg'), phase, origin, sim);
+      if ($('karyo-meiosis-out')) {
+        $('karyo-meiosis-out').textContent = `Gametas: ${sim.gametes.join(' | ')} → Fecundação (n): ${sim.zygotes}`;
+      }
+    };
+    $('karyo-select')?.addEventListener('change', renderKaryo);
+    $('karyo-meiosis-phase')?.addEventListener('change', renderMeiosis);
+    $('karyo-meiosis-origin')?.addEventListener('change', renderMeiosis);
+    renderKaryo();
+    renderMeiosis();
+  };
+
+  // Corrigir atribuição direta de lastObservedDna se houver dentro do bloco CRISPR
+  return {
+    mountCrisprLab,
+    mountMendelLab,
+    mountPopgenLab,
+    mountPedigreeLab,
+    mountKaryotypeLab,
+    getLastCrisprTarget: () => lastCrisprTarget,
+    renderPedigree: () => renderPedigreeFn?.()
+  };
+}
