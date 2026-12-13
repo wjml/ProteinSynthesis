@@ -121,7 +121,7 @@ export const DISEASE_CATALOG = [
     inheritance: 'Autossômica Recessiva',
     wildDna: 'TACTAGTAGAAACCACAA',
     mutDna: 'TACTAGTAGCCACAA',
-    summary: 'Deleção in-frame de 3 nucleotídeos remove a Fenilalanina (UUU) modelando a perda p.Phe508del no canal de cloreto CFTR.'
+    summary: 'Deleção in-frame de 3 nt (no gene humano real, deleção out-of-boundary c.1521_1523delCTT entre os códons 507–508 que preserva Ile507 e elimina Phe508 · p.Phe508del) no canal de cloreto CFTR.'
   },
   {
     id: 'hbb_crispr',

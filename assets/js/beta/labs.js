@@ -337,7 +337,7 @@ export function computeLinkage(rVal = 0.2, phase = 'coupling', cross = 'testcros
   const haldaneCm = r >= 0.495 ? Infinity : Number((-50 * Math.log(1 - 2 * rSafe)).toFixed(1));
   const kosambiCm = r >= 0.495 ? Infinity : Number((25 * Math.log((1 + 2 * rSafe) / (1 - 2 * rSafe))).toFixed(1));
 
-  return { r, cm, haldaneCm, kosambiCm, phase, cross, gametes, cells, phenoFreqs };
+  return { r, cm, recombPct: cm, haldaneCm, kosambiCm, phase, cross, gametes, cells, phenoFreqs };
 }
 
 /**

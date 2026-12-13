@@ -296,7 +296,7 @@ export function createBasicLabsController({
       const res = computeLinkage(r, phase, cross);
       const isUnlinked = r >= 0.499;
       if ($('link-r-val')) {
-        $('link-r-val').textContent = isUnlinked ? '50% recomb. (indep.)' : `${res.cm}% recomb. (${res.cm} u.m.)`;
+        $('link-r-val').textContent = isUnlinked ? '50% recomb. (indep.)' : `${res.recombPct}% recomb. (${res.recombPct} u.m. brutas)`;
       }
       renderCrossingOverSvg($('link-crossover-svg'), r, phase);
       const grid = $('link-grid');

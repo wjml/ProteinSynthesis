@@ -769,7 +769,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           `<rect x="256" y="164" width="60" height="18" rx="9" fill="var(--surface)" stroke="var(--supercoil)" stroke-width="1.3"/>`,
           `<text x="286" y="176" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">S–S A7–B7</text>`,
           `<rect x="540" y="164" width="68" height="18" rx="9" fill="var(--surface)" stroke="var(--supercoil)" stroke-width="1.3"/>`,
-          `<text x="574" y="176" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">S–S A20–B19</text>`
+          `<text x="574" y="176" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">S–S A20–B19</text>`,
+          `<text x="430" y="294" text-anchor="middle" font-size="7.4" font-family="var(--font-mono)" fill="var(--muted)">Nos grânulos das células β pancreáticas, 6 monômeros de insulina armazenam-se como hexâmero coordenado por 2 íons Zn²⁺ (dissocia em monômero ativo no sangue).</text>`
         );
       } else if (model.quaternaryKind === 'truncated') {
         const shown = res.slice(0, 8);

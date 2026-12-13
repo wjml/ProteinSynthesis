@@ -168,9 +168,15 @@ export function initSearchPalette({
   const renderSearch = (query = '') => {
     if (!searchResults) return;
     const q = query.trim().toLowerCase();
-    const list = buildSearchIndex()
-      .filter((it) => !q || it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.kind.toLowerCase().includes(q))
-      .slice(0, 12);
+    const allMatches = buildSearchIndex()
+      .filter((it) => !q || it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.kind.toLowerCase().includes(q));
+    const list = allMatches.slice(0, 12);
+    const countEl = $('search-count');
+    if (countEl) {
+      countEl.textContent = allMatches.length === 1
+        ? '1 resultado'
+        : `${list.length}${allMatches.length > list.length ? ` de ${allMatches.length}` : ''} resultados`;
+    }
     searchResults.textContent = '';
     activeIdx = list.length ? 0 : -1;
     if (!list.length) {

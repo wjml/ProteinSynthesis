@@ -640,6 +640,23 @@
          MODO 2: BANCADA & ESTÚDIO (Workbench + 3 Camadas + Snapshots)
          ═══════════════════════════════════════════════════════════════ -->
     <section class="beta-view active" id="view-workbench" data-active-lab="molecular">
+      <div class="wb-projector-nav" id="wb-projector-nav" role="region" aria-label="Navegação rápida no Modo Projetor">
+        <label class="mono u-fs-74" for="wb-projector-lab-select">Módulo:</label>
+        <select id="wb-projector-lab-select" class="beta-select" aria-label="Selecionar módulo no Modo Projetor">
+          <option value="molecular">Síntese &amp; ORFs</option>
+          <option value="dogma">Dogma Central</option>
+          <option value="mendel">Genética Mendeliana</option>
+          <option value="crispr">CRISPR-Cas9 / Cas12a</option>
+          <option value="popgen">Populações &amp; Melhoramento</option>
+          <option value="pedigree">Heredogramas &amp; Bayes</option>
+          <option value="karyotype">Cariótipo &amp; Citogenética</option>
+          <option value="research">Diagnóstico Molecular</option>
+          <option value="regulation">Regulação, Epigenética &amp; Reparo</option>
+          <option value="clinical">Genômica Clínica &amp; NGS</option>
+        </select>
+        <button type="button" class="beta-btn-mini" id="wb-projector-curtain-btn" title="Alternar Cortina de Gabarito (R)">Cortina (R)</button>
+        <button type="button" class="beta-btn-mini" id="wb-projector-exit-btn" title="Sair do Modo Projetor (P)">Sair Projetor (P)</button>
+      </div>
       <div class="workbench-grid">
         <!-- Painel Esquerdo: Estúdio, Referências & ORFs -->
         <aside class="wb-rail">
@@ -3071,6 +3088,10 @@
     <input type="text" id="search-input" class="wb-dna-input u-w-full u-minw-0 u-mb-10 u-tracking-0"
       placeholder="Digite: CRISPR, NMD, Epistasia, ΔF508, Populações, Cariótipo...">
     <div id="search-results" class="search-results-list"></div>
+    <div class="search-footer" id="search-footer">
+      <span id="search-count" class="mono">0 resultados</span>
+      <span class="search-kbd-hint mono">↑↓ navegar · Enter abrir · Esc fechar</span>
+    </div>
   </dialog>
 
   <!-- Modal Configurações Unificadas (Lazy Template) -->

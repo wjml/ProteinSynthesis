@@ -619,7 +619,7 @@ export const ACMG_CRITERIA = [
   { code: 'PP2', group: 'PP', label: 'Missense em gene com baixa taxa de variação benigna' },
   { code: 'PP3', group: 'PP', label: 'Múltiplas linhas computacionais (REVEL/AlphaMissense/SpliceAI) deletérias' },
   { code: 'PP4', group: 'PP', label: 'Fenótipo do paciente altamente específico para o gene' },
-  { code: 'BA1', group: 'BA', label: 'Frequência alélica > 5% em gnomAD (stand-alone benigna)' },
+  { code: 'BA1', group: 'BA', label: 'Frequência alélica > 5% em gnomAD (stand-alone benigna; exceções ClinGen p/ seleção balanceada como HBB rs334)' },
   { code: 'BS1', group: 'BS', label: 'Frequência alélica maior que o esperado para a prevalência da doença' },
   { code: 'BS2', group: 'BS', label: 'Observada em adulto saudável para doença de penetrância completa' },
   { code: 'BS3', group: 'BS', label: 'Estudo funcional bem estabelecido sem efeito deletério' },
@@ -693,7 +693,7 @@ export function classifyAcmg2015(selectedCodes = []) {
     tier = 'B';
     label = 'Benigna (Classe 1)';
     tone = 'success';
-    rule = `Critério BA1 (stand-alone > 5% populacional · ${bayesPoints} pts).${conflictNote}`;
+    rule = `Critério BA1 (stand-alone > 5% populacional · ${bayesPoints} pts · exceções ClinGen: alelos sob seleção balanceada como HBB rs334 em áreas endêmicas de malária).${conflictNote}`;
   } else if (isPathogenic) {
     tier = 'P';
     label = 'Patogênica (Classe 5)';

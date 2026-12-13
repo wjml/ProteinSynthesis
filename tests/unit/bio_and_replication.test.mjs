@@ -586,7 +586,7 @@ test('Rodada J1 (Expansão Científica): Operons, Reparo/PARPi, Epigenética, NM
 
   // 1. Operons lac e trp
   assert.equal(j1.simulateLacOperon({ glucose: false, lactose: true, genotype: 'wt' }).levelPct, 100);
-  assert.equal(j1.simulateLacOperon({ glucose: true, lactose: true, genotype: 'wt' }).levelPct, 12);
+  assert.equal(j1.simulateLacOperon({ glucose: true, lactose: true, genotype: 'wt' }).levelPct, 4);
   assert.equal(j1.simulateLacOperon({ glucose: false, lactose: true, genotype: 'lacIs' }).repressorBound, true);
   assert.equal(j1.simulateLacOperon({ glucose: false, lactose: false, genotype: 'oc' }).levelPct, 100);
   assert.equal(j1.simulateTrpOperon({ tryptophan: 'low' }).antiterminator, true);
@@ -612,9 +612,9 @@ test('Rodada J1 (Expansão Científica): Operons, Reparo/PARPi, Epigenética, NM
   const vcf = j1.parseAndEvaluateVcf(j1.VCF_PRESET_TEXT, { minDp: 20, minGq: 20, minVaf: 0.05 });
   assert.equal(vcf.total, 4);
   assert.equal(vcf.qcPassed, 3);
-  assert.equal(vcf.variants[0].callClass, 'Germinativa Heterozigota');
-  assert.equal(vcf.variants[1].callClass, 'Somática / Mosaicismo');
-  assert.equal(vcf.variants[2].callClass, 'Germinativa Homozigota');
+  assert.equal(vcf.variants[0].callClass, 'Compatível c/ Germinativa Het');
+  assert.equal(vcf.variants[1].callClass, 'Sugestiva de Somática ou Mosaicismo');
+  assert.equal(vcf.variants[2].callClass, 'Compatível c/ Germinativa Hom');
   assert.equal(vcf.variants[3].callClass, 'Artefato / Baixa Qualidade');
 
   // 5. Mutações dinâmicas & Antecipação

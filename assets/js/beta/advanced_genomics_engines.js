@@ -18,7 +18,7 @@ export const LAC_GENOTYPES = {
   'lacI-': { id: 'lacI-', label: 'lacI⁻ (Repressor Ausente)', desc: 'Perda de função de LacI; operador sempre livre (expressão constitutiva modulada por CAP).' },
   lacIs: { id: 'lacIs', label: 'lacIˢ (Super-Repressor)', desc: 'Mutação no sítio da alolactose: LacI permanece ligado ao operador mesmo com lactose.' },
   oc: { id: 'oc', label: 'Oᶜ (Operador Constitutivo)', desc: 'Operador mutado em cis; LacI não consegue ligar (transcrição constitutiva).' },
-  mero_oc_cis: { id: 'mero_oc_cis', label: "Merodiploide F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺", desc: 'Oᶜ atua apenas em cis (Z⁻ mutado permanece ligado a Oᶜ); o alelo Z⁺ sob O⁺ segue regulado por LacI⁺ (em trans) → Z⁺ permanece induzível!' },
+  mero_oc_cis: { id: 'mero_oc_cis', label: "Merodiploide F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺", desc: 'Oᶜ atua apenas em cis: mantém lacZ⁻Y⁺A⁺ transcrito constitutivamente (mesmo sem lactose), enquanto o alelo funcional Z⁺ sob O⁺ segue reprimido por LacI⁺ em trans até a indução!' },
   mero_is_trans: { id: 'mero_is_trans', label: "Merodiploide F': IˢO⁺Z⁺ / I⁺O⁺Z⁺", desc: 'lacIˢ difunde no citoplasma (efeito trans-dominante), bloqueando ambos os operadores O⁺ mesmo com alolactose.' }
 };
 
@@ -38,17 +38,20 @@ export function simulateLacOperon({ glucose = false, lactose = true, genotype = 
     levelPct = capActive ? 2 : 0;
     stateLabel = (geno === 'lacIs' || geno === 'mero_is_trans')
       ? 'Bloqueio Irreversível (lacIˢ trans-dominante)'
-      : 'Reprimido (LacI no Operador)';
+      : (geno === 'mero_oc_cis'
+        ? 'Z⁺ Reprimido em trans (Oᶜ transcreve apenas lacZ⁻Y⁺A⁺ em cis)'
+        : 'Reprimido (LacI no Operador)');
     tone = 'danger';
   } else if (capActive) {
     levelPct = 100;
     stateLabel = geno === 'mero_oc_cis'
-      ? 'Cis-Restrito: Z⁺ funcional induzido (Oᶜ só afeta Z⁻ em cis)'
+      ? 'Cis-Restrito: Z⁺ funcional induzido (Oᶜ só afeta lacZ⁻Y⁺A⁺ em cis)'
       : 'Transcrição Máxima (ON · cAMP-CAP ativo)';
     tone = 'success';
   } else {
-    levelPct = 12;
-    stateLabel = 'Transcrição Basal Baixa (Exclusão de Indutor + ↓cAMP-CAP)';
+    // Exclusão de indutor (EIIA^Glc bloqueia LacY) reduz transcrição real para ~3–5% (~12% apenas com IPTG ou LacY pré-induzida)
+    levelPct = 4;
+    stateLabel = 'Transcrição Basal Muito Baixa (~4% · Exclusão de Indutor + ↓cAMP-CAP)';
     tone = 'warn';
   }
 
@@ -62,7 +65,7 @@ export function simulateLacOperon({ glucose = false, lactose = true, genotype = 
     levelPct,
     stateLabel,
     tone,
-    mrnaPolycistronic: levelPct >= 50 ? 'lacZ · lacY · lacA abundantes' : (levelPct > 5 ? 'lacZ · lacY · lacA traços' : 'Transcrito ausente'),
+    mrnaPolycistronic: levelPct >= 50 ? 'lacZ · lacY · lacA abundantes' : (levelPct >= 3 ? 'lacZ · lacY · lacA traços (~4% · ~12% só c/ IPTG)' : 'Transcrito ausente'),
     summary: `Operon lac [${LAC_GENOTYPES[geno].label}]: Glicose=${glucose ? 'Alta (↓cAMP + EIIA^Glc inibe LacY)' : 'Baixa (↑cAMP-CAP)'} · Lactose=${lactose ? 'Presente (Alolactose)' : 'Ausente'} → ${stateLabel} (${levelPct}%).`
   };
 }
@@ -571,21 +574,28 @@ export function parseAndEvaluateVcf(vcfText = '', { minDp = 20, minGq = 20, minV
       const sbOk = sb <= 3.5 && fsVal <= 60;
       const passQc = passFilter && dp >= minDp && gq >= minGq && vafOk && sbOk;
 
-      let callClass = 'Somática / Mosaicismo';
+      const gt = String(rec.GT || '');
+      let callClass = 'Sugestiva de Somática ou Mosaicismo';
       let tone = 'accent';
       if (!passQc) {
         callClass = 'Artefato / Baixa Qualidade';
         tone = 'muted';
       } else if (vaf === null) {
-        const gt = String(rec.GT || '');
         callClass = (gt === '1/1' || gt === '1|1') ? 'Genótipo 1/1 (VAF N/D)' : 'Genótipo Heterozigoto (VAF N/D)';
         tone = 'warn';
       } else if (vaf >= 0.85) {
-        callClass = 'Germinativa Homozigota';
+        callClass = (gt === '0/1' || gt === '0|1' || gt === '1|0')
+          ? 'Discordância GT×VAF (VAF ≥85% c/ GT 0/1)'
+          : 'Compatível c/ Germinativa Hom';
         tone = 'danger';
       } else if (vaf >= 0.35) {
-        callClass = 'Germinativa Heterozigota';
+        callClass = (gt === '1/1' || gt === '1|1')
+          ? 'Discordância GT×VAF (VAF Het c/ GT 1/1)'
+          : 'Compatível c/ Germinativa Het';
         tone = 'warn';
+      } else if (gt === '1/1' || gt === '1|1') {
+        callClass = 'Sugestiva de Somática ou Mosaicismo (discordante de GT 1/1)';
+        tone = 'accent';
       }
 
       variants.push({
@@ -645,7 +655,7 @@ export const REPEAT_DISORDERS = {
     disease: 'Síndrome do X Frágil',
     motif: 'CGG',
     aaNote: "5'-UTR (Metilação CpG quando >200)",
-    inheritance: 'Ligada ao X Dominante (XD)',
+    inheritance: 'Ligada ao X (penetrância incompleta em mulheres · lionização)',
     biasSex: 'maternal',
     thresholds: { normalMax: 44, intermediateMax: 54, reducedMax: 200, fullMin: 201 },
     scaleMax: 250

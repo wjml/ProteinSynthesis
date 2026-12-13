@@ -522,6 +522,8 @@ async function init() {
       const mountedP = ensureLabMounted(target);
       inspector.syncContext(target);
       inspector.applyForLab(target);
+      const projSel = $('wb-projector-lab-select');
+      if (projSel && projSel.value !== target) projSel.value = target;
       if (target === 'crispr' && $('wb-dna-input')?.value.trim() && !$('crispr-targets-list')?.children.length) {
         $('crispr-scan-btn')?.click();
       }
@@ -561,6 +563,9 @@ async function init() {
   views.bindJumpAtlasLinks(document);
 
   $('wb-tour-load-hbs-btn')?.addEventListener('click', () => document.querySelector('#wb-ref-list .ref-item')?.click());
+  $('wb-projector-lab-select')?.addEventListener('change', (e) => router.switchLab(e.target.value));
+  $('wb-projector-curtain-btn')?.addEventListener('click', () => display.applyAnswerCurtain(!document.body.classList.contains('projector-curtain')));
+  $('wb-projector-exit-btn')?.addEventListener('click', () => display.applyProjectorMode(false));
   $('wb-case-return-btn')?.addEventListener('click', async () => {
     const banner = $('wb-case-return-banner');
     if (banner) banner.hidden = true;

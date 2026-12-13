@@ -94,6 +94,7 @@
 
   /* Tokens semânticos (eliminam hex soltos e overrides dark-theme fora de tokens.css) */
   --ink-on-dark: #ffffff;
+  --diff-same-ink: #6b7280;
   --code-panel-bg: #0d1117;
   --banner-muted: var(--muted);
   --base-a-ink: #1d4ed8;
@@ -175,6 +176,7 @@ body.dark-theme {
   --shadow-dropdown: 0 14px 32px rgba(0, 0, 0, 0.45);
   --surface-elevated: #1c222b;
   --banner-muted: #b1bac4;
+  --diff-same-ink: #9ca3af;
   --base-a-ink: #60a5fa;
   --base-t-ink: #fbbf24;
   --base-c-ink: #4ade80;

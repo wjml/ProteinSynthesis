@@ -258,9 +258,9 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
     const isPolar = isOogenesis && idx > 0;
     svg.appendChild(elSvg('rect', {
       x: 314, y: cy - 13, width: 174, height: 26, rx: 13,
-      fill: isMinus ? 'var(--danger-soft)' : 'var(--surface)', stroke, 'stroke-width': isPolar ? 1.4 : 1.8,
+      fill: isMinus ? 'var(--danger-soft)' : 'var(--surface)', stroke, 'stroke-width': isMinus ? 2.1 : (isPolar ? 1.4 : 1.8),
       'stroke-dasharray': isMinus ? '4 2' : (isPolar ? '3 2' : ''),
-      opacity: isPolar ? 0.88 : 1
+      opacity: isMinus ? 1 : (isPolar ? 0.9 : 1)
     }));
     if (isPlus) {
       svg.appendChild(elSvg('rect', { x: 322, y: cy - 6, width: 3.5, height: 12, rx: 1.5, fill: stroke }));

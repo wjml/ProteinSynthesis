@@ -135,6 +135,10 @@ body[data-layer] .wb-modules-card .lab-more-list {
 }
 
 @media (max-width: 900px) {
+#wb-scroll-protein {
+  -webkit-mask-image: linear-gradient(90deg, black 0, black calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(90deg, black 0, black calc(100% - 22px), transparent 100%);
+}
 .ribo-scene-svg,
   #ribosome-dialog .ribo-scene-svg {
     max-height: clamp(260px, 38vh, 360px);
