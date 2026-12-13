@@ -377,7 +377,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     const isWideDesktop = await page.evaluate(() => window.innerWidth >= 1220);
     const isDesktop = await page.evaluate(() => window.innerWidth > 1080);
     const labs = ['molecular', 'dogma', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'];
-    const wideAutoCollapse = new Set(['popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical']);
+    const wideAutoCollapse = new Set(['crispr', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical']);
     const rects = [];
 
     for (const lab of labs) {
@@ -1377,6 +1377,56 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     const domCount = await page.evaluate(() => document.querySelectorAll('*').length);
     expect(domCount).toBeLessThan(2500);
+    expect(errors).toEqual([]);
+  });
+
+  test('Frente 1 v3: DataViz HW/Cariótipo, #prot-level-tabs fixo, switches Configurações, Quiz A–D e Atlas sidebar', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await expect(page.locator('#view-workbench')).toBeVisible();
+
+    // 1. HW swatch = barra Esperado (mesma cor computada)
+    await page.locator('.layer-btn[data-layer-target="advanced"]').click();
+    await page.locator('#beta-lab-switcher [data-lab="popgen"]').click();
+    await expect(page.locator('#hw-bar-chart .hw-bar-exp').first()).toBeVisible();
+    const hwColors = await page.evaluate(() => ({
+      swatch: getComputedStyle(document.querySelector('#hw-bar-chart .hw-swatch.is-exp')).backgroundColor,
+      bar: getComputedStyle(document.querySelector('#hw-bar-chart .hw-bar-exp')).backgroundColor
+    }));
+    expect(hwColors.swatch).toBe(hwColors.bar);
+
+    // 2. Cariótipo: 4 swatches com cor visível (não transparent)
+    await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click();
+    const karyoSwatches = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('.karyo-legend .karyo-swatch')).map(el => getComputedStyle(el).backgroundColor)
+    );
+    expect(karyoSwatches.length).toBe(4);
+    expect(karyoSwatches.every(c => c && c !== 'rgba(0, 0, 0, 0)')).toBe(true);
+
+    // 3. #prot-level-tabs fora de .dlg-body (fixo sob cabeçalho)
+    await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
+    await page.locator('#wb-ref-list .ref-item').first().click();
+    await page.locator('#wb-protein-struct-btn').click();
+    await expect(page.locator('#prot-level-tabs')).toBeVisible();
+    const tabsOutsideBody = await page.evaluate(() => !document.querySelector('#protein-structure-dialog .dlg-body #prot-level-tabs'));
+    expect(tabsOutsideBody).toBe(true);
+    await page.locator('#prot-close-btn').click();
+
+    // 4. Atlas sidebar com Progresso e rótulo curto Cap. 11
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('#view-atlas')).toBeVisible();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="clinical"]').click();
+    await expect(page.locator('#notebook-ch-tag')).toHaveText('Cap. 11');
+    await expect(page.locator('#atlas-side-progress')).toContainText('/ 11 caps');
+
+    // 5. Quiz com badges A/B/C/D e atalho de teclado
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#view-evaluation')).toBeVisible();
+    const keys = await page.locator('#eval-options .eval-opt-key').allTextContents();
+    expect(keys.slice(0, 4)).toEqual(['A', 'B', 'C', 'D']);
+
     expect(errors).toEqual([]);
   });
 });

@@ -34,7 +34,7 @@ const LAB_CONTEXT_GUIDES = {
   clinical: { title: 'Genômica Clínica & NGS', body: 'Inspecione variantes VCF 4.2, dosagem farmacogenética CPIC e doenças por expansão dinâmica de trincas.' }
 };
 
-const WIDE_INSPECTOR_LABS = new Set(['research', 'clinical', 'karyotype', 'popgen', 'pedigree', 'regulation']);
+const WIDE_INSPECTOR_LABS = new Set(['crispr', 'research', 'clinical', 'karyotype', 'popgen', 'pedigree', 'regulation']);
 const RESEARCH_STUDIO_LABS = new Set(['research', 'pedigree', 'crispr', 'mendel', 'popgen', 'karyotype']);
 
 function createInspectorManager() {

@@ -152,8 +152,8 @@
 
 .workbench-grid {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) 290px;
-  gap: 16px;
+  grid-template-columns: clamp(204px, 16vw, 240px) minmax(0, 1fr) clamp(240px, 19vw, 290px);
+  gap: clamp(12px, 1.1vw, 16px);
   align-items: start;
 }
 
@@ -164,7 +164,7 @@
 }
 
 .workbench-grid.is-inspector-collapsed {
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: clamp(204px, 16vw, 240px) minmax(0, 1fr);
 }
 
 .workbench-grid.is-inspector-collapsed .wb-inspector {

@@ -543,11 +543,19 @@ export function initEvaluationStudio({
     if (!optsHost) return;
     optsHost.textContent = '';
     if ($('eval-feedback')) $('eval-feedback').hidden = true;
+    const OPT_LETTERS = ['A', 'B', 'C', 'D', 'E'];
     item.opts.forEach((opt, i) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'eval-opt-btn';
-      btn.textContent = opt;
+      btn.dataset.optIndex = String(i);
+      const keyBadge = document.createElement('span');
+      keyBadge.className = 'eval-opt-key mono';
+      keyBadge.setAttribute('aria-hidden', 'true');
+      keyBadge.textContent = OPT_LETTERS[i] || String(i + 1);
+      const txtSpan = document.createElement('span');
+      txtSpan.textContent = opt;
+      btn.append(keyBadge, txtSpan);
       btn.addEventListener('click', () => {
         if (optsHost.dataset.answered === '1' || (mode === 'survival' && quizLives <= 0)) return;
         optsHost.dataset.answered = '1';
@@ -735,6 +743,24 @@ export function initEvaluationStudio({
     $('beta-quiz-diff').value = 'em';
     rebuildStaticDeck();
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
+    if (document.querySelector('dialog[open]')) return;
+    const evalView = $('view-evaluation');
+    const coreTab = $('eval-tab-core');
+    if (!evalView?.classList.contains('active') || !coreTab || coreTab.hidden) return;
+    const k = String(e.key || '').toLowerCase();
+    const map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+    if (k in map) {
+      const btn = $('eval-options')?.querySelectorAll('.eval-opt-btn')[map[k]];
+      if (btn && $('eval-options')?.dataset.answered !== '1') {
+        e.preventDefault();
+        btn.click();
+      }
+    }
+  });
 
   renderQuiz();
 

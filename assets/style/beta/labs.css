@@ -587,25 +587,39 @@
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--surface-alt);
-  color: var(--fg);
-  border: 1px solid var(--border);
+  font-weight: 600;
+  padding: 0 2px;
+  color: var(--muted);
+  opacity: 0.78;
   flex: 0 0 auto;
 }
 
 .lab-switcher .ref-item[data-lab-level="Básico"]::after {
-  border-color: color-mix(in srgb, var(--success) 52%, var(--border));
+  color: var(--success);
 }
 
 .lab-switcher .ref-item[data-lab-level="Interm."]::after {
-  border-color: color-mix(in srgb, var(--accent) 52%, var(--border));
+  color: var(--accent);
 }
 
 .lab-switcher .ref-item[data-lab-level="Avanç."]::after {
-  border-color: color-mix(in srgb, var(--base-t) 55%, var(--border));
+  color: var(--base-t);
+}
+
+.lab-group-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 6px 4px 2px;
+  margin-top: 2px;
+  border-top: 1px dashed var(--border);
+}
+
+body[data-layer="basic"] .lab-group-label {
+  display: none;
 }
 
 body:not([data-layer="basic"]) .lab-more-summary {
@@ -695,8 +709,8 @@ body[data-layer="basic"] .lab-more-list {
 }
 
 .hw-swatch.is-exp {
-  background: var(--base-a);
-  opacity: 0.78;
+  background: var(--base-t);
+  opacity: 0.8;
 }
 
 .hw-axis-x {
@@ -761,22 +775,37 @@ body[data-layer="basic"] .lab-more-list {
   border: 1px solid var(--border);
 }
 
+.karyo-swatch.is-auto,
 .karyo-swatch.is-normal {
-  background: var(--surface-alt);
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
   border-color: var(--accent);
 }
 
+.karyo-swatch.is-anom,
 .karyo-swatch.is-trisomy {
-  background: color-mix(in srgb, var(--danger) 28%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 30%, var(--surface));
   border-color: var(--danger);
 }
 
+.karyo-swatch.is-trans,
 .karyo-swatch.is-mono {
   background: color-mix(in srgb, var(--base-t) 32%, var(--surface));
   border-color: var(--base-t);
 }
 
 .karyo-swatch.is-sex {
-  background: color-mix(in srgb, var(--base-a) 24%, var(--surface));
+  background: color-mix(in srgb, var(--base-a) 28%, var(--surface));
   border-color: var(--base-a);
+}
+
+.crispr-donor-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.crispr-donor-row > input:only-child,
+body:not([data-layer="advanced"]) .crispr-donor-row > #crispr-donor-input {
+  grid-column: 1 / -1;
 }

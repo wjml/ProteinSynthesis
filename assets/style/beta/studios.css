@@ -437,6 +437,42 @@
   gap: 10px;
 }
 
+.repl-legend-details {
+  margin-bottom: 8px;
+}
+
+.repl-legend-summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.repl-legend-summary::-webkit-details-marker {
+  display: none;
+}
+
+.repl-legend-summary::after {
+  content: "▸";
+  font-size: var(--text-xs);
+  transition: transform 0.16s ease;
+}
+
+.repl-legend-details[open] .repl-legend-summary::after {
+  transform: rotate(90deg);
+}
+
+.repl-legend-details .repl-legend {
+  margin-top: 6px;
+  margin-bottom: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
 .repl-legend {
   display: flex;
   flex-wrap: wrap;
@@ -1007,6 +1043,13 @@
   margin-bottom: 10px;
 }
 
+#protein-structure-dialog .prot-struct-tabs {
+  flex: 0 0 auto;
+  padding: 4px 0 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
 .dogma-phase-pills .beta-btn-mini.active,
 .prot-struct-tabs .beta-btn-mini.active {
   background: var(--accent);
@@ -1176,7 +1219,43 @@
   outline-offset: 2px;
 }
 
-body[data-layer="basic"] .repl-legend {
+body[data-layer="basic"] .repl-legend-details {
+  margin-bottom: 8px;
+}
+
+.repl-legend-summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.repl-legend-summary::-webkit-details-marker {
+  display: none;
+}
+
+.repl-legend-summary::after {
+  content: "▸";
+  font-size: var(--text-xs);
+  transition: transform 0.16s ease;
+}
+
+.repl-legend-details[open] .repl-legend-summary::after {
+  transform: rotate(90deg);
+}
+
+.repl-legend-details .repl-legend {
+  margin-top: 6px;
+  margin-bottom: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.repl-legend {
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: thin;

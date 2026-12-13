@@ -193,6 +193,8 @@ export function initAtlasStudio({
     const isLast = idx === total - 1;
     const meta = ATLAS_CHAPTER_META[ch] || ATLAS_CHAPTER_META.dna;
     if ($('atlas-progress-label')) $('atlas-progress-label').textContent = `Capítulo ${idx + 1} de ${total} · ${visitedSet.size}/${total} lidos`;
+    if ($('atlas-side-progress')) $('atlas-side-progress').textContent = `${visitedSet.size} / ${total} caps`;
+    if ($('atlas-side-prog-fill')) $('atlas-side-prog-fill').style.width = `${Math.round((visitedSet.size / total) * 100)}%`;
     if ($('atlas-prev-btn')) $('atlas-prev-btn').disabled = idx === 0;
     const nextBtn = $('atlas-next-btn');
     if (nextBtn) {
@@ -203,7 +205,7 @@ export function initAtlasStudio({
         : 'Próximo Capítulo <i class="fas fa-arrow-right" aria-hidden="true"></i>';
       hydrateIcons(nextBtn);
     }
-    if ($('notebook-ch-tag')) $('notebook-ch-tag').textContent = meta.tag;
+    if ($('notebook-ch-tag')) $('notebook-ch-tag').textContent = `Cap. ${idx + 1}`;
     if ($('notebook-prompt-hint')) $('notebook-prompt-hint').textContent = meta.hint;
 
     renderChapterGlossary(ch);
@@ -652,6 +654,15 @@ export function initAtlasStudio({
     codonGrid.addEventListener('mouseleave', () => wheelCtrl?.selectCodon(lockedCodon));
     wheelCtrl?.selectCodon('AUG');
   }
+
+  $('atlas-side-srs-btn')?.addEventListener('click', () => {
+    const fc = document.querySelector('#atlas-flashcards-card, .atlas-flashcard-stage, #atlas-srs-card');
+    if (fc) {
+      fc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      fc.querySelector('button')?.focus?.({ preventScroll: true });
+    }
+  });
+  $('atlas-side-wb-btn')?.addEventListener('click', () => setMode?.('workbench'));
 
   // Após todos os listeners dos 11 capítulos estarem vinculados, guarda os 10 inativos na prateleira (<2500 nós DOM)
   atlasChaptersReady = true;

@@ -631,6 +631,23 @@
             </details>
             <ul id="notebook-list" class="notebook-list"></ul>
           </div>
+          <div class="beta-card atlas-side-progress-card" id="atlas-side-progress-card">
+            <div class="wb-section-head u-mb-0">
+              <span class="card-kicker u-m-0">Progresso do Atlas</span>
+              <span class="badge mono" id="atlas-side-progress">1 / 11 caps</span>
+            </div>
+            <div class="atlas-side-prog-track" aria-hidden="true">
+              <div class="atlas-side-prog-fill" id="atlas-side-prog-fill"></div>
+            </div>
+            <div class="atlas-side-shortcuts">
+              <button type="button" class="beta-btn-secondary full-width" id="atlas-side-srs-btn">
+                <i class="fas fa-layer-group" aria-hidden="true"></i> Revisar Flashcards SRS
+              </button>
+              <button type="button" class="beta-btn-mini full-width" id="atlas-side-wb-btn">
+                Abrir Bancada Molecular →
+              </button>
+            </div>
+          </div>
         </aside>
       </div>
       </template>
@@ -671,10 +688,12 @@
               <details class="lab-advanced-details" id="wb-labs-more" open>
                 <summary class="lab-more-summary mono">Explorar módulos Interm. &amp; Avanç. (+7)</summary>
                 <div class="lab-more-list" role="tablist" aria-label="Módulos intermediários e avançados">
+                  <div class="lab-group-label" aria-hidden="true">Genética &amp; Citogenética</div>
                   <button type="button" class="ref-item" data-lab="crispr" data-lab-level="Interm."><i class="fas fa-cut" aria-hidden="true"></i> CRISPR-Cas9 / Cas12a</button>
                   <button type="button" class="ref-item" data-lab="popgen" data-lab-level="Interm."><i class="fas fa-chart-line" aria-hidden="true"></i> Populações &amp; Melhoramento</button>
                   <button type="button" class="ref-item" data-lab="pedigree" data-lab-level="Interm."><i class="fas fa-sitemap" aria-hidden="true"></i> Heredogramas &amp; Bayes</button>
                   <button type="button" class="ref-item" data-lab="karyotype" data-lab-level="Interm."><i class="fas fa-th-large" aria-hidden="true"></i> Cariótipo &amp; Citogenética</button>
+                  <div class="lab-group-label" aria-hidden="true">Clínica &amp; Pesquisa</div>
                   <button type="button" class="ref-item" data-lab="research" data-lab-level="Avanç."><i class="fas fa-flask" aria-hidden="true"></i> Diagnóstico Molecular</button>
                   <button type="button" class="ref-item" data-lab="regulation" data-lab-level="Avanç."><i class="fas fa-layer-group" aria-hidden="true"></i> Regulação, Epigenética &amp; Reparo</button>
                   <button type="button" class="ref-item" data-lab="clinical" data-lab-level="Avanç."><i class="fas fa-microscope" aria-hidden="true"></i> Genômica Clínica &amp; NGS</button>
@@ -2228,41 +2247,43 @@
               <span class="badge mono" id="quiz-best-badge">Recorde: 0</span>
             </div>
           </div>
-          <div class="mendel-controls">
+          <div class="quiz-controls-stack">
             <div class="repl-mode-switch" role="group" aria-label="Perfil rápido do Quiz">
               <button type="button" class="beta-btn-mini" id="quiz-preset-em">Ensino Médio / ENEM</button>
               <button type="button" class="beta-btn-mini" id="quiz-preset-grad">Graduação</button>
               <button type="button" class="beta-btn-mini" id="quiz-preset-pos">Pós / Avançado</button>
             </div>
-            <label>Modo:
-              <select id="beta-quiz-mode">
-                <option value="practice">Prática (Livre)</option>
-                <option value="survival">Sobrevivência (3 Vidas)</option>
-              </select>
-            </label>
-            <label>Eixo Temático:
-              <select id="beta-quiz-cat">
-                <option value="all">Todas as Categorias</option>
-                <option value="enem">Questões Estilo ENEM</option>
-                <option value="molecular">Genética Molecular</option>
-                <option value="crispr">CRISPR &amp; Biotecnologia</option>
-                <option value="mendel">Genética Mendeliana</option>
-                <option value="pedigree">Heredogramas</option>
-                <option value="popgen">Genética Populacional</option>
-                <option value="karyotype">Cariótipo</option>
-                <option value="regulation">Regulação, Reparo &amp; NMD</option>
-                <option value="clinical">Genômica Clínica, PGx &amp; VCF</option>
-              </select>
-            </label>
-            <label>Dificuldade:
-              <select id="beta-quiz-diff">
-                <option value="all">Todas</option>
-                <option value="em">Fácil + Média (ENEM)</option>
-                <option value="facil">Fácil</option>
-                <option value="medio">Média</option>
-                <option value="dificil">Difícil</option>
-              </select>
-            </label>
+            <div class="quiz-filters-row">
+              <label>Modo
+                <select id="beta-quiz-mode">
+                  <option value="practice">Prática (Livre)</option>
+                  <option value="survival">Sobrevivência (3 Vidas)</option>
+                </select>
+              </label>
+              <label>Eixo Temático
+                <select id="beta-quiz-cat">
+                  <option value="all">Todas as Categorias</option>
+                  <option value="enem">Questões Estilo ENEM</option>
+                  <option value="molecular">Genética Molecular</option>
+                  <option value="crispr">CRISPR &amp; Biotecnologia</option>
+                  <option value="mendel">Genética Mendeliana</option>
+                  <option value="pedigree">Heredogramas</option>
+                  <option value="popgen">Genética Populacional</option>
+                  <option value="karyotype">Cariótipo</option>
+                  <option value="regulation">Regulação, Reparo &amp; NMD</option>
+                  <option value="clinical">Genômica Clínica, PGx &amp; VCF</option>
+                </select>
+              </label>
+              <label>Dificuldade
+                <select id="beta-quiz-diff">
+                  <option value="all">Todas</option>
+                  <option value="em">Fácil + Média (ENEM)</option>
+                  <option value="facil">Fácil</option>
+                  <option value="medio">Média</option>
+                  <option value="dificil">Difícil</option>
+                </select>
+              </label>
+            </div>
           </div>
           <div class="wb-compare-group u-mb-8">
             <span class="orf-frame-badge mono" id="quiz-meta-badge">Banco dinâmico + geradores ao vivo</span>
@@ -2846,19 +2867,22 @@
 
     <div id="repl-stage" class="repl-stage">
       <div class="dlg-body">
-      <div class="repl-legend mono" aria-label="Legenda visual das enzimas e fitas">
-        <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (DNA)</button>
-        <button type="button" class="repl-leg-pill is-helicase" data-focus="hel"><svg class="leg-ico" viewBox="0 0 22 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 19,7 14,13 6,13" fill="var(--enz-hel-soft)" stroke="var(--enz-hel)" stroke-width="1.6"/></svg> <span id="repl-leg-hel">DnaB + DnaG Primase</span></button>
-        <button type="button" class="repl-leg-pill is-topo" data-focus="topo" data-visible-layers="intermediate advanced"><svg class="leg-ico" viewBox="0 0 20 14" aria-hidden="true"><ellipse cx="10" cy="7" rx="5" ry="6" fill="var(--enz-topo-soft)" stroke="var(--enz-topo)" stroke-width="2"/></svg> <span id="repl-leg-topo">DNA Girase (Alívio −)</span></button>
-        <button type="button" class="repl-leg-pill is-supercoil" data-focus="coil" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> Torção (+)</button>
-        <button type="button" class="repl-leg-pill is-ssb" data-focus="ssb" data-visible-layers="intermediate advanced"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> <span id="repl-leg-ssb">SSB (molde ssDNA)</span></button>
-        <button type="button" class="repl-leg-pill is-primer" data-focus="primer" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> Primer 5' RNA</button>
-        <button type="button" class="repl-leg-pill is-lead" data-focus="lead"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lead">Fita Líder (Pol III ▶)</span></button>
-        <button type="button" class="repl-leg-pill is-lag" data-focus="lag"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lag">Okazaki (◀ Pol III)</span></button>
-        <button type="button" class="repl-leg-pill is-lig" data-focus="lig" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lig">Pol I + Ligase (L)</span></button>
-        <button type="button" class="repl-leg-pill is-dntp" data-focus="lead" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> dNTP → PPi</button>
-        <span class="repl-leg-pill is-mut" id="repl-leg-mut-pill" hidden>★ Variante (WT ≠ Mut)</span>
-      </div>
+      <details class="repl-legend-details" id="repl-legend-details">
+        <summary class="beta-btn-mini mono repl-legend-summary">Legenda visual (enzimas e fitas)</summary>
+        <div class="repl-legend mono" aria-label="Legenda visual das enzimas e fitas">
+          <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (DNA)</button>
+          <button type="button" class="repl-leg-pill is-helicase" data-focus="hel"><svg class="leg-ico" viewBox="0 0 22 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 19,7 14,13 6,13" fill="var(--enz-hel-soft)" stroke="var(--enz-hel)" stroke-width="1.6"/></svg> <span id="repl-leg-hel">DnaB + DnaG Primase</span></button>
+          <button type="button" class="repl-leg-pill is-topo" data-focus="topo" data-visible-layers="intermediate advanced"><svg class="leg-ico" viewBox="0 0 20 14" aria-hidden="true"><ellipse cx="10" cy="7" rx="5" ry="6" fill="var(--enz-topo-soft)" stroke="var(--enz-topo)" stroke-width="2"/></svg> <span id="repl-leg-topo">DNA Girase (Alívio −)</span></button>
+          <button type="button" class="repl-leg-pill is-supercoil" data-focus="coil" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> Torção (+)</button>
+          <button type="button" class="repl-leg-pill is-ssb" data-focus="ssb" data-visible-layers="intermediate advanced"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> <span id="repl-leg-ssb">SSB (molde ssDNA)</span></button>
+          <button type="button" class="repl-leg-pill is-primer" data-focus="primer" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> Primer 5' RNA</button>
+          <button type="button" class="repl-leg-pill is-lead" data-focus="lead"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lead">Fita Líder (Pol III ▶)</span></button>
+          <button type="button" class="repl-leg-pill is-lag" data-focus="lag"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lag">Okazaki (◀ Pol III)</span></button>
+          <button type="button" class="repl-leg-pill is-lig" data-focus="lig" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lig">Pol I + Ligase (L)</span></button>
+          <button type="button" class="repl-leg-pill is-dntp" data-focus="lead" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> dNTP → PPi</button>
+          <span class="repl-leg-pill is-mut" id="repl-leg-mut-pill" hidden>★ Variante (WT ≠ Mut)</span>
+        </div>
+      </details>
 
       <div class="repl-hud mono" id="repl-hud">
         <span class="orf-frame-badge" id="repl-hud-pos">Forquilha: 0 / 0 pb</span>
@@ -2999,13 +3023,14 @@
         </div>
       </div>
 
-      <div class="dlg-body">
       <div class="prot-struct-tabs" id="prot-level-tabs" role="tablist" aria-label="Níveis estruturais das proteínas">
         <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-prot-level="1">1ª Primária (Sequência N→C)</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-prot-level="2">2ª Secundária (α-Hélice &amp; Folha-β)</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-prot-level="3">3ª Terciária (Glóbulo &amp; Desnaturação)</button>
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-prot-level="4">4ª Quaternária (Subunidades)</button>
       </div>
+
+      <div class="dlg-body">
 
       <div class="prot-struct-hud mono" id="prot-struct-hud">
         <span class="orf-frame-badge" id="prot-hud-model">Peptídeo Ativo</span>
