@@ -527,13 +527,11 @@ export function renderQpcrSvg(host, params) {
     svg.appendChild(elSvg('polyline', { fill: 'none', stroke: cv.clr, 'stroke-width': 2.1, 'stroke-dasharray': cv.dash, points: pts.join(' ') }));
     const ctX = padL + (Math.max(0, Math.min(40, cv.ct)) / 40) * plotW;
     svg.appendChild(elSvg('circle', { cx: ctX.toFixed(1), cy: thY.toFixed(1), r: 3.2, fill: cv.clr }));
-    // Legenda em 2 linhas × 2 colunas no topo (sem colisão)
-    const col = idx % 2;
-    const row = Math.floor(idx / 2);
-    const lx = padL + 8 + col * 248;
-    const ly = 11 + row * 15;
-    svg.appendChild(elSvg('circle', { cx: lx, cy: ly, r: 3.4, fill: cv.clr }));
-    svg.appendChild(elSvg('text', { x: lx + 7, y: ly + 3, 'font-size': 8.1, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: cv.clr }, `${cv.label} (Ct ${cv.ct.toFixed(1)})`));
+    // Legenda compacta em 1 única linha horizontal no topo (sem colisão)
+    const lx = padL + 6 + idx * 140;
+    const ly = 15;
+    svg.appendChild(elSvg('circle', { cx: lx, cy: ly, r: 3.2, fill: cv.clr }));
+    svg.appendChild(elSvg('text', { x: lx + 6, y: ly + 2.8, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: cv.clr }, `${cv.label} (${cv.ct.toFixed(1)})`));
   });
   svg.appendChild(elSvg('text', { x: padL + 4, y: padT + 10, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
     `Eficiência: E_alvo=${Number(params.effTarget || 100).toFixed(0)}% · E_ref=${Number(params.effRef || 100).toFixed(0)}%`));

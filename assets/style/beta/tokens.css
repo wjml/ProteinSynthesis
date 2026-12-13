@@ -77,9 +77,14 @@
   --text-md: 1.02rem;
   --text-2xl: 1.56rem;
 
-  /* Camadas de empilhamento semânticas (Frente 4 v3) */
+  /* Camadas de empilhamento semânticas (Frente 4 v3 / Fechamento 100%) */
   --z-base: 2;
+  --z-subtle: 3;
+  --z-card: 4;
+  --z-raised: 6;
+  --z-floating: 8;
   --z-sticky: 40;
+  --z-overlay: 45;
   --z-nav: 50;
   --z-popover: 950;
   --z-toast: 999;

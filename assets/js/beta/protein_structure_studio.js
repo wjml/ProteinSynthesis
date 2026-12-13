@@ -592,6 +592,17 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       underParts.push(`<ellipse cx="${gcx}" cy="${gcy}" rx="${rxGlob.toFixed(1)}" ry="${ryGlob.toFixed(1)}" fill="url(#ps3d-vol-globule)" stroke="${foldNative3 > 0.45 ? 'var(--accent)' : 'var(--danger)'}" stroke-width="2" stroke-dasharray="${foldNative3 > 0.65 ? 'none' : '6 4'}" filter="url(#ps3d-shadow)"/>`);
       if (foldNative3 > 0.35) {
         underParts.push(`<ellipse cx="${gcx}" cy="${gcy}" rx="${(58 * foldNative3).toFixed(1)}" ry="${(44 * foldNative3).toFixed(1)}" fill="url(#ps3d-vol-core)" stroke="var(--base-t)" stroke-width="1.3" stroke-dasharray="4 3" opacity="${foldNative3.toFixed(2)}"/>`);
+        // Camada sutil de solvatação (moléculas H₂O na periferia hidrofílica)
+        [
+          [gcx - rxGlob - 18, gcy - 44],
+          [gcx + rxGlob + 18, gcy - 42],
+          [gcx - rxGlob - 16, gcy + 46],
+          [gcx + rxGlob + 16, gcy + 46]
+        ].forEach(([wx, wy]) => {
+          underParts.push(`<text x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--strand-lead)" opacity="${(0.55 * foldNative3).toFixed(2)}">H₂O</text>`);
+        });
+      } else {
+        underParts.push(`<text x="${gcx}" y="286" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)" opacity="0.82">✕ Pontes H &amp; núcleo hidrofóbico rompidos (calor/pH)</text>`);
       }
 
       // Ondas sutis de agitação térmica quando tempC >= 60 °C

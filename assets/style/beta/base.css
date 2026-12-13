@@ -66,7 +66,7 @@ h3 {
   background: var(--accent);
   color: var(--ink-on-dark);
   border-radius: 8px;
-  z-index: 999;
+  z-index: var(--z-toast);
 }
 
 body[data-layer="basic"] [data-visible-layers]:not([data-visible-layers~="basic"]),

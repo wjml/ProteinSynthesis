@@ -920,6 +920,13 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         }
       }
     }
+    // Indicadores sutis de fluxo citoplasmático nas margens laterais (quando fora do Desafio tRNA)
+    if (!ribo.gameMode && !done && !isStop && ribo.step > 0) {
+      trnaParts.push(
+        `<text x="68" y="92" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)" opacity="0.78">← tRNA livre</text>`,
+        `<text x="676" y="92" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)" opacity="0.82">aa-tRNA · ${ribo.org === 'prok' ? 'EF-Tu' : 'eEF1A'} →</text>`
+      );
+    }
     // Indicador discreto do Desafio tRNA 2.0 no citosol (botões ficam apenas na barra #ribo-game-bar para evitar duplicação)
     if (ribo.gameMode && ribo.gameChoices.length && idle && !done && !isStop) {
       trnaParts.push(
@@ -1264,6 +1271,11 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       bead.textContent = aaLabelForStep(st, k);
       chainHost.appendChild(bead);
       ribo.prevAa = st.aa;
+    }
+    const inlineEl = document.getElementById('ribo-chain-inline');
+    if (inlineEl) {
+      const labels = Array.from(chainHost.querySelectorAll('.ribo-chain-aa')).map(el => el.textContent);
+      inlineEl.textContent = labels.length ? `· ${labels.slice(0, 6).join(' → ')}${labels.length > 6 ? ' …' : ''}` : '';
     }
   };
 

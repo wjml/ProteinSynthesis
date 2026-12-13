@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v70/);
+  assert.match(swSrc, /protein-synthesis-beta-v71/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1301,4 +1301,11 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   const cypQ = STATIC_QUIZ_BANK.find(q => /CYP2D6 \*10/.test(q.q));
   assert.ok(cypQ);
   assert.equal(cypQ.correct, 'AS = 1,25 → Metabolizador Normal (NM)');
+  // Zero z-index numérico solto fora de tokens.css
+  const cssDir = 'assets/style/beta';
+  for (const f of fs.readdirSync(cssDir).filter(x => x.endsWith('.css') && x !== 'tokens.css')) {
+    const rawCss = fs.readFileSync(`${cssDir}/${f}`, 'utf8');
+    const numericZ = rawCss.match(/z-index\s*:\s*-?\d+/g) || [];
+    assert.equal(numericZ.length, 0, `${f} ainda contém z-index numérico solto: ${numericZ.join(', ')}`);
+  }
 });

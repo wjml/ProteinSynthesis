@@ -212,12 +212,23 @@ body[data-layer] .wb-modules-card .lab-more-list {
   }
 
 .beta-topbar-actions {
-    display: contents;
+    order: 1;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
   }
 
 .beta-brand-group {
     order: 0;
     flex: 1 1 auto;
+  }
+
+.atlas-utility-bar {
+    float: none;
+    margin: 0 0 8px;
   }
 
 #beta-search-btn,
@@ -226,10 +237,11 @@ body[data-layer] .wb-modules-card .lab-more-list {
   #beta-theme-toggle,
   #beta-settings-btn,
   #beta-to-classic {
-    order: 1;
     min-width: 40px;
     min-height: 40px;
     padding: 0 8px;
+    flex: 1 1 0;
+    justify-content: center;
   }
 
 .beta-modes {
@@ -257,6 +269,7 @@ body[data-layer] .wb-modules-card .lab-more-list {
 
 .layer-switcher {
     order: 3;
+    flex: 1 0 100%;
     width: 100%;
     justify-content: space-between;
   }
@@ -477,7 +490,7 @@ body[data-layer] .wb-modules-card .lab-more-list {
     gap: 6px;
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: var(--z-sticky);
     min-height: 48px;
     padding: 6px 8px;
     margin-bottom: 10px;

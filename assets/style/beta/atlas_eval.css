@@ -563,11 +563,12 @@
 }
 
 .atlas-utility-bar {
+  float: right;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
-  margin: -4px 0 4px;
+  margin: 0 0 6px 12px;
 }
 
 .atlas-lead,
@@ -925,7 +926,7 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 4;
+  z-index: var(--z-card);
   width: 28px;
   height: 28px;
   border-radius: 50%;
