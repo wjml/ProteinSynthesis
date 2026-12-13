@@ -60,7 +60,12 @@ export async function initMolecularWorkbench({
   function syncMissionsUI() {
     const list = $('wb-missions-list');
     const badge = $('wb-missions-badge');
+    const fill = $('wb-mission-prog-fill');
     if (badge) badge.textContent = `${missionsDone.size} / ${MISSION_TOTAL}`;
+    if (fill) {
+      fill.style.width = `${Math.min(100, Math.round((missionsDone.size / MISSION_TOTAL) * 100))}%`;
+      fill.classList.toggle('is-complete', missionsDone.size >= MISSION_TOTAL);
+    }
     if (!list) return;
     list.querySelectorAll('li[data-mission]').forEach((li) => {
       const done = missionsDone.has(li.dataset.mission);
@@ -497,6 +502,8 @@ async function refreshWorkbench() {
 
   const welcomeBanner = $('wb-welcome-banner');
   if (welcomeBanner) welcomeBanner.hidden = Boolean(cleaned);
+  const emptyGuide = $('wb-ins-empty-guide');
+  if (emptyGuide) emptyGuide.hidden = Boolean(cleaned);
 
   if (wbAbortCtrl) wbAbortCtrl.abort();
   wbAbortCtrl = new AbortController();
@@ -1023,6 +1030,18 @@ function exportMarkdownReport() {
     lastObservedDna = d.mutDna;
     if ($('wb-compare-wt')) $('wb-compare-wt').checked = true;
     refreshWorkbench();
+    if (window.innerWidth <= 1200) {
+      const targetEl = $('lab-panel-molecular') || $('wb-dna-input');
+      if (targetEl) {
+        const reduce = document.body?.classList.contains('reduce-motion');
+        targetEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        targetEl.classList.remove('is-flash-focus');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('is-flash-focus');
+        setTimeout(() => targetEl.classList.remove('is-flash-focus'), 650);
+      }
+      showBetaToast(`${d.gene} carregada na Bancada.`, 'fa-dna');
+    }
   };
   state.diseases.forEach((d) => {
     const btn = document.createElement('button');

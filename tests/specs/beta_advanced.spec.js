@@ -1489,4 +1489,55 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Frente 3 v3: alvos >=40px mobile/tablet, empty state A=T/C≡G, Dashboard Progresso SVG, Cirurgião auto-step e tRNA [1][2][3]', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await expect(page.locator('#view-workbench')).toBeVisible();
+
+    // 1. Alvos de toque >= 40px em Tablet/Mobile
+    const vw = await page.evaluate(() => window.innerWidth);
+    if (vw <= 900) {
+      const modeBtnH = await page.locator('.beta-mode-btn').first().evaluate(el => Math.round(el.getBoundingClientRect().height));
+      expect(modeBtnH).toBeGreaterThanOrEqual(40);
+    }
+
+    // 2. Empty state ilustrado A=T / C≡G visível com 0 nt e oculto após carregar HbS
+    await expect(page.locator('#wb-ins-empty-guide svg')).toBeVisible();
+    await page.locator('#wb-ref-list .ref-item', { hasText: 'Falciforme' }).click();
+    await expect(page.locator('#wb-ins-empty-guide')).toBeHidden();
+    await expect(page.locator('#wb-mission-prog-fill')).toBeAttached();
+
+    // 3. Desafio tRNA 2.0 com badges [1][2][3]
+    await page.locator('#wb-ribosome-btn').click();
+    await page.locator('#ribo-scrubber').fill('2');
+    await page.locator('#ribo-scrubber').dispatchEvent('input');
+    await page.locator('#ribo-game-toggle').check();
+    const trnaKeys = await page.locator('#ribo-game-opts .eval-opt-key').allTextContents();
+    expect(trnaKeys).toEqual(['1', '2', '3']);
+    await page.locator('#ribo-game-toggle').uncheck();
+    await page.locator('#ribo-close-btn').click();
+
+    // 4. Modo Cirurgião auto-reposiciona scrubber mesmo a partir do último passo
+    await page.locator('#wb-transcription-btn').click();
+    const txMax = await page.locator('#tx-scrubber').getAttribute('max');
+    await page.locator('#tx-scrubber').fill(String(txMax || 15));
+    await page.locator('#tx-scrubber').dispatchEvent('input');
+    await page.locator('#tx-surgeon-toggle').check();
+    await expect(page.locator('#tx-surgeon-bar')).toBeVisible();
+    await page.locator('#tx-surgeon-toggle').uncheck();
+    await page.locator('#tx-close-btn').click();
+
+    // 5. Meu Progresso com Anel SVG, 5 medalhas e barras por eixo
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#view-evaluation')).toBeVisible();
+    await page.locator('#eval-hub-tabs [data-eval-tab="progress"]').click();
+    await expect(page.locator('#progress-ring-svg')).toBeVisible();
+    await expect(page.locator('#progress-mission-badges .prog-mission-chip')).toHaveCount(5);
+    await expect(page.locator('#progress-axis-bars .hw-bar-row')).toHaveCount(6);
+
+    expect(errors).toEqual([]);
+  });
 });

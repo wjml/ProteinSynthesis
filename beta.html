@@ -1030,6 +1030,9 @@
                   <span><i class="fas fa-flag-checkered" aria-hidden="true"></i> Missões Práticas da Bancada (verificação automática ao vivo)</span>
                   <span class="badge mono" id="wb-missions-badge">0 / 5</span>
                 </summary>
+                <div class="wb-mission-prog-track" aria-hidden="true">
+                  <div class="wb-mission-prog-fill" id="wb-mission-prog-fill"></div>
+                </div>
                 <ul class="wb-missions-list" id="wb-missions-list">
                   <li data-mission="hbs_cure"><span class="m-check" aria-hidden="true">○</span> <strong>1. Terapia da HbS:</strong> Carregue Anemia Falciforme e clique na base mutada (pos. 20) do DNA até restaurar <code>GLU</code> (Wild-Type).</li>
                   <li data-mission="silent_mut"><span class="m-check" aria-hidden="true">○</span> <strong>2. Mutação Silenciosa:</strong> Altere 1 base do DNA preservando exatamente a mesma cadeia de aminoácidos (posição <em>wobble</em>).</li>
@@ -2149,6 +2152,22 @@
               <button type="button" class="beta-btn-mini wb-ins-collapse-btn" id="wb-inspector-toggle" aria-pressed="false" title="Recolher barra lateral direita">⤢</button>
             </div>
 
+            <div id="wb-ins-empty-guide" class="wb-ins-empty-guide">
+              <svg viewBox="0 0 220 74" role="img" aria-label="Pareamento complementar A com T (2 pontes de H) e C com G (3 pontes de H)">
+                <rect x="10" y="10" width="38" height="22" rx="6" fill="var(--base-a)"/><text x="29" y="25" text-anchor="middle" font-size="11" font-weight="800" fill="var(--on-base-a)">A</text>
+                <line x1="54" y1="18" x2="108" y2="18" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <line x1="54" y1="24" x2="108" y2="24" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <rect x="114" y="10" width="38" height="22" rx="6" fill="var(--base-t)"/><text x="133" y="25" text-anchor="middle" font-size="11" font-weight="800" fill="var(--on-base-t)">T</text>
+                <text x="160" y="24" font-size="9" font-weight="700" fill="var(--muted)">2H</text>
+                <rect x="10" y="42" width="38" height="22" rx="6" fill="var(--base-c)"/><text x="29" y="57" text-anchor="middle" font-size="11" font-weight="800" fill="var(--on-base-c)">C</text>
+                <line x1="54" y1="48" x2="108" y2="48" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="54" y1="53" x2="108" y2="53" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="54" y1="58" x2="108" y2="58" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <rect x="114" y="42" width="38" height="22" rx="6" fill="var(--base-g)"/><text x="133" y="57" text-anchor="middle" font-size="11" font-weight="800" fill="var(--on-base-g)">G</text>
+                <text x="160" y="56" font-size="9" font-weight="700" fill="var(--muted)">3H</text>
+              </svg>
+              <p>Escolha uma sequência de referência ao lado ou clique em <strong>+A / +T / +C / +G</strong> para iniciar a síntese ao vivo.</p>
+            </div>
             <div id="wb-ins-biochem-wrap">
               <div class="biochem-metrics" data-visible-layers="intermediate advanced">
                 <div class="metric-tile">
@@ -2421,6 +2440,18 @@
               <button type="button" class="beta-btn-mini" id="progress-export-md" title="Baixar relatório de progresso em Markdown"><i class="fas fa-download" aria-hidden="true"></i> .md</button>
               <button type="button" class="beta-btn-mini" id="progress-print-btn" title="Imprimir resumo do aluno"><i class="fas fa-print" aria-hidden="true"></i> Imprimir</button>
               <button type="button" class="beta-btn-mini" id="progress-refresh-btn"><i class="fas fa-redo" aria-hidden="true"></i> Atualizar</button>
+            </div>
+          </div>
+          <div class="progress-visual-hero" id="progress-visual-hero">
+            <svg id="progress-ring-svg" class="progress-ring-svg" viewBox="0 0 104 104" role="img" aria-label="Anel de avanço geral em Genética">
+              <circle cx="52" cy="52" r="42" fill="none" stroke="var(--border)" stroke-width="9"/>
+              <circle id="progress-ring-arc" cx="52" cy="52" r="42" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 52 52)"/>
+              <text id="progress-ring-pct" x="52" y="50" text-anchor="middle" font-size="20" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">0%</text>
+              <text x="52" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--muted)">MAESTRIA</text>
+            </svg>
+            <div>
+              <div class="strand-panel-title">MEDALHAS DAS 5 MISSÕES DA BANCADA</div>
+              <div id="progress-mission-badges" class="progress-mission-badges"></div>
             </div>
           </div>
           <div id="progress-kpi-grid" class="progress-kpi-grid u-mb-10"></div>

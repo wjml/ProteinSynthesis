@@ -622,6 +622,69 @@
   display: block;
 }
 
+.progress-visual-hero {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.progress-ring-svg {
+  width: 104px;
+  height: 104px;
+  display: block;
+  margin: 0 auto;
+}
+
+.progress-mission-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.prog-mission-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.prog-mission-chip.is-done {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.hw-bar-exp.is-ghost {
+  background: var(--border);
+  opacity: 0.55;
+}
+
+#progress-axis-bars .hw-bar-row {
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) 52px;
+  gap: 10px;
+}
+
+#progress-axis-bars .hw-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
 .atlas-jump-nb-btn {
   display: none;
 }

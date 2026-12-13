@@ -1153,7 +1153,13 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       btn.className = 'beta-btn-secondary ribo-game-opt mono';
       btn.dataset.trnaChoiceIdx = String(choiceIdx);
       btn.draggable = true;
-      btn.textContent = `tRNA-${ch.aa} (3'-${ch.anti}-5')`;
+      const keyBadge = document.createElement('span');
+      keyBadge.className = 'eval-opt-key mono';
+      keyBadge.setAttribute('aria-hidden', 'true');
+      keyBadge.textContent = String(choiceIdx + 1);
+      const txtSpan = document.createElement('span');
+      txtSpan.textContent = `tRNA-${ch.aa} (3'-${ch.anti}-5')`;
+      btn.append(keyBadge, txtSpan);
       btn.addEventListener('click', () => handleTrnaChoice(choiceIdx));
       btn.addEventListener('dragstart', (ev) => {
         ev.dataTransfer?.setData('text/plain', String(choiceIdx));

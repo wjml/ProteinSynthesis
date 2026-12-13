@@ -181,6 +181,20 @@ body[data-layer] .wb-modules-card .lab-more-list {
     -webkit-mask-image: linear-gradient(90deg, black 0, black calc(100% - 20px), transparent 100%);
     mask-image: linear-gradient(90deg, black 0, black calc(100% - 20px), transparent 100%);
   }
+
+.beta-topbar {
+    justify-content: space-between;
+  }
+
+.beta-mode-btn,
+  .layer-btn,
+  .beta-icon-btn,
+  .beta-classic-link,
+  #atlas-chapter-tabs .beta-btn-mini,
+  .wb-modules-card .lab-switcher .ref-item,
+  .eval-hub-tabs .beta-btn-mini {
+    min-height: 40px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -208,10 +222,13 @@ body[data-layer] .wb-modules-card .lab-more-list {
 
 #beta-search-btn,
   #beta-projector-btn,
+  #beta-cb-toggle,
   #beta-theme-toggle,
+  #beta-settings-btn,
   #beta-to-classic {
     order: 1;
-    min-width: 34px;
+    min-width: 40px;
+    min-height: 40px;
     padding: 0 8px;
   }
 
@@ -224,7 +241,18 @@ body[data-layer] .wb-modules-card .lab-more-list {
     flex: 1;
     justify-content: center;
     padding: 6px 6px;
+    min-height: 40px;
     font-size: var(--text-xs);
+  }
+
+.case-evidence-grid,
+  .progress-visual-hero {
+    grid-template-columns: 1fr;
+  }
+
+.case-evidence-svg {
+    width: 100%;
+    max-width: 220px;
   }
 
 .layer-switcher {

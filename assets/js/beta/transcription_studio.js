@@ -1106,7 +1106,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
 
   surgeonToggle?.addEventListener('change', () => {
     tx.surgeonMode = Boolean(surgeonToggle.checked);
-    if (tx.surgeonMode && tx.org === 'euk' && tx.model && tx.step < tx.model.phases.spliceInit) {
+    if (tx.surgeonMode && tx.org === 'euk' && tx.model && tx.step !== tx.model.phases.spliceInit) {
       clearTimers();
       setPlayUI(false);
       animateToStep(tx.model.phases.spliceInit, false);

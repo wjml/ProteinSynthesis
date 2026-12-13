@@ -643,6 +643,33 @@ export function initPedagogyHub({
     });
     lastProgressSummary = sum;
 
+    const ringArc = $('progress-ring-arc');
+    const ringPct = $('progress-ring-pct');
+    if (ringArc) {
+      const circ = 263.9;
+      ringArc.setAttribute('stroke-dashoffset', (circ * (1 - (sum.overallPct || 0) / 100)).toFixed(1));
+    }
+    if (ringPct) ringPct.textContent = `${sum.overallPct}%`;
+
+    const badgeHost = $('progress-mission-badges');
+    if (badgeHost) {
+      badgeHost.textContent = '';
+      const doneSet = new Set(Array.isArray(missionsArr) ? missionsArr : []);
+      [
+        ['hbs_cure', 'M1 · HbS'],
+        ['silent_mut', 'M2 · Silenciosa'],
+        ['nonsense_mut', 'M3 · STOP'],
+        ['crispr_edit', 'M4 · CRISPR'],
+        ['hbs_rbc', 'M5 · Hemácia']
+      ].forEach(([mId, mLbl]) => {
+        const chip = document.createElement('span');
+        const isDone = doneSet.has(mId);
+        chip.className = `prog-mission-chip mono${isDone ? ' is-done' : ''}`;
+        chip.textContent = `${isDone ? '✓' : '○'} ${mLbl}`;
+        badgeHost.appendChild(chip);
+      });
+    }
+
     const kpiHost = $('progress-kpi-grid');
     if (kpiHost) {
       kpiHost.textContent = '';
@@ -699,9 +726,26 @@ export function initPedagogyHub({
       detail.textContent = '';
       if (!sum.axisBreakdown.length) {
         const p = document.createElement('p');
-        p.className = 'muted-text';
-        p.textContent = 'Responda questões no Quiz ou Simulado ENEM para preencher a curva de maestria por eixo temático.';
+        p.className = 'muted-text u-mb-6';
+        p.textContent = 'Responda questões no Quiz ou Simulado ENEM para preencher a curva de maestria por eixo temático:';
         detail.appendChild(p);
+        ['molecular', 'mendel', 'crispr', 'popgen', 'regulation', 'clinical'].forEach((axKey) => {
+          const row = document.createElement('div');
+          row.className = 'hw-bar-row mono';
+          const lbl = document.createElement('span');
+          lbl.textContent = AXIS_LABELS_PT[axKey] || axKey;
+          const track = document.createElement('div');
+          track.className = 'hw-bar-track';
+          const fill = document.createElement('div');
+          fill.className = 'hw-bar-exp is-ghost';
+          fill.style.width = '8%';
+          track.appendChild(fill);
+          const pctEl = document.createElement('span');
+          pctEl.className = 'muted-text';
+          pctEl.textContent = '0%';
+          row.append(lbl, track, pctEl);
+          detail.appendChild(row);
+        });
       } else {
         sum.axisBreakdown.forEach((ax) => {
           const row = document.createElement('div');
