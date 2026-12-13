@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v69/);
+  assert.match(swSrc, /protein-synthesis-beta-v70/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1288,4 +1288,17 @@ test('Frente 2 v3: renderAminoAcidSvg gera SVGs vetoriais zwitteriônicos válid
   }
   const stopSvg = renderAminoAcidSvg('STOP', 'Término');
   assert.match(stopSvg, /STOP/);
+});
+
+test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e CYP2D6 conciso', async () => {
+  const fs = await import('node:fs');
+  const { STATIC_QUIZ_BANK } = await import('../../assets/js/beta/quiz_bank.js');
+  const dialogsCss = fs.readFileSync('assets/style/beta/dialogs.css', 'utf8');
+  const tokensCss = fs.readFileSync('assets/style/beta/tokens.css', 'utf8');
+  assert.equal((dialogsCss.match(/#[0-9a-fA-F]{3,8}\b/g) || []).length, 0);
+  assert.match(tokensCss, /--z-dialog:\s*2600;/);
+  assert.match(tokensCss, /--text-2xs:\s*0\.72rem;/);
+  const cypQ = STATIC_QUIZ_BANK.find(q => /CYP2D6 \*10/.test(q.q));
+  assert.ok(cypQ);
+  assert.equal(cypQ.correct, 'AS = 1,25 → Metabolizador Normal (NM)');
 });

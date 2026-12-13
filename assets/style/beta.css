@@ -9,6 +9,7 @@
 @import url('./beta/base.css') layer(base);
 @import url('./beta/layout.css') layer(layout);
 @import url('./beta/components.css') layer(components);
+@import url('./beta/dialogs.css') layer(components);
 @import url('./beta/studios.css') layer(components);
 @import url('./beta/labs.css') layer(components);
 @import url('./beta/atlas_eval.css') layer(components);

@@ -587,7 +587,12 @@ export function initPedagogyHub({
           const goBtn = document.createElement('button');
           goBtn.type = 'button';
           goBtn.className = 'beta-btn-mini u-mt-6';
-          goBtn.textContent = 'Abrir etapa →';
+          const navDestLabel = /protein|structure/i.test(step.nav.studio || '')
+            ? 'Abrir Estrutura 1ª–4ª →'
+            : (step.nav.mode === 'atlas'
+              ? 'Abrir no Atlas →'
+              : (step.nav.mode === 'evaluation' ? 'Abrir na Avaliação →' : 'Abrir na Bancada →'));
+          goBtn.textContent = navDestLabel;
           goBtn.addEventListener('click', async () => {
             await setMode?.(step.nav.mode);
             if (step.nav.refId) onSelectRef?.(step.nav.refId);

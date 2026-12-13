@@ -791,9 +791,20 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
           if (idx === selectedVcfIdx) tr.className = 'is-selected';
           const vafStr = v.vafPct !== null ? `${v.vafPct}%` : 'N/D';
           const cells = [v.gene, `${v.chrom}:${v.pos}`, `${v.ref}→${v.alt}`, `${v.dp}×`, vafStr, `GQ ${v.gq}`, `${v.sbMetric}:${v.sb}`, v.callClass];
-          cells.forEach((cTxt) => {
+          cells.forEach((cTxt, cIdx) => {
             const td = document.createElement('td');
-            td.textContent = cTxt;
+            if (cIdx === cells.length - 1) {
+              const badge = document.createElement('span');
+              const low = String(cTxt || '').toLowerCase();
+              const cls = low.includes('artefato') || low.includes('baixa')
+                ? 'is-art'
+                : (low.includes('somática') || low.includes('mosaic') || low.includes('discord') ? 'is-som' : 'is-germ');
+              badge.className = `vcf-class-badge ${cls}`;
+              badge.textContent = cTxt;
+              td.appendChild(badge);
+            } else {
+              td.textContent = cTxt;
+            }
             tr.appendChild(td);
           });
           const selectRow = () => {

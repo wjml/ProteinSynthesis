@@ -804,9 +804,13 @@ async function refreshWorkbench() {
   $('wb-gravy-badge').textContent = `GRAVY: ${cur.biochemistry.gravy}`;
   const advBio = computeAdvancedBioMetrics(cur);
   if ($('ins-eps280')) {
-    $('ins-eps280').textContent = advBio.nCys >= 2
-      ? `${advBio.eps280Ox} (ox) / ${advBio.eps280Red} (red)`
-      : String(advBio.eps280Red);
+    if (advBio.nCys >= 2) {
+      $('ins-eps280').textContent = `${advBio.eps280Ox} (ox) / ${advBio.eps280Red} (red)`;
+    } else if (advBio.eps280Red === 0 && cur.biochemistry.lengthAa > 0) {
+      $('ins-eps280').textContent = '0 (sem W/Y/C)';
+    } else {
+      $('ins-eps280').textContent = String(advBio.eps280Red);
+    }
   }
   if ($('ins-gc3')) $('ins-gc3').textContent = `${advBio.gc3Percent}%`;
   if ($('ins-tm')) $('ins-tm').textContent = advBio.primerTm ? `${advBio.primerTm} °C` : '—';

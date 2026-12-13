@@ -1540,4 +1540,36 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Frente 4 v3: matriz Dogma Central no Inspector, ε280 explicativo, badges VCF e destinos BNCC', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await page.locator('.layer-btn[data-layer-target="advanced"]').click();
+    await page.locator('#wb-ref-list .ref-item', { hasText: 'Falciforme' }).click();
+
+    // 1. ε280 explicativo para sequência sem W/Y/C
+    await expect(page.locator('#ins-eps280')).toContainText('0 (sem W/Y/C)');
+
+    // 2. Matriz viva DNA/RNAm/Proteína no Inspector do Dogma Central
+    await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
+    await expect(page.locator('#wb-ins-dogma-body .dogma-matrix-row')).toHaveCount(5);
+
+    // 3. Badges semânticos na tabela VCF
+    await page.locator('#beta-lab-switcher [data-lab="clinical"]').click();
+    await page.locator('#clin-mode-tabs [data-clin-tab="ngs"]').click();
+    await expect(page.locator('#vcf-table-body .vcf-class-badge.is-germ').first()).toBeVisible();
+    await expect(page.locator('#vcf-table-body .vcf-class-badge.is-som').first()).toBeVisible();
+    await expect(page.locator('#vcf-table-body .vcf-class-badge.is-art').first()).toBeVisible();
+
+    // 4. Botões BNCC com destino explícito
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#view-evaluation')).toBeVisible();
+    await page.locator('#eval-hub-tabs [data-eval-tab="bncc"]').click();
+    await expect(page.locator('#bncc-timeline-host')).toContainText('Abrir no Atlas →');
+    await expect(page.locator('#bncc-timeline-host')).toContainText('Abrir Estrutura 1ª–4ª →');
+
+    expect(errors).toEqual([]);
+  });
 });

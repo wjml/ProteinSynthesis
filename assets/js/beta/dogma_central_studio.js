@@ -296,7 +296,31 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     st.lastNarration = narrations[phaseIdx];
     if (statusEl) statusEl.textContent = st.lastNarration;
     if (insBodyEl) {
-      insBodyEl.textContent = `${compByPhase[phaseIdx]} · ${st.lastNarration}${model.isSickleMode ? ' [Variante HbS Glu6Val propagada até polimerização 4ª!]' : ''}`;
+      const dnaSample = (dna || '').slice(0, 18) + ((dna || '').length > 18 ? '…' : '');
+      const mrnaSample = (mrna || '').slice(0, 18) + ((mrna || '').length > 18 ? '…' : '');
+      const protSample = (residues || []).slice(0, 8).map(a => a.abbr).join('-');
+      const rows = [
+        ['Fase Ativa', `${phaseIdx + 1}/5 · ${compByPhase[phaseIdx]}`],
+        [`DNA Molde 3'→5' (${(dna || '').length} nt)`, dnaSample || '—'],
+        [`RNAm 5'→3' (${(mrna || '').length} nt)`, mrnaSample || '—'],
+        [`Proteína N→C (${(residues || []).length} aa)`, protSample || '—']
+      ];
+      if (model.isSickleMode) rows.push(['Variante Propagada', 'HBB c.20A>T (p.Glu7Val · HbS 4ª)']);
+      insBodyEl.textContent = '';
+      const ul = document.createElement('ul');
+      ul.className = 'dogma-matrix-list';
+      rows.forEach(([k, val], rIdx) => {
+        const li = document.createElement('li');
+        li.className = `dogma-matrix-row${model.isSickleMode && rIdx === rows.length - 1 ? ' is-mut' : ''}`;
+        const sp = document.createElement('span');
+        sp.textContent = k;
+        const stEl = document.createElement('strong');
+        stEl.className = 'mono';
+        stEl.textContent = val;
+        li.append(sp, stEl);
+        ul.appendChild(li);
+      });
+      insBodyEl.appendChild(ul);
     }
 
     const opPhase = (targetIdx) => (phaseIdx === targetIdx ? 1.0 : (phaseIdx > targetIdx ? 0.78 : 0.48));

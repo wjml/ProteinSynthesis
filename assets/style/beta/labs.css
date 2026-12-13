@@ -809,3 +809,34 @@ body[data-layer="basic"] .lab-more-list {
 body:not([data-layer="advanced"]) .crispr-donor-row > #crispr-donor-input {
   grid-column: 1 / -1;
 }
+
+.vcf-class-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.vcf-class-badge.is-germ {
+  border-color: color-mix(in srgb, var(--success) 55%, var(--border));
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.vcf-class-badge.is-som {
+  border-color: color-mix(in srgb, var(--base-t) 55%, var(--border));
+  background: color-mix(in srgb, var(--base-t) 12%, var(--surface));
+  color: var(--base-t);
+}
+
+.vcf-class-badge.is-art {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+  background: var(--danger-soft);
+  color: var(--danger);
+}

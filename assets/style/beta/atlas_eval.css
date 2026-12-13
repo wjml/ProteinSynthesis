@@ -733,7 +733,7 @@
 
 .docente-header-inputs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 10px;
 }
@@ -794,7 +794,7 @@
 }
 
 .docente-qr-base-input {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 
 .docente-exam-head {

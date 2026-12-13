@@ -1162,7 +1162,7 @@ export const STATIC_QUIZ_BANK = [
   {
     cat: 'clinical', diff: 'medio',
     q: '[Farmacogenética · CPIC 2019 CYP2D6] Pela harmonização CPIC/DPWG (Caudle 2019), o alelo de função reduzida CYP2D6 *10 recebe valor 0,25. Assim, qual é o Activity Score (AS) e fenótipo do diplotipo *1/*10?',
-    correct: 'AS = 1,25 (1,0 + 0,25) → Metabolizador Normal (NM; faixa NM atual de 1,25 a 2,25)',
+    correct: 'AS = 1,25 → Metabolizador Normal (NM)',
     distractors: ['AS = 0,5 → Metabolizador Lento (PM)', 'AS = 3,0 → Metabolizador Ultrarrápido (UM)', 'AS = 0,0 → Indicação de aumento de dose em 300%'],
     hint: 'Na revisão de 2019, *10 foi recalibrado de 0,5 para 0,25, elevando *1/*10 a 1,25.',
     exp: 'Com *1 = 1,0 e *10 = 0,25, *1/*10 soma AS = 1,25 (Metabolizador Normal na nova régua CPIC ≥1,25).'
