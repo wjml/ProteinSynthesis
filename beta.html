@@ -542,7 +542,7 @@
               </div>
             </div>
             <div class="atlas-concepts-grid">
-              <div class="concept-card"><h3>Básica: Operon lac (Duplo Controle)</h3><p>Só atinge 100% quando há falta de glicose (↑cAMP-CAP liga promotor) e presença de lactose (alolactose solta LacI). Merodiploides distinguem cis (Oᶜ) vs trans (I⁺).</p></div>
+              <div class="concept-card"><h3>Fundamento Molecular: Operon lac (Duplo Controle)</h3><p>Só atinge 100% quando há falta de glicose (↑cAMP-CAP liga promotor) e presença de lactose (alolactose solta LacI). Merodiploides distinguem cis (Oᶜ) vs trans (I⁺).</p></div>
               <div class="concept-card" data-visible-layers="basic intermediate"><h3>Atenuação no Operon trp</h3><p>Escassez de Trp estaciona ribossomo em UGG-UGG do líder trpL (14 aa), formando antiterminador 2–3; excesso de Trp fecha terminador 3–4.</p></div>
               <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Letalidade Sintética &amp; 15q</h3><p>Inibidores PARP1 aprisionam BER em SSBs causando colapso letal em tumores BRCA⁻/⁻ pós-LOH (sem HR), poupando células somáticas BRCA⁺/⁻.</p></div>
               <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Regra NMD 50–55 nt</h3><p>PTCs ≥50–55 nt antes da última junção retêm a EJC (−24 nt) e disparam decaimento UPF1; há escape start-proximal (≤100 nt) e ativação por íntron em 3'-UTR.</p></div>
@@ -570,7 +570,7 @@
               </div>
             </div>
             <div class="atlas-concepts-grid">
-              <div class="concept-card"><h3>Básica: Farmacogenética CPIC</h3><p>Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (≥AS 1,5 em HapB3) exige −50% de 5-FU.</p></div>
+              <div class="concept-card"><h3>Fundamento Clínico: Farmacogenética CPIC</h3><p>Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (≥AS 1,5 em HapB3) exige −50% de 5-FU.</p></div>
               <div class="concept-card" data-visible-layers="basic intermediate"><h3>Controle de Qualidade VCF &amp; VAF</h3><p>Variantes germinativas heterozigotas têm VAF ~50% com leituras equilibradas Fwd/Rev (SOR ≤ 3,5). Viés de fita (SOR altos) e baixa cobertura (DP &lt; 20×) apontam artefatos.</p></div>
               <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: LOH &amp; ACMG Bayesiano</h3><p>Em tumores sólidos, LOH e pureza tumoral podem elevar mutações somáticas a VAF 50–85%. Na ACMG, BA1 (&gt;5%) barra patogenicidade isolada.</p></div>
               <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Paradoxo de Sherman &amp; Antecipação</h3><p>Pré-mutações CGG em FMR1 (55–200×) expandem para &gt;200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.</p></div>
@@ -2351,6 +2351,7 @@
             </div>
           </div>
           <p id="case-summary-text" class="muted-text u-mb-8"></p>
+          <div id="case-evidence-box" class="crispr-result-box mono u-fs-76 u-mb-8" aria-label="Mini-evidência laboratorial do caso"></div>
           <div class="mendel-mode-tabs u-mb-8" id="case-stepper-bar"></div>
           <h3 id="case-step-title" class="u-mb-6">Etapa 1/3</h3>
           <p id="case-step-prompt" class="u-fg-semibold u-mb-8"></p>
@@ -2647,6 +2648,14 @@
 
       <div class="dlg-footer">
       <p class="ribo-status mono" id="ribo-status" role="status" aria-live="polite"></p>
+      <details class="studio-refs-box" data-visible-layers="intermediate advanced">
+        <summary>Referências Primárias (Tradução &amp; Ribossomo)</summary>
+        <ul>
+          <li>Nirenberg, M. W. &amp; Matthaei, J. H. (1961). <em>PNAS</em> 47(10): 1588–1602 — Decifração do primeiro códon (UUU → Phe).</li>
+          <li>Crick, F. H. C. (1966). <em>J. Mol. Biol.</em> 19(2): 548–555 — Hipótese Wobble (pareamento flexível na 3ª base).</li>
+          <li>Ban, N. et al. (2000). <em>Science</em> 289: 905–920 — Estrutura atômica 50S confirmando o ribossomo como ribozima (23S/28S rRNA PTC).</li>
+        </ul>
+      </details>
 
       <div class="repl-scrubber-wrap mono" id="ribo-scrubber-wrap">
         <span id="ribo-scrubber-label">Passo 0 / 0</span>
@@ -2764,6 +2773,14 @@
 
       <div class="dlg-footer">
       <p class="ribo-status mono" id="tx-status" role="status" aria-live="polite"></p>
+      <details class="studio-refs-box" data-visible-layers="intermediate advanced">
+        <summary>Referências Primárias (Transcrição &amp; Splicing)</summary>
+        <ul>
+          <li>Crick, F. (1970). <em>Nature</em> 227: 561–563 — Formulação formal do Dogma Central da Biologia Molecular.</li>
+          <li>Berget, S. M., Moore, C. &amp; Sharp, P. A. (1977). <em>PNAS</em> 74(8): 3171–3175 — Descoberta de íntrons e splicing em pré-RNAm.</li>
+          <li>Wilkinson, M. E., Charenton, C. &amp; Nagai, K. (2020). <em>Annu. Rev. Biochem.</em> 89: 359–388 — Mecânica estrutural do spliceossomo (lariat 2'–5').</li>
+        </ul>
+      </details>
 
       <div class="repl-scrubber-wrap mono" id="tx-scrubber-wrap">
         <span id="tx-scrubber-label">Etapa 0 / 0</span>
@@ -2890,6 +2907,14 @@
       </div>
 
       <p class="ribo-status mono" id="repl-status" role="status" aria-live="polite"></p>
+      <details class="studio-refs-box" data-visible-layers="intermediate advanced">
+        <summary>Referências Primárias (Replicação Semiconservativa)</summary>
+        <ul>
+          <li>Meselson, M. &amp; Stahl, F. W. (1958). <em>PNAS</em> 44(7): 671–682 — Demonstração experimental da replicação semiconservativa do DNA.</li>
+          <li>Okazaki, R. et al. (1968). <em>PNAS</em> 59(2): 598–605 — Síntese descontínua da fita tardia em fragmentos de Okazaki.</li>
+          <li>Bell, S. P. &amp; Labib, K. (2016). <em>Genetics</em> 203(3): 1027–1067 — Replissomo eucariótico (CMG, Pol α/δ/ε, PCNA, FEN1).</li>
+        </ul>
+      </details>
 
       <div id="repl-checkpoint-card" class="repl-checkpoint-card" hidden>
         <div class="repl-cp-head">
@@ -3050,6 +3075,15 @@
 
       <div class="dlg-footer">
       <p class="repl-status mono" id="prot-status" role="status" aria-live="polite"></p>
+      <details class="studio-refs-box" data-visible-layers="intermediate advanced">
+        <summary>Referências Primárias (Estrutura Proteica 1ª–4ª)</summary>
+        <ul>
+          <li>Pauling, L., Corey, R. B. &amp; Branson, H. R. (1951). <em>PNAS</em> 37(4): 205–211 — Geometria da α-hélice e ligação peptídica planar.</li>
+          <li>Ingram, V. M. (1957). <em>Nature</em> 180: 326–328 — Identificação molecular de Glu→Val na hemoglobina falciforme (HbS).</li>
+          <li>Anfinsen, C. B. (1973). <em>Science</em> 181: 223–230 — Dogma termodinâmico do enovelamento reversível de proteínas.</li>
+          <li>Chou, P. Y. &amp; Fasman, G. D. (1974). <em>Biochemistry</em> 13(2): 222–245 — Parâmetros empíricos de propensão conformacional α/β.</li>
+        </ul>
+      </details>
 
       <div class="repl-scrubber-wrap mono">
         <span id="prot-scrubber-label">Dobramento: 1ª</span>

@@ -353,7 +353,7 @@ function createLabLoader({ state, getMol, getBasicLabs, studios, refs }) {
   };
 }
 
-function createViewLoaders({ state, getMol, router, refs }) {
+function createViewLoaders({ state, getMol, router, studios, refs }) {
   let atlasMountPromise = null;
   let evalMountPromise = null;
 
@@ -424,6 +424,16 @@ function createViewLoaders({ state, getMol, router, refs }) {
         setMode: router.setMode,
         selectAtlasChapter,
         openLab: (labId) => router.switchLab(labId),
+        onSelectRef: (refId) => {
+          const found = (state.diseases || []).find(d => d.id === refId);
+          if (found) getMol()?.selectDiseaseByObj(found);
+        },
+        onOpenStudio: (which) => {
+          if (which === 'replication') studios?.openReplication();
+          else if (which === 'transcription') studios?.openTranscription();
+          else if (which === 'ribosome') studios?.openRibosome();
+          else if (which === 'structure') studios?.openProtein(1);
+        },
         showCaseReturnBanner: (caseObj) => {
           unshelveHost($('view-workbench'));
           const banner = $('wb-case-return-banner');
@@ -534,7 +544,7 @@ async function init() {
 
   const studios = createStudioLaunchers({ state, getMol: () => molApi, router, ensureLabMounted: (t) => ensureLabMounted(t) });
   ensureLabMounted = createLabLoader({ state, getMol: () => molApi, getBasicLabs: () => basicLabs, studios, refs });
-  const views = createViewLoaders({ state, getMol: () => molApi, router, refs });
+  const views = createViewLoaders({ state, getMol: () => molApi, router, studios, refs });
   lazyHooks.atlas = views.ensureAtlasMounted;
   lazyHooks.evaluation = views.ensureEvalMounted;
 
@@ -636,6 +646,7 @@ async function init() {
     onClearProgress: async () => {
       molApi.clearMissions();
       ['quizMistakes', 'casesCompleted', 'mockHistory', 'atlasQuizDone'].forEach(k => setPref(`proteinSynthesis.${k}`, '[]'));
+      setPref('proteinSynthesis.caseProgressMap', '{}');
       setPref('proteinSynthesis.betaQuizBest', '0');
       await Promise.all([saveMastery({ bestScore: 0, axisStats: {}, atlasSolved: [] }), saveFlashcardsSrs({})]);
       const [snaps, notes] = await Promise.all([listRecords('snapshots'), listRecords('notebook')]);

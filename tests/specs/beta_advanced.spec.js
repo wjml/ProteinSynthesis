@@ -1329,4 +1329,54 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Rodadas 5A & 5B: Ctrl+K rodapé, barra Projetor, Atlas Caps 10-11, Casos com evidência e refs primárias nos Estúdios', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await expect(page.locator('#view-workbench')).toBeVisible();
+
+    // 1. Ctrl+K rodapé com contador e atalhos
+    await page.locator('#beta-search-btn').click();
+    await expect(page.locator('#search-dialog')).toBeVisible();
+    await expect(page.locator('#search-count')).toContainText(/resultado/);
+    await expect(page.locator('#search-footer')).toContainText('↑↓ navegar');
+    await page.locator('#search-close-btn').click();
+
+    // 2. Modo Projetor exibe #wb-projector-nav e permite trocar de módulo
+    await page.locator('#beta-projector-btn').click();
+    await expect(page.locator('#wb-projector-nav')).toBeVisible();
+    await page.locator('#wb-projector-lab-select').selectOption('mendel');
+    await expect(page.locator('#lab-panel-mendel')).toBeVisible();
+    await page.locator('#wb-projector-exit-btn').click();
+    await expect(page.locator('#wb-projector-nav')).toBeHidden();
+
+    // 3. Atlas Caps 10-11 sem rótulo "Básica:" enganoso
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('#view-atlas')).toBeVisible();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="regulation"]').click();
+    await expect(page.locator('#atlas-ch-regulation')).toContainText('Fundamento Molecular: Operon lac');
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="clinical"]').click();
+    await expect(page.locator('#atlas-ch-clinical')).toContainText('Fundamento Clínico: Farmacogenética CPIC');
+
+    // 4. Casos Clínicos com #case-evidence-box
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#view-evaluation')).toBeVisible();
+    await page.locator('#eval-hub-tabs [data-eval-tab="cases"]').click();
+    await expect(page.locator('#case-evidence-box')).toBeVisible();
+    await expect(page.locator('#case-evidence-box')).toContainText('PCR-RFLP DdeI');
+
+    // 5. Estúdio modal exibe acordeão de Referências Primárias
+    await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
+    await page.locator('#wb-ref-list .ref-item').first().click();
+    await page.locator('#wb-protein-struct-btn').click();
+    await expect(page.locator('#protein-structure-dialog .studio-refs-box')).toBeVisible();
+    await page.locator('#prot-close-btn').click();
+
+    const domCount = await page.evaluate(() => document.querySelectorAll('*').length);
+    expect(domCount).toBeLessThan(2500);
+    expect(errors).toEqual([]);
+  });
 });

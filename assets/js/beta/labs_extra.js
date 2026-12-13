@@ -253,8 +253,8 @@ export function renderPedigreeSvg(patternKey, options = {}) {
 
     if (showProband && n.id === probandId) {
       const arrow = document.createElementNS(svgNS, 'text');
-      arrow.setAttribute('x', n.x - 24);
-      arrow.setAttribute('y', n.y + 18);
+      arrow.setAttribute('x', n.x - 32);
+      arrow.setAttribute('y', n.y + 24);
       arrow.setAttribute('font-size', '14');
       arrow.setAttribute('font-weight', '700');
       arrow.setAttribute('fill', 'var(--danger)');

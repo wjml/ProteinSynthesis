@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v65/);
+  assert.match(swSrc, /protein-synthesis-beta-v66/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1243,4 +1243,36 @@ test('Onda 4: svg_scene_pool (camadas retidas + memo), app.js init() < 300 linha
   }
   const betaHtml = fs.readFileSync(path.join(rootDir, 'beta.html'), 'utf8');
   assert.equal((betaHtml.match(/\bu-w-(?:54|58|60|62|64|66|68|70|74)\b/g) || []).length, 0);
+});
+
+test('Rodadas 5A & 5B: 100% hints + >=20 ENEM no quiz_bank, lac 4%, VCF/FMR1/BA1/CFTR, Casos com evidência e SW v66', async () => {
+  const { STATIC_QUIZ_BANK } = await import('../../assets/js/beta/quiz_bank.js');
+  const adv = await import('../../assets/js/beta/advanced_genomics_engines.js');
+  const res = await import('../../assets/js/beta/research_engines.js');
+  const bio = await import('../../assets/js/shared/bioinformatics.js');
+  const ped = await import('../../assets/js/beta/pedagogy_engines.js');
+  const labs = await import('../../assets/js/beta/labs.js');
+
+  // 1. Curadoria completa do quiz_bank
+  const enemItems = STATIC_QUIZ_BANK.filter(q => q.enem === true);
+  assert.ok(enemItems.length >= 20, `Esperado >= 20 questões ENEM, encontrado ${enemItems.length}`);
+  assert.equal(STATIC_QUIZ_BANK.every(q => typeof q.hint === 'string' && q.hint.trim().length > 10), true);
+  assert.equal(STATIC_QUIZ_BANK.every(q => typeof q.exp === 'string' && q.exp.trim().length > 10), true);
+  assert.equal(STATIC_QUIZ_BANK.some(q => /\(pois\s/i.test(q.correct || '')), false);
+
+  // 2. Rigor científico fino (5A)
+  assert.equal(labs.computeLinkage(0.2, 'coupling', 'testcross').recombPct, 20);
+  const lacInEx = adv.simulateLacOperon({ glucose: true, lactose: true, genotype: 'wt' });
+  assert.equal(lacInEx.levelPct, 4);
+  const lacMero = adv.simulateLacOperon({ glucose: false, lactose: false, genotype: 'mero_oc_cis' });
+  assert.match(lacMero.stateLabel, /lacZ⁻Y⁺A⁺/);
+  assert.match(adv.REPEAT_DISORDERS.FMR1.inheritance, /lionização/i);
+  const cftrRef = bio.DISEASE_CATALOG.find(d => d.id === 'cftr');
+  assert.match(cftrRef.summary, /c\.1521_1523delCTT/);
+  assert.match(res.classifyAcmg2015(['BA1']).rule, /HBB rs334/);
+
+  // 3. Casos Clínicos com mini-evidências estruturadas (5B)
+  for (const c of Object.values(ped.CLINICAL_CASE_TRAILS)) {
+    assert.ok(c.evidence && c.evidence.tag && Array.isArray(c.evidence.lines) && c.evidence.lines.length >= 2, `Caso ${c.id} sem evidence`);
+  }
 });

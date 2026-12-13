@@ -223,7 +223,7 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
 
     await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
     await expect(page.locator('#view-evaluation')).toBeVisible();
-    await expect(page.locator('#quiz-meta-badge')).toContainText('Banco (155)');
+    await expect(page.locator('#quiz-meta-badge')).toContainText('Banco (161)');
     await page.locator('#beta-quiz-hint-btn').click();
     await expect(page.locator('#eval-hint')).toBeVisible();
     await expect(page.locator('#docente-school')).toBeHidden();

@@ -120,8 +120,8 @@ export const BNCC_LESSON_PLANS = {
     ],
     timeline: [
       { min: '0–10 min', stage: 'Problematização', action: 'Abrir Atlas Cap. 1 e Cap. 5 mostrando o fluxo DNA → RNAm → Proteína (Dobramento 1ª–4ª) e eritrócitos em foice.', nav: { mode: 'atlas', ch: 'diseases' } },
-      { min: '10–25 min', stage: 'Dogma Contínuo & Bancada', action: 'Carregar HBB (HbS), observar o Dogma Central Integrado (Núcleo → Poro → Ribossomo 80S) e localizar o códon 7 na fita duplex.', nav: { mode: 'workbench', lab: 'dogma' } },
-      { min: '25–40 min', stage: 'Estrutura (1ª–4ª) & Anfinsen', action: 'Abrir Estrutura (1ª–4ª), testar o POE de desnaturação de Anfinsen a 85 °C (3ª ordem) e comparar hemácia HbS vs HbA curada na 4ª Ordem.', nav: { mode: 'workbench', lab: 'molecular' } },
+      { min: '10–25 min', stage: 'Dogma Contínuo & Bancada', action: 'Carregar HBB (HbS), observar o Dogma Central Integrado (Núcleo → Poro → Ribossomo 80S) e localizar o códon 7 na fita duplex.', nav: { mode: 'workbench', lab: 'dogma', refId: 'sickle' } },
+      { min: '25–40 min', stage: 'Estrutura (1ª–4ª) & Anfinsen', action: 'Abrir Estrutura (1ª–4ª), testar o POE de desnaturação de Anfinsen a 85 °C (3ª ordem) e comparar hemácia HbS vs HbA curada na 4ª Ordem.', nav: { mode: 'workbench', lab: 'molecular', refId: 'sickle', studio: 'structure' } },
       { min: '40–50 min', stage: 'Checagem Formativa', action: 'Concluir a Missão 5 ("Salve a Hemácia"), resolver 4 questões do Quiz (ENEM/Molecular) ou gerar Lista A4 Tipo A+B.', nav: { mode: 'evaluation' } }
     ]
   },
@@ -139,7 +139,7 @@ export const BNCC_LESSON_PLANS = {
     ],
     timeline: [
       { min: '0–10 min', stage: 'Contextualização', action: 'Explorar Cap. 6 do Atlas sobre imunidade bacteriana adaptativa e ensaios Casgevy em HbS.', nav: { mode: 'atlas', ch: 'crispr' } },
-      { min: '10–30 min', stage: 'Busca de PAMs', action: 'Carregar HBB 57 nt na Bancada CRISPR, comparar alvos SpCas9 vs LbCas12a e aplicar edição HDR.', nav: { mode: 'workbench', lab: 'crispr' } },
+      { min: '10–30 min', stage: 'Busca de PAMs', action: 'Carregar HBB 57 nt na Bancada CRISPR, comparar alvos SpCas9 vs LbCas12a e aplicar edição HDR.', nav: { mode: 'workbench', lab: 'crispr', refId: 'hbb_crispr' } },
       { min: '30–40 min', stage: 'Segurança Off-Target', action: 'Testar scanner de off-targets e discutir critérios éticos em células somáticas vs germinativas.', nav: { mode: 'workbench', lab: 'crispr' } },
       { min: '40–50 min', stage: 'Síntese Avaliativa', action: 'Registrar hipótese em Anotações e resolver questões de Biotecnologia no Quiz.', nav: { mode: 'evaluation' } }
     ]
@@ -246,6 +246,14 @@ export const CLINICAL_CASE_TRAILS = {
     id: 'case_hbs',
     title: 'Caso 1 · Crises Vaso-Oclusivas & Diagnóstico HbA/HbS',
     summary: 'Paciente pediátrico, 6 anos, dactilite dolorosa recorrente e anemia hemolítica normocítica.',
+    evidence: {
+      tag: 'EVIDÊNCIA LABORATORIAL · PCR-RFLP DdeI (HBB Éxon 1 — 294 pb)',
+      lines: [
+        'HbA (WT · 5\'-CTGAG-3\'): clivado por DdeI → 113 pb + 88 pb + 93 pb',
+        'HbS (c.20A>T · 5\'-CTGTG-3\'): perda do sítio → banda diagnóstica 201 pb + 93 pb',
+        'Eletroforese Hb: HbS = 91% · HbF = 6% · HbA₂ = 3% · HbA = 0% (Homozigoto SS)'
+      ]
+    },
     jump: { mode: 'workbench', lab: 'research', subTab: 'pcr' },
     steps: [
       {
@@ -290,6 +298,14 @@ export const CLINICAL_CASE_TRAILS = {
     id: 'case_lynch',
     title: 'Caso 2 · Síndrome de Lynch & Instabilidade de Microssatélites',
     summary: 'Homem, 39 anos, adenocarcinoma colorretal proximal com história familiar em 3 gerações consecutivas.',
+    evidence: {
+      tag: 'EVIDÊNCIA ANATOMOPATOLÓGICA & MOLECULAR · IHQ + MSI + MSH2',
+      lines: [
+        'IHQ Tumoral: MLH1 (+) · PMS2 (+) · MSH2 (AUSENTE) · MSH6 (AUSENTE)',
+        'Painel Bethesda (BAT25/BAT26/NR21/NR24/MONO27): 5/5 instáveis → MSI-High',
+        'Sequenciamento MSH2 Éxon 5: variante nonsense 310 nt à montante da última EJC (>55 nt)'
+      ]
+    },
     jump: { mode: 'workbench', lab: 'regulation', subTab: 'repair' },
     steps: [
       {
@@ -334,6 +350,14 @@ export const CLINICAL_CASE_TRAILS = {
     id: 'case_codeine',
     title: 'Caso 3 · Farmacogenética CPIC & Emergência Pós-Operatória',
     summary: 'Criança pós-amigdalectomia apresentou sonolência severa e depressão respiratória após dose usual de Codeína.',
+    evidence: {
+      tag: 'EVIDÊNCIA FARMACOGENÉTICA & VCF · CYP2D6 + PAINEL CLÍNICO',
+      lines: [
+        'Genotipagem CYP2D6: *1/*1×N (duplicação funcional · Activity Score ≥ 3.0 → UM)',
+        'Linha VCF controle: chr22:42126611 · GT=0/1 · DP=140× · VAF=49% · GQ=99 · FILTER=PASS',
+        'Nível sérico de morfina livre: 4× acima da faixa terapêutica após dose padrão de codeína'
+      ]
+    },
     jump: { mode: 'workbench', lab: 'clinical', subTab: 'pgx' },
     steps: [
       {
@@ -378,6 +402,14 @@ export const CLINICAL_CASE_TRAILS = {
     id: 'case_fmr1',
     title: 'Caso 4 · Antecipação Genética & Epigenética (X Frágil)',
     summary: 'Menino com atraso de linguagem e macroorquidismo; avô materno desenvolveu tremor de intenção tardio (FXTAS).',
+    evidence: {
+      tag: 'EVIDÊNCIA MOLECULAR · TP-PCR & METILAÇÃO CpG EM FMR1 (Xq27.3)',
+      lines: [
+        'Avô materno (I-1): 85× CGG (Pré-mutação · não metilada · risco FXTAS)',
+        'Mãe (II-2): 29× / 95× CGG (Portadora pré-mutação · instabilidade meiótica materna)',
+        'Probando (III-1): >240× CGG + Ilha CpG hipermetilada (5mC) → silenciamento de FMRP'
+      ]
+    },
     jump: { mode: 'workbench', lab: 'clinical', subTab: 'repeats' },
     steps: [
       {
