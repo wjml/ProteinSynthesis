@@ -14,6 +14,7 @@ import {
   buildLocalBasePath,
   emitLocalRotatedBase
 } from './dna_glyphs.js';
+import { renderAminoAcidSvg } from './aa_svg_structures.js';
 import {
   build3dDefs,
   classSphereFill,
@@ -200,10 +201,18 @@ export function openAaDialog(aa, wildAa = null) {
   if (!dialog || !aa) return;
 
   const details = AA_DETAILS[aa.abbr] || { pka: '—', note: '' };
+  const svgHost = document.getElementById('aa-dlg-svg');
   const img = document.getElementById('aa-dlg-img');
   if (img) {
     img.src = `assets/images/aminoacids/${aa.abbr}.png`;
     img.alt = `Fórmula estrutural 2D de ${aa.name} (${aa.abbr})`;
+  }
+  if (svgHost) {
+    svgHost.innerHTML = renderAminoAcidSvg(aa.abbr, aa.type);
+    svgHost.hidden = false;
+    if (img) img.hidden = true;
+  } else if (img) {
+    img.hidden = false;
   }
 
   const posEl = document.getElementById('aa-dlg-pos');
@@ -228,7 +237,7 @@ export function openAaDialog(aa, wildAa = null) {
   if (antiEl) antiEl.textContent = `3'-${anticodonFor(aa.codon)}-5'`;
   if (mwEl) mwEl.textContent = `${aa.mw} Da`;
   if (kdEl) kdEl.textContent = `${aa.kd > 0 ? '+' : ''}${aa.kd}`;
-  if (pkaEl) pkaEl.textContent = details.pka === '—' ? 'Não ionizável' : `pKa ${details.pka}`;
+  if (pkaEl) pkaEl.textContent = details.pka === '—' ? 'Cadeia lateral (R): Não ionizável' : `Cadeia lateral (R): pKa ${details.pka}`;
   if (noteEl) noteEl.textContent = details.note;
 
   if (mutEl) {
@@ -481,10 +490,14 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     }).join('');
     return [
       `<g class="dogma-svg-hit" data-ribo-hit="${hit}" tabindex="0" role="button" aria-label="${label}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${op.toFixed(2)}">`,
-      `<path d="M -7 -24 H 7 V -10 C 20 -13 28 -7 26 2 C 24 10 14 8 8 4 V 15 Q 8 24 38 24 V 28 H -38 V 24 Q -8 24 -8 15 V 4 C -14 8 -24 10 -26 2 C -28 -7 -20 -13 -7 -10 Z" fill="color-mix(in srgb, ${clr} 20%, var(--surface))" stroke="${clr}" stroke-width="2" stroke-linejoin="round" filter="url(#rb3d-shadow)"/>`,
+      `<path d="M -6 -26 H 6 V -11 C 19 -15 30 -8 27 2 C 25 11 14 9 8 4 V 15 Q 8 24 38 24 V 28 H -38 V 24 Q -8 24 -8 15 V 4 C -14 9 -25 11 -27 2 C -30 -8 -19 -15 -6 -11 Z" fill="color-mix(in srgb, ${clr} 26%, var(--surface))" stroke="${clr}" stroke-width="2.1" stroke-linejoin="round" filter="url(#rb3d-shadow)"/>`,
+      `<path d="M -3 -24 V -9 C -13 -11 -21 -6 -20 1 C -19 5 -13 5 -9 2 V 16" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4" stroke-linecap="round"/>`,
+      `<circle cx="17" cy="-2" r="4.2" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
+      `<circle cx="-17" cy="-2" r="4.2" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
+      `<text x="0" y="-16" text-anchor="middle" font-size="5.2" font-weight="800" font-family="var(--font-mono)" fill="${clr}">CCA</text>`,
       `<text x="0" y="22" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">3'—5'</text>`,
       teethHtml,
-      cargo && cargoOp > 0.05 ? `<g opacity="${cargoOp.toFixed(2)}"><rect x="-20" y="-42" width="40" height="15" rx="7.5" fill="${clr}" stroke="var(--surface)" stroke-width="1.3"/><text x="0" y="-32" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="${opts.cargoInk || 'var(--on-accent)'}">${cargo}</text></g>` : '',
+      cargo && cargoOp > 0.05 ? `<g opacity="${cargoOp.toFixed(2)}"><line x1="0" y1="-26" x2="0" y2="-30" stroke="${clr}" stroke-width="1.8"/><rect x="-21" y="-44" width="42" height="16" rx="8" fill="${clr}" stroke="var(--surface)" stroke-width="1.4" filter="url(#rb3d-shadow)"/><text x="0" y="-33.5" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="${opts.cargoInk || 'var(--on-accent)'}">${cargo}</text></g>` : '',
       `</g>`
     ].join('');
   };

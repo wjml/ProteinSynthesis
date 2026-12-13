@@ -718,9 +718,11 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
           svg.appendChild(elSvg('rect', { x: bx.toFixed(1), y: (76 - hAlt).toFixed(1), width: (bw - 2).toFixed(1), height: hAlt, fill: 'var(--base-t)' }));
         }
       }
+      const refDepth = v.adRef !== undefined && v.adRef !== null ? v.adRef : Math.round((Number(v.dp) || 0) * (1 - effVaf));
+      const altDepth = v.adAlt !== undefined && v.adAlt !== null ? v.adAlt : Math.round((Number(v.dp) || 0) * effVaf);
       svg.appendChild(elSvg('text', { x: 548, y: 60, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `DP ${v.dp}×`));
       svg.appendChild(elSvg('text', { x: locusX, y: 88, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
-        `Ref: ${v.ref}  |  Alt: ${v.alt}`));
+        `Ref: ${v.ref} (${refDepth}×)  |  Alt: ${v.alt} (${altDepth}×)`));
 
       // Track 2: 11 leituras alinhadas Fwd / Rev com marca de variante no centro
       const totalReads = 11;
@@ -734,8 +736,8 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
         const rx = trackX + (i % 3) * 10;
         svg.appendChild(elSvg('rect', {
           x: rx, y, width: trackW - 20, height: 6.8, rx: 3,
-          fill: isAlt ? 'color-mix(in srgb, var(--base-t) 16%, var(--surface-alt))' : 'var(--surface-alt)',
-          stroke: isAlt ? 'var(--base-t)' : 'var(--border)', 'stroke-width': 0.9
+          fill: isAlt ? 'color-mix(in srgb, var(--base-t) 18%, var(--surface-alt))' : 'color-mix(in srgb, var(--muted) 16%, var(--surface-alt))',
+          stroke: isAlt ? 'var(--base-t)' : 'color-mix(in srgb, var(--muted) 52%, var(--border))', 'stroke-width': 0.95
         }));
         if (isAlt) {
           svg.appendChild(elSvg('rect', { x: locusX - 6, y: y - 0.5, width: 12, height: 7.8, rx: 2, fill: 'var(--base-t)' }));

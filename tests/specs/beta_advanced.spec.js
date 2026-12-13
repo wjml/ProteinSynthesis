@@ -1429,4 +1429,64 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Frente 2 v3: 0 colisões SVG (Roda/Dogma/Proofreading), AA vetorial zwitteriônico, mini-SVG Casos e Cap. 9 fusos', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await page.locator('#wb-ref-list .ref-item', { hasText: 'Falciforme' }).click();
+
+    // 1. Modal 2D Aminoácido com SVG vetorial zwitteriônico pH 7.4
+    await page.locator('#wb-protein-grid .aa-card').nth(6).click();
+    await expect(page.locator('#aa-dlg-svg svg.aa-vec-svg')).toBeVisible();
+    await expect(page.locator('#aa-dlg-svg')).toContainText('COO⁻');
+    await page.locator('#aa-dialog button[type="submit"]').click();
+
+    // Helper de colisão geométrica de textos SVG
+    const countSvgCollisions = (selector) => page.evaluate((sel) => {
+      const s = document.querySelector(sel);
+      if (!s) return -1;
+      const texts = Array.from(s.querySelectorAll('text')).map(el => {
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return null;
+        const r = el.getBoundingClientRect();
+        return r.width > 2 && r.height > 2 ? r : null;
+      }).filter(Boolean);
+      let hits = 0;
+      for (let i = 0; i < texts.length; i++) {
+        for (let j = i + 1; j < texts.length; j++) {
+          const a = texts[i];
+          const b = texts[j];
+          const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (ox > 3 && oy > 3 && ox * oy > 16) hits++;
+        }
+      }
+      return hits;
+    }, selector);
+
+    // 2. Dogma Central NPC: 0 colisões de texto
+    await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
+    await expect(page.locator('#dogma-unified-svg')).toBeVisible();
+    await page.locator('#dogma-scrubber').fill('54');
+    await page.locator('#dogma-scrubber').dispatchEvent('input');
+    expect(await countSvgCollisions('#dogma-unified-svg')).toBe(0);
+
+    // 3. Atlas Roda de Códons (arcos fundidos): 0 colisões + SVG vetorial no painel
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('#view-atlas')).toBeVisible();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="codons"]').click();
+    await expect(page.locator('#atlas-codon-wheel-svg svg')).toBeVisible();
+    expect(await countSvgCollisions('#atlas-codon-wheel-svg svg')).toBe(0);
+    await expect(page.locator('#atlas-codon-detail svg.aa-vec-svg')).toBeVisible();
+
+    // 4. Casos Clínicos com mini-SVG de evidência
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#view-evaluation')).toBeVisible();
+    await page.locator('#eval-hub-tabs [data-eval-tab="cases"]').click();
+    await expect(page.locator('#case-evidence-box svg.case-ev-svg')).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
 });

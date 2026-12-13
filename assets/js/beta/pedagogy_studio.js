@@ -359,6 +359,56 @@ export function initPedagogyHub({
     return `${c.summary} ${st.prompt}. ${order.map((oi, k) => `Alternativa ${k + 1}: ${st.opts[oi]}`).join('. ')}`;
   }, '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir');
 
+  const buildCaseEvidenceSvg = (caseId) => {
+    if (caseId === 'case_hbs') {
+      return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Mini-gel PCR-RFLP DdeI comparando HbA e HbS">
+        <rect x="2" y="2" width="176" height="70" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="52" y="15" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">HbA (WT)</text>
+        <text x="128" y="15" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">HbS (SS)</text>
+        <rect x="28" y="20" width="48" height="44" rx="4" fill="var(--surface-alt)" stroke="var(--border)"/>
+        <rect x="104" y="20" width="48" height="44" rx="4" fill="var(--surface-alt)" stroke="var(--border)"/>
+        <rect x="36" y="42" width="32" height="3.5" rx="1.5" fill="var(--accent)"/><text x="52" y="39" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">113 pb</text>
+        <rect x="36" y="53" width="32" height="3.5" rx="1.5" fill="var(--accent)" opacity="0.8"/><text x="52" y="63" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">88+93</text>
+        <rect x="112" y="30" width="32" height="4.2" rx="1.5" fill="var(--danger)"/><text x="128" y="27" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">201 pb</text>
+        <rect x="112" y="54" width="32" height="3.2" rx="1.5" fill="var(--accent)" opacity="0.75"/><text x="128" y="63" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">93 pb</text>
+      </svg>`;
+    }
+    if (caseId === 'case_cftr') {
+      return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Deleção in-frame de 3 pb c.1521_1523delCTT em CFTR">
+        <rect x="2" y="2" width="176" height="70" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="90" y="16" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">CFTR Éxon 11 · ΔF508</text>
+        <text x="90" y="34" text-anchor="middle" font-size="8.6" font-family="var(--font-mono)" fill="var(--fg)">ATC ATC <tspan fill="var(--danger)" text-decoration="line-through">TTT</tspan> GGT</text>
+        <text x="90" y="50" text-anchor="middle" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">Ile507 · [ΔPhe508] · Gly509</text>
+        <text x="90" y="64" text-anchor="middle" font-size="6.8" font-family="var(--font-mono)" fill="var(--muted)">Deleção in-frame (−3 pb)</text>
+      </svg>`;
+    }
+    if (caseId === 'case_pgx' || caseId === 'case_cyp2d6') {
+      return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Escala Activity Score CYP2D6 CPIC">
+        <rect x="2" y="2" width="176" height="70" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="90" y="15" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">CPIC · CYP2D6 Activity Score</text>
+        <rect x="16" y="28" width="36" height="10" rx="3" fill="var(--base-a)" opacity="0.65"/>
+        <rect x="54" y="28" width="54" height="10" rx="3" fill="var(--accent)" opacity="0.75"/>
+        <rect x="110" y="28" width="54" height="10" rx="3" fill="var(--danger)" opacity="0.82"/>
+        <circle cx="146" cy="33" r="5.5" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.6"/>
+        <text x="34" y="51" text-anchor="middle" font-size="6.6" font-family="var(--font-mono)" fill="var(--muted)">PM/IM</text>
+        <text x="81" y="51" text-anchor="middle" font-size="6.6" font-family="var(--font-mono)" fill="var(--accent)">NM (1,25–2,25)</text>
+        <text x="137" y="51" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">UM (&gt;2,25)</text>
+        <text x="90" y="64" text-anchor="middle" font-size="6.8" font-family="var(--font-mono)" fill="var(--danger)">↑ Morfina · Evitar Codeína</text>
+      </svg>`;
+    }
+    return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Faixas de expansão de trincas CGG em FMR1">
+      <rect x="2" y="2" width="176" height="70" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+      <text x="90" y="15" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Expansão CGG · 5'-UTR</text>
+      <rect x="16" y="28" width="44" height="10" rx="3" fill="var(--accent)" opacity="0.75"/>
+      <rect x="62" y="28" width="48" height="10" rx="3" fill="var(--base-t)" opacity="0.82"/>
+      <rect x="112" y="28" width="52" height="10" rx="3" fill="var(--danger)" opacity="0.85"/>
+      <text x="38" y="51" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">5–44</text>
+      <text x="86" y="51" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--base-t)">55–200</text>
+      <text x="138" y="51" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">&gt;200 CGG</text>
+      <text x="90" y="64" text-anchor="middle" font-size="6.8" font-family="var(--font-mono)" fill="var(--danger)">Hipermetilação CpG → Silenciamento</text>
+    </svg>`;
+  };
+
   const renderClinicalCase = () => {
     activeCaseId = $('case-select')?.value || 'case_hbs';
     const c = CLINICAL_CASE_TRAILS[activeCaseId] || CLINICAL_CASE_TRAILS.case_hbs;
@@ -369,14 +419,22 @@ export function initPedagogyHub({
     if (evBox) {
       evBox.textContent = '';
       if (c.evidence) {
+        const grid = document.createElement('div');
+        grid.className = 'case-evidence-grid';
+        const txtCol = document.createElement('div');
         const strong = document.createElement('strong');
         strong.textContent = c.evidence.tag;
-        evBox.appendChild(strong);
+        txtCol.appendChild(strong);
         (c.evidence.lines || []).forEach((line) => {
           const div = document.createElement('div');
           div.textContent = `• ${line}`;
-          evBox.appendChild(div);
+          txtCol.appendChild(div);
         });
+        const svgCol = document.createElement('div');
+        svgCol.className = 'case-evidence-svg';
+        svgCol.innerHTML = buildCaseEvidenceSvg(c.id);
+        grid.append(txtCol, svgCol);
+        evBox.appendChild(grid);
         evBox.hidden = false;
       } else {
         evBox.hidden = true;

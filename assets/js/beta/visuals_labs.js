@@ -206,8 +206,9 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
   const isM1 = phase === 'meiosis1';
   const originLabel = origin === 'paternal' ? 'Espermatogênese (XY)' : 'Ovogênese (XX)';
 
-  // Célula 2n
-  svg.appendChild(elSvg('circle', { cx: 64, cy: 74, r: 28, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 2 }));
+  // Célula 2n com citoplasma translúcido 3D + brilho especular
+  svg.appendChild(elSvg('circle', { cx: 64, cy: 74, r: 29, fill: 'color-mix(in srgb, var(--accent) 10%, var(--surface))', stroke: 'var(--accent)', 'stroke-width': 2.2 }));
+  svg.appendChild(elSvg('path', { d: 'M 44 62 A 22 22 0 0 1 74 49', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 2.4, 'stroke-linecap': 'round', opacity: 0.72 }));
   svg.appendChild(elSvg('text', { x: 64, y: 71, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, '2n'));
   svg.appendChild(elSvg('text', { x: 64, y: 86, 'text-anchor': 'middle', 'font-size': 8.5, fill: 'var(--muted)' }, originLabel.split(' ')[0]));
 
@@ -217,16 +218,17 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
   svg.appendChild(elSvg('text', { x: 136, y: 20, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: isM1 ? 'var(--danger)' : 'var(--muted)' },
     isM1 ? '✕ Não-Disjunção M-I' : 'Meiose I Normal'));
 
-  // Células pós-Meiose I (com díades duplicadas em X representando cromátides-irmãs ainda unidas!)
+  // Células pós-Meiose I com citoplasma translúcido e fibras de fuso sutis
   const m1Labels = isM1 ? ['n + 1', 'n - 1'] : ['n', 'n'];
   [40, 108].forEach((cy, idx) => {
     const anom = isM1;
     const strokeClr = anom ? 'var(--danger)' : 'var(--accent)';
     svg.appendChild(elSvg('circle', {
       cx: 204, cy, r: 22,
-      fill: anom ? 'var(--danger-soft)' : 'var(--surface)',
-      stroke: strokeClr, 'stroke-width': 1.8
+      fill: anom ? 'var(--danger-soft)' : 'color-mix(in srgb, var(--accent) 9%, var(--surface))',
+      stroke: strokeClr, 'stroke-width': 1.9
     }));
+    svg.appendChild(elSvg('line', { x1: 185, y1: cy, x2: 223, y2: cy, stroke: strokeClr, 'stroke-width': 0.9, 'stroke-dasharray': '2.5 2.5', opacity: 0.4 }));
     // Ilustra díades em X (2 díades em n+1, 1 díade em n, 0 em n-1)
     const dyads = isM1 ? (idx === 0 ? [-7, 7] : []) : [0];
     dyads.forEach((dx) => {
@@ -331,8 +333,8 @@ export function renderCrisprMap(host, dna, target) {
       label: 'PAM NGG', ink: '#ffffff', fontSize: 7.5
     });
     parts.push(
-      `<line x1="364" y1="34" x2="364" y2="86" stroke="var(--danger)" stroke-width="2" stroke-dasharray="3 2"/>`,
-      `<text x="364" y="26" text-anchor="middle" font-size="8.0" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--danger)">DSB (−3 pb)</text>`,
+      `<line x1="364" y1="30" x2="364" y2="86" stroke="var(--danger)" stroke-width="2" stroke-dasharray="3 2"/>`,
+      `<text x="364" y="16" text-anchor="middle" font-size="8.0" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--danger)" stroke="var(--surface)" stroke-width="3" paint-order="stroke">DSB (−3 pb)</text>`,
       `<text x="320" y="114" text-anchor="middle" font-size="8.4" font-family="IBM Plex Mono, monospace" fill="var(--muted)">Carregue uma sequência (≥24 nt) e clique em "Buscar Sítios PAM" para mapear alvos reais SpCas9/Cas12a.</text>`
     );
     svgEmpty.innerHTML = parts.join('');

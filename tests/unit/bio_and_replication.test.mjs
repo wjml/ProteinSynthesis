@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v67/);
+  assert.match(swSrc, /protein-synthesis-beta-v68/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1275,4 +1275,17 @@ test('Rodadas 5A & 5B: 100% hints + >=20 ENEM no quiz_bank, lac 4%, VCF/FMR1/BA1
   for (const c of Object.values(ped.CLINICAL_CASE_TRAILS)) {
     assert.ok(c.evidence && c.evidence.tag && Array.isArray(c.evidence.lines) && c.evidence.lines.length >= 2, `Caso ${c.id} sem evidence`);
   }
+});
+
+test('Frente 2 v3: renderAminoAcidSvg gera SVGs vetoriais zwitteriônicos válidos para todos os 20 aminoácidos + STOP', async () => {
+  const { renderAminoAcidSvg, SUPPORTED_AA_CODES } = await import('../../assets/js/beta/aa_svg_structures.js');
+  assert.equal(SUPPORTED_AA_CODES.length, 20);
+  for (const code of SUPPORTED_AA_CODES) {
+    const svg = renderAminoAcidSvg(code, 'Apolar');
+    assert.match(svg, /<svg[^>]+class="aa-vec-svg"/);
+    assert.match(svg, /COO⁻/);
+    assert.doesNotMatch(svg, /\b(NaN|Infinity|undefined)\b/);
+  }
+  const stopSvg = renderAminoAcidSvg('STOP', 'Término');
+  assert.match(stopSvg, /STOP/);
 });

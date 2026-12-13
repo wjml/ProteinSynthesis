@@ -569,7 +569,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     riboParts.push(`<g class="dogma-svg-hit" data-dogma-hit-phase="3" opacity="${op4.toFixed(2)}">`);
     riboParts.push(`<text x="534" y="62" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isEuk ? '4. TRADUÇÃO NO RIBOSSOMO 80S (CITOPLASMA)' : '4. POLISSOMO 70S ACOPLADO (50S+30S)'}</text>`);
     riboParts.push(`<line x1="540" y1="186" x2="964" y2="186" stroke="var(--base-u)" stroke-width="4.4" stroke-linecap="round"/>`);
-    riboParts.push(`<text x="540" y="218" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5' ${mrna.slice(0, 14)}… 3'</text>`);
+    riboParts.push(`<text x="960" y="176" text-anchor="end" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5' ${mrna.slice(0, 14)}… 3'</text>`);
 
     const drawRiboUnit = (rx, aaVisCount, isMini = false) => {
       const sc = isMini ? 0.86 : 1;

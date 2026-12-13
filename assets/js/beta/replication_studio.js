@@ -1322,16 +1322,15 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           const ringOff = (ringCirc * (1 - waitFrac)).toFixed(1);
           enzFrontLayer.push(
             `<g class="repl-svg-enz-hit is-mismatch-reflex" data-enz="exo-fix" tabindex="0" role="button" aria-label="Excisar erro de pareamento com Exonuclease 3'→5'">`,
-            `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="194" width="${badgeW}" height="74" rx="10" fill="rgba(0,0,0,0.001)"/>`,
+            `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="234" width="${badgeW}" height="68" rx="10" fill="rgba(0,0,0,0.001)"/>`,
             `<path d="M ${(mx - 14).toFixed(1)} 238 Q ${mx.toFixed(1)} 225 ${(mx + 14).toFixed(1)} 238" fill="none" stroke="var(--danger)" stroke-width="2.4" stroke-dasharray="3 2"/>`,
             `<circle cx="${mx}" cy="252" r="${pulse.toFixed(1)}" fill="rgba(220,38,38,0.24)" stroke="var(--danger)" stroke-width="2.2" stroke-dasharray="3 2"/>`,
             `<circle class="repl-reflex-ring" cx="${mx}" cy="${wy.toFixed(1)}" r="${ringR}" fill="none" stroke="var(--danger)" stroke-width="2.6" stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringOff}" transform="rotate(-90 ${mx} ${wy.toFixed(1)})"/>`,
-            `<line x1="${badgeX.toFixed(1)}" y1="214" x2="${mx}" y2="${(wy - 9).toFixed(1)}" stroke="var(--danger)" stroke-width="1.3" stroke-dasharray="2.5 2"/>`,
-            `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="196" width="${badgeW}" height="18" rx="9" fill="var(--danger)" stroke="#fff" stroke-width="1.2"/>`,
-            `<text x="${badgeX.toFixed(1)}" y="207.8" text-anchor="middle" font-size="7.3" font-weight="800" font-family="var(--font-mono)" fill="#fff">⚠ Erro! Clique para Excisar (Exo 3'→5')</text>`,
+            `<line x1="${badgeX.toFixed(1)}" y1="278" x2="${mx}" y2="${(wy + 10).toFixed(1)}" stroke="var(--danger)" stroke-width="1.4" stroke-dasharray="2.5 2"/>`,
+            `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="278" width="${badgeW}" height="18" rx="9" fill="var(--danger)" stroke="#fff" stroke-width="1.2"/>`,
+            `<text x="${badgeX.toFixed(1)}" y="289.8" text-anchor="middle" font-size="7.3" font-weight="800" font-family="var(--font-mono)" fill="#fff">⚠ Erro! Clique para Excisar (Exo 3'→5')</text>`,
             `<rect x="${mx - 8.5}" y="${(wy - 9).toFixed(1)}" width="17" height="18" rx="3.5" fill="var(--danger)" stroke="#fff" stroke-width="1.5"/>`,
             `<text x="${mx}" y="${(wy + 3.2).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="#fff">${wrongB}</text>`,
-            `<text x="${mx}" y="264" text-anchor="middle" font-size="7.2" font-weight="700" fill="var(--danger)">✕</text>`,
             `</g>`
           );
           botCallouts.push({ x: mx, text: `1/3 ⚠ Mismatch ${tmplB}·${wrongB}`, bg: 'var(--danger)', fg: '#fff' });
@@ -1413,7 +1412,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       );
       enzFrontLayer.push(
         `<g class="repl-svg-enz-hit" data-enz="hel" data-focus="hel" tabindex="0" role="button" aria-label="${o.helFull}" opacity="${helOp.toFixed(2)}">`,
-        `<polygon points="${(forkX - 18).toFixed(1)},${helCy.toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 20).toFixed(1)},${helCy.toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy + 17).toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy + 17).toFixed(1)}" fill="var(--enz-hel-soft)" stroke="var(--enz-hel)" stroke-width="2.3" opacity="0.88"/>`,
+        `<polygon points="${(forkX - 18).toFixed(1)},${helCy.toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 20).toFixed(1)},${helCy.toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy + 17).toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy + 17).toFixed(1)}" fill="color-mix(in srgb, var(--enz-hel) 24%, var(--surface))" stroke="var(--enz-hel)" stroke-width="2.5" opacity="0.96"/>`,
         entryT > 0.25 ? `<line x1="${(forkX - 7).toFixed(1)}" y1="${biasY.toFixed(1)}" x2="${(forkX + 6).toFixed(1)}" y2="${biasY.toFixed(1)}" stroke="var(--enz-hel)" stroke-width="2.2" stroke-linecap="round" opacity="${entryT.toFixed(2)}"/>` : '',
         entryT > 0.25 ? `<polygon points="${(forkX + 5).toFixed(1)},${(biasY - 3).toFixed(1)} ${(forkX + 11).toFixed(1)},${biasY.toFixed(1)} ${(forkX + 5).toFixed(1)},${(biasY + 3).toFixed(1)}" fill="var(--enz-hel)" opacity="${entryT.toFixed(2)}"/>` : '',
         showOldLblOp > 0.04 ? `<text x="${(forkX + 1).toFixed(1)}" y="${(helCy + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-hel)" opacity="${showOldLblOp.toFixed(2)}">${o.initHel || o.hel}</text>` : '',

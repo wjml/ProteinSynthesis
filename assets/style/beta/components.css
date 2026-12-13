@@ -1333,10 +1333,10 @@ button.aa-card:focus-visible {
 }
 
 .aa-dlg-img-wrap {
-  background: var(--ink-on-dark);
+  background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px;
+  padding: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1430,16 +1430,23 @@ button.aa-card:focus-visible {
 }
 
 .wheel-detail-img {
-  height: 120px;
-  background: var(--surface);
+  height: 164px;
+  background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 8px;
+  padding: 6px;
   margin: 8px 0 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  overflow: hidden;
+}
+
+.wheel-detail-svg .aa-vec-svg {
+  max-height: 148px;
+  width: auto;
+  max-width: 100%;
 }
 
 .wheel-detail-img img {
@@ -2288,6 +2295,21 @@ i.fab {
 
 .metrics-grid .metric-tile:last-child:nth-child(odd) {
   grid-column: 1 / -1;
+}
+
+.aa-dlg-svg-host,
+.wheel-detail-svg {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aa-vec-svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  display: block;
 }
 
 .settings-status {

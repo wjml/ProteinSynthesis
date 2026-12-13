@@ -11,6 +11,7 @@ import { CODONS } from './bio.js';
 import { renderPedigreeSvg, PEDIGREE_PATTERNS } from './labs_extra.js';
 import { GROOVE_OFFSET, emitHelixRibbon } from './dna_glyphs.js';
 import { build3dDefs, emit3dSphere, emit3dCapsule, emit3dEnzymeBlob } from './svg_3d_defs.js';
+import { renderAminoAcidSvg } from './aa_svg_structures.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -697,15 +698,15 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
     ui.degBadge = document.createElement('div');
     ui.degBadge.className = 'muted-text mono wheel-detail-deg';
 
-    // Área de mídia com altura fixa para AA (PNG 2D) ou STOP (sinalização sem colapsar altura!)
+    // Área de mídia com altura fixa para AA (SVG vetorial zwitteriônico pH 7,4) ou STOP
     ui.mediaBox = document.createElement('div');
     ui.mediaBox.className = 'wheel-detail-img';
-    ui.img = document.createElement('img');
-    ui.img.alt = 'Estrutura 2D do aminoácido';
+    ui.svgHost = document.createElement('div');
+    ui.svgHost.className = 'wheel-detail-svg';
     ui.stopPill = document.createElement('div');
     ui.stopPill.className = 'wheel-stop-card mono';
     ui.stopPill.hidden = true;
-    ui.mediaBox.append(ui.img, ui.stopPill);
+    ui.mediaBox.append(ui.svgHost, ui.stopPill);
 
     const meta = document.createElement('div');
     meta.className = 'biochem-metrics';
@@ -761,14 +762,12 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
         : `Degenerescência: ${synCount} ${synCount === 1 ? 'códon único' : 'códons sinônimos'} para ${info.abbr}`;
 
       if (isStop) {
-        ui.img.hidden = true;
+        ui.svgHost.hidden = true;
         ui.stopPill.hidden = false;
         ui.stopPill.textContent = `■ STOP (${STOP_NAMES[codon] || codon}) · Fator RF1/RF2 / eRF1`;
       } else {
-        const nextSrc = `assets/images/aminoacids/${info.abbr}.png`;
-        if (ui.img.getAttribute('src') !== nextSrc) ui.img.setAttribute('src', nextSrc);
-        ui.img.alt = `Estrutura 2D de ${info.name}`;
-        ui.img.hidden = false;
+        ui.svgHost.innerHTML = renderAminoAcidSvg(info.abbr, info.type);
+        ui.svgHost.hidden = false;
         ui.stopPill.hidden = true;
       }
 
@@ -808,7 +807,7 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
       ui.cls.textContent = 'Passo 1 de 3';
       ui.title.textContent = `1ª Base Selecionada: ${b1}`;
       ui.degBadge.textContent = `16 códons possíveis começam com ${b1} — escolha a 2ª base no anel médio`;
-      ui.img.hidden = true;
+      ui.svgHost.hidden = true;
       ui.stopPill.hidden = false;
       ui.stopPill.textContent = `2ª Base: clique em ${b1}U · ${b1}C · ${b1}A · ${b1}G no anel intermediário`;
       ui.metrics[0].textContent = `3'-${rnaToDna[b1]}__-5'`;
@@ -844,7 +843,7 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
       ui.cls.textContent = 'Passo 2 de 3';
       ui.title.textContent = `Prefixo ${b12}_ (4 códons na caixa)`;
       ui.degBadge.textContent = 'Escolha a 3ª base (posição wobble) no anel externo para fechar o aminoácido';
-      ui.img.hidden = true;
+      ui.svgHost.hidden = true;
       ui.stopPill.hidden = false;
       ui.stopPill.textContent = boxList;
       ui.metrics[0].textContent = `3'-${b12.split('').map(x => rnaToDna[x]).join('')}_-5'`;
@@ -961,21 +960,56 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
           'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700,
           'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor', 'pointer-events': 'none'
         }, b3));
-
-        // Rótulo do Aminoácido no anel externo
-        const aaPos = polarToCartesian(cx, cy, 191, midAngle);
-        const rot = midAngle > 180 ? midAngle + 90 : midAngle - 90;
-        svg.appendChild(elSvg('text', {
-          x: aaPos.x.toFixed(1), y: (aaPos.y + 2.5).toFixed(1),
-          'text-anchor': 'middle',
-          transform: `rotate(${rot.toFixed(1)} ${aaPos.x.toFixed(1)} ${aaPos.y.toFixed(1)})`,
-          'font-size': 7.8, 'font-weight': 700,
-          'font-family': 'IBM Plex Mono, monospace',
-          fill: aaColor(info),
-          'pointer-events': 'none'
-        }, info.abbr === 'STOP' ? 'STOP' : info.abbr));
       });
     });
+  });
+
+  // Anel externo agrupado por aminoácidos sinônimos adjacentes (arcos fundidos — 0 colisões!)
+  const orderedCodons = [];
+  WHEEL_BASES.forEach((b1, i1) => {
+    WHEEL_BASES.forEach((b2, i2) => {
+      WHEEL_BASES.forEach((b3, i3) => {
+        const start = i1 * 90 + i2 * 22.5 + i3 * 5.625;
+        orderedCodons.push({ start, end: start + 5.625, info: CODONS[`${b1}${b2}${b3}`] });
+      });
+    });
+  });
+  const mergedRuns = [];
+  for (const c of orderedCodons) {
+    const prev = mergedRuns[mergedRuns.length - 1];
+    if (prev && prev.info.abbr === c.info.abbr) {
+      prev.end = c.end;
+    } else {
+      mergedRuns.push({ start: c.start, end: c.end, info: c.info });
+    }
+  }
+  mergedRuns.forEach((run) => {
+    const pad = 1.0;
+    const sAng = run.start + pad;
+    const eAng = run.end - pad;
+    const midAngle = (run.start + run.end) / 2;
+    const clr = aaColor(run.info);
+    if (eAng > sAng) {
+      const pStart = polarToCartesian(cx, cy, 179, sAng);
+      const pEnd = polarToCartesian(cx, cy, 179, eAng);
+      const largeArc = eAng - sAng > 180 ? 1 : 0;
+      svg.appendChild(elSvg('path', {
+        d: `M ${pStart.x.toFixed(1)} ${pStart.y.toFixed(1)} A 179 179 0 ${largeArc} 1 ${pEnd.x.toFixed(1)} ${pEnd.y.toFixed(1)}`,
+        fill: 'none', stroke: clr, 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.72, 'pointer-events': 'none'
+      }));
+    }
+    const aaPos = polarToCartesian(cx, cy, 195, midAngle);
+    const rot = midAngle > 180 ? midAngle + 90 : midAngle - 90;
+    svg.appendChild(elSvg('text', {
+      x: aaPos.x.toFixed(1), y: (aaPos.y + 2.6).toFixed(1),
+      'text-anchor': 'middle',
+      transform: `rotate(${rot.toFixed(1)} ${aaPos.x.toFixed(1)} ${aaPos.y.toFixed(1)})`,
+      'font-size': (run.end - run.start) >= 11 ? 8.6 : 7.4,
+      'font-weight': 800,
+      'font-family': 'IBM Plex Mono, monospace',
+      fill: clr,
+      'pointer-events': 'none'
+    }, run.info.abbr === 'STOP' ? 'STOP' : run.info.abbr));
   });
 
   // Miolo central (5'→3')
@@ -1089,7 +1123,9 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
   emitHelixRibbon(helixRight, false, 'var(--tpl-bot)', hBack, hHalo, hFront, { widths: [2.2, 2.6, 3.0, 3.4] });
   rnpParts.push(...hBack, ...hHalo, ...hFront);
   appendMarkupGroup(svg, rnpParts.join(''));
-  svg.appendChild(elSvg('text', { x: 40, y: 60, 'font-size': 9, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: edMeta.rnpStroke }, edMeta.title));
+  svg.appendChild(elSvg('text', { x: 40, y: 42, 'font-size': 8.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: edMeta.rnpStroke }, edMeta.title));
+  svg.appendChild(elSvg('text', { x: 132, y: 162, 'text-anchor': 'middle', 'font-size': 7.4, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', opacity: 0.85 }, 'Lóbulo REC'));
+  svg.appendChild(elSvg('text', { x: 300, y: 162, 'text-anchor': 'middle', 'font-size': 7.4, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', opacity: 0.85 }, 'Lóbulo NUC'));
 
   // Fitas de DNA: no Estágio 1 estão fechadas em dupla fita; a partir do Estágio 2 abrem R-loop
   const bubbleOpen = stg >= 2;
@@ -1566,10 +1602,30 @@ export function renderAtlasCytogenSvg(host, mode = 'normal', { phase = 'meiosis2
     const cellPath = pinch > 1
       ? `M 64 52 C 146 52, 186 ${68 + pinch}, 206 ${96 + pinch * 0.4} C 226 ${68 + pinch}, 266 52, 348 52 C 384 52, 392 170, 348 170 C 266 170, 226 ${154 - pinch}, 206 ${126 - pinch * 0.4} C 186 ${154 - pinch}, 146 170, 64 170 C 20 170, 28 52, 64 52 Z`
       : 'M 64 50 H 348 C 384 50, 392 172, 348 172 H 64 C 20 172, 28 50, 64 50 Z';
-    gCell.appendChild(elSvg('path', { d: cellPath, fill: 'var(--surface)', stroke: cfg.color, 'stroke-width': 1.8, filter: 'url(#mit3d-shadow)' }));
+    gCell.appendChild(elSvg('path', { d: cellPath, fill: 'color-mix(in srgb, var(--accent) 8%, var(--surface))', stroke: cfg.color, 'stroke-width': 2, filter: 'url(#mit3d-shadow)' }));
 
-    gCell.appendChild(elSvg('circle', { cx: 48, cy: 111, r: 4.5, fill: 'var(--accent)' }));
-    gCell.appendChild(elSvg('circle', { cx: 364, cy: 111, r: 4.5, fill: 'var(--accent)' }));
+    // Ásteres nos centrossomos e fibras do fuso mitótico/meiótico
+    [48, 364].forEach((px) => {
+      for (let a = 0; a < 8; a++) {
+        const rad = (a * Math.PI) / 4;
+        gCell.appendChild(elSvg('line', {
+          x1: (px + Math.cos(rad) * 5).toFixed(1),
+          y1: (111 + Math.sin(rad) * 5).toFixed(1),
+          x2: (px + Math.cos(rad) * 12).toFixed(1),
+          y2: (111 + Math.sin(rad) * 12).toFixed(1),
+          stroke: 'var(--accent)', 'stroke-width': 1.1, opacity: 0.45
+        }));
+      }
+      gCell.appendChild(elSvg('circle', { cx: px, cy: 111, r: 4.8, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 1.2 }));
+    });
+    if (pFloat >= 0.4 && pFloat <= 3.6) {
+      [78, 111, 144].forEach((my) => {
+        gCell.appendChild(elSvg('path', {
+          d: `M 53 111 Q 206 ${my} 359 111`,
+          fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0.34
+        }));
+      });
+    }
     if (pFloat >= 0.7 && pFloat <= 1.9) {
       gCell.appendChild(elSvg('line', { x1: 206, y1: 56, x2: 206, y2: 166, stroke: 'var(--border)', 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }));
     }

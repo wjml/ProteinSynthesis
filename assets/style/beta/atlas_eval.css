@@ -604,6 +604,24 @@
   gap: 6px;
 }
 
+.case-evidence-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 186px;
+  gap: 12px;
+  align-items: center;
+}
+
+.case-evidence-svg {
+  width: 186px;
+  flex: 0 0 auto;
+}
+
+.case-ev-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .atlas-jump-nb-btn {
   display: none;
 }
