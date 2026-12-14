@@ -245,8 +245,8 @@
 
 .beta-dialog-xl {
   width: min(1200px, 96vw);
-  margin: 3vh auto;
-  max-height: 94dvh;
+  margin: 1.5vh auto;
+  max-height: 97dvh;
   overflow: hidden;
   padding: 0;
 }
@@ -314,6 +314,22 @@
   bottom: auto;
   padding: 4px 0 0;
   border-top: none;
+}
+
+@media (max-height: 820px) {
+  .beta-dialog-xl > .dlg-head {
+    padding: 8px 16px 7px;
+  }
+
+  .beta-dialog-xl .dlg-body {
+    padding: 8px 16px;
+    gap: 6px;
+  }
+
+  .beta-dialog-xl .dlg-footer {
+    padding: 6px 16px 9px;
+    gap: 4px;
+  }
 }
 
 .beta-dialog::backdrop {

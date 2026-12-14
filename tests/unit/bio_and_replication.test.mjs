@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v73/);
+  assert.match(swSrc, /protein-synthesis-beta-v74/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1322,6 +1322,8 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(betaHtmlSrc, /id="docente-header-details"/);
   assert.match(betaHtmlSrc, /beta-classic-link btn-ghost-subtle/);
   assert.match(betaHtmlSrc, /id="aa-dlg-pka">Cadeia lateral \(R\): Não ionizável</);
+  assert.match(betaHtmlSrc, /id="ins-nt">0 nt</);
+  assert.match(betaHtmlSrc, /data-layer-target="basic"[^>]*>Básico</);
   const wbCss = fs.readFileSync('assets/style/beta/workbench.css', 'utf8');
   assert.match(wbCss, /\.biochem-metrics \.metric-tile:last-child:nth-child\(odd\)/);
 });

@@ -162,7 +162,7 @@
   align-items: stretch;
   position: relative;
   min-width: max-content;
-  padding-top: 5px;
+  padding-top: 22px;
 }
 
 body:not([data-layer="basic"]) .duplex-grid {
@@ -184,7 +184,7 @@ body:not([data-layer="basic"]) .duplex-grid {
 .duplex-grid::before {
   content: "";
   position: absolute;
-  top: 0;
+  top: 16px;
   left: 0;
   right: 0;
   height: 5.5px;
@@ -235,7 +235,7 @@ body:not([data-layer="basic"]) .duplex-grid::after {
 .bp-col.has-phosphate-top::before {
   content: "";
   position: absolute;
-  top: -5px;
+  top: -6px;
   left: 50%;
   transform: translateX(-50%);
   width: 5.5px;
@@ -764,15 +764,22 @@ button.aa-card:focus-visible {
   transition: box-shadow 0.3s ease;
 }
 
+.dna-duplex-box .strand-ends {
+  padding-top: 16px;
+}
+
 .bp-ruler-tick {
-  display: block;
-  min-height: 13px;
-  line-height: 13px;
+  position: absolute;
+  top: -21px;
+  left: 0;
+  right: 0;
+  height: 14px;
+  line-height: 14px;
   font-size: var(--text-2xs);
   color: var(--muted);
   text-align: center;
-  margin-bottom: 2px;
   user-select: none;
+  pointer-events: none;
 }
 
 .bp-ruler-tick.is-diff {

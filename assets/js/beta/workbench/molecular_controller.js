@@ -536,7 +536,7 @@ async function refreshWorkbench() {
     const badge = $('wb-mutation-badge');
     badge.textContent = 'Aguardando sequência';
     badge.classList.remove('is-mut');
-    ['ins-length', 'ins-gc', 'ins-mw', 'ins-pi', 'ins-charge', 'ins-gravy', 'ins-eps280', 'ins-gc3', 'ins-tm'].forEach((id) => {
+    ['ins-nt', 'ins-length', 'ins-gc', 'ins-mw', 'ins-pi', 'ins-charge', 'ins-gravy', 'ins-eps280', 'ins-gc3', 'ins-tm'].forEach((id) => {
       const el = $(id);
       if (el) el.textContent = '—';
     });
@@ -806,6 +806,7 @@ async function refreshWorkbench() {
     }
   }
 
+  if ($('ins-nt')) $('ins-nt').textContent = `${cleaned.length} nt`;
   $('ins-length').textContent = `${cur.biochemistry.lengthAa} aa`;
   $('ins-gc').textContent = `${cur.gcPercent}%`;
   $('ins-mw').textContent = `${cur.biochemistry.mwKda} kDa`;

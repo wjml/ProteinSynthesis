@@ -591,7 +591,12 @@ async function init() {
   $('wb-basic-tour-card')?.addEventListener('click', async (e) => {
     const go = e.target.closest?.('[data-tour-go]')?.dataset.tourGo;
     if (go === 'atlas') await router.setMode('atlas');
-    else if (go === 'missions' && $('wb-missions-card')) { $('wb-missions-card').open = true; $('wb-missions-card').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    else if (go === 'missions' && $('wb-missions-card')) {
+      const wbGrid = document.querySelector('.workbench-grid');
+      if (wbGrid?.classList.contains('is-inspector-collapsed')) $('wb-inspector-expand-btn')?.click();
+      $('wb-missions-card').open = true;
+      $('wb-missions-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
     else if (go === 'dogma') router.switchLab('dogma');
     else if (go === 'structure') await studios.openProtein(4);
   });

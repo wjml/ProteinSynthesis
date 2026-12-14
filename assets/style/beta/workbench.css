@@ -385,27 +385,37 @@
 
 .biochem-metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .metric-tile {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 9px 10px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  min-height: 48px;
+  min-width: 0;
 }
 
 .metric-tile span {
   display: block;
   font-size: var(--text-2xs);
+  line-height: 1.15;
   color: var(--muted);
   text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .metric-tile strong {
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .ins-comp-wrap {
@@ -702,6 +712,29 @@ body[data-layer="basic"] #wb-welcome-banner {
 
 #wb-tour-load-hbs-btn {
   animation: wbCtaInvite 2.8s ease-in-out infinite;
+}
+
+.wb-inspector .wb-missions-card {
+  margin-top: 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 12px;
+}
+
+.wb-inspector .wb-mission-prog-track {
+  margin: 8px 0 6px;
+}
+
+.wb-inspector .wb-missions-list {
+  margin: 8px 0 0;
+  padding-left: 0;
+  gap: 5px;
+  font-size: var(--text-xs);
+  line-height: 1.38;
+}
+
+.wb-inspector .wb-missions-list li {
+  padding: 6px 8px;
 }
 
 .wb-missions-card.is-all-done {

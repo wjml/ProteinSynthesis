@@ -583,27 +583,41 @@
 }
 
 .lab-switcher .ref-item[data-lab-level]::after {
-  content: attr(data-lab-level);
+  content: "";
   margin-left: auto;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  padding: 0 2px;
-  color: var(--muted);
-  opacity: 0.78;
+  width: 13px;
+  height: 11px;
   flex: 0 0 auto;
+  display: inline-block;
+  background-repeat: no-repeat;
+  --tier-dim: color-mix(in srgb, var(--muted) 28%, transparent);
 }
 
 .lab-switcher .ref-item[data-lab-level="Básico"]::after {
-  color: var(--success);
+  background-image:
+    linear-gradient(var(--success), var(--success)),
+    linear-gradient(var(--tier-dim), var(--tier-dim)),
+    linear-gradient(var(--tier-dim), var(--tier-dim));
+  background-size: 3px 4px, 3px 7px, 3px 11px;
+  background-position: 0 100%, 5px 100%, 10px 100%;
 }
 
 .lab-switcher .ref-item[data-lab-level="Interm."]::after {
-  color: var(--accent);
+  background-image:
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--tier-dim), var(--tier-dim));
+  background-size: 3px 4px, 3px 7px, 3px 11px;
+  background-position: 0 100%, 5px 100%, 10px 100%;
 }
 
 .lab-switcher .ref-item[data-lab-level="Avanç."]::after {
-  color: var(--base-t);
+  background-image:
+    linear-gradient(var(--base-t), var(--base-t)),
+    linear-gradient(var(--base-t), var(--base-t)),
+    linear-gradient(var(--base-t), var(--base-t));
+  background-size: 3px 4px, 3px 7px, 3px 11px;
+  background-position: 0 100%, 5px 100%, 10px 100%;
 }
 
 .lab-group-label {

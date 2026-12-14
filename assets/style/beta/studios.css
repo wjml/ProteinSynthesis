@@ -23,24 +23,20 @@
   opacity: 0.65;
 }
 
-.tx-svg-wrap .ribo-scene-svg {
-  max-height: 350px;
-}
-
 .ribo-stage {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .ribo-shell {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 14px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .ribo-subunit-50s {
@@ -264,15 +260,15 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: clamp(320px, 46vh, 460px);
+  max-height: clamp(195px, 35dvh, 400px);
 }
 
 #ribosome-dialog .ribo-scene-svg {
-  max-height: clamp(240px, 34vh, 330px);
+  max-height: clamp(155px, 23dvh, 300px);
 }
 
 #transcription-dialog .ribo-scene-svg {
-  max-height: clamp(380px, 56vh, 560px);
+  max-height: clamp(190px, 34dvh, 400px);
 }
 
 #ribosome-dialog .ribo-chain {
@@ -296,7 +292,7 @@
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 7px 10px;
 }
 
 .tx-mature-strip {
@@ -1072,7 +1068,33 @@
 }
 
 .prot-struct-svg {
-  max-height: 278px;
+  max-height: clamp(175px, 29dvh, 270px);
+}
+
+@media (max-height: 820px) {
+  .ribo-svg-wrap {
+    padding: 4px 6px;
+  }
+
+  .prot-stage-wrap {
+    padding: 5px;
+    margin-bottom: 4px;
+  }
+
+  .prot-struct-tabs {
+    padding: 5px 16px;
+  }
+
+  .beta-dialog-xl .repl-status,
+  .beta-dialog-xl .ribo-status {
+    padding: 6px 10px;
+    font-size: var(--text-xs);
+  }
+
+  .beta-dialog-xl .lab-formulas-box {
+    margin-top: 2px;
+    padding: 6px 10px;
+  }
 }
 
 .dogma-deep-links {
