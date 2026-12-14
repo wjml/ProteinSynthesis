@@ -1,6 +1,22 @@
 /* ProteinSynthesis Beta 2.0 — Breakpoints Canônicos (1200px / 900px / 640px) */
 
 @media (max-width: 1200px) {
+.rail-collapse-btn,
+.side-edge-tab,
+.wb-inspector-edge-tab {
+  display: none !important;
+}
+
+.workbench-grid.is-left-collapsed .wb-rail {
+  display: contents !important;
+}
+
+.atlas-grid.is-left-collapsed .atlas-toc-rail,
+.atlas-grid.is-right-collapsed .atlas-sidebar,
+.eval-shell-grid.is-left-collapsed .eval-nav-rail {
+  display: block !important;
+}
+
 .atlas-sidebar {
   position: static;
   max-height: none;

@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v84/);
+  assert.match(swSrc, /protein-synthesis-beta-v85/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1380,4 +1380,11 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(tokensCss, /body\.dark-theme\[data-theme-family="nordic"\]/);
   const { SETTINGS_DEFAULTS } = await import('../../assets/js/beta/settings_modal.js');
   assert.equal(SETTINGS_DEFAULTS.themeFamily, 'editorial');
+  // Menus laterais homogêneos e minimizáveis nos 3 setores
+  const layoutCss = fs.readFileSync('assets/style/beta/layout.css', 'utf8');
+  assert.match(layoutCss, /--rail-left-w:/);
+  assert.match(betaHtmlSrc, /id="wb-left-toggle"/);
+  assert.match(betaHtmlSrc, /id="atlas-left-toggle"/);
+  assert.match(betaHtmlSrc, /id="atlas-right-toggle"/);
+  assert.match(betaHtmlSrc, /id="eval-left-toggle"/);
 });

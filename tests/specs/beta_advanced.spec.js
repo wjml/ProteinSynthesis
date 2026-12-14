@@ -1669,4 +1669,71 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Menus laterais homogêneos nos 3 setores e todos os 5 painéis minimizáveis com expansão horizontal', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await expect(page.locator('#wb-modules-card')).toBeVisible();
+
+    const wbMetrics = await page.evaluate(() => ({
+      leftW: Math.round(document.querySelector('.wb-rail')?.getBoundingClientRect().width || 0),
+      centerW: Math.round(document.querySelector('.wb-center')?.getBoundingClientRect().width || 0)
+    }));
+
+    // Bancada: minimizar menu esquerdo e direito (100% tela útil)
+    await page.locator('#wb-left-toggle').click();
+    await expect(page.locator('.wb-rail')).toBeHidden();
+    await expect(page.locator('#wb-left-expand-btn')).toBeVisible();
+    await page.locator('#wb-inspector-toggle').click();
+    await expect(page.locator('#wb-inspector-aside')).toBeHidden();
+    const wbFullW = await page.evaluate(() => Math.round(document.querySelector('.wb-center')?.getBoundingClientRect().width || 0));
+    expect(wbFullW).toBeGreaterThan(wbMetrics.centerW + 300);
+    await page.locator('#wb-left-expand-btn').click();
+    await page.locator('#wb-inspector-expand-btn').click();
+    await expect(page.locator('.wb-rail')).toBeVisible();
+    await expect(page.locator('#wb-inspector-aside')).toBeVisible();
+
+    // Atlas Vivo: mesma largura da rail esquerda + minimizar esquerda e direita
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('.atlas-toc-rail')).toBeVisible();
+    const atlasMetrics = await page.evaluate(() => ({
+      leftW: Math.round(document.querySelector('.atlas-toc-rail')?.getBoundingClientRect().width || 0),
+      centerW: Math.round(document.querySelector('.atlas-article')?.getBoundingClientRect().width || 0)
+    }));
+    expect(Math.abs(atlasMetrics.leftW - wbMetrics.leftW)).toBeLessThanOrEqual(2);
+
+    await page.locator('#atlas-left-toggle').click();
+    await page.locator('#atlas-right-toggle').click();
+    await expect(page.locator('.atlas-toc-rail')).toBeHidden();
+    await expect(page.locator('#atlas-sidebar')).toBeHidden();
+    const atlasFullW = await page.evaluate(() => Math.round(document.querySelector('.atlas-article')?.getBoundingClientRect().width || 0));
+    expect(atlasFullW).toBeGreaterThan(atlasMetrics.centerW + 300);
+    await page.locator('#atlas-left-expand-btn').click();
+    await page.locator('#atlas-right-expand-btn').click();
+    await expect(page.locator('.atlas-toc-rail')).toBeVisible();
+    await expect(page.locator('#atlas-sidebar')).toBeVisible();
+
+    // Avaliação: mesma largura da rail esquerda + minimizar esquerda
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('.eval-nav-rail')).toBeVisible();
+    const evalMetrics = await page.evaluate(() => ({
+      leftW: Math.round(document.querySelector('.eval-nav-rail')?.getBoundingClientRect().width || 0),
+      centerW: Math.round(document.querySelector('.eval-main-stage')?.getBoundingClientRect().width || 0)
+    }));
+    expect(Math.abs(evalMetrics.leftW - wbMetrics.leftW)).toBeLessThanOrEqual(2);
+
+    await page.locator('#eval-left-toggle').click();
+    await expect(page.locator('.eval-nav-rail')).toBeHidden();
+    await expect(page.locator('#eval-left-expand-btn')).toBeVisible();
+    const evalFullW = await page.evaluate(() => Math.round(document.querySelector('.eval-main-stage')?.getBoundingClientRect().width || 0));
+    expect(evalFullW).toBeGreaterThan(evalMetrics.centerW + 150);
+    await page.locator('#eval-left-expand-btn').click();
+    await expect(page.locator('.eval-nav-rail')).toBeVisible();
+
+    const ovX = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(ovX).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
 });

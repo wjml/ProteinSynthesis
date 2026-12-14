@@ -96,6 +96,24 @@ const LAB_CONTEXT_GUIDES = {
 const WIDE_INSPECTOR_LABS = new Set(['crispr', 'research', 'clinical', 'karyotype', 'popgen', 'pedigree', 'regulation']);
 const RESEARCH_STUDIO_LABS = new Set(['research', 'pedigree', 'crispr', 'mendel', 'popgen', 'karyotype']);
 
+function bindCollapsibleRail({ gridSel, collapsedClass, collapseBtnId, expandBtnId, prefKey }) {
+  const grid = document.querySelector(gridSel);
+  const boundAttr = `data-bound-${collapsedClass}`;
+  if (!grid || grid.getAttribute(boundAttr) === '1') return;
+  grid.setAttribute(boundAttr, '1');
+  const collapseBtn = $(collapseBtnId);
+  const expandBtn = $(expandBtnId);
+  const apply = (collapsed, persist = false) => {
+    grid.classList.toggle(collapsedClass, collapsed);
+    if (collapseBtn) collapseBtn.setAttribute('aria-pressed', String(collapsed));
+    if (expandBtn) expandBtn.setAttribute('aria-expanded', String(!collapsed));
+    if (persist) setPref(prefKey, collapsed ? '1' : '0');
+  };
+  apply(getPref(prefKey, '0') === '1', false);
+  collapseBtn?.addEventListener('click', () => apply(!grid.classList.contains(collapsedClass), true));
+  expandBtn?.addEventListener('click', () => apply(false, true));
+}
+
 function createInspectorManager() {
   const wbGridEl = document.querySelector('#view-workbench .workbench-grid');
   let inspectorMode = getPref('proteinSynthesis.inspectorMode', 'auto') === 'always_open' ? 'always_open' : 'auto';
@@ -140,6 +158,13 @@ function createInspectorManager() {
     applyCollapsed(next, !WIDE_INSPECTOR_LABS.has(curLab));
   });
   $('wb-inspector-expand-btn')?.addEventListener('click', () => applyCollapsed(false, false));
+  bindCollapsibleRail({
+    gridSel: '#view-workbench .workbench-grid',
+    collapsedClass: 'is-left-collapsed',
+    collapseBtnId: 'wb-left-toggle',
+    expandBtnId: 'wb-left-expand-btn',
+    prefKey: 'proteinSynthesis.wbLeftCollapsed'
+  });
 
   return {
     applyForLab,
@@ -432,6 +457,20 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
     atlasMountPromise ||= (async () => {
       const atlasHost = $('view-atlas');
       hydrateLazyHost(atlasHost);
+      bindCollapsibleRail({
+        gridSel: '#view-atlas .atlas-grid',
+        collapsedClass: 'is-left-collapsed',
+        collapseBtnId: 'atlas-left-toggle',
+        expandBtnId: 'atlas-left-expand-btn',
+        prefKey: 'proteinSynthesis.atlasLeftCollapsed'
+      });
+      bindCollapsibleRail({
+        gridSel: '#view-atlas .atlas-grid',
+        collapsedClass: 'is-right-collapsed',
+        collapseBtnId: 'atlas-right-toggle',
+        expandBtnId: 'atlas-right-expand-btn',
+        prefKey: 'proteinSynthesis.atlasRightCollapsed'
+      });
       if (atlasHost) bindJumpAtlasLinks(atlasHost);
       const { initAtlasStudio } = await import('./atlas_studio.js');
       refs.atlasStudioApi = initAtlasStudio({
@@ -468,6 +507,13 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
   const ensureEvalMounted = () => {
     evalMountPromise ||= (async () => {
       hydrateLazyHost($('view-evaluation'));
+      bindCollapsibleRail({
+        gridSel: '#view-evaluation .eval-shell-grid',
+        collapsedClass: 'is-left-collapsed',
+        collapseBtnId: 'eval-left-toggle',
+        expandBtnId: 'eval-left-expand-btn',
+        prefKey: 'proteinSynthesis.evalLeftCollapsed'
+      });
       const [{ initEvaluationStudio }, { initPedagogyHub }] = await Promise.all([
         import('./evaluation_studio.js'),
         import('./pedagogy_studio.js')

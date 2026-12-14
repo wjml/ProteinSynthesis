@@ -94,8 +94,13 @@
       <template data-lazy-tpl>
 
       <div class="atlas-grid">
+        <button type="button" class="side-edge-tab is-left" id="atlas-left-expand-btn" aria-label="Abrir sumário do Atlas" title="Abrir sumário do Atlas">›</button>
+        <button type="button" class="side-edge-tab is-right" id="atlas-right-expand-btn" aria-label="Abrir painel de anotações do Atlas" title="Abrir painel de anotações">‹</button>
         <nav class="atlas-toc-rail beta-card" aria-label="Sumário dos 11 Capítulos do Atlas Vivo">
-          <div class="card-kicker">Sumário · 11 Capítulos</div>
+          <div class="rail-head">
+            <span class="card-kicker u-m-0">Sumário · 11 Capítulos</span>
+            <button type="button" class="rail-collapse-btn" id="atlas-left-toggle" aria-pressed="false" aria-label="Recolher sumário do Atlas" title="Recolher sumário">‹</button>
+          </div>
           <div class="atlas-tabs-shell" id="atlas-tabs-shell">
             <button type="button" class="atlas-tabs-arrow is-prev" id="atlas-tabs-prev" aria-label="Rolar capítulos para a esquerda" hidden>‹</button>
             <div class="mendel-mode-tabs" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas Vivo">
@@ -621,7 +626,10 @@
           <div class="beta-card">
             <div class="wb-section-head u-mb-6">
               <h3 class="u-m-0"><i class="fas fa-book" aria-hidden="true"></i> Anotações</h3>
-              <button type="button" class="beta-btn-mini" id="notebook-export-btn" title="Exportar todas as anotações em Markdown"><i class="fas fa-download" aria-hidden="true"></i> .md</button>
+              <div class="rail-head-actions">
+                <button type="button" class="beta-btn-mini" id="notebook-export-btn" title="Exportar todas as anotações em Markdown"><i class="fas fa-download" aria-hidden="true"></i> .md</button>
+                <button type="button" class="rail-collapse-btn" id="atlas-right-toggle" aria-pressed="false" aria-label="Recolher painel de anotações" title="Recolher anotações">›</button>
+              </div>
             </div>
             <textarea id="notebook-input" class="beta-textarea" rows="4"
               placeholder="Escreva suas observações deste capítulo (salvo localmente neste navegador, mesmo offline)..."></textarea>
@@ -678,10 +686,14 @@
         <button type="button" class="beta-btn-mini" id="wb-projector-exit-btn" title="Sair do Modo Projetor (P)">Sair Projetor (P)</button>
       </div>
       <div class="workbench-grid">
+        <button type="button" class="side-edge-tab is-left" id="wb-left-expand-btn" aria-label="Abrir menu lateral esquerdo" title="Abrir menu de módulos">›</button>
         <!-- Painel Esquerdo: Estúdio, Referências & ORFs -->
         <aside class="wb-rail">
           <div class="beta-card wb-modules-card" id="wb-modules-card">
-            <div class="card-kicker">Módulos da Bancada</div>
+            <div class="rail-head">
+              <span class="card-kicker u-m-0">Módulos da Bancada</span>
+              <button type="button" class="rail-collapse-btn" id="wb-left-toggle" aria-pressed="false" aria-label="Recolher menu lateral esquerdo" title="Recolher menu lateral esquerdo">‹</button>
+            </div>
             <div class="lab-switcher" id="beta-lab-switcher" role="navigation" aria-label="Módulos da Bancada">
               <div class="lab-basic-list" role="tablist" aria-label="Módulos básicos">
                 <button type="button" class="ref-item active" data-lab="molecular" data-lab-level="Básico" title="Nível Básico"><i class="fas fa-dna" aria-hidden="true"></i> Síntese &amp; ORFs</button>
@@ -740,11 +752,7 @@
               <button type="button" class="beta-btn-mini" id="wb-case-return-close" aria-label="Dispensar aviso de caso clínico">✕</button>
             </div>
           </div>
-          <div class="wb-ins-expand-row" id="wb-inspector-restore-row">
-            <button type="button" class="wb-inspector-edge-tab" id="wb-inspector-expand-btn" aria-label="Abrir painel lateral (Inspector)" title="Abrir painel lateral (Inspector)">
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10.5 3.5L6 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
+          <button type="button" class="wb-inspector-edge-tab side-edge-tab is-right" id="wb-inspector-expand-btn" aria-label="Abrir painel lateral (Inspector)" title="Abrir painel lateral (Inspector)">‹</button>
           <div id="lab-panel-molecular" class="lab-panel">
             <section class="beta-card wb-basic-tour-card" id="wb-basic-tour-card" hidden aria-label="Roteiro rápido para iniciantes">
               <div class="wb-tour-head">
@@ -2159,7 +2167,7 @@
                 <span class="wb-ins-info-dot" aria-hidden="true">?</span>
                 <p class="layer-guide-text" id="wb-layer-guide" role="tooltip"></p>
               </div>
-              <button type="button" class="beta-btn-mini wb-ins-collapse-btn" id="wb-inspector-toggle" aria-pressed="false" title="Recolher barra lateral direita">⤢</button>
+              <button type="button" class="rail-collapse-btn wb-ins-collapse-btn" id="wb-inspector-toggle" aria-pressed="false" aria-label="Recolher barra lateral direita" title="Recolher barra lateral direita">›</button>
             </div>
 
             <div id="wb-ins-empty-guide" class="wb-ins-empty-guide">
@@ -2277,8 +2285,12 @@
     <section class="beta-view" id="view-evaluation" hidden>
       <template data-lazy-tpl>
       <div class="eval-shell-grid">
+      <button type="button" class="side-edge-tab is-left" id="eval-left-expand-btn" aria-label="Abrir menu de Avaliação e Docência" title="Abrir menu de Avaliação">›</button>
       <aside class="eval-nav-rail beta-card" aria-label="Instrumentos de Avaliação e Docência">
-        <div class="card-kicker">Avaliação &amp; Docência</div>
+        <div class="rail-head">
+          <span class="card-kicker u-m-0">Avaliação &amp; Docência</span>
+          <button type="button" class="rail-collapse-btn" id="eval-left-toggle" aria-pressed="false" aria-label="Recolher menu de Avaliação" title="Recolher menu lateral">‹</button>
+        </div>
         <div class="mendel-mode-tabs eval-hub-tabs" id="eval-hub-tabs" role="tablist" aria-label="Central Pedagógica e Avaliação">
           <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-eval-tab="core"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Quiz Interativo</button>
           <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="enem"><i class="fas fa-bolt" aria-hidden="true"></i> Simulado ENEM</button>
