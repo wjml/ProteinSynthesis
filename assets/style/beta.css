@@ -19,6 +19,14 @@
 @import url('./beta/utilities.css') layer(utilities);
 
 @layer overrides {
+body.font-scale-compact:not(.projector-mode) {
+  font-size: 94%;
+}
+
+body.font-scale-large:not(.projector-mode) {
+  font-size: 112%;
+}
+
 body.projector-mode {
   font-size: 118%;
 }

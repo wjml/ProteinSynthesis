@@ -10,8 +10,8 @@ import { openAaDialog } from './visuals_mol.js';
 import { ATLAS_CHAPTER_META } from './atlas_extras.js';
 import { initLocalIcons } from './icons.js';
 import { bindTtsButton, cancelAllTts, bindAccessibleTablist, setTtsRate } from './a11y_tts.js';
-import { getAppSettings, applyAnimSpeedToSelects, initSettingsModal } from './settings_modal.js';
-import { downloadBlob, serializeStandaloneSvg, exportSvgAsPng, showBetaToast } from './core/svg_export.js';
+import { getAppSettings, applyFontScale, applyAnimSpeedToSelects, initSettingsModal } from './settings_modal.js';
+import { downloadBlob, serializeStandaloneSvg, exportSvgAsPng, copyTextSafe, showBetaToast } from './core/svg_export.js';
 import { hydrateLazyHost, shelveHost, unshelveHost } from './core/dom_shelf.js';
 import { createDisplayController } from './core/projector.js';
 import { createRouter } from './core/router.js';
@@ -30,6 +30,56 @@ const runWithViewTransition = (fn) => {
     fn();
   }
 };
+
+function buildShareActivityUrl({ router, state, refs }) {
+  const params = new URLSearchParams();
+  const mode = router?.getActiveMode?.() || 'workbench';
+  params.set('mode', mode);
+  params.set('layer', document.body.getAttribute('data-layer') || 'intermediate');
+  if (mode === 'workbench') {
+    params.set('lab', $('view-workbench')?.dataset.activeLab || router?.getActiveLab?.() || 'molecular');
+    const seq = (state.currentAnalysis?.dna || $('wb-dna-input')?.value || '').trim().toUpperCase().replace(/[^ATCG]/g, '').slice(0, 600);
+    if (seq) params.set('seq', seq);
+  } else if (mode === 'atlas') {
+    const ch = refs.atlasStudioApi?.getCurrentChapter?.();
+    if (ch) params.set('ch', ch);
+  }
+  return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+}
+
+function registerServiceWorkerWithPrompt() {
+  if (!('serviceWorker' in navigator)) return;
+  const okHost = window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  if (!okHost) return;
+  navigator.serviceWorker.register('/sw.js').then((reg) => {
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+          let bar = $('pwa-update-toast');
+          if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'pwa-update-toast';
+            bar.className = 'beta-toast';
+            bar.setAttribute('role', 'status');
+            bar.setAttribute('aria-live', 'polite');
+            const msg = document.createElement('span');
+            msg.textContent = 'Nova versão do ProteinSynthesis pronta. ';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'beta-btn-mini';
+            btn.textContent = 'Recarregar';
+            btn.addEventListener('click', () => window.location.reload());
+            bar.append(msg, btn);
+            document.body.appendChild(bar);
+          }
+          bar.hidden = false;
+        }
+      });
+    });
+  }).catch(() => { });
+}
 
 const LAB_CONTEXT_GUIDES = {
   dogma: { title: 'Dogma Central Integrado', body: 'Acompanhe o fluxo contínuo DNA → RNA → Proteína e alterne entre Eucarioto, Procarioto e Transcrição Reversa.' },
@@ -653,6 +703,17 @@ async function init() {
     onToggleProjector: () => display.applyProjectorMode(!document.body.classList.contains('projector-mode'))
   });
 
+  const shareCurrentActivity = () => {
+    const url = buildShareActivityUrl({ router, state, refs });
+    copyTextSafe(url);
+    showBetaToast('Link da atividade copiado! Cole no Classroom, Moodle ou WhatsApp.', 'fa-link');
+  };
+
+  const bootSettings = getAppSettings();
+  applyFontScale(bootSettings.fontScale);
+  if ($('wb-compare-wt')) $('wb-compare-wt').checked = bootSettings.defaultCompareWt;
+  if ($('wb-hydro-window')) $('wb-hydro-window').value = String(bootSettings.hydroWindow);
+
   const settingsModalApi = initSettingsModal({
     hydrateLazyHost,
     shelveHost,
@@ -662,11 +723,13 @@ async function init() {
     applyReduceMotion: display.applyReduceMotion,
     applyProjectorMode: display.applyProjectorMode,
     applyAnswerCurtain: display.applyAnswerCurtain,
+    applyLaserMode: display.applyLaserMode,
     setLayer: router.setLayer,
     reactivateBasicTour: () => { setPref('proteinSynthesis.basicTourDismissed', '0'); tourClosedSession = false; syncBasicTourCard(document.body.getAttribute('data-layer')); },
     applyInspectorMode: (mode) => inspector.setMode(mode),
     applyCodingMode: (isCoding) => { const cb = $('wb-coding-mode'); if (cb && cb.checked !== isCoding) { cb.checked = isCoding; cb.dispatchEvent(new Event('change')); } },
     applyGeneticCode: (code) => { const sel = $('wb-genetic-code'); if (sel && sel.value !== code) { sel.value = code; sel.dispatchEvent(new Event('change')); } },
+    onShareActivity: shareCurrentActivity,
     downloadBlob,
     showToast: showBetaToast,
     onClearProgress: async () => {
@@ -691,9 +754,7 @@ async function init() {
   if (savedInitialMode === 'atlas' && !dlMode && !dlLab) await lazyHooks.atlas?.();
   else if (savedInitialMode === 'evaluation' && !dlMode && !dlLab) await lazyHooks.evaluation?.();
 
-  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('/sw.js').catch(() => { });
-  }
+  registerServiceWorkerWithPrompt();
 }
 
 document.addEventListener('DOMContentLoaded', init);

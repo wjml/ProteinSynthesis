@@ -5,13 +5,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description"
-    content="ProteinSynthesis Beta 2.0 — Bancada Bioinformática, Atlas Vivo e Camadas Progressivas de Visualização.">
-  <meta name="theme-color" content="#0d1117">
+    content="ProteinSynthesis 3.0 — Bancada Bioinformática Interativa, Estúdios Moleculares, Atlas Vivo e Avaliação Genética 100% Offline.">
+  <meta name="theme-color" content="#0f766e">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ProteinSynthesis 3.0 — Bancada Molecular &amp; Atlas Genético">
+  <meta property="og:description" content="Simulador interativo de DNA, RNA, proteínas, CRISPR, genética mendeliana, populacional e genômica clínica 100% offline.">
+  <meta property="og:image" content="/assets/images/icon-512.png">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/assets/images/icon-beta.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/images/icon-192.png">
   <link rel="stylesheet" href="/assets/style/fonts.css">
   <link rel="stylesheet" href="/assets/style/beta.css">
-  <title>ProteinSynthesis Beta 2.0 | Bancada &amp; Atlas Genético</title>
+  <title>ProteinSynthesis 3.0 | Bancada Molecular &amp; Atlas Genético</title>
 </head>
 
 <body data-layer="intermediate">
@@ -77,10 +82,6 @@
         aria-label="Configurações unificadas" title="Configurações Unificadas">
         <i class="fas fa-cog" aria-hidden="true"></i>
       </button>
-
-      <a href="/classic" class="beta-classic-link btn-ghost-subtle" id="beta-to-classic" aria-label="Abrir a versão clássica" title="Abrir a versão clássica">
-        <i class="fas fa-arrow-left" aria-hidden="true"></i> <span>Clássico</span>
-      </a>
     </div>
   </header>
 
@@ -836,8 +837,8 @@
                         <i class="fas fa-copy" aria-hidden="true"></i> Copiar Proteína (1-letra)
                       </button>
                       <button type="button" class="beta-btn-secondary" id="wb-share-btn"
-                        title="Copiar link direto com a sequência (?seq=)">
-                        <i class="fas fa-link" aria-hidden="true"></i> Copiar Link (?seq=)
+                        title="Copiar link direto da atividade atual (modo, lab, camada e sequência) para Classroom/Moodle">
+                        <i class="fas fa-link" aria-hidden="true"></i> Compartilhar Atividade
                       </button>
                       <button type="button" class="beta-btn-secondary" id="wb-save-note-btn"
                         title="Registrar sequência atual e variante HGVS em Anotações">
@@ -3267,147 +3268,217 @@
     </div>
   </dialog>
 
-  <!-- Modal Configurações Unificadas (Lazy Template) -->
-  <dialog id="settings-dialog" class="beta-dialog beta-dialog-lg" aria-labelledby="settings-dialog-title">
+  <!-- Modal Configurações Unificadas 2.0 (Lazy Template) -->
+  <dialog id="settings-dialog" class="beta-dialog beta-dialog-lg settings-dialog-v2" aria-labelledby="settings-dialog-title">
     <template data-lazy-tpl>
       <div class="dlg-head u-mb-10">
         <div>
-          <div class="card-kicker">Preferências Locais (Offline · Sincronização ao Vivo)</div>
+          <div class="card-kicker">Central de Preferências · Offline &amp; Sincronização ao Vivo</div>
           <h3 id="settings-dialog-title" class="u-m-0"><i class="fas fa-cog" aria-hidden="true"></i> Configurações Unificadas</h3>
         </div>
         <button type="button" class="beta-btn-mini" id="settings-close-btn" aria-label="Fechar configurações">✕</button>
       </div>
 
-      <div class="settings-grid">
-        <section class="settings-section">
-          <h4>Aparência &amp; Acessibilidade</h4>
-          <label class="settings-row">
-            <span>Tema da interface</span>
-            <select id="cfg-theme">
-              <option value="light">Claro (Editorial)</option>
-              <option value="dark">Escuro (BenchLab IDE)</option>
-            </select>
-          </label>
-          <label class="settings-row">
-            <span>Paleta para daltonismo</span>
-            <select id="cfg-cb-safe">
-              <option value="default">Padrão</option>
-              <option value="okabe-ito">Okabe-Ito (Daltônica)</option>
-            </select>
-          </label>
-          <label class="settings-row">
-            <span>Movimento reduzido</span>
-            <select id="cfg-reduce-motion">
-              <option value="system">Seguir sistema</option>
-              <option value="reduce">Reduzir animações</option>
-            </select>
-          </label>
-          <label class="settings-row">
-            <span>Velocidade da Leitura em Voz Alta (TTS)</span>
-            <select id="cfg-tts-rate">
-              <option value="0.85">0.85× (Pausada)</option>
-              <option value="1">1.0× (Padrão)</option>
-              <option value="1.25">1.25× (Ágil)</option>
-            </select>
-          </label>
-          <label class="settings-row is-check">
-            <input type="checkbox" id="cfg-projector">
-            <span>Modo Projetor / Lousa Digital (atalho P)</span>
-          </label>
-          <label class="settings-row is-check">
-            <input type="checkbox" id="cfg-curtain">
-            <span>Cortina de Gabarito (oculta respostas · atalho R)</span>
-          </label>
-        </section>
+      <div class="settings-presets-bar" role="group" aria-label="Perfis rápidos de configuração">
+        <span class="settings-presets-label">Perfis rápidos:</span>
+        <button type="button" class="beta-btn-mini" data-cfg-preset="study"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Estudo (Padrão)</button>
+        <button type="button" class="beta-btn-mini" data-cfg-preset="a11y"><i class="fas fa-palette" aria-hidden="true"></i> Acessibilidade (Okabe-Ito + Fonte)</button>
+        <button type="button" class="beta-btn-mini" data-cfg-preset="classroom"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Modo Aula / Datashow</button>
+      </div>
 
-        <section class="settings-section">
-          <h4>Nível Científico &amp; Interface</h4>
-          <label class="settings-row">
-            <span>Camada científica padrão</span>
-            <select id="cfg-layer">
-              <option value="basic">Básico (EM / Introdução)</option>
-              <option value="intermediate">Intermediário (Graduação)</option>
-              <option value="advanced">Avançado (Pós / Pesquisa)</option>
-            </select>
-          </label>
-          <label class="settings-row">
-            <span>Inspector direito nos Labs</span>
-            <select id="cfg-inspector-mode">
-              <option value="auto">Auto-colapsar nos Labs largos</option>
-              <option value="always_open">Sempre aberto</option>
-            </select>
-          </label>
-          <label class="settings-row">
-            <span>Orientação padrão de entrada DNA</span>
-            <select id="cfg-coding-mode">
-              <option value="template">Molde 3'→5'</option>
-              <option value="coding">Codificante 5'→3' (NCBI)</option>
-            </select>
-          </label>
-          <label class="settings-row">
-            <span>Código genético padrão</span>
-            <select id="cfg-genetic-code">
-              <option value="standard">Nuclear Padrão (NCBI #1)</option>
-              <option value="mito_vert">Mitocondrial Vertebrados (NCBI #2)</option>
-            </select>
-          </label>
-          <div class="settings-row">
-            <span>Tour Guiado da Camada Básica</span>
-            <button type="button" class="beta-btn-mini" id="cfg-reactivate-tour-btn">Reativar Tour</button>
-          </div>
-        </section>
+      <div class="settings-v2-shell">
+        <nav class="settings-v2-nav" aria-label="Categorias de configuração">
+          <button type="button" class="beta-btn-mini active" data-cfg-nav="all">Todas as opções</button>
+          <button type="button" class="beta-btn-mini" data-cfg-nav="appearance">Aparência &amp; Aula</button>
+          <button type="button" class="beta-btn-mini" data-cfg-nav="workbench">Bancada &amp; Genética</button>
+          <button type="button" class="beta-btn-mini" data-cfg-nav="studios">Estúdios &amp; Avaliação</button>
+          <button type="button" class="beta-btn-mini" data-cfg-nav="shortcuts">Atalhos &amp; Link</button>
+          <button type="button" class="beta-btn-mini" data-cfg-nav="data">Dados &amp; Sistema</button>
+        </nav>
 
-        <section class="settings-section">
-          <h4>Simuladores, Jogos &amp; Avaliação</h4>
-          <label class="settings-row">
-            <span>Velocidade padrão das animações</span>
-            <select id="cfg-anim-speed">
-              <option value="0.5">0.5× (Lenta)</option>
-              <option value="1">1× (Normal)</option>
-              <option value="1.5">1.5× (Ágil)</option>
-              <option value="2">2× (Rápida)</option>
-            </select>
-          </label>
-          <label class="settings-row">
-            <span>Organismo padrão dos Estúdios</span>
-            <select id="cfg-studio-org">
-              <option value="auto">Automático pelo gene</option>
-              <option value="euk">Eucarioto (80S / Pol II)</option>
-              <option value="prok">Procarioto (70S / σ⁷⁰)</option>
-            </select>
-          </label>
-          <label class="settings-row">
-            <span>Modo POE (Preveja antes de revelar)</span>
-            <select id="cfg-poe-mode">
-              <option value="on">Ativado (Preveja primeiro)</option>
-              <option value="off">Desativado (Revelar direto)</option>
-            </select>
-          </label>
-          <label class="settings-row">
-            <span>Tempo do Simulado ENEM</span>
-            <select id="cfg-enem-timer">
-              <option value="standard">Padrão (3 min/questão)</option>
-              <option value="aee">AEE +50% (4,5 min/questão)</option>
-              <option value="untimed">Sem Cronômetro</option>
-            </select>
-          </label>
-          <label class="settings-row is-check">
-            <input type="checkbox" id="cfg-auto-checkpoint">
-            <span>Pausar automaticamente em Checkpoints/Marcos</span>
-          </label>
-        </section>
+        <div class="settings-v2-pane">
+          <section class="settings-section" data-cfg-sec="appearance">
+            <h4>Aparência, Acessibilidade &amp; Aula</h4>
+            <label class="settings-row">
+              <span>Tema da interface</span>
+              <select id="cfg-theme">
+                <option value="light">Claro (Editorial)</option>
+                <option value="dark">Escuro (BenchLab IDE)</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Paleta para daltonismo</span>
+              <select id="cfg-cb-safe">
+                <option value="default">Padrão</option>
+                <option value="okabe-ito">Okabe-Ito (Daltônica)</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Tamanho da fonte da interface</span>
+              <select id="cfg-font-scale">
+                <option value="compact">Compacta (94%)</option>
+                <option value="normal" selected>Padrão (100%)</option>
+                <option value="large">Ampliada (112%)</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Movimento reduzido</span>
+              <select id="cfg-reduce-motion">
+                <option value="system">Seguir sistema</option>
+                <option value="reduce">Reduzir animações</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Velocidade da Leitura em Voz Alta (TTS)</span>
+              <select id="cfg-tts-rate">
+                <option value="0.85">0.85× (Pausada)</option>
+                <option value="1">1.0× (Padrão)</option>
+                <option value="1.25">1.25× (Ágil)</option>
+              </select>
+            </label>
+            <label class="settings-row is-check">
+              <input type="checkbox" id="cfg-projector">
+              <span>Modo Projetor / Lousa Digital (atalho P)</span>
+            </label>
+            <label class="settings-row is-check">
+              <input type="checkbox" id="cfg-curtain">
+              <span>Cortina de Gabarito (oculta respostas · atalho R)</span>
+            </label>
+            <label class="settings-row is-check">
+              <input type="checkbox" id="cfg-laser">
+              <span>Ponteiro Laser de Clique no Projetor (atalho L)</span>
+            </label>
+          </section>
 
-        <section class="settings-section">
-          <h4>Dados Locais (Offline)</h4>
-          <p class="muted-text u-fs-78 u-m-0">Todas as preferências, notas e progresso ficam salvos localmente neste navegador.</p>
-          <div class="settings-data-actions">
-            <button type="button" class="beta-btn-secondary" id="cfg-reset-prefs-btn"><i class="fas fa-undo" aria-hidden="true"></i> Restaurar preferências padrão</button>
-            <button type="button" class="beta-btn-secondary" id="cfg-export-backup-btn"><i class="fas fa-download" aria-hidden="true"></i> Exportar backup (.json)</button>
-            <button type="button" class="beta-btn-secondary" id="cfg-import-backup-btn"><i class="fas fa-file-import" aria-hidden="true"></i> Restaurar backup (.json)</button>
-            <input type="file" id="cfg-import-file" accept="application/json,.json" hidden>
-            <button type="button" class="beta-btn-secondary is-danger-btn" id="cfg-clear-data-btn">Limpar progresso e notas locais</button>
-          </div>
-        </section>
+          <section class="settings-section" data-cfg-sec="workbench">
+            <h4>Bancada Molecular &amp; Genética</h4>
+            <label class="settings-row">
+              <span>Camada científica padrão</span>
+              <select id="cfg-layer">
+                <option value="basic">Básico (EM / Introdução)</option>
+                <option value="intermediate">Intermediário (Graduação)</option>
+                <option value="advanced">Avançado (Pós / Pesquisa)</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Inspector direito nos Labs</span>
+              <select id="cfg-inspector-mode">
+                <option value="auto">Auto-colapsar nos Labs largos</option>
+                <option value="always_open">Sempre aberto</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Orientação padrão de entrada DNA</span>
+              <select id="cfg-coding-mode">
+                <option value="template">Molde 3'→5'</option>
+                <option value="coding">Codificante 5'→3' (NCBI)</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Código genético padrão</span>
+              <select id="cfg-genetic-code">
+                <option value="standard">Nuclear Padrão (NCBI #1)</option>
+                <option value="mito_vert">Mitocondrial Vertebrados (NCBI #2)</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Janela padrão de Hidropatia (Kyte-Doolittle)</span>
+              <select id="cfg-hydro-window">
+                <option value="1">1 resíduo (exato)</option>
+                <option value="3">3 resíduos (média móvel)</option>
+                <option value="5">5 resíduos (suavizado)</option>
+                <option value="7">7 resíduos (transmembrana)</option>
+              </select>
+            </label>
+            <label class="settings-row is-check">
+              <input type="checkbox" id="cfg-default-wt" checked>
+              <span>Comparar com Original (Wild-Type) ativo por padrão</span>
+            </label>
+            <div class="settings-row">
+              <span>Tour Guiado da Camada Básica</span>
+              <button type="button" class="beta-btn-mini" id="cfg-reactivate-tour-btn">Reativar Tour</button>
+            </div>
+          </section>
+
+          <section class="settings-section" data-cfg-sec="studios">
+            <h4>Estúdios, Jogos &amp; Avaliação</h4>
+            <label class="settings-row">
+              <span>Velocidade padrão das animações</span>
+              <select id="cfg-anim-speed">
+                <option value="0.5">0.5× (Lenta)</option>
+                <option value="1">1× (Normal)</option>
+                <option value="1.5">1.5× (Ágil)</option>
+                <option value="2">2× (Rápida)</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Organismo padrão dos Estúdios</span>
+              <select id="cfg-studio-org">
+                <option value="auto">Automático pelo gene</option>
+                <option value="euk">Eucarioto (80S / Pol II)</option>
+                <option value="prok">Procarioto (70S / σ⁷⁰)</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Modo POE (Preveja antes de revelar)</span>
+              <select id="cfg-poe-mode">
+                <option value="on">Ativado (Preveja primeiro)</option>
+                <option value="off">Desativado (Revelar direto)</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Tempo do Simulado ENEM</span>
+              <select id="cfg-enem-timer">
+                <option value="standard">Padrão (3 min/questão)</option>
+                <option value="aee">AEE +50% (4,5 min/questão)</option>
+                <option value="untimed">Sem Cronômetro</option>
+              </select>
+            </label>
+            <label class="settings-row is-check">
+              <input type="checkbox" id="cfg-auto-checkpoint">
+              <span>Pausar automaticamente em Checkpoints/Marcos</span>
+            </label>
+          </section>
+
+          <section class="settings-section" data-cfg-sec="shortcuts">
+            <h4>Atalhos de Teclado &amp; Compartilhamento</h4>
+            <div class="settings-kbd-grid">
+              <div><kbd class="mono">Ctrl K</kbd> <span>Busca rápida (Atlas &amp; Labs)</span></div>
+              <div><kbd class="mono">P</kbd> <span>Modo Projetor / Datashow</span></div>
+              <div><kbd class="mono">R</kbd> <span>Cortina de Gabarito</span></div>
+              <div><kbd class="mono">L</kbd> <span>Ponteiro Laser (no Projetor)</span></div>
+              <div><kbd class="mono">Espaço</kbd> <span>Play / Pause nos Estúdios</span></div>
+              <div><kbd class="mono">← / →</kbd> <span>Passo anterior / próximo</span></div>
+              <div><kbd class="mono">1–4 · A–D</kbd> <span>Responder Quiz, ENEM &amp; Casos</span></div>
+              <div><kbd class="mono">Esc</kbd> <span>Fechar diálogo ou sair do zoom</span></div>
+            </div>
+            <div class="settings-row u-mt-8">
+              <span>Enviar cenário atual para Classroom, Moodle ou WhatsApp</span>
+              <button type="button" class="beta-btn-secondary" id="cfg-share-activity-btn"><i class="fas fa-link" aria-hidden="true"></i> Copiar Link da Atividade</button>
+            </div>
+          </section>
+
+          <section class="settings-section" data-cfg-sec="data">
+            <h4>Dados Locais &amp; Sistema (Offline)</h4>
+            <div class="settings-storage-box" id="cfg-storage-summary">Carregando status local...</div>
+            <div class="settings-data-actions">
+              <button type="button" class="beta-btn-secondary" id="cfg-reset-prefs-btn"><i class="fas fa-undo" aria-hidden="true"></i> Restaurar preferências padrão</button>
+              <button type="button" class="beta-btn-secondary" id="cfg-export-backup-btn"><i class="fas fa-download" aria-hidden="true"></i> Exportar backup (.json)</button>
+              <button type="button" class="beta-btn-secondary" id="cfg-import-backup-btn"><i class="fas fa-file-import" aria-hidden="true"></i> Restaurar backup (.json)</button>
+              <input type="file" id="cfg-import-file" accept="application/json,.json" hidden>
+              <button type="button" class="beta-btn-secondary is-danger-btn" id="cfg-clear-data-btn">Limpar progresso e notas locais</button>
+            </div>
+            <details class="settings-legacy-details" id="settings-legacy-details">
+              <summary>Opções avançadas &amp; Versão legada</summary>
+              <div class="settings-legacy-body">
+                <p class="muted-text u-fs-78 u-m-0">A interface clássica original permanece disponível apenas para compatibilidade histórica.</p>
+                <a href="/classic" class="beta-classic-link btn-ghost-subtle" id="beta-to-classic" aria-label="Abrir a versão clássica legada" title="Abrir a versão clássica legada">
+                  <i class="fas fa-arrow-left" aria-hidden="true"></i> <span>Abrir versão clássica legada (/classic)</span>
+                </a>
+              </div>
+            </details>
+          </section>
+        </div>
       </div>
 
       <div class="dialog-actions u-mt-14">

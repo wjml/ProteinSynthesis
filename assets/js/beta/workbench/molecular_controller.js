@@ -1215,7 +1215,7 @@ function exportMarkdownReport() {
     copyTextSafe(aa1, $('wb-copy-prot1-btn'));
   });
   $('wb-share-btn')?.addEventListener('click', async () => {
-    const seq = state.currentAnalysis?.dna || $('wb-dna-input').value.trim();
+    const seq = (state.currentAnalysis?.dna || $('wb-dna-input').value || '').trim().toUpperCase().replace(/[^ATCG]/g, '').slice(0, 600);
     const params = new URLSearchParams();
     params.set('mode', 'workbench');
     params.set('lab', $('view-workbench')?.dataset.activeLab || 'molecular');
@@ -1224,6 +1224,7 @@ function exportMarkdownReport() {
     const url = `${location.origin}${location.pathname}?${params.toString()}`;
     try { await navigator.clipboard?.writeText(url); } catch { /* fallback */ }
     flashButtonFeedback($('wb-share-btn'), '<i class="fas fa-check" aria-hidden="true"></i> Copiado!');
+    showBetaToast('Link da atividade copiado! Cole no Classroom, Moodle ou WhatsApp.', 'fa-link');
   });
   $('wb-export-fasta-btn')?.addEventListener('click', () => {
     const cur = state.currentAnalysis;

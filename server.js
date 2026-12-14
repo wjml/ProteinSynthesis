@@ -211,7 +211,7 @@ app.get('/sw.js', function (req, res) {
 
 // API REST v1 — motor bioinformático e catálogo científico
 app.get('/api/v1/health', function (req, res) {
-  res.json({ ok: true, version: '2.0.0-beta', engine: 'bioinformatics-v1' });
+  res.json({ ok: true, version: '3.0.0', engine: 'bioinformatics-v1' });
 });
 
 app.get('/api/v1/catalog/diseases', function (req, res) {

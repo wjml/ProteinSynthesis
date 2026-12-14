@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v79/);
+  assert.match(swSrc, /protein-synthesis-beta-v80/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1345,4 +1345,12 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(betaHtmlSrc, /id="reg-sub-operon"[\s\S]*?lab-split-grid/);
   const studiosCss = fs.readFileSync('assets/style/beta/studios.css', 'utf8');
   assert.match(studiosCss, /cursor:\s*zoom-in/);
+  // Rodada 1 (Release 3.0): Configurações 2.0, Clássico fora do header, OpenGraph e README.md
+  assert.match(betaHtmlSrc, /<title>ProteinSynthesis 3\.0/);
+  assert.match(betaHtmlSrc, /property="og:title"/);
+  assert.match(betaHtmlSrc, /settings-dialog-v2/);
+  assert.match(betaHtmlSrc, /id="settings-legacy-details"/);
+  const topbarChunk = betaHtmlSrc.slice(0, betaHtmlSrc.indexOf('</header>'));
+  assert.doesNotMatch(topbarChunk, /id="beta-to-classic"/);
+  assert.equal(fs.existsSync('README.md'), true);
 });

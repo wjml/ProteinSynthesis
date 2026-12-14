@@ -1,6 +1,6 @@
 {
   "name": "protein-synthesis",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "description": "Protein Synthesis Simulation Web Application",
   "main": "server.js",
   "type": "module",

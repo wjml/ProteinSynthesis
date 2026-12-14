@@ -11,12 +11,15 @@ import { getTtsRate, setTtsRate } from './a11y_tts.js';
 export const SETTINGS_DEFAULTS = {
   theme: 'light',            // 'light' | 'dark'
   cbSafe: false,             // Paleta Okabe-Ito
+  fontScale: 'normal',       // 'compact' | 'normal' | 'large'
   reduceMotion: 'system',    // 'system' | 'reduce'
   ttsRate: 1.0,              // 0.85 | 1.0 | 1.25
   layer: 'intermediate',     // 'basic' | 'intermediate' | 'advanced'
   inspectorMode: 'auto',     // 'auto' | 'always_open'
   codingMode: false,         // false = Molde 3'→5' | true = Codificante 5'→3' NCBI
   geneticCode: 'standard',   // 'standard' | 'mito_vert'
+  defaultCompareWt: true,    // Comparar WT ativo por padrão
+  hydroWindow: 1,            // 1 | 3 | 5 | 7
   animSpeedMult: 1,          // 0.5 | 1 | 1.5 | 2
   studioDefaultOrg: 'auto',  // 'auto' | 'euk' | 'prok'
   autoCheckpoint: false,     // Pausar automaticamente em Checkpoints
@@ -24,18 +27,33 @@ export const SETTINGS_DEFAULTS = {
   enemTimerMode: 'standard'  // 'standard' | 'aee' | 'untimed'
 };
 
+export function applyFontScale(scale = 'normal') {
+  const s = ['compact', 'large'].includes(scale) ? scale : 'normal';
+  if (typeof document !== 'undefined' && document.body) {
+    document.body.classList.toggle('font-scale-compact', s === 'compact');
+    document.body.classList.toggle('font-scale-large', s === 'large');
+  }
+  setPref('proteinSynthesis.fontScale', s);
+  return s;
+}
+
 export function getAppSettings() {
   const rateNum = Number(getPref('proteinSynthesis.ttsRate', String(SETTINGS_DEFAULTS.ttsRate)));
   const multNum = Number(getPref('proteinSynthesis.animSpeedMult', String(SETTINGS_DEFAULTS.animSpeedMult)));
+  const hwNum = Number(getPref('proteinSynthesis.hydroWindow', '1'));
+  const rawScale = getPref('proteinSynthesis.fontScale', 'normal');
   return {
     theme: getPref('proteinSynthesis.theme', SETTINGS_DEFAULTS.theme) === 'dark' ? 'dark' : 'light',
     cbSafe: getPref('proteinSynthesis.cbSafe', '0') === '1',
+    fontScale: ['compact', 'large'].includes(rawScale) ? rawScale : 'normal',
     reduceMotion: getPref('proteinSynthesis.reduceMotion', SETTINGS_DEFAULTS.reduceMotion) === 'reduce' ? 'reduce' : 'system',
     ttsRate: Number.isFinite(rateNum) && rateNum >= 0.7 && rateNum <= 1.5 ? rateNum : 1.0,
     layer: getPref('proteinSynthesis.betaLayer', SETTINGS_DEFAULTS.layer) || 'intermediate',
     inspectorMode: getPref('proteinSynthesis.inspectorMode', SETTINGS_DEFAULTS.inspectorMode) === 'always_open' ? 'always_open' : 'auto',
     codingMode: getPref('proteinSynthesis.defaultCodingMode', '0') === '1',
     geneticCode: getPref('proteinSynthesis.defaultGeneticCode', SETTINGS_DEFAULTS.geneticCode) === 'mito_vert' ? 'mito_vert' : 'standard',
+    defaultCompareWt: getPref('proteinSynthesis.defaultCompareWt', '1') !== '0',
+    hydroWindow: [1, 3, 5, 7].includes(hwNum) ? hwNum : 1,
     animSpeedMult: [0.5, 1, 1.5, 2].includes(multNum) ? multNum : 1,
     studioDefaultOrg: ['auto', 'euk', 'prok'].includes(getPref('proteinSynthesis.studioDefaultOrg', 'auto'))
       ? getPref('proteinSynthesis.studioDefaultOrg', 'auto')
@@ -96,8 +114,8 @@ async function buildBackupPayload() {
     loadFlashcardsSrs()
   ]);
   return {
-    app: 'ProteinSynthesis Beta 2.0',
-    schemaVersion: 2,
+    app: 'ProteinSynthesis 3.0',
+    schemaVersion: 3,
     exportedAt: new Date().toISOString(),
     prefs,
     snapshots: snapshots || [],
@@ -143,11 +161,13 @@ export function initSettingsModal({
   applyReduceMotion,
   applyProjectorMode,
   applyAnswerCurtain,
+  applyLaserMode,
   setLayer,
   reactivateBasicTour,
   applyInspectorMode,
   applyCodingMode,
   applyGeneticCode,
+  onShareActivity,
   downloadBlob,
   showToast,
   onClearProgress
@@ -169,29 +189,47 @@ export function initSettingsModal({
     const isCb = document.body.classList.contains('cb-safe');
     const isProj = document.body.classList.contains('projector-mode');
     const isCurt = document.body.classList.contains('projector-curtain');
+    const isLaser = document.body.classList.contains('projector-laser');
     const curLayer = document.body.getAttribute('data-layer') || cfg.layer;
     const codingEl = $('wb-coding-mode');
     const codeSel = $('wb-genetic-code');
+    const wtEl = $('wb-compare-wt');
+    const hydroEl = $('wb-hydro-window');
     const cpEl = $('repl-checkpoint-toggle');
     const enemSel = $('enem-timer-mode');
 
     if ($('cfg-theme')) $('cfg-theme').value = isDark ? 'dark' : 'light';
     if ($('cfg-cb-safe')) $('cfg-cb-safe').value = isCb ? 'okabe-ito' : 'default';
+    if ($('cfg-font-scale')) $('cfg-font-scale').value = cfg.fontScale;
     if ($('cfg-reduce-motion')) $('cfg-reduce-motion').value = cfg.reduceMotion;
     if ($('cfg-projector')) $('cfg-projector').checked = isProj;
     if ($('cfg-curtain')) $('cfg-curtain').checked = isCurt;
+    if ($('cfg-laser')) $('cfg-laser').checked = isLaser;
     if ($('cfg-tts-rate')) $('cfg-tts-rate').value = String(getTtsRate());
 
     if ($('cfg-layer')) $('cfg-layer').value = curLayer;
     if ($('cfg-inspector-mode')) $('cfg-inspector-mode').value = cfg.inspectorMode;
     if ($('cfg-coding-mode')) $('cfg-coding-mode').value = (codingEl ? codingEl.checked : cfg.codingMode) ? 'coding' : 'template';
     if ($('cfg-genetic-code')) $('cfg-genetic-code').value = codeSel ? codeSel.value : cfg.geneticCode;
+    if ($('cfg-default-wt')) $('cfg-default-wt').checked = wtEl ? wtEl.checked : cfg.defaultCompareWt;
+    if ($('cfg-hydro-window')) $('cfg-hydro-window').value = String(hydroEl ? hydroEl.value : cfg.hydroWindow);
 
     if ($('cfg-anim-speed')) $('cfg-anim-speed').value = String(cfg.animSpeedMult);
     if ($('cfg-studio-org')) $('cfg-studio-org').value = cfg.studioDefaultOrg;
     if ($('cfg-auto-checkpoint')) $('cfg-auto-checkpoint').checked = cpEl ? cpEl.checked : cfg.autoCheckpoint;
     if ($('cfg-poe-mode')) $('cfg-poe-mode').value = cfg.poeMode;
     if ($('cfg-enem-timer')) $('cfg-enem-timer').value = enemSel ? enemSel.value : cfg.enemTimerMode;
+
+    const sumEl = $('cfg-storage-summary');
+    if (sumEl) {
+      Promise.all([listRecords('snapshots'), listRecords('notebook')]).then(([snaps, notes]) => {
+        let missions = 0;
+        try { missions = JSON.parse(getPref('proteinSynthesis.missionsDone', '[]')).length || 0; } catch { missions = 0; }
+        sumEl.textContent = `Armazenamento 100% offline ativo (v3.0 · SW v80) — ${(snaps || []).length} sequências salvas · ${(notes || []).length} notas no Atlas · ${missions}/5 missões concluídas.`;
+      }).catch(() => {
+        sumEl.textContent = 'Armazenamento local offline ativo (ProteinSynthesis 3.0).';
+      });
+    }
   };
 
   const resetClearArm = () => {
@@ -221,6 +259,39 @@ export function initSettingsModal({
     });
     dialog.addEventListener('close', resetClearArm);
 
+    dialog.querySelectorAll('[data-cfg-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.cfgNav;
+        dialog.querySelectorAll('[data-cfg-nav]').forEach(b => b.classList.toggle('active', b === btn));
+        dialog.querySelectorAll('[data-cfg-sec]').forEach((sec) => {
+          sec.hidden = target !== 'all' && sec.dataset.cfgSec !== target;
+        });
+      });
+    });
+
+    dialog.querySelectorAll('[data-cfg-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.cfgPreset;
+        if (p === 'study') {
+          applyColorblindMode?.(false);
+          applyFontScale('normal');
+          applyProjectorMode?.(false);
+          setTtsRate(1.0);
+          showToast?.('Perfil "Estudo (Padrão)" aplicado.', 'fa-graduation-cap');
+        } else if (p === 'a11y') {
+          applyColorblindMode?.(true);
+          applyFontScale('large');
+          setTtsRate(0.85);
+          showToast?.('Perfil "Acessibilidade" (Okabe-Ito + Fonte 112% + TTS 0.85×) aplicado.', 'fa-palette');
+        } else if (p === 'classroom') {
+          applyProjectorMode?.(true);
+          applyAnswerCurtain?.(true);
+          showToast?.('Perfil "Modo Aula / Datashow" (Projetor + Cortina) ativado.', 'fa-chalkboard-teacher');
+        }
+        syncFormFromLiveState();
+      });
+    });
+
     // 1. Aparência & Acessibilidade
     $('cfg-theme')?.addEventListener('change', (e) => {
       applyTheme?.(e.target.value === 'dark');
@@ -228,14 +299,23 @@ export function initSettingsModal({
     $('cfg-cb-safe')?.addEventListener('change', (e) => {
       applyColorblindMode?.(e.target.value === 'okabe-ito');
     });
+    $('cfg-font-scale')?.addEventListener('change', (e) => {
+      applyFontScale(e.target.value);
+    });
     $('cfg-reduce-motion')?.addEventListener('change', (e) => {
       applyReduceMotion?.(e.target.value === 'reduce');
     });
     $('cfg-projector')?.addEventListener('change', (e) => {
       applyProjectorMode?.(Boolean(e.target.checked));
+      syncFormFromLiveState();
     });
     $('cfg-curtain')?.addEventListener('change', (e) => {
       applyAnswerCurtain?.(Boolean(e.target.checked));
+    });
+    $('cfg-laser')?.addEventListener('change', (e) => {
+      if (e.target.checked && !document.body.classList.contains('projector-mode')) applyProjectorMode?.(true);
+      applyLaserMode?.(Boolean(e.target.checked));
+      syncFormFromLiveState();
     });
     $('cfg-tts-rate')?.addEventListener('change', (e) => {
       const r = setTtsRate(Number(e.target.value));
@@ -263,6 +343,24 @@ export function initSettingsModal({
       const code = e.target.value === 'mito_vert' ? 'mito_vert' : 'standard';
       setPref('proteinSynthesis.defaultGeneticCode', code);
       applyGeneticCode?.(code);
+    });
+    $('cfg-default-wt')?.addEventListener('change', (e) => {
+      const on = Boolean(e.target.checked);
+      setPref('proteinSynthesis.defaultCompareWt', on ? '1' : '0');
+      const wtEl = $('wb-compare-wt');
+      if (wtEl && wtEl.checked !== on) { wtEl.checked = on; wtEl.dispatchEvent(new Event('change')); }
+    });
+    $('cfg-hydro-window')?.addEventListener('change', (e) => {
+      const w = String(e.target.value || '1');
+      setPref('proteinSynthesis.hydroWindow', w);
+      const hEl = $('wb-hydro-window');
+      if (hEl && hEl.value !== w) { hEl.value = w; hEl.dispatchEvent(new Event('change')); }
+    });
+    $('cfg-share-activity-btn')?.addEventListener('click', () => {
+      onShareActivity?.();
+    });
+    $('beta-to-classic')?.addEventListener('click', () => {
+      setPref('proteinSynthesis.uiMode', 'classic');
     });
 
     // 3. Simuladores, Jogos & Avaliação
@@ -304,7 +402,9 @@ export function initSettingsModal({
     $('cfg-reset-prefs-btn')?.addEventListener('click', () => {
       applyTheme?.(false);
       applyColorblindMode?.(false);
+      applyFontScale('normal');
       applyReduceMotion?.(false);
+      applyLaserMode?.(false);
       applyProjectorMode?.(false);
       applyAnswerCurtain?.(false);
       setTtsRate(1.0);
@@ -314,6 +414,8 @@ export function initSettingsModal({
       applyCodingMode?.(false);
       setPref('proteinSynthesis.defaultGeneticCode', 'standard');
       applyGeneticCode?.('standard');
+      setPref('proteinSynthesis.defaultCompareWt', '1');
+      setPref('proteinSynthesis.hydroWindow', '1');
       setPref('proteinSynthesis.animSpeedMult', '1');
       applyAnimSpeedToSelects(1);
       setPref('proteinSynthesis.studioDefaultOrg', 'auto');

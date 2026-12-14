@@ -7,7 +7,11 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
     await expect(page.locator('#view-workbench')).toBeVisible();
+    await expect(page.locator('.beta-topbar #beta-to-classic')).toHaveCount(0);
+    await page.locator('#beta-settings-btn').click();
+    await page.locator('#settings-legacy-details summary').click();
     await expect(page.locator('#beta-to-classic')).toHaveAttribute('href', '/classic');
+    await page.locator('#settings-close-btn').click();
 
     await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (r) => r.abort());
     await page.goto('/classic', { waitUntil: 'domcontentloaded' });
