@@ -1677,6 +1677,8 @@
               <!-- Sub-aba 1: Designer de Primers SantaLucia & Hicks (2004) + Gel Virtual -->
               <div id="research-sub-pcr" class="mendel-subpanel">
                 <p class="muted-text">Desenha primers Forward/Reverse sobre a sequência ativa usando termodinâmica <strong>SantaLucia &amp; Hicks (2004) Nearest-Neighbor</strong> (com correção <code>[Na⁺]</code> + <code>[Mg²⁺]</code>) e simula digestão de restrição / <strong>PCR-RFLP</strong> (ex.: <em>DdeI</em> diferenciando HbA vs. HbS) em gel UV.</p>
+                <div class="lab-split-grid">
+                <div class="lab-controls-pane">
                 <div class="popgen-controls">
                   <label>Tamanho Primer (nt): <input class="field-num-sm" type="number" id="pcr-primer-len" min="12" max="26" value="18"></label>
                   <label>[Na⁺] (mM): <input class="field-num-md" type="number" id="pcr-na-mm" min="10" max="200" step="10" value="50"></label>
@@ -1690,9 +1692,11 @@
                       <option value="circular">Circular (Plasmídeo)</option>
                     </select>
                   </label>
+                  <div class="wb-compare-group">
+                    <button type="button" class="beta-btn-primary" id="pcr-run-btn">Atualizar PCR &amp; Gel</button>
+                    <button type="button" class="beta-btn-secondary" id="gel-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
                   <button type="button" class="beta-btn-secondary" id="pcr-load-hbb294-btn" title="Carregar amplicon diagnóstico clínico de 294 pb do gene HBB (DdeI: HbA 175+119 pb vs HbS 294 pb)">HBB Diagnóstico (294 pb)</button>
-                  <button type="button" class="beta-btn-primary" id="pcr-run-btn">Atualizar PCR &amp; Gel</button>
-                  <button type="button" class="beta-btn-secondary" id="gel-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                 </div>
                 <details class="wb-advanced-params" id="pcr-gel-advanced-params">
                   <summary><i class="fas fa-sliders-h" aria-hidden="true"></i> Parâmetros Avançados (PCR &amp; Eletroforese)</summary>
@@ -1727,8 +1731,12 @@
                   </div>
                 </details>
                 <div id="pcr-primers-out" class="mendel-summary mono research-out-pre"></div>
-                <div id="gel-svg-host" class="atlas-svg-stage u-my-10"></div>
-                <div id="gel-summary-out" class="muted-text mono u-fs-78"></div>
+                </div>
+                <div class="lab-canvas-pane">
+                  <div id="gel-svg-host" class="atlas-svg-stage"></div>
+                  <div id="gel-summary-out" class="muted-text mono u-fs-78"></div>
+                </div>
+                </div>
               </div>
 
               <!-- Sub-aba 2: Eletroferograma Sanger + RT-qPCR ΔΔCt -->
@@ -2043,21 +2051,27 @@
                   <div class="strand-panel-title">DOSAGEM GUIADA POR GENÓTIPO (DIRETRIZES CPIC)</div>
                   <span id="pgx-phenotype-badge" class="badge mono">NM · AS 2.0</span>
                 </div>
-                <div class="popgen-controls u-mb-8">
-                  <label>Gene / Fármaco:
-                    <select id="pgx-gene-select">
-                      <option value="CYP2D6" selected>CYP2D6 · Codeína / Tamoxifeno</option>
-                      <option value="SLCO1B1">SLCO1B1 · Sinvastatina (Miopatia)</option>
-                      <option value="CYP2C9_VKORC1">CYP2C9 + VKORC1 · Varfarina</option>
-                      <option value="DPYD">DPYD · 5-Fluorouracil / Capecitabina</option>
-                    </select>
-                  </label>
-                  <label>Diótipo / Genótipo:
-                    <select id="pgx-diplotype-select"></select>
-                  </label>
+                <div class="lab-split-grid">
+                  <div class="lab-controls-pane">
+                    <div class="popgen-controls">
+                      <label>Gene / Fármaco:
+                        <select id="pgx-gene-select">
+                          <option value="CYP2D6" selected>CYP2D6 · Codeína / Tamoxifeno</option>
+                          <option value="SLCO1B1">SLCO1B1 · Sinvastatina (Miopatia)</option>
+                          <option value="CYP2C9_VKORC1">CYP2C9 + VKORC1 · Varfarina</option>
+                          <option value="DPYD">DPYD · 5-Fluorouracil / Capecitabina</option>
+                        </select>
+                      </label>
+                      <label>Diótipo / Genótipo:
+                        <select id="pgx-diplotype-select"></select>
+                      </label>
+                    </div>
+                    <div id="pgx-out" class="mendel-summary mono"></div>
+                  </div>
+                  <div class="lab-canvas-pane">
+                    <div id="pgx-svg-host" class="atlas-svg-stage"></div>
+                  </div>
                 </div>
-                <div id="pgx-svg-host" class="atlas-svg-stage u-my-8"></div>
-                <div id="pgx-out" class="mendel-summary mono"></div>
               </div>
 
               <div id="clin-sub-ngs" class="mendel-subpanel" hidden>

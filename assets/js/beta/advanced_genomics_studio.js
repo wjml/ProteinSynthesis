@@ -215,38 +215,38 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
         }
       };
       if (trp.antiterminator) {
-        // Antiterminador 2–3 + degraus de pareamento + ribossomo opaco preso em UGG-UGG
+        // Antiterminador 2–3 orgânico + degraus de pareamento + ribossomo com relevo
         drawHairpinRungs(498, 524, 182, 224, 5, 'var(--accent)');
-        svg.appendChild(elSvg('path', { d: 'M 462 228 H 498 V 180 C 498 164, 524 164, 524 180 V 228 H 584', fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3 }));
-        svg.appendChild(elSvg('ellipse', { cx: 472, cy: 228, rx: 16, ry: 10, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 1.7 }));
+        svg.appendChild(elSvg('path', { d: 'M 462 228 Q 486 228 494 222 C 499 216 498 192 498 178 C 498 160 524 160 524 178 C 524 192 523 216 528 222 Q 536 228 584 228', fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+        svg.appendChild(elSvg('ellipse', { cx: 472, cy: 228, rx: 16, ry: 10, fill: 'color-mix(in srgb, var(--accent) 18%, var(--surface))', stroke: 'var(--accent)', 'stroke-width': 1.8 }));
         svg.appendChild(elSvg('text', { x: 472, y: 231, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--accent)' }, 'Ribo'));
-        svg.appendChild(elSvg('text', { x: 511, y: 174, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, '2–3'));
-        svg.appendChild(elSvg('text', { x: 533, y: 247, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--success)' }, 'Antiterminador → ON'));
+        svg.appendChild(elSvg('text', { x: 511, y: 173, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, '2–3'));
+        svg.appendChild(elSvg('text', { x: 533, y: 247, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'var(--font-sans)', fill: 'var(--success)' }, 'Antiterminador → ON'));
       } else if (trpMode === 'no_translation') {
         drawHairpinRungs(474, 496, 184, 224, 4, 'var(--muted)');
         drawHairpinRungs(526, 548, 184, 224, 4, 'var(--danger)');
-        svg.appendChild(elSvg('path', { d: 'M 456 228 H 474 V 182 C 474 168, 496 168, 496 182 V 228 H 526 V 182 C 526 168, 548 168, 548 182 V 228 H 592', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 2.8 }));
-        svg.appendChild(elSvg('text', { x: 485, y: 174, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--muted)' }, '1–2'));
-        svg.appendChild(elSvg('text', { x: 537, y: 174, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--danger)' }, '3–4'));
-        svg.appendChild(elSvg('text', { x: 533, y: 247, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'Sem Ribo: 1–2 + 3–4 STOP'));
+        svg.appendChild(elSvg('path', { d: 'M 456 228 Q 468 228 472 222 C 475 214 474 192 474 180 C 474 164 496 164 496 180 C 496 192 495 214 498 222 Q 504 228 522 228 Q 526 224 526 180 C 526 164 548 164 548 180 C 548 214 548 224 554 228 H 592', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 2.8, 'stroke-linecap': 'round' }));
+        svg.appendChild(elSvg('text', { x: 485, y: 173, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--muted)' }, '1–2'));
+        svg.appendChild(elSvg('text', { x: 537, y: 173, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--danger)' }, '3–4'));
+        svg.appendChild(elSvg('text', { x: 533, y: 247, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'var(--font-sans)', fill: 'var(--danger)' }, 'Sem Ribo: 1–2 + 3–4 STOP'));
       } else {
         drawHairpinRungs(524, 550, 180, 224, 5, 'var(--danger)');
-        svg.appendChild(elSvg('path', { d: 'M 462 228 H 524 V 178 C 524 162, 550 162, 550 178 V 228 H 604', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 3 }));
-        svg.appendChild(elSvg('text', { x: 537, y: 172, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '3–4'));
+        svg.appendChild(elSvg('path', { d: 'M 462 228 Q 512 228 520 222 C 525 216 524 192 524 176 C 524 158 550 158 550 176 C 550 192 549 216 554 222 Q 562 228 604 228', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+        svg.appendChild(elSvg('text', { x: 537, y: 171, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '3–4'));
         [0, 1, 2, 3, 4].forEach((ui) => {
           const ux = 562 + ui * 9.5;
           svg.appendChild(elSvg('circle', { cx: ux, cy: 221, r: 4.1, fill: 'var(--base-u)', stroke: 'var(--surface)', 'stroke-width': 0.9 }));
           svg.appendChild(elSvg('text', { x: ux, y: 223.2, 'text-anchor': 'middle', 'font-size': 5.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: '#fff' }, 'U'));
         });
-        svg.appendChild(elSvg('text', { x: 533, y: 247, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'Terminador Rho-indep.'));
+        svg.appendChild(elSvg('text', { x: 533, y: 247, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'var(--font-sans)', fill: 'var(--danger)' }, 'Terminador Rho-indep.'));
       }
 
-      svg.appendChild(elSvg('text', { x: 24, y: 215, 'font-size': 9.1, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' },
+      svg.appendChild(elSvg('text', { x: 24, y: 215, 'font-size': 9.2, 'font-weight': 600, 'font-family': 'var(--font-sans)', fill: 'var(--fg)' },
         `Grampo: ${trp.hairpin}`));
-      svg.appendChild(elSvg('text', { x: 24, y: 233, 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
+      svg.appendChild(elSvg('text', { x: 24, y: 233, 'font-size': 8.9, 'font-family': 'var(--font-sans)', fill: 'var(--muted)' },
         `Ribossomo em trpL (UGG-UGG): ${trpMode === 'no_translation' ? 'Ausente' : (trp.ribosomeStalled ? 'Estacionado (expõe seg. 2)' : 'Avança rápido (cobre seg. 1–2)')}`));
-      svg.appendChild(elSvg('text', { x: 24, y: 251, 'font-size': 8.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
-        `trpEDCBA: ${trp.levelPct}% | TrpR: ${trp.trpRBound ? 'Ligado ao operador (holorepressor Trp)' : 'Inativo (aporepressor)'}`));
+      svg.appendChild(elSvg('text', { x: 24, y: 251, 'font-size': 8.9, 'font-family': 'var(--font-sans)', fill: 'var(--muted)' },
+        `trpEDCBA: ${trp.levelPct}% · TrpR: ${trp.trpRBound ? 'Ligado ao operador (holorepressor Trp)' : 'Inativo (aporepressor)'}`));
 
       host.appendChild(svg);
     };
@@ -621,41 +621,77 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       const host = $('pgx-svg-host');
       if (!host) return;
       host.textContent = '';
-      const svg = makeStageSvg('0 0 640 166', 'Fluxo PK farmacogenético e janela terapêutica CPIC');
-      svg.appendChild(elSvg('rect', { x: 4, y: 4, width: 632, height: 158, rx: 10, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
+      const svg = makeStageSvg('0 0 640 236', 'Curva farmacocinética CPIC e janela terapêutica');
+      svg.appendChild(elSvg('rect', { x: 4, y: 4, width: 632, height: 228, rx: 10, fill: 'var(--surface)', stroke: 'var(--border)' }));
       svg.appendChild(elSvg('text', { x: 18, y: 23, 'font-size': 10.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' },
         `CPIC · ${res.geneLabel} [${res.diplotype} · ${res.asBadge}] → ${res.zone}`));
 
       // Cards PK/AUC no topo
+      const toneClr = res.tone === 'danger' ? 'var(--danger)' : (res.tone === 'warn' ? 'var(--supercoil)' : 'var(--success)');
       const pkCards = [
         [18, 178, 'Substrato / Fármaco', res.drug.split('/')[0].trim(), 'var(--strand-lead)'],
         [216, 206, 'Enzima / Transportador', `${res.geneKey} (${res.asBadge})`, 'var(--accent)'],
-        [442, 180, 'Exposição Sistêmica', res.phenotype, res.tone === 'danger' ? 'var(--danger)' : (res.tone === 'warn' ? 'var(--supercoil)' : 'var(--success)')]
+        [442, 180, 'Exposição Sistêmica', res.phenotype, toneClr]
       ];
       pkCards.forEach(([x, w, sub, main, clr], idx) => {
-        svg.appendChild(elSvg('rect', { x, y: 34, width: w, height: 36, rx: 7, fill: `color-mix(in srgb, ${clr} 16%, var(--surface))`, stroke: clr, 'stroke-width': 1.4 }));
-        svg.appendChild(elSvg('text', { x: x + w / 2, y: 47, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, sub));
-        svg.appendChild(elSvg('text', { x: x + w / 2, y: 62, 'text-anchor': 'middle', 'font-size': 8.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' }, main.slice(0, 26)));
+        svg.appendChild(elSvg('rect', { x, y: 32, width: w, height: 34, rx: 7, fill: `color-mix(in srgb, ${clr} 14%, var(--surface))`, stroke: clr, 'stroke-width': 1.3 }));
+        svg.appendChild(elSvg('text', { x: x + w / 2, y: 45, 'text-anchor': 'middle', 'font-size': 7.4, 'font-weight': 700, 'font-family': 'var(--font-sans)', fill: 'var(--muted)' }, sub));
+        svg.appendChild(elSvg('text', { x: x + w / 2, y: 59, 'text-anchor': 'middle', 'font-size': 8.3, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' }, main.slice(0, 26)));
         if (idx < 2) {
           const ax = x + w + 3;
-          svg.appendChild(elSvg('text', { x: ax + 6, y: 55, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: 'var(--muted)' }, '→'));
+          svg.appendChild(elSvg('text', { x: ax + 6, y: 53, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: 'var(--muted)' }, '→'));
         }
       });
 
-      // Faixas da janela terapêutica
-      const zones = [
-        [24, 148, 'Ineficaz / Baixa Conv.', 'var(--muted)'],
-        [172, 100, 'Atenção / Ajuste', 'var(--supercoil)'],
-        [272, 160, 'Janela Terapêutica', 'var(--success)'],
-        [432, 184, 'Toxicidade / Contraind.', 'var(--danger)']
-      ];
-      zones.forEach(([x, w, lbl, clr]) => {
-        svg.appendChild(elSvg('rect', { x, y: 98, width: w, height: 22, fill: clr, opacity: 0.85 }));
-        svg.appendChild(elSvg('text', { x: x + w / 2, y: 136, 'text-anchor': 'middle', 'font-size': 8.1, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' }, lbl));
+      // Gráfico Farmacocinético C(t) × Tempo (h) com Faixas Clínica
+      const gx0 = 54, gx1 = 612, gyTop = 82, gyBot = 206;
+      const gW = gx1 - gx0, gH = gyBot - gyTop;
+      const yTox = gyTop + 26;
+      const yMinEff = gyBot - 32;
+
+      // Zona Toxicidade (topo)
+      svg.appendChild(elSvg('rect', { x: gx0, y: gyTop, width: gW, height: yTox - gyTop, fill: 'var(--danger)', opacity: 0.10 }));
+      // Faixa Janela Terapêutica (meio)
+      svg.appendChild(elSvg('rect', { x: gx0, y: yTox, width: gW, height: yMinEff - yTox, fill: 'var(--success)', opacity: 0.13 }));
+      // Zona Sub-terapêutica (base)
+      svg.appendChild(elSvg('rect', { x: gx0, y: yMinEff, width: gW, height: gyBot - yMinEff, fill: 'var(--muted)', opacity: 0.08 }));
+
+      // Linhas limiares tracejadas + rótulos à direita
+      svg.appendChild(elSvg('line', { x1: gx0, y1: yTox, x2: gx1, y2: yTox, stroke: 'var(--danger)', 'stroke-width': 1.2, 'stroke-dasharray': '4 3', opacity: 0.78 }));
+      svg.appendChild(elSvg('line', { x1: gx0, y1: yMinEff, x2: gx1, y2: yMinEff, stroke: 'var(--muted)', 'stroke-width': 1.1, 'stroke-dasharray': '4 3', opacity: 0.65 }));
+      svg.appendChild(elSvg('text', { x: gx1 - 6, y: gyTop + 14, 'text-anchor': 'end', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-sans)', fill: 'var(--danger)' }, 'Limiar de Toxicidade / Contraind.'));
+      svg.appendChild(elSvg('text', { x: gx1 - 6, y: yTox + 14, 'text-anchor': 'end', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'var(--font-sans)', fill: 'var(--success)' }, 'Janela Terapêutica'));
+      svg.appendChild(elSvg('text', { x: gx1 - 6, y: gyBot - 8, 'text-anchor': 'end', 'font-size': 7.4, 'font-weight': 600, 'font-family': 'var(--font-sans)', fill: 'var(--muted)' }, 'Ineficaz / Sub-terapêutica'));
+
+      // Eixos C(t) e Tempo
+      svg.appendChild(elSvg('line', { x1: gx0, y1: gyTop, x2: gx0, y2: gyBot, stroke: 'var(--border)', 'stroke-width': 1.3 }));
+      svg.appendChild(elSvg('line', { x1: gx0, y1: gyBot, x2: gx1, y2: gyBot, stroke: 'var(--border)', 'stroke-width': 1.3 }));
+      svg.appendChild(elSvg('text', { x: 18, y: (gyTop + gyBot) / 2, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-sans)', fill: 'var(--muted)', transform: `rotate(-90 18 ${(gyTop + gyBot) / 2})` }, 'Conc. Plasmática'));
+      [0, 4, 8, 12, 24].forEach((hr, idx) => {
+        const tx = gx0 + (idx / 4) * gW;
+        svg.appendChild(elSvg('text', { x: tx, y: gyBot + 14, 'text-anchor': 'middle', 'font-size': 7.4, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `${hr}h`));
       });
-      const markerX = 24 + (res.pct / 100) * 592;
-      svg.appendChild(elSvg('polygon', { points: `${markerX},94 ${markerX - 7},82 ${markerX + 7},82`, fill: 'var(--fg)' }));
-      svg.appendChild(elSvg('line', { x1: markerX, y1: 94, x2: markerX, y2: 124, stroke: 'var(--fg)', 'stroke-width': 2.5 }));
+
+      // Curva PK de referência (NM) pontilhada sutil
+      const pkPath = (peakRatio, tPeakFrac) => {
+        const px = gx0 + gW * tPeakFrac;
+        const py = gyBot - Math.max(0.08, Math.min(0.96, peakRatio)) * gH;
+        return {
+          px, py,
+          d: `M ${gx0} ${gyBot} C ${gx0 + gW * 0.06} ${gyBot - gH * peakRatio * 0.85}, ${px - gW * 0.06} ${py}, ${px} ${py} C ${px + gW * 0.14} ${py}, ${gx0 + gW * 0.56} ${gyBot - gH * peakRatio * 0.25}, ${gx1} ${gyBot - 4}`
+        };
+      };
+      const refCurve = pkPath(0.55, 0.24);
+      svg.appendChild(elSvg('path', { d: refCurve.d, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.3, 'stroke-dasharray': '3 3', opacity: 0.45 }));
+
+      // Curva PK ativa do genótipo selecionado
+      const peakRatio = Math.max(0.14, Math.min(0.94, res.pct / 100));
+      const tPeakFrac = res.pct > 70 ? 0.19 : (res.pct < 30 ? 0.32 : 0.24);
+      const actCurve = pkPath(peakRatio, tPeakFrac);
+      svg.appendChild(elSvg('path', { d: `${actCurve.d} L ${gx1} ${gyBot} Z`, fill: toneClr, opacity: 0.14 }));
+      svg.appendChild(elSvg('path', { d: actCurve.d, fill: 'none', stroke: toneClr, 'stroke-width': 2.8, 'stroke-linecap': 'round' }));
+      svg.appendChild(elSvg('circle', { cx: actCurve.px.toFixed(1), cy: actCurve.py.toFixed(1), r: 4.5, fill: toneClr, stroke: 'var(--surface)', 'stroke-width': 1.6 }));
+      svg.appendChild(elSvg('text', { x: (actCurve.px + 8).toFixed(1), y: Math.max(gyTop + 12, actCurve.py - 6).toFixed(1), 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: toneClr }, `Cmax · ${res.diplotype}`));
       host.appendChild(svg);
     };
     $('pgx-gene-select')?.addEventListener('change', () => { syncPgxDiplotypes(); renderPgx(); });

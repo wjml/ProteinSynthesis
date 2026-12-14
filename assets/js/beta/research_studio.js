@@ -801,7 +801,15 @@ export function initResearchStudio({
       const out = $('pcr-primers-out');
       if (out) {
         if (!pair.valid) {
-          out.textContent = pair.reason;
+          out.textContent = '';
+          const msgSpan = document.createElement('div');
+          msgSpan.textContent = pair.reason;
+          const actBtn = document.createElement('button');
+          actBtn.type = 'button';
+          actBtn.className = 'beta-btn-primary pcr-inline-action';
+          actBtn.textContent = 'Carregar HBB Diagnóstico (294 pb) →';
+          actBtn.addEventListener('click', () => $('pcr-load-hbb294-btn')?.click());
+          out.append(msgSpan, actBtn);
         } else {
           const srcTag = useHbbDiagnostic ? `[${HBB_DIAGNOSTIC_RFLP.label}] ` : '';
           const taInfo = taOverride !== null ? `${pair.taUsed} °C manual (ótimo ${pair.taOpt} °C)` : `${pair.taOpt} °C`;

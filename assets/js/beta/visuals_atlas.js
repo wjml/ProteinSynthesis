@@ -1602,7 +1602,11 @@ export function renderAtlasCytogenSvg(host, mode = 'normal', { phase = 'meiosis2
     const cellPath = pinch > 1
       ? `M 64 52 C 146 52, 186 ${68 + pinch}, 206 ${96 + pinch * 0.4} C 226 ${68 + pinch}, 266 52, 348 52 C 384 52, 392 170, 348 170 C 266 170, 226 ${154 - pinch}, 206 ${126 - pinch * 0.4} C 186 ${154 - pinch}, 146 170, 64 170 C 20 170, 28 52, 64 52 Z`
       : 'M 64 50 H 348 C 384 50, 392 172, 348 172 H 64 C 20 172, 28 50, 64 50 Z';
-    gCell.appendChild(elSvg('path', { d: cellPath, fill: 'color-mix(in srgb, var(--accent) 8%, var(--surface))', stroke: cfg.color, 'stroke-width': 2, filter: 'url(#mit3d-shadow)' }));
+    gCell.appendChild(elSvg('path', { d: cellPath, fill: 'color-mix(in srgb, var(--accent) 12%, var(--surface))', stroke: cfg.color, 'stroke-width': 2, filter: 'url(#mit3d-shadow)' }));
+    if (pFloat >= 3.2) {
+      // Anel contrátil de citocinese (actina-miosina) no sulco de clivagem
+      gCell.appendChild(elSvg('line', { x1: 206, y1: 96, x2: 206, y2: 126, stroke: cfg.color, 'stroke-width': 2.2, 'stroke-dasharray': '3 2', opacity: 0.72 }));
+    }
 
     // Ásteres nos centrossomos e fibras do fuso mitótico/meiótico
     [48, 364].forEach((px) => {

@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v76/);
+  assert.match(swSrc, /protein-synthesis-beta-v77/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1326,4 +1326,7 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(betaHtmlSrc, /data-layer-target="basic"[^>]*>Básico</);
   const wbCss = fs.readFileSync('assets/style/beta/workbench.css', 'utf8');
   assert.match(wbCss, /\.biochem-metrics \.metric-tile:last-child:nth-child\(odd\)/);
+  const labsCss = fs.readFileSync('assets/style/beta/labs.css', 'utf8');
+  assert.match(labsCss, /@container lab-stage/);
+  assert.match(labsCss, /\.lab-split-grid/);
 });

@@ -760,7 +760,16 @@ async function refreshWorkbench() {
       const type = document.createElement('span');
       type.className = 'aa-card-type';
       type.textContent = aa.type;
-      card.append(abbr, name, metaSlot, type);
+      const kdVal = Number(aa.kd ?? 0);
+      const spark = document.createElement('span');
+      spark.className = 'aa-kd-spark';
+      spark.setAttribute('data-visible-layers', 'advanced');
+      spark.title = `Hidropatia Kyte-Doolittle: ${kdVal >= 0 ? '+' : ''}${kdVal.toFixed(1)}`;
+      const sparkBar = document.createElement('span');
+      sparkBar.className = `aa-kd-spark-bar${kdVal > 0 ? ' is-hydrophobic' : ''}`;
+      sparkBar.style.width = `${Math.max(12, Math.min(100, Math.round((Math.abs(kdVal) / 4.5) * 100)))}%`;
+      spark.appendChild(sparkBar);
+      card.append(abbr, name, metaSlot, type, spark);
       card.addEventListener('click', () => openAaDialog(aa, changed ? wAa : null));
       pGrid.appendChild(card);
     });
