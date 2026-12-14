@@ -15,6 +15,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+.wb-visual-tools::before {
+    display: none;
+  }
+
 .workbench-grid {
     display: flex;
     flex-direction: column;
@@ -270,9 +274,16 @@ body {
 .beta-badge,
   .topbar-kbd,
   #beta-to-classic,
+  #beta-projector-btn,
+  #beta-cb-toggle,
   .studio-pipeline-nav,
   .beta-classic-link span {
     display: none;
+  }
+
+.hydro-legend {
+    flex-wrap: wrap;
+    max-width: 100%;
   }
 
 .beta-brand-group {
@@ -286,12 +297,8 @@ body {
 
 .beta-topbar-actions {
     order: 1;
-    flex: 1 1 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
+    flex: 0 1 auto;
+    display: contents;
   }
 
 .atlas-utility-bar {
@@ -300,12 +307,11 @@ body {
   }
 
 #beta-search-btn,
-  #beta-projector-btn,
-  #beta-cb-toggle,
   #beta-theme-toggle,
   #beta-settings-btn {
-    min-width: 40px;
-    min-height: 40px;
+    order: 1;
+    min-width: 38px;
+    min-height: 38px;
     padding: 0 6px;
     flex: 0 0 auto;
     justify-content: center;

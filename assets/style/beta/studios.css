@@ -780,8 +780,8 @@
 }
 
 .repl-side-labels {
-  flex: 0 0 172px;
-  padding: var(--repl-pad-y) 12px;
+  flex: 0 0 124px;
+  padding: var(--repl-pad-y) 8px;
   border-right: 1px solid var(--border);
 }
 
@@ -1170,7 +1170,46 @@
 .studio-side-panel .wt-compare-toggle {
   margin-left: 0;
   width: 100%;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.repl-side-switches,
+.repl-side-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.repl-side-switches .repl-mode-switch {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.repl-side-switches .repl-mode-switch .beta-btn-mini {
+  justify-content: center;
+  text-align: center;
+}
+
+.prot-hb-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.prot-hb-actions #prot-cure-hbs-btn {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.dogma-svg-hit {
+  cursor: zoom-in;
+  transition: filter 0.16s ease;
+}
+
+.dogma-svg-hit:hover {
+  filter: drop-shadow(0 0 6px var(--accent));
 }
 
 .studio-side-panel .prot-denat-box {

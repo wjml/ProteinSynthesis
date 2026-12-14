@@ -22,7 +22,7 @@
       <img src="/assets/images/icon-beta.png" alt="" class="beta-brand-icon" width="28" height="28">
       <div>
         <span class="beta-brand-title">ProteinSynthesis</span>
-        <span class="beta-badge">BETA 2.0</span>
+        <span class="beta-badge">BETA 3.0</span>
       </div>
     </div>
 
@@ -64,7 +64,7 @@
 
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-cb-toggle" aria-pressed="false"
         aria-label="Alternar paleta daltônica Okabe-Ito" title="Paleta Daltônica (Okabe-Ito)">
-        <i class="fas fa-eye" aria-hidden="true"></i>
+        <i class="fas fa-palette" aria-hidden="true"></i>
       </button>
 
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-theme-toggle" aria-pressed="false"
@@ -674,7 +674,6 @@
           <option value="regulation">Regulação, Epigenética &amp; Reparo</option>
           <option value="clinical">Genômica Clínica &amp; NGS</option>
         </select>
-        <button type="button" class="beta-btn-mini" id="wb-projector-curtain-btn" title="Alternar Cortina de Gabarito (R)">Cortina (R)</button>
         <button type="button" class="beta-btn-mini" id="wb-projector-exit-btn" title="Sair do Modo Projetor (P)">Sair Projetor (P)</button>
       </div>
       <div class="workbench-grid">
@@ -1120,10 +1119,10 @@
                 </div>
 
                 <div class="dogma-deep-links" role="group" aria-label="Aprofundar em estúdios dedicados">
-                  <button type="button" class="beta-btn-secondary" id="dogma-open-repl"><i class="fas fa-clone" aria-hidden="true"></i> Estúdio de Replicação ↗</button>
-                  <button type="button" class="beta-btn-secondary" id="dogma-open-tx"><i class="fas fa-cut" aria-hidden="true"></i> Estúdio Transcrição &amp; Splicing ↗</button>
-                  <button type="button" class="beta-btn-secondary" id="dogma-open-ribo"><i class="fas fa-atom" aria-hidden="true"></i> Estúdio Ribossomo ↗</button>
-                  <button type="button" class="beta-btn-secondary" id="dogma-open-struct"><i class="fas fa-cubes" aria-hidden="true"></i> Estrutura Proteica (1ª–4ª) ↗</button>
+                  <button type="button" class="beta-btn-secondary" id="dogma-open-repl"><i class="fas fa-clone" aria-hidden="true"></i> Estúdio de Replicação&nbsp;↗</button>
+                  <button type="button" class="beta-btn-secondary" id="dogma-open-tx"><i class="fas fa-cut" aria-hidden="true"></i> Estúdio Transcrição &amp; Splicing&nbsp;↗</button>
+                  <button type="button" class="beta-btn-secondary" id="dogma-open-ribo"><i class="fas fa-atom" aria-hidden="true"></i> Estúdio Ribossomo&nbsp;↗</button>
+                  <button type="button" class="beta-btn-secondary" id="dogma-open-struct"><i class="fas fa-cubes" aria-hidden="true"></i> Estrutura Proteica (1ª–4ª)&nbsp;↗</button>
                 </div>
               </div>
             </template>
@@ -1900,49 +1899,55 @@
                     <button type="button" class="beta-btn-mini" id="operon-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
                 </div>
-                <div class="popgen-controls">
-                  <label>Glicose (lac):
-                    <select id="lac-glucose-select">
-                      <option value="low" selected>Baixa (↑ cAMP-CAP ativo)</option>
-                      <option value="high">Alta (↓ cAMP · Repressão Catabólica)</option>
-                    </select>
-                  </label>
-                  <label>Lactose (Alolactose):
-                    <select id="lac-lactose-select">
-                      <option value="present" selected>Presente (Indutor)</option>
-                      <option value="absent">Ausente</option>
-                    </select>
-                  </label>
-                  <label>Genótipo lac:
-                    <select id="lac-genotype-select">
-                      <option value="wt" selected>Selvagem (lacI⁺ / O⁺)</option>
-                      <option value="lacI-">lacI⁻ (Repressor Ausente)</option>
-                      <option value="lacIs">lacIˢ (Super-Repressor)</option>
-                      <option value="oc">Oᶜ (Operador Constitutivo)</option>
-                      <option value="mero_oc_cis">Merodiploide F' Oᶜ Z⁻ / O⁺ Z⁺ (Cis)</option>
-                      <option value="mero_is_trans">Merodiploide F' Iˢ / I⁺ (Trans)</option>
-                    </select>
-                  </label>
-                  <label>Triptofano (trpL):
-                    <select id="trp-level-select">
-                      <option value="low" selected>Escasso (Antiterminador 2–3)</option>
-                      <option value="medium">Moderado (Atenuação parcial)</option>
-                      <option value="high">Alto (Terminador 3–4 + TrpR)</option>
-                      <option value="no_translation">Sem Tradução de trpL (1–2 · 3–4)</option>
-                    </select>
-                  </label>
-                </div>
-                <div class="prot-poe-card lac-poe-card" id="lac-poe-card" role="region" aria-label="Predição POE do Operon lac">
-                  <span class="prot-poe-q"><strong>Predição (POE):</strong> Qual será a transcrição de <code>lacZYA</code> nesta combinação de glicose, lactose e genótipo?</span>
-                  <div class="prot-poe-btns">
-                    <button type="button" class="beta-btn-mini" data-lac-poe="high">Alta (≥ 50%)</button>
-                    <button type="button" class="beta-btn-mini" data-lac-poe="low">Basal (6–49%)</button>
-                    <button type="button" class="beta-btn-mini" data-lac-poe="off">Reprimida / OFF (≤ 5%)</button>
+                <div class="lab-split-grid">
+                  <div class="lab-controls-pane">
+                    <div class="popgen-controls">
+                      <label>Glicose (lac):
+                        <select id="lac-glucose-select">
+                          <option value="low" selected>Baixa (↑ cAMP-CAP ativo)</option>
+                          <option value="high">Alta (↓ cAMP · Repressão Catabólica)</option>
+                        </select>
+                      </label>
+                      <label>Lactose (Alolactose):
+                        <select id="lac-lactose-select">
+                          <option value="present" selected>Presente (Indutor)</option>
+                          <option value="absent">Ausente</option>
+                        </select>
+                      </label>
+                      <label>Genótipo lac:
+                        <select id="lac-genotype-select">
+                          <option value="wt" selected>Selvagem (lacI⁺ / O⁺)</option>
+                          <option value="lacI-">lacI⁻ (Repressor Ausente)</option>
+                          <option value="lacIs">lacIˢ (Super-Repressor)</option>
+                          <option value="oc">Oᶜ (Operador Constitutivo)</option>
+                          <option value="mero_oc_cis">Merodiploide F' Oᶜ Z⁻ / O⁺ Z⁺ (Cis)</option>
+                          <option value="mero_is_trans">Merodiploide F' Iˢ / I⁺ (Trans)</option>
+                        </select>
+                      </label>
+                      <label>Triptofano (trpL):
+                        <select id="trp-level-select">
+                          <option value="low" selected>Escasso (Antiterminador 2–3)</option>
+                          <option value="medium">Moderado (Atenuação parcial)</option>
+                          <option value="high">Alto (Terminador 3–4 + TrpR)</option>
+                          <option value="no_translation">Sem Tradução de trpL (1–2 · 3–4)</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="prot-poe-card lac-poe-card" id="lac-poe-card" role="region" aria-label="Predição POE do Operon lac">
+                      <span class="prot-poe-q"><strong>Predição (POE):</strong> Qual será a transcrição de <code>lacZYA</code> nesta combinação de glicose, lactose e genótipo?</span>
+                      <div class="prot-poe-btns">
+                        <button type="button" class="beta-btn-mini" data-lac-poe="high">Alta (≥ 50%)</button>
+                        <button type="button" class="beta-btn-mini" data-lac-poe="low">Basal (6–49%)</button>
+                        <button type="button" class="beta-btn-mini" data-lac-poe="off">Reprimida / OFF (≤ 5%)</button>
+                      </div>
+                      <div id="lac-poe-fb" class="prot-poe-fb" aria-live="polite" hidden></div>
+                    </div>
                   </div>
-                  <div id="lac-poe-fb" class="prot-poe-fb" aria-live="polite" hidden></div>
+                  <div class="lab-canvas-pane">
+                    <div id="operon-svg-host" class="atlas-svg-stage"></div>
+                    <div id="operon-summary-out" class="mendel-summary"></div>
+                  </div>
                 </div>
-                <div id="operon-svg-host" class="atlas-svg-stage u-my-10"></div>
-                <div id="operon-summary-out" class="mendel-summary mono"></div>
               </div>
 
               <div id="reg-sub-repair" class="mendel-subpanel" hidden>
@@ -2487,7 +2492,7 @@
             <div id="progress-radar-host" class="progress-radar-host" aria-label="Radar de desempenho por eixo temático"></div>
             <div id="progress-axis-bars" class="hw-bar-chart"></div>
           </div>
-          <div id="progress-footer-meta" class="mendel-summary mono"></div>
+          <div id="progress-footer-meta" class="mendel-summary"></div>
         </div>
       </div>
 
@@ -2936,14 +2941,6 @@
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
-        <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da replicação" data-visible-layers="intermediate advanced">
-          <button type="button" class="beta-btn-mini active" id="repl-org-prok" data-org="prok" aria-pressed="true">Procarioto (E. coli)</button>
-          <button type="button" class="beta-btn-mini" id="repl-org-euk" data-org="euk" aria-pressed="false">Eucarioto (Humana)</button>
-        </div>
-        <div class="repl-mode-switch" id="repl-euk-ctx-wrap" hidden role="group" aria-label="Contexto cromossômico eucariótico" data-visible-layers="intermediate advanced">
-          <button type="button" class="beta-btn-mini active" id="repl-euk-internal" aria-pressed="true">Segmento Interno</button>
-          <button type="button" class="beta-btn-mini" id="repl-euk-telomere" aria-pressed="false">Telômero (3' overhang)</button>
-        </div>
         <button type="button" class="beta-btn-mini" id="repl-tts-btn" aria-pressed="false" title="Ouvir etapa atual da replicação"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="repl-close-btn" aria-label="Fechar">✕</button>
       </div>
@@ -3001,12 +2998,32 @@
       </div>
 
       <aside class="studio-side-panel">
+        <div class="repl-side-switches" data-visible-layers="intermediate advanced">
+          <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da replicação">
+            <button type="button" class="beta-btn-mini active" id="repl-org-prok" data-org="prok" aria-pressed="true">Procarioto (E. coli)</button>
+            <button type="button" class="beta-btn-mini" id="repl-org-euk" data-org="euk" aria-pressed="false">Eucarioto (Humana)</button>
+          </div>
+          <div class="repl-mode-switch" id="repl-euk-ctx-wrap" hidden role="group" aria-label="Contexto cromossômico eucariótico">
+            <button type="button" class="beta-btn-mini active" id="repl-euk-internal" aria-pressed="true">Segmento Interno</button>
+            <button type="button" class="beta-btn-mini" id="repl-euk-telomere" aria-pressed="false">Telômero (3' overhang)</button>
+          </div>
+        </div>
         <p class="ribo-status" id="repl-status" role="status" aria-live="polite"></p>
         <div class="repl-hud mono" id="repl-hud">
           <span class="orf-frame-badge" id="repl-hud-pos">Forquilha: 0 / 0 pb</span>
           <span class="orf-frame-badge" id="repl-hud-frag" data-visible-layers="intermediate advanced">Okazaki: 0/0 blocos</span>
           <span class="orf-frame-badge" id="repl-hud-enzymes">Enzimas: Dupla-hélice intacta (Origem)</span>
           <button type="button" class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" aria-pressed="false" data-visible-layers="intermediate advanced" title="Bolha bidirecional: clique para alternar visão entre Forquilha Direita e Forquilha Esquerda"></button>
+        </div>
+        <div class="repl-side-toggles">
+          <label class="wt-compare-toggle" data-visible-layers="intermediate advanced" title="Exibe a alça trombone ligando a polimerase da Fita Tardia ao replissoma (τ)">
+            <input type="checkbox" id="repl-trombone-toggle">
+            <span>Alça Trombone</span>
+          </label>
+          <label class="wt-compare-toggle" title="Pausa automaticamente em marcos da forquilha para testar sua compreensão">
+            <input type="checkbox" id="repl-checkpoint-toggle">
+            <span>Checkpoint automático</span>
+          </label>
         </div>
 
         <details class="repl-legend-details" id="repl-legend-details">
@@ -3076,14 +3093,6 @@
             Transcrever DNA →</button>
         </div>
         <div class="repl-right-controls">
-          <label class="wt-compare-toggle" data-visible-layers="intermediate advanced" title="Exibe a alça trombone ligando a polimerase da Fita Tardia ao replissoma (τ)">
-            <input type="checkbox" id="repl-trombone-toggle">
-            <span>Alça Trombone</span>
-          </label>
-          <label class="wt-compare-toggle" title="Pausa automaticamente em marcos da forquilha para testar sua compreensão">
-            <input type="checkbox" id="repl-checkpoint-toggle">
-            <span>Checkpoint automático</span>
-          </label>
           <label class="wt-compare-toggle">
             <span>Velocidade:</span>
             <select id="repl-speed" class="beta-btn-mini">
@@ -3153,6 +3162,14 @@
             <span class="strand-panel-title">Desnaturação (Anfinsen)</span>
             <button type="button" class="beta-btn-mini" id="prot-renature-btn"><i class="fas fa-undo" aria-hidden="true"></i> Renaturar</button>
           </div>
+          <div class="prot-poe-card u-mb-8" id="prot-poe-card">
+            <span class="prot-poe-q"><strong>Preveja antes de aquecer a 85 °C:</strong> o que ocorre com a sequência de aminoácidos (1ª ordem)?</span>
+            <div class="inline-toggle-group" role="group" aria-label="Predição sobre desnaturação térmica">
+              <button type="button" class="beta-btn-mini" data-prot-poe="break">Quebra os aminoácidos</button>
+              <button type="button" class="beta-btn-mini" data-prot-poe="intact">Desmancha a forma 3D, mas a 1ª continua 100% intacta</button>
+            </div>
+            <p class="repl-cp-fb" id="prot-poe-fb" hidden></p>
+          </div>
           <div class="popgen-controls prot-denat-sliders">
             <label class="prot-slider-row">Temperatura: <input type="range" id="prot-temp-slider" min="20" max="95" step="5" value="37"> <strong class="mono" id="prot-temp-val">37 °C</strong></label>
             <label class="prot-slider-row">pH: <input type="range" id="prot-ph-slider" min="1.5" max="12.5" step="0.5" value="7.4"> <strong class="mono" id="prot-ph-val">7.4</strong></label>
@@ -3163,21 +3180,13 @@
             <span>37 °C Corpo · 70 °C Ovo</span>
             <span>pH 2 Estôm. · 7,4 Sangue</span>
           </div>
-          <div class="prot-poe-card" id="prot-poe-card">
-            <span class="prot-poe-q"><strong>Preveja antes de aquecer a 85 °C:</strong> o que ocorre com a sequência de aminoácidos (1ª ordem)?</span>
-            <div class="inline-toggle-group" role="group" aria-label="Predição sobre desnaturação térmica">
-              <button type="button" class="beta-btn-mini" data-prot-poe="break">Quebra os aminoácidos</button>
-              <button type="button" class="beta-btn-mini" data-prot-poe="intact">Desmancha a forma 3D, mas a 1ª continua 100% intacta</button>
-            </div>
-            <p class="repl-cp-fb" id="prot-poe-fb" hidden></p>
-          </div>
         </div>
 
         <div class="prot-denat-box" id="prot-hb-box" hidden>
           <div class="wb-section-head u-mb-6">
             <span class="strand-panel-title is-preserve-case">Patologia Quaternária (Globina-β)</span>
           </div>
-          <div class="inline-toggle-group" role="group" aria-label="Variante de Hemoglobina">
+          <div class="inline-toggle-group prot-hb-actions" role="group" aria-label="Variante de Hemoglobina">
             <button type="button" class="beta-btn-mini active" id="prot-hba-btn" aria-pressed="true">HbA (Glu6 Polar · Solúvel)</button>
             <button type="button" class="beta-btn-mini" id="prot-hbs-btn" aria-pressed="false">HbS (Val6 · Polimeriza)</button>
             <button type="button" class="beta-btn-primary" id="prot-cure-hbs-btn" hidden><i class="fas fa-magic" aria-hidden="true"></i> Corrigir HbS na Bancada →</button>

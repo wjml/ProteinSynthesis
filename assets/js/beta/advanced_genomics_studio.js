@@ -661,7 +661,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       svg.appendChild(elSvg('line', { x1: gx0, y1: yMinEff, x2: gx1, y2: yMinEff, stroke: 'var(--muted)', 'stroke-width': 1.1, 'stroke-dasharray': '4 3', opacity: 0.65 }));
       svg.appendChild(elSvg('text', { x: gx1 - 6, y: gyTop + 14, 'text-anchor': 'end', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-sans)', fill: 'var(--danger)' }, 'Limiar de Toxicidade / Contraind.'));
       svg.appendChild(elSvg('text', { x: gx1 - 6, y: yTox + 14, 'text-anchor': 'end', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'var(--font-sans)', fill: 'var(--success)' }, 'Janela Terapêutica'));
-      svg.appendChild(elSvg('text', { x: gx1 - 6, y: gyBot - 8, 'text-anchor': 'end', 'font-size': 7.4, 'font-weight': 600, 'font-family': 'var(--font-sans)', fill: 'var(--muted)' }, 'Ineficaz / Sub-terapêutica'));
+      svg.appendChild(elSvg('text', { x: gx1 - 6, y: yMinEff + 12, 'text-anchor': 'end', 'font-size': 7.4, 'font-weight': 600, 'font-family': 'var(--font-sans)', fill: 'var(--muted)' }, 'Ineficaz / Sub-terapêutica'));
 
       // Eixos C(t) e Tempo
       svg.appendChild(elSvg('line', { x1: gx0, y1: gyTop, x2: gx0, y2: gyBot, stroke: 'var(--border)', 'stroke-width': 1.3 }));
@@ -681,8 +681,12 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
           d: `M ${gx0} ${gyBot} C ${gx0 + gW * 0.06} ${gyBot - gH * peakRatio * 0.85}, ${px - gW * 0.06} ${py}, ${px} ${py} C ${px + gW * 0.14} ${py}, ${gx0 + gW * 0.56} ${gyBot - gH * peakRatio * 0.25}, ${gx1} ${gyBot - 4}`
         };
       };
+      const isNormal = /Normal\s*\(NM\)/i.test(res.phenotype || '');
       const refCurve = pkPath(0.55, 0.24);
-      svg.appendChild(elSvg('path', { d: refCurve.d, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.3, 'stroke-dasharray': '3 3', opacity: 0.45 }));
+      svg.appendChild(elSvg('path', { d: refCurve.d, fill: 'none', stroke: 'var(--muted)', 'stroke-width': isNormal ? 1.2 : 1.5, 'stroke-dasharray': '4 3', opacity: isNormal ? 0.35 : 0.65 }));
+      if (!isNormal) {
+        svg.appendChild(elSvg('text', { x: (refCurve.px + 6).toFixed(1), y: (refCurve.py - 4).toFixed(1), 'font-size': 7.2, 'font-weight': 700, 'font-family': 'var(--font-sans)', fill: 'var(--muted)' }, 'Ref. NM'));
+      }
 
       // Curva PK ativa do genótipo selecionado
       const peakRatio = Math.max(0.14, Math.min(0.94, res.pct / 100));

@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v78/);
+  assert.match(swSrc, /protein-synthesis-beta-v79/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1339,4 +1339,10 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(appJs, /startViewTransition/);
   const projJs = fs.readFileSync('assets/js/beta/core/projector.js', 'utf8');
   assert.match(projJs, /projector-laser/);
+  // Beta 3.5 Integral: P0/P1 dos 5 Comitês (fa-palette, BETA 3.0, Regulação split, zoom-in)
+  assert.match(betaHtmlSrc, /BETA 3\.0/);
+  assert.match(betaHtmlSrc, /fa-palette/);
+  assert.match(betaHtmlSrc, /id="reg-sub-operon"[\s\S]*?lab-split-grid/);
+  const studiosCss = fs.readFileSync('assets/style/beta/studios.css', 'utf8');
+  assert.match(studiosCss, /cursor:\s*zoom-in/);
 });

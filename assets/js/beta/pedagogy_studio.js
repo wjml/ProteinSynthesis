@@ -809,7 +809,13 @@ export function initPedagogyHub({
         return polar(i, r);
       });
       const dataPoly = dataCoords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-      const dataDots = dataCoords.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.2"/>`).join('');
+      const lastAxis = getPref('proteinSynthesis.lastUpdatedAxis', '');
+      const dataDots = dataCoords.map(([x, y], i) => {
+        const isLast = RADAR_AXES[i][0] === lastAxis;
+        return isLast
+          ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.3"><title>Último eixo atualizado: ${RADAR_AXES[i][1]}</title></circle>`
+          : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.2"/>`;
+      }).join('');
       radarHost.innerHTML = `<svg class="progress-radar-svg" viewBox="0 0 260 220" role="img" aria-label="Radar hexagonal de maestria por eixo temático">
         ${ringSvg}
         ${spokesSvg}

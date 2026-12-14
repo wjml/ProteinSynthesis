@@ -250,11 +250,6 @@
   color: var(--fg);
 }
 
-.docente-controls input[type="checkbox"] {
-  width: auto;
-  padding: 0;
-}
-
 .docente-preview {
   --bg: var(--paper-bg);
   --surface: var(--paper-surface);

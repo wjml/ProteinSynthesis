@@ -19,6 +19,7 @@ export function initSearchPalette({
   onOpenStudio,
   onSwitchEvalTab,
   onToggleCurtain,
+  onToggleLaser,
   onToggleProjector
 } = {}) {
   const searchDialog = $('search-dialog');
@@ -266,6 +267,11 @@ export function initSearchPalette({
         onToggleCurtain?.();
         return;
       }
+    }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'l' && document.body.classList.contains('projector-mode')) {
+      e.preventDefault();
+      onToggleLaser?.();
+      return;
     }
     if (!$('view-evaluation')?.hidden && !$('eval-tab-core')?.hidden && ['1', '2', '3', '4'].includes(e.key)) {
       const opt = $('eval-options')?.querySelectorAll('.eval-opt-btn')[Number(e.key) - 1];

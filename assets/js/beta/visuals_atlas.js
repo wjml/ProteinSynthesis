@@ -2226,7 +2226,7 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     head.append(h3, dir);
 
     const enz = document.createElement('div');
-    enz.className = 'mono muted-text';
+    enz.className = 'muted-text';
     enz.style.cssText = 'font-size:0.78rem; margin-bottom:6px;';
     enz.textContent = `Complexos moleculares: ${st.enzymes}`;
 

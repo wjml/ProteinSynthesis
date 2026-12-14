@@ -1571,6 +1571,26 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#bncc-timeline-host')).toContainText('Abrir no Atlas →');
     await expect(page.locator('#bncc-timeline-host')).toContainText('Abrir Estrutura 1ª–4ª →');
 
+    // 5. Beta 3.5 Guards (D4): switch QR Code íntegro (>=28px), ícones Daltonismo≠Cortina no Projetor e ovX<=2 no Mobile 390px
+    await page.locator('#eval-hub-tabs [data-eval-tab="docente"]').click();
+    const qrW = await page.evaluate(() => document.getElementById('docente-qr-toggle')?.getBoundingClientRect().width || 0);
+    expect(qrW).toBeGreaterThanOrEqual(28);
+
+    await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
+    await page.locator('#beta-projector-btn').click();
+    const iconsDistinct = await page.evaluate(() => {
+      const cbIco = document.querySelector('#beta-cb-toggle i')?.getAttribute('data-svg-icon') || '';
+      const curIco = document.querySelector('#beta-curtain-btn i')?.getAttribute('data-svg-icon') || '';
+      return Boolean(cbIco && curIco && cbIco !== curIco);
+    });
+    expect(iconsDistinct).toBe(true);
+    await page.locator('#wb-projector-exit-btn').click();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobOvX = await page.evaluate(() => Math.round(document.documentElement.scrollWidth - window.innerWidth));
+    expect(mobOvX).toBeLessThanOrEqual(2);
+
     expect(errors).toEqual([]);
   });
 });

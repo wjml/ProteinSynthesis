@@ -75,7 +75,8 @@ export function createRouter({
     if (guide) guide.textContent = LAYER_GUIDES[layer] || LAYER_GUIDES.intermediate;
     if (layer === 'basic') {
       const mCard = $('wb-missions-card');
-      if (mCard) mCard.open = true;
+      const hasSeq = Boolean($('wb-dna-input')?.value?.trim());
+      if (mCard) mCard.open = hasSeq;
     }
     const labsMore = $('wb-labs-more');
     if (labsMore) {

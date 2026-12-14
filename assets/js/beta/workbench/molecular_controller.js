@@ -56,6 +56,7 @@ export async function initMolecularWorkbench({
 } = {}) {
   const missionsDone = new Set(getJsonPrefArray('proteinSynthesis.missionsDone', []));
   let onStructuralRefreshCb = onStructuralRefresh || null;
+  let autoOpenedBasicMissions = false;
 
   function syncMissionsUI() {
     const list = $('wb-missions-list');
@@ -88,6 +89,12 @@ export async function initMolecularWorkbench({
     missionsDone.add(id);
     setPref('proteinSynthesis.missionsDone', JSON.stringify([...missionsDone]));
     syncMissionsUI();
+    const badge = $('wb-missions-badge');
+    if (badge) {
+      badge.classList.remove('is-mission-spark');
+      void badge.offsetWidth;
+      badge.classList.add('is-mission-spark');
+    }
     const title = MISSION_TITLES[id] || id;
     if (missionsDone.size >= MISSION_TOTAL) {
       showBetaToast('Todas as 5 missões concluídas! Bancada dominada.', 'fa-trophy');
@@ -517,6 +524,11 @@ async function refreshWorkbench() {
   const emptyGuide = $('wb-ins-empty-guide');
   if (emptyGuide) emptyGuide.hidden = Boolean(cleaned);
   document.querySelector('.wb-visual-tools')?.classList.toggle('is-empty-seq', !cleaned);
+  if (cleaned && !autoOpenedBasicMissions && document.body.getAttribute('data-layer') === 'basic') {
+    const mCard = $('wb-missions-card');
+    if (mCard && !mCard.open) mCard.open = true;
+    autoOpenedBasicMissions = true;
+  }
 
   if (wbAbortCtrl) wbAbortCtrl.abort();
   wbAbortCtrl = new AbortController();

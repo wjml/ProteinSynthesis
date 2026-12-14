@@ -563,6 +563,7 @@ export function initEvaluationStudio({
         const ok = i === item.ans;
         axisStats[item.cat] = axisStats[item.cat] || { ok: 0, tot: 0 };
         axisStats[item.cat].tot++;
+        setPref('proteinSynthesis.lastUpdatedAxis', item.cat);
         if (ok) {
           quizScore++;
           quizStreak++;

@@ -649,6 +649,7 @@ async function init() {
     },
     onSwitchEvalTab: (tab) => refs.pedagogyApi?.switchEvalTab(tab),
     onToggleCurtain: () => display.applyAnswerCurtain(!document.body.classList.contains('projector-curtain')),
+    onToggleLaser: () => display.applyLaserMode(!document.body.classList.contains('projector-laser')),
     onToggleProjector: () => display.applyProjectorMode(!document.body.classList.contains('projector-mode'))
   });
 

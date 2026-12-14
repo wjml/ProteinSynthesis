@@ -70,7 +70,8 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     curtainBtn.id = 'projector-remote-curtain';
     curtainBtn.className = 'beta-btn-mini';
     curtainBtn.setAttribute('aria-pressed', 'false');
-    curtainBtn.textContent = 'Cortina';
+    curtainBtn.title = 'Alternar Cortina de Gabarito (atalho R)';
+    curtainBtn.textContent = 'Cortina (R)';
     curtainBtn.addEventListener('click', () => {
       applyAnswerCurtain(!document.body.classList.contains('projector-curtain'));
     });
@@ -80,7 +81,8 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     laserBtn.id = 'projector-remote-laser';
     laserBtn.className = 'beta-btn-mini';
     laserBtn.setAttribute('aria-pressed', 'false');
-    laserBtn.textContent = 'Laser';
+    laserBtn.title = 'Alternar Ponteiro Laser de Clique (atalho L)';
+    laserBtn.textContent = 'Laser (L)';
     laserBtn.addEventListener('click', () => {
       applyLaserMode(!document.body.classList.contains('projector-laser'));
     });
@@ -89,7 +91,8 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     exitBtn.type = 'button';
     exitBtn.id = 'projector-remote-exit';
     exitBtn.className = 'beta-btn-mini';
-    exitBtn.textContent = 'Sair';
+    exitBtn.title = 'Sair do Modo Projetor (atalho P)';
+    exitBtn.textContent = 'Sair (P)';
     exitBtn.addEventListener('click', () => applyProjectorMode(false));
 
     bar.append(curtainBtn, laserBtn, exitBtn);
@@ -171,6 +174,7 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     applyColorblindMode,
     applyReduceMotion,
     applyAnswerCurtain,
+    applyLaserMode,
     applyProjectorMode,
     bindTopbarControls
   };
