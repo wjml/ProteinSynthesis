@@ -8,7 +8,9 @@
 @import url('./beta/tokens.css') layer(tokens);
 @import url('./beta/base.css') layer(base);
 @import url('./beta/layout.css') layer(layout);
-@import url('./beta/components.css') layer(components);
+@import url('./beta/topbar.css') layer(components);
+@import url('./beta/workbench.css') layer(components);
+@import url('./beta/workbench_tracks.css') layer(components);
 @import url('./beta/dialogs.css') layer(components);
 @import url('./beta/studios.css') layer(components);
 @import url('./beta/labs.css') layer(components);
