@@ -7,8 +7,10 @@
 import { getPref, setPref, listRecords, addRecord, loadMastery, saveMastery, loadFlashcardsSrs, saveFlashcardsSrs } from './store.js';
 import { hydrateIcons } from './icons.js';
 import { getTtsRate, setTtsRate } from './a11y_tts.js';
+import { THEME_FAMILIES } from './core/projector.js';
 
 export const SETTINGS_DEFAULTS = {
+  themeFamily: 'editorial',  // 'editorial' | 'dracula' | 'nordic'
   theme: 'light',            // 'light' | 'dark'
   cbSafe: false,             // Paleta Okabe-Ito
   fontScale: 'normal',       // 'compact' | 'normal' | 'large'
@@ -42,7 +44,9 @@ export function getAppSettings() {
   const multNum = Number(getPref('proteinSynthesis.animSpeedMult', String(SETTINGS_DEFAULTS.animSpeedMult)));
   const hwNum = Number(getPref('proteinSynthesis.hydroWindow', '1'));
   const rawScale = getPref('proteinSynthesis.fontScale', 'normal');
+  const rawFamily = getPref('proteinSynthesis.themeFamily', SETTINGS_DEFAULTS.themeFamily);
   return {
+    themeFamily: ['editorial', 'dracula', 'nordic'].includes(rawFamily) ? rawFamily : 'editorial',
     theme: getPref('proteinSynthesis.theme', SETTINGS_DEFAULTS.theme) === 'dark' ? 'dark' : 'light',
     cbSafe: getPref('proteinSynthesis.cbSafe', '0') === '1',
     fontScale: ['compact', 'large'].includes(rawScale) ? rawScale : 'normal',
@@ -157,6 +161,7 @@ export function initSettingsModal({
   shelveHost,
   unshelveHost,
   applyTheme,
+  applyThemeFamily,
   applyColorblindMode,
   applyReduceMotion,
   applyProjectorMode,
@@ -186,6 +191,8 @@ export function initSettingsModal({
     if (!mounted) return;
     const cfg = getAppSettings();
     const isDark = document.body.classList.contains('dark-theme');
+    const curFamily = document.body.getAttribute('data-theme-family') || cfg.themeFamily || 'editorial';
+    const famMeta = THEME_FAMILIES[curFamily] || THEME_FAMILIES.editorial;
     const isCb = document.body.classList.contains('cb-safe');
     const isProj = document.body.classList.contains('projector-mode');
     const isCurt = document.body.classList.contains('projector-curtain');
@@ -198,7 +205,20 @@ export function initSettingsModal({
     const cpEl = $('repl-checkpoint-toggle');
     const enemSel = $('enem-timer-mode');
 
-    if ($('cfg-theme')) $('cfg-theme').value = isDark ? 'dark' : 'light';
+    if ($('cfg-theme-family')) $('cfg-theme-family').value = curFamily;
+    dialog.querySelectorAll('[data-theme-family-pick]').forEach((card) => {
+      const active = card.dataset.themeFamilyPick === curFamily;
+      card.classList.toggle('active', active);
+      card.setAttribute('aria-checked', String(active));
+    });
+    const themeSel = $('cfg-theme');
+    if (themeSel) {
+      const optLight = themeSel.querySelector('option[value="light"]');
+      const optDark = themeSel.querySelector('option[value="dark"]');
+      if (optLight) optLight.textContent = famMeta.light;
+      if (optDark) optDark.textContent = famMeta.dark;
+      themeSel.value = isDark ? 'dark' : 'light';
+    }
     if ($('cfg-cb-safe')) $('cfg-cb-safe').value = isCb ? 'okabe-ito' : 'default';
     if ($('cfg-font-scale')) $('cfg-font-scale').value = cfg.fontScale;
     if ($('cfg-reduce-motion')) $('cfg-reduce-motion').value = cfg.reduceMotion;
@@ -225,7 +245,7 @@ export function initSettingsModal({
       Promise.all([listRecords('snapshots'), listRecords('notebook')]).then(([snaps, notes]) => {
         let missions = 0;
         try { missions = JSON.parse(getPref('proteinSynthesis.missionsDone', '[]')).length || 0; } catch { missions = 0; }
-        sumEl.textContent = `Armazenamento 100% offline ativo (v3.0 · SW v80) — ${(snaps || []).length} sequências salvas · ${(notes || []).length} notas no Atlas · ${missions}/5 missões concluídas.`;
+        sumEl.textContent = `Armazenamento 100% offline ativo (v3.0 · Offline PWA) — ${(snaps || []).length} sequências salvas · ${(notes || []).length} notas no Atlas · ${missions}/5 missões concluídas.`;
       }).catch(() => {
         sumEl.textContent = 'Armazenamento local offline ativo (ProteinSynthesis 3.0).';
       });
@@ -293,6 +313,16 @@ export function initSettingsModal({
     });
 
     // 1. Aparência & Acessibilidade
+    $('cfg-theme-family')?.addEventListener('change', (e) => {
+      applyThemeFamily?.(e.target.value);
+      syncFormFromLiveState();
+    });
+    dialog.querySelectorAll('[data-theme-family-pick]').forEach((card) => {
+      card.addEventListener('click', () => {
+        applyThemeFamily?.(card.dataset.themeFamilyPick);
+        syncFormFromLiveState();
+      });
+    });
     $('cfg-theme')?.addEventListener('change', (e) => {
       applyTheme?.(e.target.value === 'dark');
     });
@@ -400,6 +430,7 @@ export function initSettingsModal({
 
     // 4. Dados Locais (Offline)
     $('cfg-reset-prefs-btn')?.addEventListener('click', () => {
+      applyThemeFamily?.('editorial');
       applyTheme?.(false);
       applyColorblindMode?.(false);
       applyFontScale('normal');
@@ -448,6 +479,7 @@ export function initSettingsModal({
         const parsed = JSON.parse(text);
         await restoreBackupPayload(parsed);
         const restored = getAppSettings();
+        applyThemeFamily?.(restored.themeFamily);
         applyTheme?.(restored.theme === 'dark');
         applyColorblindMode?.(restored.cbSafe);
         applyReduceMotion?.(restored.reduceMotion === 'reduce');

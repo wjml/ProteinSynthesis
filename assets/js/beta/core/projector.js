@@ -10,7 +10,22 @@ import { emitSettingsChanged } from '../settings_modal.js';
 
 const $ = (id) => document.getElementById(id);
 
+export const THEME_FAMILIES = {
+  editorial: { name: 'Editorial / BenchLab', light: 'Claro (Editorial)', dark: 'Escuro (BenchLab IDE)' },
+  dracula: { name: 'Alucard / Dracula', light: 'Claro (Alucard / Twilight)', dark: 'Escuro (Dracula)' },
+  nordic: { name: 'Nordic Lab', light: 'Claro (Nordic Polar)', dark: 'Escuro (Nordic Aurora)' }
+};
+
 export function createDisplayController({ onThemeChange, onColorblindChange } = {}) {
+  const applyThemeFamily = (family = 'editorial') => {
+    const fam = Object.prototype.hasOwnProperty.call(THEME_FAMILIES, family) ? family : 'editorial';
+    document.body.setAttribute('data-theme-family', fam);
+    setPref('proteinSynthesis.themeFamily', fam);
+    onThemeChange?.(document.body.classList.contains('dark-theme'), fam);
+    emitSettingsChanged({ themeFamily: fam });
+    return fam;
+  };
+
   const applyTheme = (isDark) => {
     document.body.classList.toggle('dark-theme', isDark);
     const btn = $('beta-theme-toggle');
@@ -171,6 +186,7 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
 
   return {
     applyTheme,
+    applyThemeFamily,
     applyColorblindMode,
     applyReduceMotion,
     applyAnswerCurtain,

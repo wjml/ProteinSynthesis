@@ -1595,4 +1595,78 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Pares de Temas (Alucard/Dracula e Nordic Polar/Aurora): troca ao vivo, persistência, Okabe-Ito e WCAG AA (axe-core)', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await page.locator('#wb-load-hbs-btn').click();
+    await expect(page.locator('#wb-duplex-grid .bp-col').first()).toBeVisible();
+
+    // 1. Selecionar Alucard / Dracula pelo card em Configurações 2.0
+    await page.locator('#beta-settings-btn').click();
+    await expect(page.locator('#settings-dialog')).toBeVisible();
+    await page.locator('[data-theme-family-pick="dracula"]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'dracula');
+    await expect(page.locator('#cfg-theme-family')).toHaveValue('dracula');
+    await expect(page.locator('#cfg-theme option[value="light"]')).toContainText('Alucard / Twilight');
+    await expect(page.locator('#cfg-theme option[value="dark"]')).toContainText('Dracula');
+    await page.locator('#settings-close-btn').click();
+
+    // Verificar CSS var Alucard Claro + axe-core WCAG AA
+    const alucardAccent = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--accent').trim().toLowerCase());
+    expect(alucardAccent).toBe('#6d28d9');
+    const axeAlucard = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeAlucard.violations).toEqual([]);
+
+    // Alternar para Dracula Escuro via botão da topbar + axe-core WCAG AA
+    await page.locator('#beta-theme-toggle').click();
+    await expect(page.locator('body')).toHaveClass(/dark-theme/);
+    const draculaBg = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--surface').trim().toLowerCase());
+    expect(draculaBg).toBe('#282a36');
+    const axeDracula = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeDracula.violations).toEqual([]);
+
+    // Verificar precedência Okabe-Ito sobre Dracula Escuro
+    await page.locator('#beta-cb-toggle').click();
+    const okabeBaseA = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--base-a').trim().toLowerCase());
+    expect(okabeBaseA).toBe('#56b4e9');
+    await page.locator('#beta-cb-toggle').click();
+
+    // Persistência após reload
+    await page.reload();
+    await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'dracula');
+    await expect(page.locator('body')).toHaveClass(/dark-theme/);
+
+    // 2. Selecionar Nordic Lab (Nordic Aurora Escuro + Nordic Polar Claro) + axe-core WCAG AA
+    await page.locator('#wb-load-hbs-btn').click();
+    await page.locator('#beta-settings-btn').click();
+    await page.locator('[data-theme-family-pick="nordic"]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'nordic');
+    await expect(page.locator('#cfg-theme option[value="light"]')).toContainText('Nordic Polar');
+    await expect(page.locator('#cfg-theme option[value="dark"]')).toContainText('Nordic Aurora');
+    await page.locator('#settings-close-btn').click();
+
+    const auroraBg = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--surface').trim().toLowerCase());
+    expect(auroraBg).toBe('#262e3d');
+    const axeAurora = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeAurora.violations).toEqual([]);
+
+    await page.locator('#beta-theme-toggle').click();
+    await expect(page.locator('body')).not.toHaveClass(/dark-theme/);
+    const polarAccent = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--accent').trim().toLowerCase());
+    expect(polarAccent).toBe('#2b5b84');
+    const axePolar = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axePolar.violations).toEqual([]);
+
+    // 3. Reset em Configurações restaura Editorial Claro
+    await page.locator('#beta-settings-btn').click();
+    await page.locator('#cfg-reset-prefs-btn').click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'editorial');
+    await expect(page.locator('body')).not.toHaveClass(/dark-theme/);
+    await page.locator('#settings-close-btn').click();
+
+    expect(errors).toEqual([]);
+  });
 });

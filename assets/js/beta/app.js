@@ -549,6 +549,7 @@ async function init() {
   const display = createDisplayController({
     onColorblindChange: () => refs.researchStudioApi?.refreshPcrAndSanger?.()
   });
+  display.applyThemeFamily(initialCfg.themeFamily);
   display.applyTheme(getPref('proteinSynthesis.theme', 'light') === 'dark');
   display.applyColorblindMode(initialCfg.cbSafe);
   display.applyReduceMotion(initialCfg.reduceMotion === 'reduce');
@@ -719,6 +720,7 @@ async function init() {
     shelveHost,
     unshelveHost,
     applyTheme: display.applyTheme,
+    applyThemeFamily: display.applyThemeFamily,
     applyColorblindMode: display.applyColorblindMode,
     applyReduceMotion: display.applyReduceMotion,
     applyProjectorMode: display.applyProjectorMode,

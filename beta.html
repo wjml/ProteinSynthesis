@@ -3303,7 +3303,41 @@
           <section class="settings-section" data-cfg-sec="appearance">
             <h4>Aparência, Acessibilidade &amp; Aula</h4>
             <label class="settings-row">
-              <span>Tema da interface</span>
+              <span>Estilo visual (par Claro &amp; Escuro)</span>
+              <select id="cfg-theme-family">
+                <option value="editorial">Editorial / BenchLab (Padrão)</option>
+                <option value="dracula">Alucard (Twilight) / Dracula</option>
+                <option value="nordic">Nordic Lab (Polar / Aurora)</option>
+              </select>
+            </label>
+            <div class="settings-theme-cards" role="radiogroup" aria-label="Escolher par de tema claro e escuro">
+              <button type="button" class="theme-pair-card active" data-theme-family-pick="editorial" role="radio" aria-checked="true">
+                <span class="theme-swatch-pair is-editorial" aria-hidden="true">
+                  <span class="theme-swatch-half is-light"><span class="theme-swatch-dot"></span></span>
+                  <span class="theme-swatch-half is-dark"><span class="theme-swatch-dot"></span></span>
+                </span>
+                <span class="theme-pair-title">Editorial / BenchLab</span>
+                <span class="theme-pair-sub">Papel &amp; Grafite IDE</span>
+              </button>
+              <button type="button" class="theme-pair-card" data-theme-family-pick="dracula" role="radio" aria-checked="false">
+                <span class="theme-swatch-pair is-dracula" aria-hidden="true">
+                  <span class="theme-swatch-half is-light"><span class="theme-swatch-dot"></span></span>
+                  <span class="theme-swatch-half is-dark"><span class="theme-swatch-dot"></span></span>
+                </span>
+                <span class="theme-pair-title">Alucard / Dracula</span>
+                <span class="theme-pair-sub">Twilight &amp; Dracula</span>
+              </button>
+              <button type="button" class="theme-pair-card" data-theme-family-pick="nordic" role="radio" aria-checked="false">
+                <span class="theme-swatch-pair is-nordic" aria-hidden="true">
+                  <span class="theme-swatch-half is-light"><span class="theme-swatch-dot"></span></span>
+                  <span class="theme-swatch-half is-dark"><span class="theme-swatch-dot"></span></span>
+                </span>
+                <span class="theme-pair-title">Nordic Lab</span>
+                <span class="theme-pair-sub">Polar &amp; Aurora</span>
+              </button>
+            </div>
+            <label class="settings-row">
+              <span>Modo da interface</span>
               <select id="cfg-theme">
                 <option value="light">Claro (Editorial)</option>
                 <option value="dark">Escuro (BenchLab IDE)</option>

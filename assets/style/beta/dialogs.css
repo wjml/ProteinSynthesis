@@ -564,7 +564,91 @@
   margin-top: 8px;
 }
 
+.settings-theme-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 2px 0 4px;
+}
+
+.theme-pair-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.theme-pair-card:hover {
+  border-color: var(--accent);
+}
+
+.theme-pair-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-border);
+}
+
+.theme-swatch-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 22px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.theme-swatch-half {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-swatch-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+
+.theme-swatch-pair.is-editorial .is-light { background: var(--swatch-editorial-light-bg); }
+.theme-swatch-pair.is-editorial .is-light .theme-swatch-dot { background: var(--swatch-editorial-light-accent); }
+.theme-swatch-pair.is-editorial .is-dark { background: var(--swatch-editorial-dark-bg); }
+.theme-swatch-pair.is-editorial .is-dark .theme-swatch-dot { background: var(--swatch-editorial-dark-accent); }
+
+.theme-swatch-pair.is-dracula .is-light { background: var(--swatch-dracula-light-bg); }
+.theme-swatch-pair.is-dracula .is-light .theme-swatch-dot { background: var(--swatch-dracula-light-accent); }
+.theme-swatch-pair.is-dracula .is-dark { background: var(--swatch-dracula-dark-bg); }
+.theme-swatch-pair.is-dracula .is-dark .theme-swatch-dot { background: var(--swatch-dracula-dark-accent); }
+
+.theme-swatch-pair.is-nordic .is-light { background: var(--swatch-nordic-light-bg); }
+.theme-swatch-pair.is-nordic .is-light .theme-swatch-dot { background: var(--swatch-nordic-light-accent); }
+.theme-swatch-pair.is-nordic .is-dark { background: var(--swatch-nordic-dark-bg); }
+.theme-swatch-pair.is-nordic .is-dark .theme-swatch-dot { background: var(--swatch-nordic-dark-accent); }
+
+.theme-pair-title {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--fg);
+  line-height: 1.2;
+}
+
+.theme-pair-sub {
+  font-size: var(--text-2xs);
+  color: var(--muted);
+  line-height: 1.2;
+}
+
 @media (max-width: 900px) {
+  .settings-theme-cards {
+    grid-template-columns: 1fr;
+  }
   .settings-v2-shell {
     grid-template-columns: 1fr;
     gap: var(--space-2);
