@@ -78,7 +78,7 @@
         <i class="fas fa-cog" aria-hidden="true"></i>
       </button>
 
-      <a href="/classic" class="beta-classic-link" id="beta-to-classic" aria-label="Abrir a versão clássica" title="Abrir a versão clássica">
+      <a href="/classic" class="beta-classic-link btn-ghost-subtle" id="beta-to-classic" aria-label="Abrir a versão clássica" title="Abrir a versão clássica">
         <i class="fas fa-arrow-left" aria-hidden="true"></i> <span>Clássico</span>
       </a>
     </div>
@@ -2469,12 +2469,15 @@
             <h2>Gerador de Exercícios A4 &amp; Relatório</h2>
             <span class="badge mono" id="docente-version-badge">Versão Professor</span>
           </div>
-          <div class="docente-header-inputs">
-            <input type="text" id="docente-school" class="docente-text-input" placeholder="Instituição / Escola (opcional)">
-            <input type="text" id="docente-teacher" class="docente-text-input" placeholder="Professor(a) (opcional)">
-            <input type="text" id="docente-class" class="docente-text-input" placeholder="Turma / Disciplina (opcional)">
-            <input type="url" id="docente-qr-base" class="docente-text-input docente-qr-base-input mono" placeholder="URL base do QR Code (ex.: https://seusite.edu.br/beta — opcional)">
-          </div>
+          <details class="docente-header-details" id="docente-header-details">
+            <summary class="docente-header-summary"><i class="fas fa-sliders-h" aria-hidden="true"></i> Personalizar cabeçalho &amp; QR da folha A4 (opcional)</summary>
+            <div class="docente-header-inputs">
+              <input type="text" id="docente-school" class="docente-text-input" placeholder="Instituição / Escola (opcional)">
+              <input type="text" id="docente-teacher" class="docente-text-input" placeholder="Professor(a) (opcional)">
+              <input type="text" id="docente-class" class="docente-text-input" placeholder="Turma / Disciplina (opcional)">
+              <input type="url" id="docente-qr-base" class="docente-text-input docente-qr-base-input mono" placeholder="URL base do QR Code (ex.: https://seusite.edu.br/beta — opcional)">
+            </div>
+          </details>
           <div class="docente-controls">
             <label>Eixo:
               <select id="docente-axis">
@@ -2579,7 +2582,7 @@
             <div class="metric-tile"><span>Hidropatia (KD)</span><strong class="mono" id="aa-dlg-kd">+1.9</strong></div>
           </div>
           <div class="aa-dlg-meta">
-            <div class="mono u-fs-78 u-accent-semibold" id="aa-dlg-pka"></div>
+            <div class="mono u-fs-78 u-accent-semibold" id="aa-dlg-pka">Cadeia lateral (R): Não ionizável</div>
             <p id="aa-dlg-note" class="muted-text u-mt-4"></p>
           </div>
           <div id="aa-dlg-mut" class="eval-feedback" hidden></div>

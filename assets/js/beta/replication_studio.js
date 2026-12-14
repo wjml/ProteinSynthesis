@@ -401,14 +401,17 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       const defs = document.createElementNS(SVG_NS, 'defs');
       defs.innerHTML = [
         '<linearGradient id="repl-grad-topo" x1="0" y1="0" x2="0" y2="1">',
-        '  <stop offset="0%" stop-color="var(--enz-topo)" stop-opacity="0.34"/>',
-        '  <stop offset="50%" stop-color="var(--surface)" stop-opacity="0.16"/>',
-        '  <stop offset="100%" stop-color="var(--enz-topo)" stop-opacity="0.42"/>',
+        '  <stop offset="0%" stop-color="var(--enz-topo)" stop-opacity="0.80"/>',
+        '  <stop offset="50%" stop-color="var(--surface)" stop-opacity="0.48"/>',
+        '  <stop offset="100%" stop-color="var(--enz-topo)" stop-opacity="0.90"/>',
         '</linearGradient>',
         '<linearGradient id="repl-grad-hel" x1="0" y1="0" x2="1" y2="1">',
-        '  <stop offset="0%" stop-color="var(--enz-hel)" stop-opacity="0.24"/>',
-        '  <stop offset="100%" stop-color="var(--enz-hel)" stop-opacity="0.08"/>',
-        '</linearGradient>'
+        '  <stop offset="0%" stop-color="var(--enz-hel)" stop-opacity="0.82"/>',
+        '  <stop offset="100%" stop-color="var(--enz-hel)" stop-opacity="0.54"/>',
+        '</linearGradient>',
+        '<filter id="repl-enz-shadow" x="-15%" y="-15%" width="130%" height="130%">',
+        '  <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.22"/>',
+        '</filter>'
       ].join('');
       svg.appendChild(defs);
 
@@ -1056,8 +1059,8 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           if (lpOp > 0.04) {
             enzFrontLayer.push(
               `<g data-focus="hel" opacity="${lpOp.toFixed(2)}">`,
-              `<ellipse cx="${cx}" cy="222" rx="12" ry="7.2" fill="color-mix(in srgb, var(--enz-primase) 22%, transparent)" stroke="var(--enz-primase)" stroke-width="1.7"/>`,
-              `<text x="${cx}" y="224.2" text-anchor="middle" font-size="6.1" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-primase)">${o.primase}</text>`,
+              `<ellipse cx="${cx}" cy="222" rx="12" ry="7.2" fill="color-mix(in srgb, var(--enz-primase) 86%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.7" filter="url(#repl-enz-shadow)"/>`,
+              `<text x="${cx}" y="224.2" text-anchor="middle" font-size="6.1" font-weight="700" font-family="var(--font-mono)" fill="var(--ink-on-dark)">${o.primase}</text>`,
               `</g>`
             );
           }
@@ -1156,7 +1159,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
             if (ringOp > 0.04) {
               const dyL = -10 * (1 - smoothstep(0.05, 0.35, stepFrac));
               enzFrontLayer.push(
-                `<circle cx="${jx.toFixed(1)}" cy="${(yLag + dyL).toFixed(1)}" r="8.5" fill="color-mix(in srgb, var(--enz-lig) 22%, transparent)" stroke="var(--enz-lig)" stroke-width="1.8" opacity="${ringOp.toFixed(2)}"/>`
+                `<circle cx="${jx.toFixed(1)}" cy="${(yLag + dyL).toFixed(1)}" r="8.5" fill="color-mix(in srgb, var(--enz-lig) 62%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.8" opacity="${ringOp.toFixed(2)}"/>`
               );
               topCallouts.push({ x: jx, text: o.ligase, bg: 'var(--enz-lig)', fg: 'var(--on-accent)' });
             }
@@ -1182,7 +1185,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           const pOp = st.isPol1Active ? smoothstep(0.04, 0.34, stepFrac) : (1 - smoothstep(0.0, 0.30, stepFrac));
           const dy = st.isPol1Active ? (-14 * (1 - pOp)) : (-14 * (1 - pOp));
           enzFrontLayer.push(
-            `<rect data-focus="lag" x="${cx - 11.5}" y="${(68 + dy).toFixed(1)}" width="23" height="27" rx="5" fill="color-mix(in srgb, var(--enz-fix) 22%, transparent)" stroke="var(--enz-fix)" stroke-width="1.8" opacity="${pOp.toFixed(2)}"/>`
+            `<rect data-focus="lag" x="${cx - 11.5}" y="${(68 + dy).toFixed(1)}" width="23" height="27" rx="5" fill="color-mix(in srgb, var(--enz-fix) 62%, var(--surface))" stroke="var(--enz-fix)" stroke-width="1.8" opacity="${pOp.toFixed(2)}"/>`
           );
           if (st.isPol1Active) topCallouts.push({ x: cx, text: o.primerFix, bg: 'var(--enz-fix)', fg: 'var(--on-accent)' });
         }
@@ -1195,8 +1198,8 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           if (isPrimaseActive) topCallouts.push({ x: cx, text: o.primase, bg: 'var(--enz-primase)', fg: '#fff' });
           enzFrontLayer.push(
             `<g class="repl-svg-enz-hit" data-enz="primase" data-focus="hel" tabindex="0" role="button" aria-label="${o.primase}" opacity="${primOp.toFixed(2)}">`,
-            `<ellipse cx="${cx}" cy="${(108 + dy).toFixed(1)}" rx="12.5" ry="7.8" fill="color-mix(in srgb, var(--enz-primase) 22%, transparent)" stroke="var(--enz-primase)" stroke-width="1.8"/>`,
-            `<text x="${cx}" y="${(110.3 + dy).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="700" fill="var(--enz-primase)">${o.primase}</text>`,
+            `<ellipse cx="${cx}" cy="${(108 + dy).toFixed(1)}" rx="12.5" ry="7.8" fill="color-mix(in srgb, var(--enz-primase) 86%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.8" filter="url(#repl-enz-shadow)"/>`,
+            `<text x="${cx}" y="${(110.3 + dy).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="700" fill="var(--ink-on-dark)">${o.primase}</text>`,
             `</g>`
           );
         } else if (isLagPrimer) {
@@ -1241,7 +1244,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
         } else if (i === 0 && !isFinalView && currStepOpen === leadPrimerFixStep) {
           const pol1LeadIn = smoothstep(0.04, 0.34, stepFrac);
           enzFrontLayer.push(
-            `<rect x="${cx - 11.5}" y="${(236 + 12 * (1 - pol1LeadIn)).toFixed(1)}" width="23" height="27" rx="5" fill="color-mix(in srgb, var(--enz-fix) 22%, transparent)" stroke="var(--enz-fix)" stroke-width="1.8" opacity="${pol1LeadIn.toFixed(2)}"/>`
+            `<rect x="${cx - 11.5}" y="${(236 + 12 * (1 - pol1LeadIn)).toFixed(1)}" width="23" height="27" rx="5" fill="color-mix(in srgb, var(--enz-fix) 62%, var(--surface))" stroke="var(--enz-fix)" stroke-width="1.8" opacity="${pol1LeadIn.toFixed(2)}"/>`
           );
           botCallouts.push({ x: cx, text: o.primerFix, bg: 'var(--enz-fix)', fg: 'var(--on-accent)' });
         }
@@ -1412,11 +1415,11 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       );
       enzFrontLayer.push(
         `<g class="repl-svg-enz-hit" data-enz="hel" data-focus="hel" tabindex="0" role="button" aria-label="${o.helFull}" opacity="${helOp.toFixed(2)}">`,
-        `<polygon points="${(forkX - 18).toFixed(1)},${helCy.toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 20).toFixed(1)},${helCy.toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy + 17).toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy + 17).toFixed(1)}" fill="color-mix(in srgb, var(--enz-hel) 24%, var(--surface))" stroke="var(--enz-hel)" stroke-width="2.5" opacity="0.96"/>`,
-        entryT > 0.25 ? `<line x1="${(forkX - 7).toFixed(1)}" y1="${biasY.toFixed(1)}" x2="${(forkX + 6).toFixed(1)}" y2="${biasY.toFixed(1)}" stroke="var(--enz-hel)" stroke-width="2.2" stroke-linecap="round" opacity="${entryT.toFixed(2)}"/>` : '',
-        entryT > 0.25 ? `<polygon points="${(forkX + 5).toFixed(1)},${(biasY - 3).toFixed(1)} ${(forkX + 11).toFixed(1)},${biasY.toFixed(1)} ${(forkX + 5).toFixed(1)},${(biasY + 3).toFixed(1)}" fill="var(--enz-hel)" opacity="${entryT.toFixed(2)}"/>` : '',
-        showOldLblOp > 0.04 ? `<text x="${(forkX + 1).toFixed(1)}" y="${(helCy + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-hel)" opacity="${showOldLblOp.toFixed(2)}">${o.initHel || o.hel}</text>` : '',
-        showNewLblOp > 0.04 ? `<text x="${(forkX + 1).toFixed(1)}" y="${(helCy + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-hel)" opacity="${showNewLblOp.toFixed(2)}">${o.hel}</text>` : '',
+        `<polygon points="${(forkX - 18).toFixed(1)},${helCy.toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 20).toFixed(1)},${helCy.toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy + 17).toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy + 17).toFixed(1)}" fill="color-mix(in srgb, var(--enz-hel) 84%, var(--surface))" stroke="var(--enz-hel)" stroke-width="2.5" opacity="0.96" filter="url(#repl-enz-shadow)"/>`,
+        entryT > 0.25 ? `<line x1="${(forkX - 7).toFixed(1)}" y1="${biasY.toFixed(1)}" x2="${(forkX + 6).toFixed(1)}" y2="${biasY.toFixed(1)}" stroke="var(--ink-on-dark)" stroke-width="2.2" stroke-linecap="round" opacity="${entryT.toFixed(2)}"/>` : '',
+        entryT > 0.25 ? `<polygon points="${(forkX + 5).toFixed(1)},${(biasY - 3).toFixed(1)} ${(forkX + 11).toFixed(1)},${biasY.toFixed(1)} ${(forkX + 5).toFixed(1)},${(biasY + 3).toFixed(1)}" fill="var(--ink-on-dark)" opacity="${entryT.toFixed(2)}"/>` : '',
+        showOldLblOp > 0.04 ? `<text x="${(forkX + 1).toFixed(1)}" y="${(helCy + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="var(--ink-on-dark)" opacity="${showOldLblOp.toFixed(2)}">${o.initHel || o.hel}</text>` : '',
+        showNewLblOp > 0.04 ? `<text x="${(forkX + 1).toFixed(1)}" y="${(helCy + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="var(--ink-on-dark)" opacity="${showNewLblOp.toFixed(2)}">${o.hel}</text>` : '',
         `</g>`
       );
     }

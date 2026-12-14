@@ -45,6 +45,19 @@
   background: var(--surface-alt);
 }
 
+.btn-ghost-subtle {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.btn-ghost-subtle:hover {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--fg);
+}
+
 .beta-classic-link {
   background: transparent;
   border-color: transparent;

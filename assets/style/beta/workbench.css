@@ -625,6 +625,7 @@
   margin: 6px 0 10px;
 }
 
+.biochem-metrics .metric-tile:last-child:nth-child(odd),
 .metrics-grid .metric-tile:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
@@ -676,4 +677,44 @@
 
 body[data-layer="basic"] #wb-welcome-banner {
   display: none;
+}
+
+.wb-visual-tools.is-empty-seq .is-sim-cta {
+  opacity: 0.72;
+  border-style: dashed;
+  transition: opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.wb-visual-tools.is-empty-seq .is-sim-cta:hover,
+.wb-visual-tools.is-empty-seq .is-sim-cta:focus-visible {
+  opacity: 1;
+  border-style: solid;
+}
+
+@keyframes wbCtaInvite {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+#wb-tour-load-hbs-btn {
+  animation: wbCtaInvite 2.8s ease-in-out infinite;
+}
+
+.wb-missions-card.is-all-done {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 6%, var(--surface));
+}
+
+#wb-missions-badge.is-missions-gold {
+  background: var(--warn);
+  color: var(--ink-on-dark);
+  border-color: var(--warn);
+}
+
+#wb-missions-badge.is-missions-gold::before {
+  content: '★ ';
 }

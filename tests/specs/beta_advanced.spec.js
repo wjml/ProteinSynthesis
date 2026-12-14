@@ -87,6 +87,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
     await expect(page.locator('#docente-school')).toBeHidden();
     await page.locator('#eval-hub-tabs [data-eval-tab="docente"]').click();
+    await page.locator('#docente-header-details > summary').click();
     await expect(page.locator('#docente-school')).toBeVisible();
 
     const xssPayload = 'Escola <img src=x onerror="window.__xssFired=true">';

@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v72/);
+  assert.match(swSrc, /protein-synthesis-beta-v73/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1313,4 +1313,15 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
     const numericZ = rawCss.match(/z-index\s*:\s*-?\d+/g) || [];
     assert.equal(numericZ.length, 0, `${f} ainda contém z-index numérico solto: ${numericZ.join(', ')}`);
   }
+  // Rodada 6B: Replicação 3D, A4 <details>, ghost link, pKa fallback e Tm full-span
+  const replJs = fs.readFileSync('assets/js/beta/replication_studio.js', 'utf8');
+  assert.match(replJs, /id="repl-enz-shadow"/);
+  assert.match(replJs, /stop-opacity="0\.80"/);
+  assert.match(replJs, /stop-opacity="0\.82"/);
+  const betaHtmlSrc = fs.readFileSync('beta.html', 'utf8');
+  assert.match(betaHtmlSrc, /id="docente-header-details"/);
+  assert.match(betaHtmlSrc, /beta-classic-link btn-ghost-subtle/);
+  assert.match(betaHtmlSrc, /id="aa-dlg-pka">Cadeia lateral \(R\): Não ionizável</);
+  const wbCss = fs.readFileSync('assets/style/beta/workbench.css', 'utf8');
+  assert.match(wbCss, /\.biochem-metrics \.metric-tile:last-child:nth-child\(odd\)/);
 });

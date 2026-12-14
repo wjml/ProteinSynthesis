@@ -147,6 +147,7 @@ body.projector-mode .wb-projector-nav {
   #eval-tab-cases,
   #eval-tab-bncc,
   .docente-controls,
+  .docente-header-details,
   .docente-header-inputs {
     display: none !important;
   }

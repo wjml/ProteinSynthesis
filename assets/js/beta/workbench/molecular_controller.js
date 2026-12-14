@@ -59,12 +59,18 @@ export async function initMolecularWorkbench({
 
   function syncMissionsUI() {
     const list = $('wb-missions-list');
+    const card = $('wb-missions-card');
     const badge = $('wb-missions-badge');
     const fill = $('wb-mission-prog-fill');
-    if (badge) badge.textContent = `${missionsDone.size} / ${MISSION_TOTAL}`;
+    const allDone = missionsDone.size >= MISSION_TOTAL;
+    if (badge) {
+      badge.textContent = `${missionsDone.size} / ${MISSION_TOTAL}`;
+      badge.classList.toggle('is-missions-gold', allDone);
+    }
+    if (card) card.classList.toggle('is-all-done', allDone);
     if (fill) {
       fill.style.width = `${Math.min(100, Math.round((missionsDone.size / MISSION_TOTAL) * 100))}%`;
-      fill.classList.toggle('is-complete', missionsDone.size >= MISSION_TOTAL);
+      fill.classList.toggle('is-complete', allDone);
     }
     if (!list) return;
     list.querySelectorAll('li[data-mission]').forEach((li) => {
@@ -81,7 +87,11 @@ export async function initMolecularWorkbench({
     setPref('proteinSynthesis.missionsDone', JSON.stringify([...missionsDone]));
     syncMissionsUI();
     const title = MISSION_TITLES[id] || id;
-    showBetaToast(`Missão concluída (${missionsDone.size}/${MISSION_TOTAL}): ${title}!`, 'fa-trophy');
+    if (missionsDone.size >= MISSION_TOTAL) {
+      showBetaToast('Todas as 5 missões concluídas! Bancada dominada.', 'fa-trophy');
+    } else {
+      showBetaToast(`Missão concluída (${missionsDone.size}/${MISSION_TOTAL}): ${title}!`, 'fa-trophy');
+    }
   }
 
 function makeBaseShape(base, posClass, isMut = false) {
@@ -504,6 +514,7 @@ async function refreshWorkbench() {
   if (welcomeBanner) welcomeBanner.hidden = Boolean(cleaned);
   const emptyGuide = $('wb-ins-empty-guide');
   if (emptyGuide) emptyGuide.hidden = Boolean(cleaned);
+  document.querySelector('.wb-visual-tools')?.classList.toggle('is-empty-seq', !cleaned);
 
   if (wbAbortCtrl) wbAbortCtrl.abort();
   wbAbortCtrl = new AbortController();

@@ -1010,3 +1010,35 @@ body[data-layer="basic"] .eval-hub-tabs .is-teacher-tab:not(.active) {
   border: 1px solid var(--accent-border);
   font-size: var(--text-sm);
 }
+
+.docente-header-details {
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-alt);
+  padding: 6px 10px;
+}
+
+.docente-header-summary {
+  cursor: pointer;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+
+.docente-header-summary::-webkit-details-marker {
+  display: none;
+}
+
+.docente-header-summary:hover {
+  color: var(--accent);
+}
+
+.docente-header-details[open] .docente-header-summary {
+  margin-bottom: 8px;
+  color: var(--fg);
+}
