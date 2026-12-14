@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v81/);
+  assert.match(swSrc, /protein-synthesis-beta-v82/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1356,4 +1356,14 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   // Rodada 2: barras de fenótipo Mendel, presets Pairwise e prosa editorial nos resumos clínicos
   assert.match(labsCss, /\.pheno-bar-track/);
   assert.match(labsCss, /\.pw-presets-row/);
+  // Rodada 3: modularização molecular_tracks.js, suíte E2E mobile e CI 3.0
+  assert.equal(fs.existsSync('assets/js/beta/workbench/molecular_tracks.js'), true);
+  const tracksMod = await import('../../assets/js/beta/workbench/molecular_tracks.js');
+  assert.equal(typeof tracksMod.renderDuplexDna, 'function');
+  assert.equal(typeof tracksMod.renderHydropathyChart, 'function');
+  const molCtrlSrc = fs.readFileSync('assets/js/beta/workbench/molecular_controller.js', 'utf8');
+  assert.match(molCtrlSrc, /from '\.\/molecular_tracks\.js'/);
+  const ciSrc = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
+  assert.match(ciSrc, /npm run check/);
+  assert.match(ciSrc, /beta_mobile\.spec\.js/);
 });

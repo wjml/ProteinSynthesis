@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v81';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v81';
+const CACHE_BETA = 'protein-synthesis-beta-v82';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v82';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -52,6 +52,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/core/router.js',
   './assets/js/beta/core/search_palette.js',
   './assets/js/beta/core/glossary_tooltips.js',
+  './assets/js/beta/workbench/molecular_tracks.js',
   './assets/js/beta/workbench/molecular_controller.js',
   './assets/js/beta/workbench/basic_labs_controller.js',
   './assets/js/beta/app.js',

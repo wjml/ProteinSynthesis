@@ -822,6 +822,8 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     // 3. Ribossomo com fim real de RNAm após término da leitura dos códons
     await page.locator('#wb-ribosome-btn').click();
+    await expect(page.locator('#ribo-scene-svg [data-ribo-mrna-end]')).toBeVisible();
+    await expect(page.locator('#ribo-scrubber')).not.toHaveAttribute('max', '0');
     const riboMax = await page.locator('#ribo-scrubber').getAttribute('max');
     await page.locator('#ribo-scrubber').fill(String(riboMax || 8));
     await page.locator('#ribo-scrubber').dispatchEvent('input');
