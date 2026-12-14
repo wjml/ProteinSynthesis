@@ -1042,3 +1042,59 @@ body[data-layer="basic"] .eval-hub-tabs .is-teacher-tab:not(.active) {
   margin-bottom: 8px;
   color: var(--fg);
 }
+
+/* Rail Esquerda Contextual Única (Atlas 11 Capítulos & Avaliação 6 Instrumentos) */
+.atlas-toc-rail,
+.eval-nav-rail {
+  position: sticky;
+  top: 68px;
+  padding: 12px;
+}
+
+.atlas-toc-rail .atlas-tabs-arrow {
+  display: none;
+}
+
+.atlas-toc-rail #atlas-chapter-tabs,
+.eval-nav-rail #eval-hub-tabs {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  overflow: visible;
+}
+
+.atlas-toc-rail #atlas-chapter-tabs .beta-btn-mini,
+.eval-nav-rail #eval-hub-tabs .beta-btn-mini {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  white-space: normal;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.atlas-toc-rail #atlas-chapter-tabs .beta-btn-mini:hover,
+.eval-nav-rail #eval-hub-tabs .beta-btn-mini:hover {
+  background: var(--surface-alt);
+  color: var(--fg);
+}
+
+.atlas-toc-rail #atlas-chapter-tabs .beta-btn-mini.active,
+.eval-nav-rail #eval-hub-tabs .beta-btn-mini.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+  font-weight: 700;
+}

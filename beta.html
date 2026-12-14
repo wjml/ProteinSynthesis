@@ -93,8 +93,9 @@
       <template data-lazy-tpl>
 
       <div class="atlas-grid">
-        <article class="atlas-article">
-          <div class="atlas-tabs-shell u-mb-10" id="atlas-tabs-shell">
+        <nav class="atlas-toc-rail beta-card" aria-label="Sumário dos 11 Capítulos do Atlas Vivo">
+          <div class="card-kicker">Sumário · 11 Capítulos</div>
+          <div class="atlas-tabs-shell" id="atlas-tabs-shell">
             <button type="button" class="atlas-tabs-arrow is-prev" id="atlas-tabs-prev" aria-label="Rolar capítulos para a esquerda" hidden>‹</button>
             <div class="mendel-mode-tabs" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas Vivo">
               <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-atlas-ch="dogma">Cap. 1 · Dogma Central</button>
@@ -111,6 +112,8 @@
             </div>
             <button type="button" class="atlas-tabs-arrow is-next" id="atlas-tabs-next" aria-label="Rolar capítulos para a direita" hidden>›</button>
           </div>
+        </nav>
+        <article class="atlas-article">
           <div class="atlas-utility-bar">
             <button type="button" class="beta-btn-mini" id="atlas-tts-btn" aria-pressed="false" title="Ouvir resumo deste capítulo em voz alta (pt-BR)"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo</button>
             <button type="button" class="beta-btn-mini atlas-jump-nb-btn" id="atlas-jump-notebook-btn"><i class="fas fa-book" aria-hidden="true"></i> Anotações ↓</button>
@@ -2250,15 +2253,20 @@
          ═══════════════════════════════════════════════════════════════ -->
     <section class="beta-view" id="view-evaluation" hidden>
       <template data-lazy-tpl>
-      <div class="mendel-mode-tabs eval-hub-tabs u-mb-10" id="eval-hub-tabs" role="tablist" aria-label="Central Pedagógica e Avaliação">
-        <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-eval-tab="core"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Quiz Interativo</button>
-        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="enem"><i class="fas fa-bolt" aria-hidden="true"></i> Simulado ENEM</button>
-        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="cases"><i class="fas fa-microscope" aria-hidden="true"></i> Casos Clínicos (3 Etapas)</button>
-        <button type="button" class="beta-btn-mini is-teacher-tab" role="tab" aria-selected="false" data-eval-tab="bncc"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Roteiros BNCC (50 min)</button>
-        <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="progress"><i class="fas fa-trophy" aria-hidden="true"></i> Meu Progresso</button>
-        <button type="button" class="beta-btn-mini is-teacher-tab" role="tab" aria-selected="false" data-eval-tab="docente"><i class="fas fa-file-alt" aria-hidden="true"></i> Gerador de Listas (Docente)</button>
-      </div>
+      <div class="eval-shell-grid">
+      <aside class="eval-nav-rail beta-card" aria-label="Instrumentos de Avaliação e Docência">
+        <div class="card-kicker">Avaliação &amp; Docência</div>
+        <div class="mendel-mode-tabs eval-hub-tabs" id="eval-hub-tabs" role="tablist" aria-label="Central Pedagógica e Avaliação">
+          <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-eval-tab="core"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Quiz Interativo</button>
+          <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="enem"><i class="fas fa-bolt" aria-hidden="true"></i> Simulado ENEM</button>
+          <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="cases"><i class="fas fa-microscope" aria-hidden="true"></i> Casos Clínicos (3 Etapas)</button>
+          <button type="button" class="beta-btn-mini is-teacher-tab" role="tab" aria-selected="false" data-eval-tab="bncc"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Roteiros BNCC (50 min)</button>
+          <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="progress"><i class="fas fa-trophy" aria-hidden="true"></i> Meu Progresso</button>
+          <button type="button" class="beta-btn-mini is-teacher-tab" role="tab" aria-selected="false" data-eval-tab="docente"><i class="fas fa-file-alt" aria-hidden="true"></i> Gerador de Listas (Docente)</button>
+        </div>
+      </aside>
 
+      <div class="eval-main-stage">
       <div id="eval-tab-core">
         <div class="beta-card eval-quiz-card">
           <div class="card-kicker">Modo Desafio Multi-Categoria</div>
@@ -2535,6 +2543,8 @@
           </div>
           <div id="docente-preview" class="docente-preview"></div>
         </div>
+      </div>
+      </div>
       </div>
       </template>
     </section>

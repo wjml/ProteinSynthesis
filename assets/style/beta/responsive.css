@@ -58,6 +58,10 @@
     padding: 7px 11px;
   }
 
+.wb-modules-card .lab-group-label {
+    display: none;
+  }
+
 .wb-center {
     order: 1;
     grid-column: auto;
@@ -87,8 +91,40 @@
   }
 
 .atlas-grid,
+  .eval-shell-grid,
   .eval-grid {
     grid-template-columns: 1fr;
+  }
+
+.atlas-toc-rail,
+  .eval-nav-rail {
+    position: static;
+    padding: 8px 10px;
+  }
+
+.atlas-toc-rail .card-kicker,
+  .eval-nav-rail .card-kicker {
+    display: none;
+  }
+
+.atlas-toc-rail .atlas-tabs-arrow {
+    display: inline-flex;
+  }
+
+.atlas-toc-rail #atlas-chapter-tabs,
+  .eval-nav-rail #eval-hub-tabs {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 5px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+.atlas-toc-rail #atlas-chapter-tabs .beta-btn-mini,
+  .eval-nav-rail #eval-hub-tabs .beta-btn-mini {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 
 .atlas-jump-nb-btn {
@@ -198,32 +234,42 @@ body[data-layer] .wb-modules-card .lab-more-list {
 }
 
 @media (max-width: 640px) {
+body {
+    padding-bottom: 68px;
+  }
+
 .beta-topbar {
     position: static;
     padding: 6px 10px;
-    gap: 6px;
+    gap: 5px;
     min-height: auto;
+    justify-content: space-between;
   }
 
 .beta-badge,
   .topbar-kbd,
+  #beta-to-classic,
   .beta-classic-link span {
     display: none;
   }
 
+.beta-brand-group {
+    order: 0;
+    flex: 0 1 auto;
+  }
+
+.beta-brand-title {
+    font-size: var(--text-md);
+  }
+
 .beta-topbar-actions {
     order: 1;
-    width: 100%;
+    flex: 1 1 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-
-.beta-brand-group {
-    order: 0;
-    flex: 1 1 auto;
+    justify-content: flex-end;
+    gap: 4px;
   }
 
 .atlas-utility-bar {
@@ -235,25 +281,35 @@ body[data-layer] .wb-modules-card .lab-more-list {
   #beta-projector-btn,
   #beta-cb-toggle,
   #beta-theme-toggle,
-  #beta-settings-btn,
-  #beta-to-classic {
+  #beta-settings-btn {
     min-width: 40px;
     min-height: 40px;
-    padding: 0 8px;
-    flex: 1 1 0;
+    padding: 0 6px;
+    flex: 0 0 auto;
     justify-content: center;
   }
 
 .beta-modes {
-    order: 2;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--z-sticky);
     width: 100%;
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 4px 8px;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+    justify-content: space-around;
   }
 
 .beta-mode-btn {
     flex: 1;
     justify-content: center;
     padding: 6px 6px;
-    min-height: 40px;
+    min-height: 44px;
     font-size: var(--text-xs);
   }
 
@@ -282,19 +338,47 @@ body[data-layer] .wb-modules-card .lab-more-list {
   }
 
 .beta-main {
-    padding: 12px 10px;
+    padding: 8px 8px 16px;
+  }
+
+.wb-modules-card {
+    padding: 6px 10px;
+  }
+
+.wb-modules-card .card-kicker {
+    display: none;
+  }
+
+.wb-header-row {
+    gap: 6px;
+    margin-bottom: 6px;
   }
 
 .atlas-article {
-    padding: 18px 16px;
+    padding: 16px 14px;
   }
 
 .aa-dlg-grid,
   .chargaff-visual-split,
   .codon-studio-grid,
-  .atlas-qc-opts,
-  .wb-visual-tools {
+  .atlas-qc-opts {
     grid-template-columns: 1fr;
+  }
+
+.wb-visual-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+.wb-visual-tools .is-sim-cta {
+    padding: 6px 8px;
+    font-size: var(--text-xs);
+    min-height: 40px;
+  }
+
+.wb-dna-input {
+    padding: 6px 8px;
+    font-size: var(--text-xs);
   }
 
 .inline-toggle-group {
@@ -485,19 +569,7 @@ body[data-layer] .wb-modules-card .lab-more-list {
   }
 
 .wb-mobile-quickbar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    position: sticky;
-    top: 0;
-    z-index: var(--z-sticky);
-    min-height: 48px;
-    padding: 6px 8px;
-    margin-bottom: 10px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    display: none;
   }
 
 .wb-mobile-quickbar select {

@@ -413,18 +413,22 @@
   flex: 0 0 8px;
 }
 
-.ribo-status {
+.ribo-status,
+.repl-status,
+#dogma-narration {
   margin: 0;
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   padding: 8px 12px;
   border-radius: 8px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
   color: var(--fg);
-  min-height: 54px;
+  min-height: 46px;
   display: flex;
   align-items: center;
-  line-height: 1.4;
+  line-height: 1.52;
 }
 
 .repl-stage {

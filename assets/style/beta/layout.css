@@ -209,12 +209,20 @@
 
 .atlas-grid {
   display: grid;
-  grid-template-columns: 1fr 330px;
-  gap: 20px;
+  grid-template-columns: 224px minmax(0, 1fr) 268px;
+  gap: 16px;
+  align-items: start;
+}
+
+.eval-shell-grid {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
 }
 
 .atlas-grid>*,
+.eval-shell-grid>*,
 .workbench-grid>*,
 .eval-grid>* {
   min-width: 0;

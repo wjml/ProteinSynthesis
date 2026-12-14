@@ -48,9 +48,23 @@
 }
 
 .mendel-mode-tabs {
-  display: flex;
-  gap: 6px;
+  display: inline-flex;
+  gap: 3px;
   flex-wrap: wrap;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+}
+
+.mendel-mode-tabs .beta-btn-mini {
+  border-color: transparent;
+  background: transparent;
+}
+
+.mendel-mode-tabs .beta-btn-mini.active {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .hw-bar-chart {
