@@ -119,9 +119,23 @@ export function initAtlasStudio({
     }
   });
 
-  // Cap. 1: Dogma Central da Biologia Molecular (Fluxo Geral + Visão Celular + Atalhos aos 3 Simuladores)
+  // Cap. 1: Dogma Central da Biologia Molecular (Fluxo Geral + Visão Celular + Atalhos aos 4 Simuladores)
   let dogmaView = 'flow';
   let dogmaStage = 'replication';
+  let lastDogmaClick = { stage: '', ts: 0 };
+  let lastDogmaOpenTs = 0;
+  const openDogmaSimulator = async (st) => {
+    const now = Date.now();
+    if (now - lastDogmaOpenTs < 350) return;
+    lastDogmaOpenTs = now;
+    await setMode('workbench');
+    document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+    if (!getCurrentDna?.()) await loadCodingDemo?.();
+    if (st === 'transcription') $('wb-transcription-btn')?.click();
+    else if (st === 'translation') $('wb-ribosome-btn')?.click();
+    else if (st === 'folding') $('wb-protein-struct-btn')?.click();
+    else $('wb-replication-btn')?.click();
+  };
   const renderDogmaChapter = () => {
     $('dogma-view-flow')?.classList.toggle('active', dogmaView === 'flow');
     $('dogma-view-flow')?.setAttribute('aria-pressed', String(dogmaView === 'flow'));
@@ -131,18 +145,14 @@ export function initAtlasStudio({
       view: dogmaView,
       activeStage: dogmaStage,
       onSelectStage: (st) => {
+        const now = Date.now();
+        const isDouble = lastDogmaClick.stage === st && (now - lastDogmaClick.ts) <= 450;
+        lastDogmaClick = isDouble ? { stage: '', ts: 0 } : { stage: st, ts: now };
         dogmaStage = st;
         renderDogmaChapter();
+        if (isDouble) openDogmaSimulator(st);
       },
-      onOpenSim: async (st) => {
-        setMode('workbench');
-        document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
-        if (!getCurrentDna?.()) await loadCodingDemo?.();
-        if (st === 'transcription') $('wb-transcription-btn')?.click();
-        else if (st === 'translation') $('wb-ribosome-btn')?.click();
-        else if (st === 'folding') $('wb-protein-struct-btn')?.click();
-        else $('wb-replication-btn')?.click();
-      }
+      onOpenSim: openDogmaSimulator
     });
   };
   $('dogma-view-flow')?.addEventListener('click', () => { dogmaView = 'flow'; renderDogmaChapter(); });

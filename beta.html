@@ -98,7 +98,7 @@
         <button type="button" class="side-edge-tab is-right" id="atlas-right-expand-btn" aria-label="Abrir painel de anotações do Atlas" title="Abrir painel de anotações">‹</button>
         <nav class="atlas-toc-rail beta-card" aria-label="Sumário dos 11 Capítulos do Atlas Vivo">
           <div class="rail-head">
-            <span class="card-kicker u-m-0">Sumário · 11 Capítulos</span>
+            <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="atlas-toc" aria-expanded="true">Sumário · 11 Capítulos</button>
             <button type="button" class="rail-collapse-btn" id="atlas-left-toggle" aria-pressed="false" aria-label="Recolher sumário do Atlas" title="Recolher sumário">‹</button>
           </div>
           <div class="atlas-tabs-shell" id="atlas-tabs-shell">
@@ -128,7 +128,7 @@
           <div id="atlas-ch-dogma" class="atlas-chapter">
             <div class="atlas-kicker">Capítulo 1 · Dogma Central da Biologia Molecular</div>
             <h1>O Fluxo da Informação Genética: DNA → RNA → Proteína</h1>
-            <p class="atlas-lead">Formulado por Francis Crick, o Dogma Central organiza como a informação hereditária é copiada (<strong>Replicação</strong>), transcrita em mensageiro (<strong>Transcrição &amp; Splicing</strong>) e decodificada em proteínas funcionais (<strong>Tradução</strong>). Clique em qualquer etapa abaixo para explorar e abrir seu simulador interativo:</p>
+            <p class="atlas-lead">Formulado por Francis Crick, o Dogma Central organiza como a informação hereditária é copiada (<strong>Replicação</strong>), transcrita em mensageiro (<strong>Transcrição &amp; Splicing</strong>) e decodificada em proteínas funcionais (<strong>Tradução</strong>). Clique em uma etapa para explorar ou dê duplo clique para abrir diretamente o simulador interativo:</p>
             <div class="inline-experiment-card">
               <div class="inline-exp-header u-mb-8">
                 <div class="repl-mode-switch" role="group" aria-label="Visão do Dogma Central">
@@ -625,7 +625,7 @@
         <aside class="atlas-sidebar" id="atlas-sidebar">
           <div class="beta-card">
             <div class="wb-section-head u-mb-6">
-              <h3 class="u-m-0"><i class="fas fa-book" aria-hidden="true"></i> Anotações</h3>
+              <button type="button" class="rail-fold-trigger is-heading u-m-0" data-section-fold="atlas-notes" aria-expanded="true"><i class="fas fa-book" aria-hidden="true"></i> Anotações</button>
               <div class="rail-head-actions">
                 <button type="button" class="beta-btn-mini" id="notebook-export-btn" title="Exportar todas as anotações em Markdown"><i class="fas fa-download" aria-hidden="true"></i> .md</button>
                 <button type="button" class="rail-collapse-btn" id="atlas-right-toggle" aria-pressed="false" aria-label="Recolher painel de anotações" title="Recolher anotações">›</button>
@@ -645,7 +645,7 @@
           </div>
           <div class="beta-card atlas-side-progress-card" id="atlas-side-progress-card">
             <div class="wb-section-head u-mb-0">
-              <span class="card-kicker u-m-0">Progresso do Atlas</span>
+              <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="atlas-progress" aria-expanded="true">Progresso do Atlas</button>
               <span class="badge mono" id="atlas-side-progress">1 / 11 caps</span>
             </div>
             <div class="atlas-side-prog-track" aria-hidden="true">
@@ -691,7 +691,7 @@
         <aside class="wb-rail">
           <div class="beta-card wb-modules-card" id="wb-modules-card">
             <div class="rail-head">
-              <span class="card-kicker u-m-0">Módulos da Bancada</span>
+              <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-modules" aria-expanded="true">Módulos da Bancada</button>
               <button type="button" class="rail-collapse-btn" id="wb-left-toggle" aria-pressed="false" aria-label="Recolher menu lateral esquerdo" title="Recolher menu lateral esquerdo">‹</button>
             </div>
             <div class="lab-switcher" id="beta-lab-switcher" role="navigation" aria-label="Módulos da Bancada">
@@ -718,7 +718,7 @@
           </div>
 
           <div class="beta-card" id="wb-ref-card">
-            <div class="card-kicker">Sequências de Referência</div>
+            <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-refs" aria-expanded="true">Sequências de Referência</button>
             <div class="ref-list" id="wb-ref-list"></div>
             <button type="button" class="beta-btn-secondary full-width" id="wb-open-fasta">
               <i class="fas fa-file-import" aria-hidden="true"></i> Importar FASTA / Texto
@@ -726,7 +726,7 @@
           </div>
 
           <div class="beta-card" id="wb-orfs-card" data-visible-layers="advanced">
-            <div class="card-kicker">Quadros de Leitura (6 ORFs)</div>
+            <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-orfs" aria-expanded="true">Quadros de Leitura (6 ORFs)</button>
             <p class="muted-text orf-help">
               ORF (<em>Open Reading Frame</em>): trecho contínuo entre códon de início (<strong>AUG</strong>) e parada
               (<strong>UAA/UAG/UGA</strong>). Clique para inspecionar:
@@ -2163,7 +2163,7 @@
           <div class="beta-card">
             <div class="wb-ins-head">
               <div class="wb-ins-kicker-wrap" tabindex="0" aria-describedby="wb-layer-guide">
-                <span class="card-kicker u-m-0">Inspector da Camada Atual</span>
+                <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-inspector-main" aria-expanded="true">Inspector da Camada Atual</button>
                 <span class="wb-ins-info-dot" aria-hidden="true">?</span>
                 <p class="layer-guide-text" id="wb-layer-guide" role="tooltip"></p>
               </div>
@@ -2272,7 +2272,7 @@
           </details>
 
           <div class="beta-card">
-            <div class="card-kicker">Sequências Salvas</div>
+            <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-snapshots" aria-expanded="true">Sequências Salvas</button>
             <div id="wb-snapshots-list" class="snapshots-list"></div>
           </div>
         </aside>
@@ -2288,7 +2288,7 @@
       <button type="button" class="side-edge-tab is-left" id="eval-left-expand-btn" aria-label="Abrir menu de Avaliação e Docência" title="Abrir menu de Avaliação">›</button>
       <aside class="eval-nav-rail beta-card" aria-label="Instrumentos de Avaliação e Docência">
         <div class="rail-head">
-          <span class="card-kicker u-m-0">Avaliação &amp; Docência</span>
+          <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="eval-nav" aria-expanded="true">Avaliação &amp; Docência</button>
           <button type="button" class="rail-collapse-btn" id="eval-left-toggle" aria-pressed="false" aria-label="Recolher menu de Avaliação" title="Recolher menu lateral">‹</button>
         </div>
         <div class="mendel-mode-tabs eval-hub-tabs" id="eval-hub-tabs" role="tablist" aria-label="Central Pedagógica e Avaliação">

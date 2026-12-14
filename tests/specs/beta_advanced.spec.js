@@ -1732,6 +1732,47 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#eval-left-expand-btn').click();
     await expect(page.locator('.eval-nav-rail')).toBeVisible();
 
+    // Minimização vertical individual dentro das sidebars (mantendo a sidebar visível)
+    await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    const refHBefore = await page.evaluate(() => Math.round(document.getElementById('wb-ref-card')?.getBoundingClientRect().height || 0));
+    await page.locator('[data-section-fold="wb-refs"]').click();
+    await expect(page.locator('#wb-ref-card')).toHaveClass(/is-section-folded/);
+    const refHAfter = await page.evaluate(() => Math.round(document.getElementById('wb-ref-card')?.getBoundingClientRect().height || 0));
+    expect(refHAfter).toBeLessThan(refHBefore * 0.5);
+    await expect(page.locator('.wb-rail')).toBeVisible();
+    await page.locator('[data-section-fold="wb-refs"]').click();
+    await expect(page.locator('#wb-ref-card')).not.toHaveClass(/is-section-folded/);
+
+    // Roda de Códons (Cap. 4 do Atlas): sem contorno colorido (stroke permanece cor da superfície)
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="codons"]').click();
+    await expect(page.locator('#atlas-codon-wheel-svg .wheel-sector.is-active')).toBeVisible();
+    const wheelStrokes = await page.evaluate(() => {
+      const sec = document.querySelector('#atlas-codon-wheel-svg .wheel-sector.is-active');
+      const r1 = document.querySelector('#atlas-codon-wheel-svg .wheel-ring-btn.is-path-active');
+      const surf = getComputedStyle(document.body).getPropertyValue('--surface').trim();
+      const sStroke = sec ? getComputedStyle(sec).stroke : '';
+      const rStroke = r1 ? getComputedStyle(r1).stroke : '';
+      const acc = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+      return { sStroke, rStroke, surf, acc, secHasAttr: sec?.getAttribute('stroke') };
+    });
+    expect(wheelStrokes.secHasAttr).toBe('var(--surface)');
+    expect(wheelStrokes.sStroke).not.toBe(wheelStrokes.acc);
+    expect(wheelStrokes.rStroke).not.toBe(wheelStrokes.acc);
+
+    // Duplo clique em etapa do Dogma Central no Atlas abre diretamente o simulador correspondente
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="dogma"]').click();
+    await expect(page.locator('#atlas-dogma-svg [data-dogma-stage="transcription"]')).toBeVisible();
+    await page.locator('#atlas-dogma-svg [data-dogma-stage="transcription"]').dblclick();
+    await expect(page.locator('#transcription-dialog')).toBeVisible();
+    await page.locator('#tx-close-btn').click();
+
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('#atlas-dogma-svg [data-dogma-stage="folding"]')).toBeVisible();
+    await page.locator('#atlas-dogma-svg [data-dogma-stage="folding"]').dblclick();
+    await expect(page.locator('#protein-structure-dialog')).toBeVisible();
+    await page.locator('#prot-close-btn').click();
+
     const ovX = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(ovX).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);

@@ -1317,8 +1317,11 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
       'data-dogma-stage': stageId,
       tabindex: '0',
       role: 'button',
-      'aria-label': title
+      'aria-label': `${title} — clique para detalhar; clique duas vezes para abrir o simulador`
     });
+    const ttl = document.createElementNS(SVG_NS, 'title');
+    ttl.textContent = `${title} — duplo clique abre o simulador`;
+    g.appendChild(ttl);
     g.appendChild(elSvg('rect', {
       x, y, width: w, height: h, rx: 12,
       fill: isSel ? `color-mix(in srgb, ${accent} 12%, var(--surface))` : 'var(--surface)',
@@ -1332,6 +1335,10 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
       fill: accent
     }, title));
     g.addEventListener('click', () => onSelectStage?.(stageId));
+    g.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      onOpenSim?.(stageId);
+    });
     g.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();

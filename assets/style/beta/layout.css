@@ -194,6 +194,68 @@
   outline: none;
 }
 
+.rail-fold-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.rail-fold-trigger::before {
+  content: "▾";
+  font-size: var(--text-xs);
+  color: var(--muted);
+  display: inline-block;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.rail-fold-trigger:hover,
+.rail-fold-trigger:hover::before,
+.rail-fold-trigger:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.rail-fold-trigger.is-heading {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--fg);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.beta-card > .rail-fold-trigger {
+  margin-bottom: 8px;
+}
+
+.beta-card.is-section-folded {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.beta-card.is-section-folded .rail-fold-trigger::before {
+  transform: rotate(-90deg);
+}
+
+.beta-card.is-section-folded > :not(.rail-head):not(.wb-ins-head):not(.wb-section-head):not(.rail-fold-trigger) {
+  display: none !important;
+}
+
+.beta-card.is-section-folded > .rail-head,
+.beta-card.is-section-folded > .wb-ins-head,
+.beta-card.is-section-folded > .wb-section-head,
+.beta-card.is-section-folded > .rail-fold-trigger {
+  margin-bottom: 0;
+}
+
 .workbench-grid {
   display: grid;
   grid-template-columns: var(--rail-left-w) minmax(0, 1fr) var(--rail-right-w);

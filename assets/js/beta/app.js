@@ -5,7 +5,7 @@
  */
 
 import { convertCodingToTemplate } from './bio.js';
-import { addRecord, listRecords, deleteRecord, getPref, setPref, saveMastery, saveFlashcardsSrs } from './store.js';
+import { addRecord, listRecords, deleteRecord, getPref, setPref, getJsonPref, saveMastery, saveFlashcardsSrs } from './store.js';
 import { openAaDialog } from './visuals_mol.js';
 import { ATLAS_CHAPTER_META } from './atlas_extras.js';
 import { initLocalIcons } from './icons.js';
@@ -114,6 +114,36 @@ function bindCollapsibleRail({ gridSel, collapsedClass, collapseBtnId, expandBtn
   expandBtn?.addEventListener('click', () => apply(false, true));
 }
 
+function bindCollapsibleSections(root = document) {
+  if (!root) return;
+  const saved = getJsonPref('proteinSynthesis.foldedSections', {});
+  const map = saved && typeof saved === 'object' ? { ...saved } : {};
+  root.querySelectorAll('[data-section-fold]').forEach((btn) => {
+    if (btn.getAttribute('data-fold-bound') === '1') return;
+    btn.setAttribute('data-fold-bound', '1');
+    const key = btn.getAttribute('data-section-fold');
+    const card = btn.closest('.beta-card');
+    if (!key || !card) return;
+    const apply = (folded, persist = false) => {
+      card.classList.toggle('is-section-folded', folded);
+      btn.setAttribute('aria-expanded', String(!folded));
+      btn.title = folded ? 'Expandir seção' : 'Recolher seção';
+      if (persist) {
+        const cur = getJsonPref('proteinSynthesis.foldedSections', {});
+        const next = cur && typeof cur === 'object' ? { ...cur } : {};
+        if (folded) next[key] = true;
+        else delete next[key];
+        setPref('proteinSynthesis.foldedSections', JSON.stringify(next));
+      }
+    };
+    apply(Boolean(map[key]), false);
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      apply(!card.classList.contains('is-section-folded'), true);
+    });
+  });
+}
+
 function createInspectorManager() {
   const wbGridEl = document.querySelector('#view-workbench .workbench-grid');
   let inspectorMode = getPref('proteinSynthesis.inspectorMode', 'auto') === 'always_open' ? 'always_open' : 'auto';
@@ -165,6 +195,7 @@ function createInspectorManager() {
     expandBtnId: 'wb-left-expand-btn',
     prefKey: 'proteinSynthesis.wbLeftCollapsed'
   });
+  bindCollapsibleSections(document);
 
   return {
     applyForLab,
@@ -471,6 +502,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
         expandBtnId: 'atlas-right-expand-btn',
         prefKey: 'proteinSynthesis.atlasRightCollapsed'
       });
+      bindCollapsibleSections(atlasHost);
       if (atlasHost) bindJumpAtlasLinks(atlasHost);
       const { initAtlasStudio } = await import('./atlas_studio.js');
       refs.atlasStudioApi = initAtlasStudio({
@@ -514,6 +546,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
         expandBtnId: 'eval-left-expand-btn',
         prefKey: 'proteinSynthesis.evalLeftCollapsed'
       });
+      bindCollapsibleSections($('view-evaluation'));
       const [{ initEvaluationStudio }, { initPedagogyHub }] = await Promise.all([
         import('./evaluation_studio.js'),
         import('./pedagogy_studio.js')
