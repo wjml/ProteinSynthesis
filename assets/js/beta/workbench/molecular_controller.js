@@ -78,6 +78,8 @@ export async function initMolecularWorkbench({
       li.classList.toggle('is-done', done);
       const chk = li.querySelector('.m-check');
       if (chk) chk.textContent = done ? '✓' : '○';
+      const goBtn = li.querySelector('.wb-mission-go');
+      if (goBtn) goBtn.textContent = done ? 'Rever →' : 'Iniciar →';
     });
   }
 
@@ -1599,6 +1601,54 @@ function exportMarkdownReport() {
     syncMissionsUI();
   };
 
+  const highlightDuplexCol = (pos1) => {
+    const col = document.querySelector(`#wb-duplex-grid .bp-col:nth-child(${pos1})`);
+    if (!col) return;
+    col.classList.remove('is-guided-target');
+    void col.offsetWidth;
+    col.classList.add('is-guided-target');
+    col.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
+  };
+
+  const startMission = async (missionId) => {
+    await setMode?.('workbench');
+    if (missionId === 'hbs_cure') {
+      switchLab?.('molecular');
+      const sickle = (state.diseases || []).find(d => d.id === 'sickle');
+      if (sickle) selectReferenceDisease(sickle);
+      else document.querySelector('#wb-ref-list .ref-item[data-ref-id="sickle"]')?.click();
+      setTimeout(() => highlightDuplexCol(20), 60);
+      showBetaToast('Base #20 destacada (T→A): clique para restaurar GLU (HbA)!', 'fa-magic');
+    } else if (missionId === 'silent_mut') {
+      switchLab?.('molecular');
+      if (!state.currentAnalysis?.dna) await loadCodingDemo();
+      setTimeout(() => highlightDuplexCol(6), 60);
+      showBetaToast('Altere a base #6 destacada (posição wobble) preservando o mesmo aminoácido!', 'fa-magic');
+    } else if (missionId === 'nonsense_mut') {
+      switchLab?.('molecular');
+      if (!state.currentAnalysis?.dna) await loadCodingDemo();
+      setTimeout(() => highlightDuplexCol(7), 60);
+      showBetaToast('Altere uma base (ex.: pos. #7) para gerar um códon STOP prematuro (UAA/UAG/UGA)!', 'fa-magic');
+    } else if (missionId === 'crispr_edit') {
+      if (!state.currentAnalysis?.dna) await loadCodingDemo();
+      switchLab?.('crispr');
+      showBetaToast('Selecione um sítio PAM e clique em "Aplicar Edição na Bancada"!', 'fa-dna');
+    } else if (missionId === 'hbs_rbc') {
+      if (missionsDone.has('hbs_cure')) {
+        onOpenProteinStructure?.(4);
+      } else {
+        await startMission('hbs_cure');
+        showBetaToast('Restaure HbA (base #20) na Missão 1 primeiro e depois abra Estrutura 4ª Ordem!', 'fa-flag-checkered');
+      }
+    }
+  };
+
+  $('wb-missions-list')?.addEventListener('click', (e) => {
+    const go = e.target.closest?.('[data-mission-go]');
+    if (!go) return;
+    startMission(go.dataset.missionGo);
+  });
+
   return {
     refreshWorkbench,
     renderSnapshots,
@@ -1610,6 +1660,7 @@ function exportMarkdownReport() {
     selectDiseaseByObj,
     syncMissionsUI,
     markMissionDone,
+    startMission,
     hasMissionDone: (id) => missionsDone.has(id),
     clearMissions,
     getActiveOrfMeta: () => getActiveOrfMeta(state.currentAnalysis, state.selectedOrfFrame),

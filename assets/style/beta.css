@@ -115,6 +115,59 @@ body.projector-mode .wb-projector-nav {
   box-shadow: var(--shadow-sm);
 }
 
+.projector-remote {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: var(--z-popover);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  box-shadow: var(--shadow-md);
+}
+
+.projector-remote[hidden] {
+  display: none;
+}
+
+.projector-remote .beta-btn-mini.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+body.projector-mode.projector-laser {
+  cursor: crosshair;
+}
+
+@keyframes projectorLaserPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+.projector-laser-ripple {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  pointer-events: none;
+  z-index: var(--z-dialog);
+  animation: projectorLaserPulse 0.68s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
 .dogma-flow-dash {
     animation: none;
@@ -148,7 +201,8 @@ body.projector-mode .wb-projector-nav {
   #eval-tab-bncc,
   .docente-controls,
   .docente-header-details,
-  .docente-header-inputs {
+  .docente-header-inputs,
+  .projector-remote {
     display: none !important;
   }
 

@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v77/);
+  assert.match(swSrc, /protein-synthesis-beta-v78/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1329,4 +1329,14 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   const labsCss = fs.readFileSync('assets/style/beta/labs.css', 'utf8');
   assert.match(labsCss, /@container lab-stage/);
   assert.match(labsCss, /\.lab-split-grid/);
+  // Onda 4 Beta 3.0: Missões acionáveis, Radar SVG, Docente A4 CTA, Zoom Dogma, View Transitions e Projetor 2.0
+  assert.match(betaHtmlSrc, /data-mission-go="hbs_cure"/);
+  assert.match(betaHtmlSrc, /id="progress-radar-host"/);
+  assert.match(betaHtmlSrc, /class="beta-btn-primary" id="docente-print-btn"/);
+  const dogmaJs = fs.readFileSync('assets/js/beta/dogma_central_studio.js', 'utf8');
+  assert.match(dogmaJs, /zoomedPhase/);
+  const appJs = fs.readFileSync('assets/js/beta/app.js', 'utf8');
+  assert.match(appJs, /startViewTransition/);
+  const projJs = fs.readFileSync('assets/js/beta/core/projector.js', 'utf8');
+  assert.match(projJs, /projector-laser/);
 });

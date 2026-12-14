@@ -1098,3 +1098,47 @@ body[data-layer="basic"] .eval-hub-tabs .is-teacher-tab:not(.active) {
   border-color: var(--accent-border);
   font-weight: 700;
 }
+
+.progress-axis-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 250px) 1fr;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.progress-radar-host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2);
+}
+
+.progress-radar-svg {
+  width: 100%;
+  max-width: 244px;
+  height: auto;
+  display: block;
+}
+
+button.prog-mission-chip {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+}
+
+button.prog-mission-chip:hover,
+button.prog-mission-chip:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .progress-axis-layout {
+    grid-template-columns: 1fr;
+  }
+}

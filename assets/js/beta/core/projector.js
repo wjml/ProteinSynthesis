@@ -43,6 +43,75 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     emitSettingsChanged({ reduceMotion: flag ? 'reduce' : 'system' });
   };
 
+  let laserBound = false;
+
+  const applyLaserMode = (enabled) => {
+    const flag = Boolean(enabled) && document.body.classList.contains('projector-mode');
+    document.body.classList.toggle('projector-laser', flag);
+    const btn = $('projector-remote-laser');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(flag));
+      btn.classList.toggle('active', flag);
+    }
+  };
+
+  const ensureProjectorRemote = () => {
+    let bar = $('projector-remote');
+    if (bar) return bar;
+    bar = document.createElement('div');
+    bar.id = 'projector-remote';
+    bar.className = 'projector-remote';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'Controles do Modo Projetor');
+    bar.hidden = true;
+
+    const curtainBtn = document.createElement('button');
+    curtainBtn.type = 'button';
+    curtainBtn.id = 'projector-remote-curtain';
+    curtainBtn.className = 'beta-btn-mini';
+    curtainBtn.setAttribute('aria-pressed', 'false');
+    curtainBtn.textContent = 'Cortina';
+    curtainBtn.addEventListener('click', () => {
+      applyAnswerCurtain(!document.body.classList.contains('projector-curtain'));
+    });
+
+    const laserBtn = document.createElement('button');
+    laserBtn.type = 'button';
+    laserBtn.id = 'projector-remote-laser';
+    laserBtn.className = 'beta-btn-mini';
+    laserBtn.setAttribute('aria-pressed', 'false');
+    laserBtn.textContent = 'Laser';
+    laserBtn.addEventListener('click', () => {
+      applyLaserMode(!document.body.classList.contains('projector-laser'));
+    });
+
+    const exitBtn = document.createElement('button');
+    exitBtn.type = 'button';
+    exitBtn.id = 'projector-remote-exit';
+    exitBtn.className = 'beta-btn-mini';
+    exitBtn.textContent = 'Sair';
+    exitBtn.addEventListener('click', () => applyProjectorMode(false));
+
+    bar.append(curtainBtn, laserBtn, exitBtn);
+    document.body.appendChild(bar);
+
+    if (!laserBound) {
+      laserBound = true;
+      document.addEventListener('click', (e) => {
+        if (!document.body.classList.contains('projector-mode') || !document.body.classList.contains('projector-laser')) return;
+        if (e.target.closest?.('#projector-remote')) return;
+        const ring = document.createElement('span');
+        ring.className = 'projector-laser-ripple';
+        ring.setAttribute('aria-hidden', 'true');
+        ring.style.left = `${e.clientX}px`;
+        ring.style.top = `${e.clientY}px`;
+        document.body.appendChild(ring);
+        setTimeout(() => ring.remove(), 700);
+      });
+    }
+    return bar;
+  };
+
   const applyAnswerCurtain = (enabled) => {
     const flag = Boolean(enabled);
     document.body.classList.toggle('projector-curtain', flag);
@@ -52,6 +121,11 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     if (icon) {
       icon.className = flag ? 'fas fa-eye-slash' : 'fas fa-eye';
       hydrateIconEl(icon);
+    }
+    const remCurtain = $('projector-remote-curtain');
+    if (remCurtain) {
+      remCurtain.setAttribute('aria-pressed', String(flag));
+      remCurtain.classList.toggle('active', flag);
     }
     setPref('proteinSynthesis.answerCurtain', flag ? '1' : '0');
   };
@@ -63,8 +137,16 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     if (btn) btn.setAttribute('aria-pressed', String(flag));
     const curtainBtn = $('beta-curtain-btn');
     if (curtainBtn) curtainBtn.hidden = !flag;
-    if (!flag) applyAnswerCurtain(false);
-    else applyAnswerCurtain(getPref('proteinSynthesis.answerCurtain', '0') === '1');
+    if (flag) {
+      const remote = ensureProjectorRemote();
+      remote.hidden = false;
+      applyAnswerCurtain(getPref('proteinSynthesis.answerCurtain', '0') === '1');
+    } else {
+      applyLaserMode(false);
+      applyAnswerCurtain(false);
+      const remote = $('projector-remote');
+      if (remote) remote.hidden = true;
+    }
     setPref('proteinSynthesis.projectorMode', flag ? '1' : '0');
   };
 

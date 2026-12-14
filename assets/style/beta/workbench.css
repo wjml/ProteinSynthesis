@@ -754,6 +754,21 @@ body[data-layer="basic"] #wb-welcome-banner {
 
 .wb-inspector .wb-missions-list li {
   padding: 6px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.wb-mission-text {
+  flex: 1 1 155px;
+}
+
+.wb-mission-go {
+  margin-left: auto;
+  padding: 2px 7px;
+  font-size: var(--text-2xs);
+  flex-shrink: 0;
 }
 
 .wb-missions-card.is-all-done {

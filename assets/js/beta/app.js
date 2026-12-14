@@ -22,6 +22,15 @@ import { createBasicLabsController } from './workbench/basic_labs_controller.js'
 
 const $ = (id) => document.getElementById(id);
 
+const runWithViewTransition = (fn) => {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
+  if (!reduce && typeof document.startViewTransition === 'function') {
+    document.startViewTransition(() => fn());
+  } else {
+    fn();
+  }
+};
+
 const LAB_CONTEXT_GUIDES = {
   dogma: { title: 'Dogma Central Integrado', body: 'Acompanhe o fluxo contínuo DNA → RNA → Proteína e alterne entre Eucarioto, Procarioto e Transcrição Reversa.' },
   crispr: { title: 'Edição Gênica (CRISPR-Cas)', body: 'Localize alvos PAM (NGG/TTTV), avalie eficiência e compare reparo NHEJ vs HDR aplicado na bancada.' },
@@ -156,7 +165,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
       await boots.protein;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
-    apis.protein?.openModal(initialLevel);
+    runWithViewTransition(() => apis.protein?.openModal(initialLevel));
   };
 
   const openRibosome = async () => {
@@ -185,7 +194,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
       await boots.ribosome;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
-    apis.ribosome?.openModal();
+    runWithViewTransition(() => apis.ribosome?.openModal());
   };
 
   const openReplication = async () => {
@@ -218,7 +227,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     const cfg = getAppSettings();
     applyAnimSpeedToSelects(cfg.animSpeedMult);
     if ($('repl-checkpoint-toggle') && cfg.autoCheckpoint) $('repl-checkpoint-toggle').checked = true;
-    apis.replication?.openModal();
+    runWithViewTransition(() => apis.replication?.openModal());
   };
 
   const openTranscription = async () => {
@@ -249,7 +258,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
       await boots.transcription;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
-    apis.transcription?.openModal();
+    runWithViewTransition(() => apis.transcription?.openModal());
   };
 
   $('wb-protein-struct-btn')?.addEventListener('click', () => openProtein(1));
@@ -434,6 +443,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
           else if (which === 'ribosome') studios?.openRibosome();
           else if (which === 'structure') studios?.openProtein(1);
         },
+        onStartMission: (mId) => getMol()?.startMission?.(mId),
         showCaseReturnBanner: (caseObj) => {
           unshelveHost($('view-workbench'));
           const banner = $('wb-case-return-banner');

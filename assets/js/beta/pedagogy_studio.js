@@ -46,6 +46,7 @@ export function initPedagogyHub({
   openLab,
   onSelectRef,
   onOpenStudio,
+  onStartMission,
   showCaseReturnBanner,
   openQuizMistakes,
   openAtlasFlashcards,
@@ -275,7 +276,13 @@ export function initPedagogyHub({
         b.type = 'button';
         b.className = 'eval-opt-btn';
         if (mockAnswers[mockIdx] === i) b.classList.add('active');
-        b.textContent = `${letters[i] || i + 1}) ${optText}`;
+        const keyBadge = document.createElement('span');
+        keyBadge.className = 'eval-opt-key mono';
+        keyBadge.setAttribute('aria-hidden', 'true');
+        keyBadge.textContent = letters[i] || String(i + 1);
+        const txtSpan = document.createElement('span');
+        txtSpan.textContent = optText;
+        b.append(keyBadge, txtSpan);
         b.addEventListener('click', () => {
           mockAnswers[mockIdx] = i;
           renderMockQuestion();
@@ -484,23 +491,31 @@ export function initPedagogyHub({
     const optsHost = $('case-step-options');
     if (optsHost) {
       optsHost.textContent = '';
-      order.forEach((origIdx) => {
+      const CASE_LETTERS = ['A', 'B', 'C', 'D'];
+      order.forEach((origIdx, dispIdx) => {
         const opt = st.opts[origIdx];
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'eval-opt-btn';
-        btn.textContent = opt;
+        const keyBadge = document.createElement('span');
+        keyBadge.className = 'eval-opt-key mono';
+        keyBadge.setAttribute('aria-hidden', 'true');
+        keyBadge.textContent = CASE_LETTERS[dispIdx] || String(dispIdx + 1);
+        const txtSpan = document.createElement('span');
+        txtSpan.textContent = opt;
+        btn.append(keyBadge, txtSpan);
         btn.addEventListener('click', () => {
           const ev = evaluateClinicalCaseStep(c.id, activeCaseStep, origIdx);
           const allBtns = [...optsHost.querySelectorAll('.eval-opt-btn')];
           allBtns.forEach(b => { b.disabled = true; b.classList.remove('is-right', 'is-wrong'); });
           btn.classList.add(ev.ok ? 'is-right' : 'is-wrong');
-          btn.textContent = `${ev.ok ? '✓' : '✗'} ${opt}`;
+          keyBadge.textContent = ev.ok ? '✓' : '✗';
           if (!ev.ok) {
             const dispRight = order.indexOf(ev.correctIndex);
             if (dispRight >= 0 && allBtns[dispRight]) {
               allBtns[dispRight].classList.add('is-right');
-              allBtns[dispRight].textContent = `✓ ${ev.correctText}`;
+              const rightKey = allBtns[dispRight].querySelector('.eval-opt-key');
+              if (rightKey) rightKey.textContent = '✓';
             }
           }
 
@@ -563,6 +578,36 @@ export function initPedagogyHub({
     showToast?.(`Caso reiniciado: ${c.title}.`, 'fa-undo');
   });
   renderClinicalCase();
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
+    if (document.querySelector('dialog[open]')) return;
+    const evalView = $('view-evaluation');
+    if (!evalView?.classList.contains('active')) return;
+    const k = String(e.key || '').toLowerCase();
+    const map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+    if (!(k in map)) return;
+    const idx = map[k];
+    const casesTab = $('eval-tab-cases');
+    if (casesTab && !casesTab.hidden) {
+      const btn = $('case-step-options')?.querySelectorAll('.eval-opt-btn')[idx];
+      if (btn && !btn.disabled) {
+        e.preventDefault();
+        btn.click();
+      }
+      return;
+    }
+    const enemTab = $('eval-tab-enem');
+    const enemStage = $('enem-stage');
+    if (enemTab && !enemTab.hidden && enemStage && !enemStage.hidden) {
+      const btn = $('enem-q-options')?.querySelectorAll('.eval-opt-btn')[idx];
+      if (btn && !btn.disabled) {
+        e.preventDefault();
+        btn.click();
+      }
+    }
+  });
 
   // 6. Roteiros de Aula BNCC / DCN (50 min com etapas clicáveis)
   const renderBnccPlan = () => {
@@ -667,10 +712,13 @@ export function initPedagogyHub({
         ['crispr_edit', 'M4 · CRISPR'],
         ['hbs_rbc', 'M5 · Hemácia']
       ].forEach(([mId, mLbl]) => {
-        const chip = document.createElement('span');
+        const chip = document.createElement('button');
+        chip.type = 'button';
         const isDone = doneSet.has(mId);
         chip.className = `prog-mission-chip mono${isDone ? ' is-done' : ''}`;
-        chip.textContent = `${isDone ? '✓' : '○'} ${mLbl}`;
+        chip.textContent = isDone ? `✓ ${mLbl}` : `○ ${mLbl} · Iniciar →`;
+        chip.title = isDone ? 'Missão concluída — clique para revisar na Bancada' : 'Clique para iniciar esta missão na Bancada';
+        chip.addEventListener('click', () => onStartMission?.(mId));
         badgeHost.appendChild(chip);
       });
     }
@@ -724,6 +772,50 @@ export function initPedagogyHub({
       srsBtn.addEventListener('click', () => openAtlasFlashcards?.());
 
       actionBar.append(revBtn, srsBtn);
+    }
+
+    const radarHost = $('progress-radar-host');
+    if (radarHost) {
+      const RADAR_AXES = [
+        ['molecular', 'Molecular'],
+        ['mendel', 'Mendel'],
+        ['crispr', 'CRISPR'],
+        ['popgen', 'Populações'],
+        ['regulation', 'Regulação'],
+        ['clinical', 'Clínica']
+      ];
+      const byAxisMap = Object.fromEntries((sum.axisBreakdown || []).map(a => [a.axis, Number(a.pct) || 0]));
+      const cx = 130;
+      const cy = 110;
+      const maxR = 72;
+      const polar = (i, r) => {
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+        return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+      };
+      const ringSvg = [0.33, 0.66, 1.0].map((f) => {
+        const pts = RADAR_AXES.map((_, i) => polar(i, maxR * f).map(n => n.toFixed(1)).join(',')).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="${f < 1 ? '3 2' : 'none'}"/>`;
+      }).join('');
+      const spokesSvg = RADAR_AXES.map(([, lbl], i) => {
+        const [x2, y2] = polar(i, maxR);
+        const [lx, ly] = polar(i, maxR + 18);
+        const anchor = Math.abs(lx - cx) < 8 ? 'middle' : (lx > cx ? 'start' : 'end');
+        return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border)" stroke-width="0.9"/>
+          <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${anchor}" font-size="9.5" font-weight="600" font-family="var(--font-sans)" fill="var(--muted)">${lbl}</text>`;
+      }).join('');
+      const dataCoords = RADAR_AXES.map(([key], i) => {
+        const pct = Math.max(0, Math.min(100, byAxisMap[key] || 0));
+        const r = maxR * (Math.max(10, pct) / 100);
+        return polar(i, r);
+      });
+      const dataPoly = dataCoords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+      const dataDots = dataCoords.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.2"/>`).join('');
+      radarHost.innerHTML = `<svg class="progress-radar-svg" viewBox="0 0 260 220" role="img" aria-label="Radar hexagonal de maestria por eixo temático">
+        ${ringSvg}
+        ${spokesSvg}
+        <polygon points="${dataPoly}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+        ${dataDots}
+      </svg>`;
     }
 
     const detail = $('progress-axis-bars');

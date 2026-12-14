@@ -101,6 +101,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     org: 'euk',
     showRt: false,
     camMode: 'overview', // 'overview' | 'follow'
+    zoomedPhase: null,
     curViewBox: OVERVIEW_BOX.slice(),
     camTween: null,
     progress: 12,
@@ -160,13 +161,16 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
 
   const syncCamButton = () => {
     const stageWrap = svgEl?.parentElement;
+    const isZoomed = st.zoomedPhase !== null;
     const isFollow = st.camMode === 'follow';
-    if (stageWrap) stageWrap.classList.toggle('is-follow-cam', isFollow);
-    if (!camToggleBtn || lastCamBtnMode === st.camMode) return;
-    lastCamBtnMode = st.camMode;
-    camToggleBtn.classList.toggle('active', isFollow);
-    camToggleBtn.setAttribute('aria-pressed', String(isFollow));
-    camToggleBtn.innerHTML = `<i class="fas fa-video" aria-hidden="true"></i> ${isFollow ? 'Câmera: Foco Auto' : 'Câmera: Geral'}`;
+    const btnModeKey = isZoomed ? `zoom:${st.zoomedPhase}` : st.camMode;
+    if (stageWrap) stageWrap.classList.toggle('is-follow-cam', isFollow || isZoomed);
+    if (!camToggleBtn || lastCamBtnMode === btnModeKey) return;
+    lastCamBtnMode = btnModeKey;
+    camToggleBtn.classList.toggle('active', isFollow || isZoomed);
+    camToggleBtn.setAttribute('aria-pressed', String(isFollow || isZoomed));
+    const lbl = isZoomed ? 'Sair do Zoom' : (isFollow ? 'Câmera: Foco Auto' : 'Câmera: Geral');
+    camToggleBtn.innerHTML = `<i class="fas fa-video" aria-hidden="true"></i> ${lbl}`;
     hydrateIcons(camToggleBtn);
   };
 
@@ -345,10 +349,12 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
         `<text x="32" y="37" font-size="9.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">NÚCLEO CELULAR (DNA 3D &amp; pré-RNAm)</text>`,
         `<rect x="482" y="18" width="24" height="196" rx="8" fill="url(#dg3d-vol-topo)" stroke="var(--enz-topo)" stroke-width="1.6"/>`,
         `<rect x="482" y="294" width="24" height="118" rx="8" fill="url(#dg3d-vol-topo)" stroke="var(--enz-topo)" stroke-width="1.6"/>`,
+        `<g class="dogma-svg-hit" data-dogma-hit-phase="2">`,
         `<rect x="485" y="216" width="18" height="76" rx="6" fill="color-mix(in srgb, var(--enz-topo) 14%, var(--bg))" stroke="var(--enz-topo)" stroke-width="1" stroke-dasharray="3 2"/>`,
         `<ellipse cx="494" cy="216" rx="15" ry="7.5" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="1.2" filter="url(#dg3d-shadow)"/>`,
         `<ellipse cx="494" cy="292" rx="15" ry="7.5" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="1.2" filter="url(#dg3d-shadow)"/>`,
         `<text x="494" y="204" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">NPC</text>`,
+        `</g>`,
         `<rect x="514" y="16" width="510" height="398" rx="18" fill="color-mix(in srgb, var(--accent) 4%, var(--bg))" stroke="var(--border)" stroke-width="1.4"/>`,
         `<text x="530" y="37" font-size="9.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">CITOPLASMA (TRADUÇÃO 80S &amp; DOBRAMENTO 1ª–4ª)</text>`
       );
@@ -752,7 +758,9 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     dgPool.renderStaticLayer('rt', `${st.showRt ? '1' : '0'}|${isEuk ? 'euk' : 'prok'}`, () => rtParts.join(''));
 
     if (!st.camTween) {
-      const targetBox = st.camMode === 'follow' ? computeFollowBox(p) : OVERVIEW_BOX;
+      const targetBox = st.zoomedPhase !== null
+        ? CAM_KEYFRAMES[st.zoomedPhase].box
+        : (st.camMode === 'follow' ? computeFollowBox(p) : OVERVIEW_BOX);
       applyViewBox(targetBox);
     }
     syncCamButton();
@@ -779,7 +787,8 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
         requestAnimationFrame(stepCam);
       } else {
         st.camTween = null;
-        if (st.camMode === 'follow') applyViewBox(computeFollowBox(st.progress));
+        if (st.zoomedPhase !== null) applyViewBox(CAM_KEYFRAMES[st.zoomedPhase].box);
+        else if (st.camMode === 'follow') applyViewBox(computeFollowBox(st.progress));
         else applyViewBox(OVERVIEW_BOX);
       }
     };
@@ -792,6 +801,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       return;
     }
     if (st.progress >= 99) st.progress = 0;
+    st.zoomedPhase = null;
     st.playing = true;
     st.camTween = null;
     if (playBtn) {
@@ -852,6 +862,13 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   rtToggle?.addEventListener('change', () => { st.showRt = Boolean(rtToggle.checked); renderScene(); });
 
   camToggleBtn?.addEventListener('click', () => {
+    if (st.zoomedPhase !== null) {
+      st.zoomedPhase = null;
+      st.camMode = 'overview';
+      syncCamButton();
+      if (!st.playing) tweenCameraTo(OVERVIEW_BOX, 380);
+      return;
+    }
     st.camMode = st.camMode === 'overview' ? 'follow' : 'overview';
     syncCamButton();
     const targetBox = st.camMode === 'follow' ? computeFollowBox(st.progress) : OVERVIEW_BOX;
@@ -869,8 +886,16 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const hit = e.target.closest?.('[data-dogma-hit-phase]');
     if (!hit) return;
     const idx = Number(hit.dataset.dogmaHitPhase);
-    if (Number.isFinite(idx) && phaseStops[idx] !== undefined) {
+    if (!Number.isFinite(idx) || phaseStops[idx] === undefined || !CAM_KEYFRAMES[idx]) return;
+    if (st.zoomedPhase === idx) {
+      st.zoomedPhase = null;
+      syncCamButton();
+      tweenCameraTo(st.camMode === 'follow' ? computeFollowBox(st.progress) : OVERVIEW_BOX, 380);
+    } else {
+      st.zoomedPhase = idx;
       animateToPhase(phaseStops[idx]);
+      syncCamButton();
+      tweenCameraTo(CAM_KEYFRAMES[idx].box, 380);
     }
   });
 
@@ -912,7 +937,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const idx = Math.min(phaseStops.length - 1, getActivePhaseIndex(st.progress) + 1);
     animateToPhase(phaseStops[idx]);
   });
-  resetBtn?.addEventListener('click', () => animateToPhase(0));
+  resetBtn?.addEventListener('click', () => { st.zoomedPhase = null; syncCamButton(); animateToPhase(0); });
 
   document.getElementById('dogma-open-repl')?.addEventListener('click', () => { stopPlay(); onOpenModal?.('replication'); });
   document.getElementById('dogma-open-tx')?.addEventListener('click', () => { stopPlay(); onOpenModal?.('transcription'); });

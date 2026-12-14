@@ -2246,11 +2246,11 @@
               <div class="wb-mission-prog-fill" id="wb-mission-prog-fill"></div>
             </div>
             <ul class="wb-missions-list" id="wb-missions-list">
-              <li data-mission="hbs_cure"><span class="m-check" aria-hidden="true">○</span> <strong>1. Terapia da HbS:</strong> Carregue Anemia Falciforme e clique na base mutada (pos. 20) do DNA até restaurar <code>GLU</code> (Wild-Type).</li>
-              <li data-mission="silent_mut"><span class="m-check" aria-hidden="true">○</span> <strong>2. Mutação Silenciosa:</strong> Altere 1 base do DNA preservando exatamente a mesma cadeia de aminoácidos (posição <em>wobble</em>).</li>
-              <li data-mission="nonsense_mut"><span class="m-check" aria-hidden="true">○</span> <strong>3. Stop Prematuro:</strong> Provoque uma mutação <code>Nonsense</code> encurtando a proteína (códon UAA/UAG/UGA).</li>
-              <li data-mission="crispr_edit"><span class="m-check" aria-hidden="true">○</span> <strong>4. Edição CRISPR:</strong> Abra o lab CRISPR-Cas9, escolha um sítio PAM e aplique a edição na Bancada.</li>
-              <li data-mission="hbs_rbc"><span class="m-check" aria-hidden="true">○</span> <strong>5. Salve a Hemácia (4ª Ordem):</strong> Após restaurar <code>HbA</code> na Missão 1, abra <em>Estrutura (1ª–4ª)</em> na <strong>4ª Ordem</strong> para confirmar a hemácia saudável!</li>
+              <li data-mission="hbs_cure"><span class="m-check" aria-hidden="true">○</span><span class="wb-mission-text"><strong>1. Terapia da HbS:</strong> Carregue Anemia Falciforme e clique na base mutada (pos. 20) do DNA até restaurar <code>GLU</code> (Wild-Type).</span><button type="button" class="beta-btn-mini wb-mission-go" data-mission-go="hbs_cure">Iniciar →</button></li>
+              <li data-mission="silent_mut"><span class="m-check" aria-hidden="true">○</span><span class="wb-mission-text"><strong>2. Mutação Silenciosa:</strong> Altere 1 base do DNA preservando exatamente a mesma cadeia de aminoácidos (posição <em>wobble</em>).</span><button type="button" class="beta-btn-mini wb-mission-go" data-mission-go="silent_mut">Iniciar →</button></li>
+              <li data-mission="nonsense_mut"><span class="m-check" aria-hidden="true">○</span><span class="wb-mission-text"><strong>3. Stop Prematuro:</strong> Provoque uma mutação <code>Nonsense</code> encurtando a proteína (códon UAA/UAG/UGA).</span><button type="button" class="beta-btn-mini wb-mission-go" data-mission-go="nonsense_mut">Iniciar →</button></li>
+              <li data-mission="crispr_edit"><span class="m-check" aria-hidden="true">○</span><span class="wb-mission-text"><strong>4. Edição CRISPR:</strong> Abra o lab CRISPR-Cas9, escolha um sítio PAM e aplique a edição na Bancada.</span><button type="button" class="beta-btn-mini wb-mission-go" data-mission-go="crispr_edit">Iniciar →</button></li>
+              <li data-mission="hbs_rbc"><span class="m-check" aria-hidden="true">○</span><span class="wb-mission-text"><strong>5. Salve a Hemácia (4ª Ordem):</strong> Após restaurar <code>HbA</code> na Missão 1, abra <em>Estrutura (1ª–4ª)</em> na <strong>4ª Ordem</strong> para confirmar a hemácia saudável!</span><button type="button" class="beta-btn-mini wb-mission-go" data-mission-go="hbs_rbc">Iniciar →</button></li>
             </ul>
           </details>
 
@@ -2483,7 +2483,10 @@
           </div>
           <div id="progress-kpi-grid" class="progress-kpi-grid u-mb-10"></div>
           <div class="strand-panel-title u-mb-6">DESEMPENHO POR EIXO TEMÁTICO</div>
-          <div id="progress-axis-bars" class="hw-bar-chart u-mb-10"></div>
+          <div class="progress-axis-layout u-mb-10">
+            <div id="progress-radar-host" class="progress-radar-host" aria-label="Radar de desempenho por eixo temático"></div>
+            <div id="progress-axis-bars" class="hw-bar-chart"></div>
+          </div>
           <div id="progress-footer-meta" class="mendel-summary mono"></div>
         </div>
       </div>
@@ -2539,10 +2542,10 @@
               <input type="checkbox" id="docente-qr-toggle" checked>
               <span>QR Code</span>
             </label>
-            <button type="button" class="beta-btn-primary" id="docente-generate-btn">
+            <button type="button" class="beta-btn-secondary" id="docente-generate-btn">
               <i class="fas fa-magic" aria-hidden="true"></i> Sortear Lista
             </button>
-            <button type="button" class="beta-btn-secondary" id="docente-print-btn">
+            <button type="button" class="beta-btn-primary" id="docente-print-btn">
               <i class="fas fa-print" aria-hidden="true"></i> Imprimir A4
             </button>
             <button type="button" class="beta-btn-secondary" id="docente-export-md">
