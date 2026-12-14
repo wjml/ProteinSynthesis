@@ -159,8 +159,38 @@
 
 .wb-ins-expand-row {
   display: none;
-  justify-content: flex-end;
-  margin-bottom: -6px;
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--z-sticky);
+  margin: 0;
+}
+
+.wb-inspector-edge-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 52px;
+  padding: 0;
+  border-radius: 10px 0 0 10px;
+  border: 1px solid var(--border);
+  border-right: none;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: width 0.16s ease, color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.wb-inspector-edge-tab:hover,
+.wb-inspector-edge-tab:focus-visible {
+  width: 34px;
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  outline: none;
 }
 
 .workbench-grid.is-inspector-collapsed {
