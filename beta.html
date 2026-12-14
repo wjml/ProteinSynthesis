@@ -2618,6 +2618,12 @@
         <div class="card-kicker" id="ribo-kicker">Subunidades 60S + 40S · Ribozima 28S rRNA · eEF1A/eEF2 · eRF1</div>
         <h3 class="u-m-0" id="ribo-title"><i class="fas fa-atom"></i> Tradução (Ribossomo)</h3>
       </div>
+      <nav class="studio-pipeline-nav" aria-label="Alternar entre os 4 Estúdios">
+        <button type="button" class="beta-btn-mini" data-studio-switch="replication">1 Replicação</button>
+        <button type="button" class="beta-btn-mini" data-studio-switch="transcription">2 Transcrição</button>
+        <button type="button" class="beta-btn-mini active" data-studio-switch="ribosome" aria-current="page">3 Tradução</button>
+        <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
+      </nav>
       <div class="repl-head-tools">
         <div class="repl-mode-switch" role="group" aria-label="Tipo de ribossomo" data-visible-layers="intermediate advanced">
           <button type="button" class="beta-btn-mini active" id="ribo-org-euk" data-org="euk" aria-pressed="true">Eucarioto (80S)</button>
@@ -2640,94 +2646,98 @@
     </div>
 
     <div id="ribo-stage" class="ribo-stage">
-      <div class="dlg-body">
-      <div class="repl-hud mono" id="ribo-hud">
-        <span class="orf-frame-badge" id="ribo-hud-step">Códon: 0 / 0</span>
-        <span class="orf-frame-badge" id="ribo-hud-wobble" data-visible-layers="intermediate advanced">Wobble: —</span>
-        <span class="orf-frame-badge" id="ribo-hud-factor" data-visible-layers="intermediate advanced">Fator: Met-tRNAi</span>
-        <label class="wt-compare-toggle u-fs-74 u-ml-auto">
-          <input type="checkbox" id="ribo-game-toggle">
-          <span>Desafio tRNA</span>
-        </label>
-        <label class="wt-compare-toggle u-fs-74" data-visible-layers="intermediate advanced">
-          <input type="checkbox" id="ribo-polysome-toggle">
-          <span>Modo Polissomo</span>
-        </label>
-      </div>
+      <div class="dlg-body is-split-stage">
+      <div class="studio-stage-main">
+        <div class="ribo-shell">
+          <div class="ribo-sites-row mono">
+            <span class="ribo-site" id="ribo-site-e">E · Vazio</span>
+            <span class="ribo-site is-p" id="ribo-site-p">P · Vazio</span>
+            <span class="ribo-site is-a" id="ribo-site-a">A · Vazio</span>
+          </div>
 
-      <div class="ribo-shell">
-        <div class="ribo-sites-row mono">
-          <span class="ribo-site" id="ribo-site-e">E · Vazio</span>
-          <span class="ribo-site is-p" id="ribo-site-p">P · Vazio</span>
-          <span class="ribo-site is-a" id="ribo-site-a">A · Vazio</span>
-        </div>
-
-        <div class="ribo-svg-wrap" id="ribo-svg-wrap" role="region" aria-label="Cena interativa do ribossomo">
-          <div class="repl-mol-popover" id="ribo-mol-popover" hidden role="dialog" aria-label="Detalhes do ribossomo">
-            <div class="repl-mol-pop-head">
-              <strong id="ribo-pop-title"></strong>
-              <span class="mono repl-pop-dir" id="ribo-pop-dir"></span>
-              <button type="button" class="beta-btn-mini" id="ribo-pop-close" aria-label="Fechar detalhe">✕</button>
+          <div class="ribo-svg-wrap" id="ribo-svg-wrap" role="region" aria-label="Cena interativa do ribossomo">
+            <div class="repl-mol-popover" id="ribo-mol-popover" hidden role="dialog" aria-label="Detalhes do ribossomo">
+              <div class="repl-mol-pop-head">
+                <strong id="ribo-pop-title"></strong>
+                <span class="mono repl-pop-dir" id="ribo-pop-dir"></span>
+                <button type="button" class="beta-btn-mini" id="ribo-pop-close" aria-label="Fechar detalhe">✕</button>
+              </div>
+              <p id="ribo-pop-body"></p>
             </div>
-            <p id="ribo-pop-body"></p>
+            <svg id="ribo-scene-svg" class="ribo-scene-svg" viewBox="4 6 748 302" preserveAspectRatio="xMidYMid meet"></svg>
           </div>
-          <svg id="ribo-scene-svg" class="ribo-scene-svg" viewBox="0 0 760 306" preserveAspectRatio="xMidYMid meet"></svg>
-        </div>
 
-        <div id="ribo-game-bar" class="ribo-game-bar" hidden>
-          <div class="ribo-game-head mono">
-            <strong id="ribo-game-prompt">Escolha o tRNA cognato para o Sítio A:</strong>
-            <span class="orf-frame-badge" id="ribo-game-score">Acertos: 0 / 0 · Combo ×0</span>
+          <div id="ribo-game-bar" class="ribo-game-bar" hidden>
+            <div class="ribo-game-head mono">
+              <strong id="ribo-game-prompt">Escolha o tRNA cognato para o Sítio A:</strong>
+              <span class="orf-frame-badge" id="ribo-game-score">Acertos: 0 / 0 · Combo ×0</span>
+            </div>
+            <div class="ribo-game-opts" id="ribo-game-opts"></div>
+            <p class="ribo-game-fb mono" id="ribo-game-fb" hidden role="status" aria-live="polite"></p>
           </div>
-          <div class="ribo-game-opts" id="ribo-game-opts"></div>
-          <p class="ribo-game-fb mono" id="ribo-game-fb" hidden role="status" aria-live="polite"></p>
-        </div>
 
-        <div class="ribo-mrna-bar">
-          <span class="end-badge end-5 mono">5'</span>
-          <div class="ribo-codons" id="ribo-codons"></div>
-          <span class="end-badge end-3 mono">3'</span>
+          <div class="ribo-mrna-bar">
+            <span class="end-badge end-5 mono">5'</span>
+            <div class="ribo-codons" id="ribo-codons"></div>
+            <span class="end-badge end-3 mono">3'</span>
+          </div>
         </div>
       </div>
 
-      <div class="ribo-chain-wrap">
-        <div class="wb-section-head u-mb-4">
-          <span class="strand-panel-title">Cadeia Polipeptídica Nascente (N → C) <span id="ribo-chain-inline" class="mono muted-text u-fs-74"></span></span>
-          <div class="inline-toggle-group">
+      <aside class="studio-side-panel">
+        <p class="ribo-status" id="ribo-status" role="status" aria-live="polite"></p>
+        <div class="repl-hud mono" id="ribo-hud">
+          <span class="orf-frame-badge" id="ribo-hud-step">Códon: 0 / 0</span>
+          <span class="orf-frame-badge" id="ribo-hud-wobble" data-visible-layers="intermediate advanced">Wobble: —</span>
+          <span class="orf-frame-badge" id="ribo-hud-factor" data-visible-layers="intermediate advanced">Fator: Met-tRNAi</span>
+          <label class="wt-compare-toggle u-fs-74">
+            <input type="checkbox" id="ribo-game-toggle">
+            <span>Desafio tRNA</span>
+          </label>
+          <label class="wt-compare-toggle u-fs-74" data-visible-layers="intermediate advanced">
+            <input type="checkbox" id="ribo-polysome-toggle">
+            <span>Modo Polissomo</span>
+          </label>
+        </div>
+
+        <div class="ribo-chain-wrap">
+          <div class="wb-section-head u-mb-4">
+            <span class="strand-panel-title">Cadeia Nascente (N → C) <span id="ribo-chain-inline" class="mono muted-text u-fs-74"></span></span>
+          </div>
+          <div class="ribo-chain" id="ribo-chain"></div>
+          <div class="inline-toggle-group u-mt-8">
             <button type="button" class="beta-btn-mini" id="ribo-codon-ref-btn" aria-expanded="false" title="Abrir tabela rápida dos 64 códons do código genético">
               Tabela de Códons
             </button>
             <button type="button" class="beta-btn-mini" id="ribo-open-struct-btn" title="Ver níveis estruturais 1ª, 2ª, 3ª e 4ª desta proteína">
-              <i class="fas fa-cubes" aria-hidden="true"></i> Dobrar Proteína (1ª–4ª) →
+              <i class="fas fa-cubes" aria-hidden="true"></i> Dobrar Proteína →
             </button>
           </div>
         </div>
-        <div class="ribo-chain" id="ribo-chain"></div>
-      </div>
-      <div id="ribo-codon-ref-panel" class="ribo-codon-ref" hidden role="region" aria-label="Tabela rápida do código genético"></div>
+        <div id="ribo-codon-ref-panel" class="ribo-codon-ref" hidden role="region" aria-label="Tabela rápida do código genético"></div>
 
-      <div id="ribo-cp-card" class="repl-checkpoint-card" hidden>
-        <div class="repl-cp-head">
-          <strong class="repl-cp-title" id="ribo-cp-title">Checkpoint Formativo · Tradução</strong>
-          <button type="button" class="beta-btn-mini" id="ribo-cp-close" aria-label="Fechar checkpoint">✕</button>
+        <div id="ribo-cp-card" class="repl-checkpoint-card" hidden>
+          <div class="repl-cp-head">
+            <strong class="repl-cp-title" id="ribo-cp-title">Checkpoint Formativo · Tradução</strong>
+            <button type="button" class="beta-btn-mini" id="ribo-cp-close" aria-label="Fechar checkpoint">✕</button>
+          </div>
+          <p id="ribo-cp-q" class="repl-cp-q"></p>
+          <div id="ribo-cp-opts" class="repl-cp-opts"></div>
+          <p id="ribo-cp-fb" class="repl-cp-fb" hidden></p>
         </div>
-        <p id="ribo-cp-q" class="repl-cp-q"></p>
-        <div id="ribo-cp-opts" class="repl-cp-opts"></div>
-        <p id="ribo-cp-fb" class="repl-cp-fb" hidden></p>
-      </div>
+
+        <details class="studio-refs-box lab-formulas-box" data-visible-layers="intermediate advanced">
+          <summary>Referências Primárias (Tradução &amp; Ribossomo)</summary>
+          <ul>
+            <li>Nirenberg, M. W. &amp; Matthaei, J. H. (1961). <em>PNAS</em> 47(10): 1588–1602 — Decifração do primeiro códon (UUU → Phe).</li>
+            <li>Crick, F. H. C. (1966). <em>J. Mol. Biol.</em> 19(2): 548–555 — Hipótese Wobble (pareamento flexível na 3ª base).</li>
+            <li>Ban, N. et al. (2000). <em>Science</em> 289: 905–920 — Estrutura atômica 50S confirmando o ribossomo como ribozima (23S/28S rRNA PTC).</li>
+          </ul>
+        </details>
+      </aside>
       </div>
 
       <div class="dlg-footer">
-      <p class="ribo-status mono" id="ribo-status" role="status" aria-live="polite"></p>
-      <details class="studio-refs-box" data-visible-layers="intermediate advanced">
-        <summary>Referências Primárias (Tradução &amp; Ribossomo)</summary>
-        <ul>
-          <li>Nirenberg, M. W. &amp; Matthaei, J. H. (1961). <em>PNAS</em> 47(10): 1588–1602 — Decifração do primeiro códon (UUU → Phe).</li>
-          <li>Crick, F. H. C. (1966). <em>J. Mol. Biol.</em> 19(2): 548–555 — Hipótese Wobble (pareamento flexível na 3ª base).</li>
-          <li>Ban, N. et al. (2000). <em>Science</em> 289: 905–920 — Estrutura atômica 50S confirmando o ribossomo como ribozima (23S/28S rRNA PTC).</li>
-        </ul>
-      </details>
-
       <div class="repl-scrubber-wrap mono" id="ribo-scrubber-wrap">
         <span id="ribo-scrubber-label">Passo 0 / 0</span>
         <input type="range" id="ribo-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da tradução">
@@ -2768,6 +2778,12 @@
         <div class="card-kicker" id="tx-kicker">TATA Box · RNA Pol II · Bolha (~12 pb) · Cap 5' (m⁷G) · Spliceossomo (GU–A–AG) · Poli-A</div>
         <h3 class="u-m-0" id="tx-title"><i class="fas fa-cut"></i> Estúdio de Transcrição &amp; Splicing</h3>
       </div>
+      <nav class="studio-pipeline-nav" aria-label="Alternar entre os 4 Estúdios">
+        <button type="button" class="beta-btn-mini" data-studio-switch="replication">1 Replicação</button>
+        <button type="button" class="beta-btn-mini active" data-studio-switch="transcription" aria-current="page">2 Transcrição</button>
+        <button type="button" class="beta-btn-mini" data-studio-switch="ribosome">3 Tradução</button>
+        <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
+      </nav>
       <div class="repl-head-tools">
         <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da transcrição" data-visible-layers="intermediate advanced">
           <button type="button" class="beta-btn-mini active" id="tx-org-euk" data-org="euk" aria-pressed="true">Eucarioto (RNA Pol II)</button>
@@ -2786,39 +2802,45 @@
     </div>
 
     <div id="tx-stage" class="ribo-stage">
-      <div class="dlg-body">
-      <div class="repl-hud mono" id="tx-hud">
-        <span class="orf-frame-badge" id="tx-hud-phase">Etapa: Promotor</span>
-        <span class="orf-frame-badge" id="tx-hud-rna-len">RNA: 0 nt</span>
-        <span class="orf-frame-badge" id="tx-hud-isoform" data-visible-layers="intermediate advanced">Isoforma: Canônica (Éxons 1–2–3)</span>
-        <label class="wt-compare-toggle u-fs-74 u-ml-auto" id="tx-surgeon-wrap">
-          <input type="checkbox" id="tx-surgeon-toggle">
-          <span>Modo Cirurgião (Cortar Íntron)</span>
-        </label>
-        <label class="wt-compare-toggle u-fs-74" id="tx-alt-splice-wrap" data-visible-layers="intermediate advanced">
-          <input type="checkbox" id="tx-alt-splice-toggle">
-          <span>Splicing Alternativo (Pular Éxon 2)</span>
-        </label>
-      </div>
-
-      <div class="ribo-svg-wrap tx-svg-wrap" id="tx-svg-wrap" role="region" aria-label="Cena interativa de transcrição e splicing">
-        <div class="repl-mol-popover" id="tx-mol-popover" hidden role="dialog" aria-label="Detalhes da transcrição">
-          <div class="repl-mol-pop-head">
-            <strong id="tx-pop-title"></strong>
-            <span class="mono repl-pop-dir" id="tx-pop-dir"></span>
-            <button type="button" class="beta-btn-mini" id="tx-pop-close" aria-label="Fechar detalhe">✕</button>
+      <div class="dlg-body is-split-stage">
+      <div class="studio-stage-main">
+        <div class="ribo-svg-wrap tx-svg-wrap" id="tx-svg-wrap" role="region" aria-label="Cena interativa de transcrição e splicing">
+          <div class="repl-mol-popover" id="tx-mol-popover" hidden role="dialog" aria-label="Detalhes da transcrição">
+            <div class="repl-mol-pop-head">
+              <strong id="tx-pop-title"></strong>
+              <span class="mono repl-pop-dir" id="tx-pop-dir"></span>
+              <button type="button" class="beta-btn-mini" id="tx-pop-close" aria-label="Fechar detalhe">✕</button>
+            </div>
+            <p id="tx-pop-body"></p>
           </div>
-          <p id="tx-pop-body"></p>
+          <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="12 6 796 416" preserveAspectRatio="xMidYMid meet"></svg>
         </div>
-        <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="0 0 820 430" preserveAspectRatio="xMidYMid meet"></svg>
+        <div id="tx-surgeon-bar" class="ribo-game-bar" hidden></div>
       </div>
 
-      <div id="tx-surgeon-bar" class="ribo-game-bar" hidden></div>
+      <aside class="studio-side-panel">
+        <p class="ribo-status" id="tx-status" role="status" aria-live="polite"></p>
+        <div class="repl-hud mono" id="tx-hud">
+          <span class="orf-frame-badge" id="tx-hud-phase">Etapa: Promotor</span>
+          <span class="orf-frame-badge" id="tx-hud-rna-len">RNA: 0 nt</span>
+          <span class="orf-frame-badge" id="tx-hud-isoform" data-visible-layers="intermediate advanced">Isoforma: Canônica (Éxons 1–2–3)</span>
+          <label class="wt-compare-toggle u-fs-74" id="tx-surgeon-wrap">
+            <input type="checkbox" id="tx-surgeon-toggle">
+            <span>Modo Cirurgião (Cortar Íntron)</span>
+          </label>
+          <label class="wt-compare-toggle u-fs-74" id="tx-alt-splice-wrap" data-visible-layers="intermediate advanced">
+            <input type="checkbox" id="tx-alt-splice-toggle">
+            <span>Splicing Alternativo (Pular Éxon 2)</span>
+          </label>
+        </div>
 
-      <div class="tx-mature-box">
-        <div class="wb-section-head u-mb-4">
-          <span class="strand-panel-title">ARQUITETURA DO TRANSCRITO (PRÉ-RNAm → RNAm MADURO)</span>
-          <div class="inline-toggle-group">
+        <div class="tx-mature-box">
+          <div class="wb-section-head u-mb-4">
+            <span class="strand-panel-title">ARQUITETURA DO TRANSCRITO</span>
+          </div>
+          <div class="tx-mature-strip mono" id="tx-mature-strip"></div>
+          <p id="tx-isoform-preview" class="tx-isoform-preview mono" hidden></p>
+          <div class="inline-toggle-group u-mt-8">
             <button type="button" class="beta-btn-mini" id="tx-open-nmd-btn" data-visible-layers="intermediate advanced" title="Inspecionar regra EJC (−24 nt) e vigilância NMD">
               Simular NMD (EJC) →
             </button>
@@ -2827,32 +2849,29 @@
             </button>
           </div>
         </div>
-        <div class="tx-mature-strip mono" id="tx-mature-strip"></div>
-        <p id="tx-isoform-preview" class="tx-isoform-preview mono" hidden></p>
-      </div>
 
-      <div id="tx-cp-card" class="repl-checkpoint-card" hidden>
-        <div class="repl-cp-head">
-          <strong class="repl-cp-title">Checkpoint Formativo · Transcrição &amp; Splicing</strong>
-          <button type="button" class="beta-btn-mini" id="tx-cp-close" aria-label="Fechar checkpoint">✕</button>
+        <div id="tx-cp-card" class="repl-checkpoint-card" hidden>
+          <div class="repl-cp-head">
+            <strong class="repl-cp-title">Checkpoint Formativo · Transcrição &amp; Splicing</strong>
+            <button type="button" class="beta-btn-mini" id="tx-cp-close" aria-label="Fechar checkpoint">✕</button>
+          </div>
+          <p id="tx-cp-q" class="repl-cp-q"></p>
+          <div id="tx-cp-opts" class="repl-cp-opts"></div>
+          <p id="tx-cp-fb" class="repl-cp-fb" hidden></p>
         </div>
-        <p id="tx-cp-q" class="repl-cp-q"></p>
-        <div id="tx-cp-opts" class="repl-cp-opts"></div>
-        <p id="tx-cp-fb" class="repl-cp-fb" hidden></p>
-      </div>
+
+        <details class="studio-refs-box lab-formulas-box" data-visible-layers="intermediate advanced">
+          <summary>Referências Primárias (Transcrição &amp; Splicing)</summary>
+          <ul>
+            <li>Crick, F. (1970). <em>Nature</em> 227: 561–563 — Formulação formal do Dogma Central da Biologia Molecular.</li>
+            <li>Berget, S. M., Moore, C. &amp; Sharp, P. A. (1977). <em>PNAS</em> 74(8): 3171–3175 — Descoberta de íntrons e splicing em pré-RNAm.</li>
+            <li>Wilkinson, M. E., Charenton, C. &amp; Nagai, K. (2020). <em>Annu. Rev. Biochem.</em> 89: 359–388 — Mecânica estrutural do spliceossomo (lariat 2'–5').</li>
+          </ul>
+        </details>
+      </aside>
       </div>
 
       <div class="dlg-footer">
-      <p class="ribo-status mono" id="tx-status" role="status" aria-live="polite"></p>
-      <details class="studio-refs-box" data-visible-layers="intermediate advanced">
-        <summary>Referências Primárias (Transcrição &amp; Splicing)</summary>
-        <ul>
-          <li>Crick, F. (1970). <em>Nature</em> 227: 561–563 — Formulação formal do Dogma Central da Biologia Molecular.</li>
-          <li>Berget, S. M., Moore, C. &amp; Sharp, P. A. (1977). <em>PNAS</em> 74(8): 3171–3175 — Descoberta de íntrons e splicing em pré-RNAm.</li>
-          <li>Wilkinson, M. E., Charenton, C. &amp; Nagai, K. (2020). <em>Annu. Rev. Biochem.</em> 89: 359–388 — Mecânica estrutural do spliceossomo (lariat 2'–5').</li>
-        </ul>
-      </details>
-
       <div class="repl-scrubber-wrap mono" id="tx-scrubber-wrap">
         <span id="tx-scrubber-label">Etapa 0 / 0</span>
         <input type="range" id="tx-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da transcrição e splicing">
@@ -2893,6 +2912,12 @@
         <div class="card-kicker" id="repl-kicker">DNA Girase (Topo II) · DnaB Helicase · SSB · DnaG Primase · Pol III &amp; I · DNA Ligase</div>
         <h3 class="u-m-0" id="repl-title"><i class="fas fa-clone"></i> Replicação Semiconservativa</h3>
       </div>
+      <nav class="studio-pipeline-nav" aria-label="Alternar entre os 4 Estúdios">
+        <button type="button" class="beta-btn-mini active" data-studio-switch="replication" aria-current="page">1 Replicação</button>
+        <button type="button" class="beta-btn-mini" data-studio-switch="transcription">2 Transcrição</button>
+        <button type="button" class="beta-btn-mini" data-studio-switch="ribosome">3 Tradução</button>
+        <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
+      </nav>
       <div class="repl-head-tools">
         <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da replicação" data-visible-layers="intermediate advanced">
           <button type="button" class="beta-btn-mini active" id="repl-org-prok" data-org="prok" aria-pressed="true">Procarioto (E. coli)</button>
@@ -2916,92 +2941,96 @@
     </div>
 
     <div id="repl-stage" class="repl-stage">
-      <div class="dlg-body">
-      <details class="repl-legend-details" id="repl-legend-details">
-        <summary class="beta-btn-mini mono repl-legend-summary">Legenda visual (enzimas e fitas)</summary>
-        <div class="repl-legend mono" aria-label="Legenda visual das enzimas e fitas">
-          <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (DNA)</button>
-          <button type="button" class="repl-leg-pill is-helicase" data-focus="hel"><svg class="leg-ico" viewBox="0 0 22 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 19,7 14,13 6,13" fill="var(--enz-hel-soft)" stroke="var(--enz-hel)" stroke-width="1.6"/></svg> <span id="repl-leg-hel">DnaB + DnaG Primase</span></button>
-          <button type="button" class="repl-leg-pill is-topo" data-focus="topo" data-visible-layers="intermediate advanced"><svg class="leg-ico" viewBox="0 0 20 14" aria-hidden="true"><ellipse cx="10" cy="7" rx="5" ry="6" fill="var(--enz-topo-soft)" stroke="var(--enz-topo)" stroke-width="2"/></svg> <span id="repl-leg-topo">DNA Girase (Alívio −)</span></button>
-          <button type="button" class="repl-leg-pill is-supercoil" data-focus="coil" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> Torção (+)</button>
-          <button type="button" class="repl-leg-pill is-ssb" data-focus="ssb" data-visible-layers="intermediate advanced"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> <span id="repl-leg-ssb">SSB (molde ssDNA)</span></button>
-          <button type="button" class="repl-leg-pill is-primer" data-focus="primer" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> Primer 5' RNA</button>
-          <button type="button" class="repl-leg-pill is-lead" data-focus="lead"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lead">Fita Líder (Pol III ▶)</span></button>
-          <button type="button" class="repl-leg-pill is-lag" data-focus="lag"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lag">Okazaki (◀ Pol III)</span></button>
-          <button type="button" class="repl-leg-pill is-lig" data-focus="lig" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lig">Pol I + Ligase (L)</span></button>
-          <button type="button" class="repl-leg-pill is-dntp" data-focus="lead" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> dNTP → PPi</button>
-          <span class="repl-leg-pill is-mut" id="repl-leg-mut-pill" hidden>★ Variante (WT ≠ Mut)</span>
-        </div>
-      </details>
+      <div class="dlg-body is-split-stage">
+      <div class="studio-stage-main">
+        <p id="repl-fork-dir-note" class="repl-fork-dir-note mono" hidden>
+          ⇄ Espelho da Forquilha Esquerda: na bolha bidirecional, a <strong>fita superior (5'→3')</strong> passa a atuar como <strong>Fita Líder contínua</strong> para a esquerda, enquanto a <strong>fita inferior (3'→5')</strong> torna-se a <strong>Fita Tardia (Okazaki)</strong>. Clique novamente em "Ori" para voltar à Forquilha Direita.
+        </p>
 
-      <div class="repl-hud mono" id="repl-hud">
-        <span class="orf-frame-badge" id="repl-hud-pos">Forquilha: 0 / 0 pb</span>
-        <span class="orf-frame-badge" id="repl-hud-frag" data-visible-layers="intermediate advanced">Okazaki: 0/0 blocos</span>
-        <span class="orf-frame-badge" id="repl-hud-enzymes">Enzimas: Dupla-hélice intacta (Origem)</span>
-        <button type="button" class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" aria-pressed="false" data-visible-layers="intermediate advanced" title="Bolha bidirecional: clique para alternar visão entre Forquilha Direita e Forquilha Esquerda"></button>
-      </div>
-
-      <p id="repl-fork-dir-note" class="repl-fork-dir-note mono" hidden>
-        ⇄ Espelho da Forquilha Esquerda: na bolha bidirecional, a <strong>fita superior (5'→3')</strong> passa a atuar como <strong>Fita Líder contínua</strong> para a esquerda, enquanto a <strong>fita inferior (3'→5')</strong> torna-se a <strong>Fita Tardia (Okazaki)</strong>. Clique novamente em "Ori" para voltar à Forquilha Direita.
-      </p>
-
-      <div class="repl-labels-col">
-        <div class="repl-track-frame is-pre-fork is-pre-synth is-right-closed" id="repl-track-frame">
-          <div class="repl-mol-popover" id="repl-mol-popover" hidden role="dialog" aria-label="Detalhes moleculares">
-            <div class="repl-mol-pop-head">
-              <strong id="repl-pop-title"></strong>
-              <span class="mono repl-pop-dir" id="repl-pop-dir"></span>
-              <button type="button" class="beta-btn-mini" id="repl-pop-close" aria-label="Fechar detalhe">✕</button>
+        <div class="repl-labels-col">
+          <div class="repl-track-frame is-pre-fork is-pre-synth is-right-closed" id="repl-track-frame">
+            <div class="repl-mol-popover" id="repl-mol-popover" hidden role="dialog" aria-label="Detalhes moleculares">
+              <div class="repl-mol-pop-head">
+                <strong id="repl-pop-title"></strong>
+                <span class="mono repl-pop-dir" id="repl-pop-dir"></span>
+                <button type="button" class="beta-btn-mini" id="repl-pop-close" aria-label="Fechar detalhe">✕</button>
+              </div>
+              <p id="repl-pop-body"></p>
             </div>
-            <p id="repl-pop-body"></p>
-          </div>
-          <div class="repl-side-labels">
-            <span class="repl-lbl-tpl is-row-tpl-top">Molde Superior <small>Parental · Fosfodiéster</small></span>
-            <span class="repl-lbl-lag is-row-lag">Fita Tardia <small id="repl-sub-lag">Okazaki (4 nt) · DnaG · Pol I/III</small></span>
-            <span class="repl-lbl-fork is-row-fork">Forquilha Y <small id="repl-sub-fork">DnaB · Girase · SSB</small></span>
-            <span class="repl-lbl-lead is-row-lead">Fita Líder <small id="repl-sub-lead">Pol III Contínua</small></span>
-            <span class="repl-lbl-tpl is-row-tpl-bot">Molde Inferior <small>Parental · Fosfodiéster</small></span>
-          </div>
-          <div class="repl-side-ends-left mono" aria-label="Polaridade inicial das fitas">
-            <span class="repl-end-tpl is-row-tpl-top">5'→</span>
-            <span class="repl-end-lag is-row-lag">3'←</span>
-            <span class="repl-end-fork is-row-fork">Ori</span>
-            <span class="repl-end-lead is-row-lead">5'→</span>
-            <span class="repl-end-tpl is-row-tpl-bot">3'→</span>
-          </div>
-          <div class="repl-fork-scroll" id="repl-fork-scroll"></div>
-          <div class="repl-side-ends-right mono" aria-label="Polaridade final das fitas">
-            <span class="repl-end-tpl is-row-tpl-top">→3'</span>
-            <span class="repl-end-lag is-row-lag">←5'</span>
-            <span class="repl-end-fork is-row-fork">Y→</span>
-            <span class="repl-end-lead is-row-lead">→3'</span>
-            <span class="repl-end-tpl is-row-tpl-bot">→5'</span>
+            <div class="repl-side-labels">
+              <span class="repl-lbl-tpl is-row-tpl-top">Molde Superior <small>Parental · Fosfodiéster</small></span>
+              <span class="repl-lbl-lag is-row-lag">Fita Tardia <small id="repl-sub-lag">Okazaki (4 nt) · DnaG · Pol I/III</small></span>
+              <span class="repl-lbl-fork is-row-fork">Forquilha Y <small id="repl-sub-fork">DnaB · Girase · SSB</small></span>
+              <span class="repl-lbl-lead is-row-lead">Fita Líder <small id="repl-sub-lead">Pol III Contínua</small></span>
+              <span class="repl-lbl-tpl is-row-tpl-bot">Molde Inferior <small>Parental · Fosfodiéster</small></span>
+            </div>
+            <div class="repl-side-ends-left mono" aria-label="Polaridade inicial das fitas">
+              <span class="repl-end-tpl is-row-tpl-top">5'→</span>
+              <span class="repl-end-lag is-row-lag">3'←</span>
+              <span class="repl-end-fork is-row-fork">Ori</span>
+              <span class="repl-end-lead is-row-lead">5'→</span>
+              <span class="repl-end-tpl is-row-tpl-bot">3'→</span>
+            </div>
+            <div class="repl-fork-scroll" id="repl-fork-scroll"></div>
+            <div class="repl-side-ends-right mono" aria-label="Polaridade final das fitas">
+              <span class="repl-end-tpl is-row-tpl-top">→3'</span>
+              <span class="repl-end-lag is-row-lag">←5'</span>
+              <span class="repl-end-fork is-row-fork">Y→</span>
+              <span class="repl-end-lead is-row-lead">→3'</span>
+              <span class="repl-end-tpl is-row-tpl-bot">→5'</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <p class="ribo-status mono" id="repl-status" role="status" aria-live="polite"></p>
-      <details class="studio-refs-box" data-visible-layers="intermediate advanced">
-        <summary>Referências Primárias (Replicação Semiconservativa)</summary>
-        <ul>
-          <li>Meselson, M. &amp; Stahl, F. W. (1958). <em>PNAS</em> 44(7): 671–682 — Demonstração experimental da replicação semiconservativa do DNA.</li>
-          <li>Okazaki, R. et al. (1968). <em>PNAS</em> 59(2): 598–605 — Síntese descontínua da fita tardia em fragmentos de Okazaki.</li>
-          <li>Bell, S. P. &amp; Labib, K. (2016). <em>Genetics</em> 203(3): 1027–1067 — Replissomo eucariótico (CMG, Pol α/δ/ε, PCNA, FEN1).</li>
-        </ul>
-      </details>
+      <aside class="studio-side-panel">
+        <p class="ribo-status" id="repl-status" role="status" aria-live="polite"></p>
+        <div class="repl-hud mono" id="repl-hud">
+          <span class="orf-frame-badge" id="repl-hud-pos">Forquilha: 0 / 0 pb</span>
+          <span class="orf-frame-badge" id="repl-hud-frag" data-visible-layers="intermediate advanced">Okazaki: 0/0 blocos</span>
+          <span class="orf-frame-badge" id="repl-hud-enzymes">Enzimas: Dupla-hélice intacta (Origem)</span>
+          <button type="button" class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" aria-pressed="false" data-visible-layers="intermediate advanced" title="Bolha bidirecional: clique para alternar visão entre Forquilha Direita e Forquilha Esquerda"></button>
+        </div>
 
-      <div id="repl-checkpoint-card" class="repl-checkpoint-card" hidden>
-        <div class="repl-cp-head">
-          <strong class="repl-cp-title"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint na Forquilha</strong>
-          <span class="orf-frame-badge mono" id="repl-cp-score">Acertos: 0 / 0</span>
+        <details class="repl-legend-details" id="repl-legend-details">
+          <summary class="beta-btn-mini mono repl-legend-summary">Legenda visual (enzimas e fitas)</summary>
+          <div class="repl-legend mono" aria-label="Legenda visual das enzimas e fitas">
+            <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><i class="repl-swatch" aria-hidden="true"></i> Moldes Parentais (DNA)</button>
+            <button type="button" class="repl-leg-pill is-helicase" data-focus="hel"><svg class="leg-ico" viewBox="0 0 22 14" aria-hidden="true"><polygon points="1,7 6,1 14,1 19,7 14,13 6,13" fill="var(--enz-hel-soft)" stroke="var(--enz-hel)" stroke-width="1.6"/></svg> <span id="repl-leg-hel">DnaB + DnaG Primase</span></button>
+            <button type="button" class="repl-leg-pill is-topo" data-focus="topo" data-visible-layers="intermediate advanced"><svg class="leg-ico" viewBox="0 0 20 14" aria-hidden="true"><ellipse cx="10" cy="7" rx="5" ry="6" fill="var(--enz-topo-soft)" stroke="var(--enz-topo)" stroke-width="2"/></svg> <span id="repl-leg-topo">DNA Girase (Alívio −)</span></button>
+            <button type="button" class="repl-leg-pill is-supercoil" data-focus="coil" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> Torção (+)</button>
+            <button type="button" class="repl-leg-pill is-ssb" data-focus="ssb" data-visible-layers="intermediate advanced"><i class="repl-swatch is-ssb-sw" aria-hidden="true"></i> <span id="repl-leg-ssb">SSB (molde ssDNA)</span></button>
+            <button type="button" class="repl-leg-pill is-primer" data-focus="primer" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> Primer 5' RNA</button>
+            <button type="button" class="repl-leg-pill is-lead" data-focus="lead"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lead">Fita Líder (Pol III ▶)</span></button>
+            <button type="button" class="repl-leg-pill is-lag" data-focus="lag"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lag">Okazaki (◀ Pol III)</span></button>
+            <button type="button" class="repl-leg-pill is-lig" data-focus="lig" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> <span id="repl-leg-lig">Pol I + Ligase (L)</span></button>
+            <button type="button" class="repl-leg-pill is-dntp" data-focus="lead" data-visible-layers="intermediate advanced"><i class="repl-swatch" aria-hidden="true"></i> dNTP → PPi</button>
+            <span class="repl-leg-pill is-mut" id="repl-leg-mut-pill" hidden>★ Variante (WT ≠ Mut)</span>
+          </div>
+        </details>
+
+        <div id="repl-checkpoint-card" class="repl-checkpoint-card" hidden>
+          <div class="repl-cp-head">
+            <strong class="repl-cp-title"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint na Forquilha</strong>
+            <span class="orf-frame-badge mono" id="repl-cp-score">Acertos: 0 / 0</span>
+          </div>
+          <p class="repl-cp-q" id="repl-cp-q"></p>
+          <div class="repl-cp-opts" id="repl-cp-opts"></div>
+          <div class="repl-cp-foot">
+            <span class="repl-cp-fb" id="repl-cp-fb" role="status" aria-live="polite"></span>
+            <button type="button" class="beta-btn-mini" id="repl-cp-next">Fechar Checkpoint</button>
+          </div>
         </div>
-        <p class="repl-cp-q" id="repl-cp-q"></p>
-        <div class="repl-cp-opts" id="repl-cp-opts"></div>
-        <div class="repl-cp-foot">
-          <span class="repl-cp-fb" id="repl-cp-fb" role="status" aria-live="polite"></span>
-          <button type="button" class="beta-btn-mini" id="repl-cp-next">Fechar Checkpoint</button>
-        </div>
-      </div>
+
+        <details class="studio-refs-box lab-formulas-box" data-visible-layers="intermediate advanced">
+          <summary>Referências Primárias (Replicação Semiconservativa)</summary>
+          <ul>
+            <li>Meselson, M. &amp; Stahl, F. W. (1958). <em>PNAS</em> 44(7): 671–682 — Demonstração experimental da replicação semiconservativa do DNA.</li>
+            <li>Okazaki, R. et al. (1968). <em>PNAS</em> 59(2): 598–605 — Síntese descontínua da fita tardia em fragmentos de Okazaki.</li>
+            <li>Bell, S. P. &amp; Labib, K. (2016). <em>Genetics</em> 203(3): 1027–1067 — Replissomo eucariótico (CMG, Pol α/δ/ε, PCNA, FEN1).</li>
+          </ul>
+        </details>
+      </aside>
       </div>
 
       <div class="dlg-footer">
@@ -3061,6 +3090,12 @@
           <div class="card-kicker is-preserve-case" id="prot-struct-kicker">Organização Hierárquica · Ligação Peptídica → α/β (Chou-Fasman) → Enovelamento 3D → Complexos Oligoméricos</div>
           <h3 class="u-m-0" id="prot-struct-title"><i class="fas fa-cubes" aria-hidden="true"></i> Estrutura Polipeptídica (1ª a 4ª Ordem)</h3>
         </div>
+        <nav class="studio-pipeline-nav" aria-label="Alternar entre os 4 Estúdios">
+          <button type="button" class="beta-btn-mini" data-studio-switch="replication">1 Replicação</button>
+          <button type="button" class="beta-btn-mini" data-studio-switch="transcription">2 Transcrição</button>
+          <button type="button" class="beta-btn-mini" data-studio-switch="ribosome">3 Tradução</button>
+          <button type="button" class="beta-btn-mini active" data-studio-switch="structure" aria-current="page">4 Estrutura</button>
+        </nav>
         <div class="repl-head-tools">
           <select id="prot-preset-select" class="beta-btn-mini" aria-label="Modelo polipeptídico">
             <option value="workbench" selected>Proteína da Bancada</option>
@@ -3080,86 +3115,89 @@
         <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-prot-level="4">4ª Quaternária (Subunidades)</button>
       </div>
 
-      <div class="dlg-body">
-
-      <div class="prot-struct-hud mono" id="prot-struct-hud">
-        <span class="orf-frame-badge" id="prot-hud-model">Peptídeo Ativo</span>
-        <span class="orf-frame-badge" id="prot-hud-bonds">Ligações Peptídicas (1ª): 100% Intactas</span>
-        <span class="orf-frame-badge" id="prot-hud-fold">Enovelamento Nativo: 100%</span>
+      <div class="dlg-body is-split-stage">
+      <div class="studio-stage-main">
+        <div class="prot-stage-wrap atlas-svg-stage">
+          <svg id="prot-struct-svg" class="prot-struct-svg" viewBox="0 0 860 340" role="region" aria-label="Visualização interativa dos quatro níveis estruturais polipeptídicos"></svg>
+        </div>
       </div>
 
-      <div class="prot-stage-wrap atlas-svg-stage">
-        <svg id="prot-struct-svg" class="prot-struct-svg" viewBox="0 0 860 340" role="region" aria-label="Visualização interativa dos quatro níveis estruturais polipeptídicos"></svg>
-      </div>
+      <aside class="studio-side-panel">
+        <p class="repl-status" id="prot-status" role="status" aria-live="polite"></p>
+        <div class="prot-struct-hud mono" id="prot-struct-hud">
+          <span class="orf-frame-badge" id="prot-hud-model">Peptídeo Ativo</span>
+          <span class="orf-frame-badge" id="prot-hud-bonds">Ligações Peptídicas (1ª): 100% Intactas</span>
+          <span class="orf-frame-badge" id="prot-hud-fold">Enovelamento Nativo: 100%</span>
+        </div>
 
-      <!-- Sandbox de Desnaturação (Anfinsen) & Interações 3D -->
-      <div class="prot-denat-box" id="prot-denat-box" hidden>
-        <div class="wb-section-head u-mb-6">
-          <span class="strand-panel-title">Simulador de Desnaturação (Calor &amp; pH — Princípio de Anfinsen)</span>
-          <button type="button" class="beta-btn-mini" id="prot-renature-btn"><i class="fas fa-undo" aria-hidden="true"></i> Renaturar (Condição Nativa)</button>
-        </div>
-        <div class="popgen-controls">
-          <label>Temperatura: <input type="range" id="prot-temp-slider" min="20" max="95" step="5" value="37"> <strong class="mono" id="prot-temp-val">37 °C</strong></label>
-          <label>pH: <input type="range" id="prot-ph-slider" min="1.5" max="12.5" step="0.5" value="7.4"> <strong class="mono" id="prot-ph-val">7.4</strong></label>
-          <label class="wt-compare-toggle" data-visible-layers="intermediate advanced"><input type="checkbox" id="prot-dtt-toggle"> <span>β-ME / DTT (cliva Cys–S–S–Cys)</span></label>
-          <label class="wt-compare-toggle" data-visible-layers="intermediate advanced"><input type="checkbox" id="prot-urea-toggle"> <span>Ureia 8 M (caotrópico)</span></label>
-        </div>
-        <div class="prot-slider-marks mono">
-          <span>Ref. Temp: 37 °C Corpo · 41 °C Febre · 70 °C Ovo cozinhando</span>
-          <span>Ref. pH: 2 Estômago · 7,4 Sangue · 11 Sabão</span>
-        </div>
-        <div class="prot-poe-card" id="prot-poe-card">
-          <span class="prot-poe-q"><strong>Preveja antes de aquecer a 85 °C:</strong> o que ocorre com a sequência de aminoácidos (1ª ordem)?</span>
-          <div class="inline-toggle-group" role="group" aria-label="Predição sobre desnaturação térmica">
-            <button type="button" class="beta-btn-mini" data-prot-poe="break">Quebra os aminoácidos</button>
-            <button type="button" class="beta-btn-mini" data-prot-poe="intact">Desmancha a forma 3D, mas a 1ª continua 100% intacta</button>
+        <!-- Sandbox de Desnaturação (Anfinsen) & Interações 3D -->
+        <div class="prot-denat-box" id="prot-denat-box" hidden>
+          <div class="wb-section-head u-mb-6">
+            <span class="strand-panel-title">Desnaturação (Anfinsen)</span>
+            <button type="button" class="beta-btn-mini" id="prot-renature-btn"><i class="fas fa-undo" aria-hidden="true"></i> Renaturar</button>
           </div>
-          <p class="repl-cp-fb" id="prot-poe-fb" hidden></p>
+          <div class="popgen-controls prot-denat-sliders">
+            <label class="prot-slider-row">Temperatura: <input type="range" id="prot-temp-slider" min="20" max="95" step="5" value="37"> <strong class="mono" id="prot-temp-val">37 °C</strong></label>
+            <label class="prot-slider-row">pH: <input type="range" id="prot-ph-slider" min="1.5" max="12.5" step="0.5" value="7.4"> <strong class="mono" id="prot-ph-val">7.4</strong></label>
+            <label class="wt-compare-toggle" data-visible-layers="intermediate advanced"><input type="checkbox" id="prot-dtt-toggle"> <span>β-ME / DTT (cliva Cys–S–S–Cys)</span></label>
+            <label class="wt-compare-toggle" data-visible-layers="intermediate advanced"><input type="checkbox" id="prot-urea-toggle"> <span>Ureia 8 M (caotrópico)</span></label>
+          </div>
+          <div class="prot-slider-marks mono">
+            <span>37 °C Corpo · 70 °C Ovo</span>
+            <span>pH 2 Estôm. · 7,4 Sangue</span>
+          </div>
+          <div class="prot-poe-card" id="prot-poe-card">
+            <span class="prot-poe-q"><strong>Preveja antes de aquecer a 85 °C:</strong> o que ocorre com a sequência de aminoácidos (1ª ordem)?</span>
+            <div class="inline-toggle-group" role="group" aria-label="Predição sobre desnaturação térmica">
+              <button type="button" class="beta-btn-mini" data-prot-poe="break">Quebra os aminoácidos</button>
+              <button type="button" class="beta-btn-mini" data-prot-poe="intact">Desmancha a forma 3D, mas a 1ª continua 100% intacta</button>
+            </div>
+            <p class="repl-cp-fb" id="prot-poe-fb" hidden></p>
+          </div>
         </div>
-      </div>
 
-      <div class="prot-denat-box" id="prot-hb-box" hidden>
-        <div class="wb-section-head u-mb-0">
-          <span class="strand-panel-title is-preserve-case">Patologia Quaternária (Globina-β · Posição 6)</span>
+        <div class="prot-denat-box" id="prot-hb-box" hidden>
+          <div class="wb-section-head u-mb-6">
+            <span class="strand-panel-title is-preserve-case">Patologia Quaternária (Globina-β)</span>
+          </div>
           <div class="inline-toggle-group" role="group" aria-label="Variante de Hemoglobina">
-            <button type="button" class="beta-btn-mini active" id="prot-hba-btn" aria-pressed="true">HbA (Glu6 Polar · Tetrâmero Solúvel)</button>
-            <button type="button" class="beta-btn-mini" id="prot-hbs-btn" aria-pressed="false">HbS (Val6 Hidrofóbico · Polimeriza)</button>
+            <button type="button" class="beta-btn-mini active" id="prot-hba-btn" aria-pressed="true">HbA (Glu6 Polar · Solúvel)</button>
+            <button type="button" class="beta-btn-mini" id="prot-hbs-btn" aria-pressed="false">HbS (Val6 · Polimeriza)</button>
             <button type="button" class="beta-btn-primary" id="prot-cure-hbs-btn" hidden><i class="fas fa-magic" aria-hidden="true"></i> Corrigir HbS na Bancada →</button>
           </div>
-        </div>
-        <div class="prot-poe-card u-mt-8 u-mb-0" id="prot-hbs-poe" data-visible-layers="intermediate advanced">
-          <span class="prot-poe-q"><strong>Preveja (Alosteria R↔T):</strong> por que a crise falciforme piora sob baixa oxigenação (hipóxia)?</span>
-          <div class="inline-toggle-group" role="group" aria-label="Predição alostérica sobre HbS sob hipóxia">
-            <button type="button" class="beta-btn-mini" data-prot-hbs-poe="rt">Transição R→T expõe o bolso β vizinho para Val6 encaixar</button>
-            <button type="button" class="beta-btn-mini" data-prot-hbs-poe="break">O O₂ ausente quebra as ligações peptídicas da hemoglobina</button>
+          <div class="prot-poe-card u-mt-8 u-mb-0" id="prot-hbs-poe" data-visible-layers="intermediate advanced">
+            <span class="prot-poe-q"><strong>Preveja (Alosteria R↔T):</strong> por que a crise falciforme piora sob baixa oxigenação (hipóxia)?</span>
+            <div class="inline-toggle-group" role="group" aria-label="Predição alostérica sobre HbS sob hipóxia">
+              <button type="button" class="beta-btn-mini" data-prot-hbs-poe="rt">Transição R→T expõe o bolso β vizinho para Val6 encaixar</button>
+              <button type="button" class="beta-btn-mini" data-prot-hbs-poe="break">O O₂ ausente quebra as ligações peptídicas da hemoglobina</button>
+            </div>
+            <p class="repl-cp-fb" id="prot-hbs-poe-fb" hidden></p>
           </div>
-          <p class="repl-cp-fb" id="prot-hbs-poe-fb" hidden></p>
         </div>
-      </div>
 
-      <div id="prot-cp-card" class="repl-checkpoint-card" hidden>
-        <div class="repl-cp-head">
-          <strong class="repl-cp-title">Checkpoint Formativo · Estrutura Proteica</strong>
-          <button type="button" class="beta-btn-mini" id="prot-cp-close" aria-label="Fechar checkpoint">✕</button>
+        <div id="prot-cp-card" class="repl-checkpoint-card" hidden>
+          <div class="repl-cp-head">
+            <strong class="repl-cp-title">Checkpoint Formativo · Estrutura Proteica</strong>
+            <button type="button" class="beta-btn-mini" id="prot-cp-close" aria-label="Fechar checkpoint">✕</button>
+          </div>
+          <p id="prot-cp-q" class="repl-cp-q"></p>
+          <div id="prot-cp-opts" class="repl-cp-opts"></div>
+          <p id="prot-cp-fb" class="repl-cp-fb" hidden></p>
         </div>
-        <p id="prot-cp-q" class="repl-cp-q"></p>
-        <div id="prot-cp-opts" class="repl-cp-opts"></div>
-        <p id="prot-cp-fb" class="repl-cp-fb" hidden></p>
-      </div>
+
+        <details class="studio-refs-box lab-formulas-box" data-visible-layers="intermediate advanced">
+          <summary>Referências Primárias (Estrutura Proteica 1ª–4ª)</summary>
+          <ul>
+            <li>Pauling, L., Corey, R. B. &amp; Branson, H. R. (1951). <em>PNAS</em> 37(4): 205–211 — Geometria da α-hélice e ligação peptídica planar.</li>
+            <li>Ingram, V. M. (1957). <em>Nature</em> 180: 326–328 — Identificação molecular de Glu→Val na hemoglobina falciforme (HbS).</li>
+            <li>Anfinsen, C. B. (1973). <em>Science</em> 181: 223–230 — Dogma termodinâmico do enovelamento reversível de proteínas.</li>
+            <li>Chou, P. Y. &amp; Fasman, G. D. (1974). <em>Biochemistry</em> 13(2): 222–245 — Parâmetros empíricos de propensão conformacional α/β.</li>
+          </ul>
+        </details>
+      </aside>
       </div>
 
       <div class="dlg-footer">
-      <p class="repl-status mono" id="prot-status" role="status" aria-live="polite"></p>
-      <details class="studio-refs-box" data-visible-layers="intermediate advanced">
-        <summary>Referências Primárias (Estrutura Proteica 1ª–4ª)</summary>
-        <ul>
-          <li>Pauling, L., Corey, R. B. &amp; Branson, H. R. (1951). <em>PNAS</em> 37(4): 205–211 — Geometria da α-hélice e ligação peptídica planar.</li>
-          <li>Ingram, V. M. (1957). <em>Nature</em> 180: 326–328 — Identificação molecular de Glu→Val na hemoglobina falciforme (HbS).</li>
-          <li>Anfinsen, C. B. (1973). <em>Science</em> 181: 223–230 — Dogma termodinâmico do enovelamento reversível de proteínas.</li>
-          <li>Chou, P. Y. &amp; Fasman, G. D. (1974). <em>Biochemistry</em> 13(2): 222–245 — Parâmetros empíricos de propensão conformacional α/β.</li>
-        </ul>
-      </details>
-
       <div class="repl-scrubber-wrap mono">
         <span id="prot-scrubber-label">Dobramento: 1ª</span>
         <input type="range" id="prot-scrubber" class="repl-scrubber" min="0" max="300" step="2" value="0" aria-label="Progresso contínuo do dobramento de 1ª a 4ª ordem">

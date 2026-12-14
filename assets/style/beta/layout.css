@@ -252,9 +252,14 @@
 }
 
 .beta-dialog-xl {
-  width: min(1200px, 96vw);
-  margin: 1.5vh auto;
-  max-height: 97dvh;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+  border: none;
+  background: var(--bg);
   overflow: hidden;
   padding: 0;
 }
@@ -267,10 +272,36 @@
 .beta-dialog-xl > .dlg-head {
   flex: 0 0 auto;
   margin-bottom: 0;
-  padding: 14px 20px 12px;
-  border-bottom: 1px solid var(--border);
+  padding: 8px 18px;
+  min-height: 50px;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-subtle);
   background: var(--surface);
   z-index: var(--z-floating);
+}
+
+.studio-pipeline-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+}
+
+.studio-pipeline-nav .beta-btn-mini {
+  border-color: transparent;
+  background: transparent;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+
+.studio-pipeline-nav .beta-btn-mini.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
 }
 
 .beta-dialog-xl > #ribo-stage:not([hidden]),
@@ -297,14 +328,50 @@
   gap: 10px;
 }
 
+.beta-dialog-xl .dlg-body.is-split-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.studio-stage-main {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.studio-side-panel {
+  padding: 14px 16px;
+  border-left: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.studio-side-panel > * {
+  flex-shrink: 0;
+}
+
 .beta-dialog-xl .dlg-body > * {
   flex-shrink: 0;
 }
 
 .beta-dialog-xl .dlg-footer {
   flex: 0 0 auto;
-  padding: 8px 20px 14px;
-  border-top: 1px solid var(--border);
+  padding: 8px 18px 10px;
+  border-top: 1px solid var(--border-subtle);
   background: var(--surface);
   display: flex;
   flex-direction: column;

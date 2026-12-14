@@ -680,7 +680,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     }
 
     // ─── FAIXA 2: PROCESSAMENTO PROGRESSIVO DO PRÉ-RNAm (CAP 5' · U1/U2 · ATAQUE 2'-OH · LARIAT · POLI-A) ───
-    svgEl.setAttribute('viewBox', '0 0 820 430');
+    svgEl.setAttribute('viewBox', '12 6 796 416');
     const procLayer = [];
     procLayer.push(`<rect x="12" y="212" width="796" height="210" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
     procLayer.push(`<text x="26" y="230" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? "2. PROCESSAMENTO PASSO A PASSO DO PRÉ-RNAm (CAP 5' · U1/U2 → ATAQUE 2'-OH → LARIAT · POLI-A)" : "2. TRANSCRITO PROCARIÓTICO CONTÍNUO & TERMINADOR RHO-INDEPENDENTE"}</text>`);

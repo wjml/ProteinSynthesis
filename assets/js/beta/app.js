@@ -587,6 +587,16 @@ async function init() {
     if (banner) banner.hidden = true;
   });
   $('wb-tour-dismiss-btn')?.addEventListener('click', () => { setPref('proteinSynthesis.basicTourDismissed', '1'); tourClosedSession = true; syncBasicTourCard(document.body.getAttribute('data-layer')); });
+  document.addEventListener('click', async (e) => {
+    const sw = e.target.closest?.('[data-studio-switch]');
+    if (!sw || sw.classList.contains('active')) return;
+    const target = sw.dataset.studioSwitch;
+    document.querySelectorAll('dialog.beta-dialog-xl[open]').forEach((d) => d.close());
+    if (target === 'replication') await studios.openReplication();
+    else if (target === 'transcription') await studios.openTranscription();
+    else if (target === 'ribosome') await studios.openRibosome();
+    else if (target === 'structure') await studios.openProtein(1);
+  });
   $('wb-tour-close-btn')?.addEventListener('click', () => { tourClosedSession = true; syncBasicTourCard(document.body.getAttribute('data-layer')); });
   $('wb-basic-tour-card')?.addEventListener('click', async (e) => {
     const go = e.target.closest?.('[data-tour-go]')?.dataset.tourGo;

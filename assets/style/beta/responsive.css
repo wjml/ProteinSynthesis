@@ -231,6 +231,27 @@ body[data-layer] .wb-modules-card .lab-more-list {
   .eval-hub-tabs .beta-btn-mini {
     min-height: 40px;
   }
+
+.beta-dialog-xl .dlg-body.is-split-stage {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+.studio-stage-main {
+    padding: 0;
+    overflow: visible;
+    flex: 0 0 auto;
+  }
+
+.studio-side-panel {
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+    padding: 10px 0 0;
+    overflow: visible;
+  }
 }
 
 @media (max-width: 640px) {
@@ -249,6 +270,7 @@ body {
 .beta-badge,
   .topbar-kbd,
   #beta-to-classic,
+  .studio-pipeline-nav,
   .beta-classic-link span {
     display: none;
   }

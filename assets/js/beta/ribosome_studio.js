@@ -1036,7 +1036,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       `</g>`
     ];
 
-    svgEl.setAttribute('viewBox', `0 0 760 ${ribo.polysome ? 344 : 314}`);
+    svgEl.setAttribute('viewBox', `4 6 748 ${ribo.polysome ? 336 : 302}`);
     riboPool.patchLayer('polysome', () => polyParts.join(''));
     riboPool.patchLayer('large', () => largeParts.join(''));
     riboPool.patchLayer('chain', () => `${chainLines.join('')}${chainBeads.join('')}`);
