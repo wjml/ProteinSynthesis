@@ -1627,7 +1627,7 @@
                   </div>
                 </div>
                 <div id="karyo-meiosis-svg" class="atlas-svg-stage u-mb-8"></div>
-                <div id="karyo-meiosis-out" class="mendel-summary mono"></div>
+                <div id="karyo-meiosis-out" class="mendel-summary"></div>
               </div>
               <div class="hydropathy-box" data-visible-layers="advanced">
                 <div class="wb-section-head">
@@ -1844,12 +1844,15 @@
                     </select>
                     <label class="u-fs-74">Gap Open: <input type="number" id="pw-gap-open" min="1" max="25" value="5" class="field-num-sm"></label>
                     <label class="u-fs-74">Ext: <input type="number" id="pw-gap-extend" min="1" max="10" value="1" class="field-num-sm"></label>
-                    <button type="button" class="beta-btn-mini" data-pw-preset="hbs">HbA × HbS</button>
-                    <button type="button" class="beta-btn-mini" data-pw-preset="cftr">CFTR ΔF508</button>
-                    <button type="button" class="beta-btn-mini" data-pw-preset="prot">Proteína β-Glob.</button>
-                    <button type="button" class="beta-btn-mini" data-pw-preset="sw_motif">SW Domínio</button>
-                    <button type="button" class="beta-btn-mini" id="pw-load-bench-btn">Usar Bancada</button>
                   </div>
+                </div>
+                <div class="pw-presets-row" role="group" aria-label="Exemplos rápidos de alinhamento">
+                  <span class="muted-text u-fs-74">Exemplos:</span>
+                  <button type="button" class="beta-btn-mini" data-pw-preset="hbs">HbA × HbS</button>
+                  <button type="button" class="beta-btn-mini" data-pw-preset="cftr">CFTR ΔF508</button>
+                  <button type="button" class="beta-btn-mini" data-pw-preset="prot">Proteína β-Glob.</button>
+                  <button type="button" class="beta-btn-mini" data-pw-preset="sw_motif">SW Domínio</button>
+                  <button type="button" class="beta-btn-mini" id="pw-load-bench-btn">Usar Bancada</button>
                 </div>
                 <div class="pw-inputs-grid">
                   <label>Sequência A (Referência):
@@ -1974,7 +1977,7 @@
                   <label class="wt-compare-toggle"><input type="checkbox" id="sl-parpi-check" checked> <span>Inibidor de PARP1 (Olaparibe · BER bloqueado)</span></label>
                 </div>
                 <div id="repair-svg-host" class="atlas-svg-stage u-my-8"></div>
-                <div id="sl-summary-out" class="mendel-summary mono"></div>
+                <div id="sl-summary-out" class="mendel-summary"></div>
               </div>
 
               <div id="reg-sub-epigenetics" class="mendel-subpanel" hidden>
@@ -2002,7 +2005,7 @@
                   </label>
                 </div>
                 <div id="epi-svg-host" class="atlas-svg-stage u-my-8"></div>
-                <div id="imp-detail-out" class="mendel-summary mono"></div>
+                <div id="imp-detail-out" class="mendel-summary"></div>
               </div>
 
               <div id="reg-sub-nmd" class="mendel-subpanel" hidden>
@@ -2024,7 +2027,7 @@
                   </div>
                 </div>
                 <div id="nmd-svg-host" class="atlas-svg-stage u-my-8"></div>
-                <div id="nmd-summary-out" class="mendel-summary mono"></div>
+                <div id="nmd-summary-out" class="mendel-summary"></div>
               </div>
 
               <details class="lab-formulas-box">
@@ -2131,7 +2134,7 @@
                   </label>
                 </div>
                 <div id="rep-svg-host" class="atlas-svg-stage u-my-8"></div>
-                <div id="rep-summary-out" class="mendel-summary mono"></div>
+                <div id="rep-summary-out" class="mendel-summary"></div>
               </div>
 
               <details class="lab-formulas-box">
@@ -2177,8 +2180,8 @@
             </div>
             <div id="wb-ins-biochem-wrap">
               <div class="biochem-metrics" data-visible-layers="intermediate advanced">
-                <div class="metric-tile">
-                  <span>Nucleotídeos</span>
+                <div class="metric-tile" title="Número total de nucleotídeos">
+                  <span>Bases (nt)</span>
                   <strong class="mono" id="ins-nt">0 nt</strong>
                 </div>
                 <div class="metric-tile">

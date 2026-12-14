@@ -644,6 +644,16 @@
 
 body[data-layer="intermediate"] .biochem-metrics {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+body[data-layer="intermediate"] .biochem-metrics .metric-tile {
+  padding: 7px 5px;
+}
+
+body[data-layer="intermediate"] .biochem-metrics .metric-tile span {
+  font-size: var(--text-2xs);
+  letter-spacing: 0;
 }
 
 .wb-mission-prog-track { height: 5px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); margin: 0 12px 8px; overflow: hidden; }

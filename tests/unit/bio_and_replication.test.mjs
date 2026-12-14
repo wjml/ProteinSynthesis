@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v80/);
+  assert.match(swSrc, /protein-synthesis-beta-v81/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1353,4 +1353,7 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   const topbarChunk = betaHtmlSrc.slice(0, betaHtmlSrc.indexOf('</header>'));
   assert.doesNotMatch(topbarChunk, /id="beta-to-classic"/);
   assert.equal(fs.existsSync('README.md'), true);
+  // Rodada 2: barras de fenótipo Mendel, presets Pairwise e prosa editorial nos resumos clínicos
+  assert.match(labsCss, /\.pheno-bar-track/);
+  assert.match(labsCss, /\.pw-presets-row/);
 });
