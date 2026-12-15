@@ -672,6 +672,7 @@ async function init() {
       const mountedP = ensureLabMounted(target);
       inspector.syncContext(target);
       inspector.applyForLab(target);
+      molApi?.setMissionsContextLab?.(target);
       const projSel = $('wb-projector-lab-select');
       if (projSel && projSel.value !== target) projSel.value = target;
       if (target === 'molecular') molApi?.refreshIfTracksDirty?.();
@@ -696,7 +697,13 @@ async function init() {
     switchLab: router.switchLab,
     onStructuralRefresh: () => { studios.apis.protein?.refresh?.(); refs.dogmaCentralApi?.refresh?.(); },
     onOpenProteinStructure: (lv) => studios.openProtein(lv),
-    onOpenEvalTab: (tab) => refs.pedagogyApi?.switchEvalTab(tab)
+    onOpenEvalTab: (tab) => refs.pedagogyApi?.switchEvalTab(tab),
+    onOpenStudio: (which) => {
+      if (which === 'replication') return studios.openReplication();
+      if (which === 'transcription') return studios.openTranscription();
+      if (which === 'ribosome') return studios.openRibosome();
+      if (which === 'structure') return studios.openProtein(1);
+    }
   });
   basicLabs = createBasicLabsController({
     state,

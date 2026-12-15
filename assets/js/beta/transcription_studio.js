@@ -30,6 +30,7 @@ import {
 import { build3dDefs } from './svg_3d_defs.js';
 import { translateRna } from './bio.js';
 import { createStudioTransport } from './studio_transport.js';
+import { notifyMissionDone } from './workbench/missions_engine.js';
 import { createSvgScenePool } from './svg_scene_pool.js';
 
 export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome, onOpenNmd, bindOpenBtn = true }) {
@@ -934,6 +935,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   const scheduleNext = () => {
     if (!tx.playing || !tx.model) return;
     if (tx.step >= tx.model.totalSteps) {
+      notifyMissionDone('tx_splice');
       setPlayUI(false);
       return;
     }
@@ -1021,6 +1023,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         surgeonFbEl.textContent = '✓ Corte cirúrgico perfeito em 5\'-GU ··· AG-3\'! Quadro de leitura preservado e laço Lariat removido.';
         surgeonFbEl.hidden = false;
       }
+      notifyMissionDone('tx_splice');
       if (statusEl) statusEl.textContent = '✓ Cirurgião de Spliceossomo: fronteira GU–A–AG excisada com preservação do quadro de leitura!';
       animateToStep(tx.model.phases.spliceLariat, false);
     } else if (cutId === 'shift') {

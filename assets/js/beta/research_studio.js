@@ -879,7 +879,7 @@ export function initResearchStudio({
       if (useHbbDiagnostic && $('gel-enzyme-select')) $('gel-enzyme-select').value = 'DdeI (HbS RFLP)';
       renderPcrAndGel();
     });
-    $('pcr-run-btn')?.addEventListener('click', renderPcrAndGel);
+    $('pcr-run-btn')?.addEventListener('click', () => { renderPcrAndGel(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'research_diag' } })); });
     $('gel-png-btn')?.addEventListener('click', () => exportSvgAsPng($('gel-svg-host')?.querySelector('svg'), 'gel-agarose-rflp.png'));
     renderPcrAndGel();
 
@@ -936,7 +936,7 @@ export function initResearchStudio({
       renderSanger({ preserveCenter: true, prevZoom: prev });
     };
     renderSangerFn = () => renderSanger({ preserveCenter: false });
-    $('sanger-zygosity')?.addEventListener('change', () => renderSanger({ preserveCenter: false }));
+    $('sanger-zygosity')?.addEventListener('change', () => { renderSanger({ preserveCenter: false }); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'research_diag' } })); });
     $('sanger-phred-toggle')?.addEventListener('change', () => renderSanger({ preserveCenter: true }));
     $('sanger-zoom-slider')?.addEventListener('input', (e) => setSangerZoom(Number(e.target.value)));
     $('sanger-zoom-in')?.addEventListener('click', () => setSangerZoom(sangerZoom + 4));
@@ -1252,7 +1252,7 @@ export function initResearchStudio({
       }
       renderPairwise();
     });
-    $('pw-run-btn')?.addEventListener('click', renderPairwise);
+    $('pw-run-btn')?.addEventListener('click', () => { renderPairwise(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'research_diag' } })); });
     $('pw-mode-select')?.addEventListener('change', () => {
       const m = $('pw-mode-select')?.value;
       if ($('pw-gap-open')) $('pw-gap-open').value = m === 'protein' ? '10' : '5';

@@ -906,8 +906,8 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('.layer-btn[data-layer-target="basic"]').click();
     await expect(page.locator('#wb-basic-tour-card')).toBeHidden();
 
-    // 4. Missão 5 ("Salve a Hemácia"): curar HbS -> HbA e abrir Estrutura 4ª Ordem
-    await expect(page.locator('#wb-missions-badge')).toHaveText('0 / 5');
+    // 4. Missão ("Salve a Hemácia"): curar HbS -> HbA e abrir Estrutura 4ª Ordem
+    await expect(page.locator('#wb-missions-badge')).toHaveText('0 / 16');
     const sickleBtn = page.locator('#wb-ref-list .ref-item', { hasText: 'Falciforme' });
     await sickleBtn.click();
     const col20 = page.locator('#wb-duplex-grid .bp-col').nth(19);
@@ -922,7 +922,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#prot-level-tabs [data-prot-level="4"]').click();
     await expect(page.locator('#wb-missions-list [data-mission="hbs_rbc"]')).toHaveClass(/is-done/);
     await page.locator('#prot-close-btn').click();
-    await expect(page.locator('#wb-missions-badge')).toContainText('/ 5');
+    await expect(page.locator('#wb-missions-badge')).toContainText('/ 16');
 
     // 5. Proofreading Reflexo Interativo na Replicação + Auto-Eucarioto vindo de HBB
     await page.locator('.layer-btn[data-layer-target="intermediate"]').click();
@@ -1069,7 +1069,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     const firstOptText = await page.locator('#eval-options .eval-opt-btn').first().textContent();
     expect(firstOptText).not.toMatch(/^[✓✗]/);
     await page.locator('#eval-hub-tabs [data-eval-tab="progress"]').click();
-    await expect(page.locator('#progress-kpi-grid')).toContainText('/5 missões');
+    await expect(page.locator('#progress-kpi-grid')).toContainText('/16 missões');
 
     expect(errors).toEqual([]);
   });
@@ -1533,12 +1533,12 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#tx-surgeon-toggle').uncheck();
     await page.locator('#tx-close-btn').click();
 
-    // 5. Meu Progresso com Anel SVG, 5 medalhas e barras por eixo
+    // 5. Meu Progresso com Anel SVG, 16 medalhas e barras por eixo
     await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
     await expect(page.locator('#view-evaluation')).toBeVisible();
     await page.locator('#eval-hub-tabs [data-eval-tab="progress"]').click();
     await expect(page.locator('#progress-ring-svg')).toBeVisible();
-    await expect(page.locator('#progress-mission-badges .prog-mission-chip')).toHaveCount(5);
+    await expect(page.locator('#progress-mission-badges .prog-mission-chip')).toHaveCount(16);
     await expect(page.locator('#progress-axis-bars .hw-bar-row')).toHaveCount(6);
 
     expect(errors).toEqual([]);
@@ -1914,6 +1914,21 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
       expect(Math.abs(m.hy - h0.y), `Eval ${tab} h2 Y desalinhado`).toBeLessThanOrEqual(1);
       expect(Math.abs(m.hfs - h0.fs), `Eval ${tab} h2 fontSize diferente`).toBeLessThanOrEqual(0.5);
     }
+
+    // 4. Missões Práticas 2.0: filtro contextual por módulo, Todas (16) e conclusão automática em Ligação (cM)
+    await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    await page.locator('.layer-btn[data-layer-target="advanced"]').click();
+    await page.locator('#beta-lab-switcher [data-lab="mendel"]').click();
+    await page.locator('#wb-missions-card summary').click();
+    await expect(page.locator('#wb-missions-list li')).toHaveCount(2);
+    await expect(page.locator('#wb-missions-list [data-mission="mendel_linkage"]')).toBeVisible();
+    await page.locator('#wb-missions-filter-all').click();
+    await expect(page.locator('#wb-missions-list li')).toHaveCount(16);
+    await page.locator('#wb-missions-filter-ctx').click();
+    await page.locator('#mendel-mode-tabs [data-mendel-tab="linkage"]').click();
+    await page.locator('#link-r').evaluate((el) => { el.value = '0.36'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await expect(page.locator('#wb-missions-list [data-mission="mendel_linkage"]')).toHaveClass(/is-done/);
+    await expect(page.locator('#wb-missions-badge')).toHaveText('1 / 16');
 
     expect(errors).toEqual([]);
   });

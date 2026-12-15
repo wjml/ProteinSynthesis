@@ -2259,18 +2259,23 @@
           <details class="wb-missions-card beta-card" id="wb-missions-card">
             <summary class="wb-missions-summary">
               <span><i class="fas fa-flag-checkered" aria-hidden="true"></i> Missões Práticas</span>
-              <span class="badge mono" id="wb-missions-badge">0 / 5</span>
+              <span class="badge mono" id="wb-missions-badge">0 / 16</span>
             </summary>
             <div class="wb-mission-prog-track" aria-hidden="true">
               <div class="wb-mission-prog-fill" id="wb-mission-prog-fill"></div>
             </div>
-            <ul class="wb-missions-list" id="wb-missions-list">
-              <li data-mission="hbs_cure"><span class="m-check" aria-hidden="true">○</span><span class="wb-mission-text"><strong>1. Terapia da HbS:</strong> Carregue Anemia Falciforme e clique na base mutada (pos. 20) do DNA até restaurar <code>GLU</code> (Wild-Type).</span><button type="button" class="beta-btn-mini wb-mission-go" data-mission-go="hbs_cure">Iniciar →</button></li>
-              <li data-mission="silent_mut"><span class="m-check" aria-hidden="true">○</span><span class="wb-mission-text"><strong>2. Mutação Silenciosa:</strong> Altere 1 base do DNA preservando exatamente a mesma cadeia de aminoácidos (posição <em>wobble</em>).</span><button type="button" class="beta-btn-mini wb-mission-go" data-mission-go="silent_mut">Iniciar →</button></li>
-              <li data-mission="nonsense_mut"><span class="m-check" aria-hidden="true">○</span><span class="wb-mission-text"><strong>3. Stop Prematuro:</strong> Provoque uma mutação <code>Nonsense</code> encurtando a proteína (códon UAA/UAG/UGA).</span><button type="button" class="beta-btn-mini wb-mission-go" data-mission-go="nonsense_mut">Iniciar →</button></li>
-              <li data-mission="crispr_edit"><span class="m-check" aria-hidden="true">○</span><span class="wb-mission-text"><strong>4. Edição CRISPR:</strong> Abra o lab CRISPR-Cas9, escolha um sítio PAM e aplique a edição na Bancada.</span><button type="button" class="beta-btn-mini wb-mission-go" data-mission-go="crispr_edit">Iniciar →</button></li>
-              <li data-mission="hbs_rbc"><span class="m-check" aria-hidden="true">○</span><span class="wb-mission-text"><strong>5. Salve a Hemácia (4ª Ordem):</strong> Após restaurar <code>HbA</code> na Missão 1, abra <em>Estrutura (1ª–4ª)</em> na <strong>4ª Ordem</strong> para confirmar a hemácia saudável!</span><button type="button" class="beta-btn-mini wb-mission-go" data-mission-go="hbs_rbc">Iniciar →</button></li>
-            </ul>
+            <div class="wb-missions-filter" role="group" aria-label="Filtrar missões práticas">
+              <button type="button" class="beta-btn-mini active" id="wb-missions-filter-ctx" aria-pressed="true">Deste módulo</button>
+              <button type="button" class="beta-btn-mini" id="wb-missions-filter-all" aria-pressed="false">Todas (16)</button>
+            </div>
+            <ul class="wb-missions-list" id="wb-missions-list"></ul>
+            <div class="wb-missions-complete-cta" id="wb-missions-complete-cta" hidden>
+              <div class="wb-missions-complete-title"><i class="fas fa-trophy" aria-hidden="true"></i> Todas as 16 missões dominadas!</div>
+              <div class="wb-compare-group">
+                <button type="button" class="beta-btn-mini" id="wb-missions-go-enem">Simulado ENEM →</button>
+                <button type="button" class="beta-btn-mini" id="wb-missions-go-cases">Casos Clínicos →</button>
+              </div>
+            </div>
           </details>
 
           <div class="beta-card">
@@ -2500,7 +2505,7 @@
               <text x="52" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--muted)">MAESTRIA</text>
             </svg>
             <div>
-              <div class="strand-panel-title">MEDALHAS DAS 5 MISSÕES DA BANCADA</div>
+              <div class="strand-panel-title">MEDALHAS DAS MISSÕES PRÁTICAS DA BANCADA</div>
               <div id="progress-mission-badges" class="progress-mission-badges"></div>
             </div>
           </div>

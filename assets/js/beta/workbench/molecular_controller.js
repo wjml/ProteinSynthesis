@@ -21,18 +21,15 @@ import {
   getActiveOrfMeta, computePrefixPx, isCodonBoundary,
   renderDuplexDna, renderMrnaTrack, renderHydropathyChart, classifyMutation
 } from './molecular_tracks.js';
+import {
+  MISSION_CATALOG, MISSION_TITLES, MISSION_TOTAL,
+  renderMissionsList
+} from './missions_engine.js';
+
+export { MISSION_CATALOG, MISSION_TITLES, MISSION_TOTAL };
 
 const $ = (id) => document.getElementById(id);
 const MAX_VISUAL_NT = 360;
-
-export const MISSION_TITLES = {
-  hbs_cure: 'Terapia da HbS (restaurar GLU)',
-  silent_mut: 'Mutação Silenciosa (wobble)',
-  nonsense_mut: 'Stop Prematuro (Nonsense)',
-  crispr_edit: 'Edição CRISPR na Bancada',
-  hbs_rbc: 'Salve a Hemácia (4ª Ordem HbA)'
-};
-export const MISSION_TOTAL = Object.keys(MISSION_TITLES).length;
 
 export function enforceUppercaseInput(el, preserveHeader = false) {
   if (!el) return;
@@ -64,35 +61,47 @@ export async function initMolecularWorkbench({
   let onStructuralRefreshCb = onStructuralRefresh || null;
   let autoOpenedBasicMissions = false;
   let tracksNeedRefresh = false;
+  let activeMissionLab = 'molecular';
+  let missionsShowAll = false;
 
   function syncMissionsUI() {
     const list = $('wb-missions-list');
     const card = $('wb-missions-card');
     const badge = $('wb-missions-badge');
     const fill = $('wb-mission-prog-fill');
+    const cta = $('wb-missions-complete-cta');
     const allDone = missionsDone.size >= MISSION_TOTAL;
     if (badge) {
       badge.textContent = `${missionsDone.size} / ${MISSION_TOTAL}`;
       badge.classList.toggle('is-missions-gold', allDone);
     }
     if (card) card.classList.toggle('is-all-done', allDone);
+    if (cta) cta.hidden = !allDone;
     if (fill) {
       fill.style.width = `${Math.min(100, Math.round((missionsDone.size / MISSION_TOTAL) * 100))}%`;
       fill.classList.toggle('is-complete', allDone);
     }
-    if (!list) return;
-    list.querySelectorAll('li[data-mission]').forEach((li) => {
-      const done = missionsDone.has(li.dataset.mission);
-      li.classList.toggle('is-done', done);
-      const chk = li.querySelector('.m-check');
-      if (chk) chk.textContent = done ? '✓' : '○';
-      const goBtn = li.querySelector('.wb-mission-go');
-      if (goBtn) goBtn.textContent = done ? 'Rever →' : 'Iniciar →';
-    });
+    const ctxBtn = $('wb-missions-filter-ctx');
+    const allBtn = $('wb-missions-filter-all');
+    if (ctxBtn) {
+      ctxBtn.classList.toggle('active', !missionsShowAll);
+      ctxBtn.setAttribute('aria-pressed', String(!missionsShowAll));
+    }
+    if (allBtn) {
+      allBtn.classList.toggle('active', missionsShowAll);
+      allBtn.setAttribute('aria-pressed', String(missionsShowAll));
+    }
+    renderMissionsList(list, { doneSet: missionsDone, activeLab: activeMissionLab, showAll: missionsShowAll });
+  }
+
+  function setMissionsContextLab(labId) {
+    if (!labId || labId === activeMissionLab) return;
+    activeMissionLab = labId;
+    if (!missionsShowAll) syncMissionsUI();
   }
 
   function markMissionDone(id) {
-    if (!id || missionsDone.has(id)) return;
+    if (!id || !MISSION_TITLES[id] || missionsDone.has(id)) return;
     missionsDone.add(id);
     setPref('proteinSynthesis.missionsDone', JSON.stringify([...missionsDone]));
     syncMissionsUI();
@@ -104,11 +113,15 @@ export async function initMolecularWorkbench({
     }
     const title = MISSION_TITLES[id] || id;
     if (missionsDone.size >= MISSION_TOTAL) {
-      showBetaToast('Todas as 5 missões concluídas! Bancada dominada.', 'fa-trophy');
+      showBetaToast(`Todas as ${MISSION_TOTAL} missões concluídas! Bancada dominada.`, 'fa-trophy');
     } else {
       showBetaToast(`Missão concluída (${missionsDone.size}/${MISSION_TOTAL}): ${title}!`, 'fa-trophy');
     }
   }
+
+  document.addEventListener('ps:mission', (e) => {
+    if (e?.detail?.id) markMissionDone(e.detail.id);
+  });
 
 let wbAbortCtrl = null;
 let wbDebounceTimer = null;
@@ -1313,6 +1326,29 @@ function exportMarkdownReport() {
         await startMission('hbs_cure');
         showBetaToast('Restaure HbA (base #20) na Missão 1 primeiro e depois abra Estrutura 4ª Ordem!', 'fa-flag-checkered');
       }
+    } else {
+      const meta = MISSION_CATALOG.find((m) => m.id === missionId);
+      if (!meta) return;
+      if (meta.studio) {
+        await switchLab?.('molecular');
+        if (!state.currentAnalysis?.dna) await loadCodingDemo();
+        await onOpenStudio?.(meta.studio);
+        showBetaToast(`${meta.title}: ${meta.desc}`, 'fa-flag-checkered');
+      } else {
+        if (meta.level === 'advanced' && document.body.getAttribute('data-layer') !== 'advanced') {
+          setLayer?.('advanced');
+        } else if (meta.level === 'intermediate' && document.body.getAttribute('data-layer') === 'basic') {
+          setLayer?.('intermediate');
+        }
+        await switchLab?.(meta.lab);
+        if (meta.subTab) {
+          setTimeout(() => {
+            const tabBtn = document.querySelector(`#lab-panel-${meta.lab} [data-mendel-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-ped-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-res-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-reg-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-clin-tab="${meta.subTab}"]`);
+            tabBtn?.click();
+          }, 50);
+        }
+        showBetaToast(`${meta.title}: ${meta.desc}`, 'fa-flag-checkered');
+      }
     }
   };
 
@@ -1320,6 +1356,22 @@ function exportMarkdownReport() {
     const go = e.target.closest?.('[data-mission-go]');
     if (!go) return;
     startMission(go.dataset.missionGo);
+  });
+  $('wb-missions-filter-ctx')?.addEventListener('click', () => {
+    missionsShowAll = false;
+    syncMissionsUI();
+  });
+  $('wb-missions-filter-all')?.addEventListener('click', () => {
+    missionsShowAll = true;
+    syncMissionsUI();
+  });
+  $('wb-missions-go-enem')?.addEventListener('click', async () => {
+    await setMode?.('evaluation');
+    onOpenEvalTab?.('enem');
+  });
+  $('wb-missions-go-cases')?.addEventListener('click', async () => {
+    await setMode?.('evaluation');
+    onOpenEvalTab?.('cases');
   });
 
   return {
@@ -1330,6 +1382,7 @@ function exportMarkdownReport() {
         return refreshWorkbench();
       }
     },
+    setMissionsContextLab,
     renderSnapshots,
     renderNotebook,
     exportMarkdownReport,

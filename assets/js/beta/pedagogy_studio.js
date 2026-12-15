@@ -9,6 +9,7 @@
  */
 
 import { STATIC_QUIZ_BANK } from './quiz_bank.js';
+import { MISSION_CATALOG, MISSION_TOTAL } from './workbench/missions_engine.js';
 import { getPref, setPref, saveMastery, loadMastery, loadFlashcardsSrs, getJsonPrefArray } from './store.js';
 import { hydrateIcons } from './icons.js';
 import {
@@ -685,7 +686,7 @@ export function initPedagogyHub({
       extraAtlasSolved,
       mistakes,
       missionsDone: Array.isArray(missionsArr) ? missionsArr.length : 0,
-      totalMissions: 5,
+      totalMissions: MISSION_TOTAL,
       casesCompleted,
       totalCases: Object.keys(CLINICAL_CASE_TRAILS).length,
       mockHistory,
@@ -705,20 +706,16 @@ export function initPedagogyHub({
     if (badgeHost) {
       badgeHost.textContent = '';
       const doneSet = new Set(Array.isArray(missionsArr) ? missionsArr : []);
-      [
-        ['hbs_cure', 'M1 · HbS'],
-        ['silent_mut', 'M2 · Silenciosa'],
-        ['nonsense_mut', 'M3 · STOP'],
-        ['crispr_edit', 'M4 · CRISPR'],
-        ['hbs_rbc', 'M5 · Hemácia']
-      ].forEach(([mId, mLbl]) => {
+      MISSION_CATALOG.forEach((m) => {
         const chip = document.createElement('button');
         chip.type = 'button';
-        const isDone = doneSet.has(mId);
+        const isDone = doneSet.has(m.id);
         chip.className = `prog-mission-chip mono${isDone ? ' is-done' : ''}`;
-        chip.textContent = isDone ? `✓ ${mLbl}` : `○ ${mLbl} · Iniciar →`;
-        chip.title = isDone ? 'Missão concluída — clique para revisar na Bancada' : 'Clique para iniciar esta missão na Bancada';
-        chip.addEventListener('click', () => onStartMission?.(mId));
+        chip.textContent = isDone ? `✓ ${m.chip}` : `○ ${m.chip}`;
+        chip.title = isDone
+          ? `${m.title} — concluída (clique para revisar)`
+          : `${m.title}: ${m.desc} (clique para iniciar)`;
+        chip.addEventListener('click', () => onStartMission?.(m.id));
         badgeHost.appendChild(chip);
       });
     }

@@ -8,6 +8,8 @@
  * 5. Consolidador "Meu Progresso" (Maestria, Atlas, Missões, SRS Leitner, Casos & Simulados)
  */
 
+import { MISSION_TOTAL } from './workbench/missions_engine.js';
+
 const ESC_GIFT_RE = /([\\~=#{}:])/g;
 export function escapeGiftText(text = '') {
   return String(text || '').replace(ESC_GIFT_RE, '\\$1').replace(/\r?\n/g, ' ').trim();
@@ -549,7 +551,7 @@ export function computeStudentProgressSummary({
   extraAtlasSolved = [],
   mistakes = [],
   missionsDone = 0,
-  totalMissions = 5,
+  totalMissions = MISSION_TOTAL,
   casesCompleted = [],
   totalCases = 4,
   mockHistory = [],
@@ -628,7 +630,7 @@ export function formatStudentProgressMarkdown(summary = {}, axisLabels = {}) {
     `- **Avanço Global:** ${s.overallPct || 0}%`,
     `- **Acurácia no Quiz:** ${s.quizAccuracyPct || 0}% (${s.quizOk || 0}/${s.quizTot || 0})`,
     `- **Atlas Vivo:** ${s.atlasSolved || 0}/${s.atlasTotal || 11} capítulos concluídos`,
-    `- **Casos Clínicos & Missões:** ${s.casesDone || 0}/${s.totalCases || 4} casos · ${s.missionsDone || 0}/${s.totalMissions || 5} missões`,
+    `- **Casos Clínicos & Missões:** ${s.casesDone || 0}/${s.totalCases || 4} casos · ${s.missionsDone || 0}/${s.totalMissions || MISSION_TOTAL} missões`,
     `- **Simulados ENEM:** ${s.mockCount || 0} realizados (Melhor nota: ${s.mockBestPct || 0}%)`,
     `- **Flashcards SRS:** ${s.srsReviewed || 0} termos revisados (${s.srsDue || 0} pendentes hoje)`,
     `- **Caderno de Erros pendentes:** ${s.mistakesPending || 0}`,

@@ -6,6 +6,7 @@
 
 import { hydrateIcons } from './icons.js';
 import { createStudioTransport } from './studio_transport.js';
+import { notifyMissionDone } from './workbench/missions_engine.js';
 import {
   computeReplicationStepLimits,
   findMismatchBase,
@@ -450,6 +451,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       return;
     }
     if (pos >= limits.maxPos) {
+      if (limits.maxPos > 0) notifyMissionDone('repl_complete');
       if (o.key === 'euk' && repl.eukCtx === 'telomere') {
         statusEl.textContent = `Extremidade telomérica (${n}/${n} pb): remoção do último primer 5' deixou 3' overhang terminal; Telomerase (TERT+TERC) estende o molde 3' para evitar encurtamento ✓`;
       } else {

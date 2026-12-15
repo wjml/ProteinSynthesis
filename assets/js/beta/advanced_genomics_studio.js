@@ -295,6 +295,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       renderOperons();
     });
     ['lac-glucose-select', 'lac-lactose-select', 'lac-genotype-select'].forEach(id => $(id)?.addEventListener('change', () => {
+      document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } }));
       resetLacPoe();
       renderOperons();
     }));
@@ -698,8 +699,8 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       svg.appendChild(elSvg('text', { x: (actCurve.px + 8).toFixed(1), y: Math.max(gyTop + 12, actCurve.py - 6).toFixed(1), 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: toneClr }, `Cmax · ${res.diplotype}`));
       host.appendChild(svg);
     };
-    $('pgx-gene-select')?.addEventListener('change', () => { syncPgxDiplotypes(); renderPgx(); });
-    $('pgx-diplotype-select')?.addEventListener('change', renderPgx);
+    $('pgx-gene-select')?.addEventListener('change', () => { syncPgxDiplotypes(); renderPgx(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } })); });
+    $('pgx-diplotype-select')?.addEventListener('change', () => { renderPgx(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } })); });
     syncPgxDiplotypes();
     renderPgx();
 
@@ -865,7 +866,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       renderVcfPileup(activeVar, activeVar?.clinicalCaveat || '');
     };
     ['vcf-min-dp', 'vcf-min-gq', 'vcf-min-vaf'].forEach(id => $(id)?.addEventListener('change', renderVcf));
-    $('vcf-analyze-btn')?.addEventListener('click', renderVcf);
+    $('vcf-analyze-btn')?.addEventListener('click', () => { renderVcf(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } })); });
     $('vcf-reset-btn')?.addEventListener('click', () => {
       if ($('vcf-input')) $('vcf-input').value = VCF_PRESET_TEXT;
       selectedVcfIdx = 0;

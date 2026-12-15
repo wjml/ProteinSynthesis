@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v92/);
+  assert.match(swSrc, /protein-synthesis-beta-v93/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1044,9 +1044,12 @@ test('Onda 1: Histidina pH<=6.5 em pontes salinas, Leitner SRS sem salto de card
   const idxAfterMissB = atlas.computeNextLeitnerIndex(deckAfterHitA, 'B', idxAfterHitA, srs, now);
   assert.equal(deckAfterHitA[idxAfterMissB].term, 'C', 'Errar B deve avançar para C');
 
-  // 3. Default totalMissions = 5 e texto HGVS corrigido em case_hbs
-  const defProg = ped.computeStudentProgressSummary({ missionsDone: 5 });
-  assert.equal(defProg.totalMissions, 5);
+  // 3. Default totalMissions = 16 (Missões Práticas 2.0) e texto HGVS corrigido em case_hbs
+  const mis = await import('../../assets/js/beta/workbench/missions_engine.js');
+  assert.equal(mis.MISSION_TOTAL, 16);
+  assert.equal(new Set(mis.MISSION_CATALOG.map(m => m.id)).size, 16);
+  const defProg = ped.computeStudentProgressSummary({ missionsDone: 16 });
+  assert.equal(defProg.totalMissions, 16);
   assert.match(ped.CLINICAL_CASE_TRAILS.case_hbs.steps[0].rationale, /posição 6 da cadeia madura.*posição 7 HGVS/);
 
   // 4. Quiz sem explicação (pois ...) na resposta correta de ABO e calibrado para facil
@@ -1329,8 +1332,10 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   const labsCss = fs.readFileSync('assets/style/beta/labs.css', 'utf8');
   assert.match(labsCss, /@container lab-stage/);
   assert.match(labsCss, /\.lab-split-grid/);
-  // Onda 4 Beta 3.0: Missões acionáveis, Radar SVG, Docente A4 CTA, Zoom Dogma, View Transitions e Projetor 2.0
-  assert.match(betaHtmlSrc, /data-mission-go="hbs_cure"/);
+  // Onda 4 Beta 3.0 + Missões 2.0: Missões acionáveis, Radar SVG, Docente A4 CTA, Zoom Dogma, View Transitions e Projetor 2.0
+  const missionsEngineSrc = fs.readFileSync('assets/js/beta/workbench/missions_engine.js', 'utf8');
+  assert.match(missionsEngineSrc, /id:\s*'hbs_cure'/);
+  assert.match(missionsEngineSrc, /dataset\.missionGo/);
   assert.match(betaHtmlSrc, /id="progress-radar-host"/);
   assert.match(betaHtmlSrc, /class="beta-btn-primary" id="docente-print-btn"/);
   const dogmaJs = fs.readFileSync('assets/js/beta/dogma_central_studio.js', 'utf8');

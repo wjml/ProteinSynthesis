@@ -220,7 +220,7 @@ export function createBasicLabsController({
       renderPhenotypeBars($('mendel-di-bars'), Object.entries(phenoCounts).map(([label, count]) => ({ label, count })));
       $('mendel-di-summary').textContent = Object.entries(phenoCounts).map(([k, v]) => `${k}: ${v}/16 (${((v / 16) * 100).toFixed(1)}%)`).join(' | ');
     };
-    ['mendel-di-p1', 'mendel-di-p2'].forEach(id => $(id)?.addEventListener('change', renderDihybrid));
+    ['mendel-di-p1', 'mendel-di-p2'].forEach(id => $(id)?.addEventListener('change', () => { renderDihybrid(); markMissionDone('mendel_cross'); }));
     renderDihybrid();
 
     const renderAbo = () => {
@@ -248,7 +248,7 @@ export function createBasicLabsController({
       renderPhenotypeBars($('abo-bars'), Object.entries(phenos).map(([k, v]) => ({ label: `Tipo ${k}`, count: v })));
       $('abo-summary').textContent = Object.entries(phenos).map(([k, v]) => `Tipo ${k}: ${(v / 4) * 100}%`).join(' | ');
     };
-    ['abo-p1', 'abo-p2'].forEach(id => $(id)?.addEventListener('change', renderAbo));
+    ['abo-p1', 'abo-p2'].forEach(id => $(id)?.addEventListener('change', () => { renderAbo(); markMissionDone('mendel_cross'); }));
     renderAbo();
 
     const renderEpistasis = () => {
@@ -359,8 +359,8 @@ export function createBasicLabsController({
       $('link-summary').textContent = `${indep}${mapStr} · Recombinantes: ${(r * 100).toFixed(0)}% | Parentais: ${((1 - r) * 100).toFixed(0)}%`;
     };
     ['link-r', 'link-phase', 'link-cross'].forEach(id => {
-      $(id)?.addEventListener('input', renderLinkage);
-      $(id)?.addEventListener('change', renderLinkage);
+      $(id)?.addEventListener('input', () => { renderLinkage(); markMissionDone('mendel_linkage'); });
+      $(id)?.addEventListener('change', () => { renderLinkage(); markMissionDone('mendel_linkage'); });
     });
     renderLinkage();
 
@@ -487,10 +487,10 @@ export function createBasicLabsController({
     };
     ['breed-va', 'breed-vd', 'breed-ve', 'breed-s'].forEach(id => $(id)?.addEventListener('change', renderBreeding));
     renderBreeding();
-    $('hw-calc-btn')?.addEventListener('click', () => { renderHw(); renderDrift(); });
-    $('hw-drift-btn')?.addEventListener('click', renderDrift);
-    ['hw-ne', 'hw-mig', 'hw-inbreed', 'hw-bottleneck'].forEach(id => $(id)?.addEventListener('change', renderDrift));
-    $('hw-input-mode')?.addEventListener('change', renderHw);
+    $('hw-calc-btn')?.addEventListener('click', () => { renderHw(); renderDrift(); markMissionDone('popgen_hw'); });
+    $('hw-drift-btn')?.addEventListener('click', () => { renderDrift(); markMissionDone('popgen_hw'); });
+    ['hw-ne', 'hw-mig', 'hw-inbreed', 'hw-bottleneck'].forEach(id => $(id)?.addEventListener('change', () => { renderDrift(); markMissionDone('popgen_hw'); }));
+    $('hw-input-mode')?.addEventListener('change', () => { renderHw(); markMissionDone('popgen_hw'); });
     renderHw();
     renderDrift();
   };
@@ -553,10 +553,10 @@ export function createBasicLabsController({
         }
       });
     });
-    $('pedigree-pattern-select')?.addEventListener('change', renderPedigree);
-    $('pedigree-consang')?.addEventListener('change', renderPedigree);
-    $('pedigree-bayes-sons')?.addEventListener('change', renderPedigree);
-    $('pedigree-bayes-q')?.addEventListener('change', renderPedigree);
+    $('pedigree-pattern-select')?.addEventListener('change', () => { renderPedigree(); markMissionDone('pedigree_bayes'); });
+    $('pedigree-consang')?.addEventListener('change', () => { renderPedigree(); markMissionDone('pedigree_bayes'); });
+    $('pedigree-bayes-sons')?.addEventListener('change', () => { renderPedigree(); markMissionDone('pedigree_bayes'); });
+    $('pedigree-bayes-q')?.addEventListener('change', () => { renderPedigree(); markMissionDone('pedigree_bayes'); });
     $('pedigree-blind-mode')?.addEventListener('change', () => {
       const sel = $('pedigree-pattern-select');
       if ($('pedigree-blind-mode')?.checked && sel) {
@@ -654,7 +654,11 @@ export function createBasicLabsController({
         $('karyo-meiosis-out').textContent = `Gametas: ${sim.gametes.join(' | ')} → Fecundação (n): ${sim.zygotes}`;
       }
     };
-    $('karyo-select')?.addEventListener('change', renderKaryo);
+    $('karyo-select')?.addEventListener('change', () => {
+      renderKaryo();
+      const val = $('karyo-select')?.value || 'normal_m';
+      if (val !== 'normal_m' && val !== 'normal_f') markMissionDone('karyo_aneuploidy');
+    });
     $('karyo-meiosis-phase')?.addEventListener('change', renderMeiosis);
     $('karyo-meiosis-origin')?.addEventListener('change', renderMeiosis);
     renderKaryo();

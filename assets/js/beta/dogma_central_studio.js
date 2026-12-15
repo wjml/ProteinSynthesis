@@ -26,6 +26,7 @@ import { DOGMA_CHECKPOINTS, getCheckpointsForLayer } from './dogma_engine.js';
 import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
 import { hydrateIcons } from './icons.js';
 import { createStudioTransport } from './studio_transport.js';
+import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref } from './store.js';
 import { createSvgScenePool, createMemoCache } from './svg_scene_pool.js';
 
@@ -917,7 +918,9 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     },
     onStepNext: () => {
       const curIdx = getActivePhaseIndex(st.progress);
-      animateToPhase(phaseStops[Math.min(phaseStops.length - 1, curIdx + 1)] ?? 100);
+      const nextIdx = Math.min(phaseStops.length - 1, curIdx + 1);
+      if (nextIdx >= phaseStops.length - 1) notifyMissionDone('dogma_flow');
+      animateToPhase(phaseStops[nextIdx] ?? 100);
     },
     onReset: () => animateToPhase(0),
     onSettingsChange: (detail) => {
@@ -935,6 +938,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   });
   nextBtn?.addEventListener('click', () => {
     const idx = Math.min(phaseStops.length - 1, getActivePhaseIndex(st.progress) + 1);
+    if (idx >= phaseStops.length - 1) notifyMissionDone('dogma_flow');
     animateToPhase(phaseStops[idx]);
   });
   resetBtn?.addEventListener('click', () => { st.zoomedPhase = null; syncCamButton(); animateToPhase(0); });

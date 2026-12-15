@@ -6,6 +6,7 @@
 import { hydrateIcons } from './icons.js';
 import { CODONS } from './bio.js';
 import { createStudioTransport } from './studio_transport.js';
+import { notifyMissionDone } from './workbench/missions_engine.js';
 import { createSvgScenePool } from './svg_scene_pool.js';
 import { getPref, setPref } from './store.js';
 import {
@@ -558,6 +559,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   };
 
   const getCompletionStatusText = () => {
+    notifyMissionDone('ribo_translate');
     const isBasic = document.body?.getAttribute('data-layer') === 'basic';
     if (hasCanonicalStop()) {
       return isBasic
@@ -1085,6 +1087,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         setPref('proteinSynthesis.trnaBestStreak', String(ribo.gameStreak));
       }
       btn?.classList.add('is-correct');
+      notifyMissionDone('ribo_translate');
       if (gameFbEl) {
         gameFbEl.textContent = `✓ Pareamento Watson-Crick exato! 5'-${targetCodon}-3' ↔ 3'-${ch.anti}-5' (${ch.aa}) acopla no ribossomo.`;
         gameFbEl.hidden = false;
