@@ -417,6 +417,30 @@
   font-size: var(--text-md);
 }
 
+.lab-panel > .beta-card > .wb-section-head,
+.eval-main-stage .beta-card > .wb-section-head {
+  align-items: flex-start;
+}
+
+.lab-panel > .beta-card > .wb-section-head h2,
+.eval-main-stage .beta-card > .wb-section-head h2 {
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  margin: 0;
+}
+
+.dogma-hub-card .card-kicker {
+  margin: 2px 0 0;
+}
+
+.eval-main-stage .beta-card > .wb-section-head {
+  margin-bottom: 4px;
+}
+
+.eval-main-stage .beta-card > .card-kicker {
+  margin-bottom: 10px;
+}
+
 .biochem-metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

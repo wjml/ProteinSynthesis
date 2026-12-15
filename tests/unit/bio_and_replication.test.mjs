@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v88/);
+  assert.match(swSrc, /protein-synthesis-beta-v89/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1402,4 +1402,7 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(betaHtmlSrc, /class="ribo-status repl-status-bar"\s+id="tx-status"/);
   assert.match(betaHtmlSrc, /class="ribo-status repl-status-bar"\s+id="ribo-status"/);
   assert.match(betaHtmlSrc, /class="repl-status repl-status-bar"\s+id="prot-status"/);
+  // Avaliação com largura total (sem max-width: 980px em .eval-quiz-card)
+  const atlasEvalCss = fs.readFileSync('assets/style/beta/atlas_eval.css', 'utf8');
+  assert.doesNotMatch(atlasEvalCss, /\.eval-quiz-card\s*\{[^}]*max-width:\s*980px/);
 });

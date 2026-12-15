@@ -46,7 +46,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 28px 32px;
+  padding: 22px 26px;
 }
 
 .atlas-kicker {
@@ -72,8 +72,9 @@
 }
 
 .eval-quiz-card {
-  max-width: 980px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 .eval-options {
@@ -1042,7 +1043,7 @@ body[data-layer="basic"] .eval-hub-tabs .is-teacher-tab:not(.active) {
 .atlas-toc-rail,
 .eval-nav-rail {
   position: sticky;
-  top: 68px;
+  top: 64px;
   padding: 12px;
 }
 

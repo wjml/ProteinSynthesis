@@ -1831,4 +1831,90 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Alinhamento geométrico de rails, área útil e títulos entre setores e módulos', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('/beta');
+    await page.evaluate(() => localStorage.setItem('ps_beta_layer', 'advanced'));
+    await page.reload();
+    const isWideDesktop = await page.evaluate(() => window.innerWidth >= 1220);
+    if (!isWideDesktop) return;
+
+    // 1. Coordenadas base da Bancada + todos os 10 módulos (título x, y, fontSize idênticos)
+    const wbBase = await page.evaluate(() => {
+      const r = (s) => { const e = document.querySelector(s)?.getBoundingClientRect(); return e ? { x: e.x, y: e.y, w: e.width } : null; };
+      return { left: r('.wb-rail'), main: r('.wb-center'), right: r('.wb-inspector') };
+    });
+    const labs = ['molecular', 'dogma', 'mendel', 'crispr', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'];
+    const headingRects = [];
+    for (const lab of labs) {
+      await page.locator(`#beta-lab-switcher [data-lab="${lab}"]`).click();
+      await expect(page.locator(`#lab-panel-${lab}`)).toBeVisible();
+      const h = await page.evaluate((id) => {
+        const card = document.querySelector(`#lab-panel-${id} > .beta-card:not([hidden])`);
+        const el = card?.querySelector('h1, h2');
+        const b = el?.getBoundingClientRect();
+        return b ? { x: b.x, y: b.y, fs: parseFloat(getComputedStyle(el).fontSize) } : null;
+      }, lab);
+      headingRects.push({ lab, ...h });
+    }
+    const h0 = headingRects[0];
+    for (const h of headingRects) {
+      expect(Math.abs(h.x - h0.x), `Heading X desalinhado em ${h.lab}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(h.y - h0.y), `Heading Y desalinhado em ${h.lab}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(h.fs - h0.fs), `Heading font-size diferente em ${h.lab}`).toBeLessThanOrEqual(0.5);
+    }
+
+    // 2. Atlas Vivo: rail esquerdo e direito no mesmo x, y, w da Bancada
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('#view-atlas')).toBeVisible();
+    const atlasRects = await page.evaluate(() => {
+      const r = (s) => { const e = document.querySelector(s)?.getBoundingClientRect(); return e ? { x: e.x, y: e.y, w: e.width } : null; };
+      return { left: r('.atlas-toc-rail'), main: r('.atlas-article'), right: r('.atlas-sidebar') };
+    });
+    expect(Math.abs(atlasRects.left.x - wbBase.left.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(atlasRects.left.y - wbBase.left.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(atlasRects.left.w - wbBase.left.w)).toBeLessThanOrEqual(1);
+    expect(Math.abs(atlasRects.right.x - wbBase.right.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(atlasRects.right.y - wbBase.right.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(atlasRects.right.w - wbBase.right.w)).toBeLessThanOrEqual(1);
+
+    // 3. Avaliação: rail esquerdo alinhado + todas as 6 abas com área útil e título idênticos
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#view-evaluation')).toBeVisible();
+    const evalRail = await page.evaluate(() => {
+      const e = document.querySelector('.eval-nav-rail')?.getBoundingClientRect();
+      return e ? { x: e.x, y: e.y, w: e.width } : null;
+    });
+    expect(Math.abs(evalRail.x - wbBase.left.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(evalRail.y - wbBase.left.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(evalRail.w - wbBase.left.w)).toBeLessThanOrEqual(1);
+
+    const evalTabs = ['core', 'enem', 'cases', 'bncc', 'progress', 'docente'];
+    let evalCardW = null;
+    for (const tab of evalTabs) {
+      await page.locator(`#eval-hub-tabs [data-eval-tab="${tab}"]`).click();
+      await expect(page.locator(`#eval-tab-${tab}`)).toBeVisible();
+      const m = await page.evaluate((t) => {
+        const card = document.querySelector(`#eval-tab-${t} > .beta-card`);
+        const h2 = card?.querySelector('h2');
+        const cb = card?.getBoundingClientRect();
+        const hb = h2?.getBoundingClientRect();
+        return {
+          cx: cb.x, cy: cb.y, cw: cb.width,
+          hx: hb.x, hy: hb.y, hfs: parseFloat(getComputedStyle(h2).fontSize)
+        };
+      }, tab);
+      if (evalCardW === null) evalCardW = m.cw;
+      expect(Math.abs(m.cx - wbBase.main.x), `Eval ${tab} card X desalinhado`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.cy - wbBase.main.y), `Eval ${tab} card Y desalinhado`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.cw - evalCardW), `Eval ${tab} card width diferente`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.hx - h0.x), `Eval ${tab} h2 X desalinhado`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.hy - h0.y), `Eval ${tab} h2 Y desalinhado`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.hfs - h0.fs), `Eval ${tab} h2 fontSize diferente`).toBeLessThanOrEqual(0.5);
+    }
+
+    expect(errors).toEqual([]);
+  });
 });

@@ -661,8 +661,8 @@
 
 .atlas-sidebar {
     position: sticky;
-    top: 70px;
-    max-height: calc(100dvh - 88px);
+    top: 64px;
+    max-height: calc(100dvh - 76px);
     overflow-y: auto;
   }
 
