@@ -239,8 +239,9 @@
 
 .popgen-controls input,
 .mendel-controls select {
-  padding: 6px 8px;
-  border-radius: 6px;
+  padding: 4px 9px;
+  min-height: var(--ctrl-h-md);
+  border-radius: var(--ctrl-radius);
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--fg);

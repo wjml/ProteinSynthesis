@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v95/);
+  assert.match(swSrc, /protein-synthesis-beta-v96/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1456,4 +1456,11 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(atlasJs, /proteinSynthesis\.atlasLastChapter/);
   const pedJs = fs.readFileSync('assets/js/beta/pedagogy_studio.js', 'utf8');
   assert.match(pedJs, /enem-review-filter/);
+  // Rodada 1 UI/UX: Design System de controles, botão Guias na topbar e ícone compass
+  assert.match(tokensCss, /--ctrl-h-sm:\s*28px;/);
+  assert.match(tokensCss, /--ctrl-h-md:\s*32px;/);
+  assert.match(tokensCss, /--ctrl-radius:\s*8px;/);
+  assert.match(betaHtmlSrc, /id="beta-guides-btn"/);
+  const iconsJs = fs.readFileSync('assets/js/beta/icons.js', 'utf8');
+  assert.match(iconsJs, /compass:/);
 });

@@ -93,6 +93,13 @@
   --z-toast: 999;
   --z-dialog: 2600;
 
+  /* Escala unificada de controles (Design System) */
+  --ctrl-h-sm: 28px;
+  --ctrl-h-md: 32px;
+  --ctrl-radius: 8px;
+  --ctrl-radius-sm: 6px;
+  --card-radius: 12px;
+
   /* Espaçamento, raios e elevação */
   --space-1: 0.25rem;
   --space-2: 0.5rem;

@@ -859,6 +859,7 @@ async function init() {
     }
   });
   $('wb-mobile-settings-btn')?.addEventListener('click', () => settingsModalApi?.openModal());
+  $('beta-guides-btn')?.addEventListener('click', () => settingsModalApi?.openModal('shortcuts'));
   document.addEventListener('keydown', (e) => {
     if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target?.tagName;

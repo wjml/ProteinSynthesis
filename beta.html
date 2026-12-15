@@ -80,6 +80,12 @@
         <span id="beta-theme-label" class="sr-only">Escuro</span>
       </button>
 
+      <button type="button" class="beta-icon-btn" id="beta-guides-btn"
+        aria-label="Guias da Aplicação e Ultra Guia Interativo" title="Guias da Aplicação &amp; Ultra Guia Interativo">
+        <i class="fas fa-compass" aria-hidden="true"></i>
+        <span class="topbar-btn-lbl">Guias</span>
+      </button>
+
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-settings-btn"
         aria-label="Configurações unificadas" title="Configurações Unificadas">
         <i class="fas fa-cog" aria-hidden="true"></i>
@@ -879,21 +885,21 @@
                 <div class="wb-compare-group" data-visible-layers="intermediate advanced">
                   <label class="wt-compare-toggle" title="Converter entrada 5'→3' (padrão FASTA/NCBI) automaticamente para fita molde 3'→5'">
                     <input type="checkbox" id="wb-coding-mode">
-                    <span>Entrada 5'→3' (NCBI)</span>
+                    <span>5'→3' (NCBI)</span>
                   </label>
-                  <label class="wt-compare-toggle">
+                  <label class="wt-compare-toggle" title="Comparar sequência atual com a referência Original (Wild-Type)">
                     <input type="checkbox" id="wb-compare-wt" checked>
-                    <span>Comparar com Original (Wild-Type)</span>
+                    <span>Comparar WT</span>
                   </label>
                   <button type="button" class="beta-btn-mini" id="wb-set-wt-btn"
                     title="Definir sequência atual como referência Original (Wild-Type)">
-                    Definir Original (WT)
+                    Fixar WT
                   </button>
                   <label class="wt-compare-toggle" data-visible-layers="advanced" title="Alternar entre Código Genético Nuclear Padrão (NCBI #1) e Mitocondrial de Vertebrados (NCBI #2: UGA=Trp, AUA=Met, AGA/AGG=Stop)">
                     <span>Código:</span>
                     <select id="wb-genetic-code" aria-label="Tabela do código genético">
-                      <option value="standard" selected>Nuclear (NCBI #1)</option>
-                      <option value="mito_vert">Mitocondrial (NCBI #2)</option>
+                      <option value="standard" selected>Nuclear (#1)</option>
+                      <option value="mito_vert">Mitocondrial (#2)</option>
                     </select>
                   </label>
                 </div>
@@ -910,8 +916,7 @@
               <div id="wb-welcome-banner" class="wb-welcome-banner">
                 <div class="wb-onboarding-row">
                   <div>
-                    <strong>Comece pelo seu perfil ou escolha uma trilha rápida:</strong>
-                    <span class="muted-text">Ajusta automaticamente a profundidade científica, os controles e os simuladores.</span>
+                    <strong>Início rápido:</strong>
                   </div>
                   <div class="wb-compare-group" role="group" aria-label="Configuração rápida por perfil">
                     <button type="button" class="beta-btn-mini" id="onb-profile-em"><i class="fas fa-user-graduate" aria-hidden="true"></i> Escola / ENEM</button>
@@ -920,11 +925,11 @@
                   </div>
                 </div>
                 <div class="wb-compare-group">
-                  <button type="button" class="beta-btn-secondary" id="wb-go-atlas-btn"><i class="fas fa-book-open" aria-hidden="true"></i> Atlas (Dogma Central)</button>
-                  <button type="button" class="beta-btn-secondary" id="wb-welcome-repl-btn"><i class="fas fa-clone" aria-hidden="true"></i> Ver Replicação</button>
-                  <button type="button" class="beta-btn-primary" id="wb-load-hbs-btn"><i class="fas fa-vial" aria-hidden="true"></i> EM: Anemia Falciforme (HbS)</button>
-                  <button type="button" class="beta-btn-secondary" id="wb-mission-grad-btn"><i class="fas fa-microscope" aria-hidden="true"></i> Grad.: Fibrose Cística (ΔF508)</button>
-                  <button type="button" class="beta-btn-secondary" id="wb-mission-pos-btn"><i class="fas fa-cut" aria-hidden="true"></i> Pós: CRISPR HBB (57 nt)</button>
+                  <button type="button" class="beta-btn-mini" id="wb-go-atlas-btn"><i class="fas fa-book-open" aria-hidden="true"></i> Atlas</button>
+                  <button type="button" class="beta-btn-mini" id="wb-welcome-repl-btn"><i class="fas fa-clone" aria-hidden="true"></i> Replicação</button>
+                  <button type="button" class="beta-btn-primary is-compact-cta" id="wb-load-hbs-btn"><i class="fas fa-vial" aria-hidden="true"></i> EM: HbS (Falciforme)</button>
+                  <button type="button" class="beta-btn-mini" id="wb-mission-grad-btn"><i class="fas fa-microscope" aria-hidden="true"></i> Grad.: CFTR (ΔF508)</button>
+                  <button type="button" class="beta-btn-mini" id="wb-mission-pos-btn"><i class="fas fa-cut" aria-hidden="true"></i> Pós: CRISPR HBB</button>
                 </div>
               </div>
 
