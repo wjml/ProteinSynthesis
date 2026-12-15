@@ -1,0 +1,334 @@
+/* ProteinSynthesis Beta 3.0 — Central de Guias (Guia Completo, 17 Mini-Guias & Portal da Básica) */
+
+.guides-dialog {
+  width: min(1040px, calc(100vw - 24px));
+  max-height: min(86vh, 760px);
+  padding: 16px 18px;
+}
+
+.guides-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.guides-shell {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.guides-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.guide-hero-ultra {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--ctrl-radius);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.guide-hero-ultra:hover,
+.guide-hero-ultra.active {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.guides-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guides-nav-title {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 2px 4px;
+}
+
+.guides-ch-btn,
+.guides-mini-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 9px;
+  border-radius: var(--ctrl-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.guides-ch-btn:hover,
+.guides-mini-item:hover {
+  background: var(--surface-alt);
+  border-color: var(--border-subtle);
+}
+
+.guides-ch-btn.active,
+.guides-mini-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.guides-mini-item-meta {
+  font-size: var(--text-3xs);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.guides-search-input {
+  width: 100%;
+  min-height: var(--ctrl-h-sm);
+  padding: 4px 8px;
+  border-radius: var(--ctrl-radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: var(--text-xs);
+}
+
+.guides-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.guides-cat-pills .beta-btn-mini {
+  min-height: 24px;
+  padding: 2px 7px;
+  font-size: var(--text-3xs);
+}
+
+.guides-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.guides-stage {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+
+.guide-ctx-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: var(--ctrl-radius);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  font-size: var(--text-xs);
+}
+
+.guide-stage-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.guide-stage-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  margin: 0;
+  color: var(--fg);
+}
+
+.guide-mini-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+
+.guide-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.guide-info-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--card-radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-info-card.is-ultra-card {
+  background: var(--surface);
+  border-color: var(--accent-border);
+}
+
+.guide-info-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+}
+
+.guide-section-box,
+.guide-exp-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--card-radius);
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.guide-exp-box {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.guide-sec-kicker {
+  margin: 0;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.guide-ctrl-list,
+.guide-observe-list,
+.guide-steps-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--fg);
+}
+
+.guide-stage-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.guide-ctx-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.lab-head-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.lab-panel > .beta-card > .wb-section-head {
+  align-items: flex-start;
+}
+
+/* Portal elevado da Camada Básica (#wb-basic-tour-card) */
+.wb-basic-tour-card .wb-tour-head {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.wb-basic-tour-card .wb-tour-head > div:first-child {
+  min-width: 0;
+}
+
+.wb-basic-tour-card .wb-tour-dismiss {
+  flex-shrink: 0;
+}
+
+.wb-tour-primary-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.wb-tour-primary-row .beta-btn-primary {
+  min-height: var(--ctrl-h-sm);
+  padding: 4px 11px;
+  font-size: var(--text-xs);
+}
+
+.wb-tour-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px dashed var(--accent-border);
+}
+
+@media (max-width: 900px) {
+  .guides-shell {
+    grid-template-columns: 1fr;
+  }
+  .guides-nav {
+    max-height: 210px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 8px;
+    padding-right: 0;
+  }
+  .guide-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

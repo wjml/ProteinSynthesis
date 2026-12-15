@@ -859,7 +859,29 @@ async function init() {
     }
   });
   $('wb-mobile-settings-btn')?.addEventListener('click', () => settingsModalApi?.openModal());
-  $('beta-guides-btn')?.addEventListener('click', () => settingsModalApi?.openModal('shortcuts'));
+  let guidesHubApi = null;
+  const openGuidesHub = async (targetId = 'full') => {
+    if (!guidesHubApi) {
+      const { initGuidesHub } = await import('./guides_hub.js');
+      guidesHubApi = initGuidesHub({
+        hydrateLazyHost,
+        shelveHost,
+        unshelveHost,
+        router,
+        ensureLabMounted,
+        studios,
+        molApi,
+        getPedagogyApi: () => refs.pedagogyApi,
+        showToast: showBetaToast
+      });
+    }
+    guidesHubApi.open(targetId);
+  };
+  $('beta-guides-btn')?.addEventListener('click', () => openGuidesHub('full'));
+  document.addEventListener('click', (e) => {
+    const gBtn = e.target.closest?.('[data-guide-open]');
+    if (gBtn) openGuidesHub(gBtn.dataset.guideOpen);
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target?.tagName;

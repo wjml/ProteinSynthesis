@@ -20,7 +20,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     }));
 
     expect(bootMetrics.domCount).toBeLessThan(1300);
-    expect(bootMetrics.lazyRemaining).toBe(16);
+    expect(bootMetrics.lazyRemaining).toBe(17);
     expect(bootMetrics.spriteSymbols).toBeGreaterThanOrEqual(25);
     expect(bootMetrics.svgUses).toBeGreaterThanOrEqual(10);
     expect(bootMetrics.unhydratedFa).toBe(0);

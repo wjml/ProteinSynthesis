@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v98/);
+  assert.match(swSrc, /protein-synthesis-beta-v99/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1476,4 +1476,18 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   for (const blk of headToolBlocks) {
     assert.doesNotMatch(blk, /id="tx-org-euk"|id="ribo-org-euk"|id="ribo-frame-badge"|id="prot-preset-select"/);
   }
+  // Rodada 3: Central de Guias (Guia Completo + 17 Mini-Guias + Portal da Básica + lazy template)
+  const guidesData = await import('../../assets/js/beta/guides_data.js');
+  assert.equal(guidesData.APP_COMPLETE_GUIDE.length, 4);
+  assert.equal(guidesData.ULTRA_TRACK_CATALOG.length, 4);
+  assert.equal(guidesData.MODULE_MINI_GUIDES.length, 17);
+  for (const g of guidesData.MODULE_MINI_GUIDES) {
+    assert.ok(g.id && g.title && g.purpose.length > 20, `Mini-guia inválido: ${g.id}`);
+    assert.ok(Array.isArray(g.controls) && g.controls.length >= 3, `Mini-guia ${g.id} sem controles`);
+    assert.ok(Array.isArray(g.observe) && g.observe.length >= 3, `Mini-guia ${g.id} sem observações`);
+    assert.ok(g.experiment?.title && g.experiment?.actionId, `Mini-guia ${g.id} sem experimento`);
+  }
+  assert.match(betaHtmlSrc, /id="guides-dialog"/);
+  assert.match(betaHtmlSrc, /id="wb-tour-ultra-btn"/);
+  assert.equal(fs.existsSync('assets/style/beta/guides.css'), true);
 });

@@ -129,6 +129,7 @@
         </nav>
         <article class="atlas-article">
           <div class="atlas-utility-bar">
+            <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="sector_atlas" title="Guia de uso do Atlas Vivo"><i class="fas fa-compass" aria-hidden="true"></i> Guia do Atlas</button>
             <button type="button" class="beta-btn-mini" id="atlas-tts-btn" aria-pressed="false" title="Ouvir resumo deste capítulo em voz alta (pt-BR)"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo</button>
             <button type="button" class="beta-btn-mini atlas-jump-nb-btn" id="atlas-jump-notebook-btn"><i class="fas fa-book" aria-hidden="true"></i> Anotações ↓</button>
           </div>
@@ -765,19 +766,24 @@
           </div>
           <button type="button" class="wb-inspector-edge-tab side-edge-tab is-right" id="wb-inspector-expand-btn" aria-label="Abrir painel lateral (Inspector)" title="Abrir painel lateral (Inspector)">‹</button>
           <div id="lab-panel-molecular" class="lab-panel">
-            <section class="beta-card wb-basic-tour-card" id="wb-basic-tour-card" hidden aria-label="Roteiro rápido para iniciantes">
+            <section class="beta-card wb-basic-tour-card" id="wb-basic-tour-card" hidden aria-label="Portal de Guias e Início Guiado">
               <div class="wb-tour-head">
                 <div>
-                  <div class="card-kicker">Bem-vindo à Camada Básica</div>
-                  <p class="wb-tour-desc">Comece pelo fluxo essencial <strong>DNA → RNA → Proteína</strong> em 4 passos guiados:</p>
+                  <div class="card-kicker">Central de Guias · Camada Básica</div>
+                  <p class="wb-tour-desc">Aprenda a plataforma na prática com o <strong>Ultra Guia Interativo</strong> (piloto automático) ou consulte o manual completo:</p>
                 </div>
                 <div class="wb-tour-dismiss">
                   <button type="button" class="beta-btn-mini" id="wb-tour-dismiss-btn">Não mostrar novamente</button>
                   <button type="button" class="beta-btn-mini" id="wb-tour-close-btn" aria-label="Ocultar roteiro nesta sessão">✕</button>
                 </div>
               </div>
-              <div class="wb-tour-actions">
-                <button type="button" class="beta-btn-primary" id="wb-tour-load-hbs-btn"><i class="fas fa-vial" aria-hidden="true"></i> Testar Anemia Falciforme (HbS)</button>
+              <div class="wb-tour-primary-row">
+                <button type="button" class="beta-btn-primary" id="wb-tour-ultra-btn" data-guide-open="ultra"><i class="fas fa-compass" aria-hidden="true"></i> Ultra Guia Interativo</button>
+                <button type="button" class="beta-btn-mini" id="wb-tour-full-guide-btn" data-guide-open="full"><i class="fas fa-book-open" aria-hidden="true"></i> Guia Completo</button>
+                <button type="button" class="beta-btn-mini" id="wb-tour-mod-guide-btn" data-guide-open="molecular"><i class="fas fa-microscope" aria-hidden="true"></i> Guia deste Módulo</button>
+              </div>
+              <div class="wb-tour-quick-row">
+                <button type="button" class="beta-btn-mini" id="wb-tour-load-hbs-btn"><i class="fas fa-vial" aria-hidden="true"></i> Testar HbS</button>
                 <button type="button" class="beta-btn-mini" data-tour-go="atlas">1. Atlas Cap. 1</button>
                 <button type="button" class="beta-btn-mini" data-tour-go="missions">2. Missões Práticas</button>
                 <button type="button" class="beta-btn-mini" data-tour-go="dogma">3. Dogma Central</button>
@@ -881,6 +887,7 @@
                       </button>
                     </div>
                   </details>
+                  <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="molecular" title="Guia prático deste módulo"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
                 </div>
                 <div class="wb-compare-group" data-visible-layers="intermediate advanced">
                   <label class="wt-compare-toggle" title="Converter entrada 5'→3' (padrão FASTA/NCBI) automaticamente para fita molde 3'→5'">
@@ -922,6 +929,7 @@
                     <button type="button" class="beta-btn-mini" id="onb-profile-em"><i class="fas fa-user-graduate" aria-hidden="true"></i> Escola / ENEM</button>
                     <button type="button" class="beta-btn-mini" id="onb-profile-grad"><i class="fas fa-flask" aria-hidden="true"></i> Graduação / Pós</button>
                     <button type="button" class="beta-btn-mini" id="onb-profile-prof"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Sou Professor(a)</button>
+                    <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="ultra"><i class="fas fa-compass" aria-hidden="true"></i> Ultra Guia</button>
                   </div>
                 </div>
                 <div class="wb-compare-group">
@@ -1085,6 +1093,9 @@
                     <button type="button" class="beta-btn-mini" id="dogma-tts-btn" aria-pressed="false" title="Ouvir narração da fase atual">
                       <i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir
                     </button>
+                    <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="dogma" title="Guia prático do Dogma Central">
+                      <i class="fas fa-book-open" aria-hidden="true"></i> Guia
+                    </button>
                   </div>
                 </div>
 
@@ -1158,7 +1169,10 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Editor Genômico CRISPR-Cas9 / Cas12a</h2>
-                <span class="badge mono" id="crispr-pam-badge">PAM: 5'-NGG-3' (±)</span>
+                <div class="wb-compare-group">
+                  <span class="badge mono" id="crispr-pam-badge">PAM: 5'-NGG-3' (±)</span>
+                  <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="crispr"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                </div>
               </div>
               <p class="muted-text">Analisa ambas as fitas (+ e −) da sequência ativa para localizar sítios PAM, avaliar
                 especificidade (GC / Seed / Pol III) e simular corte cego (SpCas9) ou escalonado 5'-overhang (Cas12a) com NHEJ/HDR.</p>
@@ -1229,7 +1243,10 @@
 
             <div class="beta-card">
               <div class="wb-section-head">
-                <h2>Laboratório de Genética Mendeliana</h2>
+                <div class="lab-head-title-row">
+                  <h2>Laboratório de Genética Mendeliana</h2>
+                  <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="mendel"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                </div>
                 <div class="mendel-mode-tabs" id="mendel-mode-tabs" role="tablist" aria-label="Modos de Genética Mendeliana">
                   <button type="button" class="beta-btn-mini active" data-mendel-tab="mono">Monoíbrido (2×2)</button>
                   <button type="button" class="beta-btn-mini" data-mendel-tab="di"
@@ -1414,7 +1431,10 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Equilíbrio de Hardy-Weinberg, Seleção &amp; Deriva</h2>
-                <span class="badge mono">p + q = 1</span>
+                <div class="wb-compare-group">
+                  <span class="badge mono">p + q = 1</span>
+                  <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="popgen"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                </div>
               </div>
               <div class="popgen-controls">
                 <label>Modo de cálculo:
@@ -1515,7 +1535,10 @@
 
             <div class="beta-card">
               <div class="wb-section-head">
-                <h2>Laboratório de Heredogramas &amp; Bayes</h2>
+                <div class="lab-head-title-row">
+                  <h2>Laboratório de Heredogramas &amp; Bayes</h2>
+                  <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="pedigree"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                </div>
                 <div class="mendel-mode-tabs" id="pedigree-mode-tabs" role="tablist" aria-label="Ferramentas de Heredogramas">
                   <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-ped-tab="models">Modelos &amp; Bayes</button>
                   <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-ped-tab="nsgc">Construtor Editável NSGC</button>
@@ -1611,7 +1634,10 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <h2>Citogenética &amp; Cariótipo (Classificação de Denver)</h2>
-                <span class="badge mono" id="karyo-iscn">46,XY</span>
+                <div class="wb-compare-group">
+                  <span class="badge mono" id="karyo-iscn">46,XY</span>
+                  <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="karyotype"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                </div>
               </div>
               <div class="mendel-controls">
                 <label>Condição Clínica:
@@ -1691,7 +1717,10 @@
 
             <div class="beta-card">
               <div class="wb-section-head">
-                <h2>Laboratório de Diagnóstico Molecular</h2>
+                <div class="lab-head-title-row">
+                  <h2>Laboratório de Diagnóstico Molecular</h2>
+                  <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="research"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                </div>
                 <div class="mendel-mode-tabs" id="research-mode-tabs" role="tablist" aria-label="Ferramentas de Pesquisa e Diagnóstico">
                   <button type="button" class="beta-btn-mini active" data-res-tab="pcr">PCR &amp; Gel RFLP</button>
                   <button type="button" class="beta-btn-mini" data-res-tab="sanger">Sanger &amp; RT-qPCR</button>
@@ -1913,7 +1942,10 @@
       <template data-lazy-tpl>
             <div class="beta-card">
               <div class="wb-section-head">
-                <h2>Regulação Gênica, Reparo de DNA, Epigenética &amp; NMD</h2>
+                <div class="lab-head-title-row">
+                  <h2>Regulação Gênica, Reparo de DNA, Epigenética &amp; NMD</h2>
+                  <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="regulation"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                </div>
                 <div class="mendel-mode-tabs" id="reg-mode-tabs" role="tablist" aria-label="Sub-módulos de Regulação e Reparo">
                   <button type="button" class="beta-btn-mini active" data-reg-tab="operon">Operons lac / trp</button>
                   <button type="button" class="beta-btn-mini" data-reg-tab="repair">Reparo &amp; PARPi</button>
@@ -2074,7 +2106,10 @@
       <template data-lazy-tpl>
             <div class="beta-card">
               <div class="wb-section-head">
-                <h2>Genômica Clínica, Farmacogenética &amp; Mini-NGS</h2>
+                <div class="lab-head-title-row">
+                  <h2>Genômica Clínica, Farmacogenética &amp; Mini-NGS</h2>
+                  <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="clinical"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                </div>
                 <div class="mendel-mode-tabs" id="clin-mode-tabs" role="tablist" aria-label="Sub-módulos de Genômica Clínica">
                   <button type="button" class="beta-btn-mini active" data-clin-tab="pgx">Farmacogenética CPIC</button>
                   <button type="button" class="beta-btn-mini" data-clin-tab="ngs">Mini-NGS &amp; VCF</button>
@@ -2323,6 +2358,7 @@
           <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-eval-tab="progress"><i class="fas fa-trophy" aria-hidden="true"></i> Meu Progresso</button>
           <button type="button" class="beta-btn-mini is-teacher-tab" role="tab" aria-selected="false" data-eval-tab="docente"><i class="fas fa-file-alt" aria-hidden="true"></i> Gerador de Listas (Docente)</button>
         </div>
+        <button type="button" class="beta-btn-mini full-width guide-ctx-btn" data-guide-open="sector_evaluation"><i class="fas fa-compass" aria-hidden="true"></i> Guia de Avaliação</button>
       </aside>
 
       <div class="eval-main-stage">
@@ -2688,6 +2724,7 @@
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
+        <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_ribosome" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
         <button type="button" class="beta-btn-mini" id="ribo-tts-btn" aria-pressed="false" title="Ouvir etapa atual da tradução"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="ribo-close-btn" aria-label="Fechar">✕</button>
       </div>
@@ -2853,6 +2890,7 @@
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
+        <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_transcription" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
         <button type="button" class="beta-btn-mini" id="tx-tts-btn" aria-pressed="false" title="Ouvir etapa atual da transcrição"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="tx-close-btn" aria-label="Fechar">✕</button>
       </div>
@@ -2991,6 +3029,7 @@
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
+        <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_replication" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
         <button type="button" class="beta-btn-mini" id="repl-tts-btn" aria-pressed="false" title="Ouvir etapa atual da replicação"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="repl-close-btn" aria-label="Fechar">✕</button>
       </div>
@@ -3175,6 +3214,7 @@
           <button type="button" class="beta-btn-mini active" data-studio-switch="structure" aria-current="page">4 Estrutura</button>
         </nav>
         <div class="repl-head-tools">
+          <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_structure" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
           <button type="button" class="beta-btn-mini" id="prot-tts-btn" aria-pressed="false" title="Ouvir explicação do nível atual"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
           <button type="button" class="beta-btn-mini" id="prot-close-btn" aria-label="Fechar">✕</button>
         </div>
@@ -3322,6 +3362,55 @@
       <span id="search-count" class="mono">0 resultados</span>
       <span class="search-kbd-hint mono">↑↓ navegar · Enter abrir · Esc fechar</span>
     </div>
+  </dialog>
+
+  <!-- Central de Guias (Guia Completo + 17 Mini-Guias Contextuais + Portal Ultra Guia) -->
+  <dialog id="guides-dialog" class="beta-dialog guides-dialog" aria-labelledby="guides-dlg-title">
+    <template data-lazy-tpl>
+      <div class="dlg-head">
+        <div>
+          <div class="card-kicker">Documentação Interativa · 100% Offline</div>
+          <h3 class="u-m-0" id="guides-dlg-title"><i class="fas fa-compass" aria-hidden="true"></i> Central de Guias &amp; Ultra Guia</h3>
+        </div>
+        <button type="button" class="beta-btn-mini" id="guides-close-btn" aria-label="Fechar Central de Guias">✕</button>
+      </div>
+
+      <div class="guides-shell">
+        <nav class="guides-nav" aria-label="Navegação da Central de Guias">
+          <button type="button" class="guide-hero-ultra" data-guide-tab="ultra" aria-pressed="false">
+            <span><i class="fas fa-play" aria-hidden="true"></i> Ultra Guia Interativo</span>
+            <span class="orf-frame-badge mono">4 trilhas</span>
+          </button>
+
+          <div class="guides-nav-group">
+            <div class="guides-nav-title">Guia Completo da Aplicação</div>
+            <button type="button" class="guides-ch-btn active" data-guide-ch="overview">1. Visão Geral &amp; Arquitetura</button>
+            <button type="button" class="guides-ch-btn" data-guide-ch="profiles">2. Trilhas por Perfil de Uso</button>
+            <button type="button" class="guides-ch-btn" data-guide-ch="analysis">3. Como Ler &amp; Analisar Dados</button>
+            <button type="button" class="guides-ch-btn" data-guide-ch="tools">4. Atalhos, Offline &amp; Exports</button>
+          </div>
+
+          <div class="guides-nav-group">
+            <div class="guides-nav-title">Mini-Guias por Módulo (17)</div>
+            <label for="guides-search-input" class="sr-only">Filtrar mini-guias</label>
+            <input type="search" id="guides-search-input" class="guides-search-input" placeholder="Filtrar módulo ou estúdio...">
+            <div class="guides-cat-pills" role="group" aria-label="Filtrar por categoria">
+              <button type="button" class="beta-btn-mini active" data-guide-cat="all" aria-pressed="true">Todos</button>
+              <button type="button" class="beta-btn-mini" data-guide-cat="Bancada" aria-pressed="false">Bancada</button>
+              <button type="button" class="beta-btn-mini" data-guide-cat="Estúdio" aria-pressed="false">Estúdios</button>
+              <button type="button" class="beta-btn-mini" data-guide-cat="Setor" aria-pressed="false">Setores</button>
+            </div>
+            <div id="guides-mini-list" class="guides-mini-list"></div>
+          </div>
+        </nav>
+
+        <div id="guides-stage" class="guides-stage" tabindex="0"></div>
+      </div>
+
+      <div class="dialog-actions u-mt-10">
+        <button type="button" id="guides-done-btn" class="beta-btn-primary">Fechar Guias</button>
+      </div>
+    </template>
   </dialog>
 
   <!-- Modal Configurações Unificadas 2.0 (Lazy Template) -->

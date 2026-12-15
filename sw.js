@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v98';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v98';
+const CACHE_BETA = 'protein-synthesis-beta-v99';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v99';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -17,6 +17,7 @@ const BETA_CORE_ASSETS = [
   './assets/style/beta/studios.css',
   './assets/style/beta/labs.css',
   './assets/style/beta/atlas_eval.css',
+  './assets/style/beta/guides.css',
   './assets/style/beta/responsive.css',
   './assets/style/beta/utilities.css',
   './assets/fonts/ibm-plex-mono-400-latin.woff2',
@@ -70,6 +71,8 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/atlas_studio.js',
   './assets/js/beta/dogma_central_studio.js',
   './assets/js/beta/evaluation_studio.js',
+  './assets/js/beta/guides_data.js',
+  './assets/js/beta/guides_hub.js',
   './assets/js/beta/pedagogy_engines.js',
   './assets/js/beta/pedagogy_studio.js',
   './assets/js/beta/protein_structure_engine.js',
