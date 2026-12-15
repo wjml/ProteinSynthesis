@@ -629,7 +629,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       const tipY = yRnaAt(tailStartX);
       const conduitX0 = (isEuk && animStep >= ph.cap5 - 0.15) ? (tailStartX - 11) : (tailStartX - 4);
       const conduitX1 = isEuk ? 65 : 54;
-      const conduitY1 = 351;
+      const conduitY1 = 333;
       if (isEuk && animStep >= ph.cap5 - 0.15) {
         rnaLayer.push(
           `<circle cx="${(tailStartX - 11).toFixed(1)}" cy="${tipY.toFixed(1)}" r="10.5" fill="url(#tx3d-bead-topo)" stroke="var(--surface)" stroke-width="1.5" filter="url(#tx3d-shadow)"/>`,
@@ -680,14 +680,14 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     }
 
     // ─── FAIXA 2: PROCESSAMENTO PROGRESSIVO DO PRÉ-RNAm (CAP 5' · U1/U2 · ATAQUE 2'-OH · LARIAT · POLI-A) ───
-    svgEl.setAttribute('viewBox', '12 6 796 416');
+    svgEl.setAttribute('viewBox', '12 6 796 396');
     const procLayer = [];
-    procLayer.push(`<rect x="12" y="212" width="796" height="210" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
+    procLayer.push(`<rect x="12" y="212" width="796" height="189" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
     procLayer.push(`<text x="26" y="230" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? "2. PROCESSAMENTO PASSO A PASSO DO PRÉ-RNAm (CAP 5' · U1/U2 → ATAQUE 2'-OH → LARIAT · POLI-A)" : "2. TRANSCRITO PROCARIÓTICO CONTÍNUO & TERMINADOR RHO-INDEPENDENTE"}</text>`);
 
-    const trackY = 370;
+    const trackY = 352;
     if (animStep < 0.15) {
-      procLayer.push(`<text x="410" y="324" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Avance para abrir a bolha de transcrição e acompanhar a síntese e maturação do RNA</text>`);
+      procLayer.push(`<text x="410" y="314" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Avance para abrir a bolha de transcrição e acompanhar a síntese e maturação do RNA</text>`);
     } else if (isEuk) {
       const capT = smoothstep(ph.cap5 - 0.85, ph.cap5, animStep);
       const spliceDockT = smoothstep(ph.spliceInit - 0.85, ph.spliceInit, animStep);
@@ -794,7 +794,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
           }
           if (lariatT > 0.25 && (!m.altSplice || segIdx === 1)) {
             const larOp = smoothstep(0.25, 0.85, lariatT);
-            const ly = trackY - 78 - 20 * lariatT;
+            const ly = trackY - 70 - 14 * lariatT;
             const lx = m.altSplice ? midX + 6 : midX;
             procLayer.push(
               `<g class="dogma-svg-hit" data-tx-hit="lariat" tabindex="0" role="button" aria-label="Laço Lariat excisado" opacity="${larOp.toFixed(2)}">`,
@@ -820,7 +820,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
           `</g>`
         );
       }
-      procLayer.push(`<text x="410" y="410" text-anchor="middle" font-size="7.2" font-family="var(--font-mono)" fill="var(--muted)">Arquitetura esquemática: íntrons genômicos evidenciados na maturação co-transcricional (CTD-Ser2P)</text>`);
+      procLayer.push(`<text x="410" y="393" text-anchor="middle" font-size="7.2" font-family="var(--font-mono)" fill="var(--muted)">Arquitetura esquemática: íntrons genômicos evidenciados na maturação co-transcricional (CTD-Ser2P)</text>`);
     } else {
       const termT = smoothstep(ph.terminator - 0.85, ph.terminator, animStep);
       const barW = Math.max(150, Math.round(elongFrac * 475));

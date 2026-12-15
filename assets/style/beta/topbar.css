@@ -170,6 +170,11 @@
   margin-bottom: 10px;
 }
 
+.card-kicker.rail-fold-trigger {
+  font-size: var(--text-3xs);
+  letter-spacing: 0.02em;
+}
+
 .muted-text {
   font-size: var(--text-base);
   color: var(--muted);

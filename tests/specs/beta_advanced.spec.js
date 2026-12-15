@@ -1777,4 +1777,58 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     expect(ovX).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
   });
+
+  test('Regressão: Ctrl+K/Lupa após reload no Atlas, Epistasia sem vazamento e Checkpoints 1-col nos Estúdios', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.goto('/beta');
+    await page.evaluate(() => localStorage.setItem('proteinSynthesis.betaMode', 'atlas'));
+    await page.reload();
+    await expect(page.locator('#view-atlas')).toBeVisible();
+
+    // 1. Lupa e Ctrl+K funcionam mesmo após reload direto no Atlas Vivo
+    await page.locator('#beta-search-btn').click();
+    await expect(page.locator('#search-dialog')).toBeVisible();
+    await page.locator('#search-close-btn').click();
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('#search-dialog')).toBeVisible();
+    await page.locator('#search-close-btn').click();
+
+    // 2. Cap. 7 Epistasia: textos 100% dentro da caixa ROTA EPISTÁTICA
+    await page.locator('#atlas-chapter-tabs [data-atlas-ch="mendel"]').click();
+    await page.locator('#atlas-mendel-select').selectOption('epistasis');
+    const epiBoxCheck = await page.evaluate(() => {
+      const svg = document.querySelector('#atlas-mendel-svg svg');
+      if (!svg) return { ok: false };
+      const rects = svg.querySelectorAll('rect');
+      const box = rects[rects.length - 1]?.getBoundingClientRect();
+      const bad = Array.from(svg.querySelectorAll('text')).filter((t) => {
+        const r = t.getBoundingClientRect();
+        return r.left > box.left - 25 && (r.left < box.left - 2 || r.right > box.right + 2);
+      });
+      return { ok: Boolean(box) && bad.length === 0, bad: bad.map(b => b.textContent) };
+    });
+    expect(epiBoxCheck.ok, `Textos vazando na Rota Epistática: ${JSON.stringify(epiBoxCheck.bad)}`).toBe(true);
+
+    // 3. Checkpoint da Replicação: 1 coluna no painel lateral sem vazamento horizontal
+    await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    await page.locator('#wb-load-hbs-btn').click();
+    await page.locator('#wb-replication-btn').click();
+    await expect(page.locator('#replication-dialog')).toBeVisible();
+    await page.locator('#repl-challenge-btn').click();
+    await expect(page.locator('#repl-checkpoint-card')).toBeVisible();
+    const cpFit = await page.evaluate(() => {
+      const panel = document.querySelector('#replication-dialog .studio-side-panel')?.getBoundingClientRect();
+      const opts = Array.from(document.querySelectorAll('#repl-cp-opts .repl-cp-opt'));
+      return opts.length >= 2 && opts.every((o) => {
+        const r = o.getBoundingClientRect();
+        return r.right <= panel.right + 2 && o.scrollWidth <= o.clientWidth + 2;
+      });
+    });
+    expect(cpFit).toBe(true);
+    await page.locator('#repl-close-btn').click();
+
+    expect(errors).toEqual([]);
+  });
 });

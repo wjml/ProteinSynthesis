@@ -73,6 +73,7 @@
   --repl-pad-y: 26px;
 
   /* Escala tipográfica completa (Onda 4 / Frente 4 v3) */
+  --text-3xs: 0.66rem;
   --text-2xs: 0.72rem;
   --text-md: 1.02rem;
   --text-2xl: 1.56rem;
