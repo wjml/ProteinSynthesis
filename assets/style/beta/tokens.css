@@ -35,8 +35,10 @@
   --danger-soft: #fef2f2;
   --laser-red: #ef4444;
   --cursor-laser: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23ef4444' fill-opacity='0.28'/%3E%3Ccircle cx='12' cy='12' r='5.5' fill='%23ef4444'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23ffffff' fill-opacity='0.92'/%3E%3C/svg%3E") 12 12, crosshair;
-  --success: #16a34a;
+  --success: #147538;
   --success-soft: #f0fdf4;
+  --warn: #9a5b00;
+  --on-warn: #ffffff;
   --supercoil: #9a3412;
   --supercoil-soft: rgba(154, 52, 18, 0.12);
   --tpl-top: #475569;
@@ -140,6 +142,7 @@
   --paper-muted: #475569;
   --paper-border: #cbd5e1;
   --paper-accent: #0f766e;
+  --paper-accent-soft: #f0fdfa;
   --paper-accent-border: #ccfbf1;
   --print-bg: #ffffff;
   --print-fg: #000000;
@@ -196,6 +199,8 @@ body.dark-theme {
   --danger-soft: rgba(248, 81, 73, 0.14);
   --success: #3fb950;
   --success-soft: rgba(63, 185, 80, 0.14);
+  --warn: #e6a82e;
+  --on-warn: #0d1117;
   --supercoil: #fb923c;
   --supercoil-soft: rgba(251, 146, 60, 0.16);
   --tpl-top: #94a3b8;

@@ -416,22 +416,25 @@ export function initPedagogyHub({
         <text x="128" y="15" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">HbS (SS)</text>
         <rect x="28" y="20" width="48" height="44" rx="4" fill="var(--surface-alt)" stroke="var(--border)"/>
         <rect x="104" y="20" width="48" height="44" rx="4" fill="var(--surface-alt)" stroke="var(--border)"/>
-        <rect x="36" y="42" width="32" height="3.5" rx="1.5" fill="var(--accent)"/><text x="52" y="39" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">113 pb</text>
-        <rect x="36" y="53" width="32" height="3.5" rx="1.5" fill="var(--accent)" opacity="0.8"/><text x="52" y="63" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">88+93</text>
-        <rect x="112" y="30" width="32" height="4.2" rx="1.5" fill="var(--danger)"/><text x="128" y="27" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">201 pb</text>
-        <rect x="112" y="54" width="32" height="3.2" rx="1.5" fill="var(--accent)" opacity="0.75"/><text x="128" y="63" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">93 pb</text>
+        <rect x="36" y="40" width="32" height="3.6" rx="1.5" fill="var(--accent)"/><text x="52" y="37" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">175 pb</text>
+        <rect x="36" y="53" width="32" height="3.4" rx="1.5" fill="var(--accent)" opacity="0.82"/><text x="52" y="63" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">119 pb</text>
+        <rect x="112" y="29" width="32" height="4.4" rx="1.5" fill="var(--danger)"/><text x="128" y="26" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">294 pb</text>
+        <text x="128" y="52" text-anchor="middle" font-size="6.2" font-family="var(--font-mono)" fill="var(--muted)">sem corte DdeI</text>
       </svg>`;
     }
-    if (caseId === 'case_cftr') {
-      return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Deleção in-frame de 3 pb c.1521_1523delCTT em CFTR">
+    if (caseId === 'case_lynch') {
+      return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Painel IHQ MMR e MSI-High da Síndrome de Lynch">
         <rect x="2" y="2" width="176" height="70" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-        <text x="90" y="16" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">CFTR Éxon 11 · ΔF508</text>
-        <text x="90" y="34" text-anchor="middle" font-size="8.6" font-family="var(--font-mono)" fill="var(--fg)">ATC ATC <tspan fill="var(--danger)" text-decoration="line-through">TTT</tspan> GGT</text>
-        <text x="90" y="50" text-anchor="middle" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">Ile507 · [ΔPhe508] · Gly509</text>
-        <text x="90" y="64" text-anchor="middle" font-size="6.8" font-family="var(--font-mono)" fill="var(--muted)">Deleção in-frame (−3 pb)</text>
+        <text x="90" y="15" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">IHQ MMR · Síndrome de Lynch</text>
+        <rect x="14" y="23" width="34" height="17" rx="4" fill="var(--success-soft)" stroke="var(--success)"/><text x="31" y="34" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--success)">MLH1+</text>
+        <rect x="52" y="23" width="34" height="17" rx="4" fill="var(--success-soft)" stroke="var(--success)"/><text x="69" y="34" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--success)">PMS2+</text>
+        <rect x="92" y="23" width="36" height="17" rx="4" fill="var(--danger-soft)" stroke="var(--danger)"/><text x="110" y="34" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">MSH2−</text>
+        <rect x="132" y="23" width="36" height="17" rx="4" fill="var(--danger-soft)" stroke="var(--danger)"/><text x="150" y="34" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">MSH6−</text>
+        <rect x="14" y="48" width="152" height="14" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" stroke-opacity="0.5"/>
+        <text x="90" y="57.5" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">MSI-High · 5/5 marcadores instáveis</text>
       </svg>`;
     }
-    if (caseId === 'case_pgx' || caseId === 'case_cyp2d6') {
+    if (caseId === 'case_codeine' || caseId === 'case_pgx' || caseId === 'case_cyp2d6') {
       return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Escala Activity Score CYP2D6 CPIC">
         <rect x="2" y="2" width="176" height="70" rx="8" fill="var(--surface)" stroke="var(--border)"/>
         <text x="90" y="15" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">CPIC · CYP2D6 Activity Score</text>

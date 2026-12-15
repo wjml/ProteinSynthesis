@@ -766,5 +766,5 @@ body[data-layer="basic"] #wb-welcome-banner { display: none; }
 .wb-mission-text { flex: 1 1 155px; }
 .wb-mission-go { margin-left: auto; padding: 2px 7px; font-size: var(--text-2xs); flex-shrink: 0; }
 .wb-missions-card.is-all-done { border-color: var(--success); background: color-mix(in srgb, var(--success) 6%, var(--surface)); }
-#wb-missions-badge.is-missions-gold { background: var(--warn); color: var(--ink-on-dark); border-color: var(--warn); }
+#wb-missions-badge.is-missions-gold { background: var(--warn); color: var(--on-warn); border-color: var(--warn); }
 #wb-missions-badge.is-missions-gold::before { content: '★ '; }

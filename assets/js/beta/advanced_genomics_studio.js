@@ -278,7 +278,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       const lactose = $('lac-lactose-select')?.value === 'present';
       const genotype = $('lac-genotype-select')?.value || 'wt';
       const lac = simulateLacOperon({ glucose, lactose, genotype });
-      const expected = lac.levelPct >= 50 ? 'high' : (lac.levelPct > 5 ? 'low' : 'off');
+      const expected = lac.repressorBound ? 'off' : (lac.capActive ? 'high' : 'low');
       const ok = btn.dataset.lacPoe === expected;
       lacPoeRevealed = true;
       lacPoeCard.querySelectorAll('[data-lac-poe]').forEach((b) => {

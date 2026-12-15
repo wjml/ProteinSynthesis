@@ -251,8 +251,8 @@ export const CLINICAL_CASE_TRAILS = {
     evidence: {
       tag: 'EVIDÊNCIA LABORATORIAL · PCR-RFLP DdeI (HBB Éxon 1 — 294 pb)',
       lines: [
-        'HbA (WT · 5\'-CTGAG-3\'): clivado por DdeI → 113 pb + 88 pb + 93 pb',
-        'HbS (c.20A>T · 5\'-CTGTG-3\'): perda do sítio → banda diagnóstica 201 pb + 93 pb',
+        'HbA (WT · 5\'-CTGAG-3\'): clivado por DdeI → 175 pb + 119 pb',
+        'HbS (c.20A>T · 5\'-CTGTG-3\'): perda do sítio → banda diagnóstica única de 294 pb',
         'Eletroforese Hb: HbS = 91% · HbF = 6% · HbA₂ = 3% · HbA = 0% (Homozigoto SS)'
       ]
     },
@@ -274,13 +274,13 @@ export const CLINICAL_CASE_TRAILS = {
         stage: 'Etapa 2/3 · Confirmação Laboratorial (PCR-RFLP)',
         prompt: 'Ao digerir o amplicon de 294 pb do éxon 1 de HBB com a enzima DdeI (5\'-C↓TNAG-3\'), qual perfil confirma homozigose SS?',
         opts: [
-          'Perda do sítio polimórfico DdeI no códon 7 → banda diagnóstica maior não clivada (ex.: 201 pb em vez de 113+88 pb)',
+          'Perda do sítio polimórfico DdeI no códon 7 → banda diagnóstica maior não clivada (294 pb em vez de 175 + 119 pb)',
           'Fragmentação completa do DNA em arraste necrótico inespecífico',
           'Duplicação de bandas indicando trissomia do cromossomo 11',
           'Presença simultânea de picos idênticos em 4 canais de Sanger sem diferença de base'
         ],
         ans: 0,
-        rationale: 'A transição c.20A>T altera CTGAG (sítio DdeI) para CTGTG, abolindo o corte enzimático característico do alelo HbA.'
+        rationale: 'A transversão c.20A>T altera CTGAG (sítio DdeI) para CTGTG, abolindo o corte enzimático característico do alelo HbA.'
       },
       {
         stage: 'Etapa 3/3 · Aconselhamento Genético Familiar',

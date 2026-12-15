@@ -315,7 +315,7 @@
               <div class="inline-exp-header">
                 <div>
                   <strong><i class="fas fa-vial"></i> Experimento Embutido</strong>
-                  <select id="atlas-disease-select" class="beta-btn-mini u-ml-8">
+                  <select id="atlas-disease-select" class="beta-btn-mini u-ml-8" aria-label="Selecionar doença genética para inspecionar mutação">
                     <option value="sickle">Anemia Falciforme (HBB · Glu6Val)</option>
                     <option value="thalassemia">Beta-Talassemia (Stop Prematuro)</option>
                     <option value="cftr">Fibrose Cística (CFTR · ΔF508)</option>
@@ -425,7 +425,7 @@
             <div class="inline-experiment-card">
               <div class="inline-exp-header">
                 <strong><i class="fas fa-seedling"></i> Cenário Genético</strong>
-                <select id="atlas-mendel-select" class="beta-btn-mini">
+                <select id="atlas-mendel-select" class="beta-btn-mini" aria-label="Selecionar modelo de herança mendeliana ou epistasia">
                   <option value="complete">Dominância Completa (3 : 1)</option>
                   <option value="incomplete">Dominância Incompleta (1 : 2 : 1)</option>
                   <option value="abo">Sistema ABO / Codominância</option>
@@ -640,7 +640,7 @@
                 <button type="button" class="rail-collapse-btn" id="atlas-right-toggle" aria-pressed="false" aria-label="Recolher painel de anotações" title="Recolher anotações">›</button>
               </div>
             </div>
-            <textarea id="notebook-input" class="beta-textarea" rows="4"
+            <textarea id="notebook-input" class="beta-textarea" rows="4" aria-label="Anotações pessoais do capítulo atual no caderno"
               placeholder="Escreva suas observações deste capítulo (salvo localmente neste navegador, mesmo offline)..."></textarea>
             <button type="button" class="beta-btn-primary full-width" id="notebook-save-btn">
               <i class="fas fa-save" aria-hidden="true"></i>
@@ -1667,11 +1667,11 @@
                 <div class="wb-section-head">
                   <div class="strand-panel-title">SIMULADOR DE NÃO-DISJUNÇÃO MEIÓTICA</div>
                   <div class="wb-compare-group">
-                    <select id="karyo-meiosis-origin">
+                    <select id="karyo-meiosis-origin" aria-label="Origem parental da não-disjunção meiótica">
                       <option value="maternal">Origem Materna (Ovogênese)</option>
                       <option value="paternal">Origem Paterna (Espermatogênese)</option>
                     </select>
-                    <select id="karyo-meiosis-phase">
+                    <select id="karyo-meiosis-phase" aria-label="Fase da meiose em que ocorre a não-disjunção">
                       <option value="meiosis1">Não-Disjunção na Meiose I</option>
                       <option value="meiosis2">Não-Disjunção na Meiose II</option>
                     </select>
@@ -2584,10 +2584,10 @@
           <details class="docente-header-details" id="docente-header-details">
             <summary class="docente-header-summary"><i class="fas fa-sliders-h" aria-hidden="true"></i> Personalizar cabeçalho &amp; QR da folha A4 (opcional)</summary>
             <div class="docente-header-inputs">
-              <input type="text" id="docente-school" class="docente-text-input" placeholder="Instituição / Escola (opcional)">
-              <input type="text" id="docente-teacher" class="docente-text-input" placeholder="Professor(a) (opcional)">
-              <input type="text" id="docente-class" class="docente-text-input" placeholder="Turma / Disciplina (opcional)">
-              <input type="url" id="docente-qr-base" class="docente-text-input docente-qr-base-input mono" placeholder="URL base do QR Code (ex.: https://seusite.edu.br/beta — opcional)">
+              <input type="text" id="docente-school" class="docente-text-input" aria-label="Instituição ou escola (opcional)" placeholder="Instituição / Escola (opcional)">
+              <input type="text" id="docente-teacher" class="docente-text-input" aria-label="Nome do professor ou professora (opcional)" placeholder="Professor(a) (opcional)">
+              <input type="text" id="docente-class" class="docente-text-input" aria-label="Turma ou disciplina (opcional)" placeholder="Turma / Disciplina (opcional)">
+              <input type="url" id="docente-qr-base" class="docente-text-input docente-qr-base-input mono" aria-label="URL base do QR Code da avaliação (opcional)" placeholder="URL base do QR Code (ex.: https://seusite.edu.br/beta — opcional)">
             </div>
           </details>
           <div class="docente-controls">
@@ -3050,7 +3050,7 @@
           <p id="repl-fork-dir-note" class="repl-fork-dir-note mono" hidden>
             ⇄ Espelho da Forquilha Esquerda: na bolha bidirecional, a <strong>fita superior (5'→3')</strong> passa a atuar como <strong>Fita Líder contínua</strong> para a esquerda, enquanto a <strong>fita inferior (3'→5')</strong> torna-se a <strong>Fita Tardia (Okazaki)</strong>. Clique novamente em "Ori" para voltar à Forquilha Direita.
           </p>
-          <button type="button" class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" aria-pressed="false" data-visible-layers="intermediate advanced" title="Bolha bidirecional: clique para alternar visão entre Forquilha Direita e Forquilha Esquerda"></button>
+          <button type="button" class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" aria-pressed="false" aria-label="Alternar visão da bolha bidirecional entre Forquilha Direita e Forquilha Esquerda" data-visible-layers="intermediate advanced" title="Bolha bidirecional: clique para alternar visão entre Forquilha Direita e Forquilha Esquerda"></button>
         </div>
 
         <div class="repl-labels-col">

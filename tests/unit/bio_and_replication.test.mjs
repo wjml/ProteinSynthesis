@@ -813,6 +813,9 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   // 3. qPCR Curva Padrão & Melting + ACMG Bayes posterior
   const std100 = eng.computeQpcrStandardCurve(100);
   assert.equal(std100.slope, -3.32);
+  assert.equal(std100.points[0].ct, 19);
+  assert.equal(std100.points[1].ct, 22.32);
+  assert.ok(std100.points[4].ct > std100.points[0].ct, 'Diluições maiores em qPCR devem elevar o Ct');
   const melt = eng.computeMeltCurve({ tmAmplicon: 83.0, hasPrimerDimer: true });
   assert.ok(melt.curve.length > 40);
   const dimerPt = melt.curve.find(p => p.temp === 73.5);
@@ -853,7 +856,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v102/);
+  assert.match(swSrc, /protein-synthesis-beta-v103/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1519,4 +1522,24 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(tokensCss, /body\.dark-theme\[data-theme-family="psychedelic"\]/);
   assert.match(tokensCss, /body\[data-theme-family="oscillo"\]/);
   assert.match(tokensCss, /body\.dark-theme\[data-theme-family="oscillo"\]/);
+  // Rodada 1 Auditoria: P0s (Docente escuro, POE lac, Casos SVG/RFLP, CRISPR FALLBACK_DISEASES, XD III-4, tokens CSS)
+  const { PEDIGREE_PATTERNS } = await import('../../assets/js/beta/labs_extra.js');
+  assert.equal(PEDIGREE_PATTERNS.XD.genotypes['III-4'], 'XᵃY');
+  const { CLINICAL_CASE_TRAILS } = await import('../../assets/js/beta/pedagogy_engines.js');
+  assert.match(CLINICAL_CASE_TRAILS.case_hbs.evidence.lines[0], /175 pb \+ 119 pb/);
+  assert.match(CLINICAL_CASE_TRAILS.case_hbs.evidence.lines[1], /294 pb/);
+  assert.match(CLINICAL_CASE_TRAILS.case_hbs.steps[1].rationale, /transversão/);
+  const basicLabsSrc = fs.readFileSync('assets/js/beta/workbench/basic_labs_controller.js', 'utf8');
+  assert.match(basicLabsSrc, /import\s*\{[^}]*FALLBACK_DISEASES[^}]*\}\s*from\s*'\.\.\/bio\.js'/);
+  const advGenSrc = fs.readFileSync('assets/js/beta/advanced_genomics_studio.js', 'utf8');
+  assert.match(advGenSrc, /lac\.repressorBound\s*\?\s*'off'\s*:\s*\(lac\.capActive\s*\?\s*'high'\s*:\s*'low'\)/);
+  assert.match(pedJs, /caseId === 'case_lynch'/);
+  assert.match(pedJs, /caseId === 'case_codeine'/);
+  assert.match(tokensCss, /--warn:/);
+  assert.match(tokensCss, /--on-warn:/);
+  assert.match(tokensCss, /--paper-accent-soft:/);
+  assert.match(atlasEvalCss, /\.docente-preview\s*\{[\s\S]*?color:\s*var\(--fg\);/);
+  const guidesCssSrc = fs.readFileSync('assets/style/beta/guides.css', 'utf8');
+  assert.doesNotMatch(guidesCssSrc, /--shadow-dialog/);
+  assert.doesNotMatch(atlasEvalCss, /--radius-xs/);
 });

@@ -260,7 +260,10 @@
   --muted: var(--paper-muted);
   --border: var(--paper-border);
   --accent: var(--paper-accent);
+  --accent-soft: var(--paper-accent-soft);
+  --accent-border: var(--paper-accent-border);
   background: var(--bg);
+  color: var(--fg);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 16px;
@@ -1167,7 +1170,7 @@ button.prog-mission-chip:focus-visible {
   color: var(--success);
   padding: 4px 6px;
   background: var(--success-soft);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   text-align: center;
 }
 

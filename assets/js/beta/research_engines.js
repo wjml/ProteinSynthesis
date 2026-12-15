@@ -738,7 +738,7 @@ export function computeQpcrStandardCurve(effPct = 100) {
   const baseCt = 19.0;
   const points = [0, -1, -2, -3, -4].map(logDil => ({
     logDil,
-    ct: Number((baseCt - slope * logDil).toFixed(2))
+    ct: Number((baseCt + slope * logDil).toFixed(2))
   }));
   return { eff, slope, r2, points };
 }

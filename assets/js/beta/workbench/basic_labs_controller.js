@@ -5,7 +5,7 @@
  * Heredogramas SVG/Bayes e Cariótipo (Denver) + Meiose.
  */
 
-import { convertCodingToTemplate } from '../bio.js';
+import { convertCodingToTemplate, FALLBACK_DISEASES } from '../bio.js';
 import {
   findPamTargets, simulateCrisprRepair, checkHdrPamPreservation,
   computePunnett, computeDihybrid, computeEpistasis, computeAbo,
@@ -97,8 +97,8 @@ export function createBasicLabsController({
             if (ext) {
               state.activeRef = ext;
               state.wildDna = ext.wildDna;
-              $('wb-dna-input').value = ext.mutDna;
-              
+              const isCoding = Boolean($('wb-coding-mode')?.checked);
+              $('wb-dna-input').value = isCoding ? convertCodingToTemplate(ext.mutDna) : ext.mutDna;
               refreshWorkbench();
               runCrisprScan();
             }

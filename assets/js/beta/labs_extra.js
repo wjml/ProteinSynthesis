@@ -53,7 +53,7 @@ export const PEDIGREE_PATTERNS = {
     genotypes: {
       'I-1': 'XᴬY', 'I-2': 'XᵃXᵃ',
       'II-1': 'XᴬXᵃ', 'II-2': 'XᵃY', 'II-3': 'XᴬXᵃ', 'II-4': 'XᵃY',
-      'III-1': 'XᵃY', 'III-2': 'XᴬXᵃ', 'III-3': 'XᵃY', 'III-4': 'XᵃXᵃ'
+      'III-1': 'XᵃY', 'III-2': 'XᴬXᵃ', 'III-3': 'XᵃY', 'III-4': 'XᵃY'
     }
   },
   MT: {
