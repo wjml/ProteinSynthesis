@@ -2723,7 +2723,6 @@
       </div>
 
       <aside class="studio-side-panel">
-        <p class="ribo-status" id="ribo-status" role="status" aria-live="polite"></p>
         <div class="repl-hud mono" id="ribo-hud">
           <span class="orf-frame-badge" id="ribo-hud-step">Códon: 0 / 0</span>
           <span class="orf-frame-badge" id="ribo-hud-wobble" data-visible-layers="intermediate advanced">Wobble: —</span>
@@ -2776,6 +2775,7 @@
       </div>
 
       <div class="dlg-footer">
+      <p class="ribo-status repl-status-bar" id="ribo-status" role="status" aria-live="polite"></p>
       <div class="repl-scrubber-wrap mono" id="ribo-scrubber-wrap">
         <span id="ribo-scrubber-label">Passo 0 / 0</span>
         <input type="range" id="ribo-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da tradução">
@@ -2857,7 +2857,6 @@
       </div>
 
       <aside class="studio-side-panel">
-        <p class="ribo-status" id="tx-status" role="status" aria-live="polite"></p>
         <div class="repl-hud mono" id="tx-hud">
           <span class="orf-frame-badge" id="tx-hud-phase">Etapa: Promotor</span>
           <span class="orf-frame-badge" id="tx-hud-rna-len">RNA: 0 nt</span>
@@ -2910,6 +2909,7 @@
       </div>
 
       <div class="dlg-footer">
+      <p class="ribo-status repl-status-bar" id="tx-status" role="status" aria-live="polite"></p>
       <div class="repl-scrubber-wrap mono" id="tx-scrubber-wrap">
         <span id="tx-scrubber-label">Etapa 0 / 0</span>
         <input type="range" id="tx-scrubber" class="repl-scrubber" min="0" max="1" value="0" step="1" aria-label="Linha do tempo da transcrição e splicing">
@@ -3167,7 +3167,6 @@
       </div>
 
       <aside class="studio-side-panel">
-        <p class="repl-status" id="prot-status" role="status" aria-live="polite"></p>
         <div class="prot-struct-hud mono" id="prot-struct-hud">
           <span class="orf-frame-badge" id="prot-hud-model">Peptídeo Ativo</span>
           <span class="orf-frame-badge" id="prot-hud-bonds">Ligações Peptídicas (1ª): 100% Intactas</span>
@@ -3242,6 +3241,7 @@
       </div>
 
       <div class="dlg-footer">
+      <p class="repl-status repl-status-bar" id="prot-status" role="status" aria-live="polite"></p>
       <div class="repl-scrubber-wrap mono">
         <span id="prot-scrubber-label">Dobramento: 1ª</span>
         <input type="range" id="prot-scrubber" class="repl-scrubber" min="0" max="300" step="2" value="0" aria-label="Progresso contínuo do dobramento de 1ª a 4ª ordem">

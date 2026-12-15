@@ -1194,11 +1194,11 @@
 .beta-dialog-xl .dlg-footer .repl-status-bar {
   width: 100%;
   box-sizing: border-box;
-  height: 48px;
-  min-height: 48px;
-  max-height: 48px;
+  height: 54px;
+  min-height: 54px;
+  max-height: 54px;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   overflow-y: auto;
   line-height: 1.35;
   padding: 6px 12px;
@@ -1207,9 +1207,9 @@
 
 @media (max-height: 820px) {
   .beta-dialog-xl .dlg-footer .repl-status-bar {
-    height: 44px;
-    min-height: 44px;
-    max-height: 44px;
+    height: 48px;
+    min-height: 48px;
+    max-height: 48px;
   }
 }
 

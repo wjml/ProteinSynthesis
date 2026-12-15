@@ -561,7 +561,7 @@
 
 .beta-dialog-xl .dlg-body.is-split-stage {
   display: grid;
-  grid-template-columns: minmax(0, 62fr) minmax(380px, 38fr);
+  grid-template-columns: minmax(0, 66fr) minmax(330px, 34fr);
   gap: 0;
   padding: 0;
   overflow: hidden;
