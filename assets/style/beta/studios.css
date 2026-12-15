@@ -976,8 +976,12 @@
 
 .repl-cp-opts {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 8px;
+}
+
+.studio-side-panel .repl-cp-opts {
+  grid-template-columns: 1fr;
 }
 
 .repl-cp-opt {
@@ -991,6 +995,9 @@
   font-family: inherit;
   cursor: pointer;
   line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 

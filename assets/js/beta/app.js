@@ -707,10 +707,21 @@ async function init() {
 
   router.bindNavigation();
   router.setLayer(getPref('proteinSynthesis.betaLayer', 'intermediate'));
-  router.setMode(getPref('proteinSynthesis.betaMode', 'workbench'));
   inspector.applyForLab('molecular');
   inspector.syncContext('molecular');
   views.bindJumpAtlasLinks(document);
+
+  const urlSeq = new URLSearchParams(window.location.search).get('seq');
+  if (urlSeq) {
+    const cleanUrlSeq = urlSeq.toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000);
+    if (cleanUrlSeq && $('wb-dna-input')) {
+      $('wb-dna-input').value = cleanUrlSeq;
+      state.wildDna = cleanUrlSeq;
+      state.customTitle = 'Sequência via Link (?seq=)';
+    }
+  }
+  await Promise.all([molApi.refreshWorkbench(), molApi.renderSnapshots()]);
+  router.setMode(getPref('proteinSynthesis.betaMode', 'workbench'));
 
   $('wb-tour-load-hbs-btn')?.addEventListener('click', () => document.querySelector('#wb-ref-list .ref-item')?.click());
   $('wb-projector-lab-select')?.addEventListener('change', (e) => router.switchLab(e.target.value));
@@ -750,17 +761,6 @@ async function init() {
     else if (go === 'dogma') router.switchLab('dogma');
     else if (go === 'structure') await studios.openProtein(4);
   });
-
-  const urlSeq = new URLSearchParams(window.location.search).get('seq');
-  if (urlSeq) {
-    const cleanUrlSeq = urlSeq.toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000);
-    if (cleanUrlSeq) {
-      $('wb-dna-input').value = cleanUrlSeq;
-      state.wildDna = cleanUrlSeq;
-      state.customTitle = 'Sequência via Link (?seq=)';
-    }
-  }
-  await Promise.all([molApi.refreshWorkbench(), molApi.renderSnapshots()]);
 
   initSearchPalette({
     getDiseases: () => state.diseases,

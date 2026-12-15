@@ -282,10 +282,12 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28, { animated =
     helixHost.textContent = '';
 
     const svg = elSvg('svg', { viewBox: '0 0 300 134', role: 'img', 'aria-label': 'Dupla hélice B-DNA 3D antiparalela animada' });
+    const gBack = elSvg('g');
     const gRungs = elSvg('g');
-    const gStrands = elSvg('g');
+    const gHalo = elSvg('g');
+    const gFront = elSvg('g');
     const gHud = elSvg('g');
-    svg.append(gRungs, gStrands, gHud);
+    svg.append(gBack, gRungs, gHalo, gFront, gHud);
 
     // Polaridades e legenda estática
     gHud.appendChild(elSvg('text', { x: 12, y: 46, 'font-size': 9.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "5'"));
@@ -300,20 +302,38 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28, { animated =
     const numRungs = 13;
     const atTarget = Math.max(1, Math.min(numRungs - 1, Math.round((2 * a / 100) * numRungs)));
     const pairTypes = Array.from({ length: numRungs }, (_, i) => ((i * 7 + 3) % numRungs) < atTarget);
-    const GROOVE_OFFSET = 2.38;
-    const samples = 44;
+    const samples = 56;
 
     const drawFrame = (spinPhase) => {
-      gRungs.textContent = '';
-      gStrands.textContent = '';
+      const back = [];
+      const rungs = [];
+      const halo = [];
+      const front = [];
+
+      const pts = [];
+      for (let i = 0; i <= samples; i++) {
+        const f = i / samples;
+        const x = 26 + f * 248;
+        const ang = f * Math.PI * 2.5 + spinPhase;
+        pts.push({
+          x,
+          yTop: 56 - Math.cos(ang) * 26,
+          yBot: 56 - Math.cos(ang + GROOVE_OFFSET) * 26,
+          dTop: Math.sin(ang),
+          dBot: Math.sin(ang + GROOVE_OFFSET),
+          bubEnv: 0
+        });
+      }
+      emitHelixRibbon(pts, true, 'var(--tpl-top)', back, halo, front, { widths: [2.4, 3.0, 3.6, 4.1] });
+      emitHelixRibbon(pts, false, 'var(--tpl-bot)', back, halo, front, { widths: [2.4, 3.0, 3.6, 4.1] });
 
       const items = [];
       for (let idx = 0; idx < numRungs; idx++) {
         const frac = (idx + 0.5) / numRungs;
         const x = 32 + frac * 236;
         const ang = frac * Math.PI * 2.5 + spinPhase;
-        const y1 = 56 - Math.cos(ang) * 28;
-        const y2 = 56 - Math.cos(ang + GROOVE_OFFSET) * 28;
+        const y1 = 56 - Math.cos(ang) * 26;
+        const y2 = 56 - Math.cos(ang + GROOVE_OFFSET) * 26;
         const z = Math.sin(ang);
         const isAt = pairTypes[idx];
         const bTop = isAt ? (idx % 2 === 0 ? 'A' : 'T') : (idx % 2 === 0 ? 'G' : 'C');
@@ -322,81 +342,34 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28, { animated =
         items.push({ x, y1, y2, z, isAt, bTop, bBot, cTop: colMap[bTop], cBot: colMap[bBot] });
       }
 
-      // Desenha os degraus ordenados por profundidade
       items.sort((u, v) => u.z - v.z).forEach((it) => {
-        const op = (0.58 + (it.z + 1) * 0.21).toFixed(2);
+        const span = Math.abs(it.y2 - it.y1);
+        if (span < 6) return;
+        const op = (0.64 + (it.z + 1) * 0.18).toFixed(2);
         const topPur = it.bTop === 'A' || it.bTop === 'G';
         const splitFrac = topPur ? 0.57 : 0.43;
         const jm = it.y1 + (it.y2 - it.y1) * splitFrac;
         const hCount = it.isAt ? 2 : 3;
-
-        gRungs.appendChild(elSvg('line', {
-          x1: it.x.toFixed(1), y1: it.y1.toFixed(1),
-          x2: it.x.toFixed(1), y2: jm.toFixed(1),
-          stroke: it.cTop, 'stroke-width': 4.4, 'stroke-linecap': 'round', opacity: op
-        }));
-        gRungs.appendChild(elSvg('line', {
-          x1: it.x.toFixed(1), y1: jm.toFixed(1),
-          x2: it.x.toFixed(1), y2: it.y2.toFixed(1),
-          stroke: it.cBot, 'stroke-width': 4.4, 'stroke-linecap': 'round', opacity: op
-        }));
-
-        // Pontos de ponte de hidrogênio na junção
+        rungs.push(
+          `<line x1="${it.x.toFixed(1)}" y1="${it.y1.toFixed(1)}" x2="${it.x.toFixed(1)}" y2="${jm.toFixed(1)}" stroke="${it.cTop}" stroke-width="4.2" stroke-linecap="round" opacity="${op}"/>`,
+          `<line x1="${it.x.toFixed(1)}" y1="${jm.toFixed(1)}" x2="${it.x.toFixed(1)}" y2="${it.y2.toFixed(1)}" stroke="${it.cBot}" stroke-width="4.2" stroke-linecap="round" opacity="${op}"/>`
+        );
         for (let hi = 0; hi < hCount; hi++) {
-          const hy = jm + (hi - (hCount - 1) / 2) * 2.5;
-          gRungs.appendChild(elSvg('circle', { cx: it.x.toFixed(1), cy: hy.toFixed(1), r: 1.05, fill: 'var(--surface)' }));
+          const hy = jm + (hi - (hCount - 1) / 2) * 2.4;
+          rungs.push(`<circle cx="${it.x.toFixed(1)}" cy="${hy.toFixed(1)}" r="1.05" fill="var(--surface)"/>`);
         }
-
-        if (Math.abs(it.y2 - it.y1) > 22) {
-          gRungs.appendChild(elSvg('text', {
-            x: it.x.toFixed(1), y: (it.y1 + (jm - it.y1) * 0.45 + 2.4).toFixed(1),
-            'text-anchor': 'middle', 'font-size': 6.4, 'font-weight': 800,
-            'font-family': 'IBM Plex Mono, monospace', fill: '#fff', 'pointer-events': 'none'
-          }, it.bTop));
-          gRungs.appendChild(elSvg('text', {
-            x: it.x.toFixed(1), y: (jm + (it.y2 - jm) * 0.65 + 2.4).toFixed(1),
-            'text-anchor': 'middle', 'font-size': 6.4, 'font-weight': 800,
-            'font-family': 'IBM Plex Mono, monospace', fill: '#fff', 'pointer-events': 'none'
-          }, it.bBot));
+        if (span > 22) {
+          rungs.push(
+            `<text x="${it.x.toFixed(1)}" y="${(it.y1 + (jm - it.y1) * 0.45 + 2.3).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="#fff" pointer-events="none">${it.bTop}</text>`,
+            `<text x="${it.x.toFixed(1)}" y="${(jm + (it.y2 - jm) * 0.65 + 2.3).toFixed(1)}" text-anchor="middle" font-size="6.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="#fff" pointer-events="none">${it.bBot}</text>`
+          );
         }
       });
 
-      // Duas fitas açúcar-fosfato com oclusão em cruzamentos
-      for (let i = 0; i < samples; i++) {
-        const f0 = i / samples;
-        const f1 = (i + 1) / samples;
-        const x0 = 26 + f0 * 248;
-        const x1 = 26 + f1 * 248;
-        const a0 = f0 * Math.PI * 2.5 + spinPhase;
-        const a1 = f1 * Math.PI * 2.5 + spinPhase;
-
-        const y1a = 56 - Math.cos(a0) * 28;
-        const y1b = 56 - Math.cos(a1) * 28;
-        const z1 = Math.sin((a0 + a1) / 2);
-
-        const y2a = 56 - Math.cos(a0 + GROOVE_OFFSET) * 28;
-        const y2b = 56 - Math.cos(a1 + GROOVE_OFFSET) * 28;
-        const z2 = Math.sin((a0 + a1) / 2 + GROOVE_OFFSET);
-
-        const segs = [
-          { yA: y1a, yB: y1b, z: z1, stroke: 'var(--tpl-top)' },
-          { yA: y2a, yB: y2b, z: z2, stroke: 'var(--tpl-bot)' }
-        ].sort((u, v) => u.z - v.z);
-
-        segs.forEach((seg) => {
-          if (seg.z > 0.05) {
-            gStrands.appendChild(elSvg('line', {
-              x1: x0.toFixed(1), y1: seg.yA.toFixed(1), x2: x1.toFixed(1), y2: seg.yB.toFixed(1),
-              stroke: 'var(--surface)', 'stroke-width': 6.5, 'stroke-linecap': 'round'
-            }));
-          }
-          gStrands.appendChild(elSvg('line', {
-            x1: x0.toFixed(1), y1: seg.yA.toFixed(1), x2: x1.toFixed(1), y2: seg.yB.toFixed(1),
-            stroke: seg.stroke, 'stroke-width': seg.z > 0 ? 3.8 : 3.0,
-            opacity: seg.z > 0 ? 0.98 : 0.62, 'stroke-linecap': 'round'
-          }));
-        });
-      }
+      gBack.innerHTML = back.join('');
+      gRungs.innerHTML = rungs.join('');
+      gHalo.innerHTML = halo.join('');
+      gFront.innerHTML = front.join('');
     };
 
     helixHost.appendChild(svg);

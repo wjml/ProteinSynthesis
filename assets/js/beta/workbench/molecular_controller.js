@@ -544,6 +544,7 @@ async function refreshWorkbench() {
 async function renderSnapshots() {
   const list = await listRecords('snapshots');
   const host = $('wb-snapshots-list');
+  if (!host) return;
   host.textContent = '';
   if (!list.length) {
     host.textContent = 'Nenhum snapshot salvo ainda.';

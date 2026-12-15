@@ -278,7 +278,7 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
 
   svg.appendChild(elSvg('text', { x: 16, y: 22, 'font-size': 11, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, sc.cross));
 
-  const colW = Math.floor(428 / sc.items.length);
+  const colW = Math.floor((mode === 'epistasis' ? 412 : 428) / sc.items.length);
 
   sc.items.forEach((it, idx) => {
     const cx = 14 + idx * colW + colW / 2;
@@ -345,12 +345,17 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
   });
 
   // Mini Quadro de Punnett 2x2 (ou rota epistática) à direita para ligar genótipo → fenótipo
-  svg.appendChild(elSvg('rect', { x: 448, y: 34, width: 138, height: 78, rx: 10, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
+  const boxX = mode === 'epistasis' ? 432 : 448;
+  const boxW = mode === 'epistasis' ? 156 : 138;
+  const boxCx = boxX + boxW / 2;
+  svg.appendChild(elSvg('rect', { x: boxX, y: 34, width: boxW, height: 78, rx: 10, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
   if (mode === 'epistasis') {
-    svg.appendChild(elSvg('text', { x: 517, y: 48, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'ROTA EPISTÁTICA'));
-    svg.appendChild(elSvg('text', { x: 517, y: 65, 'text-anchor': 'middle', 'font-size': 8, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, 'B/b → Melanina (Preto/Choc.)'));
-    svg.appendChild(elSvg('text', { x: 517, y: 80, 'text-anchor': 'middle', 'font-size': 8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'ee → Bloqueia depósito (Amarelo)'));
-    svg.appendChild(elSvg('text', { x: 517, y: 98, 'text-anchor': 'middle', 'font-size': 7.5, fill: 'var(--muted)' }, '9 B_E_ : 3 bbE_ : 4 __ee'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 47, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'ROTA EPISTÁTICA'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 60, 'text-anchor': 'middle', 'font-size': 7.4, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, 'B/b → Melanina'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 70, 'text-anchor': 'middle', 'font-size': 7.0, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Preto (B_) · Choc. (bb)'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 83, 'text-anchor': 'middle', 'font-size': 7.4, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'ee → Bloqueia depósito'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 93, 'text-anchor': 'middle', 'font-size': 7.0, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'Labrador Amarelo (__ee)'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 105, 'text-anchor': 'middle', 'font-size': 7.1, fill: 'var(--muted)' }, '9 B_E_ : 3 bbE_ : 4 __ee'));
   } else {
     const pCells = mode === 'incomplete'
       ? [['R', 'r'], ['R', 'r'], ['RR', 'Rr', 'Rr', 'rr']]
