@@ -144,7 +144,7 @@
   --print-bg: #ffffff;
   --print-fg: #000000;
 
-  /* Swatches dos 3 pares de tema para o seletor em Configurações 2.0 */
+  /* Swatches dos 5 pares de tema para o seletor em Configurações */
   --swatch-editorial-light-bg: #f8f7f4;
   --swatch-editorial-light-accent: #0f766e;
   --swatch-editorial-dark-bg: #0d1117;
@@ -157,6 +157,14 @@
   --swatch-nordic-light-accent: #2b5b84;
   --swatch-nordic-dark-bg: #262e3d;
   --swatch-nordic-dark-accent: #88c0d0;
+  --swatch-luxe-light-bg: #f8f4ed;
+  --swatch-luxe-light-accent: #7a283b;
+  --swatch-luxe-dark-bg: #1b161a;
+  --swatch-luxe-dark-accent: #e0b361;
+  --swatch-psychedelic-light-bg: #fff0fb;
+  --swatch-psychedelic-light-accent: #b8007a;
+  --swatch-psychedelic-dark-bg: #170833;
+  --swatch-psychedelic-dark-accent: #00e5ff;
 
 }
 
@@ -536,6 +544,322 @@ body.dark-theme[data-theme-family="nordic"] {
   --quiz-opt-hover-bg: rgba(136, 192, 208, 0.18);
   --code-panel-bg: #171c26;
   --svg-ink-shadow: rgba(236, 239, 244, 0.22);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * PAR DE TEMAS 4: MAISON LUXE — ALABASTRO (Claro) ↔ VELUDO (Escuro)
+ * ═══════════════════════════════════════════════════════════════ */
+body[data-theme-family="luxe"] {
+  color-scheme: light;
+  --bg: #f8f4ed;
+  --surface: #ffffff;
+  --surface-alt: #f0e9dd;
+  --surface-elevated: #ffffff;
+  --fg: #1d1614;
+  --text: var(--fg);
+  --muted: #5c4e48;
+  --border: #ddd2c3;
+  --border-subtle: rgba(29, 22, 20, 0.09);
+  --accent: #7a283b;
+  --accent-hover: #621e2e;
+  --accent-soft: #fbf2f4;
+  --accent-border: #d9a3af;
+  --on-accent: #ffffff;
+
+  --base-a: #1d4ed8;
+  --base-t: #8a5409;
+  --base-c: #166547;
+  --base-g: #9e1c2e;
+  --base-u: #6b2e9b;
+  --on-base-a: #ffffff;
+  --on-base-t: #ffffff;
+  --on-base-c: #ffffff;
+  --on-base-g: #ffffff;
+  --on-base-u: #ffffff;
+
+  --danger: #9e1c2e;
+  --danger-soft: #fdf2f4;
+  --success: #166547;
+  --success-soft: #eef8f3;
+  --supercoil: #8a5409;
+  --supercoil-soft: rgba(138, 84, 9, 0.13);
+  --tpl-top: #4d403b;
+  --tpl-bot: #6e5d56;
+  --strand-lead: #1d4ed8;
+  --strand-lag: #7a283b;
+  --enz-hel: #9e1c2e;
+  --enz-hel-soft: rgba(158, 28, 46, 0.13);
+  --enz-topo: #6b2e9b;
+  --enz-topo-soft: rgba(107, 46, 155, 0.14);
+  --enz-ssb: #6e5d56;
+  --enz-primase: #166547;
+  --enz-fix: #166547;
+  --enz-lig: #8a5409;
+  --pol-lead: #1d1614;
+  --pol-lag: #423530;
+  --chem-apolar: #8a5409;
+  --chem-polar: #7a283b;
+  --chem-acid: #9e1c2e;
+  --chem-basic: #1d4ed8;
+  --on-chem-apolar: #ffffff;
+  --on-chem-polar: #ffffff;
+  --on-chem-acid: #ffffff;
+  --on-chem-basic: #ffffff;
+  --sanger-a: #166547;
+  --sanger-t: #9e1c2e;
+  --sanger-c: #1d4ed8;
+  --sanger-g: #3a2e2a;
+  --chip-neutral-bg: #ede5d8;
+  --chip-neutral-fg: #3a2e2a;
+  --banner-muted: var(--muted);
+  --diff-same-ink: #6b5c55;
+  --base-a-ink: #1d4ed8;
+  --base-t-ink: #7d4a05;
+  --base-c-ink: #145c40;
+  --base-g-ink: #9e1c2e;
+  --badge-apolar-fg: #7d4a05;
+  --quiz-opt-border: var(--border);
+  --quiz-opt-hover-bg: var(--accent-soft);
+  --code-panel-bg: #181316;
+  --shadow-card: 0 2px 10px rgba(42, 26, 20, 0.05), 0 1px 2px rgba(42, 26, 20, 0.06);
+}
+
+body.dark-theme[data-theme-family="luxe"] {
+  color-scheme: dark;
+  --bg: #120f12;
+  --surface: #1b161a;
+  --surface-alt: #251f24;
+  --surface-elevated: #2d252b;
+  --fg: #f5efe6;
+  --text: var(--fg);
+  --muted: #b8a89d;
+  --border: #42363c;
+  --border-subtle: rgba(245, 239, 230, 0.11);
+  --accent: #e0b361;
+  --accent-hover: #ecc780;
+  --accent-soft: rgba(224, 179, 97, 0.15);
+  --accent-border: rgba(224, 179, 97, 0.42);
+  --on-accent: #18120e;
+
+  --base-a: #7db4f8;
+  --base-t: #e6bc6a;
+  --base-c: #5fd1a6;
+  --base-g: #f08b9d;
+  --base-u: #caa0f8;
+  --on-base-a: #161114;
+  --on-base-t: #161114;
+  --on-base-c: #161114;
+  --on-base-g: #161114;
+  --on-base-u: #161114;
+
+  --danger: #f495a5;
+  --danger-soft: rgba(240, 139, 157, 0.14);
+  --success: #5fd1a6;
+  --success-soft: rgba(95, 209, 166, 0.15);
+  --supercoil: #e6bc6a;
+  --supercoil-soft: rgba(230, 188, 106, 0.18);
+  --tpl-top: #a6958d;
+  --tpl-bot: #cbbcb4;
+  --strand-lead: #7db4f8;
+  --strand-lag: #e0b361;
+  --enz-hel: #f08b9d;
+  --enz-hel-soft: rgba(240, 139, 157, 0.18);
+  --enz-topo: #caa0f8;
+  --enz-topo-soft: rgba(202, 160, 248, 0.20);
+  --enz-ssb: #b8a89d;
+  --enz-primase: #5fd1a6;
+  --enz-fix: #7db4f8;
+  --enz-lig: #e6bc6a;
+  --pol-lead: #f5efe6;
+  --pol-lag: #d9cdc2;
+  --chem-apolar: #e6bc6a;
+  --chem-polar: #5fd1a6;
+  --chem-acid: #f08b9d;
+  --chem-basic: #7db4f8;
+  --on-chem-apolar: #161114;
+  --on-chem-polar: #161114;
+  --on-chem-acid: #161114;
+  --on-chem-basic: #161114;
+  --sanger-a: #5fd1a6;
+  --sanger-t: #f08b9d;
+  --sanger-c: #7db4f8;
+  --sanger-g: #f5efe6;
+  --chip-neutral-bg: #2c2429;
+  --chip-neutral-fg: #e7ddd3;
+  --banner-muted: #c8b9ae;
+  --diff-same-ink: #b0a096;
+  --base-a-ink: #7db4f8;
+  --base-t-ink: #e6bc6a;
+  --base-c-ink: #5fd1a6;
+  --base-g-ink: #f08b9d;
+  --badge-apolar-fg: #e6bc6a;
+  --quiz-opt-border: #55464e;
+  --quiz-opt-hover-bg: rgba(224, 179, 97, 0.16);
+  --code-panel-bg: #0e0b0e;
+  --svg-ink-shadow: rgba(245, 239, 230, 0.22);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * PAR DE TEMAS 5: ACID PRISM — POP SOLAR (Claro) ↔ NEON RAVE (Escuro)
+ * Psicodélico, colorido e funky com contraste WCAG AA calibrado
+ * ═══════════════════════════════════════════════════════════════ */
+body[data-theme-family="psychedelic"] {
+  color-scheme: light;
+  --bg: #fff3fb;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(255, 79, 216, 0.14), transparent 34%),
+    radial-gradient(circle at 88% 18%, rgba(0, 212, 255, 0.14), transparent 36%),
+    radial-gradient(circle at 52% 92%, rgba(255, 214, 0, 0.14), transparent 40%);
+  --surface: #ffffff;
+  --surface-alt: #f5e6ff;
+  --surface-elevated: #ffffff;
+  --fg: #1b0738;
+  --text: var(--fg);
+  --muted: #542d78;
+  --border: #d59ef5;
+  --border-subtle: rgba(123, 31, 162, 0.16);
+  --accent: #b8007a;
+  --accent-hover: #940062;
+  --accent-soft: #ffe8f7;
+  --accent-border: #e06be0;
+  --on-accent: #ffffff;
+
+  --base-a: #0052e0;
+  --base-t: #a34200;
+  --base-c: #00754a;
+  --base-g: #c2005b;
+  --base-u: #7b1fa2;
+  --on-base-a: #ffffff;
+  --on-base-t: #ffffff;
+  --on-base-c: #ffffff;
+  --on-base-g: #ffffff;
+  --on-base-u: #ffffff;
+
+  --danger: #b8003d;
+  --danger-soft: #ffe6f0;
+  --success: #00754a;
+  --success-soft: #e3fff3;
+  --supercoil: #a34200;
+  --supercoil-soft: rgba(163, 66, 0, 0.14);
+  --tpl-top: #4b1d7a;
+  --tpl-bot: #6d2ca8;
+  --strand-lead: #0052e0;
+  --strand-lag: #b8007a;
+  --enz-hel: #c2005b;
+  --enz-hel-soft: rgba(194, 0, 91, 0.14);
+  --enz-topo: #7b1fa2;
+  --enz-topo-soft: rgba(123, 31, 162, 0.15);
+  --enz-ssb: #542d78;
+  --enz-primase: #00754a;
+  --enz-fix: #0052e0;
+  --enz-lig: #a34200;
+  --pol-lead: #1b0738;
+  --pol-lag: #3b1366;
+  --chem-apolar: #a34200;
+  --chem-polar: #00754a;
+  --chem-acid: #c2005b;
+  --chem-basic: #0052e0;
+  --on-chem-apolar: #ffffff;
+  --on-chem-polar: #ffffff;
+  --on-chem-acid: #ffffff;
+  --on-chem-basic: #ffffff;
+  --sanger-a: #00754a;
+  --sanger-t: #c2005b;
+  --sanger-c: #0052e0;
+  --sanger-g: #3b1366;
+  --chip-neutral-bg: #f1dcff;
+  --chip-neutral-fg: #34115c;
+  --banner-muted: var(--muted);
+  --diff-same-ink: #5f3487;
+  --base-a-ink: #0052e0;
+  --base-t-ink: #993d00;
+  --base-c-ink: #006b43;
+  --base-g-ink: #b80054;
+  --badge-apolar-fg: #993d00;
+  --quiz-opt-border: var(--border);
+  --quiz-opt-hover-bg: var(--accent-soft);
+  --code-panel-bg: #170833;
+  --shadow-card: 0 3px 14px rgba(184, 0, 122, 0.10), 0 1px 3px rgba(0, 82, 224, 0.08);
+}
+
+body.dark-theme[data-theme-family="psychedelic"] {
+  color-scheme: dark;
+  --bg: #0c041c;
+  background-image:
+    radial-gradient(circle at 14% 12%, rgba(255, 79, 216, 0.22), transparent 36%),
+    radial-gradient(circle at 86% 18%, rgba(0, 229, 255, 0.20), transparent 38%),
+    radial-gradient(circle at 50% 94%, rgba(216, 255, 31, 0.12), transparent 42%);
+  --surface: #170833;
+  --surface-alt: #240e4d;
+  --surface-elevated: #2d1261;
+  --fg: #fcf6ff;
+  --text: var(--fg);
+  --muted: #c8a8f5;
+  --border: #612eb0;
+  --border-subtle: rgba(255, 79, 216, 0.26);
+  --accent: #00e5ff;
+  --accent-hover: #6bf0ff;
+  --accent-soft: rgba(0, 229, 255, 0.16);
+  --accent-border: rgba(255, 79, 216, 0.58);
+  --on-accent: #0c041c;
+
+  --base-a: #00e5ff;
+  --base-t: #d8ff1f;
+  --base-c: #2bff88;
+  --base-g: #ff57c8;
+  --base-u: #c88cff;
+  --on-base-a: #0c041c;
+  --on-base-t: #0c041c;
+  --on-base-c: #0c041c;
+  --on-base-g: #0c041c;
+  --on-base-u: #0c041c;
+
+  --danger: #ff6b9d;
+  --danger-soft: rgba(255, 87, 200, 0.16);
+  --success: #2bff88;
+  --success-soft: rgba(43, 255, 136, 0.16);
+  --supercoil: #ffd000;
+  --supercoil-soft: rgba(255, 208, 0, 0.18);
+  --tpl-top: #b68bf5;
+  --tpl-bot: #d4b8ff;
+  --strand-lead: #00e5ff;
+  --strand-lag: #ff57c8;
+  --enz-hel: #ff57c8;
+  --enz-hel-soft: rgba(255, 87, 200, 0.20);
+  --enz-topo: #c88cff;
+  --enz-topo-soft: rgba(200, 140, 255, 0.22);
+  --enz-ssb: #c8a8f5;
+  --enz-primase: #2bff88;
+  --enz-fix: #00e5ff;
+  --enz-lig: #d8ff1f;
+  --pol-lead: #fcf6ff;
+  --pol-lag: #e1caff;
+  --chem-apolar: #d8ff1f;
+  --chem-polar: #2bff88;
+  --chem-acid: #ff57c8;
+  --chem-basic: #00e5ff;
+  --on-chem-apolar: #0c041c;
+  --on-chem-polar: #0c041c;
+  --on-chem-acid: #0c041c;
+  --on-chem-basic: #0c041c;
+  --sanger-a: #2bff88;
+  --sanger-t: #ff57c8;
+  --sanger-c: #00e5ff;
+  --sanger-g: #fcf6ff;
+  --chip-neutral-bg: #2c125c;
+  --chip-neutral-fg: #f0dfff;
+  --banner-muted: #d3b8fa;
+  --diff-same-ink: #b997eb;
+  --base-a-ink: #00e5ff;
+  --base-t-ink: #d8ff1f;
+  --base-c-ink: #2bff88;
+  --base-g-ink: #ff57c8;
+  --badge-apolar-fg: #d8ff1f;
+  --quiz-opt-border: #7842cc;
+  --quiz-opt-hover-bg: rgba(255, 79, 216, 0.20);
+  --code-panel-bg: #080214;
+  --svg-ink-shadow: rgba(0, 229, 255, 0.28);
+  --shadow-card: 0 4px 18px rgba(255, 79, 216, 0.14), 0 0 0 1px rgba(0, 229, 255, 0.14);
 }
 
 /* Paleta Daltônica Okabe-Ito (WCAG AA em claro e escuro — prevalece sobre todas as famílias de tema) */

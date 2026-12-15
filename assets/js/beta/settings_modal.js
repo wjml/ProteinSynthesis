@@ -10,7 +10,7 @@ import { getTtsRate, setTtsRate } from './a11y_tts.js';
 import { THEME_FAMILIES } from './core/projector.js';
 
 export const SETTINGS_DEFAULTS = {
-  themeFamily: 'editorial',  // 'editorial' | 'dracula' | 'nordic'
+  themeFamily: 'editorial',  // 'editorial' | 'dracula' | 'nordic' | 'luxe' | 'psychedelic'
   theme: 'light',            // 'light' | 'dark'
   cbSafe: false,             // Paleta Okabe-Ito
   fontScale: 'normal',       // 'compact' | 'normal' | 'large'
@@ -46,7 +46,7 @@ export function getAppSettings() {
   const rawScale = getPref('proteinSynthesis.fontScale', 'normal');
   const rawFamily = getPref('proteinSynthesis.themeFamily', SETTINGS_DEFAULTS.themeFamily);
   return {
-    themeFamily: ['editorial', 'dracula', 'nordic'].includes(rawFamily) ? rawFamily : 'editorial',
+    themeFamily: Object.prototype.hasOwnProperty.call(THEME_FAMILIES, rawFamily) ? rawFamily : 'editorial',
     theme: getPref('proteinSynthesis.theme', SETTINGS_DEFAULTS.theme) === 'dark' ? 'dark' : 'light',
     cbSafe: getPref('proteinSynthesis.cbSafe', '0') === '1',
     fontScale: ['compact', 'large'].includes(rawScale) ? rawScale : 'normal',

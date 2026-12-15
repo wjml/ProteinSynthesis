@@ -28,7 +28,8 @@ export function initGuidesHub({
   molApi,
   getPedagogyApi,
   showToast,
-  onLaunchTour
+  onLaunchTour,
+  onOpenShortcuts
 }) {
   const dialog = $('guides-dialog');
   if (!dialog) return { open: () => {}, close: () => {} };
@@ -129,7 +130,7 @@ export function initGuidesHub({
     dialog.querySelectorAll('[data-guide-tab]').forEach((b) => {
       const isAct = b.dataset.guideTab === activeView;
       b.classList.toggle('active', isAct);
-      b.setAttribute('aria-pressed', String(isAct));
+      b.setAttribute('aria-selected', String(isAct));
     });
     dialog.querySelectorAll('[data-guide-cat]').forEach((b) => {
       const isAct = b.dataset.guideCat === activeCat;
@@ -302,7 +303,10 @@ export function initGuidesHub({
     expActions.append(runBtn, tourBtn);
     expBox.append(expSteps, expActions);
 
-    stage.append(purposeBox, ctrlBox, obsBox, expBox);
+    const twoCol = el('div', 'guide-mini-2col');
+    twoCol.append(ctrlBox, obsBox);
+
+    stage.append(purposeBox, twoCol, expBox);
   };
 
   const renderTourLauncher = (stage) => {
@@ -340,13 +344,28 @@ export function initGuidesHub({
 
   const renderAll = () => {
     renderNav();
-    const stage = $('guides-stage');
-    if (!stage) return;
-    stage.textContent = '';
-    if (activeView === 'tour') renderTourLauncher(stage);
-    else if (activeView === 'mini') renderMiniGuide(stage);
-    else renderFullGuide(stage);
-    stage.scrollTop = 0;
+    const pTour = $('guides-pane-tour');
+    const pFull = $('guides-pane-full');
+    const pMini = $('guides-pane-mini');
+    if (pTour) pTour.hidden = activeView !== 'tour';
+    if (pFull) pFull.hidden = activeView !== 'full';
+    if (pMini) pMini.hidden = activeView !== 'mini';
+
+    if (activeView === 'tour' && pTour) {
+      pTour.textContent = '';
+      renderTourLauncher(pTour);
+      pTour.scrollTop = 0;
+    } else if (activeView === 'mini' && $('guides-mini-stage')) {
+      const st = $('guides-mini-stage');
+      st.textContent = '';
+      renderMiniGuide(st);
+      st.scrollTop = 0;
+    } else if ($('guides-full-stage')) {
+      const st = $('guides-full-stage');
+      st.textContent = '';
+      renderFullGuide(st);
+      st.scrollTop = 0;
+    }
   };
 
   const mountModal = () => {
@@ -357,6 +376,10 @@ export function initGuidesHub({
 
     $('guides-close-btn')?.addEventListener('click', () => dialog.close());
     $('guides-done-btn')?.addEventListener('click', () => dialog.close());
+    $('guides-shortcuts-btn')?.addEventListener('click', () => {
+      dialog.close();
+      onOpenShortcuts?.();
+    });
     dialog.addEventListener('close', () => shelveHost?.(dialog));
 
     dialog.querySelectorAll('[data-guide-tab]').forEach((b) => {

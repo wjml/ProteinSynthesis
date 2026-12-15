@@ -1,33 +1,121 @@
 /* ProteinSynthesis Beta 3.0 — Central de Guias (Guia Completo, 17 Mini-Guias & Portal da Básica) */
 
 .guides-dialog {
-  width: min(1040px, calc(100vw - 24px));
-  max-height: min(86vh, 760px);
-  padding: 16px 18px;
+  width: min(1060px, calc(100vw - 24px));
+  max-height: min(88vh, 780px);
+  padding: 16px 20px;
 }
 
 .guides-dialog[open] {
   display: flex;
   flex-direction: column;
+  gap: 12px;
 }
 
-.guides-shell {
+.guides-dlg-head {
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 0;
+}
+
+.guides-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+}
+
+.guides-mode-tabs .beta-btn-mini {
+  border-color: transparent;
+  background: transparent;
+  padding: 4px 11px;
+  min-height: var(--ctrl-h-sm);
+  white-space: nowrap;
+}
+
+.guides-mode-tabs .beta-btn-mini.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.guides-body {
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   flex: 1 1 auto;
   overflow: hidden;
 }
 
+.guides-pane-full {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.guides-shell {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.guides-shell.is-mini-layout {
+  grid-template-columns: 268px minmax(0, 1fr);
+}
+
 .guides-nav {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-height: 0;
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: 8px;
   border-right: 1px solid var(--border-subtle);
+}
+
+.guide-mini-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.guides-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.guides-foot-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs);
+}
+
+.guides-foot-hint kbd {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--fg);
+  font-size: var(--text-2xs);
 }
 
 .guide-hero-ultra {
@@ -318,17 +406,27 @@
 }
 
 @media (max-width: 900px) {
-  .guides-shell {
+  .guides-dlg-head {
+    grid-template-columns: 1fr auto;
+  }
+  .guides-mode-tabs {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .guides-shell,
+  .guides-shell.is-mini-layout {
     grid-template-columns: 1fr;
   }
   .guides-nav {
-    max-height: 210px;
+    max-height: 190px;
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
     padding-bottom: 8px;
     padding-right: 0;
   }
-  .guide-cards-grid {
+  .guide-cards-grid,
+  .guide-mini-2col {
     grid-template-columns: 1fr;
   }
 }

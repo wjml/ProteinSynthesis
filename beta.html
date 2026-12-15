@@ -87,7 +87,7 @@
       </button>
 
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-settings-btn"
-        aria-label="Configurações unificadas" title="Configurações Unificadas">
+        aria-label="Configurações" title="Configurações">
         <i class="fas fa-cog" aria-hidden="true"></i>
       </button>
     </div>
@@ -3364,62 +3364,72 @@
     </div>
   </dialog>
 
-  <!-- Central de Guias (Guia Completo + 17 Mini-Guias Contextuais + Tour Interativo) -->
+  <!-- Central de Guias (3 Abas: Tour Interativo, Guia Completo e 17 Mini-Guias) -->
   <dialog id="guides-dialog" class="beta-dialog guides-dialog" aria-labelledby="guides-dlg-title">
     <template data-lazy-tpl>
-      <div class="dlg-head">
+      <div class="dlg-head guides-dlg-head">
         <div>
-          <div class="card-kicker">Documentação Interativa · 100% Offline</div>
-          <h3 class="u-m-0" id="guides-dlg-title"><i class="fas fa-compass" aria-hidden="true"></i> Central de Guias &amp; Tour Interativo</h3>
+          <div class="card-kicker">Documentação &amp; Roteiros · 100% Offline</div>
+          <h3 class="u-m-0" id="guides-dlg-title"><i class="fas fa-compass" aria-hidden="true"></i> Central de Guias</h3>
         </div>
+        <nav class="guides-mode-tabs" role="tablist" aria-label="Seções da Central de Guias">
+          <button type="button" class="beta-btn-mini" role="tab" data-guide-tab="tour" aria-selected="false"><i class="fas fa-play" aria-hidden="true"></i> Tour Interativo</button>
+          <button type="button" class="beta-btn-mini active" role="tab" data-guide-tab="full" aria-selected="true"><i class="fas fa-book-open" aria-hidden="true"></i> Guia Completo</button>
+          <button type="button" class="beta-btn-mini" role="tab" data-guide-tab="mini" aria-selected="false"><i class="fas fa-th-large" aria-hidden="true"></i> Por Módulo (17)</button>
+        </nav>
         <button type="button" class="beta-btn-mini" id="guides-close-btn" aria-label="Fechar Central de Guias">✕</button>
       </div>
 
-      <div class="guides-shell">
-        <nav class="guides-nav" aria-label="Navegação da Central de Guias">
-          <button type="button" class="guide-hero-ultra" data-guide-tab="tour" aria-pressed="false">
-            <span><i class="fas fa-play" aria-hidden="true"></i> Tour Guiado Interativo</span>
-            <span class="orf-frame-badge mono">4 roteiros</span>
-          </button>
+      <div id="guides-body" class="guides-body">
+        <!-- Painel 1: Tour Guiado Interativo (full-width 2x2) -->
+        <div id="guides-pane-tour" class="guides-pane-full" hidden></div>
 
-          <div class="guides-nav-group">
-            <div class="guides-nav-title">Guia Completo da Aplicação</div>
+        <!-- Painel 2: Guia Completo (TOC 4 capítulos + leitura) -->
+        <div id="guides-pane-full" class="guides-shell is-full-layout">
+          <nav class="guides-nav" aria-label="Capítulos do Guia Completo">
+            <div class="guides-nav-title">Capítulos</div>
             <button type="button" class="guides-ch-btn active" data-guide-ch="overview">1. Visão Geral &amp; Arquitetura</button>
             <button type="button" class="guides-ch-btn" data-guide-ch="profiles">2. Trilhas por Perfil de Uso</button>
             <button type="button" class="guides-ch-btn" data-guide-ch="analysis">3. Como Ler &amp; Analisar Dados</button>
             <button type="button" class="guides-ch-btn" data-guide-ch="tools">4. Atalhos, Offline &amp; Exports</button>
-          </div>
+          </nav>
+          <div id="guides-full-stage" class="guides-stage" tabindex="0"></div>
+        </div>
 
-          <div class="guides-nav-group">
-            <div class="guides-nav-title">Mini-Guias por Módulo (17)</div>
+        <!-- Painel 3: 17 Mini-Guias por Módulo (Master-Detail dedicado) -->
+        <div id="guides-pane-mini" class="guides-shell is-mini-layout" hidden>
+          <aside class="guides-nav" aria-label="Lista de 17 Mini-Guias">
             <label for="guides-search-input" class="sr-only">Filtrar mini-guias</label>
-            <input type="search" id="guides-search-input" class="guides-search-input" placeholder="Filtrar módulo ou estúdio...">
+            <input type="search" id="guides-search-input" class="guides-search-input" placeholder="Buscar módulo ou estúdio...">
             <div class="guides-cat-pills" role="group" aria-label="Filtrar por categoria">
-              <button type="button" class="beta-btn-mini active" data-guide-cat="all" aria-pressed="true">Todos</button>
+              <button type="button" class="beta-btn-mini active" data-guide-cat="all" aria-pressed="true">Todos (17)</button>
               <button type="button" class="beta-btn-mini" data-guide-cat="Bancada" aria-pressed="false">Bancada</button>
               <button type="button" class="beta-btn-mini" data-guide-cat="Estúdio" aria-pressed="false">Estúdios</button>
               <button type="button" class="beta-btn-mini" data-guide-cat="Setor" aria-pressed="false">Setores</button>
             </div>
             <div id="guides-mini-list" class="guides-mini-list"></div>
-          </div>
-        </nav>
-
-        <div id="guides-stage" class="guides-stage" tabindex="0"></div>
+          </aside>
+          <div id="guides-mini-stage" class="guides-stage" tabindex="0"></div>
+        </div>
       </div>
 
-      <div class="dialog-actions u-mt-10">
-        <button type="button" id="guides-done-btn" class="beta-btn-primary">Fechar Guias</button>
+      <div class="guides-foot">
+        <div class="guides-foot-hint">
+          <span class="muted-text u-m-0">Pressione <kbd class="mono">?</kbd> para ver atalhos de teclado</span>
+          <button type="button" class="beta-btn-mini" id="guides-shortcuts-btn">Atalhos (?)</button>
+        </div>
+        <button type="button" id="guides-done-btn" class="beta-btn-primary">Fechar</button>
       </div>
     </template>
   </dialog>
 
-  <!-- Modal Configurações Unificadas 2.0 (Lazy Template) -->
+  <!-- Modal Configurações (Lazy Template) -->
   <dialog id="settings-dialog" class="beta-dialog beta-dialog-lg settings-dialog-v2" aria-labelledby="settings-dialog-title">
     <template data-lazy-tpl>
       <div class="dlg-head u-mb-10">
         <div>
-          <div class="card-kicker">Central de Preferências · Offline &amp; Sincronização ao Vivo</div>
-          <h3 id="settings-dialog-title" class="u-m-0"><i class="fas fa-cog" aria-hidden="true"></i> Configurações Unificadas</h3>
+          <div class="card-kicker">Preferências · Offline &amp; Sincronização ao Vivo</div>
+          <h3 id="settings-dialog-title" class="u-m-0"><i class="fas fa-cog" aria-hidden="true"></i> Configurações</h3>
         </div>
         <button type="button" class="beta-btn-mini" id="settings-close-btn" aria-label="Fechar configurações">✕</button>
       </div>
@@ -3447,9 +3457,11 @@
             <label class="settings-row">
               <span>Estilo visual (par Claro &amp; Escuro)</span>
               <select id="cfg-theme-family">
-                <option value="editorial">Editorial / BenchLab (Padrão)</option>
-                <option value="dracula">Alucard (Twilight) / Dracula</option>
+                <option value="editorial">BioAteliê (Marfim / Grafite) · Padrão</option>
+                <option value="dracula">Tepes Dusk (Alucard / Dracula)</option>
                 <option value="nordic">Nordic Lab (Polar / Aurora)</option>
+                <option value="luxe">Maison Luxe (Alabastro / Veludo)</option>
+                <option value="psychedelic">Acid Prism (Pop Solar / Neon Rave)</option>
               </select>
             </label>
             <div class="settings-theme-cards" role="radiogroup" aria-label="Escolher par de tema claro e escuro">
@@ -3458,16 +3470,16 @@
                   <span class="theme-swatch-half is-light"><span class="theme-swatch-dot"></span></span>
                   <span class="theme-swatch-half is-dark"><span class="theme-swatch-dot"></span></span>
                 </span>
-                <span class="theme-pair-title">Editorial / BenchLab</span>
-                <span class="theme-pair-sub">Papel &amp; Grafite IDE</span>
+                <span class="theme-pair-title">BioAteliê</span>
+                <span class="theme-pair-sub">Marfim · Grafite</span>
               </button>
               <button type="button" class="theme-pair-card" data-theme-family-pick="dracula" role="radio" aria-checked="false">
                 <span class="theme-swatch-pair is-dracula" aria-hidden="true">
                   <span class="theme-swatch-half is-light"><span class="theme-swatch-dot"></span></span>
                   <span class="theme-swatch-half is-dark"><span class="theme-swatch-dot"></span></span>
                 </span>
-                <span class="theme-pair-title">Alucard / Dracula</span>
-                <span class="theme-pair-sub">Twilight &amp; Dracula</span>
+                <span class="theme-pair-title">Tepes Dusk</span>
+                <span class="theme-pair-sub">Alucard · Dracula</span>
               </button>
               <button type="button" class="theme-pair-card" data-theme-family-pick="nordic" role="radio" aria-checked="false">
                 <span class="theme-swatch-pair is-nordic" aria-hidden="true">
@@ -3475,14 +3487,30 @@
                   <span class="theme-swatch-half is-dark"><span class="theme-swatch-dot"></span></span>
                 </span>
                 <span class="theme-pair-title">Nordic Lab</span>
-                <span class="theme-pair-sub">Polar &amp; Aurora</span>
+                <span class="theme-pair-sub">Polar · Aurora</span>
+              </button>
+              <button type="button" class="theme-pair-card" data-theme-family-pick="luxe" role="radio" aria-checked="false">
+                <span class="theme-swatch-pair is-luxe" aria-hidden="true">
+                  <span class="theme-swatch-half is-light"><span class="theme-swatch-dot"></span></span>
+                  <span class="theme-swatch-half is-dark"><span class="theme-swatch-dot"></span></span>
+                </span>
+                <span class="theme-pair-title">Maison Luxe</span>
+                <span class="theme-pair-sub">Alabastro · Veludo</span>
+              </button>
+              <button type="button" class="theme-pair-card" data-theme-family-pick="psychedelic" role="radio" aria-checked="false">
+                <span class="theme-swatch-pair is-psychedelic" aria-hidden="true">
+                  <span class="theme-swatch-half is-light"><span class="theme-swatch-dot"></span></span>
+                  <span class="theme-swatch-half is-dark"><span class="theme-swatch-dot"></span></span>
+                </span>
+                <span class="theme-pair-title">Acid Prism</span>
+                <span class="theme-pair-sub">Pop Solar · Neon Rave</span>
               </button>
             </div>
             <label class="settings-row">
               <span>Modo da interface</span>
               <select id="cfg-theme">
-                <option value="light">Claro (Editorial)</option>
-                <option value="dark">Escuro (BenchLab IDE)</option>
+                <option value="light">Claro (Marfim)</option>
+                <option value="dark">Escuro (Grafite)</option>
               </select>
             </label>
             <label class="settings-row">

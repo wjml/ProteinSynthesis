@@ -11,9 +11,11 @@ import { emitSettingsChanged } from '../settings_modal.js';
 const $ = (id) => document.getElementById(id);
 
 export const THEME_FAMILIES = {
-  editorial: { name: 'Editorial / BenchLab', light: 'Claro (Editorial)', dark: 'Escuro (BenchLab IDE)' },
-  dracula: { name: 'Alucard / Dracula', light: 'Claro (Alucard / Twilight)', dark: 'Escuro (Dracula)' },
-  nordic: { name: 'Nordic Lab', light: 'Claro (Nordic Polar)', dark: 'Escuro (Nordic Aurora)' }
+  editorial: { name: 'BioAteliê', light: 'Claro (Marfim)', dark: 'Escuro (Grafite)' },
+  dracula: { name: 'Tepes Dusk', light: 'Claro (Alucard)', dark: 'Escuro (Dracula)' },
+  nordic: { name: 'Nordic Lab', light: 'Claro (Polar)', dark: 'Escuro (Aurora)' },
+  luxe: { name: 'Maison Luxe', light: 'Claro (Alabastro)', dark: 'Escuro (Veludo)' },
+  psychedelic: { name: 'Acid Prism', light: 'Claro (Pop Solar)', dark: 'Escuro (Neon Rave)' }
 };
 
 export function createDisplayController({ onThemeChange, onColorblindChange } = {}) {

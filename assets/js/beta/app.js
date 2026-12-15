@@ -873,12 +873,13 @@ async function init() {
       const { initGuidesHub } = await import('./guides_hub.js');
       guidesHubApi = initGuidesHub({
         hydrateLazyHost, shelveHost, unshelveHost, router, ensureLabMounted, studios, molApi,
-        getPedagogyApi: () => refs.pedagogyApi, showToast: showBetaToast, onLaunchTour: launchInteractiveTour
+        getPedagogyApi: () => refs.pedagogyApi, showToast: showBetaToast, onLaunchTour: launchInteractiveTour,
+        onOpenShortcuts: () => settingsModalApi?.openModal('shortcuts')
       });
     }
     guidesHubApi.open(targetId);
   };
-  $('beta-guides-btn')?.addEventListener('click', () => openGuidesHub('full'));
+  $('beta-guides-btn')?.addEventListener('click', () => openGuidesHub('tour'));
   document.addEventListener('click', (e) => {
     const gBtn = e.target.closest?.('[data-guide-open]');
     if (gBtn) return openGuidesHub(gBtn.dataset.guideOpen);

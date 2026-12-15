@@ -1604,7 +1604,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('[data-theme-family-pick="dracula"]').click();
     await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'dracula');
     await expect(page.locator('#cfg-theme-family')).toHaveValue('dracula');
-    await expect(page.locator('#cfg-theme option[value="light"]')).toContainText('Alucard / Twilight');
+    await expect(page.locator('#cfg-theme option[value="light"]')).toContainText('Claro (Alucard)');
     await expect(page.locator('#cfg-theme option[value="dark"]')).toContainText('Dracula');
     await page.locator('#settings-close-btn').click();
 
@@ -1638,8 +1638,8 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#beta-settings-btn').click();
     await page.locator('[data-theme-family-pick="nordic"]').click();
     await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'nordic');
-    await expect(page.locator('#cfg-theme option[value="light"]')).toContainText('Nordic Polar');
-    await expect(page.locator('#cfg-theme option[value="dark"]')).toContainText('Nordic Aurora');
+    await expect(page.locator('#cfg-theme option[value="light"]')).toContainText('Claro (Polar)');
+    await expect(page.locator('#cfg-theme option[value="dark"]')).toContainText('Escuro (Aurora)');
     await page.locator('#settings-close-btn').click();
 
     const auroraBg = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--surface').trim().toLowerCase());
@@ -1654,8 +1654,18 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     const axePolar = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(axePolar.violations).toEqual([]);
 
-    // 3. Reset em Configurações restaura Editorial Claro
+    // 3. Selecionar Maison Luxe e Acid Prism em Configurações + Reset restaura BioAteliê Claro
     await page.locator('#beta-settings-btn').click();
+    await page.locator('[data-theme-family-pick="luxe"]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'luxe');
+    await expect(page.locator('#cfg-theme option[value="light"]')).toContainText('Claro (Alabastro)');
+    await expect(page.locator('#cfg-theme option[value="dark"]')).toContainText('Escuro (Veludo)');
+
+    await page.locator('[data-theme-family-pick="psychedelic"]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'psychedelic');
+    await expect(page.locator('#cfg-theme option[value="light"]')).toContainText('Claro (Pop Solar)');
+    await expect(page.locator('#cfg-theme option[value="dark"]')).toContainText('Escuro (Neon Rave)');
+
     await page.locator('#cfg-reset-prefs-btn').click();
     await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'editorial');
     await expect(page.locator('body')).not.toHaveClass(/dark-theme/);
@@ -1932,16 +1942,17 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('/beta');
 
-    // 1. Abre Central de Guias pela Topbar e confirma 17 mini-guias e zero "Ultra Guia"
+    // 1. Abre Central de Guias pela Topbar (inicia em Tour Interativo), checa 17 mini-guias e zero "Ultra Guia"
     await page.locator('#beta-guides-btn').click();
     await expect(page.locator('#guides-dialog')).toBeVisible();
+    await page.locator('#guides-dialog [data-guide-tab="mini"]').click();
     await expect(page.locator('#guides-mini-list .guides-mini-item')).toHaveCount(17);
     const dlgText = await page.locator('#guides-dialog').innerText();
     expect(dlgText).not.toMatch(/ultra guia/i);
 
     // 2. Inicia Roteiro Essencial diretamente pela Central de Guias
     await page.locator('#guides-dialog [data-guide-tab="tour"]').click();
-    await page.locator('#guides-stage [data-tour-launch="essential"]').click();
+    await page.locator('#guides-pane-tour [data-tour-launch="essential"]').click();
     await expect(page.locator('#guides-dialog')).toBeHidden();
     await expect(page.locator('#ps-tour-root .ps-tour-card')).toBeVisible();
     await expect(page.locator('#ps-tour-root .ps-tour-counter')).toHaveText('Passo 1 / 8');
