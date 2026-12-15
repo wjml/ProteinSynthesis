@@ -5,6 +5,7 @@
  */
 
 import { FALLBACK_DISEASES, CODONS } from './bio.js';
+import { getCodonTable } from '../shared/bioinformatics.js';
 import { hydrateIcons } from './icons.js';
 import { getPref, setPref, getJsonPrefArray } from './store.js';
 import { normalizeScientificSpeech, cancelAllTts } from './a11y_tts.js';
@@ -680,6 +681,7 @@ export function initAtlasStudio({
   const codonGrid = $('atlas-codon-quickgrid');
   if (codonGrid) {
     let lockedCodon = 'AUG';
+    const MITO_REASSIGNED = new Set(['UGA', 'AUA', 'AGA', 'AGG']);
     const codonClassCss = (type = '', aaTxt = '') => {
       if (aaTxt === 'STOP' || type === 'Término') return 'codon-cls-stop';
       if (type.includes('Ácido')) return 'codon-cls-acid';
@@ -687,24 +689,41 @@ export function initAtlasStudio({
       if (type.includes('Polar')) return 'codon-cls-polar';
       return 'codon-cls-apolar';
     };
-    Object.entries(CODON_64).forEach(([codon, aa]) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      const chemCls = codonClassCss(CODONS[codon]?.type || '', aa);
-      b.className = `codon-64-btn ${chemCls}`;
-      b.dataset.codon = codon;
-      b.dataset.aa = aa.replace('*', '').toUpperCase();
-      b.textContent = `${codon} · ${aa}`;
-      b.addEventListener('mouseenter', () => wheelCtrl?.selectCodon(codon));
-      b.addEventListener('focus', () => wheelCtrl?.selectCodon(codon));
-      b.addEventListener('click', () => {
-        lockedCodon = codon;
-        wheelCtrl?.selectCodon(codon);
+    const renderCodonQuickGrid = (codeKey = 'standard') => {
+      const table = getCodonTable(codeKey);
+      const isMito = codeKey === 'mito_vert';
+      const noteEl = $('atlas-codon-code-note');
+      if (noteEl) {
+        noteEl.textContent = isMito
+          ? 'mtDNA #2: UGA→Trp · AUA→Met · AGA/AGG→STOP'
+          : 'UGA=STOP · AUA=Ile · AGA/AGG=Arg';
+      }
+      codonGrid.textContent = '';
+      Object.entries(CODON_64).forEach(([codon, stdAa]) => {
+        const info = table[codon] || CODONS[codon];
+        const aaLabel = info?.abbr === 'STOP' ? 'STOP' : (info?.abbr ? info.abbr[0] + info.abbr.slice(1).toLowerCase() : stdAa);
+        const b = document.createElement('button');
+        b.type = 'button';
+        const chemCls = codonClassCss(info?.type || '', aaLabel);
+        const mitoMark = isMito && MITO_REASSIGNED.has(codon) ? ' is-mito-reassigned' : '';
+        b.className = `codon-64-btn ${chemCls}${mitoMark}`;
+        b.dataset.codon = codon;
+        b.dataset.aa = aaLabel.replace('*', '').toUpperCase();
+        b.textContent = `${codon} · ${aaLabel}`;
+        if (mitoMark) b.title = `Códon reatribuído no Código Mitocondrial (#2): ${codon} → ${aaLabel}`;
+        b.addEventListener('mouseenter', () => wheelCtrl?.selectCodon(codon));
+        b.addEventListener('focus', () => wheelCtrl?.selectCodon(codon));
+        b.addEventListener('click', () => {
+          lockedCodon = codon;
+          wheelCtrl?.selectCodon(codon);
+        });
+        codonGrid.appendChild(b);
       });
-      codonGrid.appendChild(b);
-    });
+      wheelCtrl?.selectCodon(lockedCodon);
+    };
+    renderCodonQuickGrid($('atlas-codon-code')?.value || 'standard');
+    $('atlas-codon-code')?.addEventListener('change', (e) => renderCodonQuickGrid(e.target.value));
     codonGrid.addEventListener('mouseleave', () => wheelCtrl?.selectCodon(lockedCodon));
-    wheelCtrl?.selectCodon('AUG');
   }
 
   $('atlas-side-srs-btn')?.addEventListener('click', () => {

@@ -938,12 +938,18 @@ export function computePairwiseAlignment(rawA = '', rawB = '', {
   mismatch = -1
 } = {}) {
   const cleanRe = mode === 'protein' ? /[^ACDEFGHIKLMNPQRSTVWY*]/g : /[^ATCGU]/g;
+  const MAX_LEN = 260;
   const prep = (s) => {
     const cleaned = String(s || '').replace(/^>.*$/gm, '').toUpperCase().replace(cleanRe, '');
-    return (mode === 'dna' ? cleaned.replace(/U/g, 'T') : cleaned).slice(0, 260);
+    return mode === 'dna' ? cleaned.replace(/U/g, 'T') : cleaned;
   };
-  const a = prep(rawA);
-  const b = prep(rawB);
+  const fullA = prep(rawA);
+  const fullB = prep(rawB);
+  const origLenA = fullA.length;
+  const origLenB = fullB.length;
+  const truncated = origLenA > MAX_LEN || origLenB > MAX_LEN;
+  const a = fullA.slice(0, MAX_LEN);
+  const b = fullB.slice(0, MAX_LEN);
   const n = a.length;
   const m = b.length;
   if (!n || !m) {
@@ -1105,6 +1111,10 @@ export function computePairwiseAlignment(rawA = '', rawB = '', {
     alignedB,
     score: bestScore,
     length: alignedA.length,
+    truncated,
+    origLenA,
+    origLenB,
+    maxLen: MAX_LEN,
     matches,
     conservative,
     mismatches,

@@ -16,10 +16,14 @@ app.use(express.json({ limit: '256kb' }));
 
 // Compressão Brotli/Gzip nativa (zero dependências externas) para payloads >= 1 KB
 const COMPRESSIBLE_RE = /^(?:text\/|application\/(?:javascript|json|manifest\+json|xml)|image\/svg\+xml)/i;
+const acceptsEncoding = (ae, name) => {
+  if (!new RegExp(`\\b${name}\\b`, 'i').test(ae)) return false;
+  return !new RegExp(`\\b${name}\\b[^,]*;\\s*q\\s*=\\s*0(?:\\.0+)?\\b`, 'i').test(ae);
+};
 app.use((req, res, next) => {
   if (req.method === 'HEAD') return next();
   const ae = String(req.headers['accept-encoding'] || '');
-  const enc = ae.includes('br') ? 'br' : (ae.includes('gzip') ? 'gzip' : null);
+  const enc = acceptsEncoding(ae, 'br') ? 'br' : (acceptsEncoding(ae, 'gzip') ? 'gzip' : null);
   if (!enc) return next();
 
   const origWrite = res.write.bind(res);
@@ -247,6 +251,9 @@ app.use('/assets', express.static(path.join(__dirname, 'assets'), {
 
 // Handler global de JSON malformado / erros inesperados
 app.use(function (err, req, res, next) {
+  if (err && (err.type === 'entity.too.large' || err.status === 413)) {
+    return res.status(413).json({ error: 'Payload excede o limite máximo de 256 KB.' });
+  }
   if (err && err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'JSON malformado no corpo da requisição.' });
   }

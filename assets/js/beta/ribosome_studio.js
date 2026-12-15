@@ -1212,7 +1212,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       if (!st || st.kind === 'stop') {
         hudWobbleEl.textContent = st?.kind === 'stop' ? 'Wobble: STOP (sem tRNA)' : 'Wobble: —';
       } else {
-        const w = analyzeWobblePair(st.codon, anticodonFor(st.codon));
+        const activeCode = document.getElementById('wb-genetic-code')?.value || 'standard';
+        const w = analyzeWobblePair(st.codon, anticodonFor(st.codon), activeCode);
         hudWobbleEl.textContent = w.badge;
         hudWobbleEl.title = w.note;
       }
@@ -1427,12 +1428,12 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
           ? `Fim da receita! O códon de parada ${st.codon} chama o fator de liberação e solta a proteína pronta.`
           : `Códon de parada ${st.codon} no Sítio A: ${getReleaseFactorFor(st.codon, ribo.org)} recruta H₂O ao PTC e libera o polipeptídeo.`;
       } else if (manualSiteAPause) {
-        const w = analyzeWobblePair(st.codon, anti);
+        const w = analyzeWobblePair(st.codon, anti, document.getElementById('wb-genetic-code')?.value || 'standard');
         statusEl.textContent = isBasic
           ? `Sítio A ocupado: tRNA (${anti}) pareia com ${st.codon} entregando ${st.aa.name} (${st.aa.abbr}). Clique Passo +1 para translocar.`
           : `[Sub-etapa Sítio A] ${m.efDecode} ancora tRNA (${anti}) em ${st.codon} (${w.badge}); ribozima ${m.ptcRna} catalisa ligação peptídica para ${st.aa.name}. Pressione Passo +1 para translocar 3 nt.`;
       } else {
-        const w = analyzeWobblePair(st.codon, anti);
+        const w = analyzeWobblePair(st.codon, anti, document.getElementById('wb-genetic-code')?.value || 'standard');
         statusEl.textContent = isBasic
           ? `O ribossomo desliza o RNAm em 1 códon e expulsa o tRNA vazio pelo Sítio E (${st.aa.abbr} alongado).`
           : `${m.efTransloc} transloca o RNAm em ◀ 3 nt (${st.codon}, ${w.badge}), movendo peptidil-tRNA para o Sítio P e ejetando tRNA descarregado no Sítio E.`;

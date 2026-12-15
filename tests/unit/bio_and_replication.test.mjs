@@ -856,7 +856,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v105/);
+  assert.match(swSrc, /protein-synthesis-beta-v106/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1621,4 +1621,26 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   // Zero dica genérica copiada no STATIC_QUIZ_BANK + buildVisualRendererFromSpec
   assert.equal(quizMod.STATIC_QUIZ_BANK.some(q => q.hint.includes('Relacione o parâmetro experimental')), false);
   assert.equal(typeof quizMod.buildVisualRendererFromSpec({ kind: 'pedigree', patKey: 'AR' }), 'function');
+  // Rodada 4 Auditoria: Curva Padrão qPCR, Pairwise truncated, VCF-ACMG-Bancada, LMS objetivo, mtDNA Cap 4, Radar 8 eixos, server 413/q=0 e elSvg unificado
+  const pwLong = resEng.computePairwiseAlignment('A'.repeat(294), 'A'.repeat(294), { mode: 'dna' });
+  assert.equal(pwLong.truncated, true);
+  assert.equal(pwLong.origLenA, 294);
+  assert.equal(pwLong.maxLen, 260);
+  assert.match(betaHtmlSrc, /data-qpcr-view="std"/);
+  assert.match(betaHtmlSrc, /id="docente-lms-source"/);
+  assert.match(betaHtmlSrc, /id="atlas-codon-code"/);
+  assert.match(betaHtmlSrc, /id="vcf-send-acmg-btn"/);
+  assert.match(betaHtmlSrc, /id="vcf-upload-btn"/);
+  assert.match(betaHtmlSrc, /id="acmg-export-md-btn"/);
+  assert.match(betaHtmlSrc, /id="pcr-export-csv-btn"/);
+  assert.match(betaHtmlSrc, /id="pw-export-fasta-btn"/);
+  assert.match(pedJs, /\['pedigree',\s*'Heredogramas'\]/);
+  assert.match(pedJs, /\['karyotype',\s*'Cariótipo'\]/);
+  const pedEngSrc = fs.readFileSync('assets/js/beta/pedagogy_engines.js', 'utf8');
+  assert.doesNotMatch(pedEngSrc, /ProteinSynthesis Beta 2\.0/);
+  const serverSrc = fs.readFileSync('server.js', 'utf8');
+  assert.match(serverSrc, /entity\.too\.large/);
+  assert.match(serverSrc, /acceptsEncoding/);
+  const svgExpSrc = fs.readFileSync('assets/js/beta/core/svg_export.js', 'utf8');
+  assert.match(svgExpSrc, /export function elSvg/);
 });

@@ -32,15 +32,54 @@ import {
   computeLinkageDisequilibrium
 } from './research_engines.js';
 import { convertCodingToTemplate } from './bio.js';
+import { elSvg } from './core/svg_export.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const $ = (id) => document.getElementById(id);
 
-function elSvg(tag, attrs = {}, text = '') {
-  const node = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  if (text) node.textContent = text;
-  return node;
+function renderQpcrStandardCurveSvg(host, stdData) {
+  if (!host || !stdData?.points?.length) return;
+  host.textContent = '';
+  const svg = elSvg('svg', { viewBox: '0 0 640 245', class: 'qpcr-svg', role: 'img', 'aria-label': 'Curva padrão RT-qPCR Ct versus log10 da diluição com faixa MIQE' });
+  const padL = 54, padR = 26, padT = 26, padB = 42;
+  const w = 640 - padL - padR;
+  const h = 245 - padT - padB;
+  const ctMin = 15, ctMax = 38;
+  const xFor = (logDil) => padL + ((logDil - (-4)) / 4) * w;
+  const yFor = (ct) => padT + (1 - (Math.max(ctMin, Math.min(ctMax, ct)) - ctMin) / (ctMax - ctMin)) * h;
+
+  svg.appendChild(elSvg('rect', { x: padL, y: padT, width: w, height: h, rx: 6, fill: 'var(--surface)', stroke: 'var(--border)' }));
+  const bandPts = [
+    `${xFor(0).toFixed(1)},${yFor(19).toFixed(1)}`,
+    `${xFor(-4).toFixed(1)},${yFor(19 + (-3.10) * (-4)).toFixed(1)}`,
+    `${xFor(-4).toFixed(1)},${yFor(19 + (-3.58) * (-4)).toFixed(1)}`
+  ].join(' ');
+  svg.appendChild(elSvg('polygon', { points: bandPts, fill: 'var(--success)', opacity: 0.14 }));
+
+  for (let ct = 16; ct <= 36; ct += 4) {
+    const y = yFor(ct);
+    svg.appendChild(elSvg('line', { x1: padL, y1: y.toFixed(1), x2: padL + w, y2: y.toFixed(1), stroke: 'var(--border)', 'stroke-dasharray': '3 3', opacity: 0.65 }));
+    svg.appendChild(elSvg('text', { x: padL - 8, y: (y + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 9, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, String(ct)));
+  }
+  [-4, -3, -2, -1, 0].forEach((ld) => {
+    const x = xFor(ld);
+    svg.appendChild(elSvg('line', { x1: x.toFixed(1), y1: padT, x2: x.toFixed(1), y2: padT + h, stroke: 'var(--border)', 'stroke-dasharray': '3 3', opacity: 0.5 }));
+    svg.appendChild(elSvg('text', { x: x.toFixed(1), y: padT + h + 14, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `10^${ld}`));
+  });
+  const pts = stdData.points;
+  const linePts = pts.map(p => `${xFor(p.logDil).toFixed(1)},${yFor(p.ct).toFixed(1)}`).join(' ');
+  const miqeOk = stdData.eff >= 90 && stdData.eff <= 110;
+  svg.appendChild(elSvg('polyline', { points: linePts, fill: 'none', stroke: miqeOk ? 'var(--accent)' : 'var(--danger)', 'stroke-width': 2.4 }));
+  pts.forEach((p) => {
+    const cx = xFor(p.logDil);
+    const cy = yFor(p.ct);
+    svg.appendChild(elSvg('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: 4.5, fill: miqeOk ? 'var(--accent)' : 'var(--danger)', stroke: 'var(--surface)', 'stroke-width': 1.5 }));
+    svg.appendChild(elSvg('text', { x: cx.toFixed(1), y: (cy - 8).toFixed(1), 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--fg)' }, p.ct.toFixed(2)));
+  });
+  svg.appendChild(elSvg('text', { x: padL + w / 2, y: 236, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--muted)' }, 'Diluição Seriada (log₁₀) · Faixa verde = MIQE (E 90–110%, Slope −3,58 a −3,10)'));
+  svg.appendChild(elSvg('text', { x: 16, y: padT + h / 2, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: 'var(--muted)', transform: `rotate(-90 16 ${padT + h / 2})` }, 'Ct (Ciclos)'));
+  svg.appendChild(elSvg('text', { x: padL + 8, y: 17, 'font-size': 10, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: miqeOk ? 'var(--success)' : 'var(--danger)' }, `Curva Padrão: E = ${stdData.eff}% · Slope = ${stdData.slope} · R² = ${stdData.r2} ${miqeOk ? '✓ MIQE' : '⚠ Fora MIQE'}`));
+  host.appendChild(svg);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -728,6 +767,7 @@ export function initResearchStudio({
   const mounted = new Set();
   let renderPcrAndGelFn = null;
   let renderSangerFn = null;
+  let applyAcmgExternalFn = null;
 
   const mountResearchLab = () => {
     if (mounted.has('research')) return;
@@ -780,6 +820,7 @@ export function initResearchStudio({
     });
 
     let userPickedGelMatrix = false;
+    let lastPrimerPair = null;
     const renderPcrAndGel = () => {
       const ctx = getContext();
       const curCoding = useHbbDiagnostic
@@ -798,6 +839,7 @@ export function initResearchStudio({
       const cycles = safeNumInput($('pcr-cycles'), 30, { min: 15, max: 45 });
 
       const pair = designPrimerPair(curCoding, { targetLen: pLen, naMm, mgMm, dntpMm, primerNm, taOverride, cycles });
+      lastPrimerPair = pair;
       const out = $('pcr-primers-out');
       if (out) {
         if (!pair.valid) {
@@ -889,6 +931,16 @@ export function initResearchStudio({
         const b = $('pcr-copy-btn');
         if (b) { const prev = b.textContent; b.textContent = '✓ Copiado'; setTimeout(() => { b.textContent = prev; }, 1400); }
       } catch { /* noop */ }
+    });
+    $('pcr-export-csv-btn')?.addEventListener('click', () => {
+      if (!lastPrimerPair?.valid) return;
+      const rows = [
+        ['Primer', 'Sequencia_5_3', 'Comprimento_nt', 'GC_pct', 'Tm_C', 'GC_Clamp', 'Amplicon_pb', 'Ta_C'],
+        ['Forward', lastPrimerPair.fwd.seq, lastPrimerPair.fwd.len, lastPrimerPair.fwd.gcPct, lastPrimerPair.fwd.tm, lastPrimerPair.fwd.gcClamp ? 'Sim' : 'Nao', lastPrimerPair.ampliconBp, lastPrimerPair.taUsed],
+        ['Reverse', lastPrimerPair.rev.seq, lastPrimerPair.rev.len, lastPrimerPair.rev.gcPct, lastPrimerPair.rev.tm, lastPrimerPair.rev.gcClamp ? 'Sim' : 'Nao', lastPrimerPair.ampliconBp, lastPrimerPair.taUsed]
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      downloadBlob?.(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'primers-pcr-proteinsynthesis.csv');
     });
     renderPcrAndGel();
 
@@ -1013,6 +1065,8 @@ export function initResearchStudio({
       if (qpcrView === 'melt') {
         const hasDimer = Boolean($('qpcr-dimer-toggle')?.checked);
         renderQpcrMeltSvg($('qpcr-svg-host'), computeMeltCurve({ tmAmplicon: 82.5, hasPrimerDimer: hasDimer }));
+      } else if (qpcrView === 'std') {
+        renderQpcrStandardCurveSvg($('qpcr-svg-host'), stdT);
       } else {
         renderQpcrSvg($('qpcr-svg-host'), {
           ...params,
@@ -1146,6 +1200,32 @@ export function initResearchStudio({
       syncAcmgCheckboxes();
       renderAcmgResult();
     });
+    $('acmg-export-md-btn')?.addEventListener('click', () => {
+      const codes = [...acmgSelected];
+      const res = classifyAcmg2015(codes);
+      const md = [
+        '# Relatório de Classificação ACMG/AMP 2015 — ProteinSynthesis Beta 3.0',
+        '',
+        `- **Classificação:** ${res.tier} — ${res.label}`,
+        `- **Critérios selecionados (${codes.length}):** ${codes.length ? codes.join(', ') : 'Nenhum'}`,
+        `- **Probabilidade Posterior Bayesiana (Tavtigian):** ${res.posteriorPct}% (${res.bayesPoints} pts)`,
+        `- **Justificativa / Regra:** ${res.rule}`,
+        ''
+      ].join('\n');
+      downloadBlob?.(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'relatorio-acmg2015-proteinsynthesis.md');
+    });
+    applyAcmgExternalFn = (presetOrCodes) => {
+      acmgSelected.clear();
+      if (typeof presetOrCodes === 'string' && ACMG_PRESETS[presetOrCodes]) {
+        ACMG_PRESETS[presetOrCodes].forEach(c => acmgSelected.add(c));
+        document.querySelectorAll('#acmg-presets [data-acmg-preset]').forEach(b => b.classList.toggle('active', b.dataset.acmgPreset === presetOrCodes));
+      } else if (Array.isArray(presetOrCodes)) {
+        presetOrCodes.forEach(c => acmgSelected.add(c));
+        document.querySelectorAll('#acmg-presets [data-acmg-preset]').forEach(b => b.classList.remove('active'));
+      }
+      syncAcmgCheckboxes();
+      renderAcmgResult();
+    };
 
     // Sub-aba Pairwise (aba NSGC agora vive em Heredogramas & Bayes)
 
@@ -1174,6 +1254,7 @@ export function initResearchStudio({
         b: 'PPPPPMVHLTPDEKSAVTALWGKVNVEPPPPP'
       }
     };
+    let lastPairwiseRes = null;
     const renderPairwise = () => {
       const mode = $('pw-mode-select')?.value || 'dna';
       const algorithm = $('pw-algo-select')?.value || 'global';
@@ -1182,6 +1263,7 @@ export function initResearchStudio({
       const seqA = $('pw-seq-a')?.value || '';
       const seqB = $('pw-seq-b')?.value || '';
       const res = computePairwiseAlignment(seqA, seqB, { mode, algorithm, gapOpen, gapExtend });
+      lastPairwiseRes = res.valid ? res : null;
       const badge = $('pw-stats-badge');
       const view = $('pw-aln-view');
       if (!view) return;
@@ -1193,7 +1275,8 @@ export function initResearchStudio({
       if (badge) {
         const simExtra = mode === 'protein' ? ` · Positivos ${res.similarityPct}%` : '';
         const locExtra = res.algorithm === 'local' ? ` · SW A[${res.startA}..${res.endA}]×B[${res.startB}..${res.endB}]` : '';
-        badge.textContent = `${res.algorithm === 'local' ? 'Smith-Waterman' : 'NW-Gotoh'} (${res.matrixLabel}) · Score ${res.score} · Identidade ${res.identityPct}%${simExtra}${locExtra} · Gaps ${res.gaps}`;
+        const truncExtra = res.truncated ? ` · ⚠ Truncado em ${res.maxLen} chars (orig A:${res.origLenA}/B:${res.origLenB})` : '';
+        badge.textContent = `${res.algorithm === 'local' ? 'Smith-Waterman' : 'NW-Gotoh'} (${res.matrixLabel}) · Score ${res.score} · Identidade ${res.identityPct}%${simExtra}${locExtra} · Gaps ${res.gaps}${truncExtra}`;
       }
       view.textContent = '';
       const chunk = 52;
@@ -1265,6 +1348,11 @@ export function initResearchStudio({
         if (cur && $('pw-seq-b')) $('pw-seq-b').value = cur;
       }
       renderPairwise();
+    });
+    $('pw-export-fasta-btn')?.addEventListener('click', () => {
+      if (!lastPairwiseRes?.valid) return;
+      const fasta = `>Seq_A_${lastPairwiseRes.mode}\n${lastPairwiseRes.alignedA}\n>Seq_B_${lastPairwiseRes.mode}\n${lastPairwiseRes.alignedB}\n`;
+      downloadBlob?.(new Blob([fasta], { type: 'text/plain;charset=utf-8' }), 'alinhamento-pairwise-proteinsynthesis.fasta');
     });
     $('pw-run-btn')?.addEventListener('click', () => { renderPairwise(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'research_diag' } })); });
     $('pw-mode-select')?.addEventListener('change', () => {
@@ -1590,6 +1678,11 @@ export function initResearchStudio({
       if (!mounted.has('research')) return;
       renderPcrAndGelFn?.();
       renderSangerFn?.();
+    },
+    openAcmgWithPreset: (presetOrCodes) => {
+      if (!mounted.has('research')) mountResearchLab();
+      document.querySelector('#research-mode-tabs [data-res-tab="acmg"]')?.click();
+      applyAcmgExternalFn?.(presetOrCodes);
     }
   };
 }

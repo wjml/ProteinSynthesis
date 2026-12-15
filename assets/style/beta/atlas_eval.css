@@ -1174,6 +1174,12 @@ button.prog-mission-chip:focus-visible {
   text-align: center;
 }
 
+.codon-64-btn.is-mito-reassigned {
+  border-style: dashed;
+  border-color: var(--base-u);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--base-u) 35%, transparent);
+}
+
 .enem-review-filter {
   display: flex;
   flex-wrap: wrap;

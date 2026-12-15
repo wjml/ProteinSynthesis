@@ -6,6 +6,16 @@
 import { hydrateIcons } from '../icons.js';
 
 const $ = (id) => document.getElementById(id);
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+export function elSvg(tag, attrs = {}, text = null) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    node.setAttribute(k, String(v));
+  }
+  if (text !== null && text !== undefined && text !== '') node.textContent = String(text);
+  return node;
+}
 
 export function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);

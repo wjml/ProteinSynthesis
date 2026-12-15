@@ -381,14 +381,14 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
   return { openProtein, openRibosome, openReplication, openTranscription, apis };
 }
 
-function createLabLoader({ state, getMol, getBasicLabs, studios, refs }) {
+function createLabLoader({ state, getMol, getBasicLabs, studios, refs, router }) {
   const mountedLabs = new Set(['molecular']);
   let researchMountPromise = null;
   let advGenMountPromise = null;
   let dogmaMountPromise = null;
   let researchTabsBound = false;
 
-  return (target) => {
+  const ensureLab = (target) => {
     if (!target) return Promise.resolve();
     const firstMount = !mountedLabs.has(target);
     if (firstMount) {
@@ -459,7 +459,28 @@ function createLabLoader({ state, getMol, getBasicLabs, studios, refs }) {
     }
     if (target === 'regulation' || target === 'clinical') {
       advGenMountPromise ||= import('./advanced_genomics_studio.js').then(({ initAdvancedGenomicsStudio }) => {
-        refs.advancedGenomicsApi = initAdvancedGenomicsStudio({ exportSvgAsPng });
+        refs.advancedGenomicsApi = initAdvancedGenomicsStudio({
+          exportSvgAsPng,
+          downloadBlob,
+          onSendToAcmg: async (presetOrCodes, v) => {
+            await router.switchLab('research');
+            await ensureLab('research');
+            refs.researchStudioApi?.openAcmgWithPreset?.(presetOrCodes);
+            showBetaToast(`Variante ${v?.gene || v?.id || ''} enviada ao Classificador ACMG 2015.`, 'fa-balance-scale');
+          },
+          onSendToWorkbench: async (v) => {
+            const g = String(v?.gene || '').toUpperCase();
+            const map = { HBB: 'sickle', CFTR: 'cftr', 'MT-CO1': 'mito_co1' };
+            const ref = (state.diseases || []).find(d => d.id === map[g]);
+            await router.switchLab('molecular');
+            if (ref) {
+              getMol()?.selectDiseaseByObj?.(ref);
+              showBetaToast(`Referência ${ref.gene} carregada na Bancada a partir do VCF.`, 'fa-dna');
+            } else {
+              showBetaToast(`Gene ${g || '—'} sem sequência de referência no catálogo local (edite ou cole FASTA na Bancada).`, 'fa-info-circle');
+            }
+          }
+        });
       }).catch((err) => { advGenMountPromise = null; throw err; });
       return advGenMountPromise.then(() => {
         refs.advancedGenomicsApi?.mountLab(target);
@@ -469,6 +490,7 @@ function createLabLoader({ state, getMol, getBasicLabs, studios, refs }) {
     }
     return Promise.resolve();
   };
+  return ensureLab;
 }
 
 function createViewLoaders({ state, getMol, router, studios, refs }) {
@@ -716,7 +738,7 @@ async function init() {
   });
 
   const studios = createStudioLaunchers({ state, getMol: () => molApi, router, ensureLabMounted: (t) => ensureLabMounted(t) });
-  ensureLabMounted = createLabLoader({ state, getMol: () => molApi, getBasicLabs: () => basicLabs, studios, refs });
+  ensureLabMounted = createLabLoader({ state, getMol: () => molApi, getBasicLabs: () => basicLabs, studios, refs, router });
   const views = createViewLoaders({ state, getMol: () => molApi, router, studios, refs });
   lazyHooks.atlas = views.ensureAtlasMounted;
   lazyHooks.evaluation = views.ensureEvalMounted;

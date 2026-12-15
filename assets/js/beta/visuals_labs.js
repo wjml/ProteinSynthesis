@@ -13,14 +13,7 @@ import { build3dDefs, emit3dCapsule, emit3dEnzymeBlob, emit3dChromatid } from '.
 const SVG_NS = 'http://www.w3.org/2000/svg';
 let chromClipSeq = 0;
 
-function elSvg(tag, attrs = {}, text = '') {
-  const node = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    node.setAttribute(k, String(v));
-  }
-  if (text) node.textContent = text;
-  return node;
-}
+import { elSvg } from './core/svg_export.js';
 
 /* ═══════════════════════════════════════════════════════════════
  * 1. CARIÓTIPO: IDEOGRAMAS SVG (CENTRÔMERO p/q + BANDAMENTO G)

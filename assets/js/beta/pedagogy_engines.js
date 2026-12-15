@@ -55,7 +55,7 @@ function normalizeQuestionList(raw = []) {
 
 export function formatMoodleGift(rawQuestions = [], { category = 'ProteinSynthesis/Genetica' } = {}) {
   const normalized = normalizeQuestionList(rawQuestions);
-  const lines = [`// Exportado pelo ProteinSynthesis Beta 2.0 (Moodle GIFT)`, `$CATEGORY: $course$/${escapeGiftText(category)}`, ''];
+  const lines = [`// Exportado pelo ProteinSynthesis Beta 3.0 (Moodle GIFT)`, `$CATEGORY: $course$/${escapeGiftText(category)}`, ''];
   normalized.forEach((q) => {
     const tag = `::PS_Q${String(q.num).padStart(2, '0')} [${escapeGiftText(q.cat)}]:: `;
     if (q.type === 'mc') {
@@ -625,7 +625,7 @@ export function computeStudentProgressSummary({
 export function formatStudentProgressMarkdown(summary = {}, axisLabels = {}) {
   const s = summary || {};
   const lines = [
-    '# Meu Progresso em Genética & Biologia Molecular — ProteinSynthesis Beta 2.0',
+    '# Meu Progresso em Genética & Biologia Molecular — ProteinSynthesis Beta 3.0',
     `- **Data do relatório:** ${new Date().toLocaleDateString('pt-BR')}`,
     `- **Avanço Global:** ${s.overallPct || 0}%`,
     `- **Acurácia no Quiz:** ${s.quizAccuracyPct || 0}% (${s.quizOk || 0}/${s.quizTot || 0})`,

@@ -271,6 +271,15 @@
             <h1>Roda de Códons SVG &amp; Matriz Completa</h1>
             <p class="atlas-lead">Leia do centro (1ª base 5') para a borda (3ª base 3') ou clique em qualquer códon da
               tabela abaixo para enviá-lo à Bancada Molecular:</p>
+            <div class="inline-exp-header u-mb-8">
+              <label>Código Genético:
+                <select id="atlas-codon-code" class="beta-btn-mini" aria-label="Selecionar código genético da Roda e Grade de 64 Códons">
+                  <option value="standard" selected>Nuclear Padrão (NCBI #1)</option>
+                  <option value="mito_vert">Mitocondrial Vertebrados (NCBI #2)</option>
+                </select>
+              </label>
+              <span class="badge mono" id="atlas-codon-code-note">UGA=STOP · AUA=Ile · AGA/AGG=Arg</span>
+            </div>
             <div class="codon-studio-grid">
               <div id="atlas-codon-wheel-svg" class="atlas-svg-stage codon-wheel-host"></div>
               <div id="atlas-codon-detail" class="beta-card codon-wheel-detail"></div>
@@ -1751,6 +1760,7 @@
                     <button type="button" class="beta-btn-primary" id="pcr-run-btn">Atualizar PCR &amp; Gel</button>
                     <button type="button" class="beta-btn-secondary" id="gel-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                     <button type="button" class="beta-btn-secondary" id="pcr-copy-btn" title="Copiar primers e resumo PCR-RFLP"><i class="fas fa-copy" aria-hidden="true"></i> Copiar</button>
+                    <button type="button" class="beta-btn-secondary" id="pcr-export-csv-btn" title="Exportar tabela de primers em CSV"><i class="fas fa-file-csv" aria-hidden="true"></i> Primers CSV</button>
                   </div>
                   <button type="button" class="beta-btn-secondary" id="pcr-load-hbb294-btn" title="Carregar amplicon diagnóstico clínico de 294 pb do gene HBB (DdeI: HbA 175+119 pb vs HbS 294 pb)">HBB Diagnóstico (294 pb)</button>
                 </div>
@@ -1840,6 +1850,7 @@
                       <div class="inline-toggle-group" id="qpcr-view-tabs" role="group" aria-label="Visualização qPCR">
                         <button type="button" class="beta-btn-mini active" data-qpcr-view="amp">Amplificação</button>
                         <button type="button" class="beta-btn-mini" data-qpcr-view="melt">Curva de Melting</button>
+                        <button type="button" class="beta-btn-mini" data-qpcr-view="std">Curva Padrão</button>
                       </div>
                       <div class="inline-toggle-group" id="qpcr-scale-tabs" role="group" aria-label="Escala do eixo Y qPCR">
                         <button type="button" class="beta-btn-mini active" data-qpcr-scale="linear">Linear</button>
@@ -1872,6 +1883,7 @@
                   <div class="wb-compare-group">
                     <span id="acmg-tier-badge" class="mutation-badge">VUS</span>
                     <button type="button" class="beta-btn-mini" id="acmg-clear-btn">Limpar</button>
+                    <button type="button" class="beta-btn-mini" id="acmg-export-md-btn" title="Exportar relatório ACMG 2015 (.md)"><i class="fas fa-file-alt" aria-hidden="true"></i> Relatório (.md)</button>
                   </div>
                 </div>
                 <div class="wb-compare-group u-mb-8" id="acmg-presets" role="group" aria-label="Casos clínicos pré-configurados ACMG">
@@ -1909,6 +1921,7 @@
                   <button type="button" class="beta-btn-mini" data-pw-preset="prot">Proteína β-Glob.</button>
                   <button type="button" class="beta-btn-mini" data-pw-preset="sw_motif">SW Domínio</button>
                   <button type="button" class="beta-btn-mini" id="pw-load-bench-btn">Usar Bancada</button>
+                  <button type="button" class="beta-btn-mini" id="pw-export-fasta-btn" title="Exportar alinhamento em formato FASTA (.fasta)"><i class="fas fa-file-download" aria-hidden="true"></i> FASTA</button>
                 </div>
                 <div class="pw-inputs-grid">
                   <label>Sequência A (Referência):
@@ -2159,6 +2172,11 @@
                   <label>Min GQ: <input type="number" id="vcf-min-gq" min="1" max="99" value="20" class="field-num-sm"></label>
                   <label>Min VAF: <input type="number" id="vcf-min-vaf" min="0.01" max="0.99" step="0.01" value="0.05" class="field-num-md"></label>
                   <button type="button" class="beta-btn-primary" id="vcf-analyze-btn">Avaliar Variantes VCF</button>
+                  <input type="file" id="vcf-file-input" accept=".vcf,.txt" hidden aria-label="Carregar arquivo VCF local">
+                  <button type="button" class="beta-btn-secondary" id="vcf-upload-btn" title="Importar arquivo .vcf local"><i class="fas fa-upload" aria-hidden="true"></i> Abrir .vcf</button>
+                  <button type="button" class="beta-btn-secondary" id="vcf-export-csv-btn" title="Exportar tabela VCF avaliada em CSV"><i class="fas fa-file-csv" aria-hidden="true"></i> CSV</button>
+                  <button type="button" class="beta-btn-mini" id="vcf-send-acmg-btn" title="Enviar variante selecionada para o Classificador ACMG 2015">Classificar no ACMG →</button>
+                  <button type="button" class="beta-btn-mini" id="vcf-send-bench-btn" title="Carregar gene de referência da variante na Bancada Molecular">Abrir na Bancada →</button>
                 </div>
                 <div class="vcf-table-wrap u-mb-10">
                   <table class="vcf-table mono">
@@ -2633,6 +2651,12 @@
             <button type="button" class="beta-btn-secondary" id="docente-export-md">
               <i class="fas fa-file-alt" aria-hidden="true"></i> Relatório (.md)
             </button>
+            <label>Fonte LMS:
+              <select id="docente-lms-source" aria-label="Fonte de questões para exportação Moodle GIFT e Google Forms CSV">
+                <option value="quiz" selected>Objetivas (Banco Quiz)</option>
+                <option value="docente">Dissertativas (Lista A4)</option>
+              </select>
+            </label>
             <button type="button" class="beta-btn-secondary" id="docente-export-gift" title="Exportar banco em formato Moodle GIFT (.txt)">
               <i class="fas fa-file-download" aria-hidden="true"></i> Moodle GIFT
             </button>

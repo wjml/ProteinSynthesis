@@ -41,10 +41,6 @@ body.projector-mode .workbench-grid {
   grid-template-columns: 1fr;
 }
 
-body.projector-mode .wb-ins-expand-row {
-  display: none !important;
-}
-
 body.projector-mode .wb-center {
   grid-column: 1;
 }

@@ -260,13 +260,13 @@
 }
 
 .punnett-cell.is-het {
-  border-color: rgba(37, 99, 235, 0.35);
-  background: rgba(37, 99, 235, 0.08);
+  border-color: color-mix(in srgb, var(--base-a) 42%, transparent);
+  background: color-mix(in srgb, var(--base-a) 11%, transparent);
 }
 
 .punnett-cell.is-rec {
-  border-color: rgba(194, 120, 3, 0.4);
-  background: rgba(194, 120, 3, 0.1);
+  border-color: color-mix(in srgb, var(--base-t) 44%, transparent);
+  background: color-mix(in srgb, var(--base-t) 12%, transparent);
 }
 
 .chrom-bar {

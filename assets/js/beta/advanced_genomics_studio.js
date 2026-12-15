@@ -25,18 +25,9 @@ import {
 import { safeNumInput } from './research_engines.js';
 import { getPref } from './store.js';
 import { build3dDefs, emit3dCapsule, emit3dEnzymeBlob, emit3dSphere } from './svg_3d_defs.js';
+import { elSvg } from './core/svg_export.js';
 
 const $ = (id) => document.getElementById(id);
-const SVG_NS = 'http://www.w3.org/2000/svg';
-
-function elSvg(tag, attrs = {}, text = null) {
-  const el = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    el.setAttribute(k, String(v));
-  }
-  if (text !== null && text !== undefined) el.textContent = String(text);
-  return el;
-}
 
 function makeStageSvg(viewBox, ariaLabel) {
   const svg = elSvg('svg', {
@@ -48,7 +39,7 @@ function makeStageSvg(viewBox, ariaLabel) {
   return svg;
 }
 
-export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
+export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSendToAcmg, onSendToWorkbench } = {}) {
   const mounted = new Set();
 
   const mountRegulationLab = () => {
@@ -709,6 +700,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
 
     // 2. Mini-NGS / VCF + Pileup IGV (Histograma Cobertura + Fitas Fwd/Rev + SB + Caveat)
     if ($('vcf-input') && !$('vcf-input').value.trim()) $('vcf-input').value = VCF_PRESET_TEXT;
+    let lastParsedVcf = null;
     let selectedVcfIdx = 0;
 
     const renderVcfPileup = (v, caveat = '') => {
@@ -823,6 +815,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
         return;
       }
       const parsed = parseAndEvaluateVcf(rawVcf, { minDp, minGq, minVaf });
+      lastParsedVcf = parsed;
       if ($('vcf-summary-badge')) {
         $('vcf-summary-badge').textContent = `${parsed.qcPassed}/${parsed.total} variantes PASS QC`;
       }
@@ -871,6 +864,40 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
     };
     ['vcf-min-dp', 'vcf-min-gq', 'vcf-min-vaf'].forEach(id => $(id)?.addEventListener('change', renderVcf));
     $('vcf-analyze-btn')?.addEventListener('click', () => { renderVcf(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } })); });
+    $('vcf-upload-btn')?.addEventListener('click', () => $('vcf-file-input')?.click());
+    $('vcf-file-input')?.addEventListener('change', async (e) => {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      const text = (await file.text()).slice(0, 262144);
+      if ($('vcf-input')) $('vcf-input').value = text;
+      selectedVcfIdx = 0;
+      renderVcf();
+      e.target.value = '';
+    });
+    $('vcf-export-csv-btn')?.addEventListener('click', () => {
+      const vars = lastParsedVcf?.variants || [];
+      if (!vars.length) return;
+      const header = ['CHROM', 'POS', 'ID', 'GENE', 'REF', 'ALT', 'GT', 'DP', 'VAF_pct', 'GQ', 'SB', 'QC', 'Classificacao'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [header.join(','), ...vars.map(v => [
+        v.chrom, v.pos, v.id, v.gene, v.ref, v.alt, v.gt, v.dp,
+        v.vafPct !== null ? v.vafPct : '', v.gq ?? '', v.sb, v.passQc ? 'PASS' : 'FAIL', v.callClass
+      ].map(esc).join(','))];
+      downloadBlob?.(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' }), 'variantes-vcf-proteinsynthesis.csv');
+    });
+    $('vcf-send-acmg-btn')?.addEventListener('click', () => {
+      const activeVar = lastParsedVcf?.variants?.[selectedVcfIdx] || lastParsedVcf?.variants?.[0];
+      if (!activeVar) return;
+      const gene = String(activeVar.gene || '').toUpperCase();
+      const payload = gene === 'HBB' ? 'hbs'
+        : (gene === 'BRCA1' ? 'brca1'
+          : (gene === 'TP53' ? 'tp53' : (activeVar.passQc ? ['PM2', 'PP3'] : ['BA1'])));
+      onSendToAcmg?.(payload, activeVar);
+    });
+    $('vcf-send-bench-btn')?.addEventListener('click', () => {
+      const activeVar = lastParsedVcf?.variants?.[selectedVcfIdx] || lastParsedVcf?.variants?.[0];
+      if (activeVar) onSendToWorkbench?.(activeVar);
+    });
     $('vcf-reset-btn')?.addEventListener('click', () => {
       if ($('vcf-input')) $('vcf-input').value = VCF_PRESET_TEXT;
       selectedVcfIdx = 0;

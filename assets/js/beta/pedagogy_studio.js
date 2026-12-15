@@ -90,10 +90,13 @@ export function initPedagogyHub({
     return `${item.q}. ${optsTxt}`;
   }, '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir');
 
-  // 3. Exportação LMS (Moodle GIFT + Google Forms CSV sincronizado com a Lista A4 ativa)
+  // 3. Exportação LMS (Moodle GIFT + Google Forms CSV — Objetivas do Banco Quiz ou Dissertativas da Lista A4)
   const gatherLmsQuestions = () => {
-    const drawn = (getDocenteItems?.() || []).filter(Boolean);
-    if (drawn.length) return drawn;
+    const srcMode = $('docente-lms-source')?.value || 'quiz';
+    if (srcMode === 'docente') {
+      const drawn = (getDocenteItems?.() || []).filter(q => q && !q.renderSvg && !/heredograma abaixo|cariótipo abaixo/i.test(q.text || ''));
+      if (drawn.length) return drawn;
+    }
     const axis = $('docente-axis')?.value || 'mixed';
     const count = Math.max(1, Math.min(10, Number($('docente-count')?.value) || 4));
     if (axis !== 'mixed') {
@@ -724,6 +727,7 @@ export function initPedagogyHub({
     const mockHistory = getJsonPrefArray('proteinSynthesis.mockHistory', []);
 
     const extraAtlasSolved = getJsonPrefArray('proteinSynthesis.atlasQuizDone', []);
+    const atlasVisited = getJsonPrefArray('proteinSynthesis.atlasVisited', []);
 
     const sum = computeStudentProgressSummary({
       mastery,
@@ -770,7 +774,7 @@ export function initPedagogyHub({
       [
         ['Avanço Geral', `${sum.overallPct}%`],
         ['Acurácia Quiz', `${sum.quizAccuracyPct}% (${sum.quizOk}/${sum.quizTot})`],
-        ['Atlas Vivo', `${sum.atlasSolved} / ${sum.atlasTotal} caps`],
+        ['Atlas Vivo', `${atlasVisited.length}/${sum.atlasTotal} lidos · ${sum.atlasSolved}/${sum.atlasTotal} check-ups`],
         ['Casos & Missões', `${sum.casesDone}/${sum.totalCases} casos · ${sum.missionsDone}/${sum.totalMissions} missões`]
       ].forEach(([lbl, val]) => {
         const tile = document.createElement('div');
@@ -822,15 +826,17 @@ export function initPedagogyHub({
         ['mendel', 'Mendel'],
         ['crispr', 'CRISPR'],
         ['popgen', 'Populações'],
+        ['pedigree', 'Heredogramas'],
+        ['karyotype', 'Cariótipo'],
         ['regulation', 'Regulação'],
         ['clinical', 'Clínica']
       ];
       const byAxisMap = Object.fromEntries((sum.axisBreakdown || []).map(a => [a.axis, Number(a.pct) || 0]));
-      const cx = 130;
-      const cy = 110;
-      const maxR = 72;
+      const cx = 135;
+      const cy = 112;
+      const maxR = 70;
       const polar = (i, r) => {
-        const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+        const ang = -Math.PI / 2 + (i * Math.PI * 2) / RADAR_AXES.length;
         return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
       };
       const ringSvg = [0.33, 0.66, 1.0].map((f) => {
@@ -857,7 +863,7 @@ export function initPedagogyHub({
           ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.3"><title>Último eixo atualizado: ${RADAR_AXES[i][1]}</title></circle>`
           : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.2"/>`;
       }).join('');
-      radarHost.innerHTML = `<svg class="progress-radar-svg" viewBox="0 0 260 220" role="img" aria-label="Radar hexagonal de maestria por eixo temático">
+      radarHost.innerHTML = `<svg class="progress-radar-svg" viewBox="0 0 270 226" role="img" aria-label="Radar octogonal de maestria por eixo temático (8 eixos)">
         ${ringSvg}
         ${spokesSvg}
         <polygon points="${dataPoly}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>

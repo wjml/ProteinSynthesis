@@ -101,12 +101,27 @@ export function bindAccessibleTablist(containerOrSelector, tabSelector = '[role=
   root.dataset.ariaTablistBound = '1';
   if (!root.getAttribute('role')) root.setAttribute('role', 'tablist');
 
+  const resolvePanelId = (tab) => {
+    if (tab.dataset.evalTab) return `eval-tab-${tab.dataset.evalTab}`;
+    if (tab.dataset.resTab) return `research-sub-${tab.dataset.resTab}`;
+    if (tab.dataset.regTab) return `reg-sub-${tab.dataset.regTab}`;
+    if (tab.dataset.clinTab) return `clin-sub-${tab.dataset.clinTab}`;
+    if (tab.dataset.mendelTab) return `mendel-sub-${tab.dataset.mendelTab}`;
+    return '';
+  };
+
   const getTabs = () => [...root.querySelectorAll(tabSelector)].filter(el => !el.disabled && !el.hidden);
   getTabs().forEach((tab) => {
     if (!tab.getAttribute('role')) tab.setAttribute('role', 'tab');
     const isSel = tab.classList.contains('active');
     tab.setAttribute('aria-selected', String(isSel));
     tab.setAttribute('tabindex', isSel ? '0' : '-1');
+    const pid = resolvePanelId(tab);
+    const panel = pid ? document.getElementById(pid) : null;
+    if (panel) {
+      tab.setAttribute('aria-controls', pid);
+      if (!panel.getAttribute('role')) panel.setAttribute('role', 'tabpanel');
+    }
   });
 
   root.addEventListener('click', (e) => {
