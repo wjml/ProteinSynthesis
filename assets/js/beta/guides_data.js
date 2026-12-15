@@ -3,7 +3,7 @@
  * Catálogo editorial e científico da Central de Guias da ProteinSynthesis Beta 3.0:
  * - Guia Completo da Aplicação (4 capítulos navegáveis)
  * - 17 Mini-Guias Contextuais (10 módulos da Bancada + 4 Estúdios + 3 Setores)
- * - 4 Trilhas do Ultra Guia Interativo (usadas pela Central e pelo motor de Piloto Automático)
+ * - 4 Roteiros do Tour Guiado Interativo (usados pela Central e pelo motor de Piloto Automático)
  */
 
 export const APP_COMPLETE_GUIDE = [
@@ -87,7 +87,7 @@ export const APP_COMPLETE_GUIDE = [
         summary: 'Modo Projetor (atalho P), Cortina de Gabarito (R), Ponteiro Laser (L), roteiros de aula BNCC (50/90 min) e exportação para Moodle GIFT e Google Forms.',
         steps: [
           'Ative o Modo Projetor (P) e a Cortina de Gabarito (R) para conduzir predições POE em aula.',
-          'Use o Ultra Guia Interativo no telão para demonstrar o fluxo completo em piloto automático.',
+          'Use o Tour Guiado Interativo no telão para demonstrar o fluxo completo em piloto automático.',
           'Gere listas A4 com gabarito e QR Code ou exporte questões em Moodle GIFT / Google Forms CSV.'
         ],
         actionLabel: 'Aplicar perfil Docente',
@@ -153,13 +153,13 @@ export const APP_COMPLETE_GUIDE = [
   }
 ];
 
-export const ULTRA_TRACK_CATALOG = [
+export const TOUR_TRACK_CATALOG = [
   {
     id: 'complete',
-    title: 'Ultra Guia Completo da Aplicação',
+    title: 'Tour Guiado Completo da Aplicação',
     badge: '16 passos · ~3 min',
     level: 'Todos os níveis',
-    desc: 'Tour guiado em piloto automático com cursor animado, spotlight e ações reais percorrendo Bancada Molecular (HbS + mutação ao vivo), os 4 Estúdios do Dogma Central, Laboratórios (CRISPR, Mendel, PopGen, PCR/Gel), Atlas Vivo e Avaliação.',
+    desc: 'Demonstração guiada em piloto automático com cursor animado, spotlight e ações reais percorrendo Bancada Molecular (HbS + mutação ao vivo), os 4 Estúdios do Dogma Central, Laboratórios (CRISPR, Mendel, PopGen, PCR/Gel), Atlas Vivo e Avaliação.',
     highlights: [
       'Carrega Anemia Falciforme (HbS) e muta a base #20 ao vivo (Val6 → Glu6)',
       'Abre e avança Replicação, Transcrição/Splicing, Tradução e Estrutura 1ª–4ª',
@@ -168,7 +168,7 @@ export const ULTRA_TRACK_CATALOG = [
   },
   {
     id: 'essential',
-    title: 'Trilha Essencial — Dogma Central (EM / ENEM)',
+    title: 'Roteiro Essencial — Dogma Central (EM / ENEM)',
     badge: '8 passos · ~90 s',
     level: 'Básico',
     desc: 'Roteiro direto ao ponto para iniciantes e Ensino Médio: entenda DNA → RNA → Proteína, cure a mutação da Anemia Falciforme ao vivo e descubra como revisar pelo Atlas e Missões Práticas.',
@@ -180,7 +180,7 @@ export const ULTRA_TRACK_CATALOG = [
   },
   {
     id: 'research',
-    title: 'Trilha Pesquisa, Biotecnologia & Clínica',
+    title: 'Roteiro Pesquisa, Biotecnologia & Clínica',
     badge: '8 passos · ~90 s',
     level: 'Avançado',
     desc: 'Demonstração focada em ferramentas de Graduação e Pós: busca PAM CRISPR-Cas9, primers SantaLucia + Gel RFLP, Operon lac/NMD, Genômica Clínica VCF/CPIC e exportação científica.',
@@ -203,6 +203,8 @@ export const ULTRA_TRACK_CATALOG = [
     ]
   }
 ];
+
+export const ULTRA_TRACK_CATALOG = TOUR_TRACK_CATALOG;
 
 export const MODULE_MINI_GUIDES = [
   {

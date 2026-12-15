@@ -860,19 +860,20 @@ async function init() {
   });
   $('wb-mobile-settings-btn')?.addEventListener('click', () => settingsModalApi?.openModal());
   let guidesHubApi = null;
+  let tourEngineApi = null;
+  const launchInteractiveTour = async (trackId = 'complete', moduleId = 'molecular') => {
+    if (!tourEngineApi) {
+      const { createTourEngine } = await import('./tour_engine.js');
+      tourEngineApi = createTourEngine({ router, ensureLabMounted, studios, molApi, getPedagogyApi: () => refs.pedagogyApi, showToast: showBetaToast });
+    }
+    tourEngineApi.start(trackId, moduleId);
+  };
   const openGuidesHub = async (targetId = 'full') => {
     if (!guidesHubApi) {
       const { initGuidesHub } = await import('./guides_hub.js');
       guidesHubApi = initGuidesHub({
-        hydrateLazyHost,
-        shelveHost,
-        unshelveHost,
-        router,
-        ensureLabMounted,
-        studios,
-        molApi,
-        getPedagogyApi: () => refs.pedagogyApi,
-        showToast: showBetaToast
+        hydrateLazyHost, shelveHost, unshelveHost, router, ensureLabMounted, studios, molApi,
+        getPedagogyApi: () => refs.pedagogyApi, showToast: showBetaToast, onLaunchTour: launchInteractiveTour
       });
     }
     guidesHubApi.open(targetId);
@@ -880,7 +881,9 @@ async function init() {
   $('beta-guides-btn')?.addEventListener('click', () => openGuidesHub('full'));
   document.addEventListener('click', (e) => {
     const gBtn = e.target.closest?.('[data-guide-open]');
-    if (gBtn) openGuidesHub(gBtn.dataset.guideOpen);
+    if (gBtn) return openGuidesHub(gBtn.dataset.guideOpen);
+    const tBtn = e.target.closest?.('[data-tour-start]');
+    if (tBtn) launchInteractiveTour(tBtn.dataset.tourStart, $('view-workbench')?.dataset.activeLab || 'molecular');
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;

@@ -92,6 +92,8 @@
   --z-popover: 950;
   --z-toast: 999;
   --z-dialog: 2600;
+  --z-tour: 2700;
+  --tour-backdrop: rgba(15, 23, 42, 0.54);
 
   /* Escala unificada de controles (Design System) */
   --ctrl-h-sm: 28px;

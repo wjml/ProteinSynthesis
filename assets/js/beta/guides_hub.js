@@ -3,10 +3,10 @@
  * Controlador modular da Central de Guias (lazy-loaded sob demanda):
  * - Guia Completo da Aplicação (4 capítulos)
  * - 17 Mini-Guias Contextuais com busca, filtro por categoria e experimentos 1-clique
- * - Portal das 4 Trilhas do Ultra Guia Interativo (integrado ao motor de Piloto Automático na Rodada 4)
+ * - Portal dos 4 Roteiros do Tour Guiado Interativo (integrado ao motor de Piloto Automático)
  */
 
-import { APP_COMPLETE_GUIDE, MODULE_MINI_GUIDES, MODULE_MINI_GUIDES_MAP, ULTRA_TRACK_CATALOG } from './guides_data.js';
+import { APP_COMPLETE_GUIDE, MODULE_MINI_GUIDES, MODULE_MINI_GUIDES_MAP, TOUR_TRACK_CATALOG } from './guides_data.js';
 import { hydrateIcons } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,7 +28,7 @@ export function initGuidesHub({
   molApi,
   getPedagogyApi,
   showToast,
-  onLaunchUltra
+  onLaunchTour
 }) {
   const dialog = $('guides-dialog');
   if (!dialog) return { open: () => {}, close: () => {} };
@@ -242,10 +242,10 @@ export function initGuidesHub({
       next.addEventListener('click', () => { activeChapter = APP_COMPLETE_GUIDE[idx + 1].id; renderAll(); });
       foot.appendChild(next);
     } else {
-      const ultra = el('button', 'beta-btn-primary', 'Explorar Ultra Guia Interativo →');
-      ultra.type = 'button';
-      ultra.addEventListener('click', () => { activeView = 'ultra'; renderAll(); });
-      foot.appendChild(ultra);
+      const tourBtn = el('button', 'beta-btn-primary', 'Explorar Tour Guiado Interativo →');
+      tourBtn.type = 'button';
+      tourBtn.addEventListener('click', () => { activeView = 'tour'; renderAll(); });
+      foot.appendChild(tourBtn);
     }
     stage.appendChild(foot);
   };
@@ -297,8 +297,7 @@ export function initGuidesHub({
     tourBtn.type = 'button';
     tourBtn.addEventListener('click', () => {
       dialog.close();
-      if (onLaunchUltra) onLaunchUltra('module', g.id);
-      else showToast?.(`Mini-Tour ao vivo de "${g.title}" disponível no Ultra Guia (Rodada 4).`, 'fa-compass');
+      if (onLaunchTour) onLaunchTour('module', g.id);
     });
     expActions.append(runBtn, tourBtn);
     expBox.append(expSteps, expActions);
@@ -306,29 +305,29 @@ export function initGuidesHub({
     stage.append(purposeBox, ctrlBox, obsBox, expBox);
   };
 
-  const renderUltraLauncher = (stage) => {
+  const renderTourLauncher = (stage) => {
     const head = el('div', 'guide-stage-head');
     head.append(
       el('div', 'card-kicker u-m-0', 'Piloto Automático · Spotlight & Cursor Simulado'),
-      el('h4', 'guide-stage-title', 'Ultra Guia Interativo'),
-      el('p', 'muted-text u-m-0', 'Acompanhe a aplicação funcionando ao vivo: o Ultra Guia move o cursor até cada controle, carrega sequências reais, executa mutações e explica o que observar cientificamente em cada etapa.')
+      el('h4', 'guide-stage-title', 'Tour Guiado Interativo'),
+      el('p', 'muted-text u-m-0', 'Acompanhe a aplicação funcionando ao vivo: o Tour move o cursor até cada controle, carrega sequências reais, executa mutações e explica o que observar cientificamente em cada etapa.')
     );
     stage.appendChild(head);
 
     const grid = el('div', 'guide-cards-grid');
-    ULTRA_TRACK_CATALOG.forEach((t) => {
+    TOUR_TRACK_CATALOG.forEach((t) => {
       const card = el('article', 'guide-info-card is-ultra-card');
       const cHead = el('div', 'guide-info-card-head');
       cHead.append(el('strong', '', t.title), el('span', 'badge mono', t.badge));
       const ul = el('ul', 'guide-observe-list');
       t.highlights.forEach((h) => ul.appendChild(el('li', '', h)));
-      const btn = el('button', 'beta-btn-primary', t.id === 'complete' ? 'Iniciar Ultra Guia Completo' : `Iniciar ${t.title.split('—')[0].trim()}`);
+      const btn = el('button', 'beta-btn-primary', t.id === 'complete' ? 'Iniciar Tour Completo' : `Iniciar ${t.title.split('—')[0].trim()}`);
       btn.type = 'button';
-      btn.dataset.ultraLaunch = t.id;
+      btn.dataset.tourLaunch = t.id;
       btn.addEventListener('click', () => {
         dialog.close();
-        if (onLaunchUltra) {
-          onLaunchUltra(t.id, contextModuleId);
+        if (onLaunchTour) {
+          onLaunchTour(t.id, contextModuleId);
         } else {
           runGuideExperiment('load_hbs');
         }
@@ -344,7 +343,7 @@ export function initGuidesHub({
     const stage = $('guides-stage');
     if (!stage) return;
     stage.textContent = '';
-    if (activeView === 'ultra') renderUltraLauncher(stage);
+    if (activeView === 'tour') renderTourLauncher(stage);
     else if (activeView === 'mini') renderMiniGuide(stage);
     else renderFullGuide(stage);
     stage.scrollTop = 0;
@@ -389,8 +388,8 @@ export function initGuidesHub({
     contextModuleId = detectCurrentContextId();
     unshelveHost?.(dialog);
     mountModal();
-    if (targetId === 'ultra') {
-      activeView = 'ultra';
+    if (targetId === 'tour' || targetId === 'ultra') {
+      activeView = 'tour';
     } else if (targetId && MODULE_MINI_GUIDES_MAP[targetId]) {
       activeView = 'mini';
       activeMiniId = targetId;

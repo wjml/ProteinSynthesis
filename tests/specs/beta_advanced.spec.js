@@ -1926,4 +1926,39 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
 
     expect(errors).toEqual([]);
   });
+
+  test('Central de Guias (17 Mini-Guias) & Tour Guiado Interativo (piloto automático, top-layer e Esc)', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('/beta');
+
+    // 1. Abre Central de Guias pela Topbar e confirma 17 mini-guias e zero "Ultra Guia"
+    await page.locator('#beta-guides-btn').click();
+    await expect(page.locator('#guides-dialog')).toBeVisible();
+    await expect(page.locator('#guides-mini-list .guides-mini-item')).toHaveCount(17);
+    const dlgText = await page.locator('#guides-dialog').innerText();
+    expect(dlgText).not.toMatch(/ultra guia/i);
+
+    // 2. Inicia Roteiro Essencial diretamente pela Central de Guias
+    await page.locator('#guides-dialog [data-guide-tab="tour"]').click();
+    await page.locator('#guides-stage [data-tour-launch="essential"]').click();
+    await expect(page.locator('#guides-dialog')).toBeHidden();
+    await expect(page.locator('#ps-tour-root .ps-tour-card')).toBeVisible();
+    await expect(page.locator('#ps-tour-root .ps-tour-counter')).toHaveText('Passo 1 / 8');
+
+    // 3. Pausa piloto automático e avança até o Estúdio de Replicação (Passo 5 / 8)
+    await page.locator('#ps-tour-root [data-tour-act="play"]').click();
+    for (let s = 2; s <= 5; s++) {
+      await page.locator('#ps-tour-root [data-tour-act="next"]').click();
+      await expect(page.locator('#ps-tour-root .ps-tour-counter')).toHaveText(`Passo ${s} / 8`);
+    }
+    await expect(page.locator('#replication-dialog')).toBeVisible();
+    // Confirma que #ps-tour-root foi re-parentado para dentro do <dialog> aberto (Top Layer!)
+    await expect.poll(() => page.evaluate(() => Boolean(document.getElementById('replication-dialog')?.contains(document.getElementById('ps-tour-root'))))).toBe(true);
+
+    // 4. Encerra com Esc e confirma limpeza do overlay
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#ps-tour-root')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
 });

@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v99/);
+  assert.match(swSrc, /protein-synthesis-beta-v100/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1488,6 +1488,19 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
     assert.ok(g.experiment?.title && g.experiment?.actionId, `Mini-guia ${g.id} sem experimento`);
   }
   assert.match(betaHtmlSrc, /id="guides-dialog"/);
-  assert.match(betaHtmlSrc, /id="wb-tour-ultra-btn"/);
+  assert.match(betaHtmlSrc, /id="wb-tour-interactive-btn"/);
   assert.equal(fs.existsSync('assets/style/beta/guides.css'), true);
+  // Rodada 4: Tour Guiado Interativo (zero "Ultra Guia" visível + 4 roteiros completos)
+  assert.doesNotMatch(betaHtmlSrc, /ultra guia/i);
+  const guidesDataSrc = fs.readFileSync('assets/js/beta/guides_data.js', 'utf8');
+  const guidesHubSrc = fs.readFileSync('assets/js/beta/guides_hub.js', 'utf8');
+  assert.doesNotMatch(guidesDataSrc, /ultra guia/i);
+  assert.doesNotMatch(guidesHubSrc, /ultra guia/i);
+  const { TOUR_STEP_BUILDERS } = await import('../../assets/js/beta/tour_engine.js');
+  const dummyCtx = { router: {}, ensureLabMounted: async () => {}, studios: {}, molApi: {}, getPedagogyApi: () => null };
+  assert.equal(TOUR_STEP_BUILDERS.complete(dummyCtx).length, 16);
+  assert.equal(TOUR_STEP_BUILDERS.essential(dummyCtx).length, 8);
+  assert.equal(TOUR_STEP_BUILDERS.research(dummyCtx).length, 8);
+  assert.ok(TOUR_STEP_BUILDERS.module(dummyCtx, 'crispr').length >= 3);
+  assert.ok(TOUR_STEP_BUILDERS.module(dummyCtx, 'studio_replication').length >= 3);
 });

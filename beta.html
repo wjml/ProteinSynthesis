@@ -81,7 +81,7 @@
       </button>
 
       <button type="button" class="beta-icon-btn" id="beta-guides-btn"
-        aria-label="Guias da Aplicação e Ultra Guia Interativo" title="Guias da Aplicação &amp; Ultra Guia Interativo">
+        aria-label="Guias da Aplicação e Tour Interativo" title="Guias da Aplicação &amp; Tour Interativo">
         <i class="fas fa-compass" aria-hidden="true"></i>
         <span class="topbar-btn-lbl">Guias</span>
       </button>
@@ -770,7 +770,7 @@
               <div class="wb-tour-head">
                 <div>
                   <div class="card-kicker">Central de Guias · Camada Básica</div>
-                  <p class="wb-tour-desc">Aprenda a plataforma na prática com o <strong>Ultra Guia Interativo</strong> (piloto automático) ou consulte o manual completo:</p>
+                  <p class="wb-tour-desc">Aprenda na prática com o <strong>Tour Guiado Interativo</strong> (piloto automático) ou consulte o manual completo:</p>
                 </div>
                 <div class="wb-tour-dismiss">
                   <button type="button" class="beta-btn-mini" id="wb-tour-dismiss-btn">Não mostrar novamente</button>
@@ -778,7 +778,7 @@
                 </div>
               </div>
               <div class="wb-tour-primary-row">
-                <button type="button" class="beta-btn-primary" id="wb-tour-ultra-btn" data-guide-open="ultra"><i class="fas fa-compass" aria-hidden="true"></i> Ultra Guia Interativo</button>
+                <button type="button" class="beta-btn-primary" id="wb-tour-interactive-btn" data-tour-start="essential"><i class="fas fa-play" aria-hidden="true"></i> Iniciar Tour Interativo</button>
                 <button type="button" class="beta-btn-mini" id="wb-tour-full-guide-btn" data-guide-open="full"><i class="fas fa-book-open" aria-hidden="true"></i> Guia Completo</button>
                 <button type="button" class="beta-btn-mini" id="wb-tour-mod-guide-btn" data-guide-open="molecular"><i class="fas fa-microscope" aria-hidden="true"></i> Guia deste Módulo</button>
               </div>
@@ -929,7 +929,7 @@
                     <button type="button" class="beta-btn-mini" id="onb-profile-em"><i class="fas fa-user-graduate" aria-hidden="true"></i> Escola / ENEM</button>
                     <button type="button" class="beta-btn-mini" id="onb-profile-grad"><i class="fas fa-flask" aria-hidden="true"></i> Graduação / Pós</button>
                     <button type="button" class="beta-btn-mini" id="onb-profile-prof"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Sou Professor(a)</button>
-                    <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="ultra"><i class="fas fa-compass" aria-hidden="true"></i> Ultra Guia</button>
+                    <button type="button" class="beta-btn-mini guide-ctx-btn" data-tour-start="complete"><i class="fas fa-play" aria-hidden="true"></i> Tour Interativo</button>
                   </div>
                 </div>
                 <div class="wb-compare-group">
@@ -3364,22 +3364,22 @@
     </div>
   </dialog>
 
-  <!-- Central de Guias (Guia Completo + 17 Mini-Guias Contextuais + Portal Ultra Guia) -->
+  <!-- Central de Guias (Guia Completo + 17 Mini-Guias Contextuais + Tour Interativo) -->
   <dialog id="guides-dialog" class="beta-dialog guides-dialog" aria-labelledby="guides-dlg-title">
     <template data-lazy-tpl>
       <div class="dlg-head">
         <div>
           <div class="card-kicker">Documentação Interativa · 100% Offline</div>
-          <h3 class="u-m-0" id="guides-dlg-title"><i class="fas fa-compass" aria-hidden="true"></i> Central de Guias &amp; Ultra Guia</h3>
+          <h3 class="u-m-0" id="guides-dlg-title"><i class="fas fa-compass" aria-hidden="true"></i> Central de Guias &amp; Tour Interativo</h3>
         </div>
         <button type="button" class="beta-btn-mini" id="guides-close-btn" aria-label="Fechar Central de Guias">✕</button>
       </div>
 
       <div class="guides-shell">
         <nav class="guides-nav" aria-label="Navegação da Central de Guias">
-          <button type="button" class="guide-hero-ultra" data-guide-tab="ultra" aria-pressed="false">
-            <span><i class="fas fa-play" aria-hidden="true"></i> Ultra Guia Interativo</span>
-            <span class="orf-frame-badge mono">4 trilhas</span>
+          <button type="button" class="guide-hero-ultra" data-guide-tab="tour" aria-pressed="false">
+            <span><i class="fas fa-play" aria-hidden="true"></i> Tour Guiado Interativo</span>
+            <span class="orf-frame-badge mono">4 roteiros</span>
           </button>
 
           <div class="guides-nav-group">
