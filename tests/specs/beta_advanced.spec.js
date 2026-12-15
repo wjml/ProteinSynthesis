@@ -1666,6 +1666,11 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#cfg-theme option[value="light"]')).toContainText('Claro (Pop Solar)');
     await expect(page.locator('#cfg-theme option[value="dark"]')).toContainText('Escuro (Neon Rave)');
 
+    await page.locator('[data-theme-family-pick="oscillo"]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'oscillo');
+    await expect(page.locator('#cfg-theme option[value="light"]')).toContainText('Claro (Milimetrado)');
+    await expect(page.locator('#cfg-theme option[value="dark"]')).toContainText('Escuro (Fósforo)');
+
     await page.locator('#cfg-reset-prefs-btn').click();
     await expect(page.locator('body')).toHaveAttribute('data-theme-family', 'editorial');
     await expect(page.locator('body')).not.toHaveClass(/dark-theme/);

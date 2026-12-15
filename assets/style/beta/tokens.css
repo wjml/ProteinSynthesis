@@ -165,6 +165,10 @@
   --swatch-psychedelic-light-accent: #b8007a;
   --swatch-psychedelic-dark-bg: #170833;
   --swatch-psychedelic-dark-accent: #00e5ff;
+  --swatch-oscillo-light-bg: #edf2e8;
+  --swatch-oscillo-light-accent: #b53808;
+  --swatch-oscillo-dark-bg: #0c1b13;
+  --swatch-oscillo-dark-accent: #39e87a;
 
 }
 
@@ -860,6 +864,169 @@ body.dark-theme[data-theme-family="psychedelic"] {
   --code-panel-bg: #080214;
   --svg-ink-shadow: rgba(0, 229, 255, 0.28);
   --shadow-card: 0 4px 18px rgba(255, 79, 216, 0.14), 0 0 0 1px rgba(0, 229, 255, 0.14);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ * PAR DE TEMAS 6: OSCILOLAB — MILIMETRADO (Claro) ↔ FÓSFORO (Escuro)
+ * Papel milimetrado técnico & osciloscópio CRT P1 com contraste WCAG AA
+ * ═══════════════════════════════════════════════════════════════ */
+body[data-theme-family="oscillo"] {
+  color-scheme: light;
+  --bg: #edf2e8;
+  background-image:
+    linear-gradient(to right, rgba(22, 68, 44, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 68, 44, 0.065) 1px, transparent 1px);
+  background-size: 24px 24px;
+  --surface: #fbfcf8;
+  --surface-alt: #e3ebe0;
+  --surface-elevated: #ffffff;
+  --fg: #142319;
+  --text: var(--fg);
+  --muted: #3b5443;
+  --border: #b8cab9;
+  --border-subtle: rgba(20, 35, 25, 0.12);
+  --accent: #b53808;
+  --accent-hover: #912b05;
+  --accent-soft: #fef1ea;
+  --accent-border: #e09a7a;
+  --on-accent: #ffffff;
+
+  --base-a: #0f5298;
+  --base-t: #9a4d04;
+  --base-c: #11693b;
+  --base-g: #b52820;
+  --base-u: #6a2e8a;
+  --on-base-a: #ffffff;
+  --on-base-t: #ffffff;
+  --on-base-c: #ffffff;
+  --on-base-g: #ffffff;
+  --on-base-u: #ffffff;
+
+  --danger: #b52820;
+  --danger-soft: #fdf0ef;
+  --success: #11693b;
+  --success-soft: #e7f6ee;
+  --supercoil: #9a4d04;
+  --supercoil-soft: rgba(154, 77, 4, 0.13);
+  --tpl-top: #324a3a;
+  --tpl-bot: #4f6b58;
+  --strand-lead: #0f5298;
+  --strand-lag: #b53808;
+  --enz-hel: #b52820;
+  --enz-hel-soft: rgba(181, 40, 32, 0.13);
+  --enz-topo: #6a2e8a;
+  --enz-topo-soft: rgba(106, 46, 138, 0.14);
+  --enz-ssb: #4f6b58;
+  --enz-primase: #11693b;
+  --enz-fix: #0f5298;
+  --enz-lig: #9a4d04;
+  --pol-lead: #142319;
+  --pol-lag: #2e4536;
+  --chem-apolar: #9a4d04;
+  --chem-polar: #11693b;
+  --chem-acid: #b52820;
+  --chem-basic: #0f5298;
+  --on-chem-apolar: #ffffff;
+  --on-chem-polar: #ffffff;
+  --on-chem-acid: #ffffff;
+  --on-chem-basic: #ffffff;
+  --sanger-a: #11693b;
+  --sanger-t: #b52820;
+  --sanger-c: #0f5298;
+  --sanger-g: #24382b;
+  --chip-neutral-bg: #dde7db;
+  --chip-neutral-fg: #1b3122;
+  --banner-muted: var(--muted);
+  --diff-same-ink: #476150;
+  --base-a-ink: #0f5298;
+  --base-t-ink: #8a4403;
+  --base-c-ink: #0e5c33;
+  --base-g-ink: #a6221b;
+  --badge-apolar-fg: #8a4403;
+  --quiz-opt-border: var(--border);
+  --quiz-opt-hover-bg: var(--accent-soft);
+  --code-panel-bg: #0c1b13;
+  --shadow-card: 0 2px 0 rgba(20, 35, 25, 0.10), 0 4px 12px rgba(20, 35, 25, 0.05);
+}
+
+body.dark-theme[data-theme-family="oscillo"] {
+  color-scheme: dark;
+  --bg: #06110b;
+  background-image:
+    linear-gradient(to right, rgba(57, 232, 122, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(57, 232, 122, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  --surface: #0c1b13;
+  --surface-alt: #12271b;
+  --surface-elevated: #163122;
+  --fg: #e2f9e8;
+  --text: var(--fg);
+  --muted: #8ec7a0;
+  --border: #225437;
+  --border-subtle: rgba(57, 232, 122, 0.18);
+  --accent: #39e87a;
+  --accent-hover: #68f59b;
+  --accent-soft: rgba(57, 232, 122, 0.14);
+  --accent-border: rgba(57, 232, 122, 0.44);
+  --on-accent: #05160c;
+
+  --base-a: #4de8ff;
+  --base-t: #ffc247;
+  --base-c: #39e87a;
+  --base-g: #ff7a5c;
+  --base-u: #d39bff;
+  --on-base-a: #05160c;
+  --on-base-t: #05160c;
+  --on-base-c: #05160c;
+  --on-base-g: #05160c;
+  --on-base-u: #05160c;
+
+  --danger: #ff7a5c;
+  --danger-soft: rgba(255, 122, 92, 0.15);
+  --success: #39e87a;
+  --success-soft: rgba(57, 232, 122, 0.15);
+  --supercoil: #ffc247;
+  --supercoil-soft: rgba(255, 194, 71, 0.18);
+  --tpl-top: #7ab88f;
+  --tpl-bot: #a6d9b7;
+  --strand-lead: #4de8ff;
+  --strand-lag: #ffc247;
+  --enz-hel: #ff7a5c;
+  --enz-hel-soft: rgba(255, 122, 92, 0.19);
+  --enz-topo: #d39bff;
+  --enz-topo-soft: rgba(211, 155, 255, 0.20);
+  --enz-ssb: #8ec7a0;
+  --enz-primase: #39e87a;
+  --enz-fix: #4de8ff;
+  --enz-lig: #ffc247;
+  --pol-lead: #e2f9e8;
+  --pol-lag: #bae6c7;
+  --chem-apolar: #ffc247;
+  --chem-polar: #39e87a;
+  --chem-acid: #ff7a5c;
+  --chem-basic: #4de8ff;
+  --on-chem-apolar: #05160c;
+  --on-chem-polar: #05160c;
+  --on-chem-acid: #05160c;
+  --on-chem-basic: #05160c;
+  --sanger-a: #39e87a;
+  --sanger-t: #ff7a5c;
+  --sanger-c: #4de8ff;
+  --sanger-g: #e2f9e8;
+  --chip-neutral-bg: #142e1f;
+  --chip-neutral-fg: #d4f4dc;
+  --banner-muted: #a3d6b3;
+  --diff-same-ink: #86bf98;
+  --base-a-ink: #4de8ff;
+  --base-t-ink: #ffc247;
+  --base-c-ink: #39e87a;
+  --base-g-ink: #ff7a5c;
+  --badge-apolar-fg: #ffc247;
+  --quiz-opt-border: #2c6b47;
+  --quiz-opt-hover-bg: rgba(57, 232, 122, 0.16);
+  --code-panel-bg: #040b07;
+  --svg-ink-shadow: rgba(57, 232, 122, 0.24);
+  --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(57, 232, 122, 0.10);
 }
 
 /* Paleta Daltônica Okabe-Ito (WCAG AA em claro e escuro — prevalece sobre todas as famílias de tema) */

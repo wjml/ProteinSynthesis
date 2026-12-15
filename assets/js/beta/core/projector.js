@@ -15,7 +15,8 @@ export const THEME_FAMILIES = {
   dracula: { name: 'Tepes Dusk', light: 'Claro (Alucard)', dark: 'Escuro (Dracula)' },
   nordic: { name: 'Nordic Lab', light: 'Claro (Polar)', dark: 'Escuro (Aurora)' },
   luxe: { name: 'Maison Luxe', light: 'Claro (Alabastro)', dark: 'Escuro (Veludo)' },
-  psychedelic: { name: 'Acid Prism', light: 'Claro (Pop Solar)', dark: 'Escuro (Neon Rave)' }
+  psychedelic: { name: 'Acid Prism', light: 'Claro (Pop Solar)', dark: 'Escuro (Neon Rave)' },
+  oscillo: { name: 'OsciloLab', light: 'Claro (Milimetrado)', dark: 'Escuro (Fósforo)' }
 };
 
 export function createDisplayController({ onThemeChange, onColorblindChange } = {}) {

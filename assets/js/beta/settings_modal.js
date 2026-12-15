@@ -10,7 +10,7 @@ import { getTtsRate, setTtsRate } from './a11y_tts.js';
 import { THEME_FAMILIES } from './core/projector.js';
 
 export const SETTINGS_DEFAULTS = {
-  themeFamily: 'editorial',  // 'editorial' | 'dracula' | 'nordic' | 'luxe' | 'psychedelic'
+  themeFamily: 'editorial',  // 'editorial' | 'dracula' | 'nordic' | 'luxe' | 'psychedelic' | 'oscillo'
   theme: 'light',            // 'light' | 'dark'
   cbSafe: false,             // Paleta Okabe-Ito
   fontScale: 'normal',       // 'compact' | 'normal' | 'large'

@@ -552,7 +552,7 @@
 
 .settings-theme-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin: 2px 0 4px;
 }
@@ -627,6 +627,11 @@
 .theme-swatch-pair.is-psychedelic .is-light .theme-swatch-dot { background: var(--swatch-psychedelic-light-accent); }
 .theme-swatch-pair.is-psychedelic .is-dark { background: var(--swatch-psychedelic-dark-bg); }
 .theme-swatch-pair.is-psychedelic .is-dark .theme-swatch-dot { background: var(--swatch-psychedelic-dark-accent); }
+
+.theme-swatch-pair.is-oscillo .is-light { background: var(--swatch-oscillo-light-bg); }
+.theme-swatch-pair.is-oscillo .is-light .theme-swatch-dot { background: var(--swatch-oscillo-light-accent); }
+.theme-swatch-pair.is-oscillo .is-dark { background: var(--swatch-oscillo-dark-bg); }
+.theme-swatch-pair.is-oscillo .is-dark .theme-swatch-dot { background: var(--swatch-oscillo-dark-accent); }
 
 .theme-pair-title {
   font-size: var(--text-xs);

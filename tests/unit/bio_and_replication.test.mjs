@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v101/);
+  assert.match(swSrc, /protein-synthesis-beta-v102/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1507,13 +1507,16 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.doesNotMatch(betaHtmlSrc, /Configurações Unificadas/);
   assert.doesNotMatch(betaHtmlSrc, /Twilight/);
   const { THEME_FAMILIES } = await import('../../assets/js/beta/core/projector.js');
-  assert.deepEqual(Object.keys(THEME_FAMILIES), ['editorial', 'dracula', 'nordic', 'luxe', 'psychedelic']);
+  assert.deepEqual(Object.keys(THEME_FAMILIES), ['editorial', 'dracula', 'nordic', 'luxe', 'psychedelic', 'oscillo']);
   assert.equal(THEME_FAMILIES.editorial.name, 'BioAteliê');
   assert.equal(THEME_FAMILIES.dracula.name, 'Tepes Dusk');
   assert.equal(THEME_FAMILIES.luxe.name, 'Maison Luxe');
   assert.equal(THEME_FAMILIES.psychedelic.name, 'Acid Prism');
+  assert.equal(THEME_FAMILIES.oscillo.name, 'OsciloLab');
   assert.match(tokensCss, /body\[data-theme-family="luxe"\]/);
   assert.match(tokensCss, /body\.dark-theme\[data-theme-family="luxe"\]/);
   assert.match(tokensCss, /body\[data-theme-family="psychedelic"\]/);
   assert.match(tokensCss, /body\.dark-theme\[data-theme-family="psychedelic"\]/);
+  assert.match(tokensCss, /body\[data-theme-family="oscillo"\]/);
+  assert.match(tokensCss, /body\.dark-theme\[data-theme-family="oscillo"\]/);
 });
