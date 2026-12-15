@@ -510,14 +510,28 @@
 
 .beta-dialog-xl > .dlg-head {
   flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   margin-bottom: 0;
   padding: 8px 18px;
-  min-height: 50px;
+  min-height: 54px;
   align-items: center;
   gap: 12px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--surface);
   z-index: var(--z-floating);
+}
+
+.beta-dialog-xl > .dlg-head > div:first-child {
+  min-width: 0;
+}
+
+.beta-dialog-xl > .dlg-head .card-kicker,
+.beta-dialog-xl > .dlg-head h3 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 1px;
 }
 
 .studio-pipeline-nav {

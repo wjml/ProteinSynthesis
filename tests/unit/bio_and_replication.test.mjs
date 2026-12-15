@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v97/);
+  assert.match(swSrc, /protein-synthesis-beta-v98/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1469,4 +1469,11 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   const labsCssR2 = fs.readFileSync('assets/style/beta/labs.css', 'utf8');
   assert.match(labsCssR2, /\.lab-controls-pane\s+\.popgen-controls[\s\S]*?grid-template-columns:/);
   assert.match(labsCssR2, /\.lab-panel\s+\.wb-section-head:has\(>\s*\.mendel-mode-tabs\)/);
+  // Homogeneização dos 4 Estúdios: seletores dentro do studio-side-panel e cabeçalho fixo
+  assert.doesNotMatch(betaHtmlSrc, /id="prot-preset-select"[^>]*class="beta-btn-mini"/);
+  const headToolBlocks = [...betaHtmlSrc.matchAll(/<div class="repl-head-tools">([\s\S]*?)<\/div>/g)].map(m => m[1]);
+  assert.ok(headToolBlocks.length >= 4, 'Os 4 estúdios devem possuir .repl-head-tools homogêneo');
+  for (const blk of headToolBlocks) {
+    assert.doesNotMatch(blk, /id="tx-org-euk"|id="ribo-org-euk"|id="ribo-frame-badge"|id="prot-preset-select"/);
+  }
 });

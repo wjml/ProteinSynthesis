@@ -1242,6 +1242,28 @@
   gap: 6px;
 }
 
+.studio-side-panel .repl-side-toggles {
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.studio-side-select-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.studio-side-select-label select {
+  width: 100%;
+  min-height: var(--ctrl-h-md);
+  border-radius: var(--ctrl-radius);
+}
+
 .repl-side-switches .repl-mode-switch {
   width: 100%;
   display: grid;

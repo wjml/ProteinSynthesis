@@ -2688,11 +2688,6 @@
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
-        <div class="repl-mode-switch" role="group" aria-label="Tipo de ribossomo" data-visible-layers="intermediate advanced">
-          <button type="button" class="beta-btn-mini active" id="ribo-org-euk" data-org="euk" aria-pressed="true">Eucarioto (80S)</button>
-          <button type="button" class="beta-btn-mini" id="ribo-org-prok" data-org="prok" aria-pressed="false">Procarioto (70S)</button>
-        </div>
-        <span class="orf-frame-badge mono" id="ribo-frame-badge" data-visible-layers="intermediate advanced">Quadro +1 (5'→3')</span>
         <button type="button" class="beta-btn-mini" id="ribo-tts-btn" aria-pressed="false" title="Ouvir etapa atual da tradução"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="ribo-close-btn" aria-label="Fechar">✕</button>
       </div>
@@ -2748,11 +2743,20 @@
       </div>
 
       <aside class="studio-side-panel">
+        <div class="repl-side-switches" data-visible-layers="intermediate advanced">
+          <div class="repl-mode-switch" role="group" aria-label="Tipo de ribossomo">
+            <button type="button" class="beta-btn-mini active" id="ribo-org-euk" data-org="euk" aria-pressed="true">Eucarioto (80S)</button>
+            <button type="button" class="beta-btn-mini" id="ribo-org-prok" data-org="prok" aria-pressed="false">Procarioto (70S)</button>
+          </div>
+        </div>
         <div class="repl-hud mono" id="ribo-hud">
           <span class="orf-frame-badge" id="ribo-hud-step">Códon: 0 / 0</span>
+          <span class="orf-frame-badge" id="ribo-frame-badge" data-visible-layers="intermediate advanced">Quadro +1 (5'→3')</span>
           <span class="orf-frame-badge" id="ribo-hud-code" hidden>mtDNA (NCBI #2: UGA→Trp · AUA→Met)</span>
           <span class="orf-frame-badge" id="ribo-hud-wobble" data-visible-layers="intermediate advanced">Wobble: —</span>
           <span class="orf-frame-badge" id="ribo-hud-factor" data-visible-layers="intermediate advanced">Fator: Met-tRNAi</span>
+        </div>
+        <div class="repl-side-toggles">
           <label class="wt-compare-toggle u-fs-74">
             <input type="checkbox" id="ribo-game-toggle">
             <span>Desafio tRNA</span>
@@ -2849,10 +2853,6 @@
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
-        <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da transcrição" data-visible-layers="intermediate advanced">
-          <button type="button" class="beta-btn-mini active" id="tx-org-euk" data-org="euk" aria-pressed="true">Eucarioto (RNA Pol II)</button>
-          <button type="button" class="beta-btn-mini" id="tx-org-prok" data-org="prok" aria-pressed="false">Procarioto (σ⁷⁰)</button>
-        </div>
         <button type="button" class="beta-btn-mini" id="tx-tts-btn" aria-pressed="false" title="Ouvir etapa atual da transcrição"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="tx-close-btn" aria-label="Fechar">✕</button>
       </div>
@@ -2883,10 +2883,18 @@
       </div>
 
       <aside class="studio-side-panel">
+        <div class="repl-side-switches" data-visible-layers="intermediate advanced">
+          <div class="repl-mode-switch" role="group" aria-label="Organismo modelo da transcrição">
+            <button type="button" class="beta-btn-mini active" id="tx-org-euk" data-org="euk" aria-pressed="true">Eucarioto (RNA Pol II)</button>
+            <button type="button" class="beta-btn-mini" id="tx-org-prok" data-org="prok" aria-pressed="false">Procarioto (σ⁷⁰)</button>
+          </div>
+        </div>
         <div class="repl-hud mono" id="tx-hud">
           <span class="orf-frame-badge" id="tx-hud-phase">Etapa: Promotor</span>
           <span class="orf-frame-badge" id="tx-hud-rna-len">RNA: 0 nt</span>
           <span class="orf-frame-badge" id="tx-hud-isoform" data-visible-layers="intermediate advanced">Isoforma: Canônica (Éxons 1–2–3)</span>
+        </div>
+        <div class="repl-side-toggles">
           <label class="wt-compare-toggle u-fs-74" id="tx-surgeon-wrap">
             <input type="checkbox" id="tx-surgeon-toggle">
             <span>Modo Cirurgião (Cortar Íntron)</span>
@@ -3167,12 +3175,6 @@
           <button type="button" class="beta-btn-mini active" data-studio-switch="structure" aria-current="page">4 Estrutura</button>
         </nav>
         <div class="repl-head-tools">
-          <select id="prot-preset-select" class="beta-btn-mini" aria-label="Modelo polipeptídico">
-            <option value="workbench" selected>Proteína da Bancada</option>
-            <option value="hemoglobin">Hemoglobina α₂β₂ (HbA / HbS)</option>
-            <option value="insulin">Insulina Humana (S–S Intercadeia)</option>
-            <option value="collagen">Colágeno Tipo I (Tripla-Hélice)</option>
-          </select>
           <button type="button" class="beta-btn-mini" id="prot-tts-btn" aria-pressed="false" title="Ouvir explicação do nível atual"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
           <button type="button" class="beta-btn-mini" id="prot-close-btn" aria-label="Fechar">✕</button>
         </div>
@@ -3193,6 +3195,17 @@
       </div>
 
       <aside class="studio-side-panel">
+        <div class="repl-side-switches">
+          <label class="studio-side-select-label" for="prot-preset-select">
+            <span>Modelo polipeptídico</span>
+            <select id="prot-preset-select" aria-label="Modelo polipeptídico">
+              <option value="workbench" selected>Proteína da Bancada</option>
+              <option value="hemoglobin">Hemoglobina α₂β₂ (HbA / HbS)</option>
+              <option value="insulin">Insulina Humana (S–S Intercadeia)</option>
+              <option value="collagen">Colágeno Tipo I (Tripla-Hélice)</option>
+            </select>
+          </label>
+        </div>
         <div class="prot-struct-hud mono" id="prot-struct-hud">
           <span class="orf-frame-badge" id="prot-hud-model">Peptídeo Ativo</span>
           <span class="orf-frame-badge" id="prot-hud-bonds">Ligações Peptídicas (1ª): 100% Intactas</span>
