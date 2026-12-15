@@ -26,6 +26,7 @@ import {
 } from './pedagogy_engines.js';
 
 import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
+import { exportSvgAsPng } from './core/svg_export.js';
 export { bindTtsButton };
 
 const $ = (id) => document.getElementById(id);
@@ -224,19 +225,59 @@ export function initPedagogyHub({
         breakdown.appendChild(row);
       });
 
+      const wrongCount = mockExam.questions.reduce((acc, q, idx) => {
+        const picked = mockAnswers[idx];
+        return acc + (picked !== undefined && Number(picked) === q.ans ? 0 : 1);
+      }, 0);
       const reviewWrap = document.createElement('details');
       reviewWrap.className = 'lab-formulas-box u-mt-10';
+      reviewWrap.open = wrongCount > 0;
       const sumEl = document.createElement('summary');
-      sumEl.textContent = `Revisão comentada (${result.total} questões)`;
+      sumEl.textContent = `Revisão comentada (${result.total} questões · ${wrongCount} erro${wrongCount === 1 ? '' : 's'})`;
       reviewWrap.appendChild(sumEl);
+
+      const filterBar = document.createElement('div');
+      filterBar.className = 'enem-review-filter';
+      filterBar.setAttribute('role', 'group');
+      filterBar.setAttribute('aria-label', 'Filtrar revisão do simulado');
+      const btnAll = document.createElement('button');
+      btnAll.type = 'button';
+      btnAll.className = 'beta-btn-mini';
+      btnAll.dataset.enemFilter = 'all';
+      btnAll.textContent = `Todas (${result.total})`;
+      const btnErr = document.createElement('button');
+      btnErr.type = 'button';
+      btnErr.className = 'beta-btn-mini';
+      btnErr.dataset.enemFilter = 'errors';
+      btnErr.textContent = `Apenas erros (${wrongCount})`;
+      btnErr.disabled = wrongCount === 0;
+      filterBar.append(btnAll, btnErr);
+      reviewWrap.appendChild(filterBar);
+
+      const cards = [];
       mockExam.questions.forEach((q, idx) => {
         const picked = mockAnswers[idx];
         const ok = picked !== undefined && Number(picked) === q.ans;
         const card = document.createElement('div');
         card.className = 'mendel-summary u-mt-8';
+        card.dataset.ok = ok ? '1' : '0';
         card.textContent = `${ok ? '✓' : '✗'} Q${q.num}: ${q.q}\nSua resposta: ${picked !== undefined ? q.opts[picked] : 'Em branco'} | Gabarito: ${q.opts[q.ans]}${q.exp ? `\nComentário: ${q.exp}` : ''}`;
+        cards.push(card);
         reviewWrap.appendChild(card);
       });
+
+      const applyReviewFilter = (mode) => {
+        btnAll.classList.toggle('active', mode === 'all');
+        btnErr.classList.toggle('active', mode === 'errors');
+        btnAll.setAttribute('aria-pressed', String(mode === 'all'));
+        btnErr.setAttribute('aria-pressed', String(mode === 'errors'));
+        cards.forEach((c) => {
+          c.hidden = mode === 'errors' && c.dataset.ok === '1';
+        });
+      };
+      btnAll.addEventListener('click', () => applyReviewFilter('all'));
+      btnErr.addEventListener('click', () => applyReviewFilter('errors'));
+      applyReviewFilter(wrongCount > 0 ? 'errors' : 'all');
 
       resBox.append(h3, meta, breakdown, reviewWrap);
     }
@@ -878,6 +919,10 @@ export function initPedagogyHub({
     const md = formatStudentProgressMarkdown(lastProgressSummary || computeStudentProgressSummary({}), AXIS_LABELS_PT);
     downloadBlob?.(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'meu-progresso-genetica.md');
     showToast?.('Relatório "Meu Progresso" (.md) exportado.');
+  });
+  $('progress-radar-png-btn')?.addEventListener('click', () => {
+    exportSvgAsPng($('progress-radar-host')?.querySelector('svg'), 'radar-maestria-proteinsynthesis.png');
+    showToast?.('Radar de Maestria exportado em PNG.');
   });
   $('progress-print-btn')?.addEventListener('click', () => window.print());
 

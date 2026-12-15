@@ -378,7 +378,6 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     const isWideDesktop = await page.evaluate(() => window.innerWidth >= 1220);
     const isDesktop = await page.evaluate(() => window.innerWidth > 1080);
     const labs = ['molecular', 'dogma', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical'];
-    const wideAutoCollapse = new Set(['crispr', 'popgen', 'pedigree', 'karyotype', 'research', 'regulation', 'clinical']);
     const rects = [];
 
     for (const lab of labs) {
@@ -411,28 +410,23 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
         expect(Math.abs(r.ctr.y - base.ctr.y)).toBeLessThanOrEqual(1);
       }
       if (isWideDesktop) {
-        if (wideAutoCollapse.has(r.lab)) {
-          expect(r.collapsed, `Inspector deve auto-colapsar no lab largo ${r.lab}`).toBe(true);
-          expect(r.ctr.w, `Área central deve expandir no lab largo ${r.lab}`).toBeGreaterThan(base.ctr.w);
-        } else {
-          expect(r.collapsed, `Inspector deve permanecer aberto em ${r.lab}`).toBe(false);
-          expect(r.ins.x, `Inspector deve permanecer na sidebar direita em ${r.lab}`).toBeGreaterThanOrEqual(r.ctr.right - 1);
-          expect(Math.abs(r.ins.y - r.ctr.y), `Inspector alinhado ao topo da bancada em ${r.lab}`).toBeLessThanOrEqual(1);
-          expect(Math.abs(r.ctr.w - base.ctr.w)).toBeLessThanOrEqual(1);
-        }
+        expect(r.collapsed, `Inspector não deve auto-colapsar ao trocar para ${r.lab}`).toBe(false);
+        expect(r.ins.x, `Inspector deve permanecer na sidebar direita em ${r.lab}`).toBeGreaterThanOrEqual(r.ctr.right - 1);
+        expect(Math.abs(r.ins.y - r.ctr.y), `Inspector alinhado ao topo da bancada em ${r.lab}`).toBeLessThanOrEqual(1);
+        expect(Math.abs(r.ctr.w - base.ctr.w)).toBeLessThanOrEqual(1);
       }
       expect(Math.abs(r.ctr.x - base.ctr.x)).toBeLessThanOrEqual(1);
       expect(Math.abs(r.pnl.w - r.ctr.w)).toBeLessThanOrEqual(1);
     }
 
     if (isWideDesktop) {
-      // No último lab ('clinical'), Inspector está auto-colapsado; expande ao clicar em Mostrar Guia
+      // No último lab ('clinical'), Inspector está aberto; recolher manualmente e expandir funcionam
+      await expect(page.locator('#wb-inspector-aside')).toBeVisible();
+      await page.locator('#wb-inspector-toggle').click();
       await expect(page.locator('#wb-inspector-aside')).toBeHidden();
       await expect(page.locator('#wb-inspector-expand-btn')).toBeVisible();
       await page.locator('#wb-inspector-expand-btn').click();
       await expect(page.locator('#wb-inspector-aside')).toBeVisible();
-      await page.locator('#wb-inspector-toggle').click();
-      await expect(page.locator('#wb-inspector-aside')).toBeHidden();
     }
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

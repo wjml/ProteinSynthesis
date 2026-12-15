@@ -489,6 +489,9 @@ export function createBasicLabsController({
     renderBreeding();
     $('hw-calc-btn')?.addEventListener('click', () => { renderHw(); renderDrift(); markMissionDone('popgen_hw'); });
     $('hw-drift-btn')?.addEventListener('click', () => { renderDrift(); markMissionDone('popgen_hw'); });
+    $('hw-drift-png-btn')?.addEventListener('click', () => {
+      exportSvgAsPng($('hw-drift-chart')?.querySelector('svg'), 'deriva-selecao-proteinsynthesis.png');
+    });
     ['hw-ne', 'hw-mig', 'hw-inbreed', 'hw-bottleneck'].forEach(id => $(id)?.addEventListener('change', () => { renderDrift(); markMissionDone('popgen_hw'); }));
     $('hw-input-mode')?.addEventListener('change', () => { renderHw(); markMissionDone('popgen_hw'); });
     renderHw();
@@ -661,6 +664,9 @@ export function createBasicLabsController({
     });
     $('karyo-meiosis-phase')?.addEventListener('change', renderMeiosis);
     $('karyo-meiosis-origin')?.addEventListener('change', renderMeiosis);
+    $('karyo-meiosis-png-btn')?.addEventListener('click', () => {
+      exportSvgAsPng($('karyo-meiosis-svg')?.querySelector('svg'), 'meiose-nao-disjuncao-proteinsynthesis.png');
+    });
     renderKaryo();
     renderMeiosis();
   };

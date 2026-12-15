@@ -17,7 +17,7 @@ export const SETTINGS_DEFAULTS = {
   reduceMotion: 'system',    // 'system' | 'reduce'
   ttsRate: 1.0,              // 0.85 | 1.0 | 1.25
   layer: 'intermediate',     // 'basic' | 'intermediate' | 'advanced'
-  inspectorMode: 'auto',     // 'auto' | 'always_open'
+  inspectorMode: 'always_open', // 'always_open' | 'auto'
   codingMode: false,         // false = Molde 3'→5' | true = Codificante 5'→3' NCBI
   geneticCode: 'standard',   // 'standard' | 'mito_vert'
   defaultCompareWt: true,    // Comparar WT ativo por padrão
@@ -53,7 +53,7 @@ export function getAppSettings() {
     reduceMotion: getPref('proteinSynthesis.reduceMotion', SETTINGS_DEFAULTS.reduceMotion) === 'reduce' ? 'reduce' : 'system',
     ttsRate: Number.isFinite(rateNum) && rateNum >= 0.7 && rateNum <= 1.5 ? rateNum : 1.0,
     layer: getPref('proteinSynthesis.betaLayer', SETTINGS_DEFAULTS.layer) || 'intermediate',
-    inspectorMode: getPref('proteinSynthesis.inspectorMode', SETTINGS_DEFAULTS.inspectorMode) === 'always_open' ? 'always_open' : 'auto',
+    inspectorMode: getPref('proteinSynthesis.inspectorMode', SETTINGS_DEFAULTS.inspectorMode) === 'auto' ? 'auto' : 'always_open',
     codingMode: getPref('proteinSynthesis.defaultCodingMode', '0') === '1',
     geneticCode: getPref('proteinSynthesis.defaultGeneticCode', SETTINGS_DEFAULTS.geneticCode) === 'mito_vert' ? 'mito_vert' : 'standard',
     defaultCompareWt: getPref('proteinSynthesis.defaultCompareWt', '1') !== '0',
@@ -245,7 +245,7 @@ export function initSettingsModal({
       Promise.all([listRecords('snapshots'), listRecords('notebook')]).then(([snaps, notes]) => {
         let missions = 0;
         try { missions = JSON.parse(getPref('proteinSynthesis.missionsDone', '[]')).length || 0; } catch { missions = 0; }
-        sumEl.textContent = `Armazenamento 100% offline ativo (v3.0 · Offline PWA) — ${(snaps || []).length} sequências salvas · ${(notes || []).length} notas no Atlas · ${missions}/5 missões concluídas.`;
+        sumEl.textContent = `Armazenamento 100% offline ativo (v3.0 · Offline PWA) — ${(snaps || []).length} sequências salvas · ${(notes || []).length} notas no Atlas · ${missions}/16 missões concluídas.`;
       }).catch(() => {
         sumEl.textContent = 'Armazenamento local offline ativo (ProteinSynthesis 3.0).';
       });
@@ -440,7 +440,7 @@ export function initSettingsModal({
       applyAnswerCurtain?.(false);
       setTtsRate(1.0);
       setLayer?.('intermediate');
-      applyInspectorMode?.('auto');
+      applyInspectorMode?.('always_open');
       setPref('proteinSynthesis.defaultCodingMode', '0');
       applyCodingMode?.(false);
       setPref('proteinSynthesis.defaultGeneticCode', 'standard');
@@ -517,11 +517,19 @@ export function initSettingsModal({
     });
   };
 
-  const openModal = () => {
+  const openModal = (focusSection = null) => {
     unshelveHost?.(dialog);
     mountModal();
     syncFormFromLiveState();
     if (!dialog.open) dialog.showModal();
+    if (focusSection) {
+      const navBtn = dialog.querySelector(`[data-cfg-nav="${focusSection}"]`);
+      if (navBtn) {
+        navBtn.click();
+      } else {
+        dialog.querySelector(`[data-cfg-sec="${focusSection}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
   };
 
   openBtn?.addEventListener('click', openModal);

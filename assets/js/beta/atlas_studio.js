@@ -173,11 +173,42 @@ export function initAtlasStudio({
     });
   };
 
+  const renderPendingChapters = () => {
+    const host = $('atlas-pending-chapters');
+    if (!host) return;
+    host.textContent = '';
+    const pending = ATLAS_CHAPTER_ORDER.filter((c) => !visitedSet.has(c));
+    if (!pending.length) {
+      const done = document.createElement('div');
+      done.className = 'atlas-pending-done mono';
+      done.textContent = `Todos os ${ATLAS_CHAPTER_ORDER.length} capítulos lidos ✓`;
+      host.appendChild(done);
+      return;
+    }
+    const lbl = document.createElement('div');
+    lbl.className = 'atlas-pending-label';
+    lbl.textContent = 'Continuar leitura (pendentes):';
+    host.appendChild(lbl);
+    pending.slice(0, 3).forEach((chId) => {
+      const chIdx = ATLAS_CHAPTER_ORDER.indexOf(chId) + 1;
+      const tabBtn = document.querySelector(`#atlas-chapter-tabs [data-atlas-ch="${chId}"]`);
+      const chTitle = tabBtn?.textContent?.trim() || `Cap. ${chIdx}`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'beta-btn-mini atlas-pending-btn';
+      btn.dataset.pendingCh = chId;
+      btn.textContent = chTitle;
+      btn.addEventListener('click', () => selectAtlasChapter(chId));
+      host.appendChild(btn);
+    });
+  };
+
   const selectAtlasChapter = (ch) => {
     if (!ATLAS_CHAPTER_ORDER.includes(ch)) return;
     currentAtlasCh = ch;
     visitedSet.add(ch);
     setPref('proteinSynthesis.atlasVisited', JSON.stringify([...visitedSet]));
+    setPref('proteinSynthesis.atlasLastChapter', ch);
 
     let activeTab = null;
     document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((b) => {
@@ -220,6 +251,7 @@ export function initAtlasStudio({
 
     renderChapterGlossary(ch);
     quickCheck.renderForChapter(ch);
+    renderPendingChapters();
     requestAnimationFrame(() => syncAtlasTabsArrows());
   };
 
@@ -305,7 +337,9 @@ export function initAtlasStudio({
     const idx = ATLAS_CHAPTER_ORDER.indexOf(currentAtlasCh);
     if (idx < ATLAS_CHAPTER_ORDER.length - 1) selectAtlasChapter(ATLAS_CHAPTER_ORDER[idx + 1]);
   });
-  selectAtlasChapter('dogma');
+  const hasDeepCh = new URLSearchParams(window.location.search).has('ch');
+  const savedLastCh = getPref('proteinSynthesis.atlasLastChapter', '');
+  selectAtlasChapter(!hasDeepCh && ATLAS_CHAPTER_ORDER.includes(savedLastCh) ? savedLastCh : 'dogma');
 
   // Cap. 1 -> Abrir animação da Replicação do DNA diretamente
   $('atlas-open-repl-btn')?.addEventListener('click', async () => {

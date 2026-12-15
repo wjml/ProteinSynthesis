@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v94/);
+  assert.match(swSrc, /protein-synthesis-beta-v95/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1443,4 +1443,17 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(betaHtmlSrc, /id="pcr-copy-btn"/);
   const betaEntryCss = fs.readFileSync('assets/style/beta.css', 'utf8');
   assert.match(betaEntryCss, /is-laser-on/);
+  // Rodada 4: Inspector sempre manual por padrão, título DNA limpo, atalho ?, Atlas pendentes, filtro erros ENEM e PNGs
+  assert.equal(SETTINGS_DEFAULTS.inspectorMode, 'always_open');
+  assert.doesNotMatch(betaHtmlSrc, /\(PONTES DE H\)/);
+  assert.match(betaHtmlSrc, /data-cfg-sec="shortcuts"/);
+  assert.match(betaHtmlSrc, /<kbd class="mono">\?<\/kbd>/);
+  assert.match(betaHtmlSrc, /id="atlas-pending-chapters"/);
+  assert.match(betaHtmlSrc, /id="hw-drift-png-btn"/);
+  assert.match(betaHtmlSrc, /id="karyo-meiosis-png-btn"/);
+  assert.match(betaHtmlSrc, /id="progress-radar-png-btn"/);
+  const atlasJs = fs.readFileSync('assets/js/beta/atlas_studio.js', 'utf8');
+  assert.match(atlasJs, /proteinSynthesis\.atlasLastChapter/);
+  const pedJs = fs.readFileSync('assets/js/beta/pedagogy_studio.js', 'utf8');
+  assert.match(pedJs, /enem-review-filter/);
 });

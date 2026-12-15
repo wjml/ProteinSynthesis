@@ -653,6 +653,7 @@
             <div class="atlas-side-prog-track" aria-hidden="true">
               <div class="atlas-side-prog-fill" id="atlas-side-prog-fill"></div>
             </div>
+            <div id="atlas-pending-chapters" class="atlas-pending-chapters"></div>
             <div class="atlas-side-shortcuts">
               <button type="button" class="beta-btn-secondary full-width" id="atlas-side-srs-btn">
                 <i class="fas fa-layer-group" aria-hidden="true"></i> Revisar Flashcards SRS
@@ -935,7 +936,7 @@
                 <div class="strand-panel">
                   <div class="strand-panel-title-row">
                     <span class="strand-panel-title has-glossary" data-glossary="dna_template" tabindex="0">DNA — FITA MOLDE <span
-                        data-visible-layers="intermediate advanced">&amp; COMPLEMENTAR (PONTES DE H)</span></span>
+                        data-visible-layers="intermediate advanced">&amp; COMPLEMENTAR</span></span>
                     <span class="wb-edit-hint"><i class="fas fa-lightbulb" aria-hidden="true"></i> Clique/toque numa base para mutar, inserir ou deletar</span>
                     <span class="orf-frame-badge mono" id="wb-orf-banner" data-visible-layers="advanced" hidden></span>
                   </div>
@@ -1435,7 +1436,10 @@
                 <div class="wb-section-head">
                   <div class="strand-panel-title">DERIVA &amp; SELEÇÃO NATURAL (50 GERAÇÕES · 5 RÉPLICAS MONTE CARLO)
                   </div>
-                  <button type="button" class="beta-btn-secondary" id="hw-drift-btn">Simular</button>
+                  <div class="wb-compare-group">
+                    <button type="button" class="beta-btn-secondary" id="hw-drift-btn">Simular</button>
+                    <button type="button" class="beta-btn-mini" id="hw-drift-png-btn" title="Exportar gráfico de deriva em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
                 </div>
                 <div class="popgen-controls">
                   <label>Nₑ (Tam. efetivo): <input type="number" id="hw-ne" min="20" max="1000" step="20" value="200"></label>
@@ -1640,6 +1644,7 @@
                       <option value="meiosis1">Não-Disjunção na Meiose I</option>
                       <option value="meiosis2">Não-Disjunção na Meiose II</option>
                     </select>
+                    <button type="button" class="beta-btn-mini" id="karyo-meiosis-png-btn" title="Exportar diagrama de meiose em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
                 </div>
                 <div id="karyo-meiosis-svg" class="atlas-svg-stage u-mb-8"></div>
@@ -2498,6 +2503,7 @@
           <div class="wb-section-head">
             <h2>Meu Progresso em Genética</h2>
             <div class="wb-compare-group">
+              <button type="button" class="beta-btn-mini" id="progress-radar-png-btn" title="Exportar radar de maestria em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
               <button type="button" class="beta-btn-mini" id="progress-export-md" title="Baixar relatório de progresso em Markdown"><i class="fas fa-download" aria-hidden="true"></i> .md</button>
               <button type="button" class="beta-btn-mini" id="progress-print-btn" title="Imprimir resumo do aluno"><i class="fas fa-print" aria-hidden="true"></i> Imprimir</button>
               <button type="button" class="beta-btn-mini" id="progress-refresh-btn"><i class="fas fa-redo" aria-hidden="true"></i> Atualizar</button>
@@ -3429,8 +3435,8 @@
             <label class="settings-row">
               <span>Inspector direito nos Labs</span>
               <select id="cfg-inspector-mode">
+                <option value="always_open">Manter estado manual (não auto-colapsar)</option>
                 <option value="auto">Auto-colapsar nos Labs largos</option>
-                <option value="always_open">Sempre aberto</option>
               </select>
             </label>
             <label class="settings-row">
@@ -3517,6 +3523,7 @@
               <div><kbd class="mono">← / →</kbd> <span>Passo anterior / próximo</span></div>
               <div><kbd class="mono">1–4 · A–D</kbd> <span>Responder Quiz, ENEM &amp; Casos</span></div>
               <div><kbd class="mono">Esc</kbd> <span>Fechar diálogo ou sair do zoom</span></div>
+              <div><kbd class="mono">?</kbd> <span>Abrir este guia de atalhos</span></div>
             </div>
             <div class="settings-row u-mt-8">
               <span>Enviar cenário atual para Classroom, Moodle ou WhatsApp</span>

@@ -146,7 +146,7 @@ function bindCollapsibleSections(root = document) {
 
 function createInspectorManager() {
   const wbGridEl = document.querySelector('#view-workbench .workbench-grid');
-  let inspectorMode = getPref('proteinSynthesis.inspectorMode', 'auto') === 'always_open' ? 'always_open' : 'auto';
+  let inspectorMode = getPref('proteinSynthesis.inspectorMode', 'always_open') === 'auto' ? 'auto' : 'always_open';
 
   const applyCollapsed = (collapsed, persist = false) => {
     if (wbGridEl) wbGridEl.classList.toggle('is-inspector-collapsed', collapsed);
@@ -161,7 +161,9 @@ function createInspectorManager() {
   };
 
   const applyForLab = (labId = $('view-workbench')?.dataset.activeLab || 'molecular') => {
-    if (inspectorMode === 'always_open') return applyCollapsed(false, false);
+    if (inspectorMode === 'always_open') {
+      return applyCollapsed(getPref('proteinSynthesis.inspectorCollapsed', '0') === '1', false);
+    }
     if (WIDE_INSPECTOR_LABS.has(labId)) return applyCollapsed(true, false);
     applyCollapsed(getPref('proteinSynthesis.inspectorCollapsed', '0') === '1', false);
   };
@@ -185,9 +187,9 @@ function createInspectorManager() {
   $('wb-inspector-toggle')?.addEventListener('click', () => {
     const next = !wbGridEl?.classList.contains('is-inspector-collapsed');
     const curLab = $('view-workbench')?.dataset.activeLab || 'molecular';
-    applyCollapsed(next, !WIDE_INSPECTOR_LABS.has(curLab));
+    applyCollapsed(next, inspectorMode === 'always_open' || !WIDE_INSPECTOR_LABS.has(curLab));
   });
-  $('wb-inspector-expand-btn')?.addEventListener('click', () => applyCollapsed(false, false));
+  $('wb-inspector-expand-btn')?.addEventListener('click', () => applyCollapsed(false, true));
   bindCollapsibleRail({
     gridSel: '#view-workbench .workbench-grid',
     collapsedClass: 'is-left-collapsed',
@@ -201,7 +203,7 @@ function createInspectorManager() {
     applyForLab,
     syncContext,
     setMode: (mode) => {
-      inspectorMode = mode === 'always_open' ? 'always_open' : 'auto';
+      inspectorMode = mode === 'auto' ? 'auto' : 'always_open';
       setPref('proteinSynthesis.inspectorMode', inspectorMode);
       applyForLab();
     }
@@ -857,6 +859,14 @@ async function init() {
     }
   });
   $('wb-mobile-settings-btn')?.addEventListener('click', () => settingsModalApi?.openModal());
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    if (document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    settingsModalApi?.openModal('shortcuts');
+  });
 
   document.querySelectorAll('i.fas, i.far, i.fab').forEach((ic) => ic.setAttribute('aria-hidden', 'true'));
   initGlossaryTooltips();
