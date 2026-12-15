@@ -1044,7 +1044,10 @@ export function initResearchStudio({
         renderQpcr();
       });
     });
-    ['qpcr-t-ctrl', 'qpcr-r-ctrl', 'qpcr-t-treat', 'qpcr-r-treat', 'qpcr-eff', 'qpcr-eff-ref', 'qpcr-dimer-toggle'].forEach(id => $(id)?.addEventListener('change', renderQpcr));
+    ['qpcr-t-ctrl', 'qpcr-r-ctrl', 'qpcr-t-treat', 'qpcr-r-treat', 'qpcr-eff', 'qpcr-eff-ref', 'qpcr-dimer-toggle'].forEach(id => $(id)?.addEventListener('change', () => {
+      renderQpcr();
+      document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'research_diag' } }));
+    }));
     renderQpcr();
 
     // 3. Classificador Clínico ACMG / AMP 2015 + Barra Bayesiana Tavtigian + Presets
@@ -1113,6 +1116,7 @@ export function initResearchStudio({
           else acmgSelected.delete(c.code);
           document.querySelectorAll('#acmg-presets [data-acmg-preset]').forEach(b => b.classList.remove('active'));
           renderAcmgResult();
+          document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'research_diag' } }));
         });
         const codeEl = document.createElement('strong');
         codeEl.className = 'mono';
@@ -1128,6 +1132,7 @@ export function initResearchStudio({
       btn.addEventListener('click', () => {
         const list = ACMG_PRESETS[btn.dataset.acmgPreset];
         if (!list) return;
+        document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'research_diag' } }));
         acmgSelected.clear();
         list.forEach(c => acmgSelected.add(c));
         document.querySelectorAll('#acmg-presets [data-acmg-preset]').forEach(b => b.classList.toggle('active', b === btn));

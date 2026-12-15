@@ -82,7 +82,7 @@ export function initGuidesHub({
       const sickleBtn = document.querySelector('#wb-ref-list .ref-item[data-ref-id="sickle"]')
         || [...document.querySelectorAll('#wb-ref-list .ref-item')].find(b => b.textContent?.includes('Falciforme'));
       sickleBtn?.click();
-      showToast?.('HBB (HbS) carregado! Clique na base #20 (T→A) para observar a reversão.', 'fa-vial');
+      showToast?.('HBB (HbS) carregado! Clique na base #20 (A→T) para observar a reversão.', 'fa-vial');
       return;
     }
     if (actionId === 'exp_crispr_hbb') {

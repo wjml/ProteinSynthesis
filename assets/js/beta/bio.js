@@ -53,6 +53,7 @@ export async function fetchDiseases() {
 const MAX_CLIENT_ANALYZE_LEN = 50_000;
 let bioWorker = null;
 let workerReqId = 0;
+let workerDisabled = false;
 const workerPending = new Map();
 
 function resetBioWorker() {
@@ -72,10 +73,10 @@ function analyzeInWorker(rawSequence, { signal, geneticCode = 'standard' } = {})
       reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
       return;
     }
-    // Coalesce requisições antigas pendentes para evitar acúmulo em fila ao digitar rápido
-    for (const [oldId, oldEntry] of workerPending.entries()) {
-      workerPending.delete(oldId);
-      oldEntry.reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+    if (workerDisabled) {
+      try { resolve(analyzeLocal(rawSequence, { geneticCode })); }
+      catch (err) { reject(err); }
+      return;
     }
     try {
       if (!bioWorker) {
@@ -89,9 +90,14 @@ function analyzeInWorker(rawSequence, { signal, geneticCode = 'standard' } = {})
           else entry.resolve(result);
         };
         const fallbackAll = () => {
+          workerDisabled = true;
           resetBioWorker();
           for (const entry of workerPending.values()) {
-            entry.resolve(analyzeLocal(entry.rawSequence, { geneticCode: entry.geneticCode }));
+            try {
+              entry.resolve(analyzeLocal(entry.rawSequence, { geneticCode: entry.geneticCode }));
+            } catch (err) {
+              entry.reject(err);
+            }
           }
           workerPending.clear();
         };

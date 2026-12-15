@@ -856,7 +856,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v103/);
+  assert.match(swSrc, /protein-synthesis-beta-v104/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1542,4 +1542,23 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   const guidesCssSrc = fs.readFileSync('assets/style/beta/guides.css', 'utf8');
   assert.doesNotMatch(guidesCssSrc, /--shadow-dialog/);
   assert.doesNotMatch(atlasEvalCss, /--radius-xs/);
+  // Rodada 2 Auditoria: PWA 100% offline (fontes + icones, sem Logo.svg), quiz_bank desacoplado, Tour/Guias/Worker
+  const allFontFiles = fs.readdirSync('assets/fonts').filter(f => f.endsWith('.woff2'));
+  for (const ff of allFontFiles) {
+    assert.ok(swSrc.includes(`./assets/fonts/${ff}`), `Fonte fora do cache offline em sw.js: ${ff}`);
+  }
+  assert.match(swSrc, /icon-192\.png/);
+  assert.match(swSrc, /icon-512\.png/);
+  assert.doesNotMatch(swSrc, /Logo\.svg/);
+  const atlasExtrasSrc = fs.readFileSync('assets/js/beta/atlas_extras.js', 'utf8');
+  assert.doesNotMatch(atlasExtrasSrc, /import\s*\{[^}]*STATIC_QUIZ_BANK[^}]*\}\s*from\s*'\.\/quiz_bank\.js'/);
+  const tourSrc = fs.readFileSync('assets/js/beta/tour_engine.js', 'utf8');
+  assert.match(tourSrc, /repl-step-btn/);
+  assert.match(tourSrc, /tx-step-btn/);
+  assert.match(tourSrc, /ribo-step-btn/);
+  assert.match(tourSrc, /hbb_crispr/);
+  const bioSrc = fs.readFileSync('assets/js/beta/bio.js', 'utf8');
+  assert.match(bioSrc, /workerDisabled/);
+  assert.doesNotMatch(guidesDataSrc, /CYP2C19|TPMT/);
+  assert.doesNotMatch(guidesDataSrc, /T → A/);
 });

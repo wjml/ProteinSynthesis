@@ -265,11 +265,11 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
               col20.classList.add('is-guided-target');
               col20.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
             }
-            showBetaToast('Clique na base #20 destacada (T→A) para corrigir HbS → HbA e despolimerizar as fibras!', 'fa-magic');
+            showBetaToast('Clique na base #20 destacada (A→T) para corrigir HbS → HbA e despolimerizar as fibras!', 'fa-magic');
           }
         });
         attachCloseShelf(dlg, 'protein');
-      })();
+      })().catch((err) => { boots.protein = null; throw err; });
       await boots.protein;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
@@ -298,7 +298,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
           onOpenStructure: (level) => openProtein(level || 1)
         });
         attachCloseShelf(dlg, 'ribosome', 'ribo-tts-btn', 'ribo-status', 'ribo-title');
-      })();
+      })().catch((err) => { boots.ribosome = null; throw err; });
       await boots.ribosome;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
@@ -329,7 +329,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
           onOpenTranscription: () => openTranscription()
         });
         attachCloseShelf(dlg, 'replication', 'repl-tts-btn', 'repl-status', 'repl-title');
-      })();
+      })().catch((err) => { boots.replication = null; throw err; });
       await boots.replication;
     }
     const cfg = getAppSettings();
@@ -362,20 +362,21 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
           }
         });
         attachCloseShelf(dlg, 'transcription', 'tx-tts-btn', 'tx-status', 'tx-title');
-      })();
+      })().catch((err) => { boots.transcription = null; throw err; });
       await boots.transcription;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
     runWithViewTransition(() => apis.transcription?.openModal());
   };
 
-  $('wb-protein-struct-btn')?.addEventListener('click', () => openProtein(1));
+  const onStudioErr = () => showBetaToast('Não foi possível abrir o estúdio agora. Tente novamente.', 'fa-exclamation-triangle');
+  $('wb-protein-struct-btn')?.addEventListener('click', () => openProtein(1).catch(onStudioErr));
   $('wb-ribosome-btn')?.addEventListener('click', (e) => {
     if (e.isTrusted) state.ribosomeOverride = null;
-    openRibosome();
+    openRibosome().catch(onStudioErr);
   });
-  $('wb-replication-btn')?.addEventListener('click', () => openReplication());
-  $('wb-transcription-btn')?.addEventListener('click', () => openTranscription());
+  $('wb-replication-btn')?.addEventListener('click', () => openReplication().catch(onStudioErr));
+  $('wb-transcription-btn')?.addEventListener('click', () => openTranscription().catch(onStudioErr));
 
   return { openProtein, openRibosome, openReplication, openTranscription, apis };
 }
@@ -431,7 +432,7 @@ function createLabLoader({ state, getMol, getBasicLabs, studios, refs }) {
             else if (which === 'structure') await studios.openProtein(1);
           }
         });
-      });
+      }).catch((err) => { dogmaMountPromise = null; throw err; });
       return dogmaMountPromise.then(() => refs.dogmaCentralApi?.refresh());
     }
     if (RESEARCH_STUDIO_LABS.has(target)) {
@@ -447,7 +448,7 @@ function createLabLoader({ state, getMol, getBasicLabs, studios, refs }) {
           onApplyEditedDna: (newInputDna) => getMol().applyEditedDna(newInputDna),
           exportSvgAsPng, serializeStandaloneSvg, downloadBlob
         });
-      });
+      }).catch((err) => { researchMountPromise = null; throw err; });
       return researchMountPromise.then(() => {
         if (target === 'research' && !researchTabsBound) {
           researchTabsBound = true;
@@ -459,7 +460,7 @@ function createLabLoader({ state, getMol, getBasicLabs, studios, refs }) {
     if (target === 'regulation' || target === 'clinical') {
       advGenMountPromise ||= import('./advanced_genomics_studio.js').then(({ initAdvancedGenomicsStudio }) => {
         refs.advancedGenomicsApi = initAdvancedGenomicsStudio({ exportSvgAsPng });
-      });
+      }).catch((err) => { advGenMountPromise = null; throw err; });
       return advGenMountPromise.then(() => {
         refs.advancedGenomicsApi?.mountLab(target);
         if (target === 'regulation') bindAccessibleTablist('#reg-mode-tabs', '[data-reg-tab]');
@@ -529,7 +530,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
         downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'anotacoes-atlas-proteinsynthesis.md');
       });
       getMol()?.renderNotebook();
-    })();
+    })().catch((err) => { atlasMountPromise = null; throw err; });
     return atlasMountPromise;
   };
 
@@ -594,7 +595,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
         showToast: showBetaToast
       });
       bindAccessibleTablist('#eval-hub-tabs', '[data-eval-tab]');
-    })();
+    })().catch((err) => { evalMountPromise = null; throw err; });
     return evalMountPromise;
   };
 
@@ -680,6 +681,11 @@ async function init() {
       if (prev === 'evaluation') refs.pedagogyApi?.stopMockTimer?.();
       if (prev === 'workbench') refs.dogmaCentralApi?.pause?.();
     },
+    onAfterEnterMode: (mode) => {
+      if (mode === 'atlas') molApi?.renderNotebook?.();
+      else if (mode === 'workbench') molApi?.renderSnapshots?.();
+      else if (mode === 'evaluation') refs.pedagogyApi?.renderProgressDashboard?.();
+    },
     onBeforeLeaveLab: (prevLab) => {
       if (prevLab === 'dogma') {
         refs.dogmaCentralApi?.pause?.();
@@ -758,7 +764,6 @@ async function init() {
 
   $('wb-tour-load-hbs-btn')?.addEventListener('click', () => document.querySelector('#wb-ref-list .ref-item')?.click());
   $('wb-projector-lab-select')?.addEventListener('change', (e) => router.switchLab(e.target.value));
-  $('wb-projector-curtain-btn')?.addEventListener('click', () => display.applyAnswerCurtain(!document.body.classList.contains('projector-curtain')));
   $('wb-projector-exit-btn')?.addEventListener('click', () => display.applyProjectorMode(false));
   $('wb-case-return-btn')?.addEventListener('click', async () => {
     const banner = $('wb-case-return-banner');
@@ -859,32 +864,35 @@ async function init() {
     }
   });
   $('wb-mobile-settings-btn')?.addEventListener('click', () => settingsModalApi?.openModal());
-  let guidesHubApi = null;
-  let tourEngineApi = null;
+  let guidesHubApi = null, guidesHubPromise = null, tourEngineApi = null, tourEnginePromise = null;
   const launchInteractiveTour = async (trackId = 'complete', moduleId = 'molecular') => {
     if (!tourEngineApi) {
-      const { createTourEngine } = await import('./tour_engine.js');
-      tourEngineApi = createTourEngine({ router, ensureLabMounted, studios, molApi, getPedagogyApi: () => refs.pedagogyApi, showToast: showBetaToast });
+      tourEnginePromise ||= import('./tour_engine.js').then(({ createTourEngine }) => (
+        tourEngineApi = createTourEngine({ router, ensureLabMounted, studios, molApi, getPedagogyApi: () => refs.pedagogyApi, showToast: showBetaToast })
+      )).catch((err) => { tourEnginePromise = null; throw err; });
+      await tourEnginePromise;
     }
     tourEngineApi.start(trackId, moduleId);
   };
   const openGuidesHub = async (targetId = 'full') => {
     if (!guidesHubApi) {
-      const { initGuidesHub } = await import('./guides_hub.js');
-      guidesHubApi = initGuidesHub({
-        hydrateLazyHost, shelveHost, unshelveHost, router, ensureLabMounted, studios, molApi,
-        getPedagogyApi: () => refs.pedagogyApi, showToast: showBetaToast, onLaunchTour: launchInteractiveTour,
-        onOpenShortcuts: () => settingsModalApi?.openModal('shortcuts')
-      });
+      guidesHubPromise ||= import('./guides_hub.js').then(({ initGuidesHub }) => (
+        guidesHubApi = initGuidesHub({
+          hydrateLazyHost, shelveHost, unshelveHost, router, ensureLabMounted, studios, molApi,
+          getPedagogyApi: () => refs.pedagogyApi, showToast: showBetaToast, onLaunchTour: launchInteractiveTour,
+          onOpenShortcuts: () => settingsModalApi?.openModal('shortcuts')
+        })
+      )).catch((err) => { guidesHubPromise = null; throw err; });
+      await guidesHubPromise;
     }
     guidesHubApi.open(targetId);
   };
-  $('beta-guides-btn')?.addEventListener('click', () => openGuidesHub('tour'));
+  $('beta-guides-btn')?.addEventListener('click', () => openGuidesHub('tour').catch(() => showBetaToast('Não foi possível abrir a Central de Guias.', 'fa-exclamation-triangle')));
   document.addEventListener('click', (e) => {
     const gBtn = e.target.closest?.('[data-guide-open]');
-    if (gBtn) return openGuidesHub(gBtn.dataset.guideOpen);
+    if (gBtn) { openGuidesHub(gBtn.dataset.guideOpen).catch(() => {}); return; }
     const tBtn = e.target.closest?.('[data-tour-start]');
-    if (tBtn) launchInteractiveTour(tBtn.dataset.tourStart, $('view-workbench')?.dataset.activeLab || 'molecular');
+    if (tBtn) launchInteractiveTour(tBtn.dataset.tourStart, $('view-workbench')?.dataset.activeLab || 'molecular').catch(() => {});
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;

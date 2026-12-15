@@ -227,7 +227,7 @@ export const MODULE_MINI_GUIDES = [
     ],
     experiment: {
       title: 'Experimento rápido: Curar a Anemia Falciforme (HbS → HbA)',
-      steps: ['Carregue HBB · Anemia Falciforme (HbS).', 'Clique na base #20 destacada (T → A) na fita de DNA.', 'Observe a reversão Val → Glu na trilha proteica e no alinhamento WT.'],
+      steps: ['Carregue HBB · Anemia Falciforme (HbS).', 'Clique na base #20 destacada (A → T) na fita molde de DNA.', 'Observe a reversão Val → Glu na trilha proteica e no alinhamento WT.'],
       actionLabel: 'Carregar HbS na Bancada',
       actionId: 'load_hbs'
     }
@@ -429,7 +429,7 @@ export const MODULE_MINI_GUIDES = [
     category: 'Bancada',
     level: 'Avançado',
     title: 'Genômica Clínica, Farmacogenética & NGS',
-    subtitle: 'Diretrizes CPIC (CYP2D6/CYP2C19/DPYD/TPMT), Mini-NGS VCF 4.2 e Expansão de Trincas.',
+    subtitle: 'Diretrizes CPIC (CYP2D6/SLCO1B1/CYP2C9·VKORC1/DPYD), Mini-NGS VCF 4.2 e Expansão de Trincas.',
     purpose: 'Aplica a genética molecular à medicina de precisão: calcula Activity Score e conduta terapêutica CPIC, analisa arquivos VCF 4.2 (profundidade DP, VAF, viés de fita) e simula antecipação em doenças de trincas (HTT, FMR1, DMPK, FXN).',
     controls: [
       { name: 'Gene CPIC + Diplotipo', desc: 'Calcula fenótipo metabolizador (PM, IM, NM, UM) e recomendação clínica imediata.' },

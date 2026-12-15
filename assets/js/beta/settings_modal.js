@@ -145,13 +145,31 @@ async function restoreBackupPayload(payload) {
     await saveFlashcardsSrs(payload.srs);
   }
   if (Array.isArray(payload.snapshots)) {
+    const existingSnaps = await listRecords('snapshots');
+    const snapKeys = new Set((existingSnaps || []).map(s => `${s?.label || ''}|${s?.dna || ''}`));
     for (const s of payload.snapshots.slice(0, 30)) {
-      if (s && s.dna) await addRecord('snapshots', { label: s.label || 'Restaurado', dna: s.dna });
+      if (s && typeof s.dna === 'string' && s.dna.trim()) {
+        const label = typeof s.label === 'string' && s.label.trim() ? s.label : 'Restaurado';
+        const key = `${label}|${s.dna}`;
+        if (!snapKeys.has(key)) {
+          snapKeys.add(key);
+          await addRecord('snapshots', { label, dna: s.dna });
+        }
+      }
     }
   }
   if (Array.isArray(payload.notebook)) {
+    const existingNotes = await listRecords('notebook');
+    const noteKeys = new Set((existingNotes || []).map(n => `${n?.chapter || 'dogma'}|${n?.text || ''}`));
     for (const n of payload.notebook.slice(0, 50)) {
-      if (n && n.text) await addRecord('notebook', { chapter: n.chapter || 'dogma', text: n.text });
+      if (n && typeof n.text === 'string' && n.text.trim()) {
+        const chapter = typeof n.chapter === 'string' && n.chapter.trim() ? n.chapter : 'dogma';
+        const key = `${chapter}|${n.text}`;
+        if (!noteKeys.has(key)) {
+          noteKeys.add(key);
+          await addRecord('notebook', { chapter, text: n.text });
+        }
+      }
     }
   }
 }
@@ -532,7 +550,7 @@ export function initSettingsModal({
     }
   };
 
-  openBtn?.addEventListener('click', openModal);
+  openBtn?.addEventListener('click', () => openModal());
 
   return {
     openModal,

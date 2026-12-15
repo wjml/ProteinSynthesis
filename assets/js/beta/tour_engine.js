@@ -119,9 +119,9 @@ function buildCompleteSteps(ctx) {
         await ctx.studios.openReplication();
         syncHost();
         await wait(240);
-        await moveAndClick($('repl-next-btn'));
+        await moveAndClick($('repl-step-btn'));
         await wait(180);
-        await moveAndClick($('repl-next-btn'));
+        await moveAndClick($('repl-step-btn'));
       }
     },
     {
@@ -134,9 +134,9 @@ function buildCompleteSteps(ctx) {
         await ctx.studios.openTranscription();
         syncHost();
         await wait(240);
-        await moveAndClick($('tx-next-btn'));
+        await moveAndClick($('tx-step-btn'));
         await wait(180);
-        await moveAndClick($('tx-next-btn'));
+        await moveAndClick($('tx-step-btn'));
       }
     },
     {
@@ -149,7 +149,7 @@ function buildCompleteSteps(ctx) {
         await ctx.studios.openRibosome();
         syncHost();
         await wait(240);
-        await moveAndClick($('ribo-next-btn'));
+        await moveAndClick($('ribo-step-btn'));
       }
     },
     {
@@ -175,6 +175,14 @@ function buildCompleteSteps(ctx) {
         closeOpenXlDialogs();
         syncHost();
         ctx.router.setLayer('advanced');
+        const curLen = String($('wb-dna-input')?.value || '').replace(/[^ATCGU]/gi, '').length;
+        if (curLen < 30) {
+          const extBtn = document.querySelector('#wb-ref-list .ref-item[data-ref-id="hbb_crispr"]');
+          if (extBtn) {
+            extBtn.click();
+            await wait(140);
+          }
+        }
         await ctx.ensureLabMounted?.('crispr');
         ctx.router.switchLab('crispr');
         await wait(160);
@@ -319,7 +327,7 @@ function buildResearchSteps(ctx) {
     {
       title: 'Genômica Clínica: Farmacogenética CPIC & VCF 4.2',
       selector: '#lab-panel-clinical .beta-card',
-      observe: 'Calcule Activity Score e conduta CPIC (CYP2D6, CYP2C19, DPYD, TPMT) ou inspecione VAF e artefatos no Mini-NGS VCF 4.2.',
+      observe: 'Calcule Activity Score e conduta CPIC (CYP2D6, SLCO1B1, CYP2C9/VKORC1, DPYD) ou inspecione VAF e artefatos no Mini-NGS VCF 4.2.',
       analysis: 'Integra genética molecular diretamente à tomada de decisão terapêutica em medicina de precisão.',
       actionLabel: 'Abrindo Genômica Clínica & NGS',
       run: async () => {
@@ -352,7 +360,7 @@ function buildModuleSteps(ctx, moduleId = 'molecular') {
     : isSector
       ? (moduleId === 'sector_atlas' ? '#atlas-chapter-tabs'
         : moduleId === 'sector_evaluation' ? '#eval-hub-tabs' : '.wb-actions-bar')
-      : `#lab-panel-${moduleId} .popgen-controls, #lab-panel-${moduleId} .mendel-controls, #lab-panel-${moduleId} .crispr-controls, #lab-panel-${moduleId} .wb-actions-bar`;
+      : `#lab-panel-${moduleId} .popgen-controls, #lab-panel-${moduleId} .mendel-controls, #lab-panel-${moduleId} .crispr-controls, #lab-panel-${moduleId} .pedigree-controls, #lab-panel-${moduleId} .karyo-controls, #lab-panel-${moduleId} #research-mode-tabs, #lab-panel-${moduleId} #reg-mode-tabs, #lab-panel-${moduleId} #clin-mode-tabs, #lab-panel-${moduleId} .dogma-controls-bar, #lab-panel-${moduleId} .lab-controls-pane, #lab-panel-${moduleId} .wb-actions-bar`;
 
   return [
     {

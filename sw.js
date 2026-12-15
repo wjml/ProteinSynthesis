@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v103';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v103';
+const CACHE_BETA = 'protein-synthesis-beta-v104';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v104';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -28,7 +28,6 @@ const BETA_CORE_ASSETS = [
   './assets/js/shared/bioinformatics.js',
   './assets/js/beta/icons.js',
   './assets/js/beta/a11y_tts.js',
-  './assets/js/beta/qrcode_svg.js',
   './assets/js/beta/store.js',
   './assets/js/beta/bio.js',
   './assets/js/beta/bio_worker.js',
@@ -45,7 +44,6 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/replication_studio.js',
   './assets/js/beta/visuals_mol.js',
   './assets/js/beta/visuals_labs.js',
-  './assets/js/beta/visuals_atlas_genetics.js',
   './assets/js/beta/atlas_extras.js',
   './assets/js/beta/settings_modal.js',
   './assets/js/beta/studio_transport.js',
@@ -60,11 +58,12 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/workbench/molecular_controller.js',
   './assets/js/beta/workbench/basic_labs_controller.js',
   './assets/js/beta/app.js',
-  './assets/images/Logo.svg',
-  './assets/images/icon-beta.png'
+  './assets/images/icon-beta.png',
+  './assets/images/icon-192.png',
+  './assets/images/icon-512.png'
 ];
 
-// Módulos lazy aquecidos em segundo plano após ativação (PWA 100% offline sem atrasar o install)
+// Módulos lazy e subconjuntos de fontes aquecidos em segundo plano após ativação (PWA 100% offline sem atrasar o install)
 const BETA_LAZY_ASSETS = [
   './assets/js/beta/advanced_genomics_engines.js',
   './assets/js/beta/advanced_genomics_studio.js',
@@ -77,12 +76,27 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/pedagogy_studio.js',
   './assets/js/beta/protein_structure_engine.js',
   './assets/js/beta/protein_structure_studio.js',
+  './assets/js/beta/qrcode_svg.js',
   './assets/js/beta/quiz_bank.js',
   './assets/js/beta/research_engines.js',
   './assets/js/beta/research_studio.js',
   './assets/js/beta/tour_engine.js',
   './assets/js/beta/transcription_studio.js',
-  './assets/js/beta/visuals_atlas.js'
+  './assets/js/beta/visuals_atlas.js',
+  './assets/js/beta/visuals_atlas_genetics.js',
+  './assets/fonts/ibm-plex-mono-400-latin-ext.woff2',
+  './assets/fonts/ibm-plex-mono-500-latin-ext.woff2',
+  './assets/fonts/ibm-plex-mono-500-latin.woff2',
+  './assets/fonts/ibm-plex-mono-600-latin-ext.woff2',
+  './assets/fonts/ibm-plex-mono-700-latin-ext.woff2',
+  './assets/fonts/ibm-plex-serif-400-italic-latin-ext.woff2',
+  './assets/fonts/ibm-plex-serif-400-italic-latin.woff2',
+  './assets/fonts/ibm-plex-serif-500-latin-ext.woff2',
+  './assets/fonts/ibm-plex-serif-500-latin.woff2',
+  './assets/fonts/ibm-plex-serif-600-latin-ext.woff2',
+  './assets/fonts/ibm-plex-serif-600-latin.woff2',
+  './assets/fonts/ibm-plex-serif-700-latin-ext.woff2',
+  './assets/fonts/inter-400-latin-ext.woff2'
 ];
 
 self.addEventListener('install', (event) => {

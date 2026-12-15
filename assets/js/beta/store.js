@@ -17,7 +17,18 @@ function openDb() {
       reject(new Error('IndexedDB indisponível'));
       return;
     }
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    let req;
+    try {
+      req = indexedDB.open(DB_NAME, DB_VERSION);
+    } catch (err) {
+      dbPromise = null;
+      reject(err);
+      return;
+    }
+    req.onblocked = () => {
+      dbPromise = null;
+      reject(new Error('IndexedDB bloqueado por outra aba'));
+    };
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains('snapshots')) {
@@ -48,6 +59,8 @@ export async function addRecord(storeName, record) {
     const db = await openDb();
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, 'readwrite');
+      tx.onabort = () => reject(tx.error || new Error('Transação abortada'));
+      tx.onerror = () => reject(tx.error);
       const req = tx.objectStore(storeName).add({ ...record, createdAt: Date.now() });
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -76,6 +89,8 @@ export async function deleteRecord(storeName, id) {
     const db = await openDb();
     return await new Promise((resolve, reject) => {
       const tx = db.transaction(storeName, 'readwrite');
+      tx.onabort = () => reject(tx.error || new Error('Transação abortada'));
+      tx.onerror = () => reject(tx.error);
       const req = tx.objectStore(storeName).delete(id);
       req.onsuccess = () => resolve(true);
       req.onerror = () => reject(req.error);

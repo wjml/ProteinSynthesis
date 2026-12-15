@@ -3,8 +3,17 @@
  * P2 do Atlas Vivo: Glossário Contextual Rápido, Roteiros do Caderno e Cheque Formativo por Capítulo.
  */
 
-import { STATIC_QUIZ_BANK } from './quiz_bank.js';
 import { loadFlashcardsSrs, saveFlashcardsSrs } from './store.js';
+
+let quizBankPromise = null;
+let cachedQuizBank = null;
+function getQuizBank() {
+  if (cachedQuizBank) return Promise.resolve(cachedQuizBank);
+  quizBankPromise ||= import('./quiz_bank.js')
+    .then((m) => { cachedQuizBank = m.STATIC_QUIZ_BANK || []; return cachedQuizBank; })
+    .catch((err) => { quizBankPromise = null; throw err; });
+  return quizBankPromise;
+}
 
 export const LEITNER_INTERVALS_MS = [
   0,
@@ -295,7 +304,7 @@ export function renderChapterGlossary(ch) {
         if (!cur) return;
         srsCache[cur.term] = advanceLeitnerCard(srsCache[cur.term], false);
         saveFlashcardsSrs(srsCache);
-        idx = (idx + 1) % deck.length;
+        idx = computeNextLeitnerIndex(getDeck(), cur.term, idx, srsCache);
         flipped = false;
         renderFlashcard();
       } else if (e.key === '2') {
@@ -305,7 +314,7 @@ export function renderChapterGlossary(ch) {
         if (!cur) return;
         srsCache[cur.term] = advanceLeitnerCard(srsCache[cur.term], true);
         saveFlashcardsSrs(srsCache);
-        idx = (idx + 1) % deck.length;
+        idx = computeNextLeitnerIndex(getDeck(), cur.term, idx, srsCache);
         flipped = false;
         renderFlashcard();
       }
@@ -393,11 +402,19 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
   const renderForChapter = (ch) => {
     curCh = ch || curCh;
     if (!promptEl || !optsHost || !fbEl) return;
+    if (!cachedQuizBank) {
+      const targetCh = curCh;
+      getQuizBank().then(() => {
+        if (curCh === targetCh) renderForChapter(targetCh);
+      }).catch(() => {});
+      return;
+    }
 
+    const bank = cachedQuizBank;
     const meta = ATLAS_CHAPTER_META[curCh] || ATLAS_CHAPTER_META.dogma;
     const catTarget = meta.cat;
     // Filtra questões mais aderentes ao capítulo quando possível
-    let pool = STATIC_QUIZ_BANK.filter(q => q.cat === catTarget);
+    let pool = bank.filter(q => q.cat === catTarget);
     if (curCh === 'dogma') {
       const dogPool = pool.filter(q => /dogma|replicação|transcrição|tradução|ribossomo|polimerase/i.test(q.q));
       if (dogPool.length) pool = dogPool;
@@ -405,10 +422,10 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
       const dnaPool = pool.filter(q => /Chargaff|antiparalel|hidrogênio|purin|pirimidin|desoxirribose|Okazaki|helicase|semiconservat|Tm|pontes/i.test(q.q));
       if (dnaPool.length) pool = dnaPool;
     } else if (curCh === 'crispr') {
-      const crPool = STATIC_QUIZ_BANK.filter(q => q.cat === 'crispr' || /\b(CRISPR|Cas9|Cas12a|PAM|NHEJ|HDR)\b/i.test(q.q));
+      const crPool = bank.filter(q => q.cat === 'crispr' || /\b(CRISPR|Cas9|Cas12a|PAM|NHEJ|HDR)\b/i.test(q.q));
       if (crPool.length) pool = crPool;
     } else if (curCh === 'cytogen') {
-      pool = STATIC_QUIZ_BANK.filter(q => q.cat === 'karyotype' || q.cat === 'pedigree');
+      pool = bank.filter(q => q.cat === 'karyotype' || q.cat === 'pedigree');
     } else if (curCh === 'diseases') {
       const disPool = pool.filter(q => /falciforme|talassemia|missense|nonsense|frameshift/i.test(q.q));
       if (disPool.length) pool = disPool;
@@ -419,11 +436,11 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
       const codPool = pool.filter(q => /códon|AUG|degenerado|universal|aminoácido/i.test(q.q));
       if (codPool.length) pool = codPool;
     } else if (curCh === 'regulation') {
-      pool = STATIC_QUIZ_BANK.filter(q => q.cat === 'regulation');
+      pool = bank.filter(q => q.cat === 'regulation');
     } else if (curCh === 'clinical') {
-      pool = STATIC_QUIZ_BANK.filter(q => q.cat === 'clinical');
+      pool = bank.filter(q => q.cat === 'clinical');
     }
-    if (!pool.length) pool = STATIC_QUIZ_BANK;
+    if (!pool.length) pool = bank;
     // Na Camada Básica (Ensino Médio), prioriza questões de dificuldade fácil
     const activeLayer = document.body?.getAttribute('data-layer');
     if (activeLayer === 'basic') {

@@ -267,6 +267,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
     };
     window.addEventListener('beta:settings-changed', (ev) => {
       if (ev?.detail && 'poeMode' in ev.detail) {
+        if (!$('lac-glucose-select')) return;
         resetLacPoe();
         renderOperons();
       }
@@ -376,7 +377,8 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       });
       host.appendChild(svg);
     };
-    ['repair-pathway-select', 'sl-brca-check', 'sl-brca-zygosity', 'sl-parpi-check'].forEach(id => $(id)?.addEventListener('change', renderRepair));
+    const markRegClinMission = () => document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } }));
+    ['repair-pathway-select', 'sl-brca-check', 'sl-brca-zygosity', 'sl-parpi-check'].forEach(id => $(id)?.addEventListener('change', () => { renderRepair(); markRegClinMission(); }));
     renderRepair();
 
     // 3. Epigenética & Imprinting 15q / XIST (Cromatina 3D + Ideograma Vivo MS-MLPA)
@@ -485,8 +487,8 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       }
       host.appendChild(svg);
     };
-    ['epi-meth-slider', 'epi-acet-slider'].forEach(id => $(id)?.addEventListener('input', renderEpigenetics));
-    $('imp-scenario-select')?.addEventListener('change', renderEpigenetics);
+    ['epi-meth-slider', 'epi-acet-slider'].forEach(id => $(id)?.addEventListener('input', () => { renderEpigenetics(); markRegClinMission(); }));
+    $('imp-scenario-select')?.addEventListener('change', () => { renderEpigenetics(); markRegClinMission(); });
     renderEpigenetics();
 
     // 4. Splicing & NMD (m⁷G + Start-Proximal ≤100 nt + EJC −24 nt + 3'-UTR Íntron + Ribossomo)
@@ -569,12 +571,13 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
 
       host.appendChild(svg);
     };
-    $('nmd-ptc-slider')?.addEventListener('input', renderNmd);
-    $('nmd-3utr-intron-check')?.addEventListener('change', renderNmd);
+    $('nmd-ptc-slider')?.addEventListener('input', () => { renderNmd(); markRegClinMission(); });
+    $('nmd-3utr-intron-check')?.addEventListener('change', () => { renderNmd(); markRegClinMission(); });
     document.querySelectorAll('[data-nmd-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if ($('nmd-ptc-slider')) $('nmd-ptc-slider').value = btn.dataset.nmdPreset;
         renderNmd();
+        markRegClinMission();
       });
     });
     renderNmd();
@@ -934,9 +937,10 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       });
       host.appendChild(svg);
     };
-    $('rep-locus-select')?.addEventListener('change', renderRepeats);
-    $('rep-count-slider')?.addEventListener('input', renderRepeats);
-    $('rep-parent-sex')?.addEventListener('change', renderRepeats);
+    const markClinMission = () => document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } }));
+    $('rep-locus-select')?.addEventListener('change', () => { renderRepeats(); markClinMission(); });
+    $('rep-count-slider')?.addEventListener('input', () => { renderRepeats(); markClinMission(); });
+    $('rep-parent-sex')?.addEventListener('change', () => { renderRepeats(); markClinMission(); });
     renderRepeats();
   };
 

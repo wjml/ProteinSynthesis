@@ -104,8 +104,8 @@ export function showBetaToast(msg, iconCls = 'fa-check-circle') {
   toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
 }
 
-export async function copyTextSafe(text, btn) {
-  if (!text) return;
+export async function copyTextSafe(text, btn, toastMsg = null) {
+  if (!text) return false;
   let copied = false;
   try {
     if (navigator.clipboard?.writeText) {
@@ -126,8 +126,16 @@ export async function copyTextSafe(text, btn) {
       ta.remove();
     } catch { /* noop */ }
   }
-  if (btn) flashButtonFeedback(btn, '<i class="fas fa-check" aria-hidden="true"></i> Copiado!');
-  showBetaToast('Sequência copiada para a área de transferência.', 'fa-copy');
+  if (copied) {
+    if (btn) flashButtonFeedback(btn, '<i class="fas fa-check" aria-hidden="true"></i> Copiado!');
+    const msg = toastMsg || (String(text).startsWith('http')
+      ? 'Link copiado para a área de transferência.'
+      : 'Conteúdo copiado para a área de transferência.');
+    showBetaToast(msg, 'fa-copy');
+  } else {
+    showBetaToast('Não foi possível copiar automaticamente.', 'fa-exclamation-triangle');
+  }
+  return copied;
 }
 
 export function numInput(id, fallback) {

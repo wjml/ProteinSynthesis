@@ -203,6 +203,11 @@ export function initAtlasStudio({
     });
   };
 
+  let chargaffAnimated = true;
+  let updateChargaffRef = null;
+  let cytoPlaying = false;
+  let syncCytoRef = null;
+
   const selectAtlasChapter = (ch) => {
     if (!ATLAS_CHAPTER_ORDER.includes(ch)) return;
     currentAtlasCh = ch;
@@ -228,6 +233,8 @@ export function initAtlasStudio({
     }
 
     syncAtlasChapterShelf(ch);
+    if (atlasChaptersReady && ch === 'dna' && chargaffAnimated) updateChargaffRef?.();
+    if (atlasChaptersReady && ch === 'cytogen' && cytoPlaying) syncCytoRef?.();
 
     const idx = ATLAS_CHAPTER_ORDER.indexOf(ch);
     const total = ATLAS_CHAPTER_ORDER.length;
@@ -459,7 +466,6 @@ export function initAtlasStudio({
 
   let cytoMode = 'normal';
   let cytoPhase = 'meiosis2';
-  let cytoPlaying = false;
   const syncCyto = () => {
     document.querySelectorAll('[data-atlas-cyto]').forEach(b => b.classList.toggle('active', b.dataset.atlasCyto === cytoMode));
     document.querySelectorAll('[data-cyto-phase]').forEach((b) => {
@@ -504,6 +510,7 @@ export function initAtlasStudio({
     cytoPlaying = !cytoPlaying;
     syncCyto();
   });
+  syncCytoRef = syncCyto;
   syncCyto();
 
   // Cap. 10: Mini-Estúdio de Regulação & NMD
@@ -560,7 +567,6 @@ export function initAtlasStudio({
   });
 
   // Cap. 2: Regra de Chargaff + B-DNA 3D + Comparador Purina/Pirimidina
-  let chargaffAnimated = true;
   const updateChargaff = () => {
     const a = Number($('chargaff-a')?.value || 28);
     if ($('chargaff-a-val')) $('chargaff-a-val').textContent = `${a}%`;
@@ -599,6 +605,7 @@ export function initAtlasStudio({
     });
   });
   renderPurinePyrimidineSvg($('chargaff-pair-svg'), 'AT', $('chargaff-pair-caption'));
+  updateChargaffRef = updateChargaff;
   updateChargaff();
 
   // Cap. 3: Splicing & Splicing Alternativo
@@ -700,10 +707,14 @@ export function initAtlasStudio({
   }
 
   $('atlas-side-srs-btn')?.addEventListener('click', () => {
-    const fc = document.querySelector('#atlas-flashcards-card, .atlas-flashcard-stage, #atlas-srs-card');
-    if (fc) {
-      fc.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      fc.querySelector('button')?.focus?.({ preventScroll: true });
+    const stage = $('atlas-flashcard-stage');
+    if (stage?.hidden) {
+      $('atlas-flashcard-toggle')?.click();
+    }
+    const target = stage && !stage.hidden ? stage : ($('atlas-glossary-box') || stage);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.querySelector('button')?.focus?.({ preventScroll: true });
     }
   });
   $('atlas-side-wb-btn')?.addEventListener('click', () => setMode?.('workbench'));
