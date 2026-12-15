@@ -127,3 +127,7 @@ body[data-layer="advanced"] [data-visible-layers]:not([data-visible-layers~="adv
 .hydropathy-box {
   border-radius: var(--card-radius);
 }
+
+.strand-panel {
+  border-radius: var(--ctrl-radius);
+}

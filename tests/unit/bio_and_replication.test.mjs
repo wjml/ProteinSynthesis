@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v96/);
+  assert.match(swSrc, /protein-synthesis-beta-v97/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1463,4 +1463,10 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(betaHtmlSrc, /id="beta-guides-btn"/);
   const iconsJs = fs.readFileSync('assets/js/beta/icons.js', 'utf8');
   assert.match(iconsJs, /compass:/);
+  // Rodada 2 UI/UX: selects unificados, grid responsivo nos Split Labs e cabeçalhos padronizados
+  assert.doesNotMatch(betaHtmlSrc, /id="dogma-speed"[^>]*class="beta-btn-mini"/);
+  assert.doesNotMatch(betaHtmlSrc, /id="crispr-nuclease"[^>]*class="beta-btn-mini"/);
+  const labsCssR2 = fs.readFileSync('assets/style/beta/labs.css', 'utf8');
+  assert.match(labsCssR2, /\.lab-controls-pane\s+\.popgen-controls[\s\S]*?grid-template-columns:/);
+  assert.match(labsCssR2, /\.lab-panel\s+\.wb-section-head:has\(>\s*\.mendel-mode-tabs\)/);
 });
