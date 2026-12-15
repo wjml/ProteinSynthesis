@@ -5,18 +5,18 @@
 
 @layer tokens, base, layout, components, responsive, utilities, overrides;
 
-@import url('./beta/tokens.css') layer(tokens);
-@import url('./beta/base.css') layer(base);
-@import url('./beta/layout.css') layer(layout);
-@import url('./beta/topbar.css') layer(components);
-@import url('./beta/workbench.css') layer(components);
-@import url('./beta/workbench_tracks.css') layer(components);
-@import url('./beta/dialogs.css') layer(components);
-@import url('./beta/studios.css') layer(components);
-@import url('./beta/labs.css') layer(components);
-@import url('./beta/atlas_eval.css') layer(components);
-@import url('./beta/responsive.css') layer(responsive);
-@import url('./beta/utilities.css') layer(utilities);
+@import url('/assets/style/beta/tokens.css') layer(tokens);
+@import url('/assets/style/beta/base.css') layer(base);
+@import url('/assets/style/beta/layout.css') layer(layout);
+@import url('/assets/style/beta/topbar.css') layer(components);
+@import url('/assets/style/beta/workbench.css') layer(components);
+@import url('/assets/style/beta/workbench_tracks.css') layer(components);
+@import url('/assets/style/beta/dialogs.css') layer(components);
+@import url('/assets/style/beta/studios.css') layer(components);
+@import url('/assets/style/beta/labs.css') layer(components);
+@import url('/assets/style/beta/atlas_eval.css') layer(components);
+@import url('/assets/style/beta/responsive.css') layer(responsive);
+@import url('/assets/style/beta/utilities.css') layer(utilities);
 
 @layer overrides {
 body.font-scale-compact:not(.projector-mode) {

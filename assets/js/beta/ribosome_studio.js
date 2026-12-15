@@ -992,12 +992,13 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       const st = ribo.steps[idx];
       if (!st) continue;
       const sx = SITE_A_X + offset * RIBO_CODON_PITCH + slideShiftX;
-      if (sx + 64 < 120 || sx - 64 > 730) continue;
+      if (sx + 44 < 134 || sx - 44 > 714) continue;
       const isCur = idx === activeIdx && !done;
       mrnaParts.push(`<rect x="${(sx - 44).toFixed(1)}" y="${mrnaY - 22}" width="88" height="28" rx="6" fill="none" stroke="${isCur ? (st.kind === 'stop' ? 'var(--base-u)' : 'var(--accent)') : 'var(--border)'}" stroke-width="${isCur ? 1.8 : 1}" stroke-dasharray="${isCur ? '' : '3 2'}" opacity="${isCur ? '0.92' : '0.55'}"/>`);
       for (let bi = 0; bi < 3; bi++) {
         const b = st.codon[bi];
         const bx = sx + (bi - 1) * RIBO_BASE_PITCH;
+        if (bx < 134 || bx > 714) continue;
         const by = yMrnaAt(bx);
         const dyM = yMrnaAt(bx + 3) - yMrnaAt(bx - 3);
         const angDeg = (Math.atan2(dyM, 6) * 180) / Math.PI;

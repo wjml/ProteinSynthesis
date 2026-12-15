@@ -15,6 +15,8 @@
   <link rel="icon" href="/assets/images/icon-beta.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/images/icon-192.png">
   <link rel="stylesheet" href="/assets/style/fonts.css">
+  <link rel="preload" as="style" href="/assets/style/beta/tokens.css">
+  <link rel="preload" as="style" href="/assets/style/beta/layout.css">
   <link rel="stylesheet" href="/assets/style/beta.css">
   <title>ProteinSynthesis 3.0 | Bancada Molecular &amp; Atlas Genético</title>
 </head>
@@ -898,6 +900,7 @@
                 <input type="text" id="wb-dna-input" class="mono wb-dna-input" value=""
                   autocapitalize="characters" autocomplete="off" spellcheck="false"
                   placeholder="Digite ou cole bases A, T, C, G (ou selecione uma referência ao lado)...">
+                <p id="wb-dna-hint" class="wb-dna-hint" role="status" aria-live="polite" hidden></p>
               </div>
 
               <div id="wb-welcome-banner" class="wb-welcome-banner">

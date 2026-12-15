@@ -148,6 +148,40 @@
   gap: 6px;
 }
 
+.wb-input-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.wb-input-row .wb-dna-input {
+  width: 100%;
+}
+
+.wb-dna-hint {
+  margin: 0;
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: var(--text-xs);
+  line-height: 1.38;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+.wb-dna-hint.is-warn {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.wb-dna-hint.is-info {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .wb-header-row {
   display: flex;
   flex-direction: column;

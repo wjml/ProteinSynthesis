@@ -14,6 +14,7 @@ import {
 import { addRecord, listRecords, deleteRecord, getPref, setPref, getJsonPrefArray } from '../store.js';
 import { renderCompositionChart, openAaDialog } from '../visuals_mol.js';
 import { hydrateIcons } from '../icons.js';
+import { isHostShelved, unshelveHost } from '../core/dom_shelf.js';
 import { downloadBlob, exportSvgAsPng, copyTextSafe, flashButtonFeedback, showBetaToast } from '../core/svg_export.js';
 import {
   NT_COL_W, NT_BASE_GAP, NT_CODON_GAP,
@@ -62,6 +63,7 @@ export async function initMolecularWorkbench({
   const missionsDone = new Set(getJsonPrefArray('proteinSynthesis.missionsDone', []));
   let onStructuralRefreshCb = onStructuralRefresh || null;
   let autoOpenedBasicMissions = false;
+  let tracksNeedRefresh = false;
 
   function syncMissionsUI() {
     const list = $('wb-missions-list');
@@ -128,8 +130,43 @@ async function refreshWorkbench() {
   const compareWt = $('wb-compare-wt')?.checked && Boolean(state.wildDna);
   const isCodingInput = Boolean($('wb-coding-mode')?.checked);
   const rawInput = input.value;
-  const cleaned = rawInput.replace(/^>.*$/gm, '').toUpperCase().replace(/[^ATCGU]/g, '');
+  const bodyRaw = rawInput.replace(/^>.*$/gm, '').replace(/\s+/g, '').toUpperCase();
+  const hasU = /U/.test(bodyRaw);
+  const invalidCount = bodyRaw.replace(/[ATCGU]/g, '').length;
+  const cleaned = bodyRaw.replace(/[^ATCGU]/g, '');
   const raw = isCodingInput ? convertCodingToTemplate(cleaned) : rawInput;
+
+  const dnaHint = $('wb-dna-hint');
+  if (dnaHint) {
+    if (bodyRaw.length > 0 && cleaned.length === 0) {
+      dnaHint.hidden = false;
+      dnaHint.className = 'wb-dna-hint is-warn';
+      dnaHint.textContent = 'Nenhuma base válida (A, T, C, G) reconhecida — caracteres inválidos ignorados.';
+    } else if (hasU) {
+      dnaHint.hidden = false;
+      dnaHint.className = 'wb-dna-hint is-info';
+      dnaHint.textContent = 'RNA detectado (U convertido em T automaticamente). Ative "Entrada 5\'→3\' (NCBI)" se colou RNAm codificante.';
+    } else if (invalidCount > 0) {
+      dnaHint.hidden = false;
+      dnaHint.className = 'wb-dna-hint is-warn';
+      dnaHint.textContent = `${invalidCount} caractere(s) não nucleotídico(s) ignorado(s) — apenas A, T, C, G são analisados.`;
+    } else {
+      dnaHint.hidden = true;
+      dnaHint.className = 'wb-dna-hint';
+      dnaHint.textContent = '';
+    }
+  }
+
+  // Se as trilhas moleculares estiverem arquivadas (usuário em outro lab), restaura antes de redesenhar se estiver visível
+  const molHidden = Boolean($('lab-panel-molecular')?.hidden);
+  if (!molHidden && isHostShelved($('wb-duplex-grid'))) {
+    ['wb-duplex-grid', 'wb-track-rna', 'wb-track-diff', 'wb-protein-grid', 'wb-hydropathy-chart'].forEach((tid) => unshelveHost($(tid)));
+  }
+  if (molHidden && isHostShelved($('wb-duplex-grid'))) {
+    tracksNeedRefresh = true;
+  } else {
+    tracksNeedRefresh = false;
+  }
 
   const welcomeBanner = $('wb-welcome-banner');
   if (welcomeBanner) welcomeBanner.hidden = Boolean(cleaned);
@@ -1287,6 +1324,12 @@ function exportMarkdownReport() {
 
   return {
     refreshWorkbench,
+    refreshIfTracksDirty: () => {
+      if (tracksNeedRefresh) {
+        tracksNeedRefresh = false;
+        return refreshWorkbench();
+      }
+    },
     renderSnapshots,
     renderNotebook,
     exportMarkdownReport,

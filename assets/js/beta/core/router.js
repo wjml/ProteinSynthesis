@@ -22,6 +22,10 @@ export const ALL_LAB_IDS = [
   'pedigree', 'karyotype', 'research', 'regulation', 'clinical'
 ];
 
+export const MOL_HEAVY_TRACK_IDS = [
+  'wb-duplex-grid', 'wb-track-rna', 'wb-track-diff', 'wb-protein-grid', 'wb-hydropathy-chart'
+];
+
 export function createRouter({
   lazyHooks,
   onBeforeLeaveMode,
@@ -38,6 +42,9 @@ export function createRouter({
   const ensureLabVisibleInDom = (labId) => {
     const panel = $(`lab-panel-${labId}`);
     if (panel) unshelveHost(panel);
+    if (labId === 'molecular') {
+      MOL_HEAVY_TRACK_IDS.forEach((tid) => unshelveHost($(tid)));
+    }
     return panel;
   };
 
@@ -48,8 +55,12 @@ export function createRouter({
       if (!panel) return;
       panel.hidden = true;
       // Mantém #lab-panel-molecular no DOM enquanto na Bancada para que #wb-dna-input/#wb-coding-mode
-      // fiquem sempre acessíveis aos demais Labs (CRISPR, Pesquisa, Dogma, Configurações).
-      if (id !== 'molecular') shelveHost(panel);
+      // fiquem sempre acessíveis aos demais Labs, mas arquiva as 5 trilhas pesadas fora do DOM ativo.
+      if (id === 'molecular') {
+        MOL_HEAVY_TRACK_IDS.forEach((tid) => shelveHost($(tid)));
+      } else {
+        shelveHost(panel);
+      }
     });
   };
 

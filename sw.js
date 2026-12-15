@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v91';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v91';
+const CACHE_BETA = 'protein-synthesis-beta-v92';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v92';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -62,6 +62,24 @@ const BETA_CORE_ASSETS = [
   './assets/images/icon-beta.png'
 ];
 
+// Módulos lazy aquecidos em segundo plano após ativação (PWA 100% offline sem atrasar o install)
+const BETA_LAZY_ASSETS = [
+  './assets/js/beta/advanced_genomics_engines.js',
+  './assets/js/beta/advanced_genomics_studio.js',
+  './assets/js/beta/atlas_studio.js',
+  './assets/js/beta/dogma_central_studio.js',
+  './assets/js/beta/evaluation_studio.js',
+  './assets/js/beta/pedagogy_engines.js',
+  './assets/js/beta/pedagogy_studio.js',
+  './assets/js/beta/protein_structure_engine.js',
+  './assets/js/beta/protein_structure_studio.js',
+  './assets/js/beta/quiz_bank.js',
+  './assets/js/beta/research_engines.js',
+  './assets/js/beta/research_studio.js',
+  './assets/js/beta/transcription_studio.js',
+  './assets/js/beta/visuals_atlas.js'
+];
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_BETA)
@@ -79,6 +97,9 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.map((k) => (!ACTIVE_CACHES.has(k) ? caches.delete(k) : null))))
       .then(() => self.clients.claim())
+      .then(() => caches.open(CACHE_BETA).then((cache) => Promise.allSettled(
+        BETA_LAZY_ASSETS.map((url) => cache.match(url).then((hit) => (hit ? null : cache.add(url).catch(() => null))))
+      )))
   );
 });
 

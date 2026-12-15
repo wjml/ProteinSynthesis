@@ -674,6 +674,7 @@ async function init() {
       inspector.applyForLab(target);
       const projSel = $('wb-projector-lab-select');
       if (projSel && projSel.value !== target) projSel.value = target;
+      if (target === 'molecular') molApi?.refreshIfTracksDirty?.();
       if (target === 'crispr' && $('wb-dna-input')?.value.trim() && !$('crispr-targets-list')?.children.length) {
         $('crispr-scan-btn')?.click();
       }

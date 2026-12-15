@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v91/);
+  assert.match(swSrc, /protein-synthesis-beta-v92/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1222,7 +1222,7 @@ test('Onda 4: svg_scene_pool (camadas retidas + memo), app.js init() < 300 linha
   const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '../..');
   const entryCss = fs.readFileSync(path.join(rootDir, 'assets/style/beta.css'), 'utf8');
   assert.ok(entryCss.includes('@layer tokens, base, layout, components, responsive, utilities, overrides;'));
-  assert.ok(entryCss.includes("@import url('./beta/layout.css') layer(layout);"));
+  assert.ok(entryCss.includes("@import url('/assets/style/beta/layout.css') layer(layout);"));
   assert.ok(Buffer.byteLength(entryCss, 'utf8') >= 1024, 'beta.css deve ter >= 1 KB para compressão br/gzip');
 
   const betaCssDir = path.join(rootDir, 'assets/style/beta');
@@ -1416,4 +1416,16 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(betaHtmlSrc, /Enzimas de Restrição/);
   assert.match(tokensCss, /--cursor-laser:/);
   assert.match(molCtrlSrc, /is-rscu-notice/);
+  // Rodada 1: warm-cache dos 14 módulos lazy no SW, shelfing das trilhas pesadas e feedback #wb-dna-hint
+  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  const lazyBlock = swSrc.match(/const\s+BETA_LAZY_ASSETS\s*=\s*\[([\s\S]*?)\];/);
+  assert.ok(lazyBlock, 'sw.js deve declarar BETA_LAZY_ASSETS');
+  const lazyEntries = [...lazyBlock[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  assert.ok(lazyEntries.length >= 14, 'BETA_LAZY_ASSETS deve cobrir os 14 módulos lazy');
+  for (const rel of lazyEntries) {
+    assert.ok(fs.existsSync(rel.replace(/^\.\//, '')), `Asset lazy ausente no disco: ${rel}`);
+  }
+  assert.match(betaHtmlSrc, /id="wb-dna-hint"/);
+  const routerSrc = fs.readFileSync('assets/js/beta/core/router.js', 'utf8');
+  assert.match(routerSrc, /MOL_HEAVY_TRACK_IDS/);
 });
