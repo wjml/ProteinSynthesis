@@ -338,7 +338,7 @@ export const CLINICAL_CASE_TRAILS = {
         stage: 'Etapa 3/3 · Decisão Terapêutica & ACMG',
         prompt: 'Variante nonsense em MSH2 no éxon 5 (310 nt à montante da última EJC) foi detectada. Qual o destino do transcrito e classificação ACMG?',
         opts: [
-          'Degradação via NMD (>55 nt da última EJC) → haploinsuficiência (PVS1) · Classe 5 Patogênica',
+          'Degradação via NMD (>55 nt da última EJC) → haploinsuficiência (PVS1 + PM2 + PP4) · Classe 5 Patogênica',
           'Escape ao NMD com proteína hiperativa dominante positiva',
           'Variante benigna sinônima sem impacto funcional (BA1)',
           'Artefato de sequenciamento por baixíssima cobertura'

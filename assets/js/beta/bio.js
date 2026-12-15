@@ -333,9 +333,11 @@ export function formatHgvsVariant(wild, cur) {
   if (first === -1) return '';
 
   let wtPosAt = 0;
+  let wtPosBeforeFirst = 0;
   let startWt = 1;
   let endWt = 1;
   for (let k = 0; k <= last; k++) {
+    if (k === first) wtPosBeforeFirst = wtPosAt;
     if (alignedA[k] !== '-') wtPosAt++;
     if (k === first) startWt = Math.max(1, wtPosAt);
     if (k === last) endWt = Math.max(startWt, wtPosAt);
@@ -354,7 +356,9 @@ export function formatHgvsVariant(wild, cur) {
     cNotation = startWt === endWt ? `c.${startWt}del` : `c.${startWt}_${endWt}del`;
   } else if (segA.length === 0 && segB.length > 0) {
     const insCod = segB.length > 12 ? `(${segB.length}nt)` : segB.split('').map(toCodingBase).join('');
-    cNotation = `c.${startWt}_${startWt + 1}ins${insCod}`;
+    cNotation = wtPosBeforeFirst === 0
+      ? `c.-1_1ins${insCod}`
+      : `c.${startWt}_${startWt + 1}ins${insCod}`;
   } else {
     const insCod = segB.length > 12 ? `(${segB.length}nt)` : segB.split('').map(toCodingBase).join('');
     cNotation = startWt === endWt ? `c.${startWt}delins${insCod}` : `c.${startWt}_${endWt}delins${insCod}`;
@@ -379,18 +383,31 @@ export function formatHgvsVariant(wild, cur) {
     const altAa = titleCaseAa(cP[diffIdx]?.abbr || 'Ter');
     const cCodons = cur.codons || [];
     const stopIdx = cCodons.findIndex((c, idx) => idx >= diffIdx && c.abbr === 'STOP');
-    const terSuffix = stopIdx >= diffIdx ? `Ter${stopIdx - diffIdx + 1}` : 'Ter?';
-    pNotation = `p.${refAa}${diffIdx + 1}${altAa}fs${terSuffix}`;
+    if (altAa === 'Ter' || stopIdx === diffIdx) {
+      pNotation = `p.${refAa}${diffIdx + 1}Ter`;
+    } else {
+      const terSuffix = stopIdx > diffIdx ? `Ter${stopIdx - diffIdx + 1}` : 'Ter?';
+      pNotation = `p.${refAa}${diffIdx + 1}${altAa}fs${terSuffix}`;
+    }
   } else if (deltaNt < 0 && Math.abs(deltaNt) % 3 === 0 && wP[diffIdx]) {
-    pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}del`;
+    const delCount = Math.abs(deltaNt) / 3;
+    const lastDel = delCount > 1 ? wP[diffIdx + delCount - 1] : null;
+    pNotation = lastDel
+      ? `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}_${titleCaseAa(lastDel.abbr)}${diffIdx + delCount}del`
+      : `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}del`;
   } else if (deltaNt > 0 && deltaNt % 3 === 0 && cP[diffIdx]) {
-    const prevAa = diffIdx > 0 && wP[diffIdx - 1] ? `${titleCaseAa(wP[diffIdx - 1].abbr)}${diffIdx}` : `Met1`;
-    const nextAa = wP[diffIdx] ? `${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}` : 'Ter';
     const insCount = deltaNt / 3;
     const insSeq = insCount > 4
       ? `(${insCount}aa)`
       : cP.slice(diffIdx, diffIdx + insCount).map(r => titleCaseAa(r.abbr)).join('');
-    pNotation = `p.${prevAa}_${nextAa}ins${insSeq}`;
+    if (diffIdx === 0) {
+      const afterFirst = wP[1] ? `${titleCaseAa(wP[1].abbr)}2` : 'Ter';
+      pNotation = `p.Met1_${afterFirst}ins${insSeq}`;
+    } else {
+      const prevAa = wP[diffIdx - 1] ? `${titleCaseAa(wP[diffIdx - 1].abbr)}${diffIdx}` : 'Met1';
+      const nextAa = wP[diffIdx] ? `${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}` : 'Ter';
+      pNotation = `p.${prevAa}_${nextAa}ins${insSeq}`;
+    }
   } else if (diffIdx === wP.length && wild.codons?.[diffIdx]?.abbr === 'STOP' && cP[diffIdx]) {
     const hasNewStop = (cur.codons || []).some((c, idx) => idx > diffIdx && c.abbr === 'STOP');
     const extLen = cP.length - wP.length;
@@ -398,7 +415,11 @@ export function formatHgvsVariant(wild, cur) {
   } else if (cP.length < wP.length && wP[diffIdx]) {
     pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}Ter`;
   } else if (wP[diffIdx] && cP[diffIdx]) {
-    pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}${titleCaseAa(cP[diffIdx].abbr)}`;
+    if (diffIdx === 0 && wP[0].abbr === 'MET' && cP[0].abbr !== 'MET') {
+      pNotation = 'p.Met1?';
+    } else {
+      pNotation = `p.${titleCaseAa(wP[diffIdx].abbr)}${diffIdx + 1}${titleCaseAa(cP[diffIdx].abbr)}`;
+    }
   }
 
   return pNotation ? `${cNotation} (${pNotation})` : cNotation;

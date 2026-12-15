@@ -134,12 +134,28 @@ export function predictSecondaryStructure(input) {
     });
   }
 
+  // Evita hélices/folhas isoladas de 1 resíduo sem nucleação mínima
+  if (n >= 4) {
+    for (let i = 0; i < n; i++) {
+      const s = items[i].ss;
+      if ((s === 'alpha' || s === 'beta') && items[i - 1]?.ss !== s && items[i + 1]?.ss !== s) {
+        counts[s] -= 1;
+        counts.coil += 1;
+        items[i].ss = 'coil';
+      }
+    }
+  }
+
+  const pctAlpha = Math.round((counts.alpha / n) * 100);
+  const pctBeta = Math.round((counts.beta / n) * 100);
+  const pctTurnCoil = Math.max(0, 100 - pctAlpha - pctBeta);
+
   return {
     items,
     counts,
-    pctAlpha: Math.round((counts.alpha / n) * 100),
-    pctBeta: Math.round((counts.beta / n) * 100),
-    pctTurnCoil: Math.round(((counts.turn + counts.coil) / n) * 100),
+    pctAlpha,
+    pctBeta,
+    pctTurnCoil,
     meanPa: Number((sumPa / n).toFixed(2)),
     meanPb: Number((sumPb / n).toFixed(2))
   };
@@ -151,6 +167,14 @@ export function predictSecondaryStructure(input) {
 export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = false, hasUrea = false, presetKey = '' } = {}) {
   const residues = normalizeResidues(input);
   const n = residues.length;
+  if (n === 0) {
+    return {
+      n: 0, tempC, pH, hasDtt, hasUrea,
+      disulfidePairs: [], interchainCysCount: 0, saltBridges: [],
+      hydroCoreCount: 0, hBondCount: 0, ssIntact: false,
+      secondaryIntactPct: 0, foldedPct: 0, statusLabel: 'Sem resíduos para dobrar'
+    };
+  }
   const aaStr = residues.map(r => r.aa).join('');
   const isInsulinA = presetKey === 'insulin' || aaStr.startsWith('GIVEQCCTSIC');
   const cysPositions = [];
@@ -161,8 +185,8 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
 
   residues.forEach((r, idx) => {
     if (r.aa === 'C') cysPositions.push(idx);
-    if (r.aa === 'D' || r.aa === 'E') acidPositions.push(idx);
-    if (r.aa === 'K' || r.aa === 'R' || (r.aa === 'H' && pH <= 6.5)) basePositions.push(idx);
+    if ((r.aa === 'D' || r.aa === 'E') && pH >= 3.0) acidPositions.push(idx);
+    if ((r.aa === 'K' && pH <= 11.5) || r.aa === 'R' || (r.aa === 'H' && pH <= 6.5)) basePositions.push(idx);
     if (r.kd >= 1.5) hydroCorePositions.push(idx);
     if (r.aa === 'S' || r.aa === 'T' || r.aa === 'N' || r.aa === 'Q' || r.aa === 'Y' || r.aa === 'W') hBondPositions.push(idx);
   });
@@ -189,11 +213,15 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
     }
   }
 
-  // Pareamento iônico (ponte salina) entre Asp⁻/Glu⁻ e Lys⁺/Arg⁺ (e His⁺ apenas em pH <= 6,5, pois pKa ≈ 6,0)
+  // Pareamento iônico (ponte salina) entre Asp⁻/Glu⁻ e Lys⁺/Arg⁺ (exige distância sequencial |i-j| >= 2)
   const saltBridges = [];
-  const pairLimit = Math.min(acidPositions.length, basePositions.length);
-  for (let k = 0; k < pairLimit; k++) {
-    saltBridges.push([acidPositions[k], basePositions[k]]);
+  const usedBase = new Set();
+  for (const aIdx of acidPositions) {
+    const bIdx = basePositions.find(b => !usedBase.has(b) && Math.abs(aIdx - b) >= 2);
+    if (bIdx !== undefined) {
+      usedBase.add(bIdx);
+      saltBridges.push([aIdx, bIdx]);
+    }
   }
 
   // Modulação física da estabilidade nativa sob Calor / pH / β-ME (DTT) / Ureia 8 M

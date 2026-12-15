@@ -43,10 +43,12 @@ export function findPamTargets(dna, options = {}) {
         // Na fita '-', a fita alvo é a superior (+) e a não-alvo é a inferior (−): manter cutPos < cutPosBottom em ambas as fitas
         const fwdCutTop = isRev ? totalLen - (i + 27) : i + 22;
         const fwdCutBot = isRev ? totalLen - (i + 22) : i + 27;
+        const clampedTop = Math.max(1, Math.min(totalLen - 2, fwdCutTop));
+        const clampedBot = Math.max(clampedTop + 1, Math.min(totalLen - 1, fwdCutBot));
         targets.push({
           index: Math.max(0, fwdProtoStart),
-          cutPos: Math.max(1, Math.min(totalLen - 1, fwdCutTop)),
-          cutPosBottom: Math.max(1, Math.min(totalLen - 1, fwdCutBot)),
+          cutPos: clampedTop,
+          cutPosBottom: clampedBot,
           protospacer,
           pam,
           pamType: 'TTTV',
@@ -108,6 +110,7 @@ export function simulateCrisprRepair(dna, cutPos, mode, donor = '') {
   const clean = String(dna || '').toUpperCase().replace(/[^ATCG]/g, '');
   if (mode === 'hdr' && donor.trim()) {
     const cleanDonor = donor.toUpperCase().replace(/[^ATCG]/g, '');
+    if (!cleanDonor.length) return clean;
     if (cleanDonor.length >= 10) {
       for (let armLen = 6; armLen >= 4; armLen--) {
         const leftArm = cleanDonor.slice(0, armLen);
@@ -172,8 +175,10 @@ function sortAlleles(a, b) {
 }
 
 export function computePunnett(p1, p2) {
-  const g1 = [p1[0], p1[1]];
-  const g2 = [p2[0], p2[1]];
+  const s1 = typeof p1 === 'string' && p1.length >= 2 ? p1 : 'Aa';
+  const s2 = typeof p2 === 'string' && p2.length >= 2 ? p2 : 'Aa';
+  const g1 = [s1[0], s1[1]];
+  const g2 = [s2[0], s2[1]];
   const cells = [];
   const counts = {};
   for (const a of g1) {
@@ -187,8 +192,9 @@ export function computePunnett(p1, p2) {
 }
 
 function getDihybridGametes(geno) {
-  const a = [geno[0], geno[1]];
-  const b = [geno[2], geno[3]];
+  const s = typeof geno === 'string' && geno.length >= 4 ? geno : 'AaBb';
+  const a = [s[0], s[1]];
+  const b = [s[2], s[3]];
   const out = [];
   for (const x of a) for (const y of b) out.push(x + y);
   return out;
@@ -395,19 +401,20 @@ export function computeThreePointCross({ nPar = 760, nSco1 = 110, nSco2 = 120, n
 
 // ─── Genética Populacional ───────────────────────────────────────────────────
 
-export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSampleMle = false } = {}) {
+export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSampleMle = false, estimatedFromSample = false } = {}) {
   const obsTotal = Math.max(0, Number(obsAA) + Number(obsAa) + Number(obaa));
   const pHat = obsTotal > 0 ? (2 * Number(obsAA) + Number(obsAa)) / (2 * obsTotal) : Number(pVal);
-  const p = Math.max(0, Math.min(1, useSampleMle && obsTotal > 0 ? pHat : Number(pVal)));
+  const pRaw = Math.max(0, Math.min(1, useSampleMle && obsTotal > 0 ? pHat : Number(pVal)));
+  const p = Number(pRaw.toFixed(4));
   const q = Number((1 - p).toFixed(4));
-  const nRef = useSampleMle && obsTotal > 0 ? obsTotal : totalN;
+  const nRef = obsTotal > 0 ? obsTotal : Math.max(1, Number(totalN) || 1);
   const expAA = p * p * nRef;
   const expAa = 2 * p * q * nRef;
   const expaa = q * q * nRef;
   const term = (obs, exp) => (exp > 0 ? Math.pow(obs - exp, 2) / exp : (Number(obs) > 0 ? Infinity : 0));
   const chi2Raw = term(obsAA, expAA) + term(obsAa, expAa) + term(obaa, expaa);
   const monomorphic = p === 0 || p === 1;
-  const df = monomorphic ? 0 : (useSampleMle ? 1 : 2);
+  const df = monomorphic ? 0 : ((useSampleMle || estimatedFromSample) ? 1 : 2);
   const chi2Critical = df === 0 ? 0 : (df === 1 ? 3.841 : 5.991);
   const chi2 = Number.isFinite(chi2Raw) ? Number(chi2Raw.toFixed(3)) : Infinity;
   return {

@@ -776,7 +776,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
       for (let i = 0; i < totalReads; i++) {
         const y = 96 + i * 10.6;
         const isAlt = i < altCount;
-        const isFwd = v.sb > 3.5 ? true : (i % 2 === 0);
+        const isFwd = (v.sb > 3.5 || v.fs > 60) ? true : (i % 2 === 0);
         const rx = trackX + (i % 3) * 10;
         svg.appendChild(elSvg('rect', {
           x: rx, y, width: trackW - 20, height: 6.8, rx: 3,
@@ -865,6 +865,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng } = {}) {
           tbody.appendChild(tr);
         });
       }
+      if (selectedVcfIdx >= parsed.variants.length) selectedVcfIdx = 0;
       const activeVar = parsed.variants[selectedVcfIdx] || parsed.variants[0];
       renderVcfPileup(activeVar, activeVar?.clinicalCaveat || '');
     };

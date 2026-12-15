@@ -34,6 +34,7 @@ export function simulateLacOperon({ glucose = false, lactose = true, genotype = 
   let stateLabel = 'Reprimido (OFF)';
   let tone = 'muted';
 
+  const isConstitutive = geno === 'oc' || geno === 'lacI-';
   if (repressorBound) {
     levelPct = capActive ? 2 : 0;
     stateLabel = (geno === 'lacIs' || geno === 'mero_is_trans')
@@ -48,6 +49,10 @@ export function simulateLacOperon({ glucose = false, lactose = true, genotype = 
       ? 'Cis-Restrito: Z⁺ funcional induzido (Oᶜ só afeta lacZ⁻Y⁺A⁺ em cis)'
       : 'Transcrição Máxima (ON · cAMP-CAP ativo)';
     tone = 'success';
+  } else if (isConstitutive) {
+    levelPct = 15;
+    stateLabel = 'Transcrição Basal Constitutiva (~15% · ↓cAMP-CAP, independe de LacY)';
+    tone = 'warn';
   } else {
     // Exclusão de indutor (EIIA^Glc bloqueia LacY) reduz transcrição real para ~3–5% (~12% apenas com IPTG ou LacY pré-induzida)
     levelPct = 4;
@@ -55,17 +60,25 @@ export function simulateLacOperon({ glucose = false, lactose = true, genotype = 
     tone = 'warn';
   }
 
+  const mrnaPolycistronic = geno === 'mero_oc_cis' && repressorBound
+    ? 'lacZ⁻Y⁺A⁺ constitutivo em cis (Oᶜ); lacZ⁺ reprimido em trans'
+    : (levelPct >= 50
+      ? 'lacZ · lacY · lacA abundantes'
+      : (isConstitutive
+        ? 'lacZ · lacY · lacA basais (~15% sem cAMP-CAP)'
+        : (levelPct >= 3 ? 'lacZ · lacY · lacA traços (~4% · ~12% só c/ IPTG)' : 'Transcrito ausente')));
+
   return {
     genotype: geno,
     glucose: Boolean(glucose),
     lactose: Boolean(lactose),
     repressorBound,
     capActive,
-    inducerExclusion: Boolean(glucose && lactose),
+    inducerExclusion: Boolean(glucose && lactose && !isConstitutive),
     levelPct,
     stateLabel,
     tone,
-    mrnaPolycistronic: levelPct >= 50 ? 'lacZ · lacY · lacA abundantes' : (levelPct >= 3 ? 'lacZ · lacY · lacA traços (~4% · ~12% só c/ IPTG)' : 'Transcrito ausente'),
+    mrnaPolycistronic,
     summary: `Operon lac [${LAC_GENOTYPES[geno].label}]: Glicose=${glucose ? 'Alta (↓cAMP + EIIA^Glc inibe LacY)' : 'Baixa (↑cAMP-CAP)'} · Lactose=${lactose ? 'Presente (Alolactose)' : 'Ausente'} → ${stateLabel} (${levelPct}%).`
   };
 }
@@ -518,10 +531,10 @@ export function parseAndEvaluateVcf(vcfText = '', { minDp = 20, minGq = 20, minV
     const adParts = (rec.AD && rec.AD.includes(',')) ? rec.AD.split(',').map(x => Math.max(0, parseInt(x, 10) || 0)) : null;
     const adSum = adParts ? adParts.reduce((a, b) => a + b, 0) : 0;
     const parsedDp = parseInt(rec.DP, 10);
-    const dp = Math.max(1, (Number.isFinite(parsedDp) ? parsedDp : adSum) || 1);
+    const dp = Number.isFinite(parsedDp) ? Math.max(0, parsedDp) : adSum;
     const parsedGq = parseInt(rec.GQ, 10);
     const parsedQual = parseInt(qualRaw, 10);
-    const gq = Number.isFinite(parsedGq) ? parsedGq : (Number.isFinite(parsedQual) ? parsedQual : 50);
+    const gq = Number.isFinite(parsedGq) ? parsedGq : (Number.isFinite(parsedQual) ? parsedQual : null);
 
     // Suporte a SOR (GATK StrandOddsRatio), FS (FisherStrand), SB escalar legado e SB 4-tupla rf,rr,af,ar
     let sb = 1.0;
@@ -571,14 +584,18 @@ export function parseAndEvaluateVcf(vcfText = '', { minDp = 20, minGq = 20, minV
 
       const vafPct = vaf !== null ? Number((vaf * 100).toFixed(1)) : null;
       const vafOk = vaf !== null ? vaf >= minVaf : true;
+      const gqOk = gq !== null ? gq >= minGq : minGq <= 0;
       const sbOk = sb <= 3.5 && fsVal <= 60;
-      const passQc = passFilter && dp >= minDp && gq >= minGq && vafOk && sbOk;
+      const passQc = passFilter && dp >= minDp && gqOk && vafOk && sbOk;
 
       const gt = String(rec.GT || '');
       let callClass = 'Sugestiva de Somática ou Mosaicismo';
       let tone = 'accent';
       if (!passQc) {
         callClass = 'Artefato / Baixa Qualidade';
+        tone = 'muted';
+      } else if ((gt === '0/0' || gt === '0|0') && (vaf === 0 || adAlt === 0)) {
+        callClass = 'Homozigoto Referência (0/0)';
         tone = 'muted';
       } else if (vaf === null) {
         callClass = (gt === '1/1' || gt === '1|1') ? 'Genótipo 1/1 (VAF N/D)' : 'Genótipo Heterozigoto (VAF N/D)';

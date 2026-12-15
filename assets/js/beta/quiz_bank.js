@@ -16,7 +16,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual é a sequência correta do dogma central da biologia molecular?',
     correct: 'DNA → RNA → Proteína',
     distractors: ['RNA → DNA → Proteína', 'Proteína → DNA → RNA', 'DNA → Proteína → RNA'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
     exp: 'A informação genética flui do DNA (transcrição) para o RNAm e deste (tradução) para a cadeia polipeptídica.'
   },
   {
@@ -24,7 +24,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual enzima é responsável por sintetizar o RNAm a partir de um molde de DNA?',
     correct: 'RNA polimerase',
     distractors: ['DNA polimerase', 'Ribonuclease', 'DNA ligase'],
-    hint: 'Revise a função específica de cada enzima na forquilha de replicação e a síntese obrigatória 5\'→3\'.',
+    hint: 'Lembre-se de qual enzima lê a fita molde de DNA (3\'→5\') para sintetizar RNA mensageiro (5\'→3\').',
     exp: 'A RNA polimerase lê a fita molde 3\'→5\' e polimeriza ribonucleotídeos no sentido 5\'→3\'.'
   },
   {
@@ -104,7 +104,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Quantos nucleotídeos formam um códon?',
     correct: '3',
     distractors: ['2', '4', '1'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
     exp: 'Cada trinca de nucleotídeos (4³ = 64 combinações possíveis) especifica um aminoácido ou sinal de parada.'
   },
   {
@@ -152,7 +152,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O código genético é dito "degenerado" (ou redundante). O que isso significa?',
     correct: 'Vários códons diferentes podem codificar o mesmo aminoácido',
     distractors: ['Genes defeituosos acumulam mutações ao longo do tempo', 'O código genético muda aleatoriamente durante a mitose', 'Um único códon pode codificar vários aminoácidos ao mesmo tempo'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: trocas na 3ª base do códon (posição wobble) costumam preservar o aminoácido; Met (AUG) e Trp (UGG) não têm sinônimos no código padrão.',
     exp: 'Há 61 códons codificantes para 20 aminoácidos; por exemplo, a Leucina possui 6 códons sinônimos.'
   },
   {
@@ -160,7 +160,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O código genético é descrito como "quase universal". O que isso significa?',
     correct: 'A grande maioria dos seres vivos usa o mesmo código de códons para aminoácidos',
     distractors: ['Todos os organismos possuem exatamente o mesmo genoma', 'Apenas organismos eucarióticos compartilham o código genético', 'O número de cromossomos é igual em todos os seres vivos'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
     exp: 'Existem raras variações (como no DNA mitocondrial e em alguns ciliados), justificando o termo "quase" universal.'
   },
   {
@@ -168,7 +168,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Quantos aminoácidos canônicos distintos são codificados pelo código genético padrão?',
     correct: '20',
     distractors: ['16', '24', '64'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
     exp: 'Os 61 códons codificantes do código genético padrão correspondem a 20 aminoácidos proteicos.'
   },
   {
@@ -200,7 +200,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual tipo de mutação altera o agrupamento de todas as trincas subsequentes a partir do ponto da mutação?',
     correct: 'Frameshift (deslocamento do quadro de leitura)',
     distractors: ['Missense pontual', 'Silenciosa (sinônima)', 'Substituição conservativa'],
-    hint: 'Verifique o motivo PAM exigido pela nuclease e a diferença entre reparo NHEJ (indels) e HDR (molde).',
+    hint: 'Observe o efeito de inserir ou deletar um número de bases que não seja múltiplo de 3 na leitura em trincas.',
     exp: 'Inserções ou deleções cujo número de nucleotídeos não é múltiplo de 3 deslocam todo o quadro de leitura.'
   },
   {
@@ -225,14 +225,14 @@ export const STATIC_QUIZ_BANK = [
     correct: 'Missense — troca ácido glutâmico por valina na posição 6 da cadeia madura',
     distractors: ['Frameshift — deleção de uma base desloca o quadro', 'Nonsense — gera parada prematura no códon 6', 'Silenciosa — mantém exatamente a mesma proteína'],
     hint: 'Identifique os três códons de parada (UAA, UAG, UGA) e seu efeito sobre o comprimento do polipeptídeo.',
-    exp: 'A transversão A>T no mRNA (GAG → GUG) substitui um resíduo hidrofílico por um hidrofóbico.'
+    exp: 'A transversão c.20A>T no DNA (A>U no mRNA: GAG → GUG) substitui um resíduo hidrofílico por um hidrofóbico.'
   },
   {
     cat: 'molecular', diff: 'dificil',
     q: 'Por que a anemia falciforme causa a deformação das hemácias em foice?',
     correct: 'A valina hidrofóbica exposta permite polimerização das moléculas de HbS quando desoxigenadas',
     distractors: ['A proteína mutada impede a entrada de glicose na hemácia', 'A mutação destrói o grupo heme impedindo ligação do ferro', 'A cadeia β é totalmente degradada no núcleo'],
-    hint: 'Analise as proporções fenotípicas esperadas nos gametas e no cruzamento descrito.',
+    hint: 'Pense no efeito da exposição de um resíduo hidrofóbico (Val) na desoxi-HbS sobre a agregação das moléculas.',
     exp: 'As fibras rígidas de desoxi-HbS distorcem a membrana eritrocitária em forma de foice.'
   },
   {
@@ -248,7 +248,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que são agentes mutagênicos?',
     correct: 'Agentes físicos, químicos ou biológicos que aumentam a taxa de mutações no DNA',
     distractors: ['Enzimas exclusivas de reparo por excisão', 'Fatores de transcrição da RNA polimerase', 'Transportadores vesiculares de proteínas'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
     exp: 'Radiação UV, compostos alquilantes e certos vírus podem induzir lesões mutagênicas no DNA.'
   },
   {
@@ -256,7 +256,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual afirmação sobre mutações germinativas está correta?',
     correct: 'Ocorrem em células da linhagem germinativa (gametas) e podem ser herdadas pelos descendentes',
     distractors: ['Afetam exclusivamente células somáticas da pele', 'São sempre letais antes da fecundação', 'Nunca alteram a sequência de nucleotídeos'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
     exp: 'Ao contrário das mutações somáticas, variantes germinativas passam para o zigoto e futuras gerações.'
   },
   {
@@ -264,7 +264,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que é um polimorfismo de nucleotídeo único (SNP)?',
     correct: 'Variação de um único par de bases presente em pelo menos 1% da população',
     distractors: ['Deleção de um braço cromossômico inteiro', 'Duplicação completa do genoma diploide', 'Inversão fixa em 100% da espécie'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
     exp: 'Variantes pontuais com frequência populacional ≥1% são classificadas como SNPs.'
   },
   {
@@ -314,7 +314,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que é um alelo?',
     correct: 'Cada forma alternativa de um mesmo gene que ocupa o mesmo lócus em cromossomos homólogos',
     distractors: ['A posição física de um cromossomo no núcleo', 'O conjunto total de proteínas de uma célula', 'A estrutura terciária de uma enzima'],
-    hint: 'Relacione o nível estrutural (1ª, 2ª, 3ª ou 4ª) às interações químicas que o estabilizam.',
+    hint: 'Diferencie gene (unidade funcional), lócus (posição física no cromossomo) e versões alternativas de um mesmo gene.',
     exp: 'Indivíduos diploides carregam dois alelos para cada lócus autossômico, herdados do pai e da mãe.'
   },
   {
@@ -322,7 +322,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual a diferença entre genótipo e fenótipo?',
     correct: 'Genótipo é a constituição genética; fenótipo é a característica observável resultante da interação com o ambiente',
     distractors: ['Genótipo é a aparência física; fenótipo é o DNA', 'São exatamente sinônimos', 'Genótipo vale só para dominantes e fenótipo só para recessivos'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'O fenótipo resulta da expressão do genótipo modulada por fatores ambientais.'
   },
   {
@@ -330,7 +330,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que caracteriza um indivíduo heterozigoto para um lócus?',
     correct: 'Possui dois alelos diferentes para aquele gene',
     distractors: ['Possui dois alelos idênticos (ex.: AA ou aa)', 'Possui apenas um cromossomo autossômico', 'Não expressa nenhum RNAm'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'Na heterozigose, um homólogo carrega um alelo (ex.: A) e o outro carrega outro alelo (a).'
   },
   {
@@ -338,7 +338,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'A Primeira Lei de Mendel (Lei da Segregação) estabelece que:',
     correct: 'Os dois alelos de um gene se separam na formação dos gametas, recebendo cada gameta apenas um alelo',
     distractors: ['Genes de cromossomos distintos são sempre herdados juntos', 'O alelo dominante destrói o recessivo durante a fecundação', 'Cada gameta diploide recebe ambos os alelos'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: LbCas12a usa PAM 5\'-TTTV-3\' e corte escalonado (5\'-overhang); Editores de Base (CBE C→T / ABE A→G) atuam na janela 4–8 sem DSB.',
     exp: 'Baseia-se na separação dos cromossomos homólogos na Anáfase I da meiose.'
   },
   {
@@ -346,7 +346,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'A Segunda Lei de Mendel (Segregação Independente) aplica-se diretamente a:',
     correct: 'Genes em cromossomos diferentes (ou muito distantes no mesmo cromossomo), que segregam independentemente',
     distractors: ['Genes fortemente ligados lado a lado no mesmo cromossomo', 'Exclusivamente genes mitocondriais', 'Apenas alelos letais em homozigose'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: localize o duplo crossover (classe mais rara) em comparação ao parental para descobrir o gene central; 1% de recombinação = 1 cM.',
     exp: 'O alinhamento independente dos pares de homólogos na metáfase I gera recombinação inter-cromossômica.'
   },
   {
@@ -354,7 +354,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'No cruzamento Aa × Aa (dominância completa), qual é a proporção genotípica esperada na prole?',
     correct: '1 AA : 2 Aa : 1 aa',
     distractors: ['3 AA : 1 aa', '1 AA : 1 aa', '9 AA : 3 Aa : 3 aa : 1'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'Resulta em 25% AA, 50% Aa e 25% aa.'
   },
   {
@@ -362,7 +362,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'No cruzamento Aa × Aa (dominância completa), qual é a proporção fenotípica esperada na prole?',
     correct: '3 : 1',
     distractors: ['1 : 1', '1 : 2 : 1', '9 : 3 : 3 : 1'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'Tanto AA (1/4) quanto Aa (2/4) exibem o fenótipo dominante (3/4), contra 1/4 aa.'
   },
   {
@@ -370,7 +370,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que é um cruzamento-teste (testcross)?',
     correct: 'Cruzamento de um indivíduo de fenótipo dominante (genótipo desconhecido) com um homozigoto recessivo',
     distractors: ['Cruzamento entre dois homozigotos dominantes', 'Cruzamento exclusivo entre clones idênticos', 'Autofecundação de um indivíduo recessivo'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'Se surgir qualquer descendente recessivo, o parental dominante testado é heterozigoto.'
   },
   {
@@ -386,7 +386,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que define a dominância incompleta?',
     correct: 'O heterozigoto exibe um fenótipo intermediário entre os dois homozigotos',
     distractors: ['Os dois alelos se expressam simultaneamente com produtos distintos', 'Um alelo mascara completamente o outro no heterozigoto', 'O alelo ocorre exclusivamente no cromossomo Y'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Exemplo: flores vermelhas (RR) × brancas (rr) produzindo flores rosas (Rr).'
   },
   {
@@ -394,7 +394,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que caracteriza a codominância?',
     correct: 'Ambos os alelos do heterozigoto se expressam plenamente e de forma simultânea',
     distractors: ['O heterozigoto tem aparência diluída intermediária', 'O alelo recessivo impede a transcrição do dominante', 'O fenótipo só aparece no sexo masculino'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).',
     exp: 'No sangue AB (IᴬIᴮ), tanto o antígeno A quanto o antígeno B estão presentes na superfície das hemácias.'
   },
   {
@@ -410,7 +410,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Uma pessoa com sangue tipo AB, filha de pai tipo A (Iᴬi) e mãe tipo B (Iᴮi), possui qual genótipo?',
     correct: 'IᴬIᴮ',
     distractors: ['Iᴬi', 'Iᴮi', 'ii'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).',
     exp: 'Recebeu o alelo Iᴬ do pai e Iᴮ da mãe, expressando ambos por codominância.'
   },
   {
@@ -418,7 +418,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que significa dizer que um alelo autossômico é recessivo?',
     correct: 'Seu fenótipo só se manifesta quando o indivíduo está em homozigose para esse alelo',
     distractors: ['Ele nunca pode ser herdado pelos filhos', 'Manifesta-se mesmo quando há apenas uma cópia em heterozigose', 'Localiza-se obrigatoriamente no cromossomo Y'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'Na presença de um alelo dominante funcional, o alelo recessivo é mascarado no fenótipo.'
   },
   {
@@ -426,7 +426,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que caracteriza a herança poligênica (quantitativa)?',
     correct: 'Múltiplos genes contribuem aditivamente para o caráter, gerando variação contínua',
     distractors: ['Um único gene controla múltiplos órgãos isoladamente', 'Um gene apresenta apenas fenótipos binários', 'O caráter independe completamente do DNA'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'Distribuições contínuas (em sino) são típicas de caracteres poligênicos modulados pelo ambiente.'
   },
   {
@@ -434,7 +434,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que são genes ligados (linkage)?',
     correct: 'Genes próximos no mesmo cromossomo que tendem a segregar juntos, desviando da 2ª Lei de Mendel',
     distractors: ['Genes em cromossomos diferentes que produzem a mesma enzima', 'Alelos idênticos em cromossomos não-homólogos', 'Genes que só se expressam na puberdade'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Só se separam quando ocorre permutação (crossing-over) entre seus lócus na meiose I.'
   },
   {
@@ -450,7 +450,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual o genótipo de um indivíduo homozigoto dominante para um gene com alelos R e r?',
     correct: 'RR',
     distractors: ['Rr', 'rr', 'r'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Homozigoto dominante possui duas cópias do alelo dominante (RR).'
   },
   {
@@ -458,7 +458,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Por que doenças recessivas ligadas ao cromossomo X são mais frequentes em homens?',
     correct: 'Homens são hemizigotos (XY): uma única cópia do alelo recessivo no X já determina o fenótipo',
     distractors: ['Porque o cromossomo Y amplifica alelos do X', 'Porque mulheres nunca herdam o X paterno', 'Porque homens possuem dois cromossomos X'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'Mulheres (XX) precisam herdar dois alelos recessivos para manifestar a condição, sendo na maioria portadoras.'
   },
   {
@@ -498,7 +498,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Na pelagem de cães labradores, o gene B determina pigmento preto (B_) ou marrom (bb), mas só é depositado no pelo com E_. Cães "ee" ficam amarelos porque:',
     correct: 'O genótipo homozigoto recessivo ee é epistático e mascara a expressão fenotípica do gene B (B_ ou bb)',
     distractors: ['Ocorre dominância incompleta entre preto e marrom', 'Trata-se de uma herança restrita ao sexo', 'O gene E apaga os alelos do gene B por deleção'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: na epistasia um lócus mascara a expressão fenotípica de outro gene não-alelo na mesma via metabólica (soma sempre 16 avos na F2).',
     exp: 'Sem a proteína receptora funcional de E_, nenhum pigmento de B se deposita no pelo (epistasia recessiva 9:3:4).'
   },
   {
@@ -538,7 +538,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Um casal com sangue A (Iᴬi) e B (Iᴮi) pode gerar filhos de quais tipos sanguíneos?',
     correct: 'Todos os 4 tipos: A, B, AB ou O',
     distractors: ['Apenas A ou B', 'Somente AB', 'Apenas AB ou O'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).',
     exp: 'O cruzamento Iᴬi × Iᴮi produz IᴬIᴮ (AB), Iᴬi (A), Iᴮi (B) e ii (O) em igual probabilidade.'
   },
   {
@@ -633,10 +633,10 @@ export const STATIC_QUIZ_BANK = [
   },
   {
     cat: 'popgen', diff: 'dificil',
-    q: 'Na população anterior em equilíbrio de HW (q = 0,4), qual a frequência de portadores heterozigotos (Aa)?',
+    q: 'Em uma população em equilíbrio de Hardy-Weinberg com q = 0,4, qual a frequência de portadores heterozigotos (Aa)?',
     correct: '0,48 (48%)',
     distractors: ['0,40 (40%)', '0,16 (16%)', '0,60 (60%)'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: lembre-se de que p + q = 1 e p² + 2pq + q² = 1; heterozigotos correspondem sempre a 2pq.',
     exp: 'p = 1 − 0,4 = 0,6; logo 2pq = 2 × 0,6 × 0,4 = 0,48 (48%).'
   },
   {
@@ -678,7 +678,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Em um heredograma padrão, o que representa um quadrado?',
     correct: 'Um indivíduo do sexo masculino',
     distractors: ['Um indivíduo do sexo feminino', 'Um casamento consanguíneo', 'Um indivíduo falecido'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Convenção universal: quadrados representam sexo masculino e círculos sexo feminino.'
   },
   {
@@ -686,7 +686,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Em um heredograma padrão, o que representa um círculo?',
     correct: 'Um indivíduo do sexo feminino',
     distractors: ['Um indivíduo do sexo masculino', 'Um indivíduo obrigatoriamente afetado', 'Uma união consanguínea'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Círculo vazio = mulher não afetada; preenchido = afetada; ponto central = portadora.'
   },
   {
@@ -694,7 +694,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que indica um símbolo (quadrado ou círculo) totalmente preenchido em um heredograma?',
     correct: 'Um indivíduo afetado pela característica ou condição analisada',
     distractors: ['Um portador heterozigoto assintomático', 'Um indivíduo de sexo indeterminado', 'Um óbito sem manifestação clínica'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Indivíduos que expressam clinicamente o fenótipo estudado são representados com preenchimento sólido.'
   },
   {
@@ -702,7 +702,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual achado sugere fortemente herança autossômica recessiva (AR)?',
     correct: 'Dois pais não afetados têm filho(a) afetado(a) ("pula" gerações)',
     distractors: ['Todo afetado tem obrigatoriamente um dos pais afetado', 'A condição ocorre exclusivamente em homens', 'Um pai afetado transmite para 100% das filhas sempre'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Pais heterozigotos assintomáticos (Aa × Aa) podem ter 25% de filhos afetados (aa).'
   },
   {
@@ -710,7 +710,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual padrão sugere fortemente herança autossômica dominante (AD)?',
     correct: 'O caráter manifesta-se em todas as gerações (transmissão vertical) afetando ambos os sexos',
     distractors: ['Dois pais sadios geram múltiplos filhos afetados', 'A condição nunca passa de pai para filho homem', 'Apenas mulheres portadoras transmitem o traço'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Com penetrância completa, todo indivíduo afetado tem ao menos um genitor afetado.'
   },
   {
@@ -718,7 +718,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual evidência aponta para herança ligada ao X recessiva (XR)?',
     correct: 'Predomínio marcante em homens, ausência de transmissão pai→filho homem e mães portadoras assintomáticas',
     distractors: ['Proporção idêntica entre homens e mulheres afetados em toda geração', 'Pai afetado transmite para 100% dos filhos homens', 'Mulheres afetadas geram apenas filhas afetadas'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'O pai passa o cromossomo Y aos filhos homens, nunca podendo transmitir a eles um traço ligado ao X.'
   },
   {
@@ -726,7 +726,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Em herança ligada ao X dominante (XD), o que ocorre com a prole de um pai afetado e mãe normal?',
     correct: '100% das filhas são afetadas e 0% dos filhos homens são afetados',
     distractors: ['100% dos filhos e filhas são afetados', '50% dos filhos homens são afetados e 0% das filhas', 'Todas as filhas são apenas portadoras assintomáticas'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'O pai transmite seu único X afetado a todas as filhas (que manifestam por ser dominante) e o Y aos filhos.'
   },
   {
@@ -734,7 +734,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que indicam os algarismos romanos (I, II, III...) à esquerda de um heredograma?',
     correct: 'Cada geração sucessiva da família, da mais antiga (I) até a mais recente',
     distractors: ['O número de cromossomos alterados', 'A ordem de gravidade clínica', 'Exclusivamente a presença de gêmeos'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Facilita localizar qualquer indivíduo pelo par geração-posição (ex.: II-3).'
   },
   {
@@ -742,7 +742,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que significa ser um indivíduo "portador" (carrier) em um heredograma?',
     correct: 'Heterozigoto que carrega o alelo recessivo da condição sem manifestar o fenótipo',
     distractors: ['Indivíduo que manifesta forma grave da doença dominante', 'Homozigoto recessivo sintomático', 'Qualquer indivíduo do sexo masculino em herança AD'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Frequente em pais de afetados por doenças AR e em mulheres heterozigotas para doenças XR.'
   },
   {
@@ -750,7 +750,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Por que casamentos consanguíneos aumentam o risco de doenças autossômicas recessivas raras?',
     correct: 'Parentes compartilham maior probabilidade de carregar o mesmo alelo recessivo raro de um ancestral comum',
     distractors: ['Porque a consanguinidade induz mutações novas imediatas', 'Porque parentes têm sempre o mesmo fator Rh', 'Porque transforma alelos recessivos em dominantes'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Aumento do coeficiente de endocruzamento (F) eleva a chance de homozigose idêntica por descendência.'
   },
   {
@@ -758,7 +758,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Em um heredograma, uma linha horizontal ligando diretamente um quadrado e um círculo representa:',
     correct: 'União / casamento (par reprodutivo)',
     distractors: ['Relação de irmandade', 'Gêmeos monozigóticos', 'Diagnóstico inconclusivo'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Linha dupla horizontal indica união consanguínea; linha simples indica união não consanguínea.'
   },
   {
@@ -766,7 +766,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Em uma condição ligada ao X recessiva, todas as filhas de um pai afetado serão, no mínimo:',
     correct: 'Portadoras obrigatórias',
     distractors: ['Sempre afetadas, qualquer que seja a mãe', 'Livres do alelo mutado', 'Portadoras somente se a mãe também for portadora'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Podem ser afetadas caso a mãe também transmita o alelo recessivo; caso contrário serão portadoras.'
   },
 
@@ -776,7 +776,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que é um cariótipo?',
     correct: 'O conjunto cromossômico de uma célula ordenado por tamanho e posição do centrômero',
     distractors: ['A sequência completa de aminoácidos do proteoma', 'O perfil de expressão de RNAm de um órgão', 'A lista de SNPs em uma população'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.',
     exp: 'Na classificação de Denver, os 22 pares autossômicos são agrupados de A a G mais o par sexual.'
   },
   {
@@ -784,7 +784,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Quantos cromossomos possui uma célula humana somática euploide normal?',
     correct: '46 (23 pares)',
     distractors: ['44 (22 pares)', '48 (24 pares)', '23 (haploide)'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.',
     exp: 'São 44 autossomos (22 pares) + 2 cromossomos sexuais (XX ou XY).'
   },
   {
@@ -792,7 +792,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual é a notação ISCN para o cariótipo feminino normal?',
     correct: '46, XX',
     distractors: ['46, XY', '47, XX, +21', '45, X'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: erro na Meiose I afeta 100% dos gametas (dissômicos + nulissômicos); rob(14;21) reduz para 45 cromossomos equilibrados; t(9;22) gera BCR-ABL1.',
     exp: 'Total de cromossomos seguido de vírgula e constituição sexual.'
   },
   {
@@ -800,7 +800,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual é a notação ISCN para o cariótipo masculino normal?',
     correct: '46, XY',
     distractors: ['46, XX', '47, XXY', '45, Y'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: erro na Meiose I afeta 100% dos gametas (dissômicos + nulissômicos); rob(14;21) reduz para 45 cromossomos equilibrados; t(9;22) gera BCR-ABL1.',
     exp: '46 cromossomos no total com um cromossomo X e um Y.'
   },
   {
@@ -808,7 +808,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que é não-disjunção meiótica?',
     correct: 'Falha na separação de homólogos (Meiose I) ou cromátides-irmãs (Meiose II), gerando gametas aneuploides',
     distractors: ['Duplicação normal da fase S', 'Fusão de dois núcleos somáticos', 'Eliminação fisiológica do centrômero'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: erro na Meiose I afeta 100% dos gametas (dissômicos + nulissômicos); rob(14;21) reduz para 45 cromossomos equilibrados; t(9;22) gera BCR-ABL1.',
     exp: 'Origina gametas dissômicos (n+1) e nulissômicos (n−1).'
   },
   {
@@ -816,7 +816,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que é trissomia?',
     correct: 'Presença de 3 cópias de um mesmo cromossomo em vez de 2 (2n + 1)',
     distractors: ['Presença de apenas 1 cópia (2n − 1)', 'Ausência total do par cromossômico', 'Translocação recíproca balanceada'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.',
     exp: 'Exemplos viáveis em humanos incluem +21 (Down), +18 (Edwards), +13 (Patau) e XXY.'
   },
   {
@@ -824,7 +824,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que é monossomia?',
     correct: 'Presença de apenas 1 cópia de um cromossomo em vez do par habitual (2n − 1)',
     distractors: ['Presença de 3 cópias (2n + 1)', 'Duplicação de uma banda G no mesmo braço', 'Mutação pontual silenciosa'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Em humanos, a única monossomia completa viável ao nascimento é a Síndrome de Turner (45, X).'
   },
   {
@@ -832,7 +832,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'A Síndrome de Down deve-se tipicamente a qual alteração cromossômica?',
     correct: 'Trissomia do cromossomo 21 (47, XX ou XY, +21)',
     distractors: ['Monossomia do cromossomo X (45, X)', 'Trissomia do cromossomo 18', 'Cariótipo 47, XXY'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.',
     exp: 'O cromossomo 21 pertence ao grupo G (acrocêntrico).'
   },
   {
@@ -840,7 +840,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual cariótipo caracteriza a Síndrome de Turner?',
     correct: '45, X (monossomia do cromossomo X)',
     distractors: ['47, XX, +21', '47, XXY', '47, XY, +13'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Ocorre por perda de um cromossomo sexual (geralmente cromossomo paterno na não-disjunção).'
   },
   {
@@ -848,7 +848,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual alteração cromossômica define a Síndrome de Klinefelter?',
     correct: '47, XXY (cromossomo X extra no sexo masculino)',
     distractors: ['45, X', '47, XY, +21', '47, XY, +18'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Pode resultar de não-disjunção materna (gameta XX) ou paterna na Meiose I (gameta XY).'
   },
   {
@@ -856,7 +856,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Qual a diferença nos gametas formados entre não-disjunção na Meiose I e na Meiose II?',
     correct: 'Na Meiose I todos os 4 gametas são anormais (dois n+1 e dois n−1); na Meiose II apenas 2 são anormais (1 n+1, 1 n−1, 2 normais)',
     distractors: ['Na Meiose I nenhum gameta é afetado', 'Não há qualquer diferença na proporção de gametas', 'Apenas a Meiose II gera gametas n+1'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: erro na Meiose I afeta 100% dos gametas (dissômicos + nulissômicos); rob(14;21) reduz para 45 cromossomos equilibrados; t(9;22) gera BCR-ABL1.',
     exp: 'Na Meiose I o erro afeta toda a célula antes da segunda divisão equacional.'
   },
   {
@@ -864,7 +864,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Por que quase todas as aneuploidias autossômicas completas (exceto 13, 18 e 21) são inviáveis ao nascimento?',
     correct: 'O desequilíbrio de dosagem gênica em autossomos grandes com muitos genes essenciais inviabiliza a embriogênese',
     distractors: ['Porque esses cromossomos não se condensam na metáfase', 'Porque o zigoto corrige todas elas após a 1ª clivagem', 'Porque esses cromossomos são eliminados do espermatozoide'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Os cromossomos 13, 18 e 21 estão entre os que carregam menos genes codificantes por par.'
   },
   {
@@ -872,7 +872,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'Em qual fase do ciclo celular os cromossomos são fotografados para montar um cariótipo?',
     correct: 'Metáfase (quando atingem condensação máxima)',
     distractors: ['Interfase (cromatina difusa)', 'Telófase tardia', 'Fase G0 quiescente'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.',
     exp: 'Usa-se colchicina para bloquear o fuso mitótico em metáfase antes do bandamento G.'
   },
   {
@@ -880,7 +880,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que diferencia cromossomos autossômicos de cromossomos sexuais?',
     correct: 'Autossomos (pares 1 a 22) são homólogos idênticos em ambos os sexos; os sexuais (X e Y) diferem entre XX e XY',
     distractors: ['Autossomos só existem em gametas', 'Cromossomos sexuais não carregam genes funcionais', 'Autossomos não possuem centrômero'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'O par 23 determina o sexo cromossômico, enquanto o cromossomo X também carrega centenas de genes somáticos.'
   },
   {
@@ -888,7 +888,7 @@ export const STATIC_QUIZ_BANK = [
     q: 'O que é aneuploidia?',
     correct: 'Alteração no número cromossômico com ganho ou perda de um ou poucos cromossomos (não múltiplo exato de n)',
     distractors: ['Multiplicação de todo o conjunto haploide (como triploidia 3n)', 'Mutação pontual silenciosa', 'Deleção de um único nucleotídeo no DNA'],
-    hint: 'Relacione o parâmetro experimental (Tm, tamanho em pb, Ct ou critério ACMG) ao resultado esperado.',
+    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
     exp: 'Diferencia-se de euploidias (poliploidias 3n, 4n), nas quais todo o genoma haploide é multiplicado.'
   },
   // ── CRISPR & BIOTECNOLOGIA (6 questões) ───────────────────────────────────
@@ -1044,7 +1044,7 @@ export const STATIC_QUIZ_BANK = [
     correct: 'Falta o complexo ativador cAMP-CAP devido à inibição da adenilato ciclase (repressão catabólica)',
     distractors: ['A lactose impede a RNA polimerase de reconhecer qualquer promotor', 'O repressor LacI liga-se irreversivelmente à glicose no operador', 'A proteína cAMP-CAP bloqueia os ribossomos 70S'],
     hint: 'Mesmo com LacI solto pela alolactose, a RNA polimerase precisa do recrutamento de cAMP-CAP.',
-    exp: 'Alta glicose mantém AMPc baixo (além de EIIA^Glc inibir LacY); sem cAMP-CAP no sítio CAP, a RNA Pol II/RNAP tem afinidade basal mínima pelo promotor lac.'
+    exp: 'Alta glicose mantém AMPc baixo (além de EIIA^Glc inibir LacY); sem cAMP-CAP no sítio CAP, a RNA polimerase bacteriana (RNAP) tem afinidade basal mínima pelo promotor lac.'
   },
   {
     cat: 'regulation', diff: 'medio',
@@ -1249,7 +1249,7 @@ export const STATIC_QUIZ_BANK = [
   },
   {
     cat: 'clinical', diff: 'medio',
-    q: '[Classificação ACMG/AMP 2015] Em um painel genético para câncer hereditário, uma variante nula (PVS1) apresenta frequência populacional de 4,5% no gnomAD (BA1) e foi testada funcionalmente em ensaio PS3. Segundo regras ACMG/Tavtigian:',
+    q: '[Classificação ACMG/AMP 2015] Em um painel genético para câncer hereditário, uma variante nula (PVS1) apresenta frequência populacional de 6,5% no gnomAD (BA1) e foi testada funcionalmente em ensaio PS3. Segundo regras ACMG/Tavtigian:',
     correct: 'O critério BA1 (>5% ou >1% sem doença compatível) atua como stand-alone benigno (ou conflito crítico que impede chamar Patogênica sem revisão), reduzindo risco de falso-positivo',
     distractors: ['A soma PVS1 + PS3 anula automaticamente BA1 e classifica como Patogênica', 'BP4 (in silico benigno) sozinho derruba PVS1 + PS3 para Benigna', 'Critérios da mesma família como PM1 + PP3 não podem coexistir'],
     hint: 'Frequência populacional incompatível com doença mendeliana rara (BA1) é o critério mais forte contra patogenicidade.',
@@ -1498,13 +1498,8 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
       opts,
       ans: opts.indexOf(ansLabel),
       exp: expText,
-      renderVisual: (host) => {
-        host.textContent = '';
-        const box = document.createElement('div');
-        box.className = 'crispr-diff-lines mono';
-        box.textContent = `Original: 3'-${orig}-5'\nMutada:   3'-${mut}-5'`;
-        host.appendChild(box);
-      }
+      visualSpec: { kind: 'dnaDiff', orig, mut },
+      renderVisual: buildVisualRendererFromSpec({ kind: 'dnaDiff', orig, mut })
     };
   }
 
@@ -1560,10 +1555,8 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
       opts,
       ans: opts.indexOf(ansName),
       exp: PEDIGREE_PATTERNS[patKey].desc,
-      renderVisual: (host) => {
-        host.textContent = '';
-        host.appendChild(renderPedigreeSvg(patKey, { showGenotypes: false, showCarriers: true }));
-      }
+      visualSpec: { kind: 'pedigree', patKey },
+      renderVisual: buildVisualRendererFromSpec({ kind: 'pedigree', patKey })
     };
   }
 
@@ -1581,12 +1574,37 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
     opts,
     ans: opts.indexOf(cond.name),
     exp: cond.desc,
-    renderVisual: (host) => {
+    visualSpec: { kind: 'karyotype', kKey: kPick },
+    renderVisual: buildVisualRendererFromSpec({ kind: 'karyotype', kKey: kPick })
+  };
+}
+
+export function buildVisualRendererFromSpec(spec) {
+  if (!spec || typeof spec !== 'object') return null;
+  if (spec.kind === 'dnaDiff' && spec.orig && spec.mut) {
+    return (host) => {
+      host.textContent = '';
+      const box = document.createElement('div');
+      box.className = 'crispr-diff-lines mono';
+      box.textContent = `Original: 3'-${spec.orig}-5'\nMutada:   3'-${spec.mut}-5'`;
+      host.appendChild(box);
+    };
+  }
+  if (spec.kind === 'pedigree' && spec.patKey && PEDIGREE_PATTERNS[spec.patKey]) {
+    return (host) => {
+      host.textContent = '';
+      host.appendChild(renderPedigreeSvg(spec.patKey, { showGenotypes: false, showCarriers: true }));
+    };
+  }
+  if (spec.kind === 'karyotype' && spec.kKey && KARYOTYPE_CONDITIONS[spec.kKey]) {
+    const cond = KARYOTYPE_CONDITIONS[spec.kKey];
+    return (host) => {
       host.textContent = '';
       const row = document.createElement('div');
       row.className = 'quiz-karyo-preview';
       renderKaryotypePreviewPairs(row, cond, DENVER_GROUPS, 1);
       host.appendChild(row);
-    }
-  };
+    };
+  }
+  return null;
 }

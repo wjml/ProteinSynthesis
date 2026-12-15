@@ -646,7 +646,8 @@ export function initAtlasStudio({
   const sendCodonToBench = (codon) => {
     const rnaToDna = { A: 'T', U: 'A', C: 'G', G: 'C' };
     const dnaTrip = codon.split('').map(x => rnaToDna[x]).join('');
-    const dna = codon === 'AUG' ? 'TACAAAGGG' : `TAC${dnaTrip}`;
+    const isStopCodon = codon === 'UAA' || codon === 'UAG' || codon === 'UGA';
+    const dna = codon === 'AUG' ? 'TACAAAGGG' : (isStopCodon ? `TACCTG${dnaTrip}` : `TAC${dnaTrip}`);
     loadSequenceInWorkbench({
       dna,
       wildDna: dna,

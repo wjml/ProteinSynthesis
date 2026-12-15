@@ -53,19 +53,40 @@ export function getReleaseFactorFor(codon = '', orgKey = 'euk') {
  */
 const FOUR_BOX_PREFIXES = new Set(['GU', 'GC', 'AC', 'CC', 'UC', 'CU', 'GG', 'CG']);
 
-export function analyzeWobblePair(codon = '', anticodon = '') {
+export function analyzeWobblePair(codon = '', anticodon = '', geneticCode = 'standard') {
   const c = String(codon).toUpperCase();
   const a = String(anticodon).toUpperCase();
+  const isMito = geneticCode === 'mito_vert';
   if (c.length < 3 || a.length < 3) {
     return { kind: 'none', badge: '—', note: 'Sem códon ativo.' };
   }
   const c3 = c[2];
   const a5 = a[2]; // Posição 5' do anticódon (base 34 do tRNA) pareia com a 3ª base (3') do códon
-  if (c === 'UAA' || c === 'UAG' || c === 'UGA') {
+  const isStop = isMito
+    ? (c === 'UAA' || c === 'UAG' || c === 'AGA' || c === 'AGG')
+    : (c === 'UAA' || c === 'UAG' || c === 'UGA');
+  if (isStop) {
+    const rfLbl = isMito ? 'mtRF1a' : 'RF1/RF2/eRF1';
     return {
       kind: 'stop',
-      badge: `STOP (${c} · RF1/RF2/eRF1)`,
-      note: `${c} é códon de terminação reconhecido por fatores de liberação proteicos (RF1/RF2 em procariotos; eRF1 em eucariotos), e não por anticódon de tRNA.`
+      badge: `STOP (${c} · ${rfLbl})`,
+      note: isMito
+        ? `${c} é códon de terminação no Código Mitocondrial (#2), reconhecido por mtRF1a (sem tRNA).`
+        : `${c} é códon de terminação reconhecido por fatores de liberação proteicos (RF1/RF2 em procariotos; eRF1 em eucariotos), e não por anticódon de tRNA.`
+    };
+  }
+  if (isMito && (c === 'UGA' || c === 'UGG')) {
+    return {
+      kind: 'wobble-2',
+      badge: `Wobble 2× Trp mtDNA (${c3}↔5'${a5})`,
+      note: `No Código Mitocondrial (#2), UGA e UGG codificam Triptofano (Trp) via oscilação U34·G3/A3.`
+    };
+  }
+  if (isMito && (c === 'AUA' || c === 'AUG')) {
+    return {
+      kind: 'wobble-2',
+      badge: `Wobble 2× Met mtDNA (${c3}↔5'${a5})`,
+      note: `No Código Mitocondrial (#2), AUA e AUG codificam Metionina (Met) via tRNA-Met modificado (f⁵C34).`
     };
   }
   if (c === 'AUG' || c === 'UGG') {
@@ -82,11 +103,13 @@ export function analyzeWobblePair(codon = '', anticodon = '') {
       note: `Cisteína possui 2 códons (UGU/UGC): atenção — UGA é STOP e UGG codifica Triptofano (Trp)!`
     };
   }
-  if (c === 'AUU' || c === 'AUC' || c === 'AUA') {
+  if (c === 'AUU' || c === 'AUC' || (!isMito && c === 'AUA')) {
     return {
-      kind: 'wobble-3',
-      badge: `Wobble 3× Ile (${c3}↔5'${a5})`,
-      note: `Isoleucina possui 3 códons (AUU/AUC/AUA): atenção — trocar AUA por AUG altera Ile para Met (iniciação)! Em eucariotos, tRNA-Ile (5'-IAU-3') decodifica os 3 via Inosina.`
+      kind: isMito ? 'wobble-2' : 'wobble-3',
+      badge: isMito ? `Wobble 2× Ile mtDNA (${c3}↔5'${a5})` : `Wobble 3× Ile (${c3}↔5'${a5})`,
+      note: isMito
+        ? `No Código Mitocondrial (#2), apenas AUU/AUC codificam Isoleucina (AUA é Metionina).`
+        : `Isoleucina possui 3 códons (AUU/AUC/AUA): atenção — trocar AUA por AUG altera Ile para Met (iniciação)! Em eucariotos, tRNA-Ile (5'-IAU-3') decodifica os 3 via Inosina.`
     };
   }
   const isStrictWc = (c3 === 'A' && a5 === 'U')
@@ -104,13 +127,15 @@ export function analyzeWobblePair(codon = '', anticodon = '') {
         : `Família degenerada de 4 códons: tolerância G34·U3 ou Inosina (I34) na posição 5' (base 34) do anticódon.`
     };
   }
+  const isPurineBox = c3 === 'A' || c3 === 'G';
+  const wobbleLabel = isPurineBox ? 'wobble U34·G3' : 'wobble G34·U3';
   return {
     kind: 'wobble-2',
     badge: isStrictWc
-      ? `Caixa 2× (WC ${c3}–5'${a5}; wobble G34·U3)`
+      ? `Caixa 2× (WC ${c3}–5'${a5}; ${wobbleLabel})`
       : `Wobble 2× (${c3}↔5'${a5})`,
     note: isStrictWc
-      ? `Degenerescência na 3ª posição (${c3}): pareamento exibido ${c3}–5'${a5} é Watson-Crick; in vivo, tRNAs dessa família frequentemente utilizam oscilação G34·U3 ou U34·G3.`
+      ? `Degenerescência na 3ª posição (${c3}): pareamento exibido ${c3}–5'${a5} é Watson-Crick; in vivo, tRNAs dessa família purínica/pirimidínica utilizam ${wobbleLabel}.`
       : `Degenerescência na 3ª posição (${c3}): substituições purina↔purina ou pirimidina↔pirimidina preservam o mesmo aminoácido.`
   };
 }

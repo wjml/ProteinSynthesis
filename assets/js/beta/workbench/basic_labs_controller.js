@@ -61,7 +61,9 @@ export function createBasicLabsController({
       renderCrisprMap($('crispr-map-svg'), codingDna, target);
       $('crispr-result-box').hidden = false;
       const cutTag = target.cutType === 'staggered' ? "corte escalonado 5'-overhang" : 'corte cego (DSB)';
-      const hdrCheck = mode === 'hdr' && donor.trim() ? `\n${checkHdrPamPreservation(editedCoding, target).note}` : '';
+      const hdrClean = donor.toUpperCase().replace(/[^ATCG]/g, '');
+      const hdrWarn = mode === 'hdr' && donor.trim() && !hdrClean.length ? '\n# Aviso: molde doador sem bases A/T/C/G válidas (sequência preservada).' : '';
+      const hdrCheck = mode === 'hdr' && hdrClean.length ? `\n${checkHdrPamPreservation(editedCoding, target).note}` : hdrWarn;
       $('crispr-diff-preview').textContent = `# ${target.nuclease === 'cas12a' ? 'LbCas12a' : 'SpCas9'} (${target.strand}) · PAM ${target.pam} · ${cutTag}\n- Original 5'→3' (${codingDna.length} nt): ${codingDna}\n+ Editado  5'→3' (${editedCoding.length} nt): ${editedCoding}${hdrCheck}`;
     };
     const runCrisprScan = () => {
@@ -394,9 +396,10 @@ export function createBasicLabsController({
       const p = mode === 'q2' ? Math.max(0, 1 - Math.sqrt(Math.max(0, obsaa / n))) : numInput('hw-p', 0.6);
       const obsAA = isBasic && mode === 'q2' ? Math.round(p * p * n) : obsAAInput;
       const obsAa = isBasic && mode === 'q2' ? Math.max(0, n - obsAA - obsaa) : obsAaInput;
-      // Em modo 'p': respeita estritamente p(A) informado pelo usuário; em 'counts': estima p̂ via MLE; em 'q2': usa p = 1 - sqrt(aa/N).
+      // Em modo 'p': respeita estritamente p(A) informado pelo usuário; em 'counts': estima p̂ via MLE; em 'q2': usa p = 1 - sqrt(aa/N) (gl=1).
       const useSampleMle = mode === 'counts';
-      const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa, { useSampleMle });
+      const estimatedFromSample = mode === 'counts' || mode === 'q2';
+      const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa, { useSampleMle, estimatedFromSample });
       if ($('hw-p') && (mode === 'q2' || mode === 'counts')) $('hw-p').value = Number(res.p).toFixed(3);
       const box = $('hw-results');
       if (!box) return;

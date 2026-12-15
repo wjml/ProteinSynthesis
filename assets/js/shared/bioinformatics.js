@@ -176,14 +176,17 @@ export function transcribeTemplate(dna) {
   return dna.split('').map(b => DNA_TO_RNA[b] || '').join('');
 }
 
-export function translateRna(rna, offset = 0, geneticCode = 'standard') {
+export function translateRna(rna, offset = 0, geneticCode = 'standard', { forceInitMet = false } = {}) {
   const table = getCodonTable(geneticCode);
   const codons = [];
   const protein = [];
   for (let i = offset; i + 2 < rna.length; i += 3) {
     const codon = rna.slice(i, i + 3);
-    const info = table[codon];
+    let info = table[codon];
     if (!info) continue;
+    if (forceInitMet && codons.length === 0 && geneticCode === 'mito_vert' && (codon === 'AUU' || codon === 'AUC' || codon === 'GUG' || codon === 'AUA')) {
+      info = table.AUG || info;
+    }
     codons.push({ codon, ...info, startNt: i + 1 });
     if (info.abbr === 'STOP') break;
     protein.push({ codon, ...info, position: protein.length + 1 });
@@ -203,11 +206,11 @@ export function findSixFrameOrfs(dna, geneticCode = 'standard') {
       let bestOrf = null;
       for (let i = offset; i + 2 < rna.length; i += 3) {
         if (starts.has(rna.slice(i, i + 3))) {
-          const { protein, codons } = translateRna(rna, i, geneticCode);
+          const { protein, codons } = translateRna(rna, i, geneticCode, { forceInitMet: true });
           const hasStop = codons.some(c => c.abbr === 'STOP');
           const lengthAa = protein.length;
+          const ntLen = lengthAa * 3 + (hasStop ? 3 : 0);
           if (!bestOrf || lengthAa > bestOrf.lengthAa) {
-            const ntLen = lengthAa * 3 + (hasStop ? 3 : 0);
             const fwdStart = isReverse ? Math.max(0, dna.length - (i + ntLen)) : i;
             const fwdEnd = isReverse ? dna.length - i : i + ntLen;
             bestOrf = {
@@ -221,6 +224,8 @@ export function findSixFrameOrfs(dna, geneticCode = 'standard') {
               preview: protein.map(p => p.aa).join('')
             };
           }
+          // O(N): nenhum códon de início interno antes deste STOP pode gerar um ORF maior
+          i += Math.max(0, ntLen - 3);
         }
       }
       frames.push({
@@ -353,7 +358,8 @@ export function computeSantaLuciaTm(rawSeq = '', { naMm = 50, mgMm = 1.5, dntpMm
   const R = 1.987;
   const concNm = Number(oligoNm ?? primerNm) || 250;
   const ct = Math.max(1e-9, concNm * 1e-9);
-  const naM = Math.max(0.005, (Number(naMm) || 50) / 1000);
+  const naRaw = Number(naMm);
+  const naM = Math.max(0.005, (Number.isFinite(naRaw) ? naRaw : 50) / 1000);
   const mgFreeMm = mgVal > 0 ? Math.max(0, mgVal - dntpVal) : 0;
   const mgM = mgFreeMm / 1000;
   const monovalentEq = mgM > 0 ? naM + 3.3 * Math.sqrt(mgM) : naM;

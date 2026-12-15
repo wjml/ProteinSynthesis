@@ -8,7 +8,7 @@ import { analyzeLocal, generateRandomCodingDna } from './bio.js';
 import { CODON_TABLE } from '../shared/bioinformatics.js';
 import { getPref, setPref, saveMastery, loadMastery, getJsonPrefArray } from './store.js';
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS } from './labs_extra.js';
-import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint } from './quiz_bank.js';
+import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint, buildVisualRendererFromSpec } from './quiz_bank.js';
 import { ATLAS_CHAPTER_META } from './atlas_extras.js';
 import { renderKaryotypePreviewPairs } from './visuals_labs.js';
 import { renderQrCodeSvg } from './qrcode_svg.js';
@@ -122,7 +122,7 @@ function buildDocenteQuestions(count, axis, avoidTexts = null) {
       } else if (kind === 'regulation' || kind === 'clinical') {
         const regBank = [
           {
-            text: '[DCN/BNCC · Operon lac] Em E. coli crescendo com glicose baixa + lactose presente em cepa merodiploide F\' Oᶜ lacZ⁻ / O⁺ lacZ⁺, explique a expressão esperada de lacZ⁺ sem lactose.',
+            text: '[DCN/BNCC · Operon lac] Em E. coli crescendo com glicose baixa e sem lactose em cepa merodiploide F\' Oᶜ lacZ⁻ / O⁺ lacZ⁺, explique a expressão esperada de lacZ⁺.',
             keyText: 'Operador Oᶜ atua apenas em cis sobre lacZ⁻; em trans, LacI⁺ reprime O⁺ lacZ⁺ na ausência de lactose → β-galactosidase (~0%, reprimida).'
           },
           {
@@ -487,7 +487,9 @@ export function initEvaluationStudio({
         opts,
         ans: opts.indexOf(saved.correct),
         hint: saved.hint || '',
-        exp: saved.exp || ''
+        exp: saved.exp || '',
+        visualSpec: saved.visualSpec || null,
+        renderVisual: buildVisualRendererFromSpec(saved.visualSpec)
       };
     } else {
       if (reviewMistakesMode && !mistakesQueue.length) {
@@ -589,7 +591,8 @@ export function initEvaluationStudio({
               correct: item.opts[item.ans],
               distractors: item.opts.filter((_o, idx2) => idx2 !== item.ans),
               hint: item.hint || '',
-              exp: item.exp || ''
+              exp: item.exp || '',
+              visualSpec: item.visualSpec || null
             });
             if (mistakesQueue.length > 30) mistakesQueue.shift();
             setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakesQueue));
@@ -753,7 +756,7 @@ export function initEvaluationStudio({
     const coreTab = $('eval-tab-core');
     if (!evalView?.classList.contains('active') || !coreTab || coreTab.hidden) return;
     const k = String(e.key || '').toLowerCase();
-    const map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+    const map = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, a: 0, b: 1, c: 2, d: 3, e: 4 };
     if (k in map) {
       const btn = $('eval-options')?.querySelectorAll('.eval-opt-btn')[map[k]];
       if (btn && $('eval-options')?.dataset.answered !== '1') {

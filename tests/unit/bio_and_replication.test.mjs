@@ -856,7 +856,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v104/);
+  assert.match(swSrc, /protein-synthesis-beta-v105/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1561,4 +1561,64 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(bioSrc, /workerDisabled/);
   assert.doesNotMatch(guidesDataSrc, /CYP2C19|TPMT/);
   assert.doesNotMatch(guidesDataSrc, /T → A/);
+  // Rodada 3 Auditoria: rigor cientifico (circular digest, SpCas9-, ACMG LP+LB, HW q2 df=1, HGVS, lac oc/mero, VCF 0/0+DP0+GQnull, mito_vert, Wobble U34.G3, SantaLucia naMm=0, protein 100%, quiz hints & visualSpec)
+  const resEng = await import('../../assets/js/beta/research_engines.js');
+  const sharedBio = await import('../../assets/js/shared/bioinformatics.js');
+  const betaBio = await import('../../assets/js/beta/bio.js');
+  const dogmaEng = await import('../../assets/js/beta/dogma_engine.js');
+  const labsMod = await import('../../assets/js/beta/labs.js');
+  const protEng = await import('../../assets/js/beta/protein_structure_engine.js');
+  const advEng = await import('../../assets/js/beta/advanced_genomics_engines.js');
+  const quizMod = await import('../../assets/js/beta/quiz_bank.js');
+
+  // Digestão circular atravessando origem 0 (EcoRI GAATTC dividida: TTC...GAA)
+  const circDig = resEng.simulateVirtualDigest('TTCAAAAAAAAAAGAA', 'EcoRI', 'circular');
+  assert.equal(circDig.cuts.length, 1);
+  assert.deepEqual(circDig.fragments, [16]);
+  // ACMG LP + LB conflitante → VUS
+  assert.equal(resEng.classifyAcmg2015(['PM1', 'PM2', 'PM3', 'BP4', 'BP7']).tier, 'VUS');
+  // Hardy-Weinberg q² estimado da amostra → df = 1
+  const hwQ2 = labsMod.computeHardyWeinberg(0.6, 200, 70, 95, 35, { useSampleMle: false, estimatedFromSample: true });
+  assert.equal(hwQ2.df, 1);
+  assert.equal(hwQ2.chi2Critical, 3.841);
+  // HGVS: perda de Met1 → p.Met1?, multi-códon del → intervalo
+  const wtMet = sharedBio.analyzeSequence('TACGTGGACCTG');
+  const mutMet = sharedBio.analyzeSequence('CACGTGGACCTG');
+  assert.match(betaBio.formatHgvsVariant(wtMet, mutMet), /p\.Met1\?/);
+  const wtDel2 = sharedBio.analyzeSequence('TACGTGGACCTGCAC');
+  const mutDel2 = sharedBio.analyzeSequence('TACCAC');
+  assert.match(betaBio.formatHgvsVariant(wtDel2, mutDel2), /p\.His2_Asp4del/);
+  // Operon lac: oc constitutivo sem inducerExclusion + mero_oc_cis mRNA consistente
+  const lacOcGlu = advEng.simulateLacOperon({ glucose: true, lactose: true, genotype: 'oc' });
+  assert.equal(lacOcGlu.inducerExclusion, false);
+  assert.equal(lacOcGlu.levelPct, 15);
+  const lacMeroOff = advEng.simulateLacOperon({ glucose: false, lactose: false, genotype: 'mero_oc_cis' });
+  assert.match(lacMeroOff.mrnaPolycistronic, /lacZ⁻Y⁺A⁺/);
+  // VCF: 0/0 não é mosaico, DP=0 preservado, GQ ausente é null
+  const vcfEdge = advEng.parseAndEvaluateVcf([
+    'chr1\t100\tr1\tA\tG\t99\tPASS\tGENE=HBB\tGT:DP:AD:GQ\t0/0:100:100,0:99',
+    'chr1\t200\tr2\tC\tT\t.\tPASS\tGENE=HBB\tGT:DP:AD:GQ\t0/1:0:0,0:.'
+  ].join('\n'), { minDp: 20, minGq: 20, minVaf: 0 });
+  assert.match(vcfEdge.variants[0].callClass, /Homozigoto Referência/);
+  assert.equal(vcfEdge.variants[1].dp, 0);
+  assert.equal(vcfEdge.variants[1].gq, null);
+  assert.equal(vcfEdge.variants[1].passQc, false);
+  // Mito #2 iniciador alternativo AUU → Met + Wobble purínico U34·G3 e mito UGA→Trp
+  const mitoOrfs = sharedBio.findSixFrameOrfs('TAAGACATT', 'mito_vert');
+  const f1Mito = mitoOrfs.find(f => f.frame === '+1');
+  assert.equal(f1Mito.protein[0].abbr, 'MET');
+  assert.match(dogmaEng.analyzeWobblePair('CAA', 'GUU').badge, /U34·G3/);
+  assert.match(dogmaEng.analyzeWobblePair('UGA', 'ACU', 'mito_vert').badge, /Trp mtDNA/);
+  // SantaLucia naMm=0 não vira 50 mM
+  const tm0Na = sharedBio.computeSantaLuciaTm('ATGGTGCACCTGACTCCT', { naMm: 0, mgMm: 0 });
+  const tm50Na = sharedBio.computeSantaLuciaTm('ATGGTGCACCTGACTCCT', { naMm: 50, mgMm: 0 });
+  assert.ok(tm0Na.tm < tm50Na.tm);
+  // Proteína: soma 100%, entrada vazia foldedPct=0, pH 1.0 sem pontes salinas
+  const sec = protEng.predictSecondaryStructure('MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQR');
+  assert.equal(sec.pctAlpha + sec.pctBeta + sec.pctTurnCoil, 100);
+  assert.equal(protEng.analyzeTertiaryForces('').foldedPct, 0);
+  assert.equal(protEng.analyzeTertiaryForces('DEAAKK', { pH: 1.0 }).saltBridges.length, 0);
+  // Zero dica genérica copiada no STATIC_QUIZ_BANK + buildVisualRendererFromSpec
+  assert.equal(quizMod.STATIC_QUIZ_BANK.some(q => q.hint.includes('Relacione o parâmetro experimental')), false);
+  assert.equal(typeof quizMod.buildVisualRendererFromSpec({ kind: 'pedigree', patKey: 'AR' }), 'function');
 });

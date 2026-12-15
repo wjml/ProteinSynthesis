@@ -129,10 +129,17 @@ export function simulateVirtualDigest(codingDna = '', enzymeName = 'DdeI (HbS RF
   const activeEnzymes = enz2 ? [enz1, enz2] : [enz1];
   const cutSet = new Set();
   for (const enz of activeEnzymes) {
+    const maxSiteLen = Math.max(4, String(enz.site || '').length || 8);
+    const scanSeq = topology === 'circular' && seq.length > 1
+      ? seq + seq.slice(0, Math.min(seq.length - 1, maxSiteLen - 1))
+      : seq;
     const re = new RegExp(enz.regex.source, 'g');
     let m;
-    while ((m = re.exec(seq)) !== null) {
-      cutSet.add(m.index + enz.cutOffset);
+    while ((m = re.exec(scanSeq)) !== null) {
+      if (m.index < seq.length) {
+        const rawCut = m.index + enz.cutOffset;
+        cutSet.add(topology === 'circular' ? ((rawCut % seq.length) + seq.length) % seq.length : rawCut);
+      }
       re.lastIndex = m.index + 1;
     }
   }
@@ -369,7 +376,7 @@ export function scanCrisprOffTargets(dnaOrLoci = '', gRna = '', maxMismatches = 
             hits.push({
               locus: locus.label,
               strand,
-              pos1: strand === '+' ? i + 1 : seq.length - (i + 22),
+              pos1: strand === '+' ? i + 1 : seq.length - (i + 19),
               seq: cand,
               pam,
               mismatches: mm,
@@ -677,7 +684,7 @@ export function classifyAcmg2015(selectedCodes = []) {
   // Conflito forte real somente quando evidências patogênicas fortes/muito fortes (PVS/PS) colidem com benignas fortes (BA/BS)
   const hasStrongConflict =
     ((pvs >= 1 || ps >= 1) && (ba >= 1 || bs >= 1)) ||
-    ((isPathogenic || isLikelyPathogenic) && (bs >= 1 || ba >= 1)) ||
+    ((isPathogenic || isLikelyPathogenic) && (bs >= 1 || ba >= 1 || isBenign || isLikelyBenign)) ||
     (ba >= 1 && (pvs >= 1 || ps >= 1 || pm >= 2));
 
   let tier = 'VUS';
@@ -826,6 +833,7 @@ export function inferCustomPedigreePatterns(members = []) {
   let hasAffectedDaughterWithUnaffectedFather = false;
   let hasFatherOnlyAffectedKid = false;
   const hasMaleCarrier = members.some(m => m.sex === 'M' && m.status === 'carrier');
+  const hasAnyCarrier = members.some(m => m.status === 'carrier');
 
   for (const m of members) {
     if (!m.parents || m.parents.length < 2) continue;
@@ -860,22 +868,24 @@ export function inferCustomPedigreePatterns(members = []) {
     }
   }
 
-  // AD: normalmente não pula geração (salvo penetrância incompleta)
-  if (!hasUnaffectedParentsOfAffected) compat.push('Autossômica Dominante (AD)');
+  // AD: normalmente não pula geração nem possui portador assintomático (salvo penetrância incompleta)
+  if (!hasUnaffectedParentsOfAffected && !hasAnyCarrier) compat.push('Autossômica Dominante (AD)');
   // AR: excluída se dois pais afetados (aa × aa) tiverem filho não afetado
   if (!hasTwoAffectedParentsWithUnaffectedKid) {
     compat.push(hasUnaffectedParentsOfAffected ? 'Autossômica Recessiva (AR · fortemente sugerida)' : 'Autossômica Recessiva (AR · possível c/ casamentos de portadores)');
   }
-  // XR: exclui homem portador assintomático (hemizigoto), pai→filho homem (sem mãe portadora/afetada), mãe XaXa com filho normal, filha afetada c/ pai normal, e pais XaY × XaXa c/ filho normal
-  if (!hasMaleCarrier && !hasMaleToMale && !hasMotherAffectedWithUnaffectedSon && !hasAffectedDaughterWithUnaffectedFather && !hasTwoAffectedParentsWithUnaffectedKid) {
-    compat.push('Ligada ao X Recessiva (XR)');
+  // XR: exclui homem portador assintomático (hemizigoto), mãe XaXa com filho normal, filha afetada c/ pai normal, e pais XaY × XaXa c/ filho normal
+  if (!hasMaleCarrier && !hasMotherAffectedWithUnaffectedSon && !hasAffectedDaughterWithUnaffectedFather && !hasTwoAffectedParentsWithUnaffectedKid) {
+    compat.push(hasMaleToMale
+      ? 'Ligada ao X Recessiva (XR · possível apenas se mãe for portadora assintomática)'
+      : 'Ligada ao X Recessiva (XR)');
   }
-  // XD: exclui homem portador assintomático, pai → filho homem (c/ mãe normal) e exige todas as filhas de pai afetado afetadas
-  if (!hasMaleCarrier && !hasMaleToMale && !hasUnaffectedParentsOfAffected && (!hasFatherAffectedWithKids || hasFatherAffectedToAllDaughters)) {
+  // XD: exclui qualquer portador assintomático, pai → filho homem (c/ mãe normal) e exige todas as filhas de pai afetado afetadas
+  if (!hasAnyCarrier && !hasMaleToMale && !hasUnaffectedParentsOfAffected && (!hasFatherAffectedWithKids || hasFatherAffectedToAllDaughters)) {
     compat.push('Ligada ao X Dominante (XD)');
   }
-  // MT: pai afetado (sem mãe afetada) nunca transmite; mãe afetada transmite para 100% da prole
-  if (!hasFatherOnlyAffectedKid && !hasMotherAffectedWithUnaffectedKid && !hasUnaffectedParentsOfAffected) {
+  // MT: pai afetado (sem mãe afetada) nunca transmite; mãe afetada transmite para 100% da prole; sem portador mendeliano clássico
+  if (!hasAnyCarrier && !hasFatherOnlyAffectedKid && !hasMotherAffectedWithUnaffectedKid && !hasUnaffectedParentsOfAffected) {
     compat.push('Mitocondrial (MT)');
   }
   if (!compat.length) {
