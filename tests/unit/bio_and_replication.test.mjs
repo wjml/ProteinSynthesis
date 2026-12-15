@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v90/);
+  assert.match(swSrc, /protein-synthesis-beta-v91/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1411,4 +1411,9 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(coFn, /splitX/);
   assert.match(coFn, /data-gamete-bar/);
   assert.doesNotMatch(coFn, /#[0-9a-fA-F]{3,6}\b/);
+  // Enzimas de Restrição conciso, aviso RSCU dedicado (<50 códons) e cursor ponto vermelho no modo laser
+  assert.doesNotMatch(betaHtmlSrc, /Biotecnologia · Enzimas de Restrição/);
+  assert.match(betaHtmlSrc, /Enzimas de Restrição/);
+  assert.match(tokensCss, /--cursor-laser:/);
+  assert.match(molCtrlSrc, /is-rscu-notice/);
 });

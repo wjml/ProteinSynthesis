@@ -149,8 +149,14 @@ body.projector-mode .wb-projector-nav {
   font-weight: 700;
 }
 
-body.projector-mode.projector-laser {
-  cursor: crosshair;
+body.projector-mode.projector-laser,
+body.projector-mode.projector-laser * {
+  cursor: var(--cursor-laser);
+}
+
+body.projector-mode.projector-laser #projector-remote,
+body.projector-mode.projector-laser #projector-remote * {
+  cursor: pointer;
 }
 
 @keyframes projectorLaserPulse {
@@ -169,8 +175,8 @@ body.projector-mode.projector-laser {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 3px solid var(--danger);
-  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  border: 3px solid var(--laser-red);
+  background: color-mix(in srgb, var(--laser-red) 24%, transparent);
   pointer-events: none;
   z-index: var(--z-dialog);
   animation: projectorLaserPulse 0.68s ease-out forwards;

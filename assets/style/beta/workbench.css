@@ -93,8 +93,41 @@
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
+.orf-item {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+
+.orf-frame-col {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.orf-len-col {
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-2xs);
+}
+
+#ins-rscu-box.is-rscu-notice {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--border);
+  font-family: var(--font-sans);
+  line-height: 1.4;
+}
+
 .orf-help {
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+  line-height: 1.4;
   margin-bottom: 8px;
 }
 

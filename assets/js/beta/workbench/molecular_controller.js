@@ -473,12 +473,19 @@ async function refreshWorkbench() {
   }
   const rscuBox = $('ins-rscu-box');
   if (rscuBox) {
-    const rscu = computeCodonUsageRscu(cur);
-    if (rscu.length) {
-      const shortWarn = cur.protein.length < 50 ? ` · (amostra curta: ${cur.protein.length} códons — RSCU robusto requer ≥50 códons)` : '';
-      rscuBox.textContent = rscu.slice(0, 8).map(r => `${r.codon}(${r.abbr}): ${r.rscu}`).join(' · ') + shortWarn;
-    } else {
+    const codonCount = cur.protein.length;
+    if (codonCount === 0) {
+      rscuBox.classList.remove('is-rscu-notice');
       rscuBox.textContent = '—';
+    } else if (codonCount < 50) {
+      rscuBox.classList.add('is-rscu-notice');
+      rscuBox.textContent = `Amostra curta (${codonCount} códons) — RSCU robusto requer ≥50 códons.`;
+    } else {
+      const rscu = computeCodonUsageRscu(cur);
+      rscuBox.classList.remove('is-rscu-notice');
+      rscuBox.textContent = rscu.length
+        ? rscu.slice(0, 8).map(r => `${r.codon}(${r.abbr}): ${r.rscu}`).join(' · ')
+        : '—';
     }
   }
   renderCompositionChart($('ins-comp-chart'), activeProtein);
@@ -522,14 +529,17 @@ async function refreshWorkbench() {
     row.type = 'button';
     row.className = `orf-item${state.selectedOrfFrame === orf.frame ? ' active' : ''}`;
     const left = document.createElement('span');
-    left.textContent = `${orf.frame} · ${orf.strand}`;
+    left.className = 'orf-frame-col mono';
+    left.textContent = `${orf.frame} · ${orf.isReverse ? "5'→3'" : "3'→5'"}`;
     const right = document.createElement('span');
-    right.className = 'mono';
+    right.className = 'orf-len-col mono';
     if (orf.hasOrf) {
       const ntCount = orf.fwdEnd - orf.fwdStart;
-      right.textContent = `${orf.lengthAa} aa / ${ntCount} nt (${orf.fwdStart + 1}–${orf.fwdEnd})`;
+      right.textContent = `${orf.lengthAa} aa · ${ntCount} nt`;
+      row.title = `Quadro ${orf.frame} (${orf.strand}) · nt ${orf.fwdStart + 1}–${orf.fwdEnd} · ${orf.lengthAa} aa / ${ntCount} nt`;
     } else {
       right.textContent = 'Sem AUG';
+      row.title = `Quadro ${orf.frame} (${orf.strand}) · Sem códon de início (AUG)`;
     }
     row.append(left, right);
     row.addEventListener('click', () => {
