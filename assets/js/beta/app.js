@@ -599,6 +599,29 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
   return { bindJumpAtlasLinks, ensureAtlasMounted, selectAtlasChapter, ensureEvalMounted };
 }
 
+function bindDialogFocusRestore() {
+  let lastTrigger = null;
+  const remember = (e) => {
+    const dlg = e.target?.closest?.('dialog[open]');
+    if (dlg) return;
+    const focusable = e.target?.closest?.('button, a, input, select, textarea, [tabindex]') || document.activeElement;
+    if (focusable && focusable !== document.body && !focusable.closest?.('dialog')) {
+      lastTrigger = focusable;
+    }
+  };
+  document.addEventListener('pointerdown', remember, true);
+  document.addEventListener('keydown', remember, true);
+  document.addEventListener('close', (e) => {
+    if (e.target?.tagName !== 'DIALOG') return;
+    const target = lastTrigger;
+    if (target && target.isConnected && target.getClientRects?.().length) {
+      requestAnimationFrame(() => {
+        try { target.focus({ preventScroll: true }); } catch { /* noop */ }
+      });
+    }
+  }, true);
+}
+
 async function init() {
   initLocalIcons();
   const state = {
@@ -837,6 +860,7 @@ async function init() {
 
   document.querySelectorAll('i.fas, i.far, i.fab').forEach((ic) => ic.setAttribute('aria-hidden', 'true'));
   initGlossaryTooltips();
+  bindDialogFocusRestore();
 
   const { dlMode, dlLab } = await router.applyDeepLinks({ selectAtlasChapter: views.selectAtlasChapter, ensureLabMounted });
   const savedInitialMode = getPref('proteinSynthesis.betaMode', 'workbench');

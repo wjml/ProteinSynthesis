@@ -251,6 +251,8 @@ async function refreshWorkbench() {
   }
   const codeTag = geneticCode === 'mito_vert' ? ' · mtDNA (NCBI #2)' : '';
   $('wb-seq-stats').textContent = `${cur.lengthNt} nt · ${cur.biochemistry.lengthAa} aa · GC ${cur.gcPercent}%${codeTag}`;
+  const orfCodeBadge = $('wb-orfs-code-badge');
+  if (orfCodeBadge) orfCodeBadge.hidden = geneticCode !== 'mito_vert';
 
   const cmpDna = compareWt ? state.wildDna : '';
   const isAdv = document.body.getAttribute('data-layer') === 'advanced';
@@ -1351,6 +1353,20 @@ function exportMarkdownReport() {
       }
     }
   };
+
+  $('wb-copy-protein-btn')?.addEventListener('click', async () => {
+    const cur = state.currentAnalysis;
+    if (!cur?.protein?.length) {
+      showBetaToast('Insira uma sequência traduzível antes de copiar a proteína.', 'fa-info-circle');
+      return;
+    }
+    const seq1 = cur.protein.map(p => p.code || p.abbr).join('');
+    const seq3 = cur.protein.map(p => p.abbr).join('-');
+    const mutTxt = $('wb-mutation-badge')?.textContent?.trim() || '';
+    const out = `Proteína (${cur.protein.length} aa): ${seq1}\n3-letras: ${seq3}${mutTxt ? `\nStatus: ${mutTxt}` : ''}`;
+    const ok = await copyTextSafe(out);
+    if (ok) flashButtonFeedback($('wb-copy-protein-btn'), '✓ Copiado');
+  });
 
   $('wb-missions-list')?.addEventListener('click', (e) => {
     const go = e.target.closest?.('[data-mission-go]');

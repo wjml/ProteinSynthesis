@@ -284,6 +284,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   const gameFbEl = document.getElementById('ribo-game-fb');
   const polysomeToggle = document.getElementById('ribo-polysome-toggle');
   const hudStepEl = document.getElementById('ribo-hud-step');
+  const hudCodeEl = document.getElementById('ribo-hud-code');
   const hudWobbleEl = document.getElementById('ribo-hud-wobble');
   const hudFactorEl = document.getElementById('ribo-hud-factor');
   const svgEl = document.getElementById('ribo-scene-svg');
@@ -577,6 +578,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   const renderRibosomeSvg = (stepIdx, subPhase = 1, { idle = false } = {}) => {
     const layers = ensureRiboLayers();
     if (!layers) return;
+    if (hudCodeEl) hudCodeEl.hidden = document.getElementById('wb-genetic-code')?.value !== 'mito_vert';
     const m = getModel();
     const isBasic = document.body?.getAttribute('data-layer') === 'basic';
     const total = ribo.steps.length;

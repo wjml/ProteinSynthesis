@@ -678,6 +678,11 @@
   overflow: visible;
 }
 
+.wb-inspector .beta-card,
+.atlas-sidebar .beta-card {
+  padding: 12px 14px;
+}
+
 .wb-mobile-quickbar {
   display: none;
 }

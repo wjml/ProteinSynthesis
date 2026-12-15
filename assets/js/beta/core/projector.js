@@ -67,6 +67,8 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     if (btn) {
       btn.setAttribute('aria-pressed', String(flag));
       btn.classList.toggle('active', flag);
+      btn.classList.toggle('is-laser-on', flag);
+      btn.textContent = flag ? '● Laser ativo (L)' : 'Laser (L)';
     }
   };
 

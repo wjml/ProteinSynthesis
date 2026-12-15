@@ -853,7 +853,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v93/);
+  assert.match(swSrc, /protein-synthesis-beta-v94/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1433,4 +1433,14 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(betaHtmlSrc, /id="wb-dna-hint"/);
   const routerSrc = fs.readFileSync('assets/js/beta/core/router.js', 'utf8');
   assert.match(routerSrc, /MOL_HEAVY_TRACK_IDS/);
+  // Rodada 3: temas órfãos removidos, badges mtDNA NCBI #2, cópia rápida e indicador laser
+  assert.equal(fs.existsSync('assets/style/themes/alt1-biotech-clean.css'), false);
+  assert.equal(fs.existsSync('assets/style/themes/alt2-biolab-glass-bento.css'), false);
+  assert.equal(fs.existsSync('assets/style/themes/alt3-editorial-academico.css'), false);
+  assert.match(betaHtmlSrc, /id="wb-orfs-code-badge"/);
+  assert.match(betaHtmlSrc, /id="ribo-hud-code"/);
+  assert.match(betaHtmlSrc, /id="wb-copy-protein-btn"/);
+  assert.match(betaHtmlSrc, /id="pcr-copy-btn"/);
+  const betaEntryCss = fs.readFileSync('assets/style/beta.css', 'utf8');
+  assert.match(betaEntryCss, /is-laser-on/);
 });

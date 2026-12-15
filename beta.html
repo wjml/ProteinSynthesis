@@ -728,7 +728,10 @@
           </div>
 
           <div class="beta-card" id="wb-orfs-card" data-visible-layers="advanced">
-            <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-orfs" aria-expanded="true">Quadros de Leitura (6 ORFs)</button>
+            <div class="rail-head">
+              <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-orfs" aria-expanded="true">Quadros de Leitura (6 ORFs)</button>
+              <span id="wb-orfs-code-badge" class="badge mono" hidden>NCBI #2</span>
+            </div>
             <p class="muted-text orf-help">
               ORF (<em>Open Reading Frame</em>): trecho contínuo entre códon de início e parada. Clique para inspecionar:
             </p>
@@ -992,7 +995,10 @@
             <div class="beta-card">
               <div class="wb-section-head">
                 <div class="strand-panel-title has-glossary" data-glossary="polypeptide" tabindex="0">CADEIA POLIPEPTÍDICA SINTETIZADA</div>
-                <span class="mutation-badge" id="wb-mutation-badge" aria-live="polite">Aguardando sequência</span>
+                <div class="wb-compare-group">
+                  <span class="mutation-badge" id="wb-mutation-badge" aria-live="polite">Aguardando sequência</span>
+                  <button type="button" class="beta-btn-mini" id="wb-copy-protein-btn" title="Copiar proteína e resumo HGVS"><i class="fas fa-copy" aria-hidden="true"></i> Copiar</button>
+                </div>
               </div>
               <div class="duplex-box protein-box">
                 <div class="strand-ends strand-ends-left mono">
@@ -1705,6 +1711,7 @@
                   <div class="wb-compare-group">
                     <button type="button" class="beta-btn-primary" id="pcr-run-btn">Atualizar PCR &amp; Gel</button>
                     <button type="button" class="beta-btn-secondary" id="gel-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                    <button type="button" class="beta-btn-secondary" id="pcr-copy-btn" title="Copiar primers e resumo PCR-RFLP"><i class="fas fa-copy" aria-hidden="true"></i> Copiar</button>
                   </div>
                   <button type="button" class="beta-btn-secondary" id="pcr-load-hbb294-btn" title="Carregar amplicon diagnóstico clínico de 294 pb do gene HBB (DdeI: HbA 175+119 pb vs HbS 294 pb)">HBB Diagnóstico (294 pb)</button>
                 </div>
@@ -2732,6 +2739,7 @@
       <aside class="studio-side-panel">
         <div class="repl-hud mono" id="ribo-hud">
           <span class="orf-frame-badge" id="ribo-hud-step">Códon: 0 / 0</span>
+          <span class="orf-frame-badge" id="ribo-hud-code" hidden>mtDNA (NCBI #2: UGA→Trp · AUA→Met)</span>
           <span class="orf-frame-badge" id="ribo-hud-wobble" data-visible-layers="intermediate advanced">Wobble: —</span>
           <span class="orf-frame-badge" id="ribo-hud-factor" data-visible-layers="intermediate advanced">Fator: Met-tRNAi</span>
           <label class="wt-compare-toggle u-fs-74">

@@ -149,6 +149,13 @@ body.projector-mode .wb-projector-nav {
   font-weight: 700;
 }
 
+.projector-remote .beta-btn-mini.is-laser-on {
+  background: color-mix(in srgb, var(--laser-red) 16%, var(--surface));
+  color: var(--laser-red);
+  border-color: var(--laser-red);
+  font-weight: 700;
+}
+
 body.projector-mode.projector-laser,
 body.projector-mode.projector-laser * {
   cursor: var(--cursor-laser);

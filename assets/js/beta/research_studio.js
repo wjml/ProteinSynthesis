@@ -881,6 +881,15 @@ export function initResearchStudio({
     });
     $('pcr-run-btn')?.addEventListener('click', () => { renderPcrAndGel(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'research_diag' } })); });
     $('gel-png-btn')?.addEventListener('click', () => exportSvgAsPng($('gel-svg-host')?.querySelector('svg'), 'gel-agarose-rflp.png'));
+    $('pcr-copy-btn')?.addEventListener('click', async () => {
+      const txt = [$('pcr-primers-out')?.textContent?.trim(), $('gel-summary-out')?.textContent?.trim()].filter(Boolean).join('\n\n');
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        const b = $('pcr-copy-btn');
+        if (b) { const prev = b.textContent; b.textContent = '✓ Copiado'; setTimeout(() => { b.textContent = prev; }, 1400); }
+      } catch { /* noop */ }
+    });
     renderPcrAndGel();
 
     // 2. Sanger 4-canais (Phred Q-score separado · Scroll horizontal · Zoom px/pb) + RT-qPCR

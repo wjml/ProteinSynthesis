@@ -248,8 +248,21 @@ body[data-layer] .wb-modules-card .lab-more-list {
   .beta-classic-link,
   #atlas-chapter-tabs .beta-btn-mini,
   .wb-modules-card .lab-switcher .ref-item,
-  .eval-hub-tabs .beta-btn-mini {
+  .eval-hub-tabs .beta-btn-mini,
+  .ref-item,
+  .orf-item,
+  #wb-open-fasta,
+  .base-insert-btn,
+  .rail-fold-trigger {
     min-height: 40px;
+  }
+
+  .base-insert-btn {
+    min-width: 40px;
+  }
+
+  .rail-fold-trigger {
+    padding: 8px 0;
   }
 
 .beta-dialog-xl .dlg-body.is-split-stage {
