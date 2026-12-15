@@ -856,7 +856,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v106/);
+  assert.match(swSrc, /protein-synthesis-beta-v107/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1643,4 +1643,55 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(serverSrc, /acceptsEncoding/);
   const svgExpSrc = fs.readFileSync('assets/js/beta/core/svg_export.js', 'utf8');
   assert.match(svgExpSrc, /export function elSvg/);
+});
+
+test('Rodada 5: Modularização estrutural (< 1.250 linhas em todo assets/js/beta) e cobertura 100% no sw.js', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  const collectJs = (dir, out = []) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) collectJs(full, out);
+      else if (entry.name.endsWith('.js')) out.push(full);
+    }
+    return out;
+  };
+
+  const betaJsFiles = collectJs('assets/js/beta');
+  assert.ok(betaJsFiles.length >= 45, `Esperava >= 45 arquivos em assets/js/beta, encontrou ${betaJsFiles.length}`);
+
+  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  assert.match(swSrc, /protein-synthesis-beta-v107/);
+
+  const offenders = [];
+  const missingFromSw = [];
+  for (const full of betaJsFiles) {
+    const relPosix = './' + full.replace(/\\/g, '/');
+    const lineCount = fs.readFileSync(full, 'utf8').split(/\r?\n/).length;
+    if (lineCount >= 1250) offenders.push(`${relPosix} (${lineCount} linhas)`);
+    if (!swSrc.includes(`'${relPosix}'`)) missingFromSw.push(relPosix);
+  }
+  assert.deepEqual(offenders, [], `Arquivos JS acima de 1.250 linhas: ${offenders.join(', ')}`);
+  assert.deepEqual(missingFromSw, [], `Arquivos JS fora do cache offline sw.js: ${missingFromSw.join(', ')}`);
+
+  // Re-exports públicos preservados após modularização
+  const qb = await import('../../assets/js/beta/quiz_bank.js');
+  const re = await import('../../assets/js/beta/research_engines.js');
+  const rs = await import('../../assets/js/beta/research_studio.js');
+  const va = await import('../../assets/js/beta/visuals_atlas.js');
+  const rb = await import('../../assets/js/beta/ribosome_studio.js');
+  const rr = await import('../../assets/js/beta/replication_renderer.js');
+
+  assert.ok(Array.isArray(qb.STATIC_QUIZ_BANK) && qb.STATIC_QUIZ_BANK.length >= 127);
+  assert.equal(typeof re.designPrimerPair, 'function');
+  assert.equal(typeof re.computePairwiseAlignment, 'function');
+  assert.equal(typeof re.classifyAcmg2015, 'function');
+  assert.equal(typeof rs.computeSangerPhred, 'function');
+  assert.equal(typeof rs.renderSangerSvg, 'function');
+  assert.equal(typeof va.renderCodonWheel, 'function');
+  assert.equal(typeof va.renderCentralDogmaVisual, 'function');
+  assert.equal(typeof rb.openAaDialog, 'function');
+  assert.equal(typeof rb.anticodonFor, 'function');
+  assert.ok(rr.REPL_ORG_MODELS && rr.REPL_ORG_MODELS.euk && rr.REPL_ORG_MODELS.prok);
 });

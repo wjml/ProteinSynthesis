@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v106';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v106';
+const CACHE_BETA = 'protein-synthesis-beta-v107';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v107';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -39,7 +39,10 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/svg_scene_pool.js',
   './assets/js/beta/aa_svg_structures.js',
   './assets/js/beta/dogma_engine.js',
+  './assets/js/beta/ribosome_aa_meta.js',
+  './assets/js/beta/ribosome_renderer.js',
   './assets/js/beta/ribosome_studio.js',
+  './assets/js/beta/replication_primitives.js',
   './assets/js/beta/replication_renderer.js',
   './assets/js/beta/replication_studio.js',
   './assets/js/beta/visuals_mol.js',
@@ -54,6 +57,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/core/search_palette.js',
   './assets/js/beta/core/glossary_tooltips.js',
   './assets/js/beta/workbench/molecular_tracks.js',
+  './assets/js/beta/workbench/molecular_editor.js',
   './assets/js/beta/workbench/missions_engine.js',
   './assets/js/beta/workbench/molecular_controller.js',
   './assets/js/beta/workbench/basic_labs_controller.js',
@@ -75,13 +79,20 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/pedagogy_engines.js',
   './assets/js/beta/pedagogy_studio.js',
   './assets/js/beta/protein_structure_engine.js',
+  './assets/js/beta/protein_structure_renderer.js',
   './assets/js/beta/protein_structure_studio.js',
   './assets/js/beta/qrcode_svg.js',
+  './assets/js/beta/quiz_bank_static_core.js',
+  './assets/js/beta/quiz_bank_static_clinical.js',
   './assets/js/beta/quiz_bank.js',
+  './assets/js/beta/research_engines_bio.js',
   './assets/js/beta/research_engines.js',
+  './assets/js/beta/research_svg_renderers.js',
   './assets/js/beta/research_studio.js',
   './assets/js/beta/tour_engine.js',
+  './assets/js/beta/transcription_renderer.js',
   './assets/js/beta/transcription_studio.js',
+  './assets/js/beta/visuals_atlas_dogma.js',
   './assets/js/beta/visuals_atlas.js',
   './assets/js/beta/visuals_atlas_genetics.js',
   './assets/fonts/ibm-plex-mono-400-latin-ext.woff2',

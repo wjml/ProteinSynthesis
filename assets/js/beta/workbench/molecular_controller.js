@@ -26,6 +26,14 @@ import {
   renderMissionsList
 } from './missions_engine.js';
 
+import {
+  renderSnapshotsList,
+  renderNotebookList,
+  exportWorkbenchMarkdownReport,
+  initMolecularDuplexEditor,
+  highlightDuplexCol
+} from './molecular_editor.js';
+
 export { MISSION_CATALOG, MISSION_TITLES, MISSION_TOTAL };
 
 const $ = (id) => document.getElementById(id);
@@ -603,124 +611,9 @@ async function refreshWorkbench() {
   onStructuralRefreshCb?.();
 }
 
-async function renderSnapshots() {
-  const list = await listRecords('snapshots');
-  const host = $('wb-snapshots-list');
-  if (!host) return;
-  host.textContent = '';
-  if (!list.length) {
-    host.textContent = 'Nenhum snapshot salvo ainda.';
-    return;
-  }
-  list.slice(0, 6).forEach((snap) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'snapshot-item';
-    const label = document.createElement('span');
-    label.textContent = snap.label || 'Snapshot';
-    const seq = document.createElement('span');
-    seq.className = 'mono';
-    seq.textContent = `${snap.dna.slice(0, 9)}…`;
-    btn.append(label, seq);
-    btn.addEventListener('click', () => {
-      pushUndoSnapshot($('wb-dna-input').value);
-      state.customTitle = '';
-      state.wildDna = snap.dna;
-      state.selectedOrfFrame = null;
-      $('wb-dna-input').value = snap.dna;
-      lastObservedDna = snap.dna;
-      refreshWorkbench();
-    });
-    host.appendChild(btn);
-  });
-}
-
-async function renderNotebook() {
-  const notes = await listRecords('notebook');
-  const ul = $('notebook-list');
-  if (!ul) return;
-  ul.textContent = '';
-  if (!notes.length) {
-    const empty = document.createElement('li');
-    empty.className = 'muted-text';
-    empty.textContent = 'Nenhuma nota salva ainda.';
-    ul.appendChild(empty);
-    return;
-  }
-  notes.forEach((n) => {
-    const li = document.createElement('li');
-    li.className = 'notebook-item';
-    const body = document.createElement('div');
-    body.className = 'notebook-item-body';
-    if (n.chapterTag) {
-      const tag = document.createElement('span');
-      tag.className = 'notebook-item-tag mono';
-      tag.textContent = n.chapterTag;
-      body.appendChild(tag);
-    }
-    const txt = document.createElement('span');
-    txt.className = 'notebook-item-text';
-    txt.textContent = n.text;
-    body.appendChild(txt);
-
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'notebook-del-btn';
-    del.title = 'Excluir nota';
-    del.setAttribute('aria-label', 'Excluir nota');
-    del.textContent = '✕';
-    del.addEventListener('click', async () => {
-      await deleteRecord('notebook', n.id);
-      renderNotebook();
-    });
-    li.append(body, del);
-    ul.appendChild(li);
-  });
-}
-
-function exportMarkdownReport() {
-  const cur = state.currentAnalysis;
-  if (!cur) {
-    showBetaToast('Carregue ou digite uma sequência na Bancada antes de exportar o Relatório (.md).', 'fa-exclamation-triangle');
-    const preview = $('docente-preview');
-    if (preview) {
-      const warn = document.createElement('p');
-      warn.className = 'muted-text';
-      warn.textContent = 'Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).';
-      preview.prepend(warn);
-    }
-    return;
-  }
-  const mut = classifyMutation(state.wildAnalysis, cur);
-  const hgvs = state.wildAnalysis ? formatHgvsVariant(state.wildAnalysis, cur) : '';
-  const adv = computeAdvancedBioMetrics(cur);
-  const dig = scanRestrictionSites(cur.complementDna || '');
-  const rscuTop = computeCodonUsageRscu(cur).slice(0, 6).map(r => `${r.codon}(${r.abbr})=${r.rscu}`).join(', ') || '—';
-  const codeLabel = GENETIC_CODES[cur.geneticCode]?.name || 'Nuclear Padrão (NCBI #1)';
-  const prot1Letter = cur.protein.map(p => p.aa).join('') || '—';
-  const orfSummary = (cur.orfs || [])
-    .filter(o => o.hasOrf)
-    .map(o => `  - Quadro ${o.frame}: início nt ${o.startNt}, ${o.lengthAa} aa${o.hasStop ? ' (com STOP)' : ''}`)
-    .join('\n') || '  - Nenhum ORF completo localizado.';
-  const md = [
-    `# Relatório Científico — ${cur.header}`,
-    `- **Código Genético:** ${codeLabel}`,
-    `- **DNA Molde (3'→5'):** \`${cur.dna}\``,
-    `- **DNA Codificante (5'→3'):** \`${cur.complementDna}\``,
-    `- **RNAm (5'→3'):** \`${cur.mrna}\``,
-    `- **Classificação / HGVS:** ${mut.label}${hgvs ? ` (\`${hgvs}\`)` : ''}`,
-    `- **Comprimento:** ${cur.lengthNt} nt | ${cur.biochemistry.lengthAa} aa | **GC:** ${cur.gcPercent}% | **%GC3:** ${adv.gc3Percent}%`,
-    `- **Bioquímica:** ${cur.biochemistry.mwKda} kDa | **pI:** ${cur.biochemistry.pI} | **Carga (pH 7.4):** ${cur.biochemistry.netCharge74} | **GRAVY:** ${cur.biochemistry.gravy} | **ε₂₈₀:** ${adv.eps280} M⁻¹cm⁻¹`,
-    `- **RSCU (Top códons):** ${rscuTop}`,
-    `- **Tm Primer (5'→3', ${adv.primerSeq.length} nt):** ${adv.primerTm} °C (\`${adv.primerSeq}\`)`,
-    `- **Restrição:** ${dig.hits.length ? dig.hits.map(h => `${h.enzyme}@${h.start}`).join(', ') + ` (Fragmentos: ${dig.fragments.join('+')} pb)` : 'Sem sítios clássicos'}`,
-    `- **Proteína (3 letras):** ${cur.protein.map(p => p.abbr).join('-')}`,
-    `- **Proteína (1 letra):** \`${prot1Letter}\``,
-    `## Quadros de Leitura (ORFs)\n${orfSummary}`
-  ].join('\n');
-  downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'relatorio-proteinsynthesis.md');
-  showBetaToast('Relatório Científico (.md) exportado com sucesso.');
-}
+const renderSnapshots = () => renderSnapshotsList({ $, listRecords, pushUndoSnapshot, state, setLastObservedDna: (v) => { lastObservedDna = v; }, refreshWorkbench });
+const renderNotebook = () => renderNotebookList({ $, listRecords, deleteRecord });
+const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, showBetaToast, downloadBlob, classifyMutation, formatHgvsVariant, computeAdvancedBioMetrics, scanRestrictionSites, computeCodonUsageRscu, GENETIC_CODES });
 
   syncMissionsUI();
 
@@ -1075,186 +968,7 @@ function exportMarkdownReport() {
     });
   }
 
-  // Edição in-place de bases diretamente na fita de DNA (#wb-duplex-grid) + Popover Touch + Ctrl+Z
-  const CYCLE_BASE = { A: 'T', T: 'C', C: 'G', G: 'A' };
-  const basePopover = $('wb-base-popover');
-  let activePopoverIdx = -1;
-
-  const getTemplateSeq = () => {
-    const inp = $('wb-dna-input');
-    const isCoding = Boolean($('wb-coding-mode')?.checked);
-    const raw = String(inp?.value || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
-    return { inp, isCoding, tpl: isCoding ? convertCodingToTemplate(raw) : raw };
-  };
-
-  const commitTemplateSeq = (inp, isCoding, nextTpl) => {
-    const nextInput = isCoding ? convertCodingToTemplate(nextTpl) : nextTpl;
-    inp.value = nextInput;
-    lastObservedDna = nextInput;
-    refreshWorkbench();
-  };
-
-  const closeBasePopover = () => {
-    activePopoverIdx = -1;
-    if (basePopover) basePopover.hidden = true;
-  };
-
-  const setBaseAt = (idx, newBase) => {
-    const { inp, isCoding, tpl } = getTemplateSeq();
-    if (idx < 0 || idx >= tpl.length || !/^[ATCG]$/.test(newBase)) return;
-    if (tpl[idx] === newBase) return;
-    pushUndoSnapshot(inp.value);
-    const nextTpl = tpl.slice(0, idx) + newBase + tpl.slice(idx + 1);
-    commitTemplateSeq(inp, isCoding, nextTpl);
-    openBasePopover(idx, newBase);
-  };
-
-  const insertBaseAfter = (idx, newBase = 'A') => {
-    const { inp, isCoding, tpl } = getTemplateSeq();
-    if (idx < 0 || idx >= tpl.length) return;
-    pushUndoSnapshot(inp.value);
-    const nextTpl = tpl.slice(0, idx + 1) + newBase + tpl.slice(idx + 1);
-    commitTemplateSeq(inp, isCoding, nextTpl);
-    openBasePopover(idx + 1, newBase);
-  };
-
-  const editBaseAt = (idx, isDelete = false) => {
-    const { inp, isCoding, tpl } = getTemplateSeq();
-    if (idx < 0 || idx >= tpl.length) return;
-    pushUndoSnapshot(inp.value);
-    const nextBase = CYCLE_BASE[tpl[idx]] || 'A';
-    const nextTpl = isDelete
-      ? tpl.slice(0, idx) + tpl.slice(idx + 1)
-      : tpl.slice(0, idx) + nextBase + tpl.slice(idx + 1);
-    commitTemplateSeq(inp, isCoding, nextTpl);
-    if (isDelete) closeBasePopover();
-    else openBasePopover(idx, nextBase);
-  };
-
-  const openBasePopover = (idx, knownBase = null) => {
-    if (!basePopover) return;
-    const { tpl } = getTemplateSeq();
-    if (idx < 0 || idx >= tpl.length) {
-      closeBasePopover();
-      return;
-    }
-    activePopoverIdx = idx;
-    const curBase = knownBase || tpl[idx];
-    basePopover.textContent = '';
-
-    const posTag = document.createElement('span');
-    posTag.className = 'wb-pop-pos';
-    posTag.textContent = `Base #${idx + 1} (${curBase})`;
-    basePopover.appendChild(posTag);
-
-    const group = document.createElement('div');
-    group.className = 'wb-pop-group';
-    ['A', 'T', 'C', 'G'].forEach((b) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `wb-pop-base base-${b.toLowerCase()}${b === curBase ? ' is-current' : ''}`;
-      btn.textContent = b;
-      btn.title = `Definir posição ${idx + 1} como ${b}`;
-      btn.addEventListener('click', () => setBaseAt(idx, b));
-      group.appendChild(btn);
-    });
-    basePopover.appendChild(group);
-
-    const actions = document.createElement('div');
-    actions.className = 'wb-pop-actions';
-
-    const insBtn = document.createElement('button');
-    insBtn.type = 'button';
-    insBtn.className = 'beta-btn-mini';
-    insBtn.textContent = '+ Inserir';
-    insBtn.title = `Inserir uma base logo após a posição ${idx + 1}`;
-    insBtn.addEventListener('click', () => insertBaseAfter(idx, curBase));
-
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'beta-btn-mini is-danger';
-    delBtn.textContent = '✕ Deletar';
-    delBtn.title = `Remover a base na posição ${idx + 1}`;
-    delBtn.addEventListener('click', () => editBaseAt(idx, true));
-
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'beta-btn-mini';
-    closeBtn.textContent = 'Fechar';
-    closeBtn.addEventListener('click', closeBasePopover);
-
-    actions.append(insBtn, delBtn, closeBtn);
-    basePopover.appendChild(actions);
-    basePopover.hidden = false;
-  };
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (exportMenu?.open) exportMenu.open = false;
-      if (basePopover && !basePopover.hidden) closeBasePopover();
-    }
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
-      if (e.target.closest('input, textarea')) return;
-      const undoBtn = $('wb-undo-btn');
-      if (undoBtn && !undoBtn.disabled) {
-        e.preventDefault();
-        undoBtn.click();
-      }
-    }
-  });
-  basePopover?.addEventListener('click', (e) => e.stopPropagation());
-  document.addEventListener('click', (e) => {
-    if (!basePopover || basePopover.hidden) return;
-    if (!e.target?.isConnected || basePopover.contains(e.target) || e.target.closest?.('#wb-duplex-grid')) return;
-    closeBasePopover();
-  });
-  let lastDnaPointerType = 'mouse';
-  $('wb-duplex-grid')?.addEventListener('pointerdown', (e) => {
-    lastDnaPointerType = e.pointerType || 'mouse';
-  });
-  $('wb-duplex-grid')?.addEventListener('click', (e) => {
-    const chip = e.target.closest?.('.nt-editable[data-nt-idx]');
-    if (!chip) return;
-    const idx = Number(chip.dataset.ntIdx);
-    if (lastDnaPointerType === 'touch' && (basePopover?.hidden || activePopoverIdx !== idx)) {
-      lastDnaPointerType = 'mouse';
-      openBasePopover(idx);
-      return;
-    }
-    lastDnaPointerType = 'mouse';
-    editBaseAt(idx, e.shiftKey);
-  });
-  $('wb-duplex-grid')?.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const chip = e.target.closest?.('.nt-editable[data-nt-idx]');
-    if (!chip) return;
-    e.preventDefault();
-    editBaseAt(Number(chip.dataset.ntIdx), e.shiftKey);
-  });
-
-  // Hover sincronizado DNA ↔ mRNA ↔ Alinhamento ↔ Proteína ↔ Hidropatia
-  const molPanel = $('lab-panel-molecular');
-  let activeSyncCodon = null;
-  const setSyncHover = (cIdx) => {
-    if (cIdx === activeSyncCodon) return;
-    molPanel?.querySelectorAll('.is-sync-hover').forEach(el => el.classList.remove('is-sync-hover'));
-    activeSyncCodon = cIdx;
-    if (cIdx !== null && cIdx !== '') {
-      molPanel?.querySelectorAll(`[data-codon-idx="${cIdx}"]`).forEach(el => el.classList.add('is-sync-hover'));
-    }
-  };
-  molPanel?.addEventListener('mouseover', (e) => {
-    const hit = e.target.closest?.('[data-codon-idx]');
-    setSyncHover(hit ? hit.dataset.codonIdx : null);
-  });
-  molPanel?.addEventListener('mouseleave', () => setSyncHover(null));
-  molPanel?.addEventListener('focusin', (e) => {
-    const hit = e.target.closest?.('[data-codon-idx]');
-    setSyncHover(hit ? hit.dataset.codonIdx : null);
-  });
-  molPanel?.addEventListener('focusout', (e) => {
-    if (!molPanel.contains(e.relatedTarget)) setSyncHover(null);
-  });
+  initMolecularDuplexEditor({ $, pushUndoSnapshot, refreshWorkbench, setLastObservedDna: (v) => { lastObservedDna = v; }, exportMenu });
 
   $('wb-coding-mode')?.addEventListener('change', refreshWorkbench);
 
@@ -1287,15 +1001,6 @@ function exportMarkdownReport() {
     missionsDone.clear();
     setPref('proteinSynthesis.missionsDone', '[]');
     syncMissionsUI();
-  };
-
-  const highlightDuplexCol = (pos1) => {
-    const col = document.querySelector(`#wb-duplex-grid .bp-col:nth-child(${pos1})`);
-    if (!col) return;
-    col.classList.remove('is-guided-target');
-    void col.offsetWidth;
-    col.classList.add('is-guided-target');
-    col.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
   };
 
   const startMission = async (missionId) => {
@@ -1416,3 +1121,4 @@ function exportMarkdownReport() {
     pushUndoSnapshot
   };
 }
+
