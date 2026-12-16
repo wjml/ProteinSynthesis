@@ -5,6 +5,7 @@
  */
 
 import { $ } from '../core/dom_utils.js';
+import { alignNeedlemanWunsch } from '../bio.js';
 
 export const NT_COL_W = 22;
 export const NT_BASE_GAP = 3;
@@ -25,39 +26,62 @@ export function getActiveOrfMeta(analysis, frame) {
   return analysis.orfs.find(o => o.frame === frame) || null;
 }
 
-export function isCodonBoundary(i, len, orfMeta) {
+export function isCodonBoundary(i, len, orfMeta, baseOffset = 0, fullLen = len) {
   if (i >= len - 1) return false;
-  if (!orfMeta) return (i + 1) % 3 === 0;
+  const absIdx = baseOffset + i;
+  const totalLen = Math.max(fullLen, baseOffset + len);
+  if (!orfMeta) return (absIdx + 1) % 3 === 0;
   const offset = orfMeta.offset || 0;
   if (orfMeta.isReverse) {
-    const revIdx = len - 1 - i;
+    const revIdx = totalLen - 1 - absIdx;
     return revIdx >= offset && (revIdx - offset) % 3 === 0;
   }
-  return i >= offset && (i - offset + 1) % 3 === 0;
+  return absIdx >= offset && (absIdx - offset + 1) % 3 === 0;
 }
 
-export function computePrefixPx(startIdx, len, orfMeta) {
+export function computePrefixPx(startIdx, len, orfMeta, baseOffset = 0, fullLen = len) {
   let px = 0;
   for (let i = 0; i < startIdx; i++) {
-    px += isCodonBoundary(i, len, orfMeta) ? (NT_COL_W + NT_CODON_GAP) : (NT_COL_W + NT_BASE_GAP);
+    px += isCodonBoundary(i, len, orfMeta, baseOffset, fullLen) ? (NT_COL_W + NT_CODON_GAP) : (NT_COL_W + NT_BASE_GAP);
   }
   return px;
 }
 
-export function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMeta = null, baseOffset = 0) {
+function buildIndelDiffSet(compareSeq, dna) {
+  if (!compareSeq || compareSeq.length === dna.length) return null;
+  const aln = alignNeedlemanWunsch(compareSeq, dna);
+  const diffSet = new Set();
+  let bIdx = 0;
+  for (let k = 0; k < aln.alignedB.length; k++) {
+    const aCh = aln.alignedA[k];
+    const bCh = aln.alignedB[k];
+    if (bCh === '-') {
+      // Marca a base imediatamente adjacente à deleção sem pintar toda a fita a jusante
+      if (bIdx < dna.length) diffSet.add(bIdx);
+      else if (bIdx > 0) diffSet.add(bIdx - 1);
+    } else {
+      if (aCh !== bCh) diffSet.add(bIdx);
+      bIdx++;
+    }
+  }
+  return diffSet;
+}
+
+export function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMeta = null, baseOffset = 0, fullLen = dna.length) {
   container.textContent = '';
   const hasOrf = orfMeta && orfMeta.hasOrf;
+  const diffSet = buildIndelDiffSet(compareSeq, dna);
   for (let i = 0; i < dna.length; i++) {
     const absIdx = baseOffset + i;
     const col = document.createElement('div');
-    const isCodonEnd = isCodonBoundary(i, dna.length, orfMeta);
+    const isCodonEnd = isCodonBoundary(i, dna.length, orfMeta, baseOffset, fullLen);
     const outOfOrf = hasOrf && (absIdx < orfMeta.fwdStart || absIdx >= orfMeta.fwdEnd);
     col.className = `bp-col has-phosphate-top has-phosphate-bottom${isCodonEnd ? ' codon-end' : ''}${outOfOrf ? ' out-of-orf' : ''}`;
     col.dataset.codonIdx = String(Math.floor(absIdx / 3));
 
     const bTop = dna[i];
     const bBot = compDna[i] || '';
-    const isDiff = Boolean(compareSeq && compareSeq[i] && compareSeq[i] !== bTop);
+    const isDiff = diffSet ? diffSet.has(i) : Boolean(compareSeq && compareSeq[i] && compareSeq[i] !== bTop);
 
     const tick = document.createElement('span');
     tick.className = `bp-ruler-tick mono${isDiff ? ' is-diff' : ''}`;
@@ -76,8 +100,7 @@ export function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMet
     col.appendChild(topEl);
 
     const hb = document.createElement('div');
-    hb.className = 'hbond-dots';
-    hb.setAttribute('data-visible-layers', 'intermediate advanced');
+    hb.className = 'hbond-dots is-basic-subtle';
     const bondCount = (bTop === 'G' || bTop === 'C') ? 3 : 2;
     for (let d = 0; d < bondCount; d++) {
       hb.appendChild(document.createElement('span'));
@@ -85,40 +108,43 @@ export function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMet
     col.appendChild(hb);
 
     const botShape = makeBaseShape(bBot, 'nt-bottom', isDiff);
-    botShape.setAttribute('data-visible-layers', 'intermediate advanced');
+    botShape.classList.add('is-basic-subtle');
     col.appendChild(botShape);
 
     container.appendChild(col);
   }
 }
 
-export function renderMrnaTrack(container, dna, compDna, mrna, orfMeta = null, stopCodons = new Set(['UAA', 'UAG', 'UGA']), baseOffset = 0) {
+export function renderMrnaTrack(container, dna, compDna, mrna, orfMeta = null, stopCodons = new Set(['UAA', 'UAG', 'UGA']), baseOffset = 0, fullLen = dna.length) {
   container.textContent = '';
   const isRev = Boolean(orfMeta && orfMeta.isReverse);
   const compToRna = { A: 'U', T: 'A', C: 'G', G: 'C' };
   const displaySeq = isRev ? compDna.split('').map(b => compToRna[b] || '').join('') : mrna;
   const hasOrf = orfMeta && orfMeta.hasOrf;
   const offset = orfMeta ? (orfMeta.offset || 0) : 0;
+  const totalLen = Math.max(fullLen, baseOffset + displaySeq.length);
 
   for (let i = 0; i < displaySeq.length; i++) {
     const absIdx = baseOffset + i;
     const col = document.createElement('div');
-    const isCodonEnd = isCodonBoundary(i, displaySeq.length, orfMeta);
+    const isCodonEnd = isCodonBoundary(i, displaySeq.length, orfMeta, baseOffset, totalLen);
     const outOfOrf = hasOrf && (absIdx < orfMeta.fwdStart || absIdx >= orfMeta.fwdEnd);
     col.dataset.codonIdx = String(Math.floor(absIdx / 3));
 
     let isStop = false;
     if (!outOfOrf) {
       if (!isRev) {
-        const framePos = i - offset;
-        const codonStart = framePos >= 0 ? i - (framePos % 3) : -1;
+        const framePos = absIdx - offset;
+        const codonStartAbs = framePos >= 0 ? absIdx - (framePos % 3) : -1;
+        const codonStart = codonStartAbs - baseOffset;
         const triplet = codonStart >= 0 && codonStart + 2 < displaySeq.length ? displaySeq.slice(codonStart, codonStart + 3) : '';
         isStop = stopCodons.has(triplet);
       } else {
-        const revIdx = displaySeq.length - 1 - i;
+        const revIdx = totalLen - 1 - absIdx;
         const framePos = revIdx - offset;
         if (framePos >= 0) {
-          const revTripletEnd = displaySeq.length - 1 - (revIdx - (framePos % 3));
+          const revTripletEndAbs = totalLen - 1 - (revIdx - (framePos % 3));
+          const revTripletEnd = revTripletEndAbs - baseOffset;
           const start = revTripletEnd - 2;
           if (start >= 0 && revTripletEnd < displaySeq.length) {
             const triplet = displaySeq.slice(start, revTripletEnd + 1).split('').reverse().join('');
@@ -148,7 +174,7 @@ export function applyHydroWindow(arr, winSize = 1) {
 }
 
 export function renderHydropathyChart(profile, wildProfile = null, options = {}) {
-  const { leadPx = 0, isReverse = false, isSameAsWt = false, hasStop = false, minTotalW = 0 } = options;
+  const { leadPx = 0, isReverse = false, isSameAsWt = false, hasStop = false, minTotalW = 0, codonOffset = 0 } = options;
   const host = $('wb-hydropathy-chart');
   const wtLegend = $('wb-hydro-legend-wt');
   const winSize = Math.max(1, Number($('wb-hydro-window')?.value) || 1);
@@ -317,14 +343,15 @@ export function renderHydropathyChart(profile, wildProfile = null, options = {})
     });
   }
 
-  pts.forEach((p) => {
+  const labelStride = orderedProfile.length > 26 ? 3 : (orderedProfile.length > 14 ? 2 : 1);
+  pts.forEach((p, idx) => {
     const c = document.createElementNS(svgNS, 'circle');
     c.setAttribute('class', 'hydro-pt');
-    c.setAttribute('data-codon-idx', String(Math.max(0, (p.pos || 1) - 1)));
+    c.setAttribute('data-codon-idx', String(codonOffset + (isReverse ? idx : Math.max(0, (p.pos || 1) - 1))));
     c.setAttribute('cx', p.x.toFixed(1));
     c.setAttribute('cy', p.y.toFixed(1));
     c.setAttribute('r', '4');
-    c.setAttribute('fill', p.kd >= 0 ? 'var(--danger)' : 'var(--accent)');
+    c.setAttribute('fill', p.kd >= 0 ? 'var(--chem-apolar)' : 'var(--chem-polar)');
     const title = document.createElementNS(svgNS, 'title');
     title.textContent = winSize > 1
       ? `${p.pos} · ${p.abbr}: média(w=${winSize}) ${p.kd} (resíduo: ${p.rawKd})`
@@ -332,24 +359,32 @@ export function renderHydropathyChart(profile, wildProfile = null, options = {})
     c.appendChild(title);
     svg.appendChild(c);
 
-    const lbl = document.createElementNS(svgNS, 'text');
-    const ly = Math.max(13, Math.min(H - 6, p.kd >= 0 ? p.y - 9 : p.y + 15));
-    lbl.setAttribute('x', p.x.toFixed(1));
-    lbl.setAttribute('y', ly.toFixed(1));
-    lbl.setAttribute('text-anchor', 'middle');
-    lbl.setAttribute('font-size', '9.8');
-    lbl.setAttribute('font-family', 'IBM Plex Mono, monospace');
-    lbl.setAttribute('fill', 'currentColor');
-    lbl.setAttribute('fill-opacity', '0.82');
-    lbl.setAttribute('stroke', 'var(--bg)');
-    lbl.setAttribute('stroke-width', '3.5');
-    lbl.setAttribute('paint-order', 'stroke');
-    lbl.textContent = (p.kd > 0 ? '+' : '') + p.kd.toFixed(1);
-    svg.appendChild(lbl);
+    const prevKd = idx > 0 ? pts[idx - 1].kd : p.kd;
+    const nextKd = idx < pts.length - 1 ? pts[idx + 1].kd : p.kd;
+    const isExtremum = (p.kd >= prevKd && p.kd > nextKd) || (p.kd <= prevKd && p.kd < nextKd);
+    const showLabel = p.x >= 28 && (labelStride === 1 || idx % labelStride === 0 || isExtremum || idx === pts.length - 1);
+    if (showLabel) {
+      const lbl = document.createElementNS(svgNS, 'text');
+      const ly = Math.max(13, Math.min(H - 6, p.kd >= 0 ? p.y - 9 : p.y + 15));
+      lbl.setAttribute('x', p.x.toFixed(1));
+      lbl.setAttribute('y', ly.toFixed(1));
+      lbl.setAttribute('text-anchor', 'middle');
+      lbl.setAttribute('font-size', '9.5');
+      lbl.setAttribute('font-family', 'IBM Plex Mono, monospace');
+      lbl.setAttribute('fill', 'currentColor');
+      lbl.setAttribute('fill-opacity', '0.82');
+      lbl.setAttribute('stroke', 'var(--bg)');
+      lbl.setAttribute('stroke-width', '3.5');
+      lbl.setAttribute('paint-order', 'stroke');
+      lbl.textContent = (p.kd > 0 ? '+' : '') + p.kd.toFixed(1);
+      svg.appendChild(lbl);
+    }
   });
 
-  if (hasStop && !isReverse) {
-    const stopX = leadPx + orderedProfile.length * (colW + gap) + colW / 2;
+  if (hasStop) {
+    const stopX = isReverse
+      ? Math.max(28, leadPx - colW / 2 - gap)
+      : (leadPx + orderedProfile.length * (colW + gap) + colW / 2);
     const sLine = document.createElementNS(svgNS, 'line');
     sLine.setAttribute('x1', stopX.toFixed(1));
     sLine.setAttribute('x2', stopX.toFixed(1));
@@ -379,11 +414,23 @@ export function classifyMutation(wild, cur) {
   if (!wild || !cur || wild.dna === cur.dna) {
     return { label: 'Referência (Wild-Type)', isMut: false };
   }
+  const wStart = String(wild.mrna || '').slice(0, 3);
+  const cStart = String(cur.mrna || '').slice(0, 3);
+  if (wStart === 'AUG' && cStart.length === 3 && cStart !== 'AUG') {
+    return { label: 'Perda de Início (Start-loss · p.Met1?)', isMut: true };
+  }
   const deltaNt = cur.dna.length - wild.dna.length;
   if (deltaNt !== 0) {
     if (Math.abs(deltaNt) % 3 === 0) {
       const aaCount = Math.abs(deltaNt) / 3;
       const kind = deltaNt < 0 ? 'Deleção' : 'Inserção';
+      const expectedLen = wild.protein.length + (deltaNt / 3);
+      if (cur.protein.length < expectedLen) {
+        return { label: `${kind} In-frame (${deltaNt > 0 ? '+' : ''}${deltaNt} nt) · Nonsense / Stop Prematuro`, isMut: true };
+      }
+      if (cur.protein.length > expectedLen) {
+        return { label: `${kind} In-frame (${deltaNt > 0 ? '+' : ''}${deltaNt} nt) · Stoploss`, isMut: true };
+      }
       return { label: `${kind} In-frame (${deltaNt > 0 ? '+' : ''}${deltaNt} nt / ${aaCount} aa)`, isMut: true };
     }
     return { label: `Frameshift (Deslocamento ${deltaNt > 0 ? '+' : ''}${deltaNt} nt)`, isMut: true };

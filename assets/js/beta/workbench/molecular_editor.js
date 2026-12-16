@@ -338,7 +338,8 @@ export function initMolecularDuplexEditor({ $, pushUndoSnapshot, refreshWorkbenc
     lastDnaPointerType = e.pointerType || 'mouse';
   });
   $('wb-duplex-grid')?.addEventListener('click', (e) => {
-    const chip = e.target.closest?.('.nt-editable[data-nt-idx]');
+    const chip = e.target.closest?.('.nt-editable[data-nt-idx]')
+      || e.target.closest?.('.bp-col')?.querySelector?.('.nt-editable[data-nt-idx]');
     if (!chip) return;
     const idx = Number(chip.dataset.ntIdx);
     if (lastDnaPointerType === 'touch' && (basePopover?.hidden || activePopoverIdx !== idx)) {
@@ -351,7 +352,8 @@ export function initMolecularDuplexEditor({ $, pushUndoSnapshot, refreshWorkbenc
   });
   $('wb-duplex-grid')?.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
-    const chip = e.target.closest?.('.nt-editable[data-nt-idx]');
+    const chip = e.target.closest?.('.nt-editable[data-nt-idx]')
+      || e.target.closest?.('.bp-col')?.querySelector?.('.nt-editable[data-nt-idx]');
     if (!chip) return;
     e.preventDefault();
     editBaseAt(Number(chip.dataset.ntIdx), e.shiftKey);

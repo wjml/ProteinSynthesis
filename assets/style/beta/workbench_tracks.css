@@ -777,3 +777,7 @@ button.aa-card:focus-visible {
 .diff-grid .nt-chip {
   color: var(--diff-same-ink);
 }
+
+body[data-layer="basic"] .is-basic-subtle {
+  opacity: 0.45;
+}

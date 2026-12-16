@@ -147,6 +147,7 @@
                 <div class="repl-mode-switch" role="group" aria-label="Visão do Dogma Central">
                   <button type="button" class="beta-btn-mini active" id="dogma-view-flow" aria-pressed="true">Fluxo Geral (+ Transcrição Reversa)</button>
                   <button type="button" class="beta-btn-mini" id="dogma-view-cell" aria-pressed="false">Visão Celular (Núcleo → Citoplasma)</button>
+                  <button type="button" class="beta-btn-mini" id="dogma-view-prok" aria-pressed="false">Procarioto (Acoplado 70S)</button>
                 </div>
                 <span class="badge mono">DNA ↻ DNA → RNA → Proteína</span>
               </div>
@@ -246,6 +247,11 @@
                 </div>
                 <button type="button" class="beta-btn-secondary" id="atlas-splicing-send-btn"><i class="fas fa-external-link-alt"></i> Testar Isoforma na Bancada</button>
               </div>
+              <div class="inline-toggle-group u-mb-8" id="atlas-splice-steps" role="group" aria-label="Etapas do Splicing">
+                <button type="button" class="beta-btn-mini" data-splice-step="1">1. Montagem U1/U2</button>
+                <button type="button" class="beta-btn-mini" data-splice-step="2">2. Ataque 2'-OH (Lariat)</button>
+                <button type="button" class="beta-btn-mini active" data-splice-step="3">3. Ligação + EJC</button>
+              </div>
               <div id="atlas-splicing-diagram" class="atlas-svg-stage"></div>
               <div id="atlas-splicing-view" class="mono muted-text u-mt-8 u-fs-84"></div>
             </div>
@@ -337,6 +343,7 @@
                 <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo">
                   <button type="button" class="inline-allele-btn active" id="atlas-allele-wt" data-allele="wt">GAG (Normal · HbA)</button>
                   <button type="button" class="inline-allele-btn" id="atlas-allele-mut" data-allele="mut">GUG (Mutante · HbS)</button>
+                  <button type="button" class="beta-btn-mini active" id="atlas-hbs-oxy-toggle" aria-pressed="true" hidden>Desoxi-Hb (Hipóxia · T)</button>
                 </div>
               </div>
 

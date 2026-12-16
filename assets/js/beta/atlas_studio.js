@@ -65,6 +65,7 @@ export function initAtlasStudio({
 }) {
   let currentAtlasCh = 'dogma';
 
+  let hbsDeoxy = true;
   const renderAtlasDisease = () => {
     const dKey = $('atlas-disease-select')?.value || 'sickle';
     const dObj = ATLAS_DISEASES[dKey] || ATLAS_DISEASES.sickle;
@@ -72,13 +73,24 @@ export function initAtlasStudio({
     const info = dObj[isMut ? 'mut' : 'wt'];
     if ($('atlas-allele-wt')) $('atlas-allele-wt').textContent = dObj.wtBtn;
     if ($('atlas-allele-mut')) $('atlas-allele-mut').textContent = dObj.mutBtn;
+    const oxyBtn = $('atlas-hbs-oxy-toggle');
+    if (oxyBtn) {
+      oxyBtn.hidden = !(dKey === 'sickle' && isMut);
+      oxyBtn.classList.toggle('active', hbsDeoxy);
+      oxyBtn.setAttribute('aria-pressed', String(hbsDeoxy));
+      oxyBtn.textContent = hbsDeoxy ? 'Desoxi-Hb (Hipóxia · T)' : 'Oxi-Hb (O₂ · Estado R)';
+    }
     if ($('atlas-inline-codon')) $('atlas-inline-codon').textContent = info[0];
     if ($('atlas-inline-aa')) $('atlas-inline-aa').textContent = info[1];
     if ($('atlas-inline-pheno')) $('atlas-inline-pheno').textContent = info[2];
     if ($('atlas-inline-adv')) $('atlas-inline-adv').textContent = info[3];
-    renderDiseaseSvg($('atlas-disease-svg'), dKey, isMut);
+    renderDiseaseSvg($('atlas-disease-svg'), dKey, isMut, { deoxy: hbsDeoxy });
   };
   $('atlas-disease-select')?.addEventListener('change', renderAtlasDisease);
+  $('atlas-hbs-oxy-toggle')?.addEventListener('click', () => {
+    hbsDeoxy = !hbsDeoxy;
+    renderAtlasDisease();
+  });
   document.querySelectorAll('.inline-allele-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.inline-allele-btn').forEach(b => b.classList.remove('active'));
@@ -142,6 +154,8 @@ export function initAtlasStudio({
     $('dogma-view-flow')?.setAttribute('aria-pressed', String(dogmaView === 'flow'));
     $('dogma-view-cell')?.classList.toggle('active', dogmaView === 'cell');
     $('dogma-view-cell')?.setAttribute('aria-pressed', String(dogmaView === 'cell'));
+    $('dogma-view-prok')?.classList.toggle('active', dogmaView === 'prok');
+    $('dogma-view-prok')?.setAttribute('aria-pressed', String(dogmaView === 'prok'));
     renderCentralDogmaVisual($('atlas-dogma-svg'), $('atlas-dogma-detail'), {
       view: dogmaView,
       activeStage: dogmaStage,
@@ -158,6 +172,7 @@ export function initAtlasStudio({
   };
   $('dogma-view-flow')?.addEventListener('click', () => { dogmaView = 'flow'; renderDogmaChapter(); });
   $('dogma-view-cell')?.addEventListener('click', () => { dogmaView = 'cell'; renderDogmaChapter(); });
+  $('dogma-view-prok')?.addEventListener('click', () => { dogmaView = 'prok'; renderDogmaChapter(); });
   renderDogmaChapter();
 
   let atlasChaptersReady = false;
@@ -366,7 +381,12 @@ export function initAtlasStudio({
   let crisprEditor = 'cas9';
   let crisprPlayTimer = null;
   const syncCrispr = () => {
-    document.querySelectorAll('[data-atlas-crispr]').forEach(b => b.classList.toggle('active', b.dataset.atlasCrispr === crisprRepair));
+    const isBaseEd = crisprEditor === 'base';
+    document.querySelectorAll('[data-atlas-crispr]').forEach((b) => {
+      b.classList.toggle('active', !isBaseEd && b.dataset.atlasCrispr === crisprRepair);
+      b.disabled = isBaseEd;
+      b.title = isBaseEd ? 'Base Editing edita a base sem gerar quebra dupla (dispensa NHEJ/HDR)' : '';
+    });
     document.querySelectorAll('[data-crispr-stage]').forEach(b => b.classList.toggle('active', Number(b.dataset.crisprStage) === crisprStage));
     document.querySelectorAll('[data-crispr-editor]').forEach(b => b.classList.toggle('active', b.dataset.crisprEditor === crisprEditor));
     renderAtlasCrisprSvg($('atlas-crispr-svg'), crisprRepair, {
@@ -609,51 +629,81 @@ export function initAtlasStudio({
   updateChargaffRef = updateChargaff;
   updateChargaff();
 
-  // Cap. 3: Splicing & Splicing Alternativo
+  // Cap. 3: Splicing (3 Etapas) & Splicing Alternativo
+  let spliceStep = 3;
   const updateSplicing = () => {
     const spliced = Boolean($('atlas-splicing-toggle')?.checked);
     const skipExon2 = spliced && Boolean($('atlas-splicing-alt')?.checked);
     if ($('atlas-splicing-alt')) $('atlas-splicing-alt').disabled = !spliced;
-    renderSplicingDiagram($('atlas-splicing-diagram'), { spliced, skipExon2 });
+    document.querySelectorAll('#atlas-splice-steps [data-splice-step]').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.spliceStep) === spliceStep);
+    });
+    renderSplicingDiagram($('atlas-splicing-diagram'), { spliced, skipExon2, step: spliceStep });
     const view = $('atlas-splicing-view');
     if (view) {
-      if (!spliced) {
+      if (spliceStep === 1 || !spliced) {
         view.textContent = "Pré-RNAm: 5'-[Éxon 1: AUG GUG]--[Íntron 1]--[Éxon 2: CAC CUG]--[Íntron 2]--[Éxon 3: GAG UAA]-3'";
+      } else if (spliceStep === 2) {
+        view.textContent = skipExon2
+          ? "Intermediário Lariat (ΔÉxon 2): ataque 2'-OH inclui Íntrons 1–2 + Éxon 2 no laço excisado"
+          : "Intermediário Lariat: ataque 2'-OH da Adenina (A) fecha ligação 2'-5' + cauda 3'-AG";
       } else if (skipExon2) {
-        view.textContent = "Isoforma Alternativa (ΔÉxon 2): 5'-[Éxon 1: AUG GUG]-[Éxon 3: GAG UAA]-3' (3 aa)";
+        view.textContent = "Isoforma Alternativa (ΔÉxon 2): 5'-[Éxon 1: AUG GUG]-[Éxon 3: GAG UAA]-3' (3 aa · +EJC)";
       } else {
-        view.textContent = "RNAm Maduro: 5'-[Éxon 1: AUG GUG]-[Éxon 2: CAC CUG]-[Éxon 3: GAG UAA]-3' (5 aa)";
+        view.textContent = "RNAm Maduro: 5'-[Éxon 1: AUG GUG]-[Éxon 2: CAC CUG]-[Éxon 3: GAG UAA]-3' (5 aa · +EJC)";
       }
     }
   };
-  $('atlas-splicing-toggle')?.addEventListener('change', updateSplicing);
+  $('atlas-splicing-toggle')?.addEventListener('change', () => {
+    spliceStep = $('atlas-splicing-toggle')?.checked ? 3 : 1;
+    updateSplicing();
+  });
   $('atlas-splicing-alt')?.addEventListener('change', updateSplicing);
+  document.querySelectorAll('#atlas-splice-steps [data-splice-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      spliceStep = Number(btn.dataset.spliceStep) || 3;
+      if ($('atlas-splicing-toggle')) $('atlas-splicing-toggle').checked = spliceStep >= 2;
+      updateSplicing();
+    });
+  });
   $('atlas-splicing-send-btn')?.addEventListener('click', () => {
-    const spliced = Boolean($('atlas-splicing-toggle')?.checked);
+    const spliced = Boolean($('atlas-splicing-toggle')?.checked) && spliceStep >= 2;
     const skipExon2 = spliced && Boolean($('atlas-splicing-alt')?.checked);
-    const dna = skipExon2 ? 'TACCACCTCATT' : 'TACCACGTGGACCTCATT';
+    const dna = !spliced
+      ? 'TACCACGTACATGAGACTGACCTCATT'
+      : (skipExon2 ? 'TACCACCTCATT' : 'TACCACGTGGACCTCATT');
     loadSequenceInWorkbench({
       dna,
       wildDna: 'TACCACGTGGACCTCATT',
       activeRef: null,
-      customTitle: skipExon2 ? 'Isoforma Splicing Alternativo (ΔÉxon 2)' : 'RNAm Maduro (Éxons 1–3)'
+      customTitle: !spliced
+        ? 'Pré-RNAm com Retenção Intrônica (Frameshift/PTC)'
+        : (skipExon2 ? 'Isoforma Splicing Alternativo (ΔÉxon 2)' : 'RNAm Maduro (Éxons 1–3)')
     });
     setMode('workbench');
     document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
   });
   updateSplicing();
 
-  // Cap. 4: Roda de Códons SVG & Matriz 64 Códons
+  // Cap. 4: Roda de Códons SVG & Matriz 64 Códons (100% sincronizada com NCBI #1 e Mitocondrial #2)
   const sendCodonToBench = (codon) => {
+    const codeKey = $('atlas-codon-code')?.value || 'standard';
+    const table = getCodonTable(codeKey) || CODONS;
+    const info = table[codon] || CODONS[codon];
     const rnaToDna = { A: 'T', U: 'A', C: 'G', G: 'C' };
     const dnaTrip = codon.split('').map(x => rnaToDna[x]).join('');
-    const isStopCodon = codon === 'UAA' || codon === 'UAG' || codon === 'UGA';
+    const isStopCodon = info?.abbr === 'STOP';
     const dna = codon === 'AUG' ? 'TACAAAGGG' : (isStopCodon ? `TACCTG${dnaTrip}` : `TAC${dnaTrip}`);
+    const wbCodeSel = $('wb-genetic-code');
+    if (wbCodeSel && wbCodeSel.value !== codeKey) {
+      wbCodeSel.value = codeKey;
+      wbCodeSel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
     loadSequenceInWorkbench({
       dna,
       wildDna: dna,
       activeRef: null,
-      customTitle: `Códon ${codon} (${CODON_64[codon] || ''})`
+      customTitle: `Códon ${codon} (${info?.abbr || CODON_64[codon] || ''}${codeKey === 'mito_vert' ? ' · mtDNA #2' : ''})`
     });
     setMode('workbench');
     document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
@@ -676,7 +726,9 @@ export function initAtlasStudio({
     });
   };
 
-  const wheelCtrl = renderCodonWheel($('atlas-codon-wheel-svg'), $('atlas-codon-detail'), sendCodonToBench, syncCodonMatrixHighlight);
+  let wheelCtrl = renderCodonWheel($('atlas-codon-wheel-svg'), $('atlas-codon-detail'), sendCodonToBench, syncCodonMatrixHighlight, {
+    geneticCode: $('atlas-codon-code')?.value || 'standard'
+  });
 
   const codonGrid = $('atlas-codon-quickgrid');
   if (codonGrid) {
@@ -698,6 +750,7 @@ export function initAtlasStudio({
           ? 'mtDNA #2: UGA→Trp · AUA→Met · AGA/AGG→STOP'
           : 'UGA=STOP · AUA=Ile · AGA/AGG=Arg';
       }
+      wheelCtrl = renderCodonWheel($('atlas-codon-wheel-svg'), $('atlas-codon-detail'), sendCodonToBench, syncCodonMatrixHighlight, { geneticCode: codeKey });
       codonGrid.textContent = '';
       Object.entries(CODON_64).forEach(([codon, stdAa]) => {
         const info = table[codon] || CODONS[codon];
@@ -725,6 +778,19 @@ export function initAtlasStudio({
     $('atlas-codon-code')?.addEventListener('change', (e) => renderCodonQuickGrid(e.target.value));
     codonGrid.addEventListener('mouseleave', () => wheelCtrl?.selectCodon(lockedCodon));
   }
+
+  // Re-renderiza o capítulo ativo do Atlas quando a camada pedagógica (basic/intermediate/advanced) muda
+  window.addEventListener('beta:settings-changed', (ev) => {
+    if (!ev?.detail || !('layer' in ev.detail)) return;
+    if (currentAtlasCh === 'dogma') renderDogmaChapter();
+    else if (currentAtlasCh === 'dna') {
+      updateChargaff();
+      const activePair = document.querySelector('#chargaff-pair-tabs [data-pair].active')?.dataset.pair || 'AT';
+      renderPurinePyrimidineSvg($('chargaff-pair-svg'), activePair, $('chargaff-pair-caption'));
+    } else if (currentAtlasCh === 'rna') updateSplicing();
+    else if (currentAtlasCh === 'diseases') renderAtlasDisease();
+    else if (currentAtlasCh === 'crispr') syncCrispr();
+  });
 
   $('atlas-side-srs-btn')?.addEventListener('click', () => {
     const stage = $('atlas-flashcard-stage');

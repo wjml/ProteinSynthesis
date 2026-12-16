@@ -280,7 +280,7 @@ async function refreshWorkbench() {
   }
   const isRev = Boolean(orfMeta && orfMeta.isReverse);
   if ($('wb-rna-title')) {
-    $('wb-rna-title').textContent = isRev ? "RNA MENSAGEIRO — TRANSCRIÇÃO REVERSA (3' ← 5')" : "RNA MENSAGEIRO (5' → 3')";
+    $('wb-rna-title').textContent = isRev ? "RNA MENSAGEIRO — FITA REVERSA (3' ← 5')" : "RNA MENSAGEIRO (5' → 3')";
   }
   if ($('wb-tx-dir-badge')) {
     $('wb-tx-dir-badge').textContent = isRev ? "Transcrição: ← 5' → 3' (Fita Complementar)" : "Transcrição: 5' → 3' → (Fita Molde)";
@@ -326,8 +326,8 @@ async function refreshWorkbench() {
   }
 
   const stopCodonsSet = (GENETIC_CODES[geneticCode] || GENETIC_CODES.standard).stops;
-  renderDuplexDna($('wb-duplex-grid'), visDna, visComp, visCmpDna, orfMeta, winStart);
-  renderMrnaTrack($('wb-track-rna'), visDna, visComp, visMrna, orfMeta, stopCodonsSet, winStart);
+  renderDuplexDna($('wb-duplex-grid'), visDna, visComp, visCmpDna, orfMeta, winStart, cur.dna.length);
+  renderMrnaTrack($('wb-track-rna'), visDna, visComp, visMrna, orfMeta, stopCodonsSet, winStart, cur.dna.length);
 
   const diffEl = $('wb-track-diff');
   diffEl.textContent = '';
@@ -339,7 +339,7 @@ async function refreshWorkbench() {
     const len = aln.alignedA.length;
     for (let i = 0; i < len; i++) {
       const col = document.createElement('div');
-      const isCodonEnd = isCodonBoundary(i, len, orfMeta);
+      const isCodonEnd = isCodonBoundary(i, len, orfMeta, winStart, cur.dna.length);
       col.className = `bp-col${isCodonEnd ? ' codon-end' : ''}`;
       col.dataset.codonIdx = String(Math.floor((winStart + i) / 3));
       const span = document.createElement('span');
@@ -383,16 +383,16 @@ async function refreshWorkbench() {
 
   const pGrid = $('wb-protein-grid');
   pGrid.textContent = '';
-  const seqTrackWidth = visDna.length > 0 ? computePrefixPx(visDna.length - 1, visDna.length, orfMeta) + NT_COL_W : 0;
+  const seqTrackWidth = visDna.length > 0 ? computePrefixPx(visDna.length - 1, visDna.length, orfMeta, winStart, cur.dna.length) + NT_COL_W : 0;
   const diffTrackWidth = compareWt && wild && !isWindowed && wild.dna.length > cur.dna.length
-    ? computePrefixPx(wild.dna.length - 1, wild.dna.length, orfMeta) + NT_COL_W
+    ? computePrefixPx(wild.dna.length - 1, wild.dna.length, orfMeta, winStart, wild.dna.length) + NT_COL_W
     : seqTrackWidth;
   pGrid.style.minWidth = `${diffTrackWidth}px`;
   const activeProtein = (orfMeta && orfMeta.hasOrf) ? orfMeta.protein : (orfMeta && !orfMeta.hasOrf ? [] : cur.protein);
   const winAaStart = Math.floor(winStart / 3);
   const winAaEnd = Math.ceil(winEnd / 3);
   const visProtein = isWindowed ? activeProtein.slice(winAaStart, winAaEnd) : activeProtein;
-  const leadPx = (orfMeta && orfMeta.hasOrf) ? computePrefixPx(orfMeta.fwdStart, cur.dna.length, orfMeta) : 0;
+  const leadPx = (orfMeta && orfMeta.hasOrf) ? computePrefixPx(orfMeta.fwdStart, cur.dna.length, orfMeta, 0, cur.dna.length) : 0;
   pGrid.style.paddingLeft = `${leadPx}px`;
   pGrid.style.flexDirection = 'row';
   const orderedProtein = (orfMeta && orfMeta.isReverse) ? [...visProtein].reverse() : visProtein;
@@ -563,7 +563,14 @@ async function refreshWorkbench() {
     compareWt && (!orfMeta || orfMeta.frame === '+1') && wild
       ? (isWindowed ? wild.biochemistry.hydropathyProfile.slice(winAaStart, winAaEnd) : wild.biochemistry.hydropathyProfile)
       : null,
-    { leadPx, isReverse: Boolean(orfMeta && orfMeta.isReverse), isSameAsWt: Boolean(wild && wild.dna === cur.dna), hasStop: hasStopInActive && !isWindowed, minTotalW: diffTrackWidth }
+    {
+      leadPx,
+      isReverse: Boolean(orfMeta && orfMeta.isReverse),
+      isSameAsWt: Boolean(wild && wild.dna === cur.dna),
+      hasStop: hasStopInActive && !isWindowed,
+      minTotalW: diffTrackWidth,
+      codonOffset: (orfMeta && orfMeta.hasOrf) ? Math.floor(orfMeta.fwdStart / 3) : 0
+    }
   );
 
   const orfList = $('wb-orf-list');
