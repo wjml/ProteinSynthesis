@@ -6,7 +6,7 @@
 
 import { convertCodingToTemplate } from './bio.js';
 import { addRecord, listRecords, deleteRecord, getPref, setPref, getJsonPref, saveMastery, saveFlashcardsSrs } from './store.js';
-import { openAaDialog } from './visuals_mol.js';
+import { openAaDialog } from './ribosome_aa_meta.js';
 import { ATLAS_CHAPTER_META } from './atlas_extras.js';
 import { initLocalIcons } from './icons.js';
 import { bindTtsButton, cancelAllTts, bindAccessibleTablist, setTtsRate } from './a11y_tts.js';
@@ -18,7 +18,6 @@ import { createRouter } from './core/router.js';
 import { initSearchPalette } from './core/search_palette.js';
 import { initGlossaryTooltips } from './core/glossary_tooltips.js';
 import { initMolecularWorkbench } from './workbench/molecular_controller.js';
-import { createBasicLabsController } from './workbench/basic_labs_controller.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -381,26 +380,36 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
   return { openProtein, openRibosome, openReplication, openTranscription, apis };
 }
 
-function createLabLoader({ state, getMol, getBasicLabs, studios, refs, router }) {
+function createLabLoader({ state, getMol, studios, refs, router }) {
+  const BASIC_LAB_IDS = new Set(['crispr', 'mendel', 'popgen', 'pedigree', 'karyotype']);
   const mountedLabs = new Set(['molecular']);
+  const basicLabPromises = new Map();
+  let basicLabsPromise = null;
   let researchMountPromise = null;
   let advGenMountPromise = null;
   let dogmaMountPromise = null;
   let researchTabsBound = false;
 
-  const ensureLab = (target) => {
-    if (!target) return Promise.resolve();
+  const ensureBasicLabs = () => {
+    basicLabsPromise ||= import('./workbench/basic_labs_controller.js').then(({ createBasicLabsController }) => (
+      refs.basicLabsApi = createBasicLabsController({
+        state,
+        onApplyEditedDna: (d) => getMol().applyEditedDna(d),
+        onMarkMission: (id) => getMol().markMissionDone(id),
+        onRefreshWorkbench: () => getMol().refreshWorkbench(),
+        onPushUndo: (v) => getMol().pushUndoSnapshot(v)
+      })
+    )).catch((err) => { basicLabsPromise = null; throw err; });
+    return basicLabsPromise;
+  };
+
+  const ensureLab = async (target) => {
+    if (!target) return;
     const firstMount = !mountedLabs.has(target);
     if (firstMount) {
       mountedLabs.add(target);
       hydrateLazyHost($(`lab-panel-${target}`));
-      const bl = getBasicLabs();
-      if (target === 'crispr') bl.mountCrisprLab();
-      else if (target === 'mendel') { bl.mountMendelLab(); bindAccessibleTablist('#mendel-mode-tabs', '[data-mendel-tab]'); }
-      else if (target === 'popgen') bl.mountPopgenLab();
-      else if (target === 'pedigree') bl.mountPedigreeLab();
-      else if (target === 'karyotype') bl.mountKaryotypeLab();
-      else if (target === 'research') {
+      if (target === 'research') {
         document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const tab = btn.dataset.resTab;
@@ -412,6 +421,19 @@ function createLabLoader({ state, getMol, getBasicLabs, studios, refs, router })
           });
         });
       }
+    }
+    if (BASIC_LAB_IDS.has(target)) {
+      if (!basicLabPromises.has(target)) {
+        const p = ensureBasicLabs().then((bl) => {
+          if (target === 'crispr') bl.mountCrisprLab();
+          else if (target === 'mendel') { bl.mountMendelLab(); bindAccessibleTablist('#mendel-mode-tabs', '[data-mendel-tab]'); }
+          else if (target === 'popgen') bl.mountPopgenLab();
+          else if (target === 'pedigree') bl.mountPedigreeLab();
+          else if (target === 'karyotype') bl.mountKaryotypeLab();
+        }).catch((err) => { basicLabPromises.delete(target); throw err; });
+        basicLabPromises.set(target, p);
+      }
+      await basicLabPromises.get(target);
     }
     if (target === 'dogma') {
       dogmaMountPromise ||= import('./dogma_central_studio.js').then(({ initDogmaCentralStudio }) => {
@@ -433,7 +455,9 @@ function createLabLoader({ state, getMol, getBasicLabs, studios, refs, router })
           }
         });
       }).catch((err) => { dogmaMountPromise = null; throw err; });
-      return dogmaMountPromise.then(() => refs.dogmaCentralApi?.refresh());
+      await dogmaMountPromise;
+      refs.dogmaCentralApi?.refresh();
+      return;
     }
     if (RESEARCH_STUDIO_LABS.has(target)) {
       researchMountPromise ||= import('./research_studio.js').then(({ initResearchStudio }) => {
@@ -444,18 +468,18 @@ function createLabLoader({ state, getMol, getBasicLabs, studios, refs, router })
             const codingDna = state.currentAnalysis?.complementDna || (isCodingInput ? rawIn : convertCodingToTemplate(rawIn));
             return { currentAnalysis: state.currentAnalysis, wildAnalysis: state.wildAnalysis, codingDna, isCodingInput };
           },
-          getActiveCrisprTarget: () => getBasicLabs().getLastCrisprTarget(),
+          getActiveCrisprTarget: () => refs.basicLabsApi?.getLastCrisprTarget?.() ?? null,
           onApplyEditedDna: (newInputDna) => getMol().applyEditedDna(newInputDna),
           exportSvgAsPng, serializeStandaloneSvg, downloadBlob
         });
       }).catch((err) => { researchMountPromise = null; throw err; });
-      return researchMountPromise.then(() => {
-        if (target === 'research' && !researchTabsBound) {
-          researchTabsBound = true;
-          bindAccessibleTablist('#research-mode-tabs', '[data-res-tab]');
-        }
-        refs.researchStudioApi?.mountLab(target);
-      });
+      await researchMountPromise;
+      if (target === 'research' && !researchTabsBound) {
+        researchTabsBound = true;
+        bindAccessibleTablist('#research-mode-tabs', '[data-res-tab]');
+      }
+      refs.researchStudioApi?.mountLab(target);
+      return;
     }
     if (target === 'regulation' || target === 'clinical') {
       advGenMountPromise ||= import('./advanced_genomics_studio.js').then(({ initAdvancedGenomicsStudio }) => {
@@ -482,13 +506,11 @@ function createLabLoader({ state, getMol, getBasicLabs, studios, refs, router })
           }
         });
       }).catch((err) => { advGenMountPromise = null; throw err; });
-      return advGenMountPromise.then(() => {
-        refs.advancedGenomicsApi?.mountLab(target);
-        if (target === 'regulation') bindAccessibleTablist('#reg-mode-tabs', '[data-reg-tab]');
-        if (target === 'clinical') bindAccessibleTablist('#clin-mode-tabs', '[data-clin-tab]');
-      });
+      await advGenMountPromise;
+      refs.advancedGenomicsApi?.mountLab(target);
+      if (target === 'regulation') bindAccessibleTablist('#reg-mode-tabs', '[data-reg-tab]');
+      if (target === 'clinical') bindAccessibleTablist('#clin-mode-tabs', '[data-clin-tab]');
     }
-    return Promise.resolve();
   };
   return ensureLab;
 }
@@ -661,6 +683,7 @@ async function init() {
     ribosomeOverride: null
   };
   const refs = {
+    basicLabsApi: null,
     researchStudioApi: null,
     advancedGenomicsApi: null,
     dogmaCentralApi: null,
@@ -669,7 +692,6 @@ async function init() {
     pedagogyApi: null
   };
   let molApi = null;
-  let basicLabs = null;
   let tourClosedSession = false;
 
   const initialCfg = getAppSettings();
@@ -716,7 +738,7 @@ async function init() {
     },
     onLayerChange: (layer) => {
       molApi?.refreshWorkbench();
-      basicLabs?.renderPedigree();
+      refs.basicLabsApi?.renderPedigree?.();
       studios?.apis.protein?.refresh?.();
       refs.dogmaCentralApi?.refresh?.();
       refs.evalStudioApi?.syncLayer?.(layer);
@@ -729,8 +751,12 @@ async function init() {
       const projSel = $('wb-projector-lab-select');
       if (projSel && projSel.value !== target) projSel.value = target;
       if (target === 'molecular') molApi?.refreshIfTracksDirty?.();
-      if (target === 'crispr' && $('wb-dna-input')?.value.trim() && !$('crispr-targets-list')?.children.length) {
-        $('crispr-scan-btn')?.click();
+      if (target === 'crispr') {
+        mountedP?.then(() => {
+          if ($('wb-dna-input')?.value.trim() && !$('crispr-targets-list')?.children.length) {
+            $('crispr-scan-btn')?.click();
+          }
+        });
       }
       if (target === 'research') mountedP?.then(() => refs.researchStudioApi?.refreshPcrAndSanger());
       return mountedP;
@@ -738,7 +764,7 @@ async function init() {
   });
 
   const studios = createStudioLaunchers({ state, getMol: () => molApi, router, ensureLabMounted: (t) => ensureLabMounted(t) });
-  ensureLabMounted = createLabLoader({ state, getMol: () => molApi, getBasicLabs: () => basicLabs, studios, refs, router });
+  ensureLabMounted = createLabLoader({ state, getMol: () => molApi, studios, refs, router });
   const views = createViewLoaders({ state, getMol: () => molApi, router, studios, refs });
   lazyHooks.atlas = views.ensureAtlasMounted;
   lazyHooks.evaluation = views.ensureEvalMounted;
@@ -757,13 +783,6 @@ async function init() {
       if (which === 'ribosome') return studios.openRibosome();
       if (which === 'structure') return studios.openProtein(1);
     }
-  });
-  basicLabs = createBasicLabsController({
-    state,
-    onApplyEditedDna: (d) => molApi.applyEditedDna(d),
-    onMarkMission: (id) => molApi.markMissionDone(id),
-    onRefreshWorkbench: () => molApi.refreshWorkbench(),
-    onPushUndo: (v) => molApi.pushUndoSnapshot(v)
   });
 
   router.bindNavigation();

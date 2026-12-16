@@ -856,7 +856,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v107/);
+  assert.match(swSrc, /protein-synthesis-beta-v108/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1662,7 +1662,7 @@ test('Rodada 5: Modularização estrutural (< 1.250 linhas em todo assets/js/bet
   assert.ok(betaJsFiles.length >= 45, `Esperava >= 45 arquivos em assets/js/beta, encontrou ${betaJsFiles.length}`);
 
   const swSrc = fs.readFileSync('sw.js', 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v107/);
+  assert.match(swSrc, /protein-synthesis-beta-v108/);
 
   const offenders = [];
   const missingFromSw = [];
@@ -1694,4 +1694,44 @@ test('Rodada 5: Modularização estrutural (< 1.250 linhas em todo assets/js/bet
   assert.equal(typeof rb.openAaDialog, 'function');
   assert.equal(typeof rb.anticodonFor, 'function');
   assert.ok(rr.REPL_ORG_MODELS && rr.REPL_ORG_MODELS.euk && rr.REPL_ORG_MODELS.prok);
+});
+
+test('Rodada 6A: Boot enxuto (< 1.05 MB core SW), lazy-load basic_labs, preload CSS, cache compressão/healthz e deps limpas', async () => {
+  const fs = await import('node:fs');
+  const appSrc = fs.readFileSync('assets/js/beta/app.js', 'utf8');
+  const molSrc = fs.readFileSync('assets/js/beta/workbench/molecular_controller.js', 'utf8');
+  const betaHtml = fs.readFileSync('beta.html', 'utf8');
+  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  const serverSrc = fs.readFileSync('server.js', 'utf8');
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+
+  // Zero import estático de visuals_mol.js ou basic_labs_controller.js no boot
+  assert.doesNotMatch(appSrc, /^import\s+[^\n]*from\s+['"]\.\/visuals_mol\.js['"]/m);
+  assert.doesNotMatch(appSrc, /^import\s+[^\n]*from\s+['"]\.\/workbench\/basic_labs_controller\.js['"]/m);
+  assert.match(appSrc, /import\('\.\/workbench\/basic_labs_controller\.js'\)/);
+  assert.match(molSrc, /from\s+['"]\.\.\/ribosome_aa_meta\.js['"]/);
+  assert.doesNotMatch(molSrc, /from\s+['"]\.\.\/visuals_mol\.js['"]/);
+
+  // Orçamento core SW reduzido abaixo de 1.05 MB
+  const coreBlock = swSrc.match(/const\s+BETA_CORE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
+  assert.ok(coreBlock);
+  const coreEntries = [...coreBlock[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  const coreBytes = coreEntries.reduce((sum, rel) => {
+    const file = rel === './' ? 'beta.html' : rel.replace(/^\.\//, '');
+    return sum + fs.statSync(file).size;
+  }, 0);
+  assert.ok(coreBytes < 1_050_000, `Esperava BETA_CORE_ASSETS < 1.05 MB, veio ${(coreBytes / 1024).toFixed(1)} KB`);
+
+  // Preload dos CSS críticos do primeiro fold
+  assert.match(betaHtml, /<link\s+rel="preload"\s+as="style"\s+href="\/assets\/style\/beta\/topbar\.css">/);
+  assert.match(betaHtml, /<link\s+rel="preload"\s+as="style"\s+href="\/assets\/style\/beta\/workbench\.css">/);
+  assert.match(betaHtml, /<link\s+rel="preload"\s+as="style"\s+href="\/assets\/style\/beta\/workbench_tracks\.css">/);
+
+  // Server LRU compression cache + /healthz
+  assert.match(serverSrc, /compressedCache/);
+  assert.match(serverSrc, /app\.get\('\/healthz'/);
+
+  // devDependencies ociosas removidas
+  assert.equal(pkg.devDependencies?.pixelmatch, undefined);
+  assert.equal(pkg.devDependencies?.pngjs, undefined);
 });

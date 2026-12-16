@@ -12,7 +12,7 @@ import {
   FALLBACK_DISEASES, GENETIC_CODES
 } from '../bio.js';
 import { addRecord, listRecords, deleteRecord, getPref, setPref, getJsonPrefArray } from '../store.js';
-import { renderCompositionChart, openAaDialog } from '../visuals_mol.js';
+import { renderCompositionChart, openAaDialog } from '../ribosome_aa_meta.js';
 import { hydrateIcons } from '../icons.js';
 import { isHostShelved, unshelveHost } from '../core/dom_shelf.js';
 import { downloadBlob, exportSvgAsPng, copyTextSafe, flashButtonFeedback, showBetaToast } from '../core/svg_export.js';

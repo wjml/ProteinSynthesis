@@ -14,8 +14,11 @@ if (process.env.TRUST_PROXY) {
 }
 app.use(express.json({ limit: '256kb' }));
 
-// Compressão Brotli/Gzip nativa (zero dependências externas) para payloads >= 1 KB
+// Compressão Brotli/Gzip nativa (zero dependências externas) com cache LRU em memória por (path, ETag, enc)
 const COMPRESSIBLE_RE = /^(?:text\/|application\/(?:javascript|json|manifest\+json|xml)|image\/svg\+xml)/i;
+const compressedCache = new Map();
+const COMPRESSED_CACHE_MAX_ENTRIES = 150;
+const COMPRESSED_CACHE_MAX_BYTES = 350_000;
 const acceptsEncoding = (ae, name) => {
   if (!new RegExp(`\\b${name}\\b`, 'i').test(ae)) return false;
   return !new RegExp(`\\b${name}\\b[^,]*;\\s*q\\s*=\\s*0(?:\\.0+)?\\b`, 'i').test(ae);
@@ -115,12 +118,21 @@ app.use((req, res, next) => {
       if (pendingHeadArgs) origWriteHead(...pendingHeadArgs);
       return origEnd(raw, cb);
     }
+    const cacheEtag = req.method === 'GET' && raw.length <= COMPRESSED_CACHE_MAX_BYTES ? res.getHeader('ETag') : null;
+    const cacheKey = cacheEtag ? `${req.path}|${cacheEtag}|${enc}` : null;
     const finishCompressed = (err, compressed) => {
       restoreRes();
       if (res.writableEnded || res.headersSent) return;
       if (err || !compressed) {
         if (pendingHeadArgs) origWriteHead(...pendingHeadArgs);
         return origEnd(raw, cb);
+      }
+      if (cacheKey && !compressedCache.has(cacheKey)) {
+        if (compressedCache.size >= COMPRESSED_CACHE_MAX_ENTRIES) {
+          const oldest = compressedCache.keys().next().value;
+          if (oldest !== undefined) compressedCache.delete(oldest);
+        }
+        compressedCache.set(cacheKey, compressed);
       }
       res.removeHeader('Content-Length');
       res.setHeader('Content-Encoding', enc);
@@ -135,6 +147,12 @@ app.use((req, res, next) => {
       if (pendingHeadArgs) origWriteHead(...pendingHeadArgs);
       return origEnd(compressed, cb);
     };
+    if (cacheKey && compressedCache.has(cacheKey)) {
+      const hit = compressedCache.get(cacheKey);
+      compressedCache.delete(cacheKey);
+      compressedCache.set(cacheKey, hit);
+      return finishCompressed(null, hit);
+    }
     if (enc === 'br') {
       zlib.brotliCompress(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }, finishCompressed);
     } else {
@@ -213,7 +231,12 @@ app.get('/sw.js', function (req, res) {
   res.sendFile(path.join(__dirname, 'sw.js'));
 });
 
-// API REST v1 — motor bioinformático e catálogo científico
+// Endpoint padrão de healthcheck (Docker/Render/Fly) + API REST v1
+app.get('/healthz', function (req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, status: 'healthy', version: '3.0.0', uptimeSec: Math.round(process.uptime()) });
+});
+
 app.get('/api/v1/health', function (req, res) {
   res.json({ ok: true, version: '3.0.0', engine: 'bioinformatics-v1' });
 });
