@@ -682,9 +682,9 @@
 .repl-side-ends-left,
 .repl-side-ends-right {
   display: grid;
-  grid-template-rows: 38px 58px 86px 58px 38px;
+  grid-template-rows: 11.5fr 17.5fr 26fr 17.5fr 11.5fr;
   align-items: center;
-  padding: var(--repl-pad-y) 10px;
+  padding: var(--repl-pad-y) 8px;
   background: var(--surface-alt);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -693,7 +693,7 @@
 }
 
 .repl-side-labels {
-  flex: 0 0 124px;
+  flex: 0 0 110px;
   padding: var(--repl-pad-y) 8px;
   border-right: 1px solid var(--border);
 }

@@ -75,11 +75,11 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     const openT = smoothstep(0.05, 0.85, animStep) * (1 - smoothstep(ph.elongEnd + 0.15, ph.elongEnd + 0.95, animStep));
     const stepFrac = animStep - Math.floor(animStep);
 
-    const dnaX0 = 136;
-    const dnaX1 = 738;
+    const dnaX0 = 132;
+    const dnaX1 = 846;
     const dnaMidY = 104;
-    const polX = 224 + elongFrac * 412;
-    const bubHalf = 92;
+    const polX = 224 + elongFrac * 518;
+    const bubHalf = 96;
 
     const bgLayer = [];
     const polBackLayer = [];
@@ -92,15 +92,15 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     const enzLayer = [];
 
     // ─── FAIXA 1: DUPLA-HÉLICE B-DNA 3D + BOLHA DE TRANSCRIÇÃO DESLIZANTE ───
-    bgLayer.push(`<rect x="12" y="10" width="796" height="194" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
-    bgLayer.push(`<text x="26" y="27" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">1. TRANSCRIÇÃO NO B-DNA 3D (MOLDE 3'→5' · SÍNTESE RNA 5'→3' · RE-ENROLAMENTO TRASEIRO)</text>`);
+    bgLayer.push(`<text x="16" y="20" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">1. TRANSCRIÇÃO NO B-DNA 3D (MOLDE 3'→5' · SÍNTESE RNA 5'→3' · RE-ENROLAMENTO TRASEIRO)</text>`);
+    bgLayer.push(`<line x1="16" y1="206" x2="904" y2="206" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="4 4"/>`);
 
     // Promotor com TBP/TFIID esculpido em formato de sela (ou complexo σ⁷⁰) abraçando o DNA
     enzLayer.push(
       `<g class="dogma-svg-hit" data-tx-hit="promoter" tabindex="0" role="button" aria-label="Promotor ${meta.promoter}">`,
-      `<path d="M 22 76 C 22 63, 45 61, 73 70 C 101 61, 124 63, 124 76 L 124 122 C 124 133, 101 133, 73 124 C 45 133, 22 133, 22 122 Z" fill="url(#tx-grad-tbp)" stroke="var(--enz-topo)" stroke-width="1.8"/>`,
-      `<text x="73" y="95" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isBasic ? 'Início do Gene' : (isEuk ? 'TATA Box (-30)' : '-35 / -10 Box')}</text>`,
-      `<text x="73" y="109" text-anchor="middle" font-size="7.0" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Promotor' : (isEuk ? 'Sela TBP / TFIID' : 'Pribnow (σ⁷⁰)')}</text>`,
+      `<path d="M 16 76 C 16 63, 39 61, 67 70 C 95 61, 118 63, 118 76 L 118 122 C 118 133, 95 133, 67 124 C 39 133, 16 133, 16 122 Z" fill="url(#tx-grad-tbp)" stroke="var(--enz-topo)" stroke-width="1.8"/>`,
+      `<text x="67" y="95" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isBasic ? 'Início do Gene' : (isEuk ? 'TATA Box (-30)' : '-35 / -10 Box')}</text>`,
+      `<text x="67" y="109" text-anchor="middle" font-size="7.0" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Promotor' : (isEuk ? 'Sela TBP / TFIID' : 'Pribnow (σ⁷⁰)')}</text>`,
       `</g>`
     );
 
@@ -181,10 +181,10 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
         if (bx >= hybridLeftX && bx <= activeFrontX) {
           hybridBases.push({ bx, yMolde: sp.yBot, rnaB, botB, c });
         }
-      } else if (absGap >= 13.5) {
+      } else if (absGap >= 15.5) {
         // B-DNA helicoidal 3D intacto (reaproveita gramática 3D da Replicação: rungs-back + fade suave)
         const sgn = gapY >= 0 ? 1 : -1;
-        const crossVis = smoothstep(13.5, 21.0, absGap);
+        const crossVis = smoothstep(15.5, 22.5, absGap);
         const hbHalf = Math.min(4.5, Math.max(2.5, absGap * 0.16));
         const hArm = Math.min(15.2, Math.max(0, absGap * 0.5 - hbHalf));
         const relief = Math.min(4.4, Math.max(1.2, hArm * 0.34));
@@ -216,10 +216,10 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       }
     }
 
-    frontLayer.push(`<text x="128" y="68" text-anchor="end" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5' Codif.</text>`);
-    frontLayer.push(`<text x="128" y="148" text-anchor="end" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3' Molde</text>`);
-    frontLayer.push(`<text x="744" y="92" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3' Codif.</text>`);
-    frontLayer.push(`<text x="744" y="121" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5' Molde</text>`);
+    frontLayer.push(`<text x="124" y="68" text-anchor="end" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5' Codif.</text>`);
+    frontLayer.push(`<text x="124" y="148" text-anchor="end" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3' Molde</text>`);
+    frontLayer.push(`<text x="852" y="92" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3' Codif.</text>`);
+    frontLayer.push(`<text x="852" y="121" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5' Molde</text>`);
 
     // Silhueta bilobada orgânica da RNA Polimerase com dissociação explícita na terminação
     const termLiftT = animStep >= ph.elongEnd + 0.35 ? smoothstep(ph.elongEnd + 0.35, m.totalSteps, animStep) : 0;
@@ -230,8 +230,8 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       `<path d="M ${(polX - 92).toFixed(1)} ${dnaMidY + 4} C ${(polX - 96).toFixed(1)} ${dnaMidY - 56}, ${(polX - 26).toFixed(1)} ${dnaMidY - 62}, ${polX.toFixed(1)} ${dnaMidY - 48} C ${(polX + 28).toFixed(1)} ${dnaMidY - 62}, ${(polX + 98).toFixed(1)} ${dnaMidY - 54}, ${(polX + 94).toFixed(1)} ${dnaMidY + 2} C ${(polX + 96).toFixed(1)} ${dnaMidY + 56}, ${(polX + 28).toFixed(1)} ${dnaMidY + 62}, ${polX.toFixed(1)} ${dnaMidY + 52} C ${(polX - 28).toFixed(1)} ${dnaMidY + 62}, ${(polX - 88).toFixed(1)} ${dnaMidY + 58}, ${(polX - 92).toFixed(1)} ${dnaMidY + 4} Z" fill="url(#tx-grad-pol)" stroke="var(--accent)" stroke-width="2.2"/>`,
       // Luva do canal de saída do ssRNA na parede inferior-esquerda da RNA Pol
       `<path d="M ${(polX - 88).toFixed(1)} ${dnaMidY + 22} Q ${(polX - 76).toFixed(1)} ${dnaMidY + 48} ${(polX - 60).toFixed(1)} ${dnaMidY + 52}" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/>`,
-      !isBasic ? `<circle cx="${(polX + 54).toFixed(1)}" cy="${dnaMidY - 26}" r="8.2" fill="color-mix(in srgb, var(--enz-lig) 20%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.3"/>` : '',
-      !isBasic ? `<text x="${(polX + 54).toFixed(1)}" y="${dnaMidY - 23.2}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Mg²⁺</text>` : '',
+      !isBasic ? `<circle cx="${(polX + 70).toFixed(1)}" cy="${dnaMidY - 46}" r="8.2" fill="color-mix(in srgb, var(--enz-lig) 20%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.3"/>` : '',
+      !isBasic ? `<text x="${(polX + 70).toFixed(1)}" y="${dnaMidY - 43.2}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Mg²⁺</text>` : '',
       `</g>`
     );
     const shownPolName = isBasic ? 'Copiadora RNA' : ((!isEuk && animStep >= 1.5) ? 'RNA Pol (core)' : meta.polName);
@@ -398,14 +398,13 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     }
 
     // ─── FAIXA 2: PROCESSAMENTO PROGRESSIVO DO PRÉ-RNAm (CAP 5' · U1/U2 · ATAQUE 2'-OH · LARIAT · POLI-A) ───
-    svgEl.setAttribute('viewBox', '12 6 796 396');
+    svgEl.setAttribute('viewBox', '0 0 920 396');
     const procLayer = [];
-    procLayer.push(`<rect x="12" y="212" width="796" height="189" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`);
-    procLayer.push(`<text x="26" y="230" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? "2. PROCESSAMENTO PASSO A PASSO DO PRÉ-RNAm (CAP 5' · U1/U2 → ATAQUE 2'-OH → LARIAT · POLI-A)" : "2. TRANSCRITO PROCARIÓTICO CONTÍNUO & TERMINADOR RHO-INDEPENDENTE"}</text>`);
+    procLayer.push(`<text x="16" y="224" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? "2. PROCESSAMENTO PASSO A PASSO DO PRÉ-RNAm (CAP 5' · U1/U2 → ATAQUE 2'-OH → LARIAT · POLI-A)" : "2. TRANSCRITO PROCARIÓTICO CONTÍNUO & TERMINADOR RHO-INDEPENDENTE"}</text>`);
 
-    const trackY = 352;
+    const trackY = 348;
     if (animStep < 0.15) {
-      procLayer.push(`<text x="410" y="314" text-anchor="middle" font-size="11" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Avance para abrir a bolha de transcrição e acompanhar a síntese e maturação do RNA</text>`);
+      procLayer.push(`<text x="460" y="310" text-anchor="middle" font-size="11.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Avance para abrir a bolha de transcrição e acompanhar a síntese e maturação do RNA</text>`);
     } else if (isEuk) {
       const capT = smoothstep(ph.cap5 - 0.85, ph.cap5, animStep);
       const spliceDockT = smoothstep(ph.spliceInit - 0.85, ph.spliceInit, animStep);
@@ -415,7 +414,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       const canTriggerSplice = animStep >= ph.spliceInit - 0.35 && animStep < ph.spliceLariat - 0.05;
       const segCount = Math.max(1, m.segments.length);
 
-      let curX = 46;
+      let curX = 34;
       if (capT > 0.04) {
         const capY = trackY - (1 - capT) * 34;
         procLayer.push(
@@ -431,8 +430,8 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
         curX += 24;
       }
 
-      const exonW = 122;
-      const intronWFull = 108;
+      const exonW = 138;
+      const intronWFull = 118;
       const intronWCur = intronWFull * (1 - lariatT);
       let drawX = curX;
       let prevKeptExonEnd = 0;
@@ -527,7 +526,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
 
       if (polyAT > 0.05) {
         const tailX = drawX + 10;
-        const tailW = Math.max(64, Math.round(166 * polyAT));
+        const tailW = Math.max(72, Math.round(180 * polyAT));
         const beadCount = Math.max(2, Math.round(7 * polyAT));
         procLayer.push(
           `<g class="dogma-svg-hit" data-tx-hit="polya" tabindex="0" role="button" aria-label="Clivagem AAUAAA e Cauda Poli-A" opacity="${polyAT.toFixed(2)}">`,
@@ -538,10 +537,10 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
           `</g>`
         );
       }
-      procLayer.push(`<text x="410" y="393" text-anchor="middle" font-size="7.2" font-family="var(--font-mono)" fill="var(--muted)">Arquitetura esquemática: íntrons genômicos evidenciados na maturação co-transcricional (CTD-Ser2P)</text>`);
+      procLayer.push(`<text x="460" y="389" text-anchor="middle" font-size="7.2" font-family="var(--font-mono)" fill="var(--muted)">Arquitetura esquemática: íntrons genômicos evidenciados na maturação co-transcricional (CTD-Ser2P)</text>`);
     } else {
       const termT = smoothstep(ph.terminator - 0.85, ph.terminator, animStep);
-      const barW = Math.max(150, Math.round(elongFrac * 475));
+      const barW = Math.max(170, Math.round(elongFrac * 580));
       const prokLabel = barW < 230
         ? "5' RNAm 3'"
         : (barW < 330 ? `5' RNAm (${m.matureMrna.length} nt) 3'` : `5' RNAm Procariótico (sem íntrons · ${m.matureMrna.length} nt) 3'`);

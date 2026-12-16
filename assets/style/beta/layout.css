@@ -590,11 +590,11 @@
 }
 
 .studio-stage-main {
-  padding: 14px 18px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 0;
   min-width: 0;
   overflow: hidden;
@@ -623,12 +623,12 @@
 
 .beta-dialog-xl .dlg-footer {
   flex: 0 0 auto;
-  padding: 8px 18px 10px;
+  padding: 6px 16px 8px;
   border-top: 1px solid var(--border-subtle);
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   z-index: var(--z-floating);
 }
 
@@ -640,7 +640,8 @@
 .beta-dialog-xl .dlg-footer .wb-actions-bar {
   position: static;
   bottom: auto;
-  padding: 4px 0 0;
+  margin-bottom: 0;
+  padding: 2px 0 0;
   border-top: none;
 }
 
@@ -672,7 +673,7 @@
   margin-bottom: 14px;
 }
 
-.beta-dialog-xl .wb-actions-bar {
+.beta-dialog-xl .wb-actions-bar:not(.sim-transport-bar) {
   position: sticky;
   bottom: -16px;
   z-index: var(--z-raised);

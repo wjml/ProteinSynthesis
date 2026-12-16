@@ -157,9 +157,12 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   const setPlayUI = (playing) => {
     ribo.playing = playing;
     if (!playBtn) return;
+    playBtn.setAttribute('aria-pressed', String(playing));
+    playBtn.setAttribute('aria-label', playing ? 'Pausar' : 'Reproduzir');
+    playBtn.title = playing ? 'Pausar (Espaço)' : 'Reproduzir (Espaço)';
     playBtn.innerHTML = playing
-      ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar'
-      : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir';
+      ? '<i class="fas fa-pause" aria-hidden="true"></i>'
+      : '<i class="fas fa-play" aria-hidden="true"></i>';
     hydrateIcons(playBtn);
   };
 
@@ -962,8 +965,9 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   openStructBtn?.addEventListener('click', () => {
     clearTimers();
     setPlayUI(false);
-    if (dialog.open) dialog.close();
-    onOpenStructure?.();
+    Promise.resolve(onOpenStructure?.()).finally(() => {
+      if (dialog.open) dialog.close();
+    });
   });
 
   createStudioTransport({

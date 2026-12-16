@@ -13,7 +13,7 @@ test('Série 7E — SW v115, split modular advanced_genomics_renderers.js e CSS 
   const labsCss = fs.readFileSync(path.join(root, 'assets/style/beta/labs_research.css'), 'utf8');
   const evalCss = fs.readFileSync(path.join(root, 'assets/style/beta/eval_pedagogy.css'), 'utf8');
 
-  assert.match(sw, /protein-synthesis-beta-v115/);
+  assert.match(sw, /protein-synthesis-beta-v116/);
   assert.match(sw, /advanced_genomics_renderers\.js/);
   assert.ok(agStudio.split('\n').length < 600, 'advanced_genomics_studio.js deve ficar enxuto após split');
   assert.ok(agRend.split('\n').length < 1250, 'advanced_genomics_renderers.js deve ficar < 1250 linhas');
@@ -76,4 +76,21 @@ test('Série 7E — Regulação, Genômica Clínica & Avaliação: 5 vias Reparo
   assert.match(pedSt, /viewBox="0 0 220 92"/);
   assert.match(pedSt, /viewBox="0 0 310 246"/);
   assert.match(pedSt, /'pedigree', 'karyotype', 'regulation', 'clinical'/);
+});
+
+test('Polimento Estúdios (v116) — transporte inline, botões-ícone, fundos homogêneos, Ribossomo sem colisão e troca open-before-close', () => {
+  const topbarCss = fs.readFileSync(path.join(root, 'assets/style/beta/topbar.css'), 'utf8');
+  const appJs = fs.readFileSync(path.join(root, 'assets/js/beta/app.js'), 'utf8');
+  const txRend = fs.readFileSync(path.join(root, 'assets/js/beta/transcription_renderer.js'), 'utf8');
+  const psRend = fs.readFileSync(path.join(root, 'assets/js/beta/protein_structure_renderer.js'), 'utf8');
+  const rbRend = fs.readFileSync(path.join(root, 'assets/js/beta/ribosome_renderer.js'), 'utf8');
+
+  assert.match(topbarCss, /\.sim-transport-bar\s*\{[\s\S]*flex-direction:\s*row/);
+  assert.match(topbarCss, /\.sim-icon-btn\s*\{/);
+  assert.match(appJs, /const prevDialogs = \[\.\.\.document\.querySelectorAll\('dialog\.beta-dialog-xl\[open\]'\)\]/);
+  assert.match(txRend, /viewBox', '0 0 920 396'/);
+  assert.doesNotMatch(txRend, /<rect x="12" y="10" width="796"/);
+  assert.doesNotMatch(psRend, /<rect x="4" y="4" width="\$\{W - 8\}" height="\$\{H - 8\}" rx="12" fill="var\(--bg\)"/);
+  assert.match(rbRend, /const lblX = pk\.id === 'siteP' \? \(pk\.x - 42\) : pk\.x;/);
+  assert.match(rbRend, /<rect x="414" y="46"/);
 });

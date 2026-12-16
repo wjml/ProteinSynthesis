@@ -350,7 +350,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
           onLoadDemo: () => getMol().loadCodingDemo(),
           onOpenRibosome: (payload) => {
             state.ribosomeOverride = payload?.matureMrna ? payload : null;
-            openRibosome();
+            return openRibosome();
           },
           onOpenNmd: async () => {
             await router.setMode('workbench');
@@ -821,11 +821,20 @@ async function init() {
     const sw = e.target.closest?.('[data-studio-switch]');
     if (!sw || sw.classList.contains('active')) return;
     const target = sw.dataset.studioSwitch;
-    document.querySelectorAll('dialog.beta-dialog-xl[open]').forEach((d) => d.close());
+    const prevDialogs = [...document.querySelectorAll('dialog.beta-dialog-xl[open]')];
+    const targetId = {
+      replication: 'replication-dialog',
+      transcription: 'transcription-dialog',
+      ribosome: 'ribosome-dialog',
+      structure: 'protein-structure-dialog'
+    }[target];
     if (target === 'replication') await studios.openReplication();
     else if (target === 'transcription') await studios.openTranscription();
     else if (target === 'ribosome') await studios.openRibosome();
     else if (target === 'structure') await studios.openProtein(1);
+    prevDialogs.forEach((d) => {
+      if (d.id !== targetId && d.open) d.close();
+    });
   });
   $('wb-tour-close-btn')?.addEventListener('click', () => { tourClosedSession = true; syncBasicTourCard(document.body.getAttribute('data-layer')); });
   $('wb-basic-tour-card')?.addEventListener('click', async (e) => {

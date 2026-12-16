@@ -166,9 +166,11 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     repl.playing = playing;
     if (!playBtn) return;
     playBtn.setAttribute('aria-pressed', String(playing));
+    playBtn.setAttribute('aria-label', playing ? 'Pausar' : 'Reproduzir');
+    playBtn.title = playing ? 'Pausar (Espaço)' : 'Reproduzir (Espaço)';
     playBtn.innerHTML = playing
-      ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar'
-      : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir';
+      ? '<i class="fas fa-pause" aria-hidden="true"></i>'
+      : '<i class="fas fa-play" aria-hidden="true"></i>';
     hydrateIcons(playBtn);
   };
 
@@ -182,7 +184,6 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       const svg = document.createElementNS(SVG_NS, 'svg');
       svg.id = 'repl-scene-svg';
       svg.setAttribute('class', 'repl-scene-svg');
-      svg.setAttribute('height', '330');
       svg.setAttribute('role', 'region');
       svg.setAttribute('aria-label', 'Forquilha de replicação semiconservativa do DNA');
 
@@ -265,7 +266,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   };
 
   const scrollForkToFocus = (instant = false) => {
-    if (!forkTrack) return;
+    if (!forkTrack || forkTrack.scrollWidth <= forkTrack.clientWidth + 4) return;
     const n = repl.dna.length;
     const focusCol = Math.min(Math.max(0, n - 1), Math.max(0, repl.idx - 1));
     const totalW = Number(repl.sceneSvg?.getAttribute('width') || 820);
@@ -897,8 +898,9 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   openTxBridgeBtn?.addEventListener('click', () => {
     clearTimers();
     setPlayUI(false);
-    if (dialog.open) dialog.close();
-    onOpenTranscription?.();
+    Promise.resolve(onOpenTranscription?.()).finally(() => {
+      if (dialog.open) dialog.close();
+    });
   });
 
   createStudioTransport({

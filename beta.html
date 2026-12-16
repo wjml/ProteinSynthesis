@@ -1180,10 +1180,10 @@
 
                 <div class="wb-actions-bar sim-transport-bar u-mb-10">
                   <div class="wb-actions">
-                    <button type="button" class="beta-btn-primary" id="dogma-play-btn"><i class="fas fa-play" aria-hidden="true"></i> Reproduzir Fluxo</button>
-                    <button type="button" class="beta-btn-secondary" id="dogma-prev-btn"><i class="fas fa-step-backward" aria-hidden="true"></i> Fase -1</button>
-                    <button type="button" class="beta-btn-secondary" id="dogma-next-btn"><i class="fas fa-step-forward" aria-hidden="true"></i> Fase +1</button>
-                    <button type="button" class="beta-btn-secondary" id="dogma-reset-btn"><i class="fas fa-undo" aria-hidden="true"></i> Reiniciar</button>
+                    <button type="button" class="beta-btn-primary sim-icon-btn" id="dogma-play-btn" aria-label="Reproduzir fluxo" title="Reproduzir fluxo (Espaço)"><i class="fas fa-play" aria-hidden="true"></i></button>
+                    <button type="button" class="beta-btn-secondary sim-icon-btn" id="dogma-prev-btn" aria-label="Fase anterior" title="Fase anterior (←)"><i class="fas fa-step-backward" aria-hidden="true"></i></button>
+                    <button type="button" class="beta-btn-secondary sim-icon-btn" id="dogma-next-btn" aria-label="Próxima fase" title="Próxima fase (→)"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+                    <button type="button" class="beta-btn-secondary sim-icon-btn" id="dogma-reset-btn" aria-label="Reiniciar" title="Reiniciar (R)"><i class="fas fa-undo" aria-hidden="true"></i></button>
                     <button type="button" class="beta-btn-secondary" id="dogma-challenge-btn" title="Testar conceito do Dogma Central"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint</button>
                   </div>
                   <label class="wt-compare-toggle">
@@ -2909,15 +2909,11 @@
 
       <div class="wb-actions-bar sim-transport-bar u-mb-0">
         <div class="wb-actions">
-          <button type="button" class="beta-btn-primary" id="ribo-play-btn"><i class="fas fa-play"></i>
-            Reproduzir</button>
-          <button type="button" class="beta-btn-secondary" id="ribo-back-btn" title="Recuar 1 passo (←)" disabled><i class="fas fa-step-backward"></i>
-            Passo -1</button>
-          <button type="button" class="beta-btn-secondary" id="ribo-step-btn"><i class="fas fa-step-forward"></i> Passo
-            +1</button>
-          <button type="button" class="beta-btn-secondary" id="ribo-reset-btn"><i class="fas fa-undo"></i>
-            Reiniciar</button>
-          <button type="button" class="beta-btn-secondary" id="ribo-challenge-btn" title="Testar conceito de tradução"><i class="fas fa-graduation-cap"></i>
+          <button type="button" class="beta-btn-primary sim-icon-btn" id="ribo-play-btn" aria-label="Reproduzir" title="Reproduzir (Espaço)"><i class="fas fa-play" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="ribo-back-btn" aria-label="Passo anterior" title="Passo anterior (←)" disabled><i class="fas fa-step-backward" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="ribo-step-btn" aria-label="Próximo passo" title="Próximo passo (→)"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="ribo-reset-btn" aria-label="Reiniciar" title="Reiniciar (R)"><i class="fas fa-undo" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary" id="ribo-challenge-btn" title="Testar conceito de tradução"><i class="fas fa-graduation-cap" aria-hidden="true"></i>
             Checkpoint</button>
         </div>
         <label class="wt-compare-toggle">
@@ -2974,7 +2970,7 @@
             </div>
             <p id="tx-pop-body"></p>
           </div>
-          <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="12 6 796 396" preserveAspectRatio="xMidYMid meet"></svg>
+          <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="0 0 920 396" preserveAspectRatio="xMidYMid meet"></svg>
         </div>
         <div id="tx-surgeon-bar" class="ribo-game-bar" hidden></div>
       </div>
@@ -3048,15 +3044,11 @@
 
       <div class="wb-actions-bar sim-transport-bar u-mb-0">
         <div class="wb-actions">
-          <button type="button" class="beta-btn-primary" id="tx-play-btn"><i class="fas fa-play"></i>
-            Reproduzir</button>
-          <button type="button" class="beta-btn-secondary" id="tx-back-btn" title="Recuar 1 etapa (←)" disabled><i class="fas fa-step-backward"></i>
-            Passo -1</button>
-          <button type="button" class="beta-btn-secondary" id="tx-step-btn"><i class="fas fa-step-forward"></i> Passo
-            +1</button>
-          <button type="button" class="beta-btn-secondary" id="tx-reset-btn"><i class="fas fa-undo"></i>
-            Reiniciar</button>
-          <button type="button" class="beta-btn-secondary" id="tx-challenge-btn" title="Testar conceito de transcrição e splicing"><i class="fas fa-graduation-cap"></i>
+          <button type="button" class="beta-btn-primary sim-icon-btn" id="tx-play-btn" aria-label="Reproduzir" title="Reproduzir (Espaço)"><i class="fas fa-play" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="tx-back-btn" aria-label="Etapa anterior" title="Etapa anterior (←)" disabled><i class="fas fa-step-backward" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="tx-step-btn" aria-label="Próxima etapa" title="Próxima etapa (→)"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="tx-reset-btn" aria-label="Reiniciar" title="Reiniciar (R)"><i class="fas fa-undo" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary" id="tx-challenge-btn" title="Testar conceito de transcrição e splicing"><i class="fas fa-graduation-cap" aria-hidden="true"></i>
             Checkpoint</button>
         </div>
         <label class="wt-compare-toggle">
@@ -3227,17 +3219,13 @@
 
       <div class="wb-actions-bar sim-transport-bar u-mb-0">
         <div class="wb-actions">
-          <button type="button" class="beta-btn-primary" id="repl-play-btn"><i class="fas fa-play"></i>
-            Reproduzir</button>
-          <button type="button" class="beta-btn-secondary" id="repl-back-btn" title="Recuar 1 passo (←)"><i class="fas fa-step-backward"></i>
-            Passo -1</button>
-          <button type="button" class="beta-btn-secondary" id="repl-step-btn"><i class="fas fa-step-forward"></i> Passo
-            +1</button>
-          <button type="button" class="beta-btn-secondary" id="repl-reset-btn"><i class="fas fa-undo"></i>
-            Reiniciar</button>
-          <button type="button" class="beta-btn-secondary" id="repl-challenge-btn" title="Abrir questão didática sobre o passo atual"><i class="fas fa-graduation-cap"></i>
+          <button type="button" class="beta-btn-primary sim-icon-btn" id="repl-play-btn" aria-label="Reproduzir" title="Reproduzir (Espaço)"><i class="fas fa-play" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="repl-back-btn" aria-label="Passo anterior" title="Passo anterior (←)"><i class="fas fa-step-backward" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="repl-step-btn" aria-label="Próximo passo" title="Próximo passo (→)"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="repl-reset-btn" aria-label="Reiniciar" title="Reiniciar (R)"><i class="fas fa-undo" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary" id="repl-challenge-btn" title="Abrir questão didática sobre o passo atual"><i class="fas fa-graduation-cap" aria-hidden="true"></i>
             Checkpoint</button>
-          <button type="button" class="beta-btn-secondary" id="repl-mismatch-btn" data-visible-layers="intermediate advanced" title="Simular incorporação de base incorreta e revisão exonucleásica 3'→5' (proofreading)"><i class="fas fa-exclamation-triangle"></i>
+          <button type="button" class="beta-btn-secondary" id="repl-mismatch-btn" data-visible-layers="intermediate advanced" title="Simular incorporação de base incorreta e revisão exonucleásica 3'→5' (proofreading)"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
             Simular Erro (Exo)</button>
           <button type="button" class="beta-btn-mini" id="repl-open-tx-btn" title="Continuar fluxo para Transcrição & Splicing com este DNA">
             Transcrever DNA →</button>
@@ -3387,10 +3375,10 @@
 
       <div class="wb-actions-bar sim-transport-bar u-mb-0">
         <div class="wb-actions">
-          <button type="button" class="beta-btn-primary" id="prot-play-btn"><i class="fas fa-play" aria-hidden="true"></i> Animar Dobramento (1ª→4ª)</button>
-          <button type="button" class="beta-btn-secondary" id="prot-prev-btn"><i class="fas fa-step-backward" aria-hidden="true"></i> Nível -1</button>
-          <button type="button" class="beta-btn-secondary" id="prot-next-btn"><i class="fas fa-step-forward" aria-hidden="true"></i> Nível +1</button>
-          <button type="button" class="beta-btn-secondary" id="prot-reset-btn"><i class="fas fa-undo" aria-hidden="true"></i> 1ª Ordem</button>
+          <button type="button" class="beta-btn-primary sim-icon-btn" id="prot-play-btn" aria-label="Animar dobramento 1ª→4ª" title="Animar dobramento 1ª→4ª (Espaço)"><i class="fas fa-play" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="prot-prev-btn" aria-label="Nível anterior" title="Nível anterior (←)"><i class="fas fa-step-backward" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="prot-next-btn" aria-label="Próximo nível" title="Próximo nível (→)"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+          <button type="button" class="beta-btn-secondary sim-icon-btn" id="prot-reset-btn" aria-label="Reiniciar (1ª Ordem)" title="Reiniciar para 1ª Ordem (R)"><i class="fas fa-undo" aria-hidden="true"></i></button>
           <button type="button" class="beta-btn-secondary" id="prot-challenge-btn" title="Testar conceito estrutural"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint</button>
         </div>
         <label class="wt-compare-toggle">

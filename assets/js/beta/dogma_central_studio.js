@@ -194,7 +194,10 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     }
     st.camTween = null;
     if (playBtn) {
-      playBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir Fluxo';
+      playBtn.setAttribute('aria-pressed', 'false');
+      playBtn.setAttribute('aria-label', 'Reproduzir fluxo');
+      playBtn.title = 'Reproduzir fluxo (Espaço)';
+      playBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i>';
       hydrateIcons(playBtn);
     }
   };
@@ -832,7 +835,10 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     st.playing = true;
     st.camTween = null;
     if (playBtn) {
-      playBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i> Pausar';
+      playBtn.setAttribute('aria-pressed', 'true');
+      playBtn.setAttribute('aria-label', 'Pausar');
+      playBtn.title = 'Pausar (Espaço)';
+      playBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i>';
       hydrateIcons(playBtn);
     }
     const startP = st.progress;

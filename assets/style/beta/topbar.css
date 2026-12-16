@@ -584,9 +584,28 @@
   border-color: var(--accent);
 }
 
-.sim-transport-bar {
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
+.wb-actions-bar.sim-transport-bar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-top: 4px;
+  border-top: none;
+}
+
+.wb-actions-bar.sim-transport-bar .wt-compare-toggle,
+.wb-actions-bar.sim-transport-bar .repl-right-controls {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.sim-icon-btn {
+  min-width: 38px;
+  min-height: 36px;
+  padding: 6px 11px;
+  justify-content: center;
+  gap: 0;
 }
 
 .beta-toast {

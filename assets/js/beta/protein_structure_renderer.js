@@ -167,9 +167,7 @@ export function createProteinStructureRenderer({
 
     const W = 860;
     const H = 340;
-    const bgParts = [
-      `<rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="12" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>`
-    ];
+    const bgParts = [];
     const underParts = [];
     const morphBackParts = [];
     const morphFrontParts = [];

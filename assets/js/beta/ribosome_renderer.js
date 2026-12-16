@@ -164,8 +164,8 @@ export function createRibosomeSceneRenderer({
     const dy60Init = isInit ? -18 * (1 - initJoin60T) : 0;
     const op60Init = isInit ? (0.74 + 0.26 * initJoin60T) : 1;
 
-    // Headroom citoplasmático no topo (+22px) para a cadeia nascente curvar sem cortar mesmo no estado dissociado!
-    const yOff = (ribo.polysome ? 28 : 0) + 22;
+    // Headroom citoplasmático no topo (+22px; +36px extras no Polissomo) para a cadeia nascente curvar sem colidir!
+    const yOff = (ribo.polysome ? 36 : 0) + 22;
     const dissocDy = done ? -12 : dy60Init;
     const yTop = yOff + dissocDy;
 
@@ -203,13 +203,13 @@ export function createRibosomeSceneRenderer({
       `<g class="dogma-svg-hit" data-ribo-hit="largeSub" tabindex="0" role="button" aria-label="Subunidade Maior ${m.largeSub}">`,
       `<path d="M 196 168 C 186 78, 248 44, 356 44 L 360 76 L 400 76 L 404 44 C 520 44, 574 78, 564 168 Z" fill="url(#rb3d-rad-accent)" stroke="var(--accent)" stroke-width="2.2" filter="url(#rb3d-shadow)"/>`,
       `<path d="M 218 106 C 232 62, 276 52, 344 52" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.34" pointer-events="none"/>`,
-      `<text x="${isBasic ? '218' : '254'}" y="74" font-size="${isBasic ? '9.0' : '10.5'}" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Subunidade Maior' : m.largeSub}</text>`,
+      `<text x="${isBasic ? '208' : '226'}" y="60" font-size="${isBasic ? '8.4' : '10.2'}" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Subunidade Maior' : m.largeSub}</text>`,
       `</g>`
     );
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="tunnel" tabindex="0" role="button" aria-label="Túnel de saída polipeptídica">`,
       `<rect x="358" y="38" width="44" height="40" rx="8" fill="url(#riboTunnelGrad)" stroke="var(--border)" stroke-dasharray="3 2" stroke-width="1.4"/>`,
-      `<text x="352" y="74" text-anchor="end" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Túnel</text>`,
+      `<text x="352" y="54" text-anchor="end" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Túnel</text>`,
       `</g>`
     );
     [
@@ -217,20 +217,22 @@ export function createRibosomeSceneRenderer({
       { id: 'siteP', x: SITE_P_X, label: 'P', basicLabel: 'Montagem', clr: 'var(--accent)' },
       { id: 'siteA', x: SITE_A_X, label: 'A', basicLabel: 'Entrada', clr: 'var(--base-t)' }
     ].forEach((pk) => {
+      const lblX = pk.id === 'siteP' ? (pk.x - 42) : pk.x;
+      const lblAnchor = pk.id === 'siteP' ? 'start' : 'middle';
       largeParts.push(
         `<g class="dogma-svg-hit" data-ribo-hit="${pk.id}" tabindex="0" role="button" aria-label="Sítio ${pk.label}">`,
-        `<rect x="${pk.x - 45}" y="80" width="90" height="86" rx="12" fill="color-mix(in srgb, ${pk.clr} 8%, var(--surface))" stroke="${pk.clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.94"/>`,
-        `<text x="${pk.x}" y="75" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="${pk.clr}">${isBasic ? pk.basicLabel : `Sítio ${pk.label}`}</text>`,
+        `<rect x="${pk.x - 45}" y="88" width="90" height="78" rx="12" fill="color-mix(in srgb, ${pk.clr} 8%, var(--surface))" stroke="${pk.clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.94"/>`,
+        `<text x="${lblX}" y="83" text-anchor="${lblAnchor}" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="${pk.clr}">${isBasic ? pk.basicLabel : `Sítio ${pk.label}`}</text>`,
         `</g>`
       );
     });
-    // PTC posicionado acima das bordas dos sítios P/A com fundo opaco — zero invasão das caixas!
+    // PTC posicionado no ombro superior direito da 60S/50S — 18px acima de Sítio A e livre do túnel/cadeia nascente!
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="ptc" tabindex="0" role="button" aria-label="Centro Peptidil-Transferase (${m.ptcRna})">`,
-      `<rect x="406" y="54" width="${isBasic ? 82 : 68}" height="21" rx="10.5" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 34%, var(--surface))' : 'var(--surface)'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.5}"/>`,
-      `<text x="${isBasic ? 447 : 440}" y="67.5" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${isBasic ? 'Montagem (PTC)' : m.ptcRna}</text>`,
+      `<rect x="414" y="46" width="${isBasic ? 88 : 68}" height="19" rx="9.5" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 34%, var(--surface))' : 'var(--surface)'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.5}"/>`,
+      `<text x="${isBasic ? 458 : 448}" y="58.5" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${isBasic ? 'Montagem (PTC)' : m.ptcRna}</text>`,
       ptcActive ? `<path d="M 392 98 Q 428 84 464 98" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
-      ptcActive && !isStop ? `<rect x="394" y="34" width="108" height="15" rx="7.5" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1.1"/><text x="448" y="44" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
+      ptcActive && !isStop ? `<rect x="414" y="25" width="108" height="15" rx="7.5" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1.1"/><text x="468" y="35.2" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
       `</g>`
     );
     largeParts.push(`</g>`);
@@ -325,13 +327,8 @@ export function createRibosomeSceneRenderer({
       const nTip = nodes[nodes.length - 1];
       const nBadgeText = hiddenNCount > 0 ? `N (+${hiddenNCount} aa)` : 'N-term';
       const nBadgeW = hiddenNCount > 0 ? 64 : 44;
-      const badgeAbove = nTip.x > 350;
-      const nBadgeX = badgeAbove
-        ? Math.max(8, nTip.x - nBadgeW / 2)
-        : Math.max(8, nTip.x - nBadgeW - 14);
-      const nBadgeY = badgeAbove
-        ? Math.max(4, nTip.y - 28)
-        : (nTip.y - 8);
+      const nBadgeX = Math.max(8, nTip.x - nBadgeW - 16);
+      const nBadgeY = Math.max(8, nTip.y - 8);
       chainBeads.push(
         `<rect x="${nBadgeX.toFixed(1)}" y="${nBadgeY.toFixed(1)}" width="${nBadgeW}" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/>`,
         `<text x="${(nBadgeX + nBadgeW / 2).toFixed(1)}" y="${(nBadgeY + 10.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${nBadgeText}</text>`
@@ -595,11 +592,11 @@ export function createRibosomeSceneRenderer({
       `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isBasic ? "Subunidade Menor · Leitura 5' → 3' ▶" : `${m.smallSub} · Centro Decodificador · Leitura 5' → 3' ▶`}</text>`,
       `</g>`,
       translocT > 0.05
-        ? `<g pointer-events="none"><rect x="314" y="${smallY + 34}" width="132" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/><text x="380" y="${smallY + 44.5}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">mRNA desliza ◀ 3 nt</text></g>`
+        ? `<g pointer-events="none"><rect x="314" y="${smallY + 33}" width="132" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/><text x="380" y="${smallY + 43.5}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">mRNA desliza ◀ 3 nt</text></g>`
         : ''
     ];
 
-    svgEl.setAttribute('viewBox', `4 6 748 ${ribo.polysome ? 336 : 302}`);
+    svgEl.setAttribute('viewBox', `4 4 748 ${ribo.polysome ? 344 : 310}`);
     riboPool.patchLayer('polysome', () => polyParts.join(''));
     riboPool.patchLayer('large', () => largeParts.join(''));
     riboPool.patchLayer('chain', () => `${chainLines.join('')}${chainBeads.join('')}`);

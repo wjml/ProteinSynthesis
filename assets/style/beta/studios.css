@@ -3,10 +3,10 @@
 .repl-side-ends-left,
 .repl-side-ends-right {
   justify-items: center;
-  padding: var(--repl-pad-y) 6px;
+  padding: var(--repl-pad-y) 4px;
   background: var(--surface);
   font-size: var(--text-xs);
-  flex: 0 0 42px;
+  flex: 0 0 34px;
 }
 
 .repl-side-ends-left {
@@ -84,14 +84,18 @@
   flex: 1;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-gutter: stable;
   padding: 0;
-  height: 330px;
+  min-height: 344px;
+  height: auto;
+  display: flex;
+  align-items: center;
 }
 
 .repl-scene-svg {
   display: block;
-  height: 330px;
-  min-width: 100%;
+  width: 100%;
+  height: auto;
   user-select: none;
 }
 
@@ -257,8 +261,10 @@
 
 .dogma-stage-frame,
 .prot-stage-wrap {
-  background: var(--bg);
-  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 6px;
   margin-bottom: 8px;
 }
 
@@ -307,8 +313,9 @@
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  padding: 10px 12px;
-  gap: 8px;
+  border-radius: 10px;
+  padding: 8px 10px;
+  gap: 6px;
 }
 
 .studio-stage-main .ribo-svg-wrap,
@@ -318,11 +325,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 4px 6px;
   margin-bottom: 0;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .studio-stage-main .ribo-shell .ribo-svg-wrap {
@@ -344,10 +351,10 @@
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .repl-stage .studio-stage-main {

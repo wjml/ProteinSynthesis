@@ -124,7 +124,10 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       st.rafId = 0;
     }
     if (playBtn) {
-      playBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i> Animar Dobramento (1ª→4ª)';
+      playBtn.setAttribute('aria-pressed', 'false');
+      playBtn.setAttribute('aria-label', 'Animar dobramento 1ª→4ª');
+      playBtn.title = 'Animar dobramento 1ª→4ª (Espaço)';
+      playBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i>';
       hydrateIcons(playBtn);
     }
   };
@@ -230,7 +233,10 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     if (st.progress >= 298) st.progress = 0;
     st.playing = true;
     if (playBtn) {
-      playBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i> Pausar';
+      playBtn.setAttribute('aria-pressed', 'true');
+      playBtn.setAttribute('aria-label', 'Pausar');
+      playBtn.title = 'Pausar (Espaço)';
+      playBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i>';
       hydrateIcons(playBtn);
     }
     const startP = st.progress;

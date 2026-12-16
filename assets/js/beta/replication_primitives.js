@@ -293,12 +293,12 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
     );
   }
 
-  // Fase 3: liberação destacada do dímero pirofosfato (PPi) deslocada para canal livre sem colidir com bases
+  // Fase 3: liberação destacada do dímero pirofosfato (PPi) deslocada para canal livre sem colidir com dNTP/bases
   if (progress >= 0.56) {
     const pT = smoothstep(0.56, 0.99, progress);
     const pFade = progress < 0.70 ? smoothstep(0.56, 0.70, progress) : 0.85;
-    const px = tx + 14 + 22 * pT;
-    const py = ty + dirY * (28 + 22 * pT);
+    const px = tx + 42 + 24 * pT;
+    const py = ty + dirY * (14 + 10 * pT);
     layerArr.push(
       `<g opacity="${pFade.toFixed(2)}" pointer-events="none">`,
       `<rect x="${(px - 8).toFixed(1)}" y="${(py - 6.5).toFixed(1)}" width="34" height="13" rx="6.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="1"/>`,

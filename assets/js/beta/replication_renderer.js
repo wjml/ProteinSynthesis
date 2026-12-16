@@ -61,8 +61,8 @@ export function createReplicationSceneRenderer({
     const totalW = Math.max(820, xEnd + (isTelomereActive ? 116 : 24));
     const yMid = 165;
 
-    svg.setAttribute('width', String(totalW));
-    svg.setAttribute('viewBox', `0 0 ${totalW} 330`);
+    svg.setAttribute('width', n > 28 ? String(totalW) : '100%');
+    svg.setAttribute('viewBox', `0 -10 ${totalW} 352`);
 
     // Classes síncronas no DOM preservando contrato dos controles & Playwright
     const syncOpen = pos === 0 ? 0 : Math.min(n, pos - 1);
@@ -74,7 +74,7 @@ export function createReplicationSceneRenderer({
     trackFrame?.classList.toggle('is-complete', pos >= limits.maxPos);
     trackFrame?.classList.toggle('is-left-fork', isLeftFork);
     if (repl.sceneRoot) {
-      repl.sceneRoot.setAttribute('transform', isLeftFork ? `translate(${totalW}, 330) scale(-1, -1)` : '');
+      repl.sceneRoot.setAttribute('transform', isLeftFork ? `translate(${totalW}, 332) scale(-1, -1)` : '');
     }
     const setEndTxt = (sel, txt) => {
       const el = trackFrame?.querySelector(sel);
@@ -754,9 +754,9 @@ export function createReplicationSceneRenderer({
             `<path d="M ${(mx - 14).toFixed(1)} 238 Q ${mx.toFixed(1)} 225 ${(mx + 14).toFixed(1)} 238" fill="none" stroke="var(--danger)" stroke-width="2.4" stroke-dasharray="3 2"/>`,
             `<circle cx="${mx}" cy="252" r="${pulse.toFixed(1)}" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.2" stroke-dasharray="3 2"/>`,
             `<circle class="repl-reflex-ring" cx="${mx}" cy="${wy.toFixed(1)}" r="${ringR}" fill="none" stroke="var(--danger)" stroke-width="2.6" stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringOff}" transform="rotate(-90 ${mx} ${wy.toFixed(1)})"/>`,
-            `<line x1="${badgeX.toFixed(1)}" y1="278" x2="${mx}" y2="${(wy + 10).toFixed(1)}" stroke="var(--danger)" stroke-width="1.4" stroke-dasharray="2.5 2"/>`,
-            `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="278" width="${badgeW}" height="18" rx="9" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.2"/>`,
-            `<text x="${badgeX.toFixed(1)}" y="289.8" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--on-danger)">⚠ Erro! Clique para Excisar (Exo 3'→5')</text>`,
+            `<line x1="${badgeX.toFixed(1)}" y1="281" x2="${mx}" y2="${(wy + 10).toFixed(1)}" stroke="var(--danger)" stroke-width="1.4" stroke-dasharray="2.5 2"/>`,
+            `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="281" width="${badgeW}" height="18" rx="9" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.2"/>`,
+            `<text x="${badgeX.toFixed(1)}" y="292.8" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--on-danger)">⚠ Erro! Clique para Excisar (Exo 3'→5')</text>`,
             `<rect x="${mx - 8.5}" y="${(wy - 9).toFixed(1)}" width="17" height="18" rx="3.5" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.5"/>`,
             `<text x="${mx}" y="${(wy + 3.2).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="var(--on-danger)">${wrongB}</text>`,
             `</g>`
@@ -953,7 +953,7 @@ export function createReplicationSceneRenderer({
     fillLayer('repl-layer-cols', colMarkers.join(''));
     const flipDirText = (txt) => (isLeftFork ? String(txt).replace(/▶/g, 'TMP_L').replace(/◀/g, '▶').replace(/TMP_L/g, '◀') : txt);
     fillLayer('repl-layer-callouts-top', renderCalloutLane(topCallouts.map(it => ({ ...it, text: flipDirText(it.text) })), 9, 14, totalW));
-    fillLayer('repl-layer-callouts-bot', renderCalloutLane(botCallouts.map(it => ({ ...it, text: flipDirText(it.text) })), 319, -16, totalW));
+    fillLayer('repl-layer-callouts-bot', renderCalloutLane(botCallouts.map(it => ({ ...it, text: flipDirText(it.text) })), 324, -15, totalW));
 
     // Atualiza HUD fixo respeitando limits.maxPos e totalFrags
     const shownOpen = pos === 0 ? 0 : Math.min(n, pos - 1);

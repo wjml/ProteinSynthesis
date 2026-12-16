@@ -101,9 +101,12 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   const setPlayUI = (playing) => {
     tx.playing = playing;
     if (!playBtn) return;
+    playBtn.setAttribute('aria-pressed', String(playing));
+    playBtn.setAttribute('aria-label', playing ? 'Pausar' : 'Reproduzir');
+    playBtn.title = playing ? 'Pausar (Espaço)' : 'Reproduzir (Espaço)';
     playBtn.innerHTML = playing
-      ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar'
-      : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir';
+      ? '<i class="fas fa-pause" aria-hidden="true"></i>'
+      : '<i class="fas fa-play" aria-hidden="true"></i>';
     hydrateIcons(playBtn);
   };
 
@@ -604,12 +607,13 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   openRiboBtn?.addEventListener('click', () => {
     clearTimers();
     setPlayUI(false);
-    dialog.close();
     const matureMrna = tx.model?.matureMrna || '';
     const altLabel = tx.org === 'prok'
       ? "RNAm Procariótico (5'→3')"
       : (tx.altSplice ? "Isoforma Alternativa (ΔÉxon 2)" : "Isoforma Canônica (Éxons 1–2–3)");
-    onOpenRibosome?.({ matureMrna, label: altLabel });
+    Promise.resolve(onOpenRibosome?.({ matureMrna, label: altLabel })).finally(() => {
+      if (dialog.open) dialog.close();
+    });
   });
 
   openNmdBtn?.addEventListener('click', () => {
