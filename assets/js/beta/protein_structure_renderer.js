@@ -276,7 +276,7 @@ export function createProteinStructureRenderer({
         const cx = resCoords[i].x;
         const nx = resCoords[i + 1].x;
         if (m12 < 0.35 && !isBasic) {
-          underParts.push(`<text x="${((cx + nx) * 0.5).toFixed(1)}" y="74" text-anchor="middle" font-size="6.8" font-family="var(--font-mono)" fill="var(--muted)" opacity="${(1 - m12 / 0.35).toFixed(2)}">ω</text>`);
+          underParts.push(`<text x="${((cx + nx) * 0.5).toFixed(1)}" y="74" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)" opacity="${(1 - m12 / 0.35).toFixed(2)}">ω</text>`);
         }
       }
       // Caixa ampliada com Plano Amida Isométrico 3D (~120° trigonal planar trans) e átomos esféricos sombreados
@@ -297,7 +297,7 @@ export function createProteinStructureRenderer({
       );
       emit3dSphere(underParts, { cx: 254, cy: 252, r: 14, fill: 'url(#ps3d-bead-apolar)', label: 'Cα₁', ink: 'var(--on-chem-apolar)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
       emit3dSphere(underParts, { cx: 356, cy: 224, r: 13, fill: 'var(--surface)', stroke: 'var(--fg)', strokeWidth: 1.9, label: 'C', ink: 'var(--fg)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
-      emit3dSphere(underParts, { cx: 356, cy: 194, r: 9.2, fill: 'url(#ps3d-bead-danger)', label: 'O', ink: '#fff', fontSize: 8.2 });
+      emit3dSphere(underParts, { cx: 356, cy: 194, r: 9.2, fill: 'url(#ps3d-bead-danger)', label: 'O', ink: 'var(--on-danger)', fontSize: 8.2 });
       emit3dSphere(underParts, { cx: 462, cy: 248, r: 13, fill: 'var(--surface)', stroke: 'var(--accent)', strokeWidth: 1.9, label: 'N', ink: 'var(--accent)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
       emit3dSphere(underParts, { cx: 462, cy: 274, r: 8.2, fill: 'url(#ps3d-bead-basic)', label: 'H', ink: 'var(--on-chem-basic)', fontSize: 7.8 });
       emit3dSphere(underParts, { cx: 566, cy: 220, r: 14, fill: 'url(#ps3d-bead-polar)', label: 'Cα₂', ink: 'var(--on-chem-polar)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
@@ -359,7 +359,7 @@ export function createProteinStructureRenderer({
       underParts.push(
         `<g class="dogma-svg-hit" data-prot-beta-mode="toggle" tabindex="0" role="button" aria-label="Alternar folha-β antiparalela e paralela">`,
         `<rect x="720" y="50" width="102" height="18" rx="9" fill="color-mix(in srgb, var(--base-c) 16%, var(--surface))" stroke="var(--base-c)" stroke-width="1.2"/>`,
-        `<text x="771" y="61.8" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--base-c)">⇄ ${isPara ? 'Ver Antiparalela' : 'Ver Paralela'}</text>`,
+        `<text x="771" y="62.2" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-c)">⇄ ${isPara ? 'Ver Antiparalela' : 'Ver Paralela'}</text>`,
         `</g>`
       );
 
@@ -413,7 +413,7 @@ export function createProteinStructureRenderer({
         `<text x="42" y="315" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">■ α-Hélice: ${ss.pctAlpha}%</text>`,
         `<text x="210" y="315" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--base-c)">■ Folha-β: ${ss.pctBeta}%</text>`,
         `<text x="370" y="315" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">■ Volta-β / Coil: ${ss.pctTurnCoil}%</text>`,
-        showShortCfNote ? `<text x="42" y="327.5" font-size="6.9" font-family="var(--font-mono)" fill="var(--muted)">Nota (&lt;15 aa): Chou-Fasman em trechos curtos superestima folha-β (na β-globina nativa, resíduos 5–18 formam a Hélice A).</text>` : '',
+        showShortCfNote ? `<text x="42" y="328" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)">Nota (&lt;15 aa): Chou-Fasman em trechos curtos superestima folha-β (na β-globina nativa, resíduos 5–18 formam a Hélice A).</text>` : '',
         `</g>`
       );
     }
@@ -551,7 +551,7 @@ export function createProteinStructureRenderer({
         if (p < 62) {
           const lblOp = totalOp * (1 - smoothstep(32, 62, p));
           if (lblOp > 0.08 && pt.i < showRes1Count) {
-            morphFrontParts.push(`<text x="${pt.x.toFixed(1)}" y="${(pt.y + 27).toFixed(1)}" text-anchor="middle" font-size="6.9" font-weight="${pt.isMut ? 800 : 600}" font-family="var(--font-mono)" fill="${pt.isMut ? 'var(--danger)' : 'var(--muted)'}" opacity="${lblOp.toFixed(2)}">${pt.i + 1}·${pt.r.abbr}${pt.isMut ? '★' : ''}</text>`);
+            morphFrontParts.push(`<text x="${pt.x.toFixed(1)}" y="${(pt.y + 27).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="${pt.isMut ? 800 : 600}" font-family="var(--font-mono)" fill="${pt.isMut ? 'var(--danger)' : 'var(--muted)'}" opacity="${lblOp.toFixed(2)}">${pt.i + 1}·${pt.r.abbr}${pt.isMut ? '★' : ''}</text>`);
           }
         }
       });
@@ -597,14 +597,14 @@ export function createProteinStructureRenderer({
         overlayParts.push(`<text x="430" y="254" text-anchor="middle" font-size="8.6" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">Tripla-hélice dextrogira ([α1(I)]₂α2(I) · Repetição Gly–Pro–Hidroxiprolina)</text>`);
         overlayParts.push(`<text x="430" y="274" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--muted)">Glicina (cadeia H) encaixa no eixo apertado; deficiência de Vitamina C impede hidroxilação → Escorbuto.</text>`);
         if (!isBasic) {
-          overlayParts.push(`<text x="430" y="292" text-anchor="middle" font-size="7.2" font-family="var(--font-mono)" fill="var(--accent)">Prolil 4-hidroxilase (O₂, α-KG, Fe²⁺, Vit. C) gera 4(R)-Hidroxiprolina → efeito gauche estereoeletrônico pré-organiza a hélice.</text>`);
+          overlayParts.push(`<text x="430" y="292" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--accent)">Prolil 4-hidroxilase (O₂, α-KG, Fe²⁺, Vit. C) gera 4(R)-Hidroxiprolina → efeito gauche estereoeletrônico pré-organiza a hélice.</text>`);
         }
       } else if (model.key === 'insulin') {
         const sep = 26 * (1 - dock);
         overlayParts.push(
           `<rect x="190" y="${(86 - sep).toFixed(1)}" width="480" height="58" rx="28" fill="url(#ps3d-vol-accent)" stroke="var(--accent)" stroke-width="2.4" filter="url(#ps3d-shadow)"/>`,
           `<path d="M 278 ${(86 - sep).toFixed(1)} Q 332 ${(54 - sep).toFixed(1)} 386 ${(86 - sep).toFixed(1)}" fill="none" stroke="var(--supercoil)" stroke-width="3.2" stroke-linecap="round"/>`,
-          `<text x="332" y="${(64 - sep).toFixed(1)}" text-anchor="middle" font-size="6.9" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">S–S intra (A6–A11)</text>`,
+          `<text x="332" y="${(64 - sep).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">S–S intra (A6–A11)</text>`,
           `<text x="430" y="${(120 - sep).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">CADEIA A (21 aa · 1 ponte intracadeia CysA6–CysA11)</text>`,
           `<rect x="150" y="${(202 + sep).toFixed(1)}" width="560" height="64" rx="30" fill="url(#ps3d-vol-lead)" stroke="var(--base-c)" stroke-width="2.4" filter="url(#ps3d-shadow)"/>`,
           `<text x="430" y="${(239 + sep).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-c)">CADEIA B (30 aa · clivada da pró-insulina)</text>`,
@@ -638,8 +638,8 @@ export function createProteinStructureRenderer({
         const stopX = startX + shown.length * step + 18;
         overlayParts.push(
           `<rect x="${stopX}" y="130" width="78" height="32" rx="8" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.5" filter="url(#ps3d-shadow)"/>`,
-          `<text x="${stopX + 39}" y="150" text-anchor="middle" font-size="9.6" font-weight="800" font-family="var(--font-mono)" fill="#fff">■ STOP</text>`,
-          `<text x="430" y="206" text-anchor="middle" font-size="9.2" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">TRADUÇÃO INTERROMPIDA (${res.length} aa) → SEM MONTAGEM QUATERNÁRIA (DEGRADAÇÃO NMD)</text>`,
+          `<text x="${stopX + 39}" y="150" text-anchor="middle" font-size="9.6" font-weight="800" font-family="var(--font-mono)" fill="var(--on-danger)">■ STOP</text>`,
+          `<text x="430" y="206" text-anchor="middle" font-size="9.2" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${isBasic ? `PROTEÍNA CORTADA CEDO (${res.length} aa) → NÃO MONTA COMPLEXO` : `TRADUÇÃO INTERROMPIDA (${res.length} aa) → SEM MONTAGEM QUATERNÁRIA (DEGRADAÇÃO NMD)`}</text>`,
           `<text x="430" y="274" text-anchor="middle" font-size="8.0" font-family="var(--font-mono)" fill="var(--muted)">Mutações nonsense eliminam domínios C-terminais essenciais, gerando perda de função (LoF).</text>`
         );
       } else if (model.quaternaryKind === 'cftr' || model.quaternaryKind === 'monomer') {
@@ -647,8 +647,8 @@ export function createProteinStructureRenderer({
         overlayParts.push(
           `<rect x="130" y="64" width="600" height="176" rx="18" fill="color-mix(in srgb, ${isCftr ? 'var(--danger)' : 'var(--accent)'} 10%, var(--surface))" stroke="${isCftr ? 'var(--danger)' : 'var(--accent)'}" stroke-width="2" filter="url(#ps3d-shadow)"/>`,
           `<ellipse cx="430" cy="148" rx="150" ry="56" fill="url(#ps3d-vol-${isCftr ? 'danger' : 'accent'})" stroke="${isCftr ? 'var(--danger)' : 'var(--accent)'}" stroke-width="2.4" filter="url(#ps3d-shadow)"/>`,
-          `<text x="430" y="142" text-anchor="middle" font-size="11.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${isCftr ? 'CFTR MONOMÉRICO (TMD1–NBD1–R–TMD2–NBD2)' : `MONÔMERO FUNCIONAL (${res.length} aa)`}</text>`,
-          `<text x="430" y="164" text-anchor="middle" font-size="8.6" font-weight="700" font-family="var(--font-mono)" fill="${isCftr ? 'var(--danger)' : 'var(--muted)'}">${isCftr ? 'ΔF508: misfolding no NBD1 → retenção no RE e degradação (ERAD)' : 'Atua em nível terciário completo (não forma tetrâmero α₂β₂)'}</text>`,
+          `<text x="430" y="142" text-anchor="middle" font-size="11.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${isCftr ? (isBasic ? 'CANAL DE CLORO (CFTR — 1 CADEIA)' : 'CFTR MONOMÉRICO (TMD1–NBD1–R–TMD2–NBD2)') : `MONÔMERO FUNCIONAL (${res.length} aa)`}</text>`,
+          `<text x="430" y="164" text-anchor="middle" font-size="8.6" font-weight="700" font-family="var(--font-mono)" fill="${isCftr ? 'var(--danger)' : 'var(--muted)'}">${isCftr ? (isBasic ? 'Perda de 1 aminoácido (ΔF508) → proteína dobra errado e é reciclada' : 'ΔF508: misfolding no NBD1 → retenção no RE e degradação (ERAD)') : 'Atua em nível terciário completo (não forma tetrâmero α₂β₂)'}</text>`,
           `<text x="430" y="274" text-anchor="middle" font-size="8.0" font-family="var(--font-mono)" fill="var(--muted)">A estrutura 4ª ocorre apenas em proteínas oligoméricas (≥2 subunidades polipeptídicas associadas).</text>`
         );
       } else if (isHemePath) {
@@ -683,7 +683,7 @@ export function createProteinStructureRenderer({
               // Anel porfirínico em losango + átomo Fe²⁺ esférico
               `<polygon points="${hx},${hy - 8} ${hx + 9},${hy} ${hx},${hy + 8} ${hx - 9},${hy}" fill="color-mix(in srgb, var(--base-g) 28%, var(--surface))" stroke="var(--base-g)" stroke-width="1.1"/>`
             );
-            emit3dSphere(overlayParts, { cx: hx, cy: hy, r: 4.8, fill: 'url(#ps3d-bead-acid)', label: 'Fe', ink: '#fff', fontSize: 4.8 });
+            emit3dSphere(overlayParts, { cx: hx, cy: hy, r: 5.8, fill: 'url(#ps3d-bead-acid)', label: 'Fe', ink: 'var(--on-chem-acid)', fontSize: 7.5 });
             // Moléculas O₂ acopladas no estado R e liberadas radialmente na transição R→T (desoxi-HbS)
             const o2Op = isSickle ? Math.max(0, 1 - rt * 1.15) : 0.92;
             if (o2Op > 0.05) {
@@ -692,12 +692,12 @@ export function createProteinStructureRenderer({
               const ox = hx + 9 + Math.cos(ang) * drift;
               const oy = hy - 8 + Math.sin(ang) * drift;
               overlayParts.push(
-                `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="4.2" fill="var(--strand-lead)" stroke="var(--surface)" stroke-width="1" opacity="${o2Op.toFixed(2)}"/>`,
-                `<text x="${ox.toFixed(1)}" y="${(oy + 1.8).toFixed(1)}" text-anchor="middle" font-size="4.4" font-weight="800" font-family="var(--font-mono)" fill="var(--surface)" opacity="${o2Op.toFixed(2)}">O₂</text>`
+                `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="5.5" fill="var(--strand-lead)" stroke="var(--surface)" stroke-width="1" opacity="${o2Op.toFixed(2)}"/>`,
+                `<text x="${ox.toFixed(1)}" y="${(oy + 2.5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--on-strand-lead)" opacity="${o2Op.toFixed(2)}">O₂</text>`
               );
             }
             if (s.hasVal6) {
-              emit3dSphere(overlayParts, { cx: sx + 39 + rt * 5, cy: sy, r: 8.6, fill: 'url(#ps3d-bead-danger)', label: 'V6', ink: '#fff', fontSize: 6.4 });
+              emit3dSphere(overlayParts, { cx: sx + 39 + rt * 5, cy: sy, r: 9.2, fill: 'url(#ps3d-bead-danger)', label: 'V6', ink: 'var(--on-danger)', fontSize: 7.5 });
             }
             if (s.hasPocket) {
               const notch = 3 + 11 * rt;
@@ -719,7 +719,7 @@ export function createProteinStructureRenderer({
           overlayParts.push(`<polygon points="${(arrowX1 - 6).toFixed(1)},135 ${(arrowX1 + 4).toFixed(1)},140 ${(arrowX1 - 6).toFixed(1)},145" fill="var(--danger)" opacity="${dockOp.toFixed(2)}"/>`);
           overlayParts.push(`<text x="${((arrowX0 + arrowX1) * 0.5).toFixed(1)}" y="130" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)" opacity="${dockOp.toFixed(2)}">Val6 → bolso β₂</text>`);
           overlayParts.push(`<text x="${(t2x + 100).toFixed(1)}" y="144" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)" opacity="${dockOp.toFixed(2)}">··· fibra 14-fil.</text>`);
-          overlayParts.push(`<text x="430" y="272" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">POLIMERIZAÇÃO DE DESOXI-HbS: Val6 (cadeia β₁) encaixa no bolso Phe85/Leu88 (cadeia β₂ vizinha)</text>`);
+          overlayParts.push(`<text x="430" y="272" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${isBasic ? 'HEMOGLOBINA FALCIFORME (HbS): sem O₂, as moléculas grudam em fibras rígidas' : 'POLIMERIZAÇÃO DE DESOXI-HbS: Val6 (cadeia β₁) encaixa no bolso Phe85/Leu88 (cadeia β₂ vizinha)'}</text>`);
         } else {
           drawTetramer(208, 174, 0);
           drawTetramer(510, 174, 0);
@@ -728,7 +728,7 @@ export function createProteinStructureRenderer({
 
         // Mini-Inset Hemácia (RBC): Bicôncava normal vs morphing R→T para Foice rígida
         overlayParts.push(`<rect x="720" y="42" width="122" height="104" rx="10" fill="var(--surface)" stroke="${isSickle ? 'var(--danger)' : 'var(--accent)'}" stroke-width="1.3" filter="url(#ps3d-shadow)"/>`);
-        overlayParts.push(`<text x="781" y="57" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${isSickle ? 'var(--danger)' : 'var(--accent)'}">NÍVEL CELULAR</text>`);
+        overlayParts.push(`<text x="781" y="57" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${isSickle ? 'var(--danger)' : 'var(--accent)'}">NÍVEL CELULAR</text>`);
         if (isSickle) {
           const discOp = Math.max(0, 1 - smoothstep(0.15, 0.72, rt));
           const sickleOp = smoothstep(0.18, 0.85, rt);
@@ -748,12 +748,12 @@ export function createProteinStructureRenderer({
               `</g>`
             );
           }
-          overlayParts.push(`<text x="781" y="134" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${rt >= 0.45 ? 'Hemácia em foice (T)' : 'Hemácia em foice (R→T)'}</text>`);
+          overlayParts.push(`<text x="781" y="134" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${rt >= 0.45 ? 'Hemácia em foice (T)' : 'Hemácia em foice (R→T)'}</text>`);
         } else {
           overlayParts.push(
             `<ellipse cx="781" cy="92" rx="30" ry="20" fill="url(#ps3d-rbc-healthy)" stroke="var(--danger)" stroke-width="1.3"/>`,
             `<ellipse cx="781" cy="92" rx="14" ry="8.5" fill="color-mix(in srgb, var(--danger) 58%, #090d16)" opacity="0.52"/>`,
-            `<text x="781" y="134" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Hemácia normal</text>`
+            `<text x="781" y="134" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Hemácia normal</text>`
           );
         }
 

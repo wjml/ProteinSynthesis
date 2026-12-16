@@ -147,7 +147,7 @@
 
 .ribo-codon-pill.is-stop.is-current {
   background: var(--base-u);
-  color: var(--ink-on-dark);
+  color: var(--on-base-u);
 }
 
 .ribo-subunit-30s {

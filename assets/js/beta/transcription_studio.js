@@ -20,6 +20,8 @@ import {
 import { translateRna } from './bio.js';
 import { createStudioTransport } from './studio_transport.js';
 import { notifyMissionDone } from './workbench/missions_engine.js';
+import { getPref } from './store.js';
+import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
 import { createTranscriptionRenderer } from './transcription_renderer.js';
 
 export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome, onOpenNmd, bindOpenBtn = true }) {
@@ -78,6 +80,8 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     timer: 0,
     rafId: 0,
     cpIdx: 0,
+    cpHits: 0,
+    cpTotal: 0,
     model: null
   };
 
@@ -328,8 +332,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     tx.step = clamped;
     syncHudAndMeta(clamped, m);
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (instant || reduce || Math.abs(tx.animStep - clamped) < 0.001) {
+    if (instant || isReducedMotion() || Math.abs(tx.animStep - clamped) < 0.001) {
       if (tx.rafId) {
         cancelAnimationFrame(tx.rafId);
         tx.rafId = 0;
@@ -383,7 +386,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       return;
     }
     if (tx.rafId) cancelAnimationFrame(tx.rafId);
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
+    const reduce = isReducedMotion();
     let lastTs = performance.now();
     let lastSyncedInt = Math.floor(tx.animStep);
     const tickUnified = (now) => {
@@ -568,7 +571,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     if (!cpCard || !cpQEl || !cpOptsEl || !cpFbEl) return;
     const layer = document.body?.getAttribute('data-layer') || 'intermediate';
     const pool = getCheckpointsForLayer(TX_CHECKPOINTS, layer);
-    const q = pool[tx.cpIdx % pool.length];
+    const q = shuffleCheckpointOptions(pool[tx.cpIdx % pool.length]);
     tx.cpIdx++;
     cpQEl.textContent = q.question;
     cpOptsEl.textContent = '';
@@ -580,12 +583,15 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       btn.className = 'beta-btn-secondary';
       btn.textContent = opt;
       btn.addEventListener('click', () => {
+        const hit = i === q.correct;
+        tx.cpTotal++;
+        if (hit) tx.cpHits++;
         cpOptsEl.querySelectorAll('button').forEach((b, bi) => {
           b.disabled = true;
           if (bi === q.correct) b.classList.add('is-correct');
           else if (bi === i) b.classList.add('is-wrong');
         });
-        cpFbEl.textContent = (i === q.correct ? '✓ Correto! ' : '✗ Revise: ') + q.explain;
+        cpFbEl.textContent = `${hit ? '✓ Correto!' : '✗ Revise:'} ${q.explain} (Acertos: ${tx.cpHits}/${tx.cpTotal})`;
         cpFbEl.hidden = false;
       });
       cpOptsEl.appendChild(btn);
@@ -697,6 +703,8 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
 
   createStudioTransport({
     rootEl: dialog,
+    speedSelectEl: speedSel,
+    initialSpeedMult: Number(getPref('proteinSynthesis.animSpeedMult', '1')) || 1,
     onTogglePlay: () => playBtn?.click(),
     onStepPrev: () => {
       if (backBtn && !backBtn.disabled) backBtn.click();

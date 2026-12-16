@@ -3,7 +3,6 @@
  * Modelos de organismos (Procarioto/Eucarioto) e motor SVG contínuo da Forquilha de Replicação 3D.
  */
 
-import { createSvgScenePool } from './svg_scene_pool.js';
 import { sampleRibbonAt, findMismatchBase } from './replication_engine.js';
 import {
   GROOVE_OFFSET,
@@ -523,23 +522,23 @@ export function createReplicationSceneRenderer({
         if (repl.wildDna && repl.wildDna.length === n && repl.wildDna[i] !== repl.dna[i]) {
           enzFrontLayer.push(
             `<g class="repl-svg-enz-hit" data-enz="mut" data-focus="tpl" tabindex="0" role="button" aria-label="Posição variante clínica (${repl.wildDna[i]}→${repl.dna[i]})">`,
-            `<circle cx="${cx}" cy="34" r="4.2" fill="var(--danger)" stroke="var(--surface)" stroke-width="1"/>`,
-            `<text x="${cx}" y="36.2" text-anchor="middle" font-size="5.6" font-weight="700" fill="#fff">★</text>`,
-            `<circle cx="${cx}" cy="296" r="4.2" fill="var(--danger)" stroke="var(--surface)" stroke-width="1"/>`,
-            `<text x="${cx}" y="298.2" text-anchor="middle" font-size="5.6" font-weight="700" fill="#fff">★</text>`,
+            `<circle cx="${cx}" cy="34" r="5.0" fill="var(--danger)" stroke="var(--surface)" stroke-width="1"/>`,
+            `<text x="${cx}" y="36.8" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--on-danger)">★</text>`,
+            `<circle cx="${cx}" cy="296" r="5.0" fill="var(--danger)" stroke="var(--surface)" stroke-width="1"/>`,
+            `<text x="${cx}" y="298.8" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--on-danger)">★</text>`,
             `</g>`
           );
         }
         if (isTerminalGap) {
-          topCallouts.push({ x: cx, text: "3' overhang", bg: 'var(--enz-topo)', fg: '#fff' });
+          topCallouts.push({ x: cx, text: "3' overhang", bg: 'var(--enz-topo)', fg: 'var(--on-enz-topo)' });
           const extX = cx + 14;
           enzFrontLayer.push(
             `<g class="repl-svg-enz-hit" data-enz="tert" data-focus="lag" tabindex="0" role="button" aria-label="Telomerase (TERT + TERC) estende TTAGGG">`,
             `<path d="M ${cx} 44 H ${extX + 68}" fill="none" stroke="var(--tpl-top)" stroke-width="5.2" stroke-dasharray="4 2" stroke-linecap="round"/>`,
-            `<text x="${extX + 34}" y="38" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--tpl-top)">5'-TTAGGG-3'</text>`,
-            `<rect x="${cx - 10}" y="58" width="90" height="36" rx="9" fill="color-mix(in srgb, var(--enz-topo) 18%, var(--surface))" stroke="var(--enz-topo)" stroke-width="1.8"/>`,
-            `<text x="${cx + 35}" y="72" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)">TERT (Telomerase)</text>`,
-            `<text x="${cx + 35}" y="84" text-anchor="middle" font-size="6.3" font-weight="700" font-family="var(--font-mono)" fill="var(--base-u)">TERC: 3'-AAUCCC-5'</text>`,
+            `<text x="${extX + 34}" y="38" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--tpl-top)">5'-TTAGGG-3'</text>`,
+            `<rect x="${cx - 10}" y="58" width="106" height="36" rx="9" fill="color-mix(in srgb, var(--enz-topo) 18%, var(--surface))" stroke="var(--enz-topo)" stroke-width="1.8"/>`,
+            `<text x="${cx + 43}" y="72" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)">TERT (Telomerase)</text>`,
+            `<text x="${cx + 43}" y="85" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--base-u)">TERC: 3'-AAUCCC-5'</text>`,
             `</g>`
           );
         }
@@ -592,7 +591,7 @@ export function createReplicationSceneRenderer({
             enzFrontLayer.push(
               `<g data-focus="lag">`,
               `<circle cx="${jx.toFixed(1)}" cy="${yLag.toFixed(1)}" r="${pulseR.toFixed(1)}" fill="var(--enz-lig)" stroke="var(--surface)" stroke-width="1.4" opacity="${sealOp.toFixed(2)}"/>`,
-              `<text x="${jx.toFixed(1)}" y="${(yLag + 2.2).toFixed(1)}" text-anchor="middle" font-size="6.6" font-weight="700" fill="var(--on-accent)" opacity="${sealOp.toFixed(2)}">L</text>`,
+              `<text x="${jx.toFixed(1)}" y="${(yLag + 2.5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--on-enz-lig)" opacity="${sealOp.toFixed(2)}">L</text>`,
               `</g>`
             );
           } else if (prevBlockReady.isPrimerReplaced) {
@@ -614,16 +613,17 @@ export function createReplicationSceneRenderer({
           if (st.isPol1Active) topCallouts.push({ x: cx, text: o.primerFix, bg: 'var(--enz-fix)', fg: 'var(--on-accent)' });
         }
 
+        const isBasicReplLbl = document.body?.getAttribute('data-layer') === 'basic';
         // Primase entra no início do bloco (t === 0) e recua suavemente em t === 1 enquanto Pol III assume
         const isPrimaseExit = !isFinalView && isPrimerCol && st.t === 1 && stepFrac < 0.30;
         if (isPrimaseActive || isPrimaseExit) {
           const primOp = isPrimaseActive ? smoothstep(0.04, 0.34, stepFrac) : (1 - smoothstep(0.0, 0.30, stepFrac));
           const dy = 14 * (1 - primOp);
-          if (isPrimaseActive) topCallouts.push({ x: cx, text: o.primase, bg: 'var(--enz-primase)', fg: '#fff' });
+          if (isPrimaseActive) topCallouts.push({ x: cx, text: isBasicReplLbl ? 'Iniciador RNA' : o.primase, bg: 'var(--enz-primase)', fg: 'var(--on-enz-primase)' });
           enzFrontLayer.push(
             `<g class="repl-svg-enz-hit" data-enz="primase" data-focus="hel" tabindex="0" role="button" aria-label="${o.primase}" opacity="${primOp.toFixed(2)}">`,
-            `<ellipse cx="${cx}" cy="${(108 + dy).toFixed(1)}" rx="12.5" ry="7.8" fill="color-mix(in srgb, var(--enz-primase) 86%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.8" filter="url(#repl-enz-shadow)"/>`,
-            `<text x="${cx}" y="${(110.3 + dy).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="700" fill="var(--ink-on-dark)">${o.primase}</text>`,
+            `<ellipse cx="${cx}" cy="${(108 + dy).toFixed(1)}" rx="14" ry="8.4" fill="color-mix(in srgb, var(--enz-primase) 86%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.8" filter="url(#repl-enz-shadow)"/>`,
+            `<text x="${cx}" y="${(110.6 + dy).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--on-enz-primase)">${isBasicReplLbl ? 'RNA' : o.primase}</text>`,
             `</g>`
           );
         } else if (isLagPrimer) {
@@ -641,7 +641,7 @@ export function createReplicationSceneRenderer({
             `<path d="M ${lagCx - 12} 40 C ${lagCx - 4} 34, ${lagCx + 14} 36, ${lagCx + 15} 52 V 84 C ${lagCx + 14} 100, ${lagCx - 4} 102, ${lagCx - 12} 96 V 88 H ${lagCx + 5} V 48 H ${lagCx - 12} Z" fill="color-mix(in srgb, var(--pol-lag) 14%, transparent)" stroke="var(--pol-lag)" stroke-width="1.7" stroke-linejoin="round"/>`,
             `</g>`
           );
-          if (st.isLagPolActive) topCallouts.push({ x: lagCx, text: o.polLag, bg: 'var(--strand-lag)', fg: '#fff' });
+          if (st.isLagPolActive) topCallouts.push({ x: lagCx, text: isBasicReplLbl ? '◀ Copiadora Tardia' : o.polLag, bg: 'var(--strand-lag)', fg: 'var(--on-strand-lag)' });
           // Alça Trombone opcional (coordena síntese antiparalela da Fita Tardia com o replissoma τ / Ctf4 + dobramento físico do molde)
           if (tromboneToggle?.checked && st.isLagPolActive && animP <= n + 1.2) {
             drewTrombone = true;
@@ -724,7 +724,8 @@ export function createReplicationSceneRenderer({
             `</g>`
           );
           if (animP <= n + 1.2) {
-            botCallouts.push({ x: leadCx, text: o.polLead, bg: 'var(--strand-lead)', fg: '#fff' });
+            const isBasicLead = document.body?.getAttribute('data-layer') === 'basic';
+            botCallouts.push({ x: leadCx, text: isBasicLead ? 'Copiadora Líder ▶' : o.polLead, bg: 'var(--strand-lead)', fg: 'var(--on-strand-lead)' });
           }
         }
       }
@@ -751,16 +752,16 @@ export function createReplicationSceneRenderer({
             `<g class="repl-svg-enz-hit is-mismatch-reflex" data-enz="exo-fix" tabindex="0" role="button" aria-label="Excisar erro de pareamento com Exonuclease 3'→5'">`,
             `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="234" width="${badgeW}" height="68" rx="10" fill="rgba(0,0,0,0.001)"/>`,
             `<path d="M ${(mx - 14).toFixed(1)} 238 Q ${mx.toFixed(1)} 225 ${(mx + 14).toFixed(1)} 238" fill="none" stroke="var(--danger)" stroke-width="2.4" stroke-dasharray="3 2"/>`,
-            `<circle cx="${mx}" cy="252" r="${pulse.toFixed(1)}" fill="rgba(220,38,38,0.24)" stroke="var(--danger)" stroke-width="2.2" stroke-dasharray="3 2"/>`,
+            `<circle cx="${mx}" cy="252" r="${pulse.toFixed(1)}" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.2" stroke-dasharray="3 2"/>`,
             `<circle class="repl-reflex-ring" cx="${mx}" cy="${wy.toFixed(1)}" r="${ringR}" fill="none" stroke="var(--danger)" stroke-width="2.6" stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringOff}" transform="rotate(-90 ${mx} ${wy.toFixed(1)})"/>`,
             `<line x1="${badgeX.toFixed(1)}" y1="278" x2="${mx}" y2="${(wy + 10).toFixed(1)}" stroke="var(--danger)" stroke-width="1.4" stroke-dasharray="2.5 2"/>`,
-            `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="278" width="${badgeW}" height="18" rx="9" fill="var(--danger)" stroke="#fff" stroke-width="1.2"/>`,
-            `<text x="${badgeX.toFixed(1)}" y="289.8" text-anchor="middle" font-size="7.3" font-weight="800" font-family="var(--font-mono)" fill="#fff">⚠ Erro! Clique para Excisar (Exo 3'→5')</text>`,
-            `<rect x="${mx - 8.5}" y="${(wy - 9).toFixed(1)}" width="17" height="18" rx="3.5" fill="var(--danger)" stroke="#fff" stroke-width="1.5"/>`,
-            `<text x="${mx}" y="${(wy + 3.2).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="#fff">${wrongB}</text>`,
+            `<rect x="${(badgeX - badgeW / 2).toFixed(1)}" y="278" width="${badgeW}" height="18" rx="9" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.2"/>`,
+            `<text x="${badgeX.toFixed(1)}" y="289.8" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--on-danger)">⚠ Erro! Clique para Excisar (Exo 3'→5')</text>`,
+            `<rect x="${mx - 8.5}" y="${(wy - 9).toFixed(1)}" width="17" height="18" rx="3.5" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.5"/>`,
+            `<text x="${mx}" y="${(wy + 3.2).toFixed(1)}" text-anchor="middle" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="var(--on-danger)">${wrongB}</text>`,
             `</g>`
           );
-          botCallouts.push({ x: mx, text: `1/3 ⚠ Mismatch ${tmplB}·${wrongB}`, bg: 'var(--danger)', fg: '#fff' });
+          botCallouts.push({ x: mx, text: `1/3 ⚠ Mismatch ${tmplB}·${wrongB}`, bg: 'var(--danger)', fg: 'var(--on-danger)' });
         } else if (mp < 0.70) {
           const tEx = smoothstep(0.36, 0.68, mp);
           const ex = mx - 24 * tEx;
@@ -768,20 +769,20 @@ export function createReplicationSceneRenderer({
           const fadeEx = 1 - smoothstep(0.60, 0.70, mp);
           enzFrontLayer.push(
             `<g class="repl-svg-enz-hit" data-enz="exo" tabindex="0" role="button" aria-label="Exonuclease 3'→5' (Proofreading)">`,
-            `<rect x="${mx - 26}" y="224" width="52" height="16" rx="8" fill="var(--enz-hel)" stroke="var(--surface)" stroke-width="1.2"/>`,
-            `<text x="${mx}" y="235" text-anchor="middle" font-size="7" font-weight="700" font-family="var(--font-mono)" fill="#fff">Exo 3'→5'</text>`,
+            `<rect x="${mx - 28}" y="224" width="56" height="16" rx="8" fill="var(--enz-hel)" stroke="var(--surface)" stroke-width="1.2"/>`,
+            `<text x="${mx}" y="235" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--on-enz-hel)">Exo 3'→5'</text>`,
             `<path d="M ${(mx + 4).toFixed(1)} 248 Q ${(mx - 8).toFixed(1)} 234 ${(ex + 4).toFixed(1)} ${(ey + 4).toFixed(1)}" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="2.5 2" opacity="${fadeEx.toFixed(2)}"/>`,
             `<g opacity="${fadeEx.toFixed(2)}">`,
             `<rect x="${(ex - 8).toFixed(1)}" y="${(ey - 8.5).toFixed(1)}" width="16" height="16" rx="3.2" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.3"/>`,
-            `<text x="${ex.toFixed(1)}" y="${(ey + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="700" font-family="var(--font-mono)" fill="#fff">${wrongB}</text>`,
-            `<text x="${(ex - 11).toFixed(1)}" y="${(ey + 2.4).toFixed(1)}" text-anchor="end" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">dNMP ✕</text>`,
+            `<text x="${ex.toFixed(1)}" y="${(ey + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="700" font-family="var(--font-mono)" fill="var(--on-danger)">${wrongB}</text>`,
+            `<text x="${(ex - 11).toFixed(1)}" y="${(ey + 2.4).toFixed(1)}" text-anchor="end" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">dNMP ✕</text>`,
             `</g></g>`
           );
-          botCallouts.push({ x: mx, text: "2/3 Exo 3'→5' excisa dNMP", bg: 'var(--enz-hel)', fg: '#fff' });
+          botCallouts.push({ x: mx, text: "2/3 Exo 3'→5' excisa dNMP", bg: 'var(--enz-hel)', fg: 'var(--on-enz-hel)' });
         } else {
           const tFix = smoothstep(0.70, 1.0, mp);
           drawSubstrateArrive(enzFrontLayer, mx, 248, okB, false, tFix, false);
-          botCallouts.push({ x: mx, text: `3/3 ✓ Corrigido (${tmplB}=${okB})`, bg: 'var(--success)', fg: '#fff' });
+          botCallouts.push({ x: mx, text: `3/3 ✓ Corrigido (${tmplB}=${okB})`, bg: 'var(--success)', fg: 'var(--on-success)' });
         }
       }
     }
@@ -796,10 +797,10 @@ export function createReplicationSceneRenderer({
       const oriClass = animP < 0.01 ? 'repl-origin-dock is-active-hel' : 'repl-origin-dock';
       originLayer.push(
         `<g class="${oriClass}" aria-label="Origem de replicação" opacity="${oriOp.toFixed(2)}">`,
-        `<circle cx="48" cy="${(126 - spread).toFixed(1)}" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>`,
-        `<circle cx="48" cy="${(204 + spread).toFixed(1)}" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>`,
-        `<text x="48" y="${(128.5 - spread).toFixed(1)}" text-anchor="middle" font-size="6" font-weight="700" fill="var(--accent)">${o.initLabel}</text>`,
-        `<text x="48" y="${(206.5 + spread).toFixed(1)}" text-anchor="middle" font-size="6" font-weight="700" fill="var(--accent)">${o.initLabel}</text>`,
+        `<circle cx="48" cy="${(126 - spread).toFixed(1)}" r="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>`,
+        `<circle cx="48" cy="${(204 + spread).toFixed(1)}" r="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>`,
+        `<text x="48" y="${(128.8 - spread).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--accent)">${o.initLabel}</text>`,
+        `<text x="48" y="${(206.8 + spread).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--accent)">${o.initLabel}</text>`,
         `</g>`
       );
     } else {
@@ -901,11 +902,11 @@ export function createReplicationSceneRenderer({
         coreCue,
         `<line x1="${topoX.toFixed(1)}" y1="${(ty - 46).toFixed(1)}" x2="${topoX.toFixed(1)}" y2="${(ty - 64).toFixed(1)}" stroke="var(--enz-topo)" stroke-width="1.5" stroke-dasharray="2.5 2"/>`,
         `<rect x="${(topoX - pillW / 2).toFixed(1)}" y="${(ty - 81).toFixed(1)}" width="${pillW}" height="17" rx="8.5" fill="var(--enz-topo)"/>`,
-        `<text x="${topoX.toFixed(1)}" y="${(ty - 69.5).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="700" font-family="var(--font-mono)" fill="#fff">${topLabel}</text>`,
+        `<text x="${topoX.toFixed(1)}" y="${(ty - 69.5).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="700" font-family="var(--font-mono)" fill="var(--on-enz-topo)">${topLabel}</text>`,
         isProk
-          ? `<rect x="${atpX.toFixed(1)}" y="${(ty - 80).toFixed(1)}" width="${atpW}" height="15" rx="7.5" fill="color-mix(in srgb, var(--enz-lig) 18%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.2"/><text x="${(atpX + atpW * 0.5).toFixed(1)}" y="${(ty - 70.0).toFixed(1)}" text-anchor="middle" font-size="${isRelaxingNow ? '6.2' : '6.8'}" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${atpLabelTxt}</text>`
+          ? `<rect x="${atpX.toFixed(1)}" y="${(ty - 80).toFixed(1)}" width="${atpW}" height="15" rx="7.5" fill="color-mix(in srgb, var(--enz-lig) 18%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.2"/><text x="${(atpX + atpW * 0.5).toFixed(1)}" y="${(ty - 70.0).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${atpLabelTxt}</text>`
           : '',
-        `<text x="${topoX.toFixed(1)}" y="${(ty + 59).toFixed(1)}" text-anchor="middle" font-size="6.9" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)">${botLabel}</text>`,
+        `<text x="${topoX.toFixed(1)}" y="${(ty + 59).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)">${botLabel}</text>`,
         `</g>`
       );
 

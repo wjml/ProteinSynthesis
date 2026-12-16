@@ -272,7 +272,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
       await boots.protein;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
-    runWithViewTransition(() => apis.protein?.openModal(initialLevel));
+    apis.protein?.openModal(initialLevel);
   };
 
   const openRibosome = async () => {
@@ -301,7 +301,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
       await boots.ribosome;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
-    runWithViewTransition(() => apis.ribosome?.openModal());
+    apis.ribosome?.openModal();
   };
 
   const openReplication = async () => {
@@ -334,7 +334,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     const cfg = getAppSettings();
     applyAnimSpeedToSelects(cfg.animSpeedMult);
     if ($('repl-checkpoint-toggle') && cfg.autoCheckpoint) $('repl-checkpoint-toggle').checked = true;
-    runWithViewTransition(() => apis.replication?.openModal());
+    apis.replication?.openModal();
   };
 
   const openTranscription = async () => {
@@ -365,7 +365,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
       await boots.transcription;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
-    runWithViewTransition(() => apis.transcription?.openModal());
+    apis.transcription?.openModal();
   };
 
   const onStudioErr = () => showBetaToast('Não foi possível abrir o estúdio agora. Tente novamente.', 'fa-exclamation-triangle');

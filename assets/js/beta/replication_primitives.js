@@ -248,8 +248,8 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
       `<circle cx="${(sx - 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
       `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
       `<circle cx="${(sx + 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
-      `<rect x="${(sx + 10).toFixed(1)}" y="${(sy - 6.5).toFixed(1)}" width="34" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/>`,
-      `<text x="${(sx + 27).toFixed(1)}" y="${(sy + 3.0).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>`,
+      `<rect x="${(sx + 10).toFixed(1)}" y="${(sy - 6.5).toFixed(1)}" width="38" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/>`,
+      `<text x="${(sx + 29).toFixed(1)}" y="${(sy + 3.0).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>`,
       `</g>`
     );
     return;
@@ -280,7 +280,7 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
       `<circle cx="${(sx - 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
       `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
       `<circle cx="${(sx + 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
-      farFromTarget ? `<rect x="${(sx + 10).toFixed(1)}" y="${(sy - 6.8).toFixed(1)}" width="34" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/><text x="${(sx + 27).toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>` : '',
+      farFromTarget ? `<rect x="${(sx + 10).toFixed(1)}" y="${(sy - 6.8).toFixed(1)}" width="38" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/><text x="${(sx + 29).toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>` : '',
       `</g>`
     );
   }
@@ -304,7 +304,7 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
       `<rect x="${(px - 8).toFixed(1)}" y="${(py - 6.5).toFixed(1)}" width="34" height="13" rx="6.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="1"/>`,
       `<circle cx="${(px - 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,
       `<circle cx="${(px + 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,
-      `<text x="${(px + 15.5).toFixed(1)}" y="${(py + 2.4).toFixed(1)}" text-anchor="middle" font-size="6.9" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">PPi</text>`,
+      `<text x="${(px + 15.5).toFixed(1)}" y="${(py + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">PPi</text>`,
       `</g>`
     );
   }
@@ -329,7 +329,7 @@ export const drawHelicalRibbon = (samples, getYs, colorA, colorB, backArr, haloA
       if (pts.length < 2) return;
       const d = `M ${pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ')}`;
       if (!runFront) {
-        backArr.push(`<path${fAttr} d="${d}" fill="none" stroke="rgba(15,23,42,0.16)" stroke-width="${(widths[runBand] + 1.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacities[runBand]}"/>`);
+        backArr.push(`<path${fAttr} d="${d}" fill="none" stroke="var(--svg-ink-shadow)" stroke-width="${(widths[runBand] + 1.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacities[runBand]}"/>`);
         backArr.push(`<path${fAttr} d="${d}" fill="none" stroke="${runCol}" stroke-width="${widths[runBand]}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacities[runBand]}"/>`);
       } else {
         if (!runFlat) {
@@ -337,7 +337,7 @@ export const drawHelicalRibbon = (samples, getYs, colorA, colorB, backArr, haloA
         }
         frontArr.push(`<path${fAttr} d="${d}" fill="none" stroke="${runCol}" stroke-width="${widths[runBand]}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacities[runBand]}"/>`);
         if (runBand === 3 && !runFlat) {
-          frontArr.push(`<path${fAttr} d="${d}" fill="none" stroke="rgba(255,255,255,0.40)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`);
+          frontArr.push(`<path${fAttr} d="${d}" fill="none" stroke="var(--ink-on-dark)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.40"/>`);
         }
       }
     };

@@ -19,6 +19,7 @@ import { PROT_CHECKPOINTS, getCheckpointsForLayer } from './dogma_engine.js';
 import { createStudioTransport } from './studio_transport.js';
 import { getPref } from './store.js';
 import { createMemoCache } from './svg_scene_pool.js';
+import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
 import { createProteinStructureRenderer } from './protein_structure_renderer.js';
 
 export function initProteinStructureController({ getContext, onCureHbS, onLevelView, onInspectAa } = {}) {
@@ -80,6 +81,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     hasUrea: false,
     forceHbS: false,
     cpIdx: 0,
+    cpHits: 0,
+    cpTotal: 0,
     renatureNote: '',
     lastStatusText: '',
     allostericT: 0,
@@ -127,8 +130,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   };
 
   const syncThermalLoop = () => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
-    const shouldRun = dialog.open && st.level === 3 && st.tempC > 42 && !reduce && !st.playing && !st.rafId;
+    const shouldRun = dialog.open && st.level === 3 && st.tempC > 42 && !isReducedMotion() && !st.playing && !st.rafId;
     if (!shouldRun) {
       stopThermal();
       return;
@@ -195,8 +197,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     stopThermal();
     const fromP = st.progress;
     const clamped = Math.max(0, Math.min(300, targetP));
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduce || Math.abs(clamped - fromP) < 1) {
+    if (isReducedMotion() || Math.abs(clamped - fromP) < 1) {
       st.progress = clamped;
       renderSvg();
       return;
@@ -259,8 +260,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     stopThermal();
     st.renatureNote = '';
     const targetP = levelTargets[lv] ?? 0;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
-    if (reduce) {
+    if (isReducedMotion()) {
       st.progress = targetP;
       renderSvg();
       return;
@@ -333,8 +333,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       ? '(Nota: insulina madura sem peptídeo C não renatura eficientemente in vitro após DTT, ao contrário da RNase A de Anfinsen.)'
       : '';
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduce || (Math.abs(startTemp - 37) < 0.5 && Math.abs(startPh - 7.4) < 0.1)) {
+    if (isReducedMotion() || (Math.abs(startTemp - 37) < 0.5 && Math.abs(startPh - 7.4) < 0.1)) {
       st.tempC = 37;
       st.pH = 7.4;
       if (tempSlider) tempSlider.value = '37';
@@ -422,8 +421,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   // Mini-POE 4ª Ordem (Alosteria R→T na HbS com animação R→T ao responder)
   const animateAllostericRT = () => {
     if (st.allostericRaf) cancelAnimationFrame(st.allostericRaf);
-    const reduce = document.body?.classList.contains('reduce-motion') || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduce) {
+    if (isReducedMotion()) {
       st.allostericT = 1;
       renderSvg();
       return;
@@ -487,7 +485,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     if (!cpCard || !cpQEl || !cpOptsEl || !cpFbEl) return;
     const layer = document.body?.getAttribute('data-layer') || 'intermediate';
     const pool = getCheckpointsForLayer(PROT_CHECKPOINTS, layer);
-    const q = pool[st.cpIdx % pool.length];
+    const q = shuffleCheckpointOptions(pool[st.cpIdx % pool.length]);
     st.cpIdx++;
     cpQEl.textContent = q.question;
     cpOptsEl.textContent = '';
@@ -499,12 +497,15 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       btn.className = 'beta-btn-secondary';
       btn.textContent = opt;
       btn.addEventListener('click', () => {
+        const hit = i === q.correct;
+        st.cpTotal++;
+        if (hit) st.cpHits++;
         cpOptsEl.querySelectorAll('button').forEach((b, bi) => {
           b.disabled = true;
           if (bi === q.correct) b.classList.add('is-correct');
           else if (bi === i) b.classList.add('is-wrong');
         });
-        cpFbEl.textContent = (i === q.correct ? '✓ Correto! ' : '✗ Revise: ') + q.explain;
+        cpFbEl.textContent = `${hit ? '✓ Correto!' : '✗ Revise:'} ${q.explain} (Acertos: ${st.cpHits}/${st.cpTotal})`;
         cpFbEl.hidden = false;
       });
       cpOptsEl.appendChild(btn);

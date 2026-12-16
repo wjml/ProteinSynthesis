@@ -64,7 +64,7 @@ h3 {
   clip: auto;
   padding: 10px 16px;
   background: var(--accent);
-  color: var(--ink-on-dark);
+  color: var(--on-accent);
   border-radius: 8px;
   z-index: var(--z-toast);
 }

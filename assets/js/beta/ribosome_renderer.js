@@ -74,8 +74,8 @@ export function createRibosomeSceneRenderer({
       `<path d="M -3 -24 V -9 C -13 -11 -21 -6 -20 1 C -19 5 -13 5 -9 2 V 16" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4" stroke-linecap="round"/>`,
       `<circle cx="17" cy="-2" r="4.2" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
       `<circle cx="-17" cy="-2" r="4.2" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
-      `<text x="0" y="-16" text-anchor="middle" font-size="5.2" font-weight="800" font-family="var(--font-mono)" fill="${clr}">CCA</text>`,
-      `<text x="0" y="22" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">3'—5'</text>`,
+      `<text x="0" y="-15" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${clr}">CCA</text>`,
+      `<text x="0" y="22" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">3'—5'</text>`,
       teethHtml,
       cargo && cargoOp > 0.05 ? `<g opacity="${cargoOp.toFixed(2)}"><line x1="0" y1="-26" x2="0" y2="-30" stroke="${clr}" stroke-width="1.8"/><rect x="-21" y="-44" width="42" height="16" rx="8" fill="${clr}" stroke="var(--surface)" stroke-width="1.4" filter="url(#rb3d-shadow)"/><text x="0" y="-33.5" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="${opts.cargoInk || 'var(--on-accent)'}">${cargo}</text></g>` : '',
       `</g>`
@@ -186,7 +186,7 @@ export function createRibosomeSceneRenderer({
         const edgeFade = Math.min(1, Math.min(rawPos / 36, (span - rawPos) / 36));
         polyParts.push(`<g opacity="${(0.3 + 0.7 * edgeFade).toFixed(2)}">`);
         polyParts.push(`<ellipse cx="${mx.toFixed(1)}" cy="18" rx="24" ry="9.5" fill="color-mix(in srgb, var(--accent) 22%, var(--surface))" stroke="var(--accent)" stroke-width="1.5"/>`);
-        polyParts.push(`<text x="${mx.toFixed(1)}" y="21" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${m.largeSub}/${m.smallSub} #${idx + 1}</text>`);
+        polyParts.push(`<text x="${mx.toFixed(1)}" y="21" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${m.largeSub}/${m.smallSub} #${idx + 1}</text>`);
         for (let b = 0; b < chainLen; b++) {
           polyParts.push(`<circle cx="${(mx - 6 + b * 6).toFixed(1)}" cy="${6 - (b % 2) * 2}" r="2.4" fill="var(--strand-lead)"/>`);
         }
@@ -213,14 +213,14 @@ export function createRibosomeSceneRenderer({
       `</g>`
     );
     [
-      { id: 'siteE', x: SITE_E_X, label: 'E', clr: 'var(--muted)' },
-      { id: 'siteP', x: SITE_P_X, label: 'P', clr: 'var(--accent)' },
-      { id: 'siteA', x: SITE_A_X, label: 'A', clr: 'var(--base-t)' }
+      { id: 'siteE', x: SITE_E_X, label: 'E', basicLabel: 'Saída', clr: 'var(--muted)' },
+      { id: 'siteP', x: SITE_P_X, label: 'P', basicLabel: 'Montagem', clr: 'var(--accent)' },
+      { id: 'siteA', x: SITE_A_X, label: 'A', basicLabel: 'Entrada', clr: 'var(--base-t)' }
     ].forEach((pk) => {
       largeParts.push(
         `<g class="dogma-svg-hit" data-ribo-hit="${pk.id}" tabindex="0" role="button" aria-label="Sítio ${pk.label}">`,
         `<rect x="${pk.x - 45}" y="80" width="90" height="86" rx="12" fill="color-mix(in srgb, ${pk.clr} 8%, var(--surface))" stroke="${pk.clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.94"/>`,
-        `<text x="${pk.x}" y="75" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="${pk.clr}">Sítio ${pk.label}</text>`,
+        `<text x="${pk.x}" y="75" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="${pk.clr}">${isBasic ? pk.basicLabel : `Sítio ${pk.label}`}</text>`,
         `</g>`
       );
     });
@@ -228,9 +228,9 @@ export function createRibosomeSceneRenderer({
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="ptc" tabindex="0" role="button" aria-label="Centro Peptidil-Transferase (${m.ptcRna})">`,
       `<rect x="406" y="54" width="${isBasic ? 82 : 68}" height="21" rx="10.5" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 34%, var(--surface))' : 'var(--surface)'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.5}"/>`,
-      `<text x="${isBasic ? 447 : 440}" y="67.5" text-anchor="middle" font-size="${isBasic ? '6.6' : '7.3'}" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${isBasic ? 'Montagem (PTC)' : m.ptcRna}</text>`,
+      `<text x="${isBasic ? 447 : 440}" y="67.5" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${isBasic ? 'Montagem (PTC)' : m.ptcRna}</text>`,
       ptcActive ? `<path d="M 392 98 Q 428 84 464 98" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
-      ptcActive && !isStop ? `<rect x="400" y="34" width="96" height="14" rx="7" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1.1"/><text x="448" y="43.5" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
+      ptcActive && !isStop ? `<rect x="394" y="34" width="108" height="15" rx="7.5" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1.1"/><text x="448" y="44" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
       `</g>`
     );
     largeParts.push(`</g>`);
@@ -317,7 +317,7 @@ export function createRibosomeSceneRenderer({
           strokeWidth: 1.6,
           label: label || aa.abbr,
           ink: chemInkForType(aa.type),
-          fontSize: (label || aa.abbr).length > 3 ? 5.6 : 6.2,
+          fontSize: 7.5,
           opacity: op,
           shadowFilter: 'url(#rb3d-shadow)'
         });
@@ -505,10 +505,10 @@ export function createRibosomeSceneRenderer({
       const vib = Math.sin(ra.t * Math.PI * 6) * 7 * bounce;
       const rxNow = 640 + (SITE_A_X - 640) * bounce + vib;
       const ryNow = 104 + 26 * bounce;
-      trnaParts.push(drawTrnaSvg(rxNow, ryNow, ra.aa, ra.anti, 'var(--danger)', { cargoInk: '#fff', scale: 0.88, opacity: 0.94, hit: 'factor' }));
+      trnaParts.push(drawTrnaSvg(rxNow, ryNow, ra.aa, ra.anti, 'var(--danger)', { cargoInk: 'var(--on-danger)', scale: 0.88, opacity: 0.94, hit: 'factor' }));
       trnaParts.push(
-        `<rect x="${(rxNow - 42).toFixed(1)}" y="${(ryNow - 62).toFixed(1)}" width="84" height="16" rx="8" fill="var(--danger)" stroke="var(--surface)" stroke-width="1"/>`,
-        `<text x="${rxNow.toFixed(1)}" y="${(ryNow - 51).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="#fff">✗ Rejeitado!</text>`
+        `<rect x="${(rxNow - 44).toFixed(1)}" y="${(ryNow - 62).toFixed(1)}" width="88" height="16" rx="8" fill="var(--danger)" stroke="var(--surface)" stroke-width="1"/>`,
+        `<text x="${rxNow.toFixed(1)}" y="${(ryNow - 51).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--on-danger)">✗ Rejeitado!</text>`
       );
     }
     trnaParts.push(`</g>`);
@@ -546,8 +546,8 @@ export function createRibosomeSceneRenderer({
     }
     mrnaParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="initSignal" tabindex="0" role="button" aria-label="Sinal de iniciação 5' (${ribo.org === 'euk' ? 'm⁷G·eIF4E/4A → Kozak' : 'Shine-Dalgarno ↔ 16S rRNA'})">`,
-      `<rect x="30" y="${mrnaY - 10.5}" width="104" height="21" rx="10.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>`,
-      `<text x="82" y="${mrnaY + 2.3}" text-anchor="middle" font-size="6.1" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? "Início (5')" : (ribo.org === 'euk' ? "m⁷G·eIF4E/4A → Kozak" : "SD 5'-AGGAGG ↔ 16S")}</text>`,
+      `<rect x="26" y="${mrnaY - 10.5}" width="110" height="21" rx="10.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>`,
+      `<text x="81" y="${mrnaY + 2.5}" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? "Início (5')" : (ribo.org === 'euk' ? "m⁷G·eIF4E/4A → Kozak" : "SD 5'-AGGAGG ↔ 16S")}</text>`,
       `</g>`
     );
 

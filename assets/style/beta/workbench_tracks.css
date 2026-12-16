@@ -298,30 +298,16 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
   font-weight: 700;
   font-size: var(--text-xs);
   line-height: 1;
-  color: var(--paper-surface);
+  color: var(--on-base-a);
   position: relative;
   user-select: none;
 }
 
-.nt-shape.bg-A {
-  background: var(--base-a);
-}
-
-.nt-shape.bg-T {
-  background: var(--base-t);
-}
-
-.nt-shape.bg-C {
-  background: var(--base-c);
-}
-
-.nt-shape.bg-G {
-  background: var(--base-g);
-}
-
-.nt-shape.bg-U {
-  background: var(--base-u);
-}
+.nt-shape.bg-A { background: var(--base-a); color: var(--on-base-a); }
+.nt-shape.bg-T { background: var(--base-t); color: var(--on-base-t); }
+.nt-shape.bg-C { background: var(--base-c); color: var(--on-base-c); }
+.nt-shape.bg-G { background: var(--base-g); color: var(--on-base-g); }
+.nt-shape.bg-U { background: var(--base-u); color: var(--on-base-u); }
 
 .nt-top.nt-C {
   clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%);

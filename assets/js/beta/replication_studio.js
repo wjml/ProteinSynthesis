@@ -7,6 +7,9 @@
 import { hydrateIcons } from './icons.js';
 import { createStudioTransport } from './studio_transport.js';
 import { notifyMissionDone } from './workbench/missions_engine.js';
+import { getPref } from './store.js';
+import { build3dDefs } from './svg_3d_defs.js';
+import { isReducedMotion } from './core/dom_utils.js';
 import {
   computeReplicationStepLimits,
   findMismatchBase,
@@ -186,6 +189,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       // Gradientes 3D estáticos declarados uma única vez (usam variáveis CSS para reagir ao tema escuro)
       const defs = document.createElementNS(SVG_NS, 'defs');
       defs.innerHTML = [
+        build3dDefs('rp3d'),
         '<linearGradient id="repl-grad-topo" x1="0" y1="0" x2="0" y2="1">',
         '  <stop offset="0%" stop-color="var(--enz-topo)" stop-opacity="0.80"/>',
         '  <stop offset="50%" stop-color="var(--surface)" stop-opacity="0.48"/>',
@@ -228,13 +232,12 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   });
 
   const animateToTarget = (targetPos) => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const fromP = repl.animP;
     if (repl.rafId) {
       cancelAnimationFrame(repl.rafId);
       repl.rafId = 0;
     }
-    if (reduce || Math.abs(targetPos - fromP) < 0.01) {
+    if (isReducedMotion() || Math.abs(targetPos - fromP) < 0.01) {
       repl.animP = targetPos;
       renderReplicationScene(repl.animP);
       return;
@@ -269,8 +272,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     const rawX = repl.idx === 0 ? 0 : (48 + focusCol * 29);
     const visualX = repl.forkDir === 'left' ? Math.max(0, totalW - rawX) : rawX;
     const target = Math.max(0, visualX - forkTrack.clientWidth * 0.42);
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
-    forkTrack.scrollTo({ left: target, behavior: (instant || reduce) ? 'auto' : 'smooth' });
+    forkTrack.scrollTo({ left: target, behavior: (instant || isReducedMotion()) ? 'auto' : 'smooth' });
   };
 
   const hideCheckpoint = () => {
@@ -570,7 +572,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       return;
     }
     if (repl.rafId) cancelAnimationFrame(repl.rafId);
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
+    const reduce = isReducedMotion();
     let lastTs = performance.now();
     let lastInt = repl.idx;
     const stepLoop = (now) => {
@@ -693,8 +695,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
         ? `✓ Reflexo Exonucleásico! Você acionou Exo 3'→5': clivando dNMP (${wrongB}) e restaurando ${tmplB}=${okB} · ${fidelityStr}`
         : `[Fase 2/3 · Proofreading] DNA Polimerase recua 3'→5': domínio exonucleásico (Exo 3'→5') cliva dNMP (${wrongB}) · ${fidelityStr}`;
     }
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduce) {
+    if (isReducedMotion()) {
       repl.mismatchCol = -1;
       repl.mismatchPhase = 0;
       repl.mismatchCtx = null;
@@ -761,8 +762,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     repl.mismatchPhase = 0.24;
     repl.mismatchWaitFrac = 1;
     renderReplicationScene(repl.animP);
-    const reduce = document.body?.classList.contains('reduce-motion') || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduce) {
+    if (isReducedMotion()) {
       return;
     }
     const waitStart = performance.now();
@@ -903,6 +903,8 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
 
   createStudioTransport({
     rootEl: dialog,
+    speedSelectEl: speedSel,
+    initialSpeedMult: Number(getPref('proteinSynthesis.animSpeedMult', '1')) || 1,
     onTogglePlay: () => playBtn?.click(),
     onStepPrev: () => {
       if (backBtn && !backBtn.disabled) backBtn.click();

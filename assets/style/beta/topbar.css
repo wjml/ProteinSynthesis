@@ -344,7 +344,7 @@
 .beta-btn-mini.active,
 .beta-btn-mini.active:hover {
   background: var(--accent);
-  color: var(--ink-on-dark);
+  color: var(--on-accent);
   border-color: transparent;
 }
 
@@ -719,7 +719,7 @@ i.fab {
 .is-danger-btn.is-armed {
   background: var(--danger);
   border-color: var(--danger);
-  color: var(--ink-on-dark);
+  color: var(--on-danger);
 }
 
 /* Kit Padronizado de Controles de Formulário */

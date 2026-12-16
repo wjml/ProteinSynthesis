@@ -8,6 +8,7 @@ import { CODONS, getCodonTable, GENETIC_CODES } from './bio.js';
 import { createStudioTransport } from './studio_transport.js';
 import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref, setPref } from './store.js';
+import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
 import {
   RIBO_MODELS,
   getReleaseFactorFor,
@@ -106,6 +107,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     gameTotal: 0,
     gameStreak: 0,
     cpIdx: 0,
+    cpHits: 0,
+    cpTotal: 0,
     subPhase: 0,
     subState: 'idle',
     animTarget: '',
@@ -271,8 +274,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
   // Micro-jogo interativo "Desafio tRNA 2.0": cliques no SVG ou barra + rebote físico de rejeição estérica
   const triggerTrnaReject = (ch) => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduce) return;
+    if (isReducedMotion()) return;
     if (ribo.rejectRaf) cancelAnimationFrame(ribo.rejectRaf);
     const startT = performance.now();
     const dur = 480;
@@ -560,8 +562,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       cancelAnimationFrame(ribo.raf);
       ribo.raf = 0;
     }
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (reduceMotion || !ribo.steps.length || stepIdx < 0 || stepIdx >= ribo.steps.length) {
+    if (isReducedMotion() || !ribo.steps.length || stepIdx < 0 || stepIdx >= ribo.steps.length) {
       renderRibosomeSvg(finalIdx, finalSub, { idle: finalIdle });
       return;
     }
@@ -624,7 +625,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const anti = anticodonFor(st.codon);
     const aaClr = st.kind === 'stop' ? 'var(--base-u)' : classColorForType(st.aa.type);
     const isInitP = stepIndex === 0 && st.codon === 'AUG';
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const reduceMotion = isReducedMotion();
     const manualSiteAPause = !autoContinue && !ribo.gameMode && !isInitP && ribo.subState === 'idle';
     const resumingFromSiteA = !autoContinue && !ribo.gameMode && !isInitP && ribo.subState === 'siteA';
 
@@ -759,7 +760,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     if (!cpCard || !cpQEl || !cpOptsEl || !cpFbEl) return;
     const layer = document.body?.getAttribute('data-layer') || 'intermediate';
     const pool = getCheckpointsForLayer(RIBO_CHECKPOINTS, layer);
-    const q = pool[ribo.cpIdx % pool.length];
+    const q = shuffleCheckpointOptions(pool[ribo.cpIdx % pool.length]);
     ribo.cpIdx++;
     cpQEl.textContent = q.question;
     cpOptsEl.textContent = '';
@@ -771,12 +772,15 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       btn.className = 'beta-btn-secondary';
       btn.textContent = opt;
       btn.addEventListener('click', () => {
+        const hit = i === q.correct;
+        ribo.cpTotal++;
+        if (hit) ribo.cpHits++;
         cpOptsEl.querySelectorAll('button').forEach((b, bi) => {
           b.disabled = true;
           if (bi === q.correct) b.classList.add('is-correct');
           else if (bi === i) b.classList.add('is-wrong');
         });
-        cpFbEl.textContent = (i === q.correct ? '✓ Correto! ' : '✗ Revise: ') + q.explain;
+        cpFbEl.textContent = `${hit ? '✓ Correto!' : '✗ Revise:'} ${q.explain} (Acertos: ${ribo.cpHits}/${ribo.cpTotal})`;
         cpFbEl.hidden = false;
       });
       cpOptsEl.appendChild(btn);
@@ -964,6 +968,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
   createStudioTransport({
     rootEl: dialog,
+    speedSelectEl: speedSel,
+    initialSpeedMult: Number(getPref('proteinSynthesis.animSpeedMult', '1')) || 1,
     onTogglePlay: () => playBtn?.click(),
     onStepPrev: () => {
       if (backBtn && !backBtn.disabled) backBtn.click();

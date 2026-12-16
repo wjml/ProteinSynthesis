@@ -46,8 +46,17 @@ export function createStudioTransport({
   const setSpeedMult = (mult, { notify = true } = {}) => {
     speedMult = clampSpeedMult(mult);
     if (speedSelectEl && speedSelectEl.tagName === 'SELECT') {
-      const hasDirect = [...speedSelectEl.options].some(o => Number(o.value) === speedMult);
-      if (hasDirect) speedSelectEl.value = String(speedMult);
+      const opts = [...speedSelectEl.options];
+      const hasDirect = opts.some(o => Number(o.value) === speedMult);
+      if (hasDirect) {
+        speedSelectEl.value = String(speedMult);
+      } else if (opts.length >= 2 && opts.every(o => Number(o.value) >= 100)) {
+        const sorted = opts.map(o => Number(o.value)).sort((a, b) => b - a); // lento (maior ms) -> rápido (menor ms)
+        const targetVal = speedMult <= 0.65
+          ? sorted[0]
+          : (speedMult <= 1.25 ? sorted[Math.floor(sorted.length / 2)] : sorted[sorted.length - 1]);
+        speedSelectEl.value = String(targetVal);
+      }
     }
     if (notify) onSpeedChange?.(speedMult);
     return speedMult;
