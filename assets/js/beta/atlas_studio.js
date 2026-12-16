@@ -73,13 +73,13 @@ export function initAtlasStudio({
     const info = dObj[isMut ? 'mut' : 'wt'];
     if ($('atlas-allele-wt')) $('atlas-allele-wt').textContent = dObj.wtBtn;
     if ($('atlas-allele-mut')) $('atlas-allele-mut').textContent = dObj.mutBtn;
-    const oxyBtn = $('atlas-hbs-oxy-toggle');
-    if (oxyBtn) {
-      oxyBtn.hidden = !(dKey === 'sickle' && isMut);
-      oxyBtn.classList.toggle('active', hbsDeoxy);
-      oxyBtn.setAttribute('aria-pressed', String(hbsDeoxy));
-      oxyBtn.textContent = hbsDeoxy ? 'Desoxi-Hb (Hipóxia · T)' : 'Oxi-Hb (O₂ · Estado R)';
-    }
+    const oxyBar = $('atlas-hbs-oxy-bar');
+    if (oxyBar) oxyBar.hidden = !(dKey === 'sickle' && isMut);
+    document.querySelectorAll('#atlas-hbs-oxy-bar [data-hbs-oxy]').forEach((b) => {
+      const isCur = (b.dataset.hbsOxy === 'deoxy') === hbsDeoxy;
+      b.classList.toggle('active', isCur);
+      b.setAttribute('aria-pressed', String(isCur));
+    });
     if ($('atlas-inline-codon')) $('atlas-inline-codon').textContent = info[0];
     if ($('atlas-inline-aa')) $('atlas-inline-aa').textContent = info[1];
     if ($('atlas-inline-pheno')) $('atlas-inline-pheno').textContent = info[2];
@@ -87,9 +87,11 @@ export function initAtlasStudio({
     renderDiseaseSvg($('atlas-disease-svg'), dKey, isMut, { deoxy: hbsDeoxy });
   };
   $('atlas-disease-select')?.addEventListener('change', renderAtlasDisease);
-  $('atlas-hbs-oxy-toggle')?.addEventListener('click', () => {
-    hbsDeoxy = !hbsDeoxy;
-    renderAtlasDisease();
+  document.querySelectorAll('#atlas-hbs-oxy-bar [data-hbs-oxy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      hbsDeoxy = btn.dataset.hbsOxy === 'deoxy';
+      renderAtlasDisease();
+    });
   });
   document.querySelectorAll('.inline-allele-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -462,7 +464,15 @@ export function initAtlasStudio({
     const sVal = Number($('atlas-hw-s')?.value || 0);
     if ($('atlas-hw-p-val')) $('atlas-hw-p-val').textContent = pVal.toFixed(2);
     if ($('atlas-hw-s-val')) $('atlas-hw-s-val').textContent = sVal.toFixed(2);
-    renderAtlasPopgenSvg($('atlas-popgen-svg'), pVal, sVal, $('atlas-popgen-summary'));
+    renderAtlasPopgenSvg($('atlas-popgen-svg'), pVal, sVal, $('atlas-popgen-summary'), {
+      onPickP: (nextP) => {
+        const pSlider = $('atlas-hw-p');
+        if (!pSlider) return;
+        const snapped = Math.min(0.95, Math.max(0.05, Math.round(nextP * 20) / 20));
+        pSlider.value = snapped.toFixed(2);
+        updateAtlasPopgen();
+      }
+    });
   };
   $('atlas-hw-p')?.addEventListener('input', updateAtlasPopgen);
   $('atlas-hw-s')?.addEventListener('input', updateAtlasPopgen);
@@ -540,12 +550,17 @@ export function initAtlasStudio({
     document.querySelectorAll('#atlas-reg-tabs [data-atlas-reg]').forEach(b => b.classList.toggle('active', b.dataset.atlasReg === atlasRegTab));
     if ($('atlas-reg-lac-opts')) $('atlas-reg-lac-opts').hidden = atlasRegTab !== 'lac';
     if ($('atlas-reg-chr-opts')) $('atlas-reg-chr-opts').hidden = atlasRegTab !== 'chromatin';
+    if ($('atlas-reg-trp-opts')) $('atlas-reg-trp-opts').hidden = atlasRegTab !== 'trp';
+    if ($('atlas-reg-parp-opts')) $('atlas-reg-parp-opts').hidden = atlasRegTab !== 'parp';
     renderAtlasRegulationSvg($('atlas-reg-svg'), {
       tab: atlasRegTab,
       lactose: Boolean($('atlas-lac-lactose')?.checked),
       glucose: Boolean($('atlas-lac-glucose')?.checked),
       acetylated: Boolean($('atlas-chrom-acet')?.checked),
       ptcBeforeEjc: Boolean($('atlas-nmd-ptc')?.checked),
+      trpHigh: Boolean($('atlas-trp-high')?.checked),
+      brcaMut: Boolean($('atlas-parp-brca')?.checked),
+      parpInhib: Boolean($('atlas-parp-drug')?.checked),
       captionHost: $('atlas-reg-caption')
     });
   };
@@ -555,7 +570,7 @@ export function initAtlasStudio({
       syncAtlasReg();
     });
   });
-  ['atlas-lac-lactose', 'atlas-lac-glucose', 'atlas-chrom-acet', 'atlas-nmd-ptc'].forEach((id) => {
+  ['atlas-lac-lactose', 'atlas-lac-glucose', 'atlas-chrom-acet', 'atlas-nmd-ptc', 'atlas-trp-high', 'atlas-parp-brca', 'atlas-parp-drug'].forEach((id) => {
     $(id)?.addEventListener('change', syncAtlasReg);
   });
   syncAtlasReg();
@@ -575,9 +590,14 @@ export function initAtlasStudio({
   syncAtlasClinical();
 
   const updateAtlasPedigree = () => {
-    renderAtlasPedigreeSvg($('atlas-pedigree-svg'), $('atlas-pedigree-desc'), $('atlas-pedigree-select')?.value || 'AR');
+    renderAtlasPedigreeSvg($('atlas-pedigree-svg'), $('atlas-pedigree-desc'), $('atlas-pedigree-select')?.value || 'AR', {
+      showGenotypes: Boolean($('atlas-pedigree-geno')?.checked ?? true),
+      consang: Boolean($('atlas-pedigree-consang')?.checked)
+    });
   };
   $('atlas-pedigree-select')?.addEventListener('change', updateAtlasPedigree);
+  $('atlas-pedigree-geno')?.addEventListener('change', updateAtlasPedigree);
+  $('atlas-pedigree-consang')?.addEventListener('change', updateAtlasPedigree);
   updateAtlasPedigree();
 
   document.querySelectorAll('[data-open-lab]').forEach((btn) => {
@@ -790,6 +810,11 @@ export function initAtlasStudio({
     } else if (currentAtlasCh === 'rna') updateSplicing();
     else if (currentAtlasCh === 'diseases') renderAtlasDisease();
     else if (currentAtlasCh === 'crispr') syncCrispr();
+    else if (currentAtlasCh === 'mendel') updateAtlasMendel();
+    else if (currentAtlasCh === 'popgen') updateAtlasPopgen();
+    else if (currentAtlasCh === 'cytogen') { syncCyto(); updateAtlasPedigree(); }
+    else if (currentAtlasCh === 'regulation') syncAtlasReg();
+    else if (currentAtlasCh === 'clinical') syncAtlasClinical();
   });
 
   $('atlas-side-srs-btn')?.addEventListener('click', () => {

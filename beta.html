@@ -343,7 +343,14 @@
                 <div class="inline-toggle-group" role="group" aria-label="Selecionar alelo">
                   <button type="button" class="inline-allele-btn active" id="atlas-allele-wt" data-allele="wt">GAG (Normal · HbA)</button>
                   <button type="button" class="inline-allele-btn" id="atlas-allele-mut" data-allele="mut">GUG (Mutante · HbS)</button>
-                  <button type="button" class="beta-btn-mini active" id="atlas-hbs-oxy-toggle" aria-pressed="true" hidden>Desoxi-Hb (Hipóxia · T)</button>
+                </div>
+              </div>
+
+              <div class="atlas-mini-toolbar u-mt-10" id="atlas-hbs-oxy-bar" hidden>
+                <span class="muted-text u-fs-78"><strong>Oxigenação da HbS (Alosteria):</strong></span>
+                <div class="inline-toggle-group" role="group" aria-label="Estado de oxigenação da HbS">
+                  <button type="button" class="beta-btn-mini active" data-hbs-oxy="deoxy" aria-pressed="true">Desoxi-HbS (Hipóxia · T)</button>
+                  <button type="button" class="beta-btn-mini" data-hbs-oxy="oxy" aria-pressed="false">Oxi-HbS (Com O₂ · R)</button>
                 </div>
               </div>
 
@@ -446,7 +453,8 @@
               <div class="inline-exp-header">
                 <strong><i class="fas fa-seedling"></i> Cenário Genético</strong>
                 <select id="atlas-mendel-select" class="beta-btn-mini" aria-label="Selecionar modelo de herança mendeliana ou epistasia">
-                  <option value="complete">Dominância Completa (3 : 1)</option>
+                  <option value="complete">1ª Lei: Dominância Completa (3 : 1)</option>
+                  <option value="dihybrid">2ª Lei: Diíbrido (YyRr × YyRr · 9:3:3:1)</option>
                   <option value="incomplete">Dominância Incompleta (1 : 2 : 1)</option>
                   <option value="abo">Sistema ABO / Codominância</option>
                   <option value="epistasis">Epistasia Recessiva (9 : 3 : 4)</option>
@@ -479,7 +487,7 @@
                 <div class="inline-toggle-group" id="atlas-hw-presets" role="group" aria-label="Cenários pré-definidos de Hardy-Weinberg">
                   <button type="button" class="beta-btn-mini" data-hw-preset="rare">Alelo Raro (q=0,05)</button>
                   <button type="button" class="beta-btn-mini active" data-hw-preset="balanced">Equilíbrio 50/50</button>
-                  <button type="button" class="beta-btn-mini" data-hw-preset="selection">Seleção Forte (s=0,60)</button>
+                  <button type="button" class="beta-btn-mini" data-hw-preset="selection" data-visible-layers="intermediate advanced">Seleção Forte (s=0,60)</button>
                 </div>
               </div>
               <div id="atlas-popgen-svg" class="atlas-svg-stage u-mt-10"></div>
@@ -530,11 +538,16 @@
                     <option value="AR" selected>Autossômica Recessiva (AR)</option>
                     <option value="XR">Ligada ao X Recessiva (XR)</option>
                     <option value="XD">Ligada ao X Dominante (XD)</option>
+                    <option value="MT">Mitocondrial (MT · Materna)</option>
                   </select>
+                </div>
+                <div class="atlas-mini-toolbar u-mb-6">
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-pedigree-geno" checked> <span>Mostrar Genótipos</span></label>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-pedigree-consang"> <span>Consanguinidade (=)</span></label>
                 </div>
                 <div id="atlas-pedigree-svg" class="pedigree-svg-host u-mb-6"></div>
                 <div class="pedigree-legend mono u-mb-4">
-                  <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span><span>↗ Probando</span><span>= Consanguinidade</span><span>/ Falecido</span>
+                  <span>□ Masculino</span><span>○ Feminino</span><span>■/● Afetado</span><span>⊙ Portador</span><span>↗ Probando</span><span>= Consanguinidade</span>
                 </div>
                 <p id="atlas-pedigree-desc" class="muted-text u-m-0 u-fs-80"></p>
               </div>
@@ -559,8 +572,10 @@
               <div class="inline-exp-header">
                 <strong><i class="fas fa-layer-group" aria-hidden="true"></i> Mini-Estúdio de Regulação Gênica &amp; NMD</strong>
                 <div class="inline-toggle-group" id="atlas-reg-tabs" role="group" aria-label="Modo de regulação gênica">
-                  <button type="button" class="beta-btn-mini active" data-atlas-reg="lac">Operon lac (E. coli)</button>
-                  <button type="button" class="beta-btn-mini" data-atlas-reg="chromatin">Cromatina &amp; NMD (Eucarioto)</button>
+                  <button type="button" class="beta-btn-mini active" data-atlas-reg="lac">Operon lac</button>
+                  <button type="button" class="beta-btn-mini" data-atlas-reg="chromatin">Cromatina &amp; NMD</button>
+                  <button type="button" class="beta-btn-mini" data-atlas-reg="trp">Operon trp</button>
+                  <button type="button" class="beta-btn-mini" data-atlas-reg="parp">BRCA / PARP1</button>
                 </div>
               </div>
               <div class="atlas-mini-toolbar" id="atlas-reg-controls">
@@ -571,6 +586,13 @@
                 <div class="wb-compare-group" id="atlas-reg-chr-opts" hidden>
                   <label class="wt-compare-toggle"><input type="checkbox" id="atlas-chrom-acet" checked> <span>Acetilação de Histonas (HAT · Eucromatina)</span></label>
                   <label class="wt-compare-toggle"><input type="checkbox" id="atlas-nmd-ptc" checked> <span>PTC &gt;55 nt antes da última EJC (Ativa NMD)</span></label>
+                </div>
+                <div class="wb-compare-group" id="atlas-reg-trp-opts" hidden>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-trp-high"> <span>Triptofano alto (atenuação · grampo 3–4 terminador)</span></label>
+                </div>
+                <div class="wb-compare-group" id="atlas-reg-parp-opts" hidden>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-parp-brca" checked> <span>Mutação BRCA1/2 (HRD · sem HR)</span></label>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-parp-drug" checked> <span>Inibidor PARP1 (Olaparibe)</span></label>
                 </div>
               </div>
               <div id="atlas-reg-svg" class="atlas-svg-stage"></div>
@@ -599,6 +621,7 @@
                   <button type="button" class="beta-btn-mini" data-clin-case="brca1">BRCA1 LoF</button>
                   <button type="button" class="beta-btn-mini" data-clin-case="tp53">TP53 VUS</button>
                   <button type="button" class="beta-btn-mini" data-clin-case="cyp2c19">CYP2C19*2</button>
+                  <button type="button" class="beta-btn-mini" data-clin-case="artifact">Artefato (FAIL)</button>
                 </div>
               </div>
               <div id="atlas-clin-svg" class="atlas-svg-stage"></div>

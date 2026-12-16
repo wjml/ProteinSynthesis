@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v113';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v113';
+const CACHE_BETA = 'protein-synthesis-beta-v114';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v114';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -96,6 +96,7 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/visuals_atlas_dogma.js',
   './assets/js/beta/visuals_atlas.js',
   './assets/js/beta/visuals_atlas_genetics.js',
+  './assets/js/beta/visuals_atlas_clinical.js',
   './assets/js/beta/visuals_labs.js',
   './assets/js/beta/visuals_mol.js',
   './assets/js/beta/workbench/basic_labs_controller.js',

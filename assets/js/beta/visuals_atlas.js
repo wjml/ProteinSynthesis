@@ -57,13 +57,15 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
 
   const d5Defs = elSvg('defs');
   d5Defs.innerHTML = build3dDefs('a5d') +
-    `<radialGradient id="atlas-rbc-biconcave" cx="45%" cy="42%" r="58%">` +
-    `<stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 72%, var(--surface))"/>` +
-    `<stop offset="55%" stop-color="var(--danger)"/>` +
-    `<stop offset="100%" stop-color="color-mix(in srgb, var(--danger) 78%, var(--svg-ink-shadow))"/>` +
+    `<radialGradient id="atlas-rbc-biconcave" cx="44%" cy="38%" r="60%">` +
+    `<stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 55%, white)"/>` +
+    `<stop offset="38%" stop-color="var(--danger)"/>` +
+    `<stop offset="76%" stop-color="color-mix(in srgb, var(--danger) 76%, black)"/>` +
+    `<stop offset="100%" stop-color="color-mix(in srgb, var(--danger) 50%, black)"/>` +
     `</radialGradient>` +
-    `<radialGradient id="atlas-rbc-dimple" cx="50%" cy="50%" r="52%">` +
-    `<stop offset="0%" stop-color="var(--svg-ink-shadow)" stop-opacity="0.46"/>` +
+    `<radialGradient id="atlas-rbc-dimple" cx="50%" cy="52%" r="54%">` +
+    `<stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 28%, black)" stop-opacity="0.68"/>` +
+    `<stop offset="58%" stop-color="color-mix(in srgb, var(--danger) 42%, black)" stop-opacity="0.30"/>` +
     `<stop offset="100%" stop-color="var(--danger)" stop-opacity="0"/>` +
     `</radialGradient>`;
   svg.appendChild(d5Defs);
@@ -71,10 +73,15 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
   if (diseaseKey === 'sickle') {
     const isPolymer = isMut && deoxy;
     svg.appendChild(elSvg('rect', { x: 8, y: 6, width: 198, height: 112, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
-    svg.appendChild(elSvg('text', { x: 16, y: 21, 'font-size': 8.6, 'font-weight': 700, fill: isPolymer ? 'var(--danger)' : 'var(--accent)', 'font-family': 'IBM Plex Mono, monospace' },
+    svg.appendChild(elSvg('text', { x: 16, y: 21, 'font-size': 8.4, 'font-weight': 700, fill: isPolymer ? 'var(--danger)' : 'var(--accent)', 'font-family': 'IBM Plex Mono, monospace' },
       isMut
-        ? (deoxy ? 'HbS (p.Glu7Val / Val6 · Desoxi T)' : 'HbS (p.Glu7Val · Oxi R c/ O₂)')
-        : 'HbA (α₂β₂ · Glu6 Solúvel)'));
+        ? (deoxy ? 'HbS (Val6 · Desoxi T)' : 'HbS (Val6 · Oxi R)')
+        : 'HbA (α₂β₂ · Glu6)'));
+    // Legenda compacta dos pontos Heme / O₂ no canto superior direito do painel
+    const legG = elSvg('g');
+    legG.appendChild(elSvg('circle', { cx: 158, cy: 18, r: 3.1, fill: 'url(#a5d-bead-gold)', stroke: 'var(--surface)', 'stroke-width': 0.7 }));
+    legG.appendChild(elSvg('text', { x: 164, y: 21, 'font-size': 7.5, 'font-weight': 700, fill: 'var(--muted)' }, 'Heme'));
+    svg.appendChild(legG);
 
     const drawTetramer = (cx, cy, sc = 1, mut = false, tIdx = 0, showO2 = false) => {
       const g = elSvg('g', { transform: `translate(${cx},${cy}) scale(${sc})` });
@@ -103,10 +110,14 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
           `<text x="${s.x}" y="${(s.y - 1.2).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="${s.ink}">${s.lbl}</text>`,
           `<circle cx="${s.x}" cy="${(s.y + 5.6).toFixed(1)}" r="2.9" fill="url(#a5d-bead-gold)" stroke="var(--surface)" stroke-width="0.7"/>`
         );
-        if (showO2) {
-          parts.push(`<circle cx="${(s.x + 8).toFixed(1)}" cy="${(s.y - 7).toFixed(1)}" r="2.6" fill="var(--strand-lead)" stroke="var(--surface)" stroke-width="0.6"/>`);
-        }
       });
+      if (showO2) {
+        parts.push(
+          `<rect x="-11" y="-33" width="22" height="12" rx="6" fill="var(--strand-lead)" stroke="var(--surface)" stroke-width="0.9"/>`,
+          `<text x="0" y="-24.3" text-anchor="middle" font-size="7.6" font-weight="800" fill="var(--on-accent)">O₂</text>`,
+          `<line x1="0" y1="-21" x2="0" y2="-13" stroke="var(--strand-lead)" stroke-width="1.2" stroke-dasharray="2 1.5"/>`
+        );
+      }
       g.innerHTML = parts.join('');
       if (mut && deoxy) {
         if (!flip) {
@@ -125,13 +136,13 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
       svg.appendChild(elSvg('text', { x: 107, y: 99, 'text-anchor': 'middle', 'font-size': 7.8, fill: 'var(--danger)', 'font-weight': 700 }, isBasic ? 'Val6 gruda na β₂ vizinha' : 'Val6 (β₁) → Bolso Phe85/Leu88 (β₂)'));
       svg.appendChild(elSvg('text', { x: 107, y: 111, 'text-anchor': 'middle', 'font-size': 7.6, fill: 'var(--muted)' }, 'Polimerização em fibras (desoxi-HbS)'));
     } else if (isMut && !deoxy) {
-      drawTetramer(58, 59, 0.9, true, 0, true);
-      drawTetramer(148, 63, 0.9, true, 0, true);
-      svg.appendChild(elSvg('text', { x: 107, y: 100, 'text-anchor': 'middle', 'font-size': 7.8, fill: 'var(--accent)', 'font-weight': 700 }, 'Oxi-HbS (O₂ ligado · Estado R)'));
-      svg.appendChild(elSvg('text', { x: 107, y: 112, 'text-anchor': 'middle', 'font-size': 7.5, fill: 'var(--muted)' }, 'Bolso β₂ fechado → sem fibras'));
+      drawTetramer(58, 63, 0.86, true, 0, true);
+      drawTetramer(150, 63, 0.86, true, 0, true);
+      svg.appendChild(elSvg('text', { x: 107, y: 100, 'text-anchor': 'middle', 'font-size': 7.8, fill: 'var(--accent)', 'font-weight': 700 }, 'O₂ ligado → Estado R solúvel'));
+      svg.appendChild(elSvg('text', { x: 107, y: 112, 'text-anchor': 'middle', 'font-size': 7.5, fill: 'var(--muted)' }, 'Bolso Val6 oculto → sem fibras'));
     } else {
-      drawTetramer(58, 59, 0.9, false, 0, true);
-      drawTetramer(148, 63, 0.9, false, 0, true);
+      drawTetramer(58, 59, 0.9, false, 0, false);
+      drawTetramer(148, 63, 0.9, false, 0, false);
       svg.appendChild(elSvg('text', { x: 107, y: 101, 'text-anchor': 'middle', 'font-size': 8.2, fill: 'var(--accent)', 'font-weight': 700 }, 'Tetrâmeros α₂β₂ livres e solúveis'));
       svg.appendChild(elSvg('text', { x: 107, y: 112, 'text-anchor': 'middle', 'font-size': 7.8, fill: 'var(--muted)' }, 'Glu6 polar repele agregação'));
     }
@@ -141,16 +152,17 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
     if (isPolymer) {
       svg.appendChild(elSvg('path', {
         d: 'M284 36 C268 58, 278 88, 316 92 C344 94, 360 80, 360 68 C344 76, 314 74, 304 54 C300 45, 294 38, 284 36 Z',
-        fill: 'url(#atlas-rbc-biconcave)', stroke: 'var(--danger)', 'stroke-width': 1.8, filter: 'url(#a5d-shadow)'
+        fill: 'url(#atlas-rbc-biconcave)', stroke: 'color-mix(in srgb, var(--danger) 55%, black)', 'stroke-width': 1.8, filter: 'url(#a5d-shadow)'
       }));
       svg.appendChild(elSvg('path', { d: 'M284 54 Q306 78 346 80', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.3, 'stroke-dasharray': '4 2', opacity: 0.72 }));
       svg.appendChild(elSvg('path', { d: 'M288 64 Q310 84 342 84', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.1, 'stroke-dasharray': '3 2', opacity: 0.65 }));
       svg.appendChild(elSvg('text', { x: 313, y: 109, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--danger)', 'font-weight': 700 }, 'Foice rígida (vaso-oclusão)'));
     } else {
-      svg.appendChild(elSvg('ellipse', { cx: 315, cy: 87, rx: 32, ry: 5, fill: 'var(--svg-ink-shadow)', opacity: 0.14 }));
-      svg.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 39, ry: 23, fill: 'url(#atlas-rbc-biconcave)', stroke: 'var(--danger)', 'stroke-width': 1.4, filter: 'url(#a5d-shadow)' }));
-      svg.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 22, ry: 11.5, fill: 'url(#atlas-rbc-dimple)' }));
-      svg.appendChild(elSvg('path', { d: 'M286 48 Q304 39 330 43', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.48 }));
+      svg.appendChild(elSvg('ellipse', { cx: 315, cy: 88, rx: 33, ry: 5, fill: 'var(--svg-ink-shadow)', opacity: 0.22 }));
+      svg.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 39, ry: 23.5, fill: 'url(#atlas-rbc-biconcave)', stroke: 'color-mix(in srgb, var(--danger) 55%, black)', 'stroke-width': 1.8, filter: 'url(#a5d-shadow)' }));
+      svg.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 22.5, ry: 12, fill: 'url(#atlas-rbc-dimple)' }));
+      svg.appendChild(elSvg('path', { d: 'M290 47 Q313 39 336 47', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.56 }));
+      svg.appendChild(elSvg('path', { d: 'M296 71 Q313 76 330 71', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.5, 'stroke-linecap': 'round', opacity: 0.45 }));
       svg.appendChild(elSvg('text', { x: 313, y: 109, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--accent)', 'font-weight': 700 }, isMut ? 'Flexível (com O₂)' : 'Disco bicôncavo flexível'));
     }
   } else if (diseaseKey === 'thalassemia') {
