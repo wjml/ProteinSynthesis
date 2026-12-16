@@ -11,19 +11,30 @@ import { emitSettingsChanged } from '../settings_modal.js';
 const $ = (id) => document.getElementById(id);
 
 export const THEME_FAMILIES = {
-  editorial: { name: 'BioAteliê', light: 'Claro (Marfim)', dark: 'Escuro (Grafite)' },
-  dracula: { name: 'Tepes Dusk', light: 'Claro (Alucard)', dark: 'Escuro (Dracula)' },
-  nordic: { name: 'Nordic Lab', light: 'Claro (Polar)', dark: 'Escuro (Aurora)' },
-  luxe: { name: 'Maison Luxe', light: 'Claro (Alabastro)', dark: 'Escuro (Veludo)' },
-  psychedelic: { name: 'Acid Prism', light: 'Claro (Pop Solar)', dark: 'Escuro (Neon Rave)' },
-  oscillo: { name: 'OsciloLab', light: 'Claro (Milimetrado)', dark: 'Escuro (Fósforo)' }
+  editorial: { name: 'BioAteliê', light: 'Claro (Marfim)', dark: 'Escuro (Grafite)', themeColor: { light: '#0f766e', dark: '#0d1117' } },
+  dracula: { name: 'Tepes Dusk', light: 'Claro (Alucard)', dark: 'Escuro (Dracula)', themeColor: { light: '#6d28d9', dark: '#1e1f29' } },
+  nordic: { name: 'Nordic Lab', light: 'Claro (Polar)', dark: 'Escuro (Aurora)', themeColor: { light: '#2b5b84', dark: '#1e2430' } },
+  luxe: { name: 'Maison Luxe', light: 'Claro (Alabastro)', dark: 'Escuro (Veludo)', themeColor: { light: '#7a283b', dark: '#120f12' } },
+  psychedelic: { name: 'Acid Prism', light: 'Claro (Pop Solar)', dark: 'Escuro (Neon Rave)', themeColor: { light: '#b8007a', dark: '#0c041c' } },
+  oscillo: { name: 'OsciloLab', light: 'Claro (Milimetrado)', dark: 'Escuro (Fósforo)', themeColor: { light: '#b53808', dark: '#06110b' } }
 };
 
 export function createDisplayController({ onThemeChange, onColorblindChange } = {}) {
+  const syncMetaThemeColor = () => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    const fam = document.body.getAttribute('data-theme-family') || 'editorial';
+    const isDark = document.body.classList.contains('dark-theme');
+    const entry = THEME_FAMILIES[fam] || THEME_FAMILIES.editorial;
+    const color = isDark ? entry.themeColor.dark : entry.themeColor.light;
+    if (color) meta.setAttribute('content', color);
+  };
+
   const applyThemeFamily = (family = 'editorial') => {
     const fam = Object.prototype.hasOwnProperty.call(THEME_FAMILIES, family) ? family : 'editorial';
     document.body.setAttribute('data-theme-family', fam);
     setPref('proteinSynthesis.themeFamily', fam);
+    syncMetaThemeColor();
     onThemeChange?.(document.body.classList.contains('dark-theme'), fam);
     emitSettingsChanged({ themeFamily: fam });
     return fam;
@@ -41,6 +52,7 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     }
     if (label) label.textContent = isDark ? 'Claro' : 'Escuro';
     setPref('proteinSynthesis.theme', isDark ? 'dark' : 'light');
+    syncMetaThemeColor();
     onThemeChange?.(isDark);
   };
 
@@ -187,6 +199,13 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
       applyAnswerCurtain(!document.body.classList.contains('projector-curtain'));
     });
     $('beta-to-classic')?.addEventListener('click', () => setPref('proteinSynthesis.uiMode', 'classic'));
+    const syncOfflineBadge = () => {
+      const badge = $('beta-offline-badge');
+      if (badge) badge.hidden = navigator.onLine !== false;
+    };
+    syncOfflineBadge();
+    window.addEventListener('offline', syncOfflineBadge);
+    window.addEventListener('online', syncOfflineBadge);
   };
 
   return {

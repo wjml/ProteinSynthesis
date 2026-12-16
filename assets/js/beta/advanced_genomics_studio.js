@@ -874,6 +874,25 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
       renderVcf();
       e.target.value = '';
     });
+    const vcfInputEl = $('vcf-input');
+    if (vcfInputEl) {
+      const stopEvt = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+      vcfInputEl.addEventListener('dragenter', (ev) => { stopEvt(ev); vcfInputEl.classList.add('is-drag-over'); });
+      vcfInputEl.addEventListener('dragover', (ev) => { stopEvt(ev); vcfInputEl.classList.add('is-drag-over'); });
+      vcfInputEl.addEventListener('dragleave', () => vcfInputEl.classList.remove('is-drag-over'));
+      vcfInputEl.addEventListener('drop', async (ev) => {
+        stopEvt(ev);
+        vcfInputEl.classList.remove('is-drag-over');
+        const file = ev.dataTransfer?.files?.[0];
+        if (!file) return;
+        const text = (await file.text()).slice(0, 262144);
+        if (text.trim()) {
+          vcfInputEl.value = text;
+          selectedVcfIdx = 0;
+          renderVcf();
+        }
+      });
+    }
     $('vcf-export-csv-btn')?.addEventListener('click', () => {
       const vars = lastParsedVcf?.variants || [];
       if (!vars.length) return;

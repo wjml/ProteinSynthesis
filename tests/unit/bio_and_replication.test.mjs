@@ -856,7 +856,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v108/);
+  assert.match(swSrc, /protein-synthesis-beta-v109/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1662,7 +1662,7 @@ test('Rodada 5: Modularização estrutural (< 1.250 linhas em todo assets/js/bet
   assert.ok(betaJsFiles.length >= 45, `Esperava >= 45 arquivos em assets/js/beta, encontrou ${betaJsFiles.length}`);
 
   const swSrc = fs.readFileSync('sw.js', 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v108/);
+  assert.match(swSrc, /protein-synthesis-beta-v109/);
 
   const offenders = [];
   const missingFromSw = [];
@@ -1734,4 +1734,43 @@ test('Rodada 6A: Boot enxuto (< 1.05 MB core SW), lazy-load basic_labs, preload 
   // devDependencies ociosas removidas
   assert.equal(pkg.devDependencies?.pixelmatch, undefined);
   assert.equal(pkg.devDependencies?.pngjs, undefined);
+});
+
+test('Rodada 6B: theme-color dinâmico, selo offline, drag-and-drop FASTA/VCF, recentes, @media print Bancada/Atlas e README 3.0', async () => {
+  const fs = await import('node:fs');
+  const { THEME_FAMILIES } = await import('../../assets/js/beta/core/projector.js');
+  const molEd = await import('../../assets/js/beta/workbench/molecular_editor.js');
+
+  // 1. Todos os 6 temas possuem themeColor.light e themeColor.dark válidos
+  for (const [key, fam] of Object.entries(THEME_FAMILIES)) {
+    assert.match(fam.themeColor?.light || '', /^#[0-9a-f]{6}$/i, `themeColor.light inválido em ${key}`);
+    assert.match(fam.themeColor?.dark || '', /^#[0-9a-f]{6}$/i, `themeColor.dark inválido em ${key}`);
+  }
+
+  // 2. Selo offline, dropzone FASTA e histórico recente
+  const projSrc = fs.readFileSync('assets/js/beta/core/projector.js', 'utf8');
+  const betaHtml = fs.readFileSync('beta.html', 'utf8');
+  const advSrc = fs.readFileSync('assets/js/beta/advanced_genomics_studio.js', 'utf8');
+  const routerSrc = fs.readFileSync('assets/js/beta/core/router.js', 'utf8');
+  const betaCss = fs.readFileSync('assets/style/beta.css', 'utf8');
+  const readmeSrc = fs.readFileSync('README.md', 'utf8');
+
+  assert.match(projSrc, /syncMetaThemeColor/);
+  assert.match(projSrc, /beta-offline-badge/);
+  assert.match(betaHtml, /id="beta-offline-badge"/);
+  assert.match(betaHtml, /id="wb-dna-dropzone"/);
+  assert.match(betaHtml, /id="wb-recent-seqs"/);
+  assert.equal(typeof molEd.recordRecentSequence, 'function');
+  assert.equal(typeof molEd.renderRecentSequences, 'function');
+  assert.equal(typeof molEd.bindFastaDropZone, 'function');
+  assert.match(advSrc, /vcfInputEl\.addEventListener\('drop'/);
+
+  // 3. @media print inteligente para Bancada & Atlas + README 3.0
+  assert.match(routerSrc, /setAttribute\('data-active-mode'/);
+  assert.match(betaCss, /body\[data-active-mode="workbench"\]\s+\.workbench-grid/);
+  assert.match(betaCss, /body\[data-active-mode="atlas"\]\s+\.atlas-grid/);
+  assert.match(readmeSrc, /16 Missões/);
+  assert.match(readmeSrc, /OsciloLab/);
+  assert.match(readmeSrc, /\/healthz/);
+  assert.match(readmeSrc, /Curva Padrão/);
 });

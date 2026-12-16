@@ -210,8 +210,17 @@ body.projector-mode.projector-laser #projector-remote * {
 @media print {
 
   .beta-topbar,
-  #view-atlas,
-  #view-workbench,
+  .projector-remote,
+  .side-edge-tab,
+  .mobile-tabbar,
+  .wb-recent-seqs {
+    display: none !important;
+  }
+
+  body[data-active-mode="evaluation"] #view-atlas,
+  body[data-active-mode="evaluation"] #view-workbench,
+  body:not([data-active-mode]) #view-atlas,
+  body:not([data-active-mode]) #view-workbench,
   #eval-hub-tabs,
   #eval-tab-core,
   #eval-tab-enem,
@@ -219,9 +228,33 @@ body.projector-mode.projector-laser #projector-remote * {
   #eval-tab-bncc,
   .docente-controls,
   .docente-header-details,
-  .docente-header-inputs,
-  .projector-remote {
+  .docente-header-inputs {
     display: none !important;
+  }
+
+  body[data-active-mode="workbench"] #view-atlas,
+  body[data-active-mode="workbench"] #view-evaluation,
+  body[data-active-mode="workbench"] .wb-rail,
+  body[data-active-mode="workbench"] .wb-inspector,
+  body[data-active-mode="workbench"] .wb-actions-row,
+  body[data-active-mode="workbench"] .wb-edit-hint,
+  body[data-active-mode="workbench"] .wb-welcome-banner {
+    display: none !important;
+  }
+
+  body[data-active-mode="workbench"] .workbench-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  body[data-active-mode="atlas"] #view-workbench,
+  body[data-active-mode="atlas"] #view-evaluation,
+  body[data-active-mode="atlas"] .atlas-toc-rail,
+  body[data-active-mode="atlas"] .atlas-notes-rail {
+    display: none !important;
+  }
+
+  body[data-active-mode="atlas"] .atlas-grid {
+    grid-template-columns: 1fr !important;
   }
 
   .docente-form-sheet.is-page-break,
@@ -240,14 +273,14 @@ body.projector-mode.projector-laser #projector-remote * {
 
   .beta-card,
   .docente-preview {
-  --bg: var(--paper-bg);
-  --surface: var(--paper-surface);
-  --surface-alt: var(--paper-surface-alt);
-  --fg: var(--paper-fg);
-  --text: var(--paper-fg);
-  --muted: var(--paper-muted);
-  --border: var(--paper-border);
-  --accent: var(--paper-accent);
+    --bg: var(--paper-bg);
+    --surface: var(--paper-surface);
+    --surface-alt: var(--paper-surface-alt);
+    --fg: var(--paper-fg);
+    --text: var(--paper-fg);
+    --muted: var(--paper-muted);
+    --border: var(--paper-border);
+    --accent: var(--paper-accent);
     border: none;
     padding: 0;
   }

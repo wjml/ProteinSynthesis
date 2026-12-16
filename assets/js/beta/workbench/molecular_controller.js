@@ -31,7 +31,10 @@ import {
   renderNotebookList,
   exportWorkbenchMarkdownReport,
   initMolecularDuplexEditor,
-  highlightDuplexCol
+  highlightDuplexCol,
+  recordRecentSequence,
+  renderRecentSequences,
+  bindFastaDropZone
 } from './molecular_editor.js';
 
 export { MISSION_CATALOG, MISSION_TITLES, MISSION_TOTAL };
@@ -608,6 +611,16 @@ async function refreshWorkbench() {
     });
     orfList.appendChild(row);
   });
+  if (cur.dna && cur.dna.length >= 9) {
+    recordRecentSequence(cur.dna, state.customTitle || state.activeRef?.gene || '');
+    renderRecentSequences({
+      $,
+      onSelect: (item) => {
+        pushUndoSnapshot($('wb-dna-input')?.value || '');
+        loadSequenceInWorkbench({ dna: item.dna, wildDna: item.dna, activeRef: null, customTitle: item.label || 'Sequência Recente' });
+      }
+    });
+  }
   onStructuralRefreshCb?.();
 }
 
@@ -969,6 +982,21 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
   }
 
   initMolecularDuplexEditor({ $, pushUndoSnapshot, refreshWorkbench, setLastObservedDna: (v) => { lastObservedDna = v; }, exportMenu });
+  renderRecentSequences({
+    $,
+    onSelect: (item) => {
+      pushUndoSnapshot($('wb-dna-input')?.value || '');
+      loadSequenceInWorkbench({ dna: item.dna, wildDna: item.dna, activeRef: null, customTitle: item.label || 'Sequência Recente' });
+    }
+  });
+  bindFastaDropZone({
+    dropEl: $('wb-dna-dropzone'),
+    showBetaToast,
+    onLoadFasta: ({ header, dna, fileName }) => {
+      pushUndoSnapshot($('wb-dna-input')?.value || '');
+      loadSequenceInWorkbench({ dna, wildDna: dna, activeRef: null, customTitle: header || fileName || 'FASTA' });
+    }
+  });
 
   $('wb-coding-mode')?.addEventListener('change', refreshWorkbench);
 

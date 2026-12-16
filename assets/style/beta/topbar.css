@@ -102,6 +102,20 @@
   padding: 0;
 }
 
+.beta-offline-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  background: var(--warn);
+  color: var(--on-warn);
+  vertical-align: middle;
+}
+.beta-offline-badge[hidden] { display: none; }
+
 @media (max-width: 1200px) {
   .topbar-btn-lbl {
     display: none;

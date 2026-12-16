@@ -33,6 +33,7 @@
       <div>
         <span class="beta-brand-title">ProteinSynthesis</span>
         <span class="beta-badge">BETA 3.0</span>
+        <span id="beta-offline-badge" class="beta-offline-badge" role="status" aria-live="polite" hidden title="Sem conexão — operando 100% offline via Service Worker">Offline</span>
       </div>
     </div>
 
@@ -924,12 +925,13 @@
                 </div>
               </div>
 
-              <div class="wb-input-row">
+              <div class="wb-input-row" id="wb-dna-dropzone">
                 <label for="wb-dna-input" class="sr-only">Sequência de DNA Molde (3' para 5')</label>
                 <input type="text" id="wb-dna-input" class="mono wb-dna-input" value=""
                   autocapitalize="characters" autocomplete="off" spellcheck="false"
-                  placeholder="Digite ou cole bases A, T, C, G (ou selecione uma referência ao lado)...">
+                  placeholder="Digite, cole ou arraste arquivo .fasta/.fa (A, T, C, G)...">
                 <p id="wb-dna-hint" class="wb-dna-hint" role="status" aria-live="polite" hidden></p>
+                <div id="wb-recent-seqs" class="wb-recent-seqs" hidden aria-label="Sequências recentes analisadas"></div>
               </div>
 
               <div id="wb-welcome-banner" class="wb-welcome-banner">

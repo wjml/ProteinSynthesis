@@ -38,6 +38,7 @@ export function createRouter({
 } = {}) {
   let activeMode = 'workbench';
   let activeLab = 'molecular';
+  document.body?.setAttribute('data-active-mode', activeMode);
 
   const ensureLabVisibleInDom = (labId) => {
     const panel = $(`lab-panel-${labId}`);
@@ -107,6 +108,7 @@ export function createRouter({
       onBeforeLeaveMode?.(prevMode, mode);
     }
     activeMode = mode;
+    document.body?.setAttribute('data-active-mode', mode);
     setPref('proteinSynthesis.betaMode', mode);
 
     // Restaura o host de destino da prateleira antes de exibir ou hidratar

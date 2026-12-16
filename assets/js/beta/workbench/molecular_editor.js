@@ -3,7 +3,73 @@
  * Editor in-place de bases no DNA duplex, hover sincronizado, snapshots, caderno de notas e exportação Markdown.
  */
 
-import { convertCodingToTemplate } from '../bio.js';
+import { convertCodingToTemplate, parseFasta } from '../bio.js';
+import { getJsonPref, setPref } from '../store.js';
+
+const RECENT_SEQS_KEY = 'proteinSynthesis.recentSeqs';
+
+export function recordRecentSequence(dna, label = '') {
+  const clean = String(dna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+  if (clean.length < 9) return [];
+  const prev = getJsonPref(RECENT_SEQS_KEY, []);
+  const list = Array.isArray(prev) ? prev.filter((item) => item && item.dna && item.dna !== clean) : [];
+  const shortLabel = String(label || '').trim().slice(0, 22) || `${clean.slice(0, 9)}…`;
+  const next = [{ dna: clean, label: shortLabel, len: clean.length }, ...list].slice(0, 5);
+  setPref(RECENT_SEQS_KEY, JSON.stringify(next));
+  return next;
+}
+
+export function renderRecentSequences({ $, onSelect }) {
+  const host = $('wb-recent-seqs');
+  if (!host) return;
+  const saved = getJsonPref(RECENT_SEQS_KEY, []);
+  const list = Array.isArray(saved) ? saved.filter((x) => x && x.dna && x.dna.length >= 9).slice(0, 5) : [];
+  host.textContent = '';
+  if (!list.length) {
+    host.hidden = true;
+    return;
+  }
+  const lbl = document.createElement('span');
+  lbl.className = 'wb-recent-label';
+  lbl.textContent = 'Recentes:';
+  host.appendChild(lbl);
+  list.forEach((item) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'wb-recent-chip mono';
+    btn.textContent = `${item.label} (${item.len} nt)`;
+    btn.title = `Carregar ${item.label} (${item.len} nt)`;
+    btn.addEventListener('click', () => onSelect?.(item));
+    host.appendChild(btn);
+  });
+  host.hidden = false;
+}
+
+export function bindFastaDropZone({ dropEl, onLoadFasta, showBetaToast }) {
+  if (!dropEl || dropEl.dataset.fastaDropBound === '1') return;
+  dropEl.dataset.fastaDropBound = '1';
+  const stopEvt = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+  dropEl.addEventListener('dragenter', (ev) => { stopEvt(ev); dropEl.classList.add('is-drag-over'); });
+  dropEl.addEventListener('dragover', (ev) => { stopEvt(ev); dropEl.classList.add('is-drag-over'); });
+  dropEl.addEventListener('dragleave', (ev) => {
+    if (!dropEl.contains(ev.relatedTarget)) dropEl.classList.remove('is-drag-over');
+  });
+  dropEl.addEventListener('drop', async (ev) => {
+    stopEvt(ev);
+    dropEl.classList.remove('is-drag-over');
+    const file = ev.dataTransfer?.files?.[0];
+    if (!file) return;
+    const text = (await file.text()).slice(0, 65536);
+    const parsed = parseFasta(text);
+    const dna = String(parsed.dna || '').trim();
+    if (!dna.length) {
+      showBetaToast?.('Nenhuma base válida (A/T/C/G/U) encontrada no arquivo solto.', 'fa-exclamation-triangle');
+      return;
+    }
+    onLoadFasta?.({ header: parsed.header || '', dna, fileName: file.name || 'FASTA' });
+    showBetaToast?.(`Arquivo ${file.name || 'FASTA'} carregado (${dna.length} nt).`, 'fa-file-import');
+  });
+}
 
 export async function renderSnapshotsList({ $, listRecords, pushUndoSnapshot, state, setLastObservedDna, refreshWorkbench }) {
   const list = await listRecords('snapshots');
