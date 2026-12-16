@@ -135,6 +135,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     }
     if (st.thermalRaf) return;
     let lastTs = performance.now();
+    let lastDrawTs = lastTs;
     const stepThermal = (now) => {
       if (!dialog.open || st.level !== 3 || st.tempC <= 42 || st.playing || st.rafId) {
         stopThermal();
@@ -143,13 +144,13 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       const dt = Math.min(64, now - lastTs);
       lastTs = now;
       st.thermalPhase += dt * (0.008 + ((st.tempC - 42) / 55) * 0.014);
-      // Agitação térmica retida via transform puro nos grupos <g> — ZERO .innerHTML a 60 fps!
-      const amp = Math.min(3.8, ((st.tempC - 42) / 48) * 3.4);
-      const jx = (Math.sin(st.thermalPhase * 1.9) * amp).toFixed(2);
-      const jy = (Math.cos(st.thermalPhase * 2.3) * amp * 0.85).toFixed(2);
-      const tf = `translate(${jx},${jy})`;
-      psRenderer.setTransform('morphBack', tf);
-      psRenderer.setTransform('morphFront', tf);
+      // Agitação térmica Browniana individual por resíduo + ondas térmicas (throttle ~30 fps)
+      if (now - lastDrawTs >= 33) {
+        lastDrawTs = now;
+        psRenderer.setTransform('morphBack', null);
+        psRenderer.setTransform('morphFront', null);
+        renderSvg();
+      }
       st.thermalRaf = requestAnimationFrame(stepThermal);
     };
     st.thermalRaf = requestAnimationFrame(stepThermal);

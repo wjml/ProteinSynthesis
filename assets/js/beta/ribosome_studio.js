@@ -4,7 +4,7 @@
  */
 
 import { hydrateIcons } from './icons.js';
-import { CODONS } from './bio.js';
+import { CODONS, getCodonTable, GENETIC_CODES } from './bio.js';
 import { createStudioTransport } from './studio_transport.js';
 import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref, setPref } from './store.js';
@@ -180,13 +180,24 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
   const buildStepsFromContext = () => {
     const { analysis, orfMeta, overrideMrna, overrideLabel } = getContext();
+    const activeCode = document.getElementById('wb-genetic-code')?.value || 'standard';
+    const codonMap = getCodonTable(activeCode) || CODONS;
+    const startSet = GENETIC_CODES[activeCode]?.starts || new Set(['AUG']);
+    const findStartIdx = (seq) => {
+      const aug = seq.indexOf('AUG');
+      if (aug !== -1) return aug;
+      for (let i = 0; i + 2 < seq.length; i++) {
+        if (startSet.has(seq.slice(i, i + 3))) return i;
+      }
+      return -1;
+    };
     if (overrideMrna) {
-      const augIdx = overrideMrna.indexOf('AUG');
+      const augIdx = findStartIdx(overrideMrna);
       if (augIdx === -1) return { label: overrideLabel || "Isoforma (5'→3')", steps: [] };
       const steps = [];
       for (let i = augIdx; i + 2 < overrideMrna.length; i += 3) {
         const codon = overrideMrna.slice(i, i + 3);
-        const info = CODONS[codon];
+        const info = codonMap[codon];
         if (!info) continue;
         if (info.abbr === 'STOP') {
           steps.push({ kind: 'stop', codon, aa: null });
@@ -211,13 +222,13 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     }
 
     const mrna = analysis.mrna;
-    const augIdx = mrna.indexOf('AUG');
+    const augIdx = findStartIdx(mrna);
     if (augIdx === -1) return { label: "Tradução (5'→3')", steps: [] };
 
     const steps = [];
     for (let i = augIdx; i + 2 < mrna.length; i += 3) {
       const codon = mrna.slice(i, i + 3);
-      const info = CODONS[codon];
+      const info = codonMap[codon];
       if (!info) continue;
       if (info.abbr === 'STOP') {
         steps.push({ kind: 'stop', codon, aa: null });
@@ -439,7 +450,9 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   };
 
   const ensureCodonRefTable = () => {
-    if (!codonRefPanel || codonRefPanel.dataset.built === '1') return;
+    const activeCode = document.getElementById('wb-genetic-code')?.value || 'standard';
+    if (!codonRefPanel || (codonRefPanel.dataset.built === '1' && codonRefPanel.dataset.code === activeCode)) return;
+    const codonMap = getCodonTable(activeCode) || CODONS;
     codonRefPanel.textContent = '';
     const bases = ['U', 'C', 'A', 'G'];
     const grid = document.createElement('div');
@@ -454,7 +467,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       bases.forEach((b2) => {
         bases.forEach((b3) => {
           const cdn = `${b1}${b2}${b3}`;
-          const info = CODONS[cdn];
+          const info = codonMap[cdn];
           const cell = document.createElement('span');
           cell.className = `codon-cell mono${cdn === 'AUG' ? ' is-start' : ''}${info?.abbr === 'STOP' ? ' is-stop' : ''}`;
           cell.dataset.codon = cdn;
@@ -467,6 +480,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     });
     codonRefPanel.appendChild(grid);
     codonRefPanel.dataset.built = '1';
+    codonRefPanel.dataset.code = activeCode;
   };
 
   const rebuildChainUpTo = (count) => {
@@ -783,12 +797,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     if (emptyBox) emptyBox.hidden = hasSteps;
     if (stage) stage.hidden = !hasSteps;
     if (hasSteps) resetStage();
-    if (dialog.dataset.closeWired !== '1') {
-    dialog.dataset.closeWired = '1';
-    document.getElementById('aa-close-btn')?.addEventListener('click', () => dialog.close());
-  }
 
-  if (!dialog.open) dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   };
 
   if (bindOpenBtn) openBtn.addEventListener('click', openModal);

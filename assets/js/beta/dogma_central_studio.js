@@ -429,11 +429,18 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
           x: bx, span: [spL.yBot, sp.yBot, spR.yBot], yTip: sp.yBot - 12.0, relief: 3.1, hw: 6.4, sgn: -1,
           base: botB, col: BASE_COLORS[botB], opacity: 0.96, fontSize: 6.4
         });
-        // Fita filha líder pareada ao molde inferior (semiconservativa!)
+        // Fita filha líder pareada ao molde inferior + fragmentos descontínuos de Okazaki na fita tardia superior
         emitContouredBase(rungsParts, {
           x: bx, span: [122, 122, 122], yTip: 132, relief: 2.8, hw: 5.8, sgn: 1,
-          base: topB, col: BASE_COLORS[topB], isPrimerHighlight: true, opacity: 0.88 * sp.openEnv, fontSize: 6.0
+          base: topB, col: BASE_COLORS[topB], opacity: 0.90 * sp.openEnv, fontSize: 6.0
         });
+        // Fragmentos descontínuos de Okazaki na fita superior (espaçamento a cada 4 bases)
+        if (i % 4 !== 3) {
+          emitContouredBase(rungsParts, {
+            x: bx, span: [104, 104, 104], yTip: 94, relief: 2.6, hw: 5.5, sgn: -1,
+            base: botB, col: BASE_COLORS[botB], opacity: 0.85 * sp.openEnv, fontSize: 5.8
+          });
+        }
       } else {
         const gapY = sp.yBot - sp.yTop;
         const absGap = Math.abs(gapY);
@@ -458,12 +465,15 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       }
     }
 
-    // Fita fosfodiéster filha líder contínua + Helicase 3D volumétrica + Conector contínuo Fase 1 → Fase 2
+    // Fita fosfodiéster filha líder contínua + Okazaki superior + Helicase 3D + Conector Fase 1 → Fase 2 (livre do título)
+    const helX = forkX + 10;
     dnaFrontParts.push(
       `<line x1="${repX0}" y1="122" x2="${Math.max(repX0 + 8, forkX - 10).toFixed(1)}" y2="122" stroke="var(--strand-lead)" stroke-width="3.2" stroke-linecap="round"/>`,
-      `<polygon points="${(forkX - 12).toFixed(1)},114 ${(forkX - 5).toFixed(1)},103 ${(forkX + 7).toFixed(1)},103 ${(forkX + 14).toFixed(1)},114 ${(forkX + 7).toFixed(1)},125 ${(forkX - 5).toFixed(1)},125" fill="url(#dg3d-vol-accent)" stroke="var(--enz-hel)" stroke-width="1.8" filter="url(#dg3d-shadow)"/>`,
-      `<text x="${(forkX + 1).toFixed(1)}" y="116.5" text-anchor="middle" font-size="6.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-hel)">${isBasic ? 'Helicase' : (isEuk ? 'CMG' : 'DnaB')}</text>`,
-      `<path d="M 218 150 C 218 172, 184 180, 184 206" fill="none" stroke="var(--strand-lead)" stroke-width="2.1" stroke-dasharray="4 3" marker-end="url(#dogma-arrow)"/>`,
+      `<line x1="${repX0}" y1="104" x2="${Math.max(repX0 + 6, forkX - 16).toFixed(1)}" y2="104" stroke="var(--strand-lag)" stroke-width="2.6" stroke-dasharray="14 6" stroke-linecap="round"/>`,
+      `<polygon points="${(helX - 12).toFixed(1)},114 ${(helX - 5).toFixed(1)},103 ${(helX + 7).toFixed(1)},103 ${(helX + 14).toFixed(1)},114 ${(helX + 7).toFixed(1)},125 ${(helX - 5).toFixed(1)},125" fill="url(#dg3d-vol-accent)" stroke="var(--enz-hel)" stroke-width="1.8" filter="url(#dg3d-shadow)"/>`,
+      `<rect x="${(helX - 18).toFixed(1)}" y="85" width="36" height="14" rx="7" fill="var(--surface)" stroke="var(--enz-hel)" stroke-width="1.1"/>`,
+      `<text x="${helX.toFixed(1)}" y="94.5" text-anchor="middle" font-size="6.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-hel)">${isBasic ? 'Helicase' : (isEuk ? 'CMG' : 'DnaB')}</text>`,
+      `<path d="M 218 150 C 218 168, 184 174, 184 191" fill="none" stroke="var(--strand-lead)" stroke-width="2.1" stroke-dasharray="4 3" marker-end="url(#dogma-arrow)"/>`,
       `<text x="228" y="176" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--strand-lead)">Duplex Filho (${dna.slice(0, 6)}…)</text>`
     );
 
@@ -502,8 +512,8 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     dnaBackParts.push(`<g opacity="${op2.toFixed(2)}">`);
     rungsParts.push(`<g opacity="${op2.toFixed(2)}">`);
     haloParts.push(`<g opacity="${op2.toFixed(2)}">`);
-    dnaFrontParts.push(`<g class="dogma-svg-hit" data-dogma-hit-phase="1" opacity="${op2.toFixed(2)}">`);
-    rnaParts.push(`<g class="dogma-svg-hit" data-dogma-hit-phase="1" opacity="${op2.toFixed(2)}">`);
+    dnaFrontParts.push(`<g class="dogma-svg-hit" data-dogma-hit-phase="1" tabindex="0" role="button" aria-label="Ampliar Fase 2: Transcrição e Splicing" opacity="${op2.toFixed(2)}">`);
+    rnaParts.push(`<g class="dogma-svg-hit" data-dogma-hit-phase="1" tabindex="0" role="button" aria-label="Ampliar Fase 2: RNA mensageiro e Splicing" opacity="${op2.toFixed(2)}">`);
 
     dnaFrontParts.push(`<text x="34" y="206" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">2. TRANSCRIÇÃO (DNA 3'→5' → RNAm 5'→3')${isEuk ? ' &amp; SPLICING' : ' (SEM ÍNTRONS)'}</text>`);
     dnaFrontParts.push(`<text x="34" y="236" font-size="6.6" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5'</text>`);
@@ -519,30 +529,37 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const rnaCols = Math.min(9, mrna.length);
     for (let i = 0; i < rnaCols; i++) {
       const bx = 76 + i * 32;
-      if (bx <= txPolX + 20) {
+      if (bx <= txPolX + 14) {
         const rb = mrna[i];
+        const tb = dna[i] || 'A';
+        // Bases do RNAm voltadas para BAIXO (sgn: 1) pareando com a fita molde 3' inferior + pontes H
         emitContouredBase(rungsParts, {
-          x: bx, span: [256, 256, 256], yTip: 243, relief: 3.0, hw: 6.2, sgn: -1,
+          x: bx, span: [246, 246, 246], yTip: 258, relief: 2.8, hw: 6.0, sgn: 1,
           base: rb, col: BASE_COLORS[rb], opacity: 0.96, fontSize: 6.3
         });
+        emitContouredBase(rungsParts, {
+          x: bx, span: [272, 272, 272], yTip: 262, relief: 2.4, hw: 5.8, sgn: -1,
+          base: tb, col: BASE_COLORS[tb], opacity: 0.86, fontSize: 5.9
+        });
+        emitHBondDots(rungsParts, { x: bx, yCenter: 260, hbCount: (tb === 'A' || tb === 'T') ? 2 : 3, opacity: 0.65, radius: 0.9, spacing: 2.4 });
         if (i === mutIdx) {
-          rnaParts.push(`<circle cx="${bx}" cy="238" r="4.0" fill="var(--danger)" stroke="var(--surface)" stroke-width="0.9"/><text x="${bx}" y="240" text-anchor="middle" font-size="5" fill="#fff">★</text>`);
+          rnaParts.push(`<circle cx="${bx}" cy="236" r="4.0" fill="var(--danger)" stroke="var(--surface)" stroke-width="0.9"/><text x="${bx}" y="238" text-anchor="middle" font-size="5" fill="#fff">★</text>`);
         }
       }
     }
 
-    const rnaTipX = Math.max(180, txPolX + 18);
-    rnaParts.push(`<path d="M 62 256 Q ${(txPolX * 0.5).toFixed(1)} 256, ${rnaTipX.toFixed(1)} 256" fill="none" stroke="var(--base-u)" stroke-width="4.2" stroke-linecap="round"/>`);
+    const rnaTipX = Math.max(84, txPolX + 12);
+    rnaParts.push(`<path d="M 62 246 Q ${(txPolX * 0.5).toFixed(1)} 246, ${rnaTipX.toFixed(1)} 246" fill="none" stroke="var(--base-u)" stroke-width="4.2" stroke-linecap="round"/>`);
     if (isEuk) {
       const spliceT = smoothstep(28, 44, p);
       rnaParts.push(
-        `<circle cx="52" cy="256" r="9.5" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="1.4" filter="url(#dg3d-shadow)"/>`,
-        `<text x="52" y="258.5" text-anchor="middle" font-size="6.0" font-weight="800" font-family="var(--font-mono)" fill="#fff">${isBasic ? 'Capa' : 'm⁷G'}</text>`,
+        `<circle cx="52" cy="246" r="9.5" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="1.4" filter="url(#dg3d-shadow)"/>`,
+        `<text x="52" y="248.5" text-anchor="middle" font-size="6.0" font-weight="800" font-family="var(--font-mono)" fill="#fff">${isBasic ? 'Capa' : 'm⁷G'}</text>`,
         `<rect x="74" y="318" width="72" height="22" rx="6" fill="url(#dg3d-vol-accent)" stroke="var(--accent)" stroke-width="1.5"/>`,
         `<text x="110" y="332" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Éxon 1</text>`,
-        `<g transform="translate(0, ${(-14 * spliceT).toFixed(1)})" opacity="${(1 - 0.35 * spliceT).toFixed(2)}">`,
-        `<path d="M 148 329 C 160 304, 198 304, 198 324 C 198 336, 168 336, 176 320" fill="none" stroke="var(--base-u)" stroke-width="2.1" stroke-dasharray="3 2"/>`,
-        `<text x="176" y="300" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${isBasic ? 'Recorte ✂' : 'Lariat ✂'}</text>`,
+        `<g transform="translate(0, ${(-10 * spliceT).toFixed(1)})" opacity="${(1 - 0.35 * spliceT).toFixed(2)}">`,
+        `<path d="M 148 318 C 160 302, 198 302, 198 314 C 198 320, 168 320, 176 310" fill="none" stroke="var(--base-u)" stroke-width="2.1" stroke-dasharray="3 2"/>`,
+        `<text x="176" y="302" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${isBasic ? 'Recorte ✂' : 'Lariat ✂'}</text>`,
         `</g>`,
         `<rect x="${(206 - 52 * spliceT).toFixed(1)}" y="318" width="76" height="22" rx="6" fill="url(#dg3d-vol-accent)" stroke="var(--accent)" stroke-width="1.5"/>`,
         `<text x="${(244 - 52 * spliceT).toFixed(1)}" y="332" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Éxon 2</text>`,
@@ -587,7 +604,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     }
 
     npcParts.push(
-      `<g class="dogma-svg-hit" data-dogma-hit-phase="2" opacity="${op3.toFixed(2)}">`,
+      `<g class="dogma-svg-hit" data-dogma-hit-phase="2" tabindex="0" role="button" aria-label="Ampliar Fase 3: Exportação pelo Poro Nuclear" opacity="${op3.toFixed(2)}">`,
       `<path d="${bridgePath}" fill="none" stroke="var(--base-u)" stroke-width="2.6" stroke-dasharray="5 3"/>`,
       `<rect x="${(shuttleX - 38).toFixed(1)}" y="${(shuttleY - 10).toFixed(1)}" width="76" height="20" rx="10" fill="var(--base-u)" stroke="var(--surface)" stroke-width="1.5" filter="url(#dg3d-shadow)"/>`,
       `<text x="${shuttleX.toFixed(1)}" y="${(shuttleY + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--on-base-u)">${isEuk ? 'RNAm → NPC' : '30S+fMet'}</text>`,
@@ -597,7 +614,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     // ─── FASE 4: RIBOSSOMO 3D / POLISSOMO 70S + CADEIA POLIPEPTÍDICA N→C ───
     const trT = smoothstep(56, 80, p);
     const op4 = opPhase(3);
-    riboParts.push(`<g class="dogma-svg-hit" data-dogma-hit-phase="3" opacity="${op4.toFixed(2)}">`);
+    riboParts.push(`<g class="dogma-svg-hit" data-dogma-hit-phase="3" tabindex="0" role="button" aria-label="Ampliar Fase 4: Tradução no Ribossomo" opacity="${op4.toFixed(2)}">`);
     riboParts.push(`<text x="534" y="62" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isEuk ? '4. TRADUÇÃO NO RIBOSSOMO 80S (CITOPLASMA)' : '4. POLISSOMO 70S ACOPLADO (50S+30S)'}</text>`);
     riboParts.push(`<line x1="540" y1="186" x2="964" y2="186" stroke="var(--base-u)" stroke-width="4.4" stroke-linecap="round"/>`);
     riboParts.push(`<text x="960" y="176" text-anchor="end" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5' ${mrna.slice(0, 14)}… 3'</text>`);
@@ -611,12 +628,12 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
         `<text x="${rx.toFixed(1)}" y="197" text-anchor="middle" font-size="${isMini ? '6.6' : '7.6'}" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isBasic ? 'Ribossomo' : (isEuk ? '40S · 60S' : '30S · 50S')}</text>`,
         `<text x="${(rx - 14 * sc).toFixed(1)}" y="${(172 - 4 * sc).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">E · P · A</text>`
       );
-      // Cadeia polipeptídica N→C (N-terminal distal livre; C-terminal ligado no ribossomo)
+      // Cadeia polipeptídica N→C emergindo à ESQUERDA (coerente com o Estúdio 3 — sem invadir caminho à frente)
       const visSeq = residues.slice(0, Math.max(1, aaVisCount)).map((r, idx) => ({ r, origIdx: idx })).reverse();
       const stepAa = isMini ? 13 : 16;
       const chainPts = visSeq.map(({ r, origIdx }, slotIdx) => ({
-        x: rx + 16 * sc + slotIdx * stepAa,
-        y: 130 - Math.sin(slotIdx * 0.85) * (isMini ? 10 : 14),
+        x: Math.max(524, rx - 14 * sc - slotIdx * stepAa),
+        y: 124 - Math.sin(slotIdx * 0.85) * (isMini ? 9 : 13),
         r,
         origIdx
       }));
@@ -639,7 +656,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       });
       if (chainPts.length) {
         const nTip = chainPts[chainPts.length - 1];
-        riboParts.push(`<text x="${(nTip.x + 11).toFixed(1)}" y="${(nTip.y + 2.5).toFixed(1)}" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Início' : 'N-term'}</text>`);
+        riboParts.push(`<text x="${(nTip.x - 10).toFixed(1)}" y="${(nTip.y + 2.5).toFixed(1)}" text-anchor="end" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Início' : 'N-term'}</text>`);
       }
     };
 
@@ -768,8 +785,13 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   };
 
   const tweenCameraTo = (targetBox, dur = 420) => {
+    if (st.camRafId) {
+      cancelAnimationFrame(st.camRafId);
+      st.camRafId = 0;
+    }
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
     if (reduce) {
+      st.camTween = null;
       applyViewBox(targetBox);
       return;
     }
@@ -779,21 +801,23 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const stepCam = (now) => {
       if (!st.camTween || st.playing) {
         st.camTween = null;
+        st.camRafId = 0;
         return;
       }
       const f = Math.min(1, (now - startT) / dur);
       const ease = f * f * (3 - 2 * f);
       applyViewBox(fromBox.map((v, idx) => v + (targetBox[idx] - v) * ease));
       if (f < 1) {
-        requestAnimationFrame(stepCam);
+        st.camRafId = requestAnimationFrame(stepCam);
       } else {
         st.camTween = null;
+        st.camRafId = 0;
         if (st.zoomedPhase !== null) applyViewBox(CAM_KEYFRAMES[st.zoomedPhase].box);
         else if (st.camMode === 'follow') applyViewBox(computeFollowBox(st.progress));
         else applyViewBox(OVERVIEW_BOX);
       }
     };
-    requestAnimationFrame(stepCam);
+    st.camRafId = requestAnimationFrame(stepCam);
   };
 
   const animatePlay = () => {
@@ -883,8 +907,8 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     animateToPhase(phaseStops[idx] ?? 12);
   });
 
-  svgEl?.addEventListener('click', (e) => {
-    const hit = e.target.closest?.('[data-dogma-hit-phase]');
+  const handleSvgHitActivate = (target) => {
+    const hit = target?.closest?.('[data-dogma-hit-phase]');
     if (!hit) return;
     const idx = Number(hit.dataset.dogmaHitPhase);
     if (!Number.isFinite(idx) || phaseStops[idx] === undefined || !CAM_KEYFRAMES[idx]) return;
@@ -898,6 +922,14 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       syncCamButton();
       tweenCameraTo(CAM_KEYFRAMES[idx].box, 380);
     }
+  };
+  svgEl?.addEventListener('click', (e) => handleSvgHitActivate(e.target));
+  svgEl?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const hit = e.target?.closest?.('[data-dogma-hit-phase]');
+    if (!hit) return;
+    e.preventDefault();
+    handleSvgHitActivate(hit);
   });
 
   scrubber?.addEventListener('input', () => {

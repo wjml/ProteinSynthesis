@@ -55,27 +55,32 @@ const SIDE_CHAINS = {
     <text x="158" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="${c}">CH₃</text>`,
 
   PHE: (c) => `
-    <line x1="110" y1="62" x2="110" y2="88" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>
-    <polygon points="110,88 134,102 134,130 110,144 86,130 86,102" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>
-    <circle cx="110" cy="116" r="14" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="4 3"/>`,
+    <polyline points="110,62 110,78 124,90" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="102" y="81" text-anchor="end" font-size="8" font-weight="700" fill="var(--muted)">CH₂</text>
+    <polygon points="124,90 144,102 144,126 124,138 104,126 104,102" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="124" cy="114" r="12" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="4 3"/>`,
 
   TYR: (c) => `
-    <line x1="110" y1="62" x2="110" y2="84" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>
-    <polygon points="110,84 132,96 132,120 110,132 88,120 88,96" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/>
-    <circle cx="110" cy="108" r="12" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <line x1="110" y1="132" x2="110" y2="146" stroke="${c}" stroke-width="2.3"/>
-    <text x="110" y="158" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--danger)">OH</text>`,
+    <polyline points="110,62 110,76 124,86" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="102" y="79" text-anchor="end" font-size="8" font-weight="700" fill="var(--muted)">CH₂</text>
+    <polygon points="124,86 144,97 144,119 124,130 104,119 104,97" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/>
+    <circle cx="124" cy="108" r="11" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="124" y1="130" x2="124" y2="143" stroke="${c}" stroke-width="2.3"/>
+    <text x="124" y="155" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--danger)">OH</text>`,
 
   TRP: (c) => `
-    <line x1="110" y1="62" x2="110" y2="84" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>
-    <polygon points="110,84 130,96 122,120 98,120 90,96" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>
-    <polygon points="130,96 154,96 166,114 154,132 130,132 122,120" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>
-    <circle cx="144" cy="114" r="10" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-    <text x="84" y="128" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--base-a)">NH</text>`,
+    <polyline points="110,62 96,76 110,88" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="89" y="79" text-anchor="end" font-size="8" font-weight="700" fill="var(--muted)">CH₂</text>
+    <polygon points="110,88 130,98 122,122 98,122 90,98" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>
+    <line x1="108" y1="93" x2="95" y2="101" stroke="${c}" stroke-width="1.9" stroke-linecap="round"/>
+    <polygon points="130,98 154,98 166,116 154,134 130,134 122,122" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="144" cy="116" r="10" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+    <rect x="87" y="114" width="22" height="14" rx="4" fill="var(--surface)"/>
+    <text x="98" y="125" text-anchor="middle" font-size="10" font-weight="800" fill="var(--base-a)">NH</text>`,
 
   PRO: (c) => `
     <polyline points="110,62 110,104 82,114 62,92 66,70" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="110" y="132" text-anchor="middle" font-size="9.2" font-weight="700" fill="${c}">Anel pirrolidina (iminoácido)</text>`,
+    <text x="110" y="132" text-anchor="middle" font-size="9.2" font-weight="700" fill="${c}">Anel pirrolidina (aa secundário)</text>`,
 
   SER: (c) => `
     <polyline points="110,62 110,94 132,110" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
@@ -93,11 +98,12 @@ const SIDE_CHAINS = {
     <text x="110" y="138" text-anchor="middle" font-size="9" fill="var(--muted)">Forma pontes S–S</text>`,
 
   ASN: (c) => `
-    <polyline points="110,62 110,92 132,108" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    <line x1="110" y1="92" x2="86" y2="108" stroke="var(--danger)" stroke-width="2.2"/>
-    <line x1="112" y1="96" x2="88" y2="112" stroke="var(--danger)" stroke-width="2.2"/>
-    <text x="76" y="118" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--danger)">O</text>
-    <text x="146" y="116" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--base-a)">NH₂</text>`,
+    <polyline points="110,62 124,80 110,98 134,114" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="131" y="83" text-anchor="start" font-size="8" font-weight="700" fill="var(--muted)">CH₂</text>
+    <line x1="110" y1="98" x2="86" y2="112" stroke="var(--danger)" stroke-width="2.2"/>
+    <line x1="112" y1="102" x2="88" y2="116" stroke="var(--danger)" stroke-width="2.2"/>
+    <text x="76" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--danger)">O</text>
+    <text x="148" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--base-a)">NH₂</text>`,
 
   GLN: (c) => `
     <polyline points="110,62 110,86 128,100 110,116 132,132" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
@@ -107,11 +113,12 @@ const SIDE_CHAINS = {
     <text x="148" y="138" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--base-a)">NH₂</text>`,
 
   ASP: (c) => `
-    <polyline points="110,62 110,94 134,110" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    <line x1="110" y1="94" x2="86" y2="110" stroke="${c}" stroke-width="2.2"/>
-    <line x1="112" y1="98" x2="88" y2="114" stroke="${c}" stroke-width="2.2"/>
-    <text x="76" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">O</text>
-    <text x="146" y="118" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">O⁻</text>`,
+    <polyline points="110,62 124,80 110,98 134,114" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="131" y="83" text-anchor="start" font-size="8" font-weight="700" fill="var(--muted)">CH₂</text>
+    <line x1="110" y1="98" x2="86" y2="112" stroke="${c}" stroke-width="2.2"/>
+    <line x1="112" y1="102" x2="88" y2="116" stroke="${c}" stroke-width="2.2"/>
+    <text x="76" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">O</text>
+    <text x="146" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">O⁻</text>`,
 
   GLU: (c) => `
     <polyline points="110,62 110,86 128,100 110,116 134,132" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
@@ -125,17 +132,25 @@ const SIDE_CHAINS = {
     <text x="110" y="152" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">NH₃⁺</text>`,
 
   ARG: (c) => `
-    <polyline points="110,62 110,84 126,96 110,108 124,120" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="138" y="124" text-anchor="middle" font-size="10.5" font-weight="800" fill="${c}">NH</text>
-    <line x1="126" y1="128" x2="112" y2="140" stroke="${c}" stroke-width="2.2"/>
-    <text x="86" y="148" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">H₂N–C(=NH₂⁺)</text>
-    <text x="148" y="148" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">NH₂</text>`,
+    <polyline points="110,62 110,78 126,90 110,102 124,114" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="138" y="119" text-anchor="middle" font-size="10.5" font-weight="800" fill="${c}">NH</text>
+    <line x1="126" y1="122" x2="110" y2="134" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="110" y1="134" x2="132" y2="145" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="108" y1="132" x2="88" y2="143" stroke="${c}" stroke-width="2.0" stroke-linecap="round"/>
+    <line x1="111" y1="136" x2="91" y2="147" stroke="${c}" stroke-width="2.0" stroke-linecap="round"/>
+    <text x="74" y="152" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">H₂N⁺</text>
+    <text x="148" y="152" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">NH₂</text>`,
 
   HIS: (c) => `
-    <line x1="110" y1="62" x2="110" y2="86" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>
-    <polygon points="110,86 134,102 126,130 94,130 86,102" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/>
-    <text x="76" y="106" text-anchor="middle" font-size="10.5" font-weight="800" fill="${c}">N</text>
-    <text x="136" y="138" text-anchor="middle" font-size="10.5" font-weight="800" fill="${c}">NH</text>
+    <polyline points="110,62 96,76 110,88" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="89" y="79" text-anchor="end" font-size="8" font-weight="700" fill="var(--muted)">CH₂</text>
+    <polygon points="110,88 132,102 124,128 96,128 88,102" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/>
+    <line x1="112" y1="93" x2="127" y2="103" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="94" y1="106" x2="100" y2="123" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="78" y="96" width="14" height="13" rx="3" fill="var(--surface)"/>
+    <text x="85" y="106" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">N</text>
+    <rect x="118" y="121" width="22" height="13" rx="3" fill="var(--surface)"/>
+    <text x="129" y="131" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">NH</text>
     <text x="110" y="152" text-anchor="middle" font-size="8.8" fill="var(--muted)">Imidazol (pKa ≈ 6,0)</text>`
 };
 

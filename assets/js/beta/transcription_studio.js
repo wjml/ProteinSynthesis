@@ -185,10 +185,10 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       }
       if (step === ph.spliceAttack) {
         return {
-          badge: isBasic ? 'Dobramento do Íntron' : "Ataque 2'-OH + U4/U5/U6",
+          badge: isBasic ? 'Dobramento do Íntron' : "Ataque 2'-OH + U2/U6 · U5",
           text: isBasic
             ? 'O íntron se dobra aproximando suas pontas para ser cortado fora sem desperdiçar os éxons vizinhos.'
-            : "Passo 2/2 do Splicing: tri-snRNP U4/U5/U6 dobra o íntron e o grupo 2'-OH da Adenina ataca o sítio 5'-GU, fechando a ligação fosfodiéster 2'–5' do Laço Lariat."
+            : "Passo 2/2 do Splicing: após dissociação de U1 e U4, a ribozima catalítica U2/U6 (+ U5) aproxima o íntron e o grupo 2'-OH da Adenina ataca 5'-GU, fechando a ligação 2'–5' do Laço Lariat."
         };
       }
       if (step === ph.spliceLariat) {
@@ -409,6 +409,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         syncHudAndMeta(tx.step, m);
         renderTxSvg(tx.step, m);
         tx.rafId = 0;
+        notifyMissionDone('tx_splice');
         setPlayUI(false);
       } else {
         tx.rafId = requestAnimationFrame(tickUnified);
@@ -474,7 +475,10 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
         targetBtn.classList.add('is-wrong');
         targetBtn.disabled = true;
       }
-      const shiftedRna = (tx.model.matureMrna || 'AUGGUGCACCUGACUCCUGAG').slice(1);
+      const matureBase = tx.model.matureMrna || 'AUGGUGCACCUGACUCCUGAG';
+      const ex1Len = Math.max(4, tx.model.segments?.find(s => s.kind === 'exon')?.seq?.length || 6);
+      const cutAt = Math.min(matureBase.length - 1, ex1Len - 1);
+      const shiftedRna = matureBase.slice(0, cutAt) + matureBase.slice(cutAt + 1);
       const trRes = translateRna(shiftedRna);
       const fsProt = (trRes?.protein || []).slice(0, 6).map(a => a.abbr).join('–') || 'STOP';
       if (surgeonFbEl) {

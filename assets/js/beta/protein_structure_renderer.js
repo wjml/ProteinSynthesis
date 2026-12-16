@@ -198,7 +198,7 @@ export function createProteinStructureRenderer({
       const u = k / 48;
       const ph = u * Math.PI * helixTurns;
       const hx = 68 + u * 310;
-      const signTurn = isCollagen ? -1 : 1;
+      const signTurn = isCollagen ? 1 : -1;
       const hy = 134 - 34 * signTurn * Math.sin(ph);
       const hz = Math.cos(ph);
       helixPts.push({ x: hx, y: hy, z: hz });
@@ -216,7 +216,7 @@ export function createProteinStructureRenderer({
       const hIdx = Math.min(i, Math.max(0, alphaLen - 1));
       const u2 = (hIdx + 0.5) / Math.max(1, alphaLen);
       const ph2 = u2 * Math.PI * helixTurns;
-      const signTurn = isCollagen ? -1 : 1;
+      const signTurn = isCollagen ? 1 : -1;
       const x2 = 68 + u2 * 310 + Math.max(0, i - alphaLen + 1) * 4;
       const y2 = 134 - 34 * signTurn * Math.sin(ph2);
       const z2 = Math.cos(ph2);
@@ -265,9 +265,9 @@ export function createProteinStructureRenderer({
       return { r, i, isMut, x, y, z, rad, vis, x1, y1, x2, y2, z2, x3, y3, z3 };
     });
 
-    // ─── CENA 1: ESTRUTURA PRIMÁRIA + PLANO AMIDA ISOMÉTRICO 3D ───
-    if (p < 75) {
-      const op1 = 1 - smoothstep(42, 75, p);
+    // ─── CENA 1: ESTRUTURA PRIMÁRIA + PLANO AMIDA ISOMÉTRICO 3D (~120° TRANS) ───
+    if (p < 50) {
+      const op1 = 1 - smoothstep(26, 48, p);
       underParts.push(`<g opacity="${op1.toFixed(2)}">`);
       underParts.push(`<text x="24" y="28" font-size="10.2" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${isBasic ? '1ª ORDEM — SEQUÊNCIA LINEAR DE AMINOÁCIDOS (INÍCIO → FIM)' : '1ª ORDEM — SEQUÊNCIA LINEAR COVALENTE (N-TERMINAL H₃N⁺ → C-TERMINAL COO⁻)'}</text>`);
       underParts.push(`<text x="26" y="92" font-size="9" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Início' : 'H₃N⁺'}</text>`);
@@ -279,39 +279,39 @@ export function createProteinStructureRenderer({
           underParts.push(`<text x="${((cx + nx) * 0.5).toFixed(1)}" y="74" text-anchor="middle" font-size="6.8" font-family="var(--font-mono)" fill="var(--muted)" opacity="${(1 - m12 / 0.35).toFixed(2)}">ω</text>`);
         }
       }
-      // Caixa ampliada com Plano Amida Isométrico 3D e átomos esféricos sombreados
+      // Caixa ampliada com Plano Amida Isométrico 3D (~120° trigonal planar trans) e átomos esféricos sombreados
       underParts.push(
         `<rect x="64" y="146" width="732" height="172" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.2"/>`,
-        `<text x="84" y="166" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'ZOOM QUÍMICO: LIGAÇÃO PEPTÍDICA (UNE OS AMINOÁCIDOS EM FILA FORTE)' : 'ZOOM QUÍMICO: LIGAÇÃO PEPTÍDICA PLANAR –Cα–C(=O)–NH–Cα– (ω ≈ 180° TRANS)'}</text>`,
-        `<text x="417" y="182" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Ligação Peptídica Rígida' : 'Plano Amida Rígido (~40% C=N)'}</text>`,
-        // Paralelogramo isométrico 3D do plano amida (zero colisão com o átomo O)
-        `<polygon points="338,191 510,191 494,273 322,273" fill="url(#ps3d-amide-plane)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" filter="url(#ps3d-shadow)"/>`,
-        `<line x1="170" y1="236" x2="265" y2="236" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round"/>`,
-        `<line x1="265" y1="236" x2="365" y2="236" stroke="var(--fg)" stroke-width="3.0" stroke-linecap="round"/>`,
-        `<line x1="365" y1="236" x2="465" y2="236" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round"/>`,
-        `<line x1="465" y1="236" x2="565" y2="236" stroke="var(--fg)" stroke-width="3.0" stroke-linecap="round"/>`,
-        `<line x1="565" y1="236" x2="660" y2="236" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round"/>`,
-        `<line x1="363" y1="232" x2="363" y2="210" stroke="var(--danger)" stroke-width="2.2"/>`,
-        `<line x1="367" y1="232" x2="367" y2="210" stroke="var(--danger)" stroke-width="2.2"/>`,
-        `<line x1="465" y1="238" x2="465" y2="256" stroke="var(--base-a)" stroke-width="2.2"/>`
+        `<text x="84" y="166" font-size="9.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'ZOOM QUÍMICO: LIGAÇÃO PEPTÍDICA (UNE OS AMINOÁCIDOS EM FILA FORTE)' : 'ZOOM QUÍMICO: LIGAÇÃO PEPTÍDICA PLANAR –Cα–C(=O)–NH–Cα– (ω ≈ 180° TRANS · ~120°)'}</text>`,
+        `<text x="410" y="182" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Ligação Peptídica Rígida' : 'Plano Amida Rígido (~40% C=N)'}</text>`,
+        // Paralelogramo isométrico 3D cobrindo C(=O)–NH sem colidir com O/H
+        `<polygon points="326,188 504,200 488,284 310,272" fill="url(#ps3d-amide-plane)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" filter="url(#ps3d-shadow)"/>`,
+        `<line x1="184" y1="226" x2="254" y2="252" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round"/>`,
+        `<line x1="254" y1="252" x2="356" y2="224" stroke="var(--fg)" stroke-width="3.0" stroke-linecap="round"/>`,
+        `<line x1="356" y1="224" x2="462" y2="248" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round"/>`,
+        `<line x1="462" y1="248" x2="566" y2="220" stroke="var(--fg)" stroke-width="3.0" stroke-linecap="round"/>`,
+        `<line x1="566" y1="220" x2="640" y2="246" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round"/>`,
+        `<line x1="354" y1="222" x2="354" y2="201" stroke="var(--danger)" stroke-width="2.2"/>`,
+        `<line x1="358" y1="222" x2="358" y2="201" stroke="var(--danger)" stroke-width="2.2"/>`,
+        `<line x1="462" y1="250" x2="462" y2="270" stroke="var(--base-a)" stroke-width="2.2"/>`
       );
-      emit3dSphere(underParts, { cx: 265, cy: 236, r: 14, fill: 'url(#ps3d-bead-apolar)', label: 'Cα₁', ink: 'var(--on-chem-apolar)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
-      emit3dSphere(underParts, { cx: 365, cy: 236, r: 13, fill: 'var(--surface)', stroke: 'var(--fg)', strokeWidth: 1.9, label: 'C', ink: 'var(--fg)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
-      emit3dSphere(underParts, { cx: 365, cy: 202, r: 9.5, fill: 'url(#ps3d-bead-danger)', label: 'O', ink: '#fff', fontSize: 8.2 });
-      emit3dSphere(underParts, { cx: 465, cy: 236, r: 13, fill: 'var(--surface)', stroke: 'var(--accent)', strokeWidth: 1.9, label: 'N', ink: 'var(--accent)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
-      emit3dSphere(underParts, { cx: 465, cy: 263, r: 8.5, fill: 'url(#ps3d-bead-basic)', label: 'H', ink: 'var(--on-chem-basic)', fontSize: 7.8 });
-      emit3dSphere(underParts, { cx: 565, cy: 236, r: 14, fill: 'url(#ps3d-bead-polar)', label: 'Cα₂', ink: 'var(--on-base-c)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
+      emit3dSphere(underParts, { cx: 254, cy: 252, r: 14, fill: 'url(#ps3d-bead-apolar)', label: 'Cα₁', ink: 'var(--on-chem-apolar)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
+      emit3dSphere(underParts, { cx: 356, cy: 224, r: 13, fill: 'var(--surface)', stroke: 'var(--fg)', strokeWidth: 1.9, label: 'C', ink: 'var(--fg)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
+      emit3dSphere(underParts, { cx: 356, cy: 194, r: 9.2, fill: 'url(#ps3d-bead-danger)', label: 'O', ink: '#fff', fontSize: 8.2 });
+      emit3dSphere(underParts, { cx: 462, cy: 248, r: 13, fill: 'var(--surface)', stroke: 'var(--accent)', strokeWidth: 1.9, label: 'N', ink: 'var(--accent)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
+      emit3dSphere(underParts, { cx: 462, cy: 274, r: 8.2, fill: 'url(#ps3d-bead-basic)', label: 'H', ink: 'var(--on-chem-basic)', fontSize: 7.8 });
+      emit3dSphere(underParts, { cx: 566, cy: 220, r: 14, fill: 'url(#ps3d-bead-polar)', label: 'Cα₂', ink: 'var(--on-chem-polar)', fontSize: 9, shadowFilter: 'url(#ps3d-shadow)' });
       underParts.push(
-        `<text x="215" y="226" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? '↻ Gira livre' : '↻ φ (N–Cα)'}</text>`,
-        `<text x="615" y="226" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? '↻ Gira livre' : '↻ ψ (Cα–C)'}</text>`,
-        `<text x="430" y="302" text-anchor="middle" font-size="8.0" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Água é liberada ao unir aminoácidos · esta cola forte resiste ao calor' : 'Condensação por desidratação (−H₂O) · Grupos R (R₁, R₂) opostos minimizam impedimento estérico'}</text>`,
+        `<text x="296" y="218" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? '↻ Gira' : '↻ ψ₁ (Cα₁–C)'}</text>`,
+        `<text x="530" y="256" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? '↻ Gira' : '↻ φ₂ (N–Cα₂)'}</text>`,
+        `<text x="430" y="305" text-anchor="middle" font-size="8.0" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Água é liberada ao unir aminoácidos · esta cola forte resiste ao calor' : 'Condensação por desidratação (−H₂O) · Grupos R (R₁, R₂) em trans (~120°) minimizam impedimento estérico'}</text>`,
         `</g>`
       );
     }
 
     // ─── CENA 2: ESTRUTURA SECUNDÁRIA 3D (RIBBON Z-ORDERED & FOLHA-β PREGUEADA) ───
-    if (p >= 35 && p < 175) {
-      const op2 = smoothstep(35, 72, p) * (1 - smoothstep(142, 175, p));
+    if (p >= 52 && p < 148) {
+      const op2 = smoothstep(52, 74, p) * (1 - smoothstep(126, 148, p));
       const fold2 = smoothstep(50, 100, p);
       underParts.push(`<g opacity="${op2.toFixed(2)}">`);
       underParts.push(`<text x="24" y="28" font-size="10.2" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${isBasic ? '2ª ORDEM — DOBRAS LOCAIS: ESPIRAL (α-HÉLICE) &amp; ZIGUE-ZAGUE (FOLHA-β)' : '2ª ORDEM — PONTES H DE BACKBONE (C=O ··· H–N): α-HÉLICE &amp; FOLHA-β'}</text>`);
@@ -389,7 +389,8 @@ export function createProteinStructureRenderer({
         underParts.push(`<text x="${isRight ? x0 - 16 : x1 + 16}" y="${sy + 3}" text-anchor="middle" font-size="7.8" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">N</text>`);
         underParts.push(`<text x="${isRight ? tipX + 12 : tipX - 12}" y="${arrowY + 3}" text-anchor="middle" font-size="7.8" font-weight="800" font-family="var(--font-mono)" fill="var(--base-c)">C</text>`);
         if (sIdx < 2 && fold2 > 0.35) {
-          [526, 584, 642, 700].forEach((hx) => {
+          const hbXs = isPara ? [526, 584, 642, 700] : [514, 536, 610, 632, 704, 726];
+          hbXs.forEach((hx) => {
             const dxTilt = isPara ? 16 : 0;
             underParts.push(`<line x1="${hx}" y1="${sy + 6}" x2="${hx + dxTilt}" y2="${sy + 36}" stroke="var(--supercoil)" stroke-width="1.8" stroke-dasharray="3 2" opacity="${fold2.toFixed(2)}"/>`);
           });
@@ -418,8 +419,8 @@ export function createProteinStructureRenderer({
     }
 
     // ─── CENA 3: GLÓBULO VOLUMÉTRICO 3D + AGITAÇÃO TÉRMICA BROWNIANA ───
-    if (p >= 140 && p < 270) {
-      const op3 = smoothstep(140, 174, p) * (1 - smoothstep(238, 270, p));
+    if (p >= 152 && p < 236) {
+      const op3 = smoothstep(152, 174, p) * (1 - smoothstep(216, 236, p));
       underParts.push(`<g opacity="${op3.toFixed(2)}">`);
       underParts.push(`<text x="24" y="28" font-size="10.2" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${isBasic ? '3ª ORDEM — FORMA 3D FUNCIONAL &amp; DESNATURAÇÃO POR CALOR / ACIDEZ' : '3ª ORDEM — ENOVELAMENTO GLOBULAR 3D (NÚCLEO HIDROFÓBICO · PONTES S–S · SALINAS)'}</text>`);
 
@@ -557,8 +558,8 @@ export function createProteinStructureRenderer({
     }
 
     // ─── CENA 4: ESTRUTURA QUATERNÁRIA 3D (COLÁGENO TRANÇADO · INSULINA · HbA/HbS + HEMÁCIA) ───
-    if (p >= 220) {
-      const op4 = smoothstep(220, 260, p);
+    if (p >= 242) {
+      const op4 = smoothstep(242, 266, p);
       const dock = m34;
       overlayParts.push(`<g opacity="${op4.toFixed(2)}">`);
       overlayParts.push(`<text x="24" y="28" font-size="10.2" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">4ª ORDEM — ${upperKeepGreek(model.quaternaryTitle)}</text>`);
@@ -651,25 +652,27 @@ export function createProteinStructureRenderer({
           `<text x="430" y="274" text-anchor="middle" font-size="8.0" font-family="var(--font-mono)" fill="var(--muted)">A estrutura 4ª ocorre apenas em proteínas oligoméricas (≥2 subunidades polipeptídicas associadas).</text>`
         );
       } else if (isHemePath) {
-        // Hemoglobina α₂β₂ volumétrica + Anel Porfirínico + HbS β₁→β₂ + Mini-Inset Hemácia
+        // Hemoglobina α₂β₂ volumétrica + Anel Porfirínico + Alosteria R→T HbS β₁→β₂ + Mini-Inset Hemácia
         const isSickle = model.isSickleMode;
+        const rt = isSickle ? Math.max(0, Math.min(1, st.allostericT)) : 0;
         const drawTetramer = (cx, cy, tIdx = 0) => {
           const shift = (1 - dock) * 26;
+          const tShift = isSickle ? (rt * 4.5) : 0;
           const flip = tIdx % 2 === 1;
           const subs = flip
             ? [
-                { dx: 42 + shift, dy: -34 - shift * 0.6, lbl: 'α₁', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' },
-                { dx: -42 - shift, dy: -34 - shift * 0.6, lbl: 'β₂', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)', hasPocket: isSickle },
-                { dx: 42 + shift, dy: 34 + shift * 0.6, lbl: 'β₁', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)' },
-                { dx: -42 - shift, dy: 34 + shift * 0.6, lbl: 'α₂', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' }
+                { dx: 42 + shift - tShift * 0.4, dy: -34 - shift * 0.6 - tShift * 0.3, lbl: 'α₁', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' },
+                { dx: -42 - shift - tShift, dy: -34 - shift * 0.6 + tShift * 0.4, lbl: 'β₂', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)', hasPocket: isSickle },
+                { dx: 42 + shift + tShift * 0.5, dy: 34 + shift * 0.6 + tShift * 0.4, lbl: 'β₁', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)' },
+                { dx: -42 - shift + tShift * 0.3, dy: 34 + shift * 0.6 - tShift * 0.3, lbl: 'α₂', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' }
               ]
             : [
-                { dx: -42 - shift, dy: -34 - shift * 0.6, lbl: 'α₁', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' },
-                { dx: 42 + shift, dy: -34 - shift * 0.6, lbl: 'β₁', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)', hasVal6: isSickle },
-                { dx: -42 - shift, dy: 34 + shift * 0.6, lbl: 'β₂', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)' },
-                { dx: 42 + shift, dy: 34 + shift * 0.6, lbl: 'α₂', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' }
+                { dx: -42 - shift + tShift * 0.4, dy: -34 - shift * 0.6 - tShift * 0.3, lbl: 'α₁', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' },
+                { dx: 42 + shift + tShift, dy: -34 - shift * 0.6 + tShift * 0.4, lbl: 'β₁', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)', hasVal6: isSickle },
+                { dx: -42 - shift - tShift * 0.5, dy: 34 + shift * 0.6 + tShift * 0.4, lbl: 'β₂', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)' },
+                { dx: 42 + shift - tShift * 0.3, dy: 34 + shift * 0.6 - tShift * 0.3, lbl: 'α₂', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' }
               ];
-          subs.forEach((s) => {
+          subs.forEach((s, sIdx) => {
             const sx = cx + s.dx;
             const sy = cy + s.dy;
             const hx = sx + 18;
@@ -681,22 +684,41 @@ export function createProteinStructureRenderer({
               `<polygon points="${hx},${hy - 8} ${hx + 9},${hy} ${hx},${hy + 8} ${hx - 9},${hy}" fill="color-mix(in srgb, var(--base-g) 28%, var(--surface))" stroke="var(--base-g)" stroke-width="1.1"/>`
             );
             emit3dSphere(overlayParts, { cx: hx, cy: hy, r: 4.8, fill: 'url(#ps3d-bead-acid)', label: 'Fe', ink: '#fff', fontSize: 4.8 });
+            // Moléculas O₂ acopladas no estado R e liberadas radialmente na transição R→T (desoxi-HbS)
+            const o2Op = isSickle ? Math.max(0, 1 - rt * 1.15) : 0.92;
+            if (o2Op > 0.05) {
+              const drift = isSickle ? rt * 22 : 0;
+              const ang = (sIdx * 1.55) - 0.6;
+              const ox = hx + 9 + Math.cos(ang) * drift;
+              const oy = hy - 8 + Math.sin(ang) * drift;
+              overlayParts.push(
+                `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="4.2" fill="var(--strand-lead)" stroke="var(--surface)" stroke-width="1" opacity="${o2Op.toFixed(2)}"/>`,
+                `<text x="${ox.toFixed(1)}" y="${(oy + 1.8).toFixed(1)}" text-anchor="middle" font-size="4.4" font-weight="800" font-family="var(--font-mono)" fill="var(--surface)" opacity="${o2Op.toFixed(2)}">O₂</text>`
+              );
+            }
             if (s.hasVal6) {
-              emit3dSphere(overlayParts, { cx: sx + 39, cy: sy, r: 8.6, fill: 'url(#ps3d-bead-danger)', label: 'V6', ink: '#fff', fontSize: 6.4 });
+              emit3dSphere(overlayParts, { cx: sx + 39 + rt * 5, cy: sy, r: 8.6, fill: 'url(#ps3d-bead-danger)', label: 'V6', ink: '#fff', fontSize: 6.4 });
             }
             if (s.hasPocket) {
-              overlayParts.push(`<path d="M ${(sx - 42).toFixed(1)} ${(sy - 10).toFixed(1)} C ${(sx - 32).toFixed(1)} ${(sy - 8).toFixed(1)}, ${(sx - 32).toFixed(1)} ${(sy + 8).toFixed(1)}, ${(sx - 42).toFixed(1)} ${(sy + 10).toFixed(1)}" fill="var(--bg)" stroke="var(--danger)" stroke-width="2"/>`);
+              const notch = 3 + 11 * rt;
+              overlayParts.push(`<path d="M ${(sx - 42).toFixed(1)} ${(sy - 10).toFixed(1)} C ${(sx - 42 + notch).toFixed(1)} ${(sy - 8).toFixed(1)}, ${(sx - 42 + notch).toFixed(1)} ${(sy + 8).toFixed(1)}, ${(sx - 42).toFixed(1)} ${(sy + 10).toFixed(1)}" fill="var(--bg)" stroke="var(--danger)" stroke-width="2"/>`);
             }
           });
         };
 
         if (isSickle) {
-          drawTetramer(214, 174, 0);
-          drawTetramer(514, 174, 1);
-          overlayParts.push(`<line x1="306" y1="140" x2="424" y2="140" stroke="var(--danger)" stroke-width="3.2" stroke-dasharray="5 3"/>`);
-          overlayParts.push(`<polygon points="418,135 428,140 418,145" fill="var(--danger)"/>`);
-          overlayParts.push(`<text x="364" y="130" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">Val6 → bolso β₂</text>`);
-          overlayParts.push(`<text x="614" y="144" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">··· fibra 14-fil.</text>`);
+          const gapT = (1 - rt) * 28;
+          const t1x = 214 - gapT * 0.45;
+          const t2x = 514 + gapT * 0.45;
+          drawTetramer(t1x, 174, 0);
+          drawTetramer(t2x, 174, 1);
+          const dockOp = Math.max(0.28, smoothstep(0.15, 0.88, rt));
+          const arrowX0 = t1x + 92 + rt * 6;
+          const arrowX1 = t2x - 90 - rt * 4;
+          overlayParts.push(`<line x1="${arrowX0.toFixed(1)}" y1="140" x2="${arrowX1.toFixed(1)}" y2="140" stroke="var(--danger)" stroke-width="3.2" stroke-dasharray="5 3" opacity="${dockOp.toFixed(2)}"/>`);
+          overlayParts.push(`<polygon points="${(arrowX1 - 6).toFixed(1)},135 ${(arrowX1 + 4).toFixed(1)},140 ${(arrowX1 - 6).toFixed(1)},145" fill="var(--danger)" opacity="${dockOp.toFixed(2)}"/>`);
+          overlayParts.push(`<text x="${((arrowX0 + arrowX1) * 0.5).toFixed(1)}" y="130" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)" opacity="${dockOp.toFixed(2)}">Val6 → bolso β₂</text>`);
+          overlayParts.push(`<text x="${(t2x + 100).toFixed(1)}" y="144" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)" opacity="${dockOp.toFixed(2)}">··· fibra 14-fil.</text>`);
           overlayParts.push(`<text x="430" y="272" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">POLIMERIZAÇÃO DE DESOXI-HbS: Val6 (cadeia β₁) encaixa no bolso Phe85/Leu88 (cadeia β₂ vizinha)</text>`);
         } else {
           drawTetramer(208, 174, 0);
@@ -704,15 +726,29 @@ export function createProteinStructureRenderer({
           overlayParts.push(`<text x="430" y="272" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">TETRÂMEROS HbA SOLÚVEIS (Glu6 polar carregado negativamente repele agregação anômala)</text>`);
         }
 
-        // Mini-Inset Hemácia (RBC): Bicôncava normal vs Foice rígida (canto superior direito sem colisão)
+        // Mini-Inset Hemácia (RBC): Bicôncava normal vs morphing R→T para Foice rígida
         overlayParts.push(`<rect x="720" y="42" width="122" height="104" rx="10" fill="var(--surface)" stroke="${isSickle ? 'var(--danger)' : 'var(--accent)'}" stroke-width="1.3" filter="url(#ps3d-shadow)"/>`);
         overlayParts.push(`<text x="781" y="57" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${isSickle ? 'var(--danger)' : 'var(--accent)'}">NÍVEL CELULAR</text>`);
         if (isSickle) {
-          overlayParts.push(
-            `<path d="M 744 106 C 752 68, 794 64, 818 82 C 792 84, 770 96, 764 114 C 756 116, 746 113, 744 106 Z" fill="url(#ps3d-rbc-healthy)" stroke="var(--danger)" stroke-width="1.5"/>`,
-            `<line x1="758" y1="98" x2="798" y2="80" stroke="#ffffff" stroke-width="1.1" opacity="0.45"/>`,
-            `<text x="781" y="134" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">Hemácia em foice</text>`
-          );
+          const discOp = Math.max(0, 1 - smoothstep(0.15, 0.72, rt));
+          const sickleOp = smoothstep(0.18, 0.85, rt);
+          if (discOp > 0.04) {
+            overlayParts.push(
+              `<g opacity="${discOp.toFixed(2)}">`,
+              `<ellipse cx="781" cy="92" rx="28" ry="18" fill="url(#ps3d-rbc-healthy)" stroke="var(--danger)" stroke-width="1.3"/>`,
+              `<ellipse cx="781" cy="92" rx="12" ry="7.5" fill="color-mix(in srgb, var(--danger) 58%, #090d16)" opacity="0.48"/>`,
+              `</g>`
+            );
+          }
+          if (sickleOp > 0.04) {
+            overlayParts.push(
+              `<g opacity="${sickleOp.toFixed(2)}">`,
+              `<path d="M 744 106 C 752 68, 794 64, 818 82 C 792 84, 770 96, 764 114 C 756 116, 746 113, 744 106 Z" fill="url(#ps3d-rbc-healthy)" stroke="var(--danger)" stroke-width="1.5"/>`,
+              `<line x1="758" y1="98" x2="798" y2="80" stroke="#ffffff" stroke-width="1.1" opacity="0.45"/>`,
+              `</g>`
+            );
+          }
+          overlayParts.push(`<text x="781" y="134" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${rt >= 0.45 ? 'Hemácia em foice (T)' : 'Hemácia em foice (R→T)'}</text>`);
         } else {
           overlayParts.push(
             `<ellipse cx="781" cy="92" rx="30" ry="20" fill="url(#ps3d-rbc-healthy)" stroke="var(--danger)" stroke-width="1.3"/>`,

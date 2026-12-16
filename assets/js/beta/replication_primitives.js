@@ -257,7 +257,7 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
 
   if (progress <= 0.02) return;
 
-  // Fase 1 & 2: chegada pela trajetória curva Bezier com nucleotídeo completo + trifosfato α-β-γ
+  // Fase 1 & 2: chegada pela trajetória curva Bezier preservando base keyhole + pentose + trifosfato α-β-γ
   if (progress < 0.72) {
     const t = smoothstep(0.02, 0.56, progress);
     const sx = tx - 30 * (1 - t);
@@ -265,22 +265,22 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
     const fade = progress < 0.14
       ? smoothstep(0.02, 0.14, progress)
       : (progress > 0.56 ? (1 - smoothstep(0.56, 0.72, progress)) : 1);
-    const scale = 0.88 + 0.14 * t;
-    const bw = 18 * scale;
-    const bh = 18 * scale;
-    const tpY = sy + dirY * (bh / 2 + 6.5);
+    const sugarFill = isRna ? 'color-mix(in srgb, var(--supercoil) 26%, var(--surface))' : 'var(--surface)';
+    const sugarStroke = isRna ? 'var(--base-u)' : col;
+    const pentY = sy + dirY * 14;
+    const tpY = sy + dirY * 24.5;
+    const farFromTarget = Math.hypot(sx - tx, sy - ty) > 16;
     layerArr.push(
       `<g opacity="${(0.98 * fade).toFixed(2)}" pointer-events="none">`,
-      `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 9).toFixed(1)} Q ${(sx + 8).toFixed(1)} ${((sy + ty) * 0.5).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.0" stroke-dasharray="3.5 2.5" opacity="0.72"/>`,
-      `<rect x="${(sx - bw / 2 - 2).toFixed(1)}" y="${(sy - bh / 2 - 2).toFixed(1)}" width="${(bw + 4).toFixed(1)}" height="${(bh + 4).toFixed(1)}" rx="5.2" fill="none" stroke="${col}" stroke-width="2.6" opacity="0.28"/>`,
-      `<rect x="${(sx - bw / 2).toFixed(1)}" y="${(sy - bh / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4.2" fill="${col}" stroke="var(--surface)" stroke-width="1.6"/>`,
-      `<text x="${sx.toFixed(1)}" y="${(sy + 3.0).toFixed(1)}" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(isRna ? 'U' : base)}">${base}</text>`,
-      `<line x1="${(sx - 5.5).toFixed(1)}" y1="${tpY.toFixed(1)}" x2="${(sx + 5.5).toFixed(1)}" y2="${tpY.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.5"/>`,
-      `<circle cx="${(sx - 5.5).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
+      `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 4).toFixed(1)} Q ${(sx + 8).toFixed(1)} ${((sy + ty) * 0.5).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.0" stroke-dasharray="3.5 2.5" opacity="0.72"/>`,
+      `<path d="${buildLocalBasePath(13.5, 3.8, 7.6, -dirY, base)}" transform="translate(${sx.toFixed(1)}, ${sy.toFixed(1)})" fill="${col}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>`,
+      farFromTarget ? `<text x="${sx.toFixed(1)}" y="${(sy - dirY * 5.2 + 2.6).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(isRna ? 'U' : base)}">${base}</text>` : '',
+      `<polygon points="${(sx - 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${sx.toFixed(1)},${(pentY - 6.5).toFixed(1)} ${(sx + 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${(sx + 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)} ${(sx - 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)}" fill="${sugarFill}" stroke="${sugarStroke}" stroke-width="1.4"/>`,
+      `<line x1="${(sx - 6).toFixed(1)}" y1="${tpY.toFixed(1)}" x2="${(sx + 6).toFixed(1)}" y2="${tpY.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.5"/>`,
+      `<circle cx="${(sx - 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
       `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
-      `<circle cx="${(sx + 5.5).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
-      `<rect x="${(sx + bw / 2 + 4).toFixed(1)}" y="${(sy - 6.8).toFixed(1)}" width="34" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/>`,
-      `<text x="${(sx + bw / 2 + 21).toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>`,
+      `<circle cx="${(sx + 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
+      farFromTarget ? `<rect x="${(sx + 10).toFixed(1)}" y="${(sy - 6.8).toFixed(1)}" width="34" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/><text x="${(sx + 27).toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>` : '',
       `</g>`
     );
   }
@@ -293,12 +293,12 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
     );
   }
 
-  // Fase 3: liberação destacada do dímero pirofosfato (PPi) — visível inclusive ao pausar no fim do passo
+  // Fase 3: liberação destacada do dímero pirofosfato (PPi) deslocada para canal livre sem colidir com bases
   if (progress >= 0.56) {
     const pT = smoothstep(0.56, 0.99, progress);
     const pFade = progress < 0.70 ? smoothstep(0.56, 0.70, progress) : 0.85;
-    const px = tx + 18 * pT;
-    const py = ty + dirY * (16 + 24 * pT);
+    const px = tx + 14 + 22 * pT;
+    const py = ty + dirY * (28 + 22 * pT);
     layerArr.push(
       `<g opacity="${pFade.toFixed(2)}" pointer-events="none">`,
       `<rect x="${(px - 8).toFixed(1)}" y="${(py - 6.5).toFixed(1)}" width="34" height="13" rx="6.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="1"/>`,

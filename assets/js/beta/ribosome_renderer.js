@@ -156,9 +156,10 @@ export function createRibosomeSceneRenderer({
     const slideShiftX = -RIBO_CODON_PITCH * easeTransloc;
     const ratchetDeg = translocT > 0 ? Math.sin(translocT * Math.PI) * 2.0 : 0;
 
-    // Montagem progressiva na iniciação (40S varre até AUG -> acopla Met-tRNAi -> 60S une)
+    // Montagem progressiva na iniciação (Euk: 40S varre 5'→3' até AUG | Prok: 30S ancora direto via Shine-Dalgarno ↔ 16S rRNA)
+    const isProk = ribo.org === 'prok';
     const initScanT = isInit ? (idle ? 0 : smoothstep(0, 0.42, subPhase)) : 1;
-    const dx40S = isInit ? -58 * (1 - initScanT) : 0;
+    const dx40S = (isInit && !isProk) ? -58 * (1 - initScanT) : 0;
     const initJoin60T = isInit ? (idle ? 0 : smoothstep(0.66, 1.0, subPhase)) : 1;
     const dy60Init = isInit ? -18 * (1 - initJoin60T) : 0;
     const op60Init = isInit ? (0.74 + 0.26 * initJoin60T) : 1;
@@ -177,10 +178,10 @@ export function createRibosomeSceneRenderer({
       polyParts.push(`<text x="56" y="23" text-anchor="end" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">5'</text>`);
       polyParts.push(`<text x="702" y="23" text-anchor="start" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">3'</text>`);
       miniRibos.forEach((_rx, idx) => {
-        const chainLen = idx + 2;
         const adv = (activeIdx + easeTransloc) * 26;
         const span = 520;
         const rawPos = (idx * 175 + adv) % span;
+        const chainLen = Math.max(1, Math.min(6, Math.floor((rawPos / span) * 5) + 1));
         const mx = 120 + rawPos;
         const edgeFade = Math.min(1, Math.min(rawPos / 36, (span - rawPos) / 36));
         polyParts.push(`<g opacity="${(0.3 + 0.7 * edgeFade).toFixed(2)}">`);
@@ -219,7 +220,7 @@ export function createRibosomeSceneRenderer({
       largeParts.push(
         `<g class="dogma-svg-hit" data-ribo-hit="${pk.id}" tabindex="0" role="button" aria-label="Sítio ${pk.label}">`,
         `<rect x="${pk.x - 45}" y="80" width="90" height="86" rx="12" fill="color-mix(in srgb, ${pk.clr} 8%, var(--surface))" stroke="${pk.clr}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.94"/>`,
-        `<text x="${pk.id === 'siteP' ? pk.x - 36 : pk.x}" y="92" text-anchor="${pk.id === 'siteP' ? 'start' : 'middle'}" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${pk.clr}">Sítio ${pk.label}</text>`,
+        `<text x="${pk.x}" y="75" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="${pk.clr}">Sítio ${pk.label}</text>`,
         `</g>`
       );
     });
@@ -270,8 +271,8 @@ export function createRibosomeSceneRenderer({
 
     const nodes = [];
     const releaseLift = canonicalDone ? -2 : 0;
+    let anchorX = SITE_P_X;
     if (visibleExisting.length > 0) {
-      let anchorX = SITE_P_X;
       if (!done && !idle && !isStop) {
         if (ptcT > 0 && translocT === 0) anchorX = SITE_P_X + (SITE_A_X - SITE_P_X) * smoothstep(0.15, 0.85, ptcT);
         else if (translocT > 0) anchorX = SITE_A_X + slideShiftX;
@@ -283,16 +284,9 @@ export function createRibosomeSceneRenderer({
         const op = sPos > MAX_SPLINE_BEADS - 0.6 ? Math.max(0.06, 1 - (sPos - (MAX_SPLINE_BEADS - 0.6)) / 0.95) : 1;
         nodes.push({ x: pt.x, y: pt.y, aa: entry.step.aa, label: aaLabelForStep(entry.step, entry.stepIndex), op });
       });
-
-      if (!canonicalDone) {
-        const tailEnd = nodes[0];
-        if (tailEnd) {
-          chainLines.push(`<path d="M ${anchorX.toFixed(1)} ${(114 + releaseLift).toFixed(1)} Q ${((anchorX + tailEnd.x) * 0.5).toFixed(1)} ${(88 + releaseLift).toFixed(1)} ${tailEnd.x.toFixed(1)} ${tailEnd.y.toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>`);
-        }
-      }
     }
 
-    // Novo aminoácido no Sítio A desliza continuamente até o pé do túnel (s=0) à medida que easeAdv: 0->1
+    // Novo aminoácido no Sítio A inserido ANTES de chainLines para conexão peptídica contínua (sem ramificação cruzada!)
     if (!done && !isInit && !idle && !isStop && activeSt?.aa && easeAdv > 0.04) {
       const aXNow = SITE_A_X + (1 - decodeT) * 44 + slideShiftX;
       const aYNow = 96;
@@ -300,6 +294,13 @@ export function createRibosomeSceneRenderer({
       const nx = aXNow * (1 - easeAdv) + dest0.x * easeAdv;
       const ny = aYNow * (1 - easeAdv) + dest0.y * easeAdv;
       nodes.unshift({ x: nx, y: ny, aa: activeSt.aa, label: aaLabelForStep(activeSt, activeIdx), op: 1 });
+    }
+
+    if (visibleExisting.length > 0 && !canonicalDone) {
+      const tailEnd = nodes[0];
+      if (tailEnd) {
+        chainLines.push(`<path d="M ${anchorX.toFixed(1)} ${(114 + releaseLift).toFixed(1)} Q ${((anchorX + tailEnd.x) * 0.5).toFixed(1)} ${(88 + releaseLift).toFixed(1)} ${tailEnd.x.toFixed(1)} ${tailEnd.y.toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>`);
+      }
     }
 
     if (nodes.length > 0) {
@@ -356,16 +357,20 @@ export function createRibosomeSceneRenderer({
     trnaParts.push(`<g transform="translate(0,${yTop.toFixed(1)})">`);
     const trnaBaseY = 142;
 
+    const activeCode = document.getElementById('wb-genetic-code')?.value || 'standard';
     const emitCodonHBonds = (cx, codonStr, op) => {
       if (op <= 0.05 || !codonStr || codonStr.length < 3) return;
+      const wobbleInfo = analyzeWobblePair(codonStr, anticodonFor(codonStr), activeCode);
+      const hasWobble = Boolean(wobbleInfo?.isWobble);
       for (let bi = 0; bi < 3; bi++) {
         const b = codonStr[bi];
         const hb = (b === 'G' || b === 'C') ? 3 : 2;
         const bx = cx + (bi - 1) * RIBO_BASE_PITCH;
-        const dotClr = bi === 2 ? 'var(--enz-lig)' : 'var(--accent)';
+        const isWobblePos = bi === 2 && hasWobble;
+        const dotClr = isWobblePos ? 'var(--enz-lig)' : 'var(--accent)';
         for (let d = 0; d < hb; d++) {
           const dx = bx + (d - (hb - 1) / 2) * 3.4;
-          trnaParts.push(`<circle cx="${dx.toFixed(1)}" cy="191" r="${bi === 2 ? 1.55 : 1.35}" fill="${dotClr}" opacity="${op.toFixed(2)}"/>`);
+          trnaParts.push(`<circle cx="${dx.toFixed(1)}" cy="191" r="${isWobblePos ? 1.55 : 1.35}" fill="${dotClr}" opacity="${op.toFixed(2)}"/>`);
         }
       }
     };
@@ -395,14 +400,15 @@ export function createRibosomeSceneRenderer({
             ariaLabel: `${m.initTrna} no Sítio P`
           }));
           if (initScanT < 0.92) {
-            trnaParts.push(`<rect x="${(initInX - 46).toFixed(1)}" y="74" width="92" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="${initInX.toFixed(1)}" y="84.5" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Varredura 5'→3' ▶</text>`);
+            const initPillTxt = isProk ? 'Acoplamento SD ↔ 16S' : "Varredura 5'→3' ▶";
+            trnaParts.push(`<rect x="${(initInX - 54).toFixed(1)}" y="24" width="108" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="${initInX.toFixed(1)}" y="34.5" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${initPillTxt}</text>`);
           }
           if (initDockT > 0.65) emitCodonHBonds(initInX, activeSt.codon, (initDockT - 0.65) / 0.35);
         } else {
           trnaParts.push(
             `<g opacity="0.90">`,
-            `<text x="${SITE_P_X}" y="131" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">` +
-            `<tspan x="${SITE_P_X}" dy="0">Varredura (${m.smallSub})</tspan>` +
+            `<text x="${SITE_P_X}" y="122" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">` +
+            `<tspan x="${SITE_P_X}" dy="0">${isProk ? `SD ↔ 16S (${m.smallSub})` : `Varredura (${m.smallSub})`}</tspan>` +
             `<tspan x="${SITE_P_X}" dy="12">${m.initTrna} → AUG</tspan></text>`,
             `</g>`
           );
@@ -480,7 +486,7 @@ export function createRibosomeSceneRenderer({
       }
     }
     // Indicadores sutis de fluxo citoplasmático nas margens laterais (quando fora do Desafio tRNA)
-    if (!ribo.gameMode && !done && !isStop && ribo.step > 0) {
+    if (!ribo.gameMode && !done && !isStop && ribo.idx > 0) {
       trnaParts.push(
         `<text x="68" y="92" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)" opacity="0.78">← tRNA livre</text>`,
         `<text x="676" y="92" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)" opacity="0.82">aa-tRNA · ${ribo.org === 'prok' ? 'EF-Tu' : 'eEF1A'} →</text>`
@@ -578,12 +584,6 @@ export function createRibosomeSceneRenderer({
         });
       }
     }
-    if (translocT > 0.05) {
-      mrnaParts.push(
-        `<rect x="314" y="${mrnaY + 18}" width="132" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>`,
-        `<text x="380" y="${mrnaY + 28.5}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">mRNA desliza ◀ 3 nt</text>`
-      );
-    }
     mrnaParts.push(`</g>`);
 
     // 6. Camada Subunidade Menor (40S / 30S) com varredura na iniciação e dissociação explícita apenas com STOP canônico
@@ -593,7 +593,10 @@ export function createRibosomeSceneRenderer({
       `<path d="M 210 ${smallY} H 550 C 550 ${smallY + 40}, 490 ${smallY + 46}, 380 ${smallY + 46} C 270 ${smallY + 46}, 210 ${smallY + 40}, 210 ${smallY} Z" fill="url(#rb3d-rad-lead)" stroke="var(--strand-lead)" stroke-width="2" filter="url(#rb3d-shadow)"/>`,
       `<path d="M 232 ${smallY + 8} H 528" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.32" pointer-events="none"/>`,
       `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isBasic ? "Subunidade Menor · Leitura 5' → 3' ▶" : `${m.smallSub} · Centro Decodificador · Leitura 5' → 3' ▶`}</text>`,
-      `</g>`
+      `</g>`,
+      translocT > 0.05
+        ? `<g pointer-events="none"><rect x="314" y="${smallY + 34}" width="132" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/><text x="380" y="${smallY + 44.5}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">mRNA desliza ◀ 3 nt</text></g>`
+        : ''
     ];
 
     svgEl.setAttribute('viewBox', `4 6 748 ${ribo.polysome ? 336 : 302}`);

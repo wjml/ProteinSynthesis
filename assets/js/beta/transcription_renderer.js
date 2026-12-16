@@ -150,7 +150,8 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       const sp = sampleAtX(bx);
       const spR = sampleAtX(bx + txHw);
       const pPos = sampleAtX(bx - basePitch * 0.5);
-      const seqIdx = c % dnaLen;
+      const isFlank = c >= dnaLen;
+      const seqIdx = isFlank ? (c % dnaLen) : c;
       const botB = m.templateDna[seqIdx];
       const topB = m.codingDna[seqIdx];
       const rnaB = m.rawRna[seqIdx];
@@ -190,14 +191,19 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
         const hb = (botB === 'A' || botB === 'T') ? 2 : 3;
         const topIsBack = sp.bubEnv < 0.25 && sp.dTop < -0.15;
         const botIsBack = sp.bubEnv < 0.25 && sp.dBot < -0.15;
-        emitContouredBase(topIsBack ? rungsBackLayer : rungLayer, {
-          x: bx, span: spanTop, yTip: sp.yTop + sgn * hArm, relief: Math.min(3.8, relief), hw: txHw, sgn,
-          base: topB, col: BASE_COLORS[topB], opacity: (topIsBack ? 0.76 : 0.94) * crossVis, fontSize: 6.2
-        });
-        emitContouredBase(botIsBack ? rungsBackLayer : rungLayer, {
-          x: bx, span: spanBot, yTip: sp.yBot - sgn * hArm, relief: Math.min(3.8, relief), hw: txHw, sgn: -sgn,
-          base: botB, col: BASE_COLORS[botB], opacity: (botIsBack ? 0.76 : 0.94) * crossVis, fontSize: 6.2
-        });
+        if (!isFlank) {
+          emitContouredBase(topIsBack ? rungsBackLayer : rungLayer, {
+            x: bx, span: spanTop, yTip: sp.yTop + sgn * hArm, relief: Math.min(3.8, relief), hw: txHw, sgn,
+            base: topB, col: BASE_COLORS[topB], opacity: (topIsBack ? 0.76 : 0.94) * crossVis, fontSize: 6.2
+          });
+          emitContouredBase(botIsBack ? rungsBackLayer : rungLayer, {
+            x: bx, span: spanBot, yTip: sp.yBot - sgn * hArm, relief: Math.min(3.8, relief), hw: txHw, sgn: -sgn,
+            base: botB, col: BASE_COLORS[botB], opacity: (botIsBack ? 0.76 : 0.94) * crossVis, fontSize: 6.2
+          });
+        } else {
+          // DNA genômico flanqueador (além do gene ativo) sem repetir silenciosamente a sequência inicial
+          rungsBackLayer.push(`<line x1="${bx.toFixed(1)}" y1="${sp.yTop.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${sp.yBot.toFixed(1)}" stroke="var(--border)" stroke-width="1.6" stroke-dasharray="2 2" opacity="${(0.55 * crossVis).toFixed(2)}"/>`);
+        }
         const hbFade = smoothstep(20, 28, absGap) * (1 - smoothstep(54, 72, absGap));
         emitHBondDots(rungLayer, {
           x: bx, yCenter: (sp.yTop + sp.yBot) * 0.5, hbCount: hb,
@@ -210,8 +216,8 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       }
     }
 
-    frontLayer.push(`<text x="134" y="68" text-anchor="start" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5' Codif.</text>`);
-    frontLayer.push(`<text x="134" y="148" text-anchor="start" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3' Molde</text>`);
+    frontLayer.push(`<text x="128" y="68" text-anchor="end" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5' Codif.</text>`);
+    frontLayer.push(`<text x="128" y="148" text-anchor="end" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3' Molde</text>`);
     frontLayer.push(`<text x="744" y="92" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3' Codif.</text>`);
     frontLayer.push(`<text x="744" y="121" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5' Molde</text>`);
 
@@ -222,8 +228,10 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     polBackLayer.push(
       `<g transform="translate(0,${polDy.toFixed(1)})" opacity="${polOp.toFixed(2)}" pointer-events="none">`,
       `<path d="M ${(polX - 92).toFixed(1)} ${dnaMidY + 4} C ${(polX - 96).toFixed(1)} ${dnaMidY - 56}, ${(polX - 26).toFixed(1)} ${dnaMidY - 62}, ${polX.toFixed(1)} ${dnaMidY - 48} C ${(polX + 28).toFixed(1)} ${dnaMidY - 62}, ${(polX + 98).toFixed(1)} ${dnaMidY - 54}, ${(polX + 94).toFixed(1)} ${dnaMidY + 2} C ${(polX + 96).toFixed(1)} ${dnaMidY + 56}, ${(polX + 28).toFixed(1)} ${dnaMidY + 62}, ${polX.toFixed(1)} ${dnaMidY + 52} C ${(polX - 28).toFixed(1)} ${dnaMidY + 62}, ${(polX - 88).toFixed(1)} ${dnaMidY + 58}, ${(polX - 92).toFixed(1)} ${dnaMidY + 4} Z" fill="url(#tx-grad-pol)" stroke="var(--accent)" stroke-width="2.2"/>`,
-      `<circle cx="${(polX + 28).toFixed(1)}" cy="${dnaMidY + 6}" r="5.2" fill="rgba(217,119,6,0.22)" stroke="var(--enz-lig)" stroke-width="1.3"/>`,
-      `<text x="${(polX + 28).toFixed(1)}" y="${dnaMidY + 8.2}" text-anchor="middle" font-size="5.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Mg²⁺</text>`,
+      // Luva do canal de saída do ssRNA na parede inferior-esquerda da RNA Pol
+      `<path d="M ${(polX - 88).toFixed(1)} ${dnaMidY + 22} Q ${(polX - 76).toFixed(1)} ${dnaMidY + 48} ${(polX - 60).toFixed(1)} ${dnaMidY + 52}" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/>`,
+      `<circle cx="${(polX + 54).toFixed(1)}" cy="${dnaMidY - 26}" r="7.2" fill="color-mix(in srgb, var(--enz-lig) 20%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.3"/>`,
+      `<text x="${(polX + 54).toFixed(1)}" y="${dnaMidY - 23.6}" text-anchor="middle" font-size="6.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Mg²⁺</text>`,
       `</g>`
     );
     const shownPolName = isBasic ? 'Copiadora RNA' : ((!isEuk && animStep >= 1.5) ? 'RNA Pol (core)' : meta.polName);
@@ -235,18 +243,18 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       termLiftT > 0.6 ? `<g transform="translate(0,${polDy.toFixed(1)})" pointer-events="none"><rect x="${(polX - 48).toFixed(1)}" y="166" width="96" height="18" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.3"/><text x="${polX.toFixed(1)}" y="177.8" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Terminação ✓</text></g>` : ''
     );
 
-    // Cofator regulatório dinâmico: Código CTD (Ser5P iniciação -> Ser2P elongação/splicing) ou σ⁷⁰ dissocia-se (Procarioto)
+    // Cofator regulatório dinâmico: Código CTD (Ser5P iniciação -> Ser2P elongação/splicing) livre do pill RNA Pol II
     if (isEuk && !isBasic && animStep > 0.1 && animStep <= ph.elongEnd + 0.5) {
       const ctdGlow = smoothstep(0.1, 0.9, animStep);
-      const ctdX = Math.max(198, polX - 96);
+      const ctdX = Math.max(158, polX - 102);
       const ctdSer2 = animStep >= ph.elongEnd * 0.45;
       enzLayer.push(
         `<g class="dogma-svg-hit" data-tx-hit="ctd" tabindex="0" role="button" aria-label="Código CTD da RNA Pol II (${ctdSer2 ? 'CTD-Ser2P' : 'CTD-Ser5P'})" opacity="${ctdGlow.toFixed(2)}">`,
-        `<path d="M ${(polX - 80).toFixed(1)} 67 Q ${(polX - 92).toFixed(1)} 52 ${ctdX.toFixed(1)} 56" fill="none" stroke="var(--enz-lig)" stroke-width="2.4" stroke-linecap="round"/>`,
-        `<circle cx="${ctdX.toFixed(1)}" cy="56" r="6.5" fill="var(--enz-lig)"/>`,
-        `<text x="${ctdX.toFixed(1)}" y="58.5" text-anchor="middle" font-size="6.4" font-weight="800" fill="var(--on-accent)">P</text>`,
-        `<rect x="${(ctdX - 28).toFixed(1)}" y="34.5" width="56" height="13.5" rx="6.5" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1"/>`,
-        `<text x="${ctdX.toFixed(1)}" y="43.5" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${ctdSer2 ? 'CTD-Ser2P' : 'CTD-Ser5P'}</text>`,
+        `<path d="M ${(polX - 82).toFixed(1)} 72 Q ${(polX - 94).toFixed(1)} 64 ${ctdX.toFixed(1)} 66" fill="none" stroke="var(--enz-lig)" stroke-width="2.4" stroke-linecap="round"/>`,
+        `<circle cx="${ctdX.toFixed(1)}" cy="66" r="6.0" fill="var(--enz-lig)"/>`,
+        `<text x="${ctdX.toFixed(1)}" y="68.3" text-anchor="middle" font-size="6.4" font-weight="800" fill="var(--on-accent)">P</text>`,
+        `<rect x="${(ctdX - 28).toFixed(1)}" y="46" width="56" height="13.5" rx="6.5" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1"/>`,
+        `<text x="${ctdX.toFixed(1)}" y="55" text-anchor="middle" font-size="6.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${ctdSer2 ? 'CTD-Ser2P' : 'CTD-Ser5P'}</text>`,
         `</g>`
       );
     } else if (!isEuk && animStep < 2.2) {
@@ -349,7 +357,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
         rnaLayer.push(`<text x="${(tailStartX - 6).toFixed(1)}" y="${(tipY + 3).toFixed(1)}" text-anchor="end" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5' RNA</text>`);
       }
       if (animStep >= 0.25) {
-        conduitSvg = `<path d="M ${conduitX0.toFixed(1)} ${(tipY + 11).toFixed(1)} C ${Math.max(24, conduitX0 - 42).toFixed(1)} 230, 26 286, ${conduitX1} ${conduitY1}" fill="none" stroke="var(--base-u)" stroke-width="2.2" stroke-dasharray="5 3" opacity="${(0.78 * openT).toFixed(2)}"/>`;
+        conduitSvg = `<path d="M ${conduitX0.toFixed(1)} ${(tipY + 11).toFixed(1)} C 20 ${(tipY + 26).toFixed(1)}, 20 278, ${conduitX1} ${conduitY1}" fill="none" stroke="var(--base-u)" stroke-width="2.0" stroke-dasharray="5 3" opacity="${(0.72 * openT).toFixed(2)}"/>`;
       }
       rnaLayer.push(`</g>`);
 
@@ -482,18 +490,18 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
               `<text x="${midX.toFixed(1)}" y="${(bpY + 3.0).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">A</text>`,
               // Passo spliceInit: snRNPs U1 (doador GU), U2 (ramificação A) e U2AF (aceptor AG) em posições distintas
               spliceDockT > 0.08 && attackT < 0.7 ? `<g opacity="${(spliceDockT * (1 - attackT * 0.6)).toFixed(2)}"><circle cx="${(drawX + 16).toFixed(1)}" cy="${(trackY - 26).toFixed(1)}" r="10.5" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6"/><text x="${(drawX + 16).toFixed(1)}" y="${(trackY - 23.2).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">U1</text><ellipse cx="${midX.toFixed(1)}" cy="${(bpY - 20).toFixed(1)}" rx="15" ry="9.5" fill="color-mix(in srgb, var(--accent) 20%, var(--surface))" stroke="var(--accent)" stroke-width="1.6"/><text x="${midX.toFixed(1)}" y="${(bpY - 17.2).toFixed(1)}" text-anchor="middle" font-size="7.0" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">U2</text><circle cx="${(drawX + intronWCur - 16).toFixed(1)}" cy="${(trackY - 26).toFixed(1)}" r="11" fill="color-mix(in srgb, var(--enz-lig) 20%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.5"/><text x="${(drawX + intronWCur - 16).toFixed(1)}" y="${(trackY - 23.5).toFixed(1)}" text-anchor="middle" font-size="6.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">U2AF</text></g>` : '',
-              // Passo spliceAttack: ataque nucleofílico 2'-OH -> 5'-GU + anel catalítico U4/U5/U6
-              attackT > 0.08 ? `<g opacity="${attackT.toFixed(2)}"><path d="M ${(midX - 8).toFixed(1)} ${(bpY - 2).toFixed(1)} Q ${(drawX + 18).toFixed(1)} ${(bpY - 24).toFixed(1)} ${(drawX + 12).toFixed(1)} ${(trackY - 10).toFixed(1)}" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="3 2"/><rect x="${(midX - 53).toFixed(1)}" y="${(bpY - 36).toFixed(1)}" width="106" height="18" rx="9" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6"/><text x="${midX.toFixed(1)}" y="${(bpY - 24.2).toFixed(1)}" text-anchor="middle" font-size="7.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">U4/U5/U6 · 2'-OH→GU</text></g>` : '',
-              canTriggerSplice && segIdx === 1 && !tx.surgeonMode ? `<rect x="${(midX - 48).toFixed(1)}" y="${(trackY - 102).toFixed(1)}" width="96" height="20" rx="10" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 89).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="#fff">Excisar Lariat</text>` : '',
+              // Passo spliceAttack: ataque nucleofílico 2'-OH -> 5'-GU pela ribozima catalítica U2/U6 · U5 (U1 e U4 liberados)
+              attackT > 0.08 ? `<g opacity="${attackT.toFixed(2)}"><path d="M ${(midX - 8).toFixed(1)} ${(bpY - 2).toFixed(1)} Q ${(drawX + 18).toFixed(1)} ${(bpY - 24).toFixed(1)} ${(drawX + 12).toFixed(1)} ${(trackY - 10).toFixed(1)}" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="3 2"/><rect x="${(midX - 66).toFixed(1)}" y="${(bpY - 36).toFixed(1)}" width="132" height="18" rx="9" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6"/><text x="${midX.toFixed(1)}" y="${(bpY - 24.2).toFixed(1)}" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">U2/U6 · U5 (U4 lib.) · 2'-OH→GU</text></g>` : '',
+              canTriggerSplice && segIdx === 1 && !tx.surgeonMode ? `<rect x="${(midX - 48).toFixed(1)}" y="${(trackY - 96).toFixed(1)}" width="96" height="20" rx="10" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 83).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--on-base-u)">Excisar Lariat</text>` : '',
               `</g>`,
               tx.surgeonMode && tx.org === 'euk' && segIdx === 1 ? [
                 `<g class="dogma-svg-hit tx-splice-cut-hit" data-splice-cut="shift" tabindex="0" role="button" aria-label="Cortar 1 base dentro do Éxon 1 (−1 nt)">`,
-                `<rect x="${Math.max(58, drawX - 52).toFixed(1)}" y="${(trackY - 96).toFixed(1)}" width="84" height="20" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>`,
-                `<text x="${Math.max(100, drawX - 10).toFixed(1)}" y="${(trackY - 83).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">✂ −1 nt Éxon 1</text>`,
+                `<rect x="${Math.max(58, drawX - 58).toFixed(1)}" y="${(trackY - 86).toFixed(1)}" width="84" height="20" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>`,
+                `<text x="${Math.max(100, drawX - 16).toFixed(1)}" y="${(trackY - 73).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">✂ −1 nt Éxon 1</text>`,
                 `</g>`,
                 `<g class="dogma-svg-hit tx-splice-cut-hit" data-splice-cut="exact" tabindex="0" role="button" aria-label="Cortar fronteira exata 5'-GU ··· AG-3' do Íntron 1">`,
-                `<rect x="${(midX - 48).toFixed(1)}" y="${(trackY - 120).toFixed(1)}" width="96" height="21" rx="10.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.4"/>`,
-                `<text x="${midX.toFixed(1)}" y="${(trackY - 106.5).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--on-accent)">✂ 5'-GU · AG-3'</text>`,
+                `<rect x="${(midX - 48).toFixed(1)}" y="${(trackY - 104).toFixed(1)}" width="96" height="20" rx="10" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.4"/>`,
+                `<text x="${midX.toFixed(1)}" y="${(trackY - 91).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--on-accent)">✂ 5'-GU · AG-3'</text>`,
                 `</g>`,
                 `<g class="dogma-svg-hit tx-splice-cut-hit" data-splice-cut="retain" tabindex="0" role="button" aria-label="Reter Íntron 1 no RNAm maduro">`,
                 `<rect x="${(midX - 46).toFixed(1)}" y="${(trackY + 14).toFixed(1)}" width="92" height="17" rx="8.5" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.4" stroke-dasharray="3 2"/>`,

@@ -83,14 +83,14 @@ export function createReplicationSceneRenderer({
     };
     setEndTxt('.repl-side-ends-left .is-row-fork', isLeftFork ? '←Y' : 'Ori');
     setEndTxt('.repl-side-ends-right .is-row-fork', isLeftFork ? 'Ori' : 'Y→');
-    setEndTxt('.repl-side-ends-left .is-row-tpl-top', isLeftFork ? "←3'" : "5'→");
-    setEndTxt('.repl-side-ends-right .is-row-tpl-top', isLeftFork ? "5'←" : "→3'");
+    setEndTxt('.repl-side-ends-left .is-row-tpl-top', isLeftFork ? "←5'" : "5'→");
+    setEndTxt('.repl-side-ends-right .is-row-tpl-top', isLeftFork ? "3'←" : "→3'");
     setEndTxt('.repl-side-ends-left .is-row-lag', isLeftFork ? "5'→" : "3'←");
     setEndTxt('.repl-side-ends-right .is-row-lag', isLeftFork ? "→3'" : "←5'");
     setEndTxt('.repl-side-ends-left .is-row-lead', isLeftFork ? "←3'" : "5'→");
     setEndTxt('.repl-side-ends-right .is-row-lead', isLeftFork ? "5'←" : "→3'");
-    setEndTxt('.repl-side-ends-left .is-row-tpl-bot', isLeftFork ? "←5'" : "3'→");
-    setEndTxt('.repl-side-ends-right .is-row-tpl-bot', isLeftFork ? "3'←" : "→5'");
+    setEndTxt('.repl-side-ends-left .is-row-tpl-bot', isLeftFork ? "←3'" : "3'→");
+    setEndTxt('.repl-side-ends-right .is-row-tpl-bot', isLeftFork ? "5'←" : "→5'");
 
     // Variáveis 100% contínuas derivadas de animP
     const entryT = smoothstep(0, 1, Math.min(1, animP));
@@ -189,15 +189,15 @@ export function createReplicationSceneRenderer({
         const gateK = gateZone(cx);
         phis[k] = phi + spinWave * gateK;
         coils[k] = coilBlend * topoOp * entryT * (1 - 0.85 * reliefWave * gateK);
-        flats[k] = 0.88 * reliefWave * gateK;
+        // Topoisomerase alivia o superenrolamento de volta ao passo normal B-DNA (wRelax), sem achatar em trilhos paralelos
+        flats[k] = 0;
         if (k > 0) {
           const dx = xs[k] - xs[k - 1];
           const midX = 0.5 * (xs[k] + xs[k - 1]);
           const midBlend = coilEnvAt(midX) * topoOp * entryT;
           const gateMid = gateZone(midX);
-          const flatMid = 0.88 * reliefWave * gateMid;
           const wStressed = wRelax + (wTight - wRelax) * midBlend;
-          const wLoc = Math.max(0.12 * wRelax, wStressed * (1 - flatMid));
+          const wLoc = Math.max(wRelax, wStressed - (wStressed - wRelax) * reliefWave * gateMid);
           phi -= wLoc * dx;
         }
       }
@@ -470,9 +470,10 @@ export function createReplicationSceneRenderer({
         const isLeadPrimer = i === 0 && currStepOpen < leadPrimerFixStep && !isFinalView;
         const leadShowB = isLeadPrimer && dnaLeadB === 'T' ? 'U' : dnaLeadB;
         const isLeadActiveTarget = animP > 1 && animP <= n + 1 && i === effOpen - 1;
-        const leadChildOp = isLeadActiveTarget ? smoothstep(0.45, 0.72, stepFrac) : 1;
+        const isMismatchActiveCol = repl.mismatchCol === i && repl.mismatchPhase > 0 && repl.mismatchPhase < 0.88;
+        const leadChildOp = isMismatchActiveCol ? 0 : (isLeadActiveTarget ? smoothstep(0.45, 0.72, stepFrac) : 1);
         drawPairCapsules(
-          rungsTarget, cx, span.botA, span.botB, leadShowB, botB, isLeadPrimer, false, false, hb,
+          rungsTarget, cx, span.botA, span.botB, leadShowB, botB, isLeadPrimer, false, isMismatchActiveCol, hb,
           leadChildOp, 1, 0, 0, span.sC.depthA ?? 1, span.sC.depthB ?? 1
         );
 
@@ -808,7 +809,7 @@ export function createReplicationSceneRenderer({
     // Motor Helicásico Contínuo 3D (exclusão estérica: posicionado sobre o molde translocado)
     const showHexamer = animP <= n + 1.45;
     if (showHexamer) {
-      const helCy = yMid + (o.key === 'prok' ? -4 : 4) * entryT;
+      const helCy = yMid + (o.key === 'prok' ? -14 : 14) * entryT;
       const biasY = o.key === 'prok' ? helCy - 17 : helCy + 17;
       const helOp = animP > n + 0.35 ? (1 - smoothstep(n + 0.35, n + 1.45, animP)) : 1;
       const showNewLblOp = o.key === 'euk' ? smoothstep(0.35, 0.85, animP) : 1;
@@ -832,13 +833,13 @@ export function createReplicationSceneRenderer({
         }
       }
 
-      // Metade traseira do anel hexamérico (exclusão estérica 3D atrás da fita não-translocada)
+      // Metade traseira do anel hexamérico (exclusão estérica 3D atrás da fita translocada)
       enzBackLayer.push(
-        `<polygon data-focus="hel" points="${(forkX - 18).toFixed(1)},${helCy.toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 20).toFixed(1)},${helCy.toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy + 17).toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy + 17).toFixed(1)}" fill="url(#repl-grad-hel)" stroke="var(--enz-hel)" stroke-width="1.5" stroke-dasharray="3 2" opacity="${(0.75 * helOp).toFixed(2)}"/>`
+        `<polygon data-focus="hel" points="${(forkX - 18).toFixed(1)},${helCy.toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 20).toFixed(1)},${helCy.toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy + 17).toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy + 17).toFixed(1)}" fill="url(#repl-grad-hel)" stroke="var(--enz-hel)" stroke-width="1.8" stroke-dasharray="3 2" opacity="${(0.86 * helOp).toFixed(2)}"/>`
       );
       enzFrontLayer.push(
         `<g class="repl-svg-enz-hit" data-enz="hel" data-focus="hel" tabindex="0" role="button" aria-label="${o.helFull}" opacity="${helOp.toFixed(2)}">`,
-        `<polygon points="${(forkX - 18).toFixed(1)},${helCy.toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy - 17).toFixed(1)} ${(forkX + 20).toFixed(1)},${helCy.toFixed(1)} ${(forkX + 10).toFixed(1)},${(helCy + 17).toFixed(1)} ${(forkX - 8).toFixed(1)},${(helCy + 17).toFixed(1)}" fill="color-mix(in srgb, var(--enz-hel) 84%, var(--surface))" stroke="var(--enz-hel)" stroke-width="2.5" opacity="0.96" filter="url(#repl-enz-shadow)"/>`,
+        `<path d="M ${(forkX - 18).toFixed(1)} ${helCy.toFixed(1)} L ${(forkX - 8).toFixed(1)} ${(helCy - 17).toFixed(1)} L ${(forkX + 10).toFixed(1)} ${(helCy - 17).toFixed(1)} L ${(forkX + 20).toFixed(1)} ${helCy.toFixed(1)} L ${(forkX + 10).toFixed(1)} ${(helCy + 17).toFixed(1)} L ${(forkX - 8).toFixed(1)} ${(helCy + 17).toFixed(1)} Z" fill="color-mix(in srgb, var(--enz-hel) 78%, var(--surface))" stroke="var(--enz-hel)" stroke-width="2.5" opacity="0.80" filter="url(#repl-enz-shadow)"/>`,
         entryT > 0.25 ? `<line x1="${(forkX - 7).toFixed(1)}" y1="${biasY.toFixed(1)}" x2="${(forkX + 6).toFixed(1)}" y2="${biasY.toFixed(1)}" stroke="var(--ink-on-dark)" stroke-width="2.2" stroke-linecap="round" opacity="${entryT.toFixed(2)}"/>` : '',
         entryT > 0.25 ? `<polygon points="${(forkX + 5).toFixed(1)},${(biasY - 3).toFixed(1)} ${(forkX + 11).toFixed(1)},${biasY.toFixed(1)} ${(forkX + 5).toFixed(1)},${(biasY + 3).toFixed(1)}" fill="var(--ink-on-dark)" opacity="${entryT.toFixed(2)}"/>` : '',
         showOldLblOp > 0.04 ? `<text x="${(forkX + 1).toFixed(1)}" y="${(helCy + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="700" font-family="var(--font-mono)" fill="var(--ink-on-dark)" opacity="${showOldLblOp.toFixed(2)}">${o.initHel || o.hel}</text>` : '',
@@ -871,8 +872,8 @@ export function createReplicationSceneRenderer({
       const botLabel = isBasicTopo
         ? (isRelaxingNow ? 'Aliviando torção' : 'Protege dupla-hélice')
         : (isRelaxingNow
-          ? (isProk ? 'Destorcendo ↺ (ΔLk=−2)' : 'Relaxando ↺ (+ΔLk→0)')
-          : (isProk ? 'dsDNA · ΔLk = −2' : 'Nick ssDNA · ΔLk→0'));
+          ? (isProk ? 'Destorcendo ↺ (ΔLk=−2)' : 'Relaxando ↺ (ΔLk=±1)')
+          : (isProk ? 'dsDNA · ΔLk = −2' : 'Topo I (±1) · IIα (±2)'));
       const coreCue = isProk
         ? [
             // Clivagem dupla transitória (G-segment) + passagem de segmento T
@@ -929,18 +930,10 @@ export function createReplicationSceneRenderer({
       colMarkers.push(`<g class="repl-col${isColFork ? ' is-fork' : ''}${isColOpen ? ' is-open' : ''}" data-i="${i}"><rect x="${colX(i) - 10}" y="${cy - 8}" width="20" height="16" fill="transparent"/></g>`);
     }
 
-    if (!repl.scenePool || repl.scenePoolSvg !== svg) {
-      repl.scenePoolSvg = svg;
-      repl.scenePool = createSvgScenePool(svg, [
-        'repl-layer-origin', 'repl-layer-back', 'repl-layer-enz-back', 'repl-layer-rungs-back',
-        'repl-layer-halo', 'repl-layer-rungs', 'repl-layer-front', 'repl-layer-enz-front',
-        'repl-layer-cols', 'repl-layer-callouts-top', 'repl-layer-callouts-bot'
-      ]);
-      // Vincula grupos existentes por id ao pool
-      Object.entries(repl.layerEls || {}).forEach(([id, el]) => {
-        if (el) el.setAttribute('data-layer', id);
-      });
-    }
+    // Vincula grupos existentes por id sem duplicar 11 <g> órfãos
+    Object.entries(repl.layerEls || {}).forEach(([id, el]) => {
+      if (el && !el.hasAttribute('data-layer')) el.setAttribute('data-layer', id);
+    });
     const fillLayer = (id, html) => {
       const el = repl.layerEls?.[id] || svg.querySelector(`#${id}`);
       if (!el) return;

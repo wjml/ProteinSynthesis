@@ -25,7 +25,7 @@ export const AA_DETAILS = {
   LYS: { pka: '10.53', note: 'Amina primária positiva (+1 em pH 7.4); alvo de acetilação/metilação em histonas.' },
   MET: { pka: '—', note: 'Resíduo iniciador universal (códon AUG) com tioéter apolar.' },
   PHE: { pka: '—', note: 'Anel benzênico aromático hidrofóbico; absorve UV próximo a 257 nm.' },
-  PRO: { pka: '—', note: 'Cadeia cíclica rígida (iminoácido); interrompe α-hélices e favorece voltas β.' },
+  PRO: { pka: '—', note: 'Aminoácido secundário cíclico (anel pirrolidina); interrompe α-hélices e favorece voltas β.' },
   SER: { pka: '—', note: 'Hidroxila polar nucleofílica; principal sítio de fosforilação por quinases e serina proteases.' },
   THR: { pka: '—', note: 'Hidroxila secundária polar; participa de O-glicosilação e sinalização celular.' },
   TRP: { pka: '—', note: 'Maior aminoácido (anel indol aromático); principal responsável pela absorbância a 280 nm.' },
