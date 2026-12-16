@@ -18,7 +18,7 @@ import {
 } from '../labs_extra.js';
 import {
   renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap,
-  renderPhenotypeBars, renderDriftSvg, renderCrossingOverSvg
+  renderPhenotypeBars, renderDriftSvg, renderCrossingOverSvg, renderThreePointMapSvg
 } from '../visuals_labs.js';
 import { exportSvgAsPng, serializeStandaloneSvg, downloadBlob, numInput, showBetaToast } from '../core/svg_export.js';
 import { bindAccessibleTablist } from '../a11y_tts.js';
@@ -374,6 +374,14 @@ export function createBasicLabsController({
       });
       if ($('tp-out')) {
         $('tp-out').textContent = `Total N=${res.total} | d(A–B)=${res.dAB} cM · d(B–C)=${res.dBC} cM | DCO esp.=${res.expDco} | Coincidência c=${res.coc} | Interferência I=${res.interference}`;
+        let mapHost = $('tp-map-svg');
+        if (!mapHost) {
+          mapHost = document.createElement('div');
+          mapHost.id = 'tp-map-svg';
+          mapHost.className = 'atlas-svg-stage u-mt-8';
+          $('tp-out').insertAdjacentElement('afterend', mapHost);
+        }
+        renderThreePointMapSvg(mapHost, res);
       }
     };
     ['tp-par', 'tp-sco1', 'tp-sco2', 'tp-dco'].forEach(id => $(id)?.addEventListener('change', renderThreePoint));

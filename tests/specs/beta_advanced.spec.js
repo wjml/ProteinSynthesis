@@ -1533,7 +1533,7 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#eval-hub-tabs [data-eval-tab="progress"]').click();
     await expect(page.locator('#progress-ring-svg')).toBeVisible();
     await expect(page.locator('#progress-mission-badges .prog-mission-chip')).toHaveCount(16);
-    await expect(page.locator('#progress-axis-bars .hw-bar-row')).toHaveCount(6);
+    await expect(page.locator('#progress-axis-bars .hw-bar-row')).toHaveCount(8);
 
     expect(errors).toEqual([]);
   });

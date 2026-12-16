@@ -183,10 +183,21 @@ export function renderPedigreeSvg(patternKey, options = {}) {
     svg.appendChild(l);
   });
 
-  if (consang) {
-    // Barra dupla de consanguinidade (=) entre II-3 e II-4 + arco ancestral comum + F=1/16 atribuído corretamente à PROLE III
-    const xL = isMt ? 410 : 358;
-    const xR = isMt ? 474 : 450;
+  // Numerais romanos de geração (padrão NSGC) na margem esquerda
+  [['I', 44], ['II', 136], ['III', 234]].forEach(([rom, ry]) => {
+    const gTxt = document.createElementNS(svgNS, 'text');
+    gTxt.setAttribute('x', '18'); gTxt.setAttribute('y', String(ry));
+    gTxt.setAttribute('font-size', '11'); gTxt.setAttribute('font-weight', '800');
+    gTxt.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    gTxt.setAttribute('fill', 'var(--muted)');
+    gTxt.textContent = rom;
+    svg.appendChild(gTxt);
+  });
+
+  if (consang && !isMt) {
+    // Barra dupla de consanguinidade (=) entre II-3 e II-4 + arco ancestral comum livre de I-2 + F=1/16 na Prole III
+    const xL = 358;
+    const xR = 450;
     const xM = (xL + xR) / 2;
     const dup = document.createElementNS(svgNS, 'line');
     dup.setAttribute('x1', String(xL)); dup.setAttribute('y1', '137');
@@ -195,30 +206,39 @@ export function renderPedigreeSvg(patternKey, options = {}) {
     dup.setAttribute('stroke-width', '2');
     svg.appendChild(dup);
     const ancPath = document.createElementNS(svgNS, 'path');
-    ancPath.setAttribute('d', `M ${xL - 18} 114 C ${xM - 30} 64, ${xM + 30} 64, ${xR + 18} 114`);
+    ancPath.setAttribute('d', `M ${xL - 12} 116 C ${xM - 24} 92, ${xM + 24} 92, ${xR + 12} 116`);
     ancPath.setAttribute('fill', 'none');
     ancPath.setAttribute('stroke', 'var(--danger)');
     ancPath.setAttribute('stroke-width', '1.4');
     ancPath.setAttribute('stroke-dasharray', '4 3');
-    ancPath.setAttribute('opacity', '0.8');
+    ancPath.setAttribute('opacity', '0.85');
     svg.appendChild(ancPath);
     const ancLbl = document.createElementNS(svgNS, 'text');
-    ancLbl.setAttribute('x', String(xM)); ancLbl.setAttribute('y', '74');
+    ancLbl.setAttribute('x', String(xM + 68)); ancLbl.setAttribute('y', '104');
     ancLbl.setAttribute('text-anchor', 'middle');
-    ancLbl.setAttribute('font-size', '8.2');
+    ancLbl.setAttribute('font-size', '7.8');
     ancLbl.setAttribute('font-family', 'IBM Plex Mono, monospace');
     ancLbl.setAttribute('fill', 'var(--danger)');
-    ancLbl.textContent = 'Ancestral comum (primos)';
+    ancLbl.textContent = 'Primos (ancestral comum)';
     svg.appendChild(ancLbl);
     const fTag = document.createElementNS(svgNS, 'text');
     fTag.setAttribute('x', String(xM)); fTag.setAttribute('y', '175');
     fTag.setAttribute('text-anchor', 'middle');
-    fTag.setAttribute('font-size', '8.8');
+    fTag.setAttribute('font-size', '8.6');
     fTag.setAttribute('font-weight', '700');
     fTag.setAttribute('font-family', 'IBM Plex Mono, monospace');
     fTag.setAttribute('fill', 'var(--danger)');
     fTag.textContent = 'Prole III: F=1/16';
     svg.appendChild(fTag);
+  } else if (consang && isMt) {
+    const mtNote = document.createElementNS(svgNS, 'text');
+    mtNote.setAttribute('x', '320'); mtNote.setAttribute('y', '292');
+    mtNote.setAttribute('text-anchor', 'middle');
+    mtNote.setAttribute('font-size', '8.0');
+    mtNote.setAttribute('font-family', 'IBM Plex Mono, monospace');
+    mtNote.setAttribute('fill', 'var(--muted)');
+    mtNote.textContent = 'Nota: consanguinidade não altera a transmissão estritamente materna do mtDNA.';
+    svg.appendChild(mtNote);
   }
 
   nodes.forEach((n) => {
@@ -252,14 +272,22 @@ export function renderPedigreeSvg(patternKey, options = {}) {
     }
 
     if (showProband && n.id === probandId) {
-      const arrow = document.createElementNS(svgNS, 'text');
-      arrow.setAttribute('x', n.x - 32);
-      arrow.setAttribute('y', n.y + 24);
-      arrow.setAttribute('font-size', '14');
-      arrow.setAttribute('font-weight', '700');
-      arrow.setAttribute('fill', 'var(--danger)');
-      arrow.textContent = '↗';
-      svg.appendChild(arrow);
+      // Seta vetorial NSGC de probando (P)
+      const pLine = document.createElementNS(svgNS, 'line');
+      pLine.setAttribute('x1', String(n.x - 32)); pLine.setAttribute('y1', String(n.y + 24));
+      pLine.setAttribute('x2', String(n.x - 19)); pLine.setAttribute('y2', String(n.y + 11));
+      pLine.setAttribute('stroke', 'var(--danger)'); pLine.setAttribute('stroke-width', '2.2');
+      svg.appendChild(pLine);
+      const pHead = document.createElementNS(svgNS, 'polygon');
+      pHead.setAttribute('points', `${n.x - 18},${n.y + 10} ${n.x - 25},${n.y + 11} ${n.x - 19},${n.y + 17}`);
+      pHead.setAttribute('fill', 'var(--danger)');
+      svg.appendChild(pHead);
+      const pTxt = document.createElementNS(svgNS, 'text');
+      pTxt.setAttribute('x', String(n.x - 38)); pTxt.setAttribute('y', String(n.y + 29));
+      pTxt.setAttribute('font-size', '8.5'); pTxt.setAttribute('font-weight', '800');
+      pTxt.setAttribute('font-family', 'IBM Plex Mono, monospace'); pTxt.setAttribute('fill', 'var(--danger)');
+      pTxt.textContent = 'P';
+      svg.appendChild(pTxt);
     }
 
     // Rótulo em 2 linhas (<tspan>) eliminando qualquer colisão horizontal em III-3/III-4 e XR!

@@ -319,13 +319,35 @@ body[data-layer="basic"] .lab-more-list {
 
 .karyo-swatch.is-trans,
 .karyo-swatch.is-mono {
-  background: color-mix(in srgb, var(--base-t) 32%, var(--surface));
-  border-color: var(--base-t);
+  background-color: color-mix(in srgb, var(--danger) 34%, var(--surface));
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--danger) 34%, var(--surface)) 55%, color-mix(in srgb, var(--base-u) 38%, var(--surface)) 55%);
+  border-color: var(--danger);
 }
 
 .karyo-swatch.is-sex {
-  background: color-mix(in srgb, var(--base-a) 28%, var(--surface));
-  border-color: var(--base-a);
+  background: color-mix(in srgb, var(--base-u) 30%, var(--surface));
+  border-color: var(--base-u);
+}
+
+@keyframes gel-band-run {
+  from {
+    opacity: 0.2;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gel-band-anim {
+  animation: gel-band-run 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gel-band-anim {
+    animation: none;
+  }
 }
 
 .crispr-donor-row {

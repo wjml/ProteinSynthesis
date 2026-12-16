@@ -413,54 +413,64 @@ export function initPedagogyHub({
 
   const buildCaseEvidenceSvg = (caseId) => {
     if (caseId === 'case_hbs') {
-      return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Mini-gel PCR-RFLP DdeI comparando HbA e HbS">
-        <rect x="2" y="2" width="176" height="70" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-        <text x="52" y="15" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">HbA (WT)</text>
-        <text x="128" y="15" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">HbS (SS)</text>
-        <rect x="28" y="20" width="48" height="44" rx="4" fill="var(--surface-alt)" stroke="var(--border)"/>
-        <rect x="104" y="20" width="48" height="44" rx="4" fill="var(--surface-alt)" stroke="var(--border)"/>
-        <rect x="36" y="40" width="32" height="3.6" rx="1.5" fill="var(--accent)"/><text x="52" y="37" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">175 pb</text>
-        <rect x="36" y="53" width="32" height="3.4" rx="1.5" fill="var(--accent)" opacity="0.82"/><text x="52" y="63" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">119 pb</text>
-        <rect x="112" y="29" width="32" height="4.4" rx="1.5" fill="var(--danger)"/><text x="128" y="26" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">294 pb</text>
-        <text x="128" y="52" text-anchor="middle" font-size="6.2" font-family="var(--font-mono)" fill="var(--muted)">sem corte DdeI</text>
+      return `<svg class="case-ev-svg" viewBox="0 0 220 92" role="img" aria-label="Mini-gel UV PCR-RFLP DdeI comparando Ladder, HbA e HbS">
+        <rect x="2" y="2" width="216" height="88" rx="8" fill="#0b1220" stroke="#334155"/>
+        <text x="34" y="16" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="#94a3b8">Ladder</text>
+        <text x="104" y="16" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="#7dd3fc">HbA (WT)</text>
+        <text x="176" y="16" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="#fca5a5">HbS (SS)</text>
+        <rect x="18" y="21" width="32" height="54" rx="4" fill="#111c32" stroke="#334155"/>
+        <rect x="78" y="21" width="52" height="54" rx="4" fill="#111c32" stroke="#334155"/>
+        <rect x="150" y="21" width="52" height="54" rx="4" fill="#111c32" stroke="#334155"/>
+        <rect x="23" y="30" width="22" height="2.8" rx="1" fill="#38bdf8"/><rect x="23" y="45" width="22" height="2.6" rx="1" fill="#38bdf8"/><rect x="23" y="61" width="22" height="2.4" rx="1" fill="#38bdf8"/>
+        <rect x="86" y="46" width="36" height="3.8" rx="1.5" fill="#34d399"/><text x="104" y="42" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="#a7f3d0">175 pb</text>
+        <rect x="86" y="62" width="36" height="3.4" rx="1.5" fill="#34d399" opacity="0.88"/><text x="104" y="72" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="#a7f3d0">119 pb</text>
+        <rect x="158" y="33" width="36" height="4.4" rx="1.5" fill="#f87171"/><text x="176" y="29.5" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="#fca5a5">294 pb</text>
+        <text x="176" y="60" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="#94a3b8">s/ corte</text>
+        <text x="110" y="85" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="#94a3b8">Gel UV 302 nm · Digestão DdeI</text>
       </svg>`;
     }
     if (caseId === 'case_lynch') {
-      return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Painel IHQ MMR e MSI-High da Síndrome de Lynch">
-        <rect x="2" y="2" width="176" height="70" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-        <text x="90" y="15" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">IHQ MMR · Síndrome de Lynch</text>
-        <rect x="14" y="23" width="34" height="17" rx="4" fill="var(--success-soft)" stroke="var(--success)"/><text x="31" y="34" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--success)">MLH1+</text>
-        <rect x="52" y="23" width="34" height="17" rx="4" fill="var(--success-soft)" stroke="var(--success)"/><text x="69" y="34" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--success)">PMS2+</text>
-        <rect x="92" y="23" width="36" height="17" rx="4" fill="var(--danger-soft)" stroke="var(--danger)"/><text x="110" y="34" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">MSH2−</text>
-        <rect x="132" y="23" width="36" height="17" rx="4" fill="var(--danger-soft)" stroke="var(--danger)"/><text x="150" y="34" text-anchor="middle" font-size="6.4" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">MSH6−</text>
-        <rect x="14" y="48" width="152" height="14" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" stroke-opacity="0.5"/>
-        <text x="90" y="57.5" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">MSI-High · 5/5 marcadores instáveis</text>
+      return `<svg class="case-ev-svg" viewBox="0 0 220 92" role="img" aria-label="Painel IHQ MMR e MSI-High da Síndrome de Lynch">
+        <rect x="2" y="2" width="216" height="88" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="110" y="17" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">IHQ MMR · Síndrome de Lynch</text>
+        <rect x="14" y="26" width="44" height="22" rx="5" fill="var(--success-soft)" stroke="var(--success)"/><text x="36" y="40" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">MLH1+</text>
+        <rect x="64" y="26" width="44" height="22" rx="5" fill="var(--success-soft)" stroke="var(--success)"/><text x="86" y="40" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">PMS2+</text>
+        <rect x="114" y="26" width="44" height="22" rx="5" fill="var(--danger-soft)" stroke="var(--danger)"/><text x="136" y="40" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">MSH2−</text>
+        <rect x="164" y="26" width="44" height="22" rx="5" fill="var(--danger-soft)" stroke="var(--danger)"/><text x="186" y="40" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">MSH6−</text>
+        <rect x="14" y="58" width="194" height="20" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" stroke-opacity="0.6"/>
+        <text x="110" y="71" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">MSI-High · 5/5 marcadores instáveis</text>
       </svg>`;
     }
     if (caseId === 'case_codeine' || caseId === 'case_pgx' || caseId === 'case_cyp2d6') {
-      return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Escala Activity Score CYP2D6 CPIC">
-        <rect x="2" y="2" width="176" height="70" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-        <text x="90" y="15" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">CPIC · CYP2D6 Activity Score</text>
-        <rect x="16" y="28" width="36" height="10" rx="3" fill="var(--base-a)" opacity="0.65"/>
-        <rect x="54" y="28" width="54" height="10" rx="3" fill="var(--accent)" opacity="0.75"/>
-        <rect x="110" y="28" width="54" height="10" rx="3" fill="var(--danger)" opacity="0.82"/>
-        <circle cx="146" cy="33" r="5.5" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.6"/>
-        <text x="34" y="51" text-anchor="middle" font-size="6.6" font-family="var(--font-mono)" fill="var(--muted)">PM/IM</text>
-        <text x="81" y="51" text-anchor="middle" font-size="6.6" font-family="var(--font-mono)" fill="var(--accent)">NM (1,25–2,25)</text>
-        <text x="137" y="51" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">UM (&gt;2,25)</text>
-        <text x="90" y="64" text-anchor="middle" font-size="6.8" font-family="var(--font-mono)" fill="var(--danger)">↑ Morfina · Evitar Codeína</text>
+      return `<svg class="case-ev-svg" viewBox="0 0 220 92" role="img" aria-label="Escala Activity Score CYP2D6 CPIC">
+        <rect x="2" y="2" width="216" height="88" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="110" y="17" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">CPIC · CYP2D6 Activity Score</text>
+        <rect x="18" y="31" width="44" height="12" rx="3" fill="var(--base-a)" opacity="0.65"/>
+        <rect x="64" y="31" width="66" height="12" rx="3" fill="var(--accent)" opacity="0.78"/>
+        <rect x="132" y="31" width="70" height="12" rx="3" fill="var(--danger)" opacity="0.85"/>
+        <circle cx="174" cy="37" r="6" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.6"/>
+        <text x="18" y="55" text-anchor="start" font-size="7.8" font-family="var(--font-mono)" fill="var(--muted)">0</text>
+        <text x="64" y="55" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--accent)">1,25</text>
+        <text x="132" y="55" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--danger)">2,25</text>
+        <text x="202" y="55" text-anchor="end" font-size="7.8" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">3+ (UM)</text>
+        <text x="110" y="76" text-anchor="middle" font-size="8.0" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">↑ Morfina · Evitar Codeína</text>
       </svg>`;
     }
-    return `<svg class="case-ev-svg" viewBox="0 0 180 74" role="img" aria-label="Faixas de expansão de trincas CGG em FMR1">
-      <rect x="2" y="2" width="176" height="70" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-      <text x="90" y="15" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Expansão CGG · 5'-UTR</text>
-      <rect x="16" y="28" width="44" height="10" rx="3" fill="var(--accent)" opacity="0.75"/>
-      <rect x="62" y="28" width="48" height="10" rx="3" fill="var(--base-t)" opacity="0.82"/>
-      <rect x="112" y="28" width="52" height="10" rx="3" fill="var(--danger)" opacity="0.85"/>
-      <text x="38" y="51" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--muted)">5–44</text>
-      <text x="86" y="51" text-anchor="middle" font-size="6.4" font-family="var(--font-mono)" fill="var(--base-t)">55–200</text>
-      <text x="138" y="51" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">&gt;200 CGG</text>
-      <text x="90" y="64" text-anchor="middle" font-size="6.8" font-family="var(--font-mono)" fill="var(--danger)">Hipermetilação CpG → Silenciamento</text>
+    return `<svg class="case-ev-svg" viewBox="0 0 220 92" role="img" aria-label="Faixas de expansão de trincas CGG em FMR1 com casos I-1, II-2 e III-1">
+      <rect x="2" y="2" width="216" height="88" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+      <text x="110" y="16" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">FMR1 · Expansão CGG (5'-UTR)</text>
+      <rect x="14" y="34" width="36" height="12" rx="3" fill="var(--accent)" opacity="0.75"/>
+      <rect x="52" y="34" width="24" height="12" rx="3" fill="var(--muted)" opacity="0.5"/>
+      <rect x="78" y="34" width="60" height="12" rx="3" fill="var(--warn)" opacity="0.82"/>
+      <rect x="140" y="34" width="66" height="12" rx="3" fill="var(--danger)" opacity="0.86"/>
+      <circle cx="96" cy="40" r="3.6" fill="var(--fg)" stroke="var(--surface)" stroke-width="1"/><text x="96" y="29" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--fg)">85×</text>
+      <circle cx="116" cy="40" r="3.6" fill="var(--fg)" stroke="var(--surface)" stroke-width="1"/><text x="116" y="29" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--fg)">95×</text>
+      <circle cx="176" cy="40" r="4.2" fill="var(--danger)" stroke="var(--surface)" stroke-width="1.2"/><text x="176" y="29" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">&gt;240×</text>
+      <text x="32" y="59" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)">&lt;45</text>
+      <text x="64" y="59" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)">45–54</text>
+      <text x="108" y="59" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--warn)">55–200</text>
+      <text x="173" y="59" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">&gt;200 CGG</text>
+      <text x="110" y="79" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">Hipermetilação CpG → Silenciamento</text>
     </svg>`;
   };
 
@@ -832,43 +842,55 @@ export function initPedagogyHub({
         ['clinical', 'Clínica']
       ];
       const byAxisMap = Object.fromEntries((sum.axisBreakdown || []).map(a => [a.axis, Number(a.pct) || 0]));
-      const cx = 135;
-      const cy = 112;
-      const maxR = 70;
+      const attemptedSet = new Set((sum.axisBreakdown || []).filter(a => Number(a.tot) > 0).map(a => a.axis));
+      const cx = 155;
+      const cy = 123;
+      const maxR = 72;
       const polar = (i, r) => {
         const ang = -Math.PI / 2 + (i * Math.PI * 2) / RADAR_AXES.length;
         return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
       };
-      const ringSvg = [0.33, 0.66, 1.0].map((f) => {
+      const ringSvg = [0.25, 0.5, 0.75, 1.0].map((f) => {
         const pts = RADAR_AXES.map((_, i) => polar(i, maxR * f).map(n => n.toFixed(1)).join(',')).join(' ');
-        return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="${f < 1 ? '3 2' : 'none'}"/>`;
-      }).join('');
-      const spokesSvg = RADAR_AXES.map(([, lbl], i) => {
+        return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="${f < 1 ? '3 2' : 'none'}"/>` +
+          `<text x="${cx + 3}" y="${(cy - maxR * f + 3).toFixed(1)}" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)">${Math.round(f * 100)}%</text>`;
+      }).join('') + `<polygon points="${RADAR_AXES.map((_, i) => polar(i, maxR * 0.7).map(n => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--success)" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.65"/>`;
+      const spokesSvg = RADAR_AXES.map(([key, lbl], i) => {
         const [x2, y2] = polar(i, maxR);
         const [lx, ly] = polar(i, maxR + 18);
         const anchor = Math.abs(lx - cx) < 8 ? 'middle' : (lx > cx ? 'start' : 'end');
         return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border)" stroke-width="0.9"/>
-          <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${anchor}" font-size="9.5" font-weight="600" font-family="var(--font-sans)" fill="var(--muted)">${lbl}</text>`;
+          <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${anchor}" font-size="9.2" font-weight="700" font-family="var(--font-sans)" fill="var(--muted)" data-radar-axis="${key}">${lbl}</text>`;
       }).join('');
       const dataCoords = RADAR_AXES.map(([key], i) => {
         const pct = Math.max(0, Math.min(100, byAxisMap[key] || 0));
-        const r = maxR * (Math.max(10, pct) / 100);
+        const r = attemptedSet.has(key) ? maxR * (Math.max(4, pct) / 100) : 0;
         return polar(i, r);
       });
       const dataPoly = dataCoords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
       const lastAxis = getPref('proteinSynthesis.lastUpdatedAxis', '');
       const dataDots = dataCoords.map(([x, y], i) => {
-        const isLast = RADAR_AXES[i][0] === lastAxis;
-        return isLast
-          ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.3"><title>Último eixo atualizado: ${RADAR_AXES[i][1]}</title></circle>`
-          : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.2"/>`;
+        const [key, lbl] = RADAR_AXES[i];
+        const pct = Math.max(0, Math.min(100, byAxisMap[key] || 0));
+        const tried = attemptedSet.has(key);
+        const isLast = key === lastAxis;
+        const tip = tried ? `${lbl}: ${pct}% de acerto` : `${lbl}: ainda não praticado (0%)`;
+        if (isLast && tried) {
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.3" data-radar-dot="${key}"><title>${tip}</title></circle>`;
+        }
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${tried ? '3.5' : '3.0'}" fill="${tried ? 'var(--accent)' : 'var(--surface)'}" stroke="${tried ? 'var(--surface)' : 'var(--muted)'}" stroke-width="1.3" data-radar-dot="${key}"><title>${tip}</title></circle>`;
       }).join('');
-      radarHost.innerHTML = `<svg class="progress-radar-svg" viewBox="0 0 270 226" role="img" aria-label="Radar octogonal de maestria por eixo temático (8 eixos)">
+      radarHost.innerHTML = `<svg class="progress-radar-svg" viewBox="0 0 310 246" role="img" aria-label="Radar octogonal de maestria por eixo temático (8 eixos)">
         ${ringSvg}
         ${spokesSvg}
         <polygon points="${dataPoly}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
         ${dataDots}
       </svg>`;
+      radarHost.querySelectorAll('[data-radar-axis], [data-radar-dot]').forEach((el) => {
+        el.addEventListener('click', () => {
+          document.querySelector('#eval-hub-tabs [data-eval-tab="quiz"]')?.click();
+        });
+      });
     }
 
     const detail = $('progress-axis-bars');
@@ -879,7 +901,7 @@ export function initPedagogyHub({
         p.className = 'muted-text u-mb-6';
         p.textContent = 'Responda questões no Quiz ou Simulado ENEM para preencher a curva de maestria por eixo temático:';
         detail.appendChild(p);
-        ['molecular', 'mendel', 'crispr', 'popgen', 'regulation', 'clinical'].forEach((axKey) => {
+        ['molecular', 'mendel', 'crispr', 'popgen', 'pedigree', 'karyotype', 'regulation', 'clinical'].forEach((axKey) => {
           const row = document.createElement('div');
           row.className = 'hw-bar-row mono';
           const lbl = document.createElement('span');

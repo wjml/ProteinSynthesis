@@ -69,8 +69,18 @@
 }
 
 #progress-axis-bars .hw-bar-row {
-  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) 52px;
+  grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) 88px;
   gap: 10px;
+}
+
+#progress-ring-svg circle[stroke-dashoffset] {
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #progress-ring-svg circle[stroke-dashoffset] {
+    transition: none;
+  }
 }
 
 #progress-axis-bars .hw-bar-track {

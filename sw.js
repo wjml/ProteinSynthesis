@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v114';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v114';
+const CACHE_BETA = 'protein-synthesis-beta-v115';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v115';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -58,6 +58,7 @@ const BETA_CORE_ASSETS = [
 // Módulos lazy e subconjuntos de fontes aquecidos em segundo plano após ativação (PWA 100% offline sem atrasar o install)
 const BETA_LAZY_ASSETS = [
   './assets/js/beta/advanced_genomics_engines.js',
+  './assets/js/beta/advanced_genomics_renderers.js',
   './assets/js/beta/advanced_genomics_studio.js',
   './assets/js/beta/atlas_studio.js',
   './assets/js/beta/dna_glyphs.js',

@@ -376,12 +376,20 @@ export function classifyAcmg2015(selectedCodes = []) {
 export function computeQpcrStandardCurve(effPct = 100) {
   const eff = Math.max(70, Math.min(125, safeNumInput(effPct, 100)));
   const slope = Number((-1 / Math.log10(1 + eff / 100)).toFixed(2));
-  const r2 = eff >= 90 && eff <= 110 ? 0.997 : 0.968;
+  const miqeOk = eff >= 90 && eff <= 110;
+  const jitter = miqeOk ? [0, 0, 0, 0, 0] : [0, -0.68, 0.78, -0.58, 0.42];
   const baseCt = 19.0;
-  const points = [0, -1, -2, -3, -4].map(logDil => ({
+  const points = [0, -1, -2, -3, -4].map((logDil, idx) => ({
     logDil,
-    ct: Number((baseCt + slope * logDil).toFixed(2))
+    ct: Number((baseCt + slope * logDil + jitter[idx]).toFixed(2))
   }));
+  // R² calculado exatamente a partir dos pontos plotados (zero contradição geométrica)
+  const mx = points.reduce((a, p) => a + p.logDil, 0) / points.length;
+  const my = points.reduce((a, p) => a + p.ct, 0) / points.length;
+  const num = points.reduce((a, p) => a + (p.logDil - mx) * (p.ct - my), 0);
+  const denX = points.reduce((a, p) => a + (p.logDil - mx) ** 2, 0);
+  const denY = points.reduce((a, p) => a + (p.ct - my) ** 2, 0);
+  const r2 = denX > 0 && denY > 0 ? Number(((num * num) / (denX * denY)).toFixed(4)) : 1;
   return { eff, slope, r2, points };
 }
 

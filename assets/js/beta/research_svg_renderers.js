@@ -33,10 +33,11 @@ export function renderQpcrStandardCurveSvg(host, stdData) {
     svg.appendChild(elSvg('line', { x1: padL, y1: y.toFixed(1), x2: padL + w, y2: y.toFixed(1), stroke: 'var(--border)', 'stroke-dasharray': '3 3', opacity: 0.65 }));
     svg.appendChild(elSvg('text', { x: padL - 8, y: (y + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 9, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, String(ct)));
   }
+  const supMap = { '-4': '10⁻⁴', '-3': '10⁻³', '-2': '10⁻²', '-1': '10⁻¹', '0': '10⁰' };
   [-4, -3, -2, -1, 0].forEach((ld) => {
     const x = xFor(ld);
     svg.appendChild(elSvg('line', { x1: x.toFixed(1), y1: padT, x2: x.toFixed(1), y2: padT + h, stroke: 'var(--border)', 'stroke-dasharray': '3 3', opacity: 0.5 }));
-    svg.appendChild(elSvg('text', { x: x.toFixed(1), y: padT + h + 14, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `10^${ld}`));
+    svg.appendChild(elSvg('text', { x: x.toFixed(1), y: padT + h + 14, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, supMap[String(ld)] || `10^${ld}`));
   });
   const pts = stdData.points;
   const linePts = pts.map(p => `${xFor(p.logDil).toFixed(1)},${yFor(p.ct).toFixed(1)}`).join(' ');
@@ -125,6 +126,7 @@ export function renderAgaroseGelSvg(host, {
   }, 'Tamanho (pb)'));
 
   const colW = (W - 60) / Math.max(1, mig.lanes.length);
+  const isCbSafe = Boolean(typeof document !== 'undefined' && document.body?.classList?.contains('cb-safe'));
 
   mig.lanes.forEach((lane, idx) => {
     const cx = 44 + idx * colW + colW * 0.42;
@@ -134,21 +136,38 @@ export function renderAgaroseGelSvg(host, {
     svg.appendChild(elSvg('text', { x: cx, y: H - 12, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#e2e8f0' }, lane.label));
 
     const runOffBps = [];
+    const maxBp = Math.max(300, ...(lane.bands || []).map((b) => b.bp || 0));
+    const placedLabelYs = [];
     (lane.bands || []).forEach((band) => {
       if (band.runOff) {
         runOffBps.push(band.bp);
         return;
       }
       const y = rfToY(band.rf);
-      const glow = lane.isLadder ? '#38bdf8' : '#34d399';
-      svg.appendChild(elSvg('rect', { x: cx - bw / 2 - 2, y: y - 3.5, width: bw + 4, height: 7, rx: 3.5, fill: glow, opacity: 0.25 }));
-      svg.appendChild(elSvg('rect', { x: cx - bw / 2, y: y - 1.8, width: bw, height: 3.6, rx: 1.8, fill: lane.isLadder ? '#7dd3fc' : '#6ee7b7' }));
+      // Intensidade e espessura proporcionais à massa de DNA (bandas ref 500/1000pb 2× mais brilhantes)
+      const isLadderRef = lane.isLadder && (band.bp === 500 || band.bp === 1000);
+      const massNorm = Math.max(0.35, Math.min(1, Math.sqrt((band.bp || 150) / maxBp)));
+      const bandH = isLadderRef ? 4.8 : (2.6 + massNorm * 1.8);
+      const bandOp = isLadderRef ? 1 : (0.58 + massNorm * 0.42);
+      const glow = lane.isLadder ? '#38bdf8' : (isCbSafe ? '#f59e0b' : '#34d399');
+      const coreClr = lane.isLadder ? '#7dd3fc' : (isCbSafe ? '#fde047' : '#6ee7b7');
+      const txtClr = lane.isLadder ? '#94a3b8' : (isCbSafe ? '#fef08a' : '#a7f3d0');
+
+      const gBand = elSvg('g', { class: 'gel-band-anim' });
+      gBand.appendChild(elSvg('title', {}, `${lane.label}: ${band.bp} pb · Rf ${Number(band.rf || 0).toFixed(2)}`));
+      gBand.appendChild(elSvg('rect', { x: cx - bw / 2 - 2, y: (y - bandH * 0.9).toFixed(1), width: bw + 4, height: (bandH * 1.8).toFixed(1), rx: 3.5, fill: glow, opacity: (0.28 * bandOp).toFixed(2) }));
+      gBand.appendChild(elSvg('rect', { x: cx - bw / 2, y: (y - bandH / 2).toFixed(1), width: bw, height: bandH.toFixed(1), rx: 1.8, fill: coreClr, opacity: bandOp.toFixed(2) }));
+      // De-colisão vertical gulosa dos rótulos de tamanho
+      let ly = y + 2.8;
+      while (placedLabelYs.some((py) => Math.abs(py - ly) < 9.5)) ly += 9.5;
+      placedLabelYs.push(ly);
       const lblX = lane.isLadder ? cx - bw / 2 - 4 : cx + bw / 2 + 4;
       const anchor = lane.isLadder ? 'end' : 'start';
-      svg.appendChild(elSvg('text', { x: lblX, y: y + 2.8, 'text-anchor': anchor, 'font-size': 7.3, 'font-family': 'IBM Plex Mono, monospace', fill: lane.isLadder ? '#94a3b8' : '#a7f3d0' }, `${band.bp}pb`));
+      gBand.appendChild(elSvg('text', { x: lblX, y: Math.min(yBot - 2, ly).toFixed(1), 'text-anchor': anchor, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: txtClr }, `${band.bp}pb`));
+      svg.appendChild(gBand);
     });
     if (runOffBps.length) {
-      svg.appendChild(elSvg('text', { x: cx, y: yBot + 11, 'text-anchor': 'middle', 'font-size': 7.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#f87171' },
+      svg.appendChild(elSvg('text', { x: cx, y: yBot + 11, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#f87171' },
         `${runOffBps.join('/')} pb ↓`));
     }
   });
@@ -178,10 +197,16 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
   const sWt = String(wtSeq || 'ATGGTGCACCTGACTCCTGAG').toUpperCase().replace(/[^ATCG]/g, '').slice(0, 300);
   const sMutRaw = String(mutSeq || sWt).toUpperCase().replace(/[^ATCG]/g, '').slice(0, 300);
   let sMut = sMutRaw;
+  // Em indel_het, detecta a posição real da primeira divergência/indel entre WT e Mut quando houver
+  let realDiffIdx = -1;
+  for (let k = 0; k < Math.min(sWt.length, sMutRaw.length); k++) {
+    if (sWt[k] !== sMutRaw[k]) { realDiffIdx = k; break; }
+  }
+  const fallbackIndel = Math.min(Math.max(2, Math.floor(sWt.length / 3)), Math.max(2, sWt.length - 3));
   const indelPos = zygosity === 'indel_het'
-    ? Math.min(Math.max(2, Math.floor(sWt.length / 3)), Math.max(2, sWt.length - 3))
+    ? (realDiffIdx >= 2 && sMutRaw.length !== sWt.length ? realDiffIdx : fallbackIndel)
     : -1;
-  if (zygosity === 'indel_het' && sWt.length > indelPos + 1) {
+  if (zygosity === 'indel_het' && sWt.length > indelPos + 1 && sMutRaw.length === sWt.length) {
     // Modela deleção de 1 pb em heterozigose propagando sobreposição de fase até o fim da leitura
     sMut = sWt.slice(0, indelPos) + sWt.slice(indelPos + 1) + (sMutRaw[indelPos] || 'A');
   }
@@ -212,10 +237,15 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     }, 'Phred (Q)'));
   }
   svg.appendChild(elSvg('text', {
-    x: 11, y: baseY - peakH * 0.5, 'text-anchor': 'middle', 'font-size': 7.0, 'font-weight': 700,
+    x: 11, y: baseY - peakH * 0.5, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700,
     'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)',
     transform: `rotate(-90 11 ${(baseY - peakH * 0.5).toFixed(1)})`
   }, 'RFU'));
+  // Ticks numéricos de RFU (0, 500, 1000) no eixo Y
+  [[0, '0'], [0.5, '500'], [1.0, '1k']].forEach(([frac, lbl]) => {
+    const ty = baseY - frac * peakH;
+    svg.appendChild(elSvg('text', { x: padL - 5, y: (ty + 2.5).toFixed(1), 'text-anchor': 'end', 'font-size': 6.6, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, lbl));
+  });
   svg.appendChild(elSvg('text', {
     x: (padL + traceW / 2).toFixed(1), y: H - 6, 'text-anchor': 'middle',
     'font-size': 7.4, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)'
@@ -281,7 +311,9 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     const nextDiff = i + 1 < n && sWt[i + 1] && sMut[i + 1] && sWt[i + 1] !== sMut[i + 1];
     const nearDiff = isMixed && !isIndelShift && (prevDiff || nextDiff);
 
-    const callTxt = (isMixed && isDiff) ? `${b1}/${b2}` : (zygosity === 'mut' ? (b2 || '—') : (b1 || '—'));
+    const IUPAC_PAIR = { AG: 'R', GA: 'R', CT: 'Y', TC: 'Y', CG: 'S', GC: 'S', AT: 'W', TA: 'W', GT: 'K', TG: 'K', AC: 'M', CA: 'M' };
+    const iupacCode = (isMixed && isDiff) ? (IUPAC_PAIR[`${b1}${b2}`] || '') : '';
+    const callTxt = (isMixed && isDiff) ? (iupacCode ? `${iupacCode}(${b1}/${b2})` : `${b1}/${b2}`) : (zygosity === 'mut' ? (b2 || '—') : (b1 || '—'));
     const qVal = computeSangerPhred(i, { isMixed, isDiff, isIndelShift, nearDiff });
     const pErrPct = (Math.pow(10, -qVal / 10) * 100).toFixed(2);
 
@@ -402,9 +434,11 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
         const isTPeak = activeBase === 'T' || (isMixed && (sWt[i] === 'T' || sMut[i] === 'T'));
         if (isTPeak) {
           const cx = padL + (i + 0.5) * step;
+          const peakIdx = Math.max(0, Math.min(samples - 1, Math.round((cx - padL) / sampleDx)));
+          const tAmp = Math.min(1.05, channels.T[peakIdx] || 0.5);
           svg.appendChild(elSvg('text', {
-            x: cx.toFixed(1), y: (baseY - peakH + 10).toFixed(1), 'text-anchor': 'middle',
-            'font-size': 7.0, fill: clrMap.T, 'aria-hidden': 'true'
+            x: cx.toFixed(1), y: (baseY - tAmp * peakH - 3).toFixed(1), 'text-anchor': 'middle',
+            'font-size': 7.5, fill: clrMap.T, 'aria-hidden': 'true'
           }, '◆'));
         }
       }
@@ -423,11 +457,11 @@ export function renderQpcrMeltSvg(host, meltData) {
   host.textContent = '';
 
   const W = 580;
-  const H = 196;
-  const padL = 40;
+  const H = 206;
+  const padL = 48;
   const padR = 16;
   const padT = 30;
-  const padB = 26;
+  const padB = 34;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Curva de Melting SYBR Green (−dF/dT) com Tm ${meltData.tmAmplicon} °C` });
@@ -435,11 +469,18 @@ export function renderQpcrMeltSvg(host, meltData) {
   [0, 0.5, 1].forEach((v) => {
     const y = padT + (1 - v) * plotH;
     svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
+    svg.appendChild(elSvg('text', { x: padL - 6, y: (y + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, v.toFixed(1)));
   });
-  [65, 73.5, 80, 85, 90, 95].forEach((t) => {
+  svg.appendChild(elSvg('text', {
+    x: 13, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700,
+    'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)',
+    transform: `rotate(-90 13 ${(padT + plotH / 2).toFixed(1)})`
+  }, '−dF/dT'));
+  [65, 70, 75, 80, 85, 90, 95].forEach((t) => {
     const x = padL + ((t - 65) / 30) * plotW;
-    svg.appendChild(elSvg('text', { x: x.toFixed(1), y: H - 7, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `${t}°C`));
+    svg.appendChild(elSvg('text', { x: x.toFixed(1), y: H - 17, 'text-anchor': 'middle', 'font-size': 8.0, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `${t}°C`));
   });
+  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Temperatura (°C)'));
 
   const pts = meltData.curve.map((pt) => {
     const x = padL + ((pt.temp - 65) / 30) * plotW;
@@ -457,8 +498,9 @@ export function renderQpcrMeltSvg(host, meltData) {
 
   if (meltData.hasPrimerDimer) {
     const dX = padL + ((73.5 - 65) / 30) * plotW;
-    svg.appendChild(elSvg('line', { x1: dX.toFixed(1), y1: padT + 40, x2: dX.toFixed(1), y2: padT + plotH, stroke: 'var(--danger)', 'stroke-dasharray': '3 3' }));
-    svg.appendChild(elSvg('text', { x: dX.toFixed(1), y: padT + 34, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '⚠ Dímero (73,5 °C)'));
+    const dPeakY = padT + (1 - 0.34) * plotH;
+    svg.appendChild(elSvg('line', { x1: dX.toFixed(1), y1: (dPeakY - 8).toFixed(1), x2: dX.toFixed(1), y2: padT + plotH, stroke: 'var(--danger)', 'stroke-dasharray': '3 3' }));
+    svg.appendChild(elSvg('text', { x: dX.toFixed(1), y: (dPeakY - 12).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '⚠ Dímero (73,5 °C)'));
   }
 
   host.appendChild(svg);
@@ -509,10 +551,17 @@ export function renderQpcrSvg(host, params) {
   });
   svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Ciclo PCR'));
 
-  // Limiar de detecção (Threshold = 15% RFU)
-  const thY = padT + (1 - toNormY(0.15)) * plotH;
-  svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: thY.toFixed(1), y2: thY.toFixed(1), stroke: 'var(--danger)', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }));
-  svg.appendChild(elSvg('text', { x: W - padR - 2, y: (thY - 4).toFixed(1), 'text-anchor': 'end', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'Threshold (Ct)'));
+  // Limiar de detecção (Threshold arrastável verticalmente!)
+  let thFrac = Number(params.threshold ?? 0.15);
+  const thY = padT + (1 - toNormY(thFrac)) * plotH;
+  const thLine = elSvg('line', { x1: padL, x2: W - padR, y1: thY.toFixed(1), y2: thY.toFixed(1), stroke: 'var(--danger)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' });
+  const thLabel = elSvg('text', { x: W - padR - 2, y: (thY - 4).toFixed(1), 'text-anchor': 'end', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, `Threshold (${Math.round(thFrac * 100)}% · arraste)`);
+  const thHit = elSvg('rect', { x: padL, y: (thY - 7).toFixed(1), width: plotW, height: 14, fill: 'transparent', role: 'slider', 'aria-label': 'Ajustar limiar Threshold Ct' });
+  svg.append(thLine, thLabel, thHit);
+
+  // Linha basal NTC (No Template Control)
+  const ntcY = padT + (1 - toNormY(0.008)) * plotH;
+  svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: ntcY.toFixed(1), y2: ntcY.toFixed(1), stroke: 'var(--muted)', 'stroke-width': 1, 'stroke-dasharray': '2 3', opacity: 0.6 }));
 
   const curves = [
     { label: 'Alvo Trat.', ct: params.ctTargetTreat, clr: 'var(--accent)', dash: '' },
@@ -521,13 +570,14 @@ export function renderQpcrSvg(host, params) {
     { label: 'Ref Trat.', ct: params.ctRefTreat, clr: 'var(--strand-lead)', dash: '2 2' }
   ];
 
-  // Logística calibrada pela eficiência PCR (E%): maior eficiência → inclinação exponencial mais íngreme
-  const effToSlope = (ePct) => 0.55 * (Math.log(1 + Math.max(40, Math.min(130, Number(ePct) || 100)) / 100) / Math.LN2);
+  // Logística calibrada exatamente pela eficiência PCR: k = ln(1 + E/100) (em E=100%, k = ln 2 ≈ 0.693)
+  const effToSlope = (ePct) => Math.log(1 + Math.max(40, Math.min(130, Number(ePct) || 100)) / 100);
   const kTarget = effToSlope(params.effTarget);
   const kRef = effToSlope(params.effRef);
+  const ctDots = [];
   curves.forEach((cv, idx) => {
     const k = idx < 2 ? kTarget : kRef;
-    const mid = cv.ct + 1.735 / k;
+    const mid = cv.ct + Math.log((1 - 0.15) / 0.15) / k;
     const pts = [];
     for (let cyc = 0; cyc <= 40; cyc += 0.5) {
       const f = 1 / (1 + Math.exp(-k * (cyc - mid)));
@@ -536,16 +586,45 @@ export function renderQpcrSvg(host, params) {
       pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
     svg.appendChild(elSvg('polyline', { fill: 'none', stroke: cv.clr, 'stroke-width': 2.1, 'stroke-dasharray': cv.dash, points: pts.join(' ') }));
-    const ctX = padL + (Math.max(0, Math.min(40, cv.ct)) / 40) * plotW;
-    svg.appendChild(elSvg('circle', { cx: ctX.toFixed(1), cy: thY.toFixed(1), r: 3.2, fill: cv.clr }));
-    // Legenda compacta em 1 única linha horizontal no topo (sem colisão)
-    const lx = padL + 6 + idx * 140;
+    const ctAtTh = mid - Math.log(Math.max(0.01, (1 - thFrac) / thFrac)) / k;
+    const ctX = padL + (Math.max(0, Math.min(40, ctAtTh)) / 40) * plotW;
+    const dot = elSvg('circle', { cx: ctX.toFixed(1), cy: thY.toFixed(1), r: 3.4, fill: cv.clr });
+    ctDots.push({ dot, mid, k });
+    svg.appendChild(dot);
+    // Legenda com amostra de traço (compatível com cb-safe)
+    const lx = padL + 4 + idx * 138;
     const ly = 15;
-    svg.appendChild(elSvg('circle', { cx: lx, cy: ly, r: 3.2, fill: cv.clr }));
-    svg.appendChild(elSvg('text', { x: lx + 6, y: ly + 2.8, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: cv.clr }, `${cv.label} (${cv.ct.toFixed(1)})`));
+    svg.appendChild(elSvg('line', { x1: lx, y1: ly, x2: lx + 12, y2: ly, stroke: cv.clr, 'stroke-width': 2.2, 'stroke-dasharray': cv.dash }));
+    svg.appendChild(elSvg('text', { x: lx + 16, y: ly + 2.8, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: cv.clr }, `${cv.label} (${cv.ct.toFixed(1)})`));
   });
+
+  // Interatividade: arrastar linha Threshold atualiza posição e pontos Ct em tempo real
+  let draggingTh = false;
+  const updateThFromClientY = (clientY) => {
+    const ctm = svg.getScreenCTM?.();
+    if (!ctm) return;
+    const pt = svg.createSVGPoint();
+    pt.x = 0; pt.y = clientY;
+    const localY = Math.max(padT + 8, Math.min(padT + plotH - 8, pt.matrixTransform(ctm.inverse()).y));
+    const norm = 1 - (localY - padT) / plotH;
+    thFrac = isLog ? Math.min(0.85, Math.max(0.02, Math.pow(10, -2.3 + norm * 2.3))) : Math.min(0.85, Math.max(0.03, norm));
+    thLine.setAttribute('y1', localY.toFixed(1));
+    thLine.setAttribute('y2', localY.toFixed(1));
+    thLabel.setAttribute('y', (localY - 4).toFixed(1));
+    thLabel.textContent = `Threshold (${Math.round(thFrac * 100)}% · arraste)`;
+    thHit.setAttribute('y', (localY - 7).toFixed(1));
+    ctDots.forEach(({ dot, mid, k }) => {
+      const cAt = mid - Math.log(Math.max(0.01, (1 - thFrac) / thFrac)) / k;
+      dot.setAttribute('cx', (padL + (Math.max(0, Math.min(40, cAt)) / 40) * plotW).toFixed(1));
+      dot.setAttribute('cy', localY.toFixed(1));
+    });
+  };
+  thHit.addEventListener('pointerdown', (ev) => { draggingTh = true; thHit.setPointerCapture?.(ev.pointerId); updateThFromClientY(ev.clientY); });
+  thHit.addEventListener('pointermove', (ev) => { if (draggingTh) updateThFromClientY(ev.clientY); });
+  thHit.addEventListener('pointerup', () => { draggingTh = false; });
+
   svg.appendChild(elSvg('text', { x: padL + 4, y: padT + 10, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
-    `Eficiência: E_alvo=${Number(params.effTarget || 100).toFixed(0)}% · E_ref=${Number(params.effRef || 100).toFixed(0)}%`));
+    `E_alvo=${Number(params.effTarget || 100).toFixed(0)}% · E_ref=${Number(params.effRef || 100).toFixed(0)}% · NTC basal`));
 
   host.appendChild(svg);
 }
@@ -557,36 +636,48 @@ export function renderBulmerSvg(host, sim) {
   if (!host || !sim?.series?.length) return;
   host.textContent = '';
 
-  const W = 540;
-  const H = 136;
-  const padL = 36;
-  const padR = 14;
-  const padT = 24;
-  const padB = 22;
+  const W = 560;
+  const H = 160;
+  const padL = 44;
+  const padR = 40;
+  const padT = 26;
+  const padB = 30;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const maxVal = Math.max(115, sim.meanNaiveFinal + 4);
   const minVal = 98;
   const toY = (v) => padT + (1 - (v - minVal) / Math.max(1, maxVal - minVal)) * plotH;
+  const toH2Y = (h2) => padT + (1 - Math.max(0, Math.min(1, h2))) * plotH;
   const toX = (g) => padL + (g / (sim.series.length - 1)) * plotW;
 
-  const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Curva de ganho genético comparando modelo constante e Efeito Bulmer' });
+  const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Curva de ganho genético e queda de herdabilidade h²(t) no Efeito Bulmer' });
   [minVal, (minVal + maxVal) / 2, maxVal].forEach((v) => {
     const y = toY(v);
     svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: padL - 5, y: y + 3, 'text-anchor': 'end', 'font-size': 8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, v.toFixed(0)));
+    svg.appendChild(elSvg('text', { x: padL - 5, y: y + 3, 'text-anchor': 'end', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, v.toFixed(0)));
   });
+  svg.appendChild(elSvg('text', { x: 11, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', transform: `rotate(-90 11 ${(padT + plotH / 2).toFixed(1)})` }, 'Média Fenot.'));
+  svg.appendChild(elSvg('text', { x: W - 10, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)', transform: `rotate(90 ${W - 10} ${(padT + plotH / 2).toFixed(1)})` }, 'h²(t)'));
 
   const naivePts = sim.series.map(s => `${toX(s.gen).toFixed(1)},${toY(s.meanNaive).toFixed(1)}`).join(' ');
   const bulmerPts = sim.series.map(s => `${toX(s.gen).toFixed(1)},${toY(s.meanBulmer).toFixed(1)}`).join(' ');
-  svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.8, 'stroke-dasharray': '5 3', points: naivePts }));
+  const h2Pts = sim.series.map(s => `${toX(s.gen).toFixed(1)},${toH2Y(s.h2 ?? sim.h2Final).toFixed(1)}`).join(' ');
+  svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.7, 'stroke-dasharray': '5 3', points: naivePts }));
   svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5, points: bulmerPts }));
+  svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--base-t)', 'stroke-width': 1.9, 'stroke-dasharray': '3 2', points: h2Pts }));
 
-  svg.appendChild(elSvg('text', { x: padL + 4, y: 13, 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, `── Bulmer (h²→${sim.h2Final}, Vₐ −${sim.pctReduction}%)`));
-  svg.appendChild(elSvg('text', { x: W - padR, y: 13, 'text-anchor': 'end', 'font-size': 8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `┄ Sem Bulmer (h²=${sim.h2Init})`));
+  // Legenda SVG com traços reais
+  svg.appendChild(elSvg('line', { x1: padL, y1: 12, x2: padL + 14, y2: 12, stroke: 'var(--accent)', 'stroke-width': 2.4 }));
+  svg.appendChild(elSvg('text', { x: padL + 18, y: 15, 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, `Bulmer (Vₐ −${sim.pctReduction}%)`));
+  svg.appendChild(elSvg('line', { x1: 215, y1: 12, x2: 229, y2: 12, stroke: 'var(--base-t)', 'stroke-width': 1.9, 'stroke-dasharray': '3 2' }));
+  svg.appendChild(elSvg('text', { x: 233, y: 15, 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, `h²(t) → ${sim.h2Final}`));
+  svg.appendChild(elSvg('line', { x1: 356, y1: 12, x2: 370, y2: 12, stroke: 'var(--muted)', 'stroke-width': 1.7, 'stroke-dasharray': '5 3' }));
+  svg.appendChild(elSvg('text', { x: 374, y: 15, 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `Sem Bulmer (h²=${sim.h2Init})`));
+
   [0, 2, 4, 6, 8, 10].forEach((g) => {
-    svg.appendChild(elSvg('text', { x: toX(g), y: H - 5, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `G${g}`));
+    svg.appendChild(elSvg('text', { x: toX(g), y: H - 15, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `G${g}`));
   });
+  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 3, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Geração de Seleção (t)'));
   host.appendChild(svg);
 }
 
@@ -612,12 +703,12 @@ export function initNsgcBuilder({ exportSvgAsPng, serializeStandaloneSvg, downlo
     { id: 'I-1', gen: 1, x: 210, y: 42, sex: 'M', status: 'normal', deceased: false },
     { id: 'I-2', gen: 1, x: 370, y: 42, sex: 'F', status: 'carrier', deceased: false },
     { id: 'II-1', gen: 2, x: 130, y: 118, sex: 'M', status: 'normal', deceased: false, parents: ['I-1', 'I-2'] },
-    { id: 'II-2', gen: 2, x: 240, y: 118, sex: 'F', status: 'carrier', deceased: false, parents: ['I-1', 'I-2'] },
-    { id: 'II-3', gen: 2, x: 350, y: 118, sex: 'M', status: 'normal', deceased: false },
-    { id: 'II-4', gen: 2, x: 460, y: 118, sex: 'F', status: 'normal', deceased: false, parents: ['I-1', 'I-2'] },
-    { id: 'III-1', gen: 3, x: 195, y: 194, sex: 'M', status: 'affected', deceased: false, parents: ['II-3', 'II-2'] },
-    { id: 'III-2', gen: 3, x: 285, y: 194, sex: 'F', status: 'normal', deceased: false, parents: ['II-3', 'II-2'] },
-    { id: 'III-3', gen: 3, x: 375, y: 194, sex: 'M', status: 'normal', deceased: false, parents: ['II-3', 'II-2'] }
+    { id: 'II-4', gen: 2, x: 230, y: 118, sex: 'F', status: 'normal', deceased: false, parents: ['I-1', 'I-2'] },
+    { id: 'II-2', gen: 2, x: 330, y: 118, sex: 'F', status: 'carrier', deceased: false, parents: ['I-1', 'I-2'] },
+    { id: 'II-3', gen: 2, x: 450, y: 118, sex: 'M', status: 'normal', deceased: false },
+    { id: 'III-1', gen: 3, x: 310, y: 194, sex: 'M', status: 'affected', deceased: false, parents: ['II-3', 'II-2'] },
+    { id: 'III-2', gen: 3, x: 390, y: 194, sex: 'F', status: 'normal', deceased: false, parents: ['II-3', 'II-2'] },
+    { id: 'III-3', gen: 3, x: 470, y: 194, sex: 'M', status: 'normal', deceased: false, parents: ['II-3', 'II-2'] }
   ];
 
   const cycleStatus = { normal: 'affected', affected: 'carrier', carrier: 'normal' };
