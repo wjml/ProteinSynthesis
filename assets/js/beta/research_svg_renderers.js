@@ -112,7 +112,7 @@ export function renderAgaroseGelSvg(host, {
     if (d.rf >= 0.05 && d.rf <= 1.01) {
       const dy = rfToY(d.rf);
       svg.appendChild(elSvg('line', { x1: 18, y1: dy.toFixed(1), x2: W - 18, y2: dy.toFixed(1), stroke: d.clr, 'stroke-width': 0.9, 'stroke-dasharray': '4 4', opacity: 0.45 }));
-      svg.appendChild(elSvg('text', { x: W - 18, y: (dy - 2.5).toFixed(1), 'text-anchor': 'end', 'font-size': 6.8, 'font-family': 'IBM Plex Mono, monospace', fill: d.clr, opacity: 0.85 }, d.lbl));
+      svg.appendChild(elSvg('text', { x: W - 18, y: (dy - 2.5).toFixed(1), 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: d.clr, opacity: 0.85 }, d.lbl));
     }
   });
 
@@ -232,7 +232,7 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
   svg.appendChild(elSvg('rect', { x: 1, y: 1, width: W - 2, height: H - 2, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
   if (showPhred) {
     svg.appendChild(elSvg('text', {
-      x: 10, y: 28, 'text-anchor': 'middle', 'font-size': 6.6, 'font-weight': 700,
+      x: 10, y: 28, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700,
       'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', transform: 'rotate(-90 10 28)'
     }, 'Phred (Q)'));
   }
@@ -244,7 +244,7 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
   // Ticks numéricos de RFU (0, 500, 1000) no eixo Y
   [[0, '0'], [0.5, '500'], [1.0, '1k']].forEach(([frac, lbl]) => {
     const ty = baseY - frac * peakH;
-    svg.appendChild(elSvg('text', { x: padL - 5, y: (ty + 2.5).toFixed(1), 'text-anchor': 'end', 'font-size': 6.6, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, lbl));
+    svg.appendChild(elSvg('text', { x: padL - 5, y: (ty + 2.5).toFixed(1), 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, lbl));
   });
   svg.appendChild(elSvg('text', {
     x: (padL + traceW / 2).toFixed(1), y: H - 6, 'text-anchor': 'middle',
@@ -267,11 +267,11 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     const yQ40 = stripBase - (40 / 50) * stripH;
     svg.appendChild(elSvg('text', {
       x: padL - 5, y: (yQ40 + 2.5).toFixed(1), 'text-anchor': 'end',
-      'font-size': 6.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)'
+      'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)'
     }, 'Q40'));
     svg.appendChild(elSvg('text', {
       x: padL - 5, y: (yQ20 + 2.5).toFixed(1), 'text-anchor': 'end',
-      'font-size': 6.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)'
+      'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)'
     }, 'Q20'));
     svg.appendChild(elSvg('line', {
       x1: padL, x2: padL + traceW, y1: yQ20.toFixed(1), y2: yQ20.toFixed(1),
@@ -358,7 +358,7 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     if (isIndelShift && i === indelPos) {
       svg.appendChild(elSvg('text', {
         x: cx.toFixed(1), y: (yCall - 11.8).toFixed(1), 'text-anchor': 'middle',
-        'font-size': 6.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)'
+        'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)'
       }, '▼ indel'));
     }
 

@@ -203,10 +203,10 @@ export function buildDogmaSceneLayers({
 
   dnaFrontParts.push(
     `<text x="30" y="60" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">1. REPLICAÇÃO (B-DNA 3D → SEMICONSERVATIVA)</text>`,
-    `<text x="34" y="88" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5'</text>`,
-    `<text x="34" y="146" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3'</text>`,
-    `<text x="${repX1 + 8}" y="106" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3'</text>`,
-    `<text x="${repX1 + 8}" y="132" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5'</text>`
+    `<text x="34" y="88" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5'</text>`,
+    `<text x="34" y="146" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3'</text>`,
+    `<text x="${repX1 + 8}" y="106" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3'</text>`,
+    `<text x="${repX1 + 8}" y="132" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5'</text>`
   );
 
   emitHelixRibbon(ptsRep, true, 'var(--tpl-top)', dnaBackParts, haloParts, dnaFrontParts, { flatKey: 'openEnv', widths: [3.2, 3.6, 4.2, 4.6] });
@@ -378,8 +378,8 @@ export function buildDogmaSceneLayers({
 
   dnaFrontParts.push(
     `<text x="30" y="205" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">2. TRANSCRIÇÃO (DNA 3'→5' → RNAm 5'→3')${isEuk ? ' &amp; SPLICING' : ' (SEM ÍNTRONS)'}</text>`,
-    `<text x="34" y="238" font-size="6.6" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5'</text>`,
-    `<text x="34" y="272" font-size="6.6" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3'</text>`
+    `<text x="34" y="238" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5'</text>`,
+    `<text x="34" y="272" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3'</text>`
   );
 
   // RNA Polimerase 3D bilobada atrás das fitas + íon Mg²⁺ catalítico

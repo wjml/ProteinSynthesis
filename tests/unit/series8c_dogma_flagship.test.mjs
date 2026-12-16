@@ -87,3 +87,16 @@ test('Série 8C — Atlas Cap. 1 Dogma Central: zero hex fixo, núcleo --enz-top
   assert.ok(atlasDogma.includes('at3d-vol-core'), 'Dobramento 3ª no Atlas deve exibir núcleo hidrofóbico at3d-vol-core');
   assert.ok(atlasDogma.split('\n').length < 1250, 'visuals_atlas_dogma.js deve ter < 1.250 linhas');
 });
+
+test('v121 - Mini-gel UV sem hexes fixos (tokens --gel-* + cb-safe) e regra persistente AGENTS.md', () => {
+  const ped = read('assets/js/beta/pedagogy_studio.js');
+  const tokens = read('assets/style/beta/tokens.css');
+  const agents = read('AGENTS.md');
+
+  for (const hex of ['#0b1220', '#111c32', '#38bdf8', '#34d399', '#f87171']) {
+    assert.ok(!ped.includes(hex), `pedagogy_studio.js não deve conter hex fixo ${hex}`);
+  }
+  assert.ok(ped.includes('var(--gel-bg)') && ped.includes('var(--gel-band-wt)'), 'Mini-gel clínico deve usar tokens --gel-*');
+  assert.ok(tokens.includes('--gel-bg:') && tokens.includes('--gel-band-mut:'), 'tokens.css deve declarar tokens semânticos --gel-*');
+  assert.ok(agents.includes('<type>: v<N> -'), 'AGENTS.md deve documentar o padrão obrigatório de commits');
+});

@@ -54,7 +54,7 @@ export function createRibosomeSceneRenderer({
         `<g class="dogma-svg-hit" data-ribo-hit="${hit}" tabindex="0" role="button" aria-label="${label}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${op.toFixed(2)}">`,
         `<path d="M -18 -26 L 18 -26 L 26 -4 L 12 34 L -12 34 L -26 -4 Z" fill="url(#rb3d-vol-u)" stroke="var(--base-u)" stroke-width="2.2" stroke-linejoin="round" filter="url(#rb3d-shadow)"/>`,
         `<text x="0" y="-8" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${cargo}</text>`,
-        `<text x="0" y="8" text-anchor="middle" font-size="6.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">H₂O → PTC</text>`,
+        `<text x="0" y="8" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">H₂O → PTC</text>`,
         `<text x="0" y="25" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${anti}</text>`,
         `</g>`
       ].join('');
@@ -398,7 +398,7 @@ export function createRibosomeSceneRenderer({
           }));
           if (initScanT < 0.92) {
             const initPillTxt = isProk ? 'Acoplamento SD ↔ 16S' : "Varredura 5'→3' ▶";
-            trnaParts.push(`<rect x="${(initInX - 54).toFixed(1)}" y="24" width="108" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="${initInX.toFixed(1)}" y="34.5" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${initPillTxt}</text>`);
+            trnaParts.push(`<rect x="${(initInX - 60).toFixed(1)}" y="24" width="120" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/><text x="${initInX.toFixed(1)}" y="34.5" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${initPillTxt}</text>`);
           }
           if (initDockT > 0.65) emitCodonHBonds(initInX, activeSt.codon, (initDockT - 0.65) / 0.35);
         } else {

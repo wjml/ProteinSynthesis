@@ -414,19 +414,19 @@ export function initPedagogyHub({
   const buildCaseEvidenceSvg = (caseId) => {
     if (caseId === 'case_hbs') {
       return `<svg class="case-ev-svg" viewBox="0 0 220 92" role="img" aria-label="Mini-gel UV PCR-RFLP DdeI comparando Ladder, HbA e HbS">
-        <rect x="2" y="2" width="216" height="88" rx="8" fill="#0b1220" stroke="#334155"/>
-        <text x="34" y="16" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="#94a3b8">Ladder</text>
-        <text x="104" y="16" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="#7dd3fc">HbA (WT)</text>
-        <text x="176" y="16" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="#fca5a5">HbS (SS)</text>
-        <rect x="18" y="21" width="32" height="54" rx="4" fill="#111c32" stroke="#334155"/>
-        <rect x="78" y="21" width="52" height="54" rx="4" fill="#111c32" stroke="#334155"/>
-        <rect x="150" y="21" width="52" height="54" rx="4" fill="#111c32" stroke="#334155"/>
-        <rect x="23" y="30" width="22" height="2.8" rx="1" fill="#38bdf8"/><rect x="23" y="45" width="22" height="2.6" rx="1" fill="#38bdf8"/><rect x="23" y="61" width="22" height="2.4" rx="1" fill="#38bdf8"/>
-        <rect x="86" y="46" width="36" height="3.8" rx="1.5" fill="#34d399"/><text x="104" y="42" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="#a7f3d0">175 pb</text>
-        <rect x="86" y="62" width="36" height="3.4" rx="1.5" fill="#34d399" opacity="0.88"/><text x="104" y="72" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="#a7f3d0">119 pb</text>
-        <rect x="158" y="33" width="36" height="4.4" rx="1.5" fill="#f87171"/><text x="176" y="29.5" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="#fca5a5">294 pb</text>
-        <text x="176" y="60" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="#94a3b8">s/ corte</text>
-        <text x="110" y="85" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="#94a3b8">Gel UV 302 nm · Digestão DdeI</text>
+        <rect x="2" y="2" width="216" height="88" rx="8" fill="var(--gel-bg)" stroke="var(--gel-border)"/>
+        <text x="34" y="16" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--gel-ink-muted)">Ladder</text>
+        <text x="104" y="16" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--gel-band-wt-ink)">HbA (WT)</text>
+        <text x="176" y="16" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--gel-band-mut-ink)">HbS (SS)</text>
+        <rect x="18" y="21" width="32" height="54" rx="4" fill="var(--gel-lane)" stroke="var(--gel-border)"/>
+        <rect x="78" y="21" width="52" height="54" rx="4" fill="var(--gel-lane)" stroke="var(--gel-border)"/>
+        <rect x="150" y="21" width="52" height="54" rx="4" fill="var(--gel-lane)" stroke="var(--gel-border)"/>
+        <rect x="23" y="30" width="22" height="2.8" rx="1" fill="var(--gel-ladder)"/><rect x="23" y="45" width="22" height="2.6" rx="1" fill="var(--gel-ladder)"/><rect x="23" y="61" width="22" height="2.4" rx="1" fill="var(--gel-ladder)"/>
+        <rect x="86" y="46" width="36" height="3.8" rx="1.5" fill="var(--gel-band-wt)"/><text x="104" y="42" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--gel-band-wt-ink)">175 pb</text>
+        <rect x="86" y="62" width="36" height="3.4" rx="1.5" fill="var(--gel-band-wt)" opacity="0.88"/><text x="104" y="72" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--gel-band-wt-ink)">119 pb</text>
+        <rect x="158" y="33" width="36" height="4.4" rx="1.5" fill="var(--gel-band-mut)"/><text x="176" y="29.5" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--gel-band-mut-ink)">294 pb</text>
+        <text x="176" y="60" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="var(--gel-ink-muted)">s/ corte</text>
+        <text x="110" y="85" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="var(--gel-ink-muted)">Gel UV 302 nm · Digestão DdeI</text>
       </svg>`;
     }
     if (caseId === 'case_lynch') {

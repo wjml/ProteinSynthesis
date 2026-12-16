@@ -391,7 +391,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
             `<circle cx="${(rntpX + 9).toFixed(1)}" cy="${rntpY.toFixed(1)}" r="2.8" fill="var(--enz-lig)"/>`,
             `<circle cx="${(rntpX + 15).toFixed(1)}" cy="${rntpY.toFixed(1)}" r="2.8" fill="var(--enz-lig)"/>`,
             `<circle cx="${(rntpX + 21).toFixed(1)}" cy="${rntpY.toFixed(1)}" r="2.8" fill="var(--enz-lig)"/>`,
-            `<text x="${(rntpX + 15).toFixed(1)}" y="${(rntpY - 5.5).toFixed(1)}" text-anchor="middle" font-size="5.6" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">rNTP</text>`,
+            `<text x="${(rntpX + 15).toFixed(1)}" y="${(rntpY - 5.5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">rNTP</text>`,
             `</g>`
           );
         }
@@ -402,7 +402,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
             `<g opacity="${ppiOp.toFixed(2)}">`,
             `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="var(--enz-lig)" stroke="var(--surface)" stroke-width="1"/>`,
             `<circle cx="${(px + 7.2).toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="var(--enz-lig)" stroke="var(--surface)" stroke-width="1"/>`,
-            `<text x="${(px + 14).toFixed(1)}" y="${(py + 2.5).toFixed(1)}" font-size="6.6" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">PPi</text>`,
+            `<text x="${(px + 14).toFixed(1)}" y="${(py + 2.5).toFixed(1)}" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">PPi</text>`,
             `</g>`
           );
         }
@@ -477,7 +477,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
                 procLayer.push(
                   `<g class="dogma-svg-hit" data-tx-hit="ejc" tabindex="0" role="button" aria-label="Complexo EJC depositado −24 nt antes da junção" opacity="${seamOp.toFixed(2)}">`,
                   `<rect x="${(ejcX - 27).toFixed(1)}" y="${(trackY - 35).toFixed(1)}" width="54" height="14" rx="7" fill="var(--surface)" stroke="var(--enz-topo)" stroke-width="1.2"/>`,
-                  `<text x="${ejcX.toFixed(1)}" y="${(trackY - 25.5).toFixed(1)}" text-anchor="middle" font-size="6.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">EJC −24nt</text>`,
+                  `<text x="${ejcX.toFixed(1)}" y="${(trackY - 25.5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">EJC −24nt</text>`,
                   `</g>`
                 );
               }
@@ -516,7 +516,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
                 `</g>`,
                 `<g class="dogma-svg-hit tx-splice-cut-hit" data-splice-cut="retain" tabindex="0" role="button" aria-label="Reter Íntron 1 no RNAm maduro">`,
                 `<rect x="${(midX - 46).toFixed(1)}" y="${(trackY + 14).toFixed(1)}" width="92" height="17" rx="8.5" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.4" stroke-dasharray="3 2"/>`,
-                `<text x="${midX.toFixed(1)}" y="${(trackY + 25.2).toFixed(1)}" text-anchor="middle" font-size="6.9" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">Reter Íntron 1</text>`,
+                `<text x="${midX.toFixed(1)}" y="${(trackY + 25.2).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">Reter Íntron 1</text>`,
                 `</g>`
               ].join('') : ''
             );

@@ -265,8 +265,8 @@ export function createReplicationSceneRenderer({
           if (spanS >= 30 && scMidX <= topoX - 46 && !isBasicSvg) {
             enzFrontLayer.push(
               `<g data-focus="coil" opacity="${haloBaseOp.toFixed(2)}" pointer-events="none">`,
-              `<rect x="${(scMidX - 33).toFixed(1)}" y="${yMid - 54}" width="66" height="15" rx="7.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="0.9"/>`,
-              `<text x="${scMidX.toFixed(1)}" y="${yMid - 44.2}" text-anchor="middle" font-size="6.9" font-weight="700" font-family="var(--font-mono)" fill="var(--supercoil)">Torção (+ΔLk)</text>`,
+              `<rect x="${(scMidX - 37).toFixed(1)}" y="${yMid - 54}" width="74" height="15" rx="7.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="0.9"/>`,
+              `<text x="${scMidX.toFixed(1)}" y="${yMid - 44.0}" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--supercoil)">Torção (+ΔLk)</text>`,
               `</g>`
             );
           }
@@ -466,7 +466,7 @@ export function createReplicationSceneRenderer({
             enzFrontLayer.push(
               `<g data-focus="hel" opacity="${lpOp.toFixed(2)}">`,
               `<ellipse cx="${cx}" cy="222" rx="12" ry="7.2" fill="color-mix(in srgb, var(--enz-primase) 86%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.7" filter="url(#repl-enz-shadow)"/>`,
-              `<text x="${cx}" y="224.2" text-anchor="middle" font-size="6.1" font-weight="700" font-family="var(--font-mono)" fill="var(--ink-on-dark)">${o.primase}</text>`,
+              `<text x="${cx}" y="224.2" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--ink-on-dark)">${o.primase}</text>`,
               `</g>`
             );
           }
@@ -493,7 +493,7 @@ export function createReplicationSceneRenderer({
               enzFrontLayer.push(
                 `<g class="repl-svg-enz-hit" data-enz="flap" data-focus="lag" tabindex="0" role="button" aria-label="FEN1 cliva 5'-flap de RNA" opacity="${flapOut.toFixed(2)}">`,
                 `<path d="M ${(cx - 2).toFixed(1)} 90 Q ${(cx + 10).toFixed(1)} ${(82 - lift).toFixed(1)}, ${(cx + 18).toFixed(1)} ${(72 - lift).toFixed(1)}" fill="none" stroke="var(--base-u)" stroke-width="3.2" stroke-linecap="round"/>`,
-                `<text x="${(cx + 19).toFixed(1)}" y="${(70 - lift).toFixed(1)}" font-size="6.2" font-weight="700" font-family="var(--font-mono)" fill="var(--base-u)">5'-flap ✂</text>`,
+                `<text x="${(cx + 19).toFixed(1)}" y="${(70 - lift).toFixed(1)}" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--base-u)">5'-flap ✂</text>`,
                 `</g>`
               );
             }
@@ -531,7 +531,7 @@ export function createReplicationSceneRenderer({
           if (i < st.fragEnd - 1 && ssbFade > 0.05) {
             enzFrontLayer.push(
               `<ellipse cx="${cx}" cy="36" rx="11.5" ry="5.6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2" opacity="${ssbFade.toFixed(2)}"/>`,
-              `<text x="${cx}" y="38.2" text-anchor="middle" font-size="6.0" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)" opacity="${ssbFade.toFixed(2)}">${o.ssb}</text>`
+              `<text x="${cx}" y="38.2" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)" opacity="${ssbFade.toFixed(2)}">${o.ssb}</text>`
             );
           }
           drawSubstrateArrive(enzFrontLayer, cx, 78, isPrimaseActive ? (dnaLagB === 'T' ? 'U' : dnaLagB) : dnaLagB, isPrimaseActive, stepFrac, true, false);
@@ -549,7 +549,7 @@ export function createReplicationSceneRenderer({
           enzFrontLayer.push(
             `<g data-focus="ssb" opacity="${ssbOp.toFixed(2)}">`,
             `<ellipse cx="${cx}" cy="36" rx="11.5" ry="5.6" fill="var(--surface)" stroke="var(--enz-ssb)" stroke-width="1.5" stroke-dasharray="3 2"/>`,
-            `<text x="${cx}" y="38.2" text-anchor="middle" font-size="6.0" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)">${o.ssb}</text>`,
+            `<text x="${cx}" y="38.2" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-ssb)">${o.ssb}</text>`,
             `</g>`
           );
         }
@@ -639,7 +639,7 @@ export function createReplicationSceneRenderer({
               `<path d="M ${lagCx.toFixed(1)} 98 C ${(lagCx - 18).toFixed(1)} 136, ${(hubX - 24).toFixed(1)} 150, ${hubX.toFixed(1)} 165 C ${(hubX + 18).toFixed(1)} 180, ${(leadSyncX - 18).toFixed(1)} 212, ${leadSyncX.toFixed(1)} 232" fill="none" stroke="var(--strand-lag)" stroke-width="2.2" stroke-dasharray="5 3"/>`,
               `<circle cx="${hubX.toFixed(1)}" cy="165" r="${o.key === 'euk' ? 11.5 : 8.5}" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.8"/>`,
               `<text x="${hubX.toFixed(1)}" y="167.8" text-anchor="middle" font-size="${o.key === 'euk' ? 6.4 : 7.5}" font-weight="700" font-family="var(--font-mono)" fill="var(--pol-lag)">${hubLbl}</text>`,
-              !isBasicRepl ? `<text x="${hubX.toFixed(1)}" y="183.5" text-anchor="middle" font-size="5.9" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${o.key === 'euk' ? 'Ctf4 (dinâmico)' : 'τ (acoplado)'}</text>` : '',
+              !isBasicRepl ? `<text x="${hubX.toFixed(1)}" y="183.5" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${o.key === 'euk' ? 'Ctf4 (dinâmico)' : 'τ (acoplado)'}</text>` : '',
               `</g>`
             );
           }
@@ -672,7 +672,7 @@ export function createReplicationSceneRenderer({
           `<path d="M ${lagAnchorX.toFixed(1)} 98 C ${(lagAnchorX - 16).toFixed(1)} 136, ${(hubX - 22).toFixed(1)} 150, ${hubX.toFixed(1)} 165 C ${(hubX + 18).toFixed(1)} 180, ${(leadSyncX - 18).toFixed(1)} 212, ${leadSyncX.toFixed(1)} 232" fill="none" stroke="var(--strand-lag)" stroke-width="2.0" stroke-dasharray="5 3"/>`,
           `<circle cx="${hubX.toFixed(1)}" cy="165" r="${o.key === 'euk' ? 11.5 : 8.5}" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.7"/>`,
           `<text x="${hubX.toFixed(1)}" y="167.8" text-anchor="middle" font-size="${o.key === 'euk' ? 6.4 : 7.5}" font-weight="700" font-family="var(--font-mono)" fill="var(--pol-lag)">${hubLbl}</text>`,
-          !isBasicRepl ? `<text x="${hubX.toFixed(1)}" y="183.5" text-anchor="middle" font-size="5.9" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${o.key === 'euk' ? 'Ctf4 (em espera)' : 'τ (em espera)'}</text>` : '',
+          !isBasicRepl ? `<text x="${hubX.toFixed(1)}" y="183.5" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${o.key === 'euk' ? 'Ctf4 (em espera)' : 'τ (em espera)'}</text>` : '',
           `</g>`
         );
       }
@@ -811,8 +811,8 @@ export function createReplicationSceneRenderer({
           enzFrontLayer.push(
             `<circle cx="${(forkX + 1).toFixed(1)}" cy="${yCdc.toFixed(1)}" r="5" fill="var(--enz-topo)" stroke="var(--surface)" stroke-width="1.3" opacity="${subOp.toFixed(2)}"/>`,
             `<circle cx="${(forkX + 1).toFixed(1)}" cy="${yGins.toFixed(1)}" r="5" fill="var(--enz-primase)" stroke="var(--surface)" stroke-width="1.3" opacity="${subOp.toFixed(2)}"/>`,
-            lblOp > 0.05 ? `<text x="${(forkX - 6).toFixed(1)}" y="${(yCdc + 2).toFixed(1)}" text-anchor="end" font-size="5.8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)" opacity="${lblOp.toFixed(2)}">Cdc45</text>` : '',
-            lblOp > 0.05 ? `<text x="${(forkX - 6).toFixed(1)}" y="${(yGins + 2).toFixed(1)}" text-anchor="end" font-size="5.8" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-primase)" opacity="${lblOp.toFixed(2)}">GINS</text>` : ''
+            lblOp > 0.05 ? `<text x="${(forkX - 6).toFixed(1)}" y="${(yCdc + 2).toFixed(1)}" text-anchor="end" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-topo)" opacity="${lblOp.toFixed(2)}">Cdc45</text>` : '',
+            lblOp > 0.05 ? `<text x="${(forkX - 6).toFixed(1)}" y="${(yGins + 2).toFixed(1)}" text-anchor="end" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--enz-primase)" opacity="${lblOp.toFixed(2)}">GINS</text>` : ''
           );
         }
       }
@@ -902,8 +902,8 @@ export function createReplicationSceneRenderer({
         enzFrontLayer.push(
           `<g opacity="${(0.88 * topoOp * entryT).toFixed(2)}" pointer-events="none">`,
           `<line x1="${(relX - 32).toFixed(1)}" y1="${yMid - 34}" x2="${(relX + 32).toFixed(1)}" y2="${yMid - 34}" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 3"/>`,
-          `<rect x="${(relX - 38).toFixed(1)}" y="${yMid - 54}" width="76" height="15" rx="7.5" fill="var(--surface)" stroke="var(--border)" stroke-width="0.9"/>`,
-          `<text x="${relX.toFixed(1)}" y="${yMid - 44.2}" text-anchor="middle" font-size="6.6" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">B-DNA relaxado</text>`,
+          `<rect x="${(relX - 43).toFixed(1)}" y="${yMid - 54}" width="86" height="15" rx="7.5" fill="var(--surface)" stroke="var(--border)" stroke-width="0.9"/>`,
+          `<text x="${relX.toFixed(1)}" y="${yMid - 44.0}" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">B-DNA relaxado</text>`,
           `</g>`
         );
       }

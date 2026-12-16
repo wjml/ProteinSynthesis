@@ -959,8 +959,8 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     svg.appendChild(gNucTx);
 
     // Card RT / TERT posicionado limpo no citoplasma inferior sem cavalgar a membrana nuclear
-    const gCellRev = makeHitCard('reverse', 346, 246, 74, 34, '↺ RT', 'var(--danger)');
-    gCellRev.appendChild(elSvg('text', { x: 383, y: 274, 'text-anchor': 'middle', 'font-size': 6.6, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'TERT/cDNA'));
+    const gCellRev = makeHitCard('reverse', 344, 246, 78, 34, '↺ RT', 'var(--danger)');
+    gCellRev.appendChild(elSvg('text', { x: 383, y: 274, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'TERT/cDNA'));
     svg.appendChild(gCellRev);
 
     // mRNA físico com Cap m⁷G cruzando o Poro Nuclear

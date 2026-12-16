@@ -211,7 +211,7 @@ export function renderOperonsSvg(host, { lac, trp, trpMode, genotype = 'wt', lac
     [0, 1, 2, 3, 4].forEach((ui) => {
       const ux = 562 + ui * 9.5;
       svg.appendChild(elSvg('circle', { cx: ux, cy: baseY - 7, r: 4.3, fill: 'var(--base-u)', stroke: 'var(--surface)', 'stroke-width': 0.9 }));
-      svg.appendChild(elSvg('text', { x: ux, y: baseY - 4.6, 'text-anchor': 'middle', 'font-size': 6.0, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-base-u)' }, 'U'));
+      svg.appendChild(elSvg('text', { x: ux, y: baseY - 4.2, 'text-anchor': 'middle', 'font-size': 7.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-base-u)' }, 'U'));
     });
     svg.appendChild(elSvg('text', { x: 533, y: boxY + 106, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, fill: 'var(--danger)' }, 'Terminador Rho-indep.'));
   }
@@ -689,13 +689,13 @@ export function renderVcfPileupSvg(host, v, caveat = '') {
         // Barra preta IGV de deleção com tamanho -N pb
         svg.appendChild(elSvg('line', { x1: locusX - 14, y1: y + 3.6, x2: locusX + 14, y2: y + 3.6, stroke: 'var(--fg)', 'stroke-width': 2.2 }));
         svg.appendChild(elSvg('rect', { x: locusX - 10, y: y - 0.5, width: 20, height: 8.2, rx: 2, fill: 'var(--fg)' }));
-        svg.appendChild(elSvg('text', { x: locusX, y: y + 6.0, 'text-anchor': 'middle', 'font-size': 6.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--surface)' }, `-${indelDiff}`));
+        svg.appendChild(elSvg('text', { x: locusX, y: y + 6.2, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--surface)' }, `-${indelDiff}`));
       } else if (isIns) {
         svg.appendChild(elSvg('rect', { x: locusX - 9, y: y - 0.5, width: 18, height: 8.2, rx: 2, fill: 'var(--base-u)' }));
-        svg.appendChild(elSvg('text', { x: locusX, y: y + 6.0, 'text-anchor': 'middle', 'font-size': 6.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-base-u)' }, `+${indelDiff}`));
+        svg.appendChild(elSvg('text', { x: locusX, y: y + 6.2, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-base-u)' }, `+${indelDiff}`));
       } else {
         svg.appendChild(elSvg('rect', { x: locusX - 6, y: y - 0.5, width: 12, height: 8.2, rx: 2, fill: 'var(--base-t)' }));
-        svg.appendChild(elSvg('text', { x: locusX, y: y + 6.0, 'text-anchor': 'middle', 'font-size': 6.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-base-t)' }, v.alt.slice(0, 2)));
+        svg.appendChild(elSvg('text', { x: locusX, y: y + 6.2, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-base-t)' }, v.alt.slice(0, 2)));
       }
     }
     svg.appendChild(elSvg('text', { x: 544, y: y + 6.2, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: isAlt ? 'var(--fg)' : 'var(--muted)' },
