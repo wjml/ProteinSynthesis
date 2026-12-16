@@ -85,7 +85,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     cpTotal: 0,
     renatureNote: '',
     lastStatusText: '',
-    allostericT: 0,
+    allostericT: 1,
     allostericRaf: 0,
     lastResidues: []
   };
@@ -106,6 +106,13 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     if (phValEl) phValEl.textContent = '7.4';
     if (dttToggle) dttToggle.checked = false;
     if (ureaToggle) ureaToggle.checked = false;
+  };
+
+  const stopAllosteric = () => {
+    if (st.allostericRaf) {
+      cancelAnimationFrame(st.allostericRaf);
+      st.allostericRaf = 0;
+    }
   };
 
   const stopThermal = () => {
@@ -381,7 +388,9 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   });
 
   hbaBtn?.addEventListener('click', () => {
+    stopAllosteric();
     st.forceHbS = false;
+    st.allostericT = 0;
     if (st.preset === 'workbench') st.preset = 'hemoglobin';
     if (presetSel) presetSel.value = st.preset;
     renderSvg();
@@ -390,7 +399,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     st.forceHbS = true;
     if (st.preset === 'workbench') st.preset = 'hemoglobin';
     if (presetSel) presetSel.value = st.preset;
-    renderSvg();
+    st.allostericT = 0;
+    animateAllostericRT();
   });
 
   cureHbsBtn?.addEventListener('click', () => {
@@ -426,14 +436,14 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
 
   // Mini-POE 4ª Ordem (Alosteria R→T na HbS com animação R→T ao responder)
   const animateAllostericRT = () => {
-    if (st.allostericRaf) cancelAnimationFrame(st.allostericRaf);
+    stopAllosteric();
     if (isReducedMotion()) {
       st.allostericT = 1;
       renderSvg();
       return;
     }
     const startT = performance.now();
-    const dur = 680;
+    const dur = 560;
     const stepRT = (now) => {
       const f = Math.min(1, (now - startT) / dur);
       st.allostericT = f * f * (3 - 2 * f);
@@ -441,6 +451,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       if (f < 1) st.allostericRaf = requestAnimationFrame(stepRT);
       else st.allostericRaf = 0;
     };
+    renderSvg();
     st.allostericRaf = requestAnimationFrame(stepRT);
   };
   hbsPoeCard?.addEventListener('click', (e) => {
@@ -459,6 +470,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         : '✗ Não: ligações peptídicas permanecem intactas. A hipóxia favorece o estado T (desoxi-HbS), expondo o bolso hidrofóbico na subunidade β vizinha!';
       hbsPoeFb.hidden = false;
     }
+    st.allostericT = 0;
     animateAllostericRT();
   });
 
@@ -543,15 +555,17 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   });
 
   bindTtsButton(ttsBtn, () => st.lastStatusText);
-  closeBtn?.addEventListener('click', () => { stopAnim(); stopThermal(); cancelAllTts(); dialog.close(); });
-  dialog.addEventListener('close', () => { stopAnim(); stopThermal(); cancelAllTts(); });
+  closeBtn?.addEventListener('click', () => { stopAnim(); stopThermal(); stopAllosteric(); cancelAllTts(); dialog.close(); });
+  dialog.addEventListener('close', () => { stopAnim(); stopThermal(); stopAllosteric(); cancelAllTts(); });
 
   return {
     openModal: (initialLevel = 1) => {
       stopAnim();
       stopThermal();
+      stopAllosteric();
       st.preset = 'workbench';
       st.forceHbS = false;
+      st.allostericT = 1;
       resetDenatState();
       if (presetSel) presetSel.value = 'workbench';
       st.progress = levelTargets[initialLevel] ?? 0;
@@ -579,6 +593,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     purgeStage: () => {
       stopAnim();
       stopThermal();
+      stopAllosteric();
       cancelAllTts();
       psRenderer.clear();
       dataMemo.invalidate();

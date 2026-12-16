@@ -740,9 +740,11 @@ export function createProteinStructureRenderer({
           }
           if (sickleOp > 0.04) {
             overlayParts.push(
-              `<g opacity="${sickleOp.toFixed(2)}">`,
-              `<path d="M 744 106 C 752 68, 794 64, 818 82 C 792 84, 770 96, 764 114 C 756 116, 746 113, 744 106 Z" fill="url(#ps3d-rbc-healthy)" stroke="var(--danger)" stroke-width="1.5"/>`,
-              `<line x1="758" y1="98" x2="798" y2="80" stroke="#ffffff" stroke-width="1.1" opacity="0.45"/>`,
+              `<g opacity="${sickleOp.toFixed(2)}" data-prot-sickle-rbc="1">`,
+              `<path d="M 744 108 C 742 74, 778 58, 818 76 C 794 74, 770 86, 766 112 C 760 118, 748 116, 744 108 Z" fill="url(#ps3d-rbc-healthy)" stroke="var(--danger)" stroke-width="1.6" stroke-linejoin="round"/>`,
+              `<path d="M 751 98 C 756 79, 778 70, 804 74" fill="none" stroke="var(--surface)" stroke-width="1.3" stroke-linecap="round" opacity="0.52"/>`,
+              `<line x1="752" y1="106" x2="796" y2="75" stroke="var(--on-danger)" stroke-width="1.05" stroke-dasharray="3 2" opacity="0.62"/>`,
+              `<line x1="757" y1="110" x2="804" y2="77" stroke="var(--on-danger)" stroke-width="0.95" stroke-dasharray="3 2" opacity="0.48"/>`,
               `</g>`
             );
           }

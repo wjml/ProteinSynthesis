@@ -13,7 +13,7 @@ test('Série 7E — SW v115, split modular advanced_genomics_renderers.js e CSS 
   const labsCss = fs.readFileSync(path.join(root, 'assets/style/beta/labs_research.css'), 'utf8');
   const evalCss = fs.readFileSync(path.join(root, 'assets/style/beta/eval_pedagogy.css'), 'utf8');
 
-  assert.match(sw, /protein-synthesis-beta-v116/);
+  assert.match(sw, /protein-synthesis-beta-v117/);
   assert.match(sw, /advanced_genomics_renderers\.js/);
   assert.ok(agStudio.split('\n').length < 600, 'advanced_genomics_studio.js deve ficar enxuto após split');
   assert.ok(agRend.split('\n').length < 1250, 'advanced_genomics_renderers.js deve ficar < 1250 linhas');
@@ -93,4 +93,7 @@ test('Polimento Estúdios (v116) — transporte inline, botões-ícone, fundos h
   assert.doesNotMatch(psRend, /<rect x="4" y="4" width="\$\{W - 8\}" height="\$\{H - 8\}" rx="12" fill="var\(--bg\)"/);
   assert.match(rbRend, /const lblX = pk\.id === 'siteP' \? \(pk\.x - 42\) : pk\.x;/);
   assert.match(rbRend, /<rect x="414" y="46"/);
+  const psSt = fs.readFileSync(path.join(root, 'assets/js/beta/protein_structure_studio.js'), 'utf8');
+  assert.match(psSt, /allostericT:\s*1/);
+  assert.match(psRend, /data-prot-sickle-rbc="1"/);
 });
