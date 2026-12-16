@@ -26,8 +26,8 @@ import { safeNumInput } from './research_engines.js';
 import { getPref } from './store.js';
 import { build3dDefs, emit3dCapsule, emit3dEnzymeBlob, emit3dSphere } from './svg_3d_defs.js';
 import { elSvg } from './core/svg_export.js';
+import { $ } from './core/dom_utils.js';
 
-const $ = (id) => document.getElementById(id);
 
 function makeStageSvg(viewBox, ariaLabel) {
   const svg = elSvg('svg', {

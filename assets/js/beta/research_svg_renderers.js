@@ -5,9 +5,9 @@
 
 import { computeGelMigration, inferCustomPedigreePatterns } from './research_engines.js';
 import { elSvg } from './core/svg_export.js';
+import { $ } from './core/dom_utils.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const $ = (id) => document.getElementById(id);
 
 export function renderQpcrStandardCurveSvg(host, stdData) {
   if (!host || !stdData?.points?.length) return;

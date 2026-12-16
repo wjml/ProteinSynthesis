@@ -32,8 +32,8 @@ import {
   renderChapterGlossary,
   createQuickCheckController
 } from './atlas_extras.js';
+import { $ } from './core/dom_utils.js';
 
-const $ = (id) => document.getElementById(id);
 
 const ATLAS_DISEASES = {
   sickle: {

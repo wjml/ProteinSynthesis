@@ -35,7 +35,6 @@ import { convertCodingToTemplate } from './bio.js';
 import { elSvg } from './core/svg_export.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const $ = (id) => document.getElementById(id);
 
 import {
   renderQpcrStandardCurveSvg,
@@ -47,6 +46,7 @@ import {
   renderBulmerSvg,
   initNsgcBuilder
 } from './research_svg_renderers.js';
+import { $ } from './core/dom_utils.js';
 
 export {
   renderAgaroseGelSvg,

@@ -23,8 +23,7 @@ import {
 import { exportSvgAsPng, serializeStandaloneSvg, downloadBlob, numInput, showBetaToast } from '../core/svg_export.js';
 import { bindAccessibleTablist } from '../a11y_tts.js';
 import { enforceUppercaseInput } from './molecular_controller.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from '../core/dom_utils.js';
 
 export function createBasicLabsController({
   state,

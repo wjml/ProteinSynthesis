@@ -7,8 +7,7 @@
 import { getPref, setPref } from '../store.js';
 import { hydrateIconEl } from '../icons.js';
 import { emitSettingsChanged } from '../settings_modal.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from './dom_utils.js';
 
 export const THEME_FAMILIES = {
   editorial: { name: 'BioAteliê', light: 'Claro (Marfim)', dark: 'Escuro (Grafite)', themeColor: { light: '#0f766e', dark: '#0d1117' } },

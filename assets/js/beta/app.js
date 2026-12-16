@@ -18,8 +18,8 @@ import { createRouter } from './core/router.js';
 import { initSearchPalette } from './core/search_palette.js';
 import { initGlossaryTooltips } from './core/glossary_tooltips.js';
 import { initMolecularWorkbench } from './workbench/molecular_controller.js';
+import { $ } from './core/dom_utils.js';
 
-const $ = (id) => document.getElementById(id);
 
 const runWithViewTransition = (fn) => {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');

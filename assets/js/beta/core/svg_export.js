@@ -4,8 +4,7 @@
  */
 
 import { hydrateIcons } from '../icons.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from './dom_utils.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export function elSvg(tag, attrs = {}, text = null) {

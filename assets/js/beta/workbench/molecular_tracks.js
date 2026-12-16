@@ -4,7 +4,7 @@
  * perfil de hidropatia Kyte-Doolittle SVG e classificação de mutações).
  */
 
-const $ = (id) => document.getElementById(id);
+import { $ } from '../core/dom_utils.js';
 
 export const NT_COL_W = 22;
 export const NT_BASE_GAP = 3;

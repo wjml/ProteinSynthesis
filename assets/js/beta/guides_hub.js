@@ -8,8 +8,8 @@
 
 import { APP_COMPLETE_GUIDE, MODULE_MINI_GUIDES, MODULE_MINI_GUIDES_MAP, TOUR_TRACK_CATALOG } from './guides_data.js';
 import { hydrateIcons } from './icons.js';
+import { $ } from './core/dom_utils.js';
 
-const $ = (id) => document.getElementById(id);
 
 function el(tag, cls = '', text = '') {
   const node = document.createElement(tag);

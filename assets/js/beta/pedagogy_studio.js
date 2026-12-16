@@ -27,9 +27,9 @@ import {
 
 import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
 import { exportSvgAsPng } from './core/svg_export.js';
+import { $ } from './core/dom_utils.js';
 export { bindTtsButton };
 
-const $ = (id) => document.getElementById(id);
 
 const AXIS_LABELS_PT = {
   molecular: 'Genética Molecular',

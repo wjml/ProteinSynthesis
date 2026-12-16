@@ -10,11 +10,9 @@ import {
   emit3dSphere
 } from './svg_3d_defs.js';
 import { createSvgScenePool } from './svg_scene_pool.js';
+import { smoothstep } from './core/dom_utils.js';
 
-export function smoothstep(e0, e1, x) {
-  const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
-  return t * t * (3 - 2 * t);
-}
+export { smoothstep };
 
 export function classColor(type = '') {
   if (type.includes('Apolar')) return 'var(--base-t)';

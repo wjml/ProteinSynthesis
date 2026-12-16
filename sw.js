@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v109';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v109';
+const CACHE_BETA = 'protein-synthesis-beta-v110';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v110';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -14,9 +14,12 @@ const BETA_CORE_ASSETS = [
   './assets/style/beta/workbench.css',
   './assets/style/beta/workbench_tracks.css',
   './assets/style/beta/dialogs.css',
+  './assets/style/beta/studios_core.css',
   './assets/style/beta/studios.css',
   './assets/style/beta/labs.css',
+  './assets/style/beta/labs_research.css',
   './assets/style/beta/atlas_eval.css',
+  './assets/style/beta/eval_pedagogy.css',
   './assets/style/beta/guides.css',
   './assets/style/beta/responsive.css',
   './assets/style/beta/utilities.css',
@@ -35,6 +38,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/ribosome_aa_meta.js',
   './assets/js/beta/atlas_extras.js',
   './assets/js/beta/settings_modal.js',
+  './assets/js/beta/core/dom_utils.js',
   './assets/js/beta/core/svg_export.js',
   './assets/js/beta/core/dom_shelf.js',
   './assets/js/beta/core/projector.js',

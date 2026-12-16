@@ -6,6 +6,8 @@
  * - Simulação de pareamento incorreto (mismatch) & metadados de popovers moleculares
  */
 
+import { smoothstep } from './core/dom_utils.js';
+
 export const COMP_DNA = { A: 'T', T: 'A', C: 'G', G: 'C' };
 
 export const BASE_COLORS = {
@@ -16,10 +18,7 @@ export const BASE_COLORS = {
   U: 'var(--base-u)'
 };
 
-export function smoothstep(e0, e1, x) {
-  const t = Math.max(0, Math.min(1, (x - e0) / Math.max(0.0001, e1 - e0)));
-  return t * t * (3 - 2 * t);
-}
+export { smoothstep };
 
 /**
  * Calcula limites exatos da máquina de estados da replicação para qualquer n e okLen.

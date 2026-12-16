@@ -8,6 +8,7 @@ import { getPref, setPref, listRecords, addRecord, loadMastery, saveMastery, loa
 import { hydrateIcons } from './icons.js';
 import { getTtsRate, setTtsRate } from './a11y_tts.js';
 import { THEME_FAMILIES } from './core/projector.js';
+import { $ } from './core/dom_utils.js';
 
 export const SETTINGS_DEFAULTS = {
   themeFamily: 'editorial',  // 'editorial' | 'dracula' | 'nordic' | 'luxe' | 'psychedelic' | 'oscillo'
@@ -202,8 +203,6 @@ export function initSettingsModal({
   let mounted = false;
   let clearConfirmArmed = false;
   let clearConfirmTimer = 0;
-
-  const $ = (id) => document.getElementById(id);
 
   const syncFormFromLiveState = () => {
     if (!mounted) return;

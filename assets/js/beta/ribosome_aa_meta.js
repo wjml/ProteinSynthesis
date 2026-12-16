@@ -4,13 +4,11 @@
  */
 
 import { renderAminoAcidSvg } from './aa_svg_structures.js';
+import { smoothstep } from './core/dom_utils.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-export const smoothstep = (e0, e1, x) => {
-  const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
-  return t * t * (3 - 2 * t);
-};
+export { smoothstep };
 
 export const AA_DETAILS = {
   ALA: { pka: '—', note: 'Cadeia lateral metil compacta; comum em α-hélices e núcleos hidrofóbicos.' },

@@ -6,8 +6,7 @@
 
 import { FALLBACK_DISEASES } from '../bio.js';
 import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META, ATLAS_GLOSSARY } from '../atlas_extras.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from './dom_utils.js';
 
 export function initSearchPalette({
   getDiseases,

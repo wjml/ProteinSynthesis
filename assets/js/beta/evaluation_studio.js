@@ -13,8 +13,8 @@ import { ATLAS_CHAPTER_META } from './atlas_extras.js';
 import { renderKaryotypePreviewPairs } from './visuals_labs.js';
 import { renderQrCodeSvg } from './qrcode_svg.js';
 import { hydrateIcons } from './icons.js';
+import { $ } from './core/dom_utils.js';
 
-const $ = (id) => document.getElementById(id);
 
 const CAT_LABELS = {
   enem: 'Estilo ENEM',

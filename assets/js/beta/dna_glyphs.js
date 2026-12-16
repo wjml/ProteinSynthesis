@@ -5,6 +5,8 @@
  * gramática visual homogênea do B-DNA 3D e das bases chave-fechadura.
  */
 
+import { smoothstep } from './core/dom_utils.js';
+
 export const GROOVE_OFFSET = 2.38; // ~136° (assimetria sulco maior / sulco menor do B-DNA real)
 
 export const BASE_COLORS = {
@@ -15,10 +17,7 @@ export const BASE_COLORS = {
   U: 'var(--base-u)'
 };
 
-export function smoothstep(e0, e1, x) {
-  const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
-  return t * t * (3 - 2 * t);
-}
+export { smoothstep };
 
 /**
  * Constrói o contorno complementar chave-fechadura ancorado diretamente

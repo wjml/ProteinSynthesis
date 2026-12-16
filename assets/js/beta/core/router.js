@@ -8,8 +8,7 @@ import { getPref, setPref } from '../store.js';
 import { cancelAllTts, bindAccessibleTablist } from '../a11y_tts.js';
 import { ATLAS_CHAPTER_META } from '../atlas_extras.js';
 import { shelveHost, unshelveHost } from './dom_shelf.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from './dom_utils.js';
 
 export const LAYER_GUIDES = {
   basic: 'Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',

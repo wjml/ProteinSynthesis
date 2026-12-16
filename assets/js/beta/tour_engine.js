@@ -10,8 +10,7 @@
 
 import { isReducedMotionPreferred } from './settings_modal.js';
 import { MODULE_MINI_GUIDES_MAP } from './guides_data.js';
-
-const $ = (id) => document.getElementById(id);
+import { $ } from './core/dom_utils.js';
 
 function wait(ms) {
   return new Promise((res) => setTimeout(res, ms));

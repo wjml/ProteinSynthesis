@@ -856,7 +856,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v109/);
+  assert.match(swSrc, /protein-synthesis-beta-v110/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1332,7 +1332,7 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(betaHtmlSrc, /data-layer-target="basic"[^>]*>Básico</);
   const wbCss = fs.readFileSync('assets/style/beta/workbench.css', 'utf8');
   assert.match(wbCss, /\.biochem-metrics \.metric-tile:last-child:nth-child\(odd\)/);
-  const labsCss = fs.readFileSync('assets/style/beta/labs.css', 'utf8');
+  const labsCss = fs.readFileSync('assets/style/beta/labs.css', 'utf8') + '\n' + fs.readFileSync('assets/style/beta/labs_research.css', 'utf8');
   assert.match(labsCss, /@container lab-stage/);
   assert.match(labsCss, /\.lab-split-grid/);
   // Onda 4 Beta 3.0 + Missões 2.0: Missões acionáveis, Radar SVG, Docente A4 CTA, Zoom Dogma, View Transitions e Projetor 2.0
@@ -1469,7 +1469,7 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   // Rodada 2 UI/UX: selects unificados, grid responsivo nos Split Labs e cabeçalhos padronizados
   assert.doesNotMatch(betaHtmlSrc, /id="dogma-speed"[^>]*class="beta-btn-mini"/);
   assert.doesNotMatch(betaHtmlSrc, /id="crispr-nuclease"[^>]*class="beta-btn-mini"/);
-  const labsCssR2 = fs.readFileSync('assets/style/beta/labs.css', 'utf8');
+  const labsCssR2 = fs.readFileSync('assets/style/beta/labs.css', 'utf8') + '\n' + fs.readFileSync('assets/style/beta/labs_research.css', 'utf8');
   assert.match(labsCssR2, /\.lab-controls-pane\s+\.popgen-controls[\s\S]*?grid-template-columns:/);
   assert.match(labsCssR2, /\.lab-panel\s+\.wb-section-head:has\(>\s*\.mendel-mode-tabs\)/);
   // Homogeneização dos 4 Estúdios: seletores dentro do studio-side-panel e cabeçalho fixo
@@ -1662,7 +1662,7 @@ test('Rodada 5: Modularização estrutural (< 1.250 linhas em todo assets/js/bet
   assert.ok(betaJsFiles.length >= 45, `Esperava >= 45 arquivos em assets/js/beta, encontrou ${betaJsFiles.length}`);
 
   const swSrc = fs.readFileSync('sw.js', 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v109/);
+  assert.match(swSrc, /protein-synthesis-beta-v110/);
 
   const offenders = [];
   const missingFromSw = [];
@@ -1773,4 +1773,55 @@ test('Rodada 6B: theme-color dinâmico, selo offline, drag-and-drop FASTA/VCF, r
   assert.match(readmeSrc, /OsciloLab/);
   assert.match(readmeSrc, /\/healthz/);
   assert.match(readmeSrc, /Curva Padrão/);
+});
+
+test('Rodada 6C: Todos os CSS modulares (exceto tokens.css) < 800 linhas, 100% no sw.js e zero duplicação de $/smoothstep', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { smoothstep } = await import('../../assets/js/beta/core/dom_utils.js');
+
+  assert.equal(smoothstep(0, 10, -2), 0);
+  assert.equal(smoothstep(0, 10, 5), 0.5);
+  assert.equal(smoothstep(0, 10, 15), 1);
+
+  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  const betaCss = fs.readFileSync('assets/style/beta.css', 'utf8');
+  const cssDir = 'assets/style/beta';
+  const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css'));
+  assert.ok(cssFiles.length >= 16, `Esperava >= 16 módulos CSS, encontrou ${cssFiles.length}`);
+
+  const longCss = [];
+  const missingSwCss = [];
+  const missingImportCss = [];
+  for (const f of cssFiles) {
+    const rel = `./assets/style/beta/${f}`;
+    const lines = fs.readFileSync(path.join(cssDir, f), 'utf8').split(/\r?\n/).length;
+    if (f !== 'tokens.css' && lines >= 800) longCss.push(`${f} (${lines}L)`);
+    if (!swSrc.includes(`'${rel}'`)) missingSwCss.push(rel);
+    if (!betaCss.includes(`/assets/style/beta/${f}`)) missingImportCss.push(f);
+  }
+  assert.deepEqual(longCss, [], `CSS acima de 800 linhas: ${longCss.join(', ')}`);
+  assert.deepEqual(missingSwCss, [], `CSS fora do sw.js: ${missingSwCss.join(', ')}`);
+  assert.deepEqual(missingImportCss, [], `CSS não importado em beta.css: ${missingImportCss.join(', ')}`);
+
+  // Zero duplicação de $() ou smoothstep() fora de core/dom_utils.js
+  const walkJs = (dir, out = []) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walkJs(full, out);
+      else if (e.name.endsWith('.js')) out.push(full);
+    }
+    return out;
+  };
+  const dupDollar = [];
+  const dupSmooth = [];
+  for (const full of walkJs('assets/js/beta')) {
+    const posix = full.replace(/\\/g, '/');
+    if (posix === 'assets/js/beta/core/dom_utils.js') continue;
+    const src = fs.readFileSync(full, 'utf8');
+    if (/const \$ = \(id\) => document\.getElementById\(id\)/.test(src)) dupDollar.push(posix);
+    if (/(?:export\s+)?(?:function|const)\s+smoothstep\s*[=(]/.test(src)) dupSmooth.push(posix);
+  }
+  assert.deepEqual(dupDollar, [], `Duplicação de $() encontrada em: ${dupDollar.join(', ')}`);
+  assert.deepEqual(dupSmooth, [], `Duplicação de smoothstep() encontrada em: ${dupSmooth.join(', ')}`);
 });
