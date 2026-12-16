@@ -1660,11 +1660,13 @@
                 </div>
                 <div class="wb-compare-group u-mb-8" id="nsgc-tool-bar" role="group" aria-label="Ferramenta de toque do heredograma NSGC">
                   <span class="muted-text u-fs-78">Modo de clique/toque:</span>
-                  <button type="button" class="beta-btn-mini active" data-nsgc-tool="status">Estado (●/⊙)</button>
-                  <button type="button" class="beta-btn-mini" data-nsgc-tool="sex">Sexo (□/○)</button>
-                  <button type="button" class="beta-btn-mini" data-nsgc-tool="deceased">Falecido (/)</button>
+                  <button type="button" class="beta-btn-mini active" data-nsgc-tool="status" aria-pressed="true">Estado (●/⊙)</button>
+                  <button type="button" class="beta-btn-mini" data-nsgc-tool="sex" aria-pressed="false">Sexo (□/○)</button>
+                  <button type="button" class="beta-btn-mini" data-nsgc-tool="deceased" aria-pressed="false">Falecido (/)</button>
+                  <button type="button" class="beta-btn-mini" data-nsgc-tool="proband" aria-pressed="false">Probando (↗P)</button>
                 </div>
                 <div id="nsgc-svg-host" class="pedigree-svg-host"></div>
+                <p class="muted-text mono u-fs-74 u-mt-4 u-mb-6">Legenda NSGC: □ Masculino · ○ Feminino · ■/● Afetado · ⊙ Portador · / Falecido · ↗P Probando · = Consanguinidade</p>
                 <div id="nsgc-infer-out" class="mendel-summary mono"></div>
               </div>
             </div>

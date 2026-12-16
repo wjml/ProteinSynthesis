@@ -459,7 +459,7 @@ export function computeQpcrDdct({
 /* ═══════════════════════════════════════════════════════════════
  * 8. INFERÊNCIA DE PADRÕES COMPATÍVEIS NO CONSTRUTOR NSGC
  * ═══════════════════════════════════════════════════════════════ */
-export function inferCustomPedigreePatterns(members = []) {
+export function inferCustomPedigreePatterns(members = [], { consang = false } = {}) {
   // members: [{ id, gen, sex: 'M'|'F', status: 'normal'|'affected'|'carrier', parents: [p1Id, p2Id] }]
   const byId = new Map(members.map(m => [m.id, m]));
   const affected = members.filter(m => m.status === 'affected');
@@ -475,6 +475,7 @@ export function inferCustomPedigreePatterns(members = []) {
   let hasMotherAffectedWithUnaffectedSon = false;
   let hasAffectedDaughterWithUnaffectedFather = false;
   let hasFatherOnlyAffectedKid = false;
+  let hasSameSexParents = false;
   const hasMaleCarrier = members.some(m => m.sex === 'M' && m.status === 'carrier');
   const hasAnyCarrier = members.some(m => m.status === 'carrier');
 
@@ -484,16 +485,21 @@ export function inferCustomPedigreePatterns(members = []) {
     const pB = byId.get(m.parents[1]);
     if (!pA || !pB) continue;
 
-    // Resolve pai e mãe dinamicamente por sexo (mesmo que usuário tenha invertido os sexos na árvore!)
-    const dad = pA.sex === 'M' && pB.sex !== 'M' ? pA : (pB.sex === 'M' && pA.sex !== 'M' ? pB : pA);
-    const mom = dad === pA ? pB : pA;
-
-    if (m.status === 'affected' && dad.status !== 'affected' && mom.status !== 'affected') {
+    if (m.status === 'affected' && pA.status !== 'affected' && pB.status !== 'affected') {
       hasUnaffectedParentsOfAffected = true;
     }
-    if (dad.status === 'affected' && mom.status === 'affected' && m.status !== 'affected') {
+    if (pA.status === 'affected' && pB.status === 'affected' && m.status !== 'affected') {
       hasTwoAffectedParentsWithUnaffectedKid = true;
     }
+    if (pA.sex === pB.sex) {
+      hasSameSexParents = true;
+      continue;
+    }
+
+    // Resolve pai e mãe dinamicamente por sexo (mesmo que usuário tenha invertido os sexos na árvore!)
+    const dad = pA.sex === 'M' ? pA : pB;
+    const mom = dad === pA ? pB : pA;
+
     if (dad.status === 'affected') {
       hasFatherAffectedWithKids = true;
       if (m.status === 'affected' && mom.status !== 'affected') {
@@ -515,21 +521,29 @@ export function inferCustomPedigreePatterns(members = []) {
   if (!hasUnaffectedParentsOfAffected && !hasAnyCarrier) compat.push('Autossômica Dominante (AD)');
   // AR: excluída se dois pais afetados (aa × aa) tiverem filho não afetado
   if (!hasTwoAffectedParentsWithUnaffectedKid) {
-    compat.push(hasUnaffectedParentsOfAffected ? 'Autossômica Recessiva (AR · fortemente sugerida)' : 'Autossômica Recessiva (AR · possível c/ casamentos de portadores)');
+    if (consang) {
+      compat.push('Autossômica Recessiva (AR · fortemente favorecida por consanguinidade =)');
+    } else {
+      compat.push(hasUnaffectedParentsOfAffected ? 'Autossômica Recessiva (AR · fortemente sugerida)' : 'Autossômica Recessiva (AR · possível c/ casamentos de portadores)');
+    }
   }
-  // XR: exclui homem portador assintomático (hemizigoto), mãe XaXa com filho normal, filha afetada c/ pai normal, e pais XaY × XaXa c/ filho normal
-  if (!hasMaleCarrier && !hasMotherAffectedWithUnaffectedSon && !hasAffectedDaughterWithUnaffectedFather && !hasTwoAffectedParentsWithUnaffectedKid) {
-    compat.push(hasMaleToMale
-      ? 'Ligada ao X Recessiva (XR · possível apenas se mãe for portadora assintomática)'
-      : 'Ligada ao X Recessiva (XR)');
-  }
-  // XD: exclui qualquer portador assintomático, pai → filho homem (c/ mãe normal) e exige todas as filhas de pai afetado afetadas
-  if (!hasAnyCarrier && !hasMaleToMale && !hasUnaffectedParentsOfAffected && (!hasFatherAffectedWithKids || hasFatherAffectedToAllDaughters)) {
-    compat.push('Ligada ao X Dominante (XD)');
-  }
-  // MT: pai afetado (sem mãe afetada) nunca transmite; mãe afetada transmite para 100% da prole; sem portador mendeliano clássico
-  if (!hasAnyCarrier && !hasFatherOnlyAffectedKid && !hasMotherAffectedWithUnaffectedKid && !hasUnaffectedParentsOfAffected) {
-    compat.push('Mitocondrial (MT)');
+  if (!hasSameSexParents) {
+    // XR: exclui homem portador assintomático (hemizigoto), mãe XaXa com filho normal, filha afetada c/ pai normal, e pais XaY × XaXa c/ filho normal
+    if (!hasMaleCarrier && !hasMotherAffectedWithUnaffectedSon && !hasAffectedDaughterWithUnaffectedFather && !hasTwoAffectedParentsWithUnaffectedKid) {
+      compat.push(hasMaleToMale
+        ? 'Ligada ao X Recessiva (XR · possível apenas se mãe for portadora assintomática)'
+        : 'Ligada ao X Recessiva (XR)');
+    }
+    // XD: exclui qualquer portador assintomático, pai → filho homem (c/ mãe normal) e exige todas as filhas de pai afetado afetadas
+    if (!hasAnyCarrier && !hasMaleToMale && !hasUnaffectedParentsOfAffected && (!hasFatherAffectedWithKids || hasFatherAffectedToAllDaughters)) {
+      compat.push('Ligada ao X Dominante (XD)');
+    }
+    // MT: pai afetado (sem mãe afetada) nunca transmite; mãe afetada transmite para 100% da prole; sem portador mendeliano clássico
+    if (!hasAnyCarrier && !hasFatherOnlyAffectedKid && !hasMotherAffectedWithUnaffectedKid && !hasUnaffectedParentsOfAffected) {
+      compat.push('Mitocondrial (MT)');
+    }
+  } else {
+    compat.push('Aviso: par parental com mesmo sexo (ajuste Sexo □/○ para avaliar herança ligada ao X/MT)');
   }
   if (!compat.length) {
     return ['Padrão atípico (possível penetrância incompleta, mutação de novo, heterogeneidade ou fenocópia)'];

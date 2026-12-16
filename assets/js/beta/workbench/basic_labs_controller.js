@@ -618,7 +618,7 @@ export function createBasicLabsController({
           chroms.className = 'karyo-chroms';
           for (let i = 0; i < count; i++) {
             const isFusionChrom = isRobHost && i === 1;
-            const anomalous = count === 3 || (isDel && i === 1) || (isTransloc && !cond.robFusion && i === 1) || isFusionChrom || isRobDonor;
+            const anomalous = count === 3 || (isDel && i === 1) || (isTransloc && !cond.robFusion && i === 1) || isFusionChrom;
             const translocMode = (key === 'philadelphia' && i === 1) ? (pair === 9 ? 'longer' : (pair === 22 ? 'shorter' : '')) : '';
             chroms.appendChild(renderChromosomeSvg({
               h: grp.h,
@@ -631,6 +631,16 @@ export function createBasicLabsController({
               isAcrocentric: isAcro,
               isRobFusion: isFusionChrom
             }));
+          }
+          if (isRobDonor) {
+            const ghost = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            ghost.setAttribute('viewBox', '0 0 16 28');
+            ghost.setAttribute('width', '16');
+            ghost.setAttribute('height', '28');
+            ghost.setAttribute('class', 'chrom-ghost-svg');
+            ghost.setAttribute('aria-hidden', 'true');
+            ghost.innerHTML = '<rect x="3" y="4" width="10" height="20" rx="5" fill="none" stroke="var(--base-u)" stroke-width="1.3" stroke-dasharray="2.5 2"/>';
+            chroms.appendChild(ghost);
           }
           const lbl = document.createElement('span');
           lbl.className = 'mono';

@@ -693,51 +693,93 @@ export function initNsgcBuilder({ exportSvgAsPng, serializeStandaloneSvg, downlo
   let probandId = 'III-1';
   let activeTool = 'status';
   const toolBtns = document.querySelectorAll('#nsgc-tool-bar [data-nsgc-tool]');
+  const syncToolBtns = () => {
+    toolBtns.forEach((b) => {
+      const isAct = (b.dataset.nsgcTool || 'status') === activeTool;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-pressed', String(isAct));
+    });
+  };
   toolBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeTool = btn.dataset.nsgcTool || 'status';
-      toolBtns.forEach(b => b.classList.toggle('active', b === btn));
+      syncToolBtns();
     });
   });
-  const members = [
+
+  // Template imutável NSGC (ordem estrita esquerda → direita por geração)
+  const INITIAL_MEMBERS = [
     { id: 'I-1', gen: 1, x: 210, y: 42, sex: 'M', status: 'normal', deceased: false },
     { id: 'I-2', gen: 1, x: 370, y: 42, sex: 'F', status: 'carrier', deceased: false },
     { id: 'II-1', gen: 2, x: 130, y: 118, sex: 'M', status: 'normal', deceased: false, parents: ['I-1', 'I-2'] },
-    { id: 'II-4', gen: 2, x: 230, y: 118, sex: 'F', status: 'normal', deceased: false, parents: ['I-1', 'I-2'] },
-    { id: 'II-2', gen: 2, x: 330, y: 118, sex: 'F', status: 'carrier', deceased: false, parents: ['I-1', 'I-2'] },
-    { id: 'II-3', gen: 2, x: 450, y: 118, sex: 'M', status: 'normal', deceased: false },
-    { id: 'III-1', gen: 3, x: 310, y: 194, sex: 'M', status: 'affected', deceased: false, parents: ['II-3', 'II-2'] },
-    { id: 'III-2', gen: 3, x: 390, y: 194, sex: 'F', status: 'normal', deceased: false, parents: ['II-3', 'II-2'] },
-    { id: 'III-3', gen: 3, x: 470, y: 194, sex: 'M', status: 'normal', deceased: false, parents: ['II-3', 'II-2'] }
+    { id: 'II-2', gen: 2, x: 230, y: 118, sex: 'F', status: 'normal', deceased: false, parents: ['I-1', 'I-2'] },
+    { id: 'II-3', gen: 2, x: 330, y: 118, sex: 'F', status: 'carrier', deceased: false, parents: ['I-1', 'I-2'] },
+    { id: 'II-4', gen: 2, x: 450, y: 118, sex: 'M', status: 'normal', deceased: false },
+    { id: 'III-1', gen: 3, x: 310, y: 194, sex: 'M', status: 'affected', deceased: false, parents: ['II-3', 'II-4'] },
+    { id: 'III-2', gen: 3, x: 390, y: 194, sex: 'F', status: 'normal', deceased: false, parents: ['II-3', 'II-4'] },
+    { id: 'III-3', gen: 3, x: 470, y: 194, sex: 'M', status: 'normal', deceased: false, parents: ['II-3', 'II-4'] }
   ];
+  const cloneInitial = () => INITIAL_MEMBERS.map(m => ({ ...m, parents: m.parents ? [...m.parents] : undefined }));
+  let members = cloneInitial();
 
   const cycleStatus = { normal: 'affected', affected: 'carrier', carrier: 'normal' };
+  const statusPt = { normal: 'Normal', affected: 'Afetado', carrier: 'Portador' };
+  const toolHintPt = {
+    status: 'alternar estado (Normal/Afetado/Portador)',
+    sex: 'alternar sexo (□/○)',
+    deceased: 'marcar ou remover falecido (/)',
+    proband: 'definir como probando (↗P)'
+  };
 
-  const render = () => {
+  const render = (focusMemberId = null) => {
     host.textContent = '';
-    const svg = elSvg('svg', { viewBox: '0 0 580 238', role: 'group', 'aria-label': 'Construtor interativo de heredogramas padrão NSGC' });
+    const svg = elSvg('svg', { viewBox: '0 0 580 242', role: 'group', 'aria-label': 'Construtor interativo de heredogramas padrão NSGC' });
+    const byId = new Map(members.map(m => [m.id, m]));
+    const R = 15;
 
-    // Linhas genealógicas (I-1 × I-2 → II-1, II-2, II-4; II-2 × II-3 → III-1, III-2, III-3)
-    const ln = (x1, y1, x2, y2) => svg.appendChild(elSvg('line', { x1, y1, x2, y2, stroke: 'var(--muted)', 'stroke-width': 1.8 }));
-    ln(226, 42, 354, 42);
-    ln(290, 42, 290, 76);
-    ln(130, 76, 460, 76);
-    ln(130, 76, 130, 102);
-    ln(240, 76, 240, 102);
-    ln(460, 76, 460, 102);
+    const ln = (x1, y1, x2, y2, stroke = 'var(--muted)', sw = 1.8) => svg.appendChild(elSvg('line', {
+      x1, y1, x2, y2, stroke, 'stroke-width': sw, 'stroke-linecap': 'round'
+    }));
 
-    // Casamento II-2 × II-3 (linha dupla se consanguíneo)
-    if (consang) {
-      ln(256, 115, 334, 115);
-      ln(256, 121, 334, 121);
-    } else {
-      ln(256, 118, 334, 118);
+    // 1. Casamento Gen I (I-1 × I-2) → Irmandade Gen II (II-1, II-2, II-3 — nunca o cônjuge II-4!)
+    const i1 = byId.get('I-1');
+    const i2 = byId.get('I-2');
+    const gen2Kids = members.filter(m => m.parents && m.parents.includes('I-1'));
+    if (i1 && i2 && gen2Kids.length) {
+      const mid1 = (i1.x + i2.x) / 2;
+      const barY1 = 76;
+      ln(i1.x + R, i1.y, i2.x - R, i2.y);
+      ln(mid1, i1.y, mid1, barY1);
+      const minX = Math.min(...gen2Kids.map(k => k.x));
+      const maxX = Math.max(...gen2Kids.map(k => k.x));
+      ln(minX, barY1, maxX, barY1);
+      gen2Kids.forEach(k => ln(k.x, barY1, k.x, k.y - R));
     }
-    ln(295, 118, 295, 154);
-    ln(195, 154, 375, 154);
-    ln(195, 154, 195, 178);
-    ln(285, 154, 285, 178);
-    ln(375, 154, 375, 178);
+
+    // 2. Casamento Gen II (II-3 × II-4) → Irmandade Gen III (III-1, III-2, III-3)
+    const ii3 = byId.get('II-3');
+    const ii4 = byId.get('II-4');
+    const gen3Kids = members.filter(m => m.parents && m.parents.includes('II-3'));
+    if (ii3 && ii4 && gen3Kids.length) {
+      const mid2 = (ii3.x + ii4.x) / 2;
+      const barY2 = 154;
+      if (consang) {
+        ln(ii3.x + R, ii3.y - 3, ii4.x - R, ii4.y - 3, 'var(--danger)', 1.9);
+        ln(ii3.x + R, ii3.y + 3, ii4.x - R, ii4.y + 3, 'var(--danger)', 1.9);
+        svg.appendChild(elSvg('text', {
+          x: mid2, y: ii3.y - 9, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 800,
+          'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)'
+        }, 'Consang. (=)'));
+        ln(mid2, ii3.y + 3, mid2, barY2);
+      } else {
+        ln(ii3.x + R, ii3.y, ii4.x - R, ii4.y);
+        ln(mid2, ii3.y, mid2, barY2);
+      }
+      const minX = Math.min(...gen3Kids.map(k => k.x));
+      const maxX = Math.max(...gen3Kids.map(k => k.x));
+      ln(minX, barY2, maxX, barY2);
+      gen3Kids.forEach(k => ln(k.x, barY2, k.x, k.y - R));
+    }
 
     // Rótulos de geração I, II, III
     [['I', 46], ['II', 122], ['III', 198]].forEach(([lbl, y]) => {
@@ -745,64 +787,90 @@ export function initNsgcBuilder({ exportSvgAsPng, serializeStandaloneSvg, downlo
     });
 
     members.forEach((m) => {
+      const isProband = m.id === probandId;
+      const stateBits = [
+        m.sex === 'M' ? 'Masculino' : 'Feminino',
+        statusPt[m.status] || m.status,
+        m.deceased ? 'Falecido' : null,
+        isProband ? 'Probando' : null
+      ].filter(Boolean).join(', ');
       const g = elSvg('g', {
-        class: 'repl-svg-enz-hit',
+        class: 'repl-svg-enz-hit nsgc-node',
+        'data-member-id': m.id,
         tabindex: '0',
         role: 'button',
-        'aria-label': `Indivíduo ${m.id} (${m.sex === 'M' ? 'Masculino' : 'Feminino'}, ${m.status}). Clique para alternar estado ou Shift+Clique para alternar sexo.`
+        'aria-label': `Indivíduo ${m.id} (${stateBits}). Clique para ${toolHintPt[activeTool] || toolHintPt.status}.`
       });
+      // Alvo de toque/clique acessível >= 40×40
+      g.appendChild(elSvg('rect', { x: m.x - 20, y: m.y - 20, width: 40, height: 40, fill: 'transparent' }));
       const fill = m.status === 'affected' ? 'var(--accent)' : 'var(--surface)';
-      const stroke = m.status === 'affected' ? 'var(--accent)' : 'var(--fg)';
+      const stroke = 'var(--fg)';
       if (m.sex === 'M') {
-        g.appendChild(elSvg('rect', { x: m.x - 15, y: m.y - 15, width: 30, height: 30, rx: 3, fill, stroke, 'stroke-width': 2 }));
+        g.appendChild(elSvg('rect', { x: m.x - R, y: m.y - R, width: R * 2, height: R * 2, rx: 3, fill, stroke, 'stroke-width': 2 }));
       } else {
-        g.appendChild(elSvg('circle', { cx: m.x, cy: m.y, r: 15, fill, stroke, 'stroke-width': 2 }));
+        g.appendChild(elSvg('circle', { cx: m.x, cy: m.y, r: R, fill, stroke, 'stroke-width': 2 }));
       }
       if (m.status === 'carrier') {
-        g.appendChild(elSvg('circle', { cx: m.x, cy: m.y, r: 4.5, fill: 'var(--accent)' }));
+        g.appendChild(elSvg('circle', { cx: m.x, cy: m.y, r: 4.6, fill: 'var(--accent)' }));
       }
       if (m.deceased) {
-        g.appendChild(elSvg('line', { x1: m.x - 19, y1: m.y + 19, x2: m.x + 19, y2: m.y - 19, stroke: 'var(--danger)', 'stroke-width': 1.8 }));
+        g.appendChild(elSvg('line', { x1: m.x - 18, y1: m.y + 18, x2: m.x + 18, y2: m.y - 18, stroke: 'var(--surface)', 'stroke-width': 4.2, 'stroke-linecap': 'round' }));
+        g.appendChild(elSvg('line', { x1: m.x - 18, y1: m.y + 18, x2: m.x + 18, y2: m.y - 18, stroke: 'var(--fg)', 'stroke-width': 2.1, 'stroke-linecap': 'round' }));
       }
-      if (m.id === probandId) {
-        g.appendChild(elSvg('path', { d: `M ${m.x - 28} ${m.y + 24} L ${m.x - 17} ${m.y + 13}`, stroke: 'var(--danger)', 'stroke-width': 2 }));
-        g.appendChild(elSvg('polygon', { points: `${m.x - 15},${m.y + 11} ${m.x - 22},${m.y + 13} ${m.x - 17},${m.y + 18}`, fill: 'var(--danger)' }));
+      if (isProband) {
+        if (m.deceased) {
+          // Desloca para quadrante inferior direito para zero colisão com a diagonal de falecimento
+          g.appendChild(elSvg('path', { d: `M ${m.x + 30} ${m.y + 27} L ${m.x + 18} ${m.y + 16}`, stroke: 'var(--danger)', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+          g.appendChild(elSvg('polygon', { points: `${m.x + 16},${m.y + 14} ${m.x + 23},${m.y + 15} ${m.x + 18},${m.y + 21}`, fill: 'var(--danger)' }));
+          g.appendChild(elSvg('text', { x: m.x + 34, y: m.y + 31, 'font-size': 8.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'P'));
+        } else {
+          g.appendChild(elSvg('path', { d: `M ${m.x - 30} ${m.y + 27} L ${m.x - 18} ${m.y + 16}`, stroke: 'var(--danger)', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+          g.appendChild(elSvg('polygon', { points: `${m.x - 16},${m.y + 14} ${m.x - 23},${m.y + 15} ${m.x - 18},${m.y + 21}`, fill: 'var(--danger)' }));
+          g.appendChild(elSvg('text', { x: m.x - 36, y: m.y + 31, 'font-size': 8.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'P'));
+        }
       }
-      g.appendChild(elSvg('text', { x: m.x, y: m.y + 28, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, m.id));
+      g.appendChild(elSvg('text', { x: m.x, y: m.y + 29, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, m.id));
 
-      const toggle = (shiftKey = false, altKey = false) => {
+      const toggle = (shiftKey = false, altKey = false, viaKbd = false) => {
         const mode = shiftKey ? 'sex' : (altKey ? 'deceased' : activeTool);
         if (mode === 'sex') {
           m.sex = m.sex === 'M' ? 'F' : 'M';
         } else if (mode === 'deceased') {
           m.deceased = !m.deceased;
+        } else if (mode === 'proband') {
+          probandId = m.id;
         } else {
           m.status = cycleStatus[m.status] || 'normal';
         }
-        render();
+        render(viaKbd ? m.id : null);
       };
-      g.addEventListener('click', (e) => toggle(e.shiftKey, e.altKey));
+      g.addEventListener('click', (e) => toggle(e.shiftKey, e.altKey, false));
       g.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          toggle(e.shiftKey, e.altKey);
+          toggle(e.shiftKey, e.altKey, true);
         }
       });
       svg.appendChild(g);
     });
 
     host.appendChild(svg);
+    if (focusMemberId) {
+      svg.querySelector(`[data-member-id="${focusMemberId}"]`)?.focus();
+    }
     if (outEl) {
-      const pats = inferCustomPedigreePatterns(members);
+      const pats = inferCustomPedigreePatterns(members, { consang });
       outEl.textContent = `Padrões compatíveis (NSGC): ${pats.join(' · ')}`;
     }
   };
 
   $('nsgc-consang-toggle')?.addEventListener('change', (e) => { consang = Boolean(e.target.checked); render(); });
   $('nsgc-reset-btn')?.addEventListener('click', () => {
-    members.forEach((m) => { m.status = 'normal'; m.deceased = false; });
-    members[6].status = 'affected';
+    members = cloneInitial();
+    probandId = 'III-1';
     consang = false;
+    activeTool = 'status';
+    syncToolBtns();
     if ($('nsgc-consang-toggle')) $('nsgc-consang-toggle').checked = false;
     render();
   });
@@ -813,6 +881,7 @@ export function initNsgcBuilder({ exportSvgAsPng, serializeStandaloneSvg, downlo
     const { xml } = serializeStandaloneSvg(svg, { withBg: true });
     downloadBlob(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }), 'heredograma-nsgc-custom.svg');
   });
+  syncToolBtns();
   render();
 }
 

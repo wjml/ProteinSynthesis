@@ -39,6 +39,12 @@
   --success-soft: #f0fdf4;
   --warn: #9a5b00;
   --on-warn: #ffffff;
+  --karyo-auto: #0284c7;
+  --karyo-body-hi: #ffffff;
+  --karyo-body-mid: #f1f5f9;
+  --karyo-body-lo: #cbd5e1;
+  --karyo-band-dark: #0f172a;
+  --karyo-spec-op: 0.42;
   --supercoil: #9a3412;
   --supercoil-soft: rgba(154, 52, 18, 0.12);
   --tpl-top: #475569;
@@ -210,6 +216,12 @@ body.dark-theme {
   --success-soft: rgba(63, 185, 80, 0.14);
   --warn: #e6a82e;
   --on-warn: #0d1117;
+  --karyo-auto: #38bdf8;
+  --karyo-body-hi: #e2e8f0;
+  --karyo-body-mid: #94a3b8;
+  --karyo-body-lo: #334155;
+  --karyo-band-dark: #070b14;
+  --karyo-spec-op: 0.2;
   --supercoil: #fb923c;
   --supercoil-soft: rgba(251, 146, 60, 0.16);
   --tpl-top: #94a3b8;
@@ -1078,6 +1090,9 @@ body[data-theme-family].cb-safe {
   --base-c: #007a59;
   --base-g: #b84b00;
   --base-u: #9b3f74;
+  --karyo-auto: #0072b2;
+  --warn: #9a6300;
+  --on-warn: #ffffff;
   --danger: #b84b00;
   --success: #007a59;
   --strand-lead: #0072b2;
@@ -1119,6 +1134,9 @@ body.dark-theme[data-theme-family].cb-safe {
   --base-c: #009e73;
   --base-g: #d55e00;
   --base-u: #cc79a7;
+  --karyo-auto: #56b4e9;
+  --warn: #e69f00;
+  --on-warn: #0d1117;
   --danger: #ffa066;
   --danger-soft: rgba(240, 123, 63, 0.14);
   --success: #2dd4a4;

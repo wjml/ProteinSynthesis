@@ -324,8 +324,14 @@ export function emit3dChromatid(targetArr, {
   );
 
   // Braço curto p
+  const pBodyFill = isRobFusion
+    ? 'color-mix(in srgb, var(--base-u) 36%, var(--karyo-body-hi))'
+    : bodyFill;
+  const pBandFill = isRobFusion
+    ? 'color-mix(in srgb, var(--base-u) 48%, var(--karyo-band-dark))'
+    : bandFill;
   targetArr.push(
-    `<rect x="${x.toFixed(1)}" y="${pTop.toFixed(1)}" width="${width.toFixed(1)}" height="${pH.toFixed(1)}" rx="${rArm.toFixed(1)}" fill="${isRobFusion ? 'color-mix(in srgb, var(--base-u) 24%, var(--surface))' : bodyFill}" stroke="${isRobFusion ? 'var(--base-u)' : accent}" stroke-width="1.35"/>`
+    `<rect x="${x.toFixed(1)}" y="${pTop.toFixed(1)}" width="${width.toFixed(1)}" height="${pH.toFixed(1)}" rx="${rArm.toFixed(1)}" fill="${pBodyFill}" stroke="${isRobFusion ? 'var(--base-u)' : accent}" stroke-width="1.35"/>`
   );
   if (isDeletedP) {
     targetArr.push(
@@ -336,7 +342,7 @@ export function emit3dChromatid(targetArr, {
     targetArr.push(`<g clip-path="url(#${safeClip}-p)">`);
     bandsP.forEach(([frac, hFrac, op]) => {
       targetArr.push(
-        `<rect x="${x.toFixed(1)}" y="${(pTop + pH * frac).toFixed(1)}" width="${width.toFixed(1)}" height="${Math.max(1.8, pH * hFrac).toFixed(1)}" fill="${bandFill}" opacity="${op}"/>`
+        `<rect x="${x.toFixed(1)}" y="${(pTop + pH * frac).toFixed(1)}" width="${width.toFixed(1)}" height="${Math.max(1.8, pH * hFrac).toFixed(1)}" fill="${pBandFill}" opacity="${op}"/>`
       );
     });
     targetArr.push(`</g>`);
@@ -371,10 +377,10 @@ export function emit3dChromatid(targetArr, {
     targetArr.push(`</g>`);
   }
 
-  // Filete especular cilíndrico 3D (iluminação 32%)
+  // Filete especular cilíndrico 3D (iluminação 32%, atenuado no modo escuro)
   const specX = x + width * 0.28;
   if (pH >= 6) {
-    targetArr.push(`<line x1="${specX.toFixed(1)}" y1="${(pTop + 2).toFixed(1)}" x2="${specX.toFixed(1)}" y2="${(pTop + pH - 2).toFixed(1)}" stroke="#ffffff" stroke-width="1.2" opacity="0.42" stroke-linecap="round" pointer-events="none"/>`);
+    targetArr.push(`<line x1="${specX.toFixed(1)}" y1="${(pTop + 2).toFixed(1)}" x2="${specX.toFixed(1)}" y2="${(pTop + pH - 2).toFixed(1)}" stroke="var(--ink-on-dark)" stroke-width="1.15" opacity="var(--karyo-spec-op, 0.30)" stroke-linecap="round" pointer-events="none"/>`);
   }
-  targetArr.push(`<line x1="${specX.toFixed(1)}" y1="${(qTop + 2.5).toFixed(1)}" x2="${specX.toFixed(1)}" y2="${(qTop + qH - 2.5).toFixed(1)}" stroke="#ffffff" stroke-width="1.3" opacity="0.44" stroke-linecap="round" pointer-events="none"/>`);
+  targetArr.push(`<line x1="${specX.toFixed(1)}" y1="${(qTop + 2.5).toFixed(1)}" x2="${specX.toFixed(1)}" y2="${(qTop + qH - 2.5).toFixed(1)}" stroke="var(--ink-on-dark)" stroke-width="1.2" opacity="var(--karyo-spec-op, 0.30)" stroke-linecap="round" pointer-events="none"/>`);
 }

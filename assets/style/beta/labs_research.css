@@ -298,34 +298,34 @@ body[data-layer="basic"] .lab-more-list {
 }
 
 .karyo-swatch {
-  width: 11px;
-  height: 11px;
+  width: 13px;
+  height: 13px;
   border-radius: 3px;
   display: inline-block;
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--border);
 }
 
 .karyo-swatch.is-auto,
 .karyo-swatch.is-normal {
-  background: color-mix(in srgb, var(--accent) 26%, var(--surface));
-  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--karyo-auto) 44%, var(--surface));
+  border-color: var(--karyo-auto);
 }
 
 .karyo-swatch.is-anom,
 .karyo-swatch.is-trisomy {
-  background: color-mix(in srgb, var(--danger) 30%, var(--surface));
+  background-color: color-mix(in srgb, var(--danger) 44%, var(--surface));
   border-color: var(--danger);
 }
 
 .karyo-swatch.is-trans,
 .karyo-swatch.is-mono {
-  background-color: color-mix(in srgb, var(--danger) 34%, var(--surface));
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--danger) 34%, var(--surface)) 55%, color-mix(in srgb, var(--base-u) 38%, var(--surface)) 55%);
+  background-color: color-mix(in srgb, var(--danger) 44%, var(--surface));
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--danger) 56%, var(--surface)) 50%, color-mix(in srgb, var(--base-u) 56%, var(--surface)) 50%);
   border-color: var(--danger);
 }
 
 .karyo-swatch.is-sex {
-  background: color-mix(in srgb, var(--base-u) 30%, var(--surface));
+  background-color: color-mix(in srgb, var(--base-u) 44%, var(--surface));
   border-color: var(--base-u);
 }
 

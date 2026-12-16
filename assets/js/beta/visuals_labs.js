@@ -78,8 +78,8 @@ export function renderChromosomeSvg({
     'aria-hidden': 'true'
   });
 
-  const accent = isAnomaly ? 'var(--danger)' : (isSex ? 'var(--base-u)' : 'var(--accent)');
-  const bandFill = isAnomaly ? 'var(--danger)' : (isSex ? 'var(--base-u)' : 'var(--tpl-top)');
+  const accent = isAnomaly ? 'var(--danger)' : (isSex ? 'var(--base-u)' : 'var(--karyo-auto)');
+  const bandFill = `color-mix(in srgb, ${accent} 48%, var(--karyo-band-dark))`;
   const clipUid = `chr${++chromClipSeq}`;
   const gradUid = `kch3d-cyl-${clipUid}`;
 
@@ -92,9 +92,9 @@ export function renderChromosomeSvg({
 
   const parts = [
     `<defs><linearGradient id="${gradUid}" x1="0%" y1="0%" x2="100%" y2="0%">` +
-    `<stop offset="0%" stop-color="color-mix(in srgb, ${accent} 38%, var(--surface))"/>` +
-    `<stop offset="32%" stop-color="color-mix(in srgb, ${accent} 14%, var(--surface))"/>` +
-    `<stop offset="100%" stop-color="color-mix(in srgb, ${accent} 48%, var(--surface-alt))"/>` +
+    `<stop offset="0%" stop-color="color-mix(in srgb, ${accent} 44%, var(--karyo-body-mid))"/>` +
+    `<stop offset="32%" stop-color="color-mix(in srgb, ${accent} 24%, var(--karyo-body-hi))"/>` +
+    `<stop offset="100%" stop-color="color-mix(in srgb, ${accent} 58%, var(--karyo-body-lo))"/>` +
     `</linearGradient></defs>`
   ];
   if (isAcrocentric && !isRobFusion) {
@@ -120,9 +120,6 @@ export function renderChromosomeSvg({
     isTranslocated,
     translocMode
   });
-  if (isTranslocated && translocMode === 'shorter') {
-    parts.push(`<rect x="3.5" y="${totalH - 2.5}" width="9" height="4.2" rx="2" fill="var(--warn)" stroke="var(--danger)" stroke-width="0.7"/>`);
-  }
   svg.innerHTML = parts.join('');
   return svg;
 }
@@ -207,7 +204,7 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
   const originLabel = origin === 'paternal' ? 'Espermatogênese (XY)' : 'Ovogênese (XX)';
 
   svg.appendChild(elSvg('circle', { cx: 56, cy: 78, r: 30, fill: 'color-mix(in srgb, var(--accent) 10%, var(--surface))', stroke: 'var(--accent)', 'stroke-width': 2.2 }));
-  svg.appendChild(elSvg('path', { d: 'M 36 66 A 22 22 0 0 1 66 53', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.72 }));
+  svg.appendChild(elSvg('path', { d: 'M 36 66 A 22 22 0 0 1 66 53', fill: 'none', stroke: 'var(--ink-on-dark)', 'stroke-width': 2.0, 'stroke-linecap': 'round', opacity: 0.26 }));
   svg.appendChild(elSvg('line', { x1: 45, y1: 62, x2: 51, y2: 74, stroke: 'var(--accent)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
   svg.appendChild(elSvg('line', { x1: 51, y1: 62, x2: 45, y2: 74, stroke: 'var(--accent)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
   svg.appendChild(elSvg('line', { x1: 61, y1: isOogenesis ? 62 : 66, x2: 67, y2: 74, stroke: 'var(--base-t)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
