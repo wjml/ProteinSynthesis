@@ -114,15 +114,17 @@ export function createReplicationSceneRenderer({
         ? (startX - 12) + (forkFloat / 0.5) * 12
         : Math.min(xEnd, startX + boundary * pitch));
 
-    // Topoisomerase/Girase entra suavemente em 0->1, acompanha 6 bases à frente e dissolve antes da extremidade livre
+    // Topoisomerase/Girase entra suavemente em 0->1, acompanha 6 bases à frente e dissocia antes de a helicase alcançá-la
     const topoX = Math.min(xEnd - 12, startX + (forkFloat + 6.0) * pitch);
     const topoDropY = animP < 1 ? -34 * (1 - smoothstep(0.12, 0.90, animP)) : 0;
     let topoOp = 0;
-    if (animP > 0.04 && forkFloat < n - 1.1) {
+    if (animP > 0.04 && forkFloat < n - 3.2) {
       const enterOp = animP < 1 ? smoothstep(0.12, 0.88, animP) : 1;
-      const exitOp = forkFloat <= n - 5 ? 1 : (1 - smoothstep(n - 5, n - 1.1, forkFloat));
+      const exitOp = forkFloat <= n - 6.2 ? 1 : (1 - smoothstep(n - 6.2, n - 3.2, forkFloat));
       topoOp = enterOp * exitOp;
     }
+    const topoPhase = (animP * 0.65) % 1;
+    let topoStrandPos = null;
 
     const originLayer = [];
     const backLayer = [];
@@ -154,73 +156,53 @@ export function createReplicationSceneRenderer({
       );
       const pSamples = [];
       const wRelax = Math.PI / (4.4 * pitch);
-      // Superenrolamento positivo (+ΔLk) estritamente na dupla-hélice fechada entre forquilha e Topoisomerase
-      const wTight = Math.PI / (1.65 * pitch);
-      const stressStartX = animP <= 1 ? (startX + 0.85 * pitch) : (xJoinHelix - 0.15 * pitch);
-      const hasCoil = animP > 0.05 && topoOp > 0.04 && topoX > stressStartX + 18;
+      // Superenrolamento positivo (+ΔLk) contínuo e estável estritamente entre forquilha e Topoisomerase (zero chicote distal!)
+      const wTight = Math.PI / (2.35 * pitch);
+      const stressStartX = xJoinHelix - 0.15 * pitch;
+      const spanFade = smoothstep(18, 48, topoX - stressStartX);
+      const coilStrength = animP > 0.05 ? (topoOp * entryT * spanFade) : 0;
+      const hasCoil = coilStrength > 0.03;
 
-      // Sempre integra de trás para frente a partir de xEnd fixo -> zero deslocamento da hélice distal
+      // Integra de trás para frente a partir de xEnd fixo -> B-DNA distal (cx >= topoX) 100% relaxado e estacionário
       const xs = [];
       for (let x = duplexStartX; x < xEnd; x += step) xs.push(x);
       xs.push(xEnd);
       const phis = new Array(xs.length);
       const coils = new Array(xs.length);
-      const flats = new Array(xs.length);
-      const topoBusy = hasCoil && topoOp > 0.04;
-      const spinWave = topoBusy ? Math.sin(animP * Math.PI * 1.15) * 0.42 * Math.PI * topoOp * entryT : 0;
-      const reliefWave = topoBusy
-        ? Math.pow(0.5 - 0.5 * Math.cos(animP * Math.PI * 1.15), 1.0) * topoOp * entryT
-        : 0;
-      const gateZone = (cx) => {
-        if (!topoBusy || cx < stressStartX - 6 || cx > topoX + 2.1 * pitch) return 0;
-        return smoothstep(stressStartX - 6, topoX - 1.1 * pitch, cx) * (1 - smoothstep(topoX + 0.6 * pitch, topoX + 2.1 * pitch, cx));
-      };
       let phi = 0.35;
       const coilEnvAt = (cx) => {
         if (!hasCoil || cx <= stressStartX - 6 || cx >= topoX - 4) return 0;
-        const leftIn = smoothstep(stressStartX - 6, stressStartX + 8, cx);
+        const leftIn = smoothstep(stressStartX - 6, stressStartX + 10, cx);
         const rightOut = cx <= topoX - 18 ? 1 : (1 - smoothstep(topoX - 18, topoX - 4, cx));
         return leftIn * rightOut;
       };
       for (let k = xs.length - 1; k >= 0; k--) {
         const cx = xs[k];
         const coilBlend = coilEnvAt(cx);
-        const gateK = gateZone(cx);
-        phis[k] = phi + spinWave * gateK;
-        coils[k] = coilBlend * topoOp * entryT * (1 - 0.85 * reliefWave * gateK);
-        // Topoisomerase alivia o superenrolamento de volta ao passo normal B-DNA (wRelax), sem achatar em trilhos paralelos
-        flats[k] = 0;
+        phis[k] = phi;
+        coils[k] = coilBlend * coilStrength;
         if (k > 0) {
           const dx = xs[k] - xs[k - 1];
           const midX = 0.5 * (xs[k] + xs[k - 1]);
-          const midBlend = coilEnvAt(midX) * topoOp * entryT;
-          const gateMid = gateZone(midX);
-          const wStressed = wRelax + (wTight - wRelax) * midBlend;
-          const wLoc = Math.max(wRelax, wStressed - (wStressed - wRelax) * reliefWave * gateMid);
+          const midBlend = coilEnvAt(midX) * coilStrength;
+          const wLoc = wRelax + (wTight - wRelax) * midBlend;
           phi -= wLoc * dx;
         }
       }
-      // Referência única de paralelismo na janela catalítica da Topoisomerase para achatamento limpo (~88% linear)
-      let kTopo = xs.length - 1;
-      for (let k = 0; k < xs.length; k++) {
-        if (Math.abs(xs[k] - topoX) < Math.abs(xs[kTopo] - topoX)) kTopo = k;
-      }
-      const flatRefSign = Math.cos(phis[kTopo]) >= Math.cos(phis[kTopo] + GROOVE_OFFSET) ? 1 : -1;
 
       for (let k = 0; k < xs.length; k++) {
         const cx = xs[k];
         const c = coils[k];
-        const fl = flats[k];
-        const amp = (27 - 6.5 * c) * (1 - fl) + 27.5 * fl;
-        const writheY = (c > 0.02 ? 3.4 * c * Math.sin((cx - stressStartX) * 0.062 - animP * 1.8) : 0) * (1 - fl);
-        const cosA = Math.cos(phis[k]) * (1 - fl) + flatRefSign * fl;
-        const cosB = Math.cos(phis[k] + GROOVE_OFFSET) * (1 - fl) - flatRefSign * fl;
+        const amp = 27 - 3.5 * c;
+        const writheY = c > 0.02 ? 2.4 * c * Math.sin((cx - stressStartX) * 0.055 - animP * 1.3) : 0;
+        const cosA = Math.cos(phis[k]);
+        const cosB = Math.cos(phis[k] + GROOVE_OFFSET);
         const yHelA = yMid + writheY - amp * cosA;
         const yHelB = yMid + writheY - amp * cosB;
         let yA = yHelA;
         let yB = yHelB;
-        let dA = Math.sin(phis[k]) * (1 - fl);
-        let dB = Math.sin(phis[k] + GROOVE_OFFSET) * (1 - fl);
+        let dA = Math.sin(phis[k]);
+        let dB = Math.sin(phis[k] + GROOVE_OFFSET);
         let ampLoc = amp;
         let inClosedDuplex = true;
         if (animP <= 1) {
@@ -247,6 +229,7 @@ export function createReplicationSceneRenderer({
       }
 
       if (pSamples.length > 1) {
+        topoStrandPos = sampleRibbonAt(pSamples, topoX);
         const stressPts = pSamples.filter(s => s.coil);
         if (stressPts.length > 1) {
           const sx0 = stressPts[0].x;
@@ -254,22 +237,22 @@ export function createReplicationSceneRenderer({
           const spanS = sx1 - sx0;
           const dTop = `M ${stressPts.map(s => `${s.x.toFixed(1)} ${s.yA.toFixed(1)}`).join(' L ')}`;
           const dBot = `M ${stressPts.map(s => `${s.x.toFixed(1)} ${s.yB.toFixed(1)}`).join(' L ')}`;
-          const haloBaseOp = topoOp * entryT;
+          const haloBaseOp = coilStrength;
           haloLayer.push(
-            `<path data-focus="topo" d="${dTop}" fill="none" stroke="var(--supercoil)" stroke-width="10.5" stroke-linecap="round" opacity="${(0.16 * haloBaseOp).toFixed(2)}"/>`,
-            `<path data-focus="topo" d="${dBot}" fill="none" stroke="var(--supercoil)" stroke-width="10.5" stroke-linecap="round" opacity="${(0.16 * haloBaseOp).toFixed(2)}"/>`,
-            `<path data-focus="topo" d="${dTop}" fill="none" stroke="var(--supercoil)" stroke-width="6.5" stroke-linecap="round" opacity="${(0.22 * haloBaseOp).toFixed(2)}"/>`,
-            `<path data-focus="topo" d="${dBot}" fill="none" stroke="var(--supercoil)" stroke-width="6.5" stroke-linecap="round" opacity="${(0.22 * haloBaseOp).toFixed(2)}"/>`
+            `<path data-focus="coil" d="${dTop}" fill="none" stroke="var(--supercoil)" stroke-width="10.5" stroke-linecap="round" opacity="${(0.16 * haloBaseOp).toFixed(2)}"/>`,
+            `<path data-focus="coil" d="${dBot}" fill="none" stroke="var(--supercoil)" stroke-width="10.5" stroke-linecap="round" opacity="${(0.16 * haloBaseOp).toFixed(2)}"/>`,
+            `<path data-focus="coil" d="${dTop}" fill="none" stroke="var(--supercoil)" stroke-width="6.5" stroke-linecap="round" opacity="${(0.22 * haloBaseOp).toFixed(2)}"/>`,
+            `<path data-focus="coil" d="${dBot}" fill="none" stroke="var(--supercoil)" stroke-width="6.5" stroke-linecap="round" opacity="${(0.22 * haloBaseOp).toFixed(2)}"/>`
           );
 
-          // Setas torsionais horárias animadas indicando acúmulo de sobre-torção (+ΔLk) à frente da forquilha
+          // Setas torsionais horárias sincronizadas ao topoPhase indicando acúmulo de sobre-torção (+ΔLk)
           if (spanS >= 46) {
-            const dxWave = 3.2 * Math.sin(animP * 1.4);
+            const dxWave = 2.6 * Math.sin(topoPhase * Math.PI * 2);
             [0.34, 0.68].forEach((frac, idx) => {
               const ax = Math.max(sx0 + 14, Math.min(sx1 - 14, sx0 + spanS * frac + dxWave));
-              const pulse = (0.52 + 0.42 * (0.5 + 0.5 * Math.sin(animP * 2.6 - idx * 1.6))) * haloBaseOp;
+              const pulse = (0.54 + 0.38 * (0.5 + 0.5 * Math.sin(topoPhase * Math.PI * 2 - idx * 1.4))) * haloBaseOp;
               enzFrontLayer.push(
-                `<g data-focus="topo" opacity="${pulse.toFixed(2)}" pointer-events="none">`,
+                `<g data-focus="coil" opacity="${pulse.toFixed(2)}" pointer-events="none">`,
                 `<path d="M ${(ax - 6).toFixed(1)} ${yMid - 25} C ${(ax + 5).toFixed(1)} ${yMid - 18}, ${(ax + 7).toFixed(1)} ${yMid + 6}, ${(ax + 2).toFixed(1)} ${yMid + 21}" fill="none" stroke="var(--supercoil)" stroke-width="1.65" stroke-linecap="round"/>`,
                 `<polygon points="${(ax - 1.4).toFixed(1)},${yMid + 18.2} ${(ax + 5.2).toFixed(1)},${yMid + 19.6} ${(ax + 1.2).toFixed(1)},${yMid + 24.4}" fill="var(--supercoil)"/>`,
                 `</g>`
@@ -281,7 +264,7 @@ export function createReplicationSceneRenderer({
           const isBasicSvg = document.body?.getAttribute('data-layer') === 'basic';
           if (spanS >= 30 && scMidX <= topoX - 46 && !isBasicSvg) {
             enzFrontLayer.push(
-              `<g data-focus="topo" opacity="${haloBaseOp.toFixed(2)}" pointer-events="none">`,
+              `<g data-focus="coil" opacity="${haloBaseOp.toFixed(2)}" pointer-events="none">`,
               `<rect x="${(scMidX - 33).toFixed(1)}" y="${yMid - 54}" width="66" height="15" rx="7.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="0.9"/>`,
               `<text x="${scMidX.toFixed(1)}" y="${yMid - 44.2}" text-anchor="middle" font-size="6.9" font-weight="700" font-family="var(--font-mono)" fill="var(--supercoil)">Torção (+ΔLk)</text>`,
               `</g>`
@@ -861,34 +844,37 @@ export function createReplicationSceneRenderer({
           ? `<ellipse data-focus="topo" cx="${topoX.toFixed(1)}" cy="${ty.toFixed(1)}" rx="17" ry="44" fill="url(#repl-grad-topo)" stroke="var(--enz-topo)" stroke-width="2.8" opacity="${topoOp.toFixed(2)}"/>`
           : `<path data-focus="topo" d="M ${(topoX + 14).toFixed(1)} ${(ty + 22).toFixed(1)} C ${(topoX + 2).toFixed(1)} ${(ty + 46).toFixed(1)}, ${(topoX - 20).toFixed(1)} ${(ty + 42).toFixed(1)}, ${(topoX - 18).toFixed(1)} ${ty.toFixed(1)} C ${(topoX - 20).toFixed(1)} ${(ty - 42).toFixed(1)}, ${(topoX + 2).toFixed(1)} ${(ty - 46).toFixed(1)}, ${(topoX + 14).toFixed(1)} ${(ty - 22).toFixed(1)}" fill="url(#repl-grad-topo)" stroke="var(--enz-topo)" stroke-width="2.8" stroke-linecap="round" opacity="${topoOp.toFixed(2)}"/>`
       );
-      const gatePulse = (0.45 + 0.50 * (0.5 + 0.5 * Math.sin(animP * 2.2))).toFixed(2);
+      const reliefLabelPhase = 0.5 - 0.5 * Math.cos(topoPhase * Math.PI * 2);
+      const gatePulse = (0.48 + 0.50 * reliefLabelPhase).toFixed(2);
       const pillW = isProk ? 72 : 64;
       const isBasicTopo = document.body?.getAttribute('data-layer') === 'basic';
       const topLabel = isBasicTopo ? 'Destorce' : (isProk ? 'GIR (Topo II)' : 'TOPO I/II');
-      const reliefLabelPhase = 0.5 - 0.5 * Math.cos(animP * Math.PI * 1.15);
-      const isRelaxingNow = topoOp * entryT > 0.25 && reliefLabelPhase > 0.52;
+      const isRelaxingNow = topoOp * entryT > 0.25 && reliefLabelPhase > 0.48;
       const atpLabelTxt = isRelaxingNow ? 'ATP→ADP' : 'ATP';
       const atpW = isRelaxingNow ? 42 : 28;
-      const atpX = Math.min(totalW - atpW - 8, topoX + 39);
+      const atpFitsRight = topoX + pillW * 0.5 + 4 + atpW <= totalW - 8;
+      const atpX = atpFitsRight ? (topoX + pillW * 0.5 + 4) : Math.max(8, topoX - pillW * 0.5 - atpW - 4);
       const botLabel = isBasicTopo
         ? (isRelaxingNow ? 'Aliviando torção' : 'Protege dupla-hélice')
         : (isRelaxingNow
-          ? (isProk ? 'Destorcendo ↺ (ΔLk=−2)' : 'Relaxando ↺ (ΔLk=±1)')
-          : (isProk ? 'dsDNA · ΔLk = −2' : 'Topo I (±1) · IIα (±2)'));
+          ? (isProk ? 'Destorcendo ↺ (ΔLk=−2)' : 'Relaxando ↺ (ΔLk=−1)')
+          : (isProk ? 'dsDNA · ΔLk = −2' : 'Nick ssDNA · Topo I (sem ATP)'));
+      const yRealTop = topoStrandPos ? Math.min(topoStrandPos.yA, topoStrandPos.yB) : (ty - 14);
+      const yRealBot = topoStrandPos ? Math.max(topoStrandPos.yA, topoStrandPos.yB) : (ty + 14);
       const coreCue = isProk
         ? [
-            // Clivagem dupla transitória (G-segment) + passagem de segmento T
-            `<line x1="${(topoX - 3).toFixed(1)}" y1="${(ty - 14).toFixed(1)}" x2="${(topoX - 3).toFixed(1)}" y2="${(ty + 14).toFixed(1)}" stroke="var(--surface)" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>`,
-            `<line x1="${(topoX - 3).toFixed(1)}" y1="${(ty - 13).toFixed(1)}" x2="${(topoX - 3).toFixed(1)}" y2="${(ty + 13).toFixed(1)}" stroke="var(--enz-lig)" stroke-width="1.8" stroke-dasharray="2.5 2.5" opacity="${gatePulse}"/>`,
-            `<path d="M ${(topoX + 4).toFixed(1)} ${(ty - 12).toFixed(1)} C ${(topoX + 14).toFixed(1)} ${ty.toFixed(1)}, ${(topoX + 14).toFixed(1)} ${(ty + 4).toFixed(1)}, ${(topoX + 5).toFixed(1)} ${(ty + 14).toFixed(1)}" fill="none" stroke="var(--enz-lig)" stroke-width="1.6" stroke-linecap="round" opacity="${gatePulse}"/>`,
-            `<polygon points="${(topoX + 2.2).toFixed(1)},${(ty + 11.2).toFixed(1)} ${(topoX + 8.0).toFixed(1)},${(ty + 13.0).toFixed(1)} ${(topoX + 4.2).toFixed(1)},${(ty + 16.8).toFixed(1)}" fill="var(--enz-lig)" opacity="${gatePulse}"/>`
+            // Clivagem dupla transitória (G-segment) ancorada nas fitas reais yA/yB + passagem de segmento T
+            `<line x1="${(topoX - 3).toFixed(1)}" y1="${(yRealTop - 2).toFixed(1)}" x2="${(topoX - 3).toFixed(1)}" y2="${(yRealBot + 2).toFixed(1)}" stroke="var(--surface)" stroke-width="3.4" stroke-linecap="round" opacity="0.88"/>`,
+            `<line x1="${(topoX - 3).toFixed(1)}" y1="${(yRealTop - 1).toFixed(1)}" x2="${(topoX - 3).toFixed(1)}" y2="${(yRealBot + 1).toFixed(1)}" stroke="var(--enz-lig)" stroke-width="1.8" stroke-dasharray="2.5 2.5" opacity="${gatePulse}"/>`,
+            `<path d="M ${(topoX + 4).toFixed(1)} ${(yRealTop + 1).toFixed(1)} C ${(topoX + 15).toFixed(1)} ${ty.toFixed(1)}, ${(topoX + 15).toFixed(1)} ${(ty + 4).toFixed(1)}, ${(topoX + 5).toFixed(1)} ${(yRealBot - 1).toFixed(1)}" fill="none" stroke="var(--enz-lig)" stroke-width="1.7" stroke-linecap="round" opacity="${gatePulse}"/>`,
+            `<polygon points="${(topoX + 2.2).toFixed(1)},${(yRealBot - 3.8).toFixed(1)} ${(topoX + 8.0).toFixed(1)},${(yRealBot - 2.0).toFixed(1)} ${(topoX + 4.2).toFixed(1)},${(yRealBot + 1.8).toFixed(1)}" fill="var(--enz-lig)" opacity="${gatePulse}"/>`
           ].join('')
         : [
-            // Nick simples transitório APENAS na fita superior + anel swivel giratório ao redor da fita intacta
-            `<line x1="${(topoX - 2.5).toFixed(1)}" y1="${(ty - 16).toFixed(1)}" x2="${(topoX + 2.5).toFixed(1)}" y2="${(ty - 16).toFixed(1)}" stroke="var(--surface)" stroke-width="4.2" stroke-linecap="round" opacity="0.92"/>`,
-            `<circle cx="${topoX.toFixed(1)}" cy="${(ty - 16).toFixed(1)}" r="2.6" fill="var(--enz-topo)" stroke="var(--surface)" stroke-width="1" opacity="${gatePulse}"/>`,
-            `<path d="M ${(topoX - 8).toFixed(1)} ${(ty - 24).toFixed(1)} C ${(topoX + 6).toFixed(1)} ${(ty - 27).toFixed(1)}, ${(topoX + 12).toFixed(1)} ${(ty - 16).toFixed(1)}, ${(topoX + 4).toFixed(1)} ${(ty - 6).toFixed(1)}" fill="none" stroke="var(--enz-topo)" stroke-width="1.7" stroke-linecap="round" opacity="${gatePulse}"/>`,
-            `<polygon points="${(topoX + 1.5).toFixed(1)},${(ty - 8.5).toFixed(1)} ${(topoX + 7.2).toFixed(1)},${(ty - 6.8).toFixed(1)} ${(topoX + 3.4).toFixed(1)},${(ty - 3.2).toFixed(1)}" fill="var(--enz-topo)" opacity="${gatePulse}"/>`
+            // Nick simples transitório ancorado na fita superior real (yRealTop) + anel swivel ao redor da fita intacta
+            `<line x1="${(topoX - 3.0).toFixed(1)}" y1="${yRealTop.toFixed(1)}" x2="${(topoX + 3.0).toFixed(1)}" y2="${yRealTop.toFixed(1)}" stroke="var(--surface)" stroke-width="4.4" stroke-linecap="round" opacity="0.94"/>`,
+            `<circle cx="${topoX.toFixed(1)}" cy="${yRealTop.toFixed(1)}" r="2.7" fill="var(--enz-topo)" stroke="var(--surface)" stroke-width="1" opacity="${gatePulse}"/>`,
+            `<path d="M ${(topoX - 8).toFixed(1)} ${(yRealTop - 8).toFixed(1)} C ${(topoX + 6).toFixed(1)} ${(yRealTop - 11).toFixed(1)}, ${(topoX + 12).toFixed(1)} ${yRealTop.toFixed(1)}, ${(topoX + 4).toFixed(1)} ${(yRealTop + 10).toFixed(1)}" fill="none" stroke="var(--enz-topo)" stroke-width="1.7" stroke-linecap="round" opacity="${gatePulse}"/>`,
+            `<polygon points="${(topoX + 1.5).toFixed(1)},${(yRealTop + 7.5).toFixed(1)} ${(topoX + 7.2).toFixed(1)},${(yRealTop + 9.2).toFixed(1)} ${(topoX + 3.4).toFixed(1)},${(yRealTop + 12.8).toFixed(1)}" fill="var(--enz-topo)" opacity="${gatePulse}"/>`
           ].join('');
 
       enzFrontLayer.push(

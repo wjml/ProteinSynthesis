@@ -660,6 +660,7 @@
 
 .repl-scene-svg[data-focus-hover="hel"] [data-focus="hel"],
 .repl-scene-svg[data-focus-hover="topo"] [data-focus="topo"],
+.repl-scene-svg[data-focus-hover="coil"] [data-focus="coil"],
 .repl-scene-svg[data-focus-hover="ssb"] [data-focus="ssb"],
 .repl-scene-svg[data-focus-hover="lead"] [data-focus="lead"],
 .repl-scene-svg[data-focus-hover="lag"] [data-focus="lag"],

@@ -78,7 +78,11 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     const dnaX0 = 132;
     const dnaX1 = 846;
     const dnaMidY = 104;
-    const polX = 224 + elongFrac * 518;
+    const dnaLen = Math.max(1, m.templateDna.length);
+    const geneCols = Math.min(dnaLen, 40);
+    const basePitch = Math.max(17, Math.min(27, (dnaX1 - dnaX0 - 28) / Math.max(12, geneCols - 1)));
+    const geneEndX = dnaX0 + 14 + (geneCols - 1) * basePitch;
+    const polX = (dnaX0 + 52) + elongFrac * Math.max(120, geneEndX - dnaX0 - 104);
     const bubHalf = 96;
 
     const bgLayer = [];
@@ -112,7 +116,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       const dist = Math.abs(x - polX);
       const bubEnv = openT * (1 - smoothstep(bubHalf - 20, bubHalf + 18, dist));
       const phi = (x - dnaX0) * wHelix + 0.35;
-      const ampHel = 24;
+      const ampHel = 26;
       const yHelTop = dnaMidY - ampHel * Math.cos(phi);
       const yHelBot = dnaMidY - ampHel * Math.cos(phi + GROOVE_OFFSET);
       const yBubTop = dnaMidY - 40;
@@ -128,38 +132,48 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     emitHelixRibbon(pts, true, 'var(--tpl-top)', backLayer, haloLayer, frontLayer);
     emitHelixRibbon(pts, false, 'var(--tpl-bot)', backLayer, haloLayer, frontLayer);
 
+    // Interpolação linear sub-pixel (zero tremor ou descolamento de raiz nas rampas)
     const sampleAtX = (x) => {
-      const idx = Math.min(pts.length - 1, Math.max(0, Math.round((x - dnaX0) / stepPx)));
-      return pts[idx];
+      const f = Math.max(0, Math.min(pts.length - 1, (x - dnaX0) / stepPx));
+      const i0 = Math.floor(f);
+      const i1 = Math.min(pts.length - 1, i0 + 1);
+      const t = f - i0;
+      const a = pts[i0];
+      const b = pts[i1];
+      return {
+        x,
+        yTop: a.yTop + (b.yTop - a.yTop) * t,
+        yBot: a.yBot + (b.yBot - a.yBot) * t,
+        dTop: a.dTop + (b.dTop - a.dTop) * t,
+        dBot: a.dBot + (b.dBot - a.dBot) * t,
+        bubEnv: a.bubEnv + (b.bubEnv - a.bubEnv) * t
+      };
     };
 
-    // Nucleotídeos chave-fechadura reais + 1 conta fosfato limpa por nucleotídeo (~7–8 pb híbridos na bolha)
-    const dnaLen = Math.max(1, m.templateDna.length);
-    const basePitch = 18;
-    const totalCols = Math.floor((dnaX1 - dnaX0 - 14) / basePitch);
+    // Nucleotídeos chave-fechadura contínuos em fórmula única (zero salto em bubEnv=0.52 e zero bases fantasma!)
+    const totalCols = Math.min(geneCols - 1, Math.floor((dnaX1 - dnaX0 - 14) / basePitch));
     const hybridBases = [];
     const exitedRnaBases = [];
     let conduitSvg = '';
-    const activeFrontX = polX + 54;
+    const activeFrontX = Math.min(geneEndX + 2, polX + 54);
     const hybridLeftX = polX - 80;
 
     const txHw = 5.8;
     for (let c = 0; c <= totalCols; c++) {
       const bx = dnaX0 + 14 + c * basePitch;
+      if (bx > dnaX1 - 6 || c >= dnaLen) break;
       const spL = sampleAtX(bx - txHw);
       const sp = sampleAtX(bx);
       const spR = sampleAtX(bx + txHw);
       const pPos = sampleAtX(bx - basePitch * 0.5);
-      const isFlank = c >= dnaLen;
-      const seqIdx = isFlank ? (c % dnaLen) : c;
-      const botB = m.templateDna[seqIdx];
-      const topB = m.codingDna[seqIdx];
-      const rnaB = m.rawRna[seqIdx];
+      const botB = m.templateDna[c];
+      const topB = m.codingDna[c];
+      const rnaB = m.rawRna[c];
 
       // 1 fosfato limpo por ligação fosfodiéster (entre bases, profundidade correta!)
       if (c > 0) {
-        const topF = pPos.bubEnv > 0.45 || pPos.dTop >= 0;
-        const botF = pPos.bubEnv > 0.45 || pPos.dBot >= 0;
+        const topF = pPos.bubEnv > 0.42 || pPos.dTop >= 0;
+        const botF = pPos.bubEnv > 0.42 || pPos.dBot >= 0;
         (topF ? frontLayer : backLayer).push(`<circle cx="${(bx - basePitch * 0.5).toFixed(1)}" cy="${pPos.yTop.toFixed(1)}" r="2.5" fill="var(--surface)" stroke="var(--tpl-top)" stroke-width="1.4" opacity="${topF ? '1' : '0.68'}"/>`);
         (botF ? frontLayer : backLayer).push(`<circle cx="${(bx - basePitch * 0.5).toFixed(1)}" cy="${pPos.yBot.toFixed(1)}" r="2.5" fill="var(--surface)" stroke="var(--tpl-bot)" stroke-width="1.4" opacity="${botF ? '1' : '0.68'}"/>`);
       }
@@ -168,50 +182,42 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       const spanBot = [spL.yBot, sp.yBot, spR.yBot];
       const gapY = sp.yBot - sp.yTop;
       const absGap = Math.abs(gapY);
-      if (sp.bubEnv > 0.52) {
-        // Bolha aberta: bases estritamente verticais e ancoradas na curva [yL, yC, yR]
-        emitContouredBase(rungLayer, {
-          x: bx, span: spanTop, yTip: sp.yTop + 15.2, relief: 3.9, hw: txHw, sgn: 1,
-          base: topB, col: BASE_COLORS[topB], opacity: 0.94, fontSize: 6.4
-        });
-        emitContouredBase(rungLayer, {
-          x: bx, span: spanBot, yTip: sp.yBot - 15.2, relief: 3.9, hw: txHw, sgn: -1,
-          base: botB, col: BASE_COLORS[botB], opacity: 0.98, fontSize: 6.4
-        });
-        if (bx >= hybridLeftX && bx <= activeFrontX) {
-          hybridBases.push({ bx, yMolde: sp.yBot, rnaB, botB, c });
-        }
-      } else if (absGap >= 15.5) {
-        // B-DNA helicoidal 3D intacto (reaproveita gramática 3D da Replicação: rungs-back + fade suave)
-        const sgn = gapY >= 0 ? 1 : -1;
-        const crossVis = smoothstep(15.5, 22.5, absGap);
-        const hbHalf = Math.min(4.5, Math.max(2.5, absGap * 0.16));
-        const hArm = Math.min(15.2, Math.max(0, absGap * 0.5 - hbHalf));
-        const relief = Math.min(4.4, Math.max(1.2, hArm * 0.34));
+      const sgn = gapY >= 0 ? 1 : -1;
+      const splitT = smoothstep(46, 66, absGap);
+
+      if (absGap >= 11.5 || splitT > 0.15) {
+        const crossVis = splitT > 0.15 ? 1 : smoothstep(11.5, 18.0, absGap);
+        const hbHalf = Math.min(4.4, Math.max(2.4, absGap * 0.15));
+        const pairedArm = Math.min(15.2, Math.max(0, absGap * 0.5 - hbHalf));
+        const hArm = pairedArm * (1 - splitT) + 15.2 * splitT;
+        const relief = Math.min(3.9, Math.max(1.2, hArm * 0.32));
         const hb = (botB === 'A' || botB === 'T') ? 2 : 3;
-        const topIsBack = sp.bubEnv < 0.25 && sp.dTop < -0.15;
-        const botIsBack = sp.bubEnv < 0.25 && sp.dBot < -0.15;
-        if (!isFlank) {
-          emitContouredBase(topIsBack ? rungsBackLayer : rungLayer, {
-            x: bx, span: spanTop, yTip: sp.yTop + sgn * hArm, relief: Math.min(3.8, relief), hw: txHw, sgn,
-            base: topB, col: BASE_COLORS[topB], opacity: (topIsBack ? 0.76 : 0.94) * crossVis, fontSize: 6.2
-          });
-          emitContouredBase(botIsBack ? rungsBackLayer : rungLayer, {
-            x: bx, span: spanBot, yTip: sp.yBot - sgn * hArm, relief: Math.min(3.8, relief), hw: txHw, sgn: -sgn,
-            base: botB, col: BASE_COLORS[botB], opacity: (botIsBack ? 0.76 : 0.94) * crossVis, fontSize: 6.2
-          });
-        } else {
-          // DNA genômico flanqueador (além do gene ativo) sem repetir silenciosamente a sequência inicial
-          rungsBackLayer.push(`<line x1="${bx.toFixed(1)}" y1="${sp.yTop.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${sp.yBot.toFixed(1)}" stroke="var(--border)" stroke-width="1.6" stroke-dasharray="2 2" opacity="${(0.55 * crossVis).toFixed(2)}"/>`);
-        }
-        const hbFade = smoothstep(20, 28, absGap) * (1 - smoothstep(54, 72, absGap));
-        emitHBondDots(rungLayer, {
-          x: bx, yCenter: (sp.yTop + sp.yBot) * 0.5, hbCount: hb,
-          opacity: 0.78 * hbFade, radius: 1.18, spacing: 3.2
+        const bubFade = smoothstep(0.15, 0.42, sp.bubEnv);
+        const topIsBack = sp.bubEnv < 0.35 && sp.dTop < -0.15;
+        const botIsBack = sp.bubEnv < 0.35 && sp.dBot < -0.15;
+        const topOp = ((topIsBack ? 0.78 : 0.95) * (1 - bubFade) + 0.95 * bubFade) * crossVis;
+        const botOp = ((botIsBack ? 0.78 : 0.98) * (1 - bubFade) + 0.98 * bubFade) * crossVis;
+        emitContouredBase(topIsBack ? rungsBackLayer : rungLayer, {
+          x: bx, span: spanTop, yTip: sp.yTop + sgn * hArm, relief, hw: txHw, sgn,
+          base: topB, col: BASE_COLORS[topB], opacity: topOp, fontSize: 6.3
         });
+        emitContouredBase(botIsBack ? rungsBackLayer : rungLayer, {
+          x: bx, span: spanBot, yTip: sp.yBot - sgn * hArm, relief, hw: txHw, sgn: -sgn,
+          base: botB, col: BASE_COLORS[botB], opacity: botOp, fontSize: 6.3
+        });
+        const hbFade = smoothstep(18, 26, absGap) * (1 - smoothstep(50, 68, absGap));
+        if (hbFade > 0.04) {
+          emitHBondDots(rungLayer, {
+            x: bx, yCenter: (sp.yTop + sp.yBot) * 0.5, hbCount: hb,
+            opacity: 0.78 * hbFade, radius: 1.18, spacing: 3.2
+          });
+        }
+      }
+      if (sp.bubEnv > 0.30 && bx >= hybridLeftX && bx <= activeFrontX) {
+        hybridBases.push({ bx, yMolde: sp.yBot, rnaB, botB, c, bubEnv: sp.bubEnv });
       }
       // Registra bases já transcritas que saíram pelo canal de saída da RNA Pol (cauda 5' completa!)
-      if (openT > 0.1 && bx < hybridLeftX && bx >= dnaX0 + 12) {
+      if (openT > 0.12 && bx < hybridLeftX && bx >= dnaX0 + 12) {
         exitedRnaBases.push({ bx, rnaB, c });
       }
     }
@@ -271,18 +277,20 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     }
 
     // Fita de RNA NASCENTE COMPLETA: híbrido RNA:DNA na bolha + fita simples helicoidal 3D fluida emergente
-    if (hybridBases.length > 0 && openT > 0.1) {
+    const rnaOpenVis = smoothstep(0.22, 0.70, openT);
+    if (hybridBases.length > 0 && rnaOpenVis > 0.04) {
       const firstH = hybridBases[0];
       const lastH = hybridBases[hybridBases.length - 1];
       const yRna = dnaMidY - 2;
       const yExitBase = 171;
+      const exitAnchorX = Math.max(dnaX0 + 12, hybridLeftX + 6);
 
       const rnaPathPts = [];
       const tailStartX = exitedRnaBases.length ? Math.max(dnaX0 - 4, exitedRnaBases[0].bx - 12) : Math.max(dnaX0 - 4, firstH.bx - 36);
       const wRna = Math.PI / 52;
       const yRnaAt = (x) => {
-        if (x >= firstH.bx - 4) return yRna;
-        const tExit = smoothstep(firstH.bx - 72, firstH.bx - 4, x);
+        if (x >= exitAnchorX) return yRna;
+        const tExit = smoothstep(exitAnchorX - 68, exitAnchorX, x);
         const phase = (x - dnaX0) * wRna - elongFrac * 4.2;
         const wave = 6.5 * Math.sin(phase) * (1 - tExit);
         return (yExitBase + wave) * (1 - tExit) + yRna * tExit;
@@ -293,7 +301,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
         return Math.max(-38, Math.min(38, deg));
       };
       for (let x = tailStartX; x <= lastH.bx + 6; x += 3) {
-        const tExit = x >= firstH.bx - 4 ? 1 : smoothstep(firstH.bx - 72, firstH.bx - 4, x);
+        const tExit = x >= exitAnchorX ? 1 : smoothstep(exitAnchorX - 68, exitAnchorX, x);
         const depth = Math.cos((x - dnaX0) * wRna - elongFrac * 4.2) * (1 - tExit);
         rnaPathPts.push([x, yRnaAt(x), depth]);
       }
@@ -302,7 +310,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
 
       // Renderiza fita 3D modulada por profundidade + reflexo especular (mesma coesão visual do B-DNA)
       rnaLayer.push(
-        `<g class="dogma-svg-hit" data-tx-hit="bubble" tabindex="0" role="button" aria-label="Fita de RNA nascente 5'→3' e híbrido RNA:DNA" opacity="${openT.toFixed(2)}">`,
+        `<g class="dogma-svg-hit" data-tx-hit="bubble" tabindex="0" role="button" aria-label="Fita de RNA nascente 5'→3' e híbrido RNA:DNA" opacity="${rnaOpenVis.toFixed(2)}">`,
         `<path d="${rnaD}" fill="none" stroke="var(--surface)" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round"/>`,
         `<path d="${rnaD}" fill="none" stroke="var(--base-u)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`
       );
@@ -314,10 +322,11 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
         }
       }
 
-      // Nucleotídeos na cauda 5' emergente rotacionados perpendicularmente à onda do RNA (letras retas a 0°, raiz vBase=0)
+      // Nucleotídeos na cauda 5' emergente rotacionados suavemente conforme saem do híbrido
       exitedRnaBases.forEach(({ bx, rnaB }, idx) => {
         const ry = yRnaAt(bx);
-        const deg = slopeDegAt(bx);
+        const tEx = bx >= exitAnchorX ? 1 : smoothstep(exitAnchorX - 68, exitAnchorX, bx);
+        const deg = slopeDegAt(bx) * (1 - tEx);
         const py = yRnaAt(bx - basePitch * 0.5);
         if (idx > 0) {
           rnaLayer.push(`<circle cx="${(bx - basePitch * 0.5).toFixed(1)}" cy="${py.toFixed(1)}" r="2.4" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.4"/>`);
@@ -328,19 +337,22 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
         });
       });
 
-      // Nucleotídeos do híbrido RNA:DNA dentro da bolha com pontes de hidrogênio
-      hybridBases.forEach(({ bx, yMolde, rnaB, botB }, idx) => {
+      // Nucleotídeos do híbrido RNA:DNA dentro da bolha com fade progressivo (zero colisão 3-vias!)
+      hybridBases.forEach(({ bx, yMolde, rnaB, botB, bubEnv }, idx) => {
+        const rnaVis = smoothstep(0.30, 0.78, bubEnv);
+        if (rnaVis <= 0.04) return;
         const hb = (botB === 'A' || botB === 'T') ? 2 : 3;
         if (idx > 0 || exitedRnaBases.length > 0) {
           const px = bx - basePitch * 0.5;
-          rnaLayer.push(`<circle cx="${px.toFixed(1)}" cy="${yRnaAt(px).toFixed(1)}" r="2.4" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.4"/>`);
+          rnaLayer.push(`<circle cx="${px.toFixed(1)}" cy="${yRnaAt(px).toFixed(1)}" r="2.4" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.4" opacity="${rnaVis.toFixed(2)}"/>`);
         }
+        const availH = Math.max(6, Math.min(14.4, (yMolde - 17) - yRna));
         emitContouredBase(rnaLayer, {
-          x: bx, span: [yRna, yRna, yRna], yTip: yRna + 14.4, relief: 3.8, hw: txHw, sgn: 1,
-          base: rnaB, col: BASE_COLORS[rnaB], opacity: 0.98, fontSize: 6.2
+          x: bx, span: [yRna, yRna, yRna], yTip: yRna + availH * rnaVis, relief: Math.min(3.8, availH * 0.28), hw: txHw, sgn: 1,
+          base: rnaB, col: BASE_COLORS[rnaB], opacity: 0.98 * rnaVis, fontSize: 6.2
         });
-        const dotY = (yRna + 16.5 + (yMolde - 16.2)) * 0.5;
-        emitHBondDots(rnaLayer, { x: bx, yCenter: dotY, hbCount: hb, opacity: 0.85, radius: 1.2, spacing: 3.2 });
+        const dotY = (yRna + availH + 2 + (yMolde - 16.2)) * 0.5;
+        emitHBondDots(rnaLayer, { x: bx, yCenter: dotY, hbCount: hb, opacity: 0.85 * rnaVis, radius: 1.2, spacing: 3.2 });
       });
 
       // Ponta 5' da fita emergente + conduto físico contínuo conectando Faixa 1 → Faixa 2
