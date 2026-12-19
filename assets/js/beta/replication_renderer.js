@@ -800,7 +800,8 @@ export function createReplicationSceneRenderer({
       const showOldLblOp = o.key === 'euk' ? (1 - smoothstep(0.35, 0.85, animP)) : 0;
 
       // Subunidades ativadoras Cdc45 / GINS convergindo para transformar MCM em CMG em 0->1
-      if (o.key === 'euk' && animP <= 1.2) {
+      const isBasicLayerRepl = document.body?.getAttribute('data-layer') === 'basic';
+      if (o.key === 'euk' && animP <= 1.2 && !isBasicLayerRepl) {
         const dockT = smoothstep(0.10, 0.78, Math.min(1, animP));
         const subDist = 26 * (1 - dockT);
         const subOp = smoothstep(0.05, 0.35, animP) * (animP > 1 ? (1 - smoothstep(1.0, 1.2, animP)) : 1);
@@ -972,7 +973,12 @@ export function createReplicationSceneRenderer({
       else hudFragEl.textContent = `Okazaki #${fragNum}/${totalFrags}: ${o.ssb} protege ssDNA…`;
     }
     if (hudEnzEl) {
-      if (pos === 0) hudEnzEl.textContent = `${o.label}: ${o.initLabel} · ${o.initHel || o.hel} na origem (pré-abertura)`;
+      const isBasicHud = document.body?.getAttribute('data-layer') === 'basic';
+      if (isBasicHud) {
+        if (pos === 0) hudEnzEl.textContent = 'Enzimas: Helicase pronta para abrir o DNA';
+        else if (pos >= limits.maxPos) hudEnzEl.textContent = 'Enzimas: DNA Polimerase + DNA Ligase concluíram ✓';
+        else hudEnzEl.textContent = `Enzimas: Helicase · Primase · DNA Polimerase${anyLigase ? ' · DNA Ligase' : ''}`;
+      } else if (pos === 0) hudEnzEl.textContent = `${o.label}: ${o.initLabel} · ${o.initHel || o.hel} na origem (pré-abertura)`;
       else if (pos === 1) hudEnzEl.textContent = `Enzimas: ${o.hel} acoplada · ${o.topo} alivia torção+`;
       else if (pos >= limits.maxPos) hudEnzEl.textContent = `Enzimas: ${o.primerFix} + ${o.ligase} concluíram ✓`;
       else {

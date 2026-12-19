@@ -364,8 +364,22 @@ export function formatHgvsVariant(wild, cur) {
       ? `c.-1_1ins${insCod}`
       : `c.${startWt}_${startWt + 1}ins${insCod}`;
   } else {
-    const insCod = segB.length > 12 ? `(${segB.length}nt)` : segB.split('').map(toCodingBase).join('');
-    cNotation = startWt === endWt ? `c.${startWt}delins${insCod}` : `c.${startWt}_${endWt}delins${insCod}`;
+    let multiPoint = null;
+    if (wild.dna.length === cur.dna.length) {
+      const diffs = [];
+      for (let i = 0; i < wild.dna.length; i++) {
+        if (wild.dna[i] !== cur.dna[i]) diffs.push({ pos: i + 1, a: wild.dna[i], b: cur.dna[i] });
+      }
+      const hasIdenticalBetween = diffs.length >= 2 && diffs.length <= 4
+        && (diffs[diffs.length - 1].pos - diffs[0].pos + 1) > diffs.length;
+      if (hasIdenticalBetween) multiPoint = diffs;
+    }
+    if (multiPoint) {
+      cNotation = `c.[${multiPoint.map(d => `${d.pos}${toCodingBase(d.a)}>${toCodingBase(d.b)}`).join(';')}]`;
+    } else {
+      const insCod = segB.length > 12 ? `(${segB.length}nt)` : segB.split('').map(toCodingBase).join('');
+      cNotation = startWt === endWt ? `c.${startWt}delins${insCod}` : `c.${startWt}_${endWt}delins${insCod}`;
+    }
   }
 
   let pNotation = '';

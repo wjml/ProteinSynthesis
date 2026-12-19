@@ -360,7 +360,7 @@ async function refreshWorkbench() {
   const mut = classifyMutation(wild, cur);
   const hgvs = compareWt && wild ? formatHgvsVariant(wild, cur) : '';
   const badge = $('wb-mutation-badge');
-  badge.textContent = hgvs ? `${mut.label} · ${hgvs}` : mut.label;
+  badge.textContent = (!isBasicLayer && hgvs) ? `${mut.label} · ${hgvs}` : mut.label;
   badge.classList.toggle('is-mut', mut.isMut);
 
   // Verificação automática das Missões Práticas da Bancada
@@ -398,10 +398,11 @@ async function refreshWorkbench() {
   pGrid.style.flexDirection = 'row';
   const orderedProtein = (orfMeta && orfMeta.isReverse) ? [...visProtein].reverse() : visProtein;
 
+  const startLabel = geneticCode === 'mito_vert' ? 'AUG/AUA/AUU/AUC/GUG' : 'AUG';
   if (orfMeta && !orfMeta.hasOrf) {
     const msg = document.createElement('span');
     msg.className = 'empty-track-msg';
-    msg.textContent = `Nenhum códon de iniciação (AUG) encontrado no quadro ${orfMeta.frame}.`;
+    msg.textContent = `Nenhum códon de iniciação (${startLabel}) encontrado no quadro ${orfMeta.frame}.`;
     pGrid.appendChild(msg);
   } else {
     const aaClassCss = (t = '') => {
@@ -482,7 +483,8 @@ async function refreshWorkbench() {
       sType.className = 'aa-card-type mono';
       sType.textContent = stopCodon.codon || 'Término';
       stopCard.append(sAbbr, sName, sMeta, sType);
-      pGrid.appendChild(stopCard);
+      if (orfMeta?.isReverse) pGrid.prepend(stopCard);
+      else pGrid.appendChild(stopCard);
     }
 
     // Espaço reservado para trinca incompleta (1 ou 2 bases ao final sem STOP) mantendo scrollWidth idêntico
@@ -588,7 +590,7 @@ async function refreshWorkbench() {
         const ntCount = selectedOrfObj.fwdEnd - selectedOrfObj.fwdStart;
         orfPrev.textContent = `Quadro ${selectedOrfObj.frame} (${selectedOrfObj.isReverse ? 'Reverso ← 5\'→3\'' : 'Direto → 5\'→3\''}) · Início–Fim: nt ${selectedOrfObj.fwdStart + 1}–${selectedOrfObj.fwdEnd} · ${selectedOrfObj.lengthAa} aa (${ntCount} nt) · ${shiftNote} · Peptídeo: ${selectedOrfObj.preview}`;
       } else {
-        orfPrev.textContent = `Quadro ${selectedOrfObj.frame}: nenhum códon de iniciação (AUG) encontrado. ${shiftNote}`;
+        orfPrev.textContent = `Quadro ${selectedOrfObj.frame}: nenhum códon de iniciação (${startLabel}) encontrado. ${shiftNote}`;
       }
     } else {
       orfPrev.hidden = true;
@@ -608,8 +610,8 @@ async function refreshWorkbench() {
       right.textContent = `${orf.lengthAa} aa · ${ntCount} nt`;
       row.title = `Quadro ${orf.frame} (${orf.strand}) · nt ${orf.fwdStart + 1}–${orf.fwdEnd} · ${orf.lengthAa} aa / ${ntCount} nt`;
     } else {
-      right.textContent = 'Sem AUG';
-      row.title = `Quadro ${orf.frame} (${orf.strand}) · Sem códon de início (AUG)`;
+      right.textContent = geneticCode === 'mito_vert' ? 'Sem Início' : 'Sem AUG';
+      row.title = `Quadro ${orf.frame} (${orf.strand}) · Sem códon de início (${startLabel})`;
     }
     row.append(left, right);
     row.addEventListener('click', () => {
@@ -822,6 +824,9 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     params.set('mode', 'workbench');
     params.set('lab', $('view-workbench')?.dataset.activeLab || 'molecular');
     params.set('layer', document.body.getAttribute('data-layer') || 'intermediate');
+    const shareCode = $('wb-genetic-code')?.value || 'standard';
+    if (shareCode === 'mito_vert') params.set('code', 'mito_vert');
+    if ($('wb-coding-mode')?.checked) params.set('coding', '1');
     if (seq) params.set('seq', seq);
     const url = `${location.origin}${location.pathname}?${params.toString()}`;
     try { await navigator.clipboard?.writeText(url); } catch { /* fallback */ }
@@ -1066,7 +1071,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
       if (sickle) selectReferenceDisease(sickle);
       else document.querySelector('#wb-ref-list .ref-item[data-ref-id="sickle"]')?.click();
       setTimeout(() => highlightDuplexCol(20), 60);
-      showBetaToast('Base #20 destacada (T→A): clique para restaurar GLU (HbA)!', 'fa-magic');
+      showBetaToast('Base #20 destacada (A→T): clique para restaurar GLU (HbA)!', 'fa-magic');
     } else if (missionId === 'silent_mut') {
       switchLab?.('molecular');
       if (!state.currentAnalysis?.dna) await loadCodingDemo();
@@ -1075,8 +1080,8 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     } else if (missionId === 'nonsense_mut') {
       switchLab?.('molecular');
       if (!state.currentAnalysis?.dna) await loadCodingDemo();
-      setTimeout(() => highlightDuplexCol(7), 60);
-      showBetaToast('Altere uma base (ex.: pos. #7) para gerar um códon STOP prematuro (UAA/UAG/UGA)!', 'fa-magic');
+      setTimeout(() => highlightDuplexCol(19), 60);
+      showBetaToast('Altere a base #19 destacada (CTC→ATC gera UAG STOP em 1 clique)!', 'fa-magic');
     } else if (missionId === 'crispr_edit') {
       if (!state.currentAnalysis?.dna) await loadCodingDemo();
       switchLab?.('crispr');
@@ -1120,7 +1125,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
       showBetaToast('Insira uma sequência traduzível antes de copiar a proteína.', 'fa-info-circle');
       return;
     }
-    const seq1 = cur.protein.map(p => p.code || p.abbr).join('');
+    const seq1 = cur.protein.map(p => p.aa || p.abbr).join('');
     const seq3 = cur.protein.map(p => p.abbr).join('-');
     const mutTxt = $('wb-mutation-badge')?.textContent?.trim() || '';
     const out = `Proteína (${cur.protein.length} aa): ${seq1}\n3-letras: ${seq3}${mutTxt ? `\nStatus: ${mutTxt}` : ''}`;

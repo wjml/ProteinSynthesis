@@ -5,7 +5,7 @@
  */
 
 import { $ } from '../core/dom_utils.js';
-import { alignNeedlemanWunsch } from '../bio.js';
+import { alignNeedlemanWunsch, GENETIC_CODES } from '../bio.js';
 
 export const NT_COL_W = 22;
 export const NT_BASE_GAP = 3;
@@ -416,7 +416,8 @@ export function classifyMutation(wild, cur) {
   }
   const wStart = String(wild.mrna || '').slice(0, 3);
   const cStart = String(cur.mrna || '').slice(0, 3);
-  if (wStart === 'AUG' && cStart.length === 3 && cStart !== 'AUG') {
+  const activeStarts = GENETIC_CODES[cur.geneticCode || 'standard']?.starts || GENETIC_CODES.standard.starts;
+  if (wStart === 'AUG' && cStart.length === 3 && !activeStarts.has(cStart)) {
     return { label: 'Perda de Início (Start-loss · p.Met1?)', isMut: true };
   }
   const deltaNt = cur.dna.length - wild.dna.length;

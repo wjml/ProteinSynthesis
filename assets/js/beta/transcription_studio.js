@@ -282,12 +282,15 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     if (hasPolyA) addPill('is-polya', "+AAAAAAAAAA-3' (Poli-A)");
     if (hasTerm) addPill('is-term', "Grampo GC + UUUUU-3'");
 
+    const getActiveCode = () => (document.getElementById('wb-genetic-code')?.value === 'mito_vert' ? 'mito_vert' : 'standard');
+    const isBasicTx = document.body?.getAttribute('data-layer') === 'basic';
     if (isoformPreviewEl) {
-      if (isEuk && m.exons.length >= 2) {
+      if (isEuk && m.exons.length >= 2 && !isBasicTx) {
+        const activeCode = getActiveCode();
         const canonModel = tx.altSplice ? buildPreMrnaModel(getDna?.() || '', { org: 'euk', altSplice: false }) : m;
         const altModel = !tx.altSplice ? buildPreMrnaModel(getDna?.() || '', { org: 'euk', altSplice: true }) : m;
-        const canonProt = translateRna(canonModel.matureMrna).protein.map(p => p.aa).join('');
-        const altProt = translateRna(altModel.matureMrna).protein.map(p => p.aa).join('');
+        const canonProt = translateRna(canonModel.matureMrna, { geneticCode: activeCode }).protein.map(p => p.aa).join('');
+        const altProt = translateRna(altModel.matureMrna, { geneticCode: activeCode }).protein.map(p => p.aa).join('');
         const ex2 = canonModel.exons[1];
         const fsRisk = ex2 && (ex2.seq.length % 3 !== 0);
         const lostAa = Math.max(0, canonProt.length - altProt.length);
@@ -325,6 +328,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     }
     if (scrubberLabel) scrubberLabel.textContent = `Etapa ${step} / ${m.totalSteps}`;
     if (backBtn) backBtn.disabled = step <= 0;
+    if (step >= m.totalSteps && m.totalSteps > 0) notifyMissionDone('tx_splice');
     renderMatureStrip(step, m);
   };
 
@@ -485,28 +489,39 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       const ex1Len = Math.max(4, tx.model.segments?.find(s => s.kind === 'exon')?.seq?.length || 6);
       const cutAt = Math.min(matureBase.length - 1, ex1Len - 1);
       const shiftedRna = matureBase.slice(0, cutAt) + matureBase.slice(cutAt + 1);
-      const trRes = translateRna(shiftedRna);
+      const activeCode = document.getElementById('wb-genetic-code')?.value === 'mito_vert' ? 'mito_vert' : 'standard';
+      const isBasicTxCut = document.body?.getAttribute('data-layer') === 'basic';
+      const trRes = translateRna(shiftedRna, { geneticCode: activeCode });
+      const hasStop = (trRes?.codons || []).some(c => c.abbr === 'STOP');
       const fsProt = (trRes?.protein || []).slice(0, 6).map(a => a.abbr).join('–') || 'STOP';
+      const stopSuffix = hasStop ? '–STOP prematuro' : ' (quadro alterado)';
       if (surgeonFbEl) {
-        surgeonFbEl.textContent = `✗ Erro de corte (−1 nt · Frameshift ao vivo!): leitura deslocada → ${fsProt}–STOP prematuro (truncamento / NMD)!`;
+        surgeonFbEl.textContent = isBasicTxCut
+          ? `✗ Erro de corte (−1 nt · Deslocamento de leitura!): os blocos de 3 letras mudam → ${fsProt}${stopSuffix}!`
+          : `✗ Erro de corte (−1 nt · Frameshift ao vivo!): leitura deslocada → ${fsProt}${stopSuffix}${hasStop ? ' (truncamento / NMD)' : ''}!`;
         surgeonFbEl.hidden = false;
       }
       const stripEl = document.getElementById('tx-mature-strip');
       if (stripEl) {
-        stripEl.textContent = `⚠ FRAMESHIFT (−1 nt): 5'-${shiftedRna.slice(0, 18)}… → ${fsProt}–STOP prematuro!`;
+        stripEl.textContent = `⚠ FRAMESHIFT (−1 nt): 5'-${shiftedRna.slice(0, 18)}… → ${fsProt}${stopSuffix}!`;
       }
     } else {
+      const isBasicTxRet = document.body?.getAttribute('data-layer') === 'basic';
       if (targetBtn) {
         targetBtn.classList.add('is-wrong');
         targetBtn.disabled = true;
       }
       if (surgeonFbEl) {
-        surgeonFbEl.textContent = '✗ Retenção de íntron: insere sequência intrônica com códon de parada precoce e dispara degradação via NMD!';
+        surgeonFbEl.textContent = isBasicTxRet
+          ? '✗ Retenção de íntron: deixa um trecho não codificante no RNAm maduro e gera uma proteína defeituosa!'
+          : '✗ Retenção de íntron: insere sequência intrônica com códon de parada precoce e dispara degradação via NMD!';
         surgeonFbEl.hidden = false;
       }
       const stripEl = document.getElementById('tx-mature-strip');
       if (stripEl) {
-        stripEl.textContent = '⚠ RETENÇÃO DE ÍNTRON 1: sequência intrônica mantida → STOP prematuro >55 nt antes da EJC (alvo NMD)!';
+        stripEl.textContent = isBasicTxRet
+          ? '⚠ RETENÇÃO DE ÍNTRON 1: trecho intrônico mantido no RNAm maduro → leitura interrompida!'
+          : '⚠ RETENÇÃO DE ÍNTRON 1: sequência intrônica mantida → STOP prematuro >55 nt antes da EJC (alvo NMD)!';
       }
     }
   };
@@ -568,6 +583,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       animateToStep(tx.model.phases.spliceInit, false);
     }
     renderSurgeonBar();
+    if (!tx.surgeonMode && tx.model) renderMatureStrip(tx.step, tx.model);
   });
 
   const openTxCheckpoint = () => {
@@ -662,6 +678,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     setPlayUI(false);
     closePopover();
     animateToStep(0, true);
+    renderSurgeonBar();
   });
 
   const handleTxHit = (hit) => {
@@ -670,7 +687,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       setPlayUI(false);
       animateToStep(tx.model.phases.spliceLariat, false);
       if (statusEl) {
-        statusEl.textContent = 'Splicing acionado manualmente! Spliceossomo (U1·U2·U4/U5/6) catalisa transesterificação em GU·A·AG, libera Laço Lariat e liga os éxons!';
+        statusEl.textContent = 'Splicing acionado manualmente! Spliceossomo catalítico (U2/U6 · U5, após saída de U1/U4) catalisa transesterificação em GU·A·AG, libera Laço Lariat e liga os éxons!';
       }
       return;
     }

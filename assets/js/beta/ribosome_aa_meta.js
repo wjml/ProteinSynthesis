@@ -206,8 +206,8 @@ export function openAaDialog(aa, wildAa = null) {
     badgeEl.style.borderColor = classColorForType(aa.type);
     badgeEl.style.color = classColorForType(aa.type);
   }
-  if (codonEl) codonEl.textContent = `5'-${aa.codon}-3'`;
-  if (antiEl) antiEl.textContent = `3'-${anticodonFor(aa.codon)}-5'`;
+  if (codonEl) codonEl.textContent = aa.codon ? `5'-${aa.codon}-3'` : '— (preset)';
+  if (antiEl) antiEl.textContent = aa.codon ? `3'-${anticodonFor(aa.codon)}-5'` : '—';
   if (mwEl) mwEl.textContent = `${aa.mw} Da`;
   if (kdEl) kdEl.textContent = `${aa.kd > 0 ? '+' : ''}${aa.kd}`;
   if (pkaEl) pkaEl.textContent = details.pka === '—' ? 'Cadeia lateral (R): Não ionizável' : `Cadeia lateral (R): pKa ${details.pka}`;

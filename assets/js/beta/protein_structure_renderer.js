@@ -490,7 +490,7 @@ export function createProteinStructureRenderer({
         [isBasic ? 'Cadeia de aminoácidos (1ª)' : 'Ligações Peptídicas (1ª)', '100% INTACTAS', 'var(--accent)'],
         [isBasic ? 'Efeito Hidrofóbico (foge da água)' : 'Efeito Hidrofóbico', foldNative3 > 0.5 ? `Ativo (${forces.hydroCorePositions.length} apolares)` : 'Desorganizado', foldNative3 > 0.5 ? 'var(--base-t)' : 'var(--danger)'],
         [isBasic ? 'Travas de Enxofre (S–S)' : 'Pontes S–S (Cys–Cys)', ssText, forces.ssIntact ? 'var(--supercoil)' : 'var(--muted)'],
-        [isBasic ? 'Atrações Elétricas (+ ··· −)' : 'Pontes Salinas (− ··· +)', forces.saltBridges.length ? (forces.saltIntact ? `${forces.saltBridges.length} par(es) (pH ${st.pH.toFixed(1)})` : 'Rompidas por pH/Calor') : 'Sem par iônico', forces.saltIntact ? 'var(--base-a)' : 'var(--danger)'],
+        [isBasic ? 'Atrações Elétricas (+ ··· −)' : 'Pontes Salinas (− ··· +)', forces.saltBridges.length ? (forces.saltIntact ? `${forces.saltBridges.length} par(es) (pH ${st.pH.toFixed(1)})` : 'Rompidas por pH/Calor') : (forces.potentialSaltCount > 0 ? 'Rompidas por pH (ionização)' : 'Sem par iônico'), (forces.saltBridges.length && forces.saltIntact) ? 'var(--base-a)' : (forces.potentialSaltCount > 0 ? 'var(--danger)' : 'var(--muted)')],
         [isBasic ? 'Forma 3D Preservada' : 'Enovelamento Nativo', `${forces.foldedPct}%`, forces.foldedPct >= 65 ? 'var(--accent)' : 'var(--danger)']
       ];
       rows.forEach(([k, v, clr], rIdx) => {

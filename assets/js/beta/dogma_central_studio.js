@@ -307,9 +307,19 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const ctx = getContext?.() || {};
     const analysis = ctx.analysis || null;
     const wildDna = String(ctx.wildDna || '').toUpperCase();
-    const dna = (analysis?.dna || 'TACCACGTGGACTGAGGACTCCTC').slice(0, 24);
-    const mrna = (analysis?.mrna || dna.split('').map(b => DNA_TO_RNA[b] || 'A').join('')).slice(0, 24);
-    const modelKey = `${dna}|${wildDna}|${ctx.activeRef?.id || ''}|${ctx.title || ctx.customTitle || ''}`;
+    const fullDna = String(analysis?.dna || 'TACCACGTGGACTGAGGACTCCTC').toUpperCase();
+    const fullMrna = String(analysis?.mrna || fullDna.split('').map(b => DNA_TO_RNA[b] || 'A').join('')).toUpperCase();
+    let fullMutIdx = -1;
+    if (wildDna && wildDna.length === fullDna.length) {
+      for (let i = 0; i < fullDna.length; i++) {
+        if (wildDna[i] !== fullDna[i]) { fullMutIdx = i; break; }
+      }
+    }
+    const winStart = fullMutIdx >= 9 ? Math.max(0, Math.min(fullDna.length - 11, fullMutIdx - 5)) : 0;
+    const dna = fullDna.slice(winStart, winStart + 24);
+    const mrna = fullMrna.slice(winStart, winStart + 24);
+    const mutIdx = fullMutIdx >= 0 ? (fullMutIdx - winStart) : -1;
+    const modelKey = `${dna}|${wildDna}|${ctx.activeRef?.id || ''}|${ctx.title || ctx.customTitle || ''}|${analysis?.geneticCode || 'standard'}|${fullDna.length}`;
     const { model, ss } = modelMemo.get(modelKey, () => {
       const m = resolveStructureModel('workbench', analysis, {
         title: ctx.title || ctx.customTitle || '',
@@ -321,25 +331,20 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const wildProt = ctx.wildAnalysis?.protein?.filter(r => r && r.aa !== '*') || [];
     const residues = model.residues.slice(0, 10);
 
-    let mutIdx = -1;
-    if (wildDna && wildDna.length === (analysis?.dna || '').length) {
-      for (let i = 0; i < dna.length; i++) {
-        if (wildDna[i] !== dna[i]) { mutIdx = i; break; }
-      }
-    }
     let mutAaIdx = -1;
     if (wildProt.length && residues.length) {
       for (let i = 0; i < residues.length; i++) {
         if (wildProt[i]?.aa && wildProt[i].aa !== residues[i].aa) { mutAaIdx = i; break; }
       }
-    } else if (mutIdx >= 0) {
-      mutAaIdx = Math.floor(mutIdx / 3);
+    } else if (fullMutIdx >= 0) {
+      mutAaIdx = Math.floor(fullMutIdx / 3);
     }
 
     const isEuk = st.org === 'euk';
     const layer = document.body?.getAttribute('data-layer') || 'intermediate';
     const isBasic = layer === 'basic';
     const p = Math.max(0, Math.min(100, st.progress));
+    if (p >= 90) notifyMissionDone('dogma_flow');
     const sub = getSubStageInfo(p, isEuk, isBasic, ss);
     const phaseIdx = sub.phaseIdx;
 
@@ -365,11 +370,15 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       if (idx === 2) btn.textContent = isEuk ? '3. Poro Nuclear / Envio' : '3. Acoplamento 70S';
     });
 
-    const compByPhase = isEuk
-      ? ['Núcleo (Fase S)', 'Núcleo (Cromatina)', 'Poro Nuclear (NPC)', 'Citoplasma (Ribossomo 80S)', 'Citoplasma / RE (1ª–4ª)']
-      : ['Nucleoide (oriC · Fase θ)', 'Nucleoide / Citosol', 'Acoplamento Shine-Dalgarno', 'Polissomo 70S (50S+30S)', 'Citosol (Chaperoninas)'];
+    const compByPhase = isBasic
+      ? (isEuk
+        ? ['Núcleo (Duplicação)', 'Núcleo (Cópia em RNA)', 'Poro Nuclear', 'Citoplasma (Ribossomo)', 'Citoplasma (Forma 3D)']
+        : ['Célula Bacteriana (Duplicação)', 'Célula Bacteriana (RNA)', 'Encaixe no Ribossomo', 'Ribossomos em Fila', 'Forma 3D da Proteína'])
+      : (isEuk
+        ? ['Núcleo (Fase S)', 'Núcleo (Cromatina)', 'Poro Nuclear (NPC)', 'Citoplasma (Ribossomo 80S)', 'Citoplasma / RE (1ª–4ª)']
+        : ['Nucleoide (oriC · Fase θ)', 'Nucleoide / Citosol', 'Acoplamento Shine-Dalgarno', 'Polissomo 70S (50S+30S)', 'Citosol (Chaperoninas)']);
     if (geneBadgeEl) {
-      const mutSuffix = mutIdx >= 0 ? ` · ★ Mut nt ${mutIdx + 1}` : '';
+      const mutSuffix = fullMutIdx >= 0 ? ` · ★ Mut nt ${fullMutIdx + 1}` : '';
       geneBadgeEl.textContent = `${model.label}${mutSuffix}`;
     }
     if (compBadgeEl) compBadgeEl.textContent = `Compartimento: ${compByPhase[phaseIdx]}`;

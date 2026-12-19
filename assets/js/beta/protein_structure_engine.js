@@ -100,7 +100,7 @@ export function predictSecondaryStructure(input) {
   const counts = { alpha: 0, beta: 0, turn: 0, coil: 0 };
 
   for (let i = 0; i < n; i++) {
-    const start = Math.max(0, i - 1);
+    const start = Math.max(0, i - 2);
     const end = Math.min(n, i + 3);
     const slice = residues.slice(start, end);
     const len = slice.length || 1;
@@ -164,13 +164,13 @@ export function predictSecondaryStructure(input) {
 /**
  * Analisa forças estabilizadoras da 3ª ordem e o impacto de agentes desnaturantes (Princípio de Anfinsen).
  */
-export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = false, hasUrea = false, presetKey = '' } = {}) {
+export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = false, hasUrea = false, presetKey = '', irreversibleMisfold = false } = {}) {
   const residues = normalizeResidues(input);
   const n = residues.length;
   if (n === 0) {
     return {
       n: 0, tempC, pH, hasDtt, hasUrea,
-      disulfidePairs: [], interchainCysCount: 0, saltBridges: [],
+      disulfidePairs: [], interchainCysCount: 0, saltBridges: [], potentialSaltCount: 0,
       hydroCoreCount: 0, hBondCount: 0, ssIntact: false,
       secondaryIntactPct: 0, foldedPct: 0, statusLabel: 'Sem resíduos para dobrar'
     };
@@ -180,13 +180,21 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
   const cysPositions = [];
   const acidPositions = [];
   const basePositions = [];
+  const physAcidPositions = [];
+  const physBasePositions = [];
   const hydroCorePositions = [];
   const hBondPositions = [];
 
   residues.forEach((r, idx) => {
     if (r.aa === 'C') cysPositions.push(idx);
-    if ((r.aa === 'D' || r.aa === 'E') && pH >= 3.0) acidPositions.push(idx);
-    if ((r.aa === 'K' && pH <= 11.5) || r.aa === 'R' || (r.aa === 'H' && pH <= 6.5)) basePositions.push(idx);
+    if (r.aa === 'D' || r.aa === 'E') {
+      physAcidPositions.push(idx);
+      if (pH >= 3.8) acidPositions.push(idx);
+    }
+    if (r.aa === 'K' || r.aa === 'R' || r.aa === 'H') {
+      if (r.aa === 'K' || r.aa === 'R') physBasePositions.push(idx);
+      if ((r.aa === 'K' && pH <= 10.6) || r.aa === 'R' || (r.aa === 'H' && pH <= 6.5)) basePositions.push(idx);
+    }
     if (r.kd >= 1.5) hydroCorePositions.push(idx);
     if (r.aa === 'S' || r.aa === 'T' || r.aa === 'N' || r.aa === 'Q' || r.aa === 'Y' || r.aa === 'W') hBondPositions.push(idx);
   });
@@ -223,6 +231,15 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
       saltBridges.push([aIdx, bIdx]);
     }
   }
+  let potentialSaltCount = 0;
+  const usedPhysBase = new Set();
+  for (const aIdx of physAcidPositions) {
+    const bIdx = physBasePositions.find(b => !usedPhysBase.has(b) && Math.abs(aIdx - b) >= 2);
+    if (bIdx !== undefined) {
+      usedPhysBase.add(bIdx);
+      potentialSaltCount++;
+    }
+  }
 
   // Modulação física da estabilidade nativa sob Calor / pH / β-ME (DTT) / Ureia 8 M
   const tempStress = tempC <= 45 ? 0 : Math.min(1, (tempC - 45) / 42);
@@ -236,11 +253,13 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
   const nonCovStress = Math.min(1, Math.max(tempStress, phStress, ureaStress));
   const secondaryIntactPct = Math.max(0, Math.round((1 - Math.min(1, nonCovStress * 1.05)) * 100));
   const tertiaryRaw = Math.max(0, 1 - nonCovStress * (1 - covalentAnchor) - (hasDtt && disulfidePairs.length > 0 ? 0.12 : 0));
-  const foldedPct = Math.round(Math.max(0, Math.min(1, tertiaryRaw)) * 100);
+  let foldedPct = Math.round(Math.max(0, Math.min(1, tertiaryRaw)) * 100);
+  if (irreversibleMisfold) foldedPct = Math.min(foldedPct, 46);
   const chargeAtPh = computeNetCharge(residues, pH);
   const gravy = n ? Number((residues.reduce((s, r) => s + r.kd, 0) / n).toFixed(2)) : 0;
 
   const reasons = [];
+  if (irreversibleMisfold) reasons.push('Enovelamento incompleto pós-DTT (insulina madura sem peptídeo C forma pontes S–S incorretas)');
   if (tempC >= 60) reasons.push(`Calor (${tempC} °C) agita e rompe pontes H e núcleo hidrofóbico`);
   if (phStress > 0.15) reasons.push(`pH ${pH.toFixed(1)} altera ionização (carga ${chargeAtPh >= 0 ? '+' : ''}${chargeAtPh}) e rompe pontes salinas`);
   if (hasDtt) {
@@ -261,6 +280,7 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
     interchainCysCount,
     freeCysCount: Math.max(0, cysPositions.length - disulfidePairs.length * 2),
     saltBridges,
+    potentialSaltCount,
     saltIntact: phStress < 0.4 && tempStress < 0.7 && !hasUrea,
     ssIntact,
     secondaryIntactPct,

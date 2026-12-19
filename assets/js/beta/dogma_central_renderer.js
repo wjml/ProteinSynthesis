@@ -241,7 +241,7 @@ export function buildDogmaSceneLayers({
         base: topB, col: BASE_COLORS[topB], opacity: 0.92 * sp.openEnv, fontSize: 5.9
       });
       if (i % 4 !== 3) {
-        const isPrimer = i % 4 === 0;
+        const isPrimer = i % 4 === 2;
         const lagB = isPrimer && botB === 'T' ? 'U' : botB;
         emitContouredBase(rungsParts, {
           x: bx, span: [104, 104, 104], yTip: 94.5, relief: 2.5, hw: 5.3, sgn: -1,
@@ -281,7 +281,7 @@ export function buildDogmaSceneLayers({
     dnaFrontParts.push(
       `<g opacity="${oriOp}">`,
       `<rect x="58" y="142" width="68" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>`,
-      `<text x="92" y="153" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isEuk ? 'ori · ORC' : 'oriC · DnaA'}</text>`,
+      `<text x="92" y="153" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Início' : (isEuk ? 'ori · ORC' : 'oriC · DnaA')}</text>`,
       `</g>`
     );
   }
@@ -466,7 +466,7 @@ export function buildDogmaSceneLayers({
     for (let k = 1; k <= tailBaseCount; k++) {
       const u = k / (tailBaseCount + 0.6);
       const pt = evalQuad(tailP0, tailP1, tailP2, u);
-      const rb = mrna[k % mrna.length] || 'A';
+      const rb = mrna[(k - 1) % mrna.length] || 'A';
       emitLocalRotatedBase(rnaParts, {
         x: pt.x, yAttach: pt.y, angleDeg: pt.angleDeg + 180,
         hLen: 8.2, relief: 2.2, hw: 4.5, sgn: -1,
@@ -505,17 +505,17 @@ export function buildDogmaSceneLayers({
       `<text x="176" y="311" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${isBasic ? 'Recorte ✂' : 'Lariat (A) ✂'}</text>`,
       `</g>`
     );
-    if (spliceT < 0.72) {
+    if (spliceT < 0.72 && !isBasic) {
       const snOp = (1 - smoothstep(0.35, 0.72, spliceT));
       emit3dSphere(rnaParts, { cx: 147, cy: 333, r: 5.2, fill: 'url(#dg3d-bead-u)', label: 'U1', ink: 'var(--on-base-u)', fontSize: 5.5, opacity: snOp });
-      emit3dSphere(rnaParts, { cx: 196, cy: 333, r: 5.2, fill: 'url(#dg3d-bead-accent)', label: 'U2', ink: 'var(--on-accent)', fontSize: 5.5, opacity: snOp });
+      emit3dSphere(rnaParts, { cx: 174, cy: 318, r: 5.2, fill: 'url(#dg3d-bead-accent)', label: 'U2', ink: 'var(--on-accent)', fontSize: 5.5, opacity: snOp });
     }
     emit3dCapsule(rnaParts, {
       x: ex2X, y: 322, width: 74, height: 22, rx: 7,
       fill: 'url(#dg3d-cap-lead)', stroke: 'var(--strand-lead)', strokeWidth: 1.3,
       label: 'Éxon 2', ink: 'var(--on-strand-lead, #fff)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
     });
-    if (spliceT > 0.62) {
+    if (spliceT > 0.62 && !isBasic) {
       const ejcOp = smoothstep(0.62, 0.92, spliceT);
       emit3dSphere(rnaParts, { cx: 143, cy: 319, r: 5.0, fill: 'url(#dg3d-bead-accent)', label: 'E', ink: 'var(--on-accent)', fontSize: 5.8, opacity: ejcOp });
     }
@@ -577,10 +577,11 @@ export function buildDogmaSceneLayers({
     `<path d="${bridgeGuide}" fill="none" stroke="var(--base-u)" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.38"/>`,
     `<path d="${catmullRomPath(strandPts, 0.5)}" fill="none" stroke="var(--base-u)" stroke-width="3.6" stroke-linecap="round"/>`
   );
-  // Bases reais ao longo da fita física de mRNP em trânsito
+  // Bases reais ao longo da fita física de mRNP em trânsito (amostragem sequencial 0, 1, 2…)
+  let npcBaseSeq = 0;
   for (let bIdx = 2; bIdx < segSamples - 1; bIdx += 2) {
     const pt = strandPts[bIdx];
-    const rb = mrna[bIdx % mrna.length] || 'G';
+    const rb = mrna[npcBaseSeq++ % mrna.length] || 'G';
     emitLocalRotatedBase(npcParts, {
       x: pt.x, yAttach: pt.y, angleDeg: pt.angleDeg,
       hLen: 7.4, relief: 2.0, hw: 3.8, sgn: -1,
@@ -756,12 +757,13 @@ export function buildDogmaSceneLayers({
   foldParts.push(
     `<ellipse cx="${cxFold}" cy="${cyFold}" rx="${(58 - 7 * compact).toFixed(1)}" ry="40" fill="url(#dg3d-vol-globule)" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="${compact > 0.58 ? 'none' : '4 3'}" filter="url(#dg3d-shadow)"/>`
   );
-  // Núcleo hidrofóbico âmbar + ponte S–S dourada ao compactar
+  // Núcleo hidrofóbico âmbar + ponte S–S dourada ao compactar (apenas quando há ≥2 Cys)
+  const hasDisulfide = (residues || []).filter(r => r.aa === 'C').length >= 2;
   if (compact > 0.25) {
     const cOp = smoothstep(0.25, 0.75, compact).toFixed(2);
     foldParts.push(
       `<ellipse cx="${cxFold}" cy="${cyFold}" rx="22" ry="15" fill="url(#dg3d-vol-core)" opacity="${cOp}"/>`,
-      `<line x1="${cxFold - 14}" y1="${cyFold - 12}" x2="${cxFold + 14}" y2="${cyFold + 12}" stroke="url(#dg3d-bead-gold)" stroke-width="3.0" stroke-linecap="round" opacity="${cOp}"/>`
+      hasDisulfide ? `<line x1="${cxFold - 14}" y1="${cyFold - 12}" x2="${cxFold + 14}" y2="${cyFold + 12}" stroke="url(#dg3d-bead-gold)" stroke-width="3.0" stroke-linecap="round" opacity="${cOp}"/>` : ''
     );
   }
   foldParts.push(`<path d="${catmullRomPath(spiralPts, 0.55)}" fill="none" stroke="var(--accent)" stroke-width="3.4" stroke-linecap="round"/>`);
@@ -775,7 +777,7 @@ export function buildDogmaSceneLayers({
     });
   });
   foldParts.push(
-    `<text x="${cxFold}" y="376" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Dobra 3D Funcional' : `2ª/3ª: ${ss.pctAlpha}% α · ${ss.pctBeta}% β · S–S`}</text>`
+    `<text x="${cxFold}" y="376" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Dobra 3D Funcional' : `2ª/3ª: ${ss.pctAlpha}% α · ${ss.pctBeta}% β${hasDisulfide ? ' · S–S' : ''}`}</text>`
   );
 
   // 4ª Ordem fiel ao fenótipo (HbA com Heme Fe²⁺ / HbS polímero / CFTR / NMD)
@@ -785,8 +787,8 @@ export function buildDogmaSceneLayers({
   if (model.quaternaryKind === 'truncated') {
     foldParts.push(
       `<rect x="816" y="294" width="148" height="36" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.6" stroke-dasharray="4 3" filter="url(#dg3d-shadow)"/>`,
-      `<text x="${qx}" y="315" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">■ STOP · Degradação NMD</text>`,
-      `<text x="${qx}" y="376" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">4ª Truncada (Sem complexo)</text>`
+      `<text x="${qx}" y="315" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${isBasic ? '■ STOP · Proteína Incompleta' : '■ STOP · Degradação NMD'}</text>`,
+      `<text x="${qx}" y="376" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${isBasic ? 'Parada precoce (sem função)' : '4ª Truncada (Sem complexo)'}</text>`
     );
   } else if (model.quaternaryKind === 'cftr' || model.quaternaryKind === 'monomer' || !isEuk) {
     const isCftr = model.quaternaryKind === 'cftr';
@@ -798,7 +800,7 @@ export function buildDogmaSceneLayers({
       ink: 'var(--fg)', fontSize: 7.4, shadowFilter: 'url(#dg3d-shadow)'
     });
     foldParts.push(
-      `<text x="${qx}" y="376" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${isCftr ? 'var(--danger)' : 'var(--fg)'}">${isCftr ? 'Retenção RE / ERAD' : '4ª Domínio Funcional'}</text>`
+      `<text x="${qx}" y="376" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${isCftr ? 'var(--danger)' : 'var(--fg)'}">${isCftr ? (isBasic ? 'Retida na célula (defeito)' : 'Retenção RE / ERAD') : '4ª Domínio Funcional'}</text>`
     );
   } else {
     const qOp = 0.40 + 0.60 * quatDock;

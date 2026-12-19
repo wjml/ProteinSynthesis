@@ -37,8 +37,12 @@ export const RIBO_MODELS = {
   }
 };
 
-export function getReleaseFactorFor(codon = '', orgKey = 'euk') {
+export function getReleaseFactorFor(codon = '', orgKey = 'euk', geneticCode = 'standard') {
   const c = String(codon).toUpperCase();
+  if (geneticCode === 'mito_vert') {
+    if (c === 'AGA' || c === 'AGG') return 'mtRF1 + mtRF3·GTP';
+    return 'mtRF1a + mtRF3·GTP';
+  }
   if (orgKey === 'prok') {
     if (c === 'UAG') return 'RF1 + RF3·GTP';
     if (c === 'UGA') return 'RF2 + RF3·GTP';
@@ -58,7 +62,7 @@ export function analyzeWobblePair(codon = '', anticodon = '', geneticCode = 'sta
   const a = String(anticodon).toUpperCase();
   const isMito = geneticCode === 'mito_vert';
   if (c.length < 3 || a.length < 3) {
-    return { kind: 'none', badge: '—', note: 'Sem códon ativo.' };
+    return { kind: 'none', isWobble: false, badge: '—', note: 'Sem códon ativo.' };
   }
   const c3 = c[2];
   const a5 = a[2]; // Posição 5' do anticódon (base 34 do tRNA) pareia com a 3ª base (3') do códon
@@ -66,18 +70,20 @@ export function analyzeWobblePair(codon = '', anticodon = '', geneticCode = 'sta
     ? (c === 'UAA' || c === 'UAG' || c === 'AGA' || c === 'AGG')
     : (c === 'UAA' || c === 'UAG' || c === 'UGA');
   if (isStop) {
-    const rfLbl = isMito ? 'mtRF1a' : 'RF1/RF2/eRF1';
+    const rfLbl = isMito ? ((c === 'AGA' || c === 'AGG') ? 'mtRF1' : 'mtRF1a') : 'RF1/RF2/eRF1';
     return {
       kind: 'stop',
+      isWobble: false,
       badge: `STOP (${c} · ${rfLbl})`,
       note: isMito
-        ? `${c} é códon de terminação no Código Mitocondrial (#2), reconhecido por mtRF1a (sem tRNA).`
+        ? `${c} é códon de terminação no Código Mitocondrial (#2), reconhecido por ${rfLbl} (sem tRNA).`
         : `${c} é códon de terminação reconhecido por fatores de liberação proteicos (RF1/RF2 em procariotos; eRF1 em eucariotos), e não por anticódon de tRNA.`
     };
   }
   if (isMito && (c === 'UGA' || c === 'UGG')) {
     return {
       kind: 'wobble-2',
+      isWobble: true,
       badge: `Wobble 2× Trp mtDNA (${c3}↔5'${a5})`,
       note: `No Código Mitocondrial (#2), UGA e UGG codificam Triptofano (Trp) via oscilação U34·G3/A3.`
     };
@@ -85,6 +91,7 @@ export function analyzeWobblePair(codon = '', anticodon = '', geneticCode = 'sta
   if (isMito && (c === 'AUA' || c === 'AUG')) {
     return {
       kind: 'wobble-2',
+      isWobble: true,
       badge: `Wobble 2× Met mtDNA (${c3}↔5'${a5})`,
       note: `No Código Mitocondrial (#2), AUA e AUG codificam Metionina (Met) via tRNA-Met modificado (f⁵C34).`
     };
@@ -92,6 +99,7 @@ export function analyzeWobblePair(codon = '', anticodon = '', geneticCode = 'sta
   if (c === 'AUG' || c === 'UGG') {
     return {
       kind: 'strict',
+      isWobble: false,
       badge: `Estrito (${c3}≡5'${a5})`,
       note: `${c} é códon único (não degenerado): exige pareamento Watson-Crick rigoroso nas 3 posições.`
     };
@@ -99,6 +107,7 @@ export function analyzeWobblePair(codon = '', anticodon = '', geneticCode = 'sta
   if (c === 'UGU' || c === 'UGC') {
     return {
       kind: 'wobble-2',
+      isWobble: true,
       badge: `Wobble 2× Cys (${c3}↔5'${a5})`,
       note: `Cisteína possui 2 códons (UGU/UGC): atenção — UGA é STOP e UGG codifica Triptofano (Trp)!`
     };
@@ -106,6 +115,7 @@ export function analyzeWobblePair(codon = '', anticodon = '', geneticCode = 'sta
   if (c === 'AUU' || c === 'AUC' || (!isMito && c === 'AUA')) {
     return {
       kind: isMito ? 'wobble-2' : 'wobble-3',
+      isWobble: true,
       badge: isMito ? `Wobble 2× Ile mtDNA (${c3}↔5'${a5})` : `Wobble 3× Ile (${c3}↔5'${a5})`,
       note: isMito
         ? `No Código Mitocondrial (#2), apenas AUU/AUC codificam Isoleucina (AUA é Metionina).`
@@ -119,6 +129,7 @@ export function analyzeWobblePair(codon = '', anticodon = '', geneticCode = 'sta
   if (FOUR_BOX_PREFIXES.has(c.slice(0, 2))) {
     return {
       kind: 'wobble-4',
+      isWobble: true,
       badge: isStrictWc
         ? `Caixa 4× (WC ${c3}–5'${a5}; in vivo I34/G34)`
         : `Wobble 4× (${c3}↔5'${a5})`,
@@ -131,6 +142,7 @@ export function analyzeWobblePair(codon = '', anticodon = '', geneticCode = 'sta
   const wobbleLabel = isPurineBox ? 'wobble U34·G3' : 'wobble G34·U3';
   return {
     kind: 'wobble-2',
+    isWobble: true,
     badge: isStrictWc
       ? `Caixa 2× (WC ${c3}–5'${a5}; ${wobbleLabel})`
       : `Wobble 2× (${c3}↔5'${a5})`,
@@ -389,18 +401,31 @@ export function buildPreMrnaModel(templateDna = '', { org = 'euk', altSplice = f
   // Passos discretos determinísticos (0 = Promotor fechado, 1..txSteps = elongação com Cap 5' co-transcricional!)
   const txSteps = Math.max(3, Math.min(12, Math.ceil(n / 2)));
   const capCoTx = Math.max(2, Math.min(txSteps, Math.ceil(txSteps * 0.35)));
+  const hasIntrons = isEuk && introns.length > 0;
   const phases = isEuk
-    ? {
-        promoter: 0,
-        elongStart: 1,
-        cap5: capCoTx,
-        elongEnd: txSteps,
-        spliceInit: txSteps + 1,
-        spliceAttack: txSteps + 2,
-        spliceLariat: txSteps + 3,
-        polyA: txSteps + 4,
-        mature: txSteps + 5
-      }
+    ? (hasIntrons
+      ? {
+          promoter: 0,
+          elongStart: 1,
+          cap5: capCoTx,
+          elongEnd: txSteps,
+          spliceInit: txSteps + 1,
+          spliceAttack: txSteps + 2,
+          spliceLariat: txSteps + 3,
+          polyA: txSteps + 4,
+          mature: txSteps + 5
+        }
+      : {
+          promoter: 0,
+          elongStart: 1,
+          cap5: capCoTx,
+          elongEnd: txSteps,
+          spliceInit: txSteps + 99,
+          spliceAttack: txSteps + 99,
+          spliceLariat: txSteps + 99,
+          polyA: txSteps + 1,
+          mature: txSteps + 2
+        })
     : {
         promoter: 0,
         elongStart: 1,

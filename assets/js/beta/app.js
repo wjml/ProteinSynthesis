@@ -321,7 +321,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
             const ref = state.activeRef;
             const dnaLen = state.currentAnalysis?.dna?.length || 0;
             const isHumanRef = Boolean(ref && dnaLen >= 12
-              && (/^(sickle|thalassemia|cftr|hbb_crispr|mito_co1)$/.test(ref.id || '') || /^(HBB|CFTR|MT-CO1)$/i.test(ref.gene || '')));
+              && (/^(sickle|thalassemia|cftr|hbb_crispr|mt_co1)$/.test(ref.id || '') || /^(HBB|CFTR|MT-CO1)$/i.test(ref.gene || '')));
             return { org: isHumanRef ? 'euk' : null, refKey: isHumanRef ? `${ref.id}:${ref.gene}` : '' };
           },
           onLoadDemo: () => getMol().loadCodingDemo(),
@@ -494,7 +494,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
           },
           onSendToWorkbench: async (v) => {
             const g = String(v?.gene || '').toUpperCase();
-            const map = { HBB: 'sickle', CFTR: 'cftr', 'MT-CO1': 'mito_co1' };
+            const map = { HBB: 'sickle', CFTR: 'cftr', 'MT-CO1': 'mt_co1' };
             const ref = (state.diseases || []).find(d => d.id === map[g]);
             await router.switchLab('molecular');
             if (ref) {
@@ -791,15 +791,12 @@ async function init() {
   inspector.syncContext('molecular');
   views.bindJumpAtlasLinks(document);
 
-  const urlSeq = new URLSearchParams(window.location.search).get('seq');
-  if (urlSeq) {
-    const cleanUrlSeq = urlSeq.toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000);
-    if (cleanUrlSeq) {
-      await molApi.loadSequenceInWorkbench({ dna: cleanUrlSeq, wildDna: cleanUrlSeq, customTitle: 'Sequência via Link (?seq=)' });
-    }
-  } else {
-    await molApi.refreshWorkbench();
-  }
+  const bootParams = new URLSearchParams(window.location.search);
+  if (bootParams.get('code') === 'mito_vert' && $('wb-genetic-code')) $('wb-genetic-code').value = 'mito_vert';
+  if (bootParams.get('coding') === '1' && $('wb-coding-mode')) $('wb-coding-mode').checked = true;
+  const cleanUrlSeq = (bootParams.get('seq') || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000);
+  if (cleanUrlSeq) await molApi.loadSequenceInWorkbench({ dna: cleanUrlSeq, wildDna: cleanUrlSeq, customTitle: 'Sequência via Link (?seq=)' });
+  else await molApi.refreshWorkbench();
   await molApi.renderSnapshots();
   router.setMode(getPref('proteinSynthesis.betaMode', 'workbench'));
 

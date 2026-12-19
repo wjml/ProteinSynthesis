@@ -1102,7 +1102,7 @@
                 </div>
               </div>
 
-              <details class="lab-formulas-box">
+              <details class="lab-formulas-box" data-visible-layers="intermediate advanced">
                 <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Bioquímica &amp; Sequência)</summary>
                 <ul>
                   <li><strong>pI (Henderson-Hasselbalch):</strong> raiz numérica onde carga líquida <code>Z(pH) = Σ Qᵢ⁺ − Σ Qⱼ⁻ = 0</code> usando pKₐ dos grupos N/C-terminais e cadeias laterais ionizáveis.</li>
@@ -1189,9 +1189,10 @@
                   <label class="wt-compare-toggle">
                     <span>Velocidade:</span>
                     <select id="dogma-speed" aria-label="Velocidade do fluxo do Dogma Central">
-                      <option value="0.6">Lenta</option>
-                      <option value="1" selected>Normal</option>
-                      <option value="1.6">Rápida</option>
+                      <option value="0.5">0.5×</option>
+                      <option value="1" selected>1×</option>
+                      <option value="1.5">1.5×</option>
+                      <option value="2">2×</option>
                     </select>
                   </label>
                 </div>
@@ -3101,7 +3102,7 @@
       <div class="studio-stage-main">
         <div class="repl-stage-corner-bar">
           <p id="repl-fork-dir-note" class="repl-fork-dir-note mono" hidden>
-            ⇄ Espelho da Forquilha Esquerda: na bolha bidirecional, a <strong>fita superior (5'→3')</strong> passa a atuar como <strong>Fita Líder contínua</strong> para a esquerda, enquanto a <strong>fita inferior (3'→5')</strong> torna-se a <strong>Fita Tardia (Okazaki)</strong>. Clique novamente em "Ori" para voltar à Forquilha Direita.
+            ⇄ Espelho da Forquilha Esquerda: na bolha bidirecional, o <strong>molde superior lido 3'→5' rumo à esquerda orienta a nova Fita Líder contínua 5'→3' ←</strong>, enquanto o <strong>molde inferior (5'→3' rumo à esquerda)</strong> orienta a <strong>Fita Tardia (Okazaki)</strong>. Clique novamente em "Ori" para voltar à Forquilha Direita.
           </p>
           <button type="button" class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" aria-pressed="false" aria-label="Alternar visão da bolha bidirecional entre Forquilha Direita e Forquilha Esquerda" data-visible-layers="intermediate advanced" title="Bolha bidirecional: clique para alternar visão entre Forquilha Direita e Forquilha Esquerda"></button>
         </div>

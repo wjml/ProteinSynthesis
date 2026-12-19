@@ -209,7 +209,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
           steps.push({ kind: 'stop', codon, aa: null });
           break;
         }
-        steps.push({ kind: steps.length === 0 ? 'start' : 'sense', codon, aa: { codon, ...info, position: steps.length + 1 } });
+        const initInfo = (steps.length === 0 && startSet.has(codon) && codonMap.AUG) ? { ...codonMap.AUG } : info;
+        steps.push({ kind: steps.length === 0 ? 'start' : 'sense', codon, aa: { codon, ...initInfo, position: steps.length + 1 } });
       }
       return { label: overrideLabel || "Isoforma Splicing (5'→3')", steps };
     }
@@ -240,7 +241,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         steps.push({ kind: 'stop', codon, aa: null });
         break;
       }
-      steps.push({ kind: steps.length === 0 ? 'start' : 'sense', codon, aa: { codon, ...info, position: steps.length + 1 } });
+      const initInfo = (steps.length === 0 && startSet.has(codon) && codonMap.AUG) ? { ...codonMap.AUG } : info;
+      steps.push({ kind: steps.length === 0 ? 'start' : 'sense', codon, aa: { codon, ...initInfo, position: steps.length + 1 } });
     }
     const frameNum = (augIdx % 3) + 1;
     return { label: `Quadro +${frameNum} (5'→3')`, steps };
@@ -250,7 +252,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
   const aaLabelForStep = (step, stepIndex) => {
     if (!step || step.kind === 'stop') return '';
-    if (ribo.org === 'prok' && stepIndex === 0 && step.codon === 'AUG') return 'fMet';
+    if (ribo.org === 'prok' && stepIndex === 0 && step.kind === 'start') return 'fMet';
     return step.aa?.abbr || '';
   };
 
@@ -328,7 +330,10 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         btn.disabled = true;
       }
       if (gameFbEl) {
-        gameFbEl.textContent = `✗ Rejeitado pelo Centro Decodificador (eEF1A/EF-Tu): 3'-${ch.anti}-5' não pareia com 5'-${targetCodon}-3'. Tente outro tRNA!`;
+        const isBasicGame = document.body?.getAttribute('data-layer') === 'basic';
+        gameFbEl.textContent = isBasicGame
+          ? `✗ Rejeitado pelo Ribossomo: 3'-${ch.anti}-5' não encaixa com 5'-${targetCodon}-3'. Tente outro tRNA!`
+          : `✗ Rejeitado pelo Centro Decodificador (eEF1A/EF-Tu): 3'-${ch.anti}-5' não pareia com 5'-${targetCodon}-3'. Tente outro tRNA!`;
         gameFbEl.hidden = false;
       }
       if (gameScoreEl) gameScoreEl.textContent = `Acertos: ${ribo.gameHits} / ${ribo.gameTotal} · Combo ×${ribo.gameStreak}`;
@@ -351,11 +356,13 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       gameBar.hidden = true;
       return;
     }
+    const activeCode = document.getElementById('wb-genetic-code')?.value || 'standard';
+    const codonMap = getCodonTable(activeCode) || CODONS;
     const targetCodon = st.codon;
     const correctAnti = anticodonFor(targetCodon);
-    const allSenseCodons = Object.keys(CODONS).filter(c => CODONS[c].abbr !== 'STOP' && anticodonFor(c) !== correctAnti);
+    const allSenseCodons = Object.keys(codonMap).filter(c => codonMap[c].abbr !== 'STOP' && anticodonFor(c) !== correctAnti);
     const diffCount = (a, b) => (a[0] !== b[0] ? 1 : 0) + (a[1] !== b[1] ? 1 : 0) + (a[2] !== b[2] ? 1 : 0);
-    const nearCognates = allSenseCodons.filter(c => diffCount(c, targetCodon) === 1 && c[2] === targetCodon[2] && CODONS[c].abbr !== st.aa.abbr);
+    const nearCognates = allSenseCodons.filter(c => diffCount(c, targetCodon) === 1 && c[2] === targetCodon[2] && codonMap[c].abbr !== st.aa.abbr);
     const d1Codon = nearCognates.length
       ? nearCognates[(ribo.idx * 5 + 1) % nearCognates.length]
       : allSenseCodons[(ribo.idx * 7 + 3) % allSenseCodons.length];
@@ -365,8 +372,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       : allSenseCodons[(ribo.idx * 13 + 11) % allSenseCodons.length];
     const choices = [
       { anti: correctAnti, aa: st.aa.abbr, ok: true, kind: 'cognato' },
-      { anti: anticodonFor(d1Codon), aa: CODONS[d1Codon].abbr, ok: false, kind: 'quase-cognato' },
-      { anti: anticodonFor(d2Codon), aa: CODONS[d2Codon].abbr, ok: false, kind: 'não-cognato' }
+      { anti: anticodonFor(d1Codon), aa: codonMap[d1Codon].abbr, ok: false, kind: 'quase-cognato' },
+      { anti: anticodonFor(d2Codon), aa: codonMap[d2Codon].abbr, ok: false, kind: 'não-cognato' }
     ];
     const rot = (ribo.idx + targetCodon.charCodeAt(0)) % 3;
     const ordered = choices.slice(rot).concat(choices.slice(0, rot));
@@ -625,16 +632,17 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     });
     pills[stepIndex]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 
+    const activeCode = document.getElementById('wb-genetic-code')?.value || 'standard';
     const anti = anticodonFor(st.codon);
     const aaClr = st.kind === 'stop' ? 'var(--base-u)' : classColorForType(st.aa.type);
-    const isInitP = stepIndex === 0 && st.codon === 'AUG';
+    const isInitP = stepIndex === 0 && st.kind === 'start';
     const reduceMotion = isReducedMotion();
     const manualSiteAPause = !autoContinue && !ribo.gameMode && !isInitP && ribo.subState === 'idle';
     const resumingFromSiteA = !autoContinue && !ribo.gameMode && !isInitP && ribo.subState === 'siteA';
 
     if (siteA) {
       if (isInitP) siteA.textContent = 'A · Livre (próx. códon)';
-      else if (st.kind === 'stop') siteA.textContent = `A · ${getReleaseFactorFor(st.codon, ribo.org)} (${st.codon})`;
+      else if (st.kind === 'stop') siteA.textContent = `A · ${getReleaseFactorFor(st.codon, ribo.org, activeCode)} (${st.codon})`;
       else if (manualSiteAPause) siteA.textContent = `A · ${st.codon} (${st.aa.abbr} · PTC)`;
       else siteA.textContent = `A · ${st.codon}`;
     }
@@ -646,12 +654,14 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       const isBasic = document.body?.getAttribute('data-layer') === 'basic';
       if (isInitP) {
         statusEl.textContent = isBasic
-          ? `Início: subunidade menor encontra AUG e ${anti} traz ${ribo.org === 'prok' ? 'Formilmetionina (fMet)' : 'Metionina (MET)'} enquanto a maior se acopla.`
-          : `Iniciação (${m.label}): ${m.smallSub} varre 5'→3' até AUG, ${m.initTrna} (${anti}) pareia no Sítio P e ${m.largeSub} acopla.`;
+          ? `Início: subunidade menor encontra ${st.codon} e ${anti} traz ${ribo.org === 'prok' ? 'Formilmetionina (fMet)' : 'Metionina (MET)'} enquanto a maior se acopla.`
+          : (ribo.org === 'prok'
+            ? `Iniciação (${m.label}): 30S acopla-se diretamente via Shine-Dalgarno ↔ 16S rRNA posicionando ${st.codon}, ${m.initTrna} (${anti}) pareia no Sítio P e ${m.largeSub} acopla.`
+            : `Iniciação (${m.label}): ${m.smallSub} varre 5'→3' até ${st.codon}, ${m.initTrna} (${anti}) pareia no Sítio P e ${m.largeSub} acopla.`);
       } else if (st.kind === 'stop') {
         statusEl.textContent = isBasic
           ? `Fim da receita! O códon de parada ${st.codon} chama o fator de liberação e solta a proteína pronta.`
-          : `Códon de parada ${st.codon} no Sítio A: ${getReleaseFactorFor(st.codon, ribo.org)} recruta H₂O ao PTC e libera o polipeptídeo.`;
+          : `Códon de parada ${st.codon} no Sítio A: ${getReleaseFactorFor(st.codon, ribo.org, activeCode)} recruta H₂O ao PTC e libera o polipeptídeo.`;
       } else if (manualSiteAPause) {
         const w = analyzeWobblePair(st.codon, anti, document.getElementById('wb-genetic-code')?.value || 'standard');
         statusEl.textContent = isBasic
@@ -684,7 +694,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
         chainHost.appendChild(chip);
         if (siteE && ribo.prevAa) siteE.textContent = `E · Sai tRNA (${ribo.prevAa.abbr})`;
         ribo.prevAa = { ...st.aa, abbr: curStepLabel };
-        if (siteP) siteP.textContent = `P · ${curStepLabel}-peptidil`;
+        const isBasicMid = document.body?.getAttribute('data-layer') === 'basic';
+        if (siteP) siteP.textContent = isBasicMid ? `P · ${curStepLabel} (cadeia)` : `P · ${curStepLabel}-peptidil`;
       } else if (st.kind === 'stop') {
         if (siteP) siteP.textContent = 'P · Peptídeo liberado';
       }
@@ -968,6 +979,16 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     Promise.resolve(onOpenStructure?.()).finally(() => {
       if (dialog.open) dialog.close();
     });
+  });
+
+  dialog.addEventListener('keydown', (e) => {
+    if (!ribo.gameMode || !ribo.gameChoices.length) return;
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target?.tagName)) return;
+    const k = e.key;
+    if (k === '1' || k === '2' || k === '3') {
+      e.preventDefault();
+      handleTrnaChoice(Number(k) - 1);
+    }
   });
 
   createStudioTransport({

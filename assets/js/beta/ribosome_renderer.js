@@ -142,7 +142,7 @@ export function createRibosomeSceneRenderer({
     const activeSt = ribo.steps[activeIdx] || null;
     const prevSt = activeIdx > 0 ? ribo.steps[activeIdx - 1] : null;
     const exitSt = activeIdx > 1 ? ribo.steps[activeIdx - 2] : null;
-    const isInit = activeIdx === 0 && activeSt?.codon === 'AUG';
+    const isInit = activeIdx === 0 && activeSt?.kind === 'start';
     const isStop = activeSt?.kind === 'stop';
 
     // Em repouso (idle): Sítio P abriga prevSt e Sítio A aguarda. Em siteA/animação: Sítio A acopla e PTC transfere antes da translocação!
@@ -419,9 +419,11 @@ export function createRibosomeSceneRenderer({
 
       // Sítio A: em idle exibe silhueta pontilhada de ancoragem aguardando o tRNA cognato; na animação entra e transloca!
       if (!isInit) {
-        const rfShort = ribo.org === 'prok'
-          ? (activeSt.codon === 'UAA' ? 'RF1/RF2' : (activeSt.codon === 'UGA' ? 'RF2' : 'RF1'))
-          : 'eRF1';
+        const rfShort = activeCode === 'mito_vert'
+          ? ((activeSt.codon === 'AGA' || activeSt.codon === 'AGG') ? 'mtRF1' : 'mtRF1a')
+          : (ribo.org === 'prok'
+            ? (activeSt.codon === 'UAA' ? 'RF1/RF2' : (activeSt.codon === 'UGA' ? 'RF2' : 'RF1'))
+            : 'eRF1');
         if (idle) {
           const guideClr = isStop ? 'var(--base-u)' : 'var(--base-t)';
           trnaParts.push(
@@ -461,7 +463,7 @@ export function createRibosomeSceneRenderer({
           const factorText = isBasic
             ? (isStop ? 'Fator de Parada' : (isTranslocPhase ? 'Avança 1 códon' : 'Entrega tRNA'))
             : (isStop
-              ? getReleaseFactorFor(activeSt.codon, ribo.org)
+              ? getReleaseFactorFor(activeSt.codon, ribo.org, activeCode)
               : (isTranslocPhase ? m.efTransloc : m.efDecode));
           const fx = isTranslocPhase ? (576 - 14 * Math.sin(translocT * Math.PI)) : (578 + (1 - decodeT) * 18);
           trnaParts.push(
@@ -484,9 +486,10 @@ export function createRibosomeSceneRenderer({
     }
     // Indicadores sutis de fluxo citoplasmático nas margens laterais (quando fora do Desafio tRNA)
     if (!ribo.gameMode && !done && !isStop && ribo.idx > 0) {
+      const flowRightLbl = isBasic ? 'tRNA trazendo aa →' : `aa-tRNA · ${ribo.org === 'prok' ? 'EF-Tu' : 'eEF1A'} →`;
       trnaParts.push(
         `<text x="68" y="92" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)" opacity="0.78">← tRNA livre</text>`,
-        `<text x="676" y="92" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)" opacity="0.82">aa-tRNA · ${ribo.org === 'prok' ? 'EF-Tu' : 'eEF1A'} →</text>`
+        `<text x="676" y="92" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)" opacity="0.82">${flowRightLbl}</text>`
       );
     }
     // Indicador discreto do Desafio tRNA 2.0 no citosol (botões ficam apenas na barra #ribo-game-bar para evitar duplicação)

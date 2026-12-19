@@ -153,6 +153,10 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       cancelAnimationFrame(repl.rafId);
       repl.rafId = 0;
     }
+    if (repl.mismatchWaitTimer) {
+      clearTimeout(repl.mismatchWaitTimer);
+      repl.mismatchWaitTimer = 0;
+    }
     if (repl.mismatchRaf) {
       cancelAnimationFrame(repl.mismatchRaf);
       repl.mismatchRaf = 0;
@@ -425,6 +429,9 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     }
     if (!statusEl) return;
 
+    if (pos >= limits.maxPos && limits.maxPos > 0) {
+      notifyMissionDone('repl_complete');
+    }
     const isBasicRepl = document.body?.getAttribute('data-layer') === 'basic';
     if (isBasicRepl) {
       const openCountB = Math.max(0, Math.min(n, pos - 1));
@@ -454,7 +461,6 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       return;
     }
     if (pos >= limits.maxPos) {
-      if (limits.maxPos > 0) notifyMissionDone('repl_complete');
       if (o.key === 'euk' && repl.eukCtx === 'telomere') {
         statusEl.textContent = `Extremidade telomérica (${n}/${n} pb): remoção do último primer 5' deixou 3' overhang terminal; Telomerase (TERT+TERC) estende o molde 3' para evitar encurtamento ✓`;
       } else {
@@ -469,8 +475,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       return b === 'T' ? 'rU' : `r${b}`;
     };
     if (pos === limits.completeOpen) {
-      const lastStartCol = Math.max(0, Math.floor((n - 1) / okLen) * okLen);
-      const pTag = primerRnaChar(lastStartCol);
+      const pTag = primerRnaChar(Math.max(0, n - 1));
       statusEl.textContent = limits.hasPrev
         ? `Maturação finalizada (${n}/${n} pb): ${o.ligase} (L) sela a última junção inter-Okazaki e ${o.primerFix} substitui o último primer 5' (${pTag}→DNA); próximo passo conclui dissociação e re-enrolamento.`
         : `Maturação finalizada (${n}/${n} pb): ${o.primerFix} substitui o primer 5' único (${pTag}→DNA); próximo passo conclui dissociação enzimática e re-enrolamento completo.`;
@@ -679,6 +684,10 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     ctx.resolvedByUser = byUser;
     repl.proofTotal = (repl.proofTotal || 0) + 1;
     if (byUser) repl.proofHits = (repl.proofHits || 0) + 1;
+    if (repl.mismatchWaitTimer) {
+      clearTimeout(repl.mismatchWaitTimer);
+      repl.mismatchWaitTimer = 0;
+    }
     if (repl.mismatchWaitRaf) {
       cancelAnimationFrame(repl.mismatchWaitRaf);
       repl.mismatchWaitRaf = 0;
@@ -690,7 +699,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     const { tmplB, okB, wrongB } = ctx;
     const fidelityStr = byUser
       ? `Fidelidade: 10⁻⁷ (Exo 3'→5' ativa · ${repl.proofHits}/${repl.proofTotal} acertos)`
-      : `Fidelidade: 10⁻⁴ (revisão tardia · ${repl.proofHits || 0}/${repl.proofTotal} acertos)`;
+      : `Fidelidade: 10⁻⁷ (Exo 3'→5' automática · ${repl.proofHits || 0}/${repl.proofTotal} acertos manuais)`;
     if (statusEl) {
       statusEl.textContent = byUser
         ? `✓ Reflexo Exonucleásico! Você acionou Exo 3'→5': clivando dNMP (${wrongB}) e restaurando ${tmplB}=${okB} · ${fidelityStr}`
@@ -764,6 +773,10 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     repl.mismatchWaitFrac = 1;
     renderReplicationScene(repl.animP);
     if (isReducedMotion()) {
+      repl.mismatchWaitTimer = setTimeout(() => {
+        repl.mismatchWaitTimer = 0;
+        if (repl.mismatchCtx?.phase === 'wait') startMismatchFixPhase(false);
+      }, 1800);
       return;
     }
     const waitStart = performance.now();

@@ -79,6 +79,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     pH: 7.4,
     hasDtt: false,
     hasUrea: false,
+    insulinMisfolded: false,
     forceHbS: false,
     cpIdx: 0,
     cpHits: 0,
@@ -99,6 +100,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     st.pH = 7.4;
     st.hasDtt = false;
     st.hasUrea = false;
+    st.insulinMisfolded = false;
     st.renatureNote = '';
     if (tempSlider) tempSlider.value = '37';
     if (tempValEl) tempValEl.textContent = '37 °C';
@@ -173,7 +175,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     const analysis = ctx.analysis || null;
     const dnaKey = analysis?.dna || '';
     const wildKey = ctx.wildAnalysis?.dna || '';
-    const memoKey = `${st.preset}|${st.forceHbS ? 1 : 0}|${dnaKey}|${wildKey}|${ctx.activeRef?.id || ''}|${st.tempC}|${st.pH}|${st.hasDtt ? 1 : 0}|${st.hasUrea ? 1 : 0}`;
+    const memoKey = `${st.preset}|${st.forceHbS ? 1 : 0}|${dnaKey}|${wildKey}|${ctx.activeRef?.id || ''}|${st.tempC}|${st.pH}|${st.hasDtt ? 1 : 0}|${st.hasUrea ? 1 : 0}|${st.insulinMisfolded ? 1 : 0}`;
     return dataMemo.get(memoKey, () => {
       const model = resolveStructureModel(st.preset, analysis, {
         forceSickleVariant: st.forceHbS,
@@ -190,7 +192,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         pH: st.pH,
         hasDtt: st.hasDtt,
         hasUrea: st.hasUrea,
-        presetKey: model.key
+        presetKey: model.key,
+        irreversibleMisfold: st.insulinMisfolded
       });
       return { model, ss, forces, wildRes };
     });
@@ -336,17 +339,20 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
 
   renatureBtn?.addEventListener('click', () => {
     const hadDtt = st.hasDtt;
+    const hadUrea = st.hasUrea;
     const startTemp = st.tempC;
     const startPh = st.pH;
-    st.hasDtt = false;
-    st.hasUrea = false;
-    if (dttToggle) dttToggle.checked = false;
-    if (ureaToggle) ureaToggle.checked = false;
-    st.renatureNote = (st.preset === 'insulin' && hadDtt)
+    st.insulinMisfolded = (st.preset === 'insulin' && hadDtt);
+    st.renatureNote = st.insulinMisfolded
       ? '(Nota: insulina madura sem peptídeo C não renatura eficientemente in vitro após DTT, ao contrário da RNase A de Anfinsen.)'
       : '';
+    const tempOrPhChanged = Math.abs(startTemp - 37) >= 0.5 || Math.abs(startPh - 7.4) >= 0.1;
 
-    if (isReducedMotion() || (Math.abs(startTemp - 37) < 0.5 && Math.abs(startPh - 7.4) < 0.1)) {
+    if (isReducedMotion() || (!tempOrPhChanged && !hadUrea && !hadDtt)) {
+      st.hasDtt = false;
+      st.hasUrea = false;
+      if (dttToggle) dttToggle.checked = false;
+      if (ureaToggle) ureaToggle.checked = false;
       st.tempC = 37;
       st.pH = 7.4;
       if (tempSlider) tempSlider.value = '37';
@@ -359,11 +365,23 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
 
     stopAnim();
     stopThermal();
+    if (tempOrPhChanged) {
+      st.hasDtt = false;
+      st.hasUrea = false;
+      if (dttToggle) dttToggle.checked = false;
+      if (ureaToggle) ureaToggle.checked = false;
+    }
     const startT = performance.now();
     const dur = 800;
     const tickRefold = (now) => {
       const f = Math.min(1, (now - startT) / dur);
       const ease = f * f * (3 - 2 * f);
+      if (!tempOrPhChanged && f >= 0.35 && (st.hasUrea || st.hasDtt)) {
+        st.hasDtt = false;
+        st.hasUrea = false;
+        if (dttToggle) dttToggle.checked = false;
+        if (ureaToggle) ureaToggle.checked = false;
+      }
       st.tempC = Math.round(startTemp + (37 - startTemp) * ease);
       st.pH = Number((startPh + (7.4 - startPh) * ease).toFixed(1));
       if (tempSlider) tempSlider.value = String(st.tempC);
@@ -375,6 +393,10 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         st.rafId = requestAnimationFrame(tickRefold);
       } else {
         st.rafId = 0;
+        st.hasDtt = false;
+        st.hasUrea = false;
+        if (dttToggle) dttToggle.checked = false;
+        if (ureaToggle) ureaToggle.checked = false;
         st.tempC = 37;
         st.pH = 7.4;
         if (tempSlider) tempSlider.value = '37';
@@ -389,15 +411,17 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
 
   hbaBtn?.addEventListener('click', () => {
     stopAllosteric();
+    const curModel = computeCurrentData().model;
     st.forceHbS = false;
     st.allostericT = 0;
-    if (st.preset === 'workbench') st.preset = 'hemoglobin';
+    if (st.preset === 'workbench' && !curModel.isHemoglobinLike) st.preset = 'hemoglobin';
     if (presetSel) presetSel.value = st.preset;
     renderSvg();
   });
   hbsBtn?.addEventListener('click', () => {
+    const curModel = computeCurrentData().model;
     st.forceHbS = true;
-    if (st.preset === 'workbench') st.preset = 'hemoglobin';
+    if (st.preset === 'workbench' && !curModel.isHemoglobinLike) st.preset = 'hemoglobin';
     if (presetSel) presetSel.value = st.preset;
     st.allostericT = 0;
     animateAllostericRT();
@@ -482,6 +506,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     const aa = st.lastResidues?.[idx];
     if (!aa) return false;
     onInspectAa({
+      position: aa.position || (idx + 1),
       aa: aa.aa,
       abbr: aa.abbr,
       name: aa.name || aa.abbr,
