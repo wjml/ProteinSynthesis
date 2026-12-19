@@ -152,16 +152,22 @@ export function parseFasta(rawInput = '') {
   const lines = String(rawInput || '').split(/\r?\n/);
   let header = 'Sequência Sem Título';
   const seqParts = [];
+  let entryCount = 0;
   for (const line of lines) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     if (trimmed.startsWith('>')) {
-      header = trimmed.slice(1).trim() || header;
+      entryCount++;
+      if (entryCount === 1) {
+        header = trimmed.slice(1).trim() || header;
+      } else {
+        break;
+      }
     } else {
       seqParts.push(trimmed.toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, ''));
     }
   }
-  return { header, sequence: seqParts.join('') };
+  return { header, sequence: seqParts.join(''), entryCount: Math.max(1, entryCount) };
 }
 
 export function complementDna(dna) {

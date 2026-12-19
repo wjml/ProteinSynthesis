@@ -106,8 +106,9 @@ export function renderOperonsSvg(host, { lac, trp, trpMode, genotype = 'wt', lac
 
   if (isMero) {
     const isOcCis = genotype === 'mero_oc_cis';
-    drawLacTrack(68, isOcCis ? 'Cromossomo (I⁺ Oᶜ Z⁺ · cis-constitutivo)' : 'Cromossomo (I⁺ O⁺ Z⁺)', isOcCis, !isOcCis && lac.repressorBound, isOcCis ? 100 : lac.levelPct, lac.capActive);
-    drawLacTrack(126, isOcCis ? "Epissomo F' (I⁺ O⁺ Z⁻ · regulado)" : "Epissomo F' (Iˢ O⁺ Z⁺ · trans-dominante!)", false, lac.repressorBound, lac.levelPct, lac.capActive);
+    const cisConstitLvl = lac.capActive ? 100 : 15;
+    drawLacTrack(68, isOcCis ? 'Cromossomo (I⁺ Oᶜ Z⁻ · cis-constitutivo)' : 'Cromossomo (I⁺ O⁺ Z⁺)', isOcCis, !isOcCis && lac.repressorBound, isOcCis ? cisConstitLvl : lac.levelPct, lac.capActive);
+    drawLacTrack(126, isOcCis ? "Epissomo F' (I⁻ O⁺ Z⁺ · regulado em trans)" : "Epissomo F' (Iˢ O⁺ Z⁺ · trans-dominante!)", false, lac.repressorBound, lac.levelPct, lac.capActive);
     if (lacPoeRevealed) {
       // Seta difusível trans mostrando LacI/Iˢ agindo em ambos os DNA
       opParts.push(
@@ -211,7 +212,7 @@ export function renderOperonsSvg(host, { lac, trp, trpMode, genotype = 'wt', lac
     [0, 1, 2, 3, 4].forEach((ui) => {
       const ux = 562 + ui * 9.5;
       svg.appendChild(elSvg('circle', { cx: ux, cy: baseY - 7, r: 4.3, fill: 'var(--base-u)', stroke: 'var(--surface)', 'stroke-width': 0.9 }));
-      svg.appendChild(elSvg('text', { x: ux, y: baseY - 4.2, 'text-anchor': 'middle', 'font-size': 7.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-base-u)' }, 'U'));
+      svg.appendChild(elSvg('text', { x: ux, y: baseY - 4.2, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-base-u)' }, 'U'));
     });
     svg.appendChild(elSvg('text', { x: 533, y: boxY + 106, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, fill: 'var(--danger)' }, 'Terminador Rho-indep.'));
   }
@@ -293,10 +294,11 @@ export function renderRepairSvg(host, { pw, brcaStatus, parpi, evaluateSynthetic
   rParts.push(`<text x="140" y="206" text-anchor="middle" font-size="7.5" font-family="IBM Plex Mono, monospace" fill="var(--accent)">Fase: ${shortPhase} · ${shortFid}</text>`);
   appendMarkup(svg, rParts.join(''));
 
-  // Coluna direita (x=276..626): Barras comparativas WT / Het / Hom (Letalidade Sintética)
+  // Coluna direita (x=276..626): Barras comparativas WT / Het / Hom (Letalidade Sintética — todas 6 combinações)
   const scenarios = [
     { s: 'wt', p: false, lbl: 'BRCA⁺/⁺ / Sem PARPi', sub: 'Normal' },
     { s: 'wt', p: true, lbl: 'BRCA⁺/⁺ / +PARPi', sub: 'Tecido Sadio' },
+    { s: 'het', p: false, lbl: 'BRCA⁺/⁻ / Sem PARPi', sub: 'Portador Basal' },
     { s: 'het', p: true, lbl: 'BRCA⁺/⁻ / +PARPi', sub: 'Portador (HR OK)' },
     { s: 'hom', p: false, lbl: 'BRCA⁻/⁻ / Sem PARPi', sub: 'Tumor Basal' },
     { s: 'hom', p: true, lbl: 'BRCA⁻/⁻ / +PARPi', sub: 'Letalidade' }
@@ -304,17 +306,17 @@ export function renderRepairSvg(host, { pw, brcaStatus, parpi, evaluateSynthetic
   scenarios.forEach((sc, idx) => {
     const res = evaluateSyntheticLethality({ brcaStatus: sc.s, parpInhibitor: sc.p });
     const active = sc.s === brcaStatus && sc.p === parpi;
-    const y = 38 + idx * 36;
+    const y = 36 + idx * 31;
     if (active) {
-      svg.appendChild(elSvg('rect', { x: 274, y: y - 3, width: 352, height: 30, rx: 6, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 1.8 }));
+      svg.appendChild(elSvg('rect', { x: 274, y: y - 2, width: 352, height: 26, rx: 6, fill: 'var(--surface)', stroke: 'var(--accent)', 'stroke-width': 1.8 }));
     }
-    svg.appendChild(elSvg('text', { x: 280, y: y + 12, 'font-size': 8.2, 'font-weight': active ? 800 : 600, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' }, sc.lbl));
-    svg.appendChild(elSvg('rect', { x: 280, y: y + 17, width: 204, height: 8, rx: 4, fill: 'var(--border)' }));
+    svg.appendChild(elSvg('text', { x: 280, y: y + 10, 'font-size': 8.0, 'font-weight': active ? 800 : 600, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' }, sc.lbl));
+    svg.appendChild(elSvg('rect', { x: 280, y: y + 14, width: 204, height: 7, rx: 3.5, fill: 'var(--border)' }));
     svg.appendChild(elSvg('rect', {
-      x: 280, y: y + 17, width: Math.max(8, Math.round((res.viabilityPct / 100) * 204)), height: 8, rx: 4,
+      x: 280, y: y + 14, width: Math.max(8, Math.round((res.viabilityPct / 100) * 204)), height: 7, rx: 3.5,
       fill: res.syntheticLethality ? 'var(--danger)' : (res.viabilityPct >= 84 ? 'var(--success)' : 'var(--supercoil)')
     }));
-    svg.appendChild(elSvg('text', { x: 492, y: y + 16, 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: res.syntheticLethality ? 'var(--danger)' : 'var(--fg)' },
+    svg.appendChild(elSvg('text', { x: 492, y: y + 14, 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: res.syntheticLethality ? 'var(--danger)' : 'var(--fg)' },
       `${res.viabilityPct}% (${sc.sub})`));
   });
   host.appendChild(svg);
@@ -544,9 +546,9 @@ export function renderPgxSvg(host, { res }) {
   const gW = gx1 - gx0, gH = gyBot - gyTop;
   const isVkorc1 = /VKORC1/i.test(res.geneKey || '');
   const isProdrug = res.geneKey === 'CYP2D6' || res.geneKey === 'CYP2C19';
-  const isNormal = /Normal\s*\(NM\)/i.test(res.phenotype || '');
-  // Para VKORC1 (sensibilidade PD), desloca o limiar terapêutico/tóxico para BAIXO!
-  const pdShift = isVkorc1 && !isNormal ? (res.pct > 75 ? 36 : 20) : 0;
+  const isNormal = /Normal/i.test(res.phenotype || '');
+  // Para VKORC1 (sensibilidade PD), desloca o limiar terapêutico/tóxico para BAIXO apenas quando sensibilidade aumentada!
+  const pdShift = isVkorc1 && !isNormal ? (res.pct > 80 ? 36 : 20) : 0;
   const yTox = gyTop + 26 + pdShift;
   const yMinEff = Math.min(gyBot - 16, gyBot - 32 + pdShift * 0.45);
 
@@ -574,10 +576,11 @@ export function renderPgxSvg(host, { res }) {
   });
   svg.appendChild(elSvg('text', { x: gx0 + gW / 2, y: gyBot + 27, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Tempo pós-dose (escala linear 0–24 h)'));
 
-  // Equação Bateman oral 1-compartimento: C(t) = A * (e^(-ke*t) - e^(-ka*t))
+  // Equação Bateman oral 1-compartimento: C(t) = A * (e^(-ke*t) - e^(-ka*t)) com integral analítica AUC = A*(1/ke - 1/ka)
   const buildBateman = (scale, ke, ka = 0.72) => {
     const tPeak = Math.log(ka / ke) / (ka - ke);
     const rawPeak = Math.exp(-ke * tPeak) - Math.exp(-ka * tPeak);
+    const auc = (scale / Math.max(0.01, rawPeak)) * (1 / ke - 1 / ka);
     const pts = [];
     for (let hr = 0; hr <= 24; hr += 0.5) {
       const c = Math.max(0, (Math.exp(-ke * hr) - Math.exp(-ka * hr)) / Math.max(0.01, rawPeak)) * scale;
@@ -585,7 +588,7 @@ export function renderPgxSvg(host, { res }) {
       const y = gyBot - Math.min(0.95, c) * gH;
       pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
     }
-    return { pts: pts.join(' '), px: gx0 + (Math.min(22, tPeak) / 24) * gW, py: gyBot - Math.min(0.95, scale) * gH };
+    return { pts: pts.join(' '), px: gx0 + (Math.min(22, tPeak) / 24) * gW, py: gyBot - Math.min(0.95, scale) * gH, auc };
   };
 
   const refB = buildBateman(0.50, 0.18);
@@ -594,14 +597,22 @@ export function renderPgxSvg(host, { res }) {
     svg.appendChild(elSvg('text', { x: (refB.px + 6).toFixed(1), y: (refB.py - 4).toFixed(1), 'font-size': 7.5, 'font-weight': 700, fill: 'var(--muted)' }, 'Ref. NM'));
   }
 
-  const actScale = isVkorc1 ? 0.50 : Math.max(0.12, Math.min(0.93, res.pct / 100));
-  const actKe = !isProdrug && !isVkorc1 && res.pct > 65 ? 0.085 : 0.18; // Meia-vida prolongada em defeito de clearance!
+  let actScale = Math.max(0.12, Math.min(0.93, res.pct / 100));
+  let actKe = !isProdrug && res.pct > 65 ? 0.085 : 0.18;
+  if (isVkorc1) {
+    // CYP2C9 altera PK (clearance de S-varfarina) enquanto VKORC1 altera PD (limiar terapêutico)
+    const asScore = Number(res.score ?? 2.0);
+    if (asScore >= 2.0) { actScale = 0.50; actKe = 0.18; }
+    else if (asScore >= 1.0) { actScale = 0.68; actKe = 0.135; }
+    else { actScale = 0.84; actKe = 0.095; }
+  }
   const actB = buildBateman(actScale, actKe);
+  const aucRatio = (actB.auc / Math.max(0.001, refB.auc)).toFixed(1);
   svg.appendChild(elSvg('path', { d: `M ${gx0},${gyBot} L ${actB.pts.replace(/ /g, ' L ')} L ${gx1},${gyBot} Z`, fill: toneClr, opacity: 0.14 }));
   svg.appendChild(elSvg('polyline', { fill: 'none', stroke: toneClr, 'stroke-width': 2.8, 'stroke-linecap': 'round', points: actB.pts }));
   svg.appendChild(elSvg('circle', { cx: actB.px.toFixed(1), cy: actB.py.toFixed(1), r: 4.5, fill: toneClr, stroke: 'var(--surface)', 'stroke-width': 1.6 }));
   svg.appendChild(elSvg('text', { x: (actB.px + 8).toFixed(1), y: Math.max(gyTop + 12, actB.py - 6).toFixed(1), 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: toneClr },
-    `${res.diplotype} (${isVkorc1 ? 'PD' : `AUC ~${(actScale / 0.5).toFixed(1)}×`})`));
+    `${res.diplotype} (${isVkorc1 ? `PK+PD · AUC ${aucRatio}×` : `AUC ${aucRatio}×`})`));
 
   host.appendChild(svg);
 }
@@ -717,8 +728,8 @@ export function renderVcfPileupSvg(host, v, caveat = '') {
 export function renderRepeatsSvg(host, { cls, ped, parentSex = 'paternal' }) {
   if (!host) return;
   host.textContent = '';
-  const isFxnAr = Boolean(ped.isAutosomalRecessive || cls.locus.gene === 'FXN');
-  const isFmr1Pat = cls.locus.gene === 'FMR1' && parentSex === 'paternal';
+  const isFxnAr = Boolean(ped.isAutosomalRecessive || cls.locus.id === 'FXN');
+  const isFmr1Pat = cls.locus.id === 'FMR1' && parentSex === 'paternal';
 
   const svg = makeStageSvg('0 0 640 214', 'Limiares de expansão de trincas e heredograma de antecipação genética');
   svg.appendChild(elSvg('rect', { x: 4, y: 4, width: 632, height: 206, rx: 10, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
@@ -746,8 +757,9 @@ export function renderRepeatsSvg(host, { cls, ped, parentSex = 'paternal' }) {
   const sexSeq = isFxnAr
     ? ['M', 'F', 'M']
     : (isFmr1Pat ? ['M', 'F', 'M'] : (parentSex === 'paternal' ? ['M', 'M', 'F'] : ['F', 'F', 'M']));
+  const fxnChildLbl = ped.generations?.[2]?.zone === 'normal' ? 'Filho (AA · Normal)' : 'Filho (aa · AR)';
   const genLabels = isFxnAr
-    ? ['Pai (Port. Aa)', 'Mãe (Port. Aa)', 'Filho (aa · AR)']
+    ? ['Pai (Port. Aa)', 'Mãe (Port. Aa)', fxnChildLbl]
     : (isFmr1Pat ? ['I-1 Pai (Pré)', 'II-1 Filha (Pré)', 'III-1 Neto (Mat.)'] : ped.generations.map(g => g.gen));
 
   ped.generations.forEach((g, idx) => {

@@ -316,10 +316,11 @@ export function classifyAcmg2015(selectedCodes = []) {
   const postOdds = priorOdds * Math.pow(350, bayesPoints / 8);
   const posteriorProb = postOdds / (1 + postOdds);
   const posteriorPct = Number((posteriorProb * 100).toFixed(2));
-  // Conflito forte real somente quando evidências patogênicas fortes/muito fortes (PVS/PS) colidem com benignas fortes (BA/BS)
+  // Conflito forte: PVS/PS só colide com BA/BS (nunca derrubado por BP isolado); LP limítrofe colide com LB/BS/BA
   const hasStrongConflict =
     ((pvs >= 1 || ps >= 1) && (ba >= 1 || bs >= 1)) ||
-    ((isPathogenic || isLikelyPathogenic) && (bs >= 1 || ba >= 1 || isBenign || isLikelyBenign)) ||
+    (isPathogenic && (bs >= 1 || ba >= 1 || isBenign)) ||
+    (!isPathogenic && isLikelyPathogenic && (bs >= 1 || ba >= 1 || isBenign || isLikelyBenign)) ||
     (ba >= 1 && (pvs >= 1 || ps >= 1 || pm >= 2));
 
   let tier = 'VUS';
@@ -373,24 +374,25 @@ export function classifyAcmg2015(selectedCodes = []) {
   };
 }
 
-export function computeQpcrStandardCurve(effPct = 100) {
+export function computeQpcrStandardCurve(effPct = 100, { noiseSd = 0 } = {}) {
   const eff = Math.max(70, Math.min(125, safeNumInput(effPct, 100)));
-  const slope = Number((-1 / Math.log10(1 + eff / 100)).toFixed(2));
-  const miqeOk = eff >= 90 && eff <= 110;
-  const jitter = miqeOk ? [0, 0, 0, 0, 0] : [0, -0.68, 0.78, -0.58, 0.42];
+  const theoSlope = -1 / Math.log10(1 + eff / 100);
+  const sd = Math.max(0, Math.min(1.5, Number(noiseSd) || 0));
+  const noisePattern = [0, -1.8, 2.2, -1.6, 1.2];
   const baseCt = 19.0;
   const points = [0, -1, -2, -3, -4].map((logDil, idx) => ({
     logDil,
-    ct: Number((baseCt + slope * logDil + jitter[idx]).toFixed(2))
+    ct: Number((baseCt + theoSlope * logDil + noisePattern[idx] * sd).toFixed(2))
   }));
-  // R² calculado exatamente a partir dos pontos plotados (zero contradição geométrica)
+  // Regressão linear OLS real (slope e R²) sobre os pontos plotados — desacopla linearidade R² de eficiência E%
   const mx = points.reduce((a, p) => a + p.logDil, 0) / points.length;
   const my = points.reduce((a, p) => a + p.ct, 0) / points.length;
   const num = points.reduce((a, p) => a + (p.logDil - mx) * (p.ct - my), 0);
   const denX = points.reduce((a, p) => a + (p.logDil - mx) ** 2, 0);
   const denY = points.reduce((a, p) => a + (p.ct - my) ** 2, 0);
-  const r2 = denX > 0 && denY > 0 ? Number(((num * num) / (denX * denY)).toFixed(4)) : 1;
-  return { eff, slope, r2, points };
+  const slope = denX > 0 ? Number((num / denX).toFixed(2)) : Number(theoSlope.toFixed(2));
+  const r2 = denX > 0 && denY > 0 ? Number(Math.min(1, (num * num) / (denX * denY)).toFixed(4)) : 1;
+  return { eff, slope, r2, noiseSd: sd, points };
 }
 
 export function computeMeltCurve({ tmAmplicon = 82.5, hasPrimerDimer = false } = {}) {
@@ -430,7 +432,7 @@ export function computeQpcrDdct({
   const dCtRef = ctRefCtrl - ctRefTreat;
   const rawRatio = Math.pow(eT, dCtTarget) / Math.pow(eR, dCtRef);
   const foldChange = Number(rawRatio.toFixed(2));
-  const log2Fc = Number((Math.log2(Math.max(1e-6, rawRatio))).toFixed(2));
+  const log2Fc = rawRatio > 0 ? Number(Math.log2(rawRatio).toFixed(2)) : -Infinity;
   const miqeOk = effT >= 90 && effT <= 110 && effR >= 90 && effR <= 110;
   const miqeNote = miqeOk
     ? 'MIQE (90–110% ✓)'
@@ -517,6 +519,9 @@ export function inferCustomPedigreePatterns(members = [], { consang = false } = 
     }
   }
 
+  if (hasSameSexParents) {
+    return ['Aviso: par parental com mesmo sexo (ajuste Sexo □/○ para avaliar herança mendeliana/ligada ao X/MT)'];
+  }
   // AD: normalmente não pula geração nem possui portador assintomático (salvo penetrância incompleta)
   if (!hasUnaffectedParentsOfAffected && !hasAnyCarrier) compat.push('Autossômica Dominante (AD)');
   // AR: excluída se dois pais afetados (aa × aa) tiverem filho não afetado
@@ -527,23 +532,19 @@ export function inferCustomPedigreePatterns(members = [], { consang = false } = 
       compat.push(hasUnaffectedParentsOfAffected ? 'Autossômica Recessiva (AR · fortemente sugerida)' : 'Autossômica Recessiva (AR · possível c/ casamentos de portadores)');
     }
   }
-  if (!hasSameSexParents) {
-    // XR: exclui homem portador assintomático (hemizigoto), mãe XaXa com filho normal, filha afetada c/ pai normal, e pais XaY × XaXa c/ filho normal
-    if (!hasMaleCarrier && !hasMotherAffectedWithUnaffectedSon && !hasAffectedDaughterWithUnaffectedFather && !hasTwoAffectedParentsWithUnaffectedKid) {
-      compat.push(hasMaleToMale
-        ? 'Ligada ao X Recessiva (XR · possível apenas se mãe for portadora assintomática)'
-        : 'Ligada ao X Recessiva (XR)');
-    }
-    // XD: exclui qualquer portador assintomático, pai → filho homem (c/ mãe normal) e exige todas as filhas de pai afetado afetadas
-    if (!hasAnyCarrier && !hasMaleToMale && !hasUnaffectedParentsOfAffected && (!hasFatherAffectedWithKids || hasFatherAffectedToAllDaughters)) {
-      compat.push('Ligada ao X Dominante (XD)');
-    }
-    // MT: pai afetado (sem mãe afetada) nunca transmite; mãe afetada transmite para 100% da prole; sem portador mendeliano clássico
-    if (!hasAnyCarrier && !hasFatherOnlyAffectedKid && !hasMotherAffectedWithUnaffectedKid && !hasUnaffectedParentsOfAffected) {
-      compat.push('Mitocondrial (MT)');
-    }
-  } else {
-    compat.push('Aviso: par parental com mesmo sexo (ajuste Sexo □/○ para avaliar herança ligada ao X/MT)');
+  // XR: exclui homem portador assintomático (hemizigoto), mãe XaXa com filho normal, filha afetada c/ pai normal, e pais XaY × XaXa c/ filho normal
+  if (!hasMaleCarrier && !hasMotherAffectedWithUnaffectedSon && !hasAffectedDaughterWithUnaffectedFather && !hasTwoAffectedParentsWithUnaffectedKid) {
+    compat.push(hasMaleToMale
+      ? 'Ligada ao X Recessiva (XR · possível apenas se mãe for portadora assintomática)'
+      : 'Ligada ao X Recessiva (XR)');
+  }
+  // XD: exclui qualquer portador assintomático, pai → filho homem (c/ mãe normal) e exige todas as filhas de pai afetado afetadas
+  if (!hasAnyCarrier && !hasMaleToMale && !hasUnaffectedParentsOfAffected && (!hasFatherAffectedWithKids || hasFatherAffectedToAllDaughters)) {
+    compat.push('Ligada ao X Dominante (XD)');
+  }
+  // MT: pai afetado (sem mãe afetada) nunca transmite; mãe afetada transmite para 100% da prole; sem portador mendeliano clássico
+  if (!hasAnyCarrier && !hasFatherOnlyAffectedKid && !hasMotherAffectedWithUnaffectedKid && !hasUnaffectedParentsOfAffected) {
+    compat.push('Mitocondrial (MT)');
   }
   if (!compat.length) {
     return ['Padrão atípico (possível penetrância incompleta, mutação de novo, heterogeneidade ou fenocópia)'];
@@ -683,7 +684,9 @@ export function computeLinkageDisequilibrium({
   generations = 30
 } = {}) {
   const raw = [Math.max(0, Number(fAB) || 0), Math.max(0, Number(fAb) || 0), Math.max(0, Number(faB) || 0), Math.max(0, Number(fab) || 0)];
-  const sum = raw.reduce((a, b) => a + b, 0) || 1;
+  const rawSum = raw.reduce((a, b) => a + b, 0);
+  const sum = rawSum || 1;
+  const wasRenormalized = rawSum > 0 && Math.abs(rawSum - 1) > 0.01;
   const [pAB, pAb, paB, pab] = raw.map(v => v / sum);
 
   const pA = pAB + pAb;
@@ -728,6 +731,8 @@ export function computeLinkageDisequilibrium({
     significant: chi2 >= 3.84,
     r: rec,
     halfLife,
+    rawSum: Number(rawSum.toFixed(3)),
+    wasRenormalized,
     trajectory
   };
 }

@@ -35,6 +35,7 @@ export function createBasicLabsController({
 } = {}) {
   let lastCrisprEdited = '';
   let lastCrisprTarget = null;
+  let lastCrisprCodingDna = '';
   let renderPedigreeFn = null;
 
   const pushUndoSnapshot = (v) => onPushUndo?.(v);
@@ -49,6 +50,7 @@ export function createBasicLabsController({
       exportSvgAsPng($('crispr-map-svg')?.querySelector('svg'), 'mapa-crispr.png');
     });
     const selectCrisprTarget = (codingDna, target) => {
+      lastCrisprCodingDna = codingDna;
       lastCrisprTarget = target;
       if ($('crispr-base-apply-btn')) $('crispr-base-apply-btn').hidden = true;
       const mode = document.querySelector('input[name="crispr-mode"]:checked')?.value || 'nhej';
@@ -62,11 +64,14 @@ export function createBasicLabsController({
       const cutTag = target.cutType === 'staggered' ? "corte escalonado 5'-overhang" : 'corte cego (DSB)';
       const hdrClean = donor.toUpperCase().replace(/[^ATCG]/g, '');
       const hdrWarn = mode === 'hdr' && donor.trim() && !hdrClean.length ? '\n# Aviso: molde doador sem bases A/T/C/G válidas (sequência preservada).' : '';
-      const hdrCheck = mode === 'hdr' && hdrClean.length ? `\n${checkHdrPamPreservation(editedCoding, target).note}` : hdrWarn;
+      const hdrCenteredNote = (mode === 'hdr' && hdrClean.length > 0 && editedCoding.length === codingDna.length && hdrClean.length < 10)
+        ? '\n# Nota HDR: molde curto sem braços de homologia (4–6 nt) — aplicada substituição centrada no corte.'
+        : '';
+      const hdrCheck = mode === 'hdr' && hdrClean.length ? `\n${checkHdrPamPreservation(editedCoding, target).note}${hdrCenteredNote}` : hdrWarn;
       $('crispr-diff-preview').textContent = `# ${target.nuclease === 'cas12a' ? 'LbCas12a' : 'SpCas9'} (${target.strand}) · PAM ${target.pam} · ${cutTag}\n- Original 5'→3' (${codingDna.length} nt): ${codingDna}\n+ Editado  5'→3' (${editedCoding.length} nt): ${editedCoding}${hdrCheck}`;
     };
     const runCrisprScan = () => {
-      const rawIn = String($('wb-dna-input').value || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+      const rawIn = String($('wb-dna-input').value || '').replace(/^>.*$/gm, '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
       const isCodingInput = Boolean($('wb-coding-mode')?.checked);
       const dna = isCodingInput ? rawIn : convertCodingToTemplate(rawIn);
       const includeNag = Boolean($('crispr-include-nag')?.checked);
@@ -128,6 +133,16 @@ export function createBasicLabsController({
     };
     $('crispr-scan-btn')?.addEventListener('click', runCrisprScan);
     $('crispr-nuclease')?.addEventListener('change', runCrisprScan);
+    $('crispr-include-nag')?.addEventListener('change', runCrisprScan);
+    $('crispr-grna-filter')?.addEventListener('input', runCrisprScan);
+    document.querySelectorAll('input[name="crispr-mode"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        if (lastCrisprTarget && lastCrisprCodingDna) selectCrisprTarget(lastCrisprCodingDna, lastCrisprTarget);
+      });
+    });
+    $('crispr-donor-input')?.addEventListener('input', () => {
+      if (lastCrisprTarget && lastCrisprCodingDna) selectCrisprTarget(lastCrisprCodingDna, lastCrisprTarget);
+    });
     renderCrisprMap($('crispr-map-svg'), '', null);
     if ($('crispr-apply-btn')) {
       $('crispr-apply-btn').addEventListener('click', () => {
@@ -181,9 +196,10 @@ export function createBasicLabsController({
         ]
         : Object.entries(counts).map(([k, v]) => ({ label: `Fenótipo ${k}`, count: v }));
       renderPhenotypeBars($('mendel-bars'), barItems);
+      const domLabels = { incomplete: 'Dominância Incompleta', codominance: 'Codominância' };
       const phenoStr = dom === 'complete'
         ? `Fenótipos: ${(domCount / 4) * 100}% Dominante | ${((counts.aa || 0) / 4) * 100}% Recessivo`
-        : `Fenótipos (${dom}): ${genoStr}`;
+        : `Fenótipos (${domLabels[dom] || dom}): ${genoStr}`;
       $('mendel-summary').textContent = `Genótipos → ${genoStr} · ${phenoStr}`;
     };
     ['mendel-p1', 'mendel-p2', 'mendel-dom'].forEach(id => $(id)?.addEventListener('change', renderMendel));
@@ -365,6 +381,9 @@ export function createBasicLabsController({
     });
     renderLinkage();
 
+    $('mendel-link-png-btn')?.addEventListener('click', () => {
+      exportSvgAsPng($('link-crossover-svg')?.querySelector('svg'), 'crossing-over-ligacao-proteinsynthesis.png');
+    });
     const renderThreePoint = () => {
       const res = computeThreePointCross({
         nPar: numInput('tp-par', 760),
@@ -373,7 +392,12 @@ export function createBasicLabsController({
         nDco: numInput('tp-dco', 10)
       });
       if ($('tp-out')) {
-        $('tp-out').textContent = `Total N=${res.total} | d(A–B)=${res.dAB} cM · d(B–C)=${res.dBC} cM | DCO esp.=${res.expDco} | Coincidência c=${res.coc} | Interferência I=${res.interference}`;
+        if (!res.valid) {
+          $('tp-out').textContent = 'Informe ao menos 1 descendente (N > 0) nas classes fenotípicas para calcular o mapa de 3 pontos.';
+          return;
+        }
+        const warnR = (res.dAB > 50 || res.dBC > 50) ? ' · ⚠ Recombinação > 50% (loci não ligados / sorteio independente)' : '';
+        $('tp-out').textContent = `Total N=${res.total} | d(A–B)=${res.dAB} cM · d(B–C)=${res.dBC} cM | DCO esp.=${res.expDco} | Coincidência c=${res.coc} | Interferência I=${res.interference}${warnR}`;
         let mapHost = $('tp-map-svg');
         if (!mapHost) {
           mapHost = document.createElement('div');
@@ -385,6 +409,9 @@ export function createBasicLabsController({
       }
     };
     ['tp-par', 'tp-sco1', 'tp-sco2', 'tp-dco'].forEach(id => $(id)?.addEventListener('change', renderThreePoint));
+    $('tp-map-png-btn')?.addEventListener('click', () => {
+      exportSvgAsPng($('tp-map-svg')?.querySelector('svg'), 'mapa-3-pontos-proteinsynthesis.png');
+    });
     renderThreePoint();
   };
 
@@ -397,32 +424,38 @@ export function createBasicLabsController({
       const obsAaInput = numInput('hw-aa-het', 95);
       const obsaa = numInput('hw-aa-rec', 35);
       const totalSlider = Math.max(1, numInput('hw-n', 200));
+      const obsSum = obsAAInput + obsAaInput + obsaa;
       const n = mode === 'q2'
-        ? (isBasic ? Math.max(obsaa + 1, totalSlider) : Math.max(1, obsAAInput + obsAaInput + obsaa))
-        : (mode === 'counts' ? Math.max(1, obsAAInput + obsAaInput + obsaa) : totalSlider);
-      const p = mode === 'q2' ? Math.max(0, 1 - Math.sqrt(Math.max(0, obsaa / n))) : numInput('hw-p', 0.6);
+        ? (isBasic ? Math.max(obsaa + 1, totalSlider) : Math.max(1, obsSum))
+        : (mode === 'counts' ? Math.max(1, obsSum) : totalSlider);
+      const pFromQ2 = Math.max(0, 1 - Math.sqrt(Math.max(0, obsaa / n)));
+      const p = mode === 'q2' ? pFromQ2 : Math.max(0, Math.min(1, numInput('hw-p', 0.6)));
       const obsAA = isBasic && mode === 'q2' ? Math.round(p * p * n) : obsAAInput;
       const obsAa = isBasic && mode === 'q2' ? Math.max(0, n - obsAA - obsaa) : obsAaInput;
-      // Em modo 'p': respeita estritamente p(A) informado pelo usuário; em 'counts': estima p̂ via MLE; em 'q2': usa p = 1 - sqrt(aa/N) (gl=1).
-      const useSampleMle = mode === 'counts';
+      // Em 'p': respeita p(A) e N total informados; em 'counts' ou 'q2' (Interm/Avançado): usa p̂ MLE válido para χ²₁!
+      const useSampleMle = mode === 'counts' || (mode === 'q2' && !isBasic);
       const estimatedFromSample = mode === 'counts' || mode === 'q2';
-      const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa, { useSampleMle, estimatedFromSample });
+      const res = computeHardyWeinberg(p, n, obsAA, obsAa, obsaa, { useSampleMle, estimatedFromSample, forceTotalN: mode === 'p' });
       if ($('hw-p') && (mode === 'q2' || mode === 'counts')) $('hw-p').value = Number(res.p).toFixed(3);
       const box = $('hw-results');
       if (!box) return;
       box.textContent = '';
       const chiLabel = mode === 'q2'
-        ? (isBasic ? 'Estimativa q = √(aa/N)' : `Teste χ² (gl=${res.df})`)
+        ? (isBasic ? 'Estimativa q = √(aa/N)' : `Teste χ² (gl=${res.df} · MLE)`)
         : `Teste χ² (gl=${res.df})`;
+      const pValTxt = res.pValue !== undefined ? ` · p=${res.pValue < 0.001 ? '<0.001' : res.pValue.toFixed(3)}` : '';
       const chiVal = mode === 'q2' && isBasic
         ? 'Dominância completa (requer AA/Aa observados p/ χ²)'
-        : `${res.chi2} (${res.inEquilibrium ? 'Em equilíbrio' : 'Desvio sig.'})`;
-      [
-        ['Alelo p / q (p̂ MLE)', `${res.p} / ${res.q} (${res.pHat})`],
+        : `${res.chi2}${pValTxt} (${res.inEquilibrium ? 'Equilíbrio' : 'Desvio sig.'})`;
+      const q2Suffix = (mode === 'q2' && !isBasic) ? ` · q√=${(1 - pFromQ2).toFixed(3)}` : '';
+      const tiles = [
+        ['Alelo p / q (p̂ MLE)', `${res.p} / ${res.q} (${res.pHat})${q2Suffix}`],
         ['p² / 2pq / q²', `${res.p2} / ${res.pq2} / ${res.q2}`],
-        ['Esperado (N)', `${res.expAA} / ${res.expAa} / ${res.expaa}`],
+        [`Esperado (N=${n})`, `${res.expAA} / ${res.expAa} / ${res.expaa}`],
         [chiLabel, chiVal]
-      ].forEach(([k, v]) => {
+      ];
+      if (!isBasic) tiles.push(['Coef. Endogamia F_IS', `${res.fIs >= 0 ? '+' : ''}${res.fIs} (${res.fIs > 0.05 ? 'déficit het.' : (res.fIs < -0.05 ? 'excesso het.' : 'panmixia')})`]);
+      tiles.forEach(([k, v]) => {
         const tile = document.createElement('div');
         tile.className = 'metric-tile';
         const s = document.createElement('span');
@@ -468,42 +501,60 @@ export function createBasicLabsController({
       }
     };
     const renderDrift = () => {
-      const p0 = numInput('hw-p', 0.6);
+      const p0 = Math.max(0, Math.min(1, numInput('hw-p', 0.6)));
       const ne = Math.max(20, numInput('hw-ne', 200));
       const fitness = {
-        wAA: numInput('hw-w-aa', 1),
-        wAa: numInput('hw-w-ab', 1.15),
-        waa: numInput('hw-w-bb', 0.6)
+        wAA: Math.max(0, numInput('hw-w-aa', 1)),
+        wAa: Math.max(0, numInput('hw-w-ab', 1.15)),
+        waa: Math.max(0, numInput('hw-w-bb', 0.6))
       };
-      const migration = Math.max(0, numInput('hw-mig', 0));
-      const inbreedingF = Math.max(0, numInput('hw-inbreed', 0));
+      const migration = Math.max(0, Math.min(0.5, numInput('hw-mig', 0)));
+      const pMigrant = Math.max(0, Math.min(1, numInput('hw-p-mig', 0.5)));
+      const inbreedingF = Math.max(0, Math.min(1, numInput('hw-inbreed', 0)));
       const bottleneck = Boolean($('hw-bottleneck')?.checked);
-      const opts = { migration, pMigrant: 0.5, inbreedingF, bottleneck };
+      const opts = { migration, pMigrant, inbreedingF, bottleneck };
       const runs = simulateDriftAndSelection(p0, ne, 50, fitness, 5, opts);
       const detSeries = computeDeterministicTrajectory(p0, 50, { fitness, ...opts });
       renderDriftSvg($('hw-drift-chart'), runs, p0, { detSeries, bottleneck });
     };
-    const renderBreeding = () => {
+    const renderBreeding = (source = '') => {
+      const vA = Math.max(0, numInput('breed-va', 40));
+      const vD = Math.max(0, numInput('breed-vd', 15));
+      const vE = Math.max(0, numInput('breed-ve', 45));
+      const sigmaP = Math.sqrt(Math.max(0.0001, vA + vD + vE));
+      const sEl = $('breed-s');
+      const iEl = $('breed-bulmer-i');
+      if (source === 'i' || source === 'var') {
+        const iVal = Math.max(0.1, Math.min(2.8, numInput('breed-bulmer-i', 1.4)));
+        if (sEl) sEl.value = (iVal * sigmaP).toFixed(1);
+      } else if (source === 's' && iEl) {
+        const sVal = numInput('breed-s', 14);
+        const newI = Math.max(0.1, Math.min(2.8, Math.abs(sVal) / sigmaP));
+        iEl.value = newI.toFixed(2);
+        iEl.dispatchEvent(new Event('change'));
+      }
       const res = computeBreedingResponse({
-        vA: numInput('breed-va', 40),
-        vD: numInput('breed-vd', 15),
-        vE: numInput('breed-ve', 45),
-        selectionDiff: numInput('breed-s', 12)
+        vA,
+        vD,
+        vE,
+        selectionDiff: numInput('breed-s', 14)
       });
       if ($('breed-h2-badge')) $('breed-h2-badge').textContent = `h² = ${res.h2.toFixed(2)} · H² = ${res.H2.toFixed(2)}`;
       if ($('breed-out')) {
-        $('breed-out').textContent = `Vₚ = ${res.vP} | h² (restrita) = ${res.h2} | R = h²·S = ${res.R >= 0 ? '+' : ''}${res.R} un./geração → Média em 10 gerações: 100 → ${res.finalMean}`;
+        $('breed-out').textContent = `Vₚ = ${res.vP} (σₚ = ${sigmaP.toFixed(1)}) | h² (restrita) = ${res.h2} | R = h²·S = ${res.R >= 0 ? '+' : ''}${res.R} un./geração → Média em 10 gerações: 100 → ${res.finalMean}`;
       }
     };
-    ['breed-va', 'breed-vd', 'breed-ve', 'breed-s'].forEach(id => $(id)?.addEventListener('change', renderBreeding));
-    renderBreeding();
+    ['breed-va', 'breed-vd', 'breed-ve'].forEach(id => $(id)?.addEventListener('change', () => renderBreeding('var')));
+    $('breed-bulmer-i')?.addEventListener('change', () => renderBreeding('i'));
+    $('breed-s')?.addEventListener('change', () => renderBreeding('s'));
+    renderBreeding('i');
     $('hw-calc-btn')?.addEventListener('click', () => { renderHw(); renderDrift(); markMissionDone('popgen_hw'); });
     $('hw-drift-btn')?.addEventListener('click', () => { renderDrift(); markMissionDone('popgen_hw'); });
     $('hw-drift-png-btn')?.addEventListener('click', () => {
       exportSvgAsPng($('hw-drift-chart')?.querySelector('svg'), 'deriva-selecao-proteinsynthesis.png');
     });
-    ['hw-ne', 'hw-mig', 'hw-inbreed', 'hw-bottleneck'].forEach(id => $(id)?.addEventListener('change', () => { renderDrift(); markMissionDone('popgen_hw'); }));
-    $('hw-input-mode')?.addEventListener('change', () => { renderHw(); markMissionDone('popgen_hw'); });
+    ['hw-ne', 'hw-w-aa', 'hw-w-ab', 'hw-w-bb', 'hw-mig', 'hw-p-mig', 'hw-inbreed', 'hw-bottleneck'].forEach(id => $(id)?.addEventListener('change', () => { renderDrift(); markMissionDone('popgen_hw'); }));
+    ['hw-input-mode', 'hw-n'].forEach(id => $(id)?.addEventListener('change', () => { renderHw(); markMissionDone('popgen_hw'); }));
     renderHw();
     renderDrift();
   };
@@ -541,9 +592,13 @@ export function createBasicLabsController({
       host.textContent = '';
       host.appendChild(renderPedigreeSvg(key, {
         showGenotypes: !blind && layer !== 'basic',
-        showCarriers: layer !== 'basic',
+        showCarriers: !blind && layer !== 'basic',
         consang
       }));
+      const sonsWrap = $('pedigree-bayes-sons')?.closest('label');
+      const qWrap = $('pedigree-bayes-q')?.closest('label');
+      if (sonsWrap) sonsWrap.hidden = blind || key !== 'XR';
+      if (qWrap) qWrap.hidden = blind || key !== 'AR';
       const pat = PEDIGREE_PATTERNS[key];
       const normalSons = numInput('pedigree-bayes-sons', 0);
       const qFreq = numInput('pedigree-bayes-q', 0.02);

@@ -13,7 +13,7 @@ test('Série 7E — SW v115, split modular advanced_genomics_renderers.js e CSS 
   const labsCss = fs.readFileSync(path.join(root, 'assets/style/beta/labs_research.css'), 'utf8');
   const evalCss = fs.readFileSync(path.join(root, 'assets/style/beta/eval_pedagogy.css'), 'utf8');
 
-  assert.match(sw, /protein-synthesis-beta-v123/);
+  assert.match(sw, /protein-synthesis-beta-v124/);
   assert.match(sw, /advanced_genomics_renderers\.js/);
   assert.ok(agStudio.split('\n').length < 600, 'advanced_genomics_studio.js deve ficar enxuto após split');
   assert.ok(agRend.split('\n').length < 1250, 'advanced_genomics_renderers.js deve ficar < 1250 linhas');
@@ -37,11 +37,13 @@ test('Série 7E — Laboratórios Core & Pesquisa: 24 G-bands, Meiose M-II, CRIS
   assert.match(le, /if \(consang && !isMt\)/);
   assert.match(le, /\['I', 44\], \['II', 136\], \['III', 234\]/);
 
-  // qPCR R² real calculado dos pontos + inclinação ln(1+E/100) + Threshold arrastável + Melt eixos
+  // qPCR R² real calculado dos pontos (desacoplado de E%) + inclinação ln(1+E/100) + Threshold arrastável + Melt eixos
   const stdOk = computeQpcrStandardCurve(100);
-  const stdBad = computeQpcrStandardCurve(75);
-  assert.ok(stdOk.r2 > 0.995, 'MIQE OK deve ter R² > 0.995');
-  assert.ok(stdBad.r2 < 0.995 && stdBad.r2 > 0.95, 'Fora MIQE deve ter R² realista calculado dos pontos');
+  const stdLowEffClean = computeQpcrStandardCurve(75);
+  const stdNoisy = computeQpcrStandardCurve(100, { noiseSd: 0.35 });
+  assert.ok(stdOk.r2 > 0.995, 'Pipetagem limpa E=100% deve ter R² > 0.995');
+  assert.ok(stdLowEffClean.r2 > 0.995, 'Eficiência baixa (75%) com pipetagem limpa mantém linearidade R² > 0.995');
+  assert.ok(stdNoisy.r2 < 0.995 && stdNoisy.r2 > 0.94, 'Ruído de pipetagem (noiseSd=0.35) reduz R² realista dos pontos');
   assert.match(rs, /Math\.log\(1 \+ Math\.max/);
   assert.match(rs, /−dF\/dT/);
   assert.match(rs, /Temperatura \(°C\)/);

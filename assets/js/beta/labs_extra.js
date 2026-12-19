@@ -82,7 +82,7 @@ export function computeBayesianCarrierRisk(patternKey, { consang = false, normal
     const fold = riskPop > 0 ? (riskConsang / riskPop).toFixed(1) : '1.0';
     const base = 'Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%).';
     return consang
-      ? `${base} Prole de primos de 1º grau (F = 1/16, q = ${q}): risco populacional aa sobe de ${(riskPop * 100).toFixed(2)}% para ${(riskConsang * 100).toFixed(2)}% (${fold}× maior).`
+      ? `${base} Prole de primos de 1º grau (F = 1/16, q = ${q}): risco populacional a priori aa sobe de ${(riskPop * 100).toFixed(2)}% para ${(riskConsang * 100).toFixed(2)}% (${fold}× maior; entre portadores obrigatórios Aa×Aa permanece 25%).`
       : `${base} Na população geral (q = ${q}), homozigose q² = ${(riskPop * 100).toFixed(2)}% e portadores 2pq = ${(2 * p * q * 100).toFixed(1)}%.`;
   }
   if (patternKey === 'XR') {
@@ -361,7 +361,7 @@ export function simulateNondisjunction(phase = 'meiosis1', origin = 'maternal') 
   }
   return {
     gametes: ['n (Normal)', 'n (Normal)', 'n + 1 (Dissômico)', 'n - 1 (Nulissômico)'],
-    zygotes: '50% Normais (2n) · 25% Trissomia (2n+1) · 25% Monossomia (2n-1)'
+    zygotes: 'No ovócito II viável (não-disjunção M-II): 50% Trissomia (2n+1) · 50% Monossomia (2n−1) · 0% Normais (os 2 produtos n derivam do 1º corpúsculo polar)'
   };
 }
 

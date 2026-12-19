@@ -60,8 +60,8 @@ export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mg
     taOpt,
     taUsed,
     cycles: cyclesUsed,
-    dntpMm: Number(dntpMm) || 0.8,
-    primerNm: Number(primerNm) || 250,
+    dntpMm: Number.isFinite(Number(dntpMm)) ? Math.max(0, Number(dntpMm)) : 0.8,
+    primerNm: Number.isFinite(Number(primerNm)) && Number(primerNm) > 0 ? Number(primerNm) : 250,
     heteroDimerRisk,
     qualityNote: warnings.length
       ? `⚠ Atenção: ${warnings.join(' · ')}`
@@ -137,7 +137,16 @@ export function simulateVirtualDigest(codingDna = '', enzymeName = 'DdeI (HbS RF
   const cuts = [...cutSet].sort((a, b) => a - b);
   const enzLabel = enz2 ? `${enz1.name} + ${enz2.name}` : enz1.name;
   const noteLabel = enz2 ? `Digestão dupla (${enz1.site} + ${enz2.site})` : enz1.note;
-  if (!cuts.length) return { cuts: [], fragments: [seq.length], topology, enzyme: enzLabel, note: noteLabel };
+  if (!cuts.length) {
+    return {
+      cuts: [],
+      fragments: [seq.length],
+      topology,
+      isSupercoiled: topology === 'circular',
+      enzyme: enzLabel,
+      note: topology === 'circular' ? `${noteLabel} · cccDNA superenovelado (migração aparente ~0,72×)` : noteLabel
+    };
+  }
 
   const fragments = [];
   if (topology === 'circular') {
@@ -181,8 +190,8 @@ export function computeGelMigration({
       const rf = ((topLog - logBp) / denom) * timeScale;
       return Number(Math.max(0.03, rf).toFixed(4));
     }
-    const topLog = 3.80 + 0.28 * (2.0 - pct);
-    const denom = Math.max(1.55, 2.15 + 0.20 * (2.0 - pct));
+    const topLog = (ladderKey === '1kb' ? 4.22 : 3.80) + 0.28 * (2.0 - pct);
+    const denom = Math.max(1.55, (ladderKey === '1kb' ? 2.45 : 2.15) + 0.20 * (2.0 - pct));
     const rf = ((topLog - logBp) / denom) * timeScale;
     return Number(Math.max(0.03, rf).toFixed(4));
   };
@@ -204,10 +213,11 @@ export function computeGelMigration({
 
   const mappedLanes = allLanes.map((lane) => {
     const bands = (lane.frags || []).map((bp) => {
-      const rf = bpToRf(bp);
+      const effBp = lane.isSupercoiled ? Math.max(10, Math.round(bp * 0.72)) : bp;
+      const rf = bpToRf(effBp);
       const runOff = rf > 1.0;
       if (!lane.isLadder && runOff) runOffList.push(`${lane.label}: ${bp} pb`);
-      return { bp, rf, runOff };
+      return { bp, rf, runOff, isSupercoiled: Boolean(lane.isSupercoiled) };
     });
     if (!lane.isLadder) {
       for (let i = 0; i < bands.length; i++) {
@@ -329,7 +339,7 @@ export function scanCrisprOffTargets(dnaOrLoci = '', gRna = '', maxMismatches = 
               if (k < 8) seedMm++;
             }
           }
-          if (mm >= 1 && mm <= maxMismatches) {
+          if ((mm >= 1 || (!locus.isSelf && mm === 0)) && mm <= maxMismatches) {
             let risk = Math.pow(0.55, mm - seedMm) * Math.pow(0.25, seedMm);
             risk = Number((Math.min(1, risk) * 100).toFixed(1));
             hits.push({
@@ -360,7 +370,7 @@ export function scanCrisprOffTargets(dnaOrLoci = '', gRna = '', maxMismatches = 
               if (k >= 12) seedMm++; // 8 nt proximais ao PAM
             }
           }
-          if (mm >= 1 && mm <= maxMismatches) {
+          if ((mm >= 1 || (!locus.isSelf && mm === 0)) && mm <= maxMismatches) {
             // Score heurístico inspirado em CFD (Doench 2016): penaliza mais mismatches na Seed e PAM NAG
             let risk = Math.pow(0.55, mm - seedMm) * Math.pow(0.25, seedMm) * (pam.endsWith('GG') ? 1 : 0.25);
             risk = Number((Math.min(1, risk) * 100).toFixed(1));
@@ -430,7 +440,7 @@ export function computePairwiseAlignment(rawA = '', rawB = '', {
   mismatch = -1
 } = {}) {
   const cleanRe = mode === 'protein' ? /[^ACDEFGHIKLMNPQRSTVWY*]/g : /[^ATCGU]/g;
-  const MAX_LEN = 260;
+  const MAX_LEN = 420;
   const prep = (s) => {
     const cleaned = String(s || '').replace(/^>.*$/gm, '').toUpperCase().replace(cleanRe, '');
     return mode === 'dna' ? cleaned.replace(/U/g, 'T') : cleaned;

@@ -703,7 +703,7 @@ export function renderCrossingOverSvg(host, r = 0.2, phase = 'coupling') {
   drawLocus(locusBX, 109, par2[1], 'var(--base-t)');
 
   // Seta Meiose I + II
-  svg.appendChild(elSvg('text', { x: 286, y: 63, 'text-anchor': 'middle', 'font-size': 7.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Meiose'));
+  svg.appendChild(elSvg('text', { x: 286, y: 63, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Meiose'));
   svg.appendChild(elSvg('path', { d: 'M 270 72 H 298', stroke: 'var(--muted)', 'stroke-width': 2.2 }));
   svg.appendChild(elSvg('polygon', { points: '295,67 304,72 295,77', fill: 'var(--muted)' }));
 

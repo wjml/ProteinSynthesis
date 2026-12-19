@@ -735,9 +735,10 @@ test('Rodada K (Auditoria 11 Personas): Rigor Científico, NMD, PGx, VCF, Tavtig
   assert.equal(vcfMulti.variants[1].alt, 'G');
   assert.equal(vcfMulti.variants[2].vaf, null);
 
-  // 5. Sherman paradox (FMR1 paterno nunca >200) & FXN AR
+  // 5. Sherman paradox (FMR1 paterno: G2 filha <=200 estável, G3 neto >200 via transmissão materna obrigatória!) & FXN AR
   const patFmr1 = j1.simulateAnticipationPedigree('FMR1', 85, 'paternal');
-  assert.ok(patFmr1.generations.every(g => g.repeats <= 200));
+  assert.ok(patFmr1.generations[1].repeats <= 200, 'G2 (filha de pai transmissor) não expande para >200');
+  assert.ok(patFmr1.generations[2].repeats > 200, 'G3 (neto via transmissão materna da filha II-1) expande para >200 (Paradoxo de Sherman)');
   assert.match(j1.classifyRepeatExpansion('FXN', 120).clinicalNote, /bialélica/i);
 
   // 6. Research Engines: SantaLucia dNTP chelation, Bulmer vE=0, ACMG Tavtigian, SW U->T & noLocalHit
@@ -856,7 +857,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v123/);
+  assert.match(swSrc, /protein-synthesis-beta-v124/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1532,7 +1533,7 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   const basicLabsSrc = fs.readFileSync('assets/js/beta/workbench/basic_labs_controller.js', 'utf8');
   assert.match(basicLabsSrc, /import\s*\{[^}]*FALLBACK_DISEASES[^}]*\}\s*from\s*'\.\.\/bio\.js'/);
   const advGenSrc = fs.readFileSync('assets/js/beta/advanced_genomics_studio.js', 'utf8');
-  assert.match(advGenSrc, /lac\.repressorBound\s*\?\s*'off'\s*:\s*\(lac\.capActive\s*\?\s*'high'\s*:\s*'low'\)/);
+  assert.match(advGenSrc, /lac\.levelPct >= 50 \? 'high' : \(lac\.levelPct >= 6 \? 'low' : 'off'\)/);
   assert.match(pedJs, /caseId === 'case_lynch'/);
   assert.match(pedJs, /caseId === 'case_codeine'/);
   assert.match(tokensCss, /--warn:/);
@@ -1622,10 +1623,10 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.equal(quizMod.STATIC_QUIZ_BANK.some(q => q.hint.includes('Relacione o parâmetro experimental')), false);
   assert.equal(typeof quizMod.buildVisualRendererFromSpec({ kind: 'pedigree', patKey: 'AR' }), 'function');
   // Rodada 4 Auditoria: Curva Padrão qPCR, Pairwise truncated, VCF-ACMG-Bancada, LMS objetivo, mtDNA Cap 4, Radar 8 eixos, server 413/q=0 e elSvg unificado
-  const pwLong = resEng.computePairwiseAlignment('A'.repeat(294), 'A'.repeat(294), { mode: 'dna' });
+  const pwLong = resEng.computePairwiseAlignment('A'.repeat(450), 'A'.repeat(450), { mode: 'dna' });
   assert.equal(pwLong.truncated, true);
-  assert.equal(pwLong.origLenA, 294);
-  assert.equal(pwLong.maxLen, 260);
+  assert.equal(pwLong.origLenA, 450);
+  assert.equal(pwLong.maxLen, 420);
   assert.match(betaHtmlSrc, /data-qpcr-view="std"/);
   assert.match(betaHtmlSrc, /id="docente-lms-source"/);
   assert.match(betaHtmlSrc, /id="atlas-codon-code"/);
@@ -1662,7 +1663,7 @@ test('Rodada 5: Modularização estrutural (< 1.250 linhas em todo assets/js/bet
   assert.ok(betaJsFiles.length >= 45, `Esperava >= 45 arquivos em assets/js/beta, encontrou ${betaJsFiles.length}`);
 
   const swSrc = fs.readFileSync('sw.js', 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v123/);
+  assert.match(swSrc, /protein-synthesis-beta-v124/);
 
   const offenders = [];
   const missingFromSw = [];

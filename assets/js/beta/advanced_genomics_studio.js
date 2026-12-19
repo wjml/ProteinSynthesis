@@ -35,7 +35,7 @@ import {
 } from './advanced_genomics_renderers.js';
 import { $ } from './core/dom_utils.js';
 
-export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSendToAcmg, onSendToWorkbench } = {}) {
+export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSendToAcmg, onSendToWorkbench, showBetaToast } = {}) {
   const mounted = new Set();
 
   const mountRegulationLab = () => {
@@ -114,7 +114,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
       const lactose = $('lac-lactose-select')?.value === 'present';
       const genotype = $('lac-genotype-select')?.value || 'wt';
       const lac = simulateLacOperon({ glucose, lactose, genotype });
-      const expected = lac.repressorBound ? 'off' : (lac.capActive ? 'high' : 'low');
+      const expected = lac.levelPct >= 50 ? 'high' : (lac.levelPct >= 6 ? 'low' : 'off');
       const ok = btn.dataset.lacPoe === expected;
       lacPoeRevealed = true;
       lacPoeCard.querySelectorAll('[data-lac-poe]').forEach((b) => {
@@ -162,6 +162,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     };
     const markRegClinMission = () => document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } }));
     ['repair-pathway-select', 'sl-brca-check', 'sl-brca-zygosity', 'sl-parpi-check'].forEach(id => $(id)?.addEventListener('change', () => { renderRepair(); markRegClinMission(); }));
+    $('repair-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('repair-svg-host')?.querySelector('svg'), 'reparo-dna-proteinsynthesis.png'));
     renderRepair();
 
     // 3. Epigenética & Imprinting 15q / XIST (Cromatina 3D + Ideograma Vivo MS-MLPA)
@@ -187,6 +188,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     };
     ['epi-meth-slider', 'epi-acet-slider'].forEach(id => $(id)?.addEventListener('input', () => { renderEpigenetics(); markRegClinMission(); }));
     $('imp-scenario-select')?.addEventListener('change', () => { renderEpigenetics(); markRegClinMission(); });
+    $('epi-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('epi-svg-host')?.querySelector('svg'), 'epigenetica-imprinting-proteinsynthesis.png'));
     renderEpigenetics();
 
     // 4. Splicing & NMD (m⁷G + Start-Proximal ≤100 nt + EJC −24 nt + 3'-UTR Íntron + Ribossomo)
@@ -213,6 +215,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
         markRegClinMission();
       });
     });
+    $('nmd-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('nmd-svg-host')?.querySelector('svg'), 'nmd-regra-50-55nt-proteinsynthesis.png'));
     renderNmd();
   };
 
@@ -259,6 +262,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     };
     $('pgx-gene-select')?.addEventListener('change', () => { syncPgxDiplotypes(); renderPgx(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } })); });
     $('pgx-diplotype-select')?.addEventListener('change', () => { renderPgx(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } })); });
+    $('pgx-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('pgx-svg-host')?.querySelector('svg'), 'farmacogenetica-cpic-proteinsynthesis.png'));
     syncPgxDiplotypes();
     renderPgx();
 
@@ -294,7 +298,10 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
       const parsed = parseAndEvaluateVcf(rawVcf, { minDp, minGq, minVaf });
       lastParsedVcf = parsed;
       if ($('vcf-summary-badge')) {
-        $('vcf-summary-badge').textContent = `${parsed.qcPassed}/${parsed.total} variantes PASS QC`;
+        const extra = [];
+        if (parsed.skippedLines > 0) extra.push(`⚠ ${parsed.skippedLines} linha(s) ignorada(s)`);
+        if (parsed.truncated) extra.push('⚠ truncado em 500 linhas');
+        $('vcf-summary-badge').textContent = `${parsed.qcPassed}/${parsed.total} variantes PASS QC${extra.length ? ` · ${extra.join(' · ')}` : ''}`;
       }
       if (tbody) {
         tbody.textContent = '';
@@ -304,7 +311,8 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
           tr.setAttribute('aria-label', `Selecionar variante ${v.gene} ${v.chrom}:${v.pos} ${v.ref} para ${v.alt}`);
           if (idx === selectedVcfIdx) tr.className = 'is-selected';
           const vafStr = v.vafPct !== null ? `${v.vafPct}%` : 'N/D';
-          const cells = [v.gene, `${v.chrom}:${v.pos}`, `${v.ref}→${v.alt}`, `${v.dp}×`, vafStr, `GQ ${v.gq}`, `${v.sbMetric}:${v.sb}`, v.callClass];
+          const gqStr = v.gq !== null && v.gq !== undefined ? `GQ ${v.gq}` : 'GQ N/D';
+          const cells = [v.gene, `${v.chrom}:${v.pos}`, `${v.ref}→${v.alt}`, `${v.dp}×`, vafStr, gqStr, `${v.sbMetric}:${v.sb}`, v.callClass];
           cells.forEach((cTxt, cIdx) => {
             const td = document.createElement('td');
             if (cIdx === cells.length - 1) {
@@ -381,13 +389,20 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
       ].map(esc).join(','))];
       downloadBlob?.(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' }), 'variantes-vcf-proteinsynthesis.csv');
     });
+    $('vcf-pileup-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('vcf-pileup-svg')?.querySelector('svg'), 'vcf-pileup-igv-proteinsynthesis.png'));
     $('vcf-send-acmg-btn')?.addEventListener('click', () => {
       const activeVar = lastParsedVcf?.variants?.[selectedVcfIdx] || lastParsedVcf?.variants?.[0];
       if (!activeVar) return;
+      if (!activeVar.passQc) {
+        const msg = `Variante ${activeVar.gene || activeVar.id} falhou no QC (${activeVar.callClass}): artefatos técnicos exigem exclusão ou validação ortogonal (Sanger), nunca classificação benigna BA1 no ACMG.`;
+        if (showBetaToast) showBetaToast(msg, 'fa-exclamation-triangle');
+        else if ($('vcf-summary-badge')) $('vcf-summary-badge').textContent = `⚠ ${msg}`;
+        return;
+      }
       const gene = String(activeVar.gene || '').toUpperCase();
       const payload = gene === 'HBB' ? 'hbs'
         : (gene === 'BRCA1' ? 'brca1'
-          : (gene === 'TP53' ? 'tp53' : (activeVar.passQc ? ['PM2', 'PP3'] : ['BA1'])));
+          : (gene === 'TP53' ? 'tp53' : ['PM2', 'PP3']));
       onSendToAcmg?.(payload, activeVar);
     });
     $('vcf-send-bench-btn')?.addEventListener('click', () => {
@@ -402,9 +417,16 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     renderVcf();
 
     // 3. Mutações Dinâmicas & Antecipação (Faixas de Limiar + Mini-Heredograma 3 Gerações)
+    const LOCUS_SLIDER_MAX = { HTT: 120, FMR1: 300, DMPK: 1000, FXN: 1000 };
     const renderRepeats = () => {
       const locusKey = $('rep-locus-select')?.value || 'HTT';
-      const repeats = safeNumInput($('rep-count-slider'), 42, { min: 1, max: 500 });
+      const sliderEl = $('rep-count-slider');
+      const maxForLocus = LOCUS_SLIDER_MAX[locusKey] || 300;
+      if (sliderEl) {
+        sliderEl.max = String(maxForLocus);
+        if (Number(sliderEl.value) > maxForLocus) sliderEl.value = String(maxForLocus);
+      }
+      const repeats = safeNumInput(sliderEl, 42, { min: 1, max: 1200 });
       const parentSex = $('rep-parent-sex')?.value || 'paternal';
       if ($('rep-count-val')) $('rep-count-val').textContent = `${repeats}×`;
       const cls = classifyRepeatExpansion(locusKey, repeats);
@@ -423,6 +445,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     const markClinMission = () => document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } }));
     $('rep-locus-select')?.addEventListener('change', () => { renderRepeats(); markClinMission(); });
     $('rep-count-slider')?.addEventListener('input', () => { renderRepeats(); markClinMission(); });
+    $('rep-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('rep-svg-host')?.querySelector('svg'), 'expansao-trincas-proteinsynthesis.png'));
     $('rep-parent-sex')?.addEventListener('change', () => { renderRepeats(); markClinMission(); });
     renderRepeats();
   };

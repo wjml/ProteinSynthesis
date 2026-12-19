@@ -401,13 +401,20 @@ export function computeThreePointCross({ nPar = 760, nSco1 = 110, nSco2 = 120, n
 
 // ─── Genética Populacional ───────────────────────────────────────────────────
 
-export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSampleMle = false, estimatedFromSample = false } = {}) {
+function erfcApprox(x) {
+  const z = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * z);
+  const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+  return poly * Math.exp(-z * z);
+}
+
+export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSampleMle = false, estimatedFromSample = false, forceTotalN = false } = {}) {
   const obsTotal = Math.max(0, Number(obsAA) + Number(obsAa) + Number(obaa));
   const pHat = obsTotal > 0 ? (2 * Number(obsAA) + Number(obsAa)) / (2 * obsTotal) : Number(pVal);
   const pRaw = Math.max(0, Math.min(1, useSampleMle && obsTotal > 0 ? pHat : Number(pVal)));
   const p = Number(pRaw.toFixed(4));
   const q = Number((1 - p).toFixed(4));
-  const nRef = obsTotal > 0 ? obsTotal : Math.max(1, Number(totalN) || 1);
+  const nRef = forceTotalN ? Math.max(1, Number(totalN) || 1) : (obsTotal > 0 ? obsTotal : Math.max(1, Number(totalN) || 1));
   const expAA = p * p * nRef;
   const expAa = 2 * p * q * nRef;
   const expaa = q * q * nRef;
@@ -417,6 +424,12 @@ export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSamp
   const df = monomorphic ? 0 : ((useSampleMle || estimatedFromSample) ? 1 : 2);
   const chi2Critical = df === 0 ? 0 : (df === 1 ? 3.841 : 5.991);
   const chi2 = Number.isFinite(chi2Raw) ? Number(chi2Raw.toFixed(3)) : Infinity;
+  const pValue = !Number.isFinite(chi2)
+    ? 0
+    : (df === 0 ? (chi2 === 0 ? 1 : 0) : (df === 1 ? Number(erfcApprox(Math.sqrt(chi2 / 2)).toFixed(4)) : Number(Math.exp(-chi2 / 2).toFixed(4))));
+  const hExp = 2 * p * q;
+  const hObs = obsTotal > 0 ? Number(obsAa) / obsTotal : hExp;
+  const fIs = hExp > 1e-9 ? Number((1 - hObs / hExp).toFixed(3)) : 0;
   return {
     p: Number(p.toFixed(3)),
     q: Number(q.toFixed(3)),
@@ -430,6 +443,8 @@ export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSamp
     chi2,
     df,
     chi2Critical,
+    pValue,
+    fIs,
     inEquilibrium: Number.isFinite(chi2) && (df === 0 ? chi2 === 0 : chi2 < chi2Critical)
   };
 }

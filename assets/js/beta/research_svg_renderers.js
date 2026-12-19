@@ -121,7 +121,7 @@ export function renderAgaroseGelSvg(host, {
   svg.appendChild(elSvg('line', { x1: 16, y1: yTop, x2: 16, y2: yBot, stroke: '#475569', 'stroke-width': 1 }));
   svg.appendChild(elSvg('text', {
     x: 11, y: (yTop + yBot) / 2, 'text-anchor': 'middle',
-    'font-size': 7.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8',
+    'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8',
     transform: `rotate(-90 11 ${((yTop + yBot) / 2).toFixed(1)})`
   }, 'Tamanho (pb)'));
 
@@ -194,8 +194,11 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
   if (!host) return { n: 0, pxPerBase: 26, padL: 36, variantPos: -1, indelPos: -1 };
   host.textContent = '';
 
-  const sWt = String(wtSeq || 'ATGGTGCACCTGACTCCTGAG').toUpperCase().replace(/[^ATCG]/g, '').slice(0, 300);
-  const sMutRaw = String(mutSeq || sWt).toUpperCase().replace(/[^ATCG]/g, '').slice(0, 300);
+  const rawWt = String(wtSeq || 'ATGGTGCACCTGACTCCTGAG').toUpperCase().replace(/[^ATCG]/g, '');
+  const rawMut = String(mutSeq || rawWt).toUpperCase().replace(/[^ATCG]/g, '');
+  const truncated = rawWt.length > 300 || rawMut.length > 300;
+  const sWt = rawWt.slice(0, 300);
+  const sMutRaw = rawMut.slice(0, 300);
   let sMut = sMutRaw;
   // Em indel_het, detecta a posição real da primeira divergência/indel entre WT e Mut quando houver
   let realDiffIdx = -1;
@@ -206,9 +209,11 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
   const indelPos = zygosity === 'indel_het'
     ? (realDiffIdx >= 2 && sMutRaw.length !== sWt.length ? realDiffIdx : fallbackIndel)
     : -1;
+  let syntheticIndel = false;
   if (zygosity === 'indel_het' && sWt.length > indelPos + 1 && sMutRaw.length === sWt.length) {
     // Modela deleção de 1 pb em heterozigose propagando sobreposição de fase até o fim da leitura
     sMut = sWt.slice(0, indelPos) + sWt.slice(indelPos + 1) + (sMutRaw[indelPos] || 'A');
+    syntheticIndel = true;
   }
   const n = Math.max(1, Math.max(sWt.length, sMut.length));
 
@@ -248,7 +253,7 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
   });
   svg.appendChild(elSvg('text', {
     x: (padL + traceW / 2).toFixed(1), y: H - 6, 'text-anchor': 'middle',
-    'font-size': 7.4, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)'
+    'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)'
   }, 'Posição (pb)'));
 
   const clrMap = {
@@ -389,7 +394,7 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     }
 
     const callClr = (isMixed && (isDiff || isIndelShift)) ? 'var(--danger)' : (clrMap[zygosity === 'mut' ? b2 : b1] || 'var(--fg)');
-    const callFont = step < 17 ? (isDiff && isMixed ? 6.4 : 7.4) : (isDiff && isMixed ? 7.4 : 9.0);
+    const callFont = step < 17 ? 7.5 : (isDiff && isMixed ? 7.6 : 9.0);
     const callEl = elSvg('text', {
       x: cx.toFixed(1), y: yCall, 'text-anchor': 'middle',
       'font-size': callFont, 'font-weight': 800,
@@ -446,7 +451,7 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
   });
 
   host.appendChild(svg);
-  return { n, pxPerBase: step, padL, variantPos, indelPos };
+  return { n, pxPerBase: step, padL, variantPos, indelPos, truncated, syntheticIndel };
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -589,16 +594,16 @@ export function renderQpcrSvg(host, params) {
     const ctAtTh = mid - Math.log(Math.max(0.01, (1 - thFrac) / thFrac)) / k;
     const ctX = padL + (Math.max(0, Math.min(40, ctAtTh)) / 40) * plotW;
     const dot = elSvg('circle', { cx: ctX.toFixed(1), cy: thY.toFixed(1), r: 3.4, fill: cv.clr });
-    ctDots.push({ dot, mid, k });
-    svg.appendChild(dot);
-    // Legenda com amostra de traço (compatível com cb-safe)
     const lx = padL + 4 + idx * 138;
     const ly = 15;
     svg.appendChild(elSvg('line', { x1: lx, y1: ly, x2: lx + 12, y2: ly, stroke: cv.clr, 'stroke-width': 2.2, 'stroke-dasharray': cv.dash }));
-    svg.appendChild(elSvg('text', { x: lx + 16, y: ly + 2.8, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: cv.clr }, `${cv.label} (${cv.ct.toFixed(1)})`));
+    const legEl = elSvg('text', { x: lx + 16, y: ly + 2.8, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: cv.clr }, `${cv.label} (${ctAtTh.toFixed(1)})`);
+    ctDots.push({ dot, legEl, label: cv.label, mid, k });
+    svg.appendChild(dot);
+    svg.appendChild(legEl);
   });
 
-  // Interatividade: arrastar linha Threshold atualiza posição e pontos Ct em tempo real
+  // Interatividade: arrastar linha Threshold atualiza posição, pontos Ct, legenda e recalcula ΔΔCt/KPIs ao vivo
   let draggingTh = false;
   const updateThFromClientY = (clientY) => {
     const ctm = svg.getScreenCTM?.();
@@ -613,11 +618,22 @@ export function renderQpcrSvg(host, params) {
     thLabel.setAttribute('y', (localY - 4).toFixed(1));
     thLabel.textContent = `Threshold (${Math.round(thFrac * 100)}% · arraste)`;
     thHit.setAttribute('y', (localY - 7).toFixed(1));
-    ctDots.forEach(({ dot, mid, k }) => {
+    const effCts = [];
+    ctDots.forEach(({ dot, legEl, label, mid, k }) => {
       const cAt = mid - Math.log(Math.max(0.01, (1 - thFrac) / thFrac)) / k;
+      effCts.push(Number(cAt.toFixed(2)));
       dot.setAttribute('cx', (padL + (Math.max(0, Math.min(40, cAt)) / 40) * plotW).toFixed(1));
       dot.setAttribute('cy', localY.toFixed(1));
+      if (legEl) legEl.textContent = `${label} (${cAt.toFixed(1)})`;
     });
+    if (typeof params.onThresholdChange === 'function' && effCts.length === 4) {
+      params.onThresholdChange(thFrac, {
+        ctTargetTreat: effCts[0],
+        ctTargetCtrl: effCts[1],
+        ctRefCtrl: effCts[2],
+        ctRefTreat: effCts[3]
+      });
+    }
   };
   thHit.addEventListener('pointerdown', (ev) => { draggingTh = true; thHit.setPointerCapture?.(ev.pointerId); updateThFromClientY(ev.clientY); });
   thHit.addEventListener('pointermove', (ev) => { if (draggingTh) updateThFromClientY(ev.clientY); });
@@ -657,7 +673,11 @@ export function renderBulmerSvg(host, sim) {
     svg.appendChild(elSvg('text', { x: padL - 5, y: y + 3, 'text-anchor': 'end', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, v.toFixed(0)));
   });
   svg.appendChild(elSvg('text', { x: 11, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', transform: `rotate(-90 11 ${(padT + plotH / 2).toFixed(1)})` }, 'Média Fenot.'));
-  svg.appendChild(elSvg('text', { x: W - 10, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)', transform: `rotate(90 ${W - 10} ${(padT + plotH / 2).toFixed(1)})` }, 'h²(t)'));
+  [1.0, 0.5, 0.0].forEach((hv) => {
+    const hy = toH2Y(hv);
+    svg.appendChild(elSvg('text', { x: W - padR + 5, y: (hy + 3).toFixed(1), 'text-anchor': 'start', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, hv.toFixed(1)));
+  });
+  svg.appendChild(elSvg('text', { x: W - 8, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)', transform: `rotate(90 ${W - 8} ${(padT + plotH / 2).toFixed(1)})` }, 'h²(t)'));
 
   const naivePts = sim.series.map(s => `${toX(s.gen).toFixed(1)},${toY(s.meanNaive).toFixed(1)}`).join(' ');
   const bulmerPts = sim.series.map(s => `${toX(s.gen).toFixed(1)},${toY(s.meanBulmer).toFixed(1)}`).join(' ');

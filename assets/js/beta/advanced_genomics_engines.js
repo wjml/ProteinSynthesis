@@ -372,21 +372,21 @@ export function evaluateNmdRule({ exonLengths = [120, 140, 130, 180], ptcPosNt =
   let tone = 'accent';
   let proteinEffect = 'Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.';
 
-  if (ptc > lastEjcNt && !has3UtrIntron) {
-    outcome = 'escape';
-    label = 'Escape ao NMD (PTC no Último Éxon)';
-    tone = 'danger';
-    proteinEffect = 'Proteína Truncada Estável: nenhuma junção/EJC permanece a jusante do PTC (interação eRF3–PABP1 impede decaimento); risco de efeito dominante-negativo.';
-  } else if (ptc > lastEjcNt && has3UtrIntron) {
-    outcome = 'nmd';
-    label = 'NMD Ativado por Íntron na 3\'-UTR (>55 nt após STOP)';
-    tone = 'accent';
-    proteinEffect = 'Exceção clássica: presença de íntron/EJC na 3\'-UTR após PTC no último éxon recruta UPF1 e desencadeia NMD.';
-  } else if (ptc <= 100) {
+  if (ptc <= 100) {
     outcome = 'escape';
     label = `Escape Start-Proximal (nt ${ptc} ≤ 100 nt do AUG)`;
     tone = 'warn';
     proteinEffect = 'Escape Proximal ao Início (Lindeboom 2016): interação PABPC1/eIF4G ou reiniciação traducional em AUG alternativo reduz drasticamente eficiência do NMD.';
+  } else if (has3UtrIntron && (ptc > lastEjcNt || distUpstreamOfLastEjc <= 55)) {
+    outcome = 'nmd';
+    label = 'NMD Ativado por Íntron na 3\'-UTR (>55 nt antes da EJC 3\'-UTR)';
+    tone = 'accent';
+    proteinEffect = 'Exceção clássica: presença de íntron/EJC na 3\'-UTR após o PTC (seja no final do penúltimo éxon ou no último éxon) recruta UPF1 e desencadeia NMD.';
+  } else if (ptc > lastEjcNt) {
+    outcome = 'escape';
+    label = 'Escape ao NMD (PTC no Último Éxon)';
+    tone = 'danger';
+    proteinEffect = 'Proteína Truncada Estável: nenhuma junção/EJC permanece a jusante do PTC (interação eRF3–PABP1 impede decaimento); risco de efeito dominante-negativo.';
   } else if (distUpstreamOfLastEjc < 50) {
     outcome = 'escape';
     label = `Escape ao NMD (${distUpstreamOfLastEjc} nt < 50 nt da última junção)`;
@@ -531,7 +531,9 @@ export function parseAndEvaluateVcf(vcfText = '', { minDp = 20, minGq = 20, minV
     const adParts = (rec.AD && rec.AD.includes(',')) ? rec.AD.split(',').map(x => Math.max(0, parseInt(x, 10) || 0)) : null;
     const adSum = adParts ? adParts.reduce((a, b) => a + b, 0) : 0;
     const parsedDp = parseInt(rec.DP, 10);
-    const dp = Number.isFinite(parsedDp) ? Math.max(0, parsedDp) : adSum;
+    const infoDpMatch = info.match(/(?:^|;)DP=(\d+)(?:;|$)/i);
+    const infoDp = infoDpMatch ? parseInt(infoDpMatch[1], 10) : NaN;
+    const dp = Number.isFinite(parsedDp) ? Math.max(0, parsedDp) : (adSum > 0 ? adSum : (Number.isFinite(infoDp) ? Math.max(0, infoDp) : 0));
     const parsedGq = parseInt(rec.GQ, 10);
     const parsedQual = parseInt(qualRaw, 10);
     const gq = Number.isFinite(parsedGq) ? parsedGq : (Number.isFinite(parsedQual) ? parsedQual : null);
@@ -579,6 +581,16 @@ export function parseAndEvaluateVcf(vcfText = '', { minDp = 20, minGq = 20, minV
           vaf = Number(Math.max(0, Math.min(1, afList[aIdx])).toFixed(3));
           adAlt = Math.round(dp * vaf);
           adRef = Math.max(0, dp - adAlt);
+        }
+      } else {
+        const infoAfMatch = info.match(/(?:^|;)AF=([^;]+)/i);
+        if (infoAfMatch) {
+          const afList = String(infoAfMatch[1]).split(',').map(Number);
+          if (Number.isFinite(afList[aIdx])) {
+            vaf = Number(Math.max(0, Math.min(1, afList[aIdx])).toFixed(3));
+            adAlt = Math.round(dp * vaf);
+            adRef = Math.max(0, dp - adAlt);
+          }
         }
       }
 
@@ -703,7 +715,7 @@ export const REPEAT_DISORDERS = {
 
 export function classifyRepeatExpansion(locusKey = 'HTT', repeats = 42) {
   const locus = REPEAT_DISORDERS[locusKey] || REPEAT_DISORDERS.HTT;
-  const r = Math.max(5, Math.min(500, Math.round(Number(repeats) || 20)));
+  const r = Math.max(5, Math.min(1200, Math.round(Number(repeats) || 20)));
   const t = locus.thresholds;
 
   let zone = 'normal';
@@ -755,20 +767,22 @@ export function classifyRepeatExpansion(locusKey = 'HTT', repeats = 42) {
 export function simulateAnticipationPedigree(locusKey = 'HTT', startRepeats = 38, parentSex = 'paternal') {
   const locus = REPEAT_DISORDERS[locusKey] || REPEAT_DISORDERS.HTT;
   const r0 = Math.max(10, Math.round(Number(startRepeats) || 38));
-  const stepJump = (base) => {
-    // FMR1: Paradoxo de Sherman — transmissão paterna nunca expande para mutação completa (>200)
-    if (locus.id === 'FMR1' && parentSex === 'paternal') {
+  const stepJump = (base, sexForStep = parentSex) => {
+    // FMR1: Paradoxo de Sherman — transmissão paterna nunca expande para mutação completa (>200); materna expande!
+    if (locus.id === 'FMR1' && sexForStep === 'paternal') {
       return base >= 55 ? Math.min(180, base) : base;
     }
-    if (locus.id === 'FMR1' && parentSex === 'maternal' && base >= 55) return base + 125;
-    if (locus.id === 'HTT' && parentSex === 'paternal' && base >= 34) return base + 9;
-    if (locus.id === 'DMPK' && parentSex === 'maternal' && base >= 40) return base + 35;
+    if (locus.id === 'FMR1' && sexForStep === 'maternal' && base >= 55) return Math.min(480, base + 135);
+    if (locus.id === 'HTT' && sexForStep === 'paternal' && base >= 34) return base + 9;
+    if (locus.id === 'DMPK' && sexForStep === 'maternal' && base >= 40) return base + 35;
     // FXN (Autossômica Recessiva): não há antecipação dominante vertical clássica
-    if (locus.id === 'FXN') return base >= locus.thresholds.normalMax ? (parentSex === 'paternal' ? Math.max(20, base - 2) : base + 2) : base;
+    if (locus.id === 'FXN') return base >= locus.thresholds.normalMax ? (sexForStep === 'paternal' ? Math.max(20, base - 2) : base + 2) : base;
     return base >= locus.thresholds.normalMax ? base + 3 : base;
   };
-  const r1 = stepJump(r0);
-  const r2 = stepJump(r1);
+  const r1 = stepJump(r0, parentSex);
+  // No Paradoxo de Sherman (FMR1 paterno), G1 (pai) -> G2 (filha, estável <=200) -> G3 (neto, transmissão materna obrigatória >200!)
+  const g3Sex = (locus.id === 'FMR1' && parentSex === 'paternal') ? 'maternal' : parentSex;
+  const r2 = stepJump(r1, g3Sex);
   return {
     locusKey: locus.id,
     parentSex,

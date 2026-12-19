@@ -1342,7 +1342,11 @@
                     <select id="mendel-di-p1">
                       <option value="AaBb" selected>AaBb (Duplo Heterozigoto)</option>
                       <option value="AABB">AABB</option>
+                      <option value="AABb">AABb</option>
+                      <option value="AAbb">AAbb</option>
+                      <option value="AaBB">AaBB</option>
                       <option value="Aabb">Aabb</option>
+                      <option value="aaBB">aaBB</option>
                       <option value="aaBb">aaBb</option>
                       <option value="aabb">aabb</option>
                     </select>
@@ -1351,7 +1355,11 @@
                     <select id="mendel-di-p2">
                       <option value="AaBb" selected>AaBb (Duplo Heterozigoto)</option>
                       <option value="AABB">AABB</option>
+                      <option value="AABb">AABb</option>
+                      <option value="AAbb">AAbb</option>
+                      <option value="AaBB">AaBB</option>
                       <option value="Aabb">Aabb</option>
+                      <option value="aaBB">aaBB</option>
                       <option value="aaBb">aaBb</option>
                       <option value="aabb">aabb</option>
                     </select>
@@ -1427,13 +1435,17 @@
                       <option value="f2">F2 (Heterozigoto × Heterozigoto)</option>
                     </select>
                   </label>
+                  <button type="button" class="beta-btn-mini" id="mendel-link-png-btn" title="Exportar esquema de crossing-over em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                 </div>
                 <div id="link-crossover-svg" class="atlas-svg-stage u-my-10"></div>
                 <div id="link-grid" class="punnett-grid"></div>
                 <div id="link-bars" class="pheno-bars-wrap"></div>
                 <div id="link-summary" class="mendel-summary mono"></div>
                 <div class="hydropathy-box u-mt-10">
-                  <div class="strand-panel-title u-mb-6">MAPEAMENTO DE 3 PONTOS (A–B–C · INTERFERÊNCIA I = 1 − c)</div>
+                  <div class="wb-section-head u-mb-6">
+                    <div class="strand-panel-title">MAPEAMENTO DE 3 PONTOS (A–B–C · INTERFERÊNCIA I = 1 − c)</div>
+                    <button type="button" class="beta-btn-mini" id="tp-map-png-btn" title="Exportar mapa de 3 pontos em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
                   <div class="popgen-controls">
                     <label>Parentais: <input class="field-num-lg" type="number" id="tp-par" min="0" value="760"></label>
                     <label>SCO (A–B): <input class="field-num-md" type="number" id="tp-sco1" min="0" value="110"></label>
@@ -1517,6 +1529,7 @@
                   <label>w(Aa): <input type="number" id="hw-w-ab" min="0" max="2" step="0.05" value="1.15"></label>
                   <label>w(aa): <input type="number" id="hw-w-bb" min="0" max="2" step="0.05" value="0.6"></label>
                   <label>Migração m: <input type="number" id="hw-mig" min="0" max="0.3" step="0.02" value="0"></label>
+                  <label title="Frequência alélica pₘ da população migrante">pₘ migr.: <input type="number" id="hw-p-mig" min="0" max="1" step="0.05" value="0.5"></label>
                   <label>Endogamia F: <input type="number" id="hw-inbreed" min="0" max="0.9" step="0.05" value="0"></label>
                   <label class="wt-compare-toggle">
                     <input type="checkbox" id="hw-bottleneck">
@@ -1528,7 +1541,10 @@
               <div class="hydropathy-box" data-visible-layers="advanced">
                 <div class="wb-section-head">
                   <div class="strand-panel-title">MELHORAMENTO GENÉTICO QUANTITATIVO — EQUAÇÃO DO MELHORISTA (R = h² · S)</div>
-                  <span class="badge mono" id="breed-h2-badge">h² = 0.40</span>
+                  <div class="wb-compare-group">
+                    <span class="badge mono" id="breed-h2-badge">h² = 0.40</span>
+                    <button type="button" class="beta-btn-mini" id="breed-bulmer-png-btn" title="Exportar gráfico Bulmer em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
                 </div>
                 <div class="popgen-controls">
                   <label>Vₐ (Aditiva): <input type="number" id="breed-va" min="0" max="200" step="5" value="40"></label>
@@ -1548,6 +1564,7 @@
                     <button type="button" class="beta-btn-mini" data-ld-preset="strong">LD Forte</button>
                     <button type="button" class="beta-btn-mini" data-ld-preset="eq">Equilíbrio (D=0)</button>
                     <button type="button" class="beta-btn-mini" data-ld-preset="max">LD Máximo (r²=1)</button>
+                    <button type="button" class="beta-btn-mini" id="ld-png-btn" title="Exportar gráfico de LD em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
                 </div>
                 <div class="popgen-controls">
@@ -1564,7 +1581,7 @@
               <details class="lab-formulas-box">
                 <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Populações &amp; Melhoramento)</summary>
                 <ul>
-                  <li><strong>Hardy-Weinberg:</strong> <code>p + q = 1</code> e <code>p² + 2pq + q² = 1</code>; Qui-quadrado <code>χ² = Σ(O − E)² / E</code> (gl = 1, crítico <code>3,84</code> a α = 0,05).</li>
+                  <li><strong>Hardy-Weinberg:</strong> <code>p + q = 1</code> e <code>p² + 2pq + q² = 1</code>; Qui-quadrado <code>χ² = Σ(O − E)² / E</code> (gl = 1, crítico <code>3,841</code> com p̂ estimado; gl = 2, crítico <code>5,991</code> com p fixo a α = 0,05).</li>
                   <li><strong>Seleção &amp; Deriva:</strong> <code>p' = (p²·w_AA + pq·w_Aa) / w̄</code>; variância de deriva por geração <code>Var(Δp) = pq / (2·Nₑ)</code>.</li>
                   <li><strong>Equação do Melhorista:</strong> <code>h² = Vₐ / (Vₐ + Vᴅ + Vᴇ)</code> e ganho genético por geração <code>R = h² · S</code>.</li>
                   <li><em>Referências:</em> Hartl &amp; Clark, <em>Principles of Population Genetics</em>; Falconer &amp; Mackay, <em>Introduction to Quantitative Genetics</em>.</li>
@@ -1895,6 +1912,8 @@
                         <button type="button" class="beta-btn-mini" data-qpcr-scale="log">Log₁₀ (ΔRn)</button>
                       </div>
                       <label class="wt-compare-toggle"><input type="checkbox" id="qpcr-dimer-toggle"> <span>Dímero de primer (Melt)</span></label>
+                      <label class="wt-compare-toggle"><input type="checkbox" id="qpcr-noise-toggle"> <span>Ruído pipetagem (Curva Padrão)</span></label>
+                      <button type="button" class="beta-btn-mini" id="qpcr-png-btn" title="Exportar gráfico RT-qPCR em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                     </div>
                   </div>
                   <div class="popgen-controls">
@@ -1978,7 +1997,7 @@
               <details class="lab-formulas-box">
                 <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Pesquisa &amp; Diagnóstico Molecular)</summary>
                 <ul>
-                  <li><strong>Tm Nearest-Neighbor (SantaLucia &amp; Hicks, 2004):</strong> <code>Tm = ΔH° / [ΔS° + ΔS_sal + R·ln(Cₜ/4)] − 273,15</code> com equivalente monovalente <code>[Na⁺]_eq = [Na⁺] + 3,3·√[Mg²⁺]</code>.</li>
+                  <li><strong>Tm Nearest-Neighbor (SantaLucia &amp; Hicks, 2004):</strong> <code>Tm = ΔH° / [ΔS° + ΔS_sal + R·ln(Cₜ/4)] − 273,15</code> com concentrações em Molar (M) e <code>[Na⁺]_eq = [Na⁺] + 3,3·√([Mg²⁺]_livre)</code> (descontando quelação por <code>[dNTP]</code>).</li>
                   <li><strong>RT-qPCR (Pfaffl, 2001):</strong> razão <code>R = E_alvo^(ΔCt_alvo) / E_ref^(ΔCt_ref)</code> (MIQE recomenda <code>E ∈ [90%, 110%]</code>).</li>
                   <li><strong>ACMG/AMP (Richards et al., 2015):</strong> combinação ponderada <code>PVS / PS / PM / PP</code> e <code>BA / BS / BP</code>; evidências fortes conflitantes classificam como <code>VUS</code>.</li>
                   <li><strong>Alinhamento &amp; LD:</strong> Needleman-Wunsch (1970) global <code>O(n·m)</code>; <code>χ² = 2N·r²</code> para <code>N</code> diploides (<code>2N</code> haplótipos).</li>
@@ -2067,13 +2086,16 @@
               <div id="reg-sub-repair" class="mendel-subpanel" hidden>
                 <div class="wb-section-head">
                   <div class="strand-panel-title">VIAS DE REPARO &amp; LETALIDADE SINTÉTICA (BRCA1/2 × INIBIDOR PARP)</div>
-                  <select id="repair-pathway-select" aria-label="Via de reparo de DNA">
-                    <option value="MMR" selected>MMR (Pareamento Incorreto · Lynch)</option>
-                    <option value="BER">BER (Excisão de Base · PARP1/OGG1)</option>
-                    <option value="NER">NER (Excisão de Nucleotídeo · XP)</option>
-                    <option value="HR">HR (Recombinação Homóloga · BRCA1/2)</option>
-                    <option value="NHEJ">NHEJ (Ligação Não Homóloga)</option>
-                  </select>
+                  <div class="wb-compare-group">
+                    <select id="repair-pathway-select" aria-label="Via de reparo de DNA">
+                      <option value="MMR" selected>MMR (Pareamento Incorreto · Lynch)</option>
+                      <option value="BER">BER (Excisão de Base · PARP1/OGG1)</option>
+                      <option value="NER">NER (Excisão de Nucleotídeo · XP)</option>
+                      <option value="HR">HR (Recombinação Homóloga · BRCA1/2)</option>
+                      <option value="NHEJ">NHEJ (Ligação Não Homóloga)</option>
+                    </select>
+                    <button type="button" class="beta-btn-mini" id="repair-png-btn" title="Exportar esquema de Reparo de DNA em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
                 </div>
                 <div id="repair-detail-box" class="mendel-summary mono u-mb-10"></div>
                 <div class="popgen-controls u-mb-8">
@@ -2093,7 +2115,10 @@
               <div id="reg-sub-epigenetics" class="mendel-subpanel" hidden>
                 <div class="wb-section-head">
                   <div class="strand-panel-title">EPIGENÉTICA (CpG / HISTONAS) &amp; IMPRINTING GENÔMICO (15q11-q13 / XIST)</div>
-                  <span id="epi-state-badge" class="badge mono">Abertura —</span>
+                  <div class="wb-compare-group">
+                    <span id="epi-state-badge" class="badge mono">Abertura —</span>
+                    <button type="button" class="beta-btn-mini" id="epi-png-btn" title="Exportar esquema de Epigenética em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
                 </div>
                 <div class="popgen-controls u-mb-8">
                   <label>Metilação CpG: <strong class="mono" id="epi-meth-val">15%</strong>
@@ -2121,7 +2146,10 @@
               <div id="reg-sub-nmd" class="mendel-subpanel" hidden>
                 <div class="wb-section-head">
                   <div class="strand-panel-title">NONSENSE-MEDIATED DECAY (NMD · REGRA DOS 50–55 NT DA ÚLTIMA EJC)</div>
-                  <span id="nmd-outcome-badge" class="badge mono">NMD Ativado</span>
+                  <div class="wb-compare-group">
+                    <span id="nmd-outcome-badge" class="badge mono">NMD Ativado</span>
+                    <button type="button" class="beta-btn-mini" id="nmd-png-btn" title="Exportar esquema NMD em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
                 </div>
                 <div class="popgen-controls u-mb-8">
                   <label>Posição do Códon Prematuro (PTC): <strong class="mono" id="nmd-ptc-val">nt 260</strong>
@@ -2171,7 +2199,10 @@
               <div id="clin-sub-pgx" class="mendel-subpanel">
                 <div class="wb-section-head">
                   <div class="strand-panel-title">DOSAGEM GUIADA POR GENÓTIPO (DIRETRIZES CPIC)</div>
-                  <span id="pgx-phenotype-badge" class="badge mono">NM · AS 2.0</span>
+                  <div class="wb-compare-group">
+                    <span id="pgx-phenotype-badge" class="badge mono">NM · AS 2.0</span>
+                    <button type="button" class="beta-btn-mini" id="pgx-png-btn" title="Exportar curva PK/PD CPIC em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
                 </div>
                 <div class="lab-split-grid">
                   <div class="lab-controls-pane">
@@ -2207,12 +2238,13 @@
                 <textarea id="vcf-input" class="beta-textarea mono" rows="5" spellcheck="false" aria-label="Conteúdo VCF para interpretação clínica"></textarea>
                 <div class="popgen-controls u-my-8">
                   <label>Min DP: <input type="number" id="vcf-min-dp" min="1" max="200" value="20" class="field-num-sm"></label>
-                  <label>Min GQ: <input type="number" id="vcf-min-gq" min="1" max="99" value="20" class="field-num-sm"></label>
+                  <label>Min GQ: <input type="number" id="vcf-min-gq" min="0" max="99" value="20" class="field-num-sm"></label>
                   <label>Min VAF: <input type="number" id="vcf-min-vaf" min="0.01" max="0.99" step="0.01" value="0.05" class="field-num-md"></label>
                   <button type="button" class="beta-btn-primary" id="vcf-analyze-btn">Avaliar Variantes VCF</button>
                   <input type="file" id="vcf-file-input" accept=".vcf,.txt" hidden aria-label="Carregar arquivo VCF local">
                   <button type="button" class="beta-btn-secondary" id="vcf-upload-btn" title="Importar arquivo .vcf local"><i class="fas fa-upload" aria-hidden="true"></i> Abrir .vcf</button>
                   <button type="button" class="beta-btn-secondary" id="vcf-export-csv-btn" title="Exportar tabela VCF avaliada em CSV"><i class="fas fa-file-csv" aria-hidden="true"></i> CSV</button>
+                  <button type="button" class="beta-btn-mini" id="vcf-pileup-png-btn" title="Exportar Pileup IGV em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   <button type="button" class="beta-btn-mini" id="vcf-send-acmg-btn" title="Enviar variante selecionada para o Classificador ACMG 2015">Classificar no ACMG →</button>
                   <button type="button" class="beta-btn-mini" id="vcf-send-bench-btn" title="Carregar gene de referência da variante na Bancada Molecular">Abrir na Bancada →</button>
                 </div>
@@ -2230,7 +2262,10 @@
               <div id="clin-sub-repeats" class="mendel-subpanel" hidden>
                 <div class="wb-section-head">
                   <div class="strand-panel-title">EXPANSÃO DE TRINCAS (MICROSSATÉLITES) &amp; ANTECIPAÇÃO GENÉTICA</div>
-                  <span id="rep-class-badge" class="badge mono">Patogênica</span>
+                  <div class="wb-compare-group">
+                    <span id="rep-class-badge" class="badge mono">Patogênica</span>
+                    <button type="button" class="beta-btn-mini" id="rep-png-btn" title="Exportar gráfico de Expansão de Trincas em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
                 </div>
                 <div class="popgen-controls u-mb-8">
                   <label>Locus / Doença:
@@ -2242,7 +2277,7 @@
                     </select>
                   </label>
                   <label>Repetições (G1): <strong class="mono" id="rep-count-val">42×</strong>
-                    <input type="range" id="rep-count-slider" min="10" max="230" step="1" value="42">
+                    <input type="range" id="rep-count-slider" min="10" max="1000" step="1" value="42">
                   </label>
                   <label>Transmissão Parental:
                     <select id="rep-parent-sex">

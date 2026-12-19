@@ -486,6 +486,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
         refs.advancedGenomicsApi = initAdvancedGenomicsStudio({
           exportSvgAsPng,
           downloadBlob,
+          showBetaToast,
           onSendToAcmg: async (presetOrCodes, v) => {
             await router.switchLab('research');
             await ensureLab('research');
