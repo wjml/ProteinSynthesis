@@ -59,9 +59,9 @@ export function bindFastaDropZone({ dropEl, onLoadFasta, showBetaToast }) {
     dropEl.classList.remove('is-drag-over');
     const file = ev.dataTransfer?.files?.[0];
     if (!file) return;
-    const text = (await file.text()).slice(0, 65536);
+    const text = (await file.text()).slice(0, 50000);
     const parsed = parseFasta(text);
-    const dna = String(parsed.dna || '').trim();
+    const dna = String(parsed.sequence || '').trim();
     if (!dna.length) {
       showBetaToast?.('Nenhuma base válida (A/T/C/G/U) encontrada no arquivo solto.', 'fa-exclamation-triangle');
       return;
@@ -71,7 +71,7 @@ export function bindFastaDropZone({ dropEl, onLoadFasta, showBetaToast }) {
   });
 }
 
-export async function renderSnapshotsList({ $, listRecords, pushUndoSnapshot, state, setLastObservedDna, refreshWorkbench }) {
+export async function renderSnapshotsList({ $, listRecords, pushUndoSnapshot, state, setLastObservedDna, writeTemplateToInput, refreshWorkbench }) {
   const list = await listRecords('snapshots');
   const host = $('wb-snapshots-list');
   if (!host) return;
@@ -95,8 +95,12 @@ export async function renderSnapshotsList({ $, listRecords, pushUndoSnapshot, st
       state.customTitle = '';
       state.wildDna = snap.dna;
       state.selectedOrfFrame = null;
-      $('wb-dna-input').value = snap.dna;
-      setLastObservedDna(snap.dna);
+      if (writeTemplateToInput) {
+        writeTemplateToInput(snap.dna);
+      } else {
+        $('wb-dna-input').value = snap.dna;
+        setLastObservedDna(snap.dna);
+      }
       refreshWorkbench();
     });
     host.appendChild(btn);

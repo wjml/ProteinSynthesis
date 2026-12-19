@@ -37,15 +37,19 @@ export {
   estimatePI
 };
 
-export async function fetchDiseases() {
+export async function fetchDiseases(timeoutMs = 2500) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
   try {
-    const res = await fetch('/api/v1/catalog/diseases');
+    const res = await fetch('/api/v1/catalog/diseases', ctrl ? { signal: ctrl.signal } : undefined);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.items)) return data.items;
     }
   } catch {
-    // Offline fallback
+    // Offline / Lie-Fi fallback
+  } finally {
+    if (timer) clearTimeout(timer);
   }
   return FALLBACK_DISEASES;
 }

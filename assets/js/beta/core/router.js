@@ -69,6 +69,7 @@ export function createRouter({
       if (m === keepMode) return;
       const el = $(`view-${m}`);
       if (!el) return;
+      el.classList.remove('active');
       el.hidden = true;
       shelveHost(el);
     });
@@ -97,7 +98,17 @@ export function createRouter({
     }
     syncBasicTourCard?.(layer);
     syncInspectorContext?.();
+    const activeMendelTab = document.querySelector('#mendel-mode-tabs .active[data-visible-layers]');
+    if (activeMendelTab) {
+      const allowed = String(activeMendelTab.getAttribute('data-visible-layers') || '').split(/\s+/);
+      if (!allowed.includes(layer)) {
+        document.querySelector('#mendel-mode-tabs [data-mendel-tab="mono"]')?.click();
+      }
+    }
     onLayerChange?.(layer);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail: { layer } }));
+    }
   };
 
   const setMode = (mode) => {
@@ -115,6 +126,7 @@ export function createRouter({
     if (targetEl) {
       unshelveHost(targetEl);
       targetEl.hidden = false;
+      targetEl.classList.add('active');
     }
     if (mode === 'workbench') {
       ensureLabVisibleInDom(activeLab);

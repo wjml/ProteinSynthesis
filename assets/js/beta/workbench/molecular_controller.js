@@ -7,7 +7,7 @@
 
 import {
   analyzeDna, fetchDiseases, generateRandomCodingDna, alignNeedlemanWunsch,
-  formatHgvsVariant, convertCodingToTemplate, reverseComplementDna,
+  formatHgvsVariant, convertCodingToTemplate, complementDna, reverseComplementDna,
   scanRestrictionSites, computeAdvancedBioMetrics, computeCodonUsageRscu,
   FALLBACK_DISEASES, GENETIC_CODES
 } from '../bio.js';
@@ -151,7 +151,8 @@ async function refreshWorkbench() {
   const input = $('wb-dna-input');
   if (!input) return;
   const compareWt = $('wb-compare-wt')?.checked && Boolean(state.wildDna);
-  const isCodingInput = Boolean($('wb-coding-mode')?.checked);
+  const isBasicLayer = document.body?.getAttribute('data-layer') === 'basic';
+  const isCodingInput = !isBasicLayer && Boolean($('wb-coding-mode')?.checked);
   const rawInput = input.value;
   const bodyRaw = rawInput.replace(/^>.*$/gm, '').replace(/\s+/g, '').toUpperCase();
   const hasU = /U/.test(bodyRaw);
@@ -232,7 +233,7 @@ async function refreshWorkbench() {
     return;
   }
 
-  const geneticCode = $('wb-genetic-code')?.value === 'mito_vert' ? 'mito_vert' : 'standard';
+  const geneticCode = !isBasicLayer && $('wb-genetic-code')?.value === 'mito_vert' ? 'mito_vert' : 'standard';
   let cur;
   let wild;
   try {
@@ -630,7 +631,18 @@ async function refreshWorkbench() {
   onStructuralRefreshCb?.();
 }
 
-const renderSnapshots = () => renderSnapshotsList({ $, listRecords, pushUndoSnapshot, state, setLastObservedDna: (v) => { lastObservedDna = v; }, refreshWorkbench });
+const writeTemplateToInput = (templateDna) => {
+  const seq = String(templateDna || '');
+  const isBasic = document.body?.getAttribute('data-layer') === 'basic';
+  const isCoding = !isBasic && Boolean($('wb-coding-mode')?.checked);
+  const val = isCoding ? complementDna(seq) : seq;
+  if ($('wb-dna-input')) $('wb-dna-input').value = val;
+  lastObservedDna = val;
+  state.ribosomeOverride = null;
+  return val;
+};
+
+const renderSnapshots = () => renderSnapshotsList({ $, listRecords, pushUndoSnapshot, state, setLastObservedDna: (v) => { lastObservedDna = v; }, writeTemplateToInput, refreshWorkbench });
 const renderNotebook = () => renderNotebookList({ $, listRecords, deleteRecord });
 const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, showBetaToast, downloadBlob, classifyMutation, formatHgvsVariant, computeAdvancedBioMetrics, scanRestrictionSites, computeCodonUsageRscu, GENETIC_CODES });
 
@@ -640,7 +652,10 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
   const openProteinStructureModal = (lv) => onOpenProteinStructure?.(lv);
   const pedagogyApi = { switchEvalTab: (tab) => onOpenEvalTab?.(tab) };
 
-  state.diseases = await fetchDiseases();
+  state.diseases = FALLBACK_DISEASES.slice();
+  fetchDiseases().then((items) => {
+    if (Array.isArray(items) && items.length) state.diseases = items;
+  }).catch(() => {});
   const refList = $('wb-ref-list');
   const mobileRefSel = $('wb-mobile-ref-select');
   const selectReferenceDisease = (d, activeBtn = null) => {
@@ -652,8 +667,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     state.customTitle = '';
     state.selectedOrfFrame = null;
     state.wildDna = d.wildDna;
-    $('wb-dna-input').value = d.mutDna;
-    lastObservedDna = d.mutDna;
+    writeTemplateToInput(d.mutDna);
     if ($('wb-compare-wt')) $('wb-compare-wt').checked = true;
     refreshWorkbench();
     if (window.innerWidth <= 1200) {
@@ -734,6 +748,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     enforceUppercaseInput(e.target);
     pushUndoSnapshot(lastObservedDna);
     lastObservedDna = $('wb-dna-input').value;
+    state.ribosomeOverride = null;
     clearTimeout(wbDebounceTimer);
     wbDebounceTimer = setTimeout(refreshWorkbench, 110);
   });
@@ -864,8 +879,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     state.customTitle = '';
     state.selectedOrfFrame = null;
     state.wildDna = dna;
-    $('wb-dna-input').value = dna;
-    lastObservedDna = dna;
+    writeTemplateToInput(dna);
     refreshWorkbench();
   });
 
@@ -875,13 +889,13 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     state.customTitle = '';
     state.selectedOrfFrame = null;
     state.wildDna = dna;
-    $('wb-dna-input').value = dna;
-    lastObservedDna = dna;
+    writeTemplateToInput(dna);
     await refreshWorkbench();
   };
 
   $('wb-snapshot-btn')?.addEventListener('click', async () => {
-    await addRecord('snapshots', { label: state.activeRef ? state.activeRef.gene : 'Custom', dna: $('wb-dna-input').value });
+    const canonicalDna = state.currentAnalysis?.dna || $('wb-dna-input').value;
+    await addRecord('snapshots', { label: state.activeRef ? state.activeRef.gene : 'Custom', dna: canonicalDna });
     await renderSnapshots();
     flashButtonFeedback($('wb-snapshot-btn'), '<i class="fas fa-check" aria-hidden="true"></i> Salvo!');
     showBetaToast('Snapshot salvo offline em Sequências Salvas.', 'fa-camera');
@@ -940,8 +954,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
       pushUndoSnapshot($('wb-dna-input').value);
       state.activeRef = cftr;
       state.wildDna = cftr.wildDna;
-      $('wb-dna-input').value = cftr.mutDna;
-      lastObservedDna = cftr.mutDna;
+      writeTemplateToInput(cftr.mutDna);
       refreshWorkbench();
     }
   });
@@ -953,8 +966,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
       pushUndoSnapshot($('wb-dna-input').value);
       state.activeRef = ext;
       state.wildDna = ext.wildDna;
-      $('wb-dna-input').value = ext.mutDna;
-      lastObservedDna = ext.mutDna;
+      writeTemplateToInput(ext.mutDna);
       refreshWorkbench();
       document.querySelector('#beta-lab-switcher [data-lab="crispr"]')?.click();
       $('crispr-scan-btn')?.click();
@@ -1000,19 +1012,27 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     showBetaToast,
     onLoadFasta: ({ header, dna, fileName }) => {
       pushUndoSnapshot($('wb-dna-input')?.value || '');
-      loadSequenceInWorkbench({ dna, wildDna: dna, activeRef: null, customTitle: header || fileName || 'FASTA' });
+      const isBasic = document.body?.getAttribute('data-layer') === 'basic';
+      const isCoding = !isBasic && Boolean($('wb-coding-mode')?.checked);
+      const wildDna = isCoding ? convertCodingToTemplate(dna) : dna;
+      loadSequenceInWorkbench({ dna, wildDna, activeRef: null, customTitle: header || fileName || 'FASTA', isRawInput: isCoding });
     }
   });
 
   $('wb-coding-mode')?.addEventListener('change', refreshWorkbench);
 
-  const loadSequenceInWorkbench = async ({ dna, wildDna, activeRef = null, customTitle = '', compareWt }) => {
+  const loadSequenceInWorkbench = async ({ dna, wildDna, activeRef = null, customTitle = '', compareWt, isRawInput = false }) => {
     state.activeRef = activeRef;
     state.selectedOrfFrame = null;
     state.customTitle = customTitle;
     if (wildDna !== undefined) state.wildDna = wildDna;
-    if ($('wb-dna-input')) $('wb-dna-input').value = dna;
-    lastObservedDna = dna;
+    if (isRawInput) {
+      if ($('wb-dna-input')) $('wb-dna-input').value = dna;
+      lastObservedDna = dna;
+      state.ribosomeOverride = null;
+    } else {
+      writeTemplateToInput(dna);
+    }
     if (compareWt !== undefined && $('wb-compare-wt')) $('wb-compare-wt').checked = compareWt;
     await refreshWorkbench();
   };
@@ -1021,6 +1041,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     pushUndoSnapshot($('wb-dna-input').value);
     $('wb-dna-input').value = newInputDna;
     lastObservedDna = newInputDna;
+    state.ribosomeOverride = null;
     markMissionDone('crispr_edit');
     switchLab?.('molecular');
     refreshWorkbench();

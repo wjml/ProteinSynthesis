@@ -58,7 +58,7 @@ export function getAppSettings() {
     codingMode: getPref('proteinSynthesis.defaultCodingMode', '0') === '1',
     geneticCode: getPref('proteinSynthesis.defaultGeneticCode', SETTINGS_DEFAULTS.geneticCode) === 'mito_vert' ? 'mito_vert' : 'standard',
     defaultCompareWt: getPref('proteinSynthesis.defaultCompareWt', '1') !== '0',
-    hydroWindow: [1, 3, 5, 7].includes(hwNum) ? hwNum : 1,
+    hydroWindow: [1, 9, 19].includes(hwNum) ? hwNum : 1,
     animSpeedMult: [0.5, 1, 1.5, 2].includes(multNum) ? multNum : 1,
     studioDefaultOrg: ['auto', 'euk', 'prok'].includes(getPref('proteinSynthesis.studioDefaultOrg', 'auto'))
       ? getPref('proteinSynthesis.studioDefaultOrg', 'auto')
@@ -463,7 +463,11 @@ export function initSettingsModal({
       setPref('proteinSynthesis.defaultGeneticCode', 'standard');
       applyGeneticCode?.('standard');
       setPref('proteinSynthesis.defaultCompareWt', '1');
+      const wtEl = $('wb-compare-wt');
+      if (wtEl && !wtEl.checked) { wtEl.checked = true; wtEl.dispatchEvent(new Event('change')); }
       setPref('proteinSynthesis.hydroWindow', '1');
+      const hEl = $('wb-hydro-window');
+      if (hEl && hEl.value !== '1') { hEl.value = '1'; hEl.dispatchEvent(new Event('change')); }
       setPref('proteinSynthesis.animSpeedMult', '1');
       applyAnimSpeedToSelects(1);
       setPref('proteinSynthesis.studioDefaultOrg', 'auto');

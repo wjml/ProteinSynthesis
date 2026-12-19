@@ -24,6 +24,7 @@ export function shuffleCheckpointOptions(q) {
     [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
   }
   return {
+    ...(q || {}),
     options: tagged.map(t => t.text),
     correct: Math.max(0, tagged.findIndex(t => t.isCorrect))
   };

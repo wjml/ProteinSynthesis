@@ -370,8 +370,8 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
 
   const onStudioErr = () => showBetaToast('Não foi possível abrir o estúdio agora. Tente novamente.', 'fa-exclamation-triangle');
   $('wb-protein-struct-btn')?.addEventListener('click', () => openProtein(1).catch(onStudioErr));
-  $('wb-ribosome-btn')?.addEventListener('click', (e) => {
-    if (e.isTrusted) state.ribosomeOverride = null;
+  $('wb-ribosome-btn')?.addEventListener('click', () => {
+    state.ribosomeOverride = null;
     openRibosome().catch(onStudioErr);
   });
   $('wb-replication-btn')?.addEventListener('click', () => openReplication().catch(onStudioErr));
@@ -780,7 +780,7 @@ async function init() {
     onOpenStudio: (which) => {
       if (which === 'replication') return studios.openReplication();
       if (which === 'transcription') return studios.openTranscription();
-      if (which === 'ribosome') return studios.openRibosome();
+      if (which === 'ribosome') { state.ribosomeOverride = null; return studios.openRibosome(); }
       if (which === 'structure') return studios.openProtein(1);
     }
   });
@@ -794,13 +794,13 @@ async function init() {
   const urlSeq = new URLSearchParams(window.location.search).get('seq');
   if (urlSeq) {
     const cleanUrlSeq = urlSeq.toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000);
-    if (cleanUrlSeq && $('wb-dna-input')) {
-      $('wb-dna-input').value = cleanUrlSeq;
-      state.wildDna = cleanUrlSeq;
-      state.customTitle = 'Sequência via Link (?seq=)';
+    if (cleanUrlSeq) {
+      await molApi.loadSequenceInWorkbench({ dna: cleanUrlSeq, wildDna: cleanUrlSeq, customTitle: 'Sequência via Link (?seq=)' });
     }
+  } else {
+    await molApi.refreshWorkbench();
   }
-  await Promise.all([molApi.refreshWorkbench(), molApi.renderSnapshots()]);
+  await molApi.renderSnapshots();
   router.setMode(getPref('proteinSynthesis.betaMode', 'workbench'));
 
   $('wb-tour-load-hbs-btn')?.addEventListener('click', () => document.querySelector('#wb-ref-list .ref-item')?.click());
@@ -830,7 +830,7 @@ async function init() {
     }[target];
     if (target === 'replication') await studios.openReplication();
     else if (target === 'transcription') await studios.openTranscription();
-    else if (target === 'ribosome') await studios.openRibosome();
+    else if (target === 'ribosome') { state.ribosomeOverride = null; await studios.openRibosome(); }
     else if (target === 'structure') await studios.openProtein(1);
     prevDialogs.forEach((d) => {
       if (d.id !== targetId && d.open) d.close();

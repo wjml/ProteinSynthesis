@@ -724,7 +724,7 @@ export function createTourEngine(ctx) {
     document.addEventListener('keydown', onKeyDown, true);
   };
 
-  const stop = () => {
+  const stop = ({ restore = true } = {}) => {
     clearAutoTimer();
     runSeq++;
     running = false;
@@ -737,10 +737,42 @@ export function createTourEngine(ctx) {
     cursorEl = null;
     rippleEl = null;
     cardEl = null;
+    if (restore && savedWorkbench && savedWorkbench.dna) {
+      const snap = savedWorkbench;
+      savedWorkbench = null;
+      const codingEl = $('wb-coding-mode');
+      const codeEl = $('wb-genetic-code');
+      const wtEl = $('wb-compare-wt');
+      const inpEl = $('wb-dna-input');
+      if (codingEl) codingEl.checked = snap.coding;
+      if (codeEl) codeEl.value = snap.geneticCode;
+      if (wtEl) wtEl.checked = snap.compareWt;
+      if (inpEl) {
+        inpEl.value = snap.dna;
+        inpEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    } else if (restore) {
+      savedWorkbench = null;
+    }
   };
 
+  let savedWorkbench = null;
+
   const start = (trackId = 'complete', moduleId = 'molecular') => {
-    stop();
+    if (!savedWorkbench) {
+      const inpEl = $('wb-dna-input');
+      const curDna = inpEl?.value?.trim() || '';
+      if (curDna) {
+        savedWorkbench = {
+          dna: inpEl.value,
+          coding: Boolean($('wb-coding-mode')?.checked),
+          geneticCode: $('wb-genetic-code')?.value || 'standard',
+          compareWt: Boolean($('wb-compare-wt')?.checked),
+          layer: document.body?.getAttribute('data-layer') || 'intermediate'
+        };
+      }
+    }
+    stop({ restore: false });
     const builder = TOUR_STEP_BUILDERS[trackId] || TOUR_STEP_BUILDERS.complete;
     steps = builder(ctx, moduleId);
     if (!steps.length) return;
