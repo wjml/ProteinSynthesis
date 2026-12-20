@@ -7,7 +7,8 @@ import {
   build3dDefs,
   classSphereFill,
   catmullRomPath,
-  emit3dSphere
+  emit3dSphere,
+  edgeSlideTransform
 } from './svg_3d_defs.js';
 import { createSvgScenePool } from './svg_scene_pool.js';
 import { smoothstep } from './core/dom_utils.js';
@@ -563,12 +564,13 @@ export function createProteinStructureRenderer({
       overlayParts.push(`<text x="24" y="28" font-size="10.2" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">4ª ORDEM — ${upperKeepGreek(model.quaternaryTitle)}</text>`);
 
       if (model.key === 'collagen') {
-        // Trança 3D real: 3 cadeias x 60 micro-segmentos ordenados por profundidade z!
+        // Trança 3D real: 3 cadeias entrando pelas bordas superior/inferior e ordenadas por profundidade z!
         const colors = ['var(--accent)', 'var(--base-c)', 'var(--base-t)'];
         const segs = [];
         const steps = 60;
+        const colSlide = edgeSlideTransform({ enterT: dock, fromY: 110 });
+        const spread = Math.abs(colSlide.dy);
         colors.forEach((col, cIdx) => {
-          const spread = (1 - dock) * 44;
           const phaseOff = cIdx * ((2 * Math.PI) / 3);
           for (let k = 0; k < steps; k++) {
             const u1 = k / steps;
@@ -598,7 +600,8 @@ export function createProteinStructureRenderer({
           overlayParts.push(`<text x="430" y="292" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--accent)">Prolil 4-hidroxilase (O₂, α-KG, Fe²⁺, Vit. C) gera 4(R)-Hidroxiprolina → efeito gauche estereoeletrônico pré-organiza a hélice.</text>`);
         }
       } else if (model.key === 'insulin') {
-        const sep = 26 * (1 - dock);
+        const insSlide = edgeSlideTransform({ enterT: dock, fromY: 95 });
+        const sep = Math.abs(insSlide.dy);
         overlayParts.push(
           `<rect x="190" y="${(86 - sep).toFixed(1)}" width="480" height="58" rx="28" fill="url(#ps3d-vol-accent)" stroke="var(--accent)" stroke-width="2.4" filter="url(#ps3d-shadow)"/>`,
           `<path d="M 278 ${(86 - sep).toFixed(1)} Q 332 ${(54 - sep).toFixed(1)} 386 ${(86 - sep).toFixed(1)}" fill="none" stroke="var(--supercoil)" stroke-width="3.2" stroke-linecap="round"/>`,
@@ -654,21 +657,23 @@ export function createProteinStructureRenderer({
         const isSickle = model.isSickleMode;
         const rt = isSickle ? Math.max(0, Math.min(1, st.allostericT)) : 0;
         const drawTetramer = (cx, cy, tIdx = 0) => {
-          const shift = (1 - dock) * 26;
+          const hbSlide = edgeSlideTransform({ enterT: dock, fromX: 135, fromY: 105 });
+          const shiftX = Math.abs(hbSlide.dx);
+          const shiftY = Math.abs(hbSlide.dy);
           const tShift = isSickle ? (rt * 4.5) : 0;
           const flip = tIdx % 2 === 1;
           const subs = flip
             ? [
-                { dx: 42 + shift - tShift * 0.4, dy: -34 - shift * 0.6 - tShift * 0.3, lbl: 'α₁', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' },
-                { dx: -42 - shift - tShift, dy: -34 - shift * 0.6 + tShift * 0.4, lbl: 'β₂', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)', hasPocket: isSickle },
-                { dx: 42 + shift + tShift * 0.5, dy: 34 + shift * 0.6 + tShift * 0.4, lbl: 'β₁', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)' },
-                { dx: -42 - shift + tShift * 0.3, dy: 34 + shift * 0.6 - tShift * 0.3, lbl: 'α₂', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' }
+                { dx: 42 + shiftX - tShift * 0.4, dy: -34 - shiftY - tShift * 0.3, lbl: 'α₁', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' },
+                { dx: -42 - shiftX - tShift, dy: -34 - shiftY + tShift * 0.4, lbl: 'β₂', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)', hasPocket: isSickle },
+                { dx: 42 + shiftX + tShift * 0.5, dy: 34 + shiftY + tShift * 0.4, lbl: 'β₁', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)' },
+                { dx: -42 - shiftX + tShift * 0.3, dy: 34 + shiftY - tShift * 0.3, lbl: 'α₂', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' }
               ]
             : [
-                { dx: -42 - shift + tShift * 0.4, dy: -34 - shift * 0.6 - tShift * 0.3, lbl: 'α₁', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' },
-                { dx: 42 + shift + tShift, dy: -34 - shift * 0.6 + tShift * 0.4, lbl: 'β₁', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)', hasVal6: isSickle },
-                { dx: -42 - shift - tShift * 0.5, dy: 34 + shift * 0.6 + tShift * 0.4, lbl: 'β₂', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)' },
-                { dx: 42 + shift - tShift * 0.3, dy: 34 + shift * 0.6 - tShift * 0.3, lbl: 'α₂', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' }
+                { dx: -42 - shiftX + tShift * 0.4, dy: -34 - shiftY - tShift * 0.3, lbl: 'α₁', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' },
+                { dx: 42 + shiftX + tShift, dy: -34 - shiftY + tShift * 0.4, lbl: 'β₁', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)', hasVal6: isSickle },
+                { dx: -42 - shiftX - tShift * 0.5, dy: 34 + shiftY + tShift * 0.4, lbl: 'β₂', fill: isSickle ? 'var(--danger)' : 'var(--base-c)', vol: isSickle ? 'url(#ps3d-vol-danger)' : 'url(#ps3d-vol-lead)' },
+                { dx: 42 + shiftX - tShift * 0.3, dy: 34 + shiftY - tShift * 0.3, lbl: 'α₂', fill: 'var(--accent)', vol: 'url(#ps3d-vol-accent)' }
               ];
           subs.forEach((s, sIdx) => {
             const sx = cx + s.dx;
@@ -682,16 +687,17 @@ export function createProteinStructureRenderer({
               `<polygon points="${hx},${hy - 8} ${hx + 9},${hy} ${hx},${hy + 8} ${hx - 9},${hy}" fill="color-mix(in srgb, var(--base-g) 28%, var(--surface))" stroke="var(--base-g)" stroke-width="1.1"/>`
             );
             emit3dSphere(overlayParts, { cx: hx, cy: hy, r: 5.8, fill: 'url(#ps3d-bead-acid)', label: 'Fe', ink: 'var(--on-chem-acid)', fontSize: 7.5 });
-            // Moléculas O₂ acopladas no estado R e liberadas radialmente na transição R→T (desoxi-HbS)
-            const o2Op = isSickle ? Math.max(0, 1 - rt * 1.15) : 0.92;
-            if (o2Op > 0.05) {
-              const drift = isSickle ? rt * 22 : 0;
-              const ang = (sIdx * 1.55) - 0.6;
-              const ox = hx + 9 + Math.cos(ang) * drift;
-              const oy = hy - 8 + Math.sin(ang) * drift;
+            // Moléculas O₂ acopladas no estado R e liberadas rumo às bordas na transição R→T (desoxi-HbS)
+            const ang = (sIdx * 1.55) - 0.6;
+            const o2Slide = isSickle
+              ? edgeSlideTransform({ enterT: 1, exitT: rt, toX: Math.cos(ang) * 120, toY: Math.sin(ang) * 95 })
+              : { dx: 0, dy: 0, op: 0.92 };
+            if (o2Slide.op > 0.05) {
+              const ox = hx + 9 + o2Slide.dx;
+              const oy = hy - 8 + o2Slide.dy;
               overlayParts.push(
-                `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="5.5" fill="var(--strand-lead)" stroke="var(--surface)" stroke-width="1" opacity="${o2Op.toFixed(2)}"/>`,
-                `<text x="${ox.toFixed(1)}" y="${(oy + 2.5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--on-strand-lead)" opacity="${o2Op.toFixed(2)}">O₂</text>`
+                `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="5.5" fill="var(--strand-lead)" stroke="var(--surface)" stroke-width="1" opacity="${o2Slide.op.toFixed(2)}"/>`,
+                `<text x="${ox.toFixed(1)}" y="${(oy + 2.5).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--on-strand-lead)" opacity="${o2Slide.op.toFixed(2)}">O₂</text>`
               );
             }
             if (s.hasVal6) {

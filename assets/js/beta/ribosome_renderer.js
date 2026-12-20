@@ -14,7 +14,8 @@ import {
   build3dDefs,
   classSphereFill,
   catmullRomPath,
-  emit3dSphere
+  emit3dSphere,
+  edgeSlideTransform
 } from './svg_3d_defs.js';
 import { getReleaseFactorFor, analyzeWobblePair } from './dogma_engine.js';
 import {
@@ -161,8 +162,13 @@ export function createRibosomeSceneRenderer({
     const initScanT = isInit ? (idle ? 0 : smoothstep(0, 0.42, subPhase)) : 1;
     const dx40S = (isInit && !isProk) ? -58 * (1 - initScanT) : 0;
     const initJoin60T = isInit ? (idle ? 0 : smoothstep(0.66, 1.0, subPhase)) : 1;
-    const dy60Init = isInit ? -18 * (1 - initJoin60T) : 0;
-    const op60Init = isInit ? (0.74 + 0.26 * initJoin60T) : 1;
+    const largeSlide = edgeSlideTransform({
+      enterT: isInit ? (idle ? 0.55 : initJoin60T) : 1,
+      fromY: -130,
+      minOp: 0.72
+    });
+    const dy60Init = isInit ? largeSlide.dy : 0;
+    const op60Init = isInit ? largeSlide.op : 1;
 
     // Headroom citoplasmático no topo (+22px; +36px extras no Polissomo) para a cadeia nascente curvar sem colidir!
     const yOff = (ribo.polysome ? 36 : 0) + 22;
@@ -373,12 +379,16 @@ export function createRibosomeSceneRenderer({
     };
 
     if (!done && activeSt) {
-      // Sítio E: tRNA descarregado saindo suavemente para cima dentro do limite da 60S (nunca cruza a parede!)
-      if (!idle && exitSt && exitSt.kind !== 'stop' && easeTransloc < 0.85) {
-        const exShift = -14 * Math.max(decodeT * 0.4, easeTransloc);
-        const exLift = 16 * easeTransloc;
-        const exOp = Math.max(0.12, 0.78 * (1 - easeTransloc));
-        trnaParts.push(drawTrnaSvg(SITE_E_X + exShift, trnaBaseY - exLift, '', anticodonFor(exitSt.codon), 'var(--muted)', { opacity: exOp, hit: 'siteE', ariaLabel: `tRNA saindo no Sítio E (${exitSt.aa.abbr})` }));
+      // Sítio E: tRNA descarregado saindo suavemente rumo à borda superior-esquerda
+      if (!idle && exitSt && exitSt.kind !== 'stop' && easeTransloc < 0.92) {
+        const eOutSlide = edgeSlideTransform({
+          enterT: 1,
+          exitT: easeTransloc,
+          toX: -175,
+          toY: -115,
+          minOp: 0.08
+        });
+        trnaParts.push(drawTrnaSvg(SITE_E_X + eOutSlide.dx, trnaBaseY + eOutSlide.dy, '', anticodonFor(exitSt.codon), 'var(--muted)', { opacity: 0.78 * eOutSlide.op, hit: 'siteE', ariaLabel: `tRNA saindo no Sítio E (${exitSt.aa.abbr})` }));
       } else if (idle && exitSt && exitSt.kind !== 'stop') {
         trnaParts.push(drawTrnaSvg(SITE_E_X, trnaBaseY, '', anticodonFor(exitSt.codon), 'var(--muted)', { opacity: 0.72, hit: 'siteE', ariaLabel: `tRNA descarregado no Sítio E (${exitSt.aa.abbr})` }));
       }
@@ -433,8 +443,9 @@ export function createRibosomeSceneRenderer({
             `<tspan x="${SITE_A_X}" dy="12">${isStop ? rfShort : activeSt.codon}</tspan></text>`
           );
         } else {
-          const aX = SITE_A_X + (1 - decodeT) * 44 + slideShiftX;
-          const aY = trnaBaseY - (1 - decodeT) * 24;
+          const aInSlide = edgeSlideTransform({ enterT: decodeT, fromX: 195, fromY: -115, minOp: 0.12 });
+          const aX = SITE_A_X + aInSlide.dx + slideShiftX;
+          const aY = trnaBaseY + aInSlide.dy;
           const aClr = isStop ? 'var(--base-u)' : classColorForType(activeSt.aa.type);
           // Fade suave na transferência de cargo ao PTC (sem pop abrupto)
           const cargoFade = isStop ? 1 : (ptcT <= 0.35 ? 1 : Math.max(0, 1 - smoothstep(0.35, 0.62, ptcT)));
@@ -446,6 +457,7 @@ export function createRibosomeSceneRenderer({
             aClr,
             {
               isStop,
+              opacity: aInSlide.op,
               cargoOpacity: cargoFade,
               cargoInk: isStop ? 'var(--on-base-u)' : chemInkForType(activeSt.aa.type),
               hit: isStop ? 'factor' : 'siteA',
@@ -465,20 +477,21 @@ export function createRibosomeSceneRenderer({
             : (isStop
               ? getReleaseFactorFor(activeSt.codon, ribo.org, activeCode)
               : (isTranslocPhase ? m.efTransloc : m.efDecode));
-          const fx = isTranslocPhase ? (576 - 14 * Math.sin(translocT * Math.PI)) : (578 + (1 - decodeT) * 18);
+          const facSlide = edgeSlideTransform({ enterT: decodeT, fromX: 140, minOp: 0.15 });
+          const fx = isTranslocPhase ? (576 - 14 * Math.sin(translocT * Math.PI)) : (578 + facSlide.dx);
           trnaParts.push(
-            `<g class="dogma-svg-hit" data-ribo-hit="factor" tabindex="0" role="button" aria-label="Fator ${factorText}">`,
+            `<g class="dogma-svg-hit" data-ribo-hit="factor" tabindex="0" role="button" aria-label="Fator ${factorText}" opacity="${isTranslocPhase ? '1' : facSlide.opacity}">`,
             `<rect x="${fx.toFixed(1)}" y="102" width="114" height="22" rx="11" fill="color-mix(in srgb, var(--enz-topo) 18%, var(--surface))" stroke="var(--enz-topo)" stroke-width="1.6"/>`,
             `<text x="${(fx + 57).toFixed(1)}" y="116" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${factorText}</text>`,
             `</g>`
           );
           if (!isStop && !isBasic && ((subPhase > 0.30 && subPhase < 0.62) || subPhase > 0.80)) {
             const gdpT = subPhase > 0.80 ? (subPhase - 0.80) / 0.20 : (subPhase - 0.30) / 0.32;
-            const gx = 636 + gdpT * 34;
-            const gy = 136 + gdpT * 20;
-            const gOp = 1 - Math.abs(gdpT - 0.45) * 1.4;
-            if (gOp > 0.08) {
-              trnaParts.push(`<text x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)" opacity="${gOp.toFixed(2)}">GDP + Pi ↗</text>`);
+            const gdpSlide = edgeSlideTransform({ enterT: 1, exitT: gdpT, toX: 120, toY: 65 });
+            const gx = 636 + gdpSlide.dx;
+            const gy = 136 + gdpSlide.dy;
+            if (gdpSlide.op > 0.08) {
+              trnaParts.push(`<text x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)" opacity="${gdpSlide.opacity}">GDP + Pi ↗</text>`);
             }
           }
         }

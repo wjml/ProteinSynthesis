@@ -13,6 +13,7 @@ import {
   emitLocalRotatedBase,
   emitHBondDots
 } from './dna_glyphs.js';
+import { edgeSlideTransform } from './svg_3d_defs.js';
 
 export const REPL_ORG_MODELS = {
     prok: {
@@ -257,14 +258,18 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
 
   if (progress <= 0.02) return;
 
-  // Fase 1 & 2: chegada pela trajetória curva Bezier preservando base keyhole + pentose + trifosfato α-β-γ
+  // Fase 1 & 2: chegada a partir da borda do palco preservando base keyhole + pentose + trifosfato α-β-γ
   if (progress < 0.72) {
     const t = smoothstep(0.02, 0.56, progress);
-    const sx = tx - 30 * (1 - t);
-    const sy = ty + dirY * 62 * (1 - t);
-    const fade = progress < 0.14
-      ? smoothstep(0.02, 0.14, progress)
-      : (progress > 0.56 ? (1 - smoothstep(0.56, 0.72, progress)) : 1);
+    const subSlide = edgeSlideTransform({
+      enterT: t,
+      exitT: progress > 0.56 ? smoothstep(0.56, 0.72, progress) : 0,
+      fromX: -48,
+      fromY: dirY * 110
+    });
+    const sx = tx + subSlide.dx;
+    const sy = ty + subSlide.dy;
+    const fade = subSlide.op;
     const sugarFill = isRna ? 'color-mix(in srgb, var(--supercoil) 26%, var(--surface))' : 'var(--surface)';
     const sugarStroke = isRna ? 'var(--base-u)' : col;
     const pentY = sy + dirY * 14;
@@ -293,14 +298,20 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
     );
   }
 
-  // Fase 3: liberação destacada do dímero pirofosfato (PPi) deslocada para canal livre sem colidir com dNTP/bases
+  // Fase 3: liberação destacada do dímero pirofosfato (PPi) deslizando rumo à borda direita/superior
   if (progress >= 0.56) {
     const pT = smoothstep(0.56, 0.99, progress);
-    const pFade = progress < 0.70 ? smoothstep(0.56, 0.70, progress) : 0.85;
-    const px = tx + 42 + 24 * pT;
-    const py = ty + dirY * (14 + 10 * pT);
+    const ppiSlide = edgeSlideTransform({
+      enterT: smoothstep(0.56, 0.68, progress),
+      exitT: smoothstep(0.72, 0.99, progress),
+      toX: 115,
+      toY: dirY * 65,
+      minOp: 0.12
+    });
+    const px = tx + 42 + ppiSlide.dx;
+    const py = ty + dirY * 14 + ppiSlide.dy;
     layerArr.push(
-      `<g opacity="${pFade.toFixed(2)}" pointer-events="none">`,
+      `<g opacity="${ppiSlide.opacity}" pointer-events="none">`,
       `<rect x="${(px - 8).toFixed(1)}" y="${(py - 6.5).toFixed(1)}" width="34" height="13" rx="6.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="1"/>`,
       `<circle cx="${(px - 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,
       `<circle cx="${(px + 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,

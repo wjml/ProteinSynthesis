@@ -13,7 +13,7 @@ import {
   emitHBondDots,
   emitHelixRibbon
 } from './dna_glyphs.js';
-import { build3dDefs } from './svg_3d_defs.js';
+import { build3dDefs, edgeSlideTransform } from './svg_3d_defs.js';
 import { createSvgScenePool } from './svg_scene_pool.js';
 
 export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
@@ -227,12 +227,18 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     frontLayer.push(`<text x="852" y="92" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3' Codif.</text>`);
     frontLayer.push(`<text x="852" y="121" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5' Molde</text>`);
 
-    // Silhueta bilobada orgânica da RNA Polimerase com dissociação explícita na terminação
+    // Silhueta bilobada orgânica da RNA Polimerase com dissociação fluida rumo à borda superior-direita
     const termLiftT = animStep >= ph.elongEnd + 0.35 ? smoothstep(ph.elongEnd + 0.35, m.totalSteps, animStep) : 0;
-    const polDy = -14 * termLiftT;
-    const polOp = termLiftT > 0 ? Math.max(0.42, 0.96 - 0.54 * termLiftT) : 0.96;
+    const polTermSlide = edgeSlideTransform({
+      enterT: 1,
+      exitT: termLiftT,
+      toX: 120,
+      toY: -95,
+      minOp: 0.35
+    });
+    const polOp = termLiftT > 0 ? Math.min(0.96, polTermSlide.op) : 0.96;
     polBackLayer.push(
-      `<g transform="translate(0,${polDy.toFixed(1)})" opacity="${polOp.toFixed(2)}" pointer-events="none">`,
+      `<g transform="${polTermSlide.transform}" opacity="${polOp.toFixed(2)}" pointer-events="none">`,
       `<path d="M ${(polX - 92).toFixed(1)} ${dnaMidY + 4} C ${(polX - 96).toFixed(1)} ${dnaMidY - 56}, ${(polX - 26).toFixed(1)} ${dnaMidY - 62}, ${polX.toFixed(1)} ${dnaMidY - 48} C ${(polX + 28).toFixed(1)} ${dnaMidY - 62}, ${(polX + 98).toFixed(1)} ${dnaMidY - 54}, ${(polX + 94).toFixed(1)} ${dnaMidY + 2} C ${(polX + 96).toFixed(1)} ${dnaMidY + 56}, ${(polX + 28).toFixed(1)} ${dnaMidY + 62}, ${polX.toFixed(1)} ${dnaMidY + 52} C ${(polX - 28).toFixed(1)} ${dnaMidY + 62}, ${(polX - 88).toFixed(1)} ${dnaMidY + 58}, ${(polX - 92).toFixed(1)} ${dnaMidY + 4} Z" fill="url(#tx-grad-pol)" stroke="var(--accent)" stroke-width="2.2"/>`,
       // Luva do canal de saída do ssRNA na parede inferior-esquerda da RNA Pol
       `<path d="M ${(polX - 88).toFixed(1)} ${dnaMidY + 22} Q ${(polX - 76).toFixed(1)} ${dnaMidY + 48} ${(polX - 60).toFixed(1)} ${dnaMidY + 52}" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/>`,
@@ -242,11 +248,11 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     );
     const shownPolName = isBasic ? 'Copiadora RNA' : ((!isEuk && animStep >= 1.5) ? 'RNA Pol (core)' : meta.polName);
     enzLayer.push(
-      `<g class="dogma-svg-hit" data-tx-hit="rnapol" tabindex="0" role="button" aria-label="${meta.polFull}" transform="translate(0,${polDy.toFixed(1)})">`,
+      `<g class="dogma-svg-hit" data-tx-hit="rnapol" tabindex="0" role="button" aria-label="${meta.polFull}" transform="${polTermSlide.transform}" opacity="${polOp.toFixed(2)}">`,
       `<rect x="${(polX - 58).toFixed(1)}" y="34" width="116" height="21" rx="10.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.9"/>`,
       `<text x="${polX.toFixed(1)}" y="47.8" text-anchor="middle" font-size="8.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${shownPolName}</text>`,
       `</g>`,
-      termLiftT > 0.6 ? `<g transform="translate(0,${polDy.toFixed(1)})" pointer-events="none"><rect x="${(polX - 48).toFixed(1)}" y="166" width="96" height="18" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.3"/><text x="${polX.toFixed(1)}" y="177.8" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Terminação ✓</text></g>` : ''
+      termLiftT > 0.6 ? `<g pointer-events="none"><rect x="${(polX - 48).toFixed(1)}" y="166" width="96" height="18" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.3"/><text x="${polX.toFixed(1)}" y="177.8" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Terminação ✓</text></g>` : ''
     );
 
     // Cofator regulatório dinâmico: Código CTD (Ser5P iniciação -> Ser2P elongação/splicing) livre do pill RNA Pol II
@@ -265,11 +271,11 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       );
     } else if (!isEuk && animStep < 2.2) {
       const sigOff = smoothstep(0.4, 2.0, animStep);
-      const sx = polX - 42 - sigOff * 52;
-      const sy = 152 + sigOff * 12;
-      const sOp = 1 - sigOff * 0.85;
+      const sigSlide = edgeSlideTransform({ enterT: 1, exitT: sigOff, toX: -135, toY: 85 });
+      const sx = polX - 42 + sigSlide.dx;
+      const sy = 152 + sigSlide.dy;
       enzLayer.push(
-        `<g opacity="${sOp.toFixed(2)}">`,
+        `<g opacity="${sigSlide.opacity}">`,
         `<ellipse cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" rx="15" ry="9" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.5"/>`,
         `<text x="${sx.toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">σ⁷⁰</text>`,
         `</g>`
@@ -373,19 +379,28 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       }
       rnaLayer.push(`</g>`);
 
-      // Cinética de entrada rNTP + ejeção de PPi apenas durante transição ativa (evita congelar em pausa!)
+      // Cinética de entrada rNTP pela borda superior-direita + ejeção de PPi rumo à borda inferior-direita
       const showRntpKinetics = tx.playing || stepFrac > 0.02;
       if (showRntpKinetics && animStep >= 0.4 && animStep <= ph.elongEnd) {
         const subT = stepFrac;
         const nextBase = m.rawRna[(lastH.c + 1) % dnaLen] || 'A';
-        const rntpX = lastH.bx + 24 + (1 - smoothstep(0.0, 0.55, subT)) * 28;
-        const rntpY = yRna - 12 * (1 - smoothstep(0.0, 0.55, subT));
-        const rntpOp = subT < 0.68 ? smoothstep(0.0, 0.25, subT) * (1 - smoothstep(0.45, 0.68, subT)) : 0;
-        const ppiT = smoothstep(0.42, 0.96, subT);
-        const ppiOp = subT > 0.42 ? (1 - smoothstep(0.74, 0.98, subT)) : 0;
-        if (rntpOp > 0.05) {
+        const rntpSlide = edgeSlideTransform({
+          enterT: smoothstep(0.0, 0.55, subT),
+          exitT: subT > 0.48 ? smoothstep(0.48, 0.68, subT) : 0,
+          fromX: 135,
+          fromY: -85
+        });
+        const ppiSlide = edgeSlideTransform({
+          enterT: smoothstep(0.42, 0.54, subT),
+          exitT: smoothstep(0.62, 0.98, subT),
+          toX: 130,
+          toY: 75
+        });
+        if (subT < 0.68 && rntpSlide.op > 0.05) {
+          const rntpX = lastH.bx + 24 + rntpSlide.dx;
+          const rntpY = yRna + rntpSlide.dy;
           enzLayer.push(
-            `<g opacity="${rntpOp.toFixed(2)}">`,
+            `<g opacity="${rntpSlide.opacity}">`,
             `<rect x="${(rntpX - 11).toFixed(1)}" y="${(rntpY - 8).toFixed(1)}" width="16" height="16" rx="3.5" fill="${BASE_COLORS[nextBase]}" stroke="var(--surface)" stroke-width="1.2"/>`,
             `<text x="${(rntpX - 3).toFixed(1)}" y="${(rntpY + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(nextBase)}">${nextBase}</text>`,
             `<circle cx="${(rntpX + 9).toFixed(1)}" cy="${rntpY.toFixed(1)}" r="2.8" fill="var(--enz-lig)"/>`,
@@ -395,11 +410,11 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
             `</g>`
           );
         }
-        if (ppiOp > 0.05) {
-          const px = lastH.bx + 28 + ppiT * 26;
-          const py = yRna + 10 + ppiT * 18;
+        if (subT > 0.42 && ppiSlide.op > 0.05) {
+          const px = lastH.bx + 28 + ppiSlide.dx;
+          const py = yRna + 10 + ppiSlide.dy;
           enzLayer.push(
-            `<g opacity="${ppiOp.toFixed(2)}">`,
+            `<g opacity="${ppiSlide.opacity}">`,
             `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="var(--enz-lig)" stroke="var(--surface)" stroke-width="1"/>`,
             `<circle cx="${(px + 7.2).toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="var(--enz-lig)" stroke="var(--surface)" stroke-width="1"/>`,
             `<text x="${(px + 14).toFixed(1)}" y="${(py + 2.5).toFixed(1)}" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">PPi</text>`,
@@ -428,9 +443,10 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
 
       let curX = 34;
       if (capT > 0.04) {
-        const capY = trackY - (1 - capT) * 34;
+        const capSlide = edgeSlideTransform({ enterT: capT, fromY: -95 });
+        const capY = trackY + capSlide.dy;
         procLayer.push(
-          `<g class="dogma-svg-hit" data-tx-hit="cap5" tabindex="0" role="button" aria-label="Cap 5' 7-metilguanosina" opacity="${capT.toFixed(2)}">`,
+          `<g class="dogma-svg-hit" data-tx-hit="cap5" tabindex="0" role="button" aria-label="Cap 5' 7-metilguanosina" opacity="${capSlide.opacity}">`,
           `<circle cx="${curX + 19}" cy="${capY.toFixed(1)}" r="19" fill="url(#tx3d-vol-topo)" stroke="var(--enz-topo)" stroke-width="2.2" filter="url(#tx3d-shadow)"/>`,
           `<text x="${curX + 19}" y="${(capY - 2).toFixed(1)}" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">m⁷G</text>`,
           `<text x="${curX + 19}" y="${(capY + 9).toFixed(1)}" text-anchor="middle" font-size="7.0" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">Cap 5'</text>`,
@@ -454,9 +470,10 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
         const segVisOp = Math.max(0.20, synthOp);
         if (seg.kind === 'exon') {
           const skipT = seg.skipped ? lariatT : 0;
+          const skipSlide = seg.skipped ? edgeSlideTransform({ enterT: 1, exitT: skipT, toY: -125 }) : { dy: 0, op: 1 };
           const wCur = exonW * (1 - skipT);
-          const yLift = seg.skipped ? -54 * skipT : 0;
-          const op = (seg.skipped ? Math.max(0, 1 - skipT * 1.15) : 1) * segVisOp;
+          const yLift = seg.skipped ? skipSlide.dy : 0;
+          const op = (seg.skipped ? skipSlide.op : 1) * segVisOp;
           if (op > 0.05) {
             procLayer.push(
               `<g opacity="${op.toFixed(2)}">`,
@@ -499,8 +516,12 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
               `<text x="${(drawX + intronWCur - 26).toFixed(1)}" y="${(trackY - 8).toFixed(1)}" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${isBasic ? "Corte 3'" : "AG-3'"}</text>`,
               `<circle cx="${midX.toFixed(1)}" cy="${bpY.toFixed(1)}" r="9.5" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.8"/>`,
               `<text x="${midX.toFixed(1)}" y="${(bpY + 3.0).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">A</text>`,
-              // Passo spliceInit: snRNPs U1 (doador GU), U2 (ramificação A) e U2AF (aceptor AG) em posições distintas
-              spliceDockT > 0.08 && attackT < 0.7 ? `<g opacity="${(spliceDockT * (1 - attackT * 0.6)).toFixed(2)}"><circle cx="${(drawX + 16).toFixed(1)}" cy="${(trackY - 26).toFixed(1)}" r="11" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6"/><text x="${(drawX + 16).toFixed(1)}" y="${(trackY - 23.2).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">${isBasic ? 'Corte' : 'U1'}</text><ellipse cx="${midX.toFixed(1)}" cy="${(bpY - 20).toFixed(1)}" rx="16" ry="10" fill="color-mix(in srgb, var(--accent) 20%, var(--surface))" stroke="var(--accent)" stroke-width="1.6"/><text x="${midX.toFixed(1)}" y="${(bpY - 17.2).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Laço' : 'U2'}</text>${!isBasic ? `<circle cx="${(drawX + intronWCur - 16).toFixed(1)}" cy="${(trackY - 26).toFixed(1)}" r="12" fill="color-mix(in srgb, var(--enz-lig) 20%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.5"/><text x="${(drawX + intronWCur - 16).toFixed(1)}" y="${(trackY - 23.2).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">U2AF</text>` : ''}</g>` : '',
+              // Passo spliceInit: snRNPs U1 (doador GU), U2 (ramificação A) e U2AF (aceptor AG) entrando pela borda superior
+              (() => {
+                if (spliceDockT <= 0.08 || attackT >= 0.7) return '';
+                const snSlide = edgeSlideTransform({ enterT: spliceDockT, exitT: attackT, fromY: -85, toY: -95 });
+                return `<g transform="${snSlide.transform}" opacity="${snSlide.opacity}"><circle cx="${(drawX + 16).toFixed(1)}" cy="${(trackY - 26).toFixed(1)}" r="11" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6"/><text x="${(drawX + 16).toFixed(1)}" y="${(trackY - 23.2).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">${isBasic ? 'Corte' : 'U1'}</text><ellipse cx="${midX.toFixed(1)}" cy="${(bpY - 20).toFixed(1)}" rx="16" ry="10" fill="color-mix(in srgb, var(--accent) 20%, var(--surface))" stroke="var(--accent)" stroke-width="1.6"/><text x="${midX.toFixed(1)}" y="${(bpY - 17.2).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Laço' : 'U2'}</text>${!isBasic ? `<circle cx="${(drawX + intronWCur - 16).toFixed(1)}" cy="${(trackY - 26).toFixed(1)}" r="12" fill="color-mix(in srgb, var(--enz-lig) 20%, var(--surface))" stroke="var(--enz-lig)" stroke-width="1.5"/><text x="${(drawX + intronWCur - 16).toFixed(1)}" y="${(trackY - 23.2).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">U2AF</text>` : ''}</g>`;
+              })(),
               // Passo spliceAttack: ataque nucleofílico 2'-OH -> 5'-GU pela ribozima catalítica U2/U6 · U5 (U1 e U4 liberados)
               attackT > 0.08 ? `<g opacity="${attackT.toFixed(2)}"><path d="M ${(midX - 8).toFixed(1)} ${(bpY - 2).toFixed(1)} Q ${(drawX + 18).toFixed(1)} ${(bpY - 24).toFixed(1)} ${(drawX + 12).toFixed(1)} ${(trackY - 10).toFixed(1)}" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="3 2"/><rect x="${(midX - 70).toFixed(1)}" y="${(bpY - 36).toFixed(1)}" width="140" height="18" rx="9" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.6"/><text x="${midX.toFixed(1)}" y="${(bpY - 24.2).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">${isBasic ? 'Corte do Íntron' : "U2/U6 · U5 (U4 lib.) · 2'-OH"}</text></g>` : '',
               canTriggerSplice && segIdx === 1 && !tx.surgeonMode ? `<rect x="${(midX - 48).toFixed(1)}" y="${(trackY - 96).toFixed(1)}" width="96" height="20" rx="10" fill="var(--base-u)"/><text x="${midX.toFixed(1)}" y="${(trackY - 83).toFixed(1)}" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--on-base-u)">Excisar Lariat</text>` : '',
@@ -522,11 +543,17 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
             );
           }
           if (lariatT > 0.25 && (!m.altSplice || segIdx === 1)) {
-            const larOp = smoothstep(0.25, 0.85, lariatT);
-            const ly = trackY - 70 - 14 * lariatT;
+            const lariatSlide = edgeSlideTransform({
+              enterT: smoothstep(0.25, 0.85, lariatT),
+              exitT: smoothstep(0.35, 1.0, polyAT),
+              fromY: 28,
+              toY: -125,
+              minOp: 0.25
+            });
+            const ly = trackY - 70 - 14 * lariatT + lariatSlide.dy;
             const lx = m.altSplice ? midX + 6 : midX;
             procLayer.push(
-              `<g class="dogma-svg-hit" data-tx-hit="lariat" tabindex="0" role="button" aria-label="Laço Lariat excisado" opacity="${larOp.toFixed(2)}">`,
+              `<g class="dogma-svg-hit" data-tx-hit="lariat" tabindex="0" role="button" aria-label="Laço Lariat excisado" opacity="${lariatSlide.opacity}">`,
               `<path d="M ${lx.toFixed(1)} ${(ly + 14).toFixed(1)} C ${(lx - 26).toFixed(1)} ${(ly - 18).toFixed(1)}, ${(lx + 26).toFixed(1)} ${(ly - 18).toFixed(1)}, ${(lx + 4).toFixed(1)} ${(ly + 12).toFixed(1)} L ${(lx + 18).toFixed(1)} ${(ly + 18).toFixed(1)}" fill="none" stroke="var(--base-u)" stroke-width="2.4" stroke-dasharray="3 2"/>`,
               `<text x="${lx.toFixed(1)}" y="${(ly - 14).toFixed(1)}" text-anchor="middle" font-size="7.8" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${m.altSplice ? 'Lariat (Íntrons+Éxon 2)' : "Laço Lariat (2'-5')"}</text>`,
               `</g>`
@@ -537,11 +564,12 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       });
 
       if (polyAT > 0.05) {
-        const tailX = drawX + 10;
+        const polySlide = edgeSlideTransform({ enterT: polyAT, fromX: 130 });
+        const tailX = drawX + 10 + polySlide.dx;
         const tailW = Math.max(72, Math.round(180 * polyAT));
         const beadCount = Math.max(2, Math.round(7 * polyAT));
         procLayer.push(
-          `<g class="dogma-svg-hit" data-tx-hit="polya" tabindex="0" role="button" aria-label="Clivagem AAUAAA e Cauda Poli-A" opacity="${polyAT.toFixed(2)}">`,
+          `<g class="dogma-svg-hit" data-tx-hit="polya" tabindex="0" role="button" aria-label="Clivagem AAUAAA e Cauda Poli-A" opacity="${polySlide.opacity}">`,
           `<text x="${(tailX + 26).toFixed(1)}" y="${trackY - 22}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${isBasic ? 'Sinal de Fim' : 'CPSF ✂ AAUAAA'}</text>`,
           `<rect x="${tailX.toFixed(1)}" y="${trackY - 16}" width="${tailW}" height="32" rx="16" fill="color-mix(in srgb, var(--enz-lig) 24%, var(--surface))" stroke="var(--enz-lig)" stroke-width="2" filter="url(#tx3d-shadow)"/>`,
           Array.from({ length: beadCount }, (_, k) => `<circle cx="${(tailX + 20 + k * 21).toFixed(1)}" cy="${trackY - 4}" r="6.8" fill="url(#tx3d-bead-gold)"/><text x="${(tailX + 20 + k * 21).toFixed(1)}" y="${trackY - 1.2}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--on-supercoil)">A</text>`).join(''),

@@ -1,7 +1,7 @@
 /**
  * assets/js/beta/dogma_central_studio.js
  * Controlador do Estúdio Contínuo Flagship 3D do Dogma Central (Plano-Sequência + Câmera Virtual viewBox):
- * - Linha do tempo 0–100% com 10 sub-etapas biológicas granulares (18 s a 1×)
+ * - Linha do tempo 0–100% com 16 sub-etapas biológicas granulares (30 s a 1×)
  * - Câmera virtual pan/zoom suave (Visão Geral 1040×430 ↔ Foco Auto 560×232) em rAF unificado
  * - Renderização SVG 3D delegada a dogma_central_renderer.js
  */
@@ -52,112 +52,210 @@ function computeFollowBox(p, isEuk) {
   return OVERVIEW_BOX.slice();
 }
 
+const SUBSTAGE_STOPS = [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 77, 82, 91, 100];
+
+function findNextSubStop(p, dir) {
+  const cur = Math.max(0, Math.min(100, Number(p) || 0));
+  if (dir > 0) {
+    for (const s of SUBSTAGE_STOPS) {
+      if (s > cur + 0.4) return s;
+    }
+    return 100;
+  }
+  for (let i = SUBSTAGE_STOPS.length - 1; i >= 0; i--) {
+    if (SUBSTAGE_STOPS[i] < cur - 0.4) return SUBSTAGE_STOPS[i];
+  }
+  return 0;
+}
+
 function getSubStageInfo(p, isEuk, isBasic, ss) {
-  if (p < 11) {
+  if (p < 6) {
     return {
+      stageIdx: 1,
       phaseIdx: 0,
-      short: isBasic ? 'Origem do DNA' : (isEuk ? 'Origem (ORC) & CMG' : 'oriC (DnaA) & DnaB'),
+      short: isBasic ? 'Origem do DNA' : (isEuk ? 'Origem (ORC · B-DNA)' : 'oriC (DnaA · B-DNA)'),
       narration: isBasic
-        ? 'Fase 1a (Origem): A dupla-hélice está fechada e pronta para a Helicase abrir o zíper do gene.'
+        ? 'Etapa 1/16 (Origem): A dupla-hélice está fechada e marcada no ponto onde a cópia vai começar.'
         : (isEuk
-          ? 'Fase 1a (Iniciação · Núcleo): ORC marca a origem no B-DNA 3D fechado; Helicase CMG acopla para iniciar a abertura semiconservativa.'
-          : 'Fase 1a (Iniciação θ · Nucleoide): DnaA abre oriC no B-DNA circular e recruta a helicase hexamérica DnaB.')
+          ? 'Etapa 1/16 (Iniciação · Núcleo): O complexo ORC marca a origem no B-DNA 3D fechado antes da abertura semiconservativa.'
+          : 'Etapa 1/16 (Iniciação θ · Nucleoide): Proteínas DnaA reconhecem oriC no B-DNA circular fechado para iniciar a replicação.')
+    };
+  }
+  if (p < 12) {
+    return {
+      stageIdx: 2,
+      phaseIdx: 0,
+      short: isBasic ? 'Abertura pela Helicase' : (isEuk ? 'Helicase CMG abre bolha' : 'Helicase DnaB abre oriC'),
+      narration: isBasic
+        ? 'Etapa 2/16 (Helicase): A Helicase encaixa na origem e começa a abrir o zíper da dupla-hélice.'
+        : (isEuk
+          ? 'Etapa 2/16 (Abertura · Fase S): A helicase CMG acopla-se à origem e rompe as pontes de hidrogênio formando a forquilha.'
+          : 'Etapa 2/16 (Abertura · oriC): A helicase hexamérica DnaB avança rompendo pontes de H e separando as duas fitas moldes.')
+    };
+  }
+  if (p < 18) {
+    return {
+      stageIdx: 3,
+      phaseIdx: 0,
+      short: isBasic ? 'Cópia Líder + Tardia' : (isEuk ? 'Pol ε/δ + RPA (Okazaki)' : 'Pol III + SSB (Okazaki)'),
+      narration: isBasic
+        ? 'Etapa 3/16 (Síntese do DNA): Novas peças complementares montam as duas fitas novas ao mesmo tempo.'
+        : (isEuk
+          ? 'Etapa 3/16 (Elongação · Fase S): RPA protege o ssDNA enquanto Pol ε sintetiza a fita líder 5\'→3\' e Pol δ monta fragmentos de Okazaki.'
+          : 'Etapa 3/16 (Elongação · Nucleoide): SSB estabiliza o ssDNA enquanto Pol III sintetiza a líder contínua e os blocos de Okazaki.')
     };
   }
   if (p < 24) {
     return {
+      stageIdx: 4,
       phaseIdx: 0,
-      short: isBasic ? 'Cópia Líder + Tardia' : (isEuk ? 'Pol ε/δ + Topo I' : 'Pol III + Girase'),
+      short: isBasic ? 'Alívio & Duplex Filho' : (isEuk ? 'Topo I & Duplex Filho' : 'DNA Girase & Duplex Filho'),
       narration: isBasic
-        ? 'Fase 1b (Cópia do DNA): A Helicase abre as fitas e novas cópias complementares são montadas.'
+        ? 'Etapa 4/16 (Alívio da Torção): Uma enzima destorce o DNA à frente enquanto a cópia se completa.'
         : (isEuk
-          ? 'Fase 1b (Elongação · Fase S): CMG avança com Topo I relaxando torção (+ΔLk), RPA protegendo ssDNA, Pol ε (líder) e Okazaki na tardia.'
-          : 'Fase 1b (Elongação · Nucleoide): DnaB + DNA Girase (−ΔLk) sustentam a forquilha enquanto Pol III sintetiza fitas líder e Okazaki.')
+          ? 'Etapa 4/16 (Alívio Torsional): Topoisomerase I relaxa a sobre-torção (+ΔLk) adiante da forquilha, consolidando os duplex filhos.'
+          : 'Etapa 4/16 (Alívio Torsional): DNA Girase (Topo II · ATP) introduz superenrolamento negativo (−ΔLk) concluindo o duplex filho.')
+    };
+  }
+  if (p < 30) {
+    return {
+      stageIdx: 5,
+      phaseIdx: 1,
+      short: isBasic ? 'Início no Promotor' : (isEuk ? 'Promotor TATA & Pol II' : 'Promotor σ⁷⁰ & RNA Pol'),
+      narration: isBasic
+        ? 'Etapa 5/16 (Promotor): A copiadora de RNA reconhece o sinal de início do gene e pousa no DNA.'
+        : (isEuk
+          ? 'Etapa 5/16 (Promotor · Núcleo): TFIID/TBP posiciona a RNA Pol II bilobada sobre o sítio +1 do gene antes de abrir a bolha.'
+          : 'Etapa 5/16 (Promotor · Citosol): A subunidade σ⁷⁰ guia a RNA Polimerase bacteriana aos boxes −35/−10 do promotor.')
     };
   }
   if (p < 36) {
     return {
+      stageIdx: 6,
       phaseIdx: 1,
-      short: isBasic ? 'Cópia em RNAm' : (isEuk ? 'Bolha RNA Pol II' : 'RNA Pol (σ⁷⁰ → core)'),
+      short: isBasic ? 'Cópia em RNAm' : (isEuk ? 'Bolha RNA Pol II (Mg²⁺)' : 'Elongação RNA Pol (core)'),
       narration: isBasic
-        ? 'Fase 2a (Transcrição): A copiadora abre o DNA e lê a receita criando uma fita de RNA mensageiro.'
+        ? 'Etapa 6/16 (Transcrição): A copiadora abre o DNA e lê o molde criando uma fita de RNA mensageiro.'
         : (isEuk
-          ? 'Fase 2a (Transcrição · Núcleo): RNA Pol II bilobada (Mg²⁺) lê a fita molde 3\'→5\' sintetizando pré-RNAm 5\'→3\' com híbrido RNA:DNA na bolha.'
-          : 'Fase 2a (Transcrição · Citosol): RNA Pol (σ⁷⁰ → core) abre a bolha e transcreve o RNAm bacteriano 5\'→3\' sem íntrons.')
+          ? 'Etapa 6/16 (Elongação · Núcleo): RNA Pol II (Mg²⁺) lê a fita molde 3\'→5\' sintetizando pré-RNAm 5\'→3\' com híbrido RNA:DNA na bolha.'
+          : 'Etapa 6/16 (Elongação · Citosol): Após liberar σ⁷⁰, o núcleo catalítico (core) transcreve o RNAm 5\'→3\' sem íntrons.')
+    };
+  }
+  if (p < 42) {
+    return {
+      stageIdx: 7,
+      phaseIdx: 1,
+      short: isBasic ? 'Capa & Marcação' : (isEuk ? 'Cap m⁷G & snRNPs U1/U2' : 'Motivo Shine-Dalgarno'),
+      narration: isBasic
+        ? (isEuk ? 'Etapa 7/16 (Proteção): A ponta do RNA ganha uma capa protetora e marca os trechos que serão recortados.' : 'Etapa 7/16 (Sinal 5\'): O RNA bacteriano já expõe o sinal de início para os ribossomos.')
+        : (isEuk
+          ? 'Etapa 7/16 (Cap 5\' & Spliceossomo): Cap m⁷G protege a ponta emergente enquanto snRNPs U1 e U2 reconhecem 5\'-GU e a adenina de ramificação.'
+          : 'Etapa 7/16 (Shine-Dalgarno): Sem Cap nem íntrons, a sequência 5\'-AGGAGG fica exposta no citosol pronta para o ribossomo.')
     };
   }
   if (p < 48) {
     return {
+      stageIdx: 8,
       phaseIdx: 1,
-      short: isBasic ? 'Recorte & Capa' : (isEuk ? 'Cap m⁷G · Lariat · Poli-A' : 'Shine-Dalgarno (SD)'),
+      short: isBasic ? 'Recorte & Cauda A' : (isEuk ? 'Lariat · Éxons · Poli-A' : 'RNAm Pronto no Citosol'),
       narration: isBasic
-        ? (isEuk ? 'Fase 2b (Acabamento): O RNA ganha capa protetora, recorta trechos extras e recebe cauda de A.' : 'Fase 2b (Sinal 5\'): O RNA bacteriano já nasce pronto com sinal de início para os ribossomos.')
+        ? (isEuk ? 'Etapa 8/16 (Acabamento): O trecho extra sai em laço, as partes úteis se unem e o RNA ganha cauda de A.' : 'Etapa 8/16 (Liberação): O RNAm bacteriano segue direto para os ribossomos sem precisar de edição.')
         : (isEuk
-          ? 'Fase 2b (Processamento): Cap 5\' (m⁷G) protege a ponta emergente; U1/U2 excisam o íntron em laço Lariat (A), ligam Éxons 1–2 (EJC) e adicionam Poli-A 3\'.'
-          : 'Fase 2b (Motivo Shine-Dalgarno): Sem Cap nem Splicing, a sequência 5\'-AGGAGG fica imediatamente exposta no citosol.')
+          ? 'Etapa 8/16 (Maturação): O íntron é excisado em laço Lariat (A), Éxons 1–2 se unem com EJC e a PAP adiciona a cauda Poli-A 3\'.'
+          : 'Etapa 8/16 (Transcrito Contínuo): O RNAm procariótico íntegro avança diretamente para tradução co-transcricional.')
     };
   }
-  if (p < 55) {
+  if (p < 54) {
     return {
+      stageIdx: 9,
       phaseIdx: 2,
-      short: isBasic ? 'Passagem no Poro' : (isEuk ? 'Exportação mRNP (NPC)' : 'Recrutamento 30S+fMet'),
+      short: isBasic ? 'Entrada no Poro' : (isEuk ? 'mRNP no Poro (NPC)' : 'Recrutamento 30S + fMet'),
       narration: isBasic
-        ? (isEuk ? 'Fase 3a (Poro Nuclear): A fita de RNAm maduro atravessa a portinha do núcleo rumo ao citoplasma.' : 'Fase 3a (Acoplamento): O ribossomo já se encaixa no RNA enquanto ele ainda está nascendo.')
+        ? (isEuk ? 'Etapa 9/16 (Poro Nuclear): O RNAm maduro entra na portinha do núcleo rumo ao citoplasma.' : 'Etapa 9/16 (Encaixe): A parte menor do ribossomo encaixa no RNA enquanto ele ainda está nascendo.')
         : (isEuk
-          ? 'Fase 3a (Exportação · NPC): Somente o complexo mRNP maduro (m⁷G + Éxons + EJC + Poli-A) atravessa fisicamente o canal octamérico do Poro Nuclear.'
-          : 'Fase 3a (Acoplamento Co-transcricional): Subunidade 30S + fMet-tRNA acoplam-se ao Shine-Dalgarno antes do fim da transcrição.')
+          ? 'Etapa 9/16 (Exportação · NPC): Somente o complexo mRNP maduro (m⁷G + Éxons + EJC + Poli-A) engata no canal octamérico do NPC.'
+          : 'Etapa 9/16 (Acoplamento): Subunidade 30S + fMet-tRNA acoplam-se ao motivo Shine-Dalgarno antes do fim da transcrição.')
     };
   }
   if (p < 60) {
     return {
+      stageIdx: 10,
       phaseIdx: 2,
-      short: isBasic ? 'Chegada ao Citoplasma' : (isEuk ? 'mRNP no Citoplasma' : 'Fio Nascente → 70S'),
+      short: isBasic ? 'Chegada ao Citoplasma' : (isEuk ? 'mRNP no Citoplasma' : 'Ponte Co-transcricional'),
       narration: isBasic
-        ? (isEuk ? 'Fase 3b (Destino): O RNAm chega ao citoplasma pronto para ser lido pelo ribossomo.' : 'Fase 3b (Fábrica Rápida): O RNA recém-copiado entra direto na linha de montagem de proteínas.')
+        ? (isEuk ? 'Etapa 10/16 (Citoplasma): O RNAm atravessa o poro e chega ao citoplasma pronto para ser lido.' : 'Etapa 10/16 (Fábrica Rápida): O RNA recém-copiado entra direto na linha de montagem de proteínas.')
         : (isEuk
-          ? 'Fase 3b (Trânsito Citoplasmático): O RNAm maduro emerge do canal do NPC com a extremidade 5\' (m⁷G) direcionada ao ribossomo 80S.'
-          : 'Fase 3b (Ponte Co-transcricional): A fita contínua de RNAm acopla diretamente a RNA Pol ao primeiro ribossomo 70S.')
+          ? 'Etapa 10/16 (Trânsito Citoplasmático): O RNAm maduro emerge do NPC com a extremidade 5\' (m⁷G) orientada ao ribossomo 80S.'
+          : 'Etapa 10/16 (Ponte 70S): A fita contínua de RNAm acopla diretamente a RNA Pol ao primeiro ribossomo 70S.')
+    };
+  }
+  if (p < 66) {
+    return {
+      stageIdx: 11,
+      phaseIdx: 3,
+      short: isBasic ? 'Montagem do Ribossomo' : (isEuk ? 'Iniciação 40S + 60S' : 'Iniciação Polissomo 70S'),
+      narration: isBasic
+        ? 'Etapa 11/16 (Iniciação): As duas partes do ribossomo se fecham sobre o códon de início AUG do RNAm.'
+        : (isEuk
+          ? 'Etapa 11/16 (Montagem 80S): Subunidades 40S e 60S acoplam-se sobre o códon AUG com Met-tRNAi posicionado no sítio P.'
+          : 'Etapa 11/16 (Polissomo 70S): Subunidades 30S e 50S montam múltiplos ribossomos em fila a partir de fMet sobre o mesmo RNAm.')
     };
   }
   if (p < 72) {
     return {
+      stageIdx: 12,
       phaseIdx: 3,
-      short: isBasic ? 'Leitura em Trincas' : (isEuk ? 'Iniciação 80S & tRNA' : 'Iniciação Polissomo 70S'),
+      short: isBasic ? 'Chegada do tRNA' : (isEuk ? 'Decodificação Sítio A' : 'Decodificação 70S (Sítio A)'),
       narration: isBasic
-        ? 'Fase 4a (Tradução): O ribossomo lê os códons do RNAm e traz aminoácidos pelos tRNAs.'
+        ? 'Etapa 12/16 (Decodificação): Um tRNA chega trazendo o aminoácido certo e encaixa seu anticódon na trinca.'
         : (isEuk
-          ? 'Fase 4a (Decodificação · 80S): Subunidades 40S+60S acomodam aminoacil-tRNAs nos sítios A/P pareando anticódons 3\'←5\' aos códons 5\'→3\'.'
-          : 'Fase 4a (Polissomo 70S): Múltiplos ribossomos 50S+30S iniciam a leitura em fila a partir de fMet sobre o mesmo RNAm.')
+          ? 'Etapa 12/16 (Decodificação · Sítio A): Aminoacil-tRNAs entram pela direita pareando anticódons 3\'←5\' aos códons 5\'→3\' no sítio A.'
+          : 'Etapa 12/16 (Decodificação · 70S): Aminoacil-tRNAs guiados por EF-Tu pareiam anticódons no sítio A em paralelo no polissomo.')
+    };
+  }
+  if (p < 77) {
+    return {
+      stageIdx: 13,
+      phaseIdx: 3,
+      short: isBasic ? 'Cadeia Crescendo' : (isEuk ? 'Catálise PTC (28S rRNA)' : 'Catálise PTC (23S rRNA)'),
+      narration: isBasic
+        ? 'Etapa 13/16 (Ligação Peptídica): Os aminoácidos são unidos em fila e a cadeia cresce pelo túnel do ribossomo.'
+        : (isEuk
+          ? 'Etapa 13/16 (Catálise Peptídica): A ribozima 28S rRNA no PTC catalisa ligações peptídicas; a cadeia N→C emerge pelo túnel da 60S.'
+          : 'Etapa 13/16 (Elongação 70S): A ribozima 23S rRNA alonga simultaneamente múltiplas cadeias fMet→N→C no polissomo.')
     };
   }
   if (p < 82) {
     return {
+      stageIdx: 14,
       phaseIdx: 3,
-      short: isBasic ? 'Cadeia Crescendo' : (isEuk ? 'Elongação N→C (PTC)' : 'Polissomo 70S (23S rRNA)'),
+      short: isBasic ? 'Avanço & Saída E' : (isEuk ? 'Translocação & Sítio E' : 'Translocação 70S (EF-G)'),
       narration: isBasic
-        ? 'Fase 4b (Montagem): Os aminoácidos saem ligados em fila pelo túnel do ribossomo formando a proteína.'
+        ? 'Etapa 14/16 (Avanço): O ribossomo desliza para o próximo códon e libera o tRNA já vazio pelo sítio E.'
         : (isEuk
-          ? 'Fase 4b (Catálise Peptídica): Ribozima 28S rRNA no PTC catalisa ligações peptídicas; a cadeia N→C emerge pelo túnel da 60S.'
-          : 'Fase 4b (Elongação em Polissomo): Ribozima 23S rRNA alonga simultaneamente múltiplas cadeias fMet→N→C em paralelo.')
+          ? 'Etapa 14/16 (Translocação): O ribossomo 80S transloca 3 nt e ejeta o tRNA descarregado pelo sítio E rumo ao citosol.'
+          : 'Etapa 14/16 (Translocação · EF-G): Os ribossomos 70S translocam em fila, ejetando tRNAs vazios pelo sítio E.')
     };
   }
-  if (p < 92) {
+  if (p < 91) {
     return {
+      stageIdx: 15,
       phaseIdx: 4,
       short: isBasic ? 'Dobra 2ª e 3ª' : 'Dobramento 2ª/3ª (Anfinsen)',
       narration: isBasic
-        ? 'Fase 5a (Dobramento): A fila de aminoácidos se enrola em espirais e se compacta na forma 3D.'
-        : `Fase 5a (Enovelamento 2ª→3ª): Cadeia assume ${ss.pctAlpha}% α-hélice / ${ss.pctBeta}% folha-β, oculta o núcleo hidrofóbico e forma pontes S–S.`
+        ? 'Etapa 15/16 (Dobramento): A fila de aminoácidos se enrola em espirais e se compacta na forma 3D.'
+        : `Etapa 15/16 (Enovelamento 2ª→3ª): Cadeia assume ${ss.pctAlpha}% α-hélice / ${ss.pctBeta}% folha-β, oculta o núcleo hidrofóbico e forma pontes S–S.`
     };
   }
   return {
+    stageIdx: 16,
     phaseIdx: 4,
     short: isBasic ? 'Proteína 3D Ativa' : 'Complexo 4ª Funcional',
     narration: isBasic
-      ? 'Fase 5b (Proteína Pronta): As partes se encaixam formando a proteína funcional completa na célula.'
+      ? 'Etapa 16/16 (Proteína Pronta): As subunidades chegam e se encaixam formando a proteína funcional completa.'
       : (isEuk
-        ? 'Fase 5b (Estrutura Quaternária): Subunidades 3D se acoplam no complexo ativo (ex.: HbA α₂β₂ com Heme Fe²⁺ ou fenótipo variante).'
-        : 'Fase 5b (Chaperoninas & 4ª): Trigger Factor e GroEL/GroES finalizam o dobramento 3D e a montagem oligomérica no citosol.')
+        ? 'Etapa 16/16 (Estrutura Quaternária): Subunidades 3D acoplam-se no complexo ativo (ex.: HbA α₂β₂ com Heme Fe²⁺ ou fenótipo variante).'
+        : 'Etapa 16/16 (Chaperoninas & 4ª): Trigger Factor e GroEL/GroES finalizam o dobramento 3D e a montagem oligomérica no citosol.')
   };
 }
 
@@ -384,7 +482,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     if (compBadgeEl) compBadgeEl.textContent = `Compartimento: ${compByPhase[phaseIdx]}`;
     if (dirBadgeEl) dirBadgeEl.textContent = isBasic ? 'Fluxo: DNA → RNAm → Proteína' : 'Sentido: DNA 3\'→5\' · RNAm 5\'→3\' · Proteína N→C';
     if (scrubber) scrubber.value = String(Math.round(p * 2) / 2);
-    if (scrubberLabel) scrubberLabel.textContent = `Fluxo: ${Math.round(p)}% · Fase ${phaseIdx + 1}/5 · ${sub.short}`;
+    if (scrubberLabel) scrubberLabel.textContent = `Fluxo: ${Math.round(p)}% · Etapa ${sub.stageIdx}/16 · ${sub.short}`;
 
     st.lastNarration = sub.narration;
     if (statusEl) statusEl.textContent = st.lastNarration;
@@ -495,7 +593,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const startP = st.progress;
     const startT = performance.now();
     const speedMult = Number(speedSel?.value || 1) || 1;
-    const totalMs = 18000 / speedMult;
+    const totalMs = 30000 / speedMult;
     const tick = (now) => {
       if (!st.playing) return;
       const frac = (now - startT) / (totalMs * ((100 - startP) / 100 || 1));
@@ -578,14 +676,13 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     initialSpeedMult: Number(getPref('proteinSynthesis.animSpeedMult', '1')) || 1,
     onTogglePlay: animatePlay,
     onStepPrev: () => {
-      const curIdx = getActivePhaseIndex(st.progress);
-      animateTransition({ targetP: phaseStops[Math.max(0, curIdx - 1)] ?? 0, dur: 340 });
+      const targetP = findNextSubStop(st.progress, -1);
+      animateTransition({ targetP, dur: 320 });
     },
     onStepNext: () => {
-      const curIdx = getActivePhaseIndex(st.progress);
-      const nextIdx = Math.min(phaseStops.length - 1, curIdx + 1);
-      if (nextIdx >= phaseStops.length - 1) notifyMissionDone('dogma_flow');
-      animateTransition({ targetP: phaseStops[nextIdx] ?? 100, dur: 340 });
+      const targetP = findNextSubStop(st.progress, 1);
+      if (targetP >= 90) notifyMissionDone('dogma_flow');
+      animateTransition({ targetP, dur: 320 });
     },
     onReset: () => { st.zoomedPhase = null; syncCamButton(); animateTransition({ targetP: 0, targetBox: OVERVIEW_BOX, dur: 340 }); },
     onSettingsChange: (detail) => {
@@ -599,13 +696,13 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
 
   playBtn?.addEventListener('click', animatePlay);
   prevBtn?.addEventListener('click', () => {
-    const idx = Math.max(0, getActivePhaseIndex(st.progress) - 1);
-    animateTransition({ targetP: phaseStops[idx], dur: 340 });
+    const targetP = findNextSubStop(st.progress, -1);
+    animateTransition({ targetP, dur: 320 });
   });
   nextBtn?.addEventListener('click', () => {
-    const idx = Math.min(phaseStops.length - 1, getActivePhaseIndex(st.progress) + 1);
-    if (idx >= phaseStops.length - 1) notifyMissionDone('dogma_flow');
-    animateTransition({ targetP: phaseStops[idx], dur: 340 });
+    const targetP = findNextSubStop(st.progress, 1);
+    if (targetP >= 90) notifyMissionDone('dogma_flow');
+    animateTransition({ targetP, dur: 320 });
   });
   resetBtn?.addEventListener('click', () => {
     st.zoomedPhase = null;

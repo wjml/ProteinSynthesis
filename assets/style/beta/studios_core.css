@@ -387,8 +387,8 @@
 }
 
 .repl-legend {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   gap: 6px;
   font-size: var(--text-xs);
 }
@@ -396,55 +396,43 @@
 .repl-leg-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
-  border-radius: 999px;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 8px;
   border: 1px solid var(--border);
-  background: var(--surface-alt);
+  background: var(--surface);
   color: var(--fg);
   font-weight: 600;
+  text-align: left;
+  line-height: 1.25;
 }
 
-.repl-swatch {
-  width: 14px;
-  height: 6px;
-  border-radius: 3px;
-  display: inline-block;
-  flex: 0 0 14px;
+.repl-leg-pill .leg-ico {
+  width: 24px;
+  height: 15px;
+  flex: 0 0 24px;
+  overflow: visible;
 }
 
-.repl-leg-pill.is-tpl .repl-swatch {
-  background: var(--muted);
+.repl-leg-pill.is-tpl {
+  border-color: color-mix(in srgb, var(--tpl-top) 42%, var(--border));
+  background: color-mix(in srgb, var(--tpl-top) 8%, var(--surface));
 }
 
 .repl-leg-pill.is-lead {
-  border-color: color-mix(in srgb, var(--strand-lead) 45%, transparent);
-  background: color-mix(in srgb, var(--strand-lead) 12%, transparent);
-  color: var(--strand-lead);
-}
-
-.repl-leg-pill.is-lead .repl-swatch {
-  background: var(--strand-lead);
+  border-color: color-mix(in srgb, var(--strand-lead) 46%, var(--border));
+  background: color-mix(in srgb, var(--strand-lead) 10%, var(--surface));
 }
 
 .repl-leg-pill.is-primer {
-  border-color: color-mix(in srgb, var(--base-u) 45%, transparent);
-  background: color-mix(in srgb, var(--base-u) 12%, transparent);
-  color: var(--base-u);
-}
-
-.repl-leg-pill.is-primer .repl-swatch {
-  background: var(--base-u);
+  border-color: color-mix(in srgb, var(--base-u) 46%, var(--border));
+  background: color-mix(in srgb, var(--base-u) 10%, var(--surface));
 }
 
 .repl-leg-pill.is-lag {
-  border-color: color-mix(in srgb, var(--strand-lag) 45%, transparent);
-  background: color-mix(in srgb, var(--strand-lag) 12%, transparent);
-  color: var(--strand-lag);
-}
-
-.repl-leg-pill.is-lag .repl-swatch {
-  background: var(--strand-lag);
+  border-color: color-mix(in srgb, var(--strand-lag) 46%, var(--border));
+  background: color-mix(in srgb, var(--strand-lag) 10%, var(--surface));
 }
 
 .repl-head-tools {
@@ -487,21 +475,18 @@
 }
 
 .repl-leg-pill.is-helicase {
-  border-color: color-mix(in srgb, var(--enz-hel) 40%, transparent);
-  background: var(--enz-hel-soft);
-  color: var(--enz-hel);
+  border-color: color-mix(in srgb, var(--enz-hel) 46%, var(--border));
+  background: color-mix(in srgb, var(--enz-hel) 10%, var(--surface));
 }
 
 .repl-leg-pill.is-topo {
-  border-color: color-mix(in srgb, var(--enz-topo) 42%, transparent);
-  background: var(--enz-topo-soft);
-  color: var(--enz-topo);
+  border-color: color-mix(in srgb, var(--enz-topo) 46%, var(--border));
+  background: color-mix(in srgb, var(--enz-topo) 10%, var(--surface));
 }
 
 .repl-leg-pill.is-supercoil {
-  border-color: var(--supercoil);
-  background: var(--supercoil-soft);
-  color: var(--supercoil);
+  border-color: color-mix(in srgb, var(--supercoil) 48%, var(--border));
+  background: color-mix(in srgb, var(--supercoil) 10%, var(--surface));
 }
 
 .repl-leg-pill[data-focus] {
@@ -516,34 +501,18 @@
 }
 
 .repl-leg-pill.is-ssb {
-  border-color: color-mix(in srgb, var(--enz-ssb) 45%, transparent);
-  background: var(--surface);
-  color: var(--enz-ssb);
-}
-
-.repl-swatch.is-ssb-sw {
-  height: 10px;
-  border-radius: 999px;
-  border: 1.5px dashed var(--enz-ssb);
-  background: var(--surface-alt);
+  border-color: color-mix(in srgb, var(--enz-ssb) 46%, var(--border));
+  background: color-mix(in srgb, var(--enz-ssb) 10%, var(--surface));
 }
 
 .repl-leg-pill.is-lig {
-  border-color: color-mix(in srgb, var(--enz-lig) 45%, transparent);
-  background: color-mix(in srgb, var(--enz-lig) 12%, transparent);
-  color: var(--enz-lig);
-}
-
-.repl-leg-pill.is-lig .repl-swatch,
-.repl-leg-pill.is-supercoil .repl-swatch,
-.repl-leg-pill.is-dntp .repl-swatch {
-  background: currentColor;
+  border-color: color-mix(in srgb, var(--enz-lig) 46%, var(--border));
+  background: color-mix(in srgb, var(--enz-lig) 10%, var(--surface));
 }
 
 .repl-leg-pill.is-dntp {
-  border-color: color-mix(in srgb, var(--enz-lig) 45%, transparent);
-  background: color-mix(in srgb, var(--enz-lig) 10%, var(--surface));
-  color: var(--enz-lig);
+  border-color: color-mix(in srgb, var(--strand-lead) 42%, var(--border));
+  background: color-mix(in srgb, var(--supercoil) 8%, var(--surface));
 }
 
 .repl-leg-pill.is-mut {
@@ -664,6 +633,7 @@
 .repl-scene-svg[data-focus-hover="ssb"] [data-focus="ssb"],
 .repl-scene-svg[data-focus-hover="lead"] [data-focus="lead"],
 .repl-scene-svg[data-focus-hover="lag"] [data-focus="lag"],
+.repl-scene-svg[data-focus-hover="lig"] [data-focus="lig"],
 .repl-scene-svg[data-focus-hover="primer"] [data-focus="primer"],
 .repl-scene-svg[data-focus-hover="tpl"] [data-focus="tpl"] {
   opacity: 1;

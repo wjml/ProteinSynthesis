@@ -384,3 +384,33 @@ export function emit3dChromatid(targetArr, {
   }
   targetArr.push(`<line x1="${specX.toFixed(1)}" y1="${(qTop + 2.5).toFixed(1)}" x2="${specX.toFixed(1)}" y2="${(qTop + qH - 2.5).toFixed(1)}" stroke="var(--ink-on-dark)" stroke-width="1.2" opacity="var(--karyo-spec-op, 0.30)" stroke-linecap="round" pointer-events="none"/>`);
 }
+
+/**
+ * Física cinematográfica de entrada/saída pelas bordas do quadro (cubic ease-out entrada, cubic ease-in saída).
+ * Em repouso (enterT = 1, exitT = 0), retorna deslocamento zero (dx = 0, dy = 0, op = 1) preservando layout exato.
+ */
+export function edgeSlideTransform({
+  enterT = 1,
+  exitT = 0,
+  fromX = 0,
+  fromY = 0,
+  toX = 0,
+  toY = 0,
+  minOp = 0
+} = {}) {
+  const eIn = Math.max(0, Math.min(1, Number.isFinite(enterT) ? enterT : 1));
+  const eOut = Math.max(0, Math.min(1, Number.isFinite(exitT) ? exitT : 0));
+  const lo = Math.max(0, Math.min(1, Number.isFinite(minOp) ? minOp : 0));
+  const inRem = Math.pow(1 - eIn, 3);
+  const outProg = Math.pow(eOut, 3);
+  const dx = (Number.isFinite(fromX) ? fromX : 0) * inRem + (Number.isFinite(toX) ? toX : 0) * outProg;
+  const dy = (Number.isFinite(fromY) ? fromY : 0) * inRem + (Number.isFinite(toY) ? toY : 0) * outProg;
+  const op = Math.max(lo, Math.min(1, eIn * (1 - eOut)));
+  return {
+    dx,
+    dy,
+    op,
+    transform: `translate(${dx.toFixed(1)}, ${dy.toFixed(1)})`,
+    opacity: op.toFixed(2)
+  };
+}

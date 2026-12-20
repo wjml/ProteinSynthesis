@@ -21,7 +21,7 @@ test('Série 8C — Dogma Central Bancada: início em 0%, 10 sub-etapas, rAF uni
   const sw = read('sw.js');
 
   assert.ok(studio.includes('progress: 0'), 'Dogma Central deve iniciar em progress: 0 (0%)');
-  assert.ok(studio.includes('18000 / speedMult'), 'Animação do Dogma Central deve durar 18s a 1×');
+  assert.ok(studio.includes('30000 / speedMult'), 'Animação do Dogma Central deve durar 30s a 1×');
   assert.ok(studio.includes('zoomedPhase = null'), 'Clique em pill de fase deve limpar zoomedPhase');
   assert.ok(studio.includes('animateTransition'), 'Progresso e câmera devem usar rAF unificado');
   assert.ok(studio.includes('isReducedMotion'), 'Deve respeitar prefers-reduced-motion');
