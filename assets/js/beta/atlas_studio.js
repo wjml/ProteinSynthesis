@@ -126,6 +126,11 @@ export function initAtlasStudio({
   // Progresso, Glossário, Cheque Rápido & Paginação Sequencial do Atlas (Cap. 1 -> 11)
   const visitedSet = new Set(getJsonPrefArray('proteinSynthesis.atlasVisited', ['dogma']));
   const solvedQuizSet = new Set(getJsonPrefArray('proteinSynthesis.atlasQuizDone', []));
+  window.addEventListener('ps:progress-cleared', () => {
+    visitedSet.clear();
+    visitedSet.add('dogma');
+    solvedQuizSet.clear();
+  });
   const quickCheck = createQuickCheckController({
     solvedSet: solvedQuizSet,
     onSolved: (chSolved) => {

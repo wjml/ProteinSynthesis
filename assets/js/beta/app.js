@@ -5,7 +5,7 @@
  */
 
 import { convertCodingToTemplate } from './bio.js';
-import { addRecord, listRecords, deleteRecord, getPref, setPref, getJsonPref, saveMastery, saveFlashcardsSrs } from './store.js';
+import { addRecord, listRecords, deleteRecord, getPref, setPref, getJsonPref, saveMastery, saveFlashcardsSrs, notifyProgressCleared } from './store.js';
 import { openAaDialog } from './ribosome_aa_meta.js';
 import { ATLAS_CHAPTER_META } from './atlas_extras.js';
 import { initLocalIcons } from './icons.js';
@@ -608,6 +608,9 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
         setMode: router.setMode,
         selectAtlasChapter,
         getSolvedQuizSet: () => refs.atlasStudioApi?.getSolvedQuizSet(),
+        getActiveDna: () => state.currentAnalysis?.dna || '',
+        downloadBlob,
+        showToast: showBetaToast,
         exportMarkdownReport: () => getMol().exportMarkdownReport()
       });
       refs.pedagogyApi = initPedagogyHub({
@@ -636,7 +639,10 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
         openAtlasFlashcards: async () => {
           await router.setMode('atlas');
           const btn = $('atlas-flashcard-toggle');
-          if (btn && btn.getAttribute('aria-pressed') !== 'true') btn.click();
+          if (btn) {
+            btn.dataset.initialScope = 'all';
+            if (btn.getAttribute('aria-pressed') !== 'true') btn.click();
+          }
         },
         getDocenteItems: refs.evalStudioApi.getDocenteItems,
         getCurrentQuizItem: refs.evalStudioApi.getCurrentQuizItem,
@@ -908,12 +914,12 @@ async function init() {
     onClearProgress: async () => {
       molApi.clearMissions();
       ['quizMistakes', 'casesCompleted', 'mockHistory', 'atlasQuizDone'].forEach(k => setPref(`proteinSynthesis.${k}`, '[]'));
-      setPref('proteinSynthesis.caseProgressMap', '{}');
-      setPref('proteinSynthesis.betaQuizBest', '0');
+      [['atlasVisited', '["dogma"]'], ['lastUpdatedAxis', ''], ['trnaBestStreak', '0'], ['caseProgressMap', '{}'], ['betaQuizBest', '0']].forEach(([k, v]) => setPref(`proteinSynthesis.${k}`, v));
       await Promise.all([saveMastery({ bestScore: 0, axisStats: {}, atlasSolved: [] }), saveFlashcardsSrs({})]);
       const [snaps, notes] = await Promise.all([listRecords('snapshots'), listRecords('notebook')]);
       await Promise.all([...(snaps || []).map(s => s?.id !== undefined ? deleteRecord('snapshots', s.id) : null), ...(notes || []).map(n => n?.id !== undefined ? deleteRecord('notebook', n.id) : null)]);
       await Promise.all([molApi.renderSnapshots(), molApi.renderNotebook()]);
+      notifyProgressCleared();
       refs.pedagogyApi?.renderProgressDashboard?.();
     }
   });

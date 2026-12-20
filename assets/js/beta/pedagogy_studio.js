@@ -10,11 +10,14 @@
 
 import { STATIC_QUIZ_BANK } from './quiz_bank.js';
 import { MISSION_CATALOG, MISSION_TOTAL } from './workbench/missions_engine.js';
-import { getPref, setPref, saveMastery, loadMastery, loadFlashcardsSrs, getJsonPrefArray } from './store.js';
+import { getPref, setPref, loadMastery, mergeMastery, loadFlashcardsSrs, getJsonPrefArray } from './store.js';
 import { hydrateIcons } from './icons.js';
+import { ATLAS_CHAPTER_META } from './atlas_extras.js';
+import { resolveAtlasChapterForQuestion } from './evaluation_studio.js';
 import {
   formatMoodleGift,
   formatGoogleFormsCsv,
+  BNCC_SKILL_DESCRIPTIONS,
   BNCC_LESSON_PLANS,
   formatLessonPlanMarkdown,
   CLINICAL_CASE_TRAILS,
@@ -70,6 +73,7 @@ export function initPedagogyHub({
       const el = $(`eval-tab-${id}`);
       if (el) el.hidden = id !== tab;
     });
+    if (tab === 'enem') startMockTimer();
     if (tab === 'progress') renderProgressDashboard();
   };
   document.querySelectorAll('#eval-hub-tabs [data-eval-tab]').forEach((btn) => {
@@ -78,7 +82,7 @@ export function initPedagogyHub({
 
   const openSubTabIfNeeded = (subTab) => {
     if (!subTab) return;
-    const btn = document.querySelector(`[data-reg-tab="${subTab}"], [data-clin-tab="${subTab}"], [data-res-tab="${subTab}"]`);
+    const btn = document.querySelector(`[data-mendel-tab="${subTab}"], [data-reg-tab="${subTab}"], [data-clin-tab="${subTab}"], [data-res-tab="${subTab}"]`);
     btn?.click();
   };
 
@@ -91,24 +95,38 @@ export function initPedagogyHub({
   }, '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir');
 
   // 3. Exportação LMS (Moodle GIFT + Google Forms CSV — Objetivas do Banco Quiz ou Dissertativas da Lista A4)
+  let lmsShuffleSeed = 0;
+  $('docente-generate-btn')?.addEventListener('click', () => { lmsShuffleSeed++; });
   const gatherLmsQuestions = () => {
     const srcMode = $('docente-lms-source')?.value || 'quiz';
     if (srcMode === 'docente') {
-      const drawn = (getDocenteItems?.() || []).filter(q => q && !q.renderSvg && !/heredograma abaixo|cariótipo abaixo/i.test(q.text || ''));
+      const allDrawn = getDocenteItems?.() || [];
+      const drawn = allDrawn.filter(q => q && q.kind !== 'pedigree' && q.kind !== 'karyotype' && !/heredograma abaixo|cariótipo abaixo/i.test(q.text || ''));
       if (drawn.length) return drawn;
+      if (allDrawn.length) {
+        showToast?.('Questões visuais (Heredograma/Cariótipo) não são suportadas em GIFT/CSV; exportando banco objetivo equivalente.');
+      }
     }
     const axis = $('docente-axis')?.value || 'mixed';
-    const count = Math.max(1, Math.min(10, Number($('docente-count')?.value) || 4));
+    const count = Math.max(1, Math.min(50, Number($('docente-count')?.value) || 4));
+    const offset = lmsShuffleSeed * 3;
     if (axis !== 'mixed') {
-      return STATIC_QUIZ_BANK.filter(q => q.cat === axis).slice(0, count);
+      const pool = STATIC_QUIZ_BANK.filter(q => q.cat === axis);
+      if (!pool.length) return [];
+      const start = offset % pool.length;
+      const rotated = [...pool.slice(start), ...pool.slice(0, start)];
+      return rotated.slice(0, count);
     }
     const cats = [...new Set(STATIC_QUIZ_BANK.map(q => q.cat))];
     const picked = [];
-    for (let round = 0; picked.length < count && round < 10; round++) {
+    for (let round = 0; picked.length < count && round < 20; round++) {
       cats.forEach((c) => {
         if (picked.length >= count) return;
         const pool = STATIC_QUIZ_BANK.filter(q => q.cat === c);
-        if (pool[round]) picked.push(pool[round]);
+        if (pool.length) {
+          const item = pool[(round + lmsShuffleSeed) % pool.length];
+          if (item && !picked.includes(item)) picked.push(item);
+        }
       });
     }
     return picked;
@@ -148,6 +166,18 @@ export function initPedagogyHub({
       mockTimerId = 0;
     }
   }
+  function startMockTimer() {
+    if (!mockExam || mockUntimed || mockTimerId) return;
+    const stage = $('enem-stage');
+    if (!stage || stage.hidden) return;
+    const tick = () => {
+      const rem = Math.max(0, Math.ceil((mockEndPerf - performance.now()) / 1000));
+      if ($('enem-timer-badge')) $('enem-timer-badge').textContent = formatMmSs(rem);
+      if (rem <= 0) finishMockExam();
+    };
+    tick();
+    mockTimerId = setInterval(tick, 500);
+  }
   window.addEventListener('pagehide', stopMockTimer);
 
   bindTtsButton($('enem-tts-btn'), () => {
@@ -174,21 +204,21 @@ export function initPedagogyHub({
     if (history.length > 10) history.pop();
     setPref('proteinSynthesis.mockHistory', JSON.stringify(history));
 
-    // Persiste erros no Caderno de Erros & atualiza Maestria por eixo
+    // Persiste erros no Caderno de Erros & atualiza Maestria de forma atômica (sem sobrescrever Quiz/Atlas)
     try {
       const mistakes = getJsonPrefArray('proteinSynthesis.quizMistakes', []);
-      const mastery = (await loadMastery()) || {};
-      const axisStats = mastery.axisStats && typeof mastery.axisStats === 'object' ? { ...mastery.axisStats } : {};
+      const axisStatsDelta = {};
       mockExam.questions.forEach((q, idx) => {
-        axisStats[q.cat] = axisStats[q.cat] || { ok: 0, tot: 0 };
-        axisStats[q.cat].tot++;
+        axisStatsDelta[q.cat] = axisStatsDelta[q.cat] || { ok: 0, tot: 0 };
+        axisStatsDelta[q.cat].tot++;
         const ok = mockAnswers[idx] !== undefined && Number(mockAnswers[idx]) === q.ans;
         if (ok) {
-          axisStats[q.cat].ok++;
+          axisStatsDelta[q.cat].ok++;
         } else if (!mistakes.some(m => m.q === q.q)) {
           mistakes.push({
             cat: q.cat,
             diff: q.diff,
+            box: 1,
             q: q.q,
             correct: q.opts[q.ans],
             distractors: q.opts.filter((_o, i2) => i2 !== q.ans),
@@ -199,11 +229,7 @@ export function initPedagogyHub({
         }
       });
       setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakes));
-      await saveMastery({
-        bestScore: Math.max(Number(mastery.bestScore) || 0, result.score),
-        axisStats,
-        atlasSolved: Array.isArray(mastery.atlasSolved) ? mastery.atlasSolved : []
-      });
+      await mergeMastery({ bestScore: result.score, axisStatsDelta });
     } catch {
       // Falha não-crítica de persistência local
     }
@@ -264,7 +290,23 @@ export function initPedagogyHub({
         const card = document.createElement('div');
         card.className = 'mendel-summary u-mt-8';
         card.dataset.ok = ok ? '1' : '0';
-        card.textContent = `${ok ? '✓' : '✗'} Q${q.num}: ${q.q}\nSua resposta: ${picked !== undefined ? q.opts[picked] : 'Em branco'} | Gabarito: ${q.opts[q.ans]}${q.exp ? `\nComentário: ${q.exp}` : ''}`;
+        const txt = document.createElement('div');
+        txt.textContent = `${ok ? '✓' : '✗'} Q${q.num}: ${q.q}\nSua resposta: ${picked !== undefined ? q.opts[picked] : 'Em branco'} | Gabarito: ${q.opts[q.ans]}${q.exp ? `\nComentário: ${q.exp}` : ''}`;
+        card.appendChild(txt);
+        if (!ok) {
+          const targetCh = resolveAtlasChapterForQuestion(q);
+          if (targetCh && ATLAS_CHAPTER_META[targetCh]) {
+            const revBtn = document.createElement('button');
+            revBtn.type = 'button';
+            revBtn.className = 'beta-btn-mini u-mt-6';
+            revBtn.textContent = `Revisar ${ATLAS_CHAPTER_META[targetCh].tag} no Atlas →`;
+            revBtn.addEventListener('click', () => {
+              setMode?.('atlas');
+              selectAtlasChapter?.(targetCh);
+            });
+            card.appendChild(revBtn);
+          }
+        }
         cards.push(card);
         reviewWrap.appendChild(card);
       });
@@ -337,6 +379,12 @@ export function initPedagogyHub({
     }
     if ($('enem-prev-btn')) $('enem-prev-btn').disabled = mockIdx === 0;
     if ($('enem-next-btn')) $('enem-next-btn').disabled = mockIdx >= mockExam.total - 1;
+    const ansStatus = $('enem-answered-status');
+    if (ansStatus) {
+      const answered = Object.keys(mockAnswers).length;
+      const blank = Math.max(0, mockExam.total - answered);
+      ansStatus.textContent = blank > 0 ? `Respondidas: ${answered}/${mockExam.total} · ${blank} em branco` : `Todas respondidas (${answered}/${mockExam.total})`;
+    }
   };
 
   const enemTimerSel = $('enem-timer-mode');
@@ -373,14 +421,7 @@ export function initPedagogyHub({
     if ($('enem-result-box')) $('enem-result-box').hidden = true;
     if ($('enem-stage')) $('enem-stage').hidden = false;
     renderMockQuestion();
-
-    if (!mockUntimed) {
-      mockTimerId = setInterval(() => {
-        const rem = Math.max(0, Math.ceil((mockEndPerf - performance.now()) / 1000));
-        if ($('enem-timer-badge')) $('enem-timer-badge').textContent = formatMmSs(rem);
-        if (rem <= 0) finishMockExam();
-      }, 500);
-    }
+    startMockTimer();
   });
   $('enem-prev-btn')?.addEventListener('click', () => {
     if (mockIdx > 0) { mockIdx--; renderMockQuestion(); }
@@ -402,6 +443,11 @@ export function initPedagogyHub({
     try { setPref('proteinSynthesis.caseProgressMap', JSON.stringify(caseProgress)); } catch { /* noop */ }
   };
   const caseOptOrders = {};
+  window.addEventListener('ps:progress-cleared', () => {
+    caseProgress = {};
+    activeCaseStep = 0;
+    renderClinicalCase();
+  });
 
   bindTtsButton($('case-tts-btn'), () => {
     const c = CLINICAL_CASE_TRAILS[activeCaseId];
@@ -425,20 +471,19 @@ export function initPedagogyHub({
         <rect x="86" y="46" width="36" height="3.8" rx="1.5" fill="var(--gel-band-wt)"/><text x="104" y="42" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--gel-band-wt-ink)">175 pb</text>
         <rect x="86" y="62" width="36" height="3.4" rx="1.5" fill="var(--gel-band-wt)" opacity="0.88"/><text x="104" y="72" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--gel-band-wt-ink)">119 pb</text>
         <rect x="158" y="33" width="36" height="4.4" rx="1.5" fill="var(--gel-band-mut)"/><text x="176" y="29.5" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--gel-band-mut-ink)">294 pb</text>
-        <text x="176" y="60" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="var(--gel-ink-muted)">s/ corte</text>
         <text x="110" y="85" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="var(--gel-ink-muted)">Gel UV 302 nm · Digestão DdeI</text>
       </svg>`;
     }
     if (caseId === 'case_lynch') {
-      return `<svg class="case-ev-svg" viewBox="0 0 220 92" role="img" aria-label="Painel IHQ MMR e MSI-High da Síndrome de Lynch">
+      return `<svg class="case-ev-svg" viewBox="0 0 220 92" role="img" aria-label="Painel IHQ MMR e marcadores Bethesda da Síndrome de Lynch">
         <rect x="2" y="2" width="216" height="88" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-        <text x="110" y="17" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">IHQ MMR · Síndrome de Lynch</text>
+        <text x="110" y="17" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">IHQ Tumoral · Painel Proteico</text>
         <rect x="14" y="26" width="44" height="22" rx="5" fill="var(--success-soft)" stroke="var(--success)"/><text x="36" y="40" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">MLH1+</text>
         <rect x="64" y="26" width="44" height="22" rx="5" fill="var(--success-soft)" stroke="var(--success)"/><text x="86" y="40" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">PMS2+</text>
         <rect x="114" y="26" width="44" height="22" rx="5" fill="var(--danger-soft)" stroke="var(--danger)"/><text x="136" y="40" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">MSH2−</text>
         <rect x="164" y="26" width="44" height="22" rx="5" fill="var(--danger-soft)" stroke="var(--danger)"/><text x="186" y="40" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">MSH6−</text>
         <rect x="14" y="58" width="194" height="20" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" stroke-opacity="0.6"/>
-        <text x="110" y="71" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">MSI-High · 5/5 marcadores instáveis</text>
+        <text x="110" y="71" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">Bethesda: 5/5 marcadores alterados</text>
       </svg>`;
     }
     if (caseId === 'case_codeine' || caseId === 'case_pgx' || caseId === 'case_cyp2d6') {
@@ -452,13 +497,35 @@ export function initPedagogyHub({
         <text x="18" y="55" text-anchor="start" font-size="7.8" font-family="var(--font-mono)" fill="var(--muted)">0</text>
         <text x="64" y="55" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--accent)">1,25</text>
         <text x="132" y="55" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--danger)">2,25</text>
-        <text x="202" y="55" text-anchor="end" font-size="7.8" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">3+ (UM)</text>
-        <text x="110" y="76" text-anchor="middle" font-size="8.0" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">↑ Morfina · Evitar Codeína</text>
+        <text x="202" y="55" text-anchor="end" font-size="7.8" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">3+</text>
+        <text x="110" y="76" text-anchor="middle" font-size="8.0" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">Amostra: *1/*1×N · AS ≥ 3,0</text>
+      </svg>`;
+    }
+    if (caseId === 'case_crispr_casgevy') {
+      return `<svg class="case-ev-svg" viewBox="0 0 220 92" role="img" aria-label="Edição ex vivo CRISPR no enhancer BCL11A e elevação de HbF">
+        <rect x="2" y="2" width="216" height="88" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="110" y="16" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">CD34⁺ · Enhancer BCL11A (PAM 5'-NGG-3')</text>
+        <rect x="20" y="26" width="84" height="24" rx="5" fill="var(--danger-soft)" stroke="var(--danger)"/><text x="62" y="41" text-anchor="middle" font-size="7.8" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">Pré: HbF 4%</text>
+        <text x="110" y="41" text-anchor="middle" font-size="10" font-weight="800" fill="var(--accent)">→</text>
+        <rect x="116" y="26" width="84" height="24" rx="5" fill="var(--success-soft)" stroke="var(--success)"/><text x="158" y="41" text-anchor="middle" font-size="7.8" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Pós: HbF 42%</text>
+        <text x="110" y="72" text-anchor="middle" font-size="7.6" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">SpCas9 + NHEJ em células somáticas</text>
+      </svg>`;
+    }
+    if (caseId === 'case_abo_down') {
+      return `<svg class="case-ev-svg" viewBox="0 0 220 92" role="img" aria-label="Tipagem ABO familiar e cromossomo 21 trissômico">
+        <rect x="2" y="2" width="216" height="88" rx="8" fill="var(--surface)" stroke="var(--border)"/>
+        <text x="110" y="16" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">ABO Familiar &amp; Cariótipo Fetal</text>
+        <rect x="16" y="26" width="86" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+        <text x="59" y="42" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">Mãe A × Pai B</text>
+        <text x="59" y="58" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">Filho 1: Tipo O</text>
+        <rect x="114" y="26" width="90" height="44" rx="6" fill="var(--surface-alt)" stroke="var(--danger)"/>
+        <text x="159" y="42" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">47,XY,+21</text>
+        <text x="159" y="58" text-anchor="middle" font-size="7.6" font-family="var(--font-mono)" fill="var(--muted)">3× chr21 (2 mat.)</text>
       </svg>`;
     }
     return `<svg class="case-ev-svg" viewBox="0 0 220 92" role="img" aria-label="Faixas de expansão de trincas CGG em FMR1 com casos I-1, II-2 e III-1">
       <rect x="2" y="2" width="216" height="88" rx="8" fill="var(--surface)" stroke="var(--border)"/>
-      <text x="110" y="16" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">FMR1 · Expansão CGG (5'-UTR)</text>
+      <text x="110" y="16" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">FMR1 · Contagem CGG (5'-UTR)</text>
       <rect x="14" y="34" width="36" height="12" rx="3" fill="var(--accent)" opacity="0.75"/>
       <rect x="52" y="34" width="24" height="12" rx="3" fill="var(--muted)" opacity="0.5"/>
       <rect x="78" y="34" width="60" height="12" rx="3" fill="var(--warn)" opacity="0.82"/>
@@ -470,14 +537,15 @@ export function initPedagogyHub({
       <text x="64" y="59" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)">45–54</text>
       <text x="108" y="59" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--warn)">55–200</text>
       <text x="173" y="59" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">&gt;200 CGG</text>
-      <text x="110" y="79" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">Hipermetilação CpG → Silenciamento</text>
+      <text x="110" y="79" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">TP-PCR · I-1 (85×) · II-2 (95×) · III-1 (&gt;240×)</text>
     </svg>`;
   };
 
   const renderClinicalCase = () => {
     activeCaseId = $('case-select')?.value || 'case_hbs';
     const c = CLINICAL_CASE_TRAILS[activeCaseId] || CLINICAL_CASE_TRAILS.case_hbs;
-    const cProg = (caseProgress[c.id] = caseProgress[c.id] || { unlocked: 0, scores: {} });
+    const cProg = (caseProgress[c.id] = caseProgress[c.id] || { unlocked: 0, scores: {}, answers: {} });
+    cProg.answers = cProg.answers || {};
     const st = c.steps[activeCaseStep] || c.steps[0];
     if ($('case-summary-text')) $('case-summary-text').textContent = c.summary;
     const evBox = $('case-evidence-box');
@@ -527,12 +595,16 @@ export function initPedagogyHub({
 
     if ($('case-step-title')) $('case-step-title').textContent = st.stage;
     if ($('case-step-prompt')) $('case-step-prompt').textContent = st.prompt;
-    if ($('case-step-feedback')) {
-      $('case-step-feedback').hidden = true;
-      $('case-step-feedback').textContent = '';
+    const fbEl = $('case-step-feedback');
+    if (fbEl) {
+      fbEl.hidden = true;
+      fbEl.textContent = '';
     }
-    if ($('case-next-step-btn')) {
-      $('case-next-step-btn').hidden = activeCaseStep >= c.steps.length - 1;
+    const alreadyAnswered = cProg.scores[activeCaseStep] !== undefined;
+    const nextBtn = $('case-next-step-btn');
+    if (nextBtn) {
+      nextBtn.hidden = activeCaseStep >= c.steps.length - 1;
+      nextBtn.disabled = !alreadyAnswered && activeCaseStep >= cProg.unlocked;
     }
 
     const orderKey = `${c.id}:${activeCaseStep}`;
@@ -546,10 +618,34 @@ export function initPedagogyHub({
     }
     const order = caseOptOrders[orderKey];
 
+    const renderCaseFeedback = (ev, showMastery) => {
+      if (!fbEl) return;
+      const answeredCount = Object.keys(cProg.scores).length;
+      const okCount = Object.values(cProg.scores).filter(Boolean).length;
+      const masteryMsg = showMastery && answeredCount === c.steps.length
+        ? (okCount >= 2 ? `\n✓ Caso consolidado (${okCount}/${c.steps.length} acertos).` : `\nReprovado para domínio (${okCount}/${c.steps.length} — mínimo 2/3 para concluir).`)
+        : '';
+      fbEl.hidden = false;
+      fbEl.textContent = `${ev.ok ? '✓ Conduta correta!' : `✗ Gabarito: ${ev.correctText}.`} — ${ev.rationale}${masteryMsg}`;
+      if (!ev.ok && c.atlasCh && ATLAS_CHAPTER_META[c.atlasCh]) {
+        const revBtn = document.createElement('button');
+        revBtn.type = 'button';
+        revBtn.className = 'beta-btn-mini';
+        revBtn.style.marginLeft = '10px';
+        revBtn.textContent = `Revisar ${ATLAS_CHAPTER_META[c.atlasCh].tag} no Atlas →`;
+        revBtn.addEventListener('click', () => {
+          setMode?.('atlas');
+          selectAtlasChapter?.(c.atlasCh);
+        });
+        fbEl.appendChild(revBtn);
+      }
+    };
+
     const optsHost = $('case-step-options');
     if (optsHost) {
       optsHost.textContent = '';
       const CASE_LETTERS = ['A', 'B', 'C', 'D'];
+      const savedOrigIdx = cProg.answers[activeCaseStep];
       order.forEach((origIdx, dispIdx) => {
         const opt = st.opts[origIdx];
         const btn = document.createElement('button');
@@ -562,7 +658,18 @@ export function initPedagogyHub({
         const txtSpan = document.createElement('span');
         txtSpan.textContent = opt;
         btn.append(keyBadge, txtSpan);
+        if (alreadyAnswered) {
+          btn.disabled = true;
+          if (origIdx === st.ans) {
+            btn.classList.add('is-right');
+            keyBadge.textContent = '✓';
+          } else if (savedOrigIdx === origIdx) {
+            btn.classList.add('is-wrong');
+            keyBadge.textContent = '✗';
+          }
+        }
         btn.addEventListener('click', () => {
+          if (cProg.scores[activeCaseStep] !== undefined) return;
           const ev = evaluateClinicalCaseStep(c.id, activeCaseStep, origIdx);
           const allBtns = [...optsHost.querySelectorAll('.eval-opt-btn')];
           allBtns.forEach(b => { b.disabled = true; b.classList.remove('is-right', 'is-wrong'); });
@@ -578,21 +685,16 @@ export function initPedagogyHub({
           }
 
           cProg.scores[activeCaseStep] = ev.ok;
+          cProg.answers[activeCaseStep] = origIdx;
           cProg.unlocked = Math.min(c.steps.length - 1, Math.max(cProg.unlocked, activeCaseStep + 1));
           persistCaseProgress();
           const pills = stepper?.querySelectorAll('button');
           if (pills && pills[activeCaseStep + 1]) pills[activeCaseStep + 1].disabled = false;
+          if (nextBtn) nextBtn.disabled = false;
 
-          const fb = $('case-step-feedback');
+          renderCaseFeedback(ev, true);
           const answeredCount = Object.keys(cProg.scores).length;
           const okCount = Object.values(cProg.scores).filter(Boolean).length;
-          const masteryMsg = answeredCount === c.steps.length
-            ? (okCount >= 2 ? `\n✓ Caso consolidado (${okCount}/${c.steps.length} acertos).` : `\nReprovado para domínio (${okCount}/${c.steps.length} — mínimo 2/3 para concluir).`)
-            : '';
-          if (fb) {
-            fb.hidden = false;
-            fb.textContent = `${ev.ok ? '✓ Conduta correta!' : `✗ Gabarito: ${ev.correctText}.`} — ${ev.rationale}${masteryMsg}`;
-          }
           if (answeredCount === c.steps.length && okCount >= 2) {
             const done = new Set(getJsonPrefArray('proteinSynthesis.casesCompleted', []));
             done.add(c.id);
@@ -602,6 +704,10 @@ export function initPedagogyHub({
         });
         optsHost.appendChild(btn);
       });
+      if (alreadyAnswered) {
+        const evPrev = evaluateClinicalCaseStep(c.id, activeCaseStep, savedOrigIdx !== undefined ? savedOrigIdx : (cProg.scores[activeCaseStep] ? st.ans : -1));
+        renderCaseFeedback(evPrev, true);
+      }
     }
   };
   $('case-select')?.addEventListener('change', () => {
@@ -610,17 +716,18 @@ export function initPedagogyHub({
   });
   $('case-next-step-btn')?.addEventListener('click', () => {
     const c = CLINICAL_CASE_TRAILS[activeCaseId];
-    if (c && activeCaseStep < c.steps.length - 1) {
+    const cProg = caseProgress[activeCaseId] || { unlocked: 0, scores: {} };
+    if (c && activeCaseStep < c.steps.length - 1 && (cProg.scores?.[activeCaseStep] !== undefined || activeCaseStep < cProg.unlocked)) {
       activeCaseStep++;
       renderClinicalCase();
     }
   });
-  $('case-open-lab-btn')?.addEventListener('click', () => {
+  $('case-open-lab-btn')?.addEventListener('click', async () => {
     const c = CLINICAL_CASE_TRAILS[activeCaseId];
     if (!c?.jump) return;
     showCaseReturnBanner?.(c);
-    setMode?.(c.jump.mode);
-    if (c.jump.lab) openLab?.(c.jump.lab);
+    await setMode?.(c.jump.mode);
+    if (c.jump.lab) await openLab?.(c.jump.lab);
     if (c.jump.subTab) setTimeout(() => openSubTabIfNeeded(c.jump.subTab), 60);
   });
   $('case-reset-btn')?.addEventListener('click', () => {
@@ -667,12 +774,18 @@ export function initPedagogyHub({
     }
   });
 
-  // 6. Roteiros de Aula BNCC / DCN (50 min com etapas clicáveis)
+  // 6. Roteiros de Aula BNCC / DCN (50–90 min com etapas clicáveis + descritores oficiais BNCC)
   const renderBnccPlan = () => {
     const id = $('bncc-plan-select')?.value || 'dogma_hbs';
     const plan = BNCC_LESSON_PLANS[id] || BNCC_LESSON_PLANS.dogma_hbs;
     if ($('bncc-codes-badge')) $('bncc-codes-badge').textContent = `${plan.bnccCodes.join(' · ')} (${plan.durationMin} min)`;
-    if ($('bncc-plan-meta')) $('bncc-plan-meta').textContent = `${plan.level} — Objetivos: ${plan.objectives.join(' ')}`;
+    if ($('bncc-plan-meta')) {
+      const skillTxt = plan.bnccCodes
+        .filter(c => BNCC_SKILL_DESCRIPTIONS[c])
+        .map(c => `${c}: ${BNCC_SKILL_DESCRIPTIONS[c]}`)
+        .join(' | ');
+      $('bncc-plan-meta').textContent = `${plan.level} — Objetivos: ${plan.objectives.join(' ')}${skillTxt ? ` — Habilidades BNCC: ${skillTxt}` : ''}`;
+    }
     const tl = $('bncc-timeline-host');
     if (tl) {
       tl.textContent = '';
@@ -699,7 +812,7 @@ export function initPedagogyHub({
           goBtn.addEventListener('click', async () => {
             await setMode?.(step.nav.mode);
             if (step.nav.refId) onSelectRef?.(step.nav.refId);
-            if (step.nav.lab) openLab?.(step.nav.lab);
+            if (step.nav.lab) await openLab?.(step.nav.lab);
             if (step.nav.ch && step.nav.mode === 'atlas') selectAtlasChapter?.(step.nav.ch);
             if (step.nav.subTab) setTimeout(() => openSubTabIfNeeded(step.nav.subTab), 80);
             if (step.nav.studio) setTimeout(() => onOpenStudio?.(step.nav.studio), 120);
@@ -717,12 +830,13 @@ export function initPedagogyHub({
     downloadBlob?.(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `roteiro-bncc-${id}.md`);
     showToast?.('Roteiro BNCC (Markdown) exportado.');
   });
-  $('bncc-open-lab-btn')?.addEventListener('click', () => {
+  $('bncc-open-lab-btn')?.addEventListener('click', async () => {
     const id = $('bncc-plan-select')?.value || 'dogma_hbs';
     const plan = BNCC_LESSON_PLANS[id];
     if (!plan?.deepLink) return;
-    setMode?.(plan.deepLink.mode);
-    if (plan.deepLink.lab) openLab?.(plan.deepLink.lab);
+    await setMode?.(plan.deepLink.mode);
+    if (plan.deepLink.lab) await openLab?.(plan.deepLink.lab);
+    if (plan.deepLink.subTab) setTimeout(() => openSubTabIfNeeded(plan.deepLink.subTab), 80);
     if (plan.deepLink.ch && !plan.deepLink.lab) selectAtlasChapter?.(plan.deepLink.ch);
   });
   renderBnccPlan();
@@ -888,11 +1002,19 @@ export function initPedagogyHub({
       </svg>`;
       radarHost.querySelectorAll('[data-radar-axis], [data-radar-dot]').forEach((el) => {
         el.addEventListener('click', () => {
-          document.querySelector('#eval-hub-tabs [data-eval-tab="quiz"]')?.click();
+          const axKey = el.dataset.radarAxis || el.dataset.radarDot;
+          document.querySelector('#eval-hub-tabs [data-eval-tab="core"]')?.click();
+          const catSel = $('beta-quiz-cat');
+          if (catSel && axKey) {
+            catSel.value = axKey;
+            catSel.dispatchEvent(new Event('change'));
+          }
         });
       });
     }
 
+    const ALL_AXES = ['molecular', 'mendel', 'crispr', 'popgen', 'pedigree', 'karyotype', 'regulation', 'clinical'];
+    const axMap = Object.fromEntries((sum.axisBreakdown || []).map(a => [a.axis, a]));
     const detail = $('progress-axis-bars');
     if (detail) {
       detail.textContent = '';
@@ -901,41 +1023,74 @@ export function initPedagogyHub({
         p.className = 'muted-text u-mb-6';
         p.textContent = 'Responda questões no Quiz ou Simulado ENEM para preencher a curva de maestria por eixo temático:';
         detail.appendChild(p);
-        ['molecular', 'mendel', 'crispr', 'popgen', 'pedigree', 'karyotype', 'regulation', 'clinical'].forEach((axKey) => {
-          const row = document.createElement('div');
-          row.className = 'hw-bar-row mono';
-          const lbl = document.createElement('span');
-          lbl.textContent = AXIS_LABELS_PT[axKey] || axKey;
-          const track = document.createElement('div');
-          track.className = 'hw-bar-track';
-          const fill = document.createElement('div');
-          fill.className = 'hw-bar-exp is-ghost';
-          fill.style.width = '8%';
-          track.appendChild(fill);
-          const pctEl = document.createElement('span');
-          pctEl.className = 'muted-text';
-          pctEl.textContent = '0%';
-          row.append(lbl, track, pctEl);
-          detail.appendChild(row);
-        });
-      } else {
-        sum.axisBreakdown.forEach((ax) => {
-          const row = document.createElement('div');
-          row.className = 'hw-bar-row mono';
-          const lbl = document.createElement('span');
-          lbl.textContent = AXIS_LABELS_PT[ax.axis] || ax.axis;
-          const track = document.createElement('div');
-          track.className = 'hw-bar-track';
-          const fill = document.createElement('div');
-          fill.className = 'hw-bar-exp';
-          fill.style.width = `${ax.pct}%`;
-          track.appendChild(fill);
-          const pct = document.createElement('span');
-          pct.textContent = `${ax.pct}% (${ax.ok}/${ax.tot})`;
-          row.append(lbl, track, pct);
-          detail.appendChild(row);
-        });
       }
+      ALL_AXES.forEach((axKey) => {
+        const ax = axMap[axKey];
+        const row = document.createElement('div');
+        row.className = 'hw-bar-row mono';
+        const lbl = document.createElement('span');
+        lbl.textContent = AXIS_LABELS_PT[axKey] || axKey;
+        const track = document.createElement('div');
+        track.className = 'hw-bar-track';
+        const fill = document.createElement('div');
+        fill.className = ax && ax.tot > 0 ? 'hw-bar-exp' : 'hw-bar-exp is-ghost';
+        fill.style.width = ax && ax.tot > 0 ? `${ax.pct}%` : '6%';
+        track.appendChild(fill);
+        const pctEl = document.createElement('span');
+        if (ax && ax.tot > 0) {
+          pctEl.textContent = `${ax.pct}% (${ax.ok}/${ax.tot})`;
+        } else {
+          pctEl.className = 'muted-text';
+          pctEl.textContent = '0% (0/0)';
+        }
+        row.append(lbl, track, pctEl);
+        detail.appendChild(row);
+      });
+    }
+
+    // Próximo Passo Recomendado (acionável com 1 clique)
+    let nextStepBox = $('progress-next-step');
+    if (!nextStepBox && $('progress-footer-meta')) {
+      nextStepBox = document.createElement('div');
+      nextStepBox.id = 'progress-next-step';
+      nextStepBox.className = 'eval-hint u-mb-8';
+      $('progress-footer-meta').insertAdjacentElement('beforebegin', nextStepBox);
+    }
+    if (nextStepBox) {
+      nextStepBox.textContent = '';
+      const weakest = ALL_AXES.reduce((best, k) => {
+        const st = axMap[k];
+        const score = st && st.tot > 0 ? st.pct : -1;
+        return (!best || score < best.score) ? { key: k, score } : best;
+      }, null);
+      const doneSet = new Set(Array.isArray(missionsArr) ? missionsArr : []);
+      const nextMission = MISSION_CATALOG.find(m => !doneSet.has(m.id));
+      const labelEl = document.createElement('span');
+      const ctaBtn = document.createElement('button');
+      ctaBtn.type = 'button';
+      ctaBtn.className = 'beta-btn-mini';
+      ctaBtn.style.marginLeft = '10px';
+      if (sum.srsDue > 0) {
+        labelEl.textContent = `Próximo passo recomendado: revisar ${sum.srsDue} flashcard(s) SRS pendente(s) no Atlas.`;
+        ctaBtn.textContent = 'Revisar Flashcards →';
+        ctaBtn.addEventListener('click', () => openAtlasFlashcards?.());
+      } else if (weakest) {
+        const axName = AXIS_LABELS_PT[weakest.key] || weakest.key;
+        labelEl.textContent = weakest.score < 0
+          ? `Próximo passo recomendado: iniciar prática no eixo ${axName} (ainda não avaliado).`
+          : `Próximo passo recomendado: reforçar ${axName} (${weakest.score}% no Radar).`;
+        ctaBtn.textContent = `Praticar ${axName} →`;
+        ctaBtn.addEventListener('click', () => {
+          document.querySelector('#eval-hub-tabs [data-eval-tab="core"]')?.click();
+          const catSel = $('beta-quiz-cat');
+          if (catSel) { catSel.value = weakest.key; catSel.dispatchEvent(new Event('change')); }
+        });
+      } else if (nextMission) {
+        labelEl.textContent = `Próximo passo recomendado: concluir missão prática "${nextMission.title}".`;
+        ctaBtn.textContent = 'Iniciar Missão →';
+        ctaBtn.addEventListener('click', () => onStartMission?.(nextMission.id));
+      }
+      nextStepBox.append(labelEl, ctaBtn);
     }
 
     if ($('progress-footer-meta')) {

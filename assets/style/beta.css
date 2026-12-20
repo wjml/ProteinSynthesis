@@ -224,15 +224,28 @@ body.projector-mode.projector-laser #projector-remote * {
   body[data-active-mode="evaluation"] #view-workbench,
   body:not([data-active-mode]) #view-atlas,
   body:not([data-active-mode]) #view-workbench,
+  .eval-nav-rail,
+  #eval-left-expand-btn,
   #eval-hub-tabs,
   #eval-tab-core,
   #eval-tab-enem,
   #eval-tab-cases,
   #eval-tab-bncc,
+  #eval-tab-docente .wb-section-head,
+  #eval-tab-docente .card-kicker,
+  #eval-tab-progress .wb-section-head,
+  #eval-tab-progress .card-kicker,
+  #progress-action-bar,
+  .docente-qr-warn,
   .docente-controls,
   .docente-header-details,
   .docente-header-inputs {
     display: none !important;
+  }
+
+  body[data-active-mode="evaluation"] .eval-shell-grid,
+  body:not([data-active-mode]) .eval-shell-grid {
+    grid-template-columns: 1fr !important;
   }
 
   body[data-active-mode="workbench"] #view-atlas,
@@ -287,5 +300,4 @@ body.projector-mode.projector-laser #projector-remote * {
     border: none;
     padding: 0;
   }
-}
 }

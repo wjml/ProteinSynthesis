@@ -133,6 +133,11 @@ export function buildMolecularPopoverInfo(kind, org, meta = {}) {
       dir: "3'-OH + 5'-P",
       body: 'Catalisa a ligação fosfodiéster covalente final que sela o nick entre fragmentos de Okazaki adjacentes (consumindo ATP em eucariotos ou NAD⁺ em E. coli).'
     },
+    dntp: {
+      title: 'Desoxirribonucleotídeos (dNTP → dNMP + PPi)',
+      dir: "Energia 5'→3'",
+      body: 'Cada dNTP carrega três fosfatos (α-β-γ). O ataque da hidroxila 3\'-OH ao fosfato α forma a ligação fosfodiéster e libera pirofosfato (PPi), cuja hidrólise pela pirofosfatase impulsiona a replicação.'
+    },
     mut: {
       title: 'Variante Clínica Rastreada (★ Mut)',
       dir: 'Herança Semiconservativa',

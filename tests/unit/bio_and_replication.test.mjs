@@ -647,7 +647,7 @@ test('Rodada J2 (Pedagogia & LMS): Moodle GIFT, Forms CSV, BNCC, Casos 3 Etapas,
   assert.match(gift, /\\\{5'->3'\\\}/);
   assert.match(gift, /=Sim\\: 100% #Regra \\= Chargaff \\#1/);
   assert.match(gift, /~Nao \\~50%/);
-  assert.match(gift, /::PS_Q02[\s\S]*#3\\:1/);
+  assert.match(gift, /\/\/ Gabarito docente: 3\\:1\n::PS_Q02[\s\S]*\{\}/);
 
   // 2. Google Forms CSV com UTF-8 BOM e RFC 4180 quotes
   const csv = ped.formatGoogleFormsCsv([
@@ -758,9 +758,10 @@ test('Rodada K (Auditoria 11 Personas): Rigor Científico, NMD, PGx, VCF, Tavtig
   assert.equal(labs.computeHardyWeinberg(0, 100, 0, 0, 100).df, 0);
   assert.equal(bio.GENETIC_CODES.mito_vert.starts.has('AUU'), true);
 
-  // 8. GIFT {} / ####, CSV formula guard & Atlas Caps 10-11
+  // 8. GIFT {} Essay válido + comentário gabarito, CSV formula guard & Atlas Caps 10-11
   const giftEssay = ped.formatMoodleGift([{ kind: 'regulation', text: 'Explique lac', keyText: 'CAP+LacI' }]);
-  assert.match(giftEssay, /####CAP\+LacI/);
+  assert.match(giftEssay, /\{\}\s*$/m);
+  assert.match(giftEssay, /CAP\+LacI/);
   const safeCsv = ped.formatGoogleFormsCsv([{ cat: 'clinical', q: '=HYPERLINK("bad")', opts: ['+1', '-2', '@x', 'Ok'], ans: 3, exp: '=sum' }]);
   assert.match(safeCsv, /"'=HYPERLINK/);
   assert.match(safeCsv, /"'\+1"/);
@@ -857,7 +858,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v127/);
+  assert.match(swSrc, /protein-synthesis-beta-v128/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1663,7 +1664,7 @@ test('Rodada 5: Modularização estrutural (< 1.250 linhas em todo assets/js/bet
   assert.ok(betaJsFiles.length >= 45, `Esperava >= 45 arquivos em assets/js/beta, encontrou ${betaJsFiles.length}`);
 
   const swSrc = fs.readFileSync('sw.js', 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v127/);
+  assert.match(swSrc, /protein-synthesis-beta-v128/);
 
   const offenders = [];
   const missingFromSw = [];

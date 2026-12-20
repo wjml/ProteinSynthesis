@@ -2546,7 +2546,7 @@
               <i class="fas fa-redo" aria-hidden="true"></i> Revisar Erros (0)
             </button>
           </div>
-          <p class="muted-text" id="eval-case-prompt"></p>
+          <p class="u-fg-semibold" id="eval-case-prompt"></p>
           <div id="eval-hint" class="eval-hint" role="note" hidden></div>
           <div id="eval-visual-host" class="quiz-visual-host" hidden></div>
           <div class="eval-options" id="eval-options"></div>
@@ -2593,6 +2593,7 @@
               <div class="wb-compare-group">
                 <button type="button" class="beta-btn-secondary" id="enem-prev-btn">← Anterior</button>
                 <button type="button" class="beta-btn-secondary" id="enem-next-btn">Próxima →</button>
+                <span class="orf-frame-badge mono" id="enem-answered-status">Respondidas: 0/0</span>
               </div>
               <button type="button" class="beta-btn-primary" id="enem-finish-btn"><i class="fas fa-flag-checkered" aria-hidden="true"></i> Entregar Simulado</button>
             </div>
@@ -2612,6 +2613,8 @@
                 <option value="case_lynch">Caso 2 · Síndrome de Lynch (MMR &amp; NMD)</option>
                 <option value="case_codeine">Caso 3 · CYP2D6 Ultrarrápido (CPIC &amp; VCF)</option>
                 <option value="case_fmr1">Caso 4 · X Frágil (Trincas CGG &amp; CpG)</option>
+                <option value="case_crispr_casgevy">Caso 5 · Terapia CRISPR (Casgevy / HbF · ENEM)</option>
+                <option value="case_abo_down">Caso 6 · Aconselhamento ABO &amp; Trissomia 21 (ENEM)</option>
               </select>
               <button type="button" class="beta-btn-secondary" id="case-open-lab-btn"><i class="fas fa-flask" aria-hidden="true"></i> Abrir no Lab</button>
               <button type="button" class="beta-btn-mini" id="case-reset-btn" title="Reiniciar as 3 etapas deste caso clínico"><i class="fas fa-undo" aria-hidden="true"></i> Refazer Caso</button>
@@ -2639,13 +2642,14 @@
             <h2>Roteiros de Aula BNCC</h2>
             <span class="badge mono" id="bncc-codes-badge">EM13CNT201</span>
           </div>
-          <div class="card-kicker">Planejamento Docente · Sequência Didática 50 min</div>
+          <div class="card-kicker">Planejamento Docente · Sequências Didáticas (50–90 min)</div>
           <div class="popgen-controls u-mb-8">
             <label>Tema da Aula:
               <select id="bncc-plan-select">
                 <option value="dogma_hbs" selected>EM (50 min) · Dogma Central &amp; Anemia Falciforme</option>
                 <option value="crispr_bioetica">EM (50 min) · CRISPR-Cas9/Cas12a &amp; Bioética</option>
                 <option value="mendel_epistasia">EM (50 min) · Mendel, Sistema ABO &amp; Epistasia</option>
+                <option value="heredogramas_citogen">EM (50 min) · Heredogramas, Cariótipo &amp; Não-Disjunção</option>
                 <option value="popgen_evolucao">EM (50 min) · Hardy-Weinberg &amp; Deriva Genética</option>
                 <option value="mapeamento_grad">Grad. (90 min) · Ligação, Mapeamento 3 Pontos &amp; LOD</option>
                 <option value="genomica_clinica">Grad./Pós (90 min) · Diagnóstico Molecular, NGS &amp; CPIC</option>
@@ -2739,7 +2743,7 @@
               </select>
             </label>
             <label>Questões:
-              <input type="number" id="docente-count" min="1" max="10" value="4">
+              <input type="number" id="docente-count" min="1" max="20" value="4">
             </label>
             <label class="wt-compare-toggle" title="Embutir QR Code SVG 100% local apontando para a Bancada Digital">
               <input type="checkbox" id="docente-qr-toggle" checked>
@@ -3247,7 +3251,7 @@
             <button type="button" class="repl-leg-pill is-lead" data-focus="lead"><svg class="leg-ico" viewBox="0 0 26 16" aria-hidden="true"><line x1="2" y1="8" x2="20" y2="8" stroke="var(--strand-lead)" stroke-width="2.6" stroke-linecap="round"/><polygon points="18,4 25,8 18,12" fill="var(--strand-lead)"/></svg> <span id="repl-leg-lead">Fita Líder (Pol III ▶)</span></button>
             <button type="button" class="repl-leg-pill is-lag" data-focus="lag"><svg class="leg-ico" viewBox="0 0 26 16" aria-hidden="true"><line x1="5" y1="8" x2="11" y2="8" stroke="var(--strand-lag)" stroke-width="2.4" stroke-linecap="round"/><polygon points="6,5 1,8 6,11" fill="var(--strand-lag)"/><line x1="17" y1="8" x2="24" y2="8" stroke="var(--strand-lag)" stroke-width="2.4" stroke-linecap="round"/><polygon points="18,5 13,8 18,11" fill="var(--strand-lag)"/></svg> <span id="repl-leg-lag">Okazaki (◀ Pol III)</span></button>
             <button type="button" class="repl-leg-pill is-lig" data-focus="lig" data-visible-layers="intermediate advanced"><svg class="leg-ico" viewBox="0 0 26 16" aria-hidden="true"><line x1="2" y1="8" x2="10" y2="8" stroke="var(--strand-lag)" stroke-width="2"/><line x1="16" y1="8" x2="24" y2="8" stroke="var(--strand-lag)" stroke-width="2"/><circle cx="13" cy="8" r="5" fill="var(--enz-lig)" stroke="var(--surface)" stroke-width="1.2"/></svg> <span id="repl-leg-lig">Pol I + Ligase (L)</span></button>
-            <button type="button" class="repl-leg-pill is-dntp" data-focus="lead" data-visible-layers="intermediate advanced"><svg class="leg-ico" viewBox="0 0 26 16" aria-hidden="true"><polygon points="4,6 8,3 12,6 10.5,12 5.5,12" fill="color-mix(in srgb,var(--strand-lead) 24%,var(--surface))" stroke="var(--strand-lead)" stroke-width="1.4"/><circle cx="15" cy="8" r="2" fill="var(--strand-lead)"/><circle cx="19.5" cy="8" r="2" fill="var(--supercoil)"/><circle cx="24" cy="8" r="2" fill="var(--supercoil)"/></svg> dNTP → PPi</button>
+            <button type="button" class="repl-leg-pill is-dntp" data-focus="dntp" data-visible-layers="intermediate advanced"><svg class="leg-ico" viewBox="0 0 26 16" aria-hidden="true"><polygon points="4,6 8,3 12,6 10.5,12 5.5,12" fill="color-mix(in srgb,var(--strand-lead) 24%,var(--surface))" stroke="var(--strand-lead)" stroke-width="1.4"/><circle cx="15" cy="8" r="2" fill="var(--strand-lead)"/><circle cx="19.5" cy="8" r="2" fill="var(--supercoil)"/><circle cx="24" cy="8" r="2" fill="var(--supercoil)"/></svg> dNTP → PPi</button>
             <span class="repl-leg-pill is-mut" id="repl-leg-mut-pill" hidden>★ Variante (WT ≠ Mut)</span>
           </div>
         </details>

@@ -1,22 +1,35 @@
 /**
  * assets/js/beta/qrcode_svg.js
- * Gerador leve e 100% local (zero CDN) de QR Code padrão ISO/IEC 18004 (Modo Byte, ECC L, Versões 1–8).
+ * Gerador leve e 100% local (zero CDN) de QR Code padrão ISO/IEC 18004 (Modo Byte, ECC M padrão / L fallback, Versões 1–8).
  * Produz SVG vetorial escaneável por qualquer câmera para provas A4 e compartilhamento de sequências.
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-// Tabela ECC Level L para Versões 1..8 (capacidade de bytes, codewords de dados, blocos, ec/bloco, posições de alinhamento)
+// Tabela ECC Level M (15% recuperação — padrão p/ impressão A4) para Versões 1..8
+const QR_VERSIONS_M = [
+  null,
+  { v: 1, size: 21, dataBytes: 16, ecPerBlock: 10, blockSizes: [16], align: [] },
+  { v: 2, size: 25, dataBytes: 28, ecPerBlock: 16, blockSizes: [28], align: [6, 18] },
+  { v: 3, size: 29, dataBytes: 44, ecPerBlock: 26, blockSizes: [44], align: [6, 22] },
+  { v: 4, size: 33, dataBytes: 64, ecPerBlock: 18, blockSizes: [32, 32], align: [6, 26] },
+  { v: 5, size: 37, dataBytes: 86, ecPerBlock: 24, blockSizes: [43, 43], align: [6, 30] },
+  { v: 6, size: 41, dataBytes: 108, ecPerBlock: 16, blockSizes: [27, 27, 27, 27], align: [6, 34] },
+  { v: 7, size: 45, dataBytes: 124, ecPerBlock: 18, blockSizes: [31, 31, 31, 31], align: [6, 22, 38] },
+  { v: 8, size: 49, dataBytes: 154, ecPerBlock: 22, blockSizes: [38, 38, 39, 39], align: [6, 24, 42] }
+];
+
+// Tabela ECC Level L (7% recuperação — fallback p/ URLs longas 153–192 bytes)
 const QR_VERSIONS_L = [
   null,
-  { v: 1, size: 21, dataBytes: 19, ecPerBlock: 7, blocks: 1, align: [] },
-  { v: 2, size: 25, dataBytes: 34, ecPerBlock: 10, blocks: 1, align: [6, 18] },
-  { v: 3, size: 29, dataBytes: 55, ecPerBlock: 15, blocks: 1, align: [6, 22] },
-  { v: 4, size: 33, dataBytes: 80, ecPerBlock: 20, blocks: 1, align: [6, 26] },
-  { v: 5, size: 37, dataBytes: 108, ecPerBlock: 26, blocks: 1, align: [6, 30] },
-  { v: 6, size: 41, dataBytes: 136, ecPerBlock: 18, blocks: 2, align: [6, 34] },
-  { v: 7, size: 45, dataBytes: 156, ecPerBlock: 20, blocks: 2, align: [6, 22, 38] },
-  { v: 8, size: 49, dataBytes: 194, ecPerBlock: 24, blocks: 2, align: [6, 24, 42] }
+  { v: 1, size: 21, dataBytes: 19, ecPerBlock: 7, blockSizes: [19], align: [] },
+  { v: 2, size: 25, dataBytes: 34, ecPerBlock: 10, blockSizes: [34], align: [6, 18] },
+  { v: 3, size: 29, dataBytes: 55, ecPerBlock: 15, blockSizes: [55], align: [6, 22] },
+  { v: 4, size: 33, dataBytes: 80, ecPerBlock: 20, blockSizes: [80], align: [6, 26] },
+  { v: 5, size: 37, dataBytes: 108, ecPerBlock: 26, blockSizes: [108], align: [6, 30] },
+  { v: 6, size: 41, dataBytes: 136, ecPerBlock: 18, blockSizes: [68, 68], align: [6, 34] },
+  { v: 7, size: 45, dataBytes: 156, ecPerBlock: 20, blockSizes: [78, 78], align: [6, 22, 38] },
+  { v: 8, size: 49, dataBytes: 194, ecPerBlock: 24, blockSizes: [97, 97], align: [6, 24, 42] }
 ];
 
 // Aritmética GF(256) com polinômio primitivo 0x11D
@@ -68,21 +81,33 @@ function rsComputeEc(data, ecCount) {
   return Array.from(rem);
 }
 
-// Formatação BCH (15,5) para ECC Level L (bits 01) + mask (0..7) com XOR 0x5412
+// Formatação BCH (15,5) para ECC Level L (bits 01) e Level M (bits 00) + mask (0..7) com XOR 0x5412
 const FORMAT_BITS_L = [
   0x77c4, 0x72f3, 0x7daa, 0x789d,
   0x662f, 0x6318, 0x6c41, 0x6976
+];
+const FORMAT_BITS_M = [
+  0x5412, 0x5125, 0x5e7c, 0x5b4b,
+  0x45f9, 0x40ce, 0x4f97, 0x4aa0
 ];
 
 // Versão BCH (18,6) para Versões 7 e 8
 const VERSION_BITS = { 7: 0x07c94, 8: 0x085bc };
 
-function encodeQrMatrix(text) {
+function encodeQrMatrix(text, { ecc = 'M' } = {}) {
   const utf8 = Array.from(new TextEncoder().encode(String(text || 'ProteinSynthesis')));
+  let effEcc = ecc === 'L' ? 'L' : 'M';
+  let table = effEcc === 'M' ? QR_VERSIONS_M : QR_VERSIONS_L;
   // Capacidade útil em modo Byte (4 bits modo + 8 bits len + 4 bits terminador = 2 bytes de overhead)
-  let spec = QR_VERSIONS_L.find(s => s && (s.dataBytes - 2) >= utf8.length);
-  const bytes = spec ? utf8 : utf8.slice(0, QR_VERSIONS_L[8].dataBytes - 2);
-  if (!spec) spec = QR_VERSIONS_L[8];
+  let spec = table.find(s => s && (s.dataBytes - 2) >= utf8.length);
+  if (!spec && effEcc === 'M') {
+    effEcc = 'L';
+    table = QR_VERSIONS_L;
+    spec = table.find(s => s && (s.dataBytes - 2) >= utf8.length);
+  }
+  const bytes = spec ? utf8 : utf8.slice(0, table[8].dataBytes - 2);
+  if (!spec) spec = table[8];
+  const formatBits = effEcc === 'M' ? FORMAT_BITS_M : FORMAT_BITS_L;
 
   // 1. Fluxo de bits (Modo Byte 0100 + comprimento 8 bits + payload + terminador + padding)
   const bits = [];
@@ -109,21 +134,25 @@ function encodeQrMatrix(text) {
     padIdx++;
   }
 
-  // 2. Divisão em blocos + Reed-Solomon + intercalação
-  const blockSize = Math.floor(spec.dataBytes / spec.blocks);
+  // 2. Divisão em blocos (suporta grupos de tamanhos distintos como V8-M) + Reed-Solomon + intercalação
   const dataBlocks = [];
   const ecBlocks = [];
-  for (let b = 0; b < spec.blocks; b++) {
-    const slice = dataCw.slice(b * blockSize, (b + 1) * blockSize);
+  let offset = 0;
+  for (const bLen of spec.blockSizes) {
+    const slice = dataCw.slice(offset, offset + bLen);
+    offset += bLen;
     dataBlocks.push(slice);
     ecBlocks.push(rsComputeEc(slice, spec.ecPerBlock));
   }
   const codewords = [];
-  for (let i = 0; i < blockSize; i++) {
-    for (let b = 0; b < spec.blocks; b++) codewords.push(dataBlocks[b][i]);
+  const maxBlockLen = Math.max(...spec.blockSizes);
+  for (let i = 0; i < maxBlockLen; i++) {
+    for (let b = 0; b < dataBlocks.length; b++) {
+      if (i < dataBlocks[b].length) codewords.push(dataBlocks[b][i]);
+    }
   }
   for (let i = 0; i < spec.ecPerBlock; i++) {
-    for (let b = 0; b < spec.blocks; b++) codewords.push(ecBlocks[b][i]);
+    for (let b = 0; b < ecBlocks.length; b++) codewords.push(ecBlocks[b][i]);
   }
 
   // 3. Construção da matriz + padrões funcionais
@@ -240,7 +269,7 @@ function encodeQrMatrix(text) {
   for (let m = 0; m < 8; m++) {
     const grid = mat.map((row, r) => row.map((v, c) => (isFunc[r][c] ? v : (maskFn[m](r, c) ? v ^ 1 : v))));
     // Grava bits de formato
-    const fmt = FORMAT_BITS_L[m];
+    const fmt = formatBits[m];
     const fmtBit = (i) => (fmt >>> i) & 1;
     for (let i = 0; i <= 5; i++) grid[8][i] = fmtBit(14 - i);
     grid[8][7] = fmtBit(8);
@@ -274,11 +303,11 @@ function encodeQrMatrix(text) {
     }
   }
 
-  return { size: N, version: spec.v, mask: bestMask, grid: bestGrid };
+  return { size: N, version: spec.v, ecc: effEcc, mask: bestMask, grid: bestGrid };
 }
 
-export function renderQrCodeSvg(text, { px = 92, quiet = 4, ariaLabel = 'QR Code de acesso rápido' } = {}) {
-  const { size, grid } = encodeQrMatrix(text);
+export function renderQrCodeSvg(text, { px = 96, quiet = 4, ecc = 'M', ariaLabel = 'QR Code de acesso rápido' } = {}) {
+  const { size, grid } = encodeQrMatrix(text, { ecc });
   const total = size + quiet * 2;
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${total} ${total}`);

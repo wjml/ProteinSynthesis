@@ -25,7 +25,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'facil',
     q: 'Durante a tradução, qual molécula transporta os aminoácidos até o ribossomo?',
     correct: 'RNA transportador (tRNA)',
-    distractors: ['RNA mensageiro (mRNA)', 'RNA ribossômico (rRNA)', 'DNA complementar (cDNA)'],
+    distractors: ['RNA mensageiro (mRNA)', 'RNA ribossômico (rRNA)', 'DNA complementar (cDNA) na etapa de processamento celular'],
     hint: 'Observe o pareamento antiparalelo códon–anticódon nos sítios E, P e A do ribossomo.',
     exp: 'O tRNA carrega um aminoácido específico na extremidade 3\' e pareia seu anticódon ao códon do mRNA.'
   },
@@ -33,7 +33,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'medio',
     q: 'O RNA ribossômico (rRNA) tem qual função principal na síntese proteica?',
     correct: 'Compor a estrutura do ribossomo e catalisar a formação de ligações peptídicas',
-    distractors: ['Transportar aminoácidos até o sítio ativo', 'Ser o molde para a síntese da proteína', 'Sinalizar o início da transcrição'],
+    distractors: ['Transportar aminoácidos até o sítio ativo em condições fisiológicas celulares', 'Ser o molde para a síntese da proteína', 'Sinalizar o início da transcrição'],
     hint: 'Lembre qual trinca inicia a tradução e qual aminoácido ela codifica.',
     exp: 'O ribossomo é uma ribozima: o rRNA da subunidade maior catalisa a ligação peptídica.'
   },
@@ -41,7 +41,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'facil',
     q: 'Em eucariotos, a transcrição de um gene codificante de proteína produz diretamente qual molécula?',
     correct: 'RNA pré-mensageiro (pré-mRNA)',
-    distractors: ['Proteína', 'DNA dupla-fita', 'tRNA maduro'],
+    distractors: ['Proteína', 'DNA dupla-fita ao longo da síntese de ácidos nucleicos', 'tRNA maduro'],
     hint: 'Observe o pareamento antiparalelo códon–anticódon nos sítios E, P e A do ribossomo.',
     exp: 'Nos eucariotos, o transcrito primário é o pré-mRNA, que passa por cap 5\', cauda poli-A e splicing antes da tradução.'
   },
@@ -49,7 +49,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'medio',
     q: 'O que são íntrons?',
     correct: 'Sequências não codificantes do pré-mRNA removidas durante o processamento',
-    distractors: ['Sequências codificantes que permanecem no mRNA maduro', 'Regiões promotoras que controlam a replicação', 'Porções do tRNA que reconhecem o códon'],
+    distractors: ['Sequências codificantes que permanecem no mRNA maduro em condições fisiológicas celulares', 'Regiões promotoras que controlam a replicação', 'Porções do tRNA que reconhecem o códon'],
     hint: 'Diferencie as etapas de maturação do pré-RNAm eucariótico (Cap 5\', remoção de íntrons e cauda Poli-A).',
     exp: 'Íntrons são excisados pelo spliceossomo; apenas os éxons permanecem no RNAm maduro.'
   },
@@ -57,7 +57,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'medio',
     q: 'O que é splicing do RNA?',
     correct: 'Remoção dos íntrons e junção dos éxons para formar o mRNA maduro',
-    distractors: ['Adição do cap 5\' ao mRNA', 'Exportação do mRNA do núcleo para o citoplasma', 'Síntese da cauda poli-A no mRNA'],
+    distractors: ['Adição do cap 5\' ao mRNA', 'Exportação do mRNA do núcleo para o citoplasma ao longo da síntese de ácidos nucleicos', 'Síntese da cauda poli-A no mRNA'],
     hint: 'Diferencie as etapas de maturação do pré-RNAm eucariótico (Cap 5\', remoção de íntrons e cauda Poli-A).',
     exp: 'O splicing une os éxons codificantes; no splicing alternativo, diferentes combinações geram isoformas distintas.'
   },
@@ -65,7 +65,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'medio',
     q: 'Qual das modificações abaixo ocorre tipicamente no pré-mRNA de eucariotos, mas NÃO em procariotos?',
     correct: 'Remoção de íntrons por splicing spliceossomal',
-    distractors: ['Início da tradução em códon AUG', 'Uso de códons de parada (UAA, UAG, UGA)', 'Transcrição pela RNA polimerase'],
+    distractors: ['Início da tradução em códon AUG', 'Uso de códons de parada (UAA, UAG, UGA) ao longo da síntese de ácidos nucleicos', 'Transcrição pela RNA polimerase'],
     hint: 'Lembre qual trinca inicia a tradução e qual aminoácido ela codifica.',
     exp: 'Bactérias raramente possuem íntrons spliceossomais e traduzem o mRNA simultaneamente à transcrição.'
   },
@@ -73,8 +73,8 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'medio',
     q: 'O que é um anticódon?',
     correct: 'Sequência de 3 nucleotídeos no tRNA complementar a um códon do mRNA',
-    distractors: ['Sequência de 3 nucleotídeos no mRNA que codifica um aminoácido', 'Região do ribossomo que catalisa a ligação peptídica', 'Sequência do DNA molde lida pela DNA ligase'],
-    hint: 'Revise a função específica de cada enzima na forquilha de replicação e a síntese obrigatória 5\'→3\'.',
+    distractors: ['Sequência de 3 nucleotídeos no mRNA que codifica um aminoácido no complexo enzimático nuclear', 'Região do ribossomo que catalisa a ligação peptídica', 'Sequência do DNA molde lida pela DNA ligase'],
+    hint: 'Lembre-se do pareamento antiparalelo entre o tRNA (3\'→5\') e o mRNA (5\'→3\') no ribossomo.',
     exp: 'O pareamento antiparalelo entre códon (5\'→3\') e anticódon (3\'→5\') garante a fidelidade da tradução.'
   },
   {
@@ -89,7 +89,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'medio',
     q: 'Qual é a fase final da tradução?',
     correct: 'Terminação — o ribossomo encontra um códon de parada e libera a cadeia polipeptídica',
-    distractors: ['Elongação — adição sucessiva de aminoácidos', 'Iniciação — montagem do complexo ribossômico no mRNA', 'Ativação — ligação do aminoácido ao tRNA'],
+    distractors: ['Elongação — adição sucessiva de aminoácidos', 'Iniciação — montagem do complexo ribossômico no mRNA durante a expressão gênica eucariótica', 'Ativação — ligação do aminoácido ao tRNA'],
     hint: 'Identifique os três códons de parada (UAA, UAG, UGA) e seu efeito sobre o comprimento do polipeptídeo.',
     exp: 'Fatores de liberação reconhecem UAA, UAG ou UGA no sítio A e promovem a hidrólise da ligação peptidil-tRNA.'
   },
@@ -113,7 +113,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'facil',
     q: 'Qual é a função do códon AUG na tradução?',
     correct: 'Sinalizar o início da tradução e codificar o aminoácido metionina',
-    distractors: ['Sinalizar o fim da cadeia polipeptídica', 'Codificar leucina como iniciador universal', 'Indicar o local de splicing no pré-mRNA'],
+    distractors: ['Sinalizar o fim da cadeia polipeptídica', 'Codificar leucina como iniciador universal ao longo da síntese de ácidos nucleicos', 'Indicar o local de splicing no pré-mRNA'],
     hint: 'Lembre qual trinca inicia a tradução e qual aminoácido ela codifica.',
     exp: 'AUG define o quadro de leitura inicial e insere metionina (fMet em procariotos).'
   },
@@ -121,7 +121,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'facil',
     q: 'Qual aminoácido é tipicamente incorporado na iniciação da tradução (códon AUG) em eucariotos?',
     correct: 'Metionina (Met / M)',
-    distractors: ['Alanina (Ala / A)', 'Lisina (Lys / K)', 'Valina (Val / V)'],
+    distractors: ['Alanina (Ala / A) em condições fisiológicas celulares', 'Lisina (Lys / K)', 'Valina (Val / V)'],
     hint: 'Lembre qual trinca inicia a tradução e qual aminoácido ela codifica.',
     exp: 'Embora possa ser removida posteriormente por processamento pós-traducional, a síntese começa com Met.'
   },
@@ -129,7 +129,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'dificil',
     q: 'O que ocorre quando o ribossomo encontra um códon de parada (UAA, UAG ou UGA)?',
     correct: 'Fatores de liberação se ligam ao sítio A e encerram a tradução, liberando o polipeptídeo',
-    distractors: ['O ribossomo reinicia automaticamente no próximo AUG', 'Um tRNA especial adiciona um 21º aminoácido de término', 'O mRNA é imediatamente hidrolisado em nucleotídeos'],
+    distractors: ['O ribossomo reinicia automaticamente no próximo AUG', 'Um tRNA especial adiciona um 21º aminoácido de término ao longo da síntese de ácidos nucleicos', 'O mRNA é imediatamente hidrolisado em nucleotídeos'],
     hint: 'Lembre qual trinca inicia a tradução e qual aminoácido ela codifica.',
     exp: 'Não há tRNA padrão para UAA/UAG/UGA; fatores proteicos (eRF1) ocupam o sítio A.'
   },
@@ -153,7 +153,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'medio',
     q: 'O código genético é descrito como "quase universal". O que isso significa?',
     correct: 'A grande maioria dos seres vivos usa o mesmo código de códons para aminoácidos',
-    distractors: ['Todos os organismos possuem exatamente o mesmo genoma', 'Apenas organismos eucarióticos compartilham o código genético', 'O número de cromossomos é igual em todos os seres vivos'],
+    distractors: ['Todos os organismos possuem exatamente o mesmo genoma', 'Apenas organismos eucarióticos compartilham o código genético durante a expressão gênica eucariótica', 'O número de cromossomos é igual em todos os seres vivos'],
     hint: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
     exp: 'Existem raras variações (como no DNA mitocondrial e em alguns ciliados), justificando o termo "quase" universal.'
   },
@@ -169,15 +169,15 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'medio',
     q: 'O que define uma mutação missense (sentido trocado)?',
     correct: 'Uma substituição de base que troca um aminoácido por outro na proteína',
-    distractors: ['Uma substituição de base que mantém o mesmo aminoácido', 'Uma inserção que desloca o quadro de leitura', 'Uma substituição que gera um códon de parada prematuro'],
-    hint: 'Identifique os três códons de parada (UAA, UAG, UGA) e seu efeito sobre o comprimento do polipeptídeo.',
+    distractors: ['Uma substituição de base que mantém o mesmo aminoácido no complexo enzimático nuclear', 'Uma inserção que desloca o quadro de leitura', 'Uma substituição que gera um códon de parada prematuro'],
+    hint: 'Compare o efeito de trocar um aminoácido (missense) versus preservar o mesmo (silenciosa) ou gerar STOP (nonsense).',
     exp: 'Exemplo clássico: na anemia falciforme (HbS), GAG (Glu) muda para GUG (Val).'
   },
   {
     cat: 'molecular', diff: 'medio',
     q: 'O que é uma mutação nonsense (sem sentido)?',
     correct: 'Uma mutação que converte um códon de aminoácido em um códon de parada prematuro',
-    distractors: ['Uma mutação que troca um aminoácido mantendo o tamanho da proteína', 'Uma deleção de 3 bases sem alterar o quadro de leitura', 'Uma inserção de bases em região não codificante'],
+    distractors: ['Uma mutação que troca um aminoácido mantendo o tamanho da proteína no complexo enzimático nuclear', 'Uma deleção de 3 bases sem alterar o quadro de leitura', 'Uma inserção de bases em região não codificante'],
     hint: 'Identifique os três códons de parada (UAA, UAG, UGA) e seu efeito sobre o comprimento do polipeptídeo.',
     exp: 'Origina proteínas truncadas, geralmente não funcionais (como em formas de beta-talassemia).'
   },
@@ -186,14 +186,14 @@ export const STATIC_QUIZ_BANK_CORE = [
     q: 'Por que uma mutação sinônima (silenciosa) não altera a sequência de aminoácidos?',
     correct: 'Porque o novo códon especifica o mesmo aminoácido devido à degeneração do código genético',
     distractors: ['Porque ocorre obrigatoriamente dentro de um íntron', 'Porque a proteína corrige erros após a tradução', 'Porque acontece fora do quadro de leitura'],
-    hint: 'Diferencie as etapas de maturação do pré-RNAm eucariótico (Cap 5\', remoção de íntrons e cauda Poli-A).',
+    hint: 'Lembre que existem 61 códons codificantes para 20 aminoácidos, com redundância sobretudo na 3ª base (wobble).',
     exp: 'Alterações na 3ª base do códon (posição wobble) frequentemente preservam o mesmo aminoácido.'
   },
   {
     cat: 'molecular', diff: 'facil',
     q: 'Qual tipo de mutação altera o agrupamento de todas as trincas subsequentes a partir do ponto da mutação?',
     correct: 'Frameshift (deslocamento do quadro de leitura)',
-    distractors: ['Missense pontual', 'Silenciosa (sinônima)', 'Substituição conservativa'],
+    distractors: ['Missense pontual', 'Silenciosa (sinônima)', 'Substituição conservativa em condições fisiológicas celulares'],
     hint: 'Observe o efeito de inserir ou deletar um número de bases que não seja múltiplo de 3 na leitura em trincas.',
     exp: 'Inserções ou deleções cujo número de nucleotídeos não é múltiplo de 3 deslocam todo o quadro de leitura.'
   },
@@ -201,7 +201,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'medio',
     q: 'Uma deleção de 2 nucleotídeos dentro de um éxon codificante provoca qual efeito?',
     correct: 'Deslocamento do quadro de leitura (frameshift), alterando os aminoácidos seguintes',
-    distractors: ['Remoção de um único aminoácido preservando o resto da proteína', 'Apenas alongamento da cauda poli-A', 'Nenhum efeito, pois pares de bases se compensam'],
+    distractors: ['Remoção de um único aminoácido preservando o resto da proteína no complexo enzimático nuclear', 'Apenas alongamento da cauda poli-A', 'Nenhum efeito, pois pares de bases se compensam'],
     hint: 'Diferencie as etapas de maturação do pré-RNAm eucariótico (Cap 5\', remoção de íntrons e cauda Poli-A).',
     exp: 'Como 2 não é múltiplo de 3, todas as trincas a jusante são relidas em fase incorreta.'
   },
@@ -209,23 +209,23 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'dificil',
     q: 'Uma inserção de 3 nucleotídeos em fase (in-frame) numa região codificante geralmente resulta em:',
     correct: 'Adição de um aminoácido extra sem deslocar o quadro de leitura',
-    distractors: ['Deslocamento de quadro em toda a proteína seguinte', 'Eliminação obrigatória de um aminoácido anterior', 'Remoção de todos os íntrons adjacentes'],
-    hint: 'Diferencie as etapas de maturação do pré-RNAm eucariótico (Cap 5\', remoção de íntrons e cauda Poli-A).',
+    distractors: ['Deslocamento de quadro em toda a proteína seguinte no complexo enzimático nuclear', 'Eliminação obrigatória de um aminoácido anterior', 'Remoção de todos os íntrons adjacentes'],
+    hint: 'Cada códon tem 3 nucleotídeos: verifique se a inserção é múltipla de 3 ou desloca o quadro de leitura.',
     exp: 'Múltiplos de 3 adicionam ou removem códons inteiros sem deslocar os códons seguintes.'
   },
   {
     cat: 'molecular', diff: 'dificil',
     q: 'Na anemia falciforme, que tipo de mutação ocorre no gene da β-globina (HBB)?',
     correct: 'Missense — troca ácido glutâmico por valina na posição 6 da cadeia madura',
-    distractors: ['Frameshift — deleção de uma base desloca o quadro', 'Nonsense — gera parada prematura no códon 6', 'Silenciosa — mantém exatamente a mesma proteína'],
-    hint: 'Identifique os três códons de parada (UAA, UAG, UGA) e seu efeito sobre o comprimento do polipeptídeo.',
+    distractors: ['Frameshift — deleção de uma base desloca o quadro no complexo enzimático nuclear', 'Nonsense — gera parada prematura no códon 6', 'Silenciosa — mantém exatamente a mesma proteína'],
+    hint: 'Observe se a troca c.20A>T (GAG → GUG) substitui um aminoácido por outro, gera STOP ou desloca o quadro.',
     exp: 'A transversão c.20A>T no DNA (A>U no mRNA: GAG → GUG) substitui um resíduo hidrofílico por um hidrofóbico.'
   },
   {
     cat: 'molecular', diff: 'dificil',
     q: 'Por que a anemia falciforme causa a deformação das hemácias em foice?',
     correct: 'A valina hidrofóbica exposta permite polimerização das moléculas de HbS quando desoxigenadas',
-    distractors: ['A proteína mutada impede a entrada de glicose na hemácia', 'A mutação destrói o grupo heme impedindo ligação do ferro', 'A cadeia β é totalmente degradada no núcleo'],
+    distractors: ['A proteína mutada impede a entrada de glicose na hemácia', 'A mutação destrói o grupo heme impedindo ligação do ferro durante a expressão gênica eucariótica', 'A cadeia β é totalmente degradada no núcleo'],
     hint: 'Pense no efeito da exposição de um resíduo hidrofóbico (Val) na desoxi-HbS sobre a agregação das moléculas.',
     exp: 'As fibras rígidas de desoxi-HbS distorcem a membrana eritrocitária em forma de foice.'
   },
@@ -257,7 +257,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'molecular', diff: 'medio',
     q: 'O que é um polimorfismo de nucleotídeo único (SNP)?',
     correct: 'Variação de um único par de bases presente em pelo menos 1% da população',
-    distractors: ['Deleção de um braço cromossômico inteiro', 'Duplicação completa do genoma diploide', 'Inversão fixa em 100% da espécie'],
+    distractors: ['Deleção de um braço cromossômico inteiro em condições fisiológicas celulares', 'Duplicação completa do genoma diploide', 'Inversão fixa em 100% da espécie'],
     hint: 'Dica: observe a polaridade das fitas (3\'→5\' no molde, 5\'→3\' no RNAm), o pareamento A–U / C–G e se há deslocamento múltiplo de 3.',
     exp: 'Variantes pontuais com frequência populacional ≥1% são classificadas como SNPs.'
   },
@@ -274,14 +274,14 @@ export const STATIC_QUIZ_BANK_CORE = [
     q: 'Qual é a definição mais precisa de um gene?',
     correct: 'Segmento de DNA que contém informação para a síntese de uma cadeia polipeptídica ou RNA funcional',
     distractors: ['Qualquer trecho repetitivo de DNA intergênico', 'Apenas o conjunto de íntrons de um cromossomo', 'Uma molécula completa de proteína dobrada'],
-    hint: 'Diferencie as etapas de maturação do pré-RNAm eucariótico (Cap 5\', remoção de íntrons e cauda Poli-A).',
+    hint: 'Considere que genes podem codificar tanto proteínas quanto RNAs funcionais (tRNA, rRNA, snRNA, miRNA).',
     exp: 'Inclui genes codificantes de proteínas e genes para RNAs funcionais (tRNA, rRNA, snRNA, miRNA).'
   },
   {
     cat: 'molecular', diff: 'medio',
     q: 'Um códon UAG surgiu no meio do éxon 2 do gene HBB. Qual é o tipo de mutação?',
     correct: 'Nonsense (Parada Prematura)',
-    distractors: ['Silenciosa', 'Missense', 'Stoploss'],
+    distractors: ['Silenciosa em condições fisiológicas celulares', 'Missense', 'Stoploss'],
     hint: 'Identifique os três códons de parada (UAA, UAG, UGA) e seu efeito sobre o comprimento do polipeptídeo.',
     exp: 'UAG (Âmbar) interrompe precocemente a tradução antes do final da região codificante.'
   },
@@ -323,7 +323,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'facil',
     q: 'O que caracteriza um indivíduo heterozigoto para um lócus?',
     correct: 'Possui dois alelos diferentes para aquele gene',
-    distractors: ['Possui dois alelos idênticos (ex.: AA ou aa)', 'Possui apenas um cromossomo autossômico', 'Não expressa nenhum RNAm'],
+    distractors: ['Possui dois alelos idênticos (ex.: AA ou aa) nas proporções fenotípicas da geração F2', 'Possui apenas um cromossomo autossômico', 'Não expressa nenhum RNAm'],
     hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'Na heterozigose, um homólogo carrega um alelo (ex.: A) e o outro carrega outro alelo (a).'
   },
@@ -332,7 +332,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     q: 'A Primeira Lei de Mendel (Lei da Segregação) estabelece que:',
     correct: 'Os dois alelos de um gene se separam na formação dos gametas, recebendo cada gameta apenas um alelo',
     distractors: ['Genes de cromossomos distintos são sempre herdados juntos', 'O alelo dominante destrói o recessivo durante a fecundação', 'Cada gameta diploide recebe ambos os alelos'],
-    hint: 'Dica: LbCas12a usa PAM 5\'-TTTV-3\' e corte escalonado (5\'-overhang); Editores de Base (CBE C→T / ABE A→G) atuam na janela 4–8 sem DSB.',
+    hint: 'Relacione a separação dos cromossomos homólogos na Anáfase I da meiose com a pureza dos gametas.',
     exp: 'Baseia-se na separação dos cromossomos homólogos na Anáfase I da meiose.'
   },
   {
@@ -379,15 +379,15 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'medio',
     q: 'O que define a dominância incompleta?',
     correct: 'O heterozigoto exibe um fenótipo intermediário entre os dois homozigotos',
-    distractors: ['Os dois alelos se expressam simultaneamente com produtos distintos', 'Um alelo mascara completamente o outro no heterozigoto', 'O alelo ocorre exclusivamente no cromossomo Y'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    distractors: ['Os dois alelos se expressam simultaneamente com produtos distintos nas proporções fenotípicas da geração F2', 'Um alelo mascara completamente o outro no heterozigoto', 'O alelo ocorre exclusivamente no cromossomo Y'],
+    hint: 'Diferencie fenótipo intermediário (ex.: flor rosa em cruzamento vermelho × branco) de codominância (ambos expressos).',
     exp: 'Exemplo: flores vermelhas (RR) × brancas (rr) produzindo flores rosas (Rr).'
   },
   {
     cat: 'mendel', diff: 'medio',
     q: 'O que caracteriza a codominância?',
     correct: 'Ambos os alelos do heterozigoto se expressam plenamente e de forma simultânea',
-    distractors: ['O heterozigoto tem aparência diluída intermediária', 'O alelo recessivo impede a transcrição do dominante', 'O fenótipo só aparece no sexo masculino'],
+    distractors: ['O heterozigoto tem aparência diluída intermediária', 'O alelo recessivo impede a transcrição do dominante durante a segregação alélica meiótica', 'O fenótipo só aparece no sexo masculino'],
     hint: 'Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).',
     exp: 'No sangue AB (IᴬIᴮ), tanto o antígeno A quanto o antígeno B estão presentes na superfície das hemácias.'
   },
@@ -395,7 +395,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'dificil',
     q: 'O sistema sanguíneo ABO reúne quais fenômenos genéticos?',
     correct: 'Alelos múltiplos (Iᴬ, Iᴮ, i) com codominância entre Iᴬ e Iᴮ, e recessividade de i',
-    distractors: ['Dominância incompleta simples entre apenas 2 alelos', 'Herança ligada ao cromossomo X', 'Herança mitocondrial materna'],
+    distractors: ['Dominância incompleta simples entre apenas 2 alelos nas proporções fenotípicas da geração F2', 'Herança ligada ao cromossomo X', 'Herança mitocondrial materna'],
     hint: 'Analise as proporções fenotípicas esperadas nos gametas e no cruzamento descrito.',
     exp: 'Embora existam 3 alelos na população, cada pessoa diploide porta no máximo 2 deles.'
   },
@@ -411,7 +411,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'facil',
     q: 'O que significa dizer que um alelo autossômico é recessivo?',
     correct: 'Seu fenótipo só se manifesta quando o indivíduo está em homozigose para esse alelo',
-    distractors: ['Ele nunca pode ser herdado pelos filhos', 'Manifesta-se mesmo quando há apenas uma cópia em heterozigose', 'Localiza-se obrigatoriamente no cromossomo Y'],
+    distractors: ['Ele nunca pode ser herdado pelos filhos', 'Manifesta-se mesmo quando há apenas uma cópia em heterozigose na segregação independente dos alelos parentais', 'Localiza-se obrigatoriamente no cromossomo Y'],
     hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'Na presença de um alelo dominante funcional, o alelo recessivo é mascarado no fenótipo.'
   },
@@ -419,7 +419,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'medio',
     q: 'O que caracteriza a herança poligênica (quantitativa)?',
     correct: 'Múltiplos genes contribuem aditivamente para o caráter, gerando variação contínua',
-    distractors: ['Um único gene controla múltiplos órgãos isoladamente', 'Um gene apresenta apenas fenótipos binários', 'O caráter independe completamente do DNA'],
+    distractors: ['Um único gene controla múltiplos órgãos isoladamente nas proporções fenotípicas da geração F2', 'Um gene apresenta apenas fenótipos binários', 'O caráter independe completamente do DNA'],
     hint: 'Dica: monte mentalmente os gametas de cada genitor no Quadro de Punnett e diferencie genótipo (alelos) de fenótipo (expressão).',
     exp: 'Distribuições contínuas (em sino) são típicas de caracteres poligênicos modulados pelo ambiente.'
   },
@@ -427,8 +427,8 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'medio',
     q: 'O que são genes ligados (linkage)?',
     correct: 'Genes próximos no mesmo cromossomo que tendem a segregar juntos, desviando da 2ª Lei de Mendel',
-    distractors: ['Genes em cromossomos diferentes que produzem a mesma enzima', 'Alelos idênticos em cromossomos não-homólogos', 'Genes que só se expressam na puberdade'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    distractors: ['Genes em cromossomos diferentes que produzem a mesma enzima na análise de cruzamentos experimentais', 'Alelos idênticos em cromossomos não-homólogos', 'Genes que só se expressam na puberdade'],
+    hint: 'Pense em dois loci fisicamente próximos no mesmo cromossomo que só se separam por crossing-over.',
     exp: 'Só se separam quando ocorre permutação (crossing-over) entre seus lócus na meiose I.'
   },
   {
@@ -436,7 +436,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     q: 'O que é epistasia?',
     correct: 'Interação gênica em que alelos de um lócus mascaram ou modificam a expressão de outro gene não-alelo',
     distractors: ['Codominância entre dois alelos do mesmo lócus', 'Silenciamento por códon de parada no mesmo gene', 'Troca de cromátides irmãs na mitose'],
-    hint: 'Identifique os três códons de parada (UAA, UAG, UGA) e seu efeito sobre o comprimento do polipeptídeo.',
+    hint: 'Diferencie dominância (entre alelos do mesmo lócus) de interação entre dois genes distintos na mesma via.',
     exp: 'Diferente da dominância (intra-lócus), a epistasia ocorre entre genes distintos na mesma via bioquímica.'
   },
   {
@@ -444,7 +444,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     q: 'Qual o genótipo de um indivíduo homozigoto dominante para um gene com alelos R e r?',
     correct: 'RR',
     distractors: ['Rr', 'rr', 'r'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    hint: 'Homo = alelos iguais; dominante = letra maiúscula nas duas cópias do par homólogo.',
     exp: 'Homozigoto dominante possui duas cópias do alelo dominante (RR).'
   },
   {
@@ -459,7 +459,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'medio',
     q: 'Qual a diferença essencial entre dominância e epistasia?',
     correct: 'Dominância ocorre entre alelos do MESMO gene; epistasia ocorre entre genes DIFERENTES (não-alelos)',
-    distractors: ['Não há diferença — são sinônimos históricos', 'Epistasia só ocorre em bactérias e dominância em plantas', 'Dominância exige dois genes e epistasia apenas um alelo'],
+    distractors: ['Não há diferença — são sinônimos históricos', 'Epistasia só ocorre em bactérias e dominância em plantas na segregação independente dos alelos parentais', 'Dominância exige dois genes e epistasia apenas um alelo'],
     hint: 'Analise as proporções fenotípicas esperadas nos gametas e no cruzamento descrito.',
     exp: 'Exemplo: A/a é dominância; aa mascarar B/b é epistasia recessiva.'
   },
@@ -467,7 +467,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'dificil',
     q: 'Na epistasia recessiva (9:3:4), quando o lócus epistático (A/a) mascara o segundo gene (B/b)?',
     correct: 'Quando o indivíduo é homozigoto recessivo (aa), independentemente de ter B_ ou bb',
-    distractors: ['Quando tem pelo menos um alelo A dominante', 'Apenas quando é duplo heterozigoto AaBb', 'Somente em cromossomos sexuais'],
+    distractors: ['Quando tem pelo menos um alelo A dominante na análise de cruzamentos experimentais', 'Apenas quando é duplo heterozigoto AaBb', 'Somente em cromossomos sexuais'],
     hint: 'Analise as proporções fenotípicas esperadas nos gametas e no cruzamento descrito.',
     exp: 'Os 4/16 (3 aaB_ + 1 aabb) fundem-se em uma única classe fenotípica (9:3:4).'
   },
@@ -483,7 +483,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'dificil',
     q: 'A proporção 9:7 em F2 (AaBb × AaBb) caracteriza qual interação gênica?',
     correct: 'Epistasia recessiva duplicada (genes complementares)',
-    distractors: ['Epistasia dominante simples', 'Codominância de dois genes independentes', 'Herança poligênica aditiva'],
+    distractors: ['Epistasia dominante simples', 'Codominância de dois genes independentes na segregação independente dos alelos parentais', 'Herança poligênica aditiva'],
     hint: 'Analise as proporções fenotípicas esperadas nos gametas e no cruzamento descrito.',
     exp: 'O fenótipo dominante requer ao menos um alelo funcional em ambos os genes (A_B_ = 9/16); aa ou bb resulta no fenótipo alternativo (7/16).'
   },
@@ -507,7 +507,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'medio',
     q: 'Qual é a relação de dominância entre os três alelos do sistema ABO?',
     correct: 'Iᴬ e Iᴮ são codominantes entre si, e ambos dominam o alelo i',
-    distractors: ['Iᴬ domina Iᴮ, que domina i', 'Todos os 3 alelos são recessivos', 'O alelo i domina Iᴬ e Iᴮ'],
+    distractors: ['Iᴬ domina Iᴮ, que domina i', 'Todos os 3 alelos são recessivos na segregação independente dos alelos parentais', 'O alelo i domina Iᴬ e Iᴮ'],
     hint: 'Analise as proporções fenotípicas esperadas nos gametas e no cruzamento descrito.',
     exp: 'Resulta nos 4 fenótipos: A (IᴬIᴬ, Iᴬi), B (IᴮIᴮ, Iᴮi), AB (IᴬIᴮ) e O (ii).'
   },
@@ -521,7 +521,7 @@ export const STATIC_QUIZ_BANK_CORE = [
   },
   {
     cat: 'mendel', diff: 'facil',
-    q: 'Quantos genótipos ABO distintos determinam o fenótipo Tipo O?',
+    q: 'Quantos genótipos ABO distintos determinam o tipo sanguíneo O?',
     correct: 'Apenas 1 genótipo (ii)',
     distractors: ['2 genótipos diferentes', '3 genótipos possíveis', '4 genótipos possíveis'],
     hint: 'Analise as proporções fenotípicas esperadas nos gametas e no cruzamento descrito.',
@@ -531,7 +531,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'mendel', diff: 'dificil',
     q: 'Um casal com sangue A (Iᴬi) e B (Iᴮi) pode gerar filhos de quais tipos sanguíneos?',
     correct: 'Todos os 4 tipos: A, B, AB ou O',
-    distractors: ['Apenas A ou B', 'Somente AB', 'Apenas AB ou O'],
+    distractors: ['Apenas A ou B', 'Somente AB', 'Apenas AB ou O na análise de cruzamentos experimentais'],
     hint: 'Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).',
     exp: 'O cruzamento Iᴬi × Iᴮi produz IᴬIᴮ (AB), Iᴬi (A), Iᴮi (B) e ii (O) em igual probabilidade.'
   },
@@ -549,7 +549,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'popgen', diff: 'facil',
     q: 'O que descreve o Princípio de Hardy-Weinberg?',
     correct: 'As frequências alélicas e genotípicas esperadas em uma população ideal que não está evoluindo',
-    distractors: ['A taxa de mutação espontânea de vírus de RNA', 'A razão sexual fixa em mamíferos', 'O número máximo de genes de um cromossomo'],
+    distractors: ['A taxa de mutação espontânea de vírus de RNA alterando diretamente as frequências genotípicas', 'A razão sexual fixa em mamíferos', 'O número máximo de genes de um cromossomo'],
     hint: 'Use as relações algébricas de equilíbrio populacional (p + q = 1) ou o efeito de Nₑ na deriva genética.',
     exp: 'Serve como modelo nulo para detectar se seleção, deriva, fluxo gênico ou mutação estão atuando.'
   },
@@ -557,7 +557,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'popgen', diff: 'facil',
     q: 'Na equação de Hardy-Weinberg (p² + 2pq + q² = 1), o que representa q²?',
     correct: 'A frequência esperada de homozigotos recessivos (aa)',
-    distractors: ['A frequência de homozigotos dominantes (AA)', 'A frequência de heterozigotos (Aa)', 'A frequência isolada do alelo A'],
+    distractors: ['A frequência de homozigotos dominantes (AA) alterando diretamente as frequências genotípicas', 'A frequência de heterozigotos (Aa)', 'A frequência isolada do alelo A'],
     hint: 'Use as relações algébricas de equilíbrio populacional (p + q = 1) ou o efeito de Nₑ na deriva genética.',
     exp: 'Se p é a frequência do alelo A e q a do alelo a, p² = AA, 2pq = Aa e q² = aa.'
   },
@@ -565,7 +565,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'popgen', diff: 'facil',
     q: 'Na equação de Hardy-Weinberg, o que representa o termo 2pq?',
     correct: 'A frequência esperada de indivíduos heterozigotos (Aa)',
-    distractors: ['A frequência de homozigotos recessivos (aa)', 'A soma p + q', 'A taxa de recombinação meiótica'],
+    distractors: ['A frequência de homozigotos recessivos (aa) em modelos de genética populacional', 'A soma p + q', 'A taxa de recombinação meiótica'],
     hint: 'Use as relações algébricas de equilíbrio populacional (p + q = 1) ou o efeito de Nₑ na deriva genética.',
     exp: 'Representa as duas combinações heterozigotas possíveis na união de gametas (A+a e a+A).'
   },
@@ -581,7 +581,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'popgen', diff: 'medio',
     q: 'Quais premissas são necessárias para manter o equilíbrio de Hardy-Weinberg?',
     correct: 'População grande, cruzamentos aleatórios, ausência de mutação, migração e seleção natural',
-    distractors: ['População pequena e acasalamento preferencial', 'Fluxo gênico intenso e alta deriva genética', 'Apenas ausência de predadores'],
+    distractors: ['População pequena e acasalamento preferencial alterando diretamente as frequências genotípicas', 'Fluxo gênico intenso e alta deriva genética', 'Apenas ausência de predadores'],
     hint: 'Use as relações algébricas de equilíbrio populacional (p + q = 1) ou o efeito de Nₑ na deriva genética.',
     exp: 'Violando qualquer uma dessas 5 condições, as frequências alélicas ou genotípicas podem se deslocar.'
   },
@@ -589,7 +589,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'popgen', diff: 'medio',
     q: 'O que é deriva genética?',
     correct: 'Flutuação aleatória nas frequências alélicas por amostragem, mais intensa em populações pequenas',
-    distractors: ['Adaptação direcionada exclusivamente pela seleção natural', 'Troca de alelos por migração entre continentes', 'Permutação entre homólogos na meiose'],
+    distractors: ['Adaptação direcionada exclusivamente pela seleção natural alterando diretamente as frequências genotípicas', 'Troca de alelos por migração entre continentes', 'Permutação entre homólogos na meiose'],
     hint: 'Use as relações algébricas de equilíbrio populacional (p + q = 1) ou o efeito de Nₑ na deriva genética.',
     exp: 'Em populações pequenas (baixo Nₑ), o acaso pode fixar ou eliminar alelos independentemente do valor adaptativo.'
   },
@@ -597,7 +597,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'popgen', diff: 'medio',
     q: 'O que é o efeito fundador?',
     correct: 'Perda de diversidade genética quando poucos indivíduos isolados fundam uma nova população',
-    distractors: ['Aumento súbito de heterozigotos por migração', 'Eliminação de alelos neutros por seleção direcional', 'Surgimento imediato de poliploidia'],
+    distractors: ['Aumento súbito de heterozigotos por migração', 'Eliminação de alelos neutros por seleção direcional em populações com tamanho efetivo reduzido', 'Surgimento imediato de poliploidia'],
     hint: 'Use as relações algébricas de equilíbrio populacional (p + q = 1) ou o efeito de Nₑ na deriva genética.',
     exp: 'Os fundadores carregam apenas uma subamostra aleatória dos alelos da população original.'
   },
@@ -613,7 +613,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'popgen', diff: 'facil',
     q: 'O que é fluxo gênico?',
     correct: 'Transferência de alelos entre populações por migração e reprodução de indivíduos',
-    distractors: ['Passagem de mRNA do núcleo para o citosol', 'Perda aleatória de genes por deriva', 'Duplicação gênica em tandem'],
+    distractors: ['Passagem de mRNA do núcleo para o citosol alterando diretamente as frequências genotípicas', 'Perda aleatória de genes por deriva', 'Duplicação gênica em tandem'],
     hint: 'Use as relações algébricas de equilíbrio populacional (p + q = 1) ou o efeito de Nₑ na deriva genética.',
     exp: 'O fluxo gênico tende a homogeneizar as frequências alélicas entre populações conectadas.'
   },
@@ -637,7 +637,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'popgen', diff: 'medio',
     q: 'Qual o papel da seleção natural nas frequências alélicas de uma população?',
     correct: 'Altera as frequências alélicas ao conferir sucesso reprodutivo diferencial a genótipos/fenótipos',
-    distractors: ['Mantém todas as frequências rigorosamente congeladas', 'Age somente em alelos recessivos letais', 'Cria mutações orientadas à necessidade ambiental'],
+    distractors: ['Mantém todas as frequências rigorosamente congeladas alterando diretamente as frequências genotípicas', 'Age somente em alelos recessivos letais', 'Cria mutações orientadas à necessidade ambiental'],
     hint: 'Use as relações algébricas de equilíbrio populacional (p + q = 1) ou o efeito de Nₑ na deriva genética.',
     exp: 'Alelos associados a maior aptidão (fitness w) aumentam em frequência nas gerações seguintes.'
   },
@@ -653,7 +653,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     cat: 'popgen', diff: 'medio',
     q: 'O que indica um desvio estatisticamente significativo (χ² alto) do equilíbrio de Hardy-Weinberg?',
     correct: 'Que forças evolutivas ou acasalamento não-aleatório estão atuando na população',
-    distractors: ['Que a população é infinita e está em equilíbrio', 'Que todos os indivíduos são geneticamente idênticos', 'Que é impossível medir p e q'],
+    distractors: ['Que a população é infinita e está em equilíbrio', 'Que todos os indivíduos são geneticamente idênticos em populações com tamanho efetivo reduzido', 'Que é impossível medir p e q'],
     hint: 'Use as relações algébricas de equilíbrio populacional (p + q = 1) ou o efeito de Nₑ na deriva genética.',
     exp: 'Para 1 grau de liberdade e p < 0,05, χ² > 3,84 indica desvio significativo do equilíbrio.'
   },
@@ -686,7 +686,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     q: 'Na anemia falciforme (HbS), uma troca de apenas 1 base no DNA altera 1 aminoácido da hemoglobina (Glu → Val). Esse tipo de mutação é chamado de:',
     correct: 'Mutação missense (troca de sentido)',
     distractors: ['Mutação silenciosa (sem mudança de aminoácido)', 'Deleção de um cromossomo inteiro', 'Duplicação de íntron'],
-    hint: 'Observe se o aminoácido mudou para outro diferente (missense) ou se virou um sinal de parada (nonsense).',
+    hint: 'Observe se a substituição de 1 base troca o aminoácido por outro diferente, preserva o mesmo ou interrompe a cadeia.',
     exp: 'A troca GAG (Glu) → GUG (Val) substitui um aminoácido polar por um apolar, caracterizando mutação missense.'
   },
   {

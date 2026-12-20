@@ -634,6 +634,7 @@
 .repl-scene-svg[data-focus-hover="lead"] [data-focus="lead"],
 .repl-scene-svg[data-focus-hover="lag"] [data-focus="lag"],
 .repl-scene-svg[data-focus-hover="lig"] [data-focus="lig"],
+.repl-scene-svg[data-focus-hover="dntp"] [data-focus="dntp"],
 .repl-scene-svg[data-focus-hover="primer"] [data-focus="primer"],
 .repl-scene-svg[data-focus-hover="tpl"] [data-focus="tpl"] {
   opacity: 1;

@@ -54,7 +54,8 @@ export const REPL_ORG_MODELS = {
         lead: 'Fita Líder: inicia com primer RNA 5\' e segue contínua no sentido 5\'→3\' pela DNA Pol III.',
         primer: 'Primer RNA (DnaG): fornece extremidade 3\'-OH livre para início das DNA polimerases.',
         lag: 'Fragmentos de Okazaki: blocos descontínuos sintetizados em 5\'→3\' (sentido oposto ao avanço da forquilha).',
-        lig: 'Maturação: DNA Pol I troca o primer RNA por DNA e DNA Ligase sela covalentemente o fosfodiéster.'
+        lig: 'Maturação: DNA Pol I troca o primer RNA por DNA e DNA Ligase sela covalentemente o fosfodiéster.',
+        dntp: 'Substratos dNTP (desoxirribonucleotídeos trifosfato): o ataque nucleofílico 3\'-OH ao fosfato α libera pirofosfato (PPi), cuja hidrólise torna a síntese 5\'→3\' termodinamicamente irreversível.'
       }
     },
     euk: {
@@ -96,7 +97,8 @@ export const REPL_ORG_MODELS = {
         lead: 'Fita Líder: inicia com primer RNA 5\' (Pol α) e estende continuamente pela DNA Pol ε.',
         primer: 'Primer RNA (Pol α-Primase): oligo de RNA inicial exigido por todas as DNA polimerases.',
         lag: 'Fragmentos de Okazaki: blocos curtos (~100–200 nt in vivo; escala 3 nt aqui) sintetizados pela Pol δ.',
-        lig: 'Maturação: RNase H2 + FEN1 removem o primer RNA, Pol δ preenche DNA e Ligase I sela o nick fosfodiéster.'
+        lig: 'Maturação: RNase H2 + FEN1 removem o primer RNA, Pol δ preenche DNA e Ligase I sela o nick fosfodiéster.',
+        dntp: 'Substratos dNTP (dATP/dGTP/dCTP/dTTP): incorporados pelas DNA Pol ε/δ na extremidade 3\'-OH com liberação de PPi (2 fosfatos), fornecendo a energia livre da polimerização 5\'→3\'.'
       }
     }
   };
@@ -238,7 +240,7 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
     const pentY = sy + dirY * 14;
     const tpY = sy + dirY * 24.5;
     layerArr.push(
-      `<g data-focus="${isRna ? 'primer' : (isTopDuplex ? 'lag' : 'lead')}" opacity="0.95" pointer-events="none">`,
+      `<g data-focus="${isRna ? 'primer' : 'dntp'}" opacity="0.95" pointer-events="none">`,
       `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 4).toFixed(1)} Q ${(sx + 6).toFixed(1)} ${(sy - dirY * 20).toFixed(1)}, ${tx.toFixed(1)} ${(ty + dirY * 4).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="3.2 2.4" opacity="0.72"/>`,
       `<path d="${buildLocalBasePath(13.5, 3.8, 7.6, -dirY, base)}" transform="translate(${sx.toFixed(1)}, ${sy.toFixed(1)})" fill="${col}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>`,
       `<text x="${sx.toFixed(1)}" y="${(sy - dirY * 5.2 + 2.6).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(isRna ? 'U' : base)}">${base}</text>`,
@@ -276,7 +278,7 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
     const tpY = sy + dirY * 24.5;
     const farFromTarget = Math.hypot(sx - tx, sy - ty) > 16;
     layerArr.push(
-      `<g opacity="${(0.98 * fade).toFixed(2)}" pointer-events="none">`,
+      `<g data-focus="${isRna ? 'primer' : 'dntp'}" opacity="${(0.98 * fade).toFixed(2)}" pointer-events="none">`,
       `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 4).toFixed(1)} Q ${(sx + 8).toFixed(1)} ${((sy + ty) * 0.5).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.0" stroke-dasharray="3.5 2.5" opacity="0.72"/>`,
       `<path d="${buildLocalBasePath(13.5, 3.8, 7.6, -dirY, base)}" transform="translate(${sx.toFixed(1)}, ${sy.toFixed(1)})" fill="${col}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>`,
       farFromTarget ? `<text x="${sx.toFixed(1)}" y="${(sy - dirY * 5.2 + 2.6).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(isRna ? 'U' : base)}">${base}</text>` : '',
@@ -311,7 +313,7 @@ export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isT
     const px = tx + 42 + ppiSlide.dx;
     const py = ty + dirY * 14 + ppiSlide.dy;
     layerArr.push(
-      `<g opacity="${ppiSlide.opacity}" pointer-events="none">`,
+      `<g data-focus="dntp" opacity="${ppiSlide.opacity}" pointer-events="none">`,
       `<rect x="${(px - 8).toFixed(1)}" y="${(py - 6.5).toFixed(1)}" width="34" height="13" rx="6.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="1"/>`,
       `<circle cx="${(px - 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,
       `<circle cx="${(px + 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,

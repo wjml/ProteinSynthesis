@@ -297,7 +297,7 @@ export function renderChapterGlossary(ch) {
         e.preventDefault();
         flipped = !flipped;
         renderFlashcard();
-      } else if (e.key === '1') {
+      } else if (e.key === '1' && flipped) {
         e.preventDefault();
         const deck = getDeck();
         const cur = deck[idx % Math.max(1, deck.length)];
@@ -307,7 +307,7 @@ export function renderChapterGlossary(ch) {
         idx = computeNextLeitnerIndex(getDeck(), cur.term, idx, srsCache);
         flipped = false;
         renderFlashcard();
-      } else if (e.key === '2') {
+      } else if (e.key === '2' && flipped) {
         e.preventDefault();
         const deck = getDeck();
         const cur = deck[idx % Math.max(1, deck.length)];
@@ -321,6 +321,14 @@ export function renderChapterGlossary(ch) {
     };
     window.addEventListener('keydown', activeFlashcardKbHandler);
 
+    if (!window._psAtlasSrsClearBound) {
+      window._psAtlasSrsClearBound = true;
+      window.addEventListener('ps:progress-cleared', () => {
+        srsCache = {};
+        srsLoaded = false;
+      });
+    }
+
     fcToggle.onclick = async () => {
       const opening = fcStage.hidden;
       fcStage.hidden = !opening;
@@ -329,6 +337,10 @@ export function renderChapterGlossary(ch) {
       if (chipsHost) chipsHost.hidden = opening;
       if (defHost) defHost.hidden = opening;
       if (opening) {
+        if (fcToggle.dataset.initialScope === 'all') {
+          scope = 'all';
+          delete fcToggle.dataset.initialScope;
+        }
         if (!srsLoaded) {
           const loaded = await loadFlashcardsSrs();
           if (loaded && typeof loaded === 'object') srsCache = { ...loaded, ...srsCache };

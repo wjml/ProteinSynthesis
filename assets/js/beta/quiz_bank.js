@@ -60,33 +60,123 @@ function shuffled(arr) {
   return copy;
 }
 
+function resolveEffDiff(diff, fallback = 'medio') {
+  if (diff === 'facil' || diff === 'medio' || diff === 'dificil') return diff;
+  if (diff === 'em') return Math.random() < 0.5 ? 'facil' : 'medio';
+  return fallback;
+}
+
 /**
- * Gera questão dinâmica rica em qualquer uma das 5 categorias (incluindo visuais SVG).
+ * Gera questão dinâmica rica em qualquer uma das 8 categorias (incluindo visuais SVG e apoio de códons).
  */
 export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
   const cats = ['molecular', 'crispr', 'mendel', 'popgen', 'pedigree', 'karyotype', 'regulation', 'clinical'];
   const chosen = (cat === 'all' || cat === 'enem') ? cats[Math.floor(Math.random() * cats.length)] : cat;
 
-  if (chosen === 'regulation' || chosen === 'clinical') {
-    const matching = STATIC_QUIZ_BANK.filter(q => q.cat === chosen && (diff === 'all' || (diff === 'em' ? q.diff !== 'dificil' : q.diff === diff)));
-    const pool = matching.length ? matching : STATIC_QUIZ_BANK.filter(q => q.cat === chosen);
-    if (pool.length) {
-      const raw = pool[Math.floor(Math.random() * pool.length)];
-      const opts = shuffled([raw.correct, ...raw.distractors]);
+  if (chosen === 'regulation') {
+    const effDiff = resolveEffDiff(diff, 'medio');
+    if (effDiff === 'dificil') {
+      const dist = shuffled([68, 84, 112, 145, 24, 32, 41])[0];
+      const triggersNmd = dist >= 55;
+      const ansTxt = triggersNmd
+        ? 'Aciona NMD (≥50–55 nt à montante da última EJC), degradando o RNAm'
+        : 'Escapa ao NMD (<50 nt da última EJC), gerando polipeptídeo truncado';
+      const opts = shuffled([
+        'Aciona NMD (≥50–55 nt à montante da última EJC), degradando o RNAm',
+        'Escapa ao NMD (<50 nt da última EJC), gerando polipeptídeo truncado',
+        'Ativa o operon lac em trans independentemente da concentração de glicose',
+        'Induz excisão espontânea do promotor TATA pela RNA Polimerase II'
+      ]);
       return {
-        cat: raw.cat,
-        diff: raw.diff,
+        cat: 'regulation',
+        diff: 'dificil',
         isDynamic: true,
-        q: raw.q,
+        q: `Uma variante nonsense gera um PTC posicionado exatamente ${dist} nt à montante da última junção éxon-éxon. Qual é o destino esperado do transcrito segundo a regra da EJC?`,
         opts,
-        ans: opts.indexOf(raw.correct),
-        hint: raw.hint || '',
-        exp: raw.exp
+        ans: opts.indexOf(ansTxt),
+        hint: 'Compare a distância informada com o limiar clássico de 50–55 nt antes da última junção éxon-éxon (EJC em −24 nt).',
+        exp: triggersNmd
+          ? `A ${dist} nt (>55 nt) antes da última junção, a EJC permanece ligada e recruta UPF1/SMG6, degradando o transcrito via NMD.`
+          : `A ${dist} nt (<50 nt) antes da última junção, o ribossomo desloca a última EJC durante a tradução, permitindo escape ao NMD.`
       };
     }
+    const lowGlc = Math.random() < 0.5;
+    const hasLac = Math.random() < 0.5;
+    const ansTxt = (!lowGlc && hasLac)
+      ? 'Expressão baixa/basal (LacI inativo, mas cAMP-CAP reduzido pela glicose)'
+      : (lowGlc && hasLac
+        ? 'Expressão máxima (LacI inativo por alolactose + ativação por cAMP-CAP)'
+        : 'Reprimido (~0%): LacI permanece ligado ao operador O bloqueando a RNA Pol');
+    const opts = shuffled([
+      'Expressão máxima (LacI inativo por alolactose + ativação por cAMP-CAP)',
+      'Expressão baixa/basal (LacI inativo, mas cAMP-CAP reduzido pela glicose)',
+      'Reprimido (~0%): LacI permanece ligado ao operador O bloqueando a RNA Pol',
+      'Splicing alternativo constitutivo removendo o gene lacZ do cromossomo'
+    ]);
+    return {
+      cat: 'regulation',
+      diff: effDiff,
+      isDynamic: true,
+      q: `Em E. coli selvagem (operon lac) cultivada com glicose ${lowGlc ? 'BAIXA' : 'ALTA'} e lactose ${hasLac ? 'PRESENTE' : 'AUSENTE'}, qual é o estado transcricional esperado de lacZ?`,
+      opts,
+      ans: opts.indexOf(ansTxt),
+      hint: 'Avalie simultaneamente o repressor LacI (controlado pela lactose) e o ativador cAMP-CAP (inverso à glicose).',
+      exp: `Com glicose ${lowGlc ? 'baixa (alto cAMP-CAP)' : 'alta (baixo cAMP-CAP)'} e lactose ${hasLac ? 'presente (LacI liberado)' : 'ausente (LacI ligado ao operador)'}, o resultado é: ${ansTxt}.`
+    };
+  }
+
+  if (chosen === 'clinical') {
+    const effDiff = resolveEffDiff(diff, 'medio');
+    if (effDiff === 'dificil') {
+      const scenarios = [
+        { dp: 14, vaf: 9, sor: 6.8, ans: 'Provável artefato técnico (baixa cobertura DP, VAF muito baixa e strand bias SOR elevado)', exp: 'DP < 20×, VAF < 15% e SOR > 3 indicam forte viés de fita e baixa confiabilidade analítica (QC FAIL).' },
+        { dp: 165, vaf: 51, sor: 0.8, ans: 'Variante germinativa heterozigota de alta confiança analítica (PASS)', exp: 'DP elevado (165×), VAF ~50% e SOR < 1,5 caracterizam chamada germinativa heterozigota robusta.' },
+        { dp: 210, vaf: 98, sor: 0.9, ans: 'Variante germinativa homozigota de alta confiança analítica (PASS)', exp: 'DP 210× com VAF próxima de 100% e SOR equilibrado indica genótipo homozigoto alternativo (1/1).' }
+      ];
+      const sc = scenarios[Math.floor(Math.random() * scenarios.length)];
+      const opts = shuffled([
+        'Provável artefato técnico (baixa cobertura DP, VAF muito baixa e strand bias SOR elevado)',
+        'Variante germinativa heterozigota de alta confiança analítica (PASS)',
+        'Variante germinativa homozigota de alta confiança analítica (PASS)',
+        'Expansão de trincas CGG >200 repetições exclusivamente mitocondrial'
+      ]);
+      return {
+        cat: 'clinical',
+        diff: 'dificil',
+        isDynamic: true,
+        q: `Em um laudo NGS/VCF constitucional, uma chamada apresenta DP = ${sc.dp}×, VAF = ${sc.vaf}% e Strand Odds Ratio (SOR) = ${sc.sor}. Qual é a interpretação analítica mais adequada?`,
+        opts,
+        ans: opts.indexOf(sc.ans),
+        hint: 'Observe DP (≥30×), VAF esperada (~50% het / ~100% hom) e SOR (<3 indica equilíbrio entre fitas Fwd e Rev).',
+        exp: sc.exp
+      };
+    }
+    const isUm = Math.random() < 0.5;
+    const ansTxt = isUm
+      ? 'Evitar codeína pelo risco de intoxicação opioide aguda por excesso de morfina'
+      : 'Evitar codeína por falha analgésica (ausência de conversão em morfina ativa)';
+    const opts = shuffled([
+      'Evitar codeína pelo risco de intoxicação opioide aguda por excesso de morfina',
+      'Evitar codeína por falha analgésica (ausência de conversão em morfina ativa)',
+      'Dobrar a dose de codeína diariamente para saturar o receptor hepático',
+      'Prescrever codeína associada a inibidor de PARP1 sem ajuste de dose'
+    ]);
+    return {
+      cat: 'clinical',
+      diff: effDiff,
+      isDynamic: true,
+      q: `Segundo diretrizes CPIC de farmacogenética, qual conduta é recomendada para prescrição de Codeína em paciente ${isUm ? 'CYP2D6 *1/*1×N (Metabolizador Ultrarrápido, AS ≥ 3)' : 'CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)'}?`,
+      opts,
+      ans: opts.indexOf(ansTxt),
+      hint: 'Lembre-se de que a codeína é um pró-fármaco dependente da enzima CYP2D6 para gerar morfina ativa.',
+      exp: isUm
+        ? 'Metabolizadores ultrarrápidos convertem codeína em morfina rapidamente demais, gerando depressão respiratória.'
+        : 'Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.'
+    };
   }
 
   if (chosen === 'crispr') {
+    const effDiff = resolveEffDiff(diff, 'medio');
     const isCas12a = Math.random() < 0.45;
     const opts = isCas12a
       ? shuffled(['5\'-TTTV-3\' com corte escalonado (5\'-overhang)', '5\'-NGG-3\' com corte cego (-3 nt)', '5\'-AUG-3\' na extremidade 3\'', '5\'-UAA-3\' sem necessidade de RNA guia'])
@@ -96,7 +186,7 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
       : '5\'-NGG-3\' com corte cego 3 pb a montante do PAM';
     return {
       cat: 'crispr',
-      diff: 'medio',
+      diff: effDiff,
       isDynamic: true,
       q: `Para planejar uma edição genômica usando a nuclease ${isCas12a ? 'LbCas12a (Cpf1)' : 'SpCas9'}, qual combinação de PAM e tipo de clivagem deve ser considerada?`,
       opts,
@@ -124,7 +214,9 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
         q: `Qual aminoácido corresponde ao códon de RNAm 5'-${codon}-3'?`,
         opts,
         ans: opts.indexOf(ansTxt),
-        exp: `Na tabela genética, 5'-${codon}-3' codifica ${info.name} (${info.abbr} · ${info.type}).`
+        exp: `Na tabela genética, 5'-${codon}-3' codifica ${info.name} (${info.abbr} · ${info.type}).`,
+        visualSpec: { kind: 'codonHelper' },
+        renderVisual: buildVisualRendererFromSpec({ kind: 'codonHelper' })
       };
     }
     if (pickKind < 0.67) {
@@ -218,7 +310,7 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
     const opts = shuffled(ratioPool);
     return {
       cat: 'mendel',
-      diff: 'medio',
+      diff: resolveEffDiff(diff, 'medio'),
       isDynamic: true,
       q: `No cruzamento ${pick.label}, qual é a proporção fenotípica esperada na prole?`,
       opts,
@@ -236,7 +328,7 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
     const opts = shuffled([het, ...uniq]);
     return {
       cat: 'popgen',
-      diff: 'dificil',
+      diff: resolveEffDiff(diff, 'dificil'),
       isDynamic: true,
       q: `Em equilíbrio de Hardy-Weinberg com q = ${q.toFixed(1)}, qual a frequência esperada de heterozigotos (2pq)?`,
       opts,
@@ -252,7 +344,7 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
     const opts = shuffled(keys.map(k => PEDIGREE_PATTERNS[k].name));
     return {
       cat: 'pedigree',
-      diff: 'medio',
+      diff: resolveEffDiff(diff, 'medio'),
       isDynamic: true,
       q: 'Observe o heredograma abaixo. Qual padrão de herança é mais compatível com esta genealogia?',
       opts,
@@ -271,7 +363,7 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
   const opts = shuffled([cond.name, ...distKeys.map(k => KARYOTYPE_CONDITIONS[k].name)]);
   return {
     cat: 'karyotype',
-    diff: 'medio',
+    diff: resolveEffDiff(diff, 'medio'),
     isDynamic: true,
     q: `Observe os cromossomos afetados e a notação ISCN (${cond.iscn}). A qual condição o cariótipo corresponde?`,
     opts,
@@ -282,8 +374,34 @@ export function buildDynamicQuizItem(cat = 'all', diff = 'all') {
   };
 }
 
+function appendCodonHelperDetails(host) {
+  const det = document.createElement('details');
+  det.className = 'quiz-codon-helper lab-formulas-box u-mt-6';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)';
+  const grid = document.createElement('div');
+  grid.className = 'docente-codon-grid mono';
+  const bases = ['U', 'C', 'A', 'G'];
+  for (const b1 of bases) {
+    for (const b2 of bases) {
+      const cell = document.createElement('div');
+      cell.className = 'docente-codon-cell';
+      cell.textContent = bases.map((b3) => `${b1}${b2}${b3}:${CODONS[`${b1}${b2}${b3}`]?.abbr || '?'}`).join(' · ');
+      grid.appendChild(cell);
+    }
+  }
+  det.append(sum, grid);
+  host.appendChild(det);
+}
+
 export function buildVisualRendererFromSpec(spec) {
   if (!spec || typeof spec !== 'object') return null;
+  if (spec.kind === 'codonHelper') {
+    return (host) => {
+      host.textContent = '';
+      appendCodonHelperDetails(host);
+    };
+  }
   if (spec.kind === 'dnaDiff' && spec.orig && spec.mut) {
     return (host) => {
       host.textContent = '';
@@ -291,12 +409,13 @@ export function buildVisualRendererFromSpec(spec) {
       box.className = 'crispr-diff-lines mono';
       box.textContent = `Original: 3'-${spec.orig}-5'\nMutada:   3'-${spec.mut}-5'`;
       host.appendChild(box);
+      appendCodonHelperDetails(host);
     };
   }
   if (spec.kind === 'pedigree' && spec.patKey && PEDIGREE_PATTERNS[spec.patKey]) {
     return (host) => {
       host.textContent = '';
-      host.appendChild(renderPedigreeSvg(spec.patKey, { showGenotypes: false, showCarriers: true }));
+      host.appendChild(renderPedigreeSvg(spec.patKey, { showGenotypes: false, showCarriers: false }));
     };
   }
   if (spec.kind === 'karyotype' && spec.kKey && KARYOTYPE_CONDITIONS[spec.kKey]) {

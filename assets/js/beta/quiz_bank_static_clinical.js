@@ -9,7 +9,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'pedigree', diff: 'facil',
     q: 'Em um heredograma padrão, o que representa um quadrado?',
     correct: 'Um indivíduo do sexo masculino',
-    distractors: ['Um indivíduo do sexo feminino', 'Um casamento consanguíneo', 'Um indivíduo falecido'],
+    distractors: ['Um indivíduo do sexo feminino nos padrões genealógicos clássicos descritos', 'Um casamento consanguíneo', 'Um indivíduo falecido'],
     hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Convenção universal: quadrados representam sexo masculino e círculos sexo feminino.'
   },
@@ -25,7 +25,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'pedigree', diff: 'facil',
     q: 'O que indica um símbolo (quadrado ou círculo) totalmente preenchido em um heredograma?',
     correct: 'Um indivíduo afetado pela característica ou condição analisada',
-    distractors: ['Um portador heterozigoto assintomático', 'Um indivíduo de sexo indeterminado', 'Um óbito sem manifestação clínica'],
+    distractors: ['Um portador heterozigoto assintomático nos padrões genealógicos clássicos descritos', 'Um indivíduo de sexo indeterminado', 'Um óbito sem manifestação clínica'],
     hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Indivíduos que expressam clinicamente o fenótipo estudado são representados com preenchimento sólido.'
   },
@@ -33,7 +33,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'pedigree', diff: 'medio',
     q: 'Qual achado sugere fortemente herança autossômica recessiva (AR)?',
     correct: 'Dois pais não afetados têm filho(a) afetado(a) ("pula" gerações)',
-    distractors: ['Todo afetado tem obrigatoriamente um dos pais afetado', 'A condição ocorre exclusivamente em homens', 'Um pai afetado transmite para 100% das filhas sempre'],
+    distractors: ['Todo afetado tem obrigatoriamente um dos pais afetado nos padrões genealógicos clássicos descritos', 'A condição ocorre exclusivamente em homens', 'Um pai afetado transmite para 100% das filhas sempre'],
     hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Pais heterozigotos assintomáticos (Aa × Aa) podem ter 25% de filhos afetados (aa).'
   },
@@ -42,14 +42,14 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     q: 'Qual padrão sugere fortemente herança autossômica dominante (AD)?',
     correct: 'O caráter manifesta-se em todas as gerações (transmissão vertical) afetando ambos os sexos',
     distractors: ['Dois pais sadios geram múltiplos filhos afetados', 'A condição nunca passa de pai para filho homem', 'Apenas mulheres portadoras transmitem o traço'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    hint: 'Em herança autossômica dominante com penetrância completa, o traço não pula gerações e passa de pai para filho.',
     exp: 'Com penetrância completa, todo indivíduo afetado tem ao menos um genitor afetado.'
   },
   {
     cat: 'pedigree', diff: 'medio',
     q: 'Qual evidência aponta para herança ligada ao X recessiva (XR)?',
     correct: 'Predomínio marcante em homens, ausência de transmissão pai→filho homem e mães portadoras assintomáticas',
-    distractors: ['Proporção idêntica entre homens e mulheres afetados em toda geração', 'Pai afetado transmite para 100% dos filhos homens', 'Mulheres afetadas geram apenas filhas afetadas'],
+    distractors: ['Proporção idêntica entre homens e mulheres afetados em toda geração nos padrões genealógicos clássicos descritos', 'Pai afetado transmite para 100% dos filhos homens', 'Mulheres afetadas geram apenas filhas afetadas'],
     hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'O pai passa o cromossomo Y aos filhos homens, nunca podendo transmitir a eles um traço ligado ao X.'
   },
@@ -57,7 +57,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'pedigree', diff: 'dificil',
     q: 'Em herança ligada ao X dominante (XD), o que ocorre com a prole de um pai afetado e mãe normal?',
     correct: '100% das filhas são afetadas e 0% dos filhos homens são afetados',
-    distractors: ['100% dos filhos e filhas são afetados', '50% dos filhos homens são afetados e 0% das filhas', 'Todas as filhas são apenas portadoras assintomáticas'],
+    distractors: ['100% dos filhos e filhas são afetados', '50% dos filhos homens são afetados e 0% das filhas', 'Todas as filhas são apenas portadoras assintomáticas ao longo das gerações representadas na família'],
     hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'O pai transmite seu único X afetado a todas as filhas (que manifestam por ser dominante) e o Y aos filhos.'
   },
@@ -65,7 +65,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'pedigree', diff: 'facil',
     q: 'O que indicam os algarismos romanos (I, II, III...) à esquerda de um heredograma?',
     correct: 'Cada geração sucessiva da família, da mais antiga (I) até a mais recente',
-    distractors: ['O número de cromossomos alterados', 'A ordem de gravidade clínica', 'Exclusivamente a presença de gêmeos'],
+    distractors: ['O número de cromossomos alterados', 'A ordem de gravidade clínica', 'Exclusivamente a presença de gêmeos ao longo das gerações representadas na família'],
     hint: 'Dica: observe se o caráter pula gerações (recessivo), se homens afetados transmitem a filhos homens (exclui ligado ao X) ou apenas mães transmitem (mitocondrial).',
     exp: 'Facilita localizar qualquer indivíduo pelo par geração-posição (ex.: II-3).'
   },
@@ -82,15 +82,15 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     q: 'Por que casamentos consanguíneos aumentam o risco de doenças autossômicas recessivas raras?',
     correct: 'Parentes compartilham maior probabilidade de carregar o mesmo alelo recessivo raro de um ancestral comum',
     distractors: ['Porque a consanguinidade induz mutações novas imediatas', 'Porque parentes têm sempre o mesmo fator Rh', 'Porque transforma alelos recessivos em dominantes'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    hint: 'Pense na probabilidade de dois parentes herdarem o mesmo alelo recessivo raro de um ancestral comum.',
     exp: 'Aumento do coeficiente de endocruzamento (F) eleva a chance de homozigose idêntica por descendência.'
   },
   {
     cat: 'pedigree', diff: 'facil',
     q: 'Em um heredograma, uma linha horizontal ligando diretamente um quadrado e um círculo representa:',
     correct: 'União / casamento (par reprodutivo)',
-    distractors: ['Relação de irmandade', 'Gêmeos monozigóticos', 'Diagnóstico inconclusivo'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    distractors: ['Relação de irmandade', 'Gêmeos monozigóticos', 'Diagnóstico inconclusivo ao longo das gerações representadas na família'],
+    hint: 'Na convenção NSGC de heredogramas, linhas horizontais diretas entre símbolos indicam união reprodutiva (dupla = consanguínea).',
     exp: 'Linha dupla horizontal indica união consanguínea; linha simples indica união não consanguínea.'
   },
   {
@@ -107,7 +107,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'karyotype', diff: 'facil',
     q: 'O que é um cariótipo?',
     correct: 'O conjunto cromossômico de uma célula ordenado por tamanho e posição do centrômero',
-    distractors: ['A sequência completa de aminoácidos do proteoma', 'O perfil de expressão de RNAm de um órgão', 'A lista de SNPs em uma população'],
+    distractors: ['A sequência completa de aminoácidos do proteoma na análise citogenética de metáfase bandeada', 'O perfil de expressão de RNAm de um órgão', 'A lista de SNPs em uma população'],
     hint: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.',
     exp: 'Na classificação de Denver, os 22 pares autossômicos são agrupados de A a G mais o par sexual.'
   },
@@ -147,7 +147,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'karyotype', diff: 'facil',
     q: 'O que é trissomia?',
     correct: 'Presença de 3 cópias de um mesmo cromossomo em vez de 2 (2n + 1)',
-    distractors: ['Presença de apenas 1 cópia (2n − 1)', 'Ausência total do par cromossômico', 'Translocação recíproca balanceada'],
+    distractors: ['Presença de apenas 1 cópia (2n − 1) na análise citogenética de metáfase bandeada', 'Ausência total do par cromossômico', 'Translocação recíproca balanceada'],
     hint: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.',
     exp: 'Exemplos viáveis em humanos incluem +21 (Down), +18 (Edwards), +13 (Patau) e XXY.'
   },
@@ -155,15 +155,15 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'karyotype', diff: 'facil',
     q: 'O que é monossomia?',
     correct: 'Presença de apenas 1 cópia de um cromossomo em vez do par habitual (2n − 1)',
-    distractors: ['Presença de 3 cópias (2n + 1)', 'Duplicação de uma banda G no mesmo braço', 'Mutação pontual silenciosa'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    distractors: ['Presença de 3 cópias (2n + 1)', 'Duplicação de uma banda G no mesmo braço alterando o conjunto cromossômico diploide humano', 'Mutação pontual silenciosa'],
+    hint: 'Mono = um: compare a perda de um cromossomo do par (2n − 1) com o ganho de um extra (trissomia, 2n + 1).',
     exp: 'Em humanos, a única monossomia completa viável ao nascimento é a Síndrome de Turner (45, X).'
   },
   {
     cat: 'karyotype', diff: 'medio',
     q: 'A Síndrome de Down deve-se tipicamente a qual alteração cromossômica?',
     correct: 'Trissomia do cromossomo 21 (47, XX ou XY, +21)',
-    distractors: ['Monossomia do cromossomo X (45, X)', 'Trissomia do cromossomo 18', 'Cariótipo 47, XXY'],
+    distractors: ['Monossomia do cromossomo X (45, X) na análise citogenética de metáfase bandeada', 'Trissomia do cromossomo 18', 'Cariótipo 47, XXY'],
     hint: 'Dica: conte o total de cromossomos (46 = euploide; 47 = trissomia; 45 = monossomia ou translocação robertsoniana) e confira o par sexual.',
     exp: 'O cromossomo 21 pertence ao grupo G (acrocêntrico).'
   },
@@ -172,7 +172,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     q: 'Qual cariótipo caracteriza a Síndrome de Turner?',
     correct: '45, X (monossomia do cromossomo X)',
     distractors: ['47, XX, +21', '47, XXY', '47, XY, +13'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    hint: 'A Síndrome de Turner é a única monossomia completa viável ao nascimento em humanos (45 cromossomos).',
     exp: 'Ocorre por perda de um cromossomo sexual (geralmente cromossomo paterno na não-disjunção).'
   },
   {
@@ -180,7 +180,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     q: 'Qual alteração cromossômica define a Síndrome de Klinefelter?',
     correct: '47, XXY (cromossomo X extra no sexo masculino)',
     distractors: ['45, X', '47, XY, +21', '47, XY, +18'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    hint: 'Conte os cromossomos sexuais: um cromossomo X adicional em indivíduo com cromossomo Y resulta em 47 cromossomos.',
     exp: 'Pode resultar de não-disjunção materna (gameta XX) ou paterna na Meiose I (gameta XY).'
   },
   {
@@ -196,7 +196,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     q: 'Por que quase todas as aneuploidias autossômicas completas (exceto 13, 18 e 21) são inviáveis ao nascimento?',
     correct: 'O desequilíbrio de dosagem gênica em autossomos grandes com muitos genes essenciais inviabiliza a embriogênese',
     distractors: ['Porque esses cromossomos não se condensam na metáfase', 'Porque o zigoto corrige todas elas após a 1ª clivagem', 'Porque esses cromossomos são eliminados do espermatozoide'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    hint: 'Relacione o tamanho e a densidade de genes essenciais dos cromossomos 13, 18 e 21 com os autossomos maiores.',
     exp: 'Os cromossomos 13, 18 e 21 estão entre os que carregam menos genes codificantes por par.'
   },
   {
@@ -212,15 +212,15 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     q: 'O que diferencia cromossomos autossômicos de cromossomos sexuais?',
     correct: 'Autossomos (pares 1 a 22) são homólogos idênticos em ambos os sexos; os sexuais (X e Y) diferem entre XX e XY',
     distractors: ['Autossomos só existem em gametas', 'Cromossomos sexuais não carregam genes funcionais', 'Autossomos não possuem centrômero'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    hint: 'No cariótipo humano (23 pares), separe os 22 pares comuns a ambos os sexos do par 23 (XX ou XY).',
     exp: 'O par 23 determina o sexo cromossômico, enquanto o cromossomo X também carrega centenas de genes somáticos.'
   },
   {
     cat: 'karyotype', diff: 'medio',
     q: 'O que é aneuploidia?',
     correct: 'Alteração no número cromossômico com ganho ou perda de um ou poucos cromossomos (não múltiplo exato de n)',
-    distractors: ['Multiplicação de todo o conjunto haploide (como triploidia 3n)', 'Mutação pontual silenciosa', 'Deleção de um único nucleotídeo no DNA'],
-    hint: 'Dica: baixo Nₑ acelera fixação/perda aleatória; sob seleção direcional, o Efeito Bulmer reduz temporariamente h² por desequilíbrio gamético negativo.',
+    distractors: ['Multiplicação de todo o conjunto haploide (como triploidia 3n) na análise citogenética de metáfase bandeada', 'Mutação pontual silenciosa', 'Deleção de um único nucleotídeo no DNA'],
+    hint: 'Compare perda/ganho de cromossomos isolados (2n ± 1) com multiplicação de todo o genoma haploide (poliploidia 3n, 4n).',
     exp: 'Diferencia-se de euploidias (poliploidias 3n, 4n), nas quais todo o genoma haploide é multiplicado.'
   },
   // ── CRISPR & BIOTECNOLOGIA (6 questões) ───────────────────────────────────
@@ -228,7 +228,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'crispr', diff: 'facil',
     q: 'No sistema CRISPR-SpCas9, qual é a função obrigatória da sequência PAM (5\'-NGG-3\') no DNA-alvo?',
     correct: 'Servir de sinal de reconhecimento inicial para a Cas9 ancorar e abrir o DNA antes da clivagem',
-    distractors: ['Atuar como códon de parada para interromper a tradução da Cas9', 'Ligar os fragmentos de Okazaki após a edição', 'Remover íntrons do RNA guia (sgRNA) no núcleo'],
+    distractors: ['Atuar como códon de parada para interromper a tradução da Cas9 durante o reconhecimento do alvo pelo complexo', 'Ligar os fragmentos de Okazaki após a edição', 'Remover íntrons do RNA guia (sgRNA) no núcleo'],
     hint: 'Sem o motivo PAM adjacente ao protoespaçador, a Cas9 nem sequer desenrola a dupla-hélice local.',
     exp: 'A SpCas9 reconhece 5\'-NGG-3\' na fita não-alvo; só então pareia o gRNA (R-loop) e cliva 3 pb a montante do PAM.'
   },
@@ -244,7 +244,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'crispr', diff: 'dificil',
     q: 'Em comparação com a SpCas9, qual característica distingue a nuclease LbCas12a (Cpf1)?',
     correct: 'Reconhece PAM rico em T (5\'-TTTV-3\') na extremidade 5\' do protoespaçador e gera corte escalonado (5\'-overhang)',
-    distractors: ['Reconhece apenas 5\'-NGG-3\' e gera exclusivamente corte cego (blunt end)', 'Não precisa de RNA guia, reconhecendo proteínas diretamente', 'Atua apenas em RNA mensageiro sem clivar DNA'],
+    distractors: ['Reconhece apenas 5\'-NGG-3\' e gera exclusivamente corte cego (blunt end) durante o reconhecimento do alvo pelo complexo', 'Não precisa de RNA guia, reconhecendo proteínas diretamente', 'Atua apenas em RNA mensageiro sem clivar DNA'],
     hint: 'Lembre-se do tipo de extremidade coesiva produzida pela Cas12a e da composição de seu PAM.',
     exp: 'A Cas12a usa PAM 5\'-TTTV-3\' a montante (5\') e realiza clivagem escalonada (+18/+23 nt), deixando extremidades coesivas 5\'-overhang.'
   },
@@ -252,7 +252,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'crispr', diff: 'dificil',
     q: 'Por que o desenho de um molde doador HDR frequentemente inclui uma mutação silenciosa no sítio PAM (5\'-NGG-3\')?',
     correct: 'Para impedir que a Cas9 reconheça e reclive o DNA já editado, sem alterar o aminoácido codificado',
-    distractors: ['Para aumentar a taxa de cortes off-target em outros cromossomos', 'Para transformar o gene editado em um íntron não traduzido', 'Para impedir a ligação da RNA polimerase II ao promotor'],
+    distractors: ['Para aumentar a taxa de cortes off-target em outros cromossomos durante o reconhecimento do alvo pelo complexo', 'Para transformar o gene editado em um íntron não traduzido', 'Para impedir a ligação da RNA polimerase II ao promotor'],
     hint: 'O que acontece se o complexo Cas9-sgRNA continuar ativo na célula e o PAM continuar intacto após o reparo?',
     exp: 'Se o PAM permanecer intacto após o HDR, a Cas9 pode cortar novamente e induzir indels por NHEJ destruindo a edição desejada.'
   },
@@ -260,7 +260,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'crispr', diff: 'medio',
     q: 'Na especificidade do RNA guia (sgRNA) de 20 nt na SpCas9, por que a região Seed (8–10 nt proximais ao PAM) é crítica?',
     correct: 'Incompatibilidades (mismatches) nessa região impedem a formação estável do R-loop e bloqueiam a clivagem',
-    distractors: ['É a única parte do sgRNA traduzida em proteína pelo ribossomo', 'É onde ocorre a adição da cauda poli-A do RNA guia', 'Nessa região qualquer erro aumenta a eficiência de corte em 100%'],
+    distractors: ['É a única parte do sgRNA traduzida em proteína pelo ribossomo', 'É onde ocorre a adição da cauda poli-A do RNA guia', 'Nessa região qualquer erro aumenta a eficiência de corte em 100% sem depender de pareamento complementar'],
     hint: 'O pareamento do R-loop começa justamente colado ao PAM.',
     exp: 'A nucleação do híbrido RNA:DNA inicia na região Seed proximal ao PAM; mismatches ali reduzem drasticamente o risco de clivagem off-target.'
   },
@@ -277,7 +277,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'molecular', diff: 'facil', enem: true,
     q: '[ENEM] A produção de insulina humana recombinante em bactérias Escherichia coli só é biologicamente possível graças a qual propriedade do código genético?',
     correct: 'Universalidade — os mesmos códons especificam os mesmos aminoácidos em bactérias e humanos',
-    distractors: ['Ambiguidade — um mesmo códon pode codificar vários aminoácidos diferentes', 'Exclusividade eucariótica — apenas bactérias possuem ribossomos 80S', 'Reversibilidade — proteínas bacterianas são convertidas em DNA humano'],
+    distractors: ['Ambiguidade — um mesmo códon pode codificar vários aminoácidos diferentes no complexo enzimático nuclear', 'Exclusividade eucariótica — apenas bactérias possuem ribossomos 80S', 'Reversibilidade — proteínas bacterianas são convertidas em DNA humano'],
     hint: 'Como uma bactéria consegue "ler" um gene humano e montar exatamente a mesma proteína?',
     exp: 'Por ser praticamente universal, o código genético permite que ribossomos bacterianos traduzam o cDNA humano da insulina corretamente.'
   },
@@ -301,7 +301,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'popgen', diff: 'medio', enem: true,
     q: '[ENEM] O uso indiscriminado de antibióticos em hospitais tem acelerado o surgimento de "superbactérias". À luz da genética de populações, qual mecanismo explica corretamente esse fenômeno?',
     correct: 'Seleção natural direcional: mutantes resistentes pré-existentes sobrevivem ao antibiótico e aumentam sua frequência alélica',
-    distractors: ['O antibiótico induz intencionalmente mutações benéficas para que a bactéria se adapte', 'Equilíbrio de Hardy-Weinberg perfeito, mantendo constantes todas as frequências alélicas', 'Ausência total de variabilidade genética nas colônias bacterianas originais'],
+    distractors: ['O antibiótico induz intencionalmente mutações benéficas para que a bactéria se adapte', 'Equilíbrio de Hardy-Weinberg perfeito, mantendo constantes todas as frequências alélicas em populações com tamanho efetivo reduzido', 'Ausência total de variabilidade genética nas colônias bacterianas originais'],
     hint: 'As mutações ocorrem ao acaso antes ou depois do contato com o antibiótico?',
     exp: 'A variação surge aleatoriamente (mutação/transferência horizontal); o antibiótico atua como agente seletivo aumentando o fitness relativo dos resistentes.'
   },
@@ -317,7 +317,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'crispr', diff: 'medio', enem: true,
     q: '[ENEM] Em 2023 foi aprovada a primeira terapia gênica baseada em CRISPR-Cas9 para anemia falciforme (Casgevy), que edita células-tronco hematopoéticas do próprio paciente ex vivo para reativar a hemoglobina fetal (HbF). Essa terapia atua por:',
     correct: 'Inativar por NHEJ o enhancer eritroide do gene repressor BCL11A, liberando a transcrição de γ-globina fetal',
-    distractors: ['Inserir genes de bactérias fotossintetizantes no núcleo das hemácias maduras', 'Substituir todos os cromossomos do paciente por um cariótipo sintético', 'Inibir permanentemente todos os ribossomos da medula óssea'],
+    distractors: ['Inserir genes de bactérias fotossintetizantes no núcleo das hemácias maduras na janela catalítica da endonuclease', 'Substituir todos os cromossomos do paciente por um cariótipo sintético', 'Inibir permanentemente todos os ribossomos da medula óssea'],
     hint: 'A HbF não tem a cadeia β mutada; desligar o "freio" (repressor BCL11A) volta a produzir hemoglobina fetal funcional.',
     exp: 'O corte direcionado no sítio GATA1 do enhancer de BCL11A reduz esse repressor apenas na linhagem eritroide, reativando HbF (α₂γ₂) funcional.'
   },
@@ -333,17 +333,17 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'pedigree', diff: 'dificil', enem: true,
     q: '[ENEM · Genética Clínica] Um casal fenotipicamente normal tem um filho homem afetado por uma doença recessiva ligada ao cromossomo X (XR) rara. Qual é a probabilidade de a próxima gestação resultar em um menino afetado?',
     correct: '25% (50% de chance de nascer menino × 50% de herdar o cromossomo X mutante materno)',
-    distractors: ['50% independentemente do sexo biológico fetal', '0%, pois o pai é fenotipicamente normal e não transmite o alelo', '100% entre os filhos homens, pois todas as mães portadoras transmitem o alelo'],
+    distractors: ['50% independentemente do sexo biológico fetal', '0%, pois o pai é fenotipicamente normal e não transmite o alelo', '100% entre os filhos homens, pois todas as mães portadoras transmitem o alelo ao longo das gerações representadas na família'],
     hint: 'A mãe é obrigatoriamente heterozigota portadora (XᴬXᵃ). Calcule P(menino) × P(receber Xᵃ).',
     exp: 'Sendo a mãe portadora obrigatória (XᴬXᵃ) e o pai XᴬY, 1 em cada 4 gestações (XᵃY) gera menino afetado (25% global; 50% considerando apenas filhos homens).'
   },
   {
     cat: 'crispr', diff: 'dificil', enem: true,
-    q: '[ENEM · Engenharia Genética] Para corrigir com precisão uma mutação pontual patogênica via reparo homólogo (HDR) mediado por SpCas9, pesquisadores adicionam ao DNA doador uma mutação sinônima que altera o motivo PAM (5\'-NGG-3\'). Essa estratégia é fundamental porque:',
-    correct: 'Impede que o complexo Cas9-sgRNA reclive o alelo já corrigido sem alterar o aminoácido codificado',
-    distractors: ['Aumenta o recrutamento da via NHEJ para inserir deleções aleatórias no íntron', 'Converte a proteína Cas9 em transcriptase reversa mitocondrial', 'Substitui o códon de iniciação AUG por UGA para acelerar a tradução'],
-    hint: 'Se o alelo corrigido ainda preservar intacto o alvo + PAM, o que a Cas9 ativa continuará fazendo com ele?',
-    exp: 'Sem bloquear o reconhecimento da Cas9 após a recombinação homóloga, o alelo reparado sofreria novos cortes (NHEJ/indels); a troca sinônima no PAM protege o produto editado mantendo a proteína normal.'
+    q: '[ENEM · Bioética & Terapia Gênica] Na terapia gênica aprovada para anemia falciforme (ex.: edição ex vivo de células-tronco hematopoéticas com CRISPR), por que a modificação não é transmitida aos filhos do paciente tratado?',
+    correct: 'Porque a edição ocorre apenas em células somáticas, preservando intactas as células germinativas (gametas)',
+    distractors: ['Porque o sistema CRISPR-Cas9 degrada automaticamente todos os gametas após a infusão medular na janela catalítica da endonuclease', 'Porque células-tronco hematopoéticas não possuem DNA nuclear nem cromossomos homólogos', 'Porque edições geradas por NHEJ são revertidas espontaneamente durante a fecundação'],
+    hint: 'Diferencie alterações genéticas em células somáticas (tecido hematopoético) de alterações na linhagem germinativa.',
+    exp: 'Apenas variantes presentes em gametas (óvulos/espermatozoides) são herdáveis; edições somáticas ex vivo restringem-se ao paciente tratado.'
   },
   {
     cat: 'molecular', diff: 'facil', enem: true,
@@ -365,7 +365,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'molecular', diff: 'medio',
     q: '[Cap. 2 · Antiparalelismo] Na dupla-hélice de DNA de Watson e Crick, por que o pareamento ocorre sempre entre uma purina (A/G) e uma pirimidina (T/C) em fitas antiparalelas?',
     correct: 'Para manter constante o diâmetro (~2 nm) da dupla-hélice ao longo de toda a molécula',
-    distractors: ['Para permitir que ambas as fitas corram no mesmo sentido 5\'→3\'', 'Para que a RNA polimerase sintetize proteínas diretamente sobre o DNA', 'Para eliminar os grupos fosfato da espinha dorsal'],
+    distractors: ['Para permitir que ambas as fitas corram no mesmo sentido 5\'→3\'', 'Para que a RNA polimerase sintetize proteínas diretamente sobre o DNA ao longo da síntese de ácidos nucleicos', 'Para eliminar os grupos fosfato da espinha dorsal'],
     hint: 'Purinas possuem 2 anéis aromáticos e pirimidinas possuem 1 anel. O que ocorreria se duas purinas pareassem?',
     exp: 'Parear sempre 1 purina (2 anéis) + 1 pirimidina (1 anel) garante largura uniforme de 3 anéis (~2 nm), evitando distorções estéricas na hélice antiparalela 5\'→3\' / 3\'→5\'.'
   },
@@ -374,7 +374,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'regulation', diff: 'facil', enem: true,
     q: '[Operon lac · Jacob & Monod] Em Escherichia coli crescendo em meio rico em glicose e lactose simultaneamente, a expressão de lacZYA permanece baixa até a glicose acabar porque:',
     correct: 'Falta o complexo ativador cAMP-CAP devido à inibição da adenilato ciclase (repressão catabólica)',
-    distractors: ['A lactose impede a RNA polimerase de reconhecer qualquer promotor', 'O repressor LacI liga-se irreversivelmente à glicose no operador', 'A proteína cAMP-CAP bloqueia os ribossomos 70S'],
+    distractors: ['A lactose impede a RNA polimerase de reconhecer qualquer promotor na resposta celular ao estímulo metabólico', 'O repressor LacI liga-se irreversivelmente à glicose no operador', 'A proteína cAMP-CAP bloqueia os ribossomos 70S'],
     hint: 'Mesmo com LacI solto pela alolactose, a RNA polimerase precisa do recrutamento de cAMP-CAP.',
     exp: 'Alta glicose mantém AMPc baixo (além de EIIA^Glc inibir LacY); sem cAMP-CAP no sítio CAP, a RNA polimerase bacteriana (RNAP) tem afinidade basal mínima pelo promotor lac.'
   },
@@ -398,7 +398,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'regulation', diff: 'medio',
     q: '[Operon trp · Atenuação] Na escassez intracelular de triptofano, o ribossomo estaciona sobre os dois códons UGG do peptídeo líder trpL (14 aa), favorecendo qual estrutura secundária no RNA nascente?',
     correct: 'Pareamento antiterminador entre os segmentos 2 e 3, impedindo a formação do grampo terminador 3–4',
-    distractors: ['Grampo terminador 3–4 seguido de cauda poli-U causando parada da RNA polimerase', 'Ligação covalente do holorepressor TrpR ao ribossomo 70S', 'Excisão do íntron trpL por spliceossomo U1–U6'],
+    distractors: ['Grampo terminador 3–4 seguido de cauda poli-U causando parada da RNA polimerase na resposta celular ao estímulo metabólico', 'Ligação covalente do holorepressor TrpR ao ribossomo 70S', 'Excisão do íntron trpL por spliceossomo U1–U6'],
     hint: 'Quando o ribossomo cobre o segmento 1 e parte em UGG-UGG, os segmentos 2 e 3 ficam livres para parear.',
     exp: 'O estacionamento nos códons Trp (UGG-UGG) expõe o segmento 2, que pareia com 3 (antiterminador), permitindo à RNA polimerase transcrever trpEDCBA.'
   },
@@ -406,7 +406,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'regulation', diff: 'dificil',
     q: '[Operon trp · Acoplamento Procariótico] Caso uma mutação elimine o códon de iniciação AUG de trpL (impedindo a entrada de qualquer ribossomo), qual será a consequência mesmo em ausência de triptofano?',
     correct: 'Atenuação constitutiva (~1%) com formação dos grampos 1–2 e 3–4 terminador',
-    distractors: ['Transcrição máxima de trpEDCBA independente de TrpR', 'Formação permanente do antiterminador 2–3', 'Ativação da via de reparo por excisão de nucleotídeo'],
+    distractors: ['Transcrição máxima de trpEDCBA independente de TrpR', 'Formação permanente do antiterminador 2–3', 'Ativação da via de reparo por excisão de nucleotídeo no controle pós-transcricional da expressão gênica'],
     hint: 'Sem ribossomo cobrindo o segmento 1, 1 pareia com 2 e deixa 3 livre para parear com 4.',
     exp: 'Sem tradução acoplada de trpL, a RNA polimerase forma as hastes-alça 1–2 e 3–4 (terminador Rho-independente), desligando o operon.'
   },
@@ -414,7 +414,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'regulation', diff: 'facil', enem: true,
     q: '[Reparo de DNA · NER] Pacientes com Xeroderma Pigmentoso desenvolvem queimaduras graves e tumores cutâneos precoces após exposição solar devido a defeitos enzimáticos na via NER, que normalmente remove:',
     correct: 'Dímeros de pirimidina (CPD e 6-4PP) e adutos volumosos que distorcem a dupla-hélice de DNA',
-    distractors: ['Bases metiladas fisiológicas em ilhas CpG', 'Quebras cromossômicas durante o crossing-over mitocondrial', 'Códons de parada normais na ponta 3\' dos éxons'],
+    distractors: ['Bases metiladas fisiológicas em ilhas CpG', 'Quebras cromossômicas durante o crossing-over mitocondrial modulando a taxa transcricional do gene alvo', 'Códons de parada normais na ponta 3\' dos éxons'],
     hint: 'A radiação UVB cria ligações covalentes anômalas entre timinas/citosinas adjacentes na mesma fita.',
     exp: 'O Reparo por Excisão de Nucleotídeo (NER) excisa oligonucleotídeos (~24–32 nt) contendo dímeros induzidos por UV que distorcem a hélice.'
   },
@@ -470,7 +470,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'regulation', diff: 'dificil',
     q: '[NMD · Exceções Canônicas] Em qual situação um códon de parada prematuro (PTC) localizado já dentro do último éxon codificante ainda consegue disparar decaimento mediado por NMD?',
     correct: 'Quando há um íntron na região 3\'-UTR localizado a mais de 50–55 nt a jusante do STOP, depositando uma EJC pós-terminação',
-    distractors: ['Quando o PTC situa-se nos primeiros 50 nt após o códon AUG inicial (start-proximal)', 'Quando a cauda poli-A interage normalmente com PABP1 sem EJCs a jusante', 'Em bactérias que acoplam RNA Pol e ribossomo 70S'],
+    distractors: ['Quando o PTC situa-se nos primeiros 50 nt após o códon AUG inicial (start-proximal) na resposta celular ao estímulo metabólico', 'Quando a cauda poli-A interage normalmente com PABP1 sem EJCs a jusante', 'Em bactérias que acoplam RNA Pol e ribossomo 70S'],
     hint: 'O disparo de NMD depende de existir uma EJC residual >50–55 nt após o STOP — mesmo que fora da CDS.',
     exp: 'Íntrons funcionais na 3\'-UTR deixam EJCs além do último códon de parada da CDS, recrutando UPF1 mesmo quando o PTC está no último éxon codificante.'
   },
@@ -487,7 +487,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'clinical', diff: 'facil', enem: true,
     q: '[Farmacogenética · CYP2D6] Por que a diretriz CPIC recomenda evitar Codeína em pacientes metabolizadores lentos (PM, CYP2D6 *4/*4, Activity Score = 0)?',
     correct: 'A Codeína é um pró-fármaco que depende de CYP2D6 para ser convertida em Morfina ativa, resultando em falha analgésica',
-    distractors: ['Metabolizadores lentos convertem Codeína 10× mais rápido em Morfina letal', 'O alelo *4/*4 bloqueia diretamente a absorção gástrica de paracetamol', 'CYP2D6 atua na degradação nuclear de íntrons U12'],
+    distractors: ['Metabolizadores lentos convertem Codeína 10× mais rápido em Morfina letal na interpretação diagnóstica do painel molecular', 'O alelo *4/*4 bloqueia diretamente a absorção gástrica de paracetamol', 'CYP2D6 atua na degradação nuclear de íntrons U12'],
     hint: 'Diferencie ativação metabólica de um pró-fármaco versus depuração/eliminação.',
     exp: 'Em CYP2D6 PM (AS = 0), não há O-desmetilação de codeína em morfina, levando à ineficácia terapêutica (enquanto UM *1/*1×N gera toxicidade).'
   },
@@ -517,7 +517,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
   },
   {
     cat: 'clinical', diff: 'facil', enem: true,
-    q: '[Mini-NGS & VCF] Em um painel de sequenciamento germinativo germinal constitucional, uma variante heterozigota patogênica real de alta confiança tende a exibir qual Fração Alélica da Variante (VAF)?',
+    q: '[Mini-NGS & VCF] Em um painel de sequenciamento germinativo constitucional, uma variante heterozigota patogênica real de alta confiança tende a exibir qual Fração Alélica da Variante (VAF)?',
     correct: 'Próxima a 50% (40–60%)',
     distractors: ['Exatamente 1%, igual ao ruído basal de polimerase', 'Sempre 100% mesmo em heterozigotos assintomáticos', '0% com FILTER = PASS e GQ = 99'],
     hint: 'Em indivíduo diploide heterozigoto (0/1), qual proporção esperada das leituras (reads) carrega o alelo ALT?',
@@ -527,7 +527,7 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'clinical', diff: 'medio',
     q: '[NGS & Qualidade VCF · Strand Bias] Em uma chamada VCF, uma variante exibe VAF = 42%, porém apenas 12× de cobertura (DP), GQ = 11 e viés de fita SOR = 4,8 (todas as leituras ALT só na fita Forward). A conduta analítica é:',
     correct: 'Classificar como provável artefato técnico (LowQual / Strand Bias), exigindo filtragem QC ou confirmação ortogonal',
-    distractors: ['Emitir laudo imediato como variante patogênica Classe 5 definitiva', 'Assumir homozigose germinativa pelo valor de SOR > 4', 'Ignorar o filtro DP pois SOR elevado prova ausência de erros'],
+    distractors: ['Emitir laudo imediato como variante patogênica Classe 5 definitiva na interpretação diagnóstica do painel molecular', 'Assumir homozigose germinativa pelo valor de SOR > 4', 'Ignorar o filtro DP pois SOR elevado prova ausência de erros'],
     hint: 'Variantes verdadeiras aparecem equilibradamente tanto em leituras Forward (→) quanto Reverse (←), mantendo SOR baixo (≤ 3,5).',
     exp: 'SOR elevado (>3,5) + baixa profundidade (DP < 20×) + GQ baixo indicam forte viés de fita/alinhamento típico de artefatos de sequenciamento.'
   },
@@ -600,48 +600,48 @@ export const STATIC_QUIZ_BANK_CLINICAL = [
     cat: 'molecular', diff: 'facil', enem: true,
     q: '[ENEM · Código Genético Degenerado] Um pesquisador identificou uma troca pontual na terceira posição de um códon (CUU → CUC) em um gene humano, mas a proteína produzida manteve exatamente a mesma sequência de aminoácidos e função. Esse fenômeno decorre de qual propriedade do código genético?',
     correct: 'Degenerescência (redundância), pois múltiplos códons sinônimos especificam o mesmo aminoácido',
-    distractors: ['Ambiguidade, pois um único códon pode especificar dois aminoácidos distintos', 'Exclusividade espécie-específica, pois cada organismo usa um alfabeto próprio', 'Sobreposição de leitura, em que cada nucleotídeo pertence a três códons vizinhos'],
+    distractors: ['Ambiguidade, pois um único códon pode especificar dois aminoácidos distintos', 'Exclusividade espécie-específica, pois cada organismo usa um alfabeto próprio', 'Sobreposição de leitura, em que cada nucleotídeo pertence a três códons vizinhos ao longo da síntese de ácidos nucleicos'],
     hint: 'Lembre que existem 61 códons codificantes para apenas 20 aminoácidos padrão.',
     exp: 'O código genético é degenerado (redundante), não ambíguo: vários códons (especialmente variando na 3ª base, wobble) codificam o mesmo aminoácido (Leucina).'
   },
   {
     cat: 'molecular', diff: 'medio', enem: true,
-    q: '[ENEM · Anemia Falciforme] Na anemia falciforme, a substituição de um único nucleotídeo no gene HBB troca o ácido glutâmico (hidrofílico/ácido) por valina (hidrofóbica/apolar) na superfície da cadeia β-globina. Em condições de baixa oxigenação, essa alteração provoca:',
-    correct: 'Polimerização das moléculas de desoxi-hemoglobina em fibras rígidas que deformam a hemácia',
-    distractors: ['Interrupção imediata da transcrição do gene HBB ainda no promotor', 'Substituição completa do ferro heme por cálcio na hemoglobina', 'Fusão permanente das duas fitas de DNA impedindo a divisão celular'],
-    hint: 'Pense no efeito de expor um aminoácido apolar (hidrofóbico) na superfície externa em meio aquoso.',
-    exp: 'A valina exposta cria uma placa hidrofóbica que se encaixa no bolso apolar de outra molécula de desoxi-HbS, formando fibras que falcizam o eritrócito.'
+    q: '[ENEM · Splicing Alternativo] O genoma humano possui cerca de 20 mil genes codificantes, mas produz mais de 100 mil isoformas proteicas distintas. Qual mecanismo pós-transcricional explica essa ampliação do proteoma?',
+    correct: 'Splicing alternativo, combinando diferentes éxons de um mesmo pré-RNAm em tecidos distintos',
+    distractors: ['Duplicação completa de todos os 46 cromossomos antes de cada ciclo de tradução ribossomal', 'Transcrição reversa contínua de proteínas citoplasmáticas em novas sequências de DNA nuclear', 'Substituição aleatória das bases adenina e timina durante o transporte pelo poro nuclear'],
+    hint: 'Pense em como o spliceossomo pode incluir ou excluir éxons-cassete de um mesmo transcrito primário.',
+    exp: 'O splicing alternativo gera múltiplos RNAms maduros a partir de um único gene, produzindo isoformas proteicas tecido-específicas.'
   },
   {
     cat: 'molecular', diff: 'facil', enem: true,
     q: '[ENEM · Vacinas de mRNA] As vacinas de RNA mensageiro contra vírus respiratórios entregam às células humanas a sequência codificante de uma proteína viral de superfície. Após a entrada no citoplasma, qual organela lê esse mRNA para sintetizar a proteína antigênica?',
     correct: 'Ribossomos citoplasmáticos, realizando tradução sem integrar o mRNA ao DNA nuclear',
-    distractors: ['Lisossomos, que transcrevem o mRNA diretamente em cromossomos', 'Complexo de Golgi, que converte mRNA em DNA de fita dupla', 'Peroxissomos, que duplicam o mRNA antes de enviá-lo ao núcleo'],
+    distractors: ['Lisossomos, que transcrevem o mRNA diretamente em cromossomos durante a leitura da fita molde', 'Complexo de Golgi, que converte mRNA em DNA de fita dupla', 'Peroxissomos, que duplicam o mRNA antes de enviá-lo ao núcleo'],
     hint: 'Considere em qual compartimento celular ocorre a tradução de um RNAm já maduro.',
     exp: 'O mRNA vacinal permanece no citoplasma, onde é traduzido pelos ribossomos 80S em proteína antigênica e depois degradado naturalmente, sem alterar o genoma nuclear.'
   },
   {
     cat: 'mendel', diff: 'facil', enem: true,
-    q: '[ENEM · Sistema ABO] Um casal em que a mãe possui sangue tipo A heterozigota (Iᴬi) e o pai possui sangue tipo B heterozigoto (Iᴮi) deseja saber quais tipos sanguíneos podem ocorrer em seus filhos. Qual alternativa descreve corretamente as possibilidades?',
-    correct: 'Todos os quatro fenótipos do sistema ABO (A, B, AB e O) com igual probabilidade de 25% cada',
-    distractors: ['Apenas os tipos A e B, pois o alelo i é eliminado na meiose', 'Somente o tipo AB, devido à codominância obrigatória entre Iᴬ e Iᴮ', 'Apenas os tipos AB e O, com 50% de probabilidade para cada'],
-    hint: 'Monte o quadro de Punnett 2×2 combinando os gametas (Iᴬ, i) × (Iᴮ, i).',
-    exp: 'O cruzamento Iᴬi × Iᴮi produz 1/4 IᴬIᴮ (AB), 1/4 Iᴬi (A), 1/4 Iᴮi (B) e 1/4 ii (O) — 25% para cada fenótipo.'
+    q: '[ENEM · Herança Ligada ao X] O daltonismo vermelho-verde tem herança recessiva ligada ao cromossomo X. Se uma mulher de visão normal cujo pai era daltônico casa-se com um homem de visão normal, qual a probabilidade de um filho homem desse casal ser daltônico?',
+    correct: '50%, pois a mãe é heterozigota portadora (XᴰXᵈ) e transmite o alelo daltônico a metade dos filhos homens',
+    distractors: ['0%, porque o pai apresenta visão normal e bloqueia a manifestação do cromossomo X materno nos filhos', '100%, pois todo neto de avô daltônico herda obrigatoriamente o cromossomo X mutante sem segregação', '25%, considerando exclusivamente os filhos do sexo masculino nascidos de um casal heterozigoto'],
+    hint: 'A mulher herdou obrigatoriamente o cromossomo Xᵈ do pai daltônico; monte o cruzamento XᴰXᵈ × XᴰY apenas para filhos homens (XY).',
+    exp: 'Como o pai era XᵈY, a filha de visão normal é XᴰXᵈ. Entre filhos homens (que recebem Y do pai), 50% recebem Xᵈ (daltônico) e 50% Xᴰ (normal).'
   },
   {
     cat: 'pedigree', diff: 'medio', enem: true,
     q: '[ENEM · Análise de Heredograma] Em uma família, dois pais fenotipicamente normais têm uma filha afetada por uma doença metabólica rara. Qual padrão de herança explica diretamente esse achado no heredograma?',
     correct: 'Autossômica recessiva, pois ambos os pais podem ser portadores heterozigotos assintomáticos',
-    distractors: ['Autossômica dominante com penetrância completa, que exige ao menos um genitor afetado', 'Ligada ao cromossomo Y (holândrica), transmitida exclusivamente de pai para filho', 'Mitocondrial estrita, já que toda prole de mãe normal também seria afetada'],
+    distractors: ['Autossômica dominante com penetrância completa, que exige ao menos um genitor afetado independentemente do sexo biológico dos descendentes', 'Ligada ao cromossomo Y (holândrica), transmitida exclusivamente de pai para filho', 'Mitocondrial estrita, já que toda prole de mãe normal também seria afetada'],
     hint: 'Quando a característica "pula" uma geração e afeta uma filha de pais saudáveis, pense em portadores heterozigotos.',
     exp: 'Pais normais (Aa × Aa) gerando filha afetada (aa) é a assinatura clássica da herança autossômica recessiva (e exclui XR se o pai é normal).'
   },
   {
     cat: 'popgen', diff: 'medio', enem: true,
-    q: '[ENEM · Seleção Natural e Resistência] O uso inadequado e interrompido de antibióticos em infecções bacterianas favorece o surgimento de linhagens resistentes. Segundo a biologia evolutiva moderna, o papel do antibiótico nesse processo é:',
-    correct: 'Atuar como agente seletivo que elimina bactérias sensíveis e permite a proliferação de mutantes resistentes preexistentes',
-    distractors: ['Induzir mutações direcionadas sob demanda para que todas as bactérias se adaptem', 'Transformar ribossomos bacterianos em núcleos eucarióticos protegidos', 'Impedir a replicação do DNA apenas nas bactérias já resistentes'],
-    hint: 'Na síntese evolutiva moderna, a mutação é aleatória e anterior à pressão ambiental.',
-    exp: 'Mutações que conferem resistência surgem aleatoriamente na população; o antibiótico seleciona diferencialmente os indivíduos já resistentes.'
+    q: '[ENEM · Efeito Gargalo & Conservação] Após um incêndio florestal, uma população de 5.000 felinos foi reduzida a apenas 30 sobreviventes. Mesmo que o número volte a crescer, qual consequência genética persiste por gerações?',
+    correct: 'Redução drástica da diversidade alélica e aumento da deriva genética e da homozigose por efeito gargalo',
+    distractors: ['Aumento imediato da taxa de mutação direcionada para restaurar exatamente os alelos perdidos no incêndio', 'Eliminação completa de todos os alelos recessivos deletérios na primeira geração após o desastre', 'Estabilização definitiva das frequências alélicas em equilíbrio de Hardy-Weinberg perfeito (p = q = 0,5)'],
+    hint: 'Pense no impacto de um tamanho populacional efetivo (Nₑ) muito pequeno sobre alelos raros e deriva.',
+    exp: 'O gargalo populacional (bottleneck) causa perda estocástica de alelos raros por deriva genética e eleva o endocruzamento mesmo após recuperação demográfica.'
   }
 ];
