@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "start:cluster": "node src/server/cluster.js",
     "dev": "node server.js",
     "check": "node scripts/lint_and_check.mjs",
     "test:unit": "node --test tests/unit/*.test.mjs",

@@ -65,7 +65,7 @@ test('v129 — Hardening de backup JSON, radiogroup de temas e server.js', () =>
   assert.match(settings, /\.settings-theme-cards'\)\?\.addEventListener\('keydown'/, 'Radiogroup de temas deve suportar navegação por teclado');
   assert.equal((settings.match(/dialog\.addEventListener\('close'/g) || []).length, 1, 'Sem listener close duplicado em settings_modal.js');
 
-  const server = read('server.js');
+  const server = read('server.js') + '\n' + read('src/server/security.js') + '\n' + read('src/server/env.js');
   assert.match(server, /req\.path\.toLowerCase\(\)/, 'Seleção de CSP deve normalizar caminho em lowercase');
   assert.match(server, /worker-src 'self'/, 'BETA_CSP deve declarar worker-src self');
   assert.match(server, /form-action 'self'/, 'CSP deve declarar form-action self');
@@ -73,12 +73,12 @@ test('v129 — Hardening de backup JSON, radiogroup de temas e server.js', () =>
   assert.match(server, /Cross-Origin-Resource-Policy/, 'server.js deve enviar CORP');
   assert.match(server, /Strict-Transport-Security/, 'server.js deve enviar HSTS condicional');
   assert.match(server, /Retry-After/, '429 deve enviar header Retry-After');
-  assert.match(server, /COMPRESS_MAX_BUFFER_BYTES/, 'Compressão deve impor teto de buffer');
+  assert.match(server, /MAX_BUFFER_BYTES/, 'Compressão deve impor teto de buffer');
 });
 
 test('v129 — PWA sw.js v129, manifest.json, ícones e performance/A11y Staff', () => {
   const sw = read('sw.js');
-  assert.match(sw, /protein-synthesis-beta-v130/, 'sw.js deve estar em v130');
+  assert.match(sw, /protein-synthesis-beta-v131/, 'sw.js deve estar em v131');
   assert.match(sw, /event\.data\.type === 'SKIP_WAITING'/, 'sw.js deve aceitar SKIP_WAITING via postMessage');
   assert.match(sw, /warmupLazyAssets/, 'sw.js deve aquecer lazy assets em lotes throttled');
   const installBlock = sw.match(/addEventListener\('install'[\s\S]*?\}\);/)?.[0] || '';

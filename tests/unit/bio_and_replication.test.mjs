@@ -858,7 +858,7 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v130/);
+  assert.match(swSrc, /protein-synthesis-beta-v131/);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1640,7 +1640,7 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(pedJs, /\['karyotype',\s*'Cariótipo'\]/);
   const pedEngSrc = fs.readFileSync('assets/js/beta/pedagogy_engines.js', 'utf8');
   assert.doesNotMatch(pedEngSrc, /ProteinSynthesis Beta 2\.0/);
-  const serverSrc = fs.readFileSync('server.js', 'utf8');
+  const serverSrc = fs.readFileSync('server.js', 'utf8') + '\n' + fs.readFileSync('src/server/security.js', 'utf8');
   assert.match(serverSrc, /entity\.too\.large/);
   assert.match(serverSrc, /acceptsEncoding/);
   const svgExpSrc = fs.readFileSync('assets/js/beta/core/svg_export.js', 'utf8');
@@ -1664,7 +1664,7 @@ test('Rodada 5: Modularização estrutural (< 1.250 linhas em todo assets/js/bet
   assert.ok(betaJsFiles.length >= 45, `Esperava >= 45 arquivos em assets/js/beta, encontrou ${betaJsFiles.length}`);
 
   const swSrc = fs.readFileSync('sw.js', 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v130/);
+  assert.match(swSrc, /protein-synthesis-beta-v131/);
 
   const offenders = [];
   const missingFromSw = [];
@@ -1730,7 +1730,8 @@ test('Rodada 6A: Boot enxuto (< 1.05 MB core SW), lazy-load basic_labs, preload 
   assert.match(betaHtml, /<link\s+rel="preload"\s+as="style"\s+href="\/assets\/style\/beta\/workbench_tracks\.css">/);
 
   // Server LRU compression cache + /healthz
-  assert.match(serverSrc, /compressedCache/);
+  const serverAllSrc = serverSrc + '\n' + fs.readFileSync('src/server/security.js', 'utf8');
+  assert.match(serverAllSrc, /compressedCache/);
   assert.match(serverSrc, /app\.get\('\/healthz'/);
 
   // devDependencies ociosas removidas

@@ -1,0 +1,187 @@
+/**
+ * src/server/env.js
+ * Configuração centralizada, tipada e validada de variáveis de ambiente (.env + process.env)
+ * para o servidor, build de produção, proteção estrutural, admin e telemetria.
+ * Zero dependências externas (Node.js 24 nativo).
+ */
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
+
+export function parseDotEnv(content = '') {
+  const out = {};
+  const lines = String(content || '').split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eqIdx = line.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = line.slice(0, eqIdx).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
+    let val = line.slice(eqIdx + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"') && val.length >= 2) ||
+      (val.startsWith("'") && val.endsWith("'") && val.length >= 2)
+    ) {
+      const quote = val[0];
+      val = val.slice(1, -1);
+      if (quote === '"') {
+        val = val.replace(/\\n/g, '\n').replace(/\\r/g, '\r').replace(/\\"/g, '"');
+      }
+    } else {
+      const hashIdx = val.indexOf(' #');
+      if (hashIdx >= 0) val = val.slice(0, hashIdx).trim();
+    }
+    out[key] = val;
+  }
+  return out;
+}
+
+export function loadDotEnvFile(filePath = path.join(PROJECT_ROOT, '.env'), targetEnv = process.env) {
+  if (!filePath || !fs.existsSync(filePath)) return {};
+  try {
+    const parsed = parseDotEnv(fs.readFileSync(filePath, 'utf8'));
+    for (const [k, v] of Object.entries(parsed)) {
+      if (targetEnv[k] === undefined) targetEnv[k] = v;
+    }
+    return parsed;
+  } catch {
+    return {};
+  }
+}
+
+const parseIntClamped = (raw, fallback, min, max) => {
+  if (raw === undefined || raw === null || raw === '') return fallback;
+  const n = Number.parseInt(String(raw), 10);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+};
+
+const parseBool = (raw, fallback = false) => {
+  if (raw === undefined || raw === null || raw === '') return fallback;
+  const s = String(raw).trim().toLowerCase();
+  if (['1', 'true', 'yes', 'on'].includes(s)) return true;
+  if (['0', 'false', 'no', 'off'].includes(s)) return false;
+  return fallback;
+};
+
+const parseCsvSet = (raw, { lowercase = true } = {}) => {
+  const out = new Set();
+  if (!raw) return out;
+  for (const part of String(raw).split(',')) {
+    const clean = part.trim();
+    if (clean) out.add(lowercase ? clean.toLowerCase() : clean);
+  }
+  return out;
+};
+
+const parseTrustProxy = (raw) => {
+  if (raw === undefined || raw === null || raw === '') return false;
+  const s = String(raw).trim().toLowerCase();
+  if (s === 'false' || s === '0' || s === 'off') return false;
+  if (s === 'true' || s === 'on') return true;
+  if (/^\d+$/.test(s)) return Number.parseInt(s, 10);
+  return String(raw).trim();
+};
+
+const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
+
+export function loadEnvConfig(rawEnv = process.env) {
+  const nodeEnvRaw = String(rawEnv.NODE_ENV || 'development').trim().toLowerCase();
+  const nodeEnv = ['production', 'test', 'development'].includes(nodeEnvRaw) ? nodeEnvRaw : 'development';
+  const isProd = nodeEnv === 'production';
+  const isTest = nodeEnv === 'test';
+  const maxCpus = Math.max(1, Math.min(8, os.cpus()?.length || 1));
+
+  const databaseUrl = String(rawEnv.DATABASE_URL || '').trim();
+  const driverRaw = String(rawEnv.TELEMETRY_DRIVER || '').trim().toLowerCase();
+  const telemetryDriver = ['sqlite', 'postgres', 'memory'].includes(driverRaw)
+    ? driverRaw
+    : (databaseUrl ? 'postgres' : (isTest ? 'memory' : 'sqlite'));
+
+  const keepAliveTimeoutMs = parseIntClamped(rawEnv.KEEP_ALIVE_TIMEOUT_MS, 65_000, 5_000, 120_000);
+  const headersTimeoutMs = parseIntClamped(
+    rawEnv.HEADERS_TIMEOUT_MS,
+    keepAliveTimeoutMs + 1_000,
+    keepAliveTimeoutMs + 500,
+    130_000
+  );
+
+  const cfg = {
+    nodeEnv,
+    isProd,
+    isTest,
+    port: parseIntClamped(rawEnv.PORT, 8080, 0, 65535),
+    host: String(rawEnv.HOST || '0.0.0.0').trim() || '0.0.0.0',
+    trustProxy: parseTrustProxy(rawEnv.TRUST_PROXY),
+    webConcurrency: parseIntClamped(rawEnv.WEB_CONCURRENCY, 1, 1, maxCpus),
+    keepAliveTimeoutMs,
+    headersTimeoutMs,
+    requestTimeoutMs: parseIntClamped(rawEnv.REQUEST_TIMEOUT_MS, 30_000, 5_000, 120_000),
+    shutdownTimeoutMs: parseIntClamped(rawEnv.SHUTDOWN_TIMEOUT_MS, 10_000, 1_000, 60_000),
+
+    allowedOrigins: parseCsvSet(rawEnv.ALLOWED_ORIGINS, { lowercase: true }),
+    allowedHosts: parseCsvSet(rawEnv.ALLOWED_HOSTS, { lowercase: true }),
+    enableHsts: parseBool(rawEnv.ENABLE_HSTS, isProd),
+    serveDist: parseBool(rawEnv.SERVE_DIST, isProd),
+    jsonBodyLimit: String(rawEnv.JSON_BODY_LIMIT || '256kb').trim(),
+    compressMaxBufferBytes: parseIntClamped(rawEnv.COMPRESS_MAX_BUFFER_BYTES, 2 * 1024 * 1024, 65_536, 16 * 1024 * 1024),
+
+    rateWindowMs: parseIntClamped(rawEnv.RATE_WINDOW_MS, 60_000, 5_000, 3_600_000),
+    rateGlobalMax: parseIntClamped(rawEnv.RATE_GLOBAL_MAX, 600, 30, 50_000),
+    rateAnalyzeMax: parseIntClamped(rawEnv.RATE_ANALYZE_MAX, 90, 5, 5_000),
+    rateTelemetryMax: parseIntClamped(rawEnv.RATE_TELEMETRY_MAX, 120, 10, 5_000),
+    rateAdminLoginMax: parseIntClamped(rawEnv.RATE_ADMIN_LOGIN_MAX, 5, 1, 100),
+
+    analyzeTimeoutMs: parseIntClamped(rawEnv.ANALYZE_TIMEOUT_MS, 1_500, 200, 15_000),
+    analyzeMaxSeqLen: parseIntClamped(rawEnv.ANALYZE_MAX_SEQ_LEN, 15_000, 300, 100_000),
+    analyzeMaxQueue: parseIntClamped(rawEnv.ANALYZE_MAX_QUEUE, 32, 1, 256),
+
+    // Slots centralizados prontos para v132–v135 (build, cofre, admin, telemetria)
+    sessionSecret: String(rawEnv.SESSION_SECRET || '').trim() || EPHEMERAL_SECRET,
+    hasExplicitSessionSecret: Boolean(String(rawEnv.SESSION_SECRET || '').trim()),
+    adminPasswordHash: String(rawEnv.ADMIN_PASSWORD_HASH || '').trim(),
+    telemetryDriver,
+    sqlitePath: String(rawEnv.SQLITE_PATH || 'data/telemetry.db').trim() || 'data/telemetry.db',
+    databaseUrl,
+    posthogApiKey: String(rawEnv.POSTHOG_API_KEY || '').trim(),
+    posthogHost: String(rawEnv.POSTHOG_HOST || 'https://us.i.posthog.com').trim(),
+    umamiApiUrl: String(rawEnv.UMAMI_API_URL || '').trim(),
+    umamiWebsiteId: String(rawEnv.UMAMI_WEBSITE_ID || '').trim()
+  };
+
+  return Object.freeze(cfg);
+}
+
+export function getRedactedEnvSummary(cfg = env) {
+  return {
+    nodeEnv: cfg.nodeEnv,
+    port: cfg.port,
+    host: cfg.host,
+    webConcurrency: cfg.webConcurrency,
+    trustProxy: Boolean(cfg.trustProxy),
+    serveDist: cfg.serveDist,
+    enableHsts: cfg.enableHsts,
+    allowedHostsCount: cfg.allowedHosts.size,
+    allowedOriginsCount: cfg.allowedOrigins.size,
+    analyzeTimeoutMs: cfg.analyzeTimeoutMs,
+    rateAnalyzeMax: cfg.rateAnalyzeMax,
+    rateGlobalMax: cfg.rateGlobalMax,
+    telemetryDriver: cfg.telemetryDriver,
+    hasDatabaseUrl: Boolean(cfg.databaseUrl),
+    hasAdminAuth: Boolean(cfg.adminPasswordHash),
+    hasPosthog: Boolean(cfg.posthogApiKey),
+    hasUmami: Boolean(cfg.umamiApiUrl && cfg.umamiWebsiteId)
+  };
+}
+
+// Carrega .env da raiz automaticamente sem sobrescrever variáveis reais do ambiente
+loadDotEnvFile();
+export const env = loadEnvConfig(process.env);

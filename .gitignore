@@ -1,6 +1,14 @@
 # Dependências
 node_modules
 
+# Segredos, build de produção, banco local e auditorias temporárias
+.env
+.env.local
+.env.*.local
+dist/
+data/
+scratch/
+
 # Arquivos de prompt/documentação (não fazem parte do código)
 prompts-redesign-protein-synthesis.md
 prompts-refatoracao-modularizacao.md
