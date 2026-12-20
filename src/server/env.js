@@ -101,6 +101,7 @@ export function loadEnvConfig(rawEnv = process.env) {
   const maxCpus = Math.max(1, Math.min(8, os.cpus()?.length || 1));
 
   const databaseUrl = String(rawEnv.DATABASE_URL || '').trim();
+  const autoPgSsl = /(?:sslmode=require|neon\.tech|supabase\.co|supabase\.com|render\.com)/i.test(databaseUrl);
   const driverRaw = String(rawEnv.TELEMETRY_DRIVER || '').trim().toLowerCase();
   const telemetryDriver = ['sqlite', 'postgres', 'memory'].includes(driverRaw)
     ? driverRaw
@@ -165,6 +166,9 @@ export function loadEnvConfig(rawEnv = process.env) {
     telemetryMaxBatch: parseIntClamped(rawEnv.TELEMETRY_MAX_BATCH, 25, 1, 100),
     sqlitePath: String(rawEnv.SQLITE_PATH || 'data/telemetry.db').trim() || 'data/telemetry.db',
     databaseUrl,
+    postgresSsl: parseBool(rawEnv.POSTGRES_SSL, autoPgSsl),
+    postgresSslRejectUnauthorized: parseBool(rawEnv.POSTGRES_SSL_REJECT_UNAUTHORIZED, false),
+    postgresPoolMax: parseIntClamped(rawEnv.POSTGRES_POOL_MAX, 5, 1, 20),
     posthogApiKey: String(rawEnv.POSTHOG_API_KEY || '').trim(),
     posthogHost: String(rawEnv.POSTHOG_HOST || 'https://us.i.posthog.com').trim(),
     umamiApiUrl: String(rawEnv.UMAMI_API_URL || '').trim(),
@@ -194,6 +198,8 @@ export function getRedactedEnvSummary(cfg = env) {
     telemetryDriver: cfg.telemetryDriver,
     telemetryRetentionDays: cfg.telemetryRetentionDays,
     hasDatabaseUrl: Boolean(cfg.databaseUrl),
+    postgresSsl: cfg.postgresSsl,
+    postgresPoolMax: cfg.postgresPoolMax,
     hasAdminAuth: Boolean(cfg.adminPasswordHash),
     sessionTokenTtlSec: cfg.sessionTokenTtlSec,
     offlineTokenTtlDays: cfg.offlineTokenTtlDays,

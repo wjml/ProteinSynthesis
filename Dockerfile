@@ -3,6 +3,10 @@
 
 FROM node:24-alpine AS builder
 WORKDIR /app
+ARG OBFUSCATE_LEVEL=standard
+ARG BUILD_DOMAIN_LOCK=""
+ENV OBFUSCATE_LEVEL=${OBFUSCATE_LEVEL} \
+    BUILD_DOMAIN_LOCK=${BUILD_DOMAIN_LOCK}
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY beta.html index.html manifest.json sw.js ./

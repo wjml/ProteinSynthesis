@@ -95,8 +95,8 @@ export function createSecurityMiddleware(cfg) {
       return res.status(404).end();
     }
 
-    // 3. Validação opcional de Host em produção (anti-DNS-rebinding / host header injection)
-    if (cfg.allowedHosts && cfg.allowedHosts.size > 0) {
+    // 3. Validação opcional de Host em produção (exclui /healthz e /readyz para sondagens internas Render/Docker)
+    if (cfg.allowedHosts && cfg.allowedHosts.size > 0 && req.path !== '/healthz' && req.path !== '/readyz') {
       const rawHost = String(req.headers.host || '').split(':')[0].trim().toLowerCase();
       if (!rawHost || !cfg.allowedHosts.has(rawHost)) {
         return res.status(421).json({ error: 'Host não autorizado.' });

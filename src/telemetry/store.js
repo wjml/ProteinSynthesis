@@ -302,6 +302,9 @@ function createMemoryDriver(cfg) {
       }
       return removed;
     },
+    async ping() {
+      return { ok: true, driver: 'memory' };
+    },
     async close() {}
   };
 }
@@ -409,6 +412,11 @@ function createSqliteDriver(cfg) {
       const res = db.prepare('DELETE FROM telemetry_events WHERE ts < ?').run(cutoff);
       return Number(res?.changes || 0);
     },
+    async ping() {
+      if (closed) return { ok: false, driver: 'sqlite' };
+      db.prepare('SELECT 1 AS ok').get();
+      return { ok: true, driver: 'sqlite' };
+    },
     async close() {
       if (closed) return;
       closed = true;
@@ -431,7 +439,17 @@ function createPostgresDriver(cfg) {
           const pgMod = await import('pg');
           const PoolCtor = pgMod.Pool || pgMod.default?.Pool;
           if (!PoolCtor || !cfg.databaseUrl) throw new Error('Pool pg indisponível');
-          pool = new PoolCtor({ connectionString: cfg.databaseUrl });
+          pool = new PoolCtor({
+            connectionString: cfg.databaseUrl,
+            max: cfg.postgresPoolMax || 5,
+            idleTimeoutMillis: 30_000,
+            connectionTimeoutMillis: 5_000,
+            ...(cfg.postgresSsl ? { ssl: { rejectUnauthorized: Boolean(cfg.postgresSslRejectUnauthorized) } } : {})
+          });
+          // Evita crash em desconexões ociosas de bancos serverless (ex.: Neon scale-to-zero)
+          pool.on('error', (err) => {
+            console.warn('[telemetry/pg] Erro em conexão ociosa do pool:', err?.message || err);
+          });
           await pool.query(`
             CREATE TABLE IF NOT EXISTS telemetry_events (
               id BIGSERIAL PRIMARY KEY,
@@ -517,6 +535,12 @@ function createPostgresDriver(cfg) {
       if (fallback) return fallback.pruneOld(nowMs);
       const res = await pool.query('DELETE FROM telemetry_events WHERE ts < $1', [nowMs - retentionMs]);
       return Number(res?.rowCount || 0);
+    },
+    async ping() {
+      await ensureReady();
+      if (fallback) return { ok: false, driver: 'memory-fallback' };
+      await pool.query('SELECT 1');
+      return { ok: true, driver: 'postgres' };
     },
     async close() {
       if (pool) await pool.end().catch(() => {});

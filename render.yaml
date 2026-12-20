@@ -1,0 +1,54 @@
+# Render Blueprint — ProteinSynthesis 3.0
+# Compatível com proteinsynthesis.onrender.com (Runtime Docker multi-stage)
+# e pronto para domínio próprio futuro + PostgreSQL externo gratuito (Neon / Supabase).
+
+services:
+  - type: web
+    name: proteinsynthesis
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_DIST
+        value: "true"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ENABLE_HSTS
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: OBFUSCATE_LEVEL
+        value: standard
+      - key: TELEMETRY_ENABLED
+        value: "true"
+      - key: TELEMETRY_DRIVER
+        value: postgres
+      - key: POSTGRES_SSL
+        value: "true"
+      - key: POSTGRES_SSL_REJECT_UNAUTHORIZED
+        value: "false"
+      - key: POSTGRES_POOL_MAX
+        value: "5"
+      # Segredo HMAC gerado automaticamente pelo Render no primeiro deploy
+      - key: SESSION_SECRET
+        generateValue: true
+      # Preencha no painel do Render (Environment) com o hash gerado via: npm run admin:hash
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      # Preencha no painel do Render (Environment) com a URI do Neon ou Supabase (?sslmode=require)
+      - key: DATABASE_URL
+        sync: false
+      # Prontos para domínio próprio futuro (deixe vazio inicialmente para aceitar *.onrender.com):
+      # Ex.: ALLOWED_HOSTS=proteinsynthesis.onrender.com,meudominio.com.br,www.meudominio.com.br
+      # Ex.: ALLOWED_ORIGINS=https://proteinsynthesis.onrender.com,https://meudominio.com.br
+      # Ex.: BUILD_DOMAIN_LOCK=proteinsynthesis.onrender.com,meudominio.com.br,www.meudominio.com.br
+      - key: ALLOWED_HOSTS
+        value: ""
+      - key: ALLOWED_ORIGINS
+        value: ""
+      - key: BUILD_DOMAIN_LOCK
+        value: ""
