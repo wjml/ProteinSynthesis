@@ -9,6 +9,13 @@ import { hydrateIcons } from './icons.js';
 import { getTtsRate, setTtsRate } from './a11y_tts.js';
 import { THEME_FAMILIES } from './core/projector.js';
 import { $, isReducedMotion } from './core/dom_utils.js';
+import {
+  getAdminStatus,
+  loginAdmin,
+  logoutAdmin,
+  authorizeAdminOffline,
+  revokeAdminOffline
+} from './core/session_client.js';
 
 const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
 const ALLOWED_BACKUP_PREF_KEYS = new Set(
@@ -598,6 +605,81 @@ export function initSettingsModal({
       await onClearProgress?.();
       syncFormFromLiveState();
       showToast?.('Progresso, flashcards e notas locais limpos.', 'fa-check');
+    });
+
+    const refreshAdminPanel = async () => {
+      const statusEl = $('cfg-admin-status');
+      const loginBox = $('cfg-admin-login-box');
+      const authBox = $('cfg-admin-auth-box');
+      if (!statusEl) return;
+      try {
+        const info = await getAdminStatus();
+        if (!info.configured) {
+          statusEl.textContent = 'Modo Admin não configurado neste servidor (defina ADMIN_PASSWORD_HASH no .env).';
+          if (loginBox) loginBox.hidden = true;
+          if (authBox) authBox.hidden = true;
+          return;
+        }
+        if (info.authenticated) {
+          statusEl.textContent = info.offlineAuthorized
+            ? 'Admin autenticado — Modo Offline 100% autorizado neste dispositivo.'
+            : 'Admin autenticado — Modo Offline desativado neste dispositivo.';
+          if (loginBox) loginBox.hidden = true;
+          if (authBox) authBox.hidden = false;
+        } else {
+          statusEl.textContent = info.offlineAuthorized
+            ? 'Visitante — cache offline autorizado previamente ativo.'
+            : 'Visitante (online) — modo offline completo restrito ao Admin.';
+          if (loginBox) loginBox.hidden = false;
+          if (authBox) authBox.hidden = true;
+        }
+      } catch {
+        statusEl.textContent = 'Servidor indisponível para verificar status administrativo.';
+      }
+    };
+
+    $('settings-admin-details')?.addEventListener('toggle', (e) => {
+      if (e.currentTarget?.open) refreshAdminPanel();
+    });
+
+    $('cfg-admin-login-btn')?.addEventListener('click', async () => {
+      const pwdInput = $('cfg-admin-password');
+      const pwd = pwdInput?.value || '';
+      if (!pwd) return;
+      try {
+        await loginAdmin(pwd);
+        if (pwdInput) pwdInput.value = '';
+        await refreshAdminPanel();
+        showToast?.('Sessão administrativa autenticada.', 'fa-check');
+      } catch (err) {
+        showToast?.(err?.message || 'Falha no login administrativo.', 'fa-exclamation-triangle');
+      }
+    });
+
+    $('cfg-admin-offline-enable-btn')?.addEventListener('click', async () => {
+      try {
+        await authorizeAdminOffline();
+        await refreshAdminPanel();
+        showToast?.('Modo Offline 100% autorizado e sincronizado com o Service Worker.', 'fa-download');
+      } catch (err) {
+        showToast?.(err?.message || 'Erro ao autorizar modo offline.', 'fa-exclamation-triangle');
+      }
+    });
+
+    $('cfg-admin-offline-revoke-btn')?.addEventListener('click', async () => {
+      try {
+        await revokeAdminOffline();
+        await refreshAdminPanel();
+        showToast?.('Autorização offline revogada e cache protegido limpo.', 'fa-check');
+      } catch (err) {
+        showToast?.(err?.message || 'Erro ao revogar modo offline.', 'fa-exclamation-triangle');
+      }
+    });
+
+    $('cfg-admin-logout-btn')?.addEventListener('click', async () => {
+      await logoutAdmin();
+      await refreshAdminPanel();
+      showToast?.('Sessão administrativa encerrada.', 'fa-check');
     });
   };
 

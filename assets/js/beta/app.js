@@ -17,6 +17,7 @@ import { createDisplayController } from './core/projector.js';
 import { createRouter } from './core/router.js';
 import { initSearchPalette } from './core/search_palette.js';
 import { initGlossaryTooltips } from './core/glossary_tooltips.js';
+import { syncOfflineAuthorizationWithSw } from './core/session_client.js';
 import { initMolecularWorkbench } from './workbench/molecular_controller.js';
 import { $, isReducedMotion } from './core/dom_utils.js';
 
@@ -83,6 +84,7 @@ function registerServiceWorkerWithPrompt() {
     bar.hidden = false;
   };
   navigator.serviceWorker.register('/sw.js').then((reg) => {
+    navigator.serviceWorker.ready.then(() => syncOfflineAuthorizationWithSw()).catch(() => {});
     if (reg.waiting && navigator.serviceWorker.controller) {
       showUpdatePrompt(reg.waiting);
     }

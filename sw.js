@@ -1,6 +1,8 @@
-const CACHE_BETA = 'protein-synthesis-beta-v132';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v132';
-const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
+const CACHE_BETA = 'protein-synthesis-beta-v133';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v133';
+const CACHE_META = 'protein-synthesis-meta-v133';
+const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_META]);
+const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 
 const BETA_CORE_ASSETS = [
   './',
@@ -45,6 +47,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/core/router.js',
   './assets/js/beta/core/search_palette.js',
   './assets/js/beta/core/glossary_tooltips.js',
+  './assets/js/beta/core/session_client.js',
   './assets/js/beta/workbench/molecular_tracks.js',
   './assets/js/beta/workbench/molecular_editor.js',
   './assets/js/beta/workbench/missions_engine.js',
@@ -117,6 +120,34 @@ const BETA_LAZY_ASSETS = [
   './assets/images/icon-512.png'
 ];
 
+async function isOfflineAuthorized() {
+  try {
+    const meta = await caches.open(CACHE_META);
+    const res = await meta.match(OFFLINE_AUTH_KEY);
+    if (!res) return false;
+    const data = await res.json();
+    if (!data || data.authorized !== true) return false;
+    if (data.exp && Date.now() >= Number(data.exp)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function setOfflineAuthorizationState({ authorized, expiresAt = 0, jti = '' }) {
+  const meta = await caches.open(CACHE_META);
+  if (authorized) {
+    const body = JSON.stringify({ authorized: true, exp: Number(expiresAt) || 0, jti: String(jti || '') });
+    await meta.put(OFFLINE_AUTH_KEY, new Response(body, { headers: { 'Content-Type': 'application/json' } }));
+    const cache = await caches.open(CACHE_BETA);
+    await Promise.allSettled(BETA_CORE_ASSETS.map((url) => cache.add(url).catch(() => null)));
+    await warmupLazyAssets(cache);
+  } else {
+    await meta.delete(OFFLINE_AUTH_KEY);
+    await caches.delete(CACHE_BETA);
+  }
+}
+
 async function warmupLazyAssets(cache) {
   const BATCH = 4;
   for (let i = 0; i < BETA_LAZY_ASSETS.length; i += BATCH) {
@@ -129,18 +160,28 @@ async function warmupLazyAssets(cache) {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_BETA)
-      .then((cache) => Promise.allSettled(
+    isOfflineAuthorized().then((allowed) => {
+      if (!allowed) return;
+      return caches.open(CACHE_BETA).then((cache) => Promise.allSettled(
         BETA_CORE_ASSETS.map((url) => cache.add(url).catch(() => {
           console.warn('[SW] Falha ao cachear:', url);
         }))
-      ))
+      ));
+    })
   );
 });
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+    return;
+  }
+  if (event.data && event.data.type === 'SET_OFFLINE_AUTH') {
+    event.waitUntil(
+      setOfflineAuthorizationState(event.data).then(() => {
+        event.source?.postMessage({ type: 'OFFLINE_AUTH_SYNCED', authorized: Boolean(event.data.authorized) });
+      })
+    );
   }
 });
 
@@ -149,7 +190,8 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.map((k) => (!ACTIVE_CACHES.has(k) ? caches.delete(k) : null))))
       .then(() => self.clients.claim())
-      .then(() => caches.open(CACHE_BETA).then(warmupLazyAssets))
+      .then(() => isOfflineAuthorized())
+      .then((allowed) => (allowed ? caches.open(CACHE_BETA).then(warmupLazyAssets) : null))
   );
 });
 
@@ -164,34 +206,11 @@ function isClassicRequest(url) {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
 
   const targetCache = isClassicRequest(url) ? CACHE_CLASSIC : CACHE_BETA;
 
-  // Navegação HTML: Network-First com fallback instantâneo para cache offline
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
-          }
-          return res;
-        })
-        .catch(async () => {
-          const hit = await caches.match(event.request, { ignoreSearch: true });
-          if (hit) return hit;
-          const isCls = url.pathname.includes('/classic') || url.pathname.includes('/index.html');
-          return (await caches.match(isCls ? './index.html' : './beta.html'))
-            || (await caches.match('./'))
-            || new Response('Offline — conecte-se para carregar este modo.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-        })
-    );
-    return;
-  }
-
-  // Fontes e imagens imutáveis: Cache-First
+  // Fontes e imagens estáticas imutáveis: Cache-First
   if (url.pathname.startsWith('/assets/fonts/') || url.pathname.startsWith('/assets/images/')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
@@ -208,17 +227,55 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets estáticos (/assets/, imagens, JS, CSS): Stale-While-Revalidate (instantâneo + atualização em segundo plano)
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
+  // Navegação HTML: cache offline completo restrito a dispositivos com autorização Admin ativa
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      isOfflineAuthorized().then((allowed) => {
+        if (!allowed) {
+          return fetch(event.request).catch(() =>
+            new Response('Modo offline completo restrito a administradores autorizados.', {
+              status: 503,
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+            })
+          );
         }
-        return res;
-      }).catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
-      return cached || networkFetch;
+        return fetch(event.request)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const copy = res.clone();
+              event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
+            }
+            return res;
+          })
+          .catch(async () => {
+            const hit = await caches.match(event.request, { ignoreSearch: true });
+            if (hit) return hit;
+            const isCls = url.pathname.includes('/classic') || url.pathname.includes('/index.html');
+            return (await caches.match(isCls ? './index.html' : './beta.html'))
+              || (await caches.match('./'))
+              || new Response('Offline — conecte-se para carregar este modo.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+          });
+      })
+    );
+    return;
+  }
+
+  // Bundles JS/CSS: Stale-While-Revalidate apenas com autorização offline Admin; visitantes comuns sempre via rede
+  event.respondWith(
+    isOfflineAuthorized().then((allowed) => {
+      if (!allowed) {
+        return fetch(event.request).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+      }
+      return caches.match(event.request).then((cached) => {
+        const networkFetch = fetch(event.request).then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
+          }
+          return res;
+        }).catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
+        return cached || networkFetch;
+      });
     })
   );
 });

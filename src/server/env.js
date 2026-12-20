@@ -142,6 +142,8 @@ export function loadEnvConfig(rawEnv = process.env) {
     rateWindowMs: parseIntClamped(rawEnv.RATE_WINDOW_MS, 60_000, 5_000, 3_600_000),
     rateGlobalMax: parseIntClamped(rawEnv.RATE_GLOBAL_MAX, 600, 30, 50_000),
     rateAnalyzeMax: parseIntClamped(rawEnv.RATE_ANALYZE_MAX, 90, 5, 5_000),
+    rateSessionMax: parseIntClamped(rawEnv.RATE_SESSION_MAX, 60, 5, 2_000),
+    rateContentMax: parseIntClamped(rawEnv.RATE_CONTENT_MAX, 120, 10, 5_000),
     rateTelemetryMax: parseIntClamped(rawEnv.RATE_TELEMETRY_MAX, 120, 10, 5_000),
     rateAdminLoginMax: parseIntClamped(rawEnv.RATE_ADMIN_LOGIN_MAX, 5, 1, 100),
 
@@ -149,10 +151,14 @@ export function loadEnvConfig(rawEnv = process.env) {
     analyzeMaxSeqLen: parseIntClamped(rawEnv.ANALYZE_MAX_SEQ_LEN, 15_000, 300, 100_000),
     analyzeMaxQueue: parseIntClamped(rawEnv.ANALYZE_MAX_QUEUE, 32, 1, 256),
 
-    // Slots centralizados prontos para v132–v135 (build, cofre, admin, telemetria)
+    // Slots centralizados para proteção estrutural, admin e telemetria (v133–v135)
     sessionSecret: String(rawEnv.SESSION_SECRET || '').trim() || EPHEMERAL_SECRET,
     hasExplicitSessionSecret: Boolean(String(rawEnv.SESSION_SECRET || '').trim()),
+    sessionTokenTtlSec: parseIntClamped(rawEnv.SESSION_TOKEN_TTL_SEC, 900, 60, 86_400),
     adminPasswordHash: String(rawEnv.ADMIN_PASSWORD_HASH || '').trim(),
+    adminSessionTtlSec: parseIntClamped(rawEnv.ADMIN_SESSION_TTL_SEC, 28_800, 300, 604_800),
+    adminLockoutMs: parseIntClamped(rawEnv.ADMIN_LOCKOUT_MS, 900_000, 10_000, 86_400_000),
+    offlineTokenTtlDays: parseIntClamped(rawEnv.OFFLINE_TOKEN_TTL_DAYS, 30, 1, 365),
     telemetryDriver,
     sqlitePath: String(rawEnv.SQLITE_PATH || 'data/telemetry.db').trim() || 'data/telemetry.db',
     databaseUrl,
@@ -184,6 +190,8 @@ export function getRedactedEnvSummary(cfg = env) {
     telemetryDriver: cfg.telemetryDriver,
     hasDatabaseUrl: Boolean(cfg.databaseUrl),
     hasAdminAuth: Boolean(cfg.adminPasswordHash),
+    sessionTokenTtlSec: cfg.sessionTokenTtlSec,
+    offlineTokenTtlDays: cfg.offlineTokenTtlDays,
     hasPosthog: Boolean(cfg.posthogApiKey),
     hasUmami: Boolean(cfg.umamiApiUrl && cfg.umamiWebsiteId)
   };

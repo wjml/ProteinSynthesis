@@ -646,6 +646,31 @@
   line-height: 1.2;
 }
 
+.settings-admin-details .settings-legacy-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.settings-admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.settings-admin-row .beta-input {
+  flex: 1 1 180px;
+  min-width: 140px;
+}
+
+.settings-admin-status {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
 @media (max-width: 900px) {
   .settings-theme-cards {
     grid-template-columns: 1fr;

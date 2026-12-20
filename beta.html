@@ -3814,6 +3814,21 @@
               <input type="file" id="cfg-import-file" accept="application/json,.json" hidden>
               <button type="button" class="beta-btn-secondary is-danger-btn" id="cfg-clear-data-btn">Limpar progresso e notas locais</button>
             </div>
+            <details class="settings-legacy-details settings-admin-details" id="settings-admin-details">
+              <summary>Acesso Administrativo &amp; Modo Offline Autorizado</summary>
+              <div class="settings-legacy-body">
+                <p class="settings-admin-status muted-text u-fs-78 u-m-0" id="cfg-admin-status">Verificando status administrativo...</p>
+                <div class="settings-admin-row" id="cfg-admin-login-box">
+                  <input type="password" id="cfg-admin-password" class="beta-input" placeholder="Senha administrativa" autocomplete="current-password" aria-label="Senha administrativa">
+                  <button type="button" class="beta-btn-secondary" id="cfg-admin-login-btn"><i class="fas fa-check" aria-hidden="true"></i> Entrar</button>
+                </div>
+                <div class="settings-admin-row" id="cfg-admin-auth-box" hidden>
+                  <button type="button" class="beta-btn-secondary" id="cfg-admin-offline-enable-btn"><i class="fas fa-download" aria-hidden="true"></i> Ativar Offline 100%</button>
+                  <button type="button" class="beta-btn-secondary" id="cfg-admin-offline-revoke-btn"><i class="fas fa-times" aria-hidden="true"></i> Revogar Offline</button>
+                  <button type="button" class="beta-btn-secondary" id="cfg-admin-logout-btn">Sair (Admin)</button>
+                </div>
+              </div>
+            </details>
             <details class="settings-legacy-details" id="settings-legacy-details">
               <summary>Opções avançadas &amp; Versão legada</summary>
               <div class="settings-legacy-body">

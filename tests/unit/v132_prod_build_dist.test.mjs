@@ -36,12 +36,14 @@ function rawHttpGet(url, headers = {}) {
   });
 }
 
+const EXPECTED_SW_VER = (fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/protein-synthesis-beta-(v\d+)/) || [])[1] || 'v133';
+
 async function ensureFreshDist() {
   const manifestPath = path.join(DIST, 'build-manifest.json');
   if (fs.existsSync(manifestPath)) {
     try {
       const existing = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-      if (existing.version === 'v132' && fs.existsSync(path.join(DIST, 'assets/b', existing.entry?.appJs || ''))) {
+      if (existing.version === EXPECTED_SW_VER && fs.existsSync(path.join(DIST, 'assets/b', existing.entry?.appJs || ''))) {
         return existing;
       }
     } catch {
@@ -51,9 +53,9 @@ async function ensureFreshDist() {
   return buildProd({ obfuscateLevel: 'standard', silent: true });
 }
 
-test('v132 — build_prod.mjs gera dist/ ofuscado CSP-safe, zero sourcemaps, .br/.gz e dist/sw.js v132', async () => {
+test('v132 — build_prod.mjs gera dist/ ofuscado CSP-safe, zero sourcemaps, .br/.gz e dist/sw.js', async () => {
   const manifest = await ensureFreshDist();
-  assert.equal(manifest.version, 'v132');
+  assert.equal(manifest.version, EXPECTED_SW_VER);
   assert.match(manifest.entry.appJs, /^app\.[A-Za-z0-9_-]+\.js$/);
   assert.match(manifest.entry.workerJs, /^w-[a-f0-9]{8}\.js$/);
   assert.match(manifest.entry.betaCss, /^beta\.[A-Za-z0-9_-]+\.css$/);
@@ -89,9 +91,9 @@ test('v132 — build_prod.mjs gera dist/ ofuscado CSP-safe, zero sourcemaps, .br
   assert.ok(distHtml.includes(`/assets/b/${manifest.entry.betaCss}`));
   assert.ok(distHtml.includes(`/assets/b/${manifest.entry.fontsCss}`));
 
-  // dist/sw.js em v132 com todos os arquivos existentes em dist/
+  // dist/sw.js na versão atual com todos os arquivos existentes em dist/
   const distSw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
-  assert.match(distSw, /protein-synthesis-beta-v132/);
+  assert.match(distSw, new RegExp(`protein-synthesis-beta-${EXPECTED_SW_VER}`));
   const coreMatch = distSw.match(/const\s+BETA_CORE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
   const lazyMatch = distSw.match(/const\s+BETA_LAZY_ASSETS\s*=\s*\[([\s\S]*?)\];/);
   assert.ok(coreMatch && lazyMatch);

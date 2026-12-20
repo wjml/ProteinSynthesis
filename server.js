@@ -11,6 +11,15 @@ import {
   createRateLimiter
 } from './src/server/security.js';
 import { createAnalyzePool } from './src/server/analyze_pool.js';
+import { issueEphemeralToken, createRequireEphemeralSession } from './src/server/session.js';
+import { createAdminAuthController } from './src/server/admin_auth.js';
+import {
+  queryQuizPage,
+  checkQuizAnswer,
+  listClinicalCases,
+  checkClinicalCaseStep,
+  getBnccCatalog
+} from './src/api/content_vault.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,6 +36,8 @@ export function createApp(cfg = env) {
     timeoutMs: cfg.analyzeTimeoutMs,
     maxQueue: cfg.analyzeMaxQueue
   });
+  const adminAuth = createAdminAuthController(cfg);
+  const requireSession = createRequireEphemeralSession(cfg);
 
   app.disable('x-powered-by');
   if (cfg.trustProxy) {
@@ -46,6 +57,16 @@ export function createApp(cfg = env) {
     windowMs: cfg.rateWindowMs,
     maxReq: cfg.rateAnalyzeMax,
     message: 'Limite de análises por minuto excedido. Tente novamente em instantes.'
+  });
+  const sessionLimiter = createRateLimiter({
+    windowMs: cfg.rateWindowMs,
+    maxReq: cfg.rateSessionMax,
+    message: 'Limite de emissão de sessões excedido. Aguarde instantes.'
+  });
+  const contentLimiter = createRateLimiter({
+    windowMs: cfg.rateWindowMs,
+    maxReq: cfg.rateContentMax,
+    message: 'Limite de consultas ao cofre de conteúdo excedido. Aguarde instantes.'
   });
 
   app.use((req, res, next) => {
@@ -107,6 +128,65 @@ export function createApp(cfg = env) {
   app.get('/api/v1/catalog/diseases', (req, res) => {
     res.json({ items: DISEASE_CATALOG });
   });
+
+  // ── Sessão efêmera HMAC (X-PS-Session) ─────────────────────────────────────
+  app.post('/api/v1/session/token', sessionLimiter, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const issued = issueEphemeralToken(cfg, { userAgent: req.headers['user-agent'] || '' });
+    return res.json(issued);
+  });
+
+  // ── Cofre de conteúdo pedagógico (paginado + correção server-side) ─────────
+  app.get('/api/v1/content/quiz', contentLimiter, requireSession, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json(queryQuizPage({
+      cat: req.query.cat,
+      diff: req.query.diff,
+      limit: req.query.limit,
+      cursor: req.query.cursor,
+      seed: req.psSession.sid
+    }));
+  });
+
+  app.post('/api/v1/content/quiz/check', contentLimiter, requireSession, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const { id, chosenText, chosenIndex } = req.body || {};
+    if (!id || (typeof chosenText !== 'string' && !Number.isInteger(chosenIndex))) {
+      return res.status(400).json({ error: 'Informe id da questão e resposta escolhida.' });
+    }
+    const graded = checkQuizAnswer({ id, chosenText, chosenIndex, seed: req.psSession.sid });
+    if (!graded) return res.status(404).json({ error: 'Questão não encontrada.' });
+    return res.json(graded);
+  });
+
+  app.get('/api/v1/content/cases', contentLimiter, requireSession, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ items: listClinicalCases() });
+  });
+
+  app.post('/api/v1/content/cases/check', contentLimiter, requireSession, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const { caseId, stepIdx, chosenIdx } = req.body || {};
+    if (!caseId || stepIdx === undefined || chosenIdx === undefined) {
+      return res.status(400).json({ error: 'Informe caseId, stepIdx e chosenIdx.' });
+    }
+    const graded = checkClinicalCaseStep({ caseId, stepIdx, chosenIdx });
+    if (!graded) return res.status(404).json({ error: 'Caso clínico ou etapa não encontrados.' });
+    return res.json(graded);
+  });
+
+  app.get('/api/v1/content/bncc', contentLimiter, requireSession, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json(getBnccCatalog({ id: req.query.id }));
+  });
+
+  // ── Autenticação Admin (scrypt + cookie HttpOnly + CSRF) & Offline Restrito ─
+  app.post('/api/v1/admin/login', adminAuth.handleLogin);
+  app.post('/api/v1/admin/logout', adminAuth.requireAdmin, adminAuth.handleLogout);
+  app.get('/api/v1/admin/me', adminAuth.handleMe);
+  app.post('/api/v1/admin/offline/authorize', adminAuth.requireAdmin, adminAuth.handleAuthorizeOffline);
+  app.post('/api/v1/admin/offline/revoke', adminAuth.requireAdmin, adminAuth.handleRevokeOffline);
+  app.get('/api/v1/offline/status', adminAuth.handleOfflineStatus);
 
   app.post('/api/v1/analyze', analyzeLimiter, async (req, res) => {
     const sequence = req.body && typeof req.body.sequence === 'string' ? req.body.sequence : '';
@@ -185,6 +265,9 @@ export function createApp(cfg = env) {
     state.ready = false;
     globalLimiter.stop();
     analyzeLimiter.stop();
+    sessionLimiter.stop();
+    contentLimiter.stop();
+    adminAuth.stop();
     await analyzePool.shutdown();
   };
 
