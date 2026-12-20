@@ -1,9 +1,15 @@
 import express from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DISEASE_CATALOG } from './src/api/bioinformatics.js';
 import { env, getRedactedEnvSummary } from './src/server/env.js';
-import { createSecurityMiddleware, createCompressionMiddleware, createRateLimiter } from './src/server/security.js';
+import {
+  createSecurityMiddleware,
+  createCompressionMiddleware,
+  createPrecompressedStaticMiddleware,
+  createRateLimiter
+} from './src/server/security.js';
 import { createAnalyzePool } from './src/server/analyze_pool.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -12,6 +18,11 @@ const __dirname = path.dirname(__filename);
 export function createApp(cfg = env) {
   const app = express();
   const state = { ready: true, startedAt: Date.now() };
+  const distDir = path.join(__dirname, 'dist');
+  const useDist = Boolean(cfg.serveDist && fs.existsSync(path.join(distDir, 'beta.html')));
+  if (cfg.serveDist && !useDist) {
+    console.warn('[server] SERVE_DIST ativo, mas dist/beta.html não encontrado. Execute "npm run build". Usando assets de desenvolvimento.');
+  }
   const analyzePool = createAnalyzePool({
     timeoutMs: cfg.analyzeTimeoutMs,
     maxQueue: cfg.analyzeMaxQueue
@@ -46,23 +57,26 @@ export function createApp(cfg = env) {
   // Visualização padrão: ProteinSynthesis 3.0 na raiz (/), preservando clássico em /classic e /index.html
   app.get(['/', '/beta', '/beta.html'], (req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(path.join(__dirname, 'beta.html'));
+    res.sendFile(useDist ? path.join(distDir, 'beta.html') : path.join(__dirname, 'beta.html'));
   });
 
   app.get(['/classic', '/classic.html', '/index.html'], (req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(path.join(__dirname, 'index.html'));
+    const classicFile = useDist && fs.existsSync(path.join(distDir, 'index.html'))
+      ? path.join(distDir, 'index.html')
+      : path.join(__dirname, 'index.html');
+    res.sendFile(classicFile);
   });
 
   // Allowlist explícita de arquivos PWA na raiz
   app.get('/manifest.json', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=3600');
-    res.sendFile(path.join(__dirname, 'manifest.json'));
+    res.sendFile(useDist ? path.join(distDir, 'manifest.json') : path.join(__dirname, 'manifest.json'));
   });
 
   app.get('/sw.js', (req, res) => {
     res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(path.join(__dirname, 'sw.js'));
+    res.sendFile(useDist ? path.join(distDir, 'sw.js') : path.join(__dirname, 'sw.js'));
   });
 
   // Healthcheck & Readiness (Docker / Render / Fly.io / Load Balancers)
@@ -80,8 +94,9 @@ export function createApp(cfg = env) {
       ok: true,
       status: 'ready',
       version: '3.0.0',
+      servingDist: useDist,
       worker: analyzePool.stats(),
-      config: getRedactedEnvSummary(cfg)
+      config: { ...getRedactedEnvSummary(cfg), servingDist: useDist }
     });
   });
 
@@ -115,16 +130,40 @@ export function createApp(cfg = env) {
     }
   });
 
-  // Cache longo para fontes WOFF2 e imagens imutáveis em /assets; demais /assets com ETag + no-cache
+  // Assets estáticos: em produção (useDist), serve bundles imutáveis pré-comprimidos e bloqueia código-fonte bruto
   const immutableStaticOpts = { dotfiles: 'ignore', index: false, etag: true, maxAge: '7d' };
-  app.use('/assets/fonts', express.static(path.join(__dirname, 'assets/fonts'), immutableStaticOpts));
-  app.use('/assets/images', express.static(path.join(__dirname, 'assets/images'), immutableStaticOpts));
-  app.use('/assets', express.static(path.join(__dirname, 'assets'), {
-    dotfiles: 'ignore',
-    index: false,
-    etag: true,
-    setHeaders: (res) => { res.setHeader('Cache-Control', 'no-cache'); }
-  }));
+  if (useDist) {
+    const distBundlesDir = path.join(distDir, 'assets/b');
+    app.use('/assets/b', createPrecompressedStaticMiddleware(distBundlesDir, { immutable: true }));
+    app.use('/assets/b', express.static(distBundlesDir, {
+      dotfiles: 'ignore',
+      index: false,
+      etag: true,
+      maxAge: '365d',
+      immutable: true
+    }));
+    app.use('/assets/fonts', express.static(path.join(distDir, 'assets/fonts'), immutableStaticOpts));
+    app.use('/assets/images', express.static(path.join(distDir, 'assets/images'), immutableStaticOpts));
+    // Bloqueio explícito de fontes brutos da aplicação principal quando servindo dist/
+    app.use(['/assets/js/beta', '/assets/js/shared', '/assets/style/beta', '/assets/style/beta.css', '/assets/style/fonts.css'], (req, res) => {
+      return res.status(404).end();
+    });
+    app.use('/assets', express.static(path.join(distDir, 'assets'), {
+      dotfiles: 'ignore',
+      index: false,
+      etag: true,
+      setHeaders: (res) => { res.setHeader('Cache-Control', 'no-cache'); }
+    }));
+  } else {
+    app.use('/assets/fonts', express.static(path.join(__dirname, 'assets/fonts'), immutableStaticOpts));
+    app.use('/assets/images', express.static(path.join(__dirname, 'assets/images'), immutableStaticOpts));
+    app.use('/assets', express.static(path.join(__dirname, 'assets'), {
+      dotfiles: 'ignore',
+      index: false,
+      etag: true,
+      setHeaders: (res) => { res.setHeader('Cache-Control', 'no-cache'); }
+    }));
+  }
 
   // Handler global de JSON malformado / erros inesperados
   app.use((err, req, res, next) => {

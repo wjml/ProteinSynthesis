@@ -8,6 +8,8 @@
     "start": "node server.js",
     "start:cluster": "node src/server/cluster.js",
     "dev": "node server.js",
+    "build": "node scripts/build_prod.mjs",
+    "build:fast": "node scripts/build_prod.mjs --no-obfuscate",
     "check": "node scripts/lint_and_check.mjs",
     "test:unit": "node --test tests/unit/*.test.mjs",
     "verify": "npm run check && npm run test:unit",
@@ -22,6 +24,8 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
     "@playwright/test": "^1.62.0",
+    "esbuild": "^0.28.2",
+    "javascript-obfuscator": "^5.12.1",
     "playwright": "^1.62.0"
   }
 }

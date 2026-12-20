@@ -1,5 +1,15 @@
 # syntax=docker/dockerfile:1
-# ProteinSynthesis 3.0 — Imagem Docker Multi-Stage Portável (Node 24 Alpine, usuário não-root)
+# ProteinSynthesis 3.0 — Imagem Docker Multi-Stage Portável (Node 24 Alpine, dist/ compilado, usuário não-root)
+
+FROM node:24-alpine AS builder
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY beta.html index.html manifest.json sw.js ./
+COPY assets ./assets
+COPY scripts ./scripts
+COPY src ./src
+RUN npm run build
 
 FROM node:24-alpine AS deps
 WORKDIR /app
@@ -10,6 +20,7 @@ FROM node:24-alpine AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production \
+    SERVE_DIST=true \
     HOST=0.0.0.0 \
     PORT=8080
 
@@ -17,9 +28,9 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup \
     && mkdir -p /app/data && chown -R appuser:appgroup /app
 
 COPY --from=deps --chown=appuser:appgroup /app/node_modules ./node_modules
-COPY --chown=appuser:appgroup package.json server.js beta.html index.html manifest.json sw.js ./
+COPY --from=builder --chown=appuser:appgroup /app/dist ./dist
+COPY --chown=appuser:appgroup package.json server.js index.html ./
 COPY --chown=appuser:appgroup src ./src
-COPY --chown=appuser:appgroup assets ./assets
 
 USER appuser
 EXPOSE 8080

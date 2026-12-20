@@ -114,6 +114,9 @@ export function loadEnvConfig(rawEnv = process.env) {
     130_000
   );
 
+  const obfRaw = String(rawEnv.OBFUSCATE_LEVEL || 'standard').trim().toLowerCase();
+  const buildObfuscateLevel = ['none', 'standard', 'strong'].includes(obfRaw) ? obfRaw : 'standard';
+
   const cfg = {
     nodeEnv,
     isProd,
@@ -131,6 +134,8 @@ export function loadEnvConfig(rawEnv = process.env) {
     allowedHosts: parseCsvSet(rawEnv.ALLOWED_HOSTS, { lowercase: true }),
     enableHsts: parseBool(rawEnv.ENABLE_HSTS, isProd),
     serveDist: parseBool(rawEnv.SERVE_DIST, isProd),
+    buildObfuscateLevel,
+    buildDomainLock: parseCsvSet(rawEnv.BUILD_DOMAIN_LOCK, { lowercase: true }),
     jsonBodyLimit: String(rawEnv.JSON_BODY_LIMIT || '256kb').trim(),
     compressMaxBufferBytes: parseIntClamped(rawEnv.COMPRESS_MAX_BUFFER_BYTES, 2 * 1024 * 1024, 65_536, 16 * 1024 * 1024),
 
@@ -168,6 +173,8 @@ export function getRedactedEnvSummary(cfg = env) {
     webConcurrency: cfg.webConcurrency,
     trustProxy: Boolean(cfg.trustProxy),
     serveDist: cfg.serveDist,
+    buildObfuscateLevel: cfg.buildObfuscateLevel,
+    hasBuildDomainLock: cfg.buildDomainLock.size > 0,
     enableHsts: cfg.enableHsts,
     allowedHostsCount: cfg.allowedHosts.size,
     allowedOriginsCount: cfg.allowedOrigins.size,

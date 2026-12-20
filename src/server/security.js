@@ -4,6 +4,8 @@
  * e compressão Brotli/Gzip com cache LRU e teto de buffer em RAM.
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import zlib from 'node:zlib';
 
 export const BETA_CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';";
@@ -15,7 +17,7 @@ const BLOCKED_PREFIX_RE = /^\/(?:src|tests|scripts|scratch|data|audit|node_modul
 const BLOCKED_ROOT_FILES = new Set([
   '/server.js', '/package.json', '/package-lock.json', '/dockerfile',
   '/docker-compose.yml', '/agents.md', '/.env', '/.env.example', '/.gitignore',
-  '/playwright.config.js'
+  '/playwright.config.js', '/build-manifest.json'
 ]);
 
 export function isBlockedProbePath(rawPath = '') {
@@ -133,6 +135,71 @@ const acceptsEncoding = (ae, name) => {
   if (!new RegExp(`\\b${name}\\b`, 'i').test(ae)) return false;
   return !new RegExp(`\\b${name}\\b[^,]*;\\s*q\\s*=\\s*0(?:\\.0+)?\\b`, 'i').test(ae);
 };
+
+const MIME_BY_EXT = {
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.html': 'text/html; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml; charset=utf-8'
+};
+
+export function createPrecompressedStaticMiddleware(rootDir, { immutable = false, maxAgeSec = 0 } = {}) {
+  const resolvedRoot = path.resolve(rootDir);
+  return (req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const ae = String(req.headers['accept-encoding'] || '');
+    const enc = acceptsEncoding(ae, 'br') ? 'br' : (acceptsEncoding(ae, 'gzip') ? 'gzip' : null);
+    if (!enc) return next();
+
+    let decoded = '';
+    try {
+      decoded = decodeURIComponent(req.path || '');
+    } catch {
+      return next();
+    }
+    if (!decoded || decoded.includes('..') || decoded.includes('\0') || decoded.includes('\\')) return next();
+
+    const rel = decoded.replace(/^\/+/, '');
+    if (!rel) return next();
+    const fullPath = path.resolve(resolvedRoot, rel);
+    if (!fullPath.startsWith(resolvedRoot + path.sep)) return next();
+
+    const ext = path.extname(fullPath).toLowerCase();
+    const contentType = MIME_BY_EXT[ext];
+    if (!contentType) return next();
+
+    const compressedPath = `${fullPath}.${enc}`;
+    let stat;
+    try {
+      stat = fs.statSync(compressedPath);
+      if (!stat.isFile()) return next();
+    } catch {
+      return next();
+    }
+
+    const etag = `W/"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}-${enc}"`;
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Encoding', enc);
+    res.setHeader('Vary', 'Accept-Encoding');
+    res.setHeader('ETag', etag);
+    if (immutable) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (maxAgeSec > 0) {
+      res.setHeader('Cache-Control', `public, max-age=${maxAgeSec}`);
+    } else {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+
+    if (req.headers['if-none-match'] === etag) {
+      return res.status(304).end();
+    }
+    res.setHeader('Content-Length', String(stat.size));
+    if (req.method === 'HEAD') return res.status(200).end();
+    return res.sendFile(compressedPath);
+  };
+}
 
 export function createCompressionMiddleware(cfg) {
   const compressedCache = new Map();
