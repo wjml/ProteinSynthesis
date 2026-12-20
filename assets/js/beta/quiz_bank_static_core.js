@@ -696,5 +696,29 @@ export const STATIC_QUIZ_BANK_CORE = [
     distractors: ['Substituir o DNA por proteína dentro do núcleo', 'Impedir qualquer corte no DNA', 'Produzir hemoglobina diretamente'],
     hint: 'Pense no nome "RNA guia": ele funciona como o endereço GPS que orienta a tesoura molecular.',
     exp: 'Os ~20 nucleotídeos do sgRNA pareiam com a sequência-alvo no DNA adjacente ao PAM, posicionando a Cas9 com precisão.'
+  },
+  {
+    cat: 'molecular', diff: 'facil',
+    q: 'Na fibrose cística (variante CFTR ΔF508), a deleção de exatamente 3 nucleotídeos remove 1 aminoácido (Fenilalanina) sem deslocar os códons seguintes. Essa alteração é:',
+    correct: 'Uma deleção in-frame (mantém o quadro de leitura dos códons seguintes)',
+    distractors: ['Uma mutação frameshift que muda todos os aminoácidos seguintes', 'Uma mutação silenciosa sem efeito na proteína', 'Uma translocação entre dois cromossomos'],
+    hint: 'Como cada códon tem 3 bases, perder um múltiplo de 3 preserva a leitura dos códons posteriores.',
+    exp: 'A perda de 3 nt (c.1521_1523delCTT) remove Phe508 mantendo o quadro de leitura, mas impede o dobramento correto do canal CFTR no RE.'
+  },
+  {
+    cat: 'molecular', diff: 'dificil',
+    q: 'Por que as DNA e RNA polimerases sintetizam ácidos nucleicos exclusivamente no sentido 5\'→3\'?',
+    correct: 'Porque a hidroxila 3\'-OH livre ataca o fosfato α do NTP/dNTP entrante, fornecendo energia pela clivagem de pirofosfato (PPi) e permitindo revisão 3\'→5\'',
+    distractors: ['Porque o carbono 5\' não possui grupo fosfato no nucleotídeo livre', 'Porque as bases purínicas impedem ligação no sentido 3\'→5\'', 'Porque a helicase só abre o DNA a partir do telômero'],
+    hint: 'Pense em qual extremidade da cadeia nascente fornece o nucleófilo (3\'-OH) e o que acontece com o trifosfato se uma base errada for removida.',
+    exp: 'A polimerização 5\'→3\' mantém o grupo trifosfato no nucleotídeo entrante, viabilizando a atividade exonuclease 3\'→5\' sem interromper a síntese.'
+  },
+  {
+    cat: 'molecular', diff: 'dificil',
+    q: 'Como o splicing alternativo (como o salto de éxon / exon skipping) expande a diversidade proteica de um único gene eucariótico?',
+    correct: 'Combinando diferentes éxons do mesmo pré-RNAm para gerar isoformas proteicas distintas com domínios funcionais específicos por tecido',
+    distractors: ['Alterando a sequência de nucleotídeos do DNA genômico no núcleo', 'Mantendo todos os íntrons no RNAm maduro para aumentar a proteína', 'Traduzindo o mesmo códon em aminoácidos aleatórios no ribossomo'],
+    hint: 'Compare quais blocos (éxons) permanecem no RNAm maduro em tecidos diferentes.',
+    exp: 'Fatores reguladores (proteínas SR e hnRNPs) modulam o reconhecimento de sítios de splicing, produzindo múltiplas isoformas a partir de um único gene.'
   }
 ];

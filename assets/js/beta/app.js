@@ -479,6 +479,9 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
         bindAccessibleTablist('#research-mode-tabs', '[data-res-tab]');
       }
       refs.researchStudioApi?.mountLab(target);
+      const curDnaLen = state.currentAnalysis?.lengthNt || 0;
+      const ctxEl = target === 'crispr' ? $('crispr-seq-ctx') : (target === 'research' ? $('res-seq-ctx') : null);
+      if (ctxEl && curDnaLen) ctxEl.textContent = `DNA: ${(state.customTitle || state.activeRef?.gene || 'Bancada').slice(0, 20)} (${curDnaLen} nt)`;
       return;
     }
     if (target === 'regulation' || target === 'clinical') {
@@ -714,7 +717,9 @@ async function init() {
   const inspector = createInspectorManager();
   const syncBasicTourCard = (layer) => {
     const card = $('wb-basic-tour-card');
-    if (card) card.hidden = layer !== 'basic' || tourClosedSession || getPref('proteinSynthesis.basicTourDismissed', '0') === '1';
+    const isHidden = layer !== 'basic' || tourClosedSession || getPref('proteinSynthesis.basicTourDismissed', '0') === '1';
+    if (card) card.hidden = isHidden;
+    if ($('wb-basic-reopen-tour-btn')) $('wb-basic-reopen-tour-btn').hidden = layer !== 'basic' || !isHidden;
   };
 
   const lazyHooks = { atlas: null, evaluation: null };

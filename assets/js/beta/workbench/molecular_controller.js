@@ -18,8 +18,9 @@ import { isHostShelved, unshelveHost } from '../core/dom_shelf.js';
 import { downloadBlob, exportSvgAsPng, copyTextSafe, flashButtonFeedback, showBetaToast } from '../core/svg_export.js';
 import {
   NT_COL_W, NT_BASE_GAP, NT_CODON_GAP,
-  getActiveOrfMeta, computePrefixPx, isCodonBoundary, getOrfCodonIndex, buildNonCodingSpacerCard,
-  renderDuplexDna, renderMrnaTrack, renderHydropathyChart, classifyMutation
+  getActiveOrfMeta, resolveEffectiveOrf, sliceWindowProtein, computePrefixPx,
+  buildNonCodingSpacerCard, buildNoStartCodonNotice,
+  renderDuplexDna, renderMrnaTrack, renderDiffTrack, renderHydropathyChart, classifyMutation
 } from './molecular_tracks.js';
 import {
   MISSION_CATALOG, MISSION_TITLES, MISSION_TOTAL,
@@ -260,27 +261,38 @@ async function refreshWorkbench() {
     seqHeader.textContent = titleText;
     seqHeader.title = `${titleText} (clique duas vezes para renomear)`;
   }
+  const trMode = getPref('proteinSynthesis.translationMode', 'ribosomal') === 'fragment' ? 'fragment' : 'ribosomal';
+  const trBtn = $('wb-translation-mode-btn');
+  if (trBtn) {
+    const isFrag = trMode === 'fragment';
+    trBtn.textContent = isFrag ? 'Modo: Fragmento' : 'Início: AUG';
+    trBtn.setAttribute('aria-pressed', String(isFrag));
+    trBtn.classList.toggle('active', isFrag);
+  }
+  const cmpDna = compareWt ? state.wildDna : '';
+  const isAdv = document.body.getAttribute('data-layer') === 'advanced';
+  const orfMeta = resolveEffectiveOrf(cur, state.selectedOrfFrame, trMode, isAdv);
+  const effectiveAaCount = (orfMeta && orfMeta.hasOrf) ? orfMeta.protein.length : (orfMeta && !orfMeta.hasOrf ? 0 : cur.biochemistry.lengthAa);
   const codeTag = geneticCode === 'mito_vert' ? ' · mtDNA (NCBI #2)' : '';
-  const activeStarts = (GENETIC_CODES[geneticCode] || GENETIC_CODES.standard).starts;
-  const firstTriplet = cur.mrna.slice(0, 3);
-  const altFwdOrf = (!state.selectedOrfFrame && cur.dna.length >= 3 && !activeStarts.has(firstTriplet))
-    ? (cur.orfs || []).find(o => o.hasOrf && !o.isReverse && o.fwdStart > 0)
-    : null;
-  const startHint = altFwdOrf ? ` · Sem AUG na base 1 (ORF em ${altFwdOrf.frame}, +${altFwdOrf.fwdStart}nt)` : '';
-  $('wb-seq-stats').textContent = `${cur.lengthNt} nt · ${cur.biochemistry.lengthAa} aa · GC ${cur.gcPercent}%${codeTag}${startHint}`;
+  const startHint = (orfMeta && orfMeta.hasOrf && orfMeta.fwdStart > 0)
+    ? ` · Início ${orfMeta.frame} (+${orfMeta.fwdStart}nt pré-início)`
+    : (orfMeta && !orfMeta.hasOrf ? ' · Sem AUG (0 aa)' : '');
+  $('wb-seq-stats').textContent = `${cur.lengthNt} nt · ${effectiveAaCount} aa · GC ${cur.gcPercent}%${codeTag}${startHint}`;
+  const ctxLabel = `DNA: ${titleText.slice(0, 20)} (${cur.lengthNt} nt)`;
+  if ($('crispr-seq-ctx')) $('crispr-seq-ctx').textContent = ctxLabel;
+  if ($('res-seq-ctx')) $('res-seq-ctx').textContent = ctxLabel;
   const orfCodeBadge = $('wb-orfs-code-badge');
   if (orfCodeBadge) orfCodeBadge.hidden = geneticCode !== 'mito_vert';
 
-  const cmpDna = compareWt ? state.wildDna : '';
-  const isAdv = document.body.getAttribute('data-layer') === 'advanced';
-  const orfMeta = isAdv ? getActiveOrfMeta(cur, state.selectedOrfFrame) : null;
   const orfBanner = $('wb-orf-banner');
   if (orfBanner) {
-    if (isAdv && orfMeta) {
+    if (orfMeta && ((isAdv && state.selectedOrfFrame) || (orfMeta.hasOrf && orfMeta.fwdStart > 0))) {
       orfBanner.hidden = false;
       orfBanner.textContent = orfMeta.isReverse
         ? `Quadro ${orfMeta.frame} · Reverso (5'→3' ←)`
-        : `Quadro ${orfMeta.frame} · Direto (5'→3' →)`;
+        : (orfMeta.fwdStart > 0
+          ? `Quadro ${orfMeta.frame} · Início em +${orfMeta.fwdStart + 1} nt (${orfMeta.fwdStart} nt pré-início)`
+          : `Quadro ${orfMeta.frame} · Direto (5'→3' →)`);
     } else {
       orfBanner.hidden = true;
     }
@@ -336,33 +348,7 @@ async function refreshWorkbench() {
   renderDuplexDna($('wb-duplex-grid'), visDna, visComp, visCmpDna, orfMeta, winStart, cur.dna.length);
   renderMrnaTrack($('wb-track-rna'), visDna, visComp, visMrna, orfMeta, stopCodonsSet, winStart, cur.dna.length);
 
-  const diffEl = $('wb-track-diff');
-  diffEl.textContent = '';
-  if (compareWt && wild) {
-    const aln = alignNeedlemanWunsch(
-      isWindowed ? wild.dna.slice(winStart, winEnd) : wild.dna,
-      visDna
-    );
-    const len = aln.alignedA.length;
-    for (let i = 0; i < len; i++) {
-      const col = document.createElement('div');
-      const isCodonEnd = isCodonBoundary(i, len, orfMeta, winStart, cur.dna.length);
-      col.className = `bp-col${isCodonEnd ? ' codon-end' : ''}`;
-      const diffCIdx = getOrfCodonIndex(winStart + i, orfMeta);
-      if (diffCIdx >= 0) col.dataset.codonIdx = String(diffCIdx);
-      const span = document.createElement('span');
-      const aCh = aln.alignedA[i];
-      const bCh = aln.alignedB[i];
-      const same = aCh === bCh && aCh !== '-';
-      span.className = `nt-chip ${same ? '' : 'nt-mut'}`;
-      span.textContent = same ? '·' : (bCh === '-' ? '−' : bCh);
-      span.title = same ? `Pos ${winStart + i + 1}: idêntico (${aCh})` : `WT ${aCh} → Atual ${bCh}`;
-      col.appendChild(span);
-      diffEl.appendChild(col);
-    }
-  } else {
-    diffEl.textContent = 'Comparação com Wild-Type desativada.';
-  }
+  renderDiffTrack($('wb-track-diff'), compareWt && wild ? wild.dna : '', visDna, orfMeta, winStart, cur.dna.length, isWindowed);
 
   const mut = classifyMutation(wild, cur);
   const hgvs = compareWt && wild ? formatHgvsVariant(wild, cur) : '';
@@ -397,9 +383,7 @@ async function refreshWorkbench() {
     : seqTrackWidth;
   pGrid.style.minWidth = `${diffTrackWidth}px`;
   const activeProtein = (orfMeta && orfMeta.hasOrf) ? orfMeta.protein : (orfMeta && !orfMeta.hasOrf ? [] : cur.protein);
-  const winAaStart = Math.floor(winStart / 3);
-  const winAaEnd = Math.ceil(winEnd / 3);
-  const visProtein = isWindowed ? activeProtein.slice(winAaStart, winAaEnd) : activeProtein;
+  const visProtein = sliceWindowProtein(activeProtein, orfMeta, winStart, winEnd, isWindowed);
   const visLeadNt = (orfMeta && orfMeta.hasOrf && orfMeta.fwdStart > winStart && orfMeta.fwdStart < winEnd)
     ? (orfMeta.fwdStart - winStart)
     : 0;
@@ -410,10 +394,15 @@ async function refreshWorkbench() {
 
   const startLabel = geneticCode === 'mito_vert' ? 'AUG/AUA/AUU/AUC/GUG' : 'AUG';
   if (orfMeta && !orfMeta.hasOrf) {
-    const msg = document.createElement('span');
-    msg.className = 'empty-track-msg';
-    msg.textContent = `Nenhum códon de iniciação (${startLabel}) encontrado no quadro ${orfMeta.frame}.`;
-    pGrid.appendChild(msg);
+    pGrid.appendChild(buildNoStartCodonNotice({
+      startLabel,
+      frame: orfMeta.frame,
+      onSwitchFragment: () => {
+        setPref('proteinSynthesis.translationMode', 'fragment');
+        state.selectedOrfFrame = null;
+        window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail: { translationMode: 'fragment' } }));
+      }
+    }));
   } else {
     const aaClassCss = (t = '') => {
       if (t.includes('Ácido')) return 'aa-cls-acid';
@@ -535,7 +524,7 @@ async function refreshWorkbench() {
   }
 
   if ($('ins-nt')) $('ins-nt').textContent = `${cleaned.length} nt`;
-  $('ins-length').textContent = `${cur.biochemistry.lengthAa} aa`;
+  $('ins-length').textContent = `${effectiveAaCount} aa`;
   $('ins-gc').textContent = `${cur.gcPercent}%`;
   $('ins-mw').textContent = `${cur.biochemistry.mwKda} kDa`;
   $('ins-pi').textContent = String(cur.biochemistry.pI);
@@ -1052,8 +1041,23 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     }
   });
   refreshRecentBar();
+  $('wb-translation-mode-btn')?.addEventListener('click', () => {
+    const curMode = getPref('proteinSynthesis.translationMode', 'ribosomal') === 'fragment' ? 'fragment' : 'ribosomal';
+    const next = curMode === 'fragment' ? 'ribosomal' : 'fragment';
+    setPref('proteinSynthesis.translationMode', next);
+    if (next === 'fragment') state.selectedOrfFrame = null;
+    window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail: { translationMode: next } }));
+  });
+  $('wb-basic-reopen-tour-btn')?.addEventListener('click', () => {
+    setPref('proteinSynthesis.basicTourDismissed', '0');
+    const card = $('wb-basic-tour-card');
+    if (card) card.hidden = false;
+    $('wb-basic-reopen-tour-btn').hidden = true;
+  });
   window.addEventListener('beta:settings-changed', (ev) => {
-    if (ev?.detail && ('showRecentSeqs' in ev.detail || ev.detail.reset || ev.detail.restored)) refreshRecentBar();
+    const d = ev?.detail || {};
+    if ('showRecentSeqs' in d || d.reset || d.restored) refreshRecentBar();
+    if ('translationMode' in d || d.reset || d.restored) refreshWorkbench();
   });
   bindFastaDropZone({
     dropEl: $('wb-dna-dropzone'),

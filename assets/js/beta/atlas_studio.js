@@ -602,15 +602,31 @@ export function initAtlasStudio({
       const targetLab = btn.dataset.openLab;
       await setMode('workbench');
       document.querySelector(`#beta-lab-switcher [data-lab="${targetLab}"]`)?.click();
-      if (targetLab === 'regulation') {
-        const subMap = { lac: 'operons', trp: 'operons', parp: 'repair', chromatin: 'nmd', imprinting: 'epigenetics' };
-        const sub = subMap[atlasRegTab];
-        if (sub) setTimeout(() => document.querySelector(`#reg-tabs [data-reg-tab="${sub}"]`)?.click(), 120);
-      } else if (targetLab === 'clinical') {
-        const subMap = { cyp2c19: 'pgx', fmr1: 'repeats', artifact: 'vcf', hbs: 'vcf', brca1: 'vcf', tp53: 'vcf' };
-        const sub = subMap[clinCase];
-        if (sub) setTimeout(() => document.querySelector(`#clin-tabs [data-clin-tab="${sub}"]`)?.click(), 120);
-      }
+      setTimeout(() => {
+        if (targetLab === 'regulation') {
+          const subMap = { lac: 'operon', trp: 'operon', parp: 'repair', chromatin: 'nmd', imprinting: 'epigenetics' };
+          const sub = subMap[atlasRegTab];
+          if (sub) document.querySelector(`#reg-mode-tabs [data-reg-tab="${sub}"]`)?.click();
+        } else if (targetLab === 'clinical') {
+          const subMap = { cyp2c19: 'pgx', fmr1: 'repeats', artifact: 'ngs', hbs: 'ngs', brca1: 'ngs', tp53: 'ngs' };
+          const sub = subMap[clinCase];
+          if (sub) document.querySelector(`#clin-mode-tabs [data-clin-tab="${sub}"]`)?.click();
+        } else if (targetLab === 'crispr') {
+          const nuc = $('crispr-nuclease');
+          if (nuc && (crisprEditor === 'cas9' || crisprEditor === 'cas12a')) {
+            nuc.value = crisprEditor;
+            nuc.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        } else if (targetLab === 'mendel') {
+          const mSel = $('atlas-mendel-select')?.value;
+          const mTab = mSel === 'epistasis' ? 'epistasis' : (mSel === 'dihybrid' ? 'dihybrid' : null);
+          if (mTab) document.querySelector(`#mendel-mode-tabs [data-mendel-tab="${mTab}"]`)?.click();
+        } else if (targetLab === 'pedigree') {
+          const pPat = $('atlas-pedigree-select')?.value;
+          const pSel = $('pedigree-pattern');
+          if (pPat && pSel) { pSel.value = pPat; pSel.dispatchEvent(new Event('change', { bubbles: true })); }
+        }
+      }, 140);
     });
   });
 
@@ -673,16 +689,25 @@ export function initAtlasStudio({
     renderSplicingDiagram($('atlas-splicing-diagram'), { spliced, skipExon2, step: spliceStep });
     const view = $('atlas-splicing-view');
     if (view) {
+      const isBasic = document.body?.getAttribute('data-layer') === 'basic';
       if (spliceStep === 1 || !spliced) {
         view.textContent = "Pré-RNAm: 5'-[Éxon 1: AUG GUG]--[Íntron 1]--[Éxon 2: CAC CUG]--[Íntron 2]--[Éxon 3: GAG UAA]-3'";
       } else if (spliceStep === 2) {
-        view.textContent = skipExon2
-          ? "Intermediário Lariat (ΔÉxon 2): ataque 2'-OH inclui Íntrons 1–2 + Éxon 2 no laço excisado"
-          : "Intermediário Lariat: ataque 2'-OH da Adenina (A) fecha ligação 2'-5' + cauda 3'-AG";
+        view.textContent = isBasic
+          ? (skipExon2
+            ? 'Recorte Alternativo: os íntrons e o Éxon 2 são dobrados em laço para sair da receita'
+            : 'Recorte de Íntrons: os trechos não codificantes formam um laço para serem removidos')
+          : (skipExon2
+            ? "Intermediário Lariat (ΔÉxon 2): ataque 2'-OH inclui Íntrons 1–2 + Éxon 2 no laço excisado"
+            : "Intermediário Lariat: ataque 2'-OH da Adenina (A) fecha ligação 2'-5' + cauda 3'-AG");
       } else if (skipExon2) {
-        view.textContent = "Isoforma Alternativa (ΔÉxon 2): 5'-[Éxon 1: AUG GUG]-[Éxon 3: GAG UAA]-3' (3 aa · +EJC)";
+        view.textContent = isBasic
+          ? "RNAm Alternativo (sem Éxon 2): 5'-[Éxon 1: AUG GUG]-[Éxon 3: GAG UAA]-3' (3 aa)"
+          : "Isoforma Alternativa (ΔÉxon 2): 5'-[Éxon 1: AUG GUG]-[Éxon 3: GAG UAA]-3' (3 aa · +EJC)";
       } else {
-        view.textContent = "RNAm Maduro: 5'-[Éxon 1: AUG GUG]-[Éxon 2: CAC CUG]-[Éxon 3: GAG UAA]-3' (5 aa · +EJC)";
+        view.textContent = isBasic
+          ? "RNAm Maduro: 5'-[Éxon 1: AUG GUG]-[Éxon 2: CAC CUG]-[Éxon 3: GAG UAA]-3' (5 aa)"
+          : "RNAm Maduro: 5'-[Éxon 1: AUG GUG]-[Éxon 2: CAC CUG]-[Éxon 3: GAG UAA]-3' (5 aa · +EJC)";
       }
     }
   };

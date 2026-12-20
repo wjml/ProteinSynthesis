@@ -26,6 +26,50 @@ export function getActiveOrfMeta(analysis, frame) {
   return analysis.orfs.find(o => o.frame === frame) || null;
 }
 
+export function resolveEffectiveOrf(analysis, selectedFrame = null, translationMode = 'ribosomal', isAdv = false) {
+  if (!analysis) return null;
+  if (isAdv && selectedFrame) {
+    return getActiveOrfMeta(analysis, selectedFrame);
+  }
+  if (translationMode === 'fragment') return null;
+  const fwdOrfs = (analysis.orfs || []).filter(o => o && !o.isReverse && o.hasOrf);
+  if (fwdOrfs.length) {
+    const start0 = fwdOrfs.find(o => o.fwdStart === 0);
+    if (start0) return start0;
+    const earliest = fwdOrfs.reduce((best, cur) => (cur.fwdStart < best.fwdStart ? cur : best), fwdOrfs[0]);
+    return { ...earliest, autoDetected: true };
+  }
+  return {
+    frame: '+1',
+    offset: 0,
+    isReverse: false,
+    hasOrf: false,
+    protein: [],
+    fwdStart: 0,
+    fwdEnd: 0,
+    autoDetected: true,
+    noStartCodon: true
+  };
+}
+
+export function sliceWindowProtein(activeProtein, orfMeta, winStart, winEnd, isWindowed) {
+  if (!isWindowed) return activeProtein;
+  if (!orfMeta || !orfMeta.hasOrf) {
+    return activeProtein.slice(Math.floor(winStart / 3), Math.ceil(winEnd / 3));
+  }
+  return activeProtein.filter((aa) => {
+    const idx = Math.max(0, (aa.position || 1) - 1);
+    if (orfMeta.isReverse) {
+      const cEnd = orfMeta.fwdEnd - idx * 3;
+      const cStart = cEnd - 3;
+      return cEnd > winStart && cStart < winEnd;
+    }
+    const cStart = orfMeta.fwdStart + idx * 3;
+    const cEnd = cStart + 3;
+    return cEnd > winStart && cStart < winEnd;
+  });
+}
+
 export function isCodonBoundary(i, len, orfMeta, baseOffset = 0, fullLen = len) {
   if (i >= len - 1) return false;
   const absIdx = baseOffset + i;
@@ -107,6 +151,21 @@ export function buildNonCodingSpacerCard({
   return card;
 }
 
+export function buildNoStartCodonNotice({ startLabel = 'AUG', frame = '+1', onSwitchFragment } = {}) {
+  const wrap = document.createElement('span');
+  wrap.className = 'empty-track-msg wb-no-start-msg';
+  const txt = document.createElement('span');
+  txt.textContent = `Sem códon de início (${startLabel}) no quadro ${frame} — tradução ribossomal não iniciada. `;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'beta-btn-mini';
+  btn.id = 'wb-switch-fragment-btn';
+  btn.textContent = 'Ler como fragmento (sem AUG)';
+  btn.addEventListener('click', () => onSwitchFragment?.());
+  wrap.append(txt, btn);
+  return wrap;
+}
+
 export function computePrefixPx(startIdx, len, orfMeta, baseOffset = 0, fullLen = len) {
   let px = 0;
   for (let i = 0; i < startIdx; i++) {
@@ -181,6 +240,41 @@ export function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMet
     col.appendChild(botShape);
 
     container.appendChild(col);
+  }
+}
+
+export function renderDiffTrack(diffEl, wildDna, visDna, orfMeta, winStart, fullLen, isWindowed) {
+  if (!diffEl) return;
+  diffEl.textContent = '';
+  if (!wildDna) {
+    diffEl.textContent = 'Comparação com Wild-Type desativada.';
+    return;
+  }
+  const aln = alignNeedlemanWunsch(
+    isWindowed ? wildDna.slice(winStart, winStart + visDna.length) : wildDna,
+    visDna
+  );
+  const len = aln.alignedA.length;
+  let bPos = winStart;
+  for (let i = 0; i < len; i++) {
+    const aCh = aln.alignedA[i];
+    const bCh = aln.alignedB[i];
+    const col = document.createElement('div');
+    const relPos = bPos - winStart;
+    const isCodonEnd = bCh !== '-' && isCodonBoundary(relPos, visDna.length, orfMeta, winStart, fullLen);
+    col.className = `bp-col${isCodonEnd ? ' codon-end' : ''}`;
+    if (bCh !== '-') {
+      const diffCIdx = getOrfCodonIndex(bPos, orfMeta);
+      if (diffCIdx >= 0) col.dataset.codonIdx = String(diffCIdx);
+    }
+    const span = document.createElement('span');
+    const same = aCh === bCh && aCh !== '-';
+    span.className = `nt-chip ${same ? '' : 'nt-mut'}`;
+    span.textContent = same ? '·' : (bCh === '-' ? '−' : bCh);
+    span.title = same ? `Pos ${bPos + 1}: idêntico (${aCh})` : `WT ${aCh} → Atual ${bCh}`;
+    col.appendChild(span);
+    diffEl.appendChild(col);
+    if (bCh !== '-') bPos++;
   }
 }
 

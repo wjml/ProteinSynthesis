@@ -172,7 +172,7 @@
               </div>
               <div class="concept-card">
                 <h3>3. Tradução (RNA → Proteína)</h3>
-                <p>Ribossomos (80S/70S) leem códons 5'→3' com auxílio de tRNAs e sintetizam polipeptídeos N→C.</p>
+                <p>Ribossomos (80S/70S) leem códons 5'→3' com auxílio de <span class="has-glossary" data-glossary="trna" tabindex="0">tRNAs</span> e sintetizam polipeptídeos N→C.</p>
               </div>
               <div class="concept-card">
                 <h3>4. Dobramento (1ª → 4ª Ordem)</h3>
@@ -268,7 +268,7 @@
                 <p>Carrega a cópia codificante do DNA até o ribossomo substituindo Timina (T) por Uracila (U).</p>
               </div>
               <div class="concept-card" data-visible-layers="basic">
-                <h3>Na Prática: Éxons vs. Íntrons</h3>
+                <h3>Na Prática: <span class="has-glossary" data-glossary="exon" tabindex="0">Éxons</span> vs. <span class="has-glossary" data-glossary="intron" tabindex="0">Íntrons</span></h3>
                 <p>Desmarque "Aplicar Splicing" acima para ver os íntrons (GU·A·AG) ainda presos; ao marcar, apenas os éxons permanecem no RNAm maduro.</p>
               </div>
               <div class="concept-card" data-visible-layers="intermediate advanced">
@@ -284,7 +284,7 @@
           </div>
 
           <div id="atlas-ch-codons" class="atlas-chapter" hidden>
-            <div class="atlas-kicker">Capítulo 4 · Código Genético Degenerado</div>
+            <div class="atlas-kicker">Capítulo 4 · <span class="has-glossary" data-glossary="codon" tabindex="0">Código Genético</span> Degenerado</div>
             <h1>Roda de Códons SVG &amp; Matriz Completa</h1>
             <p class="atlas-lead">Leia do centro (1ª base 5') para a borda (3ª base 3') ou clique em qualquer códon da
               tabela abaixo para inspecioná-lo (duplo clique ou botão ao lado envia para a Bancada Molecular):</p>
@@ -395,7 +395,7 @@
             <div class="atlas-concepts-grid">
               <div class="concept-card">
                 <h3>Básica: Tipos de Mutação</h3>
-                <p>Trocas pontuais podem mudar 1 aminoácido (<em>missense</em>, HbS) ou gerar parada prematura (<em>nonsense</em>, Beta-Talassemia); perdas de 3 bases removem 1 resíduo (ΔF508).</p>
+                <p>Trocas pontuais podem mudar 1 aminoácido (<em>missense</em>, <span class="has-glossary" data-glossary="hbs" tabindex="0">HbS</span>) ou gerar parada prematura (<em>nonsense</em>, Beta-Talassemia); perdas de 3 bases removem 1 resíduo (ΔF508).</p>
               </div>
               <div class="concept-card" data-visible-layers="basic">
                 <h3>Na Prática: Compare Alelos</h3>
@@ -944,6 +944,8 @@
                       </button>
                     </div>
                   </details>
+                  <button type="button" class="beta-btn-mini" id="wb-translation-mode-btn" aria-pressed="false" title="Alternar entre tradução ribossomal (exige códon de início AUG) e leitura livre de fragmento desde a 1ª base">Início: AUG</button>
+                  <button type="button" class="beta-btn-mini" id="wb-basic-reopen-tour-btn" data-visible-layers="basic" hidden title="Reabrir roteiro guiado da Camada Básica"><i class="fas fa-compass" aria-hidden="true"></i> Roteiro</button>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="molecular" title="Guia prático deste módulo"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
                   <button type="button" class="beta-btn-mini" data-jump-atlas="dogma" title="Ler teoria correspondente no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
@@ -1233,6 +1235,7 @@
               <div class="wb-section-head">
                 <h2>Editor Genômico CRISPR-Cas9 / Cas12a</h2>
                 <div class="wb-compare-group">
+                  <span class="orf-frame-badge mono" id="crispr-seq-ctx">DNA: Bancada</span>
                   <span class="badge mono has-glossary" id="crispr-pam-badge" data-glossary="pam" tabindex="0">PAM: 5'-NGG-3' (±)</span>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="crispr"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
                   <button type="button" class="beta-btn-mini" data-jump-atlas="crispr" title="Ler Cap. 6 CRISPR no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
@@ -1806,6 +1809,7 @@
               <div class="wb-section-head">
                 <div class="lab-head-title-row">
                   <h2>Laboratório de Diagnóstico Molecular</h2>
+                  <span class="orf-frame-badge mono" id="res-seq-ctx">DNA: Bancada</span>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="research"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
                   <button type="button" class="beta-btn-mini" data-jump-atlas="rna" title="Ler Cap. 3 RNA &amp; Diagnóstico no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
@@ -2045,7 +2049,7 @@
                   <button type="button" class="beta-btn-mini active" data-reg-tab="operon">Operons lac / trp</button>
                   <button type="button" class="beta-btn-mini" data-reg-tab="repair">Reparo &amp; PARPi</button>
                   <button type="button" class="beta-btn-mini" data-reg-tab="epigenetics">Epigenética &amp; Imprinting</button>
-                  <button type="button" class="beta-btn-mini" data-reg-tab="nmd">Splicing &amp; NMD (50–55 nt)</button>
+                  <button type="button" class="beta-btn-mini has-glossary" data-reg-tab="nmd" data-glossary="nmd">Splicing &amp; NMD (50–55 nt)</button>
                 </div>
               </div>
 
@@ -3714,6 +3718,13 @@
                 <option value="1">1 resíduo (exato)</option>
                 <option value="9">9 resíduos (solubilidade)</option>
                 <option value="19">19 resíduos (transmembrana +1.6)</option>
+              </select>
+            </label>
+            <label class="settings-row">
+              <span>Regra de início da tradução (Bancada)</span>
+              <select id="cfg-translation-mode">
+                <option value="ribosomal" selected>Ribossomal — exige códon de início AUG (Padrão)</option>
+                <option value="fragment">Fragmento livre — traduz desde a 1ª base (ENEM / CDS parcial)</option>
               </select>
             </label>
             <label class="settings-row is-check">

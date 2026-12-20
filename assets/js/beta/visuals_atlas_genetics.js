@@ -549,9 +549,12 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
   }
 
   if (hasBlank) {
+    const basicHint = !isEpi
+      ? 'Clique em uma célula do quadro ou cartão para destacar os pares equivalentes ("_" = qualquer 2º alelo).'
+      : 'Clique em um cartão fenotípico para destacar os genótipos correspondentes ("_" = qualquer 2º alelo).';
     svg.appendChild(elSvg('text', { x: 300, y: viewH - 9, 'text-anchor': 'middle', 'font-size': 8.6, fill: 'var(--muted)' },
       isBasic
-        ? 'Clique em uma célula do quadro ou cartão para destacar os pares equivalentes ("_" = qualquer 2º alelo).'
+        ? basicHint
         : 'Notação "_" = qualquer segundo alelo (ex.: Y_ = YY ou Yy) · Clique em qualquer célula para destacar fenótipos.'));
   }
 
@@ -768,25 +771,33 @@ export function renderAtlasCytogenSvg(host, mode = 'normal', { phase = 'meiosis2
       title: isBasic ? 'MITOSE (1 CÉLULA → 2 CÉLULAS IDÊNTICAS 2n)' : 'MITOSE EQUACIONAL (2n → 2 Células 2n Idênticas)',
       gametes: ['2n', '2n'],
       color: 'var(--strand-lead)',
-      caption: 'Na Mitose, cromossomos duplicados se alinham individualmente na placa metafásica com fibras bipolares anfitélicas e suas cromátides-irmãs separam-se igualmente para gerar duas células somáticas 2n.'
+      caption: isBasic
+        ? 'Na Mitose, os cromossomos duplicados se alinham no centro da célula e se dividem igualmente, formando duas células-filhas idênticas (2n).'
+        : 'Na Mitose, cromossomos duplicados se alinham individualmente na placa metafásica com fibras bipolares anfitélicas e suas cromátides-irmãs separam-se igualmente para gerar duas células somáticas 2n.'
     },
     normal: {
       title: isBasic ? 'MEIOSE NORMAL (4 GAMETAS SAUDÁVEIS n)' : 'MEIOSE NORMAL (DISJUNÇÃO CORRETA · Crossing-over)',
       gametes: ['n', 'n', 'n', 'n'],
       color: 'var(--success)',
-      caption: 'Homólogos recombinam no paquíteno da Prófase I (crossing-over), separam-se na Meiose I em 2 células-filhas e as cromátides-irmãs segregam na Meiose II → 4 gametas euploides (n).'
+      caption: isBasic
+        ? 'Na Meiose normal, os cromossomos trocam pedaços (crossing-over) e passam por duas divisões, formando 4 gametas saudáveis com metade dos cromossomos (n).'
+        : 'Homólogos recombinam no paquíteno da Prófase I (crossing-over), separam-se na Meiose I em 2 células-filhas e as cromátides-irmãs segregam na Meiose II → 4 gametas euploides (n).'
     },
     m1: {
       title: isBasic ? 'ERRO NA MEIOSE I (CROMOSSOMOS NÃO SEPARAM)' : 'NÃO-DISJUNÇÃO NA MEIOSE I (PAR HOMÓLOGO JUNTO)',
       gametes: ['n+1', 'n+1', 'n−1', 'n−1'],
       color: 'var(--danger)',
-      caption: 'Erro em Meiose I: o par de homólogos não se separa na Anáfase I e migra para o mesmo polo → 100% gametas aneuploides (2 dissômicos heterodissômicos + 2 nulissômicos).'
+      caption: isBasic
+        ? 'Erro na 1ª divisão da Meiose: o par de cromossomos vai junto para o mesmo lado, deixando todos os 4 gametas com cromossomo sobrando (n+1) ou faltando (n−1).'
+        : 'Erro em Meiose I: o par de homólogos não se separa na Anáfase I e migra para o mesmo polo → 100% gametas aneuploides (2 dissômicos heterodissômicos + 2 nulissômicos).'
     },
     m2: {
       title: isBasic ? 'ERRO NA MEIOSE II (METADE DOS GAMETAS ALTERADA)' : 'NÃO-DISJUNÇÃO NA MEIOSE II (CROMÁTIDES IRMÃS)',
       gametes: ['n', 'n', 'n+1', 'n−1'],
       color: 'var(--base-t)',
-      caption: 'Meiose I normal (2 células-filhas), mas falha na separação das cromátides-irmãs em uma célula na Meiose II → 50% gametas normais (n) + 25% (n+1 isodissomia) + 25% (n−1).'
+      caption: isBasic
+        ? 'A 1ª divisão ocorre bem, mas na 2ª divisão um par de cópias não se separa → metade dos gametas sai normal (n) e metade sai alterada (n+1 e n−1).'
+        : 'Meiose I normal (2 células-filhas), mas falha na separação das cromátides-irmãs em uma célula na Meiose II → 50% gametas normais (n) + 25% (n+1 isodissomia) + 25% (n−1).'
     }
   };
   const cfg = modes[mode] || modes.normal;

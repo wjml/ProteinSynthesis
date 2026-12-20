@@ -21,6 +21,7 @@ export const SETTINGS_DEFAULTS = {
   inspectorMode: 'always_open', // 'always_open' | 'auto'
   codingMode: false,         // false = Molde 3'→5' | true = Codificante 5'→3' NCBI
   geneticCode: 'standard',   // 'standard' | 'mito_vert'
+  translationMode: 'ribosomal', // 'ribosomal' (exige AUG) | 'fragment' (livre desde nt 1)
   defaultCompareWt: true,    // Comparar WT ativo por padrão
   showRecentSeqs: false,     // Histórico "Recentes" na Bancada (oculto por padrão)
   hydroWindow: 1,            // 1 | 3 | 5 | 7
@@ -58,6 +59,7 @@ export function getAppSettings() {
     inspectorMode: getPref('proteinSynthesis.inspectorMode', SETTINGS_DEFAULTS.inspectorMode) === 'auto' ? 'auto' : 'always_open',
     codingMode: getPref('proteinSynthesis.defaultCodingMode', '0') === '1',
     geneticCode: getPref('proteinSynthesis.defaultGeneticCode', SETTINGS_DEFAULTS.geneticCode) === 'mito_vert' ? 'mito_vert' : 'standard',
+    translationMode: getPref('proteinSynthesis.translationMode', SETTINGS_DEFAULTS.translationMode) === 'fragment' ? 'fragment' : 'ribosomal',
     defaultCompareWt: getPref('proteinSynthesis.defaultCompareWt', '1') !== '0',
     showRecentSeqs: getPref('proteinSynthesis.showRecentSeqs', '0') === '1',
     hydroWindow: [1, 9, 19].includes(hwNum) ? hwNum : 1,
@@ -250,6 +252,7 @@ export function initSettingsModal({
     if ($('cfg-inspector-mode')) $('cfg-inspector-mode').value = cfg.inspectorMode;
     if ($('cfg-coding-mode')) $('cfg-coding-mode').value = (codingEl ? codingEl.checked : cfg.codingMode) ? 'coding' : 'template';
     if ($('cfg-genetic-code')) $('cfg-genetic-code').value = codeSel ? codeSel.value : cfg.geneticCode;
+    if ($('cfg-translation-mode')) $('cfg-translation-mode').value = cfg.translationMode;
     if ($('cfg-default-wt')) $('cfg-default-wt').checked = wtEl ? wtEl.checked : cfg.defaultCompareWt;
     if ($('cfg-show-recent-seqs')) $('cfg-show-recent-seqs').checked = cfg.showRecentSeqs;
     if ($('cfg-hydro-window')) $('cfg-hydro-window').value = String(hydroEl ? hydroEl.value : cfg.hydroWindow);
@@ -394,6 +397,11 @@ export function initSettingsModal({
       setPref('proteinSynthesis.defaultGeneticCode', code);
       applyGeneticCode?.(code);
     });
+    $('cfg-translation-mode')?.addEventListener('change', (e) => {
+      const mode = e.target.value === 'fragment' ? 'fragment' : 'ribosomal';
+      setPref('proteinSynthesis.translationMode', mode);
+      emitSettingsChanged({ translationMode: mode });
+    });
     $('cfg-default-wt')?.addEventListener('change', (e) => {
       const on = Boolean(e.target.checked);
       setPref('proteinSynthesis.defaultCompareWt', on ? '1' : '0');
@@ -470,6 +478,7 @@ export function initSettingsModal({
       applyCodingMode?.(false);
       setPref('proteinSynthesis.defaultGeneticCode', 'standard');
       applyGeneticCode?.('standard');
+      setPref('proteinSynthesis.translationMode', 'ribosomal');
       setPref('proteinSynthesis.defaultCompareWt', '1');
       setPref('proteinSynthesis.showRecentSeqs', '0');
       const wtEl = $('wb-compare-wt');
@@ -487,7 +496,7 @@ export function initSettingsModal({
       setPref('proteinSynthesis.enemTimerMode', 'standard');
       const enemSel = $('enem-timer-mode');
       if (enemSel) enemSel.value = 'standard';
-      emitSettingsChanged({ reset: true, poeMode: 'on', showRecentSeqs: false });
+      emitSettingsChanged({ reset: true, poeMode: 'on', showRecentSeqs: false, translationMode: 'ribosomal' });
       syncFormFromLiveState();
       showToast?.('Preferências restauradas para o padrão.', 'fa-undo');
     });
@@ -519,7 +528,7 @@ export function initSettingsModal({
         applyCodingMode?.(restored.codingMode);
         applyGeneticCode?.(restored.geneticCode);
         applyAnimSpeedToSelects(restored.animSpeedMult);
-        emitSettingsChanged({ restored: true, poeMode: restored.poeMode, showRecentSeqs: restored.showRecentSeqs });
+        emitSettingsChanged({ restored: true, poeMode: restored.poeMode, showRecentSeqs: restored.showRecentSeqs, translationMode: restored.translationMode });
         syncFormFromLiveState();
         showToast?.('Backup local restaurado com sucesso!', 'fa-check');
       } catch (err) {
