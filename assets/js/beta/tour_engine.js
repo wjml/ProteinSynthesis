@@ -1,6 +1,6 @@
 /**
  * assets/js/beta/tour_engine.js
- * Motor de Tour Guiado Interativo da ProteinSynthesis Beta 3.0:
+ * Motor de Tour Guiado Interativo da ProteinSynthesis 3.0:
  * - Spotlight recortado + Cursor simulado animado com efeito de clique (ripple)
  * - Inclusões e ações reais ao vivo (HbS, mutação base #20, Estúdios 1–4, Labs, Atlas, Avaliação)
  * - Suporte nativo a Top Layer de <dialog> (re-parent automático sobre os Estúdios abertos)

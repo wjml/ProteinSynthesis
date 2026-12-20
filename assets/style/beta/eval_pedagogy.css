@@ -471,6 +471,8 @@ body[data-layer="basic"] .eval-hub-tabs .is-teacher-tab:not(.active) {
   background: transparent;
   border: none;
   overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .atlas-toc-rail #atlas-chapter-tabs .beta-btn-mini,

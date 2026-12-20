@@ -530,7 +530,7 @@ export function initResearchStudio({
       const codes = [...acmgSelected];
       const res = classifyAcmg2015(codes);
       const md = [
-        '# Relatório de Classificação ACMG/AMP 2015 — ProteinSynthesis Beta 3.0',
+        '# Relatório de Classificação ACMG/AMP 2015 — ProteinSynthesis 3.0',
         '',
         `- **Classificação:** ${res.tier} — ${res.label}`,
         `- **Critérios selecionados (${codes.length}):** ${codes.length ? codes.join(', ') : 'Nenhum'}`,

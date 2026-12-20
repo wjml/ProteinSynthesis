@@ -32,6 +32,7 @@ export function renderAtlasRegulationSvg(host, {
   trpHigh = false,
   brcaMut = true,
   parpInhib = true,
+  imprintOrigin = 'paternal',
   captionHost = null
 } = {}) {
   if (!host) return;
@@ -275,6 +276,52 @@ export function renderAtlasRegulationSvg(host, {
     return;
   }
 
+  if (tab === 'imprinting') {
+    const isPatDel = imprintOrigin !== 'maternal';
+    const synClr = isPatDel ? 'var(--accent)' : 'var(--base-u)';
+    svg.appendChild(elSvg('text', { x: 22, y: 26, 'font-size': 9.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: synClr },
+      isBasic ? 'IMPRINTING 15q · ORIGEM MATERNA VS PATERNA' : 'IMPRINTING GENÔMICO 15q11–q13 (PRADER-WILLI vs ANGELMAN)'));
+    const impParts = [];
+    emit3dCapsule(impParts, {
+      x: 28, y: 46, width: 284, height: 50, rx: 10,
+      fill: isPatDel ? 'color-mix(in srgb, var(--danger) 12%, var(--surface))' : 'var(--surface)',
+      stroke: isPatDel ? 'var(--danger)' : 'var(--strand-lead)', strokeWidth: 1.5, label: '', shadowFilter: 'url(#a10r-shadow)'
+    });
+    impParts.push(
+      `<text x="42" y="64" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${isPatDel ? 'var(--danger)' : 'var(--strand-lead)'}">Cromossomo 15 Paterno (♂) ${isPatDel ? '— DELETADO!' : '— Íntegro'}</text>`,
+      `<text x="42" y="82" font-size="7.6" font-family="IBM Plex Mono, monospace" fill="currentColor">${isPatDel ? '✕ Perda de SNRPN/NDN (única cópia ativa)' : '✓ SNRPN ativo · UBE3A silenciado por antissenso'}</text>`
+    );
+    emit3dCapsule(impParts, {
+      x: 28, y: 108, width: 284, height: 50, rx: 10,
+      fill: !isPatDel ? 'color-mix(in srgb, var(--danger) 12%, var(--surface))' : 'var(--surface)',
+      stroke: !isPatDel ? 'var(--danger)' : 'var(--base-u)', strokeWidth: 1.5, label: '', shadowFilter: 'url(#a10r-shadow)'
+    });
+    impParts.push(
+      `<text x="42" y="126" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${!isPatDel ? 'var(--danger)' : 'var(--base-u)'}">Cromossomo 15 Materno (♀) ${!isPatDel ? '— DELETADO!' : '— Íntegro'}</text>`,
+      `<text x="42" y="144" font-size="7.6" font-family="IBM Plex Mono, monospace" fill="currentColor">${!isPatDel ? '✕ Perda de UBE3A neuronal (única cópia ativa)' : '✓ UBE3A ativo · SNRPN metilado (CH₃ silenciado)'}</text>`
+    );
+    emit3dCapsule(impParts, {
+      x: 344, y: 52, width: 270, height: 100, rx: 12,
+      fill: `color-mix(in srgb, ${synClr} 14%, var(--surface))`, stroke: synClr, strokeWidth: 1.8, label: '', shadowFilter: 'url(#a10r-shadow)'
+    });
+    impParts.push(
+      `<text x="479" y="76" text-anchor="middle" font-size="9.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${synClr}">${isPatDel ? 'SÍNDROME DE PRADER-WILLI' : 'SÍNDROME DE ANGELMAN'}</text>`,
+      `<text x="479" y="98" text-anchor="middle" font-size="8.0" font-weight="700" fill="currentColor">${isPatDel ? 'Perda da expressão paterna (SNRPN)' : 'Perda da expressão materna (UBE3A)'}</text>`,
+      `<text x="479" y="118" text-anchor="middle" font-size="7.6" fill="var(--muted)">${isPatDel ? 'Hipotonia neonatal · hiperfagia · UPD mat.' : 'Ataxia · epilepsia · sorriso frequente · UPD pat.'}</text>`,
+      `<text x="479" y="138" text-anchor="middle" font-size="7.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="${synClr}">Mesma deleção 15q · fenótipo depende do genitor!</text>`
+    );
+    appendGroup(svg, impParts.join(''));
+    svg.appendChild(elSvg('text', { x: 320, y: 180, 'text-anchor': 'middle', 'font-size': 8.0, fill: 'var(--muted)' },
+      'Metilação diferencial (CH₃) silencia um alelo conforme a origem parental — diagnosticado por MS-MLPA.'));
+    host.appendChild(svg);
+    if (captionHost) {
+      captionHost.textContent = isPatDel
+        ? 'Deleção 15q11–q13 no alelo paterno (ou dissomia uniparental materna) causa Prader-Willi porque o alelo materno de SNRPN já está metilado.'
+        : 'Deleção 15q11–q13 no alelo materno (ou UPD paterna) causa Angelman porque o gene neuronal UBE3A só é expresso a partir da cópia materna.';
+    }
+    return;
+  }
+
   // Tab: Cromatina 3D & NMD (Eucarioto)
   svg.appendChild(elSvg('text', { x: 22, y: 24, 'font-size': 9.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
     acetylated
@@ -421,10 +468,21 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
     },
     cyp2c19: {
       title: 'CYP2C19*2 (c.681G>A · Splicing)',
+      isPgx: true,
+      pgxTier: 0,
       vcf: { dp: '86×', vaf: '100% (*2/*2)', sor: '0.9 (PASS)', altCount: 8, strandBias: false, fail: false },
-      acmg: { tier: 4, cls: 'FARMACOGENE PM', tags: 'CPIC Nível 1A · AS = 0', clr: 'var(--base-a)' },
+      acmg: { tier: -1, cls: 'FARMACOGENE · PM', tags: 'CPIC Nível 1A · AS = 0', clr: 'var(--base-a)' },
       action: { l1: 'Evitar Clopidogrel!', l2: 'Trocar p/ Prasugrel/Ticagr.', badge: 'CPIC Activity Score = 0', clr: 'var(--danger)' },
-      caption: 'Metabolizador Pobre (PM · Activity Score = 0) não bioativa o pró-fármaco Clopidogrel — diretriz CPIC Nível 1A recomenda trocar o antiplaquetário para evitar trombose de stent.'
+      caption: 'Metabolizador Pobre (PM · Activity Score = 0) não bioativa o pró-fármaco Clopidogrel — diretriz CPIC Nível 1A (classificação farmacogenética, não ACMG mendeliana) recomenda trocar o antiplaquetário.'
+    },
+    fmr1: {
+      title: 'FMR1 5\'-UTR (Expansão CGG >200×)',
+      isRepeat: true,
+      repeatTier: 3,
+      vcf: { dp: 'TP-PCR / Long-Read', vaf: 'Alelo 240× CGG (Metilado)', sor: 'PASS', altCount: 7, strandBias: false, fail: false },
+      acmg: { tier: -1, cls: 'MUTAÇÃO PLENA (>200×)', tags: 'Hipermetilação CpG · Silenc.', clr: 'var(--danger)' },
+      action: { l1: 'Síndrome do X Frágil', l2: 'Aconselhamento (Sherman)', badge: 'Expansão na transmissão ♀', clr: 'var(--danger)' },
+      caption: 'Expansão de trinucleotídeos CGG em FMR1 (>200 cópias) desencadeia hipermetilação CpG e silenciamento da proteína FMRP; pré-mutações (55–200×) expandem para mutação plena na transmissão materna (Paradoxo de Sherman).'
     },
     artifact: {
       title: 'chr17:7675088 G>A (Artefato de Sequenciamento)',
@@ -435,6 +493,7 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
     }
   };
   const cfg = cases[caseKey] || cases.hbs;
+  const isBasic = getAtlasLayer() === 'basic';
   const svg = elSvg('svg', { viewBox: '0 0 660 226', role: 'img', 'aria-label': `Pipeline clínico ${cfg.title}` });
   const c11Defs = elSvg('defs');
   c11Defs.innerHTML = build3dDefs('a11c');
@@ -451,7 +510,7 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
     fill: 'var(--surface)', stroke: qcClr, strokeWidth: 1.6, label: '', shadowFilter: 'url(#a11c-shadow)'
   });
   parts.push(
-    `<text x="120" y="54" text-anchor="middle" font-size="8.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${qcClr}">1. MINI PILEUP NGS (VCF)</text>`,
+    `<text x="120" y="54" text-anchor="middle" font-size="8.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${qcClr}">${isBasic ? '1. LEITURA DO DNA (EXAME)' : (cfg.isRepeat ? '1. ENSAIO DE REPETIÇÕES (CGG)' : '1. MINI PILEUP NGS (VCF)')}</text>`,
     `<text x="30" y="70" font-size="7.8" font-family="IBM Plex Mono, monospace" fill="currentColor">DP: ${cfg.vcf.dp} · SOR: ${cfg.vcf.sor}</text>`,
     `<text x="30" y="83" font-size="7.6" font-weight="700" font-family="IBM Plex Mono, monospace" fill="${cfg.vcf.fail ? 'var(--danger)' : 'var(--accent)'}">VAF: ${cfg.vcf.vaf}</text>`,
     `<line x1="118" y1="90" x2="118" y2="174" stroke="var(--danger)" stroke-width="1.1" stroke-dasharray="2 2" opacity="0.65"/>`
@@ -475,35 +534,63 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
   // Seta 1 -> 2
   parts.push(`<path d="M 224 116 H 242" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="4 2"/><polygon points="240,111 248,116 240,121" fill="var(--accent)"/>`);
 
-  // Painel 2: Termômetro ACMG/AMP 5 Níveis
+  // Painel 2: Termômetro ACMG (Mendeliano) OU Régua CPIC (Farmacogene) OU Faixas de Repetição (FMR1)
   emit3dCapsule(parts, {
     x: 250, y: 38, width: 196, height: 158, rx: 10,
     fill: 'var(--surface)', stroke: cfg.acmg.clr, strokeWidth: 1.6, label: '', shadowFilter: 'url(#a11c-shadow)'
   });
-  parts.push(`<text x="348" y="54" text-anchor="middle" font-size="8.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${cfg.acmg.clr}">2. TERMÔMETRO ACMG / CPIC</text>`);
-  const tiers = [
-    { lbl: 'B', clr: 'var(--success)' },
-    { lbl: 'LB', clr: 'var(--strand-lead)' },
-    { lbl: 'VUS', clr: 'var(--base-t)' },
-    { lbl: 'LP', clr: 'var(--warn)' },
-    { lbl: 'P', clr: 'var(--danger)' }
-  ];
+  const rulerTitle = cfg.isPgx
+    ? (isBasic ? '2. RESPOSTA A FÁRMACO (CPIC)' : '2. FENÓTIPO CPIC (FARMACOGENE)')
+    : (cfg.isRepeat
+      ? (isBasic ? '2. TAMANHO DA REPETIÇÃO' : '2. FAIXAS DE EXPANSÃO CGG')
+      : (isBasic ? '2. CLASSIFICAÇÃO DO RISCO' : '2. TERMÔMETRO ACMG/AMP'));
+  parts.push(`<text x="348" y="54" text-anchor="middle" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${cfg.acmg.clr}">${rulerTitle}</text>`);
+  const tiers = cfg.isPgx
+    ? [
+      { lbl: 'PM', clr: 'var(--danger)' },
+      { lbl: 'IM', clr: 'var(--warn)' },
+      { lbl: 'NM', clr: 'var(--success)' },
+      { lbl: 'RM', clr: 'var(--strand-lead)' },
+      { lbl: 'UM', clr: 'var(--base-a)' }
+    ]
+    : (cfg.isRepeat
+      ? [
+        { lbl: '<45', clr: 'var(--success)' },
+        { lbl: 'Cinza', clr: 'var(--strand-lead)' },
+        { lbl: 'Pré', clr: 'var(--warn)' },
+        { lbl: '>200', clr: 'var(--danger)' }
+      ]
+      : [
+        { lbl: 'B', clr: 'var(--success)' },
+        { lbl: 'LB', clr: 'var(--strand-lead)' },
+        { lbl: 'VUS', clr: 'var(--base-t)' },
+        { lbl: 'LP', clr: 'var(--warn)' },
+        { lbl: 'P', clr: 'var(--danger)' }
+      ]);
+  const activeTierIdx = cfg.isPgx ? cfg.pgxTier : (cfg.isRepeat ? cfg.repeatTier : cfg.acmg.tier);
+  const stepW = tiers.length === 4 ? 42 : 34;
+  const boxW = tiers.length === 4 ? 39 : 31;
   tiers.forEach((tr, idx) => {
-    const tx = 264 + idx * 34;
-    const active = idx === cfg.acmg.tier;
+    const tx = 264 + idx * stepW;
+    const active = idx === activeTierIdx;
     parts.push(
-      `<rect x="${tx}" y="68" width="31" height="18" rx="4" fill="color-mix(in srgb, ${tr.clr} ${active ? '86%' : '18%'}, var(--surface))" stroke="${tr.clr}" stroke-width="${active ? '1.8' : '1'}"/>`,
-      `<text x="${tx + 15.5}" y="80" text-anchor="middle" font-size="7.6" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${active ? 'var(--surface)' : tr.clr}">${tr.lbl}</text>`
+      `<rect x="${tx}" y="68" width="${boxW}" height="18" rx="4" fill="color-mix(in srgb, ${tr.clr} ${active ? '86%' : '18%'}, var(--surface))" stroke="${tr.clr}" stroke-width="${active ? '1.8' : '1'}"/>`,
+      `<text x="${tx + boxW / 2}" y="80" text-anchor="middle" font-size="7.5" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${active ? 'var(--surface)' : tr.clr}">${tr.lbl}</text>`
     );
     if (active) {
-      parts.push(`<polygon points="${tx + 15.5},89 ${tx + 10.5},96 ${tx + 20.5},96" fill="${tr.clr}"/>`);
+      parts.push(`<polygon points="${tx + boxW / 2},89 ${tx + boxW / 2 - 5},96 ${tx + boxW / 2 + 5},96" fill="${tr.clr}"/>`);
     }
   });
+  const rulerFoot = cfg.vcf.fail
+    ? 'Bloqueado no filtro de QC'
+    : (cfg.isPgx
+      ? 'Escala farmacogenética CPIC (não mendeliana)'
+      : (cfg.isRepeat ? 'Paradoxo de Sherman · transmissão materna' : 'Classificação padronizada 5 níveis'));
   parts.push(
     `<rect x="266" y="102" width="164" height="26" rx="8" fill="color-mix(in srgb, ${cfg.acmg.clr} 18%, var(--surface))" stroke="${cfg.acmg.clr}" stroke-width="1.3"/>`,
-    `<text x="348" y="119" text-anchor="middle" font-size="9.0" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${cfg.acmg.clr}">${cfg.acmg.cls}</text>`,
+    `<text x="348" y="119" text-anchor="middle" font-size="8.8" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${cfg.acmg.clr}">${cfg.acmg.cls}</text>`,
     `<text x="348" y="148" text-anchor="middle" font-size="7.8" font-weight="700" font-family="IBM Plex Mono, monospace" fill="currentColor">${cfg.acmg.tags}</text>`,
-    `<text x="348" y="178" text-anchor="middle" font-size="7.5" fill="var(--muted)">${cfg.vcf.fail ? 'Bloqueado no filtro de QC' : 'Classificação padronizada 5 níveis'}</text>`
+    `<text x="348" y="178" text-anchor="middle" font-size="7.5" fill="var(--muted)">${rulerFoot}</text>`
   );
 
   // Seta 2 -> 3
@@ -515,7 +602,7 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
     fill: `color-mix(in srgb, ${cfg.action.clr} 10%, var(--surface))`, stroke: cfg.action.clr, strokeWidth: 1.6, label: '', shadowFilter: 'url(#a11c-shadow)'
   });
   parts.push(
-    `<text x="558" y="54" text-anchor="middle" font-size="8.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${cfg.action.clr}">3. LAUDO &amp; CONDUTA</text>`,
+    `<text x="558" y="54" text-anchor="middle" font-size="8.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${cfg.action.clr}">${isBasic ? '3. DECISÃO MÉDICA' : '3. LAUDO &amp; CONDUTA'}</text>`,
     `<circle cx="558" cy="84" r="15" fill="color-mix(in srgb, ${cfg.action.clr} 20%, var(--surface))" stroke="${cfg.action.clr}" stroke-width="1.6"/>`,
     `<text x="558" y="88.5" text-anchor="middle" font-size="11" font-weight="800" fill="${cfg.action.clr}">${cfg.vcf.fail ? '✕' : (caseKey === 'tp53' ? '?' : '✓')}</text>`,
     `<text x="558" y="118" text-anchor="middle" font-size="8.1" font-weight="800" fill="currentColor">${cfg.action.l1}</text>`,

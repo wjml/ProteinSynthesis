@@ -4,7 +4,7 @@
  */
 
 import { convertCodingToTemplate, parseFasta } from '../bio.js';
-import { getJsonPref, setPref } from '../store.js';
+import { getPref, getJsonPref, setPref } from '../store.js';
 
 const RECENT_SEQS_KEY = 'proteinSynthesis.recentSeqs';
 
@@ -22,6 +22,11 @@ export function recordRecentSequence(dna, label = '') {
 export function renderRecentSequences({ $, onSelect }) {
   const host = $('wb-recent-seqs');
   if (!host) return;
+  if (getPref('proteinSynthesis.showRecentSeqs', '0') !== '1') {
+    host.hidden = true;
+    host.textContent = '';
+    return;
+  }
   const saved = getJsonPref(RECENT_SEQS_KEY, []);
   const list = Array.isArray(saved) ? saved.filter((x) => x && x.dna && x.dna.length >= 9).slice(0, 5) : [];
   host.textContent = '';

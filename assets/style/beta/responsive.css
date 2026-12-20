@@ -305,9 +305,22 @@ body {
   #beta-to-classic,
   #beta-projector-btn,
   #beta-cb-toggle,
-  .studio-pipeline-nav,
+  #beta-guides-btn .topbar-btn-lbl,
   .beta-classic-link span {
     display: none;
+  }
+
+.beta-dialog-xl .studio-pipeline-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    max-width: 100%;
+    padding-bottom: 2px;
+  }
+
+.beta-toast,
+  .projector-remote {
+    bottom: 72px;
   }
 
 .hydro-legend {
@@ -337,6 +350,7 @@ body {
 
 #beta-search-btn,
   #beta-theme-toggle,
+  #beta-guides-btn,
   #beta-settings-btn {
     order: 1;
     min-width: 38px;
@@ -628,7 +642,10 @@ body {
   }
 
 .wb-mobile-quickbar {
-    display: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
   }
 
 .wb-mobile-quickbar select {

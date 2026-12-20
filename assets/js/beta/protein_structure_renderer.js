@@ -186,7 +186,7 @@ export function createProteinStructureRenderer({
     const alphaLen = Math.min(10, showRes.length);
     const gcx = 280;
     const gcy = 172;
-    const foldNative3 = (forces.foldedPct / 100) * (p < 145 ? 1 : smoothstep(140, 200, p));
+    const foldNative3 = forces.foldedPct / 100;
     const unfold3 = 1 - foldNative3;
     const thermalAmp = st.tempC > 42 ? ((st.tempC - 40) / 55) * 4.2 : 0;
 

@@ -1,6 +1,6 @@
 /**
  * assets/js/beta/atlas_studio.js
- * Controlador modular do Atlas Vivo (Capítulos 1 a 9, experimentos embutidos, Roda de Códons,
+ * Controlador modular do Atlas Vivo (Capítulos 1 a 11, experimentos embutidos, Roda de Códons,
  * Glossário/Flashcards, Cheque Rápido, DUA Leitura em Voz Alta e navegação sequencial).
  */
 
@@ -8,7 +8,7 @@ import { FALLBACK_DISEASES, CODONS } from './bio.js';
 import { getCodonTable } from '../shared/bioinformatics.js';
 import { hydrateIcons } from './icons.js';
 import { getPref, setPref, getJsonPrefArray } from './store.js';
-import { normalizeScientificSpeech, cancelAllTts } from './a11y_tts.js';
+import { normalizeScientificSpeech, cancelAllTts, getTtsRate } from './a11y_tts.js';
 import { shelveHost, unshelveHost } from './core/dom_shelf.js';
 import { CODON_64 } from './labs_extra.js';
 import {
@@ -149,7 +149,12 @@ export function initAtlasStudio({
     if (st === 'transcription') $('wb-transcription-btn')?.click();
     else if (st === 'translation') $('wb-ribosome-btn')?.click();
     else if (st === 'folding') $('wb-protein-struct-btn')?.click();
-    else $('wb-replication-btn')?.click();
+    else {
+      $('wb-replication-btn')?.click();
+      if (st === 'reverse') {
+        setTimeout(() => $('repl-euk-telomere')?.click(), 180);
+      }
+    }
   };
   const renderDogmaChapter = () => {
     $('dogma-view-flow')?.classList.toggle('active', dogmaView === 'flow');
@@ -225,6 +230,8 @@ export function initAtlasStudio({
   let updateChargaffRef = null;
   let cytoPlaying = false;
   let syncCytoRef = null;
+  let crisprPlaying = false;
+  let syncCrisprRef = null;
 
   const selectAtlasChapter = (ch) => {
     if (!ATLAS_CHAPTER_ORDER.includes(ch)) return;
@@ -253,6 +260,7 @@ export function initAtlasStudio({
     syncAtlasChapterShelf(ch);
     if (atlasChaptersReady && ch === 'dna' && chargaffAnimated) updateChargaffRef?.();
     if (atlasChaptersReady && ch === 'cytogen' && cytoPlaying) syncCytoRef?.();
+    if (atlasChaptersReady && ch === 'crispr' && crisprPlaying) syncCrisprRef?.();
 
     const idx = ATLAS_CHAPTER_ORDER.indexOf(ch);
     const total = ATLAS_CHAPTER_ORDER.length;
@@ -303,9 +311,13 @@ export function initAtlasStudio({
   document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((btn, i, list) => {
     btn.addEventListener('click', () => selectAtlasChapter(btn.dataset.atlasCh));
     btn.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      let next = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = list[(i + 1) % list.length];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = list[(i - 1 + list.length) % list.length];
+      else if (e.key === 'Home') next = list[0];
+      else if (e.key === 'End') next = list[list.length - 1];
+      if (!next) return;
       e.preventDefault();
-      const next = e.key === 'ArrowRight' ? list[(i + 1) % list.length] : list[(i - 1 + list.length) % list.length];
       selectAtlasChapter(next.dataset.atlasCh);
       next.focus();
     });
@@ -330,6 +342,7 @@ export function initAtlasStudio({
           .map(el => el.textContent.trim());
         const u = new SpeechSynthesisUtterance(normalizeScientificSpeech(parts.join('. ')));
         u.lang = 'pt-BR';
+        u.rate = getTtsRate();
         const resetTtsBtn = () => {
           ttsBtn.setAttribute('aria-pressed', 'false');
           ttsBtn.innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
@@ -366,9 +379,10 @@ export function initAtlasStudio({
   const savedLastCh = getPref('proteinSynthesis.atlasLastChapter', '');
   selectAtlasChapter(!hasDeepCh && ATLAS_CHAPTER_ORDER.includes(savedLastCh) ? savedLastCh : 'dogma');
 
-  // Cap. 1 -> Abrir animação da Replicação do DNA diretamente
+  // Cap. 2 -> Abrir animação da Replicação do DNA diretamente na Bancada Molecular
   $('atlas-open-repl-btn')?.addEventListener('click', async () => {
     await setMode?.('workbench');
+    document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
     if (!getCurrentDna?.()) {
       const list = getDiseases?.() || [];
       const demo = (list[0] || FALLBACK_DISEASES[0]).wildDna;
@@ -377,11 +391,10 @@ export function initAtlasStudio({
     $('wb-replication-btn')?.click();
   });
 
-  // Capítulos 6 a 11 do Atlas Vivo (CRISPR, Mendel, PopGen HW, Citogenética, Regulação & Genômica Clínica)
+  // Capítulos 6 a 11 do Atlas Vivo (CRISPR animado 60fps, Mendel, PopGen HW, Citogenética, Regulação & Genômica Clínica)
   let crisprRepair = 'nhej';
   let crisprStage = 4;
   let crisprEditor = 'cas9';
-  let crisprPlayTimer = null;
   const syncCrispr = () => {
     const isBaseEd = crisprEditor === 'base';
     document.querySelectorAll('[data-atlas-crispr]').forEach((b) => {
@@ -391,24 +404,25 @@ export function initAtlasStudio({
     });
     document.querySelectorAll('[data-crispr-stage]').forEach(b => b.classList.toggle('active', Number(b.dataset.crisprStage) === crisprStage));
     document.querySelectorAll('[data-crispr-editor]').forEach(b => b.classList.toggle('active', b.dataset.crisprEditor === crisprEditor));
+    const playBtn = $('atlas-crispr-play');
+    if (playBtn) {
+      playBtn.setAttribute('aria-pressed', String(crisprPlaying));
+      playBtn.classList.toggle('active', crisprPlaying);
+      playBtn.innerHTML = crisprPlaying
+        ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar Etapas'
+        : '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir Etapas';
+      hydrateIcons(playBtn);
+    }
     renderAtlasCrisprSvg($('atlas-crispr-svg'), crisprRepair, {
       stage: crisprStage,
       editor: crisprEditor,
+      playing: crisprPlaying,
+      onStageChange: (nextStg) => {
+        crisprStage = nextStg;
+        document.querySelectorAll('[data-crispr-stage]').forEach(b => b.classList.toggle('active', Number(b.dataset.crisprStage) === nextStg));
+      },
       captionHost: $('atlas-crispr-caption')
     });
-  };
-  const stopCrisprPlay = () => {
-    if (crisprPlayTimer) {
-      clearInterval(crisprPlayTimer);
-      crisprPlayTimer = null;
-    }
-    const playBtn = $('atlas-crispr-play');
-    if (playBtn) {
-      playBtn.setAttribute('aria-pressed', 'false');
-      playBtn.classList.remove('active');
-      playBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i> Reproduzir Etapas';
-      hydrateIcons(playBtn);
-    }
   };
   document.querySelectorAll('[data-atlas-crispr]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -418,7 +432,7 @@ export function initAtlasStudio({
   });
   document.querySelectorAll('[data-crispr-stage]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      stopCrisprPlay();
+      crisprPlaying = false;
       crisprStage = Number(btn.dataset.crisprStage) || 4;
       syncCrispr();
     });
@@ -430,29 +444,10 @@ export function initAtlasStudio({
     });
   });
   $('atlas-crispr-play')?.addEventListener('click', () => {
-    if (crisprPlayTimer) {
-      stopCrisprPlay();
-      return;
-    }
-    crisprStage = 1;
+    crisprPlaying = !crisprPlaying;
     syncCrispr();
-    const playBtn = $('atlas-crispr-play');
-    if (playBtn) {
-      playBtn.setAttribute('aria-pressed', 'true');
-      playBtn.classList.add('active');
-      playBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i> Pausar Etapas';
-      hydrateIcons(playBtn);
-    }
-    crisprPlayTimer = setInterval(() => {
-      const host = $('atlas-crispr-svg');
-      if (!host || !host.isConnected || host.offsetParent === null) {
-        stopCrisprPlay();
-        return;
-      }
-      crisprStage = crisprStage >= 4 ? 1 : crisprStage + 1;
-      syncCrispr();
-    }, 1500);
   });
+  syncCrisprRef = syncCrispr;
   syncCrispr();
 
   const updateAtlasMendel = () => renderAtlasMendelSvg($('atlas-mendel-svg'), $('atlas-mendel-select')?.value || 'complete');
@@ -544,7 +539,7 @@ export function initAtlasStudio({
   syncCytoRef = syncCyto;
   syncCyto();
 
-  // Cap. 10: Mini-Estúdio de Regulação & NMD
+  // Cap. 10: Mini-Estúdio de Regulação, Epigenética (Imprinting 15q) & NMD
   let atlasRegTab = 'lac';
   const syncAtlasReg = () => {
     document.querySelectorAll('#atlas-reg-tabs [data-atlas-reg]').forEach(b => b.classList.toggle('active', b.dataset.atlasReg === atlasRegTab));
@@ -552,6 +547,7 @@ export function initAtlasStudio({
     if ($('atlas-reg-chr-opts')) $('atlas-reg-chr-opts').hidden = atlasRegTab !== 'chromatin';
     if ($('atlas-reg-trp-opts')) $('atlas-reg-trp-opts').hidden = atlasRegTab !== 'trp';
     if ($('atlas-reg-parp-opts')) $('atlas-reg-parp-opts').hidden = atlasRegTab !== 'parp';
+    if ($('atlas-reg-imp-opts')) $('atlas-reg-imp-opts').hidden = atlasRegTab !== 'imprinting';
     renderAtlasRegulationSvg($('atlas-reg-svg'), {
       tab: atlasRegTab,
       lactose: Boolean($('atlas-lac-lactose')?.checked),
@@ -561,6 +557,7 @@ export function initAtlasStudio({
       trpHigh: Boolean($('atlas-trp-high')?.checked),
       brcaMut: Boolean($('atlas-parp-brca')?.checked),
       parpInhib: Boolean($('atlas-parp-drug')?.checked),
+      imprintOrigin: $('atlas-imp-maternal')?.checked ? 'maternal' : 'paternal',
       captionHost: $('atlas-reg-caption')
     });
   };
@@ -570,7 +567,7 @@ export function initAtlasStudio({
       syncAtlasReg();
     });
   });
-  ['atlas-lac-lactose', 'atlas-lac-glucose', 'atlas-chrom-acet', 'atlas-nmd-ptc', 'atlas-trp-high', 'atlas-parp-brca', 'atlas-parp-drug'].forEach((id) => {
+  ['atlas-lac-lactose', 'atlas-lac-glucose', 'atlas-chrom-acet', 'atlas-nmd-ptc', 'atlas-trp-high', 'atlas-parp-brca', 'atlas-parp-drug', 'atlas-imp-maternal'].forEach((id) => {
     $(id)?.addEventListener('change', syncAtlasReg);
   });
   syncAtlasReg();
@@ -601,9 +598,19 @@ export function initAtlasStudio({
   updateAtlasPedigree();
 
   document.querySelectorAll('[data-open-lab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      setMode('workbench');
-      document.querySelector(`#beta-lab-switcher [data-lab="${btn.dataset.openLab}"]`)?.click();
+    btn.addEventListener('click', async () => {
+      const targetLab = btn.dataset.openLab;
+      await setMode('workbench');
+      document.querySelector(`#beta-lab-switcher [data-lab="${targetLab}"]`)?.click();
+      if (targetLab === 'regulation') {
+        const subMap = { lac: 'operons', trp: 'operons', parp: 'repair', chromatin: 'nmd', imprinting: 'epigenetics' };
+        const sub = subMap[atlasRegTab];
+        if (sub) setTimeout(() => document.querySelector(`#reg-tabs [data-reg-tab="${sub}"]`)?.click(), 120);
+      } else if (targetLab === 'clinical') {
+        const subMap = { cyp2c19: 'pgx', fmr1: 'repeats', artifact: 'vcf', hbs: 'vcf', brca1: 'vcf', tp53: 'vcf' };
+        const sub = subMap[clinCase];
+        if (sub) setTimeout(() => document.querySelector(`#clin-tabs [data-clin-tab="${sub}"]`)?.click(), 120);
+      }
     });
   });
 
@@ -629,7 +636,12 @@ export function initAtlasStudio({
   $('chargaff-anim-toggle')?.addEventListener('click', () => {
     chargaffAnimated = !chargaffAnimated;
     const tog = $('chargaff-anim-toggle');
-    $('chargaff-helix-svg')?._setPaused?.(!chargaffAnimated);
+    const helixHost = $('chargaff-helix-svg');
+    if (chargaffAnimated && helixHost && !helixHost._isLoopAlive?.()) {
+      updateChargaff();
+    } else {
+      helixHost?._setPaused?.(!chargaffAnimated);
+    }
     if (tog) {
       tog.classList.toggle('active', chargaffAnimated);
       tog.setAttribute('aria-pressed', String(chargaffAnimated));
@@ -686,27 +698,28 @@ export function initAtlasStudio({
       updateSplicing();
     });
   });
-  $('atlas-splicing-send-btn')?.addEventListener('click', () => {
+  $('atlas-splicing-send-btn')?.addEventListener('click', async () => {
     const spliced = Boolean($('atlas-splicing-toggle')?.checked) && spliceStep >= 2;
     const skipExon2 = spliced && Boolean($('atlas-splicing-alt')?.checked);
+    // Fita molde autêntica: Éxon 1 (TACCAC) + Íntron 10 nt (CATATTCATC → RNAm 5'-GUAUAAGUAG-3' com GU, PTC UAA, branchpoint A, AG e frameshift) + Éxon 2 (GTGGAC) + Éxon 3 (CTCATT)
     const dna = !spliced
-      ? 'TACCACGTACATGAGACTGACCTCATT'
+      ? 'TACCACCATATTCATCGTGGACCTCATT'
       : (skipExon2 ? 'TACCACCTCATT' : 'TACCACGTGGACCTCATT');
-    loadSequenceInWorkbench({
+    await setMode('workbench');
+    document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+    await loadSequenceInWorkbench({
       dna,
       wildDna: 'TACCACGTGGACCTCATT',
       activeRef: null,
       customTitle: !spliced
-        ? 'Pré-RNAm com Retenção Intrônica (Frameshift/PTC)'
+        ? 'Pré-RNAm com Retenção Intrônica (GU·A·AG → PTC UAA)'
         : (skipExon2 ? 'Isoforma Splicing Alternativo (ΔÉxon 2)' : 'RNAm Maduro (Éxons 1–3)')
     });
-    setMode('workbench');
-    document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
   });
   updateSplicing();
 
   // Cap. 4: Roda de Códons SVG & Matriz 64 Códons (100% sincronizada com NCBI #1 e Mitocondrial #2)
-  const sendCodonToBench = (codon) => {
+  const sendCodonToBench = async (codon) => {
     const codeKey = $('atlas-codon-code')?.value || 'standard';
     const table = getCodonTable(codeKey) || CODONS;
     const info = table[codon] || CODONS[codon];
@@ -714,19 +727,19 @@ export function initAtlasStudio({
     const dnaTrip = codon.split('').map(x => rnaToDna[x]).join('');
     const isStopCodon = info?.abbr === 'STOP';
     const dna = codon === 'AUG' ? 'TACAAAGGG' : (isStopCodon ? `TACCTG${dnaTrip}` : `TAC${dnaTrip}`);
+    await setMode('workbench');
+    document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
     const wbCodeSel = $('wb-genetic-code');
     if (wbCodeSel && wbCodeSel.value !== codeKey) {
       wbCodeSel.value = codeKey;
-      wbCodeSel.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    loadSequenceInWorkbench({
+    await loadSequenceInWorkbench({
       dna,
       wildDna: dna,
       activeRef: null,
+      geneticCode: codeKey,
       customTitle: `Códon ${codon} (${info?.abbr || CODON_64[codon] || ''}${codeKey === 'mito_vert' ? ' · mtDNA #2' : ''})`
     });
-    setMode('workbench');
-    document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
   };
 
   const syncCodonMatrixHighlight = (selectedCodon, info) => {
@@ -790,6 +803,7 @@ export function initAtlasStudio({
           lockedCodon = codon;
           wheelCtrl?.selectCodon(codon);
         });
+        b.addEventListener('dblclick', () => sendCodonToBench(codon));
         codonGrid.appendChild(b);
       });
       wheelCtrl?.selectCodon(lockedCodon);
@@ -799,9 +813,13 @@ export function initAtlasStudio({
     codonGrid.addEventListener('mouseleave', () => wheelCtrl?.selectCodon(lockedCodon));
   }
 
-  // Re-renderiza o capítulo ativo do Atlas quando a camada pedagógica (basic/intermediate/advanced) muda
+  // Re-renderiza o capítulo ativo do Atlas e o Cheque Rápido quando a camada pedagógica muda
   window.addEventListener('beta:settings-changed', (ev) => {
     if (!ev?.detail || !('layer' in ev.detail)) return;
+    if (ev.detail.layer === 'basic') {
+      if ($('atlas-splicing-alt')) $('atlas-splicing-alt').checked = false;
+      if ($('atlas-hw-s')) $('atlas-hw-s').value = '0';
+    }
     if (currentAtlasCh === 'dogma') renderDogmaChapter();
     else if (currentAtlasCh === 'dna') {
       updateChargaff();
@@ -815,6 +833,7 @@ export function initAtlasStudio({
     else if (currentAtlasCh === 'cytogen') { syncCyto(); updateAtlasPedigree(); }
     else if (currentAtlasCh === 'regulation') syncAtlasReg();
     else if (currentAtlasCh === 'clinical') syncAtlasClinical();
+    quickCheck.renderForChapter(currentAtlasCh);
   });
 
   $('atlas-side-srs-btn')?.addEventListener('click', () => {
@@ -828,7 +847,10 @@ export function initAtlasStudio({
       target.querySelector('button')?.focus?.({ preventScroll: true });
     }
   });
-  $('atlas-side-wb-btn')?.addEventListener('click', () => setMode?.('workbench'));
+  $('atlas-side-wb-btn')?.addEventListener('click', async () => {
+    await setMode?.('workbench');
+    document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
+  });
 
   // Após todos os listeners dos 11 capítulos estarem vinculados, guarda os 10 inativos na prateleira (<2500 nós DOM)
   atlasChaptersReady = true;

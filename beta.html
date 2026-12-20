@@ -32,7 +32,7 @@
       <img src="/assets/images/icon-beta.png" alt="" class="beta-brand-icon" width="28" height="28">
       <div>
         <span class="beta-brand-title">ProteinSynthesis</span>
-        <span class="beta-badge">BETA 3.0</span>
+        <span class="beta-badge">v3.0</span>
         <span id="beta-offline-badge" class="beta-offline-badge" role="status" aria-live="polite" hidden title="Sem conexão — operando 100% offline via Service Worker">Offline</span>
       </div>
     </div>
@@ -74,8 +74,8 @@
       </button>
 
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-cb-toggle" aria-pressed="false"
-        aria-label="Alternar paleta daltônica Okabe-Ito" title="Paleta Daltônica (Okabe-Ito)">
-        <i class="fas fa-palette" aria-hidden="true"></i>
+        aria-label="Alternar paleta para daltonismo Okabe-Ito" title="Paleta Daltônica (Okabe-Ito)">
+        <i class="fas fa-adjust" aria-hidden="true"></i>
       </button>
 
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-theme-toggle" aria-pressed="false"
@@ -153,8 +153,15 @@
               </div>
               <div id="atlas-dogma-svg" class="atlas-svg-stage"></div>
               <div id="atlas-dogma-detail" class="dogma-detail-card"></div>
+              <div class="inline-exp-footer">
+                <button type="button" class="beta-btn-secondary" data-open-lab="dogma"><i class="fas fa-film" aria-hidden="true"></i> Abrir Dogma Central Contínuo na Bancada</button>
+              </div>
             </div>
             <div class="atlas-concepts-grid">
+              <div class="concept-card" data-visible-layers="basic">
+                <h3>Resumo Simples: Do DNA à Proteína</h3>
+                <p>O DNA guarda a receita no núcleo, o RNA mensageiro copia o trecho do gene e o ribossomo lê em trincas para montar a proteína que executa a função na célula.</p>
+              </div>
               <div class="concept-card">
                 <h3>1. Replicação (DNA → DNA)</h3>
                 <p>Garante a transmissão fiel do genoma às células-filhas por mecanismo semiconservativo em forquilhas bidirecionais.</p>
@@ -226,7 +233,7 @@
               </div>
               <div class="concept-card" data-visible-layers="advanced">
                 <h3>Avançada: Garfo de Replicação</h3>
-                <p>Helicase abre a hélice; DNA Pol III sintetiza a fita líder contínua e a fita tardia em fragmentos de
+                <p>Helicase abre a hélice; DNA Pol ε/δ (eucariotos) e DNA Pol III (bactérias) sintetizam a fita líder contínua e a fita tardia em fragmentos de
                   Okazaki unidos pela DNA Ligase.</p>
               </div>
             </div>
@@ -261,7 +268,7 @@
                 <p>Carrega a cópia codificante do DNA até o ribossomo substituindo Timina (T) por Uracila (U).</p>
               </div>
               <div class="concept-card" data-visible-layers="basic">
-                <h3>Na Prática: Exons vs. Íntrons</h3>
+                <h3>Na Prática: Éxons vs. Íntrons</h3>
                 <p>Desmarque "Aplicar Splicing" acima para ver os íntrons (GU·A·AG) ainda presos; ao marcar, apenas os éxons permanecem no RNAm maduro.</p>
               </div>
               <div class="concept-card" data-visible-layers="intermediate advanced">
@@ -280,7 +287,7 @@
             <div class="atlas-kicker">Capítulo 4 · Código Genético Degenerado</div>
             <h1>Roda de Códons SVG &amp; Matriz Completa</h1>
             <p class="atlas-lead">Leia do centro (1ª base 5') para a borda (3ª base 3') ou clique em qualquer códon da
-              tabela abaixo para enviá-lo à Bancada Molecular:</p>
+              tabela abaixo para inspecioná-lo (duplo clique ou botão ao lado envia para a Bancada Molecular):</p>
             <div class="inline-exp-header u-mb-8">
               <label>Código Genético:
                 <select id="atlas-codon-code" class="beta-btn-mini" aria-label="Selecionar código genético da Roda e Grade de 64 Códons">
@@ -400,7 +407,7 @@
               </div>
               <div class="concept-card" data-visible-layers="advanced">
                 <h3>Avançada: Hidropatia, NMD, HGVS &amp; ACMG</h3>
-                <p>Na HbS (c.20A&gt;T; HGVS p.Glu7Val = Glu6Val na β-globina madura pós-clivagem da Met1), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; em β⁰-talassemia (HBB real c.47G&gt;A / p.Trp16*, códon 16 do éxon 1), NMD degrada o mRNA; variantes +1G&gt;A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.</p>
+                <p>Na HbS (c.20A&gt;T; HGVS p.Glu7Val = Glu6Val na β-globina madura pós-clivagem da Met1), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; na fibrose cística (CFTR c.1521_1523delCTT / p.Phe508del), o canal fica retido no RE; em β⁰-talassemia (HBB real c.47G&gt;A / p.Trp16*, códon 16 do éxon 1), NMD degrada o mRNA; variantes +1G&gt;A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.</p>
               </div>
             </div>
           </div><!-- /#atlas-ch-diseases -->
@@ -441,7 +448,7 @@
               <div class="concept-card"><h3>Básica: RNA Guia + Cas9</h3><p>O sgRNA pareia por complementaridade de bases com o DNA-alvo, funcionando como GPS molecular da nuclease Cas9.</p></div>
               <div class="concept-card" data-visible-layers="basic"><h3>Na Prática: Tesoura vs. Conserto</h3><p>Alterne entre NHEJ (desliga o gene por pequenos erros) e HDR (substitui o trecho defeituoso usando um molde de DNA saudável).</p></div>
               <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Motivo PAM &amp; Corte</h3><p>Sem a sequência PAM (5'-NGG-3') adjacente, a Cas9 não abre a dupla-hélice; o corte ocorre exatamente 3 pb a montante do PAM.</p></div>
-              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Seed, Cas12a &amp; Base Editing</h3><p>Os 8–10 nt da região seed evitam cortes fora do alvo (off-target); Cas12a usa PAM 5'-TTTV-3' e Base/Prime Editing editam bases sem gerar DSB.</p></div>
+              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Seed, Cas12a &amp; Base Editing</h3><p>Os 8–10 nt da região seed evitam cortes fora do alvo (off-target); Cas12a usa crRNA + PAM 5'-TTTV-3' e Base/Prime Editing editam bases sem gerar DSB.</p></div>
             </div>
           </div>
 
@@ -469,7 +476,7 @@
               <div class="concept-card"><h3>Básica: 1ª Lei de Mendel</h3><p>Os dois alelos de um gene segregam-se na meiose, garantindo que cada gameta carregue apenas uma cópia.</p></div>
               <div class="concept-card" data-visible-layers="basic"><h3>Na Prática: O símbolo "_"</h3><p>Quando vir "A_" ou "B_", leia como "tanto faz o segundo alelo": pode ser AA/Aa ou BB/Bb sem mudar o fenótipo dominante.</p></div>
               <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Além da Dominância</h3><p>Na dominância incompleta o heterozigoto é intermediário; na codominância (IᴬIᴮ) ambos os produtos gênicos se expressam juntos.</p></div>
-              <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Epistasia &amp; Poligenia</h3><p>Epistasia ocorre quando um lócus mascara outro gene não-alelo na via (ex.: ee em labradores); pleiotropia e penetrância modulam a expressão.</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Epistasia &amp; Poligenia</h3><p>Epistasia ocorre quando um lócus mascara outro gene não-alelo na via (ex.: ee em labradores); pleiotropia e penetrância modulam a expressão.</p></div>
             </div>
           </div>
 
@@ -498,7 +505,7 @@
             </div>
             <div class="atlas-concepts-grid">
               <div class="concept-card"><h3>Básica: Equilíbrio Nulo</h3><p>Na ausência de evolução, p + q = 1 e os heterozigotos (2pq) atingem seu máximo teórico de 50% quando p = q = 0,5.</p></div>
-              <div class="concept-card" data-visible-layers="basic"><h3>Na Prática: Portadores Ocultos</h3><p>Mesmo quando um alelo recessivo é raro (ex.: q=0,10 em peixes ou humanos), quase todo o reservatório do gene fica escondido em portadores saudáveis (Aa).</p></div>
+              <div class="concept-card" data-visible-layers="basic"><h3>Na Prática: Portadores Ocultos</h3><p>Mesmo quando um alelo recessivo é raro (ex.: q=0,10 em populações humanas), quase todo o reservatório do gene fica escondido em portadores saudáveis (Aa).</p></div>
               <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Teste χ² &amp; Portadores</h3><p>A razão 2pq/q² = 2(1−q)/q explica por que doenças raras se mantêm em heterozigotos; χ² &gt; 3,84 sinaliza forças evolutivas.</p></div>
               <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Deriva &amp; Seleção</h3><p>Populações pequenas (baixo Nₑ) sofrem oscilações aleatórias; sob seleção s contra aa, p aumenta a cada geração conforme o fitness médio w̄.</p></div>
             </div>
@@ -576,6 +583,7 @@
                   <button type="button" class="beta-btn-mini" data-atlas-reg="chromatin">Cromatina &amp; NMD</button>
                   <button type="button" class="beta-btn-mini" data-atlas-reg="trp">Operon trp</button>
                   <button type="button" class="beta-btn-mini" data-atlas-reg="parp">BRCA / PARP1</button>
+                  <button type="button" class="beta-btn-mini" data-atlas-reg="imprinting">Imprinting 15q</button>
                 </div>
               </div>
               <div class="atlas-mini-toolbar" id="atlas-reg-controls">
@@ -594,6 +602,9 @@
                   <label class="wt-compare-toggle"><input type="checkbox" id="atlas-parp-brca" checked> <span>Mutação BRCA1/2 (HRD · sem HR)</span></label>
                   <label class="wt-compare-toggle"><input type="checkbox" id="atlas-parp-drug" checked> <span>Inibidor PARP1 (Olaparibe)</span></label>
                 </div>
+                <div class="wb-compare-group" id="atlas-reg-imp-opts" hidden>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="atlas-imp-maternal"> <span>Deleção de origem materna (Angelman · UBE3A) em vez de paterna (Prader-Willi)</span></label>
+                </div>
               </div>
               <div id="atlas-reg-svg" class="atlas-svg-stage"></div>
               <p id="atlas-reg-caption" class="atlas-mini-caption muted-text" aria-live="polite"></p>
@@ -602,9 +613,10 @@
               </div>
             </div>
             <div class="atlas-concepts-grid">
+              <div class="concept-card" data-visible-layers="basic"><h3>Na Prática: Ligar e Desligar Genes</h3><p>As células não usam todos os genes ao mesmo tempo: interruptores moleculares (como o Operon lac em bactérias e o enrolamento do DNA em humanos) economizam energia ativando genes só quando necessários.</p></div>
               <div class="concept-card"><h3>Fundamento Molecular: Operon lac (Duplo Controle)</h3><p>Só atinge 100% quando há falta de glicose (↑cAMP-CAP liga promotor) e presença de lactose (alolactose solta LacI). Merodiploides distinguem cis (Oᶜ) vs trans (I⁺).</p></div>
-              <div class="concept-card" data-visible-layers="basic intermediate"><h3>Atenuação no Operon trp</h3><p>Escassez de Trp estaciona ribossomo em UGG-UGG do líder trpL (14 aa), formando antiterminador 2–3; excesso de Trp fecha terminador 3–4.</p></div>
-              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Letalidade Sintética &amp; 15q</h3><p>Inibidores PARP1 aprisionam BER em SSBs causando colapso letal em tumores BRCA⁻/⁻ pós-LOH (sem HR), poupando células somáticas BRCA⁺/⁻.</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Atenuação no Operon trp</h3><p>Escassez de Trp estaciona ribossomo em UGG-UGG do líder trpL (14 aa), formando antiterminador 2–3; excesso de Trp fecha terminador 3–4.</p></div>
+              <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: Letalidade Sintética &amp; Imprinting 15q</h3><p>Inibidores PARP1 aprisionam BER em SSBs causando colapso letal em tumores BRCA⁻/⁻ pós-LOH. No lócus 15q11–q13, a metilação parental faz a deleção paterna causar Prader-Willi (SNRPN) e a materna causar Angelman (UBE3A).</p></div>
               <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Regra NMD 50–55 nt</h3><p>PTCs ≥50–55 nt antes da última junção retêm a EJC (−24 nt) e disparam decaimento UPF1; há escape start-proximal (≤100 nt) e ativação por íntron em 3'-UTR.</p></div>
             </div>
           </div>
@@ -621,6 +633,7 @@
                   <button type="button" class="beta-btn-mini" data-clin-case="brca1">BRCA1 LoF</button>
                   <button type="button" class="beta-btn-mini" data-clin-case="tp53">TP53 VUS</button>
                   <button type="button" class="beta-btn-mini" data-clin-case="cyp2c19">CYP2C19*2</button>
+                  <button type="button" class="beta-btn-mini" data-clin-case="fmr1">FMR1 (CGG)</button>
                   <button type="button" class="beta-btn-mini" data-clin-case="artifact">Artefato (FAIL)</button>
                 </div>
               </div>
@@ -631,8 +644,9 @@
               </div>
             </div>
             <div class="atlas-concepts-grid">
-              <div class="concept-card"><h3>Fundamento Clínico: Farmacogenética CPIC</h3><p>Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (≥AS 1,5 em HapB3) exige −50% de 5-FU.</p></div>
-              <div class="concept-card" data-visible-layers="basic intermediate"><h3>Controle de Qualidade VCF &amp; VAF</h3><p>Variantes germinativas heterozigotas têm VAF ~50% com leituras equilibradas Fwd/Rev (SOR ≤ 3,5). Viés de fita (SOR altos) e baixa cobertura (DP &lt; 20×) apontam artefatos.</p></div>
+              <div class="concept-card" data-visible-layers="basic"><h3>Na Prática: Do Exame de DNA ao Laudo</h3><p>Antes de emitir um laudo genético, o laboratório checa a qualidade da leitura, avalia se a alteração causa doença ou muda a resposta a remédios e orienta uma conduta segura.</p></div>
+              <div class="concept-card"><h3>Fundamento Clínico: Farmacogenética CPIC</h3><p>Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (AS 1,0–1,5, ex.: *1/HapB3 = 1,5) exige −50% de 5-FU e PM (AS 0–0,5) é contraindicado.</p></div>
+              <div class="concept-card"><h3>Controle de Qualidade VCF &amp; VAF</h3><p>Variantes germinativas heterozigotas têm VAF ~50% com leituras equilibradas Fwd/Rev (SOR ≤ 3,5). Viés de fita (SOR altos) e baixa cobertura (DP &lt; 20×) apontam artefatos.</p></div>
               <div class="concept-card" data-visible-layers="intermediate advanced"><h3>Intermediária: LOH &amp; ACMG Bayesiano</h3><p>Em tumores sólidos, LOH e pureza tumoral podem elevar mutações somáticas a VAF 50–85%. Na ACMG, BA1 (&gt;5%) barra patogenicidade isolada.</p></div>
               <div class="concept-card" data-visible-layers="advanced"><h3>Avançada: Paradoxo de Sherman &amp; Antecipação</h3><p>Pré-mutações CGG em FMR1 (55–200×) expandem para &gt;200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.</p></div>
             </div>
@@ -780,7 +794,7 @@
 
           <div class="beta-card" id="wb-orfs-card" data-visible-layers="advanced">
             <div class="rail-head">
-              <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-orfs" aria-expanded="true">Quadros de Leitura (6 ORFs)</button>
+              <button type="button" class="card-kicker rail-fold-trigger u-m-0 has-glossary" data-section-fold="wb-orfs" data-glossary="orf" aria-expanded="true">Quadros de Leitura (6 ORFs)</button>
               <span id="wb-orfs-code-badge" class="badge mono" hidden>NCBI #2</span>
             </div>
             <p class="muted-text orf-help">
@@ -931,6 +945,7 @@
                     </div>
                   </details>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="molecular" title="Guia prático deste módulo"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="dogma" title="Ler teoria correspondente no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="wb-compare-group" data-visible-layers="intermediate advanced">
                   <label class="wt-compare-toggle" title="Converter entrada 5'→3' (padrão FASTA/NCBI) automaticamente para fita molde 3'→5'">
@@ -971,7 +986,7 @@
                   </div>
                   <div class="wb-compare-group" role="group" aria-label="Configuração rápida por perfil">
                     <button type="button" class="beta-btn-mini" id="onb-profile-em"><i class="fas fa-user-graduate" aria-hidden="true"></i> Escola / ENEM</button>
-                    <button type="button" class="beta-btn-mini" id="onb-profile-grad"><i class="fas fa-flask" aria-hidden="true"></i> Graduação / Pós</button>
+                    <button type="button" class="beta-btn-mini" id="onb-profile-grad"><i class="fas fa-flask" aria-hidden="true"></i> Graduação</button>
                     <button type="button" class="beta-btn-mini" id="onb-profile-prof"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Sou Professor(a)</button>
                     <button type="button" class="beta-btn-mini guide-ctx-btn" data-tour-start="complete"><i class="fas fa-play" aria-hidden="true"></i> Tour Interativo</button>
                   </div>
@@ -1140,6 +1155,9 @@
                     <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="dogma" title="Guia prático do Dogma Central">
                       <i class="fas fa-book-open" aria-hidden="true"></i> Guia
                     </button>
+                    <button type="button" class="beta-btn-mini" data-jump-atlas="dogma" title="Ler Cap. 1 no Atlas Vivo">
+                      <i class="fas fa-book" aria-hidden="true"></i> Atlas
+                    </button>
                   </div>
                 </div>
 
@@ -1215,8 +1233,9 @@
               <div class="wb-section-head">
                 <h2>Editor Genômico CRISPR-Cas9 / Cas12a</h2>
                 <div class="wb-compare-group">
-                  <span class="badge mono" id="crispr-pam-badge">PAM: 5'-NGG-3' (±)</span>
+                  <span class="badge mono has-glossary" id="crispr-pam-badge" data-glossary="pam" tabindex="0">PAM: 5'-NGG-3' (±)</span>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="crispr"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="crispr" title="Ler Cap. 6 CRISPR no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
               </div>
               <p class="muted-text">Analisa ambas as fitas (+ e −) da sequência ativa para localizar sítios PAM, avaliar
@@ -1291,6 +1310,7 @@
                 <div class="lab-head-title-row">
                   <h2>Laboratório de Genética Mendeliana</h2>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="mendel"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="mendel" title="Ler Cap. 7 Mendel no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="mendel-mode-tabs" id="mendel-mode-tabs" role="tablist" aria-label="Modos de Genética Mendeliana">
                   <button type="button" class="beta-btn-mini active" data-mendel-tab="mono">Monoíbrido (2×2)</button>
@@ -1491,6 +1511,7 @@
                 <div class="wb-compare-group">
                   <span class="badge mono">p + q = 1</span>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="popgen"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="popgen" title="Ler Cap. 8 Populações no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
               </div>
               <div class="popgen-controls">
@@ -1600,6 +1621,7 @@
                 <div class="lab-head-title-row">
                   <h2>Laboratório de Heredogramas &amp; Bayes</h2>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="pedigree"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="cytogen" title="Ler Cap. 9 Citogenética &amp; Heredogramas no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="mendel-mode-tabs" id="pedigree-mode-tabs" role="tablist" aria-label="Ferramentas de Heredogramas">
                   <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-ped-tab="models">Modelos &amp; Bayes</button>
@@ -1699,8 +1721,9 @@
               <div class="wb-section-head">
                 <h2>Citogenética &amp; Cariótipo (Classificação de Denver)</h2>
                 <div class="wb-compare-group">
-                  <span class="badge mono" id="karyo-iscn">46,XY</span>
+                  <span class="badge mono has-glossary" id="karyo-iscn" data-glossary="iscn" tabindex="0">46,XY</span>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="karyotype"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="cytogen" title="Ler Cap. 9 Cariótipo &amp; Meiose no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
               </div>
               <div class="mendel-controls">
@@ -1784,6 +1807,7 @@
                 <div class="lab-head-title-row">
                   <h2>Laboratório de Diagnóstico Molecular</h2>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="research"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="rna" title="Ler Cap. 3 RNA &amp; Diagnóstico no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="mendel-mode-tabs" id="research-mode-tabs" role="tablist" aria-label="Ferramentas de Pesquisa e Diagnóstico">
                   <button type="button" class="beta-btn-mini active" data-res-tab="pcr">PCR &amp; Gel RFLP</button>
@@ -2015,6 +2039,7 @@
                 <div class="lab-head-title-row">
                   <h2>Regulação Gênica, Reparo de DNA, Epigenética &amp; NMD</h2>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="regulation"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="regulation" title="Ler Cap. 10 Regulação &amp; NMD no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="mendel-mode-tabs" id="reg-mode-tabs" role="tablist" aria-label="Sub-módulos de Regulação e Reparo">
                   <button type="button" class="beta-btn-mini active" data-reg-tab="operon">Operons lac / trp</button>
@@ -2188,6 +2213,7 @@
                 <div class="lab-head-title-row">
                   <h2>Genômica Clínica, Farmacogenética &amp; Mini-NGS</h2>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="clinical"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="clinical" title="Ler Cap. 11 Genômica Clínica no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="mendel-mode-tabs" id="clin-mode-tabs" role="tablist" aria-label="Sub-módulos de Genômica Clínica">
                   <button type="button" class="beta-btn-mini active" data-clin-tab="pgx">Farmacogenética CPIC</button>
@@ -2229,7 +2255,7 @@
 
               <div id="clin-sub-ngs" class="mendel-subpanel" hidden>
                 <div class="wb-section-head">
-                  <div class="strand-panel-title">INTERPRETADOR VCF 4.2 &amp; PILEUP DE LEITURAS (DP · VAF · GQ · STRAND BIAS)</div>
+                  <div class="strand-panel-title has-glossary" data-glossary="vaf" tabindex="0">INTERPRETADOR VCF 4.2 &amp; PILEUP DE LEITURAS (DP · VAF · GQ · STRAND BIAS)</div>
                   <div class="wb-compare-group">
                     <span id="vcf-summary-badge" class="badge mono">0/0 PASS</span>
                     <button type="button" class="beta-btn-mini" id="vcf-reset-btn">Restaurar Preset</button>
@@ -2351,7 +2377,7 @@
                 </div>
                 <div class="metric-tile" data-visible-layers="advanced">
                   <span>pI Estimado</span>
-                  <strong class="mono" id="ins-pi">0.00</strong>
+                  <strong class="mono has-glossary" id="ins-pi" data-glossary="pi" tabindex="0">0.00</strong>
                 </div>
                 <div class="metric-tile" data-visible-layers="advanced">
                   <span>Carga (pH 7.4)</span>
@@ -2359,7 +2385,7 @@
                 </div>
                 <div class="metric-tile" data-visible-layers="advanced">
                   <span>GRAVY</span>
-                  <strong class="mono" id="ins-gravy">0.00</strong>
+                  <strong class="mono has-glossary" id="ins-gravy" data-glossary="gravy" tabindex="0">0.00</strong>
                 </div>
                 <div class="metric-tile" data-visible-layers="advanced" title="Coeficiente de extinção molar a 280 nm (Pace)">
                   <span>ε₂₈₀ (M⁻¹cm⁻¹)</span>
@@ -3046,7 +3072,7 @@
             <button type="button" class="beta-btn-mini" id="tx-open-nmd-btn" data-visible-layers="intermediate advanced" title="Inspecionar regra EJC (−24 nt) e vigilância NMD">
               Simular NMD (EJC) →
             </button>
-            <button type="button" class="beta-btn-mini" id="tx-open-ribo-btn" title="Abrir Ribossomo 2.0 com esta sequência">
+            <button type="button" class="beta-btn-mini" id="tx-open-ribo-btn" title="Abrir Ribossomo com esta sequência">
               Traduzir no Ribossomo →
             </button>
           </div>
@@ -3693,6 +3719,10 @@
             <label class="settings-row is-check">
               <input type="checkbox" id="cfg-default-wt" checked>
               <span>Comparar com Original (Wild-Type) ativo por padrão</span>
+            </label>
+            <label class="settings-row is-check">
+              <input type="checkbox" id="cfg-show-recent-seqs">
+              <span>Mostrar histórico de sequências recentes na Bancada</span>
             </label>
             <div class="settings-row">
               <span>Tour Guiado da Camada Básica</span>

@@ -158,7 +158,7 @@ export function initGuidesHub({
       const btn = el('button', `guides-mini-item${activeView === 'mini' && activeMiniId === g.id ? ' active' : ''}`);
       btn.type = 'button';
       btn.dataset.miniPick = g.id;
-      const top = el('span', 'guides-mini-item-title', g.title);
+      const top = el('span', 'guides-mini-item-title', g.id === contextModuleId ? `${g.title} · Atual` : g.title);
       const sub = el('span', 'guides-mini-item-meta mono', `${g.category} · ${g.level}`);
       btn.append(top, sub);
       btn.addEventListener('click', () => {
@@ -170,25 +170,28 @@ export function initGuidesHub({
     });
   };
 
-  const renderFullGuide = (stage) => {
+  const renderContextBanner = (stage, forceShow = true) => {
     const ctxGuide = MODULE_MINI_GUIDES_MAP[contextModuleId];
-    if (ctxGuide) {
-      const banner = el('div', 'guide-ctx-banner');
-      const txt = el('div', '');
-      txt.append(
-        el('strong', '', `Você está em: ${ctxGuide.title}`),
-        el('span', 'muted-text', ' — quer ver o mini-guia específico deste módulo?')
-      );
-      const goBtn = el('button', 'beta-btn-mini', 'Abrir Mini-Guia →');
-      goBtn.type = 'button';
-      goBtn.addEventListener('click', () => {
-        activeView = 'mini';
-        activeMiniId = ctxGuide.id;
-        renderAll();
-      });
-      banner.append(txt, goBtn);
-      stage.appendChild(banner);
-    }
+    if (!ctxGuide || (!forceShow && activeMiniId === ctxGuide.id)) return;
+    const banner = el('div', 'guide-ctx-banner');
+    const txt = el('div', '');
+    txt.append(
+      el('strong', '', `Você está em: ${ctxGuide.title}`),
+      el('span', 'muted-text', ' — quer ver o mini-guia específico deste módulo?')
+    );
+    const goBtn = el('button', 'beta-btn-mini', 'Abrir Mini-Guia →');
+    goBtn.type = 'button';
+    goBtn.addEventListener('click', () => {
+      activeView = 'mini';
+      activeMiniId = ctxGuide.id;
+      renderAll();
+    });
+    banner.append(txt, goBtn);
+    stage.appendChild(banner);
+  };
+
+  const renderFullGuide = (stage) => {
+    renderContextBanner(stage, true);
 
     const ch = APP_COMPLETE_GUIDE.find((c) => c.id === activeChapter) || APP_COMPLETE_GUIDE[0];
     const head = el('div', 'guide-stage-head');
@@ -252,6 +255,7 @@ export function initGuidesHub({
   };
 
   const renderMiniGuide = (stage) => {
+    renderContextBanner(stage, false);
     const g = MODULE_MINI_GUIDES_MAP[activeMiniId] || MODULE_MINI_GUIDES[0];
     const head = el('div', 'guide-stage-head');
     const topRow = el('div', 'guide-mini-head-row');
@@ -310,6 +314,7 @@ export function initGuidesHub({
   };
 
   const renderTourLauncher = (stage) => {
+    renderContextBanner(stage, true);
     const head = el('div', 'guide-stage-head');
     head.append(
       el('div', 'card-kicker u-m-0', 'Piloto Automático · Spotlight & Cursor Simulado'),

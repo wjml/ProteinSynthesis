@@ -341,18 +341,34 @@ export function renderChapterGlossary(ch) {
     };
   }
 
-  // Tooltips clicáveis inline nos parágrafos do capítulo para termos do glossário (idempotente)
+  // Tooltips clicáveis inline nos parágrafos do capítulo para termos do glossário (idempotente, acento-seguro + siglas 2-3 letras)
   const chapterEl = document.getElementById(`atlas-ch-${ch}`);
   if (chapterEl && !chapterEl.dataset.glossaryLinked) {
     chapterEl.dataset.glossaryLinked = '1';
-    const keywords = items
-      .map((it) => ({ item: it, word: it.term.split(/[(:\/]/)[0].trim() }))
-      .filter((k) => k.word.length >= 4);
+    const ACRONYM_ALLOW = new Set(['PAM', 'Tm', 'DSB', 'NMD', 'VAF', 'SOR', 'EJC', 'HDR', 'LOH', 'ORF', 'PCR', 'SNP', 'UPD', 'UTR', 'PTC', 'CAP', 'BER', 'NER', 'MMR', 'HR']);
+    const keywords = [];
+    items.forEach((it) => {
+      const cands = new Set();
+      const base = it.term.split(/[(:\/]/)[0].trim();
+      if (base.length >= 4 || ACRONYM_ALLOW.has(base)) cands.add(base);
+      const paren = it.term.match(/\(([^)]+)\)/);
+      if (paren && paren[1]) {
+        const inner = paren[1].split(/[·,;]/)[0].trim();
+        if (ACRONYM_ALLOW.has(inner) || inner.length >= 5) cands.add(inner);
+      }
+      cands.forEach((word) => keywords.push({ item: it, word, caseSensitive: word.length <= 3 }));
+    });
+    keywords.sort((a, b) => b.word.length - a.word.length);
     const paras = chapterEl.querySelectorAll('p.atlas-lead, .concept-card p');
     paras.forEach((p) => {
-      keywords.forEach(({ item, word }) => {
+      keywords.forEach(({ item, word, caseSensitive }) => {
         const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const re = new RegExp(`\\b(${escaped})\\b`, 'i');
+        let re;
+        try {
+          re = new RegExp(`(?<![\\p{L}\\p{N}])(${escaped})(?![\\p{L}\\p{N}])`, caseSensitive ? 'u' : 'iu');
+        } catch {
+          re = new RegExp(`\\b(${escaped})\\b`, caseSensitive ? '' : 'i');
+        }
         for (const node of [...p.childNodes]) {
           if (node.nodeType !== 3) continue;
           const m = node.nodeValue.match(re);
@@ -441,11 +457,17 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
       pool = bank.filter(q => q.cat === 'clinical');
     }
     if (!pool.length) pool = bank;
-    // Na Camada Básica (Ensino Médio), prioriza questões de dificuldade fácil
+    // Adapta dificuldade do Cheque Rápido conforme a camada pedagógica ativa
     const activeLayer = document.body?.getAttribute('data-layer');
     if (activeLayer === 'basic') {
       const easyPool = pool.filter(q => q.diff === 'facil');
       if (easyPool.length) pool = easyPool;
+    } else if (activeLayer === 'intermediate') {
+      const midPool = pool.filter(q => q.diff === 'medio');
+      if (midPool.length) pool = midPool;
+    } else if (activeLayer === 'advanced') {
+      const hardPool = pool.filter(q => q.diff === 'dificil');
+      if (hardPool.length) pool = hardPool;
     }
 
     const item = pool[cursor % pool.length];

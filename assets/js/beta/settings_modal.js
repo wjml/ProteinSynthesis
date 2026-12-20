@@ -22,6 +22,7 @@ export const SETTINGS_DEFAULTS = {
   codingMode: false,         // false = Molde 3'→5' | true = Codificante 5'→3' NCBI
   geneticCode: 'standard',   // 'standard' | 'mito_vert'
   defaultCompareWt: true,    // Comparar WT ativo por padrão
+  showRecentSeqs: false,     // Histórico "Recentes" na Bancada (oculto por padrão)
   hydroWindow: 1,            // 1 | 3 | 5 | 7
   animSpeedMult: 1,          // 0.5 | 1 | 1.5 | 2
   studioDefaultOrg: 'auto',  // 'auto' | 'euk' | 'prok'
@@ -58,6 +59,7 @@ export function getAppSettings() {
     codingMode: getPref('proteinSynthesis.defaultCodingMode', '0') === '1',
     geneticCode: getPref('proteinSynthesis.defaultGeneticCode', SETTINGS_DEFAULTS.geneticCode) === 'mito_vert' ? 'mito_vert' : 'standard',
     defaultCompareWt: getPref('proteinSynthesis.defaultCompareWt', '1') !== '0',
+    showRecentSeqs: getPref('proteinSynthesis.showRecentSeqs', '0') === '1',
     hydroWindow: [1, 9, 19].includes(hwNum) ? hwNum : 1,
     animSpeedMult: [0.5, 1, 1.5, 2].includes(multNum) ? multNum : 1,
     studioDefaultOrg: ['auto', 'euk', 'prok'].includes(getPref('proteinSynthesis.studioDefaultOrg', 'auto'))
@@ -249,6 +251,7 @@ export function initSettingsModal({
     if ($('cfg-coding-mode')) $('cfg-coding-mode').value = (codingEl ? codingEl.checked : cfg.codingMode) ? 'coding' : 'template';
     if ($('cfg-genetic-code')) $('cfg-genetic-code').value = codeSel ? codeSel.value : cfg.geneticCode;
     if ($('cfg-default-wt')) $('cfg-default-wt').checked = wtEl ? wtEl.checked : cfg.defaultCompareWt;
+    if ($('cfg-show-recent-seqs')) $('cfg-show-recent-seqs').checked = cfg.showRecentSeqs;
     if ($('cfg-hydro-window')) $('cfg-hydro-window').value = String(hydroEl ? hydroEl.value : cfg.hydroWindow);
 
     if ($('cfg-anim-speed')) $('cfg-anim-speed').value = String(cfg.animSpeedMult);
@@ -397,6 +400,11 @@ export function initSettingsModal({
       const wtEl = $('wb-compare-wt');
       if (wtEl && wtEl.checked !== on) { wtEl.checked = on; wtEl.dispatchEvent(new Event('change')); }
     });
+    $('cfg-show-recent-seqs')?.addEventListener('change', (e) => {
+      const on = Boolean(e.target.checked);
+      setPref('proteinSynthesis.showRecentSeqs', on ? '1' : '0');
+      emitSettingsChanged({ showRecentSeqs: on });
+    });
     $('cfg-hydro-window')?.addEventListener('change', (e) => {
       const w = String(e.target.value || '1');
       setPref('proteinSynthesis.hydroWindow', w);
@@ -463,6 +471,7 @@ export function initSettingsModal({
       setPref('proteinSynthesis.defaultGeneticCode', 'standard');
       applyGeneticCode?.('standard');
       setPref('proteinSynthesis.defaultCompareWt', '1');
+      setPref('proteinSynthesis.showRecentSeqs', '0');
       const wtEl = $('wb-compare-wt');
       if (wtEl && !wtEl.checked) { wtEl.checked = true; wtEl.dispatchEvent(new Event('change')); }
       setPref('proteinSynthesis.hydroWindow', '1');
@@ -478,7 +487,7 @@ export function initSettingsModal({
       setPref('proteinSynthesis.enemTimerMode', 'standard');
       const enemSel = $('enem-timer-mode');
       if (enemSel) enemSel.value = 'standard';
-      emitSettingsChanged({ reset: true, poeMode: 'on' });
+      emitSettingsChanged({ reset: true, poeMode: 'on', showRecentSeqs: false });
       syncFormFromLiveState();
       showToast?.('Preferências restauradas para o padrão.', 'fa-undo');
     });
@@ -510,7 +519,7 @@ export function initSettingsModal({
         applyCodingMode?.(restored.codingMode);
         applyGeneticCode?.(restored.geneticCode);
         applyAnimSpeedToSelects(restored.animSpeedMult);
-        emitSettingsChanged({ restored: true, poeMode: restored.poeMode });
+        emitSettingsChanged({ restored: true, poeMode: restored.poeMode, showRecentSeqs: restored.showRecentSeqs });
         syncFormFromLiveState();
         showToast?.('Backup local restaurado com sucesso!', 'fa-check');
       } catch (err) {

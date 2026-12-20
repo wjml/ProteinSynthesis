@@ -36,7 +36,75 @@ export function isCodonBoundary(i, len, orfMeta, baseOffset = 0, fullLen = len) 
     const revIdx = totalLen - 1 - absIdx;
     return revIdx >= offset && (revIdx - offset) % 3 === 0;
   }
-  return absIdx >= offset && (absIdx - offset + 1) % 3 === 0;
+  return (offset > 0 && absIdx === offset - 1) || (absIdx >= offset && (absIdx - offset + 1) % 3 === 0);
+}
+
+export function getOrfCodonIndex(absIdx, orfMeta = null) {
+  if (!orfMeta) return Math.floor(absIdx / 3);
+  if (!orfMeta.hasOrf || absIdx < orfMeta.fwdStart || absIdx >= orfMeta.fwdEnd) return -1;
+  if (orfMeta.isReverse) {
+    return Math.floor((orfMeta.fwdEnd - 1 - absIdx) / 3);
+  }
+  return Math.floor((absIdx - orfMeta.fwdStart) / 3);
+}
+
+export function buildNonCodingSpacerCard({
+  ntCount,
+  widthPx,
+  role = 'trail_incomplete',
+  frame = '+1',
+  startCodon = 'AUG',
+  offset = 0
+} = {}) {
+  const card = document.createElement('div');
+  card.className = 'aa-card aa-incomplete';
+  const w = Math.max(NT_COL_W, Math.round(widthPx || NT_COL_W));
+  card.style.width = `${w}px`;
+  card.style.flex = `0 0 ${w}px`;
+  card.dataset.spacerRole = role;
+
+  const isLead = role.startsWith('lead_');
+  const main = document.createElement('span');
+  main.className = 'mono aa-inc-main';
+
+  let subText = '';
+  let tip = '';
+  if (role === 'lead_fs') {
+    main.textContent = `${ntCount}nt`;
+    if (w >= 46) subText = 'FS';
+    tip = `Deslocamento de quadro (${frame}): ${ntCount} nt inicial(is) fora da fase de leitura — não forma códon traduzido.`;
+  } else if (role === 'lead_utr5') {
+    main.textContent = w >= 68 ? "5'-UTR" : `${ntCount}nt`;
+    subText = w >= 68 ? (offset > 0 ? `${ntCount}nt · ${frame}` : `${ntCount}nt`) : '';
+    tip = `Região 5'-UTR / pré-início (${ntCount} nt antes do códon de iniciação ${startCodon} no quadro ${frame}; sem tradução ribossomal).`;
+  } else if (role === 'lead_utr3_rev') {
+    main.textContent = (ntCount >= 3 && w >= 68) ? "3'-UTR" : `${ntCount}nt`;
+    subText = (ntCount >= 3 && w >= 68) ? `${ntCount}nt` : (w >= 46 ? "3'" : '');
+    tip = `Região 3'-UTR / pós-ORF reverso (${ntCount} nt fora do quadro ${frame}).`;
+  } else if (role === 'trail_utr5_rev') {
+    main.textContent = (ntCount >= 3 && w >= 68) ? "5'-UTR" : `${ntCount}nt`;
+    subText = (ntCount >= 3 && w >= 68) ? `${ntCount}nt` : (w >= 46 ? "5'" : '');
+    tip = `Região 5'-UTR / deslocamento de quadro reverso (${ntCount} nt antes do início no quadro ${frame}).`;
+  } else if (role === 'trail_utr3') {
+    main.textContent = (ntCount >= 3 && w >= 68) ? "3'-UTR" : `${ntCount}nt`;
+    subText = (ntCount >= 3 && w >= 68) ? `${ntCount}nt` : '';
+    tip = `Região 3'-UTR / pós-STOP (${ntCount} nt após o códon de parada no quadro ${frame}; não traduzido).`;
+  } else {
+    main.textContent = `${ntCount}nt`;
+    tip = `Trinca incompleta ao final (${ntCount} nt): faltam ${3 - (ntCount % 3 || 3)} base(s) para completar um códon.`;
+  }
+
+  card.title = tip;
+  card.setAttribute('aria-label', tip);
+  card.appendChild(main);
+  if (subText) {
+    const sub = document.createElement('span');
+    sub.className = 'aa-inc-sub mono';
+    sub.textContent = subText;
+    card.appendChild(sub);
+  }
+  if (isLead) card.classList.add('aa-lead-spacer');
+  return card;
 }
 
 export function computePrefixPx(startIdx, len, orfMeta, baseOffset = 0, fullLen = len) {
@@ -77,7 +145,8 @@ export function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMet
     const isCodonEnd = isCodonBoundary(i, dna.length, orfMeta, baseOffset, fullLen);
     const outOfOrf = hasOrf && (absIdx < orfMeta.fwdStart || absIdx >= orfMeta.fwdEnd);
     col.className = `bp-col has-phosphate-top has-phosphate-bottom${isCodonEnd ? ' codon-end' : ''}${outOfOrf ? ' out-of-orf' : ''}`;
-    col.dataset.codonIdx = String(Math.floor(absIdx / 3));
+    const cIdx = getOrfCodonIndex(absIdx, orfMeta);
+    if (cIdx >= 0) col.dataset.codonIdx = String(cIdx);
 
     const bTop = dna[i];
     const bBot = compDna[i] || '';
@@ -129,7 +198,8 @@ export function renderMrnaTrack(container, dna, compDna, mrna, orfMeta = null, s
     const col = document.createElement('div');
     const isCodonEnd = isCodonBoundary(i, displaySeq.length, orfMeta, baseOffset, totalLen);
     const outOfOrf = hasOrf && (absIdx < orfMeta.fwdStart || absIdx >= orfMeta.fwdEnd);
-    col.dataset.codonIdx = String(Math.floor(absIdx / 3));
+    const cIdx = getOrfCodonIndex(absIdx, orfMeta);
+    if (cIdx >= 0) col.dataset.codonIdx = String(cIdx);
 
     let isStop = false;
     if (!outOfOrf) {
@@ -347,7 +417,7 @@ export function renderHydropathyChart(profile, wildProfile = null, options = {})
   pts.forEach((p, idx) => {
     const c = document.createElementNS(svgNS, 'circle');
     c.setAttribute('class', 'hydro-pt');
-    c.setAttribute('data-codon-idx', String(codonOffset + (isReverse ? idx : Math.max(0, (p.pos || 1) - 1))));
+    c.setAttribute('data-codon-idx', String(Math.max(0, (p.pos || 1) - 1)));
     c.setAttribute('cx', p.x.toFixed(1));
     c.setAttribute('cy', p.y.toFixed(1));
     c.setAttribute('r', '4');

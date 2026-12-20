@@ -16,7 +16,13 @@ const BASIC_GLOSSARY = {
   hbs: { title: 'Variante HbS (Anemia Falciforme)', def: 'Troca pontual A→T (p.Glu7Val) na beta-globina que cria placa apolar externa e polimeriza em fibras sob baixo O₂.' },
   exon: { title: 'Éxon (Trecho Mantido)', def: 'Região codificante ou reguladora preservada após o splicing para compor o RNAm maduro.' },
   intron: { title: 'Íntron (Trecho Recortado)', def: 'Segmento não codificante removido do pré-RNAm pelo spliceossomo em forma de laço (lariat).' },
-  trna: { title: 'RNA Transportador (tRNA)', def: 'Adaptador molecular em L: traz o anticódon na base para parear ao códon e carrega o aminoácido correspondente no topo 3′.' }
+  trna: { title: 'RNA Transportador (tRNA)', def: 'Adaptador molecular em L: traz o anticódon na base para parear ao códon e carrega o aminoácido correspondente no topo 3′.' },
+  pam: { title: 'Motivo PAM (Protospacer Adjacent Motif)', def: 'Sequência curta adjacente ao alvo (ex.: 5′-NGG-3′ em SpCas9, 5′-TTTV-3′ em Cas12a) obrigatória para a nuclease abrir o DNA.' },
+  vaf: { title: 'VAF (Variant Allele Fraction)', def: 'Fração de leituras NGS contendo o alelo alternativo (AD/DP). Germinativa heterozigota ≈ 50%; homozigota ≈ 100%.' },
+  nmd: { title: 'NMD (Nonsense-Mediated Decay)', def: 'Vigilância celular que degrada RNAm com códon de parada prematuro (PTC) ≥50–55 nt antes da última junção éxon-éxon (EJC).' },
+  gravy: { title: 'Índice GRAVY (Kyte-Doolittle)', def: 'Média de hidropatia da proteína: valores positivos indicam caráter hidrofóbico (ex.: transmembrana); negativos indicam proteína solúvel/hidrofílica.' },
+  pi: { title: 'Ponto Isoelétrico (pI)', def: 'pH no qual a carga elétrica líquida da proteína é zero (solubilidade mínima; migração nula em focalização isoelétrica).' },
+  iscn: { title: 'Nomenclatura ISCN (Cariótipo)', def: 'Padrão internacional de citogenética clínica (ex.: 46,XX; 47,XY,+21; 46,XY,t(9;22)(q34;q11)).' }
 };
 
 export function initGlossaryTooltips() {

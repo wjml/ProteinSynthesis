@@ -7,7 +7,7 @@
 import { renderPedigreeSvg, PEDIGREE_PATTERNS } from './labs_extra.js';
 import { GROOVE_OFFSET, emitHelixRibbon } from './dna_glyphs.js';
 import { build3dDefs, emit3dSphere, emit3dCapsule, emit3dEnzymeBlob } from './svg_3d_defs.js';
-import { isReducedMotion } from './core/dom_utils.js';
+import { isReducedMotion, smoothstep } from './core/dom_utils.js';
 export { renderAtlasRegulationSvg, renderAtlasClinicalSvg } from './visuals_atlas_clinical.js';
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -30,46 +30,16 @@ export function appendMarkupGroup(svg, markup = '') {
 /* ═══════════════════════════════════════════════════════════════
  * CAPÍTULO 6: EDIÇÃO GÊNICA CRISPR-Cas9 / Cas12a / BASE EDITOR
  * ═══════════════════════════════════════════════════════════════ */
-export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, editor = 'cas9', captionHost = null } = {}) {
+export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, editor = 'cas9', playing = false, onStageChange = null, captionHost = null } = {}) {
   if (!host) return;
+  host._rafCancel?.();
+  host._rafCancel = null;
   host.textContent = '';
 
   const isHdr = repairMode === 'hdr';
-  const stg = Math.max(1, Math.min(4, Number(stage) || 4));
+  const initStg = Math.max(1, Math.min(4, Number(stage) || 4));
   const ed = editor === 'cas12a' || editor === 'base' ? editor : 'cas9';
   const isBasic = getAtlasLayer() === 'basic';
-
-  const svg = elSvg('svg', {
-    viewBox: '0 0 660 212',
-    role: 'img',
-    'aria-label': `Esquema ${ed} (Estágio ${stg}/4) com reparo ${isHdr ? 'HDR' : 'NHEJ'}`
-  });
-  const c6Defs = elSvg('defs');
-  c6Defs.innerHTML = build3dDefs('a6c');
-  svg.appendChild(c6Defs);
-
-  // Faixa de progresso das 4 etapas moleculares no topo
-  const stageLabels = ['1. Busca PAM', '2. R-loop (20 nt)', '3. Clivagem', '4. Reparo'];
-  stageLabels.forEach((lbl, idx) => {
-    const sIdx = idx + 1;
-    const bx = 18 + idx * 158;
-    const isActive = sIdx === stg;
-    const isDone = sIdx < stg;
-    svg.appendChild(elSvg('rect', {
-      x: bx, y: 8, width: 148, height: 22, rx: 11,
-      fill: isActive ? 'var(--accent)' : (isDone ? 'var(--accent-soft)' : 'var(--bg)'),
-      stroke: isActive || isDone ? 'var(--accent)' : 'var(--border)',
-      'stroke-width': isActive ? 1.6 : 1
-    }));
-    svg.appendChild(elSvg('text', {
-      x: bx + 74, y: 22.5, 'text-anchor': 'middle', 'font-size': 8.4, 'font-weight': 800,
-      'font-family': 'IBM Plex Mono, monospace',
-      fill: isActive ? 'var(--on-accent)' : (isDone ? 'var(--accent)' : 'var(--muted)')
-    }, lbl));
-    if (idx < 3) {
-      svg.appendChild(elSvg('path', { d: `M ${bx + 149} 19 H ${bx + 157}`, stroke: isDone ? 'var(--accent)' : 'var(--border)', 'stroke-width': 1.6 }));
-    }
-  });
 
   const edMeta = {
     cas9: {
@@ -101,14 +71,26 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
     }
   }[ed];
 
-  // Carcaça RNP bilobada 3D (REC + NUC) + braços B-DNA flanqueadores (emitHelixRibbon)
-  const rnpParts = [];
-  const rnpFill = ed === 'base' ? 'url(#a6c-rad-u)' : (ed === 'cas12a' ? 'url(#a6c-rad-lead)' : 'url(#a6c-rad-accent)');
-  emit3dEnzymeBlob(rnpParts, {
-    cx: 216, cy: 106, rx: 198, ry: 64,
-    fill: rnpFill, stroke: edMeta.rnpStroke, strokeWidth: 1.7,
-    bilobed: true, shadowFilter: 'url(#a6c-shadow)'
+  const stepNotes = {
+    1: `Etapa 1 (Busca PAM): ${ed === 'cas12a' ? 'LbCas12a reconhece 5\'-TTTV-3\' a montante (5\')' : 'o complexo reconhece o motivo PAM 5\'-NGG-3\''} antes de abrir o DNA.`,
+    2: `Etapa 2 (Formação de R-loop): o ${ed === 'cas12a' ? 'crRNA' : 'sgRNA'} invade a dupla-hélice e pareia 20 nt; pareamento perfeito na região Seed (8 nt) valida o alvo e evita off-targets.`,
+    3: `Etapa 3 (Clivagem / Catálise): ${edMeta.cutLabel} via ${edMeta.cutDesc}.`,
+    4: `Etapa 4 (Reparo Celular): ${ed === 'base' ? 'reparo de excisão/replicação consolida a troca pontual sem DSB.' : (isHdr ? 'na presença de molde doador em S/G2, a recombinação homóloga corrige exatamente o códon.' : 'a via NHEJ religa rapidamente as pontas gerando indels e knockout gênico.')}`
+  };
+
+  const svg = elSvg('svg', {
+    viewBox: '0 0 660 212',
+    role: 'img',
+    'aria-label': `Esquema ${ed} (Estágio ${initStg}/4) com reparo ${isHdr ? 'HDR' : 'NHEJ'}`
   });
+  const c6Defs = elSvg('defs');
+  c6Defs.innerHTML = build3dDefs('a6c');
+  const gProgress = elSvg('g');
+  const gStatic = elSvg('g');
+  const gAnim = elSvg('g');
+  svg.append(c6Defs, gProgress, gStatic, gAnim);
+
+  // Braços B-DNA flanqueadores fixos (x=28..92 e x=340..404)
   const helixLeft = [];
   const helixRight = [];
   for (let hx = 28; hx <= 92; hx += 8) {
@@ -126,130 +108,208 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
   emitHelixRibbon(helixLeft, false, 'var(--tpl-bot)', hBack, hHalo, hFront, { widths: [2.2, 2.6, 3.0, 3.4] });
   emitHelixRibbon(helixRight, true, 'var(--tpl-top)', hBack, hHalo, hFront, { widths: [2.2, 2.6, 3.0, 3.4] });
   emitHelixRibbon(helixRight, false, 'var(--tpl-bot)', hBack, hHalo, hFront, { widths: [2.2, 2.6, 3.0, 3.4] });
-  rnpParts.push(...hBack, ...hHalo, ...hFront);
-  appendMarkupGroup(svg, rnpParts.join(''));
-  svg.appendChild(elSvg('text', { x: 40, y: 42, 'font-size': 8.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: edMeta.rnpStroke }, edMeta.title));
-  if (!isBasic) {
-    svg.appendChild(elSvg('text', { x: 110, y: 173, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', opacity: 0.85 }, 'Lóbulo REC'));
-    svg.appendChild(elSvg('text', { x: 374, y: 173, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', opacity: 0.85 }, 'Lóbulo NUC'));
-  }
+  gStatic.innerHTML = [
+    ...hBack, ...hHalo, ...hFront,
+    `<text x="20" y="99" text-anchor="end" font-size="8.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--accent)">5'</text>`,
+    `<text x="408" y="99" font-size="8.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--accent)">3'</text>`,
+    `<text x="20" y="124" text-anchor="end" font-size="8" font-family="IBM Plex Mono, monospace" fill="var(--muted)">3'</text>`,
+    `<text x="408" y="124" font-size="8" font-family="IBM Plex Mono, monospace" fill="var(--muted)">5'</text>`,
+    `<text x="330" y="204" text-anchor="middle" font-size="8.6" fill="var(--muted)">${edMeta.title} · ${edMeta.outcome}</text>`
+  ].join('');
 
-  // Fitas de DNA internas (x=92..340 — nunca sobrepõem os braços 3D flanqueadores!)
-  const bubbleOpen = stg >= 2;
-  const topD = bubbleOpen
-    ? 'M 92 103 Q 114 72 152 72 H 284 Q 312 72 340 103'
-    : 'M 92 103 H 340';
-  const botD = bubbleOpen
-    ? 'M 92 115 Q 114 142 152 142 H 284 Q 312 142 340 115'
-    : 'M 92 115 H 340';
-
-  svg.appendChild(elSvg('path', { d: topD, fill: 'none', stroke: 'var(--tpl-top)', 'stroke-width': 2.6 }));
-  svg.appendChild(elSvg('path', { d: botD, fill: 'none', stroke: 'var(--tpl-bot)', 'stroke-width': 2.6 }));
-  svg.appendChild(elSvg('text', { x: 20, y: 99, 'text-anchor': 'end', 'font-size': 8.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "5'"));
-  svg.appendChild(elSvg('text', { x: 408, y: 99, 'font-size': 8.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, "3'"));
-  svg.appendChild(elSvg('text', { x: 20, y: 124, 'text-anchor': 'end', 'font-size': 8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "3'"));
-  svg.appendChild(elSvg('text', { x: 408, y: 124, 'font-size': 8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, "5'"));
-
-  // Destaque PAM (5' no Cas12a em x=86 fora da hélice esquerda; 3' no Cas9 / Base Editor em x=322)
+  const rnpFill = ed === 'base' ? 'url(#a6c-rad-u)' : (ed === 'cas12a' ? 'url(#a6c-rad-lead)' : 'url(#a6c-rad-accent)');
   const pamX = edMeta.pamAt5 ? 86 : 322;
-  svg.appendChild(elSvg('rect', {
-    x: pamX, y: 84, width: 64, height: 24, rx: 6,
-    fill: stg === 1 ? 'var(--base-t)' : 'color-mix(in srgb, var(--base-t) 85%, var(--surface))',
-    stroke: stg === 1 ? 'var(--fg)' : 'none', 'stroke-width': stg === 1 ? 1.8 : 0
-  }));
-  svg.appendChild(elSvg('text', { x: pamX + 32, y: 99.5, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-base-t)' }, edMeta.pam));
-
-  if (stg === 1) {
-    svg.appendChild(elSvg('text', { x: 214, y: 146, 'text-anchor': 'middle', 'font-size': 8.6, 'font-weight': 700, fill: 'var(--base-t)' },
-      `Escaneamento PAM: sem ${edMeta.pam}, o complexo não abre a dupla-hélice!`));
-  }
-
-  // Estágio >= 2: R-loop com sgRNA (Cas9/BE) ou crRNA (Cas12a) + região Seed (8 nt) + pontes de H
-  if (stg >= 2) {
-    for (let hx = 148; hx <= 290; hx += 12) {
-      svg.appendChild(elSvg('line', {
-        x1: hx, y1: 124, x2: hx, y2: 141,
-        stroke: 'var(--base-a)', 'stroke-width': 1.4, 'stroke-dasharray': '2 2'
-      }));
-    }
-    svg.appendChild(elSvg('rect', { x: 142, y: 108, width: 158, height: 19, rx: 5, fill: 'color-mix(in srgb, var(--base-a) 20%, var(--surface))', stroke: 'var(--base-a)', 'stroke-width': 1.5 }));
-    const seedX = edMeta.pamAt5 ? 144 : 240;
-    svg.appendChild(elSvg('rect', { x: seedX, y: 109, width: 58, height: 17, rx: 4, fill: 'color-mix(in srgb, var(--base-a) 28%, var(--surface))' }));
-    svg.appendChild(elSvg('text', { x: seedX + 29, y: 120.5, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-a)' }, 'Seed 8nt'));
-    const guideLbl = ed === 'cas12a' ? "crRNA 5'→3'" : (isBasic ? "RNA Guia" : "sgRNA 5'→3'");
-    svg.appendChild(elSvg('text', { x: edMeta.pamAt5 ? 250 : 192, y: 120.5, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--text)' }, guideLbl));
-  }
-
-  // Estágio >= 3: Clivagem (RuvC/HNH, escalonada Cas12a, ou Desaminase topo + Nick HNH molde inferior)
-  if (stg >= 3) {
-    if (ed === 'base') {
-      svg.appendChild(elSvg('ellipse', { cx: 194, cy: 72, rx: 42, ry: 12, fill: 'color-mix(in srgb, var(--base-u) 24%, var(--surface))', stroke: 'var(--base-u)', 'stroke-width': 1.6 }));
-      svg.appendChild(elSvg('text', { x: 194, y: 75, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 800, fill: 'var(--base-u)' }, 'Desaminase'));
-      // nCas9(D10A): RuvC inativo no topo; HNH ativo faz nick APENAS na fita molde INFERIOR (y=142)!
-      svg.appendChild(elSvg('line', { x1: 286, y1: 134, x2: 286, y2: 150, stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '3 2' }));
-      svg.appendChild(elSvg('rect', { x: 222, y: 150, width: 126, height: 15, rx: 5, fill: 'var(--surface)', stroke: 'var(--base-u)', 'stroke-width': 1.1 }));
-      svg.appendChild(elSvg('text', { x: 285, y: 160.2, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--base-u)' }, '✂ Nick HNH (fita molde)'));
-    } else if (ed === 'cas12a') {
-      svg.appendChild(elSvg('path', { d: 'M 270 66 V 98 H 294 V 150', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '4 2' }));
-      svg.appendChild(elSvg('rect', { x: 230, y: 150, width: 102, height: 15, rx: 4, fill: 'var(--surface)', stroke: 'var(--danger)', 'stroke-width': 1 }));
-      svg.appendChild(elSvg('text', { x: 281, y: 160.2, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--danger)' }, "RuvC 5' overhang"));
-    } else {
-      svg.appendChild(elSvg('line', { x1: 304, y1: 60, x2: 304, y2: 154, stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '3 2' }));
-      svg.appendChild(elSvg('rect', { x: 284, y: 50, width: 40, height: 14, rx: 4, fill: 'var(--surface)', stroke: 'var(--danger)', 'stroke-width': 1 }));
-      svg.appendChild(elSvg('text', { x: 304, y: 60, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--danger)' }, 'RuvC'));
-      svg.appendChild(elSvg('rect', { x: 284, y: 150, width: 40, height: 14, rx: 4, fill: 'var(--surface)', stroke: 'var(--danger)', 'stroke-width': 1 }));
-      svg.appendChild(elSvg('text', { x: 304, y: 160, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--danger)' }, 'HNH'));
-    }
-    svg.appendChild(elSvg('text', { x: 214, y: 185, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, fill: 'var(--danger)' }, `${edMeta.cutLabel} · ${edMeta.cutDesc}`));
-  }
-
-  // Seta e Caixa de Desfecho NHEJ / HDR / Base Editor com miniatura visual de reparo DNA
-  const outOpacity = stg === 4 ? 1 : 0.42;
-  svg.appendChild(elSvg('line', { x1: 420, y1: 106, x2: 454, y2: 106, stroke: 'var(--accent)', 'stroke-width': 2.4, opacity: outOpacity }));
-  svg.appendChild(elSvg('polygon', { points: '452,100 464,106 452,112', fill: 'var(--accent)', opacity: outOpacity }));
-
+  const stageLabels = ['1. Busca PAM', '2. R-loop (20 nt)', '3. Clivagem', '4. Reparo'];
   const outStroke = ed === 'base' ? 'var(--base-u)' : (isHdr ? 'var(--success)' : 'var(--danger)');
   const outFill = ed === 'base' ? 'color-mix(in srgb, var(--base-u) 12%, var(--surface))' : (isHdr ? 'var(--success-soft)' : 'var(--danger-soft)');
-  const gOut = elSvg('g', { opacity: outOpacity });
-  gOut.appendChild(elSvg('rect', { x: 468, y: 46, width: 176, height: 120, rx: 12, fill: outFill, stroke: outStroke, 'stroke-width': 1.8 }));
-  gOut.appendChild(elSvg('text', { x: 556, y: 66, 'text-anchor': 'middle', 'font-size': 9.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: outStroke },
-    ed === 'base' ? 'BASE EDITING' : (isHdr ? 'VIA HDR (PRECISA)' : 'VIA NHEJ (INDEL)')));
-  // Miniatura visual do DNA reparado dentro do card
-  if (ed === 'base') {
-    gOut.appendChild(elSvg('line', { x1: 484, y1: 84, x2: 628, y2: 84, stroke: 'var(--tpl-top)', 'stroke-width': 2.4 }));
-    gOut.appendChild(elSvg('line', { x1: 484, y1: 100, x2: 628, y2: 100, stroke: 'var(--tpl-bot)', 'stroke-width': 2.4 }));
-    gOut.appendChild(elSvg('rect', { x: 536, y: 76, width: 40, height: 32, rx: 5, fill: 'var(--base-u)', opacity: 0.22, stroke: 'var(--base-u)', 'stroke-width': 1.2 }));
-    gOut.appendChild(elSvg('text', { x: 556, y: 95, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, 'C·G→T·A'));
-  } else if (isHdr) {
-    gOut.appendChild(elSvg('line', { x1: 484, y1: 84, x2: 532, y2: 84, stroke: 'var(--tpl-top)', 'stroke-width': 2.4 }));
-    gOut.appendChild(elSvg('line', { x1: 580, y1: 84, x2: 628, y2: 84, stroke: 'var(--tpl-top)', 'stroke-width': 2.4 }));
-    gOut.appendChild(elSvg('line', { x1: 484, y1: 100, x2: 532, y2: 100, stroke: 'var(--tpl-bot)', 'stroke-width': 2.4 }));
-    gOut.appendChild(elSvg('line', { x1: 580, y1: 100, x2: 628, y2: 100, stroke: 'var(--tpl-bot)', 'stroke-width': 2.4 }));
-    gOut.appendChild(elSvg('rect', { x: 532, y: 78, width: 48, height: 28, rx: 5, fill: 'var(--success)', stroke: 'var(--surface)', 'stroke-width': 1.2 }));
-    gOut.appendChild(elSvg('text', { x: 556, y: 95, 'text-anchor': 'middle', 'font-size': 8.0, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--on-success)' }, 'Molde ✓'));
-  } else {
-    gOut.appendChild(elSvg('path', { d: 'M 484 84 H 540 L 548 79 L 556 89 L 564 84 H 628', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 2.4 }));
-    gOut.appendChild(elSvg('path', { d: 'M 484 100 H 540 L 548 95 L 556 105 L 564 100 H 628', fill: 'none', stroke: 'var(--danger)', 'stroke-width': 2.4 }));
-    gOut.appendChild(elSvg('text', { x: 556, y: 77, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '−2 pb (Indel)'));
-  }
-  gOut.appendChild(elSvg('text', { x: 556, y: 124, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' },
-    ed === 'base' ? 'Sem quebra dupla (DSB = 0)' : (isHdr ? 'Fase S/G2 · sem frameshift' : 'Frameshift → Knockout')));
-  gOut.appendChild(elSvg('text', { x: 556, y: 152, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, fill: outStroke },
-    stg === 4 ? 'Desfecho celular ativo' : 'Avance p/ Etapa 4 (Reparo)'));
-  svg.appendChild(gOut);
+  let lastNotifiedStage = initStg;
 
-  svg.appendChild(elSvg('text', { x: 330, y: 204, 'text-anchor': 'middle', 'font-size': 8.6, fill: 'var(--muted)' },
-    `${edMeta.title} · ${edMeta.outcome}`));
+  const drawFrame = (progress) => {
+    const t = Math.max(0, Math.min(4, progress));
+    const stg = Math.max(1, Math.min(4, Math.floor(t) + (t >= 4 ? 0 : 1)));
+    const pEnter = smoothstep(0.0, 0.72, t);
+    const pBubble = smoothstep(1.0, 1.85, t);
+    const pCut = smoothstep(2.05, 2.85, t);
+    const pRepair = smoothstep(3.05, 3.85, t);
+
+    // Barra de progresso superior
+    const progParts = [];
+    stageLabels.forEach((lbl, idx) => {
+      const sIdx = idx + 1;
+      const bx = 18 + idx * 158;
+      const isActive = sIdx === stg;
+      const isDone = sIdx < stg;
+      progParts.push(
+        `<rect x="${bx}" y="8" width="148" height="22" rx="11" fill="${isActive ? 'var(--accent)' : (isDone ? 'var(--accent-soft)' : 'var(--bg)')}" stroke="${isActive || isDone ? 'var(--accent)' : 'var(--border)'}" stroke-width="${isActive ? 1.6 : 1}"/>`,
+        `<text x="${bx + 74}" y="22.5" text-anchor="middle" font-size="8.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${isActive ? 'var(--on-accent)' : (isDone ? 'var(--accent)' : 'var(--muted)')}">${lbl}</text>`
+      );
+      if (idx < 3) {
+        progParts.push(`<path d="M ${bx + 149} 19 H ${bx + 157}" stroke="${isDone ? 'var(--accent)' : 'var(--border)'}" stroke-width="1.6"/>`);
+      }
+    });
+    gProgress.innerHTML = progParts.join('');
+
+    // Complexo RNP entra deslizando pela borda esquerda (t: 0→0.72) e recua sutilmente ao fim do reparo
+    const rnpDx = (1 - pEnter) * -210;
+    const rnpDy = pRepair * -14;
+    const rnpOp = (0.18 + 0.82 * pEnter) * (1 - pRepair * 0.22);
+    const parts = [`<g transform="translate(${rnpDx.toFixed(1)},${rnpDy.toFixed(1)})" opacity="${rnpOp.toFixed(2)}">`];
+    emit3dEnzymeBlob(parts, {
+      cx: 216, cy: 106, rx: 198, ry: 64,
+      fill: rnpFill, stroke: edMeta.rnpStroke, strokeWidth: 1.7,
+      bilobed: true, shadowFilter: 'url(#a6c-shadow)'
+    });
+    parts.push(`<text x="40" y="42" font-size="8.8" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${edMeta.rnpStroke}">${edMeta.title}</text>`);
+    if (!isBasic) {
+      parts.push(
+        `<text x="110" y="173" text-anchor="middle" font-size="7.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--muted)" opacity="0.85">Lóbulo REC</text>`,
+        `<text x="374" y="173" text-anchor="middle" font-size="7.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--muted)" opacity="0.85">Lóbulo NUC</text>`
+      );
+    }
+    parts.push('</g>');
+
+    // Fitas de DNA internas com abertura contínua da bolha R-loop (pBubble: 0 → 1)
+    const topY = 103 - 31 * pBubble;
+    const botY = 115 + 27 * pBubble;
+    const topD = pBubble > 0.02
+      ? `M 92 103 Q 114 ${topY.toFixed(1)} 152 ${topY.toFixed(1)} H 284 Q 312 ${topY.toFixed(1)} 340 103`
+      : 'M 92 103 H 340';
+    const botD = pBubble > 0.02
+      ? `M 92 115 Q 114 ${botY.toFixed(1)} 152 ${botY.toFixed(1)} H 284 Q 312 ${botY.toFixed(1)} 340 115`
+      : 'M 92 115 H 340';
+    parts.push(
+      `<path d="${topD}" fill="none" stroke="var(--tpl-top)" stroke-width="2.6"/>`,
+      `<path d="${botD}" fill="none" stroke="var(--tpl-bot)" stroke-width="2.6"/>`
+    );
+
+    // Destaque PAM com pulso durante a varredura (stg === 1)
+    const pamPulse = stg === 1 ? (0.4 + 0.6 * Math.abs(Math.sin(t * Math.PI * 3))) : 0;
+    parts.push(
+      `<rect x="${pamX}" y="84" width="64" height="24" rx="6" fill="${stg === 1 ? 'var(--base-t)' : 'color-mix(in srgb, var(--base-t) 85%, var(--surface))'}" stroke="${stg === 1 ? 'var(--fg)' : 'none'}" stroke-width="${(stg === 1 ? 1.4 + pamPulse * 1.1 : 0).toFixed(1)}"/>`,
+      `<text x="${pamX + 32}" y="99.5" text-anchor="middle" font-size="9" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--on-base-t)">${edMeta.pam}</text>`
+    );
+
+    if (stg === 1) {
+      parts.push(`<text x="214" y="146" text-anchor="middle" font-size="8.6" font-weight="700" fill="var(--base-t)">Escaneamento PAM: sem ${edMeta.pam}, o complexo não abre a dupla-hélice!</text>`);
+    }
+
+    // Estágio >= 2: R-loop com sgRNA/crRNA deslizando e hibridizando progressivamente
+    if (pBubble > 0.05) {
+      const rnaW = 158 * pBubble;
+      const rnaX = edMeta.pamAt5 ? 142 : (300 - rnaW);
+      const bondCount = Math.max(1, Math.round(12 * pBubble));
+      for (let bi = 0; bi < bondCount; bi++) {
+        const hx = edMeta.pamAt5 ? (148 + bi * 12) : (290 - bi * 12);
+        parts.push(`<line x1="${hx}" y1="${(124 + (1 - pBubble) * 4).toFixed(1)}" x2="${hx}" y2="${botY.toFixed(1)}" stroke="var(--base-a)" stroke-width="1.4" stroke-dasharray="2 2" opacity="${pBubble.toFixed(2)}"/>`);
+      }
+      parts.push(`<g opacity="${pBubble.toFixed(2)}">`);
+      parts.push(`<rect x="${rnaX.toFixed(1)}" y="108" width="${rnaW.toFixed(1)}" height="19" rx="5" fill="color-mix(in srgb, var(--base-a) 20%, var(--surface))" stroke="var(--base-a)" stroke-width="1.5"/>`);
+      if (pBubble > 0.45) {
+        const seedX = edMeta.pamAt5 ? 144 : 240;
+        const guideLbl = ed === 'cas12a' ? "crRNA 5'→3'" : (isBasic ? 'RNA Guia' : "sgRNA 5'→3'");
+        parts.push(
+          `<rect x="${seedX}" y="109" width="58" height="17" rx="4" fill="color-mix(in srgb, var(--base-a) 28%, var(--surface))"/>`,
+          `<text x="${seedX + 29}" y="120.5" text-anchor="middle" font-size="7.5" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--base-a)">Seed 8nt</text>`,
+          `<text x="${edMeta.pamAt5 ? 250 : 192}" y="120.5" text-anchor="middle" font-size="7.8" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--text)">${guideLbl}</text>`
+        );
+      }
+      parts.push('</g>');
+    }
+
+    // Estágio >= 3: Clivagem / Desaminase entrando suavemente
+    if (pCut > 0.05) {
+      const cutDy = (1 - pCut) * -18;
+      parts.push(`<g opacity="${pCut.toFixed(2)}" transform="translate(0,${cutDy.toFixed(1)})">`);
+      if (ed === 'base') {
+        parts.push(
+          `<ellipse cx="194" cy="72" rx="42" ry="12" fill="color-mix(in srgb, var(--base-u) 24%, var(--surface))" stroke="var(--base-u)" stroke-width="1.6"/>`,
+          `<text x="194" y="75" text-anchor="middle" font-size="7.6" font-weight="800" fill="var(--base-u)">Desaminase</text>`,
+          `<line x1="286" y1="134" x2="286" y2="150" stroke="var(--danger)" stroke-width="2.2" stroke-dasharray="3 2"/>`,
+          `<rect x="222" y="150" width="126" height="15" rx="5" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.1"/>`,
+          `<text x="285" y="160.2" text-anchor="middle" font-size="7.5" font-weight="800" fill="var(--base-u)">✂ Nick HNH (fita molde)</text>`
+        );
+      } else if (ed === 'cas12a') {
+        parts.push(
+          `<path d="M 270 66 V 98 H 294 V 150" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-dasharray="4 2"/>`,
+          `<rect x="230" y="150" width="102" height="15" rx="4" fill="var(--surface)" stroke="var(--danger)" stroke-width="1"/>`,
+          `<text x="281" y="160.2" text-anchor="middle" font-size="7.5" font-weight="800" fill="var(--danger)">RuvC 5' overhang</text>`
+        );
+      } else {
+        parts.push(
+          `<line x1="304" y1="60" x2="304" y2="154" stroke="var(--danger)" stroke-width="2.2" stroke-dasharray="3 2"/>`,
+          `<rect x="284" y="50" width="40" height="14" rx="4" fill="var(--surface)" stroke="var(--danger)" stroke-width="1"/>`,
+          `<text x="304" y="60" text-anchor="middle" font-size="7.5" font-weight="800" fill="var(--danger)">RuvC</text>`,
+          `<rect x="284" y="150" width="40" height="14" rx="4" fill="var(--surface)" stroke="var(--danger)" stroke-width="1"/>`,
+          `<text x="304" y="160" text-anchor="middle" font-size="7.5" font-weight="800" fill="var(--danger)">HNH</text>`
+        );
+      }
+      parts.push(`<text x="214" y="185" text-anchor="middle" font-size="8.2" font-weight="700" fill="var(--danger)">${edMeta.cutLabel} · ${edMeta.cutDesc}</text></g>`);
+    }
+
+    // Seta e Caixa de Desfecho NHEJ / HDR / Base Editor com molde HDR deslizando da borda inferior
+    const outOpacity = 0.36 + 0.64 * pRepair;
+    const donorDy = (1 - pRepair) * 24;
+    parts.push(
+      `<line x1="420" y1="106" x2="454" y2="106" stroke="var(--accent)" stroke-width="2.4" opacity="${outOpacity.toFixed(2)}"/>`,
+      `<polygon points="452,100 464,106 452,112" fill="var(--accent)" opacity="${outOpacity.toFixed(2)}"/>`,
+      `<g opacity="${outOpacity.toFixed(2)}">`,
+      `<rect x="468" y="46" width="176" height="120" rx="12" fill="${outFill}" stroke="${outStroke}" stroke-width="1.8"/>`,
+      `<text x="556" y="66" text-anchor="middle" font-size="9.6" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${outStroke}">${ed === 'base' ? 'BASE EDITING' : (isHdr ? 'VIA HDR (PRECISA)' : 'VIA NHEJ (INDEL)')}</text>`
+    );
+    if (ed === 'base') {
+      parts.push(
+        `<line x1="484" y1="84" x2="628" y2="84" stroke="var(--tpl-top)" stroke-width="2.4"/>`,
+        `<line x1="484" y1="100" x2="628" y2="100" stroke="var(--tpl-bot)" stroke-width="2.4"/>`,
+        `<rect x="536" y="76" width="40" height="32" rx="5" fill="var(--base-u)" opacity="0.22" stroke="var(--base-u)" stroke-width="1.2"/>`,
+        `<text x="556" y="95" text-anchor="middle" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--base-u)">C·G→T·A</text>`
+      );
+    } else if (isHdr) {
+      parts.push(
+        `<line x1="484" y1="84" x2="532" y2="84" stroke="var(--tpl-top)" stroke-width="2.4"/>`,
+        `<line x1="580" y1="84" x2="628" y2="84" stroke="var(--tpl-top)" stroke-width="2.4"/>`,
+        `<line x1="484" y1="100" x2="532" y2="100" stroke="var(--tpl-bot)" stroke-width="2.4"/>`,
+        `<line x1="580" y1="100" x2="628" y2="100" stroke="var(--tpl-bot)" stroke-width="2.4"/>`,
+        `<g transform="translate(0,${donorDy.toFixed(1)})"><rect x="532" y="78" width="48" height="28" rx="5" fill="var(--success)" stroke="var(--surface)" stroke-width="1.2"/><text x="556" y="95" text-anchor="middle" font-size="8.0" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--on-success)">Molde ✓</text></g>`
+      );
+    } else {
+      parts.push(
+        `<path d="M 484 84 H 540 L 548 79 L 556 89 L 564 84 H 628" fill="none" stroke="var(--danger)" stroke-width="2.4"/>`,
+        `<path d="M 484 100 H 540 L 548 95 L 556 105 L 564 100 H 628" fill="none" stroke="var(--danger)" stroke-width="2.4"/>`,
+        `<text x="556" y="77" text-anchor="middle" font-size="7.5" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--danger)">−2 pb (Indel)</text>`
+      );
+    }
+    parts.push(
+      `<text x="556" y="124" text-anchor="middle" font-size="8.2" font-family="IBM Plex Mono, monospace" fill="currentColor">${ed === 'base' ? 'Sem quebra dupla (DSB = 0)' : (isHdr ? 'Fase S/G2 · sem frameshift' : 'Frameshift → Knockout')}</text>`,
+      `<text x="556" y="152" text-anchor="middle" font-size="7.8" font-weight="700" fill="${outStroke}">${stg === 4 ? 'Desfecho celular ativo' : 'Avance p/ Etapa 4 (Reparo)'}</text></g>`
+    );
+    gAnim.innerHTML = parts.join('');
+    if (captionHost) captionHost.textContent = stepNotes[stg];
+    if (stg !== lastNotifiedStage) {
+      lastNotifiedStage = stg;
+      onStageChange?.(stg);
+    }
+  };
 
   host.appendChild(svg);
-  if (captionHost) {
-    const stepNotes = {
-      1: `Etapa 1 (Busca PAM): ${ed === 'cas12a' ? 'LbCas12a reconhece 5\'-TTTV-3\' a montante (5\')' : 'o complexo reconhece o motivo PAM 5\'-NGG-3\''} antes de abrir o DNA.`,
-      2: `Etapa 2 (Formação de R-loop): o sgRNA invade a dupla-hélice e pareia 20 nt; pareamento perfeito na região Seed (8 nt) valida o alvo e evita off-targets.`,
-      3: `Etapa 3 (Clivagem / Catálise): ${edMeta.cutLabel} via ${edMeta.cutDesc}.`,
-      4: `Etapa 4 (Reparo Celular): ${ed === 'base' ? 'reparo de excisão/replicação consolida a troca pontual sem DSB.' : (isHdr ? 'na presença de molde doador em S/G2, a recombinação homóloga corrige exatamente o códon.' : 'a via NHEJ religa rapidamente as pontas gerando indels e knockout gênico.')}`
+  const stageToT = { 1: 0.85, 2: 1.92, 3: 2.92, 4: 4.0 };
+  drawFrame(playing ? 0 : (stageToT[initStg] ?? 4.0));
+
+  if (playing && !isReducedMotion()) {
+    let curT = 0;
+    let lastTs = 0;
+    let rafId = 0;
+    const tick = (ts) => {
+      if (!host.isConnected) return;
+      if (!document.hidden && host.offsetParent !== null) {
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+        curT = (curT + dt * 0.44) % 4.35;
+        drawFrame(Math.min(4, curT));
+      }
+      lastTs = ts;
+      rafId = requestAnimationFrame(tick);
     };
-    captionHost.textContent = stepNotes[stg];
+    rafId = requestAnimationFrame(tick);
+    host._rafCancel = () => cancelAnimationFrame(rafId);
   }
 }
 
@@ -683,9 +743,13 @@ export function renderAtlasPopgenSvg(host, p = 0.5, s = 0, summaryHost = null, {
     const nAA = Math.round(p2 * 1000);
     const nAa = Math.round(pq2 * 1000);
     const naa = Math.max(0, 1000 - nAA - nAa);
-    const ratio = q2 > 0 ? (pq2 / q2).toFixed(1) : '∞';
+    const ratioTxt = q2 <= 0
+      ? 'portadores superam afetados em ∞×'
+      : (pq2 >= q2
+        ? `portadores superam afetados em ${(pq2 / q2).toFixed(1)}×`
+        : `afetados superam portadores em ${(q2 / pq2).toFixed(1)}×`);
     const selTxt = s > 0 ? ` · Com seleção s=${s.toFixed(2)} vs aa: Δp = +${(deltaP * 100).toFixed(2)}%/geração (p'=${pNext.toFixed(3)}, em 20 ger. p=${p20.toFixed(2)})` : '';
-    summaryHost.textContent = `Em 1.000 indivíduos (ex.: cardume ou população): ${nAA} AA · ${nAa} Aa portadores · ${naa} aa afetados (portadores superam afetados em ${ratio}×)${selTxt}.`;
+    summaryHost.textContent = `Em 1.000 indivíduos (população diploide): ${nAA} AA · ${nAa} Aa portadores · ${naa} aa afetados (${ratioTxt})${selTxt}.`;
   }
 }
 
@@ -698,27 +762,28 @@ export function renderAtlasCytogenSvg(host, mode = 'normal', { phase = 'meiosis2
   host._rafCancel = null;
   host.textContent = '';
 
+  const isBasic = getAtlasLayer() === 'basic';
   const modes = {
     mitosis: {
-      title: 'MITOSE EQUACIONAL (2n → 2 Células 2n Idênticas)',
+      title: isBasic ? 'MITOSE (1 CÉLULA → 2 CÉLULAS IDÊNTICAS 2n)' : 'MITOSE EQUACIONAL (2n → 2 Células 2n Idênticas)',
       gametes: ['2n', '2n'],
       color: 'var(--strand-lead)',
       caption: 'Na Mitose, cromossomos duplicados se alinham individualmente na placa metafásica com fibras bipolares anfitélicas e suas cromátides-irmãs separam-se igualmente para gerar duas células somáticas 2n.'
     },
     normal: {
-      title: 'MEIOSE NORMAL (DISJUNÇÃO CORRETA · Crossing-over)',
+      title: isBasic ? 'MEIOSE NORMAL (4 GAMETAS SAUDÁVEIS n)' : 'MEIOSE NORMAL (DISJUNÇÃO CORRETA · Crossing-over)',
       gametes: ['n', 'n', 'n', 'n'],
       color: 'var(--success)',
       caption: 'Homólogos recombinam no paquíteno da Prófase I (crossing-over), separam-se na Meiose I em 2 células-filhas e as cromátides-irmãs segregam na Meiose II → 4 gametas euploides (n).'
     },
     m1: {
-      title: 'NÃO-DISJUNÇÃO NA MEIOSE I (PAR HOMÓLOGO JUNTO)',
+      title: isBasic ? 'ERRO NA MEIOSE I (CROMOSSOMOS NÃO SEPARAM)' : 'NÃO-DISJUNÇÃO NA MEIOSE I (PAR HOMÓLOGO JUNTO)',
       gametes: ['n+1', 'n+1', 'n−1', 'n−1'],
       color: 'var(--danger)',
       caption: 'Erro em Meiose I: o par de homólogos não se separa na Anáfase I e migra para o mesmo polo → 100% gametas aneuploides (2 dissômicos heterodissômicos + 2 nulissômicos).'
     },
     m2: {
-      title: 'NÃO-DISJUNÇÃO NA MEIOSE II (CROMÁTIDES IRMÃS)',
+      title: isBasic ? 'ERRO NA MEIOSE II (METADE DOS GAMETAS ALTERADA)' : 'NÃO-DISJUNÇÃO NA MEIOSE II (CROMÁTIDES IRMÃS)',
       gametes: ['n', 'n', 'n+1', 'n−1'],
       color: 'var(--base-t)',
       caption: 'Meiose I normal (2 células-filhas), mas falha na separação das cromátides-irmãs em uma célula na Meiose II → 50% gametas normais (n) + 25% (n+1 isodissomia) + 25% (n−1).'

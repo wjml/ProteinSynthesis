@@ -1,6 +1,6 @@
 /**
  * assets/js/beta/guides_data.js
- * Catálogo editorial e científico da Central de Guias da ProteinSynthesis Beta 3.0:
+ * Catálogo editorial e científico da Central de Guias da ProteinSynthesis 3.0:
  * - Guia Completo da Aplicação (4 capítulos navegáveis)
  * - 17 Mini-Guias Contextuais (10 módulos da Bancada + 4 Estúdios + 3 Setores)
  * - 4 Roteiros do Tour Guiado Interativo (usados pela Central e pelo motor de Piloto Automático)
@@ -11,7 +11,7 @@ export const APP_COMPLETE_GUIDE = [
     id: 'overview',
     title: 'Visão Geral & Arquitetura',
     kicker: 'Mapa da Plataforma',
-    lead: 'A ProteinSynthesis Beta 3.0 integra teoria interativa, laboratórios bioinformáticos em tempo real, animações moleculares passo a passo e avaliação pedagógica — tudo 100% offline.',
+    lead: 'A ProteinSynthesis 3.0 integra teoria interativa, laboratórios bioinformáticos em tempo real, animações moleculares passo a passo e avaliação pedagógica — tudo 100% offline.',
     cards: [
       {
         title: '3 Setores Cognitivos',
@@ -137,7 +137,7 @@ export const APP_COMPLETE_GUIDE = [
       {
         title: 'Temas & Acessibilidade',
         badge: 'WCAG AA · Okabe-Ito',
-        body: 'Em Configurações (⚙) você alterna entre 3 famílias de temas (Editorial, Dracula/Alucard, Nordic), paleta daltônica Okabe-Ito, escala tipográfica, movimento reduzido e velocidade de Leitura em Voz Alta (TTS pt-BR).'
+        body: 'Em Configurações (⚙) você alterna entre 12 temas em 6 famílias (BioAteliê, Tepes Dusk/Midnight, Acid Prism/OsciloLab, Editorial, Dracula/Alucard, Nordic), paleta daltônica Okabe-Ito, escala tipográfica, movimento reduzido e velocidade de Leitura em Voz Alta (TTS pt-BR).'
       },
       {
         title: 'Exportações Científicas',

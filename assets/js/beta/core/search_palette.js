@@ -168,14 +168,38 @@ export function initSearchPalette({
   const renderSearch = (query = '') => {
     if (!searchResults) return;
     const q = query.trim().toLowerCase();
-    const allMatches = buildSearchIndex()
-      .filter((it) => !q || it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.kind.toLowerCase().includes(q));
-    const list = allMatches.slice(0, 12);
+    const index = buildSearchIndex();
+    let allMatches;
+    let list;
+    if (!q) {
+      const quickTitles = [
+        'Replicação Semiconservativa do DNA',
+        'Transcrição & Splicing',
+        'Tradução (Ribossomo 70S/80S)',
+        'Estrutura Proteica (1ª, 2ª, 3ª e 4ª)',
+        'Bancada: Síntese & ORFs',
+        'Dogma Central: Visão Contínua',
+        'Lab: CRISPR-Cas9 / Base Editing',
+        'Lab: Diagnóstico Molecular (PCR · Gel · Sanger · qPCR · ACMG · Smith-Waterman)',
+        'Lab: Farmacogenética CPIC, Mini-NGS/VCF & Trincas',
+        'Construtor Interativo de Heredogramas (NSGC)',
+        'Simulado ENEM Cronometrado',
+        'Casos Clínicos Multi-Etapa'
+      ];
+      list = quickTitles.map(t => index.find(it => it.title === t)).filter(Boolean);
+      if (list.length < 12) list = index.filter(it => it.kind !== 'Referência DNA' && !it.kind.startsWith('Glossário')).slice(0, 12);
+      allMatches = index;
+    } else {
+      allMatches = index.filter((it) => it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.kind.toLowerCase().includes(q));
+      list = allMatches.slice(0, 12);
+    }
     const countEl = $('search-count');
     if (countEl) {
-      countEl.textContent = allMatches.length === 1
-        ? '1 resultado'
-        : `${list.length}${allMatches.length > list.length ? ` de ${allMatches.length}` : ''} resultados`;
+      countEl.textContent = !q
+        ? `${list.length} atalhos rápidos (${index.length} resultados no total)`
+        : (allMatches.length === 1
+          ? '1 resultado'
+          : `${list.length}${allMatches.length > list.length ? ` de ${allMatches.length}` : ''} resultados`);
     }
     searchResults.textContent = '';
     activeIdx = list.length ? 0 : -1;

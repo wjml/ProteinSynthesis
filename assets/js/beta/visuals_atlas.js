@@ -408,9 +408,13 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28, { animated =
 
     if (!reduced) {
       let rafId = 0;
+      let rafRunning = false;
       let lastTs = 0;
       const tick = (ts) => {
-        if (!helixHost.isConnected) return;
+        if (!helixHost.isConnected) {
+          rafRunning = false;
+          return;
+        }
         if (!paused && !document.hidden && helixHost.offsetParent !== null) {
           const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
           spinPhase = (spinPhase + dt * 1.15) % (Math.PI * 2);
@@ -419,11 +423,22 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28, { animated =
         lastTs = ts;
         rafId = requestAnimationFrame(tick);
       };
-      rafId = requestAnimationFrame(tick);
-      helixHost._rafCancel = () => cancelAnimationFrame(rafId);
-      helixHost._setPaused = (nextPaused) => { paused = Boolean(nextPaused); };
+      const startLoop = () => {
+        if (rafRunning || !helixHost.isConnected) return;
+        rafRunning = true;
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      };
+      startLoop();
+      helixHost._rafCancel = () => { cancelAnimationFrame(rafId); rafRunning = false; };
+      helixHost._setPaused = (nextPaused) => {
+        paused = Boolean(nextPaused);
+        if (!paused && !rafRunning && helixHost.isConnected) startLoop();
+      };
+      helixHost._isLoopAlive = () => rafRunning;
     } else {
       helixHost._setPaused = () => {};
+      helixHost._isLoopAlive = () => false;
     }
   }
 }

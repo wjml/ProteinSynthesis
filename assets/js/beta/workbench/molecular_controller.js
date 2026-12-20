@@ -18,7 +18,7 @@ import { isHostShelved, unshelveHost } from '../core/dom_shelf.js';
 import { downloadBlob, exportSvgAsPng, copyTextSafe, flashButtonFeedback, showBetaToast } from '../core/svg_export.js';
 import {
   NT_COL_W, NT_BASE_GAP, NT_CODON_GAP,
-  getActiveOrfMeta, computePrefixPx, isCodonBoundary,
+  getActiveOrfMeta, computePrefixPx, isCodonBoundary, getOrfCodonIndex, buildNonCodingSpacerCard,
   renderDuplexDna, renderMrnaTrack, renderHydropathyChart, classifyMutation
 } from './molecular_tracks.js';
 import {
@@ -261,7 +261,13 @@ async function refreshWorkbench() {
     seqHeader.title = `${titleText} (clique duas vezes para renomear)`;
   }
   const codeTag = geneticCode === 'mito_vert' ? ' · mtDNA (NCBI #2)' : '';
-  $('wb-seq-stats').textContent = `${cur.lengthNt} nt · ${cur.biochemistry.lengthAa} aa · GC ${cur.gcPercent}%${codeTag}`;
+  const activeStarts = (GENETIC_CODES[geneticCode] || GENETIC_CODES.standard).starts;
+  const firstTriplet = cur.mrna.slice(0, 3);
+  const altFwdOrf = (!state.selectedOrfFrame && cur.dna.length >= 3 && !activeStarts.has(firstTriplet))
+    ? (cur.orfs || []).find(o => o.hasOrf && !o.isReverse && o.fwdStart > 0)
+    : null;
+  const startHint = altFwdOrf ? ` · Sem AUG na base 1 (ORF em ${altFwdOrf.frame}, +${altFwdOrf.fwdStart}nt)` : '';
+  $('wb-seq-stats').textContent = `${cur.lengthNt} nt · ${cur.biochemistry.lengthAa} aa · GC ${cur.gcPercent}%${codeTag}${startHint}`;
   const orfCodeBadge = $('wb-orfs-code-badge');
   if (orfCodeBadge) orfCodeBadge.hidden = geneticCode !== 'mito_vert';
 
@@ -342,7 +348,8 @@ async function refreshWorkbench() {
       const col = document.createElement('div');
       const isCodonEnd = isCodonBoundary(i, len, orfMeta, winStart, cur.dna.length);
       col.className = `bp-col${isCodonEnd ? ' codon-end' : ''}`;
-      col.dataset.codonIdx = String(Math.floor((winStart + i) / 3));
+      const diffCIdx = getOrfCodonIndex(winStart + i, orfMeta);
+      if (diffCIdx >= 0) col.dataset.codonIdx = String(diffCIdx);
       const span = document.createElement('span');
       const aCh = aln.alignedA[i];
       const bCh = aln.alignedB[i];
@@ -393,8 +400,11 @@ async function refreshWorkbench() {
   const winAaStart = Math.floor(winStart / 3);
   const winAaEnd = Math.ceil(winEnd / 3);
   const visProtein = isWindowed ? activeProtein.slice(winAaStart, winAaEnd) : activeProtein;
-  const leadPx = (orfMeta && orfMeta.hasOrf) ? computePrefixPx(orfMeta.fwdStart, cur.dna.length, orfMeta, 0, cur.dna.length) : 0;
-  pGrid.style.paddingLeft = `${leadPx}px`;
+  const visLeadNt = (orfMeta && orfMeta.hasOrf && orfMeta.fwdStart > winStart && orfMeta.fwdStart < winEnd)
+    ? (orfMeta.fwdStart - winStart)
+    : 0;
+  const leadPx = visLeadNt > 0 ? computePrefixPx(visLeadNt, visDna.length, orfMeta, winStart, cur.dna.length) : 0;
+  pGrid.style.paddingLeft = '0px';
   pGrid.style.flexDirection = 'row';
   const orderedProtein = (orfMeta && orfMeta.isReverse) ? [...visProtein].reverse() : visProtein;
 
@@ -471,6 +481,7 @@ async function refreshWorkbench() {
     if (stopCodon) {
       const stopCard = document.createElement('div');
       stopCard.className = 'aa-card aa-stop';
+      stopCard.dataset.codonIdx = String(activeProtein.length);
       const sAbbr = document.createElement('div');
       sAbbr.className = 'aa-card-abbr mono';
       sAbbr.textContent = '■ STOP';
@@ -487,22 +498,39 @@ async function refreshWorkbench() {
       else pGrid.appendChild(stopCard);
     }
 
-    // Espaço reservado para trinca incompleta (1 ou 2 bases ao final sem STOP) mantendo scrollWidth idêntico
-    const remBases = (!stopCodon && (!orfMeta || !orfMeta.isReverse))
-      ? (cur.dna.length - (orfMeta ? (orfMeta.offset || 0) : 0)) % 3
-      : 0;
-    if (remBases > 0 && (!orfMeta || orfMeta.hasOrf)) {
-      const remCard = document.createElement('div');
-      remCard.className = 'aa-card aa-incomplete';
-      const remW = remBases === 1 ? NT_COL_W : (NT_COL_W * 2 + NT_BASE_GAP);
-      remCard.style.width = `${remW}px`;
-      remCard.style.flex = `0 0 ${remW}px`;
-      const remTxt = document.createElement('span');
-      remTxt.className = 'mono';
-      remTxt.style.fontSize = '0.72rem';
-      remTxt.textContent = `${remBases}nt`;
-      remCard.appendChild(remTxt);
-      pGrid.appendChild(remCard);
+    // Cartão tracejado inicial (frameshift 1nt/2nt ou 5'-UTR/3'-UTR) mantendo alinhamento exato códon ↔ AA
+    if (leadPx > 0 && orfMeta?.hasOrf) {
+      const leadRole = orfMeta.isReverse ? 'lead_utr3_rev' : (visLeadNt <= 2 ? 'lead_fs' : 'lead_utr5');
+      pGrid.prepend(buildNonCodingSpacerCard({
+        ntCount: visLeadNt,
+        widthPx: Math.max(NT_COL_W, leadPx - NT_CODON_GAP),
+        role: leadRole,
+        frame: orfMeta.frame,
+        startCodon: startLabel,
+        offset: orfMeta.offset || 0
+      }));
+    }
+
+    // Espaço reservado final (trinca incompleta 1–2 nt ou região pós-ORF/5'-UTR reversa)
+    if (!isWindowed && orfMeta?.hasOrf && orfMeta.fwdEnd < cur.dna.length) {
+      const trailNt = cur.dna.length - orfMeta.fwdEnd;
+      const trailStartPx = computePrefixPx(orfMeta.fwdEnd, cur.dna.length, orfMeta, 0, cur.dna.length);
+      const trailW = Math.max(NT_COL_W, seqTrackWidth - trailStartPx);
+      const trailRole = orfMeta.isReverse ? 'trail_utr5_rev' : (stopCodon ? 'trail_utr3' : 'trail_incomplete');
+      pGrid.appendChild(buildNonCodingSpacerCard({
+        ntCount: trailNt,
+        widthPx: trailW,
+        role: trailRole,
+        frame: orfMeta.frame,
+        startCodon: startLabel,
+        offset: orfMeta.offset || 0
+      }));
+    } else {
+      const remBases = (!stopCodon && !orfMeta) ? (cur.dna.length % 3) : 0;
+      if (remBases > 0) {
+        const remW = remBases === 1 ? NT_COL_W : (NT_COL_W * 2 + NT_BASE_GAP);
+        pGrid.appendChild(buildNonCodingSpacerCard({ ntCount: remBases, widthPx: remW, role: 'trail_incomplete', frame: '+1' }));
+      }
     }
   }
 
@@ -937,15 +965,26 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
   $('onb-profile-em')?.addEventListener('click', () => {
     setLayer('basic');
     document.querySelector('#wb-ref-list .ref-item')?.click();
+    showBetaToast('Perfil Escola / ENEM (Camada Básica) aplicado com caso HbS.', 'fa-user-graduate');
   });
   $('onb-profile-grad')?.addEventListener('click', () => {
-    setLayer('advanced');
-    $('wb-mission-grad-btn')?.click();
+    setLayer('intermediate');
+    const catalog = state.diseases.length ? state.diseases : FALLBACK_DISEASES;
+    const cftr = catalog.find(d => d.id === 'cftr');
+    if (cftr) {
+      pushUndoSnapshot($('wb-dna-input').value);
+      state.activeRef = cftr;
+      state.wildDna = cftr.wildDna;
+      writeTemplateToInput(cftr.mutDna);
+      refreshWorkbench();
+    }
+    showBetaToast('Perfil Graduação (Camada Intermediária) aplicado com caso CFTR.', 'fa-flask');
   });
   $('onb-profile-prof')?.addEventListener('click', async () => {
     setLayer('intermediate');
     await setMode('evaluation');
     pedagogyApi?.switchEvalTab('bncc');
+    showBetaToast('Modo Docente ativo! Use P para Projetor e R para Cortina de Resposta.', 'fa-chalkboard-teacher');
   });
   $('wb-go-atlas-btn')?.addEventListener('click', () => setMode('atlas'));
   $('wb-load-hbs-btn')?.addEventListener('click', () => {
@@ -1005,12 +1044,16 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
   }
 
   initMolecularDuplexEditor({ $, pushUndoSnapshot, refreshWorkbench, setLastObservedDna: (v) => { lastObservedDna = v; }, exportMenu });
-  renderRecentSequences({
+  const refreshRecentBar = () => renderRecentSequences({
     $,
     onSelect: (item) => {
       pushUndoSnapshot($('wb-dna-input')?.value || '');
       loadSequenceInWorkbench({ dna: item.dna, wildDna: item.dna, activeRef: null, customTitle: item.label || 'Sequência Recente' });
     }
+  });
+  refreshRecentBar();
+  window.addEventListener('beta:settings-changed', (ev) => {
+    if (ev?.detail && ('showRecentSeqs' in ev.detail || ev.detail.reset || ev.detail.restored)) refreshRecentBar();
   });
   bindFastaDropZone({
     dropEl: $('wb-dna-dropzone'),
@@ -1026,10 +1069,11 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
 
   $('wb-coding-mode')?.addEventListener('change', refreshWorkbench);
 
-  const loadSequenceInWorkbench = async ({ dna, wildDna, activeRef = null, customTitle = '', compareWt, isRawInput = false }) => {
+  const loadSequenceInWorkbench = async ({ dna, wildDna, activeRef = null, customTitle = '', compareWt, isRawInput = false, geneticCode }) => {
     state.activeRef = activeRef;
     state.selectedOrfFrame = null;
     state.customTitle = customTitle;
+    if (geneticCode && $('wb-genetic-code')) $('wb-genetic-code').value = geneticCode;
     if (wildDna !== undefined) state.wildDna = wildDna;
     if (isRawInput) {
       if ($('wb-dna-input')) $('wb-dna-input').value = dna;

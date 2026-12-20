@@ -520,15 +520,16 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
   let atlasMountPromise = null;
   let evalMountPromise = null;
 
-  const bindJumpAtlasLinks = (root = document) => {
-    root.querySelectorAll('[data-jump-atlas]').forEach((btn) => {
-      if (btn.dataset.atlasJumpBound === '1') return;
-      btn.dataset.atlasJumpBound = '1';
-      btn.addEventListener('click', async () => {
-        const ch = btn.dataset.jumpAtlas;
-        await router.setMode('atlas');
-        if (ch) await selectAtlasChapter(ch);
-      });
+  let jumpAtlasDelegated = false;
+  const bindJumpAtlasLinks = () => {
+    if (jumpAtlasDelegated) return;
+    jumpAtlasDelegated = true;
+    document.addEventListener('click', async (e) => {
+      const btn = e.target?.closest?.('[data-jump-atlas]');
+      if (!btn) return;
+      const ch = btn.dataset.jumpAtlas;
+      await router.setMode('atlas');
+      if (ch) await selectAtlasChapter(ch);
     });
   };
 

@@ -664,5 +664,37 @@ export const STATIC_QUIZ_BANK_CORE = [
     distractors: ['Porque induz mutações reversas constantes', 'Porque destrói alelos recessivos nos gametas', 'Porque equivale à seleção contra homozigotos'],
     hint: 'Use as relações algébricas de equilíbrio populacional (p + q = 1) ou o efeito de Nₑ na deriva genética.',
     exp: 'Sob endogamia (F > 0), AA = p² + pqF, Aa = 2pq(1−F) e aa = q² + pqF, mantendo p e q constantes.'
+  },
+  {
+    cat: 'molecular', diff: 'dificil',
+    q: 'Por que o empilhamento de bases (base stacking) e o teor de G≡C elevam a temperatura de desnaturação (Tm) do B-DNA?',
+    correct: 'Pares G≡C formam 3 pontes de hidrogênio e interações hidrofóbicas π–π mais fortes entre anéis aromáticos vizinhos',
+    distractors: ['Porque ligações fosfodiéster são rompidas apenas em A=T', 'Porque purinas se pareiam com purinas em regiões ricas em GC', 'Porque o DNA rico em GC não possui sulco maior'],
+    hint: 'Relacione o número de pontes de hidrogênio entre G≡C versus A=T e a estabilidade térmica da dupla-hélice.',
+    exp: 'Cada par G≡C contribui com 3 pontes H e empilhamento π–π energeticamente mais estável, elevando a Tm.'
+  },
+  {
+    cat: 'molecular', diff: 'dificil',
+    q: 'Durante o splicing canônico de pré-RNAm eucariótico, qual grupo químico realiza o primeiro ataque nucleofílico no sítio doador 5\' (GU)?',
+    correct: 'A hidroxila 2\'-OH da adenina do ponto de ramificação (branchpoint), formando o intermediário em laço Lariat (ligação 2\'-5\')',
+    distractors: ['A hidroxila 3\'-OH livre do Cap m⁷G', 'A polimerase Poli-A no sítio aceptor 3\' (AG)', 'A subunidade menor 40S do ribossomo'],
+    hint: 'Lembre-se do papel da adenina interna do íntron (A) na formação do laço Lariat.',
+    exp: 'O spliceossomo catalisa duas transesterificações: primeiro 2\'-OH da adenina (branchpoint) ataca o 5\'-GU formando o Lariat; depois 3\'-OH do Éxon 1 liga-se ao Éxon 2.'
+  },
+  {
+    cat: 'molecular', diff: 'facil',
+    q: 'Na anemia falciforme (HbS), uma troca de apenas 1 base no DNA altera 1 aminoácido da hemoglobina (Glu → Val). Esse tipo de mutação é chamado de:',
+    correct: 'Mutação missense (troca de sentido)',
+    distractors: ['Mutação silenciosa (sem mudança de aminoácido)', 'Deleção de um cromossomo inteiro', 'Duplicação de íntron'],
+    hint: 'Observe se o aminoácido mudou para outro diferente (missense) ou se virou um sinal de parada (nonsense).',
+    exp: 'A troca GAG (Glu) → GUG (Val) substitui um aminoácido polar por um apolar, caracterizando mutação missense.'
+  },
+  {
+    cat: 'crispr', diff: 'facil',
+    q: 'No sistema CRISPR-Cas9, qual é a função principal do RNA guia (sgRNA)?',
+    correct: 'Levar a enzima Cas9 até o trecho exato do DNA-alvo por pareamento complementar de bases',
+    distractors: ['Substituir o DNA por proteína dentro do núcleo', 'Impedir qualquer corte no DNA', 'Produzir hemoglobina diretamente'],
+    hint: 'Pense no nome "RNA guia": ele funciona como o endereço GPS que orienta a tesoura molecular.',
+    exp: 'Os ~20 nucleotídeos do sgRNA pareiam com a sequência-alvo no DNA adjacente ao PAM, posicionando a Cas9 com precisão.'
   }
 ];

@@ -162,12 +162,14 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
         : `${info.name} (${info.abbr} · ${info.aa})`;
       ui.degBadge.textContent = isStop
         ? `Degenerescência: ${synCount} códons de terminação${isMito ? ' (mtDNA #2)' : ' (Ocre/Âmbar/Opala)'}`
-        : `Degenerescência: ${synCount} ${synCount === 1 ? 'códon único' : 'códons sinônimos'} · pos. 3 wobble`;
+        : (synCount === 1
+          ? 'Degenerescência: 1 códon único · pareamento estrito (sem wobble)'
+          : `Degenerescência: ${synCount} códons sinônimos · pos. 3 wobble`);
 
       if (isStop) {
         ui.svgHost.hidden = true;
         ui.stopPill.hidden = false;
-        ui.stopPill.textContent = `■ STOP (${STOP_NAMES[codon] || codon}) · ${isMito ? 'mtRF1a' : 'RF1/RF2 / eRF1'}`;
+        ui.stopPill.textContent = `■ STOP (${STOP_NAMES[codon] || codon}) · ${isMito ? 'mtRF1a / mtRF1' : 'RF1/RF2 / eRF1'}`;
       } else {
         ui.svgHost.innerHTML = renderAminoAcidSvg(info.abbr, info.type);
         ui.svgHost.hidden = false;
@@ -543,8 +545,8 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     return g;
   };
 
-  // Orientação biológica estrita: baseSide = -1 aponta SEMPRE para CIMA (ny <= 0); +1 aponta SEMPRE para BAIXO (ny >= 0)
-  const drawRnaWave = (x1, y1, x2, y2, amp = 3.8, cycles = 3, withBases = true, baseSide = -1) => {
+  // Fita de RNAm limpa com backbone suave, brilho especular e bases chave-fechadura uniformes
+  const drawRnaWave = (x1, y1, x2, y2, amp = 1.4, cycles = 2, withBases = true, baseSide = -1, skipRange = null) => {
     const g = elSvg('g');
     const len = Math.hypot(x2 - x1, y2 - y1) || 1;
     const ux = (x2 - x1) / len;
@@ -555,8 +557,8 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
       nx = -nx;
       ny = -ny;
     }
-    const steps = 28;
-    const rnaSeq = ['A', 'U', 'G', 'C', 'G', 'A'];
+    const steps = 24;
+    const rnaSeq = ['C', 'G', 'A', 'U', 'G', 'C', 'A', 'U', 'G'];
     const baseParts = [];
     let d = '';
     for (let i = 0; i <= steps; i++) {
@@ -565,15 +567,18 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
       const px = x1 + (x2 - x1) * f + nx * off;
       const py = y1 + (y2 - y1) * f + ny * off;
       d += `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)} `;
-      if (withBases && i > 1 && i < steps - 1 && i % 4 === 0) {
-        const b = rnaSeq[Math.floor(i / 4) % rnaSeq.length];
+      const inSkip = skipRange && px >= skipRange[0] && px <= skipRange[1];
+      if (withBases && !inSkip && i >= 2 && i <= steps - 2 && i % 3 === 0) {
+        const b = rnaSeq[Math.floor(i / 3) % rnaSeq.length];
         emitContouredBase(baseParts, {
-          x: px, span: [py, py, py], yTip: py + baseSide * 7.8, relief: 1.9, hw: 3.6, sgn: baseSide,
-          base: b, col: BASE_COLORS[b], opacity: 0.90, fontSize: 5.0
+          x: px, span: [py, py, py], yTip: py + baseSide * 8.4, relief: 2.0, hw: 4.1, sgn: baseSide,
+          base: b, col: BASE_COLORS[b], opacity: 0.92, fontSize: 5.2
         });
       }
     }
-    g.innerHTML = baseParts.join('') + `<path d="${d}" fill="none" stroke="var(--base-u)" stroke-width="3.2" stroke-linecap="round"/>`;
+    g.innerHTML = baseParts.join('')
+      + `<path d="${d}" fill="none" stroke="var(--base-u)" stroke-width="3.4" stroke-linecap="round"/>`
+      + `<path d="${d}" fill="none" stroke="var(--surface)" stroke-width="1.0" stroke-linecap="round" opacity="0.38"/>`;
     return g;
   };
 
@@ -665,9 +670,14 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
       x1: (cx - 34 * sc).toFixed(1), y1: mrnaY + 10.5, x2: (cx + 22 * sc).toFixed(1), y2: mrnaY + 10.5,
       stroke: '#ffffff', 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: 0.34
     }));
-    // Fita de RNAm com baseSide = -1 -> bases SEMPRE para cima
+    // Fita de RNAm limpa com baseSide = -1 (bases chave-fechadura para cima, sem colidir com o códon ativo do Sítio P)
+    const tx = cx - 4 * sc;
     if (withMrna) {
-      parent.appendChild(drawRnaWave(cx - 82 * sc, mrnaY, cx + 82 * sc, mrnaY, 2.0, 3, true, -1));
+      parent.appendChild(drawRnaWave(cx - 82 * sc, mrnaY, cx + 82 * sc, mrnaY, 1.1, 2, true, -1, [tx - 16 * sc, tx + 16 * sc]));
+      if (sc >= 0.85) {
+        parent.appendChild(elSvg('text', { x: (cx - 82 * sc).toFixed(1), y: mrnaY + 11, 'font-size': 7.0, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, "5'"));
+        parent.appendChild(elSvg('text', { x: (cx + 82 * sc).toFixed(1), y: mrnaY + 11, 'text-anchor': 'end', 'font-size': 7.0, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, "3'"));
+      }
     }
     if (subLabel) {
       parent.appendChild(elSvg('text', {
@@ -676,34 +686,37 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
       }, subLabel));
     }
 
-    // Códon ativo no Sítio P alinhado ao tRNA em folha-de-trevo
-    const tx = cx - 4 * sc;
-    const footY = mrnaY - 12;
-    const armY = mrnaY - 34 * sc;
-    const topY = mrnaY - 50 * sc;
+    // Códon ativo no Sítio P alinhado ao tRNA 3D com bases chave-fechadura reais + pontes de H
+    const footY = mrnaY - 19 * sc;
+    const armY = mrnaY - 37 * sc;
+    const topY = mrnaY - 52 * sc;
     parent.appendChild(elSvg('path', {
-      d: `M ${(tx - 3 * sc).toFixed(1)} ${(topY + 5 * sc).toFixed(1)} L ${(tx - 3 * sc).toFixed(1)} ${(armY - 4 * sc).toFixed(1)} C ${(tx - 12 * sc).toFixed(1)} ${(armY - 8 * sc).toFixed(1)}, ${(tx - 13 * sc).toFixed(1)} ${(armY + 6 * sc).toFixed(1)}, ${(tx - 4.2 * sc).toFixed(1)} ${(armY + 3 * sc).toFixed(1)} L ${(tx - 4.2 * sc).toFixed(1)} ${(footY - 3).toFixed(1)} C ${(tx - 7 * sc).toFixed(1)} ${(footY + 2).toFixed(1)}, ${(tx + 7 * sc).toFixed(1)} ${(footY + 2).toFixed(1)}, ${(tx + 4.2 * sc).toFixed(1)} ${(footY - 3).toFixed(1)} L ${(tx + 4.2 * sc).toFixed(1)} ${(armY + 3 * sc).toFixed(1)} C ${(tx + 13 * sc).toFixed(1)} ${(armY + 6 * sc).toFixed(1)}, ${(tx + 12 * sc).toFixed(1)} ${(armY - 8 * sc).toFixed(1)}, ${(tx + 3 * sc).toFixed(1)} ${(armY - 4 * sc).toFixed(1)} L ${(tx + 3 * sc).toFixed(1)} ${(topY + 5 * sc).toFixed(1)} Z`,
-      fill: 'color-mix(in srgb, var(--base-t) 24%, var(--surface))', stroke: 'var(--base-t)', 'stroke-width': 1.45, 'stroke-linejoin': 'round'
+      d: `M ${(tx - 3.6 * sc).toFixed(1)} ${(topY + 5 * sc).toFixed(1)} L ${(tx - 3.6 * sc).toFixed(1)} ${(armY - 3 * sc).toFixed(1)} C ${(tx - 13 * sc).toFixed(1)} ${(armY - 6 * sc).toFixed(1)}, ${(tx - 13.5 * sc).toFixed(1)} ${(armY + 6.5 * sc).toFixed(1)}, ${(tx - 5.2 * sc).toFixed(1)} ${(armY + 4 * sc).toFixed(1)} L ${(tx - 6.8 * sc).toFixed(1)} ${(footY - 2 * sc).toFixed(1)} Q ${tx.toFixed(1)} ${(footY + 2.5 * sc).toFixed(1)}, ${(tx + 6.8 * sc).toFixed(1)} ${(footY - 2 * sc).toFixed(1)} L ${(tx + 5.2 * sc).toFixed(1)} ${(armY + 4 * sc).toFixed(1)} C ${(tx + 13.5 * sc).toFixed(1)} ${(armY + 6.5 * sc).toFixed(1)}, ${(tx + 13 * sc).toFixed(1)} ${(armY - 6 * sc).toFixed(1)}, ${(tx + 3.6 * sc).toFixed(1)} ${(armY - 3 * sc).toFixed(1)} L ${(tx + 3.6 * sc).toFixed(1)} ${(topY + 5 * sc).toFixed(1)} Z`,
+      fill: 'color-mix(in srgb, var(--base-t) 26%, var(--surface))', stroke: 'var(--base-t)', 'stroke-width': 1.5, 'stroke-linejoin': 'round', filter: 'url(#at3d-shadow)'
     }));
-    const pairs = [
-      { dx: -5 * sc, mClr: 'var(--base-a)', aClr: 'var(--base-u)' },
-      { dx: 0,       mClr: 'var(--base-u)', aClr: 'var(--base-a)' },
-      { dx: 5 * sc,  mClr: 'var(--base-g)', aClr: 'var(--base-c)' }
+    const pairWrap = elSvg('g');
+    const pairParts = [];
+    const codonPairs = [
+      { dx: -9.5 * sc, mB: 'A', aB: 'U', hb: 2 },
+      { dx: 0,         mB: 'U', aB: 'A', hb: 2 },
+      { dx: 9.5 * sc,  mB: 'G', aB: 'C', hb: 3 }
     ];
-    pairs.forEach(({ dx, mClr, aClr }) => {
+    codonPairs.forEach(({ dx, mB, aB, hb }) => {
+      const bx = tx + dx;
       // CONTRATO E2E: [data-atlas-mrna-base="1"] com y < 190 na visão flow!
-      parent.appendChild(elSvg('rect', {
-        x: (tx + dx - 1.4).toFixed(1), y: (mrnaY - 6.8).toFixed(1),
-        width: 2.8, height: 5.5, rx: 1, fill: mClr, 'data-atlas-mrna-base': '1'
-      }));
-      parent.appendChild(elSvg('rect', {
-        x: (tx + dx - 1.4).toFixed(1), y: (footY - 1.2).toFixed(1),
-        width: 2.8, height: 4.5, rx: 1, fill: aClr
-      }));
-      parent.appendChild(elSvg('circle', {
-        cx: (tx + dx).toFixed(1), cy: (mrnaY - 8.2).toFixed(1), r: 0.95, fill: 'var(--muted)'
-      }));
+      emitContouredBase(pairParts, {
+        x: bx, span: [mrnaY, mrnaY, mrnaY], yTip: mrnaY - 8.2 * sc, relief: 1.9 * sc, hw: 4.1 * sc, sgn: -1,
+        base: mB, col: BASE_COLORS[mB], opacity: 0.98, fontSize: sc < 0.8 ? 4.6 : 5.4
+      });
+      pairParts.push(`<rect x="${(bx - 2.2 * sc).toFixed(1)}" y="${(mrnaY - 7.8 * sc).toFixed(1)}" width="${(4.4 * sc).toFixed(1)}" height="${(6.2 * sc).toFixed(1)}" fill="transparent" data-atlas-mrna-base="1"/>`);
+      emitContouredBase(pairParts, {
+        x: bx, span: [footY, footY, footY], yTip: footY + 7.2 * sc, relief: 1.7 * sc, hw: 3.9 * sc, sgn: 1,
+        base: aB, col: BASE_COLORS[aB], opacity: 0.95, fontSize: sc < 0.8 ? 4.4 : 5.2
+      });
+      emitHBondDots(pairParts, { x: bx, yCenter: (mrnaY - 8.2 * sc + footY + 7.2 * sc) * 0.5, hbCount: hb, opacity: 0.72, radius: 0.85 * sc, spacing: 2.0 * sc });
     });
+    pairWrap.innerHTML = pairParts.join('');
+    parent.appendChild(pairWrap);
     const tBead = elSvg('g');
     const bParts = [];
     emit3dSphere(bParts, { cx: tx, cy: topY, r: 6.0 * sc, fill: 'url(#at3d-bead-apolar)', label: aaLabel, ink: 'var(--on-base-t)', fontSize: sc < 0.8 ? 6.2 : 7.4, shadowFilter: 'url(#at3d-shadow)' });
@@ -852,10 +865,10 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     svg.appendChild(elSvg('path', { d: 'M 434 128 H 452', stroke: 'var(--accent)', 'stroke-width': 2.8, class: 'dogma-flow-dash', 'stroke-dasharray': '5 3' }));
     svg.appendChild(elSvg('polygon', { points: '449,122 458,128 449,134', fill: 'var(--accent)' }));
 
-    // 3. Tradução 3D (cadeia polipeptídica conectada diretamente ao tRNA do Sítio P!)
+    // 3. Tradução 3D (C-terminal V ancorado no Sítio P → N-terminal M na ponta livre!)
     const gTr = makeHitCard('translation', 458, 14, 196, 274, '3. TRADUÇÃO (RNA → PROT)', 'var(--accent)');
-    const pAnchor = drawRibosomeUnit(gTr, 556, 190, isBasic ? 'Ribossomo' : 'Ribossomo 80S/70S', 610);
-    const aaPts = [[540, 114, 'at3d-bead-polar', 'var(--on-chem-polar)', 'T'], [526, 97, 'at3d-bead-acid', 'var(--on-chem-acid)', 'E'], [512, 84, 'at3d-bead-basic', 'var(--on-chem-basic)', 'H'], [502, 68, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'L'], [520, 54, 'at3d-bead-polar', 'var(--on-chem-polar)', 'S'], [540, 50, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'V']];
+    const pAnchor = drawRibosomeUnit(gTr, 556, 190, isBasic ? 'Ribossomo' : 'Ribossomo 80S/70S', 610, { aaLabel: 'V' });
+    const aaPts = [[540, 114, 'at3d-bead-polar', 'var(--on-chem-polar)', 'S'], [526, 97, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'L'], [512, 84, 'at3d-bead-basic', 'var(--on-chem-basic)', 'H'], [502, 68, 'at3d-bead-acid', 'var(--on-chem-acid)', 'E'], [520, 54, 'at3d-bead-polar', 'var(--on-chem-polar)', 'T'], [540, 50, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'M']];
     const pWrap = elSvg('g');
     const pParts = [];
     const flowChainPts = [{ x: pAnchor.anchorX, y: pAnchor.anchorY }, ...aaPts.map(([ax, ay]) => ({ x: ax, y: ay }))];
@@ -903,13 +916,13 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     svg.appendChild(elSvg('path', { d: 'M 438 162 H 454', stroke: 'var(--base-u)', 'stroke-width': 2.8, class: 'dogma-flow-dash', 'stroke-dasharray': '5 3' }));
     svg.appendChild(elSvg('polygon', { points: '451,156 460,162 451,168', fill: 'var(--base-u)' }));
 
-    // Polissomo 70S REAL: 2 ribossomos 70S acoplados compartilhando a mesma fita de RNAm!
+    // Polissomo 70S REAL: 2 ribossomos 70S acoplados (fM na ponta livre N-terminal!)
     const gPTr = makeHitCard('translation', 460, 42, 236, 240, '3. POLISSOMO 70S ACOPLADO', 'var(--accent)');
-    gPTr.appendChild(drawRnaWave(472, 200, 684, 200, 2.0, 4, true, -1));
-    const pkAnchor1 = drawRibosomeUnit(gPTr, 524, 200, '70S #1', null, { scale: 0.72, withMrna: false, aaLabel: 'fM' });
-    const pkAnchor2 = drawRibosomeUnit(gPTr, 626, 200, '70S #2', null, { scale: 0.72, withMrna: false, aaLabel: 'M' });
-    const pkBeads1 = [[512, 134, 'at3d-bead-polar', 'var(--on-chem-polar)', 'fM'], [498, 120, 'at3d-bead-acid', 'var(--on-chem-acid)', 'E']];
-    const pkBeads2 = [[614, 134, 'at3d-bead-polar', 'var(--on-chem-polar)', 'T'], [600, 120, 'at3d-bead-acid', 'var(--on-chem-acid)', 'E'], [586, 108, 'at3d-bead-basic', 'var(--on-chem-basic)', 'H'], [602, 94, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'L']];
+    gPTr.appendChild(drawRnaWave(472, 200, 684, 200, 1.0, 3, true, -1, [506, 644]));
+    const pkAnchor1 = drawRibosomeUnit(gPTr, 524, 200, '70S #1', null, { scale: 0.72, withMrna: false, aaLabel: 'E' });
+    const pkAnchor2 = drawRibosomeUnit(gPTr, 626, 200, '70S #2', null, { scale: 0.72, withMrna: false, aaLabel: 'L' });
+    const pkBeads1 = [[512, 134, 'at3d-bead-polar', 'var(--on-chem-polar)', 'T'], [498, 120, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'fM']];
+    const pkBeads2 = [[614, 134, 'at3d-bead-basic', 'var(--on-chem-basic)', 'H'], [600, 120, 'at3d-bead-acid', 'var(--on-chem-acid)', 'E'], [586, 108, 'at3d-bead-polar', 'var(--on-chem-polar)', 'T'], [602, 94, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'fM']];
     const pkWrap = elSvg('g');
     const pkParts = [
       `<path d="${catmullRomPath([{ x: pkAnchor1.anchorX, y: pkAnchor1.anchorY }, ...pkBeads1.map(([bx, by]) => ({ x: bx, y: by }))], 0.5)}" fill="none" stroke="var(--fg)" stroke-width="1.9" stroke-linecap="round"/>`,
@@ -958,9 +971,8 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     gNucTx.appendChild(elSvg('text', { x: 220, y: 263, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, 'pré-RNAm → RNAm maduro'));
     svg.appendChild(gNucTx);
 
-    // Card RT / TERT posicionado limpo no citoplasma inferior sem cavalgar a membrana nuclear
-    const gCellRev = makeHitCard('reverse', 344, 246, 78, 34, '↺ RT', 'var(--danger)');
-    gCellRev.appendChild(elSvg('text', { x: 383, y: 274, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'TERT/cDNA'));
+    // TERT (Telomerase) permanece no compartimento nuclear; RT retroviral atua no citoplasma
+    const gCellRev = makeHitCard('reverse', 238, 244, 96, 30, '↺ TERT (Núcleo)', 'var(--danger)');
     svg.appendChild(gCellRev);
 
     // mRNA físico com Cap m⁷G cruzando o Poro Nuclear
@@ -977,8 +989,8 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     svg.appendChild(elSvg('text', { x: 392, y: 146, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, 'mRNP maduro'));
 
     const gCytTr = makeHitCard('translation', 428, 52, 238, 224, 'TRADUÇÃO NO RIBOSSOMO 80S', 'var(--accent)');
-    const cAnchor = drawRibosomeUnit(gCytTr, 546, 198, isBasic ? 'Ribossomo' : 'Subunidades 60S + 40S', 604);
-    const pBeads = [[532, 124, 'at3d-bead-polar', 'var(--on-chem-polar)', 'T'], [516, 108, 'at3d-bead-acid', 'var(--on-chem-acid)', 'E'], [500, 96, 'at3d-bead-basic', 'var(--on-chem-basic)', 'H'], [518, 84, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'L'], [538, 84, 'at3d-bead-polar', 'var(--on-chem-polar)', 'S'], [558, 88, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'V']];
+    const cAnchor = drawRibosomeUnit(gCytTr, 546, 198, isBasic ? 'Ribossomo' : 'Subunidades 60S + 40S', 604, { aaLabel: 'V' });
+    const pBeads = [[532, 124, 'at3d-bead-polar', 'var(--on-chem-polar)', 'S'], [516, 108, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'L'], [500, 96, 'at3d-bead-basic', 'var(--on-chem-basic)', 'H'], [518, 84, 'at3d-bead-acid', 'var(--on-chem-acid)', 'E'], [538, 84, 'at3d-bead-polar', 'var(--on-chem-polar)', 'T'], [558, 88, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'M']];
     const cpWrap = elSvg('g');
     const cpParts = [`<path d="${catmullRomPath([{ x: cAnchor.anchorX, y: cAnchor.anchorY }, ...pBeads.map(([bx, by]) => ({ x: bx, y: by }))], 0.5)}" fill="none" stroke="var(--fg)" stroke-width="2.1" stroke-linecap="round"/>`];
     pBeads.forEach(([bx, by, gradId, ink, lbl]) => {
@@ -1001,7 +1013,13 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
 
   host.appendChild(svg);
 
-  const st = DOGMA_STAGES[activeStage] || DOGMA_STAGES.replication;
+  const baseSt = DOGMA_STAGES[activeStage] || DOGMA_STAGES.replication;
+  const prokOverrides = isProk ? {
+    replication: { dir: "Síntese 5'→3' · Nucleoide (oriC)", enzymes: 'Helicase DnaB · DNA Girase · Primase DnaG · DNA Pol III · DNA Pol I · Ligase' },
+    transcription: { dir: "Molde 3'→5' → RNA 5'→3' · Citosol", enzymes: 'RNA Polimerase (holoenzima σ⁷⁰ → core) · Terminador intrínseco GC / Rho', summary: 'No citosol bacteriano (sem núcleo), a RNA Polimerase transcreve o RNAm sem íntrons nem Cap 5\', permitindo acoplamento imediato com ribossomos 70S.' },
+    translation: { dir: "Leitura 5'→3' → Cadeia N→C · Polissomo 70S", enzymes: 'Ribossomo 70S (50S+30S · 23S rRNA) · Shine-Dalgarno ↔ 16S rRNA · fMet-tRNA · EF-Tu/EF-G · RF1/RF2' }
+  }[baseSt.id] : null;
+  const st = prokOverrides ? { ...baseSt, ...prokOverrides } : baseSt;
   if (detailHost) {
     detailHost.textContent = '';
     const head = document.createElement('div');
