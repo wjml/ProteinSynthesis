@@ -256,5 +256,5 @@ test('v133 — Admin auth (503 sem hash, lockout 429, HttpOnly/SameSite, CSRF 40
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert.match(sw, /isOfflineAuthorized/);
   assert.match(sw, /SET_OFFLINE_AUTH/);
-  assert.match(sw, /protein-synthesis-meta-v133/);
+  assert.match(sw, /protein-synthesis-meta-v1[3-9]\d/);
 });

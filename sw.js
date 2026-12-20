@@ -1,6 +1,6 @@
-const CACHE_BETA = 'protein-synthesis-beta-v133';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v133';
-const CACHE_META = 'protein-synthesis-meta-v133';
+const CACHE_BETA = 'protein-synthesis-beta-v134';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v134';
+const CACHE_META = 'protein-synthesis-meta-v134';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 
@@ -48,6 +48,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/core/search_palette.js',
   './assets/js/beta/core/glossary_tooltips.js',
   './assets/js/beta/core/session_client.js',
+  './assets/js/beta/core/telemetry.js',
   './assets/js/beta/workbench/molecular_tracks.js',
   './assets/js/beta/workbench/molecular_editor.js',
   './assets/js/beta/workbench/missions_engine.js',

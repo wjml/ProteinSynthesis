@@ -16,10 +16,17 @@ import {
   authorizeAdminOffline,
   revokeAdminOffline
 } from './core/session_client.js';
+import {
+  isBrowserPrivacySignalOn,
+  isTelemetryOptedOut,
+  setTelemetryOptOut,
+  getClassCode,
+  setClassCode
+} from './core/telemetry.js';
 
 const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
 const ALLOWED_BACKUP_PREF_KEYS = new Set(
-  'themeFamily theme cbSafe fontScale reduceMotion ttsRate betaLayer betaMode inspectorMode defaultCodingMode defaultGeneticCode translationMode defaultCompareWt showRecentSeqs hydroWindow animSpeedMult studioDefaultOrg autoCheckpoint poeMode enemTimerMode projectorMode answerCurtain basicTourDismissed missionsDone atlasVisited atlasQuickChecks casesDone enemBest evalHistory recentSeqs docenteQrBase uiMode'
+  'themeFamily theme cbSafe fontScale reduceMotion ttsRate betaLayer betaMode inspectorMode defaultCodingMode defaultGeneticCode translationMode defaultCompareWt showRecentSeqs hydroWindow animSpeedMult studioDefaultOrg autoCheckpoint poeMode enemTimerMode projectorMode answerCurtain basicTourDismissed missionsDone atlasVisited atlasQuickChecks casesDone enemBest evalHistory recentSeqs docenteQrBase uiMode telemetryOptOut classCode'
     .split(' ').map((k) => `proteinSynthesis.${k}`)
 );
 
@@ -605,6 +612,40 @@ export function initSettingsModal({
       await onClearProgress?.();
       syncFormFromLiveState();
       showToast?.('Progresso, flashcards e notas locais limpos.', 'fa-check');
+    });
+
+    const syncPrivacyFields = () => {
+      const swEl = $('cfg-telemetry-optout');
+      const noteEl = $('cfg-telemetry-note');
+      const classEl = $('cfg-class-code');
+      const gpcOn = isBrowserPrivacySignalOn();
+      const opted = isTelemetryOptedOut();
+      if (swEl) {
+        swEl.setAttribute('aria-checked', String(opted));
+        swEl.classList.toggle('is-on', opted);
+      }
+      if (noteEl) {
+        noteEl.textContent = gpcOn
+          ? 'Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.'
+          : (opted ? 'Telemetria anônima desativada neste navegador (LGPD Opt-Out).' : 'Sem IP bruto ou dados pessoais; respeita GPC/DNT.');
+      }
+      if (classEl && document.activeElement !== classEl) {
+        classEl.value = getClassCode();
+      }
+    };
+    syncPrivacyFields();
+
+    $('cfg-telemetry-optout')?.addEventListener('click', () => {
+      const next = !isTelemetryOptedOut();
+      setTelemetryOptOut(next);
+      syncPrivacyFields();
+      showToast?.(next ? 'Telemetria anônima desativada (LGPD).' : 'Telemetria anônima reativada.', 'fa-check');
+    });
+
+    $('cfg-class-code')?.addEventListener('change', (e) => {
+      const clean = setClassCode(e.target.value);
+      e.target.value = clean;
+      showToast?.(clean ? `Código de turma definido: ${clean}` : 'Código de turma removido.', 'fa-check');
     });
 
     const refreshAdminPanel = async () => {

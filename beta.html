@@ -3807,6 +3807,17 @@
           <section class="settings-section" data-cfg-sec="data">
             <h4>Dados Locais &amp; Sistema (Offline)</h4>
             <div class="settings-storage-box" id="cfg-storage-summary">Carregando status local...</div>
+            <div class="settings-row">
+              <div>
+                <span>Desativar telemetria anônima (LGPD Opt-Out)</span>
+                <p class="muted-text u-fs-78 u-m-0" id="cfg-telemetry-note">Sem IP bruto ou dados pessoais; respeita GPC/DNT.</p>
+              </div>
+              <button type="button" class="beta-switch" id="cfg-telemetry-optout" role="switch" aria-checked="false" aria-label="Desativar telemetria anônima (LGPD Opt-Out)"></button>
+            </div>
+            <div class="settings-row">
+              <label for="cfg-class-code">Código de turma (opcional · ?turma=)</label>
+              <input type="text" id="cfg-class-code" class="beta-input" maxlength="32" placeholder="Ex.: BIO-3A" autocomplete="off">
+            </div>
             <div class="settings-data-actions">
               <button type="button" class="beta-btn-secondary" id="cfg-reset-prefs-btn"><i class="fas fa-undo" aria-hidden="true"></i> Restaurar preferências padrão</button>
               <button type="button" class="beta-btn-secondary" id="cfg-export-backup-btn"><i class="fas fa-download" aria-hidden="true"></i> Exportar backup (.json)</button>

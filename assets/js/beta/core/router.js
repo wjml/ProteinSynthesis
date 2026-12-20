@@ -9,6 +9,7 @@ import { cancelAllTts, bindAccessibleTablist } from '../a11y_tts.js';
 import { ATLAS_CHAPTER_META } from '../atlas_extras.js';
 import { shelveHost, unshelveHost } from './dom_shelf.js';
 import { $ } from './dom_utils.js';
+import { trackEvent } from './telemetry.js';
 
 export const LAYER_GUIDES = {
   basic: 'Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
@@ -106,6 +107,7 @@ export function createRouter({
       }
     }
     onLayerChange?.(layer);
+    trackEvent('layer_change', { layer, target: layer });
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail: { layer } }));
     }
@@ -120,6 +122,7 @@ export function createRouter({
     activeMode = mode;
     document.body?.setAttribute('data-active-mode', mode);
     setPref('proteinSynthesis.betaMode', mode);
+    if (prevMode !== mode) trackEvent('mode_view', { mode, target: mode });
 
     // Restaura o host de destino da prateleira antes de exibir ou hidratar
     const targetEl = $(`view-${mode}`);
@@ -159,6 +162,7 @@ export function createRouter({
       onBeforeLeaveLab?.(prevLab, target);
     }
     activeLab = target;
+    if (prevLab !== target) trackEvent('lab_view', { mode: 'workbench', target });
 
     // Restaura o lab alvo da prateleira antes de montar/exibir
     const targetPanel = ensureLabVisibleInDom(target);

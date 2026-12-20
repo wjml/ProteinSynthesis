@@ -314,9 +314,11 @@ export function generateDocenteList(forceReshuffle = false, getActiveDna = null)
 
     if (includeQr) {
       const formMol = form.items.find(it => it.dna)?.dna || activeSeq;
+      const cleanTurma = String(turma || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+      const turmaSuffix = cleanTurma ? `&turma=${encodeURIComponent(cleanTurma)}` : '';
       const qrUrl = formMol
-        ? `${baseOrigin}?mode=workbench&seq=${formMol}`
-        : `${baseOrigin}?mode=evaluation`;
+        ? `${baseOrigin}?mode=workbench&seq=${formMol}${turmaSuffix}`
+        : `${baseOrigin}?mode=evaluation${turmaSuffix}`;
       const qrBox = document.createElement('div');
       qrBox.className = 'docente-qr-box';
       qrBox.appendChild(renderQrCodeSvg(qrUrl, { px: 96, quiet: 4, ecc: 'M', ariaLabel: `QR Code da Prova Tipo ${form.code} para abrir na Bancada` }));

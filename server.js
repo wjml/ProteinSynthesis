@@ -20,6 +20,13 @@ import {
   checkClinicalCaseStep,
   getBnccCatalog
 } from './src/api/content_vault.js';
+import {
+  createTelemetryStore,
+  sanitizeTelemetryEvents,
+  sanitizeClassCode,
+  formatTelemetryCsv
+} from './src/telemetry/store.js';
+import { createTelemetryForwarder } from './src/telemetry/forwarder.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,6 +45,8 @@ export function createApp(cfg = env) {
   });
   const adminAuth = createAdminAuthController(cfg);
   const requireSession = createRequireEphemeralSession(cfg);
+  const telemetryStore = createTelemetryStore(cfg);
+  const telemetryForwarder = createTelemetryForwarder(cfg);
 
   app.disable('x-powered-by');
   if (cfg.trustProxy) {
@@ -67,6 +76,11 @@ export function createApp(cfg = env) {
     windowMs: cfg.rateWindowMs,
     maxReq: cfg.rateContentMax,
     message: 'Limite de consultas ao cofre de conteúdo excedido. Aguarde instantes.'
+  });
+  const telemetryLimiter = createRateLimiter({
+    windowMs: cfg.rateWindowMs,
+    maxReq: cfg.rateTelemetryMax,
+    message: 'Limite de eventos de telemetria excedido.'
   });
 
   app.use((req, res, next) => {
@@ -188,6 +202,68 @@ export function createApp(cfg = env) {
   app.post('/api/v1/admin/offline/revoke', adminAuth.requireAdmin, adminAuth.handleRevokeOffline);
   app.get('/api/v1/offline/status', adminAuth.handleOfflineStatus);
 
+  // ── Telemetria First-Party LGPD (sendBeacon / fetch keepalive) ─────────────
+  app.post(
+    '/api/v1/telemetry',
+    telemetryLimiter,
+    express.text({ type: 'text/plain', limit: '32kb' }),
+    async (req, res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      if (!cfg.telemetryEnabled || req.headers['sec-gpc'] === '1' || req.headers['dnt'] === '1') {
+        return res.status(204).end();
+      }
+      let payload = req.body;
+      if (typeof payload === 'string') {
+        try { payload = JSON.parse(payload); } catch { return res.status(400).json({ error: 'Payload de telemetria inválido.' }); }
+      }
+      const rawEvents = Array.isArray(payload?.events) ? payload.events : (payload?.type ? [payload] : []);
+      const rows = sanitizeTelemetryEvents(rawEvents, {
+        cfg,
+        ip: req.ip || req.socket?.remoteAddress || '',
+        userAgent: req.headers['user-agent'] || ''
+      });
+      if (!rows.length) return res.status(204).end();
+      try {
+        await telemetryStore.insertEvents(rows);
+        setImmediate(() => { telemetryForwarder.forward(rows); });
+        return res.status(202).json({ ok: true, accepted: rows.length });
+      } catch {
+        return res.status(500).json({ error: 'Falha ao registrar telemetria.' });
+      }
+    }
+  );
+
+  app.get('/api/v1/admin/telemetry/summary', adminAuth.requireAdmin, async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const days = Math.max(1, Math.min(365, Number.parseInt(String(req.query.days || '30'), 10) || 30));
+      const classCode = sanitizeClassCode(req.query.turma || req.query.classCode || '');
+      const summary = await telemetryStore.getSummary({ days, classCode });
+      return res.json(summary);
+    } catch {
+      return res.status(500).json({ error: 'Falha ao consultar resumo de telemetria.' });
+    }
+  });
+
+  app.get('/api/v1/admin/telemetry/export', adminAuth.requireAdmin, async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const format = String(req.query.format || 'json').trim().toLowerCase();
+      const days = Math.max(1, Math.min(365, Number.parseInt(String(req.query.days || '30'), 10) || 30));
+      const classCode = sanitizeClassCode(req.query.turma || req.query.classCode || '');
+      const limit = Math.max(1, Math.min(20_000, Number.parseInt(String(req.query.limit || '5000'), 10) || 5000));
+      const rows = await telemetryStore.exportRows({ days, classCode, limit });
+      if (format === 'csv') {
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', 'attachment; filename="proteinsynthesis-telemetry.csv"');
+        return res.send(formatTelemetryCsv(rows));
+      }
+      return res.json({ exportedAt: new Date().toISOString(), count: rows.length, items: rows });
+    } catch {
+      return res.status(500).json({ error: 'Falha ao exportar telemetria.' });
+    }
+  });
+
   app.post('/api/v1/analyze', analyzeLimiter, async (req, res) => {
     const sequence = req.body && typeof req.body.sequence === 'string' ? req.body.sequence : '';
     if (!sequence.trim()) {
@@ -267,7 +343,9 @@ export function createApp(cfg = env) {
     analyzeLimiter.stop();
     sessionLimiter.stop();
     contentLimiter.stop();
+    telemetryLimiter.stop();
     adminAuth.stop();
+    await telemetryStore.close();
     await analyzePool.shutdown();
   };
 

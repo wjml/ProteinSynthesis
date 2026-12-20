@@ -18,6 +18,7 @@ import { createRouter } from './core/router.js';
 import { initSearchPalette } from './core/search_palette.js';
 import { initGlossaryTooltips } from './core/glossary_tooltips.js';
 import { syncOfflineAuthorizationWithSw } from './core/session_client.js';
+import { initTelemetry, getClassCode } from './core/telemetry.js';
 import { initMolecularWorkbench } from './workbench/molecular_controller.js';
 import { $, isReducedMotion } from './core/dom_utils.js';
 
@@ -43,6 +44,8 @@ function buildShareActivityUrl({ router, state, refs }) {
     const ch = refs.atlasStudioApi?.getCurrentChapter?.();
     if (ch) params.set('ch', ch);
   }
+  const turma = getClassCode();
+  if (turma) params.set('turma', turma);
   return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
 }
 
@@ -1006,4 +1009,4 @@ async function init() {
   registerServiceWorkerWithPrompt();
 }
 
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', () => { initTelemetry(); init(); });
