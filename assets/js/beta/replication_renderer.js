@@ -161,7 +161,7 @@ export function createReplicationSceneRenderer({
             : xOpenEnd + 1.65 * pitch)
       );
       const pSamples = [];
-      const wRelax = Math.PI / (4.4 * pitch);
+      const wRelax = Math.PI / (5.2 * pitch);
       // Superenrolamento positivo (+ΔLk) contínuo e estável estritamente entre forquilha e Topoisomerase (zero chicote distal!)
       const wTight = Math.PI / (2.35 * pitch);
       const stressStartX = xJoinHelix - 0.15 * pitch;
@@ -348,7 +348,7 @@ export function createReplicationSceneRenderer({
 
       const step = 4;
       const semiSamples = [];
-      const wSemi = Math.PI / (3.8 * pitch);
+      const wSemi = Math.PI / (5.0 * pitch);
       let sPhi = 0.25;
       for (let x = xFirstLeft; x <= xRightArm + 0.5; x += step) {
         const cx = Math.min(x, xRightArm);

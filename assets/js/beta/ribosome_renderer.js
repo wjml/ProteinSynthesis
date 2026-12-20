@@ -15,7 +15,8 @@ import {
   classSphereFill,
   catmullRomPath,
   emit3dSphere,
-  edgeSlideTransform
+  edgeSlideTransform,
+  emitTrnaCloverleaf
 } from './svg_3d_defs.js';
 import { getReleaseFactorFor, analyzeWobblePair } from './dogma_engine.js';
 import {
@@ -61,26 +62,31 @@ export function createRibosomeSceneRenderer({
       ].join('');
     }
     const antiBases = String(anti || '').slice(0, 3).split('');
-    const teethHtml = antiBases.map((ab, bi) => {
-      const bx = (bi - 1) * RIBO_BASE_PITCH;
-      const bClr = BASE_COLORS[ab] || clr;
-      return [
-        `<path transform="translate(${bx}, 28)" d="${buildLocalBasePath(13.5, 4.4, 8.0, 1, ab)}" fill="${bClr}" stroke="var(--svg-ink-shadow)" stroke-width="0.6" stroke-linejoin="round"/>`,
-        `<text x="${bx}" y="38.2" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(ab)}">${ab}</text>`
-      ].join('');
-    }).join('');
-    return [
-      `<g class="dogma-svg-hit" data-ribo-hit="${hit}" tabindex="0" role="button" aria-label="${label}" transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${op.toFixed(2)}">`,
-      `<path d="M -6 -26 H 6 V -11 C 19 -15 30 -8 27 2 C 25 11 14 9 8 4 V 15 Q 8 24 38 24 V 28 H -38 V 24 Q -8 24 -8 15 V 4 C -14 9 -25 11 -27 2 C -30 -8 -19 -15 -6 -11 Z" fill="color-mix(in srgb, ${clr} 26%, var(--surface))" stroke="${clr}" stroke-width="2.1" stroke-linejoin="round" filter="url(#rb3d-shadow)"/>`,
-      `<path d="M -3 -24 V -9 C -13 -11 -21 -6 -20 1 C -19 5 -13 5 -9 2 V 16" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4" stroke-linecap="round"/>`,
-      `<circle cx="17" cy="-2" r="4.2" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
-      `<circle cx="-17" cy="-2" r="4.2" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
-      `<text x="0" y="-15" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${clr}">CCA</text>`,
-      `<text x="0" y="22" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">3'—5'</text>`,
-      teethHtml,
-      cargo && cargoOp > 0.05 ? `<g opacity="${cargoOp.toFixed(2)}"><line x1="0" y1="-26" x2="0" y2="-30" stroke="${clr}" stroke-width="1.8"/><rect x="-21" y="-44" width="42" height="16" rx="8" fill="${clr}" stroke="var(--surface)" stroke-width="1.4" filter="url(#rb3d-shadow)"/><text x="0" y="-33.5" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="${opts.cargoInk || 'var(--on-accent)'}">${cargo}</text></g>` : '',
-      `</g>`
-    ].join('');
+    const out = [];
+    emitTrnaCloverleaf(out, {
+      cx,
+      cy,
+      scale,
+      clr,
+      antiBases,
+      basePitch: RIBO_BASE_PITCH,
+      toothLen: 14.5,
+      toothRelief: 3.6,
+      toothHw: 8.0,
+      showLabels: true,
+      showBaseLetters: true,
+      showHBonds: false,
+      cargo,
+      cargoFill: clr,
+      cargoInk: opts.cargoInk || 'var(--on-accent)',
+      cargoOpacity: cargoOp,
+      cargoMode: 'pill',
+      opacity: op,
+      shadowFilter: 'url(#rb3d-shadow)',
+      hitAttr: `data-ribo-hit="${hit}"`,
+      ariaLabel: label
+    });
+    return out.join('');
   };
 
   // Camadas <g> estáticas + defs/clipPath criados uma única vez (gerenciadas via svg_scene_pool)

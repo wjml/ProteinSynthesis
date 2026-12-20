@@ -1136,10 +1136,19 @@
             <template data-lazy-tpl>
               <div class="beta-card dogma-hub-card">
                 <div class="wb-section-head">
-                  <div>
+                  <div class="lab-head-title-row">
                     <h2 class="u-m-0">Dogma Central Integrado — Fluxo Contínuo</h2>
-                    <div class="card-kicker is-preserve-case" id="dogma-kicker">Núcleo (Replicação · Transcrição · Splicing) → Poro Nuclear → Citoplasma (Tradução 80S · Dobramento 1ª–4ª)</div>
+                    <button type="button" class="beta-btn-mini" id="dogma-tts-btn" aria-pressed="false" title="Ouvir narração da fase atual">
+                      <i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir
+                    </button>
+                    <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="dogma" title="Guia prático do Dogma Central">
+                      <i class="fas fa-book-open" aria-hidden="true"></i> Guia
+                    </button>
+                    <button type="button" class="beta-btn-mini" data-jump-atlas="dogma" title="Ler Cap. 1 no Atlas Vivo">
+                      <i class="fas fa-book" aria-hidden="true"></i> Atlas
+                    </button>
                   </div>
+                  <div class="card-kicker is-preserve-case" id="dogma-kicker">Núcleo (Replicação · Transcrição · Splicing) → Poro Nuclear → Citoplasma (Tradução 80S · Dobramento 1ª–4ª)</div>
                   <div class="wb-compare-group">
                     <div class="repl-mode-switch" role="group" aria-label="Modelo celular do Dogma Central">
                       <button type="button" class="beta-btn-mini active" id="dogma-org-euk" aria-pressed="true">Eucarioto</button>
@@ -1150,15 +1159,6 @@
                     </label>
                     <button type="button" class="beta-btn-mini" id="dogma-cam-toggle" aria-pressed="false" title="Alternar entre Visão Geral e Câmera Cinematográfica acompanhando a fase ativa">
                       <i class="fas fa-video" aria-hidden="true"></i> Câmera: Geral
-                    </button>
-                    <button type="button" class="beta-btn-mini" id="dogma-tts-btn" aria-pressed="false" title="Ouvir narração da fase atual">
-                      <i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir
-                    </button>
-                    <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="dogma" title="Guia prático do Dogma Central">
-                      <i class="fas fa-book-open" aria-hidden="true"></i> Guia
-                    </button>
-                    <button type="button" class="beta-btn-mini" data-jump-atlas="dogma" title="Ler Cap. 1 no Atlas Vivo">
-                      <i class="fas fa-book" aria-hidden="true"></i> Atlas
                     </button>
                   </div>
                 </div>

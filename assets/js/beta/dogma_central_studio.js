@@ -23,11 +23,11 @@ const DNA_TO_RNA = { A: 'U', T: 'A', C: 'G', G: 'C' };
 
 const OVERVIEW_BOX = [0, 0, 1040, 430];
 const CAM_KEYFRAMES = [
-  { p: 0,  box: [12, 26, 560, 232] },   // Fase 1: Replicação 3D + conector
-  { p: 26, box: [12, 174, 560, 232] },  // Fase 2: Transcrição & Splicing 3D
-  { p: 52, box: [248, 126, 560, 232] }, // Fase 3: Exportação mRNP pelo NPC
-  { p: 72, box: [468, 32, 560, 232] },  // Fase 4: Tradução 80S / Polissomo 70S
-  { p: 92, box: [468, 180, 560, 232] }  // Fase 5: Dobramento 3D + 4ª Ordem
+  { p: 0,  box: [12, 26, 560, 232] },   // Fase 1: Replicação 3D (0→24)
+  { p: 28, box: [12, 174, 560, 232] },  // Fase 2: Transcrição & Splicing 3D (24→52)
+  { p: 56, box: [248, 126, 560, 232] }, // Fase 3: Exportação mRNP pelo NPC (52→64)
+  { p: 74, box: [468, 32, 560, 232] },  // Fase 4: Tradução 80S / Polissomo 70S (64→84)
+  { p: 94, box: [468, 180, 560, 232] }  // Fase 5: Dobramento 3D + 4ª Ordem (84→100)
 ];
 const PROK_PHASE3_BOX = [278, 106, 560, 232];
 
@@ -52,7 +52,7 @@ function computeFollowBox(p, isEuk) {
   return OVERVIEW_BOX.slice();
 }
 
-const SUBSTAGE_STOPS = [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 77, 82, 91, 100];
+const SUBSTAGE_STOPS = [0, 6, 12, 18, 24, 30, 36, 42, 47, 52, 58, 64, 70, 76, 84, 92, 100];
 
 function findNextSubStop(p, dir) {
   const cur = Math.max(0, Math.min(100, Number(p) || 0));
@@ -141,7 +141,7 @@ function getSubStageInfo(p, isEuk, isBasic, ss) {
           : 'Etapa 6/16 (Elongação · Citosol): Após liberar σ⁷⁰, o núcleo catalítico (core) transcreve o RNAm 5\'→3\' sem íntrons.')
     };
   }
-  if (p < 42) {
+  if (p < 47) {
     return {
       stageIdx: 7,
       phaseIdx: 1,
@@ -149,11 +149,11 @@ function getSubStageInfo(p, isEuk, isBasic, ss) {
       narration: isBasic
         ? (isEuk ? 'Etapa 7/16 (Proteção): A ponta do RNA ganha uma capa protetora e marca os trechos que serão recortados.' : 'Etapa 7/16 (Sinal 5\'): O RNA bacteriano já expõe o sinal de início para os ribossomos.')
         : (isEuk
-          ? 'Etapa 7/16 (Cap 5\' & Spliceossomo): Cap m⁷G protege a ponta emergente enquanto snRNPs U1 e U2 reconhecem 5\'-GU e a adenina de ramificação.'
+          ? 'Etapa 7/16 (Cap 5\' & Spliceossomo): Após encerrar a transcrição, snRNPs U1 e U2 reconhecem 5\'-GU e a adenina de ramificação.'
           : 'Etapa 7/16 (Shine-Dalgarno): Sem Cap nem íntrons, a sequência 5\'-AGGAGG fica exposta no citosol pronta para o ribossomo.')
     };
   }
-  if (p < 48) {
+  if (p < 52) {
     return {
       stageIdx: 8,
       phaseIdx: 1,
@@ -162,34 +162,34 @@ function getSubStageInfo(p, isEuk, isBasic, ss) {
         ? (isEuk ? 'Etapa 8/16 (Acabamento): O trecho extra sai em laço, as partes úteis se unem e o RNA ganha cauda de A.' : 'Etapa 8/16 (Liberação): O RNAm bacteriano segue direto para os ribossomos sem precisar de edição.')
         : (isEuk
           ? 'Etapa 8/16 (Maturação): O íntron é excisado em laço Lariat (A), Éxons 1–2 se unem com EJC e a PAP adiciona a cauda Poli-A 3\'.'
-          : 'Etapa 8/16 (Transcrito Contínuo): O RNAm procariótico íntegro avança diretamente para tradução co-transcricional.')
+          : 'Etapa 8/16 (Transcrito Contínuo): O RNAm procariótico íntegro avança diretamente para tradução no citosol.')
     };
   }
-  if (p < 54) {
+  if (p < 58) {
     return {
       stageIdx: 9,
       phaseIdx: 2,
       short: isBasic ? 'Entrada no Poro' : (isEuk ? 'mRNP no Poro (NPC)' : 'Recrutamento 30S + fMet'),
       narration: isBasic
-        ? (isEuk ? 'Etapa 9/16 (Poro Nuclear): O RNAm maduro entra na portinha do núcleo rumo ao citoplasma.' : 'Etapa 9/16 (Encaixe): A parte menor do ribossomo encaixa no RNA enquanto ele ainda está nascendo.')
+        ? (isEuk ? 'Etapa 9/16 (Poro Nuclear): O mesmo RNAm maduro sai do núcleo e entra na portinha rumo ao citoplasma.' : 'Etapa 9/16 (Encaixe): O RNAm recém-transcrito desliza para o encontro da subunidade menor do ribossomo.')
         : (isEuk
-          ? 'Etapa 9/16 (Exportação · NPC): Somente o complexo mRNP maduro (m⁷G + Éxons + EJC + Poli-A) engata no canal octamérico do NPC.'
-          : 'Etapa 9/16 (Acoplamento): Subunidade 30S + fMet-tRNA acoplam-se ao motivo Shine-Dalgarno antes do fim da transcrição.')
+          ? 'Etapa 9/16 (Exportação · NPC): O mesmo mRNP maduro (m⁷G + Éxons + EJC + Poli-A) sai da pista nuclear e atravessa o canal do NPC.'
+          : 'Etapa 9/16 (Acoplamento): O transcrito contínuo com Shine-Dalgarno avança diretamente para acoplar a subunidade 30S.')
     };
   }
-  if (p < 60) {
+  if (p < 64) {
     return {
       stageIdx: 10,
       phaseIdx: 2,
       short: isBasic ? 'Chegada ao Citoplasma' : (isEuk ? 'mRNP no Citoplasma' : 'Ponte Co-transcricional'),
       narration: isBasic
-        ? (isEuk ? 'Etapa 10/16 (Citoplasma): O RNAm atravessa o poro e chega ao citoplasma pronto para ser lido.' : 'Etapa 10/16 (Fábrica Rápida): O RNA recém-copiado entra direto na linha de montagem de proteínas.')
+        ? (isEuk ? 'Etapa 10/16 (Citoplasma): O RNAm termina de cruzar o poro e se estende pronto para o ribossomo ler.' : 'Etapa 10/16 (Fábrica Rápida): O RNAm se posiciona diretamente na linha de montagem de proteínas.')
         : (isEuk
-          ? 'Etapa 10/16 (Trânsito Citoplasmático): O RNAm maduro emerge do NPC com a extremidade 5\' (m⁷G) orientada ao ribossomo 80S.'
-          : 'Etapa 10/16 (Ponte 70S): A fita contínua de RNAm acopla diretamente a RNA Pol ao primeiro ribossomo 70S.')
+          ? 'Etapa 10/16 (Trânsito Citoplasmático): O mesmo mRNA maduro emerge do NPC e ocupa a pista de leitura 5\'→3\' do ribossomo 80S.'
+          : 'Etapa 10/16 (Ponte 70S): A fita contínua de RNAm estende-se no citosol pronta para o polissomo 70S.')
     };
   }
-  if (p < 66) {
+  if (p < 70) {
     return {
       stageIdx: 11,
       phaseIdx: 3,
@@ -197,11 +197,11 @@ function getSubStageInfo(p, isEuk, isBasic, ss) {
       narration: isBasic
         ? 'Etapa 11/16 (Iniciação): As duas partes do ribossomo se fecham sobre o códon de início AUG do RNAm.'
         : (isEuk
-          ? 'Etapa 11/16 (Montagem 80S): Subunidades 40S e 60S acoplam-se sobre o códon AUG com Met-tRNAi posicionado no sítio P.'
+          ? 'Etapa 11/16 (Montagem 80S): Subunidades 40S e 60S acoplam-se sobre o códon AUG do mRNA que acabou de chegar ao citoplasma.'
           : 'Etapa 11/16 (Polissomo 70S): Subunidades 30S e 50S montam múltiplos ribossomos em fila a partir de fMet sobre o mesmo RNAm.')
     };
   }
-  if (p < 72) {
+  if (p < 76) {
     return {
       stageIdx: 12,
       phaseIdx: 3,
@@ -213,7 +213,7 @@ function getSubStageInfo(p, isEuk, isBasic, ss) {
           : 'Etapa 12/16 (Decodificação · 70S): Aminoacil-tRNAs guiados por EF-Tu pareiam anticódons no sítio A em paralelo no polissomo.')
     };
   }
-  if (p < 77) {
+  if (p < 80) {
     return {
       stageIdx: 13,
       phaseIdx: 3,
@@ -225,7 +225,7 @@ function getSubStageInfo(p, isEuk, isBasic, ss) {
           : 'Etapa 13/16 (Elongação 70S): A ribozima 23S rRNA alonga simultaneamente múltiplas cadeias fMet→N→C no polissomo.')
     };
   }
-  if (p < 82) {
+  if (p < 84) {
     return {
       stageIdx: 14,
       phaseIdx: 3,
@@ -237,7 +237,7 @@ function getSubStageInfo(p, isEuk, isBasic, ss) {
           : 'Etapa 14/16 (Translocação · EF-G): Os ribossomos 70S translocam em fila, ejetando tRNAs vazios pelo sítio E.')
     };
   }
-  if (p < 91) {
+  if (p < 92) {
     return {
       stageIdx: 15,
       phaseIdx: 4,
@@ -290,7 +290,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   const cpFbEl = document.getElementById('dogma-cp-fb');
   const insBodyEl = document.getElementById('wb-ins-dogma-body');
 
-  const phaseStops = [0, 26, 52, 72, 92];
+  const phaseStops = [0, 28, 56, 74, 94];
 
   const st = {
     org: 'euk',
@@ -330,8 +330,8 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
         `<g id="dg-dna-halo" data-layer="halo"></g>`,
         `<g id="dg-dna-front" data-layer="dnaFront"></g>`,
         `<g id="dg-rna" data-layer="rna"></g>`,
-        `<g id="dg-ribo" data-layer="ribo"></g>`,
         `<g id="dg-npc" data-layer="npc"></g>`,
+        `<g id="dg-ribo" data-layer="ribo"></g>`,
         `<g id="dg-fold" data-layer="fold"></g>`,
         `<g id="dg-rt" data-layer="rt"></g>`
       ].join('');

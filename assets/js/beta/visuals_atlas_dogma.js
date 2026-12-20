@@ -17,7 +17,9 @@ import {
   catmullRomPath,
   emit3dSphere,
   emit3dCapsule,
-  emit3dEnzymeBlob
+  emit3dEnzymeBlob,
+  emitTrnaCloverleaf,
+  emitRibosomeSubunits
 } from './svg_3d_defs.js';
 import { renderAminoAcidSvg } from './aa_svg_structures.js';
 import { SVG_NS, elSvg, getAtlasLayer } from './visuals_atlas_genetics.js';
@@ -545,7 +547,7 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     return g;
   };
 
-  // Fita de RNAm limpa com backbone suave, brilho especular e bases chave-fechadura uniformes
+  // Fita de RNAm limpa com passo fixo em px (sem colisão com o códon ativo do Sítio P!)
   const drawRnaWave = (x1, y1, x2, y2, amp = 1.4, cycles = 2, withBases = true, baseSide = -1, skipRange = null) => {
     const g = elSvg('g');
     const len = Math.hypot(x2 - x1, y2 - y1) || 1;
@@ -557,22 +559,30 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
       nx = -nx;
       ny = -ny;
     }
-    const steps = 24;
+    const steps = 28;
     const rnaSeq = ['C', 'G', 'A', 'U', 'G', 'C', 'A', 'U', 'G'];
-    const baseParts = [];
+    const skipList = !skipRange ? [] : (Array.isArray(skipRange[0]) ? skipRange : [skipRange]);
+    const isSkipped = (px) => skipList.some(([a, b]) => px >= a - 6 && px <= b + 6);
+    const pointAtFrac = (f) => {
+      const off = Math.sin(f * Math.PI * 2 * cycles) * amp;
+      return { x: x1 + (x2 - x1) * f + nx * off, y: y1 + (y2 - y1) * f + ny * off };
+    };
     let d = '';
     for (let i = 0; i <= steps; i++) {
-      const f = i / steps;
-      const off = Math.sin(f * Math.PI * 2 * cycles) * amp;
-      const px = x1 + (x2 - x1) * f + nx * off;
-      const py = y1 + (y2 - y1) * f + ny * off;
-      d += `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)} `;
-      const inSkip = skipRange && px >= skipRange[0] && px <= skipRange[1];
-      if (withBases && !inSkip && i >= 2 && i <= steps - 2 && i % 3 === 0) {
-        const b = rnaSeq[Math.floor(i / 3) % rnaSeq.length];
+      const pt = pointAtFrac(i / steps);
+      d += `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)} `;
+    }
+    const baseParts = [];
+    if (withBases) {
+      const basePitch = 14;
+      let seqIdx = 0;
+      for (let dist = 12; dist <= len - 12; dist += basePitch) {
+        const pt = pointAtFrac(dist / len);
+        if (isSkipped(pt.x)) continue;
+        const b = rnaSeq[seqIdx++ % rnaSeq.length];
         emitContouredBase(baseParts, {
-          x: px, span: [py, py, py], yTip: py + baseSide * 8.4, relief: 2.0, hw: 4.1, sgn: baseSide,
-          base: b, col: BASE_COLORS[b], opacity: 0.92, fontSize: 5.2
+          x: pt.x, span: [pt.y, pt.y, pt.y], yTip: pt.y + baseSide * 9.8, relief: 2.2, hw: 4.1, sgn: baseSide,
+          base: b, col: BASE_COLORS[b], opacity: 0.92, fontSize: 5.4
         });
       }
     }
@@ -635,93 +645,68 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     return g;
   };
 
-  // Ribossomo Flagship 3D (60S/50S com túnel de saída + brilho + E/P/A + tRNA trevo + bases RNAm PARA CIMA!)
+  // Ribossomo Flagship 3D compartilhado (emitRibosomeSubunits + emitTrnaCloverleaf idênticos ao Estúdio 3!)
   const drawRibosomeUnit = (parent, cx, mrnaY, subLabel, trnaLabelX, { scale = 1, withMrna = true, aaLabel = 'M' } = {}) => {
     const sc = scale;
-    const domeTop = mrnaY - 76 * sc;
-    const rw = 58 * sc;
-    parent.appendChild(elSvg('path', {
-      d: `M ${(cx - rw).toFixed(1)} ${(mrnaY - 10).toFixed(1)} C ${(cx - rw - 4).toFixed(1)} ${(mrnaY - 58 * sc).toFixed(1)}, ${(cx - 24 * sc).toFixed(1)} ${domeTop.toFixed(1)}, ${cx} ${domeTop.toFixed(1)} C ${(cx + 24 * sc).toFixed(1)} ${domeTop.toFixed(1)}, ${(cx + rw + 4).toFixed(1)} ${(mrnaY - 58 * sc).toFixed(1)}, ${(cx + rw).toFixed(1)} ${(mrnaY - 10).toFixed(1)} Z`,
-      fill: 'url(#at3d-rad-accent)', stroke: 'var(--accent)', 'stroke-width': 2 * sc, filter: 'url(#at3d-shadow)'
-    }));
-    // Túnel de saída polipeptídico translúcido + brilho especular superior
-    parent.appendChild(elSvg('path', {
-      d: `M ${(cx - 9 * sc).toFixed(1)} ${(mrnaY - 48 * sc).toFixed(1)} Q ${(cx - 13 * sc).toFixed(1)} ${(mrnaY - 62 * sc).toFixed(1)}, ${(cx - 16 * sc).toFixed(1)} ${(domeTop + 2).toFixed(1)} L ${(cx - 6 * sc).toFixed(1)} ${(domeTop + 2).toFixed(1)} Q ${(cx - 3 * sc).toFixed(1)} ${(mrnaY - 60 * sc).toFixed(1)}, ${(cx - 1 * sc).toFixed(1)} ${(mrnaY - 48 * sc).toFixed(1)} Z`,
-      fill: 'var(--surface)', opacity: 0.56
-    }));
-    parent.appendChild(elSvg('path', {
-      d: `M ${(cx - 26 * sc).toFixed(1)} ${(domeTop + 9 * sc).toFixed(1)} Q ${cx} ${(domeTop + 2 * sc).toFixed(1)}, ${(cx + 26 * sc).toFixed(1)} ${(domeTop + 10 * sc).toFixed(1)}`,
-      fill: 'none', stroke: '#ffffff', 'stroke-width': 1.9, 'stroke-linecap': 'round', opacity: 0.38
-    }));
-    // Divisórias sutis dos sítios E · P · A dentro da subunidade maior
-    parent.appendChild(elSvg('line', { x1: (cx - 21 * sc).toFixed(1), y1: (mrnaY - 54 * sc).toFixed(1), x2: (cx - 21 * sc).toFixed(1), y2: mrnaY - 13, stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': '2 2' }));
-    parent.appendChild(elSvg('line', { x1: (cx + 15 * sc).toFixed(1), y1: (mrnaY - 54 * sc).toFixed(1), x2: (cx + 15 * sc).toFixed(1), y2: mrnaY - 13, stroke: 'var(--border)', 'stroke-width': 1, 'stroke-dasharray': '2 2' }));
-    if (sc >= 0.8) {
-      parent.appendChild(elSvg('text', { x: (cx - 35 * sc).toFixed(1), y: (mrnaY - 44 * sc).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'E'));
-      parent.appendChild(elSvg('text', { x: (cx - 3 * sc).toFixed(1), y: (mrnaY - 62 * sc).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'P'));
-      parent.appendChild(elSvg('text', { x: (cx + 33 * sc).toFixed(1), y: (mrnaY - 44 * sc).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, 'A'));
-    }
-    // Subunidade menor 40S/30S 3D com especular
-    parent.appendChild(elSvg('rect', {
-      x: (cx - 54 * sc).toFixed(1), y: mrnaY + 7, width: (108 * sc).toFixed(1), height: (23 * sc).toFixed(1), rx: (11.5 * sc).toFixed(1),
-      fill: 'url(#at3d-vol-lead)', stroke: 'var(--strand-lead)', 'stroke-width': 1.8 * sc, filter: 'url(#at3d-shadow)'
-    }));
-    parent.appendChild(elSvg('line', {
-      x1: (cx - 34 * sc).toFixed(1), y1: mrnaY + 10.5, x2: (cx + 22 * sc).toFixed(1), y2: mrnaY + 10.5,
-      stroke: '#ffffff', 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: 0.34
-    }));
-    // Fita de RNAm limpa com baseSide = -1 (bases chave-fechadura para cima, sem colidir com o códon ativo do Sítio P)
-    const tx = cx - 4 * sc;
+    const riboWrap = elSvg('g');
+    const riboHtml = [];
+    emitRibosomeSubunits(riboHtml, {
+      cx, mrnaY, scale: sc, gradPrefix: 'at3d', smallLabel: subLabel || '', showPockets: true
+    });
+    riboWrap.innerHTML = riboHtml.join('');
+    parent.appendChild(riboWrap);
+
+    const tx = cx;
     if (withMrna) {
-      parent.appendChild(drawRnaWave(cx - 82 * sc, mrnaY, cx + 82 * sc, mrnaY, 1.1, 2, true, -1, [tx - 16 * sc, tx + 16 * sc]));
+      parent.appendChild(drawRnaWave(cx - 82 * sc, mrnaY, cx + 82 * sc, mrnaY, 1.0, 2, true, -1, [tx - 24 * sc, tx + 24 * sc]));
       if (sc >= 0.85) {
         parent.appendChild(elSvg('text', { x: (cx - 82 * sc).toFixed(1), y: mrnaY + 11, 'font-size': 7.0, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, "5'"));
         parent.appendChild(elSvg('text', { x: (cx + 82 * sc).toFixed(1), y: mrnaY + 11, 'text-anchor': 'end', 'font-size': 7.0, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' }, "3'"));
       }
     }
-    if (subLabel) {
-      parent.appendChild(elSvg('text', {
-        x: cx, y: (mrnaY + 21.5 * sc).toFixed(1), 'text-anchor': 'middle', 'font-size': sc < 0.8 ? 6.8 : 7.6, 'font-weight': 800,
-        'font-family': 'IBM Plex Mono, monospace', fill: 'var(--strand-lead)'
-      }, subLabel));
-    }
 
-    // Códon ativo no Sítio P alinhado ao tRNA 3D com bases chave-fechadura reais + pontes de H
-    const footY = mrnaY - 19 * sc;
-    const armY = mrnaY - 37 * sc;
-    const topY = mrnaY - 52 * sc;
-    parent.appendChild(elSvg('path', {
-      d: `M ${(tx - 3.6 * sc).toFixed(1)} ${(topY + 5 * sc).toFixed(1)} L ${(tx - 3.6 * sc).toFixed(1)} ${(armY - 3 * sc).toFixed(1)} C ${(tx - 13 * sc).toFixed(1)} ${(armY - 6 * sc).toFixed(1)}, ${(tx - 13.5 * sc).toFixed(1)} ${(armY + 6.5 * sc).toFixed(1)}, ${(tx - 5.2 * sc).toFixed(1)} ${(armY + 4 * sc).toFixed(1)} L ${(tx - 6.8 * sc).toFixed(1)} ${(footY - 2 * sc).toFixed(1)} Q ${tx.toFixed(1)} ${(footY + 2.5 * sc).toFixed(1)}, ${(tx + 6.8 * sc).toFixed(1)} ${(footY - 2 * sc).toFixed(1)} L ${(tx + 5.2 * sc).toFixed(1)} ${(armY + 4 * sc).toFixed(1)} C ${(tx + 13.5 * sc).toFixed(1)} ${(armY + 6.5 * sc).toFixed(1)}, ${(tx + 13 * sc).toFixed(1)} ${(armY - 6 * sc).toFixed(1)}, ${(tx + 3.6 * sc).toFixed(1)} ${(armY - 3 * sc).toFixed(1)} L ${(tx + 3.6 * sc).toFixed(1)} ${(topY + 5 * sc).toFixed(1)} Z`,
-      fill: 'color-mix(in srgb, var(--base-t) 26%, var(--surface))', stroke: 'var(--base-t)', 'stroke-width': 1.5, 'stroke-linejoin': 'round', filter: 'url(#at3d-shadow)'
-    }));
+    // Códon ativo AUG no Sítio P alinhado ao tRNA compartilhado (sem sobreposição!)
+    const trnaScale = 0.50 * sc;
+    const trnaCy = mrnaY - 35 * sc;
+    const topY = trnaCy - 42 * trnaScale;
     const pairWrap = elSvg('g');
     const pairParts = [];
     const codonPairs = [
-      { dx: -9.5 * sc, mB: 'A', aB: 'U', hb: 2 },
-      { dx: 0,         mB: 'U', aB: 'A', hb: 2 },
-      { dx: 9.5 * sc,  mB: 'G', aB: 'C', hb: 3 }
+      { dx: -11.5 * sc, mB: 'A', hb: 2 },
+      { dx: 0,          mB: 'U', hb: 2 },
+      { dx: 11.5 * sc,  mB: 'G', hb: 3 }
     ];
-    codonPairs.forEach(({ dx, mB, aB, hb }) => {
+    codonPairs.forEach(({ dx, mB, hb }) => {
       const bx = tx + dx;
       // CONTRATO E2E: [data-atlas-mrna-base="1"] com y < 190 na visão flow!
       emitContouredBase(pairParts, {
-        x: bx, span: [mrnaY, mrnaY, mrnaY], yTip: mrnaY - 8.2 * sc, relief: 1.9 * sc, hw: 4.1 * sc, sgn: -1,
-        base: mB, col: BASE_COLORS[mB], opacity: 0.98, fontSize: sc < 0.8 ? 4.6 : 5.4
+        x: bx, span: [mrnaY, mrnaY, mrnaY], yTip: mrnaY - 10.5 * sc, relief: 2.2 * sc, hw: 4.3 * sc, sgn: -1,
+        base: mB, col: BASE_COLORS[mB], opacity: 0.98, fontSize: sc < 0.8 ? 5.0 : 5.8
       });
-      pairParts.push(`<rect x="${(bx - 2.2 * sc).toFixed(1)}" y="${(mrnaY - 7.8 * sc).toFixed(1)}" width="${(4.4 * sc).toFixed(1)}" height="${(6.2 * sc).toFixed(1)}" fill="transparent" data-atlas-mrna-base="1"/>`);
-      emitContouredBase(pairParts, {
-        x: bx, span: [footY, footY, footY], yTip: footY + 7.2 * sc, relief: 1.7 * sc, hw: 3.9 * sc, sgn: 1,
-        base: aB, col: BASE_COLORS[aB], opacity: 0.95, fontSize: sc < 0.8 ? 4.4 : 5.2
-      });
-      emitHBondDots(pairParts, { x: bx, yCenter: (mrnaY - 8.2 * sc + footY + 7.2 * sc) * 0.5, hbCount: hb, opacity: 0.72, radius: 0.85 * sc, spacing: 2.0 * sc });
+      pairParts.push(`<rect x="${(bx - 2.2 * sc).toFixed(1)}" y="${(mrnaY - 8.2 * sc).toFixed(1)}" width="${(4.4 * sc).toFixed(1)}" height="${(6.2 * sc).toFixed(1)}" fill="transparent" data-atlas-mrna-base="1"/>`);
+      emitHBondDots(pairParts, { x: bx, yCenter: mrnaY - 12.6 * sc, hbCount: hb, opacity: 0.72, radius: 0.82 * sc, spacing: 2.0 * sc });
+    });
+    emitTrnaCloverleaf(pairParts, {
+      cx: tx,
+      cy: trnaCy,
+      scale: trnaScale,
+      clr: 'var(--base-t)',
+      antiBases: ['U', 'A', 'C'],
+      basePitch: 23,
+      toothLen: 14.0,
+      toothRelief: 3.4,
+      toothHw: 8.2,
+      showLabels: false,
+      showBaseLetters: true,
+      showHBonds: false,
+      cargo: aaLabel,
+      cargoFill: 'url(#at3d-bead-apolar)',
+      cargoInk: 'var(--on-base-t)',
+      cargoMode: 'sphere',
+      shadowFilter: 'url(#at3d-shadow)'
     });
     pairWrap.innerHTML = pairParts.join('');
     parent.appendChild(pairWrap);
-    const tBead = elSvg('g');
-    const bParts = [];
-    emit3dSphere(bParts, { cx: tx, cy: topY, r: 6.0 * sc, fill: 'url(#at3d-bead-apolar)', label: aaLabel, ink: 'var(--on-base-t)', fontSize: sc < 0.8 ? 6.2 : 7.4, shadowFilter: 'url(#at3d-shadow)' });
-    tBead.innerHTML = bParts.join('');
-    parent.appendChild(tBead);
     if (trnaLabelX !== null && trnaLabelX !== undefined) {
       parent.appendChild(elSvg('text', {
         x: trnaLabelX, y: topY + 2, 'font-size': 7.5, 'font-weight': 800,
@@ -918,7 +903,7 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
 
     // Polissomo 70S REAL: 2 ribossomos 70S acoplados (fM na ponta livre N-terminal!)
     const gPTr = makeHitCard('translation', 460, 42, 236, 240, '3. POLISSOMO 70S ACOPLADO', 'var(--accent)');
-    gPTr.appendChild(drawRnaWave(472, 200, 684, 200, 1.0, 3, true, -1, [506, 644]));
+    gPTr.appendChild(drawRnaWave(472, 200, 684, 200, 0.9, 3, true, -1, [[524 - 22, 524 + 22], [626 - 22, 626 + 22]]));
     const pkAnchor1 = drawRibosomeUnit(gPTr, 524, 200, '70S #1', null, { scale: 0.72, withMrna: false, aaLabel: 'E' });
     const pkAnchor2 = drawRibosomeUnit(gPTr, 626, 200, '70S #2', null, { scale: 0.72, withMrna: false, aaLabel: 'L' });
     const pkBeads1 = [[512, 134, 'at3d-bead-polar', 'var(--on-chem-polar)', 'T'], [498, 120, 'at3d-bead-apolar', 'var(--on-chem-apolar)', 'fM']];

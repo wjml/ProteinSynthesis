@@ -135,13 +135,13 @@ export const drawPairCapsules = (
   const yTopC = topArr[1];
   const yBotC = botArr[1];
   const gap = Math.abs(yBotC - yTopC);
-  if (gap < 13.5 || Math.max(opTop, opBot) <= 0.02) return;
+  if (gap < 9.0 || Math.max(opTop, opBot) <= 0.02) return;
   const sgn = yBotC >= yTopC ? 1 : -1;
   const splitT = smoothstep(54, 78, gap);
-  const crossVis = splitT > 0.15 ? 1 : smoothstep(13.5, 21.0, gap);
+  const crossVis = splitT > 0.15 ? 1 : smoothstep(9.0, 16.5, gap);
   const hw = 8.2 * (0.82 + 0.18 * smoothstep(16, 44, gap));
   const center = (yTopC + yBotC) / 2;
-  const hbHalf = Math.min(4.8, Math.max(2.6, gap * 0.16));
+  const hbHalf = Math.min(4.2, Math.max(1.8, gap * 0.14));
   const maxArm = 16.8;
   const pairedArm = Math.min(maxArm, Math.max(0, gap * 0.5 - hbHalf));
   const hTop = isWaitBot ? Math.min(maxArm, gap * 0.40) : (pairedArm * (1 - splitT) + maxArm * splitT);

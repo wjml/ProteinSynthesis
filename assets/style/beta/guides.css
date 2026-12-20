@@ -358,10 +358,15 @@
 .lab-head-title-row {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
   flex-wrap: wrap;
   width: 100%;
+}
+
+.lab-head-title-row > h2,
+.lab-panel > .beta-card > .wb-section-head .lab-head-title-row > h2 {
+  margin-right: auto;
 }
 
 .lab-panel > .beta-card > .wb-section-head {

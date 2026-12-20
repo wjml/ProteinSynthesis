@@ -29,7 +29,7 @@ test('Série 7D — Caps. 7–11: divisão modular, SW v114, Diíbrido 4×4, Gra
   const clinJs = fs.readFileSync(path.join(root, 'assets/js/beta/visuals_atlas_clinical.js'), 'utf8');
 
   // SW v114 + módulo split visuals_atlas_clinical.js
-  assert.match(sw, /protein-synthesis-beta-v1[12]\d/);
+  assert.match(sw, /protein-synthesis-beta-v1[1-9]\d/);
   assert.match(sw, /visuals_atlas_clinical\.js/);
   assert.ok(genJs.split('\n').length < 1250, 'visuals_atlas_genetics.js deve ficar abaixo de 1250 linhas');
   assert.ok(clinJs.split('\n').length < 1250, 'visuals_atlas_clinical.js deve ficar abaixo de 1250 linhas');

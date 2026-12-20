@@ -4,6 +4,8 @@
  * sem dependência de DOM para compatibilidade total em navegador e testes unitários Node.
  */
 
+import { BASE_COLORS, baseInk, buildLocalBasePath, emitHBondDots } from './dna_glyphs.js';
+
 const SPHERE_PALETTE = [
   { key: 'apolar', cssVar: 'var(--base-t)' },
   { key: 'polar', cssVar: 'var(--chem-polar)' },
@@ -413,4 +415,155 @@ export function edgeSlideTransform({
     transform: `translate(${dx.toFixed(1)}, ${dy.toFixed(1)})`,
     opacity: op.toFixed(2)
   };
+}
+
+/**
+ * Primitiva compartilhada Flagship 3D do tRNA em folha-de-trevo (Estúdio 3, Dogma Central e Atlas Cap. 1):
+ * - Braço aceptor alargado (22 px) para "CCA" sem colidir com bordas
+ * - Barra anticódon (76×11 px) abrigando "3'—5'" integralmente dentro da faixa horizontal
+ * - 3 dentes chave-fechadura com posicionamento vertical adaptativo (U/T/G acima do recorte côncavo)
+ */
+export function emitTrnaCloverleaf(targetArr, {
+  cx = 0,
+  cy = 0,
+  scale = 1,
+  clr = 'var(--base-t)',
+  antiBases = ['U', 'A', 'C'],
+  basePitch = 32,
+  toothLen = 14.5,
+  toothRelief = 3.6,
+  toothHw = 8.0,
+  showLabels = true,
+  showBaseLetters = true,
+  showHBonds = false,
+  cargo = '',
+  cargoFill = '',
+  cargoInk = 'var(--on-accent)',
+  cargoOpacity = 1,
+  cargoMode = 'pill',
+  opacity = 1,
+  shadowFilter = '',
+  hitAttr = '',
+  ariaLabel = ''
+} = {}) {
+  const opVal = Math.max(0, Math.min(1, Number(opacity) || 0));
+  if (opVal <= 0.02) return;
+  const bases = Array.isArray(antiBases) ? antiBases.slice(0, 3) : String(antiBases || '').slice(0, 3).split('');
+  const halfBar = Math.max(38, basePitch + toothHw + 2);
+  const filterAttr = shadowFilter ? ` filter="${shadowFilter}"` : '';
+  const gAttrs = hitAttr
+    ? ` class="dogma-svg-hit" ${hitAttr} tabindex="0" role="button" aria-label="${ariaLabel || `tRNA ${cargo}`}"`
+    : '';
+  const teethHtml = bases.map((ab, bi) => {
+    const bx = (bi - 1) * basePitch;
+    const bClr = BASE_COLORS[ab] || clr;
+    const isNotch = ab === 'U' || ab === 'T' || ab === 'G';
+    const textY = 28 + (isNotch ? toothLen * 0.40 : toothLen * 0.62) + 2.3;
+    const parts = [
+      `<path transform="translate(${bx.toFixed(1)}, 28)" d="${buildLocalBasePath(toothLen, toothRelief, toothHw, 1, ab)}" fill="${bClr}" stroke="var(--svg-ink-shadow)" stroke-width="0.6" stroke-linejoin="round"/>`
+    ];
+    if (showBaseLetters && ab) {
+      parts.push(`<text x="${bx.toFixed(1)}" y="${textY.toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(ab)}">${ab}</text>`);
+    }
+    if (showHBonds && opVal > 0.45) {
+      emitHBondDots(parts, {
+        x: bx,
+        yCenter: 28 + toothLen + 3.2,
+        hbCount: (ab === 'G' || ab === 'C') ? 3 : 2,
+        opacity: 0.62 * opVal,
+        radius: 1.15,
+        spacing: 2.8
+      });
+    }
+    return parts.join('');
+  }).join('');
+
+  let cargoHtml = '';
+  if (cargo && cargoOpacity > 0.05) {
+    if (cargoMode === 'sphere') {
+      const sp = [];
+      sp.push(`<g opacity="${cargoOpacity.toFixed(2)}"><line x1="0" y1="-27" x2="0" y2="-32" stroke="${clr}" stroke-width="2.0"/>`);
+      emit3dSphere(sp, {
+        cx: 0, cy: -42, r: 10.5, fill: cargoFill || clr,
+        label: cargo, ink: cargoInk, fontSize: 10.5, shadowFilter
+      });
+      sp.push(`</g>`);
+      cargoHtml = sp.join('');
+    } else {
+      cargoHtml = `<g opacity="${cargoOpacity.toFixed(2)}"><line x1="0" y1="-27" x2="0" y2="-31" stroke="${clr}" stroke-width="1.8"/><rect x="-21" y="-45" width="42" height="16" rx="8" fill="${cargoFill || clr}" stroke="var(--surface)" stroke-width="1.4"${filterAttr}/><text x="0" y="-34.5" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="${cargoInk}">${cargo}</text></g>`;
+    }
+  }
+
+  targetArr.push(
+    `<g${gAttrs} transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${opVal.toFixed(2)}">`,
+    `<path d="M -11 -27 H 11 V -11 C 24 -15 33 -7 30 3 C 28 11 16 9 10 4 V 13 Q 10 17 18 17 H ${halfBar.toFixed(1)} V 28 H ${(-halfBar).toFixed(1)} V 17 H -18 Q -10 17 -10 13 V 4 C -16 9 -28 11 -30 3 C -33 -7 -24 -15 -11 -11 Z" fill="color-mix(in srgb, ${clr} 26%, var(--surface))" stroke="${clr}" stroke-width="2.1" stroke-linejoin="round"${filterAttr}/>`,
+    `<path d="M -7.5 -24.5 V -10 C -17 -12 -24.5 -6 -23 1.5 C -22 5.5 -16 5.5 -11.5 2.5" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.4" stroke-linecap="round"/>`,
+    `<circle cx="19.5" cy="-1.5" r="4.0" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
+    `<circle cx="-19.5" cy="-1.5" r="4.0" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
+    showLabels ? `<text x="0" y="-16.2" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="${clr}">CCA</text>` : '',
+    showLabels ? `<text x="0" y="25.0" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">3'—5'</text>` : '',
+    teethHtml,
+    cargoHtml,
+    `</g>`
+  );
+}
+
+/**
+ * Primitiva compartilhada Flagship 3D das subunidades ribossômicas (60S/50S + 40S/30S):
+ * mesma silhueta esculpida com recorte de túnel de saída, bolsos E/P/A e especular em todos os módulos.
+ */
+export function emitRibosomeSubunits(targetArr, {
+  cx = 0,
+  mrnaY = 186,
+  scale = 1,
+  gradPrefix = 'dg3d',
+  largeLabel = '',
+  smallLabel = '40S · 60S',
+  showPockets = true,
+  largeTransform = '',
+  largeOpacity = '1',
+  smallTransform = '',
+  smallOpacity = '1'
+} = {}) {
+  const sc = scale;
+  const rw = 54 * sc;
+  const domeTop = mrnaY - 76 * sc;
+  const tunW = 10 * sc;
+  const largeG = largeTransform ? ` transform="${largeTransform}"` : '';
+  const smallG = smallTransform ? ` transform="${smallTransform}"` : '';
+
+  targetArr.push(
+    `<g${largeG} opacity="${largeOpacity}">`,
+    `<path d="M ${(cx - rw).toFixed(1)} ${(mrnaY - 10).toFixed(1)} C ${(cx - rw - 4 * sc).toFixed(1)} ${(mrnaY - 58 * sc).toFixed(1)}, ${(cx - 26 * sc).toFixed(1)} ${domeTop.toFixed(1)}, ${(cx - tunW).toFixed(1)} ${domeTop.toFixed(1)} L ${(cx - tunW * 0.85).toFixed(1)} ${(domeTop + 18 * sc).toFixed(1)} L ${(cx + tunW * 0.85).toFixed(1)} ${(domeTop + 18 * sc).toFixed(1)} L ${(cx + tunW).toFixed(1)} ${domeTop.toFixed(1)} C ${(cx + 26 * sc).toFixed(1)} ${domeTop.toFixed(1)}, ${(cx + rw + 4 * sc).toFixed(1)} ${(mrnaY - 58 * sc).toFixed(1)}, ${(cx + rw).toFixed(1)} ${(mrnaY - 10).toFixed(1)} Z" fill="url(#${gradPrefix}-rad-accent)" stroke="var(--accent)" stroke-width="${(2.0 * sc).toFixed(2)}" filter="url(#${gradPrefix}-shadow)"/>`,
+    `<rect x="${(cx - tunW * 0.92).toFixed(1)}" y="${(domeTop - 2 * sc).toFixed(1)}" width="${(tunW * 1.84).toFixed(1)}" height="${(21 * sc).toFixed(1)}" rx="${(4 * sc).toFixed(1)}" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="2.5 2" stroke-width="0.9" opacity="0.72"/>`,
+    `<path d="M ${(cx - 38 * sc).toFixed(1)} ${(domeTop + 20 * sc).toFixed(1)} C ${(cx - 34 * sc).toFixed(1)} ${(domeTop + 8 * sc).toFixed(1)}, ${(cx - 22 * sc).toFixed(1)} ${(domeTop + 4 * sc).toFixed(1)}, ${(cx - 12 * sc).toFixed(1)} ${(domeTop + 4 * sc).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round" opacity="0.38" pointer-events="none"/>`
+  );
+  if (showPockets) {
+    const pkW = 30 * sc;
+    const pkH = 44 * sc;
+    const pkY = mrnaY - 56 * sc;
+    [
+      { dx: -33 * sc, lbl: 'E', clr: 'var(--muted)' },
+      { dx: 0, lbl: 'P', clr: 'var(--accent)' },
+      { dx: 33 * sc, lbl: 'A', clr: 'var(--base-t)' }
+    ].forEach(({ dx, lbl, clr }) => {
+      const px = cx + dx;
+      const lblX = lbl === 'P' ? (px - 10 * sc) : px;
+      targetArr.push(
+        `<rect x="${(px - pkW / 2).toFixed(1)}" y="${pkY.toFixed(1)}" width="${pkW.toFixed(1)}" height="${pkH.toFixed(1)}" rx="${(6 * sc).toFixed(1)}" fill="color-mix(in srgb, ${clr} 8%, var(--surface))" stroke="${clr}" stroke-width="1.1" stroke-dasharray="3 2" opacity="0.88"/>`,
+        sc >= 0.78 ? `<text x="${lblX.toFixed(1)}" y="${(pkY - 2.5 * sc).toFixed(1)}" text-anchor="middle" font-size="${(7.2 * Math.min(1, sc + 0.12)).toFixed(1)}" font-weight="800" font-family="var(--font-mono)" fill="${clr}">${lbl}</text>` : ''
+      );
+    });
+  }
+  if (largeLabel && sc >= 0.8) {
+    targetArr.push(`<text x="${(cx - rw + 2 * sc).toFixed(1)}" y="${(domeTop + 7 * sc).toFixed(1)}" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${largeLabel}</text>`);
+  }
+  targetArr.push(
+    `</g>`,
+    `<g${smallG} opacity="${smallOpacity}">`,
+    `<rect x="${(cx - 50 * sc).toFixed(1)}" y="${(mrnaY + 5).toFixed(1)}" width="${(100 * sc).toFixed(1)}" height="${(22 * sc).toFixed(1)}" rx="${(11 * sc).toFixed(1)}" fill="url(#${gradPrefix}-vol-lead)" stroke="var(--strand-lead)" stroke-width="${(1.8 * sc).toFixed(2)}" filter="url(#${gradPrefix}-shadow)"/>`,
+    `<line x1="${(cx - 32 * sc).toFixed(1)}" y1="${(mrnaY + 8.5).toFixed(1)}" x2="${(cx + 22 * sc).toFixed(1)}" y2="${(mrnaY + 8.5).toFixed(1)}" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.34"/>`,
+    smallLabel ? `<text x="${cx.toFixed(1)}" y="${(mrnaY + 19.5 * sc).toFixed(1)}" text-anchor="middle" font-size="${sc < 0.8 ? 6.8 : 7.5}" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${smallLabel}</text>` : '',
+    `</g>`
+  );
 }

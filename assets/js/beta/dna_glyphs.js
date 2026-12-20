@@ -110,7 +110,7 @@ export function emitContouredBase(targetArr, {
   targetArr.push(
     `<path d="${buildContouredBasePath(x, span, yTip, relief, hw, sgn, base)}" fill="${col}"${stroke} opacity="${opacity.toFixed(2)}"/>`
   );
-  const fontFade = smoothstep(9.0, 14.0, hCenter) * opacity;
+  const fontFade = smoothstep(6.8, 10.8, hCenter) * opacity;
   if (fontFade > 0.08) {
     const textFrac = (base === 'G' || base === 'T' || base === 'U') ? 0.40 : 0.50;
     const textY = span[1] + (yTip - span[1]) * textFrac + fontSize * 0.34;
@@ -136,7 +136,7 @@ export function emitLocalRotatedBase(targetArr, {
   targetArr.push(
     `<path transform="translate(${x.toFixed(1)}, ${yAttach.toFixed(1)}) rotate(${clampedAng.toFixed(1)})" d="${buildLocalBasePath(hLen, relief, hw, sgn, base)}" fill="${col}"${stroke} opacity="${opacity.toFixed(2)}"/>`
   );
-  const fontFade = smoothstep(9.0, 14.0, hLen) * opacity;
+  const fontFade = smoothstep(6.8, 10.8, hLen) * opacity;
   if (fontFade > 0.08) {
     const textFrac = (base === 'G' || base === 'T' || base === 'U') ? 0.40 : 0.50;
     const rad = (clampedAng * Math.PI) / 180;
