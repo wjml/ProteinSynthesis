@@ -73,9 +73,33 @@ if (!matchBlock) {
       totalBytes += fs.statSync(full).size;
     }
   }
-  const MAX_PRECACHE_BYTES = 1_450_000;
+  const MAX_PRECACHE_BYTES = 1_050_000;
   if (totalBytes > MAX_PRECACHE_BYTES) {
     errors.push(`sw.js BETA_CORE_ASSETS raw size is ${totalBytes} bytes (budget <= ${MAX_PRECACHE_BYTES} bytes).`);
+  }
+  const lazyBlock = swJs.match(/const\s+BETA_LAZY_ASSETS\s*=\s*\[([\s\S]*?)\];/);
+  if (!lazyBlock) {
+    errors.push('sw.js missing BETA_LAZY_ASSETS array.');
+  } else {
+    const lazyEntries = [...lazyBlock[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+    for (const rel of lazyEntries) {
+      const full = path.join(ROOT, rel.replace(/^\.\//, ''));
+      if (!fs.existsSync(full)) {
+        errors.push(`sw.js lazy asset not found on disk: ${rel}`);
+      }
+    }
+  }
+  const iconDefs = new Set([...iconsJs.matchAll(/^\s*'?([a-z0-9-]+)'?\s*:/gm)].map(m => m[1]));
+  const iconSkip = new Set(['fw', 'spin', 'pulse', 'xs', 'sm', 'lg', '2x']);
+  const iconTargets = [path.join(ROOT, 'beta.html'), ...collectJsFiles(path.join(ROOT, 'assets/js/beta'))];
+  for (const f of iconTargets) {
+    const src = fs.readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/\bfa-([a-z][a-z0-9-]*)\b/g)) {
+      const name = m[1];
+      if (!iconSkip.has(name) && !iconDefs.has(name)) {
+        errors.push(`Missing icon "${name}" in assets/js/beta/icons.js (referenced in ${path.relative(ROOT, f)})`);
+      }
+    }
   }
   console.log(`[check] JS files verified: ${jsFiles.length}`);
   console.log(`[check] beta.html inline styles: ${inlineStyleCount} | lazy templates: ${lazyTplCount} | CDN refs: ${cdnMatches.length}`);

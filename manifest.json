@@ -1,7 +1,11 @@
 {
+  "id": "/",
   "name": "ProteinSynthesis 3.0",
   "short_name": "ProteinSynth",
   "description": "Bancada bioinformática interativa, estúdios moleculares, Atlas Vivo e avaliação genética 100% offline",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "scope": "/",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",

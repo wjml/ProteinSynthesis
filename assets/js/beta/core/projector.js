@@ -146,9 +146,29 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     return bar;
   };
 
+  const CURTAIN_TARGETS_SEL = [
+    '.docente-answer-key', '#eval-feedback', '#atlas-qc-fb', '#eval-hint',
+    '#case-step-feedback', '#enem-result-box', '#ribo-cp-fb', '#tx-cp-fb',
+    '#repl-cp-fb', '.repl-cp-fb', '#wb-mutation-badge', '.mutation-badge',
+    '.aa-mut-detail', '#wb-track-rna', '#wb-protein-grid', '.punnett-cell:not(.punnett-head)'
+  ].join(', ');
+
   const applyAnswerCurtain = (enabled) => {
     const flag = Boolean(enabled);
     document.body.classList.toggle('projector-curtain', flag);
+    if (flag) {
+      document.querySelectorAll(CURTAIN_TARGETS_SEL).forEach((el) => {
+        el.inert = true;
+        el.setAttribute('aria-hidden', 'true');
+        el.dataset.curtainInert = '1';
+      });
+    } else {
+      document.querySelectorAll('[data-curtain-inert="1"]').forEach((el) => {
+        el.inert = false;
+        el.removeAttribute('aria-hidden');
+        delete el.dataset.curtainInert;
+      });
+    }
     const btn = $('beta-curtain-btn');
     const icon = $('beta-curtain-icon');
     if (btn) btn.setAttribute('aria-pressed', String(flag));

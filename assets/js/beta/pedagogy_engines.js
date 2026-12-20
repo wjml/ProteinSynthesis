@@ -9,6 +9,7 @@
  */
 
 import { MISSION_TOTAL } from './workbench/missions_engine.js';
+import { csvSafeCell } from './core/dom_utils.js';
 
 const ESC_GIFT_RE = /([\\~=#{}:])/g;
 export function escapeGiftText(text = '') {
@@ -93,16 +94,9 @@ export function formatMoodleGift(rawQuestions = [], { category = 'ProteinSynthes
   return lines.join('\n').trimEnd() + '\n';
 }
 
-const FORMULA_INJECTION_RE = /^[=+\-@\t\r]/;
-function csvCell(val = '') {
-  let s = String(val ?? '').replace(/\r?\n/g, ' ');
-  if (FORMULA_INJECTION_RE.test(s)) s = `'${s}`;
-  return `"${s.replace(/"/g, '""')}"`;
-}
-
 export function formatGoogleFormsCsv(rawQuestions = []) {
   const normalized = normalizeQuestionList(rawQuestions);
-  const header = ['Numero', 'Eixo', 'Dificuldade', 'Enunciado', 'Opcao_A', 'Opcao_B', 'Opcao_C', 'Opcao_D', 'Gabarito', 'Explicacao'].map(csvCell).join(',');
+  const header = ['Numero', 'Eixo', 'Dificuldade', 'Enunciado', 'Opcao_A', 'Opcao_B', 'Opcao_C', 'Opcao_D', 'Gabarito', 'Explicacao'].map(csvSafeCell).join(',');
   const rows = [header];
   const letters = ['A', 'B', 'C', 'D'];
   normalized.forEach((q) => {
@@ -120,7 +114,7 @@ export function formatGoogleFormsCsv(rawQuestions = []) {
       q.opts[3] || '',
       gabarito,
       q.exp
-    ].map(csvCell).join(','));
+    ].map(csvSafeCell).join(','));
   });
   return '\uFEFF' + rows.join('\r\n') + '\r\n';
 }

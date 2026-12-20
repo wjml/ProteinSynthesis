@@ -631,6 +631,10 @@
   display: none;
 }
 
+body.projector-mode .beta-toast {
+  bottom: 76px;
+}
+
 i.fas,
 i.far,
 i.fab {

@@ -8,7 +8,7 @@ import { FALLBACK_DISEASES, CODONS } from './bio.js';
 import { getCodonTable } from '../shared/bioinformatics.js';
 import { hydrateIcons } from './icons.js';
 import { getPref, setPref, getJsonPrefArray } from './store.js';
-import { normalizeScientificSpeech, cancelAllTts, getTtsRate } from './a11y_tts.js';
+import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
 import { shelveHost, unshelveHost } from './core/dom_shelf.js';
 import { CODON_64 } from './labs_extra.js';
 import {
@@ -251,16 +251,13 @@ export function initAtlasStudio({
       if (isCur) activeTab = b;
       b.classList.toggle('active', isCur);
       b.setAttribute('aria-selected', isCur ? 'true' : 'false');
+      b.setAttribute('tabindex', isCur ? '0' : '-1');
+      if (b.dataset.atlasCh) b.setAttribute('aria-controls', `atlas-ch-${b.dataset.atlasCh}`);
       b.classList.toggle('is-visited', visitedSet.has(b.dataset.atlasCh));
     });
     activeTab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 
     cancelAllTts();
-    if ($('atlas-tts-btn')) {
-      $('atlas-tts-btn').setAttribute('aria-pressed', 'false');
-      $('atlas-tts-btn').innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
-      hydrateIcons($('atlas-tts-btn'));
-    }
 
     syncAtlasChapterShelf(ch);
     if (atlasChaptersReady && ch === 'dna' && chargaffAnimated) updateChargaffRef?.();
@@ -314,6 +311,9 @@ export function initAtlasStudio({
   requestAnimationFrame(syncAtlasTabsArrows);
 
   document.querySelectorAll('#atlas-chapter-tabs [data-atlas-ch]').forEach((btn, i, list) => {
+    const isSel = btn.classList.contains('active') || btn.dataset.atlasCh === currentAtlasCh;
+    btn.setAttribute('tabindex', isSel ? '0' : '-1');
+    if (btn.dataset.atlasCh) btn.setAttribute('aria-controls', `atlas-ch-${btn.dataset.atlasCh}`);
     btn.addEventListener('click', () => selectAtlasChapter(btn.dataset.atlasCh));
     btn.addEventListener('keydown', (e) => {
       let next = null;
@@ -328,40 +328,19 @@ export function initAtlasStudio({
     });
   });
 
-  // DUA: Leitura em Voz Alta (SpeechSynthesis pt-BR) & Atalho de Caderno para Tablet/Mobile
-  const ttsBtn = $('atlas-tts-btn');
-  if (ttsBtn) {
-    if (!('speechSynthesis' in window)) {
-      ttsBtn.hidden = true;
-    } else {
-      ttsBtn.addEventListener('click', () => {
-        if (ttsBtn.getAttribute('aria-pressed') === 'true') {
-          cancelAllTts();
-          return;
-        }
-        cancelAllTts();
-        const art = document.querySelector(`#atlas-ch-${currentAtlasCh}`);
-        if (!art) return;
-        const parts = [...art.querySelectorAll('h1, .atlas-lead, .concept-card:not([hidden])')]
-          .filter(el => el.offsetParent !== null)
-          .map(el => el.textContent.trim());
-        const u = new SpeechSynthesisUtterance(normalizeScientificSpeech(parts.join('. ')));
-        u.lang = 'pt-BR';
-        u.rate = getTtsRate();
-        const resetTtsBtn = () => {
-          ttsBtn.setAttribute('aria-pressed', 'false');
-          ttsBtn.innerHTML = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo';
-          hydrateIcons(ttsBtn);
-        };
-        u.onend = resetTtsBtn;
-        u.onerror = resetTtsBtn;
-        ttsBtn.setAttribute('aria-pressed', 'true');
-        ttsBtn.innerHTML = '<i class="fas fa-stop" aria-hidden="true"></i> Parar Áudio';
-        hydrateIcons(ttsBtn);
-        window.speechSynthesis.speak(u);
-      });
-    }
-  }
+  // DUA: Leitura em Voz Alta (SpeechSynthesis pt-BR) sincronizada com controlador global TTS
+  bindTtsButton(
+    $('atlas-tts-btn'),
+    () => {
+      const art = document.querySelector(`#atlas-ch-${currentAtlasCh}`);
+      if (!art) return '';
+      return [...art.querySelectorAll('h1, .atlas-lead, .concept-card:not([hidden])')]
+        .filter(el => el.offsetParent !== null)
+        .map(el => el.textContent.trim())
+        .join('. ');
+    },
+    '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo'
+  );
   $('atlas-jump-notebook-btn')?.addEventListener('click', () => {
     $('atlas-sidebar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTimeout(() => $('notebook-input')?.focus({ preventScroll: true }), 350);

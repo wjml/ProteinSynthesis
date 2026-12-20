@@ -18,12 +18,11 @@ import { createRouter } from './core/router.js';
 import { initSearchPalette } from './core/search_palette.js';
 import { initGlossaryTooltips } from './core/glossary_tooltips.js';
 import { initMolecularWorkbench } from './workbench/molecular_controller.js';
-import { $ } from './core/dom_utils.js';
+import { $, isReducedMotion } from './core/dom_utils.js';
 
 
 const runWithViewTransition = (fn) => {
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || document.body.classList.contains('reduce-motion');
-  if (!reduce && typeof document.startViewTransition === 'function') {
+  if (!isReducedMotion() && typeof document.startViewTransition === 'function') {
     document.startViewTransition(() => fn());
   } else {
     fn();
@@ -50,30 +49,49 @@ function registerServiceWorkerWithPrompt() {
   if (!('serviceWorker' in navigator)) return;
   const okHost = window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
   if (!okHost) return;
+  let reloading = false;
+  const showUpdatePrompt = (waitingWorker) => {
+    let bar = $('pwa-update-toast');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'pwa-update-toast';
+      bar.className = 'beta-toast';
+      bar.setAttribute('role', 'status');
+      bar.setAttribute('aria-live', 'polite');
+      const msg = document.createElement('span');
+      msg.textContent = 'Nova versão do ProteinSynthesis pronta. ';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'beta-btn-mini';
+      btn.textContent = 'Recarregar';
+      btn.addEventListener('click', () => {
+        if (reloading) return;
+        reloading = true;
+        const target = bar._waitingWorker || waitingWorker;
+        if (target && typeof target.postMessage === 'function') {
+          navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+          target.postMessage({ type: 'SKIP_WAITING' });
+          setTimeout(() => window.location.reload(), 1200);
+        } else {
+          window.location.reload();
+        }
+      });
+      bar.append(msg, btn);
+      document.body.appendChild(bar);
+    }
+    bar._waitingWorker = waitingWorker;
+    bar.hidden = false;
+  };
   navigator.serviceWorker.register('/sw.js').then((reg) => {
+    if (reg.waiting && navigator.serviceWorker.controller) {
+      showUpdatePrompt(reg.waiting);
+    }
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
       if (!nw) return;
       nw.addEventListener('statechange', () => {
         if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-          let bar = $('pwa-update-toast');
-          if (!bar) {
-            bar = document.createElement('div');
-            bar.id = 'pwa-update-toast';
-            bar.className = 'beta-toast';
-            bar.setAttribute('role', 'status');
-            bar.setAttribute('aria-live', 'polite');
-            const msg = document.createElement('span');
-            msg.textContent = 'Nova versão do ProteinSynthesis pronta. ';
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'beta-btn-mini';
-            btn.textContent = 'Recarregar';
-            btn.addEventListener('click', () => window.location.reload());
-            bar.append(msg, btn);
-            document.body.appendChild(bar);
-          }
-          bar.hidden = false;
+          showUpdatePrompt(reg.waiting || nw);
         }
       });
     });
@@ -658,22 +676,33 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
 }
 
 function bindDialogFocusRestore() {
-  let lastTrigger = null;
+  const triggerByDialog = new WeakMap();
+  let lastInteraction = null;
   const remember = (e) => {
-    const dlg = e.target?.closest?.('dialog[open]');
-    if (dlg) return;
     const focusable = e.target?.closest?.('button, a, input, select, textarea, [tabindex]') || document.activeElement;
-    if (focusable && focusable !== document.body && !focusable.closest?.('dialog')) {
-      lastTrigger = focusable;
-    }
+    if (focusable && focusable !== document.body) lastInteraction = focusable;
   };
   document.addEventListener('pointerdown', remember, true);
   document.addEventListener('keydown', remember, true);
+  const proto = typeof HTMLDialogElement !== 'undefined' ? HTMLDialogElement.prototype : null;
+  if (proto && !proto.__psFocusPatched && typeof proto.showModal === 'function') {
+    const origShowModal = proto.showModal;
+    proto.showModal = function psShowModal(...args) {
+      const active = document.activeElement && document.activeElement !== document.body ? document.activeElement : lastInteraction;
+      if (active) triggerByDialog.set(this, active);
+      return origShowModal.apply(this, args);
+    };
+    proto.__psFocusPatched = true;
+  }
   document.addEventListener('close', (e) => {
     if (e.target?.tagName !== 'DIALOG') return;
-    const target = lastTrigger;
+    const target = triggerByDialog.get(e.target) || lastInteraction;
+    triggerByDialog.delete(e.target);
     if (target && target.isConnected && target.getClientRects?.().length) {
       requestAnimationFrame(() => {
+        const openDlgs = [...document.querySelectorAll('dialog[open]')];
+        const topDlg = openDlgs[openDlgs.length - 1] || null;
+        if (topDlg && target.closest?.('dialog[open]') !== topDlg) return;
         try { target.focus({ preventScroll: true }); } catch { /* noop */ }
       });
     }
@@ -807,7 +836,7 @@ async function init() {
   const bootParams = new URLSearchParams(window.location.search);
   if (bootParams.get('code') === 'mito_vert' && $('wb-genetic-code')) $('wb-genetic-code').value = 'mito_vert';
   if (bootParams.get('coding') === '1' && $('wb-coding-mode')) $('wb-coding-mode').checked = true;
-  const cleanUrlSeq = (bootParams.get('seq') || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000);
+  const cleanUrlSeq = (bootParams.get('seq') || bootParams.get('dna') || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000);
   if (cleanUrlSeq) await molApi.loadSequenceInWorkbench({ dna: cleanUrlSeq, wildDna: cleanUrlSeq, customTitle: 'Sequência via Link (?seq=)' });
   else await molApi.refreshWorkbench();
   await molApi.renderSnapshots();

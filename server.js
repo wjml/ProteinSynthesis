@@ -19,6 +19,7 @@ const COMPRESSIBLE_RE = /^(?:text\/|application\/(?:javascript|json|manifest\+js
 const compressedCache = new Map();
 const COMPRESSED_CACHE_MAX_ENTRIES = 150;
 const COMPRESSED_CACHE_MAX_BYTES = 350_000;
+const COMPRESS_MAX_BUFFER_BYTES = 2 * 1024 * 1024;
 const acceptsEncoding = (ae, name) => {
   if (!new RegExp(`\\b${name}\\b`, 'i').test(ae)) return false;
   return !new RegExp(`\\b${name}\\b[^,]*;\\s*q\\s*=\\s*0(?:\\.0+)?\\b`, 'i').test(ae);
@@ -33,6 +34,7 @@ app.use((req, res, next) => {
   const origEnd = res.end.bind(res);
   const origWriteHead = res.writeHead.bind(res);
   const chunks = [];
+  let bufferedBytes = 0;
   let decided = false;
   let passthrough = false;
   let pendingHeadArgs = null;
@@ -91,7 +93,13 @@ app.use((req, res, next) => {
     }
     if (passthrough) return origWrite(chunk, encoding, cb);
     if (chunk !== undefined && chunk !== null) {
-      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, typeof encoding === 'string' ? encoding : 'utf8'));
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, typeof encoding === 'string' ? encoding : 'utf8');
+      bufferedBytes += buf.length;
+      if (bufferedBytes > COMPRESS_MAX_BUFFER_BYTES) {
+        switchPassthrough();
+        return origWrite(buf, undefined, cb);
+      }
+      chunks.push(buf);
     }
     if (typeof encoding === 'function') encoding();
     else if (typeof cb === 'function') cb();
@@ -110,7 +118,13 @@ app.use((req, res, next) => {
       return origEnd(chunk, encoding, cb);
     }
     if (chunk !== undefined && chunk !== null) {
-      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, typeof encoding === 'string' ? encoding : 'utf8'));
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, typeof encoding === 'string' ? encoding : 'utf8');
+      bufferedBytes += buf.length;
+      if (bufferedBytes > COMPRESS_MAX_BUFFER_BYTES) {
+        switchPassthrough();
+        return origEnd(buf, undefined, cb);
+      }
+      chunks.push(buf);
     }
     const raw = Buffer.concat(chunks);
     if (raw.length < 1024) {
@@ -166,16 +180,22 @@ app.use((req, res, next) => {
 
 const port = process.env.PORT || 8080;
 
-// Headers de segurança e CSP estrita para Beta 2.0 (zero CDN / zero inline script) vs Clássico legado
-const BETA_CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none';";
-const CLASSIC_CSP = "default-src 'self'; style-src 'self' https://fonts.googleapis.com https://use.fontawesome.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://use.fontawesome.com; img-src 'self' data: blob:; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://formspree.io; object-src 'none'; base-uri 'self'; frame-ancestors 'none';";
+// Headers de segurança e CSP estrita para Beta 3.0 (zero CDN / zero inline script) vs Clássico legado
+const BETA_CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';";
+const CLASSIC_CSP = "default-src 'self'; style-src 'self' https://fonts.googleapis.com https://use.fontawesome.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://use.fontawesome.com; img-src 'self' data: blob:; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://formspree.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';";
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  const isClassic = req.path === '/classic' || req.path === '/classic.html' || req.path === '/index.html';
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  const reqPath = req.path.toLowerCase();
+  const isClassic = reqPath === '/classic' || reqPath === '/classic.html' || reqPath === '/index.html';
   res.setHeader('Content-Security-Policy', isClassic ? CLASSIC_CSP : BETA_CSP);
   next();
 });
@@ -183,7 +203,7 @@ app.use((req, res, next) => {
 // Rate limit leve em memória para POST /api/v1/analyze (cap 10.000 chaves LRU)
 const analyzeHits = new Map();
 const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_REQ = 300;
+const RATE_MAX_REQ = 90;
 const RATE_MAX_KEYS = 10_000;
 setInterval(() => {
   const cutoff = Date.now() - RATE_WINDOW_MS;
@@ -205,6 +225,8 @@ const rateLimitAnalyze = (req, res, next) => {
   }
   rec.count += 1;
   if (rec.count > RATE_MAX_REQ) {
+    const retryAfter = Math.max(1, Math.ceil((rec.start + RATE_WINDOW_MS - now) / 1000));
+    res.setHeader('Retry-After', String(retryAfter));
     return res.status(429).json({ error: 'Limite de requisições excedido. Tente novamente em instantes.' });
   }
   return next();
@@ -223,6 +245,7 @@ app.get(['/classic', '/classic.html', '/index.html'], function (req, res) {
 
 // Allowlist explícita de arquivos PWA na raiz (substitui denylist frágil sobre __dirname)
 app.get('/manifest.json', function (req, res) {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
   res.sendFile(path.join(__dirname, 'manifest.json'));
 });
 
@@ -269,7 +292,8 @@ app.use('/assets/images', express.static(path.join(__dirname, 'assets/images'), 
 app.use('/assets', express.static(path.join(__dirname, 'assets'), {
   dotfiles: 'ignore',
   index: false,
-  etag: true
+  etag: true,
+  setHeaders: (res) => { res.setHeader('Cache-Control', 'no-cache'); }
 }));
 
 // Handler global de JSON malformado / erros inesperados

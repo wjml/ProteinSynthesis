@@ -8,7 +8,13 @@ import { getPref, setPref, listRecords, addRecord, loadMastery, saveMastery, loa
 import { hydrateIcons } from './icons.js';
 import { getTtsRate, setTtsRate } from './a11y_tts.js';
 import { THEME_FAMILIES } from './core/projector.js';
-import { $ } from './core/dom_utils.js';
+import { $, isReducedMotion } from './core/dom_utils.js';
+
+const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
+const ALLOWED_BACKUP_PREF_KEYS = new Set(
+  'themeFamily theme cbSafe fontScale reduceMotion ttsRate betaLayer betaMode inspectorMode defaultCodingMode defaultGeneticCode translationMode defaultCompareWt showRecentSeqs hydroWindow animSpeedMult studioDefaultOrg autoCheckpoint poeMode enemTimerMode projectorMode answerCurtain basicTourDismissed missionsDone atlasVisited atlasQuickChecks casesDone enemBest evalHistory recentSeqs docenteQrBase uiMode'
+    .split(' ').map((k) => `proteinSynthesis.${k}`)
+);
 
 export const SETTINGS_DEFAULTS = {
   themeFamily: 'editorial',  // 'editorial' | 'dracula' | 'nordic' | 'luxe' | 'psychedelic' | 'oscillo'
@@ -78,9 +84,7 @@ export function getAppSettings() {
 }
 
 export function isReducedMotionPreferred() {
-  if (typeof document !== 'undefined' && document.body?.classList.contains('reduce-motion')) return true;
-  if (getPref('proteinSynthesis.reduceMotion', 'system') === 'reduce') return true;
-  return Boolean(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  return isReducedMotion() || getPref('proteinSynthesis.reduceMotion', 'system') === 'reduce';
 }
 
 export function applyAnimSpeedToSelects(mult = 1) {
@@ -134,47 +138,68 @@ async function buildBackupPayload() {
   };
 }
 
+const sanitizeNumObj = (obj, maxKeys) => {
+  const out = {};
+  for (const [k, v] of Object.entries(obj).slice(0, maxKeys)) {
+    if (typeof v === 'number' && Number.isFinite(v) && v >= 0) out[k] = v;
+  }
+  return out;
+};
+
 async function restoreBackupPayload(payload) {
-  if (!payload || typeof payload !== 'object') throw new Error('Arquivo JSON inválido.');
-  if (payload.prefs && typeof payload.prefs === 'object') {
-    Object.entries(payload.prefs).forEach(([k, v]) => {
-      if (k.startsWith('proteinSynthesis.') && typeof v === 'string') {
-        setPref(k, v);
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('Arquivo JSON inválido.');
+  if (payload.prefs && typeof payload.prefs === 'object' && !Array.isArray(payload.prefs)) {
+    for (const [k, v] of Object.entries(payload.prefs)) {
+      if (!ALLOWED_BACKUP_PREF_KEYS.has(k) || typeof v !== 'string' || v.length > 20_000) continue;
+      if (k === 'proteinSynthesis.docenteQrBase' && v.trim() && !/^https?:\/\//i.test(v.trim())) continue;
+      if (k === 'proteinSynthesis.recentSeqs') {
+        try {
+          const arr = JSON.parse(v);
+          if (!Array.isArray(arr)) continue;
+          const clean = arr.slice(0, 12).map((it) => ({
+            dna: String(it?.dna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000),
+            label: String(it?.label || '').slice(0, 120)
+          })).filter((it) => it.dna);
+          setPref(k, JSON.stringify(clean));
+        } catch { /* ignore */ }
+        continue;
       }
-    });
+      setPref(k, v);
+    }
   }
-  if (payload.mastery && typeof payload.mastery === 'object') {
-    await saveMastery(payload.mastery);
+  if (payload.mastery && typeof payload.mastery === 'object' && !Array.isArray(payload.mastery)) {
+    const clean = {};
+    for (const [k, v] of Object.entries(payload.mastery).slice(0, 40)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v >= 0) clean[k] = v;
+      else if (v && typeof v === 'object' && !Array.isArray(v)) clean[k] = sanitizeNumObj(v, 20);
+    }
+    await saveMastery(clean);
   }
-  if (payload.srs && typeof payload.srs === 'object') {
-    await saveFlashcardsSrs(payload.srs);
+  if (payload.srs && typeof payload.srs === 'object' && !Array.isArray(payload.srs)) {
+    const clean = {};
+    for (const [k, v] of Object.entries(payload.srs).slice(0, 200)) {
+      if (v && typeof v === 'object' && !Array.isArray(v)) clean[k.slice(0, 60)] = sanitizeNumObj(v, 10);
+    }
+    await saveFlashcardsSrs(clean);
   }
   if (Array.isArray(payload.snapshots)) {
-    const existingSnaps = await listRecords('snapshots');
-    const snapKeys = new Set((existingSnaps || []).map(s => `${s?.label || ''}|${s?.dna || ''}`));
+    const snapKeys = new Set(((await listRecords('snapshots')) || []).map((s) => `${s?.label || ''}|${s?.dna || ''}`));
     for (const s of payload.snapshots.slice(0, 30)) {
-      if (s && typeof s.dna === 'string' && s.dna.trim()) {
-        const label = typeof s.label === 'string' && s.label.trim() ? s.label : 'Restaurado';
-        const key = `${label}|${s.dna}`;
-        if (!snapKeys.has(key)) {
-          snapKeys.add(key);
-          await addRecord('snapshots', { label, dna: s.dna });
-        }
-      }
+      const dna = typeof s?.dna === 'string' ? s.dna.toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000) : '';
+      if (!dna) continue;
+      const label = typeof s.label === 'string' && s.label.trim() ? s.label.trim().slice(0, 120) : 'Restaurado';
+      const key = `${label}|${dna}`;
+      if (!snapKeys.has(key)) { snapKeys.add(key); await addRecord('snapshots', { label, dna }); }
     }
   }
   if (Array.isArray(payload.notebook)) {
-    const existingNotes = await listRecords('notebook');
-    const noteKeys = new Set((existingNotes || []).map(n => `${n?.chapter || 'dogma'}|${n?.text || ''}`));
+    const noteKeys = new Set(((await listRecords('notebook')) || []).map((n) => `${n?.chapter || 'dogma'}|${n?.text || ''}`));
     for (const n of payload.notebook.slice(0, 50)) {
-      if (n && typeof n.text === 'string' && n.text.trim()) {
-        const chapter = typeof n.chapter === 'string' && n.chapter.trim() ? n.chapter : 'dogma';
-        const key = `${chapter}|${n.text}`;
-        if (!noteKeys.has(key)) {
-          noteKeys.add(key);
-          await addRecord('notebook', { chapter, text: n.text });
-        }
-      }
+      const text = typeof n?.text === 'string' ? n.text.trim().slice(0, 4000) : '';
+      if (!text) continue;
+      const chapter = typeof n.chapter === 'string' && n.chapter.trim() ? n.chapter.trim().slice(0, 40) : 'dogma';
+      const key = `${chapter}|${text}`;
+      if (!noteKeys.has(key)) { noteKeys.add(key); await addRecord('notebook', { chapter, text }); }
     }
   }
 }
@@ -231,6 +256,7 @@ export function initSettingsModal({
       const active = card.dataset.themeFamilyPick === curFamily;
       card.classList.toggle('active', active);
       card.setAttribute('aria-checked', String(active));
+      card.setAttribute('tabindex', active ? '0' : '-1');
     });
     const themeSel = $('cfg-theme');
     if (themeSel) {
@@ -300,7 +326,6 @@ export function initSettingsModal({
       resetClearArm();
       shelveHost?.(dialog);
     });
-    dialog.addEventListener('close', resetClearArm);
 
     dialog.querySelectorAll('[data-cfg-nav]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -340,11 +365,28 @@ export function initSettingsModal({
       applyThemeFamily?.(e.target.value);
       syncFormFromLiveState();
     });
-    dialog.querySelectorAll('[data-theme-family-pick]').forEach((card) => {
+    const themeCards = [...dialog.querySelectorAll('[data-theme-family-pick]')];
+    themeCards.forEach((card) => {
       card.addEventListener('click', () => {
         applyThemeFamily?.(card.dataset.themeFamilyPick);
         syncFormFromLiveState();
       });
+    });
+    dialog.querySelector('.settings-theme-cards')?.addEventListener('keydown', (e) => {
+      const cur = document.activeElement?.closest('[data-theme-family-pick]');
+      const idx = themeCards.indexOf(cur);
+      if (idx < 0) return;
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % themeCards.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + themeCards.length) % themeCards.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = themeCards.length - 1;
+      if (nextIdx < 0) return;
+      e.preventDefault();
+      const target = themeCards[nextIdx];
+      applyThemeFamily?.(target.dataset.themeFamilyPick);
+      syncFormFromLiveState();
+      target.focus();
     });
     $('cfg-theme')?.addEventListener('change', (e) => {
       applyTheme?.(e.target.value === 'dark');
@@ -514,6 +556,9 @@ export function initSettingsModal({
       const file = importFileInput.files?.[0];
       if (!file) return;
       try {
+        if (typeof file.size === 'number' && file.size > MAX_BACKUP_BYTES) {
+          throw new Error('Arquivo excede o limite de 2 MB.');
+        }
         const text = await file.text();
         const parsed = JSON.parse(text);
         await restoreBackupPayload(parsed);

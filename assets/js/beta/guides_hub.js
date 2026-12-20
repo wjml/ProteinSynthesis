@@ -8,6 +8,7 @@
 
 import { APP_COMPLETE_GUIDE, MODULE_MINI_GUIDES, MODULE_MINI_GUIDES_MAP, TOUR_TRACK_CATALOG } from './guides_data.js';
 import { hydrateIcons } from './icons.js';
+import { bindAccessibleTablist } from './a11y_tts.js';
 import { $ } from './core/dom_utils.js';
 
 
@@ -387,6 +388,7 @@ export function initGuidesHub({
     });
     dialog.addEventListener('close', () => shelveHost?.(dialog));
 
+    bindAccessibleTablist(dialog.querySelector('.guides-mode-tabs'), '[data-guide-tab]');
     dialog.querySelectorAll('[data-guide-tab]').forEach((b) => {
       b.addEventListener('click', () => {
         activeView = b.dataset.guideTab;

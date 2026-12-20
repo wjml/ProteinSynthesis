@@ -101,13 +101,6 @@
   margin-bottom: 8px;
 }
 
-.crispr-donor-row {
-  margin-bottom: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .crispr-diff-lines {
   font-size: var(--text-sm);
   white-space: pre-wrap;

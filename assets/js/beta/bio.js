@@ -58,23 +58,72 @@ const MAX_CLIENT_ANALYZE_LEN = 50_000;
 let bioWorker = null;
 let workerReqId = 0;
 let workerDisabled = false;
-const workerPending = new Map();
+let inFlightJob = null;
+let queuedJob = null;
+
+function makeAbortError() {
+  return Object.assign(new Error('Aborted'), { name: 'AbortError' });
+}
 
 function resetBioWorker() {
   if (bioWorker) {
     try { bioWorker.terminate(); } catch { /* noop */ }
     bioWorker = null;
   }
+  inFlightJob = null;
+  queuedJob = null;
 }
 
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', resetBioWorker);
 }
 
+function dispatchNextWorkerJob() {
+  if (inFlightJob || !queuedJob || !bioWorker) return;
+  const next = queuedJob;
+  queuedJob = null;
+  if (next.aborted) return;
+  inFlightJob = next;
+  bioWorker.postMessage({ id: next.id, sequence: next.rawSequence, geneticCode: next.geneticCode });
+}
+
+function ensureBioWorker() {
+  if (bioWorker) return bioWorker;
+  bioWorker = new Worker(new URL('./bio_worker.js', import.meta.url), { type: 'module' });
+  bioWorker.onmessage = (e) => {
+    const { id, result, error } = e.data || {};
+    const job = inFlightJob && inFlightJob.id === id ? inFlightJob : null;
+    if (job) {
+      inFlightJob = null;
+      if (!job.aborted) {
+        if (error) job.reject(new Error(error));
+        else job.resolve(result);
+      }
+    }
+    dispatchNextWorkerJob();
+  };
+  const fallbackAll = () => {
+    const active = [inFlightJob, queuedJob].filter(Boolean);
+    workerDisabled = true;
+    resetBioWorker();
+    for (const job of active) {
+      if (job.aborted) continue;
+      try {
+        job.resolve(analyzeLocal(job.rawSequence, { geneticCode: job.geneticCode }));
+      } catch (err) {
+        job.reject(err);
+      }
+    }
+  };
+  bioWorker.onerror = fallbackAll;
+  bioWorker.onmessageerror = fallbackAll;
+  return bioWorker;
+}
+
 function analyzeInWorker(rawSequence, { signal, geneticCode = 'standard' } = {}) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
-      reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+      reject(makeAbortError());
       return;
     }
     if (workerDisabled) {
@@ -83,44 +132,36 @@ function analyzeInWorker(rawSequence, { signal, geneticCode = 'standard' } = {})
       return;
     }
     try {
-      if (!bioWorker) {
-        bioWorker = new Worker(new URL('./bio_worker.js', import.meta.url), { type: 'module' });
-        bioWorker.onmessage = (e) => {
-          const { id, result, error } = e.data || {};
-          const entry = workerPending.get(id);
-          if (!entry) return;
-          workerPending.delete(id);
-          if (error) entry.reject(new Error(error));
-          else entry.resolve(result);
-        };
-        const fallbackAll = () => {
-          workerDisabled = true;
-          resetBioWorker();
-          for (const entry of workerPending.values()) {
-            try {
-              entry.resolve(analyzeLocal(entry.rawSequence, { geneticCode: entry.geneticCode }));
-            } catch (err) {
-              entry.reject(err);
-            }
-          }
-          workerPending.clear();
-        };
-        bioWorker.onerror = fallbackAll;
-        bioWorker.onmessageerror = fallbackAll;
-      }
-      const id = ++workerReqId;
-      const onAbort = () => {
-        workerPending.delete(id);
-        reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
-      };
-      signal?.addEventListener('abort', onAbort, { once: true });
-      workerPending.set(id, {
+      ensureBioWorker();
+      const job = {
+        id: ++workerReqId,
         rawSequence,
         geneticCode,
-        resolve: (val) => { signal?.removeEventListener('abort', onAbort); resolve(val); },
-        reject: (err) => { signal?.removeEventListener('abort', onAbort); reject(err); }
-      });
-      bioWorker.postMessage({ id, sequence: rawSequence, geneticCode });
+        aborted: false,
+        resolve: null,
+        reject: null
+      };
+      const onAbort = () => {
+        job.aborted = true;
+        if (queuedJob === job) queuedJob = null;
+        reject(makeAbortError());
+      };
+      signal?.addEventListener('abort', onAbort, { once: true });
+      job.resolve = (val) => { signal?.removeEventListener('abort', onAbort); resolve(val); };
+      job.reject = (err) => { signal?.removeEventListener('abort', onAbort); reject(err); };
+
+      if (inFlightJob) {
+        if (queuedJob) {
+          const stale = queuedJob;
+          queuedJob = null;
+          stale.aborted = true;
+          stale.reject(makeAbortError());
+        }
+        queuedJob = job;
+      } else {
+        inFlightJob = job;
+        bioWorker.postMessage({ id: job.id, sequence: job.rawSequence, geneticCode: job.geneticCode });
+      }
     } catch {
       resetBioWorker();
       resolve(analyzeLocal(rawSequence, { geneticCode }));

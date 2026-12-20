@@ -298,9 +298,16 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
     let curT = 0;
     let lastTs = 0;
     let rafId = 0;
+    const stopLoop = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
     const tick = (ts) => {
-      if (!host.isConnected) return;
-      if (!document.hidden && host.offsetParent !== null) {
+      if (!host.isConnected || document.hidden) {
+        stopLoop();
+        return;
+      }
+      if (host.offsetParent !== null) {
         const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
         curT = (curT + dt * 0.44) % 4.35;
         drawFrame(Math.min(4, curT));
@@ -308,8 +315,26 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
       lastTs = ts;
       rafId = requestAnimationFrame(tick);
     };
-    rafId = requestAnimationFrame(tick);
-    host._rafCancel = () => cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (rafId || document.hidden || !host.isConnected) return;
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    };
+    const onVisibilityChange = () => {
+      if (!host.isConnected) {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        stopLoop();
+        return;
+      }
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    startLoop();
+    host._rafCancel = () => {
+      stopLoop();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }
 }
 
@@ -1078,9 +1103,16 @@ export function renderAtlasCytogenSvg(host, mode = 'normal', { phase = 'meiosis2
     let rafId = 0;
     let lastTs = 0;
     let lastDiscrete = startIdx;
+    const stopLoop = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
     const step = (ts) => {
-      if (!host.isConnected) return;
-      if (!document.hidden && host.offsetParent !== null) {
+      if (!host.isConnected || document.hidden) {
+        stopLoop();
+        return;
+      }
+      if (host.offsetParent !== null) {
         const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
         curFloat = (curFloat + dt * 0.62) % 4.6;
         const discrete = Math.min(4, Math.round(curFloat));
@@ -1093,8 +1125,26 @@ export function renderAtlasCytogenSvg(host, mode = 'normal', { phase = 'meiosis2
       lastTs = ts;
       rafId = requestAnimationFrame(step);
     };
-    rafId = requestAnimationFrame(step);
-    host._rafCancel = () => cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (rafId || document.hidden || !host.isConnected) return;
+      lastTs = 0;
+      rafId = requestAnimationFrame(step);
+    };
+    const onVisibilityChange = () => {
+      if (!host.isConnected) {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        stopLoop();
+        return;
+      }
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    startLoop();
+    host._rafCancel = () => {
+      stopLoop();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }
 }
 

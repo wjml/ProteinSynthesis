@@ -37,16 +37,16 @@ import {
   renderRecentSequences,
   bindFastaDropZone
 } from './molecular_editor.js';
-import { $ } from '../core/dom_utils.js';
+import { $, isReducedMotion, csvSafeCell } from '../core/dom_utils.js';
 
 export { MISSION_CATALOG, MISSION_TITLES, MISSION_TOTAL };
 const MAX_VISUAL_NT = 360;
 
 export function enforceUppercaseInput(el, preserveHeader = false) {
-  if (!el) return;
+  if (!el || typeof el.value !== 'string') return;
   const raw = el.value;
   const next = preserveHeader
-    ? raw.split('\n').map(line => (line.startsWith('>') ? line : line.toUpperCase())).join('\n')
+    ? raw.split('\n').map(line => (line.trimStart().startsWith('>') ? line : line.toUpperCase())).join('\n')
     : raw.toUpperCase();
   if (next !== raw) {
     const start = el.selectionStart;
@@ -692,7 +692,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     if (window.innerWidth <= 1200) {
       const targetEl = $('lab-panel-molecular') || $('wb-dna-input');
       if (targetEl) {
-        const reduce = document.body?.classList.contains('reduce-motion');
+        const reduce = isReducedMotion();
         targetEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
         targetEl.classList.remove('is-flash-focus');
         void targetEl.offsetWidth;
@@ -746,22 +746,6 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
       inp.select();
     });
   }
-
-  const enforceUppercaseInput = (el, preserveFastaHeaders = false) => {
-    if (!el || typeof el.value !== 'string') return;
-    const raw = el.value;
-    const next = preserveFastaHeaders
-      ? raw.split('\n').map(line => (line.trimStart().startsWith('>') ? line : line.toUpperCase())).join('\n')
-      : raw.toUpperCase();
-    if (next !== raw) {
-      const start = el.selectionStart;
-      const end = el.selectionEnd;
-      el.value = next;
-      if (typeof start === 'number' && typeof end === 'number') {
-        try { el.setSelectionRange(start, end); } catch { /* noop */ }
-      }
-    }
-  };
 
   $('wb-dna-input').addEventListener('input', (e) => {
     enforceUppercaseInput(e.target);
@@ -861,14 +845,9 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
   $('wb-export-csv-btn')?.addEventListener('click', () => {
     const cur = state.currentAnalysis;
     if (!cur) return;
-    const csvSafe = (val) => {
-      let s = String(val ?? '').replace(/\r?\n/g, ' ');
-      if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-      return `"${s.replace(/"/g, '""')}"`;
-    };
     const rows = ['Pos,Codon,Aminoacido,Sigla,Classe,MW_Da,KyteDoolittle'];
     (cur.protein || []).forEach((aa) => {
-      rows.push([aa.position, aa.codon, aa.name, aa.abbr, aa.type, aa.mw, aa.kd].map(csvSafe).join(','));
+      rows.push([aa.position, aa.codon, aa.name, aa.abbr, aa.type, aa.mw, aa.kd].map(csvSafeCell).join(','));
     });
     downloadBlob(new Blob(['\uFEFF' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), 'proteina-proteinsynthesis.csv');
   });

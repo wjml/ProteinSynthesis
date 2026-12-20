@@ -24,6 +24,7 @@ import {
 } from './advanced_genomics_engines.js';
 import { safeNumInput } from './research_engines.js';
 import { getPref } from './store.js';
+import { csvSafeCell } from './core/dom_utils.js';
 import {
   renderOperonsSvg,
   renderRepairSvg,
@@ -381,13 +382,12 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     $('vcf-export-csv-btn')?.addEventListener('click', () => {
       const vars = lastParsedVcf?.variants || [];
       if (!vars.length) return;
-      const header = ['CHROM', 'POS', 'ID', 'GENE', 'REF', 'ALT', 'GT', 'DP', 'VAF_pct', 'GQ', 'SB', 'QC', 'Classificacao'];
-      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const lines = [header.join(','), ...vars.map(v => [
+      const header = ['CHROM', 'POS', 'ID', 'GENE', 'REF', 'ALT', 'GT', 'DP', 'VAF_pct', 'GQ', 'SB', 'QC', 'Classificacao'].map(csvSafeCell).join(',');
+      const lines = [header, ...vars.map(v => [
         v.chrom, v.pos, v.id, v.gene, v.ref, v.alt, v.gt, v.dp,
         v.vafPct !== null ? v.vafPct : '', v.gq ?? '', v.sb, v.passQc ? 'PASS' : 'FAIL', v.callClass
-      ].map(esc).join(','))];
-      downloadBlob?.(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' }), 'variantes-vcf-proteinsynthesis.csv');
+      ].map(csvSafeCell).join(','))];
+      downloadBlob?.(new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), 'variantes-vcf-proteinsynthesis.csv');
     });
     $('vcf-pileup-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('vcf-pileup-svg')?.querySelector('svg'), 'vcf-pileup-igv-proteinsynthesis.png'));
     $('vcf-send-acmg-btn')?.addEventListener('click', () => {

@@ -410,12 +410,17 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28, { animated =
       let rafId = 0;
       let rafRunning = false;
       let lastTs = 0;
+      const stopLoop = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        rafRunning = false;
+      };
       const tick = (ts) => {
-        if (!helixHost.isConnected) {
-          rafRunning = false;
+        if (!helixHost.isConnected || paused || document.hidden) {
+          stopLoop();
           return;
         }
-        if (!paused && !document.hidden && helixHost.offsetParent !== null) {
+        if (helixHost.offsetParent !== null) {
           const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
           spinPhase = (spinPhase + dt * 1.15) % (Math.PI * 2);
           drawFrame(spinPhase);
@@ -424,16 +429,30 @@ export function renderChargaffVisual(barHost, helixHost, aPct = 28, { animated =
         rafId = requestAnimationFrame(tick);
       };
       const startLoop = () => {
-        if (rafRunning || !helixHost.isConnected) return;
+        if (rafRunning || paused || document.hidden || !helixHost.isConnected) return;
         rafRunning = true;
         lastTs = 0;
         rafId = requestAnimationFrame(tick);
       };
-      startLoop();
-      helixHost._rafCancel = () => { cancelAnimationFrame(rafId); rafRunning = false; };
+      const onVisibilityChange = () => {
+        if (!helixHost.isConnected) {
+          document.removeEventListener('visibilitychange', onVisibilityChange);
+          stopLoop();
+          return;
+        }
+        if (document.hidden) stopLoop();
+        else if (!paused) startLoop();
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      if (!paused) startLoop();
+      helixHost._rafCancel = () => {
+        stopLoop();
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      };
       helixHost._setPaused = (nextPaused) => {
         paused = Boolean(nextPaused);
-        if (!paused && !rafRunning && helixHost.isConnected) startLoop();
+        if (paused) stopLoop();
+        else startLoop();
       };
       helixHost._isLoopAlive = () => rafRunning;
     } else {

@@ -29,3 +29,10 @@ export function shuffleCheckpointOptions(q) {
     correct: Math.max(0, tagged.findIndex(t => t.isCorrect))
   };
 }
+
+const CSV_FORMULA_RE = /^[=+\-@\t\r]/;
+export function csvSafeCell(val = '') {
+  let s = String(val ?? '').replace(/\r?\n/g, ' ');
+  if (CSV_FORMULA_RE.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
+}

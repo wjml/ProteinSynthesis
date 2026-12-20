@@ -50,12 +50,37 @@ export function serializeStandaloneSvg(svgEl, { withBg = false } = {}) {
   }
 
   let xml = new XMLSerializer().serializeToString(clone);
-  xml = xml.replace(/var\(\s*(--[a-zA-Z0-9_-]+)(?:\s*,\s*([^)]+))?\s*\)/g, (_m, name, fb) => {
-    const val = cs.getPropertyValue(name)?.trim();
-    return val || (fb ? fb.trim() : fgColor);
-  });
+  const varRe = /var\(\s*(--[a-zA-Z0-9_-]+)(?:\s*,\s*([^()]+))?\s*\)/g;
+  for (let pass = 0; pass < 4 && xml.includes('var('); pass++) {
+    xml = xml.replace(varRe, (_m, name, fb) => {
+      const val = cs.getPropertyValue(name)?.trim();
+      return val || (fb ? fb.trim() : fgColor);
+    });
+  }
+  xml = resolveColorMixInSvg(xml);
   xml = xml.replace(/\bcurrentColor\b/g, fgColor);
   return { xml, w, h, surfaceColor };
+}
+
+function resolveColorMixInSvg(xml) {
+  if (!xml.includes('color-mix(') || typeof document === 'undefined') return xml;
+  let ctx = null;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    ctx = c.getContext('2d');
+  } catch { /* ignore */ }
+  if (!ctx) return xml;
+  const cache = new Map();
+  return xml.replace(/color-mix\([^)]+\)/g, (expr) => {
+    if (cache.has(expr)) return cache.get(expr);
+    ctx.fillStyle = '#010203';
+    ctx.fillStyle = expr;
+    const out = ctx.fillStyle !== '#010203' ? ctx.fillStyle : expr;
+    cache.set(expr, out);
+    return out;
+  });
 }
 
 export function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png') {

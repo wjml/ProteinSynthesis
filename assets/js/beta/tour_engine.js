@@ -665,6 +665,7 @@ export function createTourEngine(ctx) {
     cardEl.setAttribute('role', 'dialog');
     cardEl.setAttribute('aria-label', 'Tour Guiado Interativo');
     cardEl.setAttribute('aria-live', 'polite');
+    cardEl.setAttribute('tabindex', '-1');
     cardEl.innerHTML = `
       <div class="ps-tour-head">
         <span class="badge mono ps-tour-track"></span>
@@ -722,7 +723,12 @@ export function createTourEngine(ctx) {
     window.addEventListener('resize', onResizeOrScroll, { passive: true });
     window.addEventListener('scroll', onResizeOrScroll, { passive: true, capture: true });
     document.addEventListener('keydown', onKeyDown, true);
+    requestAnimationFrame(() => {
+      try { (cardEl?.querySelector('.ps-tour-close') || cardEl)?.focus({ preventScroll: true }); } catch { /* noop */ }
+    });
   };
+
+  let prevFocusEl = null;
 
   const stop = ({ restore = true } = {}) => {
     clearAutoTimer();
@@ -737,6 +743,15 @@ export function createTourEngine(ctx) {
     cursorEl = null;
     rippleEl = null;
     cardEl = null;
+    if (restore && prevFocusEl && prevFocusEl.isConnected && prevFocusEl.getClientRects?.().length) {
+      const target = prevFocusEl;
+      prevFocusEl = null;
+      requestAnimationFrame(() => {
+        try { target.focus({ preventScroll: true }); } catch { /* noop */ }
+      });
+    } else if (restore) {
+      prevFocusEl = null;
+    }
     if (restore && savedWorkbench && savedWorkbench.dna) {
       const snap = savedWorkbench;
       savedWorkbench = null;
@@ -759,6 +774,9 @@ export function createTourEngine(ctx) {
   let savedWorkbench = null;
 
   const start = (trackId = 'complete', moduleId = 'molecular') => {
+    if (!prevFocusEl && typeof document !== 'undefined' && document.activeElement && document.activeElement !== document.body) {
+      prevFocusEl = document.activeElement;
+    }
     if (!savedWorkbench) {
       const inpEl = $('wb-dna-input');
       const curDna = inpEl?.value?.trim() || '';

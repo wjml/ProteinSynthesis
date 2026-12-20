@@ -2925,13 +2925,13 @@
           <span class="orf-frame-badge" id="ribo-hud-factor" data-visible-layers="intermediate advanced">Fator: Met-tRNAi</span>
         </div>
         <div class="repl-side-toggles">
-          <label class="wt-compare-toggle u-fs-74">
+          <label class="wt-compare-toggle u-fs-74" title="Ativa o micro-jogo interativo de pareamento códon-anticódon">
             <input type="checkbox" id="ribo-game-toggle">
             <span>Desafio tRNA</span>
           </label>
-          <label class="wt-compare-toggle u-fs-74" data-visible-layers="intermediate advanced">
+          <label class="wt-compare-toggle u-fs-74" data-visible-layers="intermediate advanced" title="Modo Polissomo: exibe múltiplos ribossomos traduzindo o mesmo mRNA em fila">
             <input type="checkbox" id="ribo-polysome-toggle">
-            <span>Modo Polissomo</span>
+            <span>Polissomo</span>
           </label>
         </div>
 
@@ -3060,13 +3060,13 @@
           <span class="orf-frame-badge" id="tx-hud-isoform" data-visible-layers="intermediate advanced">Isoforma: Canônica (Éxons 1–2–3)</span>
         </div>
         <div class="repl-side-toggles">
-          <label class="wt-compare-toggle u-fs-74" id="tx-surgeon-wrap">
+          <label class="wt-compare-toggle u-fs-74" id="tx-surgeon-wrap" title="Modo Cirurgião: clique no sítio doador GU ou aceptor AG para cortar o íntron manualmente">
             <input type="checkbox" id="tx-surgeon-toggle">
-            <span>Modo Cirurgião (Cortar Íntron)</span>
+            <span>Modo Cirurgião</span>
           </label>
-          <label class="wt-compare-toggle u-fs-74" id="tx-alt-splice-wrap" data-visible-layers="intermediate advanced">
+          <label class="wt-compare-toggle u-fs-74" id="tx-alt-splice-wrap" data-visible-layers="intermediate advanced" title="Splicing Alternativo: pula o Éxon 2 (exon skipping) gerando isoforma alternativa">
             <input type="checkbox" id="tx-alt-splice-toggle">
-            <span>Splicing Alternativo (Pular Éxon 2)</span>
+            <span>Splicing Alt.</span>
           </label>
         </div>
 
@@ -3235,11 +3235,11 @@
           </label>
           <label class="wt-compare-toggle" title="Pausa automaticamente em marcos da forquilha para testar sua compreensão">
             <input type="checkbox" id="repl-checkpoint-toggle">
-            <span>Checkpoint automático</span>
+            <span>Checkpoint</span>
           </label>
         </div>
 
-        <details class="repl-legend-details" id="repl-legend-details">
+        <details class="repl-legend-details" id="repl-legend-details" open>
           <summary class="beta-btn-mini mono repl-legend-summary">Legenda visual (enzimas e fitas)</summary>
           <div class="repl-legend mono" aria-label="Legenda visual das enzimas e fitas">
             <button type="button" class="repl-leg-pill is-tpl" data-focus="tpl"><svg class="leg-ico" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 4Q7 12 13 8T25 12" fill="none" stroke="var(--tpl-top)" stroke-width="2" stroke-linecap="round"/><path d="M1 12Q7 4 13 8T25 4" fill="none" stroke="var(--tpl-bot)" stroke-width="2" stroke-linecap="round"/></svg> Moldes Parentais (DNA)</button>

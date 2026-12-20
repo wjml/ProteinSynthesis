@@ -107,6 +107,9 @@ export function bindAccessibleTablist(containerOrSelector, tabSelector = '[role=
     if (tab.dataset.regTab) return `reg-sub-${tab.dataset.regTab}`;
     if (tab.dataset.clinTab) return `clin-sub-${tab.dataset.clinTab}`;
     if (tab.dataset.mendelTab) return `mendel-sub-${tab.dataset.mendelTab}`;
+    if (tab.dataset.lab) return `lab-panel-${tab.dataset.lab}`;
+    if (tab.dataset.guideTab) return `guides-pane-${tab.dataset.guideTab}`;
+    if (tab.dataset.atlasCh) return `atlas-ch-${tab.dataset.atlasCh}`;
     return '';
   };
 

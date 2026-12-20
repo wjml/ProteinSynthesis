@@ -1,5 +1,5 @@
-const CACHE_BETA = 'protein-synthesis-beta-v128';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v128';
+const CACHE_BETA = 'protein-synthesis-beta-v129';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v129';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC]);
 
 const BETA_CORE_ASSETS = [
@@ -51,8 +51,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/workbench/molecular_controller.js',
   './assets/js/beta/app.js',
   './assets/images/icon-beta.png',
-  './assets/images/icon-192.png',
-  './assets/images/icon-512.png'
+  './assets/images/icon-192.png'
 ];
 
 // Módulos lazy e subconjuntos de fontes aquecidos em segundo plano após ativação (PWA 100% offline sem atrasar o install)
@@ -114,8 +113,19 @@ const BETA_LAZY_ASSETS = [
   './assets/fonts/ibm-plex-serif-600-latin-ext.woff2',
   './assets/fonts/ibm-plex-serif-600-latin.woff2',
   './assets/fonts/ibm-plex-serif-700-latin-ext.woff2',
-  './assets/fonts/inter-400-latin-ext.woff2'
+  './assets/fonts/inter-400-latin-ext.woff2',
+  './assets/images/icon-512.png'
 ];
+
+async function warmupLazyAssets(cache) {
+  const BATCH = 4;
+  for (let i = 0; i < BETA_LAZY_ASSETS.length; i += BATCH) {
+    const slice = BETA_LAZY_ASSETS.slice(i, i + BATCH);
+    await Promise.allSettled(
+      slice.map((url) => cache.match(url).then((hit) => (hit ? null : cache.add(url).catch(() => null))))
+    );
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -125,8 +135,13 @@ self.addEventListener('install', (event) => {
           console.warn('[SW] Falha ao cachear:', url);
         }))
       ))
-      .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -134,9 +149,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.map((k) => (!ACTIVE_CACHES.has(k) ? caches.delete(k) : null))))
       .then(() => self.clients.claim())
-      .then(() => caches.open(CACHE_BETA).then((cache) => Promise.allSettled(
-        BETA_LAZY_ASSETS.map((url) => cache.match(url).then((hit) => (hit ? null : cache.add(url).catch(() => null))))
-      )))
+      .then(() => caches.open(CACHE_BETA).then(warmupLazyAssets))
   );
 });
 

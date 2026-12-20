@@ -46,7 +46,7 @@ import {
   renderBulmerSvg,
   initNsgcBuilder
 } from './research_svg_renderers.js';
-import { $ } from './core/dom_utils.js';
+import { $, csvSafeCell } from './core/dom_utils.js';
 
 export {
   renderAgaroseGelSvg,
@@ -243,7 +243,7 @@ export function initResearchStudio({
         ['Forward', lastPrimerPair.fwd.seq, lastPrimerPair.fwd.len, lastPrimerPair.fwd.gcPct, lastPrimerPair.fwd.tm, lastPrimerPair.fwd.gcClamp ? 'Sim' : 'Nao', lastPrimerPair.ampliconBp, lastPrimerPair.taUsed],
         ['Reverse', lastPrimerPair.rev.seq, lastPrimerPair.rev.len, lastPrimerPair.rev.gcPct, lastPrimerPair.rev.tm, lastPrimerPair.rev.gcClamp ? 'Sim' : 'Nao', lastPrimerPair.ampliconBp, lastPrimerPair.taUsed]
       ];
-      const csv = rows.map(r => r.join(',')).join('\n');
+      const csv = '\uFEFF' + rows.map(r => r.map(csvSafeCell).join(',')).join('\r\n') + '\r\n';
       downloadBlob?.(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'primers-pcr-proteinsynthesis.csv');
     });
     renderPcrAndGel();

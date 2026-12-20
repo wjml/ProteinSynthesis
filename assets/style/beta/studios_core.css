@@ -191,7 +191,7 @@
 }
 
 .dogma-svg-hit {
-  cursor: pointer;
+  cursor: zoom-in;
   transition: filter 0.16s ease, opacity 0.16s ease;
 }
 
