@@ -114,6 +114,16 @@ export function createApp(cfg = env) {
     res.sendFile(useDist ? path.join(distDir, 'sw.js') : path.join(__dirname, 'sw.js'));
   });
 
+  // Painel Administrativo Privado (/admin) — zero CDNs, noindex, no-store
+  const serveAdminFile = (fileName) => (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    return res.sendFile(path.join(__dirname, 'src/admin', fileName));
+  };
+  app.get(['/admin', '/admin/'], serveAdminFile('admin.html'));
+  app.get('/admin/admin.css', serveAdminFile('admin.css'));
+  app.get('/admin/admin.js', serveAdminFile('admin.js'));
+
   // Healthcheck & Readiness (Docker / Render / Fly.io / Load Balancers)
   app.get('/healthz', (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ProteinSynthesis 3.0 · Painel Administrativo</title>
+  <link rel="icon" href="/assets/images/icon-beta.png" type="image/png">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+
+<body>
+  <header class="adm-topbar">
+    <div class="adm-brand">
+      <img src="/assets/images/icon-beta.png" alt="" width="28" height="28">
+      <div>
+        <h1 class="adm-title">ProteinSynthesis 3.0 · Admin</h1>
+        <p class="adm-sub">Telemetria First-Party LGPD &amp; Controle Offline</p>
+      </div>
+    </div>
+    <div class="adm-top-actions">
+      <div class="adm-pills" id="admin-env-pills" aria-live="polite"></div>
+      <a class="adm-btn adm-btn-ghost" href="/">Abrir Aplicação</a>
+      <button type="button" class="adm-btn adm-btn-ghost" id="admin-theme-btn" aria-pressed="false">Tema Escuro</button>
+      <button type="button" class="adm-btn adm-btn-danger" id="admin-logout-btn" hidden>Sair</button>
+    </div>
+  </header>
+
+  <main class="adm-main">
+    <section class="adm-login-card" id="admin-login-view" aria-labelledby="admin-login-heading">
+      <h2 id="admin-login-heading">Acesso Administrativo</h2>
+      <p class="adm-muted" id="admin-setup-msg">Autentique-se com a senha configurada em <code>ADMIN_PASSWORD_HASH</code> no servidor.</p>
+      <form id="admin-login-form" class="adm-login-form">
+        <label for="admin-pwd">Senha administrativa</label>
+        <input type="password" id="admin-pwd" class="adm-input" autocomplete="current-password" required placeholder="Digite a senha do painel">
+        <button type="submit" class="adm-btn adm-btn-primary" id="admin-login-submit">Entrar no Painel</button>
+      </form>
+      <p class="adm-error" id="admin-login-error" role="alert" hidden></p>
+    </section>
+
+    <section class="adm-dashboard" id="admin-dashboard-view" hidden aria-label="Dashboard de telemetria e segurança">
+      <div class="adm-toolbar">
+        <div class="adm-filter-group">
+          <label for="admin-days-select">Período</label>
+          <select id="admin-days-select" class="adm-select">
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+            <option value="365">Últimos 365 dias</option>
+          </select>
+        </div>
+        <div class="adm-filter-group">
+          <label for="admin-turma-input">Código de Turma (?turma=)</label>
+          <input type="text" id="admin-turma-input" class="adm-input" list="admin-turma-list" maxlength="32" placeholder="Todas as turmas (ex.: BIO-3A)">
+          <datalist id="admin-turma-list"></datalist>
+        </div>
+        <div class="adm-toolbar-actions">
+          <button type="button" class="adm-btn adm-btn-primary" id="admin-refresh-btn">Atualizar</button>
+          <a class="adm-btn adm-btn-ghost" id="admin-export-csv-btn" href="/api/v1/admin/telemetry/export?format=csv">Exportar CSV</a>
+          <a class="adm-btn adm-btn-ghost" id="admin-export-json-btn" href="/api/v1/admin/telemetry/export?format=json">Exportar JSON</a>
+        </div>
+      </div>
+
+      <section class="adm-kpi-grid" id="admin-kpi-grid" aria-label="Indicadores principais"></section>
+
+      <div class="adm-charts-grid">
+        <article class="adm-card">
+          <h2>Atividade Diária (Visitantes Únicos &amp; Sessões)</h2>
+          <p class="adm-muted">Hash anônimo rotativo diário (LGPD — zero IP bruto armazenado).</p>
+          <div class="adm-svg-host" id="admin-daily-chart"></div>
+        </article>
+        <article class="adm-card">
+          <h2>Funil de Engajamento Pedagógico</h2>
+          <p class="adm-muted">Sessões únicas que atingiram cada marco de uso.</p>
+          <div class="adm-svg-host" id="admin-funnel-chart"></div>
+        </article>
+      </div>
+
+      <div class="adm-rankings-grid">
+        <article class="adm-card">
+          <h2>Setores Cognitivos</h2>
+          <div id="admin-rank-modes" class="adm-rank-list"></div>
+        </article>
+        <article class="adm-card">
+          <h2>Top Laboratórios da Bancada</h2>
+          <div id="admin-rank-labs" class="adm-rank-list"></div>
+        </article>
+        <article class="adm-card">
+          <h2>Top Estúdios Moleculares</h2>
+          <div id="admin-rank-studios" class="adm-rank-list"></div>
+        </article>
+        <article class="adm-card">
+          <h2>Top Capítulos do Atlas Vivo</h2>
+          <div id="admin-rank-atlas" class="adm-rank-list"></div>
+        </article>
+        <article class="adm-card">
+          <h2>Camadas &amp; Dispositivos</h2>
+          <div id="admin-rank-layers" class="adm-rank-list"></div>
+        </article>
+        <article class="adm-card">
+          <h2>Turmas Ativas (?turma=)</h2>
+          <p class="adm-muted">Clique em uma turma para filtrar o painel inteiro.</p>
+          <div id="admin-rank-classes" class="adm-class-table-host"></div>
+        </article>
+      </div>
+
+      <article class="adm-card adm-security-card">
+        <h2>Segurança, Prontidão &amp; Modo Offline Autorizado (Admin)</h2>
+        <p class="adm-muted" id="admin-offline-status">Verificando autorização offline deste dispositivo...</p>
+        <div class="adm-security-actions">
+          <button type="button" class="adm-btn adm-btn-primary" id="admin-offline-enable-btn">Autorizar Offline 100% neste dispositivo</button>
+          <button type="button" class="adm-btn adm-btn-danger" id="admin-offline-revoke-btn">Revogar Todos os Tokens Offline</button>
+        </div>
+        <div class="adm-ready-box" id="admin-ready-summary"></div>
+      </article>
+    </section>
+  </main>
+
+  <div class="adm-toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+
+</html>
