@@ -619,6 +619,7 @@ export function initEvaluationStudio({
         item = {
           id: saved.id,
           fromVault: true,
+          reviewToken: saved.reviewToken || '',
           cat: saved.cat,
           diff: saved.diff,
           isDynamic: false,
@@ -735,14 +736,16 @@ export function initEvaluationStudio({
         let ok = false;
         let ansIdx = item.ans;
         let correctText = item.opts[item.ans] || '';
+        let reviewToken = item.reviewToken || '';
         if (item.fromVault) {
           try {
-            const g = await gradeQuizAnswer({ id: item.id, chosenText: opt, chosenIndex: i });
+            const g = await gradeQuizAnswer({ id: item.id, chosenText: opt, chosenIndex: i, reviewToken });
             ok = Boolean(g.isCorrect);
             correctText = g.correctText || '';
             ansIdx = item.opts.indexOf(correctText);
             item.exp = g.explanation || item.exp || '';
             if (g.hint) item.hint = g.hint;
+            if (g.reviewToken) reviewToken = g.reviewToken;
           } catch {
             optsHost.dataset.answered = '0';
             showToast?.('Falha ao corrigir questão no servidor.');
@@ -791,7 +794,7 @@ export function initEvaluationStudio({
             setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakesQueue));
           } else {
             mistakesQueue.push(item.fromVault
-              ? { id: item.id, fromVault: true, cat: item.cat, diff: item.diff, box: 1, q: item.q, opts: [...item.opts], hint: item.hint || '', visualSpec: item.visualSpec || null }
+              ? { id: item.id, fromVault: true, reviewToken, cat: item.cat, diff: item.diff, box: 1, q: item.q, opts: [...item.opts], hint: item.hint || '', visualSpec: item.visualSpec || null }
               : { cat: item.cat, diff: item.diff, box: 1, q: item.q, correct: correctText, distractors: item.opts.filter((_o, idx2) => idx2 !== ansIdx), hint: item.hint || '', exp: item.exp || '', visualSpec: item.visualSpec || null });
             if (mistakesQueue.length > 30) mistakesQueue.shift();
             setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakesQueue));

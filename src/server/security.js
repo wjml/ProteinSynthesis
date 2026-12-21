@@ -82,6 +82,53 @@ export function createRateLimiter({
   return middleware;
 }
 
+function extractOriginFromHeader(originHdr = '', refererHdr = '') {
+  const o = String(originHdr || '').trim();
+  if (o && o.toLowerCase() !== 'null') {
+    try {
+      const u = new URL(o);
+      return { origin: u.origin.toLowerCase(), host: u.host.toLowerCase() };
+    } catch {
+      return { origin: o.toLowerCase(), host: '', invalid: true };
+    }
+  }
+  const r = String(refererHdr || '').trim();
+  if (r) {
+    try {
+      const u = new URL(r);
+      return { origin: u.origin.toLowerCase(), host: u.host.toLowerCase() };
+    } catch {
+      return { origin: '', host: '', invalid: true };
+    }
+  }
+  return null;
+}
+
+export function createAntiHotlinkMiddleware(cfg) {
+  return (req, res, next) => {
+    const sfs = String(req.headers['sec-fetch-site'] || '').trim().toLowerCase();
+    if (sfs === 'cross-site' || sfs === 'same-site') {
+      return res.status(403).json({ error: 'Carregamento externo de módulos não permitido.' });
+    }
+    const ref = String(req.headers.referer || '').trim();
+    if (ref) {
+      try {
+        const refUrl = new URL(ref);
+        const refHost = refUrl.host.toLowerCase();
+        const refOrigin = refUrl.origin.toLowerCase();
+        const reqHost = String(req.headers.host || '').trim().toLowerCase();
+        const allowedByOrigin = cfg?.allowedOrigins?.size > 0 && cfg.allowedOrigins.has(refOrigin);
+        if (!allowedByOrigin && reqHost && refHost !== reqHost) {
+          return res.status(403).json({ error: 'Hotlink não autorizado.' });
+        }
+      } catch {
+        return res.status(403).json({ error: 'Referer inválido.' });
+      }
+    }
+    return next();
+  };
+}
+
 export function createSecurityMiddleware(cfg) {
   return (req, res, next) => {
     // 1. Métodos permitidos
@@ -103,11 +150,30 @@ export function createSecurityMiddleware(cfg) {
       }
     }
 
-    // 4. Validação opcional de Origin em POST
-    if (req.method === 'POST' && cfg.allowedOrigins && cfg.allowedOrigins.size > 0) {
-      const origin = String(req.headers.origin || '').trim().toLowerCase();
-      if (origin && !cfg.allowedOrigins.has(origin)) {
-        return res.status(403).json({ error: 'Origem não autorizada.' });
+    // 4. Validação estrita de Origin/Referer/Sec-Fetch-Site em POST (proteção anti-CSRF/anti-scraping)
+    if (req.method === 'POST') {
+      const isApi = req.path.startsWith('/api/v1/');
+      const sfs = String(req.headers['sec-fetch-site'] || '').trim().toLowerCase();
+      if (isApi && sfs && sfs !== 'same-origin' && sfs !== 'none') {
+        return res.status(403).json({ error: 'Requisição cross-site não permitida.' });
+      }
+      const parsedOrigin = extractOriginFromHeader(req.headers.origin, req.headers.referer);
+      if (parsedOrigin?.invalid) {
+        return res.status(403).json({ error: 'Origem da requisição inválida.' });
+      }
+      if (cfg.allowedOrigins && cfg.allowedOrigins.size > 0) {
+        if (parsedOrigin) {
+          if (!cfg.allowedOrigins.has(parsedOrigin.origin)) {
+            return res.status(403).json({ error: 'Origem não autorizada.' });
+          }
+        } else if (isApi && cfg.strictPostOrigin) {
+          return res.status(403).json({ error: 'Cabeçalho Origin obrigatório em produção.' });
+        }
+      } else if (isApi && cfg.strictPostOrigin && parsedOrigin) {
+        const reqHost = String(req.headers.host || '').trim().toLowerCase();
+        if (reqHost && parsedOrigin.host !== reqHost) {
+          return res.status(403).json({ error: 'Origem divergente do host.' });
+        }
       }
     }
 

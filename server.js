@@ -6,17 +6,28 @@ import { DISEASE_CATALOG } from './src/api/bioinformatics.js';
 import { env, getRedactedEnvSummary } from './src/server/env.js';
 import {
   createSecurityMiddleware,
+  createAntiHotlinkMiddleware,
   createCompressionMiddleware,
   createPrecompressedStaticMiddleware,
   sendPrecompressedFile,
   createRateLimiter
 } from './src/server/security.js';
 import { createAnalyzePool } from './src/server/analyze_pool.js';
-import { issueEphemeralToken, verifyEphemeralToken, createRequireEphemeralSession } from './src/server/session.js';
-import { createAdminAuthController } from './src/server/admin_auth.js';
+import {
+  BOOT_COOKIE_NAME,
+  issueBootCookieValue,
+  verifyBootCookieValue,
+  issueEphemeralToken,
+  verifyEphemeralToken,
+  createRequireEphemeralSession
+} from './src/server/session.js';
+import { createAdminAuthController, parseCookies } from './src/server/admin_auth.js';
 import {
   queryQuizPage,
   checkQuizAnswer,
+  wasQuestionDealtToSession,
+  issueQuizReviewToken,
+  verifyQuizReviewToken,
   startEnemExam,
   gradeEnemExam,
   exportLmsPack,
@@ -48,9 +59,9 @@ export function createApp(cfg = env) {
     timeoutMs: cfg.analyzeTimeoutMs,
     maxQueue: cfg.analyzeMaxQueue
   });
-  const adminAuth = createAdminAuthController(cfg);
-  const requireSession = createRequireEphemeralSession(cfg);
   const telemetryStore = createTelemetryStore(cfg);
+  const adminAuth = createAdminAuthController(cfg, { revocationStore: telemetryStore });
+  const requireSession = createRequireEphemeralSession(cfg);
   const telemetryForwarder = createTelemetryForwarder(cfg);
 
   app.disable('x-powered-by');
@@ -87,6 +98,11 @@ export function createApp(cfg = env) {
     maxReq: cfg.rateTelemetryMax,
     message: 'Limite de eventos de telemetria excedido.'
   });
+  const bundleLimiter = createRateLimiter({
+    windowMs: cfg.rateWindowMs,
+    maxReq: cfg.rateBundleMax,
+    message: 'Limite de carregamento de módulos excedido. Aguarde instantes.'
+  });
 
   app.use((req, res, next) => {
     if (req.path === '/healthz' || req.path === '/readyz') return next();
@@ -94,8 +110,27 @@ export function createApp(cfg = env) {
     return globalLimiter(req, res, next);
   });
 
+  const setBootCookie = (req, res) => {
+    const val = issueBootCookieValue(cfg, {
+      userAgent: req.headers['user-agent'] || '',
+      ip: req.ip || req.socket?.remoteAddress || ''
+    });
+    const parts = [
+      `${BOOT_COOKIE_NAME}=${encodeURIComponent(val)}`,
+      'HttpOnly',
+      'SameSite=Strict',
+      'Path=/',
+      'Max-Age=3600'
+    ];
+    if (cfg.enableHsts || req.secure || req.headers['x-forwarded-proto'] === 'https') {
+      parts.push('Secure');
+    }
+    res.append('Set-Cookie', parts.join('; '));
+  };
+
   // Visualização padrão: ProteinSynthesis 3.0 na raiz (/), preservando clássico em /classic e /index.html
   app.get(['/', '/beta', '/beta.html'], (req, res) => {
+    setBootCookie(req, res);
     if (useDist) {
       return sendPrecompressedFile(req, res, path.join(distDir, 'beta.html'), {
         contentType: 'text/html; charset=utf-8',
@@ -146,11 +181,17 @@ export function createApp(cfg = env) {
     if (!state.ready) {
       return res.status(503).json({ ok: false, status: 'draining' });
     }
+    return res.json({ ok: true, status: 'ready' });
+  });
+
+  app.get('/api/v1/admin/diagnostics', adminAuth.requireAdmin, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     return res.json({
-      ok: true,
-      status: 'ready',
+      ok: state.ready,
+      status: state.ready ? 'ready' : 'draining',
       version: '3.0.0',
       servingDist: useDist,
+      uptimeSec: Math.round(process.uptime()),
       worker: analyzePool.stats(),
       config: { ...getRedactedEnvSummary(cfg), servingDist: useDist }
     });
@@ -164,10 +205,23 @@ export function createApp(cfg = env) {
     res.json({ items: DISEASE_CATALOG });
   });
 
-  // ── Sessão efêmera HMAC (X-PS-Session) ─────────────────────────────────────
+  // ── Sessão efêmera HMAC (X-PS-Session) com vínculo ps_boot + UA + prefixo IP ─
   app.post('/api/v1/session/token', sessionLimiter, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    const issued = issueEphemeralToken(cfg, { userAgent: req.headers['user-agent'] || '' });
+    const sfs = String(req.headers['sec-fetch-site'] || '').trim().toLowerCase();
+    if (sfs && sfs !== 'same-origin') {
+      return res.status(403).json({ error: 'Emissão de sessão permitida apenas na mesma origem.' });
+    }
+    const userAgent = req.headers['user-agent'] || '';
+    const ip = req.ip || req.socket?.remoteAddress || '';
+    if (cfg.requireBootCookie) {
+      const cookies = parseCookies(req.headers.cookie || '');
+      const bootCheck = verifyBootCookieValue(cfg, cookies[BOOT_COOKIE_NAME], { userAgent, ip });
+      if (!bootCheck.ok) {
+        return res.status(403).json({ error: 'Sessão de página ausente ou expirada. Recarregue a aplicação.' });
+      }
+    }
+    const issued = issueEphemeralToken(cfg, { userAgent, ip });
     return res.json(issued);
   });
 
@@ -186,12 +240,20 @@ export function createApp(cfg = env) {
 
   app.post('/api/v1/content/quiz/check', contentLimiter, requireSession, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    const { id, chosenText, chosenIndex } = req.body || {};
+    const { id, chosenText, chosenIndex, reviewToken } = req.body || {};
     if (!id || (typeof chosenText !== 'string' && !Number.isInteger(chosenIndex))) {
       return res.status(400).json({ error: 'Informe id da questão e resposta escolhida.' });
     }
+    const dealt = wasQuestionDealtToSession(req.psSession.sid, id);
+    const validReview = !dealt && verifyQuizReviewToken(cfg.sessionSecret, id, reviewToken);
+    if (!dealt && !validReview) {
+      return res.status(403).json({ error: 'Questão não pertence à sessão ativa.' });
+    }
     const graded = checkQuizAnswer({ id, chosenText, chosenIndex, seed: req.psSession.sid });
     if (!graded) return res.status(404).json({ error: 'Questão não encontrada.' });
+    if (!graded.isCorrect) {
+      graded.reviewToken = issueQuizReviewToken(cfg.sessionSecret, graded.id);
+    }
     return res.json(graded);
   });
 
@@ -263,7 +325,10 @@ export function createApp(cfg = env) {
     res.setHeader('Cache-Control', 'no-store');
     const sessToken = String(req.headers['x-ps-session'] || '').trim();
     const offToken = String(req.headers['x-ps-offline-token'] || '').trim();
-    const hasSess = sessToken && verifyEphemeralToken(cfg, sessToken, { userAgent: req.headers['user-agent'] || '' }).ok;
+    const hasSess = sessToken && verifyEphemeralToken(cfg, sessToken, {
+      userAgent: req.headers['user-agent'] || '',
+      ip: req.ip || req.socket?.remoteAddress || ''
+    }).ok;
     const hasOff = offToken && Boolean(adminAuth.verifyOfflineToken(offToken));
     if (!hasSess && !hasOff) {
       return res.status(401).json({ error: 'Sessão efêmera ausente ou expirada.' });
@@ -397,6 +462,7 @@ export function createApp(cfg = env) {
   const immutableStaticOpts = { dotfiles: 'ignore', index: false, etag: true, maxAge: '7d' };
   if (useDist) {
     const distBundlesDir = path.join(distDir, 'assets/b');
+    app.use('/assets/b', bundleLimiter, createAntiHotlinkMiddleware(cfg));
     app.use('/assets/b', createPrecompressedStaticMiddleware(distBundlesDir, { immutable: true }));
     app.use('/assets/b', express.static(distBundlesDir, {
       dotfiles: 'ignore',
@@ -451,16 +517,17 @@ export function createApp(cfg = env) {
     sessionLimiter.stop();
     contentLimiter.stop();
     telemetryLimiter.stop();
+    bundleLimiter.stop();
     adminAuth.stop();
     await telemetryStore.close();
     await analyzePool.shutdown();
   };
 
-  return { app, analyzePool, state, cleanup };
+  return { app, analyzePool, adminAuth, state, cleanup };
 }
 
 export function startServer(cfg = env, { attachSignals = true } = {}) {
-  const { app, state, cleanup } = createApp(cfg);
+  const { app, adminAuth, state, cleanup } = createApp(cfg);
   const server = app.listen(cfg.port, cfg.host, () => {
     const addr = server.address();
     const listenPort = typeof addr === 'object' && addr ? addr.port : cfg.port;
@@ -491,7 +558,7 @@ export function startServer(cfg = env, { attachSignals = true } = {}) {
     process.once('SIGINT', gracefulShutdown);
   }
 
-  return { server, app, state, cleanup, gracefulShutdown };
+  return { server, app, adminAuth, state, cleanup, gracefulShutdown };
 }
 
 const isEntrypoint = process.argv[1] && path.resolve(process.argv[1]) === __filename;

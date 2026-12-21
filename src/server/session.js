@@ -21,6 +21,8 @@ function safeEqualStr(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+export const BOOT_COOKIE_NAME = 'ps_boot';
+
 export function computeUaHash(userAgent = '') {
   return crypto
     .createHash('sha256')
@@ -29,7 +31,67 @@ export function computeUaHash(userAgent = '') {
     .slice(0, 12);
 }
 
-export function issueEphemeralToken(cfg, { userAgent = '', nowMs = Date.now() } = {}) {
+export function extractIpPrefix(ip = '') {
+  const raw = String(ip || '').trim().toLowerCase();
+  if (!raw) return '';
+  const clean = raw.startsWith('::ffff:') ? raw.slice(7) : raw;
+  let prefix = clean;
+  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(clean)) {
+    prefix = clean.split('.').slice(0, 3).join('.');
+  } else if (clean.includes(':')) {
+    prefix = clean.split(':').slice(0, 3).join(':');
+  }
+  return crypto.createHash('sha256').update(prefix).digest('hex').slice(0, 10);
+}
+
+export function issueBootCookieValue(cfg, { userAgent = '', ip = '', nowMs = Date.now(), ttlSec = 3600 } = {}) {
+  const iat = Math.floor(nowMs / 1000);
+  const exp = iat + Math.max(60, Math.min(86_400, Number(ttlSec) || 3600));
+  const payload = {
+    kind: 'boot',
+    iat,
+    exp,
+    ua: computeUaHash(userAgent),
+    ip: extractIpPrefix(ip)
+  };
+  const payloadB64 = toBase64Url(JSON.stringify(payload));
+  const sigB64 = signPayload(cfg.sessionSecret, payloadB64);
+  return `${payloadB64}.${sigB64}`;
+}
+
+export function verifyBootCookieValue(cfg, cookieVal, { userAgent = '', ip = '', nowMs = Date.now() } = {}) {
+  if (typeof cookieVal !== 'string' || !cookieVal.includes('.')) {
+    return { ok: false, reason: 'missing_or_malformed' };
+  }
+  const parts = cookieVal.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) {
+    return { ok: false, reason: 'malformed' };
+  }
+  const [payloadB64, sigB64] = parts;
+  const expectedSig = signPayload(cfg.sessionSecret, payloadB64);
+  if (!safeEqualStr(sigB64, expectedSig)) {
+    return { ok: false, reason: 'invalid_signature' };
+  }
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+  } catch {
+    return { ok: false, reason: 'invalid_json' };
+  }
+  const nowSec = Math.floor(nowMs / 1000);
+  if (!payload || payload.kind !== 'boot' || typeof payload.exp !== 'number' || payload.exp <= nowSec) {
+    return { ok: false, reason: 'expired' };
+  }
+  if (payload.ua !== computeUaHash(userAgent)) {
+    return { ok: false, reason: 'ua_mismatch' };
+  }
+  if (payload.ip && payload.ip !== extractIpPrefix(ip)) {
+    return { ok: false, reason: 'ip_mismatch' };
+  }
+  return { ok: true, payload };
+}
+
+export function issueEphemeralToken(cfg, { userAgent = '', ip = '', nowMs = Date.now() } = {}) {
   const iat = Math.floor(nowMs / 1000);
   const ttlSec = cfg.sessionTokenTtlSec || 900;
   const exp = iat + ttlSec;
@@ -38,7 +100,8 @@ export function issueEphemeralToken(cfg, { userAgent = '', nowMs = Date.now() } 
     sid,
     iat,
     exp,
-    ua: computeUaHash(userAgent)
+    ua: computeUaHash(userAgent),
+    ip: extractIpPrefix(ip)
   };
   const payloadB64 = toBase64Url(JSON.stringify(payload));
   const sigB64 = signPayload(cfg.sessionSecret, payloadB64);
@@ -50,7 +113,7 @@ export function issueEphemeralToken(cfg, { userAgent = '', nowMs = Date.now() } 
   };
 }
 
-export function verifyEphemeralToken(cfg, token, { userAgent = '', nowMs = Date.now() } = {}) {
+export function verifyEphemeralToken(cfg, token, { userAgent = '', ip = '', nowMs = Date.now() } = {}) {
   if (typeof token !== 'string' || !token.includes('.')) {
     return { ok: false, reason: 'missing_or_malformed' };
   }
@@ -76,13 +139,19 @@ export function verifyEphemeralToken(cfg, token, { userAgent = '', nowMs = Date.
   if (payload.ua !== computeUaHash(userAgent)) {
     return { ok: false, reason: 'ua_mismatch' };
   }
+  if (payload.ip && payload.ip !== extractIpPrefix(ip)) {
+    return { ok: false, reason: 'ip_mismatch' };
+  }
   return { ok: true, payload };
 }
 
 export function createRequireEphemeralSession(cfg) {
   return (req, res, next) => {
     const token = String(req.headers['x-ps-session'] || '').trim();
-    const check = verifyEphemeralToken(cfg, token, { userAgent: req.headers['user-agent'] || '' });
+    const check = verifyEphemeralToken(cfg, token, {
+      userAgent: req.headers['user-agent'] || '',
+      ip: req.ip || req.socket?.remoteAddress || ''
+    });
     if (!check.ok) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(401).json({ error: 'Sessão efêmera ausente ou expirada.' });

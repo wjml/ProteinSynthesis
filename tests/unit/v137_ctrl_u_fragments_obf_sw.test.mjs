@@ -88,19 +88,28 @@ test('v137 — HTTP SERVE_DIST: / pré-comprimido .br, /api/v1/fragments/:id pro
   const ua = 'ProteinSynthesis-V137-Agent/3.0';
 
   try {
-    // 1. Raiz / servida diretamente de dist/beta.html.br (< 15 KB no fio!)
-    const rootBr = await rawGet(`${base}/`, { 'Accept-Encoding': 'br' });
+    // 1. Raiz / servida diretamente de dist/beta.html.br (< 15 KB no fio!) e emite cookie ps_boot
+    const rootBr = await rawGet(`${base}/`, { 'Accept-Encoding': 'br', 'User-Agent': ua });
     assert.equal(rootBr.status, 200);
     assert.equal(rootBr.headers['content-encoding'], 'br');
     assert.ok(rootBr.body.length < 15_000, `beta.html.br no fio deve ser < 15 KB (atual: ${rootBr.body.length} B)`);
     const decodedHtml = zlib.brotliDecompressSync(rootBr.body).toString('utf8');
     assert.ok(decodedHtml.includes(`data-lazy-tpl="${firstFrag}"`));
+    const bootSetCookie = Array.isArray(rootBr.headers['set-cookie'])
+      ? rootBr.headers['set-cookie'][0]
+      : (rootBr.headers['set-cookie'] || '');
+    const bootCookie = String(bootSetCookie).split(';')[0];
+    assert.match(bootCookie, /^ps_boot=/, 'GET / deve emitir cookie HttpOnly ps_boot');
 
     // 2. /api/v1/fragments/:id exige sessão efêmera (401 sem token)
     assert.equal((await fetch(`${base}/api/v1/fragments/${firstFrag}`)).status, 401);
 
-    // 3. Com sessão efêmera válida -> 200 com HTML minificado do fragmento
-    const tokRes = await fetch(`${base}/api/v1/session/token`, { method: 'POST', headers: { 'User-Agent': ua } });
+    // 3. Com cookie ps_boot + sessão efêmera válida -> 200 com HTML minificado do fragmento
+    const tokRes = await fetch(`${base}/api/v1/session/token`, {
+      method: 'POST',
+      headers: { 'User-Agent': ua, Cookie: bootCookie }
+    });
+    assert.equal(tokRes.status, 200);
     const { token } = await tokRes.json();
     const fragRes = await fetch(`${base}/api/v1/fragments/${firstFrag}`, {
       headers: { 'X-PS-Session': token, 'User-Agent': ua }

@@ -93,7 +93,7 @@ function verifySignedToken(secret, token) {
   }
 }
 
-export function createAdminAuthController(cfg) {
+export function createAdminAuthController(cfg, { revocationStore = null } = {}) {
   const failedAttempts = new Map();
   const revokedAdminJtis = new Set();
   const revokedOfflineJtis = new Set();
@@ -103,6 +103,25 @@ export function createAdminAuthController(cfg) {
   const maxAttempts = cfg.rateAdminLoginMax || 5;
   const sessionTtlSec = cfg.adminSessionTtlSec || 28_800;
   const offlineTtlSec = (cfg.offlineTokenTtlDays || 30) * 86_400;
+
+  const hydrateRevocations = async () => {
+    if (!revocationStore || typeof revocationStore.listActiveRevocations !== 'function') return;
+    try {
+      const list = await revocationStore.listActiveRevocations(Date.now());
+      for (const rec of (list || [])) {
+        if (rec.kind === 'admin_jti' && rec.key.startsWith('admin:')) {
+          revokedAdminJtis.add(rec.key.slice('admin:'.length));
+        } else if (rec.kind === 'offline_jti' && rec.key.startsWith('offline:')) {
+          revokedOfflineJtis.add(rec.key.slice('offline:'.length));
+        } else if (rec.kind === 'offline_before') {
+          offlineRevokedBeforeMs = Math.max(offlineRevokedBeforeMs, Number(rec.valueMs) || 0);
+        }
+      }
+    } catch {
+      /* mantém operação em memória caso o banco ainda esteja indisponível */
+    }
+  };
+  const readyPromise = hydrateRevocations();
 
   const cleanup = setInterval(() => {
     const now = Date.now();
@@ -208,10 +227,18 @@ export function createAdminAuthController(cfg) {
     });
   };
 
-  const handleLogout = (req, res) => {
+  const handleLogout = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (req.adminSession?.jti) {
       revokedAdminJtis.add(req.adminSession.jti);
+      if (revocationStore?.recordRevocation) {
+        await revocationStore.recordRevocation({
+          key: `admin:${req.adminSession.jti}`,
+          kind: 'admin_jti',
+          valueMs: Date.now(),
+          expiresAt: (req.adminSession.exp || 0) * 1000
+        }).catch(() => {});
+      }
     }
     const cookieParts = [
       `${ADMIN_COOKIE_NAME}=`,
@@ -267,13 +294,29 @@ export function createAdminAuthController(cfg) {
     });
   };
 
-  const handleRevokeOffline = (req, res) => {
+  const handleRevokeOffline = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     const jti = typeof req.body?.jti === 'string' ? req.body.jti.trim() : '';
     if (jti) {
       revokedOfflineJtis.add(jti);
+      if (revocationStore?.recordRevocation) {
+        await revocationStore.recordRevocation({
+          key: `offline:${jti}`,
+          kind: 'offline_jti',
+          valueMs: Date.now(),
+          expiresAt: Date.now() + offlineTtlSec * 1000
+        }).catch(() => {});
+      }
     } else {
       offlineRevokedBeforeMs = Date.now() + 1;
+      if (revocationStore?.recordRevocation) {
+        await revocationStore.recordRevocation({
+          key: 'offline_before',
+          kind: 'offline_before',
+          valueMs: offlineRevokedBeforeMs,
+          expiresAt: 0
+        }).catch(() => {});
+      }
     }
     return res.json({ ok: true, revoked: true });
   };
@@ -295,6 +338,7 @@ export function createAdminAuthController(cfg) {
   const stop = () => clearInterval(cleanup);
 
   return {
+    ready: () => readyPromise,
     getAdminSession,
     requireAdmin,
     verifyOfflineToken,

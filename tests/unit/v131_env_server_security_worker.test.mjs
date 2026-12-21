@@ -124,7 +124,7 @@ test('v131 — server.js HTTP end-to-end (/healthz, /readyz, /api/v1/analyze, bl
     const rJson = await rRes.json();
     assert.equal(rJson.ok, true);
     assert.equal(rJson.status, 'ready');
-    assert.equal(rJson.config.nodeEnv, 'test');
+    assert.equal(rJson.config, undefined, '/readyz público não deve expor config');
 
     const aRes = await fetch(`${base}/api/v1/analyze`, {
       method: 'POST',

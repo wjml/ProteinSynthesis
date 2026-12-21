@@ -265,6 +265,7 @@ function aggregateRows(rows, { days, classCode, driver }) {
 function createMemoryDriver(cfg) {
   const MAX_ROWS = 25_000;
   const rows = [];
+  const revocations = new Map();
   const retentionMs = (cfg?.telemetryRetentionDays || 180) * 86_400_000;
 
   return {
@@ -299,6 +300,32 @@ function createMemoryDriver(cfg) {
       while (rows.length && rows[0].ts < cutoff) {
         rows.shift();
         removed += 1;
+      }
+      return removed;
+    },
+    async recordRevocation({ key, kind, valueMs = Date.now(), expiresAt = 0 } = {}) {
+      if (!key || !kind) return false;
+      revocations.set(String(key), { key: String(key), kind: String(kind), valueMs: Number(valueMs) || 0, expiresAt: Number(expiresAt) || 0 });
+      return true;
+    },
+    async listActiveRevocations(nowMs = Date.now()) {
+      const out = [];
+      for (const [k, v] of revocations.entries()) {
+        if (v.expiresAt > 0 && v.expiresAt <= nowMs) {
+          revocations.delete(k);
+        } else {
+          out.push(v);
+        }
+      }
+      return out;
+    },
+    async pruneRevocations(nowMs = Date.now()) {
+      let removed = 0;
+      for (const [k, v] of revocations.entries()) {
+        if (v.expiresAt > 0 && v.expiresAt <= nowMs) {
+          revocations.delete(k);
+          removed += 1;
+        }
       }
       return removed;
     },
@@ -337,12 +364,22 @@ function createSqliteDriver(cfg) {
     CREATE INDEX IF NOT EXISTS idx_tel_day_class ON telemetry_events(day, class_code);
     CREATE INDEX IF NOT EXISTS idx_tel_type_day ON telemetry_events(event_type, day);
     CREATE INDEX IF NOT EXISTS idx_tel_visitor_day ON telemetry_events(visitor_hash, day);
+    CREATE TABLE IF NOT EXISTS auth_revocations (
+      key TEXT PRIMARY KEY,
+      kind TEXT NOT NULL,
+      value_ms INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
   `);
 
   const insertStmt = db.prepare(`
     INSERT INTO telemetry_events (
       ts, day, visitor_hash, session_id, event_type, mode, target, layer, class_code, duration_ms, device, meta
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const upsertRevStmt = db.prepare(`
+    INSERT INTO auth_revocations (key, kind, value_ms, expires_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT(key) DO UPDATE SET kind = excluded.kind, value_ms = excluded.value_ms, expires_at = excluded.expires_at
   `);
   const retentionMs = (cfg?.telemetryRetentionDays || 180) * 86_400_000;
 
@@ -410,6 +447,21 @@ function createSqliteDriver(cfg) {
       if (closed) return 0;
       const cutoff = nowMs - retentionMs;
       const res = db.prepare('DELETE FROM telemetry_events WHERE ts < ?').run(cutoff);
+      return Number(res?.changes || 0);
+    },
+    async recordRevocation({ key, kind, valueMs = Date.now(), expiresAt = 0 } = {}) {
+      if (closed || !key || !kind) return false;
+      upsertRevStmt.run(String(key), String(kind), Number(valueMs) || 0, Number(expiresAt) || 0);
+      return true;
+    },
+    async listActiveRevocations(nowMs = Date.now()) {
+      if (closed) return [];
+      const raw = db.prepare('SELECT key, kind, value_ms, expires_at FROM auth_revocations WHERE expires_at = 0 OR expires_at > ?').all(nowMs);
+      return raw.map((r) => ({ key: r.key, kind: r.kind, valueMs: Number(r.value_ms), expiresAt: Number(r.expires_at) }));
+    },
+    async pruneRevocations(nowMs = Date.now()) {
+      if (closed) return 0;
+      const res = db.prepare('DELETE FROM auth_revocations WHERE expires_at > 0 AND expires_at <= ?').run(nowMs);
       return Number(res?.changes || 0);
     },
     async ping() {
@@ -484,6 +536,12 @@ function createPostgresDriver(cfg) {
             );
             CREATE INDEX IF NOT EXISTS idx_tel_day_class ON telemetry_events(day, class_code);
             CREATE INDEX IF NOT EXISTS idx_tel_type_day ON telemetry_events(event_type, day);
+            CREATE TABLE IF NOT EXISTS auth_revocations (
+              key TEXT PRIMARY KEY,
+              kind TEXT NOT NULL,
+              value_ms BIGINT NOT NULL,
+              expires_at BIGINT NOT NULL
+            );
           `);
         } catch (err) {
           const code = err?.code || err?.message || 'erro de conexão';
@@ -551,6 +609,28 @@ function createPostgresDriver(cfg) {
       await ensureReady();
       if (fallback) return fallback.pruneOld(nowMs);
       const res = await pool.query('DELETE FROM telemetry_events WHERE ts < $1', [nowMs - retentionMs]);
+      return Number(res?.rowCount || 0);
+    },
+    async recordRevocation({ key, kind, valueMs = Date.now(), expiresAt = 0 } = {}) {
+      await ensureReady();
+      if (fallback) return fallback.recordRevocation({ key, kind, valueMs, expiresAt });
+      if (!key || !kind) return false;
+      await pool.query(
+        'INSERT INTO auth_revocations (key, kind, value_ms, expires_at) VALUES ($1,$2,$3,$4) ON CONFLICT (key) DO UPDATE SET kind = EXCLUDED.kind, value_ms = EXCLUDED.value_ms, expires_at = EXCLUDED.expires_at',
+        [String(key), String(kind), Number(valueMs) || 0, Number(expiresAt) || 0]
+      );
+      return true;
+    },
+    async listActiveRevocations(nowMs = Date.now()) {
+      await ensureReady();
+      if (fallback) return fallback.listActiveRevocations(nowMs);
+      const res = await pool.query('SELECT key, kind, value_ms, expires_at FROM auth_revocations WHERE expires_at = 0 OR expires_at > $1', [nowMs]);
+      return res.rows.map((r) => ({ key: r.key, kind: r.kind, valueMs: Number(r.value_ms), expiresAt: Number(r.expires_at) }));
+    },
+    async pruneRevocations(nowMs = Date.now()) {
+      await ensureReady();
+      if (fallback) return fallback.pruneRevocations(nowMs);
+      const res = await pool.query('DELETE FROM auth_revocations WHERE expires_at > 0 AND expires_at <= $1', [nowMs]);
       return Number(res?.rowCount || 0);
     },
     async ping() {

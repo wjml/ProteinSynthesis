@@ -21,7 +21,56 @@ import {
 const MAX_QUIZ_PAGE_SIZE = 15;
 const MAX_ACTIVE_EXAMS = 500;
 const EXAM_TTL_MS = 3 * 3600_000;
+const MAX_DEALT_SESSIONS = 2_000;
+const DEALT_SESSION_TTL_MS = 30 * 60_000;
 const activeEnemExams = new Map();
+const sessionDealtQuestions = new Map();
+
+function recordDealtQuestions(sid = '', ids = []) {
+  const key = String(sid || '').trim();
+  if (!key || !Array.isArray(ids) || !ids.length) return;
+  const now = Date.now();
+  let rec = sessionDealtQuestions.get(key);
+  if (!rec || now - rec.updatedAt > DEALT_SESSION_TTL_MS) {
+    if (!rec && sessionDealtQuestions.size >= MAX_DEALT_SESSIONS) {
+      const oldest = sessionDealtQuestions.keys().next().value;
+      if (oldest !== undefined) sessionDealtQuestions.delete(oldest);
+    }
+    rec = { ids: new Set(), updatedAt: now };
+    sessionDealtQuestions.set(key, rec);
+  }
+  rec.updatedAt = now;
+  for (const id of ids) rec.ids.add(String(id));
+}
+
+export function wasQuestionDealtToSession(sid = '', id = '') {
+  const key = String(sid || '').trim();
+  const qid = String(id || '').trim();
+  if (!key || !qid) return false;
+  const rec = sessionDealtQuestions.get(key);
+  if (!rec) return false;
+  if (Date.now() - rec.updatedAt > DEALT_SESSION_TTL_MS) {
+    sessionDealtQuestions.delete(key);
+    return false;
+  }
+  return rec.ids.has(qid);
+}
+
+export function issueQuizReviewToken(secret = '', id = '') {
+  const qid = String(id || '').trim();
+  if (!qid) return '';
+  return crypto.createHmac('sha256', String(secret || '')).update(`review|${qid}`).digest('base64url').slice(0, 24);
+}
+
+export function verifyQuizReviewToken(secret = '', id = '', token = '') {
+  const t = String(token || '').trim();
+  if (!t || !id) return false;
+  const expected = issueQuizReviewToken(secret, id);
+  const a = Buffer.from(t, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 function fnv1a(str = '') {
   let h = 2166136261 >>> 0;
@@ -105,6 +154,7 @@ export function queryQuizPage({ cat = 'all', diff = 'all', chapter = '', limit =
 
   const slice = filtered.slice(safeCursor, safeCursor + safeLimit);
   const nextCursor = safeCursor + slice.length < filtered.length ? safeCursor + slice.length : null;
+  if (seed) recordDealtQuestions(seed, slice.map((it) => it.id));
 
   return {
     items: slice.map((item) => ({

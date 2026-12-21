@@ -48,11 +48,11 @@ export async function fetchQuizDeck({ cat = 'all', diff = 'all', chapter = '', l
   return { items: [], total: 0, nextCursor: null };
 }
 
-export async function gradeQuizAnswer({ id, chosenText, chosenIndex } = {}) {
+export async function gradeQuizAnswer({ id, chosenText, chosenIndex, reviewToken } = {}) {
   const res = await vaultFetch('/api/v1/content/quiz/check', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id, chosenText, chosenIndex })
+    body: JSON.stringify({ id, chosenText, chosenIndex, ...(reviewToken ? { reviewToken } : {}) })
   });
   if (!res.ok) throw new Error('Falha ao corrigir questão no servidor.');
   return res.json();

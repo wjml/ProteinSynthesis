@@ -120,7 +120,9 @@ test('v132 — server.js em modo SERVE_DIST=true serve .br imutável e bloqueia 
     const readyRes = await fetch(`${base}/readyz`);
     assert.equal(readyRes.status, 200);
     const readyJson = await readyRes.json();
-    assert.equal(readyJson.servingDist, true);
+    assert.equal(readyJson.ok, true);
+    assert.equal(readyJson.status, 'ready');
+    assert.equal(readyJson.servingDist, undefined, '/readyz público não deve expor servingDist');
 
     const rootRes = await fetch(`${base}/`);
     assert.equal(rootRes.status, 200);
