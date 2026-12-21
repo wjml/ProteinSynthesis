@@ -32,6 +32,10 @@ function validateDictPairs(fileLabel, obj, errors) {
       errors.push(`${fileLabel}: valor vazio para chave "${src.slice(0, 60)}"`);
       continue;
     }
+    if (!src.startsWith('[') && dst.startsWith('["')) {
+      errors.push(`${fileLabel}: valor JSON serializado indevido em "${src.slice(0, 60)}"`);
+      continue;
+    }
     const pSrc = extractPlaceholders(src);
     const pDst = extractPlaceholders(dst);
     if (pSrc !== pDst) {

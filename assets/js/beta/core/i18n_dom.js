@@ -11,6 +11,7 @@ const NON_TEXT_RE = /^[ACGTUN\s\-–—0-9.,%'+/×:()→←↔≡=|•·✓✗�
 
 const origTextMap = new WeakMap();
 const origAttrMap = new WeakMap();
+const lastTranslatedText = new WeakMap();
 let origDocTitle = '';
 let observer = null;
 let isMutating = false;
@@ -35,6 +36,7 @@ function translateTextNode(node, translateFn) {
     origTextMap.set(node, orig);
   }
   const next = translateFn(orig);
+  lastTranslatedText.set(node, next);
   if (next !== cur) node.nodeValue = next;
 }
 
@@ -80,6 +82,7 @@ export function translateSubtree(root, lang, translateFn) {
     }
     if (root.nodeType === 1 && lang) root.dataset.i18nLang = lang;
   } finally {
+    observer?.takeRecords();
     isMutating = false;
   }
 }
@@ -109,6 +112,7 @@ export function restoreSubtree(root) {
     }
     if (root.nodeType === 1) root.dataset.i18nLang = 'pt-BR';
   } finally {
+    observer?.takeRecords();
     isMutating = false;
   }
 }
@@ -122,7 +126,7 @@ function flushPending() {
     if (!node?.isConnected) continue;
     if (node.nodeType === 3) {
       isMutating = true;
-      try { translateTextNode(node, activeTranslateFn); } finally { isMutating = false; }
+      try { translateTextNode(node, activeTranslateFn); } finally { observer?.takeRecords(); isMutating = false; }
     } else if (node.nodeType === 1 && !shouldSkipElement(node)) {
       translateSubtree(node, null, activeTranslateFn);
     }
@@ -143,6 +147,7 @@ export function syncMutationObserver(active, translateFn) {
       if (isMutating || !activeTranslateFn) return;
       for (const m of mutations) {
         if (m.type === 'characterData' && m.target) {
+          if (m.target.nodeValue === lastTranslatedText.get(m.target)) continue;
           origTextMap.delete(m.target);
           pendingRoots.add(m.target);
         } else if (m.type === 'childList') {

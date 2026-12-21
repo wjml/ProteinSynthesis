@@ -543,6 +543,10 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
     cursor++;
     renderForChapter(curCh);
   });
+  window.addEventListener('ps:lang-changed', () => {
+    chapterVaultCache.clear();
+    renderForChapter(curCh);
+  });
 
   return { renderForChapter, updateProgressBadge };
 }

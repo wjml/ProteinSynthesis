@@ -922,6 +922,10 @@ export function initPedagogyHub({
       renderBnccPlan();
     }
   });
+  window.addEventListener('ps:lang-changed', () => {
+    fetchClinicalCasesVault().then((m) => { if (m && Object.keys(m).length) { casesMap = m; renderClinicalCase(); } });
+    fetchBnccCatalogVault().then((d) => { if (d?.plansMap && Object.keys(d.plansMap).length) { bnccPlansMap = d.plansMap; if (d.skills) bnccSkillsMap = d.skills; renderBnccPlan(); } });
+  });
 
   // 7. Painel "Meu Progresso"
   let lastProgressSummary = null;

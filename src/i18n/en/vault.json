@@ -1,0 +1,2336 @@
+{
+  "quiz": {
+    "q_001": {
+      "q": "What is the correct sequence of the central dogma of molecular biology?",
+      "correct": "DNA → RNA → Protein",
+      "distractors": [
+        "RNA → DNA → Protein",
+        "Protein → DNA → RNA",
+        "DNA → Protein → RNA"
+      ],
+      "hint": "Hint: note the strand polarities (3'→5' on the template, 5'→3' on mRNA), A–U / C–G base pairing, and whether there is a shift that is a multiple of 3.",
+      "exp": "Genetic information flows from DNA (transcription) to mRNA and from mRNA (translation) to the polypeptide chain."
+    },
+    "q_002": {
+      "q": "Which enzyme is responsible for synthesizing mRNA from a DNA template?",
+      "correct": "RNA polymerase",
+      "distractors": [
+        "DNA polymerase",
+        "Ribonuclease",
+        "DNA ligase"
+      ],
+      "hint": "Remember which enzyme reads the DNA template strand (3'→5') to synthesize messenger RNA (5'→3').",
+      "exp": "RNA polymerase reads the 3'→5' template strand and polymerizes ribonucleotides in the 5'→3' direction."
+    },
+    "q_003": {
+      "q": "During translation, which molecule carries amino acids to the ribosome?",
+      "correct": "Transfer RNA (tRNA)",
+      "distractors": [
+        "Messenger RNA (mRNA)",
+        "Ribosomal RNA (rRNA)",
+        "Complementary DNA (cDNA) during the cellular processing step"
+      ],
+      "hint": "Note the antiparallel codon–anticodon pairing in the E, P, and A sites of the ribosome.",
+      "exp": "tRNA carries a specific amino acid at its 3' end and pairs its anticodon with the mRNA codon."
+    },
+    "q_004": {
+      "q": "What is the primary function of ribosomal RNA (rRNA) in protein synthesis?",
+      "correct": "Forming the structure of the ribosome and catalyzing peptide bond formation",
+      "distractors": [
+        "Transporting amino acids to the active site under physiological cellular conditions",
+        "Serving as the template for protein synthesis",
+        "Signaling the initiation of transcription"
+      ],
+      "hint": "Remember which triplet initiates translation and which amino acid it encodes.",
+      "exp": "The ribosome is a ribozyme: the rRNA of the large subunit catalyzes peptide bond formation."
+    },
+    "q_005": {
+      "q": "In eukaryotes, transcription of a protein-coding gene directly produces which molecule?",
+      "correct": "Pre-messenger RNA (pre-mRNA)",
+      "distractors": [
+        "Protein",
+        "Double-stranded DNA during nucleic acid synthesis",
+        "Mature tRNA"
+      ],
+      "hint": "Note the antiparallel codon–anticodon pairing in the E, P, and A sites of the ribosome.",
+      "exp": "In eukaryotes, the primary transcript is pre-mRNA, which undergoes 5' capping, poly-A tailing, and splicing before translation."
+    },
+    "q_006": {
+      "q": "What are introns?",
+      "correct": "Non-coding sequences in pre-mRNA that are removed during RNA processing",
+      "distractors": [
+        "Coding sequences that remain in mature mRNA under physiological cellular conditions",
+        "Promoter regions that control replication",
+        "Portions of tRNA that recognize the codon"
+      ],
+      "hint": "Distinguish the maturation steps of eukaryotic pre-mRNA (5' cap, intron removal, and poly-A tail).",
+      "exp": "Introns are excised by the spliceosome; only exons remain in the mature mRNA."
+    },
+    "q_007": {
+      "q": "What is RNA splicing?",
+      "correct": "Removal of introns and joining of exons to form mature mRNA",
+      "distractors": [
+        "Addition of the 5' cap to mRNA",
+        "Export of mRNA from the nucleus to the cytoplasm during nucleic acid synthesis",
+        "Synthesis of the poly-A tail on mRNA"
+      ],
+      "hint": "Distinguish the maturation steps of eukaryotic pre-mRNA (5' cap, intron removal, and poly-A tail).",
+      "exp": "Splicing joins coding exons; in alternative splicing, different combinations generate distinct isoforms."
+    },
+    "q_008": {
+      "q": "Which of the following modifications typically occurs in eukaryotic pre-mRNA, but NOT in prokaryotes?",
+      "correct": "Intron removal by spliceosomal splicing",
+      "distractors": [
+        "Initiation of translation at the AUG codon",
+        "Use of stop codons (UAA, UAG, UGA) during nucleic acid synthesis",
+        "Transcription by RNA polymerase"
+      ],
+      "hint": "Remember which triplet initiates translation and which amino acid it encodes.",
+      "exp": "Bacteria rarely have spliceosomal introns and translate mRNA simultaneously with transcription."
+    },
+    "q_009": {
+      "q": "What is an anticodon?",
+      "correct": "A 3-nucleotide sequence on tRNA complementary to an mRNA codon",
+      "distractors": [
+        "A 3-nucleotide sequence on mRNA that encodes an amino acid in the nuclear enzymatic complex",
+        "The region of the ribosome that catalyzes peptide bond formation",
+        "A template DNA sequence read by DNA ligase"
+      ],
+      "hint": "Remember the antiparallel pairing between tRNA (3'→5') and mRNA (5'→3') in the ribosome.",
+      "exp": "Antiparallel pairing between the codon (5'→3') and anticodon (3'→5') ensures translational fidelity."
+    },
+    "q_010": {
+      "q": "Where in the cell does translation take place in eukaryotic cells?",
+      "correct": "On ribosomes",
+      "distractors": [
+        "Inside the nucleus",
+        "Exclusively inside mitochondria",
+        "In the Golgi apparatus"
+      ],
+      "hint": "Note the antiparallel codon–anticodon pairing in the E, P, and A sites of the ribosome.",
+      "exp": "After export from the nucleus, mature mRNA is translated by cytosolic or rough ER-bound ribosomes."
+    },
+    "q_011": {
+      "q": "What is the final phase of translation?",
+      "correct": "Termination — the ribosome encounters a stop codon and releases the polypeptide chain",
+      "distractors": [
+        "Elongation — sequential addition of amino acids",
+        "Initiation — assembly of the ribosomal complex on mRNA during eukaryotic gene expression",
+        "Activation — attachment of the amino acid to tRNA"
+      ],
+      "hint": "Identify the three stop codons (UAA, UAG, UGA) and their effect on polypeptide length.",
+      "exp": "Release factors recognize UAA, UAG, or UGA in the A site and promote hydrolysis of the peptidyl-tRNA bond."
+    },
+    "q_012": {
+      "q": "How many nucleotides make up a codon?",
+      "correct": "3",
+      "distractors": [
+        "2",
+        "4",
+        "1"
+      ],
+      "hint": "Hint: note the strand polarities (3'→5' on the template, 5'→3' on mRNA), A–U / C–G base pairing, and whether there is a shift that is a multiple of 3.",
+      "exp": "Each nucleotide triplet (4³ = 64 possible combinations) specifies an amino acid or a stop signal."
+    },
+    "q_013": {
+      "q": "What is a peptide bond?",
+      "correct": "A covalent amide bond between the carboxyl group of one amino acid and the amino group of the next",
+      "distractors": [
+        "A hydrogen bond between nitrogenous bases in DNA",
+        "A phosphodiester bond between nucleotides in RNA",
+        "An ionic interaction between tRNA and the ribosome"
+      ],
+      "hint": "Note the antiparallel codon–anticodon pairing in the E, P, and A sites of the ribosome.",
+      "exp": "Formed by dehydration synthesis at the peptidyl transferase center of the ribosome."
+    },
+    "q_014": {
+      "q": "What is the function of the AUG codon in translation?",
+      "correct": "To signal the start of translation and encode the amino acid methionine",
+      "distractors": [
+        "To signal the end of the polypeptide chain",
+        "To encode leucine as a universal initiator during nucleic acid synthesis",
+        "To indicate the splice site in pre-mRNA"
+      ],
+      "hint": "Remember which triplet initiates translation and which amino acid it encodes.",
+      "exp": "AUG establishes the initial reading frame and inserts methionine (fMet in prokaryotes)."
+    },
+    "q_015": {
+      "q": "Which amino acid is typically incorporated at translation initiation (codon AUG) in eukaryotes?",
+      "correct": "Methionine (Met / M)",
+      "distractors": [
+        "Alanine (Ala / A) under physiological cellular conditions",
+        "Lysine (Lys / K)",
+        "Valine (Val / V)"
+      ],
+      "hint": "Remember which triplet initiates translation and which amino acid it encodes.",
+      "exp": "Although it may later be removed by post-translational processing, synthesis begins with Met."
+    },
+    "q_016": {
+      "q": "What happens when the ribosome encounters a stop codon (UAA, UAG, or UGA)?",
+      "correct": "Release factors bind to the A site and terminate translation, releasing the polypeptide",
+      "distractors": [
+        "The ribosome automatically restarts at the next AUG",
+        "A special tRNA adds a 21st terminating amino acid during nucleic acid synthesis",
+        "The mRNA is immediately hydrolyzed into nucleotides"
+      ],
+      "hint": "Remember which triplet initiates translation and which amino acid it encodes.",
+      "exp": "There is no standard tRNA for UAA/UAG/UGA; protein release factors (eRF1) occupy the A site."
+    },
+    "q_017": {
+      "q": "How many stop codons exist in the standard genetic code?",
+      "correct": "3 (UAA, UAG, and UGA)",
+      "distractors": [
+        "1 (UAA only)",
+        "2 (UAA and UAG)",
+        "4 (UAA, UAG, UGA, and UAC)"
+      ],
+      "hint": "Identify the three stop codons (UAA, UAG, UGA) and their effect on polypeptide length.",
+      "exp": "Of the 64 total codons, 61 specify amino acids and 3 are stop codons (Ochre, Amber, and Opal)."
+    },
+    "q_018": {
+      "q": "The genetic code is described as \"degenerate\" (or redundant). What does this mean?",
+      "correct": "Multiple different codons can encode the same amino acid",
+      "distractors": [
+        "Defective genes accumulate mutations over time",
+        "The genetic code changes randomly during mitosis",
+        "A single codon can encode multiple amino acids simultaneously"
+      ],
+      "hint": "Hint: changes at the 3rd codon base (wobble position) often preserve the amino acid; Met (AUG) and Trp (UGG) have no synonyms in the standard code.",
+      "exp": "There are 61 sense codons for 20 amino acids; for example, leucine has 6 synonymous codons."
+    },
+    "q_019": {
+      "q": "The genetic code is described as \"nearly universal.\" What does this mean?",
+      "correct": "The vast majority of living organisms use the same codon-to-amino-acid code",
+      "distractors": [
+        "All organisms have the exact same genome",
+        "Only eukaryotic organisms share the genetic code during eukaryotic gene expression",
+        "The number of chromosomes is the same in all living organisms"
+      ],
+      "hint": "Hint: note the strand polarities (3'→5' on the template, 5'→3' on mRNA), A–U / C–G base pairing, and whether there is a shift that is a multiple of 3.",
+      "exp": "Rare variations exist (such as in mitochondrial DNA and some ciliates), justifying the term \"nearly\" universal."
+    },
+    "q_020": {
+      "q": "How many distinct canonical amino acids are encoded by the standard genetic code?",
+      "correct": "20",
+      "distractors": [
+        "16",
+        "24",
+        "64"
+      ],
+      "hint": "Hint: note the strand polarities (3'→5' on the template, 5'→3' on mRNA), A–U / C–G base pairing, and whether there is a shift that is a multiple of 3.",
+      "exp": "The 61 sense codons of the standard genetic code correspond to 20 proteinogenic amino acids."
+    },
+    "q_021": {
+      "q": "What defines a missense mutation?",
+      "correct": "A base substitution that replaces one amino acid with another in the protein",
+      "distractors": [
+        "A base substitution that preserves the same amino acid in the nuclear enzymatic complex",
+        "An insertion that shifts the reading frame",
+        "A substitution that generates a premature stop codon"
+      ],
+      "hint": "Compare the effect of substituting an amino acid (missense) versus preserving the same one (silent) or creating a STOP codon (nonsense).",
+      "exp": "Classic example: in sickle cell disease (HbS), GAG (Glu) changes to GUG (Val)."
+    },
+    "q_022": {
+      "q": "What is a nonsense mutation?",
+      "correct": "A mutation that converts an amino acid codon into a premature stop codon",
+      "distractors": [
+        "A mutation that substitutes one amino acid while maintaining protein length in the nuclear enzymatic complex",
+        "A 3-base deletion that does not alter the reading frame",
+        "An insertion of bases in a non-coding region"
+      ],
+      "hint": "Identify the three stop codons (UAA, UAG, UGA) and their effect on polypeptide length.",
+      "exp": "It produces truncated, usually nonfunctional proteins (as in forms of beta-thalassemia)."
+    },
+    "q_023": {
+      "q": "Why does a synonymous (silent) mutation not alter the amino acid sequence?",
+      "correct": "Because the new codon specifies the same amino acid due to the degeneracy of the genetic code",
+      "distractors": [
+        "Because it necessarily occurs within an intron",
+        "Because the protein corrects errors after translation",
+        "Because it occurs outside the reading frame"
+      ],
+      "hint": "Remember there are 61 sense codons for 20 amino acids, with redundancy primarily at the 3rd base (wobble position).",
+      "exp": "Changes at the 3rd base of a codon (wobble position) frequently preserve the same amino acid."
+    },
+    "q_024": {
+      "q": "Which type of mutation alters the grouping of all subsequent triplets downstream from the mutation site?",
+      "correct": "Frameshift (reading frame shift)",
+      "distractors": [
+        "Point missense",
+        "Silent (synonymous)",
+        "Conservative substitution under physiological cellular conditions"
+      ],
+      "hint": "Note the effect of inserting or deleting a number of bases that is not a multiple of 3 on triplet reading.",
+      "exp": "Insertions or deletions whose nucleotide count is not a multiple of 3 shift the entire reading frame."
+    },
+    "q_025": {
+      "q": "What effect does a 2-nucleotide deletion within a coding exon cause?",
+      "correct": "A frameshift, altering all downstream amino acids",
+      "distractors": [
+        "Removal of a single amino acid while preserving the rest of the protein in the nuclear enzymatic complex",
+        "Only elongation of the poly-A tail",
+        "No effect, because base pairs compensate for each other"
+      ],
+      "hint": "Distinguish the maturation steps of eukaryotic pre-mRNA (5' cap, intron removal, and poly-A tail).",
+      "exp": "Since 2 is not a multiple of 3, all downstream triplets are read in the wrong frame."
+    },
+    "q_026": {
+      "q": "An in-frame insertion of 3 nucleotides in a coding region generally results in:",
+      "correct": "Addition of one extra amino acid without shifting the reading frame",
+      "distractors": [
+        "A frameshift across the entire downstream protein in the nuclear enzymatic complex",
+        "Mandatory deletion of a preceding amino acid",
+        "Removal of all adjacent introns"
+      ],
+      "hint": "Each codon has 3 nucleotides: check whether the insertion is a multiple of 3 or shifts the reading frame.",
+      "exp": "Multiples of 3 add or remove whole codons without shifting subsequent codons."
+    },
+    "q_027": {
+      "q": "In sickle cell disease, what type of mutation occurs in the β-globin gene (HBB)?",
+      "correct": "Missense — replaces glutamic acid with valine at position 6 of the mature chain",
+      "distractors": [
+        "Frameshift — a single-base deletion shifts the reading frame in the nuclear enzymatic complex",
+        "Nonsense — creates a premature stop at codon 6",
+        "Silent — leaves the exact same protein unchanged"
+      ],
+      "hint": "Check whether the c.20A>T change (GAG → GUG) substitutes one amino acid for another, creates a STOP codon, or shifts the reading frame.",
+      "exp": "The c.20A>T transversion in DNA (A>U in mRNA: GAG → GUG) substitutes a hydrophilic residue with a hydrophobic one."
+    },
+    "q_028": {
+      "q": "Why does sickle cell disease cause red blood cells to deform into a sickle shape?",
+      "correct": "The exposed hydrophobic valine allows polymerization of HbS molecules when deoxygenated",
+      "distractors": [
+        "The mutated protein prevents glucose from entering the red blood cell",
+        "The mutation destroys the heme group, preventing iron binding during eukaryotic gene expression",
+        "The β-chain is completely degraded in the nucleus"
+      ],
+      "hint": "Think about how exposing a hydrophobic residue (Val) in deoxy-HbS affects molecular aggregation.",
+      "exp": "Rigid fibers of deoxy-HbS distort the erythrocyte membrane into a sickle shape."
+    },
+    "q_029": {
+      "q": "Beta-thalassemia is caused by mutations that primarily affect:",
+      "correct": "The synthesis, splicing, or stability of β-globin chain mRNA, reducing or abolishing its production",
+      "distractors": [
+        "The chemical structure of the heme porphyrin ring",
+        "Exclusively the sequence of the α-globin chain",
+        "Normal splenic phagocytosis"
+      ],
+      "hint": "Distinguish the maturation steps of eukaryotic pre-mRNA (5' cap, intron removal, and poly-A tail).",
+      "exp": "Nonsense or splicing mutations reduce β-globin levels, causing an imbalance with α-globin chains."
+    },
+    "q_030": {
+      "q": "What are mutagenic agents (mutagens)?",
+      "correct": "Physical, chemical, or biological agents that increase the rate of DNA mutations",
+      "distractors": [
+        "Enzymes exclusive to excision repair",
+        "RNA polymerase transcription factors",
+        "Vesicular protein transporters"
+      ],
+      "hint": "Hint: pay attention to strand polarity (3'→5' on the template, 5'→3' on the mRNA), A–U / C–G base pairing, and whether there is a shift that is a multiple of 3.",
+      "exp": "UV radiation, alkylating compounds, and certain viruses can induce mutagenic DNA lesions."
+    },
+    "q_031": {
+      "q": "Which statement about germline mutations is correct?",
+      "correct": "They occur in germline cells (gametes) and can be inherited by offspring",
+      "distractors": [
+        "They exclusively affect somatic skin cells",
+        "They are always lethal before fertilization",
+        "They never alter the nucleotide sequence"
+      ],
+      "hint": "Hint: pay attention to strand polarity (3'→5' on the template, 5'→3' on the mRNA), A–U / C–G base pairing, and whether there is a shift that is a multiple of 3.",
+      "exp": "Unlike somatic mutations, germline variants are passed on to the zygote and future generations."
+    },
+    "q_032": {
+      "q": "What is a single nucleotide polymorphism (SNP)?",
+      "correct": "A variation at a single base pair present in at least 1% of the population",
+      "distractors": [
+        "Deletion of an entire chromosomal arm under physiological cellular conditions",
+        "Complete duplication of the diploid genome",
+        "An inversion fixed in 100% of the species"
+      ],
+      "hint": "Hint: pay attention to strand polarity (3'→5' on the template, 5'→3' on the mRNA), A–U / C–G base pairing, and whether there is a shift that is a multiple of 3.",
+      "exp": "Point variants with a population frequency ≥1% are classified as SNPs."
+    },
+    "q_033": {
+      "q": "What is a promoter in a gene?",
+      "correct": "A regulatory DNA region recognized for positioning RNA polymerase at the start of transcription",
+      "distractors": [
+        "A segment encoding the protein's signal peptide",
+        "The 3' UTR region after the stop codon",
+        "The site where the ribosome initiates translation"
+      ],
+      "hint": "Remember which triplet initiates translation and which amino acid it encodes.",
+      "exp": "Promoters (such as the TATA box in eukaryotes) guide the site and frequency of transcriptional initiation."
+    },
+    "q_034": {
+      "q": "What is the most accurate definition of a gene?",
+      "correct": "A segment of DNA that contains information for the synthesis of a polypeptide chain or a functional RNA",
+      "distractors": [
+        "Any repetitive stretch of intergenic DNA",
+        "Only the set of introns on a chromosome",
+        "A complete folded protein molecule"
+      ],
+      "hint": "Keep in mind that genes can encode both proteins and functional RNAs (tRNA, rRNA, snRNA, miRNA).",
+      "exp": "Includes both protein-coding genes and genes for functional RNAs (tRNA, rRNA, snRNA, miRNA)."
+    },
+    "q_035": {
+      "q": "A UAG codon arose in the middle of exon 2 of the HBB gene. What type of mutation is this?",
+      "correct": "Nonsense (Premature Stop)",
+      "distractors": [
+        "Silent under physiological cellular conditions",
+        "Missense",
+        "Stop-loss"
+      ],
+      "hint": "Identify the three stop codons (UAA, UAG, UGA) and their effect on polypeptide length.",
+      "exp": "UAG (Amber) prematurely terminates translation before the end of the coding region."
+    },
+    "q_036": {
+      "q": "From the DNA template strand 3'-TAC-5', what is the transcribed mRNA and the corresponding amino acid?",
+      "correct": "5'-AUG-3' → Methionine",
+      "distractors": [
+        "5'-UAC-3' → Tyrosine",
+        "5'-GUA-3' → Valine",
+        "5'-CAU-3' → Histidine"
+      ],
+      "hint": "Remember which triplet initiates translation and which amino acid it encodes.",
+      "exp": "By DNA→RNA base pairing (T→A, A→U, C→G), 3'-TAC-5' yields 5'-AUG-3' (Met)."
+    },
+    "q_037": {
+      "q": "During DNA replication, why is the lagging strand synthesized as Okazaki fragments?",
+      "correct": "Because DNA polymerase only synthesizes in the 5'→3' direction, opposite to replication fork progression on that template",
+      "distractors": [
+        "Because helicase only unwinds one strand at a time",
+        "Because DNA ligase blocks continuous synthesis",
+        "Because thymine nucleotides are lacking on the lagging strand"
+      ],
+      "hint": "Review the specific role of each enzyme at the replication fork and the mandatory 5'→3' synthesis direction.",
+      "exp": "Okazaki fragments grow 5'→3' away from the replication fork and are subsequently joined by DNA ligase."
+    },
+    "q_038": {
+      "q": "What is an allele?",
+      "correct": "Each alternative form of the same gene occupying the same locus on homologous chromosomes",
+      "distractors": [
+        "The physical position of a chromosome in the nucleus",
+        "The complete set of proteins in a cell",
+        "The tertiary structure of an enzyme"
+      ],
+      "hint": "Distinguish gene (functional unit), locus (physical position on the chromosome), and alternative versions of the same gene.",
+      "exp": "Diploid individuals carry two alleles for each autosomal locus, inherited from the father and the mother."
+    },
+    "q_039": {
+      "q": "What is the difference between genotype and phenotype?",
+      "correct": "Genotype is the genetic constitution; phenotype is the observable trait resulting from interaction with the environment",
+      "distractors": [
+        "Genotype is physical appearance; phenotype is DNA",
+        "They are exact synonyms",
+        "Genotype applies only to dominant traits and phenotype only to recessive traits"
+      ],
+      "hint": "Hint: mentally set up each parent's gametes in a Punnett square and distinguish genotype (alleles) from phenotype (expression).",
+      "exp": "Phenotype results from genotype expression modulated by environmental factors."
+    },
+    "q_040": {
+      "q": "What characterizes an individual who is heterozygous at a locus?",
+      "correct": "Possessing two different alleles for that gene",
+      "distractors": [
+        "Possessing two identical alleles (e.g., AA or aa) in F2 generation phenotypic ratios",
+        "Possessing only one autosomal chromosome",
+        "Expressing no mRNA"
+      ],
+      "hint": "Hint: mentally set up each parent's gametes in a Punnett square and distinguish genotype (alleles) from phenotype (expression).",
+      "exp": "In heterozygosity, one homolog carries one allele (e.g., A) and the other carries a different allele (a)."
+    },
+    "q_041": {
+      "q": "Mendel's First Law (Law of Segregation) states that:",
+      "correct": "The two alleles of a gene separate during gamete formation, so each gamete receives only one allele",
+      "distractors": [
+        "Genes on different chromosomes are always inherited together",
+        "The dominant allele destroys the recessive allele during fertilization",
+        "Each diploid gamete receives both alleles"
+      ],
+      "hint": "Relate the separation of homologous chromosomes during anaphase I of meiosis to gamete purity.",
+      "exp": "It is based on the separation of homologous chromosomes during anaphase I of meiosis."
+    },
+    "q_042": {
+      "q": "Mendel's Second Law (Law of Independent Assortment) applies directly to:",
+      "correct": "Genes on different chromosomes (or far apart on the same chromosome), which assort independently",
+      "distractors": [
+        "Genes tightly linked side by side on the same chromosome",
+        "Exclusively mitochondrial genes",
+        "Only alleles that are lethal when homozygous"
+      ],
+      "hint": "Hint: locate the double crossover (rarest class) compared to the parental class to find the middle gene; 1% recombination = 1 cM.",
+      "exp": "Independent alignment of homologous chromosome pairs at metaphase I generates interchromosomal recombination."
+    },
+    "q_043": {
+      "q": "In an Aa × Aa cross (complete dominance), what is the expected genotypic ratio in the offspring?",
+      "correct": "1 AA : 2 Aa : 1 aa",
+      "distractors": [
+        "3 AA : 1 aa",
+        "1 AA : 1 aa",
+        "9 AA : 3 Aa : 3 aa : 1"
+      ],
+      "hint": "Hint: mentally set up each parent's gametes in a Punnett square and distinguish genotype (alleles) from phenotype (expression).",
+      "exp": "Results in 25% AA, 50% Aa, and 25% aa."
+    },
+    "q_044": {
+      "q": "In an Aa × Aa cross (complete dominance), what is the expected phenotypic ratio in the offspring?",
+      "correct": "3 : 1",
+      "distractors": [
+        "1 : 1",
+        "1 : 2 : 1",
+        "9 : 3 : 3 : 1"
+      ],
+      "hint": "Hint: mentally set up each parent's gametes in a Punnett square and distinguish genotype (alleles) from phenotype (expression).",
+      "exp": "Both AA (1/4) and Aa (2/4) display the dominant phenotype (3/4), versus 1/4 aa."
+    },
+    "q_045": {
+      "q": "What is a testcross?",
+      "correct": "A cross between an individual with a dominant phenotype (unknown genotype) and a homozygous recessive individual",
+      "distractors": [
+        "A cross between two homozygous dominant individuals",
+        "A cross exclusively between identical clones",
+        "Self-fertilization of a recessive individual"
+      ],
+      "hint": "Hint: mentally set up each parent's gametes in a Punnett square and distinguish genotype (alleles) from phenotype (expression).",
+      "exp": "If any recessive offspring appear, the tested dominant parent is heterozygous."
+    },
+    "q_046": {
+      "q": "In a dihybrid cross AaBb × AaBb without epistasis or linkage, what is the expected phenotypic ratio?",
+      "correct": "9 : 3 : 3 : 1",
+      "distractors": [
+        "3 : 1",
+        "1 : 2 : 1",
+        "1 : 1 : 1 : 1"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "Independent combination of two 3:1 ratios yields 9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb."
+    },
+    "q_047": {
+      "q": "What defines incomplete dominance?",
+      "correct": "The heterozygote exhibits an intermediate phenotype between the two homozygotes",
+      "distractors": [
+        "Both alleles are expressed simultaneously with distinct products in F2 generation phenotypic ratios",
+        "One allele completely masks the other in the heterozygote",
+        "The allele occurs exclusively on the Y chromosome"
+      ],
+      "hint": "Distinguish an intermediate phenotype (e.g., pink flower from red × white cross) from codominance (both expressed).",
+      "exp": "Example: red flowers (RR) × white flowers (rr) producing pink flowers (Rr)."
+    },
+    "q_048": {
+      "q": "What characterizes codominance?",
+      "correct": "Both alleles in the heterozygote are fully and simultaneously expressed",
+      "distractors": [
+        "The heterozygote has a diluted intermediate appearance",
+        "The recessive allele prevents transcription of the dominant allele during meiotic allelic segregation",
+        "The phenotype appears only in males"
+      ],
+      "hint": "Hint: Iᴬ and Iᴮ are codominant with each other (producing type AB in IᴬIᴮ) and both are dominant over the recessive allele i (type O = ii).",
+      "exp": "In type AB blood (IᴬIᴮ), both antigen A and antigen B are present on the surface of red blood cells."
+    },
+    "q_049": {
+      "q": "The ABO blood group system combines which genetic phenomena?",
+      "correct": "Multiple alleles (Iᴬ, Iᴮ, i) with codominance between Iᴬ and Iᴮ, and recessiveness of i",
+      "distractors": [
+        "Simple incomplete dominance between only 2 alleles in F2 generation phenotypic ratios",
+        "X-linked inheritance",
+        "Maternal mitochondrial inheritance"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "Although 3 alleles exist in the population, each diploid person carries at most 2 of them."
+    },
+    "q_050": {
+      "q": "A person with type AB blood, whose father is type A (Iᴬi) and mother is type B (Iᴮi), has which genotype?",
+      "correct": "IᴬIᴮ",
+      "distractors": [
+        "Iᴬi",
+        "Iᴮi",
+        "ii"
+      ],
+      "hint": "Hint: Iᴬ and Iᴮ are codominant with each other (producing type AB in IᴬIᴮ) and both are dominant over the recessive allele i (type O = ii).",
+      "exp": "They inherited the Iᴬ allele from the father and Iᴮ from the mother, expressing both through codominance."
+    },
+    "q_051": {
+      "q": "What does it mean to say that an autosomal allele is recessive?",
+      "correct": "Its phenotype is expressed only when the individual is homozygous for that allele",
+      "distractors": [
+        "It can never be inherited by offspring",
+        "It is expressed even when present in a single copy in heterozygosity during independent assortment of parental alleles",
+        "It is necessarily located on the Y chromosome"
+      ],
+      "hint": "Hint: mentally set up each parent's gametes in a Punnett square and distinguish genotype (alleles) from phenotype (expression).",
+      "exp": "In the presence of a functional dominant allele, the recessive allele is masked in the phenotype."
+    },
+    "q_052": {
+      "q": "What characterizes polygenic (quantitative) inheritance?",
+      "correct": "Multiple genes contribute additively to the trait, producing continuous variation",
+      "distractors": [
+        "A single gene independently controls multiple organs in F2 generation phenotypic ratios",
+        "A gene exhibits only binary phenotypes",
+        "The trait is completely independent of DNA"
+      ],
+      "hint": "Hint: mentally set up each parent's gametes in a Punnett square and distinguish genotype (alleles) from phenotype (expression).",
+      "exp": "Continuous (bell-shaped) distributions are typical of polygenic traits modulated by the environment."
+    },
+    "q_053": {
+      "q": "What are linked genes (linkage)?",
+      "correct": "Genes close together on the same chromosome that tend to segregate together, deviating from Mendel's Second Law",
+      "distractors": [
+        "Genes on different chromosomes that produce the same enzyme in experimental cross analysis",
+        "Identical alleles on non-homologous chromosomes",
+        "Genes that are only expressed at puberty"
+      ],
+      "hint": "Think of two loci physically close on the same chromosome that only separate through crossing-over.",
+      "exp": "They only separate when crossing-over occurs between their loci during meiosis I."
+    },
+    "q_054": {
+      "q": "What is epistasis?",
+      "correct": "A gene interaction in which alleles at one locus mask or modify the expression of another non-allelic gene",
+      "distractors": [
+        "Codominance between two alleles at the same locus",
+        "Silencing by a stop codon within the same gene",
+        "Exchange of sister chromatids during mitosis"
+      ],
+      "hint": "Distinguish dominance (between alleles at the same locus) from interaction between two distinct genes in the same pathway.",
+      "exp": "Unlike dominance (intralocus), epistasis occurs between distinct genes in the same biochemical pathway."
+    },
+    "q_055": {
+      "q": "What is the genotype of a homozygous dominant individual for a gene with alleles R and r?",
+      "correct": "RR",
+      "distractors": [
+        "Rr",
+        "rr",
+        "r"
+      ],
+      "hint": "Homo = identical alleles; dominant = uppercase letter on both copies of the homologous pair.",
+      "exp": "A homozygous dominant individual carries two copies of the dominant allele (RR)."
+    },
+    "q_056": {
+      "q": "Why are X-linked recessive disorders more frequent in males?",
+      "correct": "Males are hemizygous (XY): a single copy of the recessive allele on the X chromosome is sufficient to determine the phenotype",
+      "distractors": [
+        "Because the Y chromosome amplifies X-linked alleles",
+        "Because females never inherit the paternal X chromosome",
+        "Because males have two X chromosomes"
+      ],
+      "hint": "Hint: mentally set up each parent's gametes in a Punnett square and distinguish genotype (alleles) from phenotype (expression).",
+      "exp": "Females (XX) must inherit two recessive alleles to manifest the condition and are most often carriers."
+    },
+    "q_057": {
+      "q": "What is the essential difference between dominance and epistasis?",
+      "correct": "Dominance occurs between alleles of the SAME gene; epistasis occurs between DIFFERENT (non-allelic) genes",
+      "distractors": [
+        "There is no difference — they are historical synonyms",
+        "Epistasis only occurs in bacteria and dominance in plants during the independent assortment of parental alleles",
+        "Dominance requires two genes and epistasis only one allele"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "Example: A/a is dominance; aa masking B/b is recessive epistasis."
+    },
+    "q_058": {
+      "q": "In recessive epistasis (9:3:4), when does the epistatic locus (A/a) mask the second gene (B/b)?",
+      "correct": "When the individual is homozygous recessive (aa), regardless of having B_ or bb",
+      "distractors": [
+        "When it has at least one dominant A allele in the analysis of experimental crosses",
+        "Only when it is a double heterozygote AaBb",
+        "Only on sex chromosomes"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "The 4/16 (3 aaB_ + 1 aabb) merge into a single phenotypic class (9:3:4)."
+    },
+    "q_059": {
+      "q": "In an AaBb × AaBb cross with DOMINANT epistasis (allele A masks B), what is the F2 phenotypic ratio?",
+      "correct": "12 : 3 : 1",
+      "distractors": [
+        "9 : 3 : 4",
+        "9 : 7",
+        "9 : 3 : 3 : 1"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "All 12 A_ (9 A_B_ + 3 A_bb) take on the epistatic phenotype; 3 aaB_ and 1 aabb remain."
+    },
+    "q_060": {
+      "q": "The 9:7 ratio in F2 (AaBb × AaBb) characterizes which gene interaction?",
+      "correct": "Duplicate recessive epistasis (complementary genes)",
+      "distractors": [
+        "Simple dominant epistasis",
+        "Codominance of two independent genes in the independent assortment of parental alleles",
+        "Additive polygenic inheritance"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "The dominant phenotype requires at least one functional allele at both genes (A_B_ = 9/16); aa or bb results in the alternative phenotype (7/16)."
+    },
+    "q_061": {
+      "q": "In Labrador retriever coat color, gene B determines black (B_) or brown (bb) pigment, but it is only deposited in the hair with E_. Dogs with genotype \"ee\" are yellow because:",
+      "correct": "The homozygous recessive genotype ee is epistatic and masks the phenotypic expression of gene B (B_ or bb)",
+      "distractors": [
+        "Incomplete dominance occurs between black and brown",
+        "It is a sex-limited inheritance",
+        "Gene E erases the alleles of gene B by deletion"
+      ],
+      "hint": "Hint: in epistasis, one locus masks the phenotypic expression of another non-allelic gene in the same metabolic pathway (always sums to 16 parts in F2).",
+      "exp": "Without the functional receptor protein from E_, no pigment from B is deposited in the hair (9:3:4 recessive epistasis)."
+    },
+    "q_062": {
+      "q": "In addition to codominance, the ABO system illustrates which classic concept of inheritance?",
+      "correct": "Multiple alleles",
+      "distractors": [
+        "Mitochondrial cytoplasmic inheritance",
+        "Y-linked inheritance",
+        "Autosomal polyploidy"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "Multiple allelism occurs when a locus has three or more allelic variants in the population."
+    },
+    "q_063": {
+      "q": "What is the dominance relationship among the three alleles of the ABO system?",
+      "correct": "Iᴬ and Iᴮ are codominant with each other, and both are dominant over the i allele",
+      "distractors": [
+        "Iᴬ is dominant over Iᴮ, which is dominant over i",
+        "All 3 alleles are recessive in the independent assortment of parental alleles",
+        "The i allele is dominant over Iᴬ and Iᴮ"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "This results in the 4 phenotypes: A (IᴬIᴬ, Iᴬi), B (IᴮIᴮ, Iᴮi), AB (IᴬIᴮ), and O (ii)."
+    },
+    "q_064": {
+      "q": "An individual with genotype Iᴬi belongs to which ABO blood group?",
+      "correct": "Type A",
+      "distractors": [
+        "Type AB",
+        "Type O",
+        "Type B"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "The Iᴬ allele produces functional glycosyltransferase A; the i allele does not produce an active enzyme."
+    },
+    "q_065": {
+      "q": "How many distinct ABO genotypes determine blood type O?",
+      "correct": "Only 1 genotype (ii)",
+      "distractors": [
+        "2 different genotypes",
+        "3 possible genotypes",
+        "4 possible genotypes"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "Absence of A and B antigens on red blood cells requires two copies of the null allele i."
+    },
+    "q_066": {
+      "q": "A couple with blood type A (Iᴬi) and type B (Iᴮi) can have children with which blood types?",
+      "correct": "All 4 types: A, B, AB, or O",
+      "distractors": [
+        "Only A or B",
+        "Only AB",
+        "Only AB or O in the analysis of experimental crosses"
+      ],
+      "hint": "Hint: Iᴬ and Iᴮ are codominant with each other (producing type AB in IᴬIᴮ) and both are dominant over the recessive allele i (type O = ii).",
+      "exp": "The cross Iᴬi × Iᴮi produces IᴬIᴮ (AB), Iᴬi (A), Iᴮi (B), and ii (O) with equal probability."
+    },
+    "q_067": {
+      "q": "Why can an ABO blood test EXCLUDE paternity in certain cases, but not confirm it with absolute certainty?",
+      "correct": "Genetic incompatibility (e.g., an AB child from two O parents) excludes paternity, but many men share the same compatible ABO type",
+      "distractors": [
+        "Because blood group changes during adolescence",
+        "Because the ABO system has hundreds of alleles",
+        "Because mothers do not transmit ABO alleles"
+      ],
+      "hint": "Analyze the expected phenotypic ratios in the gametes and in the described cross.",
+      "exp": "Definitive paternity confirmation requires highly polymorphic DNA markers (STRs)."
+    },
+    "q_068": {
+      "q": "What does the Hardy-Weinberg Principle describe?",
+      "correct": "The expected allele and genotype frequencies in an idealized population that is not evolving",
+      "distractors": [
+        "The spontaneous mutation rate of RNA viruses directly altering genotype frequencies",
+        "The fixed sex ratio in mammals",
+        "The maximum number of genes on a chromosome"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "It serves as a null model to detect whether selection, drift, gene flow, or mutation are acting."
+    },
+    "q_069": {
+      "q": "In the Hardy-Weinberg equation (p² + 2pq + q² = 1), what does q² represent?",
+      "correct": "The expected frequency of homozygous recessives (aa)",
+      "distractors": [
+        "The frequency of homozygous dominants (AA) directly altering genotype frequencies",
+        "The frequency of heterozygotes (Aa)",
+        "The isolated frequency of allele A"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "If p is the frequency of allele A and q is that of allele a, then p² = AA, 2pq = Aa, and q² = aa."
+    },
+    "q_070": {
+      "q": "In the Hardy-Weinberg equation, what does the term 2pq represent?",
+      "correct": "The expected frequency of heterozygous individuals (Aa)",
+      "distractors": [
+        "The frequency of homozygous recessives (aa) in population genetics models",
+        "The sum p + q",
+        "The meiotic recombination rate"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "It represents the two possible heterozygous combinations upon gamete union (A+a and a+A)."
+    },
+    "q_071": {
+      "q": "In a biallelic system with frequencies p and q, which equality is always true?",
+      "correct": "p + q = 1",
+      "distractors": [
+        "p × q = 1",
+        "p − q = 1",
+        "p² + q² = 1"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "Since there are only two alleles at the locus, their relative frequencies sum to 100% (1)."
+    },
+    "q_072": {
+      "q": "Which assumptions are required to maintain Hardy-Weinberg equilibrium?",
+      "correct": "Large population size, random mating, and absence of mutation, migration, and natural selection",
+      "distractors": [
+        "Small population size and assortative mating directly altering genotype frequencies",
+        "Intense gene flow and high genetic drift",
+        "Only the absence of predators"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "Violating any of these 5 conditions can cause allele or genotype frequencies to shift."
+    },
+    "q_073": {
+      "q": "What is genetic drift?",
+      "correct": "Random fluctuation in allele frequencies due to sampling, most pronounced in small populations",
+      "distractors": [
+        "Adaptation directed exclusively by natural selection directly altering genotype frequencies",
+        "Exchange of alleles through migration between continents",
+        "Crossing-over between homologs during meiosis"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "In small populations (low Nₑ), chance can fix or eliminate alleles regardless of their adaptive value."
+    },
+    "q_074": {
+      "q": "What is the founder effect?",
+      "correct": "Loss of genetic diversity when a few isolated individuals establish a new population",
+      "distractors": [
+        "Sudden increase in heterozygotes due to migration",
+        "Elimination of neutral alleles by directional selection in populations with reduced effective size",
+        "Immediate emergence of polyploidy"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "Founders carry only a random subsample of the alleles from the original population."
+    },
+    "q_075": {
+      "q": "What is the bottleneck effect?",
+      "correct": "A drastic and sudden reduction in population size, reducing the genetic variability of the survivors",
+      "distractors": [
+        "Unlimited exponential population growth",
+        "Continuous bidirectional migration between subpopulations",
+        "Balancing selection favoring heterozygotes"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "Disasters or hunting sharply reduce Nₑ, intensifying genetic drift and subsequent inbreeding."
+    },
+    "q_076": {
+      "q": "What is gene flow?",
+      "correct": "Transfer of alleles between populations through migration and reproduction of individuals",
+      "distractors": [
+        "Passage of mRNA from the nucleus to the cytosol directly altering genotype frequencies",
+        "Random loss of genes by drift",
+        "Tandem gene duplication"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "Gene flow tends to homogenize allele frequencies between connected populations."
+    },
+    "q_077": {
+      "q": "In Hardy-Weinberg equilibrium, 16% of the population has an autosomal recessive condition (aa). What is q?",
+      "correct": "0.4 (40%)",
+      "distractors": [
+        "0.16 (16%)",
+        "0.84 (84%)",
+        "0.8 (80%)"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "Since q² = 0.16, taking the square root yields q = √0.16 = 0.4."
+    },
+    "q_078": {
+      "q": "In a population in Hardy-Weinberg equilibrium with q = 0.4, what is the frequency of heterozygous carriers (Aa)?",
+      "correct": "0.48 (48%)",
+      "distractors": [
+        "0.40 (40%)",
+        "0.16 (16%)",
+        "0.60 (60%)"
+      ],
+      "hint": "Hint: remember that p + q = 1 and p² + 2pq + q² = 1; heterozygotes always correspond to 2pq.",
+      "exp": "p = 1 − 0.4 = 0.6; therefore, 2pq = 2 × 0.6 × 0.4 = 0.48 (48%)."
+    },
+    "q_079": {
+      "q": "What is the role of natural selection in the allele frequencies of a population?",
+      "correct": "It alters allele frequencies by conferring differential reproductive success on genotypes/phenotypes",
+      "distractors": [
+        "It keeps all frequencies strictly frozen directly altering genotype frequencies",
+        "It acts only on lethal recessive alleles",
+        "It creates mutations directed toward environmental need"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "Alleles associated with higher fitness (w) increase in frequency in subsequent generations."
+    },
+    "q_080": {
+      "q": "What is the primary source of entirely new alleles in a population?",
+      "correct": "Mutation",
+      "distractors": [
+        "Migration",
+        "Natural selection",
+        "Random mating"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "Only mutation creates original allelic variants; migration and recombination only redistribute already existing variants."
+    },
+    "q_081": {
+      "q": "What does a statistically significant deviation (high χ²) from Hardy-Weinberg equilibrium indicate?",
+      "correct": "That evolutionary forces or non-random mating are acting on the population",
+      "distractors": [
+        "That the population is infinite and in equilibrium",
+        "That all individuals are genetically identical in populations with reduced effective size",
+        "That it is impossible to measure p and q"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "For 1 degree of freedom and p < 0.05, χ² > 3.84 indicates a significant deviation from equilibrium."
+    },
+    "q_082": {
+      "q": "Why does inbreeding alone NOT alter p and q, yet reduces heterozygosity (2pq)?",
+      "correct": "It redistributes the same alleles into a higher proportion of homozygotes (AA and aa) without adding or removing alleles",
+      "distractors": [
+        "Because it induces constant reverse mutations",
+        "Because it destroys recessive alleles in the gametes",
+        "Because it is equivalent to selection against homozygotes"
+      ],
+      "hint": "Use the algebraic relationships of population equilibrium (p + q = 1) or the effect of Nₑ in genetic drift.",
+      "exp": "Under inbreeding (F > 0), AA = p² + pqF, Aa = 2pq(1−F), and aa = q² + pqF, keeping p and q constant."
+    },
+    "q_083": {
+      "q": "Why do base stacking and G≡C content increase the melting temperature (Tm) of B-DNA?",
+      "correct": "G≡C pairs form 3 hydrogen bonds and stronger hydrophobic π–π interactions between neighboring aromatic rings",
+      "distractors": [
+        "Because phosphodiester bonds are broken only at A=T",
+        "Because purines pair with purines in GC-rich regions",
+        "Because GC-rich DNA lacks a major groove"
+      ],
+      "hint": "Relate the number of hydrogen bonds between G≡C versus A=T to the thermal stability of the double helix.",
+      "exp": "Each G≡C pair contributes 3 hydrogen bonds and energetically more stable π–π stacking, raising the Tm."
+    },
+    "q_084": {
+      "q": "During canonical splicing of eukaryotic pre-mRNA, which chemical group performs the first nucleophilic attack at the 5' splice donor site (GU)?",
+      "correct": "The 2'-OH hydroxyl of the branchpoint adenosine, forming the lariat intermediate (2'-5' phosphodiester linkage)",
+      "distractors": [
+        "The free 3'-OH hydroxyl of the m⁷G cap",
+        "Poly-A polymerase at the 3' splice acceptor site (AG)",
+        "The 40S small ribosomal subunit"
+      ],
+      "hint": "Remember the role of the internal intronic adenine (A) in forming the lariat loop.",
+      "exp": "The spliceosome catalyzes two transesterifications: first, the 2'-OH of the branchpoint adenine attacks the 5'-GU forming the lariat; then, the 3'-OH of Exon 1 joins to Exon 2."
+    },
+    "q_085": {
+      "q": "In sickle cell disease (HbS), a change of just 1 base in DNA alters 1 amino acid in hemoglobin (Glu → Val). This type of mutation is called a:",
+      "correct": "Missense mutation (amino acid substitution)",
+      "distractors": [
+        "Silent mutation (no amino acid change)",
+        "Deletion of an entire chromosome",
+        "Intron duplication"
+      ],
+      "hint": "Observe whether the 1-base substitution changes the amino acid to a different one, preserves the same amino acid, or terminates the chain.",
+      "exp": "The GAG (Glu) → GUG (Val) change substitutes a polar amino acid with a nonpolar one, characterizing a missense mutation."
+    },
+    "q_086": {
+      "q": "In the CRISPR-Cas9 system, what is the primary function of the guide RNA (sgRNA)?",
+      "correct": "To direct the Cas9 enzyme to the exact target DNA sequence via complementary base pairing",
+      "distractors": [
+        "To replace DNA with protein inside the nucleus",
+        "To prevent any cleavage of DNA",
+        "To directly produce hemoglobin"
+      ],
+      "hint": "Think of the name \"guide RNA\": it acts like a GPS address that directs the molecular scissors.",
+      "exp": "The ~20 nucleotides of the sgRNA base-pair with the target DNA sequence adjacent to the PAM, positioning Cas9 with precision."
+    },
+    "q_087": {
+      "q": "In cystic fibrosis (CFTR ΔF508 variant), the deletion of exactly 3 nucleotides removes 1 amino acid (phenylalanine) without shifting the downstream codons. This alteration is:",
+      "correct": "An in-frame deletion (preserves the reading frame of downstream codons)",
+      "distractors": [
+        "A frameshift mutation that alters all downstream amino acids",
+        "A silent mutation with no effect on the protein",
+        "A translocation between two chromosomes"
+      ],
+      "hint": "Since each codon consists of 3 bases, losing a multiple of 3 preserves the reading frame of subsequent codons.",
+      "exp": "The loss of 3 nt (c.1521_1523delCTT) removes Phe508 while maintaining the reading frame, but prevents proper folding of the CFTR channel in the ER."
+    },
+    "q_088": {
+      "q": "Why do DNA and RNA polymerases synthesize nucleic acids exclusively in the 5'→3' direction?",
+      "correct": "Because the free 3'-OH hydroxyl attacks the α-phosphate of the incoming NTP/dNTP, supplying energy through pyrophosphate (PPi) cleavage and enabling 3'→5' proofreading",
+      "distractors": [
+        "Because the 5' carbon lacks a phosphate group in the free nucleotide",
+        "Because purine bases prevent linkage in the 3'→5' direction",
+        "Because helicase only unwinds DNA starting from the telomere"
+      ],
+      "hint": "Think about which end of the nascent strand provides the nucleophile (3'-OH) and what happens to the triphosphate if an incorrect base is removed.",
+      "exp": "5'→3' polymerization keeps the triphosphate group on the incoming nucleotide, enabling 3'→5' exonuclease activity without halting synthesis."
+    },
+    "q_089": {
+      "q": "How does alternative splicing (such as exon skipping) expand the protein diversity of a single eukaryotic gene?",
+      "correct": "By combining different exons from the same pre-mRNA to generate distinct protein isoforms with tissue-specific functional domains",
+      "distractors": [
+        "By altering the nucleotide sequence of genomic DNA in the nucleus",
+        "By retaining all introns in the mature mRNA to enlarge the protein",
+        "By translating the same codon into random amino acids at the ribosome"
+      ],
+      "hint": "Compare which blocks (exons) remain in the mature mRNA across different tissues.",
+      "exp": "Regulatory factors (SR proteins and hnRNPs) modulate splice-site recognition, producing multiple isoforms from a single gene."
+    },
+    "q_090": {
+      "q": "In a standard pedigree, what does a square represent?",
+      "correct": "A male individual",
+      "distractors": [
+        "A female individual in the classic genealogical patterns described",
+        "A consanguineous marriage",
+        "A deceased individual"
+      ],
+      "hint": "Tip: check whether the trait skips generations (recessive), whether affected males transmit it to sons (rules out X-linked), or whether only mothers transmit it (mitochondrial).",
+      "exp": "Universal convention: squares represent males and circles represent females."
+    },
+    "q_091": {
+      "q": "In a standard pedigree, what does a circle represent?",
+      "correct": "A female individual",
+      "distractors": [
+        "A male individual",
+        "An obligatorily affected individual",
+        "A consanguineous union"
+      ],
+      "hint": "Tip: check whether the trait skips generations (recessive), whether affected males transmit it to sons (rules out X-linked), or whether only mothers transmit it (mitochondrial).",
+      "exp": "Empty circle = unaffected female; filled circle = affected female; central dot = carrier."
+    },
+    "q_092": {
+      "q": "What does a completely filled symbol (square or circle) indicate in a pedigree?",
+      "correct": "An individual affected by the trait or condition being analyzed",
+      "distractors": [
+        "An asymptomatic heterozygous carrier in the classic genealogical patterns described",
+        "An individual of unspecified sex",
+        "A death without clinical manifestation"
+      ],
+      "hint": "Tip: check whether the trait skips generations (recessive), whether affected males transmit it to sons (rules out X-linked), or whether only mothers transmit it (mitochondrial).",
+      "exp": "Individuals who clinically express the phenotype under study are represented with solid shading."
+    },
+    "q_093": {
+      "q": "Which finding strongly suggests autosomal recessive (AR) inheritance?",
+      "correct": "Two unaffected parents have an affected child (the trait \"skips\" generations)",
+      "distractors": [
+        "Every affected individual obligatorily has an affected parent in the classic genealogical patterns described",
+        "The condition occurs exclusively in males",
+        "An affected father always transmits the condition to 100% of his daughters"
+      ],
+      "hint": "Tip: check whether the trait skips generations (recessive), whether affected males transmit it to sons (rules out X-linked), or whether only mothers transmit it (mitochondrial).",
+      "exp": "Asymptomatic heterozygous parents (Aa × Aa) have a 25% chance of having affected children (aa)."
+    },
+    "q_094": {
+      "q": "Which pattern strongly suggests autosomal dominant (AD) inheritance?",
+      "correct": "The trait manifests in every generation (vertical transmission) and affects both sexes",
+      "distractors": [
+        "Two healthy parents have multiple affected children",
+        "The condition is never passed from father to son",
+        "Only carrier females transmit the trait"
+      ],
+      "hint": "In autosomal dominant inheritance with complete penetrance, the trait does not skip generations and can be passed from father to son.",
+      "exp": "With complete penetrance, every affected individual has at least one affected parent."
+    },
+    "q_095": {
+      "q": "Which evidence points to X-linked recessive (XR) inheritance?",
+      "correct": "Marked male predominance, absence of father-to-son transmission, and asymptomatic carrier mothers",
+      "distractors": [
+        "Identical proportion of affected males and females in every generation in the classic genealogical patterns described",
+        "An affected father transmits the trait to 100% of his sons",
+        "Affected females have only affected daughters"
+      ],
+      "hint": "Tip: check whether the trait skips generations (recessive), whether affected males transmit it to sons (rules out X-linked), or whether only mothers transmit it (mitochondrial).",
+      "exp": "A father passes his Y chromosome to his sons and therefore can never transmit an X-linked trait to them."
+    },
+    "q_096": {
+      "q": "In X-linked dominant (XD) inheritance, what happens to the offspring of an affected father and an unaffected mother?",
+      "correct": "100% of daughters are affected and 0% of sons are affected",
+      "distractors": [
+        "100% of sons and daughters are affected",
+        "50% of sons are affected and 0% of daughters",
+        "All daughters are merely asymptomatic carriers across the generations represented in the family"
+      ],
+      "hint": "Tip: check whether the trait skips generations (recessive), whether affected males transmit it to sons (rules out X-linked), or whether only mothers transmit it (mitochondrial).",
+      "exp": "The father transmits his single affected X chromosome to all daughters (who express the condition since it is dominant) and his Y chromosome to his sons."
+    },
+    "q_097": {
+      "q": "What do the Roman numerals (I, II, III...) to the left of a pedigree indicate?",
+      "correct": "Each successive generation of the family, from the oldest (I) to the most recent",
+      "distractors": [
+        "The number of altered chromosomes",
+        "The order of clinical severity",
+        "Exclusively the presence of twins across the generations represented in the family"
+      ],
+      "hint": "Tip: check whether the trait skips generations (recessive), whether affected males transmit it to sons (rules out X-linked), or whether only mothers transmit it (mitochondrial).",
+      "exp": "This makes it easy to locate any individual by their generation-position pair (e.g., II-3)."
+    },
+    "q_098": {
+      "q": "What does it mean to be a \"carrier\" individual in a pedigree?",
+      "correct": "A heterozygote who carries the recessive allele of the condition without manifesting the phenotype",
+      "distractors": [
+        "An individual who manifests a severe form of a dominant disease",
+        "A symptomatic homozygous recessive individual",
+        "Any male individual in AD inheritance"
+      ],
+      "hint": "Tip: check whether the trait skips generations (recessive), whether affected males transmit it to sons (rules out X-linked), or whether only mothers transmit it (mitochondrial).",
+      "exp": "Common in parents of individuals affected by AR disorders and in heterozygous females for XR disorders."
+    },
+    "q_099": {
+      "q": "Why do consanguineous marriages increase the risk of rare autosomal recessive diseases?",
+      "correct": "Relatives share a higher probability of carrying the same rare recessive allele inherited from a common ancestor",
+      "distractors": [
+        "Because consanguinity induces immediate de novo mutations",
+        "Because relatives always have the same Rh factor",
+        "Because it turns recessive alleles into dominant ones"
+      ],
+      "hint": "Think about the probability that two relatives inherit the same rare recessive allele from a common ancestor.",
+      "exp": "An increased inbreeding coefficient (F) raises the likelihood of homozygosity identical by descent."
+    },
+    "q_100": {
+      "q": "In a pedigree, a horizontal line directly connecting a square and a circle represents:",
+      "correct": "A mating / marriage (reproductive partnership)",
+      "distractors": [
+        "A sibling relationship",
+        "Monozygotic twins",
+        "An inconclusive diagnosis across the generations represented in the family"
+      ],
+      "hint": "Under NSGC pedigree conventions, direct horizontal lines between symbols indicate a reproductive union (double line = consanguineous).",
+      "exp": "A double horizontal line indicates a consanguineous union; a single line indicates a non-consanguineous union."
+    },
+    "q_101": {
+      "q": "In an X-linked recessive condition, all daughters of an affected father will be, at minimum:",
+      "correct": "Obligate carriers",
+      "distractors": [
+        "Always affected, regardless of the mother",
+        "Free of the mutated allele",
+        "Carriers only if the mother is also a carrier"
+      ],
+      "hint": "Tip: check whether the trait skips generations (recessive), whether affected males transmit it to sons (rules out X-linked), or whether only mothers transmit it (mitochondrial).",
+      "exp": "They can be affected if the mother also transmits the recessive allele; otherwise, they will be carriers."
+    },
+    "q_102": {
+      "q": "What is a karyotype?",
+      "correct": "The chromosomal complement of a cell ordered by size and centromere position",
+      "distractors": [
+        "The complete amino acid sequence of the proteome in banded metaphase cytogenetic analysis",
+        "The mRNA expression profile of an organ",
+        "The list of SNPs in a population"
+      ],
+      "hint": "Tip: count the total number of chromosomes (46 = euploid; 47 = trisomy; 45 = monosomy or Robertsonian translocation) and check the sex chromosome pair.",
+      "exp": "In the Denver classification, the 22 autosomal pairs are grouped from A to G, plus the sex chromosome pair."
+    },
+    "q_103": {
+      "q": "How many chromosomes does a normal euploid human somatic cell have?",
+      "correct": "46 (23 pairs)",
+      "distractors": [
+        "44 (22 pairs)",
+        "48 (24 pairs)",
+        "23 (haploid)"
+      ],
+      "hint": "Tip: count the total number of chromosomes (46 = euploid; 47 = trisomy; 45 = monosomy or Robertsonian translocation) and check the sex chromosome pair.",
+      "exp": "There are 44 autosomes (22 pairs) + 2 sex chromosomes (XX or XY)."
+    },
+    "q_104": {
+      "q": "What is the ISCN notation for a normal female karyotype?",
+      "correct": "46, XX",
+      "distractors": [
+        "46, XY",
+        "47, XX, +21",
+        "45, X"
+      ],
+      "hint": "Tip: a Meiosis I error affects 100% of gametes (disomic + nullisomic); rob(14;21) reduces to 45 balanced chromosomes; t(9;22) generates BCR-ABL1.",
+      "exp": "Total chromosome count followed by a comma and the sex chromosome constitution."
+    },
+    "q_105": {
+      "q": "What is the ISCN notation for a normal male karyotype?",
+      "correct": "46, XY",
+      "distractors": [
+        "46, XX",
+        "47, XXY",
+        "45, Y"
+      ],
+      "hint": "Tip: a Meiosis I error affects 100% of gametes (disomic + nullisomic); rob(14;21) reduces to 45 balanced chromosomes; t(9;22) generates BCR-ABL1.",
+      "exp": "46 chromosomes in total with one X and one Y chromosome."
+    },
+    "q_106": {
+      "q": "What is meiotic nondisjunction?",
+      "correct": "Failure of homologous chromosomes (Meiosis I) or sister chromatids (Meiosis II) to separate, generating aneuploid gametes",
+      "distractors": [
+        "Normal S-phase DNA replication",
+        "Fusion of two somatic nuclei",
+        "Physiological elimination of the centromere"
+      ],
+      "hint": "Tip: a Meiosis I error affects 100% of gametes (disomic + nullisomic); rob(14;21) reduces to 45 balanced chromosomes; t(9;22) generates BCR-ABL1.",
+      "exp": "It produces disomic (n+1) and nullisomic (n−1) gametes."
+    },
+    "q_107": {
+      "q": "What is trisomy?",
+      "correct": "The presence of 3 copies of the same chromosome instead of 2 (2n + 1)",
+      "distractors": [
+        "The presence of only 1 copy (2n − 1) in banded metaphase cytogenetic analysis",
+        "Complete absence of the chromosome pair",
+        "A balanced reciprocal translocation"
+      ],
+      "hint": "Tip: count the total number of chromosomes (46 = euploid; 47 = trisomy; 45 = monosomy or Robertsonian translocation) and check the sex chromosome pair.",
+      "exp": "Viable examples in humans include +21 (Down), +18 (Edwards), +13 (Patau), and XXY."
+    },
+    "q_108": {
+      "q": "What is monosomy?",
+      "correct": "The presence of only 1 copy of a chromosome instead of the usual pair (2n − 1)",
+      "distractors": [
+        "The presence of 3 copies (2n + 1)",
+        "Duplication of a G-band on the same arm altering the human diploid chromosome complement",
+        "A silent point mutation"
+      ],
+      "hint": "Mono = one: compare the loss of one chromosome from a pair (2n − 1) with the gain of an extra one (trisomy, 2n + 1).",
+      "exp": "In humans, the only complete monosomy viable at birth is Turner syndrome (45, X)."
+    },
+    "q_109": {
+      "q": "Down syndrome is typically caused by which chromosomal alteration?",
+      "correct": "Trisomy 21 (47, XX or XY, +21)",
+      "distractors": [
+        "Monosomy X (45, X) in banded metaphase cytogenetic analysis",
+        "Trisomy 18",
+        "47, XXY karyotype"
+      ],
+      "hint": "Tip: count the total number of chromosomes (46 = euploid; 47 = trisomy; 45 = monosomy or Robertsonian translocation) and check the sex chromosome pair.",
+      "exp": "Chromosome 21 belongs to group G (acrocentric)."
+    },
+    "q_110": {
+      "q": "Which karyotype characterizes Turner syndrome?",
+      "correct": "45, X (monosomy X)",
+      "distractors": [
+        "47, XX, +21",
+        "47, XXY",
+        "47, XY, +13"
+      ],
+      "hint": "Turner syndrome is the only complete monosomy viable at birth in humans (45 chromosomes).",
+      "exp": "It results from the loss of a sex chromosome (usually the paternal chromosome during nondisjunction)."
+    },
+    "q_111": {
+      "q": "Which chromosomal alteration defines Klinefelter syndrome?",
+      "correct": "47, XXY (an extra X chromosome in a male)",
+      "distractors": [
+        "45, X",
+        "47, XY, +21",
+        "47, XY, +18"
+      ],
+      "hint": "Count the sex chromosomes: an additional X chromosome in an individual with a Y chromosome results in 47 chromosomes.",
+      "exp": "It can result from maternal nondisjunction (XX gamete) or paternal nondisjunction in Meiosis I (XY gamete)."
+    },
+    "q_112": {
+      "q": "What is the difference in the gametes formed between nondisjunction in Meiosis I and Meiosis II?",
+      "correct": "In Meiosis I, all 4 gametes are abnormal (two n+1 and two n−1); in Meiosis II, only 2 are abnormal (1 n+1, 1 n−1, and 2 normal)",
+      "distractors": [
+        "In Meiosis I, no gametes are affected",
+        "There is no difference in the proportion of gametes",
+        "Only Meiosis II generates n+1 gametes"
+      ],
+      "hint": "Tip: a Meiosis I error affects 100% of gametes (disomic + nullisomic); rob(14;21) reduces to 45 balanced chromosomes; t(9;22) generates BCR-ABL1.",
+      "exp": "In Meiosis I, the error affects the entire cell before the second equational division."
+    },
+    "q_113": {
+      "q": "Why are almost all complete autosomal aneuploidies (except 13, 18, and 21) nonviable at birth?",
+      "correct": "Gene dosage imbalance on large autosomes carrying many essential genes makes embryogenesis nonviable",
+      "distractors": [
+        "Because these chromosomes do not condense during metaphase",
+        "Because the zygote corrects all of them after the first cleavage",
+        "Because these chromosomes are eliminated from the sperm"
+      ],
+      "hint": "Relate the size and density of essential genes on chromosomes 13, 18, and 21 to those of larger autosomes.",
+      "exp": "Chromosomes 13, 18, and 21 are among those carrying the fewest protein-coding genes per pair."
+    },
+    "q_114": {
+      "q": "In which phase of the cell cycle are chromosomes photographed to assemble a karyotype?",
+      "correct": "Metaphase (when they reach maximum condensation)",
+      "distractors": [
+        "Interphase (diffuse chromatin)",
+        "Late telophase",
+        "Quiescent G0 phase"
+      ],
+      "hint": "Tip: count the total number of chromosomes (46 = euploid; 47 = trisomy; 45 = monosomy or Robertsonian translocation) and check the sex chromosome pair.",
+      "exp": "Colchicine is used to arrest the mitotic spindle in metaphase prior to G-banding."
+    },
+    "q_115": {
+      "q": "What distinguishes autosomal chromosomes from sex chromosomes?",
+      "correct": "Autosomes (pairs 1 to 22) are identical homologous pairs in both sexes; sex chromosomes (X and Y) differ between XX and XY",
+      "distractors": [
+        "Autosomes exist only in gametes",
+        "Sex chromosomes do not carry functional genes",
+        "Autosomes lack a centromere"
+      ],
+      "hint": "In the human karyotype (23 pairs), separate the 22 pairs shared by both sexes from pair 23 (XX or XY).",
+      "exp": "Pair 23 determines chromosomal sex, while the X chromosome also carries hundreds of somatic genes."
+    },
+    "q_116": {
+      "q": "What is aneuploidy?",
+      "correct": "An alteration in chromosome number involving the gain or loss of one or a few chromosomes (not an exact multiple of n)",
+      "distractors": [
+        "Multiplication of the entire haploid set (such as triploidy 3n) in banded metaphase cytogenetic analysis",
+        "A silent point mutation",
+        "Deletion of a single nucleotide in DNA"
+      ],
+      "hint": "Compare the loss/gain of individual chromosomes (2n ± 1) with multiplication of the entire haploid genome (polyploidy 3n, 4n).",
+      "exp": "It differs from euploidies (polyploidies 3n, 4n), in which the entire haploid genome is multiplied."
+    },
+    "q_117": {
+      "q": "In the CRISPR-SpCas9 system, what is the mandatory role of the PAM sequence (5'-NGG-3') in the target DNA?",
+      "correct": "To serve as an initial recognition signal for Cas9 to anchor and unwind the DNA before cleavage",
+      "distractors": [
+        "To act as a stop codon halting Cas9 translation during target recognition by the complex",
+        "To ligate Okazaki fragments after editing",
+        "To remove introns from the guide RNA (sgRNA) in the nucleus"
+      ],
+      "hint": "Without the PAM motif adjacent to the protospacer, Cas9 does not even unwind the local double helix.",
+      "exp": "SpCas9 recognizes 5'-NGG-3' on the non-target strand; only then does it pair the gRNA (R-loop) and cleave 3 bp upstream of the PAM."
+    },
+    "q_118": {
+      "q": "What is the main difference between the NHEJ and HDR repair pathways after a CRISPR-Cas9-induced double-strand break (DSB)?",
+      "correct": "NHEJ directly joins the ends, generating indels (ideal for knockout); HDR uses a donor template for precise editing",
+      "distractors": [
+        "NHEJ substitutes exactly 1 nucleotide without errors; HDR always deletes the entire chromosome",
+        "NHEJ occurs only in bacteria; HDR occurs only in RNA viruses",
+        "Both exclusively produce silent mutations without altering proteins"
+      ],
+      "hint": "Think about which pathway requires a donor DNA template supplied by the researcher.",
+      "exp": "NHEJ (Non-Homologous End Joining) is fast and prone to indels/frameshifts; HDR (Homology-Directed Repair) copies the exact sequence from the donor template."
+    },
+    "q_119": {
+      "q": "Compared with SpCas9, which feature distinguishes the nuclease LbCas12a (Cpf1)?",
+      "correct": "It recognizes a T-rich PAM (5'-TTTV-3') at the 5' end of the protospacer and generates a staggered cut (5'-overhang)",
+      "distractors": [
+        "It recognizes only 5'-NGG-3' and exclusively generates a blunt-end cut during target recognition by the complex",
+        "It does not require a guide RNA, recognizing proteins directly",
+        "It acts only on mRNA without cleaving DNA"
+      ],
+      "hint": "Remember the type of cohesive end produced by Cas12a and the composition of its PAM.",
+      "exp": "Cas12a uses an upstream (5') 5'-TTTV-3' PAM and performs staggered cleavage (+18/+23 nt), leaving cohesive 5'-overhang ends."
+    },
+    "q_120": {
+      "q": "Why does the design of an HDR donor template frequently include a silent mutation in the PAM site (5'-NGG-3')?",
+      "correct": "To prevent Cas9 from recognizing and re-cleaving the already edited DNA without changing the encoded amino acid",
+      "distractors": [
+        "To increase the rate of off-target cuts on other chromosomes during target recognition by the complex",
+        "To convert the edited gene into an untranslated intron",
+        "To prevent RNA polymerase II from binding to the promoter"
+      ],
+      "hint": "What happens if the Cas9-sgRNA complex remains active in the cell and the PAM stays intact after repair?",
+      "exp": "If the PAM remains intact after HDR, Cas9 can cut again and induce NHEJ indels, destroying the desired edit."
+    },
+    "q_121": {
+      "q": "Regarding the specificity of the 20-nt guide RNA (sgRNA) in SpCas9, why is the Seed region (8–10 nt proximal to the PAM) critical?",
+      "correct": "Mismatches in this region prevent stable R-loop formation and block cleavage",
+      "distractors": [
+        "It is the only part of the sgRNA translated into protein by the ribosome",
+        "It is where the poly-A tail is added to the guide RNA",
+        "In this region, any error increases cleavage efficiency by 100% regardless of complementary base pairing"
+      ],
+      "hint": "R-loop base pairing begins right next to the PAM.",
+      "exp": "Nucleation of the RNA:DNA hybrid begins in the PAM-proximal Seed region; mismatches there drastically reduce the risk of off-target cleavage."
+    },
+    "q_122": {
+      "q": "Why are sgRNA sequences containing stretches of four or more consecutive thymines (TTTT) penalized in CRISPR design?",
+      "correct": "Because TTTT acts as a premature termination signal for RNA Polymerase III (U6 promoter)",
+      "distractors": [
+        "Because TTTT destroys the HNH domain of the Cas9 protein",
+        "Because uracil cannot form hydrogen bonds with adenine",
+        "Because it prevents plasmid replication in E. coli"
+      ],
+      "hint": "Recall which RNA polymerase transcribes the sgRNA from the U6 promoter in eukaryotic cells.",
+      "exp": "U6/H1 promoters recruit RNA Pol III, which terminates transcription upon encountering a poly-T sequence (TTTT), truncating the sgRNA."
+    },
+    "q_123": {
+      "q": "[Exam-Style] The production of recombinant human insulin in Escherichia coli bacteria is biologically possible only because of which property of the genetic code?",
+      "correct": "Universality — the same codons specify the same amino acids in both bacteria and humans",
+      "distractors": [
+        "Ambiguity — a single codon can encode several different amino acids in the nuclear enzymatic complex",
+        "Eukaryotic exclusivity — only bacteria possess 80S ribosomes",
+        "Reversibility — bacterial proteins are converted into human DNA"
+      ],
+      "hint": "How can a bacterium \"read\" a human gene and assemble the exact same protein?",
+      "exp": "Because it is nearly universal, the genetic code allows bacterial ribosomes to translate human insulin cDNA accurately."
+    },
+    "q_124": {
+      "q": "[Exam-Style] In sickle cell disease, a single substitution (GAG → GUG in mRNA) replaces Glutamic Acid with Valine in β-globin. Even though it alters only 1 of 146 amino acids, the clinical impact is severe because:",
+      "correct": "It replaces a polar/acidic amino acid with a nonpolar/hydrophobic one on the surface, promoting polymerization of deoxy-HbS",
+      "distractors": [
+        "It immediately halts translation at codon 6 by creating a stop codon",
+        "It shifts the entire reading frame (frameshift) of the remaining 140 amino acids",
+        "It prevents transcription of the HBB gene in the cell nucleus"
+      ],
+      "hint": "Compare the polarity (hydropathy) of Glutamic Acid with that of Valine.",
+      "exp": "Hydrophobic Valine creates a docking point for hydrophobic pockets on neighboring tetramers, forming rigid fibers that deform the red blood cell into a sickle shape."
+    },
+    "q_125": {
+      "q": "[Exam-Style] In a blood bank, a patient with type O blood needs a packed red blood cell transfusion. Knowing that the ABO system involves codominance and multiple alleles (Iᴬ, Iᴮ, i), which parental genotypes can produce a type O child?",
+      "correct": "A couple with phenotypes A (Iᴬi) and B (Iᴮi)",
+      "distractors": [
+        "An AB father (IᴬIᴮ) and a type O mother (ii), who have a 50% chance of a type O child",
+        "Two homozygous dominant parents (IᴬIᴬ × IᴮIᴮ)",
+        "Only couples in which both parents are obligatorily type O"
+      ],
+      "hint": "To be born ii (type O), the child must receive one i allele from the father AND one i allele from the mother.",
+      "exp": "Heterozygous parents Iᴬi × Iᴮi can both transmit the i allele simultaneously (25% probability), producing an ii (type O) child."
+    },
+    "q_126": {
+      "q": "[Exam-Style] The indiscriminate use of antibiotics in hospitals has accelerated the emergence of \"superbugs.\" In light of population genetics, which mechanism correctly explains this phenomenon?",
+      "correct": "Directional natural selection: pre-existing resistant mutants survive the antibiotic and increase in allele frequency",
+      "distractors": [
+        "The antibiotic intentionally induces beneficial mutations so the bacterium can adapt",
+        "Perfect Hardy-Weinberg equilibrium, keeping all allele frequencies constant in populations with reduced effective size",
+        "Complete absence of genetic variability in the original bacterial colonies"
+      ],
+      "hint": "Do mutations occur randomly before or after contact with the antibiotic?",
+      "exp": "Variation arises randomly (mutation/horizontal transfer); the antibiotic acts as a selective agent increasing the relative fitness of resistant individuals."
+    },
+    "q_127": {
+      "q": "[Exam-Style] In prenatal fetal karyotyping, the report 47, XY, +21 reveals an autosomal aneuploidy compatible with Down syndrome. The most frequent cellular cause of this condition is:",
+      "correct": "Nondisjunction of homologous chromosomes (or sister chromatids) of pair 21 during parental meiosis",
+      "distractors": [
+        "Breakage of peptide bonds during translation on the ribosome",
+        "Substitution of a single nitrogenous base on the short arm of chromosome 5",
+        "Complete duplication of all 23 chromosome pairs (tetraploidy 4n)"
+      ],
+      "hint": "How does a gamete end up carrying two copies of chromosome 21 (n + 1) instead of just one?",
+      "exp": "Failure of chromosome separation in Meiosis I (most common) or Meiosis II produces an n + 1 gamete, which upon fertilizing an n gamete forms a 2n + 1 zygote."
+    },
+    "q_128": {
+      "q": "[Exam-Style] In 2023, the first CRISPR-Cas9-based gene therapy for sickle cell disease (Casgevy) was approved; it edits the patient's own hematopoietic stem cells ex vivo to reactivate fetal hemoglobin (HbF). This therapy works by:",
+      "correct": "Inactivating via NHEJ the erythroid enhancer of the repressor gene BCL11A, releasing fetal γ-globin transcription",
+      "distractors": [
+        "Inserting genes from photosynthetic bacteria into the nucleus of mature red blood cells within the endonuclease catalytic window",
+        "Replacing all of the patient's chromosomes with a synthetic karyotype",
+        "Permanently inhibiting all ribosomes in the bone marrow"
+      ],
+      "hint": "HbF does not contain the mutated β chain; turning off the \"brake\" (the BCL11A repressor) resumes production of functional fetal hemoglobin.",
+      "exp": "Targeted cleavage at the GATA1 site of the BCL11A enhancer reduces this repressor only in the erythroid lineage, reactivating functional HbF (α₂γ₂)."
+    },
+    "q_129": {
+      "q": "[Exam-Style · Biotechnology] In the molecular diagnosis of sickle cell disease by PCR-RFLP using the enzyme DdeI (site 5'-CTNAG-3'), the GAG → GTG (HbS) change abolishes the cleavage site in exon 1 of HBB. When analyzing an electrophoresis gel from a heterozygous couple (HbAS × HbAS), which pattern diagnoses a homozygous HbSS child?",
+      "correct": "Only the long uncleaved band (with no smaller DdeI cleavage bands)",
+      "distractors": [
+        "Two short bands identical to the normal homozygous HbAA pattern",
+        "Three simultaneous bands (one uncleaved and two cleaved), identical to the heterozygous parents",
+        "Complete absence of PCR-amplified DNA due to the point mutation"
+      ],
+      "hint": "If both alleles have lost the DdeI restriction enzyme recognition site, the amplicon remains intact after digestion.",
+      "exp": "In HbSS homozygotes (lacking the DdeI site on both alleles), no cleavage occurs and only the larger intact fragment is observed, unlike HbAA (2 fragments) and HbAS (3 bands)."
+    },
+    "q_130": {
+      "q": "[Exam-Style · Clinical Genetics] A phenotypically normal couple has a male child affected by a rare X-linked recessive (XR) disorder. What is the probability that the next pregnancy will result in an affected boy?",
+      "correct": "25% (50% chance of having a boy × 50% chance of inheriting the maternal mutant X chromosome)",
+      "distractors": [
+        "50% regardless of fetal biological sex",
+        "0%, because the father is phenotypically normal and does not transmit the allele",
+        "100% among male offspring, because all carrier mothers transmit the allele across the generations represented in the family"
+      ],
+      "hint": "The mother is an obligate heterozygous carrier (XᴬXᵃ). Calculate P(boy) × P(inheriting Xᵃ).",
+      "exp": "With an obligate carrier mother (XᴬXᵃ) and an XᴬY father, 1 in 4 pregnancies (XᵃY) results in an affected boy (25% overall; 50% considering only sons)."
+    },
+    "q_131": {
+      "q": "[Exam-Style · Bioethics & Gene Therapy] In the approved gene therapy for sickle cell disease (e.g., ex vivo CRISPR editing of hematopoietic stem cells), why is the modification not transmitted to the treated patient's children?",
+      "correct": "Because the editing occurs only in somatic cells, leaving germline cells (gametes) intact",
+      "distractors": [
+        "Because the CRISPR-Cas9 system automatically degrades all gametes after bone marrow infusion within the endonuclease catalytic window",
+        "Because hematopoietic stem cells lack nuclear DNA and homologous chromosomes",
+        "Because NHEJ-generated edits spontaneously revert during fertilization"
+      ],
+      "hint": "Distinguish genetic alterations in somatic cells (hematopoietic tissue) from alterations in the germline.",
+      "exp": "Only variants present in gametes (eggs/sperm) are heritable; ex vivo somatic edits are restricted to the treated patient."
+    },
+    "q_132": {
+      "q": "[Ch. 2 · Chargaff's Rule] A double-stranded DNA molecule has 28% adenine (A). According to Chargaff's rule, what is the expected percentage of guanine (G)?",
+      "correct": "22%",
+      "distractors": [
+        "28%, maintaining a 1:1 ratio with adenine",
+        "44%, corresponding to the direct complement of A + T",
+        "14%, half the percentage of adenine"
+      ],
+      "hint": "In double-stranded DNA: %A = %T and %G = %C, totaling 100%.",
+      "exp": "If %A = 28%, then %T = 28% (%A + %T = 56%). The remaining 44% is split equally between C and G (%G = %C = 22%)."
+    },
+    "q_133": {
+      "q": "[Ch. 2 · DNA Structure] Why does a DNA region rich in G≡C pairs have a higher melting temperature (Tm) than a region rich in A=T pairs?",
+      "correct": "Because G≡C pairing forms 3 hydrogen bonds, whereas A=T forms only 2",
+      "distractors": [
+        "Because G≡C pairs contain uracil instead of thymine",
+        "Because phosphodiester bonds exist only between guanine and cytosine",
+        "Because A and T are both single-ring pyrimidines"
+      ],
+      "hint": "Compare the number of hydrogen bonds between complementary DNA bases.",
+      "exp": "Each G≡C pair stabilizes the double helix with 3 hydrogen bonds (in addition to stronger π-stacking), requiring more thermal energy to separate the strands."
+    },
+    "q_134": {
+      "q": "[Ch. 2 · Antiparallelism] In the Watson-Crick DNA double helix, why does base pairing always occur between a purine (A/G) and a pyrimidine (T/C) on antiparallel strands?",
+      "correct": "To keep the diameter (~2 nm) of the double helix constant along the entire molecule",
+      "distractors": [
+        "To allow both strands to run in the same 5'→3' direction",
+        "So that RNA polymerase can synthesize proteins directly on DNA during nucleic acid synthesis",
+        "To eliminate phosphate groups from the backbone"
+      ],
+      "hint": "Purines have 2 aromatic rings and pyrimidines have 1 ring. What would happen if two purines paired?",
+      "exp": "Always pairing 1 purine (2 rings) + 1 pyrimidine (1 ring) ensures a uniform 3-ring width (~2 nm), preventing steric distortions in the antiparallel 5'→3' / 3'→5' helix."
+    },
+    "q_135": {
+      "q": "[lac Operon · Jacob & Monod] In Escherichia coli growing in medium rich in both glucose and lactose, lacZYA expression remains low until glucose is depleted because:",
+      "correct": "The cAMP-CAP activator complex is lacking due to inhibition of adenylate cyclase (catabolite repression)",
+      "distractors": [
+        "Lactose prevents RNA polymerase from recognizing any promoter in the cellular response to metabolic stimuli",
+        "The LacI repressor binds irreversibly to glucose at the operator",
+        "The cAMP-CAP protein blocks 70S ribosomes"
+      ],
+      "hint": "Even when LacI is released by allolactose, RNA polymerase still needs recruitment by cAMP-CAP.",
+      "exp": "High glucose keeps cAMP low (in addition to EIIA^Glc inhibiting LacY); without cAMP-CAP at the CAP site, bacterial RNA polymerase (RNAP) has minimal basal affinity for the lac promoter."
+    },
+    "q_136": {
+      "q": "[lac Operon · Merodiploids] A merodiploid strain F' lacI⁻ Oᶜ lacZ⁺ / lacI⁺ O⁺ lacZ⁻ is grown without lactose (low glucose). The expected phenotype for β-galactosidase (lacZ⁺) synthesis will be:",
+      "correct": "Constitutive (always on), because the mutant operator Oᶜ acts in cis to allow transcription of the adjacent lacZ⁺ allele even with functional LacI⁺",
+      "distractors": [
+        "Completely repressed, because lacI⁺ acts in trans and silences Oᶜ",
+        "Inactive due to the absence of the lacY gene on the chromosome",
+        "Inducible only under high glucose"
+      ],
+      "hint": "Operators (Oᶜ) are cis-acting regulatory elements; proteins (LacI) are trans-acting.",
+      "exp": "Oᶜ does not bind the LacI⁺ repressor. Since lacZ⁺ is linked in cis to Oᶜ, β-galactosidase is expressed constitutively."
+    },
+    "q_137": {
+      "q": "[lac Operon · Super-repressor lacIˢ] In a merodiploid F' lacIˢ O⁺ lacZ⁺ / lacI⁺ O⁺ lacZ⁻ exposed to lactose, an absence of β-galactosidase is observed because:",
+      "correct": "The mutant LacIˢ subunit dominates in trans (dominant negative), binding to O⁺ without responding to allolactose",
+      "distractors": [
+        "The F' plasmid prevents replication of the bacterial chromosome",
+        "Allolactose exclusively destroys lacI⁺ mRNA",
+        "The lacIˢ mutation converts the lac promoter into a trpL terminator"
+      ],
+      "hint": "The lacIˢ allele loses affinity for the inducer allolactose but retains its DNA-binding domain.",
+      "exp": "LacI proteins diffuse in trans; therefore, lacIˢ is dominant over lacI⁺ and blocks the O⁺ operator even in the presence of lactose."
+    },
+    "q_138": {
+      "q": "[trp Operon · Attenuation] Under intracellular tryptophan scarcity, the ribosome stalls at the two UGG codons of the trpL leader peptide (14 aa), favoring which secondary structure in the nascent RNA?",
+      "correct": "Antiterminator pairing between segments 2 and 3, preventing formation of the 3–4 terminator hairpin",
+      "distractors": [
+        "The 3–4 terminator hairpin followed by a poly-U tail causing RNA polymerase pausing in the cellular response to metabolic stimuli",
+        "Covalent binding of the TrpR holorepressor to the 70S ribosome",
+        "Excision of the trpL intron by the U1–U6 spliceosome"
+      ],
+      "hint": "When the ribosome covers segment 1 and stalls at UGG-UGG, segments 2 and 3 are free to pair.",
+      "exp": "Stalling at the Trp codons (UGG-UGG) exposes segment 2, which pairs with 3 (antiterminator), allowing RNA polymerase to transcribe trpEDCBA."
+    },
+    "q_139": {
+      "q": "[trp Operon · Prokaryotic Coupling] If a mutation eliminates the AUG start codon of trpL (preventing any ribosome from entering), what will be the consequence even in the absence of tryptophan?",
+      "correct": "Constitutive attenuation (~1%) with formation of the 1–2 and 3–4 terminator hairpins",
+      "distractors": [
+        "Maximum transcription of trpEDCBA independent of TrpR",
+        "Permanent formation of the 2–3 antiterminator",
+        "Activation of the nucleotide excision repair pathway in post-transcriptional control of gene expression"
+      ],
+      "hint": "Without a ribosome covering segment 1, 1 pairs with 2 and leaves 3 free to pair with 4.",
+      "exp": "Without coupled translation of trpL, RNA polymerase forms the 1–2 and 3–4 stem-loops (Rho-independent terminator), shutting down the operon."
+    },
+    "q_140": {
+      "q": "[DNA Repair · NER] Patients with Xeroderma Pigmentosum develop severe sunburns and early skin tumors after sun exposure due to enzymatic defects in the NER pathway, which normally removes:",
+      "correct": "Pyrimidine dimers (CPDs and 6-4PPs) and bulky adducts that distort the DNA double helix",
+      "distractors": [
+        "Physiological methylated bases in CpG islands",
+        "Chromosomal breaks during mitochondrial crossing-over modulating the transcriptional rate of the target gene",
+        "Normal stop codons at the 3' end of exons"
+      ],
+      "hint": "UVB radiation creates abnormal covalent bonds between adjacent thymines/cytosines on the same strand.",
+      "exp": "Nucleotide Excision Repair (NER) excises oligonucleotides (~24–32 nt) containing UV-induced dimers that distort the helix."
+    },
+    "q_141": {
+      "q": "[DNA Repair · NHEJ vs. HR] Why do biallelic mutations in LIG4 (DNA Ligase IV) cause Severe Combined Immunodeficiency (radiosensitive SCID) and microcephaly?",
+      "correct": "Because LIG4 functions within the XRCC4–XLF–LIG4 complex of the NHEJ pathway, which is essential for sealing double-strand breaks (DSBs) in G0/G1 and during lymphocyte V(D)J recombination",
+      "distractors": [
+        "Because LIG4 replaces RNA primers on the leading strand during S phase",
+        "Because LIG4 corrects oxidized 8-oxoG bases via the glycosylase OGG1",
+        "Because LIG4 methylates maternal promoters on chromosome 15"
+      ],
+      "hint": "Immunoglobulin V(D)J diversification depends on non-homologous end joining (NHEJ).",
+      "exp": "LIG4 belongs exclusively to the NHEJ pathway (alongside Ku70/Ku80 and DNA-PKcs); its loss impairs DSB repair in G1 and arrests V(D)J lymphocyte maturation."
+    },
+    "q_142": {
+      "q": "[Precision Oncology · Synthetic Lethality] Why do PARP1 inhibitors (e.g., Olaparib) selectively eliminate BRCA1/2⁻/⁻ tumor cells while sparing the patient's heterozygous somatic tissues (BRCA⁺/⁻)?",
+      "correct": "PARPi traps PARP1 on SSBs, generating DSBs during replication; BRCA⁺/⁻ cells retain functional Homologous Recombination, whereas post-LOH tumor cells (BRCA⁻/⁻) undergo mitotic catastrophe",
+      "distractors": [
+        "Olaparib can only cross the membrane of cells carrying the Philadelphia chromosome",
+        "Normal tissues use uracil in place of thymine to prevent strand breaks",
+        "BRCA⁻/⁻ cells undergo compensatory activation of TERC telomerase"
+      ],
+      "hint": "Compare the Homologous Recombination (HR) reserve between BRCA⁺/⁻ somatic cells and the tumor that has lost the second allele (LOH).",
+      "exp": "Loss of both repair arms (inhibited PARP1 + absent HR in BRCA⁻/⁻) exemplifies synthetic lethality; BRCA⁺/⁻ cells preserve HR via the wild-type allele."
+    },
+    "q_143": {
+      "q": "[Epigenetics · Chromatin] How does hyperacetylation of lysines on histone tails (by HAT enzymes) alter gene expression without changing the DNA sequence?",
+      "correct": "It neutralizes the positive charges on lysines, reducing affinity for negatively charged DNA and opening euchromatin to RNA polymerase",
+      "distractors": [
+        "It adds methyl groups to cytosines to recruit MeCP2 and condense the chromatin fiber",
+        "It substitutes C nucleotides with T in TATA promoters",
+        "It cleaves GU–AG introns in the nucleus without a spliceosome"
+      ],
+      "hint": "DNA has a negatively charged phosphate backbone, and unacetylated lysines carry a positive charge.",
+      "exp": "Histone acetyltransferases (HATs) eliminate the strong electrostatic attraction between histone(+) and DNA(−), decompacting chromatin into active euchromatin."
+    },
+    "q_144": {
+      "q": "[15q11-q13 Imprinting · Diagnostics] A child presents with severe ataxia, epileptic seizures, and frequent smiling typical of Angelman syndrome, yet MS-MLPA testing shows a normal 50%/50% methylation pattern at SNRPN. The priority hypothesis is:",
+      "correct": "A pathogenic point mutation in UBE3A on the maternal allele (~10–15% of Angelman cases), detectable only by UBE3A sequencing",
+      "distractors": [
+        "A large maternal deletion at 15q11-q13 (which would show 0% methylated maternal band)",
+        "Paternal uniparental disomy of 15q (which would show a 100% unmethylated paternal pattern)",
+        "Free trisomy of chromosome 21"
+      ],
+      "hint": "If the maternal copy is physically present with correct imprinting at SNRPN, the defect may be restricted to the coding sequence of UBE3A.",
+      "exp": "Maternal deletion and paternal UPD both alter MS-MLPA at SNRPN; maternal UBE3A point LOF variants preserve normal methylation and require sequencing."
+    },
+    "q_145": {
+      "q": "[X-Inactivation · Barr Body] In 46,XX individuals, the lncRNA XIST coats one of the X chromosomes in cis, promoting silencing via PRC2 (H3K27me3). Regarding the genes on this inactive X (Xi):",
+      "correct": "About 15–20% escape inactivation, including pseudoautosomal regions PAR1/PAR2 and scattered genes on the short arm (Xp)",
+      "distractors": [
+        "100% of genes on Xi are irreversibly silenced, including PAR1",
+        "XIST is translated into a cytosolic protein bound to 80S ribosomes",
+        "46,XY males display 1 Barr body in normal leukocytes"
+      ],
+      "hint": "Escape genes explain why 45,X (Turner) and 47,XXY (Klinefelter) present distinct clinical phenotypes from 46,XX/XY.",
+      "exp": "Genes in PAR1/PAR2 have homologs on the Y chromosome, and several Xp genes escape XIST-mediated silencing."
+    },
+    "q_146": {
+      "q": "[NMD · 50–55 nt Rule] A nonsense mutation arises in the penultimate exon, only 35 nucleotides upstream of the last exon-exon junction (EJC). According to Nagy & Maquat, the transcript tends to:",
+      "correct": "Escape NMD as the translating ribosome displaces the last EJC",
+      "distractors": [
+        "Undergo accelerated complete degradation due to excess EJCs at the 3' end",
+        "Be converted into complementary DNA by telomerase",
+        "Lose its 5' Cap before leaving the nucleus"
+      ],
+      "hint": "Compare the 35 nt distance with the canonical threshold of 50–55 nt upstream of the last junction.",
+      "exp": "Because the EJC sits ~20–24 nt upstream of the junction and the ribosome footprint extends ~15–25 nt ahead, PTCs <50 nt upstream displace the last EJC and escape NMD, yielding a truncated protein."
+    },
+    "q_147": {
+      "q": "[NMD · Canonical Exceptions] In which situation can a premature termination codon (PTC) already located within the last coding exon still trigger NMD-mediated decay?",
+      "correct": "When there is an intron in the 3'-UTR located more than 50–55 nt downstream of the STOP codon, depositing a post-termination EJC",
+      "distractors": [
+        "When the PTC is located within the first 50 nt after the start codon AUG (start-proximal) during the cellular response to metabolic stimuli",
+        "When the poly-A tail interacts normally with PABP1 without downstream EJCs",
+        "In bacteria that couple RNA Pol and the 70S ribosome"
+      ],
+      "hint": "Triggering NMD depends on a residual EJC remaining >50–55 nt downstream of the STOP codon—even if it lies outside the CDS.",
+      "exp": "Functional introns in the 3'-UTR leave EJCs beyond the last stop codon of the CDS, recruiting UPF1 even when the PTC is in the last coding exon."
+    },
+    "q_148": {
+      "q": "[NMD · Start-Proximal Escape] Nonsense variants in the first ~100 coding nucleotides after AUG frequently undergo less NMD degradation than PTCs in the middle of the gene because:",
+      "correct": "Proximity to the Cap/PABPC1–eIF4G complex and translational reinitiation at downstream methionines attenuate UPF1 activation",
+      "distractors": [
+        "RNA polymerase rewrites the stop codon into tyrosine",
+        "There are no hydrogen bonds in the first 100 nt of DNA",
+        "Initial exons are always excised in the cytoplasm"
+      ],
+      "hint": "Consider the role of the circular m⁷G–eIF4G–PABPC1 architecture during early translation.",
+      "exp": "Pan-genomic studies (Lindeboom 2016) show start-proximal escape up to ~100–150 nt from AUG due to physical proximity to PABPC1/eIF4G and translation reinitiation."
+    },
+    "q_149": {
+      "q": "[Pharmacogenetics · CYP2D6] Why does the CPIC guideline recommend avoiding Codeine in poor metabolizers (PM, CYP2D6 *4/*4, Activity Score = 0)?",
+      "correct": "Codeine is a prodrug that depends on CYP2D6 for conversion into active Morphine, resulting in analgesic failure",
+      "distractors": [
+        "Poor metabolizers convert Codeine 10× faster into lethal Morphine in molecular panel diagnostic interpretation",
+        "The *4/*4 allele directly blocks gastric absorption of acetaminophen",
+        "CYP2D6 functions in the nuclear degradation of U12 introns"
+      ],
+      "hint": "Distinguish metabolic activation of a prodrug from drug clearance/elimination.",
+      "exp": "In CYP2D6 PM (AS = 0), O-demethylation of codeine to morphine does not occur, leading to therapeutic failure (whereas UM *1/*1×N causes toxicity)."
+    },
+    "q_150": {
+      "q": "[Pharmacogenetics · CPIC 2019 CYP2D6] Under the CPIC/DPWG harmonization (Caudle 2019), the reduced-function allele CYP2D6 *10 is assigned a value of 0.25. Accordingly, what is the Activity Score (AS) and phenotype of the *1/*10 diplotype?",
+      "correct": "AS = 1.25 → Normal Metabolizer (NM)",
+      "distractors": [
+        "AS = 0.5 → Poor Metabolizer (PM)",
+        "AS = 3.0 → Ultrarapid Metabolizer (UM)",
+        "AS = 0.0 → Indication for a 300% dose increase"
+      ],
+      "hint": "In the 2019 revision, *10 was recalibrated from 0.5 to 0.25, placing *1/*10 at 1.25.",
+      "exp": "With *1 = 1.0 and *10 = 0.25, *1/*10 totals AS = 1.25 (Normal Metabolizer under the updated CPIC threshold of ≥1.25)."
+    },
+    "q_151": {
+      "q": "[Pharmacogenetics · DPYD & 5-FU] An oncology patient is heterozygous for the reduced-function variant HapB3 in the DPYD gene (*1/HapB3 diplotype, AS = 1.5). According to the CPIC guideline for fluoropyrimidines:",
+      "correct": "Reduce the starting dose of 5-Fluorouracil or Capecitabine by 50% starting at AS = 1.5 due to the risk of hematologic toxicity/mucositis",
+      "distractors": [
+        "Maintain 100% of the standard dose without adjustment, as only AS = 0 warrants modification",
+        "Discontinue all antibiotics and double the 5-FU infusion",
+        "Switch to Simvastatin 80 mg/day"
+      ],
+      "hint": "Since the CPIC update (2018+), both AS = 1.0 and AS = 1.5 require a 50% initial dose reduction.",
+      "exp": "DPYD degrades >80% of 5-FU; a 25% reduction in total activity (AS 1.5 in *1/HapB3) already warrants a 50% cut in the initial dose with subsequent titration."
+    },
+    "q_152": {
+      "q": "[Pharmacogenetics · SLCO1B1 & Warfarin] Which association correctly links a pharmacogenetic variant to its clinical pharmacokinetic or pharmacodynamic effect?",
+      "correct": "SLCO1B1 c.521T>C reduces hepatic uptake of simvastatin via OATP1B1 (↑plasma AUC and myopathy); VKORC1 −1639G>A increases warfarin sensitivity",
+      "distractors": [
+        "SLCO1B1 *5/*5 accelerates biliary elimination of statins, requiring tripled doses",
+        "VKORC1 −1639AA renders the patient completely resistant to oral anticoagulants",
+        "CYP2C9 *2/*3 eliminates the need for INR monitoring"
+      ],
+      "hint": "OATP1B1 is a hepatocyte influx transporter; reduced uptake elevates statin levels in muscle.",
+      "exp": "Deficient SLCO1B1 raises plasma simvastatin concentration (~220% in *5/*5), causing myopathy; VKORC1 A reduces target expression, requiring lower warfarin doses."
+    },
+    "q_153": {
+      "q": "[Mini-NGS & VCF] In a constitutional germline sequencing panel, a true high-confidence pathogenic heterozygous variant typically exhibits which Variant Allele Fraction (VAF)?",
+      "correct": "Close to 50% (40–60%)",
+      "distractors": [
+        "Exactly 1%, equal to baseline polymerase noise",
+        "Always 100%, even in asymptomatic heterozygotes",
+        "0% with FILTER = PASS and GQ = 99"
+      ],
+      "hint": "In a diploid heterozygous individual (0/1), what proportion of sequencing reads is expected to carry the ALT allele?",
+      "exp": "Constitutional heterozygotes carry 1 REF and 1 ALT allele, yielding an average VAF around 0.50 (~45–55% with good read depth DP)."
+    },
+    "q_154": {
+      "q": "[NGS & VCF Quality · Strand Bias] In a VCF call, a variant shows VAF = 42%, but only 12× read depth (DP), GQ = 11, and strand bias SOR = 4.8 (all ALT reads only on the Forward strand). The appropriate analytical action is:",
+      "correct": "Classify as a likely technical artifact (LowQual / Strand Bias), requiring QC filtering or orthogonal confirmation",
+      "distractors": [
+        "Immediately issue a report as a definitive Class 5 pathogenic variant in molecular panel diagnostic interpretation",
+        "Assume germline homozygosity based on SOR > 4",
+        "Ignore the DP filter because high SOR proves the absence of errors"
+      ],
+      "hint": "True variants appear evenly across both Forward (→) and Reverse (←) reads, keeping SOR low (≤ 3.5).",
+      "exp": "High SOR (>3.5) + low depth (DP < 20×) + low GQ indicate strong strand/alignment bias typical of sequencing artifacts."
+    },
+    "q_155": {
+      "q": "[Oncology NGS · LOH & Tumor Purity] Why does an isolated VAF ≥ 40% cutoff in a VCF file NOT guarantee that a tumor variant is germline without analyzing normal tissue or copy number?",
+      "correct": "Because high tumor purity combined with loss of heterozygosity (LOH) of the wild-type allele can elevate a somatic mutation to a VAF of 50–85%",
+      "distractors": [
+        "Because somatic variants never occur on autosomal chromosomes",
+        "Because the VCFv4.2 format does not support DP or AD fields",
+        "Because somatic mutations occur only in messenger RNA"
+      ],
+      "hint": "Imagine a tumor with 80% neoplastic cells in which the wild-type allele has been deleted (LOH) and only the mutated allele remains.",
+      "exp": "In tumor biopsies, purity and copy number (LOH/amplification) strongly shift VAF; matched tumor-normal pairing (blood/saliva) is the gold standard."
+    },
+    "q_156": {
+      "q": "[Dynamic Mutations · Huntington] In Huntington disease (HTT gene, CAG triplet in exon 1), which molecular mechanism best describes the impact of a ≥ 40× CAG expansion?",
+      "correct": "Toxic gain of function via an expanded polyglutamine (polyQ) tract, leading to protein aggregation and selective loss of striatal neurons",
+      "distractors": [
+        "Methylation of the CpG island in the 5'-UTR completely silencing HTT as in Fragile X",
+        "Sequestration of MBNL1 exclusively by intronic GAA RNA",
+        "Complete transcript degradation by NMD prior to translation"
+      ],
+      "hint": "CAG encodes Glutamine (Gln) within the open reading frame (Exon 1 of HTT).",
+      "exp": "In Huntington disease, the CAG expansion in the coding region produces huntingtin protein with a toxic polyQ tract (autosomal dominant gain of function)."
+    },
+    "q_157": {
+      "q": "[Dynamic Mutations · Sherman Paradox (FMR1)] A normal transmitting male (NTM) carries an 80-CGG-repeat premutation in the FMR1 gene (Xq27.3). Regarding his daughters and direct descendants:",
+      "correct": "All of his daughters inherit the premutation X (without expanding to >200× during spermatogenesis), but they can expand the allele to a full mutation in their own children (the NTM's grandchildren)",
+      "distractors": [
+        "Half of the NTM's sons inherit the X allele expanded to >200× CGG",
+        "Spermatogenesis always contracts the allele to ≤ 20× CGG, eliminating familial risk",
+        "The NTM's daughters develop severe Fragile X syndrome through direct paternal transmission"
+      ],
+      "hint": "Expansion of the CGG premutation (>200) occurs during maternal transmission; males pass their X chromosome only to daughters.",
+      "exp": "In the Sherman Paradox, normal transmitting males (NTMs) pass the stable premutation to 100% of daughters (0% of sons); expansion to >200× occurs upon maternal transmission by these daughters."
+    },
+    "q_158": {
+      "q": "[Dynamic Mutations · Myotonic Dystrophy DM1] In Myotonic Dystrophy Type 1 (DMPK, 3'-UTR CTG ≥50×), what is the primary cellular mechanism driving its multisystemic manifestations?",
+      "correct": "RNA-mediated toxicity: the long CUG tract forms nuclear hairpins that sequester splicing factors such as MBNL1, causing aberrant fetal splicing",
+      "distractors": [
+        "Insertion of multiple tryptophan codons into the translated DMPK protein",
+        "Balanced reciprocal deletion t(9;22) on the short arm of chromosome 19",
+        "Inhibition of the cAMP-CAP complex in cardiac myocytes"
+      ],
+      "hint": "The CTG expansion lies in the 3'-UTR (untranslated region), acting at the RNA level.",
+      "exp": "CUG repeats in DMPK mRNA form ribonucleoprotein foci that sequester MBNL1 and activate CELF1, dysregulating alternative splicing in muscle and heart."
+    },
+    "q_159": {
+      "q": "[Dynamic Mutations · Friedreich Ataxia (FXN)] Unlike HTT and DMPK (autosomal dominant), Friedreich Ataxia (GAA expansion in intron 1 of FXN) exhibits which inheritance pattern?",
+      "correct": "Autosomal Recessive via loss of function (triplex DNA/heterochromatin reduces mitochondrial frataxin); requires biallelic expansion (typically 600–1,200 GAA)",
+      "distractors": [
+        "X-linked dominant with lethality in hemizygous males",
+        "Maternal mitochondrial with polyQ heteroplasmy",
+        "Dominant with toxic polyglutamine gain of function in exon 1"
+      ],
+      "hint": "Heterozygous carriers with 1 expanded GAA allele (~80–800×) are clinically asymptomatic.",
+      "exp": "In FXN, intronic GAA expansions silence frataxin transcription (AR): 1 expanded allele produces a healthy carrier; disease requires biallelic expansion."
+    },
+    "q_160": {
+      "q": "[Clinical Diagnostics · SantaLucia & PCR] When designing primers for clinical PCR using the Nearest-Neighbor thermodynamic model (SantaLucia 2004), which ionic factor significantly raises Tm and risks such as self-hairpins?",
+      "correct": "Monovalent cations and free Mg²⁺ (excluding Mg²⁺ chelated by dNTPs) stabilize the duplex, while stable 3' hairpins divert the primer from the target strand",
+      "distractors": [
+        "Only the simple sum of G+C without considering dinucleotide order or salts",
+        "The exclusive presence of uracil in the sequencing primer",
+        "Unlimited dNTP increases lower temperature via Mg²⁺ hydrolysis with no impact on Tm"
+      ],
+      "hint": "The Nearest-Neighbor model depends on adjacent base pairs (ΔH°/ΔS°) as well as [Na⁺]/[Mg²⁺] and unwanted 3' interactions.",
+      "exp": "SantaLucia & Hicks (2004) integrate nearest-neighbor enthalpy/entropy with salt corrections dependent on free Mg²⁺ (after chelation by dNTPs)."
+    },
+    "q_161": {
+      "q": "[ACMG/AMP 2015 Classification] In a hereditary cancer gene panel, a null variant (PVS1) has a gnomAD population frequency of 6.5% (BA1) and was functionally tested in a PS3 assay. Under ACMG/Tavtigian rules:",
+      "correct": "The BA1 criterion (>5% or >1% without compatible disease) acts as stand-alone benign (or a critical conflict preventing a Pathogenic call without review), reducing false-positive risk",
+      "distractors": [
+        "Combining PVS1 + PS3 automatically overrides BA1 and classifies it as Pathogenic",
+        "BP4 (in silico benign) alone downgrades PVS1 + PS3 to Benign",
+        "Criteria from the same evidence family such as PM1 + PP3 cannot coexist"
+      ],
+      "hint": "A population frequency incompatible with a rare Mendelian disorder (BA1) is the strongest evidence against pathogenicity.",
+      "exp": "In the ACMG/AMP matrix and Tavtigian's Bayesian framework, BA1 is a stand-alone Benign criterion (−8 to −∞ pts) that blocks premature Pathogenic classification."
+    },
+    "q_162": {
+      "q": "[RT-qPCR Quantification · Pfaffl vs. Livak Method] When an RT-qPCR assay has a target gene amplification efficiency of E = 88% and a reference gene efficiency of E = 100%, the mathematically valid formula for the relative ratio is:",
+      "correct": "Pfaffl Method (2001): (E_target^ΔCt_target) / (E_ref^ΔCt_ref)",
+      "distractors": [
+        "Always 2⁻ΔΔCt regardless of the standard curve slope",
+        "Multiplying raw Ct values without an endogenous normalizer",
+        "Subtracting 100 from each Ct to convert efficiency into a percentage"
+      ],
+      "hint": "Compare the model assuming perfect doubling per cycle (base 2 = 100%) versus distinct efficiencies measured from a standard curve.",
+      "exp": "Per MIQE guidelines, using 2⁻ΔΔCt when E_target ≠ E_ref ≠ 100% introduces severe exponential bias; the Pfaffl model corrects each ratio by its actual efficiency."
+    },
+    "q_163": {
+      "q": "[Exam-Style · Degenerate Genetic Code] A researcher identified a point substitution at the third position of a codon (CUU → CUC) in a human gene, yet the resulting protein retained the exact same amino acid sequence and function. This phenomenon stems from which property of the genetic code?",
+      "correct": "Degeneracy (redundancy), as multiple synonymous codons specify the same amino acid",
+      "distractors": [
+        "Ambiguity, as a single codon can specify two distinct amino acids",
+        "Species-specific exclusivity, as each organism uses its own genetic alphabet",
+        "Overlapping reading, in which each nucleotide belongs to three adjacent codons during nucleic acid synthesis"
+      ],
+      "hint": "Remember that there are 61 sense codons for only 20 standard amino acids.",
+      "exp": "The genetic code is degenerate (redundant), not ambiguous: multiple codons (especially differing at the 3rd wobble base) encode the same amino acid (Leucine)."
+    },
+    "q_164": {
+      "q": "[Exam-Style · Alternative Splicing] The human genome contains roughly 20,000 protein-coding genes, yet produces over 100,000 distinct protein isoforms. Which post-transcriptional mechanism explains this proteome expansion?",
+      "correct": "Alternative splicing, combining different exons from the same pre-mRNA in distinct tissues",
+      "distractors": [
+        "Complete duplication of all 46 chromosomes prior to each cycle of ribosomal translation",
+        "Continuous reverse transcription of cytoplasmic proteins into new nuclear DNA sequences",
+        "Random substitution of adenine and thymine bases during transport through the nuclear pore"
+      ],
+      "hint": "Think about how the spliceosome can include or exclude cassette exons from the same primary transcript.",
+      "exp": "Alternative splicing generates multiple mature mRNAs from a single gene, producing tissue-specific protein isoforms."
+    },
+    "q_165": {
+      "q": "[Exam-Style · mRNA Vaccines] Messenger RNA vaccines against respiratory viruses deliver the coding sequence of a viral surface protein into human cells. Upon entering the cytoplasm, which organelle reads this mRNA to synthesize the antigenic protein?",
+      "correct": "Cytoplasmic ribosomes, performing translation without integrating the mRNA into nuclear DNA",
+      "distractors": [
+        "Lysosomes, which transcribe the mRNA directly into chromosomes while reading the template strand",
+        "The Golgi apparatus, which converts mRNA into double-stranded DNA",
+        "Peroxisomes, which duplicate the mRNA before sending it to the nucleus"
+      ],
+      "hint": "Consider which cellular compartment hosts translation of an already mature mRNA.",
+      "exp": "Vaccine mRNA remains in the cytoplasm, where it is translated by 80S ribosomes into antigenic protein and subsequently degraded naturally without altering the nuclear genome."
+    },
+    "q_166": {
+      "q": "[Exam-Style · X-Linked Inheritance] Red-green color blindness is inherited as an X-linked recessive trait. If a woman with normal vision whose father was color-blind marries a man with normal vision, what is the probability that a son of this couple will be color-blind?",
+      "correct": "50%, because the mother is a heterozygous carrier (XᴰXᵈ) and passes the color-blindness allele to half of her sons",
+      "distractors": [
+        "0%, because the father has normal vision and blocks expression of the maternal X chromosome in his sons",
+        "100%, because every grandson of a color-blind grandfather obligatorily inherits the mutant X chromosome without segregation",
+        "25%, considering exclusively the male offspring born to a heterozygous couple"
+      ],
+      "hint": "The woman obligatorily inherited the Xᵈ chromosome from her color-blind father; set up the XᴰXᵈ × XᴰY cross for sons (XY) only.",
+      "exp": "Since her father was XᵈY, the normal-vision daughter is XᴰXᵈ. Among sons (who receive Y from their father), 50% receive Xᵈ (color-blind) and 50% receive Xᴰ (normal)."
+    },
+    "q_167": {
+      "q": "[Exam-Style · Pedigree Analysis] In a family, two phenotypically normal parents have a daughter affected by a rare metabolic disorder. Which inheritance pattern directly explains this pedigree finding?",
+      "correct": "Autosomal recessive, since both parents can be asymptomatic heterozygous carriers",
+      "distractors": [
+        "Autosomal dominant with complete penetrance, which requires at least one affected parent regardless of the offspring's biological sex",
+        "Y-linked (holandric), transmitted exclusively from father to son",
+        "Strict mitochondrial, since all offspring of a normal mother would also be affected"
+      ],
+      "hint": "When a trait \"skips\" a generation and affects a daughter of healthy parents, think of heterozygous carriers.",
+      "exp": "Unaffected parents (Aa × Aa) having an affected daughter (aa) is the classic hallmark of autosomal recessive inheritance (and excludes X-linked recessive if the father is unaffected)."
+    },
+    "q_168": {
+      "q": "[Exam-Style · Bottleneck Effect & Conservation] Following a wildfire, a population of 5,000 wildcats was reduced to just 30 survivors. Even if the population size recovers, which genetic consequence persists for generations?",
+      "correct": "Drastic reduction in allelic diversity along with increased genetic drift and homozygosity due to the bottleneck effect",
+      "distractors": [
+        "Immediate increase in the directed mutation rate to restore the exact alleles lost in the fire",
+        "Complete elimination of all deleterious recessive alleles in the first generation after the disaster",
+        "Permanent stabilization of allele frequencies in perfect Hardy-Weinberg equilibrium (p = q = 0.5)"
+      ],
+      "hint": "Consider the impact of a very small effective population size (Nₑ) on rare alleles and drift.",
+      "exp": "A population bottleneck causes stochastic loss of rare alleles via genetic drift and elevates inbreeding even after demographic recovery."
+    }
+  },
+  "cases": {
+    "case_abo_down": {
+      "evidence": {
+        "lines": [
+          "Parental ABO typing: Mother type A · Father type B · First child type O",
+          "Banded metaphase fetal karyotype (ISCN): 47,XY,+21",
+          "Polymorphic marker analysis: two distinct chromosomes 21 of maternal origin"
+        ],
+        "tag": "CLINICAL DATA · FAMILY ABO TYPING & KARYOTYPE"
+      },
+      "steps": [
+        {
+          "opts": [
+            "Mother Iᴬi and Father Iᴮi (both heterozygous)",
+            "Homozygous mother IᴬIᴬ and homozygous father IᴮIᴮ transmitting codominant alleles to the type O child",
+            "Mother IᴬIᴮ and Father ii, because the i allele is completely dominant over Iᴬ and Iᴮ at fertilization",
+            "Biologically impossible to determine parental genotypes without whole-exome sequencing"
+          ],
+          "prompt": "Given that the mother is type A, the father is type B, and the first child is type O (ii), what are the parents' genotypes?",
+          "rationale": "To have a type O (ii) child, each parent must contribute a recessive i allele; therefore, the type A mother is Iᴬi and the type B father is Iᴮi.",
+          "stage": "Step 1/3 · Parental Genotypes in the ABO System"
+        },
+        {
+          "opts": [
+            "Free trisomy of chromosome 21 (Down syndrome, male sex)",
+            "Monosomy of the X sex chromosome (Turner syndrome) with loss of an entire chromosome",
+            "Balanced reciprocal translocation t(9;22) associated with chronic myeloid leukemia in adults",
+            "Complete triploidy (69,XXY) resulting from simultaneous fertilization by two spermatozoa"
+          ],
+          "prompt": "The cytogenetic formula 47,XY,+21 observed in the fetal karyotype characterizes which condition?",
+          "rationale": "47 indicates one extra chromosome (2n+1), XY indicates male chromosomal sex, and +21 specifies the additional copy of autosome 21.",
+          "stage": "Step 2/3 · ISCN Formula Interpretation"
+        },
+        {
+          "opts": [
+            "Nondisjunction of homologous chromosomes in maternal Meiosis I",
+            "Premature separation of identical sister chromatids exclusively during post-zygotic mitosis",
+            "Failure of semiconservative leading-strand replication by DNA Polymerase ε in paternal S phase",
+            "Non-homologous end joining (NHEJ) fusing all acrocentric autosomes in prophase II"
+          ],
+          "prompt": "The presence of two distinct homologous chromosomes 21 of maternal origin indicates an error in which cell division?",
+          "rationale": "When the gamete receives both different homologs (heterodisomy), the error occurred in Meiosis I (failure of homologous chromosomes to separate).",
+          "stage": "Step 3/3 · Meiotic Origin of the Aneuploidy"
+        }
+      ],
+      "summary": "Couple in genetic counseling has questions about family ABO blood typing and a fetal cytogenetic finding.",
+      "title": "Case 6 · ABO Counseling & Trisomy 21 (Exam-Style)"
+    },
+    "case_codeine": {
+      "evidence": {
+        "lines": [
+          "CYP2D6 genotyping: *1/*1×N (functional duplication · Activity Score ≥ 3.0)",
+          "Control VCF line: chr22:42126611 · GT=0/1 · DP=140× · VAF=49% · GQ=99 · FILTER=PASS",
+          "Serum free morphine: 4× above the therapeutic limit after a standard dose of codeine"
+        ],
+        "tag": "RAW DATA · CYP2D6 GENOTYPING + VCF PANEL"
+      },
+      "steps": [
+        {
+          "opts": [
+            "Ultrarapid Metabolizer (CYP2D6 *1/*1×N) converts codeine into excess morphine",
+            "Poor Metabolizer (CYP2D6 *4/*4) completely blocks hepatic O-demethylation into active morphine",
+            "Biallelic mutation in the SLCO1B1 transporter prevented renal excretion of the analgesic and statin",
+            "Complete deficiency of the DPYD enzyme blocked hepatic catabolism of fluorinated pyrimidines"
+          ],
+          "prompt": "Why did Codeine cause severe acute opioid toxicity in this patient?",
+          "rationale": "Codeine is a prodrug; functional CYP2D6 duplication (AS >= 3.0) accelerates its O-demethylation into active morphine.",
+          "stage": "Step 1/3 · Hepatic Metabolism"
+        },
+        {
+          "opts": [
+            "High-confidence heterozygous germline variant",
+            "Technical PCR amplification artifact due to very low read depth (<20×)",
+            "Somatic tumor subclone restricted to less than 10% of cells sampled in liquid biopsy",
+            "Bacterial contamination in the sequencing library with no supporting alternate reads"
+          ],
+          "prompt": "In another test for the patient, a VCF panel shows a variant with VAF = 49%, DP = 140×, GQ = 99, and FILTER = PASS. This indicates:",
+          "rationale": "A VAF of ~50% with 140× depth and GQ 99 is the classic signature of a constitutional heterozygous germline variant.",
+          "stage": "Step 2/3 · VCF Report Verification"
+        },
+        {
+          "opts": [
+            "Avoid Codeine/Tramadol; use a CYP2D6-independent analgesic",
+            "Double the daily oral Codeine dose to compensate for accelerated hepatic drug clearance",
+            "Replace the postoperative analgesic regimen with continuous Simvastatin 80 mg/day",
+            "Maintain the Codeine prescription combined with a selective PARP1 inhibitor to reduce toxicity"
+          ],
+          "prompt": "According to CPIC guidelines for a CYP2D6 UM (*1/*1×N), which prescribing action is safe?",
+          "rationale": "CPIC guidelines contraindicate Codeine and Tramadol in CYP2D6 ultrarapid metabolizers due to the fatal risk of morphine intoxication.",
+          "stage": "Step 3/3 · CPIC Clinical Management"
+        }
+      ],
+      "summary": "Child post-tonsillectomy developed severe somnolence and respiratory depression after a standard dose of Codeine.",
+      "title": "Case 3 · CPIC Pharmacogenetics & Postoperative Emergency"
+    },
+    "case_crispr_casgevy": {
+      "evidence": {
+        "lines": [
+          "Edited target: regulatory region (erythroid enhancer) of the BCL11A repressor",
+          "Target-adjacent motif (SpCas9): 5'-NGG-3' · Predominant cellular repair: NHEJ",
+          "Post-infusion (6 months): Fetal Hemoglobin (HbF) rose from 4% to 42%"
+        ],
+        "tag": "CLINICAL DATA · EX VIVO EDITING IN CD34⁺ STEM CELLS"
+      },
+      "steps": [
+        {
+          "opts": [
+            "Reactivates Fetal Hemoglobin (HbF) production, preventing HbS polymerization",
+            "Replaces all chromosome 11 copies in mature red blood cells with resistant bacterial copies",
+            "Permanently blocks transcription of all α- and γ-globins in adult bone marrow",
+            "Converts plasma glutamic acid into free heme iron during pulmonary circulation"
+          ],
+          "prompt": "Why does inactivation of the BCL11A enhancer drastically reduce vaso-occlusive crises in sickle cell disease?",
+          "rationale": "BCL11A silences γ-globin after birth; disrupting it in erythroid cells restores HbF (α₂γ₂) production, diluting and inhibiting HbS fibers.",
+          "stage": "Step 1/3 · Molecular Therapeutic Strategy"
+        },
+        {
+          "opts": [
+            "Complementary sgRNA + recognition of the 5'-NGG-3' PAM generating a DSB",
+            "Bacterial primase RNA primer paired with DNA Ligase without requiring a PAM motif",
+            "Exclusive recognition of 5'-GU···AG-3' introns by the nuclear U1/U2 spliceosome",
+            "Random single-strand cleavage at any thymine in the genome without guide RNA pairing"
+          ],
+          "prompt": "Which molecular combination enables SpCas9 to make a precise cut in the BCL11A enhancer?",
+          "rationale": "SpCas9 requires pairing of the sgRNA (20 nt) adjacent to a 5'-NGG-3' PAM site to cleave both strands (DSB), followed by NHEJ indels that disrupt the enhancer.",
+          "stage": "Step 2/3 · SpCas9 Nuclease Mechanism"
+        },
+        {
+          "opts": [
+            "No: somatic editing does not alter gametes (germline)",
+            "Yes: 100% of offspring automatically inherit the edit because blood circulates through the gonads",
+            "Yes: only male offspring inherit CRISPR-Cas9 edits performed in bone marrow",
+            "It depends exclusively on maternal nutrition during the first trimester of pregnancy"
+          ],
+          "prompt": "After functional cure of the patient via ex vivo editing of bone marrow stem cells, will their future children inherit this edit?",
+          "rationale": "Somatic gene therapies modify only specific tissues (hematopoietic CD34⁺ cells), leaving gametes unchanged.",
+          "stage": "Step 3/3 · Bioethics & Heritability"
+        }
+      ],
+      "summary": "18-year-old with severe sickle cell disease is evaluated for ex vivo gene therapy with CRISPR-Cas9.",
+      "title": "Case 5 · CRISPR Gene Therapy (Casgevy / HbF · Exam-Style)"
+    },
+    "case_fmr1": {
+      "evidence": {
+        "lines": [
+          "Maternal grandfather (I-1): 85× CGG in the FMR1 5'-UTR (unmethylated promoter)",
+          "Mother (II-2): 29× / 95× CGG in the FMR1 5'-UTR (typical cognitive phenotype)",
+          "Proband (III-1): >240× CGG + marked increase in 5mC at the FMR1 promoter"
+        ],
+        "tag": "RAW DATA · TP-PCR & CpG ASSAY IN FMR1 (Xq27.3)"
+      },
+      "steps": [
+        {
+          "opts": [
+            "Grandfather: Premutation (55–200×) · Grandson: Full Mutation (>200×)",
+            "Grandfather: Stable Normal Allele (≤44× CGG) · Grandson: Intermediate Gray Zone (45–54× CGG)",
+            "Both carry a balanced reciprocal translocation t(9;22) forming the BCR-ABL1 fusion gene",
+            "Intronic GAA repeat expansion with autosomal recessive inheritance typical of Friedreich ataxia"
+          ],
+          "prompt": "The grandfather has 85 CGG repeats in the FMR1 5'-UTR and the grandson has >240 CGG. How are these two alleles classified?",
+          "rationale": "55–200 CGG repeats characterize a premutation (associated with FXTAS); >200 CGG repeats define a full mutation.",
+          "stage": "Step 1/3 · CGG Trinucleotide Repeat Classification"
+        },
+        {
+          "opts": [
+            "CpG hypermethylation and condensation into heterochromatin silence FMR1",
+            "The mutant FMRP protein acquires excessive enzymatic activity causing a toxic gain of function",
+            "A premature termination codon in the last exon escapes NMD, generating an unstable truncated peptide",
+            "The bacterial cAMP-CAP complex prevents docking of the 80S ribosomal subunit onto mRNA"
+          ],
+          "prompt": "Why does the >200 CGG expansion in the grandson cause complete loss of the FMRP protein?",
+          "rationale": "Full expansion induces CpG methylation (5mC) and remodeling into transcriptionally inactive heterochromatin at FMR1.",
+          "stage": "Step 2/3 · Epigenetic Silencing Mechanism"
+        },
+        {
+          "opts": [
+            "Unstable expansion of the CGG premutation during maternal transmission (Anticipation)",
+            "Exclusively paternal imprinting with selective silencing of genes on the human Y chromosome",
+            "Spontaneous reversion of the Philadelphia chromosome during meiosis I of embryonic oogenesis",
+            "Bulmer effect under directional selection reducing additive genetic variance across generations"
+          ],
+          "prompt": "Why did severe disease emerge in childhood in the grandson while the mother (95 CGG) and grandfather had mild/late-onset phenotypes?",
+          "rationale": "Female CGG premutations expand dramatically during oogenesis/early embryogenesis to >200 repeats (X-linked anticipation).",
+          "stage": "Step 3/3 · Maternal Anticipation"
+        }
+      ],
+      "summary": "Boy with speech delay and macroorchidism; maternal grandfather developed late-onset intention tremor (FXTAS).",
+      "title": "Case 4 · Genetic Anticipation & Epigenetics (Fragile X)"
+    },
+    "case_hbs": {
+      "evidence": {
+        "lines": [
+          "WT control (5'-CTGAG-3', DdeI): fragments observed at 175 bp + 119 bp",
+          "Patient sample (DdeI): single band observed at 294 bp",
+          "Hb electrophoresis: HbS = 91% · HbF = 6% · HbA₂ = 3% · HbA = 0%"
+        ],
+        "tag": "RAW DATA · PCR-RFLP DdeI (HBB Exon 1 — 294 bp)"
+      },
+      "steps": [
+        {
+          "opts": [
+            "Missense substitution c.20A>T (p.Glu7Val): replaces glutamate with nonpolar valine",
+            "Frameshift deletion at codon 6 that shifts the reading frame and induces complete mRNA degradation via NMD",
+            "Unstable expansion of CGG repeats in the 5'-UTR of the HBB gene blocking the promoter",
+            "Epigenetic inactivation by hypermethylation of the paternal CpG island silencing the β-globin locus"
+          ],
+          "prompt": "In the analysis of the β-globin chain (HBB, exon 1), which molecular alteration explains fiber polymerization under hypoxia?",
+          "rationale": "The polar → nonpolar substitution (Glu → Val at position 6 of the mature post-Met1 chain / HGVS position 7 p.Glu7Val) creates a hydrophobic nucleation patch that polymerizes deoxy-HbS.",
+          "stage": "Step 1/3 · Molecular Hypothesis"
+        },
+        {
+          "opts": [
+            "Loss of the DdeI site on both alleles → single 294 bp band",
+            "Complete fragmentation of the amplified DNA into a nonspecific necrotic smear along the entire lane",
+            "Duplication of bands on the agarose gel indicating complete trisomy of human chromosome 11",
+            "Simultaneous presence of identical peaks across 4 Sanger channels with no base difference in the sequence"
+          ],
+          "prompt": "When digesting the 294 bp amplicon of HBB exon 1 with the restriction enzyme DdeI (5'-C↓TNAG-3'), which interpretation confirms SS homozygosity?",
+          "rationale": "The c.20A>T transversion changes CTGAG (DdeI site) to CTGTG, abolishing the enzymatic cleavage characteristic of the HbA allele.",
+          "stage": "Step 2/3 · Laboratory Confirmation (PCR-RFLP)"
+        },
+        {
+          "opts": [
+            "25% affected (SS), 50% carrier (AS), and 25% unaffected (AA)",
+            "50% chance of having an affected child (SS), regardless of the genotype inherited from the carrier mother",
+            "100% of male offspring affected due to strictly maternal X-linked recessive inheritance",
+            "0% risk if the father is a heterozygous carrier, since hemoglobin inheritance is strictly mitochondrial"
+          ],
+          "prompt": "Both parents are asymptomatic with sickle cell trait (HbAS). What is the recurrence risk in a subsequent pregnancy?",
+          "rationale": "Classical autosomal recessive inheritance AS × AS follows Mendelian segregation 1 AA : 2 AS : 1 SS.",
+          "stage": "Step 3/3 · Family Genetic Counseling"
+        }
+      ],
+      "summary": "Pediatric patient, 6 years old, recurrent painful dactylitis and normocytic hemolytic anemia.",
+      "title": "Case 1 · Vaso-Occlusive Crises & HbA/HbS Diagnosis"
+    },
+    "case_lynch": {
+      "evidence": {
+        "lines": [
+          "Tumor IHC: MLH1 (+) · PMS2 (+) · MSH2 (ABSENT) · MSH6 (ABSENT)",
+          "Bethesda panel (BAT25/BAT26/NR21/NR24/MONO27): 5/5 markers altered",
+          "MSH2 Exon 5 sequencing: nonsense variant located 310 nt upstream of the last exon-exon junction"
+        ],
+        "tag": "RAW DATA · TUMOR IHC + BETHESDA PANEL + MSH2"
+      },
+      "steps": [
+        {
+          "opts": [
+            "Autosomal Dominant (AD) predisposition",
+            "Autosomal Recessive dependent on consanguinity between asymptomatic carrier parents",
+            "Strictly maternal Mitochondrial Inheritance transmitted only from affected females",
+            "Maternal Uniparental Disomy in the 15q11-q13 region associated with loss of genomic imprinting"
+          ],
+          "prompt": "Multiple cases across 3 generations without skipped generations and with male-to-male transmission suggest which inheritance model?",
+          "rationale": "Continuous vertical transmission in both sexes and father-to-son transmission are classic hallmarks of Autosomal Dominant inheritance.",
+          "stage": "Step 1/3 · Pedigree Pattern"
+        },
+        {
+          "opts": [
+            "MMR (Post-replicative Mismatch Repair)",
+            "NER (Nucleotide Excision Repair of UV-induced thymine dimers)",
+            "BER (Base Excision Repair of deaminated bases mediated by specific glycosylases)",
+            "NHEJ (Non-Homologous End Joining of double-strand breaks during V(D)J recombination in lymphocytes)"
+          ],
+          "prompt": "The panel shows nuclear loss of MSH2/MSH6 on immunohistochemistry and microsatellite instability. Which pathway failed?",
+          "rationale": "The MutSα heterodimer (MSH2–MSH6) recognizes insertion/deletion loops in short repeats after replication (MMR).",
+          "stage": "Step 2/3 · Repair Pathway & Biomarker"
+        },
+        {
+          "opts": [
+            "Degradation via NMD (>55 nt) → PVS1 + PM2 + PP4 (Class 5 Pathogenic)",
+            "Complete escape from NMD producing a hyperactive dominant-positive protein that blocks repair",
+            "Benign synonymous variant with no functional impact on translation or transcript stability (BA1)",
+            "Technical sequencing artifact caused by extremely low coverage and severe strand bias"
+          ],
+          "prompt": "A nonsense variant in MSH2 exon 5 (310 nt upstream of the last EJC) was detected. What is the transcript fate and ACMG classification?",
+          "rationale": "A premature termination codon >55 nt upstream of the last EJC triggers NMD (loss-of-function PVS1 in a gene where LOF is the disease mechanism).",
+          "stage": "Step 3/3 · Therapeutic Decision & ACMG"
+        }
+      ],
+      "summary": "39-year-old male with proximal colorectal adenocarcinoma and family history across 3 consecutive generations.",
+      "title": "Case 2 · Lynch Syndrome & Microsatellite Instability"
+    }
+  },
+  "bnccSkills": {
+    "EM13CNT201": "Analyze and discuss models, theories, and laws proposed across different eras and cultures to explain the origin of life, evolution, and heredity.",
+    "EM13CNT202": "Analyze the diverse manifestations of life across its different levels of organization, as well as favorable environmental conditions and limiting factors.",
+    "EM13CNT205": "Interpret results and make predictions regarding experimental activities, natural phenomena, and technological processes based on concepts of probability and uncertainty.",
+    "EM13CNT208": "Apply the principles of biological evolution to analyze human history, considering human origin, diversification, and dispersal across the planet.",
+    "EM13CNT301": "Formulate questions, develop hypotheses, predictions, and estimates, use measurement instruments, and represent data scientifically.",
+    "EM13CNT303": "Interpret science communication texts addressing Natural Sciences topics, evaluating the consistency of arguments and the coherence of conclusions.",
+    "EM13CNT304": "Analyze and debate controversial situations regarding the application of Natural Sciences knowledge (such as biotechnology and gene editing), grounded in ethical and scientific arguments."
+  },
+  "bnccPlans": {
+    "crispr_bioetica": {
+      "level": "High School (BNCC) & Undergraduate Curriculum",
+      "objectives": [
+        "Identify 5'-NGG-3' (SpCas9) and 5'-TTTV-3' (LbCas12a) PAM sites on both DNA strands.",
+        "Distinguish NHEJ repair (indel-mediated knockout) from HDR (precise template-directed correction) and Base Editing.",
+        "Evaluate specificity (Seed region) and potential off-targets in paralogs (HBD/HBG1)."
+      ],
+      "timeline": [
+        {
+          "action": "Explore Atlas Ch. 6 on adaptive bacterial immunity and Casgevy clinical trials for HbS.",
+          "stage": "Contextualization"
+        },
+        {
+          "action": "Load HBB 57 nt in the CRISPR Workbench, compare SpCas9 vs. LbCas12a targets, and apply HDR editing.",
+          "stage": "PAM Search"
+        },
+        {
+          "action": "Test the off-target scanner and discuss ethical criteria for somatic vs. germline editing.",
+          "stage": "Off-Target Safety"
+        },
+        {
+          "action": "Record a hypothesis in Notes and solve Biotechnology questions in the Quiz.",
+          "stage": "Evaluative Synthesis"
+        }
+      ],
+      "title": "CRISPR-Cas9/Cas12a Genome Editing & Therapeutic Bioethics"
+    },
+    "dogma_hbs": {
+      "level": "High School (BNCC)",
+      "objectives": [
+        "Understand antiparallel 5'→3' transcription from the 3'→5' template strand in the Integrated Central Dogma.",
+        "Relate a single-nucleotide substitution (c.20A>T → GAG>GUG) to the Glu7Val replacement in the Polypeptide Structure (1°–4°) of β-globin.",
+        "Connect 3D folding and Anfinsen's thermal denaturation POE experiment (85 °C) to the gain of a hydrophobic patch and red blood cell sickling (quaternary structure)."
+      ],
+      "timeline": [
+        {
+          "action": "Open Atlas Ch. 1 and Ch. 5 showing the DNA → mRNA → Protein (1°–4° Folding) flow and sickled erythrocytes.",
+          "stage": "Problem Framing"
+        },
+        {
+          "action": "Load HBB (HbS), observe the Integrated Central Dogma (Nucleus → Pore → 80S Ribosome), and locate codon 7 on the duplex strand.",
+          "stage": "Continuous Dogma & Workbench"
+        },
+        {
+          "action": "Open Structure (1°–4°), test Anfinsen's thermal denaturation POE at 85 °C (tertiary structure), and compare HbS vs. cured HbA red blood cells in Quaternary Structure.",
+          "stage": "Structure (1°–4°) & Anfinsen"
+        },
+        {
+          "action": "Complete Mission 7 (\"Save the Red Blood Cell\"), solve 4 Quiz questions (Exam-Style / Molecular), or generate an A4 Type A+B Worksheet.",
+          "stage": "Formative Check"
+        }
+      ],
+      "title": "From DNA to Clinical Phenotype: Central Dogma & Sickle Cell Disease (HbS)"
+    },
+    "genomica_clinica": {
+      "level": "Undergraduate / Graduate / Research (Health & Biology — 90 min)",
+      "objectives": [
+        "Interpret RFLP gel electrophoresis (DdeI HbA vs. HbS) and SantaLucia Tm thermodynamics.",
+        "Distinguish germline variants (VAF ~50%/100%) from somatic variants and artifacts in a VCF file.",
+        "Apply ACMG 2015 criteria and CPIC Pharmacogenetics guidelines to clinical management."
+      ],
+      "timeline": [
+        {
+          "action": "Simulate diagnostic HBB PCR-RFLP (294 bp) and verify DdeI bands on the virtual gel.",
+          "stage": "Diagnostic Workbench"
+        },
+        {
+          "action": "Open Clinical Genomics → Mini-NGS & VCF and analyze DP, VAF, and Fwd/Rev pileups for TP53 and KRAS.",
+          "stage": "NGS/VCF Interpretation"
+        },
+        {
+          "action": "Combine ACMG evidence criteria (PS3/PM1/PP3) and adjust Codeine prescribing for a CYP2D6 UM.",
+          "stage": "Clinical Report & CPIC"
+        },
+        {
+          "action": "Complete the Multi-Stage Clinical Case on Lynch Syndrome / CYP2D6.",
+          "stage": "Case Study"
+        }
+      ],
+      "title": "Modern Molecular Diagnostics: PCR-RFLP, ACMG/AMP & Mini-NGS VCF"
+    },
+    "heredogramas_citogen": {
+      "level": "High School (BNCC — 50 min)",
+      "objectives": [
+        "Interpret standardized NSGC pedigree symbols to distinguish AD, AR, XR, and mitochondrial inheritance.",
+        "Relate segregation errors in Meiosis I and Meiosis II to human aneuploidies (trisomy 21, Turner, Klinefelter).",
+        "Read basic ISCN cytogenetic formulas (47,XX,+21; 45,X) in the Interactive Karyotype."
+      ],
+      "timeline": [
+        {
+          "action": "Explore Atlas Ch. 9 (Mitosis, Meiosis I/II, and Nondisjunction) comparing n+1 and n−1 gametes.",
+          "stage": "Visual Foundations"
+        },
+        {
+          "action": "Open Pedigrees & Bayes in the Workbench, compare AR vs. XR patterns, and test the NSGC builder.",
+          "stage": "Pedigree Analysis"
+        },
+        {
+          "action": "Inspect Trisomy 21, Turner Syndrome, and Robertsonian Translocation in the Interactive Karyotype.",
+          "stage": "Karyotype & Nondisjunction"
+        },
+        {
+          "action": "Solve Case 6 (ABO & Trisomy 21 Counseling) in the Clinical Cases tab.",
+          "stage": "Clinical Case & Synthesis"
+        }
+      ],
+      "title": "Pedigrees (NSGC), Human Karyotype & Meiotic Nondisjunction"
+    },
+    "mapeamento_grad": {
+      "level": "Undergraduate (Genetics — 90 min)",
+      "objectives": [
+        "Compare coupling (Cis) and repulsion (Trans) phases in two-point testcrosses.",
+        "Order 3 loci from the 8 phenotypic classes and calculate the coefficient of coincidence (c) and interference (I = 1 − c).",
+        "Distinguish observed distance (% recomb.) from Haldane and Kosambi mapping functions and interpret LOD Score (≥ 3.0)."
+      ],
+      "timeline": [
+        {
+          "action": "Compare r = 0.20 vs. 0.40 in Genetic Linkage, contrasting % recomb., Haldane, and Kosambi.",
+          "stage": "Cis/Trans Phase & Map Functions"
+        },
+        {
+          "action": "Identify parental, SCO1, SCO2, and DCO classes to determine the middle gene and calculate I = 1 − c.",
+          "stage": "Three-Point Mapping (8 Classes)"
+        },
+        {
+          "action": "Evaluate statistical evidence of linkage (Z = log₁₀) and explore D′/r² in population genetics.",
+          "stage": "LOD Score & Linkage Disequilibrium"
+        },
+        {
+          "action": "Solve hard-level Linkage questions in the Quiz and generate an A4 Worksheet for the class.",
+          "stage": "Synthesis & Assessment Sheet"
+        }
+      ],
+      "title": "Genetic Linkage, Three-Point Mapping, Interference & LOD Score"
+    },
+    "mendel_epistasia": {
+      "level": "High School (BNCC — 50 min)",
+      "objectives": [
+        "Predict phenotypic and genotypic ratios in monohybrid/dihybrid crosses and the ABO blood group system.",
+        "Explain deviations from 9:3:3:1 due to epistasis (Labrador 9:3:4 / squash 12:3:1 / complementary 9:7).",
+        "Distinguish independent assortment (50% recomb.) from linked genes on the same chromosome."
+      ],
+      "timeline": [
+        {
+          "action": "Project 2×2 and 4×4 Punnett squares using Projector Mode and Answer Curtain for collective prediction.",
+          "stage": "Visual Review"
+        },
+        {
+          "action": "Test codominance/multiple alleles (ABO) and Recessive Epistasis (Labrador 9:3:4) in the Mendel module.",
+          "stage": "ABO System & Epistasis"
+        },
+        {
+          "action": "Adjust the recombination frequency (r) from 50% to 20% and observe chiasmata in Prophase I.",
+          "stage": "Introductory Genetic Linkage"
+        },
+        {
+          "action": "Export an anti-cheating exam booklet (Type A/B) for homework.",
+          "stage": "Quick Assessment"
+        }
+      ],
+      "title": "From Mendel's 1st & 2nd Laws to Epistasis & the ABO System"
+    },
+    "popgen_evolucao": {
+      "level": "High School (BNCC) & Undergraduate Evolutionary Biology",
+      "objectives": [
+        "Calculate allele (p, q) and genotype (p², 2pq, q²) frequencies from affected individuals (aa).",
+        "Test equilibrium deviations with χ² (df = 1) and interpret heterozygote advantage (w_Aa > w_AA).",
+        "Simulate population bottlenecks and stochastic drift in populations with reduced Ne."
+      ],
+      "timeline": [
+        {
+          "action": "Demonstrate the 5 assumptions of the Hardy-Weinberg null model in Atlas Ch. 8.",
+          "stage": "Null Model"
+        },
+        {
+          "action": "Use the PopGen calculator in q² mode and then with observed counts (χ²).",
+          "stage": "Population Estimation"
+        },
+        {
+          "action": "Compare Ne = 40 vs. Ne = 500 with and without a G15–22 Bottleneck across the 5 drift replicates.",
+          "stage": "Monte Carlo Simulation"
+        },
+        {
+          "action": "Answer 3 Exam-Style Questions on Evolution & Populations.",
+          "stage": "Debate & Mock Exam"
+        }
+      ],
+      "title": "Hardy-Weinberg Equilibrium, Genetic Drift & Natural Selection"
+    }
+  }
+}

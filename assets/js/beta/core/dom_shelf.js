@@ -7,7 +7,18 @@
 
 import { hydrateIcons } from '../icons.js';
 import { vaultFetch } from './session_client.js';
-import { getLang, translateElementIfNeeded } from './i18n.js';
+import { getLang, ensureNamespace, translateElementIfNeeded } from './i18n.js';
+
+function namespaceForHost(host) {
+  const id = String(host?.id || '');
+  if (!id) return '';
+  if (id === 'view-atlas') return 'atlas';
+  if (id === 'view-evaluation') return 'eval_ui';
+  if (id === 'guides-dialog') return 'guides';
+  if (id === 'lab-panel-dogma' || /^(?:replication|transcription|ribosome|protein)-dialog$/.test(id)) return 'studios';
+  if (id.startsWith('lab-panel-')) return 'labs';
+  return '';
+}
 
 const shelfMap = new WeakMap();
 const inFlightMap = new WeakMap();
@@ -19,7 +30,11 @@ function finalizeHydration(host, tpl, frag) {
   host.querySelectorAll('i.fas, i.far, i.fab').forEach((ic) => ic.setAttribute('aria-hidden', 'true'));
   const lang = getLang();
   host.dataset.i18nLang = lang;
-  if (lang !== 'pt-BR') translateElementIfNeeded(host);
+  if (lang !== 'pt-BR') {
+    const ns = namespaceForHost(host);
+    if (ns) ensureNamespace(ns);
+    translateElementIfNeeded(host);
+  }
   return true;
 }
 
@@ -81,6 +96,8 @@ export function unshelveHost(host) {
   const lang = getLang();
   if (host.dataset.i18nLang !== lang) {
     host.dataset.i18nLang = lang;
+    const ns = namespaceForHost(host);
+    if (ns && lang !== 'pt-BR') ensureNamespace(ns);
     translateElementIfNeeded(host);
   }
   return true;

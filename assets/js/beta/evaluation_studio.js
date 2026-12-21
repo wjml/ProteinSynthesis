@@ -946,6 +946,7 @@ export function initEvaluationStudio({
   });
 
   rebuildStaticDeck().then(renderQuiz);
+  window.addEventListener('ps:lang-changed', () => { rebuildStaticDeck().then(renderQuiz); });
 
   const startMistakesReview = () => {
     mistakesQueue = getJsonPrefArray('proteinSynthesis.quizMistakes', []);
