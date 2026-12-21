@@ -374,11 +374,14 @@ export function initGuidesHub({
     }
   };
 
-  const mountModal = () => {
+  let mountPromise = null;
+  const mountModal = async () => {
     if (mounted) return;
-    hydrateLazyHost?.(dialog);
-    hydrateIcons(dialog);
-    mounted = true;
+    if (mountPromise) return mountPromise;
+    mountPromise = (async () => {
+      await hydrateLazyHost?.(dialog);
+      hydrateIcons(dialog);
+      mounted = true;
 
     $('guides-close-btn')?.addEventListener('click', () => dialog.close());
     $('guides-done-btn')?.addEventListener('click', () => dialog.close());
@@ -412,12 +415,14 @@ export function initGuidesHub({
       searchQuery = e.target.value || '';
       renderNav();
     });
+    })();
+    return mountPromise;
   };
 
-  const open = (targetId = 'full') => {
+  const open = async (targetId = 'full') => {
     contextModuleId = detectCurrentContextId();
     unshelveHost?.(dialog);
-    mountModal();
+    await mountModal();
     if (targetId === 'tour' || targetId === 'ultra') {
       activeView = 'tour';
     } else if (targetId && MODULE_MINI_GUIDES_MAP[targetId]) {

@@ -91,16 +91,15 @@ test('v132 — build_prod.mjs gera dist/ ofuscado CSP-safe, zero sourcemaps, .br
   assert.ok(distHtml.includes(`/assets/b/${manifest.entry.betaCss}`));
   assert.ok(distHtml.includes(`/assets/b/${manifest.entry.fontsCss}`));
 
-  // dist/sw.js na versão atual com todos os arquivos existentes em dist/
+  // dist/sw.js compilado/ofuscado sem eval/Function + todos os assets do manifesto existentes em dist/
   const distSw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
-  assert.match(distSw, new RegExp(`protein-synthesis-beta-${EXPECTED_SW_VER}`));
-  const coreMatch = distSw.match(/const\s+BETA_CORE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
-  const lazyMatch = distSw.match(/const\s+BETA_LAZY_ASSETS\s*=\s*\[([\s\S]*?)\];/);
-  assert.ok(coreMatch && lazyMatch);
-  const allSwEntries = [...coreMatch[1].matchAll(/'([^']+)'/g), ...lazyMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  for (const rel of allSwEntries) {
-    const clean = rel === './' ? 'beta.html' : rel.replace(/^\.\//, '');
-    assert.equal(fs.existsSync(path.join(DIST, clean)), true, `Asset do dist/sw.js ausente: ${rel}`);
+  assert.ok(distSw.length > 500, 'dist/sw.js deve existir e ser não-vazio');
+  assert.doesNotMatch(distSw, /\beval\s*\(|\bnew\s+Function\s*\(/, 'dist/sw.js não deve violar CSP');
+  for (const name of [manifest.entry.appJs, manifest.entry.workerJs, manifest.entry.betaCss, manifest.entry.fontsCss, ...manifest.chunks]) {
+    assert.equal(fs.existsSync(path.join(DIST, 'assets/b', name)), true, `Bundle ausente em dist/: ${name}`);
+  }
+  for (const fid of (manifest.fragments || [])) {
+    assert.equal(fs.existsSync(path.join(DIST, 'fragments', `${fid}.html`)), true, `Fragmento ausente em dist/: ${fid}`);
   }
 });
 

@@ -1,6 +1,6 @@
-const CACHE_BETA = 'protein-synthesis-beta-v136';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v136';
-const CACHE_META = 'protein-synthesis-meta-v136';
+const CACHE_BETA = 'protein-synthesis-beta-v137';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v137';
+const CACHE_META = 'protein-synthesis-meta-v137';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 
@@ -135,17 +135,61 @@ async function isOfflineAuthorized() {
   }
 }
 
-async function setOfflineAuthorizationState({ authorized, expiresAt = 0, jti = '' }) {
+async function setOfflineAuthorizationState({ authorized, offlineToken = '' }) {
   const meta = await caches.open(CACHE_META);
-  if (authorized) {
-    const body = JSON.stringify({ authorized: true, exp: Number(expiresAt) || 0, jti: String(jti || '') });
+  if (!authorized || !offlineToken) {
+    await meta.delete(OFFLINE_AUTH_KEY);
+    await caches.delete(CACHE_BETA);
+    return false;
+  }
+  // Validação obrigatória no servidor dentro do próprio SW (impede bypass via DevTools postMessage)
+  try {
+    const checkRes = await fetch('/api/v1/offline/status', {
+      headers: { 'X-PS-Offline-Token': String(offlineToken) },
+      cache: 'no-store'
+    });
+    if (!checkRes.ok) throw new Error('status_failed');
+    const checkData = await checkRes.json();
+    if (!checkData || checkData.authorized !== true) {
+      await meta.delete(OFFLINE_AUTH_KEY);
+      await caches.delete(CACHE_BETA);
+      return false;
+    }
+    const body = JSON.stringify({
+      authorized: true,
+      exp: Number(checkData.expiresAt) || 0,
+      jti: String(checkData.jti || '')
+    });
     await meta.put(OFFLINE_AUTH_KEY, new Response(body, { headers: { 'Content-Type': 'application/json' } }));
     const cache = await caches.open(CACHE_BETA);
     await Promise.allSettled(BETA_CORE_ASSETS.map((url) => cache.add(url).catch(() => null)));
     await warmupLazyAssets(cache);
-  } else {
-    await meta.delete(OFFLINE_AUTH_KEY);
-    await caches.delete(CACHE_BETA);
+    // Busca manifesto privado de chunks lazy + fragmentos (em produção dist/)
+    const manRes = await fetch('/api/v1/offline/fragments-manifest', {
+      headers: { 'X-PS-Offline-Token': String(offlineToken) },
+      cache: 'no-store'
+    }).catch(() => null);
+    if (manRes && manRes.ok) {
+      const man = await manRes.json().catch(() => ({}));
+      const extraLazy = Array.isArray(man.lazyAssets) ? man.lazyAssets : [];
+      for (let i = 0; i < extraLazy.length; i += 4) {
+        await Promise.allSettled(
+          extraLazy.slice(i, i + 4).map((url) => cache.match(url).then((hit) => (hit ? null : cache.add(url).catch(() => null))))
+        );
+      }
+      const frags = Array.isArray(man.fragments) ? man.fragments : [];
+      for (let i = 0; i < frags.length; i += 4) {
+        await Promise.allSettled(
+          frags.slice(i, i + 4).map(async (fragUrl) => {
+            const r = await fetch(fragUrl, { headers: { 'X-PS-Offline-Token': String(offlineToken) } }).catch(() => null);
+            if (r && r.ok) await cache.put(new Request(fragUrl), r);
+          })
+        );
+      }
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -179,8 +223,8 @@ self.addEventListener('message', (event) => {
   }
   if (event.data && event.data.type === 'SET_OFFLINE_AUTH') {
     event.waitUntil(
-      setOfflineAuthorizationState(event.data).then(() => {
-        event.source?.postMessage({ type: 'OFFLINE_AUTH_SYNCED', authorized: Boolean(event.data.authorized) });
+      setOfflineAuthorizationState(event.data).then((ok) => {
+        event.source?.postMessage({ type: 'OFFLINE_AUTH_SYNCED', authorized: Boolean(ok) });
       })
     );
   }
@@ -207,7 +251,20 @@ function isClassicRequest(url) {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin')) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/admin')) return;
+  if (url.pathname.startsWith('/api/')) {
+    if (!url.pathname.startsWith('/api/v1/fragments/')) return;
+    event.respondWith(
+      fetch(event.request).catch(async () => {
+        if (!(await isOfflineAuthorized())) {
+          return new Response('', { status: 503, statusText: 'Offline' });
+        }
+        const hit = await caches.match(new Request(url.pathname));
+        return hit || new Response('', { status: 503, statusText: 'Offline' });
+      })
+    );
+    return;
+  }
 
   const targetCache = isClassicRequest(url) ? CACHE_CLASSIC : CACHE_BETA;
 

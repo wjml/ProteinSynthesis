@@ -145,6 +145,27 @@ const MIME_BY_EXT = {
   '.svg': 'image/svg+xml; charset=utf-8'
 };
 
+export function sendPrecompressedFile(req, res, filePath, { contentType, cacheControl = 'no-cache' } = {}) {
+  const ae = String(req.headers['accept-encoding'] || '');
+  const enc = acceptsEncoding(ae, 'br') ? 'br' : (acceptsEncoding(ae, 'gzip') ? 'gzip' : null);
+  if (contentType) res.setHeader('Content-Type', contentType);
+  res.setHeader('Cache-Control', cacheControl);
+  if (enc) {
+    const compressedPath = `${filePath}.${enc}`;
+    try {
+      const stat = fs.statSync(compressedPath);
+      if (stat.isFile()) {
+        res.setHeader('Content-Encoding', enc);
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.setHeader('Content-Length', String(stat.size));
+        if (req.method === 'HEAD') return res.status(200).end();
+        return res.sendFile(compressedPath);
+      }
+    } catch { /* fallback to raw */ }
+  }
+  return res.sendFile(filePath);
+}
+
 export function createPrecompressedStaticMiddleware(rootDir, { immutable = false, maxAgeSec = 0 } = {}) {
   const resolvedRoot = path.resolve(rootDir);
   return (req, res, next) => {

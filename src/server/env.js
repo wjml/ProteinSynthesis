@@ -137,6 +137,7 @@ export function loadEnvConfig(rawEnv = process.env) {
     serveDist: parseBool(rawEnv.SERVE_DIST, isProd),
     buildObfuscateLevel,
     buildDomainLock: parseCsvSet(rawEnv.BUILD_DOMAIN_LOCK, { lowercase: true }),
+    buildWatermarkId: String(rawEnv.BUILD_WATERMARK_ID || 'ProteinSynthesis-3.0').trim().slice(0, 64),
     jsonBodyLimit: String(rawEnv.JSON_BODY_LIMIT || '256kb').trim(),
     compressMaxBufferBytes: parseIntClamped(rawEnv.COMPRESS_MAX_BUFFER_BYTES, 2 * 1024 * 1024, 65_536, 16 * 1024 * 1024),
 

@@ -328,11 +328,14 @@ export function initSettingsModal({
     }
   };
 
-  const mountModal = () => {
+  let mountPromise = null;
+  const mountModal = async () => {
     if (mounted) return;
-    hydrateLazyHost?.(dialog);
-    hydrateIcons(dialog);
-    mounted = true;
+    if (mountPromise) return mountPromise;
+    mountPromise = (async () => {
+      await hydrateLazyHost?.(dialog);
+      hydrateIcons(dialog);
+      mounted = true;
 
     $('settings-close-btn')?.addEventListener('click', () => dialog.close());
     $('settings-done-btn')?.addEventListener('click', () => dialog.close());
@@ -722,11 +725,13 @@ export function initSettingsModal({
       await refreshAdminPanel();
       showToast?.('Sessão administrativa encerrada.', 'fa-check');
     });
+    })();
+    return mountPromise;
   };
 
-  const openModal = (focusSection = null) => {
+  const openModal = async (focusSection = null) => {
     unshelveHost?.(dialog);
-    mountModal();
+    await mountModal();
     syncFormFromLiveState();
     if (!dialog.open) dialog.showModal();
     if (focusSection) {

@@ -76,12 +76,12 @@ export async function vaultFetch(endpoint, opts = {}) {
   return res;
 }
 
-async function postOfflineAuthToSw({ authorized, expiresAt = 0, jti = '' }) {
+async function postOfflineAuthToSw({ authorized, offlineToken = '', expiresAt = 0, jti = '' }) {
   if (!('serviceWorker' in navigator)) return;
   try {
     const reg = await navigator.serviceWorker.ready;
     const target = reg.active || navigator.serviceWorker.controller;
-    target?.postMessage({ type: 'SET_OFFLINE_AUTH', authorized: Boolean(authorized), expiresAt, jti });
+    target?.postMessage({ type: 'SET_OFFLINE_AUTH', authorized: Boolean(authorized), offlineToken, expiresAt, jti });
   } catch { /* ignore */ }
 }
 
@@ -99,7 +99,7 @@ export async function syncOfflineAuthorizationWithSw() {
     if (!res.ok) return { authorized: true, offlineFallback: true };
     const data = await res.json();
     if (data.authorized) {
-      await postOfflineAuthToSw({ authorized: true, expiresAt: data.expiresAt || stored.exp, jti: data.jti || '' });
+      await postOfflineAuthToSw({ authorized: true, offlineToken: stored.token, expiresAt: data.expiresAt || stored.exp, jti: data.jti || '' });
       return { authorized: true, expiresAt: data.expiresAt || stored.exp };
     }
     saveStoredOfflineToken('', 0);
@@ -152,7 +152,7 @@ export async function authorizeAdminOffline() {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Não foi possível autorizar o modo offline.');
   saveStoredOfflineToken(data.offlineToken, data.expiresAt);
-  await postOfflineAuthToSw({ authorized: true, expiresAt: data.expiresAt, jti: data.jti });
+  await postOfflineAuthToSw({ authorized: true, offlineToken: data.offlineToken, expiresAt: data.expiresAt, jti: data.jti });
   return data;
 }
 

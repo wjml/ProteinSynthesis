@@ -6,22 +6,46 @@
  */
 
 import { hydrateIcons } from '../icons.js';
+import { vaultFetch } from './session_client.js';
 
 const shelfMap = new WeakMap();
+const inFlightMap = new WeakMap();
 
-/**
- * Clona <template data-lazy-tpl> filho direto de `host`, remove o template,
- * hidrata ícones SVG locais e marca ícones decorativos com aria-hidden="true".
- */
-export function hydrateLazyHost(host) {
-  if (!host) return false;
-  const tpl = host.querySelector(':scope > template[data-lazy-tpl]');
-  if (!tpl) return false;
-  host.appendChild(tpl.content.cloneNode(true));
+function finalizeHydration(host, tpl, frag) {
+  host.appendChild(frag);
   tpl.remove();
   hydrateIcons(host);
   host.querySelectorAll('i.fas, i.far, i.fab').forEach((ic) => ic.setAttribute('aria-hidden', 'true'));
   return true;
+}
+
+/**
+ * Hidrata <template data-lazy-tpl> filho direto de `host`:
+ * - Em dev: clona tpl.content imediatamente (síncrono no mesmo tick)
+ * - Em produção (dist/): busca o fragmento sob demanda via /api/v1/fragments/:id (X-PS-Session)
+ */
+export async function hydrateLazyHost(host) {
+  if (!host) return false;
+  const tpl = host.querySelector(':scope > template[data-lazy-tpl]');
+  if (!tpl) return false;
+  if (tpl.content && tpl.content.childNodes.length > 0) {
+    return finalizeHydration(host, tpl, tpl.content.cloneNode(true));
+  }
+  const fragId = String(tpl.getAttribute('data-lazy-tpl') || '').trim();
+  if (!/^f-[a-f0-9]{8}$/.test(fragId)) return false;
+  if (inFlightMap.has(host)) return inFlightMap.get(host);
+  const job = (async () => {
+    const res = await vaultFetch(`/api/v1/fragments/${fragId}`);
+    if (!res.ok) return false;
+    const html = await res.text();
+    const currentTpl = host.querySelector(':scope > template[data-lazy-tpl]');
+    if (!currentTpl) return false;
+    const tmp = document.createElement('template');
+    tmp.innerHTML = html;
+    return finalizeHydration(host, currentTpl, tmp.content);
+  })().finally(() => { inFlightMap.delete(host); });
+  inFlightMap.set(host, job);
+  return job;
 }
 
 /**

@@ -440,7 +440,7 @@ async function initAdmin() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { showToast(data.error || 'Erro ao autorizar offline.'); return; }
     saveOfflineToken(data.offlineToken, data.expiresAt);
-    await postSwOfflineAuth({ authorized: true, expiresAt: data.expiresAt, jti: data.jti });
+    await postSwOfflineAuth({ authorized: true, offlineToken: data.offlineToken, expiresAt: data.expiresAt, jti: data.jti });
     await loadDashboard();
     showToast('Modo Offline 100% autorizado neste dispositivo.');
   });

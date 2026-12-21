@@ -1,12 +1,12 @@
 /**
  * scripts/build_prod.mjs
- * Pipeline de build de produção (dist/) para ProteinSynthesis 3.0:
+ * Pipeline de build de produção (dist/) para ProteinSynthesis 3.0 (v137+):
  * - Bundling ESM com code-splitting (esbuild) + Web Worker isolado com hash
- * - Minificação, mangling, tree-shaking e zero sourcemaps
- * - Ofuscação seletiva CSP-safe (browser-no-eval, zero eval/Function, 60 fps nos renderers SVG)
- * - Bundling/minificação CSS com resolução de @import/@layer
- * - Pré-compressão estática Brotli (q=11) e Gzip (level=9)
- * - Geração de dist/beta.html, dist/sw.js e dist/build-manifest.json
+ * - Classificação determinística em 3 tiers via esbuild metafile (H=60fps SVG, S=sensível, M=UI)
+ * - Ofuscação seletiva CSP-safe (browser-no-eval, zero eval/Function, wrappersType: 'function')
+ * - Minificação HTML segura + extração dos 17 <template data-lazy-tpl> para dist/fragments/
+ * - dist/sw.js minificado/ofuscado sem expor lista de chunks
+ * - Marca d'água criptográfica HMAC de autoria + pré-compressão estática Brotli q=11 e Gzip 9
  */
 
 import fs from 'node:fs';
@@ -25,9 +25,37 @@ const ROOT = path.resolve(__dirname, '..');
 
 const COMPRESSIBLE_EXT_RE = /\.(?:js|css|html|json|svg)$/i;
 const FORBIDDEN_EVAL_RE = /\beval\s*\(|\bnew\s+Function\s*\(/;
+const SENSITIVE_INPUT_RE = /(?:session_client|telemetry|evaluation_studio|pedagogy_|quiz_bank|guides_data|_engine|bioinformatics)\.js$/i;
+const HOT_RENDERER_INPUT_RE = /(?:_renderer|svg_3d_defs|svg_scene_pool|dna_glyphs|replication_primitives|visuals_|aa_svg_structures)\.js$/i;
+const BLOCK_TAGS = 'html|head|body|meta|link|title|header|nav|main|section|article|aside|footer|div|dialog|template|form|fieldset|table|thead|tbody|tr|td|th|ul|ol|li|dl|dt|dd|details|summary|h[1-6]|p|hr|br|select|option|optgroup|script|style';
+const BLOCK_OPEN_RE = new RegExp(`\\s+(<(?:${BLOCK_TAGS})(?:\\s|>|\\/))`, 'gi');
+const BLOCK_CLOSE_RE = new RegExp(`(<\\/(?:${BLOCK_TAGS})>)\\s+`, 'gi');
+const BLOCK_AFTER_OPEN_RE = new RegExp(`(<(?:${BLOCK_TAGS})(?:\\s[^>]*)?>)\\s+`, 'gi');
+const BLOCK_BEFORE_CLOSE_RE = new RegExp(`\\s+(<\\/(?:${BLOCK_TAGS})>)`, 'gi');
 
 function sha256Hex8(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8);
+}
+
+export function minifyHtmlSafe(html = '') {
+  const protectedBlocks = [];
+  let out = String(html || '').replace(/<(textarea|pre)\b[^>]*>[\s\S]*?<\/\1>/gi, (match) => {
+    const idx = protectedBlocks.length;
+    protectedBlocks.push(match);
+    return `\u0000PSPROT${idx}\u0000`;
+  });
+  out = out
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/[\r\n\t ]+/g, ' ')
+    .replace(BLOCK_OPEN_RE, '$1')
+    .replace(BLOCK_CLOSE_RE, '$1')
+    .replace(BLOCK_AFTER_OPEN_RE, '$1')
+    .replace(BLOCK_BEFORE_CLOSE_RE, '$1')
+    .trim();
+  for (let i = 0; i < protectedBlocks.length; i++) {
+    out = out.replace(`\u0000PSPROT${i}\u0000`, protectedBlocks[i]);
+  }
+  return out;
 }
 
 function copyDirRecursive(src, dest) {
@@ -51,7 +79,14 @@ function walkFiles(dir, out = []) {
   return out;
 }
 
-function getObfuscationOptions({ level, isHotRenderer, isWorker, domainLockList }) {
+function classifyChunkTier(fileName, inputPaths = [], { workerJsName, appJsName }) {
+  if (fileName === workerJsName || fileName === appJsName) return 'S';
+  if (inputPaths.some((p) => SENSITIVE_INPUT_RE.test(p))) return 'S';
+  if (inputPaths.some((p) => HOT_RENDERER_INPUT_RE.test(p))) return 'H';
+  return 'M';
+}
+
+function getObfuscationOptions({ level, tier, isWorker, domainLockList }) {
   const base = {
     target: 'browser-no-eval',
     ignoreImports: true,
@@ -74,22 +109,28 @@ function getObfuscationOptions({ level, isHotRenderer, isWorker, domainLockList 
     domainLock: !isWorker && domainLockList.length > 0 ? domainLockList : []
   };
 
-  if (isHotRenderer) {
+  if (tier === 'H') {
     return {
       ...base,
       stringArrayEncoding: ['base64'],
       stringArrayThreshold: 0.4,
       stringArrayWrappersCount: 1,
+      stringArrayWrappersType: 'variable',
       splitStrings: false
     };
   }
 
-  if (level === 'strong') {
+  if (tier === 'S') {
     return {
       ...base,
       stringArrayEncoding: ['rc4'],
-      stringArrayThreshold: 0.9,
+      stringArrayThreshold: level === 'strong' ? 1.0 : 0.9,
+      stringArrayIndexShift: true,
+      stringArrayWrappersType: 'function',
       stringArrayWrappersCount: 2,
+      stringArrayWrappersChainedCalls: true,
+      stringArrayWrappersParametersMaxCount: 4,
+      stringArrayCallsTransformThreshold: 0.85,
       splitStrings: true,
       splitStringsChunkLength: 10
     };
@@ -98,8 +139,12 @@ function getObfuscationOptions({ level, isHotRenderer, isWorker, domainLockList 
   return {
     ...base,
     stringArrayEncoding: ['rc4'],
-    stringArrayThreshold: 0.75,
+    stringArrayThreshold: level === 'strong' ? 0.9 : 0.8,
+    stringArrayIndexShift: true,
+    stringArrayWrappersType: 'function',
     stringArrayWrappersCount: 2,
+    stringArrayWrappersParametersMaxCount: 3,
+    stringArrayCallsTransformThreshold: 0.75,
     splitStrings: false
   };
 }
@@ -115,17 +160,30 @@ function parseCliArgs(argv = process.argv.slice(2)) {
 
 export async function buildProd(opts = {}) {
   const startedAt = Date.now();
+  const builtIso = new Date().toISOString();
   const distDir = path.resolve(opts.distDir || path.join(ROOT, 'dist'));
   const bundleDir = path.join(distDir, 'assets', 'b');
+  const fragmentsDir = path.join(distDir, 'fragments');
   const rawLevel = String(opts.obfuscateLevel ?? env.buildObfuscateLevel ?? 'standard').trim().toLowerCase();
   const obfuscateLevel = ['none', 'standard', 'strong'].includes(rawLevel) ? rawLevel : 'standard';
   const domainLockList = Array.isArray(opts.domainLock)
     ? opts.domainLock.filter(Boolean)
     : [...(env.buildDomainLock || [])];
 
+  const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const swVersionMatch = swSrc.match(/protein-synthesis-beta-(v\d+)/);
+  const version = swVersionMatch ? swVersionMatch[1] : 'v137';
+
+  const watermarkHex = crypto
+    .createHmac('sha256', env.sessionSecret)
+    .update(`${version}|${env.buildWatermarkId}|${builtIso.slice(0, 10)}`)
+    .digest('hex')
+    .slice(0, 16);
+
   // 1. Limpar e recriar dist/
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(bundleDir, { recursive: true });
+  fs.mkdirSync(fragmentsDir, { recursive: true });
 
   // 2. Build do Web Worker bio_worker.js isolado com hash determinístico
   const workerRes = await esbuild.build({
@@ -175,27 +233,38 @@ export async function buildProd(opts = {}) {
     plugins: [rewriteWorkerPlugin]
   });
 
-  const jsOutputs = Object.keys(appRes.metafile.outputs)
-    .map((p) => path.basename(p))
-    .filter((f) => f.endsWith('.js'));
+  const inputsByFile = new Map();
+  for (const [outPath, meta] of Object.entries(appRes.metafile.outputs)) {
+    const baseName = path.basename(outPath);
+    if (baseName.endsWith('.js')) {
+      inputsByFile.set(baseName, Object.keys(meta.inputs || {}));
+    }
+  }
+
+  const jsOutputs = [...inputsByFile.keys()];
   const appJsName = jsOutputs.find((f) => /^app\.[A-Za-z0-9_-]+\.js$/.test(f));
   if (!appJsName) throw new Error('[build] Falha ao localizar bundle principal app.[hash].js');
   const chunkJsNames = jsOutputs.filter((f) => f !== appJsName).sort();
 
-  // 4. Ofuscação seletiva CSP-safe (preservando 60 fps nos renderers SVG e zero eval/Function)
+  // Injetar marca d'água criptográfica de autoria no bundle de entrada antes da ofuscação RC4
+  const appEntryPath = path.join(bundleDir, appJsName);
+  const appEntrySrc = fs.readFileSync(appEntryPath, 'utf8');
+  fs.writeFileSync(appEntryPath, `${appEntrySrc}\nglobalThis[Symbol.for("ps.build.wm")]="${watermarkHex}";`, 'utf8');
+
+  // 4. Ofuscação seletiva em 3 tiers orientada por metafile (CSP-safe, 60 fps garantidos)
+  const tierCounts = { H: 0, M: 0, S: 0 };
   const allBundleJs = [workerJsName, appJsName, ...chunkJsNames];
   for (const fileName of allBundleJs) {
     const fullPath = path.join(bundleDir, fileName);
     let code = fs.readFileSync(fullPath, 'utf8');
+    const isWorker = fileName === workerJsName;
+    const tier = classifyChunkTier(fileName, inputsByFile.get(fileName) || [], { workerJsName, appJsName });
+    tierCounts[tier] += 1;
+
     if (obfuscateLevel !== 'none') {
-      const isWorker = fileName === workerJsName;
-      const isHotRenderer = !isWorker && fileName !== appJsName && (
-        code.includes('requestAnimationFrame') ||
-        (code.length > 60_000 && code.includes('viewBox'))
-      );
       const obfOpts = getObfuscationOptions({
         level: obfuscateLevel,
-        isHotRenderer,
+        tier,
         isWorker,
         domainLockList
       });
@@ -206,11 +275,10 @@ export async function buildProd(opts = {}) {
     if (FORBIDDEN_EVAL_RE.test(code)) {
       throw new Error(`[build] Código proibido pela CSP (eval/new Function) detectado em ${fileName}`);
     }
-    // Validação sintática ESM nativa do Node 24
     execFileSync(process.execPath, ['--check', fullPath], { stdio: 'pipe' });
   }
 
-  // 5. Bundling e minificação CSS (resolvendo @import root-relative /assets/style/beta/*)
+  // 5. Bundling e minificação CSS
   const cssResolvePlugin = {
     name: 'resolve-root-css-imports',
     setup(build) {
@@ -256,15 +324,25 @@ export async function buildProd(opts = {}) {
     .find((f) => /^fonts\.[A-Za-z0-9_-]+\.css$/.test(f));
   if (!fontsCssName) throw new Error('[build] Falha ao localizar fonts.[hash].css');
 
-  // 6. Gerar dist/beta.html apontando exclusivamente para assets compilados com hash
+  // 6. Extrair os 17 <template data-lazy-tpl> para dist/fragments/ e minificar dist/beta.html
   let betaHtml = fs.readFileSync(path.join(ROOT, 'beta.html'), 'utf8');
   betaHtml = betaHtml.replace(/^\s*<link\s+rel="preload"\s+as="style"\s+href="\/assets\/style\/beta\/[^"]+">\r?\n?/gm, '');
   betaHtml = betaHtml.replace('href="/assets/style/fonts.css"', `href="/assets/b/${fontsCssName}"`);
   betaHtml = betaHtml.replace('href="/assets/style/beta.css"', `href="/assets/b/${betaCssName}"`);
   betaHtml = betaHtml.replace('src="/assets/js/beta/app.js"', `src="/assets/b/${appJsName}"`);
-  fs.writeFileSync(path.join(distDir, 'beta.html'), betaHtml, 'utf8');
 
-  // 7. Copiar fontes, imagens, manifest.json (minificado) e cópia somente-leitura do /classic
+  const fragmentIds = [];
+  betaHtml = betaHtml.replace(/<template\s+data-lazy-tpl>([\s\S]*?)<\/template>/g, (_, inner) => {
+    const minInner = minifyHtmlSafe(inner);
+    const fragId = `f-${sha256Hex8(minInner)}`;
+    fs.writeFileSync(path.join(fragmentsDir, `${fragId}.html`), minInner, 'utf8');
+    fragmentIds.push(fragId);
+    return `<template data-lazy-tpl="${fragId}"></template>`;
+  });
+  const minBetaHtml = minifyHtmlSafe(betaHtml);
+  fs.writeFileSync(path.join(distDir, 'beta.html'), minBetaHtml, 'utf8');
+
+  // 7. Copiar fontes, imagens, manifest.json (minificado) e cópia minificada somente em dist/ do /classic
   copyDirRecursive(path.join(ROOT, 'assets/fonts'), path.join(distDir, 'assets/fonts'));
   copyDirRecursive(path.join(ROOT, 'assets/images'), path.join(distDir, 'assets/images'));
 
@@ -272,28 +350,38 @@ export async function buildProd(opts = {}) {
   fs.writeFileSync(path.join(distDir, 'manifest.json'), JSON.stringify(manifestObj), 'utf8');
 
   if (fs.existsSync(path.join(ROOT, 'index.html'))) {
-    fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(distDir, 'index.html'));
+    const rawClassicHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    fs.writeFileSync(path.join(distDir, 'index.html'), minifyHtmlSafe(rawClassicHtml), 'utf8');
   }
   const classicStyleDir = path.join(distDir, 'assets/style');
   fs.mkdirSync(classicStyleDir, { recursive: true });
   for (const cssFile of ['app.css', 'pages.css', 'fixed-elements.css']) {
     const srcCss = path.join(ROOT, 'assets/style', cssFile);
-    if (fs.existsSync(srcCss)) fs.copyFileSync(srcCss, path.join(classicStyleDir, cssFile));
+    if (!fs.existsSync(srcCss)) continue;
+    const raw = fs.readFileSync(srcCss, 'utf8');
+    try {
+      const tr = await esbuild.transform(raw, { loader: 'css', minify: true, legalComments: 'none' });
+      fs.writeFileSync(path.join(classicStyleDir, cssFile), tr.code, 'utf8');
+    } catch {
+      fs.writeFileSync(path.join(classicStyleDir, cssFile), raw, 'utf8');
+    }
   }
   const classicJsSrcDir = path.join(ROOT, 'assets/js');
   const classicJsDestDir = path.join(distDir, 'assets/js');
   fs.mkdirSync(classicJsDestDir, { recursive: true });
   for (const entry of fs.readdirSync(classicJsSrcDir, { withFileTypes: true })) {
     if (entry.isFile() && entry.name.endsWith('.js')) {
-      fs.copyFileSync(path.join(classicJsSrcDir, entry.name), path.join(classicJsDestDir, entry.name));
+      const raw = fs.readFileSync(path.join(classicJsSrcDir, entry.name), 'utf8');
+      try {
+        const tr = await esbuild.transform(raw, { loader: 'js', minify: true, legalComments: 'none' });
+        fs.writeFileSync(path.join(classicJsDestDir, entry.name), tr.code, 'utf8');
+      } catch {
+        fs.writeFileSync(path.join(classicJsDestDir, entry.name), raw, 'utf8');
+      }
     }
   }
 
-  // 8. Gerar dist/sw.js adaptado aos chunks compilados com hash
-  const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  const swVersionMatch = swSrc.match(/protein-synthesis-beta-(v\d+)/);
-  const version = swVersionMatch ? swVersionMatch[1] : 'v132';
-
+  // 8. Gerar dist/sw.js minificado/ofuscado SEM expor o catálogo dos 37 chunks lazy
   const coreFontFiles = [
     './assets/fonts/ibm-plex-mono-400-latin.woff2',
     './assets/fonts/ibm-plex-mono-600-latin.woff2',
@@ -319,7 +407,7 @@ export async function buildProd(opts = {}) {
     './assets/images/icon-beta.png',
     './assets/images/icon-192.png'
   ];
-  const distLazyAssets = [
+  const distLazyManifestAssets = [
     ...chunkJsNames.map((f) => `./assets/b/${f}`),
     ...lazyFontFiles,
     './assets/images/icon-512.png'
@@ -328,7 +416,21 @@ export async function buildProd(opts = {}) {
   const formatArray = (arr) => arr.map((item) => `  '${item}'`).join(',\n');
   let distSw = swSrc
     .replace(/const\s+BETA_CORE_ASSETS\s*=\s*\[[\s\S]*?\];/, `const BETA_CORE_ASSETS = [\n${formatArray(distCoreAssets)}\n];`)
-    .replace(/const\s+BETA_LAZY_ASSETS\s*=\s*\[[\s\S]*?\];/, `const BETA_LAZY_ASSETS = [\n${formatArray(distLazyAssets)}\n];`);
+    .replace(/const\s+BETA_LAZY_ASSETS\s*=\s*\[[\s\S]*?\];/, 'const BETA_LAZY_ASSETS = [];');
+
+  const swMin = await esbuild.transform(distSw, { loader: 'js', minify: true, legalComments: 'none', target: 'es2022' });
+  distSw = swMin.code;
+  if (obfuscateLevel !== 'none') {
+    distSw = JavaScriptObfuscator.obfuscate(distSw, getObfuscationOptions({
+      level: obfuscateLevel,
+      tier: 'M',
+      isWorker: true,
+      domainLockList: []
+    })).getObfuscatedCode();
+  }
+  if (FORBIDDEN_EVAL_RE.test(distSw)) {
+    throw new Error('[build] Código proibido pela CSP (eval/new Function) detectado em dist/sw.js');
+  }
   fs.writeFileSync(path.join(distDir, 'sw.js'), distSw, 'utf8');
   execFileSync(process.execPath, ['--check', path.join(distDir, 'sw.js')], { stdio: 'pipe' });
 
@@ -372,9 +474,11 @@ export async function buildProd(opts = {}) {
   // 10. Manifesto interno de build (bloqueado via HTTP pelo security.js)
   const manifest = {
     version,
-    builtAt: new Date().toISOString(),
+    builtAt: builtIso,
     obfuscateLevel,
     domainLockCount: domainLockList.length,
+    watermarkHex,
+    tierCounts,
     entry: {
       appJs: appJsName,
       workerJs: workerJsName,
@@ -382,10 +486,13 @@ export async function buildProd(opts = {}) {
       fontsCss: fontsCssName
     },
     chunks: chunkJsNames,
+    fragments: fragmentIds,
+    lazyAssets: distLazyManifestAssets,
     totals: {
       rawBytes: rawTotal,
       brBytes: brTotal,
       gzBytes: gzTotal,
+      betaHtmlRawBytes: Buffer.byteLength(minBetaHtml, 'utf8'),
       precompressedFiles: precompressedCount
     },
     durationMs: Date.now() - startedAt
@@ -395,8 +502,8 @@ export async function buildProd(opts = {}) {
   if (!opts.silent) {
     console.log(
       `[build OK] ${version} (${obfuscateLevel}) em ${manifest.durationMs}ms | ` +
-      `chunks: ${chunkJsNames.length} | raw: ${(rawTotal / 1024).toFixed(1)} KB | ` +
-      `br: ${(brTotal / 1024).toFixed(1)} KB | gz: ${(gzTotal / 1024).toFixed(1)} KB`
+      `html: ${(manifest.totals.betaHtmlRawBytes / 1024).toFixed(1)} KB | frags: ${fragmentIds.length} | ` +
+      `tiers H/M/S: ${tierCounts.H}/${tierCounts.M}/${tierCounts.S} | br: ${(brTotal / 1024).toFixed(1)} KB`
     );
   }
   return manifest;

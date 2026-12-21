@@ -8,10 +8,11 @@ import {
   createSecurityMiddleware,
   createCompressionMiddleware,
   createPrecompressedStaticMiddleware,
+  sendPrecompressedFile,
   createRateLimiter
 } from './src/server/security.js';
 import { createAnalyzePool } from './src/server/analyze_pool.js';
-import { issueEphemeralToken, createRequireEphemeralSession } from './src/server/session.js';
+import { issueEphemeralToken, verifyEphemeralToken, createRequireEphemeralSession } from './src/server/session.js';
 import { createAdminAuthController } from './src/server/admin_auth.js';
 import {
   queryQuizPage,
@@ -91,8 +92,14 @@ export function createApp(cfg = env) {
 
   // Visualização padrão: ProteinSynthesis 3.0 na raiz (/), preservando clássico em /classic e /index.html
   app.get(['/', '/beta', '/beta.html'], (req, res) => {
+    if (useDist) {
+      return sendPrecompressedFile(req, res, path.join(distDir, 'beta.html'), {
+        contentType: 'text/html; charset=utf-8',
+        cacheControl: 'no-cache'
+      });
+    }
     res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(useDist ? path.join(distDir, 'beta.html') : path.join(__dirname, 'beta.html'));
+    return res.sendFile(path.join(__dirname, 'beta.html'));
   });
 
   app.get(['/classic', '/classic.html', '/index.html'], (req, res) => {
@@ -202,6 +209,50 @@ export function createApp(cfg = env) {
   app.get('/api/v1/content/bncc', contentLimiter, requireSession, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     return res.json(getBnccCatalog({ id: req.query.id }));
+  });
+
+  // Fragmentos HTML lazy extraídos de dist/beta.html (exige X-PS-Session ou X-PS-Offline-Token)
+  const fragmentsRoot = path.resolve(distDir, 'fragments');
+  app.get('/api/v1/fragments/:id', contentLimiter, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const sessToken = String(req.headers['x-ps-session'] || '').trim();
+    const offToken = String(req.headers['x-ps-offline-token'] || '').trim();
+    const hasSess = sessToken && verifyEphemeralToken(cfg, sessToken, { userAgent: req.headers['user-agent'] || '' }).ok;
+    const hasOff = offToken && Boolean(adminAuth.verifyOfflineToken(offToken));
+    if (!hasSess && !hasOff) {
+      return res.status(401).json({ error: 'Sessão efêmera ausente ou expirada.' });
+    }
+    const id = String(req.params.id || '').trim();
+    if (!useDist || !/^f-[a-f0-9]{8}$/.test(id)) {
+      return res.status(404).end();
+    }
+    const fragPath = path.resolve(fragmentsRoot, `${id}.html`);
+    if (!fragPath.startsWith(fragmentsRoot + path.sep) || !fs.existsSync(fragPath)) {
+      return res.status(404).end();
+    }
+    return sendPrecompressedFile(req, res, fragPath, {
+      contentType: 'text/html; charset=utf-8',
+      cacheControl: 'no-store'
+    });
+  });
+
+  // Manifesto privado de chunks lazy e fragmentos (apenas para SW de Admin autorizado offline)
+  app.get('/api/v1/offline/fragments-manifest', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const offToken = String(req.headers['x-ps-offline-token'] || '').trim();
+    if (!offToken || !adminAuth.verifyOfflineToken(offToken)) {
+      return res.status(401).json({ error: 'Token offline administrativo inválido ou ausente.' });
+    }
+    if (!useDist) return res.json({ fragments: [], lazyAssets: [] });
+    try {
+      const m = JSON.parse(fs.readFileSync(path.join(distDir, 'build-manifest.json'), 'utf8'));
+      return res.json({
+        fragments: (m.fragments || []).map((id) => `/api/v1/fragments/${id}`),
+        lazyAssets: Array.isArray(m.lazyAssets) ? m.lazyAssets : []
+      });
+    } catch {
+      return res.json({ fragments: [], lazyAssets: [] });
+    }
   });
 
   // ── Autenticação Admin (scrypt + cookie HttpOnly + CSRF) & Offline Restrito ─

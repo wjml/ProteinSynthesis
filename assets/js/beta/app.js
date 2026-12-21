@@ -253,7 +253,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     unshelveHost(dlg);
     if (!apis.protein) {
       boots.protein ||= (async () => {
-        hydrateLazyHost(dlg);
+        await hydrateLazyHost(dlg);
         const { initProteinStructureController } = await import('./protein_structure_studio.js');
         apis.protein = initProteinStructureController({
           getContext: () => ({
@@ -303,7 +303,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     unshelveHost(dlg);
     if (!apis.ribosome) {
       boots.ribosome ||= (async () => {
-        hydrateLazyHost(dlg);
+        await hydrateLazyHost(dlg);
         const { initRibosomeController } = await import('./ribosome_studio.js');
         apis.ribosome = initRibosomeController({
           bindOpenBtn: false,
@@ -332,7 +332,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     unshelveHost(dlg);
     if (!apis.replication) {
       boots.replication ||= (async () => {
-        hydrateLazyHost(dlg);
+        await hydrateLazyHost(dlg);
         const { initReplicationController } = await import('./replication_studio.js');
         apis.replication = initReplicationController({
           bindOpenBtn: false,
@@ -365,7 +365,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     unshelveHost(dlg);
     if (!apis.transcription) {
       boots.transcription ||= (async () => {
-        hydrateLazyHost(dlg);
+        await hydrateLazyHost(dlg);
         const { initTranscriptionController } = await import('./transcription_studio.js');
         apis.transcription = initTranscriptionController({
           bindOpenBtn: false,
@@ -431,7 +431,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
     const firstMount = !mountedLabs.has(target);
     if (firstMount) {
       mountedLabs.add(target);
-      hydrateLazyHost($(`lab-panel-${target}`));
+      await hydrateLazyHost($(`lab-panel-${target}`));
       if (target === 'research') {
         document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -562,7 +562,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
   const ensureAtlasMounted = () => {
     atlasMountPromise ||= (async () => {
       const atlasHost = $('view-atlas');
-      hydrateLazyHost(atlasHost);
+      await hydrateLazyHost(atlasHost);
       bindCollapsibleRail({
         gridSel: '#view-atlas .atlas-grid',
         collapsedClass: 'is-left-collapsed',
@@ -613,7 +613,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
 
   const ensureEvalMounted = () => {
     evalMountPromise ||= (async () => {
-      hydrateLazyHost($('view-evaluation'));
+      await hydrateLazyHost($('view-evaluation'));
       bindCollapsibleRail({
         gridSel: '#view-evaluation .eval-shell-grid',
         collapsedClass: 'is-left-collapsed',
@@ -979,7 +979,7 @@ async function init() {
       )).catch((err) => { guidesHubPromise = null; throw err; });
       await guidesHubPromise;
     }
-    guidesHubApi.open(targetId);
+    await guidesHubApi.open(targetId);
   };
   $('beta-guides-btn')?.addEventListener('click', () => openGuidesHub('tour').catch(() => showBetaToast('Não foi possível abrir a Central de Guias.', 'fa-exclamation-triangle')));
   document.addEventListener('click', (e) => {
