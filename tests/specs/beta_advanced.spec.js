@@ -1576,9 +1576,10 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
     await page.locator('#beta-projector-btn').click();
     const iconsDistinct = await page.evaluate(() => {
-      const cbIco = document.querySelector('#beta-cb-toggle i')?.getAttribute('data-svg-icon') || '';
+      const cbGone = !document.getElementById('beta-cb-toggle');
+      const projIco = document.querySelector('#beta-projector-btn i')?.getAttribute('data-svg-icon') || '';
       const curIco = document.querySelector('#beta-curtain-btn i')?.getAttribute('data-svg-icon') || '';
-      return Boolean(cbIco && curIco && cbIco !== curIco);
+      return Boolean(cbGone && projIco && curIco && projIco !== curIco);
     });
     expect(iconsDistinct).toBe(true);
     await page.locator('#wb-projector-exit-btn').click();
@@ -1622,11 +1623,13 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     const axeDracula = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(axeDracula.violations).toEqual([]);
 
-    // Verificar precedência Okabe-Ito sobre Dracula Escuro
-    await page.locator('#beta-cb-toggle').click();
+    // Verificar precedência Okabe-Ito sobre Dracula Escuro via Configurações (botão removido do header em v140)
+    await page.locator('#beta-settings-btn').click();
+    await page.locator('#cfg-cb-safe').selectOption('okabe-ito');
     const okabeBaseA = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--base-a').trim().toLowerCase());
     expect(okabeBaseA).toBe('#56b4e9');
-    await page.locator('#beta-cb-toggle').click();
+    await page.locator('#cfg-cb-safe').selectOption('default');
+    await page.locator('#settings-close-btn').click();
 
     // Persistência após reload
     await page.reload();

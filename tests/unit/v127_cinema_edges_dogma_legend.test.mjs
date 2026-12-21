@@ -118,7 +118,7 @@ test('v127 — Física de bordas (edgeSlideTransform) ativa em todos os 5 estúd
   const files = [
     'assets/js/beta/dogma_central_renderer.js',
     'assets/js/beta/replication_renderer.js',
-    'assets/js/beta/replication_primitives.js',
+    'assets/js/beta/dna_glyphs.js',
     'assets/js/beta/transcription_renderer.js',
     'assets/js/beta/ribosome_renderer.js',
     'assets/js/beta/protein_structure_renderer.js'

@@ -20,7 +20,8 @@ import {
   emitContouredBase,
   emitLocalRotatedBase,
   emitHBondDots,
-  emitHelixRibbon
+  emitHelixRibbon,
+  emitBackbonePhosphates
 } from './dna_glyphs.js';
 import {
   classSphereFill,
@@ -209,14 +210,15 @@ export function buildDogmaSceneLayers({
   const forkVis = smoothstep(0.02, 0.14, rT);
   const op1 = opPhase(0);
   const repX0 = 56;
-  const repX1 = 442;
-  const repMidY = 114;
   const repPitch = 24;
+  const repCols = Math.min(16, Math.max(dna.length, 1));
+  const repX1 = Math.min(442, Math.max(repX0 + 44, repX0 + 14 + (repCols - 1) * repPitch + 16));
+  const repMidY = 114;
   const wHelRep = Math.PI / (5.2 * repPitch); // ~10,4 pb/volta (B-DNA real, espaçamento regular!)
-  const forkX = repX0 + 14 + rT * (repX1 - repX0 - 20);
+  const forkX = repX0 + 14 + rT * Math.max(20, repX1 - repX0 - 20);
 
   const ptsRep = [];
-  for (let x = repX0; x <= repX1; x += 4) {
+  const pushRepPt = (x) => {
     const openLerp = (1 - smoothstep(forkX - 28, forkX + 22, x)) * forkVis;
     const phi = (x - repX0) * wHelRep + 0.35;
     const amp = 21.5;
@@ -230,7 +232,9 @@ export function buildDogmaSceneLayers({
       dBot: Math.sin(phi + GROOVE_OFFSET) * (1 - openLerp),
       openEnv: openLerp
     });
-  }
+  };
+  for (let x = repX0; x <= repX1; x += 4) pushRepPt(x);
+  if (ptsRep.length && ptsRep[ptsRep.length - 1].x < repX1 - 0.5) pushRepPt(repX1);
 
   dnaBackParts.push(`<g data-dogma-hit-phase="0" opacity="${op1.toFixed(2)}">`);
   rungsBackParts.push(`<g opacity="${op1.toFixed(2)}">`);
@@ -249,7 +253,6 @@ export function buildDogmaSceneLayers({
   emitHelixRibbon(ptsRep, true, 'var(--tpl-top)', dnaBackParts, haloParts, dnaFrontParts, { flatKey: 'openEnv', widths: [3.6, 4.2, 4.9, 5.5] });
   emitHelixRibbon(ptsRep, false, 'var(--tpl-bot)', dnaBackParts, haloParts, dnaFrontParts, { flatKey: 'openEnv', widths: [3.6, 4.2, 4.9, 5.5] });
 
-  const repCols = Math.min(16, Math.max(dna.length, 1));
   for (let i = 0; i < repCols; i++) {
     const bx = repX0 + 14 + i * repPitch;
     if (bx > repX1 - 8) break;
@@ -258,13 +261,18 @@ export function buildDogmaSceneLayers({
     const spR = sampleLinear(ptsRep, repX0, 4, bx + 6.6);
     const botB = dna[i % dna.length] || 'A';
     const topB = COMP_DNA[botB] || 'T';
-    // 1 fosfato entre bases (ligação fosfodiéster real, como nos Estúdios 1 e 2)
+    // 1 fosfato unificado entre bases (ligação fosfodiéster real, como nos Estúdios 1 e 2)
     if (i > 0) {
       const pPos = sampleLinear(ptsRep, repX0, 4, bx - repPitch * 0.5);
-      const topF = pPos.openEnv > 0.42 || pPos.dTop >= 0;
-      const botF = pPos.openEnv > 0.42 || pPos.dBot >= 0;
-      (topF ? dnaFrontParts : dnaBackParts).push(`<circle cx="${(bx - repPitch * 0.5).toFixed(1)}" cy="${pPos.yTop.toFixed(1)}" r="2.2" fill="var(--surface)" stroke="var(--tpl-top)" stroke-width="1.2" opacity="${topF ? '1' : '0.68'}"/>`);
-      (botF ? dnaFrontParts : dnaBackParts).push(`<circle cx="${(bx - repPitch * 0.5).toFixed(1)}" cy="${pPos.yBot.toFixed(1)}" r="2.2" fill="var(--surface)" stroke="var(--tpl-bot)" stroke-width="1.2" opacity="${botF ? '1' : '0.68'}"/>`);
+      emitBackbonePhosphates(dnaBackParts, dnaFrontParts, {
+        x: bx - repPitch * 0.5,
+        yTop: pPos.yTop,
+        yBot: pPos.yBot,
+        frontTop: pPos.openEnv > 0.42 || pPos.dTop >= 0,
+        frontBot: pPos.openEnv > 0.42 || pPos.dBot >= 0,
+        r: 2.3,
+        strokeWidth: 1.25
+      });
     }
     if (sp.openEnv > 0.45) {
       emitContouredBase(rungsParts, {
@@ -398,13 +406,16 @@ export function buildDogmaSceneLayers({
   const txT = smoothstep(27, 40, p);
   const op2 = opPhase(1);
   const txX0 = 56;
-  const txX1 = 442;
+  const txCols = Math.min(16, Math.max(dna.length, 1));
+  const txX1 = Math.min(442, Math.max(txX0 + 44, txX0 + 14 + (txCols - 1) * repPitch + 16));
   const txMidY = 250;
-  const txPolX = 104 + txT * 284;
+  const txPolStartX = Math.min(txX1 - 14, txX0 + Math.min(48, (txX1 - txX0) * 0.25));
+  const txPolEndX = Math.max(txPolStartX, txX1 - Math.min(40, (txX1 - txX0) * 0.20));
+  const txPolX = txPolStartX + txT * (txPolEndX - txPolStartX);
   const prokPolLabel = txT > 0.25 ? 'RNA Pol (core)' : 'RNA Pol (σ⁷⁰)';
 
   const ptsTx = [];
-  for (let x = txX0; x <= txX1; x += 4) {
+  const pushTxPt = (x) => {
     const bubEnv = bubOpen * (1 - smoothstep(32, 54, Math.abs(x - txPolX)));
     const phi = (x - txX0) * wHelRep + 0.55;
     const amp = 20.0;
@@ -418,7 +429,9 @@ export function buildDogmaSceneLayers({
       dBot: Math.sin(phi + GROOVE_OFFSET) * (1 - bubEnv),
       bubEnv
     });
-  }
+  };
+  for (let x = txX0; x <= txX1; x += 4) pushTxPt(x);
+  if (ptsTx.length && ptsTx[ptsTx.length - 1].x < txX1 - 0.5) pushTxPt(txX1);
 
   dnaBackParts.push(`<g opacity="${op2.toFixed(2)}">`);
   rungsBackParts.push(`<g opacity="${op2.toFixed(2)}">`);
@@ -430,7 +443,9 @@ export function buildDogmaSceneLayers({
   dnaFrontParts.push(
     `<text x="30" y="205" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">2. TRANSCRIÇÃO (DNA 3'→5' → RNAm 5'→3')${isEuk ? ' &amp; SPLICING' : ' (SEM ÍNTRONS)'}</text>`,
     `<text x="34" y="236" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">5'</text>`,
-    `<text x="34" y="272" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3'</text>`
+    `<text x="34" y="272" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">3'</text>`,
+    `<text x="${txX1 + 8}" y="238" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-top)">3'</text>`,
+    `<text x="${txX1 + 8}" y="268" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--tpl-bot)">5'</text>`
   );
 
   if (txPolSlide.op > 0.05) {
@@ -454,7 +469,6 @@ export function buildDogmaSceneLayers({
   emitHelixRibbon(ptsTx, true, 'var(--tpl-top)', dnaBackParts, haloParts, dnaFrontParts, { flatKey: 'bubEnv', widths: [3.4, 4.0, 4.7, 5.2] });
   emitHelixRibbon(ptsTx, false, 'var(--tpl-bot)', dnaBackParts, haloParts, dnaFrontParts, { flatKey: 'bubEnv', widths: [3.4, 4.0, 4.7, 5.2] });
 
-  const txCols = Math.min(16, Math.max(dna.length, 1));
   for (let i = 0; i < txCols; i++) {
     const bx = txX0 + 14 + i * repPitch;
     if (bx > txX1 - 8) break;
@@ -466,13 +480,22 @@ export function buildDogmaSceneLayers({
     const rb = mrna[i % mrna.length] || 'A';
     if (i > 0) {
       const pPos = sampleLinear(ptsTx, txX0, 4, bx - repPitch * 0.5);
-      const topF = pPos.bubEnv > 0.42 || pPos.dTop >= 0;
-      const botF = pPos.bubEnv > 0.42 || pPos.dBot >= 0;
-      (topF ? dnaFrontParts : dnaBackParts).push(`<circle cx="${(bx - repPitch * 0.5).toFixed(1)}" cy="${pPos.yTop.toFixed(1)}" r="2.1" fill="var(--surface)" stroke="var(--tpl-top)" stroke-width="1.2" opacity="${topF ? '1' : '0.68'}"/>`);
-      (botF ? dnaFrontParts : dnaBackParts).push(`<circle cx="${(bx - repPitch * 0.5).toFixed(1)}" cy="${pPos.yBot.toFixed(1)}" r="2.1" fill="var(--surface)" stroke="var(--tpl-bot)" stroke-width="1.2" opacity="${botF ? '1' : '0.68'}"/>`);
+      emitBackbonePhosphates(dnaBackParts, dnaFrontParts, {
+        x: bx - repPitch * 0.5,
+        yTop: pPos.yTop,
+        yBot: pPos.yBot,
+        frontTop: pPos.bubEnv > 0.42 || pPos.dTop >= 0,
+        frontBot: pPos.bubEnv > 0.42 || pPos.dBot >= 0,
+        r: 2.3,
+        strokeWidth: 1.25
+      });
     }
     if (sp.bubEnv > 0.42) {
       const yRna = txMidY + 1;
+      emitContouredBase(rungsParts, {
+        x: bx, span: [spL.yTop, sp.yTop, spR.yTop], yTip: sp.yTop + 11.2, relief: 2.7, hw: 6.0, sgn: 1,
+        base: cb, col: BASE_COLORS[cb], opacity: 0.92, fontSize: 6.8
+      });
       emitContouredBase(rungsParts, {
         x: bx, span: [yRna, yRna, yRna], yTip: yRna + 11.5, relief: 2.7, hw: 6.0, sgn: 1,
         base: rb, col: BASE_COLORS[rb], opacity: 0.98, fontSize: 6.8

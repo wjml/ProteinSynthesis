@@ -7,13 +7,13 @@ import { sampleRibbonAt } from './replication_engine.js';
 import {
   BASE_COLORS,
   smoothstep,
-  baseInk,
-  buildLocalBasePath,
   emitContouredBase,
   emitLocalRotatedBase,
-  emitHBondDots
+  emitHBondDots,
+  emitHelixRibbon,
+  emitBackbonePhosphates,
+  emitNucleotideSubstrate
 } from './dna_glyphs.js';
-import { edgeSlideTransform } from './svg_3d_defs.js';
 
 export const REPL_ORG_MODELS = {
     prok: {
@@ -225,174 +225,42 @@ export const renderCalloutLane = (items, baseY, altOffset, maxWidth = 9999) => {
   return out.join('');
 };
 
-// Bloco construtor 3 partes: Base chave-fechadura + Pentose (2'-H dNTP / 2'-OH rNTP) + Trifosfato (α-β-γ) -> PPi
+// Bloco construtor 3 partes unificado (delegado a dna_glyphs.js)
 export const drawSubstrateArrive = (layerArr, tx, ty, base, isRna, progress, isTopDuplex, standby = false) => {
-  const col = BASE_COLORS[isRna ? 'U' : base] || 'var(--strand-lead)';
-  const dirY = isTopDuplex ? 1 : -1;
-  const labelStr = `${isRna ? 'r' : 'd'}${base}TP`;
-
-  if (standby) {
-    // Preview nítido em espera (standby) quando pausado para que os blocos construtores fiquem sempre visíveis
-    const sx = tx - 2;
-    const sy = ty + dirY * 42;
-    const sugarFill = isRna ? 'color-mix(in srgb, var(--supercoil) 26%, var(--surface))' : 'var(--surface)';
-    const sugarStroke = isRna ? 'var(--base-u)' : col;
-    const pentY = sy + dirY * 14;
-    const tpY = sy + dirY * 24.5;
-    layerArr.push(
-      `<g data-focus="${isRna ? 'primer' : 'dntp'}" opacity="0.95" pointer-events="none">`,
-      `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 4).toFixed(1)} Q ${(sx + 6).toFixed(1)} ${(sy - dirY * 20).toFixed(1)}, ${tx.toFixed(1)} ${(ty + dirY * 4).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="3.2 2.4" opacity="0.72"/>`,
-      `<path d="${buildLocalBasePath(13.5, 3.8, 7.6, -dirY, base)}" transform="translate(${sx.toFixed(1)}, ${sy.toFixed(1)})" fill="${col}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>`,
-      `<text x="${sx.toFixed(1)}" y="${(sy - dirY * 5.2 + 2.6).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(isRna ? 'U' : base)}">${base}</text>`,
-      // Anel pentose (pentágono 2'-H / 2'-OH)
-      `<polygon points="${(sx - 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${sx.toFixed(1)},${(pentY - 6.5).toFixed(1)} ${(sx + 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${(sx + 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)} ${(sx - 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)}" fill="${sugarFill}" stroke="${sugarStroke}" stroke-width="1.4"/>`,
-      // Cadeia 5'-trifosfato α-β-γ
-      `<line x1="${(sx - 6).toFixed(1)}" y1="${tpY.toFixed(1)}" x2="${(sx + 6).toFixed(1)}" y2="${tpY.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.5"/>`,
-      `<circle cx="${(sx - 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
-      `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
-      `<circle cx="${(sx + 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
-      `<rect x="${(sx + 10).toFixed(1)}" y="${(sy - 6.5).toFixed(1)}" width="38" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/>`,
-      `<text x="${(sx + 29).toFixed(1)}" y="${(sy + 3.0).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>`,
-      `</g>`
-    );
-    return;
-  }
-
-  if (progress <= 0.02) return;
-
-  // Fase 1 & 2: chegada a partir da borda do palco preservando base keyhole + pentose + trifosfato α-β-γ
-  if (progress < 0.72) {
-    const t = smoothstep(0.02, 0.56, progress);
-    const subSlide = edgeSlideTransform({
-      enterT: t,
-      exitT: progress > 0.56 ? smoothstep(0.56, 0.72, progress) : 0,
-      fromX: -48,
-      fromY: dirY * 110
-    });
-    const sx = tx + subSlide.dx;
-    const sy = ty + subSlide.dy;
-    const fade = subSlide.op;
-    const sugarFill = isRna ? 'color-mix(in srgb, var(--supercoil) 26%, var(--surface))' : 'var(--surface)';
-    const sugarStroke = isRna ? 'var(--base-u)' : col;
-    const pentY = sy + dirY * 14;
-    const tpY = sy + dirY * 24.5;
-    const farFromTarget = Math.hypot(sx - tx, sy - ty) > 16;
-    layerArr.push(
-      `<g data-focus="${isRna ? 'primer' : 'dntp'}" opacity="${(0.98 * fade).toFixed(2)}" pointer-events="none">`,
-      `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 4).toFixed(1)} Q ${(sx + 8).toFixed(1)} ${((sy + ty) * 0.5).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.0" stroke-dasharray="3.5 2.5" opacity="0.72"/>`,
-      `<path d="${buildLocalBasePath(13.5, 3.8, 7.6, -dirY, base)}" transform="translate(${sx.toFixed(1)}, ${sy.toFixed(1)})" fill="${col}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>`,
-      farFromTarget ? `<text x="${sx.toFixed(1)}" y="${(sy - dirY * 5.2 + 2.6).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(isRna ? 'U' : base)}">${base}</text>` : '',
-      `<polygon points="${(sx - 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${sx.toFixed(1)},${(pentY - 6.5).toFixed(1)} ${(sx + 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${(sx + 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)} ${(sx - 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)}" fill="${sugarFill}" stroke="${sugarStroke}" stroke-width="1.4"/>`,
-      `<line x1="${(sx - 6).toFixed(1)}" y1="${tpY.toFixed(1)}" x2="${(sx + 6).toFixed(1)}" y2="${tpY.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.5"/>`,
-      `<circle cx="${(sx - 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
-      `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
-      `<circle cx="${(sx + 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
-      farFromTarget ? `<rect x="${(sx + 10).toFixed(1)}" y="${(sy - 6.8).toFixed(1)}" width="38" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/><text x="${(sx + 29).toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>` : '',
-      `</g>`
-    );
-  }
-
-  // Flash fosfodiéster 3'-OH -> Pα no acoplamento
-  if (progress >= 0.48 && progress <= 0.78) {
-    const f = Math.sin(Math.PI * smoothstep(0.48, 0.78, progress));
-    layerArr.push(
-      `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${(7 + 10 * (1 - f)).toFixed(1)}" fill="none" stroke="var(--supercoil)" stroke-width="2.1" opacity="${(0.75 * f).toFixed(2)}"/>`
-    );
-  }
-
-  // Fase 3: liberação destacada do dímero pirofosfato (PPi) deslizando rumo à borda direita/superior
-  if (progress >= 0.56) {
-    const pT = smoothstep(0.56, 0.99, progress);
-    const ppiSlide = edgeSlideTransform({
-      enterT: smoothstep(0.56, 0.68, progress),
-      exitT: smoothstep(0.72, 0.99, progress),
-      toX: 115,
-      toY: dirY * 65,
-      minOp: 0.12
-    });
-    const px = tx + 42 + ppiSlide.dx;
-    const py = ty + dirY * 14 + ppiSlide.dy;
-    layerArr.push(
-      `<g data-focus="dntp" opacity="${ppiSlide.opacity}" pointer-events="none">`,
-      `<rect x="${(px - 8).toFixed(1)}" y="${(py - 6.5).toFixed(1)}" width="34" height="13" rx="6.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="1"/>`,
-      `<circle cx="${(px - 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,
-      `<circle cx="${(px + 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,
-      `<text x="${(px + 15.5).toFixed(1)}" y="${(py + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">PPi</text>`,
-      `</g>`
-    );
-  }
+  emitNucleotideSubstrate(layerArr, {
+    tx,
+    ty,
+    base,
+    isRna,
+    progress,
+    dirY: isTopDuplex ? 1 : -1,
+    standby
+  });
 };
 
-// Limites exatos da máquina de estados para qualquer n e okLen (delegado ao motor puro)
-
-// Fita fosfodiéster 3D (+20% espessura) em 4 faixas de profundidade, sombra traseira e brilho especular frontal
+// Fita fosfodiéster 3D unificada (delegada a emitHelixRibbon em dna_glyphs.js)
 export const drawHelicalRibbon = (samples, getYs, colorA, colorB, backArr, haloArr, frontArr, drawA = true, drawB = true, getDepths = null, focusA = null, focusB = null) => {
   if (samples.length < 2) return;
-  const emitStrand = (idx, colorSpec, focusTag) => {
-    const fAttr = focusTag ? ` data-focus="${focusTag}"` : '';
-    let runKey = '';
-    let runFront = false;
-    let runFlat = true;
-    let runBand = 2;
-    let runCol = '';
-    let pts = [];
-    const widths = [4.0, 4.7, 5.4, 6.1];
-    const opacities = [0.48, 0.70, 0.94, 1.0];
-    const flush = () => {
-      if (pts.length < 2) return;
-      const d = `M ${pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L ')}`;
-      if (!runFront) {
-        backArr.push(`<path${fAttr} d="${d}" fill="none" stroke="var(--svg-ink-shadow)" stroke-width="${(widths[runBand] + 1.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacities[runBand]}"/>`);
-        backArr.push(`<path${fAttr} d="${d}" fill="none" stroke="${runCol}" stroke-width="${widths[runBand]}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacities[runBand]}"/>`);
-      } else {
-        if (!runFlat) {
-          haloArr.push(`<path d="${d}" fill="none" stroke="var(--bg)" stroke-width="10.4" stroke-linecap="round" stroke-linejoin="round"/>`);
-        }
-        frontArr.push(`<path${fAttr} d="${d}" fill="none" stroke="${runCol}" stroke-width="${widths[runBand]}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacities[runBand]}"/>`);
-        if (runBand === 3 && !runFlat) {
-          frontArr.push(`<path${fAttr} d="${d}" fill="none" stroke="var(--ink-on-dark)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.40"/>`);
-        }
-      }
-    };
-    for (let k = 0; k < samples.length - 1; k++) {
-      const a = samples[k];
-      const b = samples[k + 1];
-      const y1 = getYs(a)[idx];
-      const y2 = getYs(b)[idx];
-      const isFlat = Math.abs(a.amp) < 0.5 && Math.abs(b.amp) < 0.5;
-      const signedD = getDepths
-        ? (getDepths(a)[idx] + getDepths(b)[idx]) * 0.5
-        : ((idx === 0 ? 1 : -1) * (a.depth + b.depth) * 0.5);
-      const isFront = isFlat || signedD >= 0;
-      const band = isFlat ? 2 : (signedD < -0.45 ? 0 : (signedD < 0 ? 1 : (signedD < 0.48 ? 2 : 3)));
-      const col = typeof colorSpec === 'function' ? colorSpec(a, b) : colorSpec;
-      const key = `${isFront ? 1 : 0}|${isFlat ? 1 : 0}|${band}|${col}`;
-      if (pts.length === 0) {
-        runKey = key;
-        runFront = isFront;
-        runFlat = isFlat;
-        runBand = band;
-        runCol = col;
-        pts = [[a.x, y1], [b.x, y2]];
-      } else if (key === runKey) {
-        pts.push([b.x, y2]);
-      } else {
-        flush();
-        runKey = key;
-        runFront = isFront;
-        runFlat = isFlat;
-        runBand = band;
-        runCol = col;
-        pts = [[a.x, y1], [b.x, y2]];
-      }
-    }
-    flush();
-  };
-  if (drawA) emitStrand(0, colorA, focusA);
-  if (drawB) emitStrand(1, colorB, focusB);
+  const isFlatFn = (a, b) => Math.abs(a.amp) < 0.5 && Math.abs(b.amp) < 0.5;
+  if (drawA) {
+    emitHelixRibbon(samples, true, colorA, backArr, haloArr, frontArr, {
+      getY: (p) => getYs(p)[0],
+      getDepth: (p) => (getDepths ? getDepths(p)[0] : p.depth),
+      isFlatFn,
+      focusTag: focusA
+    });
+  }
+  if (drawB) {
+    emitHelixRibbon(samples, false, colorB, backArr, haloArr, frontArr, {
+      getY: (p) => getYs(p)[1],
+      getDepth: (p) => (getDepths ? getDepths(p)[1] : -p.depth),
+      isFlatFn,
+      focusTag: focusB
+    });
+  }
 };
 
-// Desenha grupos fosfato ancorados nas coordenadas fixas das ligações fosfodiéster (r proporcional à fita +20%)
+// Desenha grupos fosfato ancorados nas coordenadas fixas das ligações fosfodiéster (delegado a dna_glyphs.js)
 export const emitFixedPhosphates = (samples, startX, pitch, n, getYs, colorA, colorB, backArr, frontArr, drawA, drawB, skipFnA, skipFnB, getDepths = null) => {
   if (!samples.length) return;
   const xMin = samples[0].x;
@@ -405,13 +273,16 @@ export const emitFixedPhosphates = (samples, startX, pitch, n, getYs, colorA, co
     const isFlat = Math.abs(s.amp) < 0.5;
     const dA = getDepths ? getDepths(s)[0] : s.depth;
     const dB = getDepths ? getDepths(s)[1] : -s.depth;
-    const frontA = isFlat || dA >= 0;
-    const frontB = isFlat || dB >= 0;
-    if (drawA && !(skipFnA && skipFnA(i))) {
-      (frontA ? frontArr : backArr).push(`<circle cx="${bx.toFixed(1)}" cy="${ya.toFixed(1)}" r="2.8" fill="var(--surface)" stroke="${colorA}" stroke-width="1.55" opacity="${frontA ? '1' : '0.68'}"/>`);
-    }
-    if (drawB && !(skipFnB && skipFnB(i))) {
-      (frontB ? frontArr : backArr).push(`<circle cx="${bx.toFixed(1)}" cy="${yb.toFixed(1)}" r="2.8" fill="var(--surface)" stroke="${colorB}" stroke-width="1.55" opacity="${frontB ? '1' : '0.68'}"/>`);
-    }
+    emitBackbonePhosphates(backArr, frontArr, {
+      x: bx,
+      yTop: ya,
+      yBot: yb,
+      frontTop: isFlat || dA >= 0,
+      frontBot: isFlat || dB >= 0,
+      colTop: colorA,
+      colBot: colorB,
+      drawTop: Boolean(drawA && !(skipFnA && skipFnA(i))),
+      drawBot: Boolean(drawB && !(skipFnB && skipFnB(i)))
+    });
   }
 };

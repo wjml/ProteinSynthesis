@@ -873,40 +873,12 @@ export function initEvaluationStudio({
   };
 
   let userPickedDiff = false;
-  let inPresetApply = false;
-
-  const clearQuizPresetActive = () => {
-    ['quiz-preset-em', 'quiz-preset-grad', 'quiz-preset-pos'].forEach(id => $(id)?.classList.remove('active'));
-  };
-  const syncInitialPresetBadge = () => {
-    const curLayer = document.body?.getAttribute('data-layer') || 'intermediate';
-    const idMap = { basic: 'quiz-preset-em', intermediate: 'quiz-preset-grad', advanced: 'quiz-preset-pos' };
-    clearQuizPresetActive();
-    $(idMap[curLayer] || 'quiz-preset-grad')?.classList.add('active');
-  };
-  syncInitialPresetBadge();
 
   $('beta-quiz-mode')?.addEventListener('change', () => { resetQuizCounters(); quizIdx = 0; rebuildStaticDeck().then(renderQuiz); });
-  $('beta-quiz-cat')?.addEventListener('change', () => { clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck().then(renderQuiz); });
-  $('beta-quiz-diff')?.addEventListener('change', () => { userPickedDiff = true; clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck().then(renderQuiz); });
-
-  const applyQuizPreset = (layer, diff, activeId) => {
-    inPresetApply = true;
-    userPickedDiff = true;
-    try {
-      setLayer(layer);
-    } finally {
-      inPresetApply = false;
-    }
-    if ($('beta-quiz-diff')) $('beta-quiz-diff').value = diff;
-    ['quiz-preset-em', 'quiz-preset-grad', 'quiz-preset-pos'].forEach(id => $(id)?.classList.toggle('active', id === activeId));
-    quizIdx = 0;
-    rebuildStaticDeck().then(renderQuiz);
-  };
+  $('beta-quiz-cat')?.addEventListener('change', () => { quizIdx = 0; rebuildStaticDeck().then(renderQuiz); });
+  $('beta-quiz-diff')?.addEventListener('change', () => { userPickedDiff = true; quizIdx = 0; rebuildStaticDeck().then(renderQuiz); });
 
   const syncLayer = (layer) => {
-    if (inPresetApply) return;
-    syncInitialPresetBadge();
     const diffEl = $('beta-quiz-diff');
     if (diffEl && !userPickedDiff) {
       const targetDiff = layer === 'basic' ? 'em' : 'all';
@@ -917,9 +889,6 @@ export function initEvaluationStudio({
       }
     }
   };
-  $('quiz-preset-em')?.addEventListener('click', () => applyQuizPreset('basic', 'em', 'quiz-preset-em'));
-  $('quiz-preset-grad')?.addEventListener('click', () => applyQuizPreset('intermediate', 'medio', 'quiz-preset-grad'));
-  $('quiz-preset-pos')?.addEventListener('click', () => applyQuizPreset('advanced', 'dificil', 'quiz-preset-pos'));
 
   $('beta-quiz-hint-btn')?.addEventListener('click', () => {
     const hBox = $('eval-hint');

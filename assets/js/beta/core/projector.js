@@ -58,8 +58,6 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
   const applyColorblindMode = (enabled) => {
     const flag = Boolean(enabled);
     document.body.classList.toggle('cb-safe', flag);
-    const btn = $('beta-cb-toggle');
-    if (btn) btn.setAttribute('aria-pressed', String(flag));
     setPref('proteinSynthesis.cbSafe', flag ? '1' : '0');
     onColorblindChange?.(flag);
     emitSettingsChanged({ cbSafe: flag });
@@ -207,9 +205,6 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
   const bindTopbarControls = () => {
     $('beta-theme-toggle')?.addEventListener('click', () => {
       applyTheme(!document.body.classList.contains('dark-theme'));
-    });
-    $('beta-cb-toggle')?.addEventListener('click', () => {
-      applyColorblindMode(!document.body.classList.contains('cb-safe'));
     });
     $('beta-projector-btn')?.addEventListener('click', () => {
       applyProjectorMode(!document.body.classList.contains('projector-mode'));

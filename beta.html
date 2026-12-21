@@ -73,11 +73,6 @@
         <i class="fas fa-eye-slash" id="beta-curtain-icon" aria-hidden="true"></i>
       </button>
 
-      <button type="button" class="beta-icon-btn beta-icon-only" id="beta-cb-toggle" aria-pressed="false"
-        aria-label="Alternar paleta para daltonismo Okabe-Ito" title="Paleta Daltônica (Okabe-Ito)">
-        <i class="fas fa-adjust" aria-hidden="true"></i>
-      </button>
-
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-theme-toggle" aria-pressed="false"
         aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
         <i class="fas fa-moon" id="beta-theme-icon" aria-hidden="true"></i>
@@ -2496,11 +2491,6 @@
           </div>
           <div class="card-kicker">Modo Desafio Multi-Categoria</div>
           <div class="quiz-controls-stack">
-            <div class="repl-mode-switch" role="group" aria-label="Perfil rápido do Quiz">
-              <button type="button" class="beta-btn-mini" id="quiz-preset-em">Ensino Médio / ENEM</button>
-              <button type="button" class="beta-btn-mini" id="quiz-preset-grad">Graduação</button>
-              <button type="button" class="beta-btn-mini" id="quiz-preset-pos">Pós / Avançado</button>
-            </div>
             <div class="quiz-filters-row">
               <label>Modo
                 <select id="beta-quiz-mode">
@@ -2525,8 +2515,8 @@
               <label>Dificuldade
                 <select id="beta-quiz-diff">
                   <option value="all">Todas</option>
-                  <option value="em">Fácil + Média (ENEM)</option>
                   <option value="facil">Fácil</option>
+                  <option value="em">Fácil + Média</option>
                   <option value="medio">Média</option>
                   <option value="dificil">Difícil</option>
                 </select>

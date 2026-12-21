@@ -6,6 +6,7 @@
  */
 
 import { smoothstep } from './core/dom_utils.js';
+import { edgeSlideTransform } from './svg_3d_defs.js';
 
 export const GROOVE_OFFSET = 2.38; // ~136° (assimetria sulco maior / sulco menor do B-DNA real)
 
@@ -167,20 +168,140 @@ export function emitHBondDots(targetArr, {
 }
 
 /**
- * Emite fita B-DNA 3D em 4 bandas de profundidade com halo de cruzamento e brilho especular.
+ * Emite contas de fosfato ancoradas nas ligações fosfodiéster com profundidade 3D unificada.
+ */
+export function emitBackbonePhosphates(targetBack, targetFront, {
+  x, yTop, yBot, frontTop = true, frontBot = true,
+  colTop = 'var(--tpl-top)', colBot = 'var(--tpl-bot)',
+  drawTop = true, drawBot = true, r = 2.8, strokeWidth = 1.55
+}) {
+  const xStr = x.toFixed(1);
+  if (drawTop && Number.isFinite(yTop)) {
+    (frontTop ? targetFront : targetBack).push(
+      `<circle cx="${xStr}" cy="${yTop.toFixed(1)}" r="${r}" fill="var(--surface)" stroke="${colTop}" stroke-width="${strokeWidth}" opacity="${frontTop ? '1' : '0.68'}"/>`
+    );
+  }
+  if (drawBot && Number.isFinite(yBot)) {
+    (frontBot ? targetFront : targetBack).push(
+      `<circle cx="${xStr}" cy="${yBot.toFixed(1)}" r="${r}" fill="var(--surface)" stroke="${colBot}" stroke-width="${strokeWidth}" opacity="${frontBot ? '1' : '0.68'}"/>`
+    );
+  }
+}
+
+/**
+ * Substrato nucleotídico bioquímico 3-partes compartilhado (Replicação dNTP + Transcrição rNTP):
+ * Base chave-fechadura + Pentose (2'-H / 2'-OH) + Trifosfato α-β-γ (var(--supercoil)) -> PPi.
+ */
+export function emitNucleotideSubstrate(layerArr, {
+  tx, ty, base, isRna = false, progress = 0, dirY = 1, standby = false,
+  fromX = -48, fromY = null, toX = 115, toY = null
+}) {
+  const col = BASE_COLORS[isRna ? 'U' : base] || 'var(--strand-lead)';
+  const labelStr = `${isRna ? 'r' : 'd'}${base}TP`;
+  const sugarFill = isRna ? 'color-mix(in srgb, var(--supercoil) 26%, var(--surface))' : 'var(--surface)';
+  const sugarStroke = isRna ? 'var(--base-u)' : col;
+  const focusKind = isRna ? 'primer' : 'dntp';
+
+  if (standby) {
+    const sx = tx - 2;
+    const sy = ty + dirY * 42;
+    const pentY = sy + dirY * 14;
+    const tpY = sy + dirY * 24.5;
+    layerArr.push(
+      `<g data-focus="${focusKind}" opacity="0.95" pointer-events="none">`,
+      `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 4).toFixed(1)} Q ${(sx + 6).toFixed(1)} ${(sy - dirY * 20).toFixed(1)}, ${tx.toFixed(1)} ${(ty + dirY * 4).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="3.2 2.4" opacity="0.72"/>`,
+      `<path d="${buildLocalBasePath(13.5, 3.8, 7.6, -dirY, base)}" transform="translate(${sx.toFixed(1)}, ${sy.toFixed(1)})" fill="${col}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>`,
+      `<text x="${sx.toFixed(1)}" y="${(sy - dirY * 5.2 + 2.6).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(isRna ? 'U' : base)}">${base}</text>`,
+      `<polygon points="${(sx - 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${sx.toFixed(1)},${(pentY - 6.5).toFixed(1)} ${(sx + 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${(sx + 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)} ${(sx - 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)}" fill="${sugarFill}" stroke="${sugarStroke}" stroke-width="1.4"/>`,
+      `<line x1="${(sx - 6).toFixed(1)}" y1="${tpY.toFixed(1)}" x2="${(sx + 6).toFixed(1)}" y2="${tpY.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.5"/>`,
+      `<circle cx="${(sx - 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
+      `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
+      `<circle cx="${(sx + 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
+      `<rect x="${(sx + 10).toFixed(1)}" y="${(sy - 6.5).toFixed(1)}" width="38" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/>`,
+      `<text x="${(sx + 29).toFixed(1)}" y="${(sy + 3.0).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>`,
+      `</g>`
+    );
+    return;
+  }
+
+  if (progress <= 0.02) return;
+
+  if (progress < 0.72) {
+    const t = smoothstep(0.02, 0.56, progress);
+    const subSlide = edgeSlideTransform({
+      enterT: t,
+      exitT: progress > 0.56 ? smoothstep(0.56, 0.72, progress) : 0,
+      fromX,
+      fromY: fromY ?? (dirY * 110)
+    });
+    const sx = tx + subSlide.dx;
+    const sy = ty + subSlide.dy;
+    const pentY = sy + dirY * 14;
+    const tpY = sy + dirY * 24.5;
+    const farFromTarget = Math.hypot(sx - tx, sy - ty) > 16;
+    layerArr.push(
+      `<g data-focus="${focusKind}" opacity="${(0.98 * subSlide.op).toFixed(2)}" pointer-events="none">`,
+      `<path d="M ${sx.toFixed(1)} ${(sy - dirY * 4).toFixed(1)} Q ${(sx + 8).toFixed(1)} ${((sy + ty) * 0.5).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.0" stroke-dasharray="3.5 2.5" opacity="0.72"/>`,
+      `<path d="${buildLocalBasePath(13.5, 3.8, 7.6, -dirY, base)}" transform="translate(${sx.toFixed(1)}, ${sy.toFixed(1)})" fill="${col}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round"/>`,
+      farFromTarget ? `<text x="${sx.toFixed(1)}" y="${(sy - dirY * 5.2 + 2.6).toFixed(1)}" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(isRna ? 'U' : base)}">${base}</text>` : '',
+      `<polygon points="${(sx - 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${sx.toFixed(1)},${(pentY - 6.5).toFixed(1)} ${(sx + 6.5).toFixed(1)},${(pentY - 3).toFixed(1)} ${(sx + 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)} ${(sx - 4.5).toFixed(1)},${(pentY + 4.5).toFixed(1)}" fill="${sugarFill}" stroke="${sugarStroke}" stroke-width="1.4"/>`,
+      `<line x1="${(sx - 6).toFixed(1)}" y1="${tpY.toFixed(1)}" x2="${(sx + 6).toFixed(1)}" y2="${tpY.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.5"/>`,
+      `<circle cx="${(sx - 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="${col}" stroke="var(--surface)" stroke-width="0.9"/>`,
+      `<circle cx="${sx.toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
+      `<circle cx="${(sx + 6).toFixed(1)}" cy="${tpY.toFixed(1)}" r="2.6" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.9"/>`,
+      farFromTarget ? `<rect x="${(sx + 10).toFixed(1)}" y="${(sy - 6.8).toFixed(1)}" width="38" height="14" rx="7" fill="var(--surface)" stroke="${col}" stroke-width="1.15"/><text x="${(sx + 29).toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">${labelStr}</text>` : '',
+      `</g>`
+    );
+  }
+
+  if (progress >= 0.48 && progress <= 0.78) {
+    const f = Math.sin(Math.PI * smoothstep(0.48, 0.78, progress));
+    layerArr.push(
+      `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${(7 + 10 * (1 - f)).toFixed(1)}" fill="none" stroke="var(--supercoil)" stroke-width="2.1" opacity="${(0.75 * f).toFixed(2)}"/>`
+    );
+  }
+
+  if (progress >= 0.56) {
+    const ppiSlide = edgeSlideTransform({
+      enterT: smoothstep(0.56, 0.68, progress),
+      exitT: smoothstep(0.72, 0.99, progress),
+      toX,
+      toY: toY ?? (dirY * 65),
+      minOp: 0.12
+    });
+    const px = tx + 42 + ppiSlide.dx;
+    const py = ty + dirY * 14 + ppiSlide.dy;
+    layerArr.push(
+      `<g data-focus="dntp" opacity="${ppiSlide.opacity}" pointer-events="none">`,
+      `<rect x="${(px - 8).toFixed(1)}" y="${(py - 6.5).toFixed(1)}" width="34" height="13" rx="6.5" fill="var(--supercoil-soft)" stroke="var(--supercoil)" stroke-width="1"/>`,
+      `<circle cx="${(px - 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,
+      `<circle cx="${(px + 2.6).toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="0.8"/>`,
+      `<text x="${(px + 15.5).toFixed(1)}" y="${(py + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">PPi</text>`,
+      `</g>`
+    );
+  }
+}
+
+/**
+ * Emite fita B-DNA 3D em 4 bandas de profundidade com halo de cruzamento e brilho especular unificado.
  */
 export function emitHelixRibbon(pts, isTop, color, backArr, haloArr, frontArr, opts = {}) {
   if (!Array.isArray(pts) || pts.length < 2) return;
-  const widths = opts.widths || [3.8, 4.4, 5.2, 5.8];
-  const opacities = opts.opacities || [0.52, 0.74, 0.94, 1.0];
+  const widths = opts.widths || [4.0, 4.7, 5.4, 6.1];
+  const opacities = opts.opacities || [0.48, 0.70, 0.94, 1.0];
   const flatKey = opts.flatKey || 'bubEnv';
   const flatThresh = opts.flatThresh ?? 0.45;
   const haloColor = opts.haloColor || 'var(--bg)';
+  const getY = opts.getY || ((p) => (isTop ? p.yTop : p.yBot));
+  const getDepth = opts.getDepth || ((p) => (isTop ? p.dTop : p.dBot));
+  const isFlatFn = opts.isFlatFn || ((a, b) => (a[flatKey] || 0) > flatThresh && (b[flatKey] || 0) > flatThresh);
+  const fAttr = opts.focusTag ? ` data-focus="${opts.focusTag}"` : '';
 
   let runKey = null;
   let runFront = true;
   let runFlat = false;
   let runBand = 2;
+  let runCol = '';
   let runPts = [];
 
   const flush = () => {
@@ -188,17 +309,17 @@ export function emitHelixRibbon(pts, isTop, color, backArr, haloArr, frontArr, o
     const d = `M ${runPts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')}`;
     const w = widths[runBand];
     const op = opacities[runBand];
-    const strokePath = `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+    const strokePath = `<path${fAttr} d="${d}" fill="none" stroke="${runCol}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
     if (runFront) {
       if (!runFlat) {
-        haloArr.push(`<path d="${d}" fill="none" stroke="${haloColor}" stroke-width="${(w + 3.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+        haloArr.push(`<path d="${d}" fill="none" stroke="${haloColor}" stroke-width="${(w + 4.3).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`);
       }
       frontArr.push(strokePath);
       if (runBand === 3 && !runFlat) {
-        frontArr.push(`<path d="${d}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+        frontArr.push(`<path${fAttr} d="${d}" fill="none" stroke="var(--ink-on-dark)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.40"/>`);
       }
     } else {
-      backArr.push(`<path d="${d}" fill="none" stroke="var(--svg-ink-shadow)" stroke-width="${(w + 1.1).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`);
+      backArr.push(`<path${fAttr} d="${d}" fill="none" stroke="var(--svg-ink-shadow)" stroke-width="${(w + 1.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`);
       backArr.push(strokePath);
     }
     runPts = [];
@@ -207,18 +328,20 @@ export function emitHelixRibbon(pts, isTop, color, backArr, haloArr, frontArr, o
   for (let k = 0; k < pts.length - 1; k++) {
     const a = pts[k];
     const b = pts[k + 1];
-    const y1 = isTop ? a.yTop : a.yBot;
-    const y2 = isTop ? b.yTop : b.yBot;
-    const isFlat = (a[flatKey] || 0) > flatThresh && (b[flatKey] || 0) > flatThresh;
-    const dMid = isTop ? (a.dTop + b.dTop) * 0.5 : (a.dBot + b.dBot) * 0.5;
+    const y1 = getY(a);
+    const y2 = getY(b);
+    const isFlat = isFlatFn(a, b);
+    const dMid = (getDepth(a) + getDepth(b)) * 0.5;
     const isFront = isFlat || dMid >= 0;
     const band = isFlat ? 2 : (dMid < -0.45 ? 0 : (dMid < 0 ? 1 : (dMid < 0.48 ? 2 : 3)));
-    const key = `${isFront ? 1 : 0}|${isFlat ? 1 : 0}|${band}`;
+    const col = typeof color === 'function' ? color(a, b) : color;
+    const key = `${isFront ? 1 : 0}|${isFlat ? 1 : 0}|${band}|${col}`;
     if (!runPts.length) {
       runKey = key;
       runFront = isFront;
       runFlat = isFlat;
       runBand = band;
+      runCol = col;
       runPts = [[a.x, y1], [b.x, y2]];
     } else if (key === runKey) {
       runPts.push([b.x, y2]);
@@ -228,6 +351,7 @@ export function emitHelixRibbon(pts, isTop, color, backArr, haloArr, frontArr, o
       runFront = isFront;
       runFlat = isFlat;
       runBand = band;
+      runCol = col;
       runPts = [[a.x, y1], [b.x, y2]];
     }
   }
