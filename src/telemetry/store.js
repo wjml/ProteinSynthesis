@@ -425,6 +425,22 @@ function createSqliteDriver(cfg) {
   };
 }
 
+export function normalizePostgresConnectionString(rawUrl = '', cfg = {}) {
+  const str = String(rawUrl || '').trim();
+  if (!str) return '';
+  if (!cfg?.postgresSsl || cfg?.postgresSslRejectUnauthorized) return str;
+  try {
+    const u = new URL(str);
+    if (u.searchParams.has('sslmode')) {
+      u.searchParams.delete('sslmode');
+      return u.toString();
+    }
+    return str;
+  } catch {
+    return str;
+  }
+}
+
 function createPostgresDriver(cfg) {
   let pool = null;
   let fallback = null;
@@ -440,10 +456,10 @@ function createPostgresDriver(cfg) {
           const PoolCtor = pgMod.Pool || pgMod.default?.Pool;
           if (!PoolCtor || !cfg.databaseUrl) throw new Error('Pool pg indisponível');
           pool = new PoolCtor({
-            connectionString: cfg.databaseUrl,
+            connectionString: normalizePostgresConnectionString(cfg.databaseUrl, cfg),
             max: cfg.postgresPoolMax || 5,
             idleTimeoutMillis: 30_000,
-            connectionTimeoutMillis: 5_000,
+            connectionTimeoutMillis: 8_000,
             ...(cfg.postgresSsl ? { ssl: { rejectUnauthorized: Boolean(cfg.postgresSslRejectUnauthorized) } } : {})
           });
           // Evita crash em desconexões ociosas de bancos serverless (ex.: Neon scale-to-zero)
@@ -469,8 +485,9 @@ function createPostgresDriver(cfg) {
             CREATE INDEX IF NOT EXISTS idx_tel_day_class ON telemetry_events(day, class_code);
             CREATE INDEX IF NOT EXISTS idx_tel_type_day ON telemetry_events(event_type, day);
           `);
-        } catch {
-          console.warn('[telemetry] Pacote "pg" não instalado ou DATABASE_URL inacessível; usando fallback memory.');
+        } catch (err) {
+          const code = err?.code || err?.message || 'erro de conexão';
+          console.warn(`[telemetry] Falha ao conectar ao PostgreSQL (${code}); usando fallback memory.`);
           fallback = createMemoryDriver(cfg);
         }
       })();

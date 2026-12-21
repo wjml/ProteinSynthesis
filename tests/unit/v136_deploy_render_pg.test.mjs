@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { loadEnvConfig } from '../../src/server/env.js';
+import { normalizePostgresConnectionString } from '../../src/telemetry/store.js';
 import { startServer } from '../../server.js';
 
 const ROOT = process.cwd();
@@ -37,6 +38,19 @@ test('v136 — pg instalado, auto-SSL para Neon/Supabase e pool configurável vi
   const supaCfg = loadEnvConfig({ DATABASE_URL: 'postgresql://u:p@aws-0-sa-east-1.pooler.supabase.com:6543/postgres', POSTGRES_POOL_MAX: '8' });
   assert.equal(supaCfg.postgresSsl, true);
   assert.equal(supaCfg.postgresPoolMax, 8);
+
+  const normRelaxed = normalizePostgresConnectionString(
+    'postgresql://u:p@aws-2-us-east-1.pooler.supabase.com:5432/postgres?sslmode=require',
+    { postgresSsl: true, postgresSslRejectUnauthorized: false }
+  );
+  assert.ok(!normRelaxed.includes('sslmode='), 'Deve remover sslmode quando rejectUnauthorized=false');
+  assert.ok(normRelaxed.includes('aws-2-us-east-1.pooler.supabase.com:5432/postgres'));
+
+  const normStrict = normalizePostgresConnectionString(
+    'postgresql://u:p@aws-2-us-east-1.pooler.supabase.com:5432/postgres?sslmode=require',
+    { postgresSsl: true, postgresSslRejectUnauthorized: true }
+  );
+  assert.ok(normStrict.includes('sslmode=require'), 'Deve preservar sslmode quando rejectUnauthorized=true');
 });
 
 test('v136 — ALLOWED_HOSTS bloqueia host estranho (421) mas isenta /healthz e /readyz para Render/Docker', async () => {

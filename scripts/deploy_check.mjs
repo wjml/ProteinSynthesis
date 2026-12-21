@@ -86,6 +86,7 @@ async function main() {
     process.exit(1);
   }
   console.log('[deploy:check OK] Projeto pronto para deploy em produção.');
+  process.exit(0);
 }
 
 main().catch((err) => {
