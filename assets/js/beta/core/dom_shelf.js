@@ -7,6 +7,7 @@
 
 import { hydrateIcons } from '../icons.js';
 import { vaultFetch } from './session_client.js';
+import { getLang, translateElementIfNeeded } from './i18n.js';
 
 const shelfMap = new WeakMap();
 const inFlightMap = new WeakMap();
@@ -16,6 +17,9 @@ function finalizeHydration(host, tpl, frag) {
   tpl.remove();
   hydrateIcons(host);
   host.querySelectorAll('i.fas, i.far, i.fab').forEach((ic) => ic.setAttribute('aria-hidden', 'true'));
+  const lang = getLang();
+  host.dataset.i18nLang = lang;
+  if (lang !== 'pt-BR') translateElementIfNeeded(host);
   return true;
 }
 
@@ -74,6 +78,11 @@ export function unshelveHost(host) {
   if (!frag) return false;
   shelfMap.delete(host);
   host.appendChild(frag);
+  const lang = getLang();
+  if (host.dataset.i18nLang !== lang) {
+    host.dataset.i18nLang = lang;
+    translateElementIfNeeded(host);
+  }
   return true;
 }
 

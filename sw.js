@@ -1,6 +1,6 @@
-const CACHE_BETA = 'protein-synthesis-beta-v140';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v140';
-const CACHE_META = 'protein-synthesis-meta-v140';
+const CACHE_BETA = 'protein-synthesis-beta-v141';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v141';
+const CACHE_META = 'protein-synthesis-meta-v141';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 
@@ -36,11 +36,11 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/store.js',
   './assets/js/beta/bio.js',
   './assets/js/beta/bio_worker.js',
-  './assets/js/beta/aa_svg_structures.js',
   './assets/js/beta/ribosome_aa_meta.js',
   './assets/js/beta/atlas_extras.js',
   './assets/js/beta/settings_modal.js',
   './assets/js/beta/core/dom_utils.js',
+  './assets/js/beta/core/i18n.js',
   './assets/js/beta/core/svg_export.js',
   './assets/js/beta/core/dom_shelf.js',
   './assets/js/beta/core/projector.js',
@@ -60,11 +60,14 @@ const BETA_CORE_ASSETS = [
 
 // Módulos lazy e subconjuntos de fontes aquecidos em segundo plano após ativação (PWA 100% offline sem atrasar o install)
 const BETA_LAZY_ASSETS = [
+  './assets/js/beta/aa_svg_structures.js',
   './assets/js/beta/advanced_genomics_engines.js',
   './assets/js/beta/advanced_genomics_renderers.js',
   './assets/js/beta/advanced_genomics_studio.js',
   './assets/js/beta/atlas_studio.js',
   './assets/js/beta/core/content_client.js',
+  './assets/js/beta/core/i18n_dom.js',
+  './assets/js/beta/core/i18n_flags.js',
   './assets/js/beta/dna_glyphs.js',
   './assets/js/beta/dogma_central_renderer.js',
   './assets/js/beta/dogma_central_studio.js',

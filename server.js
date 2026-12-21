@@ -225,7 +225,9 @@ export function createApp(cfg = env) {
     return res.json(issued);
   });
 
-  // ── Cofre de conteúdo pedagógico (paginado + correção server-side) ─────────
+  // ── Cofre de conteúdo pedagógico (paginado + correção server-side + multilíngue X-PS-Lang) ─
+  const reqLang = (req) => String(req.headers['x-ps-lang'] || req.query.lang || 'pt-BR').trim();
+
   app.get('/api/v1/content/quiz', contentLimiter, requireSession, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     return res.json(queryQuizPage({
@@ -234,7 +236,8 @@ export function createApp(cfg = env) {
       chapter: req.query.chapter,
       limit: req.query.limit,
       cursor: req.query.cursor,
-      seed: req.psSession.sid
+      seed: req.psSession.sid,
+      lang: reqLang(req)
     }));
   });
 
@@ -249,7 +252,7 @@ export function createApp(cfg = env) {
     if (!dealt && !validReview) {
       return res.status(403).json({ error: 'Questão não pertence à sessão ativa.' });
     }
-    const graded = checkQuizAnswer({ id, chosenText, chosenIndex, seed: req.psSession.sid });
+    const graded = checkQuizAnswer({ id, chosenText, chosenIndex, seed: req.psSession.sid, lang: reqLang(req) });
     if (!graded) return res.status(404).json({ error: 'Questão não encontrada.' });
     if (!graded.isCorrect) {
       graded.reviewToken = issueQuizReviewToken(cfg.sessionSecret, graded.id);
@@ -259,7 +262,7 @@ export function createApp(cfg = env) {
 
   app.get('/api/v1/content/cases', contentLimiter, requireSession, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    return res.json({ items: listClinicalCases() });
+    return res.json({ items: listClinicalCases({ lang: reqLang(req) }) });
   });
 
   app.post('/api/v1/content/cases/check', contentLimiter, requireSession, (req, res) => {
@@ -268,14 +271,14 @@ export function createApp(cfg = env) {
     if (!caseId || stepIdx === undefined || chosenIdx === undefined) {
       return res.status(400).json({ error: 'Informe caseId, stepIdx e chosenIdx.' });
     }
-    const graded = checkClinicalCaseStep({ caseId, stepIdx, chosenIdx });
+    const graded = checkClinicalCaseStep({ caseId, stepIdx, chosenIdx, lang: reqLang(req) });
     if (!graded) return res.status(404).json({ error: 'Caso clínico ou etapa não encontrados.' });
     return res.json(graded);
   });
 
   app.get('/api/v1/content/bncc', contentLimiter, requireSession, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    return res.json(getBnccCatalog({ id: req.query.id }));
+    return res.json(getBnccCatalog({ id: req.query.id, lang: reqLang(req) }));
   });
 
   app.post('/api/v1/content/enem/start', contentLimiter, requireSession, (req, res) => {
@@ -283,7 +286,8 @@ export function createApp(cfg = env) {
     return res.json(startEnemExam({
       count: req.body?.count,
       seedOffset: req.body?.seedOffset,
-      sid: req.psSession.sid
+      sid: req.psSession.sid,
+      lang: reqLang(req)
     }));
   });
 
@@ -305,7 +309,8 @@ export function createApp(cfg = env) {
       axis: req.body?.axis,
       count: req.body?.count,
       format: req.body?.format,
-      seed: req.body?.seed
+      seed: req.body?.seed,
+      lang: reqLang(req)
     }));
   });
 
@@ -316,7 +321,7 @@ export function createApp(cfg = env) {
     if (!offToken || !adminAuth.verifyOfflineToken(offToken)) {
       return res.status(401).json({ error: 'Token offline administrativo inválido ou ausente.' });
     }
-    return res.json(getAdminOfflineContentPack());
+    return res.json(getAdminOfflineContentPack({ lang: reqLang(req) }));
   });
 
   // Fragmentos HTML lazy extraídos de dist/beta.html (exige X-PS-Session ou X-PS-Offline-Token)
@@ -473,6 +478,9 @@ export function createApp(cfg = env) {
     }));
     app.use('/assets/fonts', express.static(path.join(distDir, 'assets/fonts'), immutableStaticOpts));
     app.use('/assets/images', express.static(path.join(distDir, 'assets/images'), immutableStaticOpts));
+    const distI18nDir = path.join(distDir, 'assets/i18n');
+    app.use('/assets/i18n', createPrecompressedStaticMiddleware(distI18nDir, { maxAgeSec: 604800 }));
+    app.use('/assets/i18n', express.static(distI18nDir, immutableStaticOpts));
     // Bloqueio explícito de fontes brutos da aplicação principal quando servindo dist/
     app.use(['/assets/js/beta', '/assets/js/shared', '/assets/style/beta', '/assets/style/beta.css', '/assets/style/fonts.css'], (req, res) => {
       return res.status(404).end();
@@ -486,6 +494,7 @@ export function createApp(cfg = env) {
   } else {
     app.use('/assets/fonts', express.static(path.join(__dirname, 'assets/fonts'), immutableStaticOpts));
     app.use('/assets/images', express.static(path.join(__dirname, 'assets/images'), immutableStaticOpts));
+    app.use('/assets/i18n', express.static(path.join(__dirname, 'assets/i18n'), immutableStaticOpts));
     app.use('/assets', express.static(path.join(__dirname, 'assets'), {
       dotfiles: 'ignore',
       index: false,

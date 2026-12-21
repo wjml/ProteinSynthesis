@@ -19,6 +19,7 @@ import { initSearchPalette } from './core/search_palette.js';
 import { initGlossaryTooltips } from './core/glossary_tooltips.js';
 import { syncOfflineAuthorizationWithSw } from './core/session_client.js';
 import { initTelemetry, getClassCode } from './core/telemetry.js';
+import { initI18n } from './core/i18n.js';
 import { initMolecularWorkbench } from './workbench/molecular_controller.js';
 import { $, isReducedMotion } from './core/dom_utils.js';
 
@@ -1009,4 +1010,4 @@ async function init() {
   registerServiceWorkerWithPrompt();
 }
 
-document.addEventListener('DOMContentLoaded', () => { initTelemetry(); init(); });
+document.addEventListener('DOMContentLoaded', () => { initTelemetry(); initI18n(); init(); });

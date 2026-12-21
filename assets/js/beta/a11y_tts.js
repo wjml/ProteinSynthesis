@@ -4,9 +4,24 @@
  */
 
 import { hydrateIcons } from './icons.js';
+import { getLang, getTtsLang, isRtl } from './core/i18n.js';
 
 export function normalizeScientificSpeech(raw = '') {
-  return String(raw || '')
+  const s = String(raw || '');
+  if (getLang() !== 'pt-BR') {
+    return s
+      .replace(/5'\s*→\s*3'/g, '5 prime to 3 prime')
+      .replace(/3'\s*→\s*5'/g, '3 prime to 5 prime')
+      .replace(/m⁷G/gi, '7-methylguanosine')
+      .replace(/ΔF508/gi, 'delta F 508')
+      .replace(/Δ/g, 'delta ')
+      .replace(/≥/g, ' >= ')
+      .replace(/≤/g, ' <= ')
+      .replace(/→/g, ' to ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  return s
     .replace(/5'\s*→\s*3'/g, 'cinco linha para três linha')
     .replace(/3'\s*→\s*5'/g, 'três linha para cinco linha')
     .replace(/5'-/g, 'cinco linha ')
@@ -82,7 +97,7 @@ export function bindTtsButton(btn, getTextFn, defaultHtml = '<i class="fas fa-vo
     const text = normalizeScientificSpeech(getTextFn?.() || '');
     if (!text) return;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'pt-BR';
+    u.lang = getTtsLang();
     u.rate = ttsRate;
     u.onend = resetBtn;
     u.onerror = resetBtn;
@@ -145,8 +160,9 @@ export function bindAccessibleTablist(containerOrSelector, tabSelector = '[role=
     if (idx < 0) return;
 
     let nextIdx = -1;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % tabs.length;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+    const rtl = isRtl();
+    if ((!rtl && e.key === 'ArrowRight') || (rtl && e.key === 'ArrowLeft') || e.key === 'ArrowDown') nextIdx = (idx + 1) % tabs.length;
+    else if ((!rtl && e.key === 'ArrowLeft') || (rtl && e.key === 'ArrowRight') || e.key === 'ArrowUp') nextIdx = (idx - 1 + tabs.length) % tabs.length;
     else if (e.key === 'Home') nextIdx = 0;
     else if (e.key === 'End') nextIdx = tabs.length - 1;
     if (nextIdx < 0) return;

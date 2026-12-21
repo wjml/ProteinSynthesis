@@ -172,7 +172,7 @@ export async function buildProd(opts = {}) {
 
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const swVersionMatch = swSrc.match(/protein-synthesis-beta-(v\d+)/);
-  const version = swVersionMatch ? swVersionMatch[1] : 'v140';
+  const version = swVersionMatch ? swVersionMatch[1] : 'v141';
 
   const watermarkHex = crypto
     .createHmac('sha256', env.sessionSecret)
@@ -363,9 +363,10 @@ export async function buildProd(opts = {}) {
   const minBetaHtml = minifyHtmlSafe(betaHtml);
   fs.writeFileSync(path.join(distDir, 'beta.html'), minBetaHtml, 'utf8');
 
-  // 7. Copiar fontes, imagens, manifest.json (minificado) e cópia minificada somente em dist/ do /classic
+  // 7. Copiar fontes, imagens, i18n, manifest.json (minificado) e cópia minificada somente em dist/ do /classic
   copyDirRecursive(path.join(ROOT, 'assets/fonts'), path.join(distDir, 'assets/fonts'));
   copyDirRecursive(path.join(ROOT, 'assets/images'), path.join(distDir, 'assets/images'));
+  copyDirRecursive(path.join(ROOT, 'assets/i18n'), path.join(distDir, 'assets/i18n'));
 
   const manifestObj = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
   fs.writeFileSync(path.join(distDir, 'manifest.json'), JSON.stringify(manifestObj), 'utf8');

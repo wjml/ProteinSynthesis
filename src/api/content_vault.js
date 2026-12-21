@@ -6,7 +6,91 @@
  */
 
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { STATIC_QUIZ_BANK_CORE } from '../../assets/js/beta/quiz_bank_static_core.js';
+
+const __vaultDir = path.dirname(fileURLToPath(import.meta.url));
+const VAULT_I18N_ROOT = path.resolve(__vaultDir, '..', 'i18n');
+const SUPPORTED_VAULT_LANGS = new Set(['pt-BR', 'en', 'es', 'fr', 'it', 'de', 'ru', 'ar', 'hi', 'ja', 'zh-CN', 'ko']);
+const vaultLocaleCache = new Map();
+
+export function normalizeVaultLang(raw = 'pt-BR') {
+  const s = String(raw || 'pt-BR').trim();
+  if (SUPPORTED_VAULT_LANGS.has(s)) return s;
+  const low = s.toLowerCase();
+  if (low === 'zh' || low === 'zh-hans' || low === 'zh-cn') return 'zh-CN';
+  if (low.startsWith('pt')) return 'pt-BR';
+  const base = low.split('-')[0];
+  return SUPPORTED_VAULT_LANGS.has(base) ? base : 'pt-BR';
+}
+
+export function loadVaultLocale(lang = 'pt-BR') {
+  const code = normalizeVaultLang(lang);
+  if (code === 'pt-BR') return null;
+  if (vaultLocaleCache.has(code)) return vaultLocaleCache.get(code);
+  const filePath = path.join(VAULT_I18N_ROOT, code, 'vault.json');
+  let parsed = null;
+  try {
+    if (fs.existsSync(filePath)) {
+      parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    }
+  } catch {
+    parsed = null;
+  }
+  vaultLocaleCache.set(code, parsed);
+  return parsed;
+}
+
+export function clearVaultLocaleCache() {
+  vaultLocaleCache.clear();
+}
+
+function projectQuizItem(item, loc) {
+  const qLoc = loc?.quiz?.[item.id];
+  if (!qLoc) return item;
+  return {
+    ...item,
+    q: qLoc.q || item.q,
+    correct: qLoc.correct || item.correct,
+    distractors: Array.isArray(qLoc.distractors) && qLoc.distractors.length ? qLoc.distractors : item.distractors,
+    hint: qLoc.hint || item.hint,
+    exp: qLoc.exp || item.exp
+  };
+}
+
+function projectCaseTrail(c, loc) {
+  const cLoc = loc?.cases?.[c.id];
+  if (!cLoc) return c;
+  return {
+    ...c,
+    title: cLoc.title || c.title,
+    summary: cLoc.summary || c.summary,
+    evidence: cLoc.evidence ? { ...c.evidence, ...cLoc.evidence } : c.evidence,
+    steps: (c.steps || []).map((s, idx) => {
+      const sLoc = cLoc.steps?.[idx];
+      return sLoc
+        ? { ...s, stage: sLoc.stage || s.stage, prompt: sLoc.prompt || s.prompt, opts: sLoc.opts || s.opts, rationale: sLoc.rationale || s.rationale }
+        : s;
+    })
+  };
+}
+
+function projectBnccPlan(p, loc) {
+  const pLoc = loc?.bnccPlans?.[p.id];
+  if (!pLoc) return p;
+  return {
+    ...p,
+    title: pLoc.title || p.title,
+    level: pLoc.level || p.level,
+    objectives: Array.isArray(pLoc.objectives) ? pLoc.objectives : p.objectives,
+    timeline: (p.timeline || []).map((st, idx) => {
+      const sLoc = pLoc.timeline?.[idx];
+      return sLoc ? { ...st, stage: sLoc.stage || st.stage, action: sLoc.action || st.action } : st;
+    })
+  };
+}
 import { STATIC_QUIZ_BANK_CLINICAL } from '../../assets/js/beta/quiz_bank_static_clinical.js';
 import {
   CLINICAL_CASE_TRAILS,
@@ -126,12 +210,13 @@ function buildShuffledOpts(item, seed = '') {
   return deterministicShuffle(raw, `${item.id}|${String(seed || '')}`);
 }
 
-export function queryQuizPage({ cat = 'all', diff = 'all', chapter = '', limit = 10, cursor = 0, seed = '' } = {}) {
+export function queryQuizPage({ cat = 'all', diff = 'all', chapter = '', limit = 10, cursor = 0, seed = '', lang = 'pt-BR' } = {}) {
   const cleanCat = String(cat || 'all').trim().toLowerCase();
   const cleanDiff = String(diff || 'all').trim().toLowerCase();
   const cleanCh = String(chapter || '').trim().toLowerCase();
   const safeLimit = Math.max(1, Math.min(MAX_QUIZ_PAGE_SIZE, Number.parseInt(String(limit), 10) || 10));
   const safeCursor = Math.max(0, Number.parseInt(String(cursor), 10) || 0);
+  const loc = loadVaultLocale(lang);
 
   const filterByDiff = (list) => {
     if (cleanDiff === 'all') return list;
@@ -157,15 +242,18 @@ export function queryQuizPage({ cat = 'all', diff = 'all', chapter = '', limit =
   if (seed) recordDealtQuestions(seed, slice.map((it) => it.id));
 
   return {
-    items: slice.map((item) => ({
-      id: item.id,
-      cat: item.cat,
-      diff: item.diff,
-      q: item.q,
-      opts: buildShuffledOpts(item, seed),
-      hint: item.hint,
-      ...(item.visualSpec ? { visualSpec: item.visualSpec } : {})
-    })),
+    items: slice.map((rawItem) => {
+      const item = projectQuizItem(rawItem, loc);
+      return {
+        id: item.id,
+        cat: item.cat,
+        diff: item.diff,
+        q: item.q,
+        opts: buildShuffledOpts(item, seed),
+        hint: item.hint,
+        ...(item.visualSpec ? { visualSpec: item.visualSpec } : {})
+      };
+    }),
     total: filtered.length,
     limit: safeLimit,
     cursor: safeCursor,
@@ -173,9 +261,10 @@ export function queryQuizPage({ cat = 'all', diff = 'all', chapter = '', limit =
   };
 }
 
-export function checkQuizAnswer({ id, chosenText, chosenIndex, seed = '' } = {}) {
-  const item = QUIZ_BY_ID.get(String(id || '').trim());
-  if (!item) return null;
+export function checkQuizAnswer({ id, chosenText, chosenIndex, seed = '', lang = 'pt-BR' } = {}) {
+  const rawItem = QUIZ_BY_ID.get(String(id || '').trim());
+  if (!rawItem) return null;
+  const item = projectQuizItem(rawItem, loadVaultLocale(lang));
 
   let resolvedChoice = '';
   if (typeof chosenText === 'string' && chosenText.length > 0) {
@@ -194,10 +283,12 @@ export function checkQuizAnswer({ id, chosenText, chosenIndex, seed = '' } = {})
   };
 }
 
-export function startEnemExam({ count = 10, seedOffset = 0, sid = '' } = {}) {
+export function startEnemExam({ count = 10, seedOffset = 0, sid = '', lang = 'pt-BR' } = {}) {
   const safeCount = Math.max(4, Math.min(30, Number.parseInt(String(count), 10) || 10));
   const safeOffset = Number.isFinite(Number(seedOffset)) ? Math.abs(Math.trunc(Number(seedOffset))) : Math.floor(Math.random() * RAW_QUIZ.length);
-  const exam = buildEnemMockExam(RAW_QUIZ, { count: safeCount, seedOffset: safeOffset % RAW_QUIZ.length });
+  const loc = loadVaultLocale(lang);
+  const localizedBank = loc ? QUIZ_LIST.map((it) => projectQuizItem(it, loc)) : RAW_QUIZ;
+  const exam = buildEnemMockExam(localizedBank, { count: safeCount, seedOffset: safeOffset % localizedBank.length });
   const examId = `ex_${crypto.randomBytes(10).toString('hex')}`;
 
   const now = Date.now();
@@ -245,25 +336,27 @@ export function gradeEnemExam({ examId = '', answers = {}, elapsedSec = 1, sid =
   };
 }
 
-export function exportLmsPack({ axis = 'mixed', count = 10, format = 'gift', seed = 0 } = {}) {
+export function exportLmsPack({ axis = 'mixed', count = 10, format = 'gift', seed = 0, lang = 'pt-BR' } = {}) {
   const safeAxis = String(axis || 'mixed').trim().toLowerCase();
   const safeCount = Math.max(1, Math.min(50, Number.parseInt(String(count), 10) || 10));
   const safeFormat = String(format || 'gift').trim().toLowerCase() === 'csv' ? 'csv' : 'gift';
   const offset = Math.max(0, Number.parseInt(String(seed), 10) || 0) * 3;
+  const loc = loadVaultLocale(lang);
+  const poolSource = loc ? QUIZ_LIST.map((it) => projectQuizItem(it, loc)) : RAW_QUIZ;
 
   let picked = [];
   if (safeAxis !== 'mixed') {
-    const pool = RAW_QUIZ.filter((q) => q.cat === safeAxis);
+    const pool = poolSource.filter((q) => q.cat === safeAxis);
     if (pool.length) {
       const start = offset % pool.length;
       picked = [...pool.slice(start), ...pool.slice(0, start)].slice(0, safeCount);
     }
   } else {
-    const cats = [...new Set(RAW_QUIZ.map((q) => q.cat))];
+    const cats = [...new Set(poolSource.map((q) => q.cat))];
     for (let round = 0; picked.length < safeCount && round < 20; round++) {
       for (const c of cats) {
         if (picked.length >= safeCount) break;
-        const pool = RAW_QUIZ.filter((q) => q.cat === c);
+        const pool = poolSource.filter((q) => q.cat === c);
         if (pool.length) {
           const item = pool[(round + Math.floor(offset / 3)) % pool.length];
           if (item && !picked.includes(item)) picked.push(item);
@@ -278,26 +371,31 @@ export function exportLmsPack({ axis = 'mixed', count = 10, format = 'gift', see
   return { format: safeFormat, count: picked.length, content };
 }
 
-export function listClinicalCases() {
-  return Object.values(CLINICAL_CASE_TRAILS).map((c) => ({
-    id: c.id,
-    title: c.title,
-    atlasCh: c.atlasCh,
-    summary: c.summary,
-    evidence: c.evidence,
-    jump: c.jump,
-    steps: (c.steps || []).map((s, idx) => ({
-      stepIdx: idx,
-      stage: s.stage,
-      prompt: s.prompt,
-      opts: [...(s.opts || [])]
-    }))
-  }));
+export function listClinicalCases({ lang = 'pt-BR' } = {}) {
+  const loc = loadVaultLocale(lang);
+  return Object.values(CLINICAL_CASE_TRAILS).map((rawC) => {
+    const c = projectCaseTrail(rawC, loc);
+    return {
+      id: c.id,
+      title: c.title,
+      atlasCh: c.atlasCh,
+      summary: c.summary,
+      evidence: c.evidence,
+      jump: c.jump,
+      steps: (c.steps || []).map((s, idx) => ({
+        stepIdx: idx,
+        stage: s.stage,
+        prompt: s.prompt,
+        opts: [...(s.opts || [])]
+      }))
+    };
+  });
 }
 
-export function checkClinicalCaseStep({ caseId, stepIdx, chosenIdx } = {}) {
-  const trail = CLINICAL_CASE_TRAILS[String(caseId || '').trim()];
-  if (!trail) return null;
+export function checkClinicalCaseStep({ caseId, stepIdx, chosenIdx, lang = 'pt-BR' } = {}) {
+  const rawTrail = CLINICAL_CASE_TRAILS[String(caseId || '').trim()];
+  if (!rawTrail) return null;
+  const trail = projectCaseTrail(rawTrail, loadVaultLocale(lang));
   const idx = Number.parseInt(String(stepIdx), 10);
   if (!Number.isInteger(idx) || idx < 0 || idx >= (trail.steps || []).length) return null;
   const step = trail.steps[idx];
@@ -311,22 +409,36 @@ export function checkClinicalCaseStep({ caseId, stepIdx, chosenIdx } = {}) {
   };
 }
 
-export function getBnccCatalog({ id = '' } = {}) {
+export function getBnccCatalog({ id = '', lang = 'pt-BR' } = {}) {
   const cleanId = String(id || '').trim();
-  const plans = cleanId
+  const loc = loadVaultLocale(lang);
+  const rawPlans = cleanId
     ? (BNCC_LESSON_PLANS[cleanId] ? [BNCC_LESSON_PLANS[cleanId]] : [])
     : Object.values(BNCC_LESSON_PLANS);
   return {
-    skills: BNCC_SKILL_DESCRIPTIONS,
-    plans
+    skills: loc?.bnccSkills ? { ...BNCC_SKILL_DESCRIPTIONS, ...loc.bnccSkills } : BNCC_SKILL_DESCRIPTIONS,
+    plans: rawPlans.map((p) => projectBnccPlan(p, loc))
   };
 }
 
-export function getAdminOfflineContentPack() {
+export function getAdminOfflineContentPack({ lang = 'pt-BR' } = {}) {
+  const loc = loadVaultLocale(lang);
+  if (!loc) {
+    return {
+      quiz: RAW_QUIZ,
+      cases: CLINICAL_CASE_TRAILS,
+      bnccSkills: BNCC_SKILL_DESCRIPTIONS,
+      bnccPlans: BNCC_LESSON_PLANS
+    };
+  }
+  const cases = {};
+  for (const [k, c] of Object.entries(CLINICAL_CASE_TRAILS)) cases[k] = projectCaseTrail(c, loc);
+  const bnccPlans = {};
+  for (const [k, p] of Object.entries(BNCC_LESSON_PLANS)) bnccPlans[k] = projectBnccPlan(p, loc);
   return {
-    quiz: RAW_QUIZ,
-    cases: CLINICAL_CASE_TRAILS,
-    bnccSkills: BNCC_SKILL_DESCRIPTIONS,
-    bnccPlans: BNCC_LESSON_PLANS
+    quiz: QUIZ_LIST.map((it) => projectQuizItem(it, loc)),
+    cases,
+    bnccSkills: loc.bnccSkills ? { ...BNCC_SKILL_DESCRIPTIONS, ...loc.bnccSkills } : BNCC_SKILL_DESCRIPTIONS,
+    bnccPlans
   };
 }

@@ -165,9 +165,11 @@ export function initSearchPalette({
     }
   };
 
+  const normSearch = (s = '') => String(s || '').normalize('NFKC').replace(/[\u0300-\u036f\u064B-\u065F]/g, '').toLowerCase();
+
   const renderSearch = (query = '') => {
     if (!searchResults) return;
-    const q = query.trim().toLowerCase();
+    const q = normSearch(query.trim());
     const index = buildSearchIndex();
     let allMatches;
     let list;
@@ -190,7 +192,7 @@ export function initSearchPalette({
       if (list.length < 12) list = index.filter(it => it.kind !== 'Referência DNA' && !it.kind.startsWith('Glossário')).slice(0, 12);
       allMatches = index;
     } else {
-      allMatches = index.filter((it) => it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.kind.toLowerCase().includes(q));
+      allMatches = index.filter((it) => normSearch(it.title).includes(q) || normSearch(it.sub).includes(q) || normSearch(it.kind).includes(q));
       list = allMatches.slice(0, 12);
     }
     const countEl = $('search-count');

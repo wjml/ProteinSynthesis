@@ -5,15 +5,28 @@
  */
 
 import { vaultFetch } from './session_client.js';
+import { getLang } from './i18n.js';
 
 let cachedCasesMap = null;
 let cachedBncc = null;
 let cachedOfflinePack = null;
 
+if (typeof window !== 'undefined') {
+  window.addEventListener('ps:lang-changed', () => {
+    cachedCasesMap = null;
+    cachedBncc = null;
+    cachedOfflinePack = null;
+  });
+}
+
+function langHeaders(extra = {}) {
+  return { ...extra, 'X-PS-Lang': getLang() };
+}
+
 async function loadAdminOfflinePack() {
   if (cachedOfflinePack) return cachedOfflinePack;
   try {
-    const res = await fetch('/api/v1/offline/content-pack', { credentials: 'same-origin' });
+    const res = await fetch(`/api/v1/offline/content-pack?lang=${encodeURIComponent(getLang())}`, { credentials: 'same-origin' });
     if (res.ok) {
       cachedOfflinePack = await res.json();
       return cachedOfflinePack;
@@ -31,7 +44,7 @@ export async function fetchQuizDeck({ cat = 'all', diff = 'all', chapter = '', l
   });
   if (chapter) qs.set('chapter', String(chapter));
   try {
-    const res = await vaultFetch(`/api/v1/content/quiz?${qs.toString()}`);
+    const res = await vaultFetch(`/api/v1/content/quiz?${qs.toString()}`, { headers: langHeaders() });
     if (res.ok) {
       const data = await res.json();
       return {
@@ -51,7 +64,7 @@ export async function fetchQuizDeck({ cat = 'all', diff = 'all', chapter = '', l
 export async function gradeQuizAnswer({ id, chosenText, chosenIndex, reviewToken } = {}) {
   const res = await vaultFetch('/api/v1/content/quiz/check', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: langHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ id, chosenText, chosenIndex, ...(reviewToken ? { reviewToken } : {}) })
   });
   if (!res.ok) throw new Error('Falha ao corrigir questão no servidor.');
@@ -61,7 +74,7 @@ export async function gradeQuizAnswer({ id, chosenText, chosenIndex, reviewToken
 export async function startEnemExamVault({ count = 10 } = {}) {
   const res = await vaultFetch('/api/v1/content/enem/start', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: langHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ count, seedOffset: Date.now() % 168 })
   });
   if (!res.ok) throw new Error('Falha ao iniciar simulado ENEM.');
@@ -72,7 +85,7 @@ export async function startEnemExamVault({ count = 10 } = {}) {
 export async function gradeEnemExamVault({ examId, answers, elapsedSec } = {}) {
   const res = await vaultFetch('/api/v1/content/enem/grade', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: langHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ examId, answers, elapsedSec })
   });
   if (!res.ok) throw new Error('Falha ao corrigir simulado ENEM.');
@@ -82,7 +95,7 @@ export async function gradeEnemExamVault({ examId, answers, elapsedSec } = {}) {
 export async function fetchClinicalCasesVault() {
   if (cachedCasesMap) return cachedCasesMap;
   try {
-    const res = await vaultFetch('/api/v1/content/cases');
+    const res = await vaultFetch('/api/v1/content/cases', { headers: langHeaders() });
     if (res.ok) {
       const data = await res.json();
       const map = {};
@@ -104,7 +117,7 @@ export async function fetchClinicalCasesVault() {
 export async function gradeClinicalCaseVault({ caseId, stepIdx, chosenIdx } = {}) {
   const res = await vaultFetch('/api/v1/content/cases/check', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: langHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ caseId, stepIdx, chosenIdx })
   });
   if (!res.ok) throw new Error('Falha ao corrigir etapa do caso clínico.');
@@ -119,7 +132,7 @@ export async function gradeClinicalCaseVault({ caseId, stepIdx, chosenIdx } = {}
 export async function fetchBnccCatalogVault() {
   if (cachedBncc) return cachedBncc;
   try {
-    const res = await vaultFetch('/api/v1/content/bncc');
+    const res = await vaultFetch('/api/v1/content/bncc', { headers: langHeaders() });
     if (res.ok) {
       const data = await res.json();
       const plansMap = {};
@@ -141,7 +154,7 @@ export async function fetchBnccCatalogVault() {
 export async function exportLmsVault({ axis = 'mixed', count = 10, format = 'gift', seed = 0 } = {}) {
   const res = await vaultFetch('/api/v1/content/lms/export', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: langHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ axis, count, format, seed })
   });
   if (!res.ok) throw new Error('Falha ao exportar pacote LMS.');

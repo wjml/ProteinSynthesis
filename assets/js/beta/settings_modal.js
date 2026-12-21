@@ -9,6 +9,7 @@ import { hydrateIcons } from './icons.js';
 import { getTtsRate, setTtsRate } from './a11y_tts.js';
 import { THEME_FAMILIES } from './core/projector.js';
 import { $, isReducedMotion } from './core/dom_utils.js';
+import { getLang, setLang } from './core/i18n.js';
 import {
   getAdminStatus,
   loginAdmin,
@@ -280,6 +281,7 @@ export function initSettingsModal({
       if (optDark) optDark.textContent = famMeta.dark;
       themeSel.value = isDark ? 'dark' : 'light';
     }
+    if ($('cfg-lang')) $('cfg-lang').value = getLang();
     if ($('cfg-cb-safe')) $('cfg-cb-safe').value = isCb ? 'okabe-ito' : 'default';
     if ($('cfg-font-scale')) $('cfg-font-scale').value = cfg.fontScale;
     if ($('cfg-reduce-motion')) $('cfg-reduce-motion').value = cfg.reduceMotion;
@@ -404,6 +406,9 @@ export function initSettingsModal({
       applyThemeFamily?.(target.dataset.themeFamilyPick);
       syncFormFromLiveState();
       target.focus();
+    });
+    $('cfg-lang')?.addEventListener('change', (e) => {
+      setLang(e.target.value);
     });
     $('cfg-theme')?.addEventListener('change', (e) => {
       applyTheme?.(e.target.value === 'dark');
