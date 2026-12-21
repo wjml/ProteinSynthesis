@@ -4,6 +4,9 @@
   "description": "Protein Synthesis Simulation Web Application",
   "main": "server.js",
   "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "start:cluster": "node src/server/cluster.js",
