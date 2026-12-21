@@ -1,6 +1,6 @@
-const CACHE_BETA = 'protein-synthesis-beta-v137';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v137';
-const CACHE_META = 'protein-synthesis-meta-v137';
+const CACHE_BETA = 'protein-synthesis-beta-v138';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v138';
+const CACHE_META = 'protein-synthesis-meta-v138';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 
@@ -64,6 +64,7 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/advanced_genomics_renderers.js',
   './assets/js/beta/advanced_genomics_studio.js',
   './assets/js/beta/atlas_studio.js',
+  './assets/js/beta/core/content_client.js',
   './assets/js/beta/dna_glyphs.js',
   './assets/js/beta/dogma_central_renderer.js',
   './assets/js/beta/dogma_central_studio.js',
@@ -187,6 +188,13 @@ async function setOfflineAuthorizationState({ authorized, offlineToken = '' }) {
         );
       }
     }
+    const packRes = await fetch('/api/v1/offline/content-pack', {
+      headers: { 'X-PS-Offline-Token': String(offlineToken) },
+      cache: 'no-store'
+    }).catch(() => null);
+    if (packRes && packRes.ok) {
+      await cache.put(new Request('/api/v1/offline/content-pack'), packRes);
+    }
     return true;
   } catch {
     return false;
@@ -253,7 +261,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/admin')) return;
   if (url.pathname.startsWith('/api/')) {
-    if (!url.pathname.startsWith('/api/v1/fragments/')) return;
+    const isOfflineFrag = url.pathname.startsWith('/api/v1/fragments/');
+    const isOfflinePack = url.pathname === '/api/v1/offline/content-pack';
+    if (!isOfflineFrag && !isOfflinePack) return;
     event.respondWith(
       fetch(event.request).catch(async () => {
         if (!(await isOfflineAuthorized())) {

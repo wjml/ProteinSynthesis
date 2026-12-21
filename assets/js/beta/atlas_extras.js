@@ -4,6 +4,7 @@
  */
 
 import { loadFlashcardsSrs, saveFlashcardsSrs } from './store.js';
+import { fetchQuizDeck, gradeQuizAnswer } from './core/content_client.js';
 
 let quizBankPromise = null;
 let cachedQuizBank = null;
@@ -417,6 +418,8 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
   const progEl = document.getElementById('atlas-qc-progress');
   let curCh = 'dogma';
   let cursor = 0;
+  const chapterVaultCache = new Map();
+  let qcReqId = 0;
 
   const updateProgressBadge = () => {
     if (progEl && solvedSet) {
@@ -427,72 +430,18 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
     }
   };
 
-  const renderForChapter = (ch) => {
-    curCh = ch || curCh;
-    if (!promptEl || !optsHost || !fbEl) return;
-    if (!cachedQuizBank) {
-      const targetCh = curCh;
-      getQuizBank().then(() => {
-        if (curCh === targetCh) renderForChapter(targetCh);
-      }).catch(() => {});
-      return;
-    }
-
-    const bank = cachedQuizBank;
-    const meta = ATLAS_CHAPTER_META[curCh] || ATLAS_CHAPTER_META.dogma;
-    const catTarget = meta.cat;
-    // Filtra questões mais aderentes ao capítulo quando possível
-    let pool = bank.filter(q => q.cat === catTarget);
-    if (curCh === 'dogma') {
-      const dogPool = pool.filter(q => /dogma|replicação|transcrição|tradução|ribossomo|polimerase/i.test(q.q));
-      if (dogPool.length) pool = dogPool;
-    } else if (curCh === 'dna') {
-      const dnaPool = pool.filter(q => /Chargaff|antiparalel|hidrogênio|purin|pirimidin|desoxirribose|Okazaki|helicase|semiconservat|Tm|pontes/i.test(q.q));
-      if (dnaPool.length) pool = dnaPool;
-    } else if (curCh === 'crispr') {
-      const crPool = bank.filter(q => q.cat === 'crispr' || /\b(CRISPR|Cas9|Cas12a|PAM|NHEJ|HDR)\b/i.test(q.q));
-      if (crPool.length) pool = crPool;
-    } else if (curCh === 'cytogen') {
-      pool = bank.filter(q => q.cat === 'karyotype' || q.cat === 'pedigree');
-    } else if (curCh === 'diseases') {
-      const disPool = pool.filter(q => /falciforme|talassemia|missense|nonsense|frameshift/i.test(q.q));
-      if (disPool.length) pool = disPool;
-    } else if (curCh === 'rna') {
-      const rnaPool = pool.filter(q => /RNA|íntrons|splicing|anticódon|tradução/i.test(q.q));
-      if (rnaPool.length) pool = rnaPool;
-    } else if (curCh === 'codons') {
-      const codPool = pool.filter(q => /códon|AUG|degenerado|universal|aminoácido/i.test(q.q));
-      if (codPool.length) pool = codPool;
-    } else if (curCh === 'regulation') {
-      pool = bank.filter(q => q.cat === 'regulation');
-    } else if (curCh === 'clinical') {
-      pool = bank.filter(q => q.cat === 'clinical');
-    }
-    if (!pool.length) pool = bank;
-    // Adapta dificuldade do Cheque Rápido conforme a camada pedagógica ativa
-    const activeLayer = document.body?.getAttribute('data-layer');
-    if (activeLayer === 'basic') {
-      const easyPool = pool.filter(q => q.diff === 'facil');
-      if (easyPool.length) pool = easyPool;
-    } else if (activeLayer === 'intermediate') {
-      const midPool = pool.filter(q => q.diff === 'medio');
-      if (midPool.length) pool = midPool;
-    } else if (activeLayer === 'advanced') {
-      const hardPool = pool.filter(q => q.diff === 'dificil');
-      if (hardPool.length) pool = hardPool;
-    }
-
-    const item = pool[cursor % pool.length];
+  const renderItem = (item) => {
+    if (!item || !promptEl || !optsHost || !fbEl) return;
     const diffLabel = { facil: 'Básico', medio: 'Intermediário', dificil: 'Difícil' }[item.diff] || 'Geral';
     if (diffEl) diffEl.textContent = diffLabel;
     updateProgressBadge();
 
-    const opts = [item.correct, ...item.distractors];
+    const opts = item.fromVault ? [...(item.opts || [])] : [item.correct, ...item.distractors];
     for (let k = opts.length - 1; k > 0; k--) {
       const j = Math.floor(Math.random() * (k + 1));
       [opts[k], opts[j]] = [opts[j], opts[k]];
     }
-    const ansIdx = opts.indexOf(item.correct);
+    const localAnsIdx = item.fromVault ? -1 : opts.indexOf(item.correct);
 
     promptEl.textContent = item.q;
     optsHost.textContent = '';
@@ -505,12 +454,29 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
       b.type = 'button';
       b.className = 'eval-opt-btn';
       b.textContent = opt;
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         if (optsHost.dataset.answered === '1') return;
         optsHost.dataset.answered = '1';
-        const ok = i === ansIdx;
+        let ok = false;
+        let ansIdx = localAnsIdx;
+        let correctText = item.correct || '';
+        let exp = item.exp || '';
+        if (item.fromVault) {
+          try {
+            const g = await gradeQuizAnswer({ id: item.id, chosenText: opt, chosenIndex: i });
+            ok = Boolean(g.isCorrect);
+            correctText = g.correctText || '';
+            ansIdx = opts.indexOf(correctText);
+            exp = g.explanation || '';
+          } catch {
+            optsHost.dataset.answered = '0';
+            return;
+          }
+        } else {
+          ok = i === localAnsIdx;
+        }
         b.classList.add(ok ? 'is-right' : 'is-wrong');
-        if (!ok) optsHost.querySelectorAll('.eval-opt-btn')[ansIdx]?.classList.add('is-right');
+        if (!ok && ansIdx >= 0) optsHost.querySelectorAll('.eval-opt-btn')[ansIdx]?.classList.add('is-right');
         if (ok && onSolved) {
           onSolved(curCh);
           updateProgressBadge();
@@ -519,8 +485,8 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
         fbEl.textContent = '';
         const span = document.createElement('span');
         span.textContent = ok
-          ? `Correto! ${item.exp || ''}`
-          : `Gabarito: ${item.correct}. ${item.exp || ''}`;
+          ? `Correto! ${exp}`
+          : `Gabarito: ${correctText}. ${exp}`;
         fbEl.appendChild(span);
         if (!ok) {
           const rev = document.createElement('button');
@@ -537,6 +503,40 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
       });
       optsHost.appendChild(b);
     });
+  };
+
+  const renderForChapter = (ch) => {
+    curCh = ch || curCh;
+    if (!promptEl || !optsHost || !fbEl) return;
+    const activeLayer = document.body?.getAttribute('data-layer');
+    const layerDiff = activeLayer === 'basic' ? 'facil' : (activeLayer === 'intermediate' ? 'medio' : (activeLayer === 'advanced' ? 'dificil' : 'all'));
+    const cacheKey = `${curCh}|${layerDiff}`;
+    const cachedVault = chapterVaultCache.get(cacheKey);
+    if (cachedVault?.length) {
+      renderItem(cachedVault[cursor % cachedVault.length]);
+      return;
+    }
+
+    const targetCh = curCh;
+    const reqId = ++qcReqId;
+    fetchQuizDeck({ chapter: targetCh, diff: layerDiff, limit: 6 }).then((data) => {
+      if (reqId !== qcReqId || curCh !== targetCh) return;
+      if (data?.items?.length) {
+        chapterVaultCache.set(cacheKey, data.items);
+        renderItem(data.items[cursor % data.items.length]);
+        return;
+      }
+      return getQuizBank().then((bank) => {
+        if (reqId !== qcReqId || curCh !== targetCh || !bank?.length) return;
+        const meta = ATLAS_CHAPTER_META[curCh] || ATLAS_CHAPTER_META.dogma;
+        let pool = bank.filter(q => q.cat === meta.cat);
+        if (curCh === 'cytogen') pool = bank.filter(q => q.cat === 'karyotype' || q.cat === 'pedigree');
+        if (!pool.length) pool = bank;
+        const diffPool = layerDiff !== 'all' ? pool.filter(q => q.diff === layerDiff) : pool;
+        if (diffPool.length) pool = diffPool;
+        renderItem(pool[cursor % pool.length]);
+      });
+    }).catch(() => {});
   };
 
   nextBtn?.addEventListener('click', () => {

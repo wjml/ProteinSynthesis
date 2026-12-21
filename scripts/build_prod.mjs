@@ -172,7 +172,7 @@ export async function buildProd(opts = {}) {
 
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const swVersionMatch = swSrc.match(/protein-synthesis-beta-(v\d+)/);
-  const version = swVersionMatch ? swVersionMatch[1] : 'v137';
+  const version = swVersionMatch ? swVersionMatch[1] : 'v138';
 
   const watermarkHex = crypto
     .createHmac('sha256', env.sessionSecret)
@@ -203,13 +203,34 @@ export async function buildProd(opts = {}) {
   const workerJsName = `w-${workerHash}.js`;
   fs.writeFileSync(path.join(bundleDir, workerJsName), workerCode, 'utf8');
 
-  // 3. Build do App principal ESM com code-splitting + injeção do nome do worker em memória
+  // 3. Build do App principal ESM com code-splitting + injeção do nome do worker + strip de PI do cofre
   const rewriteWorkerPlugin = {
     name: 'rewrite-bio-worker-url',
     setup(build) {
       build.onLoad({ filter: /assets[\\/]js[\\/]beta[\\/]bio\.js$/ }, (args) => {
         const src = fs.readFileSync(args.path, 'utf8');
         const contents = src.replace(/(['"`])\.\/bio_worker\.js\1/g, `'./${workerJsName}'`);
+        return { contents, loader: 'js' };
+      });
+    }
+  };
+
+  const stripVaultDataPlugin = {
+    name: 'strip-vault-static-ip',
+    setup(build) {
+      build.onLoad({ filter: /assets[\\/]js[\\/]beta[\\/]quiz_bank_static_core\.js$/ }, () => ({
+        contents: 'export const STATIC_QUIZ_BANK_CORE = [];\n',
+        loader: 'js'
+      }));
+      build.onLoad({ filter: /assets[\\/]js[\\/]beta[\\/]quiz_bank_static_clinical\.js$/ }, () => ({
+        contents: 'export const STATIC_QUIZ_BANK_CLINICAL = [];\n',
+        loader: 'js'
+      }));
+      build.onLoad({ filter: /assets[\\/]js[\\/]beta[\\/]pedagogy_engines\.js$/ }, (args) => {
+        const raw = fs.readFileSync(args.path, 'utf8').replace(/\r\n/g, '\n');
+        const contents = raw
+          .replace(/^export const BNCC_LESSON_PLANS = \{[\s\S]*?^\};/m, 'export const BNCC_LESSON_PLANS = {};')
+          .replace(/^export const CLINICAL_CASE_TRAILS = \{[\s\S]*?^\};/m, 'export const CLINICAL_CASE_TRAILS = {};');
         return { contents, loader: 'js' };
       });
     }
@@ -230,7 +251,7 @@ export async function buildProd(opts = {}) {
     entryNames: 'app.[hash]',
     chunkNames: 'c-[hash]',
     metafile: true,
-    plugins: [rewriteWorkerPlugin]
+    plugins: [rewriteWorkerPlugin, stripVaultDataPlugin]
   });
 
   const inputsByFile = new Map();

@@ -9,6 +9,7 @@ import { CODON_TABLE } from '../shared/bioinformatics.js';
 import { getPref, setPref, loadMastery, mergeMastery, getJsonPrefArray } from './store.js';
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS } from './labs_extra.js';
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint, buildVisualRendererFromSpec } from './quiz_bank.js';
+import { fetchQuizDeck, gradeQuizAnswer } from './core/content_client.js';
 import { ATLAS_CHAPTER_META } from './atlas_extras.js';
 import { renderKaryotypePreviewPairs } from './visuals_labs.js';
 import { renderQrCodeSvg } from './qrcode_svg.js';
@@ -551,14 +552,46 @@ export function initEvaluationStudio({
   });
 
   let staticDeck = [];
+  let vaultTotal = 0;
+  let deckReqId = 0;
   const matchesDiff = (qDiff, filterDiff) => {
     if (filterDiff === 'all') return true;
     if (filterDiff === 'em') return qDiff === 'facil' || qDiff === 'medio';
     return qDiff === filterDiff;
   };
-  const rebuildStaticDeck = () => {
+  const prioritizeDeck = (list, cat) => {
+    const shuffled = shuffleList(list);
+    if (cat !== 'all') return shuffled;
+    const priority = [];
+    const mastered = [];
+    shuffled.forEach((q) => {
+      const st = axisStats[q.cat];
+      const tot = st?.tot || 0;
+      const pct = tot > 0 ? (st.ok / tot) : 0;
+      if (tot < 3 || pct < 0.7) priority.push(q);
+      else mastered.push(q);
+    });
+    return [...priority, ...mastered];
+  };
+  const rebuildStaticDeck = async () => {
+    const reqId = ++deckReqId;
     const cat = $('beta-quiz-cat')?.value || 'all';
     const diff = $('beta-quiz-diff')?.value || 'all';
+    try {
+      const data = await fetchQuizDeck({ cat, diff, limit: 15 });
+      if (reqId !== deckReqId) return;
+      if (data?.items?.length) {
+        vaultTotal = data.total || data.items.length;
+        staticDeck = prioritizeDeck(data.items, cat);
+        return;
+      }
+    } catch { /* fallback local abaixo */ }
+    if (reqId !== deckReqId) return;
+    if (!STATIC_QUIZ_BANK.length) {
+      staticDeck = [];
+      vaultTotal = 0;
+      return;
+    }
     let filtered = STATIC_QUIZ_BANK.filter(q =>
       (cat === 'all' || (cat === 'enem' ? Boolean(q.enem) : q.cat === cat)) &&
       matchesDiff(q.diff, diff)
@@ -566,24 +599,9 @@ export function initEvaluationStudio({
     if (!filtered.length && diff !== 'all') {
       filtered = STATIC_QUIZ_BANK.filter(q => (cat === 'all' || (cat === 'enem' ? Boolean(q.enem) : q.cat === cat)));
     }
-    const shuffled = shuffleList(filtered);
-    if (cat === 'all') {
-      // Adaptação real: prioriza eixos com <3 tentativas ou taxa de acerto <70%
-      const priority = [];
-      const mastered = [];
-      shuffled.forEach((q) => {
-        const st = axisStats[q.cat];
-        const tot = st?.tot || 0;
-        const pct = tot > 0 ? (st.ok / tot) : 0;
-        if (tot < 3 || pct < 0.7) priority.push(q);
-        else mastered.push(q);
-      });
-      staticDeck = [...priority, ...mastered];
-    } else {
-      staticDeck = shuffled;
-    }
+    vaultTotal = filtered.length;
+    staticDeck = prioritizeDeck(filtered, cat);
   };
-  rebuildStaticDeck();
 
   const renderQuiz = () => {
     const mode = $('beta-quiz-mode')?.value || 'practice';
@@ -597,20 +615,38 @@ export function initEvaluationStudio({
     let item;
     if (reviewMistakesMode && mistakesQueue.length > 0) {
       const saved = mistakesQueue[quizIdx % mistakesQueue.length];
-      const opts = shuffleList([saved.correct, ...saved.distractors]);
-      item = {
-        cat: saved.cat,
-        diff: saved.diff,
-        isDynamic: false,
-        isReview: true,
-        q: saved.q,
-        opts,
-        ans: opts.indexOf(saved.correct),
-        hint: saved.hint || '',
-        exp: saved.exp || '',
-        visualSpec: saved.visualSpec || null,
-        renderVisual: buildVisualRendererFromSpec(saved.visualSpec)
-      };
+      if (saved.fromVault && saved.id && Array.isArray(saved.opts)) {
+        item = {
+          id: saved.id,
+          fromVault: true,
+          cat: saved.cat,
+          diff: saved.diff,
+          isDynamic: false,
+          isReview: true,
+          q: saved.q,
+          opts: shuffleList(saved.opts),
+          ans: -1,
+          hint: saved.hint || '',
+          exp: '',
+          visualSpec: saved.visualSpec || null,
+          renderVisual: buildVisualRendererFromSpec(saved.visualSpec)
+        };
+      } else {
+        const opts = shuffleList([saved.correct, ...(saved.distractors || [])]);
+        item = {
+          cat: saved.cat,
+          diff: saved.diff,
+          isDynamic: false,
+          isReview: true,
+          q: saved.q,
+          opts,
+          ans: opts.indexOf(saved.correct),
+          hint: saved.hint || '',
+          exp: saved.exp || '',
+          visualSpec: saved.visualSpec || null,
+          renderVisual: buildVisualRendererFromSpec(saved.visualSpec)
+        };
+      }
     } else {
       if (reviewMistakesMode && !mistakesQueue.length) {
         reviewMistakesMode = false;
@@ -621,17 +657,32 @@ export function initEvaluationStudio({
         item = buildDynamicQuizItem(cat, diff);
       } else {
         const raw = staticDeck[quizIdx % staticDeck.length];
-        const opts = shuffleList([raw.correct, ...raw.distractors]);
-        item = {
-          cat: raw.cat,
-          diff: raw.diff,
-          isDynamic: false,
-          q: raw.q,
-          opts,
-          ans: opts.indexOf(raw.correct),
-          hint: raw.hint || '',
-          exp: raw.exp
-        };
+        if (raw.fromVault) {
+          item = {
+            id: raw.id,
+            fromVault: true,
+            cat: raw.cat,
+            diff: raw.diff,
+            isDynamic: false,
+            q: raw.q,
+            opts: shuffleList(raw.opts || []),
+            ans: -1,
+            hint: raw.hint || '',
+            exp: ''
+          };
+        } else {
+          const opts = shuffleList([raw.correct, ...raw.distractors]);
+          item = {
+            cat: raw.cat,
+            diff: raw.diff,
+            isDynamic: false,
+            q: raw.q,
+            opts,
+            ans: opts.indexOf(raw.correct),
+            hint: raw.hint || '',
+            exp: raw.exp
+          };
+        }
       }
     }
     if (!item) return;
@@ -642,7 +693,7 @@ export function initEvaluationStudio({
     }
 
     if ($('quiz-meta-badge')) {
-      const poolLen = staticDeck.length || STATIC_QUIZ_BANK.length;
+      const poolLen = vaultTotal || staticDeck.length || STATIC_QUIZ_BANK.length;
       const srcTag = item.isReview
         ? `Caderno de Erros (${mistakesQueue.length})`
         : (item.isDynamic ? 'Gerada ao vivo' : `Banco (${poolLen})`);
@@ -678,11 +729,29 @@ export function initEvaluationStudio({
       const txtSpan = document.createElement('span');
       txtSpan.textContent = opt;
       btn.append(keyBadge, txtSpan);
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         if (optsHost.dataset.answered === '1' || (mode === 'survival' && quizLives <= 0)) return;
         optsHost.dataset.answered = '1';
+        let ok = false;
+        let ansIdx = item.ans;
+        let correctText = item.opts[item.ans] || '';
+        if (item.fromVault) {
+          try {
+            const g = await gradeQuizAnswer({ id: item.id, chosenText: opt, chosenIndex: i });
+            ok = Boolean(g.isCorrect);
+            correctText = g.correctText || '';
+            ansIdx = item.opts.indexOf(correctText);
+            item.exp = g.explanation || item.exp || '';
+            if (g.hint) item.hint = g.hint;
+          } catch {
+            optsHost.dataset.answered = '0';
+            showToast?.('Falha ao corrigir questão no servidor.');
+            return;
+          }
+        } else {
+          ok = i === item.ans;
+        }
         quizTotal++;
-        const ok = i === item.ans;
         axisStats[item.cat] = axisStats[item.cat] || { ok: 0, tot: 0 };
         axisStats[item.cat].tot++;
         setPref('proteinSynthesis.lastUpdatedAxis', item.cat);
@@ -721,17 +790,9 @@ export function initEvaluationStudio({
             existingM.box = 1;
             setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakesQueue));
           } else {
-            mistakesQueue.push({
-              cat: item.cat,
-              diff: item.diff,
-              box: 1,
-              q: item.q,
-              correct: item.opts[item.ans],
-              distractors: item.opts.filter((_o, idx2) => idx2 !== item.ans),
-              hint: item.hint || '',
-              exp: item.exp || '',
-              visualSpec: item.visualSpec || null
-            });
+            mistakesQueue.push(item.fromVault
+              ? { id: item.id, fromVault: true, cat: item.cat, diff: item.diff, box: 1, q: item.q, opts: [...item.opts], hint: item.hint || '', visualSpec: item.visualSpec || null }
+              : { cat: item.cat, diff: item.diff, box: 1, q: item.q, correct: correctText, distractors: item.opts.filter((_o, idx2) => idx2 !== ansIdx), hint: item.hint || '', exp: item.exp || '', visualSpec: item.visualSpec || null });
             if (mistakesQueue.length > 30) mistakesQueue.shift();
             setPref('proteinSynthesis.quizMistakes', JSON.stringify(mistakesQueue));
             syncMistakesButton();
@@ -750,8 +811,8 @@ export function initEvaluationStudio({
           if (quizStreak >= 2) stBadge.classList.add('is-pop');
         }
         btn.classList.add(ok ? 'is-right' : 'is-wrong');
-        if (!ok) {
-          const rightBtn = optsHost.querySelectorAll('.eval-opt-btn')[item.ans];
+        if (!ok && ansIdx >= 0) {
+          const rightBtn = optsHost.querySelectorAll('.eval-opt-btn')[ansIdx];
           if (rightBtn) {
             rightBtn.classList.add('is-right');
           }
@@ -771,7 +832,7 @@ export function initEvaluationStudio({
           const overSuffix = mode === 'survival' && quizLives <= 0 ? ' Vidas esgotadas — altere o modo ou clique em Próxima Questão para reiniciar.' : '';
           fbBox.textContent = ok
             ? `✓ Resposta correta!${leitnerNote}${expSuffix}`
-            : `✗ Incorreto. Gabarito: ${item.opts[item.ans]}.${expSuffix}${overSuffix}`;
+            : `✗ Incorreto. Gabarito: ${correctText}.${expSuffix}${overSuffix}`;
           if (!ok) {
             const targetCh = resolveAtlasChapterForQuestion(item);
             if (targetCh && ATLAS_CHAPTER_META[targetCh]) {
@@ -822,9 +883,9 @@ export function initEvaluationStudio({
   };
   syncInitialPresetBadge();
 
-  $('beta-quiz-mode')?.addEventListener('change', () => { resetQuizCounters(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
-  $('beta-quiz-cat')?.addEventListener('change', () => { clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
-  $('beta-quiz-diff')?.addEventListener('change', () => { userPickedDiff = true; clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck(); renderQuiz(); });
+  $('beta-quiz-mode')?.addEventListener('change', () => { resetQuizCounters(); quizIdx = 0; rebuildStaticDeck().then(renderQuiz); });
+  $('beta-quiz-cat')?.addEventListener('change', () => { clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck().then(renderQuiz); });
+  $('beta-quiz-diff')?.addEventListener('change', () => { userPickedDiff = true; clearQuizPresetActive(); quizIdx = 0; rebuildStaticDeck().then(renderQuiz); });
 
   const applyQuizPreset = (layer, diff, activeId) => {
     inPresetApply = true;
@@ -837,8 +898,7 @@ export function initEvaluationStudio({
     if ($('beta-quiz-diff')) $('beta-quiz-diff').value = diff;
     ['quiz-preset-em', 'quiz-preset-grad', 'quiz-preset-pos'].forEach(id => $(id)?.classList.toggle('active', id === activeId));
     quizIdx = 0;
-    rebuildStaticDeck();
-    renderQuiz();
+    rebuildStaticDeck().then(renderQuiz);
   };
 
   const syncLayer = (layer) => {
@@ -850,8 +910,7 @@ export function initEvaluationStudio({
       if (diffEl.value !== targetDiff) {
         diffEl.value = targetDiff;
         quizIdx = 0;
-        rebuildStaticDeck();
-        renderQuiz();
+        rebuildStaticDeck().then(renderQuiz);
       }
     }
   };
@@ -885,13 +944,15 @@ export function initEvaluationStudio({
     } else {
       quizIdx++;
     }
-    if (staticDeck.length && quizIdx % staticDeck.length === 0) rebuildStaticDeck();
+    if (staticDeck.length && quizIdx % staticDeck.length === 0) {
+      rebuildStaticDeck().then(renderQuiz);
+      return;
+    }
     renderQuiz();
   });
 
   if ((document.body?.getAttribute('data-layer') || 'intermediate') === 'basic' && $('beta-quiz-diff')) {
     $('beta-quiz-diff').value = 'em';
-    rebuildStaticDeck();
   }
 
   document.addEventListener('keydown', (e) => {
@@ -912,7 +973,7 @@ export function initEvaluationStudio({
     }
   });
 
-  renderQuiz();
+  rebuildStaticDeck().then(renderQuiz);
 
   const startMistakesReview = () => {
     mistakesQueue = getJsonPrefArray('proteinSynthesis.quizMistakes', []);

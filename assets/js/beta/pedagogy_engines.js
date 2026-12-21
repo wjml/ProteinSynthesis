@@ -268,11 +268,13 @@ export const BNCC_LESSON_PLANS = {
   }
 };
 
-export function formatLessonPlanMarkdown(planId = 'dogma_hbs') {
-  const p = BNCC_LESSON_PLANS[planId] || BNCC_LESSON_PLANS.dogma_hbs;
-  const skillLines = p.bnccCodes
-    .filter(c => BNCC_SKILL_DESCRIPTIONS[c])
-    .map(c => `- **${c}:** ${BNCC_SKILL_DESCRIPTIONS[c]}`);
+export function formatLessonPlanMarkdown(planId = 'dogma_hbs', plansMap = BNCC_LESSON_PLANS, skillsMap = BNCC_SKILL_DESCRIPTIONS) {
+  const p = (plansMap && plansMap[planId]) || (plansMap && plansMap.dogma_hbs) || BNCC_LESSON_PLANS[planId] || BNCC_LESSON_PLANS.dogma_hbs;
+  if (!p) return '';
+  const sk = skillsMap || BNCC_SKILL_DESCRIPTIONS;
+  const skillLines = (p.bnccCodes || [])
+    .filter(c => sk[c])
+    .map(c => `- **${c}:** ${sk[c]}`);
   return [
     `# Plano de Aula (${p.durationMin} min) — ${p.title}`,
     `- **Público:** ${p.level}`,

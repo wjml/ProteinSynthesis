@@ -17,9 +17,13 @@ import { createAdminAuthController } from './src/server/admin_auth.js';
 import {
   queryQuizPage,
   checkQuizAnswer,
+  startEnemExam,
+  gradeEnemExam,
+  exportLmsPack,
   listClinicalCases,
   checkClinicalCaseStep,
-  getBnccCatalog
+  getBnccCatalog,
+  getAdminOfflineContentPack
 } from './src/api/content_vault.js';
 import {
   createTelemetryStore,
@@ -173,6 +177,7 @@ export function createApp(cfg = env) {
     return res.json(queryQuizPage({
       cat: req.query.cat,
       diff: req.query.diff,
+      chapter: req.query.chapter,
       limit: req.query.limit,
       cursor: req.query.cursor,
       seed: req.psSession.sid
@@ -209,6 +214,47 @@ export function createApp(cfg = env) {
   app.get('/api/v1/content/bncc', contentLimiter, requireSession, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     return res.json(getBnccCatalog({ id: req.query.id }));
+  });
+
+  app.post('/api/v1/content/enem/start', contentLimiter, requireSession, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json(startEnemExam({
+      count: req.body?.count,
+      seedOffset: req.body?.seedOffset,
+      sid: req.psSession.sid
+    }));
+  });
+
+  app.post('/api/v1/content/enem/grade', contentLimiter, requireSession, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const graded = gradeEnemExam({
+      examId: req.body?.examId,
+      answers: req.body?.answers,
+      elapsedSec: req.body?.elapsedSec,
+      sid: req.psSession.sid
+    });
+    if (!graded) return res.status(404).json({ error: 'Simulado não encontrado ou expirado.' });
+    return res.json(graded);
+  });
+
+  app.post('/api/v1/content/lms/export', contentLimiter, requireSession, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json(exportLmsPack({
+      axis: req.body?.axis,
+      count: req.body?.count,
+      format: req.body?.format,
+      seed: req.body?.seed
+    }));
+  });
+
+  // Pacote offline completo restrito exclusivamente a Admin autorizado (X-PS-Offline-Token)
+  app.get('/api/v1/offline/content-pack', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const offToken = String(req.headers['x-ps-offline-token'] || '').trim();
+    if (!offToken || !adminAuth.verifyOfflineToken(offToken)) {
+      return res.status(401).json({ error: 'Token offline administrativo inválido ou ausente.' });
+    }
+    return res.json(getAdminOfflineContentPack());
   });
 
   // Fragmentos HTML lazy extraídos de dist/beta.html (exige X-PS-Session ou X-PS-Offline-Token)

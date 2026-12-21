@@ -31,6 +31,14 @@ import {
 import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
 import { exportSvgAsPng } from './core/svg_export.js';
 import { $ } from './core/dom_utils.js';
+import {
+  startEnemExamVault,
+  gradeEnemExamVault,
+  fetchClinicalCasesVault,
+  gradeClinicalCaseVault,
+  fetchBnccCatalogVault,
+  exportLmsVault
+} from './core/content_client.js';
 export { bindTtsButton };
 
 
@@ -131,18 +139,39 @@ export function initPedagogyHub({
     }
     return picked;
   };
-  $('docente-export-gift')?.addEventListener('click', () => {
+  const runLmsExport = async (format) => {
+    const srcMode = $('docente-lms-source')?.value || 'quiz';
+    const axis = $('docente-axis')?.value || 'mixed';
+    const count = Math.max(1, Math.min(50, Number($('docente-count')?.value) || 4));
+    const isGift = format === 'gift';
+    const fname = isGift ? 'questoes-moodle-gift.txt' : 'questoes-google-forms.csv';
+    const mime = isGift ? 'text/plain;charset=utf-8' : 'text/csv;charset=utf-8';
+    if (srcMode === 'docente') {
+      const allDrawn = getDocenteItems?.() || [];
+      const drawn = allDrawn.filter(q => q && q.kind !== 'pedigree' && q.kind !== 'karyotype' && !/heredograma abaixo|cariótipo abaixo/i.test(q.text || ''));
+      if (drawn.length) {
+        const out = isGift ? formatMoodleGift(drawn, { category: `ProteinSynthesis/${axis}` }) : formatGoogleFormsCsv(drawn);
+        downloadBlob?.(new Blob([out], { type: mime }), fname);
+        showToast?.(isGift ? `Exportado Moodle GIFT nativo (${drawn.length} questões da lista).` : `Exportado CSV padronizado (${drawn.length} questões).`);
+        return;
+      }
+      if (allDrawn.length) showToast?.('Questões visuais (Heredograma/Cariótipo) não são suportadas em GIFT/CSV; exportando banco objetivo equivalente.');
+    }
+    try {
+      const res = await exportLmsVault({ axis, count, format, seed: lmsShuffleSeed });
+      if (res?.content) {
+        downloadBlob?.(new Blob([res.content], { type: mime }), fname);
+        showToast?.(isGift ? `Exportado Moodle GIFT nativo (${res.count} questões).` : `Exportado CSV padronizado (${res.count} questões).`);
+        return;
+      }
+    } catch { /* fallback local abaixo */ }
     const qs = gatherLmsQuestions();
-    const gift = formatMoodleGift(qs, { category: `ProteinSynthesis/${$('docente-axis')?.value || 'Genetica'}` });
-    downloadBlob?.(new Blob([gift], { type: 'text/plain;charset=utf-8' }), 'questoes-moodle-gift.txt');
-    showToast?.(`Exportado Moodle GIFT nativo (${qs.length} questões da lista).`);
-  });
-  $('docente-export-csv')?.addEventListener('click', () => {
-    const qs = gatherLmsQuestions();
-    const csv = formatGoogleFormsCsv(qs);
-    downloadBlob?.(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'questoes-google-forms.csv');
-    showToast?.(`Exportado CSV padronizado (${qs.length} questões — importe no Google Forms via complemento/importador CSV).`);
-  });
+    const out = isGift ? formatMoodleGift(qs, { category: `ProteinSynthesis/${axis}` }) : formatGoogleFormsCsv(qs);
+    downloadBlob?.(new Blob([out], { type: mime }), fname);
+    showToast?.(isGift ? `Exportado Moodle GIFT nativo (${qs.length} questões da lista).` : `Exportado CSV padronizado (${qs.length} questões).`);
+  };
+  $('docente-export-gift')?.addEventListener('click', () => runLmsExport('gift'));
+  $('docente-export-csv')?.addEventListener('click', () => runLmsExport('csv'));
 
   // 4. Simulado ENEM Cronometrado (Padrão / +50% AEE / Sem Cronômetro + Revisão + Erros/Maestria)
   let mockExam = null;
@@ -191,7 +220,21 @@ export function initPedagogyHub({
     stopMockTimer();
     cancelAllTts();
     const elapsedSec = Math.max(1, Math.round((performance.now() - mockStartedPerf) / 1000));
-    const result = gradeEnemMockExam(mockExam, mockAnswers, elapsedSec);
+    let result;
+    if (mockExam.fromVault) {
+      try {
+        result = await gradeEnemExamVault({ examId: mockExam.examId, answers: mockAnswers, elapsedSec });
+        for (const r of (result.review || [])) {
+          const q = mockExam.questions[r.num - 1];
+          if (q) { q.ans = r.ans; q.exp = r.exp || ''; }
+        }
+      } catch {
+        showToast?.('Falha ao corrigir simulado no servidor.');
+        return;
+      }
+    } else {
+      result = gradeEnemMockExam(mockExam, mockAnswers, elapsedSec);
+    }
 
     const history = getJsonPrefArray('proteinSynthesis.mockHistory', []);
     history.unshift({
@@ -402,11 +445,19 @@ export function initPedagogyHub({
     });
   }
 
-  $('enem-start-btn')?.addEventListener('click', () => {
+  $('enem-start-btn')?.addEventListener('click', async () => {
     stopMockTimer();
     const count = Number($('enem-count-select')?.value || 10);
     const timerMode = $('enem-timer-mode')?.value || 'standard';
-    mockExam = buildEnemMockExam(STATIC_QUIZ_BANK, { count, seedOffset: Date.now() % STATIC_QUIZ_BANK.length });
+    try {
+      mockExam = await startEnemExamVault({ count });
+    } catch {
+      if (!STATIC_QUIZ_BANK.length) {
+        showToast?.('Não foi possível iniciar o simulado ENEM.');
+        return;
+      }
+      mockExam = buildEnemMockExam(STATIC_QUIZ_BANK, { count, seedOffset: Date.now() % STATIC_QUIZ_BANK.length });
+    }
     mockIdx = 0;
     mockAnswers = {};
     mockStartedPerf = performance.now();
@@ -432,6 +483,7 @@ export function initPedagogyHub({
   $('enem-finish-btn')?.addEventListener('click', finishMockExam);
 
   // 5. Casos Clínicos Multi-Etapa (Embaralhamento + Progressão Sequencial + Persistência localStorage + Mini-Evidência)
+  let casesMap = Object.keys(CLINICAL_CASE_TRAILS).length ? { ...CLINICAL_CASE_TRAILS } : {};
   let activeCaseId = 'case_hbs';
   let activeCaseStep = 0;
   let caseProgress = {};
@@ -450,7 +502,7 @@ export function initPedagogyHub({
   });
 
   bindTtsButton($('case-tts-btn'), () => {
-    const c = CLINICAL_CASE_TRAILS[activeCaseId];
+    const c = casesMap[activeCaseId];
     const st = c?.steps?.[activeCaseStep];
     if (!st) return '';
     const order = caseOptOrders[`${activeCaseId}:${activeCaseStep}`] || st.opts.map((_, idx) => idx);
@@ -543,9 +595,11 @@ export function initPedagogyHub({
 
   const renderClinicalCase = () => {
     activeCaseId = $('case-select')?.value || 'case_hbs';
-    const c = CLINICAL_CASE_TRAILS[activeCaseId] || CLINICAL_CASE_TRAILS.case_hbs;
-    const cProg = (caseProgress[c.id] = caseProgress[c.id] || { unlocked: 0, scores: {}, answers: {} });
+    const c = casesMap[activeCaseId] || Object.values(casesMap)[0];
+    if (!c) return;
+    const cProg = (caseProgress[c.id] = caseProgress[c.id] || { unlocked: 0, scores: {}, answers: {}, graded: {} });
     cProg.answers = cProg.answers || {};
+    cProg.graded = cProg.graded || {};
     const st = c.steps[activeCaseStep] || c.steps[0];
     if ($('case-summary-text')) $('case-summary-text').textContent = c.summary;
     const evBox = $('case-evidence-box');
@@ -646,6 +700,8 @@ export function initPedagogyHub({
       optsHost.textContent = '';
       const CASE_LETTERS = ['A', 'B', 'C', 'D'];
       const savedOrigIdx = cProg.answers[activeCaseStep];
+      const savedGraded = cProg.graded[activeCaseStep];
+      const rightIdxSaved = savedGraded ? savedGraded.correctIndex : st.ans;
       order.forEach((origIdx, dispIdx) => {
         const opt = st.opts[origIdx];
         const btn = document.createElement('button');
@@ -660,7 +716,7 @@ export function initPedagogyHub({
         btn.append(keyBadge, txtSpan);
         if (alreadyAnswered) {
           btn.disabled = true;
-          if (origIdx === st.ans) {
+          if (origIdx === rightIdxSaved) {
             btn.classList.add('is-right');
             keyBadge.textContent = '✓';
           } else if (savedOrigIdx === origIdx) {
@@ -668,11 +724,23 @@ export function initPedagogyHub({
             keyBadge.textContent = '✗';
           }
         }
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           if (cProg.scores[activeCaseStep] !== undefined) return;
-          const ev = evaluateClinicalCaseStep(c.id, activeCaseStep, origIdx);
           const allBtns = [...optsHost.querySelectorAll('.eval-opt-btn')];
           allBtns.forEach(b => { b.disabled = true; b.classList.remove('is-right', 'is-wrong'); });
+          let ev;
+          if (c.fromVault) {
+            try {
+              const g = await gradeClinicalCaseVault({ caseId: c.id, stepIdx: activeCaseStep, chosenIdx: origIdx });
+              ev = { ok: g.ok, correctIndex: g.correctIndex, correctText: st.opts[g.correctIndex] || '', rationale: g.rationale };
+            } catch {
+              allBtns.forEach(b => { b.disabled = false; });
+              showToast?.('Falha ao corrigir etapa do caso clínico.');
+              return;
+            }
+          } else {
+            ev = evaluateClinicalCaseStep(c.id, activeCaseStep, origIdx);
+          }
           btn.classList.add(ev.ok ? 'is-right' : 'is-wrong');
           keyBadge.textContent = ev.ok ? '✓' : '✗';
           if (!ev.ok) {
@@ -686,6 +754,7 @@ export function initPedagogyHub({
 
           cProg.scores[activeCaseStep] = ev.ok;
           cProg.answers[activeCaseStep] = origIdx;
+          cProg.graded[activeCaseStep] = ev;
           cProg.unlocked = Math.min(c.steps.length - 1, Math.max(cProg.unlocked, activeCaseStep + 1));
           persistCaseProgress();
           const pills = stepper?.querySelectorAll('button');
@@ -705,8 +774,10 @@ export function initPedagogyHub({
         optsHost.appendChild(btn);
       });
       if (alreadyAnswered) {
-        const evPrev = evaluateClinicalCaseStep(c.id, activeCaseStep, savedOrigIdx !== undefined ? savedOrigIdx : (cProg.scores[activeCaseStep] ? st.ans : -1));
-        renderCaseFeedback(evPrev, true);
+        const evPrev = savedGraded || (typeof st.ans === 'number'
+          ? evaluateClinicalCaseStep(c.id, activeCaseStep, savedOrigIdx !== undefined ? savedOrigIdx : (cProg.scores[activeCaseStep] ? st.ans : -1))
+          : null);
+        if (evPrev) renderCaseFeedback(evPrev, true);
       }
     }
   };
@@ -715,7 +786,7 @@ export function initPedagogyHub({
     renderClinicalCase();
   });
   $('case-next-step-btn')?.addEventListener('click', () => {
-    const c = CLINICAL_CASE_TRAILS[activeCaseId];
+    const c = casesMap[activeCaseId];
     const cProg = caseProgress[activeCaseId] || { unlocked: 0, scores: {} };
     if (c && activeCaseStep < c.steps.length - 1 && (cProg.scores?.[activeCaseStep] !== undefined || activeCaseStep < cProg.unlocked)) {
       activeCaseStep++;
@@ -723,7 +794,7 @@ export function initPedagogyHub({
     }
   });
   $('case-open-lab-btn')?.addEventListener('click', async () => {
-    const c = CLINICAL_CASE_TRAILS[activeCaseId];
+    const c = casesMap[activeCaseId];
     if (!c?.jump) return;
     showCaseReturnBanner?.(c);
     await setMode?.(c.jump.mode);
@@ -731,7 +802,7 @@ export function initPedagogyHub({
     if (c.jump.subTab) setTimeout(() => openSubTabIfNeeded(c.jump.subTab), 60);
   });
   $('case-reset-btn')?.addEventListener('click', () => {
-    const c = CLINICAL_CASE_TRAILS[activeCaseId];
+    const c = casesMap[activeCaseId];
     if (!c) return;
     delete caseProgress[c.id];
     persistCaseProgress();
@@ -743,6 +814,7 @@ export function initPedagogyHub({
     showToast?.(`Caso reiniciado: ${c.title}.`, 'fa-undo');
   });
   renderClinicalCase();
+  fetchClinicalCasesVault().then((m) => { if (m && Object.keys(m).length) { casesMap = m; renderClinicalCase(); } });
 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -775,14 +847,17 @@ export function initPedagogyHub({
   });
 
   // 6. Roteiros de Aula BNCC / DCN (50–90 min com etapas clicáveis + descritores oficiais BNCC)
+  let bnccPlansMap = Object.keys(BNCC_LESSON_PLANS).length ? { ...BNCC_LESSON_PLANS } : {};
+  let bnccSkillsMap = Object.keys(BNCC_SKILL_DESCRIPTIONS).length ? { ...BNCC_SKILL_DESCRIPTIONS } : {};
   const renderBnccPlan = () => {
     const id = $('bncc-plan-select')?.value || 'dogma_hbs';
-    const plan = BNCC_LESSON_PLANS[id] || BNCC_LESSON_PLANS.dogma_hbs;
+    const plan = bnccPlansMap[id] || Object.values(bnccPlansMap)[0];
+    if (!plan) return;
     if ($('bncc-codes-badge')) $('bncc-codes-badge').textContent = `${plan.bnccCodes.join(' · ')} (${plan.durationMin} min)`;
     if ($('bncc-plan-meta')) {
       const skillTxt = plan.bnccCodes
-        .filter(c => BNCC_SKILL_DESCRIPTIONS[c])
-        .map(c => `${c}: ${BNCC_SKILL_DESCRIPTIONS[c]}`)
+        .filter(c => bnccSkillsMap[c])
+        .map(c => `${c}: ${bnccSkillsMap[c]}`)
         .join(' | ');
       $('bncc-plan-meta').textContent = `${plan.level} — Objetivos: ${plan.objectives.join(' ')}${skillTxt ? ` — Habilidades BNCC: ${skillTxt}` : ''}`;
     }
@@ -826,13 +901,13 @@ export function initPedagogyHub({
   $('bncc-plan-select')?.addEventListener('change', renderBnccPlan);
   $('bncc-export-md')?.addEventListener('click', () => {
     const id = $('bncc-plan-select')?.value || 'dogma_hbs';
-    const md = formatLessonPlanMarkdown(id);
+    const md = formatLessonPlanMarkdown(id, bnccPlansMap, bnccSkillsMap);
     downloadBlob?.(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `roteiro-bncc-${id}.md`);
     showToast?.('Roteiro BNCC (Markdown) exportado.');
   });
   $('bncc-open-lab-btn')?.addEventListener('click', async () => {
     const id = $('bncc-plan-select')?.value || 'dogma_hbs';
-    const plan = BNCC_LESSON_PLANS[id];
+    const plan = bnccPlansMap[id];
     if (!plan?.deepLink) return;
     await setMode?.(plan.deepLink.mode);
     if (plan.deepLink.lab) await openLab?.(plan.deepLink.lab);
@@ -840,6 +915,13 @@ export function initPedagogyHub({
     if (plan.deepLink.ch && !plan.deepLink.lab) selectAtlasChapter?.(plan.deepLink.ch);
   });
   renderBnccPlan();
+  fetchBnccCatalogVault().then((d) => {
+    if (d?.plansMap && Object.keys(d.plansMap).length) {
+      bnccPlansMap = d.plansMap;
+      if (d.skills) bnccSkillsMap = d.skills;
+      renderBnccPlan();
+    }
+  });
 
   // 7. Painel "Meu Progresso"
   let lastProgressSummary = null;
@@ -860,7 +942,7 @@ export function initPedagogyHub({
       missionsDone: Array.isArray(missionsArr) ? missionsArr.length : 0,
       totalMissions: MISSION_TOTAL,
       casesCompleted,
-      totalCases: Object.keys(CLINICAL_CASE_TRAILS).length,
+      totalCases: Object.keys(casesMap).length || 6,
       mockHistory,
       srsMap
     });
