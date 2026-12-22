@@ -447,6 +447,7 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
     test.setTimeout(60000);
     await page.goto('/');
     await expect(page.locator('#wb-dna-input')).toBeVisible();
+    await expect(page.locator('#wb-ref-list .ref-item').first()).toBeVisible();
 
     // Importação FASTA + Persistência de Snapshot no IndexedDB após reload
     await page.locator('#wb-open-fasta').click();

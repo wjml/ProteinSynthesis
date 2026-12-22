@@ -107,4 +107,79 @@ test.describe('ProteinSynthesis 3.0 — Internacionalização (i18n en / es)', (
 
     expect(errors).toEqual([]);
   });
+
+  test('Árabe (ar) + RTL completo: dir="rtl", isolamento LTR em SVGs/trilhas, 0 overflow desktop/mobile e 0 axe-core', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    await page.locator('#beta-lang-btn').click();
+    await page.locator('#beta-lang-menu [data-lang-code="ar"]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('#beta-lang-code')).toHaveText('AR');
+
+    // Bancada: dir=rtl no documento, mas DNA input e trilhas estritamente LTR
+    const wbDirs = await page.evaluate(() => ({
+      doc: getComputedStyle(document.documentElement).direction,
+      dna: getComputedStyle(document.getElementById('wb-dna-input')).direction,
+      duplex: getComputedStyle(document.getElementById('wb-duplex-grid')).direction,
+      ovDesk: Math.round(document.documentElement.scrollWidth - window.innerWidth)
+    }));
+    expect(wbDirs.doc).toBe('rtl');
+    expect(wbDirs.dna).toBe('ltr');
+    expect(wbDirs.duplex).toBe('ltr');
+    expect(wbDirs.ovDesk).toBeLessThanOrEqual(2);
+
+    const axeWb = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeWb.violations).toEqual([]);
+
+    // Estúdio de Transcrição SVG isolado em LTR (carrega referência HbS para renderizar cena)
+    await page.locator('#wb-ref-list .ref-item').first().click();
+    await page.locator('#wb-transcription-btn').click();
+    await expect(page.locator('#tx-scene-svg')).toBeVisible();
+    const txDir = await page.evaluate(() => getComputedStyle(document.getElementById('tx-scene-svg')).direction);
+    expect(txDir).toBe('ltr');
+    await page.locator('#tx-close-btn').click();
+
+    // Atlas Vivo em RTL com SVG LTR e 0 axe-core
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('#atlas-ch-dogma svg')).toBeVisible();
+    const atlasDir = await page.evaluate(() => ({
+      svg: getComputedStyle(document.querySelector('#atlas-ch-dogma svg')).direction,
+      ovDesk: Math.round(document.documentElement.scrollWidth - window.innerWidth)
+    }));
+    expect(atlasDir.svg).toBe('ltr');
+    expect(atlasDir.ovDesk).toBeLessThanOrEqual(2);
+    const axeAtlas = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeAtlas.violations).toEqual([]);
+
+    // Avaliação em Árabe (cofre traduzido) + 0 axe-core + Mobile 390px sem overflow
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#eval-case-prompt')).toContainText(/[\u0600-\u06FF]/);
+    const axeEval = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeEval.violations).toEqual([]);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const ovMobEval = await page.evaluate(() => Math.round(document.documentElement.scrollWidth - window.innerWidth));
+    expect(ovMobEval).toBeLessThanOrEqual(2);
+
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    const ovMobAtlas = await page.evaluate(() => Math.round(document.documentElement.scrollWidth - window.innerWidth));
+    expect(ovMobAtlas).toBeLessThanOrEqual(2);
+
+    await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    const ovMobWb = await page.evaluate(() => Math.round(document.documentElement.scrollWidth - window.innerWidth));
+    expect(ovMobWb).toBeLessThanOrEqual(2);
+
+    // Retorno limpo para pt-BR restaurando dir="ltr"
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.locator('#beta-lang-btn').click();
+    await page.locator('#beta-lang-menu [data-lang-code="pt-BR"]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    await expect(page.locator('#beta-lang-code')).toHaveText('PT');
+
+    expect(errors).toEqual([]);
+  });
 });

@@ -171,7 +171,7 @@ export async function buildProd(opts = {}) {
 
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const swVersionMatch = swSrc.match(/protein-synthesis-beta-(v\d+)/);
-  const version = swVersionMatch ? swVersionMatch[1] : 'v143';
+  const version = swVersionMatch ? swVersionMatch[1] : 'v144';
 
   const watermarkHex = crypto
     .createHmac('sha256', env.sessionSecret)

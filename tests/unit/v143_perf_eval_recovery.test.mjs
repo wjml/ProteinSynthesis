@@ -20,8 +20,9 @@ const ROOT = path.resolve(__dirname, '../..');
 const DIST = path.join(ROOT, 'dist');
 
 test('v143 — dist/ standard sem bloat RC4, 3-tiers preservados e chunks sob teto de tamanho', () => {
+  const swVer = (fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/protein-synthesis-beta-(v\d+)/) || [])[1];
   const manifest = JSON.parse(fs.readFileSync(path.join(DIST, 'build-manifest.json'), 'utf8'));
-  assert.equal(manifest.version, 'v143', 'build-manifest deve estar em v143');
+  assert.equal(manifest.version, swVer, `build-manifest deve coincidir com sw.js (${swVer})`);
   assert.ok(manifest.tierCounts.H > 0, 'Tier H deve estar ativo');
   assert.ok(manifest.tierCounts.S > 0, 'Tier S deve estar ativo');
 
