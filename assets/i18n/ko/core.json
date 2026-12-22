@@ -717,24 +717,276 @@
     "Básico (+)": "염기성 (+)",
     "Sem resíduos traduzidos.": "번역된 잔기가 없습니다.",
     "Distribuição por classe química dos aminoácidos": "아미노산 화학적 분류별 분포",
-    "— (preset)": "— (프리셋)"
+    "— (preset)": "— (프리셋)",
+    "+ Transcrição Reversa": "+ 역전사",
+    "Nenhum": "유효한",
+    "Desafio tRNA": "tRNA 챌린지",
+    "Normal": "보통",
+    "Estúdio de Transcrição & Splicing": "전사 및 스플라이싱 스튜디오",
+    "Acertos: 0 / 0": "정답: 0 / 0",
+    "N-terminal → C-terminal": "N-말단 → C-말단",
+    "RNA Pol II": "RNA Pol II",
+    "RNA Pol (σ⁷⁰)": "RNA Pol (σ⁷⁰)",
+    "Éxon 1": "엑손 1",
+    "Éxon 3": "엑손 3",
+    "Guanina (G)": "구아닌 (G)",
+    "Citosina (C)": "시토신 (C)",
+    "5' RNA": "5' RNA",
+    "Poli-A 3'": "폴리-A 3'",
+    "O₂": "O₂",
+    "Éxon 2": "엑손 2",
+    "Ribossomo": "리보솜",
+    "Poro Nuclear": "핵공",
+    "Editor Genômico CRISPR-Cas9 / Cas12a": "CRISPR-Cas9 / Cas12a 유전체 편집기",
+    "Epistasia": "상위성",
+    "Codominância": "공동 우성",
+    "Autossômica Dominante (AD)": "상염색체 우성 (AD)",
+    "Autossômica Recessiva (AR)": "상염색체 열성 (AR)",
+    "Ligada ao X Recessiva (XR)": "X염색체 연관 열성 (XR)",
+    "Ligada ao X Dominante (XD)": "X염색체 연관 우성 (XD)",
+    "□ Masculino": "□ 남성",
+    "○ Feminino": "○ 여성",
+    "■/● Afetado": "■/● 이환자",
+    "⊙ Portador": "⊙ 보인자",
+    "↗ Probando": "↗ 발단자",
+    "= Consanguinidade": "= 근친혼",
+    "Consanguinidade (=)": "근친혼 (=)",
+    "47,XY,+21": "47,XY,+21",
+    "HBB Diagnóstico (294 pb)": "HBB 진단 (294 bp)",
+    "Relatório (.md)": "보고서 (.md)",
+    "Abrir na Bancada →": "실험대에서 열기 →",
+    "Regulação": "조절",
+    "Ladder": "래더",
+    "Síndrome do X Frágil": "취약 X 증후군",
+    "lacZ (β-gal)": "lacZ (β-gal)",
+    "RNA Pol": "RNA 중합효소",
+    "trpE · D · C · B · A": "trpE · D · C · B · A",
+    "PAM NGG": "PAM NGG",
+    "p² / 2pq / q²": "p² / 2pq / q²",
+    ".md": ".md",
+    "Casos Clínicos (3 Etapas)": "임상 사례 (3단계)",
+    "): trecho contínuo entre códon de início e parada. Clique para inspecionar:": "): 개시 코돈과 종결 코돈 사이의 연속 구간. 검사하려면 클릭하세요:",
+    "Fenilalanina": "페닐알라닌",
+    "Leucina": "류신",
+    "Isoleucina": "이소류신",
+    "Início / Apolar": "시작 / 소수성",
+    "Valina": "발린",
+    "Serina": "세린",
+    "Prolina": "프롤린",
+    "Treonina": "트레오닌",
+    "Alanina": "알라닌",
+    "Tirosina": "티로신",
+    "Parada (Ocre)": "종결 (오크)",
+    "Parada (Âmbar)": "종결 (앰버)",
+    "Histidina": "히스티딘",
+    "Glutamina": "글루타민",
+    "Asparagina": "아스파라긴",
+    "Lisina": "라이신",
+    "Ác. Aspártico": "아스파트산",
+    "Ác. Glutâmico": "글루탐산",
+    "Cisteína": "시스테인",
+    "Parada (Opala)": "종결 (오팔)",
+    "Triptofano": "트립토판",
+    "Arginina": "아르기닌",
+    "Glicina": "글리신",
+    "Triptofano (mtDNA)": "트립토판 (mtDNA)",
+    "Metionina (mtDNA)": "메티오닌 (mtDNA)",
+    "Parada (mtDNA)": "종결 (mtDNA)",
+    "Anemia Falciforme (HbS)": "겸상 적혈구 빈혈증 (HbS)",
+    "c.20A>T (p.Glu7Val HGVS / Glu6Val proteína madura)": "c.20A>T (p.Glu7Val HGVS / 성숙 단백질 Glu6Val)",
+    "Transversão pontual no códon 6 do gene HBB substitui Ácido Glutâmico (polar ácido) por Valina (apolar), expondo um sítio hidrofóbico que promove polimerização da desoxi-hemoglobina.": "HBB 유전자 코돈 6의 점돌연변이 전위는 극성 산성 글루탐산을 소수성 발린으로 치환하여, 디옥시헤모글로빈의 중합을 촉진하는 소수성 부위를 노출시킵니다.",
+    "c.47G>A (p.Trp16*)": "c.47G>A (p.Trp16*)",
+    "Variante clínica real de β⁰-talassemia no éxon 1 de HBB (c.47G>A · códon 16 UGG→UAG, p.Trp16* / Trp15* na cadeia madura): gera parada prematura Âmbar e aciona degradação via NMD.": "HBB 엑손 1의 실제 베타⁰-지중해 빈혈 임상 변이체 (c.47G>A · 코돈 16 UGG→UAG, 성숙 사슬에서 p.Trp16* / Trp15*): 조기 앰버 종결을 생성하고 NMD를 통한 분해를 유발합니다.",
+    "Fibrose Cística (ΔF508)": "낭포성 섬유증 (ΔF508)",
+    "c.10_12delTTT (mod. ΔF508 · p.Phe508del)": "c.10_12delTTT (mod. ΔF508 · p.Phe508del)",
+    "Deleção in-frame de 3 nt (no gene humano real, deleção out-of-boundary c.1521_1523delCTT entre os códons 507–508 que preserva Ile507 e elimina Phe508 · p.Phe508del) no canal de cloreto CFTR.": "CFTR 염소 통로의 3 nt 인프레임 결실 (실제 인간 유전자의 경우, Ile507을 보존하고 Phe508을 제거하는 코돈 507-508 사이의 경계외 결실 c.1521_1523delCTT · p.Phe508del).",
+    "Segmento Estendido c/ PAMs NGG": "NGG PAM이 포함된 확장 세그먼트",
+    "c.20A>T (p.Glu7Val / Glu6Val) + PAMs NGG": "c.20A>T (p.Glu7Val / Glu6Val) + NGG PAM",
+    "Éxon 1 autêntico de HBB (57 nt, códons 1–19) com a transversão CTC→CAC (p.Glu7Val) e múltiplos motivos PAM 5'-NGG-3' reais para testes no Editor CRISPR e 6 ORFs.": "CTC→CAC 전위(p.Glu7Val) 및 CRISPR 편집기 및 6개 ORF 테스트를 위한 여러 실제 5'-NGG-3' PAM 모티프를 가진 HBB의 실제 엑손 1 (57 nt, 코돈 1-19).",
+    "Citocromo c Oxidase I (Código Mitocondrial)": "시토크롬 c 산화효소 I (미토콘드리아 코드)",
+    "NCBI Tabela 2 (AUA=Met · UGA=Trp · AGA=Stop)": "NCBI 표 2 (AUA=Met · UGA=Trp · AGA=Stop)",
+    "Mitocondrial (Materna)": "미토콘드리아 (모계 유전)",
+    "Segmento didático de mtDNA com códons AUA, UGA e AGA: no código nuclear interrompe no códon 4 (UGA=Stop), mas na Tabela 2 Mitocondrial traduz 6 aa até o sinal AGA=Stop.": "코돈 AUA, UGA, AGA를 포함하는 mtDNA의 교육용 세그먼트: 핵 코드에서는 코돈 4에서 중단되지만(UGA=Stop), 미토콘드리아 표 2에서는 AGA=Stop 신호까지 6개의 아미노산을 번역합니다.",
+    "HBB · Anemia Falciforme (HbS)": "HBB · 겸상 적혈구 빈혈증 (HbS)",
+    "HBB · Beta-Talassemia (Stop Prematuro)": "HBB · 베타-지중해 빈혈 (조기 종결)",
+    "CFTR · Fibrose Cística (ΔF508)": "CFTR · 낭포성 섬유증 (ΔF508)",
+    "HBB · Éxon 1 (57 nt) · Segmento Estendido c/ PAMs NGG": "HBB · 엑손 1 (57 nt) · NGG PAM이 포함된 확장 세그먼트",
+    "MT-CO1 · Citocromo c Oxidase I (Código Mitocondrial)": "MT-CO1 · 시토크롬 c 산화효소 I (미토콘드리아 코드)",
+    "Resíduo hidrofóbico abundante em zíperes de leucina e domínios transmembrana.": "류신 지퍼 및 막관통 도메인에 풍부한 소수성 잔기.",
+    "Resíduo iniciador universal (códon AUG) com tioéter apolar.": "보편적 개시 잔기 (AUG 코돈), 소수성 티오에테르 포함.",
+    "HBB · Éxon 1 (57 nt)": "HBB · 엑손 1 (57 nt)",
+    "Fita Molde (3'→5')": "주형 가닥 (3'→5')",
+    "Fita Reversa (5'→3' ←)": "역가닥 (5'→3' ←)",
+    "Sequência via Link (?seq=)": "링크를 통한 서열 (?seq=)",
+    ").slice(0, 15000) :": ").slice(0, 15000) :",
+    "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "기본 레이어: 유전 코드 소개에 이상적인 DNA → mRNA → 단백질의 필수 흐름을 표시합니다.",
+    "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "중간 레이어: 역평행 상보 가닥(5'→3'), 아미노산의 생화학적 부류, 야생형과의 비교를 추가합니다.",
+    "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "고급 레이어: 6개의 해독 프레임(ORF), nt-a-nt 정렬, 분자량(kDa), 예상 pI, pH 7.4에서의 전하, Kyte-Doolittle 소수성 도표를 활성화합니다.",
+    "Carregando módulo…": "모듈 로딩 중…",
+    "Não foi possível carregar este módulo agora.": "지금 이 모듈을 로드할 수 없습니다.",
+    "Tentar novamente": "다시 시도",
+    "Nenhuma base válida (A/T/C/G/U) encontrada no arquivo solto.": "로드된 파일에서 유효한 염기(A/T/C/G/U)를 찾을 수 없습니다.",
+    "Nenhum snapshot salvo ainda.": "저장된 스냅샷이 없습니다.",
+    "Snapshot": "스냅샷",
+    "Nenhuma nota salva ainda.": "저장된 메모가 없습니다.",
+    "Excluir nota": "메모 삭제",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório (.md).": "보고서(.md)를 내보내기 전에 벤치에서 서열을 로드하거나 입력하세요.",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).": "과학 보고서(.md)를 내보내기 전에 벤치에서 서열을 로드하거나 입력하세요.",
+    "(com STOP)": "(STOP 포함)",
+    "Relatório Científico (.md) exportado com sucesso.": "과학 보고서(.md)가 성공적으로 내보내졌습니다.",
+    "+ Inserir": "+ 삽입",
+    "✕ Deletar": "✕ 삭제",
+    "input, textarea": "input, textarea",
+    ").join(', ') +": ").join(', ') +",
+    "ácid": "산성",
+    "básic": "염기성",
+    "Códon de parada (STOP)": "종결 코돈 (STOP)",
+    "Aquiral (R = H)": "키랄성 없음 (R = H)",
+    "CH₃": "CH₃",
+    "CH₂": "CH₂",
+    "Anel pirrolidina (aa secundário)": "피롤리딘 고리 (2차 아미노산)",
+    "Forma pontes S–S": "S–S 결합 형성",
+    "NH₂": "NH₂",
+    "O⁻": "O⁻",
+    "NH₃⁺": "NH₃⁺",
+    "H₂N⁺": "H₂N⁺",
+    "Imidazol (pKa ≈ 6,0)": "이미다졸 (pKa ≈ 6.0)",
+    "Fator de Liberação (eRF1 / RF1·RF2)": "방출 요인 (eRF1 / RF1·RF2)",
+    "Nenhum aminoácido incorporado": "결합된 아미노산 없음",
+    "pH 7,4 · ZWITTERION": "pH 7.4 · 즈비터이온",
+    "Grupo R": "R 그룹",
+    "COO⁻": "COO⁻",
+    "Cadeia isopropil hidrofóbica ramificada; favorece folhas β e interações apolares.": "분지형 소수성 이소프로필 사닥; β-시트 및 소수성 상호작용을 선호함.",
+    "Sem IP bruto ou dados pessoais; respeita GPC/DNT.": "원시 IP 또는 개인 데이터 없음; GDPR/DNT 준수.",
+    "Hemácia": "적혈구",
+    "Ligação": "결합",
+    "Diagnóstico": "진단",
+    "Reg./Clín.": "임상/등록",
+    "Transcrição": "전사",
+    "Dogma": "중심 dogma",
+    "Heredograma": "가계도",
+    "Cariótipo": "핵형",
+    "Etapa 1": "1단계",
+    "Etapa 2": "2단계",
+    "Etapa 3": "3단계",
+    "Éxon 4": "엑손 4",
+    "para": "용",
+    "para ver atalhos de teclado": "키보드 단축키 보기",
+    "Sem códon de início (AUG)": "개시 코돈(AUG) 없음",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "모계 유전으로만 전달됨(난자 mtDNA): 이환된 어머니는 모든 아들과 딸에게 100% 전달하며, 이환된 아버지(예: II-2 → III-5, III-6)는 0% 전달합니다."
   },
   "patterns": [
     [
-      "^Acertos: (\\d+) / (\\d+)$",
-      "정답: $1 / $2"
+      "^(.+) \\(clique para iniciar\\)$",
+      "$1 (클릭하여 시작)"
     ],
     [
-      "^Recorde: (\\d+)$",
-      "최고 기록: $1"
+      "^(.+) \\(concluída\\)$",
+      "$1 (완료됨)"
     ],
     [
-      "^Maestria: (\\d+)% \\((\\d+)/(\\d+)\\)$",
-      "숙련도: $1% ($2/$3)"
+      "^(.+) \\(clique duas vezes para renomear\\)$",
+      "$1 (더블 클릭하여 이름 변경)"
     ],
     [
-      "^Combo ×(\\d+)$",
-      "연속 정답 ×$1"
+      "^(\\d+)\\.\\s+(.+):$",
+      "$1. $2:"
+    ],
+    [
+      "^([○✓])\\s*(M\\d+)\\s*·\\s*(.+)$",
+      "$1 $2 · $3"
+    ],
+    [
+      "^Quadro ([+-]\\d+) \\(([^·]+)\\)$",
+      "프레임 $1 ($2)"
+    ],
+    [
+      "^Fita Molde \\((.+)\\)$",
+      "주형 가닥 ($1)"
+    ],
+    [
+      "^Fita Reversa \\((.+)\\)$",
+      "역방향 가닥 ($1)"
+    ],
+    [
+      "^Posição (\\d+) \\(([ACGTU])\\): clique para trocar base \\(A→T→C→G\\) · Shift\\+Clique para deletar$",
+      "위치 $1 ($2): 클릭하여 염기 순환 (A→T→C→G) · Shift+Click으로 삭제"
+    ],
+    [
+      "^Pos (\\d+): idêntico \\(([ACGTU])\\)$",
+      "위치 $1: 동일함 ($2)"
+    ],
+    [
+      "^Pos (\\d+): (.+)$",
+      "위치 $1: $2"
+    ],
+    [
+      "^WT ([ACGTU-]) → Atual ([ACGTU-])$",
+      "WT $1 → 현재 $2"
+    ],
+    [
+      "^Clique para ver a fórmula 2D e propriedades de (.+)$",
+      "$1의 2차원 구조식 및 물성 보기 클릭"
+    ],
+    [
+      "^Resíduo #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "잔기 #$1 · $2 ($3)"
+    ],
+    [
+      "^RESÍDUO #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "잔기 #$1 · $2 ($3)"
+    ],
+    [
+      "^Fórmula estrutural 2D zwitteriônica de ([A-Z]+) em pH 7,4$",
+      "pH 7.4에서의 $1 2차원 쯔비터이온 구조식"
+    ],
+    [
+      "^Cadeia lateral \\(R\\): pKa ([\\d.,]+)$",
+      "측쇄 (R): pKa $1"
+    ],
+    [
+      "^Amostra curta \\((\\d+) códons\\) — RSCU robusto requer ≥50 códons\\.$",
+      "짧은 샘플 ($1 코돈) — 신뢰할 수 있는 RSCU에는 50코돈 이상이 필요합니다."
+    ],
+    [
+      "^(\\d+)/(\\d+) casos · (\\d+)/(\\d+) missões$",
+      "$1/$2 케이스 · $3/$4 미션"
+    ],
+    [
+      "^(.+): ainda não praticado \\((\\d+)%\\)$",
+      "$1: 아직 연습하지 않음 ($2%)"
+    ],
+    [
+      "^Próximo passo recomendado: iniciar prática no eixo (.+) \\(ainda não avaliado\\)\\.$",
+      "권장 다음 단계: $1 연습 시작 (아직 평가되지 않음)."
+    ],
+    [
+      "^Praticar (.+) →$",
+      "$1 연습 →"
+    ],
+    [
+      "^Armazenamento 100% offline ativo \\((.+)\\) — (\\d+) sequências salvas · (\\d+) notas no Atlas · (\\d+)/(\\d+) missões concluídas\\.$",
+      "100% 오프라인 스토리지 활성화됨 ($1) — 저장된 서열 $2개 · 아틀라스 노트 $3개 · 완료된 미션 $4/$5개."
+    ],
+    [
+      "^Você está em: (.+)$",
+      "현재 위치: $1"
+    ],
+    [
+      "^(.+) · Atual$",
+      "$1 · 현재"
+    ],
+    [
+      "^Iniciar Roteiro (.+)$",
+      "트랙 시작: $1"
+    ],
+    [
+      "^Etapa (\\d+)$",
+      "단계 $1"
+    ],
+    [
+      "^Etapa (\\d+)/(\\d+)$",
+      "단계 $1/$2"
     ],
     [
       "^Etapa (\\d+) / (\\d+)$",
@@ -745,76 +997,24 @@
       "단계 $1 / $2"
     ],
     [
-      "^Questão (\\d+)/(\\d+) · (.+)$",
-      "문제 $1/$2 · $3"
+      "^Éxon (\\d+)$",
+      "엑손 $1"
     ],
     [
-      "^Card (\\d+)/(\\d+) · (.+)$",
-      "카드 $1/$2 · $3"
+      "^(\\d+) aa / (\\d+) nt$",
+      "$1 aa / $2 nt"
     ],
     [
-      "^Resultado: (\\d+) / (\\d+) \\((\\d+)%\\) — (.+)$",
-      "결과: $1 / $2 ($3%) — $4"
+      "^(\\d+) aa$",
+      "$1 aa"
     ],
     [
-      "^Tempo total: ([0-9:]+) \\((\\d+) s/questão\\)$",
-      "총 소요 시간: $1 (문제당 $2초)"
+      "^★ Mut nt (\\d+)$",
+      "★ 돌연변이 염기 $1"
     ],
     [
-      "^(\\d+)/(\\d+) check-ups$",
-      "체크업 $1/$2"
-    ],
-    [
-      "^(\\d+)/(\\d+) concluídos ✓$",
-      "$1/$2 완료 ✓"
-    ],
-    [
-      "^Revisar Erros \\((\\d+)\\)$",
-      "오답 복습 ($1)"
-    ],
-    [
-      "^Sair da Revisão \\((\\d+)\\)$",
-      "복습 종료 ($1)"
-    ],
-    [
-      "^Respondidas: (\\d+)/(\\d+) · (\\d+) em branco$",
-      "응답: $1/$2 · 미응답 $3"
-    ],
-    [
-      "^Todas respondidas \\((\\d+)/(\\d+)\\)$",
-      "모두 응답 완료 ($1/$2)"
-    ],
-    [
-      "^✓ Resposta correta!(.*)$",
-      "✓ 정답입니다!$1"
-    ],
-    [
-      "^✗ Incorreto\\. Gabarito: (.*)$",
-      "✗ 오답입니다. 정답: $1"
-    ],
-    [
-      "^Correto! (.*)$",
-      "정답! $1"
-    ],
-    [
-      "^Gabarito: (.*)$",
-      "정답: $1"
-    ],
-    [
-      "^✓ Conduta correta! — (.*)$",
-      "✓ 올바른 임상 판단입니다! — $1"
-    ],
-    [
-      "^✗ Gabarito: (.*)$",
-      "✗ 정답: $1"
-    ],
-    [
-      "^Revisar (.+) no Atlas →$",
-      "아틀라스에서 $1 복습 →"
-    ],
-    [
-      "^Revisar (.+)$",
-      "$1 복습"
+      "^\\(([^)]+)\\)$",
+      "($1)"
     ]
   ]
 }

@@ -144,7 +144,7 @@
     "1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "1:1 (50% дом. : 50% рец.) · Генотипы 1 Aa : 1 aa",
     "segregação independente": "независимое наследование",
     "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)": "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)",
-    "codominância (Sistema ABO)": "кодоминирование (система ABO)",
+    "codominância (Sistema ABO)": "кодоминантность (система ABO)",
     "25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)": "25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)",
     "epistasia recessiva (Labrador)": "рецессивный эпистаз (лабрадор)",
     "9 Preto (B_E_) : 3 Chocolate (bbE_) : 4 Dourado (__ee)": "9 Чёрный (B_E_) : 3 Шоколадный (bbE_) : 4 Палевый (__ee)",
@@ -279,6 +279,64 @@
     "Aa × aa (cruzamento-teste, dominância completa)": "Aa × aa (анализирующее скрещивание, полное доминирование)",
     "Aa × Aa (dominância incompleta)": "Aa × Aa (неполное доминирование)",
     "Observe o heredograma abaixo. Qual padrão de herança é mais compatível com esta genealogia?": "Изучите приведённую ниже родословную. Какой тип наследования наиболее ей соответствует?",
-    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "Справочная таблица генетического кода (64 кодона мРНК 5′→3′)"
-  }
+    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "Справочная таблица генетического кода (64 кодона мРНК 5′→3′)",
+    ": (doneState === false ?": ": (doneState === false ?",
+    "Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).": "Подсказка: Iᴬ и Iᴮ кодоминантны друг другу (дают тип AB при IᴬIᴮ) и оба доминируют над рецессивным аллелем i (тип O = ii).",
+    "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)": "CYP2D6 *4/*4 (Метаболизатор с низкой активностью, AS = 0)",
+    "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.": "Метаболизаторы с низкой активностью (AS = 0) не конвертируют кодеин в морфин, что приводит к неэффективной анальгезии.",
+    "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a узнает PAM 5'-TTTV-3' (V = A/C/G) и создает ступенчатый разрез с 5'-липким концом.",
+    "Instituição:": "Учреждение:",
+    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "Вспомогательная таблица — Стандартный генетический код (мРНК 5′→3′ · 60/64 кодона)",
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "Полный преподавательский ответ (Отдельная страница при печати A4)"
+  },
+  "patterns": [
+    [
+      "^Caderno de Erros pendentes: (\\d+)$",
+      "Журнал ошибок в ожидании: $1"
+    ],
+    [
+      "^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$",
+      "Просмотрено карточек SRS: $1 (сегодня к повторению: $2)"
+    ],
+    [
+      "^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$",
+      "Пройдено пробных экзаменов: $1 (лучший: $2%)"
+    ],
+    [
+      "^Recorde Desafio tRNA: ×(\\d+)$",
+      "Лучший результат в испытании тРНК: ×$1"
+    ],
+    [
+      "^Tipo ([A-Z])$",
+      "Вариант $1"
+    ],
+    [
+      "^CADERNO TIPO ([A-Z])$",
+      "БУКЛЕТ ВАРИАНТ $1"
+    ],
+    [
+      "^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$",
+      "Вариант экзамена $1 - QR-код для открытия в Workbench"
+    ],
+    [
+      "^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$",
+      "Рабочий лист А4 (Вариант $1) - Генетика и молекулярная биология ($2 вопросов · $3)"
+    ],
+    [
+      "^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$",
+      "Уведомление о QR-коде (не печатается): текущий URL ($1) является локальным. Перед распространением среди студентов введите публичный URL в «Настройка шапки и QR»."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$",
+      "[Стандарт $1 · Молекулярная] Транскрибируйте (5'→3') и транслируйте (N→C) матричную цепь ДНК (3'→5'): $2"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$",
+      "[Стандарт $1 · Мендель] Определите ожидаемые генотипические и фенотипические соотношения при скрещивании $2 ($3)."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$",
+      "[Стандарт $1 · Харди-Вайнберг] В популяции в равновесии с q = $2 вычислите p, p², 2pq (носители) и q² у $3 особей."
+    ]
+  ]
 }

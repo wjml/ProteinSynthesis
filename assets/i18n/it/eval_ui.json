@@ -140,7 +140,7 @@
     "Estilo ENEM": "Stile Esame di Stato",
     "dominância completa": "dominanza completa",
     "3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "3:1 (75% dom. : 25% rec.) · Genotipi 1 AA : 2 Aa : 1 aa",
-    "dominância completa (cruzamento-teste)": "dominanza completa (test-cross)",
+    "dominância completa (cruzamento-teste)": "dominanza completa (incrocio di controllo)",
     "1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "1:1 (50% dom. : 50% rec.) · Genotipi 1 Aa : 1 aa",
     "segregação independente": "segregazione indipendente",
     "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)": "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)",
@@ -279,6 +279,64 @@
     "Aa × aa (cruzamento-teste, dominância completa)": "Aa × aa (test cross, dominanza completa)",
     "Aa × Aa (dominância incompleta)": "Aa × Aa (dominanza incompleta)",
     "Observe o heredograma abaixo. Qual padrão de herança é mais compatível com esta genealogia?": "Osserva l'albero genealogico qui sotto. Quale modello di ereditarietà è più compatibile con questa genealogia?",
-    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "Consulta la tabella genetica di supporto (64 codoni mRNA 5′→3′)"
-  }
+    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "Consulta la tabella genetica di supporto (64 codoni mRNA 5′→3′)",
+    ": (doneState === false ?": ": (doneState === false ?",
+    "Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).": "Suggerimento: Iᴬ e Iᴮ sono codominanti tra loro (generano il gruppo AB en IᴬIᴮ) ed entrambi dominano sull'allele recessivo i (gruppo O = ii).",
+    "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)": "CYP2D6 *4/*4 (Metabolizzatore Lento, AS = 0)",
+    "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.": "I metabolizzatori lenti (AS = 0) non convertono la codeina in morfina, risultando in un'analgesia inefficace.",
+    "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a riconosce il PAM 5'-TTTV-3' (V = A/C/G) e genera un taglio scalonato con 5'-overhang.",
+    "Instituição:": "Istituzione:",
+    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "Tabella di Supporto — Codice Genetico Standard (mRNA 5′→3′ · 64 Codoni)",
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "Soluzioni Docente Complete (Pagina Separata nella Stampa A4)"
+  },
+  "patterns": [
+    [
+      "^Caderno de Erros pendentes: (\\d+)$",
+      "Quaderno degli Errori in Sospeso: $1"
+    ],
+    [
+      "^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$",
+      "Flashcard SRS ripassate: $1 ($2 in scadenza oggi)"
+    ],
+    [
+      "^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$",
+      "Esami di simulazione completati: $1 (Migliore: $2%)"
+    ],
+    [
+      "^Recorde Desafio tRNA: ×(\\d+)$",
+      "Migliore Sfida tRNA: ×$1"
+    ],
+    [
+      "^Tipo ([A-Z])$",
+      "Modulo $1"
+    ],
+    [
+      "^CADERNO TIPO ([A-Z])$",
+      "MODULO LIBRETTO $1"
+    ],
+    [
+      "^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$",
+      "Codice QR del Modulo d'Esame $1 da aprire nel Banco di Lavoro"
+    ],
+    [
+      "^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$",
+      "Foglio di Lavoro A4 (Modulo $1) — Genetica e Biologia Molecolare ($2 domande · $3)"
+    ],
+    [
+      "^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$",
+      "Avviso Codice QR (non stampato): l'URL attuale ($1) è locale. Prima della distribuzione agli studenti, inserire l'URL pubblico in \"Personalizza intestazione e QR\"."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$",
+      "[Standard $1 · Molecolare] Trascrivi (5'→3') e traduci (N→C) il filamento di DNA stampo (3'→5'): $2"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$",
+      "[Standard $1 · Mendel] Determina i rapporti genotipici e fenotipici attesi nell'incrocio $2 ($3)."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$",
+      "[Standard $1 · Hardy-Weinberg] In una popolazione all'equilibrio con q = $2, calcola p, p², 2pq (portatori) e q² in $3 individui."
+    ]
+  ]
 }

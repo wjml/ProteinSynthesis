@@ -717,104 +717,304 @@
     "Básico (+)": "碱性 (+)",
     "Sem resíduos traduzidos.": "无已翻译残基。",
     "Distribuição por classe química dos aminoácidos": "氨基酸化学类别分布",
-    "— (preset)": "—（预设）"
+    "— (preset)": "—（预设）",
+    "+ Transcrição Reversa": "+ 逆转录",
+    "Nenhum": "未找到",
+    "Desafio tRNA": "tRNA挑战",
+    "Normal": "正常",
+    "Estúdio de Transcrição & Splicing": "转录与剪接工作室",
+    "Acertos: 0 / 0": "正确：0 / 0",
+    "N-terminal → C-terminal": "N 端 → C 端",
+    "RNA Pol II": "RNA 聚合酶 II",
+    "RNA Pol (σ⁷⁰)": "RNA 聚合酶 (σ⁷⁰)",
+    "Éxon 1": "外显子 1",
+    "Éxon 3": "外显子 3",
+    "Guanina (G)": "鸟嘌呤 (G)",
+    "Citosina (C)": "胞嘧啶 (C)",
+    "5' RNA": "5' RNA",
+    "Poli-A 3'": "3' Poly-A",
+    "O₂": "O₂",
+    "Éxon 2": "外显子 2",
+    "Ribossomo": "核糖体",
+    "Poro Nuclear": "核孔",
+    "Editor Genômico CRISPR-Cas9 / Cas12a": "CRISPR-Cas9 / Cas12a 基因组编辑器",
+    "Epistasia": "上位性",
+    "Codominância": "共显性",
+    "Autossômica Dominante (AD)": "常染色体显性遗传 (AD)",
+    "Autossômica Recessiva (AR)": "常染色体隐性遗传 (AR)",
+    "Ligada ao X Recessiva (XR)": "X 连锁隐性遗传 (XR)",
+    "Ligada ao X Dominante (XD)": "X 连锁显性遗传 (XD)",
+    "□ Masculino": "□ 男性",
+    "○ Feminino": "○ 女性",
+    "■/● Afetado": "■/● 患病",
+    "⊙ Portador": "⊙ 携带者",
+    "↗ Probando": "↗ 先证者",
+    "= Consanguinidade": "= 近亲婚配",
+    "Consanguinidade (=)": "近亲婚配 (=)",
+    "47,XY,+21": "47,XY,+21",
+    "HBB Diagnóstico (294 pb)": "HBB 诊断扩增子 (294 bp)",
+    "Relatório (.md)": "报告 (.md)",
+    "Abrir na Bancada →": "在实验台打开 →",
+    "Regulação": "调控",
+    "Ladder": "分子量标准",
+    "Síndrome do X Frágil": "脆性X综合征",
+    "lacZ (β-gal)": "lacZ (β-半乳糖苷酶)",
+    "RNA Pol": "RNA 聚合酶",
+    "trpE · D · C · B · A": "trpE · D · C · B · A",
+    "PAM NGG": "PAM NGG",
+    "p² / 2pq / q²": "p² / 2pq / q²",
+    ".md": ".md",
+    "Casos Clínicos (3 Etapas)": "临床病例（3 阶段）",
+    "): trecho contínuo entre códon de início e parada. Clique para inspecionar:": "): 起始密码子与终止密码子之间的连续片段。点击以检查：",
+    "Fenilalanina": "苯丙氨酸",
+    "Leucina": "亮氨酸",
+    "Isoleucina": "异亮氨酸",
+    "Início / Apolar": "起始 / 疏水性",
+    "Valina": "缬氨酸",
+    "Serina": "丝氨酸",
+    "Prolina": "脯氨酸",
+    "Treonina": "苏氨酸",
+    "Alanina": "丙氨酸",
+    "Tirosina": "酪氨酸",
+    "Parada (Ocre)": "终止 (Ochre)",
+    "Parada (Âmbar)": "终止 (Amber)",
+    "Histidina": "组氨酸",
+    "Glutamina": "谷氨酰胺",
+    "Asparagina": "天冬酰胺",
+    "Lisina": "赖氨酸",
+    "Ác. Aspártico": "天冬氨酸",
+    "Ác. Glutâmico": "谷氨酸",
+    "Cisteína": "半胱氨酸",
+    "Parada (Opala)": "终止 (Opal)",
+    "Triptofano": "色氨酸",
+    "Arginina": "精氨酸",
+    "Glicina": "甘氨酸",
+    "Triptofano (mtDNA)": "色氨酸 (mtDNA)",
+    "Metionina (mtDNA)": "甲硫氨酸 (mtDNA)",
+    "Parada (mtDNA)": "终止 (mtDNA)",
+    "Anemia Falciforme (HbS)": "镰状细胞性贫血 (HbS)",
+    "c.20A>T (p.Glu7Val HGVS / Glu6Val proteína madura)": "c.20A>T (p.Glu7Val HGVS / 成熟蛋白质 Glu6Val)",
+    "Transversão pontual no códon 6 do gene HBB substitui Ácido Glutâmico (polar ácido) por Valina (apolar), expondo um sítio hidrofóbico que promove polimerização da desoxi-hemoglobina.": "HBB 基因密码子 6 的点突变颠换将谷氨酸（酸性极性）替换为缬氨酸（疏水性），暴露出可促进脱氧血红蛋白聚合的疏水位点。",
+    "c.47G>A (p.Trp16*)": "c.47G>A (p.Trp16*)",
+    "Variante clínica real de β⁰-talassemia no éxon 1 de HBB (c.47G>A · códon 16 UGG→UAG, p.Trp16* / Trp15* na cadeia madura): gera parada prematura Âmbar e aciona degradação via NMD.": "HBB 外显子 1 中的 β⁰-地中海贫血真实临床变异（c.47G>A · 密码子 16 UGG→UAG，成熟链中的 p.Trp16* / Trp15*）：产生过早的 Amber 终止密码子并触发 NMD 介导的降解。",
+    "Fibrose Cística (ΔF508)": "囊性纤维化 (ΔF508)",
+    "c.10_12delTTT (mod. ΔF508 · p.Phe508del)": "c.10_12delTTT (mod. ΔF508 · p.Phe508del)",
+    "Deleção in-frame de 3 nt (no gene humano real, deleção out-of-boundary c.1521_1523delCTT entre os códons 507–508 que preserva Ile507 e elimina Phe508 · p.Phe508del) no canal de cloreto CFTR.": "CFTR 氯离子通道中的 3 nt 体内框内缺失（在真实人类基因组中为密码子 507–508 之间的 c.1521_1523delCTT 越界外缺失，保留 Ile507 并消除 Phe508 · p.Phe508del）。",
+    "Segmento Estendido c/ PAMs NGG": "带 NGG PAM 的扩展片段",
+    "c.20A>T (p.Glu7Val / Glu6Val) + PAMs NGG": "c.20A>T (p.Glu7Val / Glu6Val) + NGG PAM",
+    "Éxon 1 autêntico de HBB (57 nt, códons 1–19) com a transversão CTC→CAC (p.Glu7Val) e múltiplos motivos PAM 5'-NGG-3' reais para testes no Editor CRISPR e 6 ORFs.": "HBB 真实外显子 1（57 nt，密码子 1–19），具有 CTC→CAC 颠换（p.Glu7Val）以及用于 CRISPR 编辑器和 6 种 ORF 测试的多个真实的 5'-NGG-3' PAM 基序。",
+    "Citocromo c Oxidase I (Código Mitocondrial)": "细胞色素 c 氧化酶 I (线粒体密码)",
+    "NCBI Tabela 2 (AUA=Met · UGA=Trp · AGA=Stop)": "NCBI 表 2 (AUA=Met · UGA=Trp · AGA=Stop)",
+    "Mitocondrial (Materna)": "线粒体 (母系)",
+    "Segmento didático de mtDNA com códons AUA, UGA e AGA: no código nuclear interrompe no códon 4 (UGA=Stop), mas na Tabela 2 Mitocondrial traduz 6 aa até o sinal AGA=Stop.": "包含 AUA、UGA 和 AGA 密码子的 mtDNA 教学区段：在核密码中，它在密码子 4 处中断（UGA=Stop），但在线粒体表 2 中，它翻译 6 个氨基酸直到 AGA=Stop 信号。",
+    "HBB · Anemia Falciforme (HbS)": "HBB · 镰状细胞性贫血 (HbS)",
+    "HBB · Beta-Talassemia (Stop Prematuro)": "HBB · β-地中海贫血 (过早终止)",
+    "CFTR · Fibrose Cística (ΔF508)": "CFTR · 囊性纤维化 (ΔF508)",
+    "HBB · Éxon 1 (57 nt) · Segmento Estendido c/ PAMs NGG": "HBB · 外显子 1 (57 nt) · 带 NGG PAM 的扩展片段",
+    "MT-CO1 · Citocromo c Oxidase I (Código Mitocondrial)": "MT-CO1 · 细胞色素 c 氧化酶 I (线粒体密码)",
+    "Resíduo hidrofóbico abundante em zíperes de leucina e domínios transmembrana.": "在亮氨酸拉链和跨膜结构域中大量存在的疏水残基。",
+    "Resíduo iniciador universal (códon AUG) com tioéter apolar.": "具有疏水硫醚的通用起始残基 (AUG 密码子)。",
+    "HBB · Éxon 1 (57 nt)": "HBB · 外显子 1 (57 nt)",
+    "Fita Molde (3'→5')": "模板链 (3'→5')",
+    "Fita Reversa (5'→3' ←)": "反义链 (5'→3' ←)",
+    "Sequência via Link (?seq=)": "通过链接的序列 (?seq=)",
+    ").slice(0, 15000) :": ").slice(0, 15000) :",
+    "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "基础层：展示 DNA → mRNA → 蛋白质的核心流动，非常适合遗传密码入门。",
+    "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "中间层：添加反向互补链 (5'→3')、氨基酸生物化学分类以及与野生型（Wild-Type）的比较。",
+    "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "高级层：激活 6 种阅读框 (ORF)、nt-nt 比对、分子量 (kDa)、估计 pI、pH 7.4 下的电荷以及 Kyte-Doolittle 亲水性图。",
+    "Carregando módulo…": "正在加载模块…",
+    "Não foi possível carregar este módulo agora.": "此时无法加载此模块。",
+    "Tentar novamente": "重试",
+    "Nenhuma base válida (A/T/C/G/U) encontrada no arquivo solto.": "在上传的文件中未找到有效的碱基 (A/T/C/G/U)。",
+    "Nenhum snapshot salvo ainda.": "尚未保存快照。",
+    "Snapshot": "快照",
+    "Nenhuma nota salva ainda.": "尚未保存任何笔记。",
+    "Excluir nota": "删除笔记",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório (.md).": "在导出报告 (.md) 之前，请先在工作台中加载或键入序列。",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).": "在导出科学报告 (.md) 之前，请先在工作台中加载或键入序列。",
+    "(com STOP)": "(含 STOP)",
+    "Relatório Científico (.md) exportado com sucesso.": "科学报告 (.md) 导出成功。",
+    "+ Inserir": "+ 插入",
+    "✕ Deletar": "✕ 删除",
+    "input, textarea": "input, textarea",
+    ").join(', ') +": ").join(', ') +",
+    "ácid": "酸性",
+    "básic": "碱性",
+    "Códon de parada (STOP)": "终止密码子 (STOP)",
+    "Aquiral (R = H)": "非手性 (R = H)",
+    "CH₃": "CH₃",
+    "CH₂": "CH₂",
+    "Anel pirrolidina (aa secundário)": "吡咯烷环 (仲氨基酸)",
+    "Forma pontes S–S": "形成 S–S 键",
+    "NH₂": "NH₂",
+    "O⁻": "O⁻",
+    "NH₃⁺": "NH₃⁺",
+    "H₂N⁺": "H₂N⁺",
+    "Imidazol (pKa ≈ 6,0)": "咪唑 (pKa ≈ 6.0)",
+    "Fator de Liberação (eRF1 / RF1·RF2)": "释放因子 (eRF1 / RF1·RF2)",
+    "Nenhum aminoácido incorporado": "未掺入氨基酸",
+    "pH 7,4 · ZWITTERION": "pH 7.4 · 两性离子",
+    "Grupo R": "R 基团",
+    "COO⁻": "COO⁻",
+    "Cadeia isopropil hidrofóbica ramificada; favorece folhas β e interações apolares.": "支链疏水异丙基；有利于 β 折叠和非极性相互作用。",
+    "Sem IP bruto ou dados pessoais; respeita GPC/DNT.": "无原始 IP 或个人数据；遵守 GDPR/DNT。",
+    "Hemácia": "红细胞",
+    "Ligação": "连接",
+    "Diagnóstico": "诊断",
+    "Reg./Clín.": "调控/临床",
+    "Transcrição": "转录",
+    "Dogma": "中心法则",
+    "Heredograma": "系谱图",
+    "Cariótipo": "核型分析",
+    "Etapa 1": "步骤 1",
+    "Etapa 2": "步骤 2",
+    "Etapa 3": "步骤 3",
+    "Éxon 4": "第 4 号外显子",
+    "para": "用于",
+    "para ver atalhos de teclado": "查看键盘快捷键",
+    "Sem códon de início (AUG)": "无起始密码子 (AUG)",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "严格由母系遗传（卵母细胞线粒体DNA）：受累母亲将其传给 100% 的儿子和女儿；受累父亲（例如：II-2 → III-5、III-6）将其传给 0%。"
   },
   "patterns": [
     [
-      "^Acertos: (\\d+) / (\\d+)$",
-      "答对：$1 / $2"
+      "^(.+) \\(clique para iniciar\\)$",
+      "$1（点击开始）"
     ],
     [
-      "^Recorde: (\\d+)$",
-      "最高纪录：$1"
+      "^(.+) \\(concluída\\)$",
+      "$1（已完成）"
     ],
     [
-      "^Maestria: (\\d+)% \\((\\d+)/(\\d+)\\)$",
-      "掌握度：$1%（$2/$3）"
+      "^(.+) \\(clique duas vezes para renomear\\)$",
+      "$1（双击重命名）"
     ],
     [
-      "^Combo ×(\\d+)$",
-      "连对 ×$1"
+      "^(\\d+)\\.\\s+(.+):$",
+      "$1. $2："
+    ],
+    [
+      "^([○✓])\\s*(M\\d+)\\s*·\\s*(.+)$",
+      "$1 $2 · $3"
+    ],
+    [
+      "^Quadro ([+-]\\d+) \\(([^·]+)\\)$",
+      "阅读框 $1（$2）"
+    ],
+    [
+      "^Fita Molde \\((.+)\\)$",
+      "模板链（$1）"
+    ],
+    [
+      "^Fita Reversa \\((.+)\\)$",
+      "反义链（$1）"
+    ],
+    [
+      "^Posição (\\d+) \\(([ACGTU])\\): clique para trocar base \\(A→T→C→G\\) · Shift\\+Clique para deletar$",
+      "位置 $1（$2）：点击切换碱基（A→T→C→G）· Shift+点击删除"
+    ],
+    [
+      "^Pos (\\d+): idêntico \\(([ACGTU])\\)$",
+      "位置 $1：相同（$2）"
+    ],
+    [
+      "^Pos (\\d+): (.+)$",
+      "位置 $1：$2"
+    ],
+    [
+      "^WT ([ACGTU-]) → Atual ([ACGTU-])$",
+      "野生型 $1 → 当前 $2"
+    ],
+    [
+      "^Clique para ver a fórmula 2D e propriedades de (.+)$",
+      "点击查看 $1 的二维结构式与性质"
+    ],
+    [
+      "^Resíduo #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "残基 #$1 · $2（$3）"
+    ],
+    [
+      "^RESÍDUO #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "残基 #$1 · $2（$3）"
+    ],
+    [
+      "^Fórmula estrutural 2D zwitteriônica de ([A-Z]+) em pH 7,4$",
+      "pH 7.4 时 $1 的两性离子二维结构式"
+    ],
+    [
+      "^Cadeia lateral \\(R\\): pKa ([\\d.,]+)$",
+      "侧链（R）：pKa $1"
+    ],
+    [
+      "^Amostra curta \\((\\d+) códons\\) — RSCU robusto requer ≥50 códons\\.$",
+      "样本较短（$1 个密码子）——稳健的 RSCU 计算需要 ≥50 个密码子。"
+    ],
+    [
+      "^(\\d+)/(\\d+) casos · (\\d+)/(\\d+) missões$",
+      "$1/$2 例 · $3/$4 任务"
+    ],
+    [
+      "^(.+): ainda não praticado \\((\\d+)%\\)$",
+      "$1：尚未练习（$2%）"
+    ],
+    [
+      "^Próximo passo recomendado: iniciar prática no eixo (.+) \\(ainda não avaliado\\)\\.$",
+      "建议下一步：开始练习 $1（尚未评估）。"
+    ],
+    [
+      "^Praticar (.+) →$",
+      "练习 $1 →"
+    ],
+    [
+      "^Armazenamento 100% offline ativo \\((.+)\\) — (\\d+) sequências salvas · (\\d+) notas no Atlas · (\\d+)/(\\d+) missões concluídas\\.$",
+      "100% 离线存储已激活（$1）——已保存 $2 条序列 · $3 条 Atlas 笔记 · 已完成 $4/$5 项任务。"
+    ],
+    [
+      "^Você está em: (.+)$",
+      "您当前位于：$1"
+    ],
+    [
+      "^(.+) · Atual$",
+      "$1 · 当前"
+    ],
+    [
+      "^Iniciar Roteiro (.+)$",
+      "开始轨道：$1"
+    ],
+    [
+      "^Etapa (\\d+)$",
+      "步骤 $1"
+    ],
+    [
+      "^Etapa (\\d+)/(\\d+)$",
+      "步骤 $1/$2"
     ],
     [
       "^Etapa (\\d+) / (\\d+)$",
-      "阶段 $1 / $2"
+      "步骤 $1 / $2"
     ],
     [
       "^Passo (\\d+) / (\\d+)$",
       "步骤 $1 / $2"
     ],
     [
-      "^Questão (\\d+)/(\\d+) · (.+)$",
-      "第 $1/$2 题 · $3"
+      "^Éxon (\\d+)$",
+      "外显子 $1"
     ],
     [
-      "^Card (\\d+)/(\\d+) · (.+)$",
-      "卡片 $1/$2 · $3"
+      "^(\\d+) aa / (\\d+) nt$",
+      "$1 aa / $2 nt"
     ],
     [
-      "^Resultado: (\\d+) / (\\d+) \\((\\d+)%\\) — (.+)$",
-      "结果：$1 / $2（$3%）— $4"
+      "^(\\d+) aa$",
+      "$1 aa"
     ],
     [
-      "^Tempo total: ([0-9:]+) \\((\\d+) s/questão\\)$",
-      "总用时：$1（$2 秒/题）"
+      "^★ Mut nt (\\d+)$",
+      "★ 突变 nt $1"
     ],
     [
-      "^(\\d+)/(\\d+) check-ups$",
-      "$1/$2 项检查"
-    ],
-    [
-      "^(\\d+)/(\\d+) concluídos ✓$",
-      "已完成 $1/$2 ✓"
-    ],
-    [
-      "^Revisar Erros \\((\\d+)\\)$",
-      "复习错题（$1）"
-    ],
-    [
-      "^Sair da Revisão \\((\\d+)\\)$",
-      "退出复习（$1）"
-    ],
-    [
-      "^Respondidas: (\\d+)/(\\d+) · (\\d+) em branco$",
-      "已作答：$1/$2 · $3 题未答"
-    ],
-    [
-      "^Todas respondidas \\((\\d+)/(\\d+)\\)$",
-      "已全部作答（$1/$2）"
-    ],
-    [
-      "^✓ Resposta correta!(.*)$",
-      "✓ 回答正确！$1"
-    ],
-    [
-      "^✗ Incorreto\\. Gabarito: (.*)$",
-      "✗ 回答错误。正确答案：$1"
-    ],
-    [
-      "^Correto! (.*)$",
-      "正确！$1"
-    ],
-    [
-      "^Gabarito: (.*)$",
-      "正确答案：$1"
-    ],
-    [
-      "^✓ Conduta correta! — (.*)$",
-      "✓ 临床决策正确！— $1"
-    ],
-    [
-      "^✗ Gabarito: (.*)$",
-      "✗ 正确答案：$1"
-    ],
-    [
-      "^Revisar (.+) no Atlas →$",
-      "在图谱中复习 $1 →"
-    ],
-    [
-      "^Revisar (.+)$",
-      "复习 $1"
+      "^\\(([^)]+)\\)$",
+      "（$1）"
     ]
   ]
 }

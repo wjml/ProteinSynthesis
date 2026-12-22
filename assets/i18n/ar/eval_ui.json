@@ -140,11 +140,11 @@
     "Estilo ENEM": "أسلوب الثانوية العامة",
     "dominância completa": "سيادة تامة",
     "3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "3:1 (75% سائد : 25% متنحٍ) · الطرز الجينية 1 AA : 2 Aa : 1 aa",
-    "dominância completa (cruzamento-teste)": "سيادة تامة (تهجين اختباري)",
+    "dominância completa (cruzamento-teste)": "سيادة تامة (اختبار التزاوج)",
     "1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "1:1 (50% سائد : 50% متنحٍ) · الطرز الجينية 1 Aa : 1 aa",
     "segregação independente": "توزيع مستقل",
     "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)": "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)",
-    "codominância (Sistema ABO)": "سيادة مشتركة (نظام ABO)",
+    "codominância (Sistema ABO)": "سيادة مشتركة (نظام فصائل الدم ABO)",
     "25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)": "25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)",
     "epistasia recessiva (Labrador)": "تفوق جيني متنحٍ (كلاب لابرادور)",
     "9 Preto (B_E_) : 3 Chocolate (bbE_) : 4 Dourado (__ee)": "9 أسود (B_E_) : 3 بني شوكولاتي (bbE_) : 4 ذهبي (__ee)",
@@ -280,6 +280,64 @@
     "Aa × Aa (dominância incompleta)": "Aa × Aa (سيادة غير تامة)",
     "Observe o heredograma abaixo. Qual padrão de herança é mais compatível com esta genealogia?": "لاحظ شجرة النسب أدناه. ما نمط الوراثة الأكثر توافقًا مع هذه العائلة؟",
     "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "عرض جدول الشفرة الوراثية المساعد (64 كودونًا لـ mRNA 5′→3′)",
-    "Casos Clínicos (3 Etapas)": "حالات سريرية (3 مراحل)"
-  }
+    "Casos Clínicos (3 Etapas)": "حالات سريرية (3 مراحل)",
+    ": (doneState === false ?": ": (doneState === false ?",
+    "Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).": "تلميح: Iᴬ و Iᴮ متشاركا السيادة فيما بينهما (ينتجان النوع AB في IᴬIᴮ) وكلاهما يسود على الأليل المتنحي i (النوع O = ii).",
+    "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)": "CYP2D6 *4/*4 (استقلاب بطيء، AS = 0)",
+    "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.": "الأشخاص بطيئو الاستقلاب (AS = 0) لا يحولون الكودايين إلى مورفين، مما يؤدي إلى تسسكين غير فعال.",
+    "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "الإنزيم LbCas12a يتعرف على PAM 5'-TTTV-3' (V = A/C/G) ويولد كسراً متدرجاً مع نهاية بارزة 5'.",
+    "Instituição:": "المؤسسة:",
+    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "جدول الدعم — الشفرة الوراثية القياسية (mRNA 5′→3′ · 64 كودون)",
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "إجابة المعلم الكاملة (صفحة منفصلة في طباعة A4)"
+  },
+  "patterns": [
+    [
+      "^Caderno de Erros pendentes: (\\d+)$",
+      "دفتر الأخطاء المعلق: $1"
+    ],
+    [
+      "^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$",
+      "بطاقات SRS التعليمية المراجعة: $1 (مستحقة اليوم: $2)"
+    ],
+    [
+      "^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$",
+      "الاتحانات التجريبية المكتملة: $1 (الأفضل: $2%)"
+    ],
+    [
+      "^Recorde Desafio tRNA: ×(\\d+)$",
+      "أفضل تحدي tRNA: ×$1"
+    ],
+    [
+      "^Tipo ([A-Z])$",
+      "النموذج $1"
+    ],
+    [
+      "^CADERNO TIPO ([A-Z])$",
+      "نموذج الكراسة $1"
+    ],
+    [
+      "^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$",
+      "رمز الاستجابة السريعة لنموذج الامتحان $1 للفتح في طاولة العمل"
+    ],
+    [
+      "^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$",
+      "ورقة عمل A4 (النموذج $1) — الوراثة والبيولوجيا الجزيئية ($2 سؤالاً · $3)"
+    ],
+    [
+      "^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$",
+      "إلاحظة رمز الاستجابة السريعة (لا يتم طباعتها): عنوان URL الحالي ($1) محلي. قبل التوزيع على الطلاب، أدخل عنوان URL العام في \"تخصيص الترويسة ورمز الاستجابة السريعة\"."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$",
+      "[قياسي $1 · جزيئي] انسخ (5'→3') وترجم (N→C) خيط DNA القالب (3'→5'): $2"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$",
+      "[قياسي $1 · مندل] حدد النسب الجينية والمظهرية المتوقعة في التزاوج $2 ($3)."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$",
+      "[قياسي $1 · هاردي-واينبرغ] في مجتمع في حالة اتزان حيث q = $2، احسب p و p² و 2pq (الحاملون) و q² في $3 فرداً."
+    ]
+  ]
 }

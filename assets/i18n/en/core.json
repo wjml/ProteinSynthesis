@@ -717,24 +717,276 @@
     "Básico (+)": "Basic (+)",
     "Sem resíduos traduzidos.": "No translated residues.",
     "Distribuição por classe química dos aminoácidos": "Distribution by amino acid chemical class",
-    "— (preset)": "— (preset)"
+    "— (preset)": "— (preset)",
+    "+ Transcrição Reversa": "+ Reverse Transcription",
+    "Nenhum": "No valid",
+    "Desafio tRNA": "tRNA Challenge",
+    "Normal": "Normal",
+    "Estúdio de Transcrição & Splicing": "Transcription & Splicing Studio",
+    "Acertos: 0 / 0": "Correct: 0 / 0",
+    "N-terminal → C-terminal": "N-terminus → C-terminus",
+    "RNA Pol II": "RNA Pol II",
+    "RNA Pol (σ⁷⁰)": "RNA Pol (σ⁷⁰)",
+    "Éxon 1": "Exon 1",
+    "Éxon 3": "Exon 3",
+    "Guanina (G)": "Guanine (G)",
+    "Citosina (C)": "Cytosine (C)",
+    "5' RNA": "5' RNA",
+    "Poli-A 3'": "3' Poly-A",
+    "O₂": "O₂",
+    "Éxon 2": "Exon 2",
+    "Ribossomo": "Ribosome",
+    "Poro Nuclear": "Nuclear Pore",
+    "Editor Genômico CRISPR-Cas9 / Cas12a": "CRISPR-Cas9 / Cas12a Genome Editor",
+    "Epistasia": "Epistasis",
+    "Codominância": "Codominance",
+    "Autossômica Dominante (AD)": "Autosomal Dominant (AD)",
+    "Autossômica Recessiva (AR)": "Autosomal Recessive (AR)",
+    "Ligada ao X Recessiva (XR)": "X-Linked Recessive (XR)",
+    "Ligada ao X Dominante (XD)": "X-Linked Dominant (XD)",
+    "□ Masculino": "□ Male",
+    "○ Feminino": "○ Female",
+    "■/● Afetado": "■/● Affected",
+    "⊙ Portador": "⊙ Carrier",
+    "↗ Probando": "↗ Proband",
+    "= Consanguinidade": "= Consanguinity",
+    "Consanguinidade (=)": "Consanguinity (=)",
+    "47,XY,+21": "47,XY,+21",
+    "HBB Diagnóstico (294 pb)": "HBB Diagnostic (294 bp)",
+    "Relatório (.md)": "Report (.md)",
+    "Abrir na Bancada →": "Open in Workbench →",
+    "Regulação": "Regulation",
+    "Ladder": "Ladder",
+    "Síndrome do X Frágil": "Fragile X Syndrome",
+    "lacZ (β-gal)": "lacZ (β-gal)",
+    "RNA Pol": "RNA Pol",
+    "trpE · D · C · B · A": "trpE · D · C · B · A",
+    "PAM NGG": "PAM NGG",
+    "p² / 2pq / q²": "p² / 2pq / q²",
+    ".md": ".md",
+    "Casos Clínicos (3 Etapas)": "Clinical Cases (3 Steps)",
+    "): trecho contínuo entre códon de início e parada. Clique para inspecionar:": "): continuous stretch between start and stop codons. Click to inspect:",
+    "Fenilalanina": "Phenylalanine",
+    "Leucina": "Leucine",
+    "Isoleucina": "Isoleucine",
+    "Início / Apolar": "Start / Nonpolar",
+    "Valina": "Valine",
+    "Serina": "Serine",
+    "Prolina": "Proline",
+    "Treonina": "Threonine",
+    "Alanina": "Alanine",
+    "Tirosina": "Tyrosine",
+    "Parada (Ocre)": "Stop (Ochre)",
+    "Parada (Âmbar)": "Stop (Amber)",
+    "Histidina": "Histidine",
+    "Glutamina": "Glutamine",
+    "Asparagina": "Asparagine",
+    "Lisina": "Lysine",
+    "Ác. Aspártico": "Aspartic Acid",
+    "Ác. Glutâmico": "Glutamic Acid",
+    "Cisteína": "Cysteine",
+    "Parada (Opala)": "Stop (Opal)",
+    "Triptofano": "Tryptophan",
+    "Arginina": "Arginine",
+    "Glicina": "Glycine",
+    "Triptofano (mtDNA)": "Tryptophan (mtDNA)",
+    "Metionina (mtDNA)": "Methionine (mtDNA)",
+    "Parada (mtDNA)": "Stop (mtDNA)",
+    "Anemia Falciforme (HbS)": "Sickle Cell Anemia (HbS)",
+    "c.20A>T (p.Glu7Val HGVS / Glu6Val proteína madura)": "c.20A>T (p.Glu7Val HGVS / Glu6Val mature protein)",
+    "Transversão pontual no códon 6 do gene HBB substitui Ácido Glutâmico (polar ácido) por Valina (apolar), expondo um sítio hidrofóbico que promove polimerização da desoxi-hemoglobina.": "Point transversion at codon 6 of the HBB gene substitutes Glutamic Acid (polar acidic) with Valine (nonpolar), exposing a hydrophobic site that promotes polymerization of deoxyhemoglobin.",
+    "c.47G>A (p.Trp16*)": "c.47G>A (p.Trp16*)",
+    "Variante clínica real de β⁰-talassemia no éxon 1 de HBB (c.47G>A · códon 16 UGG→UAG, p.Trp16* / Trp15* na cadeia madura): gera parada prematura Âmbar e aciona degradação via NMD.": "Real clinical β⁰-thalassemia variant in exon 1 of HBB (c.47G>A · codon 16 UGG→UAG, p.Trp16* / Trp15* in the mature chain): creates a premature Amber stop and triggers NMD degradation.",
+    "Fibrose Cística (ΔF508)": "Cystic Fibrosis (ΔF508)",
+    "c.10_12delTTT (mod. ΔF508 · p.Phe508del)": "c.10_12delTTT (mod. ΔF508 · p.Phe508del)",
+    "Deleção in-frame de 3 nt (no gene humano real, deleção out-of-boundary c.1521_1523delCTT entre os códons 507–508 que preserva Ile507 e elimina Phe508 · p.Phe508del) no canal de cloreto CFTR.": "In-frame 3 nt deletion (in the real human gene, out-of-boundary deletion c.1521_1523delCTT between codons 507–508 preserving Ile507 and removing Phe508 · p.Phe508del) in the CFTR chloride channel.",
+    "Segmento Estendido c/ PAMs NGG": "Extended Segment w/ NGG PAMs",
+    "c.20A>T (p.Glu7Val / Glu6Val) + PAMs NGG": "c.20A>T (p.Glu7Val / Glu6Val) + NGG PAMs",
+    "Éxon 1 autêntico de HBB (57 nt, códons 1–19) com a transversão CTC→CAC (p.Glu7Val) e múltiplos motivos PAM 5'-NGG-3' reais para testes no Editor CRISPR e 6 ORFs.": "Authentic HBB exon 1 (57 nt, codons 1–19) with the CTC→CAC transversion (p.Glu7Val) and multiple real 5'-NGG-3' PAM motifs for testing in the CRISPR Editor and 6 ORFs.",
+    "Citocromo c Oxidase I (Código Mitocondrial)": "Cytochrome c Oxidase I (Mitochondrial Code)",
+    "NCBI Tabela 2 (AUA=Met · UGA=Trp · AGA=Stop)": "NCBI Table 2 (AUA=Met · UGA=Trp · AGA=Stop)",
+    "Mitocondrial (Materna)": "Mitochondrial (Maternal)",
+    "Segmento didático de mtDNA com códons AUA, UGA e AGA: no código nuclear interrompe no códon 4 (UGA=Stop), mas na Tabela 2 Mitocondrial traduz 6 aa até o sinal AGA=Stop.": "Didactic mtDNA segment with AUA, UGA, and AGA codons: in the nuclear code it terminates at codon 4 (UGA=Stop), whereas in Mitochondrial Table 2 it translates 6 aa up to the AGA=Stop signal.",
+    "HBB · Anemia Falciforme (HbS)": "HBB · Sickle Cell Anemia (HbS)",
+    "HBB · Beta-Talassemia (Stop Prematuro)": "HBB · Beta-Thalassemia (Premature Stop)",
+    "CFTR · Fibrose Cística (ΔF508)": "CFTR · Cystic Fibrosis (ΔF508)",
+    "HBB · Éxon 1 (57 nt) · Segmento Estendido c/ PAMs NGG": "HBB · Exon 1 (57 nt) · Extended Segment w/ NGG PAMs",
+    "MT-CO1 · Citocromo c Oxidase I (Código Mitocondrial)": "MT-CO1 · Cytochrome c Oxidase I (Mitochondrial Code)",
+    "Resíduo hidrofóbico abundante em zíperes de leucina e domínios transmembrana.": "Hydrophobic residue abundant in leucine zippers and transmembrane domains.",
+    "Resíduo iniciador universal (códon AUG) com tioéter apolar.": "Universal initiator residue (AUG codon) with a nonpolar thioether.",
+    "HBB · Éxon 1 (57 nt)": "HBB · Exon 1 (57 nt)",
+    "Fita Molde (3'→5')": "Template Strand (3'→5')",
+    "Fita Reversa (5'→3' ←)": "Reverse Strand (5'→3' ←)",
+    "Sequência via Link (?seq=)": "Sequence via Link (?seq=)",
+    ").slice(0, 15000) :": ").slice(0, 15000) :",
+    "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "Basic Layer: displays the essential DNA → mRNA → Protein flow, ideal for an introduction to the genetic code.",
+    "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "Intermediate Layer: adds the antiparallel complementary strand (5'→3'), amino acid biochemical classes, and Wild-Type comparison.",
+    "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "Advanced Layer: enables all 6 reading frames (ORFs), nt-by-nt alignment, molecular mass (kDa), estimated pI, charge at pH 7.4, and Kyte-Doolittle hydropathy plot.",
+    "Carregando módulo…": "Loading module…",
+    "Não foi possível carregar este módulo agora.": "Could not load this module right now.",
+    "Tentar novamente": "Try again",
+    "Nenhuma base válida (A/T/C/G/U) encontrada no arquivo solto.": "No valid bases (A/T/C/G/U) found in the dropped file.",
+    "Nenhum snapshot salvo ainda.": "No snapshots saved yet.",
+    "Snapshot": "Snapshot",
+    "Nenhuma nota salva ainda.": "No notes saved yet.",
+    "Excluir nota": "Delete note",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório (.md).": "Load or enter a sequence in the Workbench before exporting the Report (.md).",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).": "Load or enter a sequence in the Workbench before exporting the Scientific Report (.md).",
+    "(com STOP)": "(with STOP)",
+    "Relatório Científico (.md) exportado com sucesso.": "Scientific Report (.md) exported successfully.",
+    "+ Inserir": "+ Insert",
+    "✕ Deletar": "✕ Delete",
+    "input, textarea": "input, textarea",
+    ").join(', ') +": ").join(', ') +",
+    "ácid": "acid",
+    "básic": "basic",
+    "Códon de parada (STOP)": "Stop codon (STOP)",
+    "Aquiral (R = H)": "Achiral (R = H)",
+    "CH₃": "CH₃",
+    "CH₂": "CH₂",
+    "Anel pirrolidina (aa secundário)": "Pyrrolidine ring (secondary aa)",
+    "Forma pontes S–S": "Forms S–S bridges",
+    "NH₂": "NH₂",
+    "O⁻": "O⁻",
+    "NH₃⁺": "NH₃⁺",
+    "H₂N⁺": "H₂N⁺",
+    "Imidazol (pKa ≈ 6,0)": "Imidazole (pKa ≈ 6.0)",
+    "Fator de Liberação (eRF1 / RF1·RF2)": "Release Factor (eRF1 / RF1·RF2)",
+    "Nenhum aminoácido incorporado": "No amino acid incorporated",
+    "pH 7,4 · ZWITTERION": "pH 7.4 · ZWITTERION",
+    "Grupo R": "R Group",
+    "COO⁻": "COO⁻",
+    "Cadeia isopropil hidrofóbica ramificada; favorece folhas β e interações apolares.": "Branched hydrophobic isopropyl chain; favors β-sheets and nonpolar interactions.",
+    "Sem IP bruto ou dados pessoais; respeita GPC/DNT.": "No raw IP or personal data; respects GPC/DNT.",
+    "Hemácia": "Red Blood Cell",
+    "Ligação": "Binding",
+    "Diagnóstico": "Diagnosis",
+    "Reg./Clín.": "Reg./Clin.",
+    "Transcrição": "Transcription",
+    "Dogma": "Dogma",
+    "Heredograma": "Pedigree",
+    "Cariótipo": "Karyotype",
+    "Etapa 1": "Step 1",
+    "Etapa 2": "Step 2",
+    "Etapa 3": "Step 3",
+    "Éxon 4": "Exon 4",
+    "para": "to",
+    "para ver atalhos de teclado": "to view keyboard shortcuts",
+    "Sem códon de início (AUG)": "No start codon (AUG)",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Transmitted exclusively through the maternal line (oocyte mtDNA): affected mothers transmit to 100% of sons and daughters; affected fathers (e.g. II-2 → III-5, III-6) transmit to 0%."
   },
   "patterns": [
     [
-      "^Acertos: (\\d+) / (\\d+)$",
-      "Score: $1 / $2"
+      "^(.+) \\(clique para iniciar\\)$",
+      "$1 (click to start)"
     ],
     [
-      "^Recorde: (\\d+)$",
-      "Best: $1"
+      "^(.+) \\(concluída\\)$",
+      "$1 (completed)"
     ],
     [
-      "^Maestria: (\\d+)% \\((\\d+)/(\\d+)\\)$",
-      "Mastery: $1% ($2/$3)"
+      "^(.+) \\(clique duas vezes para renomear\\)$",
+      "$1 (double-click to rename)"
     ],
     [
-      "^Combo ×(\\d+)$",
-      "Streak ×$1"
+      "^(\\d+)\\.\\s+(.+):$",
+      "$1. $2:"
+    ],
+    [
+      "^([○✓])\\s*(M\\d+)\\s*·\\s*(.+)$",
+      "$1 $2 · $3"
+    ],
+    [
+      "^Quadro ([+-]\\d+) \\(([^·]+)\\)$",
+      "Frame $1 ($2)"
+    ],
+    [
+      "^Fita Molde \\((.+)\\)$",
+      "Template Strand ($1)"
+    ],
+    [
+      "^Fita Reversa \\((.+)\\)$",
+      "Reverse Strand ($1)"
+    ],
+    [
+      "^Posição (\\d+) \\(([ACGTU])\\): clique para trocar base \\(A→T→C→G\\) · Shift\\+Clique para deletar$",
+      "Position $1 ($2): click to cycle base (A→T→C→G) · Shift+Click to delete"
+    ],
+    [
+      "^Pos (\\d+): idêntico \\(([ACGTU])\\)$",
+      "Pos $1: identical ($2)"
+    ],
+    [
+      "^Pos (\\d+): (.+)$",
+      "Pos $1: $2"
+    ],
+    [
+      "^WT ([ACGTU-]) → Atual ([ACGTU-])$",
+      "WT $1 → Current $2"
+    ],
+    [
+      "^Clique para ver a fórmula 2D e propriedades de (.+)$",
+      "Click to view 2D formula and properties of $1"
+    ],
+    [
+      "^Resíduo #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "Residue #$1 · $2 ($3)"
+    ],
+    [
+      "^RESÍDUO #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "RESIDUE #$1 · $2 ($3)"
+    ],
+    [
+      "^Fórmula estrutural 2D zwitteriônica de ([A-Z]+) em pH 7,4$",
+      "2D zwitterionic structural formula of $1 at pH 7.4"
+    ],
+    [
+      "^Cadeia lateral \\(R\\): pKa ([\\d.,]+)$",
+      "Side chain (R): pKa $1"
+    ],
+    [
+      "^Amostra curta \\((\\d+) códons\\) — RSCU robusto requer ≥50 códons\\.$",
+      "Short sample ($1 codons) — robust RSCU requires ≥50 codons."
+    ],
+    [
+      "^(\\d+)/(\\d+) casos · (\\d+)/(\\d+) missões$",
+      "$1/$2 cases · $3/$4 missions"
+    ],
+    [
+      "^(.+): ainda não praticado \\((\\d+)%\\)$",
+      "$1: not yet practiced ($2%)"
+    ],
+    [
+      "^Próximo passo recomendado: iniciar prática no eixo (.+) \\(ainda não avaliado\\)\\.$",
+      "Recommended next step: start practicing $1 (not yet assessed)."
+    ],
+    [
+      "^Praticar (.+) →$",
+      "Practice $1 →"
+    ],
+    [
+      "^Armazenamento 100% offline ativo \\((.+)\\) — (\\d+) sequências salvas · (\\d+) notas no Atlas · (\\d+)/(\\d+) missões concluídas\\.$",
+      "100% offline storage active ($1) — $2 saved sequences · $3 Atlas notes · $4/$5 missions completed."
+    ],
+    [
+      "^Você está em: (.+)$",
+      "You are in: $1"
+    ],
+    [
+      "^(.+) · Atual$",
+      "$1 · Current"
+    ],
+    [
+      "^Iniciar Roteiro (.+)$",
+      "Start Track: $1"
+    ],
+    [
+      "^Etapa (\\d+)$",
+      "Step $1"
+    ],
+    [
+      "^Etapa (\\d+)/(\\d+)$",
+      "Step $1/$2"
     ],
     [
       "^Etapa (\\d+) / (\\d+)$",
@@ -745,76 +997,24 @@
       "Step $1 / $2"
     ],
     [
-      "^Questão (\\d+)/(\\d+) · (.+)$",
-      "Question $1/$2 · $3"
+      "^Éxon (\\d+)$",
+      "Exon $1"
     ],
     [
-      "^Card (\\d+)/(\\d+) · (.+)$",
-      "Card $1/$2 · $3"
+      "^(\\d+) aa / (\\d+) nt$",
+      "$1 aa / $2 nt"
     ],
     [
-      "^Resultado: (\\d+) / (\\d+) \\((\\d+)%\\) — (.+)$",
-      "Result: $1 / $2 ($3%) — $4"
+      "^(\\d+) aa$",
+      "$1 aa"
     ],
     [
-      "^Tempo total: ([0-9:]+) \\((\\d+) s/questão\\)$",
-      "Total time: $1 ($2 s/question)"
+      "^★ Mut nt (\\d+)$",
+      "★ Mut nt $1"
     ],
     [
-      "^(\\d+)/(\\d+) check-ups$",
-      "$1/$2 check-ups"
-    ],
-    [
-      "^(\\d+)/(\\d+) concluídos ✓$",
-      "$1/$2 completed ✓"
-    ],
-    [
-      "^Revisar Erros \\((\\d+)\\)$",
-      "Review Mistakes ($1)"
-    ],
-    [
-      "^Sair da Revisão \\((\\d+)\\)$",
-      "Exit Review ($1)"
-    ],
-    [
-      "^Respondidas: (\\d+)/(\\d+) · (\\d+) em branco$",
-      "Answered: $1/$2 · $3 blank"
-    ],
-    [
-      "^Todas respondidas \\((\\d+)/(\\d+)\\)$",
-      "All answered ($1/$2)"
-    ],
-    [
-      "^✓ Resposta correta!(.*)$",
-      "✓ Correct answer!$1"
-    ],
-    [
-      "^✗ Incorreto\\. Gabarito: (.*)$",
-      "✗ Incorrect. Answer key: $1"
-    ],
-    [
-      "^Correto! (.*)$",
-      "Correct! $1"
-    ],
-    [
-      "^Gabarito: (.*)$",
-      "Answer key: $1"
-    ],
-    [
-      "^✓ Conduta correta! — (.*)$",
-      "✓ Correct clinical decision! — $1"
-    ],
-    [
-      "^✗ Gabarito: (.*)$",
-      "✗ Answer key: $1"
-    ],
-    [
-      "^Revisar (.+) no Atlas →$",
-      "Review $1 in Atlas →"
-    ],
-    [
-      "^Revisar (.+)$",
-      "Review $1"
+      "^\\(([^)]+)\\)$",
+      "($1)"
     ]
   ]
 }

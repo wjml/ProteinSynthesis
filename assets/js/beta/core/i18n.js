@@ -35,6 +35,7 @@ const STORAGE_KEY = 'proteinSynthesis.lang';
 let currentLang = 'pt-BR';
 const dictsByLang = new Map();
 const loadedNamespaces = new Set();
+const nsPromises = new Map();
 const activeNamespaces = new Set(['core']);
 let domModPromise = null;
 let flagsModPromise = null;
@@ -96,7 +97,7 @@ export function hashTextKey(str = '') {
 function getBucket(lang) {
   let b = dictsByLang.get(lang);
   if (!b) {
-    b = { exact: new Map(), hashes: new Map(), patterns: [] };
+    b = { exact: new Map(), hashes: new Map(), patterns: [], patternKeys: new Set() };
     dictsByLang.set(lang, b);
   }
   return b;
@@ -119,17 +120,86 @@ export function registerDict(lang, ns, data) {
   }
   if (Array.isArray(data.patterns)) {
     for (const entry of data.patterns) {
-      if (Array.isArray(entry) && typeof entry[0] === 'string' && typeof entry[1] === 'string') {
-        try { b.patterns.push([new RegExp(entry[0]), entry[1]]); } catch { /* ignore invalid regex */ }
+      if (Array.isArray(entry) && typeof entry[0] === 'string' && typeof entry[1] === 'string' && !b.patternKeys.has(entry[0])) {
+        try {
+          b.patterns.push([new RegExp(entry[0]), entry[1]]);
+          b.patternKeys.add(entry[0]);
+        } catch { /* ignore invalid regex */ }
       }
     }
   }
   if (ns) loadedNamespaces.add(`${normLang}:${ns}`);
 }
 
-function interpolate(str, vars) {
-  if (!vars || typeof vars !== 'object') return str;
-  return String(str).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+const COMPOUND_SEPS = [' — ', ' • ', ' | ', ' · ', ' → '];
+
+function splitTopLevel(str, sep) {
+  const out = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i <= str.length - sep.length; i++) {
+    const ch = str[i];
+    if (ch === '(' || ch === '[') depth++;
+    else if ((ch === ')' || ch === ']') && depth > 0) depth--;
+    else if (depth === 0 && str.startsWith(sep, i)) {
+      out.push(str.slice(start, i));
+      i += sep.length - 1;
+      start = i + 1;
+    }
+  }
+  out.push(str.slice(start));
+  return out;
+}
+
+function translateAtom(norm, b, depth = 0) {
+  if (!norm || depth > 5) return norm;
+  let hit = b.exact.get(norm);
+  if (hit) return hit;
+  if (b.hashes.size) {
+    hit = b.hashes.get(hashTextKey(norm));
+    if (hit) return hit;
+  }
+  if (b.patterns.length) {
+    for (const [re, repl] of b.patterns) {
+      const m = re.exec(norm);
+      if (m) {
+        return repl.replace(/\$(\d+)/g, (_, idxStr) => {
+          const rawG = m[Number(idxStr)] ?? '';
+          if (depth >= 5 || !/[A-Za-zÀ-ÿ]/.test(rawG)) return rawG;
+          const trimG = rawG.trim();
+          if (!trimG || trimG === norm) return rawG;
+          const tG = translateAtom(trimG, b, depth + 1);
+          if (tG === trimG) return rawG;
+          const l = rawG.match(/^\s*/)?.[0] || '';
+          const r = rawG.match(/\s*$/)?.[0] || '';
+          return `${l}${tG}${r}`;
+        });
+      }
+    }
+  }
+  if (depth < 4) {
+    for (const sep of COMPOUND_SEPS) {
+      if (!norm.includes(sep)) continue;
+      const parts = splitTopLevel(norm, sep);
+      if (parts.length < 2) continue;
+      let changed = false;
+      const out = parts.map((p) => {
+        const tp = translateAtom(p.trim(), b, depth + 1);
+        if (tp !== p.trim()) changed = true;
+        return tp;
+      });
+      if (changed) return out.join(sep);
+    }
+    const colonIdx = norm.indexOf(': ');
+    if (colonIdx > 1 && colonIdx < norm.length - 2) {
+      const lhs = norm.slice(0, colonIdx).trim();
+      const rhs = norm.slice(colonIdx + 2).trim();
+      const tLhs = translateAtom(lhs, b, depth + 1);
+      const tRhs = translateAtom(rhs, b, depth + 1);
+      if (tLhs !== lhs || tRhs !== rhs) return `${tLhs}: ${tRhs}`;
+    }
+  }
+  return norm;
 }
 
 export function translateText(raw = '') {
@@ -138,20 +208,16 @@ export function translateText(raw = '') {
   if (!norm) return String(raw ?? '');
   const b = dictsByLang.get(currentLang);
   if (!b) return String(raw ?? '');
-  let hit = b.exact.get(norm);
-  if (!hit && b.hashes.size) hit = b.hashes.get(hashTextKey(norm));
-  if (!hit && b.patterns.length) {
-    for (const [re, repl] of b.patterns) {
-      if (re.test(norm)) {
-        hit = norm.replace(re, repl);
-        break;
-      }
-    }
-  }
-  if (!hit) return String(raw ?? '');
+  const hit = translateAtom(norm, b, 0);
+  if (!hit || hit === norm) return String(raw ?? '');
   const lead = String(raw).match(/^\s*/)?.[0] || '';
   const trail = String(raw).match(/\s*$/)?.[0] || '';
   return `${lead}${hit}${trail}`;
+}
+
+function interpolate(str, vars) {
+  if (!vars || typeof vars !== 'object') return str;
+  return String(str).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 }
 
 export function t(ptSource = '', vars = null) {
@@ -175,22 +241,30 @@ export async function ensureNamespace(ns = 'core', lang = currentLang, targetEl 
   if (normLang === 'pt-BR') return false;
   const key = `${normLang}:${ns}`;
   if (loadedNamespaces.has(key)) return true;
-  loadedNamespaces.add(key);
-  try {
-    const res = await fetch(`/assets/i18n/${encodeURIComponent(normLang)}/${encodeURIComponent(ns)}.json`, { credentials: 'same-origin' });
-    if (!res.ok) return false;
-    const data = await res.json();
-    registerDict(normLang, ns, data);
-    if (normLang === currentLang && typeof document !== 'undefined') {
-      const domMod = await loadDomMod();
-      const scope = targetEl && targetEl.isConnected ? targetEl : document.body;
-      domMod?.translateSubtree?.(scope, currentLang, translateText);
-    }
-    return true;
-  } catch {
-    loadedNamespaces.delete(key);
-    return false;
+  let job = nsPromises.get(key);
+  if (!job) {
+    job = (async () => {
+      try {
+        const res = await fetch(`/assets/i18n/${encodeURIComponent(normLang)}/${encodeURIComponent(ns)}.json`, { credentials: 'same-origin' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        registerDict(normLang, ns, data);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        nsPromises.delete(key);
+      }
+    })();
+    nsPromises.set(key, job);
   }
+  const ok = await job;
+  if (ok && normLang === currentLang && typeof document !== 'undefined') {
+    const domMod = await loadDomMod();
+    const scope = targetEl && targetEl.isConnected ? targetEl : document.body;
+    domMod?.translateSubtree?.(scope, currentLang, translateText);
+  }
+  return ok;
 }
 
 export async function translateElementIfNeeded(el) {

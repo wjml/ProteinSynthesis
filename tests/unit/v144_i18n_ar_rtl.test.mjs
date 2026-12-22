@@ -34,7 +34,7 @@ test('v144 — Pacote completo Árabe (ar): 6 namespaces, 24 patterns, cofre 168
     const arabicHits = entries.filter(([, v]) => ARABIC_RE.test(v)).length;
     assert.ok(arabicHits >= Math.floor(entries.length * 0.6), `Namespace ar/${ns} deve conter escrita árabe (${arabicHits}/${entries.length})`);
     if (ns === 'core') {
-      assert.equal((data.patterns || []).length, 24, 'ar/core.json deve ter 24 patterns');
+      assert.ok((data.patterns || []).length >= 24, 'ar/core.json deve ter >= 24 patterns');
     }
     pubCount += entries.length;
   }

@@ -18,6 +18,7 @@
     "deploy:check": "node scripts/deploy_check.mjs",
     "check": "node scripts/lint_and_check.mjs",
     "i18n:audit": "node scripts/i18n_audit.mjs --check",
+    "i18n:dom-audit": "node scripts/i18n_dom_audit.mjs",
     "test:unit": "node --test tests/unit/*.test.mjs",
     "verify": "npm run check && npm run test:unit",
     "test:desktop": "npx playwright test tests/specs/beta.spec.js tests/specs/beta_advanced.spec.js --project=desktop",

@@ -37,7 +37,7 @@ test('v143 — Pacotes completos fr, it, de e ru (6 namespaces + 24 patterns + c
       const keys = Object.keys(data.exact || {});
       assert.ok(keys.length >= 250, `Namespace ${lang}/${ns} deve ter >= 250 chaves (atual: ${keys.length})`);
       if (ns === 'core') {
-        assert.equal((data.patterns || []).length, 24, `${lang}/core.json deve ter 24 patterns`);
+        assert.ok((data.patterns || []).length >= 24, `${lang}/core.json deve ter >= 24 patterns`);
       }
       pubCount += keys.length;
     }

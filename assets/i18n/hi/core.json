@@ -717,24 +717,276 @@
     "Básico (+)": "क्षारीय (+)",
     "Sem resíduos traduzidos.": "कोई अनुवादित अवशेष नहीं।",
     "Distribuição por classe química dos aminoácidos": "अमीनो अम्लों का रासायनिक वर्गानुसार वितरण",
-    "— (preset)": "— (प्रीसेट)"
+    "— (preset)": "— (प्रीसेट)",
+    "+ Transcrição Reversa": "+ प्रतिलोम अनुलेखन",
+    "Nenhum": "कोई",
+    "Desafio tRNA": "tRNA चुनौती",
+    "Normal": "सामान्य",
+    "Estúdio de Transcrição & Splicing": "अनुलेखन और स्प्लाइसिंग स्टूडियो",
+    "Acertos: 0 / 0": "सही उत्तर: 0 / 0",
+    "N-terminal → C-terminal": "N-टर्मिनल → C-टर्मिनल",
+    "RNA Pol II": "RNA Pol II",
+    "RNA Pol (σ⁷⁰)": "RNA Pol (σ⁷⁰)",
+    "Éxon 1": "एक्सॉन 1",
+    "Éxon 3": "एक्सॉन 3",
+    "Guanina (G)": "ग्वानिन (G)",
+    "Citosina (C)": "साइटोसिन (C)",
+    "5' RNA": "5' RNA",
+    "Poli-A 3'": "पॉली-A 3'",
+    "O₂": "O₂",
+    "Éxon 2": "एक्सॉन 2",
+    "Ribossomo": "राइबोसोम",
+    "Poro Nuclear": "केंद्रकीय छिद्र",
+    "Editor Genômico CRISPR-Cas9 / Cas12a": "CRISPR-Cas9 / Cas12a जीनोम संपादक",
+    "Epistasia": "एपिस्टेसिस",
+    "Codominância": "सहप्रभाविता",
+    "Autossômica Dominante (AD)": "अलिंगसूत्री प्रभावी (AD)",
+    "Autossômica Recessiva (AR)": "अलिंगसूत्री अप्रभावी (AR)",
+    "Ligada ao X Recessiva (XR)": "X-सहलग्न अप्रभावी (XR)",
+    "Ligada ao X Dominante (XD)": "X-सहलग्न प्रभावी (XD)",
+    "□ Masculino": "□ पुरुष",
+    "○ Feminino": "○ महिला",
+    "■/● Afetado": "■/● प्रभावित",
+    "⊙ Portador": "⊙ वाहक",
+    "↗ Probando": "↗ प्रोबैंड",
+    "= Consanguinidade": "= सगोत्र विवाह",
+    "Consanguinidade (=)": "सगोत्रता (=)",
+    "47,XY,+21": "47,XY,+21",
+    "HBB Diagnóstico (294 pb)": "HBB निदान (294 bp)",
+    "Relatório (.md)": "रिपोर्ट (.md)",
+    "Abrir na Bancada →": "बेंच में खोलें →",
+    "Regulação": "नियमन",
+    "Ladder": "लैडर",
+    "Síndrome do X Frágil": "फ्रैजाइल X सिंड्रोम",
+    "lacZ (β-gal)": "lacZ (β-gal)",
+    "RNA Pol": "RNA Pol",
+    "trpE · D · C · B · A": "trpE · D · C · B · A",
+    "PAM NGG": "PAM NGG",
+    "p² / 2pq / q²": "p² / 2pq / q²",
+    ".md": ".md",
+    "Casos Clínicos (3 Etapas)": "क्लिनिकल केस (3 चरण)",
+    "): trecho contínuo entre códon de início e parada. Clique para inspecionar:": "): start códon और stop códon के बीच निरंतर खंड। निरीक्षण करने के लिए क्लिक करें:",
+    "Fenilalanina": "फेनिलएलेनिन",
+    "Leucina": "लूसिन",
+    "Isoleucina": "आइसोलूसिन",
+    "Início / Apolar": "प्रारंभ / अध्रुवीय",
+    "Valina": "वैलीन",
+    "Serina": "सेरीन",
+    "Prolina": "प्रोलिन",
+    "Treonina": "थियोनिन",
+    "Alanina": "एलेनिन",
+    "Tirosina": "टायरोसिन",
+    "Parada (Ocre)": "स्टॉप (ओकर)",
+    "Parada (Âmbar)": "स्टॉप (एम्बर)",
+    "Histidina": "हिस्टिडाइन",
+    "Glutamina": "ग्लूटामिन",
+    "Asparagina": "एस्पेरेजीन",
+    "Lisina": "लाइसिन",
+    "Ác. Aspártico": "एस्पार्टिक अम्ल",
+    "Ác. Glutâmico": "ग्लूटामिक अम्ल",
+    "Cisteína": "सिस्टीन",
+    "Parada (Opala)": "स्टॉप (ओपल)",
+    "Triptofano": "ट्रिप्टोफैन",
+    "Arginina": "आर्जिनिन",
+    "Glicina": "ग्लाइसिन",
+    "Triptofano (mtDNA)": "ट्रिप्टोफैन (mtDNA)",
+    "Metionina (mtDNA)": "मेथियोनिन (mtDNA)",
+    "Parada (mtDNA)": "स्टॉप (mtDNA)",
+    "Anemia Falciforme (HbS)": "सिकल सेल एनीमिया (HbS)",
+    "c.20A>T (p.Glu7Val HGVS / Glu6Val proteína madura)": "c.20A>T (p.Glu7Val HGVS / Glu6Val परिपक्व प्रोटीन)",
+    "Transversão pontual no códon 6 do gene HBB substitui Ácido Glutâmico (polar ácido) por Valina (apolar), expondo um sítio hidrofóbico que promove polimerização da desoxi-hemoglobina.": "HBB जीन के códon 6 पर बिंदु ट्रांसवर्जन, ग्लूटामिक अम्ल (ध्रुवीय अम्लीय) को वैलीन (अध्रुवीय) से प्रतिस्थापित करता है, जिससे एक हाइड्रोफोबिक साइट उजागर होती है जो डीऑक्सी-हीमोग्लोबिन के पॉलिमराइज़ेशन को बढ़ावा देती है।",
+    "c.47G>A (p.Trp16*)": "c.47G>A (p.Trp16*)",
+    "Variante clínica real de β⁰-talassemia no éxon 1 de HBB (c.47G>A · códon 16 UGG→UAG, p.Trp16* / Trp15* na cadeia madura): gera parada prematura Âmbar e aciona degradação via NMD.": "HBB के éxon 1 में β⁰-थैलेसीमिया का वास्तविक नैदानिक वेरिएंट (c.47G>A · códon 16 UGG→UAG, परिपक्व श्रृंखला में p.Trp16* / Trp15*): समय से पहले एम्बर स्टॉप उत्पन्न करता है और NMD के माध्यम से डिग्रेडेशन शुरू करता है।",
+    "Fibrose Cística (ΔF508)": "सिस्टिक फाइब्रोसिस (ΔF508)",
+    "c.10_12delTTT (mod. ΔF508 · p.Phe508del)": "c.10_12delTTT (mod. ΔF508 · p.Phe508del)",
+    "Deleção in-frame de 3 nt (no gene humano real, deleção out-of-boundary c.1521_1523delCTT entre os códons 507–508 que preserva Ile507 e elimina Phe508 · p.Phe508del) no canal de cloreto CFTR.": "CFTR क्लोराइड चैनल में 3 nt का इन-फ्रेम विलोपन (वास्तविक मानव जीन में, códons 507–508 के बीच आउट-ऑफ़-बाउंड्री विलोपन c.1521_1523delCTT जो Ile507 को सुरक्षित रखता है और Phe508 को हटाता है · p.Phe508del)।",
+    "Segmento Estendido c/ PAMs NGG": "विस्तारित खंड (PAMs NGG सहित)",
+    "c.20A>T (p.Glu7Val / Glu6Val) + PAMs NGG": "c.20A>T (p.Glu7Val / Glu6Val) + NGG PAMs",
+    "Éxon 1 autêntico de HBB (57 nt, códons 1–19) com a transversão CTC→CAC (p.Glu7Val) e múltiplos motivos PAM 5'-NGG-3' reais para testes no Editor CRISPR e 6 ORFs.": "CRISPR संपादक और 6 ORFs में परीक्षण के लिए CTC→CAC (p.Glu7Val) ट्रांसवर्जन और एकाधिक वास्तविक 5'-NGG-3' PAM मोटिफ्स के साथ HBB का प्रामाणिक éxon 1 (57 nt, códons 1–19)।",
+    "Citocromo c Oxidase I (Código Mitocondrial)": "साइटोक्रोम c ऑक्सीडेज I (माइटोकॉड्रियल कोड)",
+    "NCBI Tabela 2 (AUA=Met · UGA=Trp · AGA=Stop)": "NCBI तालिका 2 (AUA=Met · UGA=Trp · AGA=Stop)",
+    "Mitocondrial (Materna)": "माइटोकॉड्रियल (मातृ)",
+    "Segmento didático de mtDNA com códons AUA, UGA e AGA: no código nuclear interrompe no códon 4 (UGA=Stop), mas na Tabela 2 Mitocondrial traduz 6 aa até o sinal AGA=Stop.": "AUA, UGA और AGA códons के साथ mtDNA का शैक्षणिक खंड: न्यूक्लियर कोड में यह códon 4 (UGA=Stop) पर रुक जाता है, लेकिन माइटोकॉड्रियल तालिका 2 में यह AGA=Stop संकेत तक 6 aa अनुवाद करता है।",
+    "HBB · Anemia Falciforme (HbS)": "HBB · सिकल सेल एनीमिया (HbS)",
+    "HBB · Beta-Talassemia (Stop Prematuro)": "HBB · बीटा-थैलेसीमिया (समय से पहले स्टॉप)",
+    "CFTR · Fibrose Cística (ΔF508)": "CFTR · सिस्टिक फाइब्रोसिस (ΔF508)",
+    "HBB · Éxon 1 (57 nt) · Segmento Estendido c/ PAMs NGG": "HBB · éxon 1 (57 nt) · विस्तारित खंड (PAMs NGG सहित)",
+    "MT-CO1 · Citocromo c Oxidase I (Código Mitocondrial)": "MT-CO1 · साइटोक्रोम c ऑक्सीडेज I (माइटोकॉड्रियल कोड)",
+    "Resíduo hidrofóbico abundante em zíperes de leucina e domínios transmembrana.": "लूसिन जिपर और ट्रांसमेम्ब्रेन डोमेन में प्रचुर मात्रा में हाइड्रोफोबिक अवशेष।",
+    "Resíduo iniciador universal (códon AUG) com tioéter apolar.": "अध्रुवीय थिओएथर के साथ सार्वभौमिक आरंभकर्ता अवशेष (códon AUG)।",
+    "HBB · Éxon 1 (57 nt)": "HBB · éxon 1 (57 nt)",
+    "Fita Molde (3'→5')": "टेम्पलेट स्ट्रैंड (3'→5')",
+    "Fita Reversa (5'→3' ←)": "रिवर्स स्ट्रैंड (5'→3' ←)",
+    "Sequência via Link (?seq=)": "लिंक के माध्यम से अनुक्रम (?seq=)",
+    ").slice(0, 15000) :": ").slice(0, 15000) :",
+    "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "बेसिक परत: डीएनए → mRNA → प्रोटीन आवश्यक प्रवाह को प्रदर्शित करती है, जो आनुवंशिक कोड के परिचय के लिए आदर्श है।",
+    "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "मध्यवर्ती परत: एंटीपैरेलल पूरक स्ट्रैंड (5'→3'), अमीनो एसिड के जैव रासायनिक वर्ग और Wild-Type के साथ तुलना जोड़ती है।",
+    "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "उन्नत परत: 6 रीडिंग फ्रेम (ORFs), nt-से-nt संरेखण, आणविक द्रव्यमान (kDa), अनुमानित pI, pH 7.4 पर चार्ज और Kyte-Doolittle हाइड्रॉपाथी ग्राफ को सक्रिय करती है।",
+    "Carregando módulo…": "मॉड्यूल लोड हो रहा है…",
+    "Não foi possível carregar este módulo agora.": "अब इस मॉड्यूल को लोड नहीं किया जा सका।",
+    "Tentar novamente": "पुनः प्रयास करें",
+    "Nenhuma base válida (A/T/C/G/U) encontrada no arquivo solto.": "ड्रॉप की गई फ़ाइल में कोई वैध बेस (A/T/C/G/U) नहीं मिला।",
+    "Nenhum snapshot salvo ainda.": "अभी तक कोई स्नैपशॉट सहेजा नहीं गया है।",
+    "Snapshot": "स्नैपशॉट",
+    "Nenhuma nota salva ainda.": "अभी तक कोई नोट्स सहेजे नहीं गए हैं।",
+    "Excluir nota": "नोट हटाएं",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório (.md).": "रिपोर्ट (.md) निर्यात करने से पहले बेंच पर कोई अनुक्रम लोड करें या टाइप करें।",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).": "वैज्ञानिक रिपोर्ट (.md) निर्यात करने से पहले बेंच पर कोई अनुक्रम लोड करें या टाइप करें।",
+    "(com STOP)": "(STOP सहित)",
+    "Relatório Científico (.md) exportado com sucesso.": "वैज्ञानिक रिपोर्ट (.md) सफलतापूर्वक निर्यात की गई।",
+    "+ Inserir": "+ सम्मिलित करें",
+    "✕ Deletar": "✕ हटाएं",
+    "input, textarea": "input, textarea",
+    ").join(', ') +": ").join(', ') +",
+    "ácid": "अम्ल",
+    "básic": "क्षारकीय",
+    "Códon de parada (STOP)": "स्टॉप códon (STOP)",
+    "Aquiral (R = H)": "अचिरल (R = H)",
+    "CH₃": "CH₃",
+    "CH₂": "CH₂",
+    "Anel pirrolidina (aa secundário)": "पाइरोलिडिन रिंग (द्वितीयक aa)",
+    "Forma pontes S–S": "S–S बॉन्ड बनाता है",
+    "NH₂": "NH₂",
+    "O⁻": "O⁻",
+    "NH₃⁺": "NH₃⁺",
+    "H₂N⁺": "H₂N⁺",
+    "Imidazol (pKa ≈ 6,0)": "इमिडाजोल (pKa ≈ 6,0)",
+    "Fator de Liberação (eRF1 / RF1·RF2)": "रिलीज फैक्टर (eRF1 / RF1·RF2)",
+    "Nenhum aminoácido incorporado": "कोई अमीनो एसिड शामिल नहीं किया गया",
+    "pH 7,4 · ZWITTERION": "pH 7,4 · ZWITTERION",
+    "Grupo R": "R समूह",
+    "COO⁻": "COO⁻",
+    "Cadeia isopropil hidrofóbica ramificada; favorece folhas β e interações apolares.": "शाखित हाइड्रोफोबिक आइसोप्रोपिल श्रृंखला; β-शीट्स और अध्रुवीय अंतःक्रियाओं को बढ़ावा देती है।",
+    "Sem IP bruto ou dados pessoais; respeita GPC/DNT.": "कोई कच्चा IP या व्यक्तिगत डेटा नहीं; GPC/DNT का सम्मान करता है।",
+    "Hemácia": "लाल रक्त कोशिका",
+    "Ligação": "बंधन",
+    "Diagnóstico": "निदान",
+    "Reg./Clín.": "Reg./Clín.",
+    "Transcrição": "अनुलेखन",
+    "Dogma": "डोग्मा",
+    "Heredograma": "हेरिडोग्राम",
+    "Cariótipo": "कैरियोटाइप",
+    "Etapa 1": "चरण 1",
+    "Etapa 2": "चरण 2",
+    "Etapa 3": "चरण 3",
+    "Éxon 4": "एक्सॉन 4",
+    "para": "के लिए",
+    "para ver atalhos de teclado": "कीबोर्ड शॉर्टकट देखने के लिए",
+    "Sem códon de início (AUG)": "कोई प्रारंभ कॉडन नहीं (AUG)",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "विशेष रूप से मातृ वंश द्वारा प्रेषित (अंडकोशिका का mtDNA): प्रभावित माताएँ सभी पुत्रों और पुत्रियों को प्रसारित करती हैं; प्रभावित पिता (उदा.: II-2 → III-5, III-6) 0% को प्रसारित करते हैं।"
   },
   "patterns": [
     [
-      "^Acertos: (\\d+) / (\\d+)$",
-      "स्कोर: $1 / $2"
+      "^(.+) \\(clique para iniciar\\)$",
+      "$1 (शुरू करने के लिए क्लिक करें)"
     ],
     [
-      "^Recorde: (\\d+)$",
-      "सर्वश्रेष्ठ: $1"
+      "^(.+) \\(concluída\\)$",
+      "$1 (पूर्ण हुआ)"
     ],
     [
-      "^Maestria: (\\d+)% \\((\\d+)/(\\d+)\\)$",
-      "दक्षता: $1% ($2/$3)"
+      "^(.+) \\(clique duas vezes para renomear\\)$",
+      "$1 (नाम बदलने के लिए डबल-क्लिक करें)"
     ],
     [
-      "^Combo ×(\\d+)$",
-      "लगातार ×$1"
+      "^(\\d+)\\.\\s+(.+):$",
+      "$1. $2:"
+    ],
+    [
+      "^([○✓])\\s*(M\\d+)\\s*·\\s*(.+)$",
+      "$1 $2 · $3"
+    ],
+    [
+      "^Quadro ([+-]\\d+) \\(([^·]+)\\)$",
+      "फ्रेम $1 ($2)"
+    ],
+    [
+      "^Fita Molde \\((.+)\\)$",
+      "टेम्पलेट स्ट्रैंड ($1)"
+    ],
+    [
+      "^Fita Reversa \\((.+)\\)$",
+      "रिवर्स स्ट्रैंड ($1)"
+    ],
+    [
+      "^Posição (\\d+) \\(([ACGTU])\\): clique para trocar base \\(A→T→C→G\\) · Shift\\+Clique para deletar$",
+      "स्थिति $1 ($2): बेस बदलने के लिए क्लिक करें (A→T→C→G) · हटाने के लिए Shift+Click"
+    ],
+    [
+      "^Pos (\\d+): idêntico \\(([ACGTU])\\)$",
+      "स्थिति $1: समान ($2)"
+    ],
+    [
+      "^Pos (\\d+): (.+)$",
+      "स्थिति $1: $2"
+    ],
+    [
+      "^WT ([ACGTU-]) → Atual ([ACGTU-])$",
+      "WT $1 → वर्तमान $2"
+    ],
+    [
+      "^Clique para ver a fórmula 2D e propriedades de (.+)$",
+      "$1 का 2D संरचनात्मक सूत्र और गुण देखने के लिए क्लिक करें"
+    ],
+    [
+      "^Resíduo #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "अवशेष #$1 · $2 ($3)"
+    ],
+    [
+      "^RESÍDUO #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "अवशेष #$1 · $2 ($3)"
+    ],
+    [
+      "^Fórmula estrutural 2D zwitteriônica de ([A-Z]+) em pH 7,4$",
+      "pH 7.4 पर $1 का 2D ज्विटरआयनिक संरचनात्मक सूत्र"
+    ],
+    [
+      "^Cadeia lateral \\(R\\): pKa ([\\d.,]+)$",
+      "साइड चेन (R): pKa $1"
+    ],
+    [
+      "^Amostra curta \\((\\d+) códons\\) — RSCU robusto requer ≥50 códons\\.$",
+      "छोटा सैंपल ($1 कोडन) — मजबूत RSCU के लिए ≥50 कोडन आवश्यक हैं।"
+    ],
+    [
+      "^(\\d+)/(\\d+) casos · (\\d+)/(\\d+) missões$",
+      "$1/$2 केस · $3/$4 मिशन"
+    ],
+    [
+      "^(.+): ainda não praticado \\((\\d+)%\\)$",
+      "$1: अभी अभ्यास नहीं किया गया ($2%)"
+    ],
+    [
+      "^Próximo passo recomendado: iniciar prática no eixo (.+) \\(ainda não avaliado\\)\\.$",
+      "अनुशंसित अगला कदम: $1 का अभ्यास शुरू करें (अभी मूल्यांकन नहीं किया गया)।"
+    ],
+    [
+      "^Praticar (.+) →$",
+      "अभ्यास करें $1 →"
+    ],
+    [
+      "^Armazenamento 100% offline ativo \\((.+)\\) — (\\d+) sequências salvas · (\\d+) notas no Atlas · (\\d+)/(\\d+) missões concluídas\\.$",
+      "100% ऑफ़लाइन स्टोरेज सक्रिय ($1) — $2 सहेजे गए सीक्वेंस · $3 एटलस नोट्स · $4/$5 मिशन पूर्ण।"
+    ],
+    [
+      "^Você está em: (.+)$",
+      "आप यहाँ हैं: $1"
+    ],
+    [
+      "^(.+) · Atual$",
+      "$1 · वर्तमान"
+    ],
+    [
+      "^Iniciar Roteiro (.+)$",
+      "ट्रैक शुरू करें: $1"
+    ],
+    [
+      "^Etapa (\\d+)$",
+      "चरण $1"
+    ],
+    [
+      "^Etapa (\\d+)/(\\d+)$",
+      "चरण $1/$2"
     ],
     [
       "^Etapa (\\d+) / (\\d+)$",
@@ -745,76 +997,24 @@
       "चरण $1 / $2"
     ],
     [
-      "^Questão (\\d+)/(\\d+) · (.+)$",
-      "प्रश्न $1/$2 · $3"
+      "^Éxon (\\d+)$",
+      "एक्सॉन $1"
     ],
     [
-      "^Card (\\d+)/(\\d+) · (.+)$",
-      "कार्ड $1/$2 · $3"
+      "^(\\d+) aa / (\\d+) nt$",
+      "$1 aa / $2 nt"
     ],
     [
-      "^Resultado: (\\d+) / (\\d+) \\((\\d+)%\\) — (.+)$",
-      "परिणाम: $1 / $2 ($3%) — $4"
+      "^(\\d+) aa$",
+      "$1 aa"
     ],
     [
-      "^Tempo total: ([0-9:]+) \\((\\d+) s/questão\\)$",
-      "कुल समय: $1 ($2 s/प्रश्न)"
+      "^★ Mut nt (\\d+)$",
+      "★ Mut nt $1"
     ],
     [
-      "^(\\d+)/(\\d+) check-ups$",
-      "$1/$2 चेक-अप"
-    ],
-    [
-      "^(\\d+)/(\\d+) concluídos ✓$",
-      "$1/$2 पूर्ण ✓"
-    ],
-    [
-      "^Revisar Erros \\((\\d+)\\)$",
-      "गलतियों की समीक्षा ($1)"
-    ],
-    [
-      "^Sair da Revisão \\((\\d+)\\)$",
-      "समीक्षा छोड़ें ($1)"
-    ],
-    [
-      "^Respondidas: (\\d+)/(\\d+) · (\\d+) em branco$",
-      "उत्तरित: $1/$2 · $3 रिक्त"
-    ],
-    [
-      "^Todas respondidas \\((\\d+)/(\\d+)\\)$",
-      "सभी उत्तरित ($1/$2)"
-    ],
-    [
-      "^✓ Resposta correta!(.*)$",
-      "✓ सही उत्तर!$1"
-    ],
-    [
-      "^✗ Incorreto\\. Gabarito: (.*)$",
-      "✗ गलत। सही उत्तर: $1"
-    ],
-    [
-      "^Correto! (.*)$",
-      "सही! $1"
-    ],
-    [
-      "^Gabarito: (.*)$",
-      "सही उत्तर: $1"
-    ],
-    [
-      "^✓ Conduta correta! — (.*)$",
-      "✓ सही नैदानिक निर्णय! — $1"
-    ],
-    [
-      "^✗ Gabarito: (.*)$",
-      "✗ सही उत्तर: $1"
-    ],
-    [
-      "^Revisar (.+) no Atlas →$",
-      "एटलस में $1 की समीक्षा →"
-    ],
-    [
-      "^Revisar (.+)$",
-      "$1 की समीक्षा"
+      "^\\(([^)]+)\\)$",
+      "($1)"
     ]
   ]
 }

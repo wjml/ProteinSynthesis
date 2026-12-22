@@ -502,6 +502,9 @@
     "Roteiro Essencial": "Kern-Tour",
     "Pesquisa & Clínica": "Forschung & Klinik",
     "Mini-Tour Contextual": "Kontext-Mini-Tour",
-    "Tour Completo": "Komplette Tour"
+    "Tour Completo": "Komplette Tour",
+    ", text =": ", text =",
+    "Iniciar Mini-Tour Ao Vivo do Módulo Atual": "Live-Mini-Tour des aktuellen Moduls starten",
+    "Pesquisa, Biotecnologia & Clínica": "Forschung, Biotechnologie & Klinik"
   }
 }

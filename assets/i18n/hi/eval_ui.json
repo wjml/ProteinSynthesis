@@ -140,7 +140,7 @@
     "Estilo ENEM": "परीक्षा शैली",
     "dominância completa": "पूर्ण प्रभाविता",
     "3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "3:1 (75% प्रभावी : 25% अप्रभावी) · जीनोटाइप 1 AA : 2 Aa : 1 aa",
-    "dominância completa (cruzamento-teste)": "पूर्ण प्रभाविता (परीक्षार्थ संकरण)",
+    "dominância completa (cruzamento-teste)": "पूर्ण प्रभाविता (टेस्ट क्रॉस)",
     "1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "1:1 (50% प्रभावी : 50% अप्रभावी) · जीनोटाइप 1 Aa : 1 aa",
     "segregação independente": "स्वतंत्र अपव्यूहन",
     "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)": "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)",
@@ -279,6 +279,64 @@
     "Aa × aa (cruzamento-teste, dominância completa)": "Aa × aa (परीक्षार्थ संकरण, पूर्ण प्रभाविता)",
     "Aa × Aa (dominância incompleta)": "Aa × Aa (अपूर्ण प्रभाविता)",
     "Observe o heredograma abaixo. Qual padrão de herança é mais compatível com esta genealogia?": "नीचे दी गई वंशावली का अवलोकन करें। इस वंशावली के साथ वंशागति का कौन-सा पैटर्न सबसे अधिक संगत है?",
-    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "सहायक आनुवंशिक सारणी देखें (64 mRNA कोडॉन 5′→3′)"
-  }
+    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "सहायक आनुवंशिक सारणी देखें (64 mRNA कोडॉन 5′→3′)",
+    ": (doneState === false ?": ": (doneState === false ?",
+    "Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).": "सुझाव: Iᴬ और Iᴮ आपस में सह-प्रभावी हैं (IᴬIᴮ में AB प्रकार उत्पन्न करते हैं) और दोनों recessive एलील i (O प्रकार = ii) पर प्रभावी हैं।",
+    "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)": "CYP2D6 *4/*4 (धीमा मेटाबोलाइज़र, AS = 0)",
+    "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.": "धीमे मेटाबोलाइज़र (AS = 0) कोडीन को मॉर्फिन में परिवर्तित नहीं करते हैं, जिसके परिणामस्वरूप अप्रभावी एनाल्जीसिया होता है।",
+    "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a, PAM 5'-TTTV-3' (V = A/C/G) को पहचानता है और 5'-ओवरहैंग के साथ खंडित कट उत्पन्न करता है।",
+    "Instituição:": "संस्थान:",
+    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "सहायक तालिका — मानक आनुवंशिक कोड (mRNA 5′→3′ · 64 कोडन्स)",
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "पूर्ण शिक्षक समाधान कुंजी (A4 प्रिंटिंग में अलग पृष्ठ)"
+  },
+  "patterns": [
+    [
+      "^Caderno de Erros pendentes: (\\d+)$",
+      "लंबित त्रुटि नोटबुक: $1"
+    ],
+    [
+      "^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$",
+      "SRS फ्लैशकार्ड समीक्षा किए गए: $1 ($2 आज देय हैं)"
+    ],
+    [
+      "^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$",
+      "मॉक परीक्षाएँ पूरी हुईं: $1 (सर्वश्रेष्ठ: $2%)"
+    ],
+    [
+      "^Recorde Desafio tRNA: ×(\\d+)$",
+      "tRNA चैलेंज सर्वश्रेष्ठ: ×$1"
+    ],
+    [
+      "^Tipo ([A-Z])$",
+      "फॉर्म $1"
+    ],
+    [
+      "^CADERNO TIPO ([A-Z])$",
+      "बुकलेट फॉर्म $1"
+    ],
+    [
+      "^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$",
+      "वर्कबेंच में खोलने के लिए परीक्षा फॉर्म $1 QR कोड"
+    ],
+    [
+      "^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$",
+      "A4 वर्कशीट (फॉर्म $1) — आनुवंशिकी और आणविक जीवविज्ञान ($2 प्रश्न · $3)"
+    ],
+    [
+      "^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$",
+      "QR कोड सूचना (मुद्रित नहीं): वर्तमान URL ($1) लोकल है। छात्रों को वितरित करने से पहले, \\\"कस्टमाइज़ हेडर और QR\\\" में पब्लिक URL दर्ज करें।"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$",
+      "[मानक $1 · आणविक] टेम्पलेट DNA स्ट्रैंड (3'→5') का प्रतिलेखन (5'→3') और अनुवाद (N→C) करें: $2"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$",
+      "[मानक $1 · मेंडेल] क्रॉस $2 ($3) में अपेक्षित जीनोटाइपिक और फीनोटाइपिक अनुपात निर्धारित करें।"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$",
+      "[मानक $1 · हार्डी-वेनबर्ग] q = $2 के साथ संतुलन में एक आबादी में, $3 व्यक्तियों में p, p², 2pq (वाहक), और q² की गणना करें।"
+    ]
+  ]
 }

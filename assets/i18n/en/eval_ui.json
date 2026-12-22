@@ -140,11 +140,11 @@
     "Estilo ENEM": "Exam-Style",
     "dominância completa": "complete dominance",
     "3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "3:1 (75% dom. : 25% rec.) · Genotypes 1 AA : 2 Aa : 1 aa",
-    "dominância completa (cruzamento-teste)": "complete dominance (testcross)",
+    "dominância completa (cruzamento-teste)": "complete dominance (test cross)",
     "1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "1:1 (50% dom. : 50% rec.) · Genotypes 1 Aa : 1 aa",
     "segregação independente": "independent assortment",
     "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)": "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)",
-    "codominância (Sistema ABO)": "codominance (ABO System)",
+    "codominância (Sistema ABO)": "codominance (ABO Blood System)",
     "25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)": "25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)",
     "epistasia recessiva (Labrador)": "recessive epistasis (Labrador)",
     "9 Preto (B_E_) : 3 Chocolate (bbE_) : 4 Dourado (__ee)": "9 Black (B_E_) : 3 Chocolate (bbE_) : 4 Yellow (__ee)",
@@ -279,6 +279,64 @@
     "Aa × aa (cruzamento-teste, dominância completa)": "Aa × aa (test cross, complete dominance)",
     "Aa × Aa (dominância incompleta)": "Aa × Aa (incomplete dominance)",
     "Observe o heredograma abaixo. Qual padrão de herança é mais compatível com esta genealogia?": "Examine the pedigree below. Which inheritance pattern is most compatible with this genealogy?",
-    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "View Reference Genetic Code Table (64 mRNA codons 5′→3′)"
-  }
+    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "View Reference Genetic Code Table (64 mRNA codons 5′→3′)",
+    ": (doneState === false ?": ": (doneState === false ?",
+    "Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).": "Tip: Iᴬ and Iᴮ are codominant with each other (producing type AB in IᴬIᴮ) and both are dominant over the recessive allele i (type O = ii).",
+    "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)": "CYP2D6 *4/*4 (Poor Metabolizer, AS = 0)",
+    "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.": "Poor metabolizers (AS = 0) do not convert codeine to morphine, resulting in ineffective analgesia.",
+    "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a recognizes the 5'-TTTV-3' PAM (V = A/C/G) and generates a staggered break with a 5'-overhang.",
+    "Instituição:": "Institution:",
+    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "Reference Table — Standard Genetic Code (mRNA 5′→3′ · 64 Codons)",
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "Complete Instructor Answer Key (Separate Page on A4 Print)"
+  },
+  "patterns": [
+    [
+      "^Caderno de Erros pendentes: (\\d+)$",
+      "Pending Mistake Notebook: $1"
+    ],
+    [
+      "^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$",
+      "SRS Flashcards reviewed: $1 ($2 due today)"
+    ],
+    [
+      "^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$",
+      "Mock exams completed: $1 (Best: $2%)"
+    ],
+    [
+      "^Recorde Desafio tRNA: ×(\\d+)$",
+      "tRNA Challenge Best: ×$1"
+    ],
+    [
+      "^Tipo ([A-Z])$",
+      "Form $1"
+    ],
+    [
+      "^CADERNO TIPO ([A-Z])$",
+      "BOOKLET FORM $1"
+    ],
+    [
+      "^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$",
+      "Exam Form $1 QR Code to open in Workbench"
+    ],
+    [
+      "^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$",
+      "A4 Worksheet (Form $1) — Genetics & Molecular Biology ($2 questions · $3)"
+    ],
+    [
+      "^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$",
+      "QR Code Notice (not printed): the current URL ($1) is local. Before distributing to students, enter the public URL in \"Customize header & QR\"."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$",
+      "[Standard $1 · Molecular] Transcribe (5'→3') and translate (N→C) the template DNA strand (3'→5'): $2"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$",
+      "[Standard $1 · Mendel] Determine the expected genotypic and phenotypic ratios in the cross $2 ($3)."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$",
+      "[Standard $1 · Hardy-Weinberg] In a population at equilibrium with q = $2, calculate p, p², 2pq (carriers), and q² in $3 individuals."
+    ]
+  ]
 }

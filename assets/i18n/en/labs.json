@@ -843,6 +843,642 @@
     "Faça seu diagnóstico abaixo para revelar a probabilidade condicional.": "Make your diagnosis below to reveal the conditional probability.",
     "Submetacêntrico": "Submetacentric",
     "Metacêntrico": "Metacentric",
-    "Translocação estrutural": "Structural translocation"
-  }
+    "Translocação estrutural": "Structural translocation",
+    ") e simula digestão de restrição /": ") and simulates restriction digestion /",
+    ", homozigotas ~": ", homozygous ~",
+    ") expande repetições a cada geração, antecipando início clínico e gravidade.": ") expands repeats each generation, leading to earlier clinical onset and greater severity.",
+    "XᵃY": "XᵃY",
+    "XᴬXᴬ": "XᴬXᴬ",
+    "XᴬXᵃ": "XᴬXᵃ",
+    "XᴬY": "XᴬY",
+    "XᴬXᴬ/XᴬXᵃ": "XᴬXᴬ/XᴬXᵃ",
+    "XᵃXᵃ": "XᵃXᵃ",
+    "Cariótipo euploide masculino padrão com 22 pares de autossomos e par sexual XY.": "Standard male euploid karyotype with 22 pairs of autosomes and an XY sex pair.",
+    "Cariótipo euploide feminino padrão com 22 pares de autossomos e par sexual XX.": "Standard female euploid karyotype with 22 pairs of autosomes and an XX sex pair.",
+    "Monossomia do cromossomo X (única monossomia viável na espécie humana).": "Monosomy of the X chromosome (the only viable monosomy in humans).",
+    "Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).": "XXY sex chromosome trisomy resulting from nondisjunction in paternal (XY) or maternal (XX) gametes.",
+    "Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).": "Structural abnormality caused by terminal deletion of the short arm (p) of one chromosome in pair 5 (Group B).",
+    "Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22 (der(9) alongado e der(22) Filadélfia encurtado), criando o gene de fusão oncogênico BCR-ABL1 na LMC.": "Balanced reciprocal translocation between the long arms of chromosomes 9 and 22 (elongated der(9) and shortened Philadelphia der(22)), creating the oncogenic BCR-ABL1 fusion gene in CML.",
+    "Metacêntrico (2: Submetacêntrico)": "Metacentric (2: Submetacentric)",
+    "Acrocêntrico (c/ satélites NOR)": "Acrocentric (w/ NOR satellites)",
+    "Submetacêntrico (16: Metacêntrico)": "Submetacentric (16: Metacentric)",
+    "Nula (nonsense/frameshift/splicing ±1,2) em gene LoF": "Null (nonsense/frameshift/splicing ±1,2) in LoF gene",
+    "Mesma troca de aminoácido que variante patogênica estabelecida": "Same amino acid change as an established pathogenic variant",
+    "De novo confirmada (paternidade/maternidade comprovadas)": "Confirmed de novo (both maternity and paternity confirmed)",
+    "Estudos funcionais in vitro/in vivo comprovam efeito deletério": "In vitro/in vivo functional studies demonstrate a deleterious effect",
+    "Prevalência significativamente maior em afetados vs controles": "Prevalence significantly higher in affected individuals vs controls",
+    "Localizada em hotspot mutacional ou domínio funcional crítico": "Located in a mutational hotspot or critical functional domain",
+    "Ausente (ou frequência muito baixa) em gnomAD / controles": "Absent (or very low frequency) in gnomAD / controls",
+    "Detectada em trans com variante patogênica (doença AR)": "Detected in trans with a pathogenic variant (AR disorder)",
+    "Alteração de comprimento in-frame (ex.: ΔF508) em região não-repetitiva": "In-frame length change (e.g., ΔF508) in a non-repetitive region",
+    "Nova troca missense no mesmo resíduo de outra variante patogênica": "Novel missense change at the same residue as another pathogenic variant",
+    "De novo presumida sem confirmação de paternidade/maternidade": "Assumed de novo without confirmation of paternity/maternity",
+    "Cossegregação com a doença em múltiplos familiares afetados": "Cosegregation with disease in multiple affected family members",
+    "Missense em gene com baixa taxa de variação benigna": "Missense variant in a gene with a low rate of benign variation",
+    "Múltiplas linhas computacionais (REVEL/AlphaMissense/SpliceAI) deletérias": "Multiple computational lines (REVEL/AlphaMissense/SpliceAI) support a deleterious effect",
+    "Fenótipo do paciente altamente específico para o gene": "Patient phenotype highly specific for the gene",
+    "Frequência alélica maior que o esperado para a prevalência da doença": "Allele frequency greater than expected for disorder prevalence",
+    "Observada em adulto saudável para doença de penetrância completa": "Observed in a healthy adult for a fully penetrant disorder",
+    "Estudo funcional bem estabelecido sem efeito deletério": "Well-established functional study shows no deleterious effect",
+    "Falta de cossegregação em membros afetados da família": "Lack of cosegregation in affected family members",
+    "Missense em gene onde apenas variantes truncantes causam doença": "Missense variant in a gene where only truncating variants cause disease",
+    "Observada em trans com variante patogênica em AD ou em cis": "Observed in trans with a pathogenic variant in AD or in cis",
+    "Indel in-frame em região repetitiva sem função conhecida": "In-frame indel in a repetitive region without known function",
+    "Predição in silico concorda com efeito benigno / neutro": "In silico prediction agrees on benign / neutral effect",
+    "Encontrada em caso com outra causa molecular definitiva": "Found in a case with another definitive molecular cause",
+    "Variante sinônima sem impacto predito em splicing": "Synonymous variant with no predicted impact on splicing",
+    "Síndrome de DiGeorge / Velocardiofacial": "DiGeorge / Velocardiofacial Syndrome",
+    "22q11.21": "22q11.21",
+    "chr22:18.9–21.8 Mb (GRCh38)": "chr22:18.9–21.8 Mb (GRCh38)",
+    "TBX1, COMT, HIRA": "TBX1, COMT, HIRA",
+    "Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb).": "Normal (46,XX/XY) — 3.0 Mb deletion below the resolution limit (~5 Mb).",
+    "2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada.": "2 green signals (22q13 control) + only 1 red signal (TUPLE1/TBX1) → Confirmed microdeletion.",
+    "Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "Abrupt drop in log₂(Test/Ref) ≈ −1.00 across 3.0 Mb (heterozygous loss).",
+    "Síndrome de Williams-Beuren": "Williams-Beuren Syndrome",
+    "7q11.23": "7q11.23",
+    "chr7:73.3–74.8 Mb (GRCh38)": "chr7:73.3–74.8 Mb (GRCh38)",
+    "ELN (Elastina), LIMK1, GTF2I": "ELN (Elastin), LIMK1, GTF2I",
+    "Normal (46,XX/XY) — microdeleção de 1,5 Mb totalmente invisível em Bandas G.": "Normal (46,XX/XY) — 1.5 Mb microdeletion completely invisible by G-banding.",
+    "2 sinais verdes (controle 7q31) + 1 sinal vermelho (sonda ELN) → Hemizigose confirmada.": "2 green signals (7q31 control) + 1 red signal (ELN probe) → Confirmed hemizygosity.",
+    "Queda de log₂ ≈ −1,00 delimitando exatamente 1,5 Mb (26–28 genes).": "Drop in log₂ ≈ −1.00 spanning exactly 1.5 Mb (26–28 genes).",
+    "Síndrome de Prader-Willi / Angelman": "Prader-Willi / Angelman Syndrome",
+    "15q11.2–q13.1": "15q11.2–q13.1",
+    "chr15:23.6–28.6 Mb (GRCh38)": "chr15:23.6–28.6 Mb (GRCh38)",
+    "SNRPN (PWS) / UBE3A (AS)": "SNRPN (PWS) / UBE3A (AS)",
+    "No limite da alta resolução (~5,2 Mb) — pode sugerir deleção, mas requer confirmação molecular + metilação.": "At the limit of high resolution (~5.2 Mb) — may suggest a deletion, but requires molecular + methylation confirmation.",
+    "2 controles (CEP15) + 1 sinal SNRPN vermelho → Deleção confirmada (não distingue origem parental).": "2 controls (CEP15) + 1 red SNRPN signal → Confirmed deletion (does not distinguish parent of origin).",
+    "Queda de log₂ ≈ −1,00 de 5,2 Mb entre breakpoints BP1/BP2 e BP3 (SNP-array/MS-MLPA define origem parental).": "5.2 Mb drop in log₂ ≈ −1.00 between breakpoints BP1/BP2 and BP3 (SNP-array/MS-MLPA determines parent of origin).",
+    "Síndrome de Smith-Magenis": "Smith-Magenis Syndrome",
+    "17p11.2": "17p11.2",
+    "chr17:16.7–20.4 Mb (GRCh38)": "chr17:16.7–20.4 Mb (GRCh38)",
+    "RAI1 (gene crítico)": "RAI1 (critical gene)",
+    "Frequentemente normal (~3,7 Mb abaixo do limiar padrão de 5 Mb).": "Frequently normal (~3.7 Mb below the standard 5 Mb threshold).",
+    "2 sinais verdes (17q) + 1 sinal vermelho (RAI1) → Microdeleção intersticial 17p11.2.": "2 green signals (17q) + 1 red signal (RAI1) → Interstitial microdeletion 17p11.2.",
+    "Queda de log₂ ≈ −1,00 em 3,7 Mb flanqueada por LCRs (NAHR).": "Drop in log₂ ≈ −1.00 across 3.7 Mb flanked by LCRs (NAHR).",
+    "Charcot-Marie-Tooth Tipo 1A (Duplicação)": "Charcot-Marie-Tooth Type 1A (Duplication)",
+    "17p12": "17p12",
+    "chr17:14.1–15.5 Mb (GRCh38)": "chr17:14.1–15.5 Mb (GRCh38)",
+    "PMP22 (efeito de dosagem 3×)": "PMP22 (3× dosage effect)",
+    "Normal — microduplicação de 1,4 Mb indetectável por citogenética clássica.": "Normal — 1.4 Mb microduplication undetectable by classical cytogenetics.",
+    "2 sinais verdes (controle) + 3 sinais vermelhos em interfase (sonda PMP22) → Duplicação em tandem.": "2 green signals (control) + 3 red interphase signals (PMP22 probe) → Tandem duplication.",
+    "Ganho de log₂(3/2) ≈ +0,58 em 1,4 Mb confirmando triplicação de dose do gene PMP22.": "Gain of log₂(3/2) ≈ +0.58 across 1.4 Mb confirming triplicated dosage of the PMP22 gene.",
+    "Controle Euploide Normal (Sem CNV)": "Normal Euploid Control (No CNV)",
+    "22q11.21 (Referência)": "22q11.21 (Reference)",
+    "Dosagem diploide normal (2 cópias)": "Normal diploid dosage (2 copies)",
+    "Normal (46,XX/XY) — sem alterações numéricas ou estruturais visíveis.": "Normal (46,XX/XY) — no visible numerical or structural alterations.",
+    "2 sinais verdes (controle) + 2 sinais vermelhos (alvo) → Padrão diploide normal.": "2 green signals (control) + 2 red signals (target) → Normal diploid pattern.",
+    "Sondas distribuídas em torno de log₂(2/2) = 0,00 sem desvios significativos.": "Probes distributed around log₂(2/2) = 0.00 with no significant deviations.",
+    ", nuclease =": ", nuclease =",
+    "&& pam[1] ===": "&& pam[1] ===",
+    "&& pam[2] ===": "&& pam[2] ===",
+    "&& pam[3] !==": "&& pam[3] !==",
+    "Homozigose recessiva (aa) mascara o locus B — ex.: pelagem de labradores (B=preto, b=marrom, aa=dourado).": "Recessive homozygosity (aa) masks the B locus — e.g., Labrador coat color (B=black, b=brown, aa=yellow).",
+    "Recombinante": "Recombinant",
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%).": "Bayes (unaffected II-1 with aa sibling): P(Aa | non-aa) = 2/3 (66.7%).",
+    "Prole III: F=1/16": "Offspring III: F=1/16",
+    "Indeterminada": "Indeterminate",
+    "Informe contagens maiores que zero nas classes fenotípicas para calcular ligação e LOD.": "Enter counts greater than zero in the phenotypic classes to calculate linkage and LOD.",
+    "Acoplamento (ABC / abc)": "Coupling (ABC / abc)",
+    "Variante de Significado Incerto (VUS)": "Variant of Uncertain Significance (VUS)",
+    "Critérios insuficientes ou conflitantes para classificação definitiva.": "Insufficient or conflicting criteria for a definitive classification.",
+    "VUS (Evidências Conflitantes)": "VUS (Conflicting Evidence)",
+    "Benigna (Classe 1)": "Benign (Class 1)",
+    "Patogênica (Classe 5)": "Pathogenic (Class 5)",
+    "Provavelmente Patogênica (Classe 4)": "Likely Pathogenic (Class 4)",
+    "Provavelmente Benigna (Classe 2)": "Likely Benign (Class 2)",
+    "MIQE (90–110% ✓)": "MIQE (90–110% ✓)",
+    "Livak (2⁻ΔΔCt)": "Livak (2⁻ΔΔCt)",
+    "Pfaffl (2001)": "Pfaffl (2001)",
+    "Nenhum indivíduo afetado selecionado — clique nos símbolos para marcar afetados/portadores.": "No affected individuals selected — click the symbols to mark affected individuals/carriers.",
+    "Aviso: par parental com mesmo sexo (ajuste Sexo □/○ para avaliar herança mendeliana/ligada ao X/MT)": "Warning: same-sex parental pair (adjust Sex □/○ to evaluate Mendelian/X-linked/MT inheritance)",
+    "Autossômica Recessiva (AR · fortemente favorecida por consanguinidade =)": "Autosomal Recessive (AR · strongly favored by consanguinity =)",
+    "Autossômica Recessiva (AR · fortemente sugerida)": "Autosomal Recessive (AR · strongly suggested)",
+    "Autossômica Recessiva (AR · possível c/ casamentos de portadores)": "Autosomal Recessive (AR · possible w/ carrier marriages)",
+    "Ligada ao X Recessiva (XR · possível apenas se mãe for portadora assintomática)": "X-linked Recessive (XR · possible only if the mother is an asymptomatic carrier)",
+    "Mitocondrial (MT)": "Mitochondrial (MT)",
+    "Padrão atípico (possível penetrância incompleta, mutação de novo, heterogeneidade ou fenocópia)": "Atypical pattern (possible incomplete penetrance, de novo mutation, heterogeneity, or phenocopy)",
+    "Atual": "Current",
+    "Nenhum alinhamento local positivo (Score = 0) encontrado entre as sequências com esta matriz/penalidades.": "No positive local alignment (Score = 0) found between the sequences with this matrix/penalties.",
+    "Abaixo de Z = 3": "Below Z = 3",
+    "CBS: CN=1": "CBS: CN=1",
+    "CBS: CN=3": "CBS: CN=3",
+    "Diluição Seriada (log₁₀) · Faixa verde = MIQE (E 90–110%, Slope −3,58 a −3,10)": "Serial Dilution (log₁₀) · Green band = MIQE (E 90–110%, Slope −3.58 to −3.10)",
+    ", mutSeq =": ", mutSeq =",
+    ", zygosity =": ", zygosity =",
+    ") : (b1 ||": ") : (b1 ||",
+    ") polyAttrs[": ") polyAttrs[",
+    "Consang. (=)": "Consang. (=)",
+    "Mutação no sítio da alolactose: LacI permanece ligado ao operador mesmo com lactose.": "Allolactose-binding site mutation: LacI remains bound to the operator even with lactose.",
+    "Merodiploide F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺": "Merodiploid F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺",
+    "Oᶜ atua apenas em cis: mantém lacZ⁻Y⁺A⁺ transcrito constitutivamente (mesmo sem lactose), enquanto o alelo funcional Z⁺ sob O⁺ segue reprimido por LacI⁺ em trans até a indução!": "Oᶜ acts only in cis: it keeps lacZ⁻Y⁺A⁺ constitutively transcribed (even without lactose), while the functional Z⁺ allele under O⁺ remains repressed by LacI⁺ in trans until induction!",
+    "Merodiploide F': IˢO⁺Z⁺ / I⁺O⁺Z⁺": "Merodiploid F': IˢO⁺Z⁺ / I⁺O⁺Z⁺",
+    "lacIˢ difunde no citoplasma (efeito trans-dominante), bloqueando ambos os operadores O⁺ mesmo com alolactose.": "lacIˢ diffuses through the cytoplasm (trans-dominant effect), blocking both O⁺ operators even with allolactose.",
+    "Reprimido (OFF)": "Repressed (OFF)",
+    "Bloqueio Irreversível (lacIˢ trans-dominante)": "Irreversible Block (trans-dominant lacIˢ)",
+    "Z⁺ Reprimido em trans (Oᶜ transcreve apenas lacZ⁻Y⁺A⁺ em cis)": "Z⁺ Repressed in trans (Oᶜ transcribes only lacZ⁻Y⁺A⁺ in cis)",
+    "Reprimido (LacI no Operador)": "Repressed (LacI on Operator)",
+    "Cis-Restrito: Z⁺ funcional induzido (Oᶜ só afeta lacZ⁻Y⁺A⁺ em cis)": "Cis-Restricted: functional Z⁺ induced (Oᶜ affects only lacZ⁻Y⁺A⁺ in cis)",
+    "Transcrição Máxima (ON · cAMP-CAP ativo)": "Maximum Transcription (ON · cAMP-CAP active)",
+    "Transcrição Basal Constitutiva (~15% · ↓cAMP-CAP, independe de LacY)": "Constitutive Basal Transcription (~15% · ↓cAMP-CAP, independent of LacY)",
+    "Transcrição Basal Muito Baixa (~4% · Exclusão de Indutor + ↓cAMP-CAP)": "Very Low Basal Transcription (~4% · Inducer Exclusion + ↓cAMP-CAP)",
+    "lacZ · lacY · lacA abundantes": "lacZ · lacY · lacA abundant",
+    "lacZ · lacY · lacA basais (~15% sem cAMP-CAP)": "lacZ · lacY · lacA basal (~15% without cAMP-CAP)",
+    "lacZ · lacY · lacA traços (~4% · ~12% só c/ IPTG)": "lacZ · lacY · lacA trace (~4% · ~12% with IPTG only)",
+    "Transcrito ausente": "Transcript absent",
+    "Alta (↓cAMP + EIIA^Glc inibe LacY)": "High (↓cAMP + EIIA^Glc inhibits LacY)",
+    "Baixa (↑cAMP-CAP)": "Low (↑cAMP-CAP)",
+    "Presente (Alolactose)": "Present (Allolactose)",
+    "1–2 (Pausa) + 3–4 (Terminador por ausência de ribossomo)": "1–2 (Pause) + 3–4 (Terminator due to absence of ribosome)",
+    "Atenuação Constitutiva (Sem Tradução de trpL · ~1%)": "Constitutive Attenuation (No trpL Translation · ~1%)",
+    "Sem ribossomo traduzindo trpL (14 aa), formam-se os grampos 1–2 e 3–4 terminador — demonstrando o acoplamento transcrição-tradução bacteriano.": "Without a ribosome translating trpL (14 aa), hairpins 1–2 and the 3–4 terminator form — demonstrating bacterial transcription-translation coupling.",
+    "3–4 (Terminador Rho-independente + UUUUU-3')": "3–4 (Rho-independent terminator + UUUUU-3')",
+    "Reprimido (TrpR ~70×) & Atenuado (~10× · OFF ~2%)": "Repressed (TrpR ~70×) & Attenuated (~10× · OFF ~2%)",
+    "Trp alto (↑ Trp-tRNA^Trp): TrpR-Trp bloqueia trpO (~70×) e ribossomo atravessa UGG-UGG parando apenas no STOP do líder trpL (14 aa), cobrindo o seg. 2 e formando o grampo terminador 3–4.": "High Trp (↑ Trp-tRNA^Trp): TrpR-Trp blocks trpO (~70×) and the ribosome traverses UGG-UGG, stopping only at the trpL leader STOP codon (14 aa), covering seg. 2 and forming the 3–4 terminator hairpin.",
+    "3–4 (Atenuação parcial predominante)": "3–4 (Predominant partial attenuation)",
+    "Atenuação Parcial (~28%)": "Partial Attenuation (~28%)",
+    "Trp moderado: operador parcialmente livre, porém disponibilidade suficiente de Trp-tRNA^Trp permite tradução rápida de trpL e terminação em 3–4 na maioria das transcrições.": "Moderate Trp: operator partially free, yet sufficient availability of Trp-tRNA^Trp allows rapid trpL translation and termination at 3–4 in most transcripts.",
+    "2–3 (Antiterminador · após pausa 1–2)": "2–3 (Antiterminator · after 1–2 pause)",
+    "Antiterminação Ativa (ON · ~98%)": "Active Antitermination (ON · ~98%)",
+    "Reparo por Excisão de Base (BER)": "Base Excision Repair (BER)",
+    "Bases oxidadas (8-oxoG), desaminação (C→U), quebras de fita simples (SSB)": "Oxidized bases (8-oxoG), deamination (C→U), single-strand breaks (SSB)",
+    "DNA Glicosilase (OGG1)": "DNA Glycosylase (OGG1)",
+    "Pol β": "Pol β",
+    "Alta (1 nt ou patch longo 2–10 nt)": "High (1 nt or long patch 2–10 nt)",
+    "Todas as fases (G1/S/G2)": "All phases (G1/S/G2)",
+    "Polipose associada a MUTYH (MAP) · Polipose por NTHL1 · Síndrome Hiper-IgM tipo 5 (UNG) · AOA1 (APTX)": "MUTYH-associated polyposis (MAP) · NTHL1 polyposis · Hyper-IgM syndrome type 5 (UNG) · AOA1 (APTX)",
+    "Reparo por Excisão de Nucleotídeo (NER)": "Nucleotide Excision Repair (NER)",
+    "Lesões volumosas: dímeros de pirimidina por UV (CPD / 6-4PP) e adutos de cisplatina": "Bulky lesions: UV-induced pyrimidine dimers (CPD / 6-4PP) and cisplatin adducts",
+    "TFIIH (XPB/XPD)": "TFIIH (XPB/XPD)",
+    "XPF–ERCC1 & XPG": "XPF–ERCC1 & XPG",
+    "Pol δ/ε + LIG1": "Pol δ/ε + LIG1",
+    "Alta (excisão de ~24–32 nt)": "High (excision of ~24–32 nt)",
+    "G1 / S / G2 (GG-NER e TC-NER)": "G1 / S / G2 (GG-NER and TC-NER)",
+    "Xeroderma Pigmentoso (XP) · Síndrome de Cockayne": "Xeroderma Pigmentosum (XP) · Cockayne Syndrome",
+    "Reparo de Pareamento Incorreto (MMR)": "Mismatch Repair (MMR)",
+    "Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H)": "Replication errors and insertion/deletion loops in microsatellites (MSI-H)",
+    "MutSα (MSH2–MSH6)": "MutSα (MSH2–MSH6)",
+    "MutLα (MLH1–PMS2)": "MutLα (MLH1–PMS2)",
+    "Pol δ + LIG1": "Pol δ + LIG1",
+    "Muito Alta (reduz erro em ~1000×)": "Very High (reduces error by ~1000×)",
+    "Pós-replicativo (Fase S / G2)": "Post-replicative (S / G2 Phase)",
+    "Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "Lynch Syndrome (HNPCC — colorectal and endometrial cancer)",
+    "Recombinação Homóloga (HR)": "Homologous Recombination (HR)",
+    "Quebras de fita dupla (DSB) e colapso de forquilhas de replicação": "Double-strand breaks (DSB) and replication fork collapse",
+    "MRN (MRE11–RAD50–NBS1)": "MRN (MRE11–RAD50–NBS1)",
+    "RAD51 (invasão de fita)": "RAD51 (strand invasion)",
+    "Livre de erro (usa cromátide irmã como molde)": "Error-free (uses sister chromatid as template)",
+    "S e G2 (requer cromátide irmã)": "S and G2 (requires sister chromatid)",
+    "Síndrome Mama/Ovário Hereditária (BRCA1/BRCA2) · Anemia de Fanconi": "Hereditary Breast/Ovarian Cancer Syndrome (BRCA1/BRCA2) · Fanconi Anemia",
+    "Junção de Extremidades Não Homólogas (NHEJ)": "Non-Homologous End Joining (NHEJ)",
+    "Quebras de fita dupla (DSB) por radiação ionizante ou V(D)J": "Double-strand breaks (DSB) from ionizing radiation or V(D)J",
+    "Artemis": "Artemis",
+    "Pol μ/λ": "Pol μ/λ",
+    "Propensa a pequenos Indels (1–5 pb)": "Prone to small indels (1–5 bp)",
+    "Todas (dominante em G0/G1)": "All (dominant in G0/G1)",
+    "Imunodeficiência Combinada Grave (SCID radiossensível) · Síndrome LIG4 (LIG4)": "Severe Combined Immunodeficiency (radiosensitive SCID) · LIG4 Syndrome (LIG4)",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular)": "Synthetic Lethality (BRCA⁻/⁻ Tumor post-LOH · Cell Death)",
+    "Janela Terapêutica (Célula Somática Portadora BRCA⁺/⁻ Preservada)": "Therapeutic Window (BRCA⁺/⁻ Carrier Somatic Cell Preserved)",
+    "Embora portador germinativo heterozigoto, o alelo selvagem residual garante HR funcional (BRCA⁺/⁻), preservando tecidos normais enquanto ataca seletivamente o tumor BRCA⁻/⁻.": "Although a heterozygous germline carrier, the residual wild-type allele ensures functional HR (BRCA⁺/⁻), preserving normal tissues while selectively targeting the BRCA⁻/⁻ tumor.",
+    "Sobrevivência Preservada (Célula Normal BRCA⁺/⁺ com HR Ativa)": "Preserved Survival (Normal BRCA⁺/⁺ Cell with Active HR)",
+    "PARPi gera DSBs associados à forquilha S, mas BRCA1/BRCA2/RAD51 íntegros resgatam o DNA por Recombinação Homóloga sem erro.": "PARPi generates S-phase fork-associated DSBs, but intact BRCA1/BRCA2/RAD51 rescue the DNA via error-free Homologous Recombination.",
+    "Sobrevivência Tumoral (BRCA⁻/⁻ compensado por BER/PARP1)": "Tumor Survival (BRCA⁻/⁻ compensated by BER/PARP1)",
+    "Mesmo com HR deficiente pós-LOH (BRCA⁻/⁻), o reparo rápido de SSBs por PARP1 evita o colapso de forquilhas e mantém o tumor viável.": "Even with deficient HR post-LOH (BRCA⁻/⁻), rapid SSB repair by PARP1 prevents fork collapse and keeps the tumor viable.",
+    "Homeostase Somática (Portador BRCA⁺/⁻ sem PARPi)": "Somatic Homeostasis (BRCA⁺/⁻ Carrier without PARPi)",
+    "Homeostase Genômica (BER/PARP1 + HR/BRCA⁺/⁺ Íntegros)": "Genomic Homeostasis (Intact BER/PARP1 + HR/BRCA⁺/⁺)",
+    "HR e BER/PARP1 cooperam mantendo estabilidade cromossômica.": "HR and BER/PARP1 cooperate to maintain chromosomal stability.",
+    "Cromatina Intermediária / Bivalente": "Intermediate / Bivalent Chromatin",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa)": "Open Euchromatin (Accessible Promoter · Active Pol II)",
+    "Heterocromatina Condensada (Silenciamento Epigenético)": "Condensed Heterochromatin (Epigenetic Silencing)",
+    "Ilha CpG promotora 5mC ↑ + H3K27me3 (facult.) / H3K9me3 (constit.)": "Promoter CpG island 5mC ↑ + H3K27me3 (facult.) / H3K9me3 (constit.)",
+    "Ilha CpG promotora hipometilada": "Hypomethylated promoter CpG island",
+    "H3K9ac/H3K27ac ↑ (HAT)": "H3K9ac/H3K27ac ↑ (HAT)",
+    "Histonas hipoacetiladas (HDAC)": "Hypoacetylated histones (HDAC)",
+    "Normal 15q11.2–q13.1 (Imprinting Balanceado)": "Normal 15q11.2–q13.1 (Balanced Imprinting)",
+    "SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios": "SNRPN/NDN active (unmethylated) · UBE3A silenced in neurons",
+    "SNRPN metilado (silenciado) · UBE3A ativo em neurônios": "SNRPN methylated (silenced) · UBE3A active in neurons",
+    "Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal.": "Physiological monoallelic expression of SNRPN (father) and UBE3A (mother) → Normal Phenotype.",
+    "MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.": "MS-MLPA: 50% unmethylated paternal allele + 50% methylated maternal allele.",
+    "Prader-Willi (Deleção Paterna 15q11-q13 · ~70%)": "Prader-Willi (Paternal Deletion 15q11-q13 · ~70%)",
+    "DELETADO (ausência de alelo paterno ativo para SNRPN/SNORD116)": "DELETED (absence of active paternal allele for SNRPN/SNORD116)",
+    "SNRPN metilado por imprinting materno (silenciado)": "SNRPN methylated by maternal imprinting (silenced)",
+    "Síndrome de Prader-Willi: hipotonia neonatal, hiperfagia e obesidade infantil.": "Prader-Willi Syndrome: neonatal hypotonia, hyperphagia, and childhood obesity.",
+    "MS-MLPA: apenas banda metilada (materna) detectada em 15q11.2.": "MS-MLPA: only methylated (maternal) band detected at 15q11.2.",
+    "Prader-Willi (Dissomia Uniparental Materna · UPDmat ~25%)": "Prader-Willi (Maternal Uniparental Disomy · UPDmat ~25%)",
+    "Ausente (duas cópias 15q maternas herdadas sem alelo paterno)": "Absent (two maternal 15q copies inherited with no paternal allele)",
+    "2× cópias maternas (ambas SNRPN metiladas/silenciadas · UBE3A 2×)": "2× maternal copies (both SNRPN methylated/silenced · UBE3A 2×)",
+    "Síndrome de Prader-Willi sem deleção visível em aCGH (requer MS-MLPA ou SNP-array).": "Prader-Willi Syndrome without visible deletion on aCGH (requires MS-MLPA or SNP-array).",
+    "Dosagem 2 cópias normal, porém 100% metilação materna em SNRPN.": "Normal 2-copy dosage, yet 100% maternal methylation at SNRPN.",
+    "Angelman (Deleção Materna 15q11-q13 · ~70%)": "Angelman (Maternal Deletion 15q11-q13 · ~70%)",
+    "UBE3A silenciado fisiologicamente pelo RNA antissenso UBE3A-ATS paterno": "UBE3A physiologically silenced by the paternal UBE3A-ATS antisense RNA",
+    "DELETADO (perda da cópia neuronal funcional de UBE3A)": "DELETED (loss of the functional neuronal copy of UBE3A)",
+    "Síndrome de Angelman: ataxia, crises epilépticas, ausência de fala e riso frequente.": "Angelman Syndrome: ataxia, epileptic seizures, absence of speech, and frequent laughter.",
+    "MS-MLPA: apenas banda não metilada (paterna) detectada em 15q11.2.": "MS-MLPA: only unmethylated (paternal) band detected at 15q11.2.",
+    "Angelman (Dissomia Uniparental Paterna · UPDpat ~5%)": "Angelman (Paternal Uniparental Disomy · UPDpat ~5%)",
+    "2× cópias paternas (ambas com UBE3A silenciado em neurônios)": "2× paternal copies (both with UBE3A silenced in neurons)",
+    "Ausente (zero cópia ativa de UBE3A no córtex/hipocampo)": "Absent (zero active copies of UBE3A in cortex/hippocampus)",
+    "Síndrome de Angelman com cariótipo/aCGH quantitativo normal.": "Angelman syndrome with normal karyotype/quantitative aCGH.",
+    "Dosagem 2 cópias, 0% metilação materna em SNRPN.": "Dosage 2 copies, 0% maternal methylation at SNRPN.",
+    "Angelman (Mutação Patogênica em UBE3A Materno · ~10–15%)": "Angelman (Pathogenic Mutation in Maternal UBE3A · ~10–15%)",
+    "UBE3A silenciado fisiologicamente em neurônios pelo transcrito antissenso UBE3A-ATS": "UBE3A physiologically silenced in neurons by the antisense transcript UBE3A-ATS",
+    "1 cópia materna presente, porém com variante patogênica LOF em UBE3A": "1 maternal copy present, but with a pathogenic LOF variant in UBE3A",
+    "Síndrome de Angelman com MS-MLPA 100% NORMAL (armadilha diagnóstica clássica: exige sequenciamento de UBE3A!).": "Angelman syndrome with 100% NORMAL MS-MLPA (classic diagnostic pitfall: requires UBE3A sequencing!).",
+    "Lionização (Inativação do X · lncRNA XIST / Corpúsculo de Barr)": "Lyonization (X Inactivation · lncRNA XIST / Barr Body)",
+    "Em 46,XX: escolha aleatória (~50:50) no embrião entre Xᵖᵃᵗ ou Xᵐᵃᵗ": "In 46,XX: random choice (~50:50) in the embryo between Xᵖᵃᵗ or Xᵐᵃᵗ",
+    "XIST recobre o X inativo recrutando PRC2 (H3K27me3) e metilação de ilhas CpG": "XIST coats the inactive X, recruiting PRC2 (H3K27me3) and CpG island methylation",
+    "Compensação de dose gênica e mosaicismo funcional (ex.: pelagem cálico / portadoras DMD/G6PD).": "Gene dosage compensation and functional mosaicism (e.g., calico coat / DMD/G6PD carriers).",
+    "NMD Ativado (Degradação do RNAm)": "NMD Activated (mRNA Degradation)",
+    "Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "Loss of Function (Haploinsufficiency): transcript degraded via UPF1/SMG6 before accumulating truncated peptide.",
+    "Escape Proximal ao Início (Lindeboom 2016): interação PABPC1/eIF4G ou reiniciação traducional em AUG alternativo reduz drasticamente eficiência do NMD.": "Start-Proximal Escape (Lindeboom 2016): PABPC1/eIF4G interaction or translational reinitiation at an alternative AUG drastically reduces NMD efficiency.",
+    "Exceção clássica: presença de íntron/EJC na 3'-UTR após o PTC (seja no final do penúltimo éxon ou no último éxon) recruta UPF1 e desencadeia NMD.": "Classic exception: presence of an intron/EJC in the 3'-UTR downstream of the PTC (either at the end of the penultimate exon or in the last exon) recruits UPF1 and triggers NMD.",
+    "Escape ao NMD (PTC no Último Éxon)": "NMD Escape (PTC in Last Exon)",
+    "Proteína Truncada Estável: o ribossomo remove a última EJC (−24 nt antes da junção) por proximidade antes de montar o complexo UPF1.": "Stable Truncated Protein: the ribosome displaces the last EJC (−24 nt before the junction) by proximity before assembling the UPF1 complex.",
+    "Eficiência Intermediária de NMD: fração variável escapa gerando mistura de haploinsuficiência e peptídeo truncado.": "Intermediate NMD Efficiency: a variable fraction escapes, generating a mix of haploinsufficiency and truncated peptide.",
+    "Codeína (Analgesia) / Tamoxifeno": "Codeine (Analgesia) / Tamoxifen",
+    ", fmt =": ", fmt =",
+    ", sample =": ", sample =",
+    ")) ? rec.AD.split(": ")) ? rec.AD.split(",
+    "Sugestiva de Somática ou Mosaicismo": "Suggestive of Somatic or Mosaicism",
+    "Artefato / Baixa Qualidade": "Artifact / Low Quality",
+    "Homozigoto Referência (0/0)": "Homozygous Reference (0/0)",
+    "Genótipo 1/1 (VAF N/D)": "Genotype 1/1 (VAF N/A)",
+    "Genótipo Heterozigoto (VAF N/D)": "Heterozygous Genotype (VAF N/A)",
+    "Discordância GT×VAF (VAF ≥85% c/ GT 0/1)": "GT×VAF Discordance (VAF ≥85% w/ GT 0/1)",
+    "Compatível c/ Germinativa Hom": "Consistent w/ Germline Hom",
+    "Discordância GT×VAF (VAF Het c/ GT 1/1)": "GT×VAF Discordance (Het VAF w/ GT 1/1)",
+    "Compatível c/ Germinativa Het": "Consistent w/ Germline Het",
+    "Sugestiva de Somática ou Mosaicismo (discordante de GT 1/1)": "Suggestive of Somatic or Mosaicism (discordant with GT 1/1)",
+    "HTT (4p16.3)": "HTT (4p16.3)",
+    "Doença de Huntington": "Huntington's Disease",
+    "Poliglutamina (Éxon 1)": "Polyglutamine (Exon 1)",
+    "FMR1 (Xq27.3)": "FMR1 (Xq27.3)",
+    "Ligada ao X (penetrância incompleta em mulheres · lionização)": "X-linked (incomplete penetrance in females · lyonization)",
+    "DMPK (19q13.3)": "DMPK (19q13.3)",
+    "Distrofia Miotônica Tipo 1": "Myotonic Dystrophy Type 1",
+    "3'-UTR (Sequestro MBNL1)": "3'-UTR (MBNL1 Sequestration)",
+    "FXN (9q21.11)": "FXN (9q21.11)",
+    "Ataxia de Friedreich": "Friedreich's Ataxia",
+    "Íntron 1 (Perda de frataxina · herança AR bialélica)": "Intron 1 (Loss of frataxin · biallelic AR inheritance)",
+    "Alelo Normal": "Normal Allele",
+    "Mutação Completa (Metilação FMR1)": "Full Mutation (FMR1 Methylation)",
+    "Hipermetilação da ilha CpG silencia FMRP (X Frágil).": "CpG island hypermethylation silences FMRP (Fragile X).",
+    "Alelo Expandido AR (≥66× GAA)": "AR Expanded Allele (≥66× GAA)",
+    "Faixa Patogênica Completa": "Full Pathogenic Range",
+    "Pré-Mutação (55–200× CGG)": "Premutation (55–200× CGG)",
+    "Penetrância Reduzida": "Reduced Penetrance",
+    "Alelo Intermediário (Zona Cinza)": "Intermediate Allele (Gray Zone)",
+    "Indivíduo assintomático, porém com risco de expansão na linhagem germinativa.": "Asymptomatic individual, but at risk of expansion in the germline.",
+    "G1 (Avô/Avó)": "G1 (Grandparent)",
+    "G2 (Pai/Mãe)": "G2 (Parent)",
+    "G3 (Filho/Filha)": "G3 (Child)",
+    ", vafStr, gqStr,": ", vafStr, gqStr,",
+    ", genotype ===": ", genotype ===",
+    "BRCA⁺/⁺ / Sem PARPi": "BRCA⁺/⁺ / No PARPi",
+    "BRCA⁺/⁺ / +PARPi": "BRCA⁺/⁺ / +PARPi",
+    "Tecido Sadio": "Healthy Tissue",
+    "DELETADO (CN=1)": "DELETED (CN=1)",
+    "1×NM": "1×NM",
+    "2×NM": "2×NM",
+    ": (isIns ?": ": (isIns ?",
+    "Par 9 / der(9)": "Pair 9 / der(9)",
+    "Par 22 / der(22)": "Pair 22 / der(22)",
+    "Segreg. Indep. (r=50% · 100% meioses c/ troca)": "Indep. Assort. (r=50% · 100% meioses w/ crossover)",
+    "Ligação Completa (r = 0 · Distância A–B = 0 cM)": "Complete Linkage (r = 0 · Distance A–B = 0 cM)",
+    "), pct: pPct, freq: (1 - rSafe) / 2, kind:": "), pct: pPct, freq: (1 - rSafe) / 2, kind:",
+    "), pct: rPct, freq: rSafe / 2, kind:": "), pct: rPct, freq: rSafe / 2, kind:",
+    "Segregação independente (r = 0,50 · d → ∞ · 1:1:1:1 ou 9:3:3:1)": "Independent assortment (r = 0.50 · d → ∞ · 1:1:1:1 or 9:3:3:1)",
+    "Estimativa q = √(aa/N)": "Estimate q = √(aa/N)",
+    ": (isRobDonor ?": ": (isRobDonor ?",
+    "a montante; corte escalonado": "upstream; staggered cut",
+    "Observado": "Observed",
+    "Esperado (HW)": "Expected (HW)",
+    "com p̂ estimado; gl = 2, crítico": "with estimated p̂; df = 2, critical",
+    "; variância de deriva por geração": "; drift variance per generation",
+    "Cromossomo Filadélfia — LMC (46,XY,t(9;22))": "Philadelphia Chromosome — CML (46,XY,t(9;22))",
+    "Translocação Robertsoniana (45,XX,rob(14;21))": "Robertsonian Translocation (45,XX,rob(14;21))",
+    "Ovogênese": "Oogenesis",
+    "Espermatogênese": "Spermatogenesis",
+    "Invisível (< 5 Mb)": "Invisible (< 5 Mb)",
+    "; pares 13–15 (D) e 21–22 (G) são acrocêntricos com satélites NOR.": "; pairs 13–15 (D) and 21–22 (G) are acrocentric with NOR satellites.",
+    "Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou \"HBB Diagnóstico (294 pb)\").": "Coding sequence must be at least 28 nt to design a primer pair (use HBB 57 nt or \"HBB Diagnostic (294 bp)\").",
+    "P · Patogênica (Classe 5)": "P · Pathogenic (Class 5)",
+    "LP · Provavelmente Patogênica (Classe 4)": "LP · Likely Pathogenic (Class 4)",
+    "VUS · Significado Incerto (Classe 3)": "VUS · Uncertain Significance (Class 3)",
+    "LB · Provavelmente Benigna (Classe 2)": "LB · Likely Benign (Class 2)",
+    "B · Benigna (Classe 1)": "B · Benign (Class 1)",
+    "; evidências fortes conflitantes classificam como": "; conflicting strong evidence classifies as",
+    "(cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em": "(cAMP-CAP + LacI release); transcriptional attenuation via 2–3 vs 3–4 pairing in",
+    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (Null Allele Duplication!)",
+    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (Functional Duplication · AS ≥ 3.0)",
+    "Codeína (Analgesia)": "Codeine (Analgesia)",
+    "Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.": "Note: in tumors with high purity or LOH, somatic variants can reach VAF 40–85%; matched normal germline testing is the gold standard.",
+    "× Codeína/Tamoxifeno;": "× Codeine/Tamoxifen;",
+    "Síndrome de DiGeorge / Velocardiofacial (22q11.21 · 3 Mb) • Bandas G: Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb). • FISH: 2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada. • aCGH: Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "DiGeorge / Velocardiofacial Syndrome (22q11.21 · 3 Mb) • G-banding: Normal (46,XX/XY) — 3.0 Mb deletion below the resolution limit (~5 Mb). • FISH: 2 green signals (22q13 control) + only 1 red signal (TUPLE1/TBX1) → Confirmed microdeletion. • aCGH: Abrupt drop in log₂(Test/Ref) ≈ −1.00 across 3.0 Mb (heterozygous loss).",
+    "Operon lac: selecione sua predição no quadro POE acima para revelar o nível de expressão. Trp escasso (↓ Trp-tRNA^Trp): TrpR inativo e ribossomo estaciona nos códons UGG-UGG (seg. 1 de trpL após pausa em 1–2); seg. 2 pareia com seg. 3 formando o grampo antiterminador 2–3 (trpEDCBA transcrito).": "lac operon: select your prediction in the POE box above to reveal the expression level. Scarce Trp (↓ Trp-tRNA^Trp): TrpR is inactive and the ribosome stalls at the UGG-UGG codons (seg. 1 of trpL after pausing at 1–2); seg. 2 pairs with seg. 3 forming the 2–3 antiterminator hairpin (trpEDCBA transcribed).",
+    "Reparo de Pareamento Incorreto (MMR) • Lesão-alvo: Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H) • Enzimas-chave: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • Fase do ciclo: Pós-replicativo (Fase S / G2) | Fidelidade: Muito Alta (reduz erro em ~1000×) • Síndrome clínica: Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "Mismatch Repair (MMR) • Target lesion: Replication errors and insertion/deletion loops in microsatellites (MSI-H) • Key enzymes: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • Cell cycle phase: Post-replicative (S / G2 phase) | Fidelity: Very High (reduces error by ~1000×) • Clinical syndrome: Lynch Syndrome (HNPCC — colorectal and endometrial cancer)",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular) (Viabilidade: 6%) — PARPi aprisiona PARP1 em SSBs e gera gaps pós-replicativos de ssDNA; sem BRCA1/2 (LOH no tumor), HR falha e MMEJ/POLQ + NHEJ caótico levam à catástrofe mitótica.": "Synthetic Lethality (BRCA⁻/⁻ Tumor post-LOH · Cell Death) (Viability: 6%) — PARPi traps PARP1 at SSBs and generates post-replicative ssDNA gaps; without BRCA1/2 (LOH in the tumor), HR fails and MMEJ/POLQ + chaotic NHEJ lead to mitotic catastrophe.",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Imprinting Balanceado)] Alelo Paterno: SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios | Alelo Materno: SNRPN metilado (silenciado) · UBE3A ativo em neurônios Clínica: Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)": "Open Euchromatin (Accessible Promoter · Active Pol II) (Hypomethylated promoter CpG island · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Balanced Imprinting)] Paternal Allele: SNRPN/NDN active (unmethylated) · UBE3A silenced in neurons | Maternal Allele: SNRPN methylated (silenced) · UBE3A active in neurons Clinical: Physiological monoallelic expression of SNRPN (father) and UBE3A (mother) → Normal Phenotype. (MS-MLPA: 50% unmethylated paternal allele + 50% methylated maternal allele.)",
+    "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390) Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "NMD Activated (130 nt > 55 nt upstream of the last junction) (Exon 2 · Last junction at nt 390) Loss of Function (Haploinsufficiency): transcript degraded via UPF1/SMG6 before truncated peptide accumulates.",
+    "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD)) Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica. Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "HTT (4p16.3) · Huntington's Disease (CAG Repeat · Autosomal Dominant (AD)) Above threshold (40×): complete penetrance and somatic/meiotic instability. Anticipation (Paternal Transmission): G1 (Grandfather/Grandmother): 42× (Full Pathogenic Range) → G2 (Father/Mother): 51× (Full Pathogenic Range) → G3 (Son/Daughter): 60× (Full Pathogenic Range)",
+    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 bp) · 12% PAGE (45 min): WT → [17 + 7 bp] | Current → [24 bp] · Cleaves HbA (CTGAG) but loses the site in HbS (CTGTG)! ⚠ Run-off (ran off the gel): WT Dig.: 7 bp, Het WT/Mut: 7 bp — increase % or reduce time",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Transmitted exclusively through the maternal lineage (oocyte mtDNA): affected mothers transmit to 100% of sons and daughters; affected fathers (e.g., II-2 → III-5, III-6) transmit to 0%.",
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.": "Bayes (unaffected II-1 with aa sibling): P(Aa | non-aa) = 2/3 (66.7%). In the general population (q = 0.02), homozygosity q² = 0.04% and carriers 2pq = 3.9%.",
+    "MMR (Reparo de Pareamento Incorreto)": "MMR (Mismatch Repair)",
+    "LETALIDADE SINTÉTICA": "SYNTHETIC LETHALITY",
+    "Pós-replicativo": "Post-replicative",
+    "Muito Alta": "Very High"
+  },
+  "patterns": [
+    [
+      "^A sequência ativa tem (\\d+) nt \\(protospacer \\+ PAM exige ≥23–24 nt contínuos\\)\\.$",
+      "Active sequence has $1 nt (protospacer + PAM requires ≥23–24 contiguous nt)."
+    ],
+    [
+      "^Genótipos → (.+)$",
+      "Genotypes → $1"
+    ],
+    [
+      "^Fenótipos: (.+)$",
+      "Phenotypes: $1"
+    ],
+    [
+      "^(\\d+)% Dominante$",
+      "$1% Dominant"
+    ],
+    [
+      "^(\\d+)% Recessivo$",
+      "$1% Recessive"
+    ],
+    [
+      "^Tipo (AB|A|B|O)$",
+      "Type $1"
+    ],
+    [
+      "^Tipo (AB|A|B|O): (\\d+)%$",
+      "Type $1: $2%"
+    ],
+    [
+      "^(\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\. brutas\\)$",
+      "$1% recomb. ($2 raw m.u.)"
+    ],
+    [
+      "^Crossing-over em fase (.+) com taxa de recombinação (\\d+)%$",
+      "Crossing-over in $1 phase with $2% recombination rate"
+    ],
+    [
+      "^BIVALENTE 3D \\(PRÓFASE I · (.+)\\)$",
+      "3D BIVALENT (PROPHASE I · $1)"
+    ],
+    [
+      "^Meioses c/ quiasma A–B: (\\d+)% \\(r=(\\d+)%\\)$",
+      "Meioses w/ A–B chiasma: $1% (r=$2%)"
+    ],
+    [
+      "^Total N=(\\d+)$",
+      "Total N=$1"
+    ],
+    [
+      "^DCO esp\\.=([\\d.]+)$",
+      "Exp. DCO=$1"
+    ],
+    [
+      "^Coincidência c=([\\d.]+)$",
+      "Coincidence c=$1"
+    ],
+    [
+      "^Interferência I=([\\d.]+)$",
+      "Interference I=$1"
+    ],
+    [
+      "^INTERFERÊNCIA I = ([\\d.]+)$",
+      "INTERFERENCE I = $1"
+    ],
+    [
+      "^Mapa genético 3 pontos: (.+)$",
+      "3-point genetic map: $1"
+    ],
+    [
+      "^MAPA GENÉTICO 3 PONTOS \\((.+)\\)$",
+      "3-POINT GENETIC MAP ($1)"
+    ],
+    [
+      "^Esperado \\(N=(\\d+)\\)$",
+      "Expected (N=$1)"
+    ],
+    [
+      "^Teste χ² \\(gl=(\\d+)\\)$",
+      "χ² Test (df=$1)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Equilíbrio\\)$",
+      "$1 · p=$2 (Equilibrium)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Desvio\\)$",
+      "$1 · p=$2 (Deviation)"
+    ],
+    [
+      "^Obs (\\d+(?:\\.\\d+)?) / Esp (\\d+(?:\\.\\d+)?)$",
+      "Obs $1 / Exp $2"
+    ],
+    [
+      "^h² \\(restrita\\) = ([\\d.]+)$",
+      "h² (narrow-sense) = $1"
+    ],
+    [
+      "^R = h²·S = ([^ ]+) un\\./geração → Média em (\\d+) gerações: (\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?)$",
+      "R = h²·S = $1 units/gen → Mean in $2 generations: $3 → $4"
+    ],
+    [
+      "^Sem Bulmer \\(h²=([\\d.]+)\\)$",
+      "Without Bulmer (h²=$1)"
+    ],
+    [
+      "^Efeito Bulmer \\(k=([\\d.]+)\\): h² cai de ([\\d.]+) → ([\\d.]+) \\(Vₐ ([^)]+)\\)$",
+      "Bulmer Effect (k=$1): h² drops from $2 → $3 (Vₐ $4)"
+    ],
+    [
+      "^Média G(\\d+): ([\\d.]+) vs ([\\d.]+) sem Bulmer\\.$",
+      "Mean G$1: $2 vs $3 without Bulmer."
+    ],
+    [
+      "^Indivíduo ([IVX]+-\\d+) \\(([^,]+), ([^)]+)\\)\\. Clique para alternar estado \\(Normal/Afetado/Portador\\)\\.$",
+      "Individual $1 ($2, $3). Click to cycle status (Normal/Affected/Carrier)."
+    ],
+    [
+      "^Risco & Probabilidade Condicional \\(Bayes\\): (.+)$",
+      "Risk & Conditional Probability (Bayes): $1"
+    ],
+    [
+      "^Padrões compatíveis \\(NSGC\\): (.+)$",
+      "Compatible patterns (NSGC): $1"
+    ],
+    [
+      "^(.+) \\(Grupo ([A-G]) · p=(\\d+)%\\)$",
+      "$1 (Group $2 · p=$3%)"
+    ],
+    [
+      "^Diagrama de não-disjunção na (.+) de origem (.+)$",
+      "Nondisjunction diagram in $1 of $2 origin"
+    ],
+    [
+      "^n \\+ 1 \\(Dissômico\\)([^|→]*)$",
+      "n + 1 (Disomic)$1"
+    ],
+    [
+      "^n - 1 \\(Nulissômico\\)([^|→]*)$",
+      "n - 1 (Nullisomic)$1"
+    ],
+    [
+      "^(\\d+)% Trissomia \\(2n\\+1\\)$",
+      "$1% Trisomy (2n+1)"
+    ],
+    [
+      "^(\\d+)% Monossomia \\(2n-1\\)$",
+      "$1% Monosomy (2n-1)"
+    ],
+    [
+      "^(\\d+)% Normais$",
+      "$1% Normal"
+    ],
+    [
+      "^Gametas: (.+) → Fecundação \\(n\\): (.+)$",
+      "Gametes: $1 → Fertilization (n): $2"
+    ],
+    [
+      "^Gametas: (.+)$",
+      "Gametes: $1"
+    ],
+    [
+      "^Fecundação \\(n\\): (.+)$",
+      "Fertilization (n): $1"
+    ],
+    [
+      "^Comparativo Citogenética Molecular \\((.+)\\): Bandas G, FISH e aCGH$",
+      "Molecular Cytogenetics Comparison ($1): G-Banding, FISH & aCGH"
+    ],
+    [
+      "^Genes críticos: (.+)$",
+      "Critical genes: $1"
+    ],
+    [
+      "^Simulador de eletroforese em gel (.+) \\((\\d+) min\\) com ladder e fragmentos de restrição$",
+      "$1 gel electrophoresis simulator ($2 min) with ladder and restriction fragments"
+    ],
+    [
+      "^GEL (.+) · (\\d+) min · UV 302 nm$",
+      "GEL $1 · $2 min · UV 302 nm"
+    ],
+    [
+      "^Atual Dig\\.: (\\d+) pb · Rf ([\\d.]+)$",
+      "Curr. Dig.: $1 bp · Rf $2"
+    ],
+    [
+      "^Sem Corte: (\\d+) pb · Rf ([\\d.]+)$",
+      "Uncut: $1 bp · Rf $2"
+    ],
+    [
+      "^Eletroferograma Sanger capilar modo (.+) com (\\d+) pb$",
+      "Capillary Sanger electropherogram ($1 mode, $2 bp)"
+    ],
+    [
+      "^Superexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "Overexpression ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Subexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "Underexpression ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Curvas de amplificação RT-qPCR em escala (.+) em (\\d+) ciclos$",
+      "RT-qPCR amplification curves ($1 scale, $2 cycles)"
+    ],
+    [
+      "^Threshold \\((\\d+)% · arraste\\)$",
+      "Threshold ($1% · drag)"
+    ],
+    [
+      "^OPERON TRP \\(ATENUAÇÃO trpL 14 aa\\) · (.+)$",
+      "TRP OPERON (trpL 14 aa ATTENUATION) · $1"
+    ],
+    [
+      "^Grampo: (.+)$",
+      "Hairpin: $1"
+    ],
+    [
+      "^Esquema dinâmico da via de reparo (.+) e letalidade sintética BRCA x PARP$",
+      "Dynamic diagram of the $1 repair pathway and BRCA × PARP synthetic lethality"
+    ],
+    [
+      "^VIA SELECIONADA: (.+)$",
+      "SELECTED PATHWAY: $1"
+    ],
+    [
+      "^MECÂNICA MOLECULAR · (.+)$",
+      "MOLECULAR MECHANICS · $1"
+    ],
+    [
+      "^Fase: (.+)$",
+      "Phase: $1"
+    ],
+    [
+      "^Abertura (\\d+)% · Transcrição ~(\\d+)%$",
+      "Accessibility $1% · Transcription ~$2%"
+    ],
+    [
+      "^Acetilação \\(HAT\\): (\\d+)%$",
+      "Acetylation (HAT): $1%"
+    ],
+    [
+      "^CENÁRIO CLÍNICO: (.+)$",
+      "CLINICAL SCENARIO: $1"
+    ],
+    [
+      "^Não-met \\(Pat\\): (\\d+)%$",
+      "Unmeth (Pat): $1%"
+    ],
+    [
+      "^Met \\(Mat\\): (\\d+)%$",
+      "Meth (Mat): $1%"
+    ],
+    [
+      "^REGRA NMD \\(50–55 NT · START ≤100 NT · EJC −24 NT\\) · PTC @ NT (\\d+)$",
+      "NMD RULE (50–55 NT · START ≤100 NT · EJC −24 NT) · PTC @ NT $1"
+    ],
+    [
+      "^Distância PTC → última junção: (\\d+) nt$",
+      "Distance PTC → last junction: $1 nt"
+    ],
+    [
+      "^Selecionar variante (.+) ([ACGT]+) para ([ACGT]+)$",
+      "Select variant $1 $2 to $3"
+    ],
+    [
+      "^Pileup IGV de leituras NGS para variante (.+)$",
+      "IGV NGS read pileup for variant $1"
+    ],
+    [
+      "^(\\d+)× \\(Patogênica\\)$",
+      "$1× (Pathogenic)"
+    ],
+    [
+      "^(\\d+)× \\(Pré-mutação\\)$",
+      "$1× (Premutation)"
+    ],
+    [
+      "^(\\d+)× \\(Normal\\)$",
+      "$1× (Normal)"
+    ],
+    [
+      "^(\\d+)× \\(Intermediária\\)$",
+      "$1× (Intermediate)"
+    ],
+    [
+      "^Regra ACMG atingida: (.+)$",
+      "ACMG rule met: $1"
+    ],
+    [
+      "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
+      "Bayesian Posterior Probability (Tavtigian): $1"
+    ]
+  ]
 }

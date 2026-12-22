@@ -843,6 +843,642 @@
     "Faça seu diagnóstico abaixo para revelar a probabilidade condicional.": "حدّد تشخيصك أدناه لإظهار الاحتمال الشرطي.",
     "Submetacêntrico": "تحت وسطي السنترومير",
     "Metacêntrico": "وسطي السنترومير",
-    "Translocação estrutural": "انتقال بنيوي"
-  }
+    "Translocação estrutural": "انتقال بنيوي",
+    ") e simula digestão de restrição /": ") ويحمح محاكاة هضم الإنزيم القاطع /",
+    ", homozigotas ~": "، متماثلات الزيجوت ~",
+    ") expande repetições a cada geração, antecipando início clínico e gravidade.": ") يوسع التكرارات في كل جيل، متوقعاً البداية السريرية والشدة.",
+    "XᵃY": "XᵃY",
+    "XᴬXᴬ": "XᴬXᴬ",
+    "XᴬXᵃ": "XᴬXᵃ",
+    "XᴬY": "XᴬY",
+    "XᴬXᴬ/XᴬXᵃ": "XᴬXᴬ/XᴬXᵃ",
+    "XᵃXᵃ": "XᵃXᵃ",
+    "Cariótipo euploide masculino padrão com 22 pares de autossomos e par sexual XY.": "نمط نووي صيغي صبغي euploid ذكري نمطي مع 22 زوجاً من الصبغيات الجسدية والصبغي الجنسي XY.",
+    "Cariótipo euploide feminino padrão com 22 pares de autossomos e par sexual XX.": "نمط نووي صيغي صبغي euploid أنثوي نمطي مع 22 زوجاً من الصبغيات الجسدية والصبغي الجنسي XX.",
+    "Monossomia do cromossomo X (única monossomia viável na espécie humana).": "أحادية الصبغي X (أحادية الصبغي الوحيدة القابلة للحياة في النوع البشري).",
+    "Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).": "ثلاثية الصبغيات الجنسية XXY ناتجة عن عدم الانفصال في الأمشاج الابوية (XY) أو الأبوية (XX).",
+    "Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).": "شذوذ بنيوي ناتج عن حذف طرفي للذراع القصيرة (p) لأحد صبغيات الزوج 5 (المجموعة B).",
+    "Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22 (der(9) alongado e der(22) Filadélfia encurtado), criando o gene de fusão oncogênico BCR-ABL1 na LMC.": "انتقال متبادل متوازن بين الذراعين الطويلتين للصبغيين 9 و22 (der(9) ممتد وder(22) فيلادلفيا مقصر)، مما يخلق جين الاندماج الورمي BCR-ABL1 في ابيضاض الدم الليمفاوي المزمن (CML).",
+    "Metacêntrico (2: Submetacêntrico)": "متوسط المركز (2: تحت متوسط المركز)",
+    "Acrocêntrico (c/ satélites NOR)": "أقرب إلى الطرف (مع سواتل NOR)",
+    "Submetacêntrico (16: Metacêntrico)": "تحت متوسط المركز (16: متوسط المركز)",
+    "Nula (nonsense/frameshift/splicing ±1,2) em gene LoF": "منعدمة (nonsense/frameshift/splicing ±1,2) في جين LoF",
+    "Mesma troca de aminoácido que variante patogênica estabelecida": "نفس تبديل الحمض الأميني مثل البديل الممرض المؤسس",
+    "De novo confirmada (paternidade/maternidade comprovadas)": "De novo مؤكدة (أبوتنا/أمومة مثبتة)",
+    "Estudos funcionais in vitro/in vivo comprovam efeito deletério": "الدراسات الوظيفية in vitro/in vivo تثبت التأثير الضار",
+    "Prevalência significativamente maior em afetados vs controles": "انتشار أعلى بكثير في المصابين مقابل الضوابط",
+    "Localizada em hotspot mutacional ou domínio funcional crítico": "توجد في نقطة ساخنة طفرية أو مجال وظائفي حرج",
+    "Ausente (ou frequência muito baixa) em gnomAD / controles": "غائبة (أو بتردد منخفض جداً) في gnomAD / الضوابط",
+    "Detectada em trans com variante patogênica (doença AR)": "تم اكتشافها في وضع trans مع البديل الممرض (مرض AR)",
+    "Alteração de comprimento in-frame (ex.: ΔF508) em região não-repetitiva": "تغيير الطول داخل الإطار (مثل: ΔF508) في منطقة غير متكررة",
+    "Nova troca missense no mesmo resíduo de outra variante patogênica": "تبديل missense جديد في نفس المخلف لبديل ممرض آخر",
+    "De novo presumida sem confirmação de paternidade/maternidade": "De novo مفترضة بدون تأكيد الأبوة/الأمومة",
+    "Cossegregação com a doença em múltiplos familiares afetados": "التصاحب مع المرض في أفراد عائلة متعددين مصابين",
+    "Missense em gene com baixa taxa de variação benigna": "Missense في جين ذو معدل تباين حميد منخفض",
+    "Múltiplas linhas computacionais (REVEL/AlphaMissense/SpliceAI) deletérias": "خطوط حاسوبية متعددة (REVEL/AlphaMissense/SpliceAI) ضارة",
+    "Fenótipo do paciente altamente específico para o gene": "نمط ظاهري للمريض عالي التخصص للجين",
+    "Frequência alélica maior que o esperado para a prevalência da doença": "تردد أليلي أعلى من المتوقع لانتشار المرض",
+    "Observada em adulto saudável para doença de penetrância completa": "تمت ملاحظته في بالغ سليم لمرض ذو نفاذية كاملة",
+    "Estudo funcional bem estabelecido sem efeito deletério": "دراسة وظائفية راسخة بدون تأثير ضار",
+    "Falta de cossegregação em membros afetados da família": "نقص التصاحب في أفراد العائلة المصابين",
+    "Missense em gene onde apenas variantes truncantes causam doença": "Missense في جين حيث فقط البدائل المبتورة تسبب المرض",
+    "Observada em trans com variante patogênica em AD ou em cis": "تمت ملاحظتها في وضع trans مع بديل ممرض في AD أو في cis",
+    "Indel in-frame em região repetitiva sem função conhecida": "Indel داخل الإطار في منطقة متكررة بدون وظيفة معروفة",
+    "Predição in silico concorda com efeito benigno / neutro": "التنبؤ in silico يتفق مع التأثير الحميد / المحايد",
+    "Encontrada em caso com outra causa molecular definitiva": "تم العثور عليها في حالة مع سبب جزيئي حاسم آخر",
+    "Variante sinônima sem impacto predito em splicing": "بديل مترادف بدون تأثير متنبأ به على الربط (splicing)",
+    "Síndrome de DiGeorge / Velocardiofacial": "متلازمة دي جورج / وجهية قلبية وعائية",
+    "22q11.21": "22q11.21",
+    "chr22:18.9–21.8 Mb (GRCh38)": "chr22:18.9–21.8 Mb (GRCh38)",
+    "TBX1, COMT, HIRA": "TBX1, COMT, HIRA",
+    "Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb).": "طبيعي (46,XX/XY) - حذف 3.0 Mb أقل من حد الدقة (~5 Mb).",
+    "2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada.": "2 إشارات خضراء (تحكم 22q13) + إشارة حمراء واحدة فقط (TUPLE1/TBX1) → تم تأكيد الحذف الصغير.",
+    "Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "انخفاض حاد في log₂(اختبار/مرجع) ≈ −1.00 في 3.0 Mb (فقدان في وضع متخالف الزيجوت).",
+    "Síndrome de Williams-Beuren": "متلازمة ويليامز-بۆرين",
+    "7q11.23": "7q11.23",
+    "chr7:73.3–74.8 Mb (GRCh38)": "chr7:73.3–74.8 Mb (GRCh38)",
+    "ELN (Elastina), LIMK1, GTF2I": "ELN (إلاستين)، LIMK1، GTF2I",
+    "Normal (46,XX/XY) — microdeleção de 1,5 Mb totalmente invisível em Bandas G.": "طبيعي (46,XX/XY) - حذف صغير 1.5 Mb غير مرئي تماماً في النطاقات G.",
+    "2 sinais verdes (controle 7q31) + 1 sinal vermelho (sonda ELN) → Hemizigose confirmada.": "2 إشارات خضراء (تحكم 7q31) + إشارة حمراء واحدة (مسبار ELN) → تم تأكيد نصف الزيجوت.",
+    "Queda de log₂ ≈ −1,00 delimitando exatamente 1,5 Mb (26–28 genes).": "انخفاض log₂ ≈ −1.00 يحدد بدقة 1.5 Mb (26–28 جين).",
+    "Síndrome de Prader-Willi / Angelman": "متلازمة برادر-ويلي / أنجيلمان",
+    "15q11.2–q13.1": "15q11.2–q13.1",
+    "chr15:23.6–28.6 Mb (GRCh38)": "chr15:23.6–28.6 Mb (GRCh38)",
+    "SNRPN (PWS) / UBE3A (AS)": "SNRPN (PWS) / UBE3A (AS)",
+    "No limite da alta resolução (~5,2 Mb) — pode sugerir deleção, mas requer confirmação molecular + metilação.": "على حدود الدقة العالية (~5.2 Mb) - قد يشير إلى حذف، لكنه يتطلب تأكيداً جزيئياً + مثيلة.",
+    "2 controles (CEP15) + 1 sinal SNRPN vermelho → Deleção confirmada (não distingue origem parental).": "2 ضوابط (CEP15) + إشارة SNRPN حمراء واحدة → حذف مؤكد (لا يميز الأصل الأبوي).",
+    "Queda de log₂ ≈ −1,00 de 5,2 Mb entre breakpoints BP1/BP2 e BP3 (SNP-array/MS-MLPA define origem parental).": "انخفاض log₂ ≈ −1.00 بمقدار 5.2 Mb بين نقاط الانقسام BP1/BP2 وBP3 (SNP-array/MS-MLPA يحدد الأصل الأبوي).",
+    "Síndrome de Smith-Magenis": "متلازمة سميث-ماجينيس",
+    "17p11.2": "17p11.2",
+    "chr17:16.7–20.4 Mb (GRCh38)": "chr17:16.7–20.4 Mb (GRCh38)",
+    "RAI1 (gene crítico)": "RAI1 (الجين الحرج)",
+    "Frequentemente normal (~3,7 Mb abaixo do limiar padrão de 5 Mb).": "غالباً طبيعي (~3.7 Mb أقل من عتبة القياس 5 Mb).",
+    "2 sinais verdes (17q) + 1 sinal vermelho (RAI1) → Microdeleção intersticial 17p11.2.": "2 إشارات خضراء (17q) + إشارة حمراء واحدة (RAI1) → حذف صغير بيني 17p11.2.",
+    "Queda de log₂ ≈ −1,00 em 3,7 Mb flanqueada por LCRs (NAHR).": "انخفاض log₂ ≈ −1.00 في 3.7 Mb محاط بـ LCRs (NAHR).",
+    "Charcot-Marie-Tooth Tipo 1A (Duplicação)": "اعتصاب الأعصاب الحركية والحسية الوراثي نوع 1A (التضاعف)",
+    "17p12": "17p12",
+    "chr17:14.1–15.5 Mb (GRCh38)": "chr17:14.1–15.5 Mb (GRCh38)",
+    "PMP22 (efeito de dosagem 3×)": "PMP22 (تأثير الجرعة 3×)",
+    "Normal — microduplicação de 1,4 Mb indetectável por citogenética clássica.": "طبيعي - تضاعف صغير 1.4 Mb غير قابل للكشف بواسطة الوراثة الخلوية التقليدية.",
+    "2 sinais verdes (controle) + 3 sinais vermelhos em interfase (sonda PMP22) → Duplicação em tandem.": "2 إشارات خضراء (تحكم) + 3 إشارات حمراء في الطور البيني (مسبار PMP22) → تضاعف في سلسلة (tandem).",
+    "Ganho de log₂(3/2) ≈ +0,58 em 1,4 Mb confirmando triplicação de dose do gene PMP22.": "كسب log₂(3/2) ≈ +0.58 في 1.4 Mb مؤكداً تثليث جرعة الجين PMP22.",
+    "Controle Euploide Normal (Sem CNV)": "تحكم ثنائي الصيغة طبيعي (بدون تباين عدد النسخ CNV)",
+    "22q11.21 (Referência)": "22q11.21 (مرجع)",
+    "Dosagem diploide normal (2 cópias)": "جرعة ثنائية الصبغية طبيعية (نسختان)",
+    "Normal (46,XX/XY) — sem alterações numéricas ou estruturais visíveis.": "طبيعي (46,XX/XY) - لا توجد تغيرات عددية أو هيكلية مرئية.",
+    "2 sinais verdes (controle) + 2 sinais vermelhos (alvo) → Padrão diploide normal.": "إشارتان خضراوان (تحكم) + إشارتان حمراوان (هدف) -> نمط ثنائي الصبغية طبيعي.",
+    "Sondas distribuídas em torno de log₂(2/2) = 0,00 sem desvios significativos.": "المسابير موزعة حول log₂(2/2) = 0.00 دون انحرافات كبيرة.",
+    ", nuclease =": ", nuclease =",
+    "&& pam[1] ===": "&& pam[1] ===",
+    "&& pam[2] ===": "&& pam[2] ===",
+    "&& pam[3] !==": "&& pam[3] !==",
+    "Homozigose recessiva (aa) mascara o locus B — ex.: pelagem de labradores (B=preto, b=marrom, aa=dourado).": "متماثل اللواقح المتنحي (aa) يخفي موضع الجين B - مثال: لون فرو الكلاب المستردة (Labrador) (B=أسود، b=بني، aa=ذهبي).",
+    "Recombinante": "معاود الاتحاد",
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%).": "باينز (II-1 غير مصاب مع أخ aa): P(Aa | غير-aa) = 2/3 (66.7%).",
+    "Prole III: F=1/16": "النسل III: F=1/16",
+    "Indeterminada": "غير محدد",
+    "Informe contagens maiores que zero nas classes fenotípicas para calcular ligação e LOD.": "يرجى إدخال أعداد أكبر من الصفر في فئات النمط الظاهري لحساب الارتباط ومعامل الأرجحية (LOD).",
+    "Acoplamento (ABC / abc)": "اقتران (ABC / abc)",
+    "Variante de Significado Incerto (VUS)": "متغير ذو دلالة غير حاسمة (VUS)",
+    "Critérios insuficientes ou conflitantes para classificação definitiva.": "معايير غير كافية أو متضاربة للتصنيف النهائي.",
+    "VUS (Evidências Conflitantes)": "متغير ذو دلالة غير حاسمة (أدلة متضاربة)",
+    "Benigna (Classe 1)": "حميد (الفئة 1)",
+    "Patogênica (Classe 5)": "ممرض (الفئة 5)",
+    "Provavelmente Patogênica (Classe 4)": "ممرض محتمل (الفئة 4)",
+    "Provavelmente Benigna (Classe 2)": "حميد محتمل (الفئة 2)",
+    "MIQE (90–110% ✓)": "MIQE (90–110% ✓)",
+    "Livak (2⁻ΔΔCt)": "ليفاك (Livak) (2⁻ΔΔCt)",
+    "Pfaffl (2001)": "فافل (Pfaffl) (2001)",
+    "Nenhum indivíduo afetado selecionado — clique nos símbolos para marcar afetados/portadores.": "لم يتم اختيار أي فرد مصاب - انقر على الرموز لتحديد المصابين/حملة الصفة.",
+    "Aviso: par parental com mesmo sexo (ajuste Sexo □/○ para avaliar herança mendeliana/ligada ao X/MT)": "تحذير: زوج أبوي من نفس الجنس (اضبط الجنس □/○ لتقييم الوراثة المندلية / المرتبطة بالكروموسوم X / الميتوكوندريا)",
+    "Autossômica Recessiva (AR · fortemente favorecida por consanguinidade =)": "متنحي صبغي جسدي (AR - مدعوم بقوة بزواج الاقارب =)",
+    "Autossômica Recessiva (AR · fortemente sugerida)": "متنحي صبغي جسدي (AR - مقترح بقوة)",
+    "Autossômica Recessiva (AR · possível c/ casamentos de portadores)": "متنحي صبغي جسدي (AR - محتمل مع زواج حاملي الصفة)",
+    "Ligada ao X Recessiva (XR · possível apenas se mãe for portadora assintomática)": "مرتبط بالكروموسوم X متنحي (XR - ممكن فقط إذا كانت الأم حاملة صامتة)",
+    "Mitocondrial (MT)": "ميتوكوندريا (MT)",
+    "Padrão atípico (possível penetrância incompleta, mutação de novo, heterogeneidade ou fenocópia)": "نمط غير نموذجي (احتمال وجود نفاذية غير كاملة، طفرة جديدة، تباين جيني أو محاكاة مظهرية)",
+    "Atual": "الحالي",
+    "Nenhum alinhamento local positivo (Score = 0) encontrado entre as sequências com esta matriz/penalidades.": "لا يوجد محاذاة محلية إيجابية (درجة = 0) وجدت بين التسعيرات باستخدام هذه المصفوفة/العقوبات.",
+    "Abaixo de Z = 3": "أقل من Z = 3",
+    "CBS: CN=1": "CBS: CN=1",
+    "CBS: CN=3": "CBS: CN=3",
+    "Diluição Seriada (log₁₀) · Faixa verde = MIQE (E 90–110%, Slope −3,58 a −3,10)": "تخفيف تسلسلي (log₁₀) · نطاق أخضر = MIQE (الكفاءة E 90–110%، الميل −3.58 إلى −3.10)",
+    ", mutSeq =": ", mutSeq =",
+    ", zygosity =": ", zygosity =",
+    ") : (b1 ||": ") : (b1 ||",
+    ") polyAttrs[": ") polyAttrs[",
+    "Consang. (=)": "قرابة دموية (=)",
+    "Mutação no sítio da alolactose: LacI permanece ligado ao operador mesmo com lactose.": "طفرة في موقع الألوكتوز: يظل LacI مرتبطاً بالمشغل (operator) حتى في وجود اللاكتوز.",
+    "Merodiploide F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺": "ميروديبلويد F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺",
+    "Oᶜ atua apenas em cis: mantém lacZ⁻Y⁺A⁺ transcrito constitutivamente (mesmo sem lactose), enquanto o alelo funcional Z⁺ sob O⁺ segue reprimido por LacI⁺ em trans até a indução!": "يعمل Oᶜ في وضع cis فقط: يبقي lacZ⁻Y⁺A⁺ منسوخاً بشكل تأسيسي (حتى بدون لاكتوز)، بينما يظل الأليل الوظيفي Z⁺ تحت سيطرة O⁺ مثبطاً بواسطة LacI⁺ في وضع trans حتى حدوث التحريض!",
+    "Merodiploide F': IˢO⁺Z⁺ / I⁺O⁺Z⁺": "ميروديبلويد F': IˢO⁺Z⁺ / I⁺O⁺Z⁺",
+    "lacIˢ difunde no citoplasma (efeito trans-dominante), bloqueando ambos os operadores O⁺ mesmo com alolactose.": "ينتشر lacIˢ في السيتوبلازم (تأثير مهيمن في وضع trans)، مما يغلق كلا المشغلين O⁺ حتى في وجود الألوكتوز.",
+    "Reprimido (OFF)": "مثبط (مغلق OFF)",
+    "Bloqueio Irreversível (lacIˢ trans-dominante)": "حظر لا رجعة فيه (lacIˢ مهيمن في وضع trans)",
+    "Z⁺ Reprimido em trans (Oᶜ transcreve apenas lacZ⁻Y⁺A⁺ em cis)": "Z⁺ مثبط في وضع trans (Oᶜ ينسخ فقط lacZ⁻Y⁺A⁺ في وضع cis)",
+    "Reprimido (LacI no Operador)": "مثبط (LacI على المشغل)",
+    "Cis-Restrito: Z⁺ funcional induzido (Oᶜ só afeta lacZ⁻Y⁺A⁺ em cis)": "مقيد بوضع Cis: تم تحفيز Z⁺ الوظيفي (Oᶜ يؤثر فقط على lacZ⁻Y⁺A⁺ في وضع cis)",
+    "Transcrição Máxima (ON · cAMP-CAP ativo)": "أقصى نسخ (مفتوح ON · cAMP-CAP نشط)",
+    "Transcrição Basal Constitutiva (~15% · ↓cAMP-CAP, independe de LacY)": "نسخ أساسي تأسيسي (~15% · ↓cAMP-CAP، مستقل عن LacY)",
+    "Transcrição Basal Muito Baixa (~4% · Exclusão de Indutor + ↓cAMP-CAP)": "نسخ أساسي منخفض جداً (~4% · استبعاد المحرض + ↓cAMP-CAP)",
+    "lacZ · lacY · lacA abundantes": "lacZ · lacY · lacA وفيرة",
+    "lacZ · lacY · lacA basais (~15% sem cAMP-CAP)": "lacZ · lacY · lacA أساسية (~15% بدون cAMP-CAP)",
+    "lacZ · lacY · lacA traços (~4% · ~12% só c/ IPTG)": "lacZ · lacY · lacA آثار (~4% · ~12% فقط مع IPTG)",
+    "Transcrito ausente": "النسخ غائب",
+    "Alta (↓cAMP + EIIA^Glc inibe LacY)": "عالي (↓cAMP + EIIA^Glc تثبط LacY)",
+    "Baixa (↑cAMP-CAP)": "منخفض (↑cAMP-CAP)",
+    "Presente (Alolactose)": "موجود (ألوكتوز)",
+    "1–2 (Pausa) + 3–4 (Terminador por ausência de ribossomo)": "1–2 (استراحة) + 3–4 (مُنهٍّ ناتج عن غياب الريبوسوم)",
+    "Atenuação Constitutiva (Sem Tradução de trpL · ~1%)": "توهين تأسيسي (بدون ترجمة لـ trpL · ~1%)",
+    "Sem ribossomo traduzindo trpL (14 aa), formam-se os grampos 1–2 e 3–4 terminador — demonstrando o acoplamento transcrição-tradução bacteriano.": "في غياب ريبوسوم يترجم trpL (14 حمضاً أمينياً)، تتشكل العروتان 1–2 و3–4 المُنهية - مما يبرهن على اقتران النسخ بالترجمة البكتيرية.",
+    "3–4 (Terminador Rho-independente + UUUUU-3')": "3–4 (مُنهٍّ مستقل عن رو (Rho-independent) + UUUUU-3')",
+    "Reprimido (TrpR ~70×) & Atenuado (~10× · OFF ~2%)": "مثبط (TrpR ~70×) ومُوهَّن (~10× · مغلق OFF ~2%)",
+    "Trp alto (↑ Trp-tRNA^Trp): TrpR-Trp bloqueia trpO (~70×) e ribossomo atravessa UGG-UGG parando apenas no STOP do líder trpL (14 aa), cobrindo o seg. 2 e formando o grampo terminador 3–4.": "مستوى trp مرتفع (↑ Trp-tRNA^Trp): يقوم TrpR-Trp بحظر trpO (~70×) ويعبر الريبوسوم UGG-UGG متوقفاً فقط عند إيقاف trpL الرئيسي (14 حمضاً أمينياً)، مغطياً القطعة 2 ومشكلًا العروة المُنهية 3–4.",
+    "3–4 (Atenuação parcial predominante)": "3–4 (توهين جزئي سائد)",
+    "Atenuação Parcial (~28%)": "توهين جزئي (~28%)",
+    "Trp moderado: operador parcialmente livre, porém disponibilidade suficiente de Trp-tRNA^Trp permite tradução rápida de trpL e terminação em 3–4 na maioria das transcrições.": "Trp معتدل: المشغل فارغ جزئياً، ومع ذلك فإن التوافر الكافي لـ Trp-tRNA^Trp يسمح بالترجمة السريعة لـ trpL والإنهاء عند 3–4 في معظم عمليات النسخ.",
+    "2–3 (Antiterminador · após pausa 1–2)": "2–3 (مضاد للإنهاء · بعد الاستراحة 1–2)",
+    "Antiterminação Ativa (ON · ~98%)": "مضاد إنهاء نشط (مفتوح ON · ~98%)",
+    "Reparo por Excisão de Base (BER)": "إصلاح استئصال القواعد (BER)",
+    "Bases oxidadas (8-oxoG), desaminação (C→U), quebras de fita simples (SSB)": "قواعد مؤكسدة (8-oxoG)، نزع الأمين (C→U)، كسور الشريط المفرد (SSB)",
+    "DNA Glicosilase (OGG1)": "نازع غليكوزيل الدنا (OGG1)",
+    "Pol β": "بوليميراز بيتا (Pol β)",
+    "Alta (1 nt ou patch longo 2–10 nt)": "عالي (1 نيوكليوتيد أو قطعة طويلة 2–10 نيوكليوتيد)",
+    "Todas as fases (G1/S/G2)": "جميع المراحل (G1/S/G2)",
+    "Polipose associada a MUTYH (MAP) · Polipose por NTHL1 · Síndrome Hiper-IgM tipo 5 (UNG) · AOA1 (APTX)": "السلائل المرتبطة بـ MUTYH (MAP) · السلائل المرتبطة بـ NTHL1 · متلازمة نقص المناعة المشترك المرتبط بـ IgM النوع 5 (UNG) · ترنح المخيخ ونقص العبارة الصباغية (AOA1 - APTX)",
+    "Reparo por Excisão de Nucleotídeo (NER)": "إصلاح استئصال النيوكليوتيدات (NER)",
+    "Lesões volumosas: dímeros de pirimidina por UV (CPD / 6-4PP) e adutos de cisplatina": "آفات ضخمة: ثنائيات البيريميدين الناتجة عن الأشعة فوق البنفسجية (CPD / 6-4PP) ومعقدات السيسبلاتين",
+    "TFIIH (XPB/XPD)": "TFIIH (XPB/XPD)",
+    "XPF–ERCC1 & XPG": "XPF–ERCC1 & XPG",
+    "Pol δ/ε + LIG1": "Pol δ/ε + LIG1",
+    "Alta (excisão de ~24–32 nt)": "عالي (استئصال ~24–32 نيوكليوتيد)",
+    "G1 / S / G2 (GG-NER e TC-NER)": "G1 / S / G2 (GG-NER و TC-NER)",
+    "Xeroderma Pigmentoso (XP) · Síndrome de Cockayne": "جفاف الجلد المتقرن (XP) · متلازمة كوكين (Cockayne)",
+    "Reparo de Pareamento Incorreto (MMR)": "إصلاح عدم التوافق (MMR)",
+    "Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H)": "أخطاء التضاعف وحلقات الإدخال/الحذف في الدنا الساتلي المصغر (MSI-H)",
+    "MutSα (MSH2–MSH6)": "MutSα (MSH2–MSH6)",
+    "MutLα (MLH1–PMS2)": "MutLα (MLH1–PMS2)",
+    "Pol δ + LIG1": "Pol δ + LIG1",
+    "Muito Alta (reduz erro em ~1000×)": "عالي جداً (يقلل الأخطاء بنحو 1000 ضعف)",
+    "Pós-replicativo (Fase S / G2)": "ما بعد التضاعف (المرحلة S / G2)",
+    "Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "متلازمة لينش (Lynch) (سرطان القولون والمستقيم وسرطان بطانة الرحم)",
+    "Recombinação Homóloga (HR)": "إعادة التركيب المتماثل (HR)",
+    "Quebras de fita dupla (DSB) e colapso de forquilhas de replicação": "كسور الشريط المزدوج (DSB) وانهيار شوكات التضاعف",
+    "MRN (MRE11–RAD50–NBS1)": "MRN (MRE11–RAD50–NBS1)",
+    "RAD51 (invasão de fita)": "RAD51 (غزو الشريط)",
+    "Livre de erro (usa cromátide irmã como molde)": "خالية من الأخطاء (تستخدم الكروماتيد الشقيق كقالب)",
+    "S e G2 (requer cromátide irmã)": "S و G2 (يتطلب كروماتيد شقيق)",
+    "Síndrome Mama/Ovário Hereditária (BRCA1/BRCA2) · Anemia de Fanconi": "متلازمة سرطان الثدي والمبيض الوراثي (BRCA1/BRCA2) · فقر دم فانكوني",
+    "Junção de Extremidades Não Homólogas (NHEJ)": "وصل الأطراف غير المتماثلة (NHEJ)",
+    "Quebras de fita dupla (DSB) por radiação ionizante ou V(D)J": "كسور الشريط المزدوج (DSB) الناتجة عن الإشعاع المؤين أو V(D)J",
+    "Artemis": "أرتيميس",
+    "Pol μ/λ": "Pol μ/λ",
+    "Propensa a pequenos Indels (1–5 pb)": "عرضة للإنديلات الصغيرة (1–5 pb)",
+    "Todas (dominante em G0/G1)": "الجميع (سائد في G0/G1)",
+    "Imunodeficiência Combinada Grave (SCID radiossensível) · Síndrome LIG4 (LIG4)": "نقص المناعة المكتسبة الشديد (SCID الحساس للإشعاع) · متلازمة LIG4 (LIG4)",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular)": "الفتك الاصطناعي (ورم BRCA⁻/⁻ بعد فقد الزيجوت LOH · موت الخلية)",
+    "Janela Terapêutica (Célula Somática Portadora BRCA⁺/⁻ Preservada)": "نافذة العلاج (خلية جسدية حاملة BRCA⁺/⁻ محفوظة)",
+    "Embora portador germinativo heterozigoto, o alelo selvagem residual garante HR funcional (BRCA⁺/⁻), preservando tecidos normais enquanto ataca seletivamente o tumor BRCA⁻/⁻.": "على الرغم من كون الحامل الجرثومي متخالف الزيجوت، فإن الأليل البري المتبقي يضمن إعادة تركيب متماثل وظيفي (BRCA⁺/⁻)، مما يحافظ على الأنسجة الطبيعية بينما يهاجم انتقائياً ورم BRCA⁻/⁻.",
+    "Sobrevivência Preservada (Célula Normal BRCA⁺/⁺ com HR Ativa)": "بقاء محتفظ به (خلية طبيعية BRCA⁺/⁺ ذات إعادة تركيب متماثل نشط)",
+    "PARPi gera DSBs associados à forquilha S, mas BRCA1/BRCA2/RAD51 íntegros resgatam o DNA por Recombinação Homóloga sem erro.": "تنتج مثبات PARP (PARPi) كسور شريط مزدوج مرتبطة بشوكة S، لكن BRCA1/BRCA2/RAD51 السليمة تنقذ الحمض النووي عن طريق إعادة التركيب المتماثل بدون أخطاء.",
+    "Sobrevivência Tumoral (BRCA⁻/⁻ compensado por BER/PARP1)": "بقاء الورم (BRCA⁻/⁻ معوض بواسطة BER/PARP1)",
+    "Mesmo com HR deficiente pós-LOH (BRCA⁻/⁻), o reparo rápido de SSBs por PARP1 evita o colapso de forquilhas e mantém o tumor viável.": "حتى مع نقص إعادة التركيب المتماثل بعد LOH (BRCA⁻/⁻)، فإن الإصلاح السريع لشريط مفرد (SSB) بواسطة PARP1 يمنع انهيار شوكات التضاعف ويحافظ على بقاء الورم.",
+    "Homeostase Somática (Portador BRCA⁺/⁻ sem PARPi)": "التوازن الجسدي (حامل BRCA⁺/⁻ بدون PARPi)",
+    "Homeostase Genômica (BER/PARP1 + HR/BRCA⁺/⁺ Íntegros)": "التوازن الجينومي (BER/PARP1 + إعادة تركيب متماثل/BRCA⁺/⁺ سليمة)",
+    "HR e BER/PARP1 cooperam mantendo estabilidade cromossômica.": "تتعاون إعادة التركيب المتماثل و BER/PARP1 في الحفاظ على استقرار الصبغيات.",
+    "Cromatina Intermediária / Bivalente": "الكروماتين الوسيط / ثنائي التكافؤ",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa)": "الهيوكروماتين المفتوح (المحفز متاح · Pol II نشط)",
+    "Heterocromatina Condensada (Silenciamento Epigenético)": "الهيتروكروماتين المكثف (الإسكات الجيني فوق الجينومي)",
+    "Ilha CpG promotora 5mC ↑ + H3K27me3 (facult.) / H3K9me3 (constit.)": "جزيرة CpG للمحفز 5mC ↑ + H3K27me3 (اختياري) / H3K9me3 (أساسي)",
+    "Ilha CpG promotora hipometilada": "جزيرة CpG للمحفز منخفضة الميثيل",
+    "H3K9ac/H3K27ac ↑ (HAT)": "H3K9ac/H3K27ac ↑ (HAT)",
+    "Histonas hipoacetiladas (HDAC)": "هيستونات منخفضة الأسيتيل (HDAC)",
+    "Normal 15q11.2–q13.1 (Imprinting Balanceado)": "طبيعي 15q11.2–q13.1 (بصمة جينية متوازنة)",
+    "SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios": "SNRPN/NDN نشط (غير ميثيل) · UBE3A مسكت في الخلايا العصبية",
+    "SNRPN metilado (silenciado) · UBE3A ativo em neurônios": "SNRPN ميثيل (مسكت) · UBE3A نشط في الخلايا العصبية",
+    "Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal.": "التعبير الأحادي الأليل الفسيولوجي لـ SNRPN (الأب) و UBE3A (الأم) → نمط ظاهري طبيعي.",
+    "MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.": "MS-MLPA: 50% أليل أبوي غير ميثيل + 50% أليل أمومي ميثيل.",
+    "Prader-Willi (Deleção Paterna 15q11-q13 · ~70%)": "متلازمة برادر-ويلي (حذف أبوي 15q11-q13 · ~70%)",
+    "DELETADO (ausência de alelo paterno ativo para SNRPN/SNORD116)": "محذوف (غياب الأليل الأبوي النشط لـ SNRPN/SNORD116)",
+    "SNRPN metilado por imprinting materno (silenciado)": "SNRPN ميثيل بواسطة البصمة الأمومية (مسكت)",
+    "Síndrome de Prader-Willi: hipotonia neonatal, hiperfagia e obesidade infantil.": "متلازمة برادر-ويلي: نقص توتر العضلات الوليدي، الشره المرضي، وسمنة الطفولة.",
+    "MS-MLPA: apenas banda metilada (materna) detectada em 15q11.2.": "MS-MLPA: تم اكتشاف حزام ميثيل (أمومي) فقط في 15q11.2.",
+    "Prader-Willi (Dissomia Uniparental Materna · UPDmat ~25%)": "متلازمة برادر-ويلي (التصاوغ الأحادي الأبوي الأمومي · UPDmat ~25%)",
+    "Ausente (duas cópias 15q maternas herdadas sem alelo paterno)": "غائب (نسختان من 15q الأمومية موروثة بدون أليل أبوي)",
+    "2× cópias maternas (ambas SNRPN metiladas/silenciadas · UBE3A 2×)": "2× نسخ أمومية (كلا SNRPN ميثيل/مسكت · UBE3A 2×)",
+    "Síndrome de Prader-Willi sem deleção visível em aCGH (requer MS-MLPA ou SNP-array).": "متلازمة برادر-ويلي بدون حذف مرئي في aCGH (تتطلب MS-MLPA أو مصفوفة SNP).",
+    "Dosagem 2 cópias normal, porém 100% metilação materna em SNRPN.": "جرعة نسختين طبيعية، لكن 100% ميثيل أمومي في SNRPN.",
+    "Angelman (Deleção Materna 15q11-q13 · ~70%)": "متلازمة أنجيلمان (حذف أمومي 15q11-q13 · ~70%)",
+    "UBE3A silenciado fisiologicamente pelo RNA antissenso UBE3A-ATS paterno": "UBE3A مسكت فسيولوجياً بواسطة RNA المضاد UBE3A-ATS الأبوي",
+    "DELETADO (perda da cópia neuronal funcional de UBE3A)": "محذوف (فقدان النسخة العصبية الوظيفية لـ UBE3A)",
+    "Síndrome de Angelman: ataxia, crises epilépticas, ausência de fala e riso frequente.": "متلازمة أنجيلمان: رنح، نوبات صرع، غياب الكلام، وضحك متكرر.",
+    "MS-MLPA: apenas banda não metilada (paterna) detectada em 15q11.2.": "MS-MLPA: تم اكتشاف حزام غير ميثيل (أبوي) فقط في 15q11.2.",
+    "Angelman (Dissomia Uniparental Paterna · UPDpat ~5%)": "متلازمة أنجيلمان (التصاوغ الأحادي الأبوي الأبوي · UPDpat ~5%)",
+    "2× cópias paternas (ambas com UBE3A silenciado em neurônios)": "2× نسخ أبوية (كلاهما مع UBE3A مسكت في الخلايا العصبية)",
+    "Ausente (zero cópia ativa de UBE3A no córtex/hipocampo)": "غائب (صفر نسخة نشطة من UBE3A في القشرة/الحصين)",
+    "Síndrome de Angelman com cariótipo/aCGH quantitativo normal.": "متلازمة أنجيلمان مع نمط نووي/aCGH كمي طبيعي.",
+    "Dosagem 2 cópias, 0% metilação materna em SNRPN.": "جرعة نسختين، 0% ميثيل أمومي في SNRPN.",
+    "Angelman (Mutação Patogênica em UBE3A Materno · ~10–15%)": "متلازمة أنجيلمان (طفرة ممرضة في UBE3A الأمومي · ~10–15%)",
+    "UBE3A silenciado fisiologicamente em neurônios pelo transcrito antissenso UBE3A-ATS": "UBE3A مسكت فسيولوجياً في الخلايا العصبية بواسطة النص المضاد UBE3A-ATS",
+    "1 cópia materna presente, porém com variante patogênica LOF em UBE3A": "نسخة أمومية واحدة موجودة، ولكن مع متغيّر ممرض لفقدان الوظيفة (LOF) في UBE3A",
+    "Síndrome de Angelman com MS-MLPA 100% NORMAL (armadilha diagnóstica clássica: exige sequenciamento de UBE3A!).": "متلازمة أنجيلمان مع MS-MLPA طبيعي 100% (فخ تشخيصي كلاسيكي: يتطلب تسلسل UBE3A!).",
+    "Lionização (Inativação do X · lncRNA XIST / Corpúsculo de Barr)": "اللايونيز (تثبيط الكروموسوم X · lncRNA XIST / جسيم بار)",
+    "Em 46,XX: escolha aleatória (~50:50) no embrião entre Xᵖᵃᵗ ou Xᵐᵃᵗ": "في 46,XX: اختيار عشوائي (~50:50) في الجنين بين Xᵖᵃᵗ أو Xᵐᵃᵗ",
+    "XIST recobre o X inativo recrutando PRC2 (H3K27me3) e metilação de ilhas CpG": "يغطي XIST الكروموسوم X غير النشط مجنداً PRC2 (H3K27me3) وميثيل جزر CpG",
+    "Compensação de dose gênica e mosaicismo funcional (ex.: pelagem cálico / portadoras DMD/G6PD).": "تعويض جرعة الجينات والتطويق الفسيفسائي الوظيفي (مثل: فرو كاليكو / حاملات DMD/G6PD).",
+    "NMD Ativado (Degradação do RNAm)": "NMD مفعل (تدهور الرنا المرسال mRNA)",
+    "Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "فقدان الوظيفة (قصور متخالف الزيجوت / Haploinsufficiency): تم تدهور النص عبر UPF1/SMG6 قبل تراكم الببتيد المبتور.",
+    "Escape Proximal ao Início (Lindeboom 2016): interação PABPC1/eIF4G ou reiniciação traducional em AUG alternativo reduz drasticamente eficiência do NMD.": "الهروب القريب من البداية (Lindeboom 2016): تفاعل PABPC1/eIF4G أو إعادة بدء الترجمة في AUG بديل يقلل بشكل كبير من كفاءة NMD.",
+    "Exceção clássica: presença de íntron/EJC na 3'-UTR após o PTC (seja no final do penúltimo éxon ou no último éxon) recruta UPF1 e desencadeia NMD.": "الاستثناء الكلاسيكي: وجود إنترون/EJC في 3'-UTR بعد PTC (سواء في نهاية الإكسون قبل الأخير أو الإكسون الأخير) يجند UPF1 ويحفز NMD.",
+    "Escape ao NMD (PTC no Último Éxon)": "الهروب من NMD (PTC في الإكسون الأخير)",
+    "Proteína Truncada Estável: o ribossomo remove a última EJC (−24 nt antes da junção) por proximidade antes de montar o complexo UPF1.": "بروتين مبتور مستقر: يقوم الريبوسوم بإزالة آخر EJC (−24 nt قبل الوصلة) عن طريق القارب قبل تجميع مركب UPF1.",
+    "Eficiência Intermediária de NMD: fração variável escapa gerando mistura de haploinsuficiência e peptídeo truncado.": "كفاءة NMD الوسيطة: جزء متغيّر يهرب مولداً مزيجاً من القصور والببتيد المبتور.",
+    "Codeína (Analgesia) / Tamoxifeno": "كودايين (مسكن للألم) / تاموكسيفين",
+    ", fmt =": ", fmt =",
+    ", sample =": ", sample =",
+    ")) ? rec.AD.split(": ")) ? rec.AD.split(",
+    "Sugestiva de Somática ou Mosaicismo": "تدل على الجسدية أو الفسيفسائية",
+    "Artefato / Baixa Qualidade": "مصطنع / جودة منخفضة",
+    "Homozigoto Referência (0/0)": "متماثل الزيجوت المرجعي (0/0)",
+    "Genótipo 1/1 (VAF N/D)": "التركيب الجيني 1/1 (VAF غير متوفر N/D)",
+    "Genótipo Heterozigoto (VAF N/D)": "التركيب الجيني متخالف الزيجوت (VAF غير متوفر N/D)",
+    "Discordância GT×VAF (VAF ≥85% c/ GT 0/1)": "عدم توافق GT×VAF (VAF ≥85% مع GT 0/1)",
+    "Compatível c/ Germinativa Hom": "متوافق مع جرثومي متماثل الزيجوت (Hom)",
+    "Discordância GT×VAF (VAF Het c/ GT 1/1)": "عدم توافق GT×VAF (VAF متخالف مع GT 1/1)",
+    "Compatível c/ Germinativa Het": "متوافق مع جرثومي متخالف الزيجوت (Het)",
+    "Sugestiva de Somática ou Mosaicismo (discordante de GT 1/1)": "تدل على الجسدية أو الفسيفسائية (غير متوافقة مع GT 1/1)",
+    "HTT (4p16.3)": "HTT (4p16.3)",
+    "Doença de Huntington": "مرض هنتغتون",
+    "Poliglutamina (Éxon 1)": "عديد الجلوتامين (الإكسون 1)",
+    "FMR1 (Xq27.3)": "FMR1 (Xq27.3)",
+    "Ligada ao X (penetrância incompleta em mulheres · lionização)": "مرتبط بالكروموسوم X (نفاذية غير كاملة لدى الإناث · اللايونيز)",
+    "DMPK (19q13.3)": "DMPK (19q13.3)",
+    "Distrofia Miotônica Tipo 1": "ضمور العضلات التوتري من النوع 1",
+    "3'-UTR (Sequestro MBNL1)": "3'-UTR (احتجاز MBNL1)",
+    "FXN (9q21.11)": "FXN (9q21.11)",
+    "Ataxia de Friedreich": "رنح فريدريك",
+    "Íntron 1 (Perda de frataxina · herança AR bialélica)": "الإنترون 1 (فقدان الفراتاكسين · وراثه متنحية صبغية جسدية ثنائية الأليل AR)",
+    "Alelo Normal": "أليل طبيعي",
+    "Mutação Completa (Metilação FMR1)": "طفرة كاملة (ميثيل FMR1)",
+    "Hipermetilação da ilha CpG silencia FMRP (X Frágil).": "فرط ميثيل جزيرة CpG يُسكت FMRP (متلازمة الهشاشة X).",
+    "Alelo Expandido AR (≥66× GAA)": "أليل موسع متنحي صبغوي جسدي AR (≥66× GAA)",
+    "Faixa Patogênica Completa": "نطاق ممرض كامل",
+    "Pré-Mutação (55–200× CGG)": "ما قبل الطفرة (55–200× CGG)",
+    "Penetrância Reduzida": "نفاذية منخفضة",
+    "Alelo Intermediário (Zona Cinza)": "أليل وسيط (المنطقة الرمادية)",
+    "Indivíduo assintomático, porém com risco de expansão na linhagem germinativa.": "فرد عديم الأعراض، ولكنه معرض لخطر التوسع في السلالة الجرثومية.",
+    "G1 (Avô/Avó)": "G1 (الجد/الجدة)",
+    "G2 (Pai/Mãe)": "G2 (الأب/الأم)",
+    "G3 (Filho/Filha)": "G3 (الابن/الابنة)",
+    ", vafStr, gqStr,": ", vafStr, gqStr,",
+    ", genotype ===": ", genotype ===",
+    "BRCA⁺/⁺ / Sem PARPi": "BRCA⁺/⁺ / بدون PARPi",
+    "BRCA⁺/⁺ / +PARPi": "BRCA⁺/⁺ / +PARPi",
+    "Tecido Sadio": "نسيج سليم",
+    "DELETADO (CN=1)": "محذوف (CN=1)",
+    "1×NM": "1×NM",
+    "2×NM": "2×NM",
+    ": (isIns ?": ": (isIns ?",
+    "Par 9 / der(9)": "الزوج 9 / der(9)",
+    "Par 22 / der(22)": "الزوج 22 / der(22)",
+    "Segreg. Indep. (r=50% · 100% meioses c/ troca)": "توزيع مستقل (r=50% · 100% انقسامات اختزالية مع حدوث تبادل)",
+    "Ligação Completa (r = 0 · Distância A–B = 0 cM)": "ارتباط كامل (r = 0 · المسافة A–B = 0 cM)",
+    "), pct: pPct, freq: (1 - rSafe) / 2, kind:": "), pct: pPct, freq: (1 - rSafe) / 2, kind:",
+    "), pct: rPct, freq: rSafe / 2, kind:": "), pct: rPct, freq: rSafe / 2, kind:",
+    "Segregação independente (r = 0,50 · d → ∞ · 1:1:1:1 ou 9:3:3:1)": "توزيع مستقل (r = 0.50 · d → ∞ · 1:1:1:1 أو 9:3:3:1)",
+    "Estimativa q = √(aa/N)": "التقدير q = √(aa/N)",
+    ": (isRobDonor ?": ": (isRobDonor ?",
+    "a montante; corte escalonado": "منبعي؛ قطع متدرج",
+    "Observado": "الملاحظ",
+    "Esperado (HW)": "المتوقع (HW)",
+    "com p̂ estimado; gl = 2, crítico": "مع p̂ المقدر؛ درجات الحرية = 2، حرج",
+    "; variância de deriva por geração": "; تباين الانحراف الوراثي لكل جيل",
+    "Cromossomo Filadélfia — LMC (46,XY,t(9;22))": "كروموسوم فيلادلفيا — ابيضاض الدم النخوي المزمن (46,XY,t(9;22))",
+    "Translocação Robertsoniana (45,XX,rob(14;21))": "تبادل روبرتسوني (45,XX,rob(14;21))",
+    "Ovogênese": "تكون البويضات",
+    "Espermatogênese": "تكون الحيوانات المنوية",
+    "Invisível (< 5 Mb)": "غير مرئي (< 5 Mb)",
+    "; pares 13–15 (D) e 21–22 (G) são acrocêntricos com satélites NOR.": "; الأزواج 13–15 (D) و 21–22 (G) هي كروموسومات متوسطة المركز ذات أقمار تابعة لمنطقة المنظم النووي (NOR).",
+    "Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou \"HBB Diagnóstico (294 pb)\").": "يجب أن تتمتع تسلسلات الترميز بطول 28 nt على الأقل لتصميم زوج من البرايمرات (استخدم HBB بطول 57 nt أو \"تشخيص HBB (294 pb)\").",
+    "P · Patogênica (Classe 5)": "P · ممرض (الفئة 5)",
+    "LP · Provavelmente Patogênica (Classe 4)": "LP · ممرض محتمل (الفئة 4)",
+    "VUS · Significado Incerto (Classe 3)": "VUS · ذو دلالة غير مؤكدة (الفئة 3)",
+    "LB · Provavelmente Benigna (Classe 2)": "LB · حميد محتمل (الفئة 2)",
+    "B · Benigna (Classe 1)": "B · حميد (الفئة 1)",
+    "; evidências fortes conflitantes classificam como": "; أدلة قوية ومتعارضة تصنفه كـ",
+    "(cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em": "(cAMP-CAP + إطلاق LacI); التوهين النسخي عبر الازدواج 2–3 مقابل 3–4 في",
+    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (تضاعف أليل معدوم!)",
+    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (تضاعف وظيفي · AS ≥ 3.0)",
+    "Codeína (Analgesia)": "كودايين (تسكين الألم)",
+    "Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.": "ملاحظة: في الأورام ذات النقاء العالي أو فقدان dịzigosidad (LOH)، قد تصل المتغيرات الجسدية إلى VAF بنسبة 40–85%؛ يعد الاقتران الجرثومي الطبيعي هو المعيار الذهبي.",
+    "× Codeína/Tamoxifeno;": "× كودايين/تاموكسيفين;",
+    "Síndrome de DiGeorge / Velocardiofacial (22q11.21 · 3 Mb) • Bandas G: Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb). • FISH: 2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada. • aCGH: Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "متلازمة دي جورج / وجهية قلبية وعائية (22q11.21 · 3 Mb) • حزم G: طبيعي (46,XX/XY) — حذف بمقدار 3.0 Mb يقع دون حد الدقة (~5 Mb). • التهجين الفلوري في الموقع (FISH): إشارتان خضراوان (تحكم 22q13) + إشارة حمراء واحدة فقط (TUPLE1/TBX1) → تم تأكيد الحذف الدقيق. • aCGH: انخفاض مفاجئ في log₂(اختبار/مرجع) ≈ −1.00 عند 3.0 Mb (فقدان في حالة التفارغ).",
+    "Operon lac: selecione sua predição no quadro POE acima para revelar o nível de expressão. Trp escasso (↓ Trp-tRNA^Trp): TrpR inativo e ribossomo estaciona nos códons UGG-UGG (seg. 1 de trpL após pausa em 1–2); seg. 2 pareia com seg. 3 formando o grampo antiterminador 2–3 (trpEDCBA transcrito).": "أوبرون اللاكتوز: حدد تنبؤك في لوحة POE أعلاه لكشف مستوى التعبير. نقص التربتوفان (↓ Trp-tRNA^Trp): بروتين TrpR غير نشط والريبوسوم يتوقف مؤقتاً عند كودونات UGG-UGG (القطعة 1 من trpL بعد التوقف عند 1–2)؛ القطعة 2 تتقترن مع القطعة 3 لتكوين حلقة مانع الإنهاء 2–3 (نسخ operon trpEDCBA).",
+    "Reparo de Pareamento Incorreto (MMR) • Lesão-alvo: Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H) • Enzimas-chave: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • Fase do ciclo: Pós-replicativo (Fase S / G2) | Fidelidade: Muito Alta (reduz erro em ~1000×) • Síndrome clínica: Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "إصلاح عدم التطابق (MMR) • الإصابة المستهدفة: أخطاء التضاعف وحلقات الإدخال/الحذف في التسلسلات المتكررة القصيرة (MSI-H) • الإنزيمات الرئيسية: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • مرحلة دورة الخلية: ما بعد التضاعف (المرحلة S / G2) | الدقة: عالية جداً (تقلل الخطأ بنحو ~1000×) • المتلازمة السريرية: متلازمة لينش (HNPCC — سرطان القولون والمستقيم وسرطان بطانة الرحم)",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular) (Viabilidade: 6%) — PARPi aprisiona PARP1 em SSBs e gera gaps pós-replicativos de ssDNA; sem BRCA1/2 (LOH no tumor), HR falha e MMEJ/POLQ + NHEJ caótico levam à catástrofe mitótica.": "الفتك التركيبي (ورم BRCA⁻/⁻ بعد LOH · موت الخلية) (الحيوية: 6%) — مثبطات PARP تحجز PARP1 في الروابط أحادية السلسلة (SSBs) وتنتج فجوات ما بعد التضاعف من الحمض النووي أحادي السلسلة؛ بدون BRCA1/2 (فقدان dịzigosidad في الورم)، تفشل إعادة التركيب المتماثل (HR) وتؤدي آليات MMEJ/POLQ والتثبت غير التام (NHEJ) الفوضوية إلى كارثة انقسامية.",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Imprinting Balanceado)] Alelo Paterno: SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios | Alelo Materno: SNRPN metilado (silenciado) · UBE3A ativo em neurônios Clínica: Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)": "كروماتين حقيقي مفتوح (محفز متاح · Pol II نشط) (جزيرة CpG المحفزة منزوعة الميثيل · H3K9ac/H3K27ac ↑ (HAT)) [طبيعي 15q11.2–q13.1 (بصمة جينية متوازنة)] الأليل الأبوي: SNRPN/NDN نشط (منزوع الميثيل) · UBE3A صامت في الخلايا العصبية | الأليل الأمومي: SNRPN ميثيلي (صامت) · UBE3A نشط في الخلايا العصبية السريرية: تعبير أليل واحد فسيولوجي لـ SNRPN (الأب) و UBE3A (الأم) → نمط ظاهري طبيعي. (MS-MLPA: 50% أليل أبوي غير ميثيلي + 50% أليل أمومي ميثيلي.)",
+    "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390) Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "تفعيل نظام التدهور بوسطة الهراء NMD (130 nt > 55 nt أعلى تقاطع أخير) (الإكسون 2 · التقاطع الأخير عند nt 390) فقدان الوظيفة (قصور الجسيمات): يتم تحلل النص عبر UPF1/SMG6 قبل تراكُم الببتيد المبتور.",
+    "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD)) Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica. Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "HTT (4p16.3) · مرض هنتغتون (ثلاثية CAG · سائد جسدي (AD)) فوق عتبة (40×): نفاذية كاملة وعدم استقرار جسدي/انقسامي اختزالي. التوقع المبكر (انتقال أبوي): G1 (الجد/الجدة): 42× (نطاق ممرض كامل) → G2 (الأب/الأم): 51× (نطاق ممرض كامل) → G3 (الابن/الابنة): 60× (نطاق ممرض كامل)",
+    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (خطي) · هلام PAGE فائق الانخفاض (10–300 pb) · هلام PAGE بنسبة 12% (45 دقيقة): WT → [17 + 7 pb] | الحالي → [24 pb] · يقطع HbA (CTGAG) ولكنه يفقد الموقع في HbS (CTGTG)! ⚠ انتهاء الترحيل (خرج من الهلام): هضم WT: 7 pb، متخالف WT/Mut: 7 pb — قم زيادة النسبة المئوية أو تقليل الوقت",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "متوارثة حصرياً عبر السلالة الأمومية (متقدرات البويضة): الأمهات المصابات تنقلن بنسبة 100% للأبناء والبنات؛ الآباء المصابون (مثال: II-2 → III-5، III-6) ينقلون بنسبة 0%.",
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.": "بيز (II-1 غير مصاب مع شقيق aa): P(Aa | غير مصاب) = 2/3 (66.7%). في عامة السكان (q = 0.02)، التماثل الزيجي q² = 0.04% وحملة الجين 2pq = 3.9%.",
+    "MMR (Reparo de Pareamento Incorreto)": "MMR (إصلاح عدم التطابق)",
+    "LETALIDADE SINTÉTICA": "الفتك التركيبي",
+    "Pós-replicativo": "ما بعد التضاعف",
+    "Muito Alta": "عالية جداً"
+  },
+  "patterns": [
+    [
+      "^A sequência ativa tem (\\d+) nt \\(protospacer \\+ PAM exige ≥23–24 nt contínuos\\)\\.$",
+      "التسلسل النشط يحتوي على $1 نوكليوتيد (الموضع الأولي + PAM يتطلب ≥23-24 نوكليوتيد متواصلة)."
+    ],
+    [
+      "^Genótipos → (.+)$",
+      "الطراز الجيني → $1"
+    ],
+    [
+      "^Fenótipos: (.+)$",
+      "الأنماط الظاهرية: $1"
+    ],
+    [
+      "^(\\d+)% Dominante$",
+      "سائد بنسبة $1%"
+    ],
+    [
+      "^(\\d+)% Recessivo$",
+      "متنحي بنسبة $1%"
+    ],
+    [
+      "^Tipo (AB|A|B|O)$",
+      "النوع $1"
+    ],
+    [
+      "^Tipo (AB|A|B|O): (\\d+)%$",
+      "النوع $1: $2%"
+    ],
+    [
+      "^(\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\. brutas\\)$",
+      "إتحاد ترابطي بنسبة $1% ($2 وحدة خريطة خام)"
+    ],
+    [
+      "^Crossing-over em fase (.+) com taxa de recombinação (\\d+)%$",
+      "العبور في الطور $1 بمعدل إعادة تركيب $2%"
+    ],
+    [
+      "^BIVALENTE 3D \\(PRÓFASE I · (.+)\\)$",
+      "ثنائي ثلاثي الأبعاد (التمهيدي الأول · $1)"
+    ],
+    [
+      "^Meioses c/ quiasma A–B: (\\d+)% \\(r=(\\d+)%\\)$",
+      "الانقسامات الاختزالية مع تصالب A–B: $1% (r=$2%)"
+    ],
+    [
+      "^Total N=(\\d+)$",
+      "إجمالي N=$1"
+    ],
+    [
+      "^DCO esp\\.=([\\d.]+)$",
+      "DCO المتوقع=$1"
+    ],
+    [
+      "^Coincidência c=([\\d.]+)$",
+      "معامل التوافق c=$1"
+    ],
+    [
+      "^Interferência I=([\\d.]+)$",
+      "التداخل I=$1"
+    ],
+    [
+      "^INTERFERÊNCIA I = ([\\d.]+)$",
+      "التداخل I = $1"
+    ],
+    [
+      "^Mapa genético 3 pontos: (.+)$",
+      "خريطة جينية من 3 نقاط: $1"
+    ],
+    [
+      "^MAPA GENÉTICO 3 PONTOS \\((.+)\\)$",
+      "خريطة جينية من 3 نقاط ($1)"
+    ],
+    [
+      "^Esperado \\(N=(\\d+)\\)$",
+      "المتوقع (N=$1)"
+    ],
+    [
+      "^Teste χ² \\(gl=(\\d+)\\)$",
+      "اختبار مربع كاي χ² (درجات الحرية=$1)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Equilíbrio\\)$",
+      "$1 · p=$2 (اتزان)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Desvio\\)$",
+      "$1 · p=$2 (انحراف)"
+    ],
+    [
+      "^Obs (\\d+(?:\\.\\d+)?) / Esp (\\d+(?:\\.\\d+)?)$",
+      "المشاهد $1 / المتوقع $2"
+    ],
+    [
+      "^h² \\(restrita\\) = ([\\d.]+)$",
+      "h² (بالمعنى الضيق) = $1"
+    ],
+    [
+      "^R = h²·S = ([^ ]+) un\\./geração → Média em (\\d+) gerações: (\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?)$",
+      "R = h²·S = $1 وحدة / جيل → المتوسط في $2 أجيال: $3 → $4"
+    ],
+    [
+      "^Sem Bulmer \\(h²=([\\d.]+)\\)$",
+      "بدون بولمر (h²=$1)"
+    ],
+    [
+      "^Efeito Bulmer \\(k=([\\d.]+)\\): h² cai de ([\\d.]+) → ([\\d.]+) \\(Vₐ ([^)]+)\\)$",
+      "تأثير بولمر (k=$1): ينخفض h² من $2 → $3 (Vₐ $4)"
+    ],
+    [
+      "^Média G(\\d+): ([\\d.]+) vs ([\\d.]+) sem Bulmer\\.$",
+      "متوسط G$1: $2 مقابل $3 بدون بولمر."
+    ],
+    [
+      "^Indivíduo ([IVX]+-\\d+) \\(([^,]+), ([^)]+)\\)\\. Clique para alternar estado \\(Normal/Afetado/Portador\\)\\.$",
+      "الفرد $1 ($2, $3). انقر لتبديل الحالة (عادي / مصاب / حامل)."
+    ],
+    [
+      "^Risco & Probabilidade Condicional \\(Bayes\\): (.+)$",
+      "المخاطر والاحتمال الشرطي (باينز): $1"
+    ],
+    [
+      "^Padrões compatíveis \\(NSGC\\): (.+)$",
+      "الأنماط المتوافقة (NSGC): $1"
+    ],
+    [
+      "^(.+) \\(Grupo ([A-G]) · p=(\\d+)%\\)$",
+      "$1 (المجموعة $2 · p=$3%)"
+    ],
+    [
+      "^Diagrama de não-disjunção na (.+) de origem (.+)$",
+      "مخطط عدم الانفصال في $1 من أصل $2"
+    ],
+    [
+      "^n \\+ 1 \\(Dissômico\\)([^|→]*)$",
+      "n + 1 (صبغي إضافي)$1"
+    ],
+    [
+      "^n - 1 \\(Nulissômico\\)([^|→]*)$",
+      "n - 1 (منقوص الصبغي)$1"
+    ],
+    [
+      "^(\\d+)% Trissomia \\(2n\\+1\\)$",
+      "ثلاثي الصبغي بنسبة $1% (2n+1)"
+    ],
+    [
+      "^(\\d+)% Monossomia \\(2n-1\\)$",
+      "أحادية الصبغي بنسبة $1% (2n-1)"
+    ],
+    [
+      "^(\\d+)% Normais$",
+      "عادي بنسبة $1%"
+    ],
+    [
+      "^Gametas: (.+) → Fecundação \\(n\\): (.+)$",
+      "الأمشاج: $1 → الإخصاب (n): $2"
+    ],
+    [
+      "^Gametas: (.+)$",
+      "الأمشاج: $1"
+    ],
+    [
+      "^Fecundação \\(n\\): (.+)$",
+      "الإخصاب (n): $1"
+    ],
+    [
+      "^Comparativo Citogenética Molecular \\((.+)\\): Bandas G, FISH e aCGH$",
+      "مقارنة الوراثة الخلية الجزيئية ($1): تلوين G، التهجين الفلوري (FISH) و aCGH"
+    ],
+    [
+      "^Genes críticos: (.+)$",
+      "الجينات الحرجة: $1"
+    ],
+    [
+      "^Simulador de eletroforese em gel (.+) \\((\\d+) min\\) com ladder e fragmentos de restrição$",
+      "محاكي الرحلان الكهربائي للهلام $1 ($2 دقيقة) مع السلم وشظايا القطع"
+    ],
+    [
+      "^GEL (.+) · (\\d+) min · UV 302 nm$",
+      "الهلام $1 · $2 دقيقة · الأشعة فوق البنفسجية 302 نانومتر"
+    ],
+    [
+      "^Atual Dig\\.: (\\d+) pb · Rf ([\\d.]+)$",
+      "الهضم الحالي: $1 زوج قاعدي · Rf $2"
+    ],
+    [
+      "^Sem Corte: (\\d+) pb · Rf ([\\d.]+)$",
+      "غير مقطوع: $1 زوج قاعدي · Rf $2"
+    ],
+    [
+      "^Eletroferograma Sanger capilar modo (.+) com (\\d+) pb$",
+      "مخطط الرحلان الكهربائي لسانغر الشعري (وضع $1، $2 زوج قاعدي)"
+    ],
+    [
+      "^Superexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "فرط التعبير الجيني ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Subexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "نقص التعبير الجيني ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Curvas de amplificação RT-qPCR em escala (.+) em (\\d+) ciclos$",
+      "منحنيات تضخيم تفاعل البوليميراز المتسلسل الكمي بالوقت الفعلي (مقياس $1، دورات $2)"
+    ],
+    [
+      "^Threshold \\((\\d+)% · arraste\\)$",
+      "العتبة ($1% · سحب)"
+    ],
+    [
+      "^OPERON TRP \\(ATENUAÇÃO trpL 14 aa\\) · (.+)$",
+      "أوبرون التريبتوفان (trpL 14 حمض أميني تخفيف) · $1"
+    ],
+    [
+      "^Grampo: (.+)$",
+      "دبوس الشعر: $1"
+    ],
+    [
+      "^Esquema dinâmico da via de reparo (.+) e letalidade sintética BRCA x PARP$",
+      "مخطط ديناميكي لمسار الإصلاح $1 والسمية الاصطناعية لـ BRCA × PARP"
+    ],
+    [
+      "^VIA SELECIONADA: (.+)$",
+      "المسار المحدد: $1"
+    ],
+    [
+      "^MECÂNICA MOLECULAR · (.+)$",
+      "الميكانيكا الجزيئية · $1"
+    ],
+    [
+      "^Fase: (.+)$",
+      "المرحلة: $1"
+    ],
+    [
+      "^Abertura (\\d+)% · Transcrição ~(\\d+)%$",
+      "سهولة الوصول $1% · النسخ ~$2%"
+    ],
+    [
+      "^Acetilação \\(HAT\\): (\\d+)%$",
+      "الأسيتلة (HAT): $1%"
+    ],
+    [
+      "^CENÁRIO CLÍNICO: (.+)$",
+      "السيناريو السريري: $1"
+    ],
+    [
+      "^Não-met \\(Pat\\): (\\d+)%$",
+      "غير ميثيل (أبوي): $1%"
+    ],
+    [
+      "^Met \\(Mat\\): (\\d+)%$",
+      "ميثيل (أمي): $1%"
+    ],
+    [
+      "^REGRA NMD \\(50–55 NT · START ≤100 NT · EJC −24 NT\\) · PTC @ NT (\\d+)$",
+      "قاعدة NMD (50–55 نوكليوتيد · البداية ≤100 نوكليوتيد · EJC −24 نوكليوتيد) · PTC عند النوكليوتيد $1"
+    ],
+    [
+      "^Distância PTC → última junção: (\\d+) nt$",
+      "المسافة من PTC → الوصلة الأخيرة: $1 نوكليوتيد"
+    ],
+    [
+      "^Selecionar variante (.+) ([ACGT]+) para ([ACGT]+)$",
+      "اختر البديل $1 $2 إلى $3"
+    ],
+    [
+      "^Pileup IGV de leituras NGS para variante (.+)$",
+      "تكدس قراءات IGV NGS للبديل $1"
+    ],
+    [
+      "^(\\d+)× \\(Patogênica\\)$",
+      "$1× (ممرض)"
+    ],
+    [
+      "^(\\d+)× \\(Pré-mutação\\)$",
+      "$1× (طفرة مسبقة)"
+    ],
+    [
+      "^(\\d+)× \\(Normal\\)$",
+      "$1× (طبيعي)"
+    ],
+    [
+      "^(\\d+)× \\(Intermediária\\)$",
+      "$1× (متوسط)"
+    ],
+    [
+      "^Regra ACMG atingida: (.+)$",
+      "قاعدة ACMG المتحققة: $1"
+    ],
+    [
+      "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
+      "الاحتمال اللاحق البايزي (Tavtigian): $1"
+    ]
+  ]
 }

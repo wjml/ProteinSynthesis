@@ -15,7 +15,7 @@ function namespaceForHost(host) {
   if (id === 'view-atlas') return 'atlas';
   if (id === 'view-evaluation') return 'eval_ui';
   if (id === 'guides-dialog') return 'guides';
-  if (id === 'lab-panel-dogma' || /^(?:replication|transcription|ribosome|protein)-dialog$/.test(id)) return 'studios';
+  if (id === 'lab-panel-dogma' || /^(?:replication|transcription|ribosome|protein(?:-structure)?)-dialog$/.test(id)) return 'studios';
   if (id.startsWith('lab-panel-')) return 'labs';
   return '';
 }

@@ -843,6 +843,642 @@
     "Faça seu diagnóstico abaixo para revelar a probabilidade condicional.": "아래에서 진단을 내리면 조건부 확률이 표시됩니다.",
     "Submetacêntrico": "차중부동원체형",
     "Metacêntrico": "중부동원체형",
-    "Translocação estrutural": "구조적 전좌"
-  }
+    "Translocação estrutural": "구조적 전좌",
+    ") e simula digestão de restrição /": ") 및 제한효소 절단 시뮬레이션 /",
+    ", homozigotas ~": ", 동형접합 ~",
+    ") expande repetições a cada geração, antecipando início clínico e gravidade.": ") 매 세대마다 반복 서열이 확장되어 임상적 발현 시기와 중증도가 앞당겨집니다.",
+    "XᵃY": "XᵃY",
+    "XᴬXᴬ": "XᴬXᴬ",
+    "XᴬXᵃ": "XᴬXᵃ",
+    "XᴬY": "XᴬY",
+    "XᴬXᴬ/XᴬXᵃ": "XᴬXᴬ/XᴬXᵃ",
+    "XᵃXᵃ": "XᵃXᵃ",
+    "Cariótipo euploide masculino padrão com 22 pares de autossomos e par sexual XY.": "22쌍의 상염색체와 XY 성염색체를 가진 표준 남성 정배수체 핵형.",
+    "Cariótipo euploide feminino padrão com 22 pares de autossomos e par sexual XX.": "22쌍의 상염색체와 XX 성염색체를 가진 표준 여성 정배수체 핵형.",
+    "Monossomia do cromossomo X (única monossomia viável na espécie humana).": "X 염색체 단발체 (인간 종에서 유일하게 생존 가능한 단발체).",
+    "Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).": "부성(XY) 또는 모성(XX) 생식세포의 비분리로 인해 발생하는 XXY 성염색체 삼체성.",
+    "Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).": "5번 쌍 염색체(B 그룹) 중 하나의 단완(p) 말단 결실로 인한 구조적 이상.",
+    "Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22 (der(9) alongado e der(22) Filadélfia encurtado), criando o gene de fusão oncogênico BCR-ABL1 na LMC.": "9번과 22번 염색체의 장완 간의 상호 전위(신장된 der(9) 및 단축된 der(22) 필라델피아), 만성 골수성 백혈병(CML)에서 BCR-ABL1 온코진 융합 유전자 생성.",
+    "Metacêntrico (2: Submetacêntrico)": "중심원형 (2: 아중심원형)",
+    "Acrocêntrico (c/ satélites NOR)": "단부원형 (NOR 위성 포함)",
+    "Submetacêntrico (16: Metacêntrico)": "아중심원형 (16: 중심원형)",
+    "Nula (nonsense/frameshift/splicing ±1,2) em gene LoF": "LoF 유전자의 널 변이 (넌센스/프레임시프트/스플라이싱 ±1,2)",
+    "Mesma troca de aminoácido que variante patogênica estabelecida": "확립된 병원성 변이와 동일한 아미노산 치환",
+    "De novo confirmada (paternidade/maternidade comprovadas)": "확인된 신규 변이(de novo, 친자/모친 확인됨)",
+    "Estudos funcionais in vitro/in vivo comprovam efeito deletério": "in vitro/in vivo 기능 연구로 유해 효과 입증",
+    "Prevalência significativamente maior em afetados vs controles": "환자군 대 대조군에서 유의하게 높은 빈도",
+    "Localizada em hotspot mutacional ou domínio funcional crítico": "돌연변이 핫스팟 또는 중요 기능 도메인에 위치",
+    "Ausente (ou frequência muito baixa) em gnomAD / controles": "gnomAD / 대조군에서 결측(또는 매우 낮은 빈도)",
+    "Detectada em trans com variante patogênica (doença AR)": "병원성 변이와 trans로 검출됨 (AR 질환)",
+    "Alteração de comprimento in-frame (ex.: ΔF508) em região não-repetitiva": "비반복 영역에서의 인프레임 길이 변화 (예: ΔF508)",
+    "Nova troca missense no mesmo resíduo de outra variante patogênica": "다른 병원성 변이와 동일한 잔기의 신규 미스센스 치환",
+    "De novo presumida sem confirmação de paternidade/maternidade": "친자/모친 확인 없는 추정 신규 변이(de novo)",
+    "Cossegregação com a doença em múltiplos familiares afetados": "여러 환자 가족 구성원에서 질병과 동반 분리",
+    "Missense em gene com baixa taxa de variação benigna": "양성 변이 발생률이 낮은 유전자의 미스센스",
+    "Múltiplas linhas computacionais (REVEL/AlphaMissense/SpliceAI) deletérias": "여러 컴퓨터 예측 프로그램(REVEL/AlphaMissense/SpliceAI)에서 유해함",
+    "Fenótipo do paciente altamente específico para o gene": "해당 유전자에 매우 특이적인 환자 표현형",
+    "Frequência alélica maior que o esperado para a prevalência da doença": "질병 유병률에 비해 예상보다 높은 대립유전자 빈도",
+    "Observada em adulto saudável para doença de penetrância completa": "완전 침투율 질환에 대해 건강한 성인에서 관찰됨",
+    "Estudo funcional bem estabelecido sem efeito deletério": "유해 효과가 없는 잘 확립된 기능 연구",
+    "Falta de cossegregação em membros afetados da família": "가족 내 환자 구성원에서 동반 분리 결여",
+    "Missense em gene onde apenas variantes truncantes causam doença": "절단형 변이만 질병을 유발하는 유전자의 미스센스",
+    "Observada em trans com variante patogênica em AD ou em cis": "AD 또는 cis에서 병원성 변이와 trans로 관찰됨",
+    "Indel in-frame em região repetitiva sem função conhecida": "알려진 기능이 없는 반복 영역의 인프레임 인델",
+    "Predição in silico concorda com efeito benigno / neutro": "in silico 예측이 양성/중립 효과와 일치함",
+    "Encontrada em caso com outra causa molecular definitiva": "다른 결정적 분자적 원인이 있는 증례에서 발견됨",
+    "Variante sinônima sem impacto predito em splicing": "스플라이싱에 대한 예측된 영향이 없는 동의어 변이",
+    "Síndrome de DiGeorge / Velocardiofacial": "디조지 / 심혈관안면 증후군",
+    "22q11.21": "22q11.21",
+    "chr22:18.9–21.8 Mb (GRCh38)": "chr22:18.9–21.8 Mb (GRCh38)",
+    "TBX1, COMT, HIRA": "TBX1, COMT, HIRA",
+    "Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb).": "정상 (46,XX/XY) — 해상도 한계(~5 Mb) 미만의 3.0 Mb 결실.",
+    "2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada.": "녹색 신호 2개(22q13 대조군) + 적색 신호 1개만(TUPLE1/TBX1) → 미소결실 확인.",
+    "Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "3.0 Mb에서 log₂(테스트/참조) ≈ −1,00의 급격한 하락 (이형접합체 소실).",
+    "Síndrome de Williams-Beuren": "윌리엄스-부렌 증후군",
+    "7q11.23": "7q11.23",
+    "chr7:73.3–74.8 Mb (GRCh38)": "chr7:73.3–74.8 Mb (GRCh38)",
+    "ELN (Elastina), LIMK1, GTF2I": "ELN (엘라스틴), LIMK1, GTF2I",
+    "Normal (46,XX/XY) — microdeleção de 1,5 Mb totalmente invisível em Bandas G.": "정상 (46,XX/XY) — G 밴딩에서 완전히 보이지 않는 1.5 Mb 미소결실.",
+    "2 sinais verdes (controle 7q31) + 1 sinal vermelho (sonda ELN) → Hemizigose confirmada.": "녹색 신호 2개(7q31 대조군) + 적색 신호 1개(ELN 프로브) → 반접합성 확인.",
+    "Queda de log₂ ≈ −1,00 delimitando exatamente 1,5 Mb (26–28 genes).": "정확히 1.5 Mb(26–28개 유전자)를 경계 짓는 log₂ ≈ −1,00 하락.",
+    "Síndrome de Prader-Willi / Angelman": "프라더-윌리 / 엔젤만 증후군",
+    "15q11.2–q13.1": "15q11.2–q13.1",
+    "chr15:23.6–28.6 Mb (GRCh38)": "chr15:23.6–28.6 Mb (GRCh38)",
+    "SNRPN (PWS) / UBE3A (AS)": "SNRPN (PWS) / UBE3A (AS)",
+    "No limite da alta resolução (~5,2 Mb) — pode sugerir deleção, mas requer confirmação molecular + metilação.": "고해상도 한계(~5.2 Mb) 근처 — 결실을 시사할 수 있으나 분자적 확인 + 메틸화가 필요함.",
+    "2 controles (CEP15) + 1 sinal SNRPN vermelho → Deleção confirmada (não distingue origem parental).": "대조군 2개(CEP15) + SNRPN 적색 신호 1개 → 결실 확인 (부모 기원 구분 안 됨).",
+    "Queda de log₂ ≈ −1,00 de 5,2 Mb entre breakpoints BP1/BP2 e BP3 (SNP-array/MS-MLPA define origem parental).": "BP1/BP2와 BP3 브레이크포인트 사이의 5.2 Mb에서 log₂ ≈ −1,00 하락 (SNP-array/MS-MLPA로 부모 기원 정의).",
+    "Síndrome de Smith-Magenis": "스미스-마제니스 증후군",
+    "17p11.2": "17p11.2",
+    "chr17:16.7–20.4 Mb (GRCh38)": "chr17:16.7–20.4 Mb (GRCh38)",
+    "RAI1 (gene crítico)": "RAI1 (핵심 유전자)",
+    "Frequentemente normal (~3,7 Mb abaixo do limiar padrão de 5 Mb).": "종종 정상 (표준 5 Mb 역치 미만의 ~3.7 Mb).",
+    "2 sinais verdes (17q) + 1 sinal vermelho (RAI1) → Microdeleção intersticial 17p11.2.": "녹색 신호 2개(17q) + 적색 신호 1개(RAI1) → 17p11.2 간질성 미소결실.",
+    "Queda de log₂ ≈ −1,00 em 3,7 Mb flanqueada por LCRs (NAHR).": "LCR(NAHR)에 의해 측면이 둘러싸인 3.7 Mb에서의 log₂ ≈ −1,00 하락.",
+    "Charcot-Marie-Tooth Tipo 1A (Duplicação)": "샤르코-마리-투스병 1A형 (중복)",
+    "17p12": "17p12",
+    "chr17:14.1–15.5 Mb (GRCh38)": "chr17:14.1–15.5 Mb (GRCh38)",
+    "PMP22 (efeito de dosagem 3×)": "PMP22 (3배 투여량 효과)",
+    "Normal — microduplicação de 1,4 Mb indetectável por citogenética clássica.": "정상 — 고전적 세포유전학으로는 검출할 수 없는 1.4 Mb 미소중복.",
+    "2 sinais verdes (controle) + 3 sinais vermelhos em interfase (sonda PMP22) → Duplicação em tandem.": "간기에서 녹색 신호 2개(대조군) + 적색 신호 3개(PMP22 프로브) → 탠덤 중복.",
+    "Ganho de log₂(3/2) ≈ +0,58 em 1,4 Mb confirmando triplicação de dose do gene PMP22.": "PMP22 유전자 용량 3중화를 확인하는 1.4 Mb에서의 log₂(3/2) ≈ +0.58 이득.",
+    "Controle Euploide Normal (Sem CNV)": "정상 유배배 대조군 (CNV 없음)",
+    "22q11.21 (Referência)": "22q11.21 (참조)",
+    "Dosagem diploide normal (2 cópias)": "정상 이배체 투여량 (2 카피)",
+    "Normal (46,XX/XY) — sem alterações numéricas ou estruturais visíveis.": "정상 (46,XX/XY) — 수적 또는 구조적 이상이 가시적으로 없음.",
+    "2 sinais verdes (controle) + 2 sinais vermelhos (alvo) → Padrão diploide normal.": "초록색 신호 2개 (대조군) + 빨간색 신호 2개 (표적) → 정상 이배체 패턴.",
+    "Sondas distribuídas em torno de log₂(2/2) = 0,00 sem desvios significativos.": "유의미한 편차 없이 log₂(2/2) = 0.00 주위로 분포된 프로브.",
+    ", nuclease =": ", 뉴클레아제 =",
+    "&& pam[1] ===": "&& pam[1] ===",
+    "&& pam[2] ===": "&& pam[2] ===",
+    "&& pam[3] !==": "&& pam[3] !==",
+    "Homozigose recessiva (aa) mascara o locus B — ex.: pelagem de labradores (B=preto, b=marrom, aa=dourado).": "열성 호모지코실(aa)이 B 로커스를 가림 — 예: 라브라도 코트 컬러 (B=검은색, b=갈색, aa=황금색).",
+    "Recombinante": "재조합체",
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%).": "베이즈 (aa 형제가 있는 비환자 II-1): P(Aa | 비-aa) = 2/3 (66.7%).",
+    "Prole III: F=1/16": "자손 III: F=1/16",
+    "Indeterminada": "미확정",
+    "Informe contagens maiores que zero nas classes fenotípicas para calcular ligação e LOD.": "연관 및 LOD를 계산하려면 표현형 클래스에 0보다 큰 개수 카운트를 입력하세요.",
+    "Acoplamento (ABC / abc)": "결합 (ABC / abc)",
+    "Variante de Significado Incerto (VUS)": "임상적 의의 불명 변이 (VUS)",
+    "Critérios insuficientes ou conflitantes para classificação definitiva.": "최종 분류를 위한 불충분하거나 상충되는 기준.",
+    "VUS (Evidências Conflitantes)": "VUS (상충되는 근거)",
+    "Benigna (Classe 1)": "양성 (클래스 1)",
+    "Patogênica (Classe 5)": "병원성 (클래스 5)",
+    "Provavelmente Patogênica (Classe 4)": "병원성 가능 (클래스 4)",
+    "Provavelmente Benigna (Classe 2)": "양성 가능 (클래스 2)",
+    "MIQE (90–110% ✓)": "MIQE (90–110% ✓)",
+    "Livak (2⁻ΔΔCt)": "Livak (2⁻ΔΔCt)",
+    "Pfaffl (2001)": "Pfaffl (2001)",
+    "Nenhum indivíduo afetado selecionado — clique nos símbolos para marcar afetados/portadores.": "선택된 환자 개체 없음 — 환자/보인자를 표시하려면 기호를 클릭하세요.",
+    "Aviso: par parental com mesmo sexo (ajuste Sexo □/○ para avaliar herança mendeliana/ligada ao X/MT)": "경고: 동일 성별 부모 쌍 (멘델리안/X-연관/MT 유전 평가를 위해 성별 □/○ 조정)",
+    "Autossômica Recessiva (AR · fortemente favorecida por consanguinidade =)": "상염색체 열성 (AR · 근친교배에 의해 강하게 선호 =)",
+    "Autossômica Recessiva (AR · fortemente sugerida)": "상염색체 열성 (AR · 강하게 시사됨)",
+    "Autossômica Recessiva (AR · possível c/ casamentos de portadores)": "상염색체 열성 (AR · 보인자 결혼 시 가능)",
+    "Ligada ao X Recessiva (XR · possível apenas se mãe for portadora assintomática)": "X-연관 열성 (XR · 어머니가 무증상 보인자인 경우에만 가능)",
+    "Mitocondrial (MT)": "미토콘드리아 (MT)",
+    "Padrão atípico (possível penetrância incompleta, mutação de novo, heterogeneidade ou fenocópia)": "비정상적인 패턴 (불완전 침투도, 신규 돌연변이, 이질성 또는 표현형 모방 가능)",
+    "Atual": "현재",
+    "Nenhum alinhamento local positivo (Score = 0) encontrado entre as sequências com esta matriz/penalidades.": "이 매트릭스/페널티를 가진 서열 간에 양성 로컬 정렬(Score = 0)을 찾을 수 없습니다.",
+    "Abaixo de Z = 3": "Z = 3 미만",
+    "CBS: CN=1": "CBS: CN=1",
+    "CBS: CN=3": "CBS: CN=3",
+    "Diluição Seriada (log₁₀) · Faixa verde = MIQE (E 90–110%, Slope −3,58 a −3,10)": "연속 희석 (log₁₀) · 초록색 구간 = MIQE (E 90–110%, Slope −3.58 ~ −3.10)",
+    ", mutSeq =": ", mutSeq =",
+    ", zygosity =": ", zygosity =",
+    ") : (b1 ||": ") : (b1 ||",
+    ") polyAttrs[": ") polyAttrs[",
+    "Consang. (=)": "근친 (=)",
+    "Mutação no sítio da alolactose: LacI permanece ligado ao operador mesmo com lactose.": "알올락토스 부위 돌연변이: 락토스가 있어도 LacI가 오퍼레이터에 결합된 상태로 유지됨.",
+    "Merodiploide F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺": "F' 메로디플로이드: I⁺OᶜZ⁻ / I⁻O⁺Z⁺",
+    "Oᶜ atua apenas em cis: mantém lacZ⁻Y⁺A⁺ transcrito constitutivamente (mesmo sem lactose), enquanto o alelo funcional Z⁺ sob O⁺ segue reprimido por LacI⁺ em trans até a indução!": "Oᶜ는 시스에서만 작용: (락토스 없이도) lacZ⁻Y⁺A⁺ 전사를 구성적으로 유지하며, O⁺ 하의 기능적 Z⁺ allele은 유도 전까지 LacI⁺에 의해 트랜스에서 계속 억제됨!",
+    "Merodiploide F': IˢO⁺Z⁺ / I⁺O⁺Z⁺": "F' 메로디플로이드: IˢO⁺Z⁺ / I⁺O⁺Z⁺",
+    "lacIˢ difunde no citoplasma (efeito trans-dominante), bloqueando ambos os operadores O⁺ mesmo com alolactose.": "lacIˢ는 세포질로 확산되어 (트랜스-우성 효과), 알올락토스가 있어도 두 O⁺ 오퍼레이터를 모두 차단함.",
+    "Reprimido (OFF)": "억제됨 (OFF)",
+    "Bloqueio Irreversível (lacIˢ trans-dominante)": "비가역적 차단 (lacIˢ 트랜스-우성)",
+    "Z⁺ Reprimido em trans (Oᶜ transcreve apenas lacZ⁻Y⁺A⁺ em cis)": "트랜스에서 억제된 Z⁺ (Oᶜ는 시스에서 lacZ⁻Y⁺A⁺만 전사함)",
+    "Reprimido (LacI no Operador)": "억제됨 (오퍼레이터의 LacI)",
+    "Cis-Restrito: Z⁺ funcional induzido (Oᶜ só afeta lacZ⁻Y⁺A⁺ em cis)": "시스-제한: 기능적 Z⁺ 유도됨 (Oᶜ는 시스에서 lacZ⁻Y⁺A⁺에만 영향)",
+    "Transcrição Máxima (ON · cAMP-CAP ativo)": "최대 전사 (ON · 활성 cAMP-CAP)",
+    "Transcrição Basal Constitutiva (~15% · ↓cAMP-CAP, independe de LacY)": "구성적 기저 전사 (~15% · ↓cAMP-CAP, LacY 독립적)",
+    "Transcrição Basal Muito Baixa (~4% · Exclusão de Indutor + ↓cAMP-CAP)": "매우 낮은 기저 전사 (~4% · 유도자 배제 + ↓cAMP-CAP)",
+    "lacZ · lacY · lacA abundantes": "풍부한 lacZ · lacY · lacA",
+    "lacZ · lacY · lacA basais (~15% sem cAMP-CAP)": "기저 lacZ · lacY · lacA (~15% cAMP-CAP 없음)",
+    "lacZ · lacY · lacA traços (~4% · ~12% só c/ IPTG)": "미량의 lacZ · lacY · lacA (~4% · IPTG만 사용 시 ~12%)",
+    "Transcrito ausente": "전사체 없음",
+    "Alta (↓cAMP + EIIA^Glc inibe LacY)": "높음 (↓cAMP + EIIA^Glc가 LacY 억제)",
+    "Baixa (↑cAMP-CAP)": "낮음 (↑cAMP-CAP)",
+    "Presente (Alolactose)": "있음 (알올락토스)",
+    "1–2 (Pausa) + 3–4 (Terminador por ausência de ribossomo)": "1–2 (일시 중지) + 3–4 (리보솜 부재에 의한 종결자)",
+    "Atenuação Constitutiva (Sem Tradução de trpL · ~1%)": "구성적 약화 (trpL 번역 없음 · ~1%)",
+    "Sem ribossomo traduzindo trpL (14 aa), formam-se os grampos 1–2 e 3–4 terminador — demonstrando o acoplamento transcrição-tradução bacteriano.": "trpL(14 aa)을 번역하는 리보솜이 없으면 1–2 및 3–4 종결자 루프가 형성되어 박테리아의 전사-번역 커플링을 보여줍니다.",
+    "3–4 (Terminador Rho-independente + UUUUU-3')": "3–4 (Rho-독립적 종결자 + UUUUU-3')",
+    "Reprimido (TrpR ~70×) & Atenuado (~10× · OFF ~2%)": "억제됨 (TrpR ~70×) & 약화됨 (~10× · OFF ~2%)",
+    "Trp alto (↑ Trp-tRNA^Trp): TrpR-Trp bloqueia trpO (~70×) e ribossomo atravessa UGG-UGG parando apenas no STOP do líder trpL (14 aa), cobrindo o seg. 2 e formando o grampo terminador 3–4.": "높은 Trp (↑ Trp-tRNA^Trp): TrpR-Trp가 trpO를 차단하고(~70×) 리보솜이 UGG-UGG를 통과하여 리더 trpL(14 aa)의 STOP에서만 멈추어, 세그먼트 2를 덮고 3–4 종결자 루프를 형성합니다.",
+    "3–4 (Atenuação parcial predominante)": "3–4 (주요 부분 약화)",
+    "Atenuação Parcial (~28%)": "부분 약화 (~28%)",
+    "Trp moderado: operador parcialmente livre, porém disponibilidade suficiente de Trp-tRNA^Trp permite tradução rápida de trpL e terminação em 3–4 na maioria das transcrições.": "중등도 Trp: 오퍼레이터가 부분적으로 비어 있으나, Trp-tRNA^Trp의 가용성이 충분하여 trpL의 빠른 번역과 대부분의 전사에서 3–4 종결이 일어납니다.",
+    "2–3 (Antiterminador · após pausa 1–2)": "2–3 (안티종결자 · 1–2 일시 중지 후)",
+    "Antiterminação Ativa (ON · ~98%)": "활성 안티종결 (ON · ~98%)",
+    "Reparo por Excisão de Base (BER)": "염기 절제 복구 (BER)",
+    "Bases oxidadas (8-oxoG), desaminação (C→U), quebras de fita simples (SSB)": "산화된 염기 (8-oxoG), 탈아미노화 (C→U), 단일 가닥 절단 (SSB)",
+    "DNA Glicosilase (OGG1)": "DNA 글리코실레이스 (OGG1)",
+    "Pol β": "Pol β",
+    "Alta (1 nt ou patch longo 2–10 nt)": "높음 (1 nt 또는 긴 패치 2–10 nt)",
+    "Todas as fases (G1/S/G2)": "모든기 (G1/S/G2)",
+    "Polipose associada a MUTYH (MAP) · Polipose por NTHL1 · Síndrome Hiper-IgM tipo 5 (UNG) · AOA1 (APTX)": "MUTYH 연관 폴리포시스 (MAP) · NTHL1 폴리포시스 · 5형 고IgM 증후군 (UNG) · AOA1 (APTX)",
+    "Reparo por Excisão de Nucleotídeo (NER)": "뉴클레오티드 절제 복구 (NER)",
+    "Lesões volumosas: dímeros de pirimidina por UV (CPD / 6-4PP) e adutos de cisplatina": "부피가 큰 병변: UV에 의한 피리미딘 다이머 (CPD / 6-4PP) 및 시스플라틴 어덕트",
+    "TFIIH (XPB/XPD)": "TFIIH (XPB/XPD)",
+    "XPF–ERCC1 & XPG": "XPF–ERCC1 & XPG",
+    "Pol δ/ε + LIG1": "Pol δ/ε + LIG1",
+    "Alta (excisão de ~24–32 nt)": "높음 (~24–32 nt 절제)",
+    "G1 / S / G2 (GG-NER e TC-NER)": "G1 / S / G2 (GG-NER 및 TC-NER)",
+    "Xeroderma Pigmentoso (XP) · Síndrome de Cockayne": "색소성 건피증 (XP) · 코케인 증후군",
+    "Reparo de Pareamento Incorreto (MMR)": "미스매치 복구 (MMR)",
+    "Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H)": "복제 오류 및 마이크로새틀라이트의 삽입/결실 루프 (MSI-H)",
+    "MutSα (MSH2–MSH6)": "MutSα (MSH2–MSH6)",
+    "MutLα (MLH1–PMS2)": "MutLα (MLH1–PMS2)",
+    "Pol δ + LIG1": "Pol δ + LIG1",
+    "Muito Alta (reduz erro em ~1000×)": "매우 높음 (오류를 ~1000배 감소)",
+    "Pós-replicativo (Fase S / G2)": "복제 후 (S기 / G2기)",
+    "Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "린치 증후군 (HNPCC — 대장암 및 자궁내막암)",
+    "Recombinação Homóloga (HR)": "동일염색체 재조합 (HR)",
+    "Quebras de fita dupla (DSB) e colapso de forquilhas de replicação": "이중 가닥 절단(DSB) 및 복제 포크 붕괴",
+    "MRN (MRE11–RAD50–NBS1)": "MRN (MRE11–RAD50–NBS1)",
+    "RAD51 (invasão de fita)": "RAD51 (가닥 침입)",
+    "Livre de erro (usa cromátide irmã como molde)": "오류 없음 (자매 염색분체 주형 사용)",
+    "S e G2 (requer cromátide irmã)": "S기 및 G2기 (자매 염색분체 요구)",
+    "Síndrome Mama/Ovário Hereditária (BRCA1/BRCA2) · Anemia de Fanconi": "유전성 유방암·난소암 증후군(BRCA1/BRCA2) · 판코니 빈혈",
+    "Junção de Extremidades Não Homólogas (NHEJ)": "비상동 말단 결합 (NHEJ)",
+    "Quebras de fita dupla (DSB) por radiação ionizante ou V(D)J": "이온화 방사선 또는 V(D)J에 의한 이중 가닥 절단(DSB)",
+    "Artemis": "Artemis",
+    "Pol μ/λ": "Pol μ/λ",
+    "Propensa a pequenos Indels (1–5 pb)": "작은 인델(Indel) 발생 경향 (1–5 bp)",
+    "Todas (dominante em G0/G1)": "모든 세포 주기 (G0/G1기 우세)",
+    "Imunodeficiência Combinada Grave (SCID radiossensível) · Síndrome LIG4 (LIG4)": "중증 복합 면역결핍증(방사선 민감성 SCID) · LIG4 증후군 (LIG4)",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular)": "합성 치사 (BRCA⁻/⁻ 종양 · LOH 후 세포 죽음)",
+    "Janela Terapêutica (Célula Somática Portadora BRCA⁺/⁻ Preservada)": "치료적 창 (보인자 체세포 BRCA⁺/⁻ 보존)",
+    "Embora portador germinativo heterozigoto, o alelo selvagem residual garante HR funcional (BRCA⁺/⁻), preservando tecidos normais enquanto ataca seletivamente o tumor BRCA⁻/⁻.": "이형접합 생식세포 보인자이지만 잔류 야생형 대립유전자가 기능적 HR(BRCA⁺/⁻)을 보장하여, BRCA⁻/⁻ 종양을 선택적으로 공격하면서 정상 조직을 보호합니다.",
+    "Sobrevivência Preservada (Célula Normal BRCA⁺/⁺ com HR Ativa)": "생존 보존 (HR 활성 정상 세포 BRCA⁺/⁺)",
+    "PARPi gera DSBs associados à forquilha S, mas BRCA1/BRCA2/RAD51 íntegros resgatam o DNA por Recombinação Homóloga sem erro.": "PARPi는 S기 포크 연관 DSB를 생성하지만, 온전한 BRCA1/BRCA2/RAD51이 오류 없는 동일염색체 재조합으로 DNA를 구조합니다.",
+    "Sobrevivência Tumoral (BRCA⁻/⁻ compensado por BER/PARP1)": "종양 생존 (BER/PARP1에 의해 보상된 BRCA⁻/⁻)",
+    "Mesmo com HR deficiente pós-LOH (BRCA⁻/⁻), o reparo rápido de SSBs por PARP1 evita o colapso de forquilhas e mantém o tumor viável.": "LOH 후 HR 결핍(BRCA⁻/⁻)에도 불구하고, PARP1에 의한 신속한 SSB 수선은 포크 붕괴를 방지하고 종양의 생존력을 유지합니다.",
+    "Homeostase Somática (Portador BRCA⁺/⁻ sem PARPi)": "체세포 항상성 (PARPi 없는 BRCA⁺/⁻ 보인자)",
+    "Homeostase Genômica (BER/PARP1 + HR/BRCA⁺/⁺ Íntegros)": "유전체 항상성 (온전한 BER/PARP1 + HR/BRCA⁺/⁺)",
+    "HR e BER/PARP1 cooperam mantendo estabilidade cromossômica.": "HR과 BER/PARP1이 협력하여 염색체 안정성을 유지합니다.",
+    "Cromatina Intermediária / Bivalente": "중간 / 이중가닥 크로마틴",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa)": "개방형 유로마틴 (접근 가능한 프로모터 · 활성 Pol II)",
+    "Heterocromatina Condensada (Silenciamento Epigenético)": "응축된 헤테로크로마틴 (후성유전학적 침묵)",
+    "Ilha CpG promotora 5mC ↑ + H3K27me3 (facult.) / H3K9me3 (constit.)": "프로모터 CpG 섬 5mC ↑ + H3K27me3 (선택적) / H3K9me3 (구성적)",
+    "Ilha CpG promotora hipometilada": "저메틸화된 프로모터 CpG 섬",
+    "H3K9ac/H3K27ac ↑ (HAT)": "H3K9ac/H3K27ac ↑ (HAT)",
+    "Histonas hipoacetiladas (HDAC)": "저아세틸화된 히스톤 (HDAC)",
+    "Normal 15q11.2–q13.1 (Imprinting Balanceado)": "정상 15q11.2–q13.1 (균형 잡힌 각인)",
+    "SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios": "활성 SNRPN/NDN (탈메틸화) · 뉴런에서 UBE3A 침묵",
+    "SNRPN metilado (silenciado) · UBE3A ativo em neurônios": "메틸화된 SNRPN (침묵) · 뉴런에서 활성 UBE3A",
+    "Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal.": "SNRPN(부계) 및 UBE3A(모계)의 생리적 단대립유전자 발현 → 정상 표현형.",
+    "MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.": "MS-MLPA: 50% 비메틸화 부계 대립유전자 + 50% 메틸화 모계 대립유전자.",
+    "Prader-Willi (Deleção Paterna 15q11-q13 · ~70%)": "프라더-윌리 증후군 (부계 15q11-q13 결실 · ~70%)",
+    "DELETADO (ausência de alelo paterno ativo para SNRPN/SNORD116)": "결실됨 (SNRPN/SNORD116에 대한 활성 부계 대립유전자 부재)",
+    "SNRPN metilado por imprinting materno (silenciado)": "모계 각인에 의해 메틸화된 SNRPN (침묵)",
+    "Síndrome de Prader-Willi: hipotonia neonatal, hiperfagia e obesidade infantil.": "프라더-윌리 증후군: 신생아 저긴장증, 과식증 및 소아 비만.",
+    "MS-MLPA: apenas banda metilada (materna) detectada em 15q11.2.": "MS-MLPA: 15q11.2에서 메틸화된(모계) 밴드만 검출됨.",
+    "Prader-Willi (Dissomia Uniparental Materna · UPDmat ~25%)": "프라더-윌리 증후군 (모계 단친 동소체 · UPDmat ~25%)",
+    "Ausente (duas cópias 15q maternas herdadas sem alelo paterno)": "결부됨 (부계 대립유전자 없이 유전된 두 개의 모계 15q 사본)",
+    "2× cópias maternas (ambas SNRPN metiladas/silenciadas · UBE3A 2×)": "2× 모계 사본 (둘 다 메틸화/침묵된 SNRPN · 2× UBE3A)",
+    "Síndrome de Prader-Willi sem deleção visível em aCGH (requer MS-MLPA ou SNP-array).": "aCGH에서 가시적인 결실이 없는 프라더-윌리 증후군 (MS-MLPA 또는 SNP-array 필요).",
+    "Dosagem 2 cópias normal, porém 100% metilação materna em SNRPN.": "2사본 투여량은 정상이나 SNRPN에서 100% 모계 메틸화.",
+    "Angelman (Deleção Materna 15q11-q13 · ~70%)": "앤젤먼 증후군 (모계 15q11-q13 결실 · ~70%)",
+    "UBE3A silenciado fisiologicamente pelo RNA antissenso UBE3A-ATS paterno": "부계 안티센스 RNA UBE3A-ATS에 의해 생리적으로 침묵된 UBE3A",
+    "DELETADO (perda da cópia neuronal funcional de UBE3A)": "결실됨 (기능적 신경원 UBE3A 모계 사본 소실)",
+    "Síndrome de Angelman: ataxia, crises epilépticas, ausência de fala e riso frequente.": "앤젤먼 증후군: 운동실조, 간질 발작, 언어 상실 및 빈번한 웃음.",
+    "MS-MLPA: apenas banda não metilada (paterna) detectada em 15q11.2.": "MS-MLPA: 15q11.2에서 비메틸화된(부계) 밴드만 검출됨.",
+    "Angelman (Dissomia Uniparental Paterna · UPDpat ~5%)": "앤젤먼 증후군 (부계 단친 동소체 · UPDpat ~5%)",
+    "2× cópias paternas (ambas com UBE3A silenciado em neurônios)": "2× 부계 사본 (둘 다 뉴런에서 UBE3A 침묵됨)",
+    "Ausente (zero cópia ativa de UBE3A no córtex/hipocampo)": "부재 (피질/해마에서 활성 UBE3A 사본 0개)",
+    "Síndrome de Angelman com cariótipo/aCGH quantitativo normal.": "정상 핵형/정량적 aCGH를 보이는 앤젤먼 증후군.",
+    "Dosagem 2 cópias, 0% metilação materna em SNRPN.": "2사본 투여량, SNRPN에서 0% 모계 메틸화.",
+    "Angelman (Mutação Patogênica em UBE3A Materno · ~10–15%)": "앤젤먼 증후군 (모계 UBE3A의 병원성 돌연변이 · ~10–15%)",
+    "UBE3A silenciado fisiologicamente em neurônios pelo transcrito antissenso UBE3A-ATS": "안티센스 전사체 UBE3A-ATS에 의해 뉴런에서 생리적으로 침묵된 UBE3A",
+    "1 cópia materna presente, porém com variante patogênica LOF em UBE3A": "모계 1사본 존재하나 UBE3A 내 LOF 병원성 변이 보유",
+    "Síndrome de Angelman com MS-MLPA 100% NORMAL (armadilha diagnóstica clássica: exige sequenciamento de UBE3A!).": "MS-MLPA 100% 정상이 나타나는 앤젤먼 증후군 (전형적인 진단 함정: UBE3A 시퀀싱 필수!).",
+    "Lionização (Inativação do X · lncRNA XIST / Corpúsculo de Barr)": "라이오니이제이션 (X 불활성화 · lncRNA XIST / 바디 소체)",
+    "Em 46,XX: escolha aleatória (~50:50) no embrião entre Xᵖᵃᵗ ou Xᵐᵃᵗ": "46,XX의 경우: 배아에서 Xᵖᵃᵗ 또는 Xᵐᵃᵗ 사이의 무작위 선택 (~50:50)",
+    "XIST recobre o X inativo recrutando PRC2 (H3K27me3) e metilação de ilhas CpG": "XIST가 불활성 X를 감싸며 PRC2(H3K27me3) 및 CpG 섬 메틸화를 유도",
+    "Compensação de dose gênica e mosaicismo funcional (ex.: pelagem cálico / portadoras DMD/G6PD).": "유전자 용량 보상 및 기능적 모자이크 현상 (예: 캘리코 털 / DMD/G6PD 보인자).",
+    "NMD Ativado (Degradação do RNAm)": "NMD 활성화 (mRNA 분해)",
+    "Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "기능 소실 (합배수성 부족): 절단된 펩타이드가 축적되기 전에 UPF1/SMG6를 통해 분해되는 전사체.",
+    "Escape Proximal ao Início (Lindeboom 2016): interação PABPC1/eIF4G ou reiniciação traducional em AUG alternativo reduz drasticamente eficiência do NMD.": "개시 근위 탈출 (Lindeboom 2016): PABPC1/eIF4G 상호작용 또는 대체 AUG에서의 번역 재개로 NMD 효율이 급격히 감소함.",
+    "Exceção clássica: presença de íntron/EJC na 3'-UTR após o PTC (seja no final do penúltimo éxon ou no último éxon) recruta UPF1 e desencadeia NMD.": "고전적 예외: PTC 뒤쪽(차상위 엑손의 말단 또는 마지막 엑손)의 3'-UTR에 있는 intron/EJC의 존재는 UPF1을 모집하고 NMD를 유발합니다.",
+    "Escape ao NMD (PTC no Último Éxon)": "NMD 탈출 (마지막 엑손 내 PTC)",
+    "Proteína Truncada Estável: o ribossomo remove a última EJC (−24 nt antes da junção) por proximidade antes de montar o complexo UPF1.": "안정된 절단된 펩타이드: 리보솜은 UPF1 복합체를 조립하기 전에 접합부 전 근접성을 통해 마지막 EJC(−24 nt)를 제거합니다.",
+    "Eficiência Intermediária de NMD: fração variável escapa gerando mistura de haploinsuficiência e peptídeo truncado.": "NMD 중간 효율: 가변 분율이 탈출하여 합배수성 부족과 절단된 펩타이드의 혼합물을 생성함.",
+    "Codeína (Analgesia) / Tamoxifeno": "코데인 (진통) / 타목시펜",
+    ", fmt =": ", fmt =",
+    ", sample =": ", sample =",
+    ")) ? rec.AD.split(": ")) ? rec.AD.split(",
+    "Sugestiva de Somática ou Mosaicismo": "체세포 또는 모자이크증 시사",
+    "Artefato / Baixa Qualidade": "인위적 아티팩트 / 저품질",
+    "Homozigoto Referência (0/0)": "동형접합 야생형 (0/0)",
+    "Genótipo 1/1 (VAF N/D)": "유전자형 1/1 (VAF N/D)",
+    "Genótipo Heterozigoto (VAF N/D)": "이형접합 유전자형 (VAF N/D)",
+    "Discordância GT×VAF (VAF ≥85% c/ GT 0/1)": "GT×VAF 불일치 (GT 0/1인데 VAF ≥85%)",
+    "Compatível c/ Germinativa Hom": "생식세포 동형접합 호환",
+    "Discordância GT×VAF (VAF Het c/ GT 1/1)": "GT×VAF 불일치 (GT 1/1인데 VAF Het)",
+    "Compatível c/ Germinativa Het": "생식세포 이형접합 호환",
+    "Sugestiva de Somática ou Mosaicismo (discordante de GT 1/1)": "체세포 또는 모자이크증 시사 (GT 1/1과 불일치)",
+    "HTT (4p16.3)": "HTT (4p16.3)",
+    "Doença de Huntington": "헌팅턴병",
+    "Poliglutamina (Éxon 1)": "폴리글루타민 (엑손 1)",
+    "FMR1 (Xq27.3)": "FMR1 (Xq27.3)",
+    "Ligada ao X (penetrância incompleta em mulheres · lionização)": "X 연관 (여성에서 불완전 침투도 · 라이오니이제이션)",
+    "DMPK (19q13.3)": "DMPK (19q13.3)",
+    "Distrofia Miotônica Tipo 1": "제1형 근긴장성 디스트로피",
+    "3'-UTR (Sequestro MBNL1)": "3'-UTR (MBNL1 격리)",
+    "FXN (9q21.11)": "FXN (9q21.11)",
+    "Ataxia de Friedreich": "프리드라이히 운동실조증",
+    "Íntron 1 (Perda de frataxina · herança AR bialélica)": "인트론 1 (프라탁신 손실 · 상염색체 열성 양대립유전자 유전)",
+    "Alelo Normal": "정상 대립유전자",
+    "Mutação Completa (Metilação FMR1)": "완전 돌연변이 (FMR1 메틸화)",
+    "Hipermetilação da ilha CpG silencia FMRP (X Frágil).": "CpG 섬의 고메틸화가 FMRP를 침묵시킴 (취약 X).",
+    "Alelo Expandido AR (≥66× GAA)": "상염색체 열성 확장 대립유전자 (≥66× GAA)",
+    "Faixa Patogênica Completa": "완전 병원성 범위",
+    "Pré-Mutação (55–200× CGG)": "전돌연변이 (55–200× CGG)",
+    "Penetrância Reduzida": "감소된 침투율",
+    "Alelo Intermediário (Zona Cinza)": "중간 대립유전자 (회색 영역)",
+    "Indivíduo assintomático, porém com risco de expansão na linhagem germinativa.": "무증상 개체이나, 생식계열에서 확장 위험이 있음.",
+    "G1 (Avô/Avó)": "G1 (조부/조모)",
+    "G2 (Pai/Mãe)": "G2 (부/모)",
+    "G3 (Filho/Filha)": "G3 (자/녀)",
+    ", vafStr, gqStr,": ", vafStr, gqStr,",
+    ", genotype ===": ", genotype ===",
+    "BRCA⁺/⁺ / Sem PARPi": "BRCA⁺/⁺ / PARPi 없음",
+    "BRCA⁺/⁺ / +PARPi": "BRCA⁺/⁺ / +PARPi",
+    "Tecido Sadio": "정상 조직",
+    "DELETADO (CN=1)": "결실됨 (CN=1)",
+    "1×NM": "1×NM",
+    "2×NM": "2×NM",
+    ": (isIns ?": ": (isIns ?",
+    "Par 9 / der(9)": "9번 염색체 / der(9)",
+    "Par 22 / der(22)": "22번 염색체 / der(22)",
+    "Segreg. Indep. (r=50% · 100% meioses c/ troca)": "독립 분할 (r=50% · 교차가 일어난 감수분열 100%)",
+    "Ligação Completa (r = 0 · Distância A–B = 0 cM)": "완전 연관 (r = 0 · A–B 거리 = 0 cM)",
+    "), pct: pPct, freq: (1 - rSafe) / 2, kind:": "), pct: pPct, freq: (1 - rSafe) / 2, kind:",
+    "), pct: rPct, freq: rSafe / 2, kind:": "), pct: rPct, freq: rSafe / 2, kind:",
+    "Segregação independente (r = 0,50 · d → ∞ · 1:1:1:1 ou 9:3:3:1)": "독립 분리 (r = 0.50 · d → ∞ · 1:1:1:1 또는 9:3:3:1)",
+    "Estimativa q = √(aa/N)": "추정값 q = √(aa/N)",
+    ": (isRobDonor ?": ": (isRobDonor ?",
+    "a montante; corte escalonado": "상류; 엇갈린 절단",
+    "Observado": "관측값",
+    "Esperado (HW)": "기대값 (HW)",
+    "com p̂ estimado; gl = 2, crítico": "추정된 p̂; 자유도 = 2, 임계값",
+    "; variância de deriva por geração": "; 세대별 유전 부동 분산",
+    "Cromossomo Filadélfia — LMC (46,XY,t(9;22))": "필라델피아 염색체 — CML (46,XY,t(9;22))",
+    "Translocação Robertsoniana (45,XX,rob(14;21))": "로버트슨 전좌 (45,XX,rob(14;21))",
+    "Ovogênese": "난자형성",
+    "Espermatogênese": "정자형성",
+    "Invisível (< 5 Mb)": "보이지 않음 (< 5 Mb)",
+    "; pares 13–15 (D) e 21–22 (G) são acrocêntricos com satélites NOR.": "; 13–15번(D) 및 21–22번(G) 염색체는 NOR 위성체와 함께 아단부착형(acrocentric)입니다.",
+    "Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou \"HBB Diagnóstico (294 pb)\").": "프라이머 쌍을 설계하려면 코딩 서열이 최소 28 nt여야 합니다 (HBB 57 nt 또는 \\\"HBB 진단 (294 bp)\\\" 사용).",
+    "P · Patogênica (Classe 5)": "P · 병원성 (클래스 5)",
+    "LP · Provavelmente Patogênica (Classe 4)": "LP · 병원성 추정 (클래스 4)",
+    "VUS · Significado Incerto (Classe 3)": "VUS · 임상적 의미 불명 (클래스 3)",
+    "LB · Provavelmente Benigna (Classe 2)": "LB · 양성 추정 (클래스 2)",
+    "B · Benigna (Classe 1)": "B · 양성 (클래스 1)",
+    "; evidências fortes conflitantes classificam como": "; 상충되는 강력한 증거로 인해 다음으로 분류됨",
+    "(cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em": "(cAMP-CAP + LacI 방출); 다음에서의 2–3 대 3–4 염기쌍 형성에 의한 전사 조절 완화",
+    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (널 대립유전자 중복!)",
+    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (기능적 중복 · AS ≥ 3.0)",
+    "Codeína (Analgesia)": "코데인 (진통)",
+    "Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.": "참고: 순도가 높거나 LOH가 있는 종양에서 체세포 변이는 VAF 40–85%에 도달할 수 있으며, 정상 생식계열 대조군과의 비교가 표준입니다.",
+    "× Codeína/Tamoxifeno;": "× 코데인/타목시펜;",
+    "Síndrome de DiGeorge / Velocardiofacial (22q11.21 · 3 Mb) • Bandas G: Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb). • FISH: 2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada. • aCGH: Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "디조지 / 벨로심장면체 증후군 (22q11.21 · 3 Mb) • G-밴드: 정상 (46,XX/XY) — 해상도 한계(~5 Mb) 이하의 3.0 Mb 결실. • FISH: 녹색 신호 2개(22q13 대조군) + 적색 신호 1개뿐(TUPLE1/TBX1) → 미세결실 확인. • aCGH: 3.0 Mb에서 log₂(테스트/참조) ≈ −1.00의 급격한 하락 (이형접합성 소실).",
+    "Operon lac: selecione sua predição no quadro POE acima para revelar o nível de expressão. Trp escasso (↓ Trp-tRNA^Trp): TrpR inativo e ribossomo estaciona nos códons UGG-UGG (seg. 1 de trpL após pausa em 1–2); seg. 2 pareia com seg. 3 formando o grampo antiterminador 2–3 (trpEDCBA transcrito).": "lac 오페론: 발현 수준을 확인하려면 위의 POE 패널에서 예측을 선택하세요. 트립토판 부족 (↓ Trp-tRNA^Trp): 불활성 TrpR 및 UGG-UGG 코돈에서 정차하는 리보솜 (1–2 일시 정지 후 trpL의 세그먼트 1); 세그먼트 2가 세그먼트 3과 염기쌍을 이루어 2–3 반종결자 헤어핀 형성 (trpEDCBA 전사됨).",
+    "Reparo de Pareamento Incorreto (MMR) • Lesão-alvo: Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H) • Enzimas-chave: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • Fase do ciclo: Pós-replicativo (Fase S / G2) | Fidelidade: Muito Alta (reduz erro em ~1000×) • Síndrome clínica: Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "미스매치 Repair (MMR) • 표적 손상: 복제 오류 및 마이크로새틀라이트 삽입/결실 루프 (MSI-H) • 주요 효소: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • 주사기 단계: 복제 후기 (S기 / G2기) | 충실도: 매우 높음 (~1000배 오류 감소) • 임상 증후군: 린치 증후군 (HNPCC — 대장암 및 자궁내막암)",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular) (Viabilidade: 6%) — PARPi aprisiona PARP1 em SSBs e gera gaps pós-replicativos de ssDNA; sem BRCA1/2 (LOH no tumor), HR falha e MMEJ/POLQ + NHEJ caótico levam à catástrofe mitótica.": "합성 치사 (LOH 후 종양 BRCA⁻/⁻ · 세포 사멸) (생존율: 6%) — PARPi가 SSBs에서 PARP1을 포획하고 ssDNA 복제 후 갭을 생성함; BRCA1/2가 없으므로(종양 내 LOH), HR 실패 및 MMEJ/POLQ + 혼란스러운 NHEJ가 유사분열 대격변으로 이어짐.",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Imprinting Balanceado)] Alelo Paterno: SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios | Alelo Materno: SNRPN metilado (silenciado) · UBE3A ativo em neurônios Clínica: Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)": "열린 유색염색질 (접근 가능한 프로모터 · 활성 Pol II) (저메틸화된 프로모터 CpG 섬 · H3K9ac/H3K27ac ↑ (HAT)) [정상 15q11.2–q13.1 (균형잡힌 각인)] 부계 대립유전자: SNRPN/NDN 활성(탈메틸화됨) · 신경원에서 UBE3A 침묵 | 모계 대립유전자: SNRPN 메틸화됨(침묵됨) · 신경원에서 UBE3A 활성 임상: SNRPN(부) 및 UBE3A(모)의 생리적 단일대립유전자 발현 → 정상 표현형. (MS-MLPA: 비메틸화된 부계 대립유전자 50% + 메틸화된 모계 대립유전자 50%.)",
+    "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390) Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "NMD 활성화됨 (마지막 접합부 상류 130 nt > 55 nt) (엑손 2 · nt 390의 마지막 접합부) 기능 상실 (반수체 부족): 절단된 펩타이드가 축적되기 전에 UPF1/SMG6를 통해 분해되는 전사체.",
+    "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD)) Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica. Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "HTT (4p16.3) · 헌팅턴병 (CAG 삼중체 · 상염색체 우성 (AD)) 역치 초과 (40×): 완전한 침투율 및 체세포/감수분열 불안정성. 유전 양상 앞당김(예현, 부계 유전): G1 (조부/조모): 42× (완전 병원성 범위) → G2 (부/모): 51× (완전 병원성 범위) → G3 (자/녀): 60× (완전 병원성 범위)",
+    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (선형) · 초저용량 PAGE (10–300 bp) · PAGE 12% (45분): WT → [17 + 7 bp] | 현재 → [24 bp] · HbA(CTGAG)를 절단하지만 HbS(CTGTG)에서는 부위를 잃음! ⚠ 런오프(젤을 벗어남): WT 소화: 7 bp, Het WT/Mut: 7 bp — %를 높이거나 시간을 줄이세요",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "모계 유전으로만 전달됨(난자 mtDNA): 이환된 어머니는 모든 아들과 딸에게 100% 전달하며, 이환된 아버지(예: II-2 → III-5, III-6)는 0% 전달합니다.",
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.": "베이즈 (aa 형제인 비환자 II-1): P(Aa | 비-aa) = 2/3 (66.7%). 일반 인구(q = 0.02)에서 동형접합 q² = 0.04% 및 보인자 2pq = 3.9%.",
+    "MMR (Reparo de Pareamento Incorreto)": "MMR (미스매치 복구)",
+    "LETALIDADE SINTÉTICA": "합성 치사",
+    "Pós-replicativo": "복제 후기",
+    "Muito Alta": "매우 높음"
+  },
+  "patterns": [
+    [
+      "^A sequência ativa tem (\\d+) nt \\(protospacer \\+ PAM exige ≥23–24 nt contínuos\\)\\.$",
+      "Active sequence has $1 nt (protospacer + PAM requires ≥23–24 contiguous nt)."
+    ],
+    [
+      "^Genótipos → (.+)$",
+      "Genotypes → $1"
+    ],
+    [
+      "^Fenótipos: (.+)$",
+      "Phenotypes: $1"
+    ],
+    [
+      "^(\\d+)% Dominante$",
+      "$1% Dominant"
+    ],
+    [
+      "^(\\d+)% Recessivo$",
+      "$1% Recessive"
+    ],
+    [
+      "^Tipo (AB|A|B|O)$",
+      "Type $1"
+    ],
+    [
+      "^Tipo (AB|A|B|O): (\\d+)%$",
+      "Type $1: $2%"
+    ],
+    [
+      "^(\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\. brutas\\)$",
+      "$1% recomb. ($2 raw m.u.)"
+    ],
+    [
+      "^Crossing-over em fase (.+) com taxa de recombinação (\\d+)%$",
+      "Crossing-over in $1 phase with $2% recombination rate"
+    ],
+    [
+      "^BIVALENTE 3D \\(PRÓFASE I · (.+)\\)$",
+      "3D BIVALENT (PROPHASE I · $1)"
+    ],
+    [
+      "^Meioses c/ quiasma A–B: (\\d+)% \\(r=(\\d+)%\\)$",
+      "Meioses w/ A–B chiasma: $1% (r=$2%)"
+    ],
+    [
+      "^Total N=(\\d+)$",
+      "Total N=$1"
+    ],
+    [
+      "^DCO esp\\.=([\\d.]+)$",
+      "Exp. DCO=$1"
+    ],
+    [
+      "^Coincidência c=([\\d.]+)$",
+      "Coincidence c=$1"
+    ],
+    [
+      "^Interferência I=([\\d.]+)$",
+      "Interference I=$1"
+    ],
+    [
+      "^INTERFERÊNCIA I = ([\\d.]+)$",
+      "INTERFERENCE I = $1"
+    ],
+    [
+      "^Mapa genético 3 pontos: (.+)$",
+      "3-point genetic map: $1"
+    ],
+    [
+      "^MAPA GENÉTICO 3 PONTOS \\((.+)\\)$",
+      "3-POINT GENETIC MAP ($1)"
+    ],
+    [
+      "^Esperado \\(N=(\\d+)\\)$",
+      "Expected (N=$1)"
+    ],
+    [
+      "^Teste χ² \\(gl=(\\d+)\\)$",
+      "χ² Test (df=$1)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Equilíbrio\\)$",
+      "$1 · p=$2 (Equilibrium)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Desvio\\)$",
+      "$1 · p=$2 (Deviation)"
+    ],
+    [
+      "^Obs (\\d+(?:\\.\\d+)?) / Esp (\\d+(?:\\.\\d+)?)$",
+      "Obs $1 / Exp $2"
+    ],
+    [
+      "^h² \\(restrita\\) = ([\\d.]+)$",
+      "h² (narrow-sense) = $1"
+    ],
+    [
+      "^R = h²·S = ([^ ]+) un\\./geração → Média em (\\d+) gerações: (\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?)$",
+      "R = h²·S = $1 units/gen → Mean in $2 generations: $3 → $4"
+    ],
+    [
+      "^Sem Bulmer \\(h²=([\\d.]+)\\)$",
+      "Without Bulmer (h²=$1)"
+    ],
+    [
+      "^Efeito Bulmer \\(k=([\\d.]+)\\): h² cai de ([\\d.]+) → ([\\d.]+) \\(Vₐ ([^)]+)\\)$",
+      "Bulmer Effect (k=$1): h² drops from $2 → $3 (Vₐ $4)"
+    ],
+    [
+      "^Média G(\\d+): ([\\d.]+) vs ([\\d.]+) sem Bulmer\\.$",
+      "Mean G$1: $2 vs $3 without Bulmer."
+    ],
+    [
+      "^Indivíduo ([IVX]+-\\d+) \\(([^,]+), ([^)]+)\\)\\. Clique para alternar estado \\(Normal/Afetado/Portador\\)\\.$",
+      "Individual $1 ($2, $3). Click to cycle status (Normal/Affected/Carrier)."
+    ],
+    [
+      "^Risco & Probabilidade Condicional \\(Bayes\\): (.+)$",
+      "Risk & Conditional Probability (Bayes): $1"
+    ],
+    [
+      "^Padrões compatíveis \\(NSGC\\): (.+)$",
+      "Compatible patterns (NSGC): $1"
+    ],
+    [
+      "^(.+) \\(Grupo ([A-G]) · p=(\\d+)%\\)$",
+      "$1 (Group $2 · p=$3%)"
+    ],
+    [
+      "^Diagrama de não-disjunção na (.+) de origem (.+)$",
+      "Nondisjunction diagram in $1 of $2 origin"
+    ],
+    [
+      "^n \\+ 1 \\(Dissômico\\)([^|→]*)$",
+      "n + 1 (Disomic)$1"
+    ],
+    [
+      "^n - 1 \\(Nulissômico\\)([^|→]*)$",
+      "n - 1 (Nullisomic)$1"
+    ],
+    [
+      "^(\\d+)% Trissomia \\(2n\\+1\\)$",
+      "$1% Trisomy (2n+1)"
+    ],
+    [
+      "^(\\d+)% Monossomia \\(2n-1\\)$",
+      "$1% Monosomy (2n-1)"
+    ],
+    [
+      "^(\\d+)% Normais$",
+      "$1% Normal"
+    ],
+    [
+      "^Gametas: (.+) → Fecundação \\(n\\): (.+)$",
+      "Gametes: $1 → Fertilization (n): $2"
+    ],
+    [
+      "^Gametas: (.+)$",
+      "Gametes: $1"
+    ],
+    [
+      "^Fecundação \\(n\\): (.+)$",
+      "Fertilization (n): $1"
+    ],
+    [
+      "^Comparativo Citogenética Molecular \\((.+)\\): Bandas G, FISH e aCGH$",
+      "Molecular Cytogenetics Comparison ($1): G-Banding, FISH & aCGH"
+    ],
+    [
+      "^Genes críticos: (.+)$",
+      "Critical genes: $1"
+    ],
+    [
+      "^Simulador de eletroforese em gel (.+) \\((\\d+) min\\) com ladder e fragmentos de restrição$",
+      "$1 gel electrophoresis simulator ($2 min) with ladder and restriction fragments"
+    ],
+    [
+      "^GEL (.+) · (\\d+) min · UV 302 nm$",
+      "GEL $1 · $2 min · UV 302 nm"
+    ],
+    [
+      "^Atual Dig\\.: (\\d+) pb · Rf ([\\d.]+)$",
+      "Curr. Dig.: $1 bp · Rf $2"
+    ],
+    [
+      "^Sem Corte: (\\d+) pb · Rf ([\\d.]+)$",
+      "Uncut: $1 bp · Rf $2"
+    ],
+    [
+      "^Eletroferograma Sanger capilar modo (.+) com (\\d+) pb$",
+      "Capillary Sanger electropherogram ($1 mode, $2 bp)"
+    ],
+    [
+      "^Superexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "Overexpression ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Subexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "Underexpression ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Curvas de amplificação RT-qPCR em escala (.+) em (\\d+) ciclos$",
+      "RT-qPCR amplification curves ($1 scale, $2 cycles)"
+    ],
+    [
+      "^Threshold \\((\\d+)% · arraste\\)$",
+      "Threshold ($1% · drag)"
+    ],
+    [
+      "^OPERON TRP \\(ATENUAÇÃO trpL 14 aa\\) · (.+)$",
+      "TRP OPERON (trpL 14 aa ATTENUATION) · $1"
+    ],
+    [
+      "^Grampo: (.+)$",
+      "Hairpin: $1"
+    ],
+    [
+      "^Esquema dinâmico da via de reparo (.+) e letalidade sintética BRCA x PARP$",
+      "Dynamic diagram of the $1 repair pathway and BRCA × PARP synthetic lethality"
+    ],
+    [
+      "^VIA SELECIONADA: (.+)$",
+      "SELECTED PATHWAY: $1"
+    ],
+    [
+      "^MECÂNICA MOLECULAR · (.+)$",
+      "MOLECULAR MECHANICS · $1"
+    ],
+    [
+      "^Fase: (.+)$",
+      "Phase: $1"
+    ],
+    [
+      "^Abertura (\\d+)% · Transcrição ~(\\d+)%$",
+      "Accessibility $1% · Transcription ~$2%"
+    ],
+    [
+      "^Acetilação \\(HAT\\): (\\d+)%$",
+      "Acetylation (HAT): $1%"
+    ],
+    [
+      "^CENÁRIO CLÍNICO: (.+)$",
+      "CLINICAL SCENARIO: $1"
+    ],
+    [
+      "^Não-met \\(Pat\\): (\\d+)%$",
+      "Unmeth (Pat): $1%"
+    ],
+    [
+      "^Met \\(Mat\\): (\\d+)%$",
+      "Meth (Mat): $1%"
+    ],
+    [
+      "^REGRA NMD \\(50–55 NT · START ≤100 NT · EJC −24 NT\\) · PTC @ NT (\\d+)$",
+      "NMD RULE (50–55 NT · START ≤100 NT · EJC −24 NT) · PTC @ NT $1"
+    ],
+    [
+      "^Distância PTC → última junção: (\\d+) nt$",
+      "Distance PTC → last junction: $1 nt"
+    ],
+    [
+      "^Selecionar variante (.+) ([ACGT]+) para ([ACGT]+)$",
+      "변이 $1 $2(으)로 선택 ($3)"
+    ],
+    [
+      "^Pileup IGV de leituras NGS para variante (.+)$",
+      "변이 $1에 대한 IGV NGS 리드 파일업(pileup)"
+    ],
+    [
+      "^(\\d+)× \\(Patogênica\\)$",
+      "$1× (병원성)"
+    ],
+    [
+      "^(\\d+)× \\(Pré-mutação\\)$",
+      "$1× (전돌연변이)"
+    ],
+    [
+      "^(\\d+)× \\(Normal\\)$",
+      "$1× (정상)"
+    ],
+    [
+      "^(\\d+)× \\(Intermediária\\)$",
+      "$1× (중간형)"
+    ],
+    [
+      "^Regra ACMG atingida: (.+)$",
+      "ACMG 규칙 충족: $1"
+    ],
+    [
+      "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
+      "베이지안 사후 확률(Tavtigian): $1"
+    ]
+  ]
 }

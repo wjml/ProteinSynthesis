@@ -279,6 +279,64 @@
     "Aa × aa (cruzamento-teste, dominância completa)": "Aa × aa (croisement-test, dominance complète)",
     "Aa × Aa (dominância incompleta)": "Aa × Aa (dominance incomplète)",
     "Observe o heredograma abaixo. Qual padrão de herança é mais compatível com esta genealogia?": "Observez l'arbre généalogique ci-dessous. Quel mode de transmission est le plus compatible avec cette généalogie ?",
-    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "Consulter le tableau du code génétique (64 codons ARNm 5′→3′)"
-  }
+    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "Consulter le tableau du code génétique (64 codons ARNm 5′→3′)",
+    ": (doneState === false ?": ": (doneState === false ?",
+    "Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).": "Astuce : Iᴬ et Iᴮ sont codominants entre eux (génèrent le groupe AB chez IᴬIᴮ) et dominent tous deux sur l’allèle récessif i (groupe O = ii).",
+    "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)": "CYP2D6 *4/*4 (Métaboliseur Lent, AS = 0)",
+    "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.": "Les métaboliseurs lents (AS = 0) ne convertissent pas la codéine en morphine, ce qui entraîne une analgésie inefficace.",
+    "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a reconnaît le PAM 5'-TTTV-3' (V = A/C/G) et génère une coupure décalée avec un surplomb 5'.",
+    "Instituição:": "Institution :",
+    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "Tableau de Référence — Code Genétique Standard (ARNm 5′→3′ · 64 Codons)",
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "Corrigé Enseignant Complet (Page Séparée à l’Impression A4)"
+  },
+  "patterns": [
+    [
+      "^Caderno de Erros pendentes: (\\d+)$",
+      "Cahier d'erreurs en attente : $1"
+    ],
+    [
+      "^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$",
+      "Flashcards SRS révisées : $1 ($2 à réviser aujourd'hui)"
+    ],
+    [
+      "^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$",
+      "Examens blancs terminés : $1 (Meilleur : $2 %)"
+    ],
+    [
+      "^Recorde Desafio tRNA: ×(\\d+)$",
+      "Meilleur Défi ARNt : ×$1"
+    ],
+    [
+      "^Tipo ([A-Z])$",
+      "Formulaire $1"
+    ],
+    [
+      "^CADERNO TIPO ([A-Z])$",
+      "LIVRET FORMULAIRE $1"
+    ],
+    [
+      "^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$",
+      "Code QR du formulaire d'examen $1 à ouvrir dans l'établi"
+    ],
+    [
+      "^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$",
+      "Feuille de travail A4 (Formulaire $1) — Génétique et Biologie Moléculaire ($2 questions · $3)"
+    ],
+    [
+      "^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$",
+      "Avis Code QR (non imprimé) : l'URL actuelle ($1) est locale. Avant de distribuer aux étudiants, saisissez l'URL publique dans « Personnaliser l'en-tête et le QR »."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$",
+      "[Standard $1 · Moléculaire] Transcrire (5'→3') et traduire (N→C) le brin d'ADN matrice (3'→5') : $2"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$",
+      "[Standard $1 · Mendel] Déterminer les proportions génotypiques et phénotypiques attendues dans le croisement $2 ($3)."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$",
+      "[Standard $1 · Hardy-Weinberg] Dans une population à l'équilibre avec q = $2, calculer p, p², 2pq (porteurs) et q² chez $3 individus."
+    ]
+  ]
 }

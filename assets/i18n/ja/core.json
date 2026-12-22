@@ -717,24 +717,276 @@
     "Básico (+)": "塩基性 (+)",
     "Sem resíduos traduzidos.": "翻訳された残基がありません。",
     "Distribuição por classe química dos aminoácidos": "アミノ酸の化学的分類ごとの分布",
-    "— (preset)": "— (プリセット)"
+    "— (preset)": "— (プリセット)",
+    "+ Transcrição Reversa": "+ 逆転写",
+    "Nenhum": "有効な",
+    "Desafio tRNA": "tRNAチャレンジ",
+    "Normal": "標準",
+    "Estúdio de Transcrição & Splicing": "転写・スプライシングスタジオ",
+    "Acertos: 0 / 0": "正解: 0 / 0",
+    "N-terminal → C-terminal": "N末端 → C末端",
+    "RNA Pol II": "RNA Pol II",
+    "RNA Pol (σ⁷⁰)": "RNA Pol (σ⁷⁰)",
+    "Éxon 1": "エキソン1",
+    "Éxon 3": "エキソン3",
+    "Guanina (G)": "グアニン（G）",
+    "Citosina (C)": "シトシン（C）",
+    "5' RNA": "5' RNA",
+    "Poli-A 3'": "3'ポリA鎖",
+    "O₂": "O₂",
+    "Éxon 2": "エキソン2",
+    "Ribossomo": "リボソーム",
+    "Poro Nuclear": "核膜孔",
+    "Editor Genômico CRISPR-Cas9 / Cas12a": "CRISPR-Cas9 / Cas12a ゲノム編集ツール",
+    "Epistasia": "上位性",
+    "Codominância": "共顕性",
+    "Autossômica Dominante (AD)": "常染色体顕性 (AD)",
+    "Autossômica Recessiva (AR)": "常染色体潜性 (AR)",
+    "Ligada ao X Recessiva (XR)": "X連鎖潜性 (XR)",
+    "Ligada ao X Dominante (XD)": "X連鎖顕性 (XD)",
+    "□ Masculino": "□ 男性",
+    "○ Feminino": "○ 女性",
+    "■/● Afetado": "■/● 罹患者",
+    "⊙ Portador": "⊙ 保因者",
+    "↗ Probando": "↗ 発端者",
+    "= Consanguinidade": "= 近親婚",
+    "Consanguinidade (=)": "血族結婚 (=)",
+    "47,XY,+21": "47,XY,+21",
+    "HBB Diagnóstico (294 pb)": "HBB診断 (294 bp)",
+    "Relatório (.md)": "レポート (.md)",
+    "Abrir na Bancada →": "ワークベンチで開く →",
+    "Regulação": "発現変動",
+    "Ladder": "ラダー",
+    "Síndrome do X Frágil": "脆弱X症候群",
+    "lacZ (β-gal)": "lacZ (β-gal)",
+    "RNA Pol": "RNA Pol",
+    "trpE · D · C · B · A": "trpE · D · C · B · A",
+    "PAM NGG": "PAM NGG",
+    "p² / 2pq / q²": "p² / 2pq / q²",
+    ".md": ".md",
+    "Casos Clínicos (3 Etapas)": "臨床症例（3ステップ）",
+    "): trecho contínuo entre códon de início e parada. Clique para inspecionar:": "): 開始コドンから終止コドンまでの連続した領域。検査するにはクリック:",
+    "Fenilalanina": "フェニルアラニン",
+    "Leucina": "ロイシン",
+    "Isoleucina": "イソロイシン",
+    "Início / Apolar": "開始 / 無極性",
+    "Valina": "バリン",
+    "Serina": "セリン",
+    "Prolina": "プロリン",
+    "Treonina": "スレオニン",
+    "Alanina": "アラニン",
+    "Tirosina": "チロシン",
+    "Parada (Ocre)": "終止 (オーカー)",
+    "Parada (Âmbar)": "終止 (アンバー)",
+    "Histidina": "ヒスチジン",
+    "Glutamina": "グルタミン",
+    "Asparagina": "アスパラギン",
+    "Lisina": "リジン",
+    "Ác. Aspártico": "アスパラギン酸",
+    "Ác. Glutâmico": "グルタミン酸",
+    "Cisteína": "システイン",
+    "Parada (Opala)": "終止 (オパール)",
+    "Triptofano": "トリプトファン",
+    "Arginina": "アルギニン",
+    "Glicina": "グリシン",
+    "Triptofano (mtDNA)": "トリプトファン (mtDNA)",
+    "Metionina (mtDNA)": "メチオニン (mtDNA)",
+    "Parada (mtDNA)": "終止 (mtDNA)",
+    "Anemia Falciforme (HbS)": "鎌状赤血球貧血症 (HbS)",
+    "c.20A>T (p.Glu7Val HGVS / Glu6Val proteína madura)": "c.20A>T (p.Glu7Val HGVS / 成熟タンパク質 Glu6Val)",
+    "Transversão pontual no códon 6 do gene HBB substitui Ácido Glutâmico (polar ácido) por Valina (apolar), expondo um sítio hidrofóbico que promove polimerização da desoxi-hemoglobina.": "HBB 遺伝子のコドン 6 における点トランバージョンにより、グルタミン酸 (極性酸性) がバリン (無極性) に置換され、脱酸素化ヘモグロビンの重合を促進する疎水性部位が露出します。",
+    "c.47G>A (p.Trp16*)": "c.47G>A (p.Trp16*)",
+    "Variante clínica real de β⁰-talassemia no éxon 1 de HBB (c.47G>A · códon 16 UGG→UAG, p.Trp16* / Trp15* na cadeia madura): gera parada prematura Âmbar e aciona degradação via NMD.": "HBB エクソン 1 における実際の β⁰ 地中海貧血臨床バリアント (c.47G>A · コドン 16 UGG→UAG、成熟鎖での p.Trp16* / Trp15*)：早期アンバー終止を生じさせ、NMD による分解を誘導します。",
+    "Fibrose Cística (ΔF508)": "嚢胞性繊維症 (ΔF508)",
+    "c.10_12delTTT (mod. ΔF508 · p.Phe508del)": "c.10_12delTTT (mod. ΔF508 · p.Phe508del)",
+    "Deleção in-frame de 3 nt (no gene humano real, deleção out-of-boundary c.1521_1523delCTT entre os códons 507–508 que preserva Ile507 e elimina Phe508 · p.Phe508del) no canal de cloreto CFTR.": "3 nt のインフレーム欠失（実際のヒト遺伝子では、Ile507 を保存し Phe508 を除去するコドン 507–508 間の境界外欠失 c.1521_1523delCTT · p.Phe508del）が CFTR クロライドチャネルに生じています。",
+    "Segmento Estendido c/ PAMs NGG": "NGG PAM 付き拡張セグメント",
+    "c.20A>T (p.Glu7Val / Glu6Val) + PAMs NGG": "c.20A>T (p.Glu7Val / Glu6Val) + NGG PAMs",
+    "Éxon 1 autêntico de HBB (57 nt, códons 1–19) com a transversão CTC→CAC (p.Glu7Val) e múltiplos motivos PAM 5'-NGG-3' reais para testes no Editor CRISPR e 6 ORFs.": "CRISPR エディターおよび 6 つの ORF でテストするための、CTC→CAC トランバージョン (p.Glu7Val) および複数の実際の 5'-NGG-3' PAM モチーフを持つ本物の HBB エクソン 1 (57 nt、コドン 1–19)。",
+    "Citocromo c Oxidase I (Código Mitocondrial)": "シトクロム c オキシダーゼ I (ミトコンドリア遺伝暗号)",
+    "NCBI Tabela 2 (AUA=Met · UGA=Trp · AGA=Stop)": "NCBI テーブル 2 (AUA=Met · UGA=Trp · AGA=Stop)",
+    "Mitocondrial (Materna)": "ミトコンドリア (母系遺伝)",
+    "Segmento didático de mtDNA com códons AUA, UGA e AGA: no código nuclear interrompe no códon 4 (UGA=Stop), mas na Tabela 2 Mitocondrial traduz 6 aa até o sinal AGA=Stop.": "コドン AUA、UGA、AGA を持つ mtDNA の教育用セグメント：核遺伝暗号ではコドン 4 で停止しますが (UGA=Stop)、ミトコンドリアテーブル 2 では AGA=Stop シグナルまで 6 アミノ酸を翻訳します。",
+    "HBB · Anemia Falciforme (HbS)": "HBB · 鎌状赤血球貧血症 (HbS)",
+    "HBB · Beta-Talassemia (Stop Prematuro)": "HBB · β地中海貧血 (早期終止)",
+    "CFTR · Fibrose Cística (ΔF508)": "CFTR · 嚢胞性繊維症 (ΔF508)",
+    "HBB · Éxon 1 (57 nt) · Segmento Estendido c/ PAMs NGG": "HBB · エクソン 1 (57 nt) · NGG PAM 付き拡張セグメント",
+    "MT-CO1 · Citocromo c Oxidase I (Código Mitocondrial)": "MT-CO1 · シトクロム c オキシダーゼ I (ミトコンドリア遺伝暗号)",
+    "Resíduo hidrofóbico abundante em zíperes de leucina e domínios transmembrana.": "ロイシンジッパーや膜貫通ドメインに豊富に含まれる疎水性残基。",
+    "Resíduo iniciador universal (códon AUG) com tioéter apolar.": "無極性チオエーテルを持つ普遍的な開始残基 (AUG コドン)。",
+    "HBB · Éxon 1 (57 nt)": "HBB · エクソン 1 (57 nt)",
+    "Fita Molde (3'→5')": "鋳型鎖 (3'→5')",
+    "Fita Reversa (5'→3' ←)": "逆鎖 (5'→3' ←)",
+    "Sequência via Link (?seq=)": "リンク経由の配列 (?seq=)",
+    ").slice(0, 15000) :": ").slice(0, 15000) :",
+    "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "基本レイヤー：DNA → mRNA → タンパク質の必須のフローを表示し、遺伝暗号の導入に最適です。",
+    "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "中間レイヤー：逆平行の相補鎖 (5'→3')、アミノ酸の生化学的クラス、および野生型との比較を追加します。",
+    "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "高度レイヤー：6 つの読み枠 (ORF)、nt 間アラインメント、分子量 (kDa)、推定 pI、pH 7.4 での電荷、および Kyte-Doolittle 疎水性プロットを有効にします。",
+    "Carregando módulo…": "モジュールを読み込み中…",
+    "Não foi possível carregar este módulo agora.": "現在このモジュールを読み込めませんでした。",
+    "Tentar novamente": "再試行",
+    "Nenhuma base válida (A/T/C/G/U) encontrada no arquivo solto.": "ドロップされたファイル内に有効な塩基 (A/T/C/G/U) が見つかりませんでした。",
+    "Nenhum snapshot salvo ainda.": "保存されたスナップショットはまだありません。",
+    "Snapshot": "スナップショット",
+    "Nenhuma nota salva ainda.": "保存されたメモはまだありません。",
+    "Excluir nota": "メモを削除",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório (.md).": "レポート (.md) をエクスポートする前に、ベンチに配列をロードまたは入力してください。",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).": "科学的レポート (.md) をエクスポートする前に、ベンチに配列をロードまたは入力してください。",
+    "(com STOP)": "(STOP 付き)",
+    "Relatório Científico (.md) exportado com sucesso.": "科学的レポート (.md) が正常にエクスポートされました。",
+    "+ Inserir": "+ 挿入",
+    "✕ Deletar": "✕ 削除",
+    "input, textarea": "input, textarea",
+    ").join(', ') +": ").join(', ') +",
+    "ácid": "酸",
+    "básic": "塩基",
+    "Códon de parada (STOP)": "終止コドン (STOP)",
+    "Aquiral (R = H)": "不斉なし (R = H)",
+    "CH₃": "CH₃",
+    "CH₂": "CH₂",
+    "Anel pirrolidina (aa secundário)": "ピロリジン環 (二次アミノ酸)",
+    "Forma pontes S–S": "S–S 結合を形成",
+    "NH₂": "NH₂",
+    "O⁻": "O⁻",
+    "NH₃⁺": "NH₃⁺",
+    "H₂N⁺": "H₂N⁺",
+    "Imidazol (pKa ≈ 6,0)": "イミダゾール (pKa ≈ 6.0)",
+    "Fator de Liberação (eRF1 / RF1·RF2)": "放出因子 (eRF1 / RF1·RF2)",
+    "Nenhum aminoácido incorporado": "組み込まれたアミノ酸はありません",
+    "pH 7,4 · ZWITTERION": "pH 7.4 · 双性イオン",
+    "Grupo R": "R 基",
+    "COO⁻": "COO⁻",
+    "Cadeia isopropil hidrofóbica ramificada; favorece folhas β e interações apolares.": "分岐した疎水性イソプロピル鎖：βシートおよび無極性相互作用を促進します。",
+    "Sem IP bruto ou dados pessoais; respeita GPC/DNT.": "生 IP または個人データなし；GPC/DNT に準拠しています。",
+    "Hemácia": "赤血球",
+    "Ligação": "結合",
+    "Diagnóstico": "診断",
+    "Reg./Clín.": "調節 / 臨床",
+    "Transcrição": "転写",
+    "Dogma": "中心 dogma",
+    "Heredograma": "家系図",
+    "Cariótipo": "核型",
+    "Etapa 1": "ステージ 1",
+    "Etapa 2": "ステージ 2",
+    "Etapa 3": "ステージ 3",
+    "Éxon 4": "エキソン 4",
+    "para": "〜へ",
+    "para ver atalhos de teclado": "キーボードショートカットを表示するには",
+    "Sem códon de início (AUG)": "開始コドン（AUG）なし",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "母系遺伝のみ（卵母細胞由来のmtDNA）：影響を受けた母親はすべての息子と娘に100%伝達し、影響を受けた父親（例：II-2 → III-5、III-6）は0%伝達します。"
   },
   "patterns": [
     [
-      "^Acertos: (\\d+) / (\\d+)$",
-      "正解数: $1 / $2"
+      "^(.+) \\(clique para iniciar\\)$",
+      "$1 （クリックして開始）"
     ],
     [
-      "^Recorde: (\\d+)$",
-      "最高記録: $1"
+      "^(.+) \\(concluída\\)$",
+      "$1 （完了）"
     ],
     [
-      "^Maestria: (\\d+)% \\((\\d+)/(\\d+)\\)$",
-      "習熟度: $1% ($2/$3)"
+      "^(.+) \\(clique duas vezes para renomear\\)$",
+      "$1 （ダブルクリックして名前を変更）"
     ],
     [
-      "^Combo ×(\\d+)$",
-      "連続正解 ×$1"
+      "^(\\d+)\\.\\s+(.+):$",
+      "$1. $2:"
+    ],
+    [
+      "^([○✓])\\s*(M\\d+)\\s*·\\s*(.+)$",
+      "$1 $2 · $3"
+    ],
+    [
+      "^Quadro ([+-]\\d+) \\(([^·]+)\\)$",
+      "フレーム $1 ($2)"
+    ],
+    [
+      "^Fita Molde \\((.+)\\)$",
+      "テンプレート鎖 ($1)"
+    ],
+    [
+      "^Fita Reversa \\((.+)\\)$",
+      "逆鎖 ($1)"
+    ],
+    [
+      "^Posição (\\d+) \\(([ACGTU])\\): clique para trocar base \\(A→T→C→G\\) · Shift\\+Clique para deletar$",
+      "位置 $1 ($2): クリックで塩基をサイクリング (A→T→C→G) · Shift+クリックで削除"
+    ],
+    [
+      "^Pos (\\d+): idêntico \\(([ACGTU])\\)$",
+      "位置 $1: 一致 ($2)"
+    ],
+    [
+      "^Pos (\\d+): (.+)$",
+      "位置 $1: $2"
+    ],
+    [
+      "^WT ([ACGTU-]) → Atual ([ACGTU-])$",
+      "WT $1 → 現在 $2"
+    ],
+    [
+      "^Clique para ver a fórmula 2D e propriedades de (.+)$",
+      "クリックして $1 の2D示性式と物性を表示"
+    ],
+    [
+      "^Resíduo #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "残基 #$1 · $2 ($3)"
+    ],
+    [
+      "^RESÍDUO #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "残基 #$1 · $2 ($3)"
+    ],
+    [
+      "^Fórmula estrutural 2D zwitteriônica de ([A-Z]+) em pH 7,4$",
+      "pH 7.4における $1 の2D両性イオン構造式"
+    ],
+    [
+      "^Cadeia lateral \\(R\\): pKa ([\\d.,]+)$",
+      "側鎖 (R): pKa $1"
+    ],
+    [
+      "^Amostra curta \\((\\d+) códons\\) — RSCU robusto requer ≥50 códons\\.$",
+      "短いサンプル ($1 コドン) - 頑健なRSCUには≥50コドンが必要です。"
+    ],
+    [
+      "^(\\d+)/(\\d+) casos · (\\d+)/(\\d+) missões$",
+      "$1/$2 件 · $3/$4 ミッション"
+    ],
+    [
+      "^(.+): ainda não praticado \\((\\d+)%\\)$",
+      "$1: 未実施 ($2%)"
+    ],
+    [
+      "^Próximo passo recomendado: iniciar prática no eixo (.+) \\(ainda não avaliado\\)\\.$",
+      "推奨される次のステップ: $1 の練習を開始 (未評価)。"
+    ],
+    [
+      "^Praticar (.+) →$",
+      "$1 の練習 →"
+    ],
+    [
+      "^Armazenamento 100% offline ativo \\((.+)\\) — (\\d+) sequências salvas · (\\d+) notas no Atlas · (\\d+)/(\\d+) missões concluídas\\.$",
+      "100%オフラインストレージ有効 ($1) - 保存済み配列 $2 件 · Atlasノート $3 件 · ミッション完了 $4/$5。"
+    ],
+    [
+      "^Você está em: (.+)$",
+      "現在地: $1"
+    ],
+    [
+      "^(.+) · Atual$",
+      "$1 · 現在"
+    ],
+    [
+      "^Iniciar Roteiro (.+)$",
+      "トラック開始: $1"
+    ],
+    [
+      "^Etapa (\\d+)$",
+      "ステップ $1"
+    ],
+    [
+      "^Etapa (\\d+)/(\\d+)$",
+      "ステップ $1/$2"
     ],
     [
       "^Etapa (\\d+) / (\\d+)$",
@@ -745,76 +997,24 @@
       "ステップ $1 / $2"
     ],
     [
-      "^Questão (\\d+)/(\\d+) · (.+)$",
-      "問題 $1/$2 · $3"
+      "^Éxon (\\d+)$",
+      "エクソン $1"
     ],
     [
-      "^Card (\\d+)/(\\d+) · (.+)$",
-      "カード $1/$2 · $3"
+      "^(\\d+) aa / (\\d+) nt$",
+      "$1 アミノ酸 / $2 塩基"
     ],
     [
-      "^Resultado: (\\d+) / (\\d+) \\((\\d+)%\\) — (.+)$",
-      "結果: $1 / $2 ($3%) — $4"
+      "^(\\d+) aa$",
+      "$1 アミノ酸"
     ],
     [
-      "^Tempo total: ([0-9:]+) \\((\\d+) s/questão\\)$",
-      "合計時間: $1 ($2 秒/問)"
+      "^★ Mut nt (\\d+)$",
+      "★ 変異塩基 $1"
     ],
     [
-      "^(\\d+)/(\\d+) check-ups$",
-      "チェックアップ $1/$2"
-    ],
-    [
-      "^(\\d+)/(\\d+) concluídos ✓$",
-      "$1/$2 完了 ✓"
-    ],
-    [
-      "^Revisar Erros \\((\\d+)\\)$",
-      "誤答を復習 ($1)"
-    ],
-    [
-      "^Sair da Revisão \\((\\d+)\\)$",
-      "復習を終了 ($1)"
-    ],
-    [
-      "^Respondidas: (\\d+)/(\\d+) · (\\d+) em branco$",
-      "回答済み: $1/$2 · 未回答 $3"
-    ],
-    [
-      "^Todas respondidas \\((\\d+)/(\\d+)\\)$",
-      "すべて回答済み ($1/$2)"
-    ],
-    [
-      "^✓ Resposta correta!(.*)$",
-      "✓ 正解です！$1"
-    ],
-    [
-      "^✗ Incorreto\\. Gabarito: (.*)$",
-      "✗ 不正解。正答: $1"
-    ],
-    [
-      "^Correto! (.*)$",
-      "正解！$1"
-    ],
-    [
-      "^Gabarito: (.*)$",
-      "正答: $1"
-    ],
-    [
-      "^✓ Conduta correta! — (.*)$",
-      "✓ 正しい臨床判断です！ — $1"
-    ],
-    [
-      "^✗ Gabarito: (.*)$",
-      "✗ 正答: $1"
-    ],
-    [
-      "^Revisar (.+) no Atlas →$",
-      "アトラスで$1を復習 →"
-    ],
-    [
-      "^Revisar (.+)$",
-      "$1を復習"
+      "^\\(([^)]+)\\)$",
+      "($1)"
     ]
   ]
 }

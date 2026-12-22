@@ -5,13 +5,15 @@
  * leve loteado em microtask para traduzir renderizações dinâmicas (estúdios, labs, toasts, SVGs).
  */
 
-const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'NOSCRIPT']);
+const SKIP_SUBTREE_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT']);
+const SKIP_TEXT_PARENT_TAGS = new Set(['TEXTAREA', 'INPUT']);
 const TRANSLATABLE_ATTRS = ['aria-label', 'title', 'placeholder', 'alt', 'data-tooltip'];
 const NON_TEXT_RE = /^[ACGTUN\s\-–—0-9.,%'+/×:()→←↔≡=|•·✓✗★♥°µαβγδσΔ²³⁵⁷⁰]+$/i;
 
 const origTextMap = new WeakMap();
 const origAttrMap = new WeakMap();
 const lastTranslatedText = new WeakMap();
+const lastTranslatedAttr = new WeakMap();
 let origDocTitle = '';
 let observer = null;
 let isMutating = false;
@@ -19,15 +21,17 @@ let pendingRoots = new Set();
 let flushScheduled = false;
 let activeTranslateFn = null;
 
-function shouldSkipElement(el) {
+function shouldSkipSubtree(el) {
   if (!el || el.nodeType !== 1) return false;
-  if (SKIP_TAGS.has(el.tagName)) return true;
+  if (SKIP_SUBTREE_TAGS.has(el.tagName)) return true;
   if (el.hasAttribute('data-i18n-skip')) return true;
   if (el.id === 'beta-lang-menu') return true;
   return false;
 }
 
 function translateTextNode(node, translateFn) {
+  const parentTag = node.parentElement?.tagName;
+  if (parentTag && SKIP_TEXT_PARENT_TAGS.has(parentTag)) return;
   const cur = node.nodeValue || '';
   let orig = origTextMap.get(node);
   if (orig === undefined) {
@@ -41,8 +45,9 @@ function translateTextNode(node, translateFn) {
 }
 
 function translateAttrs(el, translateFn) {
-  if (shouldSkipElement(el)) return;
+  if (shouldSkipSubtree(el)) return;
   let saved = origAttrMap.get(el);
+  let last = lastTranslatedAttr.get(el);
   for (const attr of TRANSLATABLE_ATTRS) {
     if (!el.hasAttribute(attr)) continue;
     const cur = el.getAttribute(attr) || '';
@@ -51,14 +56,20 @@ function translateAttrs(el, translateFn) {
       saved = Object.create(null);
       origAttrMap.set(el, saved);
     }
+    if (!last) {
+      last = Object.create(null);
+      lastTranslatedAttr.set(el, last);
+    }
     if (!(attr in saved)) saved[attr] = cur;
     const next = translateFn(saved[attr]);
+    last[attr] = next;
     if (next !== cur) el.setAttribute(attr, next);
   }
 }
 
 export function translateSubtree(root, lang, translateFn) {
   if (!root || typeof translateFn !== 'function') return;
+  if (observer && !isMutating) enqueueMutations(observer.takeRecords());
   isMutating = true;
   try {
     if (typeof document !== 'undefined' && root === document.body) {
@@ -69,7 +80,7 @@ export function translateSubtree(root, lang, translateFn) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (node.nodeType === 1) {
-          return shouldSkipElement(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+          return shouldSkipSubtree(node) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
         }
         return NodeFilter.FILTER_ACCEPT;
       }
@@ -117,6 +128,32 @@ export function restoreSubtree(root) {
   }
 }
 
+function enqueueMutations(mutations) {
+  if (!mutations?.length || !activeTranslateFn) return;
+  for (const m of mutations) {
+    if (m.type === 'characterData' && m.target) {
+      if (m.target.nodeValue === lastTranslatedText.get(m.target)) continue;
+      origTextMap.delete(m.target);
+      pendingRoots.add(m.target);
+    } else if (m.type === 'attributes' && m.target && m.attributeName) {
+      const curVal = m.target.getAttribute(m.attributeName) || '';
+      const lastMap = lastTranslatedAttr.get(m.target);
+      if (lastMap && curVal === lastMap[m.attributeName]) continue;
+      const saved = origAttrMap.get(m.target);
+      if (saved) delete saved[m.attributeName];
+      pendingRoots.add(m.target);
+    } else if (m.type === 'childList') {
+      for (const n of m.addedNodes) {
+        if (n.nodeType === 1 || n.nodeType === 3) pendingRoots.add(n);
+      }
+    }
+  }
+  if (pendingRoots.size && !flushScheduled) {
+    flushScheduled = true;
+    queueMicrotask(flushPending);
+  }
+}
+
 function flushPending() {
   flushScheduled = false;
   if (!activeTranslateFn || !pendingRoots.size) return;
@@ -125,9 +162,10 @@ function flushPending() {
   for (const node of targets) {
     if (!node?.isConnected) continue;
     if (node.nodeType === 3) {
+      if (observer && !isMutating) enqueueMutations(observer.takeRecords());
       isMutating = true;
       try { translateTextNode(node, activeTranslateFn); } finally { observer?.takeRecords(); isMutating = false; }
-    } else if (node.nodeType === 1 && !shouldSkipElement(node)) {
+    } else if (node.nodeType === 1 && !shouldSkipSubtree(node)) {
       translateSubtree(node, null, activeTranslateFn);
     }
   }
@@ -145,22 +183,14 @@ export function syncMutationObserver(active, translateFn) {
   if (!observer) {
     observer = new MutationObserver((mutations) => {
       if (isMutating || !activeTranslateFn) return;
-      for (const m of mutations) {
-        if (m.type === 'characterData' && m.target) {
-          if (m.target.nodeValue === lastTranslatedText.get(m.target)) continue;
-          origTextMap.delete(m.target);
-          pendingRoots.add(m.target);
-        } else if (m.type === 'childList') {
-          for (const n of m.addedNodes) {
-            if (n.nodeType === 1 || n.nodeType === 3) pendingRoots.add(n);
-          }
-        }
-      }
-      if (pendingRoots.size && !flushScheduled) {
-        flushScheduled = true;
-        queueMicrotask(flushPending);
-      }
+      enqueueMutations(mutations);
     });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: TRANSLATABLE_ATTRS
+    });
   }
 }

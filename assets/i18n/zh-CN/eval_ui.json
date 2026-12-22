@@ -279,6 +279,64 @@
     "Aa × aa (cruzamento-teste, dominância completa)": "Aa × aa（测交，完全显性）",
     "Aa × Aa (dominância incompleta)": "Aa × Aa（不完全显性）",
     "Observe o heredograma abaixo. Qual padrão de herança é mais compatível com esta genealogia?": "观察下方系谱图。哪种遗传方式最符合该家系？",
-    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "查看遗传密码参考表（64 个 mRNA 密码子 5′→3′）"
-  }
+    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "查看遗传密码参考表（64 个 mRNA 密码子 5′→3′）",
+    ": (doneState === false ?": ": (doneState === false ?",
+    "Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).": "提示：Iᴬ 和 Iᴮ 彼此共显性 (在 IᴬIᴮ 中产生 AB 型)，且两者均对隐性等位基因 i 显性 (O 型 = ii)。",
+    "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)": "CYP2D6 *4/*4 (慢代谢者，AS = 0)",
+    "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.": "慢代谢者 (AS = 0) 无法将可待因转化为吗啡，导致镇痛无效。",
+    "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a 识别 PAM 5'-TTTV-3' (V = A/C/G) 并产生带有 5' 粘性末端的交错切割。",
+    "Instituição:": "机构：",
+    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "辅助表格 — 标准遗传密码 (mRNA 5′→3′ · 64 个密码子)",
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "完整教师参考答案 (A4 打印独立页面)"
+  },
+  "patterns": [
+    [
+      "^Caderno de Erros pendentes: (\\d+)$",
+      "待处理错误笔记：$1"
+    ],
+    [
+      "^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$",
+      "SRS Flashcards reviewed: $1 ($2 due today)"
+    ],
+    [
+      "^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$",
+      "已完成模拟考试：$1（最高：$2%）"
+    ],
+    [
+      "^Recorde Desafio tRNA: ×(\\d+)$",
+      "tRNA 挑战赛最佳：×$1"
+    ],
+    [
+      "^Tipo ([A-Z])$",
+      "试卷 $1"
+    ],
+    [
+      "^CADERNO TIPO ([A-Z])$",
+      "试卷 $1"
+    ],
+    [
+      "^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$",
+      "考试试卷 $1 在工作台中打开的二维码"
+    ],
+    [
+      "^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$",
+      "A4 工作表（试卷 $1） - 遗传学与分子生物学（$2 个问题 · $3）"
+    ],
+    [
+      "^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$",
+      "二维码通知（不打印）：当前 URL（$1）为本地地址。在分发给学生之前，请在“自定义页眉与二维码”中输入公网 URL。"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$",
+      "[标准 $1 · 分子] 转录 (5'→3') 并翻译 (N→C) 模板 DNA 链 (3'→5')：$2"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$",
+      "[标准 $1 · 孟德尔] 确定杂交 $2 ($3) 中的预期基因型和表现型分离比。"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$",
+      "[Standard $1 · Hardy-Weinberg] 在 $2 = q 的平衡群体中，计算 $3 个个体中的 p、p²、2pq（携带者）和 q²。"
+    ]
+  ]
 }

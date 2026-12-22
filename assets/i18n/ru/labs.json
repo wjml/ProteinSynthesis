@@ -843,6 +843,642 @@
     "Faça seu diagnóstico abaixo para revelar a probabilidade condicional.": "Поставьте диагноз ниже, чтобы показать условную вероятность.",
     "Submetacêntrico": "Субметацентрический",
     "Metacêntrico": "Метацентрический",
-    "Translocação estrutural": "Структурная транслокация"
-  }
+    "Translocação estrutural": "Структурная транслокация",
+    ") e simula digestão de restrição /": ") и симулирует рестрикционное расщепление /",
+    ", homozigotas ~": ", гомозиготы ~",
+    ") expande repetições a cada geração, antecipando início clínico e gravidade.": ") расширяет повторяющиеся последовательности в каждом поколении, приближая начало клинических проявлений и тяжесть.",
+    "XᵃY": "XᵃY",
+    "XᴬXᴬ": "XᴬXᴬ",
+    "XᴬXᵃ": "XᴬXᵃ",
+    "XᴬY": "XᴬY",
+    "XᴬXᴬ/XᴬXᵃ": "XᴬXᴬ/XᴬXᵃ",
+    "XᵃXᵃ": "XᵃXᵃ",
+    "Cariótipo euploide masculino padrão com 22 pares de autossomos e par sexual XY.": "Стандартный мужской эуплоидный кариотип с 22 парами аутосом и половыми хромосомами XY.",
+    "Cariótipo euploide feminino padrão com 22 pares de autossomos e par sexual XX.": "Стандартный женский эуплоидный кариотип с 22 парами аутосом и половыми хромосомами XX.",
+    "Monossomia do cromossomo X (única monossomia viável na espécie humana).": "Моносомия по хромосоме X (единственная жизнеспособная моносомия у человека).",
+    "Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).": "Половая трисомия XXY, возникающая в результате нерасхождения в отцовских (XY) или материнских (XX) гаметах.",
+    "Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).": "Структурная аномалия вследствие терминальной делеции короткого плеча (p) одной из хромосом 5-й пары (Группа B).",
+    "Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22 (der(9) alongado e der(22) Filadélfia encurtado), criando o gene de fusão oncogênico BCR-ABL1 na LMC.": "Сбалансированная реципрокная транслокация между длинными плечами хромосом 9 и 22 (удлиненная der(9) и укороченная Филадельфийская der(22)), образующая онкогенный ген-химеру BCR-ABL1 при ХМЛ.",
+    "Metacêntrico (2: Submetacêntrico)": "Метацентрический (2: Субметацентрический)",
+    "Acrocêntrico (c/ satélites NOR)": "Акроцентрический (с сателлитами NOR)",
+    "Submetacêntrico (16: Metacêntrico)": "Субметацентрический (16: Метацентрический)",
+    "Nula (nonsense/frameshift/splicing ±1,2) em gene LoF": "Нулевая (нонсенс/сдвиг рамки/сплайсинг ±1,2) в гене LoF",
+    "Mesma troca de aminoácido que variante patogênica estabelecida": "Та же аминокислотная замена, что и у установленного патогенного варианта",
+    "De novo confirmada (paternidade/maternidade comprovadas)": "Подтвержденная de novo (отцовство/материнство доказаны)",
+    "Estudos funcionais in vitro/in vivo comprovam efeito deletério": "Функциональные исследования in vitro / in vivo доказывают повреждающий эффект",
+    "Prevalência significativamente maior em afetados vs controles": "Значительно более высокая распространенность у пораженных по сравнению с контролем",
+    "Localizada em hotspot mutacional ou domínio funcional crítico": "Расположен в мутационном горячем участке или критическом функциональном домене",
+    "Ausente (ou frequência muito baixa) em gnomAD / controles": "Отсутствует (или крайне низкая частота) в gnomAD / контрольной группе",
+    "Detectada em trans com variante patogênica (doença AR)": "Обнаружен в транс-положении с патогенным вариантом (АР-заболевание)",
+    "Alteração de comprimento in-frame (ex.: ΔF508) em região não-repetitiva": "In-frame изменение длины (например, ΔF508) в неповторяющемся регионе",
+    "Nova troca missense no mesmo resíduo de outra variante patogênica": "Новая миссенс-замена в том же остатке другого патогенного варианта",
+    "De novo presumida sem confirmação de paternidade/maternidade": "Предполагаемая de novo без подтверждения отцовства/материнства",
+    "Cossegregação com a doença em múltiplos familiares afetados": "Косегрегация с заболеванием у нескольких пораженных членов семьи",
+    "Missense em gene com baixa taxa de variação benigna": "Миссенс в гене с низкой частотой доброкачественной вариации",
+    "Múltiplas linhas computacionais (REVEL/AlphaMissense/SpliceAI) deletérias": "Множественные расчетные алгоритмы (REVEL/AlphaMissense/SpliceAI) указывают на повреждающий эффект",
+    "Fenótipo do paciente altamente específico para o gene": "Фенотип пациента высоко специфичен для данного гена",
+    "Frequência alélica maior que o esperado para a prevalência da doença": "Частота аллелей выше ожидаемой для распространенности заболевания",
+    "Observada em adulto saudável para doença de penetrância completa": "Наблюдается у здорового взрослого при заболевании с полной пенетрантностью",
+    "Estudo funcional bem estabelecido sem efeito deletério": "Хорошо установленное функциональное исследование без повреждающего эффекта",
+    "Falta de cossegregação em membros afetados da família": "Отсутствие косегрегации у пораженных членов семьи",
+    "Missense em gene onde apenas variantes truncantes causam doença": "Миссенс в гене, где заболевание вызывают только усекающие варианты",
+    "Observada em trans com variante patogênica em AD ou em cis": "Обнаружен в транс-положении с патогенным вариантом при АД или в цис-положении",
+    "Indel in-frame em região repetitiva sem função conhecida": "In-frame индел в повторяющемся регионе с неизвестной функцией",
+    "Predição in silico concorda com efeito benigno / neutro": "Ин silico предсказание согласуется с доброкачественным / нейтральным эффектом",
+    "Encontrada em caso com outra causa molecular definitiva": "Обнаружен в случае с другой окончательной молекулярной причиной",
+    "Variante sinônima sem impacto predito em splicing": "Синонимичный вариант без предсказанного влияния на сплайсинг",
+    "Síndrome de DiGeorge / Velocardiofacial": "Синдром Ди Джорджи / Велокардиофациальный синдром",
+    "22q11.21": "22q11.21",
+    "chr22:18.9–21.8 Mb (GRCh38)": "chr22:18.9–21.8 Mb (GRCh38)",
+    "TBX1, COMT, HIRA": "TBX1, COMT, HIRA",
+    "Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb).": "Норма (46,XX/XY) — делеция 3.0 Mb ниже порога разрешения (~5 Mb).",
+    "2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada.": "2 зеленых сигнала (контроль 22q13) + только 1 красный сигнал (TUPLE1/TBX1) → Микроделеция подтверждена.",
+    "Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "Резкое падение log₂(Тест/Реф) ≈ −1.00 на 3.0 Mb (потеря в гетерозиготе).",
+    "Síndrome de Williams-Beuren": "Синдром Уильямса-Боурена",
+    "7q11.23": "7q11.23",
+    "chr7:73.3–74.8 Mb (GRCh38)": "chr7:73.3–74.8 Mb (GRCh38)",
+    "ELN (Elastina), LIMK1, GTF2I": "ELN (Эластин), LIMK1, GTF2I",
+    "Normal (46,XX/XY) — microdeleção de 1,5 Mb totalmente invisível em Bandas G.": "Норма (46,XX/XY) — микроделеция 1.5 Mb полностью невидима при G-бэндинге.",
+    "2 sinais verdes (controle 7q31) + 1 sinal vermelho (sonda ELN) → Hemizigose confirmada.": "2 зеленых сигнала (контроль 7q31) + 1 красный сигнал (зонд ELN) → ГЕмизиготность подтверждена.",
+    "Queda de log₂ ≈ −1,00 delimitando exatamente 1,5 Mb (26–28 genes).": "Падение log₂ ≈ −1.00, точно ограничивающее 1.5 Mb (26–28 генов).",
+    "Síndrome de Prader-Willi / Angelman": "Синдром Прадера-Вилли / Ангельмана",
+    "15q11.2–q13.1": "15q11.2–q13.1",
+    "chr15:23.6–28.6 Mb (GRCh38)": "chr15:23.6–28.6 Mb (GRCh38)",
+    "SNRPN (PWS) / UBE3A (AS)": "SNRPN (PWS) / UBE3A (AS)",
+    "No limite da alta resolução (~5,2 Mb) — pode sugerir deleção, mas requer confirmação molecular + metilação.": "На пределе высокого разрешения (~5.2 Mb) — может указывать на делецию, но требует молекулярного подтверждения + метилирования.",
+    "2 controles (CEP15) + 1 sinal SNRPN vermelho → Deleção confirmada (não distingue origem parental).": "2 контроля (CEP15) + 1 красный сигнал SNRPN → Делеция подтверждена (не различает родительское происхождение).",
+    "Queda de log₂ ≈ −1,00 de 5,2 Mb entre breakpoints BP1/BP2 e BP3 (SNP-array/MS-MLPA define origem parental).": "Падение log₂ ≈ −1.00 на 5.2 Mb между точками разрыва BP1/BP2 и BP3 (SNP-array/MS-MLPA определяет родительское происхождение).",
+    "Síndrome de Smith-Magenis": "Синдром Смит-Магенис",
+    "17p11.2": "17p11.2",
+    "chr17:16.7–20.4 Mb (GRCh38)": "chr17:16.7–20.4 Mb (GRCh38)",
+    "RAI1 (gene crítico)": "RAI1 (критический ген)",
+    "Frequentemente normal (~3,7 Mb abaixo do limiar padrão de 5 Mb).": "Часто в норме (~3.7 Mb ниже стандартного порога в 5 Mb).",
+    "2 sinais verdes (17q) + 1 sinal vermelho (RAI1) → Microdeleção intersticial 17p11.2.": "2 зеленых сигнала (17q) + 1 красный сигнал (RAI1) → Интерстициальная микроделеция 17p11.2.",
+    "Queda de log₂ ≈ −1,00 em 3,7 Mb flanqueada por LCRs (NAHR).": "Падение log₂ ≈ −1.00 на 3.7 Mb, фланкированное LCR (NAHR).",
+    "Charcot-Marie-Tooth Tipo 1A (Duplicação)": "Шарко-Мари-Тута тип 1A (Дупликация)",
+    "17p12": "17p12",
+    "chr17:14.1–15.5 Mb (GRCh38)": "chr17:14.1–15.5 Mb (GRCh38)",
+    "PMP22 (efeito de dosagem 3×)": "PMP22 (дозовый эффект 3×)",
+    "Normal — microduplicação de 1,4 Mb indetectável por citogenética clássica.": "Норма — микродупликация 1.4 Mb не обнаруживается классической цитогенетикой.",
+    "2 sinais verdes (controle) + 3 sinais vermelhos em interfase (sonda PMP22) → Duplicação em tandem.": "2 зеленых сигнала (контроль) + 3 красных сигнала в интерфазе (зонд PMP22) → Тандемная дупликация.",
+    "Ganho de log₂(3/2) ≈ +0,58 em 1,4 Mb confirmando triplicação de dose do gene PMP22.": "Прирост log₂(3/2) ≈ +0.58 на 1.4 Mb, подтверждающий трипликацию дозы гена PMP22.",
+    "Controle Euploide Normal (Sem CNV)": "Нормальный эуплоидный контроль (без CNV)",
+    "22q11.21 (Referência)": "22q11.21 (Референс)",
+    "Dosagem diploide normal (2 cópias)": "Нормальная диплоидная доза (2 копии)",
+    "Normal (46,XX/XY) — sem alterações numéricas ou estruturais visíveis.": "Норма (46,XX/XY) — без видимых численных или структурных аномалий.",
+    "2 sinais verdes (controle) + 2 sinais vermelhos (alvo) → Padrão diploide normal.": "2 зеленых сигнала (контроль) + 2 красных сигнала (мишень) → Нормальный диплоидный паттерн.",
+    "Sondas distribuídas em torno de log₂(2/2) = 0,00 sem desvios significativos.": "Зонды распределены около log₂(2/2) = 0,00 без значительных отклонений.",
+    ", nuclease =": ", nuclease =",
+    "&& pam[1] ===": "&& pam[1] ===",
+    "&& pam[2] ===": "&& pam[2] ===",
+    "&& pam[3] !==": "&& pam[3] !==",
+    "Homozigose recessiva (aa) mascara o locus B — ex.: pelagem de labradores (B=preto, b=marrom, aa=dourado).": "Рецессивная гомозигота (aa) маскирует локус B — напр., окрас лабрадоров (B=черный, b=коричневый, aa=желтый).",
+    "Recombinante": "Рекомбинант",
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%).": "Байес (II-1 неаффектированный с аффектированным сибсом aa): P(Aa | не-aa) = 2/3 (66,7%).",
+    "Prole III: F=1/16": "Потомство III: F=1/16",
+    "Indeterminada": "Неопределенно",
+    "Informe contagens maiores que zero nas classes fenotípicas para calcular ligação e LOD.": "Укажите ненулевые значения для фенотипических классов для расчета сцепления и LOD.",
+    "Acoplamento (ABC / abc)": "Цис-положение (ABC / abc)",
+    "Variante de Significado Incerto (VUS)": "Вариант неопределенного значения (VUS)",
+    "Critérios insuficientes ou conflitantes para classificação definitiva.": "Недостаточно или противоречиво данных для окончательной классификации.",
+    "VUS (Evidências Conflitantes)": "VUS (Противоречивые данные)",
+    "Benigna (Classe 1)": "Доброкачественный (Класс 1)",
+    "Patogênica (Classe 5)": "Патогенный (Класс 5)",
+    "Provavelmente Patogênica (Classe 4)": "Вероятно патогенный (Класс 4)",
+    "Provavelmente Benigna (Classe 2)": "Вероятно доброкачественный (Класс 2)",
+    "MIQE (90–110% ✓)": "MIQE (90–110% ✓)",
+    "Livak (2⁻ΔΔCt)": "Ливак (2⁻ΔΔCt)",
+    "Pfaffl (2001)": "Пфаффль (2001)",
+    "Nenhum indivíduo afetado selecionado — clique nos símbolos para marcar afetados/portadores.": "Не выбрано ни одного аффектированного индивида — кликните по символам, чтобы отметить аффектированных/носителей.",
+    "Aviso: par parental com mesmo sexo (ajuste Sexo □/○ para avaliar herança mendeliana/ligada ao X/MT)": "Предупреждение: родительская пара одного пола (настройте Пол □/○ для оценки менделевского, сцепленного с X / MT наследования)",
+    "Autossômica Recessiva (AR · fortemente favorecida por consanguinidade =)": "Аутосомно-рецессивное (АР · сильно поддерживается кровнородственным скрещиванием =)",
+    "Autossômica Recessiva (AR · fortemente sugerida)": "Аутосомно-рецессивное (АР · настоятельно рекомендуется)",
+    "Autossômica Recessiva (AR · possível c/ casamentos de portadores)": "Аутосомно-рецессивное (АР · возможно при браках носителей)",
+    "Ligada ao X Recessiva (XR · possível apenas se mãe for portadora assintomática)": "Сцепленное с X рецессивное (ХР · возможно только если мать — бессимптомный носитель)",
+    "Mitocondrial (MT)": "Митохондриальное (МТ)",
+    "Padrão atípico (possível penetrância incompleta, mutação de novo, heterogeneidade ou fenocópia)": "Атипичный паттерн (возможна неполная пенетрантность, мутация de novo, гетерогенность или фенокөпия)",
+    "Atual": "Текущий",
+    "Nenhum alinhamento local positivo (Score = 0) encontrado entre as sequências com esta matriz/penalidades.": "Не найдено положительного локального выравнивания (Score = 0) между последовательностями с данной матрицей/штрафами.",
+    "Abaixo de Z = 3": "Ниже Z = 3",
+    "CBS: CN=1": "CBS: CN=1",
+    "CBS: CN=3": "CBS: CN=3",
+    "Diluição Seriada (log₁₀) · Faixa verde = MIQE (E 90–110%, Slope −3,58 a −3,10)": "Серийное разведение (log₁₀) · Зеленая зона = MIQE (E 90–110%, Slope от −3,58 до −3,10)",
+    ", mutSeq =": ", mutSeq =",
+    ", zygosity =": ", zygosity =",
+    ") : (b1 ||": ") : (b1 ||",
+    ") polyAttrs[": ") polyAttrs[",
+    "Consang. (=)": "Кров. родств. (=)",
+    "Mutação no sítio da alolactose: LacI permanece ligado ao operador mesmo com lactose.": "Мутация в сайте аллолактозы: LacI остается связанным с оператором даже в присутствии лактозы.",
+    "Merodiploide F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺": "Меродиплоид F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺",
+    "Oᶜ atua apenas em cis: mantém lacZ⁻Y⁺A⁺ transcrito constitutivamente (mesmo sem lactose), enquanto o alelo funcional Z⁺ sob O⁺ segue reprimido por LacI⁺ em trans até a indução!": "Oᶜ действует только в цис-положении: поддерживает lacZ⁻Y⁺A⁺ в конститутивной транскрипции (даже без лактозы), в то время как функциональный аллель Z⁺ под O⁺ продолжает репрессироваться LacI⁺ в транс-положении до индукции!",
+    "Merodiploide F': IˢO⁺Z⁺ / I⁺O⁺Z⁺": "Меродиплоид F': IˢO⁺Z⁺ / I⁺O⁺Z⁺",
+    "lacIˢ difunde no citoplasma (efeito trans-dominante), bloqueando ambos os operadores O⁺ mesmo com alolactose.": "lacIˢ диффундирует в цитоплазме (транс-доминантный эффект), блокируя оба оператора O⁺ даже при наличии аллолактозы.",
+    "Reprimido (OFF)": "Репрессирован (OFF)",
+    "Bloqueio Irreversível (lacIˢ trans-dominante)": "Необратимая блокада (транс-доминантный lacIˢ)",
+    "Z⁺ Reprimido em trans (Oᶜ transcreve apenas lacZ⁻Y⁺A⁺ em cis)": "Z⁺ репрессирован в транс-положении (Oᶜ транскрибирует только lacZ⁻Y⁺A⁺ в цис-положении)",
+    "Reprimido (LacI no Operador)": "Репрессирован (LacI на операторе)",
+    "Cis-Restrito: Z⁺ funcional induzido (Oᶜ só afeta lacZ⁻Y⁺A⁺ em cis)": "Цис-ограниченный: функциональный Z⁺ индуцирован (Oᶜ влияет только на lacZ⁻Y⁺A⁺ в цис-положении)",
+    "Transcrição Máxima (ON · cAMP-CAP ativo)": "Максимальная транскрипция (ON · активный cAMP-CAP)",
+    "Transcrição Basal Constitutiva (~15% · ↓cAMP-CAP, independe de LacY)": "Базальная конститутивная транскрипция (~15% · ↓cAMP-CAP, независимо от LacY)",
+    "Transcrição Basal Muito Baixa (~4% · Exclusão de Indutor + ↓cAMP-CAP)": "Очень низкая базальная транскрипция (~4% · Исключение индуктора + ↓cAMP-CAP)",
+    "lacZ · lacY · lacA abundantes": "lacZ · lacY · lacA в изобилии",
+    "lacZ · lacY · lacA basais (~15% sem cAMP-CAP)": "lacZ · lacY · lacA базальные (~15% без cAMP-CAP)",
+    "lacZ · lacY · lacA traços (~4% · ~12% só c/ IPTG)": "lacZ · lacY · lacA следовые (~4% · ~12% только с IPTG)",
+    "Transcrito ausente": "Транскрипт отсутствует",
+    "Alta (↓cAMP + EIIA^Glc inibe LacY)": "Высокая (↓cAMP + EIIA^Glc ингибирует LacY)",
+    "Baixa (↑cAMP-CAP)": "Низкая (↑cAMP-CAP)",
+    "Presente (Alolactose)": "Присутствует (Аллолактоза)",
+    "1–2 (Pausa) + 3–4 (Terminador por ausência de ribossomo)": "1–2 (Пауза) + 3–4 (Терминатор из-за отсутствия рибосомы)",
+    "Atenuação Constitutiva (Sem Tradução de trpL · ~1%)": "Конститутивная аттенюация (Без трансляции trpL · ~1%)",
+    "Sem ribossomo traduzindo trpL (14 aa), formam-se os grampos 1–2 e 3–4 terminador — demonstrando o acoplamento transcrição-tradução bacteriano.": "При отсутствии рибосомы, транслирующей trpL (14 аа), формируются шпильки 1–2 и 3–4 (терминатор) — демонстрируя бактериальное сопряжение транскрипции и трансляции.",
+    "3–4 (Terminador Rho-independente + UUUUU-3')": "3–4 (Ро-независимый терминатор + UUUUU-3')",
+    "Reprimido (TrpR ~70×) & Atenuado (~10× · OFF ~2%)": "Репрессирован (TrpR ~70×) и аттенюирован (~10× · OFF ~2%)",
+    "Trp alto (↑ Trp-tRNA^Trp): TrpR-Trp bloqueia trpO (~70×) e ribossomo atravessa UGG-UGG parando apenas no STOP do líder trpL (14 aa), cobrindo o seg. 2 e formando o grampo terminador 3–4.": "Высокий Trp (↑ Trp-tRNA^Trp): TrpR-Trp блокирует trpO (~70×), а рибосома проходит UGG-UGG, останавливаясь только на STOP лидерного участка trpL (14 аа), перекрывая сег. 2 и формируя шпильку-терминатор 3–4.",
+    "3–4 (Atenuação parcial predominante)": "3–4 (Преобладающая частичная аттенюация)",
+    "Atenuação Parcial (~28%)": "Частичная аттенюация (~28%)",
+    "Trp moderado: operador parcialmente livre, porém disponibilidade suficiente de Trp-tRNA^Trp permite tradução rápida de trpL e terminação em 3–4 na maioria das transcrições.": "Умеренный Trp: оператор частично свободен, однако достаточная доступность Trp-tRNA^Trp позволяет быстро транслировать trpL и завершать транскрипцию в 3–4 в большинстве случаев.",
+    "2–3 (Antiterminador · após pausa 1–2)": "2–3 (Антитерминатор · после паузы 1–2)",
+    "Antiterminação Ativa (ON · ~98%)": "Активная антитерминация (ON · ~98%)",
+    "Reparo por Excisão de Base (BER)": "Эксцизионный ремонт оснований (BER)",
+    "Bases oxidadas (8-oxoG), desaminação (C→U), quebras de fita simples (SSB)": "Окисленные основания (8-oxoG), дезаминирование (C→U), одноцепочечные разрывы (SSB)",
+    "DNA Glicosilase (OGG1)": "ДНК-гликозилаза (OGG1)",
+    "Pol β": "Pol β",
+    "Alta (1 nt ou patch longo 2–10 nt)": "Высокая (1 нт или длинный патч 2–10 нт)",
+    "Todas as fases (G1/S/G2)": "Все фазы (G1/S/G2)",
+    "Polipose associada a MUTYH (MAP) · Polipose por NTHL1 · Síndrome Hiper-IgM tipo 5 (UNG) · AOA1 (APTX)": "Ассоциированный с MUTYH полипоз (MAP) · Полипоз, вызванный NTHL1 · Синдром гипер-IgM тип 5 (UNG) · AOA1 (APTX)",
+    "Reparo por Excisão de Nucleotídeo (NER)": "Эксцизионный ремонт нуклеотидов (NER)",
+    "Lesões volumosas: dímeros de pirimidina por UV (CPD / 6-4PP) e adutos de cisplatina": "Объемные повреждения: пиримидиновые димеры от УФ (CPD / 6-4PP) и аддукты цисплатина",
+    "TFIIH (XPB/XPD)": "TFIIH (XPB/XPD)",
+    "XPF–ERCC1 & XPG": "XPF–ERCC1 & XPG",
+    "Pol δ/ε + LIG1": "Pol δ/ε + LIG1",
+    "Alta (excisão de ~24–32 nt)": "Высокая (эксцизия ~24–32 нт)",
+    "G1 / S / G2 (GG-NER e TC-NER)": "G1 / S / G2 (GG-NER и TC-NER)",
+    "Xeroderma Pigmentoso (XP) · Síndrome de Cockayne": "Пигментная ксеродерма (XP) · Синдром Кокейна",
+    "Reparo de Pareamento Incorreto (MMR)": "Ремонт несоответствий (MMR)",
+    "Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H)": "Ошибки репликации и петли вставки/делеции в микросателлитах (MSI-H)",
+    "MutSα (MSH2–MSH6)": "MutSα (MSH2–MSH6)",
+    "MutLα (MLH1–PMS2)": "MutLα (MLH1–PMS2)",
+    "Pol δ + LIG1": "Pol δ + LIG1",
+    "Muito Alta (reduz erro em ~1000×)": "Очень высокая (снижает количество ошибок в ~1000×)",
+    "Pós-replicativo (Fase S / G2)": "Постмитотический / Посрепликативный (Фаза S / G2)",
+    "Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "Синдром Линча (HNPCC — колоректальный рак и рак эндометрия)",
+    "Recombinação Homóloga (HR)": "Гомологичная рекомбинация (HR)",
+    "Quebras de fita dupla (DSB) e colapso de forquilhas de replicação": "Двухцепочечные разрывы (DSB) и коллапс репликативных вилок",
+    "MRN (MRE11–RAD50–NBS1)": "MRN (MRE11–RAD50–NBS1)",
+    "RAD51 (invasão de fita)": "RAD51 (инвазия цепи)",
+    "Livre de erro (usa cromátide irmã como molde)": "Безошибочный (использует сестринскую хроматиду в качестве матрицы)",
+    "S e G2 (requer cromátide irmã)": "S и G2 (требует сестринскую хроматиду)",
+    "Síndrome Mama/Ovário Hereditária (BRCA1/BRCA2) · Anemia de Fanconi": "Наследственный рак молочной железы и яичников (BRCA1/BRCA2) · Анемия Фанкони",
+    "Junção de Extremidades Não Homólogas (NHEJ)": "Негомологичное соединение концов (NHEJ)",
+    "Quebras de fita dupla (DSB) por radiação ionizante ou V(D)J": "Двухцепочечные разрывы (DSB) при ионизирующем излучении или V(D)J-рекомбинации",
+    "Artemis": "Артемида",
+    "Pol μ/λ": "Pol μ/λ",
+    "Propensa a pequenos Indels (1–5 pb)": "Склонный к небольшим инделам (1–5 п.о.)",
+    "Todas (dominante em G0/G1)": "Все (доминирует в G0/G1)",
+    "Imunodeficiência Combinada Grave (SCID radiossensível) · Síndrome LIG4 (LIG4)": "Тяжелый комбинированный иммунодефицит (радиочувствительный SCID) · Синдром LIG4 (LIG4)",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular)": "Синтетическая летальность (опухоль BRCA⁻/⁻ после LOH · Клеточная гибель)",
+    "Janela Terapêutica (Célula Somática Portadora BRCA⁺/⁻ Preservada)": "Терапевтическое окно (сохраненная соматическая клетка-носитель BRCA⁺/⁻)",
+    "Embora portador germinativo heterozigoto, o alelo selvagem residual garante HR funcional (BRCA⁺/⁻), preservando tecidos normais enquanto ataca seletivamente o tumor BRCA⁻/⁻.": "Несмотря на гетерозиготное герминальное носительство, остаточный аллель дикого типа обеспечивает функциональную HR (BRCA⁺/⁻), сохраняя нормальные ткани и избирательно атакуя опухоль BRCA⁻/⁻.",
+    "Sobrevivência Preservada (Célula Normal BRCA⁺/⁺ com HR Ativa)": "Сохраненная выживаемость (нормальная клетка BRCA⁺/⁺ с активной HR)",
+    "PARPi gera DSBs associados à forquilha S, mas BRCA1/BRCA2/RAD51 íntegros resgatam o DNA por Recombinação Homóloga sem erro.": "PARPi вызывает DSB, связанные с S-вилкой, но интактные BRCA1/BRCA2/RAD51 восстанавливают ДНК путем безошибочной гомологичной рекомбинации.",
+    "Sobrevivência Tumoral (BRCA⁻/⁻ compensado por BER/PARP1)": "Выживаемость опухоли (BRCA⁻/⁻, компенсированная BER/PARP1)",
+    "Mesmo com HR deficiente pós-LOH (BRCA⁻/⁻), o reparo rápido de SSBs por PARP1 evita o colapso de forquilhas e mantém o tumor viável.": "Даже при дефицитной HR после LOH (BRCA⁻/⁻) быстрое восстановление SSB с помощью PARP1 предотвращает коллапс вилок и поддерживает жизнеспособность опухоли.",
+    "Homeostase Somática (Portador BRCA⁺/⁻ sem PARPi)": "Соматический гомеостаз (носитель BRCA⁺/⁻ без PARPi)",
+    "Homeostase Genômica (BER/PARP1 + HR/BRCA⁺/⁺ Íntegros)": "Геномный гомеостаз (интактные BER/PARP1 + HR/BRCA⁺/⁺)",
+    "HR e BER/PARP1 cooperam mantendo estabilidade cromossômica.": "HR и BER/PARP1 кооперируют, поддерживая стабильность хромосом.",
+    "Cromatina Intermediária / Bivalente": "Промежуточный / бивалентный хроматин",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa)": "Открытый эухроматин (доступный промотор · активная Pol II)",
+    "Heterocromatina Condensada (Silenciamento Epigenético)": "Конденсированный гетерохроматин (эпигенетическое сайленсинг)",
+    "Ilha CpG promotora 5mC ↑ + H3K27me3 (facult.) / H3K9me3 (constit.)": "Промоторный CpG-островок: 5mC ↑ + H3K27me3 (факульт.) / H3K9me3 (констит.)",
+    "Ilha CpG promotora hipometilada": "Гипометилированный промоторный CpG-островок",
+    "H3K9ac/H3K27ac ↑ (HAT)": "H3K9ac/H3K27ac ↑ (HAT)",
+    "Histonas hipoacetiladas (HDAC)": "Гипоацетилированные гистоны (HDAC)",
+    "Normal 15q11.2–q13.1 (Imprinting Balanceado)": "Норма 15q11.2–q13.1 (сбалансированный импринтинг)",
+    "SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios": "SNRPN/NDN активен (деметилирован) · UBE3A замолчан в нейронах",
+    "SNRPN metilado (silenciado) · UBE3A ativo em neurônios": "SNRPN метилирован (замолчан) · UBE3A активен в нейронах",
+    "Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal.": "Физиологическая моноаллельная экспрессия SNRPN (от отца) и UBE3A (от матери) → нормальный фенотип.",
+    "MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.": "MS-MLPA: 50% неметилированный отцовский аллель + 50% метилированный материнский аллель.",
+    "Prader-Willi (Deleção Paterna 15q11-q13 · ~70%)": "Прадер — Вилли (отцовская делеция 15q11-q13 · ~70%)",
+    "DELETADO (ausência de alelo paterno ativo para SNRPN/SNORD116)": "УДАЛЕНО (отсутствие активного отцовского аллеля для SNRPN/SNORD116)",
+    "SNRPN metilado por imprinting materno (silenciado)": "SNRPN метилирован в результате материнского импринтинга (замолчан)",
+    "Síndrome de Prader-Willi: hipotonia neonatal, hiperfagia e obesidade infantil.": "Синдром Прадера — Вилли: неонатальная гипотония, гиперфагия и детское ожирение.",
+    "MS-MLPA: apenas banda metilada (materna) detectada em 15q11.2.": "MS-MLPA: в 15q11.2 обнаружена только метилированная (материнская) полоса.",
+    "Prader-Willi (Dissomia Uniparental Materna · UPDmat ~25%)": "Прадер — Вилли (материнская однородительская дисомия · UPDmat ~25%)",
+    "Ausente (duas cópias 15q maternas herdadas sem alelo paterno)": "Отсутствует (унаследованы две материнские копии 15q без отцовского аллеля)",
+    "2× cópias maternas (ambas SNRPN metiladas/silenciadas · UBE3A 2×)": "2× материнские копии (обе SNRPN метилированы/замолчаны · UBE3A 2×)",
+    "Síndrome de Prader-Willi sem deleção visível em aCGH (requer MS-MLPA ou SNP-array).": "Синдром Прадера — Вилли без видимой делеции при aCGH (требуется MS-MLPA или SNP-array).",
+    "Dosagem 2 cópias normal, porém 100% metilação materna em SNRPN.": "Дозировка 2 копий в норме, однако 100% материнское метилирование в SNRPN.",
+    "Angelman (Deleção Materna 15q11-q13 · ~70%)": "Ангельман (материнская делеция 15q11-q13 · ~70%)",
+    "UBE3A silenciado fisiologicamente pelo RNA antissenso UBE3A-ATS paterno": "UBE3A физиологически замолчан отцовской антисмысловой РНК UBE3A-ATS",
+    "DELETADO (perda da cópia neuronal funcional de UBE3A)": "УДАЛЕНО (потеря функциональной нейрональной копии UBE3A)",
+    "Síndrome de Angelman: ataxia, crises epilépticas, ausência de fala e riso frequente.": "Синдром Ангельмана: атаксия, эпилептические приступы, отсутствие речи и частый смех.",
+    "MS-MLPA: apenas banda não metilada (paterna) detectada em 15q11.2.": "MS-MLPA: в 15q11.2 обнаружена только неметилированная (отцовская) полоса.",
+    "Angelman (Dissomia Uniparental Paterna · UPDpat ~5%)": "Ангельман (отцовская однородительская дисомия · UPDpat ~5%)",
+    "2× cópias paternas (ambas com UBE3A silenciado em neurônios)": "2× отцовские копии (обе с замолчанным в нейронах UBE3A)",
+    "Ausente (zero cópia ativa de UBE3A no córtex/hipocampo)": "Отсутствует (ноль активных копий UBE3A в коре/гиппокампе)",
+    "Síndrome de Angelman com cariótipo/aCGH quantitativo normal.": "Синдром Ангельмана с нормальным кариотипом / количественным aCGH.",
+    "Dosagem 2 cópias, 0% metilação materna em SNRPN.": "Дозировка 2 копий, 0% материнского метилирования в SNRPN.",
+    "Angelman (Mutação Patogênica em UBE3A Materno · ~10–15%)": "Ангельман (патогенная мутация в материнском UBE3A · ~10–15%)",
+    "UBE3A silenciado fisiologicamente em neurônios pelo transcrito antissenso UBE3A-ATS": "UBE3A физиологически замолчан в нейронах антисмысловым транскриптом UBE3A-ATS",
+    "1 cópia materna presente, porém com variante patogênica LOF em UBE3A": "1 материнская копия присутствует, но с патогенным LOF-вариантом в UBE3A",
+    "Síndrome de Angelman com MS-MLPA 100% NORMAL (armadilha diagnóstica clássica: exige sequenciamento de UBE3A!).": "Синдром Ангельмана со 100% НОРМАЛЬНЫМ MS-MLPA (классическая диагностическая ловушка: требуется секвенирование UBE3A!).",
+    "Lionização (Inativação do X · lncRNA XIST / Corpúsculo de Barr)": "Лионизация (инактивация X · lncRNA XIST / тельце Барра)",
+    "Em 46,XX: escolha aleatória (~50:50) no embrião entre Xᵖᵃᵗ ou Xᵐᵃᵗ": "У 46,XX: случайный выбор (~50:50) в эмбрионе между Xᵖᵃᵗ и Xᵐᵃᵗ",
+    "XIST recobre o X inativo recrutando PRC2 (H3K27me3) e metilação de ilhas CpG": "XIST покрывает иактивную X, рекрутируя PRC2 (H3K27me3) и метилирование CpG-островков",
+    "Compensação de dose gênica e mosaicismo funcional (ex.: pelagem cálico / portadoras DMD/G6PD).": "Дозовая компенсация генов и функциональный мозаицизм (напр., черепаховый окрас / носители DMD/G6PD).",
+    "NMD Ativado (Degradação do RNAm)": "Активированный NMD (деградация мРНК)",
+    "Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "Потеря функции (гаплонедостаточность): транскрипт деградирует через UPF1/SMG6 до накопления усеченного пептида.",
+    "Escape Proximal ao Início (Lindeboom 2016): interação PABPC1/eIF4G ou reiniciação traducional em AUG alternativo reduz drasticamente eficiência do NMD.": "Проксимальный к сайту инициации escape (Lindeboom 2016): взаимодействие PABPC1/eIF4G или трансляционная реинициация на альтернативном AUG резко снижает эффективность NMD.",
+    "Exceção clássica: presença de íntron/EJC na 3'-UTR após o PTC (seja no final do penúltimo éxon ou no último éxon) recruta UPF1 e desencadeia NMD.": "Классическое исключение: присутствие интрона/EJC в 3'-UTR после PTC (в конце предпоследнего экзона или в последнем экзоне) рекрутирует UPF1 и запускает NMD.",
+    "Escape ao NMD (PTC no Último Éxon)": "Escape от NMD (PTC в последнем экзоне)",
+    "Proteína Truncada Estável: o ribossomo remove a última EJC (−24 nt antes da junção) por proximidade antes de montar o complexo UPF1.": "Стабильный усеченный белок: рибосома удаляет последний EJC (−24 нт до сайта сплайсинга) за счет близости до сборки комплекса UPF1.",
+    "Eficiência Intermediária de NMD: fração variável escapa gerando mistura de haploinsuficiência e peptídeo truncado.": "Промежуточная эффективность NMD: переменная фракция ускользает, порождая смесь гаплонедостаточности и усеченного пептида.",
+    "Codeína (Analgesia) / Tamoxifeno": "Кодеин (анальгезия) / тамоксифен",
+    ", fmt =": ", fmt =",
+    ", sample =": ", sample =",
+    ")) ? rec.AD.split(": ")) ? rec.AD.split(",
+    "Sugestiva de Somática ou Mosaicismo": "Указывает на соматический вариант или мозаицизм",
+    "Artefato / Baixa Qualidade": "Артефакт / низкое качество",
+    "Homozigoto Referência (0/0)": "Гомозигота по референсу (0/0)",
+    "Genótipo 1/1 (VAF N/D)": "Генотип 1/1 (VAF н/д)",
+    "Genótipo Heterozigoto (VAF N/D)": "Гетерозиготный генотип (VAF н/д)",
+    "Discordância GT×VAF (VAF ≥85% c/ GT 0/1)": "Несоответствие GT×VAF (VAF ≥85% с GT 0/1)",
+    "Compatível c/ Germinativa Hom": "Совместимо с герминальной гомозиготой",
+    "Discordância GT×VAF (VAF Het c/ GT 1/1)": "Несоответствие GT×VAF (VAF гетерозиготы с GT 1/1)",
+    "Compatível c/ Germinativa Het": "Совместимо с герминальной гетерозиготой",
+    "Sugestiva de Somática ou Mosaicismo (discordante de GT 1/1)": "Указывает на соматический вариант или мозаицизм (несоответствие с GT 1/1)",
+    "HTT (4p16.3)": "HTT (4p16.3)",
+    "Doença de Huntington": "Болезнь Хантингтона",
+    "Poliglutamina (Éxon 1)": "Полиглутамин (экзон 1)",
+    "FMR1 (Xq27.3)": "FMR1 (Xq27.3)",
+    "Ligada ao X (penetrância incompleta em mulheres · lionização)": "Х-сцепленное (неполная пенетрантность у женщин · лионизация)",
+    "DMPK (19q13.3)": "DMPK (19q13.3)",
+    "Distrofia Miotônica Tipo 1": "Миотоническая дистрофия 1-го типа",
+    "3'-UTR (Sequestro MBNL1)": "3'-UTR (секвестрация MBNL1)",
+    "FXN (9q21.11)": "FXN (9q21.11)",
+    "Ataxia de Friedreich": "Атаксия Фридрейха",
+    "Íntron 1 (Perda de frataxina · herança AR bialélica)": "Интрон 1 (потеря фратаксина · биаллельное аутосомно-рецессивное наследование)",
+    "Alelo Normal": "Нормальный аллель",
+    "Mutação Completa (Metilação FMR1)": "Полная мутация (метилирование FMR1)",
+    "Hipermetilação da ilha CpG silencia FMRP (X Frágil).": "Гиперметилирование CpG-островка залучает FMRP (синдром ломкой X-хромосомы).",
+    "Alelo Expandido AR (≥66× GAA)": "Экспандированный AR-аллель (≥66× GAA)",
+    "Faixa Patogênica Completa": "Полный патогенный диапазон",
+    "Pré-Mutação (55–200× CGG)": "Премутация (55–200× CGG)",
+    "Penetrância Reduzida": "Сниженная пенетрантность",
+    "Alelo Intermediário (Zona Cinza)": "Промежуточный аллель (серая зона)",
+    "Indivíduo assintomático, porém com risco de expansão na linhagem germinativa.": "Бессимптомный индивидуум, но с риском экспансии в герминальной линии",
+    "G1 (Avô/Avó)": "G1 (Дедушка/Бабушка)",
+    "G2 (Pai/Mãe)": "G2 (Отец/Мать)",
+    "G3 (Filho/Filha)": "G3 (Сын/Дочь)",
+    ", vafStr, gqStr,": ", vafStr, gqStr,",
+    ", genotype ===": ", genotype ===",
+    "BRCA⁺/⁺ / Sem PARPi": "BRCA⁺/⁺ / Без PARPi",
+    "BRCA⁺/⁺ / +PARPi": "BRCA⁺/⁺ / +PARPi",
+    "Tecido Sadio": "Здоровая ткань",
+    "DELETADO (CN=1)": "УДАЛЕН (CN=1)",
+    "1×NM": "1×NM",
+    "2×NM": "2×NM",
+    ": (isIns ?": ": (isIns ?",
+    "Par 9 / der(9)": "Хромосома 9 / der(9)",
+    "Par 22 / der(22)": "Хромосома 22 / der(22)",
+    "Segreg. Indep. (r=50% · 100% meioses c/ troca)": "Независимое распр. (r=50% · 100% мейозов с кроссинговером)",
+    "Ligação Completa (r = 0 · Distância A–B = 0 cM)": "Полное сцепление (r = 0 · Расстояние A–B = 0 сM)",
+    "), pct: pPct, freq: (1 - rSafe) / 2, kind:": "), pct: pPct, freq: (1 - rSafe) / 2, kind:",
+    "), pct: rPct, freq: rSafe / 2, kind:": "), pct: rPct, freq: rSafe / 2, kind:",
+    "Segregação independente (r = 0,50 · d → ∞ · 1:1:1:1 ou 9:3:3:1)": "Независимое расщепление (r = 0,50 · d → ∞ · 1:1:1:1 или 9:3:3:1)",
+    "Estimativa q = √(aa/N)": "Оценка q = √(aa/N)",
+    ": (isRobDonor ?": ": (isRobDonor ?",
+    "a montante; corte escalonado": "проксимально; ступенчатый разрез",
+    "Observado": "Наблюдаемое",
+    "Esperado (HW)": "Ожидаемое (HW)",
+    "com p̂ estimado; gl = 2, crítico": "со вмененным p̂; ст. св. = 2, критическое",
+    "; variância de deriva por geração": "; дисперсия дрейфа на поколение",
+    "Cromossomo Filadélfia — LMC (46,XY,t(9;22))": "Филадельфийская хромосома — ХМЛ (46,XY,t(9;22))",
+    "Translocação Robertsoniana (45,XX,rob(14;21))": "Робертсоновская транслокация (45,XX,rob(14;21))",
+    "Ovogênese": "Овогенез",
+    "Espermatogênese": "Сперматогенез",
+    "Invisível (< 5 Mb)": "Невидимо (< 5 Мб)",
+    "; pares 13–15 (D) e 21–22 (G) são acrocêntricos com satélites NOR.": "; пары 13–15 (D) и 21–22 (G) являются акроцентрическими с сателлитами NOR.",
+    "Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou \"HBB Diagnóstico (294 pb)\").": "Кодирующая последовательность должна содержать не менее 28 нт для подбора пары праймеров (используйте HBB 57 нт или \"HBB Диагностика (294 пб)\").",
+    "P · Patogênica (Classe 5)": "P · Патогенный (Класс 5)",
+    "LP · Provavelmente Patogênica (Classe 4)": "LP · Вероятно патогенный (Класс 4)",
+    "VUS · Significado Incerto (Classe 3)": "VUS · Неопределенного значения (Класс 3)",
+    "LB · Provavelmente Benigna (Classe 2)": "LB · Вероятно доброкачественный (Класс 2)",
+    "B · Benigna (Classe 1)": "B · Доброкачественный (Класс 1)",
+    "; evidências fortes conflitantes classificam como": "; сильные противоречащие доказательства классифицируют как",
+    "(cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em": "(cAMP-CAP + высвобождение LacI); транскрипционная аттенуация путем спаривания 2–3 против 3–4 в",
+    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (Дупликация нулевого аллеля!)",
+    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (Функциональная дупликация · AS ≥ 3.0)",
+    "Codeína (Analgesia)": "Кодеин (Анальгезия)",
+    "Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.": "Примечание: в опухолях с высокой чистотой или LOH соматические варианты могут достигать VAF 40–85%; нормальный герминальный контроль является золотым стандартом.",
+    "× Codeína/Tamoxifeno;": "× Кодеин/Тамоксифен;",
+    "Síndrome de DiGeorge / Velocardiofacial (22q11.21 · 3 Mb) • Bandas G: Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb). • FISH: 2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada. • aCGH: Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "Синдром Ди Джорджи / Велокардиофациальный синдром (22q11.21 · 3 Мб) • G-бэндинг: Норма (46,XX/XY) — делеция 3,0 Мб ниже предела разрешения (~5 Мб). • FISH: 2 зеленых сигнала (контроль 22q13) + только 1 красный сигнал (TUPLE1/TBX1) → Микроделеция подтверждена. • aCGH: Резкое падение log₂(Тест/Реф) ≈ −1,00 на 3,0 Мб (потеря в гетерозиготе).",
+    "Operon lac: selecione sua predição no quadro POE acima para revelar o nível de expressão. Trp escasso (↓ Trp-tRNA^Trp): TrpR inativo e ribossomo estaciona nos códons UGG-UGG (seg. 1 de trpL após pausa em 1–2); seg. 2 pareia com seg. 3 formando o grampo antiterminador 2–3 (trpEDCBA transcrito).": "Лактозный оперон: выберите предсказание в панели POE выше для отображения уровня экспрессии. Дефицит Трп (↓ Трп-тРНК^Трп): TrpR неактивен, и рибосома останавливается на кодонах UGG-UGG (сег. 1 trpL после паузы на 1–2); сег. 2 спаривается с сег. 3, образуя антитерминаторную шпильку 2–3 (trpEDCBA транскрибируется).",
+    "Reparo de Pareamento Incorreto (MMR) • Lesão-alvo: Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H) • Enzimas-chave: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • Fase do ciclo: Pós-replicativo (Fase S / G2) | Fidelidade: Muito Alta (reduz erro em ~1000×) • Síndrome clínica: Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "Репарация несоответствий (MMR) • Целевое повреждение: Ошибки репликации и петли вставки/делеции в микросателлитах (MSI-H) • Ключевые ферменты: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • Фаза цикла: Пострепликативная (S-фаза / G2) | Точность: Очень высокая (снижает ошибки примерно в 1000 раз) • Клинический синдром: Синдром Линча (HNPCC — колоректальный рак и рак эндометрия)",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular) (Viabilidade: 6%) — PARPi aprisiona PARP1 em SSBs e gera gaps pós-replicativos de ssDNA; sem BRCA1/2 (LOH no tumor), HR falha e MMEJ/POLQ + NHEJ caótico levam à catástrofe mitótica.": "Синтетическая летальность (опухоль BRCA⁻/⁻ после LOH · Гибель клеток) (Жизнеспособность: 6%) — PARPi фиксирует PARP1 на SSBs и генерирует пострепликативные гэпы ssDNA; при отсутствии BRCA1/2 (LOH в опухоли) HR дает сбой, а MMEJ/POLQ + хаотичное NHEJ приводят к митотической катастрофе.",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Imprinting Balanceado)] Alelo Paterno: SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios | Alelo Materno: SNRPN metilado (silenciado) · UBE3A ativo em neurônios Clínica: Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)": "Открытый эухроматин (Доступный промотор · Активная Pol II) (Гипометилированный остров CpG промотора · H3K9ac/H3K27ac ↑ (HAT)) [Норма 15q11.2–q13.1 (Сбалансированный импринтинг)] Отцовский аллель: SNRPN/NDN активен (деметилирован) · UBE3A сайленсирован в нейронах | Материнский аллель: SNRPN метилирован (сайленсирован) · UBE3A активен в нейронах Клиника: Физиологическая моноаллельная экспрессия SNRPN (отец) и UBE3A (мать) → Нормальный фенотип. (MS-MLPA: 50% неметилированный отцовский аллель + 50% метилированный материнский аллель.)",
+    "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390) Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "NMD активирован (130 нт > 55 нт проксимальнее последнего сайта сплайсинга) (Экзон 2 · Последний сайт сплайсинга в нт 390) Потеря функции (Гаплонедостаточность): транскрипт деградирует через UPF1/SMG6 до накопления усеченного пептида.",
+    "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD)) Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica. Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "HTT (4p16.3) · Болезнь Хантингтона (Тринкулеотидный повтор CAG · Аутосомно-доминантный (AD)) Выше порогового значения (40×): полная пенетрантность и соматическая/мейотическая нестабильность. Антиципация (Отцовская передача): G1 (Дедушка/Бабушка): 42× (Полный патогенный диапазон) → G2 (Отец/Мать): 51× (Полный патогенный диапазон) → G3 (Сын/Дочь): 60× (Полный патогенный диапазон)",
+    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (линейная) · Ультранизкопорозный ПААГ (10–300 пб) · ПААГ 12% (45 мин): WT → [17 + 7 пб] | Мутант → [24 пб] · Расщепляет HbA (CTGAG), но теряет сайт в HbS (CTGTG)! ⚠ Ран-офф (выход за пределы геля): WT Dig.: 7 пб, Гет WT/Mut: 7 пб — увеличьте % или уменьшите время",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Передается исключительно по материнской линии (митДНК ооцита): пораженные матери передают 100% сыновей и дочерей; пораженные отцы (напр., II-2 → III-5, III-6) передают 0%.",
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.": "Байес (II-1 не затронут с братом aa): P(Aa | не-aa) = 2/3 (66,7%). В общей популяции (q = 0.02), гомозиготность q² = 0,04% и носители 2pq = 3,9%.",
+    "MMR (Reparo de Pareamento Incorreto)": "MMR (Репарация несоответствий)",
+    "LETALIDADE SINTÉTICA": "СИНТЕТИЧЕСКАЯ ЛЕТАЛЬНОСТЬ",
+    "Pós-replicativo": "Пострепликативная",
+    "Muito Alta": "Очень высокая"
+  },
+  "patterns": [
+    [
+      "^A sequência ativa tem (\\d+) nt \\(protospacer \\+ PAM exige ≥23–24 nt contínuos\\)\\.$",
+      "Активная последовательность содержит $1 нт (протоспейсеру и PAM требуется ≥23–24 контигуальных нт)."
+    ],
+    [
+      "^Genótipos → (.+)$",
+      "Генотипы → $1"
+    ],
+    [
+      "^Fenótipos: (.+)$",
+      "Фенотипы: $1"
+    ],
+    [
+      "^(\\d+)% Dominante$",
+      "$1% Доминантный"
+    ],
+    [
+      "^(\\d+)% Recessivo$",
+      "$1% Рецессивный"
+    ],
+    [
+      "^Tipo (AB|A|B|O)$",
+      "Тип $1"
+    ],
+    [
+      "^Tipo (AB|A|B|O): (\\d+)%$",
+      "Тип $1: $2%"
+    ],
+    [
+      "^(\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\. brutas\\)$",
+      "$1% рекомб. ($2 сырых м.е.)"
+    ],
+    [
+      "^Crossing-over em fase (.+) com taxa de recombinação (\\d+)%$",
+      "Кроссинговер в фазе $1 с частотой рекомбинации $2%"
+    ],
+    [
+      "^BIVALENTE 3D \\(PRÓFASE I · (.+)\\)$",
+      "3D БИВАЛЕНТ (ПРОФАЗА I · $1)"
+    ],
+    [
+      "^Meioses c/ quiasma A–B: (\\d+)% \\(r=(\\d+)%\\)$",
+      "Мейозы с A–B хиазмой: $1% (r=$2%)"
+    ],
+    [
+      "^Total N=(\\d+)$",
+      "Всего N=$1"
+    ],
+    [
+      "^DCO esp\\.=([\\d.]+)$",
+      "Ожид. DCO=$1"
+    ],
+    [
+      "^Coincidência c=([\\d.]+)$",
+      "Коинциденция c=$1"
+    ],
+    [
+      "^Interferência I=([\\d.]+)$",
+      "Интерференция I=$1"
+    ],
+    [
+      "^INTERFERÊNCIA I = ([\\d.]+)$",
+      "ИНТЕРФЕРЕНЦИЯ I = $1"
+    ],
+    [
+      "^Mapa genético 3 pontos: (.+)$",
+      "3-точечная генетическая карта: $1"
+    ],
+    [
+      "^MAPA GENÉTICO 3 PONTOS \\((.+)\\)$",
+      "3-ТОЧЕЧНАЯ ГЕНЕТИЧЕСКАЯ КАРТА ($1)"
+    ],
+    [
+      "^Esperado \\(N=(\\d+)\\)$",
+      "Ожидаемые (N=$1)"
+    ],
+    [
+      "^Teste χ² \\(gl=(\\d+)\\)$",
+      "χ²-тест (df=$1)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Equilíbrio\\)$",
+      "$1 · p=$2 (Равновесие)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Desvio\\)$",
+      "$1 · p=$2 (Отклонение)"
+    ],
+    [
+      "^Obs (\\d+(?:\\.\\d+)?) / Esp (\\d+(?:\\.\\d+)?)$",
+      "Набл $1 / Ожид $2"
+    ],
+    [
+      "^h² \\(restrita\\) = ([\\d.]+)$",
+      "h² (в узком смысле) = $1"
+    ],
+    [
+      "^R = h²·S = ([^ ]+) un\\./geração → Média em (\\d+) gerações: (\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?)$",
+      "R = h²·S = $1 ед./поколение → Среднее через $2 поколений: $3 → $4"
+    ],
+    [
+      "^Sem Bulmer \\(h²=([\\d.]+)\\)$",
+      "Без Булмера (h²=$1)"
+    ],
+    [
+      "^Efeito Bulmer \\(k=([\\d.]+)\\): h² cai de ([\\d.]+) → ([\\d.]+) \\(Vₐ ([^)]+)\\)$",
+      "Эффект Булмера (k=$1): h² падает с $2 → $3 (Vₐ $4)"
+    ],
+    [
+      "^Média G(\\d+): ([\\d.]+) vs ([\\d.]+) sem Bulmer\\.$",
+      "Среднее G$1: $2 против $3 без Булмера."
+    ],
+    [
+      "^Indivíduo ([IVX]+-\\d+) \\(([^,]+), ([^)]+)\\)\\. Clique para alternar estado \\(Normal/Afetado/Portador\\)\\.$",
+      "Индивид $1 ($2, $3). Нажмите для смены статуса (Нормальный / Пораженный / Носитель)."
+    ],
+    [
+      "^Risco & Probabilidade Condicional \\(Bayes\\): (.+)$",
+      "Риск и условная вероятность (Байес): $1"
+    ],
+    [
+      "^Padrões compatíveis \\(NSGC\\): (.+)$",
+      "Совместимые паттерны (NSGC): $1"
+    ],
+    [
+      "^(.+) \\(Grupo ([A-G]) · p=(\\d+)%\\)$",
+      "$1 (Группа $2 · p=$3%)"
+    ],
+    [
+      "^Diagrama de não-disjunção na (.+) de origem (.+)$",
+      "Диаграмма нерасхождения в $1 происхождении $2"
+    ],
+    [
+      "^n \\+ 1 \\(Dissômico\\)([^|→]*)$",
+      "n + 1 (Дисомия)$1"
+    ],
+    [
+      "^n - 1 \\(Nulissômico\\)([^|→]*)$",
+      "n - 1 (Нуллисомия)$1"
+    ],
+    [
+      "^(\\d+)% Trissomia \\(2n\\+1\\)$",
+      "$1% Трисомия (2n+1)"
+    ],
+    [
+      "^(\\d+)% Monossomia \\(2n-1\\)$",
+      "$1% Моносомия (2n-1)"
+    ],
+    [
+      "^(\\d+)% Normais$",
+      "$1% Нормальный"
+    ],
+    [
+      "^Gametas: (.+) → Fecundação \\(n\\): (.+)$",
+      "Гаметы: $1 → Оплодотворение (n): $2"
+    ],
+    [
+      "^Gametas: (.+)$",
+      "Гаметы: $1"
+    ],
+    [
+      "^Fecundação \\(n\\): (.+)$",
+      "Оплодотворение (n): $1"
+    ],
+    [
+      "^Comparativo Citogenética Molecular \\((.+)\\): Bandas G, FISH e aCGH$",
+      "Сравнение молекулярной цитогенетики ($1): G-бэндинг, FISH и aCGH"
+    ],
+    [
+      "^Genes críticos: (.+)$",
+      "Критические гены: $1"
+    ],
+    [
+      "^Simulador de eletroforese em gel (.+) \\((\\d+) min\\) com ladder e fragmentos de restrição$",
+      "$1 gel electrophoresis simulator ($2 min) with ladder and restriction fragments"
+    ],
+    [
+      "^GEL (.+) · (\\d+) min · UV 302 nm$",
+      "ГЕЛЬ $1 · $2 мин · УФ 302 нм"
+    ],
+    [
+      "^Atual Dig\\.: (\\d+) pb · Rf ([\\d.]+)$",
+      "Тек. рестр.: $1 п.н. · Rf $2"
+    ],
+    [
+      "^Sem Corte: (\\d+) pb · Rf ([\\d.]+)$",
+      "Неразрезанная: $1 п.н. · Rf $2"
+    ],
+    [
+      "^Eletroferograma Sanger capilar modo (.+) com (\\d+) pb$",
+      "Капиллярный электроферограмма Сэнгера (режим $1, $2 п.н.)"
+    ],
+    [
+      "^Superexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "Оверэкспрессия ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Subexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "Недоэкспрессия ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Curvas de amplificação RT-qPCR em escala (.+) em (\\d+) ciclos$",
+      "Кривые амплификации RT-qPCR (масштаб $1, циклов: $2)"
+    ],
+    [
+      "^Threshold \\((\\d+)% · arraste\\)$",
+      "Порог ($1% · перетаскивание)"
+    ],
+    [
+      "^OPERON TRP \\(ATENUAÇÃO trpL 14 aa\\) · (.+)$",
+      "ТРИПТОФАНОВЫЙ ОПЕРОН (ATTENUATION trpL 14 а.к.) · $1"
+    ],
+    [
+      "^Grampo: (.+)$",
+      "Шпилька: $1"
+    ],
+    [
+      "^Esquema dinâmico da via de reparo (.+) e letalidade sintética BRCA x PARP$",
+      "Динамическая диаграмма пути репарации $1 и синтетической летальности BRCA × PARP"
+    ],
+    [
+      "^VIA SELECIONADA: (.+)$",
+      "ВЫБРАННЫЙ ПУТЬ: $1"
+    ],
+    [
+      "^MECÂNICA MOLECULAR · (.+)$",
+      "МОЛЕКУЛЯРНАЯ МЕХАНИКА · $1"
+    ],
+    [
+      "^Fase: (.+)$",
+      "Фаза: $1"
+    ],
+    [
+      "^Abertura (\\d+)% · Transcrição ~(\\d+)%$",
+      "Доступность $1% · Транскрипция ~$2%"
+    ],
+    [
+      "^Acetilação \\(HAT\\): (\\d+)%$",
+      "Ацетилирование (HAT): $1%"
+    ],
+    [
+      "^CENÁRIO CLÍNICO: (.+)$",
+      "КЛИНИЧЕСКИЙ СЦЕНАРИЙ: $1"
+    ],
+    [
+      "^Não-met \\(Pat\\): (\\d+)%$",
+      "Неметил. (Отц): $1%"
+    ],
+    [
+      "^Met \\(Mat\\): (\\d+)%$",
+      "Метил. (Мат): $1%"
+    ],
+    [
+      "^REGRA NMD \\(50–55 NT · START ≤100 NT · EJC −24 NT\\) · PTC @ NT (\\d+)$",
+      "ПРАВИЛО NMD (50–55 НТ · СТАРТ ≤100 НТ · EJC −24 НТ) · PTC @ НТ $1"
+    ],
+    [
+      "^Distância PTC → última junção: (\\d+) nt$",
+      "Расстояние PTC → последний стык: $1 нт"
+    ],
+    [
+      "^Selecionar variante (.+) ([ACGT]+) para ([ACGT]+)$",
+      "Выбрать вариант $1 $2 на $3"
+    ],
+    [
+      "^Pileup IGV de leituras NGS para variante (.+)$",
+      "Выравнивание чтений IGV NGS для варианта $1"
+    ],
+    [
+      "^(\\d+)× \\(Patogênica\\)$",
+      "$1× (Патогенный)"
+    ],
+    [
+      "^(\\d+)× \\(Pré-mutação\\)$",
+      "$1× (Премутация)"
+    ],
+    [
+      "^(\\d+)× \\(Normal\\)$",
+      "$1× (Норма)"
+    ],
+    [
+      "^(\\d+)× \\(Intermediária\\)$",
+      "$1× (Промежуточный)"
+    ],
+    [
+      "^Regra ACMG atingida: (.+)$",
+      "Правило ACMG выполнено: $1"
+    ],
+    [
+      "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
+      "Апостериорная вероятность по Байесу (Tavtigian): $1"
+    ]
+  ]
 }

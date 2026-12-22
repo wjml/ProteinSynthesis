@@ -717,104 +717,304 @@
     "Básico (+)": "Основный (+)",
     "Sem resíduos traduzidos.": "Нет транслированных остатков.",
     "Distribuição por classe química dos aminoácidos": "Распределение аминокислот по химическому классу",
-    "— (preset)": "— (пресет)"
+    "— (preset)": "— (пресет)",
+    "+ Transcrição Reversa": "+ Обратная транскрипция",
+    "Nenhum": "Ни один",
+    "Desafio tRNA": "Тест тРНК",
+    "Normal": "Норма",
+    "Estúdio de Transcrição & Splicing": "Студия транскрипции и сплайсинга",
+    "Acertos: 0 / 0": "Верно: 0 / 0",
+    "N-terminal → C-terminal": "N-конец → C-конец",
+    "RNA Pol II": "РНК-пол II",
+    "RNA Pol (σ⁷⁰)": "РНК-пол (σ⁷⁰)",
+    "Éxon 1": "Экзон 1",
+    "Éxon 3": "Экзон 3",
+    "Guanina (G)": "Гуанин (G)",
+    "Citosina (C)": "Цитозин (C)",
+    "5' RNA": "5' РНК",
+    "Poli-A 3'": "Поли-A 3'",
+    "O₂": "O₂",
+    "Éxon 2": "Экзон 2",
+    "Ribossomo": "Рибосома",
+    "Poro Nuclear": "Ядерная пора",
+    "Editor Genômico CRISPR-Cas9 / Cas12a": "Редактор генома CRISPR-Cas9 / Cas12a",
+    "Epistasia": "Эпистаз",
+    "Codominância": "Кодоминирование",
+    "Autossômica Dominante (AD)": "Аутосомно-доминантный (AD)",
+    "Autossômica Recessiva (AR)": "Аутосомно-рецессивный (AR)",
+    "Ligada ao X Recessiva (XR)": "X-сцепленный рецессивный (XR)",
+    "Ligada ao X Dominante (XD)": "X-сцепленный доминантный (XD)",
+    "□ Masculino": "□ Мужчина",
+    "○ Feminino": "○ Женщина",
+    "■/● Afetado": "■/● Поражён",
+    "⊙ Portador": "⊙ Носитель",
+    "↗ Probando": "↗ Пробанд",
+    "= Consanguinidade": "= Родств. брак",
+    "Consanguinidade (=)": "Кровное родство (=)",
+    "47,XY,+21": "47,XY,+21",
+    "HBB Diagnóstico (294 pb)": "Диагностика HBB (294 п.н.)",
+    "Relatório (.md)": "Отчёт (.md)",
+    "Abrir na Bancada →": "Открыть на стенде →",
+    "Regulação": "Регуляция",
+    "Ladder": "Маркер",
+    "Síndrome do X Frágil": "Синдром ломкой X-хромосомы",
+    "lacZ (β-gal)": "lacZ (β-гал.)",
+    "RNA Pol": "РНК-пол",
+    "trpE · D · C · B · A": "trpE · D · C · B · A",
+    "PAM NGG": "PAM NGG",
+    "p² / 2pq / q²": "p² / 2pq / q²",
+    ".md": ".md",
+    "Casos Clínicos (3 Etapas)": "Клинические случаи (3 этапа)",
+    "): trecho contínuo entre códon de início e parada. Clique para inspecionar:": "): непрерывный участок между стартовым и стоп-кодоном. Нажмите для осмотра:",
+    "Fenilalanina": "Фенилаланин",
+    "Leucina": "Лейцин",
+    "Isoleucina": "Изолейцин",
+    "Início / Apolar": "Старт / Аполярный",
+    "Valina": "Валин",
+    "Serina": "Серин",
+    "Prolina": "Пролин",
+    "Treonina": "Треонин",
+    "Alanina": "Аланин",
+    "Tirosina": "Тирозин",
+    "Parada (Ocre)": "Стоп (Охра)",
+    "Parada (Âmbar)": "Стоп (Янтарный)",
+    "Histidina": "Гистидин",
+    "Glutamina": "Глутамин",
+    "Asparagina": "Аспарагин",
+    "Lisina": "Лизин",
+    "Ác. Aspártico": "Аспарагиновая к-та",
+    "Ác. Glutâmico": "Глутаминовая к-та",
+    "Cisteína": "Цистеин",
+    "Parada (Opala)": "Стоп (Опал)",
+    "Triptofano": "Триптофан",
+    "Arginina": "Аргинин",
+    "Glicina": "Глицин",
+    "Triptofano (mtDNA)": "Триптофан (mtDNA)",
+    "Metionina (mtDNA)": "Метионин (mtDNA)",
+    "Parada (mtDNA)": "Стоп (mtDNA)",
+    "Anemia Falciforme (HbS)": "Серповидноклеточная анемия (HbS)",
+    "c.20A>T (p.Glu7Val HGVS / Glu6Val proteína madura)": "c.20A>T (p.Glu7Val HGVS / Glu6Val зрелый белок)",
+    "Transversão pontual no códon 6 do gene HBB substitui Ácido Glutâmico (polar ácido) por Valina (apolar), expondo um sítio hidrofóbico que promove polimerização da desoxi-hemoglobina.": "Точечная трансверсия в кодоне 6 гена HBB заменяет глутаминовую кислоту (полярная кислая) на валин (аполярный), обнажая гидрофобный участок, стимулирующий полимеризацию дезоксигемоглобина.",
+    "c.47G>A (p.Trp16*)": "c.47G>A (p.Trp16*)",
+    "Variante clínica real de β⁰-talassemia no éxon 1 de HBB (c.47G>A · códon 16 UGG→UAG, p.Trp16* / Trp15* na cadeia madura): gera parada prematura Âmbar e aciona degradação via NMD.": "Реальный клинический вариант β⁰-талассемии в экзоне 1 HBB (c.47G>A · кодон 16 UGG→UAG, p.Trp16* / Trp15* в зрелой цепи): вызывает преждевременный стоп-кодон Янтарный и запускает деградацию через NMD.",
+    "Fibrose Cística (ΔF508)": "Кистозный фиброз (ΔF508)",
+    "c.10_12delTTT (mod. ΔF508 · p.Phe508del)": "c.10_12delTTT (мод. ΔF508 · p.Phe508del)",
+    "Deleção in-frame de 3 nt (no gene humano real, deleção out-of-boundary c.1521_1523delCTT entre os códons 507–508 que preserva Ile507 e elimina Phe508 · p.Phe508del) no canal de cloreto CFTR.": "Ин-фрейм делеция 3 nt (в реальном геноме человека — делеция out-of-boundary c.1521_1523delCTT между кодонами 507–508, сохраняющая Ile507 и удаляющая Phe508 · p.Phe508del) в хлоридном канале CFTR.",
+    "Segmento Estendido c/ PAMs NGG": "Расширенный сегмент с PAM NGG",
+    "c.20A>T (p.Glu7Val / Glu6Val) + PAMs NGG": "c.20A>T (p.Glu7Val / Glu6Val) + PAM NGG",
+    "Éxon 1 autêntico de HBB (57 nt, códons 1–19) com a transversão CTC→CAC (p.Glu7Val) e múltiplos motivos PAM 5'-NGG-3' reais para testes no Editor CRISPR e 6 ORFs.": "Аутентичный экзон 1 HBB (57 nt, кодоны 1–19) с трансверсией CTC→CAC (p.Glu7Val) и несколькими реальными мотивами PAM 5'-NGG-3' для тестов в CRISPR-редакторе и 6 рамках считывания (ORF).",
+    "Citocromo c Oxidase I (Código Mitocondrial)": "Цитохром c-оксидаза I (Митохондриальный код)",
+    "NCBI Tabela 2 (AUA=Met · UGA=Trp · AGA=Stop)": "NCBI Таблица 2 (AUA=Met · UGA=Trp · AGA=Stop)",
+    "Mitocondrial (Materna)": "Митохондриальный (Материнский)",
+    "Segmento didático de mtDNA com códons AUA, UGA e AGA: no código nuclear interrompe no códon 4 (UGA=Stop), mas na Tabela 2 Mitocondrial traduz 6 aa até o sinal AGA=Stop.": "Дидактический сегмент mtDNA с кодонами AUA, UGA и AGA: в ядерном коде прерывается на кодоне 4 (UGA=Stop), но в Митохондриальной таблице 2 транслирует 6 aa до сигнала AGA=Stop.",
+    "HBB · Anemia Falciforme (HbS)": "HBB · Серповидноклеточная анемия (HbS)",
+    "HBB · Beta-Talassemia (Stop Prematuro)": "HBB · Бета-талассемия (Преждевременный стоп)",
+    "CFTR · Fibrose Cística (ΔF508)": "CFTR · Кистозный фиброз (ΔF508)",
+    "HBB · Éxon 1 (57 nt) · Segmento Estendido c/ PAMs NGG": "HBB · Экзон 1 (57 nt) · Расширенный сегмент с PAM NGG",
+    "MT-CO1 · Citocromo c Oxidase I (Código Mitocondrial)": "MT-CO1 · Цитохром c-оксидаза I (Митохондриальный код)",
+    "Resíduo hidrofóbico abundante em zíperes de leucina e domínios transmembrana.": "Гидрофобный остаток, обильный в лейциновых молниях и трансмембранных доменах.",
+    "Resíduo iniciador universal (códon AUG) com tioéter apolar.": "Универсальный инициаторный остаток (кодон AUG) с аполярным тиоэфиром.",
+    "HBB · Éxon 1 (57 nt)": "HBB · Экзон 1 (57 nt)",
+    "Fita Molde (3'→5')": "Матричная цепь (3'→5')",
+    "Fita Reversa (5'→3' ←)": "Обратная цепь (5'→3' ←)",
+    "Sequência via Link (?seq=)": "Последовательность по ссылке (?seq=)",
+    ").slice(0, 15000) :": ").slice(0, 15000) :",
+    "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "Базовый слой: отображает основной поток ДНК → мРНК → Белок, идеально для введения в генетический код.",
+    "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "Промежуточный слой: добавляет антипараллельную комплементарную цепь (5'→3'), биохимические классы аминокислот и сравнение с диким типом (Wild-Type).",
+    "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "Расширенный слой: активирует 6 рамки считывания (ORFs), попарное выравнивание nt-nt, молекулярную массу (kDa), расчетный pI, заряд при pH 7,4 и график гидропатичности Ките-Дулиуттла (Kyte-Doolittle).",
+    "Carregando módulo…": "Загрузка модуля…",
+    "Não foi possível carregar este módulo agora.": "Не удалось загрузить этот модуль.",
+    "Tentar novamente": "Повторить попытку",
+    "Nenhuma base válida (A/T/C/G/U) encontrada no arquivo solto.": "В загруженном файле не найдено валидных оснований (A/T/C/G/U).",
+    "Nenhum snapshot salvo ainda.": "Сохраненных снимков пока нет.",
+    "Snapshot": "Снимок",
+    "Nenhuma nota salva ainda.": "Сохраненных заметок пока нет.",
+    "Excluir nota": "Удалить заметку",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório (.md).": "Загрузите или введите последовательность на Биссе перед экспортом отчета (.md).",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).": "Загрузите или введите последовательность на Биссе перед экспортом научного отчета (.md).",
+    "(com STOP)": "(со STOP)",
+    "Relatório Científico (.md) exportado com sucesso.": "Научный отчет (.md) успешно экспортирован.",
+    "+ Inserir": "+ Вставить",
+    "✕ Deletar": "✕ Удалить",
+    "input, textarea": "input, textarea",
+    ").join(', ') +": ").join(', ') +",
+    "ácid": "кисл.",
+    "básic": "основ.",
+    "Códon de parada (STOP)": "Стоп-кодон (STOP)",
+    "Aquiral (R = H)": "Ахиральный (R = H)",
+    "CH₃": "CH₃",
+    "CH₂": "CH₂",
+    "Anel pirrolidina (aa secundário)": "Пирролидиновое кольцо (вторичная aa)",
+    "Forma pontes S–S": "Образует S–S мостики",
+    "NH₂": "NH₂",
+    "O⁻": "O⁻",
+    "NH₃⁺": "NH₃⁺",
+    "H₂N⁺": "H₂N⁺",
+    "Imidazol (pKa ≈ 6,0)": "Имидазол (pKa ≈ 6,0)",
+    "Fator de Liberação (eRF1 / RF1·RF2)": "Фактор высвобождения (eRF1 / RF1·RF2)",
+    "Nenhum aminoácido incorporado": "Аминокислоты не встроены",
+    "pH 7,4 · ZWITTERION": "pH 7,4 · ЦВИТТЕР-ИОН",
+    "Grupo R": "R-группа",
+    "COO⁻": "COO⁻",
+    "Cadeia isopropil hidrofóbica ramificada; favorece folhas β e interações apolares.": "Разветвленная гидрофобная изопропильная цепь; способствует β-листам и аполярным взаимодействиям.",
+    "Sem IP bruto ou dados pessoais; respeita GPC/DNT.": "Без сырых IP или персональных данных; соответствует GDPR/DNT.",
+    "Hemácia": "Эритроцит",
+    "Ligação": "Связывание",
+    "Diagnóstico": "Диагностика",
+    "Reg./Clín.": "Рег./Клин.",
+    "Transcrição": "Транскрипция",
+    "Dogma": "Догма",
+    "Heredograma": "Схема родословной",
+    "Cariótipo": "Кариотип",
+    "Etapa 1": "Шаг 1",
+    "Etapa 2": "Шаг 2",
+    "Etapa 3": "Шаг 3",
+    "Éxon 4": "Экзон 4",
+    "para": "для",
+    "para ver atalhos de teclado": "для просмотра сочетаний клавиш",
+    "Sem códon de início (AUG)": "Без старт-кодона (AUG)",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Передается исключительно по материнской линии (митДНК ооцита): пораженные матери передают 100% сыновей и дочерей; пораженные отцы (напр., II-2 → III-5, III-6) передают 0%."
   },
   "patterns": [
     [
-      "^Acertos: (\\d+) / (\\d+)$",
-      "Верно: $1 / $2"
+      "^(.+) \\(clique para iniciar\\)$",
+      "$1 (нажмите для запуска)"
     ],
     [
-      "^Recorde: (\\d+)$",
-      "Рекорд: $1"
+      "^(.+) \\(concluída\\)$",
+      "$1 (завершено)"
     ],
     [
-      "^Maestria: (\\d+)% \\((\\d+)/(\\d+)\\)$",
-      "Освоение: $1% ($2/$3)"
+      "^(.+) \\(clique duas vezes para renomear\\)$",
+      "$1 (дважды кликните для переименования)"
     ],
     [
-      "^Combo ×(\\d+)$",
-      "Серия ×$1"
+      "^(\\d+)\\.\\s+(.+):$",
+      "$1. $2:"
+    ],
+    [
+      "^([○✓])\\s*(M\\d+)\\s*·\\s*(.+)$",
+      "$1 $2 · $3"
+    ],
+    [
+      "^Quadro ([+-]\\d+) \\(([^·]+)\\)$",
+      "Рамка $1 ($2)"
+    ],
+    [
+      "^Fita Molde \\((.+)\\)$",
+      "Матричная цепь ($1)"
+    ],
+    [
+      "^Fita Reversa \\((.+)\\)$",
+      "Обратная цепь ($1)"
+    ],
+    [
+      "^Posição (\\d+) \\(([ACGTU])\\): clique para trocar base \\(A→T→C→G\\) · Shift\\+Clique para deletar$",
+      "Позиция $1 ($2): нажмите для циклической смены основания (A→T→C→G) · Shift+Клик для удаления"
+    ],
+    [
+      "^Pos (\\d+): idêntico \\(([ACGTU])\\)$",
+      "Поз $1: идентично ($2)"
+    ],
+    [
+      "^Pos (\\d+): (.+)$",
+      "Поз $1: $2"
+    ],
+    [
+      "^WT ([ACGTU-]) → Atual ([ACGTU-])$",
+      "Дикий тип $1 → Текущий $2"
+    ],
+    [
+      "^Clique para ver a fórmula 2D e propriedades de (.+)$",
+      "Нажмите для просмотра 2D-формулы и свойств $1"
+    ],
+    [
+      "^Resíduo #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "Остаток #$1 · $2 ($3)"
+    ],
+    [
+      "^RESÍDUO #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "ОСТАТОК #$1 · $2 ($3)"
+    ],
+    [
+      "^Fórmula estrutural 2D zwitteriônica de ([A-Z]+) em pH 7,4$",
+      "2D-цвиттер-ионная структурная формула $1 при pH 7,4"
+    ],
+    [
+      "^Cadeia lateral \\(R\\): pKa ([\\d.,]+)$",
+      "Боковая цепь (R): pKa $1"
+    ],
+    [
+      "^Amostra curta \\((\\d+) códons\\) — RSCU robusto requer ≥50 códons\\.$",
+      "Короткий образец ($1 кодонов) — для надежного анализа RSCU требуется ≥50 кодонов."
+    ],
+    [
+      "^(\\d+)/(\\d+) casos · (\\d+)/(\\d+) missões$",
+      "$1/$2 случаев · $3/$4 миссий"
+    ],
+    [
+      "^(.+): ainda não praticado \\((\\d+)%\\)$",
+      "$1: еще не отрабатывалось ($2%)"
+    ],
+    [
+      "^Próximo passo recomendado: iniciar prática no eixo (.+) \\(ainda não avaliado\\)\\.$",
+      "Рекомендуемый следующий шаг: начните практику $1 (еще не оценено)."
+    ],
+    [
+      "^Praticar (.+) →$",
+      "Практика $1 →"
+    ],
+    [
+      "^Armazenamento 100% offline ativo \\((.+)\\) — (\\d+) sequências salvas · (\\d+) notas no Atlas · (\\d+)/(\\d+) missões concluídas\\.$",
+      "Активно 100% автономное хранилище ($1) — $2 сохраненных последовательностей · $3 заметок Атласа · $4/$5 выполненных миссий."
+    ],
+    [
+      "^Você está em: (.+)$",
+      "Вы находитесь в: $1"
+    ],
+    [
+      "^(.+) · Atual$",
+      "$1 · Текущий"
+    ],
+    [
+      "^Iniciar Roteiro (.+)$",
+      "Начать трек: $1"
+    ],
+    [
+      "^Etapa (\\d+)$",
+      "Шаг $1"
+    ],
+    [
+      "^Etapa (\\d+)/(\\d+)$",
+      "Шаг $1/$2"
     ],
     [
       "^Etapa (\\d+) / (\\d+)$",
-      "Этап $1 / $2"
+      "Шаг $1 / $2"
     ],
     [
       "^Passo (\\d+) / (\\d+)$",
       "Шаг $1 / $2"
     ],
     [
-      "^Questão (\\d+)/(\\d+) · (.+)$",
-      "Вопрос $1/$2 · $3"
+      "^Éxon (\\d+)$",
+      "Экзон $1"
     ],
     [
-      "^Card (\\d+)/(\\d+) · (.+)$",
-      "Карточка $1/$2 · $3"
+      "^(\\d+) aa / (\\d+) nt$",
+      "$1 а.к. / $2 нукл."
     ],
     [
-      "^Resultado: (\\d+) / (\\d+) \\((\\d+)%\\) — (.+)$",
-      "Результат: $1 / $2 ($3%) — $4"
+      "^(\\d+) aa$",
+      "$1 а.к."
     ],
     [
-      "^Tempo total: ([0-9:]+) \\((\\d+) s/questão\\)$",
-      "Общее время: $1 ($2 с/вопрос)"
+      "^★ Mut nt (\\d+)$",
+      "★ Мут. нукл. $1"
     ],
     [
-      "^(\\d+)/(\\d+) check-ups$",
-      "$1/$2 проверок"
-    ],
-    [
-      "^(\\d+)/(\\d+) concluídos ✓$",
-      "$1/$2 завершено ✓"
-    ],
-    [
-      "^Revisar Erros \\((\\d+)\\)$",
-      "Разбор ошибок ($1)"
-    ],
-    [
-      "^Sair da Revisão \\((\\d+)\\)$",
-      "Выйти из разбора ($1)"
-    ],
-    [
-      "^Respondidas: (\\d+)/(\\d+) · (\\d+) em branco$",
-      "Отвечено: $1/$2 · $3 без ответа"
-    ],
-    [
-      "^Todas respondidas \\((\\d+)/(\\d+)\\)$",
-      "Отвечено на все ($1/$2)"
-    ],
-    [
-      "^✓ Resposta correta!(.*)$",
-      "✓ Верный ответ!$1"
-    ],
-    [
-      "^✗ Incorreto\\. Gabarito: (.*)$",
-      "✗ Неверно. Правильный ответ: $1"
-    ],
-    [
-      "^Correto! (.*)$",
-      "Верно! $1"
-    ],
-    [
-      "^Gabarito: (.*)$",
-      "Правильный ответ: $1"
-    ],
-    [
-      "^✓ Conduta correta! — (.*)$",
-      "✓ Верное клиническое решение! — $1"
-    ],
-    [
-      "^✗ Gabarito: (.*)$",
-      "✗ Правильный ответ: $1"
-    ],
-    [
-      "^Revisar (.+) no Atlas →$",
-      "Повторить $1 в Атласе →"
-    ],
-    [
-      "^Revisar (.+)$",
-      "Повторить $1"
+      "^\\(([^)]+)\\)$",
+      "($1)"
     ]
   ]
 }

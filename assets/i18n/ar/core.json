@@ -266,7 +266,7 @@
     "3. Dogma Central": "3. العقيدة المركزية",
     "4. Estrutura (1ª–4ª)": "4. البنية (الأولية–الرباعية)",
     "Nenhuma sequência inserida": "لم يُدخل أي تسلسل",
-    "Replicação": "التضاعف",
+    "Replicação": "تضاعف",
     "Transcrição & Splicing": "النسخ والتضفير",
     "Tradução": "الترجمة",
     "Estrutura (1ª–4ª)": "البنية (الأولية–الرباعية)",
@@ -718,105 +718,303 @@
     "Sem resíduos traduzidos.": "لا توجد بقايا أحماض أمينية مترجمة.",
     "Distribuição por classe química dos aminoácidos": "التوزيع حسب الفئة الكيميائية للأحماض الأمينية",
     "— (preset)": "— (إعداد مسبق)",
-    "Nenhum snapshot salvo ainda.": "لا توجد لقطات محفوظة بعد.",
-    "Nenhuma nota salva ainda.": "لا توجد ملاحظات محفوظة بعد."
+    "Nenhum snapshot salvo ainda.": "لا توجد لقطات محفوظة حتى الآن.",
+    "Nenhuma nota salva ainda.": "لا توجد ملاحظات محفوظة حتى الآن.",
+    "+ Transcrição Reversa": "+ النسخ العكسي",
+    "Nenhum": "لم يُعثر على",
+    "Desafio tRNA": "تحدي tRNA",
+    "Normal": "عادية",
+    "Estúdio de Transcrição & Splicing": "استوديو النسخ والتضفير",
+    "Acertos: 0 / 0": "صحيح: 0 / 0",
+    "N-terminal → C-terminal": "الطرف N → الطرف C",
+    "RNA Pol II": "RNA Pol II",
+    "RNA Pol (σ⁷⁰)": "RNA Pol (σ⁷⁰)",
+    "Éxon 1": "إكسون 1",
+    "Éxon 3": "إكسون 3",
+    "Guanina (G)": "غوانين (G)",
+    "Citosina (C)": "سيتوزين (C)",
+    "5' RNA": "5' RNA",
+    "Poli-A 3'": "بولي-A 3'",
+    "O₂": "O₂",
+    "Éxon 2": "إكسون 2",
+    "Ribossomo": "ريبوسوم",
+    "Poro Nuclear": "الثقب النووي",
+    "Editor Genômico CRISPR-Cas9 / Cas12a": "محرّر الجينوم CRISPR-Cas9 / Cas12a",
+    "Epistasia": "التفوق الجيني",
+    "Codominância": "سيادة مشتركة",
+    "Autossômica Dominante (AD)": "جسمية سائدة (AD)",
+    "Autossômica Recessiva (AR)": "جسمية متنحية (AR)",
+    "Ligada ao X Recessiva (XR)": "مرتبطة بالصبغي X متنحية (XR)",
+    "Ligada ao X Dominante (XD)": "مرتبطة بالصبغي X سائدة (XD)",
+    "□ Masculino": "□ ذكر",
+    "○ Feminino": "○ أنثى",
+    "■/● Afetado": "■/● مصاب",
+    "⊙ Portador": "⊙ حامل",
+    "↗ Probando": "↗ المريض الدليل",
+    "= Consanguinidade": "= زواج أقارب",
+    "Consanguinidade (=)": "زواج الأقارب (=)",
+    "47,XY,+21": "47,XY,+21",
+    "HBB Diagnóstico (294 pb)": "HBB تشخيصي (294 bp)",
+    "Relatório (.md)": "تقرير (.md)",
+    "Abrir na Bancada →": "فتح في المنضدة ←",
+    "Regulação": "التنظيم",
+    "Ladder": "سلم DNA",
+    "Síndrome do X Frágil": "متلازمة الصبغي X الهش",
+    "lacZ (β-gal)": "lacZ (β-gal)",
+    "RNA Pol": "RNA Pol",
+    "trpE · D · C · B · A": "trpE · D · C · B · A",
+    "PAM NGG": "PAM NGG",
+    "p² / 2pq / q²": "p² / 2pq / q²",
+    ".md": ".md",
+    "Casos Clínicos (3 Etapas)": "حالات سريرية (3 مراحل)",
+    "): trecho contínuo entre códon de início e parada. Clique para inspecionar:": "): امتداد متواصل بين كودون البداية والنقر للتفتيش:",
+    "Fenilalanina": "فينيل ألانين",
+    "Leucina": "ليوسين",
+    "Isoleucina": "إزوليوسين",
+    "Início / Apolar": "البداية / غير قطبي",
+    "Valina": "فالين",
+    "Serina": "سيرين",
+    "Prolina": "برولين",
+    "Treonina": "ثريونين",
+    "Alanina": "ألانين",
+    "Tirosina": "تيروسين",
+    "Parada (Ocre)": "وقف (أوكر)",
+    "Parada (Âmbar)": "وقف (عنبر)",
+    "Histidina": "هستيدين",
+    "Glutamina": "جلوتامين",
+    "Asparagina": "أسباراجين",
+    "Lisina": "لايسين",
+    "Ác. Aspártico": "حمض الأسبارتيك",
+    "Ác. Glutâmico": "حمض الجلوتاميك",
+    "Cisteína": "سيستيين",
+    "Parada (Opala)": "وقف (أوبال)",
+    "Triptofano": "تربتوفان",
+    "Arginina": "أرجينين",
+    "Glicina": "جلايسين",
+    "Triptofano (mtDNA)": "تربتوفان (mtDNA)",
+    "Metionina (mtDNA)": "ميثيونين (mtDNA)",
+    "Parada (mtDNA)": "وقف (mtDNA)",
+    "Anemia Falciforme (HbS)": "فقر الدم المنجلي (HbS)",
+    "c.20A>T (p.Glu7Val HGVS / Glu6Val proteína madura)": "c.20A>T (p.Glu7Val HGVS / Glu6Val بروتين ناضج)",
+    "Transversão pontual no códon 6 do gene HBB substitui Ácido Glutâmico (polar ácido) por Valina (apolar), expondo um sítio hidrofóbico que promove polimerização da desoxi-hemoglobina.": "استبدال نقطي في الكودون 6 من جين HBB يستبدل حمض الجلوتاميك (حمضي قطبي) بفالين (غير قطبي)، مما يكشف عن موقع كاره للماء يعزز بلمرة الديوكسي هيموجلوبين.",
+    "c.47G>A (p.Trp16*)": "c.47G>A (p.Trp16*)",
+    "Variante clínica real de β⁰-talassemia no éxon 1 de HBB (c.47G>A · códon 16 UGG→UAG, p.Trp16* / Trp15* na cadeia madura): gera parada prematura Âmbar e aciona degradação via NMD.": "متغير سريري حقيقي لثلاسيميا بيتا صفر في الإكسون 1 من HBB (c.47G>A · الكودون 16 UGG→UAG، p.Trp16* / Trp15* في السلسلة الناضجة): يولد وقفة مبكرة (عنبر) ويحفز التدهور عبر آلية NMD.",
+    "Fibrose Cística (ΔF508)": "التليف الكيسي (ΔF508)",
+    "c.10_12delTTT (mod. ΔF508 · p.Phe508del)": "c.10_12delTTT (مود. ΔF508 · p.Phe508del)",
+    "Deleção in-frame de 3 nt (no gene humano real, deleção out-of-boundary c.1521_1523delCTT entre os códons 507–508 que preserva Ile507 e elimina Phe508 · p.Phe508del) no canal de cloreto CFTR.": "حذف داخل الإطار لـ 3 نيوكليوتيدات (في الجين البشري الحقيقي، حذف خارج الحدود c.1521_1523delCTT بين الكودونين 507-508 يحافظ على Ile507 ويحذف Phe508 · p.Phe508del) في قناة الكلوريد CFTR.",
+    "Segmento Estendido c/ PAMs NGG": "قطعة ممتدة مع مواقع PAMs من نوع NGG",
+    "c.20A>T (p.Glu7Val / Glu6Val) + PAMs NGG": "c.20A>T (p.Glu7Val / Glu6Val) + مواقع PAMs NGG",
+    "Éxon 1 autêntico de HBB (57 nt, códons 1–19) com a transversão CTC→CAC (p.Glu7Val) e múltiplos motivos PAM 5'-NGG-3' reais para testes no Editor CRISPR e 6 ORFs.": "الإكسون 1 الأصلي لجين HBB (57 نيوكليوتيد، الكودونات 1-19) مع التحول CTC→CAC (p.Glu7Val) ومحفزات PAM المتعددة 5'-NGG-3' الحقيقية للاختبارات في محرر CRISPR و6 أطر قراءة مفتوحة (ORFs).",
+    "Citocromo c Oxidase I (Código Mitocondrial)": "سيتوكروم سي أكسيداز 1 (الشفرة الميتوكوندريا)",
+    "NCBI Tabela 2 (AUA=Met · UGA=Trp · AGA=Stop)": "جدول NCBI 2 (AUA=Met · UGA=Trp · AGA=Stop)",
+    "Mitocondrial (Materna)": "ميتوكوندريا (أمه)",
+    "Segmento didático de mtDNA com códons AUA, UGA e AGA: no código nuclear interrompe no códon 4 (UGA=Stop), mas na Tabela 2 Mitocondrial traduz 6 aa até o sinal AGA=Stop.": "قطعة تعليمية من الحمض النووي الريبي الميتوكوندري (mtDNA) تحتوي على الكودونات AUA وUGA وAGA: في الشفرة النووية تتوقف عند الكودون 4 (UGA=Stop)، ولكن في جدول الميتوكوندريا 2 تترجم 6 أحماض أمينية حتى إشارة AGA=Stop.",
+    "HBB · Anemia Falciforme (HbS)": "HBB · فقر الدم المنجلي (HbS)",
+    "HBB · Beta-Talassemia (Stop Prematuro)": "HBB · ثلاسيميا بيتا (وقف مبكر)",
+    "CFTR · Fibrose Cística (ΔF508)": "CFTR · التليف الكيسي (ΔF508)",
+    "HBB · Éxon 1 (57 nt) · Segmento Estendido c/ PAMs NGG": "HBB · الإكسون 1 (57 نيوكليوتيد) · قطعة ممتدة مع مواقع PAMs NGG",
+    "MT-CO1 · Citocromo c Oxidase I (Código Mitocondrial)": "MT-CO1 · سيتوكروم سي أكسيداز 1 (الشفرة الميتوكوندريا)",
+    "Resíduo hidrofóbico abundante em zíperes de leucina e domínios transmembrana.": "بقايا كارهة للماء وفيرة في سحابات الليوسين ونطاقات عبر الغشاء.",
+    "Resíduo iniciador universal (códon AUG) com tioéter apolar.": "بقايا البداية الشاملة (الكودون AUG) مع مجموعة ثيوإيثر غير قطبية.",
+    "HBB · Éxon 1 (57 nt)": "HBB · الإكسون 1 (57 نيوكليوتيد)",
+    "Fita Molde (3'→5')": "شريط القالب (3'→5')",
+    "Fita Reversa (5'→3' ←)": "شريط عكسي (5'→3' ←)",
+    "Sequência via Link (?seq=)": "التسلسل عبر الرابط (?seq=)",
+    ").slice(0, 15000) :": ").slice(0, 15000) :",
+    "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "الطبقة الأساسية: تعرض التدفق الأساسي DNA → mRNA → بروتين، وهي مثالية للتعريف بالشفرة الوراثية.",
+    "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "الطبقة المتوسطة: تضيف الشريط المكمل المضاد للتوازي (5'→3')، والفئات البيوكيميائية للأحماض الأمينية، والمقارنة مع النوع البري (Wild-Type).",
+    "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "الطبقة المتقدمة: تفعيل أطر القراءة الستة (ORFs)، والمحاذاة نيوكليوتيد بنوكليوتيد، والكتلة الجزيئية (kDa)، ونقطة التساوي الكهربي المقدرة (pI)، والشحنة عند pH 7.4، ومخطط الهيدروباثي لـ Kyte-Doolittle.",
+    "Carregando módulo…": "جاري تحميل الوحدة...",
+    "Não foi possível carregar este módulo agora.": "تعذر تحميل هذه الوحدة الآن.",
+    "Tentar novamente": "حاول مرة أخرى",
+    "Nenhuma base válida (A/T/C/G/U) encontrada no arquivo solto.": "لم يتم العثور على أي قواعد صحيحة (A/T/C/G/U) في الملف المحمل.",
+    "Snapshot": "لقطة (Snapshot)",
+    "Excluir nota": "حذف الملاحظة",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório (.md).": "قم بتحميل أو كتابة تسلسل في المنضدة قبل تصدير التقرير (.md).",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).": "قم بتحميل أو كتابة تسلسل في المنضدة قبل تصدير التقرير العلمي (.md).",
+    "(com STOP)": "(مع علامة التوقف STOP)",
+    "Relatório Científico (.md) exportado com sucesso.": "تم تصدير التقرير العلمي (.md) بنجاح.",
+    "+ Inserir": "+ إدراج",
+    "✕ Deletar": "✕ حذف",
+    "input, textarea": "input, textarea",
+    ").join(', ') +": ").join(', ') +",
+    "ácid": "حمضي",
+    "básic": "قاعدي",
+    "Códon de parada (STOP)": "كودون التوقف (STOP)",
+    "Aquiral (R = H)": "غير فعال بصرياً (R = H)",
+    "CH₃": "CH₃",
+    "CH₂": "CH₂",
+    "Anel pirrolidina (aa secundário)": "حلقة بيروليدين (حمض أميني ثانوي)",
+    "Forma pontes S–S": "يشكل روابط ثبريتيد S–S",
+    "NH₂": "NH₂",
+    "O⁻": "O⁻",
+    "NH₃⁺": "NH₃⁺",
+    "H₂N⁺": "H₂N⁺",
+    "Imidazol (pKa ≈ 6,0)": "إيميدازول (pKa ≈ 6.0)",
+    "Fator de Liberação (eRF1 / RF1·RF2)": "عامل الإطلاق (eRF1 / RF1·RF2)",
+    "Nenhum aminoácido incorporado": "لم يتم دمج أي حمض أميني",
+    "pH 7,4 · ZWITTERION": "pH 7.4 · زويتروب (ZWITTERION)",
+    "Grupo R": "مجموعة R",
+    "COO⁻": "COO⁻",
+    "Cadeia isopropil hidrofóbica ramificada; favorece folhas β e interações apolares.": "سلسلة أيزوبروبيل متفرعة كارهة للماء؛ تفضل صفائح بيتا والتفاعلات غير القطبية.",
+    "Sem IP bruto ou dados pessoais; respeita GPC/DNT.": "لا توجد بيانات خام للبروتوكول الإنترنتي أو بيانات شخصية؛ متوافق مع اللائحة العامة لحماية البيانات (GDPR/DNT).",
+    "Hemácia": "خلية دم حمراء",
+    "Ligação": "ارتباط",
+    "Diagnóstico": "تشخيص",
+    "Reg./Clín.": "تنظيمي/سيرياري",
+    "Transcrição": "نسخ",
+    "Dogma": "العقيدة",
+    "Heredograma": "شجرة العائلة",
+    "Cariótipo": "النوع النووي",
+    "Etapa 1": "الخطوة 1",
+    "Etapa 2": "الخطوة 2",
+    "Etapa 3": "الخطوة 3",
+    "Éxon 4": "إكسون 4",
+    "para": "لـ",
+    "para ver atalhos de teclado": "لعرض اختصار لوحة المفاتيح",
+    "Sem códon de início (AUG)": "بدون كودون البدء (AUG)",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "متوارثة حصرياً عبر السلالة الأمومية (متقدرات البويضة): الأمهات المصابات تنقلن بنسبة 100% للأبناء والبنات؛ الآباء المصابون (مثال: II-2 → III-5، III-6) ينقلون بنسبة 0%."
   },
   "patterns": [
     [
-      "^Acertos: (\\d+) / (\\d+)$",
-      "الصحيحة: $1 / $2"
+      "^(.+) \\(clique para iniciar\\)$",
+      "$1 (انقر للبدء)"
     ],
     [
-      "^Recorde: (\\d+)$",
-      "الأفضل: $1"
+      "^(.+) \\(concluída\\)$",
+      "$1 (مكتمل)"
     ],
     [
-      "^Maestria: (\\d+)% \\((\\d+)/(\\d+)\\)$",
-      "الإتقان: $1% ($2/$3)"
+      "^(.+) \\(clique duas vezes para renomear\\)$",
+      "$1 (انقر نقراً مزدوجاً لإعادة التسمية)"
     ],
     [
-      "^Combo ×(\\d+)$",
-      "تتابع ×$1"
+      "^(\\d+)\\.\\s+(.+):$",
+      "$1. $2:"
+    ],
+    [
+      "^([○✓])\\s*(M\\d+)\\s*·\\s*(.+)$",
+      "$1 $2 · $3"
+    ],
+    [
+      "^Quadro ([+-]\\d+) \\(([^·]+)\\)$",
+      "الإطار $1 ($2)"
+    ],
+    [
+      "^Fita Molde \\((.+)\\)$",
+      "الخيط القالب ($1)"
+    ],
+    [
+      "^Fita Reversa \\((.+)\\)$",
+      "الخيط العكسي ($1)"
+    ],
+    [
+      "^Posição (\\d+) \\(([ACGTU])\\): clique para trocar base \\(A→T→C→G\\) · Shift\\+Clique para deletar$",
+      "الموضع $1 ($2): انقر لتدوير القاعدة (A→T→C→G) · Shift+انقر للحذف"
+    ],
+    [
+      "^Pos (\\d+): idêntico \\(([ACGTU])\\)$",
+      "الموضع $1: متطابق ($2)"
+    ],
+    [
+      "^Pos (\\d+): (.+)$",
+      "الموضع $1: $2"
+    ],
+    [
+      "^WT ([ACGTU-]) → Atual ([ACGTU-])$",
+      "النوع البري $1 → الحالي $2"
+    ],
+    [
+      "^Clique para ver a fórmula 2D e propriedades de (.+)$",
+      "انقر لعرض الصيغة ثنائية الأبعاد وخصائص $1"
+    ],
+    [
+      "^Resíduo #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "الباقي رقم $1 · $2 ($3)"
+    ],
+    [
+      "^RESÍDUO #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "الباقي رقم $1 · $2 ($3)"
+    ],
+    [
+      "^Fórmula estrutural 2D zwitteriônica de ([A-Z]+) em pH 7,4$",
+      "الصيغة الهيكلية ثنائية الأقطاب ثنائية الأبعاد لـ $1 عند درجة حموضة pH 7.4"
+    ],
+    [
+      "^Cadeia lateral \\(R\\): pKa ([\\d.,]+)$",
+      "السلسلة الجانبية (R): pKa $1"
+    ],
+    [
+      "^Amostra curta \\((\\d+) códons\\) — RSCU robusto requer ≥50 códons\\.$",
+      "عينة قصيرة ($1 كودون) — يتطلب استخدام الشفرات المتكافئة الموثوق (RSCU) ≥ 50 كودوناً."
+    ],
+    [
+      "^(\\d+)/(\\d+) casos · (\\d+)/(\\d+) missões$",
+      "$1/$2 حالة · $3/$4 مهمات"
+    ],
+    [
+      "^(.+): ainda não praticado \\((\\d+)%\\)$",
+      "$1: لم يتم التدرب عليه بعد ($2%)"
+    ],
+    [
+      "^Próximo passo recomendado: iniciar prática no eixo (.+) \\(ainda não avaliado\\)\\.$",
+      "الخطوة التالية الموصى بها: ابدأ التدرب على $1 (لم تقيّم بعد)."
+    ],
+    [
+      "^Praticar (.+) →$",
+      "تدرب على $1 →"
+    ],
+    [
+      "^Armazenamento 100% offline ativo \\((.+)\\) — (\\d+) sequências salvas · (\\d+) notas no Atlas · (\\d+)/(\\d+) missões concluídas\\.$",
+      "التخزين المحلي نشط بنسبة 100% ($1) — $2 تسلسلات محفوظة · $3 ملاحظات الأطلس · $4/$5 مهمات مكتملة."
+    ],
+    [
+      "^Você está em: (.+)$",
+      "أنت في: $1"
+    ],
+    [
+      "^(.+) · Atual$",
+      "$1 · الحالي"
+    ],
+    [
+      "^Iniciar Roteiro (.+)$",
+      "مسار البداية: $1"
+    ],
+    [
+      "^Etapa (\\d+)$",
+      "الخطوة $1"
+    ],
+    [
+      "^Etapa (\\d+)/(\\d+)$",
+      "الخطوة $1/$2"
     ],
     [
       "^Etapa (\\d+) / (\\d+)$",
-      "المرحلة $1 / $2"
+      "الخطوة $1 / $2"
     ],
     [
       "^Passo (\\d+) / (\\d+)$",
       "الخطوة $1 / $2"
     ],
     [
-      "^Questão (\\d+)/(\\d+) · (.+)$",
-      "السؤال $1/$2 · $3"
+      "^Éxon (\\d+)$",
+      "الإكسون $1"
     ],
     [
-      "^Card (\\d+)/(\\d+) · (.+)$",
-      "البطاقة $1/$2 · $3"
+      "^(\\d+) aa / (\\d+) nt$",
+      "$1 حمض أميني / $2 نيوكليوتيد"
     ],
     [
-      "^Resultado: (\\d+) / (\\d+) \\((\\d+)%\\) — (.+)$",
-      "النتيجة: $1 / $2 ($3%) — $4"
+      "^(\\d+) aa$",
+      "$1 حمض أميني"
     ],
     [
-      "^Tempo total: ([0-9:]+) \\((\\d+) s/questão\\)$",
-      "الوقت الإجمالي: $1 ($2 ث/سؤال)"
+      "^★ Mut nt (\\d+)$",
+      "★ نيوكليوتيد طافر $1"
     ],
     [
-      "^(\\d+)/(\\d+) check-ups$",
-      "$1/$2 فحوصات"
-    ],
-    [
-      "^(\\d+)/(\\d+) concluídos ✓$",
-      "$1/$2 مكتمل ✓"
-    ],
-    [
-      "^Revisar Erros \\((\\d+)\\)$",
-      "مراجعة الأخطاء ($1)"
-    ],
-    [
-      "^Sair da Revisão \\((\\d+)\\)$",
-      "إنهاء المراجعة ($1)"
-    ],
-    [
-      "^Respondidas: (\\d+)/(\\d+) · (\\d+) em branco$",
-      "مجابة: $1/$2 · $3 فارغة"
-    ],
-    [
-      "^Todas respondidas \\((\\d+)/(\\d+)\\)$",
-      "جميعها مجابة ($1/$2)"
-    ],
-    [
-      "^✓ Resposta correta!(.*)$",
-      "✓ إجابة صحيحة!$1"
-    ],
-    [
-      "^✗ Incorreto\\. Gabarito: (.*)$",
-      "✗ خطأ. الإجابة النموذجية: $1"
-    ],
-    [
-      "^Correto! (.*)$",
-      "صحيح! $1"
-    ],
-    [
-      "^Gabarito: (.*)$",
-      "الإجابة النموذجية: $1"
-    ],
-    [
-      "^✓ Conduta correta! — (.*)$",
-      "✓ قرار سريري صحيح! — $1"
-    ],
-    [
-      "^✗ Gabarito: (.*)$",
-      "✗ الإجابة النموذجية: $1"
-    ],
-    [
-      "^Revisar (.+) no Atlas →$",
-      "مراجعة $1 في الأطلس ←"
-    ],
-    [
-      "^Revisar (.+)$",
-      "مراجعة $1"
+      "^\\(([^)]+)\\)$",
+      "($1)"
     ]
   ]
 }

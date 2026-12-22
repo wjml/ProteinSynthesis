@@ -717,24 +717,276 @@
     "Básico (+)": "Basisch (+)",
     "Sem resíduos traduzidos.": "Keine translatierten Reste.",
     "Distribuição por classe química dos aminoácidos": "Verteilung der Aminosäuren nach chemischer Klasse",
-    "— (preset)": "— (Vorlage)"
+    "— (preset)": "— (Vorlage)",
+    "+ Transcrição Reversa": "+ Reverse Transkription",
+    "Nenhum": "Kein",
+    "Desafio tRNA": "tRNA-Quiz",
+    "Normal": "Normal",
+    "Estúdio de Transcrição & Splicing": "Transkriptions- & Spleiß-Studio",
+    "Acertos: 0 / 0": "Treffer: 0 / 0",
+    "N-terminal → C-terminal": "N-terminal → C-terminal",
+    "RNA Pol II": "RNA-Pol II",
+    "RNA Pol (σ⁷⁰)": "RNA-Pol (σ⁷⁰)",
+    "Éxon 1": "Exon 1",
+    "Éxon 3": "Exon 3",
+    "Guanina (G)": "Guanin (G)",
+    "Citosina (C)": "Cytosin (C)",
+    "5' RNA": "5'-RNA",
+    "Poli-A 3'": "Poly-A 3'",
+    "O₂": "O₂",
+    "Éxon 2": "Exon 2",
+    "Ribossomo": "Ribosom",
+    "Poro Nuclear": "Kernpore",
+    "Editor Genômico CRISPR-Cas9 / Cas12a": "CRISPR-Cas9 / Cas12a Genom-Editor",
+    "Epistasia": "Epistasie",
+    "Codominância": "Kodominanz",
+    "Autossômica Dominante (AD)": "Autosomal-dominant (AD)",
+    "Autossômica Recessiva (AR)": "Autosomal-rezessiv (AR)",
+    "Ligada ao X Recessiva (XR)": "X-chromosomal-rezessiv (XR)",
+    "Ligada ao X Dominante (XD)": "X-chromosomal-dominant (XD)",
+    "□ Masculino": "□ Männlich",
+    "○ Feminino": "○ Weiblich",
+    "■/● Afetado": "■/● Betroffen",
+    "⊙ Portador": "⊙ Überträger",
+    "↗ Probando": "↗ Proband",
+    "= Consanguinidade": "= Konsanguinität",
+    "Consanguinidade (=)": "Konsanguinität (=)",
+    "47,XY,+21": "47,XY,+21",
+    "HBB Diagnóstico (294 pb)": "HBB-Diagnostik (294 bp)",
+    "Relatório (.md)": "Bericht (.md)",
+    "Abrir na Bancada →": "Im Labor öffnen →",
+    "Regulação": "Regulation",
+    "Ladder": "Ladder",
+    "Síndrome do X Frágil": "Fragiles-X-Syndrom",
+    "lacZ (β-gal)": "lacZ (β-Gal)",
+    "RNA Pol": "RNA-Pol",
+    "trpE · D · C · B · A": "trpE · D · C · B · A",
+    "PAM NGG": "PAM NGG",
+    "p² / 2pq / q²": "p² / 2pq / q²",
+    ".md": ".md",
+    "Casos Clínicos (3 Etapas)": "Klinische Fälle (3 Schritte)",
+    "): trecho contínuo entre códon de início e parada. Clique para inspecionar:": "): durchgehender Bereich zwischen Start- und Stoppcodon. Klicken zum Untersuchen:",
+    "Fenilalanina": "Phenylalanin",
+    "Leucina": "Leucin",
+    "Isoleucina": "Isoleucin",
+    "Início / Apolar": "Start / Apolar",
+    "Valina": "Valin",
+    "Serina": "Serin",
+    "Prolina": "Prolin",
+    "Treonina": "Threonin",
+    "Alanina": "Alanin",
+    "Tirosina": "Tyrosin",
+    "Parada (Ocre)": "Stopp (Ocker)",
+    "Parada (Âmbar)": "Stopp (Amber)",
+    "Histidina": "Histidin",
+    "Glutamina": "Glutamin",
+    "Asparagina": "Asparagin",
+    "Lisina": "Lysin",
+    "Ác. Aspártico": "Asparaginsäure",
+    "Ác. Glutâmico": "Glutaminsäure",
+    "Cisteína": "Cystein",
+    "Parada (Opala)": "Stopp (Opal)",
+    "Triptofano": "Tryptophan",
+    "Arginina": "Arginin",
+    "Glicina": "Glycin",
+    "Triptofano (mtDNA)": "Tryptophan (mtDNA)",
+    "Metionina (mtDNA)": "Methionin (mtDNA)",
+    "Parada (mtDNA)": "Stopp (mtDNA)",
+    "Anemia Falciforme (HbS)": "SichelzellAnämie (HbS)",
+    "c.20A>T (p.Glu7Val HGVS / Glu6Val proteína madura)": "c.20A>T (p.Glu7Val HGVS / Glu6Val reifes Protein)",
+    "Transversão pontual no códon 6 do gene HBB substitui Ácido Glutâmico (polar ácido) por Valina (apolar), expondo um sítio hidrofóbico que promove polimerização da desoxi-hemoglobina.": "Punkt-Transversion im Codon 6 des HBB-Gens ersetzt Glutaminsäure (sauer polar) durch Valin (apolar) und legt eine hydrophobe Stelle frei, die die Polymerisation von Desoxyhämoglobin fördert.",
+    "c.47G>A (p.Trp16*)": "c.47G>A (p.Trp16*)",
+    "Variante clínica real de β⁰-talassemia no éxon 1 de HBB (c.47G>A · códon 16 UGG→UAG, p.Trp16* / Trp15* na cadeia madura): gera parada prematura Âmbar e aciona degradação via NMD.": "Rechte klinische Variante der β⁰-Thalassämie im Exon 1 von HBB (c.47G>A · Codon 16 UGG→UAG, p.Trp16* / Trp15* in der reifen Kette): erzeugt ein vorzeitiges Amber-Stoppcodon und löst NMD-Abbau aus.",
+    "Fibrose Cística (ΔF508)": "Zystische Fibrose (ΔF508)",
+    "c.10_12delTTT (mod. ΔF508 · p.Phe508del)": "c.10_12delTTT (mod. ΔF508 · p.Phe508del)",
+    "Deleção in-frame de 3 nt (no gene humano real, deleção out-of-boundary c.1521_1523delCTT entre os códons 507–508 que preserva Ile507 e elimina Phe508 · p.Phe508del) no canal de cloreto CFTR.": "In-Frame-Deletion von 3 nt (im echten humanen Gen, Out-of-boundary-Deletion c.1521_1523delCTT zwischen Codons 507–508, die Ile507 bewahrt und Phe508 eliminiert · p.Phe508del) im CFTR-Chloridkanal.",
+    "Segmento Estendido c/ PAMs NGG": "Erweitertes Segment m. NGG-PAMs",
+    "c.20A>T (p.Glu7Val / Glu6Val) + PAMs NGG": "c.20A>T (p.Glu7Val / Glu6Val) + NGG-PAMs",
+    "Éxon 1 autêntico de HBB (57 nt, códons 1–19) com a transversão CTC→CAC (p.Glu7Val) e múltiplos motivos PAM 5'-NGG-3' reais para testes no Editor CRISPR e 6 ORFs.": "Authentisches Exon 1 von HBB (57 nt, Codons 1–19) mit CTC→CAC-Transversion (p.Glu7Val) und mehreren echten 5'-NGG-3'-PAM-Motiven für Tests im CRISPR-Editor und 6 ORFs.",
+    "Citocromo c Oxidase I (Código Mitocondrial)": "Cytochrom-c-Oxidase I (Mitochondrialer Code)",
+    "NCBI Tabela 2 (AUA=Met · UGA=Trp · AGA=Stop)": "NCBI-Tabelle 2 (AUA=Met · UGA=Trp · AGA=Stop)",
+    "Mitocondrial (Materna)": "Mitochondrial (Mütterlich)",
+    "Segmento didático de mtDNA com códons AUA, UGA e AGA: no código nuclear interrompe no códon 4 (UGA=Stop), mas na Tabela 2 Mitocondrial traduz 6 aa até o sinal AGA=Stop.": "Didaktisches mtDNA-Segment mit den Codons AUA, UGA und AGA: im nukleären Code stoppt es bei Codon 4 (UGA=Stop), aber in der mitochondrialen Tabelle 2 werden 6 AS bis zum AGA=Stop-Signal translatiert.",
+    "HBB · Anemia Falciforme (HbS)": "HBB · SichelzellAnämie (HbS)",
+    "HBB · Beta-Talassemia (Stop Prematuro)": "HBB · Beta-Thalassämie (Vorzeitiges Stopp)",
+    "CFTR · Fibrose Cística (ΔF508)": "CFTR · Zystische Fibrose (ΔF508)",
+    "HBB · Éxon 1 (57 nt) · Segmento Estendido c/ PAMs NGG": "HBB · Exon 1 (57 nt) · Erweitertes Segment m. NGG-PAMs",
+    "MT-CO1 · Citocromo c Oxidase I (Código Mitocondrial)": "MT-CO1 · Cytochrom-c-Oxidase I (Mitochondrialer Code)",
+    "Resíduo hidrofóbico abundante em zíperes de leucina e domínios transmembrana.": "Hydrophober Rest, reich an Leucin-Zipper- und Transmembrandomänen.",
+    "Resíduo iniciador universal (códon AUG) com tioéter apolar.": "Universeller Initiatorrest (AUG-Codon) mit apolarem Thioether.",
+    "HBB · Éxon 1 (57 nt)": "HBB · Exon 1 (57 nt)",
+    "Fita Molde (3'→5')": "Matrizenstrang (3'→5')",
+    "Fita Reversa (5'→3' ←)": "Komplementärstrang (5'→3' ←)",
+    "Sequência via Link (?seq=)": "Sequenz über Link (?seq=)",
+    ").slice(0, 15000) :": ").slice(0, 15000) :",
+    "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "Basisschicht: Zeigt den wesentlichen Fluss DNA → mRNA → Protein, ideal für die Einführung in den genetischen Code.",
+    "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "Mittelschicht: Fügt einen antiparallelen Komplementärstrang (5'→3') hinzu, biochemische Aminosäurenklassen und Wildtyp-Vergleich.",
+    "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "Erweiterte Schicht: Aktiviert die 6 Leserahmen (ORFs), nt-nt-Ausrichtung, Molekularmasse (kDa), geschätzten pI, Ladung bei pH 7.4 und Kyte-Doolittle-Hydropathiediagramm.",
+    "Carregando módulo…": "Modul wird geladen…",
+    "Não foi possível carregar este módulo agora.": "Dieses Modul konnte jetzt nicht geladen werden.",
+    "Tentar novamente": "Erneut versuchen",
+    "Nenhuma base válida (A/T/C/G/U) encontrada no arquivo solto.": "Keine gültige Basis (A/T/C/G/U) in der geladenen Datei gefunden.",
+    "Nenhum snapshot salvo ainda.": "Noch kein Snapshot gespeichert.",
+    "Snapshot": "Snapshot",
+    "Nenhuma nota salva ainda.": "Noch keine Notiz gespeichert.",
+    "Excluir nota": "Notiz löschen",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório (.md).": "Laden oder tippen Sie eine Sequenz in der Werkbank vor dem Export des Berichts (.md).",
+    "Carregue ou digite uma sequência na Bancada antes de exportar o Relatório Científico (.md).": "Laden oder tippen Sie eine Sequenz in der Werkbank vor dem Export des wissenschaftlichen Berichts (.md).",
+    "(com STOP)": "(mit STOP)",
+    "Relatório Científico (.md) exportado com sucesso.": "Wissenschaftlicher Bericht (.md) erfolgreich exportiert.",
+    "+ Inserir": "+ Einfügen",
+    "✕ Deletar": "✕ Löschen",
+    "input, textarea": "input, textarea",
+    ").join(', ') +": ").join(', ') +",
+    "ácid": "saur",
+    "básic": "basisch",
+    "Códon de parada (STOP)": "Stoppcodon (STOP)",
+    "Aquiral (R = H)": "Achiral (R = H)",
+    "CH₃": "CH₃",
+    "CH₂": "CH₂",
+    "Anel pirrolidina (aa secundário)": "Pyrrolidinring (sekundäre AS)",
+    "Forma pontes S–S": "Bildet S–S-Brücken",
+    "NH₂": "NH₂",
+    "O⁻": "O⁻",
+    "NH₃⁺": "NH₃⁺",
+    "H₂N⁺": "H₂N⁺",
+    "Imidazol (pKa ≈ 6,0)": "Imidazol (pKa ≈ 6.0)",
+    "Fator de Liberação (eRF1 / RF1·RF2)": "Freisetzungsfaktor (eRF1 / RF1·RF2)",
+    "Nenhum aminoácido incorporado": "Keine Aminosäure eingebaut",
+    "pH 7,4 · ZWITTERION": "pH 7.4 · ZWITTERION",
+    "Grupo R": "R-Gruppe",
+    "COO⁻": "COO⁻",
+    "Cadeia isopropil hidrofóbica ramificada; favorece folhas β e interações apolares.": "Verzweigte hydrophobe Isopropylkette; bevorzugt β-Faltblätter und apolare Wechselwirkungen.",
+    "Sem IP bruto ou dados pessoais; respeita GPC/DNT.": "Keine Roh-IP oder persönliche Daten; beachtet DSGVO.",
+    "Hemácia": "Erythrozyt",
+    "Ligação": "Bindung",
+    "Diagnóstico": "Diagnose",
+    "Reg./Clín.": "Reg./Klin.",
+    "Transcrição": "Transkription",
+    "Dogma": "Dogma",
+    "Heredograma": "Stammbaum",
+    "Cariótipo": "Karyotyp",
+    "Etapa 1": "Schritt 1",
+    "Etapa 2": "Schritt 2",
+    "Etapa 3": "Schritt 3",
+    "Éxon 4": "Exon 4",
+    "para": "für",
+    "para ver atalhos de teclado": "für Tastenkombinationen",
+    "Sem códon de início (AUG)": "Kein Startcodon (AUG)",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Wird ausschließlich über die mütterliche Linie vererbt (mtDNA der Oozyte): betroffene Mütter übertragen es auf 100% ihrer Söhne und Töchter; betroffene Väter (z. B. II-2 → III-5, III-6) übertragen es zu 0%."
   },
   "patterns": [
     [
-      "^Acertos: (\\d+) / (\\d+)$",
-      "Richtig: $1 / $2"
+      "^(.+) \\(clique para iniciar\\)$",
+      "$1 (zum Starten anklicken)"
     ],
     [
-      "^Recorde: (\\d+)$",
-      "Rekord: $1"
+      "^(.+) \\(concluída\\)$",
+      "$1 (abgeschlossen)"
     ],
     [
-      "^Maestria: (\\d+)% \\((\\d+)/(\\d+)\\)$",
-      "Beherrschung: $1% ($2/$3)"
+      "^(.+) \\(clique duas vezes para renomear\\)$",
+      "$1 (zum Umbenennen doppelklicken)"
     ],
     [
-      "^Combo ×(\\d+)$",
-      "Serie ×$1"
+      "^(\\d+)\\.\\s+(.+):$",
+      "$1. $2:"
+    ],
+    [
+      "^([○✓])\\s*(M\\d+)\\s*·\\s*(.+)$",
+      "$1 $2 · $3"
+    ],
+    [
+      "^Quadro ([+-]\\d+) \\(([^·]+)\\)$",
+      "Raster $1 ($2)"
+    ],
+    [
+      "^Fita Molde \\((.+)\\)$",
+      "Matrizenstrang ($1)"
+    ],
+    [
+      "^Fita Reversa \\((.+)\\)$",
+      "Komplementärstrang ($1)"
+    ],
+    [
+      "^Posição (\\d+) \\(([ACGTU])\\): clique para trocar base \\(A→T→C→G\\) · Shift\\+Clique para deletar$",
+      "Position $1 ($2): Base wechseln durch Klick (A→T→C→G) · Shift+Klick zum Löschen"
+    ],
+    [
+      "^Pos (\\d+): idêntico \\(([ACGTU])\\)$",
+      "Pos $1: identisch ($2)"
+    ],
+    [
+      "^Pos (\\d+): (.+)$",
+      "Pos $1: $2"
+    ],
+    [
+      "^WT ([ACGTU-]) → Atual ([ACGTU-])$",
+      "WT $1 → Aktuell $2"
+    ],
+    [
+      "^Clique para ver a fórmula 2D e propriedades de (.+)$",
+      "Klicken, um 2D-Formel und Eigenschaften von $1 anzuzeigen"
+    ],
+    [
+      "^Resíduo #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "Rest #$1 · $2 ($3)"
+    ],
+    [
+      "^RESÍDUO #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "REST #$1 · $2 ($3)"
+    ],
+    [
+      "^Fórmula estrutural 2D zwitteriônica de ([A-Z]+) em pH 7,4$",
+      "2D-zwitterionische Strukturformel von $1 bei pH 7,4"
+    ],
+    [
+      "^Cadeia lateral \\(R\\): pKa ([\\d.,]+)$",
+      "Seitenkette (R): pKa $1"
+    ],
+    [
+      "^Amostra curta \\((\\d+) códons\\) — RSCU robusto requer ≥50 códons\\.$",
+      "Kurze Probe ($1 Codons) - robustes RSCU erfordert ≥50 Codons."
+    ],
+    [
+      "^(\\d+)/(\\d+) casos · (\\d+)/(\\d+) missões$",
+      "$1/$2 Fälle · $3/$4 Missionen"
+    ],
+    [
+      "^(.+): ainda não praticado \\((\\d+)%\\)$",
+      "$1: noch nicht geübt ($2%)"
+    ],
+    [
+      "^Próximo passo recomendado: iniciar prática no eixo (.+) \\(ainda não avaliado\\)\\.$",
+      "Empfohlner nächster Schritt: Beginne mit dem Üben von $1 (noch nicht bewertet)."
+    ],
+    [
+      "^Praticar (.+) →$",
+      "$1 üben →"
+    ],
+    [
+      "^Armazenamento 100% offline ativo \\((.+)\\) — (\\d+) sequências salvas · (\\d+) notas no Atlas · (\\d+)/(\\d+) missões concluídas\\.$",
+      "100% Offline-Speicher aktiv ($1) - $2 gespeicherte Sequenzen · $3 Atlas-Notizen · $4/$5 Missionen abgeschlossen."
+    ],
+    [
+      "^Você está em: (.+)$",
+      "Sie befinden sich in: $1"
+    ],
+    [
+      "^(.+) · Atual$",
+      "$1 · Aktuell"
+    ],
+    [
+      "^Iniciar Roteiro (.+)$",
+      "Track starten: $1"
+    ],
+    [
+      "^Etapa (\\d+)$",
+      "Schritt $1"
+    ],
+    [
+      "^Etapa (\\d+)/(\\d+)$",
+      "Schritt $1/$2"
     ],
     [
       "^Etapa (\\d+) / (\\d+)$",
@@ -745,76 +997,24 @@
       "Schritt $1 / $2"
     ],
     [
-      "^Questão (\\d+)/(\\d+) · (.+)$",
-      "Frage $1/$2 · $3"
+      "^Éxon (\\d+)$",
+      "Exon $1"
     ],
     [
-      "^Card (\\d+)/(\\d+) · (.+)$",
-      "Karte $1/$2 · $3"
+      "^(\\d+) aa / (\\d+) nt$",
+      "$1 AS / $2 nt"
     ],
     [
-      "^Resultado: (\\d+) / (\\d+) \\((\\d+)%\\) — (.+)$",
-      "Ergebnis: $1 / $2 ($3%) — $4"
+      "^(\\d+) aa$",
+      "$1 AS"
     ],
     [
-      "^Tempo total: ([0-9:]+) \\((\\d+) s/questão\\)$",
-      "Gesamtzeit: $1 ($2 s/Frage)"
+      "^★ Mut nt (\\d+)$",
+      "★ Mut nt $1"
     ],
     [
-      "^(\\d+)/(\\d+) check-ups$",
-      "$1/$2 Check-ups"
-    ],
-    [
-      "^(\\d+)/(\\d+) concluídos ✓$",
-      "$1/$2 abgeschlossen ✓"
-    ],
-    [
-      "^Revisar Erros \\((\\d+)\\)$",
-      "Fehler wiederholen ($1)"
-    ],
-    [
-      "^Sair da Revisão \\((\\d+)\\)$",
-      "Review beenden ($1)"
-    ],
-    [
-      "^Respondidas: (\\d+)/(\\d+) · (\\d+) em branco$",
-      "Beantwortet: $1/$2 · $3 offen"
-    ],
-    [
-      "^Todas respondidas \\((\\d+)/(\\d+)\\)$",
-      "Alle beantwortet ($1/$2)"
-    ],
-    [
-      "^✓ Resposta correta!(.*)$",
-      "✓ Richtige Antwort!$1"
-    ],
-    [
-      "^✗ Incorreto\\. Gabarito: (.*)$",
-      "✗ Falsch. Lösung: $1"
-    ],
-    [
-      "^Correto! (.*)$",
-      "Richtig! $1"
-    ],
-    [
-      "^Gabarito: (.*)$",
-      "Lösung: $1"
-    ],
-    [
-      "^✓ Conduta correta! — (.*)$",
-      "✓ Richtige klinische Entscheidung! — $1"
-    ],
-    [
-      "^✗ Gabarito: (.*)$",
-      "✗ Lösung: $1"
-    ],
-    [
-      "^Revisar (.+) no Atlas →$",
-      "$1 im Atlas ansehen →"
-    ],
-    [
-      "^Revisar (.+)$",
-      "$1 wiederholen"
+      "^\\(([^)]+)\\)$",
+      "($1)"
     ]
   ]
 }

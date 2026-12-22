@@ -140,11 +140,11 @@
     "Estilo ENEM": "수능형",
     "dominância completa": "완전 우성",
     "3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "3:1 (75% 우성 : 25% 열성) · 유전자형 1 AA : 2 Aa : 1 aa",
-    "dominância completa (cruzamento-teste)": "완전 우성 (검정교배)",
+    "dominância completa (cruzamento-teste)": "완전 우성 (검정 교배)",
     "1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "1:1 (50% 우성 : 50% 열성) · 유전자형 1 Aa : 1 aa",
     "segregação independente": "독립의 법칙 (독립 분리)",
     "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)": "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)",
-    "codominância (Sistema ABO)": "공동우성 (ABO 혈액형)",
+    "codominância (Sistema ABO)": "공우성 (ABO 혈액형 시스템)",
     "25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)": "25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)",
     "epistasia recessiva (Labrador)": "열성 상위성 (래브라도 리트리버)",
     "9 Preto (B_E_) : 3 Chocolate (bbE_) : 4 Dourado (__ee)": "9 검정 (B_E_) : 3 초콜릿 (bbE_) : 4 황금 (__ee)",
@@ -279,6 +279,64 @@
     "Aa × aa (cruzamento-teste, dominância completa)": "Aa × aa (검정교배, 완전 우성)",
     "Aa × Aa (dominância incompleta)": "Aa × Aa (불완전 우성)",
     "Observe o heredograma abaixo. Qual padrão de herança é mais compatível com esta genealogia?": "아래 가계도를 살펴보세요. 이 가계도와 가장 일치하는 유전 양식은 무엇인가요?",
-    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "참고 유전암호표 보기 (mRNA 64코돈 5′→3′)"
-  }
+    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "참고 유전암호표 보기 (mRNA 64코돈 5′→3′)",
+    ": (doneState === false ?": ": (doneState === false ?",
+    "Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).": "팁: Iᴬ와 Iᴮ는 서로 공우성(IᴬIᴮ에서 AB형 생성)이며 둘 다 열성 대립유전자 i(O형 = ii)에 대해 우성입니다.",
+    "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)": "CYP2D6 *4/*4 (느린 대사자, AS = 0)",
+    "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.": "느린 대사자(AS = 0)는 코데인을 모르핀으로 전환하지 못하여 진통 효과가 나타나지 않습니다.",
+    "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a는 PAM 5'-TTTV-3' (V = A/C/G)를 인식하고 5' 오버행이 있는 엇갈린 절단을 생성합니다.",
+    "Instituição:": "기관:",
+    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "참조 표 — 표준 유전 암호 (mRNA 5′→3′ · 64 코돈)",
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "전체 강사 정답지 (A4 인쇄용 별도 페이지)"
+  },
+  "patterns": [
+    [
+      "^Caderno de Erros pendentes: (\\d+)$",
+      "보류 중인 실수 노트: $1"
+    ],
+    [
+      "^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$",
+      "SRS 플래시카드 검토 완료: $1 (오늘 복습 $2개)"
+    ],
+    [
+      "^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$",
+      "모의고사 완료: $1 (최고: $2%)"
+    ],
+    [
+      "^Recorde Desafio tRNA: ×(\\d+)$",
+      "tRNA 챌린지 최고: ×$1"
+    ],
+    [
+      "^Tipo ([A-Z])$",
+      "양식 $1"
+    ],
+    [
+      "^CADERNO TIPO ([A-Z])$",
+      "책자 양식 $1"
+    ],
+    [
+      "^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$",
+      "시험 양식 $1 워크벤치에서 열기 위한 QR 코드"
+    ],
+    [
+      "^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$",
+      "A4 워크시트 (양식 $1) - 유전학 및 분자생물학 ($2문항 · $3)"
+    ],
+    [
+      "^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$",
+      "QR 코드 알림(인쇄되지 않음): 현재 URL($1)은 로컬입니다. 학생들에게 배포하기 전에 \"헤더 및 QR 사용자 지정\"에 공인 URL을 입력하세요."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$",
+      "[표준 $1 · 분자생물학] 주형 DNA 가닥(3'→5')을 전사(5'→3') 및 번역(N→C)하기: $2"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$",
+      "[표준 $1 · 멘델] 교배 $2($3)에서 예상되는 유전자형 및 표현형 비를 결정하시오."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$",
+      "[표준 $1 · 하디-바인베르크] q = $2인 평형 상태의 집단에서 $3명의 개체에 대해 p, p², 2pq(보인자), q²를 계산하시오."
+    ]
+  ]
 }

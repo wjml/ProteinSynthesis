@@ -1,6 +1,6 @@
-const CACHE_BETA = 'protein-synthesis-beta-v145';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v145';
-const CACHE_META = 'protein-synthesis-meta-v145';
+const CACHE_BETA = 'protein-synthesis-beta-v146';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v146';
+const CACHE_META = 'protein-synthesis-meta-v146';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 

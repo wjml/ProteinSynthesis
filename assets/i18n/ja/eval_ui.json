@@ -140,11 +140,11 @@
     "Estilo ENEM": "共通テスト形式",
     "dominância completa": "完全顕性（優性）",
     "3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "3:1（顕性 75% : 潜性 25%）· 遺伝子型 1 AA : 2 Aa : 1 aa",
-    "dominância completa (cruzamento-teste)": "完全顕性（検定交雑）",
+    "dominância completa (cruzamento-teste)": "dominância completa (cruzamento-teste)",
     "1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "1:1（顕性 50% : 潜性 50%）· 遺伝子型 1 Aa : 1 aa",
     "segregação independente": "独立の法則",
     "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)": "9:3:3:1 (9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb)",
-    "codominância (Sistema ABO)": "共顕性（共優性・ABO式血液型）",
+    "codominância (Sistema ABO)": "codominância (Sistema ABO)",
     "25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)": "25% AB (IᴬIᴮ) : 25% A (Iᴬi) : 25% B (Iᴮi) : 25% O (ii)",
     "epistasia recessiva (Labrador)": "潜性（劣性）エピスタシス（ラブラドール）",
     "9 Preto (B_E_) : 3 Chocolate (bbE_) : 4 Dourado (__ee)": "9 黒 (B_E_) : 3 チョコレート (bbE_) : 4 ゴールデン (__ee)",
@@ -279,6 +279,64 @@
     "Aa × aa (cruzamento-teste, dominância completa)": "Aa × aa（検定交雑、完全顕性／優性）",
     "Aa × Aa (dominância incompleta)": "Aa × Aa（不完全顕性／優性）",
     "Observe o heredograma abaixo. Qual padrão de herança é mais compatível com esta genealogia?": "下の家系図を見てください。この家系に最も適合する遺伝様式はどれですか？",
-    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "コドン表を参照（mRNA 64コドン 5′→3′）"
-  }
+    "Consultar Tabela Genética de Apoio (64 códons RNAm 5′→3′)": "コドン表を参照（mRNA 64コドン 5′→3′）",
+    ": (doneState === false ?": ": (doneState === false ?",
+    "Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).": "Dica: Iᴬ e Iᴮ são codominantes entre si (geram tipo AB em IᴬIᴮ) e ambos dominam sobre o alelo recessivo i (tipo O = ii).",
+    "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)": "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)",
+    "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.": "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.",
+    "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.",
+    "Instituição:": "Instituição:",
+    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)",
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "Gabarito Docente Completo (Página Separada na Impressão A4)"
+  },
+  "patterns": [
+    [
+      "^Caderno de Erros pendentes: (\\d+)$",
+      "未処理の誤答ノート: $1"
+    ],
+    [
+      "^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$",
+      "SRSフラッシュカード復習済み: $1 ($2 本日期限)"
+    ],
+    [
+      "^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$",
+      "完了した模擬試験: $1 (最高: $2%)"
+    ],
+    [
+      "^Recorde Desafio tRNA: ×(\\d+)$",
+      "tRNAチャレンジ ベスト: ×$1"
+    ],
+    [
+      "^Tipo ([A-Z])$",
+      "フォーム $1"
+    ],
+    [
+      "^CADERNO TIPO ([A-Z])$",
+      "ブックレットフォーム $1"
+    ],
+    [
+      "^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$",
+      "ワークベンチで開く試験フォーム $1 のQRコード"
+    ],
+    [
+      "^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$",
+      "A4ワークシート (フォーム $1) — 遺伝学・分子生物学 ($2問 · $3)"
+    ],
+    [
+      "^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$",
+      "QRコードに関する注意（印刷されません）: 現在のURL ($1) はローカルです。学生に配布する前に、「ヘッダーとQRのカスタマイズ」に公開URLを入力してください。"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$",
+      "[スタンダード $1 · 分子生物学] テンプレートDNA鎖 (3'→5') を転写 (5'→3') および翻訳 (N→C) しなさい: $2"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$",
+      "[スタンダード $1 · メンデル] 交配 $2 ($3) における予想される遺伝子型比および表現型比を決定しなさい。"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$",
+      "[スタンダード $1 · ハーディー・ワインベルグ] q = $2 の平衡状態にある集団において、$3 人の個体における p、p²、2pq（保因者）、および q² を計算しなさい。"
+    ]
+  ]
 }

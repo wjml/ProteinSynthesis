@@ -843,6 +843,642 @@
     "Faça seu diagnóstico abaixo para revelar a probabilidade condicional.": "सशर्त प्रायिकता जानने के लिए नीचे अपना निदान करें।",
     "Submetacêntrico": "उपमध्यकेंद्री",
     "Metacêntrico": "मध्यकेंद्री",
-    "Translocação estrutural": "संरचनात्मक स्थानांतरण"
-  }
+    "Translocação estrutural": "संरचनात्मक स्थानांतरण",
+    ") e simula digestão de restrição /": ") और प्रतिबंध पाचन का अनुकरण करता है /",
+    ", homozigotas ~": ", संयुग्मजी ~",
+    ") expande repetições a cada geração, antecipando início clínico e gravidade.": ") प्रत्येक पीढ़ी में पुनरावृत्ति का विस्तार करता है, नैदानिक ​​शुरुआत और गंभीरता को आगे बढ़ाता है।",
+    "XᵃY": "XᵃY",
+    "XᴬXᴬ": "XᴬXᴬ",
+    "XᴬXᵃ": "XᴬXᵃ",
+    "XᴬY": "XᴬY",
+    "XᴬXᴬ/XᴬXᵃ": "XᴬXᴬ/XᴬXᵃ",
+    "XᵃXᵃ": "XᵃXᵃ",
+    "Cariótipo euploide masculino padrão com 22 pares de autossomos e par sexual XY.": "22 ऑटोसोम जोड़े और सेक्स क्रोमोसोम XY के साथ मानक नर सुप्लॉइड कैरियोटाइप।",
+    "Cariótipo euploide feminino padrão com 22 pares de autossomos e par sexual XX.": "22 ऑटोसोम जोड़े और सेक्स क्रोमोसोम XX के साथ मानक मादा सुप्लॉइड कैरियोटाइप।",
+    "Monossomia do cromossomo X (única monossomia viável na espécie humana).": "X क्रोमोसोम की मोनोसोमी (मानव प्रजाति में एकमात्र जीवित रहने योग्य मोनोसोमी)।",
+    "Trissomia sexual XXY resultante de não-disjunção em gametas paternos (XY) ou maternos (XX).": "पितृ (XY) या मातृ (XX) युग्मकों में गैर-पृथक्करण के परिणामस्वरूप XXY सेक्स ट्राइसोमी।",
+    "Anomalia estrutural por deleção terminal do braço curto (p) de um dos cromossomos do par 5 (Grupo B).": "जोड़े 5 (ग्रुप B) के क्रोमोसोम में से एक की लघु भुजा (p) के टर्मिनल विलोपन द्वारा संरचनात्मक असामान्यता।",
+    "Translocação recíproca balanceada entre os braços longos dos cromossomos 9 e 22 (der(9) alongado e der(22) Filadélfia encurtado), criando o gene de fusão oncogênico BCR-ABL1 na LMC.": "क्रोमोसोम 9 और 22 की लंबी भुजाओं के बीच संतुलित पारस्परिकता स्थानांतरण (बढ़ा हुआ der(9) और छोटा फिलाडेल्फिया der(22)), CML में ऑन्कोजेनिक फ़्यूजन जीन BCR-ABL1 का निर्माण करता है।",
+    "Metacêntrico (2: Submetacêntrico)": "मेटासेंट्रिक (2: सबमेटासेंट्रिक)",
+    "Acrocêntrico (c/ satélites NOR)": "एक्रोसेंट्रिक (NOR उपग्रहों के साथ)",
+    "Submetacêntrico (16: Metacêntrico)": "सबमेटासेंट्रिक (16: मेटासेंट्रिक)",
+    "Nula (nonsense/frameshift/splicing ±1,2) em gene LoF": "LoF जीन में शून्य (nonsense/frameshift/splicing ±1,2)",
+    "Mesma troca de aminoácido que variante patogênica estabelecida": "स्थापित रोगजनक वेरिएंट के समान अमीनो एसिड परिवर्तन",
+    "De novo confirmada (paternidade/maternidade comprovadas)": "पुष्ट डी नोवो (पितृत्व/मातृत्व सिद्ध)",
+    "Estudos funcionais in vitro/in vivo comprovam efeito deletério": "इन विट्रो/इन विवो कार्यात्मक अध्ययन हानिकारक प्रभाव साबित करते हैं",
+    "Prevalência significativamente maior em afetados vs controles": "प्रभावितों बनाम नियंत्रणों में काफी अधिक प्रसार",
+    "Localizada em hotspot mutacional ou domínio funcional crítico": "उत्परिवर्तन हॉटस्पॉट या महत्वपूर्ण कार्यात्मक डोमेन में स्थित",
+    "Ausente (ou frequência muito baixa) em gnomAD / controles": "gnomAD / नियंत्रणों में अनुपस्थित (या बहुत कम आवृत्ति)",
+    "Detectada em trans com variante patogênica (doença AR)": "रोगजनक वेरिएंट के साथ ट्रांस में पाया गया (AR रोग)",
+    "Alteração de comprimento in-frame (ex.: ΔF508) em região não-repetitiva": "गैर-पुनरावृत्ति क्षेत्र में इन-फ्रेम लंबाई परिवर्तन (उदा. ΔF508)",
+    "Nova troca missense no mesmo resíduo de outra variante patogênica": "अन्य रोगजनक वेरिएंट के समान अवशेष पर नया मिसेंस परिवर्तन",
+    "De novo presumida sem confirmação de paternidade/maternidade": "पितृत्व/मातृत्व पुष्टि के बिना अनुमानित डी नोवो",
+    "Cossegregação com a doença em múltiplos familiares afetados": "कई प्रभावित परिवार के सदस्यों में रोग के साथ सह-पृथक्करण",
+    "Missense em gene com baixa taxa de variação benigna": "कम सौम्य भिन्नता दर वाले जीन में मिसेंस",
+    "Múltiplas linhas computacionais (REVEL/AlphaMissense/SpliceAI) deletérias": "एकाधिक कम्प्यूटेशनल पंक्तियाँ (REVEL/AlphaMissense/SpliceAI) हानिकारक",
+    "Fenótipo do paciente altamente específico para o gene": "जीन के लिए अत्यधिक विशिष्ट रोगी फेनोटाइप",
+    "Frequência alélica maior que o esperado para a prevalência da doença": "रोग के प्रसार के लिए अपेक्षित से अधिक एलील आवृत्ति",
+    "Observada em adulto saudável para doença de penetrância completa": "पूर्ण प्रवेश रोग के लिए स्वस्थ वयस्क में देखा गया",
+    "Estudo funcional bem estabelecido sem efeito deletério": "हानिकारक प्रभाव के बिना अच्छी तरह से स्थापित कार्यात्मक अध्ययन",
+    "Falta de cossegregação em membros afetados da família": "प्रभावित परिवार के सदस्यों में सह-पृथक्करण की कमी",
+    "Missense em gene onde apenas variantes truncantes causam doença": "उस जीन में मिसेंस जहाँ केवल ट्रंकेटिंग वेरिएंट रोग का कारण बनते हैं",
+    "Observada em trans com variante patogênica em AD ou em cis": "AD में रोगजनक वेरिएंट के साथ ट्रांस में या cis में देखा गया",
+    "Indel in-frame em região repetitiva sem função conhecida": "ज्ञात कार्य के बिना पुनरावृत्ति क्षेत्र में इन-फ्रेम इंडेल",
+    "Predição in silico concorda com efeito benigno / neutro": "इन सिलिको भविष्यवाणी सौम्य / तटस्थ प्रभाव से सहमत है",
+    "Encontrada em caso com outra causa molecular definitiva": "निश्चित आणविक कारण वाले मामले में पाया गया",
+    "Variante sinônima sem impacto predito em splicing": "स्प्लिसिंग पर अनुमानित प्रभाव के बिना पर्याय वेरिएंट",
+    "Síndrome de DiGeorge / Velocardiofacial": "डि जॉर्ज / वेलोकार्डियो फेशियल सिंड्रोम",
+    "22q11.21": "22q11.21",
+    "chr22:18.9–21.8 Mb (GRCh38)": "chr22:18.9–21.8 Mb (GRCh38)",
+    "TBX1, COMT, HIRA": "TBX1, COMT, HIRA",
+    "Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb).": "सामान्य (46,XX/XY) — संकल्प सीमा (~5 Mb) से नीचे 3.0 Mb का विलोपन।",
+    "2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada.": "2 हरे संकेत (22q13 नियंत्रण) + केवल 1 लाल संकेत (TUPLE1/TBX1) → सूक्ष्म विलोपन की पुष्टि।",
+    "Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "3.0 Mb पर log₂(टेस्ट/रेफ) की अचानक गिरावट ≈ −1,00 (हेटरोजीगोसिटी में हानि)।",
+    "Síndrome de Williams-Beuren": "विलियम्स-ब्युरेन सिंड्रोम",
+    "7q11.23": "7q11.23",
+    "chr7:73.3–74.8 Mb (GRCh38)": "chr7:73.3–74.8 Mb (GRCh38)",
+    "ELN (Elastina), LIMK1, GTF2I": "ELN (इलास्टिन), LIMK1, GTF2I",
+    "Normal (46,XX/XY) — microdeleção de 1,5 Mb totalmente invisível em Bandas G.": "सामान्य (46,XX/XY) — G-बैंड में पूरी तरह से अदृश्य 1.5 Mb सूक्ष्म विलोपन।",
+    "2 sinais verdes (controle 7q31) + 1 sinal vermelho (sonda ELN) → Hemizigose confirmada.": "2 हरे संकेत (7q31 नियंत्रण) + 1 लाल संकेत (ELN जांच) → हेमीजिगोसिटी की पुष्टि।",
+    "Queda de log₂ ≈ −1,00 delimitando exatamente 1,5 Mb (26–28 genes).": "ठीक 1.5 Mb को सीमांकित करने वाली log₂ गिरावट ≈ −1,00 (26–28 जीन)।",
+    "Síndrome de Prader-Willi / Angelman": "प्राडर-विली / एंजेलमैन सिंड्रोम",
+    "15q11.2–q13.1": "15q11.2–q13.1",
+    "chr15:23.6–28.6 Mb (GRCh38)": "chr15:23.6–28.6 Mb (GRCh38)",
+    "SNRPN (PWS) / UBE3A (AS)": "SNRPN (PWS) / UBE3A (AS)",
+    "No limite da alta resolução (~5,2 Mb) — pode sugerir deleção, mas requer confirmação molecular + metilação.": "उच्च संकल्प की सीमा पर (~5.2 Mb) — विलोपन का सुझाव दे सकता है, लेकिन आणविक पुष्टि + मेथिलेशन की आवश्यकता है।",
+    "2 controles (CEP15) + 1 sinal SNRPN vermelho → Deleção confirmada (não distingue origem parental).": "2 नियंत्रण (CEP15) + 1 लाल SNRPN संकेत → विलोपन की पुष्टि (पैतृक उत्पत्ति में अंतर नहीं करता)।",
+    "Queda de log₂ ≈ −1,00 de 5,2 Mb entre breakpoints BP1/BP2 e BP3 (SNP-array/MS-MLPA define origem parental).": "BP1/BP2 और BP3 के बीच 5.2 Mb की log₂ गिरावट ≈ −1,00 (SNP-array/MS-MLPA पैतृक उत्पत्ति को परिभाषित करता है)।",
+    "Síndrome de Smith-Magenis": "स्मिथ-मैजेनिस सिंड्रोम",
+    "17p11.2": "17p11.2",
+    "chr17:16.7–20.4 Mb (GRCh38)": "chr17:16.7–20.4 Mb (GRCh38)",
+    "RAI1 (gene crítico)": "RAI1 (महत्वपूर्ण जीन)",
+    "Frequentemente normal (~3,7 Mb abaixo do limiar padrão de 5 Mb).": "अक्सर सामान्य (मानक 5 Mb सीमा से नीचे ~3.7 Mb)।",
+    "2 sinais verdes (17q) + 1 sinal vermelho (RAI1) → Microdeleção intersticial 17p11.2.": "2 हरे संकेत (17q) + 1 लाल संकेत (RAI1) → 17p11.2 इंटरस्टीशियल सूक्ष्म विलोपन।",
+    "Queda de log₂ ≈ −1,00 em 3,7 Mb flanqueada por LCRs (NAHR).": "LCRs (NAHR) द्वारा फ़्लैंक किए गए 3.7 Mb पर log₂ गिरावट ≈ −1,00।",
+    "Charcot-Marie-Tooth Tipo 1A (Duplicação)": "चारकोट-मैरी-टूथ टाइप 1A (डुप्लीकेशन)",
+    "17p12": "17p12",
+    "chr17:14.1–15.5 Mb (GRCh38)": "chr17:14.1–15.5 Mb (GRCh38)",
+    "PMP22 (efeito de dosagem 3×)": "PMP22 (3× खुराक प्रभाव)",
+    "Normal — microduplicação de 1,4 Mb indetectável por citogenética clássica.": "सामान्य — शास्त्रीय साइटोजेनेटिक्स द्वारा अगोचर 1.4 Mb सूक्ष्म डुप्लीकेशन।",
+    "2 sinais verdes (controle) + 3 sinais vermelhos em interfase (sonda PMP22) → Duplicação em tandem.": "2 हरे संकेत (नियंत्रण) + इंटरफ़ेज़ में 3 लाल संकेत (PMP22 जांच) → टैंडम डुप्लीकेशन।",
+    "Ganho de log₂(3/2) ≈ +0,58 em 1,4 Mb confirmando triplicação de dose do gene PMP22.": "PMP22 जीन की खुराक के तिगुने होने की पुष्टि करते हुए 1.4 Mb पर log₂(3/2) लाभ ≈ +0.58।",
+    "Controle Euploide Normal (Sem CNV)": "सामान्य यूप्लॉइड नियंत्रण (CNV के बिना)",
+    "22q11.21 (Referência)": "22q11.21 (संदर्भ)",
+    "Dosagem diploide normal (2 cópias)": "सामान्य डाइब्लॉइड खुराक (2 प्रतियाँ)",
+    "Normal (46,XX/XY) — sem alterações numéricas ou estruturais visíveis.": "सामान्य (46,XX/XY) — कोई दृश्य संख्यात्मक या संरचनात्मक परिवर्तन नहीं।",
+    "2 sinais verdes (controle) + 2 sinais vermelhos (alvo) → Padrão diploide normal.": "2 हरे संकेत (नियंत्रण) + 2 लाल संकेत (लक्ष्य) → सामान्य डाइब्लॉइड पैटर्न।",
+    "Sondas distribuídas em torno de log₂(2/2) = 0,00 sem desvios significativos.": "महत्वपूर्ण विसंगतियों के बिना log₂(2/2) = 0.00 के आसपास वितरित जांच (Probes)।",
+    ", nuclease =": ", nuclease =",
+    "&& pam[1] ===": "&& pam[1] ===",
+    "&& pam[2] ===": "&& pam[2] ===",
+    "&& pam[3] !==": "&& pam[3] !==",
+    "Homozigose recessiva (aa) mascara o locus B — ex.: pelagem de labradores (B=preto, b=marrom, aa=dourado).": "अप्रभावी समरूपी (aa) B लोकस को छिपाता है — उदा.: लैब्राडोर का कोट रंग (B=काला, b=भूरा, aa=सुनहरा)।",
+    "Recombinante": "पुनर्संयोजकी (Recombinant)",
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%).": "बेयस (II-1 गैर-प्रभावित भाई aa के साथ): P(Aa | गैर-aa) = 2/3 (66.7%)।",
+    "Prole III: F=1/16": "संतति III: F=1/16",
+    "Indeterminada": "अनिश्चित",
+    "Informe contagens maiores que zero nas classes fenotípicas para calcular ligação e LOD.": "लिंकेज और LOD की गणना करने के लिए फेनोटाइपिक श्रेणियों में शून्य से अधिक गणना दर्ज करें।",
+    "Acoplamento (ABC / abc)": "युग्मन (Coupling) (ABC / abc)",
+    "Variante de Significado Incerto (VUS)": "अनिश्चित महत्व का वेरिएंट (VUS)",
+    "Critérios insuficientes ou conflitantes para classificação definitiva.": "निश्चित वर्गीकरण के लिए अपर्याप्त या विरोधाभासी मानदंड।",
+    "VUS (Evidências Conflitantes)": "VUS (विरोधाभासी साक्ष्य)",
+    "Benigna (Classe 1)": "सौम्य (Benign) (क्लास 1)",
+    "Patogênica (Classe 5)": "रोगजनक (Pathogenic) (क्लास 5)",
+    "Provavelmente Patogênica (Classe 4)": "संभवतः रोगजनक (क्लास 4)",
+    "Provavelmente Benigna (Classe 2)": "संभवतः सौम्य (क्लास 2)",
+    "MIQE (90–110% ✓)": "MIQE (90–110% ✓)",
+    "Livak (2⁻ΔΔCt)": "Livak (2⁻ΔΔCt)",
+    "Pfaffl (2001)": "Pfaffl (2001)",
+    "Nenhum indivíduo afetado selecionado — clique nos símbolos para marcar afetados/portadores.": "कोई प्रभावित व्यक्ति चयनित नहीं — प्रभावितों/वाहकों को चिह्नित करने के लिए प्रतीकों पर क्लिक करें।",
+    "Aviso: par parental com mesmo sexo (ajuste Sexo □/○ para avaliar herança mendeliana/ligada ao X/MT)": "चेतावनी: समान लिंग वाला पैतृक जोड़ा (मेंडेलियन/एक्स-लिंक्ड/MT वंशीयता का मूल्यांकन करने के लिए लिंग □/○ समायोजित करें)",
+    "Autossômica Recessiva (AR · fortemente favorecida por consanguinidade =)": "ऑटोसोमल रिसेसिव (AR · समरक्तता [consanguinity] द्वारा दृढ़ता से समर्थित =)",
+    "Autossômica Recessiva (AR · fortemente sugerida)": "ऑटोसोमल रिसेसिव (AR · दृढ़ता से सुझाई गई)",
+    "Autossômica Recessiva (AR · possível c/ casamentos de portadores)": "ऑटोसोमल रिसेसिव (AR · वाहक विवाह के साथ संभव)",
+    "Ligada ao X Recessiva (XR · possível apenas se mãe for portadora assintomática)": "एक्स-लिंक्ड रिसेसिव (XR · केवल तभी संभव जब माँ स्पर्शोन्मुख वाहक हो)",
+    "Mitocondrial (MT)": "माइटोकॉड्रियल (MT)",
+    "Padrão atípico (possível penetrância incompleta, mutação de novo, heterogeneidade ou fenocópia)": "असामान्य पैटर्न (संभव अपूर्ण पेनेट्रेंस, डी नोवो उत्परिवर्तन, विषमता या फेनोकॉपी)",
+    "Atual": "वर्तमान",
+    "Nenhum alinhamento local positivo (Score = 0) encontrado entre as sequências com esta matriz/penalidades.": "इस मैट्रिक्स/पेनल्टी के साथ अनुक्रमों के बीच कोई सकारात्मक स्थानीय संरेखण (Score = 0) नहीं मिला।",
+    "Abaixo de Z = 3": "Z = 3 से नीचे",
+    "CBS: CN=1": "CBS: CN=1",
+    "CBS: CN=3": "CBS: CN=3",
+    "Diluição Seriada (log₁₀) · Faixa verde = MIQE (E 90–110%, Slope −3,58 a −3,10)": "क्रमिक तनुकरण (Serial Dilution) (log₁₀) · हरा बैंड = MIQE (E 90–110%, स्लोप −3.58 से −3.10)",
+    ", mutSeq =": ", mutSeq =",
+    ", zygosity =": ", zygosity =",
+    ") : (b1 ||": ") : (b1 ||",
+    ") polyAttrs[": ") polyAttrs[",
+    "Consang. (=)": "कंसैंग. (=)",
+    "Mutação no sítio da alolactose: LacI permanece ligado ao operador mesmo com lactose.": "एलोलैक्टोज साइट पर उत्परिवर्तन: लैक्टोज के साथ भी LacI ऑपरेटर से जुड़ा रहता है।",
+    "Merodiploide F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺": "मेरोडिपोलॉयड F': I⁺OᶜZ⁻ / I⁻O⁺Z⁺",
+    "Oᶜ atua apenas em cis: mantém lacZ⁻Y⁺A⁺ transcrito constitutivamente (mesmo sem lactose), enquanto o alelo funcional Z⁺ sob O⁺ segue reprimido por LacI⁺ em trans até a indução!": "Oᶜ केवल सिस (cis) में कार्य करता है: lacZ⁻Y⁺A⁺ को लगातार ट्रांसक्रिप्टेड रखता है (लactose के बिना भी), जबकि O⁺ के तहत कार्यात्मक एलील Z⁺ प्रेरण तक ट्रांस में LacI⁺ द्वारा दमित रहता है!",
+    "Merodiploide F': IˢO⁺Z⁺ / I⁺O⁺Z⁺": "मेरोडिपोलॉयड F': IˢO⁺Z⁺ / I⁺O⁺Z⁺",
+    "lacIˢ difunde no citoplasma (efeito trans-dominante), bloqueando ambos os operadores O⁺ mesmo com alolactose.": "lacIˢ साइटोप्लाज्म में फैलता है (ट्रांस-डॉमिनेटिंग प्रभाव), एलोलैक्टोज के साथ भी दोनों O⁺ ऑपरेटरों को अवरुद्ध करता है।",
+    "Reprimido (OFF)": "दमित (OFF)",
+    "Bloqueio Irreversível (lacIˢ trans-dominante)": "अपरिवर्तनीय अवरोध (lacIˢ ट्रांस-डॉमिनेटिंग)",
+    "Z⁺ Reprimido em trans (Oᶜ transcreve apenas lacZ⁻Y⁺A⁺ em cis)": "Z⁺ ट्रांस में दमित (Oᶜ केवल सिस में lacZ⁻Y⁺A⁺ को ट्रांसक्रिप्ट करता है)",
+    "Reprimido (LacI no Operador)": "दमित (ऑपरेटर पर LacI)",
+    "Cis-Restrito: Z⁺ funcional induzido (Oᶜ só afeta lacZ⁻Y⁺A⁺ em cis)": "सिस-प्रतिबंधित: कार्यात्मक Z⁺ प्रेरित (Oᶜ केवल सिस में lacZ⁻Y⁺A⁺ को प्रभावित करता है)",
+    "Transcrição Máxima (ON · cAMP-CAP ativo)": "अधिकतम ट्रांसक्रिप्शन (ON · cAMP-CAP सक्रिय)",
+    "Transcrição Basal Constitutiva (~15% · ↓cAMP-CAP, independe de LacY)": "संस्थागत आधारी ट्रांसक्रिप्शन (~15% · ↓cAMP-CAP, LacY से स्वतंत्र)",
+    "Transcrição Basal Muito Baixa (~4% · Exclusão de Indutor + ↓cAMP-CAP)": "बहुत कम आधारी ट्रांसक्रिप्शन (~4% · इंड्यूसर निष्कासन + ↓cAMP-CAP)",
+    "lacZ · lacY · lacA abundantes": "lacZ · lacY · lacA प्रचुर मात्रा में",
+    "lacZ · lacY · lacA basais (~15% sem cAMP-CAP)": "lacZ · lacY · lacA आधारी (~15% cAMP-CAP के बिना)",
+    "lacZ · lacY · lacA traços (~4% · ~12% só c/ IPTG)": "lacZ · lacY · lacA ट्रेस (~4% · ~12% केवल IPTG के साथ)",
+    "Transcrito ausente": "ट्रांसक्रिप्ट अनुपस्थित",
+    "Alta (↓cAMP + EIIA^Glc inibe LacY)": "उच्च (↓cAMP + EIIA^Glc LacY को रोकता है)",
+    "Baixa (↑cAMP-CAP)": "कम (↑cAMP-CAP)",
+    "Presente (Alolactose)": "उपस्थित (एलोलैक्टोज)",
+    "1–2 (Pausa) + 3–4 (Terminador por ausência de ribossomo)": "1–2 (विराम) + 3–4 (राइबोसोम की अनुपस्थिति द्वारा टर्मिनेटर)",
+    "Atenuação Constitutiva (Sem Tradução de trpL · ~1%)": "संस्थागत क्षीणन (trpL अनुवाद के बिना · ~1%)",
+    "Sem ribossomo traduzindo trpL (14 aa), formam-se os grampos 1–2 e 3–4 terminador — demonstrando o acoplamento transcrição-tradução bacteriano.": "trpL (14 aa) का अनुवाद करने वाले राइबोसोम के बिना, स्टेम 1–2 और 3–4 टर्मिनेटर बनते हैं — जो जीवाणु ट्रांसक्रिप्शन-अनुवाद युग्मन को प्रदर्शित करते हैं।",
+    "3–4 (Terminador Rho-independente + UUUUU-3')": "3–4 (रो-स्वतंत्र टर्मिनेटर + UUUUU-3')",
+    "Reprimido (TrpR ~70×) & Atenuado (~10× · OFF ~2%)": "दमित (TrpR ~70×) और क्षीणित (~10× · OFF ~2%)",
+    "Trp alto (↑ Trp-tRNA^Trp): TrpR-Trp bloqueia trpO (~70×) e ribossomo atravessa UGG-UGG parando apenas no STOP do líder trpL (14 aa), cobrindo o seg. 2 e formando o grampo terminador 3–4.": "उच्च Trp (↑ Trp-tRNA^Trp): TrpR-Trp trpO को रोकता है (~70×) और राइबोसोम UGG-UGG को पार करके केवल trpL लीडर के STOP (14 aa) पर रुकता है, खंड 2 को कवर करता है और 3–4 टर्मिनेटर स्टेम बनाता है।",
+    "3–4 (Atenuação parcial predominante)": "3–4 (प्रमुख आंशिक क्षीणन)",
+    "Atenuação Parcial (~28%)": "आंशिक क्षीणन (~28%)",
+    "Trp moderado: operador parcialmente livre, porém disponibilidade suficiente de Trp-tRNA^Trp permite tradução rápida de trpL e terminação em 3–4 na maioria das transcrições.": "मध्यम Trp: ऑपरेटर आंशिक रूप से स्वतंत्र, हालांकि Trp-tRNA^Trp की पर्याप्त उपलब्धता अधिकांश ट्रांसक्रिप्शन में trpL के तीव्र अनुवाद और 3–4 पर समाप्ति की अनुमति देती है।",
+    "2–3 (Antiterminador · após pausa 1–2)": "2–3 (एंटीटर्मिनेटर · विराम 1–2 के बाद)",
+    "Antiterminação Ativa (ON · ~98%)": "सक्रिय एंटीटर्मिनेशन (ON · ~98%)",
+    "Reparo por Excisão de Base (BER)": "बेस एक्सिजन रिपेयर (BER)",
+    "Bases oxidadas (8-oxoG), desaminação (C→U), quebras de fita simples (SSB)": "ऑक्सीकृत बेस (8-oxoG), डिमिनेशन (C→U), सिंगल-स्ट्रैंड ब्रेक (SSB)",
+    "DNA Glicosilase (OGG1)": "DNA ग्लाइकोसिलेज (OGG1)",
+    "Pol β": "Pol β",
+    "Alta (1 nt ou patch longo 2–10 nt)": "उच्च (1 nt या लंबा पैच 2–10 nt)",
+    "Todas as fases (G1/S/G2)": "सभी चरण (G1/S/G2)",
+    "Polipose associada a MUTYH (MAP) · Polipose por NTHL1 · Síndrome Hiper-IgM tipo 5 (UNG) · AOA1 (APTX)": "MUTYH-संबंधित पॉलीपोसिस (MAP) · NTHL1 पॉलीपोसिस · हाइपर-IgM सिंड्रोम प्रकार 5 (UNG) · AOA1 (APTX)",
+    "Reparo por Excisão de Nucleotídeo (NER)": "न्यूक्लियोटाइड एक्सिजन रिपेयर (NER)",
+    "Lesões volumosas: dímeros de pirimidina por UV (CPD / 6-4PP) e adutos de cisplatina": "भारी घाव: UV द्वारा पाइरीमिडिन डाइलर (CPD / 6-4PP) और सिस्प्लैटिन एड्यूट्स",
+    "TFIIH (XPB/XPD)": "TFIIH (XPB/XPD)",
+    "XPF–ERCC1 & XPG": "XPF–ERCC1 और XPG",
+    "Pol δ/ε + LIG1": "Pol δ/ε + LIG1",
+    "Alta (excisão de ~24–32 nt)": "उच्च (लगभग ~24–32 nt का एक्सिजन)",
+    "G1 / S / G2 (GG-NER e TC-NER)": "G1 / S / G2 (GG-NER और TC-NER)",
+    "Xeroderma Pigmentoso (XP) · Síndrome de Cockayne": "जेरोडर्मा पिगमेंटोसम (XP) · कॉक्रेन सिंड्रोम",
+    "Reparo de Pareamento Incorreto (MMR)": "मिसमैच रिपेयर (MMR)",
+    "Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H)": "प्रतिकृति त्रुटियां और माइक्रोसैटेलाइट्स में इंसर्टन/डिलिशन लूप (MSI-H)",
+    "MutSα (MSH2–MSH6)": "MutSα (MSH2–MSH6)",
+    "MutLα (MLH1–PMS2)": "MutLα (MLH1–PMS2)",
+    "Pol δ + LIG1": "Pol δ + LIG1",
+    "Muito Alta (reduz erro em ~1000×)": "बहुत उच्च (त्रुटि को ~1000× तक कम करता है)",
+    "Pós-replicativo (Fase S / G2)": "पोस्ट-रेप्लिकेटिव (फेज S / G2)",
+    "Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "लिंच सिंड्रोમ (HNPCC — कोलोरेक्टल और एंडोमेट्रियल कैंसर)",
+    "Recombinação Homóloga (HR)": "समजात पुनرयोजन (HR)",
+    "Quebras de fita dupla (DSB) e colapso de forquilhas de replicação": "द्वि-रज्जु क्षति (DSB) और प्रतिकृति फॉर्क पतन",
+    "MRN (MRE11–RAD50–NBS1)": "MRN (MRE11–RAD50–NBS1)",
+    "RAD51 (invasão de fita)": "RAD51 (रज्जु आक्रमण)",
+    "Livre de erro (usa cromátide irmã como molde)": "त्रुटि-मुक्त (सहचर क्रोमैटिड को सांचे के रूप में उपयोग करता है)",
+    "S e G2 (requer cromátide irmã)": "S और G2 (सहचर क्रोमैटिड की आवश्यकता होती है)",
+    "Síndrome Mama/Ovário Hereditária (BRCA1/BRCA2) · Anemia de Fanconi": "वंशानुगत स्तन/अंडाशय सिंड्रोम (BRCA1/BRCA2) · फ़ैन्कोनी एनीमिया",
+    "Junção de Extremidades Não Homólogas (NHEJ)": "असमजात छोर जोड़ (NHEJ)",
+    "Quebras de fita dupla (DSB) por radiação ionizante ou V(D)J": "आयनकारी विकिरण या V(D)J द्वारा द्वि-रज्जु क्षति (DSB)",
+    "Artemis": "आर्टेमिस (Artemis)",
+    "Pol μ/λ": "Pol μ/λ",
+    "Propensa a pequenos Indels (1–5 pb)": "छोटे इंडेल के प्रति संवेदनशील (1–5 bp)",
+    "Todas (dominante em G0/G1)": "सभी (G0/G1 में प्रमुख)",
+    "Imunodeficiência Combinada Grave (SCID radiossensível) · Síndrome LIG4 (LIG4)": "गंभीर संयुक्त इम्यूनोडिफ़िशिएंसी (रेडियोसेंसिटिव SCID) · LIG4 सिंड्रोम (LIG4)",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular)": "सिंथेटिक मारक क्षमता (BRCA⁻/⁻ ट्यूमर, LOH के बाद · कोशिका मृत्यु)",
+    "Janela Terapêutica (Célula Somática Portadora BRCA⁺/⁻ Preservada)": "चिकित्सीय विंडो (संरक्षित BRCA⁺/⁻ वाहक कायिक कोशिका)",
+    "Embora portador germinativo heterozigoto, o alelo selvagem residual garante HR funcional (BRCA⁺/⁻), preservando tecidos normais enquanto ataca seletivamente o tumor BRCA⁻/⁻.": "यद्यपि यह एक विषमयुग्मजी जननलाइन वाहक है, फिर भी शेष जंगली-प्रकार का एलील कार्यात्मक HR (BRCA⁺/⁻) सुनिश्चित करता है, जिससे सामान्य ऊतकों का संरक्षण होता है जबकि चयनात्मक रूप से BRCA⁻/⁻ ट्यूमर पर हमला होता है।",
+    "Sobrevivência Preservada (Célula Normal BRCA⁺/⁺ com HR Ativa)": "संरक्षित उत्तरजीविता (सक्रिय HR के साथ सामान्य BRCA⁺/⁺ कोशिका)",
+    "PARPi gera DSBs associados à forquilha S, mas BRCA1/BRCA2/RAD51 íntegros resgatam o DNA por Recombinação Homóloga sem erro.": "PARPi S-फॉर्क से जुड़े DSB उत्पन्न करता है, लेकिन अक्षुण्ण BRCA1/BRCA2/RAD51 त्रुटि के बिना समजात पुनرयोजन द्वारा DNA का बचाव करते हैं।",
+    "Sobrevivência Tumoral (BRCA⁻/⁻ compensado por BER/PARP1)": "ट्यूमर उत्तरजीविता (BER/PARP1 द्वारा क्षतिपूरित BRCA⁻/⁻)",
+    "Mesmo com HR deficiente pós-LOH (BRCA⁻/⁻), o reparo rápido de SSBs por PARP1 evita o colapso de forquilhas e mantém o tumor viável.": "LOH के बाद भी HR की कमी (BRCA⁻/⁻) के बावजूद, PARP1 द्वारा SSBs की त्वरित मरम्मत फॉर्क पतन को रोकती है और ट्यूमर को व्यवहार्य रखती है।",
+    "Homeostase Somática (Portador BRCA⁺/⁻ sem PARPi)": "दैहिक होमियोस्टेसिस (PARPi के बिना BRCA⁺/⁻ वाहक)",
+    "Homeostase Genômica (BER/PARP1 + HR/BRCA⁺/⁺ Íntegros)": "जीनोमिक होमियोस्टेसिस (अक्षुण्ण BER/PARP1 + HR/BRCA⁺/⁺)",
+    "HR e BER/PARP1 cooperam mantendo estabilidade cromossômica.": "HR और BER/PARP1 गुणसूत्र स्थिरता बनाए रखने में सहयोग करते हैं।",
+    "Cromatina Intermediária / Bivalente": "मध्यवर्ती / द्वivalेंट क्रोमैटिन",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa)": "खुली यूक्रोमैटिन (सुलभ प्रमोटर · सक्रिय Pol II)",
+    "Heterocromatina Condensada (Silenciamento Epigenético)": "संघनन हेटरोक्रोमैटिन (एपिजेनेटिक साइलेंसिंग)",
+    "Ilha CpG promotora 5mC ↑ + H3K27me3 (facult.) / H3K9me3 (constit.)": "प्रमोटर CpG द्वीप 5mC ↑ + H3K27me3 (वैकल्पिक) / H3K9me3 (संविधानिक)",
+    "Ilha CpG promotora hipometilada": "हाइपोमिथाइलेटेड प्रमोटर CpG द्वीप",
+    "H3K9ac/H3K27ac ↑ (HAT)": "H3K9ac/H3K27ac ↑ (HAT)",
+    "Histonas hipoacetiladas (HDAC)": "हाइपोएसीटylated हिस्टोन (HDAC)",
+    "Normal 15q11.2–q13.1 (Imprinting Balanceado)": "सामान्य 15q11.2–q13.1 (संतुलित इम्प्रिंटिंग)",
+    "SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios": "सक्रिय SNRPN/NDN (डिमिथाइलेटेड) · न्यूरॉन्स में साइलेंस्ड UBE3A",
+    "SNRPN metilado (silenciado) · UBE3A ativo em neurônios": "मिथाइलेटेड SNRPN (साइलेंस्ड) · न्यूरॉन्स में सक्रिय UBE3A",
+    "Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal.": "SNRPN (पिता) और UBE3A (माता) की शारीरिक मोनोएलिक अभिव्यक्ति → सामान्य फेनोटाइप।",
+    "MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.": "MS-MLPA: 50% गैर-मिथाइलेटेड पैतृक एलील + 50% मिथाइलेटेड मातृ एलील।",
+    "Prader-Willi (Deleção Paterna 15q11-q13 · ~70%)": "प्राडर-विली (पैतृक विलोपन 15q11-q13 · ~70%)",
+    "DELETADO (ausência de alelo paterno ativo para SNRPN/SNORD116)": "विलोपित (SNRPN/SNORD116 के लिए सक्रिय पैतृक एलील की अनुपस्थिति)",
+    "SNRPN metilado por imprinting materno (silenciado)": "मातृ इम्प्रिंटिंग द्वारा मिथाइलेटेड SNRPN (साइलेंस्ड)",
+    "Síndrome de Prader-Willi: hipotonia neonatal, hiperfagia e obesidade infantil.": "प्राडर-विली सिंड्रोम: नवजात हाइपोटोनिया, हाइपरफैगिया और बचपन का मोटापा।",
+    "MS-MLPA: apenas banda metilada (materna) detectada em 15q11.2.": "MS-MLPA: 15q11.2 में केवल मिथाइलेटेड (मातृ) बैंड का पता चला।",
+    "Prader-Willi (Dissomia Uniparental Materna · UPDmat ~25%)": "प्राडर-विली (मातृ यूनिपैरेंटल डिस्सोमी · UPDmat ~25%)",
+    "Ausente (duas cópias 15q maternas herdadas sem alelo paterno)": "अनुपस्थित (पैतृक एलील के बिना दो मातृ 15q प्रतियां विरासत में मिलीं)",
+    "2× cópias maternas (ambas SNRPN metiladas/silenciadas · UBE3A 2×)": "2× मातृ प्रतियां (दोनों SNRPN मिथाइलेटेड/साइलेंस्ड · UBE3A 2×)",
+    "Síndrome de Prader-Willi sem deleção visível em aCGH (requer MS-MLPA ou SNP-array).": "aCGH में दिखाई देने वाले विलोपन के बिना प्राडर-विली सिंड्रोम (MS-MLPA या SNP-array की आवश्यकता है)।",
+    "Dosagem 2 cópias normal, porém 100% metilação materna em SNRPN.": "खुराक 2 प्रतियां सामान्य, फिर भी SNRPN में 100% मातृ मिथाइलेशन।",
+    "Angelman (Deleção Materna 15q11-q13 · ~70%)": "एंजेलमैन (मातृ विलोपन 15q11-q13 · ~70%)",
+    "UBE3A silenciado fisiologicamente pelo RNA antissenso UBE3A-ATS paterno": "पैतृक एंटीसेंस RNA UBE3A-ATS द्वारा शारीरिक रूप से साइलेंस्ड UBE3A",
+    "DELETADO (perda da cópia neuronal funcional de UBE3A)": "विलोपित (UBE3A की कार्यात्मक न्यूरोनल प्रति की हानि)",
+    "Síndrome de Angelman: ataxia, crises epilépticas, ausência de fala e riso frequente.": "एंजेलमैन सिंड्रोम: गतिभंग (अटैक्सिया), मिर्गी के दौरे, भाषण की अनुपस्थिति और बार-बार हंसी।",
+    "MS-MLPA: apenas banda não metilada (paterna) detectada em 15q11.2.": "MS-MLPA: 15q11.2 में केवल गैर-मिथाइलेटेड (पैतृक) बैंड का पता चला।",
+    "Angelman (Dissomia Uniparental Paterna · UPDpat ~5%)": "एंजेलमैन (पैतृक यूनिपैरेंटल डिस्सोमी · UPDpat ~5%)",
+    "2× cópias paternas (ambas com UBE3A silenciado em neurônios)": "2× पैतृक प्रतियां (दोनों न्यूरॉन्स में साइलेंस्ड UBE3A के साथ)",
+    "Ausente (zero cópia ativa de UBE3A no córtex/hipocampo)": "अनुपस्थित (कॉर्टेक्स/हिप्पोकैम्पस में UBE3A की शून्य सक्रिय प्रति)",
+    "Síndrome de Angelman com cariótipo/aCGH quantitativo normal.": "सामान्य कैरियोटाइप/मात्रात्मक aCGH के साथ एंजेलमैन सिंड्रोम।",
+    "Dosagem 2 cópias, 0% metilação materna em SNRPN.": "खुराक 2 प्रतियां, SNRPN में 0% मातृ मिथाइलेशन।",
+    "Angelman (Mutação Patogênica em UBE3A Materno · ~10–15%)": "एंजेलमैन (मातृ UBE3A में रोगजनक उत्परिवर्तन · ~10–15%)",
+    "UBE3A silenciado fisiologicamente em neurônios pelo transcrito antissenso UBE3A-ATS": "एंटीसेंस ट्रांसक्रिप्ट UBE3A-ATS द्वारा न्यूरॉन्स में शारीरिक रूप से साइलेंस्ड UBE3A",
+    "1 cópia materna presente, porém com variante patogênica LOF em UBE3A": "1 मातृ प्रति मौजूद, लेकिन UBE3A में LOF रोगजनक वेरिएंट के साथ",
+    "Síndrome de Angelman com MS-MLPA 100% NORMAL (armadilha diagnóstica clássica: exige sequenciamento de UBE3A!).": "100% सामान्य MS-MLPA के साथ एंजेलमैन सिंड्रोम (क्लासिक नैदानिक ​​जाल: UBE3A अनुक्रमण की आवश्यकता है!)",
+    "Lionização (Inativação do X · lncRNA XIST / Corpúsculo de Barr)": "लायनीकरण (X निष्क्रियता · lncRNA XIST / बार बॉडी)",
+    "Em 46,XX: escolha aleatória (~50:50) no embrião entre Xᵖᵃᵗ ou Xᵐᵃᵗ": "46,XX में: Xᵖᵃᵗ या Xᵐᵃᵗ के बीच भ्रूण में यादृच्छिक चयन (~50:50)",
+    "XIST recobre o X inativo recrutando PRC2 (H3K27me3) e metilação de ilhas CpG": "XIST निष्क्रिय X को घेरता है और PRC2 (H3K27me3) तथा CpG द्वीपों के मिथाइलेशन को भर्ती करता है",
+    "Compensação de dose gênica e mosaicismo funcional (ex.: pelagem cálico / portadoras DMD/G6PD).": "जीन खुराक क्षतिपूर्ति और कार्यात्मक मोज़ेकवाद (उदा.: कैलिक कोट / वाहक DMD/G6PD)",
+    "NMD Ativado (Degradação do RNAm)": "सक्रिय NMD (mRNA डिग्रेडेशन)",
+    "Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "फंक्शन की हानि (हैप्लोइन्सुफिशिएंसी): छोटा हुआ पेप्टाइड संचित होने से पहले UPF1/SMG6 के माध्यम से डिग्रेड किया गया ट्रांसक्रिप्ट।",
+    "Escape Proximal ao Início (Lindeboom 2016): interação PABPC1/eIF4G ou reiniciação traducional em AUG alternativo reduz drasticamente eficiência do NMD.": "प्रॉक्सिमल स्टार्टस्केप (लिंडेबूम 2016): PABPC1/eIF4G इंटरैक्शन या वैकल्पिक AUG पर अनुवादात्मक पुनरारंभ NMD दक्षता को काफी कम कर देता है।",
+    "Exceção clássica: presença de íntron/EJC na 3'-UTR após o PTC (seja no final do penúltimo éxon ou no último éxon) recruta UPF1 e desencadeia NMD.": "क्लासिक अपवाद: PTC के बाद 3'-UTR में इंट्रॉन/EJC की उपस्थिति (चाहे पेన్ल्टीमेट एक्सॉन के अंत में हो या अंतिम एक्सॉन में) UPF1 को भर्ती करती है और NMD को ट्रिगर करती है।",
+    "Escape ao NMD (PTC no Último Éxon)": "NMD से बचना (अतिम एक्सॉन में PTC)",
+    "Proteína Truncada Estável: o ribossomo remove a última EJC (−24 nt antes da junção) por proximidade antes de montar o complexo UPF1.": "स्थिर ट्रंकेड प्रोटीन: राइबोसोम UPF1 कॉम्प्लेक्स कोassemble करने से पहले जंक्शन से पहले अंतिम EJC (−24 nt) को हटा देता है।",
+    "Eficiência Intermediária de NMD: fração variável escapa gerando mistura de haploinsuficiência e peptídeo truncado.": "मध्यवर्ती NMD दक्षता: परिवर्तनशील अंश बच जाता है जिससे हैप्लोइन्सुफिशिएंसी और ट्रंकेड पेप्टाइड का मिश्रण उत्पन्न होता है।",
+    "Codeína (Analgesia) / Tamoxifeno": "कोडीन (एनाल्जेसिया) / टैमोक्सीफेन",
+    ", fmt =": ", fmt =",
+    ", sample =": ", sample =",
+    ")) ? rec.AD.split(": ")) ? rec.AD.split(",
+    "Sugestiva de Somática ou Mosaicismo": "दैहिक या मोज़ेकवाद का सुझाव देने वाला",
+    "Artefato / Baixa Qualidade": "कलाकृति / निम्न गुणवत्ता",
+    "Homozigoto Referência (0/0)": "समयुग्मजी संदर्भ (0/0)",
+    "Genótipo 1/1 (VAF N/D)": "जीनोटाइप 1/1 (VAF N/D)",
+    "Genótipo Heterozigoto (VAF N/D)": "विषमयुग्मजी जीनोटाइप (VAF N/D)",
+    "Discordância GT×VAF (VAF ≥85% c/ GT 0/1)": "GT×VAF असंगति (VAF ≥85% c/ GT 0/1)",
+    "Compatível c/ Germinativa Hom": "जर्मनलाइन Hom के साथ संगत",
+    "Discordância GT×VAF (VAF Het c/ GT 1/1)": "GT×VAF असंगति (VAF Het c/ GT 1/1)",
+    "Compatível c/ Germinativa Het": "जर्मनलाइन Het के साथ संगत",
+    "Sugestiva de Somática ou Mosaicismo (discordante de GT 1/1)": "दैहिक या मोज़ेकवाद का सुझाव देने वाला (GT 1/1 के साथ असंगत)",
+    "HTT (4p16.3)": "HTT (4p16.3)",
+    "Doença de Huntington": "हंटिंगटन रोग",
+    "Poliglutamina (Éxon 1)": "पॉलीग्लूटामिन (एक्सॉन 1)",
+    "FMR1 (Xq27.3)": "FMR1 (Xq27.3)",
+    "Ligada ao X (penetrância incompleta em mulheres · lionização)": "X-लिंक्ड (महिलाओं में अपूर्ण प्रवेश · लायनीकरण)",
+    "DMPK (19q13.3)": "DMPK (19q13.3)",
+    "Distrofia Miotônica Tipo 1": "मायोटोनिक डिस्ट्रॉफी प्रकार 1",
+    "3'-UTR (Sequestro MBNL1)": "3'-UTR (MBNL1 अनुक्रमणिका)",
+    "FXN (9q21.11)": "FXN (9q21.11)",
+    "Ataxia de Friedreich": "फ्रीडरिक अटाक्सिया",
+    "Íntron 1 (Perda de frataxina · herança AR bialélica)": "इंट्रॉन 1 (फ्रेटाक्सिन की हानि · biallelic AR वंशीय)",
+    "Alelo Normal": "सामान्य एलील",
+    "Mutação Completa (Metilação FMR1)": "पूर्ण उत्परिवर्तन (FMR1 मिथाइलेशन)",
+    "Hipermetilação da ilha CpG silencia FMRP (X Frágil).": "CpG द्वीप का हाइपरमिथाइलेशन FMRP (फ्रैजाइल X) को साइलेंस करता है।",
+    "Alelo Expandido AR (≥66× GAA)": "विस्तारित AR एलील (≥66× GAA)",
+    "Faixa Patogênica Completa": "पूर्ण रोगजनक सीमा",
+    "Pré-Mutação (55–200× CGG)": "पूर्व-उत्परिवर्तन (55–200× CGG)",
+    "Penetrância Reduzida": "कम प्रवेश",
+    "Alelo Intermediário (Zona Cinza)": "मध्यवर्ती एलील (ग्रे ज़ोन)",
+    "Indivíduo assintomático, porém com risco de expansão na linhagem germinativa.": "लक्षणहीन व्यक्ति, लेकिन जनन रेखा (जर्मलाइन) में विस्तार का जोखिम।",
+    "G1 (Avô/Avó)": "G1 (दादा/दादी)",
+    "G2 (Pai/Mãe)": "G2 (पिता/माता)",
+    "G3 (Filho/Filha)": "G3 (पुत्र/पुत्री)",
+    ", vafStr, gqStr,": ", vafStr, gqStr,",
+    ", genotype ===": ", genotype ===",
+    "BRCA⁺/⁺ / Sem PARPi": "BRCA⁺/⁺ / PARPi के बिना",
+    "BRCA⁺/⁺ / +PARPi": "BRCA⁺/⁺ / +PARPi",
+    "Tecido Sadio": "स्वस्थ ऊतक",
+    "DELETADO (CN=1)": "हटाया गया (CN=1)",
+    "1×NM": "1×NM",
+    "2×NM": "2×NM",
+    ": (isIns ?": ": (isIns ?",
+    "Par 9 / der(9)": "गुणसूत्र 9 / der(9)",
+    "Par 22 / der(22)": "गुणसूत्र 22 / der(22)",
+    "Segreg. Indep. (r=50% · 100% meioses c/ troca)": "स्वतंत्र अपव्यूहन (r=50% · 100% अर्धसूत्री विभाजन विनिमय के साथ)",
+    "Ligação Completa (r = 0 · Distância A–B = 0 cM)": "पूर्ण सहलग्नता (r = 0 · दूरी A–B = 0 cM)",
+    "), pct: pPct, freq: (1 - rSafe) / 2, kind:": "), pct: pPct, freq: (1 - rSafe) / 2, kind:",
+    "), pct: rPct, freq: rSafe / 2, kind:": "), pct: rPct, freq: rSafe / 2, kind:",
+    "Segregação independente (r = 0,50 · d → ∞ · 1:1:1:1 ou 9:3:3:1)": "स्वतंत्र अपव्यूहन (r = 0.50 · d → ∞ · 1:1:1:1 या 9:3:3:1)",
+    "Estimativa q = √(aa/N)": "आकलन q = √(aa/N)",
+    ": (isRobDonor ?": ": (isRobDonor ?",
+    "a montante; corte escalonado": "अपस्ट्रीम; खंडित कट (स्टैगर्ड कट)",
+    "Observado": "प्रेक्षित",
+    "Esperado (HW)": "अपेक्षित (HW)",
+    "com p̂ estimado; gl = 2, crítico": "आकलित p̂ के साथ; df = 2, महत्वपूर्ण",
+    "; variância de deriva por geração": "; प्रति पीढ़ी बहाव विचरण",
+    "Cromossomo Filadélfia — LMC (46,XY,t(9;22))": "फिलाडेल्फिया गुणसूत्र — CML (46,XY,t(9;22))",
+    "Translocação Robertsoniana (45,XX,rob(14;21))": "रॉबर्टसनियन स्थानांतरण (45,XX,rob(14;21))",
+    "Ovogênese": "डिम्बजनन (ओवोजेनेसिस)",
+    "Espermatogênese": "शुक्राणुजनन (स्पर्मेटोजेनेसिस)",
+    "Invisível (< 5 Mb)": "अदृश्य (< 5 Mb)",
+    "; pares 13–15 (D) e 21–22 (G) são acrocêntricos com satélites NOR.": "; जोड़े 13–15 (D) और 21–22 (G) NOR उपग्रहों के साथ एक्रोसेंट्रिक हैं।",
+    "Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou \"HBB Diagnóstico (294 pb)\").": "प्राइमर युग्म डिजाइन करने के लिए कोडिंग अनुक्रम कम से कम 28 nt का होना चाहिए (HBB 57 nt या \\\"HBB निदान (294 bp)\\\" का उपयोग करें)।",
+    "P · Patogênica (Classe 5)": "P · रोगजनक (क्लास 5)",
+    "LP · Provavelmente Patogênica (Classe 4)": "LP · संभावित रोगजनक (क्लास 4)",
+    "VUS · Significado Incerto (Classe 3)": "VUS · अनिश्चित महत्व (क्लास 3)",
+    "LB · Provavelmente Benigna (Classe 2)": "LB · संभावित सौम्य (क्लास 2)",
+    "B · Benigna (Classe 1)": "B · सौम्य (क्लास 1)",
+    "; evidências fortes conflitantes classificam como": "; परस्पर विरोधी मजबूत साक्ष्य इसे इस रूप में वर्गीकृत करते हैं",
+    "(cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em": "(cAMP-CAP + LacI विमोचन); इसमें 2–3 बनाम 3–4 युग्मन द्वारा अनुलेखीय क्षीणन",
+    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (न Null एलील का द्विगुणन!)",
+    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (कार्यात्मक द्विगुणन · AS ≥ 3.0)",
+    "Codeína (Analgesia)": "कोडीन (दर्द निवारक)",
+    "Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.": "नोट: उच्च शुद्धता या LOH वाले ट्यूमर में, दैहिक (सोमैटिक) वेरिएंट VAF 40–85% तक पहुँच सकते हैं; सामान्य जनन रेखा (जर्मलाइन) मिलान स्वर्ण मानक है।",
+    "× Codeína/Tamoxifeno;": "× कोडीन/टैमोक्सीफेन;",
+    "Síndrome de DiGeorge / Velocardiofacial (22q11.21 · 3 Mb) • Bandas G: Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb). • FISH: 2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada. • aCGH: Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "डि जॉर्ज सिंड्रोम / वेलोकार्डियोफेशियल सिंड्रोम (22q11.21 · 3 Mb) • G-बैंड: सामान्य (46,XX/XY) — संकल्प सीमा (~5 Mb) से नीचे 3.0 Mb का विलोपन। • FISH: 2 हरे संकेत (नियंत्रण 22q13) + केवल 1 लाल संकेत (TUPLE1/TBX1) → सूक्ष्म विलोपन पुष्ट। • aCGH: 3.0 Mb पर log₂(परीक्षण/संदर्भ) में अचानक गिरावट ≈ −1,00 (हेटरोजीगोसिटी में हानि)।",
+    "Operon lac: selecione sua predição no quadro POE acima para revelar o nível de expressão. Trp escasso (↓ Trp-tRNA^Trp): TrpR inativo e ribossomo estaciona nos códons UGG-UGG (seg. 1 de trpL após pausa em 1–2); seg. 2 pareia com seg. 3 formando o grampo antiterminador 2–3 (trpEDCBA transcrito).": "लैस ऑपेरॉन: अभिव्यक्ति स्तर प्रकट करने के लिए ऊपर दिए गए POE चार्ट में अपनी भविष्यवाणी चुनें। कम Trp (↓ Trp-tRNA^Trp): निष्क्रिय TrpR और राइबोसोम UGG-UGG codons पर रुकता है (1–2 पर ठहराव के बाद trpL का seg. 1); seg. 2, seg. 3 के साथ युग्मित होकर 2–3 एंटीटर्मिनेटर लूप बनाता है (trpEDCBA अनुलेखित)।",
+    "Reparo de Pareamento Incorreto (MMR) • Lesão-alvo: Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H) • Enzimas-chave: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • Fase do ciclo: Pós-replicativo (Fase S / G2) | Fidelidade: Muito Alta (reduz erro em ~1000×) • Síndrome clínica: Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "मिसमैच रिपेयर (MMR) • लक्ष्य घाव: प्रतिकृति त्रुटियाँ और माइक्रोसैटेलाइट्स (MSI-H) में प्रविष्टि/विलोपन लूप • प्रमुख एंजाइम: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • चक्र चरण: प्रतिकृति-पश्चात (S चरण / G2) | निष्ठा: बहुत उच्च (त्रुटि को ~1000× तक कम करता है) • नैदानिक सिंड्रोम: लिंच सिंड्रोम (HNPCC — कोलोरेक्टल और एंडोमेट्रियल कैंसर)",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular) (Viabilidade: 6%) — PARPi aprisiona PARP1 em SSBs e gera gaps pós-replicativos de ssDNA; sem BRCA1/2 (LOH no tumor), HR falha e MMEJ/POLQ + NHEJ caótico levam à catástrofe mitótica.": "सिंथेटिक लेथलिटी (LOH-पश्चात BRCA⁻/⁻ ट्यूमर · कोशिका मृत्यु) (जीविता: 6%) — PARPi, SSBs में PARP1 को फँसाता है और ssDNA के प्रतिकृति-पश्चात गैप उत्पन्न करता है; BRCA1/2 के बिना (ट्यूमर में LOH), HR विफल हो जाता है और MMEJ/POLQ + अराजक NHEJ माइटोटिक तबाही का कारण बनते हैं।",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Imprinting Balanceado)] Alelo Paterno: SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios | Alelo Materno: SNRPN metilado (silenciado) · UBE3A ativo em neurônios Clínica: Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)": "खुली यूक्रोमैटिन (सुलभ प्रमोटर · सक्रिय Pol II) (हाइपोमेथिलेटेड प्रमोटर CpG द्वीप · H3K9ac/H3K27ac ↑ (HAT)) [सामान्य 15q11.2–q13.1 (संतुलित इम्प्रिंटिंग)] पितृ एलील: SNRPN/NDN सक्रिय (डिमेथिलेटेड) · तंत्रिकाओं में UBE3A साइलेंस्ड | मातृ एलील: SNRPN मेथिलेटेड (साइलेंस्ड) · तंत्रिकाओं में UBE3A सक्रिय नैदानिक: SNRPN (पिता) और UBE3A (माता) की शारीरिक मोनोएलिक अभिव्यक्ति → सामान्य फेनोटाइप। (MS-MLPA: 50% पितृ गैर-मेथिलेटेड एलील + 50% मातृ मेथिलेटेड एलील।)",
+    "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390) Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "NMD सक्रिय (अंतिम जंक्शन से 130 nt > 55 nt अपस्ट्रीम) (एक्सॉन 2 · nt 390 पर अंतिम जंक्शन) कार्य की हानि (हैप्लोइन्फीसिएंसी): संक्षिप्त पेप्टाइड संचित होने से पहले UPF1/SMG6 के माध्यम से डिग्रेडेड ट्रांसक्रिप्ट।",
+    "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD)) Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica. Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "HTT (4p16.3) · हंटिंगटन रोग (CAG ट्रिपलेट · ऑटोसोमल डोमिनेंट (AD)) सीमा से ऊपर (40×): पूर्ण प्रवेश और दैहिक/अर्धसूत्री अस्थिरता। प्रत्याशा (पितृ संचरण): G1 (दादा/दादी): 42× (पूर्ण रोगजनक सीमा) → G2 (पिता/माता): 51× (पूर्ण रोगजनक सीमा) → G3 (पुत्र/पुत्री): 60× (पूर्ण रोगजनक सीमा)",
+    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (रैखिक) · अल्ट्रा-लो PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | वर्तमान → [24 pb] · HbA (CTGAG) को काटता है लेकिन HbS (CTGTG) में साइट खो देता है! ⚠ रन-ऑफ (जेल से बाहर): WT Dig.: 7 pb, Het WT/Mut: 7 pb — % बढ़ाएँ या समय घटाएँ",
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "विशेष रूप से मातृ वंश द्वारा प्रेषित (अंडकोशिका का mtDNA): प्रभावित माताएँ सभी पुत्रों और पुत्रियों को प्रसारित करती हैं; प्रभावित पिता (उदा.: II-2 → III-5, III-6) 0% को प्रसारित करते हैं।",
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.": "बेयस (aa भाई के साथ अप्रभावित II-1): P(Aa | गैर-aa) = 2/3 (66.7%). सामान्य आबादी में (q = 0.02), होमोज़ायगोसिटी q² = 0.04% और वाहक 2pq = 3.9%。",
+    "MMR (Reparo de Pareamento Incorreto)": "MMR (मिसमैच रिपेयर)",
+    "LETALIDADE SINTÉTICA": "सिंथेटिक लेथलिटी",
+    "Pós-replicativo": "प्रतिकृति-पश्चात",
+    "Muito Alta": "बहुत उच्च"
+  },
+  "patterns": [
+    [
+      "^A sequência ativa tem (\\d+) nt \\(protospacer \\+ PAM exige ≥23–24 nt contínuos\\)\\.$",
+      "सक्रिय अनुक्रम में $1 nt हैं (प्रोटोस्पेसर्स + PAM के लिए ≥23–24 निरंतर nt आवश्यक हैं)।"
+    ],
+    [
+      "^Genótipos → (.+)$",
+      "जीनोटाइप्स → $1"
+    ],
+    [
+      "^Fenótipos: (.+)$",
+      "फेनोटाइप्स: $1"
+    ],
+    [
+      "^(\\d+)% Dominante$",
+      "$1% प्रभावी (डोमिनेंट)"
+    ],
+    [
+      "^(\\d+)% Recessivo$",
+      "$1% अप्रभावी (रिसेसिव)"
+    ],
+    [
+      "^Tipo (AB|A|B|O)$",
+      "प्रकार $1"
+    ],
+    [
+      "^Tipo (AB|A|B|O): (\\d+)%$",
+      "प्रकार $1: $2%"
+    ],
+    [
+      "^(\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\. brutas\\)$",
+      "$1% पुनर्संयोजन ($2 कच्चा m.u.)"
+    ],
+    [
+      "^Crossing-over em fase (.+) com taxa de recombinação (\\d+)%$",
+      "$1 चरण में $2% पुनर्संयोजन दर के साथ क्रॉसिंग-ओवर"
+    ],
+    [
+      "^BIVALENTE 3D \\(PRÓFASE I · (.+)\\)$",
+      "3D बाइवेलेंट (प्रोफेज I · $1)"
+    ],
+    [
+      "^Meioses c/ quiasma A–B: (\\d+)% \\(r=(\\d+)%\\)$",
+      "A–B चियाज़्मा के साथ मेयोसिस: $1% (r=$2%)"
+    ],
+    [
+      "^Total N=(\\d+)$",
+      "कुल N=$1"
+    ],
+    [
+      "^DCO esp\\.=([\\d.]+)$",
+      "प्रत्याशित DCO=$1"
+    ],
+    [
+      "^Coincidência c=([\\d.]+)$",
+      "संपाती c=$1"
+    ],
+    [
+      "^Interferência I=([\\d.]+)$",
+      "व्यतिकरण I=$1"
+    ],
+    [
+      "^INTERFERÊNCIA I = ([\\d.]+)$",
+      "व्यतिकरण I = $1"
+    ],
+    [
+      "^Mapa genético 3 pontos: (.+)$",
+      "3-बिंदु आनुवंशिक मानचित्र: $1"
+    ],
+    [
+      "^MAPA GENÉTICO 3 PONTOS \\((.+)\\)$",
+      "3-बिंदु आनुवंशिक मानचित्र ($1)"
+    ],
+    [
+      "^Esperado \\(N=(\\d+)\\)$",
+      "प्रत्याशित (N=$1)"
+    ],
+    [
+      "^Teste χ² \\(gl=(\\d+)\\)$",
+      "χ² परीक्षण (df=$1)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Equilíbrio\\)$",
+      "$1 · p=$2 (संतुलन)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Desvio\\)$",
+      "$1 · p=$2 (विचलन)"
+    ],
+    [
+      "^Obs (\\d+(?:\\.\\d+)?) / Esp (\\d+(?:\\.\\d+)?)$",
+      "प्रेक्षित $1 / प्रत्याशित $2"
+    ],
+    [
+      "^h² \\(restrita\\) = ([\\d.]+)$",
+      "h² (संकुचित अर्थ) = $1"
+    ],
+    [
+      "^R = h²·S = ([^ ]+) un\\./geração → Média em (\\d+) gerações: (\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?)$",
+      "R = h²·S = $1 इकाइयाँ/पीढ़ी → $2 पीढ़ियों में माध्य: $3 → $4"
+    ],
+    [
+      "^Sem Bulmer \\(h²=([\\d.]+)\\)$",
+      "बल्मर के बिना (h²=$1)"
+    ],
+    [
+      "^Efeito Bulmer \\(k=([\\d.]+)\\): h² cai de ([\\d.]+) → ([\\d.]+) \\(Vₐ ([^)]+)\\)$",
+      "बल्mer प्रभाव (k=$1): h² $2 से गिरकर $3 हो जाता है (Vₐ $4)"
+    ],
+    [
+      "^Média G(\\d+): ([\\d.]+) vs ([\\d.]+) sem Bulmer\\.$",
+      "माध्य G$1: बल्मर के बिना $2 बनाम $3।"
+    ],
+    [
+      "^Indivíduo ([IVX]+-\\d+) \\(([^,]+), ([^)]+)\\)\\. Clique para alternar estado \\(Normal/Afetado/Portador\\)\\.$",
+      "व्यक्ति $1 ($2, $3)। स्थिति (सामान्य/प्रभावित/वाहक) बदलने के लिए क्लिक करें।"
+    ],
+    [
+      "^Risco & Probabilidade Condicional \\(Bayes\\): (.+)$",
+      "जोखिम और सप्रतिबंध प्रायिकता (बेयस): $1"
+    ],
+    [
+      "^Padrões compatíveis \\(NSGC\\): (.+)$",
+      "संगत पैटर्न (NSGC): $1"
+    ],
+    [
+      "^(.+) \\(Grupo ([A-G]) · p=(\\d+)%\\)$",
+      "$1 (समूह $2 · p=$3%)"
+    ],
+    [
+      "^Diagrama de não-disjunção na (.+) de origem (.+)$",
+      "$2 मूल के $1 में नॉनडिस्जंक्शन आरेख"
+    ],
+    [
+      "^n \\+ 1 \\(Dissômico\\)([^|→]*)$",
+      "n + 1 (डाइसोमिक)$1"
+    ],
+    [
+      "^n - 1 \\(Nulissômico\\)([^|→]*)$",
+      "n - 1 (नुलिसोमिक)$1"
+    ],
+    [
+      "^(\\d+)% Trissomia \\(2n\\+1\\)$",
+      "$1% ट्राइसोमी (2n+1)"
+    ],
+    [
+      "^(\\d+)% Monossomia \\(2n-1\\)$",
+      "$1% मोनोसोमी (2n-1)"
+    ],
+    [
+      "^(\\d+)% Normais$",
+      "$1% सामान्य"
+    ],
+    [
+      "^Gametas: (.+) → Fecundação \\(n\\): (.+)$",
+      "युग्मक: $1 → निषेचन (n): $2"
+    ],
+    [
+      "^Gametas: (.+)$",
+      "युग्मक: $1"
+    ],
+    [
+      "^Fecundação \\(n\\): (.+)$",
+      "निषेचन (n): $1"
+    ],
+    [
+      "^Comparativo Citogenética Molecular \\((.+)\\): Bandas G, FISH e aCGH$",
+      "आणविक साइटोजेनेटिक्स तुलना ($1): G-बैंडिंग, FISH और aCGH"
+    ],
+    [
+      "^Genes críticos: (.+)$",
+      "महत्वपूर्ण जीन: $1"
+    ],
+    [
+      "^Simulador de eletroforese em gel (.+) \\((\\d+) min\\) com ladder e fragmentos de restrição$",
+      "$1 जेल इलेक्ट्रोफोरेसिस सिम्युलेटर ($2 मिनट) सीढ़ी और प्रतिबंध खंडों के साथ"
+    ],
+    [
+      "^GEL (.+) · (\\d+) min · UV 302 nm$",
+      "जेल $1 · $2 मिनट · UV 302 nm"
+    ],
+    [
+      "^Atual Dig\\.: (\\d+) pb · Rf ([\\d.]+)$",
+      "वर्तमान पाचन: $1 bp · Rf $2"
+    ],
+    [
+      "^Sem Corte: (\\d+) pb · Rf ([\\d.]+)$",
+      "अकटा (अनकैट): $1 bp · Rf $2"
+    ],
+    [
+      "^Eletroferograma Sanger capilar modo (.+) com (\\d+) pb$",
+      "केशिका सैंगर इलेक्ट्रोफेरोग्राम ($1 मोड, $2 bp)"
+    ],
+    [
+      "^Superexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "ओवरएक्प्रेशन ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Subexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "अंडरएक्प्रेशन ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Curvas de amplificação RT-qPCR em escala (.+) em (\\d+) ciclos$",
+      "RT-qPCR प्रवर्धन वक्र ($1 स्केल, $2 चक्र)"
+    ],
+    [
+      "^Threshold \\((\\d+)% · arraste\\)$",
+      "थ्रेशोल्ड ($1% · ड्रैग)"
+    ],
+    [
+      "^OPERON TRP \\(ATENUAÇÃO trpL 14 aa\\) · (.+)$",
+      "TRP ओपेरॉन (trpL 14 aa एटेन्यूएशन) · $1"
+    ],
+    [
+      "^Grampo: (.+)$",
+      "हेयरपिन: $1"
+    ],
+    [
+      "^Esquema dinâmico da via de reparo (.+) e letalidade sintética BRCA x PARP$",
+      "$1 मरम्मत मार्ग और BRCA × PARP सिंथेटिक लिथैलिटी का गतिशील आरेख"
+    ],
+    [
+      "^VIA SELECIONADA: (.+)$",
+      "चयनित मार्ग: $1"
+    ],
+    [
+      "^MECÂNICA MOLECULAR · (.+)$",
+      "आणविक यांत्रिकी · $1"
+    ],
+    [
+      "^Fase: (.+)$",
+      "चरण: $1"
+    ],
+    [
+      "^Abertura (\\d+)% · Transcrição ~(\\d+)%$",
+      "पहुँच $1% · अनुलेखन ~$2%"
+    ],
+    [
+      "^Acetilação \\(HAT\\): (\\d+)%$",
+      "एसिटिलेशन (HAT): $1%"
+    ],
+    [
+      "^CENÁRIO CLÍNICO: (.+)$",
+      "नैदानिक परिदृश्य: $1"
+    ],
+    [
+      "^Não-met \\(Pat\\): (\\d+)%$",
+      "अमेथिलेटेड (पितृ): $1%"
+    ],
+    [
+      "^Met \\(Mat\\): (\\d+)%$",
+      "मेथिलेटेड (मातृ): $1%"
+    ],
+    [
+      "^REGRA NMD \\(50–55 NT · START ≤100 NT · EJC −24 NT\\) · PTC @ NT (\\d+)$",
+      "NMD नियम (50–55 NT · आरंभ ≤100 NT · EJC −24 NT) · PTC @ NT $1"
+    ],
+    [
+      "^Distância PTC → última junção: (\\d+) nt$",
+      "दूरी PTC → अंतिम जंक्शन: $1 nt"
+    ],
+    [
+      "^Selecionar variante (.+) ([ACGT]+) para ([ACGT]+)$",
+      "वेरिएंट $1 $2 से $3 चुनें"
+    ],
+    [
+      "^Pileup IGV de leituras NGS para variante (.+)$",
+      "वेरिएंट $1 के लिए IGV NGS रीड पाइलअप"
+    ],
+    [
+      "^(\\d+)× \\(Patogênica\\)$",
+      "$1× (रोगजनक)"
+    ],
+    [
+      "^(\\d+)× \\(Pré-mutação\\)$",
+      "$1× (पूर्व-उत्परिवर्तन)"
+    ],
+    [
+      "^(\\d+)× \\(Normal\\)$",
+      "$1× (सामान्य)"
+    ],
+    [
+      "^(\\d+)× \\(Intermediária\\)$",
+      "$1× (मध्यवर्ती)"
+    ],
+    [
+      "^Regra ACMG atingida: (.+)$",
+      "ACMG नियम पूर्ण हुआ: $1"
+    ],
+    [
+      "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
+      "बेसियन पश्च प्रायिकता (Tavtigian): $1"
+    ]
+  ]
 }

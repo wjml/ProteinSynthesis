@@ -39,7 +39,7 @@ test('v145 — Pacotes completos hi, ja, zh-CN e ko + cobertura integral 12/12 i
       const nativeHits = entries.filter(([, v]) => scriptRe.test(v)).length;
       assert.ok(nativeHits >= Math.floor(entries.length * 0.55), `Namespace ${lang}/${ns} deve conter escrita nativa (${nativeHits}/${entries.length})`);
       if (ns === 'core') {
-        assert.equal((data.patterns || []).length, 24, `${lang}/core.json deve ter 24 patterns`);
+        assert.ok((data.patterns || []).length >= 24, `${lang}/core.json deve ter >= 24 patterns`);
       }
       pubCount += entries.length;
     }
