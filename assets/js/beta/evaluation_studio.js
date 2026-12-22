@@ -608,7 +608,10 @@ export function initEvaluationStudio({
     staticDeck = prioritizeDeck(filtered, cat);
   };
 
+  let quizRenderPending = false;
   const renderQuiz = () => {
+    if (!$('eval-case-prompt')) { quizRenderPending = true; return; }
+    quizRenderPending = false;
     const mode = $('beta-quiz-mode')?.value || 'practice';
     const cat = $('beta-quiz-cat')?.value || 'all';
     const diff = $('beta-quiz-diff')?.value || 'all';
@@ -965,6 +968,7 @@ export function initEvaluationStudio({
     generateDocenteList,
     ensureDocenteRendered,
     renderQuiz,
+    refreshIfPending: () => { if (quizRenderPending) renderQuiz(); },
     syncLayer,
     startMistakesReview,
     getDocenteItems: () => {

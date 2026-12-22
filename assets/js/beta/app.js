@@ -793,7 +793,7 @@ async function init() {
     onAfterEnterMode: (mode) => {
       if (mode === 'atlas') molApi?.renderNotebook?.();
       else if (mode === 'workbench') molApi?.renderSnapshots?.();
-      else if (mode === 'evaluation' && !$('eval-tab-progress')?.hidden) refs.pedagogyApi?.renderProgressDashboard?.();
+      else if (mode === 'evaluation') { refs.evalStudioApi?.refreshIfPending?.(); if (!$('eval-tab-progress')?.hidden) refs.pedagogyApi?.renderProgressDashboard?.(); }
     },
     onBeforeLeaveLab: (prevLab) => {
       if (prevLab === 'dogma') {

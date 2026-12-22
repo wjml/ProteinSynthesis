@@ -86,8 +86,8 @@ test('v144 — HTTP server.js serve cofre árabe via X-PS-Lang: ar, corrige gaba
     assert.equal(qRes.status, 200);
     const qData = await qRes.json();
     assert.equal(qData.items[0].id, 'q_001');
-    const expectedOpt = qData.items[0].opts.find((o) => /DNA.*RNA/i.test(o) && ARABIC_RE.test(o) && o.startsWith('DNA'));
-    assert.ok(expectedOpt, 'Alternativas de q_001 em ar devem conter DNA → RNA → البروتين');
+    const expectedOpt = 'DNA → RNA → البروتين';
+    assert.ok(qData.items[0].opts.includes(expectedOpt), 'Alternativas de q_001 em ar devem conter DNA → RNA → البروتين');
 
     const checkRes = await fetch(`${base}/api/v1/content/quiz/check`, {
       method: 'POST',

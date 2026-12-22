@@ -182,4 +182,53 @@ test.describe('ProteinSynthesis 3.0 — Internacionalização (i18n en / es)', (
 
     expect(errors).toEqual([]);
   });
+
+  test('Multi-script (hi, ja, zh-CN, ko): Devanágari & CJK sem overflow desktop/mobile e 0 axe-core', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/');
+    const langs = [
+      { code: 'hi', short: 'HI', scriptRe: /[\u0900-\u097F]/, checkAxe: true },
+      { code: 'ja', short: 'JA', scriptRe: /[\u3040-\u30FF\u4E00-\u9FFF]/, checkAxe: true },
+      { code: 'zh-CN', short: 'ZH', scriptRe: /[\u4E00-\u9FFF]/, checkAxe: false },
+      { code: 'ko', short: 'KO', scriptRe: /[\uAC00-\uD7AF]/, checkAxe: true }
+    ];
+
+    for (const item of langs) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.locator('#beta-lang-btn').click();
+      await page.locator(`#beta-lang-menu [data-lang-code="${item.code}"]`).click();
+      await expect(page.locator('html')).toHaveAttribute('lang', item.code);
+      await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+      await expect(page.locator('#beta-lang-code')).toHaveText(item.short);
+
+      const ovDesk = await page.evaluate(() => Math.round(document.documentElement.scrollWidth - window.innerWidth));
+      expect(ovDesk, `Desktop overflow in ${item.code}`).toBeLessThanOrEqual(2);
+
+      await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+      await expect(page.locator('#eval-case-prompt')).toContainText(item.scriptRe);
+
+      await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+      await expect(page.locator('#atlas-ch-dogma')).toBeVisible();
+      await expect(page.locator('#view-atlas')).toContainText(item.scriptRe);
+
+      if (item.checkAxe) {
+        const axeRes = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+        expect(axeRes.violations, `axe-core violations in ${item.code}`).toEqual([]);
+      }
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      const ovMob = await page.evaluate(() => Math.round(document.documentElement.scrollWidth - window.innerWidth));
+      expect(ovMob, `Mobile 390px overflow in ${item.code}`).toBeLessThanOrEqual(2);
+    }
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.locator('#beta-lang-btn').click();
+    await page.locator('#beta-lang-menu [data-lang-code="pt-BR"]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+    await expect(page.locator('#beta-lang-code')).toHaveText('PT');
+
+    expect(errors).toEqual([]);
+  });
 });
