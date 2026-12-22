@@ -473,7 +473,12 @@ export function initEvaluationStudio({
     downloadBlob?.(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'lista-exercicios-a4.md');
     showToast?.('Lista A4 + Gabarito exportada em Markdown (.md).');
   });
-  regenDocente(true);
+  let docenteRendered = false;
+  const ensureDocenteRendered = () => {
+    if (docenteRendered) return;
+    docenteRendered = true;
+    regenDocente(true);
+  };
 
   // Modo Desafio Multi-Categoria (168 questões revisadas + 8 geradores dinâmicos visuais)
   let quizIdx = 0;
@@ -958,10 +963,14 @@ export function initEvaluationStudio({
 
   return {
     generateDocenteList,
+    ensureDocenteRendered,
     renderQuiz,
     syncLayer,
     startMistakesReview,
-    getDocenteItems: () => [...(cachedDocenteBank?.itemsA || [])],
+    getDocenteItems: () => {
+      if (!cachedDocenteBank) ensureDocenteRendered();
+      return [...(cachedDocenteBank?.itemsA || [])];
+    },
     getCurrentQuizItem: () => currentQuizItem
   };
 }

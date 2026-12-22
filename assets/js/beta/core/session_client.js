@@ -37,24 +37,31 @@ function saveStoredOfflineToken(token, exp) {
   } catch { /* ignore storage quota/private mode */ }
 }
 
+async function requestSessionTokenOnce() {
+  return fetch('/api/v1/session/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin'
+  });
+}
+
 export async function getEphemeralSessionToken(forceRefresh = false) {
   if (!forceRefresh && cachedSessionToken && Date.now() < cachedSessionExp - 30_000) {
     return cachedSessionToken;
   }
   if (pendingTokenPromise) return pendingTokenPromise;
-  pendingTokenPromise = fetch('/api/v1/session/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'same-origin'
-  })
-    .then(async (res) => {
-      if (!res.ok) throw new Error('Falha ao obter sessão efêmera.');
-      const data = await res.json();
-      cachedSessionToken = data.token || '';
-      cachedSessionExp = Number(data.expiresAt) || (Date.now() + 600_000);
-      return cachedSessionToken;
-    })
-    .finally(() => { pendingTokenPromise = null; });
+  pendingTokenPromise = (async () => {
+    let res = await requestSessionTokenOnce();
+    if (res.status === 403) {
+      await fetch('/', { credentials: 'same-origin', cache: 'no-store' }).catch(() => {});
+      res = await requestSessionTokenOnce();
+    }
+    if (!res.ok) throw new Error('Falha ao obter sessão efêmera.');
+    const data = await res.json();
+    cachedSessionToken = data.token || '';
+    cachedSessionExp = Number(data.expiresAt) || (Date.now() + 600_000);
+    return cachedSessionToken;
+  })().finally(() => { pendingTokenPromise = null; });
   return pendingTokenPromise;
 }
 
@@ -65,7 +72,7 @@ export async function vaultFetch(endpoint, opts = {}) {
     'X-PS-Session': token
   };
   let res = await fetch(endpoint, { ...opts, headers, credentials: 'same-origin' });
-  if (res.status === 401) {
+  if (res.status === 401 || res.status === 403) {
     const fresh = await getEphemeralSessionToken(true);
     res = await fetch(endpoint, {
       ...opts,

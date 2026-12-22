@@ -23,7 +23,12 @@ function namespaceForHost(host) {
 const shelfMap = new WeakMap();
 const inFlightMap = new WeakMap();
 
+function clearHostStatusBanners(host) {
+  host?.querySelectorAll(':scope > .lazy-loading-state, :scope > .lazy-error-state').forEach((n) => n.remove());
+}
+
 function finalizeHydration(host, tpl, frag) {
+  clearHostStatusBanners(host);
   host.appendChild(frag);
   tpl.remove();
   hydrateIcons(host);
@@ -32,8 +37,13 @@ function finalizeHydration(host, tpl, frag) {
   host.dataset.i18nLang = lang;
   if (lang !== 'pt-BR') {
     const ns = namespaceForHost(host);
-    if (ns) ensureNamespace(ns);
-    translateElementIfNeeded(host);
+    if (ns) {
+      ensureNamespace(ns, lang, host).then((loaded) => {
+        if (loaded) translateElementIfNeeded(host);
+      });
+    } else {
+      translateElementIfNeeded(host);
+    }
   }
   return true;
 }
@@ -53,16 +63,41 @@ export async function hydrateLazyHost(host) {
   const fragId = String(tpl.getAttribute('data-lazy-tpl') || '').trim();
   if (!/^f-[a-f0-9]{8}$/.test(fragId)) return false;
   if (inFlightMap.has(host)) return inFlightMap.get(host);
+  clearHostStatusBanners(host);
+  const loader = document.createElement('div');
+  loader.className = 'lazy-loading-state';
+  loader.setAttribute('role', 'status');
+  loader.setAttribute('aria-live', 'polite');
+  loader.textContent = 'Carregando módulo…';
+  host.appendChild(loader);
   const job = (async () => {
     const res = await vaultFetch(`/api/v1/fragments/${fragId}`);
-    if (!res.ok) return false;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const html = await res.text();
     const currentTpl = host.querySelector(':scope > template[data-lazy-tpl]');
     if (!currentTpl) return false;
     const tmp = document.createElement('template');
     tmp.innerHTML = html;
     return finalizeHydration(host, currentTpl, tmp.content);
-  })().finally(() => { inFlightMap.delete(host); });
+  })().catch((err) => {
+    clearHostStatusBanners(host);
+    const box = document.createElement('div');
+    box.className = 'lazy-error-state';
+    box.setAttribute('role', 'alert');
+    const msg = document.createElement('span');
+    msg.textContent = 'Não foi possível carregar este módulo agora.';
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'beta-btn-secondary';
+    retryBtn.textContent = 'Tentar novamente';
+    retryBtn.addEventListener('click', () => window.location.reload());
+    box.append(msg, retryBtn);
+    host.appendChild(box);
+    throw err;
+  }).finally(() => {
+    loader.remove();
+    inFlightMap.delete(host);
+  });
   inFlightMap.set(host, job);
   return job;
 }
@@ -97,8 +132,13 @@ export function unshelveHost(host) {
   if (host.dataset.i18nLang !== lang) {
     host.dataset.i18nLang = lang;
     const ns = namespaceForHost(host);
-    if (ns && lang !== 'pt-BR') ensureNamespace(ns);
-    translateElementIfNeeded(host);
+    if (ns && lang !== 'pt-BR') {
+      ensureNamespace(ns, lang, host).then((loaded) => {
+        if (loaded) translateElementIfNeeded(host);
+      });
+    } else {
+      translateElementIfNeeded(host);
+    }
   }
   return true;
 }

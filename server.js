@@ -120,7 +120,7 @@ export function createApp(cfg = env) {
       'HttpOnly',
       'SameSite=Strict',
       'Path=/',
-      'Max-Age=3600'
+      'Max-Age=28800'
     ];
     if (cfg.enableHsts || req.secure || req.headers['x-forwarded-proto'] === 'https') {
       parts.push('Secure');

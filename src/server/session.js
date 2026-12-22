@@ -44,9 +44,9 @@ export function extractIpPrefix(ip = '') {
   return crypto.createHash('sha256').update(prefix).digest('hex').slice(0, 10);
 }
 
-export function issueBootCookieValue(cfg, { userAgent = '', ip = '', nowMs = Date.now(), ttlSec = 3600 } = {}) {
+export function issueBootCookieValue(cfg, { userAgent = '', ip = '', nowMs = Date.now(), ttlSec = 28_800 } = {}) {
   const iat = Math.floor(nowMs / 1000);
-  const exp = iat + Math.max(60, Math.min(86_400, Number(ttlSec) || 3600));
+  const exp = iat + Math.max(60, Math.min(86_400, Number(ttlSec) || 28_800));
   const payload = {
     kind: 'boot',
     iat,

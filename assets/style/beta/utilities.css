@@ -68,3 +68,25 @@
   background: var(--accent-soft);
   border-radius: var(--radius-sm);
 }
+
+.lazy-loading-state,
+.lazy-error-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 16px;
+  margin: 12px auto;
+  max-width: 520px;
+  color: var(--muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.lazy-error-state {
+  color: var(--fg);
+  border-color: var(--danger);
+}

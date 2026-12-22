@@ -25,7 +25,7 @@ const ROOT = path.resolve(__dirname, '..');
 
 const COMPRESSIBLE_EXT_RE = /\.(?:js|css|html|json|svg)$/i;
 const FORBIDDEN_EVAL_RE = /\beval\s*\(|\bnew\s+Function\s*\(/;
-const SENSITIVE_INPUT_RE = /(?:session_client|telemetry|evaluation_studio|pedagogy_|quiz_bank|guides_data|_engine|bioinformatics)\.js$/i;
+const SENSITIVE_INPUT_RE = /(?:session_client|telemetry|evaluation_studio|pedagogy_|quiz_bank|guides_data|bioinformatics)\.js$/i;
 const HOT_RENDERER_INPUT_RE = /(?:_renderer|svg_3d_defs|svg_scene_pool|dna_glyphs|replication_primitives|visuals_|aa_svg_structures)\.js$/i;
 const BLOCK_TAGS = 'html|head|body|meta|link|title|header|nav|main|section|article|aside|footer|div|dialog|template|form|fieldset|table|thead|tbody|tr|td|th|ul|ol|li|dl|dt|dd|details|summary|h[1-6]|p|hr|br|select|option|optgroup|script|style';
 const BLOCK_OPEN_RE = new RegExp(`\\s+(<(?:${BLOCK_TAGS})(?:\\s|>|\\/))`, 'gi');
@@ -81,8 +81,8 @@ function walkFiles(dir, out = []) {
 
 function classifyChunkTier(fileName, inputPaths = [], { workerJsName, appJsName }) {
   if (fileName === workerJsName || fileName === appJsName) return 'S';
-  if (inputPaths.some((p) => SENSITIVE_INPUT_RE.test(p))) return 'S';
   if (inputPaths.some((p) => HOT_RENDERER_INPUT_RE.test(p))) return 'H';
+  if (inputPaths.some((p) => SENSITIVE_INPUT_RE.test(p))) return 'S';
   return 'M';
 }
 
@@ -113,7 +113,7 @@ function getObfuscationOptions({ level, tier, isWorker, domainLockList }) {
     return {
       ...base,
       stringArrayEncoding: ['base64'],
-      stringArrayThreshold: 0.4,
+      stringArrayThreshold: 0.35,
       stringArrayWrappersCount: 1,
       stringArrayWrappersType: 'variable',
       splitStrings: false
@@ -123,28 +123,27 @@ function getObfuscationOptions({ level, tier, isWorker, domainLockList }) {
   if (tier === 'S') {
     return {
       ...base,
-      stringArrayEncoding: ['rc4'],
-      stringArrayThreshold: level === 'strong' ? 1.0 : 0.9,
+      stringArrayEncoding: level === 'strong' ? ['rc4'] : ['base64'],
+      stringArrayThreshold: level === 'strong' ? 0.95 : 0.75,
       stringArrayIndexShift: true,
       stringArrayWrappersType: 'function',
-      stringArrayWrappersCount: 2,
-      stringArrayWrappersChainedCalls: true,
-      stringArrayWrappersParametersMaxCount: 4,
-      stringArrayCallsTransformThreshold: 0.85,
-      splitStrings: true,
-      splitStringsChunkLength: 10
+      stringArrayWrappersCount: level === 'strong' ? 2 : 1,
+      stringArrayWrappersChainedCalls: level === 'strong',
+      stringArrayWrappersParametersMaxCount: level === 'strong' ? 4 : 3,
+      stringArrayCallsTransformThreshold: level === 'strong' ? 0.85 : 0.7,
+      splitStrings: false
     };
   }
 
   return {
     ...base,
-    stringArrayEncoding: ['rc4'],
-    stringArrayThreshold: level === 'strong' ? 0.9 : 0.8,
+    stringArrayEncoding: level === 'strong' ? ['rc4'] : ['base64'],
+    stringArrayThreshold: level === 'strong' ? 0.85 : 0.6,
     stringArrayIndexShift: true,
     stringArrayWrappersType: 'function',
-    stringArrayWrappersCount: 2,
-    stringArrayWrappersParametersMaxCount: 3,
-    stringArrayCallsTransformThreshold: 0.75,
+    stringArrayWrappersCount: 1,
+    stringArrayWrappersParametersMaxCount: 2,
+    stringArrayCallsTransformThreshold: 0.6,
     splitStrings: false
   };
 }
@@ -172,7 +171,7 @@ export async function buildProd(opts = {}) {
 
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const swVersionMatch = swSrc.match(/protein-synthesis-beta-(v\d+)/);
-  const version = swVersionMatch ? swVersionMatch[1] : 'v142';
+  const version = swVersionMatch ? swVersionMatch[1] : 'v143';
 
   const watermarkHex = crypto
     .createHmac('sha256', env.sessionSecret)

@@ -64,10 +64,16 @@ export function initPedagogyHub({
   openQuizMistakes,
   openAtlasFlashcards,
   getDocenteItems,
+  ensureDocenteRendered,
   getCurrentQuizItem,
   downloadBlob,
   showToast
 } = {}) {
+  let casesLoaded = false;
+  let bnccLoaded = false;
+  let ensureCasesLoaded = () => {};
+  let ensureBnccLoaded = () => {};
+
   // 1. Abas do Hub de Avaliação (Core default visível)
   const switchEvalTab = (tab) => {
     cancelAllTts();
@@ -82,7 +88,10 @@ export function initPedagogyHub({
       if (el) el.hidden = id !== tab;
     });
     if (tab === 'enem') startMockTimer();
-    if (tab === 'progress') renderProgressDashboard();
+    else if (tab === 'docente') ensureDocenteRendered?.();
+    else if (tab === 'cases') ensureCasesLoaded();
+    else if (tab === 'bncc') ensureBnccLoaded();
+    else if (tab === 'progress') renderProgressDashboard();
   };
   document.querySelectorAll('#eval-hub-tabs [data-eval-tab]').forEach((btn) => {
     btn.addEventListener('click', () => switchEvalTab(btn.dataset.evalTab));
@@ -813,8 +822,12 @@ export function initPedagogyHub({
     renderClinicalCase();
     showToast?.(`Caso reiniciado: ${c.title}.`, 'fa-undo');
   });
-  renderClinicalCase();
-  fetchClinicalCasesVault().then((m) => { if (m && Object.keys(m).length) { casesMap = m; renderClinicalCase(); } });
+  ensureCasesLoaded = () => {
+    if (casesLoaded) return;
+    casesLoaded = true;
+    renderClinicalCase();
+    fetchClinicalCasesVault().then((m) => { if (m && Object.keys(m).length) { casesMap = m; renderClinicalCase(); } });
+  };
 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -914,17 +927,21 @@ export function initPedagogyHub({
     if (plan.deepLink.subTab) setTimeout(() => openSubTabIfNeeded(plan.deepLink.subTab), 80);
     if (plan.deepLink.ch && !plan.deepLink.lab) selectAtlasChapter?.(plan.deepLink.ch);
   });
-  renderBnccPlan();
-  fetchBnccCatalogVault().then((d) => {
-    if (d?.plansMap && Object.keys(d.plansMap).length) {
-      bnccPlansMap = d.plansMap;
-      if (d.skills) bnccSkillsMap = d.skills;
-      renderBnccPlan();
-    }
-  });
+  ensureBnccLoaded = () => {
+    if (bnccLoaded) return;
+    bnccLoaded = true;
+    renderBnccPlan();
+    fetchBnccCatalogVault().then((d) => {
+      if (d?.plansMap && Object.keys(d.plansMap).length) {
+        bnccPlansMap = d.plansMap;
+        if (d.skills) bnccSkillsMap = d.skills;
+        renderBnccPlan();
+      }
+    });
+  };
   window.addEventListener('ps:lang-changed', () => {
-    fetchClinicalCasesVault().then((m) => { if (m && Object.keys(m).length) { casesMap = m; renderClinicalCase(); } });
-    fetchBnccCatalogVault().then((d) => { if (d?.plansMap && Object.keys(d.plansMap).length) { bnccPlansMap = d.plansMap; if (d.skills) bnccSkillsMap = d.skills; renderBnccPlan(); } });
+    if (casesLoaded) fetchClinicalCasesVault().then((m) => { if (m && Object.keys(m).length) { casesMap = m; renderClinicalCase(); } });
+    if (bnccLoaded) fetchBnccCatalogVault().then((d) => { if (d?.plansMap && Object.keys(d.plansMap).length) { bnccPlansMap = d.plansMap; if (d.skills) bnccSkillsMap = d.skills; renderBnccPlan(); } });
   });
 
   // 7. Painel "Meu Progresso"

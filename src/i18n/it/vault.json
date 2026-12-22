@@ -1,0 +1,2336 @@
+{
+  "quiz": {
+    "q_001": {
+      "q": "Qual è la sequenza corretta del dogma centrale della biologia molecolare?",
+      "correct": "DNA → RNA → Proteina",
+      "distractors": [
+        "RNA → DNA → Proteina",
+        "Proteina → DNA → RNA",
+        "DNA → Proteina → RNA"
+      ],
+      "hint": "Suggerimento: osserva la polarità dei filamenti (3'→5' nello stampo, 5'→3' nell'mRNA), l'appaiamento A–U / C–G e se è presente uno scorrimento multiplo di 3.",
+      "exp": "L'informazione genetica fluisce dal DNA (trascrizione) all'mRNA e da questo (traduzione) alla catena polipeptidica."
+    },
+    "q_002": {
+      "q": "Quale enzima è responsabile della sintesi dell'mRNA a partire da uno stampo di DNA?",
+      "correct": "RNA polimerasi",
+      "distractors": [
+        "DNA polimerasi",
+        "Ribonucleasi",
+        "DNA ligasi"
+      ],
+      "hint": "Ricorda quale enzima legge il filamento stampo di DNA (3'→5') per sintetizzare l'RNA messaggero (5'→3').",
+      "exp": "L'RNA polimerasi legge il filamento stampo 3'→5' e polimerizza i ribonucleotidi in direzione 5'→3'."
+    },
+    "q_003": {
+      "q": "Durante la traduzione, quale molecola trasporta gli amminoacidi al ribosoma?",
+      "correct": "RNA di trasporto (tRNA)",
+      "distractors": [
+        "RNA messaggero (mRNA)",
+        "RNA ribosomiale (rRNA)",
+        "DNA complementare (cDNA) nella fase di maturazione cellulare"
+      ],
+      "hint": "Osserva l'appaiamento antiparallelo codone–anticodone nei siti E, P e A del ribosoma.",
+      "exp": "Il tRNA lega un amminoacido specifico all'estremità 3' e appaia il proprio anticodone al codone dell'mRNA."
+    },
+    "q_004": {
+      "q": "Qual è la funzione principale dell'RNA ribosomiale (rRNA) nella sintesi proteica?",
+      "correct": "Comporre la struttura del ribosoma e catalizzare la formazione dei legami peptidici",
+      "distractors": [
+        "Trasportare gli amminoacidi al sito attivo in condizioni fisiologiche cellulari",
+        "Fungere da stampo per la sintesi della proteina",
+        "Segnalare l'inizio della trascrizione"
+      ],
+      "hint": "Ricorda quale tripletta avvia la traduzione e quale amminoacido codifica.",
+      "exp": "Il ribosoma è un ribozima: l'rRNA della subunità maggiore catalizza il legame peptidico."
+    },
+    "q_005": {
+      "q": "Negli eucarioti, quale molecola viene prodotta direttamente dalla trascrizione di un gene codificante per una proteina?",
+      "correct": "RNA pre-messaggero (pre-mRNA)",
+      "distractors": [
+        "Proteina",
+        "DNA a doppio filamento durante la sintesi degli acidi nucleici",
+        "tRNA maturo"
+      ],
+      "hint": "Osserva l'appaiamento antiparallelo codone–anticodone nei siti E, P e A del ribosoma.",
+      "exp": "Negli eucarioti, il trascritto primario è il pre-mRNA, che subisce l'aggiunta del cap al 5', la coda poli-A e lo splicing prima della traduzione."
+    },
+    "q_006": {
+      "q": "Che cosa sono gli introni?",
+      "correct": "Sequenze non codificanti del pre-mRNA rimosse durante la maturazione",
+      "distractors": [
+        "Sequenze codificanti che rimangono nell'mRNA maturo in condizioni fisiologiche cellulari",
+        "Regioni promotrici che controllano la replicazione",
+        "Porzioni del tRNA che riconoscono il codone"
+      ],
+      "hint": "Distingui le tappe di maturazione del pre-mRNA eucariotico (cap al 5', rimozione degli introni e coda poli-A).",
+      "exp": "Gli introni vengono rimossi dallo spliceosoma; solo gli esoni rimangono nell'mRNA maturo."
+    },
+    "q_007": {
+      "q": "Che cos'è lo splicing dell'RNA?",
+      "correct": "Rimozione degli introni e unione degli esoni per formare l'mRNA maturo",
+      "distractors": [
+        "Aggiunta del cap al 5' all'mRNA",
+        "Esportazione dell'mRNA dal nucleo al citoplasma durante la sintesi degli acidi nucleici",
+        "Sintesi della coda poli-A nell'mRNA"
+      ],
+      "hint": "Distingui le tappe di maturazione del pre-mRNA eucariotico (cap al 5', rimozione degli introni e coda poli-A).",
+      "exp": "Lo splicing unisce gli esoni codificanti; nello splicing alternativo, diverse combinazioni generano isoforme distinte."
+    },
+    "q_008": {
+      "q": "Quale delle seguenti modificazioni avviene tipicamente nel pre-mRNA degli eucarioti, ma NON nei procarioti?",
+      "correct": "Rimozione degli introni mediante splicing mediato dallo spliceosoma",
+      "distractors": [
+        "Inizio della traduzione al codone AUG",
+        "Uso dei codoni di stop (UAA, UAG, UGA) durante la sintesi degli acidi nucleici",
+        "Trascrizione da parte dell'RNA polimerasi"
+      ],
+      "hint": "Ricorda quale tripletta avvia la traduzione e quale amminoacido codifica.",
+      "exp": "I batteri possiedono raramente introni spliceosomiali e traducono l'mRNA simultaneamente alla trascrizione."
+    },
+    "q_009": {
+      "q": "Che cos'è un anticodone?",
+      "correct": "Sequenza di 3 nucleotidi sul tRNA complementare a un codone dell'mRNA",
+      "distractors": [
+        "Sequenza di 3 nucleotidi sull'mRNA che codifica un amminoacido nel complesso enzimatico nucleare",
+        "Regione del ribosoma che catalizza il legame peptidico",
+        "Sequenza del DNA stampo letta dalla DNA ligasi"
+      ],
+      "hint": "Ricorda l'appaiamento antiparallelo tra il tRNA (3'→5') e l'mRNA (5'→3') nel ribosoma.",
+      "exp": "L'appaiamento antiparallelo tra codone (5'→3') e anticodone (3'→5') garantisce la fedeltà della traduzione."
+    },
+    "q_010": {
+      "q": "In quale sede cellulare avviene la traduzione nelle cellule eucariotiche?",
+      "correct": "Nei ribosomi",
+      "distractors": [
+        "All'interno del nucleo",
+        "Esclusivamente all'interno dei mitocondri",
+        "Nell'apparato di Golgi"
+      ],
+      "hint": "Osserva l'appaiamento antiparallelo codone–anticodone nei siti E, P e A del ribosoma.",
+      "exp": "Dopo essere stato esportato dal nucleo, l'mRNA maturo viene tradotto dai ribosomi citosolici o del RER."
+    },
+    "q_011": {
+      "q": "Qual è la fase finale della traduzione?",
+      "correct": "Terminazione — il ribosoma incontra un codone di stop e rilascia la catena polipeptidica",
+      "distractors": [
+        "Allungamento — aggiunta successiva di amminoacidi",
+        "Inizio — assemblaggio del complesso ribosomiale sull'mRNA durante l'espressione genica eucariotica",
+        "Attivazione — legame dell'amminoacido al tRNA"
+      ],
+      "hint": "Identifica i tre codoni di stop (UAA, UAG, UGA) e il loro effetto sulla lunghezza del polipeptide.",
+      "exp": "I fattori di rilascio riconoscono UAA, UAG o UGA nel sito A e promuovono l'idrolisi del legame peptidil-tRNA."
+    },
+    "q_012": {
+      "q": "Quanti nucleotidi formano un codone?",
+      "correct": "3",
+      "distractors": [
+        "2",
+        "4",
+        "1"
+      ],
+      "hint": "Suggerimento: osserva la polarità dei filamenti (3'→5' nello stampo, 5'→3' nell'mRNA), l'appaiamento A–U / C–G e se è presente uno scorrimento multiplo di 3.",
+      "exp": "Ogni tripletta di nucleotidi (4³ = 64 combinazioni possibili) specifica un amminoacido o un segnale di stop."
+    },
+    "q_013": {
+      "q": "Che cos'è un legame peptidico?",
+      "correct": "Legame covalente ammidico tra il gruppo carbossilico di un amminoacido e il gruppo amminico del successivo",
+      "distractors": [
+        "Legame a idrogeno tra le basi azotate del DNA",
+        "Legame fosfodiesterico tra i nucleotidi nell'RNA",
+        "Interazione ionica tra il tRNA e il ribosoma"
+      ],
+      "hint": "Osserva l'appaiamento antiparallelo codone–anticodone nei siti E, P e A del ribosoma.",
+      "exp": "Si forma mediante una reazione di condensazione (disidratazione) nel sito peptidil-transferasico del ribosoma."
+    },
+    "q_014": {
+      "q": "Qual è la funzione del codone AUG nella traduzione?",
+      "correct": "Segnalare l'inizio della traduzione e codificare l'amminoacido metionina",
+      "distractors": [
+        "Segnalare la fine della catena polipeptidica",
+        "Codificare la leucina come iniziatore universale durante la sintesi degli acidi nucleici",
+        "Indicare il sito di splicing nel pre-mRNA"
+      ],
+      "hint": "Ricorda quale tripletta avvia la traduzione e quale amminoacido codifica.",
+      "exp": "AUG definisce la cornice di lettura iniziale e inserisce la metionina (fMet nei procarioti)."
+    },
+    "q_015": {
+      "q": "Quale amminoacido viene tipicamente incorporato all'inizio della traduzione (codone AUG) negli eucarioti?",
+      "correct": "Metionina (Met / M)",
+      "distractors": [
+        "Alanina (Ala / A) in condizioni fisiologiche cellulari",
+        "Lisina (Lys / K)",
+        "Valina (Val / V)"
+      ],
+      "hint": "Ricorda quale tripletta avvia la traduzione e quale amminoacido codifica.",
+      "exp": "Sebbene possa essere rimossa successivamente per modificazione post-traduzionale, la sintesi inizia con Met."
+    },
+    "q_016": {
+      "q": "Che cosa accade quando il ribosoma incontra un codone di stop (UAA, UAG o UGA)?",
+      "correct": "I fattori di rilascio si legano al sito A e terminano la traduzione, rilasciando il polipeptide",
+      "distractors": [
+        "Il ribosoma riparte automaticamente al successivo AUG",
+        "Un tRNA speciale aggiunge un 21° amminoacido di terminazione durante la sintesi degli acidi nucleici",
+        "L'mRNA viene immediatamente idrolizzato in nucleotidi"
+      ],
+      "hint": "Ricorda quale tripletta avvia la traduzione e quale amminoacido codifica.",
+      "exp": "Non esistono tRNA standard per UAA/UAG/UGA; fattori proteici (eRF1) occupano il sito A."
+    },
+    "q_017": {
+      "q": "Quanti codoni di stop esistono nel codice genetico standard?",
+      "correct": "3 (UAA, UAG e UGA)",
+      "distractors": [
+        "1 (solo UAA)",
+        "2 (UAA e UAG)",
+        "4 (UAA, UAG, UGA e UAC)"
+      ],
+      "hint": "Identifica i tre codoni di stop (UAA, UAG, UGA) e il loro effetto sulla lunghezza del polipeptide.",
+      "exp": "Dei 64 codoni totali, 61 specificano amminoacidi e 3 sono codoni di stop (ocra, ambra e opale)."
+    },
+    "q_018": {
+      "q": "Il codice genetico è definito \"degenerato\" (o ridondante). Che cosa significa?",
+      "correct": "Più codoni diversi possono codificare lo stesso amminoacido",
+      "distractors": [
+        "I geni difettosi accumulano mutazioni nel tempo",
+        "Il codice genetico cambia casualmente durante la mitosi",
+        "Un singolo codone può codificare più amminoacidi contemporaneamente"
+      ],
+      "hint": "Suggerimento: le variazioni nella 3ª base del codone (posizione wobble) di solito preservano l'amminoacido; Met (AUG) e Trp (UGG) non hanno sinonimi nel codice standard.",
+      "exp": "Ci sono 61 codoni codificanti per 20 amminoacidi; per esempio, la leucina possiede 6 codoni sinonimi."
+    },
+    "q_019": {
+      "q": "Il codice genetico è descritto come \"quasi universale\". Che cosa significa?",
+      "correct": "La stragrande maggioranza degli esseri viventi utilizza lo stesso codice di codoni per gli amminoacidi",
+      "distractors": [
+        "Tutti gli organismi possiedono esattamente lo stesso genoma",
+        "Solo gli organismi eucariotici condividono il codice genetico durante l'espressione genica eucariotica",
+        "Il numero di cromosomi è uguale in tutti gli esseri viventi"
+      ],
+      "hint": "Suggerimento: osserva la polarità dei filamenti (3'→5' nello stampo, 5'→3' nell'mRNA), l'appaiamento A–U / C–G e se è presente uno scorrimento multiplo di 3.",
+      "exp": "Esistono rare variazioni (come nel DNA mitocondriale e in alcuni ciliati), che giustificano il termine \"quasi\" universale."
+    },
+    "q_020": {
+      "q": "Quanti amminoacidi canonici distinti sono codificati dal codice genetico standard?",
+      "correct": "20",
+      "distractors": [
+        "16",
+        "24",
+        "64"
+      ],
+      "hint": "Suggerimento: osserva la polarità dei filamenti (3'→5' nello stampo, 5'→3' nell'mRNA), l'appaiamento A–U / C–G e se è presente uno scorrimento multiplo di 3.",
+      "exp": "I 61 codoni codificanti del codice genetico standard corrispondono a 20 amminoacidi proteinogenici."
+    },
+    "q_021": {
+      "q": "Che cosa definisce una mutazione missenso (di senso errato)?",
+      "correct": "Una sostituzione di base che cambia un amminoacido con un altro nella proteina",
+      "distractors": [
+        "Una sostituzione di base che mantiene lo stesso amminoacido nel complesso enzimatico nucleare",
+        "Un'inserzione che sposta la cornice di lettura",
+        "Una sostituzione che genera un codone di stop prematuro"
+      ],
+      "hint": "Confronta l'effetto di cambiare un amminoacido (missenso) rispetto a preservare lo stesso (silente) o generare uno STOP (nonsenso).",
+      "exp": "Esempio classico: nell'anemia falciforme (HbS), GAG (Glu) cambia in GUG (Val)."
+    },
+    "q_022": {
+      "q": "Che cos'è una mutazione nonsenso (senza senso)?",
+      "correct": "Una mutazione che converte un codone di amminoacido in un codone di stop prematuro",
+      "distractors": [
+        "Una mutazione che sostituisce un amminoacido mantenendo la lunghezza della proteina nel complesso enzimatico nucleare",
+        "Una delezione di 3 basi senza alterare la cornice di lettura",
+        "Un'inserzione di basi in una regione non codificante"
+      ],
+      "hint": "Identifica i tre codoni di stop (UAA, UAG, UGA) e il loro effetto sulla lunghezza del polipeptide.",
+      "exp": "Origina proteine tronche, generalmente non funzionali (come in alcune forme di beta-talassemia)."
+    },
+    "q_023": {
+      "q": "Perché una mutazione sinonima (silente) non altera la sequenza di amminoacidi?",
+      "correct": "Perché il nuovo codone specifica lo stesso amminoacido grazie alla degenerazione del codice genetico",
+      "distractors": [
+        "Perché avviene obbligatoriamente all'interno di un introne",
+        "Perché la proteina corregge gli errori dopo la traduzione",
+        "Perché avviene fuori dalla cornice di lettura"
+      ],
+      "hint": "Ricorda che esistono 61 codoni codificanti per 20 amminoacidi, con ridondanza soprattutto nella 3ª base (wobble).",
+      "exp": "Le variazioni nella 3ª base del codone (posizione wobble) preservano spesso lo stesso amminoacido."
+    },
+    "q_024": {
+      "q": "Quale tipo di mutazione altera il raggruppamento di tutte le triplette successive a partire dal punto della mutazione?",
+      "correct": "Frameshift (scorrimento della cornice di lettura)",
+      "distractors": [
+        "Missenso puntiforme",
+        "Silente (sinonima)",
+        "Sostituzione conservativa in condizioni fisiologiche cellulari"
+      ],
+      "hint": "Osserva l'effetto di inserire o eliminare un numero di basi non multiplo di 3 nella lettura in triplette.",
+      "exp": "Inserzioni o delezioni il cui numero di nucleotidi non è multiplo di 3 spostano l'intera cornice di lettura."
+    },
+    "q_025": {
+      "q": "Quale effetto provoca una delezione di 2 nucleotidi all'interno di un esone codificante?",
+      "correct": "Scorrimento della cornice di lettura (frameshift), che altera gli amminoacidi successivi",
+      "distractors": [
+        "Rimozione di un singolo amminoacido preservando il resto della proteina nel complesso enzimatico nucleare",
+        "Solo l'allungamento della coda poli-A",
+        "Nessun effetto, poiché le coppie di basi si compensano"
+      ],
+      "hint": "Distingui le tappe di maturazione del pre-mRNA eucariotico (cap al 5', rimozione degli introni e coda poli-A).",
+      "exp": "Poiché 2 non è multiplo di 3, tutte le triplette a valle vengono rilette nella fase errata."
+    },
+    "q_026": {
+      "q": "Un'inserzione di 3 nucleotidi in fase (in-frame) in una regione codificante generalmente comporta:",
+      "correct": "L'aggiunta di un amminoacido in più senza spostare la cornice di lettura",
+      "distractors": [
+        "Scorrimento della cornice di lettura in tutta la proteina successiva nel complesso enzimatico nucleare",
+        "L'eliminazione obbligatoria di un amminoacido precedente",
+        "La rimozione di tutti gli introni adiacenti"
+      ],
+      "hint": "Ogni codone ha 3 nucleotidi: verifica se l'inserzione è multiplo di 3 o se sposta la cornice di lettura.",
+      "exp": "I multipli di 3 aggiungono o rimuovono codoni interi senza spostare i codoni successivi."
+    },
+    "q_027": {
+      "q": "Nell'anemia falciforme, quale tipo di mutazione avviene nel gene della β-globina (HBB)?",
+      "correct": "Missenso — sostituisce l'acido glutammico con la valina in posizione 6 della catena matura",
+      "distractors": [
+        "Frameshift — la delezione di una base sposta la cornice di lettura nel complesso enzimatico nucleare",
+        "Nonsenso — genera un codone di stop prematuro al codone 6",
+        "Silente — mantiene esattamente la stessa proteina"
+      ],
+      "hint": "Osserva se la variazione c.20A>T (GAG → GUG) sostituisce un amminoacido con un altro, genera uno STOP o sposta la cornice di lettura.",
+      "exp": "La trasversione c.20A>T nel DNA (A>U nell'mRNA: GAG → GUG) sostituisce un residuo idrofilo con uno idrofobico."
+    },
+    "q_028": {
+      "q": "Perché l'anemia falciforme causa la deformazione a falce dei globuli rossi?",
+      "correct": "La valina idrofobica esposta permette la polimerizzazione delle molecole di HbS quando sono deossigenate",
+      "distractors": [
+        "La proteina mutata impedisce l'ingresso del glucosio nel globulo rosso",
+        "La mutazione distrugge il gruppo eme impedendo il legame del ferro durante l'espressione genica eucariotica",
+        "La catena β viene totalmente degradata nel nucleo"
+      ],
+      "hint": "Pensa all'effetto dell'esposizione di un residuo idrofobico (Val) nella deossi-HbS sull'aggregazione delle molecole.",
+      "exp": "Le fibre rigide di deossi-HbS distorcono la membrana eritrocitaria conferendole la caratteristica forma a falce."
+    },
+    "q_029": {
+      "q": "La beta-talassemia è causata da mutazioni che colpiscono principalmente:",
+      "correct": "La sintesi, lo splicing o la stabilità dell'mRNA della catena di β-globina, riducendone o annullandone la produzione",
+      "distractors": [
+        "La struttura chimica dell'anello porfirinico dell'eme",
+        "Esclusivamente la sequenza della catena di α-globina",
+        "La normale fagocitosi splenica"
+      ],
+      "hint": "Distingui le tappe di maturazione del pre-mRNA eucariotico (Cap 5', rimozione degli introni e coda poli-A).",
+      "exp": "Le mutazioni nonsenso o di splicing riducono la β-globina, causando uno squilibrio con le catene α."
+    },
+    "q_030": {
+      "q": "Che cosa sono gli agenti mutageni?",
+      "correct": "Agenti fisici, chimici o biologici che aumentano il tasso di mutazione del DNA",
+      "distractors": [
+        "Enzimi esclusivi per la riparazione per escissione",
+        "Fattori di trascrizione dell'RNA polimerasi",
+        "Trasportatori vescicolari di proteine"
+      ],
+      "hint": "Suggerimento: osserva la polarità dei filamenti (3'→5' sullo stampo, 5'→3' sull'mRNA), l'appaiamento A–U / C–G e se è presente uno scorrimento multiplo di 3.",
+      "exp": "Le radiazioni UV, i composti alchilanti e alcuni virus possono indurre lesioni mutagene nel DNA."
+    },
+    "q_031": {
+      "q": "Quale affermazione sulle mutazioni germinali è corretta?",
+      "correct": "Avvengono nelle cellule della linea germinale (gameti) e possono essere ereditate dai discendenti",
+      "distractors": [
+        "Colpiscono esclusivamente le cellule somatiche della pelle",
+        "Sono sempre letali prima della fecondazione",
+        "Non alterano mai la sequenza nucleotidica"
+      ],
+      "hint": "Suggerimento: osserva la polarità dei filamenti (3'→5' sullo stampo, 5'→3' sull'mRNA), l'appaiamento A–U / C–G e se è presente uno scorrimento multiplo di 3.",
+      "exp": "A differenza delle mutazioni somatiche, le varianti germinali si trasmettono allo zigote e alle generazioni future."
+    },
+    "q_032": {
+      "q": "Che cos'è un polimorfismo a singolo nucleotide (SNP)?",
+      "correct": "Variazione di una singola coppia di basi presente in almeno l'1% della popolazione",
+      "distractors": [
+        "Delezione di un intero braccio cromosomico in condizioni fisiologiche cellulari",
+        "Duplicazione completa del genoma diploide",
+        "Inversione fissata nel 100% della specie"
+      ],
+      "hint": "Suggerimento: osserva la polarità dei filamenti (3'→5' sullo stampo, 5'→3' sull'mRNA), l'appaiamento A–U / C–G e se è presente uno scorrimento multiplo di 3.",
+      "exp": "Le varianti puntiformi con frequenza nella popolazione ≥1% sono classificate come SNP."
+    },
+    "q_033": {
+      "q": "Che cos'è un promotore in un gene?",
+      "correct": "Regione regolatoria del DNA riconosciuta per il posizionamento dell'RNA polimerasi all'inizio della trascrizione",
+      "distractors": [
+        "Tratto che codifica il peptide segnale della proteina",
+        "Regione 3' UTR dopo il codone di stop",
+        "Sito in cui il ribosoma avvia la traduzione"
+      ],
+      "hint": "Ricorda quale tripletta avvia la traduzione e quale amminoacido codifica.",
+      "exp": "I promotori (come la TATA box negli eucarioti) guidano il sito e la frequenza di inizio della trascrizione."
+    },
+    "q_034": {
+      "q": "Qual è la definizione più precisa di gene?",
+      "correct": "Segmento di DNA che contiene informazioni per la sintesi di una catena polipeptidica o di un RNA funzionale",
+      "distractors": [
+        "Qualsiasi tratto ripetitivo di DNA intergenico",
+        "Solo l'insieme degli introni di un cromosoma",
+        "Una molecola completa di proteina ripiegata"
+      ],
+      "hint": "Considera che i geni possono codificare sia proteine sia RNA funzionali (tRNA, rRNA, snRNA, miRNA).",
+      "exp": "Comprende i geni codificanti proteine e i geni per RNA funzionali (tRNA, rRNA, snRNA, miRNA)."
+    },
+    "q_035": {
+      "q": "Un codone UAG è comparso al centro dell'esone 2 del gene HBB. Qual è il tipo di mutazione?",
+      "correct": "Nonsenso (stop prematuro)",
+      "distractors": [
+        "Silente in condizioni fisiologiche cellulari",
+        "Missenso",
+        "Stoploss"
+      ],
+      "hint": "Identifica i tre codoni di stop (UAA, UAG, UGA) e il loro effetto sulla lunghezza del polipeptide.",
+      "exp": "UAG (Ambra) interrompe precocemente la traduzione prima della fine della regione codificante."
+    },
+    "q_036": {
+      "q": "Sul filamento stampo di DNA 3'-TAC-5', qual è l'mRNA trascritto e l'amminoacido corrispondente?",
+      "correct": "5'-AUG-3' → Metionina",
+      "distractors": [
+        "5'-UAC-3' → Tirosina",
+        "5'-GUA-3' → Valina",
+        "5'-CAU-3' → Istidina"
+      ],
+      "hint": "Ricorda quale tripletta avvia la traduzione e quale amminoacido codifica.",
+      "exp": "Secondo l'appaiamento DNA→RNA (T→A, A→U, C→G), 3'-TAC-5' origina 5'-AUG-3' (Met)."
+    },
+    "q_037": {
+      "q": "Nella replicazione del DNA, perché il filamento ritardato viene sintetizzato in frammenti di Okazaki?",
+      "correct": "Perché la DNA polimerasi sintetizza solo in direzione 5'→3', opposta all'avanzamento della forcella su questo stampo",
+      "distractors": [
+        "Perché l'elicasi svolge solo un filamento alla volta",
+        "Perché la DNA ligasi blocca la sintesi continua",
+        "Perché mancano nucleotidi di timina nel filamento ritardato"
+      ],
+      "hint": "Ripassa la funzione specifica di ciascun enzima alla forcella di replicazione e la sintesi obbligatoria in direzione 5'→3'.",
+      "exp": "I frammenti di Okazaki crescono in direzione 5'→3' allontanandosi dalla forcella e vengono poi uniti dalla DNA ligasi."
+    },
+    "q_038": {
+      "q": "Che cos'è un allele?",
+      "correct": "Ciascuna forma alternativa di uno stesso gene che occupa lo stesso locus su cromosomi omologhi",
+      "distractors": [
+        "La posizione fisica di un cromosoma nel nucleo",
+        "L'insieme totale delle proteine di una cellula",
+        "La struttura terziaria di un enzima"
+      ],
+      "hint": "Distingui tra gene (unità funzionale), locus (posizione fisica sul cromosoma) e versioni alternative dello stesso gene.",
+      "exp": "Gli individui diploidi portano due alleli per ciascun locus autosomico, ereditati dal padre e dalla madre."
+    },
+    "q_039": {
+      "q": "Qual è la differenza tra genotipo e fenotipo?",
+      "correct": "Il genotipo è la costituzione genetica; il fenotipo è la caratteristica osservabile risultante dall'interazione con l'ambiente",
+      "distractors": [
+        "Il genotipo è l'aspetto fisico; il fenotipo è il DNA",
+        "Sono esattamente sinonimi",
+        "Il genotipo vale solo per i dominanti e il fenotipo solo per i recessivi"
+      ],
+      "hint": "Suggerimento: ricava mentalmente i gameti di ciascun genitore nel quadrato di Punnett e distingui genotipo (alleli) da fenotipo (espressione).",
+      "exp": "Il fenotipo deriva dall'espressione del genotipo modulata da fattori ambientali."
+    },
+    "q_040": {
+      "q": "Che cosa caratterizza un individuo eterozigote per un locus?",
+      "correct": "Possiede due alleli diversi per quel gene",
+      "distractors": [
+        "Possiede due alleli identici (es.: AA o aa) nelle proporzioni fenotipiche della generazione F2",
+        "Possiede un solo cromosoma autosomico",
+        "Non esprime alcun mRNA"
+      ],
+      "hint": "Suggerimento: ricava mentalmente i gameti di ciascun genitore nel quadrato di Punnett e distingui genotipo (alleli) da fenotipo (espressione).",
+      "exp": "Nell'eterozigosi, un omologo porta un allele (es.: A) e l'altro porta un altro allele (a)."
+    },
+    "q_041": {
+      "q": "La Prima Legge di Mendel (Legge della Segregazione) stabilisce che:",
+      "correct": "I due alleli di un gene si separano durante la formazione dei gameti e ogni gamete riceve un solo allele",
+      "distractors": [
+        "I geni su cromosomi diversi vengono sempre ereditati insieme",
+        "L'allele dominante distrugge il recessivo durante la fecondazione",
+        "Ogni gamete diploide riceve entrambi gli alleli"
+      ],
+      "hint": "Collega la separazione dei cromosomi omologhi nell'anafase I della meiosi alla purezza dei gameti.",
+      "exp": "Si basa sulla separazione dei cromosomi omologhi nell'anafase I della meiosi."
+    },
+    "q_042": {
+      "q": "La Seconda Legge di Mendel (Assortimento Indipendente) si applica direttamente a:",
+      "correct": "Geni su cromosomi diversi (o molto distanti sullo stesso cromosoma), che segregano in modo indipendente",
+      "distractors": [
+        "Geni fortemente associati uno accanto all'altro sullo stesso cromosoma",
+        "Esclusivamente geni mitocondriali",
+        "Solo alleli letali in omozigosi"
+      ],
+      "hint": "Suggerimento: individua il doppio crossing-over (classe più rara) rispetto alla classe parentale per scoprire il gene centrale; 1% di ricombinazione = 1 cM.",
+      "exp": "L'allineamento indipendente delle coppie di omologhi nella metafase I genera ricombinazione intercromosomica."
+    },
+    "q_043": {
+      "q": "Nell'incrocio Aa × Aa (dominanza completa), qual è la proporzione genotipica attesa nella progenie?",
+      "correct": "1 AA : 2 Aa : 1 aa",
+      "distractors": [
+        "3 AA : 1 aa",
+        "1 AA : 1 aa",
+        "9 AA : 3 Aa : 3 aa : 1"
+      ],
+      "hint": "Suggerimento: ricava mentalmente i gameti di ciascun genitore nel quadrato di Punnett e distingui genotipo (alleli) da fenotipo (espressione).",
+      "exp": "Risulta nel 25% AA, 50% Aa e 25% aa."
+    },
+    "q_044": {
+      "q": "Nell'incrocio Aa × Aa (dominanza completa), qual è la proporzione fenotipica attesa nella progenie?",
+      "correct": "3 : 1",
+      "distractors": [
+        "1 : 1",
+        "1 : 2 : 1",
+        "9 : 3 : 3 : 1"
+      ],
+      "hint": "Suggerimento: ricava mentalmente i gameti di ciascun genitore nel quadrato di Punnett e distingui genotipo (alleli) da fenotipo (espressione).",
+      "exp": "Sia AA (1/4) sia Aa (2/4) mostrano il fenotipo dominante (3/4), contro 1/4 aa."
+    },
+    "q_045": {
+      "q": "Che cos'è un incrocio di prova (testcross)?",
+      "correct": "Incrocio tra un individuo con fenotipo dominante (genotipo sconosciuto) e un omozigote recessivo",
+      "distractors": [
+        "Incrocio tra due omozigoti dominanti",
+        "Incrocio esclusivo tra cloni identici",
+        "Autofecondazione di un individuo recessivo"
+      ],
+      "hint": "Suggerimento: ricava mentalmente i gameti di ciascun genitore nel quadrato di Punnett e distingui genotipo (alleli) da fenotipo (espressione).",
+      "exp": "Se compare qualsiasi discendente recessivo, il genitore dominante testato è eterozigote."
+    },
+    "q_046": {
+      "q": "Nell'incrocio diibrido AaBb × AaBb senza epistasi o linkage, qual è la proporzione fenotipica attesa?",
+      "correct": "9 : 3 : 3 : 1",
+      "distractors": [
+        "3 : 1",
+        "1 : 2 : 1",
+        "1 : 1 : 1 : 1"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "La combinazione indipendente di due rapporti 3:1 produce 9 A_B_ : 3 A_bb : 3 aaB_ : 1 aabb."
+    },
+    "q_047": {
+      "q": "Che cosa definisce la dominanza incompleta?",
+      "correct": "L'eterozigote presenta un fenotipo intermedio tra i due omozigoti",
+      "distractors": [
+        "I due alleli si esprimono simultaneamente con prodotti distinti nelle proporzioni fenotipiche della generazione F2",
+        "Un allele maschera completamente l'altro nell'eterozigote",
+        "L'allele è presente esclusivamente sul cromosoma Y"
+      ],
+      "hint": "Distingui il fenotipo intermedio (es.: fiore rosa nell'incrocio rosso × bianco) dalla codominanza (entrambi espressi).",
+      "exp": "Esempio: fiori rossi (RR) × bianchi (rr) che producono fiori rosa (Rr)."
+    },
+    "q_048": {
+      "q": "Che cosa caratterizza la codominanza?",
+      "correct": "Entrambi gli alleli dell'eterozigote si esprimono pienamente e simultaneamente",
+      "distractors": [
+        "L'eterozigote ha un aspetto diluito intermedio",
+        "L'allele recessivo impedisce la trascrizione del dominante durante la segregazione allelica meiotica",
+        "Il fenotipo compare solo nel sesso maschile"
+      ],
+      "hint": "Suggerimento: Iᴬ e Iᴮ sono codominanti tra loro (generano il gruppo AB in IᴬIᴮ) ed entrambi dominano sull'allele recessivo i (gruppo O = ii).",
+      "exp": "Nel sangue AB (IᴬIᴮ), sia l'antigene A sia l'antigene B sono presenti sulla superficie dei globuli rossi."
+    },
+    "q_049": {
+      "q": "Quali fenomeni genetici riunisce il sistema sanguigno ABO?",
+      "correct": "Alleli multipli (Iᴬ, Iᴮ, i) con codominanza tra Iᴬ e Iᴮ e recessività di i",
+      "distractors": [
+        "Semplice dominanza incompleta tra soli 2 alleli nelle proporzioni fenotipiche della generazione F2",
+        "Ereditarietà legata al cromosoma X",
+        "Ereditarietà mitocondriale materna"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "Sebbene esistano 3 alleli nella popolazione, ogni persona diploide ne porta al massimo 2."
+    },
+    "q_050": {
+      "q": "Una persona con gruppo sanguigno AB, figlia di padre di gruppo A (Iᴬi) e madre di gruppo B (Iᴮi), quale genotipo possiede?",
+      "correct": "IᴬIᴮ",
+      "distractors": [
+        "Iᴬi",
+        "Iᴮi",
+        "ii"
+      ],
+      "hint": "Suggerimento: Iᴬ e Iᴮ sono codominanti tra loro (generano il gruppo AB in IᴬIᴮ) ed entrambi dominano sull'allele recessivo i (gruppo O = ii).",
+      "exp": "Ha ricevuto l'allele Iᴬ dal padre e Iᴮ dalla madre, esprimendo entrambi per codominanza."
+    },
+    "q_051": {
+      "q": "Che cosa significa dire che un allele autosomico è recessivo?",
+      "correct": "Il suo fenotipo si manifesta solo quando l'individuo è omozigote per quell'allele",
+      "distractors": [
+        "Non può mai essere ereditato dai figli",
+        "Si manifesta anche con una sola copia in eterozigosi nell'assortimento indipendente degli alleli parentali",
+        "È localizzato obbligatoriamente sul cromosoma Y"
+      ],
+      "hint": "Suggerimento: ricava mentalmente i gameti di ciascun genitore nel quadrato di Punnett e distingui genotipo (alleli) da fenotipo (espressione).",
+      "exp": "In presenza di un allele dominante funzionale, l'allele recessivo viene mascherato nel fenotipo."
+    },
+    "q_052": {
+      "q": "Che cosa caratterizza l'ereditarietà poligenica (quantitativa)?",
+      "correct": "Più geni contribuiscono in modo additivo al carattere, generando una variazione continua",
+      "distractors": [
+        "Un singolo gene controlla più organi isolatamente nelle proporzioni fenotipiche della generazione F2",
+        "Un gene presenta solo fenotipi binari",
+        "Il carattere è completamente indipendente dal DNA"
+      ],
+      "hint": "Suggerimento: ricava mentalmente i gameti di ciascun genitore nel quadrato di Punnett e distingui genotipo (alleli) da fenotipo (espressione).",
+      "exp": "Le distribuzioni continue (a campana) sono tipiche dei caratteri poligenici modulati dall'ambiente."
+    },
+    "q_053": {
+      "q": "Che cosa sono i geni associati (linkage)?",
+      "correct": "Geni vicini sullo stesso cromosoma che tendono a segregare insieme, deviando dalla 2ª Legge di Mendel",
+      "distractors": [
+        "Geni su cromosomi diversi che producono lo stesso enzima nell'analisi degli incroci sperimentali",
+        "Alleli identici su cromosomi non omologhi",
+        "Geni che si esprimono solo alla pubertà"
+      ],
+      "hint": "Pensa a due loci fisicamente vicini sullo stesso cromosoma che si separano solo tramite crossing-over.",
+      "exp": "Si separano solo quando avviene il crossing-over tra i loro loci durante la meiosi I."
+    },
+    "q_054": {
+      "q": "Che cos'è l'epistasi?",
+      "correct": "Interazione genica in cui gli alleli di un locus mascherano o modificano l'espressione di un altro gene non allelico",
+      "distractors": [
+        "Codominanza tra due alleli dello stesso locus",
+        "Silenziamento tramite codone di stop nello stesso gene",
+        "Scambio di cromatidi fratelli nella mitosi"
+      ],
+      "hint": "Distingui tra dominanza (tra alleli dello stesso locus) e interazione tra due geni distinti nella stessa via.",
+      "exp": "A differenza della dominanza (intralocus), l'epistasi avviene tra geni distinti nella stessa via biochimica."
+    },
+    "q_055": {
+      "q": "Qual è il genotipo di un individuo omozigote dominante per un gene con alleli R e r?",
+      "correct": "RR",
+      "distractors": [
+        "Rr",
+        "rr",
+        "r"
+      ],
+      "hint": "Omo = alleli uguali; dominante = lettera maiuscola in entrambe le copie della coppia omologa.",
+      "exp": "L'omozigote dominante possiede due copie dell'allele dominante (RR)."
+    },
+    "q_056": {
+      "q": "Perché le malattie recessive legate al cromosoma X sono più frequenti negli uomini?",
+      "correct": "Gli uomini sono emizigoti (XY): una singola copia dell'allele recessivo sul cromosoma X determina già il fenotipo",
+      "distractors": [
+        "Perché il cromosoma Y amplifica gli alleli del cromosoma X",
+        "Perché le donne non ereditano mai il cromosoma X paterno",
+        "Perché gli uomini possiedono due cromosomi X"
+      ],
+      "hint": "Suggerimento: ricava mentalmente i gameti di ciascun genitore nel quadrato di Punnett e distingui genotipo (alleli) da fenotipo (espressione).",
+      "exp": "Le donne (XX) devono ereditare due alleli recessivi per manifestare la condizione, risultando per lo più portatrici."
+    },
+    "q_057": {
+      "q": "Qual è la differenza essenziale tra dominanza ed epistasi?",
+      "correct": "La dominanza avviene tra alleli dello STESSO gene; l'epistasi avviene tra geni DIVERSI (non alleli)",
+      "distractors": [
+        "Non c'è differenza — sono sinonimi storici",
+        "L'epistasi avviene solo nei batteri e la dominanza nelle piante durante la segregazione indipendente degli alleli parentali",
+        "La dominanza richiede due geni e l'epistasi un solo allele"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "Esempio: A/a è dominanza; aa che maschera B/b è epistasi recessiva."
+    },
+    "q_058": {
+      "q": "Nell'epistasi recessiva (9:3:4), quando il locus epistatico (A/a) maschera il secondo gene (B/b)?",
+      "correct": "Quando l'individuo è omozigote recessivo (aa), indipendentemente dal fatto che abbia B_ o bb",
+      "distractors": [
+        "Quando possiede almeno un allele A dominante nell'analisi degli incroci sperimentali",
+        "Solo quando è doppio eterozigote AaBb",
+        "Solo nei cromosomi sessuali"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "I 4/16 (3 aaB_ + 1 aabb) si fondono in un'unica classe fenotipica (9:3:4)."
+    },
+    "q_059": {
+      "q": "In un incrocio AaBb × AaBb con epistasi DOMINANTE (l'allele A maschera B), qual è la proporzione fenotipica in F2?",
+      "correct": "12 : 3 : 1",
+      "distractors": [
+        "9 : 3 : 4",
+        "9 : 7",
+        "9 : 3 : 3 : 1"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "Tutti i 12 A_ (9 A_B_ + 3 A_bb) assumono il fenotipo epistatico; restano 3 aaB_ e 1 aabb."
+    },
+    "q_060": {
+      "q": "La proporzione 9:7 in F2 (AaBb × AaBb) caratterizza quale interazione genica?",
+      "correct": "Epistasi recessiva duplicata (geni complementari)",
+      "distractors": [
+        "Epistasi dominante semplice",
+        "Codominanza di due geni indipendenti nella segregazione indipendente degli alleli parentali",
+        "Ereditarietà poligenica additiva"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "Il fenotipo dominante richiede almeno un allele funzionale in entrambi i geni (A_B_ = 9/16); aa o bb determina il fenotipo alternativo (7/16)."
+    },
+    "q_061": {
+      "q": "Nel mantello dei cani Labrador, il gene B determina il pigmento nero (B_) o marrone (bb), ma si deposita nel pelo solo in presenza di E_. I cani \"ee\" risultano gialli perché:",
+      "correct": "Il genotipo omozigote recessivo ee è epistatico e maschera l'espressione fenotipica del gene B (B_ o bb)",
+      "distractors": [
+        "Avviene una dominanza incompleta tra nero e marrone",
+        "Si tratta di un'ereditarietà limitata al sesso",
+        "Il gene E cancella gli alleli del gene B per delezione"
+      ],
+      "hint": "Suggerimento: nell'epistasi un locus maschera l'espressione fenotipica di un altro gene non allele nella stessa via metabolica (la somma è sempre 16/16 nella F2).",
+      "exp": "Senza la proteina recettoriale funzionale codificata da E_, nessun pigmento di B si deposita nel pelo (epistasi recessiva 9:3:4)."
+    },
+    "q_062": {
+      "q": "Oltre alla codominanza, il sistema ABO illustra quale concetto classico di ereditarietà?",
+      "correct": "Alleli multipli",
+      "distractors": [
+        "Ereditarietà citoplasmatica mitocondriale",
+        "Associazione limitata al cromosoma Y",
+        "Poliploidia autosomica"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "La poliallelia si verifica quando un locus possiede tre o più varianti alleliche nella popolazione."
+    },
+    "q_063": {
+      "q": "Qual è la relazione di dominanza tra i tre alleli del sistema ABO?",
+      "correct": "Iᴬ e Iᴮ sono codominanti tra loro, ed entrambi dominano sull'allele i",
+      "distractors": [
+        "Iᴬ domina su Iᴮ, che domina su i",
+        "Tutti e 3 gli alleli sono recessivi nella segregazione indipendente degli alleli parentali",
+        "L'allele i domina su Iᴬ e Iᴮ"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "Ne derivano i 4 fenotipi: A (IᴬIᴬ, Iᴬi), B (IᴮIᴮ, Iᴮi), AB (IᴬIᴮ) e O (ii)."
+    },
+    "q_064": {
+      "q": "Un individuo con genotipo Iᴬi appartiene a quale gruppo sanguigno ABO?",
+      "correct": "Gruppo A",
+      "distractors": [
+        "Gruppo AB",
+        "Gruppo O",
+        "Gruppo B"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "L'allele Iᴬ produce la glicosiltransferasi A funzionale; l'allele i non produce enzima attivo."
+    },
+    "q_065": {
+      "q": "Quanti genotipi ABO distinti determinano il gruppo sanguigno O?",
+      "correct": "Solo 1 genotipo (ii)",
+      "distractors": [
+        "2 genotipi diversi",
+        "3 genotipi possibili",
+        "4 genotipi possibili"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "L'assenza di antigeni A e B sui globuli rossi richiede due copie dell'allele nullo i."
+    },
+    "q_066": {
+      "q": "Una coppia con sangue di gruppo A (Iᴬi) e B (Iᴮi) può generare figli di quali gruppi sanguigni?",
+      "correct": "Tutti e 4 i gruppi: A, B, AB oppure O",
+      "distractors": [
+        "Solo A o B",
+        "Soltanto AB",
+        "Solo AB oppure O nell'analisi degli incroci sperimentali"
+      ],
+      "hint": "Suggerimento: Iᴬ e Iᴮ sono codominanti tra loro (generano il gruppo AB in IᴬIᴮ) ed entrambi dominano sull'allele recessivo i (gruppo O = ii).",
+      "exp": "L'incrocio Iᴬi × Iᴮi produce IᴬIᴮ (AB), Iᴬi (A), Iᴮi (B) e ii (O) con uguale probabilità."
+    },
+    "q_067": {
+      "q": "Perché il test ABO può ESCLUDERE la paternità in alcuni casi, ma non confermarla con certezza assoluta?",
+      "correct": "L'incompatibilità genetica (es.: figlio AB da due genitori O) esclude, ma molti uomini condividono lo stesso gruppo ABO compatibile",
+      "distractors": [
+        "Perché il gruppo sanguigno cambia durante l'adolescenza",
+        "Perché il sistema ABO ha centinaia di alleli",
+        "Perché le madri non trasmettono alleli ABO"
+      ],
+      "hint": "Analizza le proporzioni fenotipiche attese nei gameti e nell'incrocio descritto.",
+      "exp": "La conferma definitiva della paternità richiede marcatori altamente polimorfici del DNA (STR)."
+    },
+    "q_068": {
+      "q": "Che cosa descrive il Principio di Hardy-Weinberg?",
+      "correct": "Le frequenze alleliche e genotipiche attese in una popolazione ideale che non sta evolvendo",
+      "distractors": [
+        "Il tasso di mutazione spontanea dei virus a RNA che altera direttamente le frequenze genotipiche",
+        "Il rapporto tra i sessi fisso nei mammiferi",
+        "Il numero massimo di geni su un cromosoma"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Serve come modello nullo per rilevare se selezione, deriva, flusso genico o mutazione stanno agendo."
+    },
+    "q_069": {
+      "q": "Nell'equazione di Hardy-Weinberg (p² + 2pq + q² = 1), che cosa rappresenta q²?",
+      "correct": "La frequenza attesa degli omozigoti recessivi (aa)",
+      "distractors": [
+        "La frequenza degli omozigoti dominanti (AA) che altera direttamente le frequenze genotipiche",
+        "La frequenza degli eterozigoti (Aa)",
+        "La frequenza isolata dell'allele A"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Se p è la frequenza dell'allele A e q quella dell'allele a, allora p² = AA, 2pq = Aa e q² = aa."
+    },
+    "q_070": {
+      "q": "Nell'equazione di Hardy-Weinberg, che cosa rappresenta il termine 2pq?",
+      "correct": "La frequenza attesa di individui eterozigoti (Aa)",
+      "distractors": [
+        "La frequenza degli omozigoti recessivi (aa) nei modelli di genetica delle popolazioni",
+        "La somma p + q",
+        "Il tasso di ricombinazione meiotica"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Rappresenta le due combinazioni eterozigoti possibili nell'unione dei gameti (A+a e a+A)."
+    },
+    "q_071": {
+      "q": "In un sistema biallelico con frequenze p e q, quale uguaglianza è sempre vera?",
+      "correct": "p + q = 1",
+      "distractors": [
+        "p × q = 1",
+        "p − q = 1",
+        "p² + q² = 1"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Poiché esistono solo due alleli nel locus, le loro frequenze relative sommano a 100% (1)."
+    },
+    "q_072": {
+      "q": "Quali presupposti sono necessari per mantenere l'equilibrio di Hardy-Weinberg?",
+      "correct": "Popolazione numerosa, incroci casuali, assenza di mutazione, migrazione e selezione naturale",
+      "distractors": [
+        "Popolazione piccola e accoppiamento preferenziale che altera direttamente le frequenze genotipiche",
+        "Flusso genico intenso ed elevata deriva genetica",
+        "Solo assenza di predatori"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Violando una qualsiasi di queste 5 condizioni, le frequenze alleliche o genotipiche possono spostarsi."
+    },
+    "q_073": {
+      "q": "Che cos'è la deriva genetica?",
+      "correct": "Una fluttuazione casuale nelle frequenze alleliche dovuta a campionamento, più intensa nelle popolazioni piccole",
+      "distractors": [
+        "Un adattamento guidato esclusivamente dalla selezione naturale che altera direttamente le frequenze genotipiche",
+        "Lo scambio di alleli per migrazione tra continenti",
+        "Il crossing-over tra cromosomi omologhi nella meiosi"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Nelle popolazioni piccole (basso Nₑ), il caso può fissare o eliminare alleli indipendentemente dal loro valore adattativo."
+    },
+    "q_074": {
+      "q": "Che cos'è l'effetto del fondatore?",
+      "correct": "La perdita di diversità genetica quando pochi individui isolati fondano una nuova popolazione",
+      "distractors": [
+        "L'aumento improvviso di eterozigoti dovuto alla migrazione",
+        "L'eliminazione di alleli neutri mediante selezione direzionale in popolazioni con dimensione effettiva ridotta",
+        "La comparsa immediata di poliploidia"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "I fondatori portano solo un sottocampione casuale degli alleli della popolazione originaria."
+    },
+    "q_075": {
+      "q": "Che cos'è l'effetto collo di bottiglia (bottleneck)?",
+      "correct": "Una riduzione drastica e improvvisa della dimensione della popolazione, che riduce la variabilità genetica dei sopravvissuti",
+      "distractors": [
+        "Una crescita esponenziale illimitata della popolazione",
+        "Una migrazione continua bidirezionale tra sottopopolazioni",
+        "Una selezione bilanciante che favorisce gli eterozigoti"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Disastri o caccia riducono bruscamente Nₑ, accentuando la deriva e la successiva endogamia (inbreeding)."
+    },
+    "q_076": {
+      "q": "Che cos'è il flusso genico?",
+      "correct": "Il trasferimento di alleli tra popolazioni mediante migrazione e riproduzione degli individui",
+      "distractors": [
+        "Il passaggio dell'mRNA dal nucleo al citosol che altera direttamente le frequenze genotipiche",
+        "La perdita casuale di geni per deriva",
+        "La duplicazione genica in tandem"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Il flusso genico tende a omogeneizzare le frequenze alleliche tra popolazioni connesse."
+    },
+    "q_077": {
+      "q": "All'equilibrio di Hardy-Weinberg, il 16% della popolazione presenta una condizione autosomica recessiva (aa). Qual è q?",
+      "correct": "0,4 (40%)",
+      "distractors": [
+        "0,16 (16%)",
+        "0,84 (84%)",
+        "0,8 (80%)"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Poiché q² = 0,16, estraendo la radice quadrata si ottiene q = √0,16 = 0,4."
+    },
+    "q_078": {
+      "q": "In una popolazione all'equilibrio di Hardy-Weinberg con q = 0,4, qual è la frequenza di portatori eterozigoti (Aa)?",
+      "correct": "0,48 (48%)",
+      "distractors": [
+        "0,40 (40%)",
+        "0,16 (16%)",
+        "0,60 (60%)"
+      ],
+      "hint": "Suggerimento: ricorda che p + q = 1 e p² + 2pq + q² = 1; gli eterozigoti corrispondono sempre a 2pq.",
+      "exp": "p = 1 − 0,4 = 0,6; quindi 2pq = 2 × 0,6 × 0,4 = 0,48 (48%)."
+    },
+    "q_079": {
+      "q": "Qual è il ruolo della selezione naturale nelle frequenze alleliche di una popolazione?",
+      "correct": "Altera le frequenze alleliche conferendo un successo riproduttivo differenziale ai genotipi/fenotipi",
+      "distractors": [
+        "Mantiene tutte le frequenze rigorosamente congelate alterando direttamente le frequenze genotipiche",
+        "Agisce soltanto sugli alleli recessivi letali",
+        "Crea mutazioni mirate alle necessità ambientali"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Gli alleli associati a una maggiore fitness (w) aumentano di frequenza nelle generazioni successive."
+    },
+    "q_080": {
+      "q": "Qual è la fonte primaria di alleli interamente nuovi in una popolazione?",
+      "correct": "Mutazione",
+      "distractors": [
+        "Migrazione",
+        "Selezione naturale",
+        "Accoppiamento casuale"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Solo la mutazione crea varianti alleliche originali; migrazione e ricombinazione si limitano a ridistribuire varianti già esistenti."
+    },
+    "q_081": {
+      "q": "Che cosa indica uno scostamento statisticamente significativo (χ² elevato) dall'equilibrio di Hardy-Weinberg?",
+      "correct": "Che nella popolazione stanno agendo forze evolutive o un accoppiamento non casuale",
+      "distractors": [
+        "Che la popolazione è infinita ed è in equilibrio",
+        "Che tutti gli individui sono geneticamente identici in popolazioni con dimensione effettiva ridotta",
+        "Che è impossibile misurare p e q"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "Per 1 grado di libertà e p < 0,05, χ² > 3,84 indica uno scostamento significativo dall'equilibrio."
+    },
+    "q_082": {
+      "q": "Perché l'endogamia (inbreeding) da sola NON altera p e q, ma riduce l'eterozigosità (2pq)?",
+      "correct": "Ridistribuisce gli stessi alleli in una maggiore proporzione di omozigoti (AA e aa) senza aggiungere né eliminare alleli",
+      "distractors": [
+        "Perché induce mutazioni inverse costanti",
+        "Perché distrugge gli alleli recessivi nei gameti",
+        "Perché equivale alla selezione contro gli omozigoti"
+      ],
+      "hint": "Usa le relazioni algebriche dell'equilibrio di popolazione (p + q = 1) o l'effetto di Nₑ sulla deriva genetica.",
+      "exp": "In caso di endogamia (F > 0), AA = p² + pqF, Aa = 2pq(1−F) e aa = q² + pqF, mantenendo costanti p e q."
+    },
+    "q_083": {
+      "q": "Perché l'impilamento delle basi (base stacking) e il contenuto di G≡C aumentano la temperatura di denaturazione (Tm) del B-DNA?",
+      "correct": "Le coppie G≡C formano 3 legami a idrogeno e interazioni idrofobiche π–π più forti tra anelli aromatici adiacenti",
+      "distractors": [
+        "Perché i legami fosfodiesterici si rompono solo in corrispondenza di A=T",
+        "Perché le purine si appaiano con le purine nelle regioni ricche in GC",
+        "Perché il DNA ricco in GC non possiede il solco maggiore"
+      ],
+      "hint": "Metti in relazione il numero di legami a idrogeno tra G≡C rispetto a A=T e la stabilità termica della doppia elica.",
+      "exp": "Ogni coppia G≡C contribuisce con 3 legami a idrogeno e un impilamento π–π energeticamente più stabile, innalzando la Tm."
+    },
+    "q_084": {
+      "q": "Durante lo splicing canonico del pre-mRNA eucariotico, quale gruppo chimico esegue il primo attacco nucleofilo sul sito donatore 5' (GU)?",
+      "correct": "L'ossidrile 2'-OH dell'adenina del punto di ramificazione (branchpoint), formando l'intermedio a cappio (Lariat, legame 2'-5')",
+      "distractors": [
+        "L'ossidrile 3'-OH libero del cappuccio (cap) m⁷G",
+        "La polimerasi poli-A sul sito accettore 3' (AG)",
+        "La subunità minore 40S del ribosoma"
+      ],
+      "hint": "Ricorda il ruolo dell'adenina interna dell'introne (A) nella formazione del cappio Lariat.",
+      "exp": "Lo spliceosoma catalizza due transesterificazioni: prima il 2'-OH dell'adenina (branchpoint) attacca il 5'-GU formando il Lariat; poi il 3'-OH dell'esone 1 si lega all'esone 2."
+    },
+    "q_085": {
+      "q": "Nell'anemia falciforme (HbS), la sostituzione di una sola base nel DNA modifica 1 amminoacido dell'emoglobina (Glu → Val). Questo tipo di mutazione è chiamato:",
+      "correct": "Mutazione missenso (di senso)",
+      "distractors": [
+        "Mutazione silente (nessun cambiamento di amminoacido)",
+        "Delezione di un intero cromosoma",
+        "Duplicazione di un introne"
+      ],
+      "hint": "Osserva se la sostituzione di 1 base cambia l'amminoacido con un altro diverso, mantiene lo stesso oppure interrompe la catena.",
+      "exp": "La sostituzione GAG (Glu) → GUG (Val) rimpiazza un amminoacido polare con uno apolare, caratterizzando una mutazione missenso."
+    },
+    "q_086": {
+      "q": "Nel sistema CRISPR-Cas9, qual è la funzione principale dell'RNA guida (sgRNA)?",
+      "correct": "Condurre l'enzima Cas9 fino al tratto esatto del DNA bersaglio mediante appaiamento complementare delle basi",
+      "distractors": [
+        "Sostituire il DNA con una proteina all'interno del nucleo",
+        "Impedire qualsiasi taglio del DNA",
+        "Produrre emoglobina direttamente"
+      ],
+      "hint": "Pensa al nome \"RNA guida\": funziona come un indirizzo GPS che orienta le forbici molecolari.",
+      "exp": "I ~20 nucleotidi dell'sgRNA si appaiano con la sequenza bersaglio sul DNA adiacente al motivo PAM, posizionando la Cas9 con precisione."
+    },
+    "q_087": {
+      "q": "Nella fibrosi cistica (variante CFTR ΔF508), la delezione di esattamente 3 nucleotídi rimuove 1 amminoacido (fenilalanina) senza spostare i codoni successivi. Questa alterazione è:",
+      "correct": "Una delezione in-frame (mantiene il quadro di lettura dei codoni successivi)",
+      "distractors": [
+        "Una mutazione frameshift che cambia tutti gli amminoacidi successivi",
+        "Una mutazione silente senza effetto sulla proteina",
+        "Una traslocazione tra due cromosomi"
+      ],
+      "hint": "Poiché ogni codone ha 3 basi, perdere un multiplo di 3 preserva la lettura dei codoni successivi.",
+      "exp": "La perdita di 3 nt (c.1521_1523delCTT) rimuove Phe508 mantenendo il quadro di lettura, ma impedisce il corretto ripiegamento del canale CFTR nel RE."
+    },
+    "q_088": {
+      "q": "Perché le DNA e RNA polimerasi sintetizzano gli acidi nucleici esclusivamente in direzione 5'→3'?",
+      "correct": "Perché l'ossidrile 3'-OH libero attacca il fosfato α dell'NTP/dNTP entrante, fornendo energia tramite la scissione del pirofosfato (PPi) e consentendo la correzione di bozze 3'→5'",
+      "distractors": [
+        "Perché il carbonio 5' non possiede un gruppo fosfato nel nucleotide libero",
+        "Perché le basi puriniche impediscono il legame in direzione 3'→5'",
+        "Perché l'elicasi apre il DNA solo a partire dal telomero"
+      ],
+      "hint": "Pensa a quale estremità della catena nascente fornisce il nucleofilo (3'-OH) e a cosa accade al trifosfato se una base errata viene rimossa.",
+      "exp": "La polimerizzazione 5'→3' mantiene il gruppo trifosfato sul nucleotide entrante, rendendo possibile l'attività esonucleasica 3'→5' senza interrompere la sintesi."
+    },
+    "q_089": {
+      "q": "In che modo lo splicing alternativo (come il salto dell'esone / exon skipping) espande la diversità proteica di un singolo gene eucariotico?",
+      "correct": "Combinando diversi esoni dello stesso pre-mRNA per generare isoforme proteiche distinte con domini funzionali specifici per tessuto",
+      "distractors": [
+        "Modificando la sequenza nucleotidica del DNA genomico nel nucleo",
+        "Mantenendo tutti gli introni nell'mRNA maturo per allungare la proteina",
+        "Traducendo lo stesso codone in amminoacidi casuali nel ribosoma"
+      ],
+      "hint": "Confronta quali blocchi (esoni) rimangono nell'mRNA maturo in tessuti differenti.",
+      "exp": "Fattori regolatori (proteine SR e hnRNP) modulano il riconoscimento dei siti di splicing, producendo molteplici isoforme a partire da un unico gene."
+    },
+    "q_090": {
+      "q": "In un albero genealogico standard, che cosa rappresenta un quadrato?",
+      "correct": "Un individuo di sesso maschile",
+      "distractors": [
+        "Un individuo di sesso femminile nei modelli genealogici classici descritti",
+        "Un matrimonio consanguineo",
+        "Un individuo deceduto"
+      ],
+      "hint": "Suggerimento: osserva se il carattere salta le generazioni (recessivo), se gli uomini affetti lo trasmettono ai figli maschi (esclude legato all'X) o se solo le madri lo trasmettono (mitocondriale).",
+      "exp": "Convenzione universale: i quadrati rappresentano il sesso maschile e i cerchi il sesso femminile."
+    },
+    "q_091": {
+      "q": "In un albero genealogico standard, che cosa rappresenta un cerchio?",
+      "correct": "Un individuo di sesso femminile",
+      "distractors": [
+        "Un individuo di sesso maschile",
+        "Un individuo obbligatoriamente affetto",
+        "Un'unione consanguinea"
+      ],
+      "hint": "Suggerimento: osserva se il carattere salta le generazioni (recessivo), se gli uomini affetti lo trasmettono ai figli maschi (esclude legato all'X) o se solo le madri lo trasmettono (mitocondriale).",
+      "exp": "Cerchio vuoto = donna non affetta; pieno = affetta; punto centrale = portatrice."
+    },
+    "q_092": {
+      "q": "Che cosa indica un simbolo (quadrato o cerchio) completamente pieno in un albero genealogico?",
+      "correct": "Un individuo affetto dalla caratteristica o condizione analizzata",
+      "distractors": [
+        "Un portatore eterozigote asintomatico nei modelli genealogici classici descritti",
+        "Un individuo di sesso indeterminato",
+        "Un decesso senza manifestazione clinica"
+      ],
+      "hint": "Suggerimento: osserva se il carattere salta le generazioni (recessivo), se gli uomini affetti lo trasmettono ai figli maschi (esclude legato all'X) o se solo le madri lo trasmettono (mitocondriale).",
+      "exp": "Gli individui che esprimono clinicamente il fenotipo studiato sono rappresentati con riempimento pieno."
+    },
+    "q_093": {
+      "q": "Quale osservazione suggerisce fortemente un'ereditarietà autosomica recessiva (AR)?",
+      "correct": "Due genitori non affetti hanno un figlio o una figlia affetti (\"salta\" le generazioni)",
+      "distractors": [
+        "Ogni individuo affetto ha obbligatoriamente un genitore affetto nei modelli genealogici classici descritti",
+        "La condizione si verifica esclusivamente negli uomini",
+        "Un padre affetto la trasmette sempre al 100% delle figlie"
+      ],
+      "hint": "Suggerimento: osserva se il carattere salta le generazioni (recessivo), se gli uomini affetti lo trasmettono ai figli maschi (esclude legato all'X) o se solo le madri lo trasmettono (mitocondriale).",
+      "exp": "Genitori eterozigoti asintomatici (Aa × Aa) possono avere il 25% di figli affetti (aa)."
+    },
+    "q_094": {
+      "q": "Quale modello suggerisce fortemente un'ereditarietà autosomica dominante (AD)?",
+      "correct": "Il carattere si manifesta in tutte le generazioni (trasmissione verticale) colpendo entrambi i sessi",
+      "distractors": [
+        "Due genitori sani generano più figli affetti",
+        "La condizione non passa mai da padre a figlio maschio",
+        "Solo le donne portatrici trasmettono il tratto"
+      ],
+      "hint": "Nell'ereditarietà autosomica dominante a penetranza completa, il tratto non salta le generazioni e si trasmette da padre a figlio.",
+      "exp": "Con penetranza completa, ogni individuo affetto ha almeno un genitore affetto."
+    },
+    "q_095": {
+      "q": "Quale evidenza indica un'ereditarietà recessiva legata al cromosoma X (XR)?",
+      "correct": "Marcata prevalenza negli uomini, assenza di trasmissione padre→figlio maschio e madri portatrici asintomatiche",
+      "distractors": [
+        "Proporzione identica tra uomini e donne affetti in ogni generazione nei modelli genealogici classici descritti",
+        "Un padre affetto la trasmette al 100% dei figli maschi",
+        "Le donne affette generano solo figlie affette"
+      ],
+      "hint": "Suggerimento: osserva se il carattere salta le generazioni (recessivo), se gli uomini affetti lo trasmettono ai figli maschi (esclude legato all'X) o se solo le madri lo trasmettono (mitocondriale).",
+      "exp": "Il padre trasmette il cromosoma Y ai figli maschi e non può quindi mai trasmettere loro un tratto legato all'X."
+    },
+    "q_096": {
+      "q": "Nell'ereditarietà dominante legata al cromosoma X (XD), che cosa accade alla prole di un padre affetto e di una madre sana?",
+      "correct": "Il 100% delle figlie è affetto e lo 0% dei figli maschi è affetto",
+      "distractors": [
+        "Il 100% dei figli e delle figlie è affetto",
+        "Il 50% dei figli maschi è affetto e lo 0% delle figlie",
+        "Tutte le figlie sono solo portatrici asintomatiche lungo le generazioni rappresentate nella famiglia"
+      ],
+      "hint": "Suggerimento: osserva se il carattere salta le generazioni (recessivo), se gli uomini affetti lo trasmettono ai figli maschi (esclude legato all'X) o se solo le madri lo trasmettono (mitocondriale).",
+      "exp": "Il padre trasmette il suo unico cromosoma X affetto a tutte le figlie (che manifestano il tratto poiché è dominante) e il cromosoma Y ai figli maschi."
+    },
+    "q_097": {
+      "q": "Che cosa indicano i numeri romani (I, II, III...) a sinistra di un albero genealogico?",
+      "correct": "Ogni generazione successiva della famiglia, dalla più antica (I) alla più recente",
+      "distractors": [
+        "Il numero di cromosomi alterati",
+        "L'ordine di gravità clinica",
+        "Esclusivamente la presenza di gemelli lungo le generazioni rappresentate nella famiglia"
+      ],
+      "hint": "Suggerimento: osserva se il carattere salta le generazioni (recessivo), se gli uomini affetti lo trasmettono ai figli maschi (esclude legato all'X) o se solo le madri lo trasmettono (mitocondriale).",
+      "exp": "Permettono di individuare facilmente ogni individuo tramite la coppia generazione-posizione (es.: II-3)."
+    },
+    "q_098": {
+      "q": "Che cosa significa essere un individuo \"portatore\" (carrier) in un albero genealogico?",
+      "correct": "Eterozigote che porta l'allele recessivo della condizione senza manifestare il fenotipo",
+      "distractors": [
+        "Individuo che manifesta una forma grave della malattia dominante",
+        "Omozigote recessivo sintomatico",
+        "Qualsiasi individuo di sesso maschile nell'ereditarietà AD"
+      ],
+      "hint": "Suggerimento: osserva se il carattere salta le generazioni (recessivo), se gli uomini affetti lo trasmettono ai figli maschi (esclude legato all'X) o se solo le madri lo trasmettono (mitocondriale).",
+      "exp": "Frequente nei genitori di individui affetti da malattie AR e nelle donne eterozigoti per malattie XR."
+    },
+    "q_099": {
+      "q": "Perché i matrimoni consanguinei aumentano il rischio di malattie autosomiche recessive rare?",
+      "correct": "I parenti condividono una maggiore probabilità di portare lo stesso allele recessivo raro proveniente da un antenato comune",
+      "distractors": [
+        "Perché la consanguineità induce subito nuove mutazioni",
+        "Perché i parenti hanno sempre lo stesso fattore Rh",
+        "Perché trasforma gli alleli recessivi in dominanti"
+      ],
+      "hint": "Pensa alla probabilità che due parenti ereditino lo stesso allele recessivo raro da un antenato comune.",
+      "exp": "L'aumento del coefficiente di consanguineità (F) accresce la probabilità di omozigosi identica per discendenza."
+    },
+    "q_100": {
+      "q": "In un albero genealogico, una linea orizzontale che collega direttamente un quadrato e un cerchio rappresenta:",
+      "correct": "Unione / matrimonio (coppia riproduttiva)",
+      "distractors": [
+        "Relazione di fratellanza",
+        "Gemelli monozigoti",
+        "Diagnosi inconcludente lungo le generazioni rappresentate nella famiglia"
+      ],
+      "hint": "Nella convenzione NSGC degli alberi genealogici, le linee orizzontali dirette tra simboli indicano un'unione riproduttiva (doppia = consanguinea).",
+      "exp": "Una linea orizzontale doppia indica un'unione consanguinea; una linea singola indica un'unione non consanguinea."
+    },
+    "q_101": {
+      "q": "In una condizione recessiva legata al cromosoma X, tutte le figlie di un padre affetto saranno, come minimo:",
+      "correct": "Portatrici obbligate",
+      "distractors": [
+        "Sempre affette, indipendentemente dalla madre",
+        "Prive dell'allele mutato",
+        "Portatrici solo se anche la madre è portatrice"
+      ],
+      "hint": "Suggerimento: osserva se il carattere salta le generazioni (recessivo), se gli uomini affetti lo trasmettono ai figli maschi (esclude legato all'X) o se solo le madri lo trasmettono (mitocondriale).",
+      "exp": "Possono essere affette se anche la madre trasmette l'allele recessivo; in caso contrario saranno portatrici."
+    },
+    "q_102": {
+      "q": "Che cos'è un cariotipo?",
+      "correct": "L'assetto cromosomico di una cellula ordinato per dimensione e posizione del centromero",
+      "distractors": [
+        "La sequenza completa degli amminoacidi del proteoma nell'analisi citogenetica della metafase bandeggiata",
+        "Il profilo di espressione dell'mRNA di un organo",
+        "L'elenco degli SNP in una popolazione"
+      ],
+      "hint": "Suggerimento: conta il totale dei cromosomi (46 = euploide; 47 = trisomia; 45 = monosomia o traslocazione robertsoniana) e controlla la coppia sessuale.",
+      "exp": "Nella classificazione di Denver, le 22 coppie autosomiche sono raggruppate da A a G più la coppia sessuale."
+    },
+    "q_103": {
+      "q": "Quanti cromosomi possiede una cellula somatica umana euploide normale?",
+      "correct": "46 (23 coppie)",
+      "distractors": [
+        "44 (22 coppie)",
+        "48 (24 coppie)",
+        "23 (aploide)"
+      ],
+      "hint": "Suggerimento: conta il totale dei cromosomi (46 = euploide; 47 = trisomia; 45 = monosomia o traslocazione robertsoniana) e controlla la coppia sessuale.",
+      "exp": "Sono 44 autosomi (22 coppie) + 2 cromosomi sessuali (XX o XY)."
+    },
+    "q_104": {
+      "q": "Qual è la notazione ISCN per il cariotipo femminile normale?",
+      "correct": "46, XX",
+      "distractors": [
+        "46, XY",
+        "47, XX, +21",
+        "45, X"
+      ],
+      "hint": "Suggerimento: un errore nella Meiosi I colpisce il 100% dei gameti (disomici + nullisomici); rob(14;21) riduce a 45 cromosomi bilanciati; t(9;22) genera BCR-ABL1.",
+      "exp": "Numero totale di cromosomi seguito da virgola e costituzione sessuale."
+    },
+    "q_105": {
+      "q": "Qual è la notazione ISCN per il cariotipo maschile normale?",
+      "correct": "46, XY",
+      "distractors": [
+        "46, XX",
+        "47, XXY",
+        "45, Y"
+      ],
+      "hint": "Suggerimento: un errore nella Meiosi I colpisce il 100% dei gameti (disomici + nullisomici); rob(14;21) riduce a 45 cromosomi bilanciati; t(9;22) genera BCR-ABL1.",
+      "exp": "46 cromosomi in totale con un cromosoma X e un Y."
+    },
+    "q_106": {
+      "q": "Che cos'è la non-disgiunzione meiotica?",
+      "correct": "Mancata separazione degli omologhi (Meiosi I) o dei cromatidi fratelli (Meiosi II), che genera gameti aneuploidi",
+      "distractors": [
+        "Normale duplicazione della fase S",
+        "Fusione di due nuclei somatici",
+        "Eliminazione fisiologica del centromero"
+      ],
+      "hint": "Suggerimento: un errore nella Meiosi I colpisce il 100% dei gameti (disomici + nullisomici); rob(14;21) riduce a 45 cromosomi bilanciati; t(9;22) genera BCR-ABL1.",
+      "exp": "Origina gameti disomici (n+1) e nullisomici (n−1)."
+    },
+    "q_107": {
+      "q": "Che cos'è la trisomia?",
+      "correct": "Presenza di 3 copie di uno stesso cromosoma anziché 2 (2n + 1)",
+      "distractors": [
+        "Presenza di 1 sola copia (2n − 1) nell'analisi citogenetica della metafase bandeggiata",
+        "Assenza totale della coppia cromosomica",
+        "Traslocazione reciproca bilanciata"
+      ],
+      "hint": "Suggerimento: conta il totale dei cromosomi (46 = euploide; 47 = trisomia; 45 = monosomia o traslocazione robertsoniana) e controlla la coppia sessuale.",
+      "exp": "Esempi vitali nell'uomo includono +21 (Down), +18 (Edwards), +13 (Patau) e XXY."
+    },
+    "q_108": {
+      "q": "Che cos'è la monosomia?",
+      "correct": "Presenza di 1 sola copia di un cromosoma anziché della coppia abituale (2n − 1)",
+      "distractors": [
+        "Presenza di 3 copie (2n + 1)",
+        "Duplicazione di una banda G sullo stesso braccio che altera l'assetto cromosomico diploide umano",
+        "Mutazione puntiforme silente"
+      ],
+      "hint": "Mono = uno: confronta la perdita di un cromosoma della coppia (2n − 1) con l'acquisizione di uno extra (trisomia, 2n + 1).",
+      "exp": "Nell'uomo, l'unica monosomia completa vitale alla nascita è la Sindrome di Turner (45, X)."
+    },
+    "q_109": {
+      "q": "La Sindrome di Down è tipicamente dovuta a quale alterazione cromosomica?",
+      "correct": "Trisomia del cromosoma 21 (47, XX o XY, +21)",
+      "distractors": [
+        "Monosomia del cromosoma X (45, X) nell'analisi citogenetica della metafase bandeggiata",
+        "Trisomia del cromosoma 18",
+        "Cariotipo 47, XXY"
+      ],
+      "hint": "Suggerimento: conta il totale dei cromosomi (46 = euploide; 47 = trisomia; 45 = monosomia o traslocazione robertsoniana) e controlla la coppia sessuale.",
+      "exp": "Il cromosoma 21 appartiene al gruppo G (acrocentrico)."
+    },
+    "q_110": {
+      "q": "Quale cariotipo caratterizza la Sindrome di Turner?",
+      "correct": "45, X (monosomia del cromosoma X)",
+      "distractors": [
+        "47, XX, +21",
+        "47, XXY",
+        "47, XY, +13"
+      ],
+      "hint": "La Sindrome di Turner è l'unica monosomia completa vitale alla nascita nell'uomo (45 cromosomi).",
+      "exp": "Si verifica per perdita di un cromosoma sessuale (generalmente il cromosoma paterno durante la non-disgiunzione)."
+    },
+    "q_111": {
+      "q": "Quale alterazione cromosomica definisce la Sindrome di Klinefelter?",
+      "correct": "47, XXY (cromosoma X extra nel sesso maschile)",
+      "distractors": [
+        "45, X",
+        "47, XY, +21",
+        "47, XY, +18"
+      ],
+      "hint": "Conta i cromosomi sessuali: un cromosoma X aggiuntivo in un individuo con cromosoma Y determina 47 cromosomi.",
+      "exp": "Può derivare da non-disgiunzione materna (gamete XX) o paterna nella Meiosi I (gamete XY)."
+    },
+    "q_112": {
+      "q": "Qual è la differenza nei gameti formati tra non-disgiunzione nella Meiosi I e nella Meiosi II?",
+      "correct": "Nella Meiosi I tutti e 4 i gameti sono anomali (due n+1 e due n−1); nella Meiosi II solo 2 sono anomali (1 n+1, 1 n−1, 2 normali)",
+      "distractors": [
+        "Nella Meiosi I nessun gamete è colpito",
+        "Non c'è alcuna differenza nella proporzione di gameti",
+        "Solo la Meiosi II genera gameti n+1"
+      ],
+      "hint": "Suggerimento: un errore nella Meiosi I colpisce il 100% dei gameti (disomici + nullisomici); rob(14;21) riduce a 45 cromosomi bilanciati; t(9;22) genera BCR-ABL1.",
+      "exp": "Nella Meiosi I l'errore colpisce l'intera cellula prima della seconda divisione equazionale."
+    },
+    "q_113": {
+      "q": "Perché quasi tutte le aneuploidie autosomiche complete (eccetto 13, 18 e 21) sono incompatibili con la nascita?",
+      "correct": "Lo squilibrio del dosaggio genico nei grandi autosomi con molti geni essenziali rende non vitale l'embriogenesi",
+      "distractors": [
+        "Perché questi cromosomi non si condensano nella metafase",
+        "Perché lo zigote le corregge tutte dopo la 1ª segmentazione",
+        "Perché questi cromosomi vengono eliminati dallo spermatozoo"
+      ],
+      "hint": "Metti in relazione le dimensioni e la densità di geni essenziali dei cromosomi 13, 18 e 21 con quelle degli autosomi più grandi.",
+      "exp": "I cromosomi 13, 18 e 21 sono tra quelli che portano meno geni codificanti per coppia."
+    },
+    "q_114": {
+      "q": "In quale fase del ciclo cellulare vengono fotografati i cromosomi per costruire un cariotipo?",
+      "correct": "Metafase (quando raggiungono la massima condensazione)",
+      "distractors": [
+        "Interfase (cromatina diffusa)",
+        "Telofase tardiva",
+        "Fase G0 quiescente"
+      ],
+      "hint": "Suggerimento: conta il numero totale di cromosomi (46 = euploide; 47 = trisomia; 45 = monosomia o traslocazione robertsoniana) e controlla la coppia sessuale.",
+      "exp": "Si usa la colchicina per bloccare il fuso mitotico in metafase prima del bandeggio G."
+    },
+    "q_115": {
+      "q": "Che cosa distingue i cromosomi autosomici dai cromosomi sessuali?",
+      "correct": "Gli autosomi (coppie da 1 a 22) sono omologhi identici in entrambi i sessi; i sessuali (X e Y) differiscono tra XX e XY",
+      "distractors": [
+        "Gli autosomi esistono solo nei gameti",
+        "I cromosomi sessuali non portano geni funzionali",
+        "Gli autosomi non possiedono centromero"
+      ],
+      "hint": "Nel cariotipo umano (23 coppie), separa le 22 coppie comuni a entrambi i sessi dalla coppia 23 (XX o XY).",
+      "exp": "La coppia 23 determina il sesso cromosomico, mentre il cromosoma X porta anche centinaia di geni somatici."
+    },
+    "q_116": {
+      "q": "Che cos'è l'aneuploidia?",
+      "correct": "Alterazione del numero cromosomico con guadagno o perdita di uno o pochi cromosomi (non multiplo esatto di n)",
+      "distractors": [
+        "Moltiplicazione dell'intero corredo aploide (come la triploidia 3n) nell'analisi citogenetica della metafase bandeggiata",
+        "Mutazione puntiforme silente",
+        "Delezione di un singolo nucleotide nel DNA"
+      ],
+      "hint": "Confronta la perdita/guadagno di singoli cromosomi (2n ± 1) con la moltiplicazione dell'intero genoma aploide (poliploidia 3n, 4n).",
+      "exp": "Si differenzia dalle euploidie (poliploidie 3n, 4n), nelle quali è moltiplicato l'intero genoma aploide."
+    },
+    "q_117": {
+      "q": "Nel sistema CRISPR-SpCas9, qual è la funzione obbligatoria della sequenza PAM (5'-NGG-3') nel DNA bersaglio?",
+      "correct": "Servire da segnale di riconoscimento iniziale affinché Cas9 si ancori e apra il DNA prima del taglio",
+      "distractors": [
+        "Agire come codone di stop per interrompere la traduzione di Cas9 durante il riconoscimento del bersaglio da parte del complesso",
+        "Legare i frammenti di Okazaki dopo l'editing",
+        "Rimuovere gli introni dall'RNA guida (sgRNA) nel nucleo"
+      ],
+      "hint": "Senza il motivo PAM adiacente al protospaziatore, Cas9 non svolge neppure localmente la doppia elica.",
+      "exp": "SpCas9 riconosce 5'-NGG-3' sul filamento non bersaglio; solo allora appaia il gRNA (R-loop) e taglia 3 pb a monte del PAM."
+    },
+    "q_118": {
+      "q": "Qual è la principale differenza tra le vie di riparazione NHEJ e HDR dopo una rottura a doppio filamento (DSB) indotta da CRISPR-Cas9?",
+      "correct": "NHEJ unisce direttamente le estremità generando indel (ideale per il knockout); HDR usa uno stampo donatore per un editing preciso",
+      "distractors": [
+        "NHEJ sostituisce esattamente 1 nucleotide senza errori; HDR elimina sempre l'intero cromosoma",
+        "NHEJ avviene solo nei batteri; HDR avviene solo nei virus a RNA",
+        "Entrambe producono esclusivamente mutazioni silenti senza alterare le proteine"
+      ],
+      "hint": "Pensa a quale via necessita di un DNA donatore (template) fornito dal ricercatore.",
+      "exp": "NHEJ (Non-Homologous End Joining) è rapida e soggetta a indel/frameshift; HDR (Homology-Directed Repair) copia la sequenza esatta dello stampo donatore."
+    },
+    "q_119": {
+      "q": "Rispetto a SpCas9, quale caratteristica distingue la nucleasi LbCas12a (Cpf1)?",
+      "correct": "Riconosce un PAM ricco in T (5'-TTTV-3') all'estremità 5' del protospaziatore e genera un taglio sfalsato (5'-overhang)",
+      "distractors": [
+        "Riconosce solo 5'-NGG-3' e genera esclusivamente un taglio netto (blunt end) durante il riconoscimento del bersaglio da parte del complesso",
+        "Non necessita di RNA guida, riconoscendo direttamente le proteine",
+        "Agisce solo sull'mRNA senza tagliare il DNA"
+      ],
+      "hint": "Ricorda il tipo di estremità coesiva prodotta da Cas12a e la composizione del suo PAM.",
+      "exp": "Cas12a utilizza un PAM 5'-TTTV-3' a monte (5') ed effettua un taglio sfalsato (+18/+23 nt), lasciando estremità coesive 5'-overhang."
+    },
+    "q_120": {
+      "q": "Perché la progettazione di uno stampo donatore HDR include spesso una mutazione silente nel sito PAM (5'-NGG-3')?",
+      "correct": "Per impedire a Cas9 di riconoscere e ritagliare il DNA già editato, senza alterare l'amminoacido codificato",
+      "distractors": [
+        "Per aumentare il tasso di tagli off-target in altri cromosomi durante il riconoscimento del bersaglio da parte del complesso",
+        "Per trasformare il gene editato in un introne non tradotto",
+        "Per impedire il legame dell'RNA polimerasi II al promotore"
+      ],
+      "hint": "Che cosa succede se il complesso Cas9-sgRNA rimane attivo nella cellula e il PAM resta intatto dopo la riparazione?",
+      "exp": "Se il PAM rimane intatto dopo l'HDR, Cas9 può tagliare di nuovo e indurre indel tramite NHEJ, distruggendo l'editing desiderato."
+    },
+    "q_121": {
+      "q": "Nella specificità dell'RNA guida (sgRNA) di 20 nt in SpCas9, perché la regione Seed (8–10 nt prossimali al PAM) è critica?",
+      "correct": "Eventuali disappaiamenti (mismatch) in questa regione impediscono la formazione stabile dell'R-loop e bloccano il taglio",
+      "distractors": [
+        "È l'unica parte dell'sgRNA tradotta in proteina dal ribosoma",
+        "È il punto in cui avviene l'aggiunta della coda poli-A dell'RNA guida",
+        "In questa regione qualsiasi errore aumenta l'efficienza di taglio del 100% senza dipendere dall'appaiamento complementare"
+      ],
+      "hint": "L'appaiamento dell'R-loop inizia proprio a ridosso del PAM.",
+      "exp": "La nucleazione dell'ibrido RNA:DNA inizia nella regione Seed prossimale al PAM; i mismatch in questa zona riducono drasticamente il rischio di taglio off-target."
+    },
+    "q_122": {
+      "q": "Perché le sequenze di sgRNA contenenti tratti di quattro o più timine consecutive (TTTT) vengono penalizzate nella progettazione CRISPR?",
+      "correct": "Perché TTTT funziona come segnale di terminazione prematura per l'RNA polimerasi III (promotore U6)",
+      "distractors": [
+        "Perché TTTT distrugge il dominio HNH della proteina Cas9",
+        "Perché l'uracile non riesce a formare legami a idrogeno con l'adenina",
+        "Perché impedisce la replicazione del plasmide in E. coli"
+      ],
+      "hint": "Ricorda quale RNA polimerasi trascrive l'sgRNA dal promotore U6 nelle cellule eucariotiche.",
+      "exp": "I promotori U6/H1 reclutano l'RNA Pol III, che interrompe la trascrizione quando incontra una sequenza poli-T (TTTT), troncando l'sgRNA."
+    },
+    "q_123": {
+      "q": "[Esame di Stato] La produzione di insulina umana ricombinante in batteri Escherichia coli è biologicamente possibile solo grazie a quale proprietà del codice genetico?",
+      "correct": "Universalità — gli stessi codoni specificano gli stessi amminoacidi nei batteri e nell'uomo",
+      "distractors": [
+        "Ambiguità — uno stesso codone può codificare vari amminoacidi diversi nel complesso enzimatico nucleare",
+        "Esclusività eucariotica — solo i batteri possiedono ribosomi 80S",
+        "Reversibilità — le proteine batteriche vengono convertite in DNA umano"
+      ],
+      "hint": "Come riesce un batterio a \"leggere\" un gene umano e ad assemblare esattamente la stessa proteina?",
+      "exp": "Essendo pressoché universale, il codice genetico permette ai ribosomi batterici di tradurre correttamente il cDNA umano dell'insulina."
+    },
+    "q_124": {
+      "q": "[Esame di Stato] Nell'anemia falciforme, una singola sostituzione (GAG → GUG nell'mRNA) cambia l'acido glutammico in valina nella β-globina. Pur alterando solo 1 di 146 amminoacidi, l'impatto clinico è grave perché:",
+      "correct": "Sostituisce un amminoacido polare/acido con uno apolare/idrofobico sulla superficie, promuovendo la polimerizzazione della deossi-HbS",
+      "distractors": [
+        "Interrompe immediatamente la traduzione al codone 6 generando un codone di stop",
+        "Fa scorrere l'intero quadro di lettura (frameshift) dei restanti 140 amminoacidi",
+        "Impedisce la trascrizione del gene HBB nel nucleo cellulare"
+      ],
+      "hint": "Confronta la polarità (idropatia) dell'acido glutammico con quella della valina.",
+      "exp": "La valina idrofobica crea un punto di incastro con tasche idrofobiche dei tetrameri vicini, formando fibre rigide che deformano il globulo rosso a falce."
+    },
+    "q_125": {
+      "q": "[Esame di Stato] In un centro trasfusionale, un paziente con fenotipo sanguigno di gruppo O necessita di una trasfusione di globuli rossi concentrati. Sapendo che il sistema ABO coinvolge codominanza e alleli multipli (Iᴬ, Iᴮ, i), quali genotipi parentali possono generare un figlio di gruppo O?",
+      "correct": "Una coppia con fenotipi A (Iᴬi) e B (Iᴮi)",
+      "distractors": [
+        "Un padre AB (IᴬIᴮ) e una madre O (ii), che hanno il 50% di probabilità di avere un figlio di gruppo O",
+        "Due genitori omozigoti dominanti (IᴬIᴬ × IᴮIᴮ)",
+        "Solo coppie in cui entrambi i genitori siano obbligatoriamente di gruppo O"
+      ],
+      "hint": "Per nascere ii (gruppo O), il figlio deve ricevere un allele i dal padre E un allele i dalla madre.",
+      "exp": "I genitori eterozigoti Iᴬi × Iᴮi possono trasmettere contemporaneamente l'allele i (probabilità del 25%), dando origine a un figlio ii (gruppo O)."
+    },
+    "q_126": {
+      "q": "[Esame di Stato] L'uso indiscriminato di antibiotici negli ospedali ha accelerato la comparsa di \"superbatteri\". Alla luce della genetica di popolazioni, quale meccanismo spiega correttamente questo fenomeno?",
+      "correct": "Selezione naturale direzionale: mutanti resistenti preesistenti sopravvivono all'antibiotico e aumentano la loro frequenza allelica",
+      "distractors": [
+        "L'antibiotico induce intenzionalmente mutazioni benefiche affinché il batterio si adatti",
+        "Equilibrio di Hardy-Weinberg perfetto, mantenendo costanti tutte le frequenze alleliche in popolazioni con dimensione effettiva ridotta",
+        "Assenza totale di variabilità genetica nelle colonie batteriche originali"
+      ],
+      "hint": "Le mutazioni avvengono casualmente prima o dopo il contatto con l'antibiotico?",
+      "exp": "La variazione insorge casualmente (mutazione/trasferimento orizzontale); l'antibiotico agisce come agente selettivo aumentando la fitness relativa dei batteri resistenti."
+    },
+    "q_127": {
+      "q": "[Esame di Stato] Negli esami del cariotipo fetale prenatale, il referto 47, XY, +21 rivela un'aneuploidia autosomica compatibile con la sindrome di Down. La causa cellulare più frequente di questa condizione è:",
+      "correct": "Non-disgiunzione dei cromosomi omologhi (o dei cromatidi fratelli) della coppia 21 durante la meiosi parentale",
+      "distractors": [
+        "Rottura dei legami peptidici durante la traduzione sul ribosoma",
+        "Sostituzione di una singola base azotata sul braccio corto del cromosoma 5",
+        "Duplicazione completa di tutte le 23 coppie cromosomiche (tetraploidia 4n)"
+      ],
+      "hint": "Come fa un gamete a ritrovarsi con due copie del cromosoma 21 (n + 1) invece di una sola?",
+      "exp": "La mancata separazione cromosomica nella meiosi I (più comune) o nella meiosi II genera un gamete n + 1, che fecondando un gamete n forma uno zigote 2n + 1."
+    },
+    "q_128": {
+      "q": "[Esame di Stato] Nel 2023 è stata approvata la prima terapia genica basata su CRISPR-Cas9 per l'anemia falciforme (Casgevy), che modifica ex vivo le cellule staminali ematopoietiche del paziente per riattivare l'emoglobina fetale (HbF). Questa terapia agisce:",
+      "correct": "Inattivando tramite NHEJ l'enhancer eritroide del gene repressore BCL11A, liberando la trascrizione della γ-globina fetale",
+      "distractors": [
+        "Inserendo geni di batteri fotosintetici nel nucleo dei globuli rossi maturi nella finestra catalitica dell'endonucleasi",
+        "Sostituendo tutti i cromosomi del paziente con un cariotipo sintetico",
+        "Inibendo permanentemente tutti i ribosomi del midollo osseo"
+      ],
+      "hint": "L'HbF non presenta la catena β mutata; disattivare il \"freno\" (repressore BCL11A) riattiva la produzione di emoglobina fetale funzionale.",
+      "exp": "Il taglio mirato nel sito GATA1 dell'enhancer di BCL11A riduce questo repressore solo nella linea eritroide, riattivando un'HbF (α₂γ₂) funzionale."
+    },
+    "q_129": {
+      "q": "[Esame di Stato · Biotecnologie] Nella diagnosi molecolare dell'anemia falciforme mediante PCR-RFLP con l'enzima DdeI (sito 5'-CTNAG-3'), la sostituzione GAG → GTG (HbS) abolisce il sito di taglio nell'esone 1 di HBB. Analizzando un gel di elettroforesi di una coppia eterozigote (HbAS × HbAS), quale pattern diagnostica un figlio omozigote HbSS?",
+      "correct": "Solo la banda lunga non tagliata (senza bande più corte derivanti dal taglio di DdeI)",
+      "distractors": [
+        "Due bande corte identiche al pattern omozigote normale HbAA",
+        "Tre bande simultanee (una non tagliata e due tagliate), identico ai genitori eterozigoti",
+        "Assenza totale di DNA amplificato nella PCR a causa della mutazione puntiforme"
+      ],
+      "hint": "Se entrambi gli alleli hanno perso il sito di riconoscimento dell'enzima di restrizione DdeI, l'amplicone rimane integro dopo la digestione.",
+      "exp": "Negli omozigoti HbSS (privi del sito DdeI su entrambi gli alleli), non avviene alcun taglio e si osserva solo il frammento integro più grande, a differenza di HbAA (2 frammenti) e HbAS (3 bande)."
+    },
+    "q_130": {
+      "q": "[Esame di Stato · Genetica clinica] Una coppia fenotipicamente normale ha un figlio maschio affetto da una rara malattia recessiva legata al cromosoma X (XR). Qual è la probabilità che la prossima gravidanza risulti in un maschio affetto?",
+      "correct": "25% (50% di probabilità che nasca maschio × 50% di ereditare il cromosoma X mutato materno)",
+      "distractors": [
+        "50% indipendentemente dal sesso biologico fetale",
+        "0%, poiché il padre è fenotipicamente normale e non trasmette l'allele",
+        "100% tra i figli maschi, poiché tutte le madri portatrici trasmettono l'allele lungo le generazioni rappresentate nella famiglia"
+      ],
+      "hint": "La madre è obbligatoriamente eterozigote portatrice (XᴬXᵃ). Calcola P(maschio) × P(ricevere Xᵃ).",
+      "exp": "Essendo la madre portatrice obbligata (XᴬXᵃ) e il padre XᴬY, 1 gravidanza su 4 (XᵃY) genera un maschio affetto (25% complessivo; 50% considerando solo i figli maschi)."
+    },
+    "q_131": {
+      "q": "[Esame di Stato · Bioetica e terapia genica] Nella terapia genica approvata per l'anemia falciforme (es.: editing ex vivo di cellule staminali ematopoietiche con CRISPR), perché la modifica non viene trasmessa ai figli del paziente trattato?",
+      "correct": "Perché l'editing avviene solo nelle cellule somatiche, preservando intatte le cellule germinali (gameti)",
+      "distractors": [
+        "Perché il sistema CRISPR-Cas9 degrada automaticamente tutti i gameti dopo l'infusione midollare nella finestra catalitica dell'endonucleasi",
+        "Perché le cellule staminali ematopoietiche non possiedono DNA nucleare né cromosomi omologhi",
+        "Perché le modifiche generate da NHEJ vengono revertite spontaneamente durante la fecondazione"
+      ],
+      "hint": "Distingui le alterazioni genetiche nelle cellule somatiche (tessuto ematopoietico) dalle alterazioni nella linea germinale.",
+      "exp": "Solo le varianti presenti nei gameti (cellule uovo/spermatozoi) sono ereditabili; gli editing somatici ex vivo restano confinati al paziente trattato."
+    },
+    "q_132": {
+      "q": "[Cap. 2 · Regola di Chargaff] Una molecola di DNA a doppia elica presenta il 28% di adenina (A). In base alla regola di Chargaff, qual è la percentuale attesa di guanina (G)?",
+      "correct": "22%",
+      "distractors": [
+        "28%, mantenendo un rapporto 1:1 con l'adenina",
+        "44%, corrispondente al complemento diretto di A + T",
+        "14%, la metà della percentuale di adenina"
+      ],
+      "hint": "Nel doppio filamento: %A = %T e %G = %C, per un totale del 100%.",
+      "exp": "Se %A = 28%, allora %T = 28% (%A + %T = 56%). Il restante 44% appartiene equamente a C e G (%G = %C = 22%)."
+    },
+    "q_133": {
+      "q": "[Cap. 2 · Struttura del DNA] Perché una regione di DNA ricca di coppie G≡C ha una temperatura di denaturazione (Tm) più alta rispetto a una regione ricca di coppie A=T?",
+      "correct": "Perché l'appaiamento G≡C forma 3 legami (ponti) a idrogeno, mentre A=T ne forma solo 2",
+      "distractors": [
+        "Perché le coppie G≡C contengono uracile al posto della timina",
+        "Perché il legame fosfodiestere esiste solo tra guanina e citosina",
+        "Perché A e T sono entrambe pirimidine a singolo anello"
+      ],
+      "hint": "Confronta il numero di ponti a idrogeno tra le basi complementari del DNA.",
+      "exp": "Ogni coppia G≡C stabilizza la doppia elica con 3 legami a idrogeno (oltre a un maggiore impilamento π), richiedendo più energia termica per separare i filamenti."
+    },
+    "q_134": {
+      "q": "[Cap. 2 · Antiparallelismo] Nella doppia elica di DNA di Watson e Crick, perché l'appaiamento avviene sempre tra una purina (A/G) e una pirimidina (T/C) su filamenti antiparalleli?",
+      "correct": "Per mantenere costante il diametro (~2 nm) della doppia elica lungo l'intera molecola",
+      "distractors": [
+        "Per permettere a entrambi i filamenti di scorrere nella stessa direzione 5'→3'",
+        "Affinché l'RNA polimerasi sintetizzi le proteine direttamente sul DNA durante la sintesi degli acidi nucleici",
+        "Per eliminare i gruppi fosfato dallo scheletro zucchero-fosfato"
+      ],
+      "hint": "Le purine possiedono 2 anelli aromatici e le pirimidine 1 anello. Che cosa accadrebbe se si appaiassero due purine?",
+      "exp": "Appaiare sempre 1 purina (2 anelli) + 1 pirimidina (1 anello) garantisce una larghezza uniforme di 3 anelli (~2 nm), evitando distorsioni steriche nell'elica antiparallela 5'→3' / 3'→5'."
+    },
+    "q_135": {
+      "q": "[Operone lac · Jacob & Monod] In Escherichia coli coltivato in un terreno ricco contemporaneamente di glucosio e lattosio, l'espressione di lacZYA rimane bassa finché il glucosio non si esaurisce perché:",
+      "correct": "Manca il complesso attivatore cAMP-CAP a causa dell'inibizione dell'adenilato ciclasi (repressione da catabolita)",
+      "distractors": [
+        "Il lattosio impedisce all'RNA polimerasi di riconoscere qualsiasi promotore nella risposta cellulare allo stimolo metabolico",
+        "Il repressore LacI si lega irreversibilmente al glucosio sull'operatore",
+        "La proteina cAMP-CAP blocca i ribosomi 70S"
+      ],
+      "hint": "Anche con LacI staccato dall'allolattosio, l'RNA polimerasi ha bisogno del reclutamento di cAMP-CAP.",
+      "exp": "Alte concentrazioni di glucosio mantengono basso il cAMP (oltre a far sì che EIIA^Glc inibisca LacY); senza cAMP-CAP sul sito CAP, l'RNA polimerasi batterica (RNAP) ha un'affinità basale minima per il promotore lac."
+    },
+    "q_136": {
+      "q": "[Operone lac · Merodiploidi] Un ceppo merodiploide F' lacI⁻ Oᶜ lacZ⁺ / lacI⁺ O⁺ lacZ⁻ viene coltivato senza lattosio (basso glucosio). Il fenotipo atteso per la sintesi della β-galattosidasi (lacZ⁺) sarà:",
+      "correct": "Costitutivo (sempre attivo), poiché l'operatore mutante Oᶜ agisce in cis permettendo la trascrizione dell'allele lacZ⁺ adiacente anche con LacI⁺ funzionale",
+      "distractors": [
+        "Totalmente represso, poiché lacI⁺ agisce in trans e silenzia Oᶜ",
+        "Inattivo per assenza del gene lacY sul cromosoma",
+        "Inducibile solo ad alte concentrazioni di glucosio"
+      ],
+      "hint": "Gli operatori (Oᶜ) sono elementi regolatori agenti in cis; le proteine (LacI) agiscono in trans.",
+      "exp": "Oᶜ non lega il repressore LacI⁺. Poiché lacZ⁺ è associato in cis a Oᶜ, la β-galattosidasi viene espressa costitutivamente."
+    },
+    "q_137": {
+      "q": "[Operone lac · Super-repressore lacIˢ] In un merodiploide F' lacIˢ O⁺ lacZ⁺ / lacI⁺ O⁺ lacZ⁻ esposto al lattosio, si osserva assenza di β-galattosidasi perché:",
+      "correct": "La subunità mutante LacIˢ domina in trans (dominante negativo), legandosi a O⁺ senza rispondere all'allolattosio",
+      "distractors": [
+        "Il plasmide F' impedisce la replicazione del cromosoma batterico",
+        "L'allolattosio distrugge esclusivamente l'mRNA di lacI⁺",
+        "La mutazione lacIˢ converte il promotore lac in un terminatore trpL"
+      ],
+      "hint": "L'allele lacIˢ perde affinità per l'induttore allolattosio, ma mantiene il dominio di legame al DNA.",
+      "exp": "Le proteine LacI diffondono in trans; pertanto lacIˢ è dominante su lacI⁺ e blocca l'operatore O⁺ anche in presenza di lattosio."
+    },
+    "q_138": {
+      "q": "[Operone trp · Attenuazione] In carenza intracellulare di triptofano, il ribosoma si arresta sui due codoni UGG del peptide leader trpL (14 aa), favorendo quale struttura secondaria nell'RNA nascente?",
+      "correct": "Appaiamento antiterminatore tra i segmenti 2 e 3, impedendo la formazione della forcina terminatrice 3–4",
+      "distractors": [
+        "Forcina terminatrice 3–4 seguita da una coda poli-U che provoca l'arresto dell'RNA polimerasi nella risposta cellulare allo stimolo metabolico",
+        "Legame covalente dell'olorepressore TrpR al ribosoma 70S",
+        "Escissione dell'introne trpL da parte dello spliceosoma U1–U6"
+      ],
+      "hint": "Quando il ribosoma copre il segmento 1 e si ferma su UGG-UGG, i segmenti 2 e 3 restano liberi di appaiarsi.",
+      "exp": "L'arresto sui codoni Trp (UGG-UGG) espone il segmento 2, che si appaia con il 3 (antiterminatore), consentendo all'RNA polimerasi di trascrivere trpEDCBA."
+    },
+    "q_139": {
+      "q": "[Operone trp · Accoppiamento procariotico] Qualora una mutazione elimini il codone di inizio AUG di trpL (impedendo l'ingresso di qualsiasi ribosoma), quale sarà la conseguenza anche in assenza di triptofano?",
+      "correct": "Attenuazione costitutiva (~1%) con formazione delle forcine 1–2 e del terminatore 3–4",
+      "distractors": [
+        "Trascrizione massima di trpEDCBA indipendente da TrpR",
+        "Formazione permanente dell'antiterminatore 2–3",
+        "Attivazione della via di riparazione per escissione di nucleotidi nel controllo post-trascrizionale dell'espressione genica"
+      ],
+      "hint": "Senza un ribosoma che copra il segmento 1, 1 si appaia con 2 e lascia 3 libero di appaiarsi con 4.",
+      "exp": "Senza traduzione accoppiata di trpL, l'RNA polimerasi forma le strutture stelo-ansa 1–2 e 3–4 (terminatore Rho-indipendente), spegnendo l'operone."
+    },
+    "q_140": {
+      "q": "[Riparazione del DNA · NER] I pazienti con xeroderma pigmentoso sviluppano gravi ustioni e tumori cutanei precoci dopo esposizione solare a causa di difetti enzimatici nella via NER, che normalmente rimuove:",
+      "correct": "Dimeri di pirimidina (CPD e 6-4PP) e addotti voluminosi che distorcono la doppia elica del DNA",
+      "distractors": [
+        "Basi metilate fisiologiche nelle isole CpG",
+        "Rotture cromosomiche durante il crossing-over mitocondriale modulando il tasso trascrizionale del gene bersaglio",
+        "Codoni di stop normali all'estremità 3' degli esoni"
+      ],
+      "hint": "La radiazione UVB crea legami covalenti anomali tra timine/citosine adiacenti sullo stesso filamento.",
+      "exp": "La riparazione per escissione di nucleotidi (NER) rimuove oligonucleotidi (~24–32 nt) contenenti dimeri indotti dagli UV che distorcono l'elica."
+    },
+    "q_141": {
+      "q": "[Riparazione del DNA · NHEJ vs HR] Perché le mutazioni bialleliche in LIG4 (DNA Ligasi IV) causano Immunodeficienza Combinata Grave (SCID radiosensibile) e microcefalia?",
+      "correct": "Perché LIG4 agisce nel complesso XRCC4–XLF–LIG4 della via NHEJ, essenziale per saldare le rotture a doppio filamento (DSB) in G0/G1 e nella ricombinazione V(D)J dei linfociti",
+      "distractors": [
+        "Perché LIG4 sostituisce i primer di RNA sul filamento guida in fase S",
+        "Perché LIG4 corregge le basi ossidate 8-oxoG tramite la glicosilasi OGG1",
+        "Perché LIG4 metila i promotori materni sul cromosoma 15"
+      ],
+      "hint": "La diversificazione delle immunoglobuline V(D)J dipende dalla giunzione delle estremità non omologhe (NHEJ).",
+      "exp": "LIG4 appartiene esclusivamente alla via NHEJ (insieme a Ku70/Ku80 e DNA-PKcs); la sua perdita causa un difetto nella riparazione delle DSB in G1 e l'arresto della maturazione linfocitaria V(D)J."
+    },
+    "q_142": {
+      "q": "[Oncologia di precisione · Letalità sintetica] Perché gli inibitori di PARP1 (es. Olaparib) eliminano selettivamente le cellule tumorali BRCA1/2⁻/⁻ risparmiando i tessuti somatici eterozigoti (BRCA⁺/⁻) del paziente?",
+      "correct": "I PARPi intrappolano PARP1 sulle SSB generando DSB in replicazione; le cellule BRCA⁺/⁻ mantengono una ricombinazione omologa funzionale, mentre il tumore post-LOH (BRCA⁻/⁻) subisce collasso mitotico",
+      "distractors": [
+        "Olaparib riesce ad attraversare solo la membrana delle cellule con cromosoma Philadelphia",
+        "I tessuti normali utilizzano uracile al posto della timina per evitare rotture",
+        "Le cellule BRCA⁻/⁻ subiscono un'attivazione compensatoria della telomerasi TERC"
+      ],
+      "hint": "Confronta la riserva di ricombinazione omologa (HR) tra le cellule somatiche BRCA⁺/⁻ e il tumore che ha perso il 2° allele (LOH).",
+      "exp": "La perdita di entrambi i bracci di riparazione (PARP1 inibita + HR assente in BRCA⁻/⁻) illustra la letalità sintetica; le cellule BRCA⁺/⁻ preservano l'HR tramite l'allele selvatico."
+    },
+    "q_143": {
+      "q": "[Epigenetica · Cromatina] In che modo l'iperacetilazione delle lisine sulle code istoniche (da parte degli enzimi HAT) altera l'espressione genica senza modificare la sequenza del DNA?",
+      "correct": "Neutralizza le cariche positive delle lisine, riducendo l'affinità per il DNA negativo e aprendo l'eucromatina alla RNA polimerasi",
+      "distractors": [
+        "Aggiunge gruppi metilici alle citosine per reclutare MeCP2 e condensare la fibra",
+        "Sostituisce i nucleotidi C con T nei promotori TATA",
+        "Taglia gli introni GU–AG nel nucleo senza lo spliceosoma"
+      ],
+      "hint": "Il DNA ha uno scheletro fosfato negativo e le lisine non acetilate hanno carica positiva.",
+      "exp": "Le acetiltransferasi istoniche (HAT) rimuovono la forte attrazione elettrostatica istone(+)/DNA(−), decompattando la cromatina in eucromatina attiva."
+    },
+    "q_144": {
+      "q": "[Imprinting 15q11-q13 · Diagnosi] Un bambino presenta atassia severa, crisi epilettiche e sorriso frequente tipici della sindrome di Angelman, ma il test MS-MLPA mostra un pattern di metilazione normale 50%/50% in SNRPN. L'ipotesi prioritaria è:",
+      "correct": "Mutazione puntiforme patogenica in UBE3A sull'allele materno (~10–15% dei casi di Angelman), rilevabile solo mediante sequenziamento di UBE3A",
+      "distractors": [
+        "Estesa delezione materna in 15q11-q13 (che mostrerebbe 0% di banda materna metilata)",
+        "Disomia uniparentale paterna 15q (che mostrerebbe un pattern 100% paterno non metilato)",
+        "Trisomia libera del cromosoma 21"
+      ],
+      "hint": "Se la copia materna è fisicamente presente e presenta un imprinting corretto in SNRPN, il difetto può essere ristretto alla sequenza codificante di UBE3A.",
+      "exp": "La delezione materna e la UPD paterna alterano l'MS-MLPA in SNRPN; le varianti LOF puntiformi in UBE3A materno preservano una metilazione normale e richiedono sequenziamento."
+    },
+    "q_145": {
+      "q": "[Inattivazione dell'X · Corpo di Barr] Negli individui 46,XX, l'lncRNA XIST riveste in cis uno dei cromosomi X promuovendone il silenziamento tramite PRC2 (H3K27me3). Riguardo ai geni di questo X inattivo (Xi):",
+      "correct": "Circa il 15–20% sfugge all'inattivazione, incluse le regioni pseudoautosomiche PAR1/PAR2 e geni dispersi sul braccio corto (Xp)",
+      "distractors": [
+        "Il 100% dei geni di Xi è silenziato irreversibilmente, inclusa PAR1",
+        "XIST viene tradotto in una proteina citosolica legata ai ribosomi 80S",
+        "Gli uomini 46,XY presentano 1 corpo di Barr nei leucociti normali"
+      ],
+      "hint": "I geni che sfuggono all'inattivazione spiegano perché 45,X (Turner) e 47,XXY (Klinefelter) presentano un fenotipo clinico distinto da 46,XX/XY.",
+      "exp": "I geni in PAR1/PAR2 possiedono omologhi sul cromosoma Y e diversi geni di Xp sfuggono al silenziamento mediato da XIST."
+    },
+    "q_146": {
+      "q": "[NMD · Regola dei 50–55 nt] Una mutazione nonsenso insorge nel penultimo esone, a soli 35 nucleotidi a monte dell'ultima giunzione esone-esone (EJC). Secondo Nagy & Maquat, il trascritto tende a:",
+      "correct": "Sfuggire all'NMD con spiazzamento dell'ultimo EJC da parte del ribosoma",
+      "distractors": [
+        "Subire una degradazione totale accelerata per eccesso di EJC all'estremità 3'",
+        "Essere convertito in DNA complementare dalla telomerasi",
+        "Perdere il Cap 5' prima di lasciare il nucleo"
+      ],
+      "hint": "Confronta la distanza di 35 nt con la soglia canonica di 50–55 nt a monte dell'ultima giunzione.",
+      "exp": "Poiché l'EJC risiede ~20–24 nt a monte della giunzione e il ribosoma copre ~15–25 nt in avanti, i PTC a <50 nt spiazzano l'ultimo EJC e sfuggono all'NMD, producendo una proteina troncata."
+    },
+    "q_147": {
+      "q": "[NMD · Eccezioni canoniche] In quale situazione un codone di stop prematuro (PTC) già situato all'interno dell'ultimo esone codificante riesce comunque ad attivare il decadimento mediato da NMD?",
+      "correct": "Quando è presente un introne nella regione 3'-UTR a più di 50–55 nt a valle dello STOP, che deposita un EJC post-terminazione",
+      "distractors": [
+        "Quando il PTC si trova nei primi 50 nt dopo il codone AUG iniziale (start-proximal) nella risposta cellulare allo stimolo metabolico",
+        "Quando la coda poli-A interagisce normalmente con PABP1 senza EJC a valle",
+        "Nei batteri che accoppiano RNA polimerasi e ribosoma 70S"
+      ],
+      "hint": "L'attivazione dell'NMD dipende dalla presenza di un EJC residuo >50–55 nt dopo lo STOP, anche se fuori dalla CDS.",
+      "exp": "Gli introni funzionali nella 3'-UTR lasciano EJC oltre l'ultimo codone di stop della CDS, reclutando UPF1 anche quando il PTC si trova nell'ultimo esone codificante."
+    },
+    "q_148": {
+      "q": "[NMD · Fuga prossimale allo start] Le varianti nonsenso nei primi ~100 nt codificanti dopo l'AUG subiscono spesso una minore degradazione da NMD rispetto ai PTC al centro del gene perché:",
+      "correct": "La vicinanza al complesso Cap/PABPC1–eIF4G e il reinizio traduzionale su metionine a valle attenuano l'attivazione di UPF1",
+      "distractors": [
+        "La RNA polimerasi riscrive il codone di stop in tirosina",
+        "Non esistono legami a idrogeno nei primi 100 nt del DNA",
+        "Gli esoni iniziali vengono sempre rimossi nel citoplasma"
+      ],
+      "hint": "Valuta il ruolo dell'architettura circolare m⁷G–eIF4G–PABPC1 nella traduzione iniziale.",
+      "exp": "Studi pan-genomici (Lindeboom 2016) mostrano una fuga start-proximal fino a ~100–150 nt dall'AUG dovuta alla prossimità fisica con PABPC1/eIF4G e al reinizio."
+    },
+    "q_149": {
+      "q": "[Farmacogenetica · CYP2D6] Perché le linee guida CPIC raccomandano di evitare la codeina nei pazienti metabolizzatori lenti (PM, CYP2D6 *4/*4, Activity Score = 0)?",
+      "correct": "La codeina è un profarmaco che dipende da CYP2D6 per essere convertita in morfina attiva, determinando un fallimento analgesico",
+      "distractors": [
+        "I metabolizzatori lenti convertono la codeina 10× più rapidamente in morfina letale nell'interpretazione diagnostica del pannello molecolare",
+        "L'allele *4/*4 blocca direttamente l'assorbimento gastrico del paracetamolo",
+        "CYP2D6 agisce nella degradazione nucleare degli introni U12"
+      ],
+      "hint": "Distingui tra l'attivazione metabolica di un profarmaco e la clearance/eliminazione.",
+      "exp": "Nei CYP2D6 PM (AS = 0), non avviene la O-demetilazione della codeina in morfina, portando a inefficacia terapeutica (mentre i metabolizzatori ultrarapidi UM *1/*1×N generano tossicità)."
+    },
+    "q_150": {
+      "q": "[Farmacogenetica · CPIC 2019 CYP2D6] Con l'armonizzazione CPIC/DPWG (Caudle 2019), l'allele a funzione ridotta CYP2D6 *10 riceve il valore 0,25. Di conseguenza, qual è l'Activity Score (AS) e il fenotipo del diplotipo *1/*10?",
+      "correct": "AS = 1,25 → Metabolizzatore Normale (NM)",
+      "distractors": [
+        "AS = 0,5 → Metabolizzatore Lento (PM)",
+        "AS = 3,0 → Metabolizzatore Ultrarapido (UM)",
+        "AS = 0,0 → Indicazione ad aumentare la dose del 300%"
+      ],
+      "hint": "Nella revisione del 2019, *10 è stato ricalibrato da 0,5 a 0,25, portando *1/*10 a 1,25.",
+      "exp": "Con *1 = 1,0 e *10 = 0,25, il diplotipo *1/*10 somma AS = 1,25 (Metabolizzatore Normale nella nuova scala CPIC ≥1,25)."
+    },
+    "q_151": {
+      "q": "[Farmacogenetica · DPYD e 5-FU] Paziente oncologico eterozigote per la variante a funzione ridotta HapB3 nel gene DPYD (diplotipo *1/HapB3, AS = 1,5). Secondo le linee guida CPIC per le fluoropirimidine:",
+      "correct": "Ridurre la dose iniziale di 5-fluorouracile o capecitabina del 50% già a partire da AS = 1,5 per il rischio di tossicità ematologica/mucosite",
+      "distractors": [
+        "Mantenere il 100% della dose standard senza aggiustamenti, poiché solo AS = 0 richiede una modifica",
+        "Sospendere qualsiasi antibiotico e raddoppiare l'infusione di 5-FU",
+        "Sostituire con simvastatina 80 mg/giorno"
+      ],
+      "hint": "Dall'aggiornamento CPIC (2018+), sia AS = 1,0 sia AS = 1,5 richiedono una riduzione iniziale del 50%.",
+      "exp": "DPYD degrada >80% del 5-FU; una riduzione del 25% dell'attività totale (AS 1,5 in *1/HapB3) richiede già un taglio del 50% della dose iniziale con successiva titolazione."
+    },
+    "q_152": {
+      "q": "[Farmacogenetica · SLCO1B1 e warfarin] Quale associazione corretta collega la variante farmacogenetica all'effetto farmacocinetico o farmacodinamico clinico?",
+      "correct": "SLCO1B1 c.521T>C riduce la captazione epatica della simvastatina tramite OATP1B1 (↑AUC plasmatica e miopatia); VKORC1 −1639G>A aumenta la sensibilità al warfarin",
+      "distractors": [
+        "SLCO1B1 *5/*5 accelera l'eliminazione biliare delle statine richiedendo dosi triplicate",
+        "VKORC1 −1639AA rende il paziente completamente resistente agli anticoagulanti orali",
+        "CYP2C9 *2/*3 elimina la necessità di monitorare l'INR"
+      ],
+      "hint": "OATP1B1 è un trasportatore di influsso nell'epatocita; una minore captazione eleva i livelli muscolari della statina.",
+      "exp": "Una funzione ridotta di SLCO1B1 aumenta la concentrazione ematica di simvastatina (~220% in *5/*5), causando miopatia; VKORC1 A riduce l'espressione del bersaglio, richiedendo meno warfarin."
+    },
+    "q_153": {
+      "q": "[Mini-NGS e VCF] In un pannello di sequenziamento germinale costituzionale, quale frazione allelica della variante (VAF) tende a mostrare una vera variante eterozigote patogenica ad alta confidenza?",
+      "correct": "Vicina al 50% (40–60%)",
+      "distractors": [
+        "Esattamente 1%, pari al rumore di fondo della polimerasi",
+        "Sempre 100%, anche negli eterozigoti asintomatici",
+        "0% con FILTER = PASS e GQ = 99"
+      ],
+      "hint": "In un individuo diploide eterozigote (0/1), quale proporzione attesa delle letture (reads) porta l'allele ALT?",
+      "exp": "Gli eterozigoti costituzionali presentano 1 allele REF e 1 ALT, producendo una VAF media attorno a 0,50 (~45–55% con buona copertura DP)."
+    },
+    "q_154": {
+      "q": "[NGS e qualità VCF · Strand Bias] In una chiamata VCF, una variante mostra VAF = 42%, ma solo 12× di copertura (DP), GQ = 11 e bias di filamento SOR = 4,8 (tutte le read ALT solo sul filamento Forward). La condotta analitica corretta è:",
+      "correct": "Classificarla come probabile artefatto tecnico (LowQual / Strand Bias), richiedendo un filtraggio QC o una conferma ortogonale",
+      "distractors": [
+        "Emettere un referto immediato come variante patogenica definitiva di Classe 5 nell'interpretazione diagnostica del pannello molecolare",
+        "Presumere un'omozigosi germinale in base al valore di SOR > 4",
+        "Ignorare il filtro DP poiché un SOR elevato dimostra l'assenza di errori"
+      ],
+      "hint": "Le varianti reali compaiono in modo bilanciato sia nelle read Forward (→) sia Reverse (←), mantenendo un SOR basso (≤ 3,5).",
+      "exp": "Un SOR elevato (>3,5), associato a bassa profondità (DP < 20×) e basso GQ, indica un forte bias di filamento/allineamento tipico degli artefatti di sequenziamento."
+    },
+    "q_155": {
+      "q": "[NGS Oncologia · LOH e purezza tumorale] Perché la sola soglia di VAF ≥ 40% in un file VCF NON garantisce che una variante tumorale sia germinale senza analizzare il tessuto normale o il numero di copie?",
+      "correct": "Perché un'elevata purezza tumorale combinata con perdita di eterozigosi (LOH) dell'allele selvatico può portare una mutazione somatica a VAF 50–85%",
+      "distractors": [
+        "Perché le varianti somatiche non compaiono mai sui cromosomi autosomici",
+        "Perché il formato VCFv4.2 non supporta i campi DP o AD",
+        "Perché le mutazioni somatiche si verificano solo nell'mRNA"
+      ],
+      "hint": "Immagina un tumore con l'80% di cellule neoplastiche in cui l'allele selvatico è stato deleto (LOH) ed è rimasto solo quello mutato.",
+      "exp": "Nelle biopsie tumorali, la purezza e il numero di copie (LOH/amplificazione) alterano fortemente la VAF; il confronto appaiato tumore-normale (sangue/saliva) è il gold standard."
+    },
+    "q_156": {
+      "q": "[Mutazioni dinamiche · Huntington] Nella malattia di Huntington (gene HTT, tripletta CAG nell'esone 1), quale meccanismo molecolare descrive meglio l'impatto dell'espansione ≥ 40× CAG?",
+      "correct": "Guadagno di funzione tossico per un tratto espanso di poliglutammina (polyQ), che causa aggregazione proteica e perdita selettiva di neuroni striatali",
+      "distractors": [
+        "Metilazione dell'isola CpG nella 5'-UTR con silenziamento totale di HTT come nell'X fragile",
+        "Sequestro di MBNL1 esclusivamente da parte di RNA intronico GAA",
+        "Degradazione completa del trascritto tramite NMD prima della traduzione"
+      ],
+      "hint": "CAG codifica per la glutammina (Gln) all'interno della cornice aperta di lettura (esone 1 di HTT).",
+      "exp": "Nella malattia di Huntington, l'espansione CAG nella regione codificante produce una proteina huntingtina con una coda polyQ tossica (guadagno di funzione autosomico dominante)."
+    },
+    "q_157": {
+      "q": "[Mutazioni dinamiche · Paradosso di Sherman (FMR1)] Un maschio normale trasmettitore (NTM) porta una premutazione di 80 ripetizioni CGG nel gene FMR1 (Xq27.3). Riguardo alle sue figlie e alla sua discendenza diretta:",
+      "correct": "Tutte le sue figlie ereditano l'X con la premutazione (senza espansione a >200× nella spermatogenesi), ma possono espandere l'allele a mutazione completa nei propri figli (nipoti dell'NTM)",
+      "distractors": [
+        "La metà dei figli maschi dell'NTM eredita l'allele X espanso a >200× CGG",
+        "La spermatogenesi contrae sempre l'allele a ≤ 20× CGG eliminando il rischio familiare",
+        "Le figlie dell'NTM sviluppano una grave sindrome dell'X fragile per trasmissione paterna diretta"
+      ],
+      "hint": "L'espansione della premutazione CGG (>200) avviene nella trasmissione materna; gli uomini trasmettono l'X solo alle figlie.",
+      "exp": "Nel paradosso di Sherman, i maschi trasmettitori (NTM) passano la premutazione stabile al 100% delle figlie (0% dei figli maschi); l'espansione a >200× avviene nella trasmissione materna da parte di queste figlie."
+    },
+    "q_158": {
+      "q": "[Mutazioni dinamiche · Distrofia miotonica DM1] Nella distrofia miotonica di tipo 1 (DMPK, 3'-UTR CTG ≥50×), qual è il meccanismo cellulare principale delle alterazioni multisistemiche?",
+      "correct": "Tossicità mediata da RNA: la lunga coda CUG forma forcine nucleari che sequestrano fattori di splicing come MBNL1, causando splicing fetale aberrante",
+      "distractors": [
+        "Inserzione di molteplici codoni di triptofano nella proteina DMPK tradotta",
+        "Delezione bilanciata reciproca t(9;22) sul braccio corto della coppia 19",
+        "Inibizione del complesso cAMP-CAP nei miociti cardiaci"
+      ],
+      "hint": "L'espansione CTG si trova nella 3'-UTR (regione non tradotta) e agisce a livello di RNA.",
+      "exp": "Le ripetizioni CUG nell'mRNA di DMPK formano foci ribonucleoproteici che sequestrano MBNL1 e attivano CELF1, deregolando lo splicing alternativo nel muscolo e nel cuore."
+    },
+    "q_159": {
+      "q": "[Mutazioni dinamiche · Atassia di Friedreich (FXN)] A differenza di HTT e DMPK (autosomiche dominanti), l'atassia di Friedreich (espansione GAA nell'introne 1 di FXN) presenta eredità:",
+      "correct": "Autosomica recessiva per perdita di funzione (DNA triplex/eterocromatina riduce la fratassina mitocondriale); richiede un'espansione biallelica (tipicamente 600–1200 GAA)",
+      "distractors": [
+        "Legata all'X dominante con letalità nei maschi emizigoti",
+        "Mitocondriale materna con eteroplasmia di polyQ",
+        "Dominante con guadagno tossico di poliglutammina nell'esone 1"
+      ],
+      "hint": "I portatori eterozigoti con 1 allele GAA espanso (~80–800×) sono clinicamente asintomatici.",
+      "exp": "In FXN, le espansioni GAA introniche silenziano la trascrizione della fratassina (AR): 1 allele espanso genera un portatore sano; la malattia richiede un'espansione biallelica."
+    },
+    "q_160": {
+      "q": "[Diagnostica clinica · SantaLucia e PCR] Nel progettare primer per PCR clinica con il modello termodinamico Nearest-Neighbor (SantaLucia 2004), quale fattore ionico aumenta significativamente la Tm e rischi come il self-hairpin?",
+      "correct": "I cationi monovalenti e l'Mg²⁺ libero (al netto di quello chelato dai dNTP) stabilizzano il duplex, mentre le forcine 3' stabili deviano il primer dal filamento target",
+      "distractors": [
+        "Solo la semplice somma di G+C senza considerare l'ordine dei dinucleotidi né i sali",
+        "La presenza esclusiva di uracile nel primer di sequenziamento",
+        "L'aumento illimitato dei dNTP riduce la temperatura per idrolisi di Mg²⁺ senza alcun impatto sulla Tm"
+      ],
+      "hint": "Il modello Nearest-Neighbor dipende dalle coppie adiacenti (ΔH°/ΔS°), oltre che da [Na⁺]/[Mg²⁺] e da interazioni 3' indesiderate.",
+      "exp": "SantaLucia & Hicks (2004) integrano entalpia ed entropia dei vicini più prossimi con una correzione salina dipendente dall'Mg²⁺ libero (dopo la chelazione da parte dei dNTP)."
+    },
+    "q_161": {
+      "q": "[Classificazione ACMG/AMP 2015] In un pannello genetico per tumori ereditari, una variante nulla (PVS1) presenta una frequenza popolazionale del 6,5% in gnomAD (BA1) ed è stata testata funzionalmente in un saggio PS3. Secondo le regole ACMG/Tavtigian:",
+      "correct": "Il criterio BA1 (>5% o >1% senza malattia compatibile) agisce come criterio benigno stand-alone (o conflitto critico che impedisce di classificarla Patogenica senza revisione), riducendo il rischio di falsi positivi",
+      "distractors": [
+        "La somma PVS1 + PS3 annulla automaticamente BA1 e la classifica come Patogenica",
+        "BP4 (benigno in silico) da solo declassa PVS1 + PS3 a Benigna",
+        "Criteri della stessa famiglia come PM1 + PP3 non possono coesistere"
+      ],
+      "hint": "Una frequenza popolazionale incompatibile con una malattia mendeliana rara (BA1) è il criterio più forte contro la patogenicità.",
+      "exp": "Nella matrice ACMG/AMP e nel sistema bayesiano di Tavtigian, BA1 è un criterio benigno autonomo (−8 a −∞ punti) che blocca una classificazione Patogenica affrettata."
+    },
+    "q_162": {
+      "q": "[Quantificazione RT-qPCR · Metodo Pfaffl vs Livak] Quando un saggio RT-qPCR mostra un'efficienza di amplificazione del gene target E = 88% e del gene di riferimento E = 100%, la formula matematicamente valida per il rapporto relativo è:",
+      "correct": "Metodo di Pfaffl (2001): (E_target^ΔCt_target) / (E_ref^ΔCt_ref)",
+      "distractors": [
+        "Sempre 2⁻ΔΔCt indipendentemente dalla pendenza della curva standard",
+        "Moltiplicare i Ct grezzi senza normalizzatore endogeno",
+        "Sottrarre 100 da ciascun Ct per convertire l'efficienza in percentuale"
+      ],
+      "hint": "Confronta il modello che assume duplicazione perfetta per ciclo (base 2 = 100%) con efficienze distinte misurate sulla curva standard.",
+      "exp": "Secondo le linee guida MIQE, usare 2⁻ΔΔCt con E_target ≠ E_ref ≠ 100% introduce un grave bias esponenziale; il modello di Pfaffl corregge ogni rapporto per la sua efficienza reale."
+    },
+    "q_163": {
+      "q": "[Esame di Stato · Codice genetico degenerato] Un ricercatore ha identificato una sostituzione puntiforme nella terza posizione di un codone (CUU → CUC) in un gene umano, ma la proteina prodotta ha mantenuto esattamente la stessa sequenza amminoacidica e funzione. Da quale proprietà del codice genetico deriva questo fenomeno?",
+      "correct": "Degenerazione (ridondanza), poiché più codoni sinonimi specificano lo stesso amminoacido",
+      "distractors": [
+        "Ambiguità, poiché un singolo codone può specificare due amminoacidi diversi",
+        "Esclusività specie-specifica, poiché ogni organismo usa un alfabeto proprio",
+        "Sovrapposizione di lettura, in cui ogni nucleotide appartiene a tre codoni vicini durante la sintesi degli acidi nucleici"
+      ],
+      "hint": "Ricorda che esistono 61 codoni codificanti per soli 20 amminoacidi standard.",
+      "exp": "Il codice genetico è degenerato (ridondante), non ambiguo: più codoni (in particolare variando nella 3ª base, wobble) codificano lo stesso amminoacido (leucina)."
+    },
+    "q_164": {
+      "q": "[Esame di Stato · Splicing alternativo] Il genoma umano possiede circa 20 mila geni codificanti, ma produce oltre 100 mila isoforme proteiche distinte. Quale meccanismo post-trascrizionale spiega questa amplificazione del proteoma?",
+      "correct": "Splicing alternativo, combinando diversi esoni dello stesso pre-mRNA in tessuti differenti",
+      "distractors": [
+        "Duplicazione completa di tutti i 46 cromosomi prima di ogni ciclo di traduzione ribosomiale",
+        "Trascrizione inversa continua di proteine citoplasmatiche in nuove sequenze di DNA nucleare",
+        "Sostituzione casuale delle basi adenina e timina durante il trasporto attraverso il poro nucleare"
+      ],
+      "hint": "Pensa a come lo spliceosoma possa includere o escludere esoni-cassetta dallo stesso trascritto primario.",
+      "exp": "Lo splicing alternativo genera più mRNA maturi a partire da un singolo gene, producendo isoforme proteiche tessuto-specifiche."
+    },
+    "q_165": {
+      "q": "[Esame di Stato · Vaccini a mRNA] I vaccini a RNA messaggero contro i virus respiratori veicolano nelle cellule umane la sequenza codificante di una proteina virale di superficie. Dopo l'ingresso nel citoplasma, quale organulo legge questo mRNA per sintetizzare la proteina antigenica?",
+      "correct": "I ribosomi citoplasmatici, effettuando la traduzione senza integrare l'mRNA nel DNA nucleare",
+      "distractors": [
+        "I lisosomi, che trascrivono l'mRNA direttamente in cromosomi durante la lettura del filamento stampo",
+        "L'apparato di Golgi, che converte l'mRNA in DNA a doppio filamento",
+        "I perossisomi, che duplicano l'mRNA prima di inviarlo al nucleo"
+      ],
+      "hint": "Considera in quale compartimento cellulare avviene la traduzione di un mRNA già maturo.",
+      "exp": "L'mRNA vaccinale rimane nel citoplasma, dove viene tradotto dai ribosomi 80S nella proteina antigenica e poi degradato naturalmente, senza alterare il genoma nucleare."
+    },
+    "q_166": {
+      "q": "[Esame di Stato · Eredità legata all'X] Il daltonismo rosso-verde ha eredità recessiva legata al cromosoma X. Se una donna con visione normale il cui padre era daltonico sposa un uomo con visione normale, qual è la probabilità che un figlio maschio di questa coppia sia daltonico?",
+      "correct": "50%, poiché la madre è eterozigote portatrice (XᴰXᵈ) e trasmette l'allele del daltonismo a metà dei figli maschi",
+      "distractors": [
+        "0%, perché il padre ha visione normale e blocca l'espressione del cromosoma X materno nei figli",
+        "100%, poiché ogni nipote di nonno daltonico eredita obbligatoriamente il cromosoma X mutante senza segregazione",
+        "25%, considerando esclusivamente i figli di sesso maschile nati da una coppia eterozigote"
+      ],
+      "hint": "La donna ha ereditato obbligatoriamente il cromosoma Xᵈ dal padre daltonico; imposta l'incrocio XᴰXᵈ × XᴰY solo per i figli maschi (XY).",
+      "exp": "Poiché il padre era XᵈY, la figlia con visione normale è XᴰXᵈ. Tra i figli maschi (che ricevono il cromosoma Y dal padre), il 50% riceve Xᵈ (daltonico) e il 50% Xᴰ (normale)."
+    },
+    "q_167": {
+      "q": "[Esame di Stato · Analisi dell'albero genealogico] In una famiglia, due genitori fenotipicamente normali hanno una figlia affetta da una rara malattia metabolica. Quale modello di eredità spiega direttamente questo dato nell'albero genealogico?",
+      "correct": "Autosomica recessiva, poiché entrambi i genitori possono essere portatori eterozigoti asintomatici",
+      "distractors": [
+        "Autosomica dominante a penetranza completa, che richiede almeno un genitore affetto indipendentemente dal sesso biologico dei discendenti",
+        "Legata al cromosoma Y (olandrica), trasmessa esclusivamente da padre a figlio",
+        "Mitocondriale stretta, poiché anche tutta la prole di una madre normale sarebbe affetta"
+      ],
+      "hint": "Quando il carattere \"salta\" una generazione e colpisce una figlia di genitori sani, pensa a portatori eterozigoti.",
+      "exp": "Genitori normali (Aa × Aa) che generano una figlia affetta (aa) rappresentano la firma classica dell'eredità autosomica recessiva (ed escludono XR se il padre è normale)."
+    },
+    "q_168": {
+      "q": "[Esame di Stato · Effetto collo di bottiglia e conservazione] Dopo un incendio boschivo, una popolazione di 5.000 felini è stata ridotta a soli 30 sopravvissuti. Anche se il numero torna a crescere, quale conseguenza genetica persiste per generazioni?",
+      "correct": "Drastica riduzione della diversità allelica e aumento della deriva genetica e dell'omozigosi per effetto collo di bottiglia",
+      "distractors": [
+        "Aumento immediato del tasso di mutazione direzionata per ripristinare esattamente gli alleli persi nell'incendio",
+        "Eliminazione completa di tutti gli alleli recessivi deleteri nella prima generazione dopo il disastro",
+        "Stabilizzazione definitiva delle frequenze alleliche in perfetto equilibrio di Hardy-Weinberg (p = q = 0,5)"
+      ],
+      "hint": "Pensa all'impatto di una dimensione effettiva della popolazione (Nₑ) molto piccola sugli alleli rari e sulla deriva.",
+      "exp": "Il collo di bottiglia demografico (bottleneck) provoca la perdita stocastica degli alleli rari per deriva genetica e aumenta l'inincrocio anche dopo la ripresa demografica."
+    }
+  },
+  "cases": {
+    "case_hbs": {
+      "title": "Caso 1 · Crisi Vaso-Occlusive & Diagnosi HbA/HbS",
+      "summary": "Paziente pediatrico, 6 anni, dattilite dolorosa ricorrente e anemia emolitica normocitica.",
+      "evidence": {
+        "tag": "DATI GREZZI · PCR-RFLP DdeI (HBB Esone 1 — 294 bp)",
+        "lines": [
+          "Controllo WT (5'-CTGAG-3', DdeI): frammenti osservati a 175 bp + 119 bp",
+          "Campione del paziente (DdeI): banda unica osservata a 294 bp",
+          "Elettroforesi Hb: HbS = 91% · HbF = 6% · HbA₂ = 3% · HbA = 0%"
+        ]
+      },
+      "steps": [
+        {
+          "stage": "Fase 1/3 · Ipotesi Molecolare",
+          "prompt": "Nell'analisi della catena β-globina (HBB, esone 1), quale alterazione molecolare spiega l'impilamento delle fibre in ipossia?",
+          "opts": [
+            "Sostituzione missenso c.20A>T (p.Glu7Val): scambia glutammato con valina apolare",
+            "Delezione frameshift al codone 6 che sposta il quadro di lettura e induce degradazione completa dell'mRNA tramite NMD",
+            "Espansione instabile di ripetizioni CGG nella regione 5'-UTR del gene HBB che blocca il promotore",
+            "Inattivazione epigenetica per ipermetilazione dell'isola CpG paterna che silenzia il locus della β-globina"
+          ],
+          "rationale": "Lo scambio polare → apolare (Glu → Val in posizione 6 della catena matura post-Met1 / posizione 7 HGVS p.Glu7Val) crea un punto di nucleazione idrofobica che polimerizza la deossi-HbS."
+        },
+        {
+          "stage": "Fase 2/3 · Conferma di Laboratorio (PCR-RFLP)",
+          "prompt": "Digerendo l'amplicone di 294 bp dell'esone 1 di HBB con l'enzima DdeI (5'-C↓TNAG-3'), quale interpretazione conferma l'omozigosi SS?",
+          "opts": [
+            "Abolizione del sito DdeI su entrambi gli alleli → banda unica di 294 bp",
+            "Frammentazione completa del DNA amplificato in uno striscio necrotico aspecifico lungo tutta la corsia",
+            "Duplicazione delle bande sul gel di agarosio indicante trisomia completa del cromosoma 11 umano",
+            "Presenza simultanea di picchi identici nei 4 canali di Sanger senza alcuna differenza di base nella sequenza"
+          ],
+          "rationale": "La trasversione c.20A>T modifica CTGAG (sito DdeI) in CTGTG, abolendo il taglio enzimatico caratteristico dell'allele HbA."
+        },
+        {
+          "stage": "Fase 3/3 · Consulenza Genetica Familiare",
+          "prompt": "Entrambi i genitori sono asintomatici con tratto falciforme (HbAS). Qual è il rischio di ricorrenza in una prossima gravidanza?",
+          "opts": [
+            "25% affetto (SS), 50% portatore (AS) e 25% normale (AA)",
+            "50% di probabilità di generare un figlio affetto (SS), indipendentemente dal genotipo ereditato dalla madre portatrice",
+            "100% dei figli maschi affetti per ereditarietà recessiva strettamente legata al cromosoma X materno",
+            "0% di rischio se il padre è portatore eterozigote, poiché l'ereditarietà dell'emoglobina è strettamente mitocondriale"
+          ],
+          "rationale": "L'ereditarietà autosomica recessiva classica AS × AS segue la segregazione mendeliana 1 AA : 2 AS : 1 SS."
+        }
+      ]
+    },
+    "case_lynch": {
+      "title": "Caso 2 · Sindrome di Lynch & Instabilità dei Microsatelliti",
+      "summary": "Uomo, 39 anni, adenocarcinoma colorettale prossimale con storia familiare in 3 generazioni consecutive.",
+      "evidence": {
+        "tag": "DATI GREZZI · IHC TUMORALE + PANNELLO BETHESDA + MSH2",
+        "lines": [
+          "IHC tumorale: MLH1 (+) · PMS2 (+) · MSH2 (ASSENTE) · MSH6 (ASSENTE)",
+          "Pannello Bethesda (BAT25/BAT26/NR21/NR24/MONO27): 5/5 marcatori alterati",
+          "Sequenziamento MSH2 Esone 5: variante nonsenso a 310 nt prima dell'ultima giunzione esone-esone"
+        ]
+      },
+      "steps": [
+        {
+          "stage": "Fase 1/3 · Modello Genealogico",
+          "prompt": "Casi multipli in 3 generazioni senza salto di generazione e con trasmissione maschio-maschio suggeriscono quale modello?",
+          "opts": [
+            "Autosomico Dominante (AD) di predisposizione",
+            "Autosomico Recessivo dipendente da consanguineità tra genitori asintomatici portatori",
+            "Ereditarietà Mitocondriale strettamente materna trasmessa solo da donne affette",
+            "Disomia Uniparentale materna nella regione 15q11-q13 associata a perdita di imprinting genomico"
+          ],
+          "rationale": "La trasmissione verticale continua in entrambi i sessi e da padre a figlio è il segno classico dell'ereditarietà Autosomica Dominante."
+        },
+        {
+          "stage": "Fase 2/3 · Via di Riparazione & Biomarcatore",
+          "prompt": "Il pannello mostra perdita nucleare di MSH2/MSH6 all'immunoistochimica e instabilità dei microsatelliti. Quale via è compromessa?",
+          "opts": [
+            "MMR (Riparazione dell'appaiamento errato post-replicativa)",
+            "NER (Riparazione per escissione di nucleotidi dei dimeri di timina indotti da radiazione UV)",
+            "BER (Riparazione per escissione di basi deaminate mediata da glicosilasi specifiche)",
+            "NHEJ (Giunzione non omologa delle estremità a doppio filamento durante la ricombinazione V(D)J nei linfociti)"
+          ],
+          "rationale": "L'eterodimero MutSα (MSH2–MSH6) riconosce le anse di inserzione/delezione nelle ripetizioni corte dopo la replicazione (MMR)."
+        },
+        {
+          "stage": "Fase 3/3 · Decisione Terapeutica & ACMG",
+          "prompt": "È stata rilevata una variante nonsenso in MSH2 nell'esone 5 (310 nt prima dell'ultima EJC). Qual è il destino del trascritto e la classificazione ACMG?",
+          "opts": [
+            "Degradazione tramite NMD (>55 nt) → PVS1 + PM2 + PP4 (Classe 5 Patogenetica)",
+            "Elusione completa dell'NMD che produce una proteina iperattiva dominante positiva che blocca la riparazione",
+            "Variante benigna sinonima senza impatto funzionale sulla traduzione o stabilità del trascritto (BA1)",
+            "Artefatto tecnico di sequenziamento causato da copertura bassissima ed estremo sbilanciamento di filamento"
+          ],
+          "rationale": "Un codone di stop prematuro >55 nt prima dell'ultima EJC attiva l'NMD (perdita di funzione PVS1 in un gene con meccanismo LOF)."
+        }
+      ]
+    },
+    "case_codeine": {
+      "title": "Caso 3 · Farmacogenetica CPIC & Emergenza Post-Operatoria",
+      "summary": "Bambino dopo tonsillectomia ha presentato sonnolenza grave e depressione respiratoria dopo una dose usuale di Codeina.",
+      "evidence": {
+        "tag": "DATI GREZZI · GENOTIPIZZAZIONE CYP2D6 + PANNELLO VCF",
+        "lines": [
+          "Genotipizzazione CYP2D6: *1/*1×N (duplicazione funzionale · Activity Score ≥ 3,0)",
+          "Riga VCF di controllo: chr22:42126611 · GT=0/1 · DP=140× · VAF=49% · GQ=99 · FILTER=PASS",
+          "Morfina libera sierica: 4× oltre il limite terapeutico dopo dose standard di codeina"
+        ]
+      },
+      "steps": [
+        {
+          "stage": "Fase 1/3 · Metabolismo Epatico",
+          "prompt": "Perché la Codeina ha provocato una grave tossicità acuta da oppioidi in questo paziente?",
+          "opts": [
+            "Metabolizzatore Ultrarapido (CYP2D6 *1/*1×N) converte la codeina in eccesso di morfina",
+            "Metabolizzatore Lento (CYP2D6 *4/*4) blocca integralmente la O-demetilazione epatica in morfina attiva",
+            "Mutazione biallelica nel trasportatore SLCO1B1 ha impedito l'escrezione renale dell'analgesico e della statina",
+            "Deficit completo dell'enzima DPYD ha bloccato il catabolismo epatico delle pirimidine fluorurate"
+          ],
+          "rationale": "La Codeina è un profarmaco; la duplicazione funzionale di CYP2D6 (AS ≥ 3,0) accelera la sua O-demetilazione in morfina attiva."
+        },
+        {
+          "stage": "Fase 2/3 · Verifica nel Referto VCF",
+          "prompt": "In un altro esame del paziente, un pannello VCF mostra una variante con VAF = 49%, DP = 140×, GQ = 99 e FILTER = PASS. Ciò indica:",
+          "opts": [
+            "Variante germinale eterozigote ad alta confidenza",
+            "Artefatto tecnico di amplificazione PCR derivante da profondità di lettura molto bassa (<20×)",
+            "Subclone somatico tumorale ristretto a meno del 10% delle cellule campionate nella biopsia liquida",
+            "Contaminazione batterica nella libreria di sequenziamento senza supporto di letture alternative"
+          ],
+          "rationale": "VAF ~50% con profondità 140× e GQ 99 è la firma tipica di una variante germinale eterozigote costituzionale."
+        },
+        {
+          "stage": "Fase 3/3 · Gestione Clinica CPIC",
+          "prompt": "Secondo la linea guida CPIC per CYP2D6 UM (*1/*1×N), quale condotta prescrittiva è sicura?",
+          "opts": [
+            "Evitare Codeina/Tramadolo; usare un analgesico indipendente da CYP2D6",
+            "Raddoppiare la dose giornaliera di Codeina orale per compensare la clearance epatica accelerata del farmaco",
+            "Sostituire lo schema analgesico post-operatorio con Simvastatina 80 mg/die ad uso continuo",
+            "Mantenere la prescrizione di Codeina associata a un inibitore selettivo di PARP1 per ridurre la tossicità"
+          ],
+          "rationale": "La linea guida CPIC vieta Codeina e Tramadolo nei metabolizzatori ultrarapidi CYP2D6 per il rischio fatale di intossicazione da morfina."
+        }
+      ]
+    },
+    "case_fmr1": {
+      "title": "Caso 4 · Anticipazione Genetica & Epigenetica (X Fragile)",
+      "summary": "Bambino con ritardo del linguaggio e macroorchidismo; il nonno materno ha sviluppato tremore intenzionale ad esordio tardivo (FXTAS).",
+      "evidence": {
+        "tag": "DATI GREZZI · TP-PCR & SAGGIO CpG SU FMR1 (Xq27.3)",
+        "lines": [
+          "Nonno materno (I-1): 85× CGG nella 5'-UTR di FMR1 (promotore non metilato)",
+          "Madre (II-2): 29× / 95× CGG nella 5'-UTR di FMR1 (fenotipo cognitivo tipico)",
+          "Probando (III-1): >240× CGG + marcato aumento di 5mC sul promotore di FMR1"
+        ]
+      },
+      "steps": [
+        {
+          "stage": "Fase 1/3 · Classificazione della Tripletta CGG",
+          "prompt": "Il nonno presenta 85 ripetizioni CGG nella 5'-UTR di FMR1 e il nipote >240 CGG. Come si classificano questi due alleli?",
+          "opts": [
+            "Nonno: Premutazione (55–200×) · Nipote: Mutazione Completa (>200×)",
+            "Nonno: Allele Normale stabile (≤44× CGG) · Nipote: Zona Grigia intermedia (45–54× CGG)",
+            "Entrambi presentano traslocazione reciproca bilanciata t(9;22) che forma il gene di fusione BCR-ABL1",
+            "Espansione intronica di ripetizioni GAA con ereditarietà autosomica recessiva tipica di Friedreich"
+          ],
+          "rationale": "Tra 55–200 ripetizioni CGG si configura la premutazione (associata a FXTAS); oltre 200 CGG si definisce la mutazione completa."
+        },
+        {
+          "stage": "Fase 2/3 · Meccanismo Epigenetico di Silenziamento",
+          "prompt": "Perché l'espansione >200 CGG nel nipote causa perdita totale della proteina FMRP?",
+          "opts": [
+            "Ipermetilazione CpG e condensazione in eterocromatina silenziano FMR1",
+            "La proteina FMRP mutante acquisisce un'attività enzimatica eccessiva provocando un guadagno di funzione tossico",
+            "Un codone di stop prematuro nell'ultimo esone sfugge all'NMD generando un peptide tronco instabile",
+            "Il complesso batterico cAMP-CAP impedisce l'attacco della subunità ribosomiale 80S all'mRNA"
+          ],
+          "rationale": "L'espansione completa induce metilazione CpG (5mC) e rimodellamento in eterocromatina trascrizionalmente inattiva su FMR1."
+        },
+        {
+          "stage": "Fase 3/3 · Anticipazione Materna",
+          "prompt": "Perché la gravità è comparsa nell'infanzia del nipote mentre la madre (95 CGG) e il nonno hanno avuto un quadro lieve/tardivo?",
+          "opts": [
+            "Espansione instabile della premutazione CGG nella trasmissione materna (Anticipazione)",
+            "Imprinting esclusivamente paterno con silenziamento selettivo dei geni del cromosoma Y umano",
+            "Reversione spontanea del cromosoma Philadelphia durante la meiosi I dell'ovogenesi embrionale",
+            "Effetto Bulmer sotto selezione direzionale che riduce la varianza genetica additiva tra generazioni"
+          ],
+          "rationale": "Le premutazioni CGG femminili si espandono drasticamente nell'ovogenesi/embriogenesi precoce a >200 ripetizioni (anticipazione legata all'X)."
+        }
+      ]
+    },
+    "case_crispr_casgevy": {
+      "title": "Caso 5 · Terapia Genica CRISPR (Casgevy / HbF · Esame di Stato)",
+      "summary": "Giovane di 18 anni con anemia falciforme grave valutato per terapia genica ex vivo con CRISPR-Cas9.",
+      "evidence": {
+        "tag": "DATI CLINICI · EDITING EX VIVO SU CELLULE STAMINALI CD34⁺",
+        "lines": [
+          "Bersaglio modificato: regione regolatoria (enhancer eritroide) del repressore BCL11A",
+          "Motivo adiacente al bersaglio (SpCas9): 5'-NGG-3' · Riparazione cellulare predominante: NHEJ",
+          "Post-infusione (6 mesi): Emoglobina Fetale (HbF) salita dal 4% al 42%"
+        ]
+      },
+      "steps": [
+        {
+          "stage": "Fase 1/3 · Strategia Terapeutica Molecolare",
+          "prompt": "Perché l'inattivazione dell'enhancer di BCL11A riduce drasticamente le crisi vaso-occlusive nell'anemia falciforme?",
+          "opts": [
+            "Riattiva la produzione di Emoglobina Fetale (HbF), impedendo la polimerizzazione dell'HbS",
+            "Sostituisce tutti i cromosomi 11 degli eritrociti maturi con copie batteriche resistenti",
+            "Blocca permanentemente la trascrizione di tutte le globine α e γ nel midollo osseo adulto",
+            "Converte l'acido glutammico del plasma in ferro eme libero durante la circolazione polmonare"
+          ],
+          "rationale": "BCL11A silenzia la γ-globina dopo la nascita; disattivandolo nelle cellule eritroidi, l'HbF (α₂γ₂) torna a essere prodotta e diluisce/inibisce le fibre di HbS."
+        },
+        {
+          "stage": "Fase 2/3 · Meccanismo della Nucleasi SpCas9",
+          "prompt": "Quale combinazione molecolare consente a SpCas9 di effettuare il taglio preciso nell'enhancer di BCL11A?",
+          "opts": [
+            "sgRNA complementare + riconoscimento del PAM 5'-NGG-3' generando DSB",
+            "Primer di RNA della primasi batterica associato alla DNA ligasi senza necessità di motivo PAM",
+            "Riconoscimento esclusivo degli introni 5'-GU···AG-3' da parte dello spliceosoma nucleare U1/U2",
+            "Rottura casuale del singolo filamento su qualsiasi timina del genoma senza appaiamento con RNA guida"
+          ],
+          "rationale": "SpCas9 richiede l'appaiamento dell'sgRNA (20 nt) adiacente a un sito PAM 5'-NGG-3' per tagliare entrambi i filamenti (DSB), seguito da indel tramite NHEJ che inattivano l'enhancer."
+        },
+        {
+          "stage": "Fase 3/3 · Bioetica & Ereditarietà",
+          "prompt": "Dopo la guarigione funzionale del paziente tramite editing ex vivo delle cellule staminali del midollo, i suoi futuri figli erediteranno tale modifica?",
+          "opts": [
+            "No: l'editing somatico non modifica i gameti (linea germinale)",
+            "Sì: il 100% dei discendenti eredita automaticamente la modifica perché il sangue circola nelle gonadi",
+            "Sì: solo i figli maschi ereditano le modifiche effettuate con CRISPR-Cas9 nel midollo",
+            "Dipende esclusivamente dall'alimentazione materna durante il primo trimestre di gravidanza"
+          ],
+          "rationale": "Le terapie geniche somatiche modificano solo tessuti specifici (cellule CD34⁺ ematopoietiche), lasciando inalterati i gameti."
+        }
+      ]
+    },
+    "case_abo_down": {
+      "title": "Caso 6 · Consulenza ABO & Trisomia 21 (Esame di Stato)",
+      "summary": "Una coppia in consulenza genetica pone dubbi sulla tipizzazione sanguigna familiare (ABO) e sul reperto citogenetico fetale.",
+      "evidence": {
+        "tag": "DATI CLINICI · TIPIZZAZIONE ABO FAMILIARE & CARIOTIPO",
+        "lines": [
+          "Tipizzazione ABO dei genitori: Madre gruppo A · Padre gruppo B · Primo figlio gruppo O",
+          "Cariotipo fetale in metafase bandeggiata (ISCN): 47,XY,+21",
+          "Analisi dei marcatori polimorfici: due cromosomi 21 distinti di origine materna"
+        ]
+      },
+      "steps": [
+        {
+          "stage": "Fase 1/3 · Genotipi Parentali nel Sistema ABO",
+          "prompt": "Sapendo che la madre è gruppo A, il padre è gruppo B e il primo figlio è gruppo O (ii), quali sono i genotipi dei genitori?",
+          "opts": [
+            "Madre Iᴬi e Padre Iᴮi (entrambi eterozigoti)",
+            "Madre omozigote IᴬIᴬ e Padre omozigote IᴮIᴮ che trasmettono alleli codominanti al figlio gruppo O",
+            "Madre IᴬIᴮ e Padre ii, poiché l'allele i domina completamente sugli alleli Iᴬ e Iᴮ alla fecondazione",
+            "Biologicamente impossibile determinare i genotipi parentali senza sequenziamento dell'esoma completo"
+          ],
+          "rationale": "Per generare un figlio gruppo O (ii), ciascun genitore ha dovuto donare un allele recessivo i; pertanto, la madre gruppo A è Iᴬi e il padre gruppo B è Iᴮi."
+        },
+        {
+          "stage": "Fase 2/3 · Interpretazione della Formula ISCN",
+          "prompt": "La formula citogenetica 47,XY,+21 osservata nel cariotipo fetale caratterizza quale condizione?",
+          "opts": [
+            "Trisomia libera del cromosoma 21 (Sindrome di Down, sesso maschile)",
+            "Monosomia del cromosoma sessuale X (Sindrome di Turner) con perdita di un intero cromosoma",
+            "Traslocazione reciproca bilanciata t(9;22) associata alla leucemia mieloide cronica nell'adulto",
+            "Triploidia completa (69,XXY) risultante dalla fecondazione simultanea da parte di due spermatozoi"
+          ],
+          "rationale": "47 indica un cromosoma extra (2n+1), XY indica sesso cromosomico maschile e +21 specifica la copia aggiuntiva dell'autosoma 21."
+        },
+        {
+          "stage": "Fase 3/3 · Origine Meiotica dell'Aneuploidia",
+          "prompt": "La presenza di due cromosomi 21 omologhi distinti di origine materna indica un errore in quale divisione cellulare?",
+          "opts": [
+            "Non disgiunzione degli omologhi nella Meiosi I materna",
+            "Separazione prematura dei cromatidi fratelli identici esclusivamente durante la mitosi post-zigotica",
+            "Errore nella replicazione semiconservativa del filamento guida da parte della DNA polimerasi ε nella fase S paterna",
+            "Ricombinazione non omologa (NHEJ) che fonde tutti gli autosomi acrocentrici in profase II"
+          ],
+          "rationale": "Quando il gamete riceve i due omologhi diversi (eterodisomia), l'errore è avvenuto nella Meiosi I (mancata separazione dei cromosomi omologhi)."
+        }
+      ]
+    }
+  },
+  "bnccSkills": {
+    "EM13CNT201": "Analizzare e discutere modelli, teorie e leggi proposti in epoche e culture diverse per spiegare l'origine della vita, l'evoluzione e l'ereditarietà.",
+    "EM13CNT202": "Analizzare le diverse forme di manifestazione della vita nei suoi differenti livelli di organizzazione, nonché le condizioni ambientali favorevoli e i fattori limitanti.",
+    "EM13CNT205": "Interpretare risultati ed effettuare previsioni su attività sperimentali, fenomeni naturali e processi tecnologici sulla base di nozioni di probabilità e incertezza.",
+    "EM13CNT208": "Applicare i principi dell'evoluzione biologica per analizzare la storia umana, considerandone l'origine, la diversificazione e la dispersione sul pianeta.",
+    "EM13CNT301": "Formulare domande, elaborare ipotesi, previsioni e stime, utilizzare strumenti di misura e rappresentare i dati in modo scientifico.",
+    "EM13CNT303": "Interpretare testi di divulgazione scientifica relativi alle scienze naturali, valutando la solidità delle argomentazioni e la coerenza delle conclusioni.",
+    "EM13CNT304": "Analizzare e discutere situazioni controverse sull'applicazione delle conoscenze delle scienze naturali (come biotecnologie ed editing genetico), sulla base di argomentazioni etiche e scientifiche."
+  },
+  "bnccPlans": {
+    "dogma_hbs": {
+      "title": "Dal DNA al fenotipo clinico: dogma centrale e anemia falciforme (HbS)",
+      "level": "Scuola superiore (Curricolo di biologia)",
+      "objectives": [
+        "Comprendere la trascrizione antiparallela 5'→3' a partire dal filamento stampo 3'→5' nel dogma centrale integrato.",
+        "Collegare la sostituzione di 1 nucleotide (c.20A>T → GAG>GUG) alla sostituzione Glu7Val nella struttura polipeptidica (1ª–4ª) della β-globina.",
+        "Connettere il ripiegamento 3D e l'esperimento POE di denaturazione termica di Anfinsen (85 °C) all'acquisizione di un sito idrofobico e alla falcizzazione del globulo rosso (4° ordine)."
+      ],
+      "timeline": [
+        {
+          "stage": "Problematizzazione",
+          "action": "Aprire Atlante Cap. 1 e Cap. 5 mostrando il flusso DNA → mRNA → Proteina (ripiegamento 1ª–4ª) e gli eritrociti a falce."
+        },
+        {
+          "stage": "Dogma continuo e banco di lavoro",
+          "action": "Caricare HBB (HbS), osservare il dogma centrale integrato (Nucleo → Poro → Ribosoma 80S) e individuare il codone 7 sul doppio filamento."
+        },
+        {
+          "stage": "Struttura (1ª–4ª) e Anfinsen",
+          "action": "Aprire Struttura (1ª–4ª), testare il POE di denaturazione di Anfinsen a 85 °C (3° ordine) e confrontare il globulo rosso HbS vs HbA corretto nel 4° ordine."
+        },
+        {
+          "stage": "Verifica formativa",
+          "action": "Completare la Missione 7 (\"Salva il globulo rosso\"), risolvere 4 quesiti del Quiz (Esame di Stato/Molecolare) o generare una Scheda A4 Tipo A+B."
+        }
+      ]
+    },
+    "crispr_bioetica": {
+      "title": "Editing genomico CRISPR-Cas9/Cas12a e bioetica terapeutica",
+      "level": "Scuola superiore (Curricolo di biologia) e Corso di laurea",
+      "objectives": [
+        "Identificare i siti PAM 5'-NGG-3' (SpCas9) e 5'-TTTV-3' (LbCas12a) su entrambi i filamenti.",
+        "Distinguere la riparazione NHEJ (knockout per indel) da HDR (correzione precisa su stampo) e Base Editing.",
+        "Valutare la specificità (regione Seed) e i potenziali off-target nei paraloghi (HBD/HBG1)."
+      ],
+      "timeline": [
+        {
+          "stage": "Contestualizzazione",
+          "action": "Esplorare il Cap. 6 dell'Atlante sull'immunità batterica adattativa e gli studi clinici Casgevy per HbS."
+        },
+        {
+          "stage": "Ricerca dei PAM",
+          "action": "Caricare HBB 57 nt nel Banco CRISPR, confrontare i bersagli SpCas9 vs LbCas12a e applicare l'editing HDR."
+        },
+        {
+          "stage": "Sicurezza off-target",
+          "action": "Testare lo scanner di off-target e discutere i criteri etici sulle cellule somatiche vs germinali."
+        },
+        {
+          "stage": "Sintesi valutativa",
+          "action": "Registrare l'ipotesi in Appunti e risolvere i quesiti di biotecnologia nel Quiz."
+        }
+      ]
+    },
+    "mendel_epistasia": {
+      "title": "Dalla 1ª/2ª legge di Mendel all'epistasi e al sistema ABO",
+      "level": "Scuola superiore (Curricolo di biologia — 50 min)",
+      "objectives": [
+        "Prevedere le proporzioni fenotipiche e genotipiche negli incroci mono/diibridi e nel sistema sanguigno ABO.",
+        "Spiegare le deviazioni dal rapporto 9:3:3:1 dovute a epistasi (Labrador 9:3:4 / zucca 12:3:1 / complementare 9:7).",
+        "Distinguere l'assortimento indipendente (50% ricomb.) dai geni associati sullo stesso cromosoma."
+      ],
+      "timeline": [
+        {
+          "stage": "Ripasso visivo",
+          "action": "Proiettare i quadrati di Punnett 2×2 e 4×4 con Modalità proiettore e Tendina soluzioni per la previsione collettiva."
+        },
+        {
+          "stage": "Sistema ABO ed epistasi",
+          "action": "Testare codominanza/alleli multipli (ABO) ed epistasi recessiva (Labrador 9:3:4) nel modulo Mendel."
+        },
+        {
+          "stage": "Associazione genica introduttiva",
+          "action": "Regolare il tasso di ricombinazione (r) dal 50% al 20% e osservare il chiasma nella Profase I."
+        },
+        {
+          "stage": "Verifica rapida",
+          "action": "Esportare il fascicolo anti-copiatura (Tipo A/B) come compito per casa."
+        }
+      ]
+    },
+    "mapeamento_grad": {
+      "title": "Associazione genica, mappatura a 3 punti, interferenza e LOD Score",
+      "level": "Corso di laurea (Genetica — 90 min)",
+      "objectives": [
+        "Confrontare le fasi di accoppiamento (Cis) e repulsione (Trans) nei reincroci di prova a due punti.",
+        "Ordinare 3 loci a partire dalle 8 classi fenotipiche e calcolare coefficiente di coincidenza (c) e interferenza (I = 1 − c).",
+        "Distinguere la distanza osservata (% ricomb.) dalle funzioni di mappatura di Haldane e Kosambi e interpretare il LOD Score (≥ 3,0)."
+      ],
+      "timeline": [
+        {
+          "stage": "Fase Cis/Trans e funzioni di mappa",
+          "action": "Analizzare r = 0,20 vs 0,40 in Associazione genica, confrontando % ricomb., Haldane e Kosambi."
+        },
+        {
+          "stage": "Mappatura a 3 punti (8 classi)",
+          "action": "Identificare classi parentali, SCO1, SCO2 e DCO per determinare il gene centrale e calcolare I = 1 − c."
+        },
+        {
+          "stage": "LOD Score e squilibrio di associazione",
+          "action": "Valutare l'evidenza statistica di associazione (Z = log₁₀) ed esplorare D′/r² in genetica di popolazioni."
+        },
+        {
+          "stage": "Sintesi e scheda valutativa",
+          "action": "Risolvere quesiti avanzati di associazione genica nel Quiz e generare la Scheda A4 per la classe."
+        }
+      ]
+    },
+    "popgen_evolucao": {
+      "title": "Equilibrio di Hardy-Weinberg, deriva genetica e selezione naturale",
+      "level": "Scuola superiore (Curricolo di biologia) e Corso di laurea (Biologia evoluzionistica)",
+      "objectives": [
+        "Calcolare le frequenze alleliche (p, q) e genotipiche (p², 2pq, q²) a partire dagli individui affetti (aa).",
+        "Testare gli scostamenti dall'equilibrio con χ² (gdl = 1) e interpretare il vantaggio dell'eterozigote (w_Aa > w_AA).",
+        "Simulare il collo di bottiglia demografico e la deriva stocastica in popolazioni con Ne ridotto."
+      ],
+      "timeline": [
+        {
+          "stage": "Modello nullo",
+          "action": "Dimostrare nel Cap. 8 dell'Atlante i 5 presupposti del modello nullo di Hardy-Weinberg."
+        },
+        {
+          "stage": "Stima di popolazione",
+          "action": "Utilizzare il calcolatore PopGen in modalità q² e poi con conteggi osservati (χ²)."
+        },
+        {
+          "stage": "Simulazione Monte Carlo",
+          "action": "Confrontare Ne = 40 vs Ne = 500 con e senza collo di bottiglia G15–22 nelle 5 repliche di deriva."
+        },
+        {
+          "stage": "Dibattito e simulazione",
+          "action": "Rispondere a 3 quesiti stile Esame di Stato su Evoluzione e popolazioni."
+        }
+      ]
+    },
+    "genomica_clinica": {
+      "title": "Diagnostica molecolare moderna: PCR-RFLP, ACMG/AMP e Mini-NGS VCF",
+      "level": "Laurea / Post-laurea (Area sanitaria e biologia — 90 min)",
+      "objectives": [
+        "Interpretare la corsa su gel RFLP (DdeI HbA vs HbS) e la termodinamica SantaLucia Tm.",
+        "Distinguere varianti germinali (VAF ~50%/100%) da varianti somatiche e artefatti in un file VCF.",
+        "Applicare i criteri ACMG 2015 e le linee guida CPIC di farmacogenetica nella gestione clinica."
+      ],
+      "timeline": [
+        {
+          "stage": "Banco diagnostico",
+          "action": "Simulare la PCR-RFLP diagnostica di HBB (294 pb) e verificare le bande DdeI sul gel virtuale."
+        },
+        {
+          "stage": "Interpretazione NGS/VCF",
+          "action": "Aprire Genomica clinica → Mini-NGS e VCF e analizzare DP, VAF e pileup Fwd/Rev di TP53 e KRAS."
+        },
+        {
+          "stage": "Referto e CPIC",
+          "action": "Combinare le evidenze ACMG (PS3/PM1/PP3) e adeguare la prescrizione di codeina in CYP2D6 UM."
+        },
+        {
+          "stage": "Caso di studio",
+          "action": "Completare il caso clinico multifase sulla sindrome di Lynch / CYP2D6."
+        }
+      ]
+    },
+    "heredogramas_citogen": {
+      "title": "Alberi genealogici (NSGC), cariotipo umano e non disgiunzione meiotica",
+      "level": "Scuola superiore (Curricolo di biologia — 50 min)",
+      "objectives": [
+        "Interpretare i simboli standardizzati NSGC negli alberi genealogici per distinguere eredità AD, AR, XR e mitocondriale.",
+        "Collegare gli errori di segregazione nella Meiosi I e Meiosi II alle aneuploidie umane (trisomia 21, Turner, Klinefelter).",
+        "Leggere le formule citogenetiche ISCN di base (47,XX,+21; 45,X) nel Cariotipo interattivo."
+      ],
+      "timeline": [
+        {
+          "stage": "Fondamenti visivi",
+          "action": "Esplorare il Cap. 9 dell'Atlante (Mitosi, Meiosi I/II e Non disgiunzione) confrontando gameti n+1 e n−1."
+        },
+        {
+          "stage": "Analisi degli alberi genealogici",
+          "action": "Aprire Alberi genealogici e Bayes nel Banco di lavoro, confrontare i pattern AR vs XR e testare il costruttore NSGC."
+        },
+        {
+          "stage": "Cariotipo e non disgiunzione",
+          "action": "Ispezionare la trisomia 21, la sindrome di Turner e la traslocazione robertsoniana nel Cariotipo interattivo."
+        },
+        {
+          "stage": "Caso clinico e sintesi",
+          "action": "Risolvere il Caso 6 (Consulenza ABO e Trisomia 21) nella scheda Casi clinici."
+        }
+      ]
+    }
+  }
+}

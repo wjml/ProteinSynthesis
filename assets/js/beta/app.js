@@ -17,7 +17,7 @@ import { createDisplayController } from './core/projector.js';
 import { createRouter } from './core/router.js';
 import { initSearchPalette } from './core/search_palette.js';
 import { initGlossaryTooltips } from './core/glossary_tooltips.js';
-import { syncOfflineAuthorizationWithSw } from './core/session_client.js';
+import { syncOfflineAuthorizationWithSw, getEphemeralSessionToken } from './core/session_client.js';
 import { initTelemetry, getClassCode } from './core/telemetry.js';
 import { initI18n } from './core/i18n.js';
 import { initMolecularWorkbench } from './workbench/molecular_controller.js';
@@ -254,8 +254,10 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     unshelveHost(dlg);
     if (!apis.protein) {
       boots.protein ||= (async () => {
-        await hydrateLazyHost(dlg);
-        const { initProteinStructureController } = await import('./protein_structure_studio.js');
+        const [, { initProteinStructureController }] = await Promise.all([
+          hydrateLazyHost(dlg),
+          import('./protein_structure_studio.js')
+        ]);
         apis.protein = initProteinStructureController({
           getContext: () => ({
             analysis: state.currentAnalysis,
@@ -304,8 +306,10 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     unshelveHost(dlg);
     if (!apis.ribosome) {
       boots.ribosome ||= (async () => {
-        await hydrateLazyHost(dlg);
-        const { initRibosomeController } = await import('./ribosome_studio.js');
+        const [, { initRibosomeController }] = await Promise.all([
+          hydrateLazyHost(dlg),
+          import('./ribosome_studio.js')
+        ]);
         apis.ribosome = initRibosomeController({
           bindOpenBtn: false,
           getContext: () => {
@@ -333,8 +337,10 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     unshelveHost(dlg);
     if (!apis.replication) {
       boots.replication ||= (async () => {
-        await hydrateLazyHost(dlg);
-        const { initReplicationController } = await import('./replication_studio.js');
+        const [, { initReplicationController }] = await Promise.all([
+          hydrateLazyHost(dlg),
+          import('./replication_studio.js')
+        ]);
         apis.replication = initReplicationController({
           bindOpenBtn: false,
           getDna: () => state.currentAnalysis?.dna || '',
@@ -366,8 +372,10 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     unshelveHost(dlg);
     if (!apis.transcription) {
       boots.transcription ||= (async () => {
-        await hydrateLazyHost(dlg);
-        const { initTranscriptionController } = await import('./transcription_studio.js');
+        const [, { initTranscriptionController }] = await Promise.all([
+          hydrateLazyHost(dlg),
+          import('./transcription_studio.js')
+        ]);
         apis.transcription = initTranscriptionController({
           bindOpenBtn: false,
           getDna: () => state.currentAnalysis?.dna || '',
@@ -430,37 +438,25 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
   const ensureLab = async (target) => {
     if (!target) return;
     const firstMount = !mountedLabs.has(target);
-    if (firstMount) {
-      mountedLabs.add(target);
-      await hydrateLazyHost($(`lab-panel-${target}`));
-      if (target === 'research') {
-        document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const tab = btn.dataset.resTab;
-            document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach(b => b.classList.toggle('active', b === btn));
-            ['pcr', 'sanger', 'pairwise', 'acmg'].forEach((id) => {
-              const p = $(`research-sub-${id}`);
-              if (p) p.hidden = id !== tab;
-            });
-          });
-        });
-      }
-    }
+    const panelEl = $(`lab-panel-${target}`);
+    const hydrateP = firstMount ? hydrateLazyHost(panelEl) : Promise.resolve();
+    if (firstMount) mountedLabs.add(target);
+
     if (BASIC_LAB_IDS.has(target)) {
       if (!basicLabPromises.has(target)) {
-        const p = ensureBasicLabs().then((bl) => {
+        const p = Promise.all([hydrateP, ensureBasicLabs()]).then(([, bl]) => {
           if (target === 'crispr') bl.mountCrisprLab();
           else if (target === 'mendel') { bl.mountMendelLab(); bindAccessibleTablist('#mendel-mode-tabs', '[data-mendel-tab]'); }
           else if (target === 'popgen') bl.mountPopgenLab();
           else if (target === 'pedigree') bl.mountPedigreeLab();
           else if (target === 'karyotype') bl.mountKaryotypeLab();
-        }).catch((err) => { basicLabPromises.delete(target); throw err; });
+        }).catch((err) => { basicLabPromises.delete(target); if (firstMount) mountedLabs.delete(target); throw err; });
         basicLabPromises.set(target, p);
       }
       await basicLabPromises.get(target);
     }
     if (target === 'dogma') {
-      dogmaMountPromise ||= import('./dogma_central_studio.js').then(({ initDogmaCentralStudio }) => {
+      dogmaMountPromise ||= Promise.all([hydrateP, import('./dogma_central_studio.js')]).then(([, { initDogmaCentralStudio }]) => {
         refs.dogmaCentralApi = initDogmaCentralStudio({
           getContext: () => ({
             analysis: state.currentAnalysis,
@@ -478,13 +474,27 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
             else if (which === 'structure') await studios.openProtein(1);
           }
         });
-      }).catch((err) => { dogmaMountPromise = null; throw err; });
+      }).catch((err) => { dogmaMountPromise = null; if (firstMount) mountedLabs.delete(target); throw err; });
       await dogmaMountPromise;
       refs.dogmaCentralApi?.refresh();
       return;
     }
     if (RESEARCH_STUDIO_LABS.has(target)) {
-      researchMountPromise ||= import('./research_studio.js').then(({ initResearchStudio }) => {
+      const bindResearchTabs = () => {
+        if (target === 'research' && firstMount) {
+          document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const tab = btn.dataset.resTab;
+              document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach(b => b.classList.toggle('active', b === btn));
+              ['pcr', 'sanger', 'pairwise', 'acmg'].forEach((id) => {
+                const p = $(`research-sub-${id}`);
+                if (p) p.hidden = id !== tab;
+              });
+            });
+          });
+        }
+      };
+      researchMountPromise ||= Promise.all([hydrateP, import('./research_studio.js')]).then(([, { initResearchStudio }]) => {
         refs.researchStudioApi = initResearchStudio({
           getContext: () => {
             const isCodingInput = Boolean($('wb-coding-mode')?.checked);
@@ -496,8 +506,9 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
           onApplyEditedDna: (newInputDna) => getMol().applyEditedDna(newInputDna),
           exportSvgAsPng, serializeStandaloneSvg, downloadBlob
         });
-      }).catch((err) => { researchMountPromise = null; throw err; });
-      await researchMountPromise;
+      }).catch((err) => { researchMountPromise = null; if (firstMount) mountedLabs.delete(target); throw err; });
+      await Promise.all([hydrateP, researchMountPromise]);
+      bindResearchTabs();
       if (target === 'research' && !researchTabsBound) {
         researchTabsBound = true;
         bindAccessibleTablist('#research-mode-tabs', '[data-res-tab]');
@@ -509,7 +520,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
       return;
     }
     if (target === 'regulation' || target === 'clinical') {
-      advGenMountPromise ||= import('./advanced_genomics_studio.js').then(({ initAdvancedGenomicsStudio }) => {
+      advGenMountPromise ||= Promise.all([hydrateP, import('./advanced_genomics_studio.js')]).then(([, { initAdvancedGenomicsStudio }]) => {
         refs.advancedGenomicsApi = initAdvancedGenomicsStudio({
           exportSvgAsPng,
           downloadBlob,
@@ -533,12 +544,14 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
             }
           }
         });
-      }).catch((err) => { advGenMountPromise = null; throw err; });
-      await advGenMountPromise;
+      }).catch((err) => { advGenMountPromise = null; if (firstMount) mountedLabs.delete(target); throw err; });
+      await Promise.all([hydrateP, advGenMountPromise]);
       refs.advancedGenomicsApi?.mountLab(target);
       if (target === 'regulation') bindAccessibleTablist('#reg-mode-tabs', '[data-reg-tab]');
       if (target === 'clinical') bindAccessibleTablist('#clin-mode-tabs', '[data-clin-tab]');
+      return;
     }
+    await hydrateP;
   };
   return ensureLab;
 }
@@ -563,7 +576,10 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
   const ensureAtlasMounted = () => {
     atlasMountPromise ||= (async () => {
       const atlasHost = $('view-atlas');
-      await hydrateLazyHost(atlasHost);
+      const [, { initAtlasStudio }] = await Promise.all([
+        hydrateLazyHost(atlasHost),
+        import('./atlas_studio.js')
+      ]);
       bindCollapsibleRail({
         gridSel: '#view-atlas .atlas-grid',
         collapsedClass: 'is-left-collapsed',
@@ -580,7 +596,6 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
       });
       bindCollapsibleSections(atlasHost);
       if (atlasHost) bindJumpAtlasLinks(atlasHost);
-      const { initAtlasStudio } = await import('./atlas_studio.js');
       refs.atlasStudioApi = initAtlasStudio({
         getDiseases: () => state.diseases,
         getCurrentDna: () => state.currentAnalysis?.dna || '',
@@ -614,7 +629,12 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
 
   const ensureEvalMounted = () => {
     evalMountPromise ||= (async () => {
-      await hydrateLazyHost($('view-evaluation'));
+      const evalHost = $('view-evaluation');
+      const [, { initEvaluationStudio }, { initPedagogyHub }] = await Promise.all([
+        hydrateLazyHost(evalHost),
+        import('./evaluation_studio.js'),
+        import('./pedagogy_studio.js')
+      ]);
       bindCollapsibleRail({
         gridSel: '#view-evaluation .eval-shell-grid',
         collapsedClass: 'is-left-collapsed',
@@ -622,11 +642,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
         expandBtnId: 'eval-left-expand-btn',
         prefKey: 'proteinSynthesis.evalLeftCollapsed'
       });
-      bindCollapsibleSections($('view-evaluation'));
-      const [{ initEvaluationStudio }, { initPedagogyHub }] = await Promise.all([
-        import('./evaluation_studio.js'),
-        import('./pedagogy_studio.js')
-      ]);
+      bindCollapsibleSections(evalHost);
       refs.evalStudioApi = initEvaluationStudio({
         setLayer: router.setLayer,
         setMode: router.setMode,
@@ -669,6 +685,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
           }
         },
         getDocenteItems: refs.evalStudioApi.getDocenteItems,
+        ensureDocenteRendered: refs.evalStudioApi.ensureDocenteRendered,
         getCurrentQuizItem: refs.evalStudioApi.getCurrentQuizItem,
         downloadBlob,
         showToast: showBetaToast
@@ -776,7 +793,7 @@ async function init() {
     onAfterEnterMode: (mode) => {
       if (mode === 'atlas') molApi?.renderNotebook?.();
       else if (mode === 'workbench') molApi?.renderSnapshots?.();
-      else if (mode === 'evaluation') refs.pedagogyApi?.renderProgressDashboard?.();
+      else if (mode === 'evaluation' && !$('eval-tab-progress')?.hidden) refs.pedagogyApi?.renderProgressDashboard?.();
     },
     onBeforeLeaveLab: (prevLab) => {
       if (prevLab === 'dogma') {
@@ -845,6 +862,7 @@ async function init() {
   const cleanUrlSeq = (bootParams.get('seq') || bootParams.get('dna') || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000);
   if (cleanUrlSeq) await molApi.loadSequenceInWorkbench({ dna: cleanUrlSeq, wildDna: cleanUrlSeq, customTitle: 'Sequência via Link (?seq=)' });
   else await molApi.refreshWorkbench();
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(() => getEphemeralSessionToken().catch(() => {}), { timeout: 1500 }); else setTimeout(() => getEphemeralSessionToken().catch(() => {}), 150);
   await molApi.renderSnapshots();
   router.setMode(getPref('proteinSynthesis.betaMode', 'workbench'));
 

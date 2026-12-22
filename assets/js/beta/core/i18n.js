@@ -169,7 +169,7 @@ function loadFlagsMod() {
   return flagsModPromise;
 }
 
-export async function ensureNamespace(ns = 'core', lang = currentLang) {
+export async function ensureNamespace(ns = 'core', lang = currentLang, targetEl = null) {
   const normLang = normalizeLangCode(lang);
   activeNamespaces.add(ns);
   if (normLang === 'pt-BR') return false;
@@ -183,7 +183,8 @@ export async function ensureNamespace(ns = 'core', lang = currentLang) {
     registerDict(normLang, ns, data);
     if (normLang === currentLang && typeof document !== 'undefined') {
       const domMod = await loadDomMod();
-      domMod?.translateSubtree?.(document.body, currentLang, translateText);
+      const scope = targetEl && targetEl.isConnected ? targetEl : document.body;
+      domMod?.translateSubtree?.(scope, currentLang, translateText);
     }
     return true;
   } catch {
