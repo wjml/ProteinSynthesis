@@ -261,3 +261,26 @@ html[dir="rtl"] .side-edge-tab,
 html[dir="rtl"] .atlas-tabs-arrow {
   transform: scaleX(-1);
 }
+
+/* Modo Conforto de Leitura / Dislexia (v148) */
+body.reading-comfort {
+  letter-spacing: 0.03em;
+  word-spacing: 0.12em;
+  line-height: 1.72;
+}
+body.reading-comfort .atlas-article p,
+body.reading-comfort .concept-card p {
+  max-width: 65ch;
+}
+
+/* Suporte de alto contraste do sistema (Windows High Contrast / forced-colors) */
+@media (forced-colors: active) {
+  svg text {
+    fill: CanvasText;
+  }
+  .beta-btn-primary,
+  .beta-btn-secondary,
+  .beta-btn-mini {
+    border: 1px solid ButtonText;
+  }
+}

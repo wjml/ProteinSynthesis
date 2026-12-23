@@ -9,6 +9,8 @@ import { createStudioTransport } from './studio_transport.js';
 import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref, setPref } from './store.js';
 import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
+import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
+import { playCodonChime } from './audio_synth.js';
 import {
   RIBO_MODELS,
   getReleaseFactorFor,
@@ -939,11 +941,14 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     if (ribo.playing) {
       clearTimers();
       setPlayUI(false);
+      statusEl?.setAttribute('aria-live', 'polite');
       return;
     }
     ribo.subState = 'idle';
     if (ribo.idx >= ribo.steps.length) resetStage();
+    statusEl?.setAttribute('aria-live', 'off');
     setPlayUI(true);
+    playCodonChime('polar');
     executeStep(true);
   });
 
@@ -972,6 +977,14 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   stepBtn?.addEventListener('click', stepBtnClick);
 
   resetBtn?.addEventListener('click', resetStage);
+  document.getElementById('ribo-export-png-btn')?.addEventListener('click', () => {
+    const svg = dialog.querySelector('svg');
+    exportSvgAsPng(svg, 'ribossomo-traducao-proteinsynthesis.png', { scale: 2, paperMode: true, caption: 'ProteinSynthesis 3.0 · Tradução no Ribossomo' });
+  });
+  document.getElementById('ribo-export-svg-btn')?.addEventListener('click', () => {
+    const svg = dialog.querySelector('svg');
+    exportSvgAsFile(svg, 'ribossomo-traducao-proteinsynthesis.svg', { paperMode: true, caption: 'ProteinSynthesis 3.0 · Tradução no Ribossomo' });
+  });
 
   openStructBtn?.addEventListener('click', () => {
     clearTimers();

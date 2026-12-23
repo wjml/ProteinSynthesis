@@ -18,24 +18,72 @@ export function safeNumInput(rawOrEl, fallback, { min = -Infinity, max = Infinit
   return Math.max(min, Math.min(max, parsed));
 }
 
-export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mgMm = 1.5, dntpMm = 0.8, primerNm = 250, taOverride = null, cycles = 30 } = {}) {
+function scorePrimerCandidate(fwd, rev, heteroDimerRisk) {
+  const deltaTm = Math.abs(fwd.tm - rev.tm);
+  const meanTm = (fwd.tm + rev.tm) / 2;
+  let score = 100;
+  score -= deltaTm * 6;
+  score -= Math.abs(meanTm - 60) * 1.6;
+  for (const p of [fwd, rev]) {
+    if (p.gcPct < 40 || p.gcPct > 60) score -= Math.min(Math.abs(p.gcPct - 40), Math.abs(p.gcPct - 60)) * 0.9;
+    const end2 = (p.seq.slice(-2).match(/[GC]/g) || []).length;
+    if (end2 === 1 || end2 === 2) score += 3;
+    if (p.gc3Run) score -= 10;
+    if (p.selfDimerRisk) score -= 12;
+    if (p.hairpinRisk) score -= 10;
+    if (/([ATCG])\1{3,}/.test(p.seq)) score -= 8;
+  }
+  if (heteroDimerRisk) score -= 14;
+  return Number(Math.max(0, Math.min(100, score)).toFixed(1));
+}
+
+export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mgMm = 1.5, dntpMm = 0.8, primerNm = 250, taOverride = null, cycles = 30, exactEnds = false } = {}) {
   const clean = String(codingDna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
   if (clean.length < 28) {
     return { valid: false, reason: 'Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou "HBB Diagnóstico (294 pb)").' };
   }
   const len = Math.max(12, Math.min(26, Math.min(targetLen, Math.floor(clean.length / 2))));
-  const fwdSeq = clean.slice(0, len);
-  const revSeq = reverseComplementDna(clean.slice(-len));
-  const fwd = computeSantaLuciaTm(fwdSeq, { naMm, mgMm, dntpMm, primerNm });
-  const rev = computeSantaLuciaTm(revSeq, { naMm, mgMm, dntpMm, primerNm });
+  const tmOpts = { naMm, mgMm, dntpMm, primerNm };
+
+  const evalPair = (fStart, fLen, rEnd, rLen) => {
+    const fSeq = clean.slice(fStart, fStart + fLen);
+    const rSeq = reverseComplementDna(clean.slice(rEnd - rLen, rEnd));
+    const f = computeSantaLuciaTm(fSeq, tmOpts);
+    const r = computeSantaLuciaTm(rSeq, tmOpts);
+    const hRisk = reverseComplementDna(rSeq).includes(fSeq.slice(-4)) || reverseComplementDna(fSeq).includes(rSeq.slice(-4));
+    const score = scorePrimerCandidate(f, r, hRisk);
+    return { fwdStart: fStart, revEnd: rEnd, ampliconBp: rEnd - fStart, fwd: f, rev: r, heteroDimerRisk: hRisk, primerScore: score };
+  };
+
+  let best = evalPair(0, len, clean.length, len);
+  const candidates = [best];
+  if (!exactEnds && clean.length >= 60) {
+    const maxShift = Math.min(18, Math.floor(clean.length * 0.12));
+    const lens = [...new Set([len, Math.max(18, Math.min(24, len + 2)), Math.max(18, Math.min(24, len - 2))])];
+    const step = maxShift > 8 ? 3 : 2;
+    for (let fs = 0; fs <= maxShift; fs += step) {
+      for (let re = clean.length; re >= clean.length - maxShift; re -= step) {
+        if (re - fs < Math.max(48, Math.floor(clean.length * 0.72))) continue;
+        for (const fl of lens) {
+          if (fs + fl >= re - fl) continue;
+          const cand = evalPair(fs, fl, re, fl);
+          candidates.push(cand);
+          if (cand.primerScore > best.primerScore) best = cand;
+        }
+      }
+    }
+  }
+  candidates.sort((a, b) => b.primerScore - a.primerScore);
+  const topCandidates = candidates.slice(0, 3).map((c) => ({
+    fwdSeq: c.fwd.seq, revSeq: c.rev.seq, fwdTm: c.fwd.tm, revTm: c.rev.tm, ampliconBp: c.ampliconBp, primerScore: c.primerScore
+  }));
+
+  const { fwd, rev, heteroDimerRisk, ampliconBp, fwdStart, revEnd, primerScore } = best;
   const deltaTm = Number(Math.abs(fwd.tm - rev.tm).toFixed(1));
   const taOpt = Number((Math.min(fwd.tm, rev.tm) - 3).toFixed(1));
   const hasManualTa = taOverride !== null && taOverride !== undefined && taOverride !== '' && Number.isFinite(Number(taOverride)) && Number(taOverride) > 0;
   const taUsed = hasManualTa ? Number(Number(taOverride).toFixed(1)) : taOpt;
   const cyclesUsed = Math.max(15, Math.min(45, Math.round(Number(cycles) || 30)));
-  const heteroDimerRisk =
-    reverseComplementDna(revSeq).includes(fwdSeq.slice(-4)) ||
-    reverseComplementDna(fwdSeq).includes(revSeq.slice(-4));
 
   const warnings = [];
   if (clean.length < 2 * len) warnings.push(`sequência curta (${clean.length} pb < ${2 * len} pb: primers sobrepostos — use amplicon ≥150 pb)`);
@@ -53,7 +101,11 @@ export function designPrimerPair(codingDna = '', { targetLen = 18, naMm = 50, mg
 
   return {
     valid: true,
-    ampliconBp: clean.length,
+    ampliconBp,
+    fwdStart,
+    revEnd,
+    primerScore,
+    candidates: topCandidates,
     fwd,
     rev,
     deltaTm,

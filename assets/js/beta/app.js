@@ -37,8 +37,13 @@ function buildShareActivityUrl({ router, state, refs }) {
   const mode = router?.getActiveMode?.() || 'workbench';
   params.set('mode', mode);
   params.set('layer', document.body.getAttribute('data-layer') || 'intermediate');
+  const lang = document.documentElement?.lang || 'pt-BR';
+  if (lang && lang !== 'pt-BR') params.set('lang', lang);
   if (mode === 'workbench') {
     params.set('lab', $('view-workbench')?.dataset.activeLab || router?.getActiveLab?.() || 'molecular');
+    const shareCode = $('wb-genetic-code')?.value || 'standard';
+    if (shareCode === 'mito_vert') params.set('code', 'mito_vert');
+    if ($('wb-coding-mode')?.checked) params.set('coding', '1');
     const seq = (state.currentAnalysis?.dna || $('wb-dna-input')?.value || '').trim().toUpperCase().replace(/[^ATCG]/g, '').slice(0, 600);
     if (seq) params.set('seq', seq);
   } else if (mode === 'atlas') {

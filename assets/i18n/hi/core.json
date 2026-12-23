@@ -879,7 +879,12 @@
     "Ouvir resumo deste capítulo em voz alta": "अध्याय का सारांश ज़ोर से सुनें",
     "Difícil": "कठिन",
     "Acoplamento (ABC / abc)": "युग्मन (ABC / abc)",
-    "coeficiente de endogamia da prole": "संतान का अंतःप्रजनन गुणांक"
+    "coeficiente de endogamia da prole": "संतान का अंतःप्रजनन गुणांक",
+    "Sonificação Molecular (Web Audio API · opt-in)": "आणविक सोनिफिकेशन (Web Audio API · वैकल्पिक)",
+    "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "पठन आराम / डिस्लेक्सिया मोड (व्यापक अंतराल)",
+    "PNG (Papel)": "PNG (पेपर)",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "चित्र PNG में निर्यात करें (पेपर मोड · 300 DPI)",
+    "Exportar figura vetorial SVG editável": "संपादन योग्य वेक्टर SVG चित्र निर्यात करें"
   },
   "patterns": [
     [

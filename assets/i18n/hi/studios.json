@@ -1035,7 +1035,10 @@
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "एलोस्टेरिक संक्रमण R→T पड़ोसी β₂ श्रृंखला में हाइड्रोफोबिक पॉकेट Ala70/Phe85/Leu88 को उजागर करता है।",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "परिपक्व β-ग्लोबिन में Glu6Val (= p.Glu7Val HGVS c.20A>T Met1 विदलन के बाद): ध्रुवीय Val6 पड़ोसी β उपइकाई के Phe85/Leu88 पॉकेट में जुड़ता है (β–β संपर्क)।",
     "Proteína N→C": "प्रोटीन N→C",
-    "Promotor TATA Box (-30) + Inr": "TATA बॉक्स (-30) + Inr प्रमोटर"
+    "Promotor TATA Box (-30) + Inr": "TATA बॉक्स (-30) + Inr प्रमोटर",
+    "PNG (Papel)": "PNG (पेपर)",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "चित्र PNG में निर्यात करें (पेपर मोड · 300 DPI)",
+    "Exportar figura vetorial SVG editável": "संपादन योग्य वेक्टर SVG चित्र निर्यात करें"
   },
   "patterns": [
     [

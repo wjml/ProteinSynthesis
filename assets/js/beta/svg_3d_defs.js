@@ -37,9 +37,9 @@ export function build3dDefs(prefix = 's3d') {
   SPHERE_PALETTE.forEach(({ key, cssVar }) => {
     parts.push(
       `<radialGradient id="${p}-bead-${key}" cx="32%" cy="28%" r="72%" fx="30%" fy="26%">`,
-      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 42%, #ffffff)"/>`,
+      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 42%, var(--svg-spec-hi, #ffffff))"/>`,
       `  <stop offset="52%" stop-color="${cssVar}"/>`,
-      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 74%, #090d16)"/>`,
+      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 74%, var(--svg-shade-lo, #090d16))"/>`,
       `</radialGradient>`
     );
   });
@@ -53,20 +53,20 @@ export function build3dDefs(prefix = 's3d') {
       `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 12%, var(--surface-alt))"/>`,
       `</linearGradient>`,
       `<radialGradient id="${p}-rad-${key}" cx="32%" cy="28%" r="74%" fx="30%" fy="26%">`,
-      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 30%, #ffffff)"/>`,
+      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 30%, var(--svg-spec-hi, #ffffff))"/>`,
       `  <stop offset="55%" stop-color="color-mix(in srgb, ${cssVar} 24%, var(--surface))"/>`,
       `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 40%, var(--surface-alt))"/>`,
       `</radialGradient>`,
       `<linearGradient id="${p}-cyl-${key}" x1="0%" y1="0%" x2="100%" y2="0%">`,
       `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 28%, var(--surface-alt))"/>`,
-      `  <stop offset="28%" stop-color="color-mix(in srgb, ${cssVar} 14%, #ffffff)"/>`,
+      `  <stop offset="28%" stop-color="color-mix(in srgb, ${cssVar} 14%, var(--svg-spec-hi, #ffffff))"/>`,
       `  <stop offset="68%" stop-color="color-mix(in srgb, ${cssVar} 22%, var(--surface))"/>`,
       `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 44%, var(--surface-alt))"/>`,
       `</linearGradient>`,
       `<linearGradient id="${p}-cap-${key}" x1="0%" y1="0%" x2="0%" y2="100%">`,
-      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 52%, #ffffff)"/>`,
+      `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 52%, var(--svg-spec-hi, #ffffff))"/>`,
       `  <stop offset="48%" stop-color="${cssVar}"/>`,
-      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 76%, #090d16)"/>`,
+      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 76%, var(--svg-shade-lo, #090d16))"/>`,
       `</linearGradient>`
     );
   });
@@ -74,9 +74,9 @@ export function build3dDefs(prefix = 's3d') {
   // Glóbulo translúcido, tubo 3D especular e núcleo hidrofóbico âmbar quente
   parts.push(
     `<linearGradient id="${p}-tube" x1="0%" y1="0%" x2="0%" y2="100%">`,
-    `  <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 42%, #ffffff)"/>`,
+    `  <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 42%, var(--svg-spec-hi, #ffffff))"/>`,
     `  <stop offset="45%" stop-color="var(--accent)"/>`,
-    `  <stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 68%, #090d16)"/>`,
+    `  <stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 68%, var(--svg-shade-lo, #090d16))"/>`,
     `</linearGradient>`,
     `<radialGradient id="${p}-vol-globule" cx="32%" cy="28%" r="70%">`,
     `  <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 22%, var(--surface))"/>`,
@@ -88,7 +88,7 @@ export function build3dDefs(prefix = 's3d') {
     `  <stop offset="100%" stop-color="color-mix(in srgb, var(--base-t) 18%, var(--surface))"/>`,
     `</radialGradient>`,
     `<filter id="${p}-shadow" x="-18%" y="-18%" width="140%" height="145%">`,
-    `  <feDropShadow dx="0" dy="2.2" stdDeviation="2.4" flood-color="#0f172a" flood-opacity="0.22"/>`,
+    `  <feDropShadow dx="0" dy="2.2" stdDeviation="2.4" flood-color="var(--svg-shadow-color, #0f172a)" flood-opacity="0.22"/>`,
     `</filter>`
   );
 
@@ -463,7 +463,7 @@ export function emitTrnaCloverleaf(targetArr, {
       `<path transform="translate(${bx.toFixed(1)}, 28)" d="${buildLocalBasePath(toothLen, toothRelief, toothHw, 1, ab)}" fill="${bClr}" stroke="var(--svg-ink-shadow)" stroke-width="0.6" stroke-linejoin="round"/>`
     ];
     if (showBaseLetters && ab) {
-      parts.push(`<text x="${bx.toFixed(1)}" y="${textY.toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(ab)}">${ab}</text>`);
+      parts.push(`<text x="${bx.toFixed(1)}" y="${textY.toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${baseInk(ab)}">${ab}</text>`);
     }
     if (showHBonds && opVal > 0.45) {
       emitHBondDots(parts, {
@@ -500,8 +500,8 @@ export function emitTrnaCloverleaf(targetArr, {
     `<path d="M -7.5 -24.5 V -10 C -17 -12 -24.5 -6 -23 1.5 C -22 5.5 -16 5.5 -11.5 2.5" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.4" stroke-linecap="round"/>`,
     `<circle cx="19.5" cy="-1.5" r="4.0" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
     `<circle cx="-19.5" cy="-1.5" r="4.0" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
-    showLabels ? `<text x="0" y="-16.2" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="${clr}">CCA</text>` : '',
-    showLabels ? `<text x="0" y="25.0" text-anchor="middle" font-size="6.8" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">3'—5'</text>` : '',
+    showLabels ? `<text x="0" y="-16.2" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${clr}">CCA</text>` : '',
+    showLabels ? `<text x="0" y="25.0" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">3'—5'</text>` : '',
     teethHtml,
     cargoHtml,
     `</g>`
@@ -556,7 +556,7 @@ export function emitRibosomeSubunits(targetArr, {
     });
   }
   if (largeLabel && sc >= 0.8) {
-    targetArr.push(`<text x="${(cx - rw + 2 * sc).toFixed(1)}" y="${(domeTop + 7 * sc).toFixed(1)}" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${largeLabel}</text>`);
+    targetArr.push(`<text x="${(cx - rw + 2 * sc).toFixed(1)}" y="${(domeTop + 7 * sc).toFixed(1)}" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${largeLabel}</text>`);
   }
   targetArr.push(
     `</g>`,

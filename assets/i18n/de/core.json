@@ -879,7 +879,12 @@
     "Ouvir resumo deste capítulo em voz alta": "Kapitelzusammenfassung vorlesen",
     "Difícil": "Schwer",
     "Acoplamento (ABC / abc)": "Kopplung (ABC / abc)",
-    "coeficiente de endogamia da prole": "Inzuchtkoeffizient der Nachkommen"
+    "coeficiente de endogamia da prole": "Inzuchtkoeffizient der Nachkommen",
+    "Sonificação Molecular (Web Audio API · opt-in)": "Molekulare Sonifikation (Web Audio API · optional)",
+    "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "Lesekomfort- / Legasthenie-Modus (weiter Abstand)",
+    "PNG (Papel)": "PNG (Papier)",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "Abbildung als PNG exportieren (Papiermodus · 300 DPI)",
+    "Exportar figura vetorial SVG editável": "Bearbeitbare Vektor-SVG-Abbildung exportieren"
   },
   "patterns": [
     [

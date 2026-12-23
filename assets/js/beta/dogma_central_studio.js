@@ -18,6 +18,8 @@ import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref } from './store.js';
 import { createSvgScenePool, createMemoCache } from './svg_scene_pool.js';
 import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
+import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
+import { playFoldingChord } from './audio_synth.js';
 
 const DNA_TO_RNA = { A: 'U', T: 'A', C: 'G', G: 'C' };
 
@@ -380,6 +382,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
 
   const stopPlay = () => {
     st.playing = false;
+    statusEl?.setAttribute('aria-live', 'polite');
     if (st.rafId) {
       cancelAnimationFrame(st.rafId);
       st.rafId = 0;
@@ -582,6 +585,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     if (st.progress >= 99) st.progress = 0;
     st.zoomedPhase = null;
     st.playing = true;
+    statusEl?.setAttribute('aria-live', 'off');
     st.camTween = null;
     if (playBtn) {
       playBtn.setAttribute('aria-pressed', 'true');
@@ -703,6 +707,14 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const targetP = findNextSubStop(st.progress, 1);
     if (targetP >= 90) notifyMissionDone('dogma_flow');
     animateTransition({ targetP, dur: 320 });
+  });
+  document.getElementById('dogma-export-png-btn')?.addEventListener('click', () => {
+    const svg = stageEl?.querySelector('svg');
+    exportSvgAsPng(svg, 'dogma-central-proteinsynthesis.png', { scale: 2, paperMode: true, caption: 'ProteinSynthesis 3.0 · Dogma Central Contínuo' });
+  });
+  document.getElementById('dogma-export-svg-btn')?.addEventListener('click', () => {
+    const svg = stageEl?.querySelector('svg');
+    exportSvgAsFile(svg, 'dogma-central-proteinsynthesis.svg', { paperMode: true, caption: 'ProteinSynthesis 3.0 · Dogma Central Contínuo' });
   });
   resetBtn?.addEventListener('click', () => {
     st.zoomedPhase = null;

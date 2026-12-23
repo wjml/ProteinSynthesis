@@ -879,7 +879,12 @@
     "Ouvir resumo deste capítulo em voz alta": "이 장의 요약 음성으로 듣기",
     "Difícil": "어려움",
     "Acoplamento (ABC / abc)": "상인 연관 (ABC / abc)",
-    "coeficiente de endogamia da prole": "자손의 근교 계수"
+    "coeficiente de endogamia da prole": "자손의 근교 계수",
+    "Sonificação Molecular (Web Audio API · opt-in)": "분자 음향화 (Web Audio API · 선택)",
+    "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "읽기 편안함 / 난독증 모드 (넓은 간격)",
+    "PNG (Papel)": "PNG (용지)",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "그림을 PNG로 내보내기 (용지 모드 · 300 DPI)",
+    "Exportar figura vetorial SVG editável": "편집 가능한 벡터 SVG 그림 내보내기"
   },
   "patterns": [
     [

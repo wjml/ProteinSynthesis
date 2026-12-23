@@ -372,6 +372,7 @@ export function evaluateNmdRule({ exonLengths = [120, 140, 130, 180], ptcPosNt =
   let tone = 'accent';
   let proteinEffect = 'Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.';
 
+  let longExonEscape = false;
   if (ptc <= 100) {
     outcome = 'escape';
     label = `Escape Start-Proximal (nt ${ptc} ≤ 100 nt do AUG)`;
@@ -382,6 +383,12 @@ export function evaluateNmdRule({ exonLengths = [120, 140, 130, 180], ptcPosNt =
     label = 'NMD Ativado por Íntron na 3\'-UTR (>55 nt antes da EJC 3\'-UTR)';
     tone = 'accent';
     proteinEffect = 'Exceção clássica: presença de íntron/EJC na 3\'-UTR após o PTC (seja no final do penúltimo éxon ou no último éxon) recruta UPF1 e desencadeia NMD.';
+  } else if (ptcExonObj.len > 400 && ptc <= lastEjcNt && distUpstreamOfLastEjc > 55) {
+    outcome = 'escape';
+    longExonEscape = true;
+    label = `Escape por Éxon Longo (${ptcExonObj.len} nt > 400 nt · Lindeboom 2016)`;
+    tone = 'warn';
+    proteinEffect = 'Escape de NMD em Éxon Longo (>400 nt): grande distância entre o PTC e a junção EJC a jusante reduz o recrutamento de UPF1, permitindo proteína truncada estável.';
   } else if (ptc > lastEjcNt) {
     outcome = 'escape';
     label = 'Escape ao NMD (PTC no Último Éxon)';
@@ -414,6 +421,7 @@ export function evaluateNmdRule({ exonLengths = [120, 140, 130, 180], ptcPosNt =
     thresholdStartNt: Math.max(1, lastEjcNt - 55),
     thresholdEndNt: Math.max(1, lastEjcNt - 50),
     outcome,
+    longExonEscape,
     label,
     tone,
     proteinEffect

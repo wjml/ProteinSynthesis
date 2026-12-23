@@ -1035,7 +1035,10 @@
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "التحول الألوستري R→T يكشوف الجيب الكاره للماء Ala70/Phe85/Leu88 في السلسلة β₂ المجاورة.",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "Glu6Val في β-globin الناضج (= p.Glu7Val HGVS c.20A>T بعد انشطار Met1): Val6 القطبي يترابط في الجيب Phe85/Leu88 للوحدة β المجاورة (تلامس β–β).",
     "Proteína N→C": "البروتين N→C",
-    "Promotor TATA Box (-30) + Inr": "محفّز صندوق TATA (-30) + Inr"
+    "Promotor TATA Box (-30) + Inr": "محفّز صندوق TATA (-30) + Inr",
+    "PNG (Papel)": "PNG (ورقي)",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "تصدير الشكل بصيغة PNG (وضع ورقي · 300 DPI)",
+    "Exportar figura vetorial SVG editável": "تصدير شكل متجه SVG قابل للتعديل"
   },
   "patterns": [
     [

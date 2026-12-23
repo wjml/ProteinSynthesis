@@ -1035,7 +1035,10 @@
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "R→T allosteric transition exposes the Ala70/Phe85/Leu88 hydrophobic pocket on the neighboring β₂ chain.",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "Glu6Val in mature β-globin (= HGVS p.Glu7Val c.20A>T after Met1 cleavage): nonpolar Val6 docks into the Phe85/Leu88 pocket of the neighboring β subunit (β–β contact).",
     "Proteína N→C": "Protein N→C",
-    "Promotor TATA Box (-30) + Inr": "TATA Box (-30) + Inr Promoter"
+    "Promotor TATA Box (-30) + Inr": "TATA Box (-30) + Inr Promoter",
+    "PNG (Papel)": "PNG (Paper)",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "Export figure as PNG (Paper Mode · 300 DPI)",
+    "Exportar figura vetorial SVG editável": "Export editable vector SVG figure"
   },
   "patterns": [
     [

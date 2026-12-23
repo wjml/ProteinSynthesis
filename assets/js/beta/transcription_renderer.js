@@ -105,7 +105,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       `<g class="dogma-svg-hit" data-tx-hit="promoter" tabindex="0" role="button" aria-label="Promotor ${meta.promoter}">`,
       `<path d="M 16 76 C 16 63, 39 61, 67 70 C 95 61, 118 63, 118 76 L 118 122 C 118 133, 95 133, 67 124 C 39 133, 16 133, 16 122 Z" fill="url(#tx-grad-tbp)" stroke="var(--enz-topo)" stroke-width="1.8"/>`,
       `<text x="67" y="95" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isBasic ? 'Início do Gene' : (isEuk ? 'TATA Box (-30)' : '-35 / -10 Box')}</text>`,
-      `<text x="67" y="109" text-anchor="middle" font-size="7.0" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Promotor' : (isEuk ? 'Sela TBP / TFIID' : 'Pribnow (σ⁷⁰)')}</text>`,
+      `<text x="67" y="109" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Promotor' : (isEuk ? 'Sela TBP / TFIID' : 'Pribnow (σ⁷⁰)')}</text>`,
       `</g>`
     );
 
@@ -292,7 +292,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       `<rect x="${(polX - 58).toFixed(1)}" y="34" width="116" height="21" rx="10.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.9"/>`,
       `<text x="${polX.toFixed(1)}" y="47.8" text-anchor="middle" font-size="8.8" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${shownPolName}</text>`,
       `</g>`,
-      termLiftT > 0.6 ? `<g pointer-events="none"><rect x="${(polX - 48).toFixed(1)}" y="166" width="96" height="18" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.3"/><text x="${polX.toFixed(1)}" y="177.8" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Terminação ✓</text></g>` : ''
+      termLiftT > 0.6 ? `<g pointer-events="none"><rect x="${(polX - 48).toFixed(1)}" y="166" width="96" height="18" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.3"/><text x="${polX.toFixed(1)}" y="177.8" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Terminação ✓</text></g>` : ''
     );
 
     // Cofator regulatório dinâmico: Código CTD (Ser5P iniciação -> Ser2P elongação/splicing) livre do pill RNA Pol II
@@ -317,7 +317,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       enzLayer.push(
         `<g opacity="${sigSlide.opacity}">`,
         `<ellipse cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" rx="15" ry="9" fill="color-mix(in srgb, var(--enz-primase) 22%, var(--surface))" stroke="var(--enz-primase)" stroke-width="1.5"/>`,
-        `<text x="${sx.toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">σ⁷⁰</text>`,
+        `<text x="${sx.toFixed(1)}" y="${(sy + 2.8).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-primase)">σ⁷⁰</text>`,
         `</g>`
       );
     }
@@ -463,7 +463,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
           `<g class="dogma-svg-hit" data-tx-hit="cap5" tabindex="0" role="button" aria-label="Cap 5' 7-metilguanosina" opacity="${capSlide.opacity}">`,
           `<circle cx="${curX + 19}" cy="${capY.toFixed(1)}" r="19" fill="url(#tx3d-vol-topo)" stroke="var(--enz-topo)" stroke-width="2.2" filter="url(#tx3d-shadow)"/>`,
           `<text x="${curX + 19}" y="${(capY - 2).toFixed(1)}" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">m⁷G</text>`,
-          `<text x="${curX + 19}" y="${(capY + 9).toFixed(1)}" text-anchor="middle" font-size="7.0" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">Cap 5'</text>`,
+          `<text x="${curX + 19}" y="${(capY + 9).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">Cap 5'</text>`,
           `</g>`
         );
         curX += 46;
@@ -493,7 +493,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
               `<g opacity="${op.toFixed(2)}">`,
               `<rect x="${drawX.toFixed(1)}" y="${(trackY - 18 + yLift).toFixed(1)}" width="${Math.max(44, wCur).toFixed(1)}" height="36" rx="8" fill="url(#tx3d-vol-lead)" stroke="var(--strand-lead)" stroke-width="2.2" filter="url(#tx3d-shadow)"/>`,
               `<text x="${(drawX + Math.max(44, wCur) / 2).toFixed(1)}" y="${(trackY - 3 + yLift).toFixed(1)}" text-anchor="middle" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${seg.label}</text>`,
-              `<text x="${(drawX + Math.max(44, wCur) / 2).toFixed(1)}" y="${(trackY + 10.5 + yLift).toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${seg.seq.slice(0, 10)}</text>`,
+              `<text x="${(drawX + Math.max(44, wCur) / 2).toFixed(1)}" y="${(trackY + 10.5 + yLift).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${seg.seq.slice(0, 10)}</text>`,
               `</g>`
             );
             if (!seg.skipped && prevKeptExonEnd > 0 && lariatT > 0.72) {
@@ -543,11 +543,11 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
               tx.surgeonMode && tx.org === 'euk' && segIdx === 1 ? [
                 `<g class="dogma-svg-hit tx-splice-cut-hit" data-splice-cut="shift" tabindex="0" role="button" aria-label="Cortar 1 base dentro do Éxon 1 (−1 nt)">`,
                 `<rect x="${Math.max(58, drawX - 58).toFixed(1)}" y="${(trackY - 86).toFixed(1)}" width="84" height="20" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.5"/>`,
-                `<text x="${Math.max(100, drawX - 16).toFixed(1)}" y="${(trackY - 73).toFixed(1)}" text-anchor="middle" font-size="7.1" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">✂ −1 nt Éxon 1</text>`,
+                `<text x="${Math.max(100, drawX - 16).toFixed(1)}" y="${(trackY - 73).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">✂ −1 nt Éxon 1</text>`,
                 `</g>`,
                 `<g class="dogma-svg-hit tx-splice-cut-hit" data-splice-cut="exact" tabindex="0" role="button" aria-label="Cortar fronteira exata 5'-GU ··· AG-3' do Íntron 1">`,
                 `<rect x="${(midX - 48).toFixed(1)}" y="${(trackY - 104).toFixed(1)}" width="96" height="20" rx="10" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.4"/>`,
-                `<text x="${midX.toFixed(1)}" y="${(trackY - 91).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--on-accent)">✂ 5'-GU · AG-3'</text>`,
+                `<text x="${midX.toFixed(1)}" y="${(trackY - 91).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--on-accent)">✂ 5'-GU · AG-3'</text>`,
                 `</g>`,
                 `<g class="dogma-svg-hit tx-splice-cut-hit" data-splice-cut="retain" tabindex="0" role="button" aria-label="Reter Íntron 1 no RNAm maduro">`,
                 `<rect x="${(midX - 46).toFixed(1)}" y="${(trackY + 14).toFixed(1)}" width="92" height="17" rx="8.5" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.4" stroke-dasharray="3 2"/>`,
@@ -584,14 +584,14 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
         const beadCount = Math.max(2, Math.round(7 * polyAT));
         procLayer.push(
           `<g class="dogma-svg-hit" data-tx-hit="polya" tabindex="0" role="button" aria-label="Clivagem AAUAAA e Cauda Poli-A" opacity="${polySlide.opacity}">`,
-          `<text x="${(tailX + 26).toFixed(1)}" y="${trackY - 22}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${isBasic ? 'Sinal de Fim' : 'CPSF ✂ AAUAAA'}</text>`,
+          `<text x="${(tailX + 26).toFixed(1)}" y="${trackY - 22}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${isBasic ? 'Sinal de Fim' : 'CPSF ✂ AAUAAA'}</text>`,
           `<rect x="${tailX.toFixed(1)}" y="${trackY - 16}" width="${tailW}" height="32" rx="16" fill="color-mix(in srgb, var(--enz-lig) 24%, var(--surface))" stroke="var(--enz-lig)" stroke-width="2" filter="url(#tx3d-shadow)"/>`,
           Array.from({ length: beadCount }, (_, k) => `<circle cx="${(tailX + 20 + k * 21).toFixed(1)}" cy="${trackY - 4}" r="6.8" fill="url(#tx3d-bead-gold)"/><text x="${(tailX + 20 + k * 21).toFixed(1)}" y="${trackY - 1.2}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--on-supercoil)">A</text>`).join(''),
-          `<text x="${(tailX + tailW / 2).toFixed(1)}" y="${trackY + 12}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--text)">Cauda Poli-A (PAP)</text>`,
+          `<text x="${(tailX + tailW / 2).toFixed(1)}" y="${trackY + 12}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--text)">Cauda Poli-A (PAP)</text>`,
           `</g>`
         );
       }
-      procLayer.push(`<text x="460" y="389" text-anchor="middle" font-size="7.2" font-family="var(--font-mono)" fill="var(--muted)">Arquitetura esquemática: íntrons genômicos evidenciados na maturação co-transcricional (CTD-Ser2P)</text>`);
+      procLayer.push(`<text x="460" y="389" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)">Arquitetura esquemática: íntrons genômicos evidenciados na maturação co-transcricional (CTD-Ser2P)</text>`);
     } else {
       const termT = smoothstep(ph.terminator - 0.85, ph.terminator, animStep);
       const barW = Math.max(170, Math.round(elongFrac * 580));

@@ -20,6 +20,8 @@ import { createStudioTransport } from './studio_transport.js';
 import { getPref } from './store.js';
 import { createMemoCache } from './svg_scene_pool.js';
 import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
+import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
+import { playFoldingChord } from './audio_synth.js';
 import { createProteinStructureRenderer } from './protein_structure_renderer.js';
 
 export function initProteinStructureController({ getContext, onCureHbS, onLevelView, onInspectAa } = {}) {
@@ -128,6 +130,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
 
   const stopAnim = () => {
     st.playing = false;
+    statusEl?.setAttribute('aria-live', 'polite');
     if (st.rafId) {
       cancelAnimationFrame(st.rafId);
       st.rafId = 0;
@@ -242,6 +245,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     stopThermal();
     if (st.progress >= 298) st.progress = 0;
     st.playing = true;
+    statusEl?.setAttribute('aria-live', 'off');
+    playFoldingChord(100);
     if (playBtn) {
       playBtn.setAttribute('aria-pressed', 'true');
       playBtn.setAttribute('aria-label', 'Pausar');
@@ -568,6 +573,14 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   prevBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(levelTargets[Math.max(1, st.level - 1)]); });
   nextBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(levelTargets[Math.min(4, st.level + 1)]); });
   resetBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(0); });
+  document.getElementById('prot-export-png-btn')?.addEventListener('click', () => {
+    const svg = dialog.querySelector('svg');
+    exportSvgAsPng(svg, 'estrutura-proteica-proteinsynthesis.png', { scale: 2, paperMode: true, caption: 'ProteinSynthesis 3.0 · Estrutura Polipeptídica (1ª–4ª Ordem)' });
+  });
+  document.getElementById('prot-export-svg-btn')?.addEventListener('click', () => {
+    const svg = dialog.querySelector('svg');
+    exportSvgAsFile(svg, 'estrutura-proteica-proteinsynthesis.svg', { paperMode: true, caption: 'ProteinSynthesis 3.0 · Estrutura Polipeptídica (1ª–4ª Ordem)' });
+  });
 
   createStudioTransport({
     rootEl: dialog,

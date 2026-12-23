@@ -879,7 +879,12 @@
     "Ouvir resumo deste capítulo em voz alta": "Listen to chapter summary aloud",
     "Difícil": "Hard",
     "Acoplamento (ABC / abc)": "Coupling (ABC / abc)",
-    "coeficiente de endogamia da prole": "offspring inbreeding coefficient"
+    "coeficiente de endogamia da prole": "offspring inbreeding coefficient",
+    "Sonificação Molecular (Web Audio API · opt-in)": "Molecular Sonification (Web Audio API · opt-in)",
+    "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "Reading Comfort / Dyslexia Mode (wide spacing)",
+    "PNG (Papel)": "PNG (Paper)",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "Export figure as PNG (Paper Mode · 300 DPI)",
+    "Exportar figura vetorial SVG editável": "Export editable vector SVG figure"
   },
   "patterns": [
     [

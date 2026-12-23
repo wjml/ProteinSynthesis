@@ -22,6 +22,7 @@ import { createStudioTransport } from './studio_transport.js';
 import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref } from './store.js';
 import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
+import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
 import { createTranscriptionRenderer } from './transcription_renderer.js';
 
 export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome, onOpenNmd, bindOpenBtn = true }) {
@@ -673,6 +674,14 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     animateToStep(tx.step - 1, false);
   });
 
+  document.getElementById('tx-export-png-btn')?.addEventListener('click', () => {
+    const svg = dialog.querySelector('svg');
+    exportSvgAsPng(svg, 'transcricao-splicing-proteinsynthesis.png', { scale: 2, paperMode: true, caption: 'ProteinSynthesis 3.0 · Transcrição & Splicing' });
+  });
+  document.getElementById('tx-export-svg-btn')?.addEventListener('click', () => {
+    const svg = dialog.querySelector('svg');
+    exportSvgAsFile(svg, 'transcricao-splicing-proteinsynthesis.svg', { paperMode: true, caption: 'ProteinSynthesis 3.0 · Transcrição & Splicing' });
+  });
   resetBtn?.addEventListener('click', () => {
     clearTimers();
     setPlayUI(false);

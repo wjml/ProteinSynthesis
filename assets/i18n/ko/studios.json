@@ -1035,7 +1035,10 @@
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "R→T 알로스테릭 전시는 인접 β₂ 사슬에서 Ala70/Phe85/Leu88 소수성 주머니를 노출시킵니다.",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "성숙한 β-글로빈의 Glu6Val (= Met1 절단 후 p.Glu7Val HGVS c.20A>T): 비극성 Val6은 인접 β 아사이의 Phe85/Leu88 주머니에 결합합니다(β–β 접촉).",
     "Proteína N→C": "단백질 N→C",
-    "Promotor TATA Box (-30) + Inr": "TATA 박스 (-30) + Inr 프로모터"
+    "Promotor TATA Box (-30) + Inr": "TATA 박스 (-30) + Inr 프로모터",
+    "PNG (Papel)": "PNG (용지)",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "그림을 PNG로 내보내기 (용지 모드 · 300 DPI)",
+    "Exportar figura vetorial SVG editável": "편집 가능한 벡터 SVG 그림 내보내기"
   },
   "patterns": [
     [

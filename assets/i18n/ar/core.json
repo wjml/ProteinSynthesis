@@ -879,7 +879,12 @@
     "Ouvir resumo deste capítulo em voz alta": "الاستماع إلى ملخص الفصل بصوت عالٍ",
     "Difícil": "صعب",
     "Acoplamento (ABC / abc)": "الاقتران (ABC / abc)",
-    "coeficiente de endogamia da prole": "معامل زواج الأقارب للنسل"
+    "coeficiente de endogamia da prole": "معامل زواج الأقارب للنسل",
+    "Sonificação Molecular (Web Audio API · opt-in)": "الصوتنة الجزيئية (Web Audio API · اختياري)",
+    "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "وضع راحة القراءة / عسر القراءة (تباعد واسع)",
+    "PNG (Papel)": "PNG (ورقي)",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "تصدير الشكل بصيغة PNG (وضع ورقي · 300 DPI)",
+    "Exportar figura vetorial SVG editável": "تصدير شكل متجه SVG قابل للتعديل"
   },
   "patterns": [
     [

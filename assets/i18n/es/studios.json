@@ -1035,7 +1035,10 @@
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "transición alostérica R→T expone el bolsillo hidrofóbico Ala70/Phe85/Leu88 en la cadena β₂ vecina.",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "Glu6Val en la β-globina madura (= p.Glu7Val HGVS c.20A>T tras escisión de Met1): Val6 apolar acopla en el bolsillo Phe85/Leu88 de la subunidad β vecina (contacto β–β).",
     "Proteína N→C": "Proteína N→C",
-    "Promotor TATA Box (-30) + Inr": "Promotor Caja TATA (-30) + Inr"
+    "Promotor TATA Box (-30) + Inr": "Promotor Caja TATA (-30) + Inr",
+    "PNG (Papel)": "PNG (Papel)",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "Exportar figura en PNG (Modo Papel · 300 DPI)",
+    "Exportar figura vetorial SVG editável": "Exportar figura vectorial SVG editable"
   },
   "patterns": [
     [

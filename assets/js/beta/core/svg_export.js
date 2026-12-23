@@ -25,35 +25,95 @@ export function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function serializeStandaloneSvg(svgEl, { withBg = false } = {}) {
+const PAPER_TOKEN_OVERRIDES = Object.freeze({
+  '--bg': '#ffffff',
+  '--surface': '#ffffff',
+  '--surface-alt': '#f8fafc',
+  '--fg': '#0f172a',
+  '--text': '#0f172a',
+  '--muted': '#475569',
+  '--border': '#cbd5e1',
+  '--svg-spec-hi': '#ffffff',
+  '--svg-shade-lo': '#090d16',
+  '--svg-shadow-color': '#0f172a'
+});
+
+export function serializeStandaloneSvg(svgEl, { withBg = false, paperMode = false, caption = '', scaleBar = '' } = {}) {
   const clone = svgEl.cloneNode(true);
-  const rect = svgEl.getBoundingClientRect();
+  const rect = svgEl.getBoundingClientRect ? svgEl.getBoundingClientRect() : { width: 640, height: 260 };
   const vb = svgEl.viewBox?.baseVal;
-  const w = Math.max(300, Math.round(vb?.width || rect.width || 640));
-  const h = Math.max(120, Math.round(vb?.height || rect.height || 260));
+  const vbX = vb?.x || 0;
+  const vbY = vb?.y || 0;
+  const baseW = Math.max(300, Math.round(vb?.width || rect.width || 640));
+  const baseH = Math.max(120, Math.round(vb?.height || rect.height || 260));
+  const hasFooter = Boolean(caption || scaleBar);
+  const footerH = hasFooter ? 26 : 0;
+  const w = baseW;
+  const h = baseH + footerH;
+
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('width', String(w));
   clone.setAttribute('height', String(h));
+  if (hasFooter) {
+    clone.setAttribute('viewBox', `${vbX} ${vbY} ${baseW} ${baseH + footerH}`);
+  }
 
-  const cs = getComputedStyle(document.body);
-  const fgColor = cs.getPropertyValue('--fg')?.trim() || cs.color || '#18181b';
-  const surfaceColor = cs.getPropertyValue('--surface')?.trim() || '#ffffff';
+  const cs = typeof getComputedStyle === 'function' && typeof document !== 'undefined' && document.body
+    ? getComputedStyle(document.body)
+    : null;
+  const fgColor = paperMode ? '#0f172a' : (cs?.getPropertyValue('--fg')?.trim() || cs?.color || '#18181b');
+  const surfaceColor = paperMode ? '#ffffff' : (cs?.getPropertyValue('--surface')?.trim() || '#ffffff');
 
-  if (withBg) {
-    const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    bgRect.setAttribute('x', String(vb?.x || 0));
-    bgRect.setAttribute('y', String(vb?.y || 0));
-    bgRect.setAttribute('width', String(vb?.width || w));
-    bgRect.setAttribute('height', String(vb?.height || h));
+  if (withBg || paperMode) {
+    const bgRect = clone.ownerDocument.createElementNS(SVG_NS, 'rect');
+    bgRect.setAttribute('x', String(vbX));
+    bgRect.setAttribute('y', String(vbY));
+    bgRect.setAttribute('width', String(baseW));
+    bgRect.setAttribute('height', String(baseH + footerH));
     bgRect.setAttribute('fill', surfaceColor);
     clone.insertBefore(bgRect, clone.firstChild);
+  }
+
+  if (hasFooter) {
+    const yLine = vbY + baseH + 4;
+    const line = clone.ownerDocument.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', String(vbX + 12));
+    line.setAttribute('x2', String(vbX + baseW - 12));
+    line.setAttribute('y1', String(yLine));
+    line.setAttribute('y2', String(yLine));
+    line.setAttribute('stroke', paperMode ? '#cbd5e1' : (cs?.getPropertyValue('--border')?.trim() || '#cbd5e1'));
+    line.setAttribute('stroke-width', '1');
+    clone.appendChild(line);
+
+    if (caption) {
+      const capEl = clone.ownerDocument.createElementNS(SVG_NS, 'text');
+      capEl.setAttribute('x', String(vbX + 14));
+      capEl.setAttribute('y', String(vbY + baseH + 19));
+      capEl.setAttribute('font-size', '10');
+      capEl.setAttribute('font-family', 'Inter, system-ui, sans-serif');
+      capEl.setAttribute('fill', paperMode ? '#334155' : fgColor);
+      capEl.textContent = String(caption);
+      clone.appendChild(capEl);
+    }
+    if (scaleBar) {
+      const barEl = clone.ownerDocument.createElementNS(SVG_NS, 'text');
+      barEl.setAttribute('x', String(vbX + baseW - 14));
+      barEl.setAttribute('y', String(vbY + baseH + 19));
+      barEl.setAttribute('text-anchor', 'end');
+      barEl.setAttribute('font-size', '9.5');
+      barEl.setAttribute('font-family', 'IBM Plex Mono, monospace');
+      barEl.setAttribute('fill', paperMode ? '#475569' : fgColor);
+      barEl.textContent = String(scaleBar);
+      clone.appendChild(barEl);
+    }
   }
 
   let xml = new XMLSerializer().serializeToString(clone);
   const varRe = /var\(\s*(--[a-zA-Z0-9_-]+)(?:\s*,\s*([^()]+))?\s*\)/g;
   for (let pass = 0; pass < 4 && xml.includes('var('); pass++) {
     xml = xml.replace(varRe, (_m, name, fb) => {
-      const val = cs.getPropertyValue(name)?.trim();
+      if (paperMode && name in PAPER_TOKEN_OVERRIDES) return PAPER_TOKEN_OVERRIDES[name];
+      const val = cs?.getPropertyValue(name)?.trim();
       return val || (fb ? fb.trim() : fgColor);
     });
   }
@@ -83,22 +143,28 @@ function resolveColorMixInSvg(xml) {
   });
 }
 
-export function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png') {
+export function exportSvgAsFile(svgEl, filename = 'figura-proteinsynthesis.svg', opts = {}) {
   if (!svgEl) return;
-  const { xml, w, h, surfaceColor } = serializeStandaloneSvg(svgEl, { withBg: false });
+  const { xml } = serializeStandaloneSvg(svgEl, { withBg: true, ...opts });
+  downloadBlob(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }), filename);
+}
+
+export function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png', { scale = 2, paperMode = false, caption = '', scaleBar = '' } = {}) {
+  if (!svgEl) return;
+  const { xml, w, h, surfaceColor } = serializeStandaloneSvg(svgEl, { withBg: paperMode, paperMode, caption, scaleBar });
   const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
   const svgUrl = URL.createObjectURL(svgBlob);
   const img = new Image();
   img.onload = () => {
-    const scale = 2;
+    const safeScale = Math.max(1, Math.min(4, Number(scale) || 2));
     const canvas = document.createElement('canvas');
-    canvas.width = w * scale;
-    canvas.height = h * scale;
+    canvas.width = w * safeScale;
+    canvas.height = h * safeScale;
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.fillStyle = surfaceColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.scale(scale, scale);
+      ctx.scale(safeScale, safeScale);
       ctx.drawImage(img, 0, 0, w, h);
       canvas.toBlob((pngBlob) => {
         if (pngBlob) downloadBlob(pngBlob, filename);

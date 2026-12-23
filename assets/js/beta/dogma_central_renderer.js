@@ -277,22 +277,22 @@ export function buildDogmaSceneLayers({
     if (sp.openEnv > 0.45) {
       emitContouredBase(rungsParts, {
         x: bx, span: [spL.yTop, sp.yTop, spR.yTop], yTip: sp.yTop + 12.8, relief: 3.1, hw: 6.4, sgn: 1,
-        base: topB, col: BASE_COLORS[topB], opacity: 0.96, fontSize: 7.2
+        base: topB, col: BASE_COLORS[topB], opacity: 0.96, fontSize: 7.5
       });
       emitContouredBase(rungsParts, {
         x: bx, span: [spL.yBot, sp.yBot, spR.yBot], yTip: sp.yBot - 12.8, relief: 3.1, hw: 6.4, sgn: -1,
-        base: botB, col: BASE_COLORS[botB], opacity: 0.98, fontSize: 7.2
+        base: botB, col: BASE_COLORS[botB], opacity: 0.98, fontSize: 7.5
       });
       emitContouredBase(rungsParts, {
         x: bx, span: [122, 122, 122], yTip: 133.5, relief: 2.8, hw: 6.0, sgn: 1,
-        base: topB, col: BASE_COLORS[topB], opacity: 0.94 * sp.openEnv, fontSize: 6.8
+        base: topB, col: BASE_COLORS[topB], opacity: 0.94 * sp.openEnv, fontSize: 7.5
       });
       if (i % 4 !== 3 || rT > 0.95) {
         const isPrimer = i % 4 === 2 && rT < 0.95;
         const lagB = isPrimer && botB === 'T' ? 'U' : botB;
         emitContouredBase(rungsParts, {
           x: bx, span: [106, 106, 106], yTip: 94.5, relief: 2.8, hw: 5.8, sgn: -1,
-          base: lagB, col: BASE_COLORS[lagB], isPrimerHighlight: isPrimer, opacity: 0.90 * sp.openEnv, fontSize: 6.6
+          base: lagB, col: BASE_COLORS[lagB], isPrimerHighlight: isPrimer, opacity: 0.90 * sp.openEnv, fontSize: 7.5
         });
       }
     } else {
@@ -305,11 +305,11 @@ export function buildDogmaSceneLayers({
         const crossVis = smoothstep(9.0, 15.5, absGap);
         emitContouredBase(sp.dTop < -0.15 ? rungsBackParts : rungsParts, {
           x: bx, span: [spL.yTop, sp.yTop, spR.yTop], yTip: sp.yTop + sgn * arm, relief: Math.min(3.2, arm * 0.30), hw: 6.4, sgn,
-          base: topB, col: BASE_COLORS[topB], opacity: (sp.dTop < 0 ? 0.78 : 0.96) * crossVis, fontSize: 7.2
+          base: topB, col: BASE_COLORS[topB], opacity: (sp.dTop < 0 ? 0.78 : 0.96) * crossVis, fontSize: 7.5
         });
         emitContouredBase(sp.dBot < -0.15 ? rungsBackParts : rungsParts, {
           x: bx, span: [spL.yBot, sp.yBot, spR.yBot], yTip: sp.yBot - sgn * arm, relief: Math.min(3.2, arm * 0.30), hw: 6.4, sgn: -sgn,
-          base: botB, col: BASE_COLORS[botB], opacity: (sp.dBot < 0 ? 0.78 : 0.96) * crossVis, fontSize: 7.2
+          base: botB, col: BASE_COLORS[botB], opacity: (sp.dBot < 0 ? 0.78 : 0.96) * crossVis, fontSize: 7.5
         });
         if (absGap > 17) {
           emitHBondDots(rungsParts, { x: bx, yCenter: (sp.yTop + sp.yBot) * 0.5, hbCount: (botB === 'A' || botB === 'T') ? 2 : 3, opacity: 0.72 * crossVis, radius: 1.0, spacing: 2.5 });
@@ -319,7 +319,7 @@ export function buildDogmaSceneLayers({
     if (i === mutIdx) {
       dnaFrontParts.push(
         `<circle cx="${bx}" cy="${(sp.yTop - 8).toFixed(1)}" r="5.0" fill="var(--danger)" stroke="var(--surface)" stroke-width="1"/>`,
-        `<text x="${bx}" y="${(sp.yTop - 5.4).toFixed(1)}" text-anchor="middle" font-size="7.2" fill="var(--on-danger)">★</text>`
+        `<text x="${bx}" y="${(sp.yTop - 5.4).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="var(--on-danger)">★</text>`
       );
     }
   }
@@ -329,7 +329,7 @@ export function buildDogmaSceneLayers({
     dnaFrontParts.push(
       `<g opacity="${oriOp}">`,
       `<rect x="58" y="144" width="68" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>`,
-      `<text x="92" y="155" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Início' : (isEuk ? 'ori · ORC' : 'oriC · DnaA')}</text>`,
+      `<text x="92" y="155" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Início' : (isEuk ? 'ori · ORC' : 'oriC · DnaA')}</text>`,
       `</g>`
     );
   }
@@ -351,7 +351,7 @@ export function buildDogmaSceneLayers({
         cx: Math.min(leadEndX - 14, forkX - 24), cy: 114, rx: 16, ry: 7.4,
         fill: 'url(#dg3d-rad-lead)', stroke: 'var(--strand-lead)', strokeWidth: 1.4,
         label: isBasic ? 'Pol' : (isEuk ? 'Pol ε' : 'Pol III'),
-        ink: 'var(--strand-lead)', fontSize: 6.4, shadowFilter: 'url(#dg3d-shadow)'
+        ink: 'var(--strand-lead)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
       });
       dnaFrontParts.push(`</g>`);
     }
@@ -365,7 +365,7 @@ export function buildDogmaSceneLayers({
         `<polygon points="${(helX - 13).toFixed(1)},114 ${(helX - 6).toFixed(1)},102 ${(helX + 7).toFixed(1)},102 ${(helX + 14).toFixed(1)},114 ${(helX + 7).toFixed(1)},126 ${(helX - 6).toFixed(1)},126" fill="color-mix(in srgb, var(--enz-hel) 36%, var(--surface))" stroke="var(--enz-hel)" stroke-width="2.0" filter="url(#dg3d-shadow)"/>`,
         `<line x1="${(helX - 4).toFixed(1)}" y1="105.5" x2="${(helX + 5).toFixed(1)}" y2="105.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/>`,
         `<rect x="${(helX - 24).toFixed(1)}" y="68" width="48" height="14" rx="7" fill="var(--surface)" stroke="var(--enz-hel)" stroke-width="1.1"/>`,
-        `<text x="${helX.toFixed(1)}" y="77.6" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-hel)">${isBasic ? 'Helicase' : (isEuk ? 'CMG' : 'DnaB')}</text>`,
+        `<text x="${helX.toFixed(1)}" y="77.6" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-hel)">${isBasic ? 'Helicase' : (isEuk ? 'CMG' : 'DnaB')}</text>`,
         `</g>`
       );
     }
@@ -375,7 +375,7 @@ export function buildDogmaSceneLayers({
         `<g transform="${topoSlide.transform}" opacity="${topoSlide.opacity}">`,
         `<ellipse cx="${topoX.toFixed(1)}" cy="${repMidY}" rx="10" ry="25" fill="url(#dg3d-vol-topo)" stroke="var(--enz-topo)" stroke-width="1.8"/>`,
         `<rect x="${(topoX - 24).toFixed(1)}" y="144" width="48" height="14" rx="7" fill="var(--surface)" stroke="var(--enz-topo)" stroke-width="1.0"/>`,
-        `<text x="${topoX.toFixed(1)}" y="153.6" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isEuk ? 'Topo I' : 'Girase'}</text>`,
+        `<text x="${topoX.toFixed(1)}" y="153.6" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isEuk ? 'Topo I' : 'Girase'}</text>`,
         `</g>`
       );
     }
@@ -462,7 +462,7 @@ export function buildDogmaSceneLayers({
       );
     }
     dnaFrontParts.push(
-      `<text x="${txPolX.toFixed(1)}" y="216" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)" transform="${txPolSlide.transform}" opacity="${txPolSlide.opacity}">${isBasic ? 'Copiadora RNA' : (isEuk ? 'RNA Pol II' : prokPolLabel)}</text>`
+      `<text x="${txPolX.toFixed(1)}" y="216" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)" transform="${txPolSlide.transform}" opacity="${txPolSlide.opacity}">${isBasic ? 'Copiadora RNA' : (isEuk ? 'RNA Pol II' : prokPolLabel)}</text>`
     );
   }
 
@@ -494,21 +494,21 @@ export function buildDogmaSceneLayers({
       const yRna = txMidY + 1;
       emitContouredBase(rungsParts, {
         x: bx, span: [spL.yTop, sp.yTop, spR.yTop], yTip: sp.yTop + 11.2, relief: 2.7, hw: 6.0, sgn: 1,
-        base: cb, col: BASE_COLORS[cb], opacity: 0.92, fontSize: 6.8
+        base: cb, col: BASE_COLORS[cb], opacity: 0.92, fontSize: 7.5
       });
       emitContouredBase(rungsParts, {
         x: bx, span: [yRna, yRna, yRna], yTip: yRna + 11.5, relief: 2.7, hw: 6.0, sgn: 1,
-        base: rb, col: BASE_COLORS[rb], opacity: 0.98, fontSize: 6.8
+        base: rb, col: BASE_COLORS[rb], opacity: 0.98, fontSize: 7.5
       });
       emitContouredBase(rungsParts, {
         x: bx, span: [spL.yBot, sp.yBot, spR.yBot], yTip: sp.yBot - 11.5, relief: 2.7, hw: 6.0, sgn: -1,
-        base: tb, col: BASE_COLORS[tb], opacity: 0.94, fontSize: 6.8
+        base: tb, col: BASE_COLORS[tb], opacity: 0.94, fontSize: 7.5
       });
       emitHBondDots(rungsParts, { x: bx, yCenter: (yRna + sp.yBot) * 0.5, hbCount: (tb === 'A' || tb === 'T') ? 2 : 3, opacity: 0.72, radius: 0.95, spacing: 2.3 });
       if (i === mutIdx) {
         rnaParts.push(
           `<circle cx="${bx}" cy="${(yRna - 8).toFixed(1)}" r="4.6" fill="var(--danger)" stroke="var(--surface)" stroke-width="0.9"/>`,
-          `<text x="${bx}" y="${(yRna - 5.5).toFixed(1)}" text-anchor="middle" font-size="7.0" fill="var(--on-danger)">★</text>`
+          `<text x="${bx}" y="${(yRna - 5.5).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="var(--on-danger)">★</text>`
         );
       }
     } else {
@@ -521,11 +521,11 @@ export function buildDogmaSceneLayers({
         const crossVis = smoothstep(9.0, 15.5, absGap);
         emitContouredBase(sp.dTop < -0.15 ? rungsBackParts : rungsParts, {
           x: bx, span: [spL.yTop, sp.yTop, spR.yTop], yTip: sp.yTop + sgn * arm, relief: Math.min(3.0, arm * 0.30), hw: 6.2, sgn,
-          base: cb, col: BASE_COLORS[cb], opacity: (sp.dTop < 0 ? 0.74 : 0.94) * crossVis, fontSize: 7.0
+          base: cb, col: BASE_COLORS[cb], opacity: (sp.dTop < 0 ? 0.74 : 0.94) * crossVis, fontSize: 7.5
         });
         emitContouredBase(sp.dBot < -0.15 ? rungsBackParts : rungsParts, {
           x: bx, span: [spL.yBot, sp.yBot, spR.yBot], yTip: sp.yBot - sgn * arm, relief: Math.min(3.0, arm * 0.30), hw: 6.2, sgn: -sgn,
-          base: tb, col: BASE_COLORS[tb], opacity: (sp.dBot < 0 ? 0.74 : 0.94) * crossVis, fontSize: 7.0
+          base: tb, col: BASE_COLORS[tb], opacity: (sp.dBot < 0 ? 0.74 : 0.94) * crossVis, fontSize: 7.5
         });
         if (absGap > 16.5) {
           emitHBondDots(rungsParts, { x: bx, yCenter: (sp.yTop + sp.yBot) * 0.5, hbCount: (tb === 'A' || tb === 'T') ? 2 : 3, opacity: 0.65 * crossVis, radius: 0.95, spacing: 2.3 });
@@ -554,7 +554,7 @@ export function buildDogmaSceneLayers({
       emitLocalRotatedBase(rnaParts, {
         x: pt.x, yAttach: pt.y, angleDeg: pt.angleDeg + 180,
         hLen: 9.0, relief: 2.3, hw: 4.8, sgn: -1,
-        base: rb, col: BASE_COLORS[rb], opacity: 0.96, fontSize: 6.2
+        base: rb, col: BASE_COLORS[rb], opacity: 0.96, fontSize: 7.5
       });
     }
     if (isEuk) {
@@ -564,7 +564,7 @@ export function buildDogmaSceneLayers({
         emit3dSphere(rnaParts, {
           cx: tailP2[0] - 8, cy: tailP2[1], r: 8.6,
           fill: 'url(#dg3d-bead-topo)', label: isBasic ? 'Cap' : 'm⁷G',
-          ink: 'var(--on-enz-topo)', fontSize: 6.6, shadowFilter: 'url(#dg3d-shadow)'
+          ink: 'var(--on-enz-topo)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
         });
         rnaParts.push(`</g>`);
       }
@@ -589,12 +589,12 @@ export function buildDogmaSceneLayers({
       emit3dSphere(rnaParts, {
         cx: 68, cy: 334, r: 8.4,
         fill: 'url(#dg3d-bead-topo)', label: isBasic ? 'Cap' : 'm⁷G',
-        ink: 'var(--on-enz-topo)', fontSize: 6.4, shadowFilter: 'url(#dg3d-shadow)'
+        ink: 'var(--on-enz-topo)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
       });
       emit3dCapsule(rnaParts, {
         x: 78, y: 324, width: 72, height: 20, rx: 6,
         fill: 'url(#dg3d-cap-lead)', stroke: 'var(--strand-lead)', strokeWidth: 1.3,
-        label: 'Éxon 1', ink: 'var(--on-strand-lead, #fff)', fontSize: 7.4, shadowFilter: 'url(#dg3d-shadow)'
+        label: 'Éxon 1', ink: 'var(--on-strand-lead, #fff)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
       });
       // Laço Lariat + snRNPs U1/U2 (entram em 42.5, saem até 48.5)
       const lariatSlide = edgeSlideTransform({ enterT: smoothstep(42.2, 43.8, p), exitT: smoothstep(46.5, 49.0, p), fromY: 10, toY: -24 });
@@ -603,7 +603,7 @@ export function buildDogmaSceneLayers({
           `<g transform="${lariatSlide.transform}" opacity="${lariatSlide.opacity}">`,
           `<path d="M 152 334 C 160 310, 202 310, 204 323 C 205 331, 174 332, 180 318" fill="none" stroke="var(--base-u)" stroke-width="2.1" stroke-dasharray="3 2"/>`,
           `<circle cx="180" cy="318" r="3.4" fill="var(--base-a)" stroke="var(--surface)" stroke-width="0.8"/>`,
-          `<text x="182" y="308" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${isBasic ? 'Recorte ✂' : 'Lariat (A) ✂'}</text>`,
+          `<text x="182" y="308" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${isBasic ? 'Recorte ✂' : 'Lariat (A) ✂'}</text>`,
           `</g>`
         );
       }
@@ -611,18 +611,18 @@ export function buildDogmaSceneLayers({
         const snSlide = edgeSlideTransform({ enterT: smoothstep(42.2, 44.0, p), exitT: smoothstep(46.0, 48.5, p), fromY: -36, toY: -54 });
         if (snSlide.op > 0.04) {
           rnaParts.push(`<g transform="${snSlide.transform}" opacity="${snSlide.opacity}">`);
-          emit3dSphere(rnaParts, { cx: 154, cy: 332, r: 5.2, fill: 'url(#dg3d-bead-u)', label: 'U1', ink: 'var(--on-base-u)', fontSize: 5.5 });
-          emit3dSphere(rnaParts, { cx: 180, cy: 317, r: 5.2, fill: 'url(#dg3d-bead-accent)', label: 'U2', ink: 'var(--on-accent)', fontSize: 5.5 });
+          emit3dSphere(rnaParts, { cx: 154, cy: 332, r: 5.2, fill: 'url(#dg3d-bead-u)', label: 'U1', ink: 'var(--on-base-u)', fontSize: 7.5 });
+          emit3dSphere(rnaParts, { cx: 180, cy: 317, r: 5.2, fill: 'url(#dg3d-bead-accent)', label: 'U2', ink: 'var(--on-accent)', fontSize: 7.5 });
           rnaParts.push(`</g>`);
         }
       }
       emit3dCapsule(rnaParts, {
         x: ex2X, y: 324, width: 72, height: 20, rx: 6,
         fill: 'url(#dg3d-cap-lead)', stroke: 'var(--strand-lead)', strokeWidth: 1.3,
-        label: 'Éxon 2', ink: 'var(--on-strand-lead, #fff)', fontSize: 7.4, shadowFilter: 'url(#dg3d-shadow)'
+        label: 'Éxon 2', ink: 'var(--on-strand-lead, #fff)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
       });
       if (spliceT > 0.65 && !isBasic) {
-        emit3dSphere(rnaParts, { cx: 151, cy: 321, r: 5.0, fill: 'url(#dg3d-bead-accent)', label: 'E', ink: 'var(--on-accent)', fontSize: 5.8, opacity: smoothstep(0.65, 0.95, spliceT) });
+        emit3dSphere(rnaParts, { cx: 151, cy: 321, r: 5.0, fill: 'url(#dg3d-bead-accent)', label: 'E', ink: 'var(--on-accent)', fontSize: 7.5, opacity: smoothstep(0.65, 0.95, spliceT) });
       }
       // Cauda Poli-A acoplando em 48 → 52
       if (polyT > 0.04) {
@@ -632,19 +632,19 @@ export function buildDogmaSceneLayers({
         for (let a = 0; a < 4; a++) {
           emit3dSphere(rnaParts, {
             cx: polyStart + a * 11, cy: 334, r: 4.5,
-            fill: 'url(#dg3d-bead-gold)', label: 'A', ink: 'var(--on-base-t)', fontSize: 5.8
+            fill: 'url(#dg3d-bead-gold)', label: 'A', ink: 'var(--on-base-t)', fontSize: 7.5
           });
         }
-        rnaParts.push(`<text x="${(polyStart + 44).toFixed(1)}" y="337" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">Poli-A 3'</text></g>`);
+        rnaParts.push(`<text x="${(polyStart + 44).toFixed(1)}" y="337" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">Poli-A 3'</text></g>`);
       }
     } else {
       rnaParts.push(`<line x1="68" y1="334" x2="280" y2="334" stroke="var(--base-u)" stroke-width="3.6" stroke-linecap="round"/>`);
       emit3dCapsule(rnaParts, {
         x: 68, y: 324, width: 112, height: 20, rx: 6,
         fill: 'url(#dg3d-cap-u)', stroke: 'var(--base-u)', strokeWidth: 1.3,
-        label: isBasic ? 'Sinal de Início' : "5'-AGGAGG (SD)", ink: 'var(--on-base-u)', fontSize: 7.4, shadowFilter: 'url(#dg3d-shadow)'
+        label: isBasic ? 'Sinal de Início' : "5'-AGGAGG (SD)", ink: 'var(--on-base-u)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
       });
-      rnaParts.push(`<text x="190" y="337" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Sem Cap · Sem Íntrons · Pronto 70S</text>`);
+      rnaParts.push(`<text x="190" y="337" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Sem Cap · Sem Íntrons · Pronto 70S</text>`);
     }
     rnaParts.push(`</g>`);
   }
@@ -669,9 +669,9 @@ export function buildDogmaSceneLayers({
     `<path d="${bridgeGuide}" fill="none" stroke="var(--base-u)" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.34"/>`
   );
   if (isEuk) {
-    npcParts.push(`<text x="494" y="314" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isBasic ? 'Saída mRNA' : 'Exportação mRNP'}</text>`);
+    npcParts.push(`<text x="494" y="314" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${isBasic ? 'Saída mRNA' : 'Exportação mRNP'}</text>`);
   } else {
-    npcParts.push(`<text x="456" y="256" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Acoplamento 70S</text>`);
+    npcParts.push(`<text x="456" y="256" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Acoplamento 70S</text>`);
   }
 
   // A MESMA molécula de mRNA que acabou de concluir Splicing (p=52) desliza pelo NPC e se torna a fita do Ribossomo!
@@ -711,7 +711,7 @@ export function buildDogmaSceneLayers({
       emitLocalRotatedBase(npcParts, {
         x: pt.x, yAttach: pt.y, angleDeg: pt.angleDeg,
         hLen: 10.2, relief: 2.5, hw: 5.2, sgn: -1,
-        base: rb, col: BASE_COLORS[rb], opacity: 0.96, fontSize: 6.4, maxAngle: 52
+        base: rb, col: BASE_COLORS[rb], opacity: 0.96, fontSize: 7.5, maxAngle: 52
       });
     }
 
@@ -723,14 +723,14 @@ export function buildDogmaSceneLayers({
       emit3dSphere(npcParts, {
         cx: pt5.x, cy: pt5.y, r: 8.0,
         fill: 'url(#dg3d-bead-topo)', label: isBasic ? 'Cap' : 'm⁷G',
-        ink: 'var(--on-enz-topo)', fontSize: 6.2, shadowFilter: 'url(#dg3d-shadow)'
+        ink: 'var(--on-enz-topo)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
       });
       // Selo EJC permanece na junção Éxon 1–2 até o ribossomo passar por ele na tradução!
       const ejcFade = 1 - smoothstep(70, 76, p);
       if (!isBasic && ejcFade > 0.08) {
         emit3dSphere(npcParts, {
           cx: ptEji.x, cy: ptEji.y - 12, r: 4.5,
-          fill: 'url(#dg3d-bead-accent)', label: 'E', ink: 'var(--on-accent)', fontSize: 5.2, opacity: ejcFade
+          fill: 'url(#dg3d-bead-accent)', label: 'E', ink: 'var(--on-accent)', fontSize: 7.5, opacity: ejcFade
         });
       }
       // Cauda Poli-A 3' em 4 contas douradas acompanhando a ponta 3' da mesma molécula!
@@ -738,23 +738,23 @@ export function buildDogmaSceneLayers({
         const pA = pathSpec.sampleAtS(Math.max(s5 + 24, s3 - (3 - a) * 11));
         emit3dSphere(npcParts, {
           cx: pA.x, cy: pA.y, r: 4.4,
-          fill: 'url(#dg3d-bead-gold)', label: 'A', ink: 'var(--on-base-t)', fontSize: 5.6
+          fill: 'url(#dg3d-bead-gold)', label: 'A', ink: 'var(--on-base-t)', fontSize: 7.5
         });
       }
       if (exportT > 0.92) {
         npcParts.push(
-          `<text x="${(pt5.x - 12).toFixed(1)}" y="${(pt5.y + 3).toFixed(1)}" text-anchor="end" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5'</text>`,
-          `<text x="${(pt3.x + 10).toFixed(1)}" y="${(pt3.y + 3).toFixed(1)}" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">3'</text>`
+          `<text x="${(pt5.x - 12).toFixed(1)}" y="${(pt5.y + 3).toFixed(1)}" text-anchor="end" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">5'</text>`,
+          `<text x="${(pt3.x + 10).toFixed(1)}" y="${(pt3.y + 3).toFixed(1)}" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">3'</text>`
         );
       }
     } else {
       emit3dCapsule(npcParts, {
         x: pt5.x - 10, y: pt5.y - 8, width: 26, height: 16, rx: 6,
         fill: 'url(#dg3d-cap-u)', stroke: 'var(--base-u)', strokeWidth: 1.2,
-        label: 'SD', ink: 'var(--on-base-u)', fontSize: 6.4
+        label: 'SD', ink: 'var(--on-base-u)', fontSize: 7.5
       });
       if (exportT > 0.92) {
-        npcParts.push(`<text x="${(pt3.x + 8).toFixed(1)}" y="${(pt3.y + 3).toFixed(1)}" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">3'</text>`);
+        npcParts.push(`<text x="${(pt3.x + 8).toFixed(1)}" y="${(pt3.y + 3).toFixed(1)}" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">3'</text>`);
       }
     }
   }
@@ -873,7 +873,7 @@ export function buildDogmaSceneLayers({
           emit3dSphere(riboParts, {
             cx: x, cy: y, r: isMini ? 6.6 : 7.8,
             fill: classSphereFill(r.type, 'dg3d'),
-            label: lblAa, ink: chemInk(r.type), fontSize: 7.2,
+            label: lblAa, ink: chemInk(r.type), fontSize: 7.5,
             isMut: origIdx === mutAaIdx, opacity: riboDockT, shadowFilter: 'url(#dg3d-shadow)'
           });
         });
@@ -882,7 +882,7 @@ export function buildDogmaSceneLayers({
         const lblX = lblOnRight ? nTip.x + 12 : nTip.x - 11;
         const anchor = lblOnRight ? 'start' : 'end';
         riboParts.push(
-          `<text x="${lblX.toFixed(1)}" y="${(nTip.y + 2.5).toFixed(1)}" text-anchor="${anchor}" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)" opacity="${riboDockT.toFixed(2)}">${isBasic ? 'Início' : 'N-term'}</text>`
+          `<text x="${lblX.toFixed(1)}" y="${(nTip.y + 2.5).toFixed(1)}" text-anchor="${anchor}" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)" opacity="${riboDockT.toFixed(2)}">${isBasic ? 'Início' : 'N-term'}</text>`
         );
       }
     };
@@ -943,11 +943,11 @@ export function buildDogmaSceneLayers({
     emit3dSphere(foldParts, {
       cx: pt.x, cy: pt.y, r: idx === mutAaIdx ? 7.4 : 6.4,
       fill: classSphereFill(r.type, 'dg3d'), label: r.aa, ink: chemInk(r.type),
-      fontSize: 7.0, isMut: idx === mutAaIdx
+      fontSize: 7.5, isMut: idx === mutAaIdx
     });
   });
   foldParts.push(
-    `<text x="${cxFold}" y="376" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Dobra 3D Funcional' : `2ª/3ª: ${ss.pctAlpha}% α · ${ss.pctBeta}% β${hasDisulfide ? ' · S–S' : ''}`}</text>`
+    `<text x="${cxFold}" y="376" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? 'Dobra 3D Funcional' : `2ª/3ª: ${ss.pctAlpha}% α · ${ss.pctBeta}% β${hasDisulfide ? ' · S–S' : ''}`}</text>`
   );
 
   const qx = 890;
@@ -958,8 +958,8 @@ export function buildDogmaSceneLayers({
   if (model.quaternaryKind === 'truncated') {
     foldParts.push(
       `<rect x="816" y="294" width="148" height="36" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.6" stroke-dasharray="4 3" filter="url(#dg3d-shadow)"/>`,
-      `<text x="${qx}" y="315" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${isBasic ? '■ STOP · Proteína Incompleta' : '■ STOP · Degradação NMD'}</text>`,
-      `<text x="${qx}" y="376" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${isBasic ? 'Parada precoce (sem função)' : '4ª Truncada (Sem complexo)'}</text>`
+      `<text x="${qx}" y="315" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${isBasic ? '■ STOP · Proteína Incompleta' : '■ STOP · Degradação NMD'}</text>`,
+      `<text x="${qx}" y="376" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${isBasic ? 'Parada precoce (sem função)' : '4ª Truncada (Sem complexo)'}</text>`
     );
   } else if (model.quaternaryKind === 'cftr' || model.quaternaryKind === 'monomer' || !isEuk) {
     const isCftr = model.quaternaryKind === 'cftr';
@@ -970,12 +970,12 @@ export function buildDogmaSceneLayers({
         fill: `url(#dg3d-rad-${isCftr ? 'danger' : 'accent'})`,
         stroke: isCftr ? 'var(--danger)' : 'var(--accent)', strokeWidth: 1.9,
         label: isCftr ? 'Monômero CFTR' : (isEuk ? 'Monômero 3D' : 'Oligômero 3D'),
-        ink: 'var(--fg)', fontSize: 7.4, shadowFilter: 'url(#dg3d-shadow)'
+        ink: 'var(--fg)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
       });
       foldParts.push(`</g></g>`);
     }
     foldParts.push(
-      `<text x="${qx}" y="376" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${isCftr ? 'var(--danger)' : 'var(--fg)'}">${isCftr ? (isBasic ? 'Retida na célula (defeito)' : 'Retenção RE / ERAD') : '4ª Domínio Funcional'}</text>`
+      `<text x="${qx}" y="376" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${isCftr ? 'var(--danger)' : 'var(--fg)'}">${isCftr ? (isBasic ? 'Retida na célula (defeito)' : 'Retenção RE / ERAD') : '4ª Domínio Funcional'}</text>`
     );
   } else {
     const qOp = qSlide.op;
@@ -1007,7 +1007,7 @@ export function buildDogmaSceneLayers({
       foldParts.push(`</g>`);
     }
     foldParts.push(
-      `<text x="${qx}" y="376" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="${model.isSickleMode ? 'var(--danger)' : 'var(--fg)'}">${model.isSickleMode ? '4ª HbS (β–β Polímero)' : '4ª HbA α₂β₂ (Heme Fe²⁺)'}</text>`
+      `<text x="${qx}" y="376" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${model.isSickleMode ? 'var(--danger)' : 'var(--fg)'}">${model.isSickleMode ? '4ª HbS (β–β Polímero)' : '4ª HbA α₂β₂ (Heme Fe²⁺)'}</text>`
     );
   }
   foldParts.push(`</g>`);
@@ -1023,13 +1023,13 @@ export function buildDogmaSceneLayers({
     emit3dEnzymeBlob(rtParts, {
       cx: 86, cy: 374, rx: 22, ry: 11,
       fill: 'url(#dg3d-rad-danger)', stroke: 'var(--danger)', strokeWidth: 1.4,
-      label: 'RT', ink: 'var(--danger)', fontSize: 7.4, shadowFilter: 'url(#dg3d-shadow)'
+      label: 'RT', ink: 'var(--danger)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
     });
     rtParts.push(
       `<rect x="116" y="364" width="252" height="20" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="1.2"/>`,
-      `<text x="242" y="377.2" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">Transcrição Reversa (RNA → cDNA · ${rtEnz})</text>`,
+      `<text x="242" y="377.2" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">Transcrição Reversa (RNA → cDNA · ${rtEnz})</text>`,
       `<rect x="546" y="394" width="452" height="17" rx="8.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>`,
-      `<text x="772" y="405.2" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Barreira Central (Crick): Proteína ↛ RNA/DNA (sem tradução reversa)</text>`,
+      `<text x="772" y="405.2" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Barreira Central (Crick): Proteína ↛ RNA/DNA (sem tradução reversa)</text>`,
       `</g>`
     );
   }

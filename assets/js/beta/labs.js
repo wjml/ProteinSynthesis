@@ -408,6 +408,44 @@ function erfcApprox(x) {
   return poly * Math.exp(-z * z);
 }
 
+export function computeHweExactP(obsAA, obsAa, obsaa) {
+  const nAA = Math.max(0, Math.round(Number(obsAA) || 0));
+  const nAa = Math.max(0, Math.round(Number(obsAa) || 0));
+  const naa = Math.max(0, Math.round(Number(obsaa) || 0));
+  const obsHomRare = Math.min(nAA, naa);
+  const obsHomCommon = Math.max(nAA, naa);
+  const rareCopies = 2 * obsHomRare + nAa;
+  const n = nAA + nAa + naa;
+  if (n === 0 || rareCopies === 0 || rareCopies === 2 * n) return 1;
+  const probs = new Float64Array(rareCopies + 1);
+  let mid = Math.floor((rareCopies * (2 * n - rareCopies)) / (2 * n));
+  if ((rareCopies & 1) !== (mid & 1)) mid += 1;
+  probs[mid] = 1.0;
+  let sum = 1.0;
+  let currHomRare = (rareCopies - mid) / 2;
+  let currHomCommon = n - mid - currHomRare;
+  for (let h = mid; h > 1; h -= 2) {
+    probs[h - 2] = probs[h] * h * (h - 1) / (4 * (currHomRare + 1) * (currHomCommon + 1));
+    sum += probs[h - 2];
+    currHomRare += 1;
+    currHomCommon += 1;
+  }
+  currHomRare = (rareCopies - mid) / 2;
+  currHomCommon = n - mid - currHomRare;
+  for (let h = mid; h <= rareCopies - 2; h += 2) {
+    probs[h + 2] = probs[h] * 4 * currHomRare * currHomCommon / ((h + 2) * (h + 1));
+    sum += probs[h + 2];
+    currHomRare -= 1;
+    currHomCommon -= 1;
+  }
+  const target = probs[nAa];
+  let pExact = 0;
+  for (let h = rareCopies & 1; h <= rareCopies; h += 2) {
+    if (probs[h] <= target + 1e-12) pExact += probs[h];
+  }
+  return Number(Math.min(1, pExact / sum).toFixed(4));
+}
+
 export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSampleMle = false, estimatedFromSample = false, forceTotalN = false } = {}) {
   const obsTotal = Math.max(0, Number(obsAA) + Number(obsAa) + Number(obaa));
   const pHat = obsTotal > 0 ? (2 * Number(obsAA) + Number(obsAa)) / (2 * obsTotal) : Number(pVal);
@@ -427,6 +465,8 @@ export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSamp
   const pValue = !Number.isFinite(chi2)
     ? 0
     : (df === 0 ? (chi2 === 0 ? 1 : 0) : (df === 1 ? Number(erfcApprox(Math.sqrt(chi2 / 2)).toFixed(4)) : Number(Math.exp(-chi2 / 2).toFixed(4))));
+  const exactP = computeHweExactP(obsAA, obsAa, obaa);
+  const lowExpectedCount = Math.min(expAA, expAa, expaa) < 5;
   const hExp = 2 * p * q;
   const hObs = obsTotal > 0 ? Number(obsAa) / obsTotal : hExp;
   const fIs = hExp > 1e-9 ? Number((1 - hObs / hExp).toFixed(3)) : 0;
@@ -439,6 +479,8 @@ export function computeHardyWeinberg(pVal, totalN, obsAA, obsAa, obaa, { useSamp
     q2: Number((q * q).toFixed(3)),
     expAA: Number(expAA.toFixed(1)),
     expAa: Number(expAa.toFixed(1)),
+    exactP,
+    lowExpectedCount,
     expaa: Number(expaa.toFixed(1)),
     chi2,
     df,

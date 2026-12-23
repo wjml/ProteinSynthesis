@@ -879,7 +879,12 @@
     "Ouvir resumo deste capítulo em voz alta": "朗读本章摘要",
     "Difícil": "困难",
     "Acoplamento (ABC / abc)": "相引相 (ABC / abc)",
-    "coeficiente de endogamia da prole": "子代近交系数"
+    "coeficiente de endogamia da prole": "子代近交系数",
+    "Sonificação Molecular (Web Audio API · opt-in)": "分子声化（Web Audio API · 可选）",
+    "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "舒适阅读 / 阅读障碍模式（宽间距）",
+    "PNG (Papel)": "PNG（纸质）",
+    "Exportar figura em PNG (Modo Papel · 300 DPI)": "导出 PNG 图像（纸质模式 · 300 DPI）",
+    "Exportar figura vetorial SVG editável": "导出可编辑矢量 SVG 图像"
   },
   "patterns": [
     [

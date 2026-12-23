@@ -8,7 +8,7 @@
  * - Helper reutilizável de TTS (Web Speech pt-BR) p/ Quiz & Simuladores
  */
 
-import { STATIC_QUIZ_BANK } from './quiz_bank.js';
+import { STATIC_QUIZ_BANK, buildVisualRendererFromSpec } from './quiz_bank.js';
 import { MISSION_CATALOG, MISSION_TOTAL } from './workbench/missions_engine.js';
 import { getPref, setPref, loadMastery, mergeMastery, loadFlashcardsSrs, getJsonPrefArray } from './store.js';
 import { hydrateIcons } from './icons.js';
@@ -405,11 +405,24 @@ export function initPedagogyHub({
 
     if ($('enem-q-meta')) $('enem-q-meta').textContent = `Questão ${q.num}/${mockExam.total} · ${AXIS_LABELS_PT[q.cat] || q.cat} (${q.diff})`;
     if ($('enem-q-prompt')) $('enem-q-prompt').textContent = q.q;
+    let visHost = $('enem-q-visual');
+    if (!visHost && $('enem-q-prompt')?.parentElement) {
+      visHost = document.createElement('div');
+      visHost.id = 'enem-q-visual';
+      visHost.className = 'eval-visual-host';
+      $('enem-q-prompt').insertAdjacentElement('afterend', visHost);
+    }
+    if (visHost) {
+      visHost.textContent = '';
+      const fn = q.visualSpec ? buildVisualRendererFromSpec?.(q.visualSpec) : null;
+      visHost.hidden = !fn;
+      if (fn) try { fn(visHost); } catch { visHost.hidden = true; }
+    }
 
     const optsHost = $('enem-q-options');
     if (optsHost) {
       optsHost.textContent = '';
-      const letters = ['A', 'B', 'C', 'D'];
+      const letters = ['A', 'B', 'C', 'D', 'E'];
       q.opts.forEach((optText, i) => {
         const b = document.createElement('button');
         b.type = 'button';

@@ -27,7 +27,7 @@ import {
 
 const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
 const ALLOWED_BACKUP_PREF_KEYS = new Set(
-  'themeFamily theme cbSafe fontScale reduceMotion ttsRate betaLayer betaMode inspectorMode defaultCodingMode defaultGeneticCode translationMode defaultCompareWt showRecentSeqs hydroWindow animSpeedMult studioDefaultOrg autoCheckpoint poeMode enemTimerMode projectorMode answerCurtain basicTourDismissed missionsDone atlasVisited atlasQuickChecks casesDone enemBest evalHistory recentSeqs docenteQrBase uiMode telemetryOptOut classCode'
+  'themeFamily theme cbSafe fontScale reduceMotion readingComfort soundFx ttsRate betaLayer betaMode inspectorMode defaultCodingMode defaultGeneticCode translationMode defaultCompareWt showRecentSeqs hydroWindow animSpeedMult studioDefaultOrg autoCheckpoint poeMode enemTimerMode projectorMode answerCurtain basicTourDismissed missionsDone atlasVisited atlasQuickChecks casesDone enemBest evalHistory recentSeqs docenteQrBase uiMode telemetryOptOut classCode'
     .split(' ').map((k) => `proteinSynthesis.${k}`)
 );
 
@@ -75,6 +75,8 @@ export function getAppSettings() {
     cbSafe: getPref('proteinSynthesis.cbSafe', '0') === '1',
     fontScale: ['compact', 'large'].includes(rawScale) ? rawScale : 'normal',
     reduceMotion: getPref('proteinSynthesis.reduceMotion', SETTINGS_DEFAULTS.reduceMotion) === 'reduce' ? 'reduce' : 'system',
+    readingComfort: getPref('proteinSynthesis.readingComfort', '0') === '1',
+    soundFx: getPref('proteinSynthesis.soundFx', '0') === '1',
     ttsRate: Number.isFinite(rateNum) && rateNum >= 0.7 && rateNum <= 1.5 ? rateNum : 1.0,
     layer: getPref('proteinSynthesis.betaLayer', SETTINGS_DEFAULTS.layer) || 'intermediate',
     inspectorMode: getPref('proteinSynthesis.inspectorMode', SETTINGS_DEFAULTS.inspectorMode) === 'auto' ? 'auto' : 'always_open',
@@ -285,6 +287,8 @@ export function initSettingsModal({
     if ($('cfg-cb-safe')) $('cfg-cb-safe').value = isCb ? 'okabe-ito' : 'default';
     if ($('cfg-font-scale')) $('cfg-font-scale').value = cfg.fontScale;
     if ($('cfg-reduce-motion')) $('cfg-reduce-motion').value = cfg.reduceMotion;
+    if ($('cfg-reading-comfort')) $('cfg-reading-comfort').checked = cfg.readingComfort;
+    if ($('cfg-sound-fx')) $('cfg-sound-fx').checked = cfg.soundFx;
     if ($('cfg-projector')) $('cfg-projector').checked = isProj;
     if ($('cfg-curtain')) $('cfg-curtain').checked = isCurt;
     if ($('cfg-laser')) $('cfg-laser').checked = isLaser;
@@ -421,6 +425,16 @@ export function initSettingsModal({
     });
     $('cfg-reduce-motion')?.addEventListener('change', (e) => {
       applyReduceMotion?.(e.target.value === 'reduce');
+    });
+    $('cfg-reading-comfort')?.addEventListener('change', (e) => {
+      const on = Boolean(e.target.checked);
+      setPref('proteinSynthesis.readingComfort', on ? '1' : '0');
+      document.body?.classList.toggle('reading-comfort', on);
+    });
+    $('cfg-sound-fx')?.addEventListener('change', (e) => {
+      const on = Boolean(e.target.checked);
+      setPref('proteinSynthesis.soundFx', on ? '1' : '0');
+      window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail: { soundFx: on } }));
     });
     $('cfg-projector')?.addEventListener('change', (e) => {
       applyProjectorMode?.(Boolean(e.target.checked));

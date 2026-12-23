@@ -1209,6 +1209,8 @@
                     <button type="button" class="beta-btn-secondary sim-icon-btn" id="dogma-next-btn" aria-label="Próxima fase" title="Próxima fase (→)"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
                     <button type="button" class="beta-btn-secondary sim-icon-btn" id="dogma-reset-btn" aria-label="Reiniciar" title="Reiniciar (R)"><i class="fas fa-undo" aria-hidden="true"></i></button>
                     <button type="button" class="beta-btn-secondary" id="dogma-challenge-btn" title="Testar conceito do Dogma Central"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint</button>
+                    <button type="button" class="beta-btn-mini" id="dogma-export-png-btn" title="Exportar figura em PNG (Modo Papel · 300 DPI)"><i class="fas fa-download" aria-hidden="true"></i> PNG (Papel)</button>
+                    <button type="button" class="beta-btn-mini" id="dogma-export-svg-btn" title="Exportar figura vetorial SVG editável"><i class="fas fa-download" aria-hidden="true"></i> SVG</button>
                   </div>
                   <label class="wt-compare-toggle">
                     <span>Velocidade:</span>
@@ -2987,6 +2989,8 @@
           <button type="button" class="beta-btn-secondary sim-icon-btn" id="ribo-reset-btn" aria-label="Reiniciar" title="Reiniciar (R)"><i class="fas fa-undo" aria-hidden="true"></i></button>
           <button type="button" class="beta-btn-secondary" id="ribo-challenge-btn" title="Testar conceito de tradução"><i class="fas fa-graduation-cap" aria-hidden="true"></i>
             Checkpoint</button>
+          <button type="button" class="beta-btn-mini" id="ribo-export-png-btn" title="Exportar figura em PNG (Modo Papel · 300 DPI)"><i class="fas fa-download" aria-hidden="true"></i> PNG (Papel)</button>
+          <button type="button" class="beta-btn-mini" id="ribo-export-svg-btn" title="Exportar figura vetorial SVG editável"><i class="fas fa-download" aria-hidden="true"></i> SVG</button>
         </div>
         <label class="wt-compare-toggle">
           <span>Velocidade:</span>
@@ -3122,6 +3126,8 @@
           <button type="button" class="beta-btn-secondary sim-icon-btn" id="tx-reset-btn" aria-label="Reiniciar" title="Reiniciar (R)"><i class="fas fa-undo" aria-hidden="true"></i></button>
           <button type="button" class="beta-btn-secondary" id="tx-challenge-btn" title="Testar conceito de transcrição e splicing"><i class="fas fa-graduation-cap" aria-hidden="true"></i>
             Checkpoint</button>
+          <button type="button" class="beta-btn-mini" id="tx-export-png-btn" title="Exportar figura em PNG (Modo Papel · 300 DPI)"><i class="fas fa-download" aria-hidden="true"></i> PNG (Papel)</button>
+          <button type="button" class="beta-btn-mini" id="tx-export-svg-btn" title="Exportar figura vetorial SVG editável"><i class="fas fa-download" aria-hidden="true"></i> SVG</button>
         </div>
         <label class="wt-compare-toggle">
           <span>Velocidade:</span>
@@ -3297,6 +3303,8 @@
           <button type="button" class="beta-btn-secondary sim-icon-btn" id="repl-reset-btn" aria-label="Reiniciar" title="Reiniciar (R)"><i class="fas fa-undo" aria-hidden="true"></i></button>
           <button type="button" class="beta-btn-secondary" id="repl-challenge-btn" title="Abrir questão didática sobre o passo atual"><i class="fas fa-graduation-cap" aria-hidden="true"></i>
             Checkpoint</button>
+          <button type="button" class="beta-btn-mini" id="repl-export-png-btn" title="Exportar figura em PNG (Modo Papel · 300 DPI)"><i class="fas fa-download" aria-hidden="true"></i> PNG (Papel)</button>
+          <button type="button" class="beta-btn-mini" id="repl-export-svg-btn" title="Exportar figura vetorial SVG editável"><i class="fas fa-download" aria-hidden="true"></i> SVG</button>
           <button type="button" class="beta-btn-secondary" id="repl-mismatch-btn" data-visible-layers="intermediate advanced" title="Simular incorporação de base incorreta e revisão exonucleásica 3'→5' (proofreading)"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
             Simular Erro (Exo)</button>
           <button type="button" class="beta-btn-mini" id="repl-open-tx-btn" title="Continuar fluxo para Transcrição & Splicing com este DNA">
@@ -3452,6 +3460,8 @@
           <button type="button" class="beta-btn-secondary sim-icon-btn" id="prot-next-btn" aria-label="Próximo nível" title="Próximo nível (→)"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
           <button type="button" class="beta-btn-secondary sim-icon-btn" id="prot-reset-btn" aria-label="Reiniciar (1ª Ordem)" title="Reiniciar para 1ª Ordem (R)"><i class="fas fa-undo" aria-hidden="true"></i></button>
           <button type="button" class="beta-btn-secondary" id="prot-challenge-btn" title="Testar conceito estrutural"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Checkpoint</button>
+          <button type="button" class="beta-btn-mini" id="prot-export-png-btn" title="Exportar figura em PNG (Modo Papel · 300 DPI)"><i class="fas fa-download" aria-hidden="true"></i> PNG (Papel)</button>
+          <button type="button" class="beta-btn-mini" id="prot-export-svg-btn" title="Exportar figura vetorial SVG editável"><i class="fas fa-download" aria-hidden="true"></i> SVG</button>
         </div>
         <label class="wt-compare-toggle">
           <span>Velocidade:</span>
@@ -3680,6 +3690,10 @@
                 <option value="reduce">Reduzir animações</option>
               </select>
             </label>
+            <label class="settings-row is-check">
+              <input type="checkbox" id="cfg-reading-comfort">
+              <span>Modo Conforto de Leitura / Dislexia (espaçamento amplo)</span>
+            </label>
             <label class="settings-row">
               <span>Velocidade da Leitura em Voz Alta (TTS)</span>
               <select id="cfg-tts-rate">
@@ -3799,6 +3813,10 @@
             <label class="settings-row is-check">
               <input type="checkbox" id="cfg-auto-checkpoint">
               <span>Pausar automaticamente em Checkpoints/Marcos</span>
+            </label>
+            <label class="settings-row is-check">
+              <input type="checkbox" id="cfg-sound-fx">
+              <span>Sonificação Molecular (Web Audio API · opt-in)</span>
             </label>
           </section>
 

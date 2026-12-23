@@ -125,6 +125,9 @@
   --on-enz-primase: #ffffff;
   --on-enz-lig: #ffffff;
   --svg-ink-shadow: rgba(15, 23, 42, 0.16);
+  --svg-spec-hi: #ffffff;
+  --svg-shade-lo: #090d16;
+  --svg-shadow-color: #0f172a;
   --repl-pad-y: 26px;
 
   /* Escala tipográfica completa (Onda 4 / Frente 4 v3) */
@@ -263,6 +266,9 @@ body.dark-theme {
   --on-warn: #0d1117;
   --karyo-auto: #38bdf8;
   --karyo-body-hi: #e2e8f0;
+  --svg-spec-hi: #e2e8f0;
+  --svg-shade-lo: #020617;
+  --svg-shadow-color: #020617;
   --karyo-body-mid: #94a3b8;
   --karyo-body-lo: #334155;
   --karyo-band-dark: #070b14;

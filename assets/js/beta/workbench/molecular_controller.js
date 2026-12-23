@@ -138,12 +138,14 @@ let wbAbortCtrl = null;
 let wbDebounceTimer = null;
 let lastObservedDna = '';
 const wbUndoStack = [];
+const wbRedoStack = [];
 
 function pushUndoSnapshot(prevVal) {
   const cleanPrev = String(prevVal || '');
   if (wbUndoStack[wbUndoStack.length - 1] === cleanPrev) return;
   wbUndoStack.push(cleanPrev);
   if (wbUndoStack.length > 25) wbUndoStack.shift();
+  wbRedoStack.length = 0;
   const btn = $('wb-undo-btn');
   if (btn) btn.disabled = wbUndoStack.length === 0;
 }
@@ -797,10 +799,25 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
   });
   $('wb-undo-btn')?.addEventListener('click', () => {
     if (!wbUndoStack.length) return;
+    const cur = $('wb-dna-input').value;
+    wbRedoStack.push(cur);
+    if (wbRedoStack.length > 25) wbRedoStack.shift();
     const prev = wbUndoStack.pop();
     $('wb-undo-btn').disabled = wbUndoStack.length === 0;
     $('wb-dna-input').value = prev;
     lastObservedDna = prev;
+    refreshWorkbench();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!e || !(e.ctrlKey || e.metaKey) || document.body?.getAttribute('data-active-mode') !== 'workbench') return;
+    const isRedo = (e.key.toLowerCase() === 'y' && !e.shiftKey) || (e.key.toLowerCase() === 'z' && e.shiftKey);
+    if (!isRedo || !wbRedoStack.length) return;
+    e.preventDefault();
+    const next = wbRedoStack.pop();
+    wbUndoStack.push($('wb-dna-input').value);
+    if ($('wb-undo-btn')) $('wb-undo-btn').disabled = false;
+    $('wb-dna-input').value = next;
+    lastObservedDna = next;
     refreshWorkbench();
   });
   $('wb-copy-coding-btn')?.addEventListener('click', () => {
@@ -828,6 +845,10 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     const shareCode = $('wb-genetic-code')?.value || 'standard';
     if (shareCode === 'mito_vert') params.set('code', 'mito_vert');
     if ($('wb-coding-mode')?.checked) params.set('coding', '1');
+    const langNow = document.documentElement?.lang || 'pt-BR';
+    if (langNow && langNow !== 'pt-BR') params.set('lang', langNow);
+    const curTurma = new URLSearchParams(location.search).get('turma');
+    if (curTurma) params.set('turma', curTurma);
     if (seq) params.set('seq', seq);
     const url = `${location.origin}${location.pathname}?${params.toString()}`;
     try { await navigator.clipboard?.writeText(url); } catch { /* fallback */ }

@@ -10,6 +10,8 @@ import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref } from './store.js';
 import { build3dDefs } from './svg_3d_defs.js';
 import { isReducedMotion } from './core/dom_utils.js';
+import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
+import { playReplicationTick } from './audio_synth.js';
 import {
   computeReplicationStepLimits,
   findMismatchBase,
@@ -884,11 +886,14 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     if (repl.playing) {
       clearTimers();
       setPlayUI(false);
+      statusEl?.setAttribute('aria-live', 'polite');
       return;
     }
     const limits = getStepLimits(repl.dna.length, getOrg().okazakiLen);
     if (repl.idx >= limits.maxPos) resetStage();
+    statusEl?.setAttribute('aria-live', 'off');
     setPlayUI(true);
+    playReplicationTick('at');
     tickPlay();
   });
 
@@ -907,6 +912,14 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   });
 
   resetBtn?.addEventListener('click', resetStage);
+  document.getElementById('repl-export-png-btn')?.addEventListener('click', () => {
+    const svg = dialog.querySelector('svg');
+    exportSvgAsPng(svg, 'replicacao-dna-proteinsynthesis.png', { scale: 2, paperMode: true, caption: 'ProteinSynthesis 3.0 · Replicação Semiconservativa', scaleBar: '2,0 nm B-DNA' });
+  });
+  document.getElementById('repl-export-svg-btn')?.addEventListener('click', () => {
+    const svg = dialog.querySelector('svg');
+    exportSvgAsFile(svg, 'replicacao-dna-proteinsynthesis.svg', { paperMode: true, caption: 'ProteinSynthesis 3.0 · Replicação Semiconservativa', scaleBar: '2,0 nm B-DNA' });
+  });
 
   openTxBridgeBtn?.addEventListener('click', () => {
     clearTimers();

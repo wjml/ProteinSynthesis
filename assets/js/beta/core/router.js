@@ -38,7 +38,26 @@ export function createRouter({
 } = {}) {
   let activeMode = 'workbench';
   let activeLab = 'molecular';
+  let isPoppingHistory = false;
+  let historyReady = false;
   document.body?.setAttribute('data-active-mode', activeMode);
+
+  const syncBrowserHistory = ({ replace = false } = {}) => {
+    if (typeof window === 'undefined' || !window.history?.pushState || isPoppingHistory || !historyReady) return;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', activeMode);
+      url.searchParams.set('layer', document.body?.getAttribute('data-layer') || 'intermediate');
+      if (activeMode === 'workbench') url.searchParams.set('lab', activeLab);
+      else url.searchParams.delete('lab');
+      const nextHref = `${url.pathname}${url.search}${url.hash}`;
+      const stateObj = { mode: activeMode, lab: activeLab, layer: url.searchParams.get('layer') };
+      if (replace) window.history.replaceState(stateObj, '', nextHref);
+      else if (nextHref !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+        window.history.pushState(stateObj, '', nextHref);
+      }
+    } catch { /* ignore */ }
+  };
 
   const ensureLabVisibleInDom = (labId) => {
     const panel = $(`lab-panel-${labId}`);
@@ -107,6 +126,7 @@ export function createRouter({
       }
     }
     onLayerChange?.(layer);
+    syncBrowserHistory();
     trackEvent('layer_change', { layer, target: layer });
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail: { layer } }));
@@ -123,6 +143,7 @@ export function createRouter({
     document.body?.setAttribute('data-active-mode', mode);
     setPref('proteinSynthesis.betaMode', mode);
     if (prevMode !== mode) trackEvent('mode_view', { mode, target: mode });
+    syncBrowserHistory();
 
     // Restaura o host de destino da prateleira antes de exibir ou hidratar
     const targetEl = $(`view-${mode}`);
@@ -163,6 +184,7 @@ export function createRouter({
     }
     activeLab = target;
     if (prevLab !== target) trackEvent('lab_view', { mode: 'workbench', target });
+    syncBrowserHistory();
 
     // Restaura o lab alvo da prateleira antes de montar/exibir
     const targetPanel = ensureLabVisibleInDom(target);
@@ -193,6 +215,24 @@ export function createRouter({
     document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach((btn) => {
       btn.addEventListener('click', () => switchLab(btn.dataset.lab));
     });
+    if (typeof window !== 'undefined' && !window._psPopstateBound) {
+      window._psPopstateBound = true;
+      window.addEventListener('popstate', async (ev) => {
+        const st = ev.state;
+        const sp = new URLSearchParams(window.location.search);
+        const targetLayer = st?.layer || sp.get('layer');
+        const targetMode = st?.mode || sp.get('mode') || 'workbench';
+        const targetLab = st?.lab || sp.get('lab') || 'molecular';
+        isPoppingHistory = true;
+        try {
+          if (['basic', 'intermediate', 'advanced'].includes(targetLayer)) setLayer(targetLayer);
+          if (['atlas', 'workbench', 'evaluation'].includes(targetMode)) await setMode(targetMode);
+          if (targetMode === 'workbench' && ALL_LAB_IDS.includes(targetLab)) await switchLab(targetLab);
+        } finally {
+          isPoppingHistory = false;
+        }
+      });
+    }
   };
 
   const applyDeepLinks = async ({ selectAtlasChapter, ensureLabMounted } = {}) => {
@@ -220,6 +260,8 @@ export function createRouter({
       $('pedigree-blind-mode').checked = true;
       $('pedigree-blind-mode').dispatchEvent(new Event('change'));
     }
+    historyReady = true;
+    syncBrowserHistory({ replace: true });
     return { dlMode, dlLab };
   };
 
