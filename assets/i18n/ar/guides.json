@@ -506,5 +506,6 @@
     ", text =": ", text =",
     "Iniciar Mini-Tour Ao Vivo do Módulo Atual": "بدء الجولة المصغرة الحية للوحدة الحالية",
     "Pesquisa, Biotecnologia & Clínica": "البحث، التقانة الحيوية والعيادة"
-  }
+  },
+  "patterns": []
 }

@@ -1034,7 +1034,8 @@
     "A ligação peptídica –C(=O)–NH– tem ~40% caráter de dupla ligação (planar trans, ω≈180°), limitando a rotação às ligações φ e ψ.": "肽键 –C(=O)–NH– 具有约40%的双键性质 (反式平面，ω≈180°)，这限制了φ和ω角的旋转。",
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "变构跃迁 R→T 暴露出相邻 β₂ 链上的疏水口袋 Ala70/Phe85/Leu88。",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "成熟β-珠蛋白中的 Glu6Val（= 剪切掉 Met1 后的 p.Glu7Val HGVS c.20A>T）：非极性 Val6 与相邻 β 亚基（β–β 接触）的 Phe85/Leu88 口袋结合。",
-    "Proteína N→C": "蛋白质 N→C"
+    "Proteína N→C": "蛋白质 N→C",
+    "Promotor TATA Box (-30) + Inr": "TATA 盒 (-30) + Inr 启动子"
   },
   "patterns": [
     [
@@ -1196,6 +1197,10 @@
     [
       "^Ureia 8 M desfaz a camada de solvatação apolar \\(caotrópico\\) — Estrutura 1ª \\(ligações peptídicas\\) permanece 100% INTACTA\\.$",
       "8 M 尿素破坏非极性溶剂化层（离液剂）— 一级结构（肽键）保持 100% 完整。"
+    ],
+    [
+      "^Ativo \\((\\d+) apolares\\)$",
+      "激活（$1 个非极性）"
     ]
   ]
 }

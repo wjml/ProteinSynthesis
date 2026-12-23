@@ -873,7 +873,13 @@
     "para": "के लिए",
     "para ver atalhos de teclado": "कीबोर्ड शॉर्टकट देखने के लिए",
     "Sem códon de início (AUG)": "कोई प्रारंभ कॉडन नहीं (AUG)",
-    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "विशेष रूप से मातृ वंश द्वारा प्रेषित (अंडकोशिका का mtDNA): प्रभावित माताएँ सभी पुत्रों और पुत्रियों को प्रसारित करती हैं; प्रभावित पिता (उदा.: II-2 → III-5, III-6) 0% को प्रसारित करते हैं।"
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "विशेष रूप से मातृ वंश द्वारा प्रेषित (अंडकोशिका का mtDNA): प्रभावित माताएँ सभी पुत्रों और पुत्रियों को प्रसारित करती हैं; प्रभावित पिता (उदा.: II-2 → III-5, III-6) 0% को प्रसारित करते हैं।",
+    "Compartimento": "कक्ष",
+    "Parar": "रोकें",
+    "Ouvir resumo deste capítulo em voz alta": "अध्याय का सारांश ज़ोर से सुनें",
+    "Difícil": "कठिन",
+    "Acoplamento (ABC / abc)": "युग्मन (ABC / abc)",
+    "coeficiente de endogamia da prole": "संतान का अंतःप्रजनन गुणांक"
   },
   "patterns": [
     [
@@ -1015,6 +1021,26 @@
     [
       "^\\(([^)]+)\\)$",
       "($1)"
+    ],
+    [
+      "^(\\d+)/(\\d+) lidos$",
+      "$1/$2 पढ़े गए"
+    ],
+    [
+      "^Capítulo (\\d+) de (\\d+)$",
+      "अध्याय $1 / $2"
+    ],
+    [
+      "^DNA: Bancada \\((\\d+) nt\\)$",
+      "DNA: वर्कबेंच ($1 nt)"
+    ],
+    [
+      "^Compartimento: (.+)$",
+      "कोशिकीय कक्ष: $1"
+    ],
+    [
+      "^(\\d+) pontes H$",
+      "$1 H-बंध"
     ]
   ]
 }

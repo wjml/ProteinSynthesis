@@ -1185,7 +1185,28 @@
     "MMR (Reparo de Pareamento Incorreto)": "MMR (Mismatch Repair)",
     "LETALIDADE SINTÉTICA": "SYNTHETIC LETHALITY",
     "Pós-replicativo": "Post-replicative",
-    "Muito Alta": "Very High"
+    "Muito Alta": "Very High",
+    "Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)!": "Cleaves HbA (CTGAG) but loses the site in HbS (CTGTG)!",
+    "Frequência alélica > 5% em gnomAD (stand-alone benigna; exceções ClinGen p/ seleção balanceada como HBB rs334)": "Allele frequency > 5% in gnomAD (stand-alone benign; ClinGen exceptions for balanced selection like HBB rs334)",
+    "CYP2C19 · Clopidogrel (Antiplaquetário)": "CYP2C19 · Clopidogrel (Antiplatelet)",
+    "Clopidogrel (Antiplaquetário)": "Clopidogrel (Antiplatelet)",
+    "Bioativação hepática (Codeína → Morfina; Tamoxifeno → Endoxifeno)": "Hepatic bioactivation (Codeine → Morphine; Tamoxifen → Endoxifen)",
+    "Bioativação hepática do pró-fármaco Clopidogrel em metabólito tiol ativo (inibição P2Y12)": "Hepatic bioactivation of prodrug Clopidogrel into active thiol metabolite (P2Y12 inhibition)",
+    "Terapêutica": "Therapeutic",
+    "Usar dose padrão conforme bula.": "Use standard label dose.",
+    "Usar Clopidogrel em dose padrão (75 mg/dia).": "Use standard Clopidogrel dose (75 mg/day).",
+    "EVITAR Clopidogrel: alto risco de trombose de stent; prescrever Prasugrel ou Ticagrelor.": "AVOID Clopidogrel: high stent thrombosis risk; prescribe Prasugrel or Ticagrelor.",
+    "*1/*1 (Normal × Normal)": "*1/*1 (Normal × Normal)",
+    "*1/*10 (Normal × Reduzido *10 · AS 1.25)": "*1/*10 (Normal × Reduced *10 · AS 1.25)",
+    "*1/*4 (Normal × Nulo · AS 1.0)": "*1/*4 (Normal × Null · AS 1.0)",
+    "*4/*4 (Nulo × Nulo · AS 0.0)": "*4/*4 (Null × Null · AS 0.0)",
+    "*1/*2 (Normal × Splicing Nulo *2)": "*1/*2 (Normal × Null Splicing *2)",
+    "*2/*2 (Nulo × Nulo · c.681G>A)": "*2/*2 (Null × Null · c.681G>A)",
+    "*1/*17 (Normal × Aumento *17)": "*1/*17 (Normal × Increased *17)",
+    "*17/*17 (Aumento × Aumento)": "*17/*17 (Increased × Increased)",
+    "Metabolizador Rápido (RM)": "Rapid Metabolizer (RM)",
+    "Falha Terapêutica (Trombose)": "Therapeutic Failure (Thrombosis)",
+    "Terapêutica (↑ Sangramento)": "Therapeutic (↑ Bleeding)"
   },
   "patterns": [
     [
@@ -1479,6 +1500,102 @@
     [
       "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
       "Bayesian Posterior Probability (Tavtigian): $1"
+    ],
+    [
+      "^Ribossomo em trpL \\(UGG-UGG\\): (.+)$",
+      "Ribosome at trpL (UGG-UGG): $1"
+    ],
+    [
+      "^Fármaco: (.+)$",
+      "Drug: $1"
+    ],
+    [
+      "^Mecanismo: (.+)$",
+      "Mechanism: $1"
+    ],
+    [
+      "^Zona Clínica: (.+)$",
+      "Clinical Zone: $1"
+    ],
+    [
+      "^Conduta CPIC: (.+)$",
+      "CPIC Action: $1"
+    ],
+    [
+      "^CPIC · ([A-Z0-9_/]+) \\[([^\\]]+)\\] → (.+)$",
+      "CPIC · $1 [$2] → $3"
+    ],
+    [
+      "^(.+) \\(linear\\)$",
+      "$1 (linear)"
+    ],
+    [
+      "^(.+) \\(circular\\)$",
+      "$1 (circular)"
+    ],
+    [
+      "^Marcador: (\\d+) pb · Rf ([\\d.]+)$",
+      "Ladder: $1 bp · Rf $2"
+    ],
+    [
+      "^(.+): (\\d+) pb · Rf ([\\d.]+)$",
+      "$1: $2 bp · Rf $3"
+    ],
+    [
+      "^(\\d+)pb$",
+      "$1bp"
+    ],
+    [
+      "^(\\d+) pb ↓$",
+      "$1 bp ↓"
+    ],
+    [
+      "^XC ~(\\d+)pb$",
+      "XC ~$1bp"
+    ],
+    [
+      "^BPB ~(\\d+)pb$",
+      "BPB ~$1bp"
+    ],
+    [
+      "^(\\d+)–(\\d+) / (\\d+) pb · Het @(\\d+)$",
+      "$1–$2 / $3 bp · Het @$4"
+    ],
+    [
+      "^Genes ligados a (\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\.\\)$",
+      "Linked genes at $1% recomb. ($2 m.u.)"
+    ],
+    [
+      "^Recombinantes: (\\d+(?:\\.\\d+)?)%$",
+      "Recombinants: $1%"
+    ],
+    [
+      "^Parentais: (\\d+(?:\\.\\d+)?)%$",
+      "Parentals: $1%"
+    ],
+    [
+      "^Ordem deduzida: (.+) \\(gene central: ([A-Z]) · (.+)\\)$",
+      "Deduced order: $1 (central gene: $2 · $3)"
+    ],
+    [
+      "^Parentais: ([^ ]+) \\((\\d+)\\)$",
+      "Parentals: $1 ($2)"
+    ],
+    [
+      "^Distâncias: ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\) & ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\)$",
+      "Distances: $1 cM (Kosambi $2 / Haldane $3) & $4 cM (Kosambi $5 / Haldane $6)"
+    ],
+    [
+      "^LOD₁ = ([\\d.]+), LOD₂ = ([\\d.]+) \\(Ligação Significativa Z ≥ 3 ✓\\)$",
+      "LOD₁ = $1, LOD₂ = $2 (Significant Linkage Z ≥ 3 ✓)"
+    ],
+    [
+      "^\\[([^\\]]+) pb\\]$",
+      "[$1 bp]"
+    ],
+    [
+      "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
+      "⚠ Run-off (exited gel): $1 — increase % or reduce time"
     ]
   ]
 }

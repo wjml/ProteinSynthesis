@@ -278,7 +278,7 @@ async function loadDashboard() {
 
   const [sumRes, readyRes, offRes] = await Promise.all([
     fetch(`/api/v1/admin/telemetry/summary?${qs.toString()}`, { credentials: 'same-origin' }),
-    fetch('/readyz', { credentials: 'same-origin' }),
+    fetch('/api/v1/admin/diagnostics', { credentials: 'same-origin' }),
     fetch('/api/v1/offline/status', {
       headers: readOfflineToken() ? { 'X-PS-Offline-Token': readOfflineToken() } : {},
       credentials: 'same-origin'

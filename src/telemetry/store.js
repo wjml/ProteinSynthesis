@@ -574,12 +574,17 @@ function createPostgresDriver(cfg) {
       await ensureReady();
       if (fallback) return fallback.insertEvents(batch);
       if (!batch.length) return 0;
+      const placeholders = [];
+      const params = [];
+      let idx = 1;
       for (const r of batch) {
-        await pool.query(
-          'INSERT INTO telemetry_events (ts, day, visitor_hash, session_id, event_type, mode, target, layer, class_code, duration_ms, device, meta) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)',
-          [r.ts, r.day, r.visitorHash, r.sessionId, r.eventType, r.mode, r.target, r.layer, r.classCode, r.durationMs, r.device, r.meta]
-        );
+        placeholders.push(`($${idx++},$${idx++},$${idx++},$${idx++},$${idx++},$${idx++},$${idx++},$${idx++},$${idx++},$${idx++},$${idx++},$${idx++})`);
+        params.push(r.ts, r.day, r.visitorHash, r.sessionId, r.eventType, r.mode, r.target, r.layer, r.classCode, r.durationMs, r.device, r.meta);
       }
+      await pool.query(
+        `INSERT INTO telemetry_events (ts, day, visitor_hash, session_id, event_type, mode, target, layer, class_code, duration_ms, device, meta) VALUES ${placeholders.join(',')}`,
+        params
+      );
       return batch.length;
     },
     async getSummary({ days = 30, classCode = '' } = {}) {
@@ -648,7 +653,25 @@ function createPostgresDriver(cfg) {
 
 export function createTelemetryStore(cfg) {
   const driver = cfg?.telemetryDriver || 'memory';
-  if (driver === 'sqlite') return createSqliteDriver(cfg);
-  if (driver === 'postgres') return createPostgresDriver(cfg);
-  return createMemoryDriver(cfg);
+  const store = driver === 'sqlite'
+    ? createSqliteDriver(cfg)
+    : (driver === 'postgres' ? createPostgresDriver(cfg) : createMemoryDriver(cfg));
+  const pruneIntervalMs = 6 * 3_600_000;
+  let timer = null;
+  if (!cfg?.isTest) {
+    timer = setInterval(() => {
+      store.pruneOld?.().catch(() => {});
+      store.pruneRevocations?.().catch(() => {});
+    }, pruneIntervalMs);
+    timer.unref?.();
+  }
+  const origClose = store.close?.bind(store);
+  store.close = async () => {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+    if (origClose) await origClose();
+  };
+  return store;
 }

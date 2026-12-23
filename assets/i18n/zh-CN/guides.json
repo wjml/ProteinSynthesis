@@ -506,5 +506,6 @@
     ", text =": ", text =",
     "Iniciar Mini-Tour Ao Vivo do Módulo Atual": "启动当前模块的现场迷你导览",
     "Pesquisa, Biotecnologia & Clínica": "研究、生物技术与临床"
-  }
+  },
+  "patterns": []
 }

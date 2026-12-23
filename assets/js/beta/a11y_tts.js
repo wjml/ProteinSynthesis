@@ -4,20 +4,38 @@
  */
 
 import { hydrateIcons } from './icons.js';
-import { getLang, getTtsLang, isRtl } from './core/i18n.js';
+import { getLang, getTtsLang, isRtl, translateText } from './core/i18n.js';
 
-export function normalizeScientificSpeech(raw = '') {
+const SPEECH_TOKENS_BY_LANG = {
+  en: { p53: '5 prime to 3 prime', p35: '3 prime to 5 prime', p5: '5 prime ', p3: '3 prime ', arrow: ' to ', ge: ' greater than or equal to ', le: ' less than or equal to ', delta: 'delta ', cap: '7-methylguanosine' },
+  es: { p53: 'cinco prima a tres prima', p35: 'tres prima a cinco prima', p5: 'cinco prima ', p3: 'tres prima ', arrow: ' a ', ge: ' mayor o igual que ', le: ' menor o igual que ', delta: 'delta ', cap: '7-metilguanosina' },
+  fr: { p53: 'cinq prime vers trois prime', p35: 'trois prime vers cinq prime', p5: 'cinq prime ', p3: 'trois prime ', arrow: ' vers ', ge: ' supérieur ou égal à ', le: ' inférieur ou égal à ', delta: 'delta ', cap: '7-méthylguanosine' },
+  it: { p53: 'cinque primo a tre primo', p35: 'tre primo a cinque primo', p5: 'cinque primo ', p3: 'tre primo ', arrow: ' a ', ge: ' maggiore o uguale a ', le: ' minore o uguale a ', delta: 'delta ', cap: '7-metilguanosina' },
+  de: { p53: 'fünf Strich nach drei Strich', p35: 'drei Strich nach fünf Strich', p5: 'fünf Strich ', p3: 'drei Strich ', arrow: ' zu ', ge: ' größer oder gleich ', le: ' kleiner oder gleich ', delta: 'Delta ', cap: '7-Methylguanosin' },
+  ru: { p53: 'пять штрих к три штрих', p35: 'три штрих к пять штрих', p5: 'пять штрих ', p3: 'три штрих ', arrow: ' к ', ge: ' больше или равно ', le: ' меньше или равно ', delta: 'дельта ', cap: '7-метилгуанозин' },
+  ar: { p53: 'خمسة شرطة إلى ثلاثة شرطة', p35: 'ثلاثة شرطة إلى خمسة شرطة', p5: 'خمسة شرطة ', p3: 'ثلاثة شرطة ', arrow: ' إلى ', ge: ' أكبر من أو يساوي ', le: ' أصغر من أو يساوي ', delta: 'دلتا ', cap: '7-ميثيل غوانوزين' },
+  hi: { p53: '5 प्राइम से 3 प्राइम', p35: '3 प्राइम से 5 प्राइम', p5: '5 प्राइम ', p3: '3 प्राइम ', arrow: ' से ', ge: ' से अधिक या बराबर ', le: ' से कम या बराबर ', delta: 'डेल्टा ', cap: '7-मिथाइलग्वानोसिन' },
+  ja: { p53: '5プライムから3プライム', p35: '3プライムから5プライム', p5: '5プライム ', p3: '3プライム ', arrow: ' から ', ge: ' 以上 ', le: ' 以下 ', delta: 'デルタ ', cap: '7-メチルグアノシン' },
+  'zh-CN': { p53: '5撇到3撇', p35: '3撇到5撇', p5: '5撇', p3: '3撇', arrow: '到', ge: '大于等于', le: '小于等于', delta: '德尔塔', cap: '7-甲基鸟苷' },
+  ko: { p53: '5프라임에서 3프라임', p35: '3프라임에서 5프라임', p5: '5프라임 ', p3: '3프라임 ', arrow: '에서 ', ge: ' 이상 ', le: ' 이하 ', delta: '델타 ', cap: '7-메틸구아노신' }
+};
+
+export function normalizeScientificSpeech(raw = '', langOverride = null) {
   const s = String(raw || '');
-  if (getLang() !== 'pt-BR') {
+  const lang = langOverride || getLang();
+  if (lang !== 'pt-BR') {
+    const tok = SPEECH_TOKENS_BY_LANG[lang] || SPEECH_TOKENS_BY_LANG.en;
     return s
-      .replace(/5'\s*→\s*3'/g, '5 prime to 3 prime')
-      .replace(/3'\s*→\s*5'/g, '3 prime to 5 prime')
-      .replace(/m⁷G/gi, '7-methylguanosine')
-      .replace(/ΔF508/gi, 'delta F 508')
-      .replace(/Δ/g, 'delta ')
-      .replace(/≥/g, ' >= ')
-      .replace(/≤/g, ' <= ')
-      .replace(/→/g, ' to ')
+      .replace(/5'\s*→\s*3'/g, tok.p53)
+      .replace(/3'\s*→\s*5'/g, tok.p35)
+      .replace(/5'-/g, tok.p5)
+      .replace(/3'-/g, tok.p3)
+      .replace(/m⁷G/gi, tok.cap)
+      .replace(/ΔF508/gi, `${tok.delta}F508`)
+      .replace(/Δ/g, tok.delta)
+      .replace(/≥/g, tok.ge)
+      .replace(/≤/g, tok.le)
+      .replace(/→/g, tok.arrow)
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -97,12 +115,20 @@ export function bindTtsButton(btn, getTextFn, defaultHtml = '<i class="fas fa-vo
     const text = normalizeScientificSpeech(getTextFn?.() || '');
     if (!text) return;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = getTtsLang();
+    const targetLang = getTtsLang();
+    u.lang = targetLang;
     u.rate = ttsRate;
+    const voices = window.speechSynthesis.getVoices?.() || [];
+    if (voices.length) {
+      const basePrefix = targetLang.toLowerCase().split('-')[0];
+      const match = voices.find((v) => String(v.lang || '').toLowerCase() === targetLang.toLowerCase())
+        || voices.find((v) => String(v.lang || '').toLowerCase().startsWith(`${basePrefix}-`) || String(v.lang || '').toLowerCase() === basePrefix);
+      if (match) u.voice = match;
+    }
     u.onend = resetBtn;
     u.onerror = resetBtn;
     btn.setAttribute('aria-pressed', 'true');
-    btn.innerHTML = '<i class="fas fa-stop" aria-hidden="true"></i> Parar';
+    btn.innerHTML = `<i class="fas fa-stop" aria-hidden="true"></i> ${translateText('Parar')}`;
     hydrateIcons(btn);
     window.speechSynthesis.speak(u);
   });

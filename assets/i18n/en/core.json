@@ -873,7 +873,13 @@
     "para": "to",
     "para ver atalhos de teclado": "to view keyboard shortcuts",
     "Sem códon de início (AUG)": "No start codon (AUG)",
-    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Transmitted exclusively through the maternal line (oocyte mtDNA): affected mothers transmit to 100% of sons and daughters; affected fathers (e.g. II-2 → III-5, III-6) transmit to 0%."
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Transmitted exclusively through the maternal line (oocyte mtDNA): affected mothers transmit to 100% of sons and daughters; affected fathers (e.g. II-2 → III-5, III-6) transmit to 0%.",
+    "Compartimento": "Compartment",
+    "Parar": "Stop",
+    "Ouvir resumo deste capítulo em voz alta": "Listen to chapter summary aloud",
+    "Difícil": "Hard",
+    "Acoplamento (ABC / abc)": "Coupling (ABC / abc)",
+    "coeficiente de endogamia da prole": "offspring inbreeding coefficient"
   },
   "patterns": [
     [
@@ -1015,6 +1021,26 @@
     [
       "^\\(([^)]+)\\)$",
       "($1)"
+    ],
+    [
+      "^(\\d+)/(\\d+) lidos$",
+      "$1/$2 read"
+    ],
+    [
+      "^Capítulo (\\d+) de (\\d+)$",
+      "Chapter $1 of $2"
+    ],
+    [
+      "^DNA: Bancada \\((\\d+) nt\\)$",
+      "DNA: Workbench ($1 nt)"
+    ],
+    [
+      "^Compartimento: (.+)$",
+      "Compartment: $1"
+    ],
+    [
+      "^(\\d+) pontes H$",
+      "$1 H-bonds"
     ]
   ]
 }

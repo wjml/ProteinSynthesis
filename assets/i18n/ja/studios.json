@@ -1034,7 +1034,8 @@
     "A ligação peptídica –C(=O)–NH– tem ~40% caráter de dupla ligação (planar trans, ω≈180°), limitando a rotação às ligações φ e ψ.": "ペプチド結合 –C(=O)–NH– は約40%の二重結合性 (平面トランス、ω≈180°) を持ち、φおよびψ結合の回転を制限。",
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "アロステリック転移 R→T は隣接するβ₂鎖の疎水性ポケット Ala70/Phe85/Leu88 を露出。",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "成熟βグロビンにおける Glu6Val (= Met1切断後のp.Glu7Val HGVS c.20A>T): 無極性のVal6が隣接βサブユニットのPhe85/Leu88ポケットに結合 (β–β接触)。",
-    "Proteína N→C": "タンパク質 N→C"
+    "Proteína N→C": "タンパク質 N→C",
+    "Promotor TATA Box (-30) + Inr": "TATAボックス (-30) + Inr プロモーター"
   },
   "patterns": [
     [
@@ -1196,6 +1197,10 @@
     [
       "^Ureia 8 M desfaz a camada de solvatação apolar \\(caotrópico\\) — Estrutura 1ª \\(ligações peptídicas\\) permanece 100% INTACTA\\.$",
       "8 M 尿素が非極性溶媒和殻を破壊します（カオトロピック剤） - 1次構造（ペプチド結合）は 100% 保持されます。"
+    ],
+    [
+      "^Ativo \\((\\d+) apolares\\)$",
+      "活性 ($1 非極性)"
     ]
   ]
 }

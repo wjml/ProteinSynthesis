@@ -287,7 +287,11 @@
     "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a, PAM 5'-TTTV-3' (V = A/C/G) को पहचानता है और 5'-ओवरहैंग के साथ खंडित कट उत्पन्न करता है।",
     "Instituição:": "संस्थान:",
     "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "सहायक तालिका — मानक आनुवंशिक कोड (mRNA 5′→3′ · 64 कोडन्स)",
-    "Gabarito Docente Completo (Página Separada na Impressão A4)": "पूर्ण शिक्षक समाधान कुंजी (A4 प्रिंटिंग में अलग पृष्ठ)"
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "पूर्ण शिक्षक समाधान कुंजी (A4 प्रिंटिंग में अलग पृष्ठ)",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "संकरण Aa × Aa → 3:1 (75% प्रभावी : 25% अप्रभावी) · जीनोटाइप 1 AA: 2 Aa: 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "संकरण Aa × aa → 1:1 (50% प्रभावी : 50% अप्रभावी) · जीनोटाइप 1 Aa: 1 aa",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "संकरण Aa × Aa → 3:1 (75% प्रभावी : 25% अप्रभावी) · जीनोटाइप 1 AA: 2 Aa: 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "संकरण Aa × aa → 1:1 (50% प्रभावी : 50% अप्रभावी) · जीनोटाइप 1 Aa: 1 aa"
   },
   "patterns": [
     [

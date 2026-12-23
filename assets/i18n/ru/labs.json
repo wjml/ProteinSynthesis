@@ -1185,7 +1185,28 @@
     "MMR (Reparo de Pareamento Incorreto)": "MMR (Репарация несоответствий)",
     "LETALIDADE SINTÉTICA": "СИНТЕТИЧЕСКАЯ ЛЕТАЛЬНОСТЬ",
     "Pós-replicativo": "Пострепликативная",
-    "Muito Alta": "Очень высокая"
+    "Muito Alta": "Очень высокая",
+    "Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)!": "Расщепляет HbA (CTGAG), но теряет сайт в HbS (CTGTG)!",
+    "Frequência alélica > 5% em gnomAD (stand-alone benigna; exceções ClinGen p/ seleção balanceada como HBB rs334)": "Частота аллеля > 5% в gnomAD (самостоятельно доброкачественный; исключения ClinGen для балансирующего отбора, например HBB rs334)",
+    "CYP2C19 · Clopidogrel (Antiplaquetário)": "CYP2C19 · Клопидогрел (антиагрегант)",
+    "Clopidogrel (Antiplaquetário)": "Клопидогрел (антиагрегант)",
+    "Bioativação hepática (Codeína → Morfina; Tamoxifeno → Endoxifeno)": "Печёночная биоактивация (кодеин → морфин; тамоксифен → эндоксифен)",
+    "Bioativação hepática do pró-fármaco Clopidogrel em metabólito tiol ativo (inibição P2Y12)": "Печёночная биоактивация пролекарства клопидогрела в активный тиоловый метаболит (ингибирование P2Y12)",
+    "Terapêutica": "Терапевтическая",
+    "Usar dose padrão conforme bula.": "Применять стандартную дозу по инструкции.",
+    "Usar Clopidogrel em dose padrão (75 mg/dia).": "Применять клопидогрел в стандартной дозе (75 мг/сут).",
+    "EVITAR Clopidogrel: alto risco de trombose de stent; prescrever Prasugrel ou Ticagrelor.": "ИЗБЕГАТЬ клопидогрел: высокий риск тромбоза стента; назначить прасугрел или тикагрелор.",
+    "*1/*1 (Normal × Normal)": "*1/*1 (Норма × Норма)",
+    "*1/*10 (Normal × Reduzido *10 · AS 1.25)": "*1/*10 (Норма × Сниженный *10 · AS 1.25)",
+    "*1/*4 (Normal × Nulo · AS 1.0)": "*1/*4 (Норма × Нулевой *4 · AS 1.0)",
+    "*4/*4 (Nulo × Nulo · AS 0.0)": "*4/*4 (Нулевой × Нулевой · AS 0.0)",
+    "*1/*2 (Normal × Splicing Nulo *2)": "*1/*2 (Норма × Нулевой сплайсинг *2)",
+    "*2/*2 (Nulo × Nulo · c.681G>A)": "*2/*2 (Нулевой × Нулевой · c.681G>A)",
+    "*1/*17 (Normal × Aumento *17)": "*1/*17 (Норма × Повышенный *17)",
+    "*17/*17 (Aumento × Aumento)": "*17/*17 (Повышенный × Повышенный)",
+    "Metabolizador Rápido (RM)": "Быстрый метаболизатор (RM)",
+    "Falha Terapêutica (Trombose)": "Неэффективность терапии (тромбоз)",
+    "Terapêutica (↑ Sangramento)": "Терапевтическая (↑ кровоточивость)"
   },
   "patterns": [
     [
@@ -1479,6 +1500,102 @@
     [
       "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
       "Апостериорная вероятность по Байесу (Tavtigian): $1"
+    ],
+    [
+      "^Ribossomo em trpL \\(UGG-UGG\\): (.+)$",
+      "Рибосома на trpL (UGG-UGG): $1"
+    ],
+    [
+      "^Fármaco: (.+)$",
+      "Препарат: $1"
+    ],
+    [
+      "^Mecanismo: (.+)$",
+      "Механизм: $1"
+    ],
+    [
+      "^Zona Clínica: (.+)$",
+      "Клиническая зона: $1"
+    ],
+    [
+      "^Conduta CPIC: (.+)$",
+      "Рекомендация CPIC: $1"
+    ],
+    [
+      "^CPIC · ([A-Z0-9_/]+) \\[([^\\]]+)\\] → (.+)$",
+      "CPIC · $1 [$2] → $3"
+    ],
+    [
+      "^(.+) \\(linear\\)$",
+      "$1 (линейная)"
+    ],
+    [
+      "^(.+) \\(circular\\)$",
+      "$1 (кольцевая)"
+    ],
+    [
+      "^Marcador: (\\d+) pb · Rf ([\\d.]+)$",
+      "Маркер: $1 п.н. · Rf $2"
+    ],
+    [
+      "^(.+): (\\d+) pb · Rf ([\\d.]+)$",
+      "$1: $2 п.н. · Rf $3"
+    ],
+    [
+      "^(\\d+)pb$",
+      "$1 п.н."
+    ],
+    [
+      "^(\\d+) pb ↓$",
+      "$1 п.н. ↓"
+    ],
+    [
+      "^XC ~(\\d+)pb$",
+      "XC ~$1 п.н."
+    ],
+    [
+      "^BPB ~(\\d+)pb$",
+      "BPB ~$1 п.н."
+    ],
+    [
+      "^(\\d+)–(\\d+) / (\\d+) pb · Het @(\\d+)$",
+      "$1–$2 / $3 п.н. · Гет @$4"
+    ],
+    [
+      "^Genes ligados a (\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\.\\)$",
+      "Сцепленные гены: $1% рекомб. ($2 ед. карты)"
+    ],
+    [
+      "^Recombinantes: (\\d+(?:\\.\\d+)?)%$",
+      "Рекомбинанты: $1%"
+    ],
+    [
+      "^Parentais: (\\d+(?:\\.\\d+)?)%$",
+      "Родительские: $1%"
+    ],
+    [
+      "^Ordem deduzida: (.+) \\(gene central: ([A-Z]) · (.+)\\)$",
+      "Определённый порядок: $1 (центральный ген: $2 · $3)"
+    ],
+    [
+      "^Parentais: ([^ ]+) \\((\\d+)\\)$",
+      "Родительские: $1 ($2)"
+    ],
+    [
+      "^Distâncias: ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\) & ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\)$",
+      "Расстояния: $1 сМ (Косамби $2 / Холдейн $3) и $4 сМ (Косамби $5 / Холдейн $6)"
+    ],
+    [
+      "^LOD₁ = ([\\d.]+), LOD₂ = ([\\d.]+) \\(Ligação Significativa Z ≥ 3 ✓\\)$",
+      "LOD₁ = $1, LOD₂ = $2 (Значимое сцепление Z ≥ 3 ✓)"
+    ],
+    [
+      "^\\[([^\\]]+) pb\\]$",
+      "[$1 п.н.]"
+    ],
+    [
+      "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
+      "⚠ Выход из геля (run-off): $1 — увеличьте % или сократите время"
     ]
   ]
 }

@@ -1034,7 +1034,8 @@
     "A ligação peptídica –C(=O)–NH– tem ~40% caráter de dupla ligação (planar trans, ω≈180°), limitando a rotação às ligações φ e ψ.": "Il legame peptidico –C(=O)–NH– ha circa il 40% di carattere di doppio legame (planare trans, ω≈180°), limitando la rotazione ai legami φ e ψ.",
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "la transizione allosterica R→T espone la tasca idrofobica Ala70/Phe85/Leu88 nella catena β₂ vicina.",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "Glu6Val nella β-globina matura (= p.Glu7Val HGVS c.20A>T dopo la scissione di Met1): Val6 apolare si accoppia nella tasca Phe85/Leu88 della subunità β vicina (contatto β–β).",
-    "Proteína N→C": "Proteina N→C"
+    "Proteína N→C": "Proteina N→C",
+    "Promotor TATA Box (-30) + Inr": "Promotore TATA Box (-30) + Inr"
   },
   "patterns": [
     [
@@ -1196,6 +1197,10 @@
     [
       "^Ureia 8 M desfaz a camada de solvatação apolar \\(caotrópico\\) — Estrutura 1ª \\(ligações peptídicas\\) permanece 100% INTACTA\\.$",
       "8 M di urea interrompe il guscio di solvolisi apolare (caotropo) - La 1° struttura (legami peptidici) rimane INTATTA al 100%."
+    ],
+    [
+      "^Ativo \\((\\d+) apolares\\)$",
+      "Attivo ($1 apolari)"
     ]
   ]
 }

@@ -5,7 +5,7 @@
 
 import { ATLAS_GLOSSARY } from '../atlas_extras.js';
 
-const BASIC_GLOSSARY = {
+export const BASIC_GLOSSARY = {
   dna_template: { title: 'Fita Molde de DNA (3′→5′)', def: 'Lida pela RNA Polimerase de 3′ para 5′ para fabricar o RNAm complementar (A→U, T→A, C→G, G→C).' },
   mrna: { title: 'RNA Mensageiro (5′→3′)', def: 'Mensageiro que leva a receita do gene do núcleo até os ribossomos no citoplasma, onde cada trinca é um códon.' },
   polypeptide: { title: 'Cadeia Polipeptídica (Proteína)', def: 'Sequência de aminoácidos unidos por ligações peptídicas que se dobra em 3D para executar uma função celular.' },

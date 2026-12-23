@@ -1033,7 +1033,7 @@
     "Quebras de fita dupla (DSB) por radiação ionizante ou V(D)J": "كسور الشريط المزدوج (DSB) الناتجة عن الإشعاع المؤين أو V(D)J",
     "Artemis": "أرتيميس",
     "Pol μ/λ": "Pol μ/λ",
-    "Propensa a pequenos Indels (1–5 pb)": "عرضة للإنديلات الصغيرة (1–5 pb)",
+    "Propensa a pequenos Indels (1–5 pb)": "عرضة للإنديلات الصغيرة (1–5 bp)",
     "Todas (dominante em G0/G1)": "الجميع (سائد في G0/G1)",
     "Imunodeficiência Combinada Grave (SCID radiossensível) · Síndrome LIG4 (LIG4)": "نقص المناعة المكتسبة الشديد (SCID الحساس للإشعاع) · متلازمة LIG4 (LIG4)",
     "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular)": "الفتك الاصطناعي (ورم BRCA⁻/⁻ بعد فقد الزيجوت LOH · موت الخلية)",
@@ -1159,7 +1159,7 @@
     "Espermatogênese": "تكون الحيوانات المنوية",
     "Invisível (< 5 Mb)": "غير مرئي (< 5 Mb)",
     "; pares 13–15 (D) e 21–22 (G) são acrocêntricos com satélites NOR.": "; الأزواج 13–15 (D) و 21–22 (G) هي كروموسومات متوسطة المركز ذات أقمار تابعة لمنطقة المنظم النووي (NOR).",
-    "Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou \"HBB Diagnóstico (294 pb)\").": "يجب أن تتمتع تسلسلات الترميز بطول 28 nt على الأقل لتصميم زوج من البرايمرات (استخدم HBB بطول 57 nt أو \"تشخيص HBB (294 pb)\").",
+    "Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou \"HBB Diagnóstico (294 pb)\").": "يجب أن تتمتع تسلسلات الترميز بطول 28 nt على الأقل لتصميم زوج من البرايمرات (استخدم HBB بطول 57 nt أو \"تشخيص HBB (294 bp)\").",
     "P · Patogênica (Classe 5)": "P · ممرض (الفئة 5)",
     "LP · Provavelmente Patogênica (Classe 4)": "LP · ممرض محتمل (الفئة 4)",
     "VUS · Significado Incerto (Classe 3)": "VUS · ذو دلالة غير مؤكدة (الفئة 3)",
@@ -1179,13 +1179,34 @@
     "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Imprinting Balanceado)] Alelo Paterno: SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios | Alelo Materno: SNRPN metilado (silenciado) · UBE3A ativo em neurônios Clínica: Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)": "كروماتين حقيقي مفتوح (محفز متاح · Pol II نشط) (جزيرة CpG المحفزة منزوعة الميثيل · H3K9ac/H3K27ac ↑ (HAT)) [طبيعي 15q11.2–q13.1 (بصمة جينية متوازنة)] الأليل الأبوي: SNRPN/NDN نشط (منزوع الميثيل) · UBE3A صامت في الخلايا العصبية | الأليل الأمومي: SNRPN ميثيلي (صامت) · UBE3A نشط في الخلايا العصبية السريرية: تعبير أليل واحد فسيولوجي لـ SNRPN (الأب) و UBE3A (الأم) → نمط ظاهري طبيعي. (MS-MLPA: 50% أليل أبوي غير ميثيلي + 50% أليل أمومي ميثيلي.)",
     "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390) Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "تفعيل نظام التدهور بوسطة الهراء NMD (130 nt > 55 nt أعلى تقاطع أخير) (الإكسون 2 · التقاطع الأخير عند nt 390) فقدان الوظيفة (قصور الجسيمات): يتم تحلل النص عبر UPF1/SMG6 قبل تراكُم الببتيد المبتور.",
     "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD)) Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica. Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "HTT (4p16.3) · مرض هنتغتون (ثلاثية CAG · سائد جسدي (AD)) فوق عتبة (40×): نفاذية كاملة وعدم استقرار جسدي/انقسامي اختزالي. التوقع المبكر (انتقال أبوي): G1 (الجد/الجدة): 42× (نطاق ممرض كامل) → G2 (الأب/الأم): 51× (نطاق ممرض كامل) → G3 (الابن/الابنة): 60× (نطاق ممرض كامل)",
-    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (خطي) · هلام PAGE فائق الانخفاض (10–300 pb) · هلام PAGE بنسبة 12% (45 دقيقة): WT → [17 + 7 pb] | الحالي → [24 pb] · يقطع HbA (CTGAG) ولكنه يفقد الموقع في HbS (CTGTG)! ⚠ انتهاء الترحيل (خرج من الهلام): هضم WT: 7 pb، متخالف WT/Mut: 7 pb — قم زيادة النسبة المئوية أو تقليل الوقت",
+    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (خطي) · هلام PAGE فائق الانخفاض (10–300 bp) · هلام PAGE بنسبة 12% (45 دقيقة): WT → [17 + 7 bp] | الحالي → [24 bp] · يقطع HbA (CTGAG) ولكنه يفقد الموقع في HbS (CTGTG)! ⚠ انتهاء الترحيل (خرج من الهلام): هضم WT: 7 bp، متخالف WT/Mut: 7 bp — قم زيادة النسبة المئوية أو تقليل الوقت",
     "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "متوارثة حصرياً عبر السلالة الأمومية (متقدرات البويضة): الأمهات المصابات تنقلن بنسبة 100% للأبناء والبنات؛ الآباء المصابون (مثال: II-2 → III-5، III-6) ينقلون بنسبة 0%.",
     "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.": "بيز (II-1 غير مصاب مع شقيق aa): P(Aa | غير مصاب) = 2/3 (66.7%). في عامة السكان (q = 0.02)، التماثل الزيجي q² = 0.04% وحملة الجين 2pq = 3.9%.",
     "MMR (Reparo de Pareamento Incorreto)": "MMR (إصلاح عدم التطابق)",
     "LETALIDADE SINTÉTICA": "الفتك التركيبي",
     "Pós-replicativo": "ما بعد التضاعف",
-    "Muito Alta": "عالية جداً"
+    "Muito Alta": "عالية جداً",
+    "Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)!": "يقطع HbA (CTGAG) لكنه يفقد الموقع في HbS (CTGTG)!",
+    "Frequência alélica > 5% em gnomAD (stand-alone benigna; exceções ClinGen p/ seleção balanceada como HBB rs334)": "تواتر الأليل > 5% في gnomAD (حميد مستقل؛ استثناءات ClinGen للانتقاء المتوازن مثل HBB rs334)",
+    "CYP2C19 · Clopidogrel (Antiplaquetário)": "CYP2C19 · كلوبيدوغريل (مضاد للصفيحات)",
+    "Clopidogrel (Antiplaquetário)": "كلوبيدوغريل (مضاد للصفيحات)",
+    "Bioativação hepática (Codeína → Morfina; Tamoxifeno → Endoxifeno)": "التنشيط الحيوي الكبدي (كودين → مورفين؛ تاموكسيفين → إندوكسيفين)",
+    "Bioativação hepática do pró-fármaco Clopidogrel em metabólito tiol ativo (inibição P2Y12)": "التنشيط الحيوي الكبدي لكلوبيدوغريل إلى مستقلب ثيول نشط (تثبيط P2Y12)",
+    "Terapêutica": "علاجية",
+    "Usar dose padrão conforme bula.": "استخدام الجرعة القياسية وفق النشرة.",
+    "Usar Clopidogrel em dose padrão (75 mg/dia).": "استخدام كلوبيدوغريل بالجرعة القياسية (75 ملغ/يوم).",
+    "EVITAR Clopidogrel: alto risco de trombose de stent; prescrever Prasugrel ou Ticagrelor.": "تجنّب كلوبيدوغريل: خطر مرتفع لتخثر الدعامة؛ يُوصف براسوغريل أو تيكاغريلور.",
+    "*1/*1 (Normal × Normal)": "*1/*1 (طبيعي × طبيعي)",
+    "*1/*10 (Normal × Reduzido *10 · AS 1.25)": "*1/*10 (طبيعي × منخفض *10 · AS 1.25)",
+    "*1/*4 (Normal × Nulo · AS 1.0)": "*1/*4 (طبيعي × معدوم · AS 1.0)",
+    "*4/*4 (Nulo × Nulo · AS 0.0)": "*4/*4 (معدوم × معدوم · AS 0.0)",
+    "*1/*2 (Normal × Splicing Nulo *2)": "*1/*2 (طبيعي × تضفير معدوم *2)",
+    "*2/*2 (Nulo × Nulo · c.681G>A)": "*2/*2 (معدوم × معدوم · c.681G>A)",
+    "*1/*17 (Normal × Aumento *17)": "*1/*17 (طبيعي × مرتفع *17)",
+    "*17/*17 (Aumento × Aumento)": "*17/*17 (مرتفع × مرتفع)",
+    "Metabolizador Rápido (RM)": "مُستقلِب سريع (RM)",
+    "Falha Terapêutica (Trombose)": "فشل علاجي (تخثر)",
+    "Terapêutica (↑ Sangramento)": "علاجية (↑ النزيف)"
   },
   "patterns": [
     [
@@ -1479,6 +1500,102 @@
     [
       "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
       "الاحتمال اللاحق البايزي (Tavtigian): $1"
+    ],
+    [
+      "^Ribossomo em trpL \\(UGG-UGG\\): (.+)$",
+      "الريبوسوم عند trpL (UGG-UGG): $1"
+    ],
+    [
+      "^Fármaco: (.+)$",
+      "الدواء: $1"
+    ],
+    [
+      "^Mecanismo: (.+)$",
+      "الآلية: $1"
+    ],
+    [
+      "^Zona Clínica: (.+)$",
+      "المنطقة السريرية: $1"
+    ],
+    [
+      "^Conduta CPIC: (.+)$",
+      "توصية CPIC: $1"
+    ],
+    [
+      "^CPIC · ([A-Z0-9_/]+) \\[([^\\]]+)\\] → (.+)$",
+      "CPIC · $1 [$2] → $3"
+    ],
+    [
+      "^(.+) \\(linear\\)$",
+      "$1 (خطي)"
+    ],
+    [
+      "^(.+) \\(circular\\)$",
+      "$1 (دائري)"
+    ],
+    [
+      "^Marcador: (\\d+) pb · Rf ([\\d.]+)$",
+      "مؤشر: $1 زوج قاعدي · Rf $2"
+    ],
+    [
+      "^(.+): (\\d+) pb · Rf ([\\d.]+)$",
+      "$1: $2 زوج قاعدي · Rf $3"
+    ],
+    [
+      "^(\\d+)pb$",
+      "$1 bp"
+    ],
+    [
+      "^(\\d+) pb ↓$",
+      "$1 bp ↓"
+    ],
+    [
+      "^XC ~(\\d+)pb$",
+      "XC ~$1 bp"
+    ],
+    [
+      "^BPB ~(\\d+)pb$",
+      "BPB ~$1 bp"
+    ],
+    [
+      "^(\\d+)–(\\d+) / (\\d+) pb · Het @(\\d+)$",
+      "$1–$2 / $3 bp · متغاير @$4"
+    ],
+    [
+      "^Genes ligados a (\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\.\\)$",
+      "جينات مرتبطة بنسبة إعادة تركيب $1% ($2 وحدة خريطة)"
+    ],
+    [
+      "^Recombinantes: (\\d+(?:\\.\\d+)?)%$",
+      "المعاد تركيبها: $1%"
+    ],
+    [
+      "^Parentais: (\\d+(?:\\.\\d+)?)%$",
+      "الأبوية: $1%"
+    ],
+    [
+      "^Ordem deduzida: (.+) \\(gene central: ([A-Z]) · (.+)\\)$",
+      "الترتيب المستنتج: $1 (الجين المركزي: $2 · $3)"
+    ],
+    [
+      "^Parentais: ([^ ]+) \\((\\d+)\\)$",
+      "الأبوية: $1 ($2)"
+    ],
+    [
+      "^Distâncias: ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\) & ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\)$",
+      "المسافات: $1 cM (Kosambi $2 / Haldane $3) و $4 cM (Kosambi $5 / Haldane $6)"
+    ],
+    [
+      "^LOD₁ = ([\\d.]+), LOD₂ = ([\\d.]+) \\(Ligação Significativa Z ≥ 3 ✓\\)$",
+      "LOD₁ = $1, LOD₂ = $2 (ارتباط ذو دلالة Z ≥ 3 ✓)"
+    ],
+    [
+      "^\\[([^\\]]+) pb\\]$",
+      "[$1 bp]"
+    ],
+    [
+      "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
+      "⚠ انتهاء الترحيل (خرج من الهلام): $1 — زد النسبة أو قلل الوقت"
     ]
   ]
 }

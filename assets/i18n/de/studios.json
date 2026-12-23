@@ -1034,7 +1034,8 @@
     "A ligação peptídica –C(=O)–NH– tem ~40% caráter de dupla ligação (planar trans, ω≈180°), limitando a rotação às ligações φ e ψ.": "Die Peptidbindung –C(=O)–NH– hat ~40% Doppelbindungscharakter (planar trans, ω≈180°), wodurch die Rotation auf die Bindungen φ und ψ beschränkt wird.",
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "Die allosterische R→T-Transition legt die hydrophobe Tasche Ala70/Phe85/Leu88 in der benachbarten β₂-Kette frei.",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "Glu6Val im reifen β-Globin (= p.Glu7Val HGVS c.20A>T nach Met1-Spaltung): apolares Val6 koppelt an die Tasche Phe85/Leu88 der benachbarten β-Untereinheit (β–β-Kontakt).",
-    "Proteína N→C": "Protein N→C"
+    "Proteína N→C": "Protein N→C",
+    "Promotor TATA Box (-30) + Inr": "TATA-Box (-30) + Inr Promotor"
   },
   "patterns": [
     [
@@ -1196,6 +1197,10 @@
     [
       "^Ureia 8 M desfaz a camada de solvatação apolar \\(caotrópico\\) — Estrutura 1ª \\(ligações peptídicas\\) permanece 100% INTACTA\\.$",
       "8 M Harnstoff stört die unpolare Solvatationshülle (Chaotrop) — 1. Struktur (Peptidbindungen) bleibt zu 100 % INTAKT."
+    ],
+    [
+      "^Ativo \\((\\d+) apolares\\)$",
+      "Aktiv ($1 unpolar)"
     ]
   ]
 }

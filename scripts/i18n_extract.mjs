@@ -22,6 +22,15 @@ import { ACMG_CRITERIA, MOLECULAR_CYTO_CASES } from '../assets/js/beta/research_
 import { AA_DETAILS, CLASS_META } from '../assets/js/beta/ribosome_aa_meta.js';
 import { MISSION_CATALOG } from '../assets/js/beta/workbench/missions_engine.js';
 import { PEDIGREE_PATTERNS, KARYOTYPE_CONDITIONS, DENVER_GROUPS } from '../assets/js/beta/labs_extra.js';
+import { GEL_ENZYMES, GEL_LADDERS } from '../assets/js/beta/research_engines_bio.js';
+import {
+  LAC_GENOTYPES,
+  DNA_REPAIR_PATHWAYS,
+  IMPRINTING_SCENARIOS,
+  PGX_GENES,
+  REPEAT_DISORDERS
+} from '../assets/js/beta/advanced_genomics_engines.js';
+import { BASIC_GLOSSARY } from '../assets/js/beta/core/glossary_tooltips.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -170,12 +179,20 @@ for (const d of DISEASE_CATALOG) {
 collectObjectStrings(AA_DETAILS, nsSets.core);
 collectObjectStrings(CLASS_META, nsSets.core);
 collectObjectStrings(MISSION_CATALOG, nsSets.core);
+collectObjectStrings(BASIC_GLOSSARY, nsSets.core);
 collectObjectStrings(REPL_ORG_MODELS, nsSets.studios);
 collectObjectStrings(PEDIGREE_PATTERNS, nsSets.labs);
 collectObjectStrings(KARYOTYPE_CONDITIONS, nsSets.labs);
 collectObjectStrings(DENVER_GROUPS, nsSets.labs);
 collectObjectStrings(ACMG_CRITERIA, nsSets.labs);
 collectObjectStrings(MOLECULAR_CYTO_CASES, nsSets.labs);
+collectObjectStrings(GEL_ENZYMES, nsSets.labs);
+collectObjectStrings(GEL_LADDERS, nsSets.labs);
+collectObjectStrings(LAC_GENOTYPES, nsSets.labs);
+collectObjectStrings(DNA_REPAIR_PATHWAYS, nsSets.labs);
+collectObjectStrings(IMPRINTING_SCENARIOS, nsSets.labs);
+collectObjectStrings(PGX_GENES, nsSets.labs);
+collectObjectStrings(REPEAT_DISORDERS, nsSets.labs);
 collectObjectStrings(ATLAS_CHAPTER_META, nsSets.atlas);
 collectObjectStrings(ATLAS_GLOSSARY, nsSets.atlas);
 collectObjectStrings(APP_COMPLETE_GUIDE, nsSets.guides);
@@ -186,6 +203,8 @@ collectObjectStrings(TOUR_TRACK_CATALOG, nsSets.guides);
 const JS_BY_NS = {
   core: [
     'assets/js/shared/bioinformatics.js',
+    'assets/js/beta/bio.js',
+    'assets/js/beta/a11y_tts.js',
     'assets/js/beta/app.js',
     'assets/js/beta/settings_modal.js',
     'assets/js/beta/core/router.js',
@@ -193,6 +212,7 @@ const JS_BY_NS = {
     'assets/js/beta/core/projector.js',
     'assets/js/beta/core/search_palette.js',
     'assets/js/beta/core/glossary_tooltips.js',
+    'assets/js/beta/core/svg_export.js',
     'assets/js/beta/workbench/molecular_controller.js',
     'assets/js/beta/workbench/molecular_tracks.js',
     'assets/js/beta/workbench/molecular_editor.js',
@@ -215,12 +235,14 @@ const JS_BY_NS = {
     'assets/js/beta/protein_structure_studio.js',
     'assets/js/beta/dogma_central_renderer.js',
     'assets/js/beta/dogma_central_studio.js',
-    'assets/js/beta/studio_transport.js'
+    'assets/js/beta/studio_transport.js',
+    'assets/js/beta/svg_3d_defs.js'
   ],
   labs: [
     'assets/js/beta/labs.js',
     'assets/js/beta/labs_extra.js',
     'assets/js/beta/research_engines.js',
+    'assets/js/beta/research_engines_bio.js',
     'assets/js/beta/research_studio.js',
     'assets/js/beta/research_svg_renderers.js',
     'assets/js/beta/advanced_genomics_engines.js',
@@ -244,6 +266,7 @@ const JS_BY_NS = {
   eval_ui: [
     'assets/js/beta/evaluation_studio.js',
     'assets/js/beta/pedagogy_studio.js',
+    'assets/js/beta/pedagogy_engines.js',
     'assets/js/beta/quiz_bank.js'
   ]
 };

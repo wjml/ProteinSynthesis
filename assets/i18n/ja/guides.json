@@ -504,7 +504,8 @@
     "Mini-Tour Contextual": "関連ミニツアー",
     "Tour Completo": "フルツアー",
     ", text =": ", text =",
-    "Iniciar Mini-Tour Ao Vivo do Módulo Atual": "Iniciar Mini-Tour Ao Vivo do Módulo Atual",
-    "Pesquisa, Biotecnologia & Clínica": "Pesquisa, Biotecnologia & Clínica"
-  }
+    "Iniciar Mini-Tour Ao Vivo do Módulo Atual": "現在のモジュールのライブミニツアーを開始",
+    "Pesquisa, Biotecnologia & Clínica": "研究・バイオテクノロジー・臨床"
+  },
+  "patterns": []
 }

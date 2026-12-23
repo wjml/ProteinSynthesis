@@ -321,7 +321,7 @@
     "Diferencie controle negativo/positivo no operon lac, atenuação 2–3 vs 3–4 em trpL, letalidade sintética e a regra 50–55 nt do NMD.": "lacオペロンの負/正の制御、trpLにおける2–3対3–4のアテニュエーション、合成致死、およびNMDの50–55 ntルールを区別してください。",
     "Compare pró-fármaco (CYP2D6/Codeína) vs eliminação (DPYD/5-FU), interprete VAF/SOR no VCF e diferencie pré-mutação vs mutação completa CGG.": "プロドラッグ（CYP2D6/コデイン）と代謝消失（DPYD/5-FU）を比較し、VCFのVAF/SORを解釈し、CGGの前変異と完全変異を区別してください。",
     "Dogma Central (Crick, 1958)": "セントラルドグマ（Crick, 1958）",
-    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "遺伝情報の一方向的な流れを示します。DNAはDNAに複製され、RNAへ転写され、タンパク質へと翻訳されます。タンパク質から核酸へ戻ることはありません。",
+    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "遺伝情報の方向性のある流れを記述：DNAはDNAに複製され、RNAへ転写、タンパク質へ翻訳される（タンパク質から核酸へは逆行しない）。",
     "Transcrição Reversa": "逆転写",
     "Exceção especializada catalisada pela Transcriptase Reversa (em retrovírus como HIV e na Telomerase TERT), sintetizando DNA complementar (cDNA) a partir de um molde de RNA.": "逆転写酵素（HIVなどのレトロウイルスやテロメラーゼTERTに存在）によって触媒される特殊な例外で、RNAを鋳型にして相補的DNA（cDNA）を合成します。",
     "Compartimentação Eucariótica": "真核生物の区画化",
@@ -357,7 +357,7 @@
     "Escala de Kyte-Doolittle que mede se um aminoácido é hidrofílico (negativo, solúvel em água) ou hidrofóbico (positivo).": "アミノ酸が親水性（負の値、水溶性）か疎水性（正の値）かを測るKyte-Doolittle指標。",
     "PAM (5'-NGG-3')": "PAM（5'-NGG-3'）",
     "DSB (Quebra Dupla Fita)": "DSB（二本鎖切断）",
-    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "二本鎖切断（Double-Strand Break）。Cas9によってPAMのちょうど3塩基対上流でDNAの両鎖が同時に切断されます。",
+    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "二本鎖切断 — PAMのちょうど3塩基対上流でCas9が両DNA鎖を同時に切断。",
     "Região Seed (8–10 nt)": "シード領域（8–10 nt）",
     "NHEJ vs. HDR": "NHEJとHDR",
     "Notação B_E_": "B_E_表記",
@@ -880,17 +880,17 @@
     "PTC*": "PTC*",
     "≥ 55 nt": "≥ 55 nt",
     "), transcrita em mensageiro (": "), transcrita em mensageiro (",
-    ") e decodificada em proteínas funcionais (": ") e decodificada em proteínas funcionais (",
-    "). Clique em uma etapa para explorar ou dê duplo clique para abrir diretamente o simulador interativo:": "). Clique em uma etapa para explorar ou dê duplo clique para abrir diretamente o simulador interativo:",
-    ") ou gerar parada prematura (": ") ou gerar parada prematura (",
-    "), marcas reversíveis de": "), marcas reversíveis de",
+    ") e decodificada em proteínas funcionais (": "）され、機能的タンパク質へと解読（",
+    "). Clique em uma etapa para explorar ou dê duplo clique para abrir diretamente o simulador interativo:": "）されます。段階をクリックして詳細を見るか、ダブルクリックでインタラクティブシミュレーターを直接開きます：",
+    ") ou gerar parada prematura (": "）または早期終止（",
+    "), marcas reversíveis de": "）、可逆的な標識：",
     "3'-del(AAA)-5' → ΔUUU": "3'-del(AAA)-5' → ΔUUU",
     ", aaTxt =": ", aaTxt =",
     ") : (idx % 2 === 0 ?": ") : (idx % 2 === 0 ?",
     "Sem quebra dupla (DSB = 0)": "Sem quebra dupla (DSB = 0)",
     "Clique em uma célula do quadro ou cartão para destacar os pares equivalentes (\"_\" = qualquer 2º alelo).": "Clique em uma célula do quadro ou cartão para destacar os pares equivalentes (\\\"_\\\" = qualquer 2º alelo).",
     "Clique em um cartão fenotípico para destacar os genótipos correspondentes (\"_\" = qualquer 2º alelo).": "Clique em um cartão fenotípico para destacar os genótipos correspondentes (\\\"_\\\" = qualquer 2º alelo).",
-    "Notação \"_\" = qualquer segundo alelo (ex.: Y_ = YY ou Yy) · Clique em qualquer célula para destacar fenótipos.": "Notação \\\"_\\\" = qualquer segundo alelo (ex.: Y_ = YY ou Yy) · Clique em qualquer célula para destacar fenótipos.",
+    "Notação \"_\" = qualquer segundo alelo (ex.: Y_ = YY ou Yy) · Clique em qualquer célula para destacar fenótipos.": "表記 \"_\" = 任意の第2アレル（例：Y_ = YY または Yy）・セルをクリックして表現型を強調表示。",
     "), fill:": "), fill:",
     "Anáfase I (Não-Disjunção!)": "Anáfase I (Não-Disjunção!)",
     "Anáfase (Cromátides Irmãs)": "Anáfase (Cromátides Irmãs)",
@@ -901,6 +901,116 @@
     "CPIC Nível 1A · AS = 0": "CPIC Nível 1A · AS = 0",
     "CPIC Activity Score = 0": "CPIC Activity Score = 0",
     "Metabolizador Pobre (PM · Activity Score = 0) não bioativa o pró-fármaco Clopidogrel — diretriz CPIC Nível 1A (classificação farmacogenética, não ACMG mendeliana) recomenda trocar o antiplaquetário.": "Metabolizador Pobre (PM · Activity Score = 0) não bioativa o pró-fármaco Clopidogrel — diretriz CPIC Nível 1A (classificação farmacogenética, não ACMG mendeliana) recomenda trocar o antiplaquetário.",
-    "3. LAUDO & CONDUTA": "3. LAUDO & CONDUTA"
-  }
+    "3. LAUDO & CONDUTA": "3. 診断報告と臨床対応",
+    "clique para detalhar; clique duas vezes para abrir o simulador": "クリックで詳細；ダブルクリックでシミュレーターを開く",
+    "duplo clique abre o simulador": "ダブルクリックでシミュレーターを開く",
+    "A RNA Polimerase sintetiza RNA 5'→3' a partir da fita molde 3'→5'; em eucariotos, Cap 5', Splicing e Cauda Poli-A geram RNAm maduro.": "RNAポリメラーゼは3'→5'鋳型鎖から5'→3'のRNAを合成し、真核生物では5'キャップ・スプライシング・ポリA尾付加で成熟mRNAとなる。",
+    "Helicase abre a hélice; DNA Pol ε/δ (eucariotos) e DNA Pol III (bactérias) sintetizam a fita líder contínua e a fita tardia em fragmentos de Okazaki unidos pela DNA Ligase.": "ヘリカーゼが二重らせんをほどき、DNAポリメラーゼε/δ（真核）およびIII（細菌）が連続的なリーディング鎖と岡崎フラグメントによるラギング鎖を合成しDNAリガーゼが連結する。",
+    "Desmarque \"Aplicar Splicing\" acima para ver os íntrons (GU·A·AG) ainda presos; ao marcar, apenas os éxons permanecem no RNAm maduro.": "上の「スプライシングを適用」を外すとイントロン (GU·A·AG) が残った状態が見え、オンにすると成熟mRNAにエクソンのみが残ります。",
+    "tRNA transporta aminoácidos específicos via anticódon; rRNA compõe a subunidade catalítica do ribossomo.": "tRNAはアンチコドンを介して特定のアミノ酸を運び、rRNAはリボソームの触媒サブユニットを構成します。",
+    "O spliceossomo (snRNAs) reconhece o ponto de ramificação A e permite múltiplas isoformas proteicas; miRNAs regulam a tradução.": "スプライソソーム (snRNA) は分岐点Aを認識して複数のタンパク質アイソフォームを生み出し、miRNAは翻訳を調節します。",
+    "Roda interativa do código genético (Padrão #1 · 5' para 3')": "インタラクティブ遺伝暗号ホイール（標準 #1・5' から 3'）",
+    "61 códons codificantes mapeiam 20 aminoácidos; trocas na 3ª base (": "61個のセンスコドンが20種のアミノ酸に対応し、3番目の塩基の変化（",
+    "posição wobble": "ゆらぎ位置",
+    ") costumam manter o mesmo aminoácido.": "）は通常同じアミノ酸を保ちます。",
+    "Códons raros reduzem a velocidade ribossomal durante o enovelamento; mutações fora de múltiplo de 3 deslocam todo o ORF.": "希少コドンは折りたたみ中のリボソーム速度を下げ、3の倍数以外の変異はORF全体をずらします。",
+    ", Beta-Talassemia); perdas de 3 bases removem 1 resíduo (ΔF508).": "、βサラセミア）；3塩基欠失は1残基を除去する (ΔF508)。",
+    "Na HbS (c.20A>T; HGVS p.Glu7Val = Glu6Val na β-globina madura pós-clivagem da Met1), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; na fibrose cística (CFTR c.1521_1523delCTT / p.Phe508del), o canal fica retido no RE; em β⁰-talassemia (HBB real c.47G>A / p.Trp16*, códon 16 do éxon 1), NMD degrada o mRNA; variantes +1G>A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.": "HbS (c.20A>T; p.Glu7Val) では Glu (-3.5) → Val (+4.2) が疎水性部位を作り、嚢胞性線維症 (CFTR p.Phe508del) ではチャネルが小胞体に滞留し、β⁰サラセミア (HBB c.47G>A / p.Trp16*) ではNMDがmRNAを分解します。ACMG/AMPは良性・VUS・病原性に分類します。",
+    "Motivo Adjacente ao Protoespaçador obrigatório para a Cas9 reconhecer o alvo; \"N\" significa qualquer base (A, T, C ou G).": "Cas9の標的認識に必須のプロトスペーサー隣接モチーフ；「N」は任意の塩基 (A, T, C, G) を意味します。",
+    "Trecho do RNA guia colado ao PAM onde qualquer erro de pareamento impede o corte; essencial para evitar cortes off-target.": "PAMに隣接するガイドRNA領域で、ミスマッチがあると切断を阻止；オフターゲット防止に不可欠。",
+    "Sem a sequência": "配列なしでは",
+    ") adjacente, a Cas9 não abre a dupla-hélice; o corte ocorre exatamente 3 pb a montante do PAM.": "）が隣接しないとCas9は二重らせんを開けず、切断はPAMの3 bp上流で起きます。",
+    "região seed": "シード領域",
+    "5'-TTTV-3' e Base/Prime Editing editam bases sem gerar": "5'-TTTV-3' および塩基/プライム編集は生成せずに塩基を編集します：",
+    "Na dominância incompleta o heterozigoto é intermediário; na": "不完全優性ではヘテロ接合体が中間型となり、",
+    "codominância": "共優性",
+    "(IᴬIᴮ) ambos os produtos gênicos se expressam juntos.": "（IᴬIᴮ）では両方の遺伝子産物が同時に発現します。",
+    "ocorre quando um lócus mascara outro gene não-alelo na via (ex.: ee em labradores); pleiotropia e penetrância modulam a expressão.": "ある遺伝子座が別経路の非対立遺伝子を覆い隠す現象（例：ラブラドールのee）；多面発現や浸透度が発現を調節します。",
+    "A razão 2pq/q² = 2(1−q)/q explica por que doenças raras se mantêm em heterozigotos; χ² > 3,84 sinaliza forças evolutivas.": "比率 2pq/q² = 2(1−q)/q は希少疾患がヘテロ接合体に保持される理由を説明し、χ² > 3.84 は進化要因を示唆します。",
+    "Populações pequenas (baixo Nₑ) sofrem oscilações aleatórias; sob seleção s contra aa, p aumenta a cada geração conforme o fitness médio w̄.": "小集団（低Nₑ）は偶然の浮動を受け、aaに対する選択sの下では平均適応度w̄に応じて世代ごとにpが増加します。",
+    "Simulação MEIOSE NORMAL (DISJUNÇÃO CORRETA · Crossing-over)": "正常減数分裂シミュレーション（正常分離・乗換え）",
+    "Escassez de Trp estaciona ribossomo em UGG-UGG do líder trpL (14 aa), formando antiterminador 2–3; excesso de Trp fecha terminador 3–4.": "Trp不足はリーダーtrpL (14 aa) のUGG-UGGでリボソームを停止させ2–3アンチターミネーターを形成し、過剰Trpは3–4ターミネーターを閉じます。",
+    "antes da última junção retêm a EJC (−24 nt) e disparam decaimento UPF1; há escape start-proximal (≤100 nt) e ativação por íntron em 3'-UTR.": "最終ジャンクション上流ではEJC (−24 nt) が残りUPF1分解を誘発；開始近傍回避 (≤100 nt) や3'-UTRイントロン活性化も生じます。",
+    "Fração alélica de leituras ALT no NGS (~50% heterozigota germinativa); SOR > 3,5 indica viés de fita (provável artefato).": "NGSにおけるALTリードのアレル頻度（生殖細胞系ヘテロ約50%）；SOR > 3.5 はストランドバイアス（アーティファクト疑い）を示します。",
+    "Homozigoto 1/1 (HbSS) com excelente cobertura (DP 124×, VAF ~99%, sem viés de fita). Variante clássica HBB c.20A>T (p.Glu7Val; Glu6Val na β-globina madura) com evidência ACMG robusta (PS3·PS4·PM1·PM3·PP3·PP4), elegível a Hidroxiureia e seguimento hematológico.": "良好なカバレッジ（DP 124×、VAF ~99%、ストランドバイアスなし）のホモ接合 1/1 (HbSS)。強固なACMG根拠 (PS3·PS4·PM1·PM3·PP3·PP4) を持つ古典的 HBB c.20A>T (p.Glu7Val) 変異で、ヒドロキシウレアおよび血液内科フォローアップ適応。",
+    "Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (AS 1,0–1,5, ex.: *1/HapB3 = 1,5) exige −50% de 5-FU e PM (AS 0–0,5) é contraindicado.": "コデインはCYP2D6で活性化されるプロドラッグ（PM＝鎮痛効果なし；UM＝オピオイド毒性）；DPYD低下（AS 1.0–1.5）は5-FU 50%減量が必要でPM（AS 0–0.5）は禁忌。",
+    "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "FMR1のCGG前変異 (55–200×) は母系伝達でのみ >200×（CpGメチル化）へ伸長し、保因男性は娘に前変異のみを伝えます。",
+    "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "2つの薬理遺伝学アレルの機能スコア合計（例：CYP2D6 *1/*10 = 1.25 NM；*1/*1×N = UM；DPYD *1/HapB3 = 1.5）。",
+    "Ir para Avaliação Completa": "総合評価へ進む",
+    "Todos os 11 capítulos lidos ✓": "全11章を読了 ✓"
+  },
+  "patterns": [
+    [
+      "^Códon ([ACGU]{3}), codifica (.+)$",
+      "コドン $1、コード: $2"
+    ],
+    [
+      "^([ACGU]{3}) → (.+) \\(([A-Z]+)\\)$",
+      "$1 → $2 ($3)"
+    ],
+    [
+      "^(.+) \\(([A-Z]{3}) · ([A-Z*])\\)$",
+      "$1 ($2 · $3)"
+    ],
+    [
+      "^Enviar ([ACGU]{3}) para a Bancada →$",
+      "$1 をワークベンチへ送る →"
+    ],
+    [
+      "^Inspecionar indivíduo ([IVX]+-\\d+)$",
+      "個体 $1 を検査"
+    ],
+    [
+      "^Célula ([A-Za-z]+)$",
+      "セル $1"
+    ],
+    [
+      "^Destacar fenótipo (.+)$",
+      "表現型 $1 を強調"
+    ],
+    [
+      "^Etapa (\\d+) \\(Reparo Celular\\): (.+)$",
+      "ステップ $1（細胞修復）: $2"
+    ],
+    [
+      "^Diagrama 3D do processamento do pré-RNAm por splicing \\(Etapa (\\d+)/(\\d+)\\)$",
+      "前駆体mRNAスプライシングの3D図（ステップ $1/$2）"
+    ],
+    [
+      "^Esquema (\\w+) \\(Estágio (\\d+)/(\\d+)\\) com reparo (\\w+)$",
+      "$4 修復を伴う $1 模式図（ステージ $2/$3）"
+    ],
+    [
+      "^Esquema molecular 3D (\\w+) para (\\w+)$",
+      "$2 の3D分子模式図 ($1)"
+    ],
+    [
+      "^Esquema interativo de Regulação Gênica \\((\\w+)\\)$",
+      "インタラクティブ遺伝子発現調節図 ($1)"
+    ],
+    [
+      "^Comparação Purina vs Pirimidina: (.+) e (.+)$",
+      "プリン対ピリミジン比較: $1 と $2"
+    ],
+    [
+      "^A=T \\((\\d+)%\\) · G=C \\((\\d+)%\\) · Purinas=50% = Pirimidinas · GC=(\\d+)% · ([\\d.]+) H/pb · Tm~([\\d.]+)°C \\(1× SSC, >50 pb\\)$",
+      "A=T ($1%)・G=C ($2%)・プリン=50%=ピリミジン・GC=$3%・$4 H/bp・Tm~$5°C (1× SSC, >50 bp)"
+    ],
+    [
+      "^Passo B-DNA: 10,5 pb/volta · Diâmetro 2,0 nm · ([\\d.]+) H/pb$",
+      "B-DNA ピッチ: 10.5 bp/回転・直径 2.0 nm・$1 H/bp"
+    ],
+    [
+      "^Em 1\\.000 indivíduos \\(população diploide\\): (\\d+) AA · (\\d+) Aa portadores · (\\d+) aa afetados \\(portadores superam afetados em ([\\d.]+)×\\)\\.$",
+      "1,000個体（二倍体集団）中: $1 AA・$2 Aa 保因者・$3 aa 罹患者（保因者は罹患者の $4×）。"
+    ],
+    [
+      "^CASO CLÍNICO: (.+)$",
+      "臨床症例: $1"
+    ],
+    [
+      "^Pipeline clínico (.+)$",
+      "臨床パイプライン $1"
+    ]
+  ]
 }

@@ -873,7 +873,13 @@
     "para": "لـ",
     "para ver atalhos de teclado": "لعرض اختصار لوحة المفاتيح",
     "Sem códon de início (AUG)": "بدون كودون البدء (AUG)",
-    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "متوارثة حصرياً عبر السلالة الأمومية (متقدرات البويضة): الأمهات المصابات تنقلن بنسبة 100% للأبناء والبنات؛ الآباء المصابون (مثال: II-2 → III-5، III-6) ينقلون بنسبة 0%."
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "متوارثة حصرياً عبر السلالة الأمومية (متقدرات البويضة): الأمهات المصابات تنقلن بنسبة 100% للأبناء والبنات؛ الآباء المصابون (مثال: II-2 → III-5، III-6) ينقلون بنسبة 0%.",
+    "Compartimento": "الحجرة الخلوية",
+    "Parar": "إيقاف",
+    "Ouvir resumo deste capítulo em voz alta": "الاستماع إلى ملخص الفصل بصوت عالٍ",
+    "Difícil": "صعب",
+    "Acoplamento (ABC / abc)": "الاقتران (ABC / abc)",
+    "coeficiente de endogamia da prole": "معامل زواج الأقارب للنسل"
   },
   "patterns": [
     [
@@ -1015,6 +1021,26 @@
     [
       "^\\(([^)]+)\\)$",
       "($1)"
+    ],
+    [
+      "^(\\d+)/(\\d+) lidos$",
+      "$1/$2 مقروءة"
+    ],
+    [
+      "^Capítulo (\\d+) de (\\d+)$",
+      "الفصل $1 من $2"
+    ],
+    [
+      "^DNA: Bancada \\((\\d+) nt\\)$",
+      "DNA: منصة العمل ($1 نوكليوتيد)"
+    ],
+    [
+      "^Compartimento: (.+)$",
+      "الحجرة الخلوية: $1"
+    ],
+    [
+      "^(\\d+) pontes H$",
+      "$1 روابط هيدروجينية"
     ]
   ]
 }

@@ -6,7 +6,8 @@
 
 import { FALLBACK_DISEASES } from '../bio.js';
 import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META, ATLAS_GLOSSARY } from '../atlas_extras.js';
-import { $ } from './dom_utils.js';
+import { $, isReducedMotion } from './dom_utils.js';
+import { getLang, translateText } from './i18n.js';
 
 export function initSearchPalette({
   getDiseases,
@@ -26,12 +27,18 @@ export function initSearchPalette({
   const searchResults = $('search-results');
   let cachedSearchItems = null;
   let cachedSearchRefLen = -1;
+  let cachedSearchLang = '';
   let activeIdx = -1;
+  if (typeof window !== 'undefined') {
+    window.addEventListener('ps:lang-changed', () => { cachedSearchItems = null; });
+  }
 
   const buildSearchIndex = () => {
     const disList = (getDiseases?.() || []).length ? getDiseases() : FALLBACK_DISEASES;
-    if (cachedSearchItems && cachedSearchRefLen === disList.length) return cachedSearchItems;
+    const langNow = getLang();
+    if (cachedSearchItems && cachedSearchRefLen === disList.length && cachedSearchLang === langNow) return cachedSearchItems;
     cachedSearchRefLen = disList.length;
+    cachedSearchLang = langNow;
     const items = [];
 
     ATLAS_CHAPTER_ORDER.forEach((ch) => {
@@ -50,7 +57,7 @@ export function initSearchPalette({
           act: async () => {
             await setMode('atlas');
             await selectAtlasChapter(ch);
-            $('atlas-glossary-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            $('atlas-glossary-box')?.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth', block: 'center' });
           }
         });
       });
@@ -143,6 +150,11 @@ export function initSearchPalette({
       });
     });
 
+    items.forEach((it) => {
+      it.tKind = translateText(it.kind);
+      it.tTitle = translateText(it.title);
+      it.tSub = translateText(it.sub);
+    });
     cachedSearchItems = items;
     return cachedSearchItems;
   };
@@ -192,7 +204,10 @@ export function initSearchPalette({
       if (list.length < 12) list = index.filter(it => it.kind !== 'Referência DNA' && !it.kind.startsWith('Glossário')).slice(0, 12);
       allMatches = index;
     } else {
-      allMatches = index.filter((it) => normSearch(it.title).includes(q) || normSearch(it.sub).includes(q) || normSearch(it.kind).includes(q));
+      allMatches = index.filter((it) =>
+        normSearch(it.tTitle).includes(q) || normSearch(it.tSub).includes(q) || normSearch(it.tKind).includes(q) ||
+        normSearch(it.title).includes(q) || normSearch(it.sub).includes(q) || normSearch(it.kind).includes(q)
+      );
       list = allMatches.slice(0, 12);
     }
     const countEl = $('search-count');

@@ -287,7 +287,11 @@
     "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a reconnaît le PAM 5'-TTTV-3' (V = A/C/G) et génère une coupure décalée avec un surplomb 5'.",
     "Instituição:": "Institution :",
     "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "Tableau de Référence — Code Genétique Standard (ARNm 5′→3′ · 64 Codons)",
-    "Gabarito Docente Completo (Página Separada na Impressão A4)": "Corrigé Enseignant Complet (Page Séparée à l’Impression A4)"
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "Corrigé Enseignant Complet (Page Séparée à l’Impression A4)",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "Croisement Aa × Aa → 3:1 (75% dom. : 25% réc.) · Génotypes 1 AA : 2 Aa : 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "Croisement Aa × aa → 1:1 (50% dom. : 50% réc.) · Génotypes 1 Aa : 1 aa",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "Croisement Aa × Aa → 3:1 (75% dom. : 25% réc.) · Génotypes 1 AA : 2 Aa : 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "Croisement Aa × aa → 1:1 (50% dom. : 50% réc.) · Génotypes 1 Aa : 1 aa"
   },
   "patterns": [
     [

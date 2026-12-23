@@ -1167,8 +1167,8 @@
     "B · Benigna (Classe 1)": "B · 良性 (第 1 类)",
     "; evidências fortes conflitantes classificam como": "；强烈的冲突证据将其分类为",
     "(cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em": "(cAMP-CAP + LacI 释放)；通过 2–3 与 3–4 配对在...处的转录衰减",
-    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (无效等位基因重复！)",
-    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (功能性重复 · AS ≥ 3.0)",
+    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N（缺失等位基因重复！）",
+    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N（功能性重复 · AS ≥ 3.0）",
     "Codeína (Analgesia)": "可待因 (镇痛)",
     "Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.": "注：在纯度高或发生 LOH 的肿瘤中，体细胞变异的 VAF 可达 40–85%；正常生殖系配对是金标准。",
     "× Codeína/Tamoxifeno;": "× 可待因/他莫昔芬；",
@@ -1179,13 +1179,34 @@
     "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Imprinting Balanceado)] Alelo Paterno: SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios | Alelo Materno: SNRPN metilado (silenciado) · UBE3A ativo em neurônios Clínica: Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)": "开放常染色体质 (可及启动子 · 活性 Pol II) (启动子 CpG 岛去甲基化 · H3K9ac/H3K27ac ↑ (HAT)) [正常 15q11.2–q13.1 (平衡印记)] 父源等位基因：SNRPN/NDN 活性 (去甲基化) · UBE3A 在神经元中沉默 | 母源等位基因：SNRPN 甲基化 (沉默) · UBE3A 在神经元中活性 临床：SNRPN (父源) 和 UBE3A (母源) 的生理性单等位基因表达 → 正常表型。(MS-MLPA：50% 父源未甲基化等位基因 + 50% 母源甲基化等位基因。)",
     "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390) Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "NMD 已激活 (130 nt > 最后一个剪接位点上游 55 nt) (外显子 2 · 最后一个剪接位点在 nt 390) 功能丧失 (单倍剂量不足)：转录本在累积截短肽之前通过 UPF1/SMG6 途径降解。",
     "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD)) Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica. Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "HTT (4p16.3) · 亨廷顿病 (CAG 三核苷酸重复 · 常染色体显性遗传 (AD)) 超过阈值 (40×)：完全外显率以及体细胞/减数分裂不稳定性。遗传早现 (父系遗传)：G1 (祖父/祖母)：42× (完整致病区间) → G2 (父亲/母亲)：51× (完整致病区间) → G3 (儿子/女儿)：60× (完整致病区间)",
-    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (线性) · 超低浓度聚丙烯酰胺凝胶电泳 (10–300 pb) · 12% PAGE (45 分钟)：野生型 (WT) → [17 + 7 pb] | 当前 → [24 pb] · 切割 HbA (CTGAG) 但在 HbS (CTGTG) 中丢失酶切位点！⚠ 跑脱 (跑出胶外)：野生型酶切：7 pb，野生型/突变型杂合：7 pb — 请提高浓度或缩短时间",
+    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (线性) · 超低浓度聚丙烯酰胺凝胶电泳 (10–300 bp) · 12% PAGE (45 分钟)：野生型 (WT) → [17 + 7 bp] | 当前 → [24 bp] · 切割 HbA (CTGAG) 但在 HbS (CTGTG) 中丢失酶切位点！⚠ 跑脱 (跑出胶外)：野生型酶切：7 bp，野生型/突变型杂合：7 bp — 请提高浓度或缩短时间",
     "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "严格由母系遗传（卵母细胞线粒体DNA）：受累母亲将其传给 100% 的儿子和女儿；受累父亲（例如：II-2 → III-5、III-6）将其传给 0%。",
     "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.": "贝叶斯定理 (II-1 未受累且同胞为 aa)：P(Aa | 非 aa) = 2/3 (66.7%)。在普通人群中 (q = 0.02)，纯合子 q² = 0.04%，携带者 2pq = 3.9%。",
     "MMR (Reparo de Pareamento Incorreto)": "MMR (错配修复)",
     "LETALIDADE SINTÉTICA": "合成致死",
     "Pós-replicativo": "复制后",
-    "Muito Alta": "极高"
+    "Muito Alta": "极高",
+    "Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)!": "可切割 HbA (CTGAG)，但在 HbS (CTGTG) 中丧失切点！",
+    "Frequência alélica > 5% em gnomAD (stand-alone benigna; exceções ClinGen p/ seleção balanceada como HBB rs334)": "gnomAD 等位基因频率 > 5%（独立良性证据；HBB rs334 等平衡选择除外）",
+    "CYP2C19 · Clopidogrel (Antiplaquetário)": "CYP2C19 · 氯吡格雷（抗血小板）",
+    "Clopidogrel (Antiplaquetário)": "氯吡格雷（抗血小板）",
+    "Bioativação hepática (Codeína → Morfina; Tamoxifeno → Endoxifeno)": "肝脏生物活化（可待因 → 吗啡；他莫昔芬 → 恩度昔芬）",
+    "Bioativação hepática do pró-fármaco Clopidogrel em metabólito tiol ativo (inibição P2Y12)": "前体药物氯吡格雷在肝脏生物活化为活性硫醇代谢物（抑制 P2Y12）",
+    "Terapêutica": "治疗窗内",
+    "Usar dose padrão conforme bula.": "按说明书使用标准剂量。",
+    "Usar Clopidogrel em dose padrão (75 mg/dia).": "使用氯吡格雷标准剂量（75 mg/日）。",
+    "EVITAR Clopidogrel: alto risco de trombose de stent; prescrever Prasugrel ou Ticagrelor.": "避免使用氯吡格雷：支架血栓风险高；改用普拉格雷或替格瑞洛。",
+    "*1/*1 (Normal × Normal)": "*1/*1（正常 × 正常）",
+    "*1/*10 (Normal × Reduzido *10 · AS 1.25)": "*1/*10（正常 × 降低 *10 · AS 1.25）",
+    "*1/*4 (Normal × Nulo · AS 1.0)": "*1/*4（正常 × 缺失 · AS 1.0）",
+    "*4/*4 (Nulo × Nulo · AS 0.0)": "*4/*4（缺失 × 缺失 · AS 0.0）",
+    "*1/*2 (Normal × Splicing Nulo *2)": "*1/*2（正常 × 剪接缺失 *2）",
+    "*2/*2 (Nulo × Nulo · c.681G>A)": "*2/*2（缺失 × 缺失 · c.681G>A）",
+    "*1/*17 (Normal × Aumento *17)": "*1/*17（正常 × 增强 *17）",
+    "*17/*17 (Aumento × Aumento)": "*17/*17（增强 × 增强）",
+    "Metabolizador Rápido (RM)": "快代谢型 (RM)",
+    "Falha Terapêutica (Trombose)": "治疗失败（血栓形成）",
+    "Terapêutica (↑ Sangramento)": "治疗窗内（↑ 出血风险）"
   },
   "patterns": [
     [
@@ -1479,6 +1500,102 @@
     [
       "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
       "贝叶斯后验概率 (Tavtigian)：$1"
+    ],
+    [
+      "^Ribossomo em trpL \\(UGG-UGG\\): (.+)$",
+      "trpL (UGG-UGG) 处核糖体：$1"
+    ],
+    [
+      "^Fármaco: (.+)$",
+      "药物：$1"
+    ],
+    [
+      "^Mecanismo: (.+)$",
+      "作用机制：$1"
+    ],
+    [
+      "^Zona Clínica: (.+)$",
+      "临床区间：$1"
+    ],
+    [
+      "^Conduta CPIC: (.+)$",
+      "CPIC 建议：$1"
+    ],
+    [
+      "^CPIC · ([A-Z0-9_/]+) \\[([^\\]]+)\\] → (.+)$",
+      "CPIC · $1 [$2] → $3"
+    ],
+    [
+      "^(.+) \\(linear\\)$",
+      "$1 (线性)"
+    ],
+    [
+      "^(.+) \\(circular\\)$",
+      "$1 (环状)"
+    ],
+    [
+      "^Marcador: (\\d+) pb · Rf ([\\d.]+)$",
+      "标准品：$1 bp · Rf $2"
+    ],
+    [
+      "^(.+): (\\d+) pb · Rf ([\\d.]+)$",
+      "$1：$2 bp · Rf $3"
+    ],
+    [
+      "^(\\d+)pb$",
+      "$1bp"
+    ],
+    [
+      "^(\\d+) pb ↓$",
+      "$1 bp ↓"
+    ],
+    [
+      "^XC ~(\\d+)pb$",
+      "XC ~$1bp"
+    ],
+    [
+      "^BPB ~(\\d+)pb$",
+      "BPB ~$1bp"
+    ],
+    [
+      "^(\\d+)–(\\d+) / (\\d+) pb · Het @(\\d+)$",
+      "$1–$2 / $3 bp · 杂合 @$4"
+    ],
+    [
+      "^Genes ligados a (\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\.\\)$",
+      "连锁基因：重组率 $1%（$2 图距单位）"
+    ],
+    [
+      "^Recombinantes: (\\d+(?:\\.\\d+)?)%$",
+      "重组型：$1%"
+    ],
+    [
+      "^Parentais: (\\d+(?:\\.\\d+)?)%$",
+      "亲本型：$1%"
+    ],
+    [
+      "^Ordem deduzida: (.+) \\(gene central: ([A-Z]) · (.+)\\)$",
+      "推导顺序：$1（中央基因：$2 · $3）"
+    ],
+    [
+      "^Parentais: ([^ ]+) \\((\\d+)\\)$",
+      "亲本型：$1 ($2)"
+    ],
+    [
+      "^Distâncias: ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\) & ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\)$",
+      "遗传距离：$1 cM (Kosambi $2 / Haldane $3) 与 $4 cM (Kosambi $5 / Haldane $6)"
+    ],
+    [
+      "^LOD₁ = ([\\d.]+), LOD₂ = ([\\d.]+) \\(Ligação Significativa Z ≥ 3 ✓\\)$",
+      "LOD₁ = $1, LOD₂ = $2（显著连锁 Z ≥ 3 ✓）"
+    ],
+    [
+      "^\\[([^\\]]+) pb\\]$",
+      "[$1 bp]"
+    ],
+    [
+      "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
+      "⚠ 跑出凝胶 (Run-off)：$1 — 请提高浓度%或缩短时间"
     ]
   ]
 }

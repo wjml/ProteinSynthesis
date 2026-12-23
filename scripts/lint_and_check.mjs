@@ -88,6 +88,29 @@ if (!matchBlock) {
         errors.push(`sw.js lazy asset not found on disk: ${rel}`);
       }
     }
+    const allSwAssets = new Set([...entries, ...lazyEntries].map((u) => u.replace(/^\.\//, '')));
+    const betaJsFiles = collectJsFiles(path.join(ROOT, 'assets/js/beta'));
+    for (const f of betaJsFiles) {
+      const rel = path.relative(ROOT, f).replace(/\\/g, '/');
+      if (!allSwAssets.has(rel)) {
+        errors.push(`JS module under assets/js/beta/ missing from sw.js: ${rel}`);
+      }
+      const lineCount = fs.readFileSync(f, 'utf8').split(/\r?\n/).length;
+      if (lineCount >= 1250) {
+        errors.push(`JS module exceeds 1,250-line budget (${lineCount} lines): ${rel}`);
+      }
+    }
+    const cssDir = path.join(ROOT, 'assets/style/beta');
+    if (fs.existsSync(cssDir)) {
+      for (const entry of fs.readdirSync(cssDir, { withFileTypes: true })) {
+        if (!entry.isFile() || !entry.name.endsWith('.css') || entry.name === 'tokens.css') continue;
+        const full = path.join(cssDir, entry.name);
+        const lineCount = fs.readFileSync(full, 'utf8').split(/\r?\n/).length;
+        if (lineCount >= 800) {
+          errors.push(`CSS module exceeds 800-line budget (${lineCount} lines): assets/style/beta/${entry.name}`);
+        }
+      }
+    }
   }
   const iconDefs = new Set([...iconsJs.matchAll(/^\s*'?([a-z0-9-]+)'?\s*:/gm)].map(m => m[1]));
   const iconSkip = new Set(['fw', 'spin', 'pulse', 'xs', 'sm', 'lg', '2x']);

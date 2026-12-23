@@ -873,7 +873,13 @@
     "para": "pour",
     "para ver atalhos de teclado": "pour voir les raccourcis clavier",
     "Sem códon de início (AUG)": "Sans codon d'initiation (AUG)",
-    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Transmise exclusivement par la lignée maternelle (ADNmt de l'ovocyte) : les mères atteintes le transmettent à 100 % de leurs fils et filles ; les pères atteints (ex. : II-2 → III-5, III-6) le transmettent à 0 %."
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Transmise exclusivement par la lignée maternelle (ADNmt de l'ovocyte) : les mères atteintes le transmettent à 100 % de leurs fils et filles ; les pères atteints (ex. : II-2 → III-5, III-6) le transmettent à 0 %.",
+    "Compartimento": "Compartiment",
+    "Parar": "Arrêter",
+    "Ouvir resumo deste capítulo em voz alta": "Écouter le résumé du chapitre à voix haute",
+    "Difícil": "Difficile",
+    "Acoplamento (ABC / abc)": "Couplage (ABC / abc)",
+    "coeficiente de endogamia da prole": "coefficient de consanguinité de la descendance"
   },
   "patterns": [
     [
@@ -1015,6 +1021,26 @@
     [
       "^\\(([^)]+)\\)$",
       "($1)"
+    ],
+    [
+      "^(\\d+)/(\\d+) lidos$",
+      "$1/$2 lus"
+    ],
+    [
+      "^Capítulo (\\d+) de (\\d+)$",
+      "Chapitre $1 sur $2"
+    ],
+    [
+      "^DNA: Bancada \\((\\d+) nt\\)$",
+      "ADN : Paillasse ($1 nt)"
+    ],
+    [
+      "^Compartimento: (.+)$",
+      "Compartiment : $1"
+    ],
+    [
+      "^(\\d+) pontes H$",
+      "$1 liaisons H"
     ]
   ]
 }

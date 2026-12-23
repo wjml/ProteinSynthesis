@@ -321,7 +321,7 @@
     "Diferencie controle negativo/positivo no operon lac, atenuação 2–3 vs 3–4 em trpL, letalidade sintética e a regra 50–55 nt do NMD.": "请区分 lac 操纵子的负调控/正调控、trpL 中 2–3 与 3–4 发夹结构的弱化调控、合成致死以及 NMD 的 50–55 nt 规则。",
     "Compare pró-fármaco (CYP2D6/Codeína) vs eliminação (DPYD/5-FU), interprete VAF/SOR no VCF e diferencie pré-mutação vs mutação completa CGG.": "比较前药活化（CYP2D6/可待因）与药物清除（DPYD/5-FU），解读 VCF 中的 VAF/SOR 指标，并区分 CGG 前突变与全突变。",
     "Dogma Central (Crick, 1958)": "中心法则（Crick, 1958）",
-    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "描述遗传信息的单向流动：DNA 复制为 DNA，转录为 RNA，再翻译为蛋白质——永远不会从蛋白质流回核酸。",
+    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "描述遗传信息的定向流动：DNA 复制为 DNA，转录为 RNA，翻译为蛋白质——绝不从蛋白质逆流回核酸。",
     "Transcrição Reversa": "逆转录",
     "Exceção especializada catalisada pela Transcriptase Reversa (em retrovírus como HIV e na Telomerase TERT), sintetizando DNA complementar (cDNA) a partir de um molde de RNA.": "由逆转录酶催化的特殊例外（见于 HIV 等逆转录病毒及端粒酶 TERT），以 RNA 为模板合成互补 DNA（cDNA）。",
     "Compartimentação Eucariótica": "真核生物区室化",
@@ -357,7 +357,7 @@
     "Escala de Kyte-Doolittle que mede se um aminoácido é hidrofílico (negativo, solúvel em água) ou hidrofóbico (positivo).": "Kyte-Doolittle 疏水性指数，衡量氨基酸是亲水（负值，溶于水）还是疏水（正值）。",
     "PAM (5'-NGG-3')": "PAM（5'-NGG-3'）",
     "DSB (Quebra Dupla Fita)": "DSB（双链断裂）",
-    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "双链断裂——Cas9 在 PAM 上游恰好 3 个碱基对处同时切断 DNA 的两条链。",
+    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "双链断裂 — Cas9 在 PAM 上游恰好 3 个碱基对处同时切割两条 DNA 链。",
     "Região Seed (8–10 nt)": "种子区（8–10 nt）",
     "NHEJ vs. HDR": "NHEJ 与 HDR",
     "Notação B_E_": "B_E_ 表示法",
@@ -901,6 +901,116 @@
     "CPIC Nível 1A · AS = 0": "CPIC 1A 级 · AS = 0",
     "CPIC Activity Score = 0": "CPIC 活性评分 = 0",
     "Metabolizador Pobre (PM · Activity Score = 0) não bioativa o pró-fármaco Clopidogrel — diretriz CPIC Nível 1A (classificação farmacogenética, não ACMG mendeliana) recomenda trocar o antiplaquetário.": "不良代谢者 (PM · 活性评分 = 0) 无法将前药氯吡格雷生物转化为活性形式 — CPIC 1A 级指南 (药物基因组学分类，而非孟德尔式 ACMG 分类) 建议更换抗血小板药物。",
-    "3. LAUDO & CONDUTA": "3. 诊断报告与临床处置"
-  }
+    "3. LAUDO & CONDUTA": "3. 诊断报告与临床处置",
+    "clique para detalhar; clique duas vezes para abrir o simulador": "单击查看详情；双击打开模拟器",
+    "duplo clique abre o simulador": "双击打开模拟器",
+    "A RNA Polimerase sintetiza RNA 5'→3' a partir da fita molde 3'→5'; em eucariotos, Cap 5', Splicing e Cauda Poli-A geram RNAm maduro.": "RNA 聚合酶以 3'→5' 模板链合成 5'→3' RNA；在真核生物中，5' 加帽、剪接和 Poly-A 尾生成成熟 mRNA。",
+    "Helicase abre a hélice; DNA Pol ε/δ (eucariotos) e DNA Pol III (bactérias) sintetizam a fita líder contínua e a fita tardia em fragmentos de Okazaki unidos pela DNA Ligase.": "解旋酶解开双螺旋；DNA 聚合酶 ε/δ（真核）和 DNA 聚合酶 III（细菌）合成连续的前导链和由 DNA 连接酶连接的冈崎片段滞后链。",
+    "Desmarque \"Aplicar Splicing\" acima para ver os íntrons (GU·A·AG) ainda presos; ao marcar, apenas os éxons permanecem no RNAm maduro.": "取消勾选上方的“应用剪接”可查看保留的内含子 (GU·A·AG)；勾选后成熟 mRNA 仅保留外显子。",
+    "tRNA transporta aminoácidos específicos via anticódon; rRNA compõe a subunidade catalítica do ribossomo.": "tRNA 通过反密码子转运特定氨基酸；rRNA 构成核糖体的催化亚基。",
+    "O spliceossomo (snRNAs) reconhece o ponto de ramificação A e permite múltiplas isoformas proteicas; miRNAs regulam a tradução.": "剪接体 (snRNA) 识别分支点 A 并产生多种蛋白亚型；miRNA 调控翻译。",
+    "Roda interativa do código genético (Padrão #1 · 5' para 3')": "交互式遗传密码轮（标准 #1 · 5' 到 3'）",
+    "61 códons codificantes mapeiam 20 aminoácidos; trocas na 3ª base (": "61 个有义密码子编码 20 种氨基酸；第 3 位碱基变化（",
+    "posição wobble": "摆动位点",
+    ") costumam manter o mesmo aminoácido.": "）通常保留相同的氨基酸。",
+    "Códons raros reduzem a velocidade ribossomal durante o enovelamento; mutações fora de múltiplo de 3 deslocam todo o ORF.": "稀有密码子会减缓折叠时的核糖体速度；非 3 倍数突变会导致整个 ORF 移码。",
+    ", Beta-Talassemia); perdas de 3 bases removem 1 resíduo (ΔF508).": "、β-地中海贫血）；3 碱基缺失移除 1 个残基 (ΔF508)。",
+    "Na HbS (c.20A>T; HGVS p.Glu7Val = Glu6Val na β-globina madura pós-clivagem da Met1), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; na fibrose cística (CFTR c.1521_1523delCTT / p.Phe508del), o canal fica retido no RE; em β⁰-talassemia (HBB real c.47G>A / p.Trp16*, códon 16 do éxon 1), NMD degrada o mRNA; variantes +1G>A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.": "在 HbS (c.20A>T; p.Glu7Val) 中 Glu (-3.5) → Val (+4.2) 形成疏水斑块；囊性纤维化 (CFTR p.Phe508del) 通道滞留于内质网；β⁰-地中海贫血 (HBB c.47G>A / p.Trp16*) 经 NMD 降解 mRNA；+1G>A 破坏剪接。ACMG/AMP 将变异分为良性、VUS 或致病。",
+    "Motivo Adjacente ao Protoespaçador obrigatório para a Cas9 reconhecer o alvo; \"N\" significa qualquer base (A, T, C ou G).": "Cas9 识别靶点必需的前间区序列邻近基序；“N”代表任意碱基 (A、T、C 或 G)。",
+    "Trecho do RNA guia colado ao PAM onde qualquer erro de pareamento impede o corte; essencial para evitar cortes off-target.": "紧邻 PAM 的向导 RNA 区域，任何错配均阻止切割；对避免脱靶至关重要。",
+    "Sem a sequência": "没有序列",
+    ") adjacente, a Cas9 não abre a dupla-hélice; o corte ocorre exatamente 3 pb a montante do PAM.": "）邻接时，Cas9 无法打开双螺旋；切割发生在 PAM 上游恰好 3 bp 处。",
+    "região seed": "种子区 (seed)",
+    "5'-TTTV-3' e Base/Prime Editing editam bases sem gerar": "5'-TTTV-3' 以及碱基/引导编辑可在不产生以下断裂的情况下编辑碱基：",
+    "Na dominância incompleta o heterozigoto é intermediário; na": "在不完全显性中杂合子呈中间型；在",
+    "codominância": "共显性",
+    "(IᴬIᴮ) ambos os produtos gênicos se expressam juntos.": "（IᴬIᴮ）中两种基因产物同时表达。",
+    "ocorre quando um lócus mascara outro gene não-alelo na via (ex.: ee em labradores); pleiotropia e penetrância modulam a expressão.": "指一个基因座掩盖通路中另一非等位基因（如拉布拉多犬的 ee）；多效性和外显率调节表达。",
+    "A razão 2pq/q² = 2(1−q)/q explica por que doenças raras se mantêm em heterozigotos; χ² > 3,84 sinaliza forças evolutivas.": "比值 2pq/q² = 2(1−q)/q 解释了罕见病为何保留在杂合子中；χ² > 3.84 提示进化作用力。",
+    "Populações pequenas (baixo Nₑ) sofrem oscilações aleatórias; sob seleção s contra aa, p aumenta a cada geração conforme o fitness médio w̄.": "小种群（低 Nₑ）受随机漂变影响；在对 aa 的选择 s 下，p 按平均适合度 w̄ 逐代增加。",
+    "Simulação MEIOSE NORMAL (DISJUNÇÃO CORRETA · Crossing-over)": "正常减数分裂模拟（正确分离 · 交叉互换）",
+    "Escassez de Trp estaciona ribossomo em UGG-UGG do líder trpL (14 aa), formando antiterminador 2–3; excesso de Trp fecha terminador 3–4.": "Trp 缺乏使核糖体停滞在先导肽 trpL (14 aa) 的 UGG-UGG，形成 2–3 抗终止子；Trp 过量则形成 3–4 终止子。",
+    "antes da última junção retêm a EJC (−24 nt) e disparam decaimento UPF1; há escape start-proximal (≤100 nt) e ativação por íntron em 3'-UTR.": "位于最后一个剪接点上游会保留 EJC (−24 nt) 并触发 UPF1 降解；存在起始近端逃逸 (≤100 nt) 及 3'-UTR 内含子激活。",
+    "Fração alélica de leituras ALT no NGS (~50% heterozigota germinativa); SOR > 3,5 indica viés de fita (provável artefato).": "NGS 中 ALT 读段等位基因比例（胚系杂合约 50%）；SOR > 3.5 提示链偏好性（可能为假阳性）。",
+    "Homozigoto 1/1 (HbSS) com excelente cobertura (DP 124×, VAF ~99%, sem viés de fita). Variante clássica HBB c.20A>T (p.Glu7Val; Glu6Val na β-globina madura) com evidência ACMG robusta (PS3·PS4·PM1·PM3·PP3·PP4), elegível a Hidroxiureia e seguimento hematológico.": "纯合 1/1 (HbSS)，覆盖度极佳（DP 124×，VAF ~99%，无链偏好）。经典 HBB c.20A>T (p.Glu7Val) 变异，具备充分 ACMG 证据 (PS3·PS4·PM1·PM3·PP3·PP4)，适用于羟基脲治疗及血液科随访。",
+    "Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (AS 1,0–1,5, ex.: *1/HapB3 = 1,5) exige −50% de 5-FU e PM (AS 0–0,5) é contraindicado.": "可待因由 CYP2D6 活化（PM = 无镇痛效果；UM = 阿片中毒）；DPYD 活性降低（AS 1.0–1.5，如 *1/HapB3 = 1.5）需减量 50% 5-FU，PM（AS 0–0.5）禁用。",
+    "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "FMR1 的 CGG 前突变 (55–200×) 仅在母系遗传中扩增至 >200×（CpG 甲基化）；携带男性仅将前突变传给女儿。",
+    "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "两个药物基因组等位基因的功能评分之和（如 CYP2D6 *1/*10 = 1.25 NM；*1/*1×N = UM；DPYD *1/HapB3 = 1.5）。",
+    "Ir para Avaliação Completa": "前往完整评估",
+    "Todos os 11 capítulos lidos ✓": "全部 11 章已读 ✓"
+  },
+  "patterns": [
+    [
+      "^Códon ([ACGU]{3}), codifica (.+)$",
+      "密码子 $1，编码 $2"
+    ],
+    [
+      "^([ACGU]{3}) → (.+) \\(([A-Z]+)\\)$",
+      "$1 → $2 ($3)"
+    ],
+    [
+      "^(.+) \\(([A-Z]{3}) · ([A-Z*])\\)$",
+      "$1 ($2 · $3)"
+    ],
+    [
+      "^Enviar ([ACGU]{3}) para a Bancada →$",
+      "将 $1 发送到工作台 →"
+    ],
+    [
+      "^Inspecionar indivíduo ([IVX]+-\\d+)$",
+      "查看个体 $1"
+    ],
+    [
+      "^Célula ([A-Za-z]+)$",
+      "单元格 $1"
+    ],
+    [
+      "^Destacar fenótipo (.+)$",
+      "高亮表型 $1"
+    ],
+    [
+      "^Etapa (\\d+) \\(Reparo Celular\\): (.+)$",
+      "第 $1 步（细胞修复）：$2"
+    ],
+    [
+      "^Diagrama 3D do processamento do pré-RNAm por splicing \\(Etapa (\\d+)/(\\d+)\\)$",
+      "前体 mRNA 剪接加工 3D 图（第 $1/$2 步）"
+    ],
+    [
+      "^Esquema (\\w+) \\(Estágio (\\d+)/(\\d+)\\) com reparo (\\w+)$",
+      "$1 示意图（阶段 $2/$3）及 $4 修复"
+    ],
+    [
+      "^Esquema molecular 3D (\\w+) para (\\w+)$",
+      "$2 的 3D 分子示意图（$1）"
+    ],
+    [
+      "^Esquema interativo de Regulação Gênica \\((\\w+)\\)$",
+      "交互式基因调控示意图 ($1)"
+    ],
+    [
+      "^Comparação Purina vs Pirimidina: (.+) e (.+)$",
+      "嘌呤与嘧啶对比：$1 与 $2"
+    ],
+    [
+      "^A=T \\((\\d+)%\\) · G=C \\((\\d+)%\\) · Purinas=50% = Pirimidinas · GC=(\\d+)% · ([\\d.]+) H/pb · Tm~([\\d.]+)°C \\(1× SSC, >50 pb\\)$",
+      "A=T ($1%) · G=C ($2%) · 嘌呤=50%=嘧啶 · GC=$3% · $4 H/bp · Tm~$5°C (1× SSC, >50 bp)"
+    ],
+    [
+      "^Passo B-DNA: 10,5 pb/volta · Diâmetro 2,0 nm · ([\\d.]+) H/pb$",
+      "B-DNA 螺距：10.5 bp/圈 · 直径 2.0 nm · $1 H/bp"
+    ],
+    [
+      "^Em 1\\.000 indivíduos \\(população diploide\\): (\\d+) AA · (\\d+) Aa portadores · (\\d+) aa afetados \\(portadores superam afetados em ([\\d.]+)×\\)\\.$",
+      "在 1,000 个二倍体个体中：$1 例 AA · $2 例 Aa 携带者 · $3 例 aa 患者（携带者为患者的 $4×）。"
+    ],
+    [
+      "^CASO CLÍNICO: (.+)$",
+      "临床病例：$1"
+    ],
+    [
+      "^Pipeline clínico (.+)$",
+      "临床流程 $1"
+    ]
+  ]
 }

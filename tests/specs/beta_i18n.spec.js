@@ -144,9 +144,9 @@ test.describe('ProteinSynthesis 3.0 — Internacionalização (i18n en / es)', (
 
     // Atlas Vivo em RTL com SVG LTR e 0 axe-core
     await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
-    await expect(page.locator('#atlas-ch-dogma svg')).toBeVisible();
+    await expect(page.locator('#atlas-dogma-svg svg')).toBeVisible();
     const atlasDir = await page.evaluate(() => ({
-      svg: getComputedStyle(document.querySelector('#atlas-ch-dogma svg')).direction,
+      svg: getComputedStyle(document.querySelector('#atlas-dogma-svg svg')).direction,
       ovDesk: Math.round(document.documentElement.scrollWidth - window.innerWidth)
     }));
     expect(atlasDir.svg).toBe('ltr');

@@ -321,7 +321,7 @@
     "Diferencie controle negativo/positivo no operon lac, atenuação 2–3 vs 3–4 em trpL, letalidade sintética e a regra 50–55 nt do NMD.": "Diferencia control negativo/positivo en el operón lac, atenuación 2–3 vs 3–4 en trpL, letalidad sintética y la regla 50–55 nt del NMD.",
     "Compare pró-fármaco (CYP2D6/Codeína) vs eliminação (DPYD/5-FU), interprete VAF/SOR no VCF e diferencie pré-mutação vs mutação completa CGG.": "Compara profármaco (CYP2D6/Codeína) vs eliminación (DPYD/5-FU), interpreta VAF/SOR en el VCF y diferencia premutación vs mutación completa CGG.",
     "Dogma Central (Crick, 1958)": "Dogma Central (Crick, 1958)",
-    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "Describe el flujo direccional de la información genética: el ADN se replica en ADN, se transcribe en ARN y se traduce en Proteína — nunca de proteína de vuelta a ácido nucleico.",
+    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "Describe el flujo direccional de la información genética: el ADN se replica en ADN, se transcribe en ARN y se traduce en proteína — nunca de proteína de vuelta a ácido nucleico.",
     "Transcrição Reversa": "Transcripción Inversa",
     "Exceção especializada catalisada pela Transcriptase Reversa (em retrovírus como HIV e na Telomerase TERT), sintetizando DNA complementar (cDNA) a partir de um molde de RNA.": "Excepción especializada catalizada por la Transcriptasa Inversa (en retrovirus como VIH y en la Telomerasa TERT), sintetizando ADN complementario (ADNc) a partir de un molde de ARN.",
     "Compartimentação Eucariótica": "Compartimentación Eucariota",
@@ -357,7 +357,7 @@
     "Escala de Kyte-Doolittle que mede se um aminoácido é hidrofílico (negativo, solúvel em água) ou hidrofóbico (positivo).": "Escala de Kyte-Doolittle que mide si un aminoácido es hidrofílico (negativo, soluble en agua) o hidrofóbico (positivo).",
     "PAM (5'-NGG-3')": "PAM (5'-NGG-3')",
     "DSB (Quebra Dupla Fita)": "DSB (Rotura de Doble Hebra)",
-    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "Double-Strand Break — corte simultáneo de ambas hebras del ADN realizado por Cas9 exactamente 3 pares de bases antes del PAM.",
+    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "Rotura de doble hebra — corte simultáneo de ambas hebras del ADN por Cas9 exactamente 3 pares de bases antes del PAM.",
     "Região Seed (8–10 nt)": "Región Seed (8–10 nt)",
     "NHEJ vs. HDR": "NHEJ vs. HDR",
     "Notação B_E_": "Notación B_E_",
@@ -901,6 +901,116 @@
     "CPIC Nível 1A · AS = 0": "CPIC Nivel 1A · AS = 0",
     "CPIC Activity Score = 0": "CPIC Activity Score = 0",
     "Metabolizador Pobre (PM · Activity Score = 0) não bioativa o pró-fármaco Clopidogrel — diretriz CPIC Nível 1A (classificação farmacogenética, não ACMG mendeliana) recomenda trocar o antiplaquetário.": "Metabolizador Lento (PM · Activity Score = 0) no bioactiva el profármaco Clopidogrel — directriz CPIC Nivel 1A (clasificación farmacogenética, no ACMG mendeliana) recomienda cambiar el antiplaquetario.",
-    "3. LAUDO & CONDUTA": "3. INFORME Y CONDUCTA"
-  }
+    "3. LAUDO & CONDUTA": "3. INFORME Y CONDUCTA",
+    "clique para detalhar; clique duas vezes para abrir o simulador": "clic para detallar; doble clic para abrir el simulador",
+    "duplo clique abre o simulador": "doble clic abre el simulador",
+    "A RNA Polimerase sintetiza RNA 5'→3' a partir da fita molde 3'→5'; em eucariotos, Cap 5', Splicing e Cauda Poli-A geram RNAm maduro.": "La ARN Polimerasa sintetiza ARN 5'→3' desde la hebra molde 3'→5'; en eucariotas, Cap 5', Splicing y Cola Poli-A generan ARNm maduro.",
+    "Helicase abre a hélice; DNA Pol ε/δ (eucariotos) e DNA Pol III (bactérias) sintetizam a fita líder contínua e a fita tardia em fragmentos de Okazaki unidos pela DNA Ligase.": "La helicasa abre la hélice; ADN Pol ε/δ (eucariotas) y ADN Pol III (bacterias) sintetizan la hebra líder continua y la rezagada en fragmentos de Okazaki unidos por ADN Ligasa.",
+    "Desmarque \"Aplicar Splicing\" acima para ver os íntrons (GU·A·AG) ainda presos; ao marcar, apenas os éxons permanecem no RNAm maduro.": "Desmarque \"Aplicar Splicing\" arriba para ver los intrones (GU·A·AG) aún retenidos; al marcarlo, solo los exones permanecen en el ARNm maduro.",
+    "tRNA transporta aminoácidos específicos via anticódon; rRNA compõe a subunidade catalítica do ribossomo.": "El ARNt transporta aminoácidos específicos mediante su anticodón; el ARNr compone la subunidad catalítica del ribosoma.",
+    "O spliceossomo (snRNAs) reconhece o ponto de ramificação A e permite múltiplas isoformas proteicas; miRNAs regulam a tradução.": "El espliceosoma (ARNsn) reconoce el punto de ramificación A y permite múltiples isoformas proteicas; los miARN regulan la traducción.",
+    "Roda interativa do código genético (Padrão #1 · 5' para 3')": "Rueda interactiva del código genético (Estándar #1 · 5' a 3')",
+    "61 códons codificantes mapeiam 20 aminoácidos; trocas na 3ª base (": "61 codones codificantes mapean 20 aminoácidos; cambios en la 3ª base (",
+    "posição wobble": "posición wobble",
+    ") costumam manter o mesmo aminoácido.": ") suelen mantener el mismo aminoácido.",
+    "Códons raros reduzem a velocidade ribossomal durante o enovelamento; mutações fora de múltiplo de 3 deslocam todo o ORF.": "Los codones raros reducen la velocidad ribosómica durante el plegamiento; mutaciones fuera de múltiplo de 3 desplazan todo el ORF.",
+    ", Beta-Talassemia); perdas de 3 bases removem 1 resíduo (ΔF508).": ", Beta-Talasemia); pérdidas de 3 bases eliminan 1 residuo (ΔF508).",
+    "Na HbS (c.20A>T; HGVS p.Glu7Val = Glu6Val na β-globina madura pós-clivagem da Met1), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; na fibrose cística (CFTR c.1521_1523delCTT / p.Phe508del), o canal fica retido no RE; em β⁰-talassemia (HBB real c.47G>A / p.Trp16*, códon 16 do éxon 1), NMD degrada o mRNA; variantes +1G>A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.": "En HbS (c.20A>T; HGVS p.Glu7Val = Glu6Val en β-globina madura tras escisión de Met1), Glu (-3.5) → Val (+4.2) crea un parche hidrofóbico; en fibrosis quística (CFTR c.1521_1523delCTT / p.Phe508del), el canal queda retenido en el RE; en β⁰-talasemia (HBB c.47G>A / p.Trp16*), NMD degrada el ARNm; variantes +1G>A alteran el splicing. ACMG/AMP clasifica hallazgos en Benigna, VUS o Patogénica.",
+    "Motivo Adjacente ao Protoespaçador obrigatório para a Cas9 reconhecer o alvo; \"N\" significa qualquer base (A, T, C ou G).": "Motivo Adyacente al Protoespaciador obligatorio para que Cas9 reconozca el objetivo; \"N\" significa cualquier base (A, T, C o G).",
+    "Trecho do RNA guia colado ao PAM onde qualquer erro de pareamento impede o corte; essencial para evitar cortes off-target.": "Tramo del ARN guía junto al PAM donde cualquier desajuste impide el corte; esencial para evitar cortes off-target.",
+    "Sem a sequência": "Sin la secuencia",
+    ") adjacente, a Cas9 não abre a dupla-hélice; o corte ocorre exatamente 3 pb a montante do PAM.": ") adyacente, Cas9 no abre la doble hélice; el corte ocurre exactamente 3 pb corriente arriba del PAM.",
+    "região seed": "región seed",
+    "5'-TTTV-3' e Base/Prime Editing editam bases sem gerar": "5'-TTTV-3' y Base/Prime Editing editan bases sin generar",
+    "Na dominância incompleta o heterozigoto é intermediário; na": "En la dominancia incompleta el heterocigoto es intermedio; en la",
+    "codominância": "codominancia",
+    "(IᴬIᴮ) ambos os produtos gênicos se expressam juntos.": "(IᴬIᴮ) ambos productos génicos se expresan juntos.",
+    "ocorre quando um lócus mascara outro gene não-alelo na via (ex.: ee em labradores); pleiotropia e penetrância modulam a expressão.": "ocurre cuando un locus enmascara otro gen no alélico en la vía (ej.: ee en labradores); pleiotropía y penetrancia modulan la expresión.",
+    "A razão 2pq/q² = 2(1−q)/q explica por que doenças raras se mantêm em heterozigotos; χ² > 3,84 sinaliza forças evolutivas.": "La razón 2pq/q² = 2(1−q)/q explica por qué las enfermedades raras persisten en heterocigotos; χ² > 3,84 señala fuerzas evolutivas.",
+    "Populações pequenas (baixo Nₑ) sofrem oscilações aleatórias; sob seleção s contra aa, p aumenta a cada geração conforme o fitness médio w̄.": "Las poblaciones pequeñas (bajo Nₑ) sufren oscilaciones aleatorias; bajo selección s contra aa, p aumenta cada generación según la aptitud media w̄.",
+    "Simulação MEIOSE NORMAL (DISJUNÇÃO CORRETA · Crossing-over)": "Simulación MEIOSIS NORMAL (DISYUNCIÓN CORRECTA · Entrecruzamiento)",
+    "Escassez de Trp estaciona ribossomo em UGG-UGG do líder trpL (14 aa), formando antiterminador 2–3; excesso de Trp fecha terminador 3–4.": "La escasez de Trp detiene el ribosoma en UGG-UGG del líder trpL (14 aa), formando el antiterminador 2–3; el exceso de Trp cierra el terminador 3–4.",
+    "antes da última junção retêm a EJC (−24 nt) e disparam decaimento UPF1; há escape start-proximal (≤100 nt) e ativação por íntron em 3'-UTR.": "antes de la última unión retienen el EJC (−24 nt) y disparan la degradación UPF1; existe escape proximal al inicio (≤100 nt) y activación por intrón en 3'-UTR.",
+    "Fração alélica de leituras ALT no NGS (~50% heterozigota germinativa); SOR > 3,5 indica viés de fita (provável artefato).": "Fracción alélica de lecturas ALT en NGS (~50% heterocigota germinal); SOR > 3,5 indica sesgo de hebra (probable artefacto).",
+    "Homozigoto 1/1 (HbSS) com excelente cobertura (DP 124×, VAF ~99%, sem viés de fita). Variante clássica HBB c.20A>T (p.Glu7Val; Glu6Val na β-globina madura) com evidência ACMG robusta (PS3·PS4·PM1·PM3·PP3·PP4), elegível a Hidroxiureia e seguimento hematológico.": "Homocigoto 1/1 (HbSS) con excelente cobertura (DP 124×, VAF ~99%, sin sesgo de hebra). Variante clásica HBB c.20A>T (p.Glu7Val; Glu6Val en β-globina madura) con evidencia ACMG robusta (PS3·PS4·PM1·PM3·PP3·PP4), elegible para hidroxiurea y seguimiento hematológico.",
+    "Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (AS 1,0–1,5, ex.: *1/HapB3 = 1,5) exige −50% de 5-FU e PM (AS 0–0,5) é contraindicado.": "La codeína es un profármaco activado por CYP2D6 (PM = sin analgesia; UM = toxicidad opioide); DPYD reducido (AS 1,0–1,5, ej. *1/HapB3 = 1,5) exige −50% de 5-FU y PM (AS 0–0,5) está contraindicado.",
+    "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "Las premutaciones CGG en FMR1 (55–200×) se expanden a >200× (metilación CpG) solo en transmisión materna; los varones transmisores pasan solo premutación a sus hijas.",
+    "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "Puntuación funcional sumada de ambos alelos farmacogenéticos (ej.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).",
+    "Ir para Avaliação Completa": "Ir a Evaluación Completa",
+    "Todos os 11 capítulos lidos ✓": "Los 11 capítulos leídos ✓"
+  },
+  "patterns": [
+    [
+      "^Códon ([ACGU]{3}), codifica (.+)$",
+      "Codón $1, codifica $2"
+    ],
+    [
+      "^([ACGU]{3}) → (.+) \\(([A-Z]+)\\)$",
+      "$1 → $2 ($3)"
+    ],
+    [
+      "^(.+) \\(([A-Z]{3}) · ([A-Z*])\\)$",
+      "$1 ($2 · $3)"
+    ],
+    [
+      "^Enviar ([ACGU]{3}) para a Bancada →$",
+      "Enviar $1 al Banco →"
+    ],
+    [
+      "^Inspecionar indivíduo ([IVX]+-\\d+)$",
+      "Inspeccionar individuo $1"
+    ],
+    [
+      "^Célula ([A-Za-z]+)$",
+      "Celda $1"
+    ],
+    [
+      "^Destacar fenótipo (.+)$",
+      "Resaltar fenotipo $1"
+    ],
+    [
+      "^Etapa (\\d+) \\(Reparo Celular\\): (.+)$",
+      "Etapa $1 (Reparación celular): $2"
+    ],
+    [
+      "^Diagrama 3D do processamento do pré-RNAm por splicing \\(Etapa (\\d+)/(\\d+)\\)$",
+      "Diagrama 3D del procesamiento del pre-ARNm por splicing (Etapa $1/$2)"
+    ],
+    [
+      "^Esquema (\\w+) \\(Estágio (\\d+)/(\\d+)\\) com reparo (\\w+)$",
+      "Esquema $1 (Estadio $2/$3) con reparación $4"
+    ],
+    [
+      "^Esquema molecular 3D (\\w+) para (\\w+)$",
+      "Esquema molecular 3D ($1) para $2"
+    ],
+    [
+      "^Esquema interativo de Regulação Gênica \\((\\w+)\\)$",
+      "Esquema interactivo de Regulación Génica ($1)"
+    ],
+    [
+      "^Comparação Purina vs Pirimidina: (.+) e (.+)$",
+      "Comparación Purina vs Pirimidina: $1 y $2"
+    ],
+    [
+      "^A=T \\((\\d+)%\\) · G=C \\((\\d+)%\\) · Purinas=50% = Pirimidinas · GC=(\\d+)% · ([\\d.]+) H/pb · Tm~([\\d.]+)°C \\(1× SSC, >50 pb\\)$",
+      "A=T ($1%) · G=C ($2%) · Purinas=50% = Pirimidinas · GC=$3% · $4 H/pb · Tm~$5°C (1× SSC, >50 pb)"
+    ],
+    [
+      "^Passo B-DNA: 10,5 pb/volta · Diâmetro 2,0 nm · ([\\d.]+) H/pb$",
+      "Paso B-ADN: 10,5 pb/vuelta · Diámetro 2,0 nm · $1 H/pb"
+    ],
+    [
+      "^Em 1\\.000 indivíduos \\(população diploide\\): (\\d+) AA · (\\d+) Aa portadores · (\\d+) aa afetados \\(portadores superam afetados em ([\\d.]+)×\\)\\.$",
+      "En 1.000 individuos (población diploide): $1 AA · $2 Aa portadores · $3 aa afectados (los portadores superan a los afectados en $4×)."
+    ],
+    [
+      "^CASO CLÍNICO: (.+)$",
+      "CASO CLÍNICO: $1"
+    ],
+    [
+      "^Pipeline clínico (.+)$",
+      "Flujo clínico $1"
+    ]
+  ]
 }

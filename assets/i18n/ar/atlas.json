@@ -321,7 +321,7 @@
     "Diferencie controle negativo/positivo no operon lac, atenuação 2–3 vs 3–4 em trpL, letalidade sintética e a regra 50–55 nt do NMD.": "ميّز بين التحكم السلبي والإيجابي في أوبيرون lac، والتوهين 2–3 مقابل 3–4 في trpL، والفتك الاصطناعي، وقاعدة 50–55 nt في مسار NMD.",
     "Compare pró-fármaco (CYP2D6/Codeína) vs eliminação (DPYD/5-FU), interprete VAF/SOR no VCF e diferencie pré-mutação vs mutação completa CGG.": "قارن بين الدواء الأولي (CYP2D6/كودين) والتصفية الدوائية (DPYD/5-FU)، وفسّر VAF/SOR في VCF، وميّز بين ما قبل الطفرة والطفرة الكاملة لتكرار CGG.",
     "Dogma Central (Crick, 1958)": "العقيدة المركزية (كريك، 1958)",
-    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "تصف التدفق الاتجاهي للمعلومات الوراثية: يتضاعف DNA إلى DNA، ويُنسخ إلى RNA، ويُترجم إلى بروتين — ولا تعود المعلومات أبدًا من البروتين إلى حمض نووي.",
+    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "يصف التدفق الاتجاهي للمعلومات الوراثية: يتضاعف DNA إلى DNA، ويُنسخ إلى RNA، ويُترجم إلى بروتين — ولا يعود أبداً من البروتين إلى الحمض النووي.",
     "Transcrição Reversa": "النسخ العكسي",
     "Exceção especializada catalisada pela Transcriptase Reversa (em retrovírus como HIV e na Telomerase TERT), sintetizando DNA complementar (cDNA) a partir de um molde de RNA.": "استثناء متخصص يحفّزه إنزيم النسخ العكسي (في الفيروسات القهقرية مثل HIV وفي التيلوميراز TERT)، حيث يُصنّع DNA متممًا (cDNA) انطلاقًا من قالب RNA.",
     "Compartimentação Eucariótica": "التقسيم الخلوي في حقيقيات النوى",
@@ -357,7 +357,7 @@
     "Escala de Kyte-Doolittle que mede se um aminoácido é hidrofílico (negativo, solúvel em água) ou hidrofóbico (positivo).": "مقياس كايت-دوليتل الذي يقيس ما إذا كان الحمض الأميني محبًا للماء (سالب، قابل للذوبان) أم كارهًا للماء (موجب).",
     "PAM (5'-NGG-3')": "PAM (5'-NGG-3')",
     "DSB (Quebra Dupla Fita)": "DSB (كسر مزدوج السلسلة)",
-    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "كسر السلسلة المزدوجة (Double-Strand Break) — قطع متزامن لكلتا سلسلتي DNA ينفذه إنزيم Cas9 قبل 3 أزواج قواعد بالضبط من تسلسل PAM.",
+    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "كسر مزدوج الشريط — قطع متزامن لشريطي DNA بواسطة Cas9 قبل PAM بـ 3 أزواج قاعدية بالضبط.",
     "Região Seed (8–10 nt)": "منطقة البذرة Seed (8–10 nt)",
     "NHEJ vs. HDR": "NHEJ مقابل HDR",
     "Notação B_E_": "تدوين B_E_",
@@ -901,6 +901,116 @@
     "CPIC Nível 1A · AS = 0": "المستوى 1A لـ CPIC · AS = 0",
     "CPIC Activity Score = 0": "مؤشر نشاط CPIC = 0",
     "Metabolizador Pobre (PM · Activity Score = 0) não bioativa o pró-fármaco Clopidogrel — diretriz CPIC Nível 1A (classificação farmacogenética, não ACMG mendeliana) recomenda trocar o antiplaquetário.": "الاستقلاب الضعيف (PM · Activity Score = 0) لا يفعل الدواء الأولي كلوبيدوقريل — توصية لجنة CPIC المستوى 1A (تصنيف الصيدلي الجيني، وليس تصنيف ACMG المندلي) توصي بتغيير مضاد الصفيحات.",
-    "3. LAUDO & CONDUTA": "3. التقرير والتصرف"
-  }
+    "3. LAUDO & CONDUTA": "3. التقرير والتصرف",
+    "clique para detalhar; clique duas vezes para abrir o simulador": "انقر للتفاصيل؛ انقر مرتين لفتح المحاكي",
+    "duplo clique abre o simulador": "النقر المزدوج يفتح المحاكي",
+    "A RNA Polimerase sintetiza RNA 5'→3' a partir da fita molde 3'→5'; em eucariotos, Cap 5', Splicing e Cauda Poli-A geram RNAm maduro.": "يصنع بوليميراز RNA جزيء RNA بالاتجاه 5'→3' من الشريط القالب 3'→5'؛ وفي حقيقيات النوى ينتج الغطاء 5' والتضفير وذيل بولي-A جزيء mRNA ناضجاً.",
+    "Helicase abre a hélice; DNA Pol ε/δ (eucariotos) e DNA Pol III (bactérias) sintetizam a fita líder contínua e a fita tardia em fragmentos de Okazaki unidos pela DNA Ligase.": "يفتح الهيليكاز اللولب؛ وتصنع DNA Pol ε/δ (حقيقيات النوى) وDNA Pol III (البكتيريا) الشريط الرائد المتصل والشريط المتأخر في شظايا أوكازاكي يربطها إنزيم DNA Ligase.",
+    "Desmarque \"Aplicar Splicing\" acima para ver os íntrons (GU·A·AG) ainda presos; ao marcar, apenas os éxons permanecem no RNAm maduro.": "أزل تحديد «تطبيق التضفير» أعلاه لرؤية الإنترونات (GU·A·AG) المتبقية؛ وعند التحديد تبقى الإكسونات فقط في mRNA الناضج.",
+    "tRNA transporta aminoácidos específicos via anticódon; rRNA compõe a subunidade catalítica do ribossomo.": "ينقل tRNA الأحماض الأمينية المحددة عبر الكودون المضاد؛ ويشكّل rRNA الوحدة التحفيزية للريبوسوم.",
+    "O spliceossomo (snRNAs) reconhece o ponto de ramificação A e permite múltiplas isoformas proteicas; miRNAs regulam a tradução.": "يتعرف الجسيم التضفيري (snRNAs) على نقطة التفرع A ويتيح أشكالاً بروتينية متعددة؛ وتنظم miRNAs الترجمة.",
+    "Roda interativa do código genético (Padrão #1 · 5' para 3')": "عجلة الشفرة الوراثية التفاعلية (القياسي #1 · من 5' إلى 3')",
+    "61 códons codificantes mapeiam 20 aminoácidos; trocas na 3ª base (": "61 كودوناً مشفّراً تقابل 20 حمضاً أمينياً؛ والتغيرات في القاعدة الثالثة (",
+    "posição wobble": "موضع التذبذب",
+    ") costumam manter o mesmo aminoácido.": ") تحافظ عادةً على الحمض الأميني نفسه.",
+    "Códons raros reduzem a velocidade ribossomal durante o enovelamento; mutações fora de múltiplo de 3 deslocam todo o ORF.": "تبطئ الكودونات النادرة سرعة الريبوسوم أثناء الطي؛ وتزيح الطفرات غير المضاعفة لـ 3 كامل ORF.",
+    ", Beta-Talassemia); perdas de 3 bases removem 1 resíduo (ΔF508).": "، بيتا-ثلاسيميا)؛ وفقدان 3 قواعد يزيل بقايا واحدة (ΔF508).",
+    "Na HbS (c.20A>T; HGVS p.Glu7Val = Glu6Val na β-globina madura pós-clivagem da Met1), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; na fibrose cística (CFTR c.1521_1523delCTT / p.Phe508del), o canal fica retido no RE; em β⁰-talassemia (HBB real c.47G>A / p.Trp16*, códon 16 do éxon 1), NMD degrada o mRNA; variantes +1G>A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.": "في HbS (c.20A>T؛ p.Glu7Val) يُنشئ Glu (-3.5) → Val (+4.2) موقعاً كارهاً للماء؛ وفي التليف الكيسي (CFTR p.Phe508del) يُحتجز القناة في الشبكة الإندوبلازمية؛ وفي β⁰-ثلاسيميا (HBB c.47G>A / p.Trp16*) يحلل NMD جزيء mRNA؛ وتُصنّف ACMG/AMP النتائج إلى حميدة أو VUS أو ممرضة.",
+    "Motivo Adjacente ao Protoespaçador obrigatório para a Cas9 reconhecer o alvo; \"N\" significa qualquer base (A, T, C ou G).": "نمط مجاور للمباعد الأولي ضروري لتعرف Cas9 على الهدف؛ وتعني «N» أي قاعدة (A أو T أو C أو G).",
+    "Trecho do RNA guia colado ao PAM onde qualquer erro de pareamento impede o corte; essencial para evitar cortes off-target.": "منطقة RNA الدليل المجاورة لـ PAM حيث يمنع أي عدم تطابق القطع؛ أساسية لتجنب القطع خارج الهدف.",
+    "Sem a sequência": "بدون التسلسل",
+    ") adjacente, a Cas9 não abre a dupla-hélice; o corte ocorre exatamente 3 pb a montante do PAM.": ") المجاور، لا يفتح Cas9 اللولب المزدوج؛ ويحدث القطع قبل PAM بـ 3 أزواج قاعدية بالضبط.",
+    "região seed": "منطقة البذرة (seed)",
+    "5'-TTTV-3' e Base/Prime Editing editam bases sem gerar": "5'-TTTV-3' ويعدّل التحرير القاعدي والأولي القواعد دون إحداث",
+    "Na dominância incompleta o heterozigoto é intermediário; na": "في السيادة غير التامة يكون المتغاير وسطياً؛ وفي",
+    "codominância": "السيادة المشتركة",
+    "(IᴬIᴮ) ambos os produtos gênicos se expressam juntos.": "(IᴬIᴮ) يُعبَّر عن كلا الناتجين الجينيين معاً.",
+    "ocorre quando um lócus mascara outro gene não-alelo na via (ex.: ee em labradores); pleiotropia e penetrância modulam a expressão.": "يحدث عندما يحجب موقع جيني جيناً غير أليلي آخر (مثل ee في كلاب اللابرادور)؛ وتعدّل التعددية والنفاذية التعبير.",
+    "A razão 2pq/q² = 2(1−q)/q explica por que doenças raras se mantêm em heterozigotos; χ² > 3,84 sinaliza forças evolutivas.": "تفسر النسبة 2pq/q² = 2(1−q)/q استمرار الأمراض النادرة لدى متغايري الزيجوت؛ وتشير χ² > 3.84 إلى قوى تطورية.",
+    "Populações pequenas (baixo Nₑ) sofrem oscilações aleatórias; sob seleção s contra aa, p aumenta a cada geração conforme o fitness médio w̄.": "تعاني المجتمعات الصغيرة (Nₑ منخفض) من الانحراف العشوائي؛ وتحت الانتقاء s ضد aa تزداد p كل جيل وفق متوسط اللياقة w̄.",
+    "Simulação MEIOSE NORMAL (DISJUNÇÃO CORRETA · Crossing-over)": "محاكاة الانقسام المنصف الطبيعي (انفصال سليم · عبور وراثي)",
+    "Escassez de Trp estaciona ribossomo em UGG-UGG do líder trpL (14 aa), formando antiterminador 2–3; excesso de Trp fecha terminador 3–4.": "نقص التريبتوفان يوقف الريبوسوم عند UGG-UGG في trpL (14 حمضاً أمينياً) مكوناً مضاد الإنهاء 2–3؛ ووفرته تغلق المنهي 3–4.",
+    "antes da última junção retêm a EJC (−24 nt) e disparam decaimento UPF1; há escape start-proximal (≤100 nt) e ativação por íntron em 3'-UTR.": "قبل آخر وصلة تحتفظ بـ EJC (−24 nt) وتطلق تحلل UPF1؛ كما يحدث إفلات قريب من البداية (≤100 nt) وتنشيط بإنترون 3'-UTR.",
+    "Fração alélica de leituras ALT no NGS (~50% heterozigota germinativa); SOR > 3,5 indica viés de fita (provável artefato).": "النسبة الأليلية لقراءات ALT في NGS (~50% متغايرة جرثومية)؛ وتشير SOR > 3.5 إلى انحياز الشريط (خطأ تقني محتمل).",
+    "Homozigoto 1/1 (HbSS) com excelente cobertura (DP 124×, VAF ~99%, sem viés de fita). Variante clássica HBB c.20A>T (p.Glu7Val; Glu6Val na β-globina madura) com evidência ACMG robusta (PS3·PS4·PM1·PM3·PP3·PP4), elegível a Hidroxiureia e seguimento hematológico.": "متماثل الزيجوت 1/1 (HbSS) بتغطية ممتازة (DP 124×، VAF ~99%، دون انحياز شريط). المتغير الكلاسيكي HBB c.20A>T (p.Glu7Val) بأدلة ACMG قوية (PS3·PS4·PM1·PM3·PP3·PP4)، مؤهل للهيدروكسي يوريا والمتابعة الدموية.",
+    "Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (AS 1,0–1,5, ex.: *1/HapB3 = 1,5) exige −50% de 5-FU e PM (AS 0–0,5) é contraindicado.": "الكودين دواء أولي ينشّطه CYP2D6 (PM = لا تسكين؛ UM = سميّة أفيونية)؛ ويتطلب انخفاض DPYD (AS 1.0–1.5) خفض 5-FU بنسبة 50% ويُمنع في PM (AS 0–0.5).",
+    "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "تتوسع الطفرات التمهيدية CGG في FMR1 (55–200×) إلى >200× (مثيلة CpG) فقط عبر الأم؛ وينقل الذكور الحاملون الطفرة التمهيدية فقط إلى بناتهم.",
+    "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "الدرجة الوظيفية المجمعة للأليلين الدوائيين (مثل CYP2D6 *1/*10 = 1.25 NM؛ *1/*1×N = UM؛ DPYD *1/HapB3 = 1.5).",
+    "Ir para Avaliação Completa": "الانتقال إلى التقييم الكامل",
+    "Todos os 11 capítulos lidos ✓": "تمت قراءة الفصول الـ 11 كلها ✓"
+  },
+  "patterns": [
+    [
+      "^Códon ([ACGU]{3}), codifica (.+)$",
+      "الكودون $1، يشفّر $2"
+    ],
+    [
+      "^([ACGU]{3}) → (.+) \\(([A-Z]+)\\)$",
+      "$1 → $2 ($3)"
+    ],
+    [
+      "^(.+) \\(([A-Z]{3}) · ([A-Z*])\\)$",
+      "$1 ($2 · $3)"
+    ],
+    [
+      "^Enviar ([ACGU]{3}) para a Bancada →$",
+      "إرسال $1 إلى المنصة ←"
+    ],
+    [
+      "^Inspecionar indivíduo ([IVX]+-\\d+)$",
+      "فحص الفرد $1"
+    ],
+    [
+      "^Célula ([A-Za-z]+)$",
+      "الخلية $1"
+    ],
+    [
+      "^Destacar fenótipo (.+)$",
+      "إبراز النمط الظاهري $1"
+    ],
+    [
+      "^Etapa (\\d+) \\(Reparo Celular\\): (.+)$",
+      "المرحلة $1 (الإصلاح الخلوي): $2"
+    ],
+    [
+      "^Diagrama 3D do processamento do pré-RNAm por splicing \\(Etapa (\\d+)/(\\d+)\\)$",
+      "مخطط ثلاثي الأبعاد لتضفير ما قبل mRNA (المرحلة $1/$2)"
+    ],
+    [
+      "^Esquema (\\w+) \\(Estágio (\\d+)/(\\d+)\\) com reparo (\\w+)$",
+      "مخطط $1 (المرحلة $2/$3) مع إصلاح $4"
+    ],
+    [
+      "^Esquema molecular 3D (\\w+) para (\\w+)$",
+      "مخطط جزيئي ثلاثي الأبعاد ($1) لـ $2"
+    ],
+    [
+      "^Esquema interativo de Regulação Gênica \\((\\w+)\\)$",
+      "مخطط تفاعلي لتنظيم الجينات ($1)"
+    ],
+    [
+      "^Comparação Purina vs Pirimidina: (.+) e (.+)$",
+      "مقارنة البيورين مقابل البيريميدين: $1 و $2"
+    ],
+    [
+      "^A=T \\((\\d+)%\\) · G=C \\((\\d+)%\\) · Purinas=50% = Pirimidinas · GC=(\\d+)% · ([\\d.]+) H/pb · Tm~([\\d.]+)°C \\(1× SSC, >50 pb\\)$",
+      "A=T ($1%) · G=C ($2%) · بيورينات=50% = بيريميدينات · GC=$3% · $4 H/bp · Tm~$5°C (1× SSC, >50 bp)"
+    ],
+    [
+      "^Passo B-DNA: 10,5 pb/volta · Diâmetro 2,0 nm · ([\\d.]+) H/pb$",
+      "خطوة B-DNA: 10.5 زوج/لفة · القطر 2.0 نانومتر · $1 H/bp"
+    ],
+    [
+      "^Em 1\\.000 indivíduos \\(população diploide\\): (\\d+) AA · (\\d+) Aa portadores · (\\d+) aa afetados \\(portadores superam afetados em ([\\d.]+)×\\)\\.$",
+      "من بين 1,000 فرد (مجتمع ثنائي الصيغة): $1 AA · $2 Aa حاملين · $3 aa مصابين (الحاملون يفوقون المصابين بمقدار $4×)."
+    ],
+    [
+      "^CASO CLÍNICO: (.+)$",
+      "حالة سريرية: $1"
+    ],
+    [
+      "^Pipeline clínico (.+)$",
+      "المسار السريري $1"
+    ]
+  ]
 }

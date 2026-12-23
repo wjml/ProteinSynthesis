@@ -95,7 +95,6 @@ async function postOfflineAuthToSw({ authorized, offlineToken = '', expiresAt = 
 export async function syncOfflineAuthorizationWithSw() {
   const stored = readStoredOfflineToken();
   if (!stored.token) {
-    await postOfflineAuthToSw({ authorized: false });
     return { authorized: false };
   }
   try {

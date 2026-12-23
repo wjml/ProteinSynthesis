@@ -583,7 +583,7 @@
     "HbAA (WT)": "HbAA (WT)",
     "WT Dig.": "WT 消化",
     "HbAS (Het)": "HbAS (Het)",
-    "Het WT/Mut": "Het WT/Mut",
+    "Het WT/Mut": "ヘテロ WT/Mut",
     "HbSS (Mut)": "HbSS (Mut)",
     "Atual Dig.": "現在 消化",
     "Sem Corte (ccc)": "未切断 (ccc)",
@@ -891,9 +891,9 @@
     "22q11.21": "22q11.21",
     "chr22:18.9–21.8 Mb (GRCh38)": "chr22:18.9–21.8 Mb (GRCh38)",
     "TBX1, COMT, HIRA": "TBX1, COMT, HIRA",
-    "Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb).": "正常 (46,XX/XY) — 解像度限界 (~5 Mb) を下回る 3.0 Mb の欠失。",
-    "2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada.": "2つの緑色シグナル (22q13コントロール) + 1つの赤色シグナルのみ (TUPLE1/TBX1) → 微小欠失確定。",
-    "Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "3.0 Mbにおける log₂(テスト/参照) ≈ −1.00 の急激な低下 (ヘテロ接合体の喪失)。",
+    "Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb).": "正常 (46,XX/XY) — 3.0 Mb 欠失は解像度限界 (~5 Mb) 未満。",
+    "2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada.": "緑シグナル2個（22q13 対照）＋赤シグナル1個のみ（TUPLE1/TBX1）→ 微小欠失確定。",
+    "Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "3.0 Mb にわたる log₂(検体/対照) ≈ −1.00 の急落（ヘテロ接合性欠失）。",
     "Síndrome de Williams-Beuren": "ウィリアムズ・ウーレン症候群",
     "7q11.23": "7q11.23",
     "chr7:73.3–74.8 Mb (GRCh38)": "chr7:73.3–74.8 Mb (GRCh38)",
@@ -1014,14 +1014,14 @@
     "Alta (excisão de ~24–32 nt)": "高（約24–32 nt の切除）",
     "G1 / S / G2 (GG-NER e TC-NER)": "G1 / S / G2期（GG-NER および TC-NER）",
     "Xeroderma Pigmentoso (XP) · Síndrome de Cockayne": "色素性乾皮症（XP） · コケイン症候群",
-    "Reparo de Pareamento Incorreto (MMR)": "ミスマッチ修復（MMR）",
-    "Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H)": "複製エラーおよびマイクロサテライト（MSI-H）における挿入/欠失ループ",
+    "Reparo de Pareamento Incorreto (MMR)": "ミスマッチ修復 (MMR)",
+    "Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H)": "複製エラーおよびマイクロサテライト挿入・欠失ループ (MSI-H)",
     "MutSα (MSH2–MSH6)": "MutSα（MSH2–MSH6）",
     "MutLα (MLH1–PMS2)": "MutLα（MLH1–PMS2）",
     "Pol δ + LIG1": "Pol δ + LIG1",
-    "Muito Alta (reduz erro em ~1000×)": "非常に高い（エラーを約1000分の1に削減）",
-    "Pós-replicativo (Fase S / G2)": "複製後（S期 / G2期）",
-    "Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "リンチ症候群（HNPCC — 大腸がんおよび子宮内膜がん）",
+    "Muito Alta (reduz erro em ~1000×)": "非常に高い（エラーを約1000倍低減）",
+    "Pós-replicativo (Fase S / G2)": "複製後（S / G2期）",
+    "Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "リンチ症候群（HNPCC — 大腸がん・子宮内膜がん）",
     "Recombinação Homóloga (HR)": "相同組換え (HR)",
     "Quebras de fita dupla (DSB) e colapso de forquilhas de replicação": "二重鎖切断 (DSB) と複製フォークの崩壊",
     "MRN (MRE11–RAD50–NBS1)": "MRN (MRE11–RAD50–NBS1)",
@@ -1054,8 +1054,8 @@
     "H3K9ac/H3K27ac ↑ (HAT)": "H3K9ac/H3K27ac ↑ (HAT)",
     "Histonas hipoacetiladas (HDAC)": "低アセチル化ヒストン (HDAC)",
     "Normal 15q11.2–q13.1 (Imprinting Balanceado)": "正常 15q11.2–q13.1 (バランスの取れたインプリンティング)",
-    "SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios": "活性型SNRPN/NDN (脱メチル化) · ニューロンで不活性化されたUBE3A",
-    "SNRPN metilado (silenciado) · UBE3A ativo em neurônios": "メチル化されたSNRPN (不活性化) · ニューロンで活性化されたUBE3A",
+    "SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios": "SNRPN/NDN 活性（脱メチル化）・ニューロンで UBE3A サイレンシング",
+    "SNRPN metilado (silenciado) · UBE3A ativo em neurônios": "SNRPN メチル化（サイレンシング）・ニューロンで UBE3A 活性",
     "Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal.": "SNRPN (父由来) およびUBE3A (母由来) の生理学的片アレル発現 → 正常表現型。",
     "MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.": "MS-MLPA: 50%非メチル化父由来アレル + 50%メチル化母由来アレル。",
     "Prader-Willi (Deleção Paterna 15q11-q13 · ~70%)": "プラダー・ウィリー症候群 (父由来15q11-q13欠失 · ~70%)",
@@ -1087,7 +1087,7 @@
     "XIST recobre o X inativo recrutando PRC2 (H3K27me3) e metilação de ilhas CpG": "XISTが不活性Xを覆い、PRC2 (H3K27me3) およびCpGアイランドのメチル化をリクルートする",
     "Compensação de dose gênica e mosaicismo funcional (ex.: pelagem cálico / portadoras DMD/G6PD).": "遺伝子用量補償と機能的モザイク現象 (例: キャリコ猫の毛色 / DMDやG6PDの保因者)。",
     "NMD Ativado (Degradação do RNAm)": "NMD活性化 (mRNA分解)",
-    "Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "機能喪失 (ハプロ不全): トランケート型ペプチドが蓄積する前にUPF1/SMG6を介して転写産物が分解される。",
+    "Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "機能喪失（ハプロ不全）：短縮ペプチドが蓄積する前に UPF1/SMG6 経路で転写産物が分解される。",
     "Escape Proximal ao Início (Lindeboom 2016): interação PABPC1/eIF4G ou reiniciação traducional em AUG alternativo reduz drasticamente eficiência do NMD.": "開始点近傍のエスケープ (Lindeboom 2016): PABPC1/eIF4G相互作用または代替AUGでの翻訳再開始により、NMD効率が劇的に低下する。",
     "Exceção clássica: presença de íntron/EJC na 3'-UTR após o PTC (seja no final do penúltimo éxon ou no último éxon) recruta UPF1 e desencadeia NMD.": "典型的な例外: PTCの下流の3'-UTRにおけるイントロン/EJCの存在 (倒から2番目のエキソンの末端または最終エキソン内) がUPF1をリクルートし、NMDを引き起こす。",
     "Escape ao NMD (PTC no Último Éxon)": "NMDエスケープ (最終エキソンのPTC)",
@@ -1159,7 +1159,7 @@
     "Espermatogênese": "精子形成",
     "Invisível (< 5 Mb)": "検出限界以下 (< 5 Mb)",
     "; pares 13–15 (D) e 21–22 (G) são acrocêntricos com satélites NOR.": "；第13–15 (D) および 第21–22 (G) 染色体はNORサテライトを持つロバートソン型アクロセントリック染色体である。",
-    "Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou \"HBB Diagnóstico (294 pb)\").": "プライマー対を設計するにはコード配列が少なくとも 28 nt 必要です (HBB 57 nt または \\\"HBB 診断 (294 pb)\\\" を使用してください)。",
+    "Sequência codificante precisa ter pelo menos 28 nt para desenhar um par de primers (use HBB 57 nt ou \"HBB Diagnóstico (294 pb)\").": "プライマー対を設計するにはコード配列が少なくとも 28 nt 必要です (HBB 57 nt または \\\"HBB 診断 (294 bp)\\\" を使用してください)。",
     "P · Patogênica (Classe 5)": "P · 病原性 (クラス 5)",
     "LP · Provavelmente Patogênica (Classe 4)": "LP · おそらく病原性 (クラス 4)",
     "VUS · Significado Incerto (Classe 3)": "VUS · 意義不明 (クラス 3)",
@@ -1167,25 +1167,63 @@
     "B · Benigna (Classe 1)": "B · 良性 (クラス 1)",
     "; evidências fortes conflitantes classificam como": "；相反する強いエビデンスによる分類：",
     "(cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em": "(cAMP-CAP + LacI解離)；trpLの 1–2 領域のポーズ後の 2–3 対合による転写アッテネーション",
-    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (ヌルアレル重複！)",
-    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (機能的重複 · AS ≥ 3.0)",
+    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N（欠損アレルの重複！）",
+    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N（機能的重複・AS ≥ 3.0）",
     "Codeína (Analgesia)": "コデイン (鎮痛)",
     "Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.": "注: 高純度腫瘍やLOHでは体細胞バリアントのVAFが40–85%に達することがある；正常生殖系列ペアリングがゴールドスタンダード。",
-    "× Codeína/Tamoxifeno;": "× Codeína/Tamoxifeno;",
+    "× Codeína/Tamoxifeno;": "× コデイン/タモキシフェン；",
     "Síndrome de DiGeorge / Velocardiofacial (22q11.21 · 3 Mb) • Bandas G: Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb). • FISH: 2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada. • aCGH: Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).": "Síndrome de DiGeorge / Velocardiofacial (22q11.21 · 3 Mb) • Bandas G: Normal (46,XX/XY) — deleção de 3,0 Mb abaixo do limite de resolução (~5 Mb). • FISH: 2 sinais verdes (controle 22q13) + apenas 1 sinal vermelho (TUPLE1/TBX1) → Microdeleção confirmada. • aCGH: Queda abrupta de log₂(Teste/Ref) ≈ −1,00 em 3,0 Mb (perda em heterozigose).",
     "Operon lac: selecione sua predição no quadro POE acima para revelar o nível de expressão. Trp escasso (↓ Trp-tRNA^Trp): TrpR inativo e ribossomo estaciona nos códons UGG-UGG (seg. 1 de trpL após pausa em 1–2); seg. 2 pareia com seg. 3 formando o grampo antiterminador 2–3 (trpEDCBA transcrito).": "lacオペロン: 上のPOEボックスで予測を選択すると発現レベルが表示されます。Trp欠乏（↓ Trp-tRNA^Trp）：TrpRが不活性となり、リボソームはUGG-UGGコドン（1–2での一時停止後のtrpLセグメント1）で停止します。セグメント2とセグメント3が対合して抗終結ヘアピン2–3を形成します（trpEDCBAが転写されます）。",
     "Reparo de Pareamento Incorreto (MMR) • Lesão-alvo: Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H) • Enzimas-chave: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • Fase do ciclo: Pós-replicativo (Fase S / G2) | Fidelidade: Muito Alta (reduz erro em ~1000×) • Síndrome clínica: Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)": "Reparo de Pareamento Incorreto (MMR) • Lesão-alvo: Erros de replicação e alças de inserção/deleção em microssatélites (MSI-H) • Enzimas-chave: MutSα (MSH2–MSH6) → MutLα (MLH1–PMS2) → EXO1 → PCNA → Pol δ + LIG1 • Fase do ciclo: Pós-replicativo (Fase S / G2) | Fidelidade: Muito Alta (reduz erro em ~1000×) • Síndrome clínica: Síndrome de Lynch (HNPCC — câncer colorretal e endometrial)",
-    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular) (Viabilidade: 6%) — PARPi aprisiona PARP1 em SSBs e gera gaps pós-replicativos de ssDNA; sem BRCA1/2 (LOH no tumor), HR falha e MMEJ/POLQ + NHEJ caótico levam à catástrofe mitótica.": "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular) (Viabilidade: 6%) — PARPi aprisiona PARP1 em SSBs e gera gaps pós-replicativos de ssDNA; sem BRCA1/2 (LOH no tumor), HR falha e MMEJ/POLQ + NHEJ caótico levam à catástrofe mitótica.",
+    "Letalidade Sintética (Tumor BRCA⁻/⁻ pós-LOH · Morte Celular) (Viabilidade: 6%) — PARPi aprisiona PARP1 em SSBs e gera gaps pós-replicativos de ssDNA; sem BRCA1/2 (LOH no tumor), HR falha e MMEJ/POLQ + NHEJ caótico levam à catástrofe mitótica.": "合成致死（LOH後 BRCA⁻/⁻ 腫瘍・細胞死）（生存率 6%）— PARPi が SSB に PARP1 を捕捉し複製後 ssDNA ギャップを生成；BRCA1/2 欠損により HR が破綻し、MMEJ/POLQ と無秩序な NHEJ が分裂期破綻を引き起こす。",
     "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Imprinting Balanceado)] Alelo Paterno: SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios | Alelo Materno: SNRPN metilado (silenciado) · UBE3A ativo em neurônios Clínica: Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)": "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Imprinting Balanceado)] Alelo Paterno: SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios | Alelo Materno: SNRPN metilado (silenciado) · UBE3A ativo em neurônios Clínica: Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)",
     "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390) Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390) Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.",
     "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD)) Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica. Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD)) Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica. Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)",
-    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo",
+    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 bp) · PAGE 12% (45 min): WT → [17 + 7 bp] | Atual → [24 bp] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 bp, Het WT/Mut: 7 bp — aumente % ou reduza tempo",
     "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "母系遺伝のみ（卵母細胞由来のmtDNA）：影響を受けた母親はすべての息子と娘に100%伝達し、影響を受けた父親（例：II-2 → III-5、III-6）は0%伝達します。",
-    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.": "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.",
-    "MMR (Reparo de Pareamento Incorreto)": "MMR (Reparo de Pareamento Incorreto)",
-    "LETALIDADE SINTÉTICA": "LETALIDADE SINTÉTICA",
-    "Pós-replicativo": "Pós-replicativo",
-    "Muito Alta": "Muito Alta"
+    "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.": "ベイズ推定（罹患同胞 aa を持つ非罹患 II-1）：P(Aa | 非aa) = 2/3 (66.7%)。一般集団 (q = 0.02) ではホモ接合 q² = 0.04%、保因者 2pq = 3.9%。",
+    "MMR (Reparo de Pareamento Incorreto)": "MMR（ミスマッチ修復）",
+    "LETALIDADE SINTÉTICA": "合成致死",
+    "Pós-replicativo": "複製後",
+    "Muito Alta": "非常に高い",
+    "Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)!": "HbA (CTGAG) を切断するが HbS (CTGTG) では切断部位を失う！",
+    "Frequência alélica > 5% em gnomAD (stand-alone benigna; exceções ClinGen p/ seleção balanceada como HBB rs334)": "gnomAD アレル頻度 > 5%（単独で良性；HBB rs334 などの平衡選択には ClinGen 例外あり）",
+    "CYP2C19 · Clopidogrel (Antiplaquetário)": "CYP2C19・クロピドグレル（抗血小板薬）",
+    "Clopidogrel (Antiplaquetário)": "クロピドグレル（抗血小板薬）",
+    "Bioativação hepática (Codeína → Morfina; Tamoxifeno → Endoxifeno)": "肝臓での生体活性化（コデイン → モルヒネ；タモキシフェン → エンドキシフェン）",
+    "Bioativação hepática do pró-fármaco Clopidogrel em metabólito tiol ativo (inibição P2Y12)": "プロドラッグ クロピドグレルの肝臓での活性チオール代謝物への変換（P2Y12阻害）",
+    "Terapêutica": "治療域",
+    "Usar dose padrão conforme bula.": "添付文書通りの標準用量を使用。",
+    "Usar Clopidogrel em dose padrão (75 mg/dia).": "クロピドグレル標準用量（75 mg/日）を使用。",
+    "EVITAR Clopidogrel: alto risco de trombose de stent; prescrever Prasugrel ou Ticagrelor.": "クロピドグレル回避：ステント血栓症の高リスク；プラスグレルまたはチカグレロルを処方。",
+    "*1/*1 (Normal × Normal)": "*1/*1（正常 × 正常）",
+    "*1/*10 (Normal × Reduzido *10 · AS 1.25)": "*1/*10（正常 × 低下 *10・AS 1.25）",
+    "*1/*4 (Normal × Nulo · AS 1.0)": "*1/*4（正常 × 欠損・AS 1.0）",
+    "*4/*4 (Nulo × Nulo · AS 0.0)": "*4/*4（欠損 × 欠損・AS 0.0）",
+    "*1/*2 (Normal × Splicing Nulo *2)": "*1/*2（正常 × スプライシング欠損 *2）",
+    "*2/*2 (Nulo × Nulo · c.681G>A)": "*2/*2（欠損 × 欠損・c.681G>A）",
+    "*1/*17 (Normal × Aumento *17)": "*1/*17（正常 × 活性亢進 *17）",
+    "*17/*17 (Aumento × Aumento)": "*17/*17（活性亢進 × 活性亢進）",
+    "Metabolizador Rápido (RM)": "高活性代謝型 (RM)",
+    "Falha Terapêutica (Trombose)": "治療失敗（血栓症）",
+    "Terapêutica (↑ Sangramento)": "治療域（↑ 出血リスク）",
+    "Síndrome de DiGeorge / Velocardiofacial (22q11.21 · 3 Mb)": "ディジョージ / 口蓋心顔面症候群 (22q11.21・3 Mb)",
+    "Bandas G": "Gバンド法",
+    "Lesão-alvo": "標的損傷",
+    "Enzimas-chave": "主要酵素",
+    "Fase do ciclo": "細胞周期",
+    "Fidelidade": "忠実度",
+    "Síndrome clínica": "臨床症候群",
+    "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT))": "開放型ユークロマチン（プロモーター接近可能・Pol II 活性）（プロモーター CpG アイランド低メチル化・H3K9ac/H3K27ac ↑ (HAT)）",
+    "[Normal 15q11.2–q13.1 (Imprinting Balanceado)]": "[正常 15q11.2–q13.1（平衡インプリンティング）]",
+    "Alelo Paterno": "父由来アレル",
+    "Alelo Materno": "母由来アレル",
+    "Clínica": "臨床所見",
+    "Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)": "父由来 SNRPN と母由来 UBE3A の生理的片アレル発現 → 正常表現型。（MS-MLPA：父由来非メチル化 50% ＋ 母由来メチル化 50%）",
+    "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390)": "NMD 活性化（最終ジャンクション上流 130 nt > 55 nt）（エクソン 2・最終ジャンクション nt 390）",
+    "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD))": "HTT (4p16.3)・ハンチントン病（CAG 反復・常染色体優性 (AD)）",
+    "Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica.": "閾値超え (40×)：完全浸透および体細胞・減数分裂不安定性。",
+    "Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "表現促進（父系伝達）：G1（祖父母）42×（完全病原域）→ G2（親）51×（完全病原域）→ G3（子）60×（完全病原域）"
   },
   "patterns": [
     [
@@ -1479,6 +1517,102 @@
     [
       "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
       "ベイズ事後確率 (Tavtigian): $1"
+    ],
+    [
+      "^Ribossomo em trpL \\(UGG-UGG\\): (.+)$",
+      "trpL (UGG-UGG) のリボソーム: $1"
+    ],
+    [
+      "^Fármaco: (.+)$",
+      "薬剤: $1"
+    ],
+    [
+      "^Mecanismo: (.+)$",
+      "作用機序: $1"
+    ],
+    [
+      "^Zona Clínica: (.+)$",
+      "臨床ゾーン: $1"
+    ],
+    [
+      "^Conduta CPIC: (.+)$",
+      "CPIC 推奨: $1"
+    ],
+    [
+      "^CPIC · ([A-Z0-9_/]+) \\[([^\\]]+)\\] → (.+)$",
+      "CPIC · $1 [$2] → $3"
+    ],
+    [
+      "^(.+) \\(linear\\)$",
+      "$1 (直鎖状)"
+    ],
+    [
+      "^(.+) \\(circular\\)$",
+      "$1 (環状)"
+    ],
+    [
+      "^Marcador: (\\d+) pb · Rf ([\\d.]+)$",
+      "マーカー: $1 bp · Rf $2"
+    ],
+    [
+      "^(.+): (\\d+) pb · Rf ([\\d.]+)$",
+      "$1: $2 bp · Rf $3"
+    ],
+    [
+      "^(\\d+)pb$",
+      "$1bp"
+    ],
+    [
+      "^(\\d+) pb ↓$",
+      "$1 bp ↓"
+    ],
+    [
+      "^XC ~(\\d+)pb$",
+      "XC ~$1bp"
+    ],
+    [
+      "^BPB ~(\\d+)pb$",
+      "BPB ~$1bp"
+    ],
+    [
+      "^(\\d+)–(\\d+) / (\\d+) pb · Het @(\\d+)$",
+      "$1–$2 / $3 bp · Het @$4"
+    ],
+    [
+      "^Genes ligados a (\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\.\\)$",
+      "連鎖遺伝子 $1% 組換え ($2 m.u.)"
+    ],
+    [
+      "^Recombinantes: (\\d+(?:\\.\\d+)?)%$",
+      "組換え型: $1%"
+    ],
+    [
+      "^Parentais: (\\d+(?:\\.\\d+)?)%$",
+      "親型: $1%"
+    ],
+    [
+      "^Ordem deduzida: (.+) \\(gene central: ([A-Z]) · (.+)\\)$",
+      "推定順序: $1（中央遺伝子: $2・$3）"
+    ],
+    [
+      "^Parentais: ([^ ]+) \\((\\d+)\\)$",
+      "親型: $1 ($2)"
+    ],
+    [
+      "^Distâncias: ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\) & ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\)$",
+      "距離: $1 cM (Kosambi $2 / Haldane $3) & $4 cM (Kosambi $5 / Haldane $6)"
+    ],
+    [
+      "^LOD₁ = ([\\d.]+), LOD₂ = ([\\d.]+) \\(Ligação Significativa Z ≥ 3 ✓\\)$",
+      "LOD₁ = $1, LOD₂ = $2（有意な連鎖 Z ≥ 3 ✓）"
+    ],
+    [
+      "^\\[([^\\]]+) pb\\]$",
+      "[$1 bp]"
+    ],
+    [
+      "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
+      "⚠ ランオフ（ゲル外流出）: $1 — 濃度%を上げるか時間を短縮してください"
     ]
   ]
 }

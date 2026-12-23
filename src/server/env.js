@@ -160,6 +160,7 @@ export function loadEnvConfig(rawEnv = process.env) {
     sessionSecret: String(rawEnv.SESSION_SECRET || '').trim() || EPHEMERAL_SECRET,
     hasExplicitSessionSecret: Boolean(String(rawEnv.SESSION_SECRET || '').trim()),
     sessionTokenTtlSec: parseIntClamped(rawEnv.SESSION_TOKEN_TTL_SEC, 900, 60, 86_400),
+    sessionBindIp: parseBool(rawEnv.SESSION_BIND_IP, true),
     adminPasswordHash: String(rawEnv.ADMIN_PASSWORD_HASH || '').trim(),
     adminSessionTtlSec: parseIntClamped(rawEnv.ADMIN_SESSION_TTL_SEC, 28_800, 300, 604_800),
     adminLockoutMs: parseIntClamped(rawEnv.ADMIN_LOCKOUT_MS, 900_000, 10_000, 86_400_000),

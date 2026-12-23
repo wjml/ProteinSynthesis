@@ -506,5 +506,6 @@
     ", text =": ", text =",
     "Iniciar Mini-Tour Ao Vivo do Módulo Atual": "Запустить живой мини-тур текущего модуля",
     "Pesquisa, Biotecnologia & Clínica": "Исследования, биотехнологии и клиника"
-  }
+  },
+  "patterns": []
 }

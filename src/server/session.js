@@ -85,7 +85,7 @@ export function verifyBootCookieValue(cfg, cookieVal, { userAgent = '', ip = '',
   if (payload.ua !== computeUaHash(userAgent)) {
     return { ok: false, reason: 'ua_mismatch' };
   }
-  if (payload.ip && payload.ip !== extractIpPrefix(ip)) {
+  if (cfg?.sessionBindIp !== false && payload.ip && payload.ip !== extractIpPrefix(ip)) {
     return { ok: false, reason: 'ip_mismatch' };
   }
   return { ok: true, payload };
@@ -139,7 +139,7 @@ export function verifyEphemeralToken(cfg, token, { userAgent = '', ip = '', nowM
   if (payload.ua !== computeUaHash(userAgent)) {
     return { ok: false, reason: 'ua_mismatch' };
   }
-  if (payload.ip && payload.ip !== extractIpPrefix(ip)) {
+  if (cfg?.sessionBindIp !== false && payload.ip && payload.ip !== extractIpPrefix(ip)) {
     return { ok: false, reason: 'ip_mismatch' };
   }
   return { ok: true, payload };

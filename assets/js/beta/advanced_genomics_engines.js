@@ -475,6 +475,20 @@ export const PGX_GENES = {
       '*1/*2A': { label: '*1/*2A (Deficiência Parcial · AS 1.0)', score: 1.0, phenotype: 'Metabolizador Intermediário (IM)', zone: 'Toxicidade Hematológica/GI', pct: 78, tone: 'warn', rec: 'Reduzir dose inicial de 5-FU / Capecitabina em 50% e titular conforme tolerância.' },
       '*2A/*2A': { label: '*2A/*2A (Nulo · AS 0.0)', score: 0.0, phenotype: 'Metabolizador Lento (PM)', zone: 'Toxicidade Sistêmica Fatal', pct: 98, tone: 'danger', rec: 'CONTRAINDICADO: risco grave de neutropenia febril e mucosite fatal; escolher esquema alternativo.' }
     }
+  },
+  CYP2C19: {
+    id: 'CYP2C19',
+    gene: 'CYP2C19 (c.681G>A *2 / −806C>T *17)',
+    usesAs: false,
+    drug: 'Clopidogrel (Antiplaquetário)',
+    role: 'Bioativação hepática do pró-fármaco Clopidogrel em metabólito tiol ativo (inibição P2Y12)',
+    diplotypes: {
+      '*1/*1': { label: '*1/*1 (Normal × Normal)', score: 2.0, phenotype: 'Metabolizador Normal (NM)', zone: 'Terapêutica', pct: 54, tone: 'success', rec: 'Usar Clopidogrel em dose padrão (75 mg/dia).' },
+      '*1/*2': { label: '*1/*2 (Normal × Splicing Nulo *2)', score: 1.0, phenotype: 'Metabolizador Intermediário (IM)', zone: 'Resposta Reduzida', pct: 30, tone: 'warn', rec: 'CPIC 2022: em síndrome coronariana aguda/stent, evitar Clopidogrel; preferir Prasugrel ou Ticagrelor.' },
+      '*2/*2': { label: '*2/*2 (Nulo × Nulo · c.681G>A)', score: 0.0, phenotype: 'Metabolizador Lento (PM)', zone: 'Falha Terapêutica (Trombose)', pct: 9, tone: 'danger', rec: 'EVITAR Clopidogrel: alto risco de trombose de stent; prescrever Prasugrel ou Ticagrelor.' },
+      '*1/*17': { label: '*1/*17 (Normal × Aumento *17)', score: 2.5, phenotype: 'Metabolizador Rápido (RM)', zone: 'Terapêutica', pct: 68, tone: 'success', rec: 'Usar Clopidogrel em dose padrão; monitorar risco leve de sangramento.' },
+      '*17/*17': { label: '*17/*17 (Aumento × Aumento)', score: 3.0, phenotype: 'Metabolizador Ultrarrápido (UM)', zone: 'Terapêutica (↑ Sangramento)', pct: 78, tone: 'warn', rec: 'Dose padrão de Clopidogrel (CPIC); atenção clínica a sangramento em pacientes de alto risco.' }
+    }
   }
 };
 

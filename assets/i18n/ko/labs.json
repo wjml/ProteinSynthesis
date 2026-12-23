@@ -1167,7 +1167,7 @@
     "B · Benigna (Classe 1)": "B · 양성 (클래스 1)",
     "; evidências fortes conflitantes classificam como": "; 상충되는 강력한 증거로 인해 다음으로 분류됨",
     "(cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em": "(cAMP-CAP + LacI 방출); 다음에서의 2–3 대 3–4 염기쌍 형성에 의한 전사 조절 완화",
-    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (널 대립유전자 중복!)",
+    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (결실 대립유전자 중복!)",
     "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (기능적 중복 · AS ≥ 3.0)",
     "Codeína (Analgesia)": "코데인 (진통)",
     "Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.": "참고: 순도가 높거나 LOH가 있는 종양에서 체세포 변이는 VAF 40–85%에 도달할 수 있으며, 정상 생식계열 대조군과의 비교가 표준입니다.",
@@ -1185,7 +1185,28 @@
     "MMR (Reparo de Pareamento Incorreto)": "MMR (미스매치 복구)",
     "LETALIDADE SINTÉTICA": "합성 치사",
     "Pós-replicativo": "복제 후기",
-    "Muito Alta": "매우 높음"
+    "Muito Alta": "매우 높음",
+    "Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)!": "HbA (CTGAG)를 절단하지만 HbS (CTGTG)에서는 절단 부위를 잃음!",
+    "Frequência alélica > 5% em gnomAD (stand-alone benigna; exceções ClinGen p/ seleção balanceada como HBB rs334)": "gnomAD 대립유전자 빈도 > 5% (단독 양성; HBB rs334 등 균형 선택 ClinGen 예외)",
+    "CYP2C19 · Clopidogrel (Antiplaquetário)": "CYP2C19 · 클로피도그렐 (항혈소판제)",
+    "Clopidogrel (Antiplaquetário)": "클로피도그렐 (항혈소판제)",
+    "Bioativação hepática (Codeína → Morfina; Tamoxifeno → Endoxifeno)": "간 생체활성화 (코데인 → 모르핀; 타목시펜 → 엔독시펜)",
+    "Bioativação hepática do pró-fármaco Clopidogrel em metabólito tiol ativo (inibição P2Y12)": "전구약물 클로피도그렐의 간 활성 티올 대사체 전환 (P2Y12 억제)",
+    "Terapêutica": "치료 범위",
+    "Usar dose padrão conforme bula.": "허가사항에 따른 표준 용량 사용.",
+    "Usar Clopidogrel em dose padrão (75 mg/dia).": "클로피도그렐 표준 용량(75 mg/일) 사용.",
+    "EVITAR Clopidogrel: alto risco de trombose de stent; prescrever Prasugrel ou Ticagrelor.": "클로피도그렐 회피: 스텐트 혈전증 고위험; 프라수그렐 또는 티카그렐러 처방.",
+    "*1/*1 (Normal × Normal)": "*1/*1 (정상 × 정상)",
+    "*1/*10 (Normal × Reduzido *10 · AS 1.25)": "*1/*10 (정상 × 감소 *10 · AS 1.25)",
+    "*1/*4 (Normal × Nulo · AS 1.0)": "*1/*4 (정상 × 결실 · AS 1.0)",
+    "*4/*4 (Nulo × Nulo · AS 0.0)": "*4/*4 (결실 × 결실 · AS 0.0)",
+    "*1/*2 (Normal × Splicing Nulo *2)": "*1/*2 (정상 × 스플라이싱 결실 *2)",
+    "*2/*2 (Nulo × Nulo · c.681G>A)": "*2/*2 (결실 × 결실 · c.681G>A)",
+    "*1/*17 (Normal × Aumento *17)": "*1/*17 (정상 × 증가 *17)",
+    "*17/*17 (Aumento × Aumento)": "*17/*17 (증가 × 증가)",
+    "Metabolizador Rápido (RM)": "신속 대사형 (RM)",
+    "Falha Terapêutica (Trombose)": "치료 실패 (혈전증)",
+    "Terapêutica (↑ Sangramento)": "치료 범위 (↑ 출혈 위험)"
   },
   "patterns": [
     [
@@ -1479,6 +1500,102 @@
     [
       "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
       "베이지안 사후 확률(Tavtigian): $1"
+    ],
+    [
+      "^Ribossomo em trpL \\(UGG-UGG\\): (.+)$",
+      "trpL (UGG-UGG) 리보솜: $1"
+    ],
+    [
+      "^Fármaco: (.+)$",
+      "약물: $1"
+    ],
+    [
+      "^Mecanismo: (.+)$",
+      "작용 기전: $1"
+    ],
+    [
+      "^Zona Clínica: (.+)$",
+      "임상 구간: $1"
+    ],
+    [
+      "^Conduta CPIC: (.+)$",
+      "CPIC 권고: $1"
+    ],
+    [
+      "^CPIC · ([A-Z0-9_/]+) \\[([^\\]]+)\\] → (.+)$",
+      "CPIC · $1 [$2] → $3"
+    ],
+    [
+      "^(.+) \\(linear\\)$",
+      "$1 (선형)"
+    ],
+    [
+      "^(.+) \\(circular\\)$",
+      "$1 (원형)"
+    ],
+    [
+      "^Marcador: (\\d+) pb · Rf ([\\d.]+)$",
+      "마커: $1 bp · Rf $2"
+    ],
+    [
+      "^(.+): (\\d+) pb · Rf ([\\d.]+)$",
+      "$1: $2 bp · Rf $3"
+    ],
+    [
+      "^(\\d+)pb$",
+      "$1bp"
+    ],
+    [
+      "^(\\d+) pb ↓$",
+      "$1 bp ↓"
+    ],
+    [
+      "^XC ~(\\d+)pb$",
+      "XC ~$1bp"
+    ],
+    [
+      "^BPB ~(\\d+)pb$",
+      "BPB ~$1bp"
+    ],
+    [
+      "^(\\d+)–(\\d+) / (\\d+) pb · Het @(\\d+)$",
+      "$1–$2 / $3 bp · 이형 @$4"
+    ],
+    [
+      "^Genes ligados a (\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\.\\)$",
+      "연관 유전자 $1% 재조합 ($2 m.u.)"
+    ],
+    [
+      "^Recombinantes: (\\d+(?:\\.\\d+)?)%$",
+      "재조합형: $1%"
+    ],
+    [
+      "^Parentais: (\\d+(?:\\.\\d+)?)%$",
+      "부모형: $1%"
+    ],
+    [
+      "^Ordem deduzida: (.+) \\(gene central: ([A-Z]) · (.+)\\)$",
+      "추정 순서: $1 (중앙 유전자: $2 · $3)"
+    ],
+    [
+      "^Parentais: ([^ ]+) \\((\\d+)\\)$",
+      "부모형: $1 ($2)"
+    ],
+    [
+      "^Distâncias: ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\) & ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\)$",
+      "거리: $1 cM (Kosambi $2 / Haldane $3) & $4 cM (Kosambi $5 / Haldane $6)"
+    ],
+    [
+      "^LOD₁ = ([\\d.]+), LOD₂ = ([\\d.]+) \\(Ligação Significativa Z ≥ 3 ✓\\)$",
+      "LOD₁ = $1, LOD₂ = $2 (유의한 연관 Z ≥ 3 ✓)"
+    ],
+    [
+      "^\\[([^\\]]+) pb\\]$",
+      "[$1 bp]"
+    ],
+    [
+      "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
+      "⚠ 런오프(겔 이탈): $1 — 농도%를 높이거나 시간을 줄이세요"
     ]
   ]
 }

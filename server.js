@@ -479,8 +479,13 @@ export function createApp(cfg = env) {
     app.use('/assets/fonts', express.static(path.join(distDir, 'assets/fonts'), immutableStaticOpts));
     app.use('/assets/images', express.static(path.join(distDir, 'assets/images'), immutableStaticOpts));
     const distI18nDir = path.join(distDir, 'assets/i18n');
-    app.use('/assets/i18n', createPrecompressedStaticMiddleware(distI18nDir, { maxAgeSec: 604800 }));
-    app.use('/assets/i18n', express.static(distI18nDir, immutableStaticOpts));
+    app.use('/assets/i18n', createPrecompressedStaticMiddleware(distI18nDir, { maxAgeSec: 0 }));
+    app.use('/assets/i18n', express.static(distI18nDir, {
+      dotfiles: 'ignore',
+      index: false,
+      etag: true,
+      setHeaders: (res) => { res.setHeader('Cache-Control', 'no-cache'); }
+    }));
     // Bloqueio explícito de fontes brutos da aplicação principal quando servindo dist/
     app.use(['/assets/js/beta', '/assets/js/shared', '/assets/style/beta', '/assets/style/beta.css', '/assets/style/fonts.css'], (req, res) => {
       return res.status(404).end();
@@ -494,7 +499,12 @@ export function createApp(cfg = env) {
   } else {
     app.use('/assets/fonts', express.static(path.join(__dirname, 'assets/fonts'), immutableStaticOpts));
     app.use('/assets/images', express.static(path.join(__dirname, 'assets/images'), immutableStaticOpts));
-    app.use('/assets/i18n', express.static(path.join(__dirname, 'assets/i18n'), immutableStaticOpts));
+    app.use('/assets/i18n', express.static(path.join(__dirname, 'assets/i18n'), {
+      dotfiles: 'ignore',
+      index: false,
+      etag: true,
+      setHeaders: (res) => { res.setHeader('Cache-Control', 'no-cache'); }
+    }));
     app.use('/assets', express.static(path.join(__dirname, 'assets'), {
       dotfiles: 'ignore',
       index: false,

@@ -873,7 +873,13 @@
     "para": "〜へ",
     "para ver atalhos de teclado": "キーボードショートカットを表示するには",
     "Sem códon de início (AUG)": "開始コドン（AUG）なし",
-    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "母系遺伝のみ（卵母細胞由来のmtDNA）：影響を受けた母親はすべての息子と娘に100%伝達し、影響を受けた父親（例：II-2 → III-5、III-6）は0%伝達します。"
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "母系遺伝のみ（卵母細胞由来のmtDNA）：影響を受けた母親はすべての息子と娘に100%伝達し、影響を受けた父親（例：II-2 → III-5、III-6）は0%伝達します。",
+    "Compartimento": "区画",
+    "Parar": "停止",
+    "Ouvir resumo deste capítulo em voz alta": "章の要約を音声で聞く",
+    "Difícil": "難しい",
+    "Acoplamento (ABC / abc)": "シス型連鎖 (ABC / abc)",
+    "coeficiente de endogamia da prole": "子の近交係数"
   },
   "patterns": [
     [
@@ -1015,6 +1021,26 @@
     [
       "^\\(([^)]+)\\)$",
       "($1)"
+    ],
+    [
+      "^(\\d+)/(\\d+) lidos$",
+      "$1/$2 読了"
+    ],
+    [
+      "^Capítulo (\\d+) de (\\d+)$",
+      "第$1章 / 全$2章"
+    ],
+    [
+      "^DNA: Bancada \\((\\d+) nt\\)$",
+      "DNA: ワークベンチ ($1 nt)"
+    ],
+    [
+      "^Compartimento: (.+)$",
+      "細胞区画: $1"
+    ],
+    [
+      "^(\\d+) pontes H$",
+      "水素結合 $1本"
     ]
   ]
 }

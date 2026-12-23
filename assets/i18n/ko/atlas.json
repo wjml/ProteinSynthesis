@@ -321,7 +321,7 @@
     "Diferencie controle negativo/positivo no operon lac, atenuação 2–3 vs 3–4 em trpL, letalidade sintética e a regra 50–55 nt do NMD.": "lac 오페론의 음성/양성 조절, trpL의 2–3 vs 3–4 감쇠, 합성 치사, 그리고 NMD의 50–55 nt 규칙을 구분해 보세요.",
     "Compare pró-fármaco (CYP2D6/Codeína) vs eliminação (DPYD/5-FU), interprete VAF/SOR no VCF e diferencie pré-mutação vs mutação completa CGG.": "전구약물(CYP2D6/코데인)과 약물 제거(DPYD/5-FU)를 비교하고, VCF의 VAF/SOR을 해석하며, CGG 전변이와 완전변이를 구분해 보세요.",
     "Dogma Central (Crick, 1958)": "중심 원리 (크릭, 1958)",
-    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "유전 정보의 방향성 있는 흐름을 설명합니다. DNA는 DNA로 복제되고 RNA로 전사되며 단백질로 번역되며, 결코 단백질에서 핵산으로 되돌아가지 않습니다.",
+    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "유전 정보의 방향성 흐름을 설명: DNA는 DNA로 복제되고 RNA로 전사되어 단백질로 번역되며, 단백질에서 핵산으로 역전되지 않습니다.",
     "Transcrição Reversa": "역전사",
     "Exceção especializada catalisada pela Transcriptase Reversa (em retrovírus como HIV e na Telomerase TERT), sintetizando DNA complementar (cDNA) a partir de um molde de RNA.": "역전사효소(HIV와 같은 레트로바이러스 및 텔로머레이스 TERT)가 촉매하는 특수한 예외 경로로, RNA 주형으로부터 상보적 DNA(cDNA)를 합성합니다.",
     "Compartimentação Eucariótica": "진핵세포의 구획화",
@@ -357,7 +357,7 @@
     "Escala de Kyte-Doolittle que mede se um aminoácido é hidrofílico (negativo, solúvel em água) ou hidrofóbico (positivo).": "아미노산이 친수성(음수, 수용성)인지 소수성(양수)인지를 측정하는 카이트-둘리틀(Kyte-Doolittle) 척도입니다.",
     "PAM (5'-NGG-3')": "PAM (5'-NGG-3')",
     "DSB (Quebra Dupla Fita)": "DSB (이중가닥 절단)",
-    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "Double-Strand Break — Cas9이 PAM 바로 앞 정확히 3염기쌍 위치에서 DNA 두 가닥을 동시에 절단하는 현상입니다.",
+    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "이중가닥 절단 — Cas9가 PAM 상류 정확히 3염기쌍 위치에서 두 DNA 가닥을 동시에 절단합니다.",
     "Região Seed (8–10 nt)": "시드 영역 (8–10 nt)",
     "NHEJ vs. HDR": "NHEJ vs HDR",
     "Notação B_E_": "B_E_ 표기법",
@@ -901,6 +901,116 @@
     "CPIC Nível 1A · AS = 0": "CPIC 레벨 1A · AS = 0",
     "CPIC Activity Score = 0": "CPIC 활성 점수 = 0",
     "Metabolizador Pobre (PM · Activity Score = 0) não bioativa o pró-fármaco Clopidogrel — diretriz CPIC Nível 1A (classificação farmacogenética, não ACMG mendeliana) recomenda trocar o antiplaquetário.": "기타 대사자(PM · 활동 점수 = 0)는 전구약물 클로피도그렐을 활성화하지 못합니다 — CPIC 레벨 1A 지침(멘델식 ACMG가 아닌 약물유전학적 분류)에 따라 항혈소판제 교체를 권장합니다.",
-    "3. LAUDO & CONDUTA": "3. 판정 및 처방"
-  }
+    "3. LAUDO & CONDUTA": "3. 판정 및 처방",
+    "clique para detalhar; clique duas vezes para abrir o simulador": "클릭하여 상세 보기; 더블 클릭하여 시뮬레이터 열기",
+    "duplo clique abre o simulador": "더블 클릭 시 시뮬레이터 열림",
+    "A RNA Polimerase sintetiza RNA 5'→3' a partir da fita molde 3'→5'; em eucariotos, Cap 5', Splicing e Cauda Poli-A geram RNAm maduro.": "RNA 중합효소는 3'→5' 주형 가닥에서 5'→3' RNA를 합성하며, 진핵생물에서는 5' 캡, 스플라이싱, 폴리-A 꼬리를 거쳐 성숙 mRNA가 됩니다.",
+    "Helicase abre a hélice; DNA Pol ε/δ (eucariotos) e DNA Pol III (bactérias) sintetizam a fita líder contínua e a fita tardia em fragmentos de Okazaki unidos pela DNA Ligase.": "헬리케이스가 나선을 풀고 DNA 중합효소 ε/δ(진핵)와 DNA Pol III(세균)가 연속 선도 가닥과 DNA 리게이스로 연결되는 오카자키 절편 지연 가닥을 합성합니다.",
+    "Desmarque \"Aplicar Splicing\" acima para ver os íntrons (GU·A·AG) ainda presos; ao marcar, apenas os éxons permanecem no RNAm maduro.": "위의 \"스플라이싱 적용\"을 해제하면 인트론(GU·A·AG)이 남아 있는 상태를 볼 수 있으며, 체크하면 성숙 mRNA에 엑손만 남습니다.",
+    "tRNA transporta aminoácidos específicos via anticódon; rRNA compõe a subunidade catalítica do ribossomo.": "tRNA는 안티코돈을 통해 특정 아미노산을 운반하고, rRNA는 리보솜의 촉매 소단위를 구성합니다.",
+    "O spliceossomo (snRNAs) reconhece o ponto de ramificação A e permite múltiplas isoformas proteicas; miRNAs regulam a tradução.": "스플라이소좀(snRNA)은 분지점 A를 인식해 다양한 단백질 이성질체를 생성하며, miRNA는 번역을 조절합니다.",
+    "Roda interativa do código genético (Padrão #1 · 5' para 3')": "대화형 유전 암호 휠 (표준 #1 · 5'에서 3'으로)",
+    "61 códons codificantes mapeiam 20 aminoácidos; trocas na 3ª base (": "61개 암호화 코돈이 20종 아미노산에 대응하며 3번째 염기 변화(",
+    "posição wobble": "워블 위치",
+    ") costumam manter o mesmo aminoácido.": ")는 대개 같은 아미노산을 유지합니다.",
+    "Códons raros reduzem a velocidade ribossomal durante o enovelamento; mutações fora de múltiplo de 3 deslocam todo o ORF.": "희귀 코돈은 접힘 중 리보솜 속도를 늦추며, 3의 배수가 아닌 변이는 전체 ORF를 이동시킵니다.",
+    ", Beta-Talassemia); perdas de 3 bases removem 1 resíduo (ΔF508).": ", 베타-지중해빈혈); 3염기 결실은 1개 잔기를 제거합니다 (ΔF508).",
+    "Na HbS (c.20A>T; HGVS p.Glu7Val = Glu6Val na β-globina madura pós-clivagem da Met1), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; na fibrose cística (CFTR c.1521_1523delCTT / p.Phe508del), o canal fica retido no RE; em β⁰-talassemia (HBB real c.47G>A / p.Trp16*, códon 16 do éxon 1), NMD degrada o mRNA; variantes +1G>A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.": "HbS (c.20A>T; p.Glu7Val)에서는 Glu (-3.5) → Val (+4.2)이 소수성 부위를 만들고, 낭성섬유증(CFTR p.Phe508del)에서는 채널이 소포체에 정체되며, β⁰-지중해빈혈(HBB c.47G>A / p.Trp16*)에서는 NMD가 mRNA를 분해합니다. ACMG/AMP는 양성, VUS, 병원성으로 분류합니다.",
+    "Motivo Adjacente ao Protoespaçador obrigatório para a Cas9 reconhecer o alvo; \"N\" significa qualquer base (A, T, C ou G).": "Cas9 표적 인식에 필수적인 프로토스페이서 인접 모티프; \"N\"은 임의의 염기(A, T, C, G)를 의미합니다.",
+    "Trecho do RNA guia colado ao PAM onde qualquer erro de pareamento impede o corte; essencial para evitar cortes off-target.": "PAM에 인접한 가이드 RNA 구간으로 불일치가 있으면 절단을 차단하며 오프타겟 방지에 필수적입니다.",
+    "Sem a sequência": "서열 없이는",
+    ") adjacente, a Cas9 não abre a dupla-hélice; o corte ocorre exatamente 3 pb a montante do PAM.": ")가 인접하지 않으면 Cas9가 이중나선을 열지 못하며, 절단은 PAM 상류 정확히 3 bp에서 일어납니다.",
+    "região seed": "시드 영역",
+    "5'-TTTV-3' e Base/Prime Editing editam bases sem gerar": "5'-TTTV-3' 및 염기/프라임 편집은 생성하지 않고 염기를 편집합니다:",
+    "Na dominância incompleta o heterozigoto é intermediário; na": "불완전 우성에서는 이형접합자가 중간형을 보이며,",
+    "codominância": "공동우성",
+    "(IᴬIᴮ) ambos os produtos gênicos se expressam juntos.": "(IᴬIᴮ)에서는 두 유전자 산물이 함께 발현됩니다.",
+    "ocorre quando um lócus mascara outro gene não-alelo na via (ex.: ee em labradores); pleiotropia e penetrância modulam a expressão.": "한 유전자좌가 경로 내 다른 비대립 유전자를 가리는 현상(예: 래브라도의 ee)이며, 다면발현과 침투도가 발현을 조절합니다.",
+    "A razão 2pq/q² = 2(1−q)/q explica por que doenças raras se mantêm em heterozigotos; χ² > 3,84 sinaliza forças evolutivas.": "비율 2pq/q² = 2(1−q)/q는 희귀 질환이 이형접합자에 유지되는 이유를 설명하며, χ² > 3.84는 진화 요인을 시사합니다.",
+    "Populações pequenas (baixo Nₑ) sofrem oscilações aleatórias; sob seleção s contra aa, p aumenta a cada geração conforme o fitness médio w̄.": "작은 집단(낮은 Nₑ)은 무작위 부동을 겪으며, aa에 대한 선택 s 아래 평균 적합도 w̄에 따라 세대마다 p가 증가합니다.",
+    "Simulação MEIOSE NORMAL (DISJUNÇÃO CORRETA · Crossing-over)": "정상 감수분열 시뮬레이션 (정상 분리 · 교차)",
+    "Escassez de Trp estaciona ribossomo em UGG-UGG do líder trpL (14 aa), formando antiterminador 2–3; excesso de Trp fecha terminador 3–4.": "Trp 부족 시 리보솜이 리더 trpL(14 aa)의 UGG-UGG에 멈춰 2–3 항종결자를 형성하고, 과잉 Trp는 3–4 종결자를 형성합니다.",
+    "antes da última junção retêm a EJC (−24 nt) e disparam decaimento UPF1; há escape start-proximal (≤100 nt) e ativação por íntron em 3'-UTR.": "마지막 접합부 상류에서는 EJC(−24 nt)가 남아 UPF1 분해를 유발하며, 개시 근접 회피(≤100 nt)와 3'-UTR 인트론 활성화도 일어납니다.",
+    "Fração alélica de leituras ALT no NGS (~50% heterozigota germinativa); SOR > 3,5 indica viés de fita (provável artefato).": "NGS에서 ALT 리드의 대립유전자 비율(생식선 이형접합 약 50%); SOR > 3.5는 가닥 편향(위양성 가능성)을 시사합니다.",
+    "Homozigoto 1/1 (HbSS) com excelente cobertura (DP 124×, VAF ~99%, sem viés de fita). Variante clássica HBB c.20A>T (p.Glu7Val; Glu6Val na β-globina madura) com evidência ACMG robusta (PS3·PS4·PM1·PM3·PP3·PP4), elegível a Hidroxiureia e seguimento hematológico.": "우수한 커버리지(DP 124×, VAF ~99%, 가닥 편향 없음)의 동형접합 1/1(HbSS). 강력한 ACMG 근거(PS3·PS4·PM1·PM3·PP3·PP4)를 지닌 고전적 HBB c.20A>T(p.Glu7Val) 변이로 하이드록시우레아 및 혈액내과 추적 대상입니다.",
+    "Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (AS 1,0–1,5, ex.: *1/HapB3 = 1,5) exige −50% de 5-FU e PM (AS 0–0,5) é contraindicado.": "코데인은 CYP2D6로 활성화되는 전구약물이며(PM=진통 없음, UM=오피오이드 독성), DPYD 저하(AS 1.0–1.5)는 5-FU 50% 감량이 필요하고 PM(AS 0–0.5)은 금기입니다.",
+    "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "FMR1 CGG 전변이(55–200×)는 모계 유전 시에만 >200×(CpG 메틸화)로 확장되며, 보인 남성은 딸에게 전변이만 전달합니다.",
+    "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "두 약물유전 대립유전자의 합산 기능 점수 (예: CYP2D6 *1/*10 = 1.25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1.5).",
+    "Ir para Avaliação Completa": "전체 평가로 이동",
+    "Todos os 11 capítulos lidos ✓": "전체 11개 장 읽음 완료 ✓"
+  },
+  "patterns": [
+    [
+      "^Códon ([ACGU]{3}), codifica (.+)$",
+      "코돈 $1, 암호화: $2"
+    ],
+    [
+      "^([ACGU]{3}) → (.+) \\(([A-Z]+)\\)$",
+      "$1 → $2 ($3)"
+    ],
+    [
+      "^(.+) \\(([A-Z]{3}) · ([A-Z*])\\)$",
+      "$1 ($2 · $3)"
+    ],
+    [
+      "^Enviar ([ACGU]{3}) para a Bancada →$",
+      "$1 워크벤치로 보내기 →"
+    ],
+    [
+      "^Inspecionar indivíduo ([IVX]+-\\d+)$",
+      "개체 $1 검사"
+    ],
+    [
+      "^Célula ([A-Za-z]+)$",
+      "셀 $1"
+    ],
+    [
+      "^Destacar fenótipo (.+)$",
+      "표현형 $1 강조"
+    ],
+    [
+      "^Etapa (\\d+) \\(Reparo Celular\\): (.+)$",
+      "단계 $1 (세포 복구): $2"
+    ],
+    [
+      "^Diagrama 3D do processamento do pré-RNAm por splicing \\(Etapa (\\d+)/(\\d+)\\)$",
+      "전구체 mRNA 스플라이싱 3D 도식 (단계 $1/$2)"
+    ],
+    [
+      "^Esquema (\\w+) \\(Estágio (\\d+)/(\\d+)\\) com reparo (\\w+)$",
+      "$4 복구가 포함된 $1 모식도 (단계 $2/$3)"
+    ],
+    [
+      "^Esquema molecular 3D (\\w+) para (\\w+)$",
+      "$2 3D 분자 모식도 ($1)"
+    ],
+    [
+      "^Esquema interativo de Regulação Gênica \\((\\w+)\\)$",
+      "대화형 유전자 발현 조절 도식 ($1)"
+    ],
+    [
+      "^Comparação Purina vs Pirimidina: (.+) e (.+)$",
+      "퓨린 대 피리미딘 비교: $1 및 $2"
+    ],
+    [
+      "^A=T \\((\\d+)%\\) · G=C \\((\\d+)%\\) · Purinas=50% = Pirimidinas · GC=(\\d+)% · ([\\d.]+) H/pb · Tm~([\\d.]+)°C \\(1× SSC, >50 pb\\)$",
+      "A=T ($1%) · G=C ($2%) · 퓨린=50%=피리미딘 · GC=$3% · $4 H/bp · Tm~$5°C (1× SSC, >50 bp)"
+    ],
+    [
+      "^Passo B-DNA: 10,5 pb/volta · Diâmetro 2,0 nm · ([\\d.]+) H/pb$",
+      "B-DNA 피치: 10.5 bp/회전 · 지름 2.0 nm · $1 H/bp"
+    ],
+    [
+      "^Em 1\\.000 indivíduos \\(população diploide\\): (\\d+) AA · (\\d+) Aa portadores · (\\d+) aa afetados \\(portadores superam afetados em ([\\d.]+)×\\)\\.$",
+      "1,000명(이배체 집단) 중: $1 AA · $2 Aa 보인자 · $3 aa 이환자 (보인자가 이환자의 $4×)."
+    ],
+    [
+      "^CASO CLÍNICO: (.+)$",
+      "임상 증례: $1"
+    ],
+    [
+      "^Pipeline clínico (.+)$",
+      "임상 파이프라인 $1"
+    ]
+  ]
 }

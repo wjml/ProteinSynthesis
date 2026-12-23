@@ -287,7 +287,11 @@
     "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a 识别 PAM 5'-TTTV-3' (V = A/C/G) 并产生带有 5' 粘性末端的交错切割。",
     "Instituição:": "机构：",
     "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "辅助表格 — 标准遗传密码 (mRNA 5′→3′ · 64 个密码子)",
-    "Gabarito Docente Completo (Página Separada na Impressão A4)": "完整教师参考答案 (A4 打印独立页面)"
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "完整教师参考答案 (A4 打印独立页面)",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "杂交 Aa × Aa → 3:1（75% 显性 : 25% 隐性）· 基因型 1 AA: 2 Aa: 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "杂交 Aa × aa → 1:1（50% 显性 : 50% 隐性）· 基因型 1 Aa: 1 aa",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "杂交 Aa × Aa → 3:1（75% 显性 : 25% 隐性）· 基因型 1 AA: 2 Aa: 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "杂交 Aa × aa → 1:1（50% 显性 : 50% 隐性）· 基因型 1 Aa: 1 aa"
   },
   "patterns": [
     [

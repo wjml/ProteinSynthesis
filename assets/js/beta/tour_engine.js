@@ -80,19 +80,14 @@ function buildCompleteSteps(ctx) {
     {
       title: 'Mutação Ao Vivo: Curando HbS → HbA na Base #20',
       selector: '#wb-duplex-grid .bp-col:nth-child(20)',
-      observe: 'Acompanhe o cursor clicando diretamente na base #20 destacada para restaurar o alelo normal (HbA).',
-      analysis: 'Ao reverter a base #20, o códon volta para GAG (Glu), a marca de mutação desaparece e a missão prática "Cure a Anemia Falciforme" é concluída.',
-      actionLabel: 'Revertendo a base #20 (HbS → HbA) ao vivo',
-      run: async ({ moveAndClick }) => {
+      observe: 'Sua vez: clique diretamente na base #20 destacada (A → T) para restaurar o alelo normal (HbA) e concluir a missão prática.',
+      analysis: 'Ao reverter a base #20 manualmente, o códon volta para GAG (Glu), a marca de mutação desaparece e a missão prática "Cure a Anemia Falciforme" é concluída por você.',
+      actionLabel: 'Destacando a base #20 (HbS → HbA) para edição manual',
+      run: async () => {
         const col20 = document.querySelector('#wb-duplex-grid .bp-col:nth-child(20)');
         if (col20) {
-          col20.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'center' });
-          await wait(180);
-          for (let i = 0; i < 4; i++) {
-            if ($('wb-missions-list')?.querySelector('[data-mission="hbs_cure"].is-done')) break;
-            await moveAndClick(col20);
-            await wait(120);
-          }
+          col20.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'center' });
+          await wait(120);
         }
       }
     },

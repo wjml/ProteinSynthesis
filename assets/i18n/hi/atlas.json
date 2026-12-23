@@ -321,7 +321,7 @@
     "Diferencie controle negativo/positivo no operon lac, atenuação 2–3 vs 3–4 em trpL, letalidade sintética e a regra 50–55 nt do NMD.": "lac ओपेरॉन में नकारात्मक/सकारात्मक नियंत्रण, trpL में 2–3 बनाम 3–4 एटेन्यूएशन, सिंथेटिक लिथेलिटी और NMD के 50–55 nt नियम में अंतर स्पष्ट करें।",
     "Compare pró-fármaco (CYP2D6/Codeína) vs eliminação (DPYD/5-FU), interprete VAF/SOR no VCF e diferencie pré-mutação vs mutação completa CGG.": "प्रोड्रग (CYP2D6/कोडीन) बनाम निष्कासन (DPYD/5-FU) की तुलना करें, VCF में VAF/SOR की व्याख्या करें और CGG प्री-म्यूटेशन बनाम पूर्ण उत्परिवर्तन में अंतर बताएँ।",
     "Dogma Central (Crick, 1958)": "केंद्रीय सिद्धांत (क्रिक, 1958)",
-    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "आनुवंशिक सूचना के दिशात्मक प्रवाह का वर्णन करता है: DNA की प्रतिकृति DNA में होती है, अनुलेखन RNA में और अनुवादन प्रोटीन में — कभी भी प्रोटीन से वापस न्यूक्लिक अम्ल में नहीं।",
+    "Descreve o fluxo direcional da informação genética: DNA se replica em DNA, é transcrito em RNA e traduzido em Proteína — nunca de proteína de volta para ácido nucleico.": "आनुवंशिक जानकारी के दिशात्मक प्रवाह का वर्णन करता है: DNA से DNA प्रतिकृति, RNA में अनुलेखन, और प्रोटीन में अनुवाद — कभी प्रोटीन से न्यूक्लिक अम्ल में वापस नहीं।",
     "Transcrição Reversa": "रिवर्स अनुलेखन",
     "Exceção especializada catalisada pela Transcriptase Reversa (em retrovírus como HIV e na Telomerase TERT), sintetizando DNA complementar (cDNA) a partir de um molde de RNA.": "रिवर्स ट्रांसक्रिप्टेज़ (HIV जैसे रेट्रोवायरस और टेलोमरेज़ TERT में) द्वारा उत्प्रेरित विशेष अपवाद, जो RNA टेम्पलेट से पूरक DNA (cDNA) संश्लेषित करता है।",
     "Compartimentação Eucariótica": "यूकैरियोटिक कक्षीयकरण",
@@ -357,7 +357,7 @@
     "Escala de Kyte-Doolittle que mede se um aminoácido é hidrofílico (negativo, solúvel em água) ou hidrofóbico (positivo).": "काइट-डूलिटल पैमाना जो मापता है कि कोई अमीनो अम्ल जलरागी (ऋणात्मक, जल में घुलनशील) है या जलविरागी (धनात्मक)।",
     "PAM (5'-NGG-3')": "PAM (5'-NGG-3')",
     "DSB (Quebra Dupla Fita)": "DSB (द्वि-रज्जुक भंग)",
-    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "डबल-स्ट्रैंड ब्रेक — PAM से ठीक 3 बेस पेयर पहले Cas9 द्वारा DNA के दोनों रज्जुकों का एक साथ कटना।",
+    "Double-Strand Break — corte simultâneo das duas fitas do DNA realizado pela Cas9 exatamente 3 pares de bases antes do PAM.": "डबल-स्ट्रैंड ब्रेक — PAM से ठीक 3 बेस पेयर पहले Cas9 द्वारा दोनों DNA स्ट्रैंड का एक साथ कट।",
     "Região Seed (8–10 nt)": "सीड क्षेत्र (8–10 nt)",
     "NHEJ vs. HDR": "NHEJ बनाम HDR",
     "Notação B_E_": "B_E_ संकेतन",
@@ -901,6 +901,116 @@
     "CPIC Nível 1A · AS = 0": "CPIC स्तर 1A · AS = 0",
     "CPIC Activity Score = 0": "CPIC गतिविधि स्कोर = 0",
     "Metabolizador Pobre (PM · Activity Score = 0) não bioativa o pró-fármaco Clopidogrel — diretriz CPIC Nível 1A (classificação farmacogenética, não ACMG mendeliana) recomenda trocar o antiplaquetário.": "पुअर मेटाबोलाइज़र (PM · गतिविधि स्कोर = 0) प्रोड्रग क्लोपिडोग्रेल को बायोएक्टिव नहीं करता है — CPIC स्तर 1A दिशानिर्देश (फार्माकोजेनेटिक वर्गीकरण, मेंडेलियन ACMG नहीं) एंटीप्लेटलेट बदलने की सलाह देता है।",
-    "3. LAUDO & CONDUTA": "3. रिपोर्ट और आचरण"
-  }
+    "3. LAUDO & CONDUTA": "3. रिपोर्ट और आचरण",
+    "clique para detalhar; clique duas vezes para abrir o simulador": "विवरण के लिए क्लिक करें; सिम्युलेटर खोलने के लिए डबल-क्लिक करें",
+    "duplo clique abre o simulador": "डबल-क्लिक से सिम्युलेटर खुलता है",
+    "A RNA Polimerase sintetiza RNA 5'→3' a partir da fita molde 3'→5'; em eucariotos, Cap 5', Splicing e Cauda Poli-A geram RNAm maduro.": "RNA पॉलीमरेज़ 3'→5' टेम्पलेट स्ट्रैंड से 5'→3' RNA बनाता है; यूकेरियोट्स में 5' कैप, स्प्लाइसिंग और पॉली-A पूँछ परिपक्व mRNA बनाती हैं।",
+    "Helicase abre a hélice; DNA Pol ε/δ (eucariotos) e DNA Pol III (bactérias) sintetizam a fita líder contínua e a fita tardia em fragmentos de Okazaki unidos pela DNA Ligase.": "हेलिकेज़ हेलिक्स खोलता है; DNA Pol ε/δ (यूकेरियोट्स) और DNA Pol III (बैक्टीरिया) सतत अग्रणी स्ट्रैंड तथा ओकाज़ाकी खंडों में पिछड़ता स्ट्रैंड बनाते हैं जिन्हें DNA लाइगेज़ जोड़ता है।",
+    "Desmarque \"Aplicar Splicing\" acima para ver os íntrons (GU·A·AG) ainda presos; ao marcar, apenas os éxons permanecem no RNAm maduro.": "बचे हुए इंट्रॉन (GU·A·AG) देखने के लिए ऊपर \"स्प्लाइसिंग लागू करें\" को अनचेक करें; चेक करने पर परिपक्व mRNA में केवल एक्सॉन रहते हैं।",
+    "tRNA transporta aminoácidos específicos via anticódon; rRNA compõe a subunidade catalítica do ribossomo.": "tRNA एंटीकोडॉन के माध्यम से विशिष्ट अमीनो अम्ल ले जाता है; rRNA राइबोसोम की उत्प्रेरक उपइकाई बनाता है।",
+    "O spliceossomo (snRNAs) reconhece o ponto de ramificação A e permite múltiplas isoformas proteicas; miRNAs regulam a tradução.": "स्प्लाइसोसोम (snRNAs) शाखा-बिंदु A को पहचानता है और अनेक प्रोटीन आइसोफॉर्म बनाता है; miRNAs अनुवाद को नियंत्रित करते हैं।",
+    "Roda interativa do código genético (Padrão #1 · 5' para 3')": "इंटरैक्टिव आनुवंशिक कोड चक्र (मानक #1 · 5' से 3')",
+    "61 códons codificantes mapeiam 20 aminoácidos; trocas na 3ª base (": "61 कोडिंग कोडॉन 20 अमीनो अम्लों को मैप करते हैं; तीसरे क्षार में बदलाव (",
+    "posição wobble": "वॉबल स्थिति",
+    ") costumam manter o mesmo aminoácido.": ") आमतौर पर वही अमीनो अम्ल बनाए रखते हैं।",
+    "Códons raros reduzem a velocidade ribossomal durante o enovelamento; mutações fora de múltiplo de 3 deslocam todo o ORF.": "दुर्लभ कोडॉन फोल्डिंग के दौरान राइबोसोम की गति धीमी करते हैं; 3 के गुणज से बाहर के उत्परिवर्तन पूरे ORF को खिसका देते हैं।",
+    ", Beta-Talassemia); perdas de 3 bases removem 1 resíduo (ΔF508).": ", बीटा-थैलेसीमिया); 3 क्षारों की हानि 1 अवशेष हटाती है (ΔF508)।",
+    "Na HbS (c.20A>T; HGVS p.Glu7Val = Glu6Val na β-globina madura pós-clivagem da Met1), Glu (-3.5) → Val (+4.2) cria sítio hidrofóbico; na fibrose cística (CFTR c.1521_1523delCTT / p.Phe508del), o canal fica retido no RE; em β⁰-talassemia (HBB real c.47G>A / p.Trp16*, códon 16 do éxon 1), NMD degrada o mRNA; variantes +1G>A alteram splicing. A clínica (ACMG/AMP) classifica achados em Benigna, VUS ou Patogênica.": "HbS (c.20A>T; p.Glu7Val) में Glu (-3.5) → Val (+4.2) हाइड्रोफोबिक साइट बनाता है; सिस्टिक फाइब्रोसिस (CFTR p.Phe508del) में चैनल ER में रुक जाता है; β⁰-थैलेसीमिया (HBB c.47G>A / p.Trp16*) में NMD mRNA को नष्ट करता है; ACMG/AMP निष्कर्षों को सौम्य, VUS या रोगजनक में वर्गीकृत करता है।",
+    "Motivo Adjacente ao Protoespaçador obrigatório para a Cas9 reconhecer o alvo; \"N\" significa qualquer base (A, T, C ou G).": "Cas9 द्वारा लक्ष्य पहचान के लिए आवश्यक प्रोटोस्पेसर एडजेसेंट मोटिफ; \"N\" का अर्थ कोई भी क्षार (A, T, C या G) है।",
+    "Trecho do RNA guia colado ao PAM onde qualquer erro de pareamento impede o corte; essencial para evitar cortes off-target.": "PAM के पास गाइड RNA का भाग जहाँ कोई भी असंगति कट को रोकती है; ऑफ-टारगेट कट से बचने के लिए आवश्यक।",
+    "Sem a sequência": "अनुक्रम के बिना",
+    ") adjacente, a Cas9 não abre a dupla-hélice; o corte ocorre exatamente 3 pb a montante do PAM.": ") सटे बिना Cas9 डबल हेलिक्स नहीं खोलती; कट PAM से ठीक 3 bp ऊपर होता है।",
+    "região seed": "सीड क्षेत्र",
+    "5'-TTTV-3' e Base/Prime Editing editam bases sem gerar": "5'-TTTV-3' और बेस/प्राइम एडिटिंग बिना बनाए क्षार संपादित करते हैं",
+    "Na dominância incompleta o heterozigoto é intermediário; na": "अपूर्ण प्रभाविता में विषमयुग्मजी मध्यवर्ती होता है; जबकि",
+    "codominância": "सह-प्रभाविता",
+    "(IᴬIᴮ) ambos os produtos gênicos se expressam juntos.": "(IᴬIᴮ) में दोनों जीन उत्पाद एक साथ व्यक्त होते हैं।",
+    "ocorre quando um lócus mascara outro gene não-alelo na via (ex.: ee em labradores); pleiotropia e penetrância modulam a expressão.": "तब होता है जब एक लोकस दूसरे गैर-एलीलिक जीन को ढक लेता है (जैसे लैब्राडोर में ee); बहुप्रभाविता और पेनेट्रेंस अभिव्यक्ति को नियंत्रित करते हैं।",
+    "A razão 2pq/q² = 2(1−q)/q explica por que doenças raras se mantêm em heterozigotos; χ² > 3,84 sinaliza forças evolutivas.": "अनुपात 2pq/q² = 2(1−q)/q बताता है कि दुर्लभ रोग विषमयुग्मजियों में क्यों बने रहते हैं; χ² > 3.84 विकासवादी बलों का संकेत देता है।",
+    "Populações pequenas (baixo Nₑ) sofrem oscilações aleatórias; sob seleção s contra aa, p aumenta a cada geração conforme o fitness médio w̄.": "छोटी आबादी (कम Nₑ) यादृच्छिक विचलन से गुजरती है; aa के विरुद्ध चयन s के तहत औसत फिटनेस w̄ के अनुसार हर पीढ़ी में p बढ़ता है।",
+    "Simulação MEIOSE NORMAL (DISJUNÇÃO CORRETA · Crossing-over)": "सामान्य अर्धसूत्रीविभाजन सिमुलेशन (सही वियोजन · क्रॉसिंग-ओवर)",
+    "Escassez de Trp estaciona ribossomo em UGG-UGG do líder trpL (14 aa), formando antiterminador 2–3; excesso de Trp fecha terminador 3–4.": "Trp की कमी लीडर trpL (14 aa) के UGG-UGG पर राइबोसोम को रोकती है जिससे एंटीटर्मिनेटर 2–3 बनता है; अधिक Trp टर्मिनेटर 3–4 बनाता है।",
+    "antes da última junção retêm a EJC (−24 nt) e disparam decaimento UPF1; há escape start-proximal (≤100 nt) e ativação por íntron em 3'-UTR.": "अंतिम जंक्शन से पहले EJC (−24 nt) बनाए रखते हैं और UPF1 क्षय शुरू करते हैं; स्टार्ट-प्रॉक्सिमल एस्केप (≤100 nt) और 3'-UTR इंट्रॉन सक्रियण भी होता है।",
+    "Fração alélica de leituras ALT no NGS (~50% heterozigota germinativa); SOR > 3,5 indica viés de fita (provável artefato).": "NGS में ALT रीड्स का एलीलिक अंश (~50% जर्मलाइन विषमयुग्मजी); SOR > 3.5 स्ट्रैंड बायस (संभावित आर्टिफैक्ट) दर्शाता है।",
+    "Homozigoto 1/1 (HbSS) com excelente cobertura (DP 124×, VAF ~99%, sem viés de fita). Variante clássica HBB c.20A>T (p.Glu7Val; Glu6Val na β-globina madura) com evidência ACMG robusta (PS3·PS4·PM1·PM3·PP3·PP4), elegível a Hidroxiureia e seguimento hematológico.": "उत्कृष्ट कवरेज (DP 124×, VAF ~99%, कोई स्ट्रैंड बायस नहीं) के साथ समयुग्मजी 1/1 (HbSS)। मजबूत ACMG साक्ष्य (PS3·PS4·PM1·PM3·PP3·PP4) वाला क्लासिक HBB c.20A>T (p.Glu7Val) वैरिएंट, हाइड्रॉक्सीयूरिया और हेमेटोलॉजी फॉलो-अप हेतु उपयुक्त।",
+    "Codeína é pró-fármaco ativado por CYP2D6 (PM = sem analgesia; UM = toxicidade opioide); DPYD reduzido (AS 1,0–1,5, ex.: *1/HapB3 = 1,5) exige −50% de 5-FU e PM (AS 0–0,5) é contraindicado.": "कोडीन CYP2D6 द्वारा सक्रिय प्रोड्रग है (PM = कोई दर्द निवारण नहीं; UM = ओपिओइड विषाक्तता); कम DPYD (AS 1.0–1.5) में 5-FU −50% आवश्यक है और PM (AS 0–0.5) निषिद्ध है।",
+    "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "FMR1 में CGG प्री-म्यूटेशन (55–200×) केवल मातृ संचरण में >200× (CpG मिथाइलेशन) तक फैलते हैं; वाहक पुरुष केवल बेटियों को प्री-म्यूटेशन देते हैं।",
+    "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "दोनों फार्माकोजेनेटिक एलील का कुल कार्यात्मक स्कोर (उदा.: CYP2D6 *1/*10 = 1.25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1.5)।",
+    "Ir para Avaliação Completa": "पूर्ण मूल्यांकन पर जाएँ",
+    "Todos os 11 capítulos lidos ✓": "सभी 11 अध्याय पढ़े गए ✓"
+  },
+  "patterns": [
+    [
+      "^Códon ([ACGU]{3}), codifica (.+)$",
+      "कोडॉन $1, कोड करता है: $2"
+    ],
+    [
+      "^([ACGU]{3}) → (.+) \\(([A-Z]+)\\)$",
+      "$1 → $2 ($3)"
+    ],
+    [
+      "^(.+) \\(([A-Z]{3}) · ([A-Z*])\\)$",
+      "$1 ($2 · $3)"
+    ],
+    [
+      "^Enviar ([ACGU]{3}) para a Bancada →$",
+      "$1 को वर्कबेंच पर भेजें →"
+    ],
+    [
+      "^Inspecionar indivíduo ([IVX]+-\\d+)$",
+      "व्यक्ति $1 का निरीक्षण करें"
+    ],
+    [
+      "^Célula ([A-Za-z]+)$",
+      "कोशिका $1"
+    ],
+    [
+      "^Destacar fenótipo (.+)$",
+      "फ़ीनोटाइप $1 हाइलाइट करें"
+    ],
+    [
+      "^Etapa (\\d+) \\(Reparo Celular\\): (.+)$",
+      "चरण $1 (कोशिकीय मरम्मत): $2"
+    ],
+    [
+      "^Diagrama 3D do processamento do pré-RNAm por splicing \\(Etapa (\\d+)/(\\d+)\\)$",
+      "प्री-mRNA स्प्लाइसिंग का 3D आरेख (चरण $1/$2)"
+    ],
+    [
+      "^Esquema (\\w+) \\(Estágio (\\d+)/(\\d+)\\) com reparo (\\w+)$",
+      "$4 मरम्मत के साथ $1 आरेख (चरण $2/$3)"
+    ],
+    [
+      "^Esquema molecular 3D (\\w+) para (\\w+)$",
+      "$2 के लिए 3D आणविक आरेख ($1)"
+    ],
+    [
+      "^Esquema interativo de Regulação Gênica \\((\\w+)\\)$",
+      "इंटरैक्टिव जीन विनियमन आरेख ($1)"
+    ],
+    [
+      "^Comparação Purina vs Pirimidina: (.+) e (.+)$",
+      "प्यूरीन बनाम पाइरिमिडीन तुलना: $1 और $2"
+    ],
+    [
+      "^A=T \\((\\d+)%\\) · G=C \\((\\d+)%\\) · Purinas=50% = Pirimidinas · GC=(\\d+)% · ([\\d.]+) H/pb · Tm~([\\d.]+)°C \\(1× SSC, >50 pb\\)$",
+      "A=T ($1%) · G=C ($2%) · प्यूरीन=50% = पाइरिमिडीन · GC=$3% · $4 H/bp · Tm~$5°C (1× SSC, >50 bp)"
+    ],
+    [
+      "^Passo B-DNA: 10,5 pb/volta · Diâmetro 2,0 nm · ([\\d.]+) H/pb$",
+      "B-DNA पिच: 10.5 bp/मोड़ · व्यास 2.0 nm · $1 H/bp"
+    ],
+    [
+      "^Em 1\\.000 indivíduos \\(população diploide\\): (\\d+) AA · (\\d+) Aa portadores · (\\d+) aa afetados \\(portadores superam afetados em ([\\d.]+)×\\)\\.$",
+      "1,000 व्यक्तियों (द्विगुणित आबादी) में: $1 AA · $2 Aa वाहक · $3 aa प्रभावित (वाहक प्रभावितों से $4× अधिक)।"
+    ],
+    [
+      "^CASO CLÍNICO: (.+)$",
+      "नैदानिक मामला: $1"
+    ],
+    [
+      "^Pipeline clínico (.+)$",
+      "नैदानिक पाइपलाइन $1"
+    ]
+  ]
 }

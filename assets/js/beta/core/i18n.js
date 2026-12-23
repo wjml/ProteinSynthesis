@@ -32,6 +32,7 @@ const LANG_ALIASES = {
 };
 
 const STORAGE_KEY = 'proteinSynthesis.lang';
+const I18N_REV = 'v147';
 let currentLang = 'pt-BR';
 const dictsByLang = new Map();
 const loadedNamespaces = new Set();
@@ -178,6 +179,16 @@ function translateAtom(norm, b, depth = 0) {
     }
   }
   if (depth < 4) {
+    const colonIdxPre = norm.indexOf(': ');
+    if (colonIdxPre > 1 && colonIdxPre < norm.length - 2) {
+      const lhsPre = norm.slice(0, colonIdxPre).trim();
+      const rhsPre = norm.slice(colonIdxPre + 2).trim();
+      if (!COMPOUND_SEPS.some((sep) => lhsPre.includes(sep)) && b.exact.has(rhsPre)) {
+        const tLhsPre = translateAtom(lhsPre, b, depth + 1);
+        const tRhsPre = b.exact.get(rhsPre);
+        return `${tLhsPre}: ${tRhsPre}`;
+      }
+    }
     for (const sep of COMPOUND_SEPS) {
       if (!norm.includes(sep)) continue;
       const parts = splitTopLevel(norm, sep);
@@ -199,19 +210,45 @@ function translateAtom(norm, b, depth = 0) {
       if (tLhs !== lhs || tRhs !== rhs) return `${tLhs}: ${tRhs}`;
     }
   }
+  if (depth < 4 && norm.endsWith(':') && norm.length > 2) {
+    const baseKey = norm.slice(0, -1).trim();
+    const tBase = translateAtom(baseKey, b, depth + 1);
+    if (tBase !== baseKey) return `${tBase}:`;
+  }
   return norm;
 }
 
 export function translateText(raw = '') {
   if (currentLang === 'pt-BR') return String(raw ?? '');
-  const norm = normalizeTextKey(raw);
-  if (!norm) return String(raw ?? '');
+  const str = String(raw ?? '');
   const b = dictsByLang.get(currentLang);
-  if (!b) return String(raw ?? '');
+  if (!b) return str;
+  const norm = normalizeTextKey(str);
+  if (!norm) return str;
+  const direct = b.exact.get(norm) || (b.hashes.size ? b.hashes.get(hashTextKey(norm)) : null);
+  if (direct) {
+    const lead = str.match(/^\s*/)?.[0] || '';
+    const trail = str.match(/\s*$/)?.[0] || '';
+    return `${lead}${direct}${trail}`;
+  }
+  if (str.includes('\n')) {
+    let anyChanged = false;
+    const lines = str.split('\n').map((line) => {
+      const ln = normalizeTextKey(line);
+      if (!ln) return line;
+      const lh = translateAtom(ln, b, 0);
+      if (!lh || lh === ln) return line;
+      anyChanged = true;
+      const lead = line.match(/^\s*/)?.[0] || '';
+      const trail = line.match(/\s*$/)?.[0] || '';
+      return `${lead}${lh}${trail}`;
+    });
+    if (anyChanged) return lines.join('\n');
+  }
   const hit = translateAtom(norm, b, 0);
-  if (!hit || hit === norm) return String(raw ?? '');
-  const lead = String(raw).match(/^\s*/)?.[0] || '';
-  const trail = String(raw).match(/\s*$/)?.[0] || '';
+  if (!hit || hit === norm) return str;
+  const lead = str.match(/^\s*/)?.[0] || '';
+  const trail = str.match(/\s*$/)?.[0] || '';
   return `${lead}${hit}${trail}`;
 }
 
@@ -245,7 +282,7 @@ export async function ensureNamespace(ns = 'core', lang = currentLang, targetEl 
   if (!job) {
     job = (async () => {
       try {
-        const res = await fetch(`/assets/i18n/${encodeURIComponent(normLang)}/${encodeURIComponent(ns)}.json`, { credentials: 'same-origin' });
+        const res = await fetch(`/assets/i18n/${encodeURIComponent(normLang)}/${encodeURIComponent(ns)}.json?v=${I18N_REV}`, { credentials: 'same-origin' });
         if (!res.ok) return false;
         const data = await res.json();
         registerDict(normLang, ns, data);

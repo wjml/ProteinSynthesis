@@ -873,7 +873,13 @@
     "para": "для",
     "para ver atalhos de teclado": "для просмотра сочетаний клавиш",
     "Sem códon de início (AUG)": "Без старт-кодона (AUG)",
-    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Передается исключительно по материнской линии (митДНК ооцита): пораженные матери передают 100% сыновей и дочерей; пораженные отцы (напр., II-2 → III-5, III-6) передают 0%."
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "Передается исключительно по материнской линии (митДНК ооцита): пораженные матери передают 100% сыновей и дочерей; пораженные отцы (напр., II-2 → III-5, III-6) передают 0%.",
+    "Compartimento": "Компартмент",
+    "Parar": "Стоп",
+    "Ouvir resumo deste capítulo em voz alta": "Прослушать краткое содержание главы",
+    "Difícil": "Сложный",
+    "Acoplamento (ABC / abc)": "Цис-фаза (ABC / abc)",
+    "coeficiente de endogamia da prole": "коэффициент инбридинга потомства"
   },
   "patterns": [
     [
@@ -1015,6 +1021,26 @@
     [
       "^\\(([^)]+)\\)$",
       "($1)"
+    ],
+    [
+      "^(\\d+)/(\\d+) lidos$",
+      "$1/$2 прочитано"
+    ],
+    [
+      "^Capítulo (\\d+) de (\\d+)$",
+      "Глава $1 из $2"
+    ],
+    [
+      "^DNA: Bancada \\((\\d+) nt\\)$",
+      "ДНК: Рабочая зона ($1 нт)"
+    ],
+    [
+      "^Compartimento: (.+)$",
+      "Компартмент: $1"
+    ],
+    [
+      "^(\\d+) pontes H$",
+      "$1 H-связи"
     ]
   ]
 }

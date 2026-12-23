@@ -506,5 +506,6 @@
     ", text =": ", text =",
     "Iniciar Mini-Tour Ao Vivo do Módulo Atual": "Live-Mini-Tour des aktuellen Moduls starten",
     "Pesquisa, Biotecnologia & Clínica": "Forschung, Biotechnologie & Klinik"
-  }
+  },
+  "patterns": []
 }

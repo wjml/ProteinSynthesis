@@ -287,7 +287,11 @@
     "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a는 PAM 5'-TTTV-3' (V = A/C/G)를 인식하고 5' 오버행이 있는 엇갈린 절단을 생성합니다.",
     "Instituição:": "기관:",
     "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "참조 표 — 표준 유전 암호 (mRNA 5′→3′ · 64 코돈)",
-    "Gabarito Docente Completo (Página Separada na Impressão A4)": "전체 강사 정답지 (A4 인쇄용 별도 페이지)"
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "전체 강사 정답지 (A4 인쇄용 별도 페이지)",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "교배 Aa × Aa → 3:1 (75% 우성 : 25% 열성) · 유전자형 1 AA: 2 Aa: 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "교배 Aa × aa → 1:1 (50% 우성 : 50% 열성) · 유전자형 1 Aa: 1 aa",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "교배 Aa × Aa → 3:1 (75% 우성 : 25% 열성) · 유전자형 1 AA: 2 Aa: 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "교배 Aa × aa → 1:1 (50% 우성 : 50% 열성) · 유전자형 1 Aa: 1 aa"
   },
   "patterns": [
     [

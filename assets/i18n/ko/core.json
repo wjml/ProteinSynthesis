@@ -873,7 +873,13 @@
     "para": "용",
     "para ver atalhos de teclado": "키보드 단축키 보기",
     "Sem códon de início (AUG)": "개시 코돈(AUG) 없음",
-    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "모계 유전으로만 전달됨(난자 mtDNA): 이환된 어머니는 모든 아들과 딸에게 100% 전달하며, 이환된 아버지(예: II-2 → III-5, III-6)는 0% 전달합니다."
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "모계 유전으로만 전달됨(난자 mtDNA): 이환된 어머니는 모든 아들과 딸에게 100% 전달하며, 이환된 아버지(예: II-2 → III-5, III-6)는 0% 전달합니다.",
+    "Compartimento": "구획",
+    "Parar": "중지",
+    "Ouvir resumo deste capítulo em voz alta": "이 장의 요약 음성으로 듣기",
+    "Difícil": "어려움",
+    "Acoplamento (ABC / abc)": "상인 연관 (ABC / abc)",
+    "coeficiente de endogamia da prole": "자손의 근교 계수"
   },
   "patterns": [
     [
@@ -1015,6 +1021,26 @@
     [
       "^\\(([^)]+)\\)$",
       "($1)"
+    ],
+    [
+      "^(\\d+)/(\\d+) lidos$",
+      "$1/$2 읽음"
+    ],
+    [
+      "^Capítulo (\\d+) de (\\d+)$",
+      "제$1장 / 총 $2장"
+    ],
+    [
+      "^DNA: Bancada \\((\\d+) nt\\)$",
+      "DNA: 워크벤치 ($1 nt)"
+    ],
+    [
+      "^Compartimento: (.+)$",
+      "세포 구획: $1"
+    ],
+    [
+      "^(\\d+) pontes H$",
+      "수소 결합 $1개"
     ]
   ]
 }

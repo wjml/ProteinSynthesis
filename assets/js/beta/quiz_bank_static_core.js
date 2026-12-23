@@ -34,7 +34,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     q: 'O RNA ribossômico (rRNA) tem qual função principal na síntese proteica?',
     correct: 'Compor a estrutura do ribossomo e catalisar a formação de ligações peptídicas',
     distractors: ['Transportar aminoácidos até o sítio ativo em condições fisiológicas celulares', 'Ser o molde para a síntese da proteína', 'Sinalizar o início da transcrição'],
-    hint: 'Lembre qual trinca inicia a tradução e qual aminoácido ela codifica.',
+    hint: 'Lembre que o centro peptidil-transferase do ribossomo é catalisado por RNA (ribozima), e não apenas por proteínas.',
     exp: 'O ribossomo é uma ribozima: o rRNA da subunidade maior catalisa a ligação peptídica.'
   },
   {
@@ -42,7 +42,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     q: 'Em eucariotos, a transcrição de um gene codificante de proteína produz diretamente qual molécula?',
     correct: 'RNA pré-mensageiro (pré-mRNA)',
     distractors: ['Proteína', 'DNA dupla-fita ao longo da síntese de ácidos nucleicos', 'tRNA maduro'],
-    hint: 'Observe o pareamento antiparalelo códon–anticódon nos sítios E, P e A do ribossomo.',
+    hint: 'Considere o transcrito primário ainda no núcleo antes do cap 5\', splicing e adição da cauda poli-A.',
     exp: 'Nos eucariotos, o transcrito primário é o pré-mRNA, que passa por cap 5\', cauda poli-A e splicing antes da tradução.'
   },
   {
@@ -66,7 +66,7 @@ export const STATIC_QUIZ_BANK_CORE = [
     q: 'Qual das modificações abaixo ocorre tipicamente no pré-mRNA de eucariotos, mas NÃO em procariotos?',
     correct: 'Remoção de íntrons por splicing spliceossomal',
     distractors: ['Início da tradução em códon AUG', 'Uso de códons de parada (UAA, UAG, UGA) ao longo da síntese de ácidos nucleicos', 'Transcrição pela RNA polimerase'],
-    hint: 'Lembre qual trinca inicia a tradução e qual aminoácido ela codifica.',
+    hint: 'Compare genes eucarióticos (interrompidos por íntrons no núcleo) com a transcrição acoplada à tradução em procariotos.',
     exp: 'Bactérias raramente possuem íntrons spliceossomais e traduzem o mRNA simultaneamente à transcrição.'
   },
   {

@@ -109,7 +109,9 @@ export function analyzeWobblePair(codon = '', anticodon = '', geneticCode = 'sta
       kind: 'wobble-2',
       isWobble: true,
       badge: `Wobble 2× Cys (${c3}↔5'${a5})`,
-      note: `Cisteína possui 2 códons (UGU/UGC): atenção — UGA é STOP e UGG codifica Triptofano (Trp)!`
+      note: isMito
+        ? `No Código Mitocondrial (#2), Cisteína possui 2 códons (UGU/UGC); UGA e UGG codificam Triptofano (Trp), não STOP.`
+        : `Cisteína possui 2 códons (UGU/UGC): atenção — UGA é STOP e UGG codifica Triptofano (Trp)!`
     };
   }
   if (c === 'AUU' || c === 'AUC' || (!isMito && c === 'AUA')) {

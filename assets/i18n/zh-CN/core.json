@@ -873,7 +873,13 @@
     "para": "用于",
     "para ver atalhos de teclado": "查看键盘快捷键",
     "Sem códon de início (AUG)": "无起始密码子 (AUG)",
-    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "严格由母系遗传（卵母细胞线粒体DNA）：受累母亲将其传给 100% 的儿子和女儿；受累父亲（例如：II-2 → III-5、III-6）将其传给 0%。"
+    "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "严格由母系遗传（卵母细胞线粒体DNA）：受累母亲将其传给 100% 的儿子和女儿；受累父亲（例如：II-2 → III-5、III-6）将其传给 0%。",
+    "Compartimento": "区室",
+    "Parar": "停止",
+    "Ouvir resumo deste capítulo em voz alta": "朗读本章摘要",
+    "Difícil": "困难",
+    "Acoplamento (ABC / abc)": "相引相 (ABC / abc)",
+    "coeficiente de endogamia da prole": "子代近交系数"
   },
   "patterns": [
     [
@@ -1015,6 +1021,26 @@
     [
       "^\\(([^)]+)\\)$",
       "（$1）"
+    ],
+    [
+      "^(\\d+)/(\\d+) lidos$",
+      "已读 $1/$2"
+    ],
+    [
+      "^Capítulo (\\d+) de (\\d+)$",
+      "第 $1 章 / 共 $2 章"
+    ],
+    [
+      "^DNA: Bancada \\((\\d+) nt\\)$",
+      "DNA：工作台 ($1 nt)"
+    ],
+    [
+      "^Compartimento: (.+)$",
+      "细胞区室：$1"
+    ],
+    [
+      "^(\\d+) pontes H$",
+      "$1 条氢键"
     ]
   ]
 }

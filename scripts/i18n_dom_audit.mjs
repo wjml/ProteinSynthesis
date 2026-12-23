@@ -22,7 +22,8 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
 const PT_ACCENTS_RE = /[ãõçêôáéíóúâàÃÕÇÊÔÁÉÍÓÚÂÀ]/;
-const PT_WORDS_RE = /\b(?:clique|arraste|para|pelo|pela|entre|sem|com|sobre|apenas|ainda|nenhum|nenhuma|etapa|passo|tipo|modo|fita|molde|prote[ií]na|códon|anticódon|s[ií]tio|quadro|ordem|dobramento|fluxo|origem|gen[oó]tipos?|fen[oó]tipos?|dominante|recessivo|recombinante|observado|esperado|equil[ií]brio|gametas|fecunda[cç][aã]o|trissomia|monossomia|normais|diss[oô]mico|nuliss[oô]mico|cari[oó]tipo|heredograma|autoss[oô]mica|portadores|regra|atingida|probabilidade|patog[eê]nica|benigna|variante|sequ[eê]ncia|abertas|blocos|procarioto|eucarioto|destorcendo|al[ií]vio|girase|res[ií]duo|cadeia|lateral|anel|grupo|parada|in[ií]cio|apolar|histidina|tirosina|triptofano|glut[aâ]mico|alanina|valina|leucina|prolina|serina|treonina|ciste[ií]na|glicina|lisina|arginina|aspartato|asparagina|glutamina|fenilalanina|metionina|isoleucina|falciforme|talassemia|fibrose|c[ií]stica|citocromo|mitocondrial|estendido|trecho|cont[ií]nuo|inspecionar|trocar|deletar|fórmula|propriedades|maduro|can[oô]nica|preserva|processamento|reconhece|posiciona|intacta|subunidade|maior|menor|centro|decodificador|leitura|transloca|movendo|ejetando|descarregado|acertos|recorde|alongamento|caixa|pept[ií]deo|bancada|hélice|folha|volta|plano|amida|r[ií]gido|pontes|desnaturada|nativo|interrompida|montagem|quatern[aá]ria|prim[aá]ria|secund[aá]ria|terci[aá]ria|truncado|degrada[cç][aã]o|filho|enquanto|orienta|bivalente|pr[oó]fase|quiasma|ligados|brutas|carregue|buscar|filtrar|doador|atual|corte|polo|cliva|perde|desenhar|diagn[oó]stico|ovog[eê]nese|espermatog[eê]nese|mesma|comprovada|ausente|detectada|altera[cç][aã]o|m[uú]ltiplas|frequ[eê]ncia|observada|enovelamento|ver|paralela|antiparalela|dextrogira|predi[cç][aã]o|ativa|calor|agita|rompe|ioniza[cç][aã]o|desfaz|camada|solvata[cç][aã]o|permanece|teste|risco|condicional|irm[aã]o|popula[cç][aã]o|geral|homozigose|mascara|pelagem|labradores|dourado|marrom|preto|esquema|recolher|armazenamento|reproduzir)\b/i;
+const PT_WORDS_RE = /\b(?:clique|arraste|para|pelo|pela|entre|sem|com|sobre|apenas|ainda|nenhum|nenhuma|etapa|passo|tipo|modo|fita|molde|prote[ií]na|códon|anticódon|s[ií]tio|quadro|ordem|dobramento|fluxo|origem|gen[oó]tipos?|fen[oó]tipos?|dominante|recessivo|recombinante|observado|esperado|equil[ií]brio|gametas|fecunda[cç][aã]o|trissomia|monossomia|normais|diss[oô]mico|nuliss[oô]mico|cari[oó]tipo|heredograma|autoss[oô]mica|portadores|regra|atingida|probabilidade|patog[eê]nica|benigna|variante|sequ[eê]ncia|abertas|blocos|procarioto|eucarioto|destorcendo|al[ií]vio|girase|res[ií]duo|cadeia|lateral|anel|grupo|parada|in[ií]cio|apolar|histidina|tirosina|triptofano|glut[aâ]mico|alanina|valina|leucina|prolina|serina|treonina|ciste[ií]na|glicina|lisina|arginina|aspartato|asparagina|glutamina|fenilalanina|metionina|isoleucina|falciforme|talassemia|fibrose|c[ií]stica|citocromo|mitocondrial|estendido|trecho|cont[ií]nuo|inspecionar|trocar|deletar|fórmula|propriedades|maduro|can[oô]nica|preserva|processamento|reconhece|posiciona|intacta|subunidade|maior|menor|centro|decodificador|leitura|transloca|movendo|ejetando|descarregado|acertos|recorde|alongamento|caixa|pept[ií]deo|bancada|hélice|folha|volta|plano|amida|r[ií]gido|pontes|desnaturada|nativo|interrompida|montagem|quatern[aá]ria|prim[aá]ria|secund[aá]ria|terci[aá]ria|truncado|degrada[cç][aã]o|filho|enquanto|orienta|bivalente|pr[oó]fase|quiasma|ligados|brutas|carregue|buscar|filtrar|doador|atual|corte|polo|cliva|perde|desenhar|diagn[oó]stico|ovog[eê]nese|espermatog[eê]nese|mesma|comprovada|ausente|detectada|altera[cç][aã]o|m[uú]ltiplas|frequ[eê]ncia|observada|enovelamento|ver|paralela|antiparalela|dextrogira|predi[cç][aã]o|ativa|calor|agita|rompe|ioniza[cç][aã]o|desfaz|camada|solvata[cç][aã]o|permanece|teste|risco|condicional|irm[aã]o|popula[cç][aã]o|geral|homozigose|mascara|pelagem|labradores|dourado|marrom|preto|esquema|recolher|armazenamento|reproduzir|f[aá]rmaco|mecanismo|conduta|compartimento|ribossomo|deduzida|endogamia|lidos|ativo|dif[ií]cil|cap[ií]tulo|c[eé]lula|destacar|diagrama|amostra|curta|requer|salvo|salva|estacionado|avan[cç]a|exp[oõ]e|bula|conforme|codifica)\b/i;
+const NON_LATIN_LANGS = new Set(['ru', 'ar', 'hi', 'ja', 'zh-CN', 'ko']);
 
 // Falsos positivos legítimos (autores científicos, nomes próprios de temas/idiomas, termos científicos válidos em inglês/outros)
 const FALSE_POSITIVE_RE = /^(?:Português|Español|Français|Deutsch|Italiano|Русский|العربية|हिन्दी|日本語|中文|한국어)|BioAteliê|Ångström|^[A-Z][a-z]+,\s+[A-Z]\.|Sanger,\s*F\.|Watson,\s*J\.|Crick,\s*F\.|Pauling,\s*L\.|Chou,\s*P\.|Anfinsen,\s*C\.|Ingram,\s*V\.|Richards,\s*S\.|Tavtigian|Kyte,\s*J\.|SantaLucia|Pfaffl|Kosambi|Haldane|HUGO|ClinGen|gnomAD|CPIC|ACMG|ISCN|MIQE|Okabe-Ito|Alucard|Dracula|Nordic|Tepes|OsciloLab|Paper Lab|Acid Prism|Coral Reef|Cobalt Blueprint|Forest Moss|Amber Parchment|Slate Graphite|Crimson Velvet/i;
@@ -41,14 +42,20 @@ function parseArgs() {
 
 function isPtLeak(s, lang) {
   if (!s || s.length < 2) return false;
-  if (FALSE_POSITIVE_RE.test(s)) return false;
+  if (FALSE_POSITIVE_RE.test(s) && !PT_WORDS_RE.test(s)) return false;
   if (lang === 'en') {
-    // Em inglês, palavras de referência científica válidas em inglês que coincidem com PT_WORDS_RE
     if (/^(?:start codon \(AUG\)|How many nucleotides|Frameshift deletion|Cellular surveillance|Load HBB)/i.test(s)) return false;
     return PT_ACCENTS_RE.test(s) || PT_WORDS_RE.test(s);
   }
-  // Em outros idiomas, testar palavras portuguesas inequívocas (evitando cognatos válidos em es/fr/it como cariotipo/proteína/fórmula/filtrar/bancada)
-  const STRICT_PT_RE = /\b(?:clique|arraste|nenhum|nenhuma|dobramento|heredograma|fecunda[cç][aã]o|destorcendo|enovelamento|desnaturada|interrompida|ovog[eê]nese|recolher|armazenamento|reproduzir|predi[cç][aã]o|degrada[cç][aã]o|atingida|carregue|doador|desenhar|selecione)\b/i;
+  if (NON_LATIN_LANGS.has(lang)) {
+    if (PT_ACCENTS_RE.test(s)) return true;
+    if (PT_WORDS_RE.test(s)) return true;
+    if (/\b\d+\s*pb\b/.test(s)) return true;
+    if (/Normal\s*×\s*Normal/i.test(s)) return true;
+    return false;
+  }
+  // Idiomas latinos (es, fr, it, de): palavras e diacríticos inequivocamente portugueses
+  const STRICT_PT_RE = /[ãõ]|ç[aã]o|(?<![a-zA-ZÀ-ÿ])(?:clique|arraste|nenhum|nenhuma|dobramento|heredograma|fecunda[cç][aã]o|destorcendo|enovelamento|desnaturada|interrompida|ovog[eê]nese|recolher|armazenamento|reproduzir|predi[cç][aã]o|degrada[cç][aã]o|atingida|carregue|doador|desenhar|ribossomo|fita|códon|íntron|éxon|cliva|perde|deduzida|lidos|pontes|estacionado|avan[cç]a|exp[oõ]e|bula)\b/i;
   return STRICT_PT_RE.test(s);
 }
 
@@ -71,9 +78,10 @@ async function auditLanguage(browser, base, lang) {
         if (n.nodeType === 3) {
           const p = n.parentElement;
           if (p && !['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT'].includes(p.tagName)
-              && !p.closest('#beta-lang-menu') && !p.closest('#cfg-lang') && vis(p)) {
+              && !p.closest('#beta-lang-menu') && !p.closest('#cfg-lang')
+              && (p.tagName === 'OPTION' || vis(p))) {
             const s = (n.nodeValue || '').replace(/\s+/g, ' ').trim();
-            if (s.length >= 2) out.push({ kind: 'text', s });
+            if (s.length >= 2) out.push({ kind: p.tagName === 'OPTION' ? 'option' : 'text', s });
           }
         } else if (n.nodeType === 1 && !n.closest('#beta-lang-menu') && vis(n)) {
           for (const attr of ['placeholder', 'title', 'aria-label', 'data-tooltip']) {
@@ -145,7 +153,7 @@ async function auditLanguage(browser, base, lang) {
   // Atlas (11 capítulos)
   await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
   await page.waitForTimeout(300);
-  for (const btn of await page.locator('#atlas-chapter-nav [data-atlas-ch]').all()) {
+  for (const btn of await page.locator('#atlas-chapter-tabs [data-atlas-ch]').all()) {
     const ch = await btn.getAttribute('data-atlas-ch');
     await btn.click();
     await scan(`atlas:${ch}`);

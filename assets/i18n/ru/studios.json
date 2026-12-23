@@ -1034,7 +1034,8 @@
     "A ligação peptídica –C(=O)–NH– tem ~40% caráter de dupla ligação (planar trans, ω≈180°), limitando a rotação às ligações φ e ψ.": "Пептидная связь –C(=O)–NH– имеет ~40% характера двойной связи (планарный транс, ω≈180°), ограничивая вращение связями φ и ψ.",
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "аллостерический переход R→T обнажает гидрофобный карман Ala70/Phe85/Leu88 в соседней цепи β₂.",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "Glu6Val в зрелом β-глобине (= p.Glu7Val HGVS c.20A>T после отщепления Met1): неполярный Val6 стыкуется в кармане Phe85/Leu88 соседней β-субъединицы (β–β-контакт).",
-    "Proteína N→C": "Белок N→C"
+    "Proteína N→C": "Белок N→C",
+    "Promotor TATA Box (-30) + Inr": "Промотор TATA-бокс (-30) + Inr"
   },
   "patterns": [
     [
@@ -1196,6 +1197,10 @@
     [
       "^Ureia 8 M desfaz a camada de solvatação apolar \\(caotrópico\\) — Estrutura 1ª \\(ligações peptídicas\\) permanece 100% INTACTA\\.$",
       "8 M мочевины разрушает неполярную сольватационную оболочку (хаотроп) — 1° структура (пептидные связи) остается целой на 100%."
+    ],
+    [
+      "^Ativo \\((\\d+) apolares\\)$",
+      "Активно ($1 неполярн.)"
     ]
   ]
 }

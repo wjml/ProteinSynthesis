@@ -1167,8 +1167,8 @@
     "B · Benigna (Classe 1)": "B · Bénigne (Classe 1)",
     "; evidências fortes conflitantes classificam como": "; des preuves fortes et conflictuelles classent comme",
     "(cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em": "(cAMP-CAP + libération LacI); atténuation transcriptionnelle par appariement 2–3 vs 3–4 dans",
-    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (Duplication d’allèle nul !)",
-    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (Duplication Fonctionnelle · AS ≥ 3.0)",
+    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (Duplication d'allèle nul !)",
+    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (Duplication fonctionnelle · AS ≥ 3.0)",
     "Codeína (Analgesia)": "Codéine (Analgésie)",
     "Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.": "Remarque : dans les tumeurs à haute pureté ou LOH, les variantes somatiques peuvent atteindre une VAF de 40–85%; l’appariement germinal normal est l’étalon-or.",
     "× Codeína/Tamoxifeno;": "× Codeína/Tamoxifeno",
@@ -1185,7 +1185,28 @@
     "MMR (Reparo de Pareamento Incorreto)": "MMR (Réparation des Mésappariements)",
     "LETALIDADE SINTÉTICA": "LÉTALITÉ SYNTHÉTIQUE",
     "Pós-replicativo": "Post-réplicatif",
-    "Muito Alta": "Très Haute"
+    "Muito Alta": "Très Haute",
+    "Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)!": "Clive HbA (CTGAG) mais perd le site dans HbS (CTGTG) !",
+    "Frequência alélica > 5% em gnomAD (stand-alone benigna; exceções ClinGen p/ seleção balanceada como HBB rs334)": "Fréquence allélique > 5% dans gnomAD (bénigne autonome ; exceptions ClinGen pour sélection équilibrée comme HBB rs334)",
+    "CYP2C19 · Clopidogrel (Antiplaquetário)": "CYP2C19 · Clopidogrel (Antiplaquettaire)",
+    "Clopidogrel (Antiplaquetário)": "Clopidogrel (Antiplaquettaire)",
+    "Bioativação hepática (Codeína → Morfina; Tamoxifeno → Endoxifeno)": "Bioactivation hépatique (Codéine → Morphine ; Tamoxifène → Endoxifène)",
+    "Bioativação hepática do pró-fármaco Clopidogrel em metabólito tiol ativo (inibição P2Y12)": "Bioactivation hépatique du promédicament Clopidogrel en métabolite thiol actif (inhibition P2Y12)",
+    "Terapêutica": "Thérapeutique",
+    "Usar dose padrão conforme bula.": "Utiliser la posologie standard.",
+    "Usar Clopidogrel em dose padrão (75 mg/dia).": "Utiliser le Clopidogrel à dose standard (75 mg/jour).",
+    "EVITAR Clopidogrel: alto risco de trombose de stent; prescrever Prasugrel ou Ticagrelor.": "ÉVITER le Clopidogrel : risque élevé de thrombose de stent ; prescrire Prasugrel ou Ticagrélor.",
+    "*1/*1 (Normal × Normal)": "*1/*1 (Normal × Normal)",
+    "*1/*10 (Normal × Reduzido *10 · AS 1.25)": "*1/*10 (Normal × Réduit *10 · AS 1.25)",
+    "*1/*4 (Normal × Nulo · AS 1.0)": "*1/*4 (Normal × Nul · AS 1.0)",
+    "*4/*4 (Nulo × Nulo · AS 0.0)": "*4/*4 (Nul × Nul · AS 0.0)",
+    "*1/*2 (Normal × Splicing Nulo *2)": "*1/*2 (Normal × Épissage nul *2)",
+    "*2/*2 (Nulo × Nulo · c.681G>A)": "*2/*2 (Nul × Nul · c.681G>A)",
+    "*1/*17 (Normal × Aumento *17)": "*1/*17 (Normal × Augmenté *17)",
+    "*17/*17 (Aumento × Aumento)": "*17/*17 (Augmenté × Augmenté)",
+    "Metabolizador Rápido (RM)": "Métaboliseur rapide (RM)",
+    "Falha Terapêutica (Trombose)": "Échec thérapeutique (Thrombose)",
+    "Terapêutica (↑ Sangramento)": "Thérapeutique (↑ Saignement)"
   },
   "patterns": [
     [
@@ -1479,6 +1500,102 @@
     [
       "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
       "Probabilité a posteriori bayésienne (Tavtigian) : $1"
+    ],
+    [
+      "^Ribossomo em trpL \\(UGG-UGG\\): (.+)$",
+      "Ribosome sur trpL (UGG-UGG) : $1"
+    ],
+    [
+      "^Fármaco: (.+)$",
+      "Médicament : $1"
+    ],
+    [
+      "^Mecanismo: (.+)$",
+      "Mécanisme : $1"
+    ],
+    [
+      "^Zona Clínica: (.+)$",
+      "Zone clinique : $1"
+    ],
+    [
+      "^Conduta CPIC: (.+)$",
+      "Conduite CPIC : $1"
+    ],
+    [
+      "^CPIC · ([A-Z0-9_/]+) \\[([^\\]]+)\\] → (.+)$",
+      "CPIC · $1 [$2] → $3"
+    ],
+    [
+      "^(.+) \\(linear\\)$",
+      "$1 (linéaire)"
+    ],
+    [
+      "^(.+) \\(circular\\)$",
+      "$1 (circulaire)"
+    ],
+    [
+      "^Marcador: (\\d+) pb · Rf ([\\d.]+)$",
+      "Marqueur : $1 pb · Rf $2"
+    ],
+    [
+      "^(.+): (\\d+) pb · Rf ([\\d.]+)$",
+      "$1 : $2 pb · Rf $3"
+    ],
+    [
+      "^(\\d+)pb$",
+      "$1pb"
+    ],
+    [
+      "^(\\d+) pb ↓$",
+      "$1 pb ↓"
+    ],
+    [
+      "^XC ~(\\d+)pb$",
+      "XC ~$1pb"
+    ],
+    [
+      "^BPB ~(\\d+)pb$",
+      "BPB ~$1pb"
+    ],
+    [
+      "^(\\d+)–(\\d+) / (\\d+) pb · Het @(\\d+)$",
+      "$1–$2 / $3 pb · Hét @$4"
+    ],
+    [
+      "^Genes ligados a (\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\.\\)$",
+      "Gènes liés à $1% recomb. ($2 u.c.)"
+    ],
+    [
+      "^Recombinantes: (\\d+(?:\\.\\d+)?)%$",
+      "Recombinants : $1%"
+    ],
+    [
+      "^Parentais: (\\d+(?:\\.\\d+)?)%$",
+      "Parentaux : $1%"
+    ],
+    [
+      "^Ordem deduzida: (.+) \\(gene central: ([A-Z]) · (.+)\\)$",
+      "Ordre déduit : $1 (gène central : $2 · $3)"
+    ],
+    [
+      "^Parentais: ([^ ]+) \\((\\d+)\\)$",
+      "Parentaux : $1 ($2)"
+    ],
+    [
+      "^Distâncias: ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\) & ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\)$",
+      "Distances : $1 cM (Kosambi $2 / Haldane $3) et $4 cM (Kosambi $5 / Haldane $6)"
+    ],
+    [
+      "^LOD₁ = ([\\d.]+), LOD₂ = ([\\d.]+) \\(Ligação Significativa Z ≥ 3 ✓\\)$",
+      "LOD₁ = $1, LOD₂ = $2 (Liaison significative Z ≥ 3 ✓)"
+    ],
+    [
+      "^\\[([^\\]]+) pb\\]$",
+      "[$1 pb]"
+    ],
+    [
+      "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
+      "⚠ Run-off (sorti du gel) : $1 — augmentez % ou réduisez le temps"
     ]
   ]
 }

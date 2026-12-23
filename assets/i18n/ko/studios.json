@@ -1034,7 +1034,8 @@
     "A ligação peptídica –C(=O)–NH– tem ~40% caráter de dupla ligação (planar trans, ω≈180°), limitando a rotação às ligações φ e ψ.": "–C(=O)–NH– 펩티드 결합은 ~40% 이중 결합 성질(평면 트랜스, ω≈180°)을 가지며, φ 및 ψ 결합의 회전을 제한합니다.",
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "R→T 알로스테릭 전시는 인접 β₂ 사슬에서 Ala70/Phe85/Leu88 소수성 주머니를 노출시킵니다.",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "성숙한 β-글로빈의 Glu6Val (= Met1 절단 후 p.Glu7Val HGVS c.20A>T): 비극성 Val6은 인접 β 아사이의 Phe85/Leu88 주머니에 결합합니다(β–β 접촉).",
-    "Proteína N→C": "단백질 N→C"
+    "Proteína N→C": "단백질 N→C",
+    "Promotor TATA Box (-30) + Inr": "TATA 박스 (-30) + Inr 프로모터"
   },
   "patterns": [
     [
@@ -1196,6 +1197,10 @@
     [
       "^Ureia 8 M desfaz a camada de solvatação apolar \\(caotrópico\\) — Estrutura 1ª \\(ligações peptídicas\\) permanece 100% INTACTA\\.$",
       "8 M Urea disrupts the nonpolar solvation shell (chaotrope) — 1° Structure (peptide bonds) remains 100% INTACT."
+    ],
+    [
+      "^Ativo \\((\\d+) apolares\\)$",
+      "활성 ($1 비극성)"
     ]
   ]
 }

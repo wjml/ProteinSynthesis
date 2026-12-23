@@ -1034,7 +1034,8 @@
     "A ligação peptídica –C(=O)–NH– tem ~40% caráter de dupla ligação (planar trans, ω≈180°), limitando a rotação às ligações φ e ψ.": "الرابطة الببتيدية –C(=O)–NH– لها ~40% طابع رابطة مزدوجة (مستوية عبرية trans، ω≈180°)، مما يحد من الدوران للروط φ وψ.",
     "transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.": "التحول الألوستري R→T يكشوف الجيب الكاره للماء Ala70/Phe85/Leu88 في السلسلة β₂ المجاورة.",
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "Glu6Val في β-globin الناضج (= p.Glu7Val HGVS c.20A>T بعد انشطار Met1): Val6 القطبي يترابط في الجيب Phe85/Leu88 للوحدة β المجاورة (تلامس β–β).",
-    "Proteína N→C": "البروتين N→C"
+    "Proteína N→C": "البروتين N→C",
+    "Promotor TATA Box (-30) + Inr": "محفّز صندوق TATA (-30) + Inr"
   },
   "patterns": [
     [
@@ -1196,6 +1197,10 @@
     [
       "^Ureia 8 M desfaz a camada de solvatação apolar \\(caotrópico\\) — Estrutura 1ª \\(ligações peptídicas\\) permanece 100% INTACTA\\.$",
       "8 M يوريا تعطل غلاف التحلل غير القطبى (عامل مفسد للبروتين) - التركيب الأولي (الروابط الببتيدية) يظل سليماً 100%."
+    ],
+    [
+      "^Ativo \\((\\d+) apolares\\)$",
+      "نشط ($1 غير قطبية)"
     ]
   ]
 }

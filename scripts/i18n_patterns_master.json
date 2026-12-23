@@ -1,172 +1,845 @@
 {
   "core": [
-    ["^(.+) \\(clique para iniciar\\)$", "$1 (click to start)"],
-    ["^(.+) \\(concluída\\)$", "$1 (completed)"],
-    ["^(.+) \\(clique duas vezes para renomear\\)$", "$1 (double-click to rename)"],
-    ["^(\\d+)\\.\\s+(.+):$", "$1. $2:"],
-    ["^([○✓])\\s*(M\\d+)\\s*·\\s*(.+)$", "$1 $2 · $3"],
-    ["^Quadro ([+-]\\d+) \\(([^·]+)\\)$", "Frame $1 ($2)"],
-    ["^Fita Molde \\((.+)\\)$", "Template Strand ($1)"],
-    ["^Fita Reversa \\((.+)\\)$", "Reverse Strand ($1)"],
-    ["^Posição (\\d+) \\(([ACGTU])\\): clique para trocar base \\(A→T→C→G\\) · Shift\\+Clique para deletar$", "Position $1 ($2): click to cycle base (A→T→C→G) · Shift+Click to delete"],
-    ["^Pos (\\d+): idêntico \\(([ACGTU])\\)$", "Pos $1: identical ($2)"],
-    ["^Pos (\\d+): (.+)$", "Pos $1: $2"],
-    ["^WT ([ACGTU-]) → Atual ([ACGTU-])$", "WT $1 → Current $2"],
-    ["^Clique para ver a fórmula 2D e propriedades de (.+)$", "Click to view 2D formula and properties of $1"],
-    ["^Resíduo #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$", "Residue #$1 · $2 ($3)"],
-    ["^RESÍDUO #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$", "RESIDUE #$1 · $2 ($3)"],
-    ["^Fórmula estrutural 2D zwitteriônica de ([A-Z]+) em pH 7,4$", "2D zwitterionic structural formula of $1 at pH 7.4"],
-    ["^Cadeia lateral \\(R\\): pKa ([\\d.,]+)$", "Side chain (R): pKa $1"],
-    ["^Amostra curta \\((\\d+) códons\\) — RSCU robusto requer ≥50 códons\\.$", "Short sample ($1 codons) — robust RSCU requires ≥50 codons."],
-    ["^(\\d+)/(\\d+) casos · (\\d+)/(\\d+) missões$", "$1/$2 cases · $3/$4 missions"],
-    ["^(.+): ainda não praticado \\((\\d+)%\\)$", "$1: not yet practiced ($2%)"],
-    ["^Próximo passo recomendado: iniciar prática no eixo (.+) \\(ainda não avaliado\\)\\.$", "Recommended next step: start practicing $1 (not yet assessed)."],
-    ["^Praticar (.+) →$", "Practice $1 →"],
-    ["^Armazenamento 100% offline ativo \\((.+)\\) — (\\d+) sequências salvas · (\\d+) notas no Atlas · (\\d+)/(\\d+) missões concluídas\\.$", "100% offline storage active ($1) — $2 saved sequences · $3 Atlas notes · $4/$5 missions completed."],
-    ["^Você está em: (.+)$", "You are in: $1"],
-    ["^(.+) · Atual$", "$1 · Current"],
-    ["^Iniciar Roteiro (.+)$", "Start Track: $1"],
-    ["^Etapa (\\d+)$", "Step $1"],
-    ["^Etapa (\\d+)/(\\d+)$", "Step $1/$2"],
-    ["^Etapa (\\d+) / (\\d+)$", "Step $1 / $2"],
-    ["^Passo (\\d+) / (\\d+)$", "Step $1 / $2"],
-    ["^Éxon (\\d+)$", "Exon $1"],
-    ["^(\\d+) aa / (\\d+) nt$", "$1 aa / $2 nt"],
-    ["^(\\d+) aa$", "$1 aa"],
-    ["^★ Mut nt (\\d+)$", "★ Mut nt $1"],
-    ["^\\(([^)]+)\\)$", "($1)"]
+    [
+      "^(.+) \\(clique para iniciar\\)$",
+      "$1 (click to start)"
+    ],
+    [
+      "^(.+) \\(concluída\\)$",
+      "$1 (completed)"
+    ],
+    [
+      "^(.+) \\(clique duas vezes para renomear\\)$",
+      "$1 (double-click to rename)"
+    ],
+    [
+      "^(\\d+)\\.\\s+(.+):$",
+      "$1. $2:"
+    ],
+    [
+      "^([○✓])\\s*(M\\d+)\\s*·\\s*(.+)$",
+      "$1 $2 · $3"
+    ],
+    [
+      "^Quadro ([+-]\\d+) \\(([^·]+)\\)$",
+      "Frame $1 ($2)"
+    ],
+    [
+      "^Fita Molde \\((.+)\\)$",
+      "Template Strand ($1)"
+    ],
+    [
+      "^Fita Reversa \\((.+)\\)$",
+      "Reverse Strand ($1)"
+    ],
+    [
+      "^Posição (\\d+) \\(([ACGTU])\\): clique para trocar base \\(A→T→C→G\\) · Shift\\+Clique para deletar$",
+      "Position $1 ($2): click to cycle base (A→T→C→G) · Shift+Click to delete"
+    ],
+    [
+      "^Pos (\\d+): idêntico \\(([ACGTU])\\)$",
+      "Pos $1: identical ($2)"
+    ],
+    [
+      "^Pos (\\d+): (.+)$",
+      "Pos $1: $2"
+    ],
+    [
+      "^WT ([ACGTU-]) → Atual ([ACGTU-])$",
+      "WT $1 → Current $2"
+    ],
+    [
+      "^Clique para ver a fórmula 2D e propriedades de (.+)$",
+      "Click to view 2D formula and properties of $1"
+    ],
+    [
+      "^Resíduo #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "Residue #$1 · $2 ($3)"
+    ],
+    [
+      "^RESÍDUO #(\\d+) · ([A-Z*]+) \\(([A-Z*]+)\\)$",
+      "RESIDUE #$1 · $2 ($3)"
+    ],
+    [
+      "^Fórmula estrutural 2D zwitteriônica de ([A-Z]+) em pH 7,4$",
+      "2D zwitterionic structural formula of $1 at pH 7.4"
+    ],
+    [
+      "^Cadeia lateral \\(R\\): pKa ([\\d.,]+)$",
+      "Side chain (R): pKa $1"
+    ],
+    [
+      "^Amostra curta \\((\\d+) códons\\) — RSCU robusto requer ≥50 códons\\.$",
+      "Short sample ($1 codons) — robust RSCU requires ≥50 codons."
+    ],
+    [
+      "^(\\d+)/(\\d+) casos · (\\d+)/(\\d+) missões$",
+      "$1/$2 cases · $3/$4 missions"
+    ],
+    [
+      "^(.+): ainda não praticado \\((\\d+)%\\)$",
+      "$1: not yet practiced ($2%)"
+    ],
+    [
+      "^Próximo passo recomendado: iniciar prática no eixo (.+) \\(ainda não avaliado\\)\\.$",
+      "Recommended next step: start practicing $1 (not yet assessed)."
+    ],
+    [
+      "^Praticar (.+) →$",
+      "Practice $1 →"
+    ],
+    [
+      "^Armazenamento 100% offline ativo \\((.+)\\) — (\\d+) sequências salvas · (\\d+) notas no Atlas · (\\d+)/(\\d+) missões concluídas\\.$",
+      "100% offline storage active ($1) — $2 saved sequences · $3 Atlas notes · $4/$5 missions completed."
+    ],
+    [
+      "^Você está em: (.+)$",
+      "You are in: $1"
+    ],
+    [
+      "^(.+) · Atual$",
+      "$1 · Current"
+    ],
+    [
+      "^Iniciar Roteiro (.+)$",
+      "Start Track: $1"
+    ],
+    [
+      "^Etapa (\\d+)$",
+      "Step $1"
+    ],
+    [
+      "^Etapa (\\d+)/(\\d+)$",
+      "Step $1/$2"
+    ],
+    [
+      "^Etapa (\\d+) / (\\d+)$",
+      "Step $1 / $2"
+    ],
+    [
+      "^Passo (\\d+) / (\\d+)$",
+      "Step $1 / $2"
+    ],
+    [
+      "^Éxon (\\d+)$",
+      "Exon $1"
+    ],
+    [
+      "^(\\d+) aa / (\\d+) nt$",
+      "$1 aa / $2 nt"
+    ],
+    [
+      "^(\\d+) aa$",
+      "$1 aa"
+    ],
+    [
+      "^★ Mut nt (\\d+)$",
+      "★ Mut nt $1"
+    ],
+    [
+      "^\\(([^)]+)\\)$",
+      "($1)"
+    ],
+    [
+      "^(\\d+)/(\\d+) lidos$",
+      "$1/$2 read"
+    ],
+    [
+      "^Capítulo (\\d+) de (\\d+)$",
+      "Chapter $1 of $2"
+    ],
+    [
+      "^DNA: Bancada \\((\\d+) nt\\)$",
+      "DNA: Workbench ($1 nt)"
+    ],
+    [
+      "^Compartimento: (.+)$",
+      "Compartment: $1"
+    ],
+    [
+      "^(\\d+) pontes H$",
+      "$1 H-bonds"
+    ]
   ],
   "studios": [
-    ["^Abertas: (\\d+) / (\\d+) pb$", "Unwound: $1 / $2 bp"],
-    ["^Okazaki \\((\\d+) nt\\): (\\d+)/(\\d+) blocos$", "Okazaki ($1 nt): $2/$3 blocks"],
-    ["^Destorcendo ↺ \\(ΔLk=([^)]+)\\)$", "Unwinding ↺ (ΔLk=$1)"],
-    ["^(.+): ORC · MCM na origem \\(pré-abertura\\)$", "$1: ORC · MCM at origin (pre-unwinding)"],
-    ["^(.+) — Iniciação pré-abertura \\((\\d+)/(\\d+) pb\\): (.+)$", "$1 — Pre-unwinding initiation ($2/$3 bp): $4"],
-    ["^Etapa: (.+)$", "Stage: $1"],
-    ["^RNA Maduro: (\\d+) nt$", "Mature mRNA: $1 nt"],
-    ["^Códon: (\\d+) / (\\d+)$", "Codon: $1 / $2"],
-    ["^Iniciação: (.+)$", "Initiation: $1"],
-    ["^Inspecionar aminoácido (\\d+): (.+) \\(([A-Z*]+)\\)$", "Inspect amino acid $1: $2 ($3)"],
-    ["^Peptídeo da Bancada \\((\\d+) aa\\)$", "Workbench Peptide ($1 aa)"],
-    ["^Proteína N→C \\((\\d+) aa\\)$", "Protein N→C ($1 aa)"],
-    ["^DNA Molde 3'→5' \\((\\d+) nt\\)$", "Template DNA 3'→5' ($1 nt)"],
-    ["^(.+) \\((\\d+) aa\\)$", "$1 ($2 aa)"],
-    ["^α-Hélice (\\d+)% · Folha-β (\\d+)% · Volta/Coil (\\d+)%$", "α-Helix $1% · β-Sheet $2% · Turn/Coil $3%"],
-    ["^■ α-Hélice: (\\d+)%$", "■ α-Helix: $1%"],
-    ["^■ Folha-β: (\\d+)%$", "■ β-Sheet: $1%"],
-    ["^■ Volta-β / Coil: (\\d+)%$", "■ β-Turn / Coil: $1%"],
-    ["^PREDIÇÃO CHOU-FASMAN DA SEQUÊNCIA ATIVA \\((\\d+) aa · Pα=([\\d.]+) · Pβ=([\\d.]+)\\)$", "CHOU-FASMAN PREDICTION OF ACTIVE SEQUENCE ($1 aa · Pα=$2 · Pβ=$3)"],
-    ["^Dobramento: (\\d+)ª Ordem \\((\\d+)%\\)$", "Folding: $1° Structure ($2%)"],
-    ["^1ª Ordem \\(Primária\\): sequência covalente N→C \\((\\d+) aa\\)\\. (.+)$", "1° Structure (Primary): covalent N→C sequence ($1 aa). $2"],
-    ["^2ª Ordem \\(Secundária\\): pontes de hidrogênio regulares do backbone \\(C=O···H–N\\)\\. Predição Chou-Fasman da sequência: (\\d+)% α-Hélice \\(i→i\\+4\\), (\\d+)% Folha-β e (\\d+)% Voltas/Alças \\(Pro quebra hélice\\)\\.$", "2° Structure (Secondary): regular backbone hydrogen bonds (C=O···H–N). Chou-Fasman sequence prediction: $1% α-Helix (i→i+4), $2% β-Sheet, and $3% Turns/Loops (Pro breaks helices)."],
-    ["^3ª Ordem \\(Terciária\\): (.+)$", "3° Structure (Tertiary): $1"],
-    ["^4ª Ordem \\(Quaternária\\): (.+)$", "4° Structure (Quaternary): $1"],
-    ["^Enovelamento Nativo: (\\d+)%$", "Native Folding: $1%"],
-    ["^Cadeia Desnaturada \\((\\d+)% nativo\\)$", "Denatured Chain ($1% native)"],
-    ["^Núcleo Apolar \\(GRAVY KD ([-\\d.]+)\\)$", "Nonpolar Core (GRAVY KD $1)"],
-    ["^TRADUÇÃO INTERROMPIDA \\((\\d+) aa\\) → SEM MONTAGEM QUATERNÁRIA \\(DEGRADAÇÃO NMD\\)$", "TRANSLATION HALTED ($1 aa) → NO QUATERNARY ASSEMBLY (NMD DECAY)"],
-    ["^ESTADO T \\(DESOXI-HbS, BAIXA pO₂\\) · R→T \\((\\d+)% desoxi-T\\): (.+)$", "T STATE (DEOXY-HbS, LOW pO₂) · R→T ($1% deoxy-T): $2"],
-    ["^ESTADO R \\(OXI-HbA, ALTA pO₂\\) · (.+)$", "R STATE (OXY-HbA, HIGH pO₂) · $1"],
-    ["^Fluxo: (\\d+)% · Etapa (\\d+)/(\\d+) · (.+)$", "Flow: $1% · Step $2/$3 · $4"],
-    ["^Fluxo: (\\d+)%$", "Flow: $1%"],
-    ["^Duplex Filho \\((.+)\\)$", "Daughter Duplex ($1)"],
-    ["^Ampliar Fase (\\d+): (.+)$", "Zoom Phase $1: $2"],
-    ["^Ribossomo Eucarioto \\(80S\\) montado no códon de início \\((.+)\\)\\. Pressione Reproduzir ou Passo \\+1 \\(Espaço / →\\)\\.$", "Eukaryotic Ribosome (80S) assembled at the start codon ($1). Press Play or Step +1 (Space / →)."],
-    ["^Ribossomo Procarioto \\(70S\\) montado no códon de início \\((.+)\\)\\. Pressione Reproduzir ou Passo \\+1 \\(Espaço / →\\)\\.$", "Prokaryotic Ribosome (70S) assembled at the start codon ($1). Press Play or Step +1 (Space / →)."],
-    ["^Calor \\((\\d+) °C\\) agita e rompe pontes H e núcleo hidrofóbico$", "Heat ($1 °C) agitates and disrupts H-bonds and the hydrophobic core"],
-    ["^pH ([\\d.]+) altera ionização \\(carga ([^)]+)\\) e rompe pontes salinas$", "pH $1 alters ionization (charge $2) and disrupts salt bridges"],
-    ["^β-ME/DTT ativo \\(sem Cys–S–S–Cys intracadeia pareadas\\)$", "β-ME/DTT active (no paired intrachain Cys–S–S–Cys)"],
-    ["^Ureia 8 M desfaz a camada de solvatação apolar \\(caotrópico\\) — Estrutura 1ª \\(ligações peptídicas\\) permanece 100% INTACTA\\.$", "8 M Urea disrupts the nonpolar solvation shell (chaotrope) — 1° Structure (peptide bonds) remains 100% INTACT."]
+    [
+      "^Abertas: (\\d+) / (\\d+) pb$",
+      "Unwound: $1 / $2 bp"
+    ],
+    [
+      "^Okazaki \\((\\d+) nt\\): (\\d+)/(\\d+) blocos$",
+      "Okazaki ($1 nt): $2/$3 blocks"
+    ],
+    [
+      "^Destorcendo ↺ \\(ΔLk=([^)]+)\\)$",
+      "Unwinding ↺ (ΔLk=$1)"
+    ],
+    [
+      "^(.+): ORC · MCM na origem \\(pré-abertura\\)$",
+      "$1: ORC · MCM at origin (pre-unwinding)"
+    ],
+    [
+      "^(.+) — Iniciação pré-abertura \\((\\d+)/(\\d+) pb\\): (.+)$",
+      "$1 — Pre-unwinding initiation ($2/$3 bp): $4"
+    ],
+    [
+      "^Etapa: (.+)$",
+      "Stage: $1"
+    ],
+    [
+      "^RNA Maduro: (\\d+) nt$",
+      "Mature mRNA: $1 nt"
+    ],
+    [
+      "^Códon: (\\d+) / (\\d+)$",
+      "Codon: $1 / $2"
+    ],
+    [
+      "^Iniciação: (.+)$",
+      "Initiation: $1"
+    ],
+    [
+      "^Inspecionar aminoácido (\\d+): (.+) \\(([A-Z*]+)\\)$",
+      "Inspect amino acid $1: $2 ($3)"
+    ],
+    [
+      "^Peptídeo da Bancada \\((\\d+) aa\\)$",
+      "Workbench Peptide ($1 aa)"
+    ],
+    [
+      "^Proteína N→C \\((\\d+) aa\\)$",
+      "Protein N→C ($1 aa)"
+    ],
+    [
+      "^DNA Molde 3'→5' \\((\\d+) nt\\)$",
+      "Template DNA 3'→5' ($1 nt)"
+    ],
+    [
+      "^(.+) \\((\\d+) aa\\)$",
+      "$1 ($2 aa)"
+    ],
+    [
+      "^α-Hélice (\\d+)% · Folha-β (\\d+)% · Volta/Coil (\\d+)%$",
+      "α-Helix $1% · β-Sheet $2% · Turn/Coil $3%"
+    ],
+    [
+      "^■ α-Hélice: (\\d+)%$",
+      "■ α-Helix: $1%"
+    ],
+    [
+      "^■ Folha-β: (\\d+)%$",
+      "■ β-Sheet: $1%"
+    ],
+    [
+      "^■ Volta-β / Coil: (\\d+)%$",
+      "■ β-Turn / Coil: $1%"
+    ],
+    [
+      "^PREDIÇÃO CHOU-FASMAN DA SEQUÊNCIA ATIVA \\((\\d+) aa · Pα=([\\d.]+) · Pβ=([\\d.]+)\\)$",
+      "CHOU-FASMAN PREDICTION OF ACTIVE SEQUENCE ($1 aa · Pα=$2 · Pβ=$3)"
+    ],
+    [
+      "^Dobramento: (\\d+)ª Ordem \\((\\d+)%\\)$",
+      "Folding: $1° Structure ($2%)"
+    ],
+    [
+      "^1ª Ordem \\(Primária\\): sequência covalente N→C \\((\\d+) aa\\)\\. (.+)$",
+      "1° Structure (Primary): covalent N→C sequence ($1 aa). $2"
+    ],
+    [
+      "^2ª Ordem \\(Secundária\\): pontes de hidrogênio regulares do backbone \\(C=O···H–N\\)\\. Predição Chou-Fasman da sequência: (\\d+)% α-Hélice \\(i→i\\+4\\), (\\d+)% Folha-β e (\\d+)% Voltas/Alças \\(Pro quebra hélice\\)\\.$",
+      "2° Structure (Secondary): regular backbone hydrogen bonds (C=O···H–N). Chou-Fasman sequence prediction: $1% α-Helix (i→i+4), $2% β-Sheet, and $3% Turns/Loops (Pro breaks helices)."
+    ],
+    [
+      "^3ª Ordem \\(Terciária\\): (.+)$",
+      "3° Structure (Tertiary): $1"
+    ],
+    [
+      "^4ª Ordem \\(Quaternária\\): (.+)$",
+      "4° Structure (Quaternary): $1"
+    ],
+    [
+      "^Enovelamento Nativo: (\\d+)%$",
+      "Native Folding: $1%"
+    ],
+    [
+      "^Cadeia Desnaturada \\((\\d+)% nativo\\)$",
+      "Denatured Chain ($1% native)"
+    ],
+    [
+      "^Núcleo Apolar \\(GRAVY KD ([-\\d.]+)\\)$",
+      "Nonpolar Core (GRAVY KD $1)"
+    ],
+    [
+      "^TRADUÇÃO INTERROMPIDA \\((\\d+) aa\\) → SEM MONTAGEM QUATERNÁRIA \\(DEGRADAÇÃO NMD\\)$",
+      "TRANSLATION HALTED ($1 aa) → NO QUATERNARY ASSEMBLY (NMD DECAY)"
+    ],
+    [
+      "^ESTADO T \\(DESOXI-HbS, BAIXA pO₂\\) · R→T \\((\\d+)% desoxi-T\\): (.+)$",
+      "T STATE (DEOXY-HbS, LOW pO₂) · R→T ($1% deoxy-T): $2"
+    ],
+    [
+      "^ESTADO R \\(OXI-HbA, ALTA pO₂\\) · (.+)$",
+      "R STATE (OXY-HbA, HIGH pO₂) · $1"
+    ],
+    [
+      "^Fluxo: (\\d+)% · Etapa (\\d+)/(\\d+) · (.+)$",
+      "Flow: $1% · Step $2/$3 · $4"
+    ],
+    [
+      "^Fluxo: (\\d+)%$",
+      "Flow: $1%"
+    ],
+    [
+      "^Duplex Filho \\((.+)\\)$",
+      "Daughter Duplex ($1)"
+    ],
+    [
+      "^Ampliar Fase (\\d+): (.+)$",
+      "Zoom Phase $1: $2"
+    ],
+    [
+      "^Ribossomo Eucarioto \\(80S\\) montado no códon de início \\((.+)\\)\\. Pressione Reproduzir ou Passo \\+1 \\(Espaço / →\\)\\.$",
+      "Eukaryotic Ribosome (80S) assembled at the start codon ($1). Press Play or Step +1 (Space / →)."
+    ],
+    [
+      "^Ribossomo Procarioto \\(70S\\) montado no códon de início \\((.+)\\)\\. Pressione Reproduzir ou Passo \\+1 \\(Espaço / →\\)\\.$",
+      "Prokaryotic Ribosome (70S) assembled at the start codon ($1). Press Play or Step +1 (Space / →)."
+    ],
+    [
+      "^Calor \\((\\d+) °C\\) agita e rompe pontes H e núcleo hidrofóbico$",
+      "Heat ($1 °C) agitates and disrupts H-bonds and the hydrophobic core"
+    ],
+    [
+      "^pH ([\\d.]+) altera ionização \\(carga ([^)]+)\\) e rompe pontes salinas$",
+      "pH $1 alters ionization (charge $2) and disrupts salt bridges"
+    ],
+    [
+      "^β-ME/DTT ativo \\(sem Cys–S–S–Cys intracadeia pareadas\\)$",
+      "β-ME/DTT active (no paired intrachain Cys–S–S–Cys)"
+    ],
+    [
+      "^Ureia 8 M desfaz a camada de solvatação apolar \\(caotrópico\\) — Estrutura 1ª \\(ligações peptídicas\\) permanece 100% INTACTA\\.$",
+      "8 M Urea disrupts the nonpolar solvation shell (chaotrope) — 1° Structure (peptide bonds) remains 100% INTACT."
+    ],
+    [
+      "^Ativo \\((\\d+) apolares\\)$",
+      "Active ($1 nonpolar)"
+    ]
   ],
   "labs": [
-    ["^A sequência ativa tem (\\d+) nt \\(protospacer \\+ PAM exige ≥23–24 nt contínuos\\)\\.$", "Active sequence has $1 nt (protospacer + PAM requires ≥23–24 contiguous nt)."],
-    ["^Genótipos → (.+)$", "Genotypes → $1"],
-    ["^Fenótipos: (.+)$", "Phenotypes: $1"],
-    ["^(\\d+)% Dominante$", "$1% Dominant"],
-    ["^(\\d+)% Recessivo$", "$1% Recessive"],
-    ["^Tipo (AB|A|B|O)$", "Type $1"],
-    ["^Tipo (AB|A|B|O): (\\d+)%$", "Type $1: $2%"],
-    ["^(\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\. brutas\\)$", "$1% recomb. ($2 raw m.u.)"],
-    ["^Crossing-over em fase (.+) com taxa de recombinação (\\d+)%$", "Crossing-over in $1 phase with $2% recombination rate"],
-    ["^BIVALENTE 3D \\(PRÓFASE I · (.+)\\)$", "3D BIVALENT (PROPHASE I · $1)"],
-    ["^Meioses c/ quiasma A–B: (\\d+)% \\(r=(\\d+)%\\)$", "Meioses w/ A–B chiasma: $1% (r=$2%)"],
-    ["^Total N=(\\d+)$", "Total N=$1"],
-    ["^DCO esp\\.=([\\d.]+)$", "Exp. DCO=$1"],
-    ["^Coincidência c=([\\d.]+)$", "Coincidence c=$1"],
-    ["^Interferência I=([\\d.]+)$", "Interference I=$1"],
-    ["^INTERFERÊNCIA I = ([\\d.]+)$", "INTERFERENCE I = $1"],
-    ["^Mapa genético 3 pontos: (.+)$", "3-point genetic map: $1"],
-    ["^MAPA GENÉTICO 3 PONTOS \\((.+)\\)$", "3-POINT GENETIC MAP ($1)"],
-    ["^Esperado \\(N=(\\d+)\\)$", "Expected (N=$1)"],
-    ["^Teste χ² \\(gl=(\\d+)\\)$", "χ² Test (df=$1)"],
-    ["^([\\d.]+) · p=([\\d.]+) \\(Equilíbrio\\)$", "$1 · p=$2 (Equilibrium)"],
-    ["^([\\d.]+) · p=([\\d.]+) \\(Desvio\\)$", "$1 · p=$2 (Deviation)"],
-    ["^Obs (\\d+(?:\\.\\d+)?) / Esp (\\d+(?:\\.\\d+)?)$", "Obs $1 / Exp $2"],
-    ["^h² \\(restrita\\) = ([\\d.]+)$", "h² (narrow-sense) = $1"],
-    ["^R = h²·S = ([^ ]+) un\\./geração → Média em (\\d+) gerações: (\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?)$", "R = h²·S = $1 units/gen → Mean in $2 generations: $3 → $4"],
-    ["^Sem Bulmer \\(h²=([\\d.]+)\\)$", "Without Bulmer (h²=$1)"],
-    ["^Efeito Bulmer \\(k=([\\d.]+)\\): h² cai de ([\\d.]+) → ([\\d.]+) \\(Vₐ ([^)]+)\\)$", "Bulmer Effect (k=$1): h² drops from $2 → $3 (Vₐ $4)"],
-    ["^Média G(\\d+): ([\\d.]+) vs ([\\d.]+) sem Bulmer\\.$", "Mean G$1: $2 vs $3 without Bulmer."],
-    ["^Indivíduo ([IVX]+-\\d+) \\(([^,]+), ([^)]+)\\)\\. Clique para alternar estado \\(Normal/Afetado/Portador\\)\\.$", "Individual $1 ($2, $3). Click to cycle status (Normal/Affected/Carrier)."],
-    ["^Risco & Probabilidade Condicional \\(Bayes\\): (.+)$", "Risk & Conditional Probability (Bayes): $1"],
-    ["^Padrões compatíveis \\(NSGC\\): (.+)$", "Compatible patterns (NSGC): $1"],
-    ["^(.+) \\(Grupo ([A-G]) · p=(\\d+)%\\)$", "$1 (Group $2 · p=$3%)"],
-    ["^Diagrama de não-disjunção na (.+) de origem (.+)$", "Nondisjunction diagram in $1 of $2 origin"],
-    ["^n \\+ 1 \\(Dissômico\\)([^|→]*)$", "n + 1 (Disomic)$1"],
-    ["^n - 1 \\(Nulissômico\\)([^|→]*)$", "n - 1 (Nullisomic)$1"],
-    ["^(\\d+)% Trissomia \\(2n\\+1\\)$", "$1% Trisomy (2n+1)"],
-    ["^(\\d+)% Monossomia \\(2n-1\\)$", "$1% Monosomy (2n-1)"],
-    ["^(\\d+)% Normais$", "$1% Normal"],
-    ["^Gametas: (.+) → Fecundação \\(n\\): (.+)$", "Gametes: $1 → Fertilization (n): $2"],
-    ["^Gametas: (.+)$", "Gametes: $1"],
-    ["^Fecundação \\(n\\): (.+)$", "Fertilization (n): $1"],
-    ["^Comparativo Citogenética Molecular \\((.+)\\): Bandas G, FISH e aCGH$", "Molecular Cytogenetics Comparison ($1): G-Banding, FISH & aCGH"],
-    ["^Genes críticos: (.+)$", "Critical genes: $1"],
-    ["^Simulador de eletroforese em gel (.+) \\((\\d+) min\\) com ladder e fragmentos de restrição$", "$1 gel electrophoresis simulator ($2 min) with ladder and restriction fragments"],
-    ["^GEL (.+) · (\\d+) min · UV 302 nm$", "GEL $1 · $2 min · UV 302 nm"],
-    ["^Atual Dig\\.: (\\d+) pb · Rf ([\\d.]+)$", "Curr. Dig.: $1 bp · Rf $2"],
-    ["^Sem Corte: (\\d+) pb · Rf ([\\d.]+)$", "Uncut: $1 bp · Rf $2"],
-    ["^Eletroferograma Sanger capilar modo (.+) com (\\d+) pb$", "Capillary Sanger electropherogram ($1 mode, $2 bp)"],
-    ["^Superexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$", "Overexpression ($1× · $2 log₂FC)"],
-    ["^Subexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$", "Underexpression ($1× · $2 log₂FC)"],
-    ["^Curvas de amplificação RT-qPCR em escala (.+) em (\\d+) ciclos$", "RT-qPCR amplification curves ($1 scale, $2 cycles)"],
-    ["^Threshold \\((\\d+)% · arraste\\)$", "Threshold ($1% · drag)"],
-    ["^OPERON TRP \\(ATENUAÇÃO trpL 14 aa\\) · (.+)$", "TRP OPERON (trpL 14 aa ATTENUATION) · $1"],
-    ["^Grampo: (.+)$", "Hairpin: $1"],
-    ["^Esquema dinâmico da via de reparo (.+) e letalidade sintética BRCA x PARP$", "Dynamic diagram of the $1 repair pathway and BRCA × PARP synthetic lethality"],
-    ["^VIA SELECIONADA: (.+)$", "SELECTED PATHWAY: $1"],
-    ["^MECÂNICA MOLECULAR · (.+)$", "MOLECULAR MECHANICS · $1"],
-    ["^Fase: (.+)$", "Phase: $1"],
-    ["^Abertura (\\d+)% · Transcrição ~(\\d+)%$", "Accessibility $1% · Transcription ~$2%"],
-    ["^Acetilação \\(HAT\\): (\\d+)%$", "Acetylation (HAT): $1%"],
-    ["^CENÁRIO CLÍNICO: (.+)$", "CLINICAL SCENARIO: $1"],
-    ["^Não-met \\(Pat\\): (\\d+)%$", "Unmeth (Pat): $1%"],
-    ["^Met \\(Mat\\): (\\d+)%$", "Meth (Mat): $1%"],
-    ["^REGRA NMD \\(50–55 NT · START ≤100 NT · EJC −24 NT\\) · PTC @ NT (\\d+)$", "NMD RULE (50–55 NT · START ≤100 NT · EJC −24 NT) · PTC @ NT $1"],
-    ["^Distância PTC → última junção: (\\d+) nt$", "Distance PTC → last junction: $1 nt"],
-    ["^Selecionar variante (.+) ([ACGT]+) para ([ACGT]+)$", "Select variant $1 $2 to $3"],
-    ["^Pileup IGV de leituras NGS para variante (.+)$", "IGV NGS read pileup for variant $1"],
-    ["^(\\d+)× \\(Patogênica\\)$", "$1× (Pathogenic)"],
-    ["^(\\d+)× \\(Pré-mutação\\)$", "$1× (Premutation)"],
-    ["^(\\d+)× \\(Normal\\)$", "$1× (Normal)"],
-    ["^(\\d+)× \\(Intermediária\\)$", "$1× (Intermediate)"],
-    ["^Regra ACMG atingida: (.+)$", "ACMG rule met: $1"],
-    ["^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$", "Bayesian Posterior Probability (Tavtigian): $1"]
+    [
+      "^A sequência ativa tem (\\d+) nt \\(protospacer \\+ PAM exige ≥23–24 nt contínuos\\)\\.$",
+      "Active sequence has $1 nt (protospacer + PAM requires ≥23–24 contiguous nt)."
+    ],
+    [
+      "^Genótipos → (.+)$",
+      "Genotypes → $1"
+    ],
+    [
+      "^Fenótipos: (.+)$",
+      "Phenotypes: $1"
+    ],
+    [
+      "^(\\d+)% Dominante$",
+      "$1% Dominant"
+    ],
+    [
+      "^(\\d+)% Recessivo$",
+      "$1% Recessive"
+    ],
+    [
+      "^Tipo (AB|A|B|O)$",
+      "Type $1"
+    ],
+    [
+      "^Tipo (AB|A|B|O): (\\d+)%$",
+      "Type $1: $2%"
+    ],
+    [
+      "^(\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\. brutas\\)$",
+      "$1% recomb. ($2 raw m.u.)"
+    ],
+    [
+      "^Crossing-over em fase (.+) com taxa de recombinação (\\d+)%$",
+      "Crossing-over in $1 phase with $2% recombination rate"
+    ],
+    [
+      "^BIVALENTE 3D \\(PRÓFASE I · (.+)\\)$",
+      "3D BIVALENT (PROPHASE I · $1)"
+    ],
+    [
+      "^Meioses c/ quiasma A–B: (\\d+)% \\(r=(\\d+)%\\)$",
+      "Meioses w/ A–B chiasma: $1% (r=$2%)"
+    ],
+    [
+      "^Total N=(\\d+)$",
+      "Total N=$1"
+    ],
+    [
+      "^DCO esp\\.=([\\d.]+)$",
+      "Exp. DCO=$1"
+    ],
+    [
+      "^Coincidência c=([\\d.]+)$",
+      "Coincidence c=$1"
+    ],
+    [
+      "^Interferência I=([\\d.]+)$",
+      "Interference I=$1"
+    ],
+    [
+      "^INTERFERÊNCIA I = ([\\d.]+)$",
+      "INTERFERENCE I = $1"
+    ],
+    [
+      "^Mapa genético 3 pontos: (.+)$",
+      "3-point genetic map: $1"
+    ],
+    [
+      "^MAPA GENÉTICO 3 PONTOS \\((.+)\\)$",
+      "3-POINT GENETIC MAP ($1)"
+    ],
+    [
+      "^Esperado \\(N=(\\d+)\\)$",
+      "Expected (N=$1)"
+    ],
+    [
+      "^Teste χ² \\(gl=(\\d+)\\)$",
+      "χ² Test (df=$1)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Equilíbrio\\)$",
+      "$1 · p=$2 (Equilibrium)"
+    ],
+    [
+      "^([\\d.]+) · p=([\\d.]+) \\(Desvio\\)$",
+      "$1 · p=$2 (Deviation)"
+    ],
+    [
+      "^Obs (\\d+(?:\\.\\d+)?) / Esp (\\d+(?:\\.\\d+)?)$",
+      "Obs $1 / Exp $2"
+    ],
+    [
+      "^h² \\(restrita\\) = ([\\d.]+)$",
+      "h² (narrow-sense) = $1"
+    ],
+    [
+      "^R = h²·S = ([^ ]+) un\\./geração → Média em (\\d+) gerações: (\\d+(?:\\.\\d+)?) → (\\d+(?:\\.\\d+)?)$",
+      "R = h²·S = $1 units/gen → Mean in $2 generations: $3 → $4"
+    ],
+    [
+      "^Sem Bulmer \\(h²=([\\d.]+)\\)$",
+      "Without Bulmer (h²=$1)"
+    ],
+    [
+      "^Efeito Bulmer \\(k=([\\d.]+)\\): h² cai de ([\\d.]+) → ([\\d.]+) \\(Vₐ ([^)]+)\\)$",
+      "Bulmer Effect (k=$1): h² drops from $2 → $3 (Vₐ $4)"
+    ],
+    [
+      "^Média G(\\d+): ([\\d.]+) vs ([\\d.]+) sem Bulmer\\.$",
+      "Mean G$1: $2 vs $3 without Bulmer."
+    ],
+    [
+      "^Indivíduo ([IVX]+-\\d+) \\(([^,]+), ([^)]+)\\)\\. Clique para alternar estado \\(Normal/Afetado/Portador\\)\\.$",
+      "Individual $1 ($2, $3). Click to cycle status (Normal/Affected/Carrier)."
+    ],
+    [
+      "^Risco & Probabilidade Condicional \\(Bayes\\): (.+)$",
+      "Risk & Conditional Probability (Bayes): $1"
+    ],
+    [
+      "^Padrões compatíveis \\(NSGC\\): (.+)$",
+      "Compatible patterns (NSGC): $1"
+    ],
+    [
+      "^(.+) \\(Grupo ([A-G]) · p=(\\d+)%\\)$",
+      "$1 (Group $2 · p=$3%)"
+    ],
+    [
+      "^Diagrama de não-disjunção na (.+) de origem (.+)$",
+      "Nondisjunction diagram in $1 of $2 origin"
+    ],
+    [
+      "^n \\+ 1 \\(Dissômico\\)([^|→]*)$",
+      "n + 1 (Disomic)$1"
+    ],
+    [
+      "^n - 1 \\(Nulissômico\\)([^|→]*)$",
+      "n - 1 (Nullisomic)$1"
+    ],
+    [
+      "^(\\d+)% Trissomia \\(2n\\+1\\)$",
+      "$1% Trisomy (2n+1)"
+    ],
+    [
+      "^(\\d+)% Monossomia \\(2n-1\\)$",
+      "$1% Monosomy (2n-1)"
+    ],
+    [
+      "^(\\d+)% Normais$",
+      "$1% Normal"
+    ],
+    [
+      "^Gametas: (.+) → Fecundação \\(n\\): (.+)$",
+      "Gametes: $1 → Fertilization (n): $2"
+    ],
+    [
+      "^Gametas: (.+)$",
+      "Gametes: $1"
+    ],
+    [
+      "^Fecundação \\(n\\): (.+)$",
+      "Fertilization (n): $1"
+    ],
+    [
+      "^Comparativo Citogenética Molecular \\((.+)\\): Bandas G, FISH e aCGH$",
+      "Molecular Cytogenetics Comparison ($1): G-Banding, FISH & aCGH"
+    ],
+    [
+      "^Genes críticos: (.+)$",
+      "Critical genes: $1"
+    ],
+    [
+      "^Simulador de eletroforese em gel (.+) \\((\\d+) min\\) com ladder e fragmentos de restrição$",
+      "$1 gel electrophoresis simulator ($2 min) with ladder and restriction fragments"
+    ],
+    [
+      "^GEL (.+) · (\\d+) min · UV 302 nm$",
+      "GEL $1 · $2 min · UV 302 nm"
+    ],
+    [
+      "^Atual Dig\\.: (\\d+) pb · Rf ([\\d.]+)$",
+      "Curr. Dig.: $1 bp · Rf $2"
+    ],
+    [
+      "^Sem Corte: (\\d+) pb · Rf ([\\d.]+)$",
+      "Uncut: $1 bp · Rf $2"
+    ],
+    [
+      "^Eletroferograma Sanger capilar modo (.+) com (\\d+) pb$",
+      "Capillary Sanger electropherogram ($1 mode, $2 bp)"
+    ],
+    [
+      "^Superexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "Overexpression ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Subexpressão \\(([\\d.]+)× · ([+-]?[\\d.]+) log₂FC\\)$",
+      "Underexpression ($1× · $2 log₂FC)"
+    ],
+    [
+      "^Curvas de amplificação RT-qPCR em escala (.+) em (\\d+) ciclos$",
+      "RT-qPCR amplification curves ($1 scale, $2 cycles)"
+    ],
+    [
+      "^Threshold \\((\\d+)% · arraste\\)$",
+      "Threshold ($1% · drag)"
+    ],
+    [
+      "^OPERON TRP \\(ATENUAÇÃO trpL 14 aa\\) · (.+)$",
+      "TRP OPERON (trpL 14 aa ATTENUATION) · $1"
+    ],
+    [
+      "^Grampo: (.+)$",
+      "Hairpin: $1"
+    ],
+    [
+      "^Esquema dinâmico da via de reparo (.+) e letalidade sintética BRCA x PARP$",
+      "Dynamic diagram of the $1 repair pathway and BRCA × PARP synthetic lethality"
+    ],
+    [
+      "^VIA SELECIONADA: (.+)$",
+      "SELECTED PATHWAY: $1"
+    ],
+    [
+      "^MECÂNICA MOLECULAR · (.+)$",
+      "MOLECULAR MECHANICS · $1"
+    ],
+    [
+      "^Fase: (.+)$",
+      "Phase: $1"
+    ],
+    [
+      "^Abertura (\\d+)% · Transcrição ~(\\d+)%$",
+      "Accessibility $1% · Transcription ~$2%"
+    ],
+    [
+      "^Acetilação \\(HAT\\): (\\d+)%$",
+      "Acetylation (HAT): $1%"
+    ],
+    [
+      "^CENÁRIO CLÍNICO: (.+)$",
+      "CLINICAL SCENARIO: $1"
+    ],
+    [
+      "^Não-met \\(Pat\\): (\\d+)%$",
+      "Unmeth (Pat): $1%"
+    ],
+    [
+      "^Met \\(Mat\\): (\\d+)%$",
+      "Meth (Mat): $1%"
+    ],
+    [
+      "^REGRA NMD \\(50–55 NT · START ≤100 NT · EJC −24 NT\\) · PTC @ NT (\\d+)$",
+      "NMD RULE (50–55 NT · START ≤100 NT · EJC −24 NT) · PTC @ NT $1"
+    ],
+    [
+      "^Distância PTC → última junção: (\\d+) nt$",
+      "Distance PTC → last junction: $1 nt"
+    ],
+    [
+      "^Selecionar variante (.+) ([ACGT]+) para ([ACGT]+)$",
+      "Select variant $1 $2 to $3"
+    ],
+    [
+      "^Pileup IGV de leituras NGS para variante (.+)$",
+      "IGV NGS read pileup for variant $1"
+    ],
+    [
+      "^(\\d+)× \\(Patogênica\\)$",
+      "$1× (Pathogenic)"
+    ],
+    [
+      "^(\\d+)× \\(Pré-mutação\\)$",
+      "$1× (Premutation)"
+    ],
+    [
+      "^(\\d+)× \\(Normal\\)$",
+      "$1× (Normal)"
+    ],
+    [
+      "^(\\d+)× \\(Intermediária\\)$",
+      "$1× (Intermediate)"
+    ],
+    [
+      "^Regra ACMG atingida: (.+)$",
+      "ACMG rule met: $1"
+    ],
+    [
+      "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
+      "Bayesian Posterior Probability (Tavtigian): $1"
+    ],
+    [
+      "^Ribossomo em trpL \\(UGG-UGG\\): (.+)$",
+      "Ribosome at trpL (UGG-UGG): $1"
+    ],
+    [
+      "^Fármaco: (.+)$",
+      "Drug: $1"
+    ],
+    [
+      "^Mecanismo: (.+)$",
+      "Mechanism: $1"
+    ],
+    [
+      "^Zona Clínica: (.+)$",
+      "Clinical Zone: $1"
+    ],
+    [
+      "^Conduta CPIC: (.+)$",
+      "CPIC Action: $1"
+    ],
+    [
+      "^CPIC · ([A-Z0-9_/]+) \\[([^\\]]+)\\] → (.+)$",
+      "CPIC · $1 [$2] → $3"
+    ],
+    [
+      "^(.+) \\(linear\\)$",
+      "$1 (linear)"
+    ],
+    [
+      "^(.+) \\(circular\\)$",
+      "$1 (circular)"
+    ],
+    [
+      "^Marcador: (\\d+) pb · Rf ([\\d.]+)$",
+      "Ladder: $1 bp · Rf $2"
+    ],
+    [
+      "^(.+): (\\d+) pb · Rf ([\\d.]+)$",
+      "$1: $2 bp · Rf $3"
+    ],
+    [
+      "^(\\d+)pb$",
+      "$1bp"
+    ],
+    [
+      "^(\\d+) pb ↓$",
+      "$1 bp ↓"
+    ],
+    [
+      "^XC ~(\\d+)pb$",
+      "XC ~$1bp"
+    ],
+    [
+      "^BPB ~(\\d+)pb$",
+      "BPB ~$1bp"
+    ],
+    [
+      "^(\\d+)–(\\d+) / (\\d+) pb · Het @(\\d+)$",
+      "$1–$2 / $3 bp · Het @$4"
+    ],
+    [
+      "^Genes ligados a (\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\.\\)$",
+      "Linked genes at $1% recomb. ($2 m.u.)"
+    ],
+    [
+      "^Recombinantes: (\\d+(?:\\.\\d+)?)%$",
+      "Recombinants: $1%"
+    ],
+    [
+      "^Parentais: (\\d+(?:\\.\\d+)?)%$",
+      "Parentals: $1%"
+    ],
+    [
+      "^Ordem deduzida: (.+) \\(gene central: ([A-Z]) · (.+)\\)$",
+      "Deduced order: $1 (central gene: $2 · $3)"
+    ],
+    [
+      "^Parentais: ([^ ]+) \\((\\d+)\\)$",
+      "Parentals: $1 ($2)"
+    ],
+    [
+      "^Distâncias: ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\) & ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\)$",
+      "Distances: $1 cM (Kosambi $2 / Haldane $3) & $4 cM (Kosambi $5 / Haldane $6)"
+    ],
+    [
+      "^LOD₁ = ([\\d.]+), LOD₂ = ([\\d.]+) \\(Ligação Significativa Z ≥ 3 ✓\\)$",
+      "LOD₁ = $1, LOD₂ = $2 (Significant Linkage Z ≥ 3 ✓)"
+    ],
+    [
+      "^\\[([^\\]]+) pb\\]$",
+      "[$1 bp]"
+    ],
+    [
+      "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
+      "⚠ Run-off (exited gel): $1 — increase % or reduce time"
+    ]
   ],
   "eval_ui": [
-    ["^Caderno de Erros pendentes: (\\d+)$", "Pending Mistake Notebook: $1"],
-    ["^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$", "SRS Flashcards reviewed: $1 ($2 due today)"],
-    ["^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$", "Mock exams completed: $1 (Best: $2%)"],
-    ["^Recorde Desafio tRNA: ×(\\d+)$", "tRNA Challenge Best: ×$1"],
-    ["^Tipo ([A-Z])$", "Form $1"],
-    ["^CADERNO TIPO ([A-Z])$", "BOOKLET FORM $1"],
-    ["^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$", "Exam Form $1 QR Code to open in Workbench"],
-    ["^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$", "A4 Worksheet (Form $1) — Genetics & Molecular Biology ($2 questions · $3)"],
-    ["^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$", "QR Code Notice (not printed): the current URL ($1) is local. Before distributing to students, enter the public URL in \"Customize header & QR\"."],
-    ["^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$", "[Standard $1 · Molecular] Transcribe (5'→3') and translate (N→C) the template DNA strand (3'→5'): $2"],
-    ["^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$", "[Standard $1 · Mendel] Determine the expected genotypic and phenotypic ratios in the cross $2 ($3)."],
-    ["^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$", "[Standard $1 · Hardy-Weinberg] In a population at equilibrium with q = $2, calculate p, p², 2pq (carriers), and q² in $3 individuals."]
+    [
+      "^Caderno de Erros pendentes: (\\d+)$",
+      "Pending Mistake Notebook: $1"
+    ],
+    [
+      "^Flashcards SRS revisados: (\\d+) \\((\\d+) para revisar hoje\\)$",
+      "SRS Flashcards reviewed: $1 ($2 due today)"
+    ],
+    [
+      "^Simulados realizados: (\\d+) \\(Melhor: (\\d+)%\\)$",
+      "Mock exams completed: $1 (Best: $2%)"
+    ],
+    [
+      "^Recorde Desafio tRNA: ×(\\d+)$",
+      "tRNA Challenge Best: ×$1"
+    ],
+    [
+      "^Tipo ([A-Z])$",
+      "Form $1"
+    ],
+    [
+      "^CADERNO TIPO ([A-Z])$",
+      "BOOKLET FORM $1"
+    ],
+    [
+      "^QR Code da Prova Tipo ([A-Z]) para abrir na Bancada$",
+      "Exam Form $1 QR Code to open in Workbench"
+    ],
+    [
+      "^Lista de Exercícios A4 \\(Tipo ([A-Z])\\) — Genética & Biologia Molecular \\((\\d+) questões · (.+)\\)$",
+      "A4 Worksheet (Form $1) — Genetics & Molecular Biology ($2 questions · $3)"
+    ],
+    [
+      "^Aviso QR Code \\(não impresso\\): a URL atual \\((.+)\\) é local\\. Antes de distribuir aos alunos, informe a URL pública em \"Personalizar cabeçalho & QR\"\\.$",
+      "QR Code Notice (not printed): the current URL ($1) is local. Before distributing to students, enter the public URL in \"Customize header & QR\"."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Molecular\\] Transcreva \\(5'→3'\\) e traduza \\(N→C\\) a fita molde de DNA \\(3'→5'\\): ([ACGT]+)$",
+      "[Standard $1 · Molecular] Transcribe (5'→3') and translate (N→C) the template DNA strand (3'→5'): $2"
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Mendel\\] Determine as proporções genotípicas e fenotípicas esperadas no cruzamento ([^(]+) \\((.+)\\)\\.$",
+      "[Standard $1 · Mendel] Determine the expected genotypic and phenotypic ratios in the cross $2 ($3)."
+    ],
+    [
+      "^\\[BNCC ([^·]+) · Hardy-Weinberg\\] Em uma população em equilíbrio com q = ([\\d.]+), calcule p, p², 2pq \\(portadores\\) e q² em ([\\d.,]+) indivíduos\\.$",
+      "[Standard $1 · Hardy-Weinberg] In a population at equilibrium with q = $2, calculate p, p², 2pq (carriers), and q² in $3 individuals."
+    ]
   ],
-  "atlas": [],
+  "atlas": [
+    [
+      "^Códon ([ACGU]{3}), codifica (.+)$",
+      "Codon $1, encodes $2"
+    ],
+    [
+      "^([ACGU]{3}) → (.+) \\(([A-Z]+)\\)$",
+      "$1 → $2 ($3)"
+    ],
+    [
+      "^(.+) \\(([A-Z]{3}) · ([A-Z*])\\)$",
+      "$1 ($2 · $3)"
+    ],
+    [
+      "^Enviar ([ACGU]{3}) para a Bancada →$",
+      "Send $1 to Workbench →"
+    ],
+    [
+      "^Inspecionar indivíduo ([IVX]+-\\d+)$",
+      "Inspect individual $1"
+    ],
+    [
+      "^Célula ([A-Za-z]+)$",
+      "Cell $1"
+    ],
+    [
+      "^Destacar fenótipo (.+)$",
+      "Highlight phenotype $1"
+    ],
+    [
+      "^Etapa (\\d+) \\(Reparo Celular\\): (.+)$",
+      "Step $1 (Cellular Repair): $2"
+    ],
+    [
+      "^Diagrama 3D do processamento do pré-RNAm por splicing \\(Etapa (\\d+)/(\\d+)\\)$",
+      "3D diagram of pre-mRNA splicing processing (Step $1/$2)"
+    ],
+    [
+      "^Esquema (\\w+) \\(Estágio (\\d+)/(\\d+)\\) com reparo (\\w+)$",
+      "$1 schematic (Stage $2/$3) with $4 repair"
+    ],
+    [
+      "^Esquema molecular 3D (\\w+) para (\\w+)$",
+      "3D molecular schematic ($1) for $2"
+    ],
+    [
+      "^Esquema interativo de Regulação Gênica \\((\\w+)\\)$",
+      "Interactive Gene Regulation schematic ($1)"
+    ],
+    [
+      "^Comparação Purina vs Pirimidina: (.+) e (.+)$",
+      "Purine vs Pyrimidine comparison: $1 and $2"
+    ],
+    [
+      "^A=T \\((\\d+)%\\) · G=C \\((\\d+)%\\) · Purinas=50% = Pirimidinas · GC=(\\d+)% · ([\\d.]+) H/pb · Tm~([\\d.]+)°C \\(1× SSC, >50 pb\\)$",
+      "A=T ($1%) · G=C ($2%) · Purines=50% = Pyrimidines · GC=$3% · $4 H/bp · Tm~$5°C (1× SSC, >50 bp)"
+    ],
+    [
+      "^Passo B-DNA: 10,5 pb/volta · Diâmetro 2,0 nm · ([\\d.]+) H/pb$",
+      "B-DNA pitch: 10.5 bp/turn · Diameter 2.0 nm · $1 H/bp"
+    ],
+    [
+      "^Em 1\\.000 indivíduos \\(população diploide\\): (\\d+) AA · (\\d+) Aa portadores · (\\d+) aa afetados \\(portadores superam afetados em ([\\d.]+)×\\)\\.$",
+      "In 1,000 individuals (diploid population): $1 AA · $2 Aa carriers · $3 aa affected (carriers outnumber affected by $4×)."
+    ],
+    [
+      "^CASO CLÍNICO: (.+)$",
+      "CLINICAL CASE: $1"
+    ],
+    [
+      "^Pipeline clínico (.+)$",
+      "Clinical pipeline $1"
+    ]
+  ],
   "guides": []
 }

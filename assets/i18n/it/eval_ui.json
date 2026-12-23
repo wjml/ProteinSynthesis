@@ -287,7 +287,11 @@
     "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a riconosce il PAM 5'-TTTV-3' (V = A/C/G) e genera un taglio scalonato con 5'-overhang.",
     "Instituição:": "Istituzione:",
     "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "Tabella di Supporto — Codice Genetico Standard (mRNA 5′→3′ · 64 Codoni)",
-    "Gabarito Docente Completo (Página Separada na Impressão A4)": "Soluzioni Docente Complete (Pagina Separata nella Stampa A4)"
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "Soluzioni Docente Complete (Pagina Separata nella Stampa A4)",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "Incrocio Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genotipi 1 AA: 2 Aa: 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "Incrocio Aa × aa → 1:1 (50% dom. : 50% rec.) · Genotipi 1 Aa: 1 aa",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "Incrocio Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genotipi 1 AA: 2 Aa: 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "Incrocio Aa × aa → 1:1 (50% dom. : 50% rec.) · Genotipi 1 Aa: 1 aa"
   },
   "patterns": [
     [

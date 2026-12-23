@@ -285,9 +285,14 @@
     "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)": "CYP2D6 *4/*4 (Metabolizador Lento, AS = 0)",
     "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.": "Metabolizadores lentos (AS = 0) não convertem codeína em morfina, resultando em analgesia ineficaz.",
     "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.": "LbCas12a reconhece PAM 5'-TTTV-3' (V = A/C/G) e gera quebra escalonada com 5'-overhang.",
-    "Instituição:": "Instituição:",
-    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)",
-    "Gabarito Docente Completo (Página Separada na Impressão A4)": "Gabarito Docente Completo (Página Separada na Impressão A4)"
+    "Instituição:": "所属機関：",
+    "Tabela de Apoio — Código Genético Padrão (RNAm 5′→3′ · 64 Códons)": "参照表 — 標準遺伝暗号（mRNA 5′→3′・64 コドン）",
+    "Gabarito Docente Completo (Página Separada na Impressão A4)": "教員用完全解答（A4 印刷時は別ページ）",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "交配 Aa × Aa → 3:1（75% 優性 : 25% 劣性）・遺伝子型 1 AA: 2 Aa: 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "交配 Aa × aa → 1:1（50% 優性 : 50% 劣性）・遺伝子型 1 Aa: 1 aa",
+    "Instituição": "所属機関",
+    "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "交配 Aa × Aa → 3:1（75% 優性 : 25% 劣性）・遺伝子型 1 AA: 2 Aa: 1 aa",
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "交配 Aa × aa → 1:1（50% 優性 : 50% 劣性）・遺伝子型 1 Aa: 1 aa"
   },
   "patterns": [
     [

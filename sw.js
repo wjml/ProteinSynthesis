@@ -1,7 +1,8 @@
-const CACHE_BETA = 'protein-synthesis-beta-v146';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v146';
-const CACHE_META = 'protein-synthesis-meta-v146';
-const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_META]);
+const CACHE_BETA = 'protein-synthesis-beta-v147';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v147';
+const CACHE_STATIC = 'protein-synthesis-static-v147';
+const CACHE_META = 'protein-synthesis-meta-v147';
+const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 
 const BETA_CORE_ASSETS = [
@@ -54,8 +55,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/workbench/missions_engine.js',
   './assets/js/beta/workbench/molecular_controller.js',
   './assets/js/beta/app.js',
-  './assets/images/icon-beta.png',
-  './assets/images/icon-192.png'
+  './assets/images/icon-beta.png'
 ];
 
 // Módulos lazy e subconjuntos de fontes aquecidos em segundo plano após ativação (PWA 100% offline sem atrasar o install)
@@ -122,6 +122,7 @@ const BETA_LAZY_ASSETS = [
   './assets/fonts/ibm-plex-serif-600-latin.woff2',
   './assets/fonts/ibm-plex-serif-700-latin-ext.woff2',
   './assets/fonts/inter-400-latin-ext.woff2',
+  './assets/images/icon-192.png',
   './assets/images/icon-512.png'
 ];
 
@@ -272,7 +273,8 @@ self.addEventListener('fetch', (event) => {
         if (!(await isOfflineAuthorized())) {
           return new Response('', { status: 503, statusText: 'Offline' });
         }
-        const hit = await caches.match(new Request(url.pathname));
+        const hit = (await caches.match(event.request))
+          || (await caches.match(new Request(url.pathname)));
         return hit || new Response('', { status: 503, statusText: 'Offline' });
       })
     );
@@ -281,7 +283,7 @@ self.addEventListener('fetch', (event) => {
 
   const targetCache = isClassicRequest(url) ? CACHE_CLASSIC : CACHE_BETA;
 
-  // Fontes e imagens estáticas imutáveis: Cache-First
+  // Fontes e imagens estáticas imutáveis: Cache-First em CACHE_STATIC (nunca limpo no boot comum)
   if (url.pathname.startsWith('/assets/fonts/') || url.pathname.startsWith('/assets/images/')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
@@ -289,7 +291,7 @@ self.addEventListener('fetch', (event) => {
         return fetch(event.request).then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
+            event.waitUntil(caches.open(CACHE_STATIC).then((c) => c.put(event.request, copy)));
           }
           return res;
         }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));

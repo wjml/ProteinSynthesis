@@ -193,7 +193,7 @@ export function analyzeTertiaryForces(input, { tempC = 37, pH = 7.4, hasDtt = fa
     }
     if (r.aa === 'K' || r.aa === 'R' || r.aa === 'H') {
       if (r.aa === 'K' || r.aa === 'R') physBasePositions.push(idx);
-      if ((r.aa === 'K' && pH <= 10.6) || r.aa === 'R' || (r.aa === 'H' && pH <= 6.5)) basePositions.push(idx);
+      if ((r.aa === 'K' && pH <= 10.6) || (r.aa === 'R' && pH <= 12.5) || (r.aa === 'H' && pH <= 6.5)) basePositions.push(idx);
     }
     if (r.kd >= 1.5) hydroCorePositions.push(idx);
     if (r.aa === 'S' || r.aa === 'T' || r.aa === 'N' || r.aa === 'Q' || r.aa === 'Y' || r.aa === 'W') hBondPositions.push(idx);

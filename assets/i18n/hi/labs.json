@@ -1167,8 +1167,8 @@
     "B · Benigna (Classe 1)": "B · सौम्य (क्लास 1)",
     "; evidências fortes conflitantes classificam como": "; परस्पर विरोधी मजबूत साक्ष्य इसे इस रूप में वर्गीकृत करते हैं",
     "(cAMP-CAP + liberação LacI); atenuação transcricional por pareamento 2–3 vs 3–4 em": "(cAMP-CAP + LacI विमोचन); इसमें 2–3 बनाम 3–4 युग्मन द्वारा अनुलेखीय क्षीणन",
-    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (न Null एलील का द्विगुणन!)",
-    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (कार्यात्मक द्विगुणन · AS ≥ 3.0)",
+    "*4/*4×N (Duplicação de Alelo Nulo!)": "*4/*4×N (शून्य एलील दोहराव!)",
+    "*1/*1×N (Duplicação Funcional · AS ≥ 3.0)": "*1/*1×N (कार्यात्मक दोहराव · AS ≥ 3.0)",
     "Codeína (Analgesia)": "कोडीन (दर्द निवारक)",
     "Nota: em tumores com alta pureza ou LOH, variantes somáticas podem atingir VAF 40–85%; pareamento germinativo normal é padrão-ouro.": "नोट: उच्च शुद्धता या LOH वाले ट्यूमर में, दैहिक (सोमैटिक) वेरिएंट VAF 40–85% तक पहुँच सकते हैं; सामान्य जनन रेखा (जर्मलाइन) मिलान स्वर्ण मानक है।",
     "× Codeína/Tamoxifeno;": "× कोडीन/टैमोक्सीफेन;",
@@ -1179,13 +1179,34 @@
     "Eucromatina Aberta (Promotor Acessível · Pol II Ativa) (Ilha CpG promotora hipometilada · H3K9ac/H3K27ac ↑ (HAT)) [Normal 15q11.2–q13.1 (Imprinting Balanceado)] Alelo Paterno: SNRPN/NDN ativo (desmetilado) · UBE3A silenciado em neurônios | Alelo Materno: SNRPN metilado (silenciado) · UBE3A ativo em neurônios Clínica: Expressão monoalélica fisiológica de SNRPN (pai) e UBE3A (mãe) → Fenótipo Normal. (MS-MLPA: 50% alelo paterno não metilado + 50% alelo materno metilado.)": "खुली यूक्रोमैटिन (सुलभ प्रमोटर · सक्रिय Pol II) (हाइपोमेथिलेटेड प्रमोटर CpG द्वीप · H3K9ac/H3K27ac ↑ (HAT)) [सामान्य 15q11.2–q13.1 (संतुलित इम्प्रिंटिंग)] पितृ एलील: SNRPN/NDN सक्रिय (डिमेथिलेटेड) · तंत्रिकाओं में UBE3A साइलेंस्ड | मातृ एलील: SNRPN मेथिलेटेड (साइलेंस्ड) · तंत्रिकाओं में UBE3A सक्रिय नैदानिक: SNRPN (पिता) और UBE3A (माता) की शारीरिक मोनोएलिक अभिव्यक्ति → सामान्य फेनोटाइप। (MS-MLPA: 50% पितृ गैर-मेथिलेटेड एलील + 50% मातृ मेथिलेटेड एलील।)",
     "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390) Perda de Função (Haploinsuficiência): transcrito degradado via UPF1/SMG6 antes de acumular peptídeo truncado.": "NMD सक्रिय (अंतिम जंक्शन से 130 nt > 55 nt अपस्ट्रीम) (एक्सॉन 2 · nt 390 पर अंतिम जंक्शन) कार्य की हानि (हैप्लोइन्फीसिएंसी): संक्षिप्त पेप्टाइड संचित होने से पहले UPF1/SMG6 के माध्यम से डिग्रेडेड ट्रांसक्रिप्ट।",
     "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD)) Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica. Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "HTT (4p16.3) · हंटिंगटन रोग (CAG ट्रिपलेट · ऑटोसोमल डोमिनेंट (AD)) सीमा से ऊपर (40×): पूर्ण प्रवेश और दैहिक/अर्धसूत्री अस्थिरता। प्रत्याशा (पितृ संचरण): G1 (दादा/दादी): 42× (पूर्ण रोगजनक सीमा) → G2 (पिता/माता): 51× (पूर्ण रोगजनक सीमा) → G3 (पुत्र/पुत्री): 60× (पूर्ण रोगजनक सीमा)",
-    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (रैखिक) · अल्ट्रा-लो PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | वर्तमान → [24 pb] · HbA (CTGAG) को काटता है लेकिन HbS (CTGTG) में साइट खो देता है! ⚠ रन-ऑफ (जेल से बाहर): WT Dig.: 7 pb, Het WT/Mut: 7 pb — % बढ़ाएँ या समय घटाएँ",
+    "DdeI (HbS RFLP) (linear) · Ultra-Low PAGE (10–300 pb) · PAGE 12% (45 min): WT → [17 + 7 pb] | Atual → [24 pb] · Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)! ⚠ Run-off (saiu do gel): WT Dig.: 7 pb, Het WT/Mut: 7 pb — aumente % ou reduza tempo": "DdeI (HbS RFLP) (रैखिक) · अल्ट्रा-लो PAGE (10–300 bp) · PAGE 12% (45 min): WT → [17 + 7 bp] | वर्तमान → [24 bp] · HbA (CTGAG) को काटता है लेकिन HbS (CTGTG) में साइट खो देता है! ⚠ रन-ऑफ (जेल से बाहर): WT Dig.: 7 bp, Het WT/Mut: 7 bp — % बढ़ाएँ या समय घटाएँ",
     "Transmitida exclusivamente pela linhagem materna (mtDNA do ovócito): mães afetadas transmitem a 100% dos filhos e filhas; pais afetados (ex.: II-2 → III-5, III-6) transmitem a 0%.": "विशेष रूप से मातृ वंश द्वारा प्रेषित (अंडकोशिका का mtDNA): प्रभावित माताएँ सभी पुत्रों और पुत्रियों को प्रसारित करती हैं; प्रभावित पिता (उदा.: II-2 → III-5, III-6) 0% को प्रसारित करते हैं।",
     "Bayes (II-1 não afetado com irmão aa): P(Aa | não-aa) = 2/3 (66,7%). Na população geral (q = 0.02), homozigose q² = 0.04% e portadores 2pq = 3.9%.": "बेयस (aa भाई के साथ अप्रभावित II-1): P(Aa | गैर-aa) = 2/3 (66.7%). सामान्य आबादी में (q = 0.02), होमोज़ायगोसिटी q² = 0.04% और वाहक 2pq = 3.9%。",
     "MMR (Reparo de Pareamento Incorreto)": "MMR (मिसमैच रिपेयर)",
     "LETALIDADE SINTÉTICA": "सिंथेटिक लेथलिटी",
     "Pós-replicativo": "प्रतिकृति-पश्चात",
-    "Muito Alta": "बहुत उच्च"
+    "Muito Alta": "बहुत उच्च",
+    "Cliva HbA (CTGAG) mas perde o sítio em HbS (CTGTG)!": "HbA (CTGAG) को काटता है लेकिन HbS (CTGTG) में साइट खो देता है!",
+    "Frequência alélica > 5% em gnomAD (stand-alone benigna; exceções ClinGen p/ seleção balanceada como HBB rs334)": "gnomAD में एलील आवृत्ति > 5% (स्वतंत्र सौम्य; HBB rs334 जैसे संतुलित चयन के लिए ClinGen अपवाद)",
+    "CYP2C19 · Clopidogrel (Antiplaquetário)": "CYP2C19 · क्लोपिडोग्रेल (एंटीप्लेटलेट)",
+    "Clopidogrel (Antiplaquetário)": "क्लोपिडोग्रेल (एंटीप्लेटलेट)",
+    "Bioativação hepática (Codeína → Morfina; Tamoxifeno → Endoxifeno)": "यकृत जैव-सक्रियण (कोडीन → मॉर्फिन; टैमोक्सीफेन → एंडॉक्सीफेन)",
+    "Bioativação hepática do pró-fármaco Clopidogrel em metabólito tiol ativo (inibição P2Y12)": "प्रोड्रग क्लोपिडोग्रेल का सक्रिय थायोल मेटाबोलाइट में यकृत जैव-सक्रियण (P2Y12 अवरोधन)",
+    "Terapêutica": "उपचारात्मक",
+    "Usar dose padrão conforme bula.": "निर्देशानुसार मानक खुराक का उपयोग करें।",
+    "Usar Clopidogrel em dose padrão (75 mg/dia).": "क्लोपिडोग्रेल की मानक खुराक (75 mg/दिन) उपयोग करें।",
+    "EVITAR Clopidogrel: alto risco de trombose de stent; prescrever Prasugrel ou Ticagrelor.": "क्लोपिडोग्रेल से बचें: स्टेंट थ्रोम्बोसिस का उच्च जोखिम; प्रासुग्रेल या टिकाग्रेलर दें।",
+    "*1/*1 (Normal × Normal)": "*1/*1 (सामान्य × सामान्य)",
+    "*1/*10 (Normal × Reduzido *10 · AS 1.25)": "*1/*10 (सामान्य × कम *10 · AS 1.25)",
+    "*1/*4 (Normal × Nulo · AS 1.0)": "*1/*4 (सामान्य × शून्य · AS 1.0)",
+    "*4/*4 (Nulo × Nulo · AS 0.0)": "*4/*4 (शून्य × शून्य · AS 0.0)",
+    "*1/*2 (Normal × Splicing Nulo *2)": "*1/*2 (सामान्य × शून्य स्प्लाइसिंग *2)",
+    "*2/*2 (Nulo × Nulo · c.681G>A)": "*2/*2 (शून्य × शून्य · c.681G>A)",
+    "*1/*17 (Normal × Aumento *17)": "*1/*17 (सामान्य × बढ़ा हुआ *17)",
+    "*17/*17 (Aumento × Aumento)": "*17/*17 (बढ़ा हुआ × बढ़ा हुआ)",
+    "Metabolizador Rápido (RM)": "तीव्र चयापचयक (RM)",
+    "Falha Terapêutica (Trombose)": "चिकित्सीय विफलता (थ्रोम्बोसिस)",
+    "Terapêutica (↑ Sangramento)": "उपचारात्मक (↑ रक्तस्राव)"
   },
   "patterns": [
     [
@@ -1479,6 +1500,102 @@
     [
       "^Probabilidade Posterior Bayesiana \\(Tavtigian\\): (.+)$",
       "बेसियन पश्च प्रायिकता (Tavtigian): $1"
+    ],
+    [
+      "^Ribossomo em trpL \\(UGG-UGG\\): (.+)$",
+      "trpL (UGG-UGG) पर राइबोसोम: $1"
+    ],
+    [
+      "^Fármaco: (.+)$",
+      "औषधि: $1"
+    ],
+    [
+      "^Mecanismo: (.+)$",
+      "क्रियाविधि: $1"
+    ],
+    [
+      "^Zona Clínica: (.+)$",
+      "नैदानिक क्षेत्र: $1"
+    ],
+    [
+      "^Conduta CPIC: (.+)$",
+      "CPIC अनुशंसा: $1"
+    ],
+    [
+      "^CPIC · ([A-Z0-9_/]+) \\[([^\\]]+)\\] → (.+)$",
+      "CPIC · $1 [$2] → $3"
+    ],
+    [
+      "^(.+) \\(linear\\)$",
+      "$1 (रैखिक)"
+    ],
+    [
+      "^(.+) \\(circular\\)$",
+      "$1 (वृत्ताकार)"
+    ],
+    [
+      "^Marcador: (\\d+) pb · Rf ([\\d.]+)$",
+      "मार्कर: $1 bp · Rf $2"
+    ],
+    [
+      "^(.+): (\\d+) pb · Rf ([\\d.]+)$",
+      "$1: $2 bp · Rf $3"
+    ],
+    [
+      "^(\\d+)pb$",
+      "$1bp"
+    ],
+    [
+      "^(\\d+) pb ↓$",
+      "$1 bp ↓"
+    ],
+    [
+      "^XC ~(\\d+)pb$",
+      "XC ~$1bp"
+    ],
+    [
+      "^BPB ~(\\d+)pb$",
+      "BPB ~$1bp"
+    ],
+    [
+      "^(\\d+)–(\\d+) / (\\d+) pb · Het @(\\d+)$",
+      "$1–$2 / $3 bp · Het @$4"
+    ],
+    [
+      "^Genes ligados a (\\d+(?:\\.\\d+)?)% recomb\\. \\((\\d+(?:\\.\\d+)?) u\\.m\\.\\)$",
+      "$1% पुनर्संयोजन पर सहलग्न जीन ($2 m.u.)"
+    ],
+    [
+      "^Recombinantes: (\\d+(?:\\.\\d+)?)%$",
+      "पुनर्संयोजक: $1%"
+    ],
+    [
+      "^Parentais: (\\d+(?:\\.\\d+)?)%$",
+      "पैतृक: $1%"
+    ],
+    [
+      "^Ordem deduzida: (.+) \\(gene central: ([A-Z]) · (.+)\\)$",
+      "अनुमानित क्रम: $1 (केंद्रीय जीन: $2 · $3)"
+    ],
+    [
+      "^Parentais: ([^ ]+) \\((\\d+)\\)$",
+      "पैतृक: $1 ($2)"
+    ],
+    [
+      "^Distâncias: ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\) & ([\\d.]+) cM \\(Kosambi ([\\d.]+) / Haldane ([\\d.]+)\\)$",
+      "दूरियाँ: $1 cM (Kosambi $2 / Haldane $3) और $4 cM (Kosambi $5 / Haldane $6)"
+    ],
+    [
+      "^LOD₁ = ([\\d.]+), LOD₂ = ([\\d.]+) \\(Ligação Significativa Z ≥ 3 ✓\\)$",
+      "LOD₁ = $1, LOD₂ = $2 (सार्थक सहलग्नता Z ≥ 3 ✓)"
+    ],
+    [
+      "^\\[([^\\]]+) pb\\]$",
+      "[$1 bp]"
+    ],
+    [
+      "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
+      "⚠ रन-ऑफ़ (जेल से बाहर): $1 — % बढ़ाएँ या समय कम करें"
     ]
   ]
 }
