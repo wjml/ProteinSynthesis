@@ -1272,7 +1272,29 @@
     "Proteína": "タンパク質",
     "Promotor J23100": "プロモーター J23100",
     "Terminador B0015": "ターミネーター B0015",
-    "CDS eGFP (dom.)": "CDS eGFP (調整済)"
+    "CDS eGFP (dom.)": "CDS eGFP (調整済)",
+    "Seleção Molecular (dN/dS · Nei–Gojobori) & Conservação MSA (Shannon)": "分子選択 (dN/dS · Nei–Gojobori) ＆ MSA 保存度 (Shannon)",
+    "Ortólogos HBB (Purificadora)": "HBB オルソログ（純化選択）",
+    "Domínio Antigênico (Positiva)": "抗原ドメイン（正の選択）",
+    "Calcular dN/dS do par acima": "上のペアの dN/dS を計算",
+    "Executar MSA & Conservação": "MSA と保存度を実行",
+    "Copiar Newick": "Newick をコピー",
+    "Multi-FASTA (até 12 sequências alinháveis):": "Multi-FASTA（最大 12 配列）:",
+    "Preditor de Splicing por PWM (5'SS / 3'SS · WT × Mutante)": "PWM スプライシング予測 (5'SS / 3'SS · WT × 変異)",
+    "HBB IVS1+1G>A (Perda 5'SS)": "HBB IVS1+1G>A (5'SS 消失)",
+    "CFTR 3'SS (Perda Aceptor)": "CFTR 3'SS (アクセプター消失)",
+    "Sítio Críptico": "潜在部位",
+    "Analisar Splicing PWM": "スプライシング PWM を解析",
+    "Testar PTC no NMD": "NMD で PTC を検証",
+    "Janela WT (5'→3'):": "WT ウィンドウ (5'→3'):",
+    "Janela Mutante (5'→3'):": "変異ウィンドウ (5'→3'):",
+    "Trilha espelhada WT vs Mutante de sítios de splicing PWM": "WT 対 変異 PWM スプライス部位ミラートラック",
+    "Conservação evolutiva MSA Shannon e seleção molecular dN/dS": "MSA Shannon 保存度と dN/dS 分子選択",
+    "5'SS (verde) · 3'SS (azul) · Branchpoint (losango) · Modelo didático PWM U2 (não substitui SpliceAI/MaxEntScan)": "5'SS (緑) · 3'SS (青) · 分岐点 (ひし形) · 教育用 U2 PWM モデル",
+    "Purificadora (ω < 0,8)": "純化選択 (ω < 0.8)",
+    "Neutra (≈1,0)": "中立 (≈1.0)",
+    "Positiva (ω > 1,2)": "正の選択 (ω > 1.2)",
+    "Polimorfismos destacados em vermelho": "多型を赤色で強調"
   },
   "patterns": [
     [
@@ -1710,6 +1732,26 @@
     [
       "^(.*) \\((\\d+) pb\\)$",
       "$1 ($2 bp)"
+    ],
+    [
+      "^Identidade média: (.*)$",
+      "平均一致率: $1"
+    ],
+    [
+      "^MSA \\((\\d+) seqs · (\\d+) cols · Identidade média: ([^)]+)\\)$",
+      "MSA ($1 配列 · $2 列 · 平均一致率: $3)"
+    ],
+    [
+      "^Perda de doador 5'SS \\(ΔScore ([^)]+)\\): alto risco de Exon Skipping ou retenção de íntron → NMD\\.$",
+      "5'SS ドナー消失 (ΔScore $1): エクソンスキッピングまたはイントロン残存の高リスク → NMD。"
+    ],
+    [
+      "^Perda de aceptor 3'SS \\(ΔScore ([^)]+)\\): risco de retenção intrônica ou uso de aceptor críptico\\.$",
+      "3'SS アクセプター消失 (ΔScore $1): イントロン残存または潜在アクセプター利用のリスク。"
+    ],
+    [
+      "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
+      "潜在スプライス部位の活性化 (ΔScore +$1): 疑似エクソンと PTC → NMD の可能性。"
     ]
   ]
 }

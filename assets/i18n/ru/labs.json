@@ -1255,7 +1255,29 @@
     "Proteína": "Белок",
     "Promotor J23100": "Промотор J23100",
     "Terminador B0015": "Терминатор B0015",
-    "CDS eGFP (dom.)": "CDS eGFP (дом.)"
+    "CDS eGFP (dom.)": "CDS eGFP (дом.)",
+    "Seleção Molecular (dN/dS · Nei–Gojobori) & Conservação MSA (Shannon)": "Молекулярный отбор (dN/dS · Ней–Годжобори) и консервативность MSA (Шеннон)",
+    "Ortólogos HBB (Purificadora)": "Ортологи HBB (Очищающий)",
+    "Domínio Antigênico (Positiva)": "Антигенный домен (Положительный)",
+    "Calcular dN/dS do par acima": "Вычислить dN/dS для пары выше",
+    "Executar MSA & Conservação": "Запустить MSA и консервативность",
+    "Copiar Newick": "Копировать Newick",
+    "Multi-FASTA (até 12 sequências alinháveis):": "Multi-FASTA (до 12 выравниваемых последовательностей):",
+    "Preditor de Splicing por PWM (5'SS / 3'SS · WT × Mutante)": "Предиктор сплайсинга PWM (5'SS / 3'SS · WT × Мутант)",
+    "HBB IVS1+1G>A (Perda 5'SS)": "HBB IVS1+1G>A (Потеря 5'SS)",
+    "CFTR 3'SS (Perda Aceptor)": "CFTR 3'SS (Потеря акцептора)",
+    "Sítio Críptico": "Криптический сайт",
+    "Analisar Splicing PWM": "Анализировать сплайсинг PWM",
+    "Testar PTC no NMD": "Проверить PTC в NMD",
+    "Janela WT (5'→3'):": "Окно WT (5'→3'):",
+    "Janela Mutante (5'→3'):": "Окно мутанта (5'→3'):",
+    "Trilha espelhada WT vs Mutante de sítios de splicing PWM": "Зеркальная дорожка сайтов сплайсинга PWM (WT vs Мутант)",
+    "Conservação evolutiva MSA Shannon e seleção molecular dN/dS": "Эволюционная консервативность MSA Шеннона и отбор dN/dS",
+    "5'SS (verde) · 3'SS (azul) · Branchpoint (losango) · Modelo didático PWM U2 (não substitui SpliceAI/MaxEntScan)": "5'SS (зелёный) · 3'SS (синий) · Точка ветвления (ромб) · Учебная модель PWM U2",
+    "Purificadora (ω < 0,8)": "Очищающий (ω < 0,8)",
+    "Neutra (≈1,0)": "Нейтральный (≈1,0)",
+    "Positiva (ω > 1,2)": "Положительный (ω > 1,2)",
+    "Polimorfismos destacados em vermelho": "Полиморфизмы выделены красным"
   },
   "patterns": [
     [
@@ -1693,6 +1715,26 @@
     [
       "^(.*) \\((\\d+) pb\\)$",
       "$1 ($2 п.н.)"
+    ],
+    [
+      "^Identidade média: (.*)$",
+      "Средняя идентичность: $1"
+    ],
+    [
+      "^MSA \\((\\d+) seqs · (\\d+) cols · Identidade média: ([^)]+)\\)$",
+      "MSA ($1 посл. · $2 стлб. · Средняя идентичность: $3)"
+    ],
+    [
+      "^Perda de doador 5'SS \\(ΔScore ([^)]+)\\): alto risco de Exon Skipping ou retenção de íntron → NMD\\.$",
+      "Потеря донора 5'SS (ΔScore $1): высокий риск пропуска экзона или задержки интрона → NMD."
+    ],
+    [
+      "^Perda de aceptor 3'SS \\(ΔScore ([^)]+)\\): risco de retenção intrônica ou uso de aceptor críptico\\.$",
+      "Потеря акцептора 3'SS (ΔScore $1): риск задержки интрона или использования криптического акцептора."
+    ],
+    [
+      "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
+      "Активация криптического сайта (ΔScore +$1): возможны псевдоэкзон и PTC → NMD."
     ]
   ]
 }

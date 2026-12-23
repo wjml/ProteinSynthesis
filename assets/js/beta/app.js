@@ -554,7 +554,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
         bindAccessibleTablist('#research-mode-tabs', '[data-res-tab]');
       }
       if (target === 'research') {
-        import('./nextgen_synbio_studio.js').then(({ mountSynbioSubtab }) => {
+        import('./nextgen_synbio_studio.js').then(({ mountSynbioSubtab, mountEvolutionMsaSection }) => {
           mountSynbioSubtab?.({
             getContext: () => ({
               codingDna: state.currentAnalysis?.complementDna || String($('wb-dna-input')?.value || '').replace(/^>.*$/gm, '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '')
@@ -564,6 +564,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
             downloadBlob,
             showBetaToast
           });
+          mountEvolutionMsaSection?.({ exportSvgAsPng, copyTextSafe, showBetaToast });
         }).catch(() => {});
       }
       refs.researchStudioApi?.mountLab(target);

@@ -1255,7 +1255,29 @@
     "Proteína": "단백질",
     "Promotor J23100": "프로모터 J23100",
     "Terminador B0015": "종결자 B0015",
-    "CDS eGFP (dom.)": "CDS eGFP (조정)"
+    "CDS eGFP (dom.)": "CDS eGFP (조정)",
+    "Seleção Molecular (dN/dS · Nei–Gojobori) & Conservação MSA (Shannon)": "분자 선택 (dN/dS · Nei–Gojobori) 및 MSA 보존도 (Shannon)",
+    "Ortólogos HBB (Purificadora)": "HBB 오솔로그 (정화 선택)",
+    "Domínio Antigênico (Positiva)": "항원 도메인 (양성 선택)",
+    "Calcular dN/dS do par acima": "위 서열 쌍의 dN/dS 계산",
+    "Executar MSA & Conservação": "MSA 및 보존도 실행",
+    "Copiar Newick": "Newick 복사",
+    "Multi-FASTA (até 12 sequências alinháveis):": "Multi-FASTA (최대 12개 서열):",
+    "Preditor de Splicing por PWM (5'SS / 3'SS · WT × Mutante)": "PWM 스플라이싱 예측기 (5'SS / 3'SS · WT × 변이)",
+    "HBB IVS1+1G>A (Perda 5'SS)": "HBB IVS1+1G>A (5'SS 소실)",
+    "CFTR 3'SS (Perda Aceptor)": "CFTR 3'SS (수용체 소실)",
+    "Sítio Críptico": "잠재 부위",
+    "Analisar Splicing PWM": "PWM 스플라이싱 분석",
+    "Testar PTC no NMD": "NMD에서 PTC 테스트",
+    "Janela WT (5'→3'):": "WT 구간 (5'→3'):",
+    "Janela Mutante (5'→3'):": "변이 구간 (5'→3'):",
+    "Trilha espelhada WT vs Mutante de sítios de splicing PWM": "WT 대 변이 PWM 스플라이스 부위 미러 트랙",
+    "Conservação evolutiva MSA Shannon e seleção molecular dN/dS": "MSA Shannon 진화 보존도 및 dN/dS 분자 선택",
+    "5'SS (verde) · 3'SS (azul) · Branchpoint (losango) · Modelo didático PWM U2 (não substitui SpliceAI/MaxEntScan)": "5'SS (녹색) · 3'SS (파랑) · 분기점 (마름모) · 교육용 U2 PWM 모델",
+    "Purificadora (ω < 0,8)": "정화 선택 (ω < 0.8)",
+    "Neutra (≈1,0)": "중립 (≈1.0)",
+    "Positiva (ω > 1,2)": "양성 선택 (ω > 1.2)",
+    "Polimorfismos destacados em vermelho": "다형성 빨간색 강조"
   },
   "patterns": [
     [
@@ -1693,6 +1715,26 @@
     [
       "^(.*) \\((\\d+) pb\\)$",
       "$1 ($2 bp)"
+    ],
+    [
+      "^Identidade média: (.*)$",
+      "평균 일치율: $1"
+    ],
+    [
+      "^MSA \\((\\d+) seqs · (\\d+) cols · Identidade média: ([^)]+)\\)$",
+      "MSA ($1 서열 · $2 열 · 평균 일치율: $3)"
+    ],
+    [
+      "^Perda de doador 5'SS \\(ΔScore ([^)]+)\\): alto risco de Exon Skipping ou retenção de íntron → NMD\\.$",
+      "5'SS 공여체 소실 (ΔScore $1): 엑손 건너뛰기 또는 인트론 잔류 고위험 → NMD."
+    ],
+    [
+      "^Perda de aceptor 3'SS \\(ΔScore ([^)]+)\\): risco de retenção intrônica ou uso de aceptor críptico\\.$",
+      "3'SS 수용체 소실 (ΔScore $1): 인트론 잔류 또는 잠재 수용체 사용 위험."
+    ],
+    [
+      "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
+      "잠재 스플라이스 부위 활성화 (ΔScore +$1): 가성 엑손 및 PTC → NMD 유발 가능."
     ]
   ]
 }

@@ -2047,6 +2047,29 @@
                   <span id="pw-stats-badge" class="badge mono">Identidade: —</span>
                 </div>
                 <div id="pw-aln-view" class="pw-aln-view mono" aria-live="polite"></div>
+                <details id="pw-evo-details" class="lab-formulas-box u-mt-10">
+                  <summary><i class="fas fa-dna" aria-hidden="true"></i> Seleção Molecular (dN/dS · Nei–Gojobori) &amp; Conservação MSA (Shannon)</summary>
+                  <div class="popgen-controls u-mt-8 u-mb-8">
+                    <button type="button" class="beta-btn-mini" id="evo-preset-hbb">Ortólogos HBB (Purificadora)</button>
+                    <button type="button" class="beta-btn-mini" id="evo-preset-antigen">Domínio Antigênico (Positiva)</button>
+                    <button type="button" class="beta-btn-mini" id="evo-from-pair-btn">Calcular dN/dS do par acima</button>
+                    <button type="button" class="beta-btn-primary" id="evo-run-btn">Executar MSA &amp; Conservação</button>
+                    <button type="button" class="beta-btn-mini" id="evo-copy-newick-btn"><i class="fas fa-copy" aria-hidden="true"></i> Copiar Newick</button>
+                    <button type="button" class="beta-btn-mini" id="evo-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
+                  <label>Multi-FASTA (até 12 sequências alinháveis):
+                    <textarea id="pw-msa-input" class="beta-textarea mono" rows="4" spellcheck="false">&gt;Humano_HBB
+ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAAC
+&gt;Chimpanze_HBB
+ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAAC
+&gt;Camundongo_HBB
+ATGGTGCACCTGACTGATGCTGAGAAGTCTGCTGTCTCTTGCCTGTGGGGAAAGGTGAAC
+&gt;PeixeZebra_HBB
+ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
+                  </label>
+                  <div id="pw-evo-svg-host" class="atlas-svg-stage u-my-8"></div>
+                  <div id="pw-evo-summary" class="mendel-summary mono"></div>
+                </details>
               </div>
 
               <!-- Sub-aba 5: Biologia Sintética (CAI, Otimização de Códons, Golden Gate & GenBank .gb) -->
@@ -2285,6 +2308,27 @@
                 </div>
                 <div id="nmd-svg-host" class="atlas-svg-stage u-my-8"></div>
                 <div id="nmd-summary-out" class="mendel-summary"></div>
+                <details id="reg-splicing-pwm-box" class="lab-formulas-box u-mt-10">
+                  <summary><i class="fas fa-cut" aria-hidden="true"></i> Preditor de Splicing por PWM (5'SS / 3'SS · WT × Mutante)</summary>
+                  <div class="popgen-controls u-mt-8 u-mb-8">
+                    <button type="button" class="beta-btn-mini" id="splice-preset-hbb">HBB IVS1+1G&gt;A (Perda 5'SS)</button>
+                    <button type="button" class="beta-btn-mini" id="splice-preset-cftr">CFTR 3'SS (Perda Aceptor)</button>
+                    <button type="button" class="beta-btn-mini" id="splice-preset-cryptic">Sítio Críptico</button>
+                    <button type="button" class="beta-btn-primary" id="splice-run-btn">Analisar Splicing PWM</button>
+                    <button type="button" class="beta-btn-secondary" id="splice-send-nmd-btn">Testar PTC no NMD</button>
+                    <button type="button" class="beta-btn-mini" id="splice-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
+                  <div class="pw-inputs-grid">
+                    <label>Janela WT (5'→3'):
+                      <textarea id="splice-wt-input" class="beta-textarea mono" rows="2" spellcheck="false">GTTGGTATCAAGGTTACAAGACAGGTTTAAGGAGACCAAT</textarea>
+                    </label>
+                    <label>Janela Mutante (5'→3'):
+                      <textarea id="splice-mut-input" class="beta-textarea mono" rows="2" spellcheck="false">GTTGGTATCAAGGTTACAAGACAGATTTAAGGAGACCAAT</textarea>
+                    </label>
+                  </div>
+                  <div id="splice-pwm-svg-host" class="atlas-svg-stage u-my-8"></div>
+                  <div id="splice-pwm-summary" class="mendel-summary mono"></div>
+                </details>
               </div>
 
               <details class="lab-formulas-box">

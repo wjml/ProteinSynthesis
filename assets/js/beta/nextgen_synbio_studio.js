@@ -7,16 +7,22 @@
 import {
   CODON_WEIGHT_TABLES,
   GOLDEN_GATE_PRESETS,
+  PHYLO_PRESETS,
   optimizeCodonUsage,
   simulateGoldenGateAssembly,
   formatGenBankRecord,
-  parseGenBankRecord
+  parseGenBankRecord,
+  computeMultipleSequenceAlignment,
+  computeDnDsRatio,
+  buildNeighborJoiningTree
 } from './synbio_phylo_engines.js';
-import { foldRnaNussinov } from './genomics_nextgen_engines.js';
+import { analyzeSequenceSplicing, foldRnaNussinov } from './genomics_nextgen_engines.js';
 import {
   renderRnaFoldingSvg,
   renderCaiProfileSvg,
-  renderGoldenGatePlasmidSvg
+  renderGoldenGatePlasmidSvg,
+  renderSplicingTrackSvg,
+  renderEvolutionMsaSvg
 } from './nextgen_synbio_svg_renderers.js';
 import { $ } from './core/dom_utils.js';
 
@@ -179,4 +185,114 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
   });
 
   runFold();
+}
+
+const SPLICING_PRESETS = {
+  hbb_ivs1: {
+    wt: 'GTTGGTATCAAGGTTACAAGACAGGTTTAAGGAGACCAAT',
+    mut: 'GTTGGTATCAAGGTTACAAGACAGATTTAAGGAGACCAAT'
+  },
+  cftr_3ss: {
+    wt: 'TTTTTTTTTCCTTAGGTCAGGTAAGTAAACCCGGGTTT',
+    mut: 'TTTTTTTTTCCTTAAGTCAGGTAAGTAAACCCGGGTTT'
+  },
+  cryptic_5ss: {
+    wt: 'AAACCCAAGTTAACCCTTTCAGATAAGTGGGGTTTAAA',
+    mut: 'AAACCCAGGTAAGCCCTTTCAGATAAGTGGGGTTTAAA'
+  }
+};
+
+export function mountSplicingPwmSection({ exportSvgAsPng } = {}) {
+  if (mounted.has('splice_pwm') || !$('reg-splicing-pwm-box')) return;
+  mounted.add('splice_pwm');
+
+  const wtInput = $('splice-wt-input');
+  const mutInput = $('splice-mut-input');
+  const host = $('splice-pwm-svg-host');
+  const out = $('splice-pwm-summary');
+
+  const runSplice = () => {
+    const wt = wtInput?.value || '';
+    const mut = mutInput?.value || '';
+    const res = analyzeSequenceSplicing(wt, mut);
+    renderSplicingTrackSvg(host, res, Math.max(wt.replace(/[^ATCG]/gi, '').length, 24));
+    if (out) out.textContent = res.impactSummary;
+  };
+
+  $('splice-preset-hbb')?.addEventListener('click', () => {
+    if (wtInput) wtInput.value = SPLICING_PRESETS.hbb_ivs1.wt;
+    if (mutInput) mutInput.value = SPLICING_PRESETS.hbb_ivs1.mut;
+    runSplice();
+  });
+  $('splice-preset-cftr')?.addEventListener('click', () => {
+    if (wtInput) wtInput.value = SPLICING_PRESETS.cftr_3ss.wt;
+    if (mutInput) mutInput.value = SPLICING_PRESETS.cftr_3ss.mut;
+    runSplice();
+  });
+  $('splice-preset-cryptic')?.addEventListener('click', () => {
+    if (wtInput) wtInput.value = SPLICING_PRESETS.cryptic_5ss.wt;
+    if (mutInput) mutInput.value = SPLICING_PRESETS.cryptic_5ss.mut;
+    runSplice();
+  });
+  $('splice-run-btn')?.addEventListener('click', runSplice);
+  $('splice-png-btn')?.addEventListener('click', () => {
+    exportSvgAsPng?.(host?.querySelector('svg'), 'splicing-pwm-proteinsynthesis.png');
+  });
+  $('splice-send-nmd-btn')?.addEventListener('click', () => {
+    const slider = $('nmd-ptc-slider');
+    if (slider) {
+      slider.value = '220';
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      $('nmd-svg-host')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
+  runSplice();
+}
+
+export function mountEvolutionMsaSection({ exportSvgAsPng, copyTextSafe, showBetaToast } = {}) {
+  if (mounted.has('evo_msa') || !$('pw-evo-details')) return;
+  mounted.add('evo_msa');
+
+  const fastaInput = $('pw-msa-input');
+  const host = $('pw-evo-svg-host');
+  const out = $('pw-evo-summary');
+  let lastNewick = '';
+
+  const runEvo = ({ cdsA, cdsB } = {}) => {
+    const msa = computeMultipleSequenceAlignment(fastaInput?.value || '');
+    const a = cdsA || msa.aligned[0]?.replace(/-/g, '') || $('pw-seq-a')?.value || '';
+    const b = cdsB || msa.aligned[msa.aligned.length - 1]?.replace(/-/g, '') || $('pw-seq-b')?.value || '';
+    const dnds = computeDnDsRatio(a, b);
+    const nj = msa.names.length >= 2 ? buildNeighborJoiningTree(msa.names, msa.jcDistance) : { newick: '' };
+    lastNewick = nj.newick || '';
+    renderEvolutionMsaSvg(host, { msa, dnds });
+    if (out) {
+      const om = dnds.omegaInfinite ? '∞ (dS = 0)' : String(dnds.omega);
+      out.textContent = `ω (dN/dS) = ${om} (${dnds.selectionClass}) | dN=${dnds.dN} · dS=${dnds.dS} | MSA: ${msa.names.length} seqs · Identidade média: ${msa.meanIdentityPct}%`;
+    }
+  };
+
+  $('evo-preset-hbb')?.addEventListener('click', () => {
+    if (fastaInput) fastaInput.value = PHYLO_PRESETS.hbb_orthologs.fasta;
+    runEvo({ cdsA: PHYLO_PRESETS.hbb_orthologs.cdsA, cdsB: PHYLO_PRESETS.hbb_orthologs.cdsB });
+  });
+  $('evo-preset-antigen')?.addEventListener('click', () => {
+    if (fastaInput) fastaInput.value = PHYLO_PRESETS.antigen_positive.fasta;
+    runEvo({ cdsA: PHYLO_PRESETS.antigen_positive.cdsA, cdsB: PHYLO_PRESETS.antigen_positive.cdsB });
+  });
+  $('evo-from-pair-btn')?.addEventListener('click', () => {
+    runEvo({ cdsA: $('pw-seq-a')?.value || '', cdsB: $('pw-seq-b')?.value || '' });
+  });
+  $('evo-run-btn')?.addEventListener('click', () => runEvo());
+  $('evo-copy-newick-btn')?.addEventListener('click', () => {
+    if (!lastNewick) return;
+    copyTextSafe?.(lastNewick);
+    showBetaToast?.('Árvore Newick copiada para a área de transferência.', 'fa-copy');
+  });
+  $('evo-png-btn')?.addEventListener('click', () => {
+    exportSvgAsPng?.(host?.querySelector('svg'), 'evolucao-dnds-msa-proteinsynthesis.png');
+  });
+
+  runEvo({ cdsA: PHYLO_PRESETS.hbb_orthologs.cdsA, cdsB: PHYLO_PRESETS.hbb_orthologs.cdsB });
 }

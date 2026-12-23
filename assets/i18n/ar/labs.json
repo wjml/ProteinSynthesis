@@ -1255,7 +1255,29 @@
     "Proteína": "البروتين",
     "Promotor J23100": "محفز J23100",
     "Terminador B0015": "منهي B0015",
-    "CDS eGFP (dom.)": "CDS eGFP (مهيأة)"
+    "CDS eGFP (dom.)": "CDS eGFP (مهيأة)",
+    "Seleção Molecular (dN/dS · Nei–Gojobori) & Conservação MSA (Shannon)": "الانتقاء الجزيئي (dN/dS) وحفظ المحاذاة المتعددة MSA (شانون)",
+    "Ortólogos HBB (Purificadora)": "نظائر HBB (انتقاء منقٍ)",
+    "Domínio Antigênico (Positiva)": "نطاق مستضدي (انتقاء إيجابي)",
+    "Calcular dN/dS do par acima": "حساب dN/dS للزوج أعلاه",
+    "Executar MSA & Conservação": "تشغيل MSA والحفظ",
+    "Copiar Newick": "نسخ Newick",
+    "Multi-FASTA (até 12 sequências alinháveis):": "Multi-FASTA (حتى 12 تسلسلاً):",
+    "Preditor de Splicing por PWM (5'SS / 3'SS · WT × Mutante)": "متنبئ التضفير PWM (5'SS / 3'SS · WT × طافر)",
+    "HBB IVS1+1G>A (Perda 5'SS)": "HBB IVS1+1G>A (فقدان 5'SS)",
+    "CFTR 3'SS (Perda Aceptor)": "CFTR 3'SS (فقدان المستقبل)",
+    "Sítio Críptico": "موقع خفي",
+    "Analisar Splicing PWM": "تحليل التضفير PWM",
+    "Testar PTC no NMD": "اختبار PTC في NMD",
+    "Janela WT (5'→3'):": "نافذة WT (5'→3'):",
+    "Janela Mutante (5'→3'):": "نافذة الطافر (5'→3'):",
+    "Trilha espelhada WT vs Mutante de sítios de splicing PWM": "مسار متقابل لمواقع التضفير PWM (WT مقابل الطافر)",
+    "Conservação evolutiva MSA Shannon e seleção molecular dN/dS": "الحفظ التطوري MSA شانون والانتقاء الجزيئي dN/dS",
+    "5'SS (verde) · 3'SS (azul) · Branchpoint (losango) · Modelo didático PWM U2 (não substitui SpliceAI/MaxEntScan)": "5'SS (أخضر) · 3'SS (أزرق) · نقطة التفرع (معين) · نموذج PWM U2 تعليمي",
+    "Purificadora (ω < 0,8)": "منقٍ (ω < 0.8)",
+    "Neutra (≈1,0)": "محايد (≈1.0)",
+    "Positiva (ω > 1,2)": "إيجابي (ω > 1.2)",
+    "Polimorfismos destacados em vermelho": "تعدد الأشكال مميز بالأحمر"
   },
   "patterns": [
     [
@@ -1693,6 +1715,26 @@
     [
       "^(.*) \\((\\d+) pb\\)$",
       "$1 ($2 زوج قاعدي)"
+    ],
+    [
+      "^Identidade média: (.*)$",
+      "متوسط التطابق: $1"
+    ],
+    [
+      "^MSA \\((\\d+) seqs · (\\d+) cols · Identidade média: ([^)]+)\\)$",
+      "MSA ($1 تسلسلات · $2 أعمدة · متوسط التطابق: $3)"
+    ],
+    [
+      "^Perda de doador 5'SS \\(ΔScore ([^)]+)\\): alto risco de Exon Skipping ou retenção de íntron → NMD\\.$",
+      "فقدان المانح 5'SS (ΔScore $1): خطر مرتفع لتخطي الإكسون أو احتباس الإنترون → NMD."
+    ],
+    [
+      "^Perda de aceptor 3'SS \\(ΔScore ([^)]+)\\): risco de retenção intrônica ou uso de aceptor críptico\\.$",
+      "فقدان المستقبل 3'SS (ΔScore $1): خطر احتباس الإنترون أو استخدام مستقبل خفي."
+    ],
+    [
+      "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
+      "تنشيط موقع خفي (ΔScore +$1): قد يولّد إكسوناً زائفاً وPTC → NMD."
     ]
   ]
 }

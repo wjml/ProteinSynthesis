@@ -245,3 +245,156 @@ export function renderGoldenGatePlasmidSvg(hostEl, ggRes, parts = []) {
   hostEl.appendChild(svg);
   return svg;
 }
+
+/**
+ * 4. Trilha Espelhada WT × Mutante de Splicing por PWM (5'SS / 3'SS)
+ */
+export function renderSplicingTrackSvg(hostEl, spRes, seqLen = 40) {
+  if (!hostEl) return null;
+  hostEl.innerHTML = '';
+  const W = 640;
+  const H = 236;
+  const svg = makeSvg(W, H, 'Trilha espelhada WT vs Mutante de sítios de splicing PWM');
+  svg.appendChild(elSvg('rect', { x: 0, y: 0, width: W, height: H, rx: 10, fill: 'var(--surface)', stroke: 'var(--border)', 'stroke-width': 1 }));
+
+  if (!spRes) {
+    svg.appendChild(elSvg('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)' }, 'Insira janelas WT e Mutante para analisar sítios de splicing.'));
+    hostEl.appendChild(svg);
+    return svg;
+  }
+
+  const L = Math.max(12, Number(seqLen) || 40);
+  const x0 = 46;
+  const x1 = W - 26;
+  const midY = 118;
+  const maxH = 72;
+  const xAt = (pos) => Number((x0 + (Math.max(0, Math.min(L, pos)) / L) * (x1 - x0)).toFixed(1));
+
+  // Cabeçalho
+  const clsColor = spRes.classification === 'canonico_intacto' ? 'var(--success)'
+    : (spRes.classification === 'sitio_criptico' ? 'var(--warn)' : 'var(--danger)');
+  const deltaTxt = spRes.compared ? `ΔScore: ${spRes.deltaScore > 0 ? '+' : ''}${spRes.deltaScore}` : 'WT';
+  svg.appendChild(elSvg('text', { x: 14, y: 20, 'font-size': 9.5, 'font-family': FONT_MONO, 'font-weight': 700, fill: 'var(--fg)' }, `Splicing PWM (5'SS / 3'SS) · ${deltaTxt}`));
+  svg.appendChild(elSvg('text', { x: W - 14, y: 20, 'text-anchor': 'end', 'font-size': 8.5, 'font-family': FONT_MONO, 'font-weight': 700, fill: clsColor }, spRes.classification));
+
+  // Eixo central e limiar 60/78
+  svg.appendChild(elSvg('line', { x1: x0, y1: midY, x2: x1, y2: midY, stroke: 'var(--fg)', 'stroke-width': 1.5 }));
+  svg.appendChild(elSvg('text', { x: 14, y: midY - 30, 'font-size': 8.5, 'font-family': FONT_MONO, 'font-weight': 700, fill: 'var(--accent)' }, 'WT'));
+  svg.appendChild(elSvg('text', { x: 14, y: midY + 38, 'font-size': 8.5, 'font-family': FONT_MONO, 'font-weight': 700, fill: 'var(--danger)' }, 'Mut'));
+
+  const yThreshWt = Number((midY - (60 / 100) * maxH).toFixed(1));
+  const yThreshMut = Number((midY + (60 / 100) * maxH).toFixed(1));
+  svg.appendChild(elSvg('line', { x1: x0, y1: yThreshWt, x2: x1, y2: yThreshWt, stroke: 'var(--border)', 'stroke-dasharray': '3 3' }));
+  svg.appendChild(elSvg('line', { x1: x0, y1: yThreshMut, x2: x1, y2: yThreshMut, stroke: 'var(--border)', 'stroke-dasharray': '3 3' }));
+
+  // Pirulitos WT (para cima)
+  const drawLollipops = (list, kind, dir) => {
+    const col = kind === '5ss' ? 'var(--accent)' : 'var(--strand-lead)';
+    for (const item of (list || []).slice(0, 8)) {
+      const x = xAt(item.pos);
+      const h = (Math.max(5, Math.min(100, item.score)) / 100) * maxH;
+      const yTip = Number((midY + dir * h).toFixed(1));
+      svg.appendChild(elSvg('line', { x1: x, y1: midY, x2: x, y2: yTip, stroke: col, 'stroke-width': 2 }));
+      const dot = elSvg('circle', { cx: x, cy: yTip, r: 4.5, fill: col });
+      dot.appendChild(elSvg('title', {}, `${kind.toUpperCase()} pos ${item.pos}: ${item.score} (${item.seq})`));
+      svg.appendChild(dot);
+      svg.appendChild(elSvg('text', { x, y: dir < 0 ? yTip - 7 : yTip + 12, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': FONT_MONO, fill: col }, String(item.score)));
+    }
+  };
+  drawLollipops(spRes.donors, '5ss', -1);
+  drawLollipops(spRes.acceptors, '3ss', -1);
+
+  if (spRes.compared) {
+    drawLollipops(spRes.mutDonors, '5ss', 1);
+    drawLollipops(spRes.mutAcceptors, '3ss', 1);
+    // Destaca o principal evento pareado (perda ou ganho críptico)
+    const topEv = spRes.pairedEvents?.[0];
+    if (topEv && Math.abs(topEv.delta) >= 15) {
+      const ex = xAt(topEv.pos);
+      const badgeCol = topEv.delta < 0 ? 'var(--danger)' : 'var(--warn)';
+      svg.appendChild(elSvg('line', { x1: ex, y1: midY - maxH - 4, x2: ex, y2: midY + maxH + 4, stroke: badgeCol, 'stroke-width': 1.4, 'stroke-dasharray': '4 2' }));
+      svg.appendChild(elSvg('text', { x: Math.min(x1 - 24, Math.max(x0 + 24, ex)), y: midY + 4, 'text-anchor': 'middle', 'font-size': 8, 'font-family': FONT_MONO, 'font-weight': 700, fill: badgeCol }, `Δ${topEv.delta > 0 ? '+' : ''}${topEv.delta}`));
+    }
+  }
+
+  // Branchpoints
+  for (const bp of (spRes.branchpoints || []).slice(0, 4)) {
+    const bx = xAt(bp.pos);
+    svg.appendChild(elSvg('polygon', { points: `${bx},${midY - 5} ${bx + 4},${midY} ${bx},${midY + 5} ${bx - 4},${midY}`, fill: 'var(--base-u)' }));
+  }
+
+  svg.appendChild(elSvg('text', { x: 14, y: H - 12, 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--muted)' }, "5'SS (verde) · 3'SS (azul) · Branchpoint (losango) · Modelo didático PWM U2 (não substitui SpliceAI/MaxEntScan)"));
+  hostEl.appendChild(svg);
+  return svg;
+}
+
+/**
+ * 5. Conservação MSA (Entropia Shannon ponderada) + Termômetro ω = dN/dS (Nei-Gojobori)
+ */
+export function renderEvolutionMsaSvg(hostEl, { msa, dnds } = {}) {
+  if (!hostEl) return null;
+  hostEl.innerHTML = '';
+  const W = 640;
+  const H = 256;
+  const svg = makeSvg(W, H, 'Conservação evolutiva MSA Shannon e seleção molecular dN/dS');
+  svg.appendChild(elSvg('rect', { x: 0, y: 0, width: W, height: H, rx: 10, fill: 'var(--surface)', stroke: 'var(--border)', 'stroke-width': 1 }));
+
+  // Faixa superior: Termômetro ω = dN/dS
+  if (dnds) {
+    const omegaTxt = dnds.omegaInfinite ? '∞ (dS = 0)' : dnds.omega.toFixed(3);
+    svg.appendChild(elSvg('text', { x: 14, y: 20, 'font-size': 9.5, 'font-family': FONT_MONO, 'font-weight': 700, fill: 'var(--fg)' }, `dN/dS (Nei–Gojobori): ω = ${omegaTxt} · dN=${dnds.dN} · dS=${dnds.dS} (${dnds.selectionClass})`));
+    const bx = 14;
+    const by = 30;
+    const bw = W - 28;
+    const bh = 12;
+    svg.appendChild(elSvg('rect', { x: bx, y: by, width: bw * 0.4, height: bh, rx: 3, fill: 'var(--accent)', opacity: 0.35 }));
+    svg.appendChild(elSvg('rect', { x: bx + bw * 0.4, y: by, width: bw * 0.2, height: bh, fill: 'var(--muted)', opacity: 0.25 }));
+    svg.appendChild(elSvg('rect', { x: bx + bw * 0.6, y: by, width: bw * 0.4, height: bh, rx: 3, fill: 'var(--danger)', opacity: 0.35 }));
+    const clampedOmega = dnds.omegaInfinite ? 2.0 : Math.max(0, Math.min(2.0, dnds.omega));
+    const mx = Number((bx + (clampedOmega / 2.0) * bw).toFixed(1));
+    svg.appendChild(elSvg('polygon', { points: `${mx},${by - 3} ${mx - 5},${by + bh + 3} ${mx + 5},${by + bh + 3}`, fill: 'var(--fg)' }));
+    svg.appendChild(elSvg('text', { x: bx, y: by + 24, 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--accent)' }, 'Purificadora (ω < 0,8)'));
+    svg.appendChild(elSvg('text', { x: bx + bw * 0.5, y: by + 24, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--muted)' }, 'Neutra (≈1,0)'));
+    svg.appendChild(elSvg('text', { x: bx + bw, y: by + 24, 'text-anchor': 'end', 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--danger)' }, 'Positiva (ω > 1,2)'));
+  }
+
+  // Faixa inferior: Conservação Shannon (bits) + Grade MSA compacta
+  if (msa && msa.aligned?.length) {
+    const maxCols = Math.min(54, msa.length);
+    const lx = 96;
+    const cw = (W - lx - 16) / Math.max(1, maxCols);
+    const barBaseY = 114;
+    const barMaxH = 38;
+    const maxBits = Math.max(2, ...msa.bits.slice(0, maxCols));
+
+    svg.appendChild(elSvg('text', { x: 14, y: 86, 'font-size': 8, 'font-family': FONT_MONO, 'font-weight': 700, fill: 'var(--fg)' }, 'Bits (Shannon)'));
+    for (let c = 0; c < maxCols; c++) {
+      const b = msa.bits[c] || 0;
+      const h = Number(((b / maxBits) * barMaxH).toFixed(1));
+      const col = b >= maxBits * 0.75 ? 'var(--accent)' : 'var(--warn)';
+      svg.appendChild(elSvg('rect', { x: Number((lx + c * cw).toFixed(1)), y: Number((barBaseY - h).toFixed(1)), width: Math.max(2, Number((cw - 1.2).toFixed(1))), height: h, fill: col, opacity: 0.85 }));
+    }
+
+    const maxRows = Math.min(6, msa.aligned.length);
+    for (let r = 0; r < maxRows; r++) {
+      const ry = 132 + r * 17;
+      svg.appendChild(elSvg('text', { x: 14, y: ry + 8, 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--fg)' }, String(msa.names[r] || '').slice(0, 12)));
+      for (let c = 0; c < maxCols; c++) {
+        const ch = msa.aligned[r][c] || '-';
+        const cons = msa.consensus[c] || '-';
+        const isDiff = ch !== cons;
+        const rx = Number((lx + c * cw).toFixed(1));
+        if (isDiff) {
+          svg.appendChild(elSvg('rect', { x: rx, y: ry - 1, width: Math.max(3, Number((cw - 0.5).toFixed(1))), height: 12, rx: 1.5, fill: ch === '-' ? 'var(--muted)' : 'var(--danger)', opacity: 0.25 }));
+        }
+        if (cw >= 7.5) {
+          svg.appendChild(elSvg('text', { x: Number((rx + cw / 2).toFixed(1)), y: ry + 8, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': FONT_MONO, 'font-weight': isDiff ? 700 : 400, fill: isDiff ? 'var(--danger)' : 'var(--fg)' }, ch));
+        }
+      }
+    }
+    svg.appendChild(elSvg('text', { x: 14, y: H - 10, 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--muted)' }, `MSA (${msa.names.length} seqs · ${msa.length} cols · Identidade média: ${msa.meanIdentityPct}%) · Polimorfismos destacados em vermelho`));
+  }
+
+  hostEl.appendChild(svg);
+  return svg;
+}

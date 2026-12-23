@@ -86,11 +86,12 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
 
       renderOperonsSvg($('operon-svg-host'), { lac, trp, trpMode, genotype, lacPoeRevealed });
     };
-    import('./nextgen_synbio_studio.js').then(({ mountRnaFoldingWidget }) => {
+    import('./nextgen_synbio_studio.js').then(({ mountRnaFoldingWidget, mountSplicingPwmSection }) => {
       mountRnaFoldingWidget?.({
         getCurrentRna: () => String($('wb-dna-input')?.value || '').replace(/^>.*$/gm, '').toUpperCase().replace(/T/g, 'U').replace(/[^ACGU]/g, ''),
         exportSvgAsPng
       });
+      mountSplicingPwmSection?.({ exportSvgAsPng });
     }).catch(() => {});
     const lacPoeCard = $('lac-poe-card');
     const lacPoeFb = $('lac-poe-fb');

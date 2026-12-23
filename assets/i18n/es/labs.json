@@ -1255,7 +1255,29 @@
     "Proteína": "Proteína",
     "Promotor J23100": "Promotor J23100",
     "Terminador B0015": "Terminador B0015",
-    "CDS eGFP (dom.)": "CDS eGFP (dom.)"
+    "CDS eGFP (dom.)": "CDS eGFP (dom.)",
+    "Seleção Molecular (dN/dS · Nei–Gojobori) & Conservação MSA (Shannon)": "Selección Molecular (dN/dS · Nei–Gojobori) y Conservación MSA (Shannon)",
+    "Ortólogos HBB (Purificadora)": "Ortólogos HBB (Purificadora)",
+    "Domínio Antigênico (Positiva)": "Dominio Antigénico (Positiva)",
+    "Calcular dN/dS do par acima": "Calcular dN/dS del par superior",
+    "Executar MSA & Conservação": "Ejecutar MSA y Conservación",
+    "Copiar Newick": "Copiar Newick",
+    "Multi-FASTA (até 12 sequências alinháveis):": "Multi-FASTA (hasta 12 secuencias alineables):",
+    "Preditor de Splicing por PWM (5'SS / 3'SS · WT × Mutante)": "Predictor de Splicing por PWM (5'SS / 3'SS · WT × Mutante)",
+    "HBB IVS1+1G>A (Perda 5'SS)": "HBB IVS1+1G>A (Pérdida 5'SS)",
+    "CFTR 3'SS (Perda Aceptor)": "CFTR 3'SS (Pérdida Aceptor)",
+    "Sítio Críptico": "Sitio Críptico",
+    "Analisar Splicing PWM": "Analizar Splicing PWM",
+    "Testar PTC no NMD": "Probar PTC en NMD",
+    "Janela WT (5'→3'):": "Ventana WT (5'→3'):",
+    "Janela Mutante (5'→3'):": "Ventana Mutante (5'→3'):",
+    "Trilha espelhada WT vs Mutante de sítios de splicing PWM": "Pista espejo WT vs Mutante de sitios de splicing PWM",
+    "Conservação evolutiva MSA Shannon e seleção molecular dN/dS": "Conservación evolutiva MSA Shannon y selección molecular dN/dS",
+    "5'SS (verde) · 3'SS (azul) · Branchpoint (losango) · Modelo didático PWM U2 (não substitui SpliceAI/MaxEntScan)": "5'SS (verde) · 3'SS (azul) · Branchpoint (rombo) · Modelo didáctico PWM U2 (no sustituye a SpliceAI/MaxEntScan)",
+    "Purificadora (ω < 0,8)": "Purificadora (ω < 0,8)",
+    "Neutra (≈1,0)": "Neutra (≈1,0)",
+    "Positiva (ω > 1,2)": "Positiva (ω > 1,2)",
+    "Polimorfismos destacados em vermelho": "Polimorfismos resaltados en rojo"
   },
   "patterns": [
     [
@@ -1681,6 +1703,26 @@
     [
       "^(\\d+) pb$",
       "$1 pb"
+    ],
+    [
+      "^Identidade média: (.*)$",
+      "Identidad media: $1"
+    ],
+    [
+      "^MSA \\((\\d+) seqs · (\\d+) cols · Identidade média: ([^)]+)\\)$",
+      "MSA ($1 seqs · $2 cols · Identidad media: $3)"
+    ],
+    [
+      "^Perda de doador 5'SS \\(ΔScore ([^)]+)\\): alto risco de Exon Skipping ou retenção de íntron → NMD\\.$",
+      "Pérdida de donante 5'SS (ΔScore $1): alto riesgo de Exon Skipping o retención de intrón → NMD."
+    ],
+    [
+      "^Perda de aceptor 3'SS \\(ΔScore ([^)]+)\\): risco de retenção intrônica ou uso de aceptor críptico\\.$",
+      "Pérdida de aceptor 3'SS (ΔScore $1): riesgo de retención intrónica o uso de aceptor críptico."
+    ],
+    [
+      "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
+      "Activación de sitio críptico (ΔScore +$1): puede generar pseudoexón y PTC → NMD."
     ]
   ]
 }

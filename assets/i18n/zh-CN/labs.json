@@ -1255,7 +1255,29 @@
     "Proteína": "蛋白质",
     "Promotor J23100": "启动子 J23100",
     "Terminador B0015": "终止子 B0015",
-    "CDS eGFP (dom.)": "CDS eGFP (驯化)"
+    "CDS eGFP (dom.)": "CDS eGFP (驯化)",
+    "Seleção Molecular (dN/dS · Nei–Gojobori) & Conservação MSA (Shannon)": "分子选择 (dN/dS · Nei–Gojobori) 与 MSA 保守性 (Shannon)",
+    "Ortólogos HBB (Purificadora)": "HBB 直系同源（纯化选择）",
+    "Domínio Antigênico (Positiva)": "抗原结构域（正选择）",
+    "Calcular dN/dS do par acima": "计算上方序列对的 dN/dS",
+    "Executar MSA & Conservação": "运行 MSA 与保守性分析",
+    "Copiar Newick": "复制 Newick",
+    "Multi-FASTA (até 12 sequências alinháveis):": "Multi-FASTA（最多 12 条序列）：",
+    "Preditor de Splicing por PWM (5'SS / 3'SS · WT × Mutante)": "PWM 剪接预测器 (5'SS / 3'SS · WT × 突变体)",
+    "HBB IVS1+1G>A (Perda 5'SS)": "HBB IVS1+1G>A（5'SS 丧失）",
+    "CFTR 3'SS (Perda Aceptor)": "CFTR 3'SS（受体丧失）",
+    "Sítio Críptico": "隐蔽剪接位点",
+    "Analisar Splicing PWM": "分析 PWM 剪接",
+    "Testar PTC no NMD": "在 NMD 中测试 PTC",
+    "Janela WT (5'→3'):": "WT 窗口 (5'→3')：",
+    "Janela Mutante (5'→3'):": "突变体窗口 (5'→3')：",
+    "Trilha espelhada WT vs Mutante de sítios de splicing PWM": "WT 与突变体 PWM 剪接位点镜像轨道",
+    "Conservação evolutiva MSA Shannon e seleção molecular dN/dS": "MSA Shannon 保守性与 dN/dS 分子选择",
+    "5'SS (verde) · 3'SS (azul) · Branchpoint (losango) · Modelo didático PWM U2 (não substitui SpliceAI/MaxEntScan)": "5'SS（绿）· 3'SS（蓝）· 分支点（菱形）· 教学用 U2 PWM 模型",
+    "Purificadora (ω < 0,8)": "纯化选择 (ω < 0.8)",
+    "Neutra (≈1,0)": "中性 (≈1.0)",
+    "Positiva (ω > 1,2)": "正选择 (ω > 1.2)",
+    "Polimorfismos destacados em vermelho": "多态性以红色高亮"
   },
   "patterns": [
     [
@@ -1693,6 +1715,26 @@
     [
       "^(.*) \\((\\d+) pb\\)$",
       "$1 ($2 bp)"
+    ],
+    [
+      "^Identidade média: (.*)$",
+      "平均一致性：$1"
+    ],
+    [
+      "^MSA \\((\\d+) seqs · (\\d+) cols · Identidade média: ([^)]+)\\)$",
+      "MSA（$1 条序列 · $2 列 · 平均一致性：$3）"
+    ],
+    [
+      "^Perda de doador 5'SS \\(ΔScore ([^)]+)\\): alto risco de Exon Skipping ou retenção de íntron → NMD\\.$",
+      "5'SS 供体丧失 (ΔScore $1)：外显子跳跃或内含子滞留高风险 → NMD。"
+    ],
+    [
+      "^Perda de aceptor 3'SS \\(ΔScore ([^)]+)\\): risco de retenção intrônica ou uso de aceptor críptico\\.$",
+      "3'SS 受体丧失 (ΔScore $1)：内含子滞留或隐蔽受体启用风险。"
+    ],
+    [
+      "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
+      "隐蔽位点激活 (ΔScore +$1)：可能产生假外显子与 PTC → NMD。"
     ]
   ]
 }

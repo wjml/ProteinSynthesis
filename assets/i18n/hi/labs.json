@@ -1255,7 +1255,29 @@
     "Proteína": "प्रोटीन",
     "Promotor J23100": "प्रमोटर J23100",
     "Terminador B0015": "टर्मिनेटर B0015",
-    "CDS eGFP (dom.)": "CDS eGFP (डोम.)"
+    "CDS eGFP (dom.)": "CDS eGFP (डोम.)",
+    "Seleção Molecular (dN/dS · Nei–Gojobori) & Conservação MSA (Shannon)": "आणविक चयन (dN/dS · नेई–गोजोबोरी) और MSA संरक्षण (शैनन)",
+    "Ortólogos HBB (Purificadora)": "HBB ऑर्थोलॉग (शुद्धिकरण चयन)",
+    "Domínio Antigênico (Positiva)": "एंटीजेनिक डोमेन (सकारात्मक चयन)",
+    "Calcular dN/dS do par acima": "ऊपर के युग्म का dN/dS निकालें",
+    "Executar MSA & Conservação": "MSA व संरक्षण चलाएँ",
+    "Copiar Newick": "Newick कॉपी करें",
+    "Multi-FASTA (até 12 sequências alinháveis):": "Multi-FASTA (12 अनुक्रम तक):",
+    "Preditor de Splicing por PWM (5'SS / 3'SS · WT × Mutante)": "PWM स्प्लाइसिंग भविष्यवक्ता (5'SS / 3'SS · WT × उत्परिवर्ती)",
+    "HBB IVS1+1G>A (Perda 5'SS)": "HBB IVS1+1G>A (5'SS हानि)",
+    "CFTR 3'SS (Perda Aceptor)": "CFTR 3'SS (एक्सेप्टर हानि)",
+    "Sítio Críptico": "क्रिप्टिक साइट",
+    "Analisar Splicing PWM": "स्प्लाइसिंग PWM विश्लेषण",
+    "Testar PTC no NMD": "NMD में PTC जाँचें",
+    "Janela WT (5'→3'):": "WT विंडो (5'→3'):",
+    "Janela Mutante (5'→3'):": "उत्परिवर्ती विंडो (5'→3'):",
+    "Trilha espelhada WT vs Mutante de sítios de splicing PWM": "WT बनाम उत्परिवर्ती PWM स्प्लाइस-साइट ट्रैक",
+    "Conservação evolutiva MSA Shannon e seleção molecular dN/dS": "MSA शैनन संरक्षण और dN/dS आणविक चयन",
+    "5'SS (verde) · 3'SS (azul) · Branchpoint (losango) · Modelo didático PWM U2 (não substitui SpliceAI/MaxEntScan)": "5'SS (हरा) · 3'SS (नीला) · ब्रांचपॉइंट (हीरा) · शैक्षणिक U2 PWM मॉडल",
+    "Purificadora (ω < 0,8)": "शुद्धिकरण (ω < 0.8)",
+    "Neutra (≈1,0)": "तटस्थ (≈1.0)",
+    "Positiva (ω > 1,2)": "सकारात्मक (ω > 1.2)",
+    "Polimorfismos destacados em vermelho": "बहुरूपता लाल रंग में चिह्नित"
   },
   "patterns": [
     [
@@ -1693,6 +1715,26 @@
     [
       "^(.*) \\((\\d+) pb\\)$",
       "$1 ($2 bp)"
+    ],
+    [
+      "^Identidade média: (.*)$",
+      "औसत समानता: $1"
+    ],
+    [
+      "^MSA \\((\\d+) seqs · (\\d+) cols · Identidade média: ([^)]+)\\)$",
+      "MSA ($1 अनुक्रम · $2 कॉलम · औसत समानता: $3)"
+    ],
+    [
+      "^Perda de doador 5'SS \\(ΔScore ([^)]+)\\): alto risco de Exon Skipping ou retenção de íntron → NMD\\.$",
+      "5'SS डोनर हानि (ΔScore $1): एक्सॉन स्किपिंग या इंट्रॉन प्रतिधारण का उच्च जोखिम → NMD।"
+    ],
+    [
+      "^Perda de aceptor 3'SS \\(ΔScore ([^)]+)\\): risco de retenção intrônica ou uso de aceptor críptico\\.$",
+      "3'SS एक्सेप्टर हानि (ΔScore $1): इंट्रॉन प्रतिधारण या क्रिप्टिक एक्सेप्टर का जोखिम।"
+    ],
+    [
+      "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
+      "क्रिप्टिक साइट सक्रियण (ΔScore +$1): स्यूडो-एक्सॉन व PTC → NMD बन सकता है।"
     ]
   ]
 }
