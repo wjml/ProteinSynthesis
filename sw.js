@@ -1,7 +1,7 @@
-const CACHE_BETA = 'protein-synthesis-beta-v157';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v157';
-const CACHE_STATIC = 'protein-synthesis-static-v157';
-const CACHE_META = 'protein-synthesis-meta-v157';
+const CACHE_BETA = 'protein-synthesis-beta-v158';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v158';
+const CACHE_STATIC = 'protein-synthesis-static-v158';
+const CACHE_META = 'protein-synthesis-meta-v158';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 
@@ -346,22 +346,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Bundles JS/CSS: Stale-While-Revalidate apenas com autorização offline Admin; visitantes comuns sempre via rede
+  // Bundles JS/CSS: Network-First com fallback de cache (elimina version skew de chunks/exports entre deploys)
   event.respondWith(
     isOfflineAuthorized().then((allowed) => {
       if (!allowed) {
         return fetch(event.request).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
       }
-      return caches.match(event.request).then((cached) => {
-        const networkFetch = fetch(event.request).then((res) => {
-          if (res && res.status === 200) {
+      return fetch(event.request)
+        .then((res) => {
+          const ct = String(res?.headers?.get('content-type') || '');
+          const isCodeAsset = /\.(?:m?js|css)(?:$|\?)/i.test(url.pathname);
+          if (res && res.status === 200 && (!isCodeAsset || !/text\/html/i.test(ct))) {
             const copy = res.clone();
             event.waitUntil(caches.open(targetCache).then((c) => c.put(event.request, copy)));
           }
           return res;
-        }).catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
-        return cached || networkFetch;
-      });
+        })
+        .catch(async () => {
+          const cached = await caches.match(event.request);
+          return cached || new Response('', { status: 503, statusText: 'Offline' });
+        });
     })
   );
 });

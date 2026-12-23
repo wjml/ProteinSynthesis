@@ -891,7 +891,8 @@
     "Não foi possível exportar a imagem PNG.": "تعذّر تصدير صورة PNG.",
     "Modelo CER inserido no caderno.": "تم إدراج قالب CER في الدفتر.",
     "Nenhuma anotação no caderno para exportar.": "لا توجد ملاحظات في الدفتر للتصدير.",
-    "Caderno exportado em Markdown (.md).": "تم تصدير الدفتر بصيغة Markdown (.md)."
+    "Caderno exportado em Markdown (.md).": "تم تصدير الدفتر بصيغة Markdown (.md).",
+    "Nova versão detectada — atualizando aplicação…": "تم اكتشاف إصدار جديد — جارٍ تحديث التطبيق…"
   },
   "patterns": [
     [

@@ -567,6 +567,10 @@ export function createApp(cfg = env) {
       maxAge: '365d',
       immutable: true
     }));
+    app.use('/assets/b', (req, res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(404).end();
+    });
     app.use('/assets/fonts', express.static(path.join(distDir, 'assets/fonts'), immutableStaticOpts));
     app.use('/assets/images', express.static(path.join(distDir, 'assets/images'), immutableStaticOpts));
     const distI18nDir = path.join(distDir, 'assets/i18n');

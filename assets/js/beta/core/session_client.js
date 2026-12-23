@@ -58,8 +58,18 @@ export async function getEphemeralSessionToken(forceRefresh = false) {
     if (cachedSessionToken && Date.now() < cachedSessionExp - 30_000) return cachedSessionToken;
   }
   pendingTokenPromise = (async () => {
-    let res = await requestSessionTokenOnce();
-    if (res.status === 403) {
+    let res;
+    try {
+      res = await requestSessionTokenOnce();
+    } catch {
+      await sleepMs(250);
+      res = await requestSessionTokenOnce();
+    }
+    if (TRANSIENT_STATUSES.has(res.status)) {
+      await sleepMs(250);
+      res = await requestSessionTokenOnce();
+    }
+    if (res.status === 401 || res.status === 403) {
       await fetch(`/?_boot=${Date.now()}`, { credentials: 'same-origin', cache: 'no-store' }).catch(() => {});
       res = await requestSessionTokenOnce();
     }

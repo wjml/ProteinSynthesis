@@ -36,7 +36,9 @@ export function extractIpPrefix(ip = '') {
   if (!raw) return '';
   const clean = raw.startsWith('::ffff:') ? raw.slice(7) : raw;
   let prefix = clean;
-  if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(clean)) {
+  if (clean === '::1' || clean === '0:0:0:0:0:0:0:1' || clean.startsWith('127.') || clean === 'localhost') {
+    prefix = 'loopback';
+  } else if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(clean)) {
     prefix = clean.split('.').slice(0, 3).join('.');
   } else if (clean.includes(':')) {
     prefix = clean.split(':').slice(0, 3).join(':');

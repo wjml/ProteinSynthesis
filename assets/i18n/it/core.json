@@ -891,7 +891,8 @@
     "Não foi possível exportar a imagem PNG.": "Impossibile esportare l’immagine PNG.",
     "Modelo CER inserido no caderno.": "Modello CER inserito nel quaderno.",
     "Nenhuma anotação no caderno para exportar.": "Nessuna nota nel quaderno da esportare.",
-    "Caderno exportado em Markdown (.md).": "Quaderno esportato in Markdown (.md)."
+    "Caderno exportado em Markdown (.md).": "Quaderno esportato in Markdown (.md).",
+    "Nova versão detectada — atualizando aplicação…": "Nuova versione rilevata — aggiornamento applicazione…"
   },
   "patterns": [
     [

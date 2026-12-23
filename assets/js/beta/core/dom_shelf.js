@@ -22,6 +22,48 @@ function namespaceForHost(host) {
 
 const shelfMap = new WeakMap();
 const inFlightMap = new WeakMap();
+const STALE_MODULE_RE = /(?:failed to fetch dynamically imported module|importing a module script failed|error loading dynamically imported module|chunkloaderror|does not provide an export named|http 404)/i;
+const RELOAD_GUARD_KEY = 'ps_chunk_reload_at';
+
+export function isStaleModuleError(err) {
+  const msg = String(err?.message || err || '');
+  return STALE_MODULE_RE.test(msg);
+}
+
+/**
+ * Carregador resiliente para import() dinâmicos (estúdios, labs e views):
+ * - Faz 1 retry transitório em falhas de rede pontuais
+ * - Em erro de chunk/build defasado (404 após rebuild/deploy), aciona atualização SW + reload único (cooldown 20s)
+ * - Sempre registra o erro real no console para diagnóstico imediato
+ */
+export async function loadLazyModule(importFn, label = '') {
+  try {
+    return await importFn();
+  } catch (err) {
+    if (!isStaleModuleError(err)) {
+      await new Promise((r) => setTimeout(r, 300));
+      try {
+        return await importFn();
+      } catch (err2) {
+        if (typeof console !== 'undefined') console.error('[ProteinSynthesis] Falha ao carregar módulo:', label, err2);
+        throw err2;
+      }
+    }
+    if (typeof console !== 'undefined') console.error('[ProteinSynthesis] Módulo/chunk defasado detectado:', label, err);
+    if (typeof window !== 'undefined' && typeof sessionStorage !== 'undefined') {
+      try {
+        const lastAt = Number(sessionStorage.getItem(RELOAD_GUARD_KEY) || 0);
+        if (!lastAt || Date.now() - lastAt > 20_000) {
+          sessionStorage.setItem(RELOAD_GUARD_KEY, String(Date.now()));
+          navigator.serviceWorker?.getRegistration?.().then((r) => r?.update?.()).catch(() => {});
+          if (err && typeof err === 'object') err.reloadingForUpdate = true;
+          setTimeout(() => window.location.reload(), 120);
+        }
+      } catch { /* ignore storage restrictions */ }
+    }
+    throw err;
+  }
+}
 
 function clearHostStatusBanners(host) {
   host?.querySelectorAll(':scope > .lazy-loading-state, :scope > .lazy-error-state').forEach((n) => n.remove());
@@ -80,7 +122,8 @@ export async function hydrateLazyHost(host) {
     return finalizeHydration(host, tpl, tpl.content.cloneNode(true));
   }
   const fragId = String(tpl.getAttribute('data-lazy-tpl') || '').trim();
-  if (!/^f-[a-f0-9]{8}$/.test(fragId)) return false;
+  const hasValidFragId = /^f-[a-f0-9]{8}$/.test(fragId);
+  if (!hasValidFragId && !host.id) return false;
   if (inFlightMap.has(host)) return inFlightMap.get(host);
   clearHostStatusBanners(host);
   const loader = document.createElement('div');
@@ -90,23 +133,35 @@ export async function hydrateLazyHost(host) {
   loader.textContent = 'Carregando módulo…';
   host.appendChild(loader);
   const job = (async () => {
-    let res = await vaultFetch(`/api/v1/fragments/${fragId}`);
+    let res = null;
+    let fetchErr = null;
+    if (hasValidFragId) {
+      try {
+        res = await vaultFetch(`/api/v1/fragments/${fragId}`);
+      } catch (e) {
+        fetchErr = e;
+      }
+    }
     let html = '';
-    if (res.status === 404 && host.id) {
+    const needsRecovery = !hasValidFragId || Boolean(fetchErr) || !res || res.status === 404 || res.status === 401 || res.status === 403;
+    if (needsRecovery && host.id) {
       const recovered = await recoverFragmentIdFromFreshHtml(host.id);
       if (recovered?.inlineHtml) {
         html = recovered.inlineHtml;
-      } else if (recovered?.newFragId && /^f-[a-f0-9]{8}$/.test(recovered.newFragId) && recovered.newFragId !== fragId) {
+      } else if (recovered?.newFragId && /^f-[a-f0-9]{8}$/.test(recovered.newFragId)) {
         tpl.setAttribute('data-lazy-tpl', recovered.newFragId);
         res = await vaultFetch(`/api/v1/fragments/${recovered.newFragId}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         html = await res.text();
+      } else if (fetchErr) {
+        throw fetchErr;
       } else {
-        throw new Error('HTTP 404');
+        throw new Error(`HTTP ${res?.status || 404}`);
       }
-    } else {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } else if (res && res.ok) {
       html = await res.text();
+    } else {
+      throw fetchErr || new Error(`HTTP ${res?.status || 500}`);
     }
     const currentTpl = host.querySelector(':scope > template[data-lazy-tpl]');
     if (!currentTpl) return false;

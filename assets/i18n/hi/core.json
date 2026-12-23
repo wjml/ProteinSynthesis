@@ -891,7 +891,8 @@
     "Não foi possível exportar a imagem PNG.": "PNG छवि निर्यात नहीं की जा सकी।",
     "Modelo CER inserido no caderno.": "नोटबुक में CER टेम्पलेट जोड़ा गया।",
     "Nenhuma anotação no caderno para exportar.": "निर्यात करने के लिए नोटबुक में कोई प्रविष्टि नहीं है।",
-    "Caderno exportado em Markdown (.md).": "नोटबुक Markdown (.md) में निर्यात की गई।"
+    "Caderno exportado em Markdown (.md).": "नोटबुक Markdown (.md) में निर्यात की गई।",
+    "Nova versão detectada — atualizando aplicação…": "नया संस्करण मिला — एप्लिकेशन अपडेट हो रहा है…"
   },
   "patterns": [
     [

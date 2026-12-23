@@ -891,7 +891,8 @@
     "Não foi possível exportar a imagem PNG.": "Could not export the PNG image.",
     "Modelo CER inserido no caderno.": "CER template inserted into the notebook.",
     "Nenhuma anotação no caderno para exportar.": "No notebook entries to export.",
-    "Caderno exportado em Markdown (.md).": "Notebook exported as Markdown (.md)."
+    "Caderno exportado em Markdown (.md).": "Notebook exported as Markdown (.md).",
+    "Nova versão detectada — atualizando aplicação…": "New version detected — updating application…"
   },
   "patterns": [
     [

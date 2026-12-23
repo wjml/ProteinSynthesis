@@ -12,7 +12,7 @@ import { initLocalIcons } from './icons.js';
 import { bindTtsButton, cancelAllTts, bindAccessibleTablist, setTtsRate } from './a11y_tts.js';
 import { getAppSettings, applyFontScale, applyAnimSpeedToSelects, initSettingsModal } from './settings_modal.js';
 import { downloadBlob, serializeStandaloneSvg, exportSvgAsPng, copyTextSafe, showBetaToast } from './core/svg_export.js';
-import { hydrateLazyHost, shelveHost, unshelveHost } from './core/dom_shelf.js';
+import { hydrateLazyHost, shelveHost, unshelveHost, loadLazyModule } from './core/dom_shelf.js';
 import { createDisplayController } from './core/projector.js';
 import { createRouter } from './core/router.js';
 import { initSearchPalette } from './core/search_palette.js';
@@ -294,7 +294,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
       boots.protein ||= (async () => {
         const [, { initProteinStructureController }] = await Promise.all([
           hydrateLazyHost(dlg),
-          import('./protein_structure_studio.js')
+          loadLazyModule(() => import('./protein_structure_studio.js'), 'protein_structure_studio')
         ]);
         apis.protein = initProteinStructureController({
           getContext: () => ({
@@ -332,7 +332,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
           }
         });
         attachCloseShelf(dlg, 'protein');
-      })().catch((err) => { boots.protein = null; throw err; });
+      })().catch((err) => { boots.protein = null; apis.protein = null; throw err; });
       await boots.protein;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
@@ -346,7 +346,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
       boots.ribosome ||= (async () => {
         const [, { initRibosomeController }] = await Promise.all([
           hydrateLazyHost(dlg),
-          import('./ribosome_studio.js')
+          loadLazyModule(() => import('./ribosome_studio.js'), 'ribosome_studio')
         ]);
         apis.ribosome = initRibosomeController({
           bindOpenBtn: false,
@@ -363,7 +363,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
           onOpenStructure: (level) => openProtein(level || 1)
         });
         attachCloseShelf(dlg, 'ribosome', 'ribo-tts-btn', 'ribo-status', 'ribo-title');
-      })().catch((err) => { boots.ribosome = null; throw err; });
+      })().catch((err) => { boots.ribosome = null; apis.ribosome = null; throw err; });
       await boots.ribosome;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
@@ -377,7 +377,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
       boots.replication ||= (async () => {
         const [, { initReplicationController }] = await Promise.all([
           hydrateLazyHost(dlg),
-          import('./replication_studio.js')
+          loadLazyModule(() => import('./replication_studio.js'), 'replication_studio')
         ]);
         apis.replication = initReplicationController({
           bindOpenBtn: false,
@@ -396,7 +396,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
           onOpenTranscription: () => openTranscription()
         });
         attachCloseShelf(dlg, 'replication', 'repl-tts-btn', 'repl-status', 'repl-title');
-      })().catch((err) => { boots.replication = null; throw err; });
+      })().catch((err) => { boots.replication = null; apis.replication = null; throw err; });
       await boots.replication;
     }
     const cfg = getAppSettings();
@@ -412,7 +412,7 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
       boots.transcription ||= (async () => {
         const [, { initTranscriptionController }] = await Promise.all([
           hydrateLazyHost(dlg),
-          import('./transcription_studio.js')
+          loadLazyModule(() => import('./transcription_studio.js'), 'transcription_studio')
         ]);
         apis.transcription = initTranscriptionController({
           bindOpenBtn: false,
@@ -431,14 +431,21 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
           }
         });
         attachCloseShelf(dlg, 'transcription', 'tx-tts-btn', 'tx-status', 'tx-title');
-      })().catch((err) => { boots.transcription = null; throw err; });
+      })().catch((err) => { boots.transcription = null; apis.transcription = null; throw err; });
       await boots.transcription;
     }
     applyAnimSpeedToSelects(getAppSettings().animSpeedMult);
     apis.transcription?.openModal();
   };
 
-  const onStudioErr = () => showBetaToast('Não foi possível abrir o estúdio agora. Tente novamente.', 'fa-exclamation-triangle');
+  const onStudioErr = (err) => {
+    if (typeof console !== 'undefined') console.error('[ProteinSynthesis] Erro ao abrir estúdio:', err);
+    if (err?.reloadingForUpdate) {
+      showBetaToast('Nova versão detectada — atualizando aplicação…', 'fa-redo');
+      return;
+    }
+    showBetaToast('Não foi possível abrir o estúdio agora. Tente novamente.', 'fa-exclamation-triangle');
+  };
   $('wb-protein-struct-btn')?.addEventListener('click', () => openProtein(1).catch(onStudioErr));
   $('wb-ribosome-btn')?.addEventListener('click', () => {
     state.ribosomeOverride = null;
@@ -461,7 +468,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
   let researchTabsBound = false;
 
   const ensureBasicLabs = () => {
-    basicLabsPromise ||= import('./workbench/basic_labs_controller.js').then(({ createBasicLabsController }) => (
+    basicLabsPromise ||= loadLazyModule(() => import('./workbench/basic_labs_controller.js'), 'basic_labs_controller').then(({ createBasicLabsController }) => (
       refs.basicLabsApi = createBasicLabsController({
         state,
         onApplyEditedDna: (d) => getMol().applyEditedDna(d),
@@ -496,7 +503,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
       await basicLabPromises.get(target);
     }
     if (target === 'dogma') {
-      dogmaMountPromise ||= Promise.all([hydrateP, import('./dogma_central_studio.js')]).then(([, { initDogmaCentralStudio }]) => {
+      dogmaMountPromise ||= Promise.all([hydrateP, loadLazyModule(() => import('./dogma_central_studio.js'), 'dogma_central_studio')]).then(([, { initDogmaCentralStudio }]) => {
         refs.dogmaCentralApi = initDogmaCentralStudio({
           getContext: () => ({
             analysis: state.currentAnalysis,
@@ -534,7 +541,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
           });
         }
       };
-      researchMountPromise ||= Promise.all([hydrateP, import('./research_studio.js')]).then(([, { initResearchStudio }]) => {
+      researchMountPromise ||= Promise.all([hydrateP, loadLazyModule(() => import('./research_studio.js'), 'research_studio')]).then(([, { initResearchStudio }]) => {
         refs.researchStudioApi = initResearchStudio({
           getContext: () => {
             const isCodingInput = Boolean($('wb-coding-mode')?.checked);
@@ -574,7 +581,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
       return;
     }
     if (target === 'regulation' || target === 'clinical') {
-      advGenMountPromise ||= Promise.all([hydrateP, import('./advanced_genomics_studio.js')]).then(([, { initAdvancedGenomicsStudio }]) => {
+      advGenMountPromise ||= Promise.all([hydrateP, loadLazyModule(() => import('./advanced_genomics_studio.js'), 'advanced_genomics_studio')]).then(([, { initAdvancedGenomicsStudio }]) => {
         refs.advancedGenomicsApi = initAdvancedGenomicsStudio({
           exportSvgAsPng,
           downloadBlob,
@@ -632,7 +639,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
       const atlasHost = $('view-atlas');
       const [, { initAtlasStudio }] = await Promise.all([
         hydrateLazyHost(atlasHost),
-        import('./atlas_studio.js')
+        loadLazyModule(() => import('./atlas_studio.js'), 'atlas_studio')
       ]);
       bindCollapsibleRail({
         gridSel: '#view-atlas .atlas-grid',
@@ -695,8 +702,8 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
       const evalHost = $('view-evaluation');
       const [, { initEvaluationStudio }, { initPedagogyHub }] = await Promise.all([
         hydrateLazyHost(evalHost),
-        import('./evaluation_studio.js'),
-        import('./pedagogy_studio.js')
+        loadLazyModule(() => import('./evaluation_studio.js'), 'evaluation_studio'),
+        loadLazyModule(() => import('./pedagogy_studio.js'), 'pedagogy_studio')
       ]);
       bindCollapsibleRail({
         gridSel: '#view-evaluation .eval-shell-grid',
