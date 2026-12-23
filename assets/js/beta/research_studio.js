@@ -734,10 +734,37 @@ export function initResearchStudio({
         { label: 'Locus ativo', seq: ctx.codingDna, isSelf: true },
         ...HBB_PARALOG_LOCI
       ];
-      const hits = scanCrisprOffTargets(loci, target.protospacer, 4, { nuclease });
+  const hits = scanCrisprOffTargets(loci, target.protospacer, 4, { nuclease });
       out.textContent = hits.length
         ? hits.map((h, i) => `#${i + 1} [${h.locus}] (${h.strand}, PAM ${h.pam}): ${h.mismatches} mm (${h.seedMismatches} Seed) · CFD≈${h.riskPct}%`).join(' | ')
         : `Nenhum off-target com ≤4 mismatches detectado no locus ativo nem em HBD/HBG1 (${nuclease === 'cas12a' ? 'LbCas12a' : 'SpCas9'} ✓).`;
+    });
+    $('crispr-pe-btn')?.addEventListener('click', async () => {
+      const ctx = getContext();
+      const target = getActiveCrisprTarget?.();
+      const out = $('crispr-base-edit-out');
+      const sub = $('crispr-offtarget-out');
+      if (!ctx.codingDna || !out) return;
+      const { designPrimeEditingPegRna } = await import('./genomics_nextgen_engines.js');
+      const res = designPrimeEditingPegRna(ctx.codingDna, { cutIdx: Number.isInteger(target?.cutIdx) ? target.cutIdx : null });
+      if (!res.valid) { out.textContent = res.reason; return; }
+      out.textContent = `Prime Editing PE2/PE3 · Score ${res.peScore}/100 · PBS (${res.pbsLen} nt, Tm ${res.tmPbs} °C): 5'-${res.pbs}-3' | RTT (${res.rttLen} nt): 5'-${res.rtt}-3'`;
+      if (sub) sub.textContent = `pegRNA: ${res.pegRna} · ${res.recommendation}`;
+    });
+    $('crispr-mmej-btn')?.addEventListener('click', async () => {
+      const ctx = getContext();
+      const target = getActiveCrisprTarget?.();
+      const out = $('crispr-base-edit-out');
+      const sub = $('crispr-offtarget-out');
+      if (!ctx.codingDna || !out) return;
+      const { predictMmejDeletions } = await import('./genomics_nextgen_engines.js');
+      const res = predictMmejDeletions(ctx.codingDna, Number.isInteger(target?.cutIdx) ? target.cutIdx : null);
+      if (!res.valid) { out.textContent = res.reason; return; }
+      const top = res.topDeletions[0];
+      out.textContent = `MMEJ (corte @${res.cutPos}) · ${res.totalPatterns} micro-homologias · Taxa frameshift (out-of-frame): ${res.outOfFramePct}%`;
+      if (sub) sub.textContent = top
+        ? `Principal deleção: −${top.delLen} nt via MH "${top.mh}" (${top.mhLen} nt · ${top.inFrame ? 'in-frame' : 'frameshift'} · score ${top.patternScore})`
+        : 'Nenhuma micro-homologia flanqueante ≥2 nt encontrada.';
     });
   };
 

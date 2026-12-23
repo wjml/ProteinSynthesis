@@ -937,7 +937,11 @@
     "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "Les prémutations CGG dans FMR1 (55–200×) s'étendent à >200× (méthylation CpG) uniquement en transmission maternelle ; les hommes transmetteurs ne passent que la prémutation à leurs filles.",
     "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "Score fonctionnel cumulé des deux allèles pharmacogénétiques (ex. : CYP2D6 *1/*10 = 1,25 NM ; *1/*1×N = UM ; DPYD *1/HapB3 = 1,5).",
     "Ir para Avaliação Completa": "Aller à l'évaluation complète",
-    "Todos os 11 capítulos lidos ✓": "Les 11 chapitres lus ✓"
+    "Todos os 11 capítulos lidos ✓": "Les 11 chapitres lus ✓",
+    "Modelo CER": "Modèle CER",
+    "Exportar .md": "Exporter .md",
+    "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "Insérer le modèle scientifique CER (Affirmation, Preuve, Raisonnement)",
+    "Exportar caderno CER completo em Markdown (.md)": "Exporter le carnet CER complet en Markdown (.md)"
   },
   "patterns": [
     [

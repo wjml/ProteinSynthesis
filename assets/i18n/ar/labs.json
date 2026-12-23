@@ -1206,7 +1206,11 @@
     "*17/*17 (Aumento × Aumento)": "*17/*17 (مرتفع × مرتفع)",
     "Metabolizador Rápido (RM)": "مُستقلِب سريع (RM)",
     "Falha Terapêutica (Trombose)": "فشل علاجي (تخثر)",
-    "Terapêutica (↑ Sangramento)": "علاجية (↑ النزيف)"
+    "Terapêutica (↑ Sangramento)": "علاجية (↑ النزيف)",
+    "Prime Editing (pegRNA)": "التحرير الأولي (pegRNA)",
+    "MMEJ (Micro-homologia)": "MMEJ (التماثل الدقيق)",
+    "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "تصميم pegRNA (PBS + RTT) للتحرير الأولي دون DSB",
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "التنبؤ بالحذوفات عبر التماثل الدقيق (MMEJ) ومعدل إزاحة الإطار"
   },
   "patterns": [
     [

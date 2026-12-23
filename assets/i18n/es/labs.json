@@ -1206,7 +1206,11 @@
     "*17/*17 (Aumento × Aumento)": "*17/*17 (Aumentado × Aumentado)",
     "Metabolizador Rápido (RM)": "Metabolizador Rápido (RM)",
     "Falha Terapêutica (Trombose)": "Fallo terapéutico (Trombosis)",
-    "Terapêutica (↑ Sangramento)": "Terapéutica (↑ Sangrado)"
+    "Terapêutica (↑ Sangramento)": "Terapéutica (↑ Sangrado)",
+    "Prime Editing (pegRNA)": "Prime Editing (pegRNA)",
+    "MMEJ (Micro-homologia)": "MMEJ (Microhomología)",
+    "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "Diseñar pegRNA (PBS + RTT) para Prime Editing sin DSB",
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "Predecir deleciones por microhomología (MMEJ) y tasa de frameshift"
   },
   "patterns": [
     [

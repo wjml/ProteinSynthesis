@@ -155,6 +155,43 @@ export async function renderNotebookList({ $, listRecords, deleteRecord }) {
   });
 }
 
+export function bindNotebookCerTools({ $, listRecords, downloadBlob, showBetaToast, getActiveSeqSummary } = {}) {
+  const tplBtn = $('notebook-cer-tpl-btn');
+  if (tplBtn && tplBtn.dataset.cerBound !== '1') {
+    tplBtn.dataset.cerBound = '1';
+    tplBtn.addEventListener('click', () => {
+      const inp = $('notebook-input');
+      if (!inp) return;
+      const seqInfo = getActiveSeqSummary?.() || '';
+      const tpl = [
+        'Afirmação: ',
+        `Evidência (Bancada/Lab): ${seqInfo}`,
+        'Raciocínio molecular: '
+      ].join('\n');
+      inp.value = inp.value.trim() ? `${inp.value.trim()}\n\n${tpl}` : tpl;
+      inp.focus();
+    });
+  }
+  const expBtn = $('notebook-export-md-btn');
+  if (expBtn && expBtn.dataset.cerBound !== '1') {
+    expBtn.dataset.cerBound = '1';
+    expBtn.addEventListener('click', async () => {
+      const notes = await listRecords('notebook');
+      if (!notes.length) {
+        showBetaToast?.('Nenhuma nota salva ainda para exportar.', 'fa-exclamation-triangle');
+        return;
+      }
+      const md = [
+        '# Relatório de Caderno Científico CER — ProteinSynthesis 3.0',
+        `Gerado em: ${new Date().toISOString().slice(0, 10)}`,
+        '',
+        ...notes.map((n, i) => `## ${i + 1}. ${n.chapterTag || 'Nota'}\n\n${n.text}\n`)
+      ].join('\n');
+      downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'caderno-cer-proteinsynthesis.md');
+    });
+  }
+}
+
 export function exportWorkbenchMarkdownReport({ $, state, showBetaToast, downloadBlob, classifyMutation, formatHgvsVariant, computeAdvancedBioMetrics, scanRestrictionSites, computeCodonUsageRscu, GENETIC_CODES }) {
   const cur = state.currentAnalysis;
   if (!cur) {

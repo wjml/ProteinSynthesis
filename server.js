@@ -160,6 +160,47 @@ export function createApp(cfg = env) {
     res.sendFile(useDist ? path.join(distDir, 'sw.js') : path.join(__dirname, 'sw.js'));
   });
 
+  // SEO Zero-Vazamento: /robots.txt e /sitemap.xml públicos (sem expor /admin, /api ou /src)
+  app.get('/robots.txt', (req, res) => {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const host = req.headers.host || 'localhost:8080';
+    return res.send([
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /api/',
+      'Disallow: /src/',
+      `Sitemap: ${proto}://${host}/sitemap.xml`,
+      ''
+    ].join('\n'));
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const host = req.headers.host || 'localhost:8080';
+    const origin = `${proto}://${host}`;
+    const locales = ['pt-BR', 'en', 'es', 'fr', 'it', 'de', 'ru', 'ar', 'hi', 'ja', 'zh-CN', 'ko'];
+    const urls = [
+      '/',
+      ...locales.map((l) => `/?lang=${encodeURIComponent(l)}`),
+      '/?mode=atlas',
+      '/?mode=workbench&amp;lab=crispr',
+      '/?mode=workbench&amp;lab=clinical',
+      '/?mode=evaluation'
+    ];
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...urls.map((u) => `  <url><loc>${origin}${u}</loc></url>`),
+      '</urlset>'
+    ].join('\n');
+    return res.send(xml);
+  });
+
   // Painel Administrativo Privado (/admin) — zero CDNs, noindex, no-store
   const serveAdminFile = (fileName) => (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -184,8 +225,10 @@ export function createApp(cfg = env) {
     return res.json({ ok: true, status: 'ready' });
   });
 
-  app.get('/api/v1/admin/diagnostics', adminAuth.requireAdmin, (req, res) => {
+  app.get('/api/v1/admin/diagnostics', adminAuth.requireAdmin, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
+    const telemetry = await telemetryStore.ping?.().catch(() => ({ ok: false, driver: cfg.telemetryDriver }))
+      || { ok: true, driver: cfg.telemetryDriver };
     return res.json({
       ok: state.ready,
       status: state.ready ? 'ready' : 'draining',
@@ -193,6 +236,7 @@ export function createApp(cfg = env) {
       servingDist: useDist,
       uptimeSec: Math.round(process.uptime()),
       worker: analyzePool.stats(),
+      telemetry,
       config: { ...getRedactedEnvSummary(cfg), servingDist: useDist }
     });
   });

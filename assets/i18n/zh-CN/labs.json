@@ -1206,7 +1206,11 @@
     "*17/*17 (Aumento × Aumento)": "*17/*17（增强 × 增强）",
     "Metabolizador Rápido (RM)": "快代谢型 (RM)",
     "Falha Terapêutica (Trombose)": "治疗失败（血栓形成）",
-    "Terapêutica (↑ Sangramento)": "治疗窗内（↑ 出血风险）"
+    "Terapêutica (↑ Sangramento)": "治疗窗内（↑ 出血风险）",
+    "Prime Editing (pegRNA)": "引导编辑 (pegRNA)",
+    "MMEJ (Micro-homologia)": "MMEJ（微同源末端连接）",
+    "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "为无 DSB 引导编辑设计 pegRNA (PBS + RTT)",
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "预测微同源介导缺失 (MMEJ) 与移码比例"
   },
   "patterns": [
     [

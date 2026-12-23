@@ -937,7 +937,11 @@
     "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "FMR1 的 CGG 前突变 (55–200×) 仅在母系遗传中扩增至 >200×（CpG 甲基化）；携带男性仅将前突变传给女儿。",
     "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "两个药物基因组等位基因的功能评分之和（如 CYP2D6 *1/*10 = 1.25 NM；*1/*1×N = UM；DPYD *1/HapB3 = 1.5）。",
     "Ir para Avaliação Completa": "前往完整评估",
-    "Todos os 11 capítulos lidos ✓": "全部 11 章已读 ✓"
+    "Todos os 11 capítulos lidos ✓": "全部 11 章已读 ✓",
+    "Modelo CER": "CER 模板",
+    "Exportar .md": "导出 .md",
+    "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "插入科学 CER 模板（主张、证据、推理）",
+    "Exportar caderno CER completo em Markdown (.md)": "将完整 CER 笔记导出为 Markdown (.md)"
   },
   "patterns": [
     [

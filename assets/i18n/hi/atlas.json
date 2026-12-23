@@ -937,7 +937,11 @@
     "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "FMR1 में CGG प्री-म्यूटेशन (55–200×) केवल मातृ संचरण में >200× (CpG मिथाइलेशन) तक फैलते हैं; वाहक पुरुष केवल बेटियों को प्री-म्यूटेशन देते हैं।",
     "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "दोनों फार्माकोजेनेटिक एलील का कुल कार्यात्मक स्कोर (उदा.: CYP2D6 *1/*10 = 1.25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1.5)।",
     "Ir para Avaliação Completa": "पूर्ण मूल्यांकन पर जाएँ",
-    "Todos os 11 capítulos lidos ✓": "सभी 11 अध्याय पढ़े गए ✓"
+    "Todos os 11 capítulos lidos ✓": "सभी 11 अध्याय पढ़े गए ✓",
+    "Modelo CER": "CER टेम्पलेट",
+    "Exportar .md": ".md निर्यात करें",
+    "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "वैज्ञानिक CER टेम्पलेट डालें (दावा, साक्ष्य, तर्क)",
+    "Exportar caderno CER completo em Markdown (.md)": "संपूर्ण CER नोटबुक को Markdown (.md) में निर्यात करें"
   },
   "patterns": [
     [

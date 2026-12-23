@@ -937,7 +937,11 @@
     "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "FMR1のCGG前変異 (55–200×) は母系伝達でのみ >200×（CpGメチル化）へ伸長し、保因男性は娘に前変異のみを伝えます。",
     "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "2つの薬理遺伝学アレルの機能スコア合計（例：CYP2D6 *1/*10 = 1.25 NM；*1/*1×N = UM；DPYD *1/HapB3 = 1.5）。",
     "Ir para Avaliação Completa": "総合評価へ進む",
-    "Todos os 11 capítulos lidos ✓": "全11章を読了 ✓"
+    "Todos os 11 capítulos lidos ✓": "全11章を読了 ✓",
+    "Modelo CER": "CER テンプレート",
+    "Exportar .md": ".md 出力",
+    "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "科学的 CER テンプレートを挿入（主張・根拠・推論）",
+    "Exportar caderno CER completo em Markdown (.md)": "CER ノート全体を Markdown (.md) で書き出す"
   },
   "patterns": [
     [

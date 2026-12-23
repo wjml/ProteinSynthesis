@@ -937,7 +937,11 @@
     "Pré-mutações CGG em FMR1 (55–200×) expandem para >200× (metilação CpG) apenas na transmissão materna; homens transmissores passam apenas pré-mutação às filhas.": "FMR1 CGG 전변이(55–200×)는 모계 유전 시에만 >200×(CpG 메틸화)로 확장되며, 보인 남성은 딸에게 전변이만 전달합니다.",
     "Escore funcional somado dos dois alelos farmacogenéticos (ex.: CYP2D6 *1/*10 = 1,25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1,5).": "두 약물유전 대립유전자의 합산 기능 점수 (예: CYP2D6 *1/*10 = 1.25 NM; *1/*1×N = UM; DPYD *1/HapB3 = 1.5).",
     "Ir para Avaliação Completa": "전체 평가로 이동",
-    "Todos os 11 capítulos lidos ✓": "전체 11개 장 읽음 완료 ✓"
+    "Todos os 11 capítulos lidos ✓": "전체 11개 장 읽음 완료 ✓",
+    "Modelo CER": "CER 템플릿",
+    "Exportar .md": ".md 내보내기",
+    "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "과학적 CER 템플릿 삽입 (주장, 근거, 추론)",
+    "Exportar caderno CER completo em Markdown (.md)": "전체 CER 노트를 Markdown(.md)으로 내보내기"
   },
   "patterns": [
     [

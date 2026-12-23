@@ -1206,7 +1206,11 @@
     "*17/*17 (Aumento × Aumento)": "*17/*17 (Повышенный × Повышенный)",
     "Metabolizador Rápido (RM)": "Быстрый метаболизатор (RM)",
     "Falha Terapêutica (Trombose)": "Неэффективность терапии (тромбоз)",
-    "Terapêutica (↑ Sangramento)": "Терапевтическая (↑ кровоточивость)"
+    "Terapêutica (↑ Sangramento)": "Терапевтическая (↑ кровоточивость)",
+    "Prime Editing (pegRNA)": "Прайм-редактирование (pegRNA)",
+    "MMEJ (Micro-homologia)": "MMEJ (Микрогомология)",
+    "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "Спроектировать pegRNA (PBS + RTT) для прайм-редактирования без DSB",
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "Предсказать делеции MMEJ по микрогомологии и долю сдвига рамки"
   },
   "patterns": [
     [

@@ -1206,7 +1206,11 @@
     "*17/*17 (Aumento × Aumento)": "*17/*17 (बढ़ा हुआ × बढ़ा हुआ)",
     "Metabolizador Rápido (RM)": "तीव्र चयापचयक (RM)",
     "Falha Terapêutica (Trombose)": "चिकित्सीय विफलता (थ्रोम्बोसिस)",
-    "Terapêutica (↑ Sangramento)": "उपचारात्मक (↑ रक्तस्राव)"
+    "Terapêutica (↑ Sangramento)": "उपचारात्मक (↑ रक्तस्राव)",
+    "Prime Editing (pegRNA)": "प्राइम एडिटिंग (pegRNA)",
+    "MMEJ (Micro-homologia)": "MMEJ (सूक्ष्म-समरूपता)",
+    "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "बिना DSB के प्राइम एडिटिंग हेतु pegRNA (PBS + RTT) डिज़ाइन करें",
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "सूक्ष्म-समरूपता विलोपन (MMEJ) और फ़्रेमशिफ़्ट दर का अनुमान लगाएँ"
   },
   "patterns": [
     [

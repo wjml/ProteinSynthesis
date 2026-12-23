@@ -1223,7 +1223,11 @@
     "NMD Ativado (130 nt > 55 nt à montante da última junção) (Éxon 2 · Última junção em nt 390)": "NMD 活性化（最終ジャンクション上流 130 nt > 55 nt）（エクソン 2・最終ジャンクション nt 390）",
     "HTT (4p16.3) · Doença de Huntington (Trinca CAG · Autossômica Dominante (AD))": "HTT (4p16.3)・ハンチントン病（CAG 反復・常染色体優性 (AD)）",
     "Acima do limiar (40×): penetrância completa e instabilidade somática/meiótica.": "閾値超え (40×)：完全浸透および体細胞・減数分裂不安定性。",
-    "Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "表現促進（父系伝達）：G1（祖父母）42×（完全病原域）→ G2（親）51×（完全病原域）→ G3（子）60×（完全病原域）"
+    "Antecipação (Transmissão Paterna): G1 (Avô/Avó): 42× (Faixa Patogênica Completa) → G2 (Pai/Mãe): 51× (Faixa Patogênica Completa) → G3 (Filho/Filha): 60× (Faixa Patogênica Completa)": "表現促進（父系伝達）：G1（祖父母）42×（完全病原域）→ G2（親）51×（完全病原域）→ G3（子）60×（完全病原域）",
+    "Prime Editing (pegRNA)": "プライム編集 (pegRNA)",
+    "MMEJ (Micro-homologia)": "MMEJ（マイクロホモロジー）",
+    "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "DSBなしプライム編集用 pegRNA (PBS + RTT) を設計",
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "マイクロホモロジー欠失 (MMEJ) とフレームシフト率を予測"
   },
   "patterns": [
     [

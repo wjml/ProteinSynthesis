@@ -622,6 +622,15 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
         const md = ['# Anotações — ProteinSynthesis Atlas Vivo', '', ...notes.map((n, i) => `## ${i + 1}. ${n.chapterTag || 'Nota'}\n${n.text}\n`)].join('\n');
         downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'anotacoes-atlas-proteinsynthesis.md');
       });
+      import('./workbench/molecular_editor.js').then(({ bindNotebookCerTools }) => {
+        bindNotebookCerTools?.({
+          $, listRecords, downloadBlob, showBetaToast,
+          getActiveSeqSummary: () => {
+            const a = state.currentAnalysis;
+            return a ? `${a.dna?.length || 0} nt · ${a.protein?.length || 0} aa · GC ${a.gcPct ?? '—'}%` : '';
+          }
+        });
+      }).catch(() => {});
       getMol()?.renderNotebook();
     })().catch((err) => { atlasMountPromise = null; throw err; });
     return atlasMountPromise;

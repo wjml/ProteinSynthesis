@@ -11,6 +11,19 @@
   <meta property="og:title" content="ProteinSynthesis 3.0 — Bancada Molecular &amp; Atlas Genético">
   <meta property="og:description" content="Simulador interativo de DNA, RNA, proteínas, CRISPR, genética mendeliana, populacional e genômica clínica 100% offline.">
   <meta property="og:image" content="/assets/images/icon-512.png">
+  <link rel="alternate" hreflang="pt-BR" href="/?lang=pt-BR">
+  <link rel="alternate" hreflang="en" href="/?lang=en">
+  <link rel="alternate" hreflang="es" href="/?lang=es">
+  <link rel="alternate" hreflang="fr" href="/?lang=fr">
+  <link rel="alternate" hreflang="it" href="/?lang=it">
+  <link rel="alternate" hreflang="de" href="/?lang=de">
+  <link rel="alternate" hreflang="ru" href="/?lang=ru">
+  <link rel="alternate" hreflang="ar" href="/?lang=ar">
+  <link rel="alternate" hreflang="hi" href="/?lang=hi">
+  <link rel="alternate" hreflang="ja" href="/?lang=ja">
+  <link rel="alternate" hreflang="zh-CN" href="/?lang=zh-CN">
+  <link rel="alternate" hreflang="ko" href="/?lang=ko">
+  <link rel="alternate" hreflang="x-default" href="/">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/assets/images/icon-beta.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/images/icon-192.png">
@@ -707,6 +720,10 @@
               <i class="fas fa-save" aria-hidden="true"></i>
               <span>Salvar Nota (<span id="notebook-ch-tag">Cap. 1</span>)</span>
             </button>
+            <div class="notebook-cer-actions u-mt-6">
+              <button type="button" class="beta-btn-mini" id="notebook-cer-tpl-btn" title="Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)">Modelo CER</button>
+              <button type="button" class="beta-btn-mini" id="notebook-export-md-btn" title="Exportar caderno CER completo em Markdown (.md)">Exportar .md</button>
+            </div>
             <details class="notebook-reflect">
               <summary class="muted-text u-fs-78"><i class="fas fa-lightbulb" aria-hidden="true"></i> Sugestão de reflexão</summary>
               <p id="notebook-prompt-hint" class="muted-text u-fs-78">Registre hipóteses sobre o capítulo atual (salvo localmente neste navegador, mesmo offline).</p>
@@ -1291,6 +1308,8 @@
                     <button type="button" class="beta-btn-mini" id="crispr-cbe-btn" title="Simular Cytosine Base Editor (C→T sem quebra dupla)">CBE (C→T)</button>
                     <button type="button" class="beta-btn-mini" id="crispr-abe-btn" title="Simular Adenine Base Editor (A→G sem quebra dupla)">ABE (A→G)</button>
                     <button type="button" class="beta-btn-mini" id="crispr-offtarget-btn" title="Rastrear sítios off-target (≤4 mismatches, CFD)">Off-Targets</button>
+                    <button type="button" class="beta-btn-mini" id="crispr-pe-btn" title="Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB">Prime Editing (pegRNA)</button>
+                    <button type="button" class="beta-btn-mini" id="crispr-mmej-btn" title="Prever deleções por micro-homologia (MMEJ) e taxa de frameshift">MMEJ (Micro-homologia)</button>
                     <button type="button" class="beta-btn-mini active" id="crispr-base-apply-btn" hidden>Aplicar Base Edit</button>
                   </div>
                 </div>

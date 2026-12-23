@@ -1,7 +1,7 @@
-const CACHE_BETA = 'protein-synthesis-beta-v148';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v148';
-const CACHE_STATIC = 'protein-synthesis-static-v148';
-const CACHE_META = 'protein-synthesis-meta-v148';
+const CACHE_BETA = 'protein-synthesis-beta-v149';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v149';
+const CACHE_STATIC = 'protein-synthesis-static-v149';
+const CACHE_META = 'protein-synthesis-meta-v149';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 
@@ -74,6 +74,7 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/dogma_central_studio.js',
   './assets/js/beta/dogma_engine.js',
   './assets/js/beta/evaluation_studio.js',
+  './assets/js/beta/genomics_nextgen_engines.js',
   './assets/js/beta/guides_data.js',
   './assets/js/beta/guides_hub.js',
   './assets/js/beta/labs.js',
