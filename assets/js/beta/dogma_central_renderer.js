@@ -179,6 +179,8 @@ export function buildDogmaSceneLayers({
   const rtParts = [];
 
   // ─── 0. COMPARTIMENTOS CELULARES FLAGSHIP 3D ───
+  const npcGateT = smoothstep(50, 58, p) * (1 - smoothstep(62, 68, p));
+  const npcRx = (16 + npcGateT * 3.2).toFixed(1);
   if (isEuk) {
     envParts.push(
       `<path d="M 16 16 H 458 C 484 16, 492 52, 492 104 V 212 H 484 V 292 H 492 V 326 C 492 378, 484 414, 458 414 H 16 Q 10 414, 10 404 V 26 Q 10 16, 16 16 Z" fill="color-mix(in srgb, var(--enz-topo) 5%, var(--surface))" stroke="none"/>`,
@@ -186,8 +188,12 @@ export function buildDogmaSceneLayers({
       `<text x="28" y="42" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">NÚCLEO CELULAR (DNA 3D &amp; pré-RNAm)</text>`,
       `<g class="dogma-svg-hit" data-dogma-hit-phase="2" tabindex="0" role="button" aria-label="Ampliar Fase 3: Exportação pelo Poro Nuclear">`,
       `<rect x="484" y="212" width="20" height="80" rx="6" fill="color-mix(in srgb, var(--enz-topo) 14%, var(--surface))" stroke="var(--enz-topo)" stroke-width="1.1" stroke-dasharray="3 2"/>`,
-      `<ellipse cx="494" cy="210" rx="16" ry="7.2" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="1.2" filter="url(#dg3d-shadow)"/>`,
-      `<ellipse cx="494" cy="294" rx="16" ry="7.2" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="1.2" filter="url(#dg3d-shadow)"/>`,
+      // Cesta nuclear (lado esquerdo) + malha FG-Nup no canal + filamentos citoplasmáticos (lado direito)
+      `<path d="M 484 218 L 466 232 L 466 272 L 484 286 M 474 226 L 474 278" fill="none" stroke="var(--enz-topo)" stroke-width="1.1" opacity="0.48"/>`,
+      `<path d="M 488 226 Q 494 234 500 226 M 488 252 Q 494 260 500 252 M 488 276 Q 494 268 500 276" fill="none" stroke="var(--enz-topo)" stroke-width="0.95" stroke-dasharray="2 2" opacity="${(0.55 - npcGateT * 0.25).toFixed(2)}"/>`,
+      `<path d="M 504 216 Q 516 212 522 222 M 504 288 Q 516 292 522 282" fill="none" stroke="var(--enz-topo)" stroke-width="1.2" stroke-linecap="round" opacity="0.58"/>`,
+      `<ellipse cx="494" cy="210" rx="${npcRx}" ry="7.2" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="1.2" filter="url(#dg3d-shadow)"/>`,
+      `<ellipse cx="494" cy="294" rx="${npcRx}" ry="7.2" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="1.2" filter="url(#dg3d-shadow)"/>`,
       `<circle cx="484" cy="210" r="3.4" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="0.8"/>`,
       `<circle cx="504" cy="210" r="3.4" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="0.8"/>`,
       `<circle cx="484" cy="294" r="3.4" fill="url(#dg3d-bead-topo)" stroke="var(--surface)" stroke-width="0.8"/>`,

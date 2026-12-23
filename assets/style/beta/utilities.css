@@ -90,3 +90,32 @@
   color: var(--fg);
   border-color: var(--danger);
 }
+
+/* Camada <canvas 2D> 60fps acessível sob SVGs (Onda 1 · v154) */
+.fx-stage-host {
+  position: relative;
+  isolation: isolate;
+}
+
+.fx-canvas-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.fx-stage-host > svg {
+  position: relative;
+}
+
+@media (forced-colors: active) {
+  .fx-canvas-layer {
+    display: none;
+  }
+}
+
+#view-workbench { view-transition-name: ps-workbench; }
+#view-atlas { view-transition-name: ps-atlas; }
+#view-evaluation { view-transition-name: ps-evaluation; }

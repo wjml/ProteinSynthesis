@@ -21,7 +21,7 @@ import { getPref } from './store.js';
 import { createMemoCache } from './svg_scene_pool.js';
 import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
-import { playFoldingChord } from './audio_synth.js';
+import { playFoldingChord, playScrubDetent } from './audio_synth.js';
 import { createProteinStructureRenderer } from './protein_structure_renderer.js';
 
 export function initProteinStructureController({ getContext, onCureHbS, onLevelView, onInspectAa } = {}) {
@@ -96,6 +96,28 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   const levelTargets = { 1: 0, 2: 100, 3: 200, 4: 300 };
 
   const dataMemo = createMemoCache();
+  let solventFx = null;
+  let solventParticles = null;
+  let lastDetentBucket = 0;
+
+  const ensureSolventFx = () => {
+    const host = svgEl?.parentElement;
+    if (!host || solventFx) {
+      solventFx?.start();
+      return;
+    }
+    import('./canvas_fx_layer.js').then(({ mountCanvasFxLayer, createBrownianParticles, drawBrownianField }) => {
+      if (!dialog.open || solventFx) return;
+      solventFx = mountCanvasFxLayer(host, {
+        dprCap: 2,
+        onDraw: (ctx, { width, height, dt, palette }) => {
+          if (!solventParticles) solventParticles = createBrownianParticles(68, { width, height });
+          drawBrownianField(ctx, solventParticles, dt, st.tempC, { width, height }, palette);
+        }
+      });
+      solventFx?.start();
+    }).catch(() => {});
+  };
 
   const resetDenatState = () => {
     st.tempC = 37;
@@ -567,6 +589,11 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     stopAnim();
     st.renatureNote = '';
     st.progress = Number(scrubber.value) || 0;
+    const bucket = Math.floor(st.progress / 100);
+    if (bucket !== lastDetentBucket) {
+      lastDetentBucket = bucket;
+      playScrubDetent();
+    }
     renderSvg();
   });
   playBtn?.addEventListener('click', togglePlay);
@@ -622,8 +649,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   });
 
   bindTtsButton(ttsBtn, () => st.lastStatusText);
-  closeBtn?.addEventListener('click', () => { stopAnim(); stopThermal(); stopAllosteric(); cancelAllTts(); dialog.close(); });
-  dialog.addEventListener('close', () => { stopAnim(); stopThermal(); stopAllosteric(); cancelAllTts(); });
+  closeBtn?.addEventListener('click', () => { stopAnim(); stopThermal(); stopAllosteric(); solventFx?.stop(); cancelAllTts(); dialog.close(); });
+  dialog.addEventListener('close', () => { stopAnim(); stopThermal(); stopAllosteric(); solventFx?.stop(); cancelAllTts(); });
 
   return {
     openModal: (initialLevel = 1) => {
@@ -636,6 +663,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       resetDenatState();
       if (presetSel) presetSel.value = 'workbench';
       st.progress = levelTargets[initialLevel] ?? 0;
+      lastDetentBucket = Math.floor(st.progress / 100);
       if (poeCard) {
         poeCard.querySelectorAll('[data-prot-poe]').forEach((b) => {
           b.disabled = false;
@@ -653,6 +681,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       if (cpCard) cpCard.hidden = true;
       if (!dialog.open) dialog.showModal();
       renderSvg();
+      ensureSolventFx();
     },
     refresh: () => {
       if (dialog.open) renderSvg();
@@ -661,6 +690,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       stopAnim();
       stopThermal();
       stopAllosteric();
+      solventFx?.stop();
       cancelAllTts();
       psRenderer.clear();
       dataMemo.invalidate();

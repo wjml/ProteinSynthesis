@@ -27,6 +27,7 @@ export const AA_VOICE_MAP = Object.freeze({
 });
 
 let audioCtx = null;
+let masterBus = null;
 
 export function isSoundFxEnabled() {
   if (typeof window === 'undefined') return false;
@@ -56,6 +57,26 @@ function getAudioContext() {
   }
 }
 
+function getMasterBus(ctx) {
+  if (!ctx) return null;
+  if (masterBus && masterBus.ctx === ctx) return masterBus.input;
+  try {
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 2400;
+    filter.Q.value = 0.7;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.ratio.value = 6;
+    filter.connect(comp);
+    comp.connect(ctx.destination);
+    masterBus = { ctx, input: filter };
+    return filter;
+  } catch {
+    return ctx.destination;
+  }
+}
+
 function playTone({ freq = 440, wave = 'sine', gain = 0.055, dur = 0.12, delay = 0, endFreq = null } = {}) {
   const ctx = getAudioContext();
   if (!ctx) return false;
@@ -73,7 +94,7 @@ function playTone({ freq = 440, wave = 'sine', gain = 0.055, dur = 0.12, delay =
     g.gain.linearRampToValueAtTime(peak, t0 + Math.min(0.015, dur * 0.2));
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(getMasterBus(ctx) || ctx.destination);
     osc.start(t0);
     osc.stop(t0 + dur + 0.02);
     return true;
@@ -130,4 +151,39 @@ export function playFoldingChord(foldedPct = 100) {
     playTone({ freq: root * 1.5, wave: 'sine', gain: 0.035, dur: 0.26, delay: 0.08 });
   }
   return true;
+}
+
+export function playSpliceSnip() {
+  if (!isSoundFxEnabled()) return false;
+  playTone({ freq: 880, wave: 'triangle', gain: 0.03, dur: 0.045, endFreq: 320 });
+  playTone({ freq: 587.33, wave: 'sine', gain: 0.04, dur: 0.09, delay: 0.045 });
+  return true;
+}
+
+export function playHydropathyNote(kdScore = 0) {
+  if (!isSoundFxEnabled()) return false;
+  const pentatonic = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33];
+  const norm = Math.max(0, Math.min(1, (Number(kdScore) + 4.5) / 9.0));
+  const idx = Math.min(pentatonic.length - 1, Math.floor((1 - norm) * pentatonic.length));
+  return playTone({ freq: pentatonic[idx], wave: 'sine', gain: 0.038, dur: 0.11 });
+}
+
+export function playScrubDetent() {
+  if (!isSoundFxEnabled()) return false;
+  return playTone({ freq: 680, wave: 'sine', gain: 0.018, dur: 0.022 });
+}
+
+export function playGelPulse(bp = 200) {
+  if (!isSoundFxEnabled()) return false;
+  const freq = Math.max(180, Math.min(960, 1200 - Math.log10(Math.max(10, Number(bp) || 200)) * 280));
+  return playTone({ freq, wave: 'triangle', gain: 0.032, dur: 0.07 });
+}
+
+export function triggerHaptic(pattern = 8) {
+  if (!isSoundFxEnabled() || typeof navigator === 'undefined') return false;
+  try {
+    return Boolean(navigator.vibrate?.(pattern));
+  } catch {
+    return false;
+  }
 }

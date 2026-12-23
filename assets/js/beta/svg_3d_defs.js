@@ -87,6 +87,11 @@ export function build3dDefs(prefix = 's3d') {
     `  <stop offset="0%" stop-color="color-mix(in srgb, var(--base-t) 36%, var(--surface))"/>`,
     `  <stop offset="100%" stop-color="color-mix(in srgb, var(--base-t) 18%, var(--surface))"/>`,
     `</radialGradient>`,
+    `<radialGradient id="${p}-ao-cleft" cx="50%" cy="50%" r="55%">`,
+    `  <stop offset="0%" stop-color="var(--svg-shadow-color, #0f172a)" stop-opacity="0.34"/>`,
+    `  <stop offset="70%" stop-color="var(--svg-shadow-color, #0f172a)" stop-opacity="0.10"/>`,
+    `  <stop offset="100%" stop-color="var(--svg-shadow-color, #0f172a)" stop-opacity="0"/>`,
+    `</radialGradient>`,
     `<filter id="${p}-shadow" x="-18%" y="-18%" width="140%" height="145%">`,
     `  <feDropShadow dx="0" dy="2.2" stdDeviation="2.4" flood-color="var(--svg-shadow-color, #0f172a)" flood-opacity="0.22"/>`,
     `</filter>`
@@ -444,7 +449,8 @@ export function emitTrnaCloverleaf(targetArr, {
   opacity = 1,
   shadowFilter = '',
   hitAttr = '',
-  ariaLabel = ''
+  ariaLabel = '',
+  bendDeg = 0
 } = {}) {
   const opVal = Math.max(0, Math.min(1, Number(opacity) || 0));
   if (opVal <= 0.02) return;
@@ -494,16 +500,21 @@ export function emitTrnaCloverleaf(targetArr, {
     }
   }
 
+  const bendNum = Number(bendDeg) || 0;
+  const upperOpen = Math.abs(bendNum) > 0.2 ? `<g transform="rotate(${bendNum.toFixed(1)}, 0, 14)">` : '';
+  const upperClose = upperOpen ? '</g>' : '';
   targetArr.push(
     `<g${gAttrs} transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${opVal.toFixed(2)}">`,
+    upperOpen,
     `<path d="M -11 -27 H 11 V -11 C 24 -15 33 -7 30 3 C 28 11 16 9 10 4 V 13 Q 10 17 18 17 H ${halfBar.toFixed(1)} V 28 H ${(-halfBar).toFixed(1)} V 17 H -18 Q -10 17 -10 13 V 4 C -16 9 -28 11 -30 3 C -33 -7 -24 -15 -11 -11 Z" fill="color-mix(in srgb, ${clr} 26%, var(--surface))" stroke="${clr}" stroke-width="2.1" stroke-linejoin="round"${filterAttr}/>`,
     `<path d="M -7.5 -24.5 V -10 C -17 -12 -24.5 -6 -23 1.5 C -22 5.5 -16 5.5 -11.5 2.5" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.4" stroke-linecap="round"/>`,
     `<circle cx="19.5" cy="-1.5" r="4.0" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
     `<circle cx="-19.5" cy="-1.5" r="4.0" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
     showLabels ? `<text x="0" y="-16.2" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${clr}">CCA</text>` : '',
+    cargoHtml,
+    upperClose,
     showLabels ? `<text x="0" y="25.0" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--fg)">3'—5'</text>` : '',
     teethHtml,
-    cargoHtml,
     `</g>`
   );
 }

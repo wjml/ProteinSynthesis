@@ -81,6 +81,7 @@ export function createRibosomeSceneRenderer({
       cargoInk: opts.cargoInk || 'var(--on-accent)',
       cargoOpacity: cargoOp,
       cargoMode: 'pill',
+      bendDeg: Number.isFinite(opts.bendDeg) ? opts.bendDeg : 0,
       opacity: op,
       shadowFilter: 'url(#rb3d-shadow)',
       hitAttr: `data-ribo-hit="${hit}"`,
@@ -207,13 +208,27 @@ export function createRibosomeSceneRenderer({
       polyParts.push(`</g>`);
     }
 
-    // 2. Camada Subunidade Maior (60S/50S) + Túnel + Sítios E/P/A (borda inferior em y=166 acima da alça anticódon!)
+    // 2. Camada Subunidade Maior (60S/50S) + Hastes L1 / L7-L12 + Túnel + Sítios E/P/A (borda inferior em y=166 acima da alça anticódon!)
     const largeParts = [];
     const canonicalDone = done && hasCanonicalStop();
+    const l1SwingDeg = (-6 - 18 * Math.sin(easeTransloc * Math.PI)).toFixed(1);
+    const l7FlexDeg = (4 + 8 * Math.sin(Math.min(1, decodeT * 0.6 + translocT * 0.7) * Math.PI)).toFixed(1);
     largeParts.push(`<g transform="translate(0,${yTop.toFixed(1)})" opacity="${canonicalDone ? '0.68' : op60Init.toFixed(2)}">`);
+    // Haste L1 articulada (empurra tRNA descarregado no Sítio E durante translocação) + Haste L7/L12 (recruta fatores GTP)
+    largeParts.push(
+      `<g data-ribo-stalk="L1" transform="translate(204,112) rotate(${l1SwingDeg})" pointer-events="none">`,
+      `<path d="M 0 0 C -22 -14, -36 -30, -28 -44 C -20 -52, -6 -42, 4 -20 Z" fill="url(#rb3d-rad-accent)" stroke="var(--accent)" stroke-width="1.6" opacity="0.88"/>`,
+      `<text x="-18" y="-26" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">L1</text>`,
+      `</g>`,
+      `<g data-ribo-stalk="L7L12" transform="translate(556,112) rotate(${l7FlexDeg})" pointer-events="none">`,
+      `<path d="M 0 0 C 20 -16, 36 -28, 30 -42 C 22 -50, 8 -38, -2 -18 Z" fill="color-mix(in srgb, var(--enz-topo) 20%, var(--surface))" stroke="var(--enz-topo)" stroke-width="1.5" opacity="0.86"/>`,
+      `<text x="18" y="-25" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">L7/12</text>`,
+      `</g>`
+    );
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="largeSub" tabindex="0" role="button" aria-label="Subunidade Maior ${m.largeSub}">`,
       `<path d="M 196 168 C 186 78, 248 44, 356 44 L 360 76 L 400 76 L 404 44 C 520 44, 574 78, 564 168 Z" fill="url(#rb3d-rad-accent)" stroke="var(--accent)" stroke-width="2.2" filter="url(#rb3d-shadow)"/>`,
+      `<rect x="206" y="158" width="348" height="10" rx="5" fill="url(#rb3d-ao-cleft)" opacity="0.55" pointer-events="none"/>`,
       `<path d="M 218 106 C 232 62, 276 52, 344 52" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.34" pointer-events="none"/>`,
       `<text x="${isBasic ? '208' : '226'}" y="60" font-size="${isBasic ? '8.4' : '10.2'}" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${isBasic ? 'Subunidade Maior' : m.largeSub}</text>`,
       `</g>`
@@ -243,7 +258,7 @@ export function createRibosomeSceneRenderer({
       `<g class="dogma-svg-hit" data-ribo-hit="ptc" tabindex="0" role="button" aria-label="Centro Peptidil-Transferase (${m.ptcRna})">`,
       `<rect x="414" y="46" width="${isBasic ? 88 : 68}" height="19" rx="9.5" fill="${ptcActive ? 'color-mix(in srgb, var(--enz-lig) 34%, var(--surface))' : 'var(--surface)'}" stroke="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}" stroke-width="${ptcActive ? 2.2 : 1.5}"/>`,
       `<text x="${isBasic ? 458 : 448}" y="58.5" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${ptcActive ? 'var(--enz-lig)' : 'var(--enz-fix)'}">${isBasic ? 'Montagem (PTC)' : m.ptcRna}</text>`,
-      ptcActive ? `<path d="M 392 98 Q 428 84 464 98" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
+      ptcActive ? `<path d="M 392 98 Q 428 84 464 98" fill="none" stroke="var(--enz-lig)" stroke-width="5.5" stroke-linecap="round" opacity="0.28" filter="url(#rb3d-glow)"/><path d="M 392 98 Q 428 84 464 98" fill="none" stroke="var(--enz-lig)" stroke-width="2.2" stroke-dasharray="4 2"/>` : '',
       ptcActive && !isStop ? `<rect x="414" y="25" width="108" height="15" rx="7.5" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1.1"/><text x="468" y="35.2" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">Ligação Peptídica →</text>` : '',
       `</g>`
     );
@@ -429,7 +444,8 @@ export function createRibosomeSceneRenderer({
       } else if (prevSt && prevSt.kind !== 'stop') {
         const pClr = classColorForType(prevSt.aa.type);
         const pX = SITE_P_X + slideShiftX;
-        trnaParts.push(drawTrnaSvg(pX, trnaBaseY, '', anticodonFor(prevSt.codon), pClr, { hit: 'siteP', ariaLabel: `Peptidil-tRNA no Sítio P (${prevSt.aa.abbr})` }));
+        const pHybridBend = (!idle && !isInit && !isStop) ? -14 * Math.sin(Math.min(1, ptcT * 0.75 + translocT * 0.65) * Math.PI) : 0;
+        trnaParts.push(drawTrnaSvg(pX, trnaBaseY, '', anticodonFor(prevSt.codon), pClr, { bendDeg: pHybridBend, hit: 'siteP', ariaLabel: `Peptidil-tRNA no Sítio P (${prevSt.aa.abbr})` }));
         if (idle || easeTransloc < 0.35) emitCodonHBonds(pX, prevSt.codon, idle ? 1 : (1 - easeTransloc / 0.35));
       }
 
@@ -453,8 +469,9 @@ export function createRibosomeSceneRenderer({
           const aX = SITE_A_X + aInSlide.dx + slideShiftX;
           const aY = trnaBaseY + aInSlide.dy;
           const aClr = isStop ? 'var(--base-u)' : classColorForType(activeSt.aa.type);
-          // Fade suave na transferência de cargo ao PTC (sem pop abrupto)
+          // Fade suave na transferência de cargo ao PTC (sem pop abrupto) + estado híbrido A/P na translocação
           const cargoFade = isStop ? 1 : (ptcT <= 0.35 ? 1 : Math.max(0, 1 - smoothstep(0.35, 0.62, ptcT)));
+          const aHybridBend = isStop ? 0 : -12 * Math.sin(Math.min(1, ptcT * 0.55 + translocT * 0.85) * Math.PI);
           trnaParts.push(drawTrnaSvg(
             aX,
             aY,
@@ -463,6 +480,7 @@ export function createRibosomeSceneRenderer({
             aClr,
             {
               isStop,
+              bendDeg: aHybridBend,
               opacity: aInSlide.op,
               cargoOpacity: cargoFade,
               cargoInk: isStop ? 'var(--on-base-u)' : chemInkForType(activeSt.aa.type),
