@@ -378,6 +378,7 @@ async function refreshWorkbench() {
   if (mut.label.includes('Nonsense')) markMissionDone('nonsense_mut');
 
   const pGrid = $('wb-protein-grid');
+  const prevAaRects = new Map([...pGrid.querySelectorAll('.aa-card[data-codon-idx]')].map((el) => [el.dataset.codonIdx, el.getBoundingClientRect()]));
   pGrid.textContent = '';
   const seqTrackWidth = visDna.length > 0 ? computePrefixPx(visDna.length - 1, visDna.length, orfMeta, winStart, cur.dna.length) + NT_COL_W : 0;
   const diffTrackWidth = compareWt && wild && !isWindowed && wild.dna.length > cur.dna.length
@@ -522,6 +523,9 @@ async function refreshWorkbench() {
         const remW = remBases === 1 ? NT_COL_W : (NT_COL_W * 2 + NT_BASE_GAP);
         pGrid.appendChild(buildNonCodingSpacerCard({ ntCount: remBases, widthPx: remW, role: 'trail_incomplete', frame: '+1' }));
       }
+    }
+    if (prevAaRects.size > 0) {
+      import('../linked_lens_bus.js').then((m) => m.runFrameshiftFlip?.(pGrid, prevAaRects)).catch(() => {});
     }
   }
 

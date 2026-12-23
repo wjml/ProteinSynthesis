@@ -78,13 +78,13 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
         ? (deoxy ? 'HbS (Val6 · Desoxi T)' : 'HbS (Val6 · Oxi R)')
         : 'HbA (α₂β₂ · Glu6)'));
     // Legenda compacta dos pontos Heme / O₂ no canto superior direito do painel
-    const legG = elSvg('g');
+    const legG = elSvg('g', { 'data-peel-layer': 'micro' });
     legG.appendChild(elSvg('circle', { cx: 158, cy: 18, r: 3.1, fill: 'url(#a5d-bead-gold)', stroke: 'var(--surface)', 'stroke-width': 0.7 }));
     legG.appendChild(elSvg('text', { x: 164, y: 21, 'font-size': 7.5, 'font-weight': 700, fill: 'var(--muted)' }, 'Heme'));
     svg.appendChild(legG);
 
     const drawTetramer = (cx, cy, sc = 1, mut = false, tIdx = 0, showO2 = false) => {
-      const g = elSvg('g', { transform: `translate(${cx},${cy}) scale(${sc})` });
+      const g = elSvg('g', { transform: `translate(${cx},${cy}) scale(${sc})`, 'data-peel-layer': 'meso' });
       const flip = tIdx % 2 === 1;
       const subs = flip
         ? [
@@ -130,7 +130,7 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
     };
 
     if (isPolymer) {
-      svg.appendChild(elSvg('line', { x1: 68, y1: 50, x2: 146, y2: 50, stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '3 2', opacity: 0.72 }));
+      svg.appendChild(elSvg('line', { x1: 68, y1: 50, x2: 146, y2: 50, stroke: 'var(--danger)', 'stroke-width': 2.2, 'stroke-dasharray': '3 2', opacity: 0.72, class: 'atlas-fiber-pulse', 'data-peel-layer': 'micro' }));
       drawTetramer(62, 60, 0.92, true, 0, false);
       drawTetramer(152, 60, 0.92, true, 1, false);
       svg.appendChild(elSvg('text', { x: 107, y: 99, 'text-anchor': 'middle', 'font-size': 7.8, fill: 'var(--danger)', 'font-weight': 700 }, isBasic ? 'Val6 gruda na β₂ vizinha' : 'Val6 (β₁) → Bolso Phe85/Leu88 (β₂)'));
@@ -147,24 +147,26 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
       svg.appendChild(elSvg('text', { x: 107, y: 112, 'text-anchor': 'middle', 'font-size': 7.8, fill: 'var(--muted)' }, 'Glu6 polar repele agregação'));
     }
 
-    svg.appendChild(elSvg('rect', { x: 214, y: 6, width: 198, height: 112, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
-    svg.appendChild(elSvg('text', { x: 224, y: 22, 'font-size': 9.0, 'font-weight': 700, fill: 'var(--muted)', 'font-family': 'var(--font-mono)' }, 'ERITRÓCITO'));
+    const rbcG = elSvg('g', { 'data-peel-layer': 'macro' });
+    rbcG.appendChild(elSvg('rect', { x: 214, y: 6, width: 198, height: 112, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+    rbcG.appendChild(elSvg('text', { x: 224, y: 22, 'font-size': 9.0, 'font-weight': 700, fill: 'var(--muted)', 'font-family': 'var(--font-mono)' }, 'ERITRÓCITO'));
     if (isPolymer) {
-      svg.appendChild(elSvg('path', {
+      rbcG.appendChild(elSvg('path', {
         d: 'M284 36 C268 58, 278 88, 316 92 C344 94, 360 80, 360 68 C344 76, 314 74, 304 54 C300 45, 294 38, 284 36 Z',
         fill: 'url(#atlas-rbc-biconcave)', stroke: 'color-mix(in srgb, var(--danger) 55%, black)', 'stroke-width': 1.8, filter: 'url(#a5d-shadow)'
       }));
-      svg.appendChild(elSvg('path', { d: 'M284 54 Q306 78 346 80', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.3, 'stroke-dasharray': '4 2', opacity: 0.72 }));
-      svg.appendChild(elSvg('path', { d: 'M288 64 Q310 84 342 84', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.1, 'stroke-dasharray': '3 2', opacity: 0.65 }));
-      svg.appendChild(elSvg('text', { x: 313, y: 109, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--danger)', 'font-weight': 700 }, 'Foice rígida (vaso-oclusão)'));
+      rbcG.appendChild(elSvg('path', { d: 'M284 54 Q306 78 346 80', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.3, 'stroke-dasharray': '4 2', opacity: 0.72, class: 'atlas-fiber-pulse' }));
+      rbcG.appendChild(elSvg('path', { d: 'M288 64 Q310 84 342 84', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.1, 'stroke-dasharray': '3 2', opacity: 0.65, class: 'atlas-fiber-pulse' }));
+      rbcG.appendChild(elSvg('text', { x: 313, y: 109, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--danger)', 'font-weight': 700 }, 'Foice rígida (vaso-oclusão)'));
     } else {
-      svg.appendChild(elSvg('ellipse', { cx: 315, cy: 88, rx: 33, ry: 5, fill: 'var(--svg-ink-shadow)', opacity: 0.22 }));
-      svg.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 39, ry: 23.5, fill: 'url(#atlas-rbc-biconcave)', stroke: 'color-mix(in srgb, var(--danger) 55%, black)', 'stroke-width': 1.8, filter: 'url(#a5d-shadow)' }));
-      svg.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 22.5, ry: 12, fill: 'url(#atlas-rbc-dimple)' }));
-      svg.appendChild(elSvg('path', { d: 'M290 47 Q313 39 336 47', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.56 }));
-      svg.appendChild(elSvg('path', { d: 'M296 71 Q313 76 330 71', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.5, 'stroke-linecap': 'round', opacity: 0.45 }));
-      svg.appendChild(elSvg('text', { x: 313, y: 109, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--accent)', 'font-weight': 700 }, isMut ? 'Flexível (com O₂)' : 'Disco bicôncavo flexível'));
+      rbcG.appendChild(elSvg('ellipse', { cx: 315, cy: 88, rx: 33, ry: 5, fill: 'var(--svg-ink-shadow)', opacity: 0.22 }));
+      rbcG.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 39, ry: 23.5, fill: 'url(#atlas-rbc-biconcave)', stroke: 'color-mix(in srgb, var(--danger) 55%, black)', 'stroke-width': 1.8, filter: 'url(#a5d-shadow)' }));
+      rbcG.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 22.5, ry: 12, fill: 'url(#atlas-rbc-dimple)' }));
+      rbcG.appendChild(elSvg('path', { d: 'M290 47 Q313 39 336 47', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.56 }));
+      rbcG.appendChild(elSvg('path', { d: 'M296 71 Q313 76 330 71', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.5, 'stroke-linecap': 'round', opacity: 0.45 }));
+      rbcG.appendChild(elSvg('text', { x: 313, y: 109, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--accent)', 'font-weight': 700 }, isMut ? 'Flexível (com O₂)' : 'Disco bicôncavo flexível'));
     }
+    svg.appendChild(rbcG);
   } else if (diseaseKey === 'thalassemia') {
     svg.appendChild(elSvg('rect', { x: 8, y: 6, width: 404, height: 112, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
     svg.appendChild(elSvg('text', { x: 20, y: 22, 'font-size': 8.8, 'font-weight': 700, fill: isMut ? 'var(--danger)' : 'var(--accent)', 'font-family': 'var(--font-mono)' },
@@ -617,13 +619,14 @@ export function renderSplicingDiagram(host, { spliced = true, skipExon2 = false,
   appendMarkupGroup(svg, capParts.join(''));
 
   const drawExon = (x, w, label, codons, color, ink = 'var(--on-accent)', faded = false) => {
-    const parts = [];
+    const parts = ['<g data-peel-layer="meso">'];
     emit3dCapsule(parts, {
       x, y: 50, width: w, height: 40, rx: 9,
       fill: color, stroke: 'var(--surface)', strokeWidth: 1.3,
       label, sublabel: codons, ink, fontSize: 9.8,
       opacity: faded ? 0.35 : 1, shadowFilter: 'url(#a3s-shadow)'
     });
+    parts.push('</g>');
     appendMarkupGroup(svg, parts.join(''));
   };
 
@@ -634,15 +637,16 @@ export function renderSplicingDiagram(host, { spliced = true, skipExon2 = false,
       svg.appendChild(elSvg('text', { x: 46, y: 46, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, "5'-UTR"));
     }
     drawExon(52, 92, 'Éxon 1', 'AUG GUG', 'var(--accent)', 'var(--on-accent)');
-    const snParts = [];
+    const snParts = ['<g data-peel-layer="micro">'];
     [152, 352].forEach((ix, idx) => {
-      svg.appendChild(elSvg('rect', { x: ix, y: 58, width: 92, height: 24, rx: 6, fill: 'var(--surface-alt)', stroke: 'var(--muted)', 'stroke-dasharray': '4 3' }));
-      svg.appendChild(elSvg('text', { x: ix + 46, y: 73, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `Íntron ${idx + 1} GU·A·AG`));
-      svg.appendChild(elSvg('path', { d: `M${ix} 54 Q${ix + 46} 18 ${ix + 92} 54`, fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 1.6, 'stroke-dasharray': '3 3' }));
+      svg.appendChild(elSvg('rect', { x: ix, y: 58, width: 92, height: 24, rx: 6, fill: 'var(--surface-alt)', stroke: 'var(--muted)', 'stroke-dasharray': '4 3', 'data-peel-layer': 'meso' }));
+      svg.appendChild(elSvg('text', { x: ix + 46, y: 73, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'var(--font-mono)', fill: 'var(--muted)', 'data-peel-layer': 'meso' }, `Íntron ${idx + 1} GU·A·AG`));
+      svg.appendChild(elSvg('path', { d: `M${ix} 54 Q${ix + 46} 18 ${ix + 92} 54`, fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 1.6, 'stroke-dasharray': '3 3', 'data-peel-layer': 'micro' }));
       emit3dSphere(snParts, { cx: ix + 12, cy: 48, r: 8.5, fill: 'url(#a3s-bead-topo)', stroke: 'var(--surface)', strokeWidth: 1.2, label: 'U1', ink: 'var(--on-enz-topo)', fontSize: 7.5, shadowFilter: 'url(#a3s-shadow)' });
       emit3dSphere(snParts, { cx: ix + 52, cy: 33, r: 8.8, fill: 'url(#a3s-bead-basic)', stroke: 'var(--surface)', strokeWidth: 1.2, label: 'U2', ink: 'var(--on-chem-basic)', fontSize: 7.5, shadowFilter: 'url(#a3s-shadow)' });
       emit3dSphere(snParts, { cx: ix + 84, cy: 48, r: 7.8, fill: 'url(#a3s-bead-apolar)', stroke: 'var(--surface)', strokeWidth: 1.1, label: 'AG', ink: 'var(--on-chem-apolar)', fontSize: 7.5 });
     });
+    snParts.push('</g>');
     appendMarkupGroup(svg, snParts.join(''));
     drawExon(252, 92, 'Éxon 2', 'CAC CUG', 'var(--base-a)', 'var(--on-base-a)');
     drawExon(452, 92, 'Éxon 3', 'GAG UAA', 'var(--base-c)', 'var(--on-base-c)');
@@ -653,7 +657,7 @@ export function renderSplicingDiagram(host, { spliced = true, skipExon2 = false,
     // Etapa 2: Ataque nucleofílico 2'-OH formando laço Lariat real (2'-5' em A + cauda 3'-AG)
     svg.appendChild(elSvg('line', { x1: 38, y1: 70, x2: 586, y2: 70, stroke: 'var(--accent)', 'stroke-width': 2.6, 'stroke-dasharray': '4 3' }));
     drawExon(52, 92, 'Éxon 1', 'AUG GUG', 'var(--accent)', 'var(--on-accent)');
-    const larParts = [];
+    const larParts = ['<g class="atlas-lariat-anim" data-peel-layer="micro">'];
     if (skipExon2) {
       // Lariat grande englobando Íntron 1 + Éxon 2 + Íntron 2
       larParts.push(`<path d="M 146 58 C 168 12, 412 12, 434 52 C 446 68, 396 68, 384 52 C 378 44, 396 36, 404 52 L 444 64" fill="none" stroke="var(--base-u)" stroke-width="2.2" stroke-dasharray="4 2"/>`);
@@ -666,6 +670,7 @@ export function renderSplicingDiagram(host, { spliced = true, skipExon2 = false,
       });
       drawExon(252, 92, 'Éxon 2', 'CAC CUG', 'var(--base-a)', 'var(--on-base-a)');
     }
+    larParts.push('</g>');
     appendMarkupGroup(svg, larParts.join(''));
     drawExon(452, 92, 'Éxon 3', 'GAG UAA', 'var(--base-c)', 'var(--on-base-c)');
     svg.appendChild(elSvg('text', { x: 320, y: 112, 'text-anchor': 'middle', 'font-size': 9.0, fill: 'var(--base-u)', 'font-weight': 700 },
@@ -699,11 +704,12 @@ export function renderSplicingDiagram(host, { spliced = true, skipExon2 = false,
 
     // Marcadores EJC (~20–24 nt a montante de cada junção éxon-éxon — ponte para NMD no Cap. 10!)
     if (!isBasic) {
-      const ejcParts = [];
+      const ejcParts = ['<g data-peel-layer="micro">'];
       const ejcXs = skipExon2 ? [144] : [144, 252];
       ejcXs.forEach((ex) => {
         emit3dCapsule(ejcParts, { x: ex - 16, y: 40, width: 32, height: 14, rx: 7, fill: 'var(--enz-topo)', stroke: 'var(--surface)', strokeWidth: 1.1, label: 'EJC', ink: 'var(--on-enz-topo)', fontSize: 7.5 });
       });
+      ejcParts.push('</g>');
       appendMarkupGroup(svg, ejcParts.join(''));
     }
 

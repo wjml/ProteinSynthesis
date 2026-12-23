@@ -941,7 +941,13 @@
     "Modelo CER": "نموذج CER",
     "Exportar .md": "تصدير .md",
     "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "إدراج نموذج CER العلمي (الادعاء، الدليل، الاستدلال)",
-    "Exportar caderno CER completo em Markdown (.md)": "تصدير دفتر CER الكامل بصيغة Markdown (.md)"
+    "Exportar caderno CER completo em Markdown (.md)": "تصدير دفتر CER الكامل بصيغة Markdown (.md)",
+    "Raio-X:": "أشعة سينية:",
+    "Macro": "كلي",
+    "Meso": "وسطي",
+    "Micro": "دقيق",
+    "Animar 1→3": "تحريك 1→3",
+    "Camada Raio-X do Atlas": "طبقة الأشعة السينية للأطلس"
   },
   "patterns": [
     [

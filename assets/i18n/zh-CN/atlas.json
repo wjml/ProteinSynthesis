@@ -941,7 +941,13 @@
     "Modelo CER": "CER 模板",
     "Exportar .md": "导出 .md",
     "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "插入科学 CER 模板（主张、证据、推理）",
-    "Exportar caderno CER completo em Markdown (.md)": "将完整 CER 笔记导出为 Markdown (.md)"
+    "Exportar caderno CER completo em Markdown (.md)": "将完整 CER 笔记导出为 Markdown (.md)",
+    "Raio-X:": "透视:",
+    "Macro": "宏观",
+    "Meso": "介观",
+    "Micro": "微观",
+    "Animar 1→3": "动画 1→3",
+    "Camada Raio-X do Atlas": "图谱透视层级"
   },
   "patterns": [
     [

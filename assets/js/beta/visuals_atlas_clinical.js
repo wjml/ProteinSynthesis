@@ -211,10 +211,10 @@ export function renderAtlasRegulationSvg(host, {
 
     svg.appendChild(elSvg('text', { x: 22, y: 26, 'font-size': 9.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
       'REPARO DE DNA · LETALIDADE SINTÉTICA (BRCA1/2 × PARP1)'));
-    svg.appendChild(elSvg('rect', { x: 404, y: 12, width: 214, height: 22, rx: 11, fill: `color-mix(in srgb, ${statusClr} 16%, var(--surface))`, stroke: statusClr, 'stroke-width': 1.4 }));
-    svg.appendChild(elSvg('text', { x: 511, y: 26.5, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: statusClr }, statusTxt));
+    svg.appendChild(elSvg('rect', { x: 404, y: 12, width: 214, height: 22, rx: 11, fill: `color-mix(in srgb, ${statusClr} 16%, var(--surface))`, stroke: statusClr, 'stroke-width': 1.4, 'data-peel-layer': 'macro' }));
+    svg.appendChild(elSvg('text', { x: 511, y: 26.5, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: statusClr, 'data-peel-layer': 'macro' }, statusTxt));
 
-    const pParts = [];
+    const pParts = ['<g data-peel-layer="meso">'];
     // Passo 1: Quebra Simples (SSB) & PARP1
     emit3dCapsule(pParts, {
       x: 24, y: 54, width: 158, height: 92, rx: 10,
@@ -242,8 +242,8 @@ export function renderAtlasRegulationSvg(host, {
     pParts.push(
       `<text x="303" y="72" text-anchor="middle" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${parpInhib ? 'var(--danger)' : 'var(--muted)'}">2. FORQUILHA (FASE S)</text>`,
       parpInhib
-        ? `<line x1="242" y1="96" x2="292" y2="96" stroke="var(--danger)" stroke-width="2.6"/><line x1="314" y1="96" x2="364" y2="96" stroke="var(--danger)" stroke-width="2.6"/><line x1="242" y1="108" x2="292" y2="108" stroke="var(--danger)" stroke-width="2.6"/><line x1="314" y1="108" x2="364" y2="108" stroke="var(--danger)" stroke-width="2.6"/><text x="303" y="132" text-anchor="middle" font-size="7.8" font-weight="800" fill="var(--danger)">Colapso → Quebra Dupla (DSB)</text>`
-        : `<line x1="242" y1="96" x2="364" y2="96" stroke="var(--success)" stroke-width="2.6"/><line x1="242" y1="108" x2="364" y2="108" stroke="var(--success)" stroke-width="2.6"/><text x="303" y="132" text-anchor="middle" font-size="7.8" font-weight="700" fill="var(--success)">DNA íntegro (sem DSB)</text>`
+        ? `<g class="atlas-fork-collide" data-peel-layer="micro"><line x1="242" y1="96" x2="292" y2="96" stroke="var(--danger)" stroke-width="2.6"/><line x1="314" y1="96" x2="364" y2="96" stroke="var(--danger)" stroke-width="2.6"/><line x1="242" y1="108" x2="292" y2="108" stroke="var(--danger)" stroke-width="2.6"/><line x1="314" y1="108" x2="364" y2="108" stroke="var(--danger)" stroke-width="2.6"/><circle cx="303" cy="102" r="8" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="2 2"/></g><text x="303" y="132" text-anchor="middle" font-size="7.8" font-weight="800" fill="var(--danger)">Colapso → Quebra Dupla (DSB)</text>`
+        : `<g data-peel-layer="micro"><line x1="242" y1="96" x2="364" y2="96" stroke="var(--success)" stroke-width="2.6"/><line x1="242" y1="108" x2="364" y2="108" stroke="var(--success)" stroke-width="2.6"/></g><text x="303" y="132" text-anchor="middle" font-size="7.8" font-weight="700" fill="var(--success)">DNA íntegro (sem DSB)</text>`
     );
 
     // Seta 2 -> 3
@@ -260,6 +260,7 @@ export function renderAtlasRegulationSvg(host, {
       `<text x="520" y="98" text-anchor="middle" font-size="8.4" font-weight="800" fill="currentColor">${brcaMut ? 'BRCA⁻/⁻ (HR Ausente)' : 'BRCA⁺/⁺ (HR Funcional)'}</text>`,
       `<text x="520" y="118" text-anchor="middle" font-size="8.0" font-weight="700" fill="${statusClr}">${isLethal ? 'Acúmulo de DSB → Morte Tumoral' : (brcaMut ? 'Sem PARPi: BER ainda salva' : 'HR repara DSB → Célula intacta')}</text>`
     );
+    pParts.push('</g>');
     appendGroup(svg, pParts.join(''));
 
     svg.appendChild(elSvg('text', { x: 320, y: 174, 'text-anchor': 'middle', 'font-size': 8.2, fill: 'var(--muted)' },

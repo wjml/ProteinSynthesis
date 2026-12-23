@@ -155,9 +155,62 @@
 
 @media (prefers-reduced-motion: reduce) {
   .op-rnapol-glide,
-  .op-hairpin-pulse {
+  .op-hairpin-pulse,
+  .atlas-lariat-anim,
+  .atlas-fiber-pulse,
+  .atlas-fork-collide {
     animation: none;
   }
+}
+
+/* Lentes Conectadas (Brushing Cross-View · Onda 3 · v156) */
+.bp-col.is-lens-linked {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: 4px;
+  outline: 1.5px solid var(--accent);
+}
+
+.aa-card.is-lens-linked {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  transform: translateY(-2px);
+}
+
+.hydro-pt.is-lens-linked {
+  stroke: var(--accent);
+  stroke-width: 2.5px;
+}
+
+.wb-lens-hud {
+  margin-left: 6px;
+}
+
+/* Atlas Editorial Raio-X / Camadas (Macro / Meso / Micro · Onda 3 · v156) */
+.atlas-article [data-peel-layer] {
+  transition: opacity 0.25s ease;
+}
+
+.atlas-article[data-peel="macro"] [data-peel-layer="meso"],
+.atlas-article[data-peel="macro"] [data-peel-layer="micro"],
+.atlas-article[data-peel="meso"] [data-peel-layer="micro"] {
+  opacity: 0.14;
+}
+
+@keyframes atlasPulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.atlas-lariat-anim {
+  animation: atlasPulseSoft 2.4s ease-in-out infinite;
+}
+
+.atlas-fiber-pulse {
+  animation: atlasPulseSoft 1.8s ease-in-out infinite;
+}
+
+.atlas-fork-collide {
+  animation: atlasPulseSoft 1.5s ease-in-out infinite;
 }
 
 #view-workbench { view-transition-name: ps-workbench; }

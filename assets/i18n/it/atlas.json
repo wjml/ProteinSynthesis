@@ -941,7 +941,13 @@
     "Modelo CER": "Modello CER",
     "Exportar .md": "Esporta .md",
     "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "Inserisci modello scientifico CER (Affermazione, Evidenza, Ragionamento)",
-    "Exportar caderno CER completo em Markdown (.md)": "Esporta quaderno CER completo in Markdown (.md)"
+    "Exportar caderno CER completo em Markdown (.md)": "Esporta quaderno CER completo in Markdown (.md)",
+    "Raio-X:": "Raggi X:",
+    "Macro": "Macro",
+    "Meso": "Meso",
+    "Micro": "Micro",
+    "Animar 1→3": "Anima 1→3",
+    "Camada Raio-X do Atlas": "Livello Raggi X dell'Atlante"
   },
   "patterns": [
     [

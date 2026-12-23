@@ -65,6 +65,22 @@ export function initAtlasStudio({
 }) {
   let currentAtlasCh = 'dogma';
 
+  // Camada Raio-X do Atlas (Macro / Meso / Micro · Onda 3 · v156)
+  const applyAtlasPeel = (mode = 'micro') => {
+    const valid = ['macro', 'meso', 'micro'].includes(mode) ? mode : 'micro';
+    document.querySelector('.atlas-article')?.setAttribute('data-peel', valid);
+    document.querySelectorAll('#atlas-peel-switch [data-peel-btn]').forEach((b) => {
+      const isCur = b.dataset.peelBtn === valid;
+      b.classList.toggle('active', isCur);
+      b.setAttribute('aria-pressed', String(isCur));
+    });
+    setPref('proteinSynthesis.atlasPeel', valid);
+  };
+  document.querySelectorAll('#atlas-peel-switch [data-peel-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => applyAtlasPeel(btn.dataset.peelBtn));
+  });
+  applyAtlasPeel(getPref('proteinSynthesis.atlasPeel', 'micro'));
+
   let hbsDeoxy = true;
   const renderAtlasDisease = () => {
     const dKey = $('atlas-disease-select')?.value || 'sickle';
@@ -700,12 +716,43 @@ export function initAtlasStudio({
     updateSplicing();
   });
   $('atlas-splicing-alt')?.addEventListener('change', updateSplicing);
+  let spliceLoop = null;
   document.querySelectorAll('#atlas-splice-steps [data-splice-step]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      spliceLoop?.pause();
       spliceStep = Number(btn.dataset.spliceStep) || 3;
       if ($('atlas-splicing-toggle')) $('atlas-splicing-toggle').checked = spliceStep >= 2;
       updateSplicing();
     });
+  });
+  $('atlas-splice-play-btn')?.addEventListener('click', () => {
+    import('./core/explorable_runtime.js').then(({ createSimLoop, prefersReducedMotion }) => {
+      if (spliceLoop?.isPlaying()) { spliceLoop.pause(); return; }
+      if (prefersReducedMotion()) {
+        spliceStep = (spliceStep % 3) + 1;
+        if ($('atlas-splicing-toggle')) $('atlas-splicing-toggle').checked = spliceStep >= 2;
+        updateSplicing();
+        return;
+      }
+      spliceStep = 1;
+      if ($('atlas-splicing-toggle')) $('atlas-splicing-toggle').checked = false;
+      updateSplicing();
+      let acc = 0;
+      spliceLoop?.destroy();
+      spliceLoop = createSimLoop({
+        onStep: (dt) => {
+          acc += dt;
+          if (acc >= 1.15) {
+            acc = 0;
+            spliceStep = spliceStep >= 3 ? 1 : spliceStep + 1;
+            if ($('atlas-splicing-toggle')) $('atlas-splicing-toggle').checked = spliceStep >= 2;
+            updateSplicing();
+          }
+          return true;
+        }
+      });
+      spliceLoop.play();
+    }).catch(() => {});
   });
   $('atlas-splicing-send-btn')?.addEventListener('click', async () => {
     const spliced = Boolean($('atlas-splicing-toggle')?.checked) && spliceStep >= 2;

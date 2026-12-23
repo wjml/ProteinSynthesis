@@ -941,7 +941,13 @@
     "Modelo CER": "CER-Vorlage",
     "Exportar .md": "Als .md exportieren",
     "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "Wissenschaftliche CER-Vorlage einfügen (Behauptung, Evidenz, Begründung)",
-    "Exportar caderno CER completo em Markdown (.md)": "Vollständiges CER-Notizbuch als Markdown (.md) exportieren"
+    "Exportar caderno CER completo em Markdown (.md)": "Vollständiges CER-Notizbuch als Markdown (.md) exportieren",
+    "Raio-X:": "Röntgen:",
+    "Macro": "Makro",
+    "Meso": "Meso",
+    "Micro": "Mikro",
+    "Animar 1→3": "Animieren 1→3",
+    "Camada Raio-X do Atlas": "Atlas-Röntgenebene"
   },
   "patterns": [
     [

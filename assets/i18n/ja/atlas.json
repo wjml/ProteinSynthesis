@@ -941,7 +941,13 @@
     "Modelo CER": "CER テンプレート",
     "Exportar .md": ".md 出力",
     "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "科学的 CER テンプレートを挿入（主張・根拠・推論）",
-    "Exportar caderno CER completo em Markdown (.md)": "CER ノート全体を Markdown (.md) で書き出す"
+    "Exportar caderno CER completo em Markdown (.md)": "CER ノート全体を Markdown (.md) で書き出す",
+    "Raio-X:": "X線:",
+    "Macro": "マクロ",
+    "Meso": "メソ",
+    "Micro": "ミクロ",
+    "Animar 1→3": "再生 1→3",
+    "Camada Raio-X do Atlas": "アトラスX線レイヤー"
   },
   "patterns": [
     [

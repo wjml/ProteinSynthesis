@@ -152,6 +152,12 @@
           <div class="atlas-utility-bar">
             <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="sector_atlas" title="Guia de uso do Atlas Vivo"><i class="fas fa-compass" aria-hidden="true"></i> Guia do Atlas</button>
             <button type="button" class="beta-btn-mini" id="atlas-tts-btn" aria-pressed="false" title="Ouvir resumo deste capítulo em voz alta"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo</button>
+            <div class="inline-toggle-group" id="atlas-peel-switch" role="group" aria-label="Camada Raio-X do Atlas">
+              <span class="muted-text mono u-fs-78"><i class="fas fa-layer-group" aria-hidden="true"></i> Raio-X:</span>
+              <button type="button" class="beta-btn-mini" data-peel-btn="macro" aria-pressed="false">Macro</button>
+              <button type="button" class="beta-btn-mini" data-peel-btn="meso" aria-pressed="false">Meso</button>
+              <button type="button" class="beta-btn-mini active" data-peel-btn="micro" aria-pressed="true">Micro</button>
+            </div>
             <button type="button" class="beta-btn-mini atlas-jump-nb-btn" id="atlas-jump-notebook-btn"><i class="fas fa-book" aria-hidden="true"></i> Anotações ↓</button>
           </div>
 
@@ -275,6 +281,7 @@
                 <button type="button" class="beta-btn-mini" data-splice-step="1">1. Montagem U1/U2</button>
                 <button type="button" class="beta-btn-mini" data-splice-step="2">2. Ataque 2'-OH (Lariat)</button>
                 <button type="button" class="beta-btn-mini active" data-splice-step="3">3. Ligação + EJC</button>
+                <button type="button" class="beta-btn-mini" id="atlas-splice-play-btn"><i class="fas fa-play" aria-hidden="true"></i> Animar 1→3</button>
               </div>
               <div id="atlas-splicing-diagram" class="atlas-svg-stage"></div>
               <div id="atlas-splicing-view" class="mono muted-text u-mt-8 u-fs-84"></div>
@@ -1092,6 +1099,7 @@
               <div class="wb-section-head">
                 <div class="strand-panel-title has-glossary" data-glossary="polypeptide" tabindex="0">CADEIA POLIPEPTÍDICA SINTETIZADA</div>
                 <div class="wb-compare-group">
+                  <span class="badge mono wb-lens-hud" id="wb-lens-hud" aria-live="polite" hidden></span>
                   <span class="mutation-badge" id="wb-mutation-badge" aria-live="polite">Aguardando sequência</span>
                   <button type="button" class="beta-btn-mini" id="wb-copy-protein-btn" title="Copiar proteína e resumo HGVS"><i class="fas fa-copy" aria-hidden="true"></i> Copiar</button>
                 </div>

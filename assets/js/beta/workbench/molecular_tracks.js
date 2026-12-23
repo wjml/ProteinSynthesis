@@ -10,6 +10,7 @@ import { alignNeedlemanWunsch, GENETIC_CODES } from '../bio.js';
 export const NT_COL_W = 22;
 export const NT_BASE_GAP = 3;
 export const NT_CODON_GAP = 9;
+let lensBusWired = false;
 
 export function makeBaseShape(base, posClass, isMut = false) {
   const wrap = document.createElement('span');
@@ -195,6 +196,10 @@ function buildIndelDiffSet(compareSeq, dna) {
 }
 
 export function renderDuplexDna(container, dna, compDna, compareSeq = '', orfMeta = null, baseOffset = 0, fullLen = dna.length) {
+  if (!lensBusWired && typeof document !== 'undefined') {
+    lensBusWired = true;
+    import('../linked_lens_bus.js').then((m) => m.initLinkedLensBus?.()).catch(() => {});
+  }
   container.textContent = '';
   const hasOrf = orfMeta && orfMeta.hasOrf;
   const diffSet = buildIndelDiffSet(compareSeq, dna);

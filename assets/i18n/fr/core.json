@@ -1053,6 +1053,10 @@
     [
       "^(\\d+) pontes H$",
       "$1 liaisons H"
+    ],
+    [
+      "^Lente #(\\d+)(.*)$",
+      "Lentille #$1$2"
     ]
   ]
 }

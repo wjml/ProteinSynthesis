@@ -941,7 +941,13 @@
     "Modelo CER": "CER टेम्पलेट",
     "Exportar .md": ".md निर्यात करें",
     "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "वैज्ञानिक CER टेम्पलेट डालें (दावा, साक्ष्य, तर्क)",
-    "Exportar caderno CER completo em Markdown (.md)": "संपूर्ण CER नोटबुक को Markdown (.md) में निर्यात करें"
+    "Exportar caderno CER completo em Markdown (.md)": "संपूर्ण CER नोटबुक को Markdown (.md) में निर्यात करें",
+    "Raio-X:": "एक्स-रे:",
+    "Macro": "मैक्रो",
+    "Meso": "मेसो",
+    "Micro": "माइक्रो",
+    "Animar 1→3": "एनिमेट 1→3",
+    "Camada Raio-X do Atlas": "एटलस एक्स-रे परत"
   },
   "patterns": [
     [

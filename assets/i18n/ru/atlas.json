@@ -941,7 +941,13 @@
     "Modelo CER": "Шаблон CER",
     "Exportar .md": "Экспорт .md",
     "Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)": "Вставить научный шаблон CER (Утверждение, Доказательства, Обоснование)",
-    "Exportar caderno CER completo em Markdown (.md)": "Экспортировать весь журнал CER в Markdown (.md)"
+    "Exportar caderno CER completo em Markdown (.md)": "Экспортировать весь журнал CER в Markdown (.md)",
+    "Raio-X:": "Рентген:",
+    "Macro": "Макро",
+    "Meso": "Мезо",
+    "Micro": "Микро",
+    "Animar 1→3": "Анимация 1→3",
+    "Camada Raio-X do Atlas": "Рентген-слой Атласа"
   },
   "patterns": [
     [
