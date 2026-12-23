@@ -291,7 +291,13 @@
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "संकरण Aa × Aa → 3:1 (75% प्रभावी : 25% अप्रभावी) · जीनोटाइप 1 AA: 2 Aa: 1 aa",
     "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "संकरण Aa × aa → 1:1 (50% प्रभावी : 50% अप्रभावी) · जीनोटाइप 1 Aa: 1 aa",
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "संकरण Aa × Aa → 3:1 (75% प्रभावी : 25% अप्रभावी) · जीनोटाइप 1 AA: 2 Aa: 1 aa",
-    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "संकरण Aa × aa → 1:1 (50% प्रभावी : 50% अप्रभावी) · जीनोटाइप 1 Aa: 1 aa"
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "संकरण Aa × aa → 1:1 (50% प्रभावी : 50% अप्रभावी) · जीनोटाइप 1 Aa: 1 aa",
+    "Evolução dos simulados e mapa de calor do Atlas": "मॉक परीक्षा प्रगति और एटलस हीटमैप",
+    "Simulados ENEM (%)": "मॉक परीक्षाएँ (%)",
+    "Mapa do Atlas (11 Capítulos)": "एटलस मानचित्र (11 अध्याय)",
+    "Leitura": "पठन",
+    "Cheque": "जाँच",
+    "Realize um simulado para traçar a curva": "वक्र बनाने के लिए मॉक परीक्षा दें"
   },
   "patterns": [
     [

@@ -428,6 +428,11 @@ export function buildVisualRendererFromSpec(spec) {
       host.appendChild(row);
     };
   }
+  if (['gelRflp', 'pgxBateman', 'hwCurve', 'operonLac', 'vcfPileup', 'splicingCase'].includes(spec.kind)) {
+    return (host) => {
+      import('./pedagogy_visuals.js').then((m) => m.renderEnemMicroVisual?.(host, spec)).catch(() => {});
+    };
+  }
   return null;
 }
 

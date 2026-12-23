@@ -759,6 +759,15 @@ export function createBasicLabsController({
       if ($('pedigree-guess-fb')) $('pedigree-guess-fb').textContent = '';
       if ($('pedigree-desc')) $('pedigree-desc').textContent = blind ? 'Modo diagnóstico ativo: analise os símbolos e escolha o padrão provável (seletor oculto).' : `${pat.name}: ${pat.desc}`;
       if ($('pedigree-recurrence')) $('pedigree-recurrence').textContent = blind ? 'Faça seu diagnóstico abaixo para revelar a probabilidade condicional.' : `Risco & Probabilidade Condicional (Bayes): ${computeBayesianCarrierRisk(key, { consang, normalSons, qFreq })}`;
+      const bayesHost = $('pedigree-bayes-ribbon');
+      if (bayesHost) {
+        if (!blind && (key === 'AR' || key === 'XR')) {
+          import('../clinical_triad_visuals.js').then((m) => m.renderBayesRibbonSvg?.(bayesHost, { patternKey: key, consang, normalSons, qFreq })).catch(() => {});
+        } else {
+          bayesHost.hidden = true;
+          bayesHost.textContent = '';
+        }
+      }
     };
     document.querySelectorAll('#pedigree-guess-box [data-guess]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -875,12 +884,43 @@ export function createBasicLabsController({
       sexLbl.textContent = cond.sex.join('');
       sexBox.append(sexChroms, sexLbl);
       grid.appendChild(sexBox);
+
+      const philaBox = $('karyo-phila-box');
+      if (philaBox) {
+        const isPhila = key === 'philadelphia';
+        philaBox.hidden = !isPhila;
+        if (isPhila) {
+          import('../clinical_triad_visuals.js').then((m) => m.renderPhiladelphiaTranslocSvg?.($('karyo-phila-stage'), { progress: 1 })).catch(() => {});
+        }
+      }
     };
+    let philaLoop = null;
+    $('karyo-phila-anim-btn')?.addEventListener('click', () => {
+      Promise.all([import('../core/explorable_runtime.js'), import('../clinical_triad_visuals.js')]).then(([{ createSimLoop, prefersReducedMotion }, { renderPhiladelphiaTranslocSvg }]) => {
+        if (philaLoop?.isPlaying()) { philaLoop.pause(); return; }
+        if (prefersReducedMotion()) { renderPhiladelphiaTranslocSvg($('karyo-phila-stage'), { progress: 1 }); return; }
+        let prog = 0;
+        philaLoop?.destroy();
+        philaLoop = createSimLoop({
+          onStep: (dt) => {
+            prog = Math.min(1, prog + dt * 0.62);
+            renderPhiladelphiaTranslocSvg($('karyo-phila-stage'), { progress: prog });
+            return prog < 1;
+          }
+        });
+        philaLoop.play();
+      }).catch(() => {});
+    });
     const renderMeiosis = () => {
       const phase = $('karyo-meiosis-phase')?.value || 'meiosis1';
       const origin = $('karyo-meiosis-origin')?.value || 'maternal';
+      const compareSplit = Boolean($('karyo-meiosis-compare')?.checked);
       const sim = simulateNondisjunction(phase, origin);
-      renderMeiosisSvg($('karyo-meiosis-svg'), phase, origin, sim);
+      if (compareSplit) {
+        import('../clinical_triad_visuals.js').then((m) => m.renderMeiosisSplitCompareSvg?.($('karyo-meiosis-svg'), origin)).catch(() => {});
+      } else {
+        renderMeiosisSvg($('karyo-meiosis-svg'), phase, origin, sim);
+      }
       if ($('karyo-meiosis-out')) {
         $('karyo-meiosis-out').textContent = `Gametas: ${sim.gametes.join(' | ')} → Fecundação (n): ${sim.zygotes}`;
       }
@@ -892,6 +932,7 @@ export function createBasicLabsController({
     });
     $('karyo-meiosis-phase')?.addEventListener('change', renderMeiosis);
     $('karyo-meiosis-origin')?.addEventListener('change', renderMeiosis);
+    $('karyo-meiosis-compare')?.addEventListener('change', renderMeiosis);
     $('karyo-meiosis-png-btn')?.addEventListener('click', () => {
       exportSvgAsPng($('karyo-meiosis-svg')?.querySelector('svg'), 'meiose-nao-disjuncao-proteinsynthesis.png');
     });

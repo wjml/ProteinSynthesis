@@ -1289,7 +1289,17 @@
     "Temp. (°C):": "温度 (°C):",
     "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP放大 (点击碱基模拟错配) · BE (nt 4–8) · Seed · PAM",
     "Simulação visual 60fps do pool alélico Wright-Fisher": "赖特-费舍尔等位基因池60fps动态模拟",
-    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP放大 (点击碱基模拟错配) · BE (nt 4–8) · Seed · PAM"
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP放大 (点击碱基模拟错配) · BE (nt 4–8) · Seed · PAM",
+    "TRANSLOCAÇÃO RECÍPROCA t(9;22)(q34;q11) · BCR-ABL1": "相互易位 t(9;22)(q34;q11) · BCR-ABL1",
+    "Animar t(9;22)": "演示 t(9;22)",
+    "Comparar M-I × M-II": "对比 M-I × M-II",
+    "Regime Multidose (q8h)": "多剂量方案 (每8小时)",
+    "Priori": "先验",
+    "Evidência": "证据",
+    "Posteriori": "后验",
+    "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "相互易位 t(9;22)(q34;q11) · 费城染色体",
+    "MEIOSE I (100% aneuploides)": "减数分裂 I (100% 非整倍体)",
+    "MEIOSE II (50% normais / 50% aneuploides)": "减数分裂 II (50% 正常 / 50% 非整倍体)"
   },
   "patterns": [
     [
@@ -1759,6 +1769,18 @@
     [
       "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
       "拖动基因座B以调整重组率 ($1%)"
+    ],
+    [
+      "^Fita Bayesiana de risco condicional (AR|XR)$",
+      "贝叶斯条件风险带 ($1)"
+    ],
+    [
+      "^Não-aa \\(q=([\\d.]+)\\)$",
+      "非aa (q=$1)"
+    ],
+    [
+      "^Não-aa · F=1/16$",
+      "非aa · F=1/16"
     ]
   ]
 }

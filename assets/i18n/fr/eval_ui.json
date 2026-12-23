@@ -291,7 +291,13 @@
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "Croisement Aa × Aa → 3:1 (75% dom. : 25% réc.) · Génotypes 1 AA : 2 Aa : 1 aa",
     "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "Croisement Aa × aa → 1:1 (50% dom. : 50% réc.) · Génotypes 1 Aa : 1 aa",
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "Croisement Aa × Aa → 3:1 (75% dom. : 25% réc.) · Génotypes 1 AA : 2 Aa : 1 aa",
-    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "Croisement Aa × aa → 1:1 (50% dom. : 50% réc.) · Génotypes 1 Aa : 1 aa"
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "Croisement Aa × aa → 1:1 (50% dom. : 50% réc.) · Génotypes 1 Aa : 1 aa",
+    "Evolução dos simulados e mapa de calor do Atlas": "Évolution des examens blancs et carte de l'Atlas",
+    "Simulados ENEM (%)": "Examens blancs (%)",
+    "Mapa do Atlas (11 Capítulos)": "Carte de l'Atlas (11 Chapitres)",
+    "Leitura": "Lecture",
+    "Cheque": "Contrôle",
+    "Realize um simulado para traçar a curva": "Passez un examen blanc pour tracer la courbe"
   },
   "patterns": [
     [

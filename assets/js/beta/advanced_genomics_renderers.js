@@ -6,6 +6,7 @@
  */
 
 import { build3dDefs, emit3dCapsule, emit3dEnzymeBlob, emit3dSphere } from './svg_3d_defs.js';
+import { computeMultidoseBatemanSeries } from './clinical_triad_visuals.js';
 import { elSvg } from './core/svg_export.js';
 
 function makeStageSvg(viewBox, ariaLabel) {
@@ -528,7 +529,7 @@ export function renderNmdSvg(host, { res, has3UtrIntron }) {
 /* ═══════════════════════════════════════════════════════════════
  * 5. FARMACOGENÉTICA CPIC (EIXO LINEAR + BATEMAN PK + VKORC1 PD)
  * ═══════════════════════════════════════════════════════════════ */
-export function renderPgxSvg(host, { res }) {
+export function renderPgxSvg(host, { res, multidose = false }) {
   if (!host) return;
   host.textContent = '';
   const svg = makeStageSvg('0 0 640 242', 'Curva farmacocinética Bateman CPIC e janela terapêutica');
@@ -545,7 +546,13 @@ export function renderPgxSvg(host, { res }) {
     svg.appendChild(elSvg('rect', { x, y: 32, width: w, height: 34, rx: 7, fill: `color-mix(in srgb, ${clr} 14%, var(--surface))`, stroke: clr, 'stroke-width': 1.3 }));
     svg.appendChild(elSvg('text', { x: x + w / 2, y: 45, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, fill: 'var(--muted)' }, sub));
     svg.appendChild(elSvg('text', { x: x + w / 2, y: 59, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' }, main.slice(0, 26)));
-    if (idx < 2) svg.appendChild(elSvg('text', { x: x + w + 9, y: 53, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: 'var(--muted)' }, '→'));
+    if (idx < 2) {
+      const fluxW = /Ultra/i.test(res.phenotype || '') ? 2.6 : (/Lento|Pobre|Poor/i.test(res.phenotype || '') ? 1.4 : 2.0);
+      svg.appendChild(elSvg('line', {
+        x1: x + w + 2, y1: 49, x2: x + w + 18, y2: 49,
+        stroke: toneClr, 'stroke-width': fluxW, class: 'pgx-flux-flow'
+      }));
+    }
   });
 
   const gx0 = 60, gx1 = 612, gyTop = 82, gyBot = 206;
@@ -614,9 +621,21 @@ export function renderPgxSvg(host, { res }) {
   }
   const actB = buildBateman(actScale, actKe);
   const aucRatio = (actB.auc / Math.max(0.001, refB.auc)).toFixed(1);
-  svg.appendChild(elSvg('path', { d: `M ${gx0},${gyBot} L ${actB.pts.replace(/ /g, ' L ')} L ${gx1},${gyBot} Z`, fill: toneClr, opacity: 0.14 }));
-  svg.appendChild(elSvg('polyline', { fill: 'none', stroke: toneClr, 'stroke-width': 2.8, 'stroke-linecap': 'round', points: actB.pts }));
-  svg.appendChild(elSvg('circle', { cx: actB.px.toFixed(1), cy: actB.py.toFixed(1), r: 4.5, fill: toneClr, stroke: 'var(--surface)', 'stroke-width': 1.6 }));
+  if (multidose) {
+    const multi = computeMultidoseBatemanSeries(actScale, actKe, 0.72, 8, 24);
+    const mPts = multi.series.map((pt) => `${(gx0 + (pt.hr / 24) * gW).toFixed(1)},${(gyBot - Math.min(0.97, pt.c) * gH).toFixed(1)}`).join(' ');
+    svg.appendChild(elSvg('path', { d: `M ${gx0},${gyBot} L ${mPts.replace(/ /g, ' L ')} L ${gx1},${gyBot} Z`, fill: toneClr, opacity: 0.16 }));
+    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: toneClr, 'stroke-width': 2.8, 'stroke-linecap': 'round', points: mPts }));
+    multi.doses.forEach((dHr, dIdx) => {
+      const dx = gx0 + (dHr / 24) * gW;
+      svg.appendChild(elSvg('line', { x1: dx.toFixed(1), y1: gyBot - 10, x2: dx.toFixed(1), y2: gyBot, stroke: toneClr, 'stroke-width': 1.6 }));
+      svg.appendChild(elSvg('text', { x: (dx + 3).toFixed(1), y: gyBot - 3, 'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: toneClr }, `D${dIdx + 1}`));
+    });
+  } else {
+    svg.appendChild(elSvg('path', { d: `M ${gx0},${gyBot} L ${actB.pts.replace(/ /g, ' L ')} L ${gx1},${gyBot} Z`, fill: toneClr, opacity: 0.14 }));
+    svg.appendChild(elSvg('polyline', { fill: 'none', stroke: toneClr, 'stroke-width': 2.8, 'stroke-linecap': 'round', points: actB.pts }));
+    svg.appendChild(elSvg('circle', { cx: actB.px.toFixed(1), cy: actB.py.toFixed(1), r: 4.5, fill: toneClr, stroke: 'var(--surface)', 'stroke-width': 1.6 }));
+  }
   svg.appendChild(elSvg('text', { x: (actB.px + 8).toFixed(1), y: Math.max(gyTop + 12, actB.py - 6).toFixed(1), 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: toneClr },
     `${res.diplotype} (${isVkorc1 ? `PK+PD · AUC ${aucRatio}×` : `AUC ${aucRatio}×`})`));
 

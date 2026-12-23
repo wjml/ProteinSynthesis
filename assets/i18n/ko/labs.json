@@ -1289,7 +1289,17 @@
     "Temp. (°C):": "온도 (°C):",
     "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP 확대 (염기 클릭으로 미스매치) · BE (nt 4–8) · Seed · PAM",
     "Simulação visual 60fps do pool alélico Wright-Fisher": "라이트-피셔 대립유전자 풀 60fps 시각 시뮬레이션",
-    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP 확대 (염기 클릭으로 미스매치) · BE (nt 4–8) · Seed · PAM"
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP 확대 (염기 클릭으로 미스매치) · BE (nt 4–8) · Seed · PAM",
+    "TRANSLOCAÇÃO RECÍPROCA t(9;22)(q34;q11) · BCR-ABL1": "상호 전좌 t(9;22)(q34;q11) · BCR-ABL1",
+    "Animar t(9;22)": "t(9;22) 애니메이션",
+    "Comparar M-I × M-II": "M-I × M-II 비교",
+    "Regime Multidose (q8h)": "다회 투여 (8시간 간격)",
+    "Priori": "사전 확률",
+    "Evidência": "증거",
+    "Posteriori": "사후 확률",
+    "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "상호 전좌 t(9;22)(q34;q11) · 필라델피아 염색체",
+    "MEIOSE I (100% aneuploides)": "감수분열 I (100% 이수성)",
+    "MEIOSE II (50% normais / 50% aneuploides)": "감수분열 II (50% 정상 / 50% 이수성)"
   },
   "patterns": [
     [
@@ -1759,6 +1769,18 @@
     [
       "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
       "유전자좌 B를 드래그하여 재조합률 조정 ($1%)"
+    ],
+    [
+      "^Fita Bayesiana de risco condicional (AR|XR)$",
+      "베이즈 조건부 위험 리본 ($1)"
+    ],
+    [
+      "^Não-aa \\(q=([\\d.]+)\\)$",
+      "비-aa (q=$1)"
+    ],
+    [
+      "^Não-aa · F=1/16$",
+      "비-aa · F=1/16"
     ]
   ]
 }

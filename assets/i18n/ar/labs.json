@@ -1289,7 +1289,17 @@
     "Temp. (°C):": "الحرارة (°C):",
     "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "تفصيل R-LOOP (انقر القواعد لمحاكاة عدم التطابق) · BE (4–8) · Seed · PAM",
     "Simulação visual 60fps do pool alélico Wright-Fisher": "محاكاة بصرية 60fps للمجمع الأليلي رايت–فيشر",
-    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "تفصيل R-LOOP (انقر القواعد لمحاكاة عدم التطابق) · BE (4–8) · Seed · PAM"
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "تفصيل R-LOOP (انقر القواعد لمحاكاة عدم التطابق) · BE (4–8) · Seed · PAM",
+    "TRANSLOCAÇÃO RECÍPROCA t(9;22)(q34;q11) · BCR-ABL1": "إزفاء متبادل t(9;22)(q34;q11) · BCR-ABL1",
+    "Animar t(9;22)": "تحريك t(9;22)",
+    "Comparar M-I × M-II": "مقارنة M-I × M-II",
+    "Regime Multidose (q8h)": "جرعات متعددة (كل 8 ساعات)",
+    "Priori": "قبلي",
+    "Evidência": "الدليل",
+    "Posteriori": "بعدي",
+    "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "إزفاء متبادل t(9;22)(q34;q11) · كروموسوم فيلادلفيا",
+    "MEIOSE I (100% aneuploides)": "انقسام منصف I (100% اختلال صيغة)",
+    "MEIOSE II (50% normais / 50% aneuploides)": "انقسام منصف II (50% طبيعي / 50% اختلال)"
   },
   "patterns": [
     [
@@ -1759,6 +1769,18 @@
     [
       "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
       "اسحب الموقع B لتعديل إعادة التركيب ($1%)"
+    ],
+    [
+      "^Fita Bayesiana de risco condicional (AR|XR)$",
+      "شريط بايز للمخاطر الشرطية ($1)"
+    ],
+    [
+      "^Não-aa \\(q=([\\d.]+)\\)$",
+      "غير aa (q=$1)"
+    ],
+    [
+      "^Não-aa · F=1/16$",
+      "غير aa · F=1/16"
     ]
   ]
 }

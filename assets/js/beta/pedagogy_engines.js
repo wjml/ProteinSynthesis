@@ -652,7 +652,8 @@ export function buildEnemMockExam(staticBank = [], { count = 10, seedOffset = 0 
         q: raw.q,
         opts: rotated,
         ans,
-        exp: raw.exp || ''
+        exp: raw.exp || '',
+        visualSpec: raw.visualSpec || null
       });
     }
   };

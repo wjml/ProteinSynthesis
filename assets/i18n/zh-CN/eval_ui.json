@@ -291,7 +291,13 @@
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "杂交 Aa × Aa → 3:1（75% 显性 : 25% 隐性）· 基因型 1 AA: 2 Aa: 1 aa",
     "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "杂交 Aa × aa → 1:1（50% 显性 : 50% 隐性）· 基因型 1 Aa: 1 aa",
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "杂交 Aa × Aa → 3:1（75% 显性 : 25% 隐性）· 基因型 1 AA: 2 Aa: 1 aa",
-    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "杂交 Aa × aa → 1:1（50% 显性 : 50% 隐性）· 基因型 1 Aa: 1 aa"
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "杂交 Aa × aa → 1:1（50% 显性 : 50% 隐性）· 基因型 1 Aa: 1 aa",
+    "Evolução dos simulados e mapa de calor do Atlas": "模拟测验趋势与图谱热力图",
+    "Simulados ENEM (%)": "模拟测验 (%)",
+    "Mapa do Atlas (11 Capítulos)": "图谱进度 (11章)",
+    "Leitura": "已读",
+    "Cheque": "测验",
+    "Realize um simulado para traçar a curva": "完成一次模拟测验以绘制曲线"
   },
   "patterns": [
     [

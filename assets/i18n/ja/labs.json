@@ -1306,7 +1306,17 @@
     "Temp. (°C):": "温度 (°C):",
     "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP拡大 (塩基クリックでミスマッチ) · BE (nt 4–8) · Seed · PAM",
     "Simulação visual 60fps do pool alélico Wright-Fisher": "ライト-フィッシャー対立遺伝子プールの60fps可視化",
-    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP拡大 (塩基クリックでミスマッチ) · BE (nt 4–8) · Seed · PAM"
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP拡大 (塩基クリックでミスマッチ) · BE (nt 4–8) · Seed · PAM",
+    "TRANSLOCAÇÃO RECÍPROCA t(9;22)(q34;q11) · BCR-ABL1": "相互転座 t(9;22)(q34;q11) · BCR-ABL1",
+    "Animar t(9;22)": "t(9;22) 再生",
+    "Comparar M-I × M-II": "M-I × M-II 比較",
+    "Regime Multidose (q8h)": "反復投与 (8時間毎)",
+    "Priori": "事前確率",
+    "Evidência": "証拠",
+    "Posteriori": "事後確率",
+    "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "相互転座 t(9;22)(q34;q11) · フィラデルフィア染色体",
+    "MEIOSE I (100% aneuploides)": "減数分裂I (100% 異数性)",
+    "MEIOSE II (50% normais / 50% aneuploides)": "減数分裂II (50% 正常 / 50% 異数性)"
   },
   "patterns": [
     [
@@ -1776,6 +1786,18 @@
     [
       "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
       "遺伝子座Bをドラッグして組換え率を調整 ($1%)"
+    ],
+    [
+      "^Fita Bayesiana de risco condicional (AR|XR)$",
+      "ベイズ条件付きリスク図 ($1)"
+    ],
+    [
+      "^Não-aa \\(q=([\\d.]+)\\)$",
+      "非aa (q=$1)"
+    ],
+    [
+      "^Não-aa · F=1/16$",
+      "非aa · F=1/16"
     ]
   ]
 }

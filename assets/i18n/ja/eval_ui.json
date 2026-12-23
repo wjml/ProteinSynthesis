@@ -292,7 +292,13 @@
     "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "交配 Aa × aa → 1:1（50% 優性 : 50% 劣性）・遺伝子型 1 Aa: 1 aa",
     "Instituição": "所属機関",
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "交配 Aa × Aa → 3:1（75% 優性 : 25% 劣性）・遺伝子型 1 AA: 2 Aa: 1 aa",
-    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "交配 Aa × aa → 1:1（50% 優性 : 50% 劣性）・遺伝子型 1 Aa: 1 aa"
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "交配 Aa × aa → 1:1（50% 優性 : 50% 劣性）・遺伝子型 1 Aa: 1 aa",
+    "Evolução dos simulados e mapa de calor do Atlas": "模擬試験の推移とアトラスのヒートマップ",
+    "Simulados ENEM (%)": "模擬試験 (%)",
+    "Mapa do Atlas (11 Capítulos)": "アトラス進捗 (11章)",
+    "Leitura": "閲覧",
+    "Cheque": "確認",
+    "Realize um simulado para traçar a curva": "模擬試験を受けて曲線を表示"
   },
   "patterns": [
     [

@@ -291,7 +291,13 @@
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "Cross Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genotypes 1 AA: 2 Aa: 1 aa",
     "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "Cross Aa × aa → 1:1 (50% dom. : 50% rec.) · Genotypes 1 Aa: 1 aa",
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "Cross Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genotypes 1 AA: 2 Aa: 1 aa",
-    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "Cross Aa × aa → 1:1 (50% dom. : 50% rec.) · Genotypes 1 Aa: 1 aa"
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "Cross Aa × aa → 1:1 (50% dom. : 50% rec.) · Genotypes 1 Aa: 1 aa",
+    "Evolução dos simulados e mapa de calor do Atlas": "Mock exam trend and Atlas heatmap",
+    "Simulados ENEM (%)": "ENEM Mock Exams (%)",
+    "Mapa do Atlas (11 Capítulos)": "Atlas Heatmap (11 Chapters)",
+    "Leitura": "Read",
+    "Cheque": "Check",
+    "Realize um simulado para traçar a curva": "Take a mock exam to plot your curve"
   },
   "patterns": [
     [

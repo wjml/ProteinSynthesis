@@ -32,7 +32,7 @@ const LANG_ALIASES = {
 };
 
 const STORAGE_KEY = 'proteinSynthesis.lang';
-const I18N_REV = 'v156';
+const I18N_REV = 'v157';
 let currentLang = 'pt-BR';
 const dictsByLang = new Map();
 const loadedNamespaces = new Set();

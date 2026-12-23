@@ -1289,7 +1289,17 @@
     "Temp. (°C):": "Temp. (°C):",
     "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP INSET (click bases to simulate mismatch) · BE (nt 4–8) · Seed · PAM",
     "Simulação visual 60fps do pool alélico Wright-Fisher": "60fps visual simulation of the Wright-Fisher allele pool",
-    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP INSET (click bases to simulate mismatch) · BE (nt 4–8) · Seed · PAM"
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP INSET (click bases to simulate mismatch) · BE (nt 4–8) · Seed · PAM",
+    "TRANSLOCAÇÃO RECÍPROCA t(9;22)(q34;q11) · BCR-ABL1": "RECIPROCAL TRANSLOCATION t(9;22)(q34;q11) · BCR-ABL1",
+    "Animar t(9;22)": "Animate t(9;22)",
+    "Comparar M-I × M-II": "Compare M-I × M-II",
+    "Regime Multidose (q8h)": "Multidose Regimen (q8h)",
+    "Priori": "Prior",
+    "Evidência": "Evidence",
+    "Posteriori": "Posterior",
+    "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "Reciprocal Translocation t(9;22)(q34;q11) · Philadelphia Chromosome",
+    "MEIOSE I (100% aneuploides)": "MEIOSIS I (100% aneuploid)",
+    "MEIOSE II (50% normais / 50% aneuploides)": "MEIOSIS II (50% normal / 50% aneuploid)"
   },
   "patterns": [
     [
@@ -1759,6 +1769,18 @@
     [
       "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
       "Drag Locus B to adjust recombination ($1%)"
+    ],
+    [
+      "^Fita Bayesiana de risco condicional (AR|XR)$",
+      "Bayesian conditional risk ribbon ($1)"
+    ],
+    [
+      "^Não-aa \\(q=([\\d.]+)\\)$",
+      "Non-aa (q=$1)"
+    ],
+    [
+      "^Não-aa · F=1/16$",
+      "Non-aa · F=1/16"
     ]
   ]
 }

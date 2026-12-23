@@ -1719,6 +1719,7 @@
                 </div>
                 <p id="pedigree-desc" class="muted-text"></p>
                 <div id="pedigree-recurrence" class="mendel-summary" data-visible-layers="advanced"></div>
+                <div id="pedigree-bayes-ribbon" class="atlas-svg-stage u-mt-8" data-visible-layers="advanced" hidden></div>
                 <details class="lab-formulas-box">
                   <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Aconselhamento &amp; Bayes)</summary>
                   <ul>
@@ -1795,10 +1796,18 @@
               </div>
               <div id="karyo-denver-grid" class="karyo-denver-grid"></div>
               <p id="karyo-desc" class="muted-text" data-visible-layers="intermediate advanced"></p>
+              <div id="karyo-phila-box" class="hydropathy-box u-mt-8" hidden>
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">TRANSLOCAÇÃO RECÍPROCA t(9;22)(q34;q11) · BCR-ABL1</div>
+                  <button type="button" class="beta-btn-mini" id="karyo-phila-anim-btn"><i class="fas fa-play" aria-hidden="true"></i> Animar t(9;22)</button>
+                </div>
+                <div id="karyo-phila-stage" class="atlas-svg-stage u-mt-6"></div>
+              </div>
               <div class="hydropathy-box" data-visible-layers="advanced">
                 <div class="wb-section-head">
                   <div class="strand-panel-title">SIMULADOR DE NÃO-DISJUNÇÃO MEIÓTICA</div>
                   <div class="wb-compare-group">
+                    <label class="wt-compare-toggle"><input type="checkbox" id="karyo-meiosis-compare"> <span>Comparar M-I × M-II</span></label>
                     <select id="karyo-meiosis-origin" aria-label="Origem parental da não-disjunção meiótica">
                       <option value="maternal">Origem Materna (Ovogênese)</option>
                       <option value="paternal">Origem Paterna (Espermatogênese)</option>
@@ -2411,6 +2420,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
                     <div id="pgx-out" class="mendel-summary mono"></div>
                   </div>
                   <div class="lab-canvas-pane">
+                    <label class="wt-compare-toggle u-mb-6"><input type="checkbox" id="pgx-multidose-toggle"> <span>Regime Multidose (q8h)</span></label>
                     <div id="pgx-svg-host" class="atlas-svg-stage"></div>
                   </div>
                 </div>
@@ -2848,6 +2858,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
             <div id="progress-radar-host" class="progress-radar-host" aria-label="Radar de desempenho por eixo temático"></div>
             <div id="progress-axis-bars" class="hw-bar-chart"></div>
           </div>
+          <div id="progress-insights-svg" class="atlas-svg-stage u-mb-10" aria-label="Evolução dos simulados e mapa de calor do Atlas"></div>
           <div id="progress-footer-meta" class="mendel-summary"></div>
         </div>
       </div>

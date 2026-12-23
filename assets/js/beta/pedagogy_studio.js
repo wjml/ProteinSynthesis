@@ -416,7 +416,8 @@ export function initPedagogyHub({
       visHost.textContent = '';
       const fn = q.visualSpec ? buildVisualRendererFromSpec?.(q.visualSpec) : null;
       visHost.hidden = !fn;
-      if (fn) try { fn(visHost); } catch { visHost.hidden = true; }
+      if (fn) { try { fn(visHost); } catch { visHost.hidden = true; } }
+      else import('./pedagogy_visuals.js').then((m) => { const sp = m.inferVisualSpecForQuestion?.(q); if (sp && visHost.isConnected) { visHost.hidden = false; m.renderEnemMicroVisual?.(visHost, sp); } }).catch(() => {});
     }
 
     const optsHost = $('enem-q-options');
@@ -1214,6 +1215,7 @@ export function initPedagogyHub({
       $('progress-footer-meta').textContent =
         `Caderno de Erros pendentes: ${sum.mistakesPending} | Flashcards SRS revisados: ${sum.srsReviewed} (${sum.srsDue} para revisar hoje) | Simulados realizados: ${sum.mockCount} (Melhor: ${sum.mockBestPct}%) | Recorde Desafio tRNA: ×${trnaBest}`;
     }
+    import('./pedagogy_visuals.js').then((m) => m.renderProgressInsightsSvg?.($('progress-insights-svg'), { mockHistory: getJsonPrefArray('proteinSynthesis.mockHistory', []), atlasVisited: getJsonPrefArray('proteinSynthesis.atlasVisited', ['dogma']), atlasQuizDone: getJsonPrefArray('proteinSynthesis.atlasQuizDone', []) })).catch(() => {});
   };
   $('progress-refresh-btn')?.addEventListener('click', renderProgressDashboard);
   $('progress-export-md')?.addEventListener('click', async () => {

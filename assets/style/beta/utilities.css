@@ -158,9 +158,19 @@
   .op-hairpin-pulse,
   .atlas-lariat-anim,
   .atlas-fiber-pulse,
-  .atlas-fork-collide {
+  .atlas-fork-collide,
+  .pgx-flux-flow {
     animation: none;
   }
+}
+
+@keyframes pgxFluxDash {
+  to { stroke-dashoffset: -18; }
+}
+
+.pgx-flux-flow {
+  stroke-dasharray: 5 4;
+  animation: pgxFluxDash 1.2s linear infinite;
 }
 
 /* Lentes Conectadas (Brushing Cross-View · Onda 3 · v156) */

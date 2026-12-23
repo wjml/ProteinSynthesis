@@ -292,7 +292,13 @@
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "تزاوج Aa × Aa → 3:1 (75% سائد : 25% متنحٍ) · التراكيب الجينية 1 AA: 2 Aa: 1 aa",
     "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "تزاوج Aa × aa → 1:1 (50% سائد : 50% متنحٍ) · التراكيب الجينية 1 Aa: 1 aa",
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "تزاوج Aa × Aa → 3:1 (75% سائد : 25% متنحٍ) · التراكيب الجينية 1 AA: 2 Aa: 1 aa",
-    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "تزاوج Aa × aa → 1:1 (50% سائد : 50% متنحٍ) · التراكيب الجينية 1 Aa: 1 aa"
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "تزاوج Aa × aa → 1:1 (50% سائد : 50% متنحٍ) · التراكيب الجينية 1 Aa: 1 aa",
+    "Evolução dos simulados e mapa de calor do Atlas": "تطور الاختبارات التجريبية وخريطة الأطلس",
+    "Simulados ENEM (%)": "الاختبارات التجريبية (%)",
+    "Mapa do Atlas (11 Capítulos)": "خريطة الأطلس (11 فصلاً)",
+    "Leitura": "قراءة",
+    "Cheque": "اختبار",
+    "Realize um simulado para traçar a curva": "أجرِ اختبارًا تجريبيًا لرسم المنحنى"
   },
   "patterns": [
     [

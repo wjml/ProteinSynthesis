@@ -291,7 +291,13 @@
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "교배 Aa × Aa → 3:1 (75% 우성 : 25% 열성) · 유전자형 1 AA: 2 Aa: 1 aa",
     "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "교배 Aa × aa → 1:1 (50% 우성 : 50% 열성) · 유전자형 1 Aa: 1 aa",
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "교배 Aa × Aa → 3:1 (75% 우성 : 25% 열성) · 유전자형 1 AA: 2 Aa: 1 aa",
-    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "교배 Aa × aa → 1:1 (50% 우성 : 50% 열성) · 유전자형 1 Aa: 1 aa"
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "교배 Aa × aa → 1:1 (50% 우성 : 50% 열성) · 유전자형 1 Aa: 1 aa",
+    "Evolução dos simulados e mapa de calor do Atlas": "모의고사 추이 및 아틀라스 히트맵",
+    "Simulados ENEM (%)": "모의고사 (%)",
+    "Mapa do Atlas (11 Capítulos)": "아틀라스 현황 (11장)",
+    "Leitura": "열람",
+    "Cheque": "확인",
+    "Realize um simulado para traçar a curva": "모의고사를 응시해 추이를 확인하세요"
   },
   "patterns": [
     [

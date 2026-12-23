@@ -291,7 +291,13 @@
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "Скрещивание Aa × Aa → 3:1 (75% дом. : 25% рец.) · Генотипы 1 AA: 2 Aa: 1 aa",
     "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "Скрещивание Aa × aa → 1:1 (50% дом. : 50% рец.) · Генотипы 1 Aa: 1 aa",
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "Скрещивание Aa × Aa → 3:1 (75% дом. : 25% рец.) · Генотипы 1 AA: 2 Aa: 1 aa",
-    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "Скрещивание Aa × aa → 1:1 (50% дом. : 50% рец.) · Генотипы 1 Aa: 1 aa"
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "Скрещивание Aa × aa → 1:1 (50% дом. : 50% рец.) · Генотипы 1 Aa: 1 aa",
+    "Evolução dos simulados e mapa de calor do Atlas": "Динамика пробных тестов и тепловая карта Атласа",
+    "Simulados ENEM (%)": "Пробные тесты (%)",
+    "Mapa do Atlas (11 Capítulos)": "Карта Атласа (11 глав)",
+    "Leitura": "Чтение",
+    "Cheque": "Тест",
+    "Realize um simulado para traçar a curva": "Пройдите пробный тест для построения кривой"
   },
   "patterns": [
     [

@@ -291,7 +291,13 @@
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA: 2 Aa: 1 aa": "Incrocio Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genotipi 1 AA: 2 Aa: 1 aa",
     "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa: 1 aa": "Incrocio Aa × aa → 1:1 (50% dom. : 50% rec.) · Genotipi 1 Aa: 1 aa",
     "Cruzamento Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genótipos 1 AA : 2 Aa : 1 aa": "Incrocio Aa × Aa → 3:1 (75% dom. : 25% rec.) · Genotipi 1 AA: 2 Aa: 1 aa",
-    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "Incrocio Aa × aa → 1:1 (50% dom. : 50% rec.) · Genotipi 1 Aa: 1 aa"
+    "Cruzamento Aa × aa → 1:1 (50% dom. : 50% rec.) · Genótipos 1 Aa : 1 aa": "Incrocio Aa × aa → 1:1 (50% dom. : 50% rec.) · Genotipi 1 Aa: 1 aa",
+    "Evolução dos simulados e mapa de calor do Atlas": "Andamento simulazioni e mappa dell'Atlante",
+    "Simulados ENEM (%)": "Simulazioni (%)",
+    "Mapa do Atlas (11 Capítulos)": "Mappa dell'Atlante (11 Capitoli)",
+    "Leitura": "Lettura",
+    "Cheque": "Verifica",
+    "Realize um simulado para traçar a curva": "Esegui una simulazione per tracciare la curva"
   },
   "patterns": [
     [

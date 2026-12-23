@@ -266,10 +266,12 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
           `Fármaco: ${res.drug} | Mecanismo: ${res.role}\n` +
           `Zona Clínica: ${res.zone} → Conduta CPIC: ${res.rec}`;
       }
-      renderPgxSvg($('pgx-svg-host'), { res });
+      const multidose = Boolean($('pgx-multidose-toggle')?.checked);
+      renderPgxSvg($('pgx-svg-host'), { res, multidose });
     };
     $('pgx-gene-select')?.addEventListener('change', () => { syncPgxDiplotypes(); renderPgx(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } })); });
     $('pgx-diplotype-select')?.addEventListener('change', () => { renderPgx(); document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } })); });
+    $('pgx-multidose-toggle')?.addEventListener('change', renderPgx);
     $('pgx-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('pgx-svg-host')?.querySelector('svg'), 'farmacogenetica-cpic-proteinsynthesis.png'));
     syncPgxDiplotypes();
     renderPgx();
