@@ -1277,7 +1277,19 @@
     "Purificadora (ω < 0,8)": "정화 선택 (ω < 0.8)",
     "Neutra (≈1,0)": "중립 (≈1.0)",
     "Positiva (ω > 1,2)": "양성 선택 (ω > 1.2)",
-    "Polimorfismos destacados em vermelho": "다형성 빨간색 강조"
+    "Polimorfismos destacados em vermelho": "다형성 빨간색 강조",
+    "Correr Gel": "젤 전기영동 실행",
+    "Voltagem:": "전압:",
+    "Régua UV": "UV 눈금자",
+    "Animar Pool Alélico": "대립유전자 풀 애니메이션",
+    "Gargalo Agora": "병목 현상 적용",
+    "+20 Migrantes": "+20 이주 개체",
+    "Simular 100 Meioses": "100회 감수분열 시뮬레이션",
+    "Dobrar 5'→3'": "5'→3' 접힘",
+    "Temp. (°C):": "온도 (°C):",
+    "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP 확대 (염기 클릭으로 미스매치) · BE (nt 4–8) · Seed · PAM",
+    "Simulação visual 60fps do pool alélico Wright-Fisher": "라이트-피셔 대립유전자 풀 60fps 시각 시뮬레이션",
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP 확대 (염기 클릭으로 미스매치) · BE (nt 4–8) · Seed · PAM"
   },
   "patterns": [
     [
@@ -1735,6 +1747,18 @@
     [
       "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
       "잠재 스플라이스 부위 활성화 (ΔScore +$1): 가성 엑손 및 PTC → NMD 유발 가능."
+    ],
+    [
+      "^100 Meioses \\(400 gametas\\) · Obs: (\\d+) Par\\. / (\\d+) Rec\\. \\(([\\d.]+)%\\) \\| Esp: (\\d+)/(\\d+) · χ² = ([\\d.]+)$",
+      "100회 감수분열 (400생식세포) · 관측: 모형$1 / 재조합$2 ($3%) | 기대: $4/$5 · χ² = $6"
+    ],
+    [
+      " · R-loop: (\\d+) mismatch → Clivagem ~(\\d+)%",
+      " · R-loop: $1 미스매치 → 절단 ~$2%"
+    ],
+    [
+      "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
+      "유전자좌 B를 드래그하여 재조합률 조정 ($1%)"
     ]
   ]
 }

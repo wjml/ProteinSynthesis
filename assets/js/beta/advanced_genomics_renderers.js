@@ -83,12 +83,18 @@ export function renderOperonsSvg(host, { lac, trp, trpMode, genotype = 'wt', lac
           label: 'CAP·cAMP', ink: 'var(--accent)', fontSize: 7.5, shadowFilter: 'url(#ag3d-shadow)'
         });
       }
-      // RNA Pol 3D (avançando se operador livre ou bloqueada em P se LacI ligado)
+      // RNA Pol 3D (avançando cinematograficamente se operador livre ou bloqueada em P se LacI ligado)
+      const isGliding = !repBound && levelPct >= 50;
+      if (isGliding) opParts.push('<g class="op-rnapol-glide">');
+      if (isGliding) {
+        opParts.push(`<path d="M 242 ${yLine - 27} q -8 -6 -16 0 t -16 0" fill="none" stroke="var(--base-u)" stroke-width="1.8" stroke-linecap="round" opacity="0.88"/>`);
+      }
       emit3dEnzymeBlob(opParts, {
         cx: repBound ? 152 : 268, cy: yLine - 27, rx: 25, ry: 10, bilobed: true,
         fill: 'url(#ag3d-rad-topo)', stroke: 'var(--enz-topo)', strokeWidth: 1.4,
         label: 'RNA Pol', ink: 'var(--enz-topo)', fontSize: 7.5, shadowFilter: 'url(#ag3d-shadow)'
       });
+      if (isGliding) opParts.push('</g>');
       if (repBound) {
         [[202, yLine - 29], [214, yLine - 29], [202, yLine - 20], [214, yLine - 20]].forEach(([cx, cy]) => {
           emit3dSphere(opParts, { cx, cy, r: 5.2, fill: 'url(#ag3d-bead-danger)', stroke: 'var(--surface)', strokeWidth: 0.9, shadowFilter: 'url(#ag3d-shadow)' });
@@ -191,7 +197,7 @@ export function renderOperonsSvg(host, { lac, trp, trpMode, genotype = 'wt', lac
   const baseY = boxY + 84;
   if (trp.antiterminator) {
     drawHairpinRungs(498, 524, boxY + 38, baseY - 4, 5, 'var(--accent)');
-    svg.appendChild(elSvg('path', { d: `M 456 ${baseY} Q 486 ${baseY} 494 ${baseY - 6} C 499 ${baseY - 12} 498 ${boxY + 48} 498 ${boxY + 34} C 498 ${boxY + 16} 524 ${boxY + 16} 524 ${boxY + 34} C 524 ${boxY + 48} 523 ${baseY - 12} 528 ${baseY - 6} Q 536 ${baseY} 592 ${baseY}`, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+    svg.appendChild(elSvg('path', { class: 'op-hairpin-pulse', d: `M 456 ${baseY} Q 486 ${baseY} 494 ${baseY - 6} C 499 ${baseY - 12} 498 ${boxY + 48} 498 ${boxY + 34} C 498 ${boxY + 16} 524 ${boxY + 16} 524 ${boxY + 34} C 524 ${boxY + 48} 523 ${baseY - 12} 528 ${baseY - 6} Q 536 ${baseY} 592 ${baseY}`, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
     svg.appendChild(elSvg('ellipse', { cx: 472, cy: baseY, rx: 16, ry: 10, fill: 'color-mix(in srgb, var(--accent) 18%, var(--surface))', stroke: 'var(--accent)', 'stroke-width': 1.8 }));
     svg.appendChild(elSvg('text', { x: 472, y: baseY + 3, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--accent)' }, 'Ribo1'));
     svg.appendChild(elSvg('text', { x: 511, y: boxY + 29, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, '2–3'));
@@ -205,7 +211,7 @@ export function renderOperonsSvg(host, { lac, trp, trpMode, genotype = 'wt', lac
     svg.appendChild(elSvg('text', { x: 533, y: boxY + 106, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, fill: 'var(--danger)' }, 'Sem Ribo: 1–2 + 3–4 STOP'));
   } else {
     drawHairpinRungs(524, 550, boxY + 36, baseY - 4, 5, 'var(--danger)');
-    svg.appendChild(elSvg('path', { d: `M 456 ${baseY} Q 512 ${baseY} 520 ${baseY - 6} C 525 ${baseY - 12} 524 ${boxY + 48} 524 ${boxY + 32} C 524 ${boxY + 14} 550 ${boxY + 14} 550 ${boxY + 32} C 550 ${boxY + 48} 549 ${baseY - 12} 554 ${baseY - 6} Q 562 ${baseY} 604 ${baseY}`, fill: 'none', stroke: 'var(--danger)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+    svg.appendChild(elSvg('path', { class: 'op-hairpin-pulse', d: `M 456 ${baseY} Q 512 ${baseY} 520 ${baseY - 6} C 525 ${baseY - 12} 524 ${boxY + 48} 524 ${boxY + 32} C 524 ${boxY + 14} 550 ${boxY + 14} 550 ${boxY + 32} C 550 ${boxY + 48} 549 ${baseY - 12} 554 ${baseY - 6} Q 562 ${baseY} 604 ${baseY}`, fill: 'none', stroke: 'var(--danger)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
     svg.appendChild(elSvg('ellipse', { cx: 494, cy: baseY, rx: 16, ry: 9.5, fill: 'color-mix(in srgb, var(--danger) 16%, var(--surface))', stroke: 'var(--danger)', 'stroke-width': 1.5 }));
     svg.appendChild(elSvg('text', { x: 494, y: baseY + 2.8, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, fill: 'var(--danger)' }, 'Ribo2'));
     svg.appendChild(elSvg('text', { x: 537, y: boxY + 27, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '3–4'));

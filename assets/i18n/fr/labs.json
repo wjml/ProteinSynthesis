@@ -1277,7 +1277,19 @@
     "Purificadora (ω < 0,8)": "Purificatrice (ω < 0,8)",
     "Neutra (≈1,0)": "Neutre (≈1,0)",
     "Positiva (ω > 1,2)": "Positive (ω > 1,2)",
-    "Polimorfismos destacados em vermelho": "Polymorphismes surlignés en rouge"
+    "Polimorfismos destacados em vermelho": "Polymorphismes surlignés en rouge",
+    "Correr Gel": "Lancer le Gel",
+    "Voltagem:": "Tension :",
+    "Régua UV": "Règle UV",
+    "Animar Pool Alélico": "Animer Pool Allélique",
+    "Gargalo Agora": "Goulot Maintenant",
+    "+20 Migrantes": "+20 Migrants",
+    "Simular 100 Meioses": "Simuler 100 Méioses",
+    "Dobrar 5'→3'": "Replier 5'→3'",
+    "Temp. (°C):": "Temp. (°C) :",
+    "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "ZOOM R-LOOP (cliquez sur une base p/ mésappariement) · BE (nt 4–8) · Seed · PAM",
+    "Simulação visual 60fps do pool alélico Wright-Fisher": "Simulation visuelle 60fps du pool allélique Wright-Fisher",
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "ZOOM R-LOOP (cliquez sur une base p/ mésappariement) · BE (nt 4–8) · Seed · PAM"
   },
   "patterns": [
     [
@@ -1731,6 +1743,18 @@
     [
       "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
       "Activation de site cryptique (ΔScore +$1) : peut générer un pseudo-exon et un PTC → NMD."
+    ],
+    [
+      "^100 Meioses \\(400 gametas\\) · Obs: (\\d+) Par\\. / (\\d+) Rec\\. \\(([\\d.]+)%\\) \\| Esp: (\\d+)/(\\d+) · χ² = ([\\d.]+)$",
+      "100 Méioses (400 gamètes) · Obs : $1 Par. / $2 Rec. ($3%) | Att : $4/$5 · χ² = $6"
+    ],
+    [
+      " · R-loop: (\\d+) mismatch → Clivagem ~(\\d+)%",
+      " · R-loop : $1 mésapp. → Clivage ~$2%"
+    ],
+    [
+      "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
+      "Glisser Locus B pour ajuster la recombinaison ($1%)"
     ]
   ]
 }

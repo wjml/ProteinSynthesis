@@ -162,10 +162,24 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
   const input = $('rna-fold-input');
   const host = $('rna-fold-svg-host');
   const summary = $('rna-fold-summary');
+  let coTxLoop = null;
 
-  const runFold = () => {
-    const res = foldRnaNussinov(input?.value || '', { minLoop: 3, maxLen: 80, filterLonely: true });
-    renderRnaFoldingSvg(host, res);
+  const getTempC = () => {
+    const val = Number($('rna-fold-temp')?.value ?? 37);
+    const t = Number.isFinite(val) ? Math.max(20, Math.min(95, val)) : 37;
+    if ($('rna-fold-temp-val')) $('rna-fold-temp-val').textContent = `${t} °C`;
+    return t;
+  };
+
+  const runFold = (prefixLen = null) => {
+    const raw = String(input?.value || '').toUpperCase().replace(/T/g, 'U').replace(/[^ACGU]/g, '');
+    const seqForFold = prefixLen !== null ? raw.slice(0, prefixLen) : raw;
+    const res = foldRnaNussinov(seqForFold, { minLoop: 3, maxLen: 80, filterLonely: true });
+    // Quando em modo co-transcricional, mantemos o comprimento total da trilha para estabilidade visual
+    const displayRes = (prefixLen !== null && res.valid && raw.length > res.rna.length)
+      ? { ...res, rna: raw.slice(0, 80), dotBracket: res.dotBracket.padEnd(Math.min(80, raw.length), '.') }
+      : res;
+    renderRnaFoldingSvg(host, displayRes, { tempC: getTempC(), prefixLen });
     if (summary) {
       summary.textContent = res.valid
         ? `Dot-bracket: ${res.dotBracket} | ΔG estim. (Nussinov): ${res.deltaG} kcal/mol | Pareado: ${res.pairedPct}% (${res.gcPairs} G≡C, ${res.auPairs} A=U, ${res.guPairs} G·U).`
@@ -173,13 +187,60 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
     }
   };
 
-  $('rna-fold-preset-term')?.addEventListener('click', () => { if (input) input.value = RNA_FOLD_PRESETS.trpl_term; runFold(); });
-  $('rna-fold-preset-anti')?.addEventListener('click', () => { if (input) input.value = RNA_FOLD_PRESETS.trpl_anti; runFold(); });
+  const mutateBaseAt = (idx) => {
+    const raw = String(input?.value || '').toUpperCase().replace(/T/g, 'U').replace(/[^ACGU]/g, '');
+    if (idx < 0 || idx >= raw.length) return;
+    const nextMap = { A: 'U', U: 'G', G: 'C', C: 'A' };
+    const mutated = raw.slice(0, idx) + (nextMap[raw[idx]] || 'A') + raw.slice(idx + 1);
+    if (input) input.value = mutated;
+    coTxLoop?.pause();
+    runFold();
+  };
+
+  host?.addEventListener('click', (e) => {
+    const hit = e.target?.closest?.('[data-rna-nt-idx]');
+    if (hit) mutateBaseAt(Number(hit.dataset.rnaNtIdx));
+  });
+  host?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const hit = e.target?.closest?.('[data-rna-nt-idx]');
+    if (hit) { e.preventDefault(); mutateBaseAt(Number(hit.dataset.rnaNtIdx)); }
+  });
+
+  $('rna-fold-temp')?.addEventListener('input', () => runFold());
+  $('rna-fold-play-btn')?.addEventListener('click', () => {
+    import('./core/explorable_runtime.js').then(({ createSimLoop, prefersReducedMotion }) => {
+      if (coTxLoop?.isPlaying()) { coTxLoop.pause(); return; }
+      const raw = String(input?.value || '').toUpperCase().replace(/T/g, 'U').replace(/[^ACGU]/g, '').slice(0, 80);
+      if (raw.length < 8 || prefersReducedMotion()) { runFold(); return; }
+      let curLen = 6;
+      let acc = 0;
+      coTxLoop?.destroy();
+      coTxLoop = createSimLoop({
+        onStep: (dt) => {
+          acc += dt;
+          if (acc >= 0.14) {
+            acc = 0;
+            curLen = Math.min(raw.length, curLen + 1);
+            runFold(curLen < raw.length ? curLen : null);
+            return curLen < raw.length;
+          }
+          return true;
+        }
+      });
+      runFold(curLen);
+      coTxLoop.play();
+    }).catch(() => {});
+  });
+
+  $('rna-fold-preset-term')?.addEventListener('click', () => { coTxLoop?.pause(); if (input) input.value = RNA_FOLD_PRESETS.trpl_term; runFold(); });
+  $('rna-fold-preset-anti')?.addEventListener('click', () => { coTxLoop?.pause(); if (input) input.value = RNA_FOLD_PRESETS.trpl_anti; runFold(); });
   $('rna-fold-load-bench-btn')?.addEventListener('click', () => {
+    coTxLoop?.pause();
     const rna = getCurrentRna?.() || '';
     if (rna && input) { input.value = rna.slice(0, 80); runFold(); }
   });
-  $('rna-fold-run-btn')?.addEventListener('click', runFold);
+  $('rna-fold-run-btn')?.addEventListener('click', () => { coTxLoop?.pause(); runFold(); });
   $('rna-fold-png-btn')?.addEventListener('click', () => {
     exportSvgAsPng?.(host?.querySelector('svg'), 'dobramento-rna-arcplot-proteinsynthesis.png');
   });

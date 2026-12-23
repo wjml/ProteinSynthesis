@@ -4,6 +4,7 @@
  */
 
 import { computeGelMigration, inferCustomPedigreePatterns } from './research_engines.js';
+import { estimateBpFromRf } from './core/explorable_runtime.js';
 import { elSvg } from './core/svg_export.js';
 import { $ } from './core/dom_utils.js';
 
@@ -64,7 +65,10 @@ export function renderAgaroseGelSvg(host, {
   matrix = 'agarose',
   gelPct = 2.0,
   runMin = 45,
-  ladderKey = '100bp'
+  ladderKey = '100bp',
+  voltage = 100,
+  elapsedFrac = 1,
+  rulerRf = null
 } = {}) {
   if (!host) return null;
   host.textContent = '';
@@ -74,17 +78,19 @@ export function renderAgaroseGelSvg(host, {
   const effMatrix = matrix || (minFrag < 50 ? 'page' : 'agarose');
   const effPct = gelPct || (effMatrix === 'page' ? 12 : 2.0);
   const effLadderKey = ladderKey || (effMatrix === 'page' ? 'page_ultralow' : '100bp');
+  const frac = Math.max(0.04, Math.min(1, Number.isFinite(Number(elapsedFrac)) ? Number(elapsedFrac) : 1));
 
   const mig = computeGelMigration({
     lanes,
     matrix: effMatrix,
     gelPct: effPct,
     runMin,
-    ladderKey: effLadderKey
+    ladderKey: effLadderKey,
+    voltage
   });
   if (Array.isArray(ladder) && ladder.length && mig.lanes[0]) {
     mig.lanes[0].frags = ladder;
-    const recalc = computeGelMigration({ lanes: [{ label: 'Ladder', frags: ladder, isLadder: true }], matrix: effMatrix, gelPct: effPct, runMin, ladderKey: effLadderKey });
+    const recalc = computeGelMigration({ lanes: [{ label: 'Ladder', frags: ladder, isLadder: true }], matrix: effMatrix, gelPct: effPct, runMin, ladderKey: effLadderKey, voltage });
     mig.lanes[0].bands = recalc.lanes[1]?.bands || mig.lanes[0].bands;
   }
 
@@ -100,14 +106,16 @@ export function renderAgaroseGelSvg(host, {
 
   // Fundo escuro UV (transiluminador SYBR Safe / EtBr)
   svg.appendChild(elSvg('rect', { x: 4, y: 4, width: W - 8, height: H - 8, rx: 12, fill: '#0b1220', stroke: '#334155', 'stroke-width': 1.5 }));
+  const voltTag = mig.voltage && mig.voltage !== 100 ? ` · ${mig.voltage} V` : '';
+  const liveTag = frac < 0.99 ? ` · ${Math.round(mig.runMin * frac)}/${mig.runMin} min` : ` · ${mig.runMin} min`;
   svg.appendChild(elSvg('text', { x: 16, y: 20, 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8' },
-    `GEL ${matLabel} · ${mig.runMin} min · UV 302 nm`));
+    `GEL ${matLabel}${liveTag}${voltTag} · UV 302 nm`));
   svg.appendChild(elSvg('text', { x: W - 16, y: 20, 'text-anchor': 'end', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#38bdf8' }, 'Polo (−) topo → Polo (+) base'));
 
   // Corantes de rastreamento (Xileno Cianol & Azul de Bromofenol)
   [
-    { lbl: `XC ~${mig.dyes.xcBp}pb`, rf: mig.dyes.xcRf, clr: '#a78bfa' },
-    { lbl: `BPB ~${mig.dyes.bpbBp}pb`, rf: mig.dyes.bpbRf, clr: '#38bdf8' }
+    { lbl: `XC ~${mig.dyes.xcBp}pb`, rf: mig.dyes.xcRf * frac, clr: '#a78bfa' },
+    { lbl: `BPB ~${mig.dyes.bpbBp}pb`, rf: mig.dyes.bpbRf * frac, clr: '#38bdf8' }
   ].forEach((d) => {
     if (d.rf >= 0.05 && d.rf <= 1.01) {
       const dy = rfToY(d.rf);
@@ -139,11 +147,16 @@ export function renderAgaroseGelSvg(host, {
     const maxBp = Math.max(300, ...(lane.bands || []).map((b) => b.bp || 0));
     const placedLabelYs = [];
     (lane.bands || []).forEach((band) => {
-      if (band.runOff) {
+      if (band.runOff && frac >= 0.99) {
         runOffBps.push(band.bp);
         return;
       }
-      const y = rfToY(band.rf);
+      const effRf = band.rf * frac;
+      if (effRf > 1.02) {
+        runOffBps.push(band.bp);
+        return;
+      }
+      const y = rfToY(effRf);
       // Intensidade e espessura proporcionais à massa de DNA (bandas ref 500/1000pb 2× mais brilhantes)
       const isLadderRef = lane.isLadder && (band.bp === 500 || band.bp === 1000);
       const massNorm = Math.max(0.35, Math.min(1, Math.sqrt((band.bp || 150) / maxBp)));
@@ -171,6 +184,29 @@ export function renderAgaroseGelSvg(host, {
         `${runOffBps.join('/')} pb ↓`));
     }
   });
+
+  // Régua UV interativa arrastável (calibração log-linear contra o Ladder)
+  if (rulerRf !== null && Number.isFinite(Number(rulerRf))) {
+    const rClamped = Math.max(0.05, Math.min(0.98, Number(rulerRf)));
+    const ry = rfToY(rClamped);
+    const estBp = estimateBpFromRf(rClamped / Math.max(0.05, frac), mig.lanes[0]?.bands || []);
+    const gRuler = elSvg('g', {
+      class: 'svg-drag-handle-y',
+      'data-gel-ruler': '1',
+      tabindex: '0',
+      role: 'slider',
+      'aria-label': `Régua UV calibradora: aproximadamente ${estBp} pb`,
+      'aria-valuemin': '5',
+      'aria-valuemax': '98',
+      'aria-valuenow': String(Math.round(rClamped * 100))
+    });
+    gRuler.appendChild(elSvg('rect', { x: 16, y: (ry - 8).toFixed(1), width: W - 32, height: 16, fill: 'transparent' }));
+    gRuler.appendChild(elSvg('line', { x1: 18, y1: ry.toFixed(1), x2: W - 18, y2: ry.toFixed(1), stroke: '#22d3ee', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' }));
+    gRuler.appendChild(elSvg('polygon', { points: `18,${(ry - 4.5).toFixed(1)} 25,${ry.toFixed(1)} 18,${(ry + 4.5).toFixed(1)}`, fill: '#22d3ee' }));
+    gRuler.appendChild(elSvg('rect', { x: W - 98, y: (ry - 9).toFixed(1), width: 78, height: 18, rx: 9, fill: '#0f172a', stroke: '#22d3ee', 'stroke-width': 1.2 }));
+    gRuler.appendChild(elSvg('text', { x: W - 59, y: (ry + 3).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: '#67e8f9' }, `↕ ~${estBp} pb`));
+    svg.appendChild(gRuler);
+  }
 
   host.appendChild(svg);
   return mig;

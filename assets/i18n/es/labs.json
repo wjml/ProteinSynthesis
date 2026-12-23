@@ -1277,7 +1277,19 @@
     "Purificadora (ω < 0,8)": "Purificadora (ω < 0,8)",
     "Neutra (≈1,0)": "Neutra (≈1,0)",
     "Positiva (ω > 1,2)": "Positiva (ω > 1,2)",
-    "Polimorfismos destacados em vermelho": "Polimorfismos resaltados en rojo"
+    "Polimorfismos destacados em vermelho": "Polimorfismos resaltados en rojo",
+    "Correr Gel": "Correr Gel",
+    "Voltagem:": "Voltaje:",
+    "Régua UV": "Regla UV",
+    "Animar Pool Alélico": "Animar Pool Alélico",
+    "Gargalo Agora": "Cuello de Botella",
+    "+20 Migrantes": "+20 Migrantes",
+    "Simular 100 Meioses": "Simular 100 Meiosis",
+    "Dobrar 5'→3'": "Plegar 5'→3'",
+    "Temp. (°C):": "Temp. (°C):",
+    "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "DETALLE R-LOOP (clic en bases p/ mismatch) · BE (nt 4–8) · Seed · PAM",
+    "Simulação visual 60fps do pool alélico Wright-Fisher": "Simulación visual 60fps del pool alélico Wright-Fisher",
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "DETALLE R-LOOP (clic en bases p/ mismatch) · BE (nt 4–8) · Seed · PAM"
   },
   "patterns": [
     [
@@ -1723,6 +1735,18 @@
     [
       "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
       "Activación de sitio críptico (ΔScore +$1): puede generar pseudoexón y PTC → NMD."
+    ],
+    [
+      "^100 Meioses \\(400 gametas\\) · Obs: (\\d+) Par\\. / (\\d+) Rec\\. \\(([\\d.]+)%\\) \\| Esp: (\\d+)/(\\d+) · χ² = ([\\d.]+)$",
+      "100 Meiosis (400 gametos) · Obs: $1 Par. / $2 Rec. ($3%) | Esp: $4/$5 · χ² = $6"
+    ],
+    [
+      " · R-loop: (\\d+) mismatch → Clivagem ~(\\d+)%",
+      " · R-loop: $1 mismatch → Corte ~$2%"
+    ],
+    [
+      "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
+      "Arrastrar Locus B para variar recombinación ($1%)"
     ]
   ]
 }

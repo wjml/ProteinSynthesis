@@ -116,6 +116,50 @@
   }
 }
 
+/* Explicações Exploráveis 60fps (Onda 2 · v155) */
+.svg-drag-handle { cursor: ew-resize; }
+.svg-drag-handle-y { cursor: ns-resize; }
+.crispr-rloop-base, .rna-nt-hit { cursor: pointer; }
+.crispr-rloop-base:focus-visible, .rna-nt-hit:focus-visible, .svg-drag-handle:focus-visible, .svg-drag-handle-y:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hw-swarm-stage {
+  height: 136px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+@keyframes opRnapolGlide {
+  0% { transform: translateX(0px); }
+  50% { transform: translateX(18px); }
+  100% { transform: translateX(0px); }
+}
+
+@keyframes opHairpinPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.78; }
+}
+
+.op-rnapol-glide {
+  animation: opRnapolGlide 3.4s ease-in-out infinite;
+}
+
+.op-hairpin-pulse {
+  animation: opHairpinPulse 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-rnapol-glide,
+  .op-hairpin-pulse {
+    animation: none;
+  }
+}
+
 #view-workbench { view-transition-name: ps-workbench; }
 #view-atlas { view-transition-name: ps-atlas; }
 #view-evaluation { view-transition-name: ps-evaluation; }

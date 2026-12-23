@@ -224,14 +224,16 @@ export function computeGelMigration({
   matrix = 'agarose',
   gelPct = 2.0,
   runMin = 45,
-  ladderKey = '100bp'
+  ladderKey = '100bp',
+  voltage = 100
 } = {}) {
   const mat = matrix === 'page' ? 'page' : 'agarose';
   const pct = mat === 'page'
     ? Math.max(5, Math.min(15, safeNumInput(gelPct, 10)))
     : Math.max(0.7, Math.min(4.0, safeNumInput(gelPct, 2.0)));
   const minutes = Math.max(15, Math.min(90, safeNumInput(runMin, 45)));
-  const timeScale = minutes / 45;
+  const volts = Math.max(60, Math.min(150, safeNumInput(voltage, 100)));
+  const timeScale = (minutes / 45) * (volts / 100);
   const ladObj = GEL_LADDERS[ladderKey] || (mat === 'page' ? GEL_LADDERS.page_ultralow : GEL_LADDERS['100bp']);
 
   const bpToRf = (bp) => {
@@ -299,6 +301,7 @@ export function computeGelMigration({
     matrix: mat,
     gelPct: pct,
     runMin: minutes,
+    voltage: volts,
     ladderKey,
     ladderLabel: ladObj.label,
     dyes,

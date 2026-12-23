@@ -1277,7 +1277,19 @@
     "Purificadora (ω < 0,8)": "Очищающий (ω < 0,8)",
     "Neutra (≈1,0)": "Нейтральный (≈1,0)",
     "Positiva (ω > 1,2)": "Положительный (ω > 1,2)",
-    "Polimorfismos destacados em vermelho": "Полиморфизмы выделены красным"
+    "Polimorfismos destacados em vermelho": "Полиморфизмы выделены красным",
+    "Correr Gel": "Запустить гель",
+    "Voltagem:": "Напряжение:",
+    "Régua UV": "УФ-линейка",
+    "Animar Pool Alélico": "Анимировать пул аллелей",
+    "Gargalo Agora": "Бутылочное горлышко",
+    "+20 Migrantes": "+20 мигрантов",
+    "Simular 100 Meioses": "Симулировать 100 мейозов",
+    "Dobrar 5'→3'": "Свернуть 5'→3'",
+    "Temp. (°C):": "Темп. (°C):",
+    "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "ВСТАВКА R-LOOP (клик по базам для несовпадения) · BE (нт 4–8) · Seed · PAM",
+    "Simulação visual 60fps do pool alélico Wright-Fisher": "Визуальная симуляция 60fps пула аллелей Райта–Фишера",
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "ВСТАВКА R-LOOP (клик по базам для несовпадения) · BE (нт 4–8) · Seed · PAM"
   },
   "patterns": [
     [
@@ -1735,6 +1747,22 @@
     [
       "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
       "Активация криптического сайта (ΔScore +$1): возможны псевдоэкзон и PTC → NMD."
+    ],
+    [
+      "^100 Meioses \\(400 gametas\\) · Obs: (\\d+) Par\\. / (\\d+) Rec\\. \\(([\\d.]+)%\\) \\| Esp: (\\d+)/(\\d+) · χ² = ([\\d.]+)$",
+      "100 мейозов (400 гамет) · Набл: $1 род. / $2 рек. ($3%) | Ожид: $4/$5 · χ² = $6"
+    ],
+    [
+      " · R-loop: (\\d+) mismatch → Clivagem ~(\\d+)%",
+      " · R-loop: $1 несовп. → Разрез ~$2%"
+    ],
+    [
+      "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
+      "Перетащите локус B для изменения рекомбинации ($1%)"
+    ],
+    [
+      "\\((\\d+) min · (\\d+) V\\)",
+      "($1 мин · $2 В)"
     ]
   ]
 }

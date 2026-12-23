@@ -125,6 +125,10 @@ export function initResearchStudio({
 
     let userPickedGelMatrix = false;
     let lastPrimerPair = null;
+    let gelElapsedFrac = 1;
+    let gelRulerRf = null;
+    let gelLoop = null;
+    let unbindGelRuler = null;
     const renderPcrAndGel = () => {
       const ctx = getContext();
       const curCoding = useHbbDiagnostic
@@ -194,6 +198,8 @@ export function initResearchStudio({
         }
       }
       const runMin = safeNumInput($('gel-runtime-min'), 45, { min: 15, max: 90 });
+      const voltage = safeNumInput($('gel-voltage-range'), 100, { min: 60, max: 150 });
+      if ($('gel-voltage-val')) $('gel-voltage-val').textContent = `${voltage} V`;
       const showHet = $('gel-het-lane') ? Boolean($('gel-het-lane').checked) : true;
       const hetFrags = [...new Set([...digWt.fragments, ...digCur.fragments])].sort((a, b) => b - a);
       const lanes = [
@@ -202,14 +208,57 @@ export function initResearchStudio({
         { label: useHbbDiagnostic ? 'HbSS (Mut)' : 'Atual Dig.', frags: digCur.fragments, isSupercoiled: Boolean(digCur.isSupercoiled) },
         { label: topo === 'circular' ? 'Sem Corte (ccc)' : 'Sem Corte', frags: [curCoding.length], isSupercoiled: topo === 'circular' }
       ];
-      const mig = renderAgaroseGelSvg($('gel-svg-host'), { lanes, matrix, gelPct, runMin, ladderKey });
+      const mig = renderAgaroseGelSvg($('gel-svg-host'), { lanes, matrix, gelPct, runMin, ladderKey, voltage, elapsedFrac: gelElapsedFrac, rulerRf: gelRulerRf });
+      unbindGelRuler?.();
+      unbindGelRuler = null;
+      if (gelRulerRf !== null) {
+        const svgEl = $('gel-svg-host')?.querySelector('svg');
+        import('./core/explorable_runtime.js').then(({ makeSvgDraggable }) => {
+          if (!svgEl || !svgEl.isConnected) return;
+          unbindGelRuler = makeSvgDraggable(svgEl, '[data-gel-ruler]', {
+            axis: 'y',
+            min: 56,
+            max: 208,
+            step: 4,
+            getCurrent: () => 48 + (gelRulerRf ?? 0.45) * 164,
+            onDrag: (yPos) => {
+              gelRulerRf = Math.max(0.05, Math.min(0.98, (yPos - 48) / 164));
+              renderPcrAndGel();
+            }
+          });
+        }).catch(() => {});
+      }
       if ($('gel-summary-out')) {
         const alertTxt = mig?.alerts?.length ? `\n${mig.alerts.join(' · ')}` : '';
+        const vTxt = voltage !== 100 ? ` · ${voltage} V` : '';
         $('gel-summary-out').textContent =
-          `${digCur.enzyme} (${topo}) · ${mig?.ladderLabel || ''} · ${matrix === 'page' ? `PAGE ${gelPct}%` : `Agarose ${gelPct}%`} (${runMin} min): ` +
+          `${digCur.enzyme} (${topo}) · ${mig?.ladderLabel || ''} · ${matrix === 'page' ? `PAGE ${gelPct}%` : `Agarose ${gelPct}%`} (${runMin} min${vTxt}): ` +
           `${useHbbDiagnostic ? 'HbAA' : 'WT'} → [${digWt.fragments.join(' + ')} pb] | ${useHbbDiagnostic ? 'HbSS' : 'Atual'} → [${digCur.fragments.join(' + ')} pb] · ${digCur.note || ''}${alertTxt}`;
       }
     };
+    $('gel-voltage-range')?.addEventListener('input', renderPcrAndGel);
+    $('gel-ruler-toggle')?.addEventListener('change', (e) => {
+      gelRulerRf = e.target.checked ? 0.45 : null;
+      renderPcrAndGel();
+    });
+    $('gel-play-btn')?.addEventListener('click', () => {
+      import('./core/explorable_runtime.js').then(({ createSimLoop, prefersReducedMotion }) => {
+        if (gelLoop?.isPlaying()) { gelLoop.pause(); return; }
+        import('./audio_synth.js').then(({ playGelPulse }) => playGelPulse?.(safeNumInput($('gel-voltage-range'), 100))).catch(() => {});
+        if (prefersReducedMotion()) { gelElapsedFrac = 1; renderPcrAndGel(); return; }
+        gelElapsedFrac = 0.05;
+        gelLoop?.destroy();
+        gelLoop = createSimLoop({
+          onStep: (dt) => {
+            const v = safeNumInput($('gel-voltage-range'), 100, { min: 60, max: 150 });
+            gelElapsedFrac = Math.min(1, gelElapsedFrac + dt * 0.42 * (v / 100));
+            renderPcrAndGel();
+            return gelElapsedFrac < 1;
+          }
+        });
+        gelLoop.play();
+      }).catch(() => {});
+    });
     renderPcrAndGelFn = () => {
       useHbbDiagnostic = false;
       $('pcr-load-hbb294-btn')?.classList.remove('active');

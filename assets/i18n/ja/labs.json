@@ -1294,7 +1294,19 @@
     "Purificadora (ω < 0,8)": "純化選択 (ω < 0.8)",
     "Neutra (≈1,0)": "中立 (≈1.0)",
     "Positiva (ω > 1,2)": "正の選択 (ω > 1.2)",
-    "Polimorfismos destacados em vermelho": "多型を赤色で強調"
+    "Polimorfismos destacados em vermelho": "多型を赤色で強調",
+    "Correr Gel": "ゲル泳動",
+    "Voltagem:": "電圧:",
+    "Régua UV": "UV定規",
+    "Animar Pool Alélico": "対立遺伝子プール再生",
+    "Gargalo Agora": "ボトルネック発生",
+    "+20 Migrantes": "+20 移住個体",
+    "Simular 100 Meioses": "100回減数分裂を実行",
+    "Dobrar 5'→3'": "5'→3' 折畳み",
+    "Temp. (°C):": "温度 (°C):",
+    "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP拡大 (塩基クリックでミスマッチ) · BE (nt 4–8) · Seed · PAM",
+    "Simulação visual 60fps do pool alélico Wright-Fisher": "ライト-フィッシャー対立遺伝子プールの60fps可視化",
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP拡大 (塩基クリックでミスマッチ) · BE (nt 4–8) · Seed · PAM"
   },
   "patterns": [
     [
@@ -1752,6 +1764,18 @@
     [
       "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
       "潜在スプライス部位の活性化 (ΔScore +$1): 疑似エクソンと PTC → NMD の可能性。"
+    ],
+    [
+      "^100 Meioses \\(400 gametas\\) · Obs: (\\d+) Par\\. / (\\d+) Rec\\. \\(([\\d.]+)%\\) \\| Esp: (\\d+)/(\\d+) · χ² = ([\\d.]+)$",
+      "100回減数分裂 (400配偶子) · 実測: 親型$1 / 組換型$2 ($3%) | 期待: $4/$5 · χ² = $6"
+    ],
+    [
+      " · R-loop: (\\d+) mismatch → Clivagem ~(\\d+)%",
+      " · R-loop: $1ミスマッチ → 切断 ~$2%"
+    ],
+    [
+      "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
+      "遺伝子座Bをドラッグして組換え率を調整 ($1%)"
     ]
   ]
 }

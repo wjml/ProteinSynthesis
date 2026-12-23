@@ -1483,12 +1483,14 @@
                       <option value="f2">F2 (Heterozigoto × Heterozigoto)</option>
                     </select>
                   </label>
+                  <button type="button" class="beta-btn-mini" id="mendel-sim100-btn"><i class="fas fa-random" aria-hidden="true"></i> Simular 100 Meioses</button>
                   <button type="button" class="beta-btn-mini" id="mendel-link-png-btn" title="Exportar esquema de crossing-over em PNG"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                 </div>
                 <div id="link-crossover-svg" class="atlas-svg-stage u-my-10"></div>
                 <div id="link-grid" class="punnett-grid"></div>
                 <div id="link-bars" class="pheno-bars-wrap"></div>
                 <div id="link-summary" class="mendel-summary mono"></div>
+                <div id="link-sim100-out" class="mendel-summary mono" hidden></div>
                 <div class="hydropathy-box u-mt-10">
                   <div class="wb-section-head u-mb-6">
                     <div class="strand-panel-title">MAPEAMENTO DE 3 PONTOS (A–B–C · INTERFERÊNCIA I = 1 − c)</div>
@@ -1586,6 +1588,13 @@
                   </label>
                 </div>
                 <div id="hw-drift-chart"></div>
+                <div class="popgen-controls u-mt-8">
+                  <button type="button" class="beta-btn-mini" id="hw-swarm-play-btn"><i class="fas fa-play" aria-hidden="true"></i> Animar Pool Alélico</button>
+                  <button type="button" class="beta-btn-mini" id="hw-swarm-bottleneck-btn"><i class="fas fa-bolt" aria-hidden="true"></i> Gargalo Agora</button>
+                  <button type="button" class="beta-btn-mini" id="hw-swarm-migrant-btn"><i class="fas fa-random" aria-hidden="true"></i> +20 Migrantes</button>
+                  <span id="hw-swarm-status" class="badge mono">G0 · p=0.60</span>
+                </div>
+                <div id="hw-swarm-stage" class="fx-stage-host hw-swarm-stage" role="img" aria-label="Simulação visual 60fps do pool alélico Wright-Fisher"></div>
               </div>
               <div class="hydropathy-box" data-visible-layers="advanced">
                 <div class="wb-section-head">
@@ -1908,6 +1917,11 @@
                 <div id="pcr-primers-out" class="mendel-summary mono research-out-pre"></div>
                 </div>
                 <div class="lab-canvas-pane">
+                  <div class="popgen-controls u-mb-6">
+                    <button type="button" class="beta-btn-mini" id="gel-play-btn"><i class="fas fa-play" aria-hidden="true"></i> Correr Gel</button>
+                    <label>Voltagem: <input type="range" id="gel-voltage-range" min="60" max="150" step="10" value="100"> <span id="gel-voltage-val" class="mono">100 V</span></label>
+                    <label class="wt-compare-toggle"><input type="checkbox" id="gel-ruler-toggle"> <span>Régua UV</span></label>
+                  </div>
                   <div id="gel-svg-host" class="atlas-svg-stage"></div>
                   <div id="gel-summary-out" class="muted-text mono u-fs-78"></div>
                 </div>
@@ -2215,6 +2229,8 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
                     <button type="button" class="beta-btn-mini" id="rna-fold-preset-anti">Antiterminador trpL (2–3)</button>
                     <button type="button" class="beta-btn-mini" id="rna-fold-load-bench-btn">Usar mRNA da Bancada</button>
                     <button type="button" class="beta-btn-primary" id="rna-fold-run-btn">Dobrar RNA</button>
+                    <button type="button" class="beta-btn-mini" id="rna-fold-play-btn"><i class="fas fa-play" aria-hidden="true"></i> Dobrar 5'→3'</button>
+                    <label>Temp. (°C): <input type="range" id="rna-fold-temp" min="20" max="95" step="5" value="37"> <span id="rna-fold-temp-val" class="mono">37 °C</span></label>
                     <button type="button" class="beta-btn-mini" id="rna-fold-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
                   </div>
                   <label>Sequência de RNA (5'→3', até 80 nt):

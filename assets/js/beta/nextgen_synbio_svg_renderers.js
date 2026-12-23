@@ -20,7 +20,7 @@ function makeSvg(w, h, ariaLabel) {
 /**
  * 1. Arc Plot semicircular de Dobramento Secundário de RNA (Nussinov)
  */
-export function renderRnaFoldingSvg(hostEl, foldRes) {
+export function renderRnaFoldingSvg(hostEl, foldRes, opts = {}) {
   if (!hostEl) return null;
   hostEl.innerHTML = '';
   const W = 640;
@@ -36,13 +36,8 @@ export function renderRnaFoldingSvg(hostEl, foldRes) {
 
   const { rna, dotBracket, pairs, gcPairs = 0, auPairs = 0, guPairs = 0, hairpinCount = 0, pairedPct = 0, deltaG = 0, truncated = false, originalLen = rna.length } = foldRes;
   const n = rna.length;
-
-  // Cabeçalho KPI
-  const kpi = `ΔG estim.: ${deltaG} kcal/mol · Pareado: ${pairedPct}% · G≡C: ${gcPairs} · A=U: ${auPairs} · G·U: ${guPairs} · Grampos: ${hairpinCount}`;
-  svg.appendChild(elSvg('text', { x: 14, y: 20, 'font-size': 9.5, 'font-family': FONT_MONO, 'font-weight': 700, fill: 'var(--fg)' }, kpi));
-  if (truncated) {
-    svg.appendChild(elSvg('text', { x: W - 14, y: 20, 'text-anchor': 'end', 'font-size': 8, 'font-family': FONT_MONO, fill: 'var(--warn)' }, `truncado (${originalLen}→${n} nt)`));
-  }
+  const tempC = Number.isFinite(Number(opts?.tempC)) ? Math.max(20, Math.min(95, Number(opts.tempC))) : 37;
+  const prefixLen = opts?.prefixLen !== null && opts?.prefixLen !== undefined ? Math.max(1, Math.min(n, Math.round(Number(opts.prefixLen)))) : null;
 
   const padL = 26;
   const padR = 26;
@@ -52,28 +47,50 @@ export function renderRnaFoldingSvg(hostEl, foldRes) {
   const maxArcH = 132;
   const xAt = (idx) => Number((padL + idx * step).toFixed(2));
 
-  // Arcos semicirculares (zero cruzamentos garantido por Nussinov)
+  // Arcos semicirculares (zero cruzamentos garantido por Nussinov) + desnaturação térmica por tipo de par
+  let survivingPairs = 0;
   for (const [i, j] of pairs) {
-    const x1 = xAt(i);
-    const x2 = xAt(j);
-    const rx = Math.max(4, (x2 - x1) / 2);
-    const ry = Math.min(maxArcH, rx * 0.85);
+    if (prefixLen !== null && j >= prefixLen) continue;
     const a = rna[i];
     const b = rna[j];
     const isGc = (a === 'G' && b === 'C') || (a === 'C' && b === 'G');
     const isGu = (a === 'G' && b === 'U') || (a === 'U' && b === 'G');
+    const meltMax = isGc ? 82 : (isGu ? 50 : 62);
+    const meltStart = meltMax - 10;
+    if (tempC > meltMax) continue;
+    survivingPairs++;
+    const thermalOp = tempC <= meltStart ? 0.9 : Math.max(0.2, 0.9 * (1 - (tempC - meltStart) / 10));
+    const x1 = xAt(i);
+    const x2 = xAt(j);
+    const rx = Math.max(4, (x2 - x1) / 2);
+    const ry = Math.min(maxArcH, rx * 0.85);
     const stroke = isGc ? 'var(--accent)' : (isGu ? 'var(--warn)' : 'var(--base-a)');
     const attrs = {
       d: `M ${x1} ${baseY - 8} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${x2} ${baseY - 8}`,
       fill: 'none',
       stroke,
       'stroke-width': isGc ? 2.1 : (isGu ? 1.5 : 1.7),
-      opacity: 0.9
+      opacity: thermalOp.toFixed(2)
     };
-    if (isGu) attrs['stroke-dasharray'] = '3 2';
+    if (isGu || tempC > meltStart) attrs['stroke-dasharray'] = '3 2';
     const pathEl = elSvg('path', attrs);
     pathEl.appendChild(elSvg('title', {}, `Par ${a}${i + 1}${isGc ? '≡' : (isGu ? '·' : '=')}${b}${j + 1}`));
     svg.appendChild(pathEl);
+  }
+
+  // Cabeçalho KPI (incluindo temperatura quando diferente de 37 °C)
+  const tempSuffix = tempC !== 37 ? ` · ${tempC} °C (${survivingPairs}/${pairs.length})` : '';
+  const kpi = `ΔG estim.: ${deltaG} kcal/mol · Pareado: ${pairedPct}% · G≡C: ${gcPairs} · A=U: ${auPairs} · G·U: ${guPairs} · Grampos: ${hairpinCount}${tempSuffix}`;
+  svg.appendChild(elSvg('text', { x: 14, y: 20, 'font-size': 9.2, 'font-family': FONT_MONO, 'font-weight': 700, fill: 'var(--fg)' }, kpi));
+  if (truncated) {
+    svg.appendChild(elSvg('text', { x: W - 14, y: 20, 'text-anchor': 'end', 'font-size': 8, 'font-family': FONT_MONO, fill: 'var(--warn)' }, `truncado (${originalLen}→${n} nt)`));
+  }
+
+  // Cursor co-transcricional 5' -> 3' (RNA Polimerase emergindo)
+  if (prefixLen !== null && prefixLen < n) {
+    const px = xAt(prefixLen - 1);
+    svg.appendChild(elSvg('line', { x1: px, y1: 32, x2: px, y2: baseY + 26, stroke: 'var(--enz-topo)', 'stroke-width': 1.6, 'stroke-dasharray': '3 2' }));
+    svg.appendChild(elSvg('text', { x: Math.min(W - 44, px + 4), y: 42, 'font-size': 7.5, 'font-family': FONT_MONO, 'font-weight': 700, fill: 'var(--enz-topo)' }, `RNA Pol (${prefixLen} nt)`));
   }
 
   // Fita 5' -> 3' e dot-bracket
@@ -86,12 +103,23 @@ export function renderRnaFoldingSvg(hostEl, foldRes) {
     const x = xAt(i);
     const base = rna[i];
     const db = dotBracket[i] || '.';
+    const isActive = prefixLen === null || i < prefixLen;
     const color = base === 'G' ? 'var(--base-g)' : (base === 'C' ? 'var(--base-c)' : (base === 'A' ? 'var(--base-a)' : 'var(--base-u)'));
     if (showLetters) {
-      svg.appendChild(elSvg('text', { x, y: baseY + 12, 'text-anchor': 'middle', 'font-size': 8, 'font-family': FONT_MONO, 'font-weight': 700, fill: color }, base));
-      svg.appendChild(elSvg('text', { x, y: baseY + 24, 'text-anchor': 'middle', 'font-size': 8, 'font-family': FONT_MONO, fill: db === '.' ? 'var(--muted)' : 'var(--fg)' }, db));
+      const gNt = elSvg('g', {
+        class: 'rna-nt-hit',
+        'data-rna-nt-idx': String(i),
+        tabindex: '0',
+        role: 'button',
+        'aria-label': `Mutar base ${base}${i + 1}`,
+        opacity: isActive ? '1' : '0.32'
+      });
+      gNt.appendChild(elSvg('rect', { x: Number((x - 6).toFixed(1)), y: baseY + 1, width: 12, height: 26, rx: 3, fill: 'transparent' }));
+      gNt.appendChild(elSvg('text', { x, y: baseY + 12, 'text-anchor': 'middle', 'font-size': 8, 'font-family': FONT_MONO, 'font-weight': 700, fill: color }, base));
+      gNt.appendChild(elSvg('text', { x, y: baseY + 24, 'text-anchor': 'middle', 'font-size': 8, 'font-family': FONT_MONO, fill: db === '.' ? 'var(--muted)' : 'var(--fg)' }, db));
+      svg.appendChild(gNt);
     } else {
-      svg.appendChild(elSvg('rect', { x: Number((x - 2).toFixed(1)), y: baseY + 4, width: 4, height: 6, rx: 1, fill: color }));
+      svg.appendChild(elSvg('rect', { x: Number((x - 2).toFixed(1)), y: baseY + 4, width: 4, height: 6, rx: 1, fill: color, opacity: isActive ? '1' : '0.32' }));
       if (i % 10 === 0 || i === n - 1) {
         svg.appendChild(elSvg('text', { x, y: baseY + 22, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--muted)' }, String(i + 1)));
       }

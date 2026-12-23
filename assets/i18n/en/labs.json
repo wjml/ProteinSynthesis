@@ -1277,7 +1277,19 @@
     "Purificadora (ω < 0,8)": "Purifying (ω < 0.8)",
     "Neutra (≈1,0)": "Neutral (≈1.0)",
     "Positiva (ω > 1,2)": "Positive (ω > 1.2)",
-    "Polimorfismos destacados em vermelho": "Polymorphisms highlighted in red"
+    "Polimorfismos destacados em vermelho": "Polymorphisms highlighted in red",
+    "Correr Gel": "Run Gel",
+    "Voltagem:": "Voltage:",
+    "Régua UV": "UV Ruler",
+    "Animar Pool Alélico": "Animate Allele Pool",
+    "Gargalo Agora": "Bottleneck Now",
+    "+20 Migrantes": "+20 Migrants",
+    "Simular 100 Meioses": "Simulate 100 Meioses",
+    "Dobrar 5'→3'": "Fold 5'→3'",
+    "Temp. (°C):": "Temp. (°C):",
+    "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP INSET (click bases to simulate mismatch) · BE (nt 4–8) · Seed · PAM",
+    "Simulação visual 60fps do pool alélico Wright-Fisher": "60fps visual simulation of the Wright-Fisher allele pool",
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP INSET (click bases to simulate mismatch) · BE (nt 4–8) · Seed · PAM"
   },
   "patterns": [
     [
@@ -1735,6 +1747,18 @@
     [
       "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
       "Cryptic splice-site activation (ΔScore +$1): may create a pseudo-exon and PTC → NMD."
+    ],
+    [
+      "^100 Meioses \\(400 gametas\\) · Obs: (\\d+) Par\\. / (\\d+) Rec\\. \\(([\\d.]+)%\\) \\| Esp: (\\d+)/(\\d+) · χ² = ([\\d.]+)$",
+      "100 Meioses (400 gametes) · Obs: $1 Par. / $2 Rec. ($3%) | Exp: $4/$5 · χ² = $6"
+    ],
+    [
+      " · R-loop: (\\d+) mismatch → Clivagem ~(\\d+)%",
+      " · R-loop: $1 mismatch → Cleavage ~$2%"
+    ],
+    [
+      "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
+      "Drag Locus B to adjust recombination ($1%)"
     ]
   ]
 }

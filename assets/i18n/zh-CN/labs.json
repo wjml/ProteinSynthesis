@@ -1277,7 +1277,19 @@
     "Purificadora (ω < 0,8)": "纯化选择 (ω < 0.8)",
     "Neutra (≈1,0)": "中性 (≈1.0)",
     "Positiva (ω > 1,2)": "正选择 (ω > 1.2)",
-    "Polimorfismos destacados em vermelho": "多态性以红色高亮"
+    "Polimorfismos destacados em vermelho": "多态性以红色高亮",
+    "Correr Gel": "运行凝胶",
+    "Voltagem:": "电压:",
+    "Régua UV": "UV标尺",
+    "Animar Pool Alélico": "演示等位基因池",
+    "Gargalo Agora": "立即瓶颈",
+    "+20 Migrantes": "+20 迁入个体",
+    "Simular 100 Meioses": "模拟100次减数分裂",
+    "Dobrar 5'→3'": "5'→3' 折叠",
+    "Temp. (°C):": "温度 (°C):",
+    "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP放大 (点击碱基模拟错配) · BE (nt 4–8) · Seed · PAM",
+    "Simulação visual 60fps do pool alélico Wright-Fisher": "赖特-费舍尔等位基因池60fps动态模拟",
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP放大 (点击碱基模拟错配) · BE (nt 4–8) · Seed · PAM"
   },
   "patterns": [
     [
@@ -1735,6 +1747,18 @@
     [
       "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
       "隐蔽位点激活 (ΔScore +$1)：可能产生假外显子与 PTC → NMD。"
+    ],
+    [
+      "^100 Meioses \\(400 gametas\\) · Obs: (\\d+) Par\\. / (\\d+) Rec\\. \\(([\\d.]+)%\\) \\| Esp: (\\d+)/(\\d+) · χ² = ([\\d.]+)$",
+      "100次减数分裂 (400配子) · 观测: 亲本$1 / 重组$2 ($3%) | 期望: $4/$5 · χ² = $6"
+    ],
+    [
+      " · R-loop: (\\d+) mismatch → Clivagem ~(\\d+)%",
+      " · R-loop: $1错配 → 切割 ~$2%"
+    ],
+    [
+      "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
+      "拖动基因座B以调整重组率 ($1%)"
     ]
   ]
 }

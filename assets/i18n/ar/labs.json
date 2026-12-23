@@ -1277,7 +1277,19 @@
     "Purificadora (ω < 0,8)": "منقٍ (ω < 0.8)",
     "Neutra (≈1,0)": "محايد (≈1.0)",
     "Positiva (ω > 1,2)": "إيجابي (ω > 1.2)",
-    "Polimorfismos destacados em vermelho": "تعدد الأشكال مميز بالأحمر"
+    "Polimorfismos destacados em vermelho": "تعدد الأشكال مميز بالأحمر",
+    "Correr Gel": "تشغيل الهلام",
+    "Voltagem:": "الجهد:",
+    "Régua UV": "مسطرة UV",
+    "Animar Pool Alélico": "تحريك المجمع الأليلي",
+    "Gargalo Agora": "عنق زجاجة الآن",
+    "+20 Migrantes": "+20 مهاجرًا",
+    "Simular 100 Meioses": "محاكاة 100 انقسام منصف",
+    "Dobrar 5'→3'": "طي 5'→3'",
+    "Temp. (°C):": "الحرارة (°C):",
+    "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "تفصيل R-LOOP (انقر القواعد لمحاكاة عدم التطابق) · BE (4–8) · Seed · PAM",
+    "Simulação visual 60fps do pool alélico Wright-Fisher": "محاكاة بصرية 60fps للمجمع الأليلي رايت–فيشر",
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "تفصيل R-LOOP (انقر القواعد لمحاكاة عدم التطابق) · BE (4–8) · Seed · PAM"
   },
   "patterns": [
     [
@@ -1735,6 +1747,18 @@
     [
       "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
       "تنشيط موقع خفي (ΔScore +$1): قد يولّد إكسوناً زائفاً وPTC → NMD."
+    ],
+    [
+      "^100 Meioses \\(400 gametas\\) · Obs: (\\d+) Par\\. / (\\d+) Rec\\. \\(([\\d.]+)%\\) \\| Esp: (\\d+)/(\\d+) · χ² = ([\\d.]+)$",
+      "100 انقسام منصف (400 مشيج) · مرصود: $1 أبوي / $2 مؤتلف ($3%) | متوقع: $4/$5 · χ² = $6"
+    ],
+    [
+      " · R-loop: (\\d+) mismatch → Clivagem ~(\\d+)%",
+      " · R-loop: $1 عدم تطابق → قص ~$2%"
+    ],
+    [
+      "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
+      "اسحب الموقع B لتعديل إعادة التركيب ($1%)"
     ]
   ]
 }

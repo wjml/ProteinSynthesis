@@ -315,7 +315,7 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
 /* ═══════════════════════════════════════════════════════════════
  * 3. CRISPR-Cas9: MAPA VISUAL DO LOCUS, SEED, CORTE & PAM
  * ═══════════════════════════════════════════════════════════════ */
-export function renderCrisprMap(host, dna, target) {
+export function renderCrisprMap(host, dna, target, opts = {}) {
   if (!host) return;
   host.textContent = '';
   host.hidden = false;
@@ -461,13 +461,16 @@ export function renderCrisprMap(host, dna, target) {
     }, 'DSB (RuvC/HNH)'));
   }
 
-  // Inset ampliado base-a-base (Protospacer 20 nt + Janela Base Editing nt 4–8 + Seed 8 nt + PAM)
+  // Inset ampliado base-a-base (Protospacer 20 nt + Janela Base Editing nt 4–8 + Seed 8 nt + PAM) com Click-to-Mismatch
   const protoSeq = String(target.protospacer || '').slice(0, 20);
   const pamSeq = String(target.pam || '').slice(0, 4);
   const compMap = { A: 'T', T: 'A', C: 'G', G: 'C' };
+  const mismatchSet = opts?.mismatches instanceof Set
+    ? opts.mismatches
+    : new Set(Array.isArray(opts?.mismatches) ? opts.mismatches : []);
   svg.appendChild(elSvg('rect', { x: 16, y: 118, width: 608, height: 64, rx: 8, fill: 'var(--surface)', stroke: 'var(--border)' }));
   svg.appendChild(elSvg('text', { x: 26, y: 131, 'font-size': 7.6, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' },
-    'INSET R-LOOP BASE-A-BASE · Janela BE (nt 4–8) · Seed (8 nt) · PAM'));
+    'INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM'));
   const cellW = 22;
   const insetX0 = 46;
   const fullBases = isCas12a ? `${pamSeq}${protoSeq}` : `${protoSeq}${pamSeq}`;
@@ -476,19 +479,44 @@ export function renderCrisprMap(host, dna, target) {
     x: insetX0 + (protoOff + 3) * cellW - 2, y: 136, width: 5 * cellW + 4, height: 38, rx: 4,
     fill: 'color-mix(in srgb, var(--base-u) 16%, transparent)', stroke: 'var(--base-u)', 'stroke-width': 1, 'stroke-dasharray': '3 2'
   }));
+  let seedMismatchCount = 0;
+  let distalMismatchCount = 0;
   for (let i = 0; i < Math.min(24, fullBases.length); i++) {
     const bx = insetX0 + i * cellW + cellW / 2;
     const nt = fullBases[i];
     const isPamIdx = isCas12a ? i < pamSeq.length : i >= protoSeq.length;
     const pIdx = i - protoOff;
     const isSeed = !isPamIdx && (isCas12a ? pIdx < 8 : pIdx >= protoSeq.length - 8);
-    const clr = isPamIdx ? 'var(--base-t)' : (isSeed ? 'var(--accent)' : 'var(--fg)');
-    svg.appendChild(elSvg('text', { x: bx, y: 149, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': isPamIdx || isSeed ? 800 : 700, 'font-family': 'var(--font-mono)', fill: clr }, nt));
-    svg.appendChild(elSvg('text', { x: bx, y: 161, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)' }, isPamIdx ? '·' : '|'));
-    svg.appendChild(elSvg('text', { x: bx, y: 171, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, compMap[nt] || 'N'));
+    const isMismatch = !isPamIdx && mismatchSet.has(pIdx);
+    if (isMismatch) {
+      if (isSeed) seedMismatchCount++;
+      else distalMismatchCount++;
+    }
+    const clr = isMismatch ? 'var(--danger)' : (isPamIdx ? 'var(--base-t)' : (isSeed ? 'var(--accent)' : 'var(--fg)'));
+    const parentG = !isPamIdx
+      ? elSvg('g', {
+        class: 'crispr-rloop-base',
+        'data-proto-idx': String(pIdx),
+        tabindex: '0',
+        role: 'button',
+        'aria-label': `Protospacer nt ${pIdx + 1} (${nt})`
+      })
+      : elSvg('g');
+    if (isMismatch) {
+      parentG.appendChild(elSvg('rect', { x: bx - 9.5, y: 137, width: 19, height: 37, rx: 4, fill: 'var(--danger-soft)', stroke: 'var(--danger)', 'stroke-width': 1 }));
+    } else if (!isPamIdx) {
+      parentG.appendChild(elSvg('rect', { x: bx - 9.5, y: 137, width: 19, height: 37, rx: 4, fill: 'transparent' }));
+    }
+    parentG.appendChild(elSvg('text', { x: bx, y: 149, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': isPamIdx || isSeed || isMismatch ? 800 : 700, 'font-family': 'var(--font-mono)', fill: clr }, nt));
+    parentG.appendChild(elSvg('text', { x: bx, y: 161, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: isMismatch ? 'var(--danger)' : 'var(--base-u)' }, isPamIdx ? '·' : (isMismatch ? '✕' : '|')));
+    parentG.appendChild(elSvg('text', { x: bx, y: 171, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'var(--font-mono)', fill: isMismatch ? 'var(--danger)' : 'var(--muted)' }, compMap[nt] || 'N'));
+    svg.appendChild(parentG);
   }
-  svg.appendChild(elSvg('text', { x: 24, y: 195, 'font-size': 8.4, 'font-family': 'var(--font-mono)', fill: 'currentColor' },
-    `${isCas12a ? 'Cas12a' : 'SpCas9'} (${target.strand}) · Corte: nt ${target.cutPos} · GC ${target.gc}% (Seed ${target.seedGc}%) · Score ${target.score}%`));
+  const totalMm = seedMismatchCount + distalMismatchCount;
+  const effCleavage = seedMismatchCount >= 2 ? 0 : Math.max(0, Math.round(target.score - seedMismatchCount * 38 - distalMismatchCount * 10));
+  const mmSuffix = totalMm > 0 ? ` · R-loop: ${totalMm} mismatch → Clivagem ~${effCleavage}%` : '';
+  svg.appendChild(elSvg('text', { x: 24, y: 195, 'font-size': 8.4, 'font-family': 'var(--font-mono)', fill: totalMm > 0 && effCleavage <= 20 ? 'var(--danger)' : 'currentColor' },
+    `${isCas12a ? 'Cas12a' : 'SpCas9'} (${target.strand}) · Corte: nt ${target.cutPos} · GC ${target.gc}% (Seed ${target.seedGc}%) · Score ${target.score}%${mmSuffix}`));
 
   host.appendChild(svg);
 }
@@ -689,18 +717,33 @@ export function renderCrossingOverSvg(host, r = 0.2, phase = 'coupling') {
   [51, 100].forEach((cy, i) => {
     svg.appendChild(elSvg('circle', { cx: 44, cy, r: 5.5, fill: 'var(--surface)', stroke: i === 0 ? 'var(--accent)' : 'var(--base-t)', 'stroke-width': 2 }));
   });
-  const drawLocus = (x, y, txt, clr) => {
-    svg.appendChild(elSvg('rect', { x: x - 8, y: y - 7, width: 16, height: 14, rx: 4, fill: 'var(--surface)', stroke: clr, 'stroke-width': 1.4 }));
-    svg.appendChild(elSvg('text', { x, y: y + 3.2, 'text-anchor': 'middle', 'font-size': 8.4, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: clr }, txt));
+  const drawLocus = (parent, x, y, txt, clr) => {
+    parent.appendChild(elSvg('rect', { x: x - 8, y: y - 7, width: 16, height: 14, rx: 4, fill: 'var(--surface)', stroke: clr, 'stroke-width': 1.4 }));
+    parent.appendChild(elSvg('text', { x, y: y + 3.2, 'text-anchor': 'middle', 'font-size': 8.4, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: clr }, txt));
   };
-  drawLocus(locusAX, 43, par1[0], 'var(--accent)');
-  drawLocus(locusAX, 60, par1[0], 'var(--accent)');
-  drawLocus(locusAX, 92, par2[0], 'var(--base-t)');
-  drawLocus(locusAX, 109, par2[0], 'var(--base-t)');
-  drawLocus(locusBX, 43, par1[1], 'var(--accent)');
-  drawLocus(locusBX, 60, rSafe > 0.005 ? par2[1] : par1[1], rSafe > 0.005 ? 'var(--base-t)' : 'var(--accent)');
-  drawLocus(locusBX, 92, rSafe > 0.005 ? par1[1] : par2[1], rSafe > 0.005 ? 'var(--accent)' : 'var(--base-t)');
-  drawLocus(locusBX, 109, par2[1], 'var(--base-t)');
+  drawLocus(svg, locusAX, 43, par1[0], 'var(--accent)');
+  drawLocus(svg, locusAX, 60, par1[0], 'var(--accent)');
+  drawLocus(svg, locusAX, 92, par2[0], 'var(--base-t)');
+  drawLocus(svg, locusAX, 109, par2[0], 'var(--base-t)');
+
+  // Alça interativa arrastável no Lócus B para ajustar taxa de recombinação r diretamente no bivalente
+  const locusBHandle = elSvg('g', {
+    class: 'svg-drag-handle',
+    'data-co-handle': 'locusB',
+    tabindex: '0',
+    role: 'slider',
+    'aria-label': `Arrastar Lócus B para variar recombinação (${(rSafe * 100).toFixed(0)}%)`,
+    'aria-valuemin': '0',
+    'aria-valuemax': '50',
+    'aria-valuenow': String(Math.round(rSafe * 100))
+  });
+  locusBHandle.appendChild(elSvg('rect', { x: locusBX - 13, y: 24, width: 26, height: 96, rx: 6, fill: 'transparent' }));
+  locusBHandle.appendChild(elSvg('text', { x: locusBX, y: 33, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, '↔'));
+  drawLocus(locusBHandle, locusBX, 43, par1[1], 'var(--accent)');
+  drawLocus(locusBHandle, locusBX, 60, rSafe > 0.005 ? par2[1] : par1[1], rSafe > 0.005 ? 'var(--base-t)' : 'var(--accent)');
+  drawLocus(locusBHandle, locusBX, 92, rSafe > 0.005 ? par1[1] : par2[1], rSafe > 0.005 ? 'var(--accent)' : 'var(--base-t)');
+  drawLocus(locusBHandle, locusBX, 109, par2[1], 'var(--base-t)');
+  svg.appendChild(locusBHandle);
 
   // Seta Meiose I + II
   svg.appendChild(elSvg('text', { x: 286, y: 63, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, 'Meiose'));

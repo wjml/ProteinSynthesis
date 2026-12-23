@@ -49,7 +49,27 @@ export function createBasicLabsController({
     $('crispr-png-btn')?.addEventListener('click', () => {
       exportSvgAsPng($('crispr-map-svg')?.querySelector('svg'), 'mapa-crispr.png');
     });
+    const crisprMismatches = new Set();
+    const toggleCrisprMismatch = (el) => {
+      if (!el || !lastCrisprTarget || !lastCrisprCodingDna) return;
+      const idx = Number(el.dataset.protoIdx);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= 20) return;
+      if (crisprMismatches.has(idx)) crisprMismatches.delete(idx);
+      else crisprMismatches.add(idx);
+      renderCrisprMap($('crispr-map-svg'), lastCrisprCodingDna, lastCrisprTarget, { mismatches: crisprMismatches });
+      import('../audio_synth.js').then(({ playScrubDetent }) => playScrubDetent?.()).catch(() => {});
+    };
+    $('crispr-map-svg')?.addEventListener('click', (e) => {
+      const hit = e.target?.closest?.('[data-proto-idx]');
+      if (hit) toggleCrisprMismatch(hit);
+    });
+    $('crispr-map-svg')?.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const hit = e.target?.closest?.('[data-proto-idx]');
+      if (hit) { e.preventDefault(); toggleCrisprMismatch(hit); }
+    });
     const selectCrisprTarget = (codingDna, target) => {
+      if (target !== lastCrisprTarget) crisprMismatches.clear();
       lastCrisprCodingDna = codingDna;
       lastCrisprTarget = target;
       if ($('crispr-base-apply-btn')) $('crispr-base-apply-btn').hidden = true;
@@ -59,7 +79,7 @@ export function createBasicLabsController({
       const isCodingInput = Boolean($('wb-coding-mode')?.checked);
       // Aplica na Bancada respeitando o modo ativo (Codificante 5'->3' ou Molde 3'->5')
       lastCrisprEdited = isCodingInput ? editedCoding : convertCodingToTemplate(editedCoding);
-      renderCrisprMap($('crispr-map-svg'), codingDna, target);
+      renderCrisprMap($('crispr-map-svg'), codingDna, target, { mismatches: crisprMismatches });
       $('crispr-result-box').hidden = false;
       const cutTag = target.cutType === 'staggered' ? "corte escalonado 5'-overhang" : 'corte cego (DSB)';
       const hdrClean = donor.toUpperCase().replace(/[^ATCG]/g, '');
@@ -306,6 +326,7 @@ export function createBasicLabsController({
     $('epistasis-select')?.addEventListener('change', renderEpistasis);
     renderEpistasis();
 
+    let unbindCoDrag = null;
     const renderLinkage = () => {
       const r = Number($('link-r')?.value ?? 0.2);
       const phase = $('link-phase')?.value || 'coupling';
@@ -316,6 +337,28 @@ export function createBasicLabsController({
         $('link-r-val').textContent = isUnlinked ? '50% recomb. (indep.)' : `${res.recombPct}% recomb. (${res.recombPct} u.m. brutas)`;
       }
       renderCrossingOverSvg($('link-crossover-svg'), r, phase);
+      unbindCoDrag?.();
+      unbindCoDrag = null;
+      const coSvg = $('link-crossover-svg')?.querySelector('svg');
+      if (coSvg) {
+        import('../core/explorable_runtime.js').then(({ makeSvgDraggable }) => {
+          if (!coSvg.isConnected) return;
+          unbindCoDrag = makeSvgDraggable(coSvg, '[data-co-handle="locusB"]', {
+            axis: 'x',
+            min: 138,
+            max: 224,
+            step: 4,
+            getCurrent: () => 138 + (Number($('link-r')?.value ?? 0.2) / 0.5) * 86,
+            onDrag: (xPos) => {
+              const newR = Math.round(((xPos - 138) / 86) * 50) / 100;
+              if ($('link-r') && Number($('link-r').value) !== newR) {
+                $('link-r').value = newR.toFixed(2);
+                renderLinkage();
+              }
+            }
+          });
+        }).catch(() => {});
+      }
       const grid = $('link-grid');
       if (!grid) return;
       grid.textContent = '';
@@ -381,6 +424,24 @@ export function createBasicLabsController({
     });
     renderLinkage();
 
+    $('mendel-sim100-btn')?.addEventListener('click', () => {
+      const r = Math.max(0, Math.min(0.5, Number($('link-r')?.value ?? 0.2)));
+      const pChiasma = Math.min(1, 2 * r);
+      let obsPar = 0;
+      let obsRec = 0;
+      for (let i = 0; i < 100; i++) {
+        if (Math.random() < pChiasma) { obsPar += 2; obsRec += 2; }
+        else { obsPar += 4; }
+      }
+      const expPar = 400 * (1 - r);
+      const expRec = 400 * r;
+      const chi2 = expRec > 0 ? (((obsPar - expPar) ** 2) / expPar + ((obsRec - expRec) ** 2) / expRec) : 0;
+      const out = $('link-sim100-out');
+      if (out) {
+        out.hidden = false;
+        out.textContent = `100 Meioses (400 gametas) · Obs: ${obsPar} Par. / ${obsRec} Rec. (${(obsRec / 4).toFixed(1)}%) | Esp: ${expPar.toFixed(0)}/${expRec.toFixed(0)} · χ² = ${chi2.toFixed(2)}`;
+      }
+    });
     $('mendel-link-png-btn')?.addEventListener('click', () => {
       exportSvgAsPng($('link-crossover-svg')?.querySelector('svg'), 'crossing-over-ligacao-proteinsynthesis.png');
     });
@@ -557,6 +618,98 @@ export function createBasicLabsController({
     ['hw-input-mode', 'hw-n'].forEach(id => $(id)?.addEventListener('change', () => { renderHw(); markMissionDone('popgen_hw'); }));
     renderHw();
     renderDrift();
+
+    // Pool Alélico Wright-Fisher 60fps em <canvas 2D> (Onda 2 · v155)
+    const swarmHost = $('hw-swarm-stage');
+    if (swarmHost) {
+      let swarmPool = null;
+      let swarmLayer = null;
+      let swarmPlaying = false;
+      let genTimer = 0;
+      let pendingBottleneck = 0;
+      let pendingMigrants = 0;
+
+      const updateSwarmStatus = () => {
+        const st = $('hw-swarm-status');
+        if (!st || !swarmPool) return;
+        const { AA, Aa, aa } = swarmPool.counts;
+        st.textContent = `G${swarmPool.gen} · p=${swarmPool.p.toFixed(2)} · AA:${AA} Aa:${Aa} aa:${aa}`;
+      };
+
+      const initSwarm = async () => {
+        if (swarmLayer) return;
+        const [{ createWrightFisherPool, stepWrightFisherPool, prefersReducedMotion }, { mountCanvasFxLayer, drawPopulationSwarm }] = await Promise.all([
+          import('../core/explorable_runtime.js'),
+          import('../canvas_fx_layer.js')
+        ]);
+        const p0 = Math.max(0, Math.min(1, numInput('hw-p', 0.6)));
+        swarmPool = createWrightFisherPool({ n: 84, p: p0, width: 560, height: 132 });
+        updateSwarmStatus();
+        swarmLayer = mountCanvasFxLayer(swarmHost, {
+          draw: (ctx, w, h, dt, palette) => {
+            if (!swarmPool) return;
+            const inds = swarmPool.individuals;
+            if (swarmPlaying && !prefersReducedMotion()) {
+              for (let i = 0; i < inds.length; i++) {
+                const it = inds[i];
+                it.x += it.vx * dt;
+                it.y += it.vy * dt;
+                if (it.x < 8 || it.x > w - 8) { it.vx *= -1; it.x = Math.max(8, Math.min(w - 8, it.x)); }
+                if (it.y < 8 || it.y > h - 8) { it.vy *= -1; it.y = Math.max(8, Math.min(h - 8, it.y)); }
+              }
+              genTimer += dt;
+              if (genTimer >= 0.65 || pendingBottleneck > 0 || pendingMigrants > 0) {
+                genTimer = 0;
+                stepWrightFisherPool(swarmPool, {
+                  ne: Math.max(20, numInput('hw-ne', 200)),
+                  wAA: Math.max(0, numInput('hw-w-aa', 1)),
+                  wAa: Math.max(0, numInput('hw-w-ab', 1.15)),
+                  waa: Math.max(0, numInput('hw-w-bb', 0.6)),
+                  migration: Math.max(0, Math.min(0.5, numInput('hw-mig', 0))),
+                  pMigrant: Math.max(0, Math.min(1, numInput('hw-p-mig', 0.5))),
+                  bottleneckN: pendingBottleneck,
+                  injectMigrants: pendingMigrants
+                });
+                pendingBottleneck = 0;
+                pendingMigrants = 0;
+                updateSwarmStatus();
+              }
+            }
+            drawPopulationSwarm(ctx, w, h, inds, palette);
+          }
+        });
+      };
+
+      $('hw-swarm-play-btn')?.addEventListener('click', async () => {
+        await initSwarm();
+        swarmPlaying = !swarmPlaying;
+        if (swarmPlaying) swarmLayer?.start();
+        else swarmLayer?.stop();
+      });
+      $('hw-swarm-bottleneck-btn')?.addEventListener('click', async () => {
+        await initSwarm();
+        pendingBottleneck = 10;
+        if (!swarmPlaying) {
+          const { stepWrightFisherPool } = await import('../core/explorable_runtime.js');
+          stepWrightFisherPool(swarmPool, { bottleneckN: 10 });
+          pendingBottleneck = 0;
+          updateSwarmStatus();
+          swarmLayer?.renderOnce?.();
+        }
+      });
+      $('hw-swarm-migrant-btn')?.addEventListener('click', async () => {
+        await initSwarm();
+        pendingMigrants = 20;
+        if (!swarmPlaying) {
+          const { stepWrightFisherPool } = await import('../core/explorable_runtime.js');
+          stepWrightFisherPool(swarmPool, { pMigrant: Math.max(0, Math.min(1, numInput('hw-p-mig', 0.5))), injectMigrants: 20 });
+          pendingMigrants = 0;
+          updateSwarmStatus();
+          swarmLayer?.renderOnce?.();
+        }
+      });
+      initSwarm().then(() => swarmLayer?.renderOnce?.()).catch(() => {});
+    }
   };
 
   // Heredogramas SVG (5 padrões incl. Mitocondrial + Consanguinidade + Bayes + Sub-aba Construtor Editável NSGC)

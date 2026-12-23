@@ -1277,7 +1277,19 @@
     "Purificadora (ω < 0,8)": "शुद्धिकरण (ω < 0.8)",
     "Neutra (≈1,0)": "तटस्थ (≈1.0)",
     "Positiva (ω > 1,2)": "सकारात्मक (ω > 1.2)",
-    "Polimorfismos destacados em vermelho": "बहुरूपता लाल रंग में चिह्नित"
+    "Polimorfismos destacados em vermelho": "बहुरूपता लाल रंग में चिह्नित",
+    "Correr Gel": "जेल चलाएँ",
+    "Voltagem:": "वोल्टेज:",
+    "Régua UV": "UV पैमाना",
+    "Animar Pool Alélico": "एलील पूल एनिमेट करें",
+    "Gargalo Agora": "बॉटलनेक अभी",
+    "+20 Migrantes": "+20 प्रवासी",
+    "Simular 100 Meioses": "100 अर्धसूत्रीविभाजन सिमुलेट करें",
+    "Dobrar 5'→3'": "5'→3' फोल्ड करें",
+    "Temp. (°C):": "तापमान (°C):",
+    "INSET R-LOOP (clique nas bases p/ simular mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP विवरण (मिसमैच हेतु क्षार क्लिक करें) · BE (nt 4–8) · Seed · PAM",
+    "Simulação visual 60fps do pool alélico Wright-Fisher": "राइट-फिशर एलील पूल का 60fps दृश्य सिमुलेशन",
+    "INSET R-LOOP BASE-A-BASE (clique p/ mismatch) · BE (nt 4–8) · Seed · PAM": "R-LOOP विवरण (मिसमैच हेतु क्षार क्लिक करें) · BE (nt 4–8) · Seed · PAM"
   },
   "patterns": [
     [
@@ -1735,6 +1747,18 @@
     [
       "^Ativação de sítio críptico \\(ΔScore \\+([^)]+)\\): pode gerar pseudo-éxon e PTC → NMD\\.$",
       "क्रिप्टिक साइट सक्रियण (ΔScore +$1): स्यूडो-एक्सॉन व PTC → NMD बन सकता है।"
+    ],
+    [
+      "^100 Meioses \\(400 gametas\\) · Obs: (\\d+) Par\\. / (\\d+) Rec\\. \\(([\\d.]+)%\\) \\| Esp: (\\d+)/(\\d+) · χ² = ([\\d.]+)$",
+      "100 अर्धसूत्रीविभाजन (400 युग्मक) · प्रेक्षित: $1 पैतृक / $2 पुनर्योजी ($3%) | अपेक्षित: $4/$5 · χ² = $6"
+    ],
+    [
+      " · R-loop: (\\d+) mismatch → Clivagem ~(\\d+)%",
+      " · R-loop: $1 मिसमैच → विदलन ~$2%"
+    ],
+    [
+      "^Arrastar Lócus B para variar recombinação \\((\\d+)%\\)$",
+      "पुनर्संयोजन बदलने हेतु लोकस B खींचें ($1%)"
     ]
   ]
 }
