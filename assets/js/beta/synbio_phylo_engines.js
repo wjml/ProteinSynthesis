@@ -181,6 +181,7 @@ export function optimizeCodonUsage(codingDna = '', organism = 'ecoli', { avoidSi
     caiAfter: afterStats.cai,
     gcBefore: beforeStats.gcPct,
     gcAfter: afterStats.gcPct,
+    gcWarning: afterStats.gcPct < 35 || afterStats.gcPct > 65,
     proteinBefore,
     proteinAfter,
     proteinPreserved: proteinBefore === proteinAfter,
@@ -195,6 +196,55 @@ const TYPE_IIS_ENZYMES = {
   BbsI: { site: 'GAAGAC', overhangLen: 4 },
   SapI: { site: 'GCTCTTC', overhangLen: 3 }
 };
+
+export const GOLDEN_GATE_PRESETS = Object.freeze({
+  moclo_valid: {
+    label: 'MoClo Válido (Promotor + RBS + eGFP + Term)',
+    enzyme: 'BsaI',
+    parts: [
+      { name: 'Promotor J23100', sequence: 'GGAGTTGACGGCTAGCTCAGTCCTAGGTACAGTGCTAGCTACT', overhang5: 'GGAG', overhang3: 'TACT' },
+      { name: 'RBS B0034', sequence: 'TACTAAAGAGGAGAAATACTAGAATG', overhang5: 'TACT', overhang3: 'AATG' },
+      { name: 'CDS eGFP (dom.)', sequence: 'AATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGGCTT', overhang5: 'AATG', overhang3: 'GCTT' },
+      { name: 'Terminador B0015', sequence: 'GCTTCCAGGCATCAAATAAAACGAAAGGCTCAGTCGAAAGCGCT', overhang5: 'GCTT', overhang3: 'CGCT' },
+      { name: 'Backbone pUC', sequence: 'CGCTGTCAGACCAAGTTTACTCATATATACTTTAGATTGGAG', overhang5: 'CGCT', overhang3: 'GGAG' }
+    ]
+  },
+  moclo_internal_bsai: {
+    label: 'Falha: Sítio BsaI Interno na CDS (Não Domesticada)',
+    enzyme: 'BsaI',
+    parts: [
+      { name: 'Promotor J23100', sequence: 'GGAGTTGACGGCTAGCTCAGTCCTAGGTACAGTGCTAGCTACT', overhang5: 'GGAG', overhang3: 'TACT' },
+      { name: 'CDS c/ BsaI (GGTCTC)', sequence: 'TACTATGGTGAGCAAGGGTCTCGAGCTGTTCACCGGGGCTT', overhang5: 'TACT', overhang3: 'GCTT' },
+      { name: 'Terminador + Vetor', sequence: 'GCTTCCAGGCATCAAATAAAACGAAAGGCTCAGTCGAAGGAG', overhang5: 'GCTT', overhang3: 'GGAG' }
+    ]
+  }
+});
+
+export const PHYLO_PRESETS = Object.freeze({
+  hbb_orthologs: {
+    label: 'Ortólogos HBB (Seleção Purificadora · ω < 0,3)',
+    fasta: [
+      '>Humano_HBB', 'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAAC',
+      '>Chimpanze_HBB', 'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAAC',
+      '>Camundongo_HBB', 'ATGGTGCACCTGACTGATGCTGAGAAGTCTGCTGTCTCTTGCCTGTGGGGAAAGGTGAAC',
+      '>Bovino_HBB', 'ATGCTGACTGCTGAGGAGAAGGCTGCCGTCACCGCCTTTTGGGGCAAGGTGAAAGTGGA',
+      '>PeixeZebra_HBB', 'ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC'
+    ].join('\n'),
+    cdsA: 'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAAC',
+    cdsB: 'ATGGTACATCTTACCCCAGAAGAAAAATCAGCAGTGACAGCATTATGGGGAAAAGTTAAT'
+  },
+  antigen_positive: {
+    label: 'Domínio Antigênico (Seleção Positiva · ω > 1,5)',
+    fasta: [
+      '>Cepa_Ancestral', 'ATGAACCTGACCAAGGTCTACGAGGACTTCCAGAACCTGATCGGCAAGACCTTC',
+      '>Cepa_Alpha', 'ATGAACCTGACCAAGATCTTCGAGGACTTCCGGAACCTGATCCGCAAGACCTTC',
+      '>Cepa_Beta', 'ATGAACCAGACCAAGATCTTCAAGGACTTCCAGAACCTGATCCGCAACACCTTC',
+      '>Cepa_Delta', 'ATGAACCAGACCAAGATCTTCAAGGACTTCCGGAACCTGATCCGCAGCACCTTC'
+    ].join('\n'),
+    cdsA: 'ATGAACCTGACCAAGGTCTACGAGGACTTCCAGAACCTGATCGGCAAGACCTTC',
+    cdsB: 'ATGAACCAGACCAAGATCTTCAAGGACTTCCGGAACCTGATCCGCAGCACCTTC'
+  }
+});
 
 export function simulateGoldenGateAssembly(parts = [], { enzyme = 'BsaI' } = {}) {
   const enz = TYPE_IIS_ENZYMES[enzyme] || TYPE_IIS_ENZYMES.BsaI;
@@ -236,6 +286,10 @@ export function simulateGoldenGateAssembly(parts = [], { enzyme = 'BsaI' } = {})
     }
     if (seenOverhangs.has(cur.oh3)) {
       errors.push(`Overhang duplicado (${cur.oh3}) compromete especificidade da montagem.`);
+    }
+    const rcOh3 = revComp(cur.oh3);
+    if (rcOh3 !== cur.oh3 && seenOverhangs.has(rcOh3)) {
+      errors.push(`Colisão de reverso-complemento entre overhangs (${cur.oh3} × ${rcOh3}) favorece inversão.`);
     }
     seenOverhangs.add(cur.oh3);
     junctions.push({ from: cur.name, to: next.name, overhang: cur.oh3, compatible });
@@ -386,7 +440,7 @@ function alignPairwiseGlobal(a, b, match = 2, mismatch = -1, gap = -2) {
 function parseMultiEntries(input) {
   if (Array.isArray(input)) {
     return input
-      .map((e, i) => ({ name: String(e.name || `Seq${i + 1}`), sequence: String(e.sequence || '').toUpperCase().replace(/[^A-Z-]/g, '') }))
+      .map((e, i) => ({ name: String(e.name || `Seq${i + 1}`), sequence: String(e.sequence || '').toUpperCase().replace(/[^A-Z-]/g, '').slice(0, 500) }))
       .filter((e) => e.sequence.length > 0)
       .slice(0, 12);
   }
@@ -395,7 +449,7 @@ function parseMultiEntries(input) {
   return blocks.map((b, i) => {
     const lines = b.split(/\r?\n/);
     const name = (lines[0] || `Seq${i + 1}`).trim().split(/\s+/)[0];
-    const sequence = lines.slice(1).join('').toUpperCase().replace(/[^A-Z-]/g, '');
+    const sequence = lines.slice(1).join('').toUpperCase().replace(/[^A-Z-]/g, '').slice(0, 500);
     return { name, sequence };
   }).filter((e) => e.sequence.length > 0).slice(0, 12);
 }
@@ -454,9 +508,10 @@ export function computeMultipleSequenceAlignment(entries) {
       const p = cnt / nonGap;
       if (p > 0) h -= p * Math.log2(p);
     }
+    const occupancy = rows.length > 0 ? nonGap / rows.length : 0;
     consensus += bestCh;
     entropy.push(Number(h.toFixed(4)));
-    bits.push(Number(Math.max(0, maxBits - h).toFixed(4)));
+    bits.push(Number((Math.max(0, maxBits - h) * occupancy).toFixed(4)));
   }
 
   const n = rows.length;
@@ -477,8 +532,9 @@ export function computeMultipleSequenceAlignment(entries) {
         if (a !== b) diffs++;
       }
       const p = valid > 0 ? diffs / valid : 0;
-      const pClamped = Math.min(0.749, p);
-      const jc = pClamped > 0 ? -0.75 * Math.log(1 - (4 / 3) * pClamped) : 0;
+      const jc = isDna
+        ? (p > 0 ? -0.75 * Math.log(1 - (4 / 3) * Math.min(0.749, p)) : 0)
+        : (p > 0 ? -Math.log(1 - Math.min(0.95, p)) : 0);
       pDistance[i][j] = pDistance[j][i] = Number(p.toFixed(4));
       jcDistance[i][j] = jcDistance[j][i] = Number(jc.toFixed(4));
       pairSum += (1 - p) * 100;
@@ -574,7 +630,8 @@ export function computeDnDsRatio(cdsA = '', cdsB = '') {
   const jc = (p) => (p <= 0 ? 0 : -0.75 * Math.log(1 - (4 / 3) * Math.min(0.749, p)));
   const dS = jc(pS);
   const dN = jc(pN);
-  const omega = dS > 0 ? dN / dS : (dN > 0 ? 99 : 1);
+  const omegaInfinite = dS === 0 && dN > 0;
+  const omega = dS > 0 ? dN / dS : (omegaInfinite ? 99 : 1);
   const selectionClass = omega < 0.8 ? 'purificadora' : (omega > 1.2 ? 'positiva' : 'neutra');
 
   return {
@@ -588,6 +645,7 @@ export function computeDnDsRatio(cdsA = '', cdsB = '') {
     dS: Number(dS.toFixed(4)),
     dN: Number(dN.toFixed(4)),
     omega: Number(omega.toFixed(4)),
+    omegaInfinite,
     selectionClass
   };
 }

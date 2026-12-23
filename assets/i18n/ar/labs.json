@@ -1210,7 +1210,52 @@
     "Prime Editing (pegRNA)": "التحرير الأولي (pegRNA)",
     "MMEJ (Micro-homologia)": "MMEJ (التماثل الدقيق)",
     "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "تصميم pegRNA (PBS + RTT) للتحرير الأولي دون DSB",
-    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "التنبؤ بالحذوفات عبر التماثل الدقيق (MMEJ) ومعدل إزاحة الإطار"
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "التنبؤ بالحذوفات عبر التماثل الدقيق (MMEJ) ومعدل إزاحة الإطار",
+    "Biologia Sintética": "البيولوجيا التركيبية",
+    "OTIMIZAÇÃO DE CÓDONS (CAI · SHARP & LI) & GENBANK (.GB)": "تحسين الكودونات (CAI · SHARP & LI) و GENBANK (.GB)",
+    "Importar .gb": "استيراد .gb",
+    "Exportar .gb": "تصدير .gb",
+    "Hospedeiro:": "المضيف:",
+    "E. coli (Procarionte)": "E. coli (بدائية النواة)",
+    "S. cerevisiae (Levedura)": "S. cerevisiae (خميرة)",
+    "H. sapiens (Humano)": "H. sapiens (إنسان)",
+    "Evitar EcoRI (GAATTC)": "تجنب EcoRI (GAATTC)",
+    "Evitar BamHI (GGATCC)": "تجنب BamHI (GGATCC)",
+    "Evitar BsaI (GGTCTC)": "تجنب BsaI (GGTCTC)",
+    "Sequência Codificante (CDS 5'→3'):": "التسلسل المشفر (CDS 5'→3'):",
+    "Otimizar Códons": "تحسين الكودونات",
+    "Aplicar na Bancada": "تطبيق على المنصة",
+    "MONTAGEM GOLDEN GATE (TYPE IIS · BsaI)": "تجميع Golden Gate (النوع IIS · BsaI)",
+    "MoClo Válido (Promotor + RBS + eGFP + Term)": "MoClo صالح (محفز + RBS + eGFP + منهي)",
+    "Falha: Sítio BsaI Interno na CDS": "فشل: موقع BsaI داخلي في CDS",
+    "Simular Golden Gate": "محاكاة Golden Gate",
+    "Dobramento Secundário de RNA (Arc Plot · Modelo Nussinov)": "الطي الثانوي لـ RNA (مخطط الأقواس · نوسينوف)",
+    "Terminador trpL (3–4)": "منهي trpL (3–4)",
+    "Antiterminador trpL (2–3)": "مضاد إنهاء trpL (2–3)",
+    "Usar mRNA da Bancada": "استخدام mRNA من المنصة",
+    "Dobrar RNA": "طي RNA",
+    "Sequência de RNA (5'→3', até 80 nt):": "تسلسل RNA (5'→3'، حتى 80 نوكليوتيد):",
+    "Organismo hospedeiro para otimização de códons": "الكائن المضيف لتحسين الكودونات",
+    "Preset de montagem Golden Gate": "إعداد تجميع Golden Gate",
+    "Perfil de adaptabilidade de códons CAI antes e depois da otimização": "ملف تكيف الكودونات CAI قبل التحسين وبعده",
+    "Mapa circular de montagem Golden Gate Type IIS": "خريطة دائرية لتجميع Golden Gate Type IIS",
+    "Diagrama de arcos de dobramento secundário de RNA": "مخطط أقواس للطي الثانوي لـ RNA",
+    "Proteína 100% preservada ✓": "البروتين محفوظ 100% ✓",
+    "Montagem Golden Gate (Type IIS)": "تجميع Golden Gate (النوع IIS)",
+    "Status: Aprovado ✓": "الحالة: معتمد ✓",
+    "Status: Bloqueado ✕": "الحالة: مرفوض ✕",
+    "Montagem circular cicatriz-livre válida!": "تجميع دائري سليم بلا ندوب!",
+    "Circular ✓": "دائري ✓",
+    "Falha ✕": "فشل ✕",
+    "G≡C (sólido) · A=U (azul) · G·U wobble (tracejado) · Modelo didático Nussinov (sem empilhamento Turner completo)": "G≡C (متصل) · A=U (أزرق) · G·U (متقطع) · نموذج نوسينوف التعليمي",
+    "Tracejado: Original (pontos vermelhos = códons raros w<0.25) · Sólido: Otimizado": "متقطع: الأصلي (نقاط حمراء = كودونات نادرة w<0.25) · متصل: المحسّن",
+    "100% preservada": "محفوظ 100%",
+    "CDS Otimizada (5'→3')": "CDS محسّنة (5'→3')",
+    "Hospedeiro": "المضيف",
+    "Proteína": "البروتين",
+    "Promotor J23100": "محفز J23100",
+    "Terminador B0015": "منهي B0015",
+    "CDS eGFP (dom.)": "CDS eGFP (مهيأة)"
   },
   "patterns": [
     [
@@ -1600,6 +1645,54 @@
     [
       "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
       "⚠ انتهاء الترحيل (خرج من الهلام): $1 — زد النسبة أو قلل الوقت"
+    ],
+    [
+      "^Sítios removidos: (.*)$",
+      "المواقع المزالة: $1"
+    ],
+    [
+      "^Códon raro #(\\d+): w = (.*)$",
+      "كودون نادر #$1: w = $2"
+    ],
+    [
+      "^(\\d+) peças$",
+      "$1 أجزاء"
+    ],
+    [
+      "^Plasmídeo circular montado \\((\\d+) pb, (\\d+) partes, ([^)]+)\\) sem sítios internos\\.$",
+      "تم تجميع البلازميد الدائري ($1 pb، $2 أجزاء، $3) دون مواقع داخلية."
+    ],
+    [
+      "^ΔG estim\\.: (.*) kcal/mol$",
+      "ΔG تقديري: $1 kcal/mol"
+    ],
+    [
+      "^Pareado: (.*)$",
+      "متزاوج: $1"
+    ],
+    [
+      "^Grampos: (.*)$",
+      "دبابيس: $1"
+    ],
+    [
+      "^ΔG estim\\. \\(Nussinov\\): (.*) kcal/mol$",
+      "ΔG تقديري (نوسينوف): $1 kcal/mol"
+    ],
+    [
+      "^(\\d+) pb$",
+      "$1 زوج قاعدي"
+    ],
+    [
+      "^Promotor (.*) \\((\\d+) pb\\)$",
+      "محفز $1 ($2 زوج قاعدي)"
+    ],
+    [
+      "^Terminador (.*) \\((\\d+) pb\\)$",
+      "منهي $1 ($2 زوج قاعدي)"
+    ],
+    [
+      "^(.*) \\((\\d+) pb\\)$",
+      "$1 ($2 زوج قاعدي)"
     ]
   ]
 }

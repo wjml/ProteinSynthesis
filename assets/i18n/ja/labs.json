@@ -1227,7 +1227,52 @@
     "Prime Editing (pegRNA)": "プライム編集 (pegRNA)",
     "MMEJ (Micro-homologia)": "MMEJ（マイクロホモロジー）",
     "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "DSBなしプライム編集用 pegRNA (PBS + RTT) を設計",
-    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "マイクロホモロジー欠失 (MMEJ) とフレームシフト率を予測"
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "マイクロホモロジー欠失 (MMEJ) とフレームシフト率を予測",
+    "Biologia Sintética": "合成生物学",
+    "OTIMIZAÇÃO DE CÓDONS (CAI · SHARP & LI) & GENBANK (.GB)": "コドン最適化 (CAI · SHARP & LI) ＆ GENBANK (.GB)",
+    "Importar .gb": ".gb を読み込む",
+    "Exportar .gb": ".gb を書き出す",
+    "Hospedeiro:": "宿主:",
+    "E. coli (Procarionte)": "E. coli (原核生物)",
+    "S. cerevisiae (Levedura)": "S. cerevisiae (酵母)",
+    "H. sapiens (Humano)": "H. sapiens (ヒト)",
+    "Evitar EcoRI (GAATTC)": "EcoRI を回避 (GAATTC)",
+    "Evitar BamHI (GGATCC)": "BamHI を回避 (GGATCC)",
+    "Evitar BsaI (GGTCTC)": "BsaI を回避 (GGTCTC)",
+    "Sequência Codificante (CDS 5'→3'):": "コード配列 (CDS 5'→3'):",
+    "Otimizar Códons": "コドンを最適化",
+    "Aplicar na Bancada": "ワークベンチに適用",
+    "MONTAGEM GOLDEN GATE (TYPE IIS · BsaI)": "Golden Gate アセンブリ (Type IIS · BsaI)",
+    "MoClo Válido (Promotor + RBS + eGFP + Term)": "有効な MoClo (プロモーター + RBS + eGFP + ターミネーター)",
+    "Falha: Sítio BsaI Interno na CDS": "失敗: CDS 内に BsaI サイトあり",
+    "Simular Golden Gate": "Golden Gate をシミュレート",
+    "Dobramento Secundário de RNA (Arc Plot · Modelo Nussinov)": "RNA 二次構造予測 (アーク図 · Nussinov モデル)",
+    "Terminador trpL (3–4)": "trpL ターミネーター (3–4)",
+    "Antiterminador trpL (2–3)": "trpL アンチターミネーター (2–3)",
+    "Usar mRNA da Bancada": "ワークベンチの mRNA を使用",
+    "Dobrar RNA": "RNA を折りたたむ",
+    "Sequência de RNA (5'→3', até 80 nt):": "RNA 配列 (5'→3'、最大 80 nt):",
+    "Organismo hospedeiro para otimização de códons": "コドン最適化の宿主生物",
+    "Preset de montagem Golden Gate": "Golden Gate アセンブリプリセット",
+    "Perfil de adaptabilidade de códons CAI antes e depois da otimização": "最適化前後の CAI コドン適応プロファイル",
+    "Mapa circular de montagem Golden Gate Type IIS": "Golden Gate Type IIS 環状プラスミドマップ",
+    "Diagrama de arcos de dobramento secundário de RNA": "RNA 二次構造アーク図",
+    "Proteína 100% preservada ✓": "タンパク質 100% 保存 ✓",
+    "Montagem Golden Gate (Type IIS)": "Golden Gate アセンブリ (Type IIS)",
+    "Status: Aprovado ✓": "状態: 合格 ✓",
+    "Status: Bloqueado ✕": "状態: ブロック ✕",
+    "Montagem circular cicatriz-livre válida!": "有効なシームレス環状アセンブリ！",
+    "Circular ✓": "環状 ✓",
+    "Falha ✕": "失敗 ✕",
+    "G≡C (sólido) · A=U (azul) · G·U wobble (tracejado) · Modelo didático Nussinov (sem empilhamento Turner completo)": "G≡C (実線) · A=U (青) · G·U ウォブル (破線) · 教育用 Nussinov モデル",
+    "Tracejado: Original (pontos vermelhos = códons raros w<0.25) · Sólido: Otimizado": "破線: 元配列 (赤点 = レアコドン w<0.25) · 実線: 最適化後",
+    "100% preservada": "100% 保存",
+    "CDS Otimizada (5'→3')": "最適化 CDS (5'→3')",
+    "Hospedeiro": "宿主",
+    "Proteína": "タンパク質",
+    "Promotor J23100": "プロモーター J23100",
+    "Terminador B0015": "ターミネーター B0015",
+    "CDS eGFP (dom.)": "CDS eGFP (調整済)"
   },
   "patterns": [
     [
@@ -1617,6 +1662,54 @@
     [
       "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
       "⚠ ランオフ（ゲル外流出）: $1 — 濃度%を上げるか時間を短縮してください"
+    ],
+    [
+      "^Sítios removidos: (.*)$",
+      "除去サイト数: $1"
+    ],
+    [
+      "^Códon raro #(\\d+): w = (.*)$",
+      "レアコドン #$1: w = $2"
+    ],
+    [
+      "^(\\d+) peças$",
+      "$1 パーツ"
+    ],
+    [
+      "^Plasmídeo circular montado \\((\\d+) pb, (\\d+) partes, ([^)]+)\\) sem sítios internos\\.$",
+      "環状プラスミド組立完了（$1 bp・$2 パーツ・$3、内部サイトなし）。"
+    ],
+    [
+      "^ΔG estim\\.: (.*) kcal/mol$",
+      "推定 ΔG: $1 kcal/mol"
+    ],
+    [
+      "^Pareado: (.*)$",
+      "塩基対率: $1"
+    ],
+    [
+      "^Grampos: (.*)$",
+      "ヘアピン: $1"
+    ],
+    [
+      "^ΔG estim\\. \\(Nussinov\\): (.*) kcal/mol$",
+      "推定 ΔG (Nussinov): $1 kcal/mol"
+    ],
+    [
+      "^(\\d+) pb$",
+      "$1 bp"
+    ],
+    [
+      "^Promotor (.*) \\((\\d+) pb\\)$",
+      "プロモーター $1 ($2 bp)"
+    ],
+    [
+      "^Terminador (.*) \\((\\d+) pb\\)$",
+      "ターミネーター $1 ($2 bp)"
+    ],
+    [
+      "^(.*) \\((\\d+) pb\\)$",
+      "$1 ($2 bp)"
     ]
   ]
 }

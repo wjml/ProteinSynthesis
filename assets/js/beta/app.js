@@ -526,7 +526,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
             btn.addEventListener('click', () => {
               const tab = btn.dataset.resTab;
               document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach(b => b.classList.toggle('active', b === btn));
-              ['pcr', 'sanger', 'pairwise', 'acmg'].forEach((id) => {
+              ['pcr', 'sanger', 'pairwise', 'acmg', 'synbio'].forEach((id) => {
                 const p = $(`research-sub-${id}`);
                 if (p) p.hidden = id !== tab;
               });
@@ -552,6 +552,19 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
       if (target === 'research' && !researchTabsBound) {
         researchTabsBound = true;
         bindAccessibleTablist('#research-mode-tabs', '[data-res-tab]');
+      }
+      if (target === 'research') {
+        import('./nextgen_synbio_studio.js').then(({ mountSynbioSubtab }) => {
+          mountSynbioSubtab?.({
+            getContext: () => ({
+              codingDna: state.currentAnalysis?.complementDna || String($('wb-dna-input')?.value || '').replace(/^>.*$/gm, '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '')
+            }),
+            onApplyEditedDna: (newDna) => getMol().applyEditedDna(newDna),
+            exportSvgAsPng,
+            downloadBlob,
+            showBetaToast
+          });
+        }).catch(() => {});
       }
       refs.researchStudioApi?.mountLab(target);
       const curDnaLen = state.currentAnalysis?.lengthNt || 0;

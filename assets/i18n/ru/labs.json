@@ -1210,7 +1210,52 @@
     "Prime Editing (pegRNA)": "Прайм-редактирование (pegRNA)",
     "MMEJ (Micro-homologia)": "MMEJ (Микрогомология)",
     "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "Спроектировать pegRNA (PBS + RTT) для прайм-редактирования без DSB",
-    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "Предсказать делеции MMEJ по микрогомологии и долю сдвига рамки"
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "Предсказать делеции MMEJ по микрогомологии и долю сдвига рамки",
+    "Biologia Sintética": "Синтетическая биология",
+    "OTIMIZAÇÃO DE CÓDONS (CAI · SHARP & LI) & GENBANK (.GB)": "ОПТИМИЗАЦИЯ КОДОНОВ (CAI · SHARP & LI) И GENBANK (.GB)",
+    "Importar .gb": "Импорт .gb",
+    "Exportar .gb": "Экспорт .gb",
+    "Hospedeiro:": "Хозяин:",
+    "E. coli (Procarionte)": "E. coli (Прокариот)",
+    "S. cerevisiae (Levedura)": "S. cerevisiae (Дрожжи)",
+    "H. sapiens (Humano)": "H. sapiens (Человек)",
+    "Evitar EcoRI (GAATTC)": "Исключить EcoRI (GAATTC)",
+    "Evitar BamHI (GGATCC)": "Исключить BamHI (GGATCC)",
+    "Evitar BsaI (GGTCTC)": "Исключить BsaI (GGTCTC)",
+    "Sequência Codificante (CDS 5'→3'):": "Кодирующая последовательность (CDS 5'→3'):",
+    "Otimizar Códons": "Оптимизировать кодоны",
+    "Aplicar na Bancada": "Применить на стенде",
+    "MONTAGEM GOLDEN GATE (TYPE IIS · BsaI)": "СБОРКА GOLDEN GATE (ТИП IIS · BsaI)",
+    "MoClo Válido (Promotor + RBS + eGFP + Term)": "Валидный MoClo (Промотор + RBS + eGFP + Терм)",
+    "Falha: Sítio BsaI Interno na CDS": "Ошибка: внутренний сайт BsaI в CDS",
+    "Simular Golden Gate": "Симулировать Golden Gate",
+    "Dobramento Secundário de RNA (Arc Plot · Modelo Nussinov)": "Вторичная структура РНК (Arc Plot · Нуссинов)",
+    "Terminador trpL (3–4)": "Терминатор trpL (3–4)",
+    "Antiterminador trpL (2–3)": "Антитерминатор trpL (2–3)",
+    "Usar mRNA da Bancada": "Взять мРНК со стенда",
+    "Dobrar RNA": "Свернуть РНК",
+    "Sequência de RNA (5'→3', até 80 nt):": "Последовательность РНК (5'→3', до 80 нт):",
+    "Organismo hospedeiro para otimização de códons": "Организм-хозяин для оптимизации кодонов",
+    "Preset de montagem Golden Gate": "Пресет сборки Golden Gate",
+    "Perfil de adaptabilidade de códons CAI antes e depois da otimização": "Профиль адаптации кодонов CAI до и после оптимизации",
+    "Mapa circular de montagem Golden Gate Type IIS": "Кольцевая карта сборки Golden Gate Type IIS",
+    "Diagrama de arcos de dobramento secundário de RNA": "Дуговая диаграмма вторичной структуры РНК",
+    "Proteína 100% preservada ✓": "Белок сохранён на 100% ✓",
+    "Montagem Golden Gate (Type IIS)": "Сборка Golden Gate (Тип IIS)",
+    "Status: Aprovado ✓": "Статус: Одобрено ✓",
+    "Status: Bloqueado ✕": "Статус: Заблокировано ✕",
+    "Montagem circular cicatriz-livre válida!": "Бесшовная кольцевая сборка корректна!",
+    "Circular ✓": "Кольцевая ✓",
+    "Falha ✕": "Ошибка ✕",
+    "G≡C (sólido) · A=U (azul) · G·U wobble (tracejado) · Modelo didático Nussinov (sem empilhamento Turner completo)": "G≡C (сплошная) · A=U (синяя) · G·U wobble (пунктир) · Учебная модель Нуссинова (без полного стекинга Тёрнера)",
+    "Tracejado: Original (pontos vermelhos = códons raros w<0.25) · Sólido: Otimizado": "Пунктир: исходная (красные точки = редкие кодоны w<0.25) · Сплошная: оптимизированная",
+    "100% preservada": "сохранён на 100%",
+    "CDS Otimizada (5'→3')": "Оптимизированная CDS (5'→3')",
+    "Hospedeiro": "Хозяин",
+    "Proteína": "Белок",
+    "Promotor J23100": "Промотор J23100",
+    "Terminador B0015": "Терминатор B0015",
+    "CDS eGFP (dom.)": "CDS eGFP (дом.)"
   },
   "patterns": [
     [
@@ -1600,6 +1645,54 @@
     [
       "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
       "⚠ Выход из геля (run-off): $1 — увеличьте % или сократите время"
+    ],
+    [
+      "^Sítios removidos: (.*)$",
+      "Удалено сайтов: $1"
+    ],
+    [
+      "^Códon raro #(\\d+): w = (.*)$",
+      "Редкий кодон #$1: w = $2"
+    ],
+    [
+      "^(\\d+) peças$",
+      "$1 фрагм."
+    ],
+    [
+      "^Plasmídeo circular montado \\((\\d+) pb, (\\d+) partes, ([^)]+)\\) sem sítios internos\\.$",
+      "Кольцевая плазмида собрана ($1 п.н., $2 фрагм., $3) без внутренних сайтов."
+    ],
+    [
+      "^ΔG estim\\.: (.*) kcal/mol$",
+      "Оценка ΔG: $1 ккал/моль"
+    ],
+    [
+      "^Pareado: (.*)$",
+      "Спарено: $1"
+    ],
+    [
+      "^Grampos: (.*)$",
+      "Шпилек: $1"
+    ],
+    [
+      "^ΔG estim\\. \\(Nussinov\\): (.*) kcal/mol$",
+      "Оценка ΔG (Нуссинов): $1 ккал/моль"
+    ],
+    [
+      "^(\\d+) pb$",
+      "$1 п.н."
+    ],
+    [
+      "^Promotor (.*) \\((\\d+) pb\\)$",
+      "Промотор $1 ($2 п.н.)"
+    ],
+    [
+      "^Terminador (.*) \\((\\d+) pb\\)$",
+      "Терминатор $1 ($2 п.н.)"
+    ],
+    [
+      "^(.*) \\((\\d+) pb\\)$",
+      "$1 ($2 п.н.)"
     ]
   ]
 }

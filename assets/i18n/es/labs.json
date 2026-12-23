@@ -1210,7 +1210,52 @@
     "Prime Editing (pegRNA)": "Prime Editing (pegRNA)",
     "MMEJ (Micro-homologia)": "MMEJ (Microhomología)",
     "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "Diseñar pegRNA (PBS + RTT) para Prime Editing sin DSB",
-    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "Predecir deleciones por microhomología (MMEJ) y tasa de frameshift"
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "Predecir deleciones por microhomología (MMEJ) y tasa de frameshift",
+    "Biologia Sintética": "Biología Sintética",
+    "OTIMIZAÇÃO DE CÓDONS (CAI · SHARP & LI) & GENBANK (.GB)": "OPTIMIZACIÓN DE CODONES (CAI · SHARP & LI) Y GENBANK (.GB)",
+    "Importar .gb": "Importar .gb",
+    "Exportar .gb": "Exportar .gb",
+    "Hospedeiro:": "Huésped:",
+    "E. coli (Procarionte)": "E. coli (Procariota)",
+    "S. cerevisiae (Levedura)": "S. cerevisiae (Levadura)",
+    "H. sapiens (Humano)": "H. sapiens (Humano)",
+    "Evitar EcoRI (GAATTC)": "Evitar EcoRI (GAATTC)",
+    "Evitar BamHI (GGATCC)": "Evitar BamHI (GGATCC)",
+    "Evitar BsaI (GGTCTC)": "Evitar BsaI (GGTCTC)",
+    "Sequência Codificante (CDS 5'→3'):": "Secuencia Codificante (CDS 5'→3'):",
+    "Otimizar Códons": "Optimizar Codones",
+    "Aplicar na Bancada": "Aplicar en el Banco",
+    "MONTAGEM GOLDEN GATE (TYPE IIS · BsaI)": "ENSAMBLAJE GOLDEN GATE (TIPO IIS · BsaI)",
+    "MoClo Válido (Promotor + RBS + eGFP + Term)": "MoClo Válido (Promotor + RBS + eGFP + Term)",
+    "Falha: Sítio BsaI Interno na CDS": "Fallo: Sitio BsaI Interno en CDS",
+    "Simular Golden Gate": "Simular Golden Gate",
+    "Dobramento Secundário de RNA (Arc Plot · Modelo Nussinov)": "Plegamiento Secundario de ARN (Arc Plot · Modelo Nussinov)",
+    "Terminador trpL (3–4)": "Terminador trpL (3–4)",
+    "Antiterminador trpL (2–3)": "Antiterminador trpL (2–3)",
+    "Usar mRNA da Bancada": "Usar ARNm del Banco",
+    "Dobrar RNA": "Plegar ARN",
+    "Sequência de RNA (5'→3', até 80 nt):": "Secuencia de ARN (5'→3', hasta 80 nt):",
+    "Organismo hospedeiro para otimização de códons": "Organismo huésped para optimización de codones",
+    "Preset de montagem Golden Gate": "Preset de ensamblaje Golden Gate",
+    "Perfil de adaptabilidade de códons CAI antes e depois da otimização": "Perfil de adaptabilidad de codones CAI antes y después de la optimización",
+    "Mapa circular de montagem Golden Gate Type IIS": "Mapa circular de ensamblaje Golden Gate Tipo IIS",
+    "Diagrama de arcos de dobramento secundário de RNA": "Diagrama de arcos de plegamiento secundario de ARN",
+    "Proteína 100% preservada ✓": "Proteína 100% preservada ✓",
+    "Montagem Golden Gate (Type IIS)": "Ensamblaje Golden Gate (Tipo IIS)",
+    "Status: Aprovado ✓": "Estado: Aprobado ✓",
+    "Status: Bloqueado ✕": "Estado: Bloqueado ✕",
+    "Montagem circular cicatriz-livre válida!": "¡Ensamblaje circular sin cicatrices válido!",
+    "Circular ✓": "Circular ✓",
+    "Falha ✕": "Fallo ✕",
+    "G≡C (sólido) · A=U (azul) · G·U wobble (tracejado) · Modelo didático Nussinov (sem empilhamento Turner completo)": "G≡C (sólido) · A=U (azul) · G·U wobble (discontinuo) · Modelo didáctico Nussinov (sin apilamiento Turner completo)",
+    "Tracejado: Original (pontos vermelhos = códons raros w<0.25) · Sólido: Otimizado": "Discontinuo: Original (puntos rojos = codones raros w<0.25) · Sólido: Optimizado",
+    "100% preservada": "100% preservada",
+    "CDS Otimizada (5'→3')": "CDS Optimizada (5'→3')",
+    "Hospedeiro": "Huésped",
+    "Proteína": "Proteína",
+    "Promotor J23100": "Promotor J23100",
+    "Terminador B0015": "Terminador B0015",
+    "CDS eGFP (dom.)": "CDS eGFP (dom.)"
   },
   "patterns": [
     [
@@ -1600,6 +1645,42 @@
     [
       "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
       "⚠ Run-off (salió del gel): $1 — aumente % o reduzca tiempo"
+    ],
+    [
+      "^Sítios removidos: (.*)$",
+      "Sitios eliminados: $1"
+    ],
+    [
+      "^Códon raro #(\\d+): w = (.*)$",
+      "Codón raro #$1: w = $2"
+    ],
+    [
+      "^(\\d+) peças$",
+      "$1 piezas"
+    ],
+    [
+      "^Plasmídeo circular montado \\((\\d+) pb, (\\d+) partes, ([^)]+)\\) sem sítios internos\\.$",
+      "Plásmido circular ensamblado ($1 pb, $2 partes, $3) sin sitios internos."
+    ],
+    [
+      "^ΔG estim\\.: (.*) kcal/mol$",
+      "ΔG estim.: $1 kcal/mol"
+    ],
+    [
+      "^Pareado: (.*)$",
+      "Emparejado: $1"
+    ],
+    [
+      "^Grampos: (.*)$",
+      "Horquillas: $1"
+    ],
+    [
+      "^ΔG estim\\. \\(Nussinov\\): (.*) kcal/mol$",
+      "ΔG estim. (Nussinov): $1 kcal/mol"
+    ],
+    [
+      "^(\\d+) pb$",
+      "$1 pb"
     ]
   ]
 }

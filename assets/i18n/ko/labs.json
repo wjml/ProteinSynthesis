@@ -1210,7 +1210,52 @@
     "Prime Editing (pegRNA)": "프라임 편집 (pegRNA)",
     "MMEJ (Micro-homologia)": "MMEJ (미세상동)",
     "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "DSB 없는 프라임 편집용 pegRNA (PBS + RTT) 설계",
-    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "미세상동 결실(MMEJ) 및 프레임시프트 비율 예측"
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "미세상동 결실(MMEJ) 및 프레임시프트 비율 예측",
+    "Biologia Sintética": "합성생물학",
+    "OTIMIZAÇÃO DE CÓDONS (CAI · SHARP & LI) & GENBANK (.GB)": "코돈 최적화 (CAI · SHARP & LI) 및 GENBANK (.GB)",
+    "Importar .gb": ".gb 가져오기",
+    "Exportar .gb": ".gb 내보내기",
+    "Hospedeiro:": "숙주:",
+    "E. coli (Procarionte)": "E. coli (원핵생물)",
+    "S. cerevisiae (Levedura)": "S. cerevisiae (효모)",
+    "H. sapiens (Humano)": "H. sapiens (인간)",
+    "Evitar EcoRI (GAATTC)": "EcoRI 회피 (GAATTC)",
+    "Evitar BamHI (GGATCC)": "BamHI 회피 (GGATCC)",
+    "Evitar BsaI (GGTCTC)": "BsaI 회피 (GGTCTC)",
+    "Sequência Codificante (CDS 5'→3'):": "코딩 서열 (CDS 5'→3'):",
+    "Otimizar Códons": "코돈 최적화",
+    "Aplicar na Bancada": "워크벤치에 적용",
+    "MONTAGEM GOLDEN GATE (TYPE IIS · BsaI)": "Golden Gate 조립 (Type IIS · BsaI)",
+    "MoClo Válido (Promotor + RBS + eGFP + Term)": "유효한 MoClo (프로모터 + RBS + eGFP + 종결자)",
+    "Falha: Sítio BsaI Interno na CDS": "실패: CDS 내부 BsaI 부위 존재",
+    "Simular Golden Gate": "Golden Gate 시뮬레이션",
+    "Dobramento Secundário de RNA (Arc Plot · Modelo Nussinov)": "RNA 2차 구조 접힘 (아크 플롯 · Nussinov 모델)",
+    "Terminador trpL (3–4)": "trpL 종결자 (3–4)",
+    "Antiterminador trpL (2–3)": "trpL 항종결자 (2–3)",
+    "Usar mRNA da Bancada": "워크벤치 mRNA 사용",
+    "Dobrar RNA": "RNA 접기",
+    "Sequência de RNA (5'→3', até 80 nt):": "RNA 서열 (5'→3', 최대 80 nt):",
+    "Organismo hospedeiro para otimização de códons": "코돈 최적화 숙주 생물",
+    "Preset de montagem Golden Gate": "Golden Gate 조립 프리셋",
+    "Perfil de adaptabilidade de códons CAI antes e depois da otimização": "최적화 전후 CAI 코돈 적응도 프로파일",
+    "Mapa circular de montagem Golden Gate Type IIS": "Golden Gate Type IIS 원형 플라스미드 지도",
+    "Diagrama de arcos de dobramento secundário de RNA": "RNA 2차 구조 아크 다이어그램",
+    "Proteína 100% preservada ✓": "단백질 100% 보존 ✓",
+    "Montagem Golden Gate (Type IIS)": "Golden Gate 조립 (Type IIS)",
+    "Status: Aprovado ✓": "상태: 통과 ✓",
+    "Status: Bloqueado ✕": "상태: 차단 ✕",
+    "Montagem circular cicatriz-livre válida!": "유효한 무흉터 원형 조립!",
+    "Circular ✓": "원형 ✓",
+    "Falha ✕": "실패 ✕",
+    "G≡C (sólido) · A=U (azul) · G·U wobble (tracejado) · Modelo didático Nussinov (sem empilhamento Turner completo)": "G≡C (실선) · A=U (파랑) · G·U 워블 (점선) · 교육용 Nussinov 모델",
+    "Tracejado: Original (pontos vermelhos = códons raros w<0.25) · Sólido: Otimizado": "점선: 원본 (빨간 점 = 희귀 코돈 w<0.25) · 실선: 최적화",
+    "100% preservada": "100% 보존",
+    "CDS Otimizada (5'→3')": "최적화 CDS (5'→3')",
+    "Hospedeiro": "숙주",
+    "Proteína": "단백질",
+    "Promotor J23100": "프로모터 J23100",
+    "Terminador B0015": "종결자 B0015",
+    "CDS eGFP (dom.)": "CDS eGFP (조정)"
   },
   "patterns": [
     [
@@ -1600,6 +1645,54 @@
     [
       "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
       "⚠ 런오프(겔 이탈): $1 — 농도%를 높이거나 시간을 줄이세요"
+    ],
+    [
+      "^Sítios removidos: (.*)$",
+      "제거된 부위: $1"
+    ],
+    [
+      "^Códon raro #(\\d+): w = (.*)$",
+      "희귀 코돈 #$1: w = $2"
+    ],
+    [
+      "^(\\d+) peças$",
+      "$1개 부품"
+    ],
+    [
+      "^Plasmídeo circular montado \\((\\d+) pb, (\\d+) partes, ([^)]+)\\) sem sítios internos\\.$",
+      "원형 플라스미드 조립 완료 ($1 bp, $2개 부품, $3, 내부 부위 없음)."
+    ],
+    [
+      "^ΔG estim\\.: (.*) kcal/mol$",
+      "추정 ΔG: $1 kcal/mol"
+    ],
+    [
+      "^Pareado: (.*)$",
+      "쌍형성: $1"
+    ],
+    [
+      "^Grampos: (.*)$",
+      "헤어핀: $1"
+    ],
+    [
+      "^ΔG estim\\. \\(Nussinov\\): (.*) kcal/mol$",
+      "추정 ΔG (Nussinov): $1 kcal/mol"
+    ],
+    [
+      "^(\\d+) pb$",
+      "$1 bp"
+    ],
+    [
+      "^Promotor (.*) \\((\\d+) pb\\)$",
+      "프로모터 $1 ($2 bp)"
+    ],
+    [
+      "^Terminador (.*) \\((\\d+) pb\\)$",
+      "종결자 $1 ($2 bp)"
+    ],
+    [
+      "^(.*) \\((\\d+) pb\\)$",
+      "$1 ($2 bp)"
     ]
   ]
 }

@@ -1210,7 +1210,52 @@
     "Prime Editing (pegRNA)": "प्राइम एडिटिंग (pegRNA)",
     "MMEJ (Micro-homologia)": "MMEJ (सूक्ष्म-समरूपता)",
     "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "बिना DSB के प्राइम एडिटिंग हेतु pegRNA (PBS + RTT) डिज़ाइन करें",
-    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "सूक्ष्म-समरूपता विलोपन (MMEJ) और फ़्रेमशिफ़्ट दर का अनुमान लगाएँ"
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "सूक्ष्म-समरूपता विलोपन (MMEJ) और फ़्रेमशिफ़्ट दर का अनुमान लगाएँ",
+    "Biologia Sintética": "सिंथेटिक जीवविज्ञान",
+    "OTIMIZAÇÃO DE CÓDONS (CAI · SHARP & LI) & GENBANK (.GB)": "कोडॉन अनुकूलन (CAI · SHARP & LI) व GENBANK (.GB)",
+    "Importar .gb": ".gb आयात करें",
+    "Exportar .gb": ".gb निर्यात करें",
+    "Hospedeiro:": "मेजबान:",
+    "E. coli (Procarionte)": "E. coli (प्रोकैरियोट)",
+    "S. cerevisiae (Levedura)": "S. cerevisiae (खमीर)",
+    "H. sapiens (Humano)": "H. sapiens (मानव)",
+    "Evitar EcoRI (GAATTC)": "EcoRI से बचें (GAATTC)",
+    "Evitar BamHI (GGATCC)": "BamHI से बचें (GGATCC)",
+    "Evitar BsaI (GGTCTC)": "BsaI से बचें (GGTCTC)",
+    "Sequência Codificante (CDS 5'→3'):": "कोडिंग अनुक्रम (CDS 5'→3'):",
+    "Otimizar Códons": "कोडॉन अनुकूलित करें",
+    "Aplicar na Bancada": "वर्कबेंच पर लागू करें",
+    "MONTAGEM GOLDEN GATE (TYPE IIS · BsaI)": "गोल्डन गेट असेंबली (TYPE IIS · BsaI)",
+    "MoClo Válido (Promotor + RBS + eGFP + Term)": "मान्य MoClo (प्रमोटर + RBS + eGFP + टर्म)",
+    "Falha: Sítio BsaI Interno na CDS": "विफल: CDS में आंतरिक BsaI साइट",
+    "Simular Golden Gate": "गोल्डन गेट सिमुलेट करें",
+    "Dobramento Secundário de RNA (Arc Plot · Modelo Nussinov)": "RNA द्वितीयक संरचना (Arc Plot · नुसिनोव मॉडल)",
+    "Terminador trpL (3–4)": "trpL टर्मिनेटर (3–4)",
+    "Antiterminador trpL (2–3)": "trpL एंटीटर्मिनेटर (2–3)",
+    "Usar mRNA da Bancada": "वर्कबेंच mRNA उपयोग करें",
+    "Dobrar RNA": "RNA फोल्ड करें",
+    "Sequência de RNA (5'→3', até 80 nt):": "RNA अनुक्रम (5'→3', 80 nt तक):",
+    "Organismo hospedeiro para otimização de códons": "कोडॉन अनुकूलन हेतु मेजबान जीव",
+    "Preset de montagem Golden Gate": "गोल्डन गेट असेंबली प्रीसेट",
+    "Perfil de adaptabilidade de códons CAI antes e depois da otimização": "अनुकूलन से पहले व बाद CAI कोडॉन प्रोफ़ाइल",
+    "Mapa circular de montagem Golden Gate Type IIS": "गोल्डन गेट Type IIS वृत्ताकार प्लाज़्मिड मानचित्र",
+    "Diagrama de arcos de dobramento secundário de RNA": "RNA द्वितीयक संरचना आर्क आरेख",
+    "Proteína 100% preservada ✓": "प्रोटीन 100% सुरक्षित ✓",
+    "Montagem Golden Gate (Type IIS)": "गोल्डन गेट असेंबली (Type IIS)",
+    "Status: Aprovado ✓": "स्थिति: स्वीकृत ✓",
+    "Status: Bloqueado ✕": "स्थिति: अवरुद्ध ✕",
+    "Montagem circular cicatriz-livre válida!": "मान्य वृत्ताकार असेंबली!",
+    "Circular ✓": "वृत्ताकार ✓",
+    "Falha ✕": "विफल ✕",
+    "G≡C (sólido) · A=U (azul) · G·U wobble (tracejado) · Modelo didático Nussinov (sem empilhamento Turner completo)": "G≡C (ठोस) · A=U (नीला) · G·U वॉबल (डैश्ड) · शैक्षणिक नुसिनोव मॉडल",
+    "Tracejado: Original (pontos vermelhos = códons raros w<0.25) · Sólido: Otimizado": "डैश्ड: मूल (लाल बिंदु = दुर्लभ कोडॉन w<0.25) · ठोस: अनुकूलित",
+    "100% preservada": "100% सुरक्षित",
+    "CDS Otimizada (5'→3')": "अनुकूलित CDS (5'→3')",
+    "Hospedeiro": "मेजबान",
+    "Proteína": "प्रोटीन",
+    "Promotor J23100": "प्रमोटर J23100",
+    "Terminador B0015": "टर्मिनेटर B0015",
+    "CDS eGFP (dom.)": "CDS eGFP (डोम.)"
   },
   "patterns": [
     [
@@ -1600,6 +1645,54 @@
     [
       "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
       "⚠ रन-ऑफ़ (जेल से बाहर): $1 — % बढ़ाएँ या समय कम करें"
+    ],
+    [
+      "^Sítios removidos: (.*)$",
+      "हटाई गई साइटें: $1"
+    ],
+    [
+      "^Códon raro #(\\d+): w = (.*)$",
+      "दुर्लभ कोडॉन #$1: w = $2"
+    ],
+    [
+      "^(\\d+) peças$",
+      "$1 भाग"
+    ],
+    [
+      "^Plasmídeo circular montado \\((\\d+) pb, (\\d+) partes, ([^)]+)\\) sem sítios internos\\.$",
+      "वृत्ताकार प्लाज़्मिड ($1 bp, $2 भाग, $3) बिना आंतरिक साइट के बना।"
+    ],
+    [
+      "^ΔG estim\\.: (.*) kcal/mol$",
+      "अनुमानित ΔG: $1 kcal/mol"
+    ],
+    [
+      "^Pareado: (.*)$",
+      "युग्मित: $1"
+    ],
+    [
+      "^Grampos: (.*)$",
+      "हेयरपिन: $1"
+    ],
+    [
+      "^ΔG estim\\. \\(Nussinov\\): (.*) kcal/mol$",
+      "अनुमानित ΔG (नुसिनोव): $1 kcal/mol"
+    ],
+    [
+      "^(\\d+) pb$",
+      "$1 bp"
+    ],
+    [
+      "^Promotor (.*) \\((\\d+) pb\\)$",
+      "प्रमोटर $1 ($2 bp)"
+    ],
+    [
+      "^Terminador (.*) \\((\\d+) pb\\)$",
+      "टर्मिनेटर $1 ($2 bp)"
+    ],
+    [
+      "^(.*) \\((\\d+) pb\\)$",
+      "$1 ($2 bp)"
     ]
   ]
 }

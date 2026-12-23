@@ -1210,7 +1210,52 @@
     "Prime Editing (pegRNA)": "引导编辑 (pegRNA)",
     "MMEJ (Micro-homologia)": "MMEJ（微同源末端连接）",
     "Projetar pegRNA (PBS + RTT) para Prime Editing sem DSB": "为无 DSB 引导编辑设计 pegRNA (PBS + RTT)",
-    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "预测微同源介导缺失 (MMEJ) 与移码比例"
+    "Prever deleções por micro-homologia (MMEJ) e taxa de frameshift": "预测微同源介导缺失 (MMEJ) 与移码比例",
+    "Biologia Sintética": "合成生物学",
+    "OTIMIZAÇÃO DE CÓDONS (CAI · SHARP & LI) & GENBANK (.GB)": "密码子优化 (CAI · SHARP & LI) 与 GENBANK (.GB)",
+    "Importar .gb": "导入 .gb",
+    "Exportar .gb": "导出 .gb",
+    "Hospedeiro:": "宿主：",
+    "E. coli (Procarionte)": "E. coli（原核生物）",
+    "S. cerevisiae (Levedura)": "S. cerevisiae（酵母）",
+    "H. sapiens (Humano)": "H. sapiens（人类）",
+    "Evitar EcoRI (GAATTC)": "避开 EcoRI (GAATTC)",
+    "Evitar BamHI (GGATCC)": "避开 BamHI (GGATCC)",
+    "Evitar BsaI (GGTCTC)": "避开 BsaI (GGTCTC)",
+    "Sequência Codificante (CDS 5'→3'):": "编码序列 (CDS 5'→3')：",
+    "Otimizar Códons": "优化密码子",
+    "Aplicar na Bancada": "应用到工作台",
+    "MONTAGEM GOLDEN GATE (TYPE IIS · BsaI)": "Golden Gate 组装 (Type IIS · BsaI)",
+    "MoClo Válido (Promotor + RBS + eGFP + Term)": "有效 MoClo（启动子 + RBS + eGFP + 终止子）",
+    "Falha: Sítio BsaI Interno na CDS": "失败：CDS 内部存在 BsaI 位点",
+    "Simular Golden Gate": "模拟 Golden Gate",
+    "Dobramento Secundário de RNA (Arc Plot · Modelo Nussinov)": "RNA 二级结构折叠（弧形图 · Nussinov 模型）",
+    "Terminador trpL (3–4)": "trpL 终止子 (3–4)",
+    "Antiterminador trpL (2–3)": "trpL 抗终止子 (2–3)",
+    "Usar mRNA da Bancada": "使用工作台 mRNA",
+    "Dobrar RNA": "折叠 RNA",
+    "Sequência de RNA (5'→3', até 80 nt):": "RNA 序列 (5'→3'，最多 80 nt)：",
+    "Organismo hospedeiro para otimização de códons": "密码子优化宿主生物",
+    "Preset de montagem Golden Gate": "Golden Gate 组装预设",
+    "Perfil de adaptabilidade de códons CAI antes e depois da otimização": "优化前后 CAI 密码子适应性曲线",
+    "Mapa circular de montagem Golden Gate Type IIS": "Golden Gate Type IIS 环状质粒图谱",
+    "Diagrama de arcos de dobramento secundário de RNA": "RNA 二级结构弧形图",
+    "Proteína 100% preservada ✓": "蛋白质 100% 保留 ✓",
+    "Montagem Golden Gate (Type IIS)": "Golden Gate 组装 (Type IIS)",
+    "Status: Aprovado ✓": "状态：通过 ✓",
+    "Status: Bloqueado ✕": "状态：受阻 ✕",
+    "Montagem circular cicatriz-livre válida!": "无痕环状组装有效！",
+    "Circular ✓": "环状 ✓",
+    "Falha ✕": "失败 ✕",
+    "G≡C (sólido) · A=U (azul) · G·U wobble (tracejado) · Modelo didático Nussinov (sem empilhamento Turner completo)": "G≡C（实线）· A=U（蓝色）· G·U 摆动（虚线）· 教学用 Nussinov 模型",
+    "Tracejado: Original (pontos vermelhos = códons raros w<0.25) · Sólido: Otimizado": "虚线：原始（红点 = 稀有密码子 w<0.25）· 实线：优化后",
+    "100% preservada": "100% 保留",
+    "CDS Otimizada (5'→3')": "优化后 CDS (5'→3')",
+    "Hospedeiro": "宿主",
+    "Proteína": "蛋白质",
+    "Promotor J23100": "启动子 J23100",
+    "Terminador B0015": "终止子 B0015",
+    "CDS eGFP (dom.)": "CDS eGFP (驯化)"
   },
   "patterns": [
     [
@@ -1600,6 +1645,54 @@
     [
       "^⚠ Run-off \\(saiu do gel\\): (.+) — aumente % ou reduza tempo$",
       "⚠ 跑出凝胶 (Run-off)：$1 — 请提高浓度%或缩短时间"
+    ],
+    [
+      "^Sítios removidos: (.*)$",
+      "已移除位点：$1"
+    ],
+    [
+      "^Códon raro #(\\d+): w = (.*)$",
+      "稀有密码子 #$1：w = $2"
+    ],
+    [
+      "^(\\d+) peças$",
+      "$1 个元件"
+    ],
+    [
+      "^Plasmídeo circular montado \\((\\d+) pb, (\\d+) partes, ([^)]+)\\) sem sítios internos\\.$",
+      "已组装环状质粒（$1 bp，$2 个元件，$3），无内部切点。"
+    ],
+    [
+      "^ΔG estim\\.: (.*) kcal/mol$",
+      "估算 ΔG：$1 kcal/mol"
+    ],
+    [
+      "^Pareado: (.*)$",
+      "配对率：$1"
+    ],
+    [
+      "^Grampos: (.*)$",
+      "发夹数：$1"
+    ],
+    [
+      "^ΔG estim\\. \\(Nussinov\\): (.*) kcal/mol$",
+      "估算 ΔG (Nussinov)：$1 kcal/mol"
+    ],
+    [
+      "^(\\d+) pb$",
+      "$1 bp"
+    ],
+    [
+      "^Promotor (.*) \\((\\d+) pb\\)$",
+      "启动子 $1 ($2 bp)"
+    ],
+    [
+      "^Terminador (.*) \\((\\d+) pb\\)$",
+      "终止子 $1 ($2 bp)"
+    ],
+    [
+      "^(.*) \\((\\d+) pb\\)$",
+      "$1 ($2 bp)"
     ]
   ]
 }

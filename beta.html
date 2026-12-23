@@ -1843,6 +1843,7 @@
                   <button type="button" class="beta-btn-mini" data-res-tab="sanger">Sanger &amp; RT-qPCR</button>
                   <button type="button" class="beta-btn-mini" data-res-tab="pairwise">Alinhamento Pairwise</button>
                   <button type="button" class="beta-btn-mini" data-res-tab="acmg">ACMG / AMP 2015</button>
+                  <button type="button" class="beta-btn-mini" data-res-tab="synbio">Biologia Sintética</button>
                 </div>
               </div>
 
@@ -2047,6 +2048,55 @@
                 </div>
                 <div id="pw-aln-view" class="pw-aln-view mono" aria-live="polite"></div>
               </div>
+
+              <!-- Sub-aba 5: Biologia Sintética (CAI, Otimização de Códons, Golden Gate & GenBank .gb) -->
+              <div id="research-sub-synbio" class="mendel-subpanel" hidden>
+                <div class="wb-section-head">
+                  <div class="strand-panel-title">OTIMIZAÇÃO DE CÓDONS (CAI · SHARP &amp; LI) &amp; GENBANK (.GB)</div>
+                  <div class="wb-compare-group">
+                    <button type="button" class="beta-btn-mini" id="synbio-load-bench-btn">Usar Bancada</button>
+                    <button type="button" class="beta-btn-mini" id="synbio-import-gb-btn"><i class="fas fa-file-import" aria-hidden="true"></i> Importar .gb</button>
+                    <input type="file" id="synbio-gb-file" accept=".gb,.gbk,.genbank,.txt" hidden>
+                    <button type="button" class="beta-btn-mini" id="synbio-export-gb-btn"><i class="fas fa-file-download" aria-hidden="true"></i> Exportar .gb</button>
+                    <button type="button" class="beta-btn-mini" id="synbio-cai-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
+                </div>
+                <div class="popgen-controls u-mb-8">
+                  <label>Hospedeiro:
+                    <select id="synbio-org-select" aria-label="Organismo hospedeiro para otimização de códons">
+                      <option value="ecoli" selected>E. coli (Procarionte)</option>
+                      <option value="yeast">S. cerevisiae (Levedura)</option>
+                      <option value="human">H. sapiens (Humano)</option>
+                    </select>
+                  </label>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="synbio-avoid-ecori" checked> <span>Evitar EcoRI (GAATTC)</span></label>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="synbio-avoid-bamhi" checked> <span>Evitar BamHI (GGATCC)</span></label>
+                  <label class="wt-compare-toggle"><input type="checkbox" id="synbio-avoid-bsai" checked> <span>Evitar BsaI (GGTCTC)</span></label>
+                </div>
+                <label>Sequência Codificante (CDS 5'→3'):
+                  <textarea id="synbio-cds-input" class="beta-textarea mono" rows="2" spellcheck="false">ATGCTAAGGATAGAATTCGGTCTCGGATCCCCTGTGGTGAGCAAGGGCGAGGAGCTGTTCTAA</textarea>
+                </label>
+                <div class="popgen-controls u-mt-8 u-mb-8">
+                  <button type="button" class="beta-btn-primary" id="synbio-opt-btn">Otimizar Códons</button>
+                  <button type="button" class="beta-btn-secondary" id="synbio-apply-bench-btn" disabled>Aplicar na Bancada</button>
+                </div>
+                <div id="synbio-cai-svg-host" class="atlas-svg-stage u-my-8"></div>
+                <div id="synbio-opt-summary" class="mendel-summary mono"></div>
+
+                <div class="wb-section-head u-mt-10">
+                  <div class="strand-panel-title">MONTAGEM GOLDEN GATE (TYPE IIS · BsaI)</div>
+                  <div class="wb-compare-group">
+                    <select id="synbio-gg-preset" aria-label="Preset de montagem Golden Gate">
+                      <option value="moclo_valid" selected>MoClo Válido (Promotor + RBS + eGFP + Term)</option>
+                      <option value="moclo_internal_bsai">Falha: Sítio BsaI Interno na CDS</option>
+                    </select>
+                    <button type="button" class="beta-btn-secondary" id="synbio-gg-run-btn">Simular Golden Gate</button>
+                    <button type="button" class="beta-btn-mini" id="synbio-gg-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
+                </div>
+                <div id="synbio-gg-svg-host" class="atlas-svg-stage u-my-8"></div>
+                <div id="synbio-gg-summary" class="mendel-summary mono"></div>
+              </div>
               <details class="lab-formulas-box">
                 <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Pesquisa &amp; Diagnóstico Molecular)</summary>
                 <ul>
@@ -2135,6 +2185,21 @@
                     <div id="operon-summary-out" class="mendel-summary"></div>
                   </div>
                 </div>
+                <details id="reg-rna-fold-card" class="lab-formulas-box u-mt-10">
+                  <summary><i class="fas fa-dna" aria-hidden="true"></i> Dobramento Secundário de RNA (Arc Plot · Modelo Nussinov)</summary>
+                  <div class="popgen-controls u-mt-8 u-mb-8">
+                    <button type="button" class="beta-btn-mini" id="rna-fold-preset-term">Terminador trpL (3–4)</button>
+                    <button type="button" class="beta-btn-mini" id="rna-fold-preset-anti">Antiterminador trpL (2–3)</button>
+                    <button type="button" class="beta-btn-mini" id="rna-fold-load-bench-btn">Usar mRNA da Bancada</button>
+                    <button type="button" class="beta-btn-primary" id="rna-fold-run-btn">Dobrar RNA</button>
+                    <button type="button" class="beta-btn-mini" id="rna-fold-png-btn"><i class="fas fa-image" aria-hidden="true"></i> PNG</button>
+                  </div>
+                  <label>Sequência de RNA (5'→3', até 80 nt):
+                    <textarea id="rna-fold-input" class="beta-textarea mono" rows="2" spellcheck="false">GGCGUGGUUUCGCCACGCCUUUUUU</textarea>
+                  </label>
+                  <div id="rna-fold-svg-host" class="atlas-svg-stage u-my-8"></div>
+                  <div id="rna-fold-summary" class="mendel-summary mono"></div>
+                </details>
               </div>
 
               <div id="reg-sub-repair" class="mendel-subpanel" hidden>

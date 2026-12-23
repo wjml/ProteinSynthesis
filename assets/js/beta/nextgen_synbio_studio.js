@@ -1,0 +1,182 @@
+/**
+ * assets/js/beta/nextgen_synbio_studio.js
+ * Controlador lazy dos painéis de Biologia Sintética (CAI, Golden Gate, GenBank .gb)
+ * e Dobramento Secundário de RNA (Arc Plot Nussinov) — v152.
+ */
+
+import {
+  CODON_WEIGHT_TABLES,
+  GOLDEN_GATE_PRESETS,
+  optimizeCodonUsage,
+  simulateGoldenGateAssembly,
+  formatGenBankRecord,
+  parseGenBankRecord
+} from './synbio_phylo_engines.js';
+import { foldRnaNussinov } from './genomics_nextgen_engines.js';
+import {
+  renderRnaFoldingSvg,
+  renderCaiProfileSvg,
+  renderGoldenGatePlasmidSvg
+} from './nextgen_synbio_svg_renderers.js';
+import { $ } from './core/dom_utils.js';
+
+const mounted = new Set();
+
+function codonWeightsFor(dna, organism) {
+  const table = CODON_WEIGHT_TABLES[organism] || CODON_WEIGHT_TABLES.ecoli;
+  const clean = String(dna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+  const out = [];
+  for (let i = 0; i + 3 <= clean.length; i += 3) {
+    const c = clean.slice(i, i + 3);
+    if (c === 'TAA' || c === 'TAG' || c === 'TGA') break;
+    out.push(table[c] ?? 0.5);
+  }
+  return out;
+}
+
+export function mountSynbioSubtab({ getContext, onApplyEditedDna, exportSvgAsPng, downloadBlob, showBetaToast } = {}) {
+  if (mounted.has('synbio') || !$('research-sub-synbio')) return;
+  mounted.add('synbio');
+
+  let lastOpt = null;
+  const cdsInput = $('synbio-cds-input');
+  const orgSel = $('synbio-org-select');
+  const caiSvgHost = $('synbio-cai-svg-host');
+  const outBox = $('synbio-opt-summary');
+  const applyBtn = $('synbio-apply-bench-btn');
+
+  const getAvoidSites = () => {
+    const sites = [];
+    if ($('synbio-avoid-ecori')?.checked) sites.push('GAATTC');
+    if ($('synbio-avoid-bamhi')?.checked) sites.push('GGATCC');
+    if ($('synbio-avoid-bsai')?.checked) sites.push('GGTCTC');
+    return sites;
+  };
+
+  const runOptimize = () => {
+    const raw = cdsInput?.value || '';
+    const org = orgSel?.value || 'ecoli';
+    const res = optimizeCodonUsage(raw, org, { avoidSites: getAvoidSites() });
+    lastOpt = res;
+    renderCaiProfileSvg(caiSvgHost, res, codonWeightsFor(res.originalDna, org), codonWeightsFor(res.optimizedDna, org));
+    if (outBox) {
+      outBox.textContent = `Hospedeiro: ${org} | CAI: ${res.caiBefore} → ${res.caiAfter} | GC: ${res.gcBefore}% → ${res.gcAfter}% | Sítios removidos: ${res.sitesRemoved} | Proteína: ${res.proteinPreserved ? '100% preservada' : 'alterada'}\nCDS Otimizada (5'→3'): ${res.optimizedDna || '—'}`;
+    }
+    if (applyBtn) applyBtn.disabled = !res.optimizedDna;
+  };
+
+  $('synbio-load-bench-btn')?.addEventListener('click', () => {
+    const ctx = getContext?.();
+    const seq = ctx?.codingDna || '';
+    if (seq && cdsInput) {
+      cdsInput.value = seq;
+      runOptimize();
+    } else {
+      showBetaToast?.('Carregue uma sequência na Bancada primeiro.', 'fa-info-circle');
+    }
+  });
+  $('synbio-opt-btn')?.addEventListener('click', runOptimize);
+  orgSel?.addEventListener('change', runOptimize);
+
+  applyBtn?.addEventListener('click', () => {
+    if (!lastOpt?.optimizedDna) return;
+    onApplyEditedDna?.(lastOpt.optimizedDna);
+    showBetaToast?.('CDS otimizada aplicada na Bancada Molecular!', 'fa-check-circle');
+  });
+
+  $('synbio-export-gb-btn')?.addEventListener('click', () => {
+    const seq = lastOpt?.optimizedDna || cdsInput?.value || '';
+    if (!seq.trim()) return;
+    const gb = formatGenBankRecord({
+      locus: 'PS_CONSTRUCT',
+      definition: `ProteinSynthesis 3.0 Synthetic CDS (${orgSel?.value || 'ecoli'})`,
+      sequence: seq,
+      topology: 'linear',
+      features: [{ type: 'CDS', start: 1, end: seq.replace(/[^ATCG]/gi, '').length, strand: '+', label: 'Optimized_CDS', gene: 'synCDS' }]
+    });
+    downloadBlob?.(new Blob([gb], { type: 'text/plain;charset=utf-8' }), 'construto-proteinsynthesis.gb');
+    showBetaToast?.('Arquivo GenBank (.gb) exportado!', 'fa-file-download');
+  });
+
+  const gbFile = $('synbio-gb-file');
+  $('synbio-import-gb-btn')?.addEventListener('click', () => gbFile?.click());
+  gbFile?.addEventListener('change', async () => {
+    const file = gbFile.files?.[0];
+    gbFile.value = '';
+    if (!file) return;
+    const text = await file.text();
+    const parsed = parseGenBankRecord(text);
+    if (!parsed.sequence) {
+      showBetaToast?.('Nenhuma sequência encontrada no arquivo .gb.', 'fa-exclamation-triangle');
+      return;
+    }
+    if (cdsInput) cdsInput.value = parsed.sequence;
+    runOptimize();
+    showBetaToast?.(`GenBank carregado: ${parsed.locus || 'LOCUS'} (${parsed.lengthBp} pb).`, 'fa-check-circle');
+  });
+
+  $('synbio-cai-png-btn')?.addEventListener('click', () => {
+    exportSvgAsPng?.(caiSvgHost?.querySelector('svg'), 'otimizacao-codons-cai-proteinsynthesis.png');
+  });
+
+  // Passo 2: Golden Gate (Type IIS)
+  const ggSel = $('synbio-gg-preset');
+  const ggSvgHost = $('synbio-gg-svg-host');
+  const ggOut = $('synbio-gg-summary');
+  const runGoldenGate = () => {
+    const key = ggSel?.value || 'moclo_valid';
+    const preset = GOLDEN_GATE_PRESETS[key] || GOLDEN_GATE_PRESETS.moclo_valid;
+    const res = simulateGoldenGateAssembly(preset.parts, { enzyme: preset.enzyme });
+    renderGoldenGatePlasmidSvg(ggSvgHost, res, preset.parts);
+    if (ggOut) {
+      ggOut.textContent = res.valid
+        ? `Plasmídeo circular montado (${res.lengthBp} pb, ${res.partCount} partes, ${res.enzyme}) sem sítios internos.`
+        : `Falha na montagem (${res.enzyme}): ${res.errors.join(' | ')}`;
+    }
+  };
+  $('synbio-gg-run-btn')?.addEventListener('click', runGoldenGate);
+  ggSel?.addEventListener('change', runGoldenGate);
+  $('synbio-gg-png-btn')?.addEventListener('click', () => {
+    exportSvgAsPng?.(ggSvgHost?.querySelector('svg'), 'golden-gate-plasmid-proteinsynthesis.png');
+  });
+
+  runOptimize();
+  runGoldenGate();
+}
+
+const RNA_FOLD_PRESETS = {
+  trpl_term: 'GGCGUGGUUUCGCCACGCCUUUUUU',
+  trpl_anti: 'CCGCUGGUUCAACCAGCGGAAUGCU'
+};
+
+export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
+  if (mounted.has('rna_fold') || !$('reg-rna-fold-card')) return;
+  mounted.add('rna_fold');
+
+  const input = $('rna-fold-input');
+  const host = $('rna-fold-svg-host');
+  const summary = $('rna-fold-summary');
+
+  const runFold = () => {
+    const res = foldRnaNussinov(input?.value || '', { minLoop: 3, maxLen: 80, filterLonely: true });
+    renderRnaFoldingSvg(host, res);
+    if (summary) {
+      summary.textContent = res.valid
+        ? `Dot-bracket: ${res.dotBracket} | ΔG estim. (Nussinov): ${res.deltaG} kcal/mol | Pareado: ${res.pairedPct}% (${res.gcPairs} G≡C, ${res.auPairs} A=U, ${res.guPairs} G·U).`
+        : 'Insira ao menos 6 bases de RNA (A, U, C, G) para calcular o dobramento.';
+    }
+  };
+
+  $('rna-fold-preset-term')?.addEventListener('click', () => { if (input) input.value = RNA_FOLD_PRESETS.trpl_term; runFold(); });
+  $('rna-fold-preset-anti')?.addEventListener('click', () => { if (input) input.value = RNA_FOLD_PRESETS.trpl_anti; runFold(); });
+  $('rna-fold-load-bench-btn')?.addEventListener('click', () => {
+    const rna = getCurrentRna?.() || '';
+    if (rna && input) { input.value = rna.slice(0, 80); runFold(); }
+  });
+  $('rna-fold-run-btn')?.addEventListener('click', runFold);
+  $('rna-fold-png-btn')?.addEventListener('click', () => {
+    exportSvgAsPng?.(host?.querySelector('svg'), 'dobramento-rna-arcplot-proteinsynthesis.png');
+  });
+
+  runFold();
+}

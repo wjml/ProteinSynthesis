@@ -120,12 +120,45 @@ export function analyzeSequenceSplicing(wtDna = '', mutDna = '') {
   }
 
   const mutScan = scan(mut);
-  const topWt5 = wtScan.donors[0]?.score || 0;
-  const topMut5 = mutScan.donors[0]?.score || 0;
-  const topWt3 = wtScan.acceptors[0]?.score || 0;
-  const topMut3 = mutScan.acceptors[0]?.score || 0;
-  const delta5 = Number((topMut5 - topWt5).toFixed(1));
-  const delta3 = Number((topMut3 - topWt3).toFixed(1));
+  // Comparação pareada por coordenada `pos` (detecta perda real de GT/AG mesmo quando existe outro GT na janela)
+  const pairedEvents = [];
+  let maxDelta5 = 0;
+  let maxDelta3 = 0;
+  for (const d of wtScan.donors) {
+    const i = d.pos - 1;
+    const mutRes = i >= 3 && i + 6 <= mut.length ? scoreSpliceSite5(mut.slice(i - 3, i + 6)) : { score: 0, canonicalGt: false, seq: '' };
+    const delta = Number((mutRes.score - d.score).toFixed(1));
+    pairedEvents.push({ kind: '5ss', pos: d.pos, wtScore: d.score, mutScore: mutRes.score, delta, wtSeq: d.seq, mutSeq: mutRes.seq || '' });
+    if (Math.abs(delta) > Math.abs(maxDelta5)) maxDelta5 = delta;
+  }
+  const wtDonorPos = new Set(wtScan.donors.map((d) => d.pos));
+  for (const md of mutScan.donors) {
+    if (wtDonorPos.has(md.pos)) continue;
+    const i = md.pos - 1;
+    const wtRes = i >= 3 && i + 6 <= wt.length ? scoreSpliceSite5(wt.slice(i - 3, i + 6)) : { score: 0, seq: '' };
+    const delta = Number((md.score - wtRes.score).toFixed(1));
+    pairedEvents.push({ kind: '5ss', pos: md.pos, wtScore: wtRes.score, mutScore: md.score, delta, wtSeq: wtRes.seq || '', mutSeq: md.seq, cryptic: true });
+    if (Math.abs(delta) > Math.abs(maxDelta5)) maxDelta5 = delta;
+  }
+  for (const a of wtScan.acceptors) {
+    const i = a.pos - 1;
+    const mutRes = i >= 12 && i + 3 <= mut.length ? scoreSpliceSite3(mut.slice(i - 12, i + 3)) : { score: 0, canonicalAg: false, seq: '' };
+    const delta = Number((mutRes.score - a.score).toFixed(1));
+    pairedEvents.push({ kind: '3ss', pos: a.pos, wtScore: a.score, mutScore: mutRes.score, delta, wtSeq: a.seq, mutSeq: mutRes.seq || '' });
+    if (Math.abs(delta) > Math.abs(maxDelta3)) maxDelta3 = delta;
+  }
+  const wtAccPos = new Set(wtScan.acceptors.map((a) => a.pos));
+  for (const ma of mutScan.acceptors) {
+    if (wtAccPos.has(ma.pos)) continue;
+    const i = ma.pos - 1;
+    const wtRes = i >= 12 && i + 3 <= wt.length ? scoreSpliceSite3(wt.slice(i - 12, i + 3)) : { score: 0, seq: '' };
+    const delta = Number((ma.score - wtRes.score).toFixed(1));
+    pairedEvents.push({ kind: '3ss', pos: ma.pos, wtScore: wtRes.score, mutScore: ma.score, delta, wtSeq: wtRes.seq || '', mutSeq: ma.seq, cryptic: true });
+    if (Math.abs(delta) > Math.abs(maxDelta3)) maxDelta3 = delta;
+  }
+  pairedEvents.sort((u, v) => Math.abs(v.delta) - Math.abs(u.delta));
+  const delta5 = maxDelta5;
+  const delta3 = maxDelta3;
   const deltaScore = Math.abs(delta5) >= Math.abs(delta3) ? delta5 : delta3;
 
   let classification = 'canonico_intacto';
@@ -145,6 +178,7 @@ export function analyzeSequenceSplicing(wtDna = '', mutDna = '') {
     ...wtScan,
     mutDonors: mutScan.donors,
     mutAcceptors: mutScan.acceptors,
+    pairedEvents: pairedEvents.slice(0, 12),
     compared: true,
     deltaScore,
     classification,
@@ -291,10 +325,13 @@ function pairWeight(a, b) {
   return 0;
 }
 
-export function foldRnaNussinov(rawSeq = '', { minLoop = 3, maxLen = 80 } = {}) {
-  const rna = String(rawSeq || '').toUpperCase().replace(/T/g, 'U').replace(/[^ACGU]/g, '').slice(0, maxLen);
+export function foldRnaNussinov(rawSeq = '', { minLoop = 3, maxLen = 80, filterLonely = true } = {}) {
+  const fullRna = String(rawSeq || '').toUpperCase().replace(/T/g, 'U').replace(/[^ACGU]/g, '');
+  const originalLen = fullRna.length;
+  const truncated = originalLen > maxLen;
+  const rna = fullRna.slice(0, maxLen);
   const n = rna.length;
-  if (n < 6) return { valid: false, rna, dotBracket: '.'.repeat(n), pairs: [], deltaG: 0, pairedPct: 0, hairpinCount: 0 };
+  if (n < 6) return { valid: false, rna, originalLen, truncated, dotBracket: '.'.repeat(n), pairs: [], deltaG: 0, pairedPct: 0, hairpinCount: 0 };
 
   const dp = Array.from({ length: n }, () => new Int16Array(n));
   for (let span = minLoop + 1; span < n; span++) {
@@ -338,12 +375,18 @@ export function foldRnaNussinov(rawSeq = '', { minLoop = 3, maxLen = 80 } = {}) 
     }
   }
 
+  pairs.sort((a, b) => a[0] - b[0]);
+  let finalPairs = pairs;
+  if (filterLonely && pairs.length > 1) {
+    const pairSet = new Set(pairs.map(([i, j]) => `${i}:${j}`));
+    const stacked = pairs.filter(([i, j]) => pairSet.has(`${i + 1}:${j - 1}`) || pairSet.has(`${i - 1}:${j + 1}`));
+    if (stacked.length > 0) finalPairs = stacked;
+  }
   const chars = Array(n).fill('.');
   let gcPairs = 0;
   let auPairs = 0;
   let guPairs = 0;
-  pairs.sort((a, b) => a[0] - b[0]);
-  for (const [i, j] of pairs) {
+  for (const [i, j] of finalPairs) {
     chars[i] = '(';
     chars[j] = ')';
     const w = pairWeight(rna[i], rna[j]);
@@ -353,19 +396,21 @@ export function foldRnaNussinov(rawSeq = '', { minLoop = 3, maxLen = 80 } = {}) 
   }
   const dotBracket = chars.join('');
   const hairpinCount = (dotBracket.match(/\(\.{3,}\)/g) || []).length;
-  const pairedPct = Number((((pairs.length * 2) / n) * 100).toFixed(1));
+  const pairedPct = Number((((finalPairs.length * 2) / n) * 100).toFixed(1));
   const deltaG = Number((-(gcPairs * 2.1 + auPairs * 1.1 + guPairs * 0.6) + hairpinCount * 2.4).toFixed(1));
 
   return {
     valid: true,
     rna,
+    originalLen,
+    truncated,
     dotBracket,
-    pairs,
+    pairs: finalPairs,
     gcPairs,
     auPairs,
     guPairs,
     hairpinCount,
     pairedPct,
-    deltaG: pairs.length ? Math.min(-0.2, deltaG) : 0
+    deltaG: finalPairs.length ? Math.min(-0.2, deltaG) : 0
   };
 }

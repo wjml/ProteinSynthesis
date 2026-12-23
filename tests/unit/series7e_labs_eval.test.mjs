@@ -13,7 +13,7 @@ test('Série 7E — SW v115, split modular advanced_genomics_renderers.js e CSS 
   const labsCss = fs.readFileSync(path.join(root, 'assets/style/beta/labs_research.css'), 'utf8');
   const evalCss = fs.readFileSync(path.join(root, 'assets/style/beta/eval_pedagogy.css'), 'utf8');
 
-  assert.match(sw, /protein-synthesis-beta-v151/);
+  assert.match(sw, /protein-synthesis-beta-v152/);
   assert.match(sw, /advanced_genomics_renderers\.js/);
   assert.ok(agStudio.split('\n').length < 600, 'advanced_genomics_studio.js deve ficar enxuto após split');
   assert.ok(agRend.split('\n').length < 1250, 'advanced_genomics_renderers.js deve ficar < 1250 linhas');
