@@ -1036,9 +1036,10 @@
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "परिपक्व β-ग्लोबिन में Glu6Val (= p.Glu7Val HGVS c.20A>T Met1 विदलन के बाद): ध्रुवीय Val6 पड़ोसी β उपइकाई के Phe85/Leu88 पॉकेट में जुड़ता है (β–β संपर्क)।",
     "Proteína N→C": "प्रोटीन N→C",
     "Promotor TATA Box (-30) + Inr": "TATA बॉक्स (-30) + Inr प्रमोटर",
-    "PNG (Papel)": "PNG (पेपर)",
-    "Exportar figura em PNG (Modo Papel · 300 DPI)": "चित्र PNG में निर्यात करें (पेपर मोड · 300 DPI)",
-    "Exportar figura vetorial SVG editável": "संपादन योग्य वेक्टर SVG चित्र निर्यात करें"
+    "Exportar figura vetorial SVG editável": "संपादन योग्य वेक्टर SVG चित्र निर्यात करें",
+    "Importar .pdb/.cif": ".pdb/.cif आयात करें",
+    "Importar estrutura 3D (.pdb / .cif AlphaFold) com Ramachandran φ/ψ": "रामाचंद्रन φ/ψ के साथ 3D संरचना (.pdb / .cif AlphaFold) आयात करें",
+    "Exportar figura em PNG": "चित्र को PNG में निर्यात करें"
   },
   "patterns": [
     [

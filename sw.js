@@ -1,7 +1,7 @@
-const CACHE_BETA = 'protein-synthesis-beta-v149';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v149';
-const CACHE_STATIC = 'protein-synthesis-static-v149';
-const CACHE_META = 'protein-synthesis-meta-v149';
+const CACHE_BETA = 'protein-synthesis-beta-v150';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v150';
+const CACHE_STATIC = 'protein-synthesis-static-v150';
+const CACHE_META = 'protein-synthesis-meta-v150';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 
@@ -101,6 +101,8 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/studio_transport.js',
   './assets/js/beta/svg_3d_defs.js',
   './assets/js/beta/svg_scene_pool.js',
+  './assets/js/beta/synbio_phylo_engines.js',
+  './assets/js/beta/pdb_ramachandran_engine.js',
   './assets/js/beta/tour_engine.js',
   './assets/js/beta/transcription_renderer.js',
   './assets/js/beta/transcription_studio.js',

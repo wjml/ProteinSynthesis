@@ -32,6 +32,13 @@ const runWithViewTransition = (fn) => {
   }
 };
 
+function applyBootDisplayClasses() {
+  const isEmbed = window.location.pathname.replace(/\/+$/, '') === '/embed'
+    || new URLSearchParams(window.location.search).get('embed') === '1';
+  document.body.classList.toggle('embed-mode', isEmbed);
+  document.body.classList.toggle('reading-comfort', getPref('proteinSynthesis.readingComfort', '0') === '1');
+}
+
 function buildShareActivityUrl({ router, state, refs }) {
   const params = new URLSearchParams();
   const mode = router?.getActiveMode?.() || 'workbench';
@@ -956,6 +963,7 @@ async function init() {
 
   const bootSettings = getAppSettings();
   applyFontScale(bootSettings.fontScale);
+  applyBootDisplayClasses();
   if ($('wb-compare-wt')) $('wb-compare-wt').checked = bootSettings.defaultCompareWt;
   if ($('wb-hydro-window')) $('wb-hydro-window').value = String(bootSettings.hydroWindow);
 

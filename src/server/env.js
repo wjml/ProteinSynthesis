@@ -132,6 +132,7 @@ export function loadEnvConfig(rawEnv = process.env) {
     shutdownTimeoutMs: parseIntClamped(rawEnv.SHUTDOWN_TIMEOUT_MS, 10_000, 1_000, 60_000),
 
     allowedOrigins: parseCsvSet(rawEnv.ALLOWED_ORIGINS, { lowercase: true }),
+    embedAllowedOrigins: parseCsvSet(rawEnv.EMBED_ALLOWED_ORIGINS, { lowercase: true }),
     allowedHosts: parseCsvSet(rawEnv.ALLOWED_HOSTS, { lowercase: true }),
     enableHsts: parseBool(rawEnv.ENABLE_HSTS, isProd),
     requireBootCookie: parseBool(rawEnv.REQUIRE_BOOT_COOKIE, isProd),

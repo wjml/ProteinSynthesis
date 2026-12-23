@@ -913,12 +913,12 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
 
   resetBtn?.addEventListener('click', resetStage);
   document.getElementById('repl-export-png-btn')?.addEventListener('click', () => {
-    const svg = dialog.querySelector('svg');
-    exportSvgAsPng(svg, 'replicacao-dna-proteinsynthesis.png', { scale: 2, paperMode: true, caption: 'ProteinSynthesis 3.0 · Replicação Semiconservativa', scaleBar: '2,0 nm B-DNA' });
+    const svg = repl.sceneSvg || forkTrack?.querySelector('svg');
+    exportSvgAsPng(svg, 'replicacao-dna-proteinsynthesis.png', { scale: 2, withBg: true, caption: 'ProteinSynthesis 3.0 · Replicação Semiconservativa', scaleBar: '2,0 nm B-DNA' });
   });
   document.getElementById('repl-export-svg-btn')?.addEventListener('click', () => {
-    const svg = dialog.querySelector('svg');
-    exportSvgAsFile(svg, 'replicacao-dna-proteinsynthesis.svg', { paperMode: true, caption: 'ProteinSynthesis 3.0 · Replicação Semiconservativa', scaleBar: '2,0 nm B-DNA' });
+    const svg = repl.sceneSvg || forkTrack?.querySelector('svg');
+    exportSvgAsFile(svg, 'replicacao-dna-proteinsynthesis.svg', { withBg: true, caption: 'ProteinSynthesis 3.0 · Replicação Semiconservativa', scaleBar: '2,0 nm B-DNA' });
   });
 
   openTxBridgeBtn?.addEventListener('click', () => {

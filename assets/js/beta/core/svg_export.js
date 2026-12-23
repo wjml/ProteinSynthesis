@@ -25,20 +25,7 @@ export function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const PAPER_TOKEN_OVERRIDES = Object.freeze({
-  '--bg': '#ffffff',
-  '--surface': '#ffffff',
-  '--surface-alt': '#f8fafc',
-  '--fg': '#0f172a',
-  '--text': '#0f172a',
-  '--muted': '#475569',
-  '--border': '#cbd5e1',
-  '--svg-spec-hi': '#ffffff',
-  '--svg-shade-lo': '#090d16',
-  '--svg-shadow-color': '#0f172a'
-});
-
-export function serializeStandaloneSvg(svgEl, { withBg = false, paperMode = false, caption = '', scaleBar = '' } = {}) {
+export function serializeStandaloneSvg(svgEl, { withBg = false, caption = '', scaleBar = '' } = {}) {
   const clone = svgEl.cloneNode(true);
   const rect = svgEl.getBoundingClientRect ? svgEl.getBoundingClientRect() : { width: 640, height: 260 };
   const vb = svgEl.viewBox?.baseVal;
@@ -54,17 +41,17 @@ export function serializeStandaloneSvg(svgEl, { withBg = false, paperMode = fals
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('width', String(w));
   clone.setAttribute('height', String(h));
-  if (hasFooter) {
+  if (hasFooter || !clone.getAttribute('viewBox')) {
     clone.setAttribute('viewBox', `${vbX} ${vbY} ${baseW} ${baseH + footerH}`);
   }
 
   const cs = typeof getComputedStyle === 'function' && typeof document !== 'undefined' && document.body
     ? getComputedStyle(document.body)
     : null;
-  const fgColor = paperMode ? '#0f172a' : (cs?.getPropertyValue('--fg')?.trim() || cs?.color || '#18181b');
-  const surfaceColor = paperMode ? '#ffffff' : (cs?.getPropertyValue('--surface')?.trim() || '#ffffff');
+  const fgColor = cs?.getPropertyValue('--fg')?.trim() || cs?.color || '#18181b';
+  const surfaceColor = cs?.getPropertyValue('--surface')?.trim() || '#ffffff';
 
-  if (withBg || paperMode) {
+  if (withBg) {
     const bgRect = clone.ownerDocument.createElementNS(SVG_NS, 'rect');
     bgRect.setAttribute('x', String(vbX));
     bgRect.setAttribute('y', String(vbY));
@@ -81,7 +68,7 @@ export function serializeStandaloneSvg(svgEl, { withBg = false, paperMode = fals
     line.setAttribute('x2', String(vbX + baseW - 12));
     line.setAttribute('y1', String(yLine));
     line.setAttribute('y2', String(yLine));
-    line.setAttribute('stroke', paperMode ? '#cbd5e1' : (cs?.getPropertyValue('--border')?.trim() || '#cbd5e1'));
+    line.setAttribute('stroke', cs?.getPropertyValue('--border')?.trim() || '#cbd5e1');
     line.setAttribute('stroke-width', '1');
     clone.appendChild(line);
 
@@ -91,7 +78,7 @@ export function serializeStandaloneSvg(svgEl, { withBg = false, paperMode = fals
       capEl.setAttribute('y', String(vbY + baseH + 19));
       capEl.setAttribute('font-size', '10');
       capEl.setAttribute('font-family', 'Inter, system-ui, sans-serif');
-      capEl.setAttribute('fill', paperMode ? '#334155' : fgColor);
+      capEl.setAttribute('fill', fgColor);
       capEl.textContent = String(caption);
       clone.appendChild(capEl);
     }
@@ -102,7 +89,7 @@ export function serializeStandaloneSvg(svgEl, { withBg = false, paperMode = fals
       barEl.setAttribute('text-anchor', 'end');
       barEl.setAttribute('font-size', '9.5');
       barEl.setAttribute('font-family', 'IBM Plex Mono, monospace');
-      barEl.setAttribute('fill', paperMode ? '#475569' : fgColor);
+      barEl.setAttribute('fill', fgColor);
       barEl.textContent = String(scaleBar);
       clone.appendChild(barEl);
     }
@@ -112,9 +99,10 @@ export function serializeStandaloneSvg(svgEl, { withBg = false, paperMode = fals
   const varRe = /var\(\s*(--[a-zA-Z0-9_-]+)(?:\s*,\s*([^()]+))?\s*\)/g;
   for (let pass = 0; pass < 4 && xml.includes('var('); pass++) {
     xml = xml.replace(varRe, (_m, name, fb) => {
-      if (paperMode && name in PAPER_TOKEN_OVERRIDES) return PAPER_TOKEN_OVERRIDES[name];
       const val = cs?.getPropertyValue(name)?.trim();
-      return val || (fb ? fb.trim() : fgColor);
+      const resolved = val || (fb ? fb.trim() : fgColor);
+      // Evita aspas duplas dentro de atributos XML (ex.: --font-mono: "IBM Plex Mono", monospace)
+      return resolved.replace(/"/g, "'");
     });
   }
   xml = resolveColorMixInSvg(xml);
@@ -133,14 +121,33 @@ function resolveColorMixInSvg(xml) {
   } catch { /* ignore */ }
   if (!ctx) return xml;
   const cache = new Map();
-  return xml.replace(/color-mix\([^)]+\)/g, (expr) => {
-    if (cache.has(expr)) return cache.get(expr);
-    ctx.fillStyle = '#010203';
-    ctx.fillStyle = expr;
-    const out = ctx.fillStyle !== '#010203' ? ctx.fillStyle : expr;
-    cache.set(expr, out);
-    return out;
-  });
+  let out = '';
+  let i = 0;
+  while (i < xml.length) {
+    const idx = xml.indexOf('color-mix(', i);
+    if (idx < 0) { out += xml.slice(i); break; }
+    out += xml.slice(i, idx);
+    let depth = 0;
+    let end = idx;
+    for (; end < xml.length; end++) {
+      if (xml[end] === '(') depth++;
+      else if (xml[end] === ')') {
+        depth--;
+        if (depth === 0) { end++; break; }
+      }
+    }
+    const expr = xml.slice(idx, end);
+    let resolved = cache.get(expr);
+    if (resolved === undefined) {
+      ctx.fillStyle = '#010203';
+      ctx.fillStyle = expr;
+      resolved = ctx.fillStyle !== '#010203' ? ctx.fillStyle : expr;
+      cache.set(expr, resolved);
+    }
+    out += resolved;
+    i = end;
+  }
+  return out;
 }
 
 export function exportSvgAsFile(svgEl, filename = 'figura-proteinsynthesis.svg', opts = {}) {
@@ -149,9 +156,9 @@ export function exportSvgAsFile(svgEl, filename = 'figura-proteinsynthesis.svg',
   downloadBlob(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }), filename);
 }
 
-export function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png', { scale = 2, paperMode = false, caption = '', scaleBar = '' } = {}) {
+export function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png', { scale = 2, withBg = true, caption = '', scaleBar = '' } = {}) {
   if (!svgEl) return;
-  const { xml, w, h, surfaceColor } = serializeStandaloneSvg(svgEl, { withBg: paperMode, paperMode, caption, scaleBar });
+  const { xml, w, h, surfaceColor } = serializeStandaloneSvg(svgEl, { withBg, caption, scaleBar });
   const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
   const svgUrl = URL.createObjectURL(svgBlob);
   const img = new Image();
@@ -168,11 +175,15 @@ export function exportSvgAsPng(svgEl, filename = 'grafico-proteinsynthesis.png',
       ctx.drawImage(img, 0, 0, w, h);
       canvas.toBlob((pngBlob) => {
         if (pngBlob) downloadBlob(pngBlob, filename);
+        else showBetaToast('Não foi possível exportar a imagem PNG.', 'fa-exclamation-triangle');
       }, 'image/png');
     }
     URL.revokeObjectURL(svgUrl);
   };
-  img.onerror = () => URL.revokeObjectURL(svgUrl);
+  img.onerror = () => {
+    URL.revokeObjectURL(svgUrl);
+    showBetaToast('Não foi possível exportar a imagem PNG.', 'fa-exclamation-triangle');
+  };
   img.src = svgUrl;
 }
 

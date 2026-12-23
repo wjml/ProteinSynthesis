@@ -1036,9 +1036,10 @@
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "成熟βグロビンにおける Glu6Val (= Met1切断後のp.Glu7Val HGVS c.20A>T): 無極性のVal6が隣接βサブユニットのPhe85/Leu88ポケットに結合 (β–β接触)。",
     "Proteína N→C": "タンパク質 N→C",
     "Promotor TATA Box (-30) + Inr": "TATAボックス (-30) + Inr プロモーター",
-    "PNG (Papel)": "PNG（用紙）",
-    "Exportar figura em PNG (Modo Papel · 300 DPI)": "図を PNG で書き出す（用紙モード・300 DPI）",
-    "Exportar figura vetorial SVG editável": "編集可能なベクター SVG 図を書き出す"
+    "Exportar figura vetorial SVG editável": "編集可能なベクター SVG 図を書き出す",
+    "Importar .pdb/.cif": ".pdb/.cif を読み込む",
+    "Importar estrutura 3D (.pdb / .cif AlphaFold) com Ramachandran φ/ψ": "ラマチャンドラン φ/ψ 付き 3D 構造 (.pdb / .cif AlphaFold) を読み込む",
+    "Exportar figura em PNG": "図を PNG として書き出す"
   },
   "patterns": [
     [

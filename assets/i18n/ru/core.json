@@ -882,9 +882,8 @@
     "coeficiente de endogamia da prole": "коэффициент инбридинга потомства",
     "Sonificação Molecular (Web Audio API · opt-in)": "Молекулярная сонификация (Web Audio API · опция)",
     "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "Режим комфортного чтения / дислексии (широкий интервал)",
-    "PNG (Papel)": "PNG (Бумага)",
-    "Exportar figura em PNG (Modo Papel · 300 DPI)": "Экспортировать рисунок в PNG (режим бумаги · 300 DPI)",
-    "Exportar figura vetorial SVG editável": "Экспортировать редактируемый векторный SVG"
+    "Exportar figura vetorial SVG editável": "Экспортировать редактируемый векторный SVG",
+    "Exportar figura em PNG": "Экспортировать рисунок в PNG"
   },
   "patterns": [
     [

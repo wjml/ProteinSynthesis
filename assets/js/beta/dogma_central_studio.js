@@ -709,12 +709,10 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     animateTransition({ targetP, dur: 320 });
   });
   document.getElementById('dogma-export-png-btn')?.addEventListener('click', () => {
-    const svg = stageEl?.querySelector('svg');
-    exportSvgAsPng(svg, 'dogma-central-proteinsynthesis.png', { scale: 2, paperMode: true, caption: 'ProteinSynthesis 3.0 · Dogma Central Contínuo' });
+    exportSvgAsPng(svgEl, 'dogma-central-proteinsynthesis.png', { scale: 2, withBg: true, caption: 'ProteinSynthesis 3.0 · Dogma Central Contínuo' });
   });
   document.getElementById('dogma-export-svg-btn')?.addEventListener('click', () => {
-    const svg = stageEl?.querySelector('svg');
-    exportSvgAsFile(svg, 'dogma-central-proteinsynthesis.svg', { paperMode: true, caption: 'ProteinSynthesis 3.0 · Dogma Central Contínuo' });
+    exportSvgAsFile(svgEl, 'dogma-central-proteinsynthesis.svg', { withBg: true, caption: 'ProteinSynthesis 3.0 · Dogma Central Contínuo' });
   });
   resetBtn?.addEventListener('click', () => {
     st.zoomedPhase = null;

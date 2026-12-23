@@ -178,8 +178,12 @@ export function createSecurityMiddleware(cfg) {
     }
 
     // 5. Headers de segurança endurecidos
+    const reqPath = req.path.toLowerCase();
+    const isEmbed = reqPath === '/embed' || reqPath === '/embed/';
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'DENY');
+    if (!isEmbed) {
+      res.setHeader('X-Frame-Options', 'DENY');
+    }
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
@@ -189,9 +193,16 @@ export function createSecurityMiddleware(cfg) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
 
-    const reqPath = req.path.toLowerCase();
     const isClassic = reqPath === '/classic' || reqPath === '/classic.html' || reqPath === '/index.html';
-    res.setHeader('Content-Security-Policy', isClassic ? CLASSIC_CSP : BETA_CSP);
+    if (isEmbed) {
+      const extraAncestors = cfg.embedAllowedOrigins && cfg.embedAllowedOrigins.size > 0
+        ? ` ${[...cfg.embedAllowedOrigins].join(' ')}`
+        : '';
+      const embedCsp = BETA_CSP.replace("frame-ancestors 'none'", `frame-ancestors 'self'${extraAncestors}`);
+      res.setHeader('Content-Security-Policy', embedCsp);
+    } else {
+      res.setHeader('Content-Security-Policy', isClassic ? CLASSIC_CSP : BETA_CSP);
+    }
     return next();
   };
 }

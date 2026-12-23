@@ -2,7 +2,7 @@
  * tests/unit/v148_wave2_craft_ux_science.test.mjs
  * Regressão v148 (Onda 2 do Comitê):
  * - Sonificação Molecular Zero-CDN (audio_synth.js)
- * - Exportação de Figuras 300/600 DPI + Modo Papel (svg_export.js) nos 5 estúdios
+ * - Exportação de Figuras PNG/SVG (svg_export.js) nos 5 estúdios
  * - Piso tipográfico SVG >= 7.5px + tokenização var(--font-mono) + iluminação 3D adaptativa
  * - History API (router.js), Refazer Ctrl+Y (molecular_controller.js), Modo Conforto de Leitura / Dislexia
  * - Primer3-lite janela deslizante, Teste Exato de Wigginton HWE, Escape NMD por éxon longo (>400 nt) e ENEM visualSpec
@@ -29,15 +29,29 @@ test('v148: audio_synth.js expõe mapas químicos, default opt-in=false e no-op 
   assert.equal(audio.playFoldingChord(100), false);
 });
 
-test('v148: svg_export.js suporta paperMode, caption/scaleBar, exportSvgAsFile e 5 estúdios conectados', () => {
+test('v148: svg_export.js suporta withBg, caption/scaleBar, sanitização XML, exportSvgAsFile e 5 estúdios conectados', () => {
   const expSrc = fs.readFileSync(path.join(ROOT, 'assets/js/beta/core/svg_export.js'), 'utf8');
-  assert.match(expSrc, /PAPER_TOKEN_OVERRIDES/);
+  assert.doesNotMatch(expSrc, /paperMode|PAPER_TOKEN_OVERRIDES/);
   assert.match(expSrc, /export function exportSvgAsFile/);
-  assert.match(expSrc, /paperMode\s*=\s*false/);
+  assert.match(expSrc, /replace\(\/"\/g,\s*"'"\)/);
 
   const html = fs.readFileSync(path.join(ROOT, 'beta.html'), 'utf8');
+  assert.doesNotMatch(html, /PNG \(Papel\)|Modo Papel|300\s*DPI/i);
   for (const id of ['dogma-export-png-btn', 'ribo-export-png-btn', 'tx-export-png-btn', 'repl-export-png-btn', 'prot-export-png-btn']) {
     assert.ok(html.includes(`id="${id}"`), `Botão ausente em beta.html: ${id}`);
+  }
+
+  for (const rel of [
+    'assets/js/beta/dogma_central_studio.js',
+    'assets/js/beta/ribosome_studio.js',
+    'assets/js/beta/transcription_studio.js',
+    'assets/js/beta/replication_studio.js',
+    'assets/js/beta/protein_structure_studio.js'
+  ]) {
+    const s = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.doesNotMatch(s, /stageEl\?\.\s*querySelector\('svg'\)/, `stageEl indefinido em ${rel}`);
+    assert.doesNotMatch(s, /dialog\.querySelector\('svg'\)/, `dialog.querySelector('svg') captura ícone em ${rel}`);
+    assert.doesNotMatch(s, /paperMode/, `paperMode residual em ${rel}`);
   }
 });
 

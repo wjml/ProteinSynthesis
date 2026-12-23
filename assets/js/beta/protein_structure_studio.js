@@ -574,12 +574,41 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   nextBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(levelTargets[Math.min(4, st.level + 1)]); });
   resetBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(0); });
   document.getElementById('prot-export-png-btn')?.addEventListener('click', () => {
-    const svg = dialog.querySelector('svg');
-    exportSvgAsPng(svg, 'estrutura-proteica-proteinsynthesis.png', { scale: 2, paperMode: true, caption: 'ProteinSynthesis 3.0 · Estrutura Polipeptídica (1ª–4ª Ordem)' });
+    exportSvgAsPng(svgEl, 'estrutura-proteica-proteinsynthesis.png', { scale: 2, withBg: true, caption: 'ProteinSynthesis 3.0 · Estrutura Polipeptídica (1ª–4ª Ordem)' });
   });
   document.getElementById('prot-export-svg-btn')?.addEventListener('click', () => {
-    const svg = dialog.querySelector('svg');
-    exportSvgAsFile(svg, 'estrutura-proteica-proteinsynthesis.svg', { paperMode: true, caption: 'ProteinSynthesis 3.0 · Estrutura Polipeptídica (1ª–4ª Ordem)' });
+    exportSvgAsFile(svgEl, 'estrutura-proteica-proteinsynthesis.svg', { withBg: true, caption: 'ProteinSynthesis 3.0 · Estrutura Polipeptídica (1ª–4ª Ordem)' });
+  });
+  const pdbFileInput = document.getElementById('prot-pdb-file');
+  document.getElementById('prot-import-pdb-btn')?.addEventListener('click', () => {
+    pdbFileInput?.click();
+  });
+  pdbFileInput?.addEventListener('change', async () => {
+    const file = pdbFileInput.files?.[0];
+    pdbFileInput.value = '';
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      if (statusEl) statusEl.textContent = 'Arquivo excede o limite de 2 MB para visualização 3D local.';
+      return;
+    }
+    try {
+      const rawText = await file.text();
+      const { parsePdbOrCif, renderPdbBackboneSvg } = await import('./pdb_ramachandran_engine.js');
+      const parsed = parsePdbOrCif(rawText);
+      if (!parsed.residueCount) {
+        if (statusEl) statusEl.textContent = 'Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.';
+        return;
+      }
+      stopAnim();
+      stopThermal();
+      stopAllosteric();
+      const res = renderPdbBackboneSvg(svgEl, parsed);
+      const r = res?.rama;
+      st.lastStatusText = `Estrutura 3D carregada (${parsed.format.toUpperCase()}): ${parsed.title} · ${parsed.residueCount} resíduos (${parsed.chains.length} cadeia(s)) · Ramachandran α ${r?.alphaPct ?? 0}% / β ${r?.betaPct ?? 0}% / Fav ${r?.favoredPct ?? 0}%.`;
+      if (statusEl) statusEl.textContent = st.lastStatusText;
+    } catch {
+      if (statusEl) statusEl.textContent = 'Falha ao interpretar arquivo .pdb/.cif.';
+    }
   });
 
   createStudioTransport({

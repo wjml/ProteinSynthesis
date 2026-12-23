@@ -882,9 +882,8 @@
     "coeficiente de endogamia da prole": "coefficiente di consanguineità della prole",
     "Sonificação Molecular (Web Audio API · opt-in)": "Sonificazione molecolare (Web Audio API · opzionale)",
     "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "Modalità Comfort di lettura / Dislessia (spaziatura ampia)",
-    "PNG (Papel)": "PNG (Carta)",
-    "Exportar figura em PNG (Modo Papel · 300 DPI)": "Esporta figura in PNG (Modalità Carta · 300 DPI)",
-    "Exportar figura vetorial SVG editável": "Esporta figura vettoriale SVG modificabile"
+    "Exportar figura vetorial SVG editável": "Esporta figura vettoriale SVG modificabile",
+    "Exportar figura em PNG": "Esporta figura in PNG"
   },
   "patterns": [
     [

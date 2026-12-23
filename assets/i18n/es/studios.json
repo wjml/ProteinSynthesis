@@ -1036,9 +1036,10 @@
     "Glu6Val na β-globina madura (= p.Glu7Val HGVS c.20A>T após clivagem de Met1): Val6 apolar acopla no bolso Phe85/Leu88 da subunidade β vizinha (contato β–β).": "Glu6Val en la β-globina madura (= p.Glu7Val HGVS c.20A>T tras escisión de Met1): Val6 apolar acopla en el bolsillo Phe85/Leu88 de la subunidad β vecina (contacto β–β).",
     "Proteína N→C": "Proteína N→C",
     "Promotor TATA Box (-30) + Inr": "Promotor Caja TATA (-30) + Inr",
-    "PNG (Papel)": "PNG (Papel)",
-    "Exportar figura em PNG (Modo Papel · 300 DPI)": "Exportar figura en PNG (Modo Papel · 300 DPI)",
-    "Exportar figura vetorial SVG editável": "Exportar figura vectorial SVG editable"
+    "Exportar figura vetorial SVG editável": "Exportar figura vectorial SVG editable",
+    "Importar .pdb/.cif": "Importar .pdb/.cif",
+    "Importar estrutura 3D (.pdb / .cif AlphaFold) com Ramachandran φ/ψ": "Importar estructura 3D (.pdb / .cif AlphaFold) con Ramachandran φ/ψ",
+    "Exportar figura em PNG": "Exportar figura en PNG"
   },
   "patterns": [
     [

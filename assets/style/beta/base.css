@@ -273,6 +273,14 @@ body.reading-comfort .concept-card p {
   max-width: 65ch;
 }
 
+/* Modo LMS / Embed chromeless (/embed ou ?embed=1) (v150) */
+body.embed-mode .beta-topbar {
+  display: none !important;
+}
+body.embed-mode .beta-main {
+  padding-top: 10px;
+}
+
 /* Suporte de alto contraste do sistema (Windows High Contrast / forced-colors) */
 @media (forced-colors: active) {
   svg text {

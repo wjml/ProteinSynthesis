@@ -129,7 +129,7 @@ export function createApp(cfg = env) {
   };
 
   // Visualização padrão: ProteinSynthesis 3.0 na raiz (/), preservando clássico em /classic e /index.html
-  app.get(['/', '/beta', '/beta.html'], (req, res) => {
+  app.get(['/', '/beta', '/beta.html', '/embed', '/embed/'], (req, res) => {
     setBootCookie(req, res);
     if (useDist) {
       return sendPrecompressedFile(req, res, path.join(distDir, 'beta.html'), {
@@ -247,6 +247,49 @@ export function createApp(cfg = env) {
 
   app.get('/api/v1/catalog/diseases', (req, res) => {
     res.json({ items: DISEASE_CATALOG });
+  });
+
+  app.get('/api/v1/openapi.json', (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.json({
+      openapi: '3.1.0',
+      info: {
+        title: 'ProteinSynthesis 3.0 API',
+        version: '3.0.0',
+        description: 'API bioinformática isomórfica e pública do ProteinSynthesis 3.0 para análise de DNA/RNA, ORFs, parâmetros físico-químicos e catálogo clínico.'
+      },
+      paths: {
+        '/healthz': { get: { summary: 'Liveness probe', responses: { 200: { description: 'Servidor saudável' } } } },
+        '/readyz': { get: { summary: 'Readiness probe', responses: { 200: { description: 'Pronto para tráfego' }, 503: { description: 'Em drenagem' } } } },
+        '/api/v1/health': { get: { summary: 'Status do motor bioinformático', responses: { 200: { description: 'OK' } } } },
+        '/api/v1/catalog/diseases': { get: { summary: 'Catálogo de variantes clínicas de referência', responses: { 200: { description: 'Lista de doenças/variantes' } } } },
+        '/api/v1/analyze': {
+          post: {
+            summary: 'Analisa sequência DNA/RNA (transcrição, tradução, 6 ORFs, pI, GRAVY)',
+            requestBody: {
+              required: true,
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    required: ['sequence'],
+                    properties: {
+                      sequence: { type: 'string', description: 'Sequência DNA/RNA ou FASTA' },
+                      geneticCode: { type: 'string', enum: ['standard', 'mito_vert'], default: 'standard' }
+                    }
+                  }
+                }
+              }
+            },
+            responses: {
+              200: { description: 'Resultado completo da análise bioinformática' },
+              400: { description: 'Sequência vazia ou inválida' },
+              413: { description: 'Sequência acima do limite configurado' }
+            }
+          }
+        }
+      }
+    });
   });
 
   // ── Sessão efêmera HMAC (X-PS-Session) com vínculo ps_boot + UA + prefixo IP ─

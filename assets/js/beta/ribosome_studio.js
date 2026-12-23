@@ -978,12 +978,10 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
   resetBtn?.addEventListener('click', resetStage);
   document.getElementById('ribo-export-png-btn')?.addEventListener('click', () => {
-    const svg = dialog.querySelector('svg');
-    exportSvgAsPng(svg, 'ribossomo-traducao-proteinsynthesis.png', { scale: 2, paperMode: true, caption: 'ProteinSynthesis 3.0 · Tradução no Ribossomo' });
+    exportSvgAsPng(svgEl, 'ribossomo-traducao-proteinsynthesis.png', { scale: 2, withBg: true, caption: 'ProteinSynthesis 3.0 · Tradução no Ribossomo' });
   });
   document.getElementById('ribo-export-svg-btn')?.addEventListener('click', () => {
-    const svg = dialog.querySelector('svg');
-    exportSvgAsFile(svg, 'ribossomo-traducao-proteinsynthesis.svg', { paperMode: true, caption: 'ProteinSynthesis 3.0 · Tradução no Ribossomo' });
+    exportSvgAsFile(svgEl, 'ribossomo-traducao-proteinsynthesis.svg', { withBg: true, caption: 'ProteinSynthesis 3.0 · Tradução no Ribossomo' });
   });
 
   openStructBtn?.addEventListener('click', () => {

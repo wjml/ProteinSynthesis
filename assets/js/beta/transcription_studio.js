@@ -675,12 +675,10 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   });
 
   document.getElementById('tx-export-png-btn')?.addEventListener('click', () => {
-    const svg = dialog.querySelector('svg');
-    exportSvgAsPng(svg, 'transcricao-splicing-proteinsynthesis.png', { scale: 2, paperMode: true, caption: 'ProteinSynthesis 3.0 · Transcrição & Splicing' });
+    exportSvgAsPng(svgEl, 'transcricao-splicing-proteinsynthesis.png', { scale: 2, withBg: true, caption: 'ProteinSynthesis 3.0 · Transcrição & Splicing' });
   });
   document.getElementById('tx-export-svg-btn')?.addEventListener('click', () => {
-    const svg = dialog.querySelector('svg');
-    exportSvgAsFile(svg, 'transcricao-splicing-proteinsynthesis.svg', { paperMode: true, caption: 'ProteinSynthesis 3.0 · Transcrição & Splicing' });
+    exportSvgAsFile(svgEl, 'transcricao-splicing-proteinsynthesis.svg', { withBg: true, caption: 'ProteinSynthesis 3.0 · Transcrição & Splicing' });
   });
   resetBtn?.addEventListener('click', () => {
     clearTimers();
