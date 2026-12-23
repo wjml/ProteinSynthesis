@@ -883,7 +883,15 @@
     "Sonificação Molecular (Web Audio API · opt-in)": "Молекулярная сонификация (Web Audio API · опция)",
     "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "Режим комфортного чтения / дислексии (широкий интервал)",
     "Exportar figura vetorial SVG editável": "Экспортировать редактируемый векторный SVG",
-    "Exportar figura em PNG": "Экспортировать рисунок в PNG"
+    "Exportar figura em PNG": "Экспортировать рисунок в PNG",
+    "Digite bases A, T, C, G acima ou escolha uma sequência de referência ao lado.": "Введите основания A, T, C, G выше или выберите референсную последовательность сбоку.",
+    "Aguardando sequência de DNA molde…": "Ожидание матричной последовательности ДНК…",
+    "Aguardando sequência de DNA molde...": "Ожидание матричной последовательности ДНК...",
+    "Nenhum aminoácido traduzido.": "Аминокислоты не транслированы.",
+    "Não foi possível exportar a imagem PNG.": "Не удалось экспортировать изображение PNG.",
+    "Modelo CER inserido no caderno.": "Шаблон CER добавлен в журнал.",
+    "Nenhuma anotação no caderno para exportar.": "Нет записей в журнале для экспорта.",
+    "Caderno exportado em Markdown (.md).": "Журнал экспортирован в Markdown (.md)."
   },
   "patterns": [
     [

@@ -883,7 +883,15 @@
     "Sonificação Molecular (Web Audio API · opt-in)": "分子ソニフィケーション（Web Audio API・任意）",
     "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "読みやすさ / ディスレクシア配慮モード（広間隔）",
     "Exportar figura vetorial SVG editável": "編集可能なベクター SVG 図を書き出す",
-    "Exportar figura em PNG": "図を PNG として書き出す"
+    "Exportar figura em PNG": "図を PNG として書き出す",
+    "Digite bases A, T, C, G acima ou escolha uma sequência de referência ao lado.": "上に A・T・C・G の塩基を入力するか、横から参照配列を選択してください。",
+    "Aguardando sequência de DNA molde…": "鋳型 DNA 配列の入力を待機中…",
+    "Aguardando sequência de DNA molde...": "鋳型 DNA 配列の入力を待機中...",
+    "Nenhum aminoácido traduzido.": "翻訳されたアミノ酸はありません。",
+    "Não foi possível exportar a imagem PNG.": "PNG 画像を書き出せませんでした。",
+    "Modelo CER inserido no caderno.": "ノートに CER テンプレートを挿入しました。",
+    "Nenhuma anotação no caderno para exportar.": "書き出すノート記録がありません。",
+    "Caderno exportado em Markdown (.md).": "ノートを Markdown (.md) で書き出しました。"
   },
   "patterns": [
     [

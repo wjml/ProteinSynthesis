@@ -32,11 +32,37 @@ const runWithViewTransition = (fn) => {
   }
 };
 
-function applyBootDisplayClasses() {
+function bindLazyRetryHandler({ ensureLabMounted, views, studios }) {
+  document.addEventListener('ps:retry-lazy-host', (ev) => {
+    const hostId = String(ev.detail?.hostId || '');
+    if (!hostId) return;
+    ev.preventDefault();
+    if (hostId.startsWith('lab-panel-')) {
+      ensureLabMounted(hostId.slice('lab-panel-'.length)).catch(() => {});
+    } else if (hostId === 'view-atlas') {
+      views.ensureAtlasMounted().catch(() => {});
+    } else if (hostId === 'view-evaluation') {
+      views.ensureEvalMounted().catch(() => {});
+    } else if (hostId === 'replication-dialog') {
+      studios.openReplication().catch(() => {});
+    } else if (hostId === 'transcription-dialog') {
+      studios.openTranscription().catch(() => {});
+    } else if (hostId === 'ribosome-dialog') {
+      studios.openRibosome().catch(() => {});
+    } else if (hostId === 'protein-structure-dialog') {
+      studios.openProtein(1).catch(() => {});
+    }
+  });
+}
+
+function applyBootDisplayClasses(bootSettings) {
+  applyFontScale(bootSettings.fontScale);
   const isEmbed = window.location.pathname.replace(/\/+$/, '') === '/embed'
     || new URLSearchParams(window.location.search).get('embed') === '1';
   document.body.classList.toggle('embed-mode', isEmbed);
   document.body.classList.toggle('reading-comfort', getPref('proteinSynthesis.readingComfort', '0') === '1');
+  if ($('wb-compare-wt')) $('wb-compare-wt').checked = bootSettings.defaultCompareWt;
+  if ($('wb-hydro-window')) $('wb-hydro-window').value = String(bootSettings.hydroWindow);
 }
 
 function buildShareActivityUrl({ router, state, refs }) {
@@ -451,7 +477,9 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
     if (!target) return;
     const firstMount = !mountedLabs.has(target);
     const panelEl = $(`lab-panel-${target}`);
-    const hydrateP = firstMount ? hydrateLazyHost(panelEl) : Promise.resolve();
+    const hydrateP = firstMount
+      ? hydrateLazyHost(panelEl).catch((err) => { mountedLabs.delete(target); throw err; })
+      : Promise.resolve();
     if (firstMount) mountedLabs.add(target);
 
     if (BASIC_LAB_IDS.has(target)) {
@@ -852,6 +880,7 @@ async function init() {
   const studios = createStudioLaunchers({ state, getMol: () => molApi, router, ensureLabMounted: (t) => ensureLabMounted(t) });
   ensureLabMounted = createLabLoader({ state, getMol: () => molApi, studios, refs, router });
   const views = createViewLoaders({ state, getMol: () => molApi, router, studios, refs });
+  bindLazyRetryHandler({ ensureLabMounted, views, studios });
   lazyHooks.atlas = views.ensureAtlasMounted;
   lazyHooks.evaluation = views.ensureEvalMounted;
 
@@ -961,11 +990,7 @@ async function init() {
     showBetaToast('Link da atividade copiado! Cole no Classroom, Moodle ou WhatsApp.', 'fa-link');
   };
 
-  const bootSettings = getAppSettings();
-  applyFontScale(bootSettings.fontScale);
-  applyBootDisplayClasses();
-  if ($('wb-compare-wt')) $('wb-compare-wt').checked = bootSettings.defaultCompareWt;
-  if ($('wb-hydro-window')) $('wb-hydro-window').value = String(bootSettings.hydroWindow);
+  applyBootDisplayClasses(getAppSettings());
 
   const settingsModalApi = initSettingsModal({
     hydrateLazyHost,

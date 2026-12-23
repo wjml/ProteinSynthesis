@@ -107,6 +107,9 @@ async function auditLanguage(browser, base, lang) {
   await page.locator(`#beta-lang-menu [data-lang-code="${lang}"]`).click();
   await page.waitForTimeout(350);
   await page.locator('.layer-btn[data-layer-target="advanced"]').click();
+  await page.locator('#wb-dna-input').fill('');
+  await page.waitForTimeout(220);
+  await scan('workbench:empty');
   await page.locator('#wb-ref-list .ref-item').first().click();
   await scan('workbench:molecular');
 

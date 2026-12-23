@@ -883,7 +883,15 @@
     "Sonificação Molecular (Web Audio API · opt-in)": "Molekulare Sonifikation (Web Audio API · optional)",
     "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "Lesekomfort- / Legasthenie-Modus (weiter Abstand)",
     "Exportar figura vetorial SVG editável": "Bearbeitbare Vektor-SVG-Abbildung exportieren",
-    "Exportar figura em PNG": "Abbildung als PNG exportieren"
+    "Exportar figura em PNG": "Abbildung als PNG exportieren",
+    "Digite bases A, T, C, G acima ou escolha uma sequência de referência ao lado.": "Geben Sie oben die Basen A, T, C, G ein oder wählen Sie seitlich eine Referenzsequenz.",
+    "Aguardando sequência de DNA molde…": "Warte auf Matrizen-DNA-Sequenz…",
+    "Aguardando sequência de DNA molde...": "Warte auf Matrizen-DNA-Sequenz...",
+    "Nenhum aminoácido traduzido.": "Keine Aminosäure translatiert.",
+    "Não foi possível exportar a imagem PNG.": "Das PNG-Bild konnte nicht exportiert werden.",
+    "Modelo CER inserido no caderno.": "CER-Vorlage im Laborbuch eingefügt.",
+    "Nenhuma anotação no caderno para exportar.": "Keine Einträge im Laborbuch zum Exportieren.",
+    "Caderno exportado em Markdown (.md).": "Laborbuch als Markdown (.md) exportiert."
   },
   "patterns": [
     [

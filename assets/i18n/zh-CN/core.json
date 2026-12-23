@@ -883,7 +883,15 @@
     "Sonificação Molecular (Web Audio API · opt-in)": "分子声化（Web Audio API · 可选）",
     "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "舒适阅读 / 阅读障碍模式（宽间距）",
     "Exportar figura vetorial SVG editável": "导出可编辑矢量 SVG 图像",
-    "Exportar figura em PNG": "导出 PNG 图像"
+    "Exportar figura em PNG": "导出 PNG 图像",
+    "Digite bases A, T, C, G acima ou escolha uma sequência de referência ao lado.": "请在上方输入 A、T、C、G 碱基，或在侧边选择参考序列。",
+    "Aguardando sequência de DNA molde…": "等待模板 DNA 序列…",
+    "Aguardando sequência de DNA molde...": "等待模板 DNA 序列...",
+    "Nenhum aminoácido traduzido.": "未翻译出任何氨基酸。",
+    "Não foi possível exportar a imagem PNG.": "无法导出 PNG 图像。",
+    "Modelo CER inserido no caderno.": "已将 CER 模板插入实验记录本。",
+    "Nenhuma anotação no caderno para exportar.": "记录本中没有可导出的笔记。",
+    "Caderno exportado em Markdown (.md).": "记录本已导出为 Markdown (.md)。"
   },
   "patterns": [
     [

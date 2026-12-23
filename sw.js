@@ -1,7 +1,7 @@
-const CACHE_BETA = 'protein-synthesis-beta-v150';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v150';
-const CACHE_STATIC = 'protein-synthesis-static-v150';
-const CACHE_META = 'protein-synthesis-meta-v150';
+const CACHE_BETA = 'protein-synthesis-beta-v151';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v151';
+const CACHE_STATIC = 'protein-synthesis-static-v151';
+const CACHE_META = 'protein-synthesis-meta-v151';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 
@@ -268,6 +268,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/admin')) return;
+  if (event.request.cache === 'no-store' || url.searchParams.has('_boot') || url.searchParams.has('_frag')) return;
   if (url.pathname.startsWith('/api/')) {
     const isOfflineFrag = url.pathname.startsWith('/api/v1/fragments/');
     const isOfflinePack = url.pathname === '/api/v1/offline/content-pack';

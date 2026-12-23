@@ -122,7 +122,11 @@ export function createApp(cfg = env) {
       'Path=/',
       'Max-Age=28800'
     ];
-    if (cfg.enableHsts || req.secure || req.headers['x-forwarded-proto'] === 'https') {
+    const fwdProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+    const isHttps = Boolean(req.secure || fwdProto === 'https');
+    const hostOnly = String(req.headers.host || '').split(':')[0].trim().toLowerCase();
+    const isLocalPlainHttp = !isHttps && /^(?:localhost|127\.0\.0\.1|\[::1\]|192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(hostOnly);
+    if (isHttps || (cfg.enableHsts && !isLocalPlainHttp)) {
       parts.push('Secure');
     }
     res.append('Set-Cookie', parts.join('; '));

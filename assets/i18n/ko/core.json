@@ -883,7 +883,15 @@
     "Sonificação Molecular (Web Audio API · opt-in)": "분자 음향화 (Web Audio API · 선택)",
     "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "읽기 편안함 / 난독증 모드 (넓은 간격)",
     "Exportar figura vetorial SVG editável": "편집 가능한 벡터 SVG 그림 내보내기",
-    "Exportar figura em PNG": "그림을 PNG로 내보내기"
+    "Exportar figura em PNG": "그림을 PNG로 내보내기",
+    "Digite bases A, T, C, G acima ou escolha uma sequência de referência ao lado.": "위에 A, T, C, G 염기를 입력하거나 옆에서 참조 서열을 선택하세요.",
+    "Aguardando sequência de DNA molde…": "주형 DNA 서열을 기다리는 중…",
+    "Aguardando sequência de DNA molde...": "주형 DNA 서열을 기다리는 중...",
+    "Nenhum aminoácido traduzido.": "번역된 아미노산이 없습니다.",
+    "Não foi possível exportar a imagem PNG.": "PNG 이미지를 내보낼 수 없습니다.",
+    "Modelo CER inserido no caderno.": "실험 노트에 CER 템플릿을 삽입했습니다.",
+    "Nenhuma anotação no caderno para exportar.": "내보낼 노트 기록이 없습니다.",
+    "Caderno exportado em Markdown (.md).": "실험 노트를 Markdown(.md)으로 내보냈습니다."
   },
   "patterns": [
     [

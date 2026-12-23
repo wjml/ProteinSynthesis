@@ -48,10 +48,29 @@ function finalizeHydration(host, tpl, frag) {
   return true;
 }
 
+async function recoverFragmentIdFromFreshHtml(hostId) {
+  if (!hostId || typeof DOMParser !== 'function') return null;
+  try {
+    const res = await fetch(`/?_frag=${Date.now()}`, { credentials: 'same-origin', cache: 'no-store' });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const freshHost = doc.getElementById(hostId);
+    const freshTpl = freshHost?.querySelector(':scope > template[data-lazy-tpl]');
+    if (!freshTpl) return null;
+    const inlineHtml = freshTpl.innerHTML?.trim() ? freshTpl.innerHTML : '';
+    const newFragId = String(freshTpl.getAttribute('data-lazy-tpl') || '').trim();
+    return { inlineHtml, newFragId };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Hidrata <template data-lazy-tpl> filho direto de `host`:
  * - Em dev: clona tpl.content imediatamente (síncrono no mesmo tick)
  * - Em produção (dist/): busca o fragmento sob demanda via /api/v1/fragments/:id (X-PS-Session)
+ *   com auto-recuperação transparente quando um rebuild altera o hash do fragmento (404).
  */
 export async function hydrateLazyHost(host) {
   if (!host) return false;
@@ -71,9 +90,24 @@ export async function hydrateLazyHost(host) {
   loader.textContent = 'Carregando módulo…';
   host.appendChild(loader);
   const job = (async () => {
-    const res = await vaultFetch(`/api/v1/fragments/${fragId}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const html = await res.text();
+    let res = await vaultFetch(`/api/v1/fragments/${fragId}`);
+    let html = '';
+    if (res.status === 404 && host.id) {
+      const recovered = await recoverFragmentIdFromFreshHtml(host.id);
+      if (recovered?.inlineHtml) {
+        html = recovered.inlineHtml;
+      } else if (recovered?.newFragId && /^f-[a-f0-9]{8}$/.test(recovered.newFragId) && recovered.newFragId !== fragId) {
+        tpl.setAttribute('data-lazy-tpl', recovered.newFragId);
+        res = await vaultFetch(`/api/v1/fragments/${recovered.newFragId}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        html = await res.text();
+      } else {
+        throw new Error('HTTP 404');
+      }
+    } else {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      html = await res.text();
+    }
     const currentTpl = host.querySelector(':scope > template[data-lazy-tpl]');
     if (!currentTpl) return false;
     const tmp = document.createElement('template');
@@ -90,7 +124,16 @@ export async function hydrateLazyHost(host) {
     retryBtn.type = 'button';
     retryBtn.className = 'beta-btn-secondary';
     retryBtn.textContent = 'Tentar novamente';
-    retryBtn.addEventListener('click', () => window.location.reload());
+    retryBtn.addEventListener('click', () => {
+      const ev = new CustomEvent('ps:retry-lazy-host', {
+        bubbles: true,
+        cancelable: true,
+        detail: { hostId: host.id || '' }
+      });
+      if (host.dispatchEvent(ev)) {
+        hydrateLazyHost(host).catch(() => window.location.reload());
+      }
+    });
     box.append(msg, retryBtn);
     host.appendChild(box);
     throw err;

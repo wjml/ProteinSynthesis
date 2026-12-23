@@ -1039,7 +1039,10 @@
     "Exportar figura vetorial SVG editável": "편집 가능한 벡터 SVG 그림 내보내기",
     "Importar .pdb/.cif": ".pdb/.cif 가져오기",
     "Importar estrutura 3D (.pdb / .cif AlphaFold) com Ramachandran φ/ψ": "라마찬드란 φ/ψ 포함 3D 구조(.pdb / .cif AlphaFold) 가져오기",
-    "Exportar figura em PNG": "그림을 PNG로 내보내기"
+    "Exportar figura em PNG": "그림을 PNG로 내보내기",
+    "Arquivo excede o limite de 2 MB para visualização 3D local.": "파일이 로컬 3D 시각화 제한(2MB)을 초과했습니다.",
+    "Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.": "선택한 .pdb/.cif 파일에서 Cα 원자를 찾을 수 없습니다.",
+    "Falha ao interpretar arquivo .pdb/.cif.": ".pdb/.cif 파일 구문 분석에 실패했습니다."
   },
   "patterns": [
     [

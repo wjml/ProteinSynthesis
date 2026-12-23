@@ -78,7 +78,7 @@ test('v129 — Hardening de backup JSON, radiogroup de temas e server.js', () =>
 
 test('v129 — PWA sw.js v129, manifest.json, ícones e performance/A11y Staff', () => {
   const sw = read('sw.js');
-  assert.match(sw, /protein-synthesis-beta-v150/, 'sw.js deve estar em v150');
+  assert.match(sw, /protein-synthesis-beta-v151/, 'sw.js deve estar em v151');
   assert.match(sw, /event\.data\.type === 'SKIP_WAITING'/, 'sw.js deve aceitar SKIP_WAITING via postMessage');
   assert.match(sw, /warmupLazyAssets/, 'sw.js deve aquecer lazy assets em lotes throttled');
   const installBlock = sw.match(/addEventListener\('install'[\s\S]*?\}\);/)?.[0] || '';

@@ -46,14 +46,21 @@ async function requestSessionTokenOnce() {
 }
 
 export async function getEphemeralSessionToken(forceRefresh = false) {
-  if (!forceRefresh && cachedSessionToken && Date.now() < cachedSessionExp - 30_000) {
+  if (forceRefresh) {
+    cachedSessionToken = '';
+    cachedSessionExp = 0;
+  } else if (cachedSessionToken && Date.now() < cachedSessionExp - 30_000) {
     return cachedSessionToken;
   }
-  if (pendingTokenPromise) return pendingTokenPromise;
+  if (pendingTokenPromise) {
+    if (!forceRefresh) return pendingTokenPromise;
+    await pendingTokenPromise.catch(() => {});
+    if (cachedSessionToken && Date.now() < cachedSessionExp - 30_000) return cachedSessionToken;
+  }
   pendingTokenPromise = (async () => {
     let res = await requestSessionTokenOnce();
     if (res.status === 403) {
-      await fetch('/', { credentials: 'same-origin', cache: 'no-store' }).catch(() => {});
+      await fetch(`/?_boot=${Date.now()}`, { credentials: 'same-origin', cache: 'no-store' }).catch(() => {});
       res = await requestSessionTokenOnce();
     }
     if (!res.ok) throw new Error('Falha ao obter sessão efêmera.');
@@ -65,20 +72,31 @@ export async function getEphemeralSessionToken(forceRefresh = false) {
   return pendingTokenPromise;
 }
 
+const TRANSIENT_STATUSES = new Set([502, 503, 504]);
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
 export async function vaultFetch(endpoint, opts = {}) {
-  const token = await getEphemeralSessionToken();
-  const headers = {
-    ...(opts.headers || {}),
-    'X-PS-Session': token
-  };
-  let res = await fetch(endpoint, { ...opts, headers, credentials: 'same-origin' });
+  const sendWithToken = (tok) => fetch(endpoint, {
+    ...opts,
+    headers: { ...(opts.headers || {}), 'X-PS-Session': tok },
+    credentials: 'same-origin'
+  });
+
+  let token = await getEphemeralSessionToken();
+  let res;
+  try {
+    res = await sendWithToken(token);
+  } catch {
+    await sleepMs(250);
+    res = await sendWithToken(token);
+  }
+  if (TRANSIENT_STATUSES.has(res.status)) {
+    await sleepMs(250);
+    res = await sendWithToken(token);
+  }
   if (res.status === 401 || res.status === 403) {
-    const fresh = await getEphemeralSessionToken(true);
-    res = await fetch(endpoint, {
-      ...opts,
-      headers: { ...headers, 'X-PS-Session': fresh },
-      credentials: 'same-origin'
-    });
+    token = await getEphemeralSessionToken(true);
+    res = await sendWithToken(token);
   }
   return res;
 }

@@ -1039,7 +1039,10 @@
     "Exportar figura vetorial SVG editável": "संपादन योग्य वेक्टर SVG चित्र निर्यात करें",
     "Importar .pdb/.cif": ".pdb/.cif आयात करें",
     "Importar estrutura 3D (.pdb / .cif AlphaFold) com Ramachandran φ/ψ": "रामाचंद्रन φ/ψ के साथ 3D संरचना (.pdb / .cif AlphaFold) आयात करें",
-    "Exportar figura em PNG": "चित्र को PNG में निर्यात करें"
+    "Exportar figura em PNG": "चित्र को PNG में निर्यात करें",
+    "Arquivo excede o limite de 2 MB para visualização 3D local.": "फ़ाइल स्थानीय 3D दृश्य के लिए 2 MB सीमा से अधिक है।",
+    "Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.": "चयनित .pdb/.cif फ़ाइल में कोई Cα परमाणु नहीं मिला।",
+    "Falha ao interpretar arquivo .pdb/.cif.": ".pdb/.cif फ़ाइल पढ़ने में विफल।"
   },
   "patterns": [
     [

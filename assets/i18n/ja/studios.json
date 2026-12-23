@@ -1039,7 +1039,10 @@
     "Exportar figura vetorial SVG editável": "編集可能なベクター SVG 図を書き出す",
     "Importar .pdb/.cif": ".pdb/.cif を読み込む",
     "Importar estrutura 3D (.pdb / .cif AlphaFold) com Ramachandran φ/ψ": "ラマチャンドラン φ/ψ 付き 3D 構造 (.pdb / .cif AlphaFold) を読み込む",
-    "Exportar figura em PNG": "図を PNG として書き出す"
+    "Exportar figura em PNG": "図を PNG として書き出す",
+    "Arquivo excede o limite de 2 MB para visualização 3D local.": "ファイルサイズがローカル 3D 表示の上限（2 MB）を超えています。",
+    "Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.": "選択された .pdb/.cif ファイルに Cα 原子が見つかりません。",
+    "Falha ao interpretar arquivo .pdb/.cif.": ".pdb/.cif ファイルの解析に失敗しました。"
   },
   "patterns": [
     [

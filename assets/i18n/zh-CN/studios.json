@@ -1039,7 +1039,10 @@
     "Exportar figura vetorial SVG editável": "导出可编辑矢量 SVG 图像",
     "Importar .pdb/.cif": "导入 .pdb/.cif",
     "Importar estrutura 3D (.pdb / .cif AlphaFold) com Ramachandran φ/ψ": "导入 3D 结构（.pdb / .cif AlphaFold）及拉氏图 φ/ψ",
-    "Exportar figura em PNG": "导出 PNG 图像"
+    "Exportar figura em PNG": "导出 PNG 图像",
+    "Arquivo excede o limite de 2 MB para visualização 3D local.": "文件超过本地 3D 可视化的 2 MB 限制。",
+    "Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.": "在所选 .pdb/.cif 文件中未找到 Cα 原子。",
+    "Falha ao interpretar arquivo .pdb/.cif.": "解析 .pdb/.cif 文件失败。"
   },
   "patterns": [
     [

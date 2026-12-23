@@ -883,7 +883,15 @@
     "Sonificação Molecular (Web Audio API · opt-in)": "الصوتنة الجزيئية (Web Audio API · اختياري)",
     "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "وضع راحة القراءة / عسر القراءة (تباعد واسع)",
     "Exportar figura vetorial SVG editável": "تصدير شكل متجه SVG قابل للتعديل",
-    "Exportar figura em PNG": "تصدير الشكل بصيغة PNG"
+    "Exportar figura em PNG": "تصدير الشكل بصيغة PNG",
+    "Digite bases A, T, C, G acima ou escolha uma sequência de referência ao lado.": "أدخل القواعد A وT وC وG أعلاه أو اختر تسلسلاً مرجعياً من الجانب.",
+    "Aguardando sequência de DNA molde…": "بانتظار تسلسل DNA القالب…",
+    "Aguardando sequência de DNA molde...": "بانتظار تسلسل DNA القالب...",
+    "Nenhum aminoácido traduzido.": "لم يُترجم أي حمض أميني.",
+    "Não foi possível exportar a imagem PNG.": "تعذّر تصدير صورة PNG.",
+    "Modelo CER inserido no caderno.": "تم إدراج قالب CER في الدفتر.",
+    "Nenhuma anotação no caderno para exportar.": "لا توجد ملاحظات في الدفتر للتصدير.",
+    "Caderno exportado em Markdown (.md).": "تم تصدير الدفتر بصيغة Markdown (.md)."
   },
   "patterns": [
     [

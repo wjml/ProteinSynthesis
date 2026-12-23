@@ -883,7 +883,15 @@
     "Sonificação Molecular (Web Audio API · opt-in)": "आणविक सोनिफिकेशन (Web Audio API · वैकल्पिक)",
     "Modo Conforto de Leitura / Dislexia (espaçamento amplo)": "पठन आराम / डिस्लेक्सिया मोड (व्यापक अंतराल)",
     "Exportar figura vetorial SVG editável": "संपादन योग्य वेक्टर SVG चित्र निर्यात करें",
-    "Exportar figura em PNG": "चित्र को PNG में निर्यात करें"
+    "Exportar figura em PNG": "चित्र को PNG में निर्यात करें",
+    "Digite bases A, T, C, G acima ou escolha uma sequência de referência ao lado.": "ऊपर A, T, C, G क्षार दर्ज करें या बगल से कोई संदर्भ अनुक्रम चुनें।",
+    "Aguardando sequência de DNA molde…": "टेम्पलेट DNA अनुक्रम की प्रतीक्षा…",
+    "Aguardando sequência de DNA molde...": "टेम्पलेट DNA अनुक्रम की प्रतीक्षा...",
+    "Nenhum aminoácido traduzido.": "कोई अमीनो अम्ल अनुवादित नहीं हुआ।",
+    "Não foi possível exportar a imagem PNG.": "PNG छवि निर्यात नहीं की जा सकी।",
+    "Modelo CER inserido no caderno.": "नोटबुक में CER टेम्पलेट जोड़ा गया।",
+    "Nenhuma anotação no caderno para exportar.": "निर्यात करने के लिए नोटबुक में कोई प्रविष्टि नहीं है।",
+    "Caderno exportado em Markdown (.md).": "नोटबुक Markdown (.md) में निर्यात की गई।"
   },
   "patterns": [
     [

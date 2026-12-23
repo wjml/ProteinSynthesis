@@ -1039,7 +1039,10 @@
     "Exportar figura vetorial SVG editável": "Esporta figura vettoriale SVG modificabile",
     "Importar .pdb/.cif": "Importa .pdb/.cif",
     "Importar estrutura 3D (.pdb / .cif AlphaFold) com Ramachandran φ/ψ": "Importa struttura 3D (.pdb / .cif AlphaFold) con Ramachandran φ/ψ",
-    "Exportar figura em PNG": "Esporta figura in PNG"
+    "Exportar figura em PNG": "Esporta figura in PNG",
+    "Arquivo excede o limite de 2 MB para visualização 3D local.": "Il file supera il limite di 2 MB per la visualizzazione 3D locale.",
+    "Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.": "Nessun atomo Cα trovato nel file .pdb/.cif selezionato.",
+    "Falha ao interpretar arquivo .pdb/.cif.": "Impossibile analizzare il file .pdb/.cif."
   },
   "patterns": [
     [
