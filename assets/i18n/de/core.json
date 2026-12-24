@@ -892,7 +892,8 @@
     "Modelo CER inserido no caderno.": "CER-Vorlage im Laborbuch eingefügt.",
     "Nenhuma anotação no caderno para exportar.": "Keine Einträge im Laborbuch zum Exportieren.",
     "Caderno exportado em Markdown (.md).": "Laborbuch als Markdown (.md) exportiert.",
-    "Nova versão detectada — atualizando aplicação…": "Neue Version erkannt — Anwendung wird aktualisiert…"
+    "Nova versão detectada — atualizando aplicação…": "Neue Version erkannt — Anwendung wird aktualisiert…",
+    "Reconectando ao servidor…": "Verbindung zum Server wird wiederhergestellt…"
   },
   "patterns": [
     [

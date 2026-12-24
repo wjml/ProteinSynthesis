@@ -10,7 +10,8 @@ import {
   createCompressionMiddleware,
   createPrecompressedStaticMiddleware,
   sendPrecompressedFile,
-  createRateLimiter
+  createRateLimiter,
+  getClientIp
 } from './src/server/security.js';
 import { createAnalyzePool } from './src/server/analyze_pool.js';
 import {
@@ -55,6 +56,9 @@ export function createApp(cfg = env) {
   if (cfg.serveDist && !useDist) {
     console.warn('[server] SERVE_DIST ativo, mas dist/beta.html não encontrado. Execute "npm run build". Usando assets de desenvolvimento.');
   }
+  if (cfg.isProd && !cfg.hasExplicitSessionSecret) {
+    console.warn('[server] SESSION_SECRET não definido em produção; reinícios invalidarão sessões ps_boot/X-PS-Session.');
+  }
   const analyzePool = createAnalyzePool({
     timeoutMs: cfg.analyzeTimeoutMs,
     maxQueue: cfg.analyzeMaxQueue
@@ -76,31 +80,43 @@ export function createApp(cfg = env) {
   const globalLimiter = createRateLimiter({
     windowMs: cfg.rateWindowMs,
     maxReq: cfg.rateGlobalMax,
+    cfg,
     message: 'Muitas requisições simultâneas. Aguarde alguns segundos.'
   });
   const analyzeLimiter = createRateLimiter({
     windowMs: cfg.rateWindowMs,
     maxReq: cfg.rateAnalyzeMax,
+    cfg,
     message: 'Limite de análises por minuto excedido. Tente novamente em instantes.'
   });
   const sessionLimiter = createRateLimiter({
     windowMs: cfg.rateWindowMs,
     maxReq: cfg.rateSessionMax,
+    cfg,
     message: 'Limite de emissão de sessões excedido. Aguarde instantes.'
   });
   const contentLimiter = createRateLimiter({
     windowMs: cfg.rateWindowMs,
     maxReq: cfg.rateContentMax,
+    cfg,
     message: 'Limite de consultas ao cofre de conteúdo excedido. Aguarde instantes.'
+  });
+  const fragmentLimiter = createRateLimiter({
+    windowMs: cfg.rateWindowMs,
+    maxReq: cfg.rateFragmentMax,
+    cfg,
+    message: 'Limite de carregamento de módulos excedido. Aguarde instantes.'
   });
   const telemetryLimiter = createRateLimiter({
     windowMs: cfg.rateWindowMs,
     maxReq: cfg.rateTelemetryMax,
+    cfg,
     message: 'Limite de eventos de telemetria excedido.'
   });
   const bundleLimiter = createRateLimiter({
     windowMs: cfg.rateWindowMs,
     maxReq: cfg.rateBundleMax,
+    cfg,
     message: 'Limite de carregamento de módulos excedido. Aguarde instantes.'
   });
 
@@ -113,7 +129,7 @@ export function createApp(cfg = env) {
   const setBootCookie = (req, res) => {
     const val = issueBootCookieValue(cfg, {
       userAgent: req.headers['user-agent'] || '',
-      ip: req.ip || req.socket?.remoteAddress || ''
+      ip: getClientIp(req, cfg)
     });
     const parts = [
       `${BOOT_COOKIE_NAME}=${encodeURIComponent(val)}`,
@@ -160,8 +176,14 @@ export function createApp(cfg = env) {
   });
 
   app.get('/sw.js', (req, res) => {
+    if (useDist) {
+      return sendPrecompressedFile(req, res, path.join(distDir, 'sw.js'), {
+        contentType: 'application/javascript; charset=utf-8',
+        cacheControl: 'no-cache'
+      });
+    }
     res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(useDist ? path.join(distDir, 'sw.js') : path.join(__dirname, 'sw.js'));
+    return res.sendFile(path.join(__dirname, 'sw.js'));
   });
 
   // SEO Zero-Vazamento: /robots.txt e /sitemap.xml públicos (sem expor /admin, /api ou /src)
@@ -297,19 +319,29 @@ export function createApp(cfg = env) {
   });
 
   // ── Sessão efêmera HMAC (X-PS-Session) com vínculo ps_boot + UA + prefixo IP ─
+  app.get('/api/v1/session/boot', sessionLimiter, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const sfs = String(req.headers['sec-fetch-site'] || '').trim().toLowerCase();
+    if (sfs && sfs !== 'same-origin' && sfs !== 'none') {
+      return res.status(403).json({ error: 'Renovação de sessão permitida apenas na mesma origem.' });
+    }
+    setBootCookie(req, res);
+    return res.status(204).end();
+  });
+
   app.post('/api/v1/session/token', sessionLimiter, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     const sfs = String(req.headers['sec-fetch-site'] || '').trim().toLowerCase();
-    if (sfs && sfs !== 'same-origin') {
+    if (sfs && sfs !== 'same-origin' && sfs !== 'none') {
       return res.status(403).json({ error: 'Emissão de sessão permitida apenas na mesma origem.' });
     }
     const userAgent = req.headers['user-agent'] || '';
-    const ip = req.ip || req.socket?.remoteAddress || '';
+    const ip = getClientIp(req, cfg);
     if (cfg.requireBootCookie) {
       const cookies = parseCookies(req.headers.cookie || '');
       const bootCheck = verifyBootCookieValue(cfg, cookies[BOOT_COOKIE_NAME], { userAgent, ip });
       if (!bootCheck.ok) {
-        return res.status(403).json({ error: 'Sessão de página ausente ou expirada. Recarregue a aplicação.' });
+        return res.status(403).json({ error: 'Sessão de página ausente ou expirada. Recarregue a aplicação.', reason: bootCheck.reason });
       }
     }
     const issued = issueEphemeralToken(cfg, { userAgent, ip });
@@ -417,16 +449,20 @@ export function createApp(cfg = env) {
 
   // Fragmentos HTML lazy extraídos de dist/beta.html (exige X-PS-Session ou X-PS-Offline-Token)
   const fragmentsRoot = path.resolve(distDir, 'fragments');
-  app.get('/api/v1/fragments/:id', contentLimiter, (req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
+  const hasFragmentAuth = (req) => {
     const sessToken = String(req.headers['x-ps-session'] || '').trim();
     const offToken = String(req.headers['x-ps-offline-token'] || '').trim();
     const hasSess = sessToken && verifyEphemeralToken(cfg, sessToken, {
       userAgent: req.headers['user-agent'] || '',
-      ip: req.ip || req.socket?.remoteAddress || ''
+      ip: getClientIp(req, cfg)
     }).ok;
     const hasOff = offToken && Boolean(adminAuth.verifyOfflineToken(offToken));
-    if (!hasSess && !hasOff) {
+    return Boolean(hasSess || hasOff);
+  };
+
+  app.get('/api/v1/fragments/:id', fragmentLimiter, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!hasFragmentAuth(req)) {
       return res.status(401).json({ error: 'Sessão efêmera ausente ou expirada.' });
     }
     const id = String(req.params.id || '').trim();
@@ -439,6 +475,21 @@ export function createApp(cfg = env) {
     }
     return sendPrecompressedFile(req, res, fragPath, {
       contentType: 'text/html; charset=utf-8',
+      cacheControl: 'no-store'
+    });
+  });
+
+  app.get('/api/v1/fragments-pack', fragmentLimiter, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!hasFragmentAuth(req)) {
+      return res.status(401).json({ error: 'Sessão efêmera ausente ou expirada.' });
+    }
+    const packPath = path.resolve(fragmentsRoot, 'pack.json');
+    if (!useDist || !fs.existsSync(packPath)) {
+      return res.status(404).end();
+    }
+    return sendPrecompressedFile(req, res, packPath, {
+      contentType: 'application/json; charset=utf-8',
       cacheControl: 'no-store'
     });
   });
@@ -487,7 +538,7 @@ export function createApp(cfg = env) {
       const rawEvents = Array.isArray(payload?.events) ? payload.events : (payload?.type ? [payload] : []);
       const rows = sanitizeTelemetryEvents(rawEvents, {
         cfg,
-        ip: req.ip || req.socket?.remoteAddress || '',
+        ip: getClientIp(req, cfg),
         userAgent: req.headers['user-agent'] || ''
       });
       if (!rows.length) return res.status(204).end();
@@ -610,6 +661,7 @@ export function createApp(cfg = env) {
 
   // Handler global de JSON malformado / erros inesperados
   app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
     if (err && (err.type === 'entity.too.large' || err.status === 413)) {
       return res.status(413).json({ error: `Payload excede o limite máximo de ${cfg.jsonBodyLimit}.` });
     }
@@ -630,6 +682,7 @@ export function createApp(cfg = env) {
     analyzeLimiter.stop();
     sessionLimiter.stop();
     contentLimiter.stop();
+    fragmentLimiter.stop();
     telemetryLimiter.stop();
     bundleLimiter.stop();
     adminAuth.stop();

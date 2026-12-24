@@ -892,7 +892,8 @@
     "Modelo CER inserido no caderno.": "실험 노트에 CER 템플릿을 삽입했습니다.",
     "Nenhuma anotação no caderno para exportar.": "내보낼 노트 기록이 없습니다.",
     "Caderno exportado em Markdown (.md).": "실험 노트를 Markdown(.md)으로 내보냈습니다.",
-    "Nova versão detectada — atualizando aplicação…": "새 버전이 감지되었습니다 — 앱을 업데이트하는 중…"
+    "Nova versão detectada — atualizando aplicação…": "새 버전이 감지되었습니다 — 앱을 업데이트하는 중…",
+    "Reconectando ao servidor…": "서버에 다시 연결하는 중…"
   },
   "patterns": [
     [

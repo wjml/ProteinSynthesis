@@ -892,7 +892,8 @@
     "Modelo CER inserido no caderno.": "تم إدراج قالب CER في الدفتر.",
     "Nenhuma anotação no caderno para exportar.": "لا توجد ملاحظات في الدفتر للتصدير.",
     "Caderno exportado em Markdown (.md).": "تم تصدير الدفتر بصيغة Markdown (.md).",
-    "Nova versão detectada — atualizando aplicação…": "تم اكتشاف إصدار جديد — جارٍ تحديث التطبيق…"
+    "Nova versão detectada — atualizando aplicação…": "تم اكتشاف إصدار جديد — جارٍ تحديث التطبيق…",
+    "Reconectando ao servidor…": "جارٍ إعادة الاتصال بالخادم…"
   },
   "patterns": [
     [

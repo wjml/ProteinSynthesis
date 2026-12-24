@@ -209,11 +209,11 @@ export function createRouter({
       btn.addEventListener('click', () => setLayer(btn.dataset.layerTarget));
     });
     document.querySelectorAll('.beta-mode-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      btn.addEventListener('click', () => { Promise.resolve(setMode(btn.dataset.mode)).catch(() => {}); });
     });
     bindAccessibleTablist('#beta-lab-switcher', '[data-lab]');
     document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach((btn) => {
-      btn.addEventListener('click', () => switchLab(btn.dataset.lab));
+      btn.addEventListener('click', () => { Promise.resolve(switchLab(btn.dataset.lab)).catch(() => {}); });
     });
     if (typeof window !== 'undefined' && !window._psPopstateBound) {
       window._psPopstateBound = true;

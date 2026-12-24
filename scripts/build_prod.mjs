@@ -352,13 +352,16 @@ export async function buildProd(opts = {}) {
   betaHtml = betaHtml.replace('src="/assets/js/beta/app.js"', `src="/assets/b/${appJsName}"`);
 
   const fragmentIds = [];
+  const fragmentPack = {};
   betaHtml = betaHtml.replace(/<template\s+data-lazy-tpl>([\s\S]*?)<\/template>/g, (_, inner) => {
     const minInner = minifyHtmlSafe(inner);
     const fragId = `f-${sha256Hex8(minInner)}`;
     fs.writeFileSync(path.join(fragmentsDir, `${fragId}.html`), minInner, 'utf8');
     fragmentIds.push(fragId);
+    fragmentPack[fragId] = minInner;
     return `<template data-lazy-tpl="${fragId}"></template>`;
   });
+  fs.writeFileSync(path.join(fragmentsDir, 'pack.json'), JSON.stringify({ version, fragments: fragmentPack }), 'utf8');
   const minBetaHtml = minifyHtmlSafe(betaHtml);
   fs.writeFileSync(path.join(distDir, 'beta.html'), minBetaHtml, 'utf8');
 

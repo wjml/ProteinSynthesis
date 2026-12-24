@@ -107,12 +107,12 @@ export function loadEnvConfig(rawEnv = process.env) {
     ? driverRaw
     : (databaseUrl ? 'postgres' : (isTest ? 'memory' : 'sqlite'));
 
-  const keepAliveTimeoutMs = parseIntClamped(rawEnv.KEEP_ALIVE_TIMEOUT_MS, 65_000, 5_000, 120_000);
+  const keepAliveTimeoutMs = parseIntClamped(rawEnv.KEEP_ALIVE_TIMEOUT_MS, 120_000, 5_000, 180_000);
   const headersTimeoutMs = parseIntClamped(
     rawEnv.HEADERS_TIMEOUT_MS,
     keepAliveTimeoutMs + 1_000,
     keepAliveTimeoutMs + 500,
-    130_000
+    185_000
   );
 
   const obfRaw = String(rawEnv.OBFUSCATE_LEVEL || 'standard').trim().toLowerCase();
@@ -147,10 +147,11 @@ export function loadEnvConfig(rawEnv = process.env) {
     rateWindowMs: parseIntClamped(rawEnv.RATE_WINDOW_MS, 60_000, 5_000, 3_600_000),
     rateGlobalMax: parseIntClamped(rawEnv.RATE_GLOBAL_MAX, 600, 30, 50_000),
     rateAnalyzeMax: parseIntClamped(rawEnv.RATE_ANALYZE_MAX, 90, 5, 5_000),
-    rateSessionMax: parseIntClamped(rawEnv.RATE_SESSION_MAX, 60, 5, 2_000),
+    rateSessionMax: parseIntClamped(rawEnv.RATE_SESSION_MAX, 180, 5, 2_000),
     rateContentMax: parseIntClamped(rawEnv.RATE_CONTENT_MAX, 120, 10, 5_000),
+    rateFragmentMax: parseIntClamped(rawEnv.RATE_FRAGMENT_MAX, 600, 30, 10_000),
     rateTelemetryMax: parseIntClamped(rawEnv.RATE_TELEMETRY_MAX, 120, 10, 5_000),
-    rateBundleMax: parseIntClamped(rawEnv.RATE_BUNDLE_MAX, 180, 20, 5_000),
+    rateBundleMax: parseIntClamped(rawEnv.RATE_BUNDLE_MAX, 600, 20, 5_000),
     rateAdminLoginMax: parseIntClamped(rawEnv.RATE_ADMIN_LOGIN_MAX, 5, 1, 100),
 
     analyzeTimeoutMs: parseIntClamped(rawEnv.ANALYZE_TIMEOUT_MS, 1_500, 200, 15_000),
@@ -160,7 +161,7 @@ export function loadEnvConfig(rawEnv = process.env) {
     // Slots centralizados para proteção estrutural, admin e telemetria (v133–v135)
     sessionSecret: String(rawEnv.SESSION_SECRET || '').trim() || EPHEMERAL_SECRET,
     hasExplicitSessionSecret: Boolean(String(rawEnv.SESSION_SECRET || '').trim()),
-    sessionTokenTtlSec: parseIntClamped(rawEnv.SESSION_TOKEN_TTL_SEC, 900, 60, 86_400),
+    sessionTokenTtlSec: parseIntClamped(rawEnv.SESSION_TOKEN_TTL_SEC, 1_800, 60, 86_400),
     sessionBindIp: parseBool(rawEnv.SESSION_BIND_IP, true),
     adminPasswordHash: String(rawEnv.ADMIN_PASSWORD_HASH || '').trim(),
     adminSessionTtlSec: parseIntClamped(rawEnv.ADMIN_SESSION_TTL_SEC, 28_800, 300, 604_800),

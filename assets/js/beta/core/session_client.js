@@ -12,7 +12,48 @@ const OFFLINE_EXP_KEY = 'proteinSynthesis.adminOfflineExpiresAt';
 let cachedSessionToken = '';
 let cachedSessionExp = 0;
 let pendingTokenPromise = null;
+let tokenGen = 0;
 let cachedAdminCsrf = '';
+
+const TRANSIENT_STATUSES = new Set([408, 429, 500, 502, 503, 504, 520, 522, 524]);
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function fetchTimed(url, opts = {}, timeoutMs = 15_000) {
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  let timer = null;
+  if (ctrl && timeoutMs > 0) {
+    timer = setTimeout(() => ctrl.abort(new Error('TIMEOUT')), timeoutMs);
+    if (opts.signal) opts.signal.addEventListener('abort', () => ctrl.abort(opts.signal.reason), { once: true });
+  }
+  try {
+    return await fetch(url, ctrl ? { ...opts, signal: ctrl.signal } : opts);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function fetchWithBackoff(fn, { retries = 4, delays = [600, 1800, 4000, 7500], onRetry } = {}) {
+  let lastErr = null;
+  let res = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      res = await fn();
+      if (!TRANSIENT_STATUSES.has(res.status) || attempt === retries) return res;
+      const ra = Number.parseInt(res.headers?.get?.('retry-after') || '', 10);
+      const delayMs = Number.isFinite(ra) && ra > 0 ? Math.min(10_000, ra * 1000) : (delays[attempt] || 4000);
+      onRetry?.({ attempt: attempt + 1, maxAttempts: retries, status: res.status, delayMs });
+      await sleepMs(delayMs);
+    } catch (err) {
+      lastErr = err;
+      if (attempt === retries) throw err;
+      const delayMs = delays[attempt] || 4000;
+      onRetry?.({ attempt: attempt + 1, maxAttempts: retries, status: 0, delayMs });
+      await sleepMs(delayMs);
+    }
+  }
+  if (res) return res;
+  throw lastErr || new Error('Falha de rede.');
+}
 
 function readStoredOfflineToken() {
   try {
@@ -37,76 +78,72 @@ function saveStoredOfflineToken(token, exp) {
   } catch { /* ignore storage quota/private mode */ }
 }
 
-async function requestSessionTokenOnce() {
-  return fetch('/api/v1/session/token', {
+function requestSessionTokenOnce() {
+  return fetchTimed('/api/v1/session/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'same-origin'
-  });
+  }, 15_000);
 }
 
-export async function getEphemeralSessionToken(forceRefresh = false) {
+async function refreshBootCookie() {
+  const bootRes = await fetchTimed('/api/v1/session/boot', { credentials: 'same-origin', cache: 'no-store' }, 10_000).catch(() => null);
+  if (!bootRes || !bootRes.ok) {
+    await fetchTimed(`/?_boot=${Date.now()}`, { credentials: 'same-origin', cache: 'no-store' }, 12_000).catch(() => null);
+  }
+}
+
+export async function getEphemeralSessionToken(forceRefresh = false, { onRetry } = {}) {
   if (forceRefresh) {
+    tokenGen += 1;
     cachedSessionToken = '';
     cachedSessionExp = 0;
   } else if (cachedSessionToken && Date.now() < cachedSessionExp - 30_000) {
     return cachedSessionToken;
   }
+  const reqGen = tokenGen;
   if (pendingTokenPromise) {
     if (!forceRefresh) return pendingTokenPromise;
     await pendingTokenPromise.catch(() => {});
-    if (cachedSessionToken && Date.now() < cachedSessionExp - 30_000) return cachedSessionToken;
+    if (tokenGen === reqGen && cachedSessionToken && Date.now() < cachedSessionExp - 30_000) {
+      return cachedSessionToken;
+    }
   }
+  const myGen = tokenGen;
   pendingTokenPromise = (async () => {
-    let res;
-    try {
-      res = await requestSessionTokenOnce();
-    } catch {
-      await sleepMs(250);
-      res = await requestSessionTokenOnce();
-    }
-    if (TRANSIENT_STATUSES.has(res.status)) {
-      await sleepMs(250);
-      res = await requestSessionTokenOnce();
-    }
+    let res = await fetchWithBackoff(requestSessionTokenOnce, { onRetry });
     if (res.status === 401 || res.status === 403) {
-      await fetch(`/?_boot=${Date.now()}`, { credentials: 'same-origin', cache: 'no-store' }).catch(() => {});
-      res = await requestSessionTokenOnce();
+      await refreshBootCookie();
+      res = await fetchWithBackoff(requestSessionTokenOnce, { onRetry });
     }
-    if (!res.ok) throw new Error('Falha ao obter sessão efêmera.');
+    if (!res.ok) {
+      const err = new Error(`Falha ao obter sessão efêmera (HTTP ${res.status}).`);
+      err.code = `HTTP_${res.status}`;
+      throw err;
+    }
     const data = await res.json();
-    cachedSessionToken = data.token || '';
-    cachedSessionExp = Number(data.expiresAt) || (Date.now() + 600_000);
-    return cachedSessionToken;
+    if (myGen === tokenGen) {
+      cachedSessionToken = data.token || '';
+      cachedSessionExp = Number(data.expiresAt) || (Date.now() + 1_800_000);
+    }
+    return data.token || '';
   })().finally(() => { pendingTokenPromise = null; });
   return pendingTokenPromise;
 }
 
-const TRANSIENT_STATUSES = new Set([502, 503, 504]);
-const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
-
 export async function vaultFetch(endpoint, opts = {}) {
-  const sendWithToken = (tok) => fetch(endpoint, {
-    ...opts,
-    headers: { ...(opts.headers || {}), 'X-PS-Session': tok },
+  const { onRetry, timeoutMs = 15_000, ...fetchOpts } = opts;
+  const sendWithToken = (tok) => fetchTimed(endpoint, {
+    ...fetchOpts,
+    headers: { ...(fetchOpts.headers || {}), 'X-PS-Session': tok },
     credentials: 'same-origin'
-  });
+  }, timeoutMs);
 
-  let token = await getEphemeralSessionToken();
-  let res;
-  try {
-    res = await sendWithToken(token);
-  } catch {
-    await sleepMs(250);
-    res = await sendWithToken(token);
-  }
-  if (TRANSIENT_STATUSES.has(res.status)) {
-    await sleepMs(250);
-    res = await sendWithToken(token);
-  }
+  let token = await getEphemeralSessionToken(false, { onRetry });
+  let res = await fetchWithBackoff(() => sendWithToken(token), { onRetry });
   if (res.status === 401 || res.status === 403) {
-    token = await getEphemeralSessionToken(true);
-    res = await sendWithToken(token);
+    token = await getEphemeralSessionToken(true, { onRetry });
+    res = await fetchWithBackoff(() => sendWithToken(token), { onRetry });
   }
   return res;
 }

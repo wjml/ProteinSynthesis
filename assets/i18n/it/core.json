@@ -892,7 +892,8 @@
     "Modelo CER inserido no caderno.": "Modello CER inserito nel quaderno.",
     "Nenhuma anotação no caderno para exportar.": "Nessuna nota nel quaderno da esportare.",
     "Caderno exportado em Markdown (.md).": "Quaderno esportato in Markdown (.md).",
-    "Nova versão detectada — atualizando aplicação…": "Nuova versione rilevata — aggiornamento applicazione…"
+    "Nova versão detectada — atualizando aplicação…": "Nuova versione rilevata — aggiornamento applicazione…",
+    "Reconectando ao servidor…": "Riconnessione al server…"
   },
   "patterns": [
     [

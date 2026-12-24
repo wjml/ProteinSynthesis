@@ -892,7 +892,8 @@
     "Modelo CER inserido no caderno.": "Plantilla CER insertada en el cuaderno.",
     "Nenhuma anotação no caderno para exportar.": "No hay anotaciones en el cuaderno para exportar.",
     "Caderno exportado em Markdown (.md).": "Cuaderno exportado en Markdown (.md).",
-    "Nova versão detectada — atualizando aplicação…": "Nueva versión detectada — actualizando aplicación…"
+    "Nova versão detectada — atualizando aplicação…": "Nueva versión detectada — actualizando aplicación…",
+    "Reconectando ao servidor…": "Reconectando con el servidor…"
   },
   "patterns": [
     [

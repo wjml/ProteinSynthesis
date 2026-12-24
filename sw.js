@@ -1,9 +1,10 @@
-const CACHE_BETA = 'protein-synthesis-beta-v158';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v158';
-const CACHE_STATIC = 'protein-synthesis-static-v158';
-const CACHE_META = 'protein-synthesis-meta-v158';
+const CACHE_BETA = 'protein-synthesis-beta-v159';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v159';
+const CACHE_STATIC = 'protein-synthesis-static-v159';
+const CACHE_META = 'protein-synthesis-meta-v159';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
+let offlineAuthCache = null;
 
 const BETA_CORE_ASSETS = [
   './',
@@ -139,20 +140,30 @@ const BETA_LAZY_ASSETS = [
 ];
 
 async function isOfflineAuthorized() {
+  if (offlineAuthCache !== null) {
+    if (!offlineAuthCache.authorized) return false;
+    if (offlineAuthCache.exp && Date.now() >= offlineAuthCache.exp) {
+      offlineAuthCache = { authorized: false, exp: 0 };
+      return false;
+    }
+    return true;
+  }
   try {
     const meta = await caches.open(CACHE_META);
     const res = await meta.match(OFFLINE_AUTH_KEY);
-    if (!res) return false;
+    if (!res) { offlineAuthCache = { authorized: false, exp: 0 }; return false; }
     const data = await res.json();
-    if (!data || data.authorized !== true) return false;
-    if (data.exp && Date.now() >= Number(data.exp)) return false;
-    return true;
+    const exp = Number(data?.exp) || 0;
+    const ok = Boolean(data && data.authorized === true && (!exp || Date.now() < exp));
+    offlineAuthCache = { authorized: ok, exp };
+    return ok;
   } catch {
     return false;
   }
 }
 
 async function setOfflineAuthorizationState({ authorized, offlineToken = '' }) {
+  offlineAuthCache = null;
   const meta = await caches.open(CACHE_META);
   if (!authorized || !offlineToken) {
     await meta.delete(OFFLINE_AUTH_KEY);
@@ -177,6 +188,7 @@ async function setOfflineAuthorizationState({ authorized, offlineToken = '' }) {
       exp: Number(checkData.expiresAt) || 0,
       jti: String(checkData.jti || '')
     });
+    offlineAuthCache = { authorized: true, exp: Number(checkData.expiresAt) || 0 };
     await meta.put(OFFLINE_AUTH_KEY, new Response(body, { headers: { 'Content-Type': 'application/json' } }));
     const cache = await caches.open(CACHE_BETA);
     await Promise.allSettled(BETA_CORE_ASSETS.map((url) => cache.add(url).catch(() => null)));
@@ -282,10 +294,8 @@ self.addEventListener('fetch', (event) => {
     const isOfflinePack = url.pathname === '/api/v1/offline/content-pack';
     if (!isOfflineFrag && !isOfflinePack) return;
     event.respondWith(
-      fetch(event.request).catch(async () => {
-        if (!(await isOfflineAuthorized())) {
-          return new Response('', { status: 503, statusText: 'Offline' });
-        }
+      fetch(event.request).catch(async (err) => {
+        if (!(await isOfflineAuthorized())) throw err;
         const hit = (await caches.match(event.request))
           || (await caches.match(new Request(url.pathname)));
         return hit || new Response('', { status: 503, statusText: 'Offline' });
@@ -349,9 +359,7 @@ self.addEventListener('fetch', (event) => {
   // Bundles JS/CSS: Network-First com fallback de cache (elimina version skew de chunks/exports entre deploys)
   event.respondWith(
     isOfflineAuthorized().then((allowed) => {
-      if (!allowed) {
-        return fetch(event.request).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
-      }
+      if (!allowed) return fetch(event.request);
       return fetch(event.request)
         .then((res) => {
           const ct = String(res?.headers?.get('content-type') || '');

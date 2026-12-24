@@ -16,7 +16,15 @@ services:
       - key: SERVE_DIST
         value: "true"
       - key: TRUST_PROXY
-        value: "1"
+        value: "2"
+      - key: SESSION_BIND_IP
+        value: "false"
+      - key: SESSION_TOKEN_TTL_SEC
+        value: "3600"
+      - key: KEEP_ALIVE_TIMEOUT_MS
+        value: "120000"
+      - key: HEADERS_TIMEOUT_MS
+        value: "121000"
       - key: ENABLE_HSTS
         value: "true"
       - key: WEB_CONCURRENCY

@@ -12,7 +12,7 @@ import { initLocalIcons } from './icons.js';
 import { bindTtsButton, cancelAllTts, bindAccessibleTablist, setTtsRate } from './a11y_tts.js';
 import { getAppSettings, applyFontScale, applyAnimSpeedToSelects, initSettingsModal } from './settings_modal.js';
 import { downloadBlob, serializeStandaloneSvg, exportSvgAsPng, copyTextSafe, showBetaToast } from './core/svg_export.js';
-import { hydrateLazyHost, shelveHost, unshelveHost, loadLazyModule } from './core/dom_shelf.js';
+import { hydrateLazyHost, shelveHost, unshelveHost, loadLazyModule, prefetchFragmentPack } from './core/dom_shelf.js';
 import { createDisplayController } from './core/projector.js';
 import { createRouter } from './core/router.js';
 import { initSearchPalette } from './core/search_palette.js';
@@ -36,20 +36,26 @@ function bindLazyRetryHandler({ ensureLabMounted, views, studios }) {
   document.addEventListener('ps:retry-lazy-host', (ev) => {
     const hostId = String(ev.detail?.hostId || '');
     if (!hostId) return;
-    ev.preventDefault();
     if (hostId.startsWith('lab-panel-')) {
+      ev.preventDefault();
       ensureLabMounted(hostId.slice('lab-panel-'.length)).catch(() => {});
     } else if (hostId === 'view-atlas') {
+      ev.preventDefault();
       views.ensureAtlasMounted().catch(() => {});
     } else if (hostId === 'view-evaluation') {
+      ev.preventDefault();
       views.ensureEvalMounted().catch(() => {});
     } else if (hostId === 'replication-dialog') {
+      ev.preventDefault();
       studios.openReplication().catch(() => {});
     } else if (hostId === 'transcription-dialog') {
+      ev.preventDefault();
       studios.openTranscription().catch(() => {});
     } else if (hostId === 'ribosome-dialog') {
+      ev.preventDefault();
       studios.openRibosome().catch(() => {});
     } else if (hostId === 'protein-structure-dialog') {
+      ev.preventDefault();
       studios.openProtein(1).catch(() => {});
     }
   });
@@ -446,13 +452,22 @@ function createStudioLaunchers({ state, getMol, router, ensureLabMounted }) {
     }
     showBetaToast('Não foi possível abrir o estúdio agora. Tente novamente.', 'fa-exclamation-triangle');
   };
-  $('wb-protein-struct-btn')?.addEventListener('click', () => openProtein(1).catch(onStudioErr));
-  $('wb-ribosome-btn')?.addEventListener('click', () => {
+  const withStudioBusy = (btnId, fn) => {
+    const btn = $(btnId);
+    btn?.setAttribute('aria-busy', 'true');
+    const slowTimer = setTimeout(() => showBetaToast('Carregando módulo…', 'fa-redo'), 450);
+    return Promise.resolve().then(fn).catch(onStudioErr).finally(() => {
+      clearTimeout(slowTimer);
+      btn?.removeAttribute('aria-busy');
+    });
+  };
+  $('wb-protein-struct-btn')?.addEventListener('click', () => withStudioBusy('wb-protein-struct-btn', () => openProtein(1)));
+  $('wb-ribosome-btn')?.addEventListener('click', () => withStudioBusy('wb-ribosome-btn', () => {
     state.ribosomeOverride = null;
-    openRibosome().catch(onStudioErr);
-  });
-  $('wb-replication-btn')?.addEventListener('click', () => openReplication().catch(onStudioErr));
-  $('wb-transcription-btn')?.addEventListener('click', () => openTranscription().catch(onStudioErr));
+    return openRibosome();
+  }));
+  $('wb-replication-btn')?.addEventListener('click', () => withStudioBusy('wb-replication-btn', () => openReplication()));
+  $('wb-transcription-btn')?.addEventListener('click', () => withStudioBusy('wb-transcription-btn', () => openTranscription()));
 
   return { openProtein, openRibosome, openReplication, openTranscription, apis };
 }
@@ -486,7 +501,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
     const panelEl = $(`lab-panel-${target}`);
     const hydrateP = firstMount
       ? hydrateLazyHost(panelEl).catch((err) => { mountedLabs.delete(target); throw err; })
-      : Promise.resolve();
+      : (panelEl?.querySelector(':scope > template[data-lazy-tpl]') ? hydrateLazyHost(panelEl) : Promise.resolve());
     if (firstMount) mountedLabs.add(target);
 
     if (BASIC_LAB_IDS.has(target)) {
@@ -541,7 +556,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
           });
         }
       };
-      researchMountPromise ||= Promise.all([hydrateP, loadLazyModule(() => import('./research_studio.js'), 'research_studio')]).then(([, { initResearchStudio }]) => {
+      researchMountPromise ||= loadLazyModule(() => import('./research_studio.js'), 'research_studio').then(({ initResearchStudio }) => {
         refs.researchStudioApi = initResearchStudio({
           getContext: () => {
             const isCodingInput = Boolean($('wb-coding-mode')?.checked);
@@ -553,7 +568,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
           onApplyEditedDna: (newInputDna) => getMol().applyEditedDna(newInputDna),
           exportSvgAsPng, serializeStandaloneSvg, downloadBlob
         });
-      }).catch((err) => { researchMountPromise = null; if (firstMount) mountedLabs.delete(target); throw err; });
+      }).catch((err) => { researchMountPromise = null; throw err; });
       await Promise.all([hydrateP, researchMountPromise]);
       bindResearchTabs();
       if (target === 'research' && !researchTabsBound) {
@@ -581,7 +596,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
       return;
     }
     if (target === 'regulation' || target === 'clinical') {
-      advGenMountPromise ||= Promise.all([hydrateP, loadLazyModule(() => import('./advanced_genomics_studio.js'), 'advanced_genomics_studio')]).then(([, { initAdvancedGenomicsStudio }]) => {
+      advGenMountPromise ||= loadLazyModule(() => import('./advanced_genomics_studio.js'), 'advanced_genomics_studio').then(({ initAdvancedGenomicsStudio }) => {
         refs.advancedGenomicsApi = initAdvancedGenomicsStudio({
           exportSvgAsPng,
           downloadBlob,
@@ -605,7 +620,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
             }
           }
         });
-      }).catch((err) => { advGenMountPromise = null; if (firstMount) mountedLabs.delete(target); throw err; });
+      }).catch((err) => { advGenMountPromise = null; throw err; });
       await Promise.all([hydrateP, advGenMountPromise]);
       refs.advancedGenomicsApi?.mountLab(target);
       if (target === 'regulation') bindAccessibleTablist('#reg-mode-tabs', '[data-reg-tab]');
@@ -891,9 +906,9 @@ async function init() {
           if ($('wb-dna-input')?.value.trim() && !$('crispr-targets-list')?.children.length) {
             $('crispr-scan-btn')?.click();
           }
-        });
+        }).catch(() => {});
       }
-      if (target === 'research') mountedP?.then(() => refs.researchStudioApi?.refreshPcrAndSanger());
+      if (target === 'research') mountedP?.then(() => refs.researchStudioApi?.refreshPcrAndSanger()).catch(() => {});
       return mountedP;
     }
   });
@@ -933,7 +948,7 @@ async function init() {
   const cleanUrlSeq = (bootParams.get('seq') || bootParams.get('dna') || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 15000);
   if (cleanUrlSeq) await molApi.loadSequenceInWorkbench({ dna: cleanUrlSeq, wildDna: cleanUrlSeq, customTitle: 'Sequência via Link (?seq=)' });
   else await molApi.refreshWorkbench();
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(() => getEphemeralSessionToken().catch(() => {}), { timeout: 1500 }); else setTimeout(() => getEphemeralSessionToken().catch(() => {}), 150);
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(() => getEphemeralSessionToken().catch(() => null).then((t) => t && prefetchFragmentPack()), { timeout: 1500 }); else setTimeout(() => getEphemeralSessionToken().catch(() => null).then((t) => t && prefetchFragmentPack()), 150);
   await molApi.renderSnapshots();
   router.setMode(getPref('proteinSynthesis.betaMode', 'workbench'));
 

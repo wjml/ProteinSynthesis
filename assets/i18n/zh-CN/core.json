@@ -892,7 +892,8 @@
     "Modelo CER inserido no caderno.": "已将 CER 模板插入实验记录本。",
     "Nenhuma anotação no caderno para exportar.": "记录本中没有可导出的笔记。",
     "Caderno exportado em Markdown (.md).": "记录本已导出为 Markdown (.md)。",
-    "Nova versão detectada — atualizando aplicação…": "检测到新版本 — 正在更新应用…"
+    "Nova versão detectada — atualizando aplicação…": "检测到新版本 — 正在更新应用…",
+    "Reconectando ao servidor…": "正在重新连接服务器…"
   },
   "patterns": [
     [

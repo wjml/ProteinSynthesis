@@ -744,7 +744,7 @@ export function initSettingsModal({
       await refreshAdminPanel();
       showToast?.('Sessão administrativa encerrada.', 'fa-check');
     });
-    })();
+    })().catch((err) => { mountPromise = null; throw err; });
     return mountPromise;
   };
 

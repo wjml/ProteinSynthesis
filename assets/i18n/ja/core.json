@@ -892,7 +892,8 @@
     "Modelo CER inserido no caderno.": "ノートに CER テンプレートを挿入しました。",
     "Nenhuma anotação no caderno para exportar.": "書き出すノート記録がありません。",
     "Caderno exportado em Markdown (.md).": "ノートを Markdown (.md) で書き出しました。",
-    "Nova versão detectada — atualizando aplicação…": "新しいバージョンを検出しました — アプリを更新中…"
+    "Nova versão detectada — atualizando aplicação…": "新しいバージョンを検出しました — アプリを更新中…",
+    "Reconectando ao servidor…": "サーバーに再接続しています…"
   },
   "patterns": [
     [

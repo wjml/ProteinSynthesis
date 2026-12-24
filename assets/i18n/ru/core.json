@@ -892,7 +892,8 @@
     "Modelo CER inserido no caderno.": "Шаблон CER добавлен в журнал.",
     "Nenhuma anotação no caderno para exportar.": "Нет записей в журнале для экспорта.",
     "Caderno exportado em Markdown (.md).": "Журнал экспортирован в Markdown (.md).",
-    "Nova versão detectada — atualizando aplicação…": "Обнаружена новая версия — обновление приложения…"
+    "Nova versão detectada — atualizando aplicação…": "Обнаружена новая версия — обновление приложения…",
+    "Reconectando ao servidor…": "Переподключение к серверу…"
   },
   "patterns": [
     [

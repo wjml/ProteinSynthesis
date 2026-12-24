@@ -36,10 +36,22 @@ export function isBlockedProbePath(rawPath = '') {
   return false;
 }
 
+export function getClientIp(req, cfg) {
+  if (cfg?.trustProxy) {
+    const hdr = req?.headers?.['cf-connecting-ip'] || req?.headers?.['true-client-ip'];
+    if (hdr) {
+      const first = String(hdr).split(',')[0].trim();
+      if (first && first.length <= 64 && /^[0-9a-fA-F:.]+$/.test(first)) return first;
+    }
+  }
+  return req?.ip || req?.socket?.remoteAddress || 'local';
+}
+
 export function createRateLimiter({
   windowMs = 60_000,
   maxReq = 90,
   maxKeys = 10_000,
+  cfg = null,
   message = 'Limite de requisições excedido. Tente novamente em instantes.'
 } = {}) {
   const hits = new Map();
@@ -52,7 +64,7 @@ export function createRateLimiter({
   cleanup.unref?.();
 
   const middleware = (req, res, next) => {
-    const ip = req.ip || req.socket?.remoteAddress || 'local';
+    const ip = getClientIp(req, cfg);
     const now = Date.now();
     const rec = hits.get(ip);
     if (!rec || now - rec.start > windowMs) {
@@ -225,6 +237,15 @@ const MIME_BY_EXT = {
 export function sendPrecompressedFile(req, res, filePath, { contentType, cacheControl = 'no-cache' } = {}) {
   const ae = String(req.headers['accept-encoding'] || '');
   const enc = acceptsEncoding(ae, 'br') ? 'br' : (acceptsEncoding(ae, 'gzip') ? 'gzip' : null);
+  const noStore = cacheControl === 'no-store';
+  const sendOpts = {
+    acceptRanges: false,
+    dotfiles: 'ignore',
+    ...(noStore ? { etag: false, lastModified: false } : {})
+  };
+  const onSendErr = (err) => {
+    if (err && !res.headersSent) res.status(err.statusCode || 404).end();
+  };
   if (contentType) res.setHeader('Content-Type', contentType);
   res.setHeader('Cache-Control', cacheControl);
   if (enc) {
@@ -234,13 +255,18 @@ export function sendPrecompressedFile(req, res, filePath, { contentType, cacheCo
       if (stat.isFile()) {
         res.setHeader('Content-Encoding', enc);
         res.setHeader('Vary', 'Accept-Encoding');
+        if (!noStore) {
+          const etag = `W/"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}-${enc}"`;
+          res.setHeader('ETag', etag);
+          if (req.headers['if-none-match'] === etag) return res.status(304).end();
+        }
         res.setHeader('Content-Length', String(stat.size));
         if (req.method === 'HEAD') return res.status(200).end();
-        return res.sendFile(compressedPath);
+        return res.sendFile(compressedPath, sendOpts, onSendErr);
       }
     } catch { /* fallback to raw */ }
   }
-  return res.sendFile(filePath);
+  return res.sendFile(filePath, sendOpts, onSendErr);
 }
 
 export function createPrecompressedStaticMiddleware(rootDir, { immutable = false, maxAgeSec = 0 } = {}) {
@@ -295,7 +321,9 @@ export function createPrecompressedStaticMiddleware(rootDir, { immutable = false
     }
     res.setHeader('Content-Length', String(stat.size));
     if (req.method === 'HEAD') return res.status(200).end();
-    return res.sendFile(compressedPath);
+    return res.sendFile(compressedPath, { acceptRanges: false, dotfiles: 'ignore' }, (err) => {
+      if (err && !res.headersSent) res.status(err.statusCode || 404).end();
+    });
   };
 }
 

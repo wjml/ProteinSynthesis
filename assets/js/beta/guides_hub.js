@@ -415,7 +415,7 @@ export function initGuidesHub({
       searchQuery = e.target.value || '';
       renderNav();
     });
-    })();
+    })().catch((err) => { mountPromise = null; throw err; });
     return mountPromise;
   };
 

@@ -496,29 +496,33 @@ export function normalizePostgresConnectionString(rawUrl = '', cfg = {}) {
 function createPostgresDriver(cfg) {
   let pool = null;
   let fallback = null;
+  let ready = false;
   let initPromise = null;
   const retentionMs = (cfg?.telemetryRetentionDays || 180) * 86_400_000;
 
   const ensureReady = async () => {
-    if (pool || fallback) return;
+    if (ready) return;
     if (!initPromise) {
       initPromise = (async () => {
+        let tmpPool = null;
         try {
           const pgMod = await import('pg');
           const PoolCtor = pgMod.Pool || pgMod.default?.Pool;
           if (!PoolCtor || !cfg.databaseUrl) throw new Error('Pool pg indisponível');
-          pool = new PoolCtor({
+          tmpPool = new PoolCtor({
             connectionString: normalizePostgresConnectionString(cfg.databaseUrl, cfg),
             max: cfg.postgresPoolMax || 5,
             idleTimeoutMillis: 30_000,
             connectionTimeoutMillis: 8_000,
+            statement_timeout: 5_000,
+            query_timeout: 6_000,
             ...(cfg.postgresSsl ? { ssl: { rejectUnauthorized: Boolean(cfg.postgresSslRejectUnauthorized) } } : {})
           });
           // Evita crash em desconexões ociosas de bancos serverless (ex.: Neon scale-to-zero)
-          pool.on('error', (err) => {
+          tmpPool.on('error', (err) => {
             console.warn('[telemetry/pg] Erro em conexão ociosa do pool:', err?.message || err);
           });
-          await pool.query(`
+          await tmpPool.query(`
             CREATE TABLE IF NOT EXISTS telemetry_events (
               id BIGSERIAL PRIMARY KEY,
               ts BIGINT NOT NULL,
@@ -543,10 +547,14 @@ function createPostgresDriver(cfg) {
               expires_at BIGINT NOT NULL
             );
           `);
+          pool = tmpPool;
+          ready = true;
         } catch (err) {
           const code = err?.code || err?.message || 'erro de conexão';
           console.warn(`[telemetry] Falha ao conectar ao PostgreSQL (${code}); usando fallback memory.`);
+          await tmpPool?.end?.().catch(() => {});
           fallback = createMemoryDriver(cfg);
+          ready = true;
         }
       })();
     }
