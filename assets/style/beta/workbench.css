@@ -209,24 +209,6 @@
   position: relative;
 }
 
-.wb-visual-tools::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 12%;
-  right: 12%;
-  height: 2px;
-  background: var(--border-subtle);
-  transform: translateY(-50%);
-  pointer-events: none;
-  z-index: var(--z-base);
-}
-
-.wb-visual-tools > * {
-  position: relative;
-  z-index: var(--z-subtle);
-}
-
 #ins-restriction-box,
 #ins-rscu-box {
   overflow-wrap: anywhere;

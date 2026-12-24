@@ -31,10 +31,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-.wb-visual-tools::before {
-    display: none;
-  }
-
 .workbench-grid {
     display: flex;
     flex-direction: column;
