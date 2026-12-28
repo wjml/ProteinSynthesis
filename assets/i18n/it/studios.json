@@ -1059,7 +1059,9 @@
     "Controles do palco 3D": "Controlli del palco 3D",
     "Representação 3D": "Rappresentazione 3D",
     "Coloração 3D": "Colorazione 3D",
-    "Resetar câmera (R)": "Reimposta camera (R)"
+    "Resetar câmera (R)": "Reimposta camera (R)",
+    "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "Palco 3D interattivo della forcella di replicazione — trascina per ruotare o usa le frecce",
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "Palco 3D interattivo del Dogma Centrale — trascina per ruotare o usa le frecce"
   },
   "patterns": [
     [

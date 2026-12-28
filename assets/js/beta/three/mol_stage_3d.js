@@ -8,8 +8,32 @@ import * as THREE from './three_bridge.js';
 import { isWebGLAvailable } from './three_bridge.js';
 import { readThemePalette3d, disposeObject3dTree } from './mol_materials_3d.js';
 import { isReducedMotion } from '../core/dom_utils.js';
+import { hydrateIcons } from '../icons.js';
+import { translateElementIfNeeded } from '../core/i18n.js';
 
 export { THREE, isWebGLAvailable };
+
+export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 3D interativo', showReprColor = false } = {}) {
+  if (!hostEl) return null;
+  let canvasEl = hostEl.querySelector('.three-canvas-slot');
+  if (!canvasEl) {
+    const reprHtml = showReprColor
+      ? `<select id="${prefix}-3d-repr" class="beta-btn-mini" aria-label="Representação 3D"><option value="cartoon" selected>Ribbon</option><option value="backbone">Backbone</option><option value="cpk">CPK</option></select><select id="${prefix}-3d-color" class="beta-btn-mini" aria-label="Coloração 3D"><option value="chem" selected>Bioquímica</option><option value="chain">Cadeia</option><option value="plddt">pLDDT</option></select>`
+      : '';
+    hostEl.innerHTML = `<div id="${prefix}-canvas-3d" class="three-canvas-slot" tabindex="0" role="application" aria-label="${ariaLabel}"></div><div class="three-stage-hud" role="toolbar" aria-label="Controles do palco 3D">${reprHtml}<button type="button" class="beta-btn-mini active" id="${prefix}-3d-spin-btn" aria-pressed="true" title="Auto-girar"><i class="fas fa-redo" aria-hidden="true"></i> Auto-girar</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-reset-cam-btn" title="Resetar câmera (R)"><i class="fas fa-undo" aria-hidden="true"></i> Resetar câmera</button></div><div id="${prefix}-3d-tooltip" class="three-tooltip" hidden></div>`;
+    hydrateIcons(hostEl);
+    translateElementIfNeeded(hostEl);
+    canvasEl = hostEl.querySelector('.three-canvas-slot');
+  }
+  return {
+    canvasEl,
+    reprSel: hostEl.querySelector(`#${prefix}-3d-repr`),
+    colorSel: hostEl.querySelector(`#${prefix}-3d-color`),
+    spinBtn: hostEl.querySelector(`#${prefix}-3d-spin-btn`),
+    resetBtn: hostEl.querySelector(`#${prefix}-3d-reset-cam-btn`),
+    tooltipEl: hostEl.querySelector(`#${prefix}-3d-tooltip`)
+  };
+}
 
 export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame } = {}) {
   if (!hostEl || !isWebGLAvailable()) {

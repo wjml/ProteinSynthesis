@@ -1059,7 +1059,9 @@
     "Controles do palco 3D": "3D stage controls",
     "Representação 3D": "3D representation",
     "Coloração 3D": "3D coloring",
-    "Resetar câmera (R)": "Reset camera (R)"
+    "Resetar câmera (R)": "Reset camera (R)",
+    "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "Interactive 3D replication fork stage — drag to rotate or use arrow keys",
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "Interactive 3D Central Dogma stage — drag to rotate or use arrow keys"
   },
   "patterns": [
     [

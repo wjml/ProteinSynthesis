@@ -1167,6 +1167,9 @@
                 <div class="wb-section-head">
                   <div class="lab-head-title-row">
                     <h2 class="u-m-0">Dogma Central Integrado — Fluxo Contínuo</h2>
+                    <button type="button" class="beta-btn-mini prot-view-3d-btn" id="dogma-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial">
+                      <i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span>
+                    </button>
                     <button type="button" class="beta-btn-mini" id="dogma-tts-btn" aria-pressed="false" title="Ouvir narração da fase atual">
                       <i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir
                     </button>
@@ -1208,6 +1211,7 @@
 
                 <div class="dogma-stage-frame atlas-svg-stage">
                   <svg id="dogma-unified-svg" class="dogma-unified-svg" viewBox="0 0 1040 430" role="region" aria-label="Animação contínua unificada do Dogma Central da Biologia Molecular"></svg>
+                  <div id="dogma-stage-3d" class="three-stage-host is-dogma-tall" hidden></div>
                 </div>
 
                 <p class="repl-status mono" id="dogma-status" role="status" aria-live="polite"></p>
@@ -3321,6 +3325,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
+        <button type="button" class="beta-btn-mini prot-view-3d-btn" id="repl-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span></button>
         <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_replication" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
         <button type="button" class="beta-btn-mini" id="repl-tts-btn" aria-pressed="false" title="Ouvir etapa atual da replicação"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="repl-close-btn" aria-label="Fechar">✕</button>
@@ -3379,6 +3384,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
             </div>
           </div>
         </div>
+        <div id="repl-stage-3d" class="three-stage-host" hidden></div>
       </div>
 
       <aside class="studio-side-panel">
@@ -3522,24 +3528,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
       <div class="studio-stage-main">
         <div class="prot-stage-wrap atlas-svg-stage">
           <svg id="prot-struct-svg" class="prot-struct-svg" viewBox="0 0 860 340" role="region" aria-label="Visualização interativa dos quatro níveis estruturais polipeptídicos"></svg>
-          <div id="prot-stage-3d" class="three-stage-host" hidden>
-            <div id="prot-canvas-3d" class="three-canvas-slot" tabindex="0" role="application" aria-label="Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado"></div>
-            <div class="three-stage-hud" role="toolbar" aria-label="Controles do palco 3D">
-              <select id="prot-3d-repr" class="beta-btn-mini" aria-label="Representação 3D">
-                <option value="cartoon" selected>Ribbon</option>
-                <option value="backbone">Backbone</option>
-                <option value="cpk">CPK</option>
-              </select>
-              <select id="prot-3d-color" class="beta-btn-mini" aria-label="Coloração 3D">
-                <option value="chem" selected>Bioquímica</option>
-                <option value="chain">Cadeia</option>
-                <option value="plddt">pLDDT</option>
-              </select>
-              <button type="button" class="beta-btn-mini active" id="prot-3d-spin-btn" aria-pressed="true" title="Auto-girar"><i class="fas fa-redo" aria-hidden="true"></i> Auto-girar</button>
-              <button type="button" class="beta-btn-mini" id="prot-3d-reset-cam-btn" title="Resetar câmera (R)"><i class="fas fa-undo" aria-hidden="true"></i> Resetar câmera</button>
-            </div>
-            <div id="prot-3d-tooltip" class="three-tooltip" hidden></div>
-          </div>
+          <div id="prot-stage-3d" class="three-stage-host" hidden></div>
         </div>
       </div>
 

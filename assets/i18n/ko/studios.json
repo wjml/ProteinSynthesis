@@ -1059,7 +1059,9 @@
     "Controles do palco 3D": "3D 스테이지 컨트롤",
     "Representação 3D": "3D 표현 방식",
     "Coloração 3D": "3D 색상 지정",
-    "Resetar câmera (R)": "카메라 초기화 (R)"
+    "Resetar câmera (R)": "카메라 초기화 (R)",
+    "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "대화형 3D 복제 분기점 스테이지 — 드래그하여 회전하거나 방향키 사용",
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "대화형 3D 센트럴 도그마 스테이지 — 드래그하여 회전하거나 방향키 사용"
   },
   "patterns": [
     [

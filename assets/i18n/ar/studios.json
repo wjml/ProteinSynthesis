@@ -1059,7 +1059,9 @@
     "Controles do palco 3D": "عناصر تحكم المسرح ثلاثي الأبعاد",
     "Representação 3D": "التمثيل ثلاثي الأبعاد",
     "Coloração 3D": "التلوين ثلاثي الأبعاد",
-    "Resetar câmera (R)": "إعادة ضبط الكاميرا (R)"
+    "Resetar câmera (R)": "إعادة ضبط الكاميرا (R)",
+    "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "مسرح ثلاثي الأبعاد تفاعلي لشوكة التضاعف — اسحب للتدوير أو استخدم مفاتيح الأسهم",
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "مسرح ثلاثي الأبعاد تفاعلي للعقيدة المركزية — اسحب للتدوير أو استخدم مفاتيح الأسهم"
   },
   "patterns": [
     [

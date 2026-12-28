@@ -1059,7 +1059,9 @@
     "Controles do palco 3D": "3D मंच नियंत्रण",
     "Representação 3D": "3D निरूपण",
     "Coloração 3D": "3D रंग योजना",
-    "Resetar câmera (R)": "कैमरा रीसेट करें (R)"
+    "Resetar câmera (R)": "कैमरा रीसेट करें (R)",
+    "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "इंटरैक्टिव 3D प्रतिकृति कांटा मंच — घुमाने के लिए खींचें या तीर कुंजियाँ उपयोग करें",
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "इंटरैक्टिव 3D सेंट्रल डोग्मा मंच — घुमाने के लिए खींचें या तीर कुंजियाँ उपयोग करें"
   },
   "patterns": [
     [

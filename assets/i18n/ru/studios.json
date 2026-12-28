@@ -1059,7 +1059,9 @@
     "Controles do palco 3D": "Управление 3D-сценой",
     "Representação 3D": "3D-представление",
     "Coloração 3D": "3D-окраска",
-    "Resetar câmera (R)": "Сбросить камеру (R)"
+    "Resetar câmera (R)": "Сбросить камеру (R)",
+    "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "Интерактивная 3D-сцена репликационной вилки — перетащите для вращения или используйте стрелки",
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "Интерактивная 3D-сцена Центральной догмы — перетащите для вращения или используйте стрелки"
   },
   "patterns": [
     [

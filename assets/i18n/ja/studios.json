@@ -1059,7 +1059,9 @@
     "Controles do palco 3D": "3Dステージコントロール",
     "Representação 3D": "3D表示形式",
     "Coloração 3D": "3D配色",
-    "Resetar câmera (R)": "カメラをリセット (R)"
+    "Resetar câmera (R)": "カメラをリセット (R)",
+    "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "インタラクティブ3D複製フォークステージ — ドラッグで回転または矢印キーで操作",
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "インタラクティブ3Dセントラルドグマステージ — ドラッグで回転または矢印キーで操作"
   },
   "patterns": [
     [

@@ -40,12 +40,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   const svgEl = document.getElementById('prot-struct-svg');
   const view3dBtn = document.getElementById('prot-view-3d-btn');
   const stage3dEl = document.getElementById('prot-stage-3d');
-  const canvas3dEl = document.getElementById('prot-canvas-3d');
-  const repr3dSel = document.getElementById('prot-3d-repr');
-  const color3dSel = document.getElementById('prot-3d-color');
-  const spin3dBtn = document.getElementById('prot-3d-spin-btn');
-  const resetCam3dBtn = document.getElementById('prot-3d-reset-cam-btn');
-  const tooltip3dEl = document.getElementById('prot-3d-tooltip');
+  let shell3d = null;
   const denatBox = document.getElementById('prot-denat-box');
   const tempSlider = document.getElementById('prot-temp-slider');
   const tempValEl = document.getElementById('prot-temp-val');
@@ -252,7 +247,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     matBank3d = null;
     stage3d?.dispose?.();
     stage3d = null;
-    if (tooltip3dEl) tooltip3dEl.hidden = true;
+    if (shell3d?.tooltipEl) shell3d.tooltipEl.hidden = true;
   };
 
   const render3dScene = () => {
@@ -298,10 +293,10 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       if (stage3dEl) stage3dEl.hidden = true;
       if (svgEl) svgEl.hidden = false;
       stage3d?.pause();
-      if (tooltip3dEl) tooltip3dEl.hidden = true;
+      if (shell3d?.tooltipEl) shell3d.tooltipEl.hidden = true;
       return;
     }
-    if (!stage3dEl || !canvas3dEl) return;
+    if (!stage3dEl) return;
     if (svgEl) svgEl.hidden = true;
     stage3dEl.hidden = false;
     try {
@@ -315,6 +310,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         threeMods = {
           THREE: stageMod.THREE,
           createMolStage3d: stageMod.createMolStage3d,
+          ensureStage3dShell: stageMod.ensureStage3dShell,
           createMolMaterialBank: matMod.createMolMaterialBank,
           readThemePalette3d: matMod.readThemePalette3d,
           buildProtein3dScene: protMod.buildProtein3dScene,
@@ -322,8 +318,24 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           buildPdb3dScene: pdbMod.buildPdb3dScene
         };
       }
+      if (!shell3d) {
+        shell3d = threeMods.ensureStage3dShell(stage3dEl, {
+          prefix: 'prot',
+          ariaLabel: 'Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado',
+          showReprColor: true
+        });
+        shell3d.reprSel?.addEventListener('change', () => { st.repr3d = shell3d.reprSel.value || 'cartoon'; render3dScene(); });
+        shell3d.colorSel?.addEventListener('change', () => { st.color3d = shell3d.colorSel.value || 'chem'; render3dScene(); });
+        shell3d.spinBtn?.addEventListener('click', () => {
+          st.autoSpin3d = !st.autoSpin3d;
+          shell3d.spinBtn.classList.toggle('active', st.autoSpin3d);
+          shell3d.spinBtn.setAttribute('aria-pressed', String(st.autoSpin3d));
+          stage3d?.setAutoSpin(st.autoSpin3d);
+        });
+        shell3d.resetBtn?.addEventListener('click', () => { stage3d?.resetCamera(); });
+      }
       if (!stage3d) {
-        stage3d = threeMods.createMolStage3d(canvas3dEl, {
+        stage3d = threeMods.createMolStage3d(shell3d.canvasEl, {
           onPick: (meta) => {
             if (meta?.kind !== 'residue' || !Number.isInteger(meta.resIdx)) return;
             const aa = st.lastResidues[meta.resIdx];
@@ -340,13 +352,14 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
             });
           },
           onHover: (meta, cx, cy) => {
-            if (!tooltip3dEl) return;
-            if (!meta?.label) { tooltip3dEl.hidden = true; return; }
-            tooltip3dEl.textContent = meta.label;
+            const tip = shell3d?.tooltipEl;
+            if (!tip) return;
+            if (!meta?.label) { tip.hidden = true; return; }
+            tip.textContent = meta.label;
             const rect = stage3dEl.getBoundingClientRect();
-            tooltip3dEl.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
-            tooltip3dEl.style.top = `${Math.max(8, cy - rect.top - 28)}px`;
-            tooltip3dEl.hidden = false;
+            tip.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
+            tip.style.top = `${Math.max(8, cy - rect.top - 28)}px`;
+            tip.hidden = false;
           },
           onFallback: () => {
             setViewMode('2d');
@@ -371,15 +384,6 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   };
 
   view3dBtn?.addEventListener('click', () => { setViewMode(st.viewMode === '3d' ? '2d' : '3d'); });
-  repr3dSel?.addEventListener('change', () => { st.repr3d = repr3dSel.value || 'cartoon'; render3dScene(); });
-  color3dSel?.addEventListener('change', () => { st.color3d = color3dSel.value || 'chem'; render3dScene(); });
-  spin3dBtn?.addEventListener('click', () => {
-    st.autoSpin3d = !st.autoSpin3d;
-    spin3dBtn.classList.toggle('active', st.autoSpin3d);
-    spin3dBtn.setAttribute('aria-pressed', String(st.autoSpin3d));
-    stage3d?.setAutoSpin(st.autoSpin3d);
-  });
-  resetCam3dBtn?.addEventListener('click', () => { stage3d?.resetCamera(); });
   if (typeof window !== 'undefined') {
     window.addEventListener('beta:settings-changed', () => {
       if (st.viewMode === '3d' && stage3d && threeMods) {

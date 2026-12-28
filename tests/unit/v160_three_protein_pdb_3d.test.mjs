@@ -51,7 +51,8 @@ test('v160 vendor & dist: three.bundle.mjs e v-three-*.js sem eval, sintaxe vál
   execFileSync(process.execPath, ['--check', vendorPath], { stdio: 'pipe' });
 
   const manifest = JSON.parse(fs.readFileSync(path.join(DIST, 'build-manifest.json'), 'utf8'));
-  assert.equal(manifest.version, 'v160');
+  const swVer = (fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/protein-synthesis-beta-(v\d+)/) || [])[1];
+  assert.equal(manifest.version, swVer);
   assert.ok(manifest.entry.vendorThreeJs, 'manifest.entry.vendorThreeJs deve existir');
   assert.match(manifest.entry.vendorThreeJs, /^v-three-[a-f0-9]{8}\.js$/);
   const distVendorPath = path.join(DIST, 'assets/b', manifest.entry.vendorThreeJs);
@@ -130,7 +131,6 @@ test('v160 SW lazy, beta.html UI e 11 packs studios.json', () => {
   const html = fs.readFileSync(path.join(ROOT, 'beta.html'), 'utf8');
   assert.ok(html.includes('id="prot-view-3d-btn"'));
   assert.ok(html.includes('id="prot-stage-3d"'));
-  assert.ok(html.includes('id="prot-canvas-3d"'));
 
   const langs = ['en', 'es', 'fr', 'it', 'de', 'ru', 'ar', 'hi', 'ja', 'zh-CN', 'ko'];
   for (const l of langs) {

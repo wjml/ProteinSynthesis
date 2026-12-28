@@ -1059,7 +1059,9 @@
     "Controles do palco 3D": "3D-Bühnensteuerung",
     "Representação 3D": "3D-Darstellung",
     "Coloração 3D": "3D-Färbung",
-    "Resetar câmera (R)": "Kamera zurücksetzen (R)"
+    "Resetar câmera (R)": "Kamera zurücksetzen (R)",
+    "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "Interaktive 3D-Replikationsgabel-Bühne — zum Drehen ziehen oder Pfeiltasten nutzen",
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "Interaktive 3D-Bühne des Zentralen Dogmas — zum Drehen ziehen oder Pfeiltasten nutzen"
   },
   "patterns": [
     [

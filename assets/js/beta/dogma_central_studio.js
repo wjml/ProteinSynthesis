@@ -540,7 +540,122 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       applyViewBox(getTargetBox());
     }
     syncCamButton();
+    if (dogmaViewMode === '3d') {
+      renderDogma3d({ dna, mrna, residues, progress: p, phaseIdx, isEuk, showRt: st.showRt, isSickle: Boolean(model.isSickleMode) });
+    }
   };
+
+  const dogmaView3dBtn = document.getElementById('dogma-view-3d-btn');
+  const dogmaStage3dEl = document.getElementById('dogma-stage-3d');
+  let dogmaViewMode = '2d';
+  let dogmaAutoSpin3d = true;
+  let dogmaShell3d = null;
+  let dogmaStage3d = null;
+  let dogmaThreeMods = null;
+  let dogmaMatBank = null;
+
+  const disposeDogma3d = () => {
+    dogmaMatBank?.dispose?.();
+    dogmaMatBank = null;
+    dogmaStage3d?.dispose?.();
+    dogmaStage3d = null;
+    if (dogmaShell3d?.tooltipEl) dogmaShell3d.tooltipEl.hidden = true;
+  };
+
+  const renderDogma3d = (payload) => {
+    if (dogmaViewMode !== '3d' || !dogmaStage3d || !dogmaThreeMods) return;
+    const { THREE, createMolMaterialBank, readThemePalette3d, buildDogma3dScene } = dogmaThreeMods;
+    if (!dogmaMatBank) dogmaMatBank = createMolMaterialBank(THREE, readThemePalette3d());
+    const grp = buildDogma3dScene(THREE, payload, dogmaMatBank);
+    dogmaStage3d.setSceneGroup(grp, { fit: true });
+    dogmaStage3d.setAutoSpin(dogmaAutoSpin3d);
+  };
+
+  const setDogmaViewMode = async (mode) => {
+    dogmaViewMode = mode === '3d' ? '3d' : '2d';
+    const is3d = dogmaViewMode === '3d';
+    if (dogmaView3dBtn) {
+      dogmaView3dBtn.setAttribute('aria-pressed', String(is3d));
+      dogmaView3dBtn.classList.toggle('is-3d-active', is3d);
+      const sp = dogmaView3dBtn.querySelector('span');
+      if (sp) sp.textContent = is3d ? '2D SVG' : '3D WebGL';
+    }
+    if (!is3d) {
+      if (dogmaStage3dEl) dogmaStage3dEl.hidden = true;
+      if (svgEl) svgEl.hidden = false;
+      dogmaStage3d?.pause();
+      if (dogmaShell3d?.tooltipEl) dogmaShell3d.tooltipEl.hidden = true;
+      return;
+    }
+    if (!dogmaStage3dEl) return;
+    if (svgEl) svgEl.hidden = true;
+    dogmaStage3dEl.hidden = false;
+    try {
+      if (!dogmaThreeMods) {
+        const [stageMod, matMod, dgMod] = await Promise.all([
+          import('./three/mol_stage_3d.js'),
+          import('./three/mol_materials_3d.js'),
+          import('./three/scene_dogma_3d.js')
+        ]);
+        dogmaThreeMods = {
+          THREE: stageMod.THREE,
+          createMolStage3d: stageMod.createMolStage3d,
+          ensureStage3dShell: stageMod.ensureStage3dShell,
+          createMolMaterialBank: matMod.createMolMaterialBank,
+          readThemePalette3d: matMod.readThemePalette3d,
+          buildDogma3dScene: dgMod.buildDogma3dScene,
+          updateDogma3dFrame: dgMod.updateDogma3dFrame
+        };
+      }
+      if (!dogmaShell3d) {
+        dogmaShell3d = dogmaThreeMods.ensureStage3dShell(dogmaStage3dEl, {
+          prefix: 'dogma',
+          ariaLabel: 'Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado'
+        });
+        dogmaShell3d.spinBtn?.addEventListener('click', () => {
+          dogmaAutoSpin3d = !dogmaAutoSpin3d;
+          dogmaShell3d.spinBtn.classList.toggle('active', dogmaAutoSpin3d);
+          dogmaShell3d.spinBtn.setAttribute('aria-pressed', String(dogmaAutoSpin3d));
+          dogmaStage3d?.setAutoSpin(dogmaAutoSpin3d);
+        });
+        dogmaShell3d.resetBtn?.addEventListener('click', () => dogmaStage3d?.resetCamera());
+      }
+      if (!dogmaStage3d) {
+        dogmaStage3d = dogmaThreeMods.createMolStage3d(dogmaShell3d.canvasEl, {
+          onPick: (meta) => {
+            if (Number.isInteger(meta?.phase)) {
+              const stops = [8, 34, 58, 74, 94];
+              animateTransition({ targetP: stops[meta.phase] ?? 0, dur: 320 });
+            }
+          },
+          onHover: (meta, cx, cy) => {
+            const tip = dogmaShell3d?.tooltipEl;
+            if (!tip) return;
+            if (!meta?.label) { tip.hidden = true; return; }
+            tip.textContent = meta.label;
+            const rect = dogmaStage3dEl.getBoundingClientRect();
+            tip.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
+            tip.style.top = `${Math.max(8, cy - rect.top - 28)}px`;
+            tip.hidden = false;
+          },
+          onFallback: () => {
+            setDogmaViewMode('2d');
+            if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
+          },
+          onFrame: (grp, dt) => dogmaThreeMods.updateDogma3dFrame(grp, dt)
+        });
+      }
+      if (!dogmaStage3d) return;
+      dogmaStage3d.resume();
+      dogmaStage3d.resize();
+      renderScene();
+    } catch {
+      setDogmaViewMode('2d');
+      if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
+    }
+  };
+
+  dogmaView3dBtn?.addEventListener('click', () => { setDogmaViewMode(dogmaViewMode === '3d' ? '2d' : '3d'); });
 
   // Transição unificada de progresso + câmera em um único rAF (zero competição de loops!)
   const animateTransition = ({ targetP = st.progress, targetBox = null, dur = 380 } = {}) => {
@@ -709,6 +824,10 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     animateTransition({ targetP, dur: 320 });
   });
   document.getElementById('dogma-export-png-btn')?.addEventListener('click', () => {
+    if (dogmaViewMode === '3d' && dogmaStage3d) {
+      dogmaStage3d.exportPng('dogma-central-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Dogma Central 3D (WebGL)');
+      return;
+    }
     exportSvgAsPng(svgEl, 'dogma-central-proteinsynthesis.png', { scale: 2, withBg: true, caption: 'ProteinSynthesis 3.0 · Dogma Central Contínuo' });
   });
   document.getElementById('dogma-export-svg-btn')?.addEventListener('click', () => {
@@ -764,9 +883,11 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
 
   return {
     refresh: () => renderScene(),
-    pause: () => { stopPlay(); cancelAllTts(); },
+    pause: () => { stopPlay(); dogmaStage3d?.pause(); cancelAllTts(); },
     purgeStage: () => {
       stopPlay();
+      disposeDogma3d();
+      setDogmaViewMode('2d');
       cancelAllTts();
       dgPool?.clear();
       modelMemo.invalidate();
