@@ -947,7 +947,21 @@
     "Meso": "Meso",
     "Micro": "Micro",
     "Animar 1→3": "Anima 1→3",
-    "Camada Raio-X do Atlas": "Livello Raggi X dell'Atlante"
+    "Camada Raio-X do Atlas": "Livello Raggi X dell'Atlante",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Alterna tra 3D WebGL (Three.js) e 2D Vettoriale",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL non disponibile su questo dispositivo — modalità 2D vettoriale.",
+    "Explorar em 3D": "Esplora in 3D",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "Alterna tra 3D WebGL e 2D Vettoriale",
+    "Atlas": "Atlas",
+    "Nível Raio-X do Atlas": "Livello di visualizzazione scientifica",
+    "Sumário dos 11 Capítulos do Atlas": "Atlas (11)",
+    "Capítulos do Atlas": "Atlas",
+    "Guia de uso do Atlas": "Atlas",
+    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "Scegli una malattia genetica qui sotto e alterna tra gli alleli Normale e Mutante per osservare l'impatto su 3 livelli."
   },
   "patterns": [
     [
@@ -1022,10 +1036,5 @@
       "^Pipeline clínico (.+)$",
       "Pipeline clinica $1"
     ]
-  ],
-  "3D WebGL": "3D WebGL",
-  "2D SVG": "2D SVG",
-  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Alterna tra 3D WebGL (Three.js) e 2D Vettoriale",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL non disponibile su questo dispositivo — modalità 2D vettoriale.",
-  "Explorar em 3D": "Esplora in 3D"
+  ]
 }

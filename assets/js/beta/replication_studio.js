@@ -285,7 +285,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       view3dBtn.setAttribute('aria-pressed', String(is3d));
       view3dBtn.classList.toggle('is-3d-active', is3d);
       const sp = view3dBtn.querySelector('span');
-      if (sp) sp.textContent = is3d ? '2D SVG' : '3D WebGL';
+      if (sp) sp.textContent = is3d ? '2D' : '3D';
     }
     if (!is3d) {
       if (stage3dEl) stage3dEl.hidden = true;

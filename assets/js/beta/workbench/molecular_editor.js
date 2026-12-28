@@ -82,7 +82,7 @@ export async function renderSnapshotsList({ $, listRecords, pushUndoSnapshot, st
   if (!host) return;
   host.textContent = '';
   if (!list.length) {
-    host.textContent = 'Nenhum snapshot salvo ainda.';
+    host.textContent = 'Nenhuma sequência salva ainda.';
     return;
   }
   list.slice(0, 6).forEach((snap) => {
@@ -230,7 +230,7 @@ export function exportWorkbenchMarkdownReport({ $, state, showBetaToast, downloa
     `- **Restrição:** ${dig.hits.length ? dig.hits.map(h => `${h.enzyme}@${h.start}`).join(', ') + ` (Fragmentos: ${dig.fragments.join('+')} pb)` : 'Sem sítios clássicos'}`,
     `- **Proteína (3 letras):** ${cur.protein.map(p => p.abbr).join('-')}`,
     `- **Proteína (1 letra):** \`${prot1Letter}\``,
-    `## Quadros de Leitura (ORFs)\n${orfSummary}`
+    `## Quadros de Leitura (6 Frames)\n${orfSummary}`
   ].join('\n');
   downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'relatorio-proteinsynthesis.md');
   showBetaToast('Relatório Científico (.md) exportado com sucesso.');

@@ -12,9 +12,9 @@ import { $ } from './dom_utils.js';
 import { trackEvent } from './telemetry.js';
 
 export const LAYER_GUIDES = {
-  basic: 'Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
-  intermediate: 'Camada Intermediária: adiciona fita complementar antiparalela (5\'→3\'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.',
-  advanced: 'Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.'
+  basic: 'Nível Básico: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
+  intermediate: 'Nível Intermediário: adiciona fita complementar antiparalela (5\'→3\'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.',
+  advanced: 'Nível Avançado: ativa os 6 quadros de leitura (Frames), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.'
 };
 
 export const ALL_LAB_IDS = [

@@ -1061,7 +1061,13 @@
     "Coloração 3D": "3D 着色",
     "Resetar câmera (R)": "重置视角 (R)",
     "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "交互式 3D 复制叉舞台 — 拖动旋转或使用方向键",
-    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "交互式 3D 中心法则舞台 — 拖动旋转或使用方向键"
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "交互式 3D 中心法则舞台 — 拖动旋转或使用方向键",
+    "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D 核糖体（拖动旋转，滚轮缩放）",
+    "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D 转录与剪接（拖动旋转，滚轮缩放）",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "在 3D WebGL 和 2D 矢量之间切换",
+    "Ler Cap. 1 no Atlas": "在动态图谱中阅读第1章"
   },
   "patterns": [
     [
@@ -1228,7 +1234,5 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "激活（$1 个非极性）"
     ]
-  ],
-  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D 核糖体（拖动旋转，滚轮缩放）",
-  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D 转录与剪接（拖动旋转，滚轮缩放）"
+  ]
 }

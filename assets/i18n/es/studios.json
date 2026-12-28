@@ -1061,7 +1061,13 @@
     "Coloração 3D": "Coloración 3D",
     "Resetar câmera (R)": "Restablecer cámara (R)",
     "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "Escenario 3D interactivo de la horquilla de replicación — arrastra para girar o usa las flechas",
-    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "Escenario 3D interactivo del Dogma Central — arrastra para girar o usa las flechas"
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "Escenario 3D interactivo del Dogma Central — arrastra para girar o usa las flechas",
+    "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "Ribosoma 3D interactivo (arrastra para girar, desplaza para zoom)",
+    "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "Transcripción y splicing 3D interactivos (arrastra para girar, desplaza para zoom)",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "Alternar entre 3D WebGL y 2D Vectorial",
+    "Ler Cap. 1 no Atlas": "Leer Cap. 1 en el Atlas Vivo"
   },
   "patterns": [
     [
@@ -1228,7 +1234,5 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "Activo ($1 apolares)"
     ]
-  ],
-  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "Ribosoma 3D interactivo (arrastra para girar, desplaza para zoom)",
-  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "Transcripción y splicing 3D interactivos (arrastra para girar, desplaza para zoom)"
+  ]
 }

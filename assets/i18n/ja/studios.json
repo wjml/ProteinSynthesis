@@ -1061,7 +1061,13 @@
     "Coloração 3D": "3D配色",
     "Resetar câmera (R)": "カメラをリセット (R)",
     "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "インタラクティブ3D複製フォークステージ — ドラッグで回転または矢印キーで操作",
-    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "インタラクティブ3Dセントラルドグマステージ — ドラッグで回転または矢印キーで操作"
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "インタラクティブ3Dセントラルドグマステージ — ドラッグで回転または矢印キーで操作",
+    "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3Dリボソーム（ドラッグで回転、スクロールで拡大縮小）",
+    "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3D転写・スプライシング（ドラッグで回転、スクロールで拡大縮小）",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "3D WebGL と 2D ベクターを切り替え",
+    "Ler Cap. 1 no Atlas": "生きたアトラスで第1章を読む"
   },
   "patterns": [
     [
@@ -1228,7 +1234,5 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "活性 ($1 非極性)"
     ]
-  ],
-  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3Dリボソーム（ドラッグで回転、スクロールで拡大縮小）",
-  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3D転写・スプライシング（ドラッグで回転、スクロールで拡大縮小）"
+  ]
 }

@@ -1061,7 +1061,13 @@
     "Coloração 3D": "Coloration 3D",
     "Resetar câmera (R)": "Réinitialiser la caméra (R)",
     "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "Scène 3D interactive de la fourche de réplication — glissez pour tourner ou utilisez les flèches",
-    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "Scène 3D interactive du Dogme Central — glissez pour tourner ou utilisez les flèches"
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "Scène 3D interactive du Dogme Central — glissez pour tourner ou utilisez les flèches",
+    "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "Ribosome 3D interactif (glisser pour pivoter, molette pour zoomer)",
+    "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "Transcription et épissage 3D interactifs (glisser pour pivoter, molette pour zoomer)",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "Basculer entre 3D WebGL et 2D Vectoriel",
+    "Ler Cap. 1 no Atlas": "Lire le Chap. 1 dans l'Atlas Vivant"
   },
   "patterns": [
     [
@@ -1228,7 +1234,5 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "Actif ($1 apolaires)"
     ]
-  ],
-  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "Ribosome 3D interactif (glisser pour pivoter, molette pour zoomer)",
-  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "Transcription et épissage 3D interactifs (glisser pour pivoter, molette pour zoomer)"
+  ]
 }

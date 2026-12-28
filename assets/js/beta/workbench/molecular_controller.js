@@ -958,7 +958,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
   $('onb-profile-em')?.addEventListener('click', () => {
     setLayer('basic');
     document.querySelector('#wb-ref-list .ref-item')?.click();
-    showBetaToast('Perfil Escola / ENEM (Camada Básica) aplicado com caso HbS.', 'fa-user-graduate');
+    showBetaToast('Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.', 'fa-user-graduate');
   });
   $('onb-profile-grad')?.addEventListener('click', () => {
     setLayer('intermediate');
@@ -971,7 +971,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
       writeTemplateToInput(cftr.mutDna);
       refreshWorkbench();
     }
-    showBetaToast('Perfil Graduação (Camada Intermediária) aplicado com caso CFTR.', 'fa-flask');
+    showBetaToast('Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.', 'fa-flask');
   });
   $('onb-profile-prof')?.addEventListener('click', async () => {
     setLayer('intermediate');

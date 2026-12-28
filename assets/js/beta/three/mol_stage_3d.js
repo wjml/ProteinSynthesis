@@ -396,7 +396,7 @@ export function createToggleable3dController({
       viewBtn.setAttribute('aria-pressed', String(is3d));
       viewBtn.classList.toggle('is-3d-active', is3d);
       const sp = viewBtn.querySelector('span');
-      if (sp) sp.textContent = is3d ? '2D SVG' : '3D WebGL';
+      if (sp) sp.textContent = is3d ? '2D' : '3D';
     }
     if (!is3d) {
       if (stage3dEl) stage3dEl.hidden = true;

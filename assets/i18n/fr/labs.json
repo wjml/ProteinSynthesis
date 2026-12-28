@@ -1299,7 +1299,25 @@
     "Posteriori": "A posteriori",
     "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "Translocation Réciproque t(9;22)(q34;q11) · Chromosome Philadelphie",
     "MEIOSE I (100% aneuploides)": "MÉIOSE I (100% aneuploïdes)",
-    "MEIOSE II (50% normais / 50% aneuploides)": "MÉIOSE II (50% normaux / 50% aneuploïdes)"
+    "MEIOSE II (50% normais / 50% aneuploides)": "MÉIOSE II (50% normaux / 50% aneuploïdes)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "Complexe CRISPR-Cas9 / Cas12a 3D interactif (glisser pour pivoter, molette pour zoomer)",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Basculer entre 3D WebGL (Three.js) et 2D Vectoriel",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL indisponible sur cet appareil — affichage en mode 2D vectoriel.",
+    "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "Chromatine et nucléosomes 3D interactifs (glisser pour pivoter, molette pour zoomer)",
+    "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "Repliement d'ARN 3D interactif (glisser pour pivoter, molette pour zoomer)",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "Basculer entre 3D WebGL et 2D Vectoriel",
+    "Ler Cap. 6 CRISPR no Atlas": "Lire le chap. 6 CRISPR dans l'Atlas vivant",
+    "Ler Cap. 7 Mendel no Atlas": "Lire le chap. 7 Mendel dans l'Atlas vivant",
+    "Ler Cap. 8 Populações no Atlas": "Lire le chap. 8 Populations dans l'Atlas vivant",
+    "Ler Cap. 9 Citogenética & Heredogramas no Atlas": "Lire Chap. 9 Cytogénétique & Arbres généalogiques dans l'Atlas Vivant",
+    "Ler Cap. 9 Cariótipo & Meiose no Atlas": "Lire Chap. 9 Caryotype & Méiose dans l'Atlas Vivant",
+    "Ler Cap. 3 RNA & Diagnóstico no Atlas": "Lire Chap. 3 ARN & Diagnostic dans l'Atlas Vivant",
+    "Ler Cap. 10 Regulação & NMD no Atlas": "Lire le chap. 10 Régulation & NMD dans l'Atlas Vivant",
+    "Ler Cap. 11 Genômica Clínica no Atlas": "Lire le chap. 11 Génomique clinique dans l'Atlas Vivant"
   },
   "patterns": [
     [
@@ -1778,12 +1796,5 @@
       "^Não-aa · F=1/16$",
       "Non-aa · F=1/16"
     ]
-  ],
-  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "Complexe CRISPR-Cas9 / Cas12a 3D interactif (glisser pour pivoter, molette pour zoomer)",
-  "3D WebGL": "3D WebGL",
-  "2D SVG": "2D SVG",
-  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Basculer entre 3D WebGL (Three.js) et 2D Vectoriel",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL indisponible sur cet appareil — affichage en mode 2D vectoriel.",
-  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "Chromatine et nucléosomes 3D interactifs (glisser pour pivoter, molette pour zoomer)",
-  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "Repliement d'ARN 3D interactif (glisser pour pivoter, molette pour zoomer)"
+  ]
 }

@@ -70,7 +70,7 @@ export function initGuidesHub({
     else if (profile === 'prof') $('onb-profile-prof')?.click();
     else if (profile === 'pos') {
       router.setLayer('advanced');
-      showToast?.('Perfil Pós / Pesquisa (Camada Avançada) aplicado.', 'fa-microscope');
+      showToast?.('Perfil Pós / Pesquisa (Nível Avançado) aplicado.', 'fa-microscope');
     }
   };
 

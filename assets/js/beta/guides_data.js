@@ -16,10 +16,10 @@ export const APP_COMPLETE_GUIDE = [
       {
         title: '3 Setores Cognitivos',
         badge: 'Navegação Superior',
-        body: 'Alterne no topo entre Atlas Vivo (11 capítulos teóricos com diagramas interativos e caderno), Bancada (10 módulos práticos + 4 estúdios animados) e Avaliação (Quiz, Simulado ENEM, Casos Clínicos, Planos BNCC, Meu Progresso e Gerador Docente).'
+        body: 'Alterne no topo entre Atlas (11 capítulos teóricos com diagramas interativos e caderno), Bancada (10 módulos práticos + 4 estúdios animados) e Avaliação (Quiz, Simulado ENEM, Casos Clínicos, Planos BNCC, Meu Progresso e Gerador Docente).'
       },
       {
-        title: '3 Camadas Científicas',
+        title: '3 Níveis Científicos',
         badge: 'Básico · Interm. · Avanç.',
         body: 'O seletor no topo adapta instantaneamente o vocabulário, a densidade de controles e a profundidade matemática — de Ensino Médio/ENEM até Graduação e Pós-Graduação/Pesquisa.'
       },
@@ -39,7 +39,7 @@ export const APP_COMPLETE_GUIDE = [
     id: 'profiles',
     title: 'Trilhas por Perfil de Uso',
     kicker: 'Comece pelo seu objetivo',
-    lead: 'Escolha o perfil que mais combina com seu momento para ajustar automaticamente a camada científica e receber um roteiro objetivo.',
+    lead: 'Escolha o perfil que mais combina com seu momento para ajustar automaticamente o nível científico e receber um roteiro objetivo.',
     profiles: [
       {
         id: 'em',
@@ -49,7 +49,7 @@ export const APP_COMPLETE_GUIDE = [
         steps: [
           'Carregue HBB · Anemia Falciforme (HbS) na Bancada Molecular e observe a troca Glu → Val.',
           'Abra os 4 Estúdios em sequência (Replicação → Transcrição → Tradução → Estrutura 1ª–4ª).',
-          'Revise Cap. 1 e Cap. 5 do Atlas Vivo e pratique no Simulado ENEM com revisão filtrada por erros.'
+          'Revise Cap. 1 e Cap. 5 do Atlas e pratique no Simulado ENEM com revisão filtrada por erros.'
         ],
         actionLabel: 'Aplicar perfil Escola / ENEM',
         profileTarget: 'em'
@@ -159,7 +159,7 @@ export const TOUR_TRACK_CATALOG = [
     title: 'Tour Guiado Completo da Aplicação',
     badge: '16 passos · ~3 min',
     level: 'Todos os níveis',
-    desc: 'Demonstração guiada em piloto automático com cursor animado, spotlight e ações reais percorrendo Bancada Molecular (HbS + mutação ao vivo), os 4 Estúdios do Dogma Central, Laboratórios (CRISPR, Mendel, PopGen, PCR/Gel), Atlas Vivo e Avaliação.',
+    desc: 'Demonstração guiada em piloto automático com cursor animado, spotlight e ações reais percorrendo Bancada Molecular (HbS + mutação ao vivo), os 4 Estúdios do Dogma Central, Laboratórios (CRISPR, Mendel, PopGen, PCR/Gel), Atlas e Avaliação.',
     highlights: [
       'Carrega Anemia Falciforme (HbS) e muta a base #20 ao vivo (Val6 → Glu6)',
       'Abre e avança Replicação, Transcrição/Splicing, Tradução e Estrutura 1ª–4ª',
@@ -185,7 +185,7 @@ export const TOUR_TRACK_CATALOG = [
     level: 'Avançado',
     desc: 'Demonstração focada em ferramentas de Graduação e Pós: busca PAM CRISPR-Cas9, primers SantaLucia + Gel RFLP, Operon lac/NMD, Genômica Clínica VCF/CPIC e exportação científica.',
     highlights: [
-      'Ativa camada Avançada e escaneia sítios PAM SpCas9/Cas12a',
+      'Ativa o nível Avançado e escaneia sítios PAM SpCas9/Cas12a',
       'Executa PCR-RFLP (HBB 294 pb) e analisa Operon lac / NMD',
       'Inspeciona variantes VCF 4.2, Farmacogenética CPIC e exportações'
     ]
@@ -288,7 +288,7 @@ export const MODULE_MINI_GUIDES = [
     subtitle: 'Monoíbrido (2×2), Diíbrido (4×4), Sistema ABO, Epistasia e Ligação Gênica (cM).',
     purpose: 'Permite testar cruzamentos clássicos com quadros de Punnett interativos, barras de proporção fenotípica, interações epistáticas (9:3:4, 9:7, 12:3:1) e recombinação cromossômica com distância em centimorgans.',
     controls: [
-      { name: 'Sub-abas (Mono · Di · ABO · Epistasia · Ligação)', desc: 'Seleciona o modelo de herança conforme a camada ativa.' },
+      { name: 'Sub-abas (Mono · Di · ABO · Epistasia · Ligação)', desc: 'Seleciona o modelo de herança conforme o nível ativo.' },
       { name: 'Dominância (Completa / Incompleta / Codominância)', desc: 'Altera imediatamente a proporção fenotípica (3:1 vs 1:2:1) mantendo a genotípica.' },
       { name: 'Slider de Recombinação r e Fase (Cis/Trans)', desc: 'Em Ligação (cM), altera dinamicamente o ponto de troca nas cromátides e as frequências dos gametas.' }
     ],
@@ -553,7 +553,7 @@ export const MODULE_MINI_GUIDES = [
     purpose: 'É o laboratório interativo da plataforma. A coluna esquerda seleciona o módulo e sequências de referência; o centro executa as simulações; o Inspector direito traz métricas, 16 Missões Práticas e Snapshots salvos.',
     controls: [
       { name: 'Botões ‹ / › nos Menus Laterais', desc: 'Permitem recolher ou expandir independentemente os painéis esquerdo e direito sem perder seu estado.' },
-      { name: 'Seletor de Camada no Topo', desc: 'Filtra a complexidade dos controles em tempo real entre Básico, Intermediário e Avançado.' },
+      { name: 'Seletor de Nível no Topo', desc: 'Filtra a complexidade dos controles em tempo real entre Básico, Intermediário e Avançado.' },
       { name: 'Exportar / Salvar & Missões Práticas', desc: 'Salva snapshots locais, copia sequências e acompanha seu avanço nas 16 missões.' }
     ],
     observe: [
@@ -572,7 +572,7 @@ export const MODULE_MINI_GUIDES = [
     id: 'sector_atlas',
     category: 'Setor',
     level: 'Básico',
-    title: 'Setor Atlas Vivo (11 Capítulos)',
+    title: 'Setor Atlas (11 Capítulos)',
     subtitle: 'Livro-texto interativo com diagramas SVG clicáveis, Roda de Códons, TTS, Anotações e SRS.',
     purpose: 'Reúne a fundamentação teórica completa de toda a plataforma em 11 capítulos sincronizados com os laboratórios, com leitura em voz alta (TTS), caderno de anotações offline e rastreamento de capítulos pendentes.',
     controls: [
@@ -587,8 +587,8 @@ export const MODULE_MINI_GUIDES = [
     ],
     experiment: {
       title: 'Experimento rápido: Explorar a Roda de Códons (Cap. 4)',
-      steps: ['Abra o Atlas Vivo.', 'Navegue até o Cap. 4 · Código Genético.', 'Clique em um códon na Roda e envie-o diretamente para a Bancada Molecular.'],
-      actionLabel: 'Abrir Atlas Vivo',
+      steps: ['Abra o Atlas.', 'Navegue até o Cap. 4 · Código Genético.', 'Clique em um códon na Roda e envie-o diretamente para a Bancada Molecular.'],
+      actionLabel: 'Abrir Atlas',
       actionId: 'open_sector_atlas'
     }
   },

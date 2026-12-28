@@ -690,7 +690,7 @@ function createViewLoaders({ state, getMol, router, studios, refs }) {
       $('notebook-export-btn')?.addEventListener('click', async () => {
         const notes = await listRecords('notebook');
         if (!notes.length) return;
-        const md = ['# Anotações — ProteinSynthesis Atlas Vivo', '', ...notes.map((n, i) => `## ${i + 1}. ${n.chapterTag || 'Nota'}\n${n.text}\n`)].join('\n');
+        const md = ['# Anotações — ProteinSynthesis Atlas', '', ...notes.map((n, i) => `## ${i + 1}. ${n.chapterTag || 'Nota'}\n${n.text}\n`)].join('\n');
         downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'anotacoes-atlas-proteinsynthesis.md');
       });
       import('./workbench/molecular_editor.js').then(({ bindNotebookCerTools }) => {

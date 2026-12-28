@@ -1015,7 +1015,7 @@ export function initPedagogyHub({
       [
         ['Avanço Geral', `${sum.overallPct}%`],
         ['Acurácia Quiz', `${sum.quizAccuracyPct}% (${sum.quizOk}/${sum.quizTot})`],
-        ['Atlas Vivo', `${atlasVisited.length}/${sum.atlasTotal} lidos · ${sum.atlasSolved}/${sum.atlasTotal} check-ups`],
+        ['Atlas', `${atlasVisited.length}/${sum.atlasTotal} lidos · ${sum.atlasSolved}/${sum.atlasTotal} check-ups`],
         ['Casos & Missões', `${sum.casesDone}/${sum.totalCases} casos · ${sum.missionsDone}/${sum.totalMissions} missões`]
       ].forEach(([lbl, val]) => {
         const tile = document.createElement('div');

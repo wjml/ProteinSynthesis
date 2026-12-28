@@ -287,7 +287,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       view3dBtn.setAttribute('aria-pressed', String(is3d));
       view3dBtn.classList.toggle('is-3d-active', is3d);
       const lbl = view3dBtn.querySelector('span');
-      if (lbl) lbl.textContent = is3d ? '2D SVG' : '3D WebGL';
+      if (lbl) lbl.textContent = is3d ? '2D' : '3D';
     }
     if (!is3d) {
       if (stage3dEl) stage3dEl.hidden = true;

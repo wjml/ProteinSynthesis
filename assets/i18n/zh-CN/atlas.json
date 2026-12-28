@@ -947,7 +947,21 @@
     "Meso": "介观",
     "Micro": "微观",
     "Animar 1→3": "动画 1→3",
-    "Camada Raio-X do Atlas": "图谱透视层级"
+    "Camada Raio-X do Atlas": "图谱透视层级",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "在 3D WebGL (Three.js) 和 2D 矢量之间切换",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 显示 2D 矢量模式。",
+    "Explorar em 3D": "3D 探索",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "在 3D WebGL 和 2D 矢量之间切换",
+    "Atlas": "图谱",
+    "Nível Raio-X do Atlas": "科学可视化级别",
+    "Sumário dos 11 Capítulos do Atlas": "Atlas (11)",
+    "Capítulos do Atlas": "Atlas",
+    "Guia de uso do Atlas": "Atlas",
+    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "在下方选择一种遗传病，并在正常与突变等位基因之间切换，以观察 3 个层面的影响。"
   },
   "patterns": [
     [
@@ -1022,10 +1036,5 @@
       "^Pipeline clínico (.+)$",
       "临床流程 $1"
     ]
-  ],
-  "3D WebGL": "3D WebGL",
-  "2D SVG": "2D SVG",
-  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "在 3D WebGL (Three.js) 和 2D 矢量之间切换",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 显示 2D 矢量模式。",
-  "Explorar em 3D": "3D 探索"
+  ]
 }

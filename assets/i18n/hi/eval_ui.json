@@ -297,7 +297,10 @@
     "Mapa do Atlas (11 Capítulos)": "एटलस मानचित्र (11 अध्याय)",
     "Leitura": "पठन",
     "Cheque": "जाँच",
-    "Realize um simulado para traçar a curva": "वक्र बनाने के लिए मॉक परीक्षा दें"
+    "Realize um simulado para traçar a curva": "वक्र बनाने के लिए मॉक परीक्षा दें",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "3D WebGL और 2D वेक्टर के बीच बदलें"
   },
   "patterns": [
     [

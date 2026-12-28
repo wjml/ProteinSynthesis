@@ -1061,7 +1061,13 @@
     "Coloração 3D": "3D 색상 지정",
     "Resetar câmera (R)": "카메라 초기화 (R)",
     "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "대화형 3D 복제 분기점 스테이지 — 드래그하여 회전하거나 방향키 사용",
-    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "대화형 3D 센트럴 도그마 스테이지 — 드래그하여 회전하거나 방향키 사용"
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "대화형 3D 센트럴 도그마 스테이지 — 드래그하여 회전하거나 방향키 사용",
+    "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D 리보솜 (드래그하여 회전, 스크롤하여 확대/축소)",
+    "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D 전사 및 스플라이싱 (드래그하여 회전, 스크롤하여 확대/축소)",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "3D WebGL과 2D 벡터 전환",
+    "Ler Cap. 1 no Atlas": "라이브 아틀라스 1장 읽기"
   },
   "patterns": [
     [
@@ -1228,7 +1234,5 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "활성 ($1 비극성)"
     ]
-  ],
-  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D 리보솜 (드래그하여 회전, 스크롤하여 확대/축소)",
-  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D 전사 및 스플라이싱 (드래그하여 회전, 스크롤하여 확대/축소)"
+  ]
 }

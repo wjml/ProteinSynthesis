@@ -188,8 +188,8 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
       epiView3dBtn.id = 'epi-view-3d-btn';
       epiView3dBtn.className = 'beta-btn-mini prot-view-3d-btn';
       epiView3dBtn.setAttribute('aria-pressed', 'false');
-      epiView3dBtn.title = 'Alternar entre 3D WebGL (Three.js) e 2D Vetorial';
-      epiView3dBtn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span>';
+      epiView3dBtn.title = 'Alternar entre 3D WebGL e 2D Vetorial';
+      epiView3dBtn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span>';
       epiPngBtn.parentElement?.insertBefore(epiView3dBtn, epiPngBtn);
       hydrateIcons(epiView3dBtn);
     }

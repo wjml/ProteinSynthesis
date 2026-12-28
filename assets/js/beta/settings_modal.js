@@ -460,7 +460,7 @@ export function initSettingsModal({
     });
     $('cfg-reactivate-tour-btn')?.addEventListener('click', () => {
       reactivateBasicTour?.();
-      showToast?.('Tour Guiado da Camada Básica reativado.', 'fa-check');
+      showToast?.('Tour Guiado do Nível Básico reativado.', 'fa-check');
     });
     $('cfg-inspector-mode')?.addEventListener('change', (e) => {
       applyInspectorMode?.(e.target.value);

@@ -1299,7 +1299,25 @@
     "Posteriori": "Апостериори",
     "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "Реципрокная транслокация t(9;22)(q34;q11) · Филадельфийская хромосома",
     "MEIOSE I (100% aneuploides)": "МЕЙОЗ I (100% анеуплоидных)",
-    "MEIOSE II (50% normais / 50% aneuploides)": "МЕЙОЗ II (50% норм. / 50% анеупл.)"
+    "MEIOSE II (50% normais / 50% aneuploides)": "МЕЙОЗ II (50% норм. / 50% анеупл.)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "Интерактивный 3D-комплекс CRISPR-Cas9 / Cas12a (перетащите для вращения, прокрутите для масштаба)",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Переключить между 3D WebGL (Three.js) и 2D Вектор",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL недоступен на этом устройстве — отображается векторный 2D-режим.",
+    "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "Интерактивный 3D-хроматин и нуклеосомы (перетащите для вращения, прокрутите для масштаба)",
+    "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "Интерактивная 3D-укладка РНК (перетащите для вращения, прокрутите для масштаба)",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "Переключить между 3D WebGL и 2D Вектор",
+    "Ler Cap. 6 CRISPR no Atlas": "Читать гл. 6 CRISPR в Живом атласе",
+    "Ler Cap. 7 Mendel no Atlas": "Читать гл. 7 Мендель в Живом атласе",
+    "Ler Cap. 8 Populações no Atlas": "Читать гл. 8 Популяции в Живом атласе",
+    "Ler Cap. 9 Citogenética & Heredogramas no Atlas": "Читать гл. 9 «Цитогенетика и родословные» в Живом атласе",
+    "Ler Cap. 9 Cariótipo & Meiose no Atlas": "Читать гл. 9 «Кариотип и мейоз» в Живом атласе",
+    "Ler Cap. 3 RNA & Diagnóstico no Atlas": "Читать гл. 3 «РНК и диагностика» в Живом атласе",
+    "Ler Cap. 10 Regulação & NMD no Atlas": "Читать гл. 10 «Регуляция и NMD» в Живом Атласе",
+    "Ler Cap. 11 Genômica Clínica no Atlas": "Читать гл. 11 «Клиническая геномика» в Живом Атласе"
   },
   "patterns": [
     [
@@ -1786,12 +1804,5 @@
       "^Não-aa · F=1/16$",
       "Не-aa · F=1/16"
     ]
-  ],
-  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "Интерактивный 3D-комплекс CRISPR-Cas9 / Cas12a (перетащите для вращения, прокрутите для масштаба)",
-  "3D WebGL": "3D WebGL",
-  "2D SVG": "2D SVG",
-  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Переключить между 3D WebGL (Three.js) и 2D Вектор",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL недоступен на этом устройстве — отображается векторный 2D-режим.",
-  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "Интерактивный 3D-хроматин и нуклеосомы (перетащите для вращения, прокрутите для масштаба)",
-  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "Интерактивная 3D-укладка РНК (перетащите для вращения, прокрутите для масштаба)"
+  ]
 }

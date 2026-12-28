@@ -578,7 +578,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       dogmaView3dBtn.setAttribute('aria-pressed', String(is3d));
       dogmaView3dBtn.classList.toggle('is-3d-active', is3d);
       const sp = dogmaView3dBtn.querySelector('span');
-      if (sp) sp.textContent = is3d ? '2D SVG' : '3D WebGL';
+      if (sp) sp.textContent = is3d ? '2D' : '3D';
     }
     if (!is3d) {
       if (dogmaStage3dEl) dogmaStage3dEl.hidden = true;

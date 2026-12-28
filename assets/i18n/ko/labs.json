@@ -1299,7 +1299,25 @@
     "Posteriori": "사후 확률",
     "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "상호 전좌 t(9;22)(q34;q11) · 필라델피아 염색체",
     "MEIOSE I (100% aneuploides)": "감수분열 I (100% 이수성)",
-    "MEIOSE II (50% normais / 50% aneuploides)": "감수분열 II (50% 정상 / 50% 이수성)"
+    "MEIOSE II (50% normais / 50% aneuploides)": "감수분열 II (50% 정상 / 50% 이수성)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D CRISPR-Cas9 / Cas12a 복합체 (드래그하여 회전, 스크롤하여 확대/축소)",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js)와 2D 벡터 전환",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "이 기기에서는 WebGL을 사용할 수 없습니다 — 2D 벡터 모드로 표시합니다.",
+    "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "인터랙티브 3D 염색질 및 뉴클레오솜 (드래그하여 회전, 스크롤하여 확대/축소)",
+    "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D RNA 접힘 (드래그하여 회전, 스크롤하여 확대/축소)",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "3D WebGL과 2D 벡터 전환",
+    "Ler Cap. 6 CRISPR no Atlas": "살아있는 아틀라스 6장 CRISPR 읽기",
+    "Ler Cap. 7 Mendel no Atlas": "살아있는 아틀라스 7장 멘델 유전 읽기",
+    "Ler Cap. 8 Populações no Atlas": "살아있는 아틀라스 8장 집단유전 읽기",
+    "Ler Cap. 9 Citogenética & Heredogramas no Atlas": "라이브 아틀라스 9장 세포유전학 및 가계도 읽기",
+    "Ler Cap. 9 Cariótipo & Meiose no Atlas": "라이브 아틀라스 9장 핵형 및 감수분열 읽기",
+    "Ler Cap. 3 RNA & Diagnóstico no Atlas": "라이브 아틀라스 3장 RNA 및 진단 읽기",
+    "Ler Cap. 10 Regulação & NMD no Atlas": "라이브 아틀라스 10장 조절 & NMD 읽기",
+    "Ler Cap. 11 Genômica Clínica no Atlas": "라이브 아틀라스 11장 임상 유전체학 읽기"
   },
   "patterns": [
     [
@@ -1782,12 +1800,5 @@
       "^Não-aa · F=1/16$",
       "비-aa · F=1/16"
     ]
-  ],
-  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D CRISPR-Cas9 / Cas12a 복합체 (드래그하여 회전, 스크롤하여 확대/축소)",
-  "3D WebGL": "3D WebGL",
-  "2D SVG": "2D SVG",
-  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js)와 2D 벡터 전환",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "이 기기에서는 WebGL을 사용할 수 없습니다 — 2D 벡터 모드로 표시합니다.",
-  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "인터랙티브 3D 염색질 및 뉴클레오솜 (드래그하여 회전, 스크롤하여 확대/축소)",
-  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D RNA 접힘 (드래그하여 회전, 스크롤하여 확대/축소)"
+  ]
 }

@@ -1316,7 +1316,25 @@
     "Posteriori": "事後確率",
     "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "相互転座 t(9;22)(q34;q11) · フィラデルフィア染色体",
     "MEIOSE I (100% aneuploides)": "減数分裂I (100% 異数性)",
-    "MEIOSE II (50% normais / 50% aneuploides)": "減数分裂II (50% 正常 / 50% 異数性)"
+    "MEIOSE II (50% normais / 50% aneuploides)": "減数分裂II (50% 正常 / 50% 異数性)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3D CRISPR-Cas9 / Cas12a複合体（ドラッグで回転、スクロールで拡大縮小）",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js) と 2D ベクターを切り替え",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "このデバイスでは WebGL を利用できません — 2D ベクターモードを表示します。",
+    "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "インタラクティブ3Dクロマチン・ヌクレオソーム（ドラッグで回転、スクロールで拡大縮小）",
+    "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3D RNAフォールディング（ドラッグで回転、スクロールで拡大縮小）",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "3D WebGL と 2D ベクターを切り替え",
+    "Ler Cap. 6 CRISPR no Atlas": "ライブアトラスで第6章 CRISPRを読む",
+    "Ler Cap. 7 Mendel no Atlas": "ライブアトラスで第7章 メンデル遺伝を読む",
+    "Ler Cap. 8 Populações no Atlas": "ライブアトラスで第8章 集団遺伝を読む",
+    "Ler Cap. 9 Citogenética & Heredogramas no Atlas": "生きたアトラスで第9章「細胞遺伝学と家系図」を読む",
+    "Ler Cap. 9 Cariótipo & Meiose no Atlas": "生きたアトラスで第9章「核型と減数分裂」を読む",
+    "Ler Cap. 3 RNA & Diagnóstico no Atlas": "生きたアトラスで第3章「RNAと分子診断」を読む",
+    "Ler Cap. 10 Regulação & NMD no Atlas": "ライブアトラス第10章「制御・NMD」を読む",
+    "Ler Cap. 11 Genômica Clínica no Atlas": "ライブアトラス第11章「臨床ゲノミクス」を読む"
   },
   "patterns": [
     [
@@ -1799,12 +1817,5 @@
       "^Não-aa · F=1/16$",
       "非aa · F=1/16"
     ]
-  ],
-  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3D CRISPR-Cas9 / Cas12a複合体（ドラッグで回転、スクロールで拡大縮小）",
-  "3D WebGL": "3D WebGL",
-  "2D SVG": "2D SVG",
-  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js) と 2D ベクターを切り替え",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "このデバイスでは WebGL を利用できません — 2D ベクターモードを表示します。",
-  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "インタラクティブ3Dクロマチン・ヌクレオソーム（ドラッグで回転、スクロールで拡大縮小）",
-  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3D RNAフォールディング（ドラッグで回転、スクロールで拡大縮小）"
+  ]
 }

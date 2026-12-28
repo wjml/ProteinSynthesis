@@ -176,8 +176,8 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
     rnaView3dBtn.id = 'rna-fold-view-3d-btn';
     rnaView3dBtn.className = 'beta-btn-mini prot-view-3d-btn';
     rnaView3dBtn.setAttribute('aria-pressed', 'false');
-    rnaView3dBtn.title = 'Alternar entre 3D WebGL (Three.js) e 2D Vetorial';
-    rnaView3dBtn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span>';
+    rnaView3dBtn.title = 'Alternar entre 3D WebGL e 2D Vetorial';
+    rnaView3dBtn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span>';
     rnaPngBtn.parentElement?.insertBefore(rnaView3dBtn, rnaPngBtn);
     hydrateIcons(rnaView3dBtn);
   }

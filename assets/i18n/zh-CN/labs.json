@@ -1299,7 +1299,25 @@
     "Posteriori": "后验",
     "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "相互易位 t(9;22)(q34;q11) · 费城染色体",
     "MEIOSE I (100% aneuploides)": "减数分裂 I (100% 非整倍体)",
-    "MEIOSE II (50% normais / 50% aneuploides)": "减数分裂 II (50% 正常 / 50% 非整倍体)"
+    "MEIOSE II (50% normais / 50% aneuploides)": "减数分裂 II (50% 正常 / 50% 非整倍体)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D CRISPR-Cas9 / Cas12a 复合物（拖动旋转，滚轮缩放）",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "在 3D WebGL (Three.js) 和 2D 矢量之间切换",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 显示 2D 矢量模式。",
+    "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "交互式 3D 染色质与核小体（拖动旋转，滚轮缩放）",
+    "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D RNA 折叠（拖动旋转，滚轮缩放）",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "在 3D WebGL 和 2D 矢量之间切换",
+    "Ler Cap. 6 CRISPR no Atlas": "在动态图谱阅读第 6 章 CRISPR",
+    "Ler Cap. 7 Mendel no Atlas": "在动态图谱阅读第 7 章 孟德尔遗传",
+    "Ler Cap. 8 Populações no Atlas": "在动态图谱阅读第 8 章 群体遗传",
+    "Ler Cap. 9 Citogenética & Heredogramas no Atlas": "在动态图谱中阅读第9章 细胞遗传学与系谱图",
+    "Ler Cap. 9 Cariótipo & Meiose no Atlas": "在动态图谱中阅读第9章 核型与减数分裂",
+    "Ler Cap. 3 RNA & Diagnóstico no Atlas": "在动态图谱中阅读第3章 RNA 与分子诊断",
+    "Ler Cap. 10 Regulação & NMD no Atlas": "阅读动态图谱第 10 章：调控与 NMD",
+    "Ler Cap. 11 Genômica Clínica no Atlas": "阅读动态图谱第 11 章：临床基因组学"
   },
   "patterns": [
     [
@@ -1782,12 +1800,5 @@
       "^Não-aa · F=1/16$",
       "非aa · F=1/16"
     ]
-  ],
-  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D CRISPR-Cas9 / Cas12a 复合物（拖动旋转，滚轮缩放）",
-  "3D WebGL": "3D WebGL",
-  "2D SVG": "2D SVG",
-  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "在 3D WebGL (Three.js) 和 2D 矢量之间切换",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 显示 2D 矢量模式。",
-  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "交互式 3D 染色质与核小体（拖动旋转，滚轮缩放）",
-  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D RNA 折叠（拖动旋转，滚轮缩放）"
+  ]
 }

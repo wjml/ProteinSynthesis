@@ -1299,7 +1299,25 @@
     "Posteriori": "पश्च (Posterior)",
     "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "पारस्परिक स्थानांतरण t(9;22)(q34;q11) · फिलाडेल्फिया गुणसूत्र",
     "MEIOSE I (100% aneuploides)": "अर्धसूत्री I (100% एन्यूप्लॉइड)",
-    "MEIOSE II (50% normais / 50% aneuploides)": "अर्धसूत्री II (50% सामान्य / 50% एन्यूप्लॉइड)"
+    "MEIOSE II (50% normais / 50% aneuploides)": "अर्धसूत्री II (50% सामान्य / 50% एन्यूप्लॉइड)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D CRISPR-Cas9 / Cas12a कॉम्प्लेक्स (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js) और 2D वेक्टर के बीच बदलें",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "इस डिवाइस पर WebGL उपलब्ध नहीं है — 2D वेक्टर मोड दिखाया जा रहा है।",
+    "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D क्रोमैटिन और न्यूक्लियोसोम (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
+    "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D RNA फोल्डिंग (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "3D WebGL और 2D वेक्टर के बीच बदलें",
+    "Ler Cap. 6 CRISPR no Atlas": "लाइव एटलस में अध्याय 6 (CRISPR) पढ़ें",
+    "Ler Cap. 7 Mendel no Atlas": "लाइव एटलस में अध्याय 7 (मेंडल) पढ़ें",
+    "Ler Cap. 8 Populações no Atlas": "लाइव एटलस में अध्याय 8 (समष्टि) पढ़ें",
+    "Ler Cap. 9 Citogenética & Heredogramas no Atlas": "जीवंत एटलस में अध्याय 9: कोशिका आनुवंशिकी एवं वंशावली पढ़ें",
+    "Ler Cap. 9 Cariótipo & Meiose no Atlas": "जीवंत एटलस में अध्याय 9: कैरियोटाइप एवं अर्धसूत्रीविभाजन पढ़ें",
+    "Ler Cap. 3 RNA & Diagnóstico no Atlas": "जीवंत एटलस में अध्याय 3: RNA एवं निदान पढ़ें",
+    "Ler Cap. 10 Regulação & NMD no Atlas": "लाइव एटलस में अध्याय 10 (नियमन और NMD) पढ़ें",
+    "Ler Cap. 11 Genômica Clínica no Atlas": "लाइव एटलस में अध्याय 11 (नैदानिक जीनोमिक्स) पढ़ें"
   },
   "patterns": [
     [
@@ -1782,12 +1800,5 @@
       "^Não-aa · F=1/16$",
       "गैर-aa · F=1/16"
     ]
-  ],
-  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D CRISPR-Cas9 / Cas12a कॉम्प्लेक्स (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
-  "3D WebGL": "3D WebGL",
-  "2D SVG": "2D SVG",
-  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js) और 2D वेक्टर के बीच बदलें",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "इस डिवाइस पर WebGL उपलब्ध नहीं है — 2D वेक्टर मोड दिखाया जा रहा है।",
-  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D क्रोमैटिन और न्यूक्लियोसोम (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
-  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D RNA फोल्डिंग (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)"
+  ]
 }

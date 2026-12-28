@@ -28,11 +28,11 @@ function findSickleBtn() {
 function buildCompleteSteps(ctx) {
   return [
     {
-      title: 'Mapa Geral: 3 Setores e 3 Camadas Científicas',
+      title: 'Mapa Geral: 3 Setores e 3 Níveis Científicos',
       selector: '.beta-topbar',
-      observe: 'No topo ficam os 3 Setores (Atlas Vivo, Bancada, Avaliação) e as 3 Camadas (Básico, Intermediário, Avançado), além da Busca Rápida (Ctrl+K) e Guias.',
+      observe: 'No topo ficam os 3 Setores (Atlas, Bancada, Avaliação) e os 3 Níveis (Básico, Intermediário, Avançado), além da Busca Rápida (Ctrl+K) e Guias.',
       analysis: 'A plataforma adapta a profundidade de vocabulário e controles em tempo real sem perder sua sequência ativa.',
-      actionLabel: 'Ajustando para Camada Intermediária na Bancada',
+      actionLabel: 'Ajustando para o Nível Intermediário na Bancada',
       run: async () => {
         closeOpenXlDialogs();
         await ctx.router.setMode('workbench');
@@ -94,7 +94,7 @@ function buildCompleteSteps(ctx) {
     {
       title: 'Inspector Bioquímico & 16 Missões Práticas',
       selector: '#wb-inspector-aside',
-      observe: 'No painel lateral direito, acompanhe Bases (nt), Resíduos (aa), GC%, composição química e o progresso nas 16 Missões Práticas.',
+      observe: 'No painel lateral direito, acompanhe Bases (nt), Resíduos (aa), GC%, perfil de aminoácidos e o progresso nas 16 Missões Práticas.',
       analysis: 'O Inspector atualiza todas as propriedades físico-químicas em paralelo e permanece estável enquanto você navega pelos módulos.',
       actionLabel: 'Conferindo métricas e missões no Inspector',
       run: async () => {
@@ -162,7 +162,7 @@ function buildCompleteSteps(ctx) {
     {
       title: 'Editor Genômico CRISPR-Cas9 / Cas12a',
       selector: '#lab-panel-crispr .beta-card',
-      observe: 'Fechamos os Estúdios, ativamos a Camada Avançada e mapeamos alvos PAM (5\'-NGG-3\') em ambas as fitas (+ e −).',
+      observe: 'Fechamos os Estúdios, ativamos o Nível Avançado e mapeamos alvos PAM (5\'-NGG-3\') em ambas as fitas (+ e −).',
       analysis: 'Você pode comparar reparo NHEJ vs HDR (template doador) e simular edição de bases sem quebra dupla (CBE/ABE).',
       actionLabel: 'Buscando sítios PAM reais na sequência ativa',
       run: async ({ moveAndClick, syncHost }) => {
@@ -229,11 +229,11 @@ function buildCompleteSteps(ctx) {
       }
     },
     {
-      title: 'Atlas Vivo: 11 Capítulos Interativos & Caderno Offline',
+      title: 'Atlas: 11 Capítulos Interativos & Caderno Offline',
       selector: '#atlas-dogma-svg',
       observe: 'No Cap. 1, dar duplo clique em qualquer etapa do Dogma Central abre o Estúdio correspondente; à direita ficam suas anotações e capítulos pendentes.',
       analysis: 'O Atlas salva automaticamente onde você parou e oferece leitura em voz alta (TTS pt-BR) e Flashcards SRS.',
-      actionLabel: 'Abrindo o Atlas Vivo (Cap. 1)',
+      actionLabel: 'Abrindo o Atlas (Cap. 1)',
       run: async () => {
         await ctx.router.setMode('atlas');
         await wait(200);
@@ -260,8 +260,8 @@ function buildEssentialSteps(ctx) {
   return [
     {
       ...full[0],
-      title: 'Bem-vindo! 3 Setores e Camada Básica',
-      actionLabel: 'Ativando a Camada Básica na Bancada',
+      title: 'Bem-vindo! 3 Setores e Nível Básico',
+      actionLabel: 'Ativando o Nível Básico na Bancada',
       run: async () => {
         closeOpenXlDialogs();
         await ctx.router.setMode('workbench');
@@ -291,11 +291,11 @@ function buildResearchSteps(ctx) {
   const full = buildCompleteSteps(ctx);
   return [
     {
-      title: 'Camada Avançada: Bancada de Pesquisa & ORFs',
+      title: 'Nível Avançado: Bancada de Pesquisa & Frames',
       selector: '.wb-actions-bar',
-      observe: 'Na Camada Avançada, você ganha entrada 5\'→3\' (NCBI), Código Mitocondrial (#2), 6 quadros de leitura (ORFs) e Hidropatia Kyte-Doolittle.',
+      observe: 'No Nível Avançado, você ganha entrada 5\'→3\' (NCBI), Código Mitocondrial (#2), 6 quadros de leitura (Frames) e Hidropatia Kyte-Doolittle.',
       analysis: 'Carregamos HBB para alimentar imediatamente CRISPR, PCR-RFLP e os estúdios.',
-      actionLabel: 'Ativando Camada Avançada + HBB (HbS)',
+      actionLabel: 'Ativando Nível Avançado + HBB (HbS)',
       run: async ({ moveAndClick }) => {
         closeOpenXlDialogs();
         await ctx.router.setMode('workbench');

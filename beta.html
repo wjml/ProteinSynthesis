@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description"
-    content="ProteinSynthesis 3.0 — Bancada Bioinformática Interativa, Estúdios Moleculares, Atlas Vivo e Avaliação Genética 100% Offline.">
+    content="ProteinSynthesis 3.0 — Bancada Bioinformática Interativa, Estúdios Moleculares, Atlas e Avaliação Genética 100% Offline.">
   <meta name="theme-color" content="#0f766e">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ProteinSynthesis 3.0 — Bancada Molecular &amp; Atlas Genético">
@@ -52,7 +52,7 @@
 
     <nav class="beta-modes" aria-label="Modos cognitivos">
       <button type="button" class="beta-mode-btn" data-mode="atlas" aria-pressed="false">
-        <i class="fas fa-book-open" aria-hidden="true"></i> Atlas Vivo
+        <i class="fas fa-book-open" aria-hidden="true"></i> Atlas
       </button>
       <button type="button" class="beta-mode-btn active" data-mode="workbench" aria-pressed="true">
         <i class="fas fa-microscope" aria-hidden="true"></i> Bancada
@@ -63,8 +63,8 @@
     </nav>
 
     <div class="beta-topbar-actions">
-      <div class="layer-switcher" role="group" aria-label="Camada de visualização científica">
-        <span class="layer-label sr-only">Camada:</span>
+      <div class="layer-switcher" role="group" aria-label="Nível de visualização científica">
+        <span class="layer-label sr-only">Nível:</span>
         <button type="button" class="layer-btn" data-layer-target="basic" aria-pressed="false">Básico</button>
         <button type="button" class="layer-btn active" data-layer-target="intermediate"
           aria-pressed="true">Intermediário</button>
@@ -125,14 +125,14 @@
       <div class="atlas-grid">
         <button type="button" class="side-edge-tab is-left" id="atlas-left-expand-btn" aria-label="Abrir sumário do Atlas" title="Abrir sumário do Atlas">›</button>
         <button type="button" class="side-edge-tab is-right" id="atlas-right-expand-btn" aria-label="Abrir painel de anotações do Atlas" title="Abrir painel de anotações">‹</button>
-        <nav class="atlas-toc-rail beta-card" aria-label="Sumário dos 11 Capítulos do Atlas Vivo">
+        <nav class="atlas-toc-rail beta-card" aria-label="Sumário dos 11 Capítulos do Atlas">
           <div class="rail-head">
             <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="atlas-toc" aria-expanded="true">Sumário · 11 Capítulos</button>
             <button type="button" class="rail-collapse-btn" id="atlas-left-toggle" aria-pressed="false" aria-label="Recolher sumário do Atlas" title="Recolher sumário">‹</button>
           </div>
           <div class="atlas-tabs-shell" id="atlas-tabs-shell">
             <button type="button" class="atlas-tabs-arrow is-prev" id="atlas-tabs-prev" aria-label="Rolar capítulos para a esquerda" hidden>‹</button>
-            <div class="mendel-mode-tabs" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas Vivo">
+            <div class="mendel-mode-tabs" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas">
               <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-atlas-ch="dogma">Cap. 1 · Dogma Central</button>
               <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="dna">Cap. 2 · DNA &amp; Chargaff</button>
               <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="rna">Cap. 3 · RNA &amp; Splicing</button>
@@ -150,9 +150,9 @@
         </nav>
         <article class="atlas-article">
           <div class="atlas-utility-bar">
-            <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="sector_atlas" title="Guia de uso do Atlas Vivo"><i class="fas fa-compass" aria-hidden="true"></i> Guia do Atlas</button>
+            <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="sector_atlas" title="Guia de uso do Atlas"><i class="fas fa-compass" aria-hidden="true"></i> Guia do Atlas</button>
             <button type="button" class="beta-btn-mini" id="atlas-tts-btn" aria-pressed="false" title="Ouvir resumo deste capítulo em voz alta"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo</button>
-            <div class="inline-toggle-group" id="atlas-peel-switch" role="group" aria-label="Camada Raio-X do Atlas">
+            <div class="inline-toggle-group" id="atlas-peel-switch" role="group" aria-label="Nível Raio-X do Atlas">
               <span class="muted-text mono u-fs-78"><i class="fas fa-layer-group" aria-hidden="true"></i> Raio-X:</span>
               <button type="button" class="beta-btn-mini" data-peel-btn="macro" aria-pressed="false">Macro</button>
               <button type="button" class="beta-btn-mini" data-peel-btn="meso" aria-pressed="false">Meso</button>
@@ -358,7 +358,7 @@
             <h1>Como uma única mutação altera a proteína e a fisiologia</h1>
             <p class="atlas-lead">
               Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3
-              camadas.
+              níveis.
             </p>
 
             <div class="inline-experiment-card">
@@ -786,10 +786,10 @@
         <aside class="wb-rail">
           <div class="beta-card wb-modules-card" id="wb-modules-card">
             <div class="rail-head">
-              <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-modules" aria-expanded="true">Módulos da Bancada</button>
+              <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-modules" aria-expanded="true">Módulos</button>
               <button type="button" class="rail-collapse-btn" id="wb-left-toggle" aria-pressed="false" aria-label="Recolher menu lateral esquerdo" title="Recolher menu lateral esquerdo">‹</button>
             </div>
-            <div class="lab-switcher" id="beta-lab-switcher" role="navigation" aria-label="Módulos da Bancada">
+            <div class="lab-switcher" id="beta-lab-switcher" role="navigation" aria-label="Módulos">
               <div class="lab-basic-list" role="tablist" aria-label="Módulos básicos">
                 <button type="button" class="ref-item active" data-lab="molecular" data-lab-level="Básico" title="Nível Básico"><i class="fas fa-dna" aria-hidden="true"></i> Síntese &amp; ORFs</button>
                 <button type="button" class="ref-item" data-lab="dogma" data-lab-level="Básico" title="Nível Básico"><i class="fas fa-project-diagram" aria-hidden="true"></i> Dogma Central</button>
@@ -822,7 +822,7 @@
 
           <div class="beta-card" id="wb-orfs-card" data-visible-layers="advanced">
             <div class="rail-head">
-              <button type="button" class="card-kicker rail-fold-trigger u-m-0 has-glossary" data-section-fold="wb-orfs" data-glossary="orf" aria-expanded="true">Quadros de Leitura (6 ORFs)</button>
+              <button type="button" class="card-kicker rail-fold-trigger u-m-0 has-glossary" data-section-fold="wb-orfs" data-glossary="orf" aria-expanded="true">Quadros de Leitura (6 Frames)</button>
               <span id="wb-orfs-code-badge" class="badge mono" hidden>NCBI #2</span>
             </div>
             <p class="muted-text orf-help">
@@ -854,7 +854,7 @@
             <section class="beta-card wb-basic-tour-card" id="wb-basic-tour-card" hidden aria-label="Portal de Guias e Início Guiado">
               <div class="wb-tour-head">
                 <div>
-                  <div class="card-kicker">Central de Guias · Camada Básica</div>
+                  <div class="card-kicker">Central de Guias · Nível Básico</div>
                   <p class="wb-tour-desc">Aprenda na prática com o <strong>Tour Guiado Interativo</strong> (piloto automático) ou consulte o manual completo:</p>
                 </div>
                 <div class="wb-tour-dismiss">
@@ -947,7 +947,7 @@
                         <i class="fas fa-copy" aria-hidden="true"></i> Copiar Proteína (1-letra)
                       </button>
                       <button type="button" class="beta-btn-secondary" id="wb-share-btn"
-                        title="Copiar link direto da atividade atual (modo, lab, camada e sequência) para Classroom/Moodle">
+                        title="Copiar link direto da atividade atual (modo, lab, nível e sequência) para Classroom/Moodle">
                         <i class="fas fa-link" aria-hidden="true"></i> Compartilhar Atividade
                       </button>
                       <button type="button" class="beta-btn-secondary" id="wb-save-note-btn"
@@ -973,9 +973,9 @@
                     </div>
                   </details>
                   <button type="button" class="beta-btn-mini" id="wb-translation-mode-btn" aria-pressed="false" title="Alternar entre tradução ribossomal (exige códon de início AUG) e leitura livre de fragmento desde a 1ª base">Início: AUG</button>
-                  <button type="button" class="beta-btn-mini" id="wb-basic-reopen-tour-btn" data-visible-layers="basic" hidden title="Reabrir roteiro guiado da Camada Básica"><i class="fas fa-compass" aria-hidden="true"></i> Roteiro</button>
+                  <button type="button" class="beta-btn-mini" id="wb-basic-reopen-tour-btn" data-visible-layers="basic" hidden title="Reabrir roteiro guiado do Nível Básico"><i class="fas fa-compass" aria-hidden="true"></i> Roteiro</button>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="molecular" title="Guia prático deste módulo"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
-                  <button type="button" class="beta-btn-mini" data-jump-atlas="dogma" title="Ler teoria correspondente no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="dogma" title="Ler teoria correspondente no Atlas"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="wb-compare-group" data-visible-layers="intermediate advanced">
                   <label class="wt-compare-toggle" title="Converter entrada 5'→3' (padrão FASTA/NCBI) automaticamente para fita molde 3'→5'">
@@ -1078,12 +1078,12 @@
                 </div>
 
                 <div class="strand-panel" data-visible-layers="advanced">
-                  <div class="strand-panel-title">ALINHAMENTO (WILD-TYPE × ATUAL)</div>
+                  <div class="strand-panel-title">ALINHAMENTO (WT × ATUAL)</div>
                   <div class="duplex-box diff-box">
                     <div class="strand-ends strand-ends-left mono">
                       <span class="end-badge end-diff">Δ</span>
                     </div>
-                    <div class="strand-scroll" id="wb-scroll-diff" tabindex="0" aria-label="Trilha rolável de alinhamento Wild-Type versus Atual">
+                    <div class="strand-scroll" id="wb-scroll-diff" tabindex="0" aria-label="Trilha rolável de alinhamento WT versus Atual">
                       <div class="mrna-grid diff-grid" id="wb-track-diff"></div>
                     </div>
                     <div class="strand-ends strand-ends-right mono">
@@ -1097,7 +1097,7 @@
             <!-- Cadeia Polipeptídica + Gráfico Kyte-Doolittle (alinhados aos códons) -->
             <div class="beta-card">
               <div class="wb-section-head">
-                <div class="strand-panel-title has-glossary" data-glossary="polypeptide" tabindex="0">CADEIA POLIPEPTÍDICA SINTETIZADA</div>
+                <div class="strand-panel-title has-glossary" data-glossary="polypeptide" tabindex="0">CADEIA POLIPEPTÍDICA</div>
                 <div class="wb-compare-group">
                   <span class="badge mono wb-lens-hud" id="wb-lens-hud" aria-live="polite" hidden></span>
                   <span class="mutation-badge" id="wb-mutation-badge" aria-live="polite">Aguardando sequência</span>
@@ -1149,7 +1149,7 @@
               </div>
 
               <details class="lab-formulas-box" data-visible-layers="intermediate advanced">
-                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências (Bioquímica &amp; Sequência)</summary>
+                <summary><i class="fas fa-book-open" aria-hidden="true"></i> Fórmulas &amp; Referências</summary>
                 <ul>
                   <li><strong>pI (Henderson-Hasselbalch):</strong> raiz numérica onde carga líquida <code>Z(pH) = Σ Qᵢ⁺ − Σ Qⱼ⁻ = 0</code> usando pKₐ dos grupos N/C-terminais e cadeias laterais ionizáveis.</li>
                   <li><strong>Coeficiente ε₂₈₀ (Pace et al., 1995):</strong> <code>ε₂₈₀ = 5500·nTrp + 1490·nTyr + 125·⌊nCys/2⌋</code> (M⁻¹cm⁻¹).</li>
@@ -1167,8 +1167,8 @@
                 <div class="wb-section-head">
                   <div class="lab-head-title-row">
                     <h2 class="u-m-0">Dogma Central Integrado — Fluxo Contínuo</h2>
-                    <button type="button" class="beta-btn-mini prot-view-3d-btn" id="dogma-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial">
-                      <i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span>
+                    <button type="button" class="beta-btn-mini prot-view-3d-btn" id="dogma-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL e 2D Vetorial">
+                      <i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span>
                     </button>
                     <button type="button" class="beta-btn-mini" id="dogma-tts-btn" aria-pressed="false" title="Ouvir narração da fase atual">
                       <i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir
@@ -1176,7 +1176,7 @@
                     <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="dogma" title="Guia prático do Dogma Central">
                       <i class="fas fa-book-open" aria-hidden="true"></i> Guia
                     </button>
-                    <button type="button" class="beta-btn-mini" data-jump-atlas="dogma" title="Ler Cap. 1 no Atlas Vivo">
+                    <button type="button" class="beta-btn-mini" data-jump-atlas="dogma" title="Ler Cap. 1 no Atlas">
                       <i class="fas fa-book" aria-hidden="true"></i> Atlas
                     </button>
                   </div>
@@ -1270,11 +1270,11 @@
               <div class="wb-section-head">
                 <h2>Editor Genômico CRISPR-Cas9 / Cas12a</h2>
                 <div class="wb-compare-group">
-                  <button type="button" class="beta-btn-mini prot-view-3d-btn" id="crispr-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span></button>
+                  <button type="button" class="beta-btn-mini prot-view-3d-btn" id="crispr-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span></button>
                   <span class="orf-frame-badge mono" id="crispr-seq-ctx">DNA: Bancada</span>
                   <span class="badge mono has-glossary" id="crispr-pam-badge" data-glossary="pam" tabindex="0">PAM: 5'-NGG-3' (±)</span>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="crispr"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
-                  <button type="button" class="beta-btn-mini" data-jump-atlas="crispr" title="Ler Cap. 6 CRISPR no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="crispr" title="Ler Cap. 6 CRISPR no Atlas"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
               </div>
               <p class="muted-text">Analisa ambas as fitas (+ e −) da sequência ativa para localizar sítios PAM, avaliar
@@ -1352,7 +1352,7 @@
                 <div class="lab-head-title-row">
                   <h2>Laboratório de Genética Mendeliana</h2>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="mendel"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
-                  <button type="button" class="beta-btn-mini" data-jump-atlas="mendel" title="Ler Cap. 7 Mendel no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="mendel" title="Ler Cap. 7 Mendel no Atlas"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="mendel-mode-tabs" id="mendel-mode-tabs" role="tablist" aria-label="Modos de Genética Mendeliana">
                   <button type="button" class="beta-btn-mini active" data-mendel-tab="mono">Monoíbrido (2×2)</button>
@@ -1555,7 +1555,7 @@
                 <div class="wb-compare-group">
                   <span class="badge mono">p + q = 1</span>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="popgen"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
-                  <button type="button" class="beta-btn-mini" data-jump-atlas="popgen" title="Ler Cap. 8 Populações no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="popgen" title="Ler Cap. 8 Populações no Atlas"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
               </div>
               <div class="popgen-controls">
@@ -1672,7 +1672,7 @@
                 <div class="lab-head-title-row">
                   <h2>Laboratório de Heredogramas &amp; Bayes</h2>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="pedigree"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
-                  <button type="button" class="beta-btn-mini" data-jump-atlas="cytogen" title="Ler Cap. 9 Citogenética &amp; Heredogramas no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="cytogen" title="Ler Cap. 9 Citogenética &amp; Heredogramas no Atlas"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="mendel-mode-tabs" id="pedigree-mode-tabs" role="tablist" aria-label="Ferramentas de Heredogramas">
                   <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-ped-tab="models">Modelos &amp; Bayes</button>
@@ -1775,7 +1775,7 @@
                 <div class="wb-compare-group">
                   <span class="badge mono has-glossary" id="karyo-iscn" data-glossary="iscn" tabindex="0">46,XY</span>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="karyotype"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
-                  <button type="button" class="beta-btn-mini" data-jump-atlas="cytogen" title="Ler Cap. 9 Cariótipo &amp; Meiose no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="cytogen" title="Ler Cap. 9 Cariótipo &amp; Meiose no Atlas"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
               </div>
               <div class="mendel-controls">
@@ -1868,7 +1868,7 @@
                   <h2>Laboratório de Diagnóstico Molecular</h2>
                   <span class="orf-frame-badge mono" id="res-seq-ctx">DNA: Bancada</span>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="research"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
-                  <button type="button" class="beta-btn-mini" data-jump-atlas="rna" title="Ler Cap. 3 RNA &amp; Diagnóstico no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="rna" title="Ler Cap. 3 RNA &amp; Diagnóstico no Atlas"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="mendel-mode-tabs" id="research-mode-tabs" role="tablist" aria-label="Ferramentas de Pesquisa e Diagnóstico">
                   <button type="button" class="beta-btn-mini active" data-res-tab="pcr">PCR &amp; Gel RFLP</button>
@@ -2178,7 +2178,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
                 <div class="lab-head-title-row">
                   <h2>Regulação Gênica, Reparo de DNA, Epigenética &amp; NMD</h2>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="regulation"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
-                  <button type="button" class="beta-btn-mini" data-jump-atlas="regulation" title="Ler Cap. 10 Regulação &amp; NMD no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="regulation" title="Ler Cap. 10 Regulação &amp; NMD no Atlas"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="mendel-mode-tabs" id="reg-mode-tabs" role="tablist" aria-label="Sub-módulos de Regulação e Reparo">
                   <button type="button" class="beta-btn-mini active" data-reg-tab="operon">Operons lac / trp</button>
@@ -2390,7 +2390,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
                 <div class="lab-head-title-row">
                   <h2>Genômica Clínica, Farmacogenética &amp; Mini-NGS</h2>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="clinical"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
-                  <button type="button" class="beta-btn-mini" data-jump-atlas="clinical" title="Ler Cap. 11 Genômica Clínica no Atlas Vivo"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
+                  <button type="button" class="beta-btn-mini" data-jump-atlas="clinical" title="Ler Cap. 11 Genômica Clínica no Atlas"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
                 <div class="mendel-mode-tabs" id="clin-mode-tabs" role="tablist" aria-label="Sub-módulos de Genômica Clínica">
                   <button type="button" class="beta-btn-mini active" data-clin-tab="pgx">Farmacogenética CPIC</button>
@@ -2508,12 +2508,12 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
     </div>
         </div><!-- /.wb-center -->
 
-        <!-- Painel Direito: Inspector da Camada Atual & Snapshots (3ª coluna fixa) -->
+        <!-- Painel Direito: Parâmetros Bioquímicos Atual & Snapshots (3ª coluna fixa) -->
         <aside class="wb-inspector" id="wb-inspector-aside">
           <div class="beta-card">
             <div class="wb-ins-head">
               <div class="wb-ins-kicker-wrap" tabindex="0" aria-describedby="wb-layer-guide">
-                <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-inspector-main" aria-expanded="true">Inspector da Camada</button>
+                <button type="button" class="card-kicker rail-fold-trigger u-m-0" data-section-fold="wb-inspector-main" aria-expanded="true">Parâmetros Bioquímicos</button>
                 <span class="wb-ins-info-dot" aria-hidden="true">?</span>
                 <p class="layer-guide-text" id="wb-layer-guide" role="tooltip"></p>
               </div>
@@ -2588,7 +2588,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
               </div>
 
               <div class="ins-comp-wrap" id="ins-comp-wrap" data-visible-layers="intermediate advanced">
-                <div class="strand-panel-title u-mb-8">Composição Química</div>
+                <div class="strand-panel-title u-mb-8">Perfil de Aminoácidos</div>
                 <div id="ins-comp-chart" class="ins-comp-chart"></div>
               </div>
             </div>
@@ -3026,7 +3026,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
-        <button type="button" class="beta-btn-mini prot-view-3d-btn" id="ribo-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span></button>
+        <button type="button" class="beta-btn-mini prot-view-3d-btn" id="ribo-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span></button>
         <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_ribosome" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
         <button type="button" class="beta-btn-mini" id="ribo-tts-btn" aria-pressed="false" title="Ouvir etapa atual da tradução"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="ribo-close-btn" aria-label="Fechar">✕</button>
@@ -3192,7 +3192,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
-        <button type="button" class="beta-btn-mini prot-view-3d-btn" id="tx-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span></button>
+        <button type="button" class="beta-btn-mini prot-view-3d-btn" id="tx-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span></button>
         <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_transcription" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
         <button type="button" class="beta-btn-mini" id="tx-tts-btn" aria-pressed="false" title="Ouvir etapa atual da transcrição"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="tx-close-btn" aria-label="Fechar">✕</button>
@@ -3331,7 +3331,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
-        <button type="button" class="beta-btn-mini prot-view-3d-btn" id="repl-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span></button>
+        <button type="button" class="beta-btn-mini prot-view-3d-btn" id="repl-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span></button>
         <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_replication" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
         <button type="button" class="beta-btn-mini" id="repl-tts-btn" aria-pressed="false" title="Ouvir etapa atual da replicação"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="repl-close-btn" aria-label="Fechar">✕</button>
@@ -3516,7 +3516,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
           <button type="button" class="beta-btn-mini active" data-studio-switch="structure" aria-current="page">4 Estrutura</button>
         </nav>
         <div class="repl-head-tools">
-          <button type="button" class="beta-btn-mini prot-view-3d-btn" id="prot-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span></button>
+          <button type="button" class="beta-btn-mini prot-view-3d-btn" id="prot-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span></button>
           <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_structure" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
           <button type="button" class="beta-btn-mini" id="prot-tts-btn" aria-pressed="false" title="Ouvir explicação do nível atual"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
           <button type="button" class="beta-btn-mini" id="prot-close-btn" aria-label="Fechar">✕</button>
@@ -3898,7 +3898,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
           <section class="settings-section" data-cfg-sec="workbench">
             <h4>Bancada Molecular &amp; Genética</h4>
             <label class="settings-row">
-              <span>Camada científica padrão</span>
+              <span>Nível científico padrão</span>
               <select id="cfg-layer">
                 <option value="basic">Básico (EM / Introdução)</option>
                 <option value="intermediate">Intermediário (Graduação)</option>
@@ -3950,7 +3950,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
               <span>Mostrar histórico de sequências recentes na Bancada</span>
             </label>
             <div class="settings-row">
-              <span>Tour Guiado da Camada Básica</span>
+              <span>Tour Guiado do Nível Básico</span>
               <button type="button" class="beta-btn-mini" id="cfg-reactivate-tour-btn">Reativar Tour</button>
             </div>
           </section>

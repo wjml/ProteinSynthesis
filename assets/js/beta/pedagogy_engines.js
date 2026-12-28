@@ -695,7 +695,7 @@ export function gradeEnemMockExam(exam, answersMap = {}, elapsedSec = 0) {
     elapsedSec: sec,
     avgSecPerQ,
     byAxis,
-    passedBadge: pct >= 70 ? 'Desempenho Competitivo (≥70%)' : (pct >= 50 ? 'Em Consolidação (50–69%)' : 'Reforçar Base no Atlas Vivo (<50%)')
+    passedBadge: pct >= 70 ? 'Desempenho Competitivo (≥70%)' : (pct >= 50 ? 'Em Consolidação (50–69%)' : 'Reforçar Base no Atlas (<50%)')
   };
 }
 
@@ -787,7 +787,7 @@ export function formatStudentProgressMarkdown(summary = {}, axisLabels = {}) {
     `- **Data do relatório:** ${new Date().toLocaleDateString('pt-BR')}`,
     `- **Avanço Global:** ${s.overallPct || 0}%`,
     `- **Acurácia no Quiz:** ${s.quizAccuracyPct || 0}% (${s.quizOk || 0}/${s.quizTot || 0})`,
-    `- **Atlas Vivo:** ${s.atlasSolved || 0}/${s.atlasTotal || 11} capítulos concluídos`,
+    `- **Atlas:** ${s.atlasSolved || 0}/${s.atlasTotal || 11} capítulos concluídos`,
     `- **Casos Clínicos & Missões:** ${s.casesDone || 0}/${s.totalCases || 4} casos · ${s.missionsDone || 0}/${s.totalMissions || MISSION_TOTAL} missões`,
     `- **Simulados ENEM:** ${s.mockCount || 0} realizados (Melhor nota: ${s.mockBestPct || 0}%)`,
     `- **Flashcards SRS:** ${s.srsReviewed || 0} termos revisados (${s.srsDue || 0} pendentes hoje)`,

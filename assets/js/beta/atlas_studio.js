@@ -929,7 +929,7 @@ export function initAtlasStudio({
       btn.id = `atlas-3d-btn-${ch}`;
       btn.className = 'beta-btn-mini prot-view-3d-btn atlas-view-3d-btn';
       btn.setAttribute('aria-pressed', 'false');
-      btn.title = 'Alternar entre 3D WebGL (Three.js) e 2D Vetorial';
+      btn.title = 'Alternar entre 3D WebGL e 2D Vetorial';
       btn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>Explorar em 3D</span>';
       bar.appendChild(btn);
       hydrateIcons(bar);

@@ -98,6 +98,6 @@ test('v162: beta.html, sw.js e i18n (11 idiomas) registram cenas 3D do Ribossomo
     assert.ok(studios['Ribossomo 3D interativo (arraste para girar, rolagem para zoom)'], `${lang}/studios.json ribo 3d`);
     assert.ok(studios['Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)'], `${lang}/studios.json tx 3d`);
     assert.ok(labs['Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)'], `${lang}/labs.json crispr 3d`);
-    assert.ok(labs['3D WebGL'], `${lang}/labs.json 3D WebGL`);
+    assert.ok(labs['3D'], `${lang}/labs.json 3D`);
   }
 });

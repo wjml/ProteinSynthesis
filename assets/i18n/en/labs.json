@@ -1299,7 +1299,25 @@
     "Posteriori": "Posterior",
     "Translocação Recíproca t(9;22)(q34;q11) · Cromossomo Filadélfia": "Reciprocal Translocation t(9;22)(q34;q11) · Philadelphia Chromosome",
     "MEIOSE I (100% aneuploides)": "MEIOSIS I (100% aneuploid)",
-    "MEIOSE II (50% normais / 50% aneuploides)": "MEIOSIS II (50% normal / 50% aneuploid)"
+    "MEIOSE II (50% normais / 50% aneuploides)": "MEIOSIS II (50% normal / 50% aneuploid)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "Interactive 3D CRISPR-Cas9 / Cas12a complex (drag to rotate, scroll to zoom)",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Toggle between 3D WebGL (Three.js) and 2D Vector",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL unavailable on this device — showing 2D vector mode.",
+    "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "Interactive 3D chromatin and nucleosomes (drag to rotate, scroll to zoom)",
+    "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "Interactive 3D RNA folding (drag to rotate, scroll to zoom)",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "Toggle between 3D WebGL and 2D Vector",
+    "Ler Cap. 6 CRISPR no Atlas": "Read Ch. 6 CRISPR in Living Atlas",
+    "Ler Cap. 7 Mendel no Atlas": "Read Ch. 7 Mendel in Living Atlas",
+    "Ler Cap. 8 Populações no Atlas": "Read Ch. 8 Populations in Living Atlas",
+    "Ler Cap. 9 Citogenética & Heredogramas no Atlas": "Read Ch. 9 Cytogenetics & Pedigrees in the Living Atlas",
+    "Ler Cap. 9 Cariótipo & Meiose no Atlas": "Read Ch. 9 Karyotype & Meiosis in the Living Atlas",
+    "Ler Cap. 3 RNA & Diagnóstico no Atlas": "Read Ch. 3 RNA & Diagnostics in the Living Atlas",
+    "Ler Cap. 10 Regulação & NMD no Atlas": "Read Ch. 10 Regulation & NMD in the Living Atlas",
+    "Ler Cap. 11 Genômica Clínica no Atlas": "Read Ch. 11 Clinical Genomics in the Living Atlas"
   },
   "patterns": [
     [
@@ -1782,12 +1800,5 @@
       "^Não-aa · F=1/16$",
       "Non-aa · F=1/16"
     ]
-  ],
-  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "Interactive 3D CRISPR-Cas9 / Cas12a complex (drag to rotate, scroll to zoom)",
-  "3D WebGL": "3D WebGL",
-  "2D SVG": "2D SVG",
-  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Toggle between 3D WebGL (Three.js) and 2D Vector",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL unavailable on this device — showing 2D vector mode.",
-  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "Interactive 3D chromatin and nucleosomes (drag to rotate, scroll to zoom)",
-  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "Interactive 3D RNA folding (drag to rotate, scroll to zoom)"
+  ]
 }

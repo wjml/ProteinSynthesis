@@ -1061,7 +1061,13 @@
     "Coloração 3D": "3D रंग योजना",
     "Resetar câmera (R)": "कैमरा रीसेट करें (R)",
     "Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado": "इंटरैक्टिव 3D प्रतिकृति कांटा मंच — घुमाने के लिए खींचें या तीर कुंजियाँ उपयोग करें",
-    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "इंटरैक्टिव 3D सेंट्रल डोग्मा मंच — घुमाने के लिए खींचें या तीर कुंजियाँ उपयोग करें"
+    "Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado": "इंटरैक्टिव 3D सेंट्रल डोग्मा मंच — घुमाने के लिए खींचें या तीर कुंजियाँ उपयोग करें",
+    "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D राइबोसोम (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
+    "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D ट्रांसक्रिप्शन और स्प्लाइसिंग (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
+    "3D": "3D",
+    "2D": "2D",
+    "Alternar entre 3D WebGL e 2D Vetorial": "3D WebGL और 2D वेक्टर के बीच बदलें",
+    "Ler Cap. 1 no Atlas": "लाइव एटलस में अध्याय 1 पढ़ें"
   },
   "patterns": [
     [
@@ -1228,7 +1234,5 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "सक्रिय ($1 अध्रुवीय)"
     ]
-  ],
-  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D राइबोसोम (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
-  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D ट्रांसक्रिप्शन और स्प्लाइसिंग (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)"
+  ]
 }
