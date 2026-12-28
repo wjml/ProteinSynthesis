@@ -1,7 +1,8 @@
 /**
  * assets/js/beta/three/mol_materials_3d.js
- * Paleta sincronizada aos 12 temas + cb-safe, banco de materiais PBR acetinados/metalizados
- * e helpers de posicionamento para InstancedMesh 60 fps.
+ * Paleta sincronizada aos 12 temas + cb-safe, banco de materiais PBR MeshPhysicalMaterial,
+ * factory Cryo-EM Fresnel (depthWrite: false), LOD pedagógico (basic/intermediate/advanced)
+ * e helpers de posicionamento + dispose seguro (protege recursos compartilhados).
  */
 
 const FALLBACK_PALETTE = Object.freeze({
@@ -27,6 +28,13 @@ const FALLBACK_PALETTE = Object.freeze({
 function readVar(cs, name, fallback) {
   const v = cs?.getPropertyValue(name)?.trim();
   return v || fallback;
+}
+
+export function readDetailLevel3d() {
+  if (typeof document === 'undefined' || !document.body) return 'intermediate';
+  const layer = document.body.getAttribute('data-layer');
+  if (layer === 'basic' || layer === 'intermediate' || layer === 'advanced') return layer;
+  return 'intermediate';
 }
 
 export function readThemePalette3d() {
@@ -59,15 +67,38 @@ export function readThemePalette3d() {
 
 export function createMolMaterialBank(THREE, palette = readThemePalette3d()) {
   const all = [];
-  const makeStd = (colorHex, { roughness = 0.34, metalness = 0.16, emissive = null, emissiveIntensity = 0, opacity = 1, transparent = false, side = undefined } = {}) => {
-    const m = new THREE.MeshStandardMaterial({
+  const PhysMat = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
+
+  const makePhys = (colorHex, opts = {}) => {
+    const {
+      roughness = 0.28,
+      metalness = 0.04,
+      clearcoat = 0.45,
+      clearcoatRoughness = 0.22,
+      sheen = 0.22,
+      sheenRoughness = 0.55,
+      iridescence = 0,
+      emissive = null,
+      emissiveIntensity = 0,
+      opacity = 1,
+      transparent = false,
+      depthWrite = true,
+      side = undefined,
+      vertexColors = false
+    } = opts;
+    const cfg = {
       color: new THREE.Color(colorHex),
       roughness,
       metalness,
+      ...(THREE.MeshPhysicalMaterial ? { clearcoat, clearcoatRoughness, sheen, sheenRoughness } : {}),
+      ...(THREE.MeshPhysicalMaterial && iridescence > 0 ? { iridescence, iridescenceIOR: 1.3 } : {}),
       ...(emissive ? { emissive: new THREE.Color(emissive), emissiveIntensity } : {}),
-      ...(transparent ? { transparent: true, opacity } : {}),
-      ...(side !== undefined ? { side } : {})
-    });
+      ...(transparent ? { transparent: true, opacity, depthWrite } : {}),
+      ...(side !== undefined ? { side } : {}),
+      ...(vertexColors ? { vertexColors: true } : {})
+    };
+    const m = new PhysMat(cfg);
+    m.userData.shared = true;
     all.push(m);
     return m;
   };
@@ -78,6 +109,7 @@ export function createMolMaterialBank(THREE, palette = readThemePalette3d()) {
       transparent: opacity < 1,
       opacity
     });
+    m.userData.shared = true;
     all.push(m);
     return m;
   };
@@ -96,24 +128,59 @@ export function createMolMaterialBank(THREE, palette = readThemePalette3d()) {
 
   const bank = {
     palette,
-    apolar: makeStd(palette.apolar, { roughness: 0.32, metalness: 0.18 }),
-    polar: makeStd(palette.polar, { roughness: 0.30, metalness: 0.18 }),
-    acid: makeStd(palette.acid, { roughness: 0.32, metalness: 0.16 }),
-    basic: makeStd(palette.basic, { roughness: 0.30, metalness: 0.20 }),
-    backbone: makeStd(palette.muted, { roughness: 0.42, metalness: 0.22 }),
-    peptideBond: makeStd(palette.fg, { roughness: 0.38, metalness: 0.25 }),
-    helix: makeStd(palette.accent, { roughness: 0.28, metalness: 0.24, side: THREE.DoubleSide }),
-    sheet: makeStd(palette.strandLead, { roughness: 0.30, metalness: 0.22, side: THREE.DoubleSide }),
-    coil: makeStd(palette.muted, { roughness: 0.45, metalness: 0.14 }),
-    disulfide: makeStd('#eab308', { roughness: 0.22, metalness: 0.55, emissive: '#ca8a04', emissiveIntensity: 0.18 }),
-    hbHeme: makeStd('#dc2626', { roughness: 0.24, metalness: 0.45, emissive: '#991b1b', emissiveIntensity: 0.22 }),
-    hbIron: makeStd('#f59e0b', { roughness: 0.18, metalness: 0.72, emissive: '#b45309', emissiveIntensity: 0.25 }),
-    hbVal6: makeStd(palette.danger, { roughness: 0.22, metalness: 0.32, emissive: palette.danger, emissiveIntensity: 0.38 }),
-    nTerm: makeStd(palette.basic, { roughness: 0.26, metalness: 0.28 }),
-    cTerm: makeStd(palette.danger, { roughness: 0.26, metalness: 0.28 }),
+    apolar: makePhys(palette.apolar, { roughness: 0.44, metalness: 0.02, clearcoat: 0.15, sheen: 0.35 }),
+    polar: makePhys(palette.polar, { roughness: 0.20, metalness: 0.04, clearcoat: 0.70, clearcoatRoughness: 0.16, sheen: 0.20 }),
+    acid: makePhys(palette.acid, { roughness: 0.26, metalness: 0.06, clearcoat: 0.50, iridescence: 0.22 }),
+    basic: makePhys(palette.basic, { roughness: 0.26, metalness: 0.06, clearcoat: 0.50, iridescence: 0.22 }),
+    backbone: makePhys(palette.muted, { roughness: 0.56, metalness: 0.08, clearcoat: 0.08, sheen: 0.10 }),
+    peptideBond: makePhys(palette.fg, { roughness: 0.40, metalness: 0.12, clearcoat: 0.20 }),
+    helix: makePhys(palette.accent, { roughness: 0.24, metalness: 0.04, clearcoat: 0.58, clearcoatRoughness: 0.18, sheen: 0.30, side: THREE.DoubleSide }),
+    sheet: makePhys(palette.strandLead, { roughness: 0.24, metalness: 0.04, clearcoat: 0.58, clearcoatRoughness: 0.18, sheen: 0.28, side: THREE.DoubleSide }),
+    coil: makePhys(palette.muted, { roughness: 0.58, metalness: 0.06, clearcoat: 0.08, sheen: 0.10 }),
+    vertexRibbon: makePhys('#ffffff', { roughness: 0.24, metalness: 0.04, clearcoat: 0.58, clearcoatRoughness: 0.18, sheen: 0.28, side: THREE.DoubleSide, vertexColors: true }),
+    disulfide: makePhys('#eab308', { roughness: 0.20, metalness: 0.72, clearcoat: 0.35, emissive: '#ca8a04', emissiveIntensity: 0.14 }),
+    hbHeme: makePhys('#dc2626', { roughness: 0.20, metalness: 0.38, clearcoat: 0.80, emissive: '#991b1b', emissiveIntensity: 0.20 }),
+    hbIron: makePhys('#f59e0b', { roughness: 0.15, metalness: 0.88, clearcoat: 0.45, emissive: '#b45309', emissiveIntensity: 0.18 }),
+    hbVal6: makePhys(palette.danger, { roughness: 0.22, metalness: 0.18, clearcoat: 0.65, emissive: palette.danger, emissiveIntensity: 0.42 }),
+    nTerm: makePhys(palette.basic, { roughness: 0.24, metalness: 0.10, clearcoat: 0.55 }),
+    cTerm: makePhys(palette.danger, { roughness: 0.24, metalness: 0.10, clearcoat: 0.55 }),
     hbond: makeLine(palette.iridescentEnd, palette.dark ? 0.78 : 0.62),
-    chains: chainHexes.map((hex) => makeStd(hex, { roughness: 0.30, metalness: 0.22 })),
-    plddt: plddtHexes.map((hex) => makeStd(hex, { roughness: 0.32, metalness: 0.18 })),
+    hbondSolid: makePhys('#facc15', { roughness: 0.24, metalness: 0.08, clearcoat: 0.50, emissive: '#d97706', emissiveIntensity: 0.28 }),
+    phosphate: makePhys('#f59e0b', { roughness: 0.22, metalness: 0.16, clearcoat: 0.68 }),
+    chains: chainHexes.map((hex) => makePhys(hex, { roughness: 0.24, metalness: 0.04, clearcoat: 0.55, sheen: 0.26 })),
+    plddt: plddtHexes.map((hex) => makePhys(hex, { roughness: 0.26, metalness: 0.04, clearcoat: 0.48, sheen: 0.22 })),
+    makeEnzymeShell(colorHex = palette.accent, { rimHex = palette.iridescentEnd || colorHex, opacity = 0.16, clippingPlanes = null } = {}) {
+      const m = new PhysMat({
+        color: new THREE.Color(colorHex),
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        side: THREE.FrontSide ?? THREE.DoubleSide,
+        roughness: 0.16,
+        metalness: 0.0,
+        ...(THREE.MeshPhysicalMaterial ? {
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.10,
+          sheen: 1.0,
+          sheenRoughness: 0.26,
+          sheenColor: new THREE.Color(rimHex).lerp(new THREE.Color('#ffffff'), 0.55)
+        } : {}),
+        ...(clippingPlanes ? { clippingPlanes, clipShadows: false } : {})
+      });
+      const rimCol = new THREE.Color(rimHex);
+      m.onBeforeCompile = (shader) => {
+        shader.uniforms.uRimColor = { value: rimCol };
+        shader.fragmentShader = 'uniform vec3 uRimColor;\n' + shader.fragmentShader.replace(
+          '#include <dithering_fragment>',
+          `float psFresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.5);
+           gl_FragColor.rgb += uRimColor * psFresnel * 0.58;
+           gl_FragColor.a = clamp(gl_FragColor.a + psFresnel * 0.52, 0.0, 0.86);
+           #include <dithering_fragment>`
+        );
+      };
+      m.userData.shared = false;
+      return m;
+    },
     chemForType(typeStr = '') {
       const t = String(typeStr || '').toLowerCase();
       if (t.includes('ácid') || t.includes('acid')) return bank.acid;
@@ -151,10 +218,15 @@ export function placeCylinderMatrix(THREE, outMatrix, pA, pB, radius = 0.08) {
 export function disposeObject3dTree(root) {
   if (!root) return;
   root.traverse?.((obj) => {
-    if (obj.geometry) obj.geometry.dispose?.();
+    if (obj.geometry && !obj.geometry.userData?.pooled) {
+      obj.geometry.dispose?.();
+    }
     if (obj.material) {
-      if (Array.isArray(obj.material)) obj.material.forEach((m) => m?.dispose?.());
-      else obj.material.dispose?.();
+      if (Array.isArray(obj.material)) {
+        obj.material.forEach((m) => { if (m && !m.userData?.shared) m.dispose?.(); });
+      } else if (!obj.material.userData?.shared) {
+        obj.material.dispose?.();
+      }
     }
   });
 }

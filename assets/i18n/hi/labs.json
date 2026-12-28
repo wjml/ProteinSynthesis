@@ -1317,7 +1317,11 @@
     "Ler Cap. 9 Cariótipo & Meiose no Atlas": "जीवंत एटलस में अध्याय 9: कैरियोटाइप एवं अर्धसूत्रीविभाजन पढ़ें",
     "Ler Cap. 3 RNA & Diagnóstico no Atlas": "जीवंत एटलस में अध्याय 3: RNA एवं निदान पढ़ें",
     "Ler Cap. 10 Regulação & NMD no Atlas": "लाइव एटलस में अध्याय 10 (नियमन और NMD) पढ़ें",
-    "Ler Cap. 11 Genômica Clínica no Atlas": "लाइव एटलस में अध्याय 11 (नैदानिक जीनोमिक्स) पढ़ें"
+    "Ler Cap. 11 Genômica Clínica no Atlas": "लाइव एटलस में अध्याय 11 (नैदानिक जीनोमिक्स) पढ़ें",
+    "Rótulos": "लेबल",
+    "Alternar rótulos 3D (L)": "3D लेबल टॉगल करें (L)",
+    "Visão Geral": "अवलोकन",
+    "Fechar inspetor": "इंस्पेक्टर बंद करें"
   },
   "patterns": [
     [

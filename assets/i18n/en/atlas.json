@@ -961,7 +961,11 @@
     "Sumário dos 11 Capítulos do Atlas": "Atlas (11)",
     "Capítulos do Atlas": "Atlas",
     "Guia de uso do Atlas": "Atlas",
-    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "Choose a genetic disorder below and toggle between Normal and Mutant alleles to observe the impact across 3 layers."
+    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "Choose a genetic disorder below and toggle between Normal and Mutant alleles to observe the impact across 3 layers.",
+    "Rótulos": "Labels",
+    "Alternar rótulos 3D (L)": "Toggle 3D labels (L)",
+    "Visão Geral": "Overview",
+    "Fechar inspetor": "Close inspector"
   },
   "patterns": [
     [

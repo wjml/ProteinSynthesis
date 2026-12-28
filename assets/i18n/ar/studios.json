@@ -1067,7 +1067,11 @@
     "3D": "3D",
     "2D": "2D",
     "Alternar entre 3D WebGL e 2D Vetorial": "التبديل بين 3D WebGL و2D متجه",
-    "Ler Cap. 1 no Atlas": "قراءة الفصل 1 في الأطلس الحي"
+    "Ler Cap. 1 no Atlas": "قراءة الفصل 1 في الأطلس الحي",
+    "Rótulos": "التسميات",
+    "Alternar rótulos 3D (L)": "تبديل التسميات ثلاثية الأبعاد (L)",
+    "Visão Geral": "نظرة عامة",
+    "Fechar inspetor": "إغلاق الفاحص"
   },
   "patterns": [
     [

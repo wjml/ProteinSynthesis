@@ -920,7 +920,11 @@
     "Tour Guiado do Nível Básico reativado.": "बेसिक लेयर का निर्देशित टूर पुनः सक्रिय किया गया।",
     "Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.": "HbS केस के साथ विद्यालय / उच्च माध्यमिक जीव विज्ञान पाठ्यक्रम (आधारभूत स्तर) प्रोफ़ाइल लागू।",
     "Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.": "CFTR केस के साथ स्नातक (मध्यवर्ती स्तर) प्रोफ़ाइल लागू।",
-    "Trilha rolável de alinhamento WT versus Atual": "स्क्रॉल करने योग्य WT बनाम वर्तमान संरेखण ट्रैक"
+    "Trilha rolável de alinhamento WT versus Atual": "स्क्रॉल करने योग्य WT बनाम वर्तमान संरेखण ट्रैक",
+    "Rótulos": "लेबल",
+    "Alternar rótulos 3D (L)": "3D लेबल टॉगल करें (L)",
+    "Visão Geral": "अवलोकन",
+    "Fechar inspetor": "इंस्पेक्टर बंद करें"
   },
   "patterns": [
     [

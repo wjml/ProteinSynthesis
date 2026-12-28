@@ -1,17 +1,61 @@
 /**
  * assets/js/beta/three/mol_stage_3d.js
- * Palco WebGL 3D unificado e reutilizável (órbita/zoom/teclado, raycasting,
- * iluminação adaptativa aos 12 temas, pausa automática, export PNG e dispose limpo).
+ * Palco WebGL 3D de estúdio científico (v165):
+ * - ACESFilmicToneMapping + SRGBColorSpace + PMREM light-box procedural (0 assets externos)
+ * - Rig 3-point + PCFSoftShadowMap + ShadowMaterial catcher + localClippingEnabled
+ * - Câmera inercial suave (órbita, pan, zoom proporcional, focusOn fly-to, fit:'initial')
+ * - Sincronização automática aos 12 temas, cb-safe e Nível (basic/intermediate/advanced)
+ * - Camada didática projetada (rótulos 3D, linhas líder, legenda, foco guiado, inspetor)
  */
 
 import * as THREE from './three_bridge.js';
 import { isWebGLAvailable } from './three_bridge.js';
-import { readThemePalette3d, disposeObject3dTree } from './mol_materials_3d.js';
+import { readThemePalette3d, readDetailLevel3d, disposeObject3dTree } from './mol_materials_3d.js';
+import { createAnnotationsLayer } from './mol_annotations_3d.js';
 import { isReducedMotion } from '../core/dom_utils.js';
 import { hydrateIcons } from '../icons.js';
 import { translateElementIfNeeded } from '../core/i18n.js';
 
-export { THREE, isWebGLAvailable };
+export { THREE, isWebGLAvailable, readDetailLevel3d };
+
+function createStudioEnvMap(renderer, pal) {
+  if (!THREE.PMREMGenerator || !THREE.BoxGeometry || !THREE.MeshBasicMaterial) return null;
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    const boxGeo = new THREE.BoxGeometry(22, 16, 22);
+    const boxMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(pal.dark ? '#0b1222' : '#dfe7f2'),
+      side: THREE.BackSide
+    });
+    envScene.add(new THREE.Mesh(boxGeo, boxMat));
+
+    const unitBox = new THREE.BoxGeometry(1, 1, 1);
+    const tempMats = [boxMat];
+    const addPanel = (pos, scale, hex, mult) => {
+      const col = new THREE.Color(hex).multiplyScalar(mult);
+      const m = new THREE.MeshBasicMaterial({ color: col });
+      tempMats.push(m);
+      const mesh = new THREE.Mesh(unitBox, m);
+      mesh.position.set(pos[0], pos[1], pos[2]);
+      mesh.scale.set(scale[0], scale[1], scale[2]);
+      envScene.add(mesh);
+    };
+    addPanel([0, 6.6, 2.4], [9.5, 0.2, 4.6], '#fff7ed', pal.dark ? 3.5 : 2.8);
+    addPanel([-8.8, 1.6, 4.0], [0.2, 6.2, 7.2], '#e0f2fe', pal.dark ? 1.9 : 1.5);
+    addPanel([7.8, 3.0, -7.8], [6.2, 4.0, 0.2], pal.iridescentEnd || pal.accent, pal.dark ? 2.7 : 2.1);
+    addPanel([0, -6.6, 0], [12, 0.2, 12], pal.dark ? '#1e293b' : '#cbd5e1', 0.72);
+
+    const envRT = pmrem.fromScene(envScene, 0.04);
+    boxGeo.dispose();
+    unitBox.dispose();
+    tempMats.forEach((m) => m.dispose());
+    pmrem.dispose();
+    return envRT;
+  } catch {
+    return null;
+  }
+}
 
 export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 3D interativo', showReprColor = false } = {}) {
   if (!hostEl) return null;
@@ -20,7 +64,7 @@ export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 
     const reprHtml = showReprColor
       ? `<select id="${prefix}-3d-repr" class="beta-btn-mini" aria-label="Representação 3D"><option value="cartoon" selected>Ribbon</option><option value="backbone">Backbone</option><option value="cpk">CPK</option></select><select id="${prefix}-3d-color" class="beta-btn-mini" aria-label="Coloração 3D"><option value="chem" selected>Bioquímica</option><option value="chain">Cadeia</option><option value="plddt">pLDDT</option></select>`
       : '';
-    hostEl.innerHTML = `<div id="${prefix}-canvas-3d" class="three-canvas-slot" tabindex="0" role="application" aria-label="${ariaLabel}"></div><div class="three-stage-hud" role="toolbar" aria-label="Controles do palco 3D">${reprHtml}<button type="button" class="beta-btn-mini active" id="${prefix}-3d-spin-btn" aria-pressed="true" title="Auto-girar"><i class="fas fa-redo" aria-hidden="true"></i> Auto-girar</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-reset-cam-btn" title="Resetar câmera (R)"><i class="fas fa-undo" aria-hidden="true"></i> Resetar câmera</button></div><div id="${prefix}-3d-tooltip" class="three-tooltip" hidden></div>`;
+    hostEl.innerHTML = `<div id="${prefix}-canvas-3d" class="three-canvas-slot" tabindex="0" role="application" aria-label="${ariaLabel}"></div><div class="three-stage-hud" role="toolbar" aria-label="Controles do palco 3D">${reprHtml}<button type="button" class="beta-btn-mini active" id="${prefix}-3d-labels-btn" aria-pressed="true" title="Alternar rótulos 3D (L)"><i class="fas fa-eye" aria-hidden="true"></i> Rótulos</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-spin-btn" aria-pressed="false" title="Auto-girar"><i class="fas fa-redo" aria-hidden="true"></i> Auto-girar</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-reset-cam-btn" title="Resetar câmera (R)"><i class="fas fa-undo" aria-hidden="true"></i> Resetar câmera</button></div><div id="${prefix}-3d-tooltip" class="three-tooltip" hidden></div>`;
     hydrateIcons(hostEl);
     translateElementIfNeeded(hostEl);
     canvasEl = hostEl.querySelector('.three-canvas-slot');
@@ -29,13 +73,14 @@ export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 
     canvasEl,
     reprSel: hostEl.querySelector(`#${prefix}-3d-repr`),
     colorSel: hostEl.querySelector(`#${prefix}-3d-color`),
+    labelsBtn: hostEl.querySelector(`#${prefix}-3d-labels-btn`),
     spinBtn: hostEl.querySelector(`#${prefix}-3d-spin-btn`),
     resetBtn: hostEl.querySelector(`#${prefix}-3d-reset-cam-btn`),
     tooltipEl: hostEl.querySelector(`#${prefix}-3d-tooltip`)
   };
 }
 
-export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame } = {}) {
+export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame, onThemeOrLevelChange, overlayHost = null, prefix = 'mol' } = {}) {
   if (!hostEl || !isWebGLAvailable()) {
     onFallback?.('webgl_unavailable');
     return null;
@@ -47,7 +92,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
       antialias: true,
       alpha: true,
       powerPreference: 'high-performance',
-      preserveDrawingBuffer: true
+      preserveDrawingBuffer: false
     });
   } catch {
     onFallback?.('webgl_init_failed');
@@ -56,33 +101,64 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);
+  if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  if (THREE.ACESFilmicToneMapping) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  if (THREE.PCFSoftShadowMap) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
+
   const canvas = renderer.domElement;
   canvas.className = 'three-webgl-canvas';
   hostEl.textContent = '';
   hostEl.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 250);
+  const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 260);
   const contentRoot = new THREE.Group();
   scene.add(contentRoot);
 
-  // Iluminação 3-point + rim light na cor --iridescent-end (assinatura furtacor 3D)
-  const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.95);
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
-  keyLight.position.set(12, 16, 14);
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
-  rimLight.position.set(-14, -6, -12);
-  const ambLight = new THREE.AmbientLight(0xffffff, 0.28);
-  scene.add(hemiLight, keyLight, rimLight, ambLight);
+  // Rig 3-point calibrado (sem AmbientLight lavando sulcos)
+  const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x0f172a, 0.34);
+  const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.75);
+  keyLight.position.set(10, 15, 12);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.normalBias = 0.032;
+  keyLight.shadow.radius = 3;
+  const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.46);
+  fillLight.position.set(-12, 3, 9);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.15);
+  rimLight.position.set(-9, 7, -14);
+  scene.add(hemiLight, keyLight, fillLight, rimLight);
 
-  const orbit = {
-    theta: 0.45,
-    phi: 1.28,
-    radius: 14,
-    defaultRadius: 14,
-    target: new THREE.Vector3(0, 0, 0),
-    autoSpin: !isReducedMotion(),
+  // Shadow catcher discreto ancorando a molécula no espaço
+  let shadowCatcher = null;
+  if (THREE.PlaneGeometry && THREE.ShadowMaterial) {
+    shadowCatcher = new THREE.Mesh(
+      new THREE.PlaneGeometry(44, 44),
+      new THREE.ShadowMaterial({ opacity: 0.22, transparent: true, depthWrite: false })
+    );
+    shadowCatcher.rotation.x = -Math.PI / 2;
+    shadowCatcher.position.y = -3;
+    shadowCatcher.receiveShadow = true;
+    scene.add(shadowCatcher);
+  }
+
+  let envRT = null;
+  let hasFittedOnce = false;
+  let sceneRadius = 6;
+  let viewW = 640;
+  let viewH = 340;
+
+  const cam = {
+    cur: { theta: 0.42, phi: 1.24, radius: 14, target: new THREE.Vector3(0, 0, 0) },
+    dst: { theta: 0.42, phi: 1.24, radius: 14, target: new THREE.Vector3(0, 0, 0) },
+    def: { theta: 0.42, phi: 1.24, radius: 14, target: new THREE.Vector3(0, 0, 0) },
+    autoSpin: false,
+    inFocus: false,
     dragging: false,
+    dragMode: 'rotate',
     movedPx: 0,
     lastX: 0,
     lastY: 0,
@@ -99,24 +175,48 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
+  const panRight = new THREE.Vector3();
+  const panUp = new THREE.Vector3();
 
-  const updateCamera = () => {
-    const sinPhi = Math.sin(orbit.phi);
+  const annotations = overlayHost
+    ? createAnnotationsLayer(overlayHost, {
+      prefix,
+      onSelectPin: (pin) => {
+        if (onPick) onPick({ kind: pin.detailKey, label: pin.label, title: pin.label, subtitle: pin.subtitle, body: pin.body, basicBody: pin.basicBody });
+      },
+      onFocusPreset: (f) => focusOn(f)
+    })
+    : null;
+
+  const applyCamera = () => {
+    const sinPhi = Math.sin(cam.cur.phi);
     camera.position.set(
-      orbit.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta),
-      orbit.target.y + orbit.radius * Math.cos(orbit.phi),
-      orbit.target.z + orbit.radius * sinPhi * Math.cos(orbit.theta)
+      cam.cur.target.x + cam.cur.radius * sinPhi * Math.sin(cam.cur.theta),
+      cam.cur.target.y + cam.cur.radius * Math.cos(cam.cur.phi),
+      cam.cur.target.z + cam.cur.radius * sinPhi * Math.cos(cam.cur.theta)
     );
-    camera.lookAt(orbit.target);
+    camera.lookAt(cam.cur.target);
+    camera.updateMatrixWorld();
   };
 
   const syncTheme = () => {
     const pal = readThemePalette3d();
+    renderer.toneMappingExposure = pal.dark ? 1.12 : 1.04;
     rimLight.color.set(pal.iridescentEnd || pal.accent);
+    rimLight.intensity = pal.dark ? 1.32 : 0.90;
     hemiLight.groundColor.set(pal.dark ? '#0f172a' : '#cbd5e1');
-    hemiLight.intensity = pal.dark ? 0.9 : 1.05;
-    keyLight.intensity = pal.dark ? 1.15 : 0.98;
-    scene.fog = new THREE.FogExp2(new THREE.Color(pal.surface), pal.dark ? 0.012 : 0.008);
+    hemiLight.intensity = pal.dark ? 0.30 : 0.42;
+    keyLight.intensity = pal.dark ? 1.82 : 1.58;
+    fillLight.intensity = pal.dark ? 0.42 : 0.50;
+    if (shadowCatcher?.material) shadowCatcher.material.opacity = pal.dark ? 0.34 : 0.16;
+    const baseDens = pal.dark ? 0.014 : 0.008;
+    scene.fog = new THREE.FogExp2(new THREE.Color(pal.surface), baseDens * (14 / Math.max(9, cam.def.radius)));
+    if (envRT) { envRT.dispose(); envRT = null; }
+    envRT = createStudioEnvMap(renderer, pal);
+    if (envRT) {
+      scene.environment = envRT.texture;
+      scene.environmentIntensity = pal.dark ? 0.90 : 0.76;
+    }
     return pal;
   };
   syncTheme();
@@ -124,15 +224,15 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
   const resize = () => {
     if (disposed) return;
     const rect = hostEl.getBoundingClientRect();
-    const w = Math.max(240, Math.round(rect.width || hostEl.clientWidth || 640));
-    const h = Math.max(200, Math.round(rect.height || hostEl.clientHeight || 340));
-    camera.aspect = w / h;
+    viewW = Math.max(240, Math.floor(rect.width || hostEl.clientWidth || 640));
+    viewH = Math.max(220, Math.floor(rect.height || hostEl.clientHeight || 340));
+    camera.aspect = viewW / viewH;
     camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
+    renderer.setSize(viewW, viewH, false);
   };
   resize();
 
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => resize()) : null;
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
   ro?.observe(hostEl);
 
   const pickAt = (clientX, clientY) => {
@@ -145,48 +245,78 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
     const hits = raycaster.intersectObjects(pickTargets, false);
     if (!hits.length) return null;
     const h = hits[0];
-    if (h.object.isInstancedMesh && Number.isInteger(h.instanceId)) {
-      const metaList = h.object.userData?.instanceMeta;
-      return metaList ? metaList[h.instanceId] || null : null;
+    const ud = h.object.userData || {};
+    if (ud.pickItems && typeof h.instanceId === 'number') {
+      return ud.pickItems[h.instanceId] || null;
     }
-    return h.object.userData?.pickMeta || null;
+    return ud.pickMeta || null;
   };
 
+  const clampPanTarget = () => {
+    const maxPan = Math.max(6, sceneRadius * 1.6);
+    const offset = cam.dst.target.clone().sub(cam.def.target);
+    if (offset.length() > maxPan) {
+      offset.setLength(maxPan);
+      cam.dst.target.copy(cam.def.target).add(offset);
+    }
+  };
+
+  const applyPanDelta = (dx, dy) => {
+    const vFov = (camera.fov * Math.PI) / 180;
+    const scale = (2 * cam.cur.radius * Math.tan(vFov * 0.5)) / Math.max(120, viewH);
+    panRight.setFromMatrixColumn(camera.matrix, 0).multiplyScalar(-dx * scale);
+    panUp.setFromMatrixColumn(camera.matrix, 1).multiplyScalar(dy * scale);
+    cam.dst.target.add(panRight).add(panUp);
+    clampPanTarget();
+  };
+
+  const onContextMenu = (e) => e.preventDefault();
+
   const onPointerDown = (e) => {
-    orbit.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     canvas.setPointerCapture?.(e.pointerId);
-    if (orbit.pointers.size === 1) {
-      orbit.dragging = true;
-      orbit.movedPx = 0;
-      orbit.lastX = e.clientX;
-      orbit.lastY = e.clientY;
-    } else if (orbit.pointers.size === 2) {
-      const [p1, p2] = [...orbit.pointers.values()];
-      orbit.pinchDist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+    cam.inFocus = false;
+    cam.autoSpin = false;
+    if (cam.pointers.size === 1) {
+      cam.dragging = true;
+      cam.dragMode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'rotate';
+      cam.movedPx = 0;
+      cam.lastX = e.clientX;
+      cam.lastY = e.clientY;
+      canvas.classList.add('is-dragging');
+    } else if (cam.pointers.size === 2) {
+      const pts = [...cam.pointers.values()];
+      cam.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     }
   };
 
   const onPointerMove = (e) => {
-    if (orbit.pointers.has(e.pointerId)) {
-      orbit.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (cam.pointers.has(e.pointerId)) {
+      cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
-    if (orbit.pointers.size === 2) {
-      const [p1, p2] = [...orbit.pointers.values()];
-      const d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
-      if (orbit.pinchDist > 0 && d > 0) {
-        orbit.radius = Math.max(3, Math.min(60, orbit.radius * (orbit.pinchDist / d)));
+    if (cam.pointers.size === 2) {
+      const pts = [...cam.pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (cam.pinchDist > 0 && d > 0) {
+        const minR = Math.max(2.2, sceneRadius * 0.45);
+        const maxR = Math.max(45, sceneRadius * 5.2);
+        cam.dst.radius = Math.max(minR, Math.min(maxR, cam.dst.radius * (cam.pinchDist / d)));
       }
-      orbit.pinchDist = d;
+      cam.pinchDist = d;
       return;
     }
-    if (orbit.dragging) {
-      const dx = e.clientX - orbit.lastX;
-      const dy = e.clientY - orbit.lastY;
-      orbit.movedPx += Math.hypot(dx, dy);
-      orbit.lastX = e.clientX;
-      orbit.lastY = e.clientY;
-      orbit.theta -= dx * 0.0085;
-      orbit.phi = Math.max(0.18, Math.min(Math.PI - 0.18, orbit.phi - dy * 0.0075));
+    if (cam.dragging) {
+      const dx = e.clientX - cam.lastX;
+      const dy = e.clientY - cam.lastY;
+      cam.movedPx += Math.hypot(dx, dy);
+      cam.lastX = e.clientX;
+      cam.lastY = e.clientY;
+      if (cam.dragMode === 'pan') {
+        applyPanDelta(dx, dy);
+      } else {
+        cam.dst.theta -= dx * 0.0085;
+        cam.dst.phi = Math.max(0.18, Math.min(Math.PI - 0.18, cam.dst.phi - dy * 0.0075));
+      }
       return;
     }
     if (onHover) {
@@ -197,42 +327,82 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
   };
 
   const onPointerUp = (e) => {
-    const wasClick = orbit.dragging && orbit.movedPx < 6 && orbit.pointers.size <= 1;
-    orbit.pointers.delete(e.pointerId);
-    if (orbit.pointers.size === 0) orbit.dragging = false;
-    if (wasClick && onPick) {
+    const wasClick = cam.dragging && cam.movedPx < 6 && cam.pointers.size <= 1;
+    cam.pointers.delete(e.pointerId);
+    if (cam.pointers.size === 0) {
+      cam.dragging = false;
+      canvas.classList.remove('is-dragging');
+    }
+    if (wasClick) {
       const meta = pickAt(e.clientX, e.clientY);
-      if (meta) onPick(meta);
+      if (meta) {
+        if (onPick) onPick(meta);
+        else annotations?.showInspector({ title: meta.title || meta.label || '', subtitle: meta.subtitle || '', body: meta.body || '' });
+      }
     }
   };
 
-  const onPointerLeave = () => {
-    onHover?.(null, 0, 0);
-  };
+  const onPointerLeave = () => onHover?.(null, 0, 0);
 
   const onWheel = (e) => {
     e.preventDefault();
+    cam.inFocus = false;
     const factor = e.deltaY > 0 ? 1.1 : 0.91;
-    orbit.radius = Math.max(3, Math.min(65, orbit.radius * factor));
+    const minR = Math.max(2.2, sceneRadius * 0.45);
+    const maxR = Math.max(45, sceneRadius * 5.2);
+    cam.dst.radius = Math.max(minR, Math.min(maxR, cam.dst.radius * factor));
   };
 
-  const resetCamera = () => {
-    orbit.theta = 0.45;
-    orbit.phi = 1.28;
-    orbit.radius = orbit.defaultRadius;
-    orbit.target.set(0, 0, 0);
+  const focusOn = ({ target = null, radius = null, theta = null, phi = null, immediate = false } = {}) => {
+    cam.inFocus = true;
+    cam.autoSpin = false;
+    if (Array.isArray(target)) cam.dst.target.set(target[0] || 0, target[1] || 0, target[2] || 0);
+    else if (target && typeof target.x === 'number') cam.dst.target.copy(target);
+    if (Number.isFinite(radius)) cam.dst.radius = Math.max(2.2, Math.min(60, radius));
+    if (Number.isFinite(theta)) {
+      const diff = ((theta - cam.cur.theta + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      cam.dst.theta = cam.cur.theta + diff;
+    }
+    if (Number.isFinite(phi)) cam.dst.phi = Math.max(0.18, Math.min(Math.PI - 0.18, phi));
+    if (immediate || isReducedMotion()) {
+      cam.cur.target.copy(cam.dst.target);
+      cam.cur.radius = cam.dst.radius;
+      cam.cur.theta = cam.dst.theta;
+      cam.cur.phi = cam.dst.phi;
+      cam.inFocus = false;
+    }
   };
 
-  const onDblClick = () => resetCamera();
+  const resetCamera = (immediate = false) => {
+    focusOn({
+      target: cam.def.target,
+      radius: cam.def.radius,
+      theta: cam.def.theta,
+      phi: cam.def.phi,
+      immediate
+    });
+  };
+
+  const onDblClick = () => resetCamera(false);
 
   const onKeyDown = (e) => {
-    if (e.key === 'ArrowLeft') { orbit.theta -= 0.14; e.preventDefault(); }
-    else if (e.key === 'ArrowRight') { orbit.theta += 0.14; e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { orbit.phi = Math.max(0.2, orbit.phi - 0.12); e.preventDefault(); }
-    else if (e.key === 'ArrowDown') { orbit.phi = Math.min(Math.PI - 0.2, orbit.phi + 0.12); e.preventDefault(); }
-    else if (e.key === '+' || e.key === '=') { orbit.radius = Math.max(3, orbit.radius * 0.88); e.preventDefault(); }
-    else if (e.key === '-' || e.key === '_') { orbit.radius = Math.min(65, orbit.radius * 1.14); e.preventDefault(); }
-    else if (e.key === 'r' || e.key === 'R') { resetCamera(); e.preventDefault(); }
+    if (e.key === 'Escape') { annotations?.hideInspector(); return; }
+    if (e.key === 'l' || e.key === 'L') {
+      if (annotations) annotations.setVisible(!annotations.isVisible());
+      return;
+    }
+    if (e.shiftKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      e.preventDefault();
+      applyPanDelta(e.key === 'ArrowLeft' ? 28 : (e.key === 'ArrowRight' ? -28 : 0), e.key === 'ArrowUp' ? 28 : (e.key === 'ArrowDown' ? -28 : 0));
+      return;
+    }
+    if (e.key === 'ArrowLeft') { cam.dst.theta -= 0.16; e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { cam.dst.theta += 0.16; e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { cam.dst.phi = Math.max(0.2, cam.dst.phi - 0.12); e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { cam.dst.phi = Math.min(Math.PI - 0.2, cam.dst.phi + 0.12); e.preventDefault(); }
+    else if (e.key === '+' || e.key === '=') { cam.dst.radius = Math.max(2.2, cam.dst.radius * 0.88); e.preventDefault(); }
+    else if (e.key === '-' || e.key === '_') { cam.dst.radius = Math.min(60, cam.dst.radius * 1.14); e.preventDefault(); }
+    else if (e.key === 'r' || e.key === 'R') { resetCamera(false); e.preventDefault(); }
   };
 
   const onContextLost = (e) => {
@@ -246,6 +416,18 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
     else if (!disposed) { paused = false; lastTs = performance.now(); }
   };
 
+  const onSettingsChanged = () => {
+    if (disposed) return;
+    syncTheme();
+    onThemeOrLevelChange?.();
+  };
+
+  const bodyObserver = typeof MutationObserver !== 'undefined' && document.body
+    ? new MutationObserver(() => { if (!disposed) syncTheme(); })
+    : null;
+  bodyObserver?.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+
+  canvas.addEventListener('contextmenu', onContextMenu);
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerUp);
@@ -256,6 +438,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
   hostEl.addEventListener('keydown', onKeyDown);
   canvas.addEventListener('webglcontextlost', onContextLost);
   document.addEventListener('visibilitychange', onVisChange);
+  window.addEventListener('beta:settings-changed', onSettingsChanged);
 
   const tick = (now) => {
     if (disposed) return;
@@ -263,20 +446,27 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
     if (paused) return;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
     lastTs = now;
-    if (orbit.autoSpin && !orbit.dragging && !isReducedMotion()) {
-      orbit.theta += dt * 0.34;
+    if (cam.autoSpin && !cam.dragging && !isReducedMotion()) {
+      cam.dst.theta += dt * 0.30;
     }
+    const rate = cam.inFocus ? 6.2 : 10.5;
+    const k = isReducedMotion() ? 1 : (1 - Math.exp(-rate * dt));
+    cam.cur.theta += (cam.dst.theta - cam.cur.theta) * k;
+    cam.cur.phi += (cam.dst.phi - cam.cur.phi) * k;
+    cam.cur.radius += (cam.dst.radius - cam.cur.radius) * k;
+    cam.cur.target.lerp(cam.dst.target, k);
     if (currentGroup && onFrame) {
       onFrame(currentGroup, dt, now);
     }
-    updateCamera();
+    applyCamera();
     renderer.render(scene, camera);
+    annotations?.project(camera, viewW, viewH, THREE);
   };
   rafId = requestAnimationFrame(tick);
 
   return {
     THREE,
-    setSceneGroup(group, { fit = true } = {}) {
+    setSceneGroup(group, { fit = 'initial', immediate = false, detailLevel = readDetailLevel3d() } = {}) {
       if (currentGroup) {
         contentRoot.remove(currentGroup);
         disposeObject3dTree(currentGroup);
@@ -287,23 +477,50 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
         contentRoot.add(group);
         group.traverse((obj) => {
           if (obj.userData?.pickable) pickTargets.push(obj);
+          if (obj.isMesh && !obj.material?.transparent && !obj.isLineSegments) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+          }
         });
-        if (fit) {
-          const box = new THREE.Box3().setFromObject(group);
-          const sphere = new THREE.Sphere();
-          box.getBoundingSphere(sphere);
-          if (Number.isFinite(sphere.radius) && sphere.radius > 0.1) {
-            orbit.target.copy(sphere.center);
-            const dist = Math.max(5.5, (sphere.radius / Math.sin((camera.fov * Math.PI) / 360)) * 1.18);
-            orbit.defaultRadius = Math.min(55, dist);
-            orbit.radius = orbit.defaultRadius;
+        const box = new THREE.Box3().setFromObject(group);
+        const sphere = new THREE.Sphere();
+        box.getBoundingSphere(sphere);
+        if (Number.isFinite(sphere.radius) && sphere.radius > 0.1) {
+          sceneRadius = sphere.radius;
+          const d = Math.max(6, sphere.radius * 1.45);
+          keyLight.shadow.camera.left = -d;
+          keyLight.shadow.camera.right = d;
+          keyLight.shadow.camera.top = d;
+          keyLight.shadow.camera.bottom = -d;
+          keyLight.shadow.camera.near = 1;
+          keyLight.shadow.camera.far = d * 4 + 24;
+          keyLight.shadow.camera.updateProjectionMatrix();
+          if (shadowCatcher && Number.isFinite(box.min.y)) {
+            shadowCatcher.position.y = box.min.y - 0.22;
+          }
+          const vFov = (camera.fov * Math.PI) / 180;
+          const hFov = 2 * Math.atan(Math.tan(vFov * 0.5) * camera.aspect);
+          const halfMinFov = Math.min(vFov, hFov) * 0.5;
+          const dist = Math.min(55, Math.max(4.6, (sphere.radius / Math.sin(halfMinFov)) * 1.16));
+          cam.def.target.copy(sphere.center);
+          cam.def.radius = dist;
+          const shouldFit = fit === true || fit === 'always' || (fit === 'initial' && !hasFittedOnce);
+          if (shouldFit) {
+            hasFittedOnce = true;
+            focusOn({ target: sphere.center, radius: dist, immediate: immediate || !hasFittedOnce });
           }
         }
+        annotations?.setMeta(group.userData || {}, detailLevel);
+      } else {
+        annotations?.setMeta({}, detailLevel);
       }
     },
+    focusOn,
     setAutoSpin(enabled) {
-      orbit.autoSpin = Boolean(enabled) && !isReducedMotion();
+      cam.autoSpin = Boolean(enabled) && !isReducedMotion();
     },
+    setLabelsVisible(v) { annotations?.setVisible(v); },
+    showInspector(info) { annotations?.showInspector(info); },
     resetCamera,
     syncTheme,
     resize,
@@ -311,7 +528,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
     resume() { if (!disposed) { paused = false; lastTs = performance.now(); } },
     exportPng(filename = 'estrutura-3d-proteinsynthesis.png', caption = '') {
       if (disposed) return false;
-      updateCamera();
+      applyCamera();
       renderer.render(scene, camera);
       const pal = readThemePalette3d();
       const padFooter = caption ? 34 : 0;
@@ -339,6 +556,8 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
       ro?.disconnect();
+      bodyObserver?.disconnect();
+      canvas.removeEventListener('contextmenu', onContextMenu);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
@@ -349,6 +568,13 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
       hostEl.removeEventListener('keydown', onKeyDown);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       document.removeEventListener('visibilitychange', onVisChange);
+      window.removeEventListener('beta:settings-changed', onSettingsChanged);
+      annotations?.dispose();
+      if (envRT) { envRT.dispose(); envRT = null; }
+      if (shadowCatcher) {
+        shadowCatcher.geometry?.dispose?.();
+        shadowCatcher.material?.dispose?.();
+      }
       if (currentGroup) {
         contentRoot.remove(currentGroup);
         disposeObject3dTree(currentGroup);
@@ -365,7 +591,8 @@ export function createToggleable3dController({
   viewBtn, stage3dEl, hideEl, prefix, ariaLabel, statusEl, buildScene, onFrame, onPick, createMatBank
 } = {}) {
   let mode = '2d';
-  let autoSpin = true;
+  let autoSpin = false;
+  let labelsVisible = true;
   let shell = null;
   let stage = null;
   let matBank = null;
@@ -379,12 +606,13 @@ export function createToggleable3dController({
     if (shell?.tooltipEl) shell.tooltipEl.hidden = true;
   };
 
-  const render = (payload = lastPayload) => {
+  const render = (payload = lastPayload, { fit = 'initial' } = {}) => {
     lastPayload = payload;
     if (mode !== '3d' || !stage || !buildScene) return;
     if (!matBank) matBank = createMatBank(THREE, readThemePalette3d());
-    const grp = buildScene(THREE, payload || {}, matBank);
-    stage.setSceneGroup(grp, { fit: true });
+    const detailLevel = readDetailLevel3d();
+    const grp = buildScene(THREE, { ...(payload || {}), detailLevel }, matBank);
+    stage.setSceneGroup(grp, { fit, detailLevel });
     stage.setAutoSpin(autoSpin);
   };
 
@@ -410,16 +638,24 @@ export function createToggleable3dController({
     stage3dEl.hidden = false;
     if (!shell) {
       shell = ensureStage3dShell(stage3dEl, { prefix, ariaLabel });
+      shell.labelsBtn?.addEventListener('click', () => {
+        labelsVisible = !labelsVisible;
+        shell.labelsBtn.classList.toggle('active', labelsVisible);
+        shell.labelsBtn.setAttribute('aria-pressed', String(labelsVisible));
+        stage?.setLabelsVisible(labelsVisible);
+      });
       shell.spinBtn?.addEventListener('click', () => {
         autoSpin = !autoSpin;
         shell.spinBtn.classList.toggle('active', autoSpin);
         shell.spinBtn.setAttribute('aria-pressed', String(autoSpin));
         stage?.setAutoSpin(autoSpin);
       });
-      shell.resetBtn?.addEventListener('click', () => stage?.resetCamera());
+      shell.resetBtn?.addEventListener('click', () => stage?.resetCamera(false));
     }
     if (!stage) {
       stage = createMolStage3d(shell.canvasEl, {
+        overlayHost: stage3dEl,
+        prefix,
         onPick,
         onHover: (meta, cx, cy) => {
           const tip = shell?.tooltipEl;
@@ -435,20 +671,26 @@ export function createToggleable3dController({
           setMode('2d');
           if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
         },
+        onThemeOrLevelChange: () => {
+          matBank?.dispose?.();
+          matBank = null;
+          render(lastPayload, { fit: 'none' });
+        },
         onFrame
       });
     }
     if (!stage) return;
     stage.resume();
     stage.resize();
-    render(lastPayload);
+    render(lastPayload, { fit: 'initial' });
   };
 
   return {
     getMode: () => mode,
     setMode,
     toggle: (payload) => setMode(mode === '3d' ? '2d' : '3d', payload),
-    render,
+    render: (payload, opts) => render(payload, opts || { fit: 'none' }),
+    focusOn: (opts) => stage?.focusOn(opts),
     pause: () => stage?.pause(),
     exportPng: (file, caption) => Boolean(mode === '3d' && stage?.exportPng(file, caption)),
     dispose: () => { dispose(); setMode('2d'); }

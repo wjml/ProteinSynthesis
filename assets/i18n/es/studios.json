@@ -1067,7 +1067,11 @@
     "3D": "3D",
     "2D": "2D",
     "Alternar entre 3D WebGL e 2D Vetorial": "Alternar entre 3D WebGL y 2D Vectorial",
-    "Ler Cap. 1 no Atlas": "Leer Cap. 1 en el Atlas Vivo"
+    "Ler Cap. 1 no Atlas": "Leer Cap. 1 en el Atlas Vivo",
+    "Rótulos": "Etiquetas",
+    "Alternar rótulos 3D (L)": "Alternar etiquetas 3D (L)",
+    "Visão Geral": "Vista General",
+    "Fechar inspetor": "Cerrar inspector"
   },
   "patterns": [
     [

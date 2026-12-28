@@ -1317,7 +1317,11 @@
     "Ler Cap. 9 Cariótipo & Meiose no Atlas": "在动态图谱中阅读第9章 核型与减数分裂",
     "Ler Cap. 3 RNA & Diagnóstico no Atlas": "在动态图谱中阅读第3章 RNA 与分子诊断",
     "Ler Cap. 10 Regulação & NMD no Atlas": "阅读动态图谱第 10 章：调控与 NMD",
-    "Ler Cap. 11 Genômica Clínica no Atlas": "阅读动态图谱第 11 章：临床基因组学"
+    "Ler Cap. 11 Genômica Clínica no Atlas": "阅读动态图谱第 11 章：临床基因组学",
+    "Rótulos": "标签",
+    "Alternar rótulos 3D (L)": "切换 3D 标签 (L)",
+    "Visão Geral": "总览",
+    "Fechar inspetor": "关闭检查器"
   },
   "patterns": [
     [

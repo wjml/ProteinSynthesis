@@ -1317,7 +1317,11 @@
     "Ler Cap. 9 Cariótipo & Meiose no Atlas": "라이브 아틀라스 9장 핵형 및 감수분열 읽기",
     "Ler Cap. 3 RNA & Diagnóstico no Atlas": "라이브 아틀라스 3장 RNA 및 진단 읽기",
     "Ler Cap. 10 Regulação & NMD no Atlas": "라이브 아틀라스 10장 조절 & NMD 읽기",
-    "Ler Cap. 11 Genômica Clínica no Atlas": "라이브 아틀라스 11장 임상 유전체학 읽기"
+    "Ler Cap. 11 Genômica Clínica no Atlas": "라이브 아틀라스 11장 임상 유전체학 읽기",
+    "Rótulos": "라벨",
+    "Alternar rótulos 3D (L)": "3D 라벨 전환 (L)",
+    "Visão Geral": "전체 보기",
+    "Fechar inspetor": "검사기 닫기"
   },
   "patterns": [
     [

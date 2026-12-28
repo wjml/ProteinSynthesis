@@ -1317,7 +1317,11 @@
     "Ler Cap. 9 Cariótipo & Meiose no Atlas": "Lire Chap. 9 Caryotype & Méiose dans l'Atlas Vivant",
     "Ler Cap. 3 RNA & Diagnóstico no Atlas": "Lire Chap. 3 ARN & Diagnostic dans l'Atlas Vivant",
     "Ler Cap. 10 Regulação & NMD no Atlas": "Lire le chap. 10 Régulation & NMD dans l'Atlas Vivant",
-    "Ler Cap. 11 Genômica Clínica no Atlas": "Lire le chap. 11 Génomique clinique dans l'Atlas Vivant"
+    "Ler Cap. 11 Genômica Clínica no Atlas": "Lire le chap. 11 Génomique clinique dans l'Atlas Vivant",
+    "Rótulos": "Étiquettes",
+    "Alternar rótulos 3D (L)": "Basculer les étiquettes 3D (L)",
+    "Visão Geral": "Vue Générale",
+    "Fechar inspetor": "Fermer l'inspecteur"
   },
   "patterns": [
     [

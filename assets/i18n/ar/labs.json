@@ -1317,7 +1317,11 @@
     "Ler Cap. 9 Cariótipo & Meiose no Atlas": "قراءة الفصل 9: النمط النووي والانقسام المنصف في الأطلس الحي",
     "Ler Cap. 3 RNA & Diagnóstico no Atlas": "قراءة الفصل 3: RNA والتشخيص في الأطلس الحي",
     "Ler Cap. 10 Regulação & NMD no Atlas": "اقرأ الفصل 10: التنظيم و NMD في الأطلس الحي",
-    "Ler Cap. 11 Genômica Clínica no Atlas": "اقرأ الفصل 11: الجينوميات السريرية في الأطلس الحي"
+    "Ler Cap. 11 Genômica Clínica no Atlas": "اقرأ الفصل 11: الجينوميات السريرية في الأطلس الحي",
+    "Rótulos": "التسميات",
+    "Alternar rótulos 3D (L)": "تبديل التسميات ثلاثية الأبعاد (L)",
+    "Visão Geral": "نظرة عامة",
+    "Fechar inspetor": "إغلاق الفاحص"
   },
   "patterns": [
     [

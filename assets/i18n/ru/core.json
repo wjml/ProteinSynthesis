@@ -920,7 +920,11 @@
     "Tour Guiado do Nível Básico reativado.": "Пошаговый тур базового уровня снова включён.",
     "Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.": "Профиль «Старшая школа / ЕГЭ» (базовый уровень) применён со случаем HbS.",
     "Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.": "Профиль «Бакалавриат» (средний уровень) применён со случаем CFTR.",
-    "Trilha rolável de alinhamento WT versus Atual": "Прокручиваемая дорожка выравнивания WT и текущей цепи"
+    "Trilha rolável de alinhamento WT versus Atual": "Прокручиваемая дорожка выравнивания WT и текущей цепи",
+    "Rótulos": "Метки",
+    "Alternar rótulos 3D (L)": "Переключить 3D-метки (L)",
+    "Visão Geral": "Обзор",
+    "Fechar inspetor": "Закрыть инспектор"
   },
   "patterns": [
     [

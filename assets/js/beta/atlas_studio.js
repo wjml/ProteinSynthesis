@@ -913,8 +913,8 @@ export function initAtlasStudio({
   // Palcos "Explorar em 3D" sob demanda nos 5 capítulos moleculares do Atlas Vivo (v163)
   const mountAtlas3dTriggers = () => {
     const specs = [
-      { ch: 'dogma', hostId: 'atlas-dogma-svg', getPayload: () => ({ stepIdx: dogmaStage === 'transcription' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)), org: dogmaView === 'prok' ? 'prok' : 'euk', reverseTx: dogmaStage === 'reverse' }) },
-      { ch: 'dna', hostId: 'chargaff-helix-svg', getPayload: () => ({ dna: getCurrentDna?.() || 'ATGGCCCTGTGGATGCGCCTCCTG', step: 8, totalSteps: 24, org: 'euk' }) },
+      { ch: 'dogma', hostId: 'atlas-dogma-svg', getPayload: () => ({ phaseIdx: dogmaStage === 'transcription' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)), isEuk: dogmaView !== 'prok', showRt: dogmaStage === 'reverse', progress: 0.5 }) },
+      { ch: 'dna', hostId: 'chargaff-helix-svg', getPayload: () => ({ dna: getCurrentDna?.() || 'ATGGCCCTGTGGATGCGCCTCCTG', progress: 0.45, org: 'euk' }) },
       { ch: 'rna', hostId: 'atlas-splicing-diagram', getPayload: () => ({ org: 'euk', step: 6, phases: { spliceInit: 4, spliceLariat: 6, polyA: 8, done: 10 }, altSplice: Boolean($('atlas-splicing-alt')?.checked), rnaLen: 24 }) },
       { ch: 'crispr', hostId: 'atlas-crispr-svg', getPayload: () => ({ nuclease: 'cas9', target: { pam: 'TGG', strand: '+', nuclease: 'cas9' }, mismatches: [] }) },
       { ch: 'regulation', hostId: 'atlas-reg-svg', getPayload: () => ({ meth: 20, acet: 80, opennessPct: 78, impKey: 'normal_15q' }) }

@@ -961,7 +961,11 @@
     "Sumário dos 11 Capítulos do Atlas": "Atlas (11)",
     "Capítulos do Atlas": "Atlas",
     "Guia de uso do Atlas": "Atlas",
-    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "在下方选择一种遗传病，并在正常与突变等位基因之间切换，以观察 3 个层面的影响。"
+    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "在下方选择一种遗传病，并在正常与突变等位基因之间切换，以观察 3 个层面的影响。",
+    "Rótulos": "标签",
+    "Alternar rótulos 3D (L)": "切换 3D 标签 (L)",
+    "Visão Geral": "总览",
+    "Fechar inspetor": "关闭检查器"
   },
   "patterns": [
     [

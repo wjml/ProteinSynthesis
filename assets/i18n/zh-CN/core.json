@@ -920,7 +920,11 @@
     "Tour Guiado do Nível Básico reativado.": "基础层引导已重新启用。",
     "Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.": "已应用高中生物 / 高考配置（基础层），并载入 HbS 病例。",
     "Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.": "已应用大学本科配置（进阶层），并载入 CFTR 病例。",
-    "Trilha rolável de alinhamento WT versus Atual": "可滚动的 WT 与当前比对轨道"
+    "Trilha rolável de alinhamento WT versus Atual": "可滚动的 WT 与当前比对轨道",
+    "Rótulos": "标签",
+    "Alternar rótulos 3D (L)": "切换 3D 标签 (L)",
+    "Visão Geral": "总览",
+    "Fechar inspetor": "关闭检查器"
   },
   "patterns": [
     [

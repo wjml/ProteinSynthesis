@@ -93,8 +93,10 @@ test('v162: beta.html, sw.js e i18n (11 idiomas) registram cenas 3D do Ribossomo
   }
   const langs = ['en', 'es', 'fr', 'it', 'de', 'ru', 'ar', 'hi', 'ja', 'zh-CN', 'ko'];
   for (const lang of langs) {
-    const studios = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/i18n/${lang}/studios.json`), 'utf8'));
-    const labs = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/i18n/${lang}/labs.json`), 'utf8'));
+    const studiosRaw = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/i18n/${lang}/studios.json`), 'utf8'));
+    const labsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/i18n/${lang}/labs.json`), 'utf8'));
+    const studios = studiosRaw.exact || studiosRaw;
+    const labs = labsRaw.exact || labsRaw;
     assert.ok(studios['Ribossomo 3D interativo (arraste para girar, rolagem para zoom)'], `${lang}/studios.json ribo 3d`);
     assert.ok(studios['Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)'], `${lang}/studios.json tx 3d`);
     assert.ok(labs['Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)'], `${lang}/labs.json crispr 3d`);

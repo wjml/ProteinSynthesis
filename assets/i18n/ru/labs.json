@@ -1317,7 +1317,11 @@
     "Ler Cap. 9 Cariótipo & Meiose no Atlas": "Читать гл. 9 «Кариотип и мейоз» в Живом атласе",
     "Ler Cap. 3 RNA & Diagnóstico no Atlas": "Читать гл. 3 «РНК и диагностика» в Живом атласе",
     "Ler Cap. 10 Regulação & NMD no Atlas": "Читать гл. 10 «Регуляция и NMD» в Живом Атласе",
-    "Ler Cap. 11 Genômica Clínica no Atlas": "Читать гл. 11 «Клиническая геномика» в Живом Атласе"
+    "Ler Cap. 11 Genômica Clínica no Atlas": "Читать гл. 11 «Клиническая геномика» в Живом Атласе",
+    "Rótulos": "Метки",
+    "Alternar rótulos 3D (L)": "Переключить 3D-метки (L)",
+    "Visão Geral": "Обзор",
+    "Fechar inspetor": "Закрыть инспектор"
   },
   "patterns": [
     [

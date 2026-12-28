@@ -920,7 +920,11 @@
     "Tour Guiado do Nível Básico reativado.": "基礎レベルのガイド付きツアーを再有効化しました。",
     "Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.": "高校生物 / 大学入学共通テスト (基礎モード) を HbS 症例で適用しました。",
     "Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.": "大学学部 (中級モード) を CFTR 症例で適用しました。",
-    "Trilha rolável de alinhamento WT versus Atual": "スクロール可能なWT対現在のアラインメントトラック"
+    "Trilha rolável de alinhamento WT versus Atual": "スクロール可能なWT対現在のアラインメントトラック",
+    "Rótulos": "ラベル",
+    "Alternar rótulos 3D (L)": "3Dラベルを切り替え (L)",
+    "Visão Geral": "全体表示",
+    "Fechar inspetor": "インスペクターを閉じる"
   },
   "patterns": [
     [

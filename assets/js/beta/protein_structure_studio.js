@@ -259,6 +259,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       group = buildPdb3dScene(THREE, st.loadedPdb, { repr: st.repr3d, colorMode: st.color3d }, matBank3d);
     } else {
       const { model, ss, forces } = computeCurrentData();
+      const detailLevel = threeMods.readDetailLevel3d ? threeMods.readDetailLevel3d() : 'intermediate';
       group = buildProtein3dScene(THREE, {
         model,
         ss,
@@ -272,10 +273,12 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         hasUrea: st.hasUrea,
         allostericT: st.allostericT,
         repr: st.repr3d,
-        colorMode: st.color3d
+        colorMode: st.color3d,
+        detailLevel
       }, matBank3d);
     }
-    stage3d.setSceneGroup(group, { fit: true });
+    const curDetail = threeMods.readDetailLevel3d ? threeMods.readDetailLevel3d() : 'intermediate';
+    stage3d.setSceneGroup(group, { fit: 'initial', detailLevel: curDetail });
     stage3d.setAutoSpin(st.autoSpin3d);
   };
 
@@ -313,6 +316,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           ensureStage3dShell: stageMod.ensureStage3dShell,
           createMolMaterialBank: matMod.createMolMaterialBank,
           readThemePalette3d: matMod.readThemePalette3d,
+          readDetailLevel3d: matMod.readDetailLevel3d,
           buildProtein3dScene: protMod.buildProtein3dScene,
           updateThermalVibration: protMod.updateThermalVibration,
           buildPdb3dScene: pdbMod.buildPdb3dScene
@@ -326,6 +330,12 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         });
         shell3d.reprSel?.addEventListener('change', () => { st.repr3d = shell3d.reprSel.value || 'cartoon'; render3dScene(); });
         shell3d.colorSel?.addEventListener('change', () => { st.color3d = shell3d.colorSel.value || 'chem'; render3dScene(); });
+        shell3d.labelsBtn?.addEventListener('click', () => {
+          const next = shell3d.labelsBtn.getAttribute('aria-pressed') !== 'true';
+          shell3d.labelsBtn.classList.toggle('active', next);
+          shell3d.labelsBtn.setAttribute('aria-pressed', String(next));
+          stage3d?.setLabelsVisible(next);
+        });
         shell3d.spinBtn?.addEventListener('click', () => {
           st.autoSpin3d = !st.autoSpin3d;
           shell3d.spinBtn.classList.toggle('active', st.autoSpin3d);
@@ -336,6 +346,13 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       }
       if (!stage3d) {
         stage3d = threeMods.createMolStage3d(shell3d.canvasEl, {
+          overlayHost: stage3dEl,
+          prefix: 'prot',
+          onThemeOrLevelChange: () => {
+            matBank3d?.dispose?.();
+            matBank3d = null;
+            render3dScene();
+          },
           onPick: (meta) => {
             if (meta?.kind !== 'residue' || !Number.isInteger(meta.resIdx)) return;
             const aa = st.lastResidues[meta.resIdx];

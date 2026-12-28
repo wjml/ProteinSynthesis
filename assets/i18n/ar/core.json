@@ -920,7 +920,11 @@
     "Tour Guiado do Nível Básico reativado.": "تمت إعادة تفعيل الجولة الموجّهة للمستوى الأساسي.",
     "Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.": "تم تطبيق ملف المدرسة / الثانوية العامة (المستوى الأساسي) مع حالة HbS.",
     "Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.": "تم تطبيق ملف المرحلة الجامعية (المستوى المتوسط) مع حالة CFTR.",
-    "Trilha rolável de alinhamento WT versus Atual": "مسار محاذاة قابل للتمرير بين WT والحالي"
+    "Trilha rolável de alinhamento WT versus Atual": "مسار محاذاة قابل للتمرير بين WT والحالي",
+    "Rótulos": "التسميات",
+    "Alternar rótulos 3D (L)": "تبديل التسميات ثلاثية الأبعاد (L)",
+    "Visão Geral": "نظرة عامة",
+    "Fechar inspetor": "إغلاق الفاحص"
   },
   "patterns": [
     [

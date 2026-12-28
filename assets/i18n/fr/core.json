@@ -920,7 +920,11 @@
     "Tour Guiado do Nível Básico reativado.": "Visite guidée de la Couche de base réactivée.",
     "Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.": "Profil Lycée / Baccalauréat (Niveau de base) appliqué avec le cas HbS.",
     "Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.": "Profil Licence (Niveau intermédiaire) appliqué avec le cas CFTR.",
-    "Trilha rolável de alinhamento WT versus Atual": "Piste déroulante d'alignement WT vs Actuel"
+    "Trilha rolável de alinhamento WT versus Atual": "Piste déroulante d'alignement WT vs Actuel",
+    "Rótulos": "Étiquettes",
+    "Alternar rótulos 3D (L)": "Basculer les étiquettes 3D (L)",
+    "Visão Geral": "Vue Générale",
+    "Fechar inspetor": "Fermer l'inspecteur"
   },
   "patterns": [
     [

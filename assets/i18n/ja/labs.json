@@ -1334,7 +1334,11 @@
     "Ler Cap. 9 Cariótipo & Meiose no Atlas": "生きたアトラスで第9章「核型と減数分裂」を読む",
     "Ler Cap. 3 RNA & Diagnóstico no Atlas": "生きたアトラスで第3章「RNAと分子診断」を読む",
     "Ler Cap. 10 Regulação & NMD no Atlas": "ライブアトラス第10章「制御・NMD」を読む",
-    "Ler Cap. 11 Genômica Clínica no Atlas": "ライブアトラス第11章「臨床ゲノミクス」を読む"
+    "Ler Cap. 11 Genômica Clínica no Atlas": "ライブアトラス第11章「臨床ゲノミクス」を読む",
+    "Rótulos": "ラベル",
+    "Alternar rótulos 3D (L)": "3Dラベルを切り替え (L)",
+    "Visão Geral": "全体表示",
+    "Fechar inspetor": "インスペクターを閉じる"
   },
   "patterns": [
     [

@@ -961,7 +961,11 @@
     "Sumário dos 11 Capítulos do Atlas": "Atlas (11)",
     "Capítulos do Atlas": "Atlas",
     "Guia de uso do Atlas": "Atlas",
-    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "नीचे एक आनुवंशिक रोग चुनें और 3 स्तरों पर प्रभाव देखने के लिए सामान्य तथा उत्परिवर्ती एलील के बीच बदलें।"
+    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "नीचे एक आनुवंशिक रोग चुनें और 3 स्तरों पर प्रभाव देखने के लिए सामान्य तथा उत्परिवर्ती एलील के बीच बदलें।",
+    "Rótulos": "लेबल",
+    "Alternar rótulos 3D (L)": "3D लेबल टॉगल करें (L)",
+    "Visão Geral": "अवलोकन",
+    "Fechar inspetor": "इंस्पेक्टर बंद करें"
   },
   "patterns": [
     [

@@ -74,8 +74,10 @@ test('v163: sw.js registra os 3 novos módulos lazy 3D e 11 idiomas cobrem Epige
   }
   const langs = ['en', 'es', 'fr', 'it', 'de', 'ru', 'ar', 'hi', 'ja', 'zh-CN', 'ko'];
   for (const lang of langs) {
-    const labs = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/i18n/${lang}/labs.json`), 'utf8'));
-    const atlas = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/i18n/${lang}/atlas.json`), 'utf8'));
+    const labsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/i18n/${lang}/labs.json`), 'utf8'));
+    const atlasRaw = JSON.parse(fs.readFileSync(path.join(ROOT, `assets/i18n/${lang}/atlas.json`), 'utf8'));
+    const labs = labsRaw.exact || labsRaw;
+    const atlas = atlasRaw.exact || atlasRaw;
     assert.ok(labs['Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)'], `${lang}/labs.json chromatin 3d`);
     assert.ok(labs['Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)'], `${lang}/labs.json rna 3d`);
     assert.ok(atlas['Explorar em 3D'], `${lang}/atlas.json Explorar em 3D`);

@@ -19,8 +19,8 @@ const SCENE_LOADERS = {
   dna: async () => {
     const m = await import('./scene_dna_helix_3d.js');
     return {
-      buildScene: m.buildDnaHelix3dScene,
-      onFrame: m.updateDnaHelix3dFrame,
+      buildScene: m.buildReplication3dScene,
+      onFrame: m.updateReplication3dFrame,
       ariaLabel: 'Dupla-hélice B-DNA 3D interativa no Atlas (arraste para girar, rolagem para zoom)'
     };
   },

@@ -258,8 +258,9 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
 
   const renderRepl3d = (p = repl.animP) => {
     if (replViewMode !== '3d' || !replStage3d || !replThreeMods) return;
-    const { THREE, createMolMaterialBank, readThemePalette3d, buildReplication3dScene } = replThreeMods;
+    const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildReplication3dScene } = replThreeMods;
     if (!replMatBank) replMatBank = createMolMaterialBank(THREE, readThemePalette3d());
+    const detailLevel = readDetailLevel3d();
     const group = buildReplication3dScene(THREE, {
       dna: repl.dna,
       wildDna: repl.wildDna,
@@ -267,9 +268,10 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       org: repl.org,
       trombone: Boolean(tromboneToggle?.checked),
       forkDir: repl.forkDir,
-      mismatchCol: repl.mismatchCol
+      mismatchCol: repl.mismatchCol,
+      detailLevel
     }, replMatBank);
-    replStage3d.setSceneGroup(group, { fit: true });
+    replStage3d.setSceneGroup(group, { fit: 'initial', detailLevel });
     replStage3d.setAutoSpin(replAutoSpin3d);
   };
 
@@ -310,6 +312,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           ensureStage3dShell: stageMod.ensureStage3dShell,
           createMolMaterialBank: matMod.createMolMaterialBank,
           readThemePalette3d: matMod.readThemePalette3d,
+          readDetailLevel3d: matMod.readDetailLevel3d,
           buildReplication3dScene: dnaMod.buildReplication3dScene,
           updateReplication3dFrame: dnaMod.updateReplication3dFrame
         };

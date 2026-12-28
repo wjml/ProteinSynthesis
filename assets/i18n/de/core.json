@@ -920,7 +920,11 @@
     "Tour Guiado do Nível Básico reativado.": "Geführte Tour der Basisebene reaktiviert.",
     "Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.": "Profil Gymnasium / Abitur (Grundstufe) mit HbS-Fall angewendet.",
     "Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.": "Profil Studium (Aufbaustufe) mit CFTR-Fall angewendet.",
-    "Trilha rolável de alinhamento WT versus Atual": "Scrollbare WT-gegen-Aktuell-Alignment-Spur"
+    "Trilha rolável de alinhamento WT versus Atual": "Scrollbare WT-gegen-Aktuell-Alignment-Spur",
+    "Rótulos": "Labels",
+    "Alternar rótulos 3D (L)": "3D-Labels umschalten (L)",
+    "Visão Geral": "Übersicht",
+    "Fechar inspetor": "Inspektor schließen"
   },
   "patterns": [
     [

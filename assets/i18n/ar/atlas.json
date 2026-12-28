@@ -961,7 +961,11 @@
     "Sumário dos 11 Capítulos do Atlas": "Atlas (11)",
     "Capítulos do Atlas": "Atlas",
     "Guia de uso do Atlas": "Atlas",
-    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "اختر مرضًا وراثيًا أدناه وبدّل بين الأليل الطبيعي والأليل الطافر لملاحظة التأثير عبر 3 مستويات."
+    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "اختر مرضًا وراثيًا أدناه وبدّل بين الأليل الطبيعي والأليل الطافر لملاحظة التأثير عبر 3 مستويات.",
+    "Rótulos": "التسميات",
+    "Alternar rótulos 3D (L)": "تبديل التسميات ثلاثية الأبعاد (L)",
+    "Visão Geral": "نظرة عامة",
+    "Fechar inspetor": "إغلاق الفاحص"
   },
   "patterns": [
     [

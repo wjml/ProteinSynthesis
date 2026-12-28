@@ -564,11 +564,16 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
 
   const renderDogma3d = (payload) => {
     if (dogmaViewMode !== '3d' || !dogmaStage3d || !dogmaThreeMods) return;
-    const { THREE, createMolMaterialBank, readThemePalette3d, buildDogma3dScene } = dogmaThreeMods;
+    const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildDogma3dScene, getDogma3dCameraTarget } = dogmaThreeMods;
     if (!dogmaMatBank) dogmaMatBank = createMolMaterialBank(THREE, readThemePalette3d());
-    const grp = buildDogma3dScene(THREE, payload, dogmaMatBank);
-    dogmaStage3d.setSceneGroup(grp, { fit: true });
+    const detailLevel = readDetailLevel3d();
+    const grp = buildDogma3dScene(THREE, { ...payload, detailLevel }, dogmaMatBank);
+    dogmaStage3d.setSceneGroup(grp, { fit: 'initial', detailLevel });
     dogmaStage3d.setAutoSpin(dogmaAutoSpin3d);
+    if (getDogma3dCameraTarget && Number.isFinite(payload?.phaseIdx)) {
+      const tx = getDogma3dCameraTarget(payload.phaseIdx);
+      if (Number.isFinite(tx)) dogmaStage3d.focusOn({ target: [tx, 0, 0], radius: 7.4 });
+    }
   };
 
   const setDogmaViewMode = async (mode) => {
@@ -603,8 +608,10 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
           ensureStage3dShell: stageMod.ensureStage3dShell,
           createMolMaterialBank: matMod.createMolMaterialBank,
           readThemePalette3d: matMod.readThemePalette3d,
+          readDetailLevel3d: matMod.readDetailLevel3d,
           buildDogma3dScene: dgMod.buildDogma3dScene,
-          updateDogma3dFrame: dgMod.updateDogma3dFrame
+          updateDogma3dFrame: dgMod.updateDogma3dFrame,
+          getDogma3dCameraTarget: dgMod.getDogma3dCameraTarget
         };
       }
       if (!dogmaShell3d) {

@@ -1317,7 +1317,11 @@
     "Ler Cap. 9 Cariótipo & Meiose no Atlas": "Read Ch. 9 Karyotype & Meiosis in the Living Atlas",
     "Ler Cap. 3 RNA & Diagnóstico no Atlas": "Read Ch. 3 RNA & Diagnostics in the Living Atlas",
     "Ler Cap. 10 Regulação & NMD no Atlas": "Read Ch. 10 Regulation & NMD in the Living Atlas",
-    "Ler Cap. 11 Genômica Clínica no Atlas": "Read Ch. 11 Clinical Genomics in the Living Atlas"
+    "Ler Cap. 11 Genômica Clínica no Atlas": "Read Ch. 11 Clinical Genomics in the Living Atlas",
+    "Rótulos": "Labels",
+    "Alternar rótulos 3D (L)": "Toggle 3D labels (L)",
+    "Visão Geral": "Overview",
+    "Fechar inspetor": "Close inspector"
   },
   "patterns": [
     [

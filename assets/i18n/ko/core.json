@@ -920,7 +920,11 @@
     "Tour Guiado do Nível Básico reativado.": "기초 계층 가이드 투어가 다시 활성화되었습니다.",
     "Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.": "고등학교 생명과학 / 수능(기초) 프로필이 HbS 사례로 적용되었습니다.",
     "Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.": "학부(중급) 프로필이 CFTR 사례로 적용되었습니다.",
-    "Trilha rolável de alinhamento WT versus Atual": "스크롤 가능한 WT 대 현재 정렬 트랙"
+    "Trilha rolável de alinhamento WT versus Atual": "스크롤 가능한 WT 대 현재 정렬 트랙",
+    "Rótulos": "라벨",
+    "Alternar rótulos 3D (L)": "3D 라벨 전환 (L)",
+    "Visão Geral": "전체 보기",
+    "Fechar inspetor": "검사기 닫기"
   },
   "patterns": [
     [

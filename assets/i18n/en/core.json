@@ -920,7 +920,11 @@
     "Tour Guiado do Nível Básico reativado.": "Basic Layer Guided Tour re-enabled.",
     "Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.": "High School / Exam Prep profile (Basic Tier) applied with HbS case.",
     "Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.": "Undergraduate profile (Intermediate Tier) applied with CFTR case.",
-    "Trilha rolável de alinhamento WT versus Atual": "Scrollable WT versus Current alignment track"
+    "Trilha rolável de alinhamento WT versus Atual": "Scrollable WT versus Current alignment track",
+    "Rótulos": "Labels",
+    "Alternar rótulos 3D (L)": "Toggle 3D labels (L)",
+    "Visão Geral": "Overview",
+    "Fechar inspetor": "Close inspector"
   },
   "patterns": [
     [

@@ -961,7 +961,11 @@
     "Sumário dos 11 Capítulos do Atlas": "Atlas (11)",
     "Capítulos do Atlas": "Atlas",
     "Guia de uso do Atlas": "Atlas",
-    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "下から遺伝性疾患を選び、正常アレルと変異アレルを切り替えて、3つの階層への影響を観察しましょう。"
+    "Escolha uma doença genética abaixo e alterne entre os alelos Normal e Mutante para observar o impacto em 3 níveis.": "下から遺伝性疾患を選び、正常アレルと変異アレルを切り替えて、3つの階層への影響を観察しましょう。",
+    "Rótulos": "ラベル",
+    "Alternar rótulos 3D (L)": "3Dラベルを切り替え (L)",
+    "Visão Geral": "全体表示",
+    "Fechar inspetor": "インスペクターを閉じる"
   },
   "patterns": [
     [
