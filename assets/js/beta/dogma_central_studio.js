@@ -576,7 +576,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const topoKey = getDogma3dTopologyKey ? getDogma3dTopologyKey(fullPayload) : '';
     const curGrp = dogmaStage3d.getSceneGroup?.();
     if (curGrp && updateDogma3dState && topoKey && topoKey === dogmaLastTopoKey) {
-      updateDogma3dState(curGrp, fullPayload);
+      updateDogma3dState(curGrp, fullPayload, THREE, dogmaMatBank);
     } else {
       dogmaLastTopoKey = topoKey;
       const grp = buildDogma3dScene(THREE, fullPayload, dogmaMatBank);
@@ -586,7 +586,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     if (getDogma3dCameraTarget && Number.isFinite(payload?.phaseIdx)) {
       if (dogmaLastPhaseIdx !== -1 && payload.phaseIdx !== dogmaLastPhaseIdx) {
         const tx = getDogma3dCameraTarget(payload.phaseIdx);
-        if (Number.isFinite(tx)) dogmaStage3d.focusOn({ target: [tx, 0, 0], radius: 7.4 });
+        if (Number.isFinite(tx)) dogmaStage3d.focusOn({ target: [tx, 0.15, 0], radius: 10.6 });
       }
       dogmaLastPhaseIdx = payload.phaseIdx;
     }

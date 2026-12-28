@@ -1231,7 +1231,20 @@
     "Remove íntrons com precisão de 1 nucleotídeo formando o laço Lariat na adenosina branchpoint.": "ब्रांचपॉइंट एडेनोसिन पर लैरीएट लूप बनाकर 1-न्यूक्लियोटाइड सटीकता से इंट्रॉन हटाता है।",
     "Rompida por agentes redutores como DTT ou β-mercaptoetanol.": "DTT या β-मर्कैप्टोएथेनॉल जैसे अपचायकों से टूटती है।",
     "Transfere a cadeia polipeptídica do tRNA no Sítio P para o aminoácido do tRNA no Sítio A.": "P-स्थल के tRNA से पॉलीपेप्टाइड शृंखला को A-स्थल के tRNA अमीनो अम्ल पर स्थानांतरित करता है।",
-    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "mRNA कोडॉन और आने वाले tRNA एंटीकोडॉन के बीच वाटसन-क्रिक ज्यामिति जाँचता है।"
+    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "mRNA कोडॉन और आने वाले tRNA एंटीकोडॉन के बीच वाटसन-क्रिक ज्यामिति जाँचता है।",
+    "Pol ε/δ + PCNA": "Pol ε/δ + PCNA",
+    "Topoisomerase (+ΔLk)": "टोपोआइसोमरेज़ (+ΔLk)",
+    "DNA Girase (+ΔLk)": "DNA गाइरेज़ (+ΔLk)",
+    "Pol α-Primase": "Pol α-प्राइमेज़",
+    "Primase DnaG": "DnaG प्राइमेज़",
+    "Polimerases": "पॉलीमरेज़",
+    "PO₄⁻": "PO₄⁻",
+    "B-DNA": "B-DNA",
+    "Enzimas": "एंज़ाइम",
+    "Proteína": "प्रोटीन",
+    "Éxon 1 / 2": "एक्सॉन 1 / 2",
+    "Íntron / Lariat": "इंट्रॉन / लैरिएट",
+    "Grupo Fosfato (PO₄⁻)": "फॉस्फेट समूह (PO₄⁻)"
   },
   "patterns": [
     [

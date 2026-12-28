@@ -33,69 +33,70 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   const mismatchSet = new Set(Array.isArray(mismatches) ? mismatches : [...(mismatches || [])]);
   const pal = matBank.palette;
 
-  // 1. Silhueta Cryo-EM distinta para SpCas9 vs LbCas12a em vidro fosco Fresnel
-  const casMat = matBank.makeEnzymeShell(isCas12a ? pal.strandLead : pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.15, vertexColors: true });
+  // 1. Silhueta Cryo-EM esculpida (opaca acetinada atrás + janela Fresnel frontal cortável)
+  const casBodyMat = matBank.makeBioDomainMat(isCas12a ? pal.strandLead : pal.accent, { roughness: 0.42, sheen: 0.46, vertexColors: true });
+  const casMat = matBank.makeEnzymeShell(isCas12a ? pal.strandLead : pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.14, vertexColors: true });
   if (!isCas12a) {
     const recGeo = buildOrganicSurfaceGeometry(THREE, [
-      { dir: [-0.9, 0.7, 0.2], r: 2.0, sharp: 1.6 },
-      { dir: [0.8, 0.8, -0.2], r: 1.85, sharp: 1.7 },
-      { dir: [0, -0.9, 0], r: 0.8, sharp: 2.2 }
+      { dir: [-0.9, 0.7, -0.3], r: 1.95, sharp: 1.6 },
+      { dir: [0.8, 0.8, -0.3], r: 1.80, sharp: 1.7 },
+      { dir: [0, -0.9, -0.2], r: 0.75, sharp: 2.2 }
     ], isBasic ? 2 : 3);
     const nucGeo = buildOrganicSurfaceGeometry(THREE, [
-      { dir: [0.9, -0.5, 0.2], r: 1.9, sharp: 1.6 },
-      { dir: [-0.7, -0.7, -0.2], r: 1.7, sharp: 1.7 },
-      { dir: [0, 0.8, 0], r: 0.8, sharp: 2.2 }
+      { dir: [0.9, -0.5, -0.3], r: 1.85, sharp: 1.6 },
+      { dir: [-0.7, -0.7, -0.3], r: 1.65, sharp: 1.7 },
+      { dir: [0, 0.8, -0.2], r: 0.75, sharp: 2.2 }
     ], isBasic ? 2 : 3);
-    const lobeRec = new THREE.Mesh(recGeo, casMat);
-    lobeRec.scale.set(1.42, 0.82, 0.90);
-    lobeRec.position.set(-0.2, 1.02, 0);
-    lobeRec.renderOrder = 2;
+    const lobeRec = new THREE.Mesh(recGeo, casBodyMat);
+    lobeRec.scale.set(1.42, 0.78, 0.62);
+    lobeRec.position.set(-0.2, 1.18, -0.68);
     lobeRec.userData = {
       pickable: true,
       pickMeta: { kind: 'cas9', label: 'SpCas9 · Lóbulo REC + Domínios HNH / RuvC / PI', title: 'SpCas9 (Streptococcus pyogenes)', subtitle: "PAM 5'-NGG-3' · Corte DSB cego (-3 pb)", body: 'O domínio HNH cliva a fita-alvo pareada ao sgRNA e o RuvC cliva a fita não-alvo na mesma posição.' }
     };
-    const lobeNuc = new THREE.Mesh(nucGeo, casMat);
-    lobeNuc.scale.set(1.36, 0.76, 0.88);
-    lobeNuc.position.set(0.3, -1.0, 0);
-    lobeNuc.renderOrder = 2;
-    // Ponte posterior REC–NUC unindo os 2 lóbulos em clamshell contínuo
+    const lobeNuc = new THREE.Mesh(nucGeo, casBodyMat);
+    lobeNuc.scale.set(1.36, 0.72, 0.62);
+    lobeNuc.position.set(0.3, -1.12, -0.68);
+    // Ponte posterior REC–NUC opaca + janela frontal Fresnel cortável
     const bridgeGeo = buildOrganicSurfaceGeometry(THREE, [
       { dir: [0, 0.7, -0.7], r: 1.45, sharp: 1.6 },
       { dir: [0, -0.7, -0.7], r: 1.45, sharp: 1.6 }
     ], isBasic ? 2 : 3);
-    const bridgeMesh = new THREE.Mesh(bridgeGeo, casMat);
-    bridgeMesh.position.set(0.05, 0.0, -0.82);
-    bridgeMesh.scale.set(1.32, 1.15, 0.62);
-    bridgeMesh.renderOrder = 2;
-    group.add(lobeRec, lobeNuc, bridgeMesh);
+    const bridgeMesh = new THREE.Mesh(bridgeGeo, casBodyMat);
+    bridgeMesh.position.set(0.05, 0.0, -1.08);
+    bridgeMesh.scale.set(1.32, 1.15, 0.48);
+    const frontGlass = new THREE.Mesh(bridgeGeo, casMat);
+    frontGlass.position.set(0.05, 0.0, 0.46);
+    frontGlass.scale.set(1.38, 1.02, 0.42);
+    frontGlass.renderOrder = 2;
+    group.add(lobeRec, lobeNuc, bridgeMesh, frontGlass);
     if (isAdv) {
-      // Subdomínios catalíticos HNH (fita-alvo) e RuvC (fita não-alvo)
       const domGeo = new THREE.SphereGeometry(0.42, 12, 10);
-      const hnh = new THREE.Mesh(domGeo, matBank.makeEnzymeShell(pal.danger, { opacity: 0.24 }));
-      hnh.position.set(1.9, -0.52, -0.25);
-      hnh.renderOrder = 2;
-      const ruvc = new THREE.Mesh(domGeo, matBank.makeEnzymeShell(pal.warn, { opacity: 0.24 }));
-      ruvc.position.set(1.9, 1.45, -0.42);
-      ruvc.renderOrder = 2;
+      const hnh = new THREE.Mesh(domGeo, matBank.makeBioDomainMat(pal.danger, { roughness: 0.34, vertexColors: false }));
+      hnh.position.set(1.9, -0.52, -0.45);
+      const ruvc = new THREE.Mesh(domGeo, matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, vertexColors: false }));
+      ruvc.position.set(1.9, 1.45, -0.52);
       group.add(hnh, ruvc);
     }
   } else {
-    // LbCas12a: formato compacto em gancho / cavalo-marinho (WED/PI na ponta 5' + RuvC distal)
     const hookGeo = buildOrganicSurfaceGeometry(THREE, [
-      { dir: [-1.0, 0.4, 0.1], r: 2.1, sharp: 1.6 },
-      { dir: [0.6, 0.9, 0.2], r: 1.85, sharp: 1.7 },
-      { dir: [1.0, -0.6, -0.1], r: 2.0, sharp: 1.6 },
-      { dir: [-0.4, -0.8, 0.2], r: 1.25, sharp: 2.0 }
+      { dir: [-1.0, 0.4, -0.2], r: 2.05, sharp: 1.6 },
+      { dir: [0.6, 0.9, -0.2], r: 1.80, sharp: 1.7 },
+      { dir: [1.0, -0.6, -0.2], r: 1.95, sharp: 1.6 },
+      { dir: [-0.4, -0.8, -0.2], r: 1.25, sharp: 2.0 }
     ], isBasic ? 2 : 3);
-    const hook = new THREE.Mesh(hookGeo, casMat);
-    hook.scale.set(1.48, 1.05, 0.88);
-    hook.position.set(0.1, 0.1, 0);
-    hook.renderOrder = 2;
+    const hook = new THREE.Mesh(hookGeo, casBodyMat);
+    hook.scale.set(1.48, 1.05, 0.56);
+    hook.position.set(0.1, 0.1, -0.85);
     hook.userData = {
       pickable: true,
       pickMeta: { kind: 'cas12a', label: "LbCas12a (Cpf1) · PAM 5'-TTTV-3' · Corte escalonado 5'-overhang", title: 'LbCas12a (Cpf1)', subtitle: "PAM 5'-TTTV-3' · Corte escalonado (+18/+23 nt)", body: 'Utiliza um único domínio RuvC distal ao PAM para produzir extremidades coesivas 5\'-overhang.' }
     };
-    group.add(hook);
+    const frontHook = new THREE.Mesh(hookGeo, casMat);
+    frontHook.scale.set(1.42, 0.96, 0.42);
+    frontHook.position.set(0.1, 0.1, 0.45);
+    frontHook.renderOrder = 2;
+    group.add(hook, frontHook);
   }
 
   // 2. Dupla-hélice de DNA abrindo em R-Loop no protospacer (20 nt)
@@ -205,6 +206,11 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
     cutGroup.add(mg1, mg2);
   }
   group.add(cutGroup);
+  // Pulso de varredura PAM -> R-Loop -> Sítio de Corte
+  const scanPulse = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), mismatchSet.size ? matBank.hbVal6 : matBank.atpGlow);
+  group.add(scanPulse);
+  group.userData.scanPulse = scanPulse;
+  group.userData.scanRange = { xA: x0 + pamStart * dx, xB: cutX1, hasMm: mismatchSet.size > 0 };
   group.userData.cutGroup = cutGroup;
   group.userData.supportsCutaway = true;
   group.userData.cutawayOffset = 0.25;
@@ -231,9 +237,20 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
 }
 
 export function updateCrispr3dFrame(group, dt, now) {
+  const t = (now || 0) * 0.001;
   if (group?.userData?.cutGroup) {
-    const s = 1 + Math.sin((now || 0) * 0.005) * 0.08;
-    group.userData.cutGroup.children.forEach((m) => m.scale.setScalar(s));
+    const s = 1 + Math.sin(t * 5.2) * 0.12;
+    group.userData.cutGroup.children.forEach((m, idx) => {
+      m.scale.setScalar(s);
+      if (idx < 2) m.rotation.x = Math.sin(t * 4.0) * 0.16;
+    });
+  }
+  if (group?.userData?.scanPulse && group.userData.scanRange) {
+    const { xA, xB, hasMm } = group.userData.scanRange;
+    const u = (t * 0.55) % 1;
+    const effU = hasMm ? Math.min(0.45, u) : u;
+    group.userData.scanPulse.position.set(xA + (xB - xA) * effU, 0.22 + Math.sin(effU * Math.PI) * 0.18, 0.36);
+    group.userData.scanPulse.scale.setScalar(hasMm && u > 0.45 ? (1.2 + Math.sin(t * 16) * 0.35) : 1.0);
   }
   void dt;
 }

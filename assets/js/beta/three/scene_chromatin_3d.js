@@ -7,15 +7,18 @@
  * - Caudas N-terminais flexíveis carregando Acetilação HAT (Ac) e metilação 5mC (Me) no linker
  */
 
+import { updateCurveTubeGeometry } from './mol_choreo_3d.js';
+
 function addTube(THREE, parent, pts, radius, mat, segs = 120) {
-  if (pts.length < 2) return;
+  if (pts.length < 2) return null;
   const curve = new THREE.CatmullRomCurve3(pts);
-  parent.add(new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius, 8, false), mat));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius, 8, false), mat);
+  parent.add(m);
+  return m;
 }
 
 export function getChromatin3dTopologyKey(opts = {}) {
-  const openBin = Math.round(Math.max(0, Math.min(100, Number(opts.opennessPct ?? 80))) / 8);
-  return `${opts.detailLevel || 'intermediate'}|${opts.impKey || 'normal_15q'}|${openBin}`;
+  return `${opts.detailLevel || 'intermediate'}|${opts.impKey || 'normal_15q'}`;
 }
 
 export function buildChromatin3dScene(THREE, opts = {}, matBank) {
@@ -55,6 +58,7 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
   const acMeshes = [];
   const meMeshes = [];
   const h1Meshes = [];
+  const nucGroups = [];
   let centerNucObj = null;
 
   const fiber = new THREE.Group();
@@ -71,6 +75,7 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
     nuc.position.set(cx, cy, cz);
     nuc.rotation.set(0.28 * (1 - open), angle * 0.30, 0.18 * (i % 2 ? 1 : -1));
     nuc.updateMatrix();
+    nucGroups.push(nuc);
     if (i === 2) centerNucObj = nuc;
 
     if (isBasic) {
@@ -170,9 +175,13 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
     }
   }
 
-  addTube(THREE, fiber, strandA, 0.072, matBank.backbone, 180);
-  addTube(THREE, fiber, strandB, 0.072, matBank.chains[1], 180);
+  const strandAMesh = addTube(THREE, fiber, strandA, 0.072, matBank.backbone, 160);
+  const strandBMesh = addTube(THREE, fiber, strandB, 0.072, matBank.chains[1], 160);
   group.add(fiber);
+  group.userData._THREE = THREE;
+  group.userData.nucGroups = nucGroups;
+  group.userData.strandAMesh = strandAMesh;
+  group.userData.strandBMesh = strandBMesh;
   group.userData.acMeshes = acMeshes;
   group.userData.meMeshes = meMeshes;
   group.userData.h1Meshes = h1Meshes;
@@ -200,20 +209,72 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
   return group;
 }
 
-export function updateChromatin3dState(group, opts = {}) {
+export function updateChromatin3dState(group, opts = {}, THREE = null) {
   if (!group) return;
+  const T = THREE || group.userData._THREE;
   const open = Math.max(0, Math.min(1, Number(opts.opennessPct ?? 80) / 100));
   const acMeshes = group.userData.acMeshes || [];
   const meMeshes = group.userData.meMeshes || [];
   const h1Meshes = group.userData.h1Meshes || [];
+  const nucGroups = group.userData.nucGroups || [];
   const acTarget = Math.round(Math.max(0, Math.min(1, Number(opts.acet ?? 85) / 100)) * acMeshes.length);
   const meTarget = Math.round(Math.max(0, Math.min(1, Number(opts.meth ?? 15) / 100)) * meMeshes.length);
-  acMeshes.forEach((a, i) => { a.grp.visible = i < acTarget; });
-  meMeshes.forEach((m, i) => { m.visible = i < meTarget; });
-  h1Meshes.forEach((h) => {
-    h.visible = open < 0.72;
-    h.scale.setScalar(0.65 + (1 - open) * 0.5);
+  acMeshes.forEach((a, i) => {
+    a.grp.visible = i < acTarget;
+    a.grp.scale.setScalar(i < acTarget ? 1 : 0.01);
   });
+  h1Meshes.forEach((h) => {
+    const showH1 = open < 0.72;
+    h.visible = showH1;
+    h.scale.setScalar(showH1 ? (0.65 + (1 - open) * 0.5) : 0.01);
+  });
+  if (T && nucGroups.length >= 2 && group.userData.strandAMesh && group.userData.strandBMesh) {
+    const nucCount = nucGroups.length;
+    const spacing = 1.45 + open * 1.15;
+    const zigRadius = (1 - open) * 1.18 + 0.16;
+    const strandA = [];
+    const strandB = [];
+    let meCursor = 0;
+    for (let i = 0; i < nucCount; i++) {
+      const t = i - (nucCount - 1) / 2;
+      const angle = i * (1.02 + (1 - open) * 1.10);
+      const cx = t * spacing;
+      const cy = Math.sin(angle) * zigRadius;
+      const cz = Math.cos(angle) * zigRadius * 0.72;
+      const nuc = nucGroups[i];
+      nuc.position.set(cx, cy, cz);
+      nuc.rotation.set(0.28 * (1 - open), angle * 0.30, 0.18 * (i % 2 ? 1 : -1));
+      nuc.updateMatrix();
+      for (let s = 0; s <= 14; s++) {
+        const f = s / 14;
+        const theta = f * Math.PI * 3.3 + i * 0.4;
+        const localY = (f - 0.5) * 0.48;
+        strandA.push(new T.Vector3(Math.cos(theta) * 0.84, localY + 0.055, Math.sin(theta) * 0.84).applyMatrix4(nuc.matrix));
+        strandB.push(new T.Vector3(Math.cos(theta) * 0.84, localY - 0.055, Math.sin(theta) * 0.84).applyMatrix4(nuc.matrix));
+      }
+      if (i < nucCount - 1) {
+        const nextAngle = (i + 1) * (1.02 + (1 - open) * 1.10);
+        const nx = (t + 1) * spacing;
+        const ny = Math.sin(nextAngle) * zigRadius;
+        const nz = Math.cos(nextAngle) * zigRadius * 0.72;
+        const mid = new T.Vector3((cx + nx) * 0.5, (cy + ny) * 0.5, (cz + nz) * 0.5);
+        strandA.push(mid.clone().add(new T.Vector3(0, 0.06, 0)));
+        strandB.push(mid.clone().add(new T.Vector3(0, -0.06, 0)));
+        for (let m = 0; m < 2; m++) {
+          const me = meMeshes[meCursor];
+          if (me) {
+            me.position.copy(mid).add(new T.Vector3(m === 0 ? -0.14 : 0.14, m === 0 ? 0.16 : -0.16, 0.14));
+            me.visible = meCursor < meTarget;
+          }
+          meCursor++;
+        }
+      }
+    }
+    updateCurveTubeGeometry(T, group.userData.strandAMesh, strandA, 0.072, 160, 8);
+    updateCurveTubeGeometry(T, group.userData.strandBMesh, strandB, 0.072, 160, 8);
+  } else {
+    meMeshes.forEach((m, i) => { m.visible = i < meTarget; });
+  }
 }
 
 export function updateChromatin3dFrame(group, _dt, now) {

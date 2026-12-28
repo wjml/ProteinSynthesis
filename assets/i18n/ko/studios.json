@@ -1231,7 +1231,20 @@
     "Remove íntrons com precisão de 1 nucleotídeo formando o laço Lariat na adenosina branchpoint.": "분기점 아데노신에서 라리아트 고리를 형성하며 1염기 정밀도로 인트론을 제거합니다.",
     "Rompida por agentes redutores como DTT ou β-mercaptoetanol.": "DTT나 β-머캅토에탄올 같은 환원제에 의해 절단됩니다.",
     "Transfere a cadeia polipeptídica do tRNA no Sítio P para o aminoácido do tRNA no Sítio A.": "P자리 tRNA의 폴리펩타이드 사슬을 A자리 tRNA의 아미노산으로 전달합니다.",
-    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "mRNA 코돈과 진입하는 tRNA 안티코돈 사이의 왓슨-크릭 기하학을 검증합니다."
+    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "mRNA 코돈과 진입하는 tRNA 안티코돈 사이의 왓슨-크릭 기하학을 검증합니다.",
+    "Pol ε/δ + PCNA": "Pol ε/δ + PCNA",
+    "Topoisomerase (+ΔLk)": "토포이소머라제 (+ΔLk)",
+    "DNA Girase (+ΔLk)": "DNA 자이라제 (+ΔLk)",
+    "Pol α-Primase": "Pol α-프라이마제",
+    "Primase DnaG": "DnaG 프라이마제",
+    "Polimerases": "중합효소",
+    "PO₄⁻": "PO₄⁻",
+    "B-DNA": "B-DNA",
+    "Enzimas": "효소",
+    "Proteína": "단백질",
+    "Éxon 1 / 2": "엑손 1 / 2",
+    "Íntron / Lariat": "인트론 / 올가미",
+    "Grupo Fosfato (PO₄⁻)": "인산기 (PO₄⁻)"
   },
   "patterns": [
     [

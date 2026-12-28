@@ -306,9 +306,22 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
 export function updateRna3dState(group, opts = {}) {
   if (!group) return;
   const T = Number.isFinite(Number(opts.tempC)) ? Number(opts.tempC) : 37;
-  if (group.userData.rnaGroup) group.userData.rnaGroup.userData.tempC = T;
-  if (group.userData.auBondInst) group.userData.auBondInst.visible = T < 75;
-  if (group.userData.gcBondInst) group.userData.gcBondInst.visible = T < 92;
+  const meltFrac = Math.max(0, Math.min(1, (T - 45) / 50));
+  if (group.userData.rnaGroup) {
+    group.userData.rnaGroup.userData.tempC = T;
+    // Expansão térmica progressiva da haste A-RNA simulando abertura das bases
+    group.userData.rnaGroup.scale.set(1 + meltFrac * 0.18, 1 - meltFrac * 0.06, 1 + meltFrac * 0.18);
+  }
+  if (group.userData.auBondInst) {
+    const auScale = Math.max(0, 1 - Math.max(0, (T - 55) / 20));
+    group.userData.auBondInst.visible = T < 75;
+    group.userData.auBondInst.scale.setScalar(Math.max(0.05, auScale));
+  }
+  if (group.userData.gcBondInst) {
+    const gcScale = Math.max(0, 1 - Math.max(0, (T - 72) / 20));
+    group.userData.gcBondInst.visible = T < 92;
+    group.userData.gcBondInst.scale.setScalar(Math.max(0.05, gcScale));
+  }
 }
 
 export function updateRna3dFrame(group, _dt, now) {

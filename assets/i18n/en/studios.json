@@ -1231,7 +1231,20 @@
     "Remove íntrons com precisão de 1 nucleotídeo formando o laço Lariat na adenosina branchpoint.": "Excises introns with 1-nucleotide precision forming the Lariat loop at the branchpoint adenosine.",
     "Rompida por agentes redutores como DTT ou β-mercaptoetanol.": "Cleaved by reducing agents such as DTT or β-mercaptoethanol.",
     "Transfere a cadeia polipeptídica do tRNA no Sítio P para o aminoácido do tRNA no Sítio A.": "Transfers the polypeptide chain from the P-site tRNA to the A-site aminoacyl-tRNA.",
-    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "Checks Watson-Crick geometry between each mRNA codon and the incoming tRNA anticodon."
+    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "Checks Watson-Crick geometry between each mRNA codon and the incoming tRNA anticodon.",
+    "Pol ε/δ + PCNA": "Pol ε/δ + PCNA",
+    "Topoisomerase (+ΔLk)": "Topoisomerase (+ΔLk)",
+    "DNA Girase (+ΔLk)": "DNA Gyrase (+ΔLk)",
+    "Pol α-Primase": "Pol α-Primase",
+    "Primase DnaG": "DnaG Primase",
+    "Polimerases": "Polymerases",
+    "PO₄⁻": "PO₄⁻",
+    "B-DNA": "B-DNA",
+    "Enzimas": "Enzymes",
+    "Proteína": "Protein",
+    "Éxon 1 / 2": "Exon 1 / 2",
+    "Íntron / Lariat": "Intron / Lariat",
+    "Grupo Fosfato (PO₄⁻)": "Phosphate Group (PO₄⁻)"
   },
   "patterns": [
     [

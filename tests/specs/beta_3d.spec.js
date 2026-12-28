@@ -143,12 +143,12 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
     expect(axeRepl.violations).toEqual([]);
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
 
-    // 4. Dogma Central 3D (overlay + 6 focus chips)
+    // 4. Dogma Central 3D (overlay dinâmico por Ato + 6 focus chips)
     await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
     await page.locator('#dogma-view-3d-btn').click();
     const dgM = await readStageMetrics(page, '#dogma-stage-3d');
     expect(dgM.hasOverlay).toBe(true);
-    expect(dgM.pinCount).toBeGreaterThanOrEqual(3);
+    expect(dgM.pinCount).toBeGreaterThanOrEqual(1);
     expect(dgM.topBarOverlap).toBe(false);
 
     // 5. CRISPR 3D: alternância ao vivo SpCas9 -> LbCas12a

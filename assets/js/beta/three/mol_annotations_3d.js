@@ -205,6 +205,16 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
         continue;
       }
       if (item.anchor?.getWorldPosition) {
+        let vis = true;
+        for (let o = item.anchor; o; o = o.parent) {
+          if (o.visible === false) { vis = false; break; }
+        }
+        if (!vis) {
+          btn.hidden = true;
+          line.setAttribute('visibility', 'hidden');
+          circle.setAttribute('visibility', 'hidden');
+          continue;
+        }
         item.anchor.getWorldPosition(worldVec);
       } else if (item.anchor && typeof item.anchor.x === 'number') {
         worldVec.set(item.anchor.x, item.anchor.y, item.anchor.z);

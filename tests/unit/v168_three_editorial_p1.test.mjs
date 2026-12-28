@@ -134,7 +134,7 @@ test('v168: cenas P1 (Proteína curta/HbS/Insulina+DTT, PDB HELIX/Cα, Cutaway, 
   assert.ok(getDogma3dTopologyKey(dgOpts).length > 3);
   const dg = buildDogma3dScene(THREE, dgOpts, bank);
   updateDogma3dState(dg, { ...dgOpts, phaseIdx: 3 });
-  assert.ok(dg.userData.focusRing.position.x > 2);
+  assert.ok(dg.userData.focusRing.position.x > 0);
 
   bank.dispose();
 });

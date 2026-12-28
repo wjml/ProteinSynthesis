@@ -15,8 +15,8 @@ import {
   buildDashedBondsInstanced,
   buildPorphyrinHemeGroup
 } from './mol_primitives_3d.js';
+import { clamp, smoothstep, remap } from './mol_choreo_3d.js';
 
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const AROMATIC = new Set(['F', 'Y', 'W', 'H', 'P']);
 const BRANCHED = new Set(['V', 'L', 'I']);
 
@@ -32,114 +32,88 @@ function colorHexForResidue(r, colorMode, nativePct, pal) {
 
 function computeResiduePositions(THREE, { residues, ss, level, progress, betaMode, nativePct }) {
   const n = Math.max(1, residues.length);
+  const totalPts = Math.max(24, n);
+  const unfold = 1 - clamp(nativePct / 100, 0, 1);
+  const effP = Number.isFinite(Number(progress)) ? clamp(Number(progress), 0, 300) : clamp((level - 1) * 100, 0, 300);
+  const t12 = smoothstep(0, 100, effP);
+  const t23 = smoothstep(100, 200, effP);
+
+  const hCount = Math.max(12, Math.round(totalPts * 0.54));
+  const eTotal = Math.max(10, totalPts - hCount);
+  const e1Len = Math.ceil(eTotal / 2);
+
   const pts = [];
   const ssOut = [];
-  const unfold = 1 - clamp(nativePct / 100, 0, 1);
+  for (let i = 0; i < totalPts; i++) {
+    const t = totalPts > 1 ? i / (totalPts - 1) : 0.5;
+    // 1. Conformação Primária (zig-zag estendido N -> C)
+    const span1 = Math.min(11.6, totalPts * 0.48);
+    const p1 = new THREE.Vector3((t - 0.5) * span1, (i % 2 === 0 ? 0.42 : -0.42), Math.sin(i * 0.65) * 0.16);
 
-  if (level === 2 || (level !== 1 && level !== 3 && progress >= 50 && progress < 150)) {
-    // Motivo secundário canônico (mínimo 22 posições para α-hélice real + hairpin β com 2 fitas nítidas)
-    const totalPts = Math.max(22, n);
-    const hCount = Math.max(12, Math.round(totalPts * 0.55));
-    const eTotal = Math.max(10, totalPts - hCount);
-    const e1Len = Math.ceil(eTotal / 2);
-    for (let i = 0; i < totalPts; i++) {
-      if (i < hCount) {
-        const u = hCount > 1 ? i / (hCount - 1) : 0;
-        const ang = i * ((2 * Math.PI) / 3.6);
-        pts.push(new THREE.Vector3(-2.5 + Math.cos(ang) * 0.72, -2.2 + u * 4.4, Math.sin(ang) * 0.72));
-        ssOut.push('H');
-      } else {
-        const ei = i - hCount;
-        const inSecond = ei >= e1Len;
-        const localLen = inSecond ? Math.max(2, eTotal - e1Len) : Math.max(2, e1Len);
-        const localPos = inSecond ? ei - e1Len : ei;
-        const u = localLen > 1 ? localPos / (localLen - 1) : 0;
-        const dir = betaMode === 'para' ? 1 : (inSecond ? 1 : -1);
-        const y = (dir > 0 ? (u - 0.5) : (0.5 - u)) * 4.0;
-        const x = inSecond ? 2.15 : 0.75;
-        const z = (localPos % 2 === 0 ? 0.18 : -0.18);
-        pts.push(new THREE.Vector3(x, y, z));
-        ssOut.push('E');
-      }
-    }
-    return { pts, ssOut };
-  }
-
-  // Nível 3 com peptídeo curto (<18 aa): domínio globular α+β canônico (2 α-hélices + 2 fitas-β + loops)
-  if ((level === 3 || progress >= 150) && n < 18) {
-    const totalPts = 24;
-    for (let i = 0; i < totalPts; i++) {
-      const t = i / (totalPts - 1);
-      let gx; let gy; let gz; let s;
-      if (i < 9) {
-        const u = i / 8;
-        const a = i * ((2 * Math.PI) / 3.6);
-        gx = -1.35 + Math.cos(a) * 0.55;
-        gy = -1.6 + u * 3.2;
-        gz = 0.45 + Math.sin(a) * 0.55;
-        s = 'H';
-      } else if (i < 13) {
-        const u = (i - 9) / 3;
-        gx = -0.35 + u * 1.4;
-        gy = 1.45 - u * 2.9;
-        gz = -0.55 + (i % 2 ? 0.14 : -0.14);
-        s = 'E';
-      } else if (i < 17) {
-        const u = (i - 13) / 3;
-        gx = 1.35 - u * 0.9;
-        gy = -1.45 + u * 2.9;
-        gz = -0.65 + (i % 2 ? -0.14 : 0.14);
-        s = 'E';
-      } else {
-        const u = (i - 17) / 6;
-        const a = (i - 17) * ((2 * Math.PI) / 3.6);
-        gx = 1.25 + Math.cos(a) * 0.52;
-        gy = 1.35 - u * 2.7;
-        gz = 0.55 + Math.sin(a) * 0.52;
-        s = 'H';
-      }
-      const cx = (t - 0.5) * 9.5;
-      const cy = Math.sin(i * 0.85) * 1.15;
-      const cz = Math.cos(i * 0.7) * 0.95;
-      pts.push(new THREE.Vector3(
-        gx * (1 - unfold) + cx * unfold,
-        gy * (1 - unfold) + cy * unfold,
-        gz * (1 - unfold) + cz * unfold
-      ));
-      ssOut.push(unfold > 0.55 ? 'C' : s);
-    }
-    return { pts, ssOut };
-  }
-
-  for (let i = 0; i < n; i++) {
-    const t = n > 1 ? i / (n - 1) : 0.5;
-    let x = 0; let y = 0; let z = 0;
-    const st = ss?.states?.[i] || 'C';
-    if (level === 1 || progress < 50) {
-      const span = Math.min(13.5, n * 0.85);
-      x = (t - 0.5) * span;
-      y = (i % 2 === 0 ? 0.42 : -0.42);
-      z = Math.sin(i * 0.65) * 0.18;
-      ssOut.push('C');
+    // 2. Conformação Secundária canônica (α-hélice real + hairpin β com 2 fitas)
+    let p2;
+    let ss2;
+    if (i < hCount) {
+      const u = hCount > 1 ? i / (hCount - 1) : 0;
+      const ang = i * ((2 * Math.PI) / 3.6);
+      p2 = new THREE.Vector3(-2.4 + Math.cos(ang) * 0.72, -2.15 + u * 4.3, Math.sin(ang) * 0.72);
+      ss2 = 'H';
     } else {
-      const phi = i * 2.399963;
-      const rGlob = 2.4 * Math.cbrt((i + 1) / n) + 0.55;
-      const gx = Math.cos(phi) * rGlob * Math.sin(t * Math.PI * 0.85 + 0.22);
-      const gy = (t - 0.5) * 4.2 + Math.sin(phi * 1.7) * 0.75;
-      const gz = Math.sin(phi) * rGlob * Math.sin(t * Math.PI * 0.85 + 0.22);
-
-      const cx = (t - 0.5) * Math.min(13, n * 0.72);
-      const cy = Math.sin(i * 0.9) * 1.25;
-      const cz = Math.cos(i * 0.7) * 1.05;
-
-      x = gx * (1 - unfold) + cx * unfold;
-      y = gy * (1 - unfold) + cy * unfold;
-      z = gz * (1 - unfold) + cz * unfold;
-      ssOut.push(unfold > 0.55 ? 'C' : (st === 'H' || st === 'E' ? st : 'H'));
+      const ei = i - hCount;
+      const inSecond = ei >= e1Len;
+      const localLen = inSecond ? Math.max(2, eTotal - e1Len) : Math.max(2, e1Len);
+      const localPos = inSecond ? ei - e1Len : ei;
+      const u = localLen > 1 ? localPos / (localLen - 1) : 0;
+      const dir = betaMode === 'para' ? 1 : (inSecond ? 1 : -1);
+      const y = (dir > 0 ? (u - 0.5) : (0.5 - u)) * 3.9;
+      const x = inSecond ? 2.15 : 0.78;
+      const z = (localPos % 2 === 0 ? 0.18 : -0.18);
+      p2 = new THREE.Vector3(x, y, z);
+      ss2 = 'E';
     }
-    pts.push(new THREE.Vector3(x, y, z));
+
+    // 3. Conformação Terciária (domínio globular α+β compacto; desdobra com unfold)
+    let gx; let gy; let gz;
+    if (i < 9) {
+      const u = i / 8;
+      const a = i * ((2 * Math.PI) / 3.6);
+      gx = -1.35 + Math.cos(a) * 0.55;
+      gy = -1.6 + u * 3.2;
+      gz = 0.45 + Math.sin(a) * 0.55;
+    } else if (i < 13) {
+      const u = (i - 9) / 3;
+      gx = -0.35 + u * 1.4;
+      gy = 1.45 - u * 2.9;
+      gz = -0.55 + (i % 2 ? 0.14 : -0.14);
+    } else if (i < 17) {
+      const u = (i - 13) / 3;
+      gx = 1.35 - u * 0.9;
+      gy = -1.45 + u * 2.9;
+      gz = -0.65 + (i % 2 ? -0.14 : 0.14);
+    } else {
+      const u = (i - 17) / Math.max(1, totalPts - 18);
+      const a = (i - 17) * ((2 * Math.PI) / 3.6);
+      gx = 1.25 + Math.cos(a) * 0.52;
+      gy = 1.35 - u * 2.7;
+      gz = 0.55 + Math.sin(a) * 0.52;
+    }
+    const cx = (t - 0.5) * 9.5;
+    const cy = Math.sin(i * 0.85) * 1.15;
+    const cz = Math.cos(i * 0.7) * 0.95;
+    const p3 = new THREE.Vector3(
+      gx * (1 - unfold) + cx * unfold,
+      gy * (1 - unfold) + cy * unfold,
+      gz * (1 - unfold) + cz * unfold
+    );
+
+    // Morph contínuo 1ª -> 2ª -> 3ª na MESMA cadeia!
+    const cur = p1.clone().lerp(p2, t12).lerp(p3, t23);
+    pts.push(cur);
+    const stBase = ss?.states?.[i % n] || ss2;
+    if (t12 < 0.28 || (t23 > 0.5 && unfold > 0.55)) ssOut.push('C');
+    else ssOut.push(t23 > 0.6 ? (stBase === 'H' || stBase === 'E' ? stBase : ss2) : ss2);
   }
-  return { pts, ssOut };
+  return { pts, ssOut, effP, t12, t23 };
 }
 
 function addBishopChain(THREE, parent, pts, colorHex, { w = 0.24, h = 0.085, flat = false, segs = 72, pickMeta = null } = {}, matBank) {
@@ -159,10 +133,12 @@ function addBishopChain(THREE, parent, pts, colorHex, { w = 0.24, h = 0.085, fla
   return mesh;
 }
 
-function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, repr, detailLevel = 'intermediate' }, matBank) {
+function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, repr, detailLevel = 'intermediate', assembleT = 1 }, matBank) {
   const kind = model?.quaternaryKind || model?.key || 'workbench';
   const pal = matBank.palette;
   const isBasic = detailLevel === 'basic';
+  const dockT = clamp(assembleT, 0, 1);
+  const spread = (1 - dockT) * 3.4;
 
   if (kind === 'collagen') {
     const steps = 42;
@@ -322,7 +298,10 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
       tet.position.set(centerX, centerY, centerZ);
       tet.rotation.y = rotY;
       subOffsets.forEach((s, si) => {
-        const pts = buildGlobinFold(s.pos, s.pocketDir, si);
+        const dockPos = si === 0
+          ? s.pos
+          : [s.pos[0] * (1 + spread * 0.42), s.pos[1] * (1 + spread * 0.35), s.pos[2] * (1 + spread * 0.42)];
+        const pts = buildGlobinFold(dockPos, s.pocketDir, si);
         addBishopChain(THREE, tet, pts, s.hex, {
           w: 0.22, h: 0.08, segs: 96,
           pickMeta: {
@@ -338,16 +317,16 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
 
         const hemeGrp = buildPorphyrinHemeGroup(THREE, matBank, { boundO2, detailLevel });
         hemeGrp.position.set(
-          s.pos[0] + s.pocketDir[0] * 0.42,
-          s.pos[1] + s.pocketDir[1] * 0.35,
-          s.pos[2] + s.pocketDir[2] * 0.55
+          dockPos[0] + s.pocketDir[0] * 0.42,
+          dockPos[1] + s.pocketDir[1] * 0.35,
+          dockPos[2] + s.pocketDir[2] * 0.55
         );
         hemeGrp.rotation.set(0.55 + si * 0.2, si * 0.35, 0.15);
         tet.add(hemeGrp);
 
         if (isSickle && si >= 2) {
           const v6 = new THREE.Mesh(valGeo, matBank.hbVal6);
-          v6.position.set(s.pos[0] * 1.32, s.pos[1] * 0.90, s.pos[2] * 1.12);
+          v6.position.set(dockPos[0] * 1.32, dockPos[1] * 0.90, dockPos[2] * 1.12);
           v6.userData = {
             pickable: true,
             pickMeta: {
@@ -392,13 +371,13 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
     return;
   }
 
-  // Fallback quaternário (dímero da Bancada)
+  // Fallback quaternário (dímero da Bancada com subunidade B voando até acoplar!)
   const res = model?.residues || [];
   const { pts: basePts } = computeResiduePositions(THREE, { residues: res, ss: null, level: 3, progress: 200, betaMode: 'anti', nativePct: 100 });
-  const subA = basePts.map((p) => p.clone().add(new THREE.Vector3(-2.1, 0, 0)));
-  const subB = basePts.map((p) => p.clone().multiply(new THREE.Vector3(-1, 1, -1)).add(new THREE.Vector3(2.1, 0, 0)));
+  const subA = basePts.map((p) => p.clone().add(new THREE.Vector3(-2.1 * dockT, 0, 0)));
+  const subB = basePts.map((p) => p.clone().multiply(new THREE.Vector3(-1, 1, -1)).add(new THREE.Vector3(2.1 + spread * 1.2, spread * 0.4, 0)));
   addBishopChain(THREE, group, subA, pal.accent, { w: 0.24, h: 0.085, segs: 52 }, matBank);
-  addBishopChain(THREE, group, subB, pal.strandLead, { w: 0.24, h: 0.085, segs: 52 }, matBank);
+  if (dockT > 0.05) addBishopChain(THREE, group, subB, pal.strandLead, { w: 0.24, h: 0.085, segs: 52 }, matBank);
 }
 
 export function buildProtein3dScene(THREE, opts, matBank) {
@@ -407,7 +386,7 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     ss,
     forces,
     level = 1,
-    progress = 0,
+    progress,
     betaMode = 'anti',
     hasDtt = false,
     allostericT = 1,
@@ -421,44 +400,48 @@ export function buildProtein3dScene(THREE, opts, matBank) {
   const isBasic = detailLevel === 'basic';
   const isAdv = detailLevel === 'advanced';
   const residues = model?.residues?.length ? model.residues : [{ aa: 'M', name: 'Metionina', type: 'Apolar', mw: 149 }];
+  const effP = Number.isFinite(Number(progress)) ? clamp(Number(progress), 0, 300) : clamp((level - 1) * 100, 0, 300);
 
-  if (level === 4 || progress >= 250) {
-    addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT, repr, detailLevel }, matBank);
+  if (effP > 205 || (level === 4 && progress === undefined)) {
+    const assembleT = progress === undefined ? 1 : smoothstep(205, 295, effP);
+    addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT, repr, detailLevel, assembleT }, matBank);
     return group;
   }
 
-  const nativePct = level === 3 ? (forces?.nativePct ?? 100) : 100;
-  const { pts, ssOut } = computeResiduePositions(THREE, { residues, ss, level, progress, betaMode, nativePct });
+  const nativePct = effP > 130 ? (forces?.nativePct ?? 100) : 100;
+  const { pts, ssOut, t12, t23 } = computeResiduePositions(THREE, { residues, ss, level, progress: effP, betaMode, nativePct });
   const thermalGroup = new THREE.Group();
   group.add(thermalGroup);
   group.userData.thermalGroup = thermalGroup;
   group.userData.basePoints = pts.map((p) => p.clone());
   group.userData.residueMeshes = [];
 
-  // 1. Bishop Cartoon Ribbon (α chanfrada + folha-β com ponta de seta 3D + vertex colors!)
+  // 1. Bishop Cartoon Ribbon (larga continuamente de tubo 1ª -> ribbon α/β 2ª -> glóbulo 3ª!)
   if (repr !== 'cpk' && pts.length >= 2) {
     const curve = new THREE.CatmullRomCurve3(pts);
     const segs = Math.min(180, Math.max(24, pts.length * 4));
     const sampled = [];
     const styles = [];
+    const ribMorph = smoothstep(0.15, 0.85, t12);
     for (let s = 0; s <= segs; s++) {
       const u = s / segs;
       sampled.push(curve.getPoint(u));
       const rIdx = Math.min(pts.length - 1, Math.round(u * (pts.length - 1)));
       const st = ssOut[rIdx] || 'C';
       const resObj = residues[rIdx % residues.length];
-      const hex = level === 2
+      const hex = (t12 > 0.5 && t23 < 0.5)
         ? (st === 'E' ? pal.strandLead : pal.accent)
         : colorHexForResidue(resObj, colorMode, nativePct, pal);
       const col = new THREE.Color(hex);
-      if (repr === 'backbone' || level === 1) {
+      if (repr === 'backbone' || ribMorph < 0.05) {
         styles.push({ w: 0.11, h: 0.11, flat: false, color: col });
       } else if (st === 'E') {
         const isEnd = rIdx >= pts.length - 1 || ssOut[rIdx + 1] !== 'E';
         const isPre = !isEnd && (rIdx + 2 >= pts.length || ssOut[rIdx + 2] !== 'E');
-        styles.push({ w: isEnd ? 0.08 : (isPre ? 0.50 : 0.30), h: 0.075, flat: true, color: col });
+        const targetW = isEnd ? 0.08 : (isPre ? 0.50 : 0.30);
+        styles.push({ w: 0.11 + (targetW - 0.11) * ribMorph, h: 0.11 - 0.035 * ribMorph, flat: ribMorph > 0.4, color: col });
       } else if (st === 'H') {
-        styles.push({ w: 0.30, h: 0.09, flat: false, color: col });
+        styles.push({ w: 0.11 + 0.19 * ribMorph, h: 0.11 - 0.02 * ribMorph, flat: false, color: col });
       } else {
         styles.push({ w: 0.095, h: 0.095, flat: false, color: col });
       }
@@ -467,9 +450,9 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     thermalGroup.add(new THREE.Mesh(ribbonGeo, matBank.vertexRibbon));
   }
 
-  // 2. Esferas Cα clicáveis + planos peptídicos (Nível 1 advanced) + cadeias laterais estilizadas
-  const showCaSpheres = level === 1 || repr === 'cpk' || repr === 'backbone';
-  const sphereGeo = new THREE.SphereGeometry(repr === 'cpk' ? 0.48 : (level === 1 ? 0.30 : 0.22), 14, 12);
+  // 2. Esferas Cα clicáveis + planos peptídicos (Primária) + cadeias laterais
+  const showCaSpheres = t12 < 0.45 || repr === 'cpk' || repr === 'backbone';
+  const sphereGeo = new THREE.SphereGeometry(repr === 'cpk' ? 0.48 : (t12 < 0.45 ? 0.28 : 0.22), 14, 12);
   const ringGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.06, 6);
   const stubGeo = new THREE.CylinderGeometry(0.055, 0.07, 0.46, 7);
   const planeGeo = THREE.BoxGeometry ? new THREE.BoxGeometry(0.62, 0.34, 0.04) : null;
@@ -480,9 +463,9 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     const r = residues[mappedIdx] || {};
     let mat = matBank.chemForType(r.type);
     if (colorMode === 'chain') mat = matBank.chains[0];
-    else if (colorMode === 'plddt') mat = matBank.plddtForScore(level === 3 ? nativePct : 92);
-    if (idx === 0 && level === 1) mat = matBank.nTerm;
-    else if (idx === pts.length - 1 && level === 1) mat = matBank.cTerm;
+    else if (colorMode === 'plddt') mat = matBank.plddtForScore(t23 > 0.5 ? nativePct : 92);
+    if (idx === 0 && t12 < 0.45) mat = matBank.nTerm;
+    else if (idx === pts.length - 1 && t12 < 0.45) mat = matBank.cTerm;
 
     const mesh = new THREE.Mesh(sphereGeo, showCaSpheres ? mat : matBank.hitProxy);
     mesh.position.copy(p);
@@ -498,7 +481,7 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     thermalGroup.add(mesh);
     group.userData.residueMeshes.push(mesh);
 
-    if (level === 1 && !isBasic) {
+    if (t12 < 0.45 && !isBasic) {
       const dirY = idx % 2 === 0 ? 1 : -1;
       if (r.aa !== 'G') {
         if (AROMATIC.has(r.aa)) {
@@ -527,12 +510,12 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     }
   });
 
-  // 3. Pontes de Hidrogênio 3D tracejadas no nível 2 (α i→i+4 e inter-fitas β)
-  if (level === 2 && !isBasic && pts.length >= 5) {
-    const hbPairs = [];
+  // 3. Pontes de Hidrogênio 3D fechando em zíper durante 1ª -> 2ª (causa física do dobramento!)
+  if (t12 > 0.20 && t23 < 0.65 && !isBasic && pts.length >= 5) {
+    const allHbPairs = [];
     for (let i = 0; i + 4 < pts.length; i++) {
-      if (ssOut[i] === 'H' && ssOut[i + 4] === 'H' && pts[i].distanceTo(pts[i + 4]) < 3.5) {
-        hbPairs.push([pts[i], pts[i + 4]]);
+      if (ssOut[i] === 'H' && ssOut[i + 4] === 'H' && pts[i].distanceTo(pts[i + 4]) < 3.8) {
+        allHbPairs.push([pts[i], pts[i + 4]]);
       }
     }
     const eIdx = [];
@@ -541,14 +524,16 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     for (let k = 0; k < halfE; k += 2) {
       const a = pts[eIdx[k]];
       const b = pts[eIdx[betaMode === 'para' ? (halfE + k) : (eIdx.length - 1 - k)]];
-      if (a && b && a.distanceTo(b) < 2.6) hbPairs.push([a, b]);
+      if (a && b && a.distanceTo(b) < 2.8) allHbPairs.push([a, b]);
     }
+    const zipFrac = remap(t12, 0.20, 0.90) * (1 - remap(t23, 0.25, 0.65));
+    const hbPairs = allHbPairs.slice(0, Math.max(0, Math.round(allHbPairs.length * zipFrac)));
     const hbInst = buildDashedBondsInstanced(THREE, hbPairs, matBank.hbondSolid, { radius: 0.03, dashes: 4 });
     if (hbInst) thermalGroup.add(hbInst);
   }
 
-  // 4. Nível 3: Envelope Cryo-EM Fresnel (dissolve conforme nativePct cai) + Pontes S–S
-  if (level === 3) {
+  // 4. Nível 3: Envelope Cryo-EM Fresnel surgindo suavemente em 2ª -> 3ª + Pontes S–S
+  if (t23 > 0.25) {
     group.userData.supportsCutaway = !isBasic && nativePct > 35;
     group.userData.cutawayOffset = 0.20;
     if (!isBasic && nativePct > 35) {
@@ -557,12 +542,12 @@ export function buildProtein3dScene(THREE, opts, matBank) {
         { dir: [-0.9, -0.4, 0.3], r: 2.9, sharp: 1.6 },
         { dir: [0.1, 0.9, -0.7], r: 2.8, sharp: 1.7 }
       ], 3);
-      const op = 0.06 + ((nativePct - 35) / 65) * 0.11;
+      const op = (0.04 + ((nativePct - 35) / 65) * 0.13) * remap(t23, 0.25, 1.0);
       const shell = new THREE.Mesh(shellGeo, matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: op, vertexColors: true }));
       shell.renderOrder = 2;
       thermalGroup.add(shell);
     }
-    if (!hasDtt) {
+    if (!hasDtt && t23 > 0.40) {
       const cysIdx = [];
       residues.forEach((r, i) => { if (r?.aa === 'C') cysIdx.push(i); });
       const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);

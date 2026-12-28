@@ -146,7 +146,11 @@ export function createMolMaterialBank(THREE, palette = readThemePalette3d()) {
     cTerm: makePhys(palette.danger, { roughness: 0.24, metalness: 0.10, clearcoat: 0.55 }),
     hbond: makeLine(palette.iridescentEnd, palette.dark ? 0.78 : 0.62),
     hbondSolid: makePhys('#facc15', { roughness: 0.24, metalness: 0.08, clearcoat: 0.50, emissive: '#d97706', emissiveIntensity: 0.28 }),
-    phosphate: makePhys('#f59e0b', { roughness: 0.22, metalness: 0.16, clearcoat: 0.68 }),
+    phosphate: makePhys('#f59e0b', { roughness: 0.28, metalness: 0.14, clearcoat: 0.52 }),
+    atpGlow: makePhys('#fbbf24', { roughness: 0.20, metalness: 0.12, clearcoat: 0.65, emissive: '#f59e0b', emissiveIntensity: 0.45 }),
+    rnaExon1: makePhys(palette.accent, { roughness: 0.26, metalness: 0.04, clearcoat: 0.52, sheen: 0.28 }),
+    rnaIntron: makePhys('#eab308', { roughness: 0.28, metalness: 0.08, clearcoat: 0.48, emissive: '#b45309', emissiveIntensity: 0.16 }),
+    rnaExon2: makePhys(palette.strandLag, { roughness: 0.26, metalness: 0.04, clearcoat: 0.52, sheen: 0.28 }),
     hitProxy: (() => {
       const m = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
       m.userData.shared = true;
@@ -158,6 +162,38 @@ export function createMolMaterialBank(THREE, palette = readThemePalette3d()) {
     clipPlane: null,
     setClipPlane(plane) {
       bank.clipPlane = plane || null;
+    },
+    makeBioDomainMat(colorHex = palette.accent, {
+      roughness = 0.42,
+      metalness = 0.02,
+      clearcoat = 0.18,
+      clearcoatRoughness = 0.32,
+      sheen = 0.45,
+      sheenRoughness = 0.48,
+      vertexColors = true,
+      clippingPlanes = null,
+      emissive = null,
+      emissiveIntensity = 0
+    } = {}) {
+      const isDark = Boolean(palette.dark);
+      const planes = clippingPlanes || (bank.clipPlane ? [bank.clipPlane] : null);
+      const m = new PhysMat({
+        color: new THREE.Color(colorHex),
+        roughness,
+        metalness,
+        ...(THREE.MeshPhysicalMaterial ? {
+          clearcoat,
+          clearcoatRoughness,
+          sheen,
+          sheenRoughness,
+          sheenColor: new THREE.Color(colorHex).lerp(new THREE.Color(isDark ? '#ffffff' : '#f8fafc'), 0.42)
+        } : {}),
+        ...(vertexColors ? { vertexColors: true } : {}),
+        ...(emissive ? { emissive: new THREE.Color(emissive), emissiveIntensity } : {}),
+        ...(planes ? { clippingPlanes: planes, clipShadows: false } : {})
+      });
+      m.userData.shared = false;
+      return m;
     },
     makeEnzymeShell(colorHex = palette.accent, { rimHex = palette.iridescentEnd || colorHex, opacity = null, clippingPlanes = null, vertexColors = false } = {}) {
       const isDark = Boolean(palette.dark);

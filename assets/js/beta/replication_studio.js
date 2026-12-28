@@ -261,24 +261,10 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
 
   const renderRepl3d = (p = repl.animP) => {
     if (replViewMode !== '3d' || !replStage3d || !replThreeMods) return;
-    const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildReplication3dScene } = replThreeMods;
+    const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildReplication3dScene, getReplication3dTopologyKey, updateReplication3dState } = replThreeMods;
     if (!replMatBank) replMatBank = createMolMaterialBank(THREE, readThemePalette3d());
     const detailLevel = readDetailLevel3d();
-    const forkIdx = Math.max(0, Math.floor(Number(p) || 0));
-    const topoKey = `${repl.dna}|${repl.org}|${tromboneToggle?.checked ? 1 : 0}|${repl.mismatchCol}|${detailLevel}|${forkIdx}`;
-    const curGrp = replStage3d.getSceneGroup?.();
-    if (curGrp && topoKey === replLastTopoKey) {
-      const frac = (Number(p) || 0) - forkIdx;
-      const dx = 0.56;
-      const n = Math.max(8, String(repl.dna || '').replace(/[^ATCG]/gi, '').slice(0, 36).length || 20);
-      const xOrigin = -(n - 1) * dx * 0.5;
-      const forkX = xOrigin + (forkIdx + frac) * dx;
-      if (curGrp.userData.helicaseGroup) curGrp.userData.helicaseGroup.position.x = forkX;
-      if (curGrp.userData.topoGroup) curGrp.userData.topoGroup.position.x = Math.min(xOrigin + (n - 1) * dx, forkX + 2.35);
-      return;
-    }
-    replLastTopoKey = topoKey;
-    const group = buildReplication3dScene(THREE, {
+    const fullPayload = {
       dna: repl.dna,
       wildDna: repl.wildDna,
       progress: p,
@@ -287,7 +273,16 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       forkDir: repl.forkDir,
       mismatchCol: repl.mismatchCol,
       detailLevel
-    }, replMatBank);
+    };
+    const topoKey = getReplication3dTopologyKey ? getReplication3dTopologyKey(fullPayload) : '';
+    const curGrp = replStage3d.getSceneGroup?.();
+    if (curGrp && updateReplication3dState && topoKey && topoKey === replLastTopoKey) {
+      updateReplication3dState(curGrp, fullPayload, THREE, replMatBank);
+      replStage3d.markAnnotationsDirty?.();
+      return;
+    }
+    replLastTopoKey = topoKey;
+    const group = buildReplication3dScene(THREE, fullPayload, replMatBank);
     replStage3d.setSceneGroup(group, { fit: 'initial', detailLevel });
     replStage3d.setAutoSpin(replAutoSpin3d);
   };
@@ -331,6 +326,8 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           readThemePalette3d: matMod.readThemePalette3d,
           readDetailLevel3d: matMod.readDetailLevel3d,
           buildReplication3dScene: dnaMod.buildReplication3dScene,
+          getReplication3dTopologyKey: dnaMod.getReplication3dTopologyKey,
+          updateReplication3dState: dnaMod.updateReplication3dState,
           updateReplication3dFrame: dnaMod.updateReplication3dFrame
         };
       }
@@ -388,7 +385,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
             setReplViewMode('2d');
             if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
           },
-          onFrame: (grp, dt) => replThreeMods.updateReplication3dFrame(grp, dt)
+          onFrame: (grp, dt, now) => replThreeMods.updateReplication3dFrame(grp, dt, now)
         });
       }
       if (!replStage3d) return;

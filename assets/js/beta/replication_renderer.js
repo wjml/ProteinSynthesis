@@ -75,7 +75,22 @@ export function createReplicationSceneRenderer({
     trackFrame?.classList.toggle('is-complete', pos >= limits.maxPos);
     trackFrame?.classList.toggle('is-left-fork', isLeftFork);
     if (repl.sceneRoot) {
-      repl.sceneRoot.setAttribute('transform', isLeftFork ? `translate(${totalW}, 332) scale(-1, -1)` : '');
+      repl.sceneRoot.setAttribute('transform', isLeftFork ? `translate(${totalW}, 330) scale(-1, -1)` : '');
+    }
+    const syncTrackMetrics = () => {
+      if (!trackFrame || !svg) return;
+      const fr = trackFrame.getBoundingClientRect();
+      const sr = svg.getBoundingClientRect();
+      if (sr.height > 20 && fr.height > 20) {
+        trackFrame.style.setProperty('--repl-svg-top', `${(sr.top - fr.top).toFixed(1)}px`);
+        trackFrame.style.setProperty('--repl-svg-h', `${sr.height.toFixed(1)}px`);
+      }
+    };
+    syncTrackMetrics();
+    if (trackFrame && !trackFrame._replRo && typeof ResizeObserver !== 'undefined') {
+      trackFrame._replRo = new ResizeObserver(syncTrackMetrics);
+      trackFrame._replRo.observe(trackFrame);
+      trackFrame._replRo.observe(svg);
     }
     const setEndTxt = (sel, txt) => {
       const el = trackFrame?.querySelector(sel);
@@ -83,14 +98,14 @@ export function createReplicationSceneRenderer({
     };
     setEndTxt('.repl-side-ends-left .is-row-fork', isLeftFork ? '←Y' : 'Ori');
     setEndTxt('.repl-side-ends-right .is-row-fork', isLeftFork ? 'Ori' : 'Y→');
-    setEndTxt('.repl-side-ends-left .is-row-tpl-top', isLeftFork ? "←5'" : "5'→");
-    setEndTxt('.repl-side-ends-right .is-row-tpl-top', isLeftFork ? "3'←" : "→3'");
+    setEndTxt('.repl-side-ends-left .is-row-tpl-top', isLeftFork ? "5'←" : "5'→");
+    setEndTxt('.repl-side-ends-right .is-row-tpl-top', isLeftFork ? "←3'" : "→3'");
     setEndTxt('.repl-side-ends-left .is-row-lag', isLeftFork ? "5'→" : "3'←");
     setEndTxt('.repl-side-ends-right .is-row-lag', isLeftFork ? "→3'" : "←5'");
     setEndTxt('.repl-side-ends-left .is-row-lead', isLeftFork ? "←3'" : "5'→");
     setEndTxt('.repl-side-ends-right .is-row-lead', isLeftFork ? "5'←" : "→3'");
-    setEndTxt('.repl-side-ends-left .is-row-tpl-bot', isLeftFork ? "←3'" : "3'→");
-    setEndTxt('.repl-side-ends-right .is-row-tpl-bot', isLeftFork ? "5'←" : "→5'");
+    setEndTxt('.repl-side-ends-left .is-row-tpl-bot', isLeftFork ? "3'→" : "3'→");
+    setEndTxt('.repl-side-ends-right .is-row-tpl-bot', isLeftFork ? "→5'" : "→5'");
 
     // Variáveis 100% contínuas derivadas de animP
     const entryT = smoothstep(0, 1, Math.min(1, animP));

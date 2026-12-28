@@ -467,7 +467,7 @@ body {
 
 .repl-side-labels {
     flex: 0 0 72px;
-    padding: var(--repl-pad-y) 5px;
+    padding: 0 5px;
     font-size: var(--text-2xs);
   }
 
@@ -478,7 +478,7 @@ body {
 .repl-side-ends-left,
   .repl-side-ends-right {
     flex: 0 0 32px;
-    padding: var(--repl-pad-y) 3px;
+    padding: 0 3px;
     font-size: var(--text-2xs);
   }
 

@@ -363,11 +363,12 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
       }
     }
 
-    if (isAdv && pairCenter) {
-      const radA = new THREE.Vector3().subVectors(pA, pairCenter);
-      if (radA.lengthSq() > 1e-4) phosphates.push(pA.clone().addScaledVector(radA.normalize(), 0.16));
-      const radB = new THREE.Vector3().subVectors(pB, pairCenter);
-      if (radB.lengthSq() > 1e-4) phosphates.push(pB.clone().addScaledVector(radB.normalize(), 0.16));
+    if (isAdv && idx + 1 < pairsData.length) {
+      const nxt = pairsData[idx + 1];
+      if (nxt?.pA && nxt?.pB && pA.distanceTo(nxt.pA) < 1.35) {
+        phosphates.push(new THREE.Vector3().addVectors(pA, nxt.pA).multiplyScalar(0.5));
+        phosphates.push(new THREE.Vector3().addVectors(pB, nxt.pB).multiplyScalar(0.5));
+      }
     }
   }
 
@@ -401,40 +402,62 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
   if (phosphates.length) {
     const poInst = new THREE.InstancedMesh(pool.sphereLow, matBank.phosphate, phosphates.length);
     const qId = new THREE.Quaternion();
-    const sc = new THREE.Vector3(0.13, 0.13, 0.13);
+    const sc = new THREE.Vector3(0.105, 0.105, 0.105);
+    const poMeta = {
+      kind: 'phosphate',
+      label: "Grupo Fosfato (PO₄⁻) · ligação fosfodiéster 3'→5'",
+      title: 'Grupo Fosfato (PO₄⁻)',
+      subtitle: "Esqueleto açúcar-fosfato (carga negativa)",
+      body: "Une o carbono 3' de uma desoxirribose ao carbono 5' da seguinte por ligação fosfodiéster covalente."
+    };
     for (let i = 0; i < phosphates.length; i++) {
       mtx.compose(phosphates[i], qId, sc);
       poInst.setMatrixAt(i, mtx);
     }
     poInst.instanceMatrix.needsUpdate = true;
+    poInst.userData = { pickable: true, pickMeta: poMeta };
     group.add(poInst);
   }
 }
 
-export function buildTrnaLShape(THREE, mat, { accentMat = mat, detailLevel = 'intermediate', scale = 1 } = {}) {
+export function buildTrnaLShape(THREE, mat, { accentMat = mat, baseMats = null, detailLevel = 'intermediate', scale = 1 } = {}) {
   const grp = new THREE.Group();
   const isBasic = detailLevel === 'basic';
-  // Haste do anticódon (vertical) + cotovelo D/TψC + haste aceitadora 3'-CCA (em ~90°)
+  // Haste do anticódon (vertical) + cotovelo D/TψC + haste aceitadora 3'-CCA (~90°)
   const pts = [
-    new THREE.Vector3(0, -0.58, 0),
-    new THREE.Vector3(0, 0.05, 0.10),
-    new THREE.Vector3(0.06, 0.48, 0.06),
-    new THREE.Vector3(0.42, 0.62, -0.02),
-    new THREE.Vector3(0.72, 0.72, 0)
+    new THREE.Vector3(0, -0.60, 0),
+    new THREE.Vector3(0, -0.02, 0.08),
+    new THREE.Vector3(0.05, 0.48, 0.06),
+    new THREE.Vector3(0.42, 0.64, -0.02),
+    new THREE.Vector3(0.76, 0.74, 0)
   ];
   const curve = new THREE.CatmullRomCurve3(pts);
-  grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, isBasic ? 14 : 24, 0.095, 8, false), mat));
+  grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, isBasic ? 14 : 26, 0.125, 9, false), mat));
+
+  // Braço complementar formando dupla-hélice local no L-shape
+  const innerPts = [
+    new THREE.Vector3(0.14, -0.44, -0.04),
+    new THREE.Vector3(0.16, 0.16, 0.02),
+    new THREE.Vector3(0.24, 0.44, 0.04),
+    new THREE.Vector3(0.56, 0.56, -0.02)
+  ];
+  grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(innerPts), isBasic ? 10 : 18, 0.075, 7, false), accentMat));
 
   if (!isBasic) {
-    // Cotovelo D/TψC
-    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), accentMat);
-    elbow.position.set(-0.04, 0.46, 0.14);
+    // Cotovelo D/TψC + haste 3'-CCA
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), accentMat);
+    elbow.position.set(-0.06, 0.46, 0.13);
     grp.add(elbow);
-    // 3 bases do anticódon na ponta inferior
-    const bGeo = new THREE.CylinderGeometry(0.036, 0.036, 0.22, 6);
+    const cca = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.20, 8), accentMat);
+    cca.position.set(0.84, 0.78, 0);
+    cca.rotation.z = -1.15;
+    grp.add(cca);
+    // 3 placas das bases do anticódon na ponta inferior voltadas ao códon do mRNA
+    const bGeo = THREE.BoxGeometry ? new THREE.BoxGeometry(0.09, 0.24, 0.14) : new THREE.CylinderGeometry(0.045, 0.045, 0.24, 6);
     for (let k = -1; k <= 1; k++) {
-      const b = new THREE.Mesh(bGeo, accentMat);
-      b.position.set(k * 0.12, -0.68, 0);
+      const bMat = Array.isArray(baseMats) ? (baseMats[k + 1] || accentMat) : accentMat;
+      const b = new THREE.Mesh(bGeo, bMat);
+      b.position.set(k * 0.14, -0.74, 0);
       grp.add(b);
     }
   }

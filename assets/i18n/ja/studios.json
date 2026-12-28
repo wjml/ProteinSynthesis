@@ -1231,7 +1231,20 @@
     "Remove íntrons com precisão de 1 nucleotídeo formando o laço Lariat na adenosina branchpoint.": "分岐点アデノシンでラリアットを形成し、1塩基精度でイントロンを除去します。",
     "Rompida por agentes redutores como DTT ou β-mercaptoetanol.": "DTTやβ-メルカプトエタノールなどの還元剤で切断されます。",
     "Transfere a cadeia polipeptídica do tRNA no Sítio P para o aminoácido do tRNA no Sítio A.": "P部位tRNAからポリペプチド鎖をA部位tRNAのアミノ酸へ転移します。",
-    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "mRNAコドンと進入tRNAアンチコドンのワトソン・クリック幾何学を検証します。"
+    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "mRNAコドンと進入tRNAアンチコドンのワトソン・クリック幾何学を検証します。",
+    "Pol ε/δ + PCNA": "Pol ε/δ + PCNA",
+    "Topoisomerase (+ΔLk)": "トポイソメラーゼ (+ΔLk)",
+    "DNA Girase (+ΔLk)": "DNAジャイラーゼ (+ΔLk)",
+    "Pol α-Primase": "Pol α-プライマーゼ",
+    "Primase DnaG": "DnaGプライマーゼ",
+    "Polimerases": "ポリメラーゼ",
+    "PO₄⁻": "PO₄⁻",
+    "B-DNA": "B型DNA",
+    "Enzimas": "酵素",
+    "Proteína": "タンパク質",
+    "Éxon 1 / 2": "エクソン 1 / 2",
+    "Íntron / Lariat": "イントロン / ラリアット",
+    "Grupo Fosfato (PO₄⁻)": "リン酸基 (PO₄⁻)"
   },
   "patterns": [
     [

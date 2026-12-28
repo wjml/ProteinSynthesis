@@ -267,7 +267,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       group = buildPdb3dScene(THREE, st.loadedPdb, { repr: st.repr3d, colorMode: st.color3d, detailLevel: curDetail }, matBank3d);
     } else {
       const { model, ss, forces } = computeCurrentData();
-      fitKey = `L${st.level}:${model?.key || 'wb'}`;
+      fitKey = `model:${model?.key || 'wb'}`;
       group = buildProtein3dScene(THREE, {
         model,
         ss,

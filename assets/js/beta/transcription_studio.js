@@ -319,7 +319,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   });
   const ensureTx3dCtrl = async () => {
     if (tx3dCtrl) return tx3dCtrl;
-    const [{ createToggleable3dController }, { createMolMaterialBank }, { buildTranscription3dScene, updateTranscription3dFrame }] = await Promise.all([
+    const [{ createToggleable3dController }, { createMolMaterialBank }, { buildTranscription3dScene, getTranscription3dTopologyKey, updateTranscription3dState, updateTranscription3dFrame }] = await Promise.all([
       import('./three/mol_stage_3d.js'),
       import('./three/mol_materials_3d.js'),
       import('./three/scene_transcription_3d.js')
@@ -332,6 +332,8 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       ariaLabel: 'Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)',
       statusEl,
       buildScene: buildTranscription3dScene,
+      getTopologyKey: getTranscription3dTopologyKey,
+      updateState: updateTranscription3dState,
       onFrame: updateTranscription3dFrame,
       onPick: (meta) => {
         if (meta?.kind && typeof openPopover === 'function') openPopover(meta.kind);

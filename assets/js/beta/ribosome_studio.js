@@ -278,14 +278,19 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     svgEl, hudCodeEl, siteE, siteP, siteA, ribo, getModel, hasCanonicalStop, aaLabelForStep
   });
   let ribo3dCtrl = null;
-  const getRibo3dPayload = (stepIdx = ribo.idx) => ({
+  const getRibo3dPayload = (stepIdx = ribo.idx, subPhase = 1, opts = {}) => ({
     org: ribo.org,
     stepIdx,
+    subPhase,
+    steps: ribo.steps,
+    rejectAnim: ribo.rejectAnim,
+    hasStop: hasCanonicalStop(),
+    done: Boolean(opts?.done || stepIdx >= ribo.steps.length),
     protein: ribo.steps.slice(0, Math.max(0, stepIdx)).filter((s) => s.kind !== 'stop').map((s) => s.aa)
   });
   const ensureRibo3dCtrl = async () => {
     if (ribo3dCtrl) return ribo3dCtrl;
-    const [{ createToggleable3dController }, { createMolMaterialBank }, { buildRibosome3dScene, updateRibosome3dFrame }] = await Promise.all([
+    const [{ createToggleable3dController }, { createMolMaterialBank }, { buildRibosome3dScene, getRibosome3dTopologyKey, updateRibosome3dState, updateRibosome3dFrame }] = await Promise.all([
       import('./three/mol_stage_3d.js'),
       import('./three/mol_materials_3d.js'),
       import('./three/scene_ribosome_3d.js')
@@ -298,6 +303,8 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       ariaLabel: 'Ribossomo 3D interativo (arraste para girar, rolagem para zoom)',
       statusEl,
       buildScene: buildRibosome3dScene,
+      getTopologyKey: getRibosome3dTopologyKey,
+      updateState: updateRibosome3dState,
       onFrame: updateRibosome3dFrame,
       onPick: (meta) => {
         if (meta?.kind && typeof openPopover === 'function') openPopover(meta.kind);
@@ -309,11 +316,11 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   };
   document.getElementById('ribo-view-3d-btn')?.addEventListener('click', async () => {
     const ctrl = await ensureRibo3dCtrl();
-    ctrl?.toggle(getRibo3dPayload());
+    ctrl?.toggle(getRibo3dPayload(ribo.idx, 1));
   });
   const renderRibosomeSvg = (stepIdx, subPhase = 1, opts = {}) => {
     riboRenderer.render(stepIdx, subPhase, opts);
-    if (ribo3dCtrl?.getMode() === '3d') ribo3dCtrl.render(getRibo3dPayload(stepIdx));
+    if (ribo3dCtrl?.getMode() === '3d') ribo3dCtrl.render(getRibo3dPayload(stepIdx, subPhase, opts));
   };
 
   // Micro-jogo interativo "Desafio tRNA 2.0": cliques no SVG ou barra + rebote físico de rejeição estérica

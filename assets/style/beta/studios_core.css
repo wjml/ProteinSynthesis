@@ -653,20 +653,17 @@
 .repl-side-labels,
 .repl-side-ends-left,
 .repl-side-ends-right {
-  display: grid;
-  grid-template-rows: 11.5fr 17.5fr 26fr 17.5fr 11.5fr;
-  align-items: center;
-  padding: var(--repl-pad-y) 8px;
+  position: relative;
+  padding: 0 8px;
   background: var(--surface-alt);
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--muted);
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .repl-side-labels {
-  flex: 0 0 110px;
-  padding: var(--repl-pad-y) 8px;
+  flex: 0 0 116px;
   border-right: 1px solid var(--border);
 }
 

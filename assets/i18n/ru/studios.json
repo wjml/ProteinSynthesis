@@ -1231,7 +1231,20 @@
     "Remove íntrons com precisão de 1 nucleotídeo formando o laço Lariat na adenosina branchpoint.": "Удаляет интроны с точностью до 1 нуклеотида, формируя лассо в точке ветвления.",
     "Rompida por agentes redutores como DTT ou β-mercaptoetanol.": "Разрывается восстановителями, такими как DTT или β-меркаптоэтанол.",
     "Transfere a cadeia polipeptídica do tRNA no Sítio P para o aminoácido do tRNA no Sítio A.": "Переносит полипептидную цепь с тРНК P-сайта на аминокислоту тРНК A-сайта.",
-    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "Проверяет геометрию Уотсона–Крика между кодоном мРНК и антикодоном входящей тРНК."
+    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "Проверяет геометрию Уотсона–Крика между кодоном мРНК и антикодоном входящей тРНК.",
+    "Pol ε/δ + PCNA": "Пол ε/δ + PCNA",
+    "Topoisomerase (+ΔLk)": "Топоизомераза (+ΔLk)",
+    "DNA Girase (+ΔLk)": "ДНК-гираза (+ΔLk)",
+    "Pol α-Primase": "Пол α-праймаза",
+    "Primase DnaG": "Праймаза DnaG",
+    "Polimerases": "Полимеразы",
+    "PO₄⁻": "PO₄⁻",
+    "B-DNA": "B-ДНК",
+    "Enzimas": "Ферменты",
+    "Proteína": "Белок",
+    "Éxon 1 / 2": "Экзон 1 / 2",
+    "Íntron / Lariat": "Интрон / Лассо",
+    "Grupo Fosfato (PO₄⁻)": "Фосфатная группа (PO₄⁻)"
   },
   "patterns": [
     [

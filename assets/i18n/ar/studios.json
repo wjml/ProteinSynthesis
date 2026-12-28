@@ -1231,7 +1231,20 @@
     "Remove íntrons com precisão de 1 nucleotídeo formando o laço Lariat na adenosina branchpoint.": "يزيل الإنترونات بدقة نيوكليوتيد واحد مكونًا حلقة لاريات عند أدينوزين التفرع.",
     "Rompida por agentes redutores como DTT ou β-mercaptoetanol.": "تُكسر بعوامل مختزلة مثل DTT أو β-مركابتوإيثانول.",
     "Transfere a cadeia polipeptídica do tRNA no Sítio P para o aminoácido do tRNA no Sítio A.": "ينقل السلسلة الببتيدية من tRNA الموقع P إلى الحمض الأميني في الموقع A.",
-    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "يتحقق من هندسة واتسون-كريك بين كل كودون mRNA ومضاد كودون tRNA القادم."
+    "Verifica a geometria Watson-Crick entre cada códon do mRNA e o anticódon do tRNA entrante.": "يتحقق من هندسة واتسون-كريك بين كل كودون mRNA ومضاد كودون tRNA القادم.",
+    "Pol ε/δ + PCNA": "بوليمراز ε/δ + PCNA",
+    "Topoisomerase (+ΔLk)": "توبوإيزوميراز (+ΔLk)",
+    "DNA Girase (+ΔLk)": "جيراز DNA (+ΔLk)",
+    "Pol α-Primase": "بول α-برايماز",
+    "Primase DnaG": "برايماز DnaG",
+    "Polimerases": "البوليميرازات",
+    "PO₄⁻": "PO₄⁻",
+    "B-DNA": "B-DNA",
+    "Enzimas": "الإنزيمات",
+    "Proteína": "بروتين",
+    "Éxon 1 / 2": "إكسون 1 / 2",
+    "Íntron / Lariat": "إنترون / حلقة لاريات",
+    "Grupo Fosfato (PO₄⁻)": "مجموعة الفوسفات (PO₄⁻)"
   },
   "patterns": [
     [
