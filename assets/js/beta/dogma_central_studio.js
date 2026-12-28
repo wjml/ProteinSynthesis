@@ -548,7 +548,10 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   const dogmaView3dBtn = document.getElementById('dogma-view-3d-btn');
   const dogmaStage3dEl = document.getElementById('dogma-stage-3d');
   let dogmaViewMode = '2d';
-  let dogmaAutoSpin3d = true;
+  let dogmaAutoSpin3d = false;
+  let dogmaLabelsVisible = true;
+  let dogmaLastPhaseIdx = -1;
+  let dogmaLastTopoKey = '';
   let dogmaShell3d = null;
   let dogmaStage3d = null;
   let dogmaThreeMods = null;
@@ -559,20 +562,33 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     dogmaMatBank = null;
     dogmaStage3d?.dispose?.();
     dogmaStage3d = null;
+    dogmaLastPhaseIdx = -1;
+    dogmaLastTopoKey = '';
     if (dogmaShell3d?.tooltipEl) dogmaShell3d.tooltipEl.hidden = true;
   };
 
   const renderDogma3d = (payload) => {
     if (dogmaViewMode !== '3d' || !dogmaStage3d || !dogmaThreeMods) return;
-    const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildDogma3dScene, getDogma3dCameraTarget } = dogmaThreeMods;
+    const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildDogma3dScene, getDogma3dTopologyKey, updateDogma3dState, getDogma3dCameraTarget } = dogmaThreeMods;
     if (!dogmaMatBank) dogmaMatBank = createMolMaterialBank(THREE, readThemePalette3d());
     const detailLevel = readDetailLevel3d();
-    const grp = buildDogma3dScene(THREE, { ...payload, detailLevel }, dogmaMatBank);
-    dogmaStage3d.setSceneGroup(grp, { fit: 'initial', detailLevel });
-    dogmaStage3d.setAutoSpin(dogmaAutoSpin3d);
+    const fullPayload = { ...payload, detailLevel };
+    const topoKey = getDogma3dTopologyKey ? getDogma3dTopologyKey(fullPayload) : '';
+    const curGrp = dogmaStage3d.getSceneGroup?.();
+    if (curGrp && updateDogma3dState && topoKey && topoKey === dogmaLastTopoKey) {
+      updateDogma3dState(curGrp, fullPayload);
+    } else {
+      dogmaLastTopoKey = topoKey;
+      const grp = buildDogma3dScene(THREE, fullPayload, dogmaMatBank);
+      dogmaStage3d.setSceneGroup(grp, { fit: 'initial', detailLevel });
+      dogmaStage3d.setAutoSpin(dogmaAutoSpin3d);
+    }
     if (getDogma3dCameraTarget && Number.isFinite(payload?.phaseIdx)) {
-      const tx = getDogma3dCameraTarget(payload.phaseIdx);
-      if (Number.isFinite(tx)) dogmaStage3d.focusOn({ target: [tx, 0, 0], radius: 7.4 });
+      if (dogmaLastPhaseIdx !== -1 && payload.phaseIdx !== dogmaLastPhaseIdx) {
+        const tx = getDogma3dCameraTarget(payload.phaseIdx);
+        if (Number.isFinite(tx)) dogmaStage3d.focusOn({ target: [tx, 0, 0], radius: 7.4 });
+      }
+      dogmaLastPhaseIdx = payload.phaseIdx;
     }
   };
 
@@ -610,6 +626,8 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
           readThemePalette3d: matMod.readThemePalette3d,
           readDetailLevel3d: matMod.readDetailLevel3d,
           buildDogma3dScene: dgMod.buildDogma3dScene,
+          getDogma3dTopologyKey: dgMod.getDogma3dTopologyKey,
+          updateDogma3dState: dgMod.updateDogma3dState,
           updateDogma3dFrame: dgMod.updateDogma3dFrame,
           getDogma3dCameraTarget: dgMod.getDogma3dCameraTarget
         };
@@ -618,6 +636,12 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
         dogmaShell3d = dogmaThreeMods.ensureStage3dShell(dogmaStage3dEl, {
           prefix: 'dogma',
           ariaLabel: 'Palco 3D interativo do Dogma Central — arraste para girar ou use as setas do teclado'
+        });
+        dogmaShell3d.labelsBtn?.addEventListener('click', () => {
+          dogmaLabelsVisible = !dogmaLabelsVisible;
+          dogmaShell3d.labelsBtn.classList.toggle('active', dogmaLabelsVisible);
+          dogmaShell3d.labelsBtn.setAttribute('aria-pressed', String(dogmaLabelsVisible));
+          dogmaStage3d?.setLabelsVisible(dogmaLabelsVisible);
         });
         dogmaShell3d.spinBtn?.addEventListener('click', () => {
           dogmaAutoSpin3d = !dogmaAutoSpin3d;
@@ -629,10 +653,25 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       }
       if (!dogmaStage3d) {
         dogmaStage3d = dogmaThreeMods.createMolStage3d(dogmaShell3d.canvasEl, {
+          overlayHost: dogmaStage3dEl,
+          prefix: 'dogma',
+          onLabelsChange: (vis) => {
+            dogmaLabelsVisible = Boolean(vis);
+            dogmaShell3d?.labelsBtn?.classList.toggle('active', dogmaLabelsVisible);
+            dogmaShell3d?.labelsBtn?.setAttribute('aria-pressed', String(dogmaLabelsVisible));
+          },
+          onThemeOrLevelChange: () => {
+            dogmaMatBank?.dispose?.();
+            dogmaMatBank = null;
+            dogmaLastTopoKey = '';
+            renderScene();
+          },
           onPick: (meta) => {
             if (Number.isInteger(meta?.phase)) {
               const stops = [8, 34, 58, 74, 94];
               animateTransition({ targetP: stops[meta.phase] ?? 0, dur: 320 });
+            } else if (meta?.title || meta?.body || meta?.label) {
+              dogmaStage3d?.showInspector?.({ title: meta.title || meta.label || '', subtitle: meta.subtitle || '', body: meta.body || '' });
             }
           },
           onHover: (meta, cx, cy) => {
@@ -649,7 +688,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
             setDogmaViewMode('2d');
             if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
           },
-          onFrame: (grp, dt) => dogmaThreeMods.updateDogma3dFrame(grp, dt)
+          onFrame: (grp, dt, now) => dogmaThreeMods.updateDogma3dFrame(grp, dt, now)
         });
       }
       if (!dogmaStage3d) return;

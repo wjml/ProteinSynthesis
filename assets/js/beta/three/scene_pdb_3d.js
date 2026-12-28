@@ -42,15 +42,48 @@ function colorForResidue(THREE, res, chainIdx, colorMode, palette) {
   return new THREE.Color(chainPalette[chainIdx % chainPalette.length]);
 }
 
-function classifySecondary(residues) {
-  const raw = new Array(residues.length).fill('C');
-  try {
-    const rama = computeRamachandranAngles(residues);
-    for (const pt of rama.points || []) {
-      if (pt.region === 'alpha_helix') raw[pt.index] = 'H';
-      else if (pt.region === 'beta_sheet') raw[pt.index] = 'E';
+function dist3(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+function classifySecondary(residues, ssHints = null) {
+  const n = residues.length;
+  const raw = new Array(n).fill('C');
+  let hintHits = 0;
+  if (ssHints && typeof ssHints === 'object') {
+    for (let i = 0; i < n; i++) {
+      const h = ssHints[`${residues[i].chain || 'A'}:${residues[i].resSeq}`];
+      if (h === 'H' || h === 'E') { raw[i] = h; hintHits++; }
     }
-  } catch { /* fallback coil */ }
+  }
+  if (hintHits === 0) {
+    try {
+      const rama = computeRamachandranAngles(residues);
+      for (const pt of rama.points || []) {
+        if (pt.region === 'alpha_helix') raw[pt.index] = 'H';
+        else if (pt.region === 'beta_sheet') raw[pt.index] = 'E';
+      }
+    } catch { /* fallback */ }
+    // Fallback geométrico por distâncias Cα–Cα (funciona mesmo em PDBs sintéticos ou Cα-only)
+    for (let i = 0; i < n; i++) {
+      if (raw[i] !== 'C') continue;
+      const ca = residues[i].CA;
+      if (!ca) continue;
+      if (i + 3 < n && residues[i + 3].CA && residues[i + 3].chain === residues[i].chain) {
+        const d3 = dist3(ca, residues[i + 3].CA);
+        const d4 = (i + 4 < n && residues[i + 4].CA && residues[i + 4].chain === residues[i].chain)
+          ? dist3(ca, residues[i + 4].CA) : 6.2;
+        if (d3 >= 4.2 && d3 <= 6.0 && d4 >= 5.2 && d4 <= 7.2) {
+          raw[i] = 'H';
+          continue;
+        }
+        const d2 = (i + 2 < n && residues[i + 2].CA) ? dist3(ca, residues[i + 2].CA) : 0;
+        if (d2 >= 5.8 && d3 >= 8.2 && d3 <= 11.8) {
+          raw[i] = 'E';
+        }
+      }
+    }
+  }
   // Suavização: mantém H >= 3 e E >= 2
   const out = raw.slice();
   for (let i = 0; i < out.length; i++) {
@@ -69,7 +102,7 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
   const residues = (parsed?.residues || []).filter((r) => r && r.CA);
   if (!residues.length) return group;
 
-  const ssArr = classifySecondary(residues);
+  const ssArr = classifySecondary(residues, parsed?.ssHints);
 
   // 1. Centralizar e normalizar escala (~11 unidades de diâmetro)
   let cx = 0; let cy = 0; let cz = 0;
@@ -117,6 +150,7 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
       const totalSamples = Math.min(480, Math.max(12, seg.items.length * subDiv));
       const sampledPts = [];
       const styles = [];
+      const guideNormals = [];
       const chIdx = chainIndexOf(seg.chain);
 
       for (let s = 0; s <= totalSamples; s++) {
@@ -126,6 +160,15 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
         const rIdx = Math.min(seg.items.length - 1, Math.round(resPos));
         const item = seg.items[rIdx];
         const col = colorForResidue(THREE, item.res, chIdx, colorMode, matBank.palette);
+        if (item.res.C && item.res.O) {
+          guideNormals.push(new THREE.Vector3(
+            item.res.O.x - item.res.C.x,
+            item.res.O.y - item.res.C.y,
+            item.res.O.z - item.res.C.z
+          ));
+        } else {
+          guideNormals.push(null);
+        }
 
         if (repr === 'backbone') {
           styles.push({ w: 0.085, h: 0.085, flat: false, color: col });
@@ -141,7 +184,7 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
         }
       }
 
-      const geo = buildBishopRibbonGeometry(THREE, sampledPts, styles, detailLevel === 'basic' ? 8 : 10);
+      const geo = buildBishopRibbonGeometry(THREE, sampledPts, styles, detailLevel === 'basic' ? 8 : 10, { guideNormals });
       group.add(new THREE.Mesh(geo, matBank.vertexRibbon));
     }
   }
@@ -149,13 +192,14 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
   // 4. InstancedMesh para átomos Cα (pickable em todos os modos + CPK escalado por volume)
   const baseRadius = repr === 'cpk' ? 0.34 : (repr === 'backbone' ? 0.15 : 0.14);
   const sphereGeo = new THREE.SphereGeometry(baseRadius, 12, 10);
-  const instMat = new (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial)({
-    color: 0xffffff,
-    roughness: 0.26,
-    metalness: 0.05,
-    ...(THREE.MeshPhysicalMaterial ? { clearcoat: 0.55 } : {}),
-    ...(repr === 'cartoon' ? { transparent: true, opacity: 0.01, depthWrite: false } : {})
-  });
+  const instMat = repr === 'cartoon'
+    ? matBank.hitProxy
+    : new (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial)({
+      color: 0xffffff,
+      roughness: 0.26,
+      metalness: 0.05,
+      ...(THREE.MeshPhysicalMaterial ? { clearcoat: 0.55 } : {})
+    });
   const instMesh = new THREE.InstancedMesh(sphereGeo, instMat, centered.length);
   const mtx = new THREE.Matrix4();
   const qId = new THREE.Quaternion();

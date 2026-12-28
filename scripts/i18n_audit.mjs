@@ -18,6 +18,7 @@ const PUBLIC_I18N_DIR = path.join(ROOT, 'assets', 'i18n');
 const VAULT_I18N_DIR = path.join(ROOT, 'src', 'i18n');
 const PLACEHOLDER_RE = /\{(\w+)\}/g;
 const CRITICAL_TOKENS = ['5\'', '3\'', 'AUG', 'UAA', 'UAG', 'UGA'];
+const REQUIRED_3D_HUD_KEYS = ['Rótulos', 'Corte', 'Auto-girar', 'Resetar câmera', 'Explorar em 3D', 'Voltar ao 2D', 'Visão Geral'];
 
 function extractPlaceholders(str) {
   return [...String(str || '').matchAll(PLACEHOLDER_RE)].map((m) => m[1]).sort().join(',');
@@ -97,6 +98,11 @@ function runCheck() {
       }
     } else {
       totalPairs += validateDictPairs(rel, parsed, errors);
+      if (path.basename(full) === 'studios.json' && parsed.exact && typeof parsed.exact === 'object') {
+        for (const rk of REQUIRED_3D_HUD_KEYS) {
+          if (!parsed.exact[rk]) errors.push(`${rel}: chave 3D obrigatória ausente "${rk}"`);
+        }
+      }
     }
   }
 

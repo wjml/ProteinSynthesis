@@ -155,6 +155,8 @@ export function initAtlasStudio({
     }
   });
 
+  let atlas3dBridge = null;
+
   // Cap. 1: Dogma Central da Biologia Molecular (Fluxo Geral + Visão Celular + Atalhos aos 4 Simuladores)
   let dogmaView = 'flow';
   let dogmaStage = 'replication';
@@ -196,6 +198,12 @@ export function initAtlasStudio({
         if (isDouble) openDogmaSimulator(st);
       },
       onOpenSim: openDogmaSimulator
+    });
+    atlas3dBridge?.updateAtlas3dIfActive?.('dogma', {
+      phaseIdx: dogmaStage === 'transcription' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)),
+      isEuk: dogmaView !== 'prok',
+      showRt: dogmaStage === 'reverse',
+      progress: 0.5
     });
   };
   $('dogma-view-flow')?.addEventListener('click', () => { dogmaView = 'flow'; renderDogmaChapter(); });
@@ -254,7 +262,6 @@ export function initAtlasStudio({
   let crisprPlaying = false;
   let syncCrisprRef = null;
 
-  let atlas3dBridge = null;
   const selectAtlasChapter = (ch) => {
     if (!ATLAS_CHAPTER_ORDER.includes(ch)) return;
     atlas3dBridge?.disposeAtlas3d?.();
@@ -717,7 +724,13 @@ export function initAtlasStudio({
     spliceStep = $('atlas-splicing-toggle')?.checked ? 3 : 1;
     updateSplicing();
   });
-  $('atlas-splicing-alt')?.addEventListener('change', updateSplicing);
+  $('atlas-splicing-alt')?.addEventListener('change', () => {
+    updateSplicing();
+    atlas3dBridge?.updateAtlas3dIfActive?.('rna', {
+      org: 'euk', step: 6, phases: { spliceInit: 4, spliceLariat: 6, polyA: 8, done: 10 },
+      altSplice: Boolean($('atlas-splicing-alt')?.checked), rnaLen: 24
+    });
+  });
   let spliceLoop = null;
   document.querySelectorAll('#atlas-splice-steps [data-splice-step]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -914,7 +927,7 @@ export function initAtlasStudio({
   const mountAtlas3dTriggers = () => {
     const specs = [
       { ch: 'dogma', hostId: 'atlas-dogma-svg', getPayload: () => ({ phaseIdx: dogmaStage === 'transcription' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)), isEuk: dogmaView !== 'prok', showRt: dogmaStage === 'reverse', progress: 0.5 }) },
-      { ch: 'dna', hostId: 'chargaff-helix-svg', getPayload: () => ({ dna: getCurrentDna?.() || 'ATGGCCCTGTGGATGCGCCTCCTG', progress: 0.45, org: 'euk' }) },
+      { ch: 'dna', hostId: 'chargaff-helix-svg', getPayload: () => ({ dna: getCurrentDna?.() || 'ATGGCCCTGTGGATGCGCCTCCTG', progress: 10, org: 'euk' }) },
       { ch: 'rna', hostId: 'atlas-splicing-diagram', getPayload: () => ({ org: 'euk', step: 6, phases: { spliceInit: 4, spliceLariat: 6, polyA: 8, done: 10 }, altSplice: Boolean($('atlas-splicing-alt')?.checked), rnaLen: 24 }) },
       { ch: 'crispr', hostId: 'atlas-crispr-svg', getPayload: () => ({ nuclease: 'cas9', target: { pam: 'TGG', strand: '+', nuclease: 'cas9' }, mismatches: [] }) },
       { ch: 'regulation', hostId: 'atlas-reg-svg', getPayload: () => ({ meth: 20, acet: 80, opennessPct: 78, impKey: 'normal_15q' }) }

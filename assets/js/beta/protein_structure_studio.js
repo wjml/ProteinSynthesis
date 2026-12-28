@@ -97,7 +97,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     viewMode: '2d',
     repr3d: 'cartoon',
     color3d: 'chem',
-    autoSpin3d: true,
+    autoSpin3d: false,
     loadedPdb: null
   };
 
@@ -105,6 +105,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   let threeMods = null;
   let matBank3d = null;
   let thermal3dPhase = 0;
+  let lastFitKey3d = '';
 
   const levelTargets = { 1: 0, 2: 100, 3: 200, 4: 300 };
 
@@ -247,19 +248,26 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     matBank3d = null;
     stage3d?.dispose?.();
     stage3d = null;
+    lastFitKey3d = '';
     if (shell3d?.tooltipEl) shell3d.tooltipEl.hidden = true;
   };
 
   const render3dScene = () => {
     if (st.viewMode !== '3d' || !stage3d || !threeMods) return;
     const { THREE, createMolMaterialBank, readThemePalette3d, buildProtein3dScene, buildPdb3dScene } = threeMods;
-    if (!matBank3d) matBank3d = createMolMaterialBank(THREE, readThemePalette3d());
+    if (!matBank3d) {
+      matBank3d = createMolMaterialBank(THREE, readThemePalette3d());
+      matBank3d.setClipPlane?.(stage3d.getCutawayPlane?.());
+    }
+    const curDetail = threeMods.readDetailLevel3d ? threeMods.readDetailLevel3d() : 'intermediate';
     let group;
+    let fitKey;
     if (st.loadedPdb) {
-      group = buildPdb3dScene(THREE, st.loadedPdb, { repr: st.repr3d, colorMode: st.color3d }, matBank3d);
+      fitKey = `pdb:${st.loadedPdb.title || ''}:${st.loadedPdb.residueCount || 0}`;
+      group = buildPdb3dScene(THREE, st.loadedPdb, { repr: st.repr3d, colorMode: st.color3d, detailLevel: curDetail }, matBank3d);
     } else {
       const { model, ss, forces } = computeCurrentData();
-      const detailLevel = threeMods.readDetailLevel3d ? threeMods.readDetailLevel3d() : 'intermediate';
+      fitKey = `L${st.level}:${model?.key || 'wb'}`;
       group = buildProtein3dScene(THREE, {
         model,
         ss,
@@ -274,11 +282,12 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         allostericT: st.allostericT,
         repr: st.repr3d,
         colorMode: st.color3d,
-        detailLevel
+        detailLevel: curDetail
       }, matBank3d);
     }
-    const curDetail = threeMods.readDetailLevel3d ? threeMods.readDetailLevel3d() : 'intermediate';
-    stage3d.setSceneGroup(group, { fit: 'initial', detailLevel: curDetail });
+    const fitMode = fitKey !== lastFitKey3d ? 'always' : 'none';
+    lastFitKey3d = fitKey;
+    stage3d.setSceneGroup(group, { fit: fitMode, detailLevel: curDetail });
     stage3d.setAutoSpin(st.autoSpin3d);
   };
 
@@ -336,6 +345,9 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           shell3d.labelsBtn.setAttribute('aria-pressed', String(next));
           stage3d?.setLabelsVisible(next);
         });
+        shell3d.cutBtn?.addEventListener('click', () => {
+          stage3d?.setCutaway(!stage3d.isCutaway());
+        });
         shell3d.spinBtn?.addEventListener('click', () => {
           st.autoSpin3d = !st.autoSpin3d;
           shell3d.spinBtn.classList.toggle('active', st.autoSpin3d);
@@ -348,24 +360,37 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         stage3d = threeMods.createMolStage3d(shell3d.canvasEl, {
           overlayHost: stage3dEl,
           prefix: 'prot',
+          onLabelsChange: (vis) => {
+            shell3d?.labelsBtn?.classList.toggle('active', Boolean(vis));
+            shell3d?.labelsBtn?.setAttribute('aria-pressed', String(Boolean(vis)));
+          },
           onThemeOrLevelChange: () => {
             matBank3d?.dispose?.();
             matBank3d = null;
             render3dScene();
           },
           onPick: (meta) => {
-            if (meta?.kind !== 'residue' || !Number.isInteger(meta.resIdx)) return;
-            const aa = st.lastResidues[meta.resIdx];
-            if (!aa || !onInspectAa) return;
-            onInspectAa({
-              pos: meta.resIdx + 1,
-              aa: aa.aa,
-              code3: aa.code3 || aa.aa,
-              name: aa.name || aa.aa,
-              type: aa.type || 'Apolar',
-              kd: aa.kd ?? 0,
-              mw: aa.mw ?? 110,
-              codon: aa.codon || ''
+            if (!meta) return;
+            if (meta.kind === 'residue' && Number.isInteger(meta.resIdx)) {
+              const aa = st.lastResidues[meta.resIdx];
+              if (aa && onInspectAa) {
+                onInspectAa({
+                  pos: meta.resIdx + 1,
+                  aa: aa.aa,
+                  code3: aa.code3 || aa.aa,
+                  name: aa.name || aa.aa,
+                  type: aa.type || 'Apolar',
+                  kd: aa.kd ?? 0,
+                  mw: aa.mw ?? 110,
+                  codon: aa.codon || ''
+                });
+                return;
+              }
+            }
+            stage3d?.showInspector?.({
+              title: meta.title || meta.label || '',
+              subtitle: meta.subtitle || '',
+              body: meta.body || meta.basicBody || ''
             });
           },
           onHover: (meta, cx, cy) => {

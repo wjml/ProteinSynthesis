@@ -202,7 +202,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     }
     const ensureEpi3dCtrl = async () => {
       if (epi3dCtrl) return epi3dCtrl;
-      const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromatin3dScene, updateChromatin3dFrame }] = await Promise.all([
+      const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromatin3dScene, getChromatin3dTopologyKey, updateChromatin3dState, updateChromatin3dFrame }] = await Promise.all([
         import('./three/mol_stage_3d.js'),
         import('./three/mol_materials_3d.js'),
         import('./three/scene_chromatin_3d.js')
@@ -214,6 +214,8 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
         prefix: 'epi-3d',
         ariaLabel: 'Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)',
         buildScene: buildChromatin3dScene,
+        getTopologyKey: getChromatin3dTopologyKey,
+        updateState: updateChromatin3dState,
         onFrame: updateChromatin3dFrame,
         createMatBank: createMolMaterialBank
       });

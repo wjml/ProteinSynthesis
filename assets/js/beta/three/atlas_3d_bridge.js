@@ -1,7 +1,7 @@
 /**
  * assets/js/beta/three/atlas_3d_bridge.js
- * Ponte lazy para palcos "Explorar em 3D" sob demanda no Atlas Vivo (Cap. 1, 2, 3, 6 e 10).
- * Garante no máximo 1 contexto WebGL ativo no Atlas Vivo, liberando o anterior ao trocar de capítulo.
+ * Ponte lazy para palcos "Explorar em 3D" sob demanda no Atlas (Cap. 1, 2, 3, 6 e 10).
+ * Garante no máximo 1 contexto WebGL ativo no Atlas, liberando o anterior ao trocar de capítulo.
  */
 
 import { createToggleable3dController } from './mol_stage_3d.js';
@@ -67,6 +67,12 @@ export function disposeAtlas3d() {
   activeChapter = '';
 }
 
+export function updateAtlas3dIfActive(chapterId, payload) {
+  if (activeChapter === chapterId && activeCtrl?.getMode() === '3d') {
+    activeCtrl.render(payload, { fit: 'none' });
+  }
+}
+
 export async function toggleAtlas3dStage({ chapterId, viewBtn, stage3dEl, hideEl, payload = {} } = {}) {
   const loader = SCENE_LOADERS[chapterId];
   if (!loader || !stage3dEl) return;
@@ -88,7 +94,10 @@ export async function toggleAtlas3dStage({ chapterId, viewBtn, stage3dEl, hideEl
     ariaLabel: spec.ariaLabel,
     buildScene: spec.buildScene,
     onFrame: spec.onFrame,
-    createMatBank: createMolMaterialBank
+    createMatBank: createMolMaterialBank,
+    preserveBtnText: true,
+    btnText3d: 'Explorar em 3D',
+    btnText2d: 'Voltar ao 2D'
   });
   activeCtrl.setMode('3d', payload);
 }

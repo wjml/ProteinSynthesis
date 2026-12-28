@@ -34,7 +34,7 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   const pal = matBank.palette;
 
   // 1. Silhueta Cryo-EM distinta para SpCas9 vs LbCas12a em vidro fosco Fresnel
-  const casMat = matBank.makeEnzymeShell(isCas12a ? pal.strandLead : pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.15 });
+  const casMat = matBank.makeEnzymeShell(isCas12a ? pal.strandLead : pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.15, vertexColors: true });
   if (!isCas12a) {
     const recGeo = buildOrganicSurfaceGeometry(THREE, [
       { dir: [-0.9, 0.7, 0.2], r: 2.0, sharp: 1.6 },
@@ -58,7 +58,27 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
     lobeNuc.scale.set(1.36, 0.76, 0.88);
     lobeNuc.position.set(0.3, -1.0, 0);
     lobeNuc.renderOrder = 2;
-    group.add(lobeRec, lobeNuc);
+    // Ponte posterior REC–NUC unindo os 2 lóbulos em clamshell contínuo
+    const bridgeGeo = buildOrganicSurfaceGeometry(THREE, [
+      { dir: [0, 0.7, -0.7], r: 1.45, sharp: 1.6 },
+      { dir: [0, -0.7, -0.7], r: 1.45, sharp: 1.6 }
+    ], isBasic ? 2 : 3);
+    const bridgeMesh = new THREE.Mesh(bridgeGeo, casMat);
+    bridgeMesh.position.set(0.05, 0.0, -0.82);
+    bridgeMesh.scale.set(1.32, 1.15, 0.62);
+    bridgeMesh.renderOrder = 2;
+    group.add(lobeRec, lobeNuc, bridgeMesh);
+    if (isAdv) {
+      // Subdomínios catalíticos HNH (fita-alvo) e RuvC (fita não-alvo)
+      const domGeo = new THREE.SphereGeometry(0.42, 12, 10);
+      const hnh = new THREE.Mesh(domGeo, matBank.makeEnzymeShell(pal.danger, { opacity: 0.24 }));
+      hnh.position.set(1.9, -0.52, -0.25);
+      hnh.renderOrder = 2;
+      const ruvc = new THREE.Mesh(domGeo, matBank.makeEnzymeShell(pal.warn, { opacity: 0.24 }));
+      ruvc.position.set(1.9, 1.45, -0.42);
+      ruvc.renderOrder = 2;
+      group.add(hnh, ruvc);
+    }
   } else {
     // LbCas12a: formato compacto em gancho / cavalo-marinho (WED/PI na ponta 5' + RuvC distal)
     const hookGeo = buildOrganicSurfaceGeometry(THREE, [
@@ -118,8 +138,19 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
       const protoIdx = i - protoStart;
       const isMm = mismatchSet.has(protoIdx);
       const rung = new THREE.Mesh(cylGeo, isMm ? matBank.hbVal6 : matBank.chains[2]);
-      placeCylinderMatrix(THREE, mtx, tP, rnaP, isMm ? 0.088 : 0.055);
+      placeCylinderMatrix(THREE, mtx, tP, rnaP, isMm ? 0.092 : 0.060);
       rung.applyMatrix4(mtx);
+      rung.userData = {
+        pickable: true,
+        pickMeta: {
+          kind: 'crispr_mm',
+          protoIdx,
+          label: `Protospacer pos #${protoIdx + 1} (${b1}:${b2}) · ${isMm ? 'Mismatch ativo (clique para remover)' : 'Pareado (clique para simular mismatch)'}`,
+          title: `Posição #${protoIdx + 1} do R-Loop`,
+          subtitle: isMm ? 'Mismatch sgRNA:DNA' : 'Pareamento Watson-Crick',
+          body: 'Mismatches na região seed (próxima ao PAM) reduzem drasticamente a eficiência de clivagem.'
+        }
+      };
       group.add(rung);
     } else {
       dsPairs.push({ pA: tP, pB: ntP, b1, b2, isPam });
@@ -175,6 +206,8 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   }
   group.add(cutGroup);
   group.userData.cutGroup = cutGroup;
+  group.userData.supportsCutaway = true;
+  group.userData.cutawayOffset = 0.25;
 
   const pamX = x0 + ((pamStart + pamEnd) * 0.5) * dx;
   group.userData.annotations = [

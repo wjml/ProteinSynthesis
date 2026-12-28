@@ -14,9 +14,16 @@ import { readThemePalette3d, readDetailLevel3d, disposeObject3dTree } from './mo
 import { createAnnotationsLayer } from './mol_annotations_3d.js';
 import { isReducedMotion } from '../core/dom_utils.js';
 import { hydrateIcons } from '../icons.js';
-import { translateElementIfNeeded } from '../core/i18n.js';
+import { translateElementIfNeeded, ensureNamespace } from '../core/i18n.js';
 
 export { THREE, isWebGLAvailable, readDetailLevel3d };
+
+const liveStages = new Set();
+function pauseOtherStages(activeStage) {
+  for (const s of liveStages) {
+    if (s !== activeStage) s._pauseByRegistry?.();
+  }
+}
 
 function createStudioEnvMap(renderer, pal) {
   if (!THREE.PMREMGenerator || !THREE.BoxGeometry || !THREE.MeshBasicMaterial) return null;
@@ -64,9 +71,10 @@ export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 
     const reprHtml = showReprColor
       ? `<select id="${prefix}-3d-repr" class="beta-btn-mini" aria-label="Representação 3D"><option value="cartoon" selected>Ribbon</option><option value="backbone">Backbone</option><option value="cpk">CPK</option></select><select id="${prefix}-3d-color" class="beta-btn-mini" aria-label="Coloração 3D"><option value="chem" selected>Bioquímica</option><option value="chain">Cadeia</option><option value="plddt">pLDDT</option></select>`
       : '';
-    hostEl.innerHTML = `<div id="${prefix}-canvas-3d" class="three-canvas-slot" tabindex="0" role="application" aria-label="${ariaLabel}"></div><div class="three-stage-hud" role="toolbar" aria-label="Controles do palco 3D">${reprHtml}<button type="button" class="beta-btn-mini active" id="${prefix}-3d-labels-btn" aria-pressed="true" title="Alternar rótulos 3D (L)"><i class="fas fa-eye" aria-hidden="true"></i> Rótulos</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-spin-btn" aria-pressed="false" title="Auto-girar"><i class="fas fa-redo" aria-hidden="true"></i> Auto-girar</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-reset-cam-btn" title="Resetar câmera (R)"><i class="fas fa-undo" aria-hidden="true"></i> Resetar câmera</button></div><div id="${prefix}-3d-tooltip" class="three-tooltip" hidden></div>`;
+    hostEl.innerHTML = `<div id="${prefix}-canvas-3d" class="three-canvas-slot" tabindex="0" role="application" aria-label="${ariaLabel}"></div><div class="three-stage-hud" role="toolbar" aria-label="Controles do palco 3D">${reprHtml}<button type="button" class="beta-btn-mini active" id="${prefix}-3d-labels-btn" aria-pressed="true" title="Alternar rótulos 3D (L)"><i class="fas fa-eye" aria-hidden="true"></i> Rótulos</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-cut-btn" aria-pressed="false" title="Corte transversal (C)" hidden><i class="fas fa-cut" aria-hidden="true"></i> Corte</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-spin-btn" aria-pressed="false" title="Auto-girar"><i class="fas fa-redo" aria-hidden="true"></i> Auto-girar</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-reset-cam-btn" title="Resetar câmera (R)"><i class="fas fa-undo" aria-hidden="true"></i> Resetar câmera</button></div><div id="${prefix}-3d-tooltip" class="three-tooltip" hidden></div>`;
     hydrateIcons(hostEl);
     translateElementIfNeeded(hostEl);
+    ensureNamespace?.('studios')?.then?.((ok) => { if (ok) translateElementIfNeeded(hostEl); });
     canvasEl = hostEl.querySelector('.three-canvas-slot');
   }
   return {
@@ -74,13 +82,14 @@ export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 
     reprSel: hostEl.querySelector(`#${prefix}-3d-repr`),
     colorSel: hostEl.querySelector(`#${prefix}-3d-color`),
     labelsBtn: hostEl.querySelector(`#${prefix}-3d-labels-btn`),
+    cutBtn: hostEl.querySelector(`#${prefix}-3d-cut-btn`),
     spinBtn: hostEl.querySelector(`#${prefix}-3d-spin-btn`),
     resetBtn: hostEl.querySelector(`#${prefix}-3d-reset-cam-btn`),
     tooltipEl: hostEl.querySelector(`#${prefix}-3d-tooltip`)
   };
 }
 
-export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame, onThemeOrLevelChange, overlayHost = null, prefix = 'mol' } = {}) {
+export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame, onThemeOrLevelChange, onLabelsChange, onCutawayChange, overlayHost = null, prefix = 'mol' } = {}) {
   if (!hostEl || !isWebGLAvailable()) {
     onFallback?.('webgl_unavailable');
     return null;
@@ -168,10 +177,14 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
 
   let disposed = false;
   let paused = false;
+  let hiddenByIo = false;
   let rafId = 0;
   let lastTs = performance.now();
   let currentGroup = null;
   let pickTargets = [];
+  const cutawayPlane = THREE.Plane ? new THREE.Plane(new THREE.Vector3(0, 0, -1), 999) : null;
+  let cutawayEnabled = false;
+  let cutawayOffset = 0.22;
 
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -229,11 +242,24 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     camera.aspect = viewW / viewH;
     camera.updateProjectionMatrix();
     renderer.setSize(viewW, viewH, false);
+    annotations?.markDirty?.();
   };
   resize();
 
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
   ro?.observe(hostEl);
+
+  const io = typeof IntersectionObserver !== 'undefined'
+    ? new IntersectionObserver((entries) => {
+      const vis = entries.some((en) => en.isIntersecting && en.intersectionRatio > 0);
+      hiddenByIo = !vis;
+      if (vis && !paused && !disposed) {
+        lastTs = performance.now();
+        annotations?.markDirty?.();
+      }
+    }, { threshold: 0.01 })
+    : null;
+  io?.observe(hostEl);
 
   const pickAt = (clientX, clientY) => {
     if (!pickTargets.length) return null;
@@ -386,9 +412,26 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
   const onDblClick = () => resetCamera(false);
 
   const onKeyDown = (e) => {
-    if (e.key === 'Escape') { annotations?.hideInspector(); return; }
+    if (e.key === 'Escape') {
+      if (annotations?.isInspectorOpen?.()) {
+        e.preventDefault();
+        e.stopPropagation();
+        annotations.hideInspector();
+      }
+      return;
+    }
     if (e.key === 'l' || e.key === 'L') {
-      if (annotations) annotations.setVisible(!annotations.isVisible());
+      if (annotations) {
+        const nextVis = !annotations.isVisible();
+        annotations.setVisible(nextVis);
+        onLabelsChange?.(nextVis);
+      }
+      return;
+    }
+    if (e.key === 'c' || e.key === 'C') {
+      if (currentGroup?.userData?.supportsCutaway) {
+        api.setCutaway(!cutawayEnabled);
+      }
       return;
     }
     if (e.shiftKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
@@ -443,7 +486,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
   const tick = (now) => {
     if (disposed) return;
     rafId = requestAnimationFrame(tick);
-    if (paused) return;
+    if (paused || hiddenByIo) return;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
     lastTs = now;
     if (cam.autoSpin && !cam.dragging && !isReducedMotion()) {
@@ -455,17 +498,26 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     cam.cur.phi += (cam.dst.phi - cam.cur.phi) * k;
     cam.cur.radius += (cam.dst.radius - cam.cur.radius) * k;
     cam.cur.target.lerp(cam.dst.target, k);
+    if (cutawayPlane) {
+      const targetConst = cutawayEnabled ? cutawayOffset : 999;
+      if (isReducedMotion() || Math.abs(targetConst - cutawayPlane.constant) > 50) {
+        cutawayPlane.constant = cutawayEnabled ? cutawayOffset : 999;
+      } else {
+        cutawayPlane.constant += (targetConst - cutawayPlane.constant) * k;
+      }
+    }
     if (currentGroup && onFrame) {
       onFrame(currentGroup, dt, now);
     }
     applyCamera();
     renderer.render(scene, camera);
-    annotations?.project(camera, viewW, viewH, THREE);
+    annotations?.project(camera, viewW, viewH, THREE, { target: cam.cur.target });
   };
   rafId = requestAnimationFrame(tick);
 
-  return {
+  const api = {
     THREE,
+    _pauseByRegistry() { paused = true; },
     setSceneGroup(group, { fit = 'initial', immediate = false, detailLevel = readDetailLevel3d() } = {}) {
       if (currentGroup) {
         contentRoot.remove(currentGroup);
@@ -477,7 +529,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
         contentRoot.add(group);
         group.traverse((obj) => {
           if (obj.userData?.pickable) pickTargets.push(obj);
-          if (obj.isMesh && !obj.material?.transparent && !obj.isLineSegments) {
+          if (obj.isMesh && !obj.material?.transparent && obj.material?.colorWrite !== false && !obj.isLineSegments) {
             obj.castShadow = true;
             obj.receiveShadow = true;
           }
@@ -498,52 +550,225 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
           if (shadowCatcher && Number.isFinite(box.min.y)) {
             shadowCatcher.position.y = box.min.y - 0.22;
           }
+          // Projected Box3 Fit: projeta os 8 cantos da caixa na base da câmera padrão
+          const boxCenter = new THREE.Vector3();
+          box.getCenter(boxCenter);
+          const sinP = Math.sin(cam.def.phi);
+          const viewDir = new THREE.Vector3(
+            sinP * Math.sin(cam.def.theta),
+            Math.cos(cam.def.phi),
+            sinP * Math.cos(cam.def.theta)
+          ).normalize();
+          const rightAxis = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), viewDir).normalize();
+          const upAxis = new THREE.Vector3().crossVectors(viewDir, rightAxis).normalize();
+          const xs = [box.min.x, box.max.x];
+          const ys = [box.min.y, box.max.y];
+          const zs = [box.min.z, box.max.z];
+          let halfW = 0.5;
+          let halfH = 0.5;
+          let halfD = 0.5;
+          const rel = new THREE.Vector3();
+          for (const cx of xs) {
+            for (const cy of ys) {
+              for (const cz of zs) {
+                rel.set(cx - boxCenter.x, cy - boxCenter.y, cz - boxCenter.z);
+                halfW = Math.max(halfW, Math.abs(rel.dot(rightAxis)));
+                halfH = Math.max(halfH, Math.abs(rel.dot(upAxis)));
+                halfD = Math.max(halfD, Math.abs(rel.dot(viewDir)));
+              }
+            }
+          }
           const vFov = (camera.fov * Math.PI) / 180;
           const hFov = 2 * Math.atan(Math.tan(vFov * 0.5) * camera.aspect);
-          const halfMinFov = Math.min(vFov, hFov) * 0.5;
-          const dist = Math.min(55, Math.max(4.6, (sphere.radius / Math.sin(halfMinFov)) * 1.16));
-          cam.def.target.copy(sphere.center);
+          const usableFrac = Math.max(0.56, (viewH - 96) / Math.max(220, viewH));
+          const distH = halfH / Math.tan((vFov * usableFrac) * 0.5);
+          const distW = halfW / Math.tan((hFov * 0.86) * 0.5);
+          const dist = Math.min(55, Math.max(3.8, Math.max(distH, distW) * 1.12 + halfD * 0.35));
+          cam.def.target.copy(boxCenter);
           cam.def.radius = dist;
+          if (scene.fog?.isFogExp2 || scene.fog?.density !== undefined) {
+            const pal = readThemePalette3d();
+            const baseDens = pal.dark ? 0.014 : 0.008;
+            scene.fog.density = baseDens * (14 / Math.max(9, dist));
+          }
           const shouldFit = fit === true || fit === 'always' || (fit === 'initial' && !hasFittedOnce);
           if (shouldFit) {
+            const isFirstFit = !hasFittedOnce;
             hasFittedOnce = true;
-            focusOn({ target: sphere.center, radius: dist, immediate: immediate || !hasFittedOnce });
+            focusOn({ target: boxCenter, radius: dist, immediate: immediate || isFirstFit });
           }
         }
         annotations?.setMeta(group.userData || {}, detailLevel);
+        annotations?.markDirty?.();
+        const supportsCut = Boolean(group.userData?.supportsCutaway);
+        cutawayOffset = Number.isFinite(group.userData?.cutawayOffset) ? group.userData.cutawayOffset : 0.22;
+        if (!supportsCut) {
+          cutawayEnabled = false;
+          if (cutawayPlane) cutawayPlane.constant = 999;
+        }
+        const cutBtn = overlayHost?.querySelector?.(`#${prefix}-3d-cut-btn`);
+        if (cutBtn) {
+          cutBtn.hidden = !supportsCut || detailLevel === 'basic';
+          cutBtn.classList.toggle('active', cutawayEnabled);
+          cutBtn.setAttribute('aria-pressed', String(cutawayEnabled));
+        }
       } else {
         annotations?.setMeta({}, detailLevel);
       }
     },
+    getSceneGroup: () => currentGroup,
+    getCutawayPlane: () => cutawayPlane,
+    setCutaway(enabled) {
+      cutawayEnabled = Boolean(enabled) && Boolean(currentGroup?.userData?.supportsCutaway);
+      if (cutawayPlane && !cutawayEnabled) cutawayPlane.constant = 999;
+      else if (cutawayPlane && cutawayEnabled) cutawayPlane.constant = cutawayOffset;
+      const cutBtn = overlayHost?.querySelector?.(`#${prefix}-3d-cut-btn`);
+      if (cutBtn) {
+        cutBtn.classList.toggle('active', cutawayEnabled);
+        cutBtn.setAttribute('aria-pressed', String(cutawayEnabled));
+      }
+      onCutawayChange?.(cutawayEnabled);
+    },
+    isCutaway: () => cutawayEnabled,
+    markAnnotationsDirty() { annotations?.markDirty?.(); },
     focusOn,
     setAutoSpin(enabled) {
       cam.autoSpin = Boolean(enabled) && !isReducedMotion();
     },
-    setLabelsVisible(v) { annotations?.setVisible(v); },
+    setLabelsVisible(v) {
+      const next = Boolean(v);
+      annotations?.setVisible(next);
+      onLabelsChange?.(next);
+    },
     showInspector(info) { annotations?.showInspector(info); },
     resetCamera,
     syncTheme,
     resize,
     pause() { paused = true; },
-    resume() { if (!disposed) { paused = false; lastTs = performance.now(); } },
+    resume() {
+      if (!disposed) {
+        pauseOtherStages(api);
+        paused = false;
+        lastTs = performance.now();
+        annotations?.markDirty?.();
+      }
+    },
     exportPng(filename = 'estrutura-3d-proteinsynthesis.png', caption = '') {
       if (disposed) return false;
       applyCamera();
       renderer.render(scene, camera);
       const pal = readThemePalette3d();
-      const padFooter = caption ? 34 : 0;
+      const padFooter = caption ? 38 : 0;
       const out = document.createElement('canvas');
       out.width = canvas.width;
       out.height = canvas.height + padFooter;
       const ctx = out.getContext('2d');
       if (!ctx) return false;
-      ctx.fillStyle = pal.surface;
+      // 1. Gradiente radial de estúdio científico
+      const grad = ctx.createRadialGradient(
+        canvas.width * 0.5, canvas.height * 0.42, canvas.width * 0.08,
+        canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height) * 0.72
+      );
+      grad.addColorStop(0, pal.surface);
+      grad.addColorStop(1, pal.bg);
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, out.width, out.height);
       ctx.drawImage(canvas, 0, 0);
+
+      // 2. Compor linhas líder, pílulas de rótulos 3D e legenda cromática (se visíveis)
+      if (overlayHost) {
+        const hRect = overlayHost.getBoundingClientRect();
+        const sx = hRect.width > 0 ? canvas.width / hRect.width : dpr;
+        const sy = hRect.height > 0 ? canvas.height / hRect.height : dpr;
+        if (annotations?.isVisible?.()) {
+          ctx.save();
+          overlayHost.querySelectorAll('.three-leaders-svg line').forEach((ln) => {
+            if (ln.getAttribute('visibility') === 'hidden') return;
+            ctx.beginPath();
+            ctx.setLineDash([4 * sx, 3 * sx]);
+            ctx.strokeStyle = ln.getAttribute('stroke') || pal.accent;
+            ctx.lineWidth = Math.max(1.2, 1.4 * sx);
+            ctx.moveTo(Number(ln.getAttribute('x1')) * sx, Number(ln.getAttribute('y1')) * sy);
+            ctx.lineTo(Number(ln.getAttribute('x2')) * sx, Number(ln.getAttribute('y2')) * sy);
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+          overlayHost.querySelectorAll('.three-leaders-svg circle').forEach((c) => {
+            if (c.getAttribute('visibility') === 'hidden') return;
+            ctx.beginPath();
+            ctx.fillStyle = c.getAttribute('fill') || pal.accent;
+            ctx.arc(Number(c.getAttribute('cx')) * sx, Number(c.getAttribute('cy')) * sy, 3.5 * sx, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          overlayHost.querySelectorAll('.three-pin-btn').forEach((btn) => {
+            if (btn.hidden) return;
+            const r = btn.getBoundingClientRect();
+            const px = (r.left - hRect.left) * sx;
+            const py = (r.top - hRect.top) * sy;
+            const pw = r.width * sx;
+            const ph = r.height * sy;
+            ctx.fillStyle = pal.dark ? 'rgba(22,27,34,0.92)' : 'rgba(255,255,255,0.94)';
+            ctx.strokeStyle = pal.dark ? 'rgba(148,163,184,0.35)' : 'rgba(28,25,23,0.22)';
+            ctx.lineWidth = Math.max(1, sx);
+            ctx.beginPath();
+            ctx.roundRect?.(px, py, pw, ph, ph * 0.5);
+            if (!ctx.roundRect) ctx.rect(px, py, pw, ph);
+            ctx.fill();
+            ctx.stroke();
+            const dot = btn.querySelector('.three-pin-dot');
+            const dotCol = dot?.style?.background || pal.accent;
+            ctx.beginPath();
+            ctx.fillStyle = dotCol;
+            ctx.arc(px + 10 * sx, py + ph * 0.5, 3.5 * sx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = pal.fg;
+            ctx.font = `600 ${Math.round(11.5 * sx)}px Inter, system-ui, sans-serif`;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(btn.textContent.trim(), px + 18 * sx, py + ph * 0.52);
+          });
+          ctx.restore();
+        }
+        const leg = overlayHost.querySelector('.three-legend-strip');
+        if (leg && !leg.hidden) {
+          const lr = leg.getBoundingClientRect();
+          const lx = (lr.left - hRect.left) * sx;
+          const ly = (lr.top - hRect.top) * sy;
+          const lw = lr.width * sx;
+          const lh = lr.height * sy;
+          ctx.save();
+          ctx.fillStyle = pal.dark ? 'rgba(22,27,34,0.92)' : 'rgba(255,255,255,0.94)';
+          ctx.strokeStyle = pal.dark ? 'rgba(148,163,184,0.3)' : 'rgba(28,25,23,0.18)';
+          ctx.lineWidth = Math.max(1, sx);
+          ctx.beginPath();
+          ctx.roundRect?.(lx, ly, lw, lh, 6 * sx);
+          if (!ctx.roundRect) ctx.rect(lx, ly, lw, lh);
+          ctx.fill();
+          ctx.stroke();
+          let curX = lx + 10 * sx;
+          ctx.font = `600 ${Math.round(11 * sx)}px Inter, system-ui, sans-serif`;
+          ctx.textBaseline = 'middle';
+          leg.querySelectorAll('.three-leg-item').forEach((it) => {
+            const dCol = it.querySelector('.three-pin-dot')?.style?.background || pal.accent;
+            const txt = it.textContent.trim();
+            ctx.beginPath();
+            ctx.fillStyle = dCol;
+            ctx.arc(curX, ly + lh * 0.5, 3.5 * sx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = pal.fg;
+            ctx.fillText(txt, curX + 7 * sx, ly + lh * 0.52);
+            curX += ctx.measureText(txt).width + 18 * sx;
+          });
+          ctx.restore();
+        }
+      }
+
       if (caption) {
+        ctx.fillStyle = pal.dark ? 'rgba(148,163,184,0.22)' : 'rgba(28,25,23,0.12)';
+        ctx.fillRect(0, canvas.height, out.width, 1);
         ctx.fillStyle = pal.muted;
-        ctx.font = '600 13px Inter, system-ui, sans-serif';
-        ctx.fillText(caption, 14, out.height - 12);
+        ctx.font = `600 ${Math.round(13 * Math.max(1, dpr * 0.85))}px Inter, system-ui, sans-serif`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(caption, 14, canvas.height + padFooter * 0.5);
       }
       const a = document.createElement('a');
       a.download = filename;
@@ -554,8 +779,10 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     dispose() {
       if (disposed) return;
       disposed = true;
+      liveStages.delete(api);
       if (rafId) cancelAnimationFrame(rafId);
       ro?.disconnect();
+      io?.disconnect();
       bodyObserver?.disconnect();
       canvas.removeEventListener('contextmenu', onContextMenu);
       canvas.removeEventListener('pointerdown', onPointerDown);
@@ -585,34 +812,57 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       hostEl.textContent = '';
     }
   };
+  liveStages.add(api);
+  pauseOtherStages(api);
+  return api;
 }
 
 export function createToggleable3dController({
-  viewBtn, stage3dEl, hideEl, prefix, ariaLabel, statusEl, buildScene, onFrame, onPick, createMatBank
+  viewBtn, stage3dEl, hideEl, prefix, ariaLabel, statusEl, buildScene, updateState = null, getTopologyKey = null, onFrame, onPick, createMatBank,
+  autoSpinDefault = false, getFitKey = null, preserveBtnText = false, btnText2d = '2D', btnText3d = '3D'
 } = {}) {
   let mode = '2d';
-  let autoSpin = false;
+  let autoSpin = Boolean(autoSpinDefault);
   let labelsVisible = true;
   let shell = null;
   let stage = null;
   let matBank = null;
   let lastPayload = null;
+  let lastFitKey = null;
+  let lastTopoKey = null;
 
   const dispose = () => {
     matBank?.dispose?.();
     matBank = null;
     stage?.dispose?.();
     stage = null;
+    lastFitKey = null;
+    lastTopoKey = null;
     if (shell?.tooltipEl) shell.tooltipEl.hidden = true;
   };
 
   const render = (payload = lastPayload, { fit = 'initial' } = {}) => {
     lastPayload = payload;
     if (mode !== '3d' || !stage || !buildScene) return;
-    if (!matBank) matBank = createMatBank(THREE, readThemePalette3d());
+    if (!matBank) {
+      matBank = createMatBank(THREE, readThemePalette3d());
+      matBank.setClipPlane?.(stage.getCutawayPlane?.());
+    }
     const detailLevel = readDetailLevel3d();
-    const grp = buildScene(THREE, { ...(payload || {}), detailLevel }, matBank);
-    stage.setSceneGroup(grp, { fit, detailLevel });
+    const fullPayload = { ...(payload || {}), detailLevel };
+    const topoKey = getTopologyKey ? getTopologyKey(fullPayload) : null;
+    const curGrp = stage.getSceneGroup?.();
+    if (curGrp && updateState && topoKey !== null && topoKey === lastTopoKey) {
+      updateState(curGrp, fullPayload, THREE, matBank);
+      stage.markAnnotationsDirty?.();
+      return;
+    }
+    const fitKey = getFitKey ? getFitKey(payload, detailLevel) : null;
+    const effectiveFit = (fitKey !== null && fitKey !== lastFitKey) ? 'always' : fit;
+    lastFitKey = fitKey;
+    lastTopoKey = topoKey;
+    const grp = buildScene(THREE, fullPayload, matBank);
+    stage.setSceneGroup(grp, { fit: effectiveFit, detailLevel });
     stage.setAutoSpin(autoSpin);
   };
 
@@ -624,7 +874,7 @@ export function createToggleable3dController({
       viewBtn.setAttribute('aria-pressed', String(is3d));
       viewBtn.classList.toggle('is-3d-active', is3d);
       const sp = viewBtn.querySelector('span');
-      if (sp) sp.textContent = is3d ? '2D' : '3D';
+      if (sp) sp.textContent = is3d ? (preserveBtnText ? btnText2d : '2D') : (preserveBtnText ? btnText3d : '3D');
     }
     if (!is3d) {
       if (stage3dEl) stage3dEl.hidden = true;
@@ -638,11 +888,18 @@ export function createToggleable3dController({
     stage3dEl.hidden = false;
     if (!shell) {
       shell = ensureStage3dShell(stage3dEl, { prefix, ariaLabel });
+      if (shell.spinBtn) {
+        shell.spinBtn.classList.toggle('active', autoSpin);
+        shell.spinBtn.setAttribute('aria-pressed', String(autoSpin));
+      }
       shell.labelsBtn?.addEventListener('click', () => {
         labelsVisible = !labelsVisible;
         shell.labelsBtn.classList.toggle('active', labelsVisible);
         shell.labelsBtn.setAttribute('aria-pressed', String(labelsVisible));
         stage?.setLabelsVisible(labelsVisible);
+      });
+      shell.cutBtn?.addEventListener('click', () => {
+        stage?.setCutaway(!stage.isCutaway());
       });
       shell.spinBtn?.addEventListener('click', () => {
         autoSpin = !autoSpin;
@@ -657,6 +914,11 @@ export function createToggleable3dController({
         overlayHost: stage3dEl,
         prefix,
         onPick,
+        onLabelsChange: (vis) => {
+          labelsVisible = Boolean(vis);
+          shell?.labelsBtn?.classList.toggle('active', labelsVisible);
+          shell?.labelsBtn?.setAttribute('aria-pressed', String(labelsVisible));
+        },
         onHover: (meta, cx, cy) => {
           const tip = shell?.tooltipEl;
           if (!tip) return;
@@ -674,6 +936,7 @@ export function createToggleable3dController({
         onThemeOrLevelChange: () => {
           matBank?.dispose?.();
           matBank = null;
+          lastTopoKey = null;
           render(lastPayload, { fit: 'none' });
         },
         onFrame

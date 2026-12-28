@@ -7,6 +7,11 @@
  */
 
 import { placeCylinderMatrix } from './mol_materials_3d.js';
+import { getMolGeomPool } from './mol_geom_pool_3d.js';
+
+export function getRna3dTopologyKey(opts = {}) {
+  return `${opts.rna || ''}|${opts.dotBracket || ''}|${(opts.pairs || []).length}|${opts.detailLevel || 'intermediate'}`;
+}
 
 function parseDotBracketPairs(db = '') {
   const stack = [];
@@ -64,29 +69,48 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     }
   }
 
-  // 1. Layout 3D multi-stem (A-RNA: 11 pb/volta, phaseGap = 2.15 rad)
+  // 1. Layout 3D multi-stem (A-RNA: 11 pb/volta, phaseGap = 2.15 rad) com empilhamento coaxial para stems aninhados
   const stems = extractStems(validPairs);
   const pts = new Array(n).fill(null);
-  const stemCount = Math.max(1, stems.length);
+  const stemMeta = stems.map((stem, sIdx) => {
+    const outer = stem[0];
+    let parentIdx = -1;
+    for (let p = 0; p < sIdx; p++) {
+      const pFirst = stems[p][0];
+      if (outer[0] > pFirst[0] && outer[1] < pFirst[1]) parentIdx = p;
+    }
+    return { stem, parentIdx, baseOffset: null, axisDir: null, uVec: null, vVec: new THREE.Vector3(0, 0, 1), topPos: null };
+  });
+  const roots = stemMeta.filter((m) => m.parentIdx === -1);
+  const rootCount = Math.max(1, roots.length);
+  let rootCursor = 0;
 
-  stems.forEach((stem, sIdx) => {
-    const spreadAngle = stemCount > 1 ? ((sIdx / (stemCount - 1)) - 0.5) * 1.15 : 0;
-    const baseOffset = new THREE.Vector3(
-      stemCount > 1 ? (sIdx - (stemCount - 1) * 0.5) * 2.8 : 0,
-      -1.2,
-      (sIdx % 2 === 0 ? 1 : -1) * (stemCount > 1 ? 0.55 : 0)
-    );
-    const axisDir = new THREE.Vector3(Math.sin(spreadAngle), Math.cos(spreadAngle), 0).normalize();
-    const uVec = new THREE.Vector3(Math.cos(spreadAngle), -Math.sin(spreadAngle), 0).normalize();
-    const vVec = new THREE.Vector3(0, 0, 1);
+  stemMeta.forEach((meta) => {
+    if (meta.parentIdx === -1) {
+      const rIdx = rootCursor++;
+      const spreadAngle = rootCount > 1 ? ((rIdx / (rootCount - 1)) - 0.5) * 1.15 : 0;
+      meta.baseOffset = new THREE.Vector3(
+        rootCount > 1 ? (rIdx - (rootCount - 1) * 0.5) * 2.8 : 0,
+        -1.2,
+        (rIdx % 2 === 0 ? 1 : -1) * (rootCount > 1 ? 0.45 : 0)
+      );
+      meta.axisDir = new THREE.Vector3(Math.sin(spreadAngle), Math.cos(spreadAngle), 0).normalize();
+      meta.uVec = new THREE.Vector3(Math.cos(spreadAngle), -Math.sin(spreadAngle), 0).normalize();
+    } else {
+      const parent = stemMeta[meta.parentIdx];
+      meta.axisDir = parent.axisDir.clone();
+      meta.uVec = parent.uVec.clone();
+      meta.baseOffset = parent.topPos.clone().addScaledVector(meta.axisDir, 0.55);
+    }
 
-    stem.forEach(([a, b], step) => {
+    meta.stem.forEach(([a, b], step) => {
       const ang = step * ((2 * Math.PI) / 11);
       const rad = 0.88;
       const h = step * 0.36;
-      const center = baseOffset.clone().addScaledVector(axisDir, h);
-      pts[a] = center.clone().addScaledVector(uVec, Math.cos(ang) * rad).addScaledVector(vVec, Math.sin(ang) * rad);
-      pts[b] = center.clone().addScaledVector(uVec, Math.cos(ang + 2.15) * rad).addScaledVector(vVec, Math.sin(ang + 2.15) * rad);
+      const center = meta.baseOffset.clone().addScaledVector(meta.axisDir, h);
+      pts[a] = center.clone().addScaledVector(meta.uVec, Math.cos(ang) * rad).addScaledVector(meta.vVec, Math.sin(ang) * rad);
+      pts[b] = center.clone().addScaledVector(meta.uVec, Math.cos(ang + 2.15) * rad).addScaledVector(meta.vVec, Math.sin(ang + 2.15) * rad);
+      meta.topPos = center;
     });
   });
 
@@ -162,27 +186,57 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     rnaGroup.add(m);
   }
 
-  // 5. Pontes de H diferenciadas (3 G≡C, 2 A=U, 2 G·U wobble) com melting térmico progressivo
-  const bondSegs = [];
+  // 5. Placas planares de nucleobases (pool) + Pontes de H diferenciadas (3 G≡C, 2 A=U, 2 G·U wobble) com anti-rebuild térmico
+  const pool = getMolGeomPool(THREE);
+  const gcBondSegs = [];
+  const auBondSegs = [];
+  const purPl = [];
+  const pyrPl = [];
   const colGc = new THREE.Color(pal.accent);
   const colAu = new THREE.Color(pal.strandLead);
   const colGu = new THREE.Color(pal.warn);
+  const baseColMap = {
+    A: new THREE.Color(pal.accent),
+    U: new THREE.Color(pal.strandLag),
+    C: new THREE.Color(pal.strandLead),
+    G: new THREE.Color(pal.warn)
+  };
+  const bMtx = new THREE.Matrix4();
 
   for (const [a, b] of validPairs) {
-    const pair = seq[a] + seq[b];
+    const chA = seq[a];
+    const chB = seq[b];
+    const pair = chA + chB;
     const isGc = pair === 'GC' || pair === 'CG';
     const isGu = pair === 'GU' || pair === 'UG';
-    // Em alta temperatura (melting térmico), pares A=U/G·U rompem antes de G≡C
-    if (T >= 75 && !isGc) continue;
     const hbCount = isBasic ? 1 : (isGc ? 3 : 2);
     const col = isGc ? colGc : (isGu ? colGu : colAu);
-    const dir = new THREE.Vector3().subVectors(pts[b], pts[a]).normalize();
+    const dir = new THREE.Vector3().subVectors(pts[b], pts[a]);
+    const dist = dir.length();
+    if (!Number.isFinite(dist) || dist < 0.1) continue;
+    dir.normalize();
     const perp = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
     if (perp.lengthSq() < 0.01) perp.set(0, 0, 1);
     perp.normalize();
+
+    if (!isBasic) {
+      const pNorm = new THREE.Vector3().crossVectors(perp, dir).normalize();
+      bMtx.makeBasis(dir, pNorm, perp);
+      const q = new THREE.Quaternion().setFromRotationMatrix(bMtx);
+      const isPurA = chA === 'A' || chA === 'G';
+      const split = isPurA ? 0.56 : 0.44;
+      const mid = new THREE.Vector3().lerpVectors(pts[a], pts[b], split);
+      const lenA = Math.max(0.14, pts[a].distanceTo(mid) - 0.12);
+      const lenB = Math.max(0.14, pts[b].distanceTo(mid) - 0.12);
+      const plA = { pos: new THREE.Vector3().addVectors(pts[a], mid).multiplyScalar(0.5), q, sc: new THREE.Vector3(lenA, 0.09, isPurA ? 0.30 : 0.22), col: baseColMap[chA] || colAu };
+      const plB = { pos: new THREE.Vector3().addVectors(pts[b], mid).multiplyScalar(0.5), q, sc: new THREE.Vector3(lenB, 0.09, !isPurA ? 0.30 : 0.22), col: baseColMap[chB] || colAu };
+      if (isPurA) { purPl.push(plA); pyrPl.push(plB); } else { pyrPl.push(plA); purPl.push(plB); }
+    }
+
+    const bucket = isGc ? gcBondSegs : auBondSegs;
     for (let h = 0; h < hbCount; h++) {
       const off = (h - (hbCount - 1) / 2) * 0.085;
-      bondSegs.push({
+      bucket.push({
         a: pts[a].clone().addScaledVector(perp, off),
         b: pts[b].clone().addScaledVector(perp, off),
         col
@@ -190,12 +244,26 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     }
   }
 
-  if (bondSegs.length) {
-    const rungGeo = new THREE.CylinderGeometry(1, 1, 1, 7);
+  const mtx = new THREE.Matrix4();
+  const plateMat = new PhysMat({ color: 0xffffff, roughness: 0.26, metalness: 0.06 });
+  for (const [list, geo] of [[purPl, pool.purinePlate], [pyrPl, pool.pyrimidinePlate]]) {
+    if (!list.length) continue;
+    const inst = new THREE.InstancedMesh(geo, plateMat, list.length);
+    list.forEach((pl, idx) => {
+      mtx.compose(pl.pos, pl.q, pl.sc);
+      inst.setMatrixAt(idx, mtx);
+      inst.setColorAt(idx, pl.col);
+    });
+    inst.instanceMatrix.needsUpdate = true;
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    rnaGroup.add(inst);
+  }
+
+  const buildBondMesh = (segs) => {
+    if (!segs.length) return null;
     const rungMat = new PhysMat({ color: 0xffffff, roughness: 0.26, metalness: 0.06 });
-    const inst = new THREE.InstancedMesh(rungGeo, rungMat, bondSegs.length);
-    const mtx = new THREE.Matrix4();
-    bondSegs.forEach((sg, idx) => {
+    const inst = new THREE.InstancedMesh(pool.cylUnit, rungMat, segs.length);
+    segs.forEach((sg, idx) => {
       placeCylinderMatrix(THREE, mtx, sg.a, sg.b, isBasic ? 0.05 : 0.028);
       inst.setMatrixAt(idx, mtx);
       inst.setColorAt(idx, sg.col);
@@ -203,13 +271,24 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     inst.instanceMatrix.needsUpdate = true;
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
     rnaGroup.add(inst);
-  }
+    return inst;
+  };
+  const gcInst = buildBondMesh(gcBondSegs);
+  const auInst = buildBondMesh(auBondSegs);
+  if (auInst) auInst.visible = T < 75;
+  if (gcInst) gcInst.visible = T < 92;
+  group.userData.rnaGroup = rnaGroup;
+  group.userData.gcBondInst = gcInst;
+  group.userData.auBondInst = auInst;
 
   group.add(rnaGroup);
+  const loopIdx = stems.length ? Math.floor((stems[0][stems[0].length - 1][0] + stems[0][stems[0].length - 1][1]) * 0.5) : Math.floor(n * 0.5);
+  const loopPt = pts[Math.max(0, Math.min(n - 1, loopIdx))] || pts[0];
+  const stemMidPt = stems.length ? pts[stems[0][Math.floor(stems[0].length / 2)][0]] : pts[0];
   group.userData.annotations = [
     { id: 'rna-5', anchor: pts[0].clone(), label: "Extremidade 5'", basicLabel: "Início 5'", colorHex: pal.basic, priority: 1 },
     { id: 'rna-3', anchor: pts[n - 1].clone(), label: "Extremidade 3'", basicLabel: "Fim 3'", colorHex: pal.danger, priority: 1 },
-    ...(stems.length ? [{ id: 'rna-stem', anchor: pts[stems[0][Math.floor(stems[0].length / 2)][0]].clone(), label: `Hélice A-RNA (${stems.length} stem${stems.length > 1 ? 's' : ''})`, basicLabel: 'Haste Pareada', colorHex: pal.accent, priority: 1 }] : [])
+    ...(stems.length ? [{ id: 'rna-stem', anchor: stemMidPt.clone(), label: `Hélice A-RNA (${stems.length} stem${stems.length > 1 ? 's' : ''})`, basicLabel: 'Haste Pareada', colorHex: pal.accent, priority: 1 }] : [])
   ];
   group.userData.legend = [
     { label: 'G≡C (3H)', colorHex: pal.accent },
@@ -217,10 +296,19 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     { label: 'G·U (Wobble)', colorHex: pal.warn }
   ];
   group.userData.focusPresets = [
-    { label: 'Visão Geral', target: [0, 0, 0], radius: 11 }
+    { label: 'Visão Geral', target: [0, 0, 0], radius: 11 },
+    ...(stems.length ? [{ label: 'Haste A-RNA', target: stemMidPt.clone(), radius: 5.5 }, { label: 'Alça Hairpin', target: loopPt.clone(), radius: 5.2 }] : [])
   ];
 
   return group;
+}
+
+export function updateRna3dState(group, opts = {}) {
+  if (!group) return;
+  const T = Number.isFinite(Number(opts.tempC)) ? Number(opts.tempC) : 37;
+  if (group.userData.rnaGroup) group.userData.rnaGroup.userData.tempC = T;
+  if (group.userData.auBondInst) group.userData.auBondInst.visible = T < 75;
+  if (group.userData.gcBondInst) group.userData.gcBondInst.visible = T < 92;
 }
 
 export function updateRna3dFrame(group, _dt, now) {

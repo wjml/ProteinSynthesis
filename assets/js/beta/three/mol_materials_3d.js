@@ -147,34 +147,58 @@ export function createMolMaterialBank(THREE, palette = readThemePalette3d()) {
     hbond: makeLine(palette.iridescentEnd, palette.dark ? 0.78 : 0.62),
     hbondSolid: makePhys('#facc15', { roughness: 0.24, metalness: 0.08, clearcoat: 0.50, emissive: '#d97706', emissiveIntensity: 0.28 }),
     phosphate: makePhys('#f59e0b', { roughness: 0.22, metalness: 0.16, clearcoat: 0.68 }),
+    hitProxy: (() => {
+      const m = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+      m.userData.shared = true;
+      all.push(m);
+      return m;
+    })(),
     chains: chainHexes.map((hex) => makePhys(hex, { roughness: 0.24, metalness: 0.04, clearcoat: 0.55, sheen: 0.26 })),
     plddt: plddtHexes.map((hex) => makePhys(hex, { roughness: 0.26, metalness: 0.04, clearcoat: 0.48, sheen: 0.22 })),
-    makeEnzymeShell(colorHex = palette.accent, { rimHex = palette.iridescentEnd || colorHex, opacity = 0.16, clippingPlanes = null } = {}) {
+    clipPlane: null,
+    setClipPlane(plane) {
+      bank.clipPlane = plane || null;
+    },
+    makeEnzymeShell(colorHex = palette.accent, { rimHex = palette.iridescentEnd || colorHex, opacity = null, clippingPlanes = null, vertexColors = false } = {}) {
+      const isDark = Boolean(palette.dark);
+      const baseOp = opacity == null
+        ? (isDark ? 0.16 : 0.24)
+        : (isDark ? opacity : Math.min(0.34, opacity < 0.22 ? opacity + 0.08 : opacity));
+      const planes = clippingPlanes || (bank.clipPlane ? [bank.clipPlane] : null);
       const m = new PhysMat({
         color: new THREE.Color(colorHex),
         transparent: true,
-        opacity,
+        opacity: baseOp,
         depthWrite: false,
         side: THREE.FrontSide ?? THREE.DoubleSide,
-        roughness: 0.16,
+        roughness: isDark ? 0.16 : 0.24,
         metalness: 0.0,
         ...(THREE.MeshPhysicalMaterial ? {
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.10,
-          sheen: 1.0,
-          sheenRoughness: 0.26,
-          sheenColor: new THREE.Color(rimHex).lerp(new THREE.Color('#ffffff'), 0.55)
+          clearcoat: isDark ? 1.0 : 0.72,
+          clearcoatRoughness: isDark ? 0.10 : 0.18,
+          sheen: isDark ? 1.0 : 0.55,
+          sheenRoughness: 0.28,
+          sheenColor: new THREE.Color(rimHex).lerp(new THREE.Color(isDark ? '#ffffff' : '#0f172a'), isDark ? 0.55 : 0.25)
         } : {}),
-        ...(clippingPlanes ? { clippingPlanes, clipShadows: false } : {})
+        ...(vertexColors ? { vertexColors: true } : {}),
+        ...(planes ? { clippingPlanes: planes, clipShadows: false } : {})
       });
       const rimCol = new THREE.Color(rimHex);
+      const darkFlag = isDark ? 1.0 : 0.0;
+      m.customProgramCacheKey = () => (vertexColors ? 'ps-enz-vc-v2' : 'ps-enz-v2');
       m.onBeforeCompile = (shader) => {
         shader.uniforms.uRimColor = { value: rimCol };
-        shader.fragmentShader = 'uniform vec3 uRimColor;\n' + shader.fragmentShader.replace(
+        shader.uniforms.uIsDark = { value: darkFlag };
+        shader.fragmentShader = 'uniform vec3 uRimColor;\nuniform float uIsDark;\n' + shader.fragmentShader.replace(
           '#include <dithering_fragment>',
-          `float psFresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.5);
-           gl_FragColor.rgb += uRimColor * psFresnel * 0.58;
-           gl_FragColor.a = clamp(gl_FragColor.a + psFresnel * 0.52, 0.0, 0.86);
+          `float psFresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.35);
+           if (uIsDark > 0.5) {
+             gl_FragColor.rgb += uRimColor * psFresnel * 0.58;
+             gl_FragColor.a = clamp(gl_FragColor.a + psFresnel * 0.52, 0.0, 0.86);
+           } else {
+             gl_FragColor.rgb = mix(gl_FragColor.rgb, uRimColor * 0.50, psFresnel * 0.72);
+             gl_FragColor.a = clamp(gl_FragColor.a + psFresnel * 0.56, 0.0, 0.88);
+           }
            #include <dithering_fragment>`
         );
       };

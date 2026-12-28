@@ -190,7 +190,7 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
   }
   const ensureRna3dCtrl = async () => {
     if (rna3dCtrl) return rna3dCtrl;
-    const [{ createToggleable3dController }, { createMolMaterialBank }, { buildRna3dScene, updateRna3dFrame }] = await Promise.all([
+    const [{ createToggleable3dController }, { createMolMaterialBank }, { buildRna3dScene, getRna3dTopologyKey, updateRna3dState, updateRna3dFrame }] = await Promise.all([
       import('./three/mol_stage_3d.js'),
       import('./three/mol_materials_3d.js'),
       import('./three/scene_rna_3d.js')
@@ -202,6 +202,8 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
       prefix: 'rna-3d',
       ariaLabel: 'Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)',
       buildScene: buildRna3dScene,
+      getTopologyKey: getRna3dTopologyKey,
+      updateState: updateRna3dState,
       onFrame: updateRna3dFrame,
       createMatBank: createMolMaterialBank
     });

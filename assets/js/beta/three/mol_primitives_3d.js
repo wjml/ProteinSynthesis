@@ -9,8 +9,9 @@
  */
 
 import { placeCylinderMatrix } from './mol_materials_3d.js';
+import { getMolGeomPool } from './mol_geom_pool_3d.js';
 
-export function buildBishopRibbonGeometry(THREE, pts, styles, radialSegs = 12) {
+export function buildBishopRibbonGeometry(THREE, pts, styles, radialSegs = 12, { guideNormals = null } = {}) {
   const n = pts.length;
   if (n < 2) return new THREE.BufferGeometry();
 
@@ -25,15 +26,27 @@ export function buildBishopRibbonGeometry(THREE, pts, styles, radialSegs = 12) {
   }
 
   const normals = new Array(n);
-  const n0 = new THREE.Vector3(0, 1, 0);
+  const g0 = guideNormals?.[0];
+  const n0 = (g0 && g0.lengthSq?.() > 1e-4) ? g0.clone().normalize() : new THREE.Vector3(0, 1, 0);
   if (Math.abs(n0.dot(tangents[0])) > 0.92) n0.set(1, 0, 0);
   n0.sub(tangents[0].clone().multiplyScalar(n0.dot(tangents[0]))).normalize();
   normals[0] = n0;
 
   const q = new THREE.Quaternion();
+  const proj = new THREE.Vector3();
   for (let i = 1; i < n; i++) {
     q.setFromUnitVectors(tangents[i - 1], tangents[i]);
-    normals[i] = normals[i - 1].clone().applyQuaternion(q).normalize();
+    const bishopN = normals[i - 1].clone().applyQuaternion(q).normalize();
+    const gi = guideNormals?.[i];
+    if (gi && gi.lengthSq?.() > 1e-4) {
+      proj.copy(gi).addScaledVector(tangents[i], -gi.dot(tangents[i]));
+      if (proj.lengthSq() > 1e-4) {
+        proj.normalize();
+        if (proj.dot(bishopN) < 0) proj.negate();
+        bishopN.lerp(proj, 0.35).normalize();
+      }
+    }
+    normals[i] = bishopN;
   }
 
   const positions = [];
@@ -87,12 +100,44 @@ export function buildBishopRibbonGeometry(THREE, pts, styles, radialSegs = 12) {
   return geo;
 }
 
+export function weldAndComputeSmoothNormals(THREE, rawGeo) {
+  const pos = rawGeo?.attributes?.position;
+  if (!pos || pos.count < 3) return rawGeo;
+  const map = new Map();
+  const uniquePos = [];
+  const indices = [];
+  const srcIndex = rawGeo.index;
+  const total = srcIndex ? srcIndex.count : pos.count;
+
+  for (let i = 0; i < total; i++) {
+    const vi = srcIndex ? srcIndex.getX(i) : i;
+    const x = pos.getX(vi);
+    const y = pos.getY(vi);
+    const z = pos.getZ(vi);
+    const key = `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
+    let idx = map.get(key);
+    if (idx === undefined) {
+      idx = uniquePos.length / 3;
+      map.set(key, idx);
+      uniquePos.push(x, y, z);
+    }
+    indices.push(idx);
+  }
+
+  const welded = new THREE.BufferGeometry();
+  welded.setAttribute('position', new THREE.Float32BufferAttribute(uniquePos, 3));
+  welded.setIndex(indices);
+  welded.computeVertexNormals();
+  rawGeo.dispose?.();
+  return welded;
+}
+
 export function buildOrganicSurfaceGeometry(THREE, lobes = [], detail = 3) {
   const GeoCtor = THREE.IcosahedronGeometry || THREE.SphereGeometry;
-  const geo = THREE.IcosahedronGeometry
+  const rawGeo = THREE.IcosahedronGeometry
     ? new GeoCtor(1, detail)
     : new GeoCtor(1, 20, 16);
-  const pos = geo.attributes.position;
+  const pos = rawGeo.attributes.position;
   const v = new THREE.Vector3();
   const normLobes = (lobes.length ? lobes : [{ dir: [1, 0, 0], r: 1.0, sharp: 1.5 }]).map((lb) => ({
     dir: new THREE.Vector3(...(lb.dir || [1, 0, 0])).normalize(),
@@ -115,7 +160,28 @@ export function buildOrganicSurfaceGeometry(THREE, lobes = [], detail = 3) {
     v.multiplyScalar(baseR + micro);
     pos.setXYZ(i, v.x, v.y, v.z);
   }
-  geo.computeVertexNormals();
+
+  const geo = weldAndComputeSmoothNormals(THREE, rawGeo);
+  const wPos = geo.attributes.position;
+  let rMin = Infinity;
+  let rMax = -Infinity;
+  const radii = new Float32Array(wPos.count);
+  for (let i = 0; i < wPos.count; i++) {
+    const rad = Math.hypot(wPos.getX(i), wPos.getY(i), wPos.getZ(i));
+    radii[i] = rad;
+    if (rad < rMin) rMin = rad;
+    if (rad > rMax) rMax = rad;
+  }
+  const span = Math.max(1e-4, rMax - rMin);
+  const colors = new Float32Array(wPos.count * 3);
+  for (let i = 0; i < wPos.count; i++) {
+    const t = Math.max(0, Math.min(1, (radii[i] - rMin) / span));
+    const shade = 0.78 + 0.22 * t;
+    colors[i * 3] = shade;
+    colors[i * 3 + 1] = shade;
+    colors[i * 3 + 2] = shade;
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   return geo;
 }
 
@@ -206,6 +272,7 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
   const pal = matBank.palette;
   const isBasic = detailLevel === 'basic';
   const isAdv = detailLevel === 'advanced';
+  const pool = getMolGeomPool(THREE);
 
   const baseColor = {
     A: new THREE.Color(pal.basic),
@@ -217,9 +284,6 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
   const pamColor = new THREE.Color('#fbbf24');
   const mutColor = new THREE.Color(pal.danger);
 
-  const plateGeo = THREE.BoxGeometry
-    ? new THREE.BoxGeometry(1, 1, 1)
-    : new THREE.CylinderGeometry(0.5, 0.5, 1, 6);
   const plateMat = new (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial)({
     color: 0xffffff,
     roughness: 0.25,
@@ -227,11 +291,18 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
     ...(THREE.MeshPhysicalMaterial ? { clearcoat: 0.62, clearcoatRoughness: 0.18 } : {})
   });
 
-  const plates = [];
+  const mids = pairsData.map((pd) => (pd?.pA && pd?.pB
+    ? new THREE.Vector3().addVectors(pd.pA, pd.pB).multiplyScalar(0.5)
+    : null));
+
+  const purPlates = [];
+  const pyrPlates = [];
   const hbSegs = [];
   const phosphates = [];
+  const basisMtx = new THREE.Matrix4();
 
-  for (const pd of pairsData) {
+  for (let idx = 0; idx < pairsData.length; idx++) {
+    const pd = pairsData[idx];
     const { pA, pB, b1 = 'A', b2 = 'T', isPam = false, isMut = false } = pd;
     if (!pA || !pB) continue;
     const dir = new THREE.Vector3().subVectors(pB, pA);
@@ -239,55 +310,73 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
     if (!Number.isFinite(dist) || dist < 0.1) continue;
     dir.normalize();
 
+    // Eixo local da hélice derivado dos pares adjacentes (funciona em qualquer orientação 3D)
+    const prevMid = idx > 0 ? mids[idx - 1] : null;
+    const nextMid = idx + 1 < mids.length ? mids[idx + 1] : null;
+    let helixAxis = null;
+    if (prevMid && nextMid) helixAxis = new THREE.Vector3().subVectors(nextMid, prevMid);
+    else if (nextMid && mids[idx]) helixAxis = new THREE.Vector3().subVectors(nextMid, mids[idx]);
+    else if (prevMid && mids[idx]) helixAxis = new THREE.Vector3().subVectors(mids[idx], prevMid);
+    if (!helixAxis || helixAxis.lengthSq() < 1e-5) helixAxis = new THREE.Vector3(1, 0, 0);
+    else helixAxis.normalize();
+
+    const perp = new THREE.Vector3().crossVectors(dir, helixAxis);
+    if (perp.lengthSq() < 1e-4) perp.crossVectors(dir, new THREE.Vector3(0, 1, 0));
+    if (perp.lengthSq() < 1e-4) perp.set(0, 0, 1);
+    perp.normalize();
+    const plateNormal = new THREE.Vector3().crossVectors(perp, dir).normalize();
+    basisMtx.makeBasis(dir, plateNormal, perp);
+    const quat = new THREE.Quaternion().setFromRotationMatrix(basisMtx);
+
     const isPur1 = b1 === 'A' || b1 === 'G';
     const split = isBasic ? 0.50 : (isPur1 ? 0.58 : 0.42);
     const mid = new THREE.Vector3().lerpVectors(pA, pB, split);
-    const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
+    const pairCenter = mids[idx];
 
-    const len1 = Math.max(0.14, pA.distanceTo(mid) - (isBasic ? 0.04 : 0.12));
-    const len2 = Math.max(0.14, pB.distanceTo(mid) - (isBasic ? 0.04 : 0.12));
+    const len1 = Math.max(0.14, pA.distanceTo(mid) - (isBasic ? 0.04 : 0.10));
+    const len2 = Math.max(0.14, pB.distanceTo(mid) - (isBasic ? 0.04 : 0.10));
     const c1 = isMut ? mutColor : (isPam ? pamColor : (baseColor[b1] || baseColor.A));
     const c2 = isMut ? mutColor : (isPam ? pamColor : (baseColor[b2] || baseColor.T));
 
-    plates.push({
+    const item1 = {
       pos: new THREE.Vector3().addVectors(pA, mid).multiplyScalar(0.5),
       quat,
-      scale: new THREE.Vector3(len1, isPur1 ? 0.12 : 0.10, isBasic ? 0.16 : (isPur1 ? 0.30 : 0.21)),
+      scale: new THREE.Vector3(len1, isPur1 ? 0.12 : 0.10, isBasic ? 0.20 : (isPur1 ? 0.36 : 0.26)),
       color: c1
-    });
-    plates.push({
+    };
+    const item2 = {
       pos: new THREE.Vector3().addVectors(pB, mid).multiplyScalar(0.5),
       quat,
-      scale: new THREE.Vector3(len2, !isPur1 ? 0.12 : 0.10, isBasic ? 0.16 : (!isPur1 ? 0.30 : 0.21)),
+      scale: new THREE.Vector3(len2, !isPur1 ? 0.12 : 0.10, isBasic ? 0.20 : (!isPur1 ? 0.36 : 0.26)),
       color: c2
-    });
+    };
+    if (isPur1) { purPlates.push(item1); pyrPlates.push(item2); }
+    else { pyrPlates.push(item1); purPlates.push(item2); }
 
     if (!isBasic) {
       const hbCount = (b1 === 'G' || b1 === 'C') ? 3 : 2;
-      const perp = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(1, 0, 0));
-      if (perp.lengthSq() < 0.01) perp.set(0, 0, 1);
-      perp.normalize();
       for (let h = 0; h < hbCount; h++) {
-        const off = (h - (hbCount - 1) / 2) * 0.085;
+        const off = (h - (hbCount - 1) / 2) * 0.088;
         const hA = mid.clone().addScaledVector(dir, -0.09).addScaledVector(perp, off);
         const hB = mid.clone().addScaledVector(dir, 0.09).addScaledVector(perp, off);
         hbSegs.push([hA, hB]);
       }
     }
 
-    if (isAdv) {
-      const radA = new THREE.Vector3(0, pA.y, pA.z);
-      if (radA.lengthSq() > 0.01) phosphates.push(pA.clone().add(radA.normalize().multiplyScalar(0.15)));
-      const radB = new THREE.Vector3(0, pB.y, pB.z);
-      if (radB.lengthSq() > 0.01) phosphates.push(pB.clone().add(radB.normalize().multiplyScalar(0.15)));
+    if (isAdv && pairCenter) {
+      const radA = new THREE.Vector3().subVectors(pA, pairCenter);
+      if (radA.lengthSq() > 1e-4) phosphates.push(pA.clone().addScaledVector(radA.normalize(), 0.16));
+      const radB = new THREE.Vector3().subVectors(pB, pairCenter);
+      if (radB.lengthSq() > 1e-4) phosphates.push(pB.clone().addScaledVector(radB.normalize(), 0.16));
     }
   }
 
   const mtx = new THREE.Matrix4();
-  if (plates.length) {
-    const inst = new THREE.InstancedMesh(plateGeo, plateMat, plates.length);
-    for (let i = 0; i < plates.length; i++) {
-      const pl = plates[i];
+  const addPlates = (list, geo) => {
+    if (!list.length) return;
+    const inst = new THREE.InstancedMesh(geo, plateMat, list.length);
+    for (let i = 0; i < list.length; i++) {
+      const pl = list[i];
       mtx.compose(pl.pos, pl.quat, pl.scale);
       inst.setMatrixAt(i, mtx);
       inst.setColorAt(i, pl.color);
@@ -295,11 +384,12 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
     inst.instanceMatrix.needsUpdate = true;
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
     group.add(inst);
-  }
+  };
+  addPlates(purPlates, pool.purinePlate);
+  addPlates(pyrPlates, pool.pyrimidinePlate);
 
   if (hbSegs.length) {
-    const hbGeo = new THREE.CylinderGeometry(1, 1, 1, 6);
-    const hbInst = new THREE.InstancedMesh(hbGeo, matBank.hbondSolid, hbSegs.length);
+    const hbInst = new THREE.InstancedMesh(pool.cylUnit, matBank.hbondSolid, hbSegs.length);
     for (let i = 0; i < hbSegs.length; i++) {
       placeCylinderMatrix(THREE, mtx, hbSegs[i][0], hbSegs[i][1], 0.022);
       hbInst.setMatrixAt(i, mtx);
@@ -309,10 +399,11 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
   }
 
   if (phosphates.length) {
-    const poGeo = new THREE.SphereGeometry(0.13, 10, 8);
-    const poInst = new THREE.InstancedMesh(poGeo, matBank.phosphate, phosphates.length);
+    const poInst = new THREE.InstancedMesh(pool.sphereLow, matBank.phosphate, phosphates.length);
+    const qId = new THREE.Quaternion();
+    const sc = new THREE.Vector3(0.13, 0.13, 0.13);
     for (let i = 0; i < phosphates.length; i++) {
-      mtx.makeTranslation(phosphates[i].x, phosphates[i].y, phosphates[i].z);
+      mtx.compose(phosphates[i], qId, sc);
       poInst.setMatrixAt(i, mtx);
     }
     poInst.instanceMatrix.needsUpdate = true;

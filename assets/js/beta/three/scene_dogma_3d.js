@@ -28,6 +28,10 @@ export function getDogma3dCameraTarget(phaseIdx = 0) {
   return STATION_X[idx];
 }
 
+export function getDogma3dTopologyKey(opts = {}) {
+  return `${opts.isEuk ? 1 : 0}|${opts.showRt ? 1 : 0}|${opts.isSickle ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
+}
+
 export function buildDogma3dScene(THREE, opts = {}, matBank) {
   const {
     progress = 0,
@@ -90,7 +94,7 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
     { dir: [-0.8, 0.6, 0.2], r: 0.72, sharp: 1.8 },
     { dir: [0.8, -0.5, 0.2], r: 0.68, sharp: 1.8 }
   ], 2);
-  const rnaPol = new THREE.Mesh(polGeo, matBank.makeEnzymeShell(pal.accent, { opacity: 0.22 }));
+  const rnaPol = new THREE.Mesh(polGeo, matBank.makeEnzymeShell(pal.accent, { opacity: 0.22, vertexColors: true }));
   rnaPol.renderOrder = 2;
   rnaPol.userData = { pickable: true, pickMeta: { phase: 1, label: '2. Transcrição · RNA Pol II + Splicing' } };
   st2.add(rnaPol);
@@ -175,7 +179,7 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
   // ── Estação 4 (x = +3.8): Ribossomo Cryo-EM Fresnel + tRNAs em L ─────────
   const st4 = new THREE.Group();
   st4.position.set(STATION_X[3], 0, 0);
-  const riboMat = matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.16 });
+  const riboMat = matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.16, vertexColors: true });
   const largeSub = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
     { dir: [0, 1, 0], r: 1.05, sharp: 1.8 },
     { dir: [-1, 0.2, 0], r: 1.15, sharp: 1.8 },
@@ -188,7 +192,7 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
   const smallSub = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
     { dir: [-0.8, 0, 0], r: 0.82, sharp: 1.8 },
     { dir: [0.8, 0, 0], r: 0.82, sharp: 1.8 }
-  ], 2), matBank.makeEnzymeShell(pal.strandLead, { opacity: 0.16 }));
+  ], 2), matBank.makeEnzymeShell(pal.strandLead, { opacity: 0.16, vertexColors: true }));
   smallSub.position.set(0, -0.58, 0);
   smallSub.scale.set(1.05, 0.56, 0.82);
   smallSub.renderOrder = 2;
@@ -206,17 +210,22 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
   addCurveTube(THREE, st4, pepPts, 0.08, matBank.apolar, 24);
   group.add(st4);
 
-  // ── Estação 5 (x = +7.6): Dobramento Proteico em Bishop Ribbon ───────────
+  // ── Estação 5 (x = +7.6): Dobramento Proteico em α-hélice Bishop suave ───
   const st5 = new THREE.Group();
   st5.position.set(STATION_X[4], 0, 0);
+  const foldCtrl = [];
+  for (let i = 0; i < 18; i++) {
+    const u = i / 17;
+    const a = i * ((2 * Math.PI) / 3.6);
+    foldCtrl.push(new THREE.Vector3(Math.cos(a) * 0.72, (u - 0.5) * 2.4, Math.sin(a) * 0.72));
+  }
+  const foldCurve = new THREE.CatmullRomCurve3(foldCtrl);
   const foldPts = [];
   const foldStyles = [];
   const foldCol = new THREE.Color(isSickle ? pal.danger : pal.accent);
-  for (let i = 0; i < 32; i++) {
-    const u = i / 31;
-    const a = i * 1.65;
-    foldPts.push(new THREE.Vector3(Math.cos(a) * 0.92, (u - 0.5) * 2.2, Math.sin(a) * 0.92));
-    foldStyles.push({ w: 0.24, h: 0.08, flat: false, color: foldCol });
+  for (let i = 0; i <= 72; i++) {
+    foldPts.push(foldCurve.getPoint(i / 72));
+    foldStyles.push({ w: 0.22, h: 0.075, flat: false, color: foldCol });
   }
   st5.add(new THREE.Mesh(buildBishopRibbonGeometry(THREE, foldPts, foldStyles, 10), matBank.vertexRibbon));
   const coreHit = new THREE.Mesh(new THREE.SphereGeometry(0.40, 14, 12), isSickle ? matBank.hbVal6 : matBank.hbIron);
@@ -242,11 +251,21 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
     { label: 'Visão Geral', target: [0, 0, 0], radius: 16.5 },
     { label: '1. DNA', target: [STATION_X[0], 0, 0], radius: 7.2 },
     { label: '2. RNA', target: [STATION_X[1], 0, 0], radius: 7.2 },
+    { label: isEuk ? '3. Poro' : '3. 70S', target: [STATION_X[2], 0, 0], radius: 7.2 },
     { label: '4. Ribossomo', target: [STATION_X[3], 0, 0], radius: 7.2 },
-    { label: '5. Proteína', target: [STATION_X[4], 0, 0], radius: 7.2, advancedOnly: true }
+    { label: '5. Proteína', target: [STATION_X[4], 0, 0], radius: 7.2 }
   ];
 
   return group;
+}
+
+export function updateDogma3dState(group, opts = {}) {
+  if (!group) return;
+  const activeIdx = Math.max(0, Math.min(4, Number(opts.phaseIdx) || 0));
+  if (group.userData.focusRing) {
+    group.userData.focusRing.position.x = STATION_X[activeIdx];
+  }
+  group.userData.progress = opts.progress ?? group.userData.progress;
 }
 
 export function updateDogma3dFrame(group, dt, now) {

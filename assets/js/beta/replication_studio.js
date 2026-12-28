@@ -242,7 +242,9 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   const stage3dEl = document.getElementById('repl-stage-3d');
   const labelsColEl = trackFrame?.closest('.repl-labels-col');
   let replViewMode = '2d';
-  let replAutoSpin3d = true;
+  let replAutoSpin3d = false;
+  let replLabelsVisible = true;
+  let replLastTopoKey = '';
   let replShell3d = null;
   let replStage3d = null;
   let replThreeMods = null;
@@ -253,6 +255,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     replMatBank = null;
     replStage3d?.dispose?.();
     replStage3d = null;
+    replLastTopoKey = '';
     if (replShell3d?.tooltipEl) replShell3d.tooltipEl.hidden = true;
   };
 
@@ -261,6 +264,20 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildReplication3dScene } = replThreeMods;
     if (!replMatBank) replMatBank = createMolMaterialBank(THREE, readThemePalette3d());
     const detailLevel = readDetailLevel3d();
+    const forkIdx = Math.max(0, Math.floor(Number(p) || 0));
+    const topoKey = `${repl.dna}|${repl.org}|${tromboneToggle?.checked ? 1 : 0}|${repl.mismatchCol}|${detailLevel}|${forkIdx}`;
+    const curGrp = replStage3d.getSceneGroup?.();
+    if (curGrp && topoKey === replLastTopoKey) {
+      const frac = (Number(p) || 0) - forkIdx;
+      const dx = 0.56;
+      const n = Math.max(8, String(repl.dna || '').replace(/[^ATCG]/gi, '').slice(0, 36).length || 20);
+      const xOrigin = -(n - 1) * dx * 0.5;
+      const forkX = xOrigin + (forkIdx + frac) * dx;
+      if (curGrp.userData.helicaseGroup) curGrp.userData.helicaseGroup.position.x = forkX;
+      if (curGrp.userData.topoGroup) curGrp.userData.topoGroup.position.x = Math.min(xOrigin + (n - 1) * dx, forkX + 2.35);
+      return;
+    }
+    replLastTopoKey = topoKey;
     const group = buildReplication3dScene(THREE, {
       dna: repl.dna,
       wildDna: repl.wildDna,
@@ -322,6 +339,12 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           prefix: 'repl',
           ariaLabel: 'Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado'
         });
+        replShell3d.labelsBtn?.addEventListener('click', () => {
+          replLabelsVisible = !replLabelsVisible;
+          replShell3d.labelsBtn.classList.toggle('active', replLabelsVisible);
+          replShell3d.labelsBtn.setAttribute('aria-pressed', String(replLabelsVisible));
+          replStage3d?.setLabelsVisible(replLabelsVisible);
+        });
         replShell3d.spinBtn?.addEventListener('click', () => {
           replAutoSpin3d = !replAutoSpin3d;
           replShell3d.spinBtn.classList.toggle('active', replAutoSpin3d);
@@ -332,7 +355,25 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       }
       if (!replStage3d) {
         replStage3d = replThreeMods.createMolStage3d(replShell3d.canvasEl, {
-          onPick: (meta) => { if (meta?.kind) openMolPopover(meta.kind); },
+          overlayHost: stage3dEl,
+          prefix: 'repl',
+          onLabelsChange: (vis) => {
+            replLabelsVisible = Boolean(vis);
+            replShell3d?.labelsBtn?.classList.toggle('active', replLabelsVisible);
+            replShell3d?.labelsBtn?.setAttribute('aria-pressed', String(replLabelsVisible));
+          },
+          onThemeOrLevelChange: () => {
+            replMatBank?.dispose?.();
+            replMatBank = null;
+            replLastTopoKey = '';
+            renderRepl3d(repl.animP);
+          },
+          onPick: (meta) => {
+            if (meta?.kind) openMolPopover(meta.kind);
+            else if (meta?.title || meta?.body || meta?.label) {
+              replStage3d?.showInspector?.({ title: meta.title || meta.label || '', subtitle: meta.subtitle || '', body: meta.body || '' });
+            }
+          },
           onHover: (meta, cx, cy) => {
             const tip = replShell3d?.tooltipEl;
             if (!tip) return;

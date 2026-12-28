@@ -217,7 +217,7 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
       { dir: [-0.8, 0.4, -0.3], r: 0.68, sharp: 1.9 }, // Polegar
       { dir: [0, -0.9, 0.1], r: 0.65, sharp: 1.7 }     // Palma
     ], 3);
-    const polLead = new THREE.Mesh(polGeo, matBank.makeEnzymeShell(pal.strandLead, { rimHex: pal.iridescentEnd, opacity: 0.26 }));
+    const polLead = new THREE.Mesh(polGeo, matBank.makeEnzymeShell(pal.strandLead, { rimHex: pal.iridescentEnd, opacity: 0.26, vertexColors: true }));
     polLead.position.copy(polAnchor);
     polLead.renderOrder = 2;
     polLead.userData = {

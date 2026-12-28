@@ -80,7 +80,7 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
     { dir: [-0.8, -0.7, -0.2], r: 1.32, sharp: 1.9 },
     { dir: [0, 0.9, 0], r: 0.55, sharp: 2.2 }
   ], isBasic ? 2 : 3);
-  const polShellMat = matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.15 });
+  const polShellMat = matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.15, vertexColors: true });
   const polGroup = new THREE.Group();
   polGroup.position.set(bubbleCenter, 0, 0);
   const jawTop = new THREE.Mesh(jawTopGeo, polShellMat);
@@ -101,7 +101,16 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
   jawBot.position.y = -0.72;
   jawBot.scale.set(1.28, 0.70, 0.88);
   jawBot.renderOrder = 2;
-  polGroup.add(jawTop, jawBot);
+  // Corpo posterior conectando as 2 mandíbulas em verdadeira "garra de caranguejo"
+  const backGeo = buildOrganicSurfaceGeometry(THREE, [
+    { dir: [0, 0.7, -0.7], r: 1.15, sharp: 1.7 },
+    { dir: [0, -0.7, -0.7], r: 1.15, sharp: 1.7 }
+  ], isBasic ? 2 : 3);
+  const backHinge = new THREE.Mesh(backGeo, polShellMat);
+  backHinge.position.set(0.15, 0, -0.72);
+  backHinge.scale.set(1.18, 1.08, 0.62);
+  backHinge.renderOrder = 2;
+  polGroup.add(jawTop, jawBot, backHinge);
 
   if (isAdv) {
     // Íon Mg²⁺ catalítico no sítio ativo
@@ -118,18 +127,25 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
         new THREE.Vector3(-2.3, 1.25, 0.2)
       ], 0.06, matBank.disulfide, 18);
     } else {
-      // Fator σ⁷⁰ bilobado
-      const sig = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), matBank.makeEnzymeShell(pal.warn, { opacity: 0.28 }));
-      sig.position.set(1.35, 0.85, 0.2);
-      sig.scale.set(1.3, 0.8, 0.8);
-      polGroup.add(sig);
+      // Fator σ⁷⁰ bilobado (domínios σ₂ e σ₄ conectados sobre o promotor)
+      const sigMat = matBank.makeEnzymeShell(pal.warn, { opacity: 0.26, vertexColors: true });
+      const sig2 = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [{ dir: [1, 0.3, 0], r: 0.55, sharp: 1.6 }], 2), sigMat);
+      sig2.position.set(1.15, 0.88, 0.25);
+      sig2.scale.set(0.75, 0.58, 0.58);
+      const sig4 = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [{ dir: [-1, 0.2, 0], r: 0.52, sharp: 1.6 }], 2), sigMat);
+      sig4.position.set(2.05, 0.68, 0.18);
+      sig4.scale.set(0.70, 0.52, 0.52);
+      addTube(THREE, polGroup, [sig2.position.clone(), sig4.position.clone()], 0.055, matBank.disulfide, 10);
+      polGroup.add(sig2, sig4);
     }
   }
   group.add(polGroup);
+  group.userData.supportsCutaway = true;
+  group.userData.cutawayOffset = 0.22;
 
-  // 3. Pré-RNAm saindo da bolha (5'→3') com Cap 5', Spliceossomo multi-snRNP + Lariat contínuo e Poli-A
+  // 3. Pré-RNAm saindo da bolha (5'→3') com Éxon 1 / Íntron / Éxon 2 distintos
   const rnaProgress = Math.max(0.18, Math.min(1, frac * 1.4));
-  const rnaCount = Math.max(5, Math.round(Math.min(20, rnaLen) * rnaProgress));
+  const rnaCount = Math.max(6, Math.round(Math.min(20, rnaLen) * rnaProgress));
   const rnaPts = [];
   const startPt = hybridRnaPts.length ? hybridRnaPts[0] : new THREE.Vector3(bubbleCenter - 0.6, -0.35, 0.3);
   for (let i = 0; i < rnaCount; i++) {
@@ -140,7 +156,16 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
       startPt.z + Math.cos(u * Math.PI * 2) * 0.30
     ));
   }
-  addTube(THREE, group, rnaPts, 0.10, matBank.chains[2], 44);
+  const spliceStep = phases.spliceAttack || phases.spliceLariat || 5;
+  if (isEuk && rnaPts.length >= 6) {
+    const c1 = Math.max(2, Math.floor(rnaPts.length * 0.36));
+    const c2 = Math.max(c1 + 2, Math.floor(rnaPts.length * 0.68));
+    addTube(THREE, group, rnaPts.slice(0, c1 + 1), 0.10, matBank.chains[0], 18);
+    addTube(THREE, group, rnaPts.slice(c1, c2 + 1), 0.095, step >= spliceStep ? (altSplice ? matBank.hbVal6 : matBank.chains[2]) : matBank.disulfide, 16);
+    addTube(THREE, group, rnaPts.slice(c2), 0.10, matBank.chains[2], 18);
+  } else {
+    addTube(THREE, group, rnaPts, 0.10, matBank.chains[2], 44);
+  }
 
   if (isEuk && rnaPts.length >= 2 && step >= (phases.cap5 || 1)) {
     const cap = new THREE.Mesh(new THREE.SphereGeometry(0.30, 14, 12), matBank.disulfide);
@@ -152,7 +177,6 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
     group.add(cap);
   }
 
-  const spliceStep = phases.spliceAttack || phases.spliceLariat || 5;
   if (isEuk && step >= spliceStep) {
     const spliceGroup = new THREE.Group();
     const anchorIdx = Math.floor(rnaPts.length * 0.55);

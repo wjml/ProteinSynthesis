@@ -34,7 +34,7 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
     { dir: [1.0, 0.45, -0.15], r: isEuk ? 2.65 : 2.35, sharp: 1.8 },   // Haste P / L7-L12 (Sítio A)
     { dir: [0, -0.5, -0.9], r: 2.15, sharp: 1.6 }                      // Dorso
   ], isBasic ? 2 : 3);
-  const largeSub = new THREE.Mesh(largeGeo, matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.15 }));
+  const largeSub = new THREE.Mesh(largeGeo, matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.15, vertexColors: true }));
   largeSub.position.set(0, 1.45, -0.15);
   largeSub.scale.set(1.18, 0.88, 0.84);
   largeSub.renderOrder = 2;
@@ -55,7 +55,7 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
     { dir: [0.85, 0.2, 0.2], r: 1.75, sharp: 1.8 },                 // Plataforma
     { dir: [0, -0.85, 0], r: 1.95, sharp: 1.6 }                    // Corpo
   ], isBasic ? 2 : 3);
-  const smallSub = new THREE.Mesh(smallGeo, matBank.makeEnzymeShell(pal.strandLead, { rimHex: pal.accent, opacity: 0.16 }));
+  const smallSub = new THREE.Mesh(smallGeo, matBank.makeEnzymeShell(pal.strandLead, { rimHex: pal.accent, opacity: 0.16, vertexColors: true }));
   smallSub.position.set(0, -1.28, -0.1);
   smallSub.scale.set(1.22, 0.62, 0.82);
   smallSub.renderOrder = 2;
@@ -120,33 +120,48 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
     });
   }
 
-  // 3 tRNAs em L esculpidos nos sítios E / P / A
+  // 3 tRNAs em L esculpidos nos sítios E / P / A convergindo ao PTC central
   const sites = [
-    { id: 'E', x: -1.45, mat: matBank.backbone, accent: matBank.muted || matBank.coil, label: 'Sítio E (Saída · tRNA descarregado)', kind: 'trna_e' },
-    { id: 'P', x: 0, mat: matBank.chains[0], accent: matBank.disulfide, label: 'Sítio P (Peptidil-tRNA)', kind: 'trna_p' },
-    { id: 'A', x: 1.45, mat: matBank.chains[1], accent: matBank.hbVal6, label: 'Sítio A (Aminoacil-tRNA entrante)', kind: 'trna_a' }
+    { id: 'E', x: -1.35, rotY: 0.18, mat: matBank.backbone, accent: matBank.muted || matBank.coil, label: 'Sítio E (Saída · tRNA descarregado)', kind: 'trna_e' },
+    { id: 'P', x: -0.10, rotY: 0.0, mat: matBank.chains[0], accent: matBank.disulfide, label: 'Sítio P (Peptidil-tRNA)', kind: 'trna_p' },
+    { id: 'A', x: 1.35, rotY: Math.PI - 0.18, mat: matBank.chains[1], accent: matBank.hbVal6, label: 'Sítio A (Aminoacil-tRNA entrante)', kind: 'trna_a' }
   ];
-  const aaGeo = new THREE.SphereGeometry(0.26, 14, 12);
+  const aaGeo = new THREE.SphereGeometry(0.24, 14, 12);
   let trnaA = null;
+  let pSiteTip = new THREE.Vector3(0.15, 1.05, 0.22);
   sites.forEach((s, idx) => {
     const activeSite = stepIdx > 0 || idx === 1;
     if (!activeSite && idx === 0) return;
-    const trna = buildTrnaLShape(THREE, s.mat, { accentMat: s.accent, detailLevel, scale: 1.05 });
+    const trna = buildTrnaLShape(THREE, s.mat, { accentMat: s.accent, detailLevel, scale: 1.02 });
     trna.position.set(s.x, 0.36, 0.14);
-    const aaMesh = new THREE.Mesh(aaGeo, idx === 2 ? matBank.basic : matBank.polar);
-    aaMesh.position.set(0.76, 0.80, 0);
-    aaMesh.userData = {
-      pickable: true,
-      pickMeta: { kind: s.kind, label: s.label, title: `Sítio ${s.id}`, subtitle: s.label, body: 'tRNA em formato de L invertido conectando o anticódon (base) ao aminoácido 3\'-CCA (topo).' }
-    };
-    trna.add(aaMesh);
+    trna.rotation.y = s.rotY;
+    if (idx > 0) {
+      const aaMesh = new THREE.Mesh(aaGeo, idx === 2 ? matBank.basic : matBank.polar);
+      aaMesh.position.set(0.74, 0.78, 0);
+      aaMesh.userData = {
+        pickable: true,
+        pickMeta: { kind: s.kind, label: s.label, title: `Sítio ${s.id}`, subtitle: s.label, body: 'tRNA em formato de L invertido conectando o anticódon (base) ao aminoácido 3\'-CCA (topo).' }
+      };
+      trna.add(aaMesh);
+      if (idx === 1) pSiteTip = new THREE.Vector3(s.x + 0.72, 0.36 + 0.78, 0.14);
+    }
     group.add(trna);
     if (idx === 2) trnaA = trna;
   });
 
-  // Cadeia polipeptídica emergindo pelo túnel em mini α-hélice
+  // Filamentos sutis de rRNA (28S/23S) no interior da subunidade maior (advanced)
+  if (detailLevel === 'advanced') {
+    const rrnaPts = [];
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 13) * Math.PI * 1.8 - 0.9;
+      rrnaPts.push(new THREE.Vector3(Math.sin(a) * 1.65, 1.45 + Math.cos(a * 2) * 0.45, -0.55 + Math.cos(a) * 0.4));
+    }
+    addTube(THREE, group, rrnaPts, 0.055, matBank.chains[5] || matBank.polar, 28);
+  }
+
+  // Cadeia polipeptídica acoplada ao Sítio P emergindo pelo túnel em mini α-hélice
   const pepLen = Math.max(3, Math.min(18, Number(stepIdx) || protein.length || 5));
-  const pepPts = [];
+  const pepPts = [pSiteTip.clone()];
   for (let i = 0; i < pepLen; i++) {
     const ang = i * 0.92;
     pepPts.push(new THREE.Vector3(
@@ -180,10 +195,12 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
   group.userData.ptc = ptc;
   group.userData.largeSub = largeSub;
   group.userData.trnaA = trnaA;
+  group.userData.supportsCutaway = true;
+  group.userData.cutawayOffset = 0.28;
   group.userData.annotations = [
     { id: 'ribo-a', anchor: [1.45, 0.9, 0.2], label: 'Sítio A (Entrada)', basicLabel: 'Sítio A', colorHex: pal.strandLead, priority: 1, cameraFocus: { target: [1.45, 0.4, 0], radius: 5.2 } },
     { id: 'ribo-p', anchor: [0.15, 0.96, 0.3], label: 'Sítio P + PTC', basicLabel: 'Sítio P (Ligação)', colorHex: '#eab308', priority: 1, cameraFocus: { target: [0.15, 0.9, 0], radius: 5.2 } },
-    { id: 'ribo-e', anchor: [-1.45, 0.6, 0.2], label: 'Sítio E (Saída)', colorHex: pal.muted, priority: 2 },
+    ...(stepIdx > 0 ? [{ id: 'ribo-e', anchor: [-1.45, 0.6, 0.2], label: 'Sítio E (Saída)', colorHex: pal.muted, priority: 2 }] : []),
     { id: 'ribo-tun', anchor: [0.15, 2.7, 0.1], label: 'Túnel Polipeptídico', basicLabel: 'Proteína Nascendo', colorHex: pal.apolar, priority: 1 }
   ];
   group.userData.legend = [

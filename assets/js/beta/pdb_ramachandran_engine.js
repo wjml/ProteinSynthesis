@@ -36,16 +36,17 @@ export function parsePdbOrCif(rawText = '') {
   const lines = text.split(/\r?\n/);
   const isCif = /(?:^|\n)\s*_atom_site\./m.test(text);
   const resMap = new Map();
+  const ssHints = {};
   let title = '';
 
   const upsertAtom = (chain, resSeq, resName, atomName, x, y, z, bFactor) => {
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return;
-    if (atomName !== 'N' && atomName !== 'CA' && atomName !== 'C') return;
+    if (atomName !== 'N' && atomName !== 'CA' && atomName !== 'C' && atomName !== 'O') return;
     const key = `${chain}:${resSeq}`;
     let entry = resMap.get(key);
     if (!entry) {
       if (resMap.size >= MAX_RESIDUES) return;
-      entry = { chain, resSeq, resName, N: null, CA: null, C: null, plddt: 0 };
+      entry = { chain, resSeq, resName, N: null, CA: null, C: null, O: null, plddt: 0 };
       resMap.set(key, entry);
     }
     entry[atomName] = { x, y, z };
@@ -119,6 +120,24 @@ export function parsePdbOrCif(rawText = '') {
         title = line.slice(10, 50).trim();
         continue;
       }
+      if (line.startsWith('HELIX ')) {
+        const ch = (line[19] || 'A').trim() || 'A';
+        const s1 = Number.parseInt(line.slice(21, 25).trim(), 10);
+        const s2 = Number.parseInt(line.slice(33, 37).trim(), 10);
+        if (Number.isFinite(s1) && Number.isFinite(s2)) {
+          for (let q = s1; q <= s2; q++) ssHints[`${ch}:${q}`] = 'H';
+        }
+        continue;
+      }
+      if (line.startsWith('SHEET ')) {
+        const ch = (line[21] || 'A').trim() || 'A';
+        const s1 = Number.parseInt(line.slice(22, 26).trim(), 10);
+        const s2 = Number.parseInt(line.slice(33, 37).trim(), 10);
+        if (Number.isFinite(s1) && Number.isFinite(s2)) {
+          for (let q = s1; q <= s2; q++) ssHints[`${ch}:${q}`] = 'E';
+        }
+        continue;
+      }
       if (!line.startsWith('ATOM  ')) continue;
       const atomName = line.slice(12, 16).trim();
       const resName = line.slice(17, 20).trim() || 'UNK';
@@ -140,7 +159,8 @@ export function parsePdbOrCif(rawText = '') {
     title: title || (isCif ? 'Estrutura mmCIF' : 'Estrutura PDB'),
     chains,
     residueCount: residues.length,
-    residues
+    residues,
+    ssHints
   };
 }
 

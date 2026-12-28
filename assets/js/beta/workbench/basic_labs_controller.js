@@ -66,6 +66,16 @@ export function createBasicLabsController({
         ariaLabel: 'Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)',
         buildScene: buildCrispr3dScene,
         onFrame: updateCrispr3dFrame,
+        onPick: (meta) => {
+          if (meta?.kind === 'crispr_mm' && Number.isInteger(meta.protoIdx)) {
+            if (crisprMismatches.has(meta.protoIdx)) crisprMismatches.delete(meta.protoIdx);
+            else crisprMismatches.add(meta.protoIdx);
+            if (lastCrisprTarget && lastCrisprCodingDna) {
+              renderCrisprMap($('crispr-map-svg'), lastCrisprCodingDna, lastCrisprTarget, { mismatches: crisprMismatches });
+            }
+            crispr3dCtrl?.render(getCrispr3dPayload(), { fit: 'none' });
+          }
+        },
         createMatBank: createMolMaterialBank
       });
       return crispr3dCtrl;
@@ -186,8 +196,15 @@ export function createBasicLabsController({
         listEl.appendChild(b);
       });
     };
-    $('crispr-scan-btn')?.addEventListener('click', runCrisprScan);
-    $('crispr-nuclease')?.addEventListener('change', runCrisprScan);
+    $('crispr-scan-btn')?.addEventListener('click', () => {
+      runCrisprScan();
+      if (crispr3dCtrl?.getMode() === '3d') crispr3dCtrl.render(getCrispr3dPayload());
+    });
+    $('crispr-nuclease')?.addEventListener('change', () => {
+      lastCrisprTarget = null;
+      runCrisprScan();
+      if (crispr3dCtrl?.getMode() === '3d') crispr3dCtrl.render(getCrispr3dPayload());
+    });
     $('crispr-include-nag')?.addEventListener('change', runCrisprScan);
     $('crispr-grna-filter')?.addEventListener('input', runCrisprScan);
     document.querySelectorAll('input[name="crispr-mode"]').forEach((r) => {
