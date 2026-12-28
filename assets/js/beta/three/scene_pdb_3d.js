@@ -1,16 +1,26 @@
 /**
  * assets/js/beta/three/scene_pdb_3d.js
- * Renderizador WebGL 3D real para arquivos .pdb / .cif (AlphaFold / RCSB PDB):
- * - Suporta até 1.200 resíduos a 60 fps via TubeGeometry por segmento contínuo + InstancedMesh
- * - Modos de representação: 'cartoon' (ribbon suave), 'backbone' (tubo + Cα), 'cpk' (esferas)
- * - Coloração por Cadeia, pLDDT (AlphaFold) ou Classe Bioquímica
+ * Renderizador WebGL 3D editorial para arquivos .pdb / .cif (AlphaFold / RCSB PDB):
+ * - Cartoon Ribbon real via transporte paralelo de Bishop (α-hélice chanfrada + folha-β com ponta de seta 3D)
+ * - Classificação secundária real via ângulos diedros (φ, ψ) de Ramachandran
+ * - Vertex Colors nativos para pLDDT (4 faixas AlphaFold), Bioquímica ou Cadeia em 1 draw call por segmento
+ * - Suporta até 1.200 resíduos a 60 fps + raycast em cada resíduo + legenda e rótulos adaptados ao Nível
  */
+
+import { computeRamachandranAngles } from '../pdb_ramachandran_engine.js';
+import { buildBishopRibbonGeometry } from './mol_primitives_3d.js';
 
 const AA3_TYPE = {
   ALA: 'Apolar', VAL: 'Apolar', LEU: 'Apolar', ILE: 'Apolar', PRO: 'Apolar', PHE: 'Apolar', TRP: 'Apolar', MET: 'Apolar',
   GLY: 'Polar', SER: 'Polar', THR: 'Polar', CYS: 'Polar', TYR: 'Polar', ASN: 'Polar', GLN: 'Polar',
   ASP: 'Ácido', GLU: 'Ácido',
   LYS: 'Básico', ARG: 'Básico', HIS: 'Básico'
+};
+
+const AA3_SCALE = {
+  GLY: 0.72, ALA: 0.82, SER: 0.86, CYS: 0.90, PRO: 0.92, THR: 0.94, VAL: 0.96,
+  ASP: 0.96, ASN: 0.96, ILE: 1.04, LEU: 1.04, GLU: 1.04, GLN: 1.04, MET: 1.06,
+  HIS: 1.08, LYS: 1.12, PHE: 1.16, ARG: 1.18, TYR: 1.20, TRP: 1.28
 };
 
 function colorForResidue(THREE, res, chainIdx, colorMode, palette) {
@@ -32,22 +42,46 @@ function colorForResidue(THREE, res, chainIdx, colorMode, palette) {
   return new THREE.Color(chainPalette[chainIdx % chainPalette.length]);
 }
 
-export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = 'chain' } = {}, matBank) {
+function classifySecondary(residues) {
+  const raw = new Array(residues.length).fill('C');
+  try {
+    const rama = computeRamachandranAngles(residues);
+    for (const pt of rama.points || []) {
+      if (pt.region === 'alpha_helix') raw[pt.index] = 'H';
+      else if (pt.region === 'beta_sheet') raw[pt.index] = 'E';
+    }
+  } catch { /* fallback coil */ }
+  // Suavização: mantém H >= 3 e E >= 2
+  const out = raw.slice();
+  for (let i = 0; i < out.length; i++) {
+    if (out[i] === 'H') {
+      const run = (out[i - 1] === 'H' ? 1 : 0) + 1 + (out[i + 1] === 'H' ? 1 : 0);
+      if (run < 2) out[i] = 'C';
+    } else if (out[i] === 'E') {
+      if (out[i - 1] !== 'E' && out[i + 1] !== 'E') out[i] = 'C';
+    }
+  }
+  return out;
+}
+
+export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = 'chain', detailLevel = 'intermediate' } = {}, matBank) {
   const group = new THREE.Group();
   const residues = (parsed?.residues || []).filter((r) => r && r.CA);
   if (!residues.length) return group;
 
-  // 1. Centralizar e normalizar escala (~10 unidades de diâmetro)
+  const ssArr = classifySecondary(residues);
+
+  // 1. Centralizar e normalizar escala (~11 unidades de diâmetro)
   let cx = 0; let cy = 0; let cz = 0;
   for (const r of residues) { cx += r.CA.x; cy += r.CA.y; cz += r.CA.z; }
   cx /= residues.length; cy /= residues.length; cz /= residues.length;
 
   let maxR = 1;
-  const centered = residues.map((r) => {
+  const centered = residues.map((r, i) => {
     const v = new THREE.Vector3(r.CA.x - cx, r.CA.y - cy, r.CA.z - cz);
     const d = v.length();
     if (d > maxR) maxR = d;
-    return { res: r, v };
+    return { res: r, v, ss: ssArr[i] || 'C', idx: i };
   });
   const scale = 5.5 / maxR;
   centered.forEach((c) => c.v.multiplyScalar(scale));
@@ -55,7 +89,7 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
   const chainOrder = [...new Set(residues.map((r) => r.chain || 'A'))];
   const chainIndexOf = (ch) => Math.max(0, chainOrder.indexOf(ch || 'A'));
 
-  // 2. Quebrar por cadeia e gaps > 5.0 Å (em coordenadas originais)
+  // 2. Quebrar por cadeia e gaps > 5.2 Å
   const segments = [];
   let curSeg = null;
   let prevRaw = null;
@@ -66,55 +100,118 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
       ? Math.hypot(raw.x - prevRaw.x, raw.y - prevRaw.y, raw.z - prevRaw.z)
       : 999;
     if (!curSeg || curSeg.chain !== ch || gap > 5.2) {
-      curSeg = { chain: ch, points: [] };
+      curSeg = { chain: ch, items: [] };
       segments.push(curSeg);
     }
-    curSeg.points.push(item.v);
+    curSeg.items.push(item);
     prevRaw = raw;
   }
 
-  // 3. Ribbon / Backbone contínuo por segmento
+  // 3. Cartoon Ribbon Bishop (com vertex colors reais pLDDT/chem/chain e ponta de seta β)
   if (repr !== 'cpk') {
-    const tubeRadius = repr === 'backbone' ? 0.08 : 0.16;
+    const subDiv = detailLevel === 'basic' ? 2 : 3;
     for (const seg of segments) {
-      if (seg.points.length < 2) continue;
-      const curve = new THREE.CatmullRomCurve3(seg.points);
-      const tubular = Math.min(260, Math.max(16, seg.points.length * 3));
-      const geom = new THREE.TubeGeometry(curve, tubular, tubeRadius, 8, false);
-      const mat = colorMode === 'plddt'
-        ? matBank.plddt[1]
-        : matBank.chains[chainIndexOf(seg.chain) % matBank.chains.length];
-      group.add(new THREE.Mesh(geom, mat));
+      if (seg.items.length < 2) continue;
+      const ptsRaw = seg.items.map((it) => it.v);
+      const curve = new THREE.CatmullRomCurve3(ptsRaw);
+      const totalSamples = Math.min(480, Math.max(12, seg.items.length * subDiv));
+      const sampledPts = [];
+      const styles = [];
+      const chIdx = chainIndexOf(seg.chain);
+
+      for (let s = 0; s <= totalSamples; s++) {
+        const u = s / totalSamples;
+        sampledPts.push(curve.getPoint(u));
+        const resPos = u * (seg.items.length - 1);
+        const rIdx = Math.min(seg.items.length - 1, Math.round(resPos));
+        const item = seg.items[rIdx];
+        const col = colorForResidue(THREE, item.res, chIdx, colorMode, matBank.palette);
+
+        if (repr === 'backbone') {
+          styles.push({ w: 0.085, h: 0.085, flat: false, color: col });
+        } else if (item.ss === 'H') {
+          styles.push({ w: 0.28, h: 0.09, flat: false, color: col });
+        } else if (item.ss === 'E') {
+          const isEndOfBeta = rIdx >= seg.items.length - 1 || seg.items[rIdx + 1]?.ss !== 'E';
+          const isPreEnd = !isEndOfBeta && (rIdx + 2 >= seg.items.length || seg.items[rIdx + 2]?.ss !== 'E');
+          const w = isEndOfBeta ? 0.10 : (isPreEnd ? 0.44 : 0.28);
+          styles.push({ w, h: 0.075, flat: true, color: col });
+        } else {
+          styles.push({ w: 0.08, h: 0.08, flat: false, color: col });
+        }
+      }
+
+      const geo = buildBishopRibbonGeometry(THREE, sampledPts, styles, detailLevel === 'basic' ? 8 : 10);
+      group.add(new THREE.Mesh(geo, matBank.vertexRibbon));
     }
   }
 
-  // 4. InstancedMesh para todos os átomos Cα (60 fps até 1.200 resíduos + raycast)
-  const radius = repr === 'cpk' ? 0.34 : (repr === 'backbone' ? 0.16 : 0.12);
-  const sphereGeo = new THREE.SphereGeometry(radius, 12, 10);
-  const instMat = new THREE.MeshStandardMaterial({
+  // 4. InstancedMesh para átomos Cα (pickable em todos os modos + CPK escalado por volume)
+  const baseRadius = repr === 'cpk' ? 0.34 : (repr === 'backbone' ? 0.15 : 0.14);
+  const sphereGeo = new THREE.SphereGeometry(baseRadius, 12, 10);
+  const instMat = new (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial)({
     color: 0xffffff,
-    roughness: 0.32,
-    metalness: 0.18
+    roughness: 0.26,
+    metalness: 0.05,
+    ...(THREE.MeshPhysicalMaterial ? { clearcoat: 0.55 } : {}),
+    ...(repr === 'cartoon' ? { transparent: true, opacity: 0.01, depthWrite: false } : {})
   });
   const instMesh = new THREE.InstancedMesh(sphereGeo, instMat, centered.length);
   const mtx = new THREE.Matrix4();
+  const qId = new THREE.Quaternion();
+  const scV = new THREE.Vector3();
   const metaList = [];
 
   for (let i = 0; i < centered.length; i++) {
-    const { res, v } = centered[i];
-    mtx.makeTranslation(v.x, v.y, v.z);
+    const { res, v, ss } = centered[i];
+    const aaScale = repr === 'cpk' ? (AA3_SCALE[String(res.resName || '').toUpperCase()] || 1.0) : 1.0;
+    scV.setScalar(aaScale);
+    mtx.compose(v, qId, scV);
     instMesh.setMatrixAt(i, mtx);
     instMesh.setColorAt(i, colorForResidue(THREE, res, chainIndexOf(res.chain), colorMode, matBank.palette));
+    const ssTag = ss === 'H' ? 'α-hélice' : (ss === 'E' ? 'Folha-β' : 'Loop');
     metaList.push({
       kind: 'pdb',
       resIdx: i,
-      label: `${res.resName} ${res.chain}:${res.resSeq}${res.plddt ? ` · pLDDT ${res.plddt.toFixed(1)}` : ''}`
+      label: `${res.resName} ${res.chain}:${res.resSeq} · ${ssTag}${res.plddt ? ` · pLDDT ${res.plddt.toFixed(1)}` : ''}`,
+      title: `${res.resName} (${res.chain}:${res.resSeq})`,
+      subtitle: `${ssTag}${res.plddt ? ` · pLDDT ${res.plddt.toFixed(1)}` : ''}`,
+      body: `Classe bioquímica: ${AA3_TYPE[String(res.resName || '').toUpperCase()] || 'Apolar'}.`
     });
   }
   instMesh.instanceMatrix.needsUpdate = true;
   if (instMesh.instanceColor) instMesh.instanceColor.needsUpdate = true;
-  instMesh.userData = { pickable: true, instanceMeta: metaList };
+  instMesh.userData = { pickable: true, pickItems: metaList, instanceMeta: metaList };
   group.add(instMesh);
+
+  // 5. Legenda cromática + Rótulos 3D + Foco Guiado
+  const pal = matBank.palette;
+  const firstPt = centered[0].v;
+  const lastPt = centered[centered.length - 1].v;
+  group.userData.annotations = [
+    { id: 'pdb-n', anchor: firstPt.clone(), label: 'N-Terminal', basicLabel: 'Início (N)', colorHex: pal.basic, priority: 1, cameraFocus: { target: firstPt.clone(), radius: 5.2 } },
+    { id: 'pdb-c', anchor: lastPt.clone(), label: 'C-Terminal', basicLabel: 'Fim (C)', colorHex: pal.danger, priority: 1, cameraFocus: { target: lastPt.clone(), radius: 5.2 } }
+  ];
+  group.userData.legend = colorMode === 'plddt'
+    ? [
+      { label: 'pLDDT >90', colorHex: '#0053d6' },
+      { label: '70–90', colorHex: '#65cbf3' },
+      { label: '50–70', colorHex: '#ffdb13' },
+      { label: '<50', colorHex: '#ff7d45' }
+    ]
+    : (colorMode === 'chem'
+      ? [
+        { label: 'Apolar', colorHex: pal.apolar },
+        { label: 'Polar', colorHex: pal.polar },
+        { label: 'Ácido', colorHex: pal.acid },
+        { label: 'Básico', colorHex: pal.basic }
+      ]
+      : chainOrder.slice(0, 4).map((ch, idx) => ({ label: `Cadeia ${ch}`, colorHex: [pal.accent, pal.strandLead, pal.strandLag, pal.apolar][idx % 4] })));
+  group.userData.focusPresets = [
+    { label: 'Visão Geral', target: [0, 0, 0], radius: 13 },
+    { label: 'N-Term', target: firstPt.clone(), radius: 5.5, advancedOnly: true },
+    { label: 'C-Term', target: lastPt.clone(), radius: 5.5, advancedOnly: true }
+  ];
 
   return group;
 }

@@ -1071,7 +1071,12 @@
     "Rótulos": "Etichette",
     "Alternar rótulos 3D (L)": "Attiva/disattiva etichette 3D (L)",
     "Visão Geral": "Panoramica",
-    "Fechar inspetor": "Chiudi ispettore"
+    "Fechar inspetor": "Chiudi ispettore",
+    "Polimerase": "Polimerasi",
+    "Topoisomerase": "Topoisomerasi",
+    "Heme Fe²⁺": "Eme Fe²⁺",
+    "Pontes H": "Legami H",
+    "Pontes de H": "Legami H"
   },
   "patterns": [
     [

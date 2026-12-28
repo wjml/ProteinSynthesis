@@ -965,7 +965,13 @@
     "Rótulos": "ラベル",
     "Alternar rótulos 3D (L)": "3Dラベルを切り替え (L)",
     "Visão Geral": "全体表示",
-    "Fechar inspetor": "インスペクターを閉じる"
+    "Fechar inspetor": "インスペクターを閉じる",
+    "Forquilha": "フォーク",
+    "Polimerase": "ポリメラーゼ",
+    "Topoisomerase": "トポイソメラーゼ",
+    "Heme Fe²⁺": "ヘム Fe²⁺",
+    "Pontes H": "水素結合",
+    "Pontes de H": "水素結合"
   },
   "patterns": [
     [

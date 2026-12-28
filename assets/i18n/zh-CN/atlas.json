@@ -965,7 +965,13 @@
     "Rótulos": "标签",
     "Alternar rótulos 3D (L)": "切换 3D 标签 (L)",
     "Visão Geral": "总览",
-    "Fechar inspetor": "关闭检查器"
+    "Fechar inspetor": "关闭检查器",
+    "Forquilha": "复制叉",
+    "Polimerase": "聚合酶",
+    "Topoisomerase": "拓扑异构酶",
+    "Heme Fe²⁺": "血红素 Fe²⁺",
+    "Pontes H": "氢键",
+    "Pontes de H": "氢键"
   },
   "patterns": [
     [

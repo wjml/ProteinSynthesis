@@ -965,7 +965,13 @@
     "Rótulos": "라벨",
     "Alternar rótulos 3D (L)": "3D 라벨 전환 (L)",
     "Visão Geral": "전체 보기",
-    "Fechar inspetor": "검사기 닫기"
+    "Fechar inspetor": "검사기 닫기",
+    "Forquilha": "복제 분기점",
+    "Polimerase": "중합효소",
+    "Topoisomerase": "토포이소머라제",
+    "Heme Fe²⁺": "헴 Fe²⁺",
+    "Pontes H": "수소결합",
+    "Pontes de H": "수소 결합"
   },
   "patterns": [
     [

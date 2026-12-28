@@ -1071,7 +1071,12 @@
     "Rótulos": "التسميات",
     "Alternar rótulos 3D (L)": "تبديل التسميات ثلاثية الأبعاد (L)",
     "Visão Geral": "نظرة عامة",
-    "Fechar inspetor": "إغلاق الفاحص"
+    "Fechar inspetor": "إغلاق الفاحص",
+    "Polimerase": "بوليميراز",
+    "Topoisomerase": "توبوإيزوميراز",
+    "Heme Fe²⁺": "هيم Fe²⁺",
+    "Pontes H": "روابط H",
+    "Pontes de H": "روابط هيدروجينية"
   },
   "patterns": [
     [

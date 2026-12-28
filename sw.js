@@ -1,7 +1,7 @@
-const CACHE_BETA = 'protein-synthesis-beta-v165';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v165';
-const CACHE_STATIC = 'protein-synthesis-static-v165';
-const CACHE_META = 'protein-synthesis-meta-v165';
+const CACHE_BETA = 'protein-synthesis-beta-v166';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v166';
+const CACHE_STATIC = 'protein-synthesis-static-v166';
+const CACHE_META = 'protein-synthesis-meta-v166';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 let offlineAuthCache = null;
@@ -114,6 +114,7 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/pdb_ramachandran_engine.js',
   './assets/js/beta/three/three_bridge.js',
   './assets/js/beta/three/mol_materials_3d.js',
+  './assets/js/beta/three/mol_primitives_3d.js',
   './assets/js/beta/three/mol_annotations_3d.js',
   './assets/js/beta/three/mol_stage_3d.js',
   './assets/js/beta/three/scene_protein_3d.js',

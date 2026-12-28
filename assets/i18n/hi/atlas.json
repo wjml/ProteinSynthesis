@@ -965,7 +965,13 @@
     "Rótulos": "लेबल",
     "Alternar rótulos 3D (L)": "3D लेबल टॉगल करें (L)",
     "Visão Geral": "अवलोकन",
-    "Fechar inspetor": "इंस्पेक्टर बंद करें"
+    "Fechar inspetor": "इंस्पेक्टर बंद करें",
+    "Forquilha": "फोर्क",
+    "Polimerase": "पॉलीमरेज़",
+    "Topoisomerase": "टोपोआइसोमरेज़",
+    "Heme Fe²⁺": "हीम Fe²⁺",
+    "Pontes H": "H-बंध",
+    "Pontes de H": "हाइड्रोजन बंध"
   },
   "patterns": [
     [

@@ -182,7 +182,7 @@
     "Genetics": "Genetics",
     "203(3): 1027–1067 — Replissomo eucariótico (CMG, Pol α/δ/ε, PCNA, FEN1).": "203(3): 1027–1067 — यूकैरियोटिक रेप्लिसोम (CMG, Pol α/δ/ε, PCNA, FEN1)।",
     "Origem": "उद्गम",
-    "Forquilha": "द्विशाख",
+    "Forquilha": "फोर्क",
     "Maturação": "परिपक्वता",
     "Simular Erro (Exo)": "त्रुटि अनुकरण (Exo)",
     "Transcrever DNA →": "DNA अनुलेखन →",
@@ -1071,7 +1071,12 @@
     "Rótulos": "लेबल",
     "Alternar rótulos 3D (L)": "3D लेबल टॉगल करें (L)",
     "Visão Geral": "अवलोकन",
-    "Fechar inspetor": "इंस्पेक्टर बंद करें"
+    "Fechar inspetor": "इंस्पेक्टर बंद करें",
+    "Polimerase": "पॉलीमरेज़",
+    "Topoisomerase": "टोपोआइसोमरेज़",
+    "Heme Fe²⁺": "हीम Fe²⁺",
+    "Pontes H": "H-बंध",
+    "Pontes de H": "हाइड्रोजन बंध"
   },
   "patterns": [
     [

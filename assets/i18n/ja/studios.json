@@ -182,7 +182,7 @@
     "Genetics": "Genetics",
     "203(3): 1027–1067 — Replissomo eucariótico (CMG, Pol α/δ/ε, PCNA, FEN1).": "203(3): 1027–1067 — 真核生物レプリソーム（CMG、Pol α/δ/ε、PCNA、FEN1）。",
     "Origem": "複製起点",
-    "Forquilha": "複製フォーク",
+    "Forquilha": "フォーク",
     "Maturação": "成熟",
     "Simular Erro (Exo)": "エラー検証（Exo）",
     "Transcrever DNA →": "DNAを転写 →",
@@ -1071,7 +1071,12 @@
     "Rótulos": "ラベル",
     "Alternar rótulos 3D (L)": "3Dラベルを切り替え (L)",
     "Visão Geral": "全体表示",
-    "Fechar inspetor": "インスペクターを閉じる"
+    "Fechar inspetor": "インスペクターを閉じる",
+    "Polimerase": "ポリメラーゼ",
+    "Topoisomerase": "トポイソメラーゼ",
+    "Heme Fe²⁺": "ヘム Fe²⁺",
+    "Pontes H": "水素結合",
+    "Pontes de H": "水素結合"
   },
   "patterns": [
     [

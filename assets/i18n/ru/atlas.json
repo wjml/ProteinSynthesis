@@ -965,7 +965,13 @@
     "Rótulos": "Метки",
     "Alternar rótulos 3D (L)": "Переключить 3D-метки (L)",
     "Visão Geral": "Обзор",
-    "Fechar inspetor": "Закрыть инспектор"
+    "Fechar inspetor": "Закрыть инспектор",
+    "Forquilha": "Вилка",
+    "Polimerase": "Полимераза",
+    "Topoisomerase": "Топоизомераза",
+    "Heme Fe²⁺": "Гем Fe²⁺",
+    "Pontes H": "H-связи",
+    "Pontes de H": "Водородные связи"
   },
   "patterns": [
     [

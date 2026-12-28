@@ -965,7 +965,13 @@
     "Rótulos": "Étiquettes",
     "Alternar rótulos 3D (L)": "Basculer les étiquettes 3D (L)",
     "Visão Geral": "Vue Générale",
-    "Fechar inspetor": "Fermer l'inspecteur"
+    "Fechar inspetor": "Fermer l'inspecteur",
+    "Forquilha": "Fourche",
+    "Polimerase": "Polymérase",
+    "Topoisomerase": "Topoisomérase",
+    "Heme Fe²⁺": "Hème Fe²⁺",
+    "Pontes H": "Liaisons H",
+    "Pontes de H": "Liaisons H"
   },
   "patterns": [
     [

@@ -1071,7 +1071,12 @@
     "Rótulos": "Labels",
     "Alternar rótulos 3D (L)": "3D-Labels umschalten (L)",
     "Visão Geral": "Übersicht",
-    "Fechar inspetor": "Inspektor schließen"
+    "Fechar inspetor": "Inspektor schließen",
+    "Polimerase": "Polymerase",
+    "Topoisomerase": "Topoisomerase",
+    "Heme Fe²⁺": "Häm Fe²⁺",
+    "Pontes H": "H-Brücken",
+    "Pontes de H": "H-Brücken"
   },
   "patterns": [
     [
