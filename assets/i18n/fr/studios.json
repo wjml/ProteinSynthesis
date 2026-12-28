@@ -1042,7 +1042,24 @@
     "Exportar figura em PNG": "Exporter la figure en PNG",
     "Arquivo excede o limite de 2 MB para visualização 3D local.": "Le fichier dépasse la limite de 2 Mo pour la visualisation 3D locale.",
     "Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.": "Aucun atome Cα trouvé dans le fichier .pdb/.cif sélectionné.",
-    "Falha ao interpretar arquivo .pdb/.cif.": "Échec de l’analyse du fichier .pdb/.cif."
+    "Falha ao interpretar arquivo .pdb/.cif.": "Échec de l’analyse du fichier .pdb/.cif.",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Ribbon": "Ruban",
+    "Backbone": "Squelette",
+    "CPK": "CPK",
+    "Bioquímica": "Biochimie",
+    "Cadeia": "Chaîne",
+    "pLDDT": "pLDDT",
+    "Auto-girar": "Rotation auto",
+    "Resetar câmera": "Réinitialiser caméra",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Basculer entre 3D WebGL (Three.js) et 2D Vectoriel",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL indisponible sur cet appareil — affichage en mode 2D vectoriel.",
+    "Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado": "Scène 3D interactive de structure protéique — faites glisser pour tourner ou utilisez les flèches",
+    "Controles do palco 3D": "Contrôles de la scène 3D",
+    "Representação 3D": "Représentation 3D",
+    "Coloração 3D": "Coloration 3D",
+    "Resetar câmera (R)": "Réinitialiser la caméra (R)"
   },
   "patterns": [
     [

@@ -1042,7 +1042,24 @@
     "Exportar figura em PNG": "Export figure as PNG",
     "Arquivo excede o limite de 2 MB para visualização 3D local.": "File exceeds the 2 MB limit for local 3D visualization.",
     "Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.": "No Cα atoms found in the selected .pdb/.cif file.",
-    "Falha ao interpretar arquivo .pdb/.cif.": "Failed to parse .pdb/.cif file."
+    "Falha ao interpretar arquivo .pdb/.cif.": "Failed to parse .pdb/.cif file.",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Ribbon": "Ribbon",
+    "Backbone": "Backbone",
+    "CPK": "CPK",
+    "Bioquímica": "Biochemistry",
+    "Cadeia": "Chain",
+    "pLDDT": "pLDDT",
+    "Auto-girar": "Auto-rotate",
+    "Resetar câmera": "Reset camera",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Switch between 3D WebGL (Three.js) and 2D Vector",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL unavailable on this device — showing 2D vector mode.",
+    "Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado": "Interactive 3D protein structure stage — drag to rotate or use arrow keys",
+    "Controles do palco 3D": "3D stage controls",
+    "Representação 3D": "3D representation",
+    "Coloração 3D": "3D coloring",
+    "Resetar câmera (R)": "Reset camera (R)"
   },
   "patterns": [
     [

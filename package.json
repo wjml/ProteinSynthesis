@@ -12,6 +12,7 @@
     "start:cluster": "node src/server/cluster.js",
     "dev": "node server.js",
     "build": "node scripts/build_prod.mjs",
+    "build:vendor": "node scripts/build_vendor_three.mjs",
     "build:fast": "node scripts/build_prod.mjs --no-obfuscate",
     "admin:hash": "node scripts/hash_admin_password.mjs",
     "load:test": "node scripts/load_test.mjs",
@@ -35,6 +36,7 @@
     "@playwright/test": "^1.62.0",
     "esbuild": "^0.28.2",
     "javascript-obfuscator": "^5.12.1",
-    "playwright": "^1.62.0"
+    "playwright": "^1.62.0",
+    "three": "^0.188.0"
   }
 }

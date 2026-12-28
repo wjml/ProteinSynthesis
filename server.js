@@ -633,7 +633,7 @@ export function createApp(cfg = env) {
       setHeaders: (res) => { res.setHeader('Cache-Control', 'no-cache'); }
     }));
     // Bloqueio explícito de fontes brutos da aplicação principal quando servindo dist/
-    app.use(['/assets/js/beta', '/assets/js/shared', '/assets/style/beta', '/assets/style/beta.css', '/assets/style/fonts.css'], (req, res) => {
+    app.use(['/assets/js/beta', '/assets/js/shared', '/assets/js/vendor', '/assets/style/beta', '/assets/style/beta.css', '/assets/style/fonts.css'], (req, res) => {
       return res.status(404).end();
     });
     app.use('/assets', express.static(path.join(distDir, 'assets'), {

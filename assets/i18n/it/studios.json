@@ -1042,7 +1042,24 @@
     "Exportar figura em PNG": "Esporta figura in PNG",
     "Arquivo excede o limite de 2 MB para visualização 3D local.": "Il file supera il limite di 2 MB per la visualizzazione 3D locale.",
     "Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.": "Nessun atomo Cα trovato nel file .pdb/.cif selezionato.",
-    "Falha ao interpretar arquivo .pdb/.cif.": "Impossibile analizzare il file .pdb/.cif."
+    "Falha ao interpretar arquivo .pdb/.cif.": "Impossibile analizzare il file .pdb/.cif.",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Ribbon": "Nastro",
+    "Backbone": "Scheletro",
+    "CPK": "CPK",
+    "Bioquímica": "Biochimica",
+    "Cadeia": "Catena",
+    "pLDDT": "pLDDT",
+    "Auto-girar": "Rotazione auto",
+    "Resetar câmera": "Reimposta camera",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Alterna tra 3D WebGL (Three.js) e 2D Vettoriale",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL non disponibile su questo dispositivo — visualizzazione 2D vettoriale.",
+    "Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado": "Palco 3D interattivo di struttura proteica — trascina per ruotare o usa le frecce",
+    "Controles do palco 3D": "Controlli del palco 3D",
+    "Representação 3D": "Rappresentazione 3D",
+    "Coloração 3D": "Colorazione 3D",
+    "Resetar câmera (R)": "Reimposta camera (R)"
   },
   "patterns": [
     [

@@ -1042,7 +1042,24 @@
     "Exportar figura em PNG": "导出 PNG 图像",
     "Arquivo excede o limite de 2 MB para visualização 3D local.": "文件超过本地 3D 可视化的 2 MB 限制。",
     "Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.": "在所选 .pdb/.cif 文件中未找到 Cα 原子。",
-    "Falha ao interpretar arquivo .pdb/.cif.": "解析 .pdb/.cif 文件失败。"
+    "Falha ao interpretar arquivo .pdb/.cif.": "解析 .pdb/.cif 文件失败。",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Ribbon": "飘带",
+    "Backbone": "主链",
+    "CPK": "CPK",
+    "Bioquímica": "生物化学",
+    "Cadeia": "链",
+    "pLDDT": "pLDDT",
+    "Auto-girar": "自动旋转",
+    "Resetar câmera": "重置视角",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "在 3D WebGL (Three.js) 和 2D 矢量模式间切换",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 正在显示 2D 矢量模式。",
+    "Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado": "交互式 3D 蛋白质结构舞台 — 拖动旋转或使用方向键",
+    "Controles do palco 3D": "3D 舞台控制",
+    "Representação 3D": "3D 表示方式",
+    "Coloração 3D": "3D 着色",
+    "Resetar câmera (R)": "重置视角 (R)"
   },
   "patterns": [
     [

@@ -3504,6 +3504,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
           <button type="button" class="beta-btn-mini active" data-studio-switch="structure" aria-current="page">4 Estrutura</button>
         </nav>
         <div class="repl-head-tools">
+          <button type="button" class="beta-btn-mini prot-view-3d-btn" id="prot-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span></button>
           <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_structure" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
           <button type="button" class="beta-btn-mini" id="prot-tts-btn" aria-pressed="false" title="Ouvir explicação do nível atual"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
           <button type="button" class="beta-btn-mini" id="prot-close-btn" aria-label="Fechar">✕</button>
@@ -3521,6 +3522,24 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
       <div class="studio-stage-main">
         <div class="prot-stage-wrap atlas-svg-stage">
           <svg id="prot-struct-svg" class="prot-struct-svg" viewBox="0 0 860 340" role="region" aria-label="Visualização interativa dos quatro níveis estruturais polipeptídicos"></svg>
+          <div id="prot-stage-3d" class="three-stage-host" hidden>
+            <div id="prot-canvas-3d" class="three-canvas-slot" tabindex="0" role="application" aria-label="Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado"></div>
+            <div class="three-stage-hud" role="toolbar" aria-label="Controles do palco 3D">
+              <select id="prot-3d-repr" class="beta-btn-mini" aria-label="Representação 3D">
+                <option value="cartoon" selected>Ribbon</option>
+                <option value="backbone">Backbone</option>
+                <option value="cpk">CPK</option>
+              </select>
+              <select id="prot-3d-color" class="beta-btn-mini" aria-label="Coloração 3D">
+                <option value="chem" selected>Bioquímica</option>
+                <option value="chain">Cadeia</option>
+                <option value="plddt">pLDDT</option>
+              </select>
+              <button type="button" class="beta-btn-mini active" id="prot-3d-spin-btn" aria-pressed="true" title="Auto-girar"><i class="fas fa-redo" aria-hidden="true"></i> Auto-girar</button>
+              <button type="button" class="beta-btn-mini" id="prot-3d-reset-cam-btn" title="Resetar câmera (R)"><i class="fas fa-undo" aria-hidden="true"></i> Resetar câmera</button>
+            </div>
+            <div id="prot-3d-tooltip" class="three-tooltip" hidden></div>
+          </div>
         </div>
       </div>
 

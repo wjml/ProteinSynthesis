@@ -1042,7 +1042,24 @@
     "Exportar figura em PNG": "図を PNG として書き出す",
     "Arquivo excede o limite de 2 MB para visualização 3D local.": "ファイルサイズがローカル 3D 表示の上限（2 MB）を超えています。",
     "Nenhum átomo Cα encontrado no arquivo .pdb/.cif selecionado.": "選択された .pdb/.cif ファイルに Cα 原子が見つかりません。",
-    "Falha ao interpretar arquivo .pdb/.cif.": ".pdb/.cif ファイルの解析に失敗しました。"
+    "Falha ao interpretar arquivo .pdb/.cif.": ".pdb/.cif ファイルの解析に失敗しました。",
+    "3D WebGL": "3D WebGL",
+    "2D SVG": "2D SVG",
+    "Ribbon": "リボン",
+    "Backbone": "主鎖",
+    "CPK": "CPK",
+    "Bioquímica": "生化学",
+    "Cadeia": "鎖",
+    "pLDDT": "pLDDT",
+    "Auto-girar": "自動回転",
+    "Resetar câmera": "カメラをリセット",
+    "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js) と 2D ベクターを切り替え",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "このデバイスではWebGLを利用できません — 2Dベクターモードを表示しています。",
+    "Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado": "インタラクティブ3Dタンパク質構造ステージ — ドラッグで回転、または矢印キーで操作",
+    "Controles do palco 3D": "3Dステージコントロール",
+    "Representação 3D": "3D表示形式",
+    "Coloração 3D": "3D配色",
+    "Resetar câmera (R)": "カメラをリセット (R)"
   },
   "patterns": [
     [

@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 import { env } from '../src/server/env.js';
+import { buildVendorThree } from './build_vendor_three.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -81,6 +82,7 @@ function walkFiles(dir, out = []) {
 
 function classifyChunkTier(fileName, inputPaths = [], { workerJsName, appJsName }) {
   if (fileName === workerJsName || fileName === appJsName) return 'S';
+  if (inputPaths.some((p) => /assets[\\/]js[\\/]vendor[\\/]/i.test(p))) return 'V';
   if (inputPaths.some((p) => HOT_RENDERER_INPUT_RE.test(p))) return 'H';
   if (inputPaths.some((p) => SENSITIVE_INPUT_RE.test(p))) return 'S';
   return 'M';
@@ -179,7 +181,11 @@ export async function buildProd(opts = {}) {
     .digest('hex')
     .slice(0, 16);
 
-  // 1. Limpar e recriar dist/
+  // 1. Limpar e recriar dist/ (+ garantir vendor three.bundle.mjs)
+  const vendorThreePath = path.join(ROOT, 'assets', 'js', 'vendor', 'three.bundle.mjs');
+  if (!fs.existsSync(vendorThreePath)) {
+    await buildVendorThree({ silent: Boolean(opts.silent) });
+  }
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(bundleDir, { recursive: true });
   fs.mkdirSync(fragmentsDir, { recursive: true });
@@ -201,6 +207,27 @@ export async function buildProd(opts = {}) {
   const workerHash = sha256Hex8(workerCode);
   const workerJsName = `w-${workerHash}.js`;
   fs.writeFileSync(path.join(bundleDir, workerJsName), workerCode, 'utf8');
+
+  // 2b. Copiar vendor Three.js pré-bundlado como chunk externo imutável (Tier V, sem ofuscação)
+  const threeCode = fs.readFileSync(vendorThreePath, 'utf8');
+  if (FORBIDDEN_EVAL_RE.test(threeCode)) {
+    throw new Error('[build] Código proibido pela CSP (eval/new Function) detectado no vendor three.');
+  }
+  const threeHash = sha256Hex8(threeCode);
+  const vendorThreeJsName = `v-three-${threeHash}.js`;
+  const vendorThreeOut = path.join(bundleDir, vendorThreeJsName);
+  fs.writeFileSync(vendorThreeOut, threeCode, 'utf8');
+  execFileSync(process.execPath, ['--check', vendorThreeOut], { stdio: 'pipe' });
+
+  const externalizeVendorThreePlugin = {
+    name: 'externalize-vendor-three',
+    setup(build) {
+      build.onResolve({ filter: /vendor[\\/]three\.bundle\.mjs$/ }, () => ({
+        path: `./${vendorThreeJsName}`,
+        external: true
+      }));
+    }
+  };
 
   // 3. Build do App principal ESM com code-splitting + injeção do nome do worker + strip de PI do cofre
   const rewriteWorkerPlugin = {
@@ -250,7 +277,7 @@ export async function buildProd(opts = {}) {
     entryNames: 'app.[hash]',
     chunkNames: 'c-[hash]',
     metafile: true,
-    plugins: [rewriteWorkerPlugin, stripVaultDataPlugin]
+    plugins: [rewriteWorkerPlugin, externalizeVendorThreePlugin, stripVaultDataPlugin]
   });
 
   const inputsByFile = new Map();
@@ -271,8 +298,8 @@ export async function buildProd(opts = {}) {
   const appEntrySrc = fs.readFileSync(appEntryPath, 'utf8');
   fs.writeFileSync(appEntryPath, `${appEntrySrc}\nglobalThis[Symbol.for("ps.build.wm")]="${watermarkHex}";`, 'utf8');
 
-  // 4. Ofuscação seletiva em 3 tiers orientada por metafile (CSP-safe, 60 fps garantidos)
-  const tierCounts = { H: 0, M: 0, S: 0 };
+  // 4. Ofuscação seletiva em 3 tiers + Tier V (vendor WebGL sem ofuscação, 60 fps garantidos)
+  const tierCounts = { H: 0, M: 0, S: 0, V: 1 };
   const allBundleJs = [workerJsName, appJsName, ...chunkJsNames];
   for (const fileName of allBundleJs) {
     const fullPath = path.join(bundleDir, fileName);
@@ -281,7 +308,7 @@ export async function buildProd(opts = {}) {
     const tier = classifyChunkTier(fileName, inputsByFile.get(fileName) || [], { workerJsName, appJsName });
     tierCounts[tier] += 1;
 
-    if (obfuscateLevel !== 'none') {
+    if (obfuscateLevel !== 'none' && tier !== 'V') {
       const obfOpts = getObfuscationOptions({
         level: obfuscateLevel,
         tier,
@@ -432,6 +459,7 @@ export async function buildProd(opts = {}) {
     './assets/images/icon-192.png'
   ];
   const distLazyManifestAssets = [
+    `./assets/b/${vendorThreeJsName}`,
     ...chunkJsNames.map((f) => `./assets/b/${f}`),
     ...lazyFontFiles,
     './assets/images/icon-512.png'
@@ -506,6 +534,7 @@ export async function buildProd(opts = {}) {
     entry: {
       appJs: appJsName,
       workerJs: workerJsName,
+      vendorThreeJs: vendorThreeJsName,
       betaCss: betaCssName,
       fontsCss: fontsCssName
     },

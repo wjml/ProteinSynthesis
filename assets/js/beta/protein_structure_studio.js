@@ -38,6 +38,14 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   const hudBondsEl = document.getElementById('prot-hud-bonds');
   const hudFoldEl = document.getElementById('prot-hud-fold');
   const svgEl = document.getElementById('prot-struct-svg');
+  const view3dBtn = document.getElementById('prot-view-3d-btn');
+  const stage3dEl = document.getElementById('prot-stage-3d');
+  const canvas3dEl = document.getElementById('prot-canvas-3d');
+  const repr3dSel = document.getElementById('prot-3d-repr');
+  const color3dSel = document.getElementById('prot-3d-color');
+  const spin3dBtn = document.getElementById('prot-3d-spin-btn');
+  const resetCam3dBtn = document.getElementById('prot-3d-reset-cam-btn');
+  const tooltip3dEl = document.getElementById('prot-3d-tooltip');
   const denatBox = document.getElementById('prot-denat-box');
   const tempSlider = document.getElementById('prot-temp-slider');
   const tempValEl = document.getElementById('prot-temp-val');
@@ -90,8 +98,18 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     lastStatusText: '',
     allostericT: 1,
     allostericRaf: 0,
-    lastResidues: []
+    lastResidues: [],
+    viewMode: '2d',
+    repr3d: 'cartoon',
+    color3d: 'chem',
+    autoSpin3d: true,
+    loadedPdb: null
   };
+
+  let stage3d = null;
+  let threeMods = null;
+  let matBank3d = null;
+  let thermal3dPhase = 0;
 
   const levelTargets = { 1: 0, 2: 100, 3: 200, 4: 300 };
 
@@ -228,7 +246,155 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     svgEl, dialog, st, computeCurrentData, onLevelView, syncThermalLoop,
     ui: { kickerEl, tabsRoot, denatBox, hbBox, cureHbsBtn, hbaBtn, hbsBtn, hudModelEl, hudBondsEl, hudFoldEl, scrubber, scrubberLabel, statusEl }
   });
-  const renderSvg = () => psRenderer.render();
+
+  const disposeStage3d = () => {
+    matBank3d?.dispose?.();
+    matBank3d = null;
+    stage3d?.dispose?.();
+    stage3d = null;
+    if (tooltip3dEl) tooltip3dEl.hidden = true;
+  };
+
+  const render3dScene = () => {
+    if (st.viewMode !== '3d' || !stage3d || !threeMods) return;
+    const { THREE, createMolMaterialBank, readThemePalette3d, buildProtein3dScene, buildPdb3dScene } = threeMods;
+    if (!matBank3d) matBank3d = createMolMaterialBank(THREE, readThemePalette3d());
+    let group;
+    if (st.loadedPdb) {
+      group = buildPdb3dScene(THREE, st.loadedPdb, { repr: st.repr3d, colorMode: st.color3d }, matBank3d);
+    } else {
+      const { model, ss, forces } = computeCurrentData();
+      group = buildProtein3dScene(THREE, {
+        model,
+        ss,
+        forces,
+        level: st.level,
+        progress: st.progress,
+        betaMode: st.betaMode,
+        tempC: st.tempC,
+        pH: st.pH,
+        hasDtt: st.hasDtt,
+        hasUrea: st.hasUrea,
+        allostericT: st.allostericT,
+        repr: st.repr3d,
+        colorMode: st.color3d
+      }, matBank3d);
+    }
+    stage3d.setSceneGroup(group, { fit: true });
+    stage3d.setAutoSpin(st.autoSpin3d);
+  };
+
+  const setViewMode = async (mode) => {
+    const next = mode === '3d' ? '3d' : '2d';
+    st.viewMode = next;
+    const is3d = next === '3d';
+    if (view3dBtn) {
+      view3dBtn.setAttribute('aria-pressed', String(is3d));
+      view3dBtn.classList.toggle('is-3d-active', is3d);
+      const lbl = view3dBtn.querySelector('span');
+      if (lbl) lbl.textContent = is3d ? '2D SVG' : '3D WebGL';
+    }
+    if (!is3d) {
+      if (stage3dEl) stage3dEl.hidden = true;
+      if (svgEl) svgEl.hidden = false;
+      stage3d?.pause();
+      if (tooltip3dEl) tooltip3dEl.hidden = true;
+      return;
+    }
+    if (!stage3dEl || !canvas3dEl) return;
+    if (svgEl) svgEl.hidden = true;
+    stage3dEl.hidden = false;
+    try {
+      if (!threeMods) {
+        const [stageMod, matMod, protMod, pdbMod] = await Promise.all([
+          import('./three/mol_stage_3d.js'),
+          import('./three/mol_materials_3d.js'),
+          import('./three/scene_protein_3d.js'),
+          import('./three/scene_pdb_3d.js')
+        ]);
+        threeMods = {
+          THREE: stageMod.THREE,
+          createMolStage3d: stageMod.createMolStage3d,
+          createMolMaterialBank: matMod.createMolMaterialBank,
+          readThemePalette3d: matMod.readThemePalette3d,
+          buildProtein3dScene: protMod.buildProtein3dScene,
+          updateThermalVibration: protMod.updateThermalVibration,
+          buildPdb3dScene: pdbMod.buildPdb3dScene
+        };
+      }
+      if (!stage3d) {
+        stage3d = threeMods.createMolStage3d(canvas3dEl, {
+          onPick: (meta) => {
+            if (meta?.kind !== 'residue' || !Number.isInteger(meta.resIdx)) return;
+            const aa = st.lastResidues[meta.resIdx];
+            if (!aa || !onInspectAa) return;
+            onInspectAa({
+              pos: meta.resIdx + 1,
+              aa: aa.aa,
+              code3: aa.code3 || aa.aa,
+              name: aa.name || aa.aa,
+              type: aa.type || 'Apolar',
+              kd: aa.kd ?? 0,
+              mw: aa.mw ?? 110,
+              codon: aa.codon || ''
+            });
+          },
+          onHover: (meta, cx, cy) => {
+            if (!tooltip3dEl) return;
+            if (!meta?.label) { tooltip3dEl.hidden = true; return; }
+            tooltip3dEl.textContent = meta.label;
+            const rect = stage3dEl.getBoundingClientRect();
+            tooltip3dEl.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
+            tooltip3dEl.style.top = `${Math.max(8, cy - rect.top - 28)}px`;
+            tooltip3dEl.hidden = false;
+          },
+          onFallback: () => {
+            setViewMode('2d');
+            if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
+          },
+          onFrame: (group, dt) => {
+            if (st.level === 3 && st.tempC > 42 && !st.loadedPdb) {
+              thermal3dPhase += dt * (2.2 + ((st.tempC - 42) / 55) * 3.8);
+              threeMods.updateThermalVibration(group, thermal3dPhase, st.tempC);
+            }
+          }
+        });
+      }
+      if (!stage3d) return;
+      stage3d.resume();
+      stage3d.resize();
+      render3dScene();
+    } catch {
+      setViewMode('2d');
+      if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
+    }
+  };
+
+  view3dBtn?.addEventListener('click', () => { setViewMode(st.viewMode === '3d' ? '2d' : '3d'); });
+  repr3dSel?.addEventListener('change', () => { st.repr3d = repr3dSel.value || 'cartoon'; render3dScene(); });
+  color3dSel?.addEventListener('change', () => { st.color3d = color3dSel.value || 'chem'; render3dScene(); });
+  spin3dBtn?.addEventListener('click', () => {
+    st.autoSpin3d = !st.autoSpin3d;
+    spin3dBtn.classList.toggle('active', st.autoSpin3d);
+    spin3dBtn.setAttribute('aria-pressed', String(st.autoSpin3d));
+    stage3d?.setAutoSpin(st.autoSpin3d);
+  });
+  resetCam3dBtn?.addEventListener('click', () => { stage3d?.resetCamera(); });
+  if (typeof window !== 'undefined') {
+    window.addEventListener('beta:settings-changed', () => {
+      if (st.viewMode === '3d' && stage3d && threeMods) {
+        stage3d.syncTheme();
+        matBank3d?.dispose?.();
+        matBank3d = threeMods.createMolMaterialBank(threeMods.THREE, threeMods.readThemePalette3d());
+        render3dScene();
+      }
+    });
+  }
+
+  const renderSvg = () => {
+    psRenderer.render();
+    if (st.viewMode === '3d') render3dScene();
+  };
 
   const animateToProgress = (targetP, { durationMs = null } = {}) => {
     stopAnim();
@@ -298,6 +464,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   tabsRoot?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-prot-level]');
     if (!btn) return;
+    st.loadedPdb = null;
     const lv = Number(btn.dataset.protLevel) || 1;
     stopAnim();
     stopThermal();
@@ -601,6 +768,10 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   nextBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(levelTargets[Math.min(4, st.level + 1)]); });
   resetBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(0); });
   document.getElementById('prot-export-png-btn')?.addEventListener('click', () => {
+    if (st.viewMode === '3d' && stage3d) {
+      stage3d.exportPng('estrutura-proteica-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Estrutura Polipeptídica 3D (WebGL)');
+      return;
+    }
     exportSvgAsPng(svgEl, 'estrutura-proteica-proteinsynthesis.png', { scale: 2, withBg: true, caption: 'ProteinSynthesis 3.0 · Estrutura Polipeptídica (1ª–4ª Ordem)' });
   });
   document.getElementById('prot-export-svg-btn')?.addEventListener('click', () => {
@@ -629,7 +800,9 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       stopAnim();
       stopThermal();
       stopAllosteric();
+      st.loadedPdb = parsed;
       const res = renderPdbBackboneSvg(svgEl, parsed);
+      if (st.viewMode === '3d') render3dScene();
       const r = res?.rama;
       st.lastStatusText = `Estrutura 3D carregada (${parsed.format.toUpperCase()}): ${parsed.title} · ${parsed.residueCount} resíduos (${parsed.chains.length} cadeia(s)) · Ramachandran α ${r?.alphaPct ?? 0}% / β ${r?.betaPct ?? 0}% / Fav ${r?.favoredPct ?? 0}%.`;
       if (statusEl) statusEl.textContent = st.lastStatusText;
@@ -649,14 +822,16 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   });
 
   bindTtsButton(ttsBtn, () => st.lastStatusText);
-  closeBtn?.addEventListener('click', () => { stopAnim(); stopThermal(); stopAllosteric(); solventFx?.stop(); cancelAllTts(); dialog.close(); });
-  dialog.addEventListener('close', () => { stopAnim(); stopThermal(); stopAllosteric(); solventFx?.stop(); cancelAllTts(); });
+  closeBtn?.addEventListener('click', () => { stopAnim(); stopThermal(); stopAllosteric(); disposeStage3d(); solventFx?.stop(); cancelAllTts(); dialog.close(); });
+  dialog.addEventListener('close', () => { stopAnim(); stopThermal(); stopAllosteric(); disposeStage3d(); solventFx?.stop(); cancelAllTts(); });
 
   return {
     openModal: (initialLevel = 1) => {
       stopAnim();
       stopThermal();
       stopAllosteric();
+      st.loadedPdb = null;
+      setViewMode('2d');
       st.preset = 'workbench';
       st.forceHbS = false;
       st.allostericT = 1;
@@ -690,6 +865,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       stopAnim();
       stopThermal();
       stopAllosteric();
+      disposeStage3d();
       solventFx?.stop();
       cancelAllTts();
       psRenderer.clear();
