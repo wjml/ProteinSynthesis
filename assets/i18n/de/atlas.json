@@ -1022,5 +1022,10 @@
       "^Pipeline clínico (.+)$",
       "Klinische Pipeline $1"
     ]
-  ]
+  ],
+  "3D WebGL": "3D WebGL",
+  "2D SVG": "2D SVG",
+  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Zwischen 3D WebGL (Three.js) und 2D Vektor wechseln",
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL auf diesem Gerät nicht verfügbar — 2D-Vektormodus wird angezeigt.",
+  "Explorar em 3D": "In 3D erkunden"
 }

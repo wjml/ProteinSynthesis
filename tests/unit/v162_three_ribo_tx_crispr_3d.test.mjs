@@ -87,7 +87,7 @@ test('v162: beta.html, sw.js e i18n (11 idiomas) registram cenas 3D do Ribossomo
     assert.ok(html.includes(`id="${id}"`), `beta.html must include #${id}`);
   }
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.ok(sw.includes('protein-synthesis-beta-v162'), 'sw.js must be v162');
+  assert.ok(/protein-synthesis-beta-v16[2-9]/.test(sw), 'sw.js must be >= v162');
   for (const f of ['scene_ribosome_3d.js', 'scene_transcription_3d.js', 'scene_crispr_3d.js']) {
     assert.ok(sw.includes(`./assets/js/beta/three/${f}`), `sw.js must register ${f}`);
   }

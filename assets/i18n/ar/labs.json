@@ -1787,5 +1787,7 @@
   "3D WebGL": "3D WebGL",
   "2D SVG": "2D SVG",
   "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "التبديل بين 3D WebGL (Three.js) و2D متجه",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL غير متاح على هذا الجهاز — يتم عرض الوضع المتجه ثنائي الأبعاد."
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL غير متاح على هذا الجهاز — يتم عرض الوضع المتجه ثنائي الأبعاد.",
+  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "الكروماتين والنيوكليوسومات ثلاثية الأبعاد التفاعلية (اسحب للتدوير، مرر للتكبير)",
+  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "طي الحمض النووي الريبي ثلاثي الأبعاد التفاعلي (اسحب للتدوير، مرر للتكبير)"
 }

@@ -35,6 +35,7 @@ import {
   renderRepeatsSvg
 } from './advanced_genomics_renderers.js';
 import { $ } from './core/dom_utils.js';
+import { hydrateIcons } from './icons.js';
 
 export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSendToAcmg, onSendToWorkbench, showBetaToast } = {}) {
   const mounted = new Set();
@@ -44,6 +45,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     mounted.add('regulation');
 
     // Sub-abas de Regulação & Reparo
+    let epi3dCtrl = null;
     document.querySelectorAll('#reg-mode-tabs [data-reg-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.regTab;
@@ -52,6 +54,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
           const p = $(`reg-sub-${t}`);
           if (p) p.hidden = t !== tab;
         });
+        if (tab !== 'epigenetics') epi3dCtrl?.pause();
       });
     });
 
@@ -174,6 +177,52 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     renderRepair();
 
     // 3. Epigenética & Imprinting 15q / XIST (Cromatina 3D + Ideograma Vivo MS-MLPA)
+    let lastEpi3dPayload = { meth: 15, acet: 85, opennessPct: 80, impKey: 'normal_15q' };
+    const epiSvgHost = $('epi-svg-host');
+    const epiPngBtn = $('epi-png-btn');
+    let epiView3dBtn = $('epi-view-3d-btn');
+    let epiStage3d = $('epi-stage-3d');
+    if (epiPngBtn && !epiView3dBtn) {
+      epiView3dBtn = document.createElement('button');
+      epiView3dBtn.type = 'button';
+      epiView3dBtn.id = 'epi-view-3d-btn';
+      epiView3dBtn.className = 'beta-btn-mini prot-view-3d-btn';
+      epiView3dBtn.setAttribute('aria-pressed', 'false');
+      epiView3dBtn.title = 'Alternar entre 3D WebGL (Three.js) e 2D Vetorial';
+      epiView3dBtn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span>';
+      epiPngBtn.parentElement?.insertBefore(epiView3dBtn, epiPngBtn);
+      hydrateIcons(epiView3dBtn);
+    }
+    if (epiSvgHost && !epiStage3d) {
+      epiStage3d = document.createElement('div');
+      epiStage3d.id = 'epi-stage-3d';
+      epiStage3d.className = 'three-stage-host u-my-8';
+      epiStage3d.hidden = true;
+      epiSvgHost.insertAdjacentElement('afterend', epiStage3d);
+    }
+    const ensureEpi3dCtrl = async () => {
+      if (epi3dCtrl) return epi3dCtrl;
+      const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromatin3dScene, updateChromatin3dFrame }] = await Promise.all([
+        import('./three/mol_stage_3d.js'),
+        import('./three/mol_materials_3d.js'),
+        import('./three/scene_chromatin_3d.js')
+      ]);
+      epi3dCtrl = createToggleable3dController({
+        viewBtn: epiView3dBtn,
+        stage3dEl: epiStage3d,
+        hideEl: epiSvgHost,
+        prefix: 'epi-3d',
+        ariaLabel: 'Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)',
+        buildScene: buildChromatin3dScene,
+        onFrame: updateChromatin3dFrame,
+        createMatBank: createMolMaterialBank
+      });
+      return epi3dCtrl;
+    };
+    epiView3dBtn?.addEventListener('click', async () => {
+      const ctrl = await ensureEpi3dCtrl();
+      ctrl?.toggle(lastEpi3dPayload);
+    });
     const renderEpigenetics = () => {
       const meth = Number($('epi-meth-slider')?.value ?? 15);
       const acet = Number($('epi-acet-slider')?.value ?? 85);
@@ -183,6 +232,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
 
       const impKey = $('imp-scenario-select')?.value || 'normal_15q';
       const imp = IMPRINTING_SCENARIOS[impKey] || IMPRINTING_SCENARIOS.normal_15q;
+      lastEpi3dPayload = { meth, acet, opennessPct: chr.opennessPct, impKey };
 
       if ($('epi-state-badge')) $('epi-state-badge').textContent = `Abertura ${chr.opennessPct}% · Transcrição ~${chr.expressionPct}%`;
       if ($('imp-detail-out')) {
@@ -192,11 +242,15 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
           `Clínica: ${imp.phenotype} (${imp.methylationTest})`;
       }
 
-      renderEpigeneticsSvg($('epi-svg-host'), { meth, acet, chr, impKey, imp });
+      renderEpigeneticsSvg(epiSvgHost, { meth, acet, chr, impKey, imp });
+      if (epi3dCtrl?.getMode() === '3d') epi3dCtrl.render(lastEpi3dPayload);
     };
     ['epi-meth-slider', 'epi-acet-slider'].forEach(id => $(id)?.addEventListener('input', () => { renderEpigenetics(); markRegClinMission(); }));
     $('imp-scenario-select')?.addEventListener('change', () => { renderEpigenetics(); markRegClinMission(); });
-    $('epi-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('epi-svg-host')?.querySelector('svg'), 'epigenetica-imprinting-proteinsynthesis.png'));
+    epiPngBtn?.addEventListener('click', () => {
+      if (epi3dCtrl?.exportPng('cromatina-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Cromatina & Nucleossomos 3D')) return;
+      exportSvgAsPng?.(epiSvgHost?.querySelector('svg'), 'epigenetica-imprinting-proteinsynthesis.png');
+    });
     renderEpigenetics();
 
     // 4. Splicing & NMD (m⁷G + Start-Proximal ≤100 nt + EJC −24 nt + 3'-UTR Íntron + Ribossomo)

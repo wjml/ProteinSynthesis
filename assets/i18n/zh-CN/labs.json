@@ -1787,5 +1787,7 @@
   "3D WebGL": "3D WebGL",
   "2D SVG": "2D SVG",
   "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "在 3D WebGL (Three.js) 和 2D 矢量之间切换",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 显示 2D 矢量模式。"
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 显示 2D 矢量模式。",
+  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "交互式 3D 染色质与核小体（拖动旋转，滚轮缩放）",
+  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D RNA 折叠（拖动旋转，滚轮缩放）"
 }

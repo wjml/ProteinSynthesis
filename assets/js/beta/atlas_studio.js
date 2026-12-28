@@ -254,8 +254,10 @@ export function initAtlasStudio({
   let crisprPlaying = false;
   let syncCrisprRef = null;
 
+  let atlas3dBridge = null;
   const selectAtlasChapter = (ch) => {
     if (!ATLAS_CHAPTER_ORDER.includes(ch)) return;
+    atlas3dBridge?.disposeAtlas3d?.();
     currentAtlasCh = ch;
     visitedSet.add(ch);
     setPref('proteinSynthesis.atlasVisited', JSON.stringify([...visitedSet]));
@@ -907,6 +909,49 @@ export function initAtlasStudio({
     await setMode?.('workbench');
     document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
   });
+
+  // Palcos "Explorar em 3D" sob demanda nos 5 capítulos moleculares do Atlas Vivo (v163)
+  const mountAtlas3dTriggers = () => {
+    const specs = [
+      { ch: 'dogma', hostId: 'atlas-dogma-svg', getPayload: () => ({ stepIdx: dogmaStage === 'transcription' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)), org: dogmaView === 'prok' ? 'prok' : 'euk', reverseTx: dogmaStage === 'reverse' }) },
+      { ch: 'dna', hostId: 'chargaff-helix-svg', getPayload: () => ({ dna: getCurrentDna?.() || 'ATGGCCCTGTGGATGCGCCTCCTG', step: 8, totalSteps: 24, org: 'euk' }) },
+      { ch: 'rna', hostId: 'atlas-splicing-diagram', getPayload: () => ({ org: 'euk', step: 6, phases: { spliceInit: 4, spliceLariat: 6, polyA: 8, done: 10 }, altSplice: Boolean($('atlas-splicing-alt')?.checked), rnaLen: 24 }) },
+      { ch: 'crispr', hostId: 'atlas-crispr-svg', getPayload: () => ({ nuclease: 'cas9', target: { pam: 'TGG', strand: '+', nuclease: 'cas9' }, mismatches: [] }) },
+      { ch: 'regulation', hostId: 'atlas-reg-svg', getPayload: () => ({ meth: 20, acet: 80, opennessPct: 78, impKey: 'normal_15q' }) }
+    ];
+    specs.forEach(({ ch, hostId, getPayload }) => {
+      const host = $(hostId);
+      if (!host || $(`atlas-3d-btn-${ch}`)) return;
+      const bar = document.createElement('div');
+      bar.className = 'wb-compare-group u-mb-6';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = `atlas-3d-btn-${ch}`;
+      btn.className = 'beta-btn-mini prot-view-3d-btn atlas-view-3d-btn';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.title = 'Alternar entre 3D WebGL (Three.js) e 2D Vetorial';
+      btn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>Explorar em 3D</span>';
+      bar.appendChild(btn);
+      hydrateIcons(bar);
+      host.insertAdjacentElement('beforebegin', bar);
+      const stageEl = document.createElement('div');
+      stageEl.id = `atlas-3d-stage-${ch}`;
+      stageEl.className = 'three-stage-host u-mb-10';
+      stageEl.hidden = true;
+      host.insertAdjacentElement('afterend', stageEl);
+      btn.addEventListener('click', async () => {
+        if (!atlas3dBridge) atlas3dBridge = await import('./three/atlas_3d_bridge.js');
+        await atlas3dBridge.toggleAtlas3dStage({
+          chapterId: ch,
+          viewBtn: btn,
+          stage3dEl: stageEl,
+          hideEl: host,
+          payload: getPayload()
+        });
+      });
+    });
+  };
+  mountAtlas3dTriggers();
 
   // Após todos os listeners dos 11 capítulos estarem vinculados, guarda os 10 inativos na prateleira (<2500 nós DOM)
   atlasChaptersReady = true;

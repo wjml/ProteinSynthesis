@@ -1783,5 +1783,7 @@
   "3D WebGL": "3D WebGL",
   "2D SVG": "2D SVG",
   "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Alterna tra 3D WebGL (Three.js) e 2D Vettoriale",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL non disponibile su questo dispositivo — modalità 2D vettoriale."
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL non disponibile su questo dispositivo — modalità 2D vettoriale.",
+  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "Cromatina e nucleosomi 3D interattivi (trascina per ruotare, scorri per zoom)",
+  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "Ripiegamento RNA 3D interattivo (trascina per ruotare, scorri per zoom)"
 }

@@ -1022,5 +1022,10 @@
       "^Pipeline clínico (.+)$",
       "Клинический конвейер $1"
     ]
-  ]
+  ],
+  "3D WebGL": "3D WebGL",
+  "2D SVG": "2D SVG",
+  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Переключить между 3D WebGL (Three.js) и 2D Вектор",
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL недоступен на этом устройстве — отображается векторный 2D-режим.",
+  "Explorar em 3D": "Открыть в 3D"
 }

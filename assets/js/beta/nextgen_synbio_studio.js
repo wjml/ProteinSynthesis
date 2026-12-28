@@ -25,6 +25,7 @@ import {
   renderEvolutionMsaSvg
 } from './nextgen_synbio_svg_renderers.js';
 import { $ } from './core/dom_utils.js';
+import { hydrateIcons } from './icons.js';
 
 const mounted = new Set();
 
@@ -162,7 +163,54 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
   const input = $('rna-fold-input');
   const host = $('rna-fold-svg-host');
   const summary = $('rna-fold-summary');
+  const rnaPngBtn = $('rna-fold-png-btn');
   let coTxLoop = null;
+  let rna3dCtrl = null;
+  let lastFold3dPayload = { rna: RNA_FOLD_PRESETS.trpl_term, dotBracket: '', pairs: [], tempC: 37 };
+
+  let rnaView3dBtn = $('rna-fold-view-3d-btn');
+  let rnaStage3d = $('rna-fold-stage-3d');
+  if (rnaPngBtn && !rnaView3dBtn) {
+    rnaView3dBtn = document.createElement('button');
+    rnaView3dBtn.type = 'button';
+    rnaView3dBtn.id = 'rna-fold-view-3d-btn';
+    rnaView3dBtn.className = 'beta-btn-mini prot-view-3d-btn';
+    rnaView3dBtn.setAttribute('aria-pressed', 'false');
+    rnaView3dBtn.title = 'Alternar entre 3D WebGL (Three.js) e 2D Vetorial';
+    rnaView3dBtn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span>';
+    rnaPngBtn.parentElement?.insertBefore(rnaView3dBtn, rnaPngBtn);
+    hydrateIcons(rnaView3dBtn);
+  }
+  if (host && !rnaStage3d) {
+    rnaStage3d = document.createElement('div');
+    rnaStage3d.id = 'rna-fold-stage-3d';
+    rnaStage3d.className = 'three-stage-host u-my-8';
+    rnaStage3d.hidden = true;
+    host.insertAdjacentElement('afterend', rnaStage3d);
+  }
+  const ensureRna3dCtrl = async () => {
+    if (rna3dCtrl) return rna3dCtrl;
+    const [{ createToggleable3dController }, { createMolMaterialBank }, { buildRna3dScene, updateRna3dFrame }] = await Promise.all([
+      import('./three/mol_stage_3d.js'),
+      import('./three/mol_materials_3d.js'),
+      import('./three/scene_rna_3d.js')
+    ]);
+    rna3dCtrl = createToggleable3dController({
+      viewBtn: rnaView3dBtn,
+      stage3dEl: rnaStage3d,
+      hideEl: host,
+      prefix: 'rna-3d',
+      ariaLabel: 'Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)',
+      buildScene: buildRna3dScene,
+      onFrame: updateRna3dFrame,
+      createMatBank: createMolMaterialBank
+    });
+    return rna3dCtrl;
+  };
+  rnaView3dBtn?.addEventListener('click', async () => {
+    const ctrl = await ensureRna3dCtrl();
+    ctrl?.toggle(lastFold3dPayload);
+  });
 
   const getTempC = () => {
     const val = Number($('rna-fold-temp')?.value ?? 37);
@@ -179,7 +227,15 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
     const displayRes = (prefixLen !== null && res.valid && raw.length > res.rna.length)
       ? { ...res, rna: raw.slice(0, 80), dotBracket: res.dotBracket.padEnd(Math.min(80, raw.length), '.') }
       : res;
-    renderRnaFoldingSvg(host, displayRes, { tempC: getTempC(), prefixLen });
+    const tempC = getTempC();
+    lastFold3dPayload = {
+      rna: displayRes.rna || seqForFold,
+      dotBracket: displayRes.dotBracket || '',
+      pairs: displayRes.pairs || [],
+      tempC
+    };
+    renderRnaFoldingSvg(host, displayRes, { tempC, prefixLen });
+    if (rna3dCtrl?.getMode() === '3d') rna3dCtrl.render(lastFold3dPayload);
     if (summary) {
       summary.textContent = res.valid
         ? `Dot-bracket: ${res.dotBracket} | ΔG estim. (Nussinov): ${res.deltaG} kcal/mol | Pareado: ${res.pairedPct}% (${res.gcPairs} G≡C, ${res.auPairs} A=U, ${res.guPairs} G·U).`
@@ -241,7 +297,8 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
     if (rna && input) { input.value = rna.slice(0, 80); runFold(); }
   });
   $('rna-fold-run-btn')?.addEventListener('click', () => { coTxLoop?.pause(); runFold(); });
-  $('rna-fold-png-btn')?.addEventListener('click', () => {
+  rnaPngBtn?.addEventListener('click', () => {
+    if (rna3dCtrl?.exportPng('rna-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Dobramento de RNA 3D')) return;
     exportSvgAsPng?.(host?.querySelector('svg'), 'dobramento-rna-arcplot-proteinsynthesis.png');
   });
 

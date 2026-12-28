@@ -1022,5 +1022,10 @@
       "^Pipeline clínico (.+)$",
       "임상 파이프라인 $1"
     ]
-  ]
+  ],
+  "3D WebGL": "3D WebGL",
+  "2D SVG": "2D SVG",
+  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js)와 2D 벡터 전환",
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "이 기기에서는 WebGL을 사용할 수 없습니다 — 2D 벡터 모드로 표시합니다.",
+  "Explorar em 3D": "3D로 탐색"
 }

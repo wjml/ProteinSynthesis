@@ -1787,5 +1787,7 @@
   "3D WebGL": "3D WebGL",
   "2D SVG": "2D SVG",
   "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js) और 2D वेक्टर के बीच बदलें",
-  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "इस डिवाइस पर WebGL उपलब्ध नहीं है — 2D वेक्टर मोड दिखाया जा रहा है।"
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "इस डिवाइस पर WebGL उपलब्ध नहीं है — 2D वेक्टर मोड दिखाया जा रहा है।",
+  "Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D क्रोमैटिन और न्यूक्लियोसोम (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
+  "Dobramento de RNA 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D RNA फोल्डिंग (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)"
 }

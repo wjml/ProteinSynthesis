@@ -1022,5 +1022,10 @@
       "^Pipeline clínico (.+)$",
       "临床流程 $1"
     ]
-  ]
+  ],
+  "3D WebGL": "3D WebGL",
+  "2D SVG": "2D SVG",
+  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "在 3D WebGL (Three.js) 和 2D 矢量之间切换",
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 显示 2D 矢量模式。",
+  "Explorar em 3D": "3D 探索"
 }
