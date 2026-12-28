@@ -299,7 +299,10 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       statusEl,
       buildScene: buildRibosome3dScene,
       onFrame: updateRibosome3dFrame,
-      onPick: (meta) => { if (statusEl && meta?.label) statusEl.textContent = meta.label; },
+      onPick: (meta) => {
+        if (meta?.kind && typeof openPopover === 'function') openPopover(meta.kind);
+        if (statusEl && meta?.label) statusEl.textContent = meta.label;
+      },
       createMatBank: createMolMaterialBank
     });
     return ribo3dCtrl;

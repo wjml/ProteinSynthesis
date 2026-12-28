@@ -1338,7 +1338,14 @@
     "Rótulos": "ラベル",
     "Alternar rótulos 3D (L)": "3Dラベルを切り替え (L)",
     "Visão Geral": "全体表示",
-    "Fechar inspetor": "インスペクターを閉じる"
+    "Fechar inspetor": "インスペクターを閉じる",
+    "Sítio A": "A部位",
+    "Sítio P + PTC": "P部位 + PTC",
+    "Túnel": "出口トンネル",
+    "Bolha & Pol": "バブルとPol",
+    "Sítio PAM": "PAM部位",
+    "Corte DSB": "DSB切断",
+    "Nucleossomo": "ヌクレオソーム"
   },
   "patterns": [
     [

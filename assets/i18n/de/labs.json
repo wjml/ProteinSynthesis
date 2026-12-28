@@ -1321,7 +1321,14 @@
     "Rótulos": "Labels",
     "Alternar rótulos 3D (L)": "3D-Labels umschalten (L)",
     "Visão Geral": "Übersicht",
-    "Fechar inspetor": "Inspektor schließen"
+    "Fechar inspetor": "Inspektor schließen",
+    "Sítio A": "A-Stelle",
+    "Sítio P + PTC": "P-Stelle + PTC",
+    "Túnel": "Tunnel",
+    "Bolha & Pol": "Blase & Pol",
+    "Sítio PAM": "PAM-Stelle",
+    "Corte DSB": "DSB-Schnitt",
+    "Nucleossomo": "Nukleosom"
   },
   "patterns": [
     [

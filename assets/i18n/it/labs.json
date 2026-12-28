@@ -1321,7 +1321,14 @@
     "Rótulos": "Etichette",
     "Alternar rótulos 3D (L)": "Attiva/disattiva etichette 3D (L)",
     "Visão Geral": "Panoramica",
-    "Fechar inspetor": "Chiudi ispettore"
+    "Fechar inspetor": "Chiudi ispettore",
+    "Sítio A": "Sito A",
+    "Sítio P + PTC": "Sito P + PTC",
+    "Túnel": "Tunnel",
+    "Bolha & Pol": "Bolla e Pol",
+    "Sítio PAM": "Sito PAM",
+    "Corte DSB": "Taglio DSB",
+    "Nucleossomo": "Nucleosoma"
   },
   "patterns": [
     [

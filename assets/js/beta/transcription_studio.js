@@ -333,7 +333,10 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       statusEl,
       buildScene: buildTranscription3dScene,
       onFrame: updateTranscription3dFrame,
-      onPick: (meta) => { if (statusEl && meta?.label) statusEl.textContent = meta.label; },
+      onPick: (meta) => {
+        if (meta?.kind && typeof openPopover === 'function') openPopover(meta.kind);
+        if (statusEl && meta?.label) statusEl.textContent = meta.label;
+      },
       createMatBank: createMolMaterialBank
     });
     return tx3dCtrl;

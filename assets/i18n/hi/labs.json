@@ -1321,7 +1321,14 @@
     "Rótulos": "लेबल",
     "Alternar rótulos 3D (L)": "3D लेबल टॉगल करें (L)",
     "Visão Geral": "अवलोकन",
-    "Fechar inspetor": "इंस्पेक्टर बंद करें"
+    "Fechar inspetor": "इंस्पेक्टर बंद करें",
+    "Sítio A": "A-साइट",
+    "Sítio P + PTC": "P-साइट + PTC",
+    "Túnel": "टनल",
+    "Bolha & Pol": "बबल और पॉल",
+    "Sítio PAM": "PAM साइट",
+    "Corte DSB": "DSB कट",
+    "Nucleossomo": "न्यूक्लियोसोम"
   },
   "patterns": [
     [

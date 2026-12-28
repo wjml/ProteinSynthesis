@@ -1,12 +1,13 @@
 /**
  * assets/js/beta/three/scene_chromatin_3d.js
- * Cena Three.js 3D de Cromatina & Nucleossomos (Epigenética):
- * - 6 octâmeros de histonas (H2A/H2B/H3/H4) com compactação contínua conforme `opennessPct`
- * - Dupla-hélice de DNA dando ~1,65 volta em cada octâmero + DNA linker
- * - Marcas epigenéticas clicáveis: Acetilação HAT (Ac) nas caudas e Metilação CpG (Me) no linker
+ * Cena Three.js 3D editorial de Cromatina & Nucleossomos (Epigenética) com LOD:
+ * - Octâmeros de 8 subunidades (H3-H4)₂ + 2×(H2A-H2B) (intermediate/advanced)
+ * - Super-hélice de ~1,65 volta de DNA gerada no FRAME LOCAL de cada nucleossomo (0 interseções!)
+ * - Histona Linker H1 dinâmica na díade (proporcional à compactação)
+ * - Caudas N-terminais flexíveis carregando Acetilação HAT (Ac) e metilação 5mC (Me) no linker
  */
 
-function addTube(THREE, parent, pts, radius, mat, segs = 96) {
+function addTube(THREE, parent, pts, radius, mat, segs = 120) {
   if (pts.length < 2) return;
   const curve = new THREE.CatmullRomCurve3(pts);
   parent.add(new THREE.Mesh(new THREE.TubeGeometry(curve, segs, radius, 8, false), mat));
@@ -17,47 +18,30 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
     meth = 15,
     acet = 85,
     opennessPct = 80,
-    impKey = 'normal_15q'
+    impKey = 'normal_15q',
+    detailLevel = 'intermediate'
   } = opts;
 
   const group = new THREE.Group();
   const pal = matBank.palette;
+  const isBasic = detailLevel === 'basic';
   const open = Math.max(0, Math.min(1, Number(opennessPct) / 100));
   const methFrac = Math.max(0, Math.min(1, Number(meth) / 100));
   const acetFrac = Math.max(0, Math.min(1, Number(acet) / 100));
 
   const nucCount = 6;
-  const spacing = 1.35 + open * 1.15;
-  const zigRadius = (1 - open) * 1.25 + 0.18;
+  const spacing = 1.45 + open * 1.15;
+  const zigRadius = (1 - open) * 1.18 + 0.16;
 
-  const histoneMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(pal.accent),
-    roughness: 0.34,
-    metalness: 0.16
-  });
-  const histoneRimMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(pal.iridescentEnd),
-    roughness: 0.32,
-    metalness: 0.20
-  });
-  const acMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(pal.success),
-    emissive: new THREE.Color(pal.success),
-    emissiveIntensity: 0.24,
-    roughness: 0.25,
-    metalness: 0.12
-  });
-  const meMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(pal.danger),
-    emissive: new THREE.Color(pal.danger),
-    emissiveIntensity: 0.24,
-    roughness: 0.28,
-    metalness: 0.14
-  });
+  const PhysMat = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
+  const acMat = new PhysMat({ color: new THREE.Color(pal.success), emissive: new THREE.Color(pal.success), emissiveIntensity: 0.25, roughness: 0.24, metalness: 0.08 });
+  const meMat = new PhysMat({ color: new THREE.Color(pal.danger), emissive: new THREE.Color(pal.danger), emissiveIntensity: 0.25, roughness: 0.26, metalness: 0.10 });
+  const h1Mat = new PhysMat({ color: new THREE.Color(pal.warn), roughness: 0.30, metalness: 0.14 });
 
-  const histGeo = new THREE.CylinderGeometry(0.68, 0.68, 0.56, 22);
-  const rimGeo = new THREE.CylinderGeometry(0.71, 0.71, 0.12, 22);
-  const markGeo = new THREE.SphereGeometry(0.16, 12, 10);
+  const discGeo = new THREE.CylinderGeometry(0.66, 0.66, 0.52, 20);
+  const subGeo = new THREE.SphereGeometry(0.30, 12, 10);
+  const h1Geo = new THREE.SphereGeometry(0.24, 12, 10);
+  const markGeo = new THREE.SphereGeometry(0.15, 12, 10);
 
   const strandA = [];
   const strandB = [];
@@ -71,34 +55,68 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
 
   for (let i = 0; i < nucCount; i++) {
     const t = i - (nucCount - 1) / 2;
-    const angle = i * (1.05 + (1 - open) * 1.15);
+    const angle = i * (1.02 + (1 - open) * 1.10);
     const cx = t * spacing;
     const cy = Math.sin(angle) * zigRadius;
     const cz = Math.cos(angle) * zigRadius * 0.72;
 
     const nuc = new THREE.Group();
     nuc.position.set(cx, cy, cz);
-    nuc.rotation.set(0.32 * (1 - open), angle * 0.35, 0.22 * (i % 2 ? 1 : -1));
+    nuc.rotation.set(0.28 * (1 - open), angle * 0.30, 0.18 * (i % 2 ? 1 : -1));
+    nuc.updateMatrix();
 
-    const core = new THREE.Mesh(histGeo, histoneMat);
-    core.userData = {
-      pickable: true,
-      pickMeta: { label: `Nucleossomo #${i + 1} · Octâmero de Histonas (H2A/H2B/H3/H4 · ~147 pb)` }
-    };
-    const rimTop = new THREE.Mesh(rimGeo, histoneRimMat);
-    rimTop.position.y = 0.22;
-    const rimBot = new THREE.Mesh(rimGeo, histoneRimMat);
-    rimBot.position.y = -0.22;
-    nuc.add(core, rimTop, rimBot);
+    if (isBasic) {
+      const core = new THREE.Mesh(discGeo, matBank.chains[0]);
+      core.userData = {
+        pickable: true,
+        pickMeta: { label: `Nucleossomo #${i + 1} · Octâmero de Histonas (~147 pb)`, title: `Nucleossomo #${i + 1}`, subtitle: 'DNA enrolado em proteínas histonas', body: 'Enrolar ou desenrolar o DNA nas histonas controla se o gene pode ser lido.' }
+      };
+      nuc.add(core);
+    } else {
+      // 8 subunidades esculpidas: (H3-H4)₂ + 2×(H2A-H2B)
+      for (let s = 0; s < 8; s++) {
+        const sa = (s / 4) * Math.PI * 2 + (s >= 4 ? 0.35 : 0);
+        const sy = s < 4 ? 0.14 : -0.14;
+        const sub = new THREE.Mesh(subGeo, matBank.chains[s % 2 === 0 ? 0 : 1]);
+        sub.position.set(Math.cos(sa) * 0.36, sy, Math.sin(sa) * 0.36);
+        sub.scale.set(1.15, 0.82, 1.15);
+        sub.userData = {
+          pickable: true,
+          pickMeta: {
+            label: `Nucleossomo #${i + 1} · Octâmero (H3-H4)₂ + 2×(H2A-H2B)`,
+            title: `Octâmero de Histonas #${i + 1}`,
+            subtitle: '147 pb em ~1,65 volta canhota',
+            body: 'Composto pelo tetrâmero central (H3–H4)₂ flanqueado por dois dímeros H2A–H2B.'
+          }
+        };
+        nuc.add(sub);
+      }
+      // Histona Linker H1 na díade quando cromatina compacta
+      if (open < 0.72) {
+        const h1 = new THREE.Mesh(h1Geo, h1Mat);
+        h1.position.set(0.76, 0, 0.32);
+        h1.scale.setScalar(0.65 + (1 - open) * 0.5);
+        h1.userData = {
+          pickable: true,
+          pickMeta: { label: 'Histona Linker H1 · trava a díade na fibra 30 nm', title: 'Histona Linker H1', subtitle: 'Compactação em Heterocromatina', body: 'Fixa o DNA na entrada e saída do nucleossomo, promovendo a fibra de 30 nm.' }
+        };
+        nuc.add(h1);
+      }
+    }
 
-    // Caudas acetiladas (Ac) proporcionais a `acet`
+    // Caudas N-terminais flexíveis + marcas de Acetilação HAT (Ac)
     for (let k = 0; k < 2; k++) {
       if (acPlaced < acCount) {
+        const sign = k === 0 ? 1 : -1;
+        const tailEnd = new THREE.Vector3(sign * 0.68, sign * (0.42 + open * 0.24), 0.34);
+        if (!isBasic) {
+          addTube(THREE, nuc, [new THREE.Vector3(sign * 0.32, sign * 0.16, 0.14), tailEnd], 0.032, matBank.backbone, 8);
+        }
         const ac = new THREE.Mesh(markGeo, acMat);
-        ac.position.set((k === 0 ? 1 : -1) * 0.62, k === 0 ? 0.52 : -0.52, 0.35);
+        ac.position.copy(tailEnd);
         ac.userData = {
           pickable: true,
-          pickMeta: { label: `Acetilação HAT (${Math.round(acet)}%) · neutraliza Lys⁺ e abre a cromatina` }
+          pickMeta: { label: `Acetilação HAT (${Math.round(acet)}%) · neutraliza Lys⁺ e abre a cromatina`, title: 'Acetilação de Histonas (HAT)', subtitle: `Nível atual: ${Math.round(acet)}%`, body: 'Neutraliza a carga positiva das lisinas nas caudas histônicas, afrouxando o DNA (Eucromatina).' }
         };
         nuc.add(ac);
         acPlaced++;
@@ -106,39 +124,36 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
     }
     fiber.add(nuc);
 
-    // 1,65 volta de DNA ao redor do octâmero (em coordenadas globais da fibra)
+    // 1,65 volta de DNA gerada no FRAME LOCAL do nucleossomo -> transformada por nuc.matrix (ZERO cortes!)
     const wrapSteps = 14;
     const wrapR = 0.84;
     for (let s = 0; s <= wrapSteps; s++) {
       const f = s / wrapSteps;
-      const theta = f * Math.PI * 3.3 + i * 0.5;
-      const localY = (f - 0.5) * 0.52;
-      const px = cx + Math.cos(theta) * wrapR;
-      const py = cy + localY;
-      const pz = cz + Math.sin(theta) * wrapR;
-      strandA.push(new THREE.Vector3(px, py + 0.06, pz));
-      strandB.push(new THREE.Vector3(px, py - 0.06, pz));
+      const theta = f * Math.PI * 3.3 + i * 0.4;
+      const localY = (f - 0.5) * 0.48;
+      const pA = new THREE.Vector3(Math.cos(theta) * wrapR, localY + 0.055, Math.sin(theta) * wrapR).applyMatrix4(nuc.matrix);
+      const pB = new THREE.Vector3(Math.cos(theta) * wrapR, localY - 0.055, Math.sin(theta) * wrapR).applyMatrix4(nuc.matrix);
+      strandA.push(pA);
+      strandB.push(pB);
     }
 
-    // DNA linker entre nucleossomos + marcas CpG metiladas (Me)
+    // DNA linker suave + marcas 5mC / CpG metiladas (Me) ancoradas no linker
     if (i < nucCount - 1) {
-      const nextAngle = (i + 1) * (1.05 + (1 - open) * 1.15);
+      const nextAngle = (i + 1) * (1.02 + (1 - open) * 1.10);
       const nx = (t + 1) * spacing;
       const ny = Math.sin(nextAngle) * zigRadius;
       const nz = Math.cos(nextAngle) * zigRadius * 0.72;
-      const mx = (cx + nx) * 0.5;
-      const my = (cy + ny) * 0.5;
-      const mz = (cz + nz) * 0.5;
-      strandA.push(new THREE.Vector3(mx, my + 0.07, mz));
-      strandB.push(new THREE.Vector3(mx, my - 0.07, mz));
+      const mid = new THREE.Vector3((cx + nx) * 0.5, (cy + ny) * 0.5, (cz + nz) * 0.5);
+      strandA.push(mid.clone().add(new THREE.Vector3(0, 0.06, 0)));
+      strandB.push(mid.clone().add(new THREE.Vector3(0, -0.06, 0)));
 
       for (let m = 0; m < 2; m++) {
         if (mePlaced < meCount) {
           const me = new THREE.Mesh(markGeo, meMat);
-          me.position.set(mx + (m === 0 ? -0.18 : 0.18), my + (m === 0 ? 0.24 : -0.24), mz + 0.2);
+          me.position.copy(mid).add(new THREE.Vector3(m === 0 ? -0.14 : 0.14, m === 0 ? 0.16 : -0.16, 0.14));
           me.userData = {
             pickable: true,
-            pickMeta: { label: `Metilação CpG / H3K27me3 (${Math.round(meth)}%) · compacta cromatina (${impKey})` }
+            pickMeta: { label: `Metilação CpG / H3K27me3 (${Math.round(meth)}%) · compacta cromatina (${impKey})`, title: 'Metilação CpG (5mC)', subtitle: `Nível atual: ${Math.round(meth)}%`, body: 'Recruta proteínas leitoras (MeCP2 / HDACs) compactando a fibra em Heterocromatina transcricionalmente silenciada.' }
           };
           fiber.add(me);
           mePlaced++;
@@ -147,9 +162,26 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
     }
   }
 
-  addTube(THREE, fiber, strandA, 0.075, matBank.backbone, 160);
-  addTube(THREE, fiber, strandB, 0.075, matBank.chains[1], 160);
+  addTube(THREE, fiber, strandA, 0.072, matBank.backbone, 180);
+  addTube(THREE, fiber, strandB, 0.072, matBank.chains[1], 180);
   group.add(fiber);
+
+  group.userData.annotations = [
+    { id: 'chr-nuc', anchor: [0, 0.85, 0.2], label: 'Octâmero (147 pb)', basicLabel: 'Nucleossomo', colorHex: pal.accent, priority: 1 },
+    { id: 'chr-ac', anchor: [-spacing, 1.0, 0.35], label: `Acetilação Ac (${Math.round(acet)}%)`, basicLabel: 'Marca Ac (Abre)', colorHex: pal.success, priority: 1 },
+    { id: 'chr-me', anchor: [spacing * 0.5, -0.8, 0.2], label: `Metilação CpG (${Math.round(meth)}%)`, basicLabel: 'Marca Me (Fecha)', colorHex: pal.danger, priority: 1 },
+    ...(open < 0.72 ? [{ id: 'chr-h1', anchor: [0.76, 0.1, 0.35], label: 'Histona H1 (30 nm)', colorHex: pal.warn, priority: 2 }] : [])
+  ];
+  group.userData.legend = [
+    { label: 'Histonas', colorHex: pal.accent },
+    { label: 'Ac (Abre)', colorHex: pal.success },
+    { label: 'Me (Fecha)', colorHex: pal.danger },
+    { label: 'H1', colorHex: pal.warn, minLevel: 'advanced' }
+  ];
+  group.userData.focusPresets = [
+    { label: 'Visão Geral', target: [0, 0, 0], radius: 13.5 },
+    { label: 'Nucleossomo', target: [0, 0, 0], radius: 4.8 }
+  ];
 
   return group;
 }
@@ -159,7 +191,7 @@ export function updateChromatin3dFrame(group, _dt, now) {
   const t = (now || 0) * 0.001;
   group.children.forEach((child) => {
     if (child.userData?.animRole === 'chromatin-fiber') {
-      child.position.y = Math.sin(t * 1.2) * 0.08;
+      child.position.y = Math.sin(t * 1.1) * 0.06;
     }
   });
 }

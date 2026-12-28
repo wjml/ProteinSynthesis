@@ -1321,7 +1321,14 @@
     "Rótulos": "Метки",
     "Alternar rótulos 3D (L)": "Переключить 3D-метки (L)",
     "Visão Geral": "Обзор",
-    "Fechar inspetor": "Закрыть инспектор"
+    "Fechar inspetor": "Закрыть инспектор",
+    "Sítio A": "А-сайт",
+    "Sítio P + PTC": "P-сайт + PTC",
+    "Túnel": "Туннель",
+    "Bolha & Pol": "Пузырь и Пол",
+    "Sítio PAM": "PAM-сайт",
+    "Corte DSB": "Разрез DSB",
+    "Nucleossomo": "Нуклеосома"
   },
   "patterns": [
     [

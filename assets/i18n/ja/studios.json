@@ -431,7 +431,7 @@
     "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "小サブユニット · 5' → 3' 読み取り ▶",
     "H₂O → PTC": "H₂O → PTC",
-    "Túnel": "トンネル",
+    "Túnel": "出口トンネル",
     "Ligação Peptídica →": "ペプチド結合 →",
     "Polipeptídeo liberado ✓": "ポリペプチド放出 ✓",
     "GDP + Pi ↗": "GDP + Pi ↗",
@@ -1018,7 +1018,7 @@
     "Subunidade Menor 40S": "40S小サブユニット",
     "Sítio E": "Eサイト",
     "Sítio P": "Pサイト",
-    "Sítio A": "Aサイト",
+    "Sítio A": "A部位",
     "Centro Peptidil-Transferase (28S rRNA)": "ペプチジルtransferase中心 (28S rRNA)",
     "Sinal de iniciação 5' (m⁷G·eIF4E/4A → Kozak)": "5'開始シグナル (m⁷G·eIF4E/4A → Kozak)",
     "40S · Centro Decodificador · Leitura 5' → 3' ▶": "40S · デコーディング中心 · 5' → 3' 読み取り ▶",
@@ -1076,7 +1076,12 @@
     "Topoisomerase": "トポイソメラーゼ",
     "Heme Fe²⁺": "ヘム Fe²⁺",
     "Pontes H": "水素結合",
-    "Pontes de H": "水素結合"
+    "Pontes de H": "水素結合",
+    "Sítio P + PTC": "P部位 + PTC",
+    "Bolha & Pol": "バブルとPol",
+    "Sítio PAM": "PAM部位",
+    "Corte DSB": "DSB切断",
+    "Nucleossomo": "ヌクレオソーム"
   },
   "patterns": [
     [

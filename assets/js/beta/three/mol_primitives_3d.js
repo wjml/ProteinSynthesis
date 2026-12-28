@@ -319,3 +319,34 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
     group.add(poInst);
   }
 }
+
+export function buildTrnaLShape(THREE, mat, { accentMat = mat, detailLevel = 'intermediate', scale = 1 } = {}) {
+  const grp = new THREE.Group();
+  const isBasic = detailLevel === 'basic';
+  // Haste do anticódon (vertical) + cotovelo D/TψC + haste aceitadora 3'-CCA (em ~90°)
+  const pts = [
+    new THREE.Vector3(0, -0.58, 0),
+    new THREE.Vector3(0, 0.05, 0.10),
+    new THREE.Vector3(0.06, 0.48, 0.06),
+    new THREE.Vector3(0.42, 0.62, -0.02),
+    new THREE.Vector3(0.72, 0.72, 0)
+  ];
+  const curve = new THREE.CatmullRomCurve3(pts);
+  grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, isBasic ? 14 : 24, 0.095, 8, false), mat));
+
+  if (!isBasic) {
+    // Cotovelo D/TψC
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), accentMat);
+    elbow.position.set(-0.04, 0.46, 0.14);
+    grp.add(elbow);
+    // 3 bases do anticódon na ponta inferior
+    const bGeo = new THREE.CylinderGeometry(0.036, 0.036, 0.22, 6);
+    for (let k = -1; k <= 1; k++) {
+      const b = new THREE.Mesh(bGeo, accentMat);
+      b.position.set(k * 0.12, -0.68, 0);
+      grp.add(b);
+    }
+  }
+  grp.scale.setScalar(scale);
+  return grp;
+}

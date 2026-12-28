@@ -971,7 +971,14 @@
     "Topoisomerase": "توبوإيزوميراز",
     "Heme Fe²⁺": "هيم Fe²⁺",
     "Pontes H": "روابط H",
-    "Pontes de H": "روابط هيدروجينية"
+    "Pontes de H": "روابط هيدروجينية",
+    "Sítio A": "الموقع A",
+    "Sítio P + PTC": "الموقع P + PTC",
+    "Túnel": "النفق",
+    "Bolha & Pol": "الفقاعة والبوليميراز",
+    "Sítio PAM": "موقع PAM",
+    "Corte DSB": "قطع DSB",
+    "Nucleossomo": "نيوكليوسوم"
   },
   "patterns": [
     [

@@ -1321,7 +1321,14 @@
     "Rótulos": "标签",
     "Alternar rótulos 3D (L)": "切换 3D 标签 (L)",
     "Visão Geral": "总览",
-    "Fechar inspetor": "关闭检查器"
+    "Fechar inspetor": "关闭检查器",
+    "Sítio A": "A 位点",
+    "Sítio P + PTC": "P 位点 + PTC",
+    "Túnel": "出口通道",
+    "Bolha & Pol": "转录泡与聚合酶",
+    "Sítio PAM": "PAM 位点",
+    "Corte DSB": "DSB 切割",
+    "Nucleossomo": "核小体"
   },
   "patterns": [
     [

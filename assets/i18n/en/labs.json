@@ -1321,7 +1321,14 @@
     "Rótulos": "Labels",
     "Alternar rótulos 3D (L)": "Toggle 3D labels (L)",
     "Visão Geral": "Overview",
-    "Fechar inspetor": "Close inspector"
+    "Fechar inspetor": "Close inspector",
+    "Sítio A": "A-Site",
+    "Sítio P + PTC": "P-Site + PTC",
+    "Túnel": "Exit Tunnel",
+    "Bolha & Pol": "Bubble & Pol",
+    "Sítio PAM": "PAM Site",
+    "Corte DSB": "DSB Cut",
+    "Nucleossomo": "Nucleosome"
   },
   "patterns": [
     [

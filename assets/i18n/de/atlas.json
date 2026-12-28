@@ -971,7 +971,14 @@
     "Topoisomerase": "Topoisomerase",
     "Heme Fe²⁺": "Häm Fe²⁺",
     "Pontes H": "H-Brücken",
-    "Pontes de H": "H-Brücken"
+    "Pontes de H": "H-Brücken",
+    "Sítio A": "A-Stelle",
+    "Sítio P + PTC": "P-Stelle + PTC",
+    "Túnel": "Tunnel",
+    "Bolha & Pol": "Blase & Pol",
+    "Sítio PAM": "PAM-Stelle",
+    "Corte DSB": "DSB-Schnitt",
+    "Nucleossomo": "Nukleosom"
   },
   "patterns": [
     [

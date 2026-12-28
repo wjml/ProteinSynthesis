@@ -971,7 +971,14 @@
     "Topoisomerase": "Топоизомераза",
     "Heme Fe²⁺": "Гем Fe²⁺",
     "Pontes H": "H-связи",
-    "Pontes de H": "Водородные связи"
+    "Pontes de H": "Водородные связи",
+    "Sítio A": "А-сайт",
+    "Sítio P + PTC": "P-сайт + PTC",
+    "Túnel": "Туннель",
+    "Bolha & Pol": "Пузырь и Пол",
+    "Sítio PAM": "PAM-сайт",
+    "Corte DSB": "Разрез DSB",
+    "Nucleossomo": "Нуклеосома"
   },
   "patterns": [
     [

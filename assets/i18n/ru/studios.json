@@ -1018,7 +1018,7 @@
     "Subunidade Menor 40S": "Малая субъединица 40S",
     "Sítio E": "E-сайт",
     "Sítio P": "P-сайт",
-    "Sítio A": "A-сайт",
+    "Sítio A": "А-сайт",
     "Centro Peptidil-Transferase (28S rRNA)": "Пептидилтрансферазный центр (28S рРНК)",
     "Sinal de iniciação 5' (m⁷G·eIF4E/4A → Kozak)": "5'-сайт инициации (m⁷G·eIF4E/4A → Kozak)",
     "40S · Centro Decodificador · Leitura 5' → 3' ▶": "40S · Декодирующий центр · Чтение 5' → 3' ▶",
@@ -1076,7 +1076,12 @@
     "Topoisomerase": "Топоизомераза",
     "Heme Fe²⁺": "Гем Fe²⁺",
     "Pontes H": "H-связи",
-    "Pontes de H": "Водородные связи"
+    "Pontes de H": "Водородные связи",
+    "Sítio P + PTC": "P-сайт + PTC",
+    "Bolha & Pol": "Пузырь и Пол",
+    "Sítio PAM": "PAM-сайт",
+    "Corte DSB": "Разрез DSB",
+    "Nucleossomo": "Нуклеосома"
   },
   "patterns": [
     [

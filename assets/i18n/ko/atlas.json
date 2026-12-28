@@ -971,7 +971,14 @@
     "Topoisomerase": "토포이소머라제",
     "Heme Fe²⁺": "헴 Fe²⁺",
     "Pontes H": "수소결합",
-    "Pontes de H": "수소 결합"
+    "Pontes de H": "수소 결합",
+    "Sítio A": "A 자리",
+    "Sítio P + PTC": "P 자리 + PTC",
+    "Túnel": "출구 터널",
+    "Bolha & Pol": "전사 버블 & Pol",
+    "Sítio PAM": "PAM 부위",
+    "Corte DSB": "DSB 절단",
+    "Nucleossomo": "뉴클레오솜"
   },
   "patterns": [
     [

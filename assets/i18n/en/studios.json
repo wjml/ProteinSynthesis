@@ -431,7 +431,7 @@
     "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "Small Subunit · 5' → 3' Reading ▶",
     "H₂O → PTC": "H₂O → PTC",
-    "Túnel": "Tunnel",
+    "Túnel": "Exit Tunnel",
     "Ligação Peptídica →": "Peptide Bond →",
     "Polipeptídeo liberado ✓": "Polypeptide released ✓",
     "GDP + Pi ↗": "GDP + Pi ↗",
@@ -1018,7 +1018,7 @@
     "Subunidade Menor 40S": "Small Subunit 40S",
     "Sítio E": "E Site",
     "Sítio P": "P Site",
-    "Sítio A": "A Site",
+    "Sítio A": "A-Site",
     "Centro Peptidil-Transferase (28S rRNA)": "Peptidyl Transferase Center (28S rRNA)",
     "Sinal de iniciação 5' (m⁷G·eIF4E/4A → Kozak)": "5' initiation signal (m⁷G·eIF4E/4A → Kozak)",
     "40S · Centro Decodificador · Leitura 5' → 3' ▶": "40S · Decoding Center · Reading 5' → 3' ▶",
@@ -1076,7 +1076,12 @@
     "Topoisomerase": "Topoisomerase",
     "Heme Fe²⁺": "Heme Fe²⁺",
     "Pontes H": "H-Bonds",
-    "Pontes de H": "H-Bonds"
+    "Pontes de H": "H-Bonds",
+    "Sítio P + PTC": "P-Site + PTC",
+    "Bolha & Pol": "Bubble & Pol",
+    "Sítio PAM": "PAM Site",
+    "Corte DSB": "DSB Cut",
+    "Nucleossomo": "Nucleosome"
   },
   "patterns": [
     [

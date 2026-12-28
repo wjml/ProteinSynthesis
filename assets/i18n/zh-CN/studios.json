@@ -431,7 +431,7 @@
     "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "小亚基 · 5' → 3' 阅读 ▶",
     "H₂O → PTC": "H₂O → PTC",
-    "Túnel": "通道",
+    "Túnel": "出口通道",
     "Ligação Peptídica →": "肽键 →",
     "Polipeptídeo liberado ✓": "多肽已释放 ✓",
     "GDP + Pi ↗": "GDP + Pi ↗",
@@ -1018,7 +1018,7 @@
     "Subunidade Menor 40S": "40S小亚基",
     "Sítio E": "E位",
     "Sítio P": "P位",
-    "Sítio A": "A位",
+    "Sítio A": "A 位点",
     "Centro Peptidil-Transferase (28S rRNA)": "肽基转移酶中心 (28S rRNA)",
     "Sinal de iniciação 5' (m⁷G·eIF4E/4A → Kozak)": "5'起始信号 (m⁷G·eIF4E/4A → Kozak)",
     "40S · Centro Decodificador · Leitura 5' → 3' ▶": "40S · 解码中心 · 5'→3' reading ▶",
@@ -1076,7 +1076,12 @@
     "Topoisomerase": "拓扑异构酶",
     "Heme Fe²⁺": "血红素 Fe²⁺",
     "Pontes H": "氢键",
-    "Pontes de H": "氢键"
+    "Pontes de H": "氢键",
+    "Sítio P + PTC": "P 位点 + PTC",
+    "Bolha & Pol": "转录泡与聚合酶",
+    "Sítio PAM": "PAM 位点",
+    "Corte DSB": "DSB 切割",
+    "Nucleossomo": "核小体"
   },
   "patterns": [
     [

@@ -971,7 +971,14 @@
     "Topoisomerase": "टोपोआइसोमरेज़",
     "Heme Fe²⁺": "हीम Fe²⁺",
     "Pontes H": "H-बंध",
-    "Pontes de H": "हाइड्रोजन बंध"
+    "Pontes de H": "हाइड्रोजन बंध",
+    "Sítio A": "A-साइट",
+    "Sítio P + PTC": "P-साइट + PTC",
+    "Túnel": "टनल",
+    "Bolha & Pol": "बबल और पॉल",
+    "Sítio PAM": "PAM साइट",
+    "Corte DSB": "DSB कट",
+    "Nucleossomo": "न्यूक्लियोसोम"
   },
   "patterns": [
     [

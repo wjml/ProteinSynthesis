@@ -1321,7 +1321,14 @@
     "Rótulos": "Étiquettes",
     "Alternar rótulos 3D (L)": "Basculer les étiquettes 3D (L)",
     "Visão Geral": "Vue Générale",
-    "Fechar inspetor": "Fermer l'inspecteur"
+    "Fechar inspetor": "Fermer l'inspecteur",
+    "Sítio A": "Site A",
+    "Sítio P + PTC": "Site P + PTC",
+    "Túnel": "Tunnel",
+    "Bolha & Pol": "Bulle & Pol",
+    "Sítio PAM": "Site PAM",
+    "Corte DSB": "Coupure DSB",
+    "Nucleossomo": "Nucléosome"
   },
   "patterns": [
     [

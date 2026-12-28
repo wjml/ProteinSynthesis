@@ -431,7 +431,7 @@
     "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "छोटी उपइकाई · वाचन 5' → 3' ▶",
     "H₂O → PTC": "H₂O → PTC",
-    "Túnel": "सुरंग",
+    "Túnel": "टनल",
     "Ligação Peptídica →": "पेप्टाइड बंध →",
     "Polipeptídeo liberado ✓": "पॉलीपेप्टाइड मुक्त ✓",
     "GDP + Pi ↗": "GDP + Pi ↗",
@@ -1018,7 +1018,7 @@
     "Subunidade Menor 40S": "छोटी उपइकाई 40S",
     "Sítio E": "E साइट",
     "Sítio P": "P साइट",
-    "Sítio A": "A साइट",
+    "Sítio A": "A-साइट",
     "Centro Peptidil-Transferase (28S rRNA)": "पेप्टिडिल-ट्रांसफेरस केंद्र (28S rRNA)",
     "Sinal de iniciação 5' (m⁷G·eIF4E/4A → Kozak)": "5' आरंभिक संकेत (m⁷G·eIF4E/4A → Kozak)",
     "40S · Centro Decodificador · Leitura 5' → 3' ▶": "40S · डिकोडर केंद्र · 5' → 3' पठन ▶",
@@ -1076,7 +1076,12 @@
     "Topoisomerase": "टोपोआइसोमरेज़",
     "Heme Fe²⁺": "हीम Fe²⁺",
     "Pontes H": "H-बंध",
-    "Pontes de H": "हाइड्रोजन बंध"
+    "Pontes de H": "हाइड्रोजन बंध",
+    "Sítio P + PTC": "P-साइट + PTC",
+    "Bolha & Pol": "बबल और पॉल",
+    "Sítio PAM": "PAM साइट",
+    "Corte DSB": "DSB कट",
+    "Nucleossomo": "न्यूक्लियोसोम"
   },
   "patterns": [
     [

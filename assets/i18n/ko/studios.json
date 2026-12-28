@@ -431,7 +431,7 @@
     "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "소단위체 · 5' → 3' 해독 ▶",
     "H₂O → PTC": "H₂O → PTC",
-    "Túnel": "터널",
+    "Túnel": "출구 터널",
     "Ligação Peptídica →": "펩타이드 결합 →",
     "Polipeptídeo liberado ✓": "폴리펩타이드 방출 ✓",
     "GDP + Pi ↗": "GDP + Pi ↗",
@@ -1018,7 +1018,7 @@
     "Subunidade Menor 40S": "40S 소소단위",
     "Sítio E": "E 사이트",
     "Sítio P": "P 사이트",
-    "Sítio A": "A 사이트",
+    "Sítio A": "A 자리",
     "Centro Peptidil-Transferase (28S rRNA)": "펩티딜 전파효소 중심 (28S rRNA)",
     "Sinal de iniciação 5' (m⁷G·eIF4E/4A → Kozak)": "5' 개시 신호 (m⁷G·eIF4E/4A → Kozak)",
     "40S · Centro Decodificador · Leitura 5' → 3' ▶": "40S · 해독 중심 · 5' → 3' 읽기 ▶",
@@ -1076,7 +1076,12 @@
     "Topoisomerase": "토포이소머라제",
     "Heme Fe²⁺": "헴 Fe²⁺",
     "Pontes H": "수소결합",
-    "Pontes de H": "수소 결합"
+    "Pontes de H": "수소 결합",
+    "Sítio P + PTC": "P 자리 + PTC",
+    "Bolha & Pol": "전사 버블 & Pol",
+    "Sítio PAM": "PAM 부위",
+    "Corte DSB": "DSB 절단",
+    "Nucleossomo": "뉴클레오솜"
   },
   "patterns": [
     [
