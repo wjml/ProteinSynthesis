@@ -226,3 +226,19 @@
 #view-workbench { view-transition-name: ps-workbench; }
 #view-atlas { view-transition-name: ps-atlas; }
 #view-evaluation { view-transition-name: ps-evaluation; }
+
+.shortcut-pill:hover {
+  background: var(--iridescent-bg-soft);
+}
+
+@media (forced-colors: active) {
+  .wb-visual-tools .is-sim-cta,
+  .beta-mode-btn.active,
+  .atlas-flashcard,
+  .guide-hero-ultra,
+  .progress-visual-hero {
+    background: Canvas;
+    border-color: ButtonBorder;
+    box-shadow: none;
+  }
+}

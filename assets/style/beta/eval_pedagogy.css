@@ -25,8 +25,8 @@
   align-items: center;
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
+  background: var(--iridescent-bg-soft);
+  border: 1px solid var(--iridescent-border);
   margin-bottom: 12px;
 }
 
@@ -104,8 +104,8 @@
   min-height: 116px;
   padding: 18px 20px;
   border-radius: 12px;
-  border: 1.5px solid var(--accent-border);
-  background: var(--surface);
+  border: 1.5px solid var(--iridescent-border);
+  background: var(--iridescent-bg);
   color: var(--fg);
   text-align: center;
   display: flex;
@@ -114,16 +114,18 @@
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
 .atlas-flashcard:hover {
   border-color: var(--accent);
+  background: var(--iridescent-bg-hover);
+  box-shadow: var(--iridescent-shadow);
   transform: translateY(-1px);
 }
 
 .atlas-flashcard.is-flipped {
-  background: var(--accent-soft);
+  background: var(--iridescent-bg-hover);
   border-color: var(--accent);
 }
 
@@ -502,7 +504,7 @@ body[data-layer="basic"] .eval-hub-tabs .is-teacher-tab:not(.active) {
 
 .atlas-toc-rail #atlas-chapter-tabs .beta-btn-mini.active,
 .eval-nav-rail #eval-hub-tabs .beta-btn-mini.active {
-  background: var(--accent-soft);
+  background: var(--iridescent-bg-soft);
   color: var(--accent);
   border-color: var(--accent-border);
   font-weight: 700;

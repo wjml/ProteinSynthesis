@@ -537,6 +537,7 @@ body[data-theme-family="nordic"] {
   --tpl-top: #465870;
   --tpl-bot: #62758f;
   --strand-lead: #2b5b84;
+  --iridescent-end: #6b4c8a;
   --strand-lag: #a63a49;
   --enz-hel: #b03646;
   --enz-hel-soft: rgba(176, 54, 70, 0.13);
@@ -611,6 +612,7 @@ body.dark-theme[data-theme-family="nordic"] {
   --tpl-top: #97a8c2;
   --tpl-bot: #c1cde0;
   --strand-lead: #88c0d0;
+  --iridescent-end: #b48ead;
   --strand-lag: #c49ec4;
   --enz-hel: #e57a84;
   --enz-hel-soft: rgba(229, 122, 132, 0.18);
@@ -926,6 +928,7 @@ body.dark-theme[data-theme-family="psychedelic"] {
   --tpl-top: #b68bf5;
   --tpl-bot: #d4b8ff;
   --strand-lead: #00e5ff;
+  --iridescent-end: #ff3df0;
   --strand-lag: #ff57c8;
   --enz-hel: #ff57c8;
   --enz-hel-soft: rgba(255, 87, 200, 0.20);
@@ -1249,4 +1252,26 @@ body.dark-theme[data-theme-family].cb-safe {
   --base-c-ink: #2dd4a4;
   --base-g-ink: #ffa066;
   --badge-apolar-fg: #e69f00;
+}
+
+/* Superfícies Furtacor / Metalizadas (resolvidas dinamicamente em body para todos os 12 temas + cb-safe) */
+body {
+  --iridescent-end: var(--strand-lead);
+  --iridescent-bg: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 13%, var(--surface)),
+    color-mix(in srgb, var(--iridescent-end) 8%, var(--surface))
+  );
+  --iridescent-bg-hover: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 22%, var(--surface)),
+    color-mix(in srgb, var(--iridescent-end) 14%, var(--surface))
+  );
+  --iridescent-bg-soft: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 9%, var(--surface)),
+    color-mix(in srgb, var(--iridescent-end) 5%, var(--surface))
+  );
+  --iridescent-border: color-mix(in srgb, var(--accent) 44%, var(--border));
+  --iridescent-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 18%, transparent);
 }

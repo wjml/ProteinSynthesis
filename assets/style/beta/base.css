@@ -202,7 +202,7 @@ body[data-layer="advanced"] [data-visible-layers]:not([data-visible-layers~="adv
 }
 
 .lang-menu-item[aria-checked="true"] {
-  background: var(--accent-soft);
+  background: var(--iridescent-bg-soft);
   border-color: var(--accent-border);
   color: var(--accent);
   font-weight: 700;

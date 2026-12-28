@@ -87,7 +87,7 @@
 .ref-item.active,
 .orf-item.active {
   border-color: var(--accent-border);
-  background: var(--accent-soft);
+  background: var(--iridescent-bg-soft);
   color: var(--accent);
   font-weight: 500;
   box-shadow: inset 3px 0 0 var(--accent);
@@ -422,8 +422,8 @@
   min-height: 36px;
   padding: 6px 10px;
   border-radius: var(--ctrl-radius);
-  border: 1.5px solid color-mix(in srgb, var(--accent) 48%, var(--border));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 13%, var(--surface)), color-mix(in srgb, var(--strand-lead) 8%, var(--surface)));
+  border: 1.5px solid var(--iridescent-border);
+  background: var(--iridescent-bg);
   color: var(--fg);
   font-weight: 700;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
@@ -447,8 +447,8 @@
 .wb-visual-tools .is-sim-cta:hover {
   transform: translateY(-1px);
   border-color: var(--accent);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--surface)), color-mix(in srgb, var(--strand-lead) 14%, var(--surface)));
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 18%, transparent);
+  background: var(--iridescent-bg-hover);
+  box-shadow: var(--iridescent-shadow);
 }
 
 .wb-section-head {
@@ -567,7 +567,7 @@
   font-size: var(--text-xs);
 }
 
-.wb-welcome-banner { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 8px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-border); font-size: var(--text-sm); }
+.wb-welcome-banner { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 8px; border-radius: 10px; background: var(--iridescent-bg-soft); border: 1px solid var(--iridescent-border); font-size: var(--text-sm); }
 .wb-welcome-banner strong { display: inline; color: var(--accent); margin-bottom: 0; font-size: var(--text-xs); }
 .wb-onboarding-row { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; margin-bottom: 2px; border-bottom: 1px dashed var(--accent-border); }
 
@@ -679,7 +679,7 @@
 
 .wb-basic-tour-card {
   border-left: 4px solid var(--accent);
-  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+  background: var(--iridescent-bg-soft);
   padding: 12px 14px;
   margin-bottom: 12px;
 }

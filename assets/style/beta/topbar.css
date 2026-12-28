@@ -169,7 +169,7 @@
   border-radius: 999px;
   font-size: var(--text-xs);
   font-weight: 600;
-  background: var(--accent-soft);
+  background: var(--iridescent-bg-soft);
   color: var(--accent);
   border: 1px solid var(--accent-border);
   white-space: nowrap;
