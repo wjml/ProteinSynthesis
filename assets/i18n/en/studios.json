@@ -1228,5 +1228,7 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "Active ($1 nonpolar)"
     ]
-  ]
+  ],
+  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "Interactive 3D ribosome (drag to rotate, scroll to zoom)",
+  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "Interactive 3D transcription and splicing (drag to rotate, scroll to zoom)"
 }

@@ -1782,5 +1782,10 @@
       "^Não-aa · F=1/16$",
       "非aa · F=1/16"
     ]
-  ]
+  ],
+  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D CRISPR-Cas9 / Cas12a 复合物（拖动旋转，滚轮缩放）",
+  "3D WebGL": "3D WebGL",
+  "2D SVG": "2D SVG",
+  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "在 3D WebGL (Three.js) 和 2D 矢量之间切换",
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 显示 2D 矢量模式。"
 }

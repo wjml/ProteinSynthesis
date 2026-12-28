@@ -44,12 +44,42 @@ export function createBasicLabsController({
 
   // CRISPR-Cas9 & LbCas12a (Dual-Strand na fita codificante 5'->3' + Checagem PAM no HDR + Base Editing)
   const mountCrisprLab = () => {
+    let crispr3dCtrl = null;
+    const crisprMismatches = new Set();
+    const getCrispr3dPayload = () => ({
+      target: lastCrisprTarget,
+      nuclease: $('crispr-nuclease')?.value || lastCrisprTarget?.nuclease || 'cas9',
+      mismatches: [...crisprMismatches]
+    });
+    const ensureCrispr3dCtrl = async () => {
+      if (crispr3dCtrl) return crispr3dCtrl;
+      const [{ createToggleable3dController }, { createMolMaterialBank }, { buildCrispr3dScene, updateCrispr3dFrame }] = await Promise.all([
+        import('../three/mol_stage_3d.js'),
+        import('../three/mol_materials_3d.js'),
+        import('../three/scene_crispr_3d.js')
+      ]);
+      crispr3dCtrl = createToggleable3dController({
+        viewBtn: $('crispr-view-3d-btn'),
+        stage3dEl: $('crispr-stage-3d'),
+        hideEl: $('crispr-map-svg'),
+        prefix: 'crispr-3d',
+        ariaLabel: 'Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)',
+        buildScene: buildCrispr3dScene,
+        onFrame: updateCrispr3dFrame,
+        createMatBank: createMolMaterialBank
+      });
+      return crispr3dCtrl;
+    };
+    $('crispr-view-3d-btn')?.addEventListener('click', async () => {
+      const ctrl = await ensureCrispr3dCtrl();
+      ctrl?.toggle(getCrispr3dPayload());
+    });
     $('crispr-grna-filter')?.addEventListener('input', (e) => enforceUppercaseInput(e.target));
     $('crispr-donor-input')?.addEventListener('input', (e) => enforceUppercaseInput(e.target));
     $('crispr-png-btn')?.addEventListener('click', () => {
+      if (crispr3dCtrl?.exportPng('crispr-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Complexo CRISPR 3D')) return;
       exportSvgAsPng($('crispr-map-svg')?.querySelector('svg'), 'mapa-crispr.png');
     });
-    const crisprMismatches = new Set();
     const toggleCrisprMismatch = (el) => {
       if (!el || !lastCrisprTarget || !lastCrisprCodingDna) return;
       const idx = Number(el.dataset.protoIdx);
@@ -57,6 +87,7 @@ export function createBasicLabsController({
       if (crisprMismatches.has(idx)) crisprMismatches.delete(idx);
       else crisprMismatches.add(idx);
       renderCrisprMap($('crispr-map-svg'), lastCrisprCodingDna, lastCrisprTarget, { mismatches: crisprMismatches });
+      if (crispr3dCtrl?.getMode() === '3d') crispr3dCtrl.render(getCrispr3dPayload());
       import('../audio_synth.js').then(({ playScrubDetent }) => playScrubDetent?.()).catch(() => {});
     };
     $('crispr-map-svg')?.addEventListener('click', (e) => {
@@ -80,6 +111,10 @@ export function createBasicLabsController({
       // Aplica na Bancada respeitando o modo ativo (Codificante 5'->3' ou Molde 3'->5')
       lastCrisprEdited = isCodingInput ? editedCoding : convertCodingToTemplate(editedCoding);
       renderCrisprMap($('crispr-map-svg'), codingDna, target, { mismatches: crisprMismatches });
+      if (crispr3dCtrl?.getMode() === '3d') {
+        if ($('crispr-map-svg')) $('crispr-map-svg').hidden = true;
+        crispr3dCtrl.render(getCrispr3dPayload());
+      }
       $('crispr-result-box').hidden = false;
       const cutTag = target.cutType === 'staggered' ? "corte escalonado 5'-overhang" : 'corte cego (DSB)';
       const hdrClean = donor.toUpperCase().replace(/[^ATCG]/g, '');

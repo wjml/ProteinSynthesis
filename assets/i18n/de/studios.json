@@ -1228,5 +1228,7 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "Aktiv ($1 unpolar)"
     ]
-  ]
+  ],
+  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "Interaktives 3D-Ribosom (ziehen zum Drehen, scrollen zum Zoomen)",
+  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "Interaktive 3D-Transkription und Spleißen (ziehen zum Drehen, scrollen zum Zoomen)"
 }

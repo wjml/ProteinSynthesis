@@ -277,7 +277,41 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   const riboRenderer = createRibosomeSceneRenderer({
     svgEl, hudCodeEl, siteE, siteP, siteA, ribo, getModel, hasCanonicalStop, aaLabelForStep
   });
-  const renderRibosomeSvg = (stepIdx, subPhase = 1, opts = {}) => riboRenderer.render(stepIdx, subPhase, opts);
+  let ribo3dCtrl = null;
+  const getRibo3dPayload = (stepIdx = ribo.idx) => ({
+    org: ribo.org,
+    stepIdx,
+    protein: ribo.steps.slice(0, Math.max(0, stepIdx)).filter((s) => s.kind !== 'stop').map((s) => s.aa)
+  });
+  const ensureRibo3dCtrl = async () => {
+    if (ribo3dCtrl) return ribo3dCtrl;
+    const [{ createToggleable3dController }, { createMolMaterialBank }, { buildRibosome3dScene, updateRibosome3dFrame }] = await Promise.all([
+      import('./three/mol_stage_3d.js'),
+      import('./three/mol_materials_3d.js'),
+      import('./three/scene_ribosome_3d.js')
+    ]);
+    ribo3dCtrl = createToggleable3dController({
+      viewBtn: document.getElementById('ribo-view-3d-btn'),
+      stage3dEl: document.getElementById('ribo-stage-3d'),
+      hideEl: svgEl,
+      prefix: 'ribo-3d',
+      ariaLabel: 'Ribossomo 3D interativo (arraste para girar, rolagem para zoom)',
+      statusEl,
+      buildScene: buildRibosome3dScene,
+      onFrame: updateRibosome3dFrame,
+      onPick: (meta) => { if (statusEl && meta?.label) statusEl.textContent = meta.label; },
+      createMatBank: createMolMaterialBank
+    });
+    return ribo3dCtrl;
+  };
+  document.getElementById('ribo-view-3d-btn')?.addEventListener('click', async () => {
+    const ctrl = await ensureRibo3dCtrl();
+    ctrl?.toggle(getRibo3dPayload());
+  });
+  const renderRibosomeSvg = (stepIdx, subPhase = 1, opts = {}) => {
+    riboRenderer.render(stepIdx, subPhase, opts);
+    if (ribo3dCtrl?.getMode() === '3d') ribo3dCtrl.render(getRibo3dPayload(stepIdx));
+  };
 
   // Micro-jogo interativo "Desafio tRNA 2.0": cliques no SVG ou barra + rebote físico de rejeição estérica
   const triggerTrnaReject = (ch) => {
@@ -978,6 +1012,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
 
   resetBtn?.addEventListener('click', resetStage);
   document.getElementById('ribo-export-png-btn')?.addEventListener('click', () => {
+    if (ribo3dCtrl?.exportPng('ribossomo-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Ribossomo 3D')) return;
     exportSvgAsPng(svgEl, 'ribossomo-traducao-proteinsynthesis.png', { scale: 2, withBg: true, caption: 'ProteinSynthesis 3.0 · Tradução no Ribossomo' });
   });
   document.getElementById('ribo-export-svg-btn')?.addEventListener('click', () => {
@@ -1026,6 +1061,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     purgeStage: () => {
       clearTimers();
       setPlayUI(false);
+      ribo3dCtrl?.dispose();
       riboRenderer.clear();
     }
   };

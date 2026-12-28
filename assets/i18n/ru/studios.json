@@ -1228,5 +1228,7 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "Активно ($1 неполярн.)"
     ]
-  ]
+  ],
+  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "Интерактивная 3D-рибосома (перетащите для вращения, прокрутите для масштаба)",
+  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "Интерактивная 3D-транскрипция и сплайсинг (перетащите для вращения, прокрутите для масштаба)"
 }

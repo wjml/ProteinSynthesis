@@ -360,3 +360,97 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame 
     }
   };
 }
+
+export function createToggleable3dController({
+  viewBtn, stage3dEl, hideEl, prefix, ariaLabel, statusEl, buildScene, onFrame, onPick, createMatBank
+} = {}) {
+  let mode = '2d';
+  let autoSpin = true;
+  let shell = null;
+  let stage = null;
+  let matBank = null;
+  let lastPayload = null;
+
+  const dispose = () => {
+    matBank?.dispose?.();
+    matBank = null;
+    stage?.dispose?.();
+    stage = null;
+    if (shell?.tooltipEl) shell.tooltipEl.hidden = true;
+  };
+
+  const render = (payload = lastPayload) => {
+    lastPayload = payload;
+    if (mode !== '3d' || !stage || !buildScene) return;
+    if (!matBank) matBank = createMatBank(THREE, readThemePalette3d());
+    const grp = buildScene(THREE, payload || {}, matBank);
+    stage.setSceneGroup(grp, { fit: true });
+    stage.setAutoSpin(autoSpin);
+  };
+
+  const setMode = (nextMode, payload) => {
+    if (payload !== undefined) lastPayload = payload;
+    mode = nextMode === '3d' ? '3d' : '2d';
+    const is3d = mode === '3d';
+    if (viewBtn) {
+      viewBtn.setAttribute('aria-pressed', String(is3d));
+      viewBtn.classList.toggle('is-3d-active', is3d);
+      const sp = viewBtn.querySelector('span');
+      if (sp) sp.textContent = is3d ? '2D SVG' : '3D WebGL';
+    }
+    if (!is3d) {
+      if (stage3dEl) stage3dEl.hidden = true;
+      if (hideEl) hideEl.hidden = false;
+      stage?.pause();
+      if (shell?.tooltipEl) shell.tooltipEl.hidden = true;
+      return;
+    }
+    if (!stage3dEl) return;
+    if (hideEl) hideEl.hidden = true;
+    stage3dEl.hidden = false;
+    if (!shell) {
+      shell = ensureStage3dShell(stage3dEl, { prefix, ariaLabel });
+      shell.spinBtn?.addEventListener('click', () => {
+        autoSpin = !autoSpin;
+        shell.spinBtn.classList.toggle('active', autoSpin);
+        shell.spinBtn.setAttribute('aria-pressed', String(autoSpin));
+        stage?.setAutoSpin(autoSpin);
+      });
+      shell.resetBtn?.addEventListener('click', () => stage?.resetCamera());
+    }
+    if (!stage) {
+      stage = createMolStage3d(shell.canvasEl, {
+        onPick,
+        onHover: (meta, cx, cy) => {
+          const tip = shell?.tooltipEl;
+          if (!tip) return;
+          if (!meta?.label) { tip.hidden = true; return; }
+          tip.textContent = meta.label;
+          const rect = stage3dEl.getBoundingClientRect();
+          tip.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
+          tip.style.top = `${Math.max(8, cy - rect.top - 28)}px`;
+          tip.hidden = false;
+        },
+        onFallback: () => {
+          setMode('2d');
+          if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
+        },
+        onFrame
+      });
+    }
+    if (!stage) return;
+    stage.resume();
+    stage.resize();
+    render(lastPayload);
+  };
+
+  return {
+    getMode: () => mode,
+    setMode,
+    toggle: (payload) => setMode(mode === '3d' ? '2d' : '3d', payload),
+    render,
+    pause: () => stage?.pause(),
+    exportPng: (file, caption) => Boolean(mode === '3d' && stage?.exportPng(file, caption)),
+    dispose: () => { dispose(); setMode('2d'); }
+  };
+}

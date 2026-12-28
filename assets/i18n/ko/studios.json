@@ -1228,5 +1228,7 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "활성 ($1 비극성)"
     ]
-  ]
+  ],
+  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D 리보솜 (드래그하여 회전, 스크롤하여 확대/축소)",
+  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D 전사 및 스플라이싱 (드래그하여 회전, 스크롤하여 확대/축소)"
 }

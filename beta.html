@@ -1270,6 +1270,7 @@
               <div class="wb-section-head">
                 <h2>Editor Genômico CRISPR-Cas9 / Cas12a</h2>
                 <div class="wb-compare-group">
+                  <button type="button" class="beta-btn-mini prot-view-3d-btn" id="crispr-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span></button>
                   <span class="orf-frame-badge mono" id="crispr-seq-ctx">DNA: Bancada</span>
                   <span class="badge mono has-glossary" id="crispr-pam-badge" data-glossary="pam" tabindex="0">PAM: 5'-NGG-3' (±)</span>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="crispr"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
@@ -1305,6 +1306,7 @@
                   placeholder="Template doador HDR (ex.: GACTCCTCTG)...">
               </div>
               <div id="crispr-map-svg" class="atlas-svg-stage u-mb-10" hidden></div>
+              <div id="crispr-stage-3d" class="three-stage-host u-mb-10" hidden></div>
               <div id="crispr-targets-list" class="orf-list"></div>
               <div id="crispr-result-box" class="crispr-result-box" hidden>
                 <div class="strand-panel-title">PRÉVIA DA EDIÇÃO (DIFF)</div>
@@ -3024,6 +3026,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
+        <button type="button" class="beta-btn-mini prot-view-3d-btn" id="ribo-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span></button>
         <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_ribosome" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
         <button type="button" class="beta-btn-mini" id="ribo-tts-btn" aria-pressed="false" title="Ouvir etapa atual da tradução"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="ribo-close-btn" aria-label="Fechar">✕</button>
@@ -3060,6 +3063,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
               <p id="ribo-pop-body"></p>
             </div>
             <svg id="ribo-scene-svg" class="ribo-scene-svg" viewBox="4 6 748 302" preserveAspectRatio="xMidYMid meet"></svg>
+            <div id="ribo-stage-3d" class="three-stage-host" hidden></div>
           </div>
 
           <div id="ribo-game-bar" class="ribo-game-bar" hidden>
@@ -3188,6 +3192,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
         <button type="button" class="beta-btn-mini" data-studio-switch="structure">4 Estrutura</button>
       </nav>
       <div class="repl-head-tools">
+        <button type="button" class="beta-btn-mini prot-view-3d-btn" id="tx-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL (Three.js) e 2D Vetorial"><i class="fas fa-cubes" aria-hidden="true"></i> <span>3D WebGL</span></button>
         <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="studio_transcription" title="Guia prático deste estúdio"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
         <button type="button" class="beta-btn-mini" id="tx-tts-btn" aria-pressed="false" title="Ouvir etapa atual da transcrição"><i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir</button>
         <button type="button" class="beta-btn-mini" id="tx-close-btn" aria-label="Fechar">✕</button>
@@ -3214,6 +3219,7 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
             <p id="tx-pop-body"></p>
           </div>
           <svg id="tx-scene-svg" class="ribo-scene-svg" viewBox="0 0 920 396" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="tx-stage-3d" class="three-stage-host" hidden></div>
         </div>
         <div id="tx-surgeon-bar" class="ribo-game-bar" hidden></div>
       </div>

@@ -309,7 +309,43 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
 
   // Camadas <g> estáticas + gradientes 3D criados uma única vez (gerenciadas via svg_scene_pool)
   const txRenderer = createTranscriptionRenderer({ svgEl, tx, getOrgMeta });
-  const renderTxSvg = (animStep, m) => txRenderer.render(animStep, m);
+  let tx3dCtrl = null;
+  const getTx3dPayload = (animStep = tx.step, m = tx.model) => ({
+    org: tx.org,
+    step: animStep,
+    phases: m?.phases || {},
+    altSplice: Boolean(tx.altSplice),
+    rnaLen: m?.matureMrna?.length || 18
+  });
+  const ensureTx3dCtrl = async () => {
+    if (tx3dCtrl) return tx3dCtrl;
+    const [{ createToggleable3dController }, { createMolMaterialBank }, { buildTranscription3dScene, updateTranscription3dFrame }] = await Promise.all([
+      import('./three/mol_stage_3d.js'),
+      import('./three/mol_materials_3d.js'),
+      import('./three/scene_transcription_3d.js')
+    ]);
+    tx3dCtrl = createToggleable3dController({
+      viewBtn: document.getElementById('tx-view-3d-btn'),
+      stage3dEl: document.getElementById('tx-stage-3d'),
+      hideEl: svgEl,
+      prefix: 'tx-3d',
+      ariaLabel: 'Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)',
+      statusEl,
+      buildScene: buildTranscription3dScene,
+      onFrame: updateTranscription3dFrame,
+      onPick: (meta) => { if (statusEl && meta?.label) statusEl.textContent = meta.label; },
+      createMatBank: createMolMaterialBank
+    });
+    return tx3dCtrl;
+  };
+  document.getElementById('tx-view-3d-btn')?.addEventListener('click', async () => {
+    const ctrl = await ensureTx3dCtrl();
+    ctrl?.toggle(getTx3dPayload());
+  });
+  const renderTxSvg = (animStep, m) => {
+    txRenderer.render(animStep, m);
+    if (tx3dCtrl?.getMode() === '3d') tx3dCtrl.render(getTx3dPayload(animStep, m));
+  };
 
   const syncHudAndMeta = (step, m) => {
     const info = describeStep(step, m);
@@ -675,6 +711,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   });
 
   document.getElementById('tx-export-png-btn')?.addEventListener('click', () => {
+    if (tx3dCtrl?.exportPng('transcricao-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Transcrição & Splicing 3D')) return;
     exportSvgAsPng(svgEl, 'transcricao-splicing-proteinsynthesis.png', { scale: 2, withBg: true, caption: 'ProteinSynthesis 3.0 · Transcrição & Splicing' });
   });
   document.getElementById('tx-export-svg-btn')?.addEventListener('click', () => {
@@ -756,6 +793,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     purgeStage: () => {
       clearTimers();
       setPlayUI(false);
+      tx3dCtrl?.dispose();
       txRenderer.clear();
     }
   };

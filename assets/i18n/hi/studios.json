@@ -1228,5 +1228,7 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "सक्रिय ($1 अध्रुवीय)"
     ]
-  ]
+  ],
+  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D राइबोसोम (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
+  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "इंटरैक्टिव 3D ट्रांसक्रिप्शन और स्प्लाइसिंग (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)"
 }

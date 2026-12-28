@@ -1799,5 +1799,10 @@
       "^Não-aa · F=1/16$",
       "非aa · F=1/16"
     ]
-  ]
+  ],
+  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3D CRISPR-Cas9 / Cas12a複合体（ドラッグで回転、スクロールで拡大縮小）",
+  "3D WebGL": "3D WebGL",
+  "2D SVG": "2D SVG",
+  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js) と 2D ベクターを切り替え",
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "このデバイスでは WebGL を利用できません — 2D ベクターモードを表示します。"
 }

@@ -1786,5 +1786,10 @@
       "^Não-aa · F=1/16$",
       "Не-aa · F=1/16"
     ]
-  ]
+  ],
+  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "Интерактивный 3D-комплекс CRISPR-Cas9 / Cas12a (перетащите для вращения, прокрутите для масштаба)",
+  "3D WebGL": "3D WebGL",
+  "2D SVG": "2D SVG",
+  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Переключить между 3D WebGL (Three.js) и 2D Вектор",
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL недоступен на этом устройстве — отображается векторный 2D-режим."
 }

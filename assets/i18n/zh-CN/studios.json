@@ -1228,5 +1228,7 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "激活（$1 个非极性）"
     ]
-  ]
+  ],
+  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D 核糖体（拖动旋转，滚轮缩放）",
+  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "交互式 3D 转录与剪接（拖动旋转，滚轮缩放）"
 }

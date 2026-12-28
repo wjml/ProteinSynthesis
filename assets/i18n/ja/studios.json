@@ -1228,5 +1228,7 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "活性 ($1 非極性)"
     ]
-  ]
+  ],
+  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3Dリボソーム（ドラッグで回転、スクロールで拡大縮小）",
+  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "インタラクティブ3D転写・スプライシング（ドラッグで回転、スクロールで拡大縮小）"
 }

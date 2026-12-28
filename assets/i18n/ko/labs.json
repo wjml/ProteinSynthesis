@@ -1782,5 +1782,10 @@
       "^Não-aa · F=1/16$",
       "비-aa · F=1/16"
     ]
-  ]
+  ],
+  "Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)": "인터랙티브 3D CRISPR-Cas9 / Cas12a 복합체 (드래그하여 회전, 스크롤하여 확대/축소)",
+  "3D WebGL": "3D WebGL",
+  "2D SVG": "2D SVG",
+  "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js)와 2D 벡터 전환",
+  "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "이 기기에서는 WebGL을 사용할 수 없습니다 — 2D 벡터 모드로 표시합니다."
 }

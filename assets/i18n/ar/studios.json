@@ -1228,5 +1228,7 @@
       "^Ativo \\((\\d+) apolares\\)$",
       "نشط ($1 غير قطبية)"
     ]
-  ]
+  ],
+  "Ribossomo 3D interativo (arraste para girar, rolagem para zoom)": "ريبوسوم ثلاثي الأبعاد تفاعلي (اسحب للتدوير، مرر للتكبير)",
+  "Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)": "النسخ والتضفير ثلاثي الأبعاد التفاعلي (اسحب للتدوير، مرر للتكبير)"
 }
