@@ -1250,7 +1250,15 @@
     "Exportar PNG": "导出PNG",
     "Exportar imagem PNG 3D": "导出3D PNG图像",
     "Visualizar topologia do plasmídeo (cccDNA / relaxado / linear) em 3D": "以3D查看质粒拓扑（cccDNA/松弛/线性）",
-    "Ocultar 3D": "隐藏3D"
+    "Ocultar 3D": "隐藏3D",
+    "Cauda Poli-A (3')": "Poly-A尾 (3')",
+    "Poli-A": "Poly-A",
+    "Pol ε + PCNA (Líder)": "Pol ε + PCNA（前导链）",
+    "Pol III + β-clamp (Líder)": "Pol III + β夹（前导链）",
+    "Pol δ + PCNA (Tardia)": "Pol δ + PCNA（后随链）",
+    "Pol III (Tardia · Okazaki)": "Pol III（后随链·冈崎）",
+    "Pol Líder": "前导Pol",
+    "Pol Tardia": "后随Pol"
   },
   "patterns": [
     [

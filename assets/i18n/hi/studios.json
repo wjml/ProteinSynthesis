@@ -1250,7 +1250,15 @@
     "Exportar PNG": "PNG निर्यात करें",
     "Exportar imagem PNG 3D": "3D PNG छवि निर्यात करें",
     "Visualizar topologia do plasmídeo (cccDNA / relaxado / linear) em 3D": "प्लाज्मिड टोपोलॉजी (cccDNA / रिलैक्स्ड / लीनियर) को 3D में देखें",
-    "Ocultar 3D": "3D छिपाएँ"
+    "Ocultar 3D": "3D छिपाएँ",
+    "Cauda Poli-A (3')": "पॉली-A पूंछ (3')",
+    "Poli-A": "पॉली-A",
+    "Pol ε + PCNA (Líder)": "Pol ε + PCNA (लीडिंग)",
+    "Pol III + β-clamp (Líder)": "Pol III + β-clamp (लीडिंग)",
+    "Pol δ + PCNA (Tardia)": "Pol δ + PCNA (लैगिंग)",
+    "Pol III (Tardia · Okazaki)": "Pol III (लैगिंग · ओकाज़ाकी)",
+    "Pol Líder": "लीडिंग Pol",
+    "Pol Tardia": "लैगिंग Pol"
   },
   "patterns": [
     [

@@ -1250,7 +1250,15 @@
     "Exportar PNG": "PNG 내보내기",
     "Exportar imagem PNG 3D": "3D PNG 이미지 내보내기",
     "Visualizar topologia do plasmídeo (cccDNA / relaxado / linear) em 3D": "플라스미드 위상(cccDNA/이완/선형)을 3D로 보기",
-    "Ocultar 3D": "3D 숨기기"
+    "Ocultar 3D": "3D 숨기기",
+    "Cauda Poli-A (3')": "폴리-A 꼬리 (3')",
+    "Poli-A": "폴리-A",
+    "Pol ε + PCNA (Líder)": "Pol ε + PCNA (선도 가닥)",
+    "Pol III + β-clamp (Líder)": "Pol III + β-클램프 (선도 가닥)",
+    "Pol δ + PCNA (Tardia)": "Pol δ + PCNA (지연 가닥)",
+    "Pol III (Tardia · Okazaki)": "Pol III (지연 · 오카자키)",
+    "Pol Líder": "선도 Pol",
+    "Pol Tardia": "지연 Pol"
   },
   "patterns": [
     [

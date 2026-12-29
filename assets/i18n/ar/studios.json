@@ -1250,7 +1250,15 @@
     "Exportar PNG": "تصدير PNG",
     "Exportar imagem PNG 3D": "تصدير صورة PNG ثلاثية الأبعاد",
     "Visualizar topologia do plasmídeo (cccDNA / relaxado / linear) em 3D": "عرض طوبولوجيا البلازميد (cccDNA / مسترخٍ / خطي) ثلاثي الأبعاد",
-    "Ocultar 3D": "إخفاء ثلاثي الأبعاد"
+    "Ocultar 3D": "إخفاء ثلاثي الأبعاد",
+    "Cauda Poli-A (3')": "ذيل بولي-A ‏(3')",
+    "Poli-A": "بولي-A",
+    "Pol ε + PCNA (Líder)": "Pol ε + PCNA (رائدة)",
+    "Pol III + β-clamp (Líder)": "Pol III + β-clamp (رائدة)",
+    "Pol δ + PCNA (Tardia)": "Pol δ + PCNA (متأخرة)",
+    "Pol III (Tardia · Okazaki)": "Pol III (متأخرة · أوكازاكي)",
+    "Pol Líder": "بوليمراز رائد",
+    "Pol Tardia": "بوليمراز متأخر"
   },
   "patterns": [
     [

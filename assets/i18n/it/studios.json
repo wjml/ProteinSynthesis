@@ -1250,7 +1250,15 @@
     "Exportar PNG": "Esporta PNG",
     "Exportar imagem PNG 3D": "Esporta immagine PNG 3D",
     "Visualizar topologia do plasmídeo (cccDNA / relaxado / linear) em 3D": "Visualizza la topologia del plasmide (cccDNA / rilassato / lineare) in 3D",
-    "Ocultar 3D": "Nascondi 3D"
+    "Ocultar 3D": "Nascondi 3D",
+    "Cauda Poli-A (3')": "Coda Poli-A (3')",
+    "Poli-A": "Poli-A",
+    "Pol ε + PCNA (Líder)": "Pol ε + PCNA (Guida)",
+    "Pol III + β-clamp (Líder)": "Pol III + β-clamp (Guida)",
+    "Pol δ + PCNA (Tardia)": "Pol δ + PCNA (Ritardato)",
+    "Pol III (Tardia · Okazaki)": "Pol III (Ritardato · Okazaki)",
+    "Pol Líder": "Pol Guida",
+    "Pol Tardia": "Pol Ritardato"
   },
   "patterns": [
     [

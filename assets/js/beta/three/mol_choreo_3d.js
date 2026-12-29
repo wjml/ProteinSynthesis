@@ -102,11 +102,11 @@ export function updateCurveTubeGeometry(THREE, mesh, pts, radius = 0.10, segs = 
 
 export function buildHelicaseRingGroup(THREE, matBank, { isEuk = false, detailLevel = 'intermediate' } = {}) {
   const grp = new THREE.Group();
-  const pal = matBank.palette;
   const isBasic = detailLevel === 'basic';
-  const matA = matBank.makeBioDomainMat(pal.danger, { roughness: 0.36, sheen: 0.5, vertexColors: false });
-  const matB = matBank.makeBioDomainMat(pal.strandLag, { roughness: 0.38, sheen: 0.45, vertexColors: false });
-  const subGeo = THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.19, 0.28, 6, 12) : new THREE.SphereGeometry(0.26, 14, 10);
+  const isCb = Boolean(matBank.palette?.cbSafe);
+  const matA = matBank.makeBioDomainMat(isCb ? '#d55e00' : '#dc2626', { roughness: 0.34, sheen: 0.50, vertexColors: false });
+  const matB = matBank.makeBioDomainMat(isCb ? '#e69f00' : '#fb7185', { roughness: 0.36, sheen: 0.45, vertexColors: false });
+  const subGeo = THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.16, 0.24, 6, 12) : new THREE.SphereGeometry(0.22, 14, 10);
   const meta = {
     kind: 'helicase',
     label: isEuk ? 'Helicase CMG (desenrola B-DNA · ATP)' : 'Helicase DnaB (hexâmero · ATP)',
@@ -180,9 +180,10 @@ export function buildDnaPolHandGroup(THREE, matBank, { colorHex = null, isEuk = 
   const grp = new THREE.Group();
   const pal = matBank.palette;
   const isBasic = detailLevel === 'basic';
-  const mainHex = colorHex || (isLagging ? pal.strandLag : pal.strandLead);
+  const isCb = Boolean(pal?.cbSafe);
+  const mainHex = colorHex || (isLagging ? (isCb ? '#cc79a7' : '#7c3aed') : (isCb ? '#0072b2' : '#0284c7'));
   const domMat = matBank.makeBioDomainMat(mainHex, { roughness: 0.38, sheen: 0.48, vertexColors: true });
-  const accentMat = matBank.makeBioDomainMat(pal.iridescentEnd || pal.accent, { roughness: 0.40, sheen: 0.42, vertexColors: true });
+  const accentMat = matBank.makeBioDomainMat(isLagging ? (isCb ? '#a855f7' : '#a78bfa') : (pal.iridescentEnd || '#38bdf8'), { roughness: 0.40, sheen: 0.42, vertexColors: true });
 
   const meta = {
     kind: isLagging ? 'pol_lag' : 'pol_lead',

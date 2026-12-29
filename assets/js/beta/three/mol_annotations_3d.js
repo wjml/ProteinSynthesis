@@ -55,6 +55,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
   let visible = true;
   let activeItems = [];
   let pinNodes = [];
+  let maxPinsCap = 5;
   let dirty = true;
   let lastSig = '';
   let tmpVec = null;
@@ -69,12 +70,11 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
 
   const setMeta = ({ annotations = [], legend = [], focusPresets = [] } = {}, detailLevel = 'intermediate') => {
     clearPins();
-    const maxPins = detailLevel === 'basic' ? 3 : (detailLevel === 'intermediate' ? 5 : 7);
+    maxPinsCap = detailLevel === 'basic' ? 3 : (detailLevel === 'intermediate' ? 5 : 7);
     const maxPrio = detailLevel === 'basic' ? 1 : (detailLevel === 'intermediate' ? 2 : 3);
 
     activeItems = (annotations || [])
-      .filter((a) => (a.priority ?? 1) <= maxPrio && (typeof a.visibleWhen !== 'function' || a.visibleWhen()))
-      .slice(0, maxPins);
+      .filter((a) => (a.priority ?? 1) <= maxPrio);
 
     activeItems.forEach((item, idx) => {
       const btn = document.createElement('button');
@@ -192,7 +192,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     const centerX = width * 0.5;
     const centerY = (minY + maxY) * 0.5;
     const camDist = target ? camera.position.distanceTo(target) : camera.position.length();
-    const maxAllowed = width < 460 ? 3 : pinNodes.length;
+    const maxAllowed = Math.min(maxPinsCap, width < 460 ? 3 : maxPinsCap);
     const placed = [];
 
     for (let i = 0; i < pinNodes.length; i++) {
