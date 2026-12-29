@@ -7,14 +7,14 @@
 import { convertCodingToTemplate } from './bio.js';
 import { addRecord, listRecords, deleteRecord, getPref, setPref, getJsonPref, saveMastery, saveFlashcardsSrs, notifyProgressCleared } from './store.js';
 import { openAaDialog } from './ribosome_aa_meta.js';
-import { ATLAS_CHAPTER_META } from './atlas_extras.js';
+import { ATLAS_CHAPTER_META } from './atlas_meta.js';
 import { initLocalIcons } from './icons.js';
 import { bindTtsButton, cancelAllTts, bindAccessibleTablist, setTtsRate } from './a11y_tts.js';
-import { getAppSettings, applyFontScale, applyAnimSpeedToSelects, initSettingsModal } from './settings_modal.js';
+import { getAppSettings, applyFontScale, applyAnimSpeedToSelects } from './core/app_prefs.js';
 import { downloadBlob, serializeStandaloneSvg, exportSvgAsPng, copyTextSafe, showBetaToast } from './core/svg_export.js';
-import { hydrateLazyHost, shelveHost, unshelveHost, loadLazyModule, prefetchFragmentPack } from './core/dom_shelf.js';
+import { hydrateLazyHost, shelveHost, unshelveHost, loadLazyModule, prefetchFragmentPack, ensureStylesheet } from './core/dom_shelf.js';
 import { createDisplayController } from './core/projector.js';
-import { createRouter } from './core/router.js';
+import { createRouter, buildShareActivityUrl } from './core/router.js';
 import { initSearchPalette } from './core/search_palette.js';
 import { initGlossaryTooltips } from './core/glossary_tooltips.js';
 import { syncOfflineAuthorizationWithSw, getEphemeralSessionToken } from './core/session_client.js';
@@ -69,29 +69,6 @@ function applyBootDisplayClasses(bootSettings) {
   document.body.classList.toggle('reading-comfort', getPref('proteinSynthesis.readingComfort', '0') === '1');
   if ($('wb-compare-wt')) $('wb-compare-wt').checked = bootSettings.defaultCompareWt;
   if ($('wb-hydro-window')) $('wb-hydro-window').value = String(bootSettings.hydroWindow);
-}
-
-function buildShareActivityUrl({ router, state, refs }) {
-  const params = new URLSearchParams();
-  const mode = router?.getActiveMode?.() || 'workbench';
-  params.set('mode', mode);
-  params.set('layer', document.body.getAttribute('data-layer') || 'intermediate');
-  const lang = document.documentElement?.lang || 'pt-BR';
-  if (lang && lang !== 'pt-BR') params.set('lang', lang);
-  if (mode === 'workbench') {
-    params.set('lab', $('view-workbench')?.dataset.activeLab || router?.getActiveLab?.() || 'molecular');
-    const shareCode = $('wb-genetic-code')?.value || 'standard';
-    if (shareCode === 'mito_vert') params.set('code', 'mito_vert');
-    if ($('wb-coding-mode')?.checked) params.set('coding', '1');
-    const seq = (state.currentAnalysis?.dna || $('wb-dna-input')?.value || '').trim().toUpperCase().replace(/[^ATCG]/g, '').slice(0, 600);
-    if (seq) params.set('seq', seq);
-  } else if (mode === 'atlas') {
-    const ch = refs.atlasStudioApi?.getCurrentChapter?.();
-    if (ch) params.set('ch', ch);
-  }
-  const turma = getClassCode();
-  if (turma) params.set('turma', turma);
-  return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
 }
 
 function registerServiceWorkerWithPrompt() {
@@ -541,21 +518,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
       refs.dogmaCentralApi?.refresh();
       return;
     }
-    if (RESEARCH_STUDIO_LABS.has(target)) {
-      const bindResearchTabs = () => {
-        if (target === 'research' && firstMount) {
-          document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const tab = btn.dataset.resTab;
-              document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach(b => b.classList.toggle('active', b === btn));
-              ['pcr', 'sanger', 'pairwise', 'acmg', 'synbio'].forEach((id) => {
-                const p = $(`research-sub-${id}`);
-                if (p) p.hidden = id !== tab;
-              });
-            });
-          });
-        }
-      };
+    if (target === 'research') {
       researchMountPromise ||= loadLazyModule(() => import('./research_studio.js'), 'research_studio').then(({ initResearchStudio }) => {
         refs.researchStudioApi = initResearchStudio({
           getContext: () => {
@@ -570,28 +533,46 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
         });
       }).catch((err) => { researchMountPromise = null; throw err; });
       await Promise.all([hydrateP, researchMountPromise]);
-      bindResearchTabs();
-      if (target === 'research' && !researchTabsBound) {
+      if (!researchTabsBound) {
         researchTabsBound = true;
         bindAccessibleTablist('#research-mode-tabs', '[data-res-tab]');
       }
-      if (target === 'research') {
-        import('./nextgen_synbio_studio.js').then(({ mountSynbioSubtab, mountEvolutionMsaSection }) => {
-          mountSynbioSubtab?.({
-            getContext: () => ({
-              codingDna: state.currentAnalysis?.complementDna || String($('wb-dna-input')?.value || '').replace(/^>.*$/gm, '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '')
-            }),
-            onApplyEditedDna: (newDna) => getMol().applyEditedDna(newDna),
-            exportSvgAsPng,
-            downloadBlob,
-            showBetaToast
-          });
-          mountEvolutionMsaSection?.({ exportSvgAsPng, copyTextSafe, showBetaToast });
-        }).catch(() => {});
-      }
-      refs.researchStudioApi?.mountLab(target);
+      import('./nextgen_synbio_studio.js').then(({ mountSynbioSubtab, mountEvolutionMsaSection }) => {
+        mountSynbioSubtab?.({
+          getContext: () => ({
+            codingDna: state.currentAnalysis?.complementDna || String($('wb-dna-input')?.value || '').replace(/^>.*$/gm, '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '')
+          }),
+          onApplyEditedDna: (newDna) => getMol().applyEditedDna(newDna),
+          exportSvgAsPng,
+          downloadBlob,
+          showBetaToast
+        });
+        mountEvolutionMsaSection?.({ exportSvgAsPng, copyTextSafe, showBetaToast });
+      }).catch(() => {});
+      refs.researchStudioApi?.mountLab('research');
       const curDnaLen = state.currentAnalysis?.lengthNt || 0;
-      const ctxEl = target === 'crispr' ? $('crispr-seq-ctx') : (target === 'research' ? $('res-seq-ctx') : null);
+      const ctxEl = $('res-seq-ctx');
+      if (ctxEl && curDnaLen) ctxEl.textContent = `DNA: ${(state.customTitle || state.activeRef?.gene || 'Bancada').slice(0, 20)} (${curDnaLen} nt)`;
+      return;
+    }
+    if (RESEARCH_STUDIO_LABS.has(target)) {
+      refs.researchExtPromise ||= loadLazyModule(() => import('./research_lab_extensions.js'), 'research_lab_extensions').then(({ initResearchLabExtensions }) => {
+        refs.researchExtApi = initResearchLabExtensions({
+          getContext: () => {
+            const isCodingInput = Boolean($('wb-coding-mode')?.checked);
+            const rawIn = String($('wb-dna-input')?.value || '').replace(/^>.*$/gm, '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+            const codingDna = state.currentAnalysis?.complementDna || (isCodingInput ? rawIn : convertCodingToTemplate(rawIn));
+            return { currentAnalysis: state.currentAnalysis, wildAnalysis: state.wildAnalysis, codingDna, isCodingInput };
+          },
+          getActiveCrisprTarget: () => refs.basicLabsApi?.getLastCrisprTarget?.() ?? null,
+          onApplyEditedDna: (newInputDna) => getMol().applyEditedDna(newInputDna),
+          exportSvgAsPng, serializeStandaloneSvg, downloadBlob
+        });
+      }).catch((err) => { refs.researchExtPromise = null; throw err; });
+      await Promise.all([hydrateP, refs.researchExtPromise]);
+      refs.researchExtApi?.mountLab(target);
+      const curDnaLen = state.currentAnalysis?.lengthNt || 0;
+      const ctxEl = target === 'crispr' ? $('crispr-seq-ctx') : null;
       if (ctxEl && curDnaLen) ctxEl.textContent = `DNA: ${(state.customTitle || state.activeRef?.gene || 'Bancada').slice(0, 20)} (${curDnaLen} nt)`;
       return;
     }
@@ -817,6 +798,53 @@ function bindDialogFocusRestore() {
   }, true);
 }
 
+function createSettingsLauncher({ display, router, inspector, getMol, refs, shareCurrentActivity, onResetTour }) {
+  let api = null;
+  let promise = null;
+  return async (initialTab) => {
+    if (!api) {
+      promise ||= loadLazyModule(() => import('./settings_modal.js'), 'settings_modal')
+        .then(({ initSettingsModal }) => (
+          api = initSettingsModal({
+            hydrateLazyHost,
+            shelveHost,
+            unshelveHost,
+            applyTheme: display.applyTheme,
+            applyThemeFamily: display.applyThemeFamily,
+            applyColorblindMode: display.applyColorblindMode,
+            applyReduceMotion: display.applyReduceMotion,
+            applyProjectorMode: display.applyProjectorMode,
+            applyAnswerCurtain: display.applyAnswerCurtain,
+            applyLaserMode: display.applyLaserMode,
+            setLayer: router.setLayer,
+            reactivateBasicTour: onResetTour,
+            applyInspectorMode: (mode) => inspector.setMode(mode),
+            applyCodingMode: (isCoding) => { const cb = $('wb-coding-mode'); if (cb && cb.checked !== isCoding) { cb.checked = isCoding; cb.dispatchEvent(new Event('change')); } },
+            applyGeneticCode: (code) => { const sel = $('wb-genetic-code'); if (sel && sel.value !== code) { sel.value = code; sel.dispatchEvent(new Event('change')); } },
+            onShareActivity: shareCurrentActivity,
+            downloadBlob,
+            showToast: showBetaToast,
+            onClearProgress: async () => {
+              const mol = getMol();
+              mol?.clearMissions();
+              ['quizMistakes', 'casesCompleted', 'mockHistory', 'atlasQuizDone'].forEach((k) => setPref(`proteinSynthesis.${k}`, '[]'));
+              [['atlasVisited', '["dogma"]'], ['lastUpdatedAxis', ''], ['trnaBestStreak', '0'], ['caseProgressMap', '{}'], ['betaQuizBest', '0']].forEach(([k, v]) => setPref(`proteinSynthesis.${k}`, v));
+              await Promise.all([saveMastery({ bestScore: 0, axisStats: {}, atlasSolved: [] }), saveFlashcardsSrs({})]);
+              const [snaps, notes] = await Promise.all([listRecords('snapshots'), listRecords('notebook')]);
+              await Promise.all([...(snaps || []).map((s) => s?.id !== undefined ? deleteRecord('snapshots', s.id) : null), ...(notes || []).map((n) => n?.id !== undefined ? deleteRecord('notebook', n.id) : null)]);
+              await Promise.all([mol?.renderSnapshots(), mol?.renderNotebook()]);
+              notifyProgressCleared();
+              refs.pedagogyApi?.renderProgressDashboard?.();
+            }
+          })
+        ))
+        .catch((err) => { promise = null; throw err; });
+      await promise;
+    }
+    return api?.openModal(initialTab);
+  };
+}
+
 async function init() {
   initLocalIcons();
   const state = {
@@ -1021,45 +1049,25 @@ async function init() {
   });
 
   const shareCurrentActivity = () => {
-    const url = buildShareActivityUrl({ router, state, refs });
+    const mode = router?.getActiveMode?.() || 'workbench';
+    const url = buildShareActivityUrl({
+      mode,
+      lab: $('view-workbench')?.dataset.activeLab || router?.getActiveLab?.() || 'molecular',
+      chapter: refs.atlasStudioApi?.getCurrentChapter?.() || '',
+      seq: state.currentAnalysis?.dna || $('wb-dna-input')?.value || ''
+    });
     copyTextSafe(url);
     showBetaToast('Link da atividade copiado! Cole no Classroom, Moodle ou WhatsApp.', 'fa-link');
   };
 
   applyBootDisplayClasses(getAppSettings());
 
-  const settingsModalApi = initSettingsModal({
-    hydrateLazyHost,
-    shelveHost,
-    unshelveHost,
-    applyTheme: display.applyTheme,
-    applyThemeFamily: display.applyThemeFamily,
-    applyColorblindMode: display.applyColorblindMode,
-    applyReduceMotion: display.applyReduceMotion,
-    applyProjectorMode: display.applyProjectorMode,
-    applyAnswerCurtain: display.applyAnswerCurtain,
-    applyLaserMode: display.applyLaserMode,
-    setLayer: router.setLayer,
-    reactivateBasicTour: () => { setPref('proteinSynthesis.basicTourDismissed', '0'); tourClosedSession = false; syncBasicTourCard(document.body.getAttribute('data-layer')); },
-    applyInspectorMode: (mode) => inspector.setMode(mode),
-    applyCodingMode: (isCoding) => { const cb = $('wb-coding-mode'); if (cb && cb.checked !== isCoding) { cb.checked = isCoding; cb.dispatchEvent(new Event('change')); } },
-    applyGeneticCode: (code) => { const sel = $('wb-genetic-code'); if (sel && sel.value !== code) { sel.value = code; sel.dispatchEvent(new Event('change')); } },
-    onShareActivity: shareCurrentActivity,
-    downloadBlob,
-    showToast: showBetaToast,
-    onClearProgress: async () => {
-      molApi.clearMissions();
-      ['quizMistakes', 'casesCompleted', 'mockHistory', 'atlasQuizDone'].forEach(k => setPref(`proteinSynthesis.${k}`, '[]'));
-      [['atlasVisited', '["dogma"]'], ['lastUpdatedAxis', ''], ['trnaBestStreak', '0'], ['caseProgressMap', '{}'], ['betaQuizBest', '0']].forEach(([k, v]) => setPref(`proteinSynthesis.${k}`, v));
-      await Promise.all([saveMastery({ bestScore: 0, axisStats: {}, atlasSolved: [] }), saveFlashcardsSrs({})]);
-      const [snaps, notes] = await Promise.all([listRecords('snapshots'), listRecords('notebook')]);
-      await Promise.all([...(snaps || []).map(s => s?.id !== undefined ? deleteRecord('snapshots', s.id) : null), ...(notes || []).map(n => n?.id !== undefined ? deleteRecord('notebook', n.id) : null)]);
-      await Promise.all([molApi.renderSnapshots(), molApi.renderNotebook()]);
-      notifyProgressCleared();
-      refs.pedagogyApi?.renderProgressDashboard?.();
-    }
+  const openSettingsModalLazy = createSettingsLauncher({
+    display, router, inspector, getMol: () => molApi, refs, shareCurrentActivity,
+    onResetTour: () => { setPref('proteinSynthesis.basicTourDismissed', '0'); tourClosedSession = false; syncBasicTourCard(document.body.getAttribute('data-layer')); }
   });
-  $('wb-mobile-settings-btn')?.addEventListener('click', () => settingsModalApi?.openModal());
+  $('beta-settings-btn')?.addEventListener('click', () => openSettingsModalLazy().catch(() => {}));
+  $('wb-mobile-settings-btn')?.addEventListener('click', () => openSettingsModalLazy().catch(() => {}));
   let guidesHubApi = null, guidesHubPromise = null, tourEngineApi = null, tourEnginePromise = null;
   const launchInteractiveTour = async (trackId = 'complete', moduleId = 'molecular') => {
     if (!tourEngineApi) {
@@ -1071,12 +1079,13 @@ async function init() {
     tourEngineApi.start(trackId, moduleId);
   };
   const openGuidesHub = async (targetId = 'full') => {
+    await ensureStylesheet('/assets/style/beta/guides.css');
     if (!guidesHubApi) {
       guidesHubPromise ||= import('./guides_hub.js').then(({ initGuidesHub }) => (
         guidesHubApi = initGuidesHub({
           hydrateLazyHost, shelveHost, unshelveHost, router, ensureLabMounted, studios, molApi,
           getPedagogyApi: () => refs.pedagogyApi, showToast: showBetaToast, onLaunchTour: launchInteractiveTour,
-          onOpenShortcuts: () => settingsModalApi?.openModal('shortcuts')
+          onOpenShortcuts: () => openSettingsModalLazy('shortcuts').catch(() => {})
         })
       )).catch((err) => { guidesHubPromise = null; throw err; });
       await guidesHubPromise;
@@ -1096,7 +1105,7 @@ async function init() {
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
     if (document.querySelector('dialog[open]')) return;
     e.preventDefault();
-    settingsModalApi?.openModal('shortcuts');
+    openSettingsModalLazy('shortcuts').catch(() => {});
   });
 
   document.querySelectorAll('i.fas, i.far, i.fab').forEach((ic) => ic.setAttribute('aria-hidden', 'true'));

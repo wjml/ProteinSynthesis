@@ -958,3 +958,188 @@ export function initNsgcBuilder({ exportSvgAsPng, serializeStandaloneSvg, downlo
   render();
 }
 
+
+/* ═══════════════════════════════════════════════════════════════
+ * DESEQUILÍBRIO DE LIGAÇÃO (LD: Dₜ & r²ₜ) E CITOGENÉTICA MOLECULAR
+ * ═══════════════════════════════════════════════════════════════ */
+export function renderLdDecaySvg(host, ld) {
+  if (!host) return;
+  host.textContent = '';
+  const W = 580;
+  const H = 176;
+  const padL = 48;
+  const padR = 46;
+  const padT = 28;
+  const padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Curvas de decaimento de LD (D e r²) ao longo de 30 gerações' });
+  svg.appendChild(elSvg('rect', { x: 0, y: 0, width: W, height: H, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+  svg.appendChild(elSvg('text', { x: padL, y: 15, 'font-size': 8.2, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--fg)' },
+    `DECAIMENTO LD: Dₜ & r²ₜ (r=${ld.r.toFixed(2)} · t½=${Number.isFinite(ld.halfLife) ? `${ld.halfLife} ger.` : '∞'})`));
+
+  const maxAbsD = Math.max(0.25, Math.abs(ld.D));
+  const dToY = (d) => padT + ((maxAbsD - d) / (2 * maxAbsD)) * plotH;
+  const zeroY = dToY(0);
+  svg.appendChild(elSvg('line', { x1: padL, y1: zeroY.toFixed(1), x2: W - padR, y2: zeroY.toFixed(1), stroke: 'var(--muted)', 'stroke-dasharray': '4 3', opacity: 0.6 }));
+  [[maxAbsD, `+${maxAbsD.toFixed(2)}`], [0, '0.00'], [-maxAbsD, `−${maxAbsD.toFixed(2)}`]].forEach(([v, txt]) => {
+    svg.appendChild(elSvg('text', { x: padL - 5, y: (dToY(v) + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, txt));
+  });
+  svg.appendChild(elSvg('text', { x: 11, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--accent)', transform: `rotate(-90 11 ${(padT + plotH / 2).toFixed(1)})` }, 'Dₜ'));
+
+  const r2Scale = (r2Val) => padT + (1 - Math.max(0, Math.min(1, r2Val))) * plotH;
+  [1.0, 0.5, 0.0].forEach((rv) => {
+    svg.appendChild(elSvg('text', { x: W - padR + 5, y: (r2Scale(rv) + 3).toFixed(1), 'text-anchor': 'start', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)' }, rv.toFixed(2)));
+  });
+  svg.appendChild(elSvg('text', { x: W - 9, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)', transform: `rotate(90 ${W - 9} ${(padT + plotH / 2).toFixed(1)})` }, 'r²ₜ'));
+
+  const ptsD = ld.trajectory.map((pt, i) => `${(padL + (i / (ld.trajectory.length - 1)) * plotW).toFixed(1)},${dToY(pt.D).toFixed(1)}`).join(' ');
+  const ptsR2 = ld.trajectory.map((_, i) => {
+    const r2t = (Number(ld.r2) || 0) * Math.pow(1 - ld.r, 2 * i);
+    return `${(padL + (i / (ld.trajectory.length - 1)) * plotW).toFixed(1)},${r2Scale(r2t).toFixed(1)}`;
+  }).join(' ');
+  svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.5, points: ptsD }));
+  svg.appendChild(elSvg('polyline', { fill: 'none', stroke: 'var(--base-u)', 'stroke-width': 2.0, 'stroke-dasharray': '4 2.5', points: ptsR2 }));
+
+  if (Number.isFinite(ld.halfLife) && ld.halfLife > 0 && ld.halfLife <= 30 && Math.abs(ld.D) > 0.005) {
+    const hx = padL + (ld.halfLife / 30) * plotW;
+    const hy = dToY(ld.D / 2);
+    svg.appendChild(elSvg('line', { x1: hx.toFixed(1), y1: hy.toFixed(1), x2: hx.toFixed(1), y2: (padT + plotH).toFixed(1), stroke: 'var(--danger)', 'stroke-width': 1.2, 'stroke-dasharray': '3 2' }));
+    svg.appendChild(elSvg('circle', { cx: hx.toFixed(1), cy: hy.toFixed(1), r: 3.5, fill: 'var(--danger)' }));
+    svg.appendChild(elSvg('text', { x: Math.min(W - padR - 44, hx + 6).toFixed(1), y: (hy - 4).toFixed(1), 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--danger)' }, `t½=${ld.halfLife}`));
+  }
+
+  svg.appendChild(elSvg('line', { x1: W - 178, y1: 12, x2: W - 164, y2: 12, stroke: 'var(--accent)', 'stroke-width': 2.4 }));
+  svg.appendChild(elSvg('text', { x: W - 160, y: 15, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, 'Dₜ'));
+  svg.appendChild(elSvg('line', { x1: W - 124, y1: 12, x2: W - 110, y2: 12, stroke: 'var(--base-u)', 'stroke-width': 2.0, 'stroke-dasharray': '4 2.5' }));
+  svg.appendChild(elSvg('text', { x: W - 106, y: 15, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)' }, 'r²ₜ (GWAS)'));
+
+  [0, 10, 20, 30].forEach((g) => {
+    const x = padL + (g / 30) * plotW;
+    svg.appendChild(elSvg('text', { x: x.toFixed(1), y: H - 17, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `G${g}`));
+  });
+  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, 'Gerações (t)'));
+  host.appendChild(svg);
+}
+
+export function renderMolecularCytoSvg(host, data) {
+  if (!host) return;
+  host.textContent = '';
+  const W = 720;
+  const H = 205;
+  const svg = elSvg('svg', {
+    viewBox: `0 0 ${W} ${H}`,
+    role: 'img',
+    'aria-label': `Comparativo Citogenética Molecular (${data.name}): Bandas G, FISH e aCGH`
+  });
+
+  svg.appendChild(elSvg('rect', { x: 6, y: 6, width: 176, height: 193, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+  svg.appendChild(elSvg('text', { x: 16, y: 22, 'font-size': 8.6, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--fg)' }, '1. BANDAS G (~5 Mb)'));
+  svg.appendChild(elSvg('text', { x: 16, y: 34, 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `Locus ${data.locus}`));
+  const isAcro = /^(13|14|15|21|22)[pq]/i.test(data.locus || '');
+  [62, 120].forEach((cx, ci) => {
+    if (isAcro) {
+      svg.appendChild(elSvg('circle', { cx, cy: 52, r: 4.5, fill: 'var(--surface)', stroke: 'var(--fg)', 'stroke-width': 1.3 }));
+      svg.appendChild(elSvg('line', { x1: cx, y1: 56.5, x2: cx, y2: 64, stroke: 'var(--fg)', 'stroke-width': 1.4 }));
+      svg.appendChild(elSvg('rect', { x: cx - 8, y: 64, width: 16, height: 11, rx: 5, fill: 'var(--surface)', stroke: 'var(--fg)', 'stroke-width': 1.5 }));
+      svg.appendChild(elSvg('circle', { cx, cy: 78, r: 4.2, fill: 'var(--muted)' }));
+      svg.appendChild(elSvg('rect', { x: cx - 10, y: 81, width: 20, height: 83, rx: 9, fill: 'var(--surface)', stroke: 'var(--fg)', 'stroke-width': 1.5 }));
+      [92, 108, 126, 144].forEach((by, bi) => {
+        const isLocusBand = ci === 1 && bi === 1 && data.gBandVisible;
+        svg.appendChild(elSvg('rect', {
+          x: cx - 8.5, y: by, width: 17, height: isLocusBand ? 4 : 7,
+          fill: isLocusBand ? 'var(--danger)' : (bi % 2 === 0 ? 'var(--fg)' : 'var(--muted)'),
+          opacity: isLocusBand ? 0.85 : 0.45
+        }));
+      });
+    } else {
+      svg.appendChild(elSvg('rect', { x: cx - 10, y: 48, width: 20, height: 42, rx: 9, fill: 'var(--surface)', stroke: 'var(--fg)', 'stroke-width': 1.5 }));
+      svg.appendChild(elSvg('rect', { x: cx - 10, y: 94, width: 20, height: 70, rx: 9, fill: 'var(--surface)', stroke: 'var(--fg)', 'stroke-width': 1.5 }));
+      svg.appendChild(elSvg('circle', { cx, cy: 92, r: 4.5, fill: 'var(--muted)' }));
+      const isPArm = /^\d+p/i.test(data.locus || '');
+      [56, 72, 108, 128, 146].forEach((by, bi) => {
+        const isLocusBand = ci === 1 && ((isPArm && bi === 1) || (!isPArm && bi === 2)) && data.gBandVisible;
+        svg.appendChild(elSvg('rect', {
+          x: cx - 8.5, y: by, width: 17, height: isLocusBand ? 4 : 7,
+          fill: isLocusBand ? 'var(--danger)' : (bi % 2 === 0 ? 'var(--fg)' : 'var(--muted)'),
+          opacity: isLocusBand ? 0.85 : 0.45
+        }));
+      });
+    }
+  });
+  const gBadgeClr = data.gBandVisible ? 'var(--base-t)' : 'var(--muted)';
+  svg.appendChild(elSvg('text', { x: 94, y: 185, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: gBadgeClr },
+    data.gBandVisible ? 'Limítrofe (~5 Mb)' : 'Invisível (< 5 Mb)'));
+
+  const isCbSafe = Boolean(typeof document !== 'undefined' && document.body?.classList?.contains('cb-safe'));
+  const ctrlGlow = isCbSafe ? '#38bdf8' : '#22c55e';
+  const ctrlCore = isCbSafe ? '#7dd3fc' : '#4ade80';
+  const targGlow = isCbSafe ? '#f59e0b' : '#ef4444';
+  const targCore = isCbSafe ? '#fde047' : '#f87171';
+  svg.appendChild(elSvg('rect', { x: 192, y: 6, width: 186, height: 193, rx: 10, fill: 'var(--gel-bg)', stroke: 'var(--gel-border)' }));
+  svg.appendChild(elSvg('text', { x: 202, y: 22, 'font-size': 8.6, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: '#e2e8f0' }, '2. FISH (~100 kb)'));
+  svg.appendChild(elSvg('text', { x: 202, y: 34, 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--gel-ink-muted)' }, 'Núcleo DAPI · ■ Ctrl / ● Alvo'));
+  svg.appendChild(elSvg('circle', { cx: 285, cy: 104, r: 54, fill: '#172d58', stroke: '#3b82f6', 'stroke-width': 1.8 }));
+  [[262, 86], [308, 120]].forEach(([sx, sy]) => {
+    svg.appendChild(elSvg('rect', { x: sx - 6, y: sy - 6, width: 12, height: 12, rx: 2, fill: ctrlGlow, opacity: 0.3 }));
+    svg.appendChild(elSvg('rect', { x: sx - 3.6, y: sy - 3.6, width: 7.2, height: 7.2, rx: 1, fill: ctrlCore }));
+  });
+  const redCoords = data.fishProbeCount === 1
+    ? [[272, 92]]
+    : (data.fishProbeCount === 3 ? [[272, 92], [296, 114], [304, 104]] : [[272, 92], [298, 114]]);
+  redCoords.forEach(([sx, sy]) => {
+    svg.appendChild(elSvg('circle', { cx: sx, cy: sy, r: 7.5, fill: targGlow, opacity: 0.34 }));
+    svg.appendChild(elSvg('circle', { cx: sx, cy: sy, r: 4.2, fill: targCore }));
+  });
+  svg.appendChild(elSvg('text', { x: 285, y: 174, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: ctrlCore }, `■ Controle: ${data.fishControlCount} sinais`));
+  svg.appendChild(elSvg('text', { x: 285, y: 188, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: targCore }, `● Alvo: ${data.fishProbeCount} sinal(is)`));
+
+  const ax = 388;
+  const aw = 326;
+  svg.appendChild(elSvg('rect', { x: ax, y: 6, width: aw, height: 193, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
+  svg.appendChild(elSvg('text', { x: ax + 12, y: 22, 'font-size': 8.6, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--fg)' }, '3. aCGH / MICROARRAY (~10 kb)'));
+  svg.appendChild(elSvg('text', { x: ax + aw - 10, y: 22, 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, data.coords));
+
+  const plotL = ax + 46;
+  const plotR = ax + aw - 14;
+  const plotT = 38;
+  const plotB = 160;
+  const log2ToY = (v) => plotT + ((1.0 - v) / 2.5) * (plotB - plotT);
+  svg.appendChild(elSvg('text', { x: ax + 11, y: (plotT + plotB) / 2, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)', transform: `rotate(-90 ${ax + 11} ${((plotT + plotB) / 2).toFixed(1)})` }, 'log₂(T/R)'));
+
+  if (data.type !== 'normal') {
+    const rx1 = plotL + (11 / 35) * (plotR - plotL);
+    const rx2 = plotL + (24 / 35) * (plotR - plotL);
+    svg.appendChild(elSvg('rect', {
+      x: rx1.toFixed(1), y: plotT, width: (rx2 - rx1).toFixed(1), height: plotB - plotT,
+      fill: data.type === 'del' ? 'var(--danger-soft)' : 'var(--accent-soft)', opacity: 0.7
+    }));
+    const cbsVal = data.type === 'del' ? -1.0 : 0.58;
+    const cbsClr = data.type === 'del' ? 'var(--danger)' : 'var(--accent)';
+    svg.appendChild(elSvg('line', { x1: plotL, y1: log2ToY(0).toFixed(1), x2: rx1.toFixed(1), y2: log2ToY(0).toFixed(1), stroke: 'var(--strand-lead)', 'stroke-width': 2.2 }));
+    svg.appendChild(elSvg('line', { x1: rx1.toFixed(1), y1: log2ToY(cbsVal).toFixed(1), x2: rx2.toFixed(1), y2: log2ToY(cbsVal).toFixed(1), stroke: cbsClr, 'stroke-width': 2.8 }));
+    svg.appendChild(elSvg('line', { x1: rx2.toFixed(1), y1: log2ToY(0).toFixed(1), x2: plotR, y2: log2ToY(0).toFixed(1), stroke: 'var(--strand-lead)', 'stroke-width': 2.2 }));
+    svg.appendChild(elSvg('text', { x: ((rx1 + rx2) / 2).toFixed(1), y: (log2ToY(cbsVal) - 5).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: cbsClr }, data.type === 'del' ? 'CBS: CN=1' : 'CBS: CN=3'));
+  } else {
+    svg.appendChild(elSvg('line', { x1: plotL, y1: log2ToY(0).toFixed(1), x2: plotR, y2: log2ToY(0).toFixed(1), stroke: 'var(--strand-lead)', 'stroke-width': 2.2 }));
+  }
+
+  [[0.58, '+0.58', 'var(--accent)'], [0, '0.0', 'var(--muted)'], [-1.0, '−1.0', 'var(--danger)']].forEach(([val, lbl, clr]) => {
+    const y = log2ToY(val);
+    svg.appendChild(elSvg('line', { x1: plotL, y1: y.toFixed(1), x2: plotR, y2: y.toFixed(1), stroke: clr, 'stroke-width': val === 0 ? 1.2 : 1, 'stroke-dasharray': val === 0 ? '' : '4 3', opacity: 0.7 }));
+    svg.appendChild(elSvg('text', { x: plotL - 4, y: (y + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: clr }, lbl));
+  });
+
+  data.probes.forEach((p, idx) => {
+    const px = plotL + (idx / (data.probes.length - 1)) * (plotR - plotL);
+    const py = log2ToY(p.log2);
+    const clr = p.inCritical && data.type === 'del'
+      ? 'var(--danger)'
+      : (p.inCritical && data.type === 'dup' ? 'var(--accent)' : 'var(--strand-lead)');
+    svg.appendChild(elSvg('circle', { cx: px.toFixed(1), cy: py.toFixed(1), r: p.inCritical && data.type !== 'normal' ? 3.2 : 2.3, fill: clr }));
+  });
+  svg.appendChild(elSvg('text', { x: (plotL + plotR) / 2, y: 186, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' },
+    `Genes críticos: ${data.genes}`));
+
+  host.appendChild(svg);
+}

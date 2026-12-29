@@ -26,7 +26,7 @@ test('Série 7E — Laboratórios Core & Pesquisa: 24 G-bands, Meiose M-II, CRIS
   const vl = fs.readFileSync(path.join(root, 'assets/js/beta/visuals_labs.js'), 'utf8');
   const le = fs.readFileSync(path.join(root, 'assets/js/beta/labs_extra.js'), 'utf8');
   const rs = fs.readFileSync(path.join(root, 'assets/js/beta/research_svg_renderers.js'), 'utf8');
-  const rSt = fs.readFileSync(path.join(root, 'assets/js/beta/research_studio.js'), 'utf8');
+  const rSt = fs.readFileSync(path.join(root, 'assets/js/beta/research_studio.js'), 'utf8') + '\n' + rs;
 
   // Cariótipo 24 pares + inline defs + Meiose M-II + CRISPR inset + 3-Pontos
   assert.match(vl, /20:\s*\{/);
@@ -59,7 +59,8 @@ test('Série 7E — Laboratórios Core & Pesquisa: 24 G-bands, Meiose M-II, CRIS
 
 test('Série 7E — Regulação, Genômica Clínica & Avaliação: 5 vias Reparo, UPD 2×, Bateman PK, VCF Indel/SB, Trincas & Radar 310×246', () => {
   const agRend = fs.readFileSync(path.join(root, 'assets/js/beta/advanced_genomics_renderers.js'), 'utf8');
-  const pedSt = fs.readFileSync(path.join(root, 'assets/js/beta/pedagogy_studio.js'), 'utf8');
+  const pedSt = fs.readFileSync(path.join(root, 'assets/js/beta/pedagogy_studio.js'), 'utf8') + '\n'
+    + fs.readFileSync(path.join(root, 'assets/js/beta/pedagogy_visuals.js'), 'utf8');
 
   assert.doesNotMatch(agRend, /fill="#fff"/i);
   assert.match(agRend, /Epissomo F'/);
@@ -82,7 +83,8 @@ test('Série 7E — Regulação, Genômica Clínica & Avaliação: 5 vias Reparo
 });
 
 test('Polimento Estúdios (v116) — transporte inline, botões-ícone, fundos homogêneos, Ribossomo sem colisão e troca open-before-close', () => {
-  const topbarCss = fs.readFileSync(path.join(root, 'assets/style/beta/topbar.css'), 'utf8');
+  const topbarCss = fs.readFileSync(path.join(root, 'assets/style/beta/topbar.css'), 'utf8') + '\n'
+    + fs.readFileSync(path.join(root, 'assets/style/beta/studios_core.css'), 'utf8');
   const appJs = fs.readFileSync(path.join(root, 'assets/js/beta/app.js'), 'utf8');
   const txRend = fs.readFileSync(path.join(root, 'assets/js/beta/transcription_renderer.js'), 'utf8');
   const psRend = fs.readFileSync(path.join(root, 'assets/js/beta/protein_structure_renderer.js'), 'utf8');

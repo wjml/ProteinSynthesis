@@ -65,7 +65,8 @@ test('v180: todos os 4 Estúdios + Dogma + Atlas + mol_stage_3d usam view_mode_3
     'assets/js/beta/aa_svg_structures.js',
     'assets/js/beta/advanced_genomics_studio.js',
     'assets/js/beta/nextgen_synbio_studio.js',
-    'assets/js/beta/workbench/basic_labs_controller.js'
+    'assets/js/beta/workbench/lab_mendel_popgen.js',
+    'assets/js/beta/workbench/lab_crispr_karyo.js'
   ]) {
     const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     assert.ok(src.includes('view_mode_3d.js'), `${rel} integrates view_mode_3d.js`);

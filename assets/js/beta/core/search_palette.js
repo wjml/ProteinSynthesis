@@ -5,9 +5,19 @@
  */
 
 import { FALLBACK_DISEASES } from '../bio.js';
-import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META, ATLAS_GLOSSARY } from '../atlas_extras.js';
+import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META } from '../atlas_meta.js';
 import { $, isReducedMotion } from './dom_utils.js';
 import { getLang, translateText } from './i18n.js';
+
+let cachedAtlasGlossary = null;
+let atlasGlossaryPromise = null;
+function loadAtlasGlossaryLazy() {
+  if (cachedAtlasGlossary) return Promise.resolve(cachedAtlasGlossary);
+  atlasGlossaryPromise ||= import('../atlas_extras.js')
+    .then((m) => { cachedAtlasGlossary = m.ATLAS_GLOSSARY || {}; return cachedAtlasGlossary; })
+    .catch(() => ({}));
+  return atlasGlossaryPromise;
+}
 
 export function initSearchPalette({
   getDiseases,
@@ -49,7 +59,7 @@ export function initSearchPalette({
         sub: m.hint,
         act: async () => { await setMode('atlas'); await selectAtlasChapter(ch); }
       });
-      (ATLAS_GLOSSARY[ch] || []).forEach((g) => {
+      ((cachedAtlasGlossary || {})[ch] || []).forEach((g) => {
         items.push({
           kind: `Glossário · ${m.tag}`,
           title: g.term,
@@ -255,6 +265,12 @@ export function initSearchPalette({
   const openSearch = () => {
     if (!searchDialog) return;
     renderSearch(searchInput?.value || '');
+    if (!cachedAtlasGlossary) {
+      loadAtlasGlossaryLazy().then(() => {
+        cachedSearchItems = null;
+        if (searchDialog.open) renderSearch(searchInput?.value || '');
+      });
+    }
     if (!searchDialog.open) searchDialog.showModal();
     searchInput?.focus();
     searchInput?.select();

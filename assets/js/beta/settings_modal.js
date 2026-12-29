@@ -8,6 +8,22 @@ import { getPref, setPref, listRecords, addRecord, loadMastery, saveMastery, loa
 import { hydrateIcons } from './icons.js';
 import { getTtsRate, setTtsRate } from './a11y_tts.js';
 import { THEME_FAMILIES } from './core/projector.js';
+import {
+  SETTINGS_DEFAULTS,
+  applyFontScale,
+  getAppSettings,
+  isReducedMotionPreferred,
+  applyAnimSpeedToSelects,
+  emitSettingsChanged
+} from './core/app_prefs.js';
+export {
+  SETTINGS_DEFAULTS,
+  applyFontScale,
+  getAppSettings,
+  isReducedMotionPreferred,
+  applyAnimSpeedToSelects,
+  emitSettingsChanged
+};
 import { $, isReducedMotion } from './core/dom_utils.js';
 import { getLang, setLang } from './core/i18n.js';
 import {
@@ -30,102 +46,6 @@ const ALLOWED_BACKUP_PREF_KEYS = new Set(
   'themeFamily theme cbSafe fontScale reduceMotion readingComfort soundFx ttsRate betaLayer betaMode inspectorMode defaultCodingMode defaultGeneticCode translationMode defaultCompareWt showRecentSeqs hydroWindow animSpeedMult studioDefaultOrg autoCheckpoint poeMode enemTimerMode projectorMode answerCurtain basicTourDismissed missionsDone atlasVisited atlasQuickChecks casesDone enemBest evalHistory recentSeqs docenteQrBase uiMode telemetryOptOut classCode'
     .split(' ').map((k) => `proteinSynthesis.${k}`)
 );
-
-export const SETTINGS_DEFAULTS = {
-  themeFamily: 'editorial',  // 'editorial' | 'dracula' | 'nordic' | 'luxe' | 'psychedelic' | 'oscillo'
-  theme: 'light',            // 'light' | 'dark'
-  cbSafe: false,             // Paleta Okabe-Ito
-  fontScale: 'normal',       // 'compact' | 'normal' | 'large'
-  reduceMotion: 'system',    // 'system' | 'reduce'
-  ttsRate: 1.0,              // 0.85 | 1.0 | 1.25
-  layer: 'intermediate',     // 'basic' | 'intermediate' | 'advanced'
-  inspectorMode: 'always_open', // 'always_open' | 'auto'
-  codingMode: false,         // false = Molde 3'→5' | true = Codificante 5'→3' NCBI
-  geneticCode: 'standard',   // 'standard' | 'mito_vert'
-  translationMode: 'ribosomal', // 'ribosomal' (exige AUG) | 'fragment' (livre desde nt 1)
-  defaultCompareWt: true,    // Comparar WT ativo por padrão
-  showRecentSeqs: false,     // Histórico "Recentes" na Bancada (oculto por padrão)
-  hydroWindow: 1,            // 1 | 3 | 5 | 7
-  animSpeedMult: 1,          // 0.5 | 1 | 1.5 | 2
-  studioDefaultOrg: 'auto',  // 'auto' | 'euk' | 'prok'
-  autoCheckpoint: false,     // Pausar automaticamente em Checkpoints
-  poeMode: 'on',             // 'on' | 'off'
-  enemTimerMode: 'standard'  // 'standard' | 'aee' | 'untimed'
-};
-
-export function applyFontScale(scale = 'normal') {
-  const s = ['compact', 'large'].includes(scale) ? scale : 'normal';
-  if (typeof document !== 'undefined' && document.body) {
-    document.body.classList.toggle('font-scale-compact', s === 'compact');
-    document.body.classList.toggle('font-scale-large', s === 'large');
-  }
-  setPref('proteinSynthesis.fontScale', s);
-  return s;
-}
-
-export function getAppSettings() {
-  const rateNum = Number(getPref('proteinSynthesis.ttsRate', String(SETTINGS_DEFAULTS.ttsRate)));
-  const multNum = Number(getPref('proteinSynthesis.animSpeedMult', String(SETTINGS_DEFAULTS.animSpeedMult)));
-  const hwNum = Number(getPref('proteinSynthesis.hydroWindow', '1'));
-  const rawScale = getPref('proteinSynthesis.fontScale', 'normal');
-  const rawFamily = getPref('proteinSynthesis.themeFamily', SETTINGS_DEFAULTS.themeFamily);
-  return {
-    themeFamily: Object.prototype.hasOwnProperty.call(THEME_FAMILIES, rawFamily) ? rawFamily : 'editorial',
-    theme: getPref('proteinSynthesis.theme', SETTINGS_DEFAULTS.theme) === 'dark' ? 'dark' : 'light',
-    cbSafe: getPref('proteinSynthesis.cbSafe', '0') === '1',
-    fontScale: ['compact', 'large'].includes(rawScale) ? rawScale : 'normal',
-    reduceMotion: getPref('proteinSynthesis.reduceMotion', SETTINGS_DEFAULTS.reduceMotion) === 'reduce' ? 'reduce' : 'system',
-    readingComfort: getPref('proteinSynthesis.readingComfort', '0') === '1',
-    soundFx: getPref('proteinSynthesis.soundFx', '0') === '1',
-    ttsRate: Number.isFinite(rateNum) && rateNum >= 0.7 && rateNum <= 1.5 ? rateNum : 1.0,
-    layer: getPref('proteinSynthesis.betaLayer', SETTINGS_DEFAULTS.layer) || 'intermediate',
-    inspectorMode: getPref('proteinSynthesis.inspectorMode', SETTINGS_DEFAULTS.inspectorMode) === 'auto' ? 'auto' : 'always_open',
-    codingMode: getPref('proteinSynthesis.defaultCodingMode', '0') === '1',
-    geneticCode: getPref('proteinSynthesis.defaultGeneticCode', SETTINGS_DEFAULTS.geneticCode) === 'mito_vert' ? 'mito_vert' : 'standard',
-    translationMode: getPref('proteinSynthesis.translationMode', SETTINGS_DEFAULTS.translationMode) === 'fragment' ? 'fragment' : 'ribosomal',
-    defaultCompareWt: getPref('proteinSynthesis.defaultCompareWt', '1') !== '0',
-    showRecentSeqs: getPref('proteinSynthesis.showRecentSeqs', '0') === '1',
-    hydroWindow: [1, 9, 19].includes(hwNum) ? hwNum : 1,
-    animSpeedMult: [0.5, 1, 1.5, 2].includes(multNum) ? multNum : 1,
-    studioDefaultOrg: ['auto', 'euk', 'prok'].includes(getPref('proteinSynthesis.studioDefaultOrg', 'auto'))
-      ? getPref('proteinSynthesis.studioDefaultOrg', 'auto')
-      : 'auto',
-    autoCheckpoint: getPref('proteinSynthesis.autoCheckpoint', '0') === '1',
-    poeMode: getPref('proteinSynthesis.poeMode', 'on') === 'off' ? 'off' : 'on',
-    enemTimerMode: (() => {
-      const raw = getPref('proteinSynthesis.enemTimerMode', 'standard');
-      if (raw === 'aee' || raw === 'aee50') return 'aee';
-      return raw === 'untimed' ? 'untimed' : 'standard';
-    })()
-  };
-}
-
-export function isReducedMotionPreferred() {
-  return isReducedMotion() || getPref('proteinSynthesis.reduceMotion', 'system') === 'reduce';
-}
-
-export function applyAnimSpeedToSelects(mult = 1) {
-  const m = Number(mult) || 1;
-  // Mapeia multiplicador (0.5x/1x/1.5x/2x) para opções existentes dos 5 estúdios
-  const riboTxVal = m <= 0.75 ? '1500' : (m >= 1.4 ? '520' : '950');
-  const replVal = m <= 0.75 ? '1100' : (m >= 1.4 ? '320' : '650');
-  ['ribo-speed', 'tx-speed'].forEach((id) => {
-    const sel = document.getElementById(id);
-    if (sel) sel.value = riboTxVal;
-  });
-  const replSel = document.getElementById('repl-speed');
-  if (replSel) replSel.value = replVal;
-  ['prot-speed', 'dogma-speed'].forEach((id) => {
-    const sel = document.getElementById(id);
-    if (sel) sel.value = String(m);
-  });
-}
-
-export function emitSettingsChanged(detail = {}) {
-  try {
-    window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail }));
-  } catch { /* ignore */ }
-}
 
 async function buildBackupPayload() {
   const prefs = {};

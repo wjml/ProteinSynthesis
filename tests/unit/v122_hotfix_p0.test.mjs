@@ -73,7 +73,7 @@ test('v122 - Drop FASTA, router (.active + {layer} + Mendel), Lie-Fi, Hidropatia
   assert.ok(cfgHydro.includes('value="1"') && cfgHydro.includes('value="9"') && cfgHydro.includes('value="19"'), '#cfg-hydro-window deve oferecer 1, 9 e 19');
   assert.ok(!cfgHydro.includes('value="3"') && !cfgHydro.includes('value="7"'), '#cfg-hydro-window não deve ter opções incompatíveis 3/5/7');
 
-  const settings = read('assets/js/beta/settings_modal.js');
+  const settings = read('assets/js/beta/settings_modal.js') + '\n' + read('assets/js/beta/core/app_prefs.js');
   assert.ok(settings.includes('[1, 9, 19].includes(hwNum)'), 'getAppSettings deve validar [1, 9, 19]');
 
   const tour = read('assets/js/beta/tour_engine.js');

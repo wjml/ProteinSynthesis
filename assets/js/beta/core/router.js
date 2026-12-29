@@ -6,10 +6,31 @@
 
 import { getPref, setPref } from '../store.js';
 import { cancelAllTts } from '../a11y_tts.js';
-import { ATLAS_CHAPTER_META } from '../atlas_extras.js';
+import { ATLAS_CHAPTER_META } from '../atlas_meta.js';
 import { shelveHost, unshelveHost } from './dom_shelf.js';
 import { $ } from './dom_utils.js';
-import { trackEvent } from './telemetry.js';
+import { trackEvent, getClassCode } from './telemetry.js';
+
+export function buildShareActivityUrl({ mode = 'workbench', lab = 'molecular', chapter = '', seq = '' } = {}) {
+  const params = new URLSearchParams();
+  params.set('mode', mode);
+  params.set('layer', document.body?.getAttribute('data-layer') || 'intermediate');
+  const lang = document.documentElement?.lang || 'pt-BR';
+  if (lang && lang !== 'pt-BR') params.set('lang', lang);
+  if (mode === 'workbench') {
+    params.set('lab', lab || $('view-workbench')?.dataset.activeLab || 'molecular');
+    const shareCode = $('wb-genetic-code')?.value || 'standard';
+    if (shareCode === 'mito_vert') params.set('code', 'mito_vert');
+    if ($('wb-coding-mode')?.checked) params.set('coding', '1');
+    const cleanSeq = String(seq || $('wb-dna-input')?.value || '').trim().toUpperCase().replace(/[^ATCG]/g, '').slice(0, 600);
+    if (cleanSeq) params.set('seq', cleanSeq);
+  } else if (mode === 'atlas' && chapter) {
+    params.set('ch', chapter);
+  }
+  const turma = getClassCode();
+  if (turma) params.set('turma', turma);
+  return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+}
 
 export const LAYER_GUIDES = {
   basic: 'Nível Básico: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',

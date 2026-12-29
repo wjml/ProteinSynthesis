@@ -1,7 +1,7 @@
-const CACHE_BETA = 'protein-synthesis-beta-v180';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v180';
-const CACHE_STATIC = 'protein-synthesis-static-v180';
-const CACHE_META = 'protein-synthesis-meta-v180';
+const CACHE_BETA = 'protein-synthesis-beta-v181';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v181';
+const CACHE_STATIC = 'protein-synthesis-static-v181';
+const CACHE_META = 'protein-synthesis-meta-v181';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 let offlineAuthCache = null;
@@ -18,13 +18,6 @@ const BETA_CORE_ASSETS = [
   './assets/style/beta/workbench.css',
   './assets/style/beta/workbench_tracks.css',
   './assets/style/beta/dialogs.css',
-  './assets/style/beta/studios_core.css',
-  './assets/style/beta/studios.css',
-  './assets/style/beta/labs.css',
-  './assets/style/beta/labs_research.css',
-  './assets/style/beta/atlas_eval.css',
-  './assets/style/beta/eval_pedagogy.css',
-  './assets/style/beta/guides.css',
   './assets/style/beta/responsive.css',
   './assets/style/beta/utilities.css',
   './assets/fonts/ibm-plex-mono-400-latin.woff2',
@@ -39,8 +32,10 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/bio.js',
   './assets/js/beta/bio_worker.js',
   './assets/js/beta/ribosome_aa_meta.js',
-  './assets/js/beta/atlas_extras.js',
+  './assets/js/beta/atlas_meta.js',
   './assets/js/beta/core/dom_utils.js',
+  './assets/js/beta/core/app_prefs.js',
+  './assets/js/beta/core/svg_export.js',
   './assets/js/beta/core/i18n.js',
   './assets/js/beta/core/dom_shelf.js',
   './assets/js/beta/core/projector.js',
@@ -59,7 +54,15 @@ const BETA_CORE_ASSETS = [
 
 // Módulos lazy e subconjuntos de fontes aquecidos em segundo plano após ativação (PWA 100% offline sem atrasar o install)
 const BETA_LAZY_ASSETS = [
+  './assets/style/beta/studios_core.css',
+  './assets/style/beta/studios.css',
+  './assets/style/beta/labs.css',
+  './assets/style/beta/labs_research.css',
+  './assets/style/beta/atlas_eval.css',
+  './assets/style/beta/eval_pedagogy.css',
+  './assets/style/beta/guides.css',
   './assets/js/beta/aa_svg_structures.js',
+  './assets/js/beta/atlas_extras.js',
   './assets/js/beta/audio_synth.js',
   './assets/js/beta/advanced_genomics_engines.js',
   './assets/js/beta/advanced_genomics_renderers.js',
@@ -68,7 +71,6 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/core/content_client.js',
   './assets/js/beta/core/i18n_dom.js',
   './assets/js/beta/core/i18n_flags.js',
-  './assets/js/beta/core/svg_export.js',
   './assets/js/beta/core/view_mode_3d.js',
   './assets/js/beta/settings_modal.js',
   './assets/js/beta/dna_glyphs.js',
@@ -82,6 +84,7 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/labs.js',
   './assets/js/beta/labs_extra.js',
   './assets/js/beta/pedagogy_engines.js',
+  './assets/js/beta/pedagogy_enem.js',
   './assets/js/beta/pedagogy_studio.js',
   './assets/js/beta/protein_structure_engine.js',
   './assets/js/beta/protein_structure_renderer.js',
@@ -97,6 +100,7 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/research_engines_bio.js',
   './assets/js/beta/research_engines.js',
   './assets/js/beta/research_svg_renderers.js',
+  './assets/js/beta/research_lab_extensions.js',
   './assets/js/beta/research_studio.js',
   './assets/js/beta/ribosome_renderer.js',
   './assets/js/beta/ribosome_studio.js',
@@ -144,10 +148,13 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/visuals_atlas_dogma.js',
   './assets/js/beta/visuals_atlas.js',
   './assets/js/beta/visuals_atlas_genetics.js',
+  './assets/js/beta/visuals_atlas_cytogen.js',
   './assets/js/beta/visuals_atlas_clinical.js',
   './assets/js/beta/visuals_labs.js',
   './assets/js/beta/visuals_mol.js',
   './assets/js/beta/workbench/basic_labs_controller.js',
+  './assets/js/beta/workbench/lab_mendel_popgen.js',
+  './assets/js/beta/workbench/lab_crispr_karyo.js',
   './assets/fonts/ibm-plex-mono-400-latin-ext.woff2',
   './assets/fonts/ibm-plex-mono-500-latin-ext.woff2',
   './assets/fonts/ibm-plex-mono-500-latin.woff2',

@@ -1,23 +1,10 @@
 /* ProteinSynthesis Beta 2.0 — Bancada Molecular, Inspector, Missões & Painéis */
 
-#view-workbench[data-active-lab="mendel"] #wb-ref-card,
-#view-workbench[data-active-lab="mendel"] #wb-orfs-card,
-#view-workbench[data-active-lab="popgen"] #wb-ref-card,
-#view-workbench[data-active-lab="popgen"] #wb-orfs-card,
-#view-workbench[data-active-lab="pedigree"] #wb-ref-card,
-#view-workbench[data-active-lab="pedigree"] #wb-orfs-card,
-#view-workbench[data-active-lab="karyotype"] #wb-ref-card,
-#view-workbench[data-active-lab="karyotype"] #wb-orfs-card,
-#view-workbench[data-active-lab="regulation"] #wb-ref-card,
-#view-workbench[data-active-lab="regulation"] #wb-orfs-card,
-#view-workbench[data-active-lab="clinical"] #wb-ref-card,
-#view-workbench[data-active-lab="clinical"] #wb-orfs-card {
+#view-workbench:is([data-active-lab="mendel"], [data-active-lab="popgen"], [data-active-lab="pedigree"], [data-active-lab="karyotype"], [data-active-lab="regulation"], [data-active-lab="clinical"]) :is(#wb-ref-card, #wb-orfs-card) {
   display: none !important;
 }
 
-#view-workbench[data-active-lab="dogma"] #wb-orfs-card,
-#view-workbench[data-active-lab="crispr"] #wb-orfs-card,
-#view-workbench[data-active-lab="research"] #wb-orfs-card {
+#view-workbench:is([data-active-lab="dogma"], [data-active-lab="crispr"], [data-active-lab="research"]) #wb-orfs-card {
   display: none !important;
 }
 
@@ -146,13 +133,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.wb-input-row {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
 }
 
 .wb-input-row .wb-dna-input {

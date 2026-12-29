@@ -3,8 +3,6 @@
  * Tooltips acessíveis de glossário (hover, focus e clique) para termos [data-glossary].
  */
 
-import { ATLAS_GLOSSARY } from '../atlas_extras.js';
-
 export const BASIC_GLOSSARY = {
   dna_template: { title: 'Fita Molde de DNA (3′→5′)', def: 'Lida pela RNA Polimerase de 3′ para 5′ para fabricar o RNAm complementar (A→U, T→A, C→G, G→C).' },
   mrna: { title: 'RNA Mensageiro (5′→3′)', def: 'Mensageiro que leva a receita do gene do núcleo até os ribossomos no citoplasma, onde cada trinca é um códon.' },
@@ -29,11 +27,23 @@ export function initGlossaryTooltips() {
   const tip = document.getElementById('beta-glossary-tip');
   if (!tip) return;
   const atlasLookup = new Map();
-  Object.values(ATLAS_GLOSSARY || {}).forEach((arr) => {
-    (arr || []).forEach((g) => {
-      if (g?.term) atlasLookup.set(g.term.toLowerCase(), { title: g.term, def: g.def });
-    });
-  });
+  let atlasLookupLoaded = false;
+  let atlasLookupPromise = null;
+  const ensureAtlasLookup = () => {
+    if (atlasLookupLoaded) return Promise.resolve(atlasLookup);
+    atlasLookupPromise ||= import('../atlas_extras.js')
+      .then((m) => {
+        Object.values(m.ATLAS_GLOSSARY || {}).forEach((arr) => {
+          (arr || []).forEach((g) => {
+            if (g?.term) atlasLookup.set(g.term.toLowerCase(), { title: g.term, def: g.def });
+          });
+        });
+        atlasLookupLoaded = true;
+        return atlasLookup;
+      })
+      .catch(() => atlasLookup);
+    return atlasLookupPromise;
+  };
 
   let activeEl = null;
   let pinnedEl = null;
@@ -52,7 +62,14 @@ export function initGlossaryTooltips() {
     if (!key) return;
     const norm = key.toLowerCase();
     const entry = BASIC_GLOSSARY[norm] || atlasLookup.get(norm);
-    if (!entry) return;
+    if (!entry) {
+      if (!atlasLookupLoaded) {
+        ensureAtlasLookup().then(() => {
+          if (atlasLookup.has(norm)) showTip(el);
+        });
+      }
+      return;
+    }
     if (activeEl && activeEl !== el && activeEl.getAttribute('aria-describedby') === 'beta-glossary-tip') {
       activeEl.removeAttribute('aria-describedby');
     }

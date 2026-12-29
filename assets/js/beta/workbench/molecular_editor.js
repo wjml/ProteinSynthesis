@@ -432,3 +432,63 @@ export function initMolecularDuplexEditor({ $, pushUndoSnapshot, refreshWorkbenc
 
   return { closeBasePopover, highlightDuplexCol };
 }
+
+
+export function bindWorkbenchOnboardingPresets({
+  $, state, FALLBACK_DISEASES, setLayer, setMode, switchLab,
+  pushUndoSnapshot, writeTemplateToInput, refreshWorkbench,
+  loadCodingDemo, onOpenEvalTab, showBetaToast
+}) {
+  const applyCatalogPreset = (id) => {
+    const catalog = state.diseases.length ? state.diseases : FALLBACK_DISEASES;
+    const item = catalog.find((d) => d.id === id) || catalog[catalog.length - 1];
+    if (!item) return null;
+    pushUndoSnapshot($('wb-dna-input').value);
+    state.activeRef = item;
+    state.wildDna = item.wildDna;
+    writeTemplateToInput(item.mutDna);
+    refreshWorkbench();
+    return item;
+  };
+  $('onb-profile-em')?.addEventListener('click', () => {
+    setLayer('basic');
+    document.querySelector('#wb-ref-list .ref-item')?.click();
+    showBetaToast('Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.', 'fa-user-graduate');
+  });
+  $('onb-profile-grad')?.addEventListener('click', () => {
+    setLayer('intermediate');
+    applyCatalogPreset('cftr');
+    showBetaToast('Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.', 'fa-flask');
+  });
+  $('onb-profile-prof')?.addEventListener('click', async () => {
+    setLayer('intermediate');
+    await setMode('evaluation');
+    onOpenEvalTab?.('bncc');
+    showBetaToast('Modo Docente ativo! Use P para Projetor e R para Cortina de Resposta.', 'fa-chalkboard-teacher');
+  });
+  $('wb-go-atlas-btn')?.addEventListener('click', () => setMode('atlas'));
+  $('wb-load-hbs-btn')?.addEventListener('click', () => document.querySelector('#wb-ref-list .ref-item')?.click());
+  $('wb-mission-grad-btn')?.addEventListener('click', () => {
+    setLayer('advanced');
+    applyCatalogPreset('cftr');
+  });
+  $('wb-mission-pos-btn')?.addEventListener('click', async () => {
+    setLayer('advanced');
+    if (applyCatalogPreset('hbb_crispr')) {
+      await Promise.resolve(switchLab?.('crispr'));
+      $('crispr-scan-btn')?.click();
+    }
+  });
+  $('wb-welcome-repl-btn')?.addEventListener('click', async () => {
+    if (!state.currentAnalysis?.dna) await loadCodingDemo();
+    $('wb-replication-btn')?.click();
+  });
+  document.querySelectorAll('[data-open-ribo]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!state.currentAnalysis?.dna) await loadCodingDemo();
+      setMode('workbench');
+      await Promise.resolve(switchLab?.('molecular'));
+      $('wb-ribosome-btn')?.click();
+    });
+  });
+}

@@ -15,6 +15,7 @@ import { addRecord, listRecords, deleteRecord, getPref, setPref, getJsonPrefArra
 import { renderCompositionChart, openAaDialog } from '../ribosome_aa_meta.js';
 import { hydrateIcons } from '../icons.js';
 import { isHostShelved, unshelveHost } from '../core/dom_shelf.js';
+import { buildShareActivityUrl } from '../core/router.js';
 import { downloadBlob, exportSvgAsPng, copyTextSafe, flashButtonFeedback, showBetaToast } from '../core/svg_export.js';
 import {
   NT_COL_W, NT_BASE_GAP, NT_CODON_GAP,
@@ -24,7 +25,7 @@ import {
 } from './molecular_tracks.js';
 import {
   MISSION_CATALOG, MISSION_TITLES, MISSION_TOTAL,
-  renderMissionsList
+  renderMissionsList, executeStartMission
 } from './missions_engine.js';
 
 import {
@@ -35,7 +36,8 @@ import {
   highlightDuplexCol,
   recordRecentSequence,
   renderRecentSequences,
-  bindFastaDropZone
+  bindFastaDropZone,
+  bindWorkbenchOnboardingPresets
 } from './molecular_editor.js';
 import { $, isReducedMotion, csvSafeCell } from '../core/dom_utils.js';
 
@@ -841,20 +843,11 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     copyTextSafe(aa1, $('wb-copy-prot1-btn'));
   });
   $('wb-share-btn')?.addEventListener('click', async () => {
-    const seq = (state.currentAnalysis?.dna || $('wb-dna-input').value || '').trim().toUpperCase().replace(/[^ATCG]/g, '').slice(0, 600);
-    const params = new URLSearchParams();
-    params.set('mode', 'workbench');
-    params.set('lab', $('view-workbench')?.dataset.activeLab || 'molecular');
-    params.set('layer', document.body.getAttribute('data-layer') || 'intermediate');
-    const shareCode = $('wb-genetic-code')?.value || 'standard';
-    if (shareCode === 'mito_vert') params.set('code', 'mito_vert');
-    if ($('wb-coding-mode')?.checked) params.set('coding', '1');
-    const langNow = document.documentElement?.lang || 'pt-BR';
-    if (langNow && langNow !== 'pt-BR') params.set('lang', langNow);
-    const curTurma = new URLSearchParams(location.search).get('turma');
-    if (curTurma) params.set('turma', curTurma);
-    if (seq) params.set('seq', seq);
-    const url = `${location.origin}${location.pathname}?${params.toString()}`;
+    const url = buildShareActivityUrl({
+      mode: 'workbench',
+      lab: $('view-workbench')?.dataset.activeLab || 'molecular',
+      seq: state.currentAnalysis?.dna || $('wb-dna-input').value || ''
+    });
     try { await navigator.clipboard?.writeText(url); } catch { /* fallback */ }
     flashButtonFeedback($('wb-share-btn'), '<i class="fas fa-check" aria-hidden="true"></i> Copiado!');
     showBetaToast('Link da atividade copiado! Cole no Classroom, Moodle ou WhatsApp.', 'fa-link');
@@ -955,71 +948,10 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     }
   });
 
-  $('onb-profile-em')?.addEventListener('click', () => {
-    setLayer('basic');
-    document.querySelector('#wb-ref-list .ref-item')?.click();
-    showBetaToast('Perfil Escola / ENEM (Nível Básico) aplicado com caso HbS.', 'fa-user-graduate');
-  });
-  $('onb-profile-grad')?.addEventListener('click', () => {
-    setLayer('intermediate');
-    const catalog = state.diseases.length ? state.diseases : FALLBACK_DISEASES;
-    const cftr = catalog.find(d => d.id === 'cftr');
-    if (cftr) {
-      pushUndoSnapshot($('wb-dna-input').value);
-      state.activeRef = cftr;
-      state.wildDna = cftr.wildDna;
-      writeTemplateToInput(cftr.mutDna);
-      refreshWorkbench();
-    }
-    showBetaToast('Perfil Graduação (Nível Intermediário) aplicado com caso CFTR.', 'fa-flask');
-  });
-  $('onb-profile-prof')?.addEventListener('click', async () => {
-    setLayer('intermediate');
-    await setMode('evaluation');
-    pedagogyApi?.switchEvalTab('bncc');
-    showBetaToast('Modo Docente ativo! Use P para Projetor e R para Cortina de Resposta.', 'fa-chalkboard-teacher');
-  });
-  $('wb-go-atlas-btn')?.addEventListener('click', () => setMode('atlas'));
-  $('wb-load-hbs-btn')?.addEventListener('click', () => {
-    document.querySelector('#wb-ref-list .ref-item')?.click();
-  });
-  $('wb-mission-grad-btn')?.addEventListener('click', () => {
-    setLayer('advanced');
-    const catalog = state.diseases.length ? state.diseases : FALLBACK_DISEASES;
-    const cftr = catalog.find(d => d.id === 'cftr');
-    if (cftr) {
-      pushUndoSnapshot($('wb-dna-input').value);
-      state.activeRef = cftr;
-      state.wildDna = cftr.wildDna;
-      writeTemplateToInput(cftr.mutDna);
-      refreshWorkbench();
-    }
-  });
-  $('wb-mission-pos-btn')?.addEventListener('click', () => {
-    setLayer('advanced');
-    const catalog = state.diseases.length ? state.diseases : FALLBACK_DISEASES;
-    const ext = catalog.find(d => d.id === 'hbb_crispr') || catalog[catalog.length - 1];
-    if (ext) {
-      pushUndoSnapshot($('wb-dna-input').value);
-      state.activeRef = ext;
-      state.wildDna = ext.wildDna;
-      writeTemplateToInput(ext.mutDna);
-      refreshWorkbench();
-      document.querySelector('#beta-lab-switcher [data-lab="crispr"]')?.click();
-      $('crispr-scan-btn')?.click();
-    }
-  });
-  $('wb-welcome-repl-btn')?.addEventListener('click', async () => {
-    if (!state.currentAnalysis?.dna) await loadCodingDemo();
-    $('wb-replication-btn')?.click();
-  });
-  document.querySelectorAll('[data-open-ribo]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      if (!state.currentAnalysis?.dna) await loadCodingDemo();
-      setMode('workbench');
-      document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
-      $('wb-ribosome-btn')?.click();
-    });
+  bindWorkbenchOnboardingPresets({
+    $, state, FALLBACK_DISEASES, setLayer, setMode, switchLab,
+    pushUndoSnapshot, writeTemplateToInput, refreshWorkbench,
+    loadCodingDemo, onOpenEvalTab, showBetaToast
   });
 
   // Fechar menu Exportar / Salvar ao clicar fora, pressionar Esc ou clicar em uma ação
@@ -1115,61 +1047,11 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     syncMissionsUI();
   };
 
-  const startMission = async (missionId) => {
-    await setMode?.('workbench');
-    if (missionId === 'hbs_cure') {
-      switchLab?.('molecular');
-      const sickle = (state.diseases || []).find(d => d.id === 'sickle');
-      if (sickle) selectReferenceDisease(sickle);
-      else document.querySelector('#wb-ref-list .ref-item[data-ref-id="sickle"]')?.click();
-      setTimeout(() => highlightDuplexCol(20), 60);
-      showBetaToast('Base #20 destacada (A→T): clique para restaurar GLU (HbA)!', 'fa-magic');
-    } else if (missionId === 'silent_mut') {
-      switchLab?.('molecular');
-      if (!state.currentAnalysis?.dna) await loadCodingDemo();
-      setTimeout(() => highlightDuplexCol(6), 60);
-      showBetaToast('Altere a base #6 destacada (posição wobble) preservando o mesmo aminoácido!', 'fa-magic');
-    } else if (missionId === 'nonsense_mut') {
-      switchLab?.('molecular');
-      if (!state.currentAnalysis?.dna) await loadCodingDemo();
-      setTimeout(() => highlightDuplexCol(19), 60);
-      showBetaToast('Altere a base #19 destacada (CTC→ATC gera UAG STOP em 1 clique)!', 'fa-magic');
-    } else if (missionId === 'crispr_edit') {
-      if (!state.currentAnalysis?.dna) await loadCodingDemo();
-      switchLab?.('crispr');
-      showBetaToast('Selecione um sítio PAM e clique em "Aplicar Edição na Bancada"!', 'fa-dna');
-    } else if (missionId === 'hbs_rbc') {
-      if (missionsDone.has('hbs_cure')) {
-        onOpenProteinStructure?.(4);
-      } else {
-        await startMission('hbs_cure');
-        showBetaToast('Restaure HbA (base #20) na Missão 1 primeiro e depois abra Estrutura 4ª Ordem!', 'fa-flag-checkered');
-      }
-    } else {
-      const meta = MISSION_CATALOG.find((m) => m.id === missionId);
-      if (!meta) return;
-      if (meta.studio) {
-        await switchLab?.('molecular');
-        if (!state.currentAnalysis?.dna) await loadCodingDemo();
-        await onOpenStudio?.(meta.studio);
-        showBetaToast(`${meta.title}: ${meta.desc}`, 'fa-flag-checkered');
-      } else {
-        if (meta.level === 'advanced' && document.body.getAttribute('data-layer') !== 'advanced') {
-          setLayer?.('advanced');
-        } else if (meta.level === 'intermediate' && document.body.getAttribute('data-layer') === 'basic') {
-          setLayer?.('intermediate');
-        }
-        await switchLab?.(meta.lab);
-        if (meta.subTab) {
-          setTimeout(() => {
-            const tabBtn = document.querySelector(`#lab-panel-${meta.lab} [data-mendel-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-ped-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-res-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-reg-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-clin-tab="${meta.subTab}"]`);
-            tabBtn?.click();
-          }, 50);
-        }
-        showBetaToast(`${meta.title}: ${meta.desc}`, 'fa-flag-checkered');
-      }
-    }
-  };
+  const startMission = (missionId) => executeStartMission(missionId, {
+    state, missionsDone, setMode, setLayer, switchLab,
+    selectReferenceDisease, loadCodingDemo, highlightDuplexCol,
+    onOpenProteinStructure, onOpenStudio, showBetaToast
+  });
 
   $('wb-copy-protein-btn')?.addEventListener('click', async () => {
     const cur = state.currentAnalysis;

@@ -371,6 +371,28 @@ export async function buildProd(opts = {}) {
     .find((f) => /^fonts\.[A-Za-z0-9_-]+\.css$/.test(f));
   if (!fontsCssName) throw new Error('[build] Falha ao localizar fonts.[hash].css');
 
+  // 5b. Minificar os 7 CSS lazy preservando seus caminhos /assets/style/beta/*.css para ensureStylesheet()
+  const LAZY_BETA_CSS = [
+    'studios_core.css',
+    'studios.css',
+    'labs.css',
+    'labs_research.css',
+    'atlas_eval.css',
+    'eval_pedagogy.css',
+    'guides.css'
+  ];
+  const distLazyCssDir = path.join(distDir, 'assets/style/beta');
+  fs.mkdirSync(distLazyCssDir, { recursive: true });
+  const distLazyCssAssets = [];
+  for (const cssName of LAZY_BETA_CSS) {
+    const srcCss = path.join(ROOT, 'assets/style/beta', cssName);
+    if (!fs.existsSync(srcCss)) continue;
+    const raw = fs.readFileSync(srcCss, 'utf8');
+    const tr = await esbuild.transform(raw, { loader: 'css', minify: true, legalComments: 'none' });
+    fs.writeFileSync(path.join(distLazyCssDir, cssName), tr.code, 'utf8');
+    distLazyCssAssets.push(`./assets/style/beta/${cssName}`);
+  }
+
   // 6. Extrair os 17 <template data-lazy-tpl> para dist/fragments/ e minificar dist/beta.html
   let betaHtml = fs.readFileSync(path.join(ROOT, 'beta.html'), 'utf8');
   betaHtml = betaHtml.replace(/^\s*<link\s+rel="preload"\s+as="style"\s+href="\/assets\/style\/beta\/[^"]+">\r?\n?/gm, '');
@@ -461,6 +483,7 @@ export async function buildProd(opts = {}) {
   const distLazyManifestAssets = [
     `./assets/b/${vendorThreeJsName}`,
     ...chunkJsNames.map((f) => `./assets/b/${f}`),
+    ...distLazyCssAssets,
     ...lazyFontFiles,
     './assets/images/icon-512.png'
   ];

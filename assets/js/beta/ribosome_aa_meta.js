@@ -3,7 +3,6 @@
  * Metadados bioquímicos dos 20 aminoácidos, gráfico SVG de composição química e modal 2D.
  */
 
-import { renderAminoAcidSvg } from './aa_svg_structures.js';
 import { smoothstep } from './core/dom_utils.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -181,9 +180,16 @@ export function openAaDialog(aa, wildAa = null) {
     img.alt = `Fórmula estrutural 2D de ${aa.name} (${aa.abbr})`;
   }
   if (svgHost) {
-    svgHost.innerHTML = renderAminoAcidSvg(aa.abbr, aa.type, { forDialog: true, wildAbbr: wildAa?.abbr || '' });
     svgHost.hidden = false;
     if (img) img.hidden = true;
+    import('./aa_svg_structures.js')
+      .then(({ renderAminoAcidSvg }) => {
+        if (!dialog.open && !svgHost.isConnected) return;
+        svgHost.innerHTML = renderAminoAcidSvg(aa.abbr, aa.type, { forDialog: true, wildAbbr: wildAa?.abbr || '' });
+      })
+      .catch(() => {
+        if (img) img.hidden = false;
+      });
   } else if (img) {
     img.hidden = false;
   }

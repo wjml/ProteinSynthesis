@@ -1460,7 +1460,9 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(betaHtmlSrc, /id="progress-radar-png-btn"/);
   const atlasJs = fs.readFileSync('assets/js/beta/atlas_studio.js', 'utf8');
   assert.match(atlasJs, /proteinSynthesis\.atlasLastChapter/);
-  const pedJs = fs.readFileSync('assets/js/beta/pedagogy_studio.js', 'utf8');
+  const pedJs = fs.readFileSync('assets/js/beta/pedagogy_studio.js', 'utf8') + '\n'
+    + fs.readFileSync('assets/js/beta/pedagogy_enem.js', 'utf8') + '\n'
+    + fs.readFileSync('assets/js/beta/pedagogy_visuals.js', 'utf8');
   assert.match(pedJs, /enem-review-filter/);
   // Rodada 1 UI/UX: Design System de controles, botão Guias na topbar e ícone compass
   assert.match(tokensCss, /--ctrl-h-sm:\s*28px;/);
@@ -1532,7 +1534,8 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   assert.match(CLINICAL_CASE_TRAILS.case_hbs.evidence.lines[0], /175 pb \+ 119 pb/);
   assert.match(CLINICAL_CASE_TRAILS.case_hbs.evidence.lines[1], /294 pb/);
   assert.match(CLINICAL_CASE_TRAILS.case_hbs.steps[1].rationale, /transversão/);
-  const basicLabsSrc = fs.readFileSync('assets/js/beta/workbench/basic_labs_controller.js', 'utf8');
+  const basicLabsSrc = fs.readFileSync('assets/js/beta/workbench/basic_labs_controller.js', 'utf8') + '\n'
+    + fs.readFileSync('assets/js/beta/workbench/lab_crispr_karyo.js', 'utf8');
   assert.match(basicLabsSrc, /import\s*\{[^}]*FALLBACK_DISEASES[^}]*\}\s*from\s*'\.\.\/bio\.js'/);
   const advGenSrc = fs.readFileSync('assets/js/beta/advanced_genomics_studio.js', 'utf8');
   assert.match(advGenSrc, /lac\.levelPct >= 50 \? 'high' : \(lac\.levelPct >= 6 \? 'low' : 'off'\)/);
@@ -1791,6 +1794,7 @@ test('Rodada 6C: Todos os CSS modulares (exceto tokens.css) < 800 linhas, 100% n
 
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const betaCss = fs.readFileSync('assets/style/beta.css', 'utf8');
+  const domShelfSrc = fs.readFileSync('assets/js/beta/core/dom_shelf.js', 'utf8');
   const cssDir = 'assets/style/beta';
   const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css'));
   assert.ok(cssFiles.length >= 16, `Esperava >= 16 módulos CSS, encontrou ${cssFiles.length}`);
@@ -1803,7 +1807,7 @@ test('Rodada 6C: Todos os CSS modulares (exceto tokens.css) < 800 linhas, 100% n
     const lines = fs.readFileSync(path.join(cssDir, f), 'utf8').split(/\r?\n/).length;
     if (f !== 'tokens.css' && lines >= 800) longCss.push(`${f} (${lines}L)`);
     if (!swSrc.includes(`'${rel}'`)) missingSwCss.push(rel);
-    if (!betaCss.includes(`/assets/style/beta/${f}`)) missingImportCss.push(f);
+    if (!betaCss.includes(`/assets/style/beta/${f}`) && !domShelfSrc.includes(`/assets/style/beta/${f}`)) missingImportCss.push(f);
   }
   assert.deepEqual(longCss, [], `CSS acima de 800 linhas: ${longCss.join(', ')}`);
   assert.deepEqual(missingSwCss, [], `CSS fora do sw.js: ${missingSwCss.join(', ')}`);

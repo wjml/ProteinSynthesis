@@ -58,8 +58,10 @@ test('v123 — Estrutura 3ª: limiares de pKa, potentialSaltCount e enovelamento
 
 test('v123 — Contratos de código da Bancada e dos 5 Estúdios (mt_co1, missões, camada básica e polaridade)', () => {
   const appSrc = fs.readFileSync('assets/js/beta/app.js', 'utf8');
-  const molCtrl = fs.readFileSync('assets/js/beta/workbench/molecular_controller.js', 'utf8');
-  const replSrc = fs.readFileSync('assets/js/beta/replication_studio.js', 'utf8');
+  const molCtrl = fs.readFileSync('assets/js/beta/workbench/molecular_controller.js', 'utf8') + '\n'
+    + fs.readFileSync('assets/js/beta/workbench/missions_engine.js', 'utf8');
+  const replSrc = fs.readFileSync('assets/js/beta/replication_studio.js', 'utf8') + '\n'
+    + fs.readFileSync('assets/js/beta/replication_engine.js', 'utf8');
   const txSrc = fs.readFileSync('assets/js/beta/transcription_studio.js', 'utf8');
   const riboSrc = fs.readFileSync('assets/js/beta/ribosome_studio.js', 'utf8');
   const dgStudio = fs.readFileSync('assets/js/beta/dogma_central_studio.js', 'utf8');
@@ -70,7 +72,8 @@ test('v123 — Contratos de código da Bancada e dos 5 Estúdios (mt_co1, missõ
   assert.match(molCtrl, /pGrid\.prepend\(stopCard\)/);
   assert.match(molCtrl, /p\.aa \|\| p\.abbr/);
   assert.match(molCtrl, /highlightDuplexCol\(19\)/);
-  assert.match(replSrc, /notifyMissionDone\('repl_complete'\)[\s\S]*const isBasicRepl/);
+  assert.match(replSrc, /notifyMissionDone\('repl_complete'\)/);
+  assert.match(replSrc, /formatReplicationStatus/);
   assert.match(txSrc, /Spliceossomo catalítico \(U2\/U6 · U5/);
   assert.match(riboSrc, /30S acopla-se diretamente via Shine-Dalgarno/);
   assert.match(dgStudio, /if \(p >= 90\) notifyMissionDone\('dogma_flow'\)/);

@@ -218,3 +218,83 @@ export function renderMissionsList(listEl, { doneSet = new Set(), activeLab = 'm
     listEl.appendChild(li);
   }
 }
+
+
+export async function executeStartMission(missionId, {
+  state,
+  missionsDone,
+  setMode,
+  setLayer,
+  switchLab,
+  selectReferenceDisease,
+  loadCodingDemo,
+  highlightDuplexCol,
+  onOpenProteinStructure,
+  onOpenStudio,
+  showBetaToast
+}) {
+  await setMode?.('workbench');
+  if (missionId === 'hbs_cure') {
+    await switchLab?.('molecular');
+    const sickle = (state.diseases || []).find((d) => d.id === 'sickle');
+    if (sickle) selectReferenceDisease?.(sickle);
+    else document.querySelector('#wb-ref-list .ref-item[data-ref-id="sickle"]')?.click();
+    setTimeout(() => highlightDuplexCol && highlightDuplexCol(20), 60);
+    showBetaToast?.('Base #20 destacada (A→T): clique para restaurar GLU (HbA)!', 'fa-magic');
+    return;
+  }
+  if (missionId === 'silent_mut') {
+    await switchLab?.('molecular');
+    if (!state.currentAnalysis?.dna) await loadCodingDemo?.();
+    setTimeout(() => highlightDuplexCol && highlightDuplexCol(6), 60);
+    showBetaToast?.('Altere a base #6 destacada (posição wobble) preservando o mesmo aminoácido!', 'fa-magic');
+    return;
+  }
+  if (missionId === 'nonsense_mut') {
+    await switchLab?.('molecular');
+    if (!state.currentAnalysis?.dna) await loadCodingDemo?.();
+    setTimeout(() => highlightDuplexCol && highlightDuplexCol(19), 60);
+    showBetaToast?.('Altere a base #19 destacada (CTC→ATC gera UAG STOP em 1 clique)!', 'fa-magic');
+    return;
+  }
+  if (missionId === 'crispr_edit') {
+    if (!state.currentAnalysis?.dna) await loadCodingDemo?.();
+    await switchLab?.('crispr');
+    showBetaToast?.('Selecione um sítio PAM e clique em "Aplicar Edição na Bancada"!', 'fa-dna');
+    return;
+  }
+  if (missionId === 'hbs_rbc') {
+    if (missionsDone?.has('hbs_cure')) {
+      onOpenProteinStructure?.(4);
+    } else {
+      await executeStartMission('hbs_cure', {
+        state, missionsDone, setMode, setLayer, switchLab, selectReferenceDisease,
+        loadCodingDemo, highlightDuplexCol, onOpenProteinStructure, onOpenStudio, showBetaToast
+      });
+      showBetaToast?.('Restaure HbA (base #20) na Missão 1 primeiro e depois abra Estrutura 4ª Ordem!', 'fa-flag-checkered');
+    }
+    return;
+  }
+  const meta = MISSION_CATALOG.find((m) => m.id === missionId);
+  if (!meta) return;
+  if (meta.studio) {
+    await switchLab?.('molecular');
+    if (!state.currentAnalysis?.dna) await loadCodingDemo?.();
+    await onOpenStudio?.(meta.studio);
+    showBetaToast?.(`${meta.title}: ${meta.desc}`, 'fa-flag-checkered');
+    return;
+  }
+  if (meta.level === 'advanced' && document.body?.getAttribute('data-layer') !== 'advanced') {
+    setLayer?.('advanced');
+  } else if (meta.level === 'intermediate' && document.body?.getAttribute('data-layer') === 'basic') {
+    setLayer?.('intermediate');
+  }
+  await switchLab?.(meta.lab);
+  if (meta.subTab) {
+    setTimeout(() => {
+      const tabBtn = document.querySelector(`#lab-panel-${meta.lab} [data-mendel-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-ped-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-res-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-reg-tab="${meta.subTab}"], #lab-panel-${meta.lab} [data-clin-tab="${meta.subTab}"]`);
+      tabBtn?.click();
+    }, 50);
+  }
+  showBetaToast?.(`${meta.title}: ${meta.desc}`, 'fa-flag-checkered');
+}

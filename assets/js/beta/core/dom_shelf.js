@@ -9,6 +9,49 @@ import { hydrateIcons } from '../icons.js';
 import { vaultFetch, fetchTimed } from './session_client.js';
 import { getLang, ensureNamespace, translateElementIfNeeded } from './i18n.js';
 
+const loadedStyles = new Map();
+
+export function ensureStylesheet(href) {
+  if (!href || typeof document === 'undefined' || !document.head) return Promise.resolve(false);
+  if (loadedStyles.has(href)) return loadedStyles.get(href);
+  const existing = [...document.querySelectorAll('link[rel="stylesheet"]')].find((l) => l.getAttribute('href') === href);
+  if (existing) {
+    const p = Promise.resolve(true);
+    loadedStyles.set(href, p);
+    return p;
+  }
+  const p = new Promise((resolve) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.onload = () => resolve(true);
+    link.onerror = () => resolve(false);
+    document.head.appendChild(link);
+  });
+  loadedStyles.set(href, p);
+  return p;
+}
+
+export function stylesForHost(host) {
+  const id = String(host?.id || '');
+  if (!id) return [];
+  if (id === 'view-atlas') return ['/assets/style/beta/atlas_eval.css'];
+  if (id === 'view-evaluation') return ['/assets/style/beta/atlas_eval.css', '/assets/style/beta/eval_pedagogy.css'];
+  if (id === 'guides-dialog') return ['/assets/style/beta/guides.css'];
+  if (id === 'lab-panel-dogma' || /^(?:replication|transcription|ribosome|protein(?:-structure)?)-dialog$/.test(id)) {
+    return ['/assets/style/beta/studios_core.css', '/assets/style/beta/studios.css'];
+  }
+  if (id === 'lab-panel-research') return ['/assets/style/beta/labs.css', '/assets/style/beta/labs_research.css'];
+  if (id.startsWith('lab-panel-')) return ['/assets/style/beta/labs.css'];
+  return [];
+}
+
+export function ensureStylesForHost(host) {
+  const list = stylesForHost(host);
+  if (!list.length) return Promise.resolve(true);
+  return Promise.all(list.map((href) => ensureStylesheet(href))).then(() => true);
+}
+
 function namespaceForHost(host) {
   const id = String(host?.id || '');
   if (!id) return '';
@@ -150,14 +193,20 @@ async function recoverFragmentIdFromFreshHtml(hostId) {
 export async function hydrateLazyHost(host) {
   if (!host) return false;
   const tpl = host.querySelector(':scope > template[data-lazy-tpl]');
-  if (!tpl) return false;
+  if (!tpl) {
+    await ensureStylesForHost(host);
+    return false;
+  }
+  const cssP = ensureStylesForHost(host);
   if (tpl.content && tpl.content.childNodes.length > 0) {
+    await cssP;
     return finalizeHydration(host, tpl, tpl.content.cloneNode(true));
   }
   const fragId = String(tpl.getAttribute('data-lazy-tpl') || '').trim();
   const hasValidFragId = /^f-[a-f0-9]{8}$/.test(fragId);
   if (!hasValidFragId && !host.id) return false;
   if (hasValidFragId && fragmentCache.has(fragId)) {
+    await cssP;
     const tmp = document.createElement('template');
     tmp.innerHTML = fragmentCache.get(fragId);
     return finalizeHydration(host, tpl, tmp.content);
@@ -214,6 +263,7 @@ export async function hydrateLazyHost(host) {
     }
     const currentTpl = host.querySelector(':scope > template[data-lazy-tpl]');
     if (!currentTpl) return false;
+    await cssP;
     const tmp = document.createElement('template');
     tmp.innerHTML = html;
     return finalizeHydration(host, currentTpl, tmp.content);

@@ -89,7 +89,7 @@ test('Série 8C — Atlas Cap. 1 Dogma Central: zero hex fixo, núcleo --enz-top
 });
 
 test('v121 - Mini-gel UV sem hexes fixos (tokens --gel-* + cb-safe) e regra persistente AGENTS.md', () => {
-  const ped = read('assets/js/beta/pedagogy_studio.js');
+  const ped = read('assets/js/beta/pedagogy_studio.js') + '\n' + read('assets/js/beta/pedagogy_visuals.js');
   const tokens = read('assets/style/beta/tokens.css');
   const agents = read('AGENTS.md');
 

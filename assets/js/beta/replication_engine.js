@@ -150,3 +150,129 @@ export function buildMolecularPopoverInfo(kind, org, meta = {}) {
     body: org?.focusNotes?.[kind] || 'Clique nas enzimas ou pílulas da legenda para inspecionar sua função na replicação.'
   };
 }
+
+
+export function buildReplicationCheckpoints(o, layer = 'intermediate') {
+  const all = [
+    {
+      id: 'hel',
+      layers: ['basic', 'intermediate', 'advanced'],
+      q: `No vértice da forquilha em ${o.label}, quais ligações químicas a helicase ${o.hel} rompe diretamente para separar as duas fitas moldes?`,
+      opts: [
+        'Pontes de hidrogênio entre pares complementares (A=T 2 · G≡C 3)',
+        'Ligações fosfodiéster covalentes entre açúcares e fosfatos',
+        'Ligações peptídicas entre aminoácidos da histona'
+      ],
+      ok: 0,
+      why: `Correto! A helicase ${o.hel} usa energia do ATP para desfazer apenas pontes de hidrogênio — os esqueletos fosfodiéster permanecem intactos.`
+    },
+    {
+      id: 'pol',
+      layers: ['basic', 'intermediate', 'advanced'],
+      q: `Por que a Fita Tardia (molde 5'→3') é sintetizada em blocos descontínuos de Okazaki (${o.okazakiLen} nt neste modelo) no sentido oposto à abertura?`,
+      opts: [
+        `Porque ${o.polLag.replace('◀ ', '')} adiciona nucleotídeos exclusivamente na direção química 5'→3' (sobre o 3'-OH livre)`,
+        'Porque as proteínas SSB bloqueiam a DNA polimerase na fita contínua',
+        'Porque a DNA Ligase só funciona na extremidade 5\' da fita líder'
+      ],
+      ok: 0,
+      why: `Exato! Como todas as DNA polimerases adicionam dNTPs apenas no 3'-OH (sentido 5'→3'), a fita molde antiparalela precisa aguardar a exposição do DNA para recuar em fragmentos.`
+    },
+    {
+      id: 'fix',
+      layers: ['intermediate', 'advanced'],
+      q: `Antes que a ${o.ligase} sele o fosfodiéster entre dois fragmentos de Okazaki, qual enzima remove os ribonucleotídeos do primer RNA (U)?`,
+      opts: [
+        o.primerFixFull,
+        `${o.helFull} (abertura da hélice)`,
+        `${o.ssbFull} (estabilização ssDNA)`
+      ],
+      ok: 0,
+      why: `Perfeito! Em ${o.label}, ${o.primerFixFull} remove o RNA iniciador e prepara o nick de DNA puro para a ação covalente da ${o.ligase}.`
+    },
+    {
+      id: 'topo',
+      layers: ['intermediate', 'advanced'],
+      q: `Para que serve a onda de torção positiva aliviada logo à frente da helicase pela ${o.topoFull}?`,
+      opts: [
+        'Evitar que o superenrolamento positivo acumulado trave o avanço da forquilha Y',
+        'Adicionar grupos fosfato 5\' aos primers sintetizados pela primase',
+        'Converter timina em uracila nos fragmentos de Okazaki maduros'
+      ],
+      ok: 0,
+      why: `Isso mesmo! Ao desenrolar a dupla-hélice, acumula-se tensão torsional positiva à frente; a ${o.topoFull} cliva transitoriamente e relaxa a tensão.`
+    },
+    {
+      id: 'proofread',
+      layers: ['advanced'],
+      q: `Por que os primers de RNA (U) precisam ser removidos e substituídos por DNA durante a maturação?`,
+      opts: [
+        `Porque a Primase (${o.primase}) não possui revisão exonucleásica 3'→5' (proofreading), enquanto ${o.primerFix} e as polimerases replicativas corrigem erros`,
+        'Porque a Uracila forma 4 pontes de hidrogênio com a Guanina, travando a helicase',
+        'Porque a DNA Ligase só consegue selar ligações peptídicas entre aminoácidos'
+      ],
+      ok: 0,
+      why: `Correto! A Primase inicia sem revisão 3'→5'; por isso ${o.primerFix} remove o RNA inicial e preenche com DNA de alta fidelidade antes da Ligase selar o nick.`
+    }
+  ];
+  const filtered = all.filter((item) => item.layers.includes(layer));
+  return filtered.length ? filtered : all;
+}
+
+export function formatReplicationStatus(pos, { dna, comp, org: o, limits, isBasic, eukCtx, compMap }) {
+  const n = dna.length;
+  const okLen = o.okazakiLen;
+  if (isBasic) {
+    const openCountB = Math.max(0, Math.min(n, pos - 1));
+    const fragNumB = Math.max(1, Math.ceil(Math.min(openCountB, n) / okLen));
+    if (pos <= 0) return `DNA pronto para duplicar (0/${n} pares abertos): clique em Reproduzir ou Passo +1 para ver a Helicase abrir a dupla-hélice!`;
+    if (pos === 1) return `Início da abertura (base 1/${n}): a Helicase começa a abrir o "zíper" do DNA separando as duas fitas originais.`;
+    if (pos >= limits.maxPos) return `Pronto! A duplicação terminou (${n}/${n} pares): agora existem 2 moléculas idênticas de DNA, cada uma com 1 fita antiga e 1 fita nova (semiconservativa) ✓`;
+    if (pos >= limits.completeOpen || (pos - 1) > n) return `Acabamento final (${n}/${n} pares abertos): a DNA Ligase cola os pedaços da fita tardia para fechar a nova dupla-hélice.`;
+    if (openCountB > 0 && (openCountB % okLen === 0 || openCountB === n)) {
+      return `Abertas ${openCountB}/${n} bases: a Primase coloca um marcador inicial (primer) para a DNA Polimerase construir o bloco #${fragNumB} da fita em pedaços.`;
+    }
+    return `Abertas ${openCountB}/${n} bases: a Helicase abre o "zíper" do DNA e a DNA Polimerase monta as fitas novas pareando A com T e C com G.`;
+  }
+  if (pos <= 0) return `${o.label} — Iniciação pré-abertura (0/${n} pb): ${o.initDesc} na origem (ao iniciar a abertura, ${o.topoFull} alivia a torção positiva — Espaço / →).`;
+  if (pos === 1) return `Abertura (base 1/${n}): ${o.helFull} rompe pontes de H (${o.key === 'euk' ? 'Cdc45 + GINS acoplam ao MCM formando CMG' : 'DnaA recruta DnaB'}); ${o.primase} inicia o primer 5' na Líder e ${o.topoFull} relaxa torção (+).`;
+  if (pos >= limits.maxPos) {
+    if (o.key === 'euk' && eukCtx === 'telomere') {
+      return `Extremidade telomérica (${n}/${n} pb): remoção do último primer 5' deixou 3' overhang terminal; Telomerase (TERT+TERC) estende o molde 3' para evitar encurtamento ✓`;
+    }
+    return o.key === 'euk'
+      ? `Replicação e maturação concluídas (${n}/${n} pb): ${o.primerFixFull} + ${o.ligase} selaram todos os fragmentos de Okazaki e as hélices re-enrolam ✓ (em telômeros lineares, Telomerase repõe a ponta 5')`
+      : `Replicação concluída (${n}/${n} pb): último Okazaki maturado (${o.primerFix} + ${o.ligase}) e 2 duplas-hélices semiconservativas re-enroladas ✓`;
+  }
+  const primerRnaChar = (colIdx) => {
+    const b = compMap[comp[colIdx]] || dna[colIdx] || 'A';
+    return b === 'T' ? 'rU' : `r${b}`;
+  };
+  if (pos === limits.completeOpen) {
+    const pTag = primerRnaChar(Math.max(0, n - 1));
+    return limits.hasPrev
+      ? `Maturação finalizada (${n}/${n} pb): ${o.ligase} (L) sela a última junção inter-Okazaki e ${o.primerFix} substitui o último primer 5' (${pTag}→DNA); próximo passo conclui dissociação e re-enrolamento.`
+      : `Maturação finalizada (${n}/${n} pb): ${o.primerFix} substitui o primer 5' único (${pTag}→DNA); próximo passo conclui dissociação enzimática e re-enrolamento completo.`;
+  }
+  const openCount = pos - 1;
+  const isPrimaseStep = openCount > 0 && (openCount % okLen === 0 || openCount === n) && openCount <= n;
+  const fragNum = Math.max(1, Math.ceil(Math.min(openCount, n) / okLen));
+  let polStepMsg = '';
+  for (let bs = 0; bs < n; bs += okLen) {
+    const fe = Math.min(n, bs + okLen);
+    const ne = Math.min(n, fe + okLen);
+    const t = openCount - fe;
+    const bl = fe - bs;
+    const hasSucc = fe < n;
+    const matStep = hasSucc ? (ne + (ne - fe)) : limits.stepMat;
+    const pTag = primerRnaChar(Math.max(0, fe - 1));
+    if (hasSucc && openCount === matStep) polStepMsg = `${o.primerFix} substitui o primer 5' (${pTag}→DNA) no Okazaki #${Math.floor(bs / okLen) + 1}`;
+    else if (hasSucc && openCount === matStep + 1) polStepMsg = `${o.ligase} (L) sela o nick fosfodiéster após o Okazaki #${Math.floor(bs / okLen) + 1}`;
+    else if (!hasSucc && openCount === limits.stepLig) polStepMsg = `${o.primerFix} substitui o último primer 5' (${pTag}→DNA) no Okazaki #${Math.floor(bs / okLen) + 1}`;
+    else if (t >= 1 && t <= bl - 1) polStepMsg = `${o.polLag} alonga 5'→3' (base #${t + 1}/${bl} do Okazaki #${Math.floor(bs / okLen) + 1})`;
+  }
+  if (openCount > n) return `Maturação pós-forquilha (${n}/${n} pb abertas): ${polStepMsg || `${o.primerFix} / ${o.ligase} concluem a Fita Tardia`}.`;
+  if (isPrimaseStep) return `Abertas ${openCount}/${n} pb: ${o.primase} deposita Primer RNA 5' (${primerRnaChar(Math.max(0, openCount - 1))}) no bloco #${fragNum}${polStepMsg ? `; ${polStepMsg}` : '.'}`;
+  if (polStepMsg) return `Abertas ${openCount}/${n} pb: ${polStepMsg}; ${o.polLead} estende a Fita Líder e ${o.topo} alivia torção (+).`;
+  return `Abertas ${openCount}/${n} pb (${o.hel} no par ${pos}): ${o.topo} relaxa o superenrolamento à frente; ${o.polLead} avança na Líder e ${o.ssb} protege ssDNA.`;
+}

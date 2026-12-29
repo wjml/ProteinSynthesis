@@ -25,7 +25,8 @@ test('Série 7D — Revisão Cap. 5: hemácia 3D opaca, legenda Heme/O₂ e barr
 test('Série 7D — Caps. 7–11: divisão modular, SW v114, Diíbrido 4×4, Grade 10×10, Meiose II, MT, trp/PARP e Artefato FAIL', () => {
   const html = fs.readFileSync(path.join(root, 'beta.html'), 'utf8');
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  const genJs = fs.readFileSync(path.join(root, 'assets/js/beta/visuals_atlas_genetics.js'), 'utf8');
+  const genJs = fs.readFileSync(path.join(root, 'assets/js/beta/visuals_atlas_genetics.js'), 'utf8') + '\n'
+    + fs.readFileSync(path.join(root, 'assets/js/beta/visuals_atlas_cytogen.js'), 'utf8');
   const clinJs = fs.readFileSync(path.join(root, 'assets/js/beta/visuals_atlas_clinical.js'), 'utf8');
 
   // SW v114 + módulo split visuals_atlas_clinical.js
