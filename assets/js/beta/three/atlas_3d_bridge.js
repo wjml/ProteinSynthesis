@@ -84,7 +84,15 @@ const SCENE_LOADERS = {
         }
         return chrMod.buildChromatin3dScene(THREE, opts, matBank);
       },
-      getTopologyKey: (opts = {}) => `${opts.atlasRegTab || 'chromatin'}|${opts.repressorBound ? 1 : 0}|${opts.capActive ? 1 : 0}|${opts.trpHigh ? 1 : 0}|${opts.brcaMut ? 1 : 0}|${opts.parpInhib ? 1 : 0}|${opts.impKey || 'normal_15q'}|${opts.detailLevel || 'intermediate'}`,
+      getTopologyKey: (opts = {}) => {
+        const tab = opts.atlasRegTab || 'chromatin';
+        if (tab === 'lac' || tab === 'trp') return `${tab}|${opMod.getOperon3dTopologyKey({ ...opts, mode: tab })}`;
+        if (tab === 'parp') {
+          const pw = opts.brcaMut && !opts.parpInhib ? 'BER' : 'HR';
+          return `parp|${repMod.getDnaRepair3dTopologyKey({ pathway: pw, brcaStatus: opts.brcaMut ? 'hom' : 'wt', parpi: Boolean(opts.parpInhib), detailLevel: opts.detailLevel })}`;
+        }
+        return `${tab}|${chrMod.getChromatin3dTopologyKey(opts)}`;
+      },
       updateState: (g, opts = {}, THREE) => {
         if (!opts.atlasRegTab || opts.atlasRegTab === 'chromatin' || opts.atlasRegTab === 'imprinting') {
           chrMod.updateChromatin3dState(g, opts, THREE);
@@ -174,6 +182,14 @@ export async function setAtlas3dMode({ chapterId, mode = '3d', viewBtn, stage3dE
         latestPayload = { ...latestPayload, progress: p, phaseIdx };
         activeCtrl?.render(latestPayload, { fit: 'none' });
         activeCtrl?.focusOn({ target: preset.target, radius: preset.radius });
+        return true;
+      }
+      if (preset?.operonMode && chapterId === 'regulation') {
+        latestPayload = { ...latestPayload, atlasRegTab: preset.operonMode, mode: preset.operonMode };
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('ps:atlas-reg-tab', { detail: { tab: preset.operonMode } }));
+        }
+        activeCtrl?.render(latestPayload, { fit: 'always' });
         return true;
       }
       return false;

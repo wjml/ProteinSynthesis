@@ -7,6 +7,8 @@
  * - Caudas N-terminais flexíveis carregando Acetilação HAT (Ac) e metilação 5mC (Me) no linker
  */
 
+import { placeCylinderMatrix } from './mol_materials_3d.js';
+import { getMolGeomPool } from './mol_geom_pool_3d.js';
 import { updateCurveTubeGeometry } from './mol_choreo_3d.js';
 
 function addTube(THREE, parent, pts, radius, mat, segs = 120) {
@@ -44,6 +46,12 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
   const acMat = matBank.acMark || matBank.chains[4];
   const meMat = matBank.meMark || matBank.hbVal6;
   const h1Mat = matBank.h1Linker || matBank.disulfide;
+  const octMats = [
+    matBank.makeBioDomainMat(pal.accent, { roughness: 0.36, sheen: 0.44, vertexColors: false, allowClip: false }),
+    matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.36, sheen: 0.44, vertexColors: false, allowClip: false }),
+    matBank.makeBioDomainMat(pal.polar, { roughness: 0.38, sheen: 0.42, vertexColors: false, allowClip: false }),
+    matBank.makeBioDomainMat(pal.iridescentEnd, { roughness: 0.38, sheen: 0.42, vertexColors: false, allowClip: false })
+  ];
 
   const discGeo = new THREE.CylinderGeometry(0.66, 0.66, 0.52, 20);
   const subGeo = new THREE.SphereGeometry(0.30, 12, 10);
@@ -85,11 +93,12 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
       };
       nuc.add(core);
     } else {
-      // 8 subunidades esculpidas: (H3-H4)₂ + 2×(H2A-H2B)
+      // 8 subunidades diferenciadas: tetrâmero central (H3-H4)₂ (s < 4) vs 2 dímeros laterais H2A-H2B (s >= 4)
       for (let s = 0; s < 8; s++) {
         const sa = (s / 4) * Math.PI * 2 + (s >= 4 ? 0.35 : 0);
         const sy = s < 4 ? 0.14 : -0.14;
-        const sub = new THREE.Mesh(subGeo, matBank.chains[s % 2 === 0 ? 0 : 1]);
+        const matIdx = s < 4 ? (s % 2) : (2 + (s % 2));
+        const sub = new THREE.Mesh(subGeo, octMats[matIdx]);
         sub.position.set(Math.cos(sa) * 0.36, sy, Math.sin(sa) * 0.36);
         sub.scale.set(1.15, 0.82, 1.15);
         sub.userData = {
@@ -278,22 +287,21 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
     impAnnoAnchor = beaconGrp;
   }
 
-  // Pares de base sutis no DNA linker no Nível Avançado (armazenados para atualização in-place!)
-  const linkerRungs = [];
-  if (detailLevel === 'advanced') {
-    const rungGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.14, 6);
-    for (let i = 0; i < nucCount - 1; i++) {
-      const pA = nucGroups[i].position;
-      const pB = nucGroups[i + 1].position;
-      for (let r = 1; r <= 3; r++) {
-        const frac = r / 4;
-        const pt = new THREE.Vector3().lerpVectors(pA, pB, frac);
-        const rung = new THREE.Mesh(rungGeo, matBank.hbondSolid);
-        rung.position.copy(pt);
-        fiber.add(rung);
-        linkerRungs.push({ mesh: rung, segIdx: i, frac });
-      }
+  // Degraus de pares de base instanciados (1 draw call) conectando strandA[k] <-> strandB[k] ao longo da super-hélice e linker!
+  let dnaRungInst = null;
+  const rungStep = 2;
+  if (!isBasic && strandA.length >= 2) {
+    const pool = getMolGeomPool(THREE);
+    const rungCount = Math.ceil(strandA.length / rungStep);
+    dnaRungInst = new THREE.InstancedMesh(pool.cylUnit, matBank.hbondSolid, rungCount);
+    const mtx = new THREE.Matrix4();
+    for (let k = 0; k < rungCount; k++) {
+      const idx = Math.min(strandA.length - 1, k * rungStep);
+      placeCylinderMatrix(THREE, mtx, strandA[idx], strandB[idx], 0.022);
+      dnaRungInst.setMatrixAt(k, mtx);
     }
+    dnaRungInst.instanceMatrix.needsUpdate = true;
+    fiber.add(dnaRungInst);
   }
 
   group.add(fiber);
@@ -305,7 +313,8 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
   group.userData.acMeshes = acMeshes;
   group.userData.meMeshes = meMeshes;
   group.userData.h1Meshes = h1Meshes;
-  group.userData.linkerRungs = linkerRungs;
+  group.userData.dnaRungInst = dnaRungInst;
+  group.userData.rungStep = rungStep;
   group.userData.xistVeil = xistVeil;
   group.userData.impMarkers = impMarkers;
   group.userData.open = open;
@@ -410,13 +419,17 @@ export function updateChromatin3dState(group, opts = {}, THREE = null) {
     updateCurveTubeGeometry(T, group.userData.strandAMesh, strandA, 0.072, 220, 8);
     updateCurveTubeGeometry(T, group.userData.strandBMesh, strandB, 0.072, 220, 8);
 
-    // Atualiza in-place os degraus do DNA linker, o véu XIST e os marcadores 15q (zero geometria flutuante!)
-    const linkerRungs = group.userData.linkerRungs || [];
-    for (let k = 0; k < linkerRungs.length; k++) {
-      const lr = linkerRungs[k];
-      if (nucGroups[lr.segIdx] && nucGroups[lr.segIdx + 1]) {
-        lr.mesh.position.lerpVectors(nucGroups[lr.segIdx].position, nucGroups[lr.segIdx + 1].position, lr.frac);
+    // Atualiza in-place os degraus de pares de base, o véu XIST e os marcadores 15q (zero geometria flutuante!)
+    const dnaRungInst = group.userData.dnaRungInst;
+    const rStep = group.userData.rungStep || 2;
+    if (dnaRungInst && strandA.length) {
+      const mtx = new T.Matrix4();
+      for (let k = 0; k < dnaRungInst.count; k++) {
+        const idx = Math.min(strandA.length - 1, k * rStep);
+        placeCylinderMatrix(T, mtx, strandA[idx], strandB[idx], 0.022);
+        dnaRungInst.setMatrixAt(k, mtx);
       }
+      dnaRungInst.instanceMatrix.needsUpdate = true;
     }
     if (group.userData.xistVeil) {
       const xistPts = [];
@@ -451,4 +464,20 @@ export function updateChromatin3dFrame(group, _dt, now) {
       child.position.y = Math.sin(t * 1.1) * 0.06;
     }
   });
+  const acMeshes = group.userData?.acMeshes;
+  if (acMeshes?.length) {
+    for (let i = 0; i < acMeshes.length; i++) {
+      if (acMeshes[i].grp.visible) {
+        acMeshes[i].dot.scale.setScalar(1 + Math.sin(t * 2.6 + i * 0.7) * 0.10);
+      }
+    }
+  }
+  const meMeshes = group.userData?.meMeshes;
+  if (meMeshes?.length) {
+    for (let i = 0; i < meMeshes.length; i++) {
+      if (meMeshes[i].visible) {
+        meMeshes[i].scale.setScalar(1 + Math.sin(t * 2.1 + i * 0.9) * 0.09);
+      }
+    }
+  }
 }

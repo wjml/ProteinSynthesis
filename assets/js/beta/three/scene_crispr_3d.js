@@ -7,6 +7,7 @@
  */
 
 import { placeCylinderMatrix } from './mol_materials_3d.js';
+import { getMolGeomPool } from './mol_geom_pool_3d.js';
 import { addDnaBasePairVisuals, buildOrganicSurfaceGeometry } from './mol_primitives_3d.js';
 
 function addTube(THREE, parent, pts, radius, mat, segs = 48) {
@@ -28,9 +29,11 @@ export function updateCrispr3dState(group, opts = {}, _THREE = null, matBank = n
   const mmSet = new Set(Array.isArray(opts.mismatches) ? opts.mismatches : [...(opts.mismatches || [])]);
   const mb = matBank || group.userData._matBank;
   if (!mb) return;
-  group.userData.rloopRungs.forEach(({ mesh, protoIdx, baseMat, isSeed }) => {
+  group.userData.rloopRungs.forEach(({ mesh, protoIdx, baseMat, isSeed, mmHalo, hbGroup }) => {
     const isMm = mmSet.has(protoIdx);
     mesh.material = isMm ? mb.hbVal6 : (isSeed ? mb.disulfide : baseMat);
+    if (mmHalo) mmHalo.visible = isMm;
+    if (hbGroup) hbGroup.visible = !isMm;
     if (mesh.userData?.pickMeta) {
       mesh.userData.pickMeta.subtitle = isMm ? 'Mismatch sgRNA:DNA' : 'Pareamento híbrido A-form';
     }
@@ -104,14 +107,6 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
     frontGlass.scale.set(1.38, 1.02, 0.42);
     frontGlass.renderOrder = 2;
     group.add(lobeRec, lobeNuc, bridgeMesh, frontGlass);
-    if (isAdv) {
-      const domGeo = new THREE.SphereGeometry(0.42, 12, 10);
-      const hnh = new THREE.Mesh(domGeo, matBank.makeBioDomainMat(pal.danger, { roughness: 0.34, vertexColors: false }));
-      hnh.position.set(1.9, -0.52, -0.45);
-      const ruvc = new THREE.Mesh(domGeo, matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, vertexColors: false }));
-      ruvc.position.set(1.9, 1.45, -0.52);
-      group.add(hnh, ruvc);
-    }
   } else {
     const hookGeo = buildOrganicSurfaceGeometry(THREE, [
       { dir: [-1.0, 0.4, -0.2], r: 2.05, sharp: 1.6 },
@@ -142,8 +137,21 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   const sgrnaPts = [];
   const dsPairs = [];
   const rloopRungs = [];
-  const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
+  const pool = getMolGeomPool(THREE);
+  const cylGeo = pool.cylUnit;
   const mtx = new THREE.Matrix4();
+  const bMtx = new THREE.Matrix4();
+  const upY = new THREE.Vector3(0, 1, 0);
+  const mmHaloGeo = new THREE.TorusGeometry(0.24, 0.042, 8, 16);
+  const rloopPurMats = [];
+  const rloopPyrMats = [];
+  const rloopPlateCols = {
+    A: new THREE.Color(pal.basic),
+    T: new THREE.Color(pal.strandLag),
+    U: new THREE.Color(pal.strandLag),
+    C: new THREE.Color(pal.success),
+    G: new THREE.Color(pal.acid)
+  };
 
   const pamStart = isCas12a ? 1 : 22;
   const pamEnd = isCas12a ? 4 : 24;
@@ -189,9 +197,58 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
       const baseMat = matBank.bases?.[b1] || matBank.chains[2];
       const rungMat = isMm ? matBank.hbVal6 : (isSeed ? matBank.disulfide : baseMat);
       const rung = new THREE.Mesh(cylGeo, rungMat);
-      placeCylinderMatrix(THREE, mtx, tP, rnaP, isMm ? 0.095 : (isSeed ? 0.070 : 0.058));
+      placeCylinderMatrix(THREE, mtx, tP, rnaP, isMm ? 0.085 : (isSeed ? 0.048 : 0.036));
       rung.applyMatrix4(mtx);
-      rloopRungs.push({ mesh: rung, protoIdx, baseMat, isSeed });
+
+      // Placas planares Purina/Pirimidina + 2/3 pontes H no híbrido A-form sgRNA:DNA + halo de mismatch
+      const midPt = new THREE.Vector3().lerpVectors(tP, rnaP, 0.5);
+      const mmHalo = new THREE.Mesh(mmHaloGeo, matBank.hbVal6);
+      mmHalo.position.copy(midPt);
+      mmHalo.visible = isMm;
+      group.add(mmHalo);
+
+      let hbGroup = null;
+      if (!isBasic) {
+        const dir = new THREE.Vector3().subVectors(rnaP, tP);
+        const dist = dir.length();
+        if (dist > 0.12) {
+          dir.normalize();
+          const perp = new THREE.Vector3().crossVectors(dir, upY);
+          if (perp.lengthSq() < 0.01) perp.set(0, 0, 1);
+          perp.normalize();
+          const pNorm = new THREE.Vector3().crossVectors(perp, dir).normalize();
+          bMtx.makeBasis(dir, pNorm, perp);
+          const q = new THREE.Quaternion().setFromRotationMatrix(bMtx);
+          const rnaBase = b2 === 'T' ? 'U' : b2;
+          const isPur1 = b1 === 'A' || b1 === 'G';
+          const isPur2 = rnaBase === 'A' || rnaBase === 'G';
+          const split = isPur1 ? 0.56 : 0.44;
+          const splitPt = new THREE.Vector3().lerpVectors(tP, rnaP, split);
+          const len1 = Math.max(0.14, tP.distanceTo(splitPt) - 0.10);
+          const len2 = Math.max(0.14, rnaP.distanceTo(splitPt) - 0.10);
+          const p1 = new THREE.Vector3().addVectors(tP, splitPt).multiplyScalar(0.5);
+          const p2 = new THREE.Vector3().addVectors(rnaP, splitPt).multiplyScalar(0.5);
+          const m1 = new THREE.Matrix4().compose(p1, q, new THREE.Vector3(len1, 0.085, isPur1 ? 0.28 : 0.20));
+          const m2 = new THREE.Matrix4().compose(p2, q, new THREE.Vector3(len2, 0.085, isPur2 ? 0.28 : 0.20));
+          (isPur1 ? rloopPurMats : rloopPyrMats).push({ m: m1, col: rloopPlateCols[b1] || rloopPlateCols.A });
+          (isPur2 ? rloopPurMats : rloopPyrMats).push({ m: m2, col: rloopPlateCols[rnaBase] || rloopPlateCols.U });
+
+          hbGroup = new THREE.Group();
+          const isGc = b1 === 'G' || b1 === 'C';
+          const hbN = isGc ? 3 : 2;
+          for (let h = 0; h < hbN; h++) {
+            const off = (h - (hbN - 1) * 0.5) * 0.075;
+            const hb = new THREE.Mesh(pool.cylUnit, matBank.hbondSolid);
+            placeCylinderMatrix(THREE, mtx, tP.clone().addScaledVector(perp, off), rnaP.clone().addScaledVector(perp, off), 0.022);
+            hb.applyMatrix4(mtx);
+            hbGroup.add(hb);
+          }
+          hbGroup.visible = !isMm;
+          group.add(hbGroup);
+        }
+      }
+
+      rloopRungs.push({ mesh: rung, protoIdx, baseMat, isSeed, mmHalo, hbGroup });
       rung.userData = {
         pickable: true,
         pickMeta: {
@@ -209,10 +266,25 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
     }
   }
   addDnaBasePairVisuals(THREE, group, dsPairs, matBank, { detailLevel });
+  const rloopPlateMat = matBank.basePlate || matBank.vertexRibbon;
+  if (rloopPurMats.length) {
+    const inst = new THREE.InstancedMesh(pool.purinePlate, rloopPlateMat, rloopPurMats.length);
+    rloopPurMats.forEach((it, idx) => { inst.setMatrixAt(idx, it.m); inst.setColorAt(idx, it.col); });
+    inst.instanceMatrix.needsUpdate = true;
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    group.add(inst);
+  }
+  if (rloopPyrMats.length) {
+    const inst = new THREE.InstancedMesh(pool.pyrimidinePlate, rloopPlateMat, rloopPyrMats.length);
+    rloopPyrMats.forEach((it, idx) => { inst.setMatrixAt(idx, it.m); inst.setColorAt(idx, it.col); });
+    inst.instanceMatrix.needsUpdate = true;
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    group.add(inst);
+  }
   addTube(THREE, group, targetPts, 0.10, matBank.chains[1], 64);
   addTube(THREE, group, nonTargetPts, 0.10, matBank.backbone, 64);
 
-  // Scaffold hairpin duplo real do sgRNA
+  // Scaffold hairpin duplo real do sgRNA + 4 degraus pareados na haste do tetraloop
   if (sgrnaPts.length >= 2) {
     const sEnd = sgrnaPts[isCas12a ? 0 : sgrnaPts.length - 1];
     const dir = isCas12a ? -1 : 1;
@@ -224,6 +296,17 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
       sEnd.clone().add(new THREE.Vector3(dir * 1.32, 1.12, 0.18)),
       sEnd.clone().add(new THREE.Vector3(dir * 1.58, 0.72, 0.15))
     ];
+    if (!isBasic) {
+      for (let k = 0; k < 4; k++) {
+        const f = (k + 0.5) / 4;
+        const pL = new THREE.Vector3().lerpVectors(hairpinLoop[0], hairpinLoop[1], f);
+        const pR = new THREE.Vector3().lerpVectors(hairpinLoop[3], hairpinLoop[2], f);
+        const rung = new THREE.Mesh(pool.cylUnit, matBank.hbondSolid);
+        placeCylinderMatrix(THREE, mtx, pL, pR, 0.030);
+        rung.applyMatrix4(mtx);
+        group.add(rung);
+      }
+    }
     const rnaFull = isCas12a ? [...hairpinLoop.reverse(), ...sgrnaPts] : [...sgrnaPts, ...hairpinLoop];
     addTube(THREE, group, rnaFull, 0.105, matBank.chains[2], 72);
   }
@@ -299,6 +382,33 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   c2.rotation.y = Math.PI / 2;
   c2.visible = !isBaseEd;
   cutGroup.add(c1, c2);
+  const cutRings = [c1, c2];
+  const mgIons = [];
+  if (isAdv) {
+    // Domínios catalíticos esculpidos posicionados dinamicamente em cutX1/cutX2 + bolso PAM dourado no domínio PI
+    const catGeo = buildOrganicSurfaceGeometry(THREE, [
+      { dir: [-0.6, 0.5, 0.2], r: 0.46, sharp: 1.8 },
+      { dir: [0.6, -0.4, -0.2], r: 0.44, sharp: 1.8 }
+    ], 2);
+    if (!isCas12a) {
+      const hnh = new THREE.Mesh(catGeo, matBank.makeBioDomainMat(pal.danger, { roughness: 0.34, sheen: 0.44, vertexColors: true }));
+      hnh.position.set(cutX1, -0.58, -0.48);
+      const ruvc = new THREE.Mesh(catGeo, matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.44, vertexColors: true }));
+      ruvc.position.set(cutX2, 1.48, -0.52);
+      group.add(hnh, ruvc);
+    } else {
+      const ruvc12 = new THREE.Mesh(catGeo, matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.44, vertexColors: true }));
+      ruvc12.position.set((cutX1 + cutX2) * 0.5, 0.48, -0.55);
+      ruvc12.scale.set(1.25, 1.15, 0.9);
+      group.add(ruvc12);
+    }
+    const pamPocket = new THREE.Mesh(
+      new THREE.TorusGeometry(0.68, 0.08, 8, 22),
+      matBank.makeEnzymeShell(pal.warn, { opacity: 0.32 })
+    );
+    pamPocket.position.set(x0 + ((pamStart + pamEnd) * 0.5) * dx, 0, -0.35);
+    group.add(pamPocket);
+  }
   if (isAdv && !isBaseEd) {
     const mgGeo = new THREE.SphereGeometry(0.14, 10, 8);
     const mg1 = new THREE.Mesh(mgGeo, matBank.hbIron);
@@ -306,6 +416,7 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
     const mg2 = new THREE.Mesh(mgGeo, matBank.hbIron);
     mg2.position.set(cutX2, 1.55, 0.04);
     cutGroup.add(mg1, mg2);
+    mgIons.push(mg1, mg2);
   }
   group.add(cutGroup);
   // Pulso de varredura PAM -> R-Loop -> Sítio de Corte
@@ -318,6 +429,8 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   group.userData.cutX2 = cutX2;
   group.userData.c1 = c1;
   group.userData.c2 = c2;
+  group.userData.cutRings = cutRings;
+  group.userData.mgIons = mgIons;
   group.userData.donorGroup = donorGroup;
   group.userData.deamGroup = deamGroup;
   group.userData.isBaseEd = isBaseEd;
@@ -360,11 +473,16 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
 
 export function updateCrispr3dFrame(group, dt, now) {
   const t = (now || 0) * 0.001;
-  if (group?.userData?.cutGroup) {
+  if (group?.userData?.cutRings) {
     const s = 1 + Math.sin(t * 5.2) * 0.12;
-    group.userData.cutGroup.children.forEach((m, idx) => {
+    group.userData.cutRings.forEach((m) => {
       m.scale.setScalar(s);
-      if (idx < 2) m.rotation.x = Math.sin(t * 4.0) * 0.16;
+      m.rotation.x = Math.sin(t * 4.0) * 0.16;
+    });
+  }
+  if (group?.userData?.mgIons?.length) {
+    group.userData.mgIons.forEach((mg, idx) => {
+      mg.position.z = (idx === 0 ? 0.36 : 0.04) + Math.sin(t * 3.2 + idx * 1.6) * 0.05;
     });
   }
   if (group?.userData?.scanPulse && group.userData.scanRange) {

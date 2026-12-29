@@ -59,7 +59,8 @@ test('v163: RNA 3D gera stem-loop A-RNA, alças e pontes G≡C/A=U/G·U para trp
         pairs: fold.pairs || [],
         tempC
       }, matBank);
-      assertValidMeshes(grp, 10);
+      assertValidMeshes(grp, 4);
+      assert.ok(grp.userData.ntInst?.count >= fold.rna.length, 'RNA instanced nucleotides >= seq len');
       updateRna3dFrame(grp, 0.016, 2200);
     }
   }

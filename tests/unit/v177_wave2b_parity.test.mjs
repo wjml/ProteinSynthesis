@@ -96,14 +96,16 @@ test('v177: Cromatina 3D atualiza linkerRungs/XIST/15q in-place e suporta todos 
   const scenarios = ['normal_15q', 'pws_del_pat', 'pws_upd_mat', 'as_del_mat', 'as_upd_pat', 'as_ube3a_mut', 'x_inactivation'];
   for (const impKey of scenarios) {
     const chr = buildChromatin3dScene(THREE, { meth: 25, acet: 75, opennessPct: 78, impKey, detailLevel: 'advanced' }, bank);
-    assert.ok(chr.userData.linkerRungs.length > 0, `${impKey} builds linker rungs`);
+    assert.ok(chr.userData.dnaRungInst?.count > 0, `${impKey} builds instanced superhelix+linker rungs`);
     if (impKey === 'x_inactivation') assert.ok(chr.userData.xistVeil, 'x_inactivation builds xistVeil');
     else if (impKey !== 'normal_15q') assert.ok(chr.userData.impMarkers.length > 0, `${impKey} builds imprinting marker(s)`);
 
-    const rungBefore = chr.userData.linkerRungs[0].mesh.position.x;
+    const mBefore = new THREE.Matrix4();
+    const mAfter = new THREE.Matrix4();
+    chr.userData.dnaRungInst.getMatrixAt(0, mBefore);
     updateChromatin3dState(chr, { meth: 88, acet: 12, opennessPct: 18, impKey }, THREE);
-    const rungAfter = chr.userData.linkerRungs[0].mesh.position.x;
-    assert.notEqual(rungBefore, rungAfter, `${impKey} updates linkerRungs in-place`);
+    chr.userData.dnaRungInst.getMatrixAt(0, mAfter);
+    assert.notEqual(mBefore.elements[12], mAfter.elements[12], `${impKey} updates dnaRungInst in-place`);
     assert.ok(chr.userData.acMeshes[0].dot.userData.pickMeta.subtitle.includes('12%'), 'dynamic acet % in pickMeta');
     assert.ok(chr.userData.meMeshes[0].userData.pickMeta.subtitle.includes('88%'), 'dynamic meth % in pickMeta');
   }
@@ -125,9 +127,9 @@ test('v177: RNA 3D destro (right-handed A-RNA), placas/pontes/pinos presos no me
   const cross = new THREE.Vector3(p0.x, 0, p0.z).cross(new THREE.Vector3(p1.x, 0, p1.z));
   assert.ok(cross.y > 0, `A-RNA helix must be right-handed (cross.y=${cross.y.toFixed(3)} > 0)`);
 
-  // Clique para mutar
-  assert.equal(rna.userData.ntMeshes[0].userData.pickMeta.kind, 'rna_nt');
-  assert.equal(rna.userData.ntMeshes[0].userData.pickMeta.ntIdx, 0);
+  // Clique para mutar (InstancedMesh com pickItems)
+  assert.equal(rna.userData.ntInst.userData.pickItems[0].kind, 'rna_nt');
+  assert.equal(rna.userData.ntInst.userData.pickItems[0].ntIdx, 0);
 
   // Melting a 76 °C: anchor5 acompanha curPts[0] e placas/GC continuam visíveis e recalculadas
   const a5Before = rna.userData.anchor5.position.x;

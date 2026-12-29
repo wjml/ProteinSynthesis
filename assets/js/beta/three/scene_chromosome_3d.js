@@ -31,25 +31,50 @@ export function updateChromosome3dState(group, opts = {}) {
   }
 }
 
+const GBAND_TEX_CACHE = new Map();
+
 function makeGBandTexture(THREE, baseHex = '#38bdf8', darkHex = '#1e293b', chromId = 'default') {
   if (typeof document === 'undefined' || !THREE.CanvasTexture) return null;
+  const key = `${chromId}|${baseHex}|${darkHex}`;
+  if (GBAND_TEX_CACHE.has(key)) return GBAND_TEX_CACHE.get(key);
   try {
     const c = document.createElement('canvas');
-    c.width = 64;
-    c.height = 256;
+    c.width = 128;
+    c.height = 512;
     const ctx = c.getContext('2d');
     if (!ctx) return null;
     ctx.fillStyle = baseHex;
-    ctx.fillRect(0, 0, 64, 256);
-    ctx.fillStyle = darkHex;
+    ctx.fillRect(0, 0, 128, 512);
+    // Sub-bandas ISCN de 3 tons (G-positivas escuras, intermediárias e G-negativas)
     const bands = ISCN_BANDS[chromId] || ISCN_BANDS.default;
     bands.forEach((b, idx) => {
-      const y = Math.round(b * 256);
-      const h = idx % 2 === 0 ? 18 : 11;
-      ctx.fillRect(0, y, 64, h);
+      const y = Math.round(b * 512);
+      const h = idx % 2 === 0 ? 34 : 20;
+      ctx.fillStyle = darkHex;
+      ctx.globalAlpha = idx % 3 === 0 ? 0.88 : 0.56;
+      ctx.fillRect(0, y, 128, h);
+      if (idx % 2 === 0) {
+        ctx.globalAlpha = 0.24;
+        ctx.fillRect(0, Math.max(0, y - 10), 128, 8);
+      }
     });
+    // Textura fibrosa longitudinal sutil de cromatina condensada
+    ctx.globalAlpha = 0.09;
+    ctx.fillStyle = '#ffffff';
+    for (let x = 6; x < 128; x += 14) {
+      ctx.fillRect(x, 0, 3, 512);
+    }
+    // Tampas teloméricas luminosas sutis nas pontas
+    ctx.globalAlpha = 0.34;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, 128, 18);
+    ctx.fillRect(0, 494, 128, 18);
+    ctx.globalAlpha = 1;
+
     const tex = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
     tex.needsUpdate = true;
+    GBAND_TEX_CACHE.set(key, tex);
     return tex;
   } catch {
     return null;
@@ -293,31 +318,69 @@ export function buildChromosome3dScene(THREE, opts = {}, matBank) {
     }
     group.add(c1, c2);
 
-    // Envelopes nucleares em formação na Telófase
+    // Envelopes nucleares + anel contrátil em formação na Telófase
     if (phase === 'telophase') {
       const envMat = matBank.makeEnzymeShell(pal.iridescentEnd, { opacity: 0.18 });
       const envL = new THREE.Mesh(new THREE.SphereGeometry(1.75, 16, 12), envMat);
       envL.position.set(-2.65, 0, 0);
       const envR = envL.clone();
       envR.position.set(2.65, 0, 0);
-      group.add(envL, envR);
+      const cleaveRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.65, 0.065, 8, 32),
+        matBank.makeEnzymeShell(pal.warn, { opacity: 0.36 })
+      );
+      cleaveRing.rotation.y = Math.PI / 2;
+      group.add(envL, envR, cleaveRing);
     }
 
-    // Fibras do fuso mitótico/meiótico
+    // Cinetócoros bilaterais + feixe de microtúbulos cinetocóricos, interpolares e raios astrais
     if (!isBasic && phase !== 'prophase') {
-      const addFiber = (fromV, toV) => {
+      const kinGeo = new THREE.TorusGeometry(0.18, 0.055, 8, 16);
+      const kinMat = matBank.atpGlow;
+      [c1, c2].forEach((chr) => {
+        const kL = new THREE.Mesh(kinGeo, kinMat);
+        kL.rotation.y = Math.PI / 2;
+        kL.position.set(chr.position.x - 0.30, chr.position.y, chr.position.z);
+        const kR = kL.clone();
+        kR.position.x = chr.position.x + 0.30;
+        group.add(kL, kR);
+      });
+
+      const addFiber = (fromV, toV, bowY = 0, bowZ = 0, radius = 0.028) => {
+        const mid = new THREE.Vector3().lerpVectors(fromV, toV, 0.5);
+        mid.y += bowY;
+        mid.z += bowZ;
         group.add(new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3([fromV.clone(), toV.clone()]), 12, 0.032, 6, false),
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3([fromV.clone(), mid, toV.clone()]), 16, radius, 6, false),
           matBank.backbone
         ));
       };
       if (isNdj && phase !== 'metaphase') {
-        addFiber(c1.position, pR.position);
-        addFiber(c2.position, pR.position);
+        addFiber(c1.position, pR.position, 0.25, 0.08, 0.032);
+        addFiber(c2.position, pR.position, -0.25, -0.08, 0.032);
       } else {
-        addFiber(c1.position, pL.position);
-        addFiber(c2.position, pR.position);
+        addFiber(c1.position, pL.position, 0.16, 0.06, 0.032);
+        addFiber(c2.position, pR.position, -0.16, -0.06, 0.032);
       }
+      // 6 microtúbulos interpolares curvos + raios astrais nos polos
+      const spindleShell = matBank.makeEnzymeShell(pal.muted, { opacity: 0.32 });
+      const bowPairs = [[1.55, 0.35], [-1.55, 0.35], [1.15, -0.75], [-1.15, -0.75], [0.45, 1.20], [-0.45, -1.20]];
+      bowPairs.forEach(([by, bz]) => {
+        const mid = new THREE.Vector3(0, by, bz);
+        group.add(new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pL.position.clone(), mid, pR.position.clone()]), 20, 0.018, 5, false),
+          spindleShell
+        ));
+      });
+      const astralDirs = [[-1, 0.65, 0.3], [-1, -0.65, 0.3], [-1, 0.2, -0.7], [-1, -0.2, 0.7]];
+      astralDirs.forEach(([dxA, dyA, dzA]) => {
+        const endL = new THREE.Vector3(pL.position.x + dxA * 0.95, dyA * 0.95, dzA * 0.95);
+        const endR = new THREE.Vector3(pR.position.x - dxA * 0.95, dyA * 0.95, dzA * 0.95);
+        group.add(
+          new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pL.position.clone(), endL]), 6, 0.016, 5, false), spindleShell),
+          new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pR.position.clone(), endR]), 6, 0.016, 5, false), spindleShell)
+        );
+      });
     }
 
     const originTag = origin === 'paternal' ? 'Espermatogênese (4 esperm.)' : 'Ovogênese (1 ovócito + CP)';

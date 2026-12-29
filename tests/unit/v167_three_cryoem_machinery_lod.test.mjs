@@ -71,7 +71,8 @@ test('v167: Cromatina (DNA local + H1), RNA multi-stem (2 hairpins) e Dogma Cent
     updateChromatin3dFrame(chr, 0.016, 1800);
 
     const rna = buildRna3dScene(THREE, { rna: multiSeq, dotBracket: multiDb, tempC: 37, detailLevel }, bank);
-    assertFiniteMeshes(rna, 8);
+    assertFiniteMeshes(rna, 3);
+    assert.ok(rna.userData.ntInst?.count === multiSeq.length, 'instanced nucleotides match seq length');
     assert.ok(rna.userData.annotations?.length >= 3);
     updateRna3dFrame(rna, 0.016, 2000);
 

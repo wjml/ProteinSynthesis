@@ -46,14 +46,31 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
     const isTerm = trpMode === 'high' || trpMode === 'medium' || isNoTrans;
     const isHigh = trpMode === 'high';
 
-    // Fita dupla de DNA molde trpO/trpL abaixo do RNAm
-    const dnaY = -1.65;
-    const dnaA = [new THREE.Vector3(-4.8, dnaY + 0.14, -0.2), new THREE.Vector3(0, dnaY + 0.14, -0.2), new THREE.Vector3(4.8, dnaY + 0.14, -0.2)];
-    const dnaB = [new THREE.Vector3(-4.8, dnaY - 0.14, -0.2), new THREE.Vector3(0, dnaY - 0.14, -0.2), new THREE.Vector3(4.8, dnaY - 0.14, -0.2)];
+    // Fita dupla helicoidal de DNA molde trpO/trpL abaixo do RNAm
+    const dnaY = -1.68;
+    const trpDnaN = 24;
+    const dnaA = [];
+    const dnaB = [];
+    const trpPairs = [];
+    const trpSeq = 'CGAACTAGTTAACTAGTACGCAAG';
+    const trpComp = { A: 'T', T: 'A', C: 'G', G: 'C' };
+    for (let i = 0; i < trpDnaN; i++) {
+      const u = i / (trpDnaN - 1);
+      const x = (u - 0.5) * 9.8;
+      const ang = i * 0.62;
+      const rDna = 0.24;
+      const pA = new THREE.Vector3(x, dnaY + Math.cos(ang) * rDna, -0.2 + Math.sin(ang) * rDna);
+      const pB = new THREE.Vector3(x, dnaY + Math.cos(ang + 2.25) * rDna, -0.2 + Math.sin(ang + 2.25) * rDna);
+      dnaA.push(pA);
+      dnaB.push(pB);
+      const b1 = trpSeq[i % trpSeq.length];
+      trpPairs.push({ pA, pB, b1, b2: trpComp[b1], isPam: i >= 3 && i <= 7 });
+    }
     group.add(
-      new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(dnaA), 32, 0.08, 8, false), matBank.backbone),
-      new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(dnaB), 32, 0.08, 8, false), matBank.chains[1])
+      new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(dnaA), 56, 0.075, 8, false), matBank.backbone),
+      new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(dnaB), 56, 0.075, 8, false), matBank.chains[1])
     );
+    addDnaBasePairVisuals(THREE, group, trpPairs, matBank, { detailLevel });
 
     // Repressor TrpR-Trp acoplado ao operador trpO quando Trp está alto
     if (isHigh) {
@@ -126,17 +143,33 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
     mrnaMesh.userData = { pickable: true, pickMeta: { kind: 'trp_stem', label: isTerm ? 'Grampo Terminador 3–4 + 3\'-UUUUU' : 'Grampo Antiterminador 2–3 (trpEDCBA ON)', title: isTerm ? 'Terminador 3–4 (Rho-independente)' : 'Antiterminador 2–3', subtitle: isNoTrans ? 'Sem tradução: 1–2 e 3–4 formados' : `Estado: ${trpMode}`, body: isTerm ? 'O grampo rico em GC seguido de poli-U desestabiliza o híbrido RNA:DNA e derruba a RNA Pol.' : 'Impede a formação do terminador 3–4 permitindo transcrição completa de trpEDCBA.' } };
     group.add(mrnaMesh);
 
-    // Pontes de H nos grampos + cauda 3'-UUUUU nos estados terminadores
+    // Pontes de H nos grampos (incluindo grampo 1–2 em no_translation) + placas GC vs cauda 3'-UUUUU
     const hbGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.72, 6);
     hbGeo.rotateZ(Math.PI / 2);
     const stemX = isTerm ? (isNoTrans ? 1.88 : 2.00) : 0.55;
+    const gcRingGeo = new THREE.TorusGeometry(0.14, 0.035, 6, 14);
     for (let k = 0; k < 4; k++) {
       const b = new THREE.Mesh(hbGeo, matBank.hbondSolid);
       b.position.set(stemX, 0.05 + k * 0.34, 0.24);
       group.add(b);
+      if (isTerm && !isBasic) {
+        const gcRing = new THREE.Mesh(gcRingGeo, k % 2 === 0 ? (matBank.bases?.G || matBank.chains[0]) : (matBank.bases?.C || matBank.chains[1]));
+        gcRing.position.set(stemX - 0.36 + (k % 2) * 0.72, 0.05 + k * 0.34, 0.24);
+        gcRing.rotation.y = Math.PI / 2;
+        group.add(gcRing);
+      }
+    }
+    if (isNoTrans) {
+      const hb12Geo = new THREE.CylinderGeometry(0.028, 0.028, 0.62, 6);
+      hb12Geo.rotateZ(Math.PI / 2);
+      for (let k = 0; k < 3; k++) {
+        const b12 = new THREE.Mesh(hb12Geo, matBank.hbondSolid);
+        b12.position.set(-2.65, 0.04 + k * 0.32, 0.22);
+        group.add(b12);
+      }
     }
     if (isTerm) {
-      const uGeo = new THREE.SphereGeometry(0.11, 10, 8);
+      const uGeo = new THREE.SphereGeometry(0.115, 10, 8);
       for (let u = 0; u < 5; u++) {
         const uDot = new THREE.Mesh(uGeo, matBank.bases?.U || matBank.rnaExon2);
         uDot.position.set(2.88 + u * 0.28, -0.56 - u * 0.04, 0.16);
@@ -151,7 +184,35 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
     group.userData.rnaPol = rnaPol;
     group.userData.hasRibosome = Boolean(ribo);
 
-    group.userData.annotations = [
+    // Exclusão de indutor: Permease LacY em arco na membrana + EIIA^Glc bloqueando o canal
+  if (inducerExclusion) {
+    const eiiaGrp = new THREE.Group();
+    const lacYMat = matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.40, sheen: 0.42, vertexColors: false, allowClip: false });
+    const lacYArch = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.14, 10, 20, Math.PI), lacYMat);
+    lacYArch.position.set(0, -0.18, 0);
+    const eiiaMesh = new THREE.Mesh(
+      buildOrganicSurfaceGeometry(THREE, [
+        { dir: [-0.5, 0.4, 0.2], r: 0.36, sharp: 1.8 },
+        { dir: [0.5, -0.3, -0.2], r: 0.34, sharp: 1.8 }
+      ], isBasic ? 1 : 2),
+      matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.48, vertexColors: true, allowClip: false })
+    );
+    eiiaMesh.position.set(0, 0.24, 0.08);
+    const eiiaMeta = {
+      kind: 'eiia_lacy',
+      label: 'Exclusão de Indutor: EIIA^Glc bloqueia a permease LacY',
+      title: 'EIIA^Glc ⊣ Permease LacY',
+      subtitle: 'Glicose alta impede entrada de lactose',
+      body: 'Quando há glicose disponível, EIIA^Glc desfosforilada liga-se diretamente à permease LacY na membrana, impedindo a importação de lactose.'
+    };
+    lacYArch.userData = { pickable: true, pickMeta: eiiaMeta };
+    eiiaMesh.userData = { pickable: true, pickMeta: eiiaMeta };
+    eiiaGrp.add(lacYArch, eiiaMesh);
+    eiiaGrp.position.set(-3.2, -1.35, 0.2);
+    group.add(eiiaGrp);
+  }
+
+  group.userData.annotations = [
       ...(ribo ? [{ id: 'trp-ribo', anchor: [ribo.position.x, 0.75, 0.2], label: isTerm ? 'Ribossomo Avança (Trp ↑)' : 'Pausa em UGG–UGG (Trp ↓)', basicLabel: 'Ribossomo 70S', colorHex: pal.strandLead, priority: 1 }]
         : [{ id: 'trp-notr', anchor: [-2.65, 1.45, 0.25], label: 'Grampo 1–2 (Sem Ribossomo)', basicLabel: 'Sem Tradução', colorHex: pal.warn, priority: 1 }]),
       { id: 'trp-stem', anchor: [stemX, 1.78, 0.25], label: isTerm ? "Grampo 3–4 + 3'-UUUUU (Terminador)" : 'Grampo 2–3 (Antiterminador)', basicLabel: isTerm ? 'Grampo de Parada' : 'Grampo Aberto', colorHex: isTerm ? pal.danger : pal.success, priority: 1 },
@@ -217,6 +278,27 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
   );
   addDnaBasePairVisuals(THREE, group, pairsData, matBank, { detailLevel });
 
+  // Blocos cromáticos sutis diferenciando Promotor (P), Operador (O1/O3) e lacZYA sobre o DNA
+  if (!isBasic) {
+    const blocks = [
+      { i0: 4, i1: 8, hex: pal.basic, op: 0.16 },
+      { i0: 10, i1: 14, hex: isOc ? pal.danger : pal.warn, op: 0.20 },
+      { i0: 16, i1: 24, hex: pal.success, op: 0.15 }
+    ];
+    blocks.forEach(({ i0, i1, hex, op }) => {
+      const midPts = [];
+      for (let k = i0; k <= i1; k++) {
+        midPts.push(new THREE.Vector3().addVectors(topPts[k], botPts[k]).multiplyScalar(0.5));
+      }
+      const collar = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(midPts), 16, 0.56, 10, false),
+        matBank.makeEnzymeShell(hex, { opacity: op })
+      );
+      collar.renderOrder = 2;
+      group.add(collar);
+    });
+  }
+
   if (poeHidden) {
     // Modo POE aguardando predição do aluno — ZERO spoiler de LacI ou nível %!
     const qPol = buildRnaPolClawGroup(THREE, matBank, { isEuk: false, detailLevel: 'basic' });
@@ -224,7 +306,35 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
     qPol.position.set(-1.5, 0.15, 0);
     group.add(qPol);
     group.userData.poeHidden = true;
-    group.userData.annotations = [
+    // Exclusão de indutor: Permease LacY em arco na membrana + EIIA^Glc bloqueando o canal
+  if (inducerExclusion) {
+    const eiiaGrp = new THREE.Group();
+    const lacYMat = matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.40, sheen: 0.42, vertexColors: false, allowClip: false });
+    const lacYArch = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.14, 10, 20, Math.PI), lacYMat);
+    lacYArch.position.set(0, -0.18, 0);
+    const eiiaMesh = new THREE.Mesh(
+      buildOrganicSurfaceGeometry(THREE, [
+        { dir: [-0.5, 0.4, 0.2], r: 0.36, sharp: 1.8 },
+        { dir: [0.5, -0.3, -0.2], r: 0.34, sharp: 1.8 }
+      ], isBasic ? 1 : 2),
+      matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.48, vertexColors: true, allowClip: false })
+    );
+    eiiaMesh.position.set(0, 0.24, 0.08);
+    const eiiaMeta = {
+      kind: 'eiia_lacy',
+      label: 'Exclusão de Indutor: EIIA^Glc bloqueia a permease LacY',
+      title: 'EIIA^Glc ⊣ Permease LacY',
+      subtitle: 'Glicose alta impede entrada de lactose',
+      body: 'Quando há glicose disponível, EIIA^Glc desfosforilada liga-se diretamente à permease LacY na membrana, impedindo a importação de lactose.'
+    };
+    lacYArch.userData = { pickable: true, pickMeta: eiiaMeta };
+    eiiaMesh.userData = { pickable: true, pickMeta: eiiaMeta };
+    eiiaGrp.add(lacYArch, eiiaMesh);
+    eiiaGrp.position.set(-3.2, -1.35, 0.2);
+    group.add(eiiaGrp);
+  }
+
+  group.userData.annotations = [
       { id: 'op-poe', anchor: [0, 1.45, 0.2], label: 'Modo POE · Faça sua predição para revelar o estado 3D', basicLabel: 'Preveja o Operon lac', colorHex: pal.warn, priority: 1 }
     ];
     group.userData.legend = [
@@ -340,6 +450,34 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
       matBank.rnaExon2
     );
     group.add(mrna);
+  }
+
+  // Exclusão de indutor: Permease LacY em arco na membrana + EIIA^Glc bloqueando o canal
+  if (inducerExclusion) {
+    const eiiaGrp = new THREE.Group();
+    const lacYMat = matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.40, sheen: 0.42, vertexColors: false, allowClip: false });
+    const lacYArch = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.14, 10, 20, Math.PI), lacYMat);
+    lacYArch.position.set(0, -0.18, 0);
+    const eiiaMesh = new THREE.Mesh(
+      buildOrganicSurfaceGeometry(THREE, [
+        { dir: [-0.5, 0.4, 0.2], r: 0.36, sharp: 1.8 },
+        { dir: [0.5, -0.3, -0.2], r: 0.34, sharp: 1.8 }
+      ], isBasic ? 1 : 2),
+      matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.48, vertexColors: true, allowClip: false })
+    );
+    eiiaMesh.position.set(0, 0.24, 0.08);
+    const eiiaMeta = {
+      kind: 'eiia_lacy',
+      label: 'Exclusão de Indutor: EIIA^Glc bloqueia a permease LacY',
+      title: 'EIIA^Glc ⊣ Permease LacY',
+      subtitle: 'Glicose alta impede entrada de lactose',
+      body: 'Quando há glicose disponível, EIIA^Glc desfosforilada liga-se diretamente à permease LacY na membrana, impedindo a importação de lactose.'
+    };
+    lacYArch.userData = { pickable: true, pickMeta: eiiaMeta };
+    eiiaMesh.userData = { pickable: true, pickMeta: eiiaMeta };
+    eiiaGrp.add(lacYArch, eiiaMesh);
+    eiiaGrp.position.set(-3.2, -1.35, 0.2);
+    group.add(eiiaGrp);
   }
 
   group.userData.annotations = [

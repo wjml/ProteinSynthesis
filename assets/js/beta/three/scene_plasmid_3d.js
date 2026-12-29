@@ -4,6 +4,10 @@
  * & Montagem Golden Gate (MoClo Type IIS proporcional em pb, overhangs 4 nt reais, corte interno BsaI).
  */
 
+import { placeCylinderMatrix } from './mol_materials_3d.js';
+import { getMolGeomPool } from './mol_geom_pool_3d.js';
+import { buildOrganicSurfaceGeometry } from './mol_primitives_3d.js';
+
 function normalizeTopology(raw = 'supercoiled') {
   const s = String(raw || 'supercoiled').toLowerCase();
   if (s === 'circular' || s === 'ccc' || s === 'supercoiled') return 'supercoiled';
@@ -48,16 +52,13 @@ export function buildPlasmid3dScene(THREE, opts = {}, matBank) {
   };
 
   if (mode === 'topology') {
-    // ── TOPOLOGIA DE PLASMÍDEO dsDNA (2 fitas entrelaçadas!): cccDNA vs. Nicked vs. Linear ──
+    // ── TOPOLOGIA DE PLASMÍDEO dsDNA (frame Bishop N/B sem colapso 360° + degraus instanciados) ──
     const topology = normalizeTopology(rawTopo);
     const segs = 128;
-    const ptsA = [];
-    const ptsB = [];
+    const centerPts = [];
     for (let i = 0; i <= segs; i++) {
       const u = i / segs;
       const a = u * Math.PI * 2;
-      const twist = u * Math.PI * (topology === 'supercoiled' ? 28 : 20);
-      const rHelix = 0.13;
       let cx; let cy; let cz;
       if (topology === 'linear') {
         cx = (u - 0.5) * 8.6;
@@ -68,22 +69,79 @@ export function buildPlasmid3dScene(THREE, opts = {}, matBank) {
         cy = Math.sin(a) * 2.65;
         cz = Math.sin(a * 2) * 0.22;
       } else {
-        // Super-hélice plectonêmica compacta (trança fechada em figura-8 -> migra mais rápido no gel!)
-        cx = Math.sin(a) * 3.15;
-        cy = Math.sin(a * 2) * 1.15;
-        cz = Math.cos(a * 3) * 0.52;
+        // Plectonema real (Wr < 0): 2 alças apicais unidas por 3 cruzamentos torcidos ao longo de X
+        cx = Math.sin(a) * 3.55;
+        const env = 0.24 + 0.76 * Math.pow(Math.abs(Math.sin(a)), 0.75);
+        cy = Math.sin(a * 3) * 0.72 * env;
+        cz = Math.cos(a * 3) * 0.56 * env + Math.cos(a) * 0.22;
       }
-      const offY = Math.cos(twist) * rHelix;
-      const offZ = Math.sin(twist) * rHelix;
-      ptsA.push(new THREE.Vector3(cx, cy + offY, cz + offZ));
-      ptsB.push(new THREE.Vector3(cx, cy - offY, cz - offZ));
+      centerPts.push(new THREE.Vector3(cx, cy, cz));
     }
+
+    // Transporte paralelo de Bishop (N, B) ao longo da curva central para evitar colapso da hélice
+    const ptsA = [];
+    const ptsB = [];
+    const rHelix = 0.145;
+    const twistTurns = topology === 'supercoiled' ? 28 : 20;
+    const T = new THREE.Vector3();
+    const prevT = new THREE.Vector3();
+    const N = new THREE.Vector3();
+    const B = new THREE.Vector3();
+    const rotAxis = new THREE.Vector3();
+    const qStep = new THREE.Quaternion();
+
+    for (let i = 0; i <= segs; i++) {
+      const pPrev = centerPts[Math.max(0, i - 1)];
+      const pNext = centerPts[Math.min(segs, i + 1)];
+      T.subVectors(pNext, pPrev).normalize();
+      if (i === 0) {
+        const up = Math.abs(T.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+        N.crossVectors(up, T).normalize();
+      } else {
+        rotAxis.crossVectors(prevT, T);
+        const s = rotAxis.length();
+        if (s > 1e-6) {
+          rotAxis.divideScalar(s);
+          const angle = Math.acos(Math.max(-1, Math.min(1, prevT.dot(T))));
+          qStep.setFromAxisAngle(rotAxis, angle);
+          N.applyQuaternion(qStep);
+        }
+        N.addScaledVector(T, -N.dot(T)).normalize();
+      }
+      prevT.copy(T);
+      B.crossVectors(T, N).normalize();
+
+      const u = i / segs;
+      const twist = u * Math.PI * 2 * (twistTurns * 0.5);
+      const cT = Math.cos(twist) * rHelix;
+      const sT = Math.sin(twist) * rHelix;
+      const off = new THREE.Vector3().addScaledVector(N, cT).addScaledVector(B, sT);
+      ptsA.push(centerPts[i].clone().add(off));
+      ptsB.push(centerPts[i].clone().sub(off));
+    }
+
     const closed = topology !== 'linear';
     const matA = topology === 'supercoiled' ? matBank.chains[0] : (topology === 'nicked' ? matBank.chains[1] : matBank.chains[2]);
     const matB = matBank.backbone;
     const tubeA = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsA, closed), 140, 0.088, 8, closed), matA);
     const tubeB = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB, closed), 140, 0.088, 8, closed), matB);
     root.add(tubeA, tubeB);
+
+    // Degraus sutis de pares de base instanciados (1 draw call)
+    if (!isBasic) {
+      const pool = getMolGeomPool(THREE);
+      const step = 3;
+      const rungCount = Math.floor(segs / step);
+      const rungInst = new THREE.InstancedMesh(pool.cylUnit, matBank.hbondSolid, rungCount);
+      const mtx = new THREE.Matrix4();
+      for (let k = 0; k < rungCount; k++) {
+        const idx = k * step;
+        placeCylinderMatrix(THREE, mtx, ptsA[idx], ptsB[idx], 0.028);
+        rungInst.setMatrixAt(k, mtx);
+      }
+      rungInst.instanceMatrix.needsUpdate = true;
+      root.add(rungInst);
+    }
 
     // Marcador de quebra: NENHUM em cccDNA; nick em 1 fita em Nicked; pontas DSB em Linear!
     let cutRing = null;
@@ -136,6 +194,18 @@ export function buildPlasmid3dScene(THREE, opts = {}, matBank) {
   let internalCutAnchor = null;
   let internalCutMarker = null;
   const ovMarkers = [];
+  const arrowGeo = new THREE.CylinderGeometry(0.01, 0.28, 0.44, 10);
+  const upY = new THREE.Vector3(0, 1, 0);
+
+  // Arco discreto do backbone do vetor receptor (pDest · ori/Res) ao fundo do anel MoClo
+  if (!isBasic) {
+    const vecRing = new THREE.Mesh(
+      new THREE.TorusGeometry(R, 0.055, 8, 64),
+      matBank.makeEnzymeShell(pal.muted, { opacity: 0.24 })
+    );
+    vecRing.position.z = -0.22;
+    root.add(vecRing);
+  }
 
   list.forEach((pt, idx) => {
     const span = (weights[idx] / totalW) * availAngle;
@@ -172,13 +242,35 @@ export function buildPlasmid3dScene(THREE, opts = {}, matBank) {
     };
     root.add(mesh);
 
-    // Sítio de corte interno BsaI na CDS não domesticada (preservando os overhangs válidos em dourado!)
+    // Ponta direcional 5'→3' tangencial em cada parte genética MoClo
+    const pLast = segPts[segPts.length - 1];
+    const pPrev = segPts[segPts.length - 2];
+    const dirTan = new THREE.Vector3().subVectors(pLast, pPrev).normalize();
+    const head = new THREE.Mesh(arrowGeo, pMat);
+    head.position.copy(pLast).addScaledVector(dirTan, 0.14);
+    head.quaternion.setFromUnitVectors(upY, dirTan);
+    head.userData = mesh.userData;
+    root.add(head);
+
+    // Sítio de corte interno BsaI na CDS não domesticada + pinça enzimática esculpida Type IIS
     if (hasInternalSite) {
       const cutPos = segPts[Math.floor(segPts.length / 2)].clone();
       internalCutMarker = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.085, 10, 22), matBank.hbVal6);
       internalCutMarker.position.copy(cutPos);
       internalCutMarker.userData = { pickable: true, pickMeta: { kind: 'gg_cut', label: `Corte Interno Indesejado (${enzyme} · GGTCTC na CDS)`, title: `Clivagem Interna ${enzyme}`, subtitle: 'Falha de domesticação da CDS', body: 'Remova o sítio GGTCTC com uma mutação sinônima (otimização de códons) antes da montagem Golden Gate.' } };
       root.add(internalCutMarker);
+      if (!isBasic) {
+        const bsaClamp = new THREE.Mesh(
+          buildOrganicSurfaceGeometry(THREE, [
+            { dir: [-0.6, 0.6, 0.2], r: 0.42, sharp: 1.8 },
+            { dir: [0.6, -0.5, 0.2], r: 0.40, sharp: 1.8 }
+          ], 1),
+          matBank.makeBioDomainMat(pal.danger, { roughness: 0.36, sheen: 0.45, vertexColors: true, allowClip: false })
+        );
+        bsaClamp.position.copy(cutPos).add(new THREE.Vector3(0, 0, -0.35));
+        bsaClamp.userData = internalCutMarker.userData;
+        root.add(bsaClamp);
+      }
       internalCutAnchor = makeAnchor(cutPos.x, cutPos.y + 0.55, cutPos.z + 0.2);
     }
 

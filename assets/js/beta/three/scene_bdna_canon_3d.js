@@ -62,7 +62,7 @@ export function buildBdnaCanon3dScene(THREE, opts = {}, matBank) {
   let atAnchorPt = null;
   let cgAnchorPt = null;
 
-  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+  const hitMat = matBank.hitProxy;
   const hitGeo = new THREE.SphereGeometry(0.28, 8, 6);
 
   for (let i = 0; i < n; i++) {
@@ -103,14 +103,53 @@ export function buildBdnaCanon3dScene(THREE, opts = {}, matBank) {
     new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB), 72, 0.115, 9, false), matBank.chains[1])
   );
 
-  // Cones direcionais antiparalelos (5'->3' na fita A, 3'<-5' na fita B)
+  // Cones direcionais antiparalelos orientados pela tangente real da hélice + esferas 5'-PO4
   const coneGeo = new THREE.CylinderGeometry(0.01, 0.18, 0.40, 8);
+  const upY = new THREE.Vector3(0, 1, 0);
+  const tanA = new THREE.Vector3().subVectors(ptsA[n - 1], ptsA[n - 2]).normalize();
   const arrowA = new THREE.Mesh(coneGeo, matBank.chains[0]);
-  arrowA.position.copy(ptsA[n - 1]).add(new THREE.Vector3(0, 0.28, 0));
+  arrowA.position.copy(ptsA[n - 1]).addScaledVector(tanA, 0.26);
+  arrowA.quaternion.setFromUnitVectors(upY, tanA);
+  const tanB = new THREE.Vector3().subVectors(ptsB[0], ptsB[1]).normalize();
   const arrowB = new THREE.Mesh(coneGeo, matBank.chains[1]);
-  arrowB.position.copy(ptsB[0]).add(new THREE.Vector3(0, -0.28, 0));
-  arrowB.rotation.z = Math.PI;
+  arrowB.position.copy(ptsB[0]).addScaledVector(tanB, 0.26);
+  arrowB.quaternion.setFromUnitVectors(upY, tanB);
   helixRoot.add(arrowA, arrowB);
+
+  const po4Geo = new THREE.SphereGeometry(0.15, 10, 8);
+  const po4A = new THREE.Mesh(po4Geo, matBank.atpGlow);
+  po4A.position.copy(ptsA[0]);
+  const po4B = new THREE.Mesh(po4Geo, matBank.atpGlow);
+  po4B.position.copy(ptsB[n - 1]);
+  helixRoot.add(po4A, po4B);
+
+  // Guias translúcidas sutis dos sulcos Maior/Menor (intermediate/advanced) + eixo oco do A-DNA
+  if (detailLevel !== 'basic') {
+    const majPts = [];
+    const minPts = [];
+    for (let i = 2; i < n - 2; i++) {
+      const y = (i - (n - 1) * 0.5) * rise;
+      const ang = handSign * (i / bpPerTurn) * Math.PI * 2;
+      const majAng = ang + phaseGap * 0.5 + Math.PI;
+      const minAng = ang + phaseGap * 0.5;
+      majPts.push(new THREE.Vector3(Math.cos(majAng) * (radius + 0.14), y, Math.sin(majAng) * (radius + 0.14)));
+      minPts.push(new THREE.Vector3(Math.cos(minAng) * (radius + 0.08), y, Math.sin(minAng) * (radius + 0.08)));
+    }
+    const majGuide = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(majPts), 40, isZ ? 0.06 : 0.09, 6, false),
+      matBank.makeEnzymeShell(pal.strandLead, { opacity: 0.18 })
+    );
+    const minGuide = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(minPts), 40, 0.055, 6, false),
+      matBank.makeEnzymeShell(pal.muted, { opacity: 0.14 })
+    );
+    helixRoot.add(majGuide, minGuide);
+    if (isA) {
+      const axisGeo = new THREE.CylinderGeometry(0.055, 0.055, (n - 1) * rise, 10);
+      const hollowAxis = new THREE.Mesh(axisGeo, matBank.makeEnzymeShell(pal.accent, { opacity: 0.24 }));
+      helixRoot.add(hollowAxis);
+    }
+  }
 
   addDnaBasePairVisuals(THREE, helixRoot, pairsData, matBank, { detailLevel });
   helixRoot.rotation.z = 0.22;

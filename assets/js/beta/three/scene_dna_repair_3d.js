@@ -53,18 +53,21 @@ export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
     const shiftX = isDsb ? (i < 11 ? -0.55 : 0.55) : 0;
     const x = xBase + shiftX;
     const kinkY = pw === 'NER' ? (1.25 - Math.abs(i - 11.5) * 0.14) : 0;
+    const nerBubble = pw === 'NER' && i >= 9 && i <= 14 ? Math.sin(((i - 8.5) / 6) * Math.PI) * 0.52 : 0;
     const bulge = pw === 'MMR' && Math.abs(i - 11.5) < 2.2 ? 0.36 : 0;
     const ang = i * 0.60;
     const r = 0.64 + bulge;
-    const pA = new THREE.Vector3(x, Math.cos(ang) * r + kinkY, Math.sin(ang) * r);
-    const pB = new THREE.Vector3(x, Math.cos(ang + 2.25) * r + kinkY, Math.sin(ang + 2.25) * r);
+    const pA = new THREE.Vector3(x, Math.cos(ang) * r + kinkY + nerBubble, Math.sin(ang) * r);
+    const pB = new THREE.Vector3(x, Math.cos(ang + 2.25) * r + kinkY - nerBubble, Math.sin(ang + 2.25) * r);
 
     if (i < 11 || !isDsb) { leftA.push(pA); leftB.push(pB); }
     else { rightA.push(pA); rightB.push(pB); }
 
     const b1 = seq[i % seq.length];
     const isLesion = (i === 11 || i === 12) && !isDsb;
-    pairsData.push({ pA, pB, b1, b2: pw === 'MMR' && i === 11 ? 'T' : COMP[b1], isMut: isLesion });
+    if (!(pw === 'NER' && i >= 9 && i <= 14)) {
+      pairsData.push({ pA, pB, b1, b2: pw === 'MMR' && i === 11 ? 'T' : COMP[b1], isMut: isLesion });
+    }
   }
 
   const addTube = (pts, mat) => {
@@ -103,13 +106,17 @@ export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
     xpc.userData = { pickable: true, pickMeta: { kind: 'xpc', label: 'Complexo XPC–TFIIH (reconhece distorção UV)', title: 'XPC–RAD23B / TFIIH', subtitle: 'Abertura da bolha NER (~24–32 nt)', body: 'XPC detecta a dobra do DNA e recruta a helicase TFIIH (XPB/XPD) para abrir a dupla-hélice.' } };
     enzGroup.add(t1, t2, linkTT, xpc);
     if (isAdv) {
-      const cutGeo = new THREE.SphereGeometry(0.28, 12, 10);
-      const xpf = new THREE.Mesh(cutGeo, matBank.makeBioDomainMat(pal.warn, { roughness: 0.35, vertexColors: false, allowClip: false }));
-      xpf.position.set(-1.75, 0.95, 0.28);
-      xpf.userData = { pickable: true, pickMeta: { kind: 'xpf', label: 'Endonuclease XPF–ERCC1 (incisão 5\')', title: 'XPF–ERCC1', subtitle: 'Corte 5\' da lesão NER', body: 'Realiza a incisão a 5\' do dímero UV para excisão do oligonucleotídeo de ~28 nt.' } };
-      const xpg = new THREE.Mesh(cutGeo, matBank.makeBioDomainMat(pal.strandLag, { roughness: 0.35, vertexColors: false, allowClip: false }));
-      xpg.position.set(1.75, 0.95, 0.28);
-      xpg.userData = { pickable: true, pickMeta: { kind: 'xpg', label: 'Endonuclease XPG (incisão 3\')', title: 'XPG', subtitle: 'Corte 3\' da lesão NER', body: 'Realiza a incisão a 3\' do dímero UV completando a excisão do trecho lesionado.' } };
+      const pincerGeo = buildOrganicSurfaceGeometry(THREE, [
+        { dir: [-0.4, 0.7, 0.2], r: 0.38, sharp: 1.9 },
+        { dir: [0.4, -0.6, 0.2], r: 0.36, sharp: 1.9 }
+      ], 2);
+      const xpf = new THREE.Mesh(pincerGeo, matBank.makeBioDomainMat(pal.warn, { roughness: 0.35, sheen: 0.44, vertexColors: true, allowClip: false }));
+      xpf.position.set(-1.68, 1.05, 0.28);
+      xpf.userData = { pickable: true, pickMeta: { kind: 'xpf', label: 'Endonuclease XPF–ERCC1 (incisão 5\')', title: 'XPF–ERCC1', subtitle: 'Corte 5\' da bolha NER', body: 'Realiza a incisão a 5\' do dímero UV para excisão do oligonucleotídeo de ~28 nt.' } };
+      const xpg = new THREE.Mesh(pincerGeo, matBank.makeBioDomainMat(pal.strandLag, { roughness: 0.35, sheen: 0.44, vertexColors: true, allowClip: false }));
+      xpg.position.set(1.68, 1.05, 0.28);
+      xpg.rotation.z = Math.PI;
+      xpg.userData = { pickable: true, pickMeta: { kind: 'xpg', label: 'Endonuclease XPG (incisão 3\')', title: 'XPG', subtitle: 'Corte 3\' da bolha NER', body: 'Realiza a incisão a 3\' do dímero UV completando a excisão do trecho lesionado.' } };
       enzGroup.add(xpf, xpg);
     }
     mainLabel = 'NER (XPC/TFIIH · Dímero UV T=T)';
@@ -144,25 +151,47 @@ export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
     kuR.userData = { pickable: true, pickMeta: kuMeta };
     enzGroup.add(kuL, kuR);
     if (isAdv) {
-      const lig4 = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 1.35, 12), matBank.makeBioDomainMat(pal.accent, { roughness: 0.36, vertexColors: false, allowClip: false }));
-      lig4.rotation.z = Math.PI / 2;
-      lig4.position.set(0, 0.95, 0.15);
-      lig4.userData = { pickable: true, pickMeta: { kind: 'lig4', label: 'Complexo XRCC4–XLF–Ligase IV (sela DSB)', title: 'DNA Ligase IV', subtitle: 'União direta (propensa a indels)', body: 'Une as extremidades DSB diretamente em G0/G1 sem cromátide-irmã molde.' } };
+      const lig4 = new THREE.Mesh(
+        new THREE.TorusGeometry(0.72, 0.14, 10, 22, Math.PI * 1.25),
+        matBank.makeBioDomainMat(pal.accent, { roughness: 0.36, sheen: 0.44, vertexColors: false, allowClip: false })
+      );
+      lig4.position.set(0, 0.42, 0.10);
+      lig4.rotation.z = -0.38;
+      lig4.userData = { pickable: true, pickMeta: { kind: 'lig4', label: 'Complexo XRCC4–XLF–Ligase IV (abraçadeira em C sela DSB)', title: 'DNA Ligase IV', subtitle: 'União direta (propensa a indels)', body: 'Une as extremidades DSB diretamente em G0/G1 sem cromátide-irmã molde.' } };
       enzGroup.add(lig4);
     }
     mainLabel = 'NHEJ (Anéis Ku70/Ku80 · Ligase IV)';
   } else if (pw === 'HR') {
-    // Cromátide-irmã molde de FITA DUPLA (dsDNA!) abaixo + filamento RAD51/BRCA2 (ausente se isLethal!)
-    const sA = Array.from({ length: 16 }, (_, k) => new THREE.Vector3(-4.2 + k * 0.56, -2.05 + Math.cos(k * 0.7) * 0.22, Math.sin(k * 0.7) * 0.22));
-    const sB = Array.from({ length: 16 }, (_, k) => new THREE.Vector3(-4.2 + k * 0.56, -2.05 + Math.cos(k * 0.7 + 2.2) * 0.22, Math.sin(k * 0.7 + 2.2) * 0.22));
+    // Cromátide-irmã molde de FITA DUPLA (dsDNA!) abrindo D-loop + fita invasora 3'-overhang + filamento RAD51/BRCA2
+    const sA = [];
+    const sB = [];
+    for (let k = 0; k < 16; k++) {
+      const xS = -4.2 + k * 0.56;
+      const dLoopOpen = (!isHom && k >= 6 && k <= 10) ? Math.sin(((k - 5.5) / 5) * Math.PI) * 0.48 : 0;
+      sA.push(new THREE.Vector3(xS, -2.05 + Math.cos(k * 0.7) * 0.22 + dLoopOpen, Math.sin(k * 0.7) * 0.22));
+      sB.push(new THREE.Vector3(xS, -2.05 + Math.cos(k * 0.7 + 2.2) * 0.22 - dLoopOpen, Math.sin(k * 0.7 + 2.2) * 0.22));
+    }
     addTube(sA, matBank.chains[4]);
     addTube(sB, matBank.chains[0]);
     if (!isHom) {
-      const radGeo = new THREE.SphereGeometry(0.24, 12, 10);
-      const radMeta = { kind: 'rad51', label: 'Filamento BRCA2 / RAD51 (invasão D-loop livre de erro)', title: 'BRCA2 / RAD51 (HR)', subtitle: isHet ? 'Portador BRCA⁺/⁻ · alelo selvagem preserva HR' : 'Recombinação Homóloga ativa', body: 'Promove a busca de homologia e invasão de fita na cromátide-irmã, reparando o DSB sem erro.' };
+      const invadePts = [
+        new THREE.Vector3(-1.15, -0.15, 0.18),
+        new THREE.Vector3(-0.72, -0.95, 0.30),
+        new THREE.Vector3(-0.18, -1.88, 0.26),
+        new THREE.Vector3(0.42, -1.96, 0.22),
+        new THREE.Vector3(0.95, -1.82, 0.20)
+      ];
+      const invadeCurve = new THREE.CatmullRomCurve3(invadePts);
+      const invadeStrand = new THREE.Mesh(new THREE.TubeGeometry(invadeCurve, 28, 0.082, 8, false), matBank.chains[1]);
+      enzGroup.add(invadeStrand);
+
+      const radGeo = buildOrganicSurfaceGeometry(THREE, [{ dir: [0, 0.7, 0.2], r: 0.26, sharp: 1.8 }, { dir: [0, -0.7, -0.2], r: 0.24, sharp: 1.8 }], 1);
+      const radMat = matBank.makeBioDomainMat(pal.accent, { roughness: 0.36, sheen: 0.44, vertexColors: true, allowClip: false });
+      const radMeta = { kind: 'rad51', label: 'Filamento BRCA2 / RAD51 (invasão 3\'-overhang no D-loop)', title: 'BRCA2 / RAD51 (HR)', subtitle: isHet ? 'Portador BRCA⁺/⁻ · alelo selvagem preserva HR' : 'Recombinação Homóloga ativa', body: 'Envolve a fita simples 3\'-overhang promovendo invasão na cromátide-irmã (D-loop) para reparo sem erro.' };
       for (let k = 0; k < 6; k++) {
-        const m = new THREE.Mesh(radGeo, matBank.chains[0]);
-        m.position.set(-0.95 + k * 0.38, -0.35 - Math.sin((k / 5) * Math.PI) * 1.25, 0.28);
+        const pt = invadeCurve.getPoint(k / 5);
+        const m = new THREE.Mesh(radGeo, radMat);
+        m.position.copy(pt).add(new THREE.Vector3(Math.cos(k * 1.4) * 0.12, 0.08, Math.sin(k * 1.4) * 0.12));
         m.userData = { pickable: true, pickMeta: radMeta };
         enzGroup.add(m);
       }
@@ -209,10 +238,17 @@ export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
         body: 'O inibidor aprisiona PARP1 em SSBs gerando DSBs na replicação; células com HR íntegra (BRCA⁺/⁺ ou BRCA⁺/⁻) sobrevivem, enquanto tumores BRCA⁻/⁻ sofrem morte celular.'
       }
     };
-    const drug = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), matBank.atpGlow);
-    drug.position.set(0.48, 0.56, 0.62);
-    drug.userData = parp.userData;
-    parpGrp.add(parp, drug);
+    // Ligante Olaparibe (2 anéis aromáticos fundidos) encaixado no bolso catalítico de PARP1
+    const drugGrp = new THREE.Group();
+    const ringGeo = new THREE.TorusGeometry(0.16, 0.045, 8, 12);
+    const r1 = new THREE.Mesh(ringGeo, matBank.atpGlow);
+    const r2 = new THREE.Mesh(ringGeo, matBank.atpGlow);
+    r2.position.set(0.24, 0.08, 0.04);
+    r1.userData = parp.userData;
+    r2.userData = parp.userData;
+    drugGrp.add(r1, r2);
+    drugGrp.position.set(0.38, 0.54, 0.62);
+    parpGrp.add(parp, drugGrp);
     // Posiciona PARP1 à esquerda da lesão quando outra via (NER/BER/MMR/NHEJ) ocupa o centro, ou no centro em HR/Lethal
     parpGrp.position.set(pw === 'HR' || isLethal ? 0 : -2.45, 0.42, 0.38);
     if (isLethal) {

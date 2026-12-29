@@ -144,7 +144,7 @@ function buildSideChainCoords(abbr, pH) {
       ring.push(idx);
     }
     link(ring[5], ring[0]);
-    aromaticRings.push({ center: [cx, cy, cz], radius: 0.50 });
+    aromaticRings.push({ center: [cx, cy, cz], radius: 0.50, vIdx: [ring[0], ring[1], ring[2]] });
     if (abbr === 'TYR') {
       const oh = add('O', cx, cy - r - 0.72, cz, ring[3]);
       add('H', cx + 0.52, cy - r - 0.95, cz + 0.10, oh, { phRole: 'r_acid', pKa: SIDE_PKA.TYR });
@@ -158,7 +158,7 @@ function buildSideChainCoords(abbr, pH) {
     link(cd2, cg);
     add('H', 1.18, -3.96, 0.58, ne2);
     add('H', -1.18, -2.46, 0.42, nd1, { phRole: 'r_base', pKa: SIDE_PKA.HIS });
-    aromaticRings.push({ center: [0.20, -2.88, 0.38], radius: 0.38 });
+    aromaticRings.push({ center: [0.20, -2.88, 0.38], radius: 0.38, vIdx: [cg, nd1, ce1] });
   } else if (abbr === 'TRP') {
     const cg = add('C', 0.18, -2.06, 0.20, cb);
     const cd1 = add('C', -0.68, -2.62, 0.34, cg);
@@ -172,21 +172,40 @@ function buildSideChainCoords(abbr, pH) {
     const cz3 = add('C', 2.52, -3.00, 0.34, ch2);
     const ce3 = add('C', 1.85, -2.30, 0.22, cz3);
     link(ce3, cd2);
-    aromaticRings.push({ center: [0.14, -2.84, 0.34], radius: 0.38 });
-    aromaticRings.push({ center: [1.58, -3.22, 0.38], radius: 0.48 });
+    aromaticRings.push({ center: [0.14, -2.84, 0.34], radius: 0.38, vIdx: [cg, cd1, ne1] });
+    aromaticRings.push({ center: [1.58, -3.22, 0.38], radius: 0.48, vIdx: [ce2, cz2, ch2] });
   }
   void pH;
   return { atoms, bonds, aromaticRings };
 }
 
-function buildSingleAaMolecule(THREE, { abbr = 'ALA', pH = 7.4, repr = 'ballstick', chirality = 'L', detailLevel = 'intermediate' }, matBank, pool) {
+function createSharedCpkMaterials(THREE, matBank) {
+  const cpkBase = matBank.palette.cbSafe ? CPK_HEX_CB : CPK_HEX;
+  const cpkCols = { ...cpkBase, C: matBank.palette.dark ? '#94a3b8' : '#475569' };
+  const PhysMat = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
+  const mats = {};
+  const cols = {};
+  for (const [el, hex] of Object.entries(cpkCols)) {
+    cols[el] = new THREE.Color(hex);
+    mats[el] = el === 'S'
+      ? matBank.disulfide
+      : new PhysMat({
+        color: new THREE.Color(hex),
+        roughness: el === 'H' ? 0.18 : 0.22,
+        metalness: 0.04,
+        ...(THREE.MeshPhysicalMaterial ? { clearcoat: 0.72, clearcoatRoughness: 0.18 } : {})
+      });
+  }
+  return { mats, cols };
+}
+
+function buildSingleAaMolecule(THREE, { abbr = 'ALA', pH = 7.4, repr = 'ballstick', chirality = 'L', detailLevel = 'intermediate' }, matBank, pool, sharedCpk = null) {
   const grp = new THREE.Group();
   const isCpk = repr === 'cpk';
   const isBasic = detailLevel === 'basic';
   const isPro = abbr === 'PRO';
   const mirrorX = chirality === 'D' ? -1 : 1;
-  const cpkBase = matBank.palette.cbSafe ? CPK_HEX_CB : CPK_HEX;
-  const cpkCols = { ...cpkBase, C: matBank.palette.dark ? '#94a3b8' : '#475569' };
+  const cpk = sharedCpk || createSharedCpkMaterials(THREE, matBank);
 
   // Tetraedro regular exato (109,47°) em torno de Cα [0,0,0] com CIP (S) = L-enantiômero:
   // u_R=(0,-1,0), u_H=(0,+1/3,+0.9428) [frente], u_N=(-0.8165,+1/3,-0.4714), u_C=(+0.8165,+1/3,-0.4714)
@@ -229,16 +248,57 @@ function buildSingleAaMolecule(THREE, { abbr = 'ALA', pH = 7.4, repr = 'ballstic
     const hO = allAtoms.length;
     allAtoms.push({ el: 'H', pos: [1.96 * mirrorX, 1.88, -0.36], label: 'Próton –COOH (pH ácido)', phRole: 'c_proton', pKa: 2.2 });
     allBonds.push([4, hO, 1]);
+
+    // Hidrogênios alifáticos na cadeia lateral (completa valência sp3 de Cβ/Cγ em modo CPK e Ball-and-Stick)
+    const heavyCount = allAtoms.length;
+    const degMap = new Int32Array(heavyCount);
+    const neighborVecs = Array.from({ length: heavyCount }, () => []);
+    for (const [iA, iB, order = 1] of allBonds) {
+      if (iA < heavyCount && iB < heavyCount) {
+        degMap[iA] += order;
+        degMap[iB] += order;
+        neighborVecs[iA].push(allAtoms[iB].pos);
+        neighborVecs[iB].push(allAtoms[iA].pos);
+      }
+    }
+    const ringSet = new Set();
+    for (const ring of side.aromaticRings || []) {
+      if (ring.vIdx) ring.vIdx.forEach((vi) => ringSet.add(vi));
+    }
+    for (let idx = 5; idx < heavyCount; idx++) {
+      const a = allAtoms[idx];
+      if (a.el !== 'C' || degMap[idx] >= 4) continue;
+      const isArom = ringSet.has(idx) || (abbr === 'PHE' || abbr === 'TYR' || abbr === 'TRP' || abbr === 'HIS') && idx >= 6;
+      const needed = isArom ? Math.max(0, 3 - degMap[idx]) : Math.max(0, 4 - degMap[idx]);
+      if (needed <= 0) continue;
+      const cPos = new THREE.Vector3(...a.pos);
+      const avgDir = new THREE.Vector3();
+      for (const np of neighborVecs[idx]) {
+        avgDir.add(new THREE.Vector3(np[0] - cPos.x, np[1] - cPos.y, np[2] - cPos.z).normalize());
+      }
+      if (avgDir.lengthSq() < 1e-4) avgDir.set(0, 1, 0);
+      avgDir.normalize().negate();
+      const perp1 = new THREE.Vector3().crossVectors(avgDir, new THREE.Vector3(0, 0, 1));
+      if (perp1.lengthSq() < 0.01) perp1.crossVectors(avgDir, new THREE.Vector3(1, 0, 0));
+      perp1.normalize();
+      const perp2 = new THREE.Vector3().crossVectors(avgDir, perp1).normalize();
+      const hLen = 0.72;
+      for (let h = 0; h < needed; h++) {
+        const ang = (h / needed) * Math.PI * 2 + 0.4;
+        const spread = needed === 1 ? 0 : 0.72;
+        const hDir = avgDir.clone()
+          .addScaledVector(perp1, Math.cos(ang) * spread)
+          .addScaledVector(perp2, Math.sin(ang) * spread)
+          .normalize();
+        const hIdx = allAtoms.length;
+        allAtoms.push({ el: 'H', pos: [cPos.x + hDir.x * hLen, cPos.y + hDir.y * hLen, cPos.z + hDir.z * hLen], label: `Hidrogênio alifático (${abbr})` });
+        allBonds.push([idx, hIdx, 1]);
+      }
+    }
   }
 
-  const matCache = {};
-  const getElMat = (el) => {
-    if (matCache[el]) return matCache[el];
-    if (el === 'S') return matBank.disulfide;
-    const hex = cpkCols[el] || '#64748b';
-    matCache[el] = matBank.makeBioDomainMat(hex, { roughness: el === 'H' ? 0.22 : 0.28, clearcoat: 0.55, vertexColors: false, allowClip: false });
-    return matCache[el];
-  };
+  const getElMat = (el) => cpk.mats[el] || cpk.mats.C;
+  const getElCol = (el) => cpk.cols[el] || cpk.cols.C;
 
   const mtx = new THREE.Matrix4();
   const phAtoms = [];
@@ -268,7 +328,7 @@ function buildSingleAaMolecule(THREE, { abbr = 'ALA', pH = 7.4, repr = 'ballstic
     atomMeshes.push(mesh);
   });
 
-  // Ligações covalentes simples & duplas (omitidas no modo CPK puro)
+  // Ligações covalentes half-bond CPK (cada metade herda a cor CPK do átomo conectado · omitidas no modo CPK puro)
   if (!isCpk && allBonds.length) {
     const staticSegs = [];
     const phAtomByIdx = new Map();
@@ -283,39 +343,68 @@ function buildSingleAaMolecule(THREE, { abbr = 'ALA', pH = 7.4, repr = 'ballstic
       if (!a || !b) continue;
       const vA = new THREE.Vector3(...a.pos);
       const vB = new THREE.Vector3(...b.pos);
+      const vMid = new THREE.Vector3().addVectors(vA, vB).multiplyScalar(0.5);
+      const colA = getElCol(a.el);
+      const colB = getElCol(b.el);
       const phOwner = phAtomByIdx.get(iB) || phAtomByIdx.get(iA);
       if (phOwner) {
-        const bm = new THREE.Mesh(pool.cylUnit, matBank.backbone);
-        placeCylinderMatrix(THREE, mtx, vA, vB, 0.085);
-        bm.applyMatrix4(mtx);
-        grp.add(bm);
-        phOwner.bondMeshes.push(bm);
+        const bmA = new THREE.Mesh(pool.cylUnit, getElMat(a.el));
+        placeCylinderMatrix(THREE, mtx, vA, vMid, 0.082);
+        bmA.applyMatrix4(mtx);
+        const bmB = new THREE.Mesh(pool.cylUnit, getElMat(b.el));
+        placeCylinderMatrix(THREE, mtx, vMid, vB, 0.082);
+        bmB.applyMatrix4(mtx);
+        grp.add(bmA, bmB);
+        phOwner.bondMeshes.push(bmA, bmB);
       } else if (order === 2) {
         const dir = new THREE.Vector3().subVectors(vB, vA).normalize();
         const perp = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 0, 1));
         if (perp.lengthSq() < 0.01) perp.crossVectors(dir, new THREE.Vector3(0, 1, 0));
         perp.normalize().multiplyScalar(0.055);
-        staticSegs.push([vA.clone().add(perp), vB.clone().add(perp), 0.056]);
-        staticSegs.push([vA.clone().sub(perp), vB.clone().sub(perp), 0.056]);
+        staticSegs.push([vA.clone().add(perp), vMid.clone().add(perp), 0.054, colA]);
+        staticSegs.push([vMid.clone().add(perp), vB.clone().add(perp), 0.054, colB]);
+        staticSegs.push([vA.clone().sub(perp), vMid.clone().sub(perp), 0.054, colA]);
+        staticSegs.push([vMid.clone().sub(perp), vB.clone().sub(perp), 0.054, colB]);
       } else {
-        staticSegs.push([vA, vB, 0.092]);
+        const isHBond = a.el === 'H' || b.el === 'H';
+        const rad = isHBond ? 0.068 : 0.088;
+        staticSegs.push([vA, vMid, rad, colA]);
+        staticSegs.push([vMid, vB, rad, colB]);
       }
     }
 
     if (staticSegs.length) {
-      const bInst = new THREE.InstancedMesh(pool.cylUnit, matBank.backbone, staticSegs.length);
+      const bondMat = matBank.baseBond || matBank.backbone;
+      const bInst = new THREE.InstancedMesh(pool.cylUnit, bondMat, staticSegs.length);
       for (let i = 0; i < staticSegs.length; i++) {
         placeCylinderMatrix(THREE, mtx, staticSegs[i][0], staticSegs[i][1], staticSegs[i][2]);
         bInst.setMatrixAt(i, mtx);
+        bInst.setColorAt(i, staticSegs[i][3]);
       }
       bInst.instanceMatrix.needsUpdate = true;
+      if (bInst.instanceColor) bInst.instanceColor.needsUpdate = true;
       grp.add(bInst);
     }
 
-    // Anel aromático interno sutil para Phe/Tyr/Trp/His
+    // Anel aromático interno exatamente coplanar ao plano (v1-v0)×(v2-v0) após mirrorX!
+    const zAxis = new THREE.Vector3(0, 0, 1);
     for (const ring of side.aromaticRings || []) {
       const torus = new THREE.Mesh(new THREE.TorusGeometry(ring.radius, 0.042, 8, 24), matBank.disulfide);
       torus.position.set(ring.center[0] * mirrorX, ring.center[1], ring.center[2]);
+      if (Array.isArray(ring.vIdx) && ring.vIdx.length === 3) {
+        const p0 = allAtoms[ring.vIdx[0]]?.pos;
+        const p1 = allAtoms[ring.vIdx[1]]?.pos;
+        const p2 = allAtoms[ring.vIdx[2]]?.pos;
+        if (p0 && p1 && p2) {
+          const e1 = new THREE.Vector3(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
+          const e2 = new THREE.Vector3(p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]);
+          const norm = new THREE.Vector3().crossVectors(e1, e2);
+          if (norm.lengthSq() > 1e-6) {
+            norm.normalize();
+            torus.quaternion.setFromUnitVectors(zAxis, norm);
+          }
+        }
+      }
       grp.add(torus);
     }
   }
@@ -396,14 +485,15 @@ export function buildAminoAcid3dScene(THREE, opts = {}, matBank) {
   }
 
   const molRoot = new THREE.Group();
-  const main = buildSingleAaMolecule(THREE, { abbr: code, pH, repr, chirality: 'L', detailLevel }, matBank, pool);
+  const sharedCpk = createSharedCpkMaterials(THREE, matBank);
+  const main = buildSingleAaMolecule(THREE, { abbr: code, pH, repr, chirality: 'L', detailLevel }, matBank, pool, sharedCpk);
   const allPhAtoms = [...main.phAtoms];
   const allAtomMeshes = [...main.atomMeshes];
   const isWtMut = Boolean(!showMirror && wildAbbr && wildAbbr.toUpperCase() !== code);
 
   if (showMirror) {
     main.grp.position.x = -2.25;
-    const mirror = buildSingleAaMolecule(THREE, { abbr: code, pH, repr, chirality: 'D', detailLevel }, matBank, pool);
+    const mirror = buildSingleAaMolecule(THREE, { abbr: code, pH, repr, chirality: 'D', detailLevel }, matBank, pool, sharedCpk);
     mirror.grp.position.x = 2.25;
     allPhAtoms.push(...mirror.phAtoms);
     allAtomMeshes.push(...mirror.atomMeshes);
@@ -411,14 +501,27 @@ export function buildAminoAcid3dScene(THREE, opts = {}, matBank) {
     planeMat.side = THREE.DoubleSide;
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 5.2), planeMat);
     plane.rotation.y = Math.PI / 2;
-    molRoot.add(main.grp, mirror.grp, plane);
+    // Moldura fina ao redor do plano de espelho σ
+    const framePts = [
+      new THREE.Vector3(0, -2.6, -2.4), new THREE.Vector3(0, 2.6, -2.4),
+      new THREE.Vector3(0, 2.6, 2.4), new THREE.Vector3(0, -2.6, 2.4), new THREE.Vector3(0, -2.6, -2.4)
+    ];
+    const frameMesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(framePts), 40, 0.035, 6, false), matBank.backbone);
+    molRoot.add(main.grp, mirror.grp, plane, frameMesh);
   } else if (isWtMut) {
-    const wt = buildSingleAaMolecule(THREE, { abbr: wildAbbr.toUpperCase(), pH, repr, chirality: 'L', detailLevel }, matBank, pool);
+    const wt = buildSingleAaMolecule(THREE, { abbr: wildAbbr.toUpperCase(), pH, repr, chirality: 'L', detailLevel }, matBank, pool, sharedCpk);
     wt.grp.position.x = -2.35;
     main.grp.position.x = 2.35;
     allPhAtoms.push(...wt.phAtoms);
     allAtomMeshes.push(...wt.atomMeshes);
-    molRoot.add(wt.grp, main.grp);
+    // Seta 3D discreta WT -> Mutante entre as duas moléculas
+    const arrowShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0, 8), matBank.atpGlow);
+    arrowShaft.rotation.z = Math.PI / 2;
+    arrowShaft.position.set(-0.1, 0, 0);
+    const arrowTip = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.16, 0.34, 8), matBank.atpGlow);
+    arrowTip.rotation.z = -Math.PI / 2;
+    arrowTip.position.set(0.55, 0, 0);
+    molRoot.add(wt.grp, main.grp, arrowShaft, arrowTip);
   } else {
     molRoot.add(main.grp);
   }
