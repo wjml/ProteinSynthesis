@@ -1,25 +1,37 @@
 /**
  * assets/js/beta/three/scene_plasmid_3d.js
- * Expansão E7: Plasmídeo Superenrolado (cccDNA plectonêmico vs. Nicked vs. Linear)
- * & Montagem Golden Gate (MoClo Type IIS com overhangs coesivos de 4 nt) em 3D.
+ * Expansão E7: Plasmídeo Superenrolado (dsDNA cccDNA plectonêmico vs. Nicked vs. Linear)
+ * & Montagem Golden Gate (MoClo Type IIS proporcional em pb, overhangs 4 nt reais, corte interno BsaI).
  */
+
+function normalizeTopology(raw = 'supercoiled') {
+  const s = String(raw || 'supercoiled').toLowerCase();
+  if (s === 'circular' || s === 'ccc' || s === 'supercoiled') return 'supercoiled';
+  if (s === 'nicked' || s === 'relaxed' || s === 'oc') return 'nicked';
+  return 'linear';
+}
 
 export function getPlasmid3dTopologyKey(opts = {}) {
   const partsLen = Array.isArray(opts.parts) ? opts.parts.length : 4;
-  return `${opts.mode || 'goldengate'}|${opts.topology || 'supercoiled'}|${opts.valid !== false ? 1 : 0}|${partsLen}|${opts.detailLevel || 'intermediate'}`;
+  const topo = normalizeTopology(opts.topology);
+  return `${opts.mode || 'goldengate'}|${topo}|${opts.valid !== false ? 1 : 0}|${partsLen}|${opts.detailLevel || 'intermediate'}`;
+}
+
+export function updatePlasmid3dState(_group, _opts = {}) {
+  // Mudanças estruturais usam topologyKey
 }
 
 export function buildPlasmid3dScene(THREE, opts = {}, matBank) {
   const {
     mode = 'goldengate',
-    topology = 'supercoiled',
+    topology: rawTopo = 'supercoiled',
     valid = true,
     enzyme = 'BsaI',
     parts = [
-      { label: 'Promotor', role: 'promoter' },
-      { label: 'RBS', role: 'rbs' },
-      { label: 'CDS', role: 'cds' },
-      { label: 'Terminador', role: 'terminator' }
+      { label: 'Promotor', role: 'promoter', overhang3: 'TACT', sequence: 'GGAGTTGACGGCTAGCTCAGTCCTAGGTACAGTGCTAGCTACT' },
+      { label: 'RBS', role: 'rbs', overhang3: 'AATG', sequence: 'TACTAAAGAGGAGAAATACTAGAATG' },
+      { label: 'CDS', role: 'cds', overhang3: 'GCTT', sequence: 'AATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGGCTT' },
+      { label: 'Terminador', role: 'terminator', overhang3: 'GGAG', sequence: 'GCTTCCAGGCATCAAATAAAACGAAAGGCTCAGTCGAAAGCGCT' }
     ],
     detailLevel = 'intermediate'
   } = opts;
@@ -28,111 +40,191 @@ export function buildPlasmid3dScene(THREE, opts = {}, matBank) {
   const pal = matBank.palette;
   const isBasic = detailLevel === 'basic';
   const root = new THREE.Group();
-  root.userData.animRole = 'plasmid-spin';
+  const makeAnchor = (x, y, z) => {
+    const o = new THREE.Object3D();
+    o.position.set(x, y, z);
+    root.add(o);
+    return o;
+  };
 
   if (mode === 'topology') {
-    // ── TOPOLOGIA DE PLASMÍDEO: Superenrolado (cccDNA plectonêmico) vs. Nicked vs. Linear ──
-    const segs = 96;
-    const pts = [];
+    // ── TOPOLOGIA DE PLASMÍDEO dsDNA (2 fitas entrelaçadas!): cccDNA vs. Nicked vs. Linear ──
+    const topology = normalizeTopology(rawTopo);
+    const segs = 128;
+    const ptsA = [];
+    const ptsB = [];
     for (let i = 0; i <= segs; i++) {
       const u = i / segs;
       const a = u * Math.PI * 2;
+      const twist = u * Math.PI * (topology === 'supercoiled' ? 28 : 20);
+      const rHelix = 0.13;
+      let cx; let cy; let cz;
       if (topology === 'linear') {
-        pts.push(new THREE.Vector3((u - 0.5) * 8.6, Math.sin(u * Math.PI * 3) * 0.65, Math.cos(u * Math.PI * 3) * 0.45));
+        cx = (u - 0.5) * 8.6;
+        cy = Math.sin(u * Math.PI * 3) * 0.55;
+        cz = Math.cos(u * Math.PI * 3) * 0.40;
       } else if (topology === 'nicked') {
-        pts.push(new THREE.Vector3(Math.cos(a) * 2.65, Math.sin(a) * 2.65, Math.sin(a * 2) * 0.22));
+        cx = Math.cos(a) * 2.65;
+        cy = Math.sin(a) * 2.65;
+        cz = Math.sin(a * 2) * 0.22;
       } else {
-        // Super-hélice plectonêmica compacta (figura-8 / trança fechada -> migra mais rápido no gel!)
-        const x = Math.sin(a) * 3.2;
-        const y = Math.sin(a * 2) * 1.15;
-        const z = Math.cos(a * 3) * 0.55;
-        pts.push(new THREE.Vector3(x, y, z));
+        // Super-hélice plectonêmica compacta (trança fechada em figura-8 -> migra mais rápido no gel!)
+        cx = Math.sin(a) * 3.15;
+        cy = Math.sin(a * 2) * 1.15;
+        cz = Math.cos(a * 3) * 0.52;
       }
+      const offY = Math.cos(twist) * rHelix;
+      const offZ = Math.sin(twist) * rHelix;
+      ptsA.push(new THREE.Vector3(cx, cy + offY, cz + offZ));
+      ptsB.push(new THREE.Vector3(cx, cy - offY, cz - offZ));
     }
     const closed = topology !== 'linear';
-    const curve = new THREE.CatmullRomCurve3(pts, closed);
-    const mat = topology === 'supercoiled' ? matBank.chains[0] : (topology === 'nicked' ? matBank.chains[1] : matBank.chains[2]);
-    root.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.14, 10, closed), mat));
+    const matA = topology === 'supercoiled' ? matBank.chains[0] : (topology === 'nicked' ? matBank.chains[1] : matBank.chains[2]);
+    const matB = matBank.backbone;
+    const tubeA = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsA, closed), 140, 0.088, 8, closed), matA);
+    const tubeB = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB, closed), 140, 0.088, 8, closed), matB);
+    root.add(tubeA, tubeB);
 
-    // Sítio de corte / nick destacado
-    if (topology !== 'supercoiled') {
-      const cut = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 8, 20), matBank.hbVal6);
-      cut.position.copy(pts[0]);
-      root.add(cut);
+    // Marcador de quebra: NENHUM em cccDNA; nick em 1 fita em Nicked; pontas DSB em Linear!
+    let cutRing = null;
+    if (topology === 'nicked') {
+      cutRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 8, 20), matBank.hbVal6);
+      cutRing.position.copy(ptsA[0]);
+      cutRing.userData = { pickable: true, pickMeta: { kind: 'nick', label: 'Quebra de Fita Simples (Nick · relaxa superenrolamento)', title: 'Nick (Quebra Simples)', subtitle: 'ΔLk = 0 (Círculo Aberto)', body: 'A clivagem em apenas uma das fitas libera a tensão torsional, expandindo o anel e retardando sua migração no gel.' } };
+      root.add(cutRing);
+    } else if (topology === 'linear') {
+      cutRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 8, 20), matBank.hbVal6);
+      cutRing.position.copy(ptsA[0]);
+      const cutEnd = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 8, 20), matBank.hbVal6);
+      cutEnd.position.copy(ptsA[ptsA.length - 1]);
+      root.add(cutRing, cutEnd);
     }
 
     group.add(root);
+    group.userData.topology = topology;
+    group.userData.cutRing = cutRing;
     const lblMap = {
-      supercoiled: 'cccDNA Superenrolado (compacto · migra rápido)',
+      supercoiled: 'cccDNA Superenrolado (compacto · migra mais rápido)',
       nicked: 'Círculo Aberto / Nicked (relaxado · migra lento)',
       linear: 'DNA Linearizado (corte duplo · tamanho real em pb)'
     };
     group.userData.annotations = [
-      { id: 'pl-topo', anchor: [0, 1.45, 0.2], label: lblMap[topology] || lblMap.supercoiled, basicLabel: topology === 'supercoiled' ? 'Anel Superenrolado' : 'DNA Aberto', colorHex: pal.accent, priority: 1 }
+      { id: 'pl-topo', anchor: makeAnchor(0, 1.55, 0.2), label: lblMap[topology], basicLabel: topology === 'supercoiled' ? 'Anel Superenrolado' : (topology === 'nicked' ? 'Anel Relaxado' : 'DNA Linear'), colorHex: pal.accent, priority: 1 }
     ];
     group.userData.legend = [
-      { label: topology === 'supercoiled' ? 'Superenrolado (ΔLk < 0)' : (topology === 'nicked' ? 'Nicked (ΔLk = 0)' : 'Linear'), colorHex: pal.accent }
+      { label: topology === 'supercoiled' ? 'cccDNA (ΔLk < 0)' : (topology === 'nicked' ? 'Nicked (ΔLk = 0)' : 'Linear (DSB)'), colorHex: pal.accent },
+      ...(topology !== 'supercoiled' ? [{ label: topology === 'nicked' ? 'Nick (1 fita)' : 'Pontas DSB', colorHex: pal.danger }] : [])
+    ];
+    group.userData.focusPresets = [
+      { label: 'cccDNA (Super)', target: [0, 0, 0], radius: 9.5, plasmidTopo: 'supercoiled' },
+      { label: 'Nicked (Relax.)', target: [0, 0, 0], radius: 9.5, plasmidTopo: 'nicked' },
+      { label: 'Linear', target: [0, 0, 0], radius: 10.2, plasmidTopo: 'linear' }
     ];
     return group;
   }
 
-  // ── MONTAGEM GOLDEN GATE (MoClo Type IIS): Anel segmentado por peças + overhangs coesivos 4 nt ──
+  // ── MONTAGEM GOLDEN GATE (MoClo Type IIS): Arcos proporcionais em pb + Overhangs 4 nt reais + Corte Interno BsaI! ──
   const list = Array.isArray(parts) && parts.length ? parts : [{ label: 'Promotor' }, { label: 'RBS' }, { label: 'CDS' }, { label: 'Terminador' }];
-  const nParts = list.length;
   const R = 2.45;
-  const gapRad = valid ? 0.08 : 0.34;
-  const arcPerPart = (Math.PI * 2) / nParts;
+  const gapRad = valid ? 0.08 : 0.22;
   const partHexes = [pal.accent, pal.strandLead, pal.strandLag, pal.success, pal.warn, pal.apolar];
+  const weights = list.map((pt) => Math.max(20, String(pt.sequence || '').length || 35));
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  const availAngle = Math.PI * 2 - gapRad * list.length;
+
+  let curAngle = 0;
+  let internalCutAnchor = null;
+  let internalCutMarker = null;
+  const ovMarkers = [];
 
   list.forEach((pt, idx) => {
-    const aStart = idx * arcPerPart + gapRad * 0.5;
-    const aEnd = (idx + 1) * arcPerPart - gapRad * 0.5;
-    const radialShift = valid ? 0 : 0.65;
+    const span = (weights[idx] / totalW) * availAngle;
+    const aStart = curAngle;
+    const aEnd = curAngle + span;
+    curAngle = aEnd + gapRad;
     const midA = (aStart + aEnd) * 0.5;
+    const seqUp = String(pt.sequence || '').toUpperCase();
+    const hasInternalSite = !valid && (seqUp.includes('GGTCTC') || seqUp.includes('GAGACC') || seqUp.includes('CGTCTC') || String(pt.name || pt.label || '').toLowerCase().includes('bsai'));
+    const radialShift = hasInternalSite ? 0.52 : (valid ? 0 : 0.18);
     const ox = Math.cos(midA) * radialShift;
     const oy = Math.sin(midA) * radialShift;
+
     const segPts = [];
     for (let s = 0; s <= 14; s++) {
       const a = aStart + (s / 14) * (aEnd - aStart);
       segPts.push(new THREE.Vector3(Math.cos(a) * R + ox, Math.sin(a) * R + oy, Math.sin(a * 3) * 0.14));
     }
-    const pMat = matBank.chains[idx % matBank.chains.length];
+    const pMat = hasInternalSite ? matBank.hbVal6 : matBank.chains[idx % matBank.chains.length];
+    const partName = pt.label || pt.name || `Parte #${idx + 1}`;
+    const bpLen = String(pt.sequence || '').length || weights[idx];
     const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(segPts), 24, 0.18, 10, false), pMat);
     mesh.userData = {
       pickable: true,
       pickMeta: {
         kind: 'gg_part',
-        label: `Parte #${idx + 1}: ${pt.label || pt.name || 'Módulo'} (${enzyme})`,
-        title: pt.label || pt.name || `Parte #${idx + 1}`,
-        subtitle: valid ? `Overhangs coesivos 4 nt compatíveis (${enzyme})` : `Conflito de montagem (${enzyme})`,
-        body: 'Enzimas Type IIS clivam fora do sítio de reconhecimento, permitindo montagem sem cicatriz (scarless) em tubo único.'
+        label: `${partName} (${bpLen} pb · ${enzyme})${hasInternalSite ? ' · ⚠ Sítio interno!' : ''}`,
+        title: partName,
+        subtitle: hasInternalSite ? `Sítio interno ${enzyme} (GGTCTC) cliva a peça!` : `Overhangs ${pt.overhang5 || '5\''} → ${pt.overhang3 || '3\''} (${bpLen} pb)`,
+        body: hasInternalSite
+          ? `A enzima ${enzyme} reconhece um sítio interno não domesticado dentro desta CDS, fragmentando o construto!`
+          : 'Enzimas Type IIS clivam fora do sítio de reconhecimento, permitindo montagem scarless em tubo único.'
       }
     };
     root.add(mesh);
 
-    // Marcador de overhang coesivo 4 nt na junção
+    // Sítio de corte interno BsaI na CDS não domesticada (preservando os overhangs válidos em dourado!)
+    if (hasInternalSite) {
+      const cutPos = segPts[Math.floor(segPts.length / 2)].clone();
+      internalCutMarker = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.085, 10, 22), matBank.hbVal6);
+      internalCutMarker.position.copy(cutPos);
+      internalCutMarker.userData = { pickable: true, pickMeta: { kind: 'gg_cut', label: `Corte Interno Indesejado (${enzyme} · GGTCTC na CDS)`, title: `Clivagem Interna ${enzyme}`, subtitle: 'Falha de domesticação da CDS', body: 'Remova o sítio GGTCTC com uma mutação sinônima (otimização de códons) antes da montagem Golden Gate.' } };
+      root.add(internalCutMarker);
+      internalCutAnchor = makeAnchor(cutPos.x, cutPos.y + 0.55, cutPos.z + 0.2);
+    }
+
+    // Marcador de overhang coesivo 4 nt na junção (sempre dourado se os overhangs casam!)
     if (!isBasic) {
-      const ov = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), valid ? matBank.atpGlow : matBank.hbVal6);
-      ov.position.set(Math.cos(aEnd + gapRad * 0.5) * (R + radialShift * 0.5), Math.sin(aEnd + gapRad * 0.5) * (R + radialShift * 0.5), 0);
+      const ovAngle = aEnd + gapRad * 0.5;
+      const ovSeq = pt.overhang3 || '4 nt';
+      const ov = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 10), matBank.atpGlow);
+      ov.position.set(Math.cos(ovAngle) * (R + radialShift * 0.35), Math.sin(ovAngle) * (R + radialShift * 0.35), 0);
+      ov.userData = {
+        pickable: true,
+        pickMeta: {
+          kind: 'gg_overhang',
+          label: `Overhang coesivo 4 nt: 5'-${ovSeq}-3'`,
+          title: `Junção Overhang ${ovSeq}`,
+          subtitle: `Compatível (${enzyme} Type IIS)`,
+          body: `Extremidade coesiva de 4 nucleotídeos (${ovSeq}) garantindo montagem direcional ordenada.`
+        }
+      };
       root.add(ov);
+      ovMarkers.push({ mesh: ov, seq: ovSeq, pos: ov.position.clone() });
     }
   });
 
   group.add(root);
+  group.userData.internalCutMarker = internalCutMarker;
+  group.userData.ovMarkers = ovMarkers;
+  const ovSummary = ovMarkers.map((o) => o.seq).filter((s) => s !== '4 nt').slice(0, 5).join(' · ');
+
   group.userData.annotations = [
-    { id: 'gg-ring', anchor: [0, R + 0.35, 0], label: valid ? `Plasmídeo MoClo (${enzyme} · Válido)` : `Falha na Montagem (${enzyme})`, basicLabel: valid ? 'Plasmídeo Montado' : 'Peças Incompatíveis', colorHex: valid ? pal.success : pal.danger, priority: 1 },
-    { id: 'gg-ov', anchor: [R, 0, 0.2], label: 'Overhangs Coesivos (4 nt)', basicLabel: 'Encaixe 4 nt', colorHex: '#f59e0b', priority: 2 }
+    { id: 'gg-ring', anchor: makeAnchor(0, R + 0.42, 0), label: valid ? `Plasmídeo MoClo (${enzyme} · Válido)` : `Falha MoClo: Sítio Interno ${enzyme}`, basicLabel: valid ? 'Plasmídeo Montado' : `Corte Interno ${enzyme}`, colorHex: valid ? pal.success : pal.danger, priority: 1 },
+    ...(internalCutAnchor
+      ? [{ id: 'gg-cut', anchor: internalCutAnchor, label: `Corte Interno ${enzyme} (CDS)`, basicLabel: 'Sítio Interno', colorHex: pal.danger, priority: 1 }]
+      : [{ id: 'gg-ov', anchor: makeAnchor(R, 0, 0.2), label: ovSummary ? `Overhangs 4 nt: ${ovSummary}` : 'Overhangs Coesivos (4 nt)', basicLabel: 'Encaixe 4 nt', colorHex: pal.warn, priority: 2 }])
   ];
-  group.userData.legend = list.slice(0, 4).map((p, i) => ({
+  group.userData.legend = list.slice(0, 6).map((p, i) => ({
     label: p.label || p.name || `P${i + 1}`,
     colorHex: partHexes[i % partHexes.length]
   }));
+  group.userData.focusPresets = [
+    { label: 'Visão Geral', target: [0, 0, 0], radius: 9.2 },
+    ...(internalCutMarker ? [{ label: `Corte ${enzyme}`, target: internalCutMarker.position.clone(), radius: 4.5 }] : [])
+  ];
   return group;
 }
 
-export function updatePlasmid3dFrame(group, dt) {
-  if (!group) return;
-  group.children.forEach((c) => {
-    if (c.userData?.animRole === 'plasmid-spin') c.rotation.y += dt * 0.28;
-  });
+export function updatePlasmid3dFrame(_group, _dt) {
+  // Sem giro forçado incondicional: respeita o botão "Auto-girar" do palco 3D!
 }

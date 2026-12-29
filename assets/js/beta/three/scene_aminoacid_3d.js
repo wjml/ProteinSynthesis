@@ -1,9 +1,10 @@
 /**
  * assets/js/beta/three/scene_aminoacid_3d.js
  * Expansão E1: Visualizador 3D Molecular dos 20 Aminoácidos Proteinogênicos (#aa-dialog, 100% lazy):
- * - Geometria tetraédrica real no Cα (109,5°), planos aromáticos (Phe/Tyr/Trp/His), anel pirrolidina (Pro)
- * - Modos Ball-and-Stick e Space-Fill (CPK), Espelho de Quiralidade L vs. D (Gly aquiral),
- *   Comparação WT → Mutante lado a lado e Protonação dinâmica por pH (1–13) via pKa reais!
+ * - Geometria tetraédrica exata (109,47°) com quiralidade L-CORN / CIP (S) verdadeira
+ * - Ligações duplas (C=O, C=NH₂⁺), anéis aromáticos (Phe/Tyr/Trp/His), imina secundária (Pro)
+ * - Hidrogênios completos no backbone e cadeias laterais + carga líquida exata (Henderson-Hasselbalch)
+ * - Atualização in-place de pH (updateAminoAcid3dState), modos Ball-and-Stick / CPK, Espelho L/D e WT→Mut
  */
 
 import { placeCylinderMatrix } from './mol_materials_3d.js';
@@ -14,175 +15,220 @@ const CPK_HEX_CB = { C: '#475569', N: '#0072b2', O: '#d55e00', S: '#e69f00', H: 
 const CPK_RAD = { C: 0.34, N: 0.32, O: 0.30, S: 0.42, H: 0.21 };
 
 const SIDE_PKA = { ASP: 3.65, GLU: 4.25, HIS: 6.00, CYS: 8.18, TYR: 10.07, LYS: 10.53, ARG: 12.48 };
+const ACID_SIDE = new Set(['ASP', 'GLU', 'CYS', 'TYR']);
+const BASE_SIDE = new Set(['HIS', 'LYS', 'ARG']);
+
+export function computeAminoAcidNetCharge(abbr = 'ALA', pH = 7.4) {
+  const code = String(abbr || 'ALA').toUpperCase();
+  const ph = Number.isFinite(Number(pH)) ? Number(pH) : 7.4;
+  const pKaC = 2.2;
+  const pKaN = code === 'PRO' ? 10.6 : 9.4;
+  let q = 1 / (1 + Math.pow(10, ph - pKaN)) - 1 / (1 + Math.pow(10, pKaC - ph));
+  const pKaR = SIDE_PKA[code];
+  if (pKaR !== undefined) {
+    if (ACID_SIDE.has(code)) q -= 1 / (1 + Math.pow(10, pKaR - ph));
+    else if (BASE_SIDE.has(code)) q += 1 / (1 + Math.pow(10, ph - pKaR));
+  }
+  return q;
+}
+
+function formatChargeBadge(abbr, pH) {
+  const q = computeAminoAcidNetCharge(abbr, pH);
+  const rounded = Math.abs(q) < 0.05 ? 0 : q;
+  const sign = rounded > 0 ? '+' : '';
+  const state = Math.abs(rounded) < 0.15 ? 'Zwitterion' : (rounded > 0 ? 'Catiônico' : 'Aniônico');
+  return `${state} (${sign}${rounded.toFixed(2)} · pH ${Number(pH).toFixed(1)})`;
+}
 
 function buildSideChainCoords(abbr, pH) {
-  // Cα está em [0, 0, 0]; ligação Cα -> Cβ parte para [0, -1.12, 0.28]
+  // Cα está em [0, 0, 0]; Cβ parte exatamente para baixo [0, -1.18, 0] (ângulo exato 109,47° com N, C e Hα!)
   const atoms = [];
   const bonds = [];
-  const add = (el, x, y, z, parentIdx = 0) => {
+  const aromaticRings = [];
+  const add = (el, x, y, z, parentIdx = 0, opts = {}) => {
     const idx = atoms.length + 5; // offset após backbone (0=CA, 1=N, 2=C, 3=O1, 4=O2)
-    atoms.push({ el, pos: [x, y, z] });
-    bonds.push([parentIdx, idx]);
+    atoms.push({ el, pos: [x, y, z], ...opts });
+    if (parentIdx !== null && parentIdx !== undefined) {
+      bonds.push([parentIdx, idx, opts.order || 1]);
+    }
     return idx;
   };
-  const link = (a, b) => bonds.push([a, b]);
+  const link = (a, b, order = 1) => bonds.push([a, b, order]);
 
   if (abbr === 'GLY') {
-    add('H', 0, -0.92, 0.26, 0);
-    return { atoms, bonds, achiral: true };
+    add('H', 0, -1.02, 0, 0);
+    return { atoms, bonds, aromaticRings, achiral: true };
   }
-  const cb = add('C', 0, -1.12, 0.28, 0);
-  if (abbr === 'ALA') return { atoms, bonds };
+  const cb = add('C', 0, -1.18, 0, 0);
+  if (abbr === 'ALA') return { atoms, bonds, aromaticRings };
   if (abbr === 'SER') {
-    const og = add('O', 0.72, -1.85, 0.52, cb);
-    add('H', 1.25, -1.55, 0.72, og);
+    const og = add('O', 0.74, -1.88, 0.28, cb);
+    add('H', 1.26, -1.62, 0.48, og);
   } else if (abbr === 'CYS') {
-    const sg = add('S', 0.82, -1.92, 0.56, cb);
-    if (pH < SIDE_PKA.CYS) add('H', 1.38, -1.62, 0.78, sg);
+    const sg = add('S', 0.84, -1.96, 0.30, cb);
+    add('H', 1.40, -1.68, 0.52, sg, { phRole: 'r_acid', pKa: SIDE_PKA.CYS });
   } else if (abbr === 'THR') {
-    const og = add('O', -0.78, -1.82, 0.55, cb);
-    add('H', -1.28, -1.52, 0.75, og);
-    add('C', 0.82, -1.86, 0.48, cb);
+    const og = add('O', -0.78, -1.86, 0.30, cb);
+    add('H', -1.28, -1.58, 0.50, og);
+    add('C', 0.82, -1.90, 0.24, cb);
   } else if (abbr === 'VAL') {
-    add('C', -0.82, -1.92, 0.52, cb);
-    add('C', 0.82, -1.92, 0.52, cb);
+    add('C', -0.82, -1.96, 0.26, cb);
+    add('C', 0.82, -1.96, 0.26, cb);
   } else if (abbr === 'LEU') {
-    const cg = add('C', 0.35, -2.08, 0.55, cb);
-    add('C', -0.45, -2.88, 0.82, cg);
-    add('C', 1.22, -2.62, 0.22, cg);
+    const cg = add('C', 0.35, -2.12, 0.30, cb);
+    add('C', -0.45, -2.92, 0.56, cg);
+    add('C', 1.22, -2.66, 0.02, cg);
   } else if (abbr === 'ILE') {
-    add('C', -0.85, -1.78, 0.62, cb);
-    const cg1 = add('C', 0.78, -1.92, 0.35, cb);
-    add('C', 1.35, -2.78, 0.72, cg1);
+    add('C', -0.85, -1.82, 0.36, cb);
+    const cg1 = add('C', 0.78, -1.96, 0.12, cb);
+    add('C', 1.35, -2.82, 0.48, cg1);
   } else if (abbr === 'MET') {
-    const cg = add('C', 0.52, -2.02, 0.45, cb);
-    const sd = add('S', -0.18, -2.92, 0.78, cg);
-    add('C', 0.75, -3.55, 1.05, sd);
+    const cg = add('C', 0.52, -2.06, 0.22, cb);
+    const sd = add('S', -0.18, -2.96, 0.52, cg);
+    add('C', 0.75, -3.58, 0.78, sd);
   } else if (abbr === 'ASP') {
-    const cg = add('C', 0.35, -2.10, 0.52, cb);
-    add('O', -0.42, -2.80, 0.78, cg);
-    const o2 = add('O', 1.22, -2.42, 0.35, cg);
-    if (pH < SIDE_PKA.ASP) add('H', 1.72, -2.05, 0.25, o2);
+    const cg = add('C', 0.35, -2.14, 0.26, cb);
+    add('O', -0.42, -2.84, 0.52, cg, { order: 2 });
+    const o2 = add('O', 1.22, -2.46, 0.12, cg);
+    add('H', 1.72, -2.08, 0.02, o2, { phRole: 'r_acid', pKa: SIDE_PKA.ASP });
   } else if (abbr === 'ASN') {
-    const cg = add('C', 0.35, -2.10, 0.52, cb);
-    add('O', -0.42, -2.80, 0.78, cg);
-    const nd = add('N', 1.22, -2.42, 0.35, cg);
-    add('H', 1.75, -2.05, 0.20, nd);
-    add('H', 1.35, -3.12, 0.42, nd);
+    const cg = add('C', 0.35, -2.14, 0.26, cb);
+    add('O', -0.42, -2.84, 0.52, cg, { order: 2 });
+    const nd = add('N', 1.22, -2.46, 0.12, cg);
+    add('H', 1.75, -2.08, -0.04, nd);
+    add('H', 1.35, -3.16, 0.18, nd);
   } else if (abbr === 'GLU') {
-    const cg = add('C', 0.45, -2.05, 0.45, cb);
-    const cd = add('C', -0.12, -2.96, 0.74, cg);
-    add('O', -0.95, -3.45, 0.92, cd);
-    const o2 = add('O', 0.78, -3.48, 0.78, cd);
-    if (pH < SIDE_PKA.GLU) add('H', 1.25, -3.12, 0.92, o2);
+    const cg = add('C', 0.45, -2.08, 0.22, cb);
+    const cd = add('C', -0.12, -2.98, 0.48, cg);
+    add('O', -0.95, -3.48, 0.66, cd, { order: 2 });
+    const o2 = add('O', 0.78, -3.50, 0.52, cd);
+    add('H', 1.26, -3.14, 0.66, o2, { phRole: 'r_acid', pKa: SIDE_PKA.GLU });
   } else if (abbr === 'GLN') {
-    const cg = add('C', 0.45, -2.05, 0.45, cb);
-    const cd = add('C', -0.12, -2.96, 0.74, cg);
-    add('O', -0.95, -3.45, 0.92, cd);
-    const ne = add('N', 0.78, -3.48, 0.78, cd);
-    add('H', 1.32, -3.12, 0.92, ne);
-    add('H', 0.78, -4.18, 0.65, ne);
+    const cg = add('C', 0.45, -2.08, 0.22, cb);
+    const cd = add('C', -0.12, -2.98, 0.48, cg);
+    add('O', -0.95, -3.48, 0.66, cd, { order: 2 });
+    const ne = add('N', 0.78, -3.50, 0.52, cd);
+    add('H', 1.32, -3.14, 0.66, ne);
+    add('H', 0.78, -4.20, 0.40, ne);
   } else if (abbr === 'LYS') {
-    const cg = add('C', 0.45, -2.02, 0.42, cb);
-    const cd = add('C', -0.10, -2.92, 0.65, cg);
-    const ce = add('C', 0.48, -3.82, 0.85, cd);
-    const nz = add('N', -0.08, -4.65, 1.05, ce);
-    add('H', -0.68, -4.85, 1.15, nz);
-    add('H', 0.45, -5.12, 1.18, nz);
-    if (pH < SIDE_PKA.LYS) add('H', -0.20, -4.85, 0.42, nz);
+    const cg = add('C', 0.45, -2.06, 0.18, cb);
+    const cd = add('C', -0.10, -2.96, 0.40, cg);
+    const ce = add('C', 0.48, -3.86, 0.58, cd);
+    const nz = add('N', -0.08, -4.68, 0.78, ce);
+    add('H', -0.68, -4.88, 0.88, nz);
+    add('H', 0.45, -5.15, 0.90, nz);
+    add('H', -0.20, -4.88, 0.16, nz, { phRole: 'r_base', pKa: SIDE_PKA.LYS });
   } else if (abbr === 'ARG') {
-    const cg = add('C', 0.45, -2.00, 0.42, cb);
-    const cd = add('C', -0.08, -2.90, 0.62, cg);
-    const ne = add('N', 0.48, -3.72, 0.80, cd);
-    const cz = add('C', -0.05, -4.58, 0.98, ne);
-    const nh1 = add('N', -0.98, -4.82, 1.08, cz);
-    const nh2 = add('N', 0.62, -5.32, 1.08, cz);
-    if (pH < SIDE_PKA.ARG) {
-      add('H', -1.45, -4.45, 1.18, nh1);
-      add('H', 1.25, -5.22, 1.18, nh2);
-    }
+    const cg = add('C', 0.45, -2.04, 0.18, cb);
+    const cd = add('C', -0.08, -2.94, 0.38, cg);
+    const ne = add('N', 0.48, -3.76, 0.54, cd);
+    add('H', 1.12, -3.72, 0.58, ne);
+    const cz = add('C', -0.05, -4.62, 0.72, ne);
+    const nh1 = add('N', -0.98, -4.86, 0.82, cz, { order: 2 });
+    const nh2 = add('N', 0.62, -5.36, 0.82, cz);
+    add('H', -1.46, -4.48, 0.90, nh1);
+    add('H', -1.24, -5.52, 0.86, nh1, { phRole: 'r_base', pKa: SIDE_PKA.ARG });
+    add('H', 1.24, -5.26, 0.90, nh2);
+    add('H', 0.36, -6.02, 0.86, nh2);
   } else if (abbr === 'PRO') {
-    const cg = add('C', -0.82, -1.85, 0.15, cb);
-    const cd = add('C', -1.48, -0.95, -0.18, cg);
-    link(cd, 1); // fecha anel pirrolidina no nitrogênio α (índice 1)!
+    const cg = add('C', -0.88, -1.72, -0.35, cb);
+    const cd = add('C', -1.45, -0.78, -0.78, cg);
+    link(cd, 1, 1); // fecha anel pirrolidina no nitrogênio α (amina secundária)!
   } else if (abbr === 'PHE' || abbr === 'TYR') {
     const r = 0.84;
-    const cx = 0.25; const cy = -2.42; const cz = 0.55;
+    const cx = 0.25; const cy = -2.48; const cz = 0.30;
     const ring = [];
     for (let k = 0; k < 6; k++) {
       const a = (k / 6) * Math.PI * 2 + Math.PI / 2;
-      const idx = add('C', cx + Math.cos(a) * r, cy + Math.sin(a) * r, cz + Math.cos(a) * 0.12, k === 0 ? cb : ring[k - 1]);
+      const idx = add('C', cx + Math.cos(a) * r, cy + Math.sin(a) * r, cz + Math.cos(a) * 0.10, k === 0 ? cb : ring[k - 1]);
       ring.push(idx);
     }
     link(ring[5], ring[0]);
+    aromaticRings.push({ center: [cx, cy, cz], radius: 0.50 });
     if (abbr === 'TYR') {
       const oh = add('O', cx, cy - r - 0.72, cz, ring[3]);
-      if (pH < SIDE_PKA.TYR) add('H', cx + 0.52, cy - r - 0.95, cz + 0.12, oh);
+      add('H', cx + 0.52, cy - r - 0.95, cz + 0.10, oh, { phRole: 'r_acid', pKa: SIDE_PKA.TYR });
     }
   } else if (abbr === 'HIS') {
-    const cg = add('C', 0.22, -2.05, 0.46, cb);
-    const nd1 = add('N', -0.58, -2.65, 0.62, cg);
-    const ce1 = add('C', -0.25, -3.52, 0.78, nd1);
-    const ne2 = add('N', 0.68, -3.46, 0.74, ce1);
-    const cd2 = add('C', 0.95, -2.55, 0.54, ne2);
+    const cg = add('C', 0.22, -2.08, 0.22, cb);
+    const nd1 = add('N', -0.58, -2.68, 0.36, cg);
+    const ce1 = add('C', -0.25, -3.55, 0.50, nd1);
+    const ne2 = add('N', 0.68, -3.49, 0.48, ce1);
+    const cd2 = add('C', 0.95, -2.58, 0.30, ne2);
     link(cd2, cg);
-    if (pH < SIDE_PKA.HIS) add('H', -1.18, -2.42, 0.68, nd1);
+    add('H', 1.18, -3.96, 0.58, ne2);
+    add('H', -1.18, -2.46, 0.42, nd1, { phRole: 'r_base', pKa: SIDE_PKA.HIS });
+    aromaticRings.push({ center: [0.20, -2.88, 0.38], radius: 0.38 });
   } else if (abbr === 'TRP') {
-    const cg = add('C', 0.18, -2.02, 0.44, cb);
-    const cd1 = add('C', -0.68, -2.58, 0.58, cg);
-    const ne1 = add('N', -0.35, -3.46, 0.72, cd1);
-    const ce2 = add('C', 0.62, -3.40, 0.68, ne1);
-    const cd2 = add('C', 0.92, -2.48, 0.52, ce2);
+    const cg = add('C', 0.18, -2.06, 0.20, cb);
+    const cd1 = add('C', -0.68, -2.62, 0.34, cg);
+    const ne1 = add('N', -0.35, -3.50, 0.46, cd1);
+    add('H', -0.82, -4.02, 0.56, ne1);
+    const ce2 = add('C', 0.62, -3.44, 0.44, ne1);
+    const cd2 = add('C', 0.92, -2.52, 0.28, ce2);
     link(cd2, cg);
-    const cz2 = add('C', 1.32, -4.12, 0.80, ce2);
-    const ch2 = add('C', 2.25, -3.88, 0.74, cz2);
-    const cz3 = add('C', 2.52, -2.96, 0.58, ch2);
-    const ce3 = add('C', 1.85, -2.26, 0.46, cz3);
+    const cz2 = add('C', 1.32, -4.16, 0.54, ce2);
+    const ch2 = add('C', 2.25, -3.92, 0.48, cz2);
+    const cz3 = add('C', 2.52, -3.00, 0.34, ch2);
+    const ce3 = add('C', 1.85, -2.30, 0.22, cz3);
     link(ce3, cd2);
+    aromaticRings.push({ center: [0.14, -2.84, 0.34], radius: 0.38 });
+    aromaticRings.push({ center: [1.58, -3.22, 0.38], radius: 0.48 });
   }
-  return { atoms, bonds };
+  void pH;
+  return { atoms, bonds, aromaticRings };
 }
 
 function buildSingleAaMolecule(THREE, { abbr = 'ALA', pH = 7.4, repr = 'ballstick', chirality = 'L', detailLevel = 'intermediate' }, matBank, pool) {
   const grp = new THREE.Group();
   const isCpk = repr === 'cpk';
   const isBasic = detailLevel === 'basic';
+  const isPro = abbr === 'PRO';
   const mirrorX = chirality === 'D' ? -1 : 1;
-  const cpkCols = matBank.palette.cbSafe ? CPK_HEX_CB : CPK_HEX;
+  const cpkBase = matBank.palette.cbSafe ? CPK_HEX_CB : CPK_HEX;
+  const cpkCols = { ...cpkBase, C: matBank.palette.dark ? '#94a3b8' : '#475569' };
 
-  // Backbone tetraédrico em torno do Cα [0,0,0] (ângulo ~109,5°)
+  // Tetraedro regular exato (109,47°) em torno de Cα [0,0,0] com CIP (S) = L-enantiômero:
+  // u_R=(0,-1,0), u_H=(0,+1/3,+0.9428) [frente], u_N=(-0.8165,+1/3,-0.4714), u_C=(+0.8165,+1/3,-0.4714)
   const baseAtoms = [
     { el: 'C', pos: [0, 0, 0], label: 'Carbono α (Cα · centro quiral 109,5°)' },
-    { el: 'N', pos: [-1.18 * mirrorX, 0.62, 0.34], label: pH < 9.4 ? 'Grupo Amino (⁺H₃N)' : 'Grupo Amino (H₂N)' },
-    { el: 'C', pos: [1.18 * mirrorX, 0.62, 0.34], label: 'Carbono Carboxílico' },
-    { el: 'O', pos: [1.98 * mirrorX, 0.18, 0.72], label: 'Oxigênio Carbonila (=O)' },
-    { el: 'O', pos: [1.26 * mirrorX, 1.56, -0.08], label: pH > 2.2 ? 'Carboxilato (–COO⁻)' : 'Carboxila (–COOH)' }
+    { el: 'N', pos: [-1.18 * mirrorX, 0.48, -0.68], label: isPro ? 'Grupo Imina Secundária (Pro)' : (pH < 9.4 ? 'Grupo Amino (⁺H₃N)' : 'Grupo Amino (H₂N)') },
+    { el: 'C', pos: [1.22 * mirrorX, 0.50, -0.70], label: 'Carbono Carboxílico' },
+    { el: 'O', pos: [2.02 * mirrorX, 0.14, -1.25], label: 'Oxigênio Carbonila (=O)' },
+    { el: 'O', pos: [1.36 * mirrorX, 1.48, -0.25], label: pH > 2.2 ? 'Carboxilato (–COO⁻)' : 'Carboxila (–COOH)' }
   ];
-  const baseBonds = [[0, 1], [0, 2], [2, 3], [2, 4]];
+  const baseBonds = [[0, 1, 1], [0, 2, 1], [2, 3, 2], [2, 4, 1]];
 
   const side = buildSideChainCoords(abbr, pH);
   const allAtoms = [
     ...baseAtoms,
-    ...side.atoms.map((a) => ({ el: a.el, pos: [a.pos[0] * mirrorX, a.pos[1], a.pos[2]], label: `Cadeia lateral R (${abbr})` }))
+    ...side.atoms.map((a) => ({ ...a, pos: [a.pos[0] * mirrorX, a.pos[1], a.pos[2]], label: `Cadeia lateral R (${abbr})` }))
   ];
   const allBonds = [...baseBonds, ...side.bonds];
 
-  // Hidrogênio α (apontando para trás completando o tetraedro) + prótons de pH no N/O
+  // Hidrogênio α apontando para FRENTE (+z) -> completa tetraedro 109,47° e garante quiralidade L verdadeira!
   const hAlphaIdx = allAtoms.length;
-  allAtoms.push({ el: 'H', pos: [0, 0.42, -0.96], label: 'Hidrogênio α (–H)' });
-  allBonds.push([0, hAlphaIdx]);
+  allAtoms.push({ el: 'H', pos: [0, 0.36, 1.02], label: 'Hidrogênio α (–H)' });
+  allBonds.push([0, hAlphaIdx, 1]);
 
   if (!isBasic) {
-    if (pH < 9.4) {
-      const hN1 = allAtoms.length;
-      allAtoms.push({ el: 'H', pos: [-1.62 * mirrorX, 1.12, 0.68], label: 'Próton NH₃⁺' });
-      allBonds.push([1, hN1]);
+    // Prótons permanentes + próton titulável no grupo α-amino (Prolina = amina secundária: 1 fixo + 1 titulável!)
+    const hN1 = allAtoms.length;
+    allAtoms.push({ el: 'H', pos: [-1.52 * mirrorX, 1.02, -0.20], label: isPro ? 'Hidrogênio Imina (Pro)' : 'Hidrogênio Amino' });
+    allBonds.push([1, hN1, 1]);
+    if (!isPro) {
+      const hN2 = allAtoms.length;
+      allAtoms.push({ el: 'H', pos: [-1.72 * mirrorX, -0.04, -1.04], label: 'Hidrogênio Amino' });
+      allBonds.push([1, hN2, 1]);
     }
-    if (pH <= 2.2) {
-      const hO = allAtoms.length;
-      allAtoms.push({ el: 'H', pos: [1.92 * mirrorX, 1.92, -0.22], label: 'Próton –COOH (pH ácido)' });
-      allBonds.push([4, hO]);
-    }
+    const hN3 = allAtoms.length;
+    allAtoms.push({ el: 'H', pos: [-0.94 * mirrorX, 0.94, -1.32], label: isPro ? 'Próton ⁺H₂N (Pro)' : 'Próton ⁺H₃N', phRole: 'n_proton', pKa: isPro ? 10.6 : 9.4 });
+    allBonds.push([1, hN3, 1]);
+
+    // Próton titulável na carboxila (pKa ~2.2)
+    const hO = allAtoms.length;
+    allAtoms.push({ el: 'H', pos: [1.96 * mirrorX, 1.88, -0.36], label: 'Próton –COOH (pH ácido)', phRole: 'c_proton', pKa: 2.2 });
+    allBonds.push([4, hO, 1]);
   }
 
   const matCache = {};
@@ -195,10 +241,9 @@ function buildSingleAaMolecule(THREE, { abbr = 'ALA', pH = 7.4, repr = 'ballstic
   };
 
   const mtx = new THREE.Matrix4();
-  const qId = new THREE.Quaternion();
-  const scV = new THREE.Vector3();
+  const phAtoms = [];
+  const atomMeshes = [];
 
-  // Átomos
   allAtoms.forEach((a, idx) => {
     const r = (CPK_RAD[a.el] || 0.30) * (isCpk ? 2.15 : 1.0);
     const mesh = new THREE.Mesh(pool.sphereMed, getElMat(a.el));
@@ -210,38 +255,117 @@ function buildSingleAaMolecule(THREE, { abbr = 'ALA', pH = 7.4, repr = 'ballstic
         kind: idx === 0 ? 'ca' : 'atom',
         label: a.label || `${a.el} (${abbr})`,
         title: `${abbr} · Átomo ${a.el}`,
-        subtitle: `${chirality}-enantiômero · pH ${pH.toFixed(1)}`,
+        subtitle: `${chirality}-enantiômero · pH ${Number(pH).toFixed(1)}`,
         body: a.label || 'Átomo da estrutura tridimensional do aminoácido.'
       }
     };
+    if (a.phRole) {
+      mesh.userData.phRole = a.phRole;
+      mesh.userData.pKa = a.pKa;
+      phAtoms.push({ mesh, bondMeshes: [], phRole: a.phRole, pKa: a.pKa });
+    }
     grp.add(mesh);
+    atomMeshes.push(mesh);
   });
 
-  // Ligações covalentes (omitidas no modo CPK puro)
+  // Ligações covalentes simples & duplas (omitidas no modo CPK puro)
   if (!isCpk && allBonds.length) {
-    const bInst = new THREE.InstancedMesh(pool.cylUnit, matBank.backbone, allBonds.length);
+    const staticSegs = [];
+    const phAtomByIdx = new Map();
+    allAtoms.forEach((a, idx) => {
+      if (a.phRole) phAtomByIdx.set(idx, phAtoms.find((p) => p.mesh === atomMeshes[idx]));
+    });
+
     for (let i = 0; i < allBonds.length; i++) {
-      const a = allAtoms[allBonds[i][0]];
-      const b = allAtoms[allBonds[i][1]];
+      const [iA, iB, order = 1] = allBonds[i];
+      const a = allAtoms[iA];
+      const b = allAtoms[iB];
       if (!a || !b) continue;
-      placeCylinderMatrix(
-        THREE,
-        mtx,
-        new THREE.Vector3(...a.pos),
-        new THREE.Vector3(...b.pos),
-        0.095
-      );
-      bInst.setMatrixAt(i, mtx);
+      const vA = new THREE.Vector3(...a.pos);
+      const vB = new THREE.Vector3(...b.pos);
+      const phOwner = phAtomByIdx.get(iB) || phAtomByIdx.get(iA);
+      if (phOwner) {
+        const bm = new THREE.Mesh(pool.cylUnit, matBank.backbone);
+        placeCylinderMatrix(THREE, mtx, vA, vB, 0.085);
+        bm.applyMatrix4(mtx);
+        grp.add(bm);
+        phOwner.bondMeshes.push(bm);
+      } else if (order === 2) {
+        const dir = new THREE.Vector3().subVectors(vB, vA).normalize();
+        const perp = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 0, 1));
+        if (perp.lengthSq() < 0.01) perp.crossVectors(dir, new THREE.Vector3(0, 1, 0));
+        perp.normalize().multiplyScalar(0.055);
+        staticSegs.push([vA.clone().add(perp), vB.clone().add(perp), 0.056]);
+        staticSegs.push([vA.clone().sub(perp), vB.clone().sub(perp), 0.056]);
+      } else {
+        staticSegs.push([vA, vB, 0.092]);
+      }
     }
-    bInst.instanceMatrix.needsUpdate = true;
-    grp.add(bInst);
+
+    if (staticSegs.length) {
+      const bInst = new THREE.InstancedMesh(pool.cylUnit, matBank.backbone, staticSegs.length);
+      for (let i = 0; i < staticSegs.length; i++) {
+        placeCylinderMatrix(THREE, mtx, staticSegs[i][0], staticSegs[i][1], staticSegs[i][2]);
+        bInst.setMatrixAt(i, mtx);
+      }
+      bInst.instanceMatrix.needsUpdate = true;
+      grp.add(bInst);
+    }
+
+    // Anel aromático interno sutil para Phe/Tyr/Trp/His
+    for (const ring of side.aromaticRings || []) {
+      const torus = new THREE.Mesh(new THREE.TorusGeometry(ring.radius, 0.042, 8, 24), matBank.disulfide);
+      torus.position.set(ring.center[0] * mirrorX, ring.center[1], ring.center[2]);
+      grp.add(torus);
+    }
   }
-  void scV; void qId;
-  return { grp, achiral: Boolean(side.achiral) };
+
+  return {
+    grp,
+    achiral: Boolean(side.achiral),
+    phAtoms,
+    atomMeshes,
+    backbonePos: {
+      ca: baseAtoms[0].pos,
+      n: baseAtoms[1].pos,
+      c: baseAtoms[2].pos,
+      hAlpha: allAtoms[hAlphaIdx].pos,
+      cb: side.atoms[0]?.pos ? [side.atoms[0].pos[0] * mirrorX, side.atoms[0].pos[1], side.atoms[0].pos[2]] : [0, -1.02, 0]
+    }
+  };
 }
 
 export function getAminoAcid3dTopologyKey(opts = {}) {
-  return `${opts.abbr || 'ALA'}|${opts.wildAbbr || ''}|${opts.repr || 'ballstick'}|${opts.showMirror ? 1 : 0}|${Number(opts.pH ?? 7.4).toFixed(1)}|${opts.detailLevel || 'intermediate'}`;
+  return `${opts.abbr || 'ALA'}|${opts.wildAbbr || ''}|${opts.repr || 'ballstick'}|${opts.showMirror ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
+}
+
+export function updateAminoAcid3dState(group, opts = {}) {
+  if (!group?.userData) return;
+  const ud = group.userData;
+  const ph = Number.isFinite(Number(opts.pH)) ? Number(opts.pH) : (ud.pH ?? 7.4);
+  ud.pH = ph;
+  const phAtoms = ud.phAtoms || [];
+  for (let i = 0; i < phAtoms.length; i++) {
+    const it = phAtoms[i];
+    const vis = ph < (it.pKa ?? 7.0);
+    it.mesh.visible = vis;
+    for (const bm of it.bondMeshes) bm.visible = vis;
+  }
+  const atomMeshes = ud.atomMeshes || [];
+  for (let i = 0; i < atomMeshes.length; i++) {
+    const pm = atomMeshes[i]?.userData?.pickMeta;
+    if (pm?.subtitle && pm.subtitle.includes('pH ')) {
+      pm.subtitle = pm.subtitle.replace(/pH\s+[\d.]+/, `pH ${ph.toFixed(1)}`);
+    }
+  }
+  if (Array.isArray(ud.legend) && ud.legend.length >= 4 && ud.code) {
+    ud.legend[3].label = formatChargeBadge(ud.code, ph);
+  }
+  const isPro = ud.code === 'PRO';
+  const nAnno = (ud.annotations || []).find((a) => a.id === 'aa-n');
+  if (nAnno) nAnno.label = isPro ? (ph < 10.6 ? '⁺H₂N (Imina)' : 'HN (Imina)') : (ph < 9.4 ? '⁺H₃N (Amina)' : 'H₂N (Amina)');
+  const cAnno = (ud.annotations || []).find((a) => a.id === 'aa-c');
+  if (cAnno) cAnno.label = ph > 2.2 ? 'COO⁻ (Carboxilato)' : 'COOH (Ácido)';
 }
 
 export function buildAminoAcid3dScene(THREE, opts = {}, matBank) {
@@ -272,70 +396,93 @@ export function buildAminoAcid3dScene(THREE, opts = {}, matBank) {
   }
 
   const molRoot = new THREE.Group();
-  molRoot.userData.animRole = 'aa-spin';
   const main = buildSingleAaMolecule(THREE, { abbr: code, pH, repr, chirality: 'L', detailLevel }, matBank, pool);
+  const allPhAtoms = [...main.phAtoms];
+  const allAtomMeshes = [...main.atomMeshes];
+  const isWtMut = Boolean(!showMirror && wildAbbr && wildAbbr.toUpperCase() !== code);
 
   if (showMirror) {
     main.grp.position.x = -2.25;
     const mirror = buildSingleAaMolecule(THREE, { abbr: code, pH, repr, chirality: 'D', detailLevel }, matBank, pool);
     mirror.grp.position.x = 2.25;
-    const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.04, 5.2),
-      matBank.makeEnzymeShell(pal.iridescentEnd, { opacity: 0.28 })
-    );
+    allPhAtoms.push(...mirror.phAtoms);
+    allAtomMeshes.push(...mirror.atomMeshes);
+    const planeMat = matBank.makeEnzymeShell(pal.iridescentEnd, { opacity: 0.24 });
+    planeMat.side = THREE.DoubleSide;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 5.2), planeMat);
     plane.rotation.y = Math.PI / 2;
-    plane.scale.set(120, 1, 1);
     molRoot.add(main.grp, mirror.grp, plane);
-  } else if (wildAbbr && wildAbbr.toUpperCase() !== code) {
+  } else if (isWtMut) {
     const wt = buildSingleAaMolecule(THREE, { abbr: wildAbbr.toUpperCase(), pH, repr, chirality: 'L', detailLevel }, matBank, pool);
     wt.grp.position.x = -2.35;
     main.grp.position.x = 2.35;
+    allPhAtoms.push(...wt.phAtoms);
+    allAtomMeshes.push(...wt.atomMeshes);
     molRoot.add(wt.grp, main.grp);
   } else {
     molRoot.add(main.grp);
   }
 
   // Halo hidrofóbico / polar no Nível Avançado
-  if (detailLevel === 'advanced' && !showMirror && !wildAbbr) {
+  if (detailLevel === 'advanced' && !showMirror && !isWtMut) {
     const halo = new THREE.Mesh(
       new THREE.SphereGeometry(2.35, 18, 14),
       matBank.makeEnzymeShell(type.toLowerCase().includes('polar') && !type.toLowerCase().includes('apolar') ? pal.polar : pal.apolar, { opacity: 0.10 })
     );
-    halo.position.set(0, -1.1, 0.25);
+    halo.position.set(0, -1.1, 0.15);
     halo.renderOrder = 2;
     molRoot.add(halo);
   }
 
+  // Âncoras vivas dentro de molRoot (acompanham órbita / Auto-girar!)
+  const makeAnchor = (x, y, z) => {
+    const o = new THREE.Object3D();
+    o.position.set(x, y, z);
+    molRoot.add(o);
+    return o;
+  };
+
   group.add(molRoot);
-  const chargeLabel = pH <= 2.2 ? 'Forma Catiônica (+1)' : (pH >= 9.4 ? 'Forma Aniônica (−1)' : 'Zwitterion (pH 7,4)');
-  group.userData.annotations = showMirror
-    ? [
-      { id: 'aa-l', anchor: [-2.25, 1.45, 0], label: `L-${code} (Natural)`, colorHex: pal.accent, priority: 1 },
-      { id: 'aa-d', anchor: [2.25, 1.45, 0], label: main.achiral ? `${code} (Aquiral)` : `D-${code} (Espelho)`, colorHex: pal.strandLag, priority: 1 }
-    ]
-    : [
-      { id: 'aa-ca', anchor: [0, 0.25, 0], label: 'Cα (Tetraedro 109,5°)', basicLabel: 'Centro Cα', colorHex: pal.accent, priority: 1 },
-      { id: 'aa-n', anchor: [-1.18, 0.95, 0.34], label: pH < 9.4 ? '⁺H₃N (Amina)' : 'H₂N (Amina)', basicLabel: 'Grupo Amina', colorHex: pal.basic, priority: 1 },
-      { id: 'aa-c', anchor: [1.45, 1.25, 0.34], label: pH > 2.2 ? 'COO⁻ (Carboxilato)' : 'COOH (Ácido)', basicLabel: 'Grupo Ácido', colorHex: pal.danger, priority: 1 },
-      { id: 'aa-r', anchor: [0.2, -1.85, 0.45], label: `Cadeia R (${code})`, basicLabel: 'Cadeia Lateral R', colorHex: pal.apolar, priority: 2 }
+  group.userData.code = code;
+  group.userData.pH = pH;
+  group.userData.phAtoms = allPhAtoms;
+  group.userData.atomMeshes = allAtomMeshes;
+  group.userData.backbonePos = main.backbonePos;
+
+  if (showMirror) {
+    group.userData.annotations = [
+      { id: 'aa-l', anchor: makeAnchor(-2.25, 1.55, 0), label: `L-${code} (Natural · S)`, colorHex: pal.accent, priority: 1 },
+      { id: 'aa-d', anchor: makeAnchor(2.25, 1.55, 0), label: main.achiral ? `${code} (Aquiral)` : `D-${code} (Espelho · R)`, colorHex: pal.strandLag, priority: 1 }
     ];
+  } else if (isWtMut) {
+    group.userData.annotations = [
+      { id: 'aa-wt', anchor: makeAnchor(-2.35, 1.55, 0), label: `WT: L-${wildAbbr.toUpperCase()}`, colorHex: pal.accent, priority: 1 },
+      { id: 'aa-mut', anchor: makeAnchor(2.35, 1.55, 0), label: `Mutante: L-${code}`, colorHex: pal.danger, priority: 1 }
+    ];
+  } else {
+    group.userData.annotations = [
+      { id: 'aa-ca', anchor: makeAnchor(0, 0.25, 0), label: 'Cα (Tetraedro 109,5°)', basicLabel: 'Centro Cα', colorHex: pal.accent, priority: 1 },
+      { id: 'aa-n', anchor: makeAnchor(-1.18, 0.95, -0.68), label: code === 'PRO' ? '⁺H₂N (Imina)' : '⁺H₃N (Amina)', basicLabel: 'Grupo Amina', colorHex: pal.basic, priority: 1 },
+      { id: 'aa-c', anchor: makeAnchor(1.45, 1.25, -0.55), label: 'COO⁻ (Carboxilato)', basicLabel: 'Grupo Ácido', colorHex: pal.danger, priority: 1 },
+      { id: 'aa-r', anchor: makeAnchor(0.2, -1.85, 0.25), label: `Cadeia R (${code})`, basicLabel: 'Cadeia Lateral R', colorHex: pal.apolar, priority: 2 }
+    ];
+  }
+
   group.userData.legend = [
-    { label: 'C', colorHex: '#475569' },
+    { label: 'C', colorHex: pal.dark ? '#94a3b8' : '#475569' },
     { label: 'N', colorHex: pal.basic },
     { label: 'O', colorHex: pal.danger },
-    { label: chargeLabel, colorHex: pal.accent, minLevel: 'advanced' }
+    { label: formatChargeBadge(code, pH), colorHex: pal.accent, minLevel: 'intermediate' }
   ];
   group.userData.focusPresets = [
-    { label: 'Visão Geral', target: [0, -0.5, 0], radius: showMirror || wildAbbr ? 11.5 : 8.2 },
+    { label: 'Visão Geral', target: [0, -0.5, 0], radius: showMirror || isWtMut ? 11.5 : 8.2 },
     { label: 'Centro Cα', target: [0, 0.1, 0], radius: 4.5, advancedOnly: true }
   ];
 
+  updateAminoAcid3dState(group, { pH });
   return group;
 }
 
-export function updateAminoAcid3dFrame(group, dt) {
-  if (!group) return;
-  group.children.forEach((c) => {
-    if (c.userData?.animRole === 'aa-spin') c.rotation.y += dt * 0.22;
-  });
+export function updateAminoAcid3dFrame(_group, _dt) {
+  // Sem giro forçado incondicional: respeita o botão "Auto-girar" do palco 3D!
 }

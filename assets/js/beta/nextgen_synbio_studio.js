@@ -179,7 +179,7 @@ export function mountSynbioSubtab({ getContext, onApplyEditedDna, exportSvgAsPng
     const key = ggSel?.value || 'moclo_valid';
     const preset = GOLDEN_GATE_PRESETS[key] || GOLDEN_GATE_PRESETS.moclo_valid;
     const res = simulateGoldenGateAssembly(preset.parts, { enzyme: preset.enzyme });
-    lastGg3dPayload = { mode: 'goldengate', valid: res.valid, enzyme: res.enzyme, parts: preset.parts };
+    lastGg3dPayload = { mode: 'goldengate', valid: res.valid, enzyme: res.enzyme, parts: preset.parts, errors: res.errors || [] };
     renderGoldenGatePlasmidSvg(ggSvgHost, res, preset.parts);
     if (gg3dCtrl?.getMode() === '3d') gg3dCtrl.render(lastGg3dPayload);
     if (ggOut) {

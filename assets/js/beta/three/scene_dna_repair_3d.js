@@ -1,15 +1,20 @@
 /**
  * assets/js/beta/three/scene_dna_repair_3d.js
  * Expansão E5: Reparo de DNA (NER, MMR, BER, HR, NHEJ) & Letalidade Sintética (BRCA1/2 × PARPi) em 3D:
- * - Distorção física real do B-DNA: dobra ~30° por dímero de timina UV (NER), bolha mismatch (MMR),
- *   base oxidada ejetada 8-oxoG (BER), quebra dupla DSB + anéis Ku70/Ku80 (NHEJ),
- *   invasão de fita D-loop por filamento RAD51/BRCA2 (HR) e PARP1-trapping em Letalidade Sintética!
+ * - Todas as 5 vias renderizam sua lesão e maquinaria específicas MESMO quando PARPi está ativo!
+ * - Diferenciação clínica completa: BRCA⁺/⁺ (wt), Portador BRCA⁺/⁻ (het · janela terapêutica),
+ *   BRCA⁻/⁻ sem PARPi (compensado por BER/PARP1) e BRCA⁻/⁻ + PARPi (Letalidade Sintética).
+ * - Enzimas avançadas por LOD (XPG/ERCC1, APE1/Pol β, MutLα/EXO1, DNA-PKcs/Ligase IV, dsDNA D-loop HR).
  */
 
 import { buildOrganicSurfaceGeometry, addDnaBasePairVisuals } from './mol_primitives_3d.js';
 
 export function getDnaRepair3dTopologyKey(opts = {}) {
   return `${opts.pathway || 'MMR'}|${opts.brcaStatus || 'wt'}|${opts.parpi ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
+}
+
+export function updateDnaRepair3dState(_group, _opts = {}) {
+  // Mudanças estruturais usam topologyKey
 }
 
 export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
@@ -23,8 +28,11 @@ export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
   const group = new THREE.Group();
   const pal = matBank.palette;
   const isBasic = detailLevel === 'basic';
+  const isAdv = detailLevel === 'advanced';
   const pw = String(pathway || 'MMR').toUpperCase();
-  const isLethal = parpi && brcaStatus === 'hom';
+  const isHom = brcaStatus === 'hom';
+  const isHet = brcaStatus === 'het';
+  const isLethal = Boolean(parpi && isHom);
 
   // 1. Dupla-hélice B-DNA com distorção física específica da lesão!
   const n = 24;
@@ -44,9 +52,7 @@ export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
     if (isBreakGap) continue;
     const shiftX = isDsb ? (i < 11 ? -0.55 : 0.55) : 0;
     const x = xBase + shiftX;
-    // Dobra física de ~30° no eixo do DNA em NER (dímero de timina UV)!
     const kinkY = pw === 'NER' ? (1.25 - Math.abs(i - 11.5) * 0.14) : 0;
-    // Bulge local em MMR (mismatch)
     const bulge = pw === 'MMR' && Math.abs(i - 11.5) < 2.2 ? 0.36 : 0;
     const ang = i * 0.60;
     const r = 0.64 + bulge;
@@ -58,7 +64,7 @@ export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
 
     const b1 = seq[i % seq.length];
     const isLesion = (i === 11 || i === 12) && !isDsb;
-    pairsData.push({ pA, pB, b1, b2: COMP[b1], isMut: isLesion });
+    pairsData.push({ pA, pB, b1, b2: pw === 'MMR' && i === 11 ? 'T' : COMP[b1], isMut: isLesion });
   }
 
   const addTube = (pts, mat) => {
@@ -72,88 +78,172 @@ export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
   }
   addDnaBasePairVisuals(THREE, group, pairsData, matBank, { detailLevel });
 
-  // 2. Maquinaria Enzimática específica da via + Letalidade Sintética (PARP1-trapping)
+  // 2. Maquinaria Enzimática específica da via (SEMPRE renderizada, sem curto-circuito por parpi!)
   const enzGroup = new THREE.Group();
   enzGroup.userData.animRole = 'repair-enz';
   let mainLabel = 'Complexo de Reparo';
-  let subLabel = pw;
+  const subLabel = pw;
 
-  if (parpi) {
-    // PARP1 aprisionada ("PARP-trapping") sobre a lesão + sinal de colapso se BRCA homozigoto!
-    const parp = new THREE.Mesh(
-      buildOrganicSurfaceGeometry(THREE, [
-        { dir: [0.8, 0.6, 0], r: 0.92, sharp: 1.8 },
-        { dir: [-0.8, -0.5, 0.2], r: 0.85, sharp: 1.8 }
-      ], isBasic ? 1 : 2),
-      matBank.makeBioDomainMat(pal.danger, { roughness: 0.34, sheen: 0.48, vertexColors: true, allowClip: false })
-    );
-    parp.position.set(0, 0.35, 0.35);
-    parp.userData = { pickable: true, pickMeta: { kind: 'parp', label: isLethal ? 'PARP1 Aprisionada + BRCA⁻/⁻ → DSB Letal!' : 'PARP1 Inibida (resgatada por HR BRCA+)', title: 'PARP1-Trapping (Olaparibe)', subtitle: isLethal ? 'Letalidade Sintética Ativa' : 'Célula Normal Resgatada por HR', body: 'O inibidor aprisiona PARP1 no DNA bloqueando SSBR/BER; sem BRCA1/2 funcional (HR), a forquilha colapsa em DSB letal.' } };
-    const drug = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), matBank.atpGlow);
-    drug.position.set(0.55, 0.72, 0.78);
-    enzGroup.add(parp, drug);
-    mainLabel = isLethal ? 'Letalidade Sintética (PARPi + BRCA⁻/⁻)' : 'PARP1-Trapping (HR Resgata)';
-  } else if (pw === 'NER') {
-    // Dímero de timina UV (placa dourada) + complexo XPC/TFIIH abraçando a dobra de 30°
-    const uvDimer = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.32, 0.36), matBank.atpGlow);
-    uvDimer.position.set(0, 1.35, 0.2);
+  if (pw === 'NER') {
+    // Dímero covalente T=T (ciclobutano UV) + XPC/TFIIH + endonucleases XPG & XPF-ERCC1 (advanced)
+    const tGeo = new THREE.SphereGeometry(0.24, 12, 10);
+    const t1 = new THREE.Mesh(tGeo, matBank.atpGlow);
+    t1.position.set(-0.22, 1.38, 0.24);
+    const t2 = new THREE.Mesh(tGeo, matBank.atpGlow);
+    t2.position.set(0.22, 1.38, 0.24);
+    const linkTT = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.20), matBank.hbVal6);
+    linkTT.position.set(0, 1.38, 0.24);
+    const dimerMeta = { kind: 'uv_dimer', label: 'Dímero Covalente de Timina T=T (UV · dobra 30°)', title: 'Dímero de Pirimidina (CPD)', subtitle: 'Lesão volumosa induzida por UV', body: 'Liga covalentemente duas timinas adjacentes dobrando o B-DNA em ~30° e bloqueando replicação/transcrição.' };
+    [t1, t2, linkTT].forEach((m) => { m.userData = { pickable: true, pickMeta: dimerMeta }; });
     const xpc = new THREE.Mesh(
-      buildOrganicSurfaceGeometry(THREE, [{ dir: [0.9, 0.5, -0.2], r: 1.05, sharp: 1.7 }, { dir: [-0.9, -0.5, -0.2], r: 0.95, sharp: 1.7 }], 2),
+      buildOrganicSurfaceGeometry(THREE, [{ dir: [0.9, 0.5, -0.2], r: 1.02, sharp: 1.7 }, { dir: [-0.9, -0.5, -0.2], r: 0.92, sharp: 1.7 }], 2),
       matBank.makeBioDomainMat(pal.accent, { roughness: 0.38, sheen: 0.45, vertexColors: true, allowClip: false })
     );
     xpc.position.set(0, 1.05, -0.55);
-    enzGroup.add(uvDimer, xpc);
-    mainLabel = 'NER (XPC/TFIIH · Dobra UV 30°)';
+    xpc.userData = { pickable: true, pickMeta: { kind: 'xpc', label: 'Complexo XPC–TFIIH (reconhece distorção UV)', title: 'XPC–RAD23B / TFIIH', subtitle: 'Abertura da bolha NER (~24–32 nt)', body: 'XPC detecta a dobra do DNA e recruta a helicase TFIIH (XPB/XPD) para abrir a dupla-hélice.' } };
+    enzGroup.add(t1, t2, linkTT, xpc);
+    if (isAdv) {
+      const cutGeo = new THREE.SphereGeometry(0.28, 12, 10);
+      const xpf = new THREE.Mesh(cutGeo, matBank.makeBioDomainMat(pal.warn, { roughness: 0.35, vertexColors: false, allowClip: false }));
+      xpf.position.set(-1.75, 0.95, 0.28);
+      xpf.userData = { pickable: true, pickMeta: { kind: 'xpf', label: 'Endonuclease XPF–ERCC1 (incisão 5\')', title: 'XPF–ERCC1', subtitle: 'Corte 5\' da lesão NER', body: 'Realiza a incisão a 5\' do dímero UV para excisão do oligonucleotídeo de ~28 nt.' } };
+      const xpg = new THREE.Mesh(cutGeo, matBank.makeBioDomainMat(pal.strandLag, { roughness: 0.35, vertexColors: false, allowClip: false }));
+      xpg.position.set(1.75, 0.95, 0.28);
+      xpg.userData = { pickable: true, pickMeta: { kind: 'xpg', label: 'Endonuclease XPG (incisão 3\')', title: 'XPG', subtitle: 'Corte 3\' da lesão NER', body: 'Realiza a incisão a 3\' do dímero UV completando a excisão do trecho lesionado.' } };
+      enzGroup.add(xpf, xpg);
+    }
+    mainLabel = 'NER (XPC/TFIIH · Dímero UV T=T)';
   } else if (pw === 'BER') {
-    // Base oxidada (8-oxoG) ejetada ("base flipping") + DNA Glicosilase
     const flipped = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), matBank.hbVal6);
     flipped.position.set(0, 1.25, 0.38);
+    flipped.userData = { pickable: true, pickMeta: { kind: '8oxog', label: 'Base Oxidada 8-oxoG (Base Flipping extra-helicoidal)', title: 'Lesão 8-oxoG', subtitle: 'Dano oxidativo (ROS)', body: 'Ejetada para fora da hélice no sítio ativo da DNA glicosilase (OGG1).' } };
     const glyc = new THREE.Mesh(
       buildOrganicSurfaceGeometry(THREE, [{ dir: [0, 0.8, 0.2], r: 0.88, sharp: 1.8 }], 2),
       matBank.makeBioDomainMat(pal.success, { roughness: 0.36, sheen: 0.45, vertexColors: true, allowClip: false })
     );
     glyc.position.set(0, 1.45, -0.25);
+    glyc.userData = { pickable: true, pickMeta: { kind: 'ogg1', label: 'DNA Glicosilase OGG1 (remove base oxidada)', title: 'DNA Glicosilase (OGG1)', subtitle: 'Primeira etapa do BER', body: 'Cliva a ligação N-glicosídica gerando um sítio abásico (AP) processado por APE1 e Pol β.' } };
     enzGroup.add(flipped, glyc);
-    mainLabel = 'BER (DNA Glicosilase · Base Flipping)';
+    if (isAdv) {
+      const polB = new THREE.Mesh(new THREE.SphereGeometry(0.30, 12, 10), matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.36, vertexColors: false, allowClip: false }));
+      polB.position.set(1.45, 0.72, 0.25);
+      polB.userData = { pickable: true, pickMeta: { kind: 'polb', label: 'APE1 + DNA Polimerase β (preenche 1 nt + Ligase III)', title: 'APE1 / Pol β', subtitle: 'Reparo de patch curto (BER)', body: 'APE1 cliva o sítio AP e Pol β reinsere o nucleotídeo correto antes da selagem por XRCC1–LIG3.' } };
+      enzGroup.add(polB);
+    }
+    mainLabel = 'BER (OGG1 Glicosilase · Base Flipping)';
   } else if (pw === 'NHEJ') {
-    // Anéis Ku70/Ku80 abraçando as duas pontas DSB para união direta
     const kuGeo = new THREE.TorusGeometry(0.82, 0.16, 10, 24);
     const kuMat = matBank.makeBioDomainMat(pal.warn, { roughness: 0.35, sheen: 0.45, vertexColors: false, allowClip: false });
+    const kuMeta = { kind: 'ku', label: 'Heterodímero Ku70/Ku80 (protege extremidades DSB)', title: 'Anéis Ku70/Ku80', subtitle: 'Reconhecimento imediato de DSB', body: 'Enlaçam ambas as pontas da quebra dupla e recrutam DNA-PKcs e XRCC4–Ligase IV.' };
     const kuL = new THREE.Mesh(kuGeo, kuMat);
     kuL.rotation.y = Math.PI / 2;
     kuL.position.set(-0.92, 0, 0);
+    kuL.userData = { pickable: true, pickMeta: kuMeta };
     const kuR = kuL.clone();
     kuR.position.set(0.92, 0, 0);
+    kuR.userData = { pickable: true, pickMeta: kuMeta };
     enzGroup.add(kuL, kuR);
+    if (isAdv) {
+      const lig4 = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 1.35, 12), matBank.makeBioDomainMat(pal.accent, { roughness: 0.36, vertexColors: false, allowClip: false }));
+      lig4.rotation.z = Math.PI / 2;
+      lig4.position.set(0, 0.95, 0.15);
+      lig4.userData = { pickable: true, pickMeta: { kind: 'lig4', label: 'Complexo XRCC4–XLF–Ligase IV (sela DSB)', title: 'DNA Ligase IV', subtitle: 'União direta (propensa a indels)', body: 'Une as extremidades DSB diretamente em G0/G1 sem cromátide-irmã molde.' } };
+      enzGroup.add(lig4);
+    }
     mainLabel = 'NHEJ (Anéis Ku70/Ku80 · Ligase IV)';
   } else if (pw === 'HR') {
-    // Filamento helicoidal RAD51/BRCA2 + cromátide-irmã molde abaixo (invasão D-loop!)
-    const sisterPts = Array.from({ length: 14 }, (_, k) => new THREE.Vector3(-4.2 + k * 0.65, -2.05 + Math.sin(k * 0.6) * 0.22, Math.cos(k * 0.6) * 0.22));
-    addTube(sisterPts, matBank.chains[4]);
-    const radGeo = new THREE.SphereGeometry(0.24, 12, 10);
-    for (let k = 0; k < 6; k++) {
-      const m = new THREE.Mesh(radGeo, matBank.chains[0]);
-      m.position.set(-0.95 + k * 0.38, -0.35 - Math.sin((k / 5) * Math.PI) * 1.15, 0.28);
-      enzGroup.add(m);
+    // Cromátide-irmã molde de FITA DUPLA (dsDNA!) abaixo + filamento RAD51/BRCA2 (ausente se isLethal!)
+    const sA = Array.from({ length: 16 }, (_, k) => new THREE.Vector3(-4.2 + k * 0.56, -2.05 + Math.cos(k * 0.7) * 0.22, Math.sin(k * 0.7) * 0.22));
+    const sB = Array.from({ length: 16 }, (_, k) => new THREE.Vector3(-4.2 + k * 0.56, -2.05 + Math.cos(k * 0.7 + 2.2) * 0.22, Math.sin(k * 0.7 + 2.2) * 0.22));
+    addTube(sA, matBank.chains[4]);
+    addTube(sB, matBank.chains[0]);
+    if (!isHom) {
+      const radGeo = new THREE.SphereGeometry(0.24, 12, 10);
+      const radMeta = { kind: 'rad51', label: 'Filamento BRCA2 / RAD51 (invasão D-loop livre de erro)', title: 'BRCA2 / RAD51 (HR)', subtitle: isHet ? 'Portador BRCA⁺/⁻ · alelo selvagem preserva HR' : 'Recombinação Homóloga ativa', body: 'Promove a busca de homologia e invasão de fita na cromátide-irmã, reparando o DSB sem erro.' };
+      for (let k = 0; k < 6; k++) {
+        const m = new THREE.Mesh(radGeo, matBank.chains[0]);
+        m.position.set(-0.95 + k * 0.38, -0.35 - Math.sin((k / 5) * Math.PI) * 1.25, 0.28);
+        m.userData = { pickable: true, pickMeta: radMeta };
+        enzGroup.add(m);
+      }
     }
-    mainLabel = 'HR (BRCA2/RAD51 · Invasão D-Loop)';
+    mainLabel = isHom
+      ? (parpi ? 'Letalidade Sintética (PARPi + BRCA⁻/⁻)' : 'BRCA⁻/⁻ sem PARPi (HR Inativa · BER Compensa)')
+      : (isHet ? 'HR Ativa · Portador BRCA⁺/⁻ (Janela Terapêutica)' : 'HR (BRCA2/RAD51 · Invasão D-Loop)');
   } else {
-    // MMR: Anel MutS/MutL reconhecendo distorção de mismatch
+    // MMR: Anel MutSα + MutLα/EXO1 (advanced)
     const mutS = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.24, 12, 28), matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.36, sheen: 0.48, vertexColors: false, allowClip: false }));
     mutS.rotation.y = Math.PI / 2;
+    mutS.userData = { pickable: true, pickMeta: { kind: 'muts', label: 'Complexo MutSα (MSH2–MSH6 · reconhece mismatch G·T)', title: 'MutSα (MSH2–MSH6)', subtitle: 'Reparo de Pareamento Incorreto', body: 'Abraça o DNA detectando distorções de mismatches e pequenas alças de inserção/deleção.' } };
     enzGroup.add(mutS);
-    mainLabel = 'MMR (MutS/MutL · Mismatch)';
+    if (isAdv) {
+      const exo = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), matBank.makeBioDomainMat(pal.accent, { roughness: 0.35, vertexColors: false, allowClip: false }));
+      exo.position.set(1.55, 0.68, 0.25);
+      exo.userData = { pickable: true, pickMeta: { kind: 'mutl_exo1', label: 'MutLα (MLH1–PMS2) + Exonuclease EXO1', title: 'MutLα / EXO1', subtitle: 'Excisão da fita recém-sintetizada', body: 'Remove o segmento contendo o erro na fita-filha para ressintese fiel pela Pol δ.' } };
+      enzGroup.add(exo);
+    }
+    mainLabel = 'MMR (MutSα/MutLα · Mismatch G·T)';
+  }
+
+  // 3. Módulo PARP1-Trapping + Olaparibe (sobreposto sem apagar a via selecionada!)
+  let parpMesh = null;
+  if (parpi) {
+    const parpGrp = new THREE.Group();
+    const parp = new THREE.Mesh(
+      buildOrganicSurfaceGeometry(THREE, [
+        { dir: [0.8, 0.6, 0], r: 0.78, sharp: 1.8 },
+        { dir: [-0.8, -0.5, 0.2], r: 0.72, sharp: 1.8 }
+      ], isBasic ? 1 : 2),
+      matBank.makeBioDomainMat(isLethal ? pal.danger : pal.warn, { roughness: 0.34, sheen: 0.48, vertexColors: true, allowClip: false })
+    );
+    const parpSub = isLethal
+      ? 'Letalidade Sintética (BRCA⁻/⁻ · Morte Tumoral)'
+      : (isHet ? 'Janela Terapêutica (BRCA⁺/⁻ Preservada por HR)' : 'Célula Normal BRCA⁺/⁺ Resgatada por HR');
+    parp.userData = {
+      pickable: true,
+      pickMeta: {
+        kind: 'parp',
+        label: `PARP1-Trapping (Olaparibe) · ${parpSub}`,
+        title: 'PARP1-Trapping (PARPi)',
+        subtitle: parpSub,
+        body: 'O inibidor aprisiona PARP1 em SSBs gerando DSBs na replicação; células com HR íntegra (BRCA⁺/⁺ ou BRCA⁺/⁻) sobrevivem, enquanto tumores BRCA⁻/⁻ sofrem morte celular.'
+      }
+    };
+    const drug = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), matBank.atpGlow);
+    drug.position.set(0.48, 0.56, 0.62);
+    drug.userData = parp.userData;
+    parpGrp.add(parp, drug);
+    // Posiciona PARP1 à esquerda da lesão quando outra via (NER/BER/MMR/NHEJ) ocupa o centro, ou no centro em HR/Lethal
+    parpGrp.position.set(pw === 'HR' || isLethal ? 0 : -2.45, 0.42, 0.38);
+    if (isLethal) {
+      const lethalRing = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.085, 10, 28), matBank.hbVal6);
+      parpGrp.add(lethalRing);
+    }
+    enzGroup.add(parpGrp);
+    parpMesh = parpGrp;
+    if (pw !== 'HR') {
+      mainLabel = isLethal
+        ? `${pw} + Letalidade Sintética (PARPi + BRCA⁻/⁻)`
+        : (isHet ? `${pw} + PARPi (BRCA⁺/⁻ Preservada)` : `${pw} + PARP1-Trapping (HR Resgata)`);
+    }
   }
 
   group.add(enzGroup);
+  group.userData.pathway = pw;
+  group.userData.parpMesh = parpMesh;
   group.userData.annotations = [
-    { id: 'rep-main', anchor: [0, 1.55, 0.2], label: mainLabel, basicLabel: subLabel, colorHex: isLethal ? pal.danger : pal.accent, priority: 1 },
-    { id: 'rep-dna', anchor: [-3.2, 0.85, 0.2], label: isDsb ? 'Quebra Dupla (DSB)' : 'B-DNA com Lesão', basicLabel: 'DNA Lesionado', colorHex: pal.strandLead, priority: 1 }
+    { id: 'rep-main', anchor: [0, 1.75, 0.2], label: mainLabel, basicLabel: subLabel, colorHex: isLethal ? pal.danger : pal.accent, priority: 1 },
+    { id: 'rep-dna', anchor: [-3.2, -1.05, 0.2], label: isDsb ? 'Quebra Dupla (DSB)' : 'B-DNA com Lesão', basicLabel: 'DNA Lesionado', colorHex: pal.strandLead, priority: 1 },
+    ...(parpMesh && pw !== 'HR' ? [{ id: 'rep-parp', anchor: parpMesh, offset: [0, 1.05, 0], label: isLethal ? 'PARP1 Presa (Letal!)' : 'PARP1-Trapping', colorHex: isLethal ? pal.danger : pal.warn, priority: 2 }] : [])
   ];
   group.userData.legend = [
     { label: 'B-DNA', colorHex: pal.strandLead },
     { label: isLethal ? 'PARPi + BRCA⁻/⁻' : pw, colorHex: isLethal ? pal.danger : pal.accent },
-    { label: 'Lesão', colorHex: pal.danger }
+    { label: isHet ? 'BRCA⁺/⁻ (Janela)' : 'Lesão', colorHex: isHet ? pal.success : pal.danger }
+  ];
+  group.userData.focusPresets = [
+    { label: 'Visão Geral', target: [0, 0, 0], radius: 11.8 },
+    { label: 'Lesão / Sítio Ativo', target: [0, 0.4, 0.2], radius: 5.8 }
   ];
   return group;
 }
@@ -162,6 +252,6 @@ export function updateDnaRepair3dFrame(group, _dt, now) {
   if (!group) return;
   const t = (now || 0) * 0.001;
   group.children.forEach((c) => {
-    if (c.userData?.animRole === 'repair-enz') c.position.y = Math.sin(t * 2.2) * 0.08;
+    if (c.userData?.animRole === 'repair-enz') c.position.y = Math.sin(t * 2.2) * 0.07;
   });
 }

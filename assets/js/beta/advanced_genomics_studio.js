@@ -67,7 +67,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
 
     // 1. Operon lac & trp (2D + palco 3D lazy E4)
     let lastOperon3dPayload = { mode: 'lac', repressorBound: true, capActive: true, trpHigh: false, levelPct: 0 };
-    const mountReg3dSlot = ({ prefix, svgId, pngId, btnId, stageId, ariaLabel, loadScene, getPayload, onCtrl }) => {
+    const mountReg3dSlot = ({ prefix, svgId, pngId, btnId, stageId, ariaLabel, loadScene, getPayload, onCtrl, onFocusPresetCustom }) => {
       const svgHost = $(svgId), pngBtn = $(pngId);
       let viewBtn = $(btnId), stageEl = $(stageId);
       if (pngBtn && !viewBtn) {
@@ -91,7 +91,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
           const [{ createToggleable3dController }, { createMolMaterialBank }, sceneMod] = await Promise.all([
             import('./three/mol_stage_3d.js'), import('./three/mol_materials_3d.js'), loadScene()
           ]);
-          ctrl = createToggleable3dController({ viewBtn, stage3dEl: stageEl, hideEl: svgHost, prefix, ariaLabel, ...sceneMod, createMatBank: createMolMaterialBank });
+          ctrl = createToggleable3dController({ viewBtn, stage3dEl: stageEl, hideEl: svgHost, prefix, ariaLabel, ...sceneMod, onFocusPresetCustom, createMatBank: createMolMaterialBank });
           onCtrl(ctrl);
         }
         ctrl?.toggle(getPayload());
@@ -100,9 +100,17 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     mountReg3dSlot({
       prefix: 'operon-3d', svgId: 'operon-svg-host', pngId: 'operon-png-btn', btnId: 'operon-view-3d-btn', stageId: 'operon-stage-3d',
       ariaLabel: 'Operon lac/trp 3D interativo (arraste para girar, rolagem para zoom)',
-      loadScene: () => import('./three/scene_operon_3d.js').then((m) => ({ buildScene: m.buildOperon3dScene, getTopologyKey: m.getOperon3dTopologyKey, onFrame: m.updateOperon3dFrame })),
+      loadScene: () => import('./three/scene_operon_3d.js').then((m) => ({ buildScene: m.buildOperon3dScene, getTopologyKey: m.getOperon3dTopologyKey, updateState: m.updateOperon3dState, onFrame: m.updateOperon3dFrame })),
       getPayload: () => lastOperon3dPayload,
-      onCtrl: (c) => { operon3dCtrl = c; }
+      onCtrl: (c) => { operon3dCtrl = c; },
+      onFocusPresetCustom: (preset) => {
+        if (preset?.operonMode) {
+          lastOperon3dPayload.mode = preset.operonMode;
+          operon3dCtrl?.render(lastOperon3dPayload, { fit: 'always' });
+          return true;
+        }
+        return false;
+      }
     });
     const isPoeEnabled = () => getPref('proteinSynthesis.poeMode', 'on') !== 'off';
     let lacPoeRevealed = !isPoeEnabled();
@@ -134,9 +142,13 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
 
       lastOperon3dPayload = {
         mode: lastOperon3dPayload.mode || 'lac',
+        genotype,
         repressorBound: Boolean(lac.repressorBound),
         capActive: Boolean(lac.capActive),
+        inducerExclusion: Boolean(lac.inducerExclusion),
         trpHigh: trpMode === 'high',
+        trpMode,
+        poeHidden: !lacPoeRevealed,
         levelPct: Number(lac.levelPct) || 0
       };
       renderOperonsSvg($('operon-svg-host'), { lac, trp, trpMode, genotype, lacPoeRevealed });
@@ -192,10 +204,12 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
         lacPoeFb.textContent = `${ok ? '✓ Predição correta!' : '✗ Revise o mecanismo:'} lacZYA = ${lac.levelPct}% (${capState}; ${opState}).`;
         lacPoeFb.hidden = false;
       }
+      lastOperon3dPayload.mode = 'lac';
       renderOperons();
     });
     ['lac-glucose-select', 'lac-lactose-select', 'lac-genotype-select'].forEach(id => $(id)?.addEventListener('change', () => {
       document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } }));
+      lastOperon3dPayload.mode = 'lac';
       resetLacPoe();
       renderOperons();
     }));

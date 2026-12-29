@@ -1,9 +1,11 @@
 /**
  * assets/js/beta/three/scene_pathology_3d.js
  * Expansão E2: Atlas Cap. 5 — Patologia Molecular 3D (Anemia Falciforme, Fibrose Cística CFTR, β-Talassemia):
- * - sickle: HbA solúvel vs. fibras desoxi-HbS (Val6) + Eritrócito 3D bicôncavo -> foice
- * - cftr: Bicamada fosfolipídica 3D + canal CFTR (TMD1/2 + NBD1/2 + íons Cl⁻ + Corte) vs. ΔF508 retido no RE + Ubiquitinas
- * - thalassemia: Ribossomo 80S + cadeia β-globina íntegra (Trp16) vs. parada prematura UAG (eRF1 + EJC/NMD)
+ * - sickle: HbA solúvel (Estado R Oxi, 4 hemes/tetrâmero) vs. fibras desoxi-HbS (contatos Val6→bolso hidrofóbico)
+ *   + Eritrócito 3D bicôncavo -> foice afilada em crescente (sem tubo cortado!)
+ * - cftr: Bicamada fosfolipídica + canal CFTR (TMD1/2 + NBD1/2 + domínio R + Cl⁻ + Corte)
+ *   vs. ΔF508 enquadrado + membrana RE + Proteassomo 26S + Ubiquitinas + Muco apical espesso (+ Corte)
+ * - thalassemia: Ribossomo 80S + β-globina 146 aa vs. parada prematura UAG (eRF1 em L no Sítio A + peptídeo truncado 15 aa + EJC/UPF1)
  */
 
 import { buildOrganicSurfaceGeometry, buildLipidBilayerInstanced, buildPorphyrinHemeGroup } from './mol_primitives_3d.js';
@@ -17,17 +19,36 @@ function buildErythrocyteMesh(THREE, matBank, { isSickle = false, detailLevel = 
   const det = detailLevel === 'basic' ? 2 : 3;
   const mat = matBank.makeBioDomainMat(matBank.palette.danger, { roughness: 0.36, sheen: 0.45, vertexColors: true, allowClip: false });
   if (isSickle) {
-    // Foice rígida em crescente curvo
+    // Foice rígida afilada nas extremidades (perfil crescente cônico suave, sem pontas cortadas retas!)
+    const sickleGrp = new THREE.Group();
+    const sMat = matBank.makeBioDomainMat(matBank.palette.danger, { roughness: 0.36, sheen: 0.42, vertexColors: false, allowClip: false });
     const pts = [
-      new THREE.Vector3(-1.35, 1.05, 0),
-      new THREE.Vector3(-0.75, -0.35, 0.12),
-      new THREE.Vector3(0.45, -0.82, 0.08),
-      new THREE.Vector3(1.42, -0.18, -0.05)
+      new THREE.Vector3(-1.35, 1.02, 0),
+      new THREE.Vector3(-0.78, -0.32, 0.14),
+      new THREE.Vector3(0.42, -0.78, 0.08),
+      new THREE.Vector3(1.40, -0.14, -0.05)
     ];
     const curve = new THREE.CatmullRomCurve3(pts);
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.34, 12, false), matBank.makeBioDomainMat(matBank.palette.danger, { roughness: 0.38, sheen: 0.40, vertexColors: false, allowClip: false }));
-    mesh.userData = { pickable: true, pickMeta: { kind: 'rbc', label: 'Eritrócito Falciforme (vaso-oclusão)', title: 'Hemácia em Foice', subtitle: 'Polimerização interna de desoxi-HbS', body: 'Fibras rígidas de desoxi-HbS deformam a membrana do eritrócito reduzindo sua plasticidade nos capilares.' } };
-    return mesh;
+    const meta = {
+      kind: 'rbc',
+      label: 'Eritrócito Falciforme (crescente rígido · vaso-oclusão)',
+      title: 'Hemácia em Foice',
+      subtitle: 'Polimerização interna de fibras de desoxi-HbS',
+      body: 'Fibras rígidas de desoxi-HbS estiram e afilam a membrana do eritrócito em forma de foice, bloqueando a microcirculação.'
+    };
+    const segs = 16;
+    const spGeo = new THREE.SphereGeometry(1, 12, 10);
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const p = curve.getPoint(u);
+      const r = Math.max(0.06, Math.pow(Math.sin(u * Math.PI), 0.65) * 0.42);
+      const bead = new THREE.Mesh(spGeo, sMat);
+      bead.position.copy(p);
+      bead.scale.set(r * 1.15, r * 0.92, r * 0.72);
+      bead.userData = { pickable: true, pickMeta: meta };
+      sickleGrp.add(bead);
+    }
+    return sickleGrp;
   }
   // Disco bicôncavo esculpido
   const geo = buildOrganicSurfaceGeometry(THREE, [
@@ -45,11 +66,19 @@ function buildErythrocyteMesh(THREE, matBank, { isSickle = false, detailLevel = 
   return mesh;
 }
 
+export function updatePathology3dState(group, opts = {}) {
+  if (!group?.userData) return;
+  const peel = opts.peel || 'micro';
+  if (group.userData.macroGroup) group.userData.macroGroup.visible = true;
+  if (group.userData.microGroup) group.userData.microGroup.visible = peel !== 'macro';
+}
+
 export function buildPathology3dScene(THREE, opts = {}, matBank) {
   const {
     diseaseKey = 'sickle',
     isMut = false,
     deoxy = true,
+    peel = 'micro',
     detailLevel = 'intermediate'
   } = opts;
 
@@ -58,12 +87,13 @@ export function buildPathology3dScene(THREE, opts = {}, matBank) {
   const isBasic = detailLevel === 'basic';
 
   if (diseaseKey === 'cftr') {
-    // ── FIBROSE CÍSTICA: Canal CFTR na Bicamada Fosfolipídica ──
+    // ── FIBROSE CÍSTICA: Canal CFTR na Bicamada Fosfolipídica (Cutaway em WT e ΔF508!) ──
+    const memY = isMut ? 0.55 : 0.10;
     const bilayer = buildLipidBilayerInstanced(THREE, matBank, {
-      width: 7.6,
-      depth: 4.2,
+      width: 7.4,
+      depth: 4.0,
       holeRadius: isMut ? 0.1 : 1.15,
-      yCenter: 0,
+      yCenter: memY,
       detailLevel
     });
     group.add(bilayer);
@@ -72,73 +102,109 @@ export function buildPathology3dScene(THREE, opts = {}, matBank) {
     const nbdMat = matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.40, sheen: 0.45, vertexColors: true, allowClip: true });
 
     const channel = new THREE.Group();
+    const macroGroup = new THREE.Group();
     if (!isMut) {
-      // Canal CFTR dobrado na membrana plasmática (TMD1 + TMD2 + NBD1 + NBD2)
+      // Canal CFTR dobrado na membrana plasmática (TMD1 + TMD2 + NBD1 + NBD2 + Domínio R)
       const tmd1 = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
         { dir: [-0.6, 0.7, 0], r: 0.85, sharp: 1.8 },
         { dir: [-0.5, -0.7, 0], r: 0.85, sharp: 1.8 }
       ], isBasic ? 1 : 2), tmdMat);
-      tmd1.position.set(-0.62, 0.05, 0);
-      tmd1.scale.set(0.65, 1.35, 0.85);
+      tmd1.position.set(-0.62, memY + 0.05, 0);
+      tmd1.scale.set(0.65, 1.30, 0.85);
       const tmd2 = tmd1.clone();
-      tmd2.position.set(0.62, 0.05, 0);
-      const nbd1 = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [{ dir: [-0.5, -0.8, 0.2], r: 0.68, sharp: 1.8 }], 2), nbdMat);
-      nbd1.position.set(-0.65, -1.65, 0.1);
-      const nbd2 = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [{ dir: [0.5, -0.8, -0.2], r: 0.68, sharp: 1.8 }], 2), nbdMat);
-      nbd2.position.set(0.65, -1.65, -0.1);
+      tmd2.position.set(0.62, memY + 0.05, 0);
+      const nbd1 = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [{ dir: [-0.5, -0.8, 0.2], r: 0.65, sharp: 1.8 }], 2), nbdMat);
+      nbd1.position.set(-0.65, memY - 1.55, 0.1);
+      const nbd2 = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [{ dir: [0.5, -0.8, -0.2], r: 0.65, sharp: 1.8 }], 2), nbdMat);
+      nbd2.position.set(0.65, memY - 1.55, -0.1);
+      const rDom = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), matBank.atpGlow);
+      rDom.position.set(0, memY - 1.72, 0.45);
+      rDom.userData = { pickable: true, pickMeta: { kind: 'cftr_r', label: 'Domínio Regulador R (fosforilado por PKA)', title: 'Domínio R (CFTR)', subtitle: 'Ativação por cAMP / PKA', body: 'A fosforilação do domínio R abre a comporta do canal para o transporte de Cl⁻ dependente de ATP.' } };
       [tmd1, tmd2, nbd1, nbd2].forEach((m) => {
         m.userData = { pickable: true, pickMeta: { kind: 'cftr', label: 'Canal CFTR (WT · Phe508 íntegro)', title: 'Canal CFTR Funcional', subtitle: 'Transporte de íons Cl⁻ dependente de ATP', body: 'Os domínios TMD1/TMD2 formam o poro de cloreto na membrana apical regulado pelos domínios NBD1/NBD2.' } };
       });
-      channel.add(tmd1, tmd2, nbd1, nbd2);
+      channel.add(tmd1, tmd2, nbd1, nbd2, rDom);
 
-      // Íons Cl⁻ atravessando o poro (animados em updatePathology3dFrame!)
+      // Camada periciliar hidratada acima da membrana
+      const hydro = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.24, 3.2), matBank.makeEnzymeShell(pal.basic, { opacity: 0.14 }));
+      hydro.position.set(0, memY + 1.45, 0);
+      macroGroup.add(hydro);
+
+      // Íons Cl⁻ atravessando o poro
       const clIons = [];
       const clGeo = new THREE.SphereGeometry(0.18, 12, 10);
       for (let k = 0; k < 4; k++) {
         const ion = new THREE.Mesh(clGeo, matBank.acMark);
-        ion.position.set(0, -1.8 + k * 1.25, 0);
+        ion.position.set(0, memY - 1.7 + k * 1.15, 0);
         ion.userData = { pickable: true, pickMeta: { kind: 'cl', label: 'Íon Cloreto (Cl⁻ · hidratação do muco)', title: 'Íon Cl⁻', subtitle: 'Fluxo transmembrana ativo', body: 'A saída de Cl⁻ mantém a camada líquida periciliar hidratada nos brônquios.' } };
         channel.add(ion);
         clIons.push(ion);
       }
       group.userData.clIons = clIons;
-      group.userData.supportsCutaway = true;
-      group.userData.cutawayOffset = 0.25;
     } else {
-      // Variante ΔF508: canal mal dobrado retido abaixo da membrana (RE) com cadeia de Ubiquitinas!
+      // Muco apical desidratado espesso acima da membrana sem canal CFTR
+      const mucus = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.52, 3.2), matBank.makeEnzymeShell(pal.warn, { opacity: 0.26 }));
+      mucus.position.set(0, memY + 1.38, 0);
+      mucus.userData = { pickable: true, pickMeta: { kind: 'mucus', label: 'Muco Apical Desidratado e Viscoso', title: 'Muco Espesso (Fibrose Cística)', subtitle: 'Ausência de transporte de Cl⁻', body: 'Sem saída de Cl⁻, água não hidrata o lúmen brônquico, acumulando muco espesso propenso a infecções.' } };
+      macroGroup.add(mucus);
+
+      // Fita de membrana do Retículo Endoplasmático (RE) + CFTR ΔF508 mal dobrado (enquadrado sem corte inferior!)
+      const erRibbon = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 2.6), matBank.makeEnzymeShell(pal.strandLead, { opacity: 0.28 }));
+      erRibbon.position.set(-0.3, -0.55, 0);
+      channel.add(erRibbon);
+
       const misfold = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
-        { dir: [0.8, 0.4, 0.3], r: 0.95, sharp: 1.7 },
-        { dir: [-0.7, -0.5, -0.4], r: 0.88, sharp: 1.8 },
-        { dir: [0.2, -0.8, 0.5], r: 0.78, sharp: 1.9 }
+        { dir: [0.8, 0.4, 0.3], r: 0.85, sharp: 1.7 },
+        { dir: [-0.7, -0.5, -0.4], r: 0.78, sharp: 1.8 },
+        { dir: [0.2, -0.8, 0.5], r: 0.70, sharp: 1.9 }
       ], 2), tmdMat);
-      misfold.position.set(0, -2.05, 0);
-      misfold.userData = { pickable: true, pickMeta: { kind: 'cftr_mut', label: 'CFTR ΔF508 (mal dobrado · retido no RE)', title: 'CFTR ΔF508 (Fibrose Cística)', subtitle: 'Deleção in-frame de Phe508 no NBD1', body: 'A perda de Phe508 impede o dobramento correto; o canal é marcado com ubiquitinas e degradado via ERAD antes de chegar à membrana.' } };
+      misfold.position.set(-0.45, -1.22, 0);
+      misfold.userData = { pickable: true, pickMeta: { kind: 'cftr_mut', label: 'CFTR ΔF508 (mal dobrado · retido no RE)', title: 'CFTR ΔF508 (Fibrose Cística)', subtitle: 'Deleção in-frame de Phe508 no NBD1', body: 'A perda de Phe508 impede o dobramento correto; o canal é marcado com ubiquitinas e degradado no Proteassomo 26S (ERAD).' } };
       channel.add(misfold);
 
-      // Cadeia de poli-ubiquitina dourada sinalizando degradação no proteassomo (ERAD)
-      const ubGeo = new THREE.SphereGeometry(0.22, 12, 10);
+      // Cadeia de poli-ubiquitina dourada + barril do Proteassomo 26S (ERAD)
+      const ubGeo = new THREE.SphereGeometry(0.18, 12, 10);
       for (let u = 0; u < 4; u++) {
         const ub = new THREE.Mesh(ubGeo, matBank.disulfide);
-        ub.position.set(0.85 + u * 0.36, -1.65 + Math.sin(u * 1.2) * 0.24, 0.35);
+        ub.position.set(0.35 + u * 0.30, -1.05 + Math.sin(u * 1.2) * 0.18, 0.32);
+        ub.userData = { pickable: true, pickMeta: { kind: 'ubiquitin', label: 'Cadeia Poli-Ubiquitina (sinal ERAD)', title: 'Poli-Ubiquitina', subtitle: 'Marcação para degradação', body: 'Sinaliza a proteína mal dobrada para extração do RE e degradação proteassomal.' } };
         channel.add(ub);
       }
+      const prot26s = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.46, 0.46, 1.15, 16),
+        matBank.makeBioDomainMat(pal.warn, { roughness: 0.42, sheen: 0.38, vertexColors: false, allowClip: true })
+      );
+      prot26s.position.set(2.15, -1.22, 0.10);
+      prot26s.userData = { pickable: true, pickMeta: { kind: 'proteasome', label: 'Proteassomo 26S (via ERAD · degrada ΔF508)', title: 'Proteassomo 26S', subtitle: 'Controle de qualidade do RE (ERAD)', body: 'Degrada a proteína CFTR ΔF508 ubiquitinada antes que ela alcance a membrana plasmática.' } };
+      channel.add(prot26s);
     }
-    group.add(channel);
+
+    group.add(channel, macroGroup);
+    group.userData.microGroup = channel;
+    group.userData.macroGroup = macroGroup;
+    group.userData.supportsCutaway = true;
+    group.userData.cutawayOffset = 0.25;
     group.userData.annotations = isMut
       ? [
-        { id: 'cf-mem', anchor: [-2.4, 0.85, 0], label: 'Membrana sem CFTR', basicLabel: 'Membrana Bloqueada', colorHex: pal.polar, priority: 1 },
-        { id: 'cf-mut', anchor: [0, -2.05, 0.3], label: 'CFTR ΔF508 + Ubiquitina (RE)', basicLabel: 'Proteína Retida', colorHex: pal.danger, priority: 1 }
+        { id: 'cf-muc', anchor: [-2.0, memY + 1.45, 0], label: 'Muco Espesso (Sem CFTR)', basicLabel: 'Muco Espesso', colorHex: pal.warn, priority: 1 },
+        { id: 'cf-mut', anchor: [-0.45, -1.25, 0.3], label: 'CFTR ΔF508 + Ub (RE)', basicLabel: 'Proteína Retida', colorHex: pal.danger, priority: 1 },
+        { id: 'cf-prot', anchor: [2.15, -0.55, 0.2], label: 'Proteassomo 26S (ERAD)', colorHex: pal.warn, priority: 2 }
       ]
       : [
-        { id: 'cf-poro', anchor: [0, 1.45, 0.2], label: 'Fluxo Cl⁻ (CFTR Ativo)', basicLabel: 'Íons Cl⁻ Saindo', colorHex: pal.success, priority: 1 },
-        { id: 'cf-mem', anchor: [-2.4, 0.85, 0], label: 'Bicamada Lipídica', basicLabel: 'Membrana Celular', colorHex: pal.polar, priority: 1 },
-        { id: 'cf-nbd', anchor: [0.85, -1.65, 0.2], label: 'Domínios NBD1/NBD2 (ATP)', colorHex: pal.strandLead, priority: 2 }
+        { id: 'cf-poro', anchor: [0, memY + 1.55, 0.2], label: 'Fluxo Cl⁻ (CFTR Ativo)', basicLabel: 'Íons Cl⁻ Saindo', colorHex: pal.success, priority: 1 },
+        { id: 'cf-mem', anchor: [-2.4, memY + 0.85, 0], label: 'Bicamada Lipídica', basicLabel: 'Membrana Celular', colorHex: pal.polar, priority: 1 },
+        { id: 'cf-nbd', anchor: [0.85, memY - 1.55, 0.2], label: 'NBD1/NBD2 + Domínio R', colorHex: pal.strandLead, priority: 2 }
       ];
     group.userData.legend = [
       { label: 'Bicamada', colorHex: pal.polar },
       { label: isMut ? 'CFTR ΔF508' : 'CFTR WT', colorHex: isMut ? pal.danger : pal.accent },
-      { label: isMut ? 'Ubiquitina' : 'Íons Cl⁻', colorHex: isMut ? '#eab308' : pal.success }
+      { label: isMut ? 'Ub / Proteassomo' : 'Íons Cl⁻', colorHex: isMut ? pal.warn : pal.success }
     ];
+    group.userData.focusPresets = [
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 11.2 },
+      { label: isMut ? 'CFTR ΔF508 (RE)' : 'Poro Cl⁻', target: isMut ? [0.4, -1.1, 0] : [0, 0.2, 0], radius: 5.8 }
+    ];
+    updatePathology3dState(group, { peel });
     return group;
   }
 
@@ -153,22 +219,41 @@ export function buildPathology3dScene(THREE, opts = {}, matBank) {
     );
     group.add(mrna);
     if (isMut) {
-      // Fator de liberação eRF1 + complexo EJC a jusante acionando NMD
-      const erf = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 1.25, 10), matBank.hbVal6);
-      erf.position.set(1.15, 0.35, 0.18);
-      const ejc = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 10, 20), matBank.disulfide);
-      ejc.position.set(2.85, -0.38, 0.14);
+      // Fator eRF1 em forma de L (mimetismo de tRNA) encaixado no Sítio A + peptídeo truncado (15 aa) + EJC/UPF1
+      const erfCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.56, -0.30, 0.20),
+        new THREE.Vector3(0.62, 0.24, 0.22),
+        new THREE.Vector3(0.95, 0.62, 0.24),
+        new THREE.Vector3(1.38, 0.66, 0.20)
+      ]);
+      const erf = new THREE.Mesh(new THREE.TubeGeometry(erfCurve, 20, 0.13, 10, false), matBank.hbVal6);
+      erf.userData = { pickable: true, pickMeta: { kind: 'erf1', label: 'Fator de Liberação eRF1 (reconhece PTC UAG)', title: 'Fator eRF1 (Trp16*)', subtitle: 'Mimetismo de tRNA no Sítio A', body: 'Reconhece o códon de parada prematuro UAG no códon 16 de HBB, encerrando a tradução com apenas 15 aa.' } };
+      // Peptídeo truncado curto (15 aa) saindo do túnel
+      const stub = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.05, 0.95, 0.10), new THREE.Vector3(0.18, 1.48, 0.15)]), 10, 0.10, 8, false),
+        matBank.chains[0]
+      );
+      stub.userData = { pickable: true, pickMeta: { kind: 'trunc_pep', label: 'Peptídeo Truncado (15 aa · não funcional)', title: 'β-Globina Truncada', subtitle: 'Apenas 15 de 146 aminoácidos', body: 'Peptídeo curto instável rapidamente degradado; causa deficiência grave de cadeias β (β⁰-Talassemia).' } };
+      // Complexo EJC + UPF1 a jusante (>55 nt) disparando NMD
+      const ejc = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.085, 10, 20), matBank.disulfide);
+      ejc.position.set(2.75, -0.38, 0.14);
       ejc.rotation.y = Math.PI / 2;
-      group.add(erf, ejc);
+      ejc.userData = { pickable: true, pickMeta: { kind: 'ejc_upf1', label: 'Complexo EJC + UPF1 (>55 nt à jusante → NMD)', title: 'EJC + UPF1 (Via NMD)', subtitle: 'Decaimento mediado por mutação sem sentido', body: 'A presença de EJC a >55 nt do PTC recruta UPF1 e degrada o RNAm defeituoso antes de acumular proteínas truncadas.' } };
+      const upf1 = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), matBank.makeBioDomainMat(pal.warn, { roughness: 0.36, vertexColors: false, allowClip: false }));
+      upf1.position.set(2.75, 0.14, 0.18);
+      upf1.userData = ejc.userData;
+      group.add(erf, stub, ejc, upf1);
     } else {
       // Cadeia β-globina nascente longa emergindo do túnel
       const pepPts = Array.from({ length: 10 }, (_, i) => new THREE.Vector3(0.1 + Math.cos(i * 0.8) * 0.22, 1.1 + i * 0.24, Math.sin(i * 0.8) * 0.22));
-      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pepPts), 24, 0.12, 8, false), matBank.chains[0]));
+      const pep = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pepPts), 24, 0.12, 8, false), matBank.chains[0]);
+      pep.userData = { pickable: true, pickMeta: { kind: 'beta_globin', label: 'β-Globina Íntegra (146 aa · Trp16 preservado)', title: 'Cadeia β-Globina Normal', subtitle: 'Tradução completa até o códon de parada fisiológico', body: 'A tradução atravessa o códon 16 (UGG → Trp) gerando a subunidade β completa da hemoglobina A.' } };
+      group.add(pep);
     }
     group.userData.annotations = isMut
       ? [
-        { id: 'th-stop', anchor: [1.15, 0.95, 0.2], label: 'PTC UAG (Trp16* · eRF1)', basicLabel: 'Parada Prematura', colorHex: pal.danger, priority: 1 },
-        { id: 'th-ejc', anchor: [2.85, -0.1, 0.2], label: 'EJC → Via NMD', basicLabel: 'Degradação RNAm', colorHex: '#eab308', priority: 1 }
+        { id: 'th-stop', anchor: [1.05, 0.92, 0.2], label: 'PTC UAG (Trp16* · eRF1)', basicLabel: 'Parada Prematura', colorHex: pal.danger, priority: 1 },
+        { id: 'th-ejc', anchor: [2.75, 0.45, 0.2], label: 'EJC + UPF1 → Via NMD', basicLabel: 'Degradação RNAm', colorHex: pal.warn, priority: 1 }
       ]
       : [
         { id: 'th-wt', anchor: [0.2, 2.75, 0.2], label: 'β-Globina Íntegra (146 aa)', basicLabel: 'Proteína Completa', colorHex: pal.accent, priority: 1 }
@@ -176,16 +261,30 @@ export function buildPathology3dScene(THREE, opts = {}, matBank) {
     group.userData.legend = [
       { label: 'Ribossomo 80S', colorHex: pal.accent },
       { label: 'RNAm HBB', colorHex: pal.strandLag },
-      { label: isMut ? 'eRF1 / EJC' : 'β-Globina', colorHex: isMut ? pal.danger : pal.strandLead }
+      { label: isMut ? 'eRF1 / EJC+UPF1' : 'β-Globina', colorHex: isMut ? pal.danger : pal.strandLead }
+    ];
+    group.userData.focusPresets = [
+      { label: 'Visão Geral', target: [0.4, 0.2, 0], radius: 10.8 },
+      { label: isMut ? 'Sítio A (eRF1)' : 'Cadeia β-Globina', target: isMut ? [0.9, 0.2, 0.2] : [0.1, 2.0, 0.1], radius: 5.5 }
     ];
     return group;
   }
 
-  // ── ANEMIA FALCIFORME (sickle): Tetrâmeros HbA/HbS + Eritrócito 3D ──
-  const isPolymer = isMut && deoxy;
+  // ── ANEMIA FALCIFORME (sickle): Tetrâmeros HbA (Estado R Oxi) / HbS (Val6→bolso) + Eritrócito 3D ──
+  const effDeoxy = isMut ? Boolean(deoxy) : false; // WT HbA exibe Estado R Oxi por padrão!
+  const isPolymer = isMut && effDeoxy;
   const tetGroup = new THREE.Group();
   tetGroup.position.set(-2.35, 0, 0);
   const tetOffsets = isPolymer ? [-1.35, 0, 1.35] : [-0.95, 1.05];
+  const hbMeta = {
+    kind: 'hb',
+    label: isPolymer ? 'Fibra de Desoxi-HbS (contato Val6 → bolso hidrofóbico)' : (isMut ? 'Oxi-HbS (Estado R solúvel)' : 'Tetrâmero HbA Normal (α₂β₂ · Glu6 solúvel)'),
+    title: isPolymer ? 'Polímero de Desoxi-HbS' : (isMut ? 'Oxi-HbS (Solúvel)' : 'Hemoglobina A (HbA)'),
+    subtitle: isPolymer ? 'p.Glu7Val (Val6) polimeriza sem O₂' : '4 subunidades (α₂β₂) + 4 grupos Heme',
+    body: isPolymer
+      ? 'Na ausência de O₂ (Estado T), a Val6 hidrofóbica encaixa no bolso Phe85/Leu88 da β-globina vizinha formando fibras rígidas.'
+      : 'Os 4 grupos Heme transportam O₂; na forma oxigenada (Estado R), os tetrâmeros permanecem solúveis no citosol.'
+  };
   tetOffsets.forEach((ox, idx) => {
     const tet = new THREE.Group();
     tet.position.set(ox, isPolymer ? 0 : (idx === 0 ? 0.35 : -0.35), isPolymer ? 0 : (idx === 0 ? 0.35 : -0.35));
@@ -196,15 +295,24 @@ export function buildPathology3dScene(THREE, opts = {}, matBank) {
         si >= 2 ? (isMut ? matBank.hbVal6 : matBank.chains[1]) : matBank.chains[0]
       );
       m.position.set(sp[0], sp[1], sp[2]);
+      m.userData = { pickable: true, pickMeta: hbMeta };
       tet.add(m);
+      // 4 grupos Heme por tetrâmero (1 por subunidade α/β!)
+      if (!isBasic) {
+        const heme = buildPorphyrinHemeGroup(THREE, matBank, { boundO2: !effDeoxy, detailLevel: 'basic' });
+        heme.scale.setScalar(0.32);
+        heme.position.set(sp[0] * 1.12, sp[1] * 1.12, sp[2] + (sp[2] >= 0 ? 0.28 : -0.28));
+        tet.add(heme);
+      }
     });
-    if (!isBasic) {
-      const heme = buildPorphyrinHemeGroup(THREE, matBank, { boundO2: !deoxy, detailLevel: 'basic' });
-      heme.scale.setScalar(0.55);
-      heme.position.set(0, 0, 0.52);
-      tet.add(heme);
-    }
     tetGroup.add(tet);
+    // Ponte de contato hidrofóbico Val6 → Phe85/Leu88 entre tetrâmeros na fibra desoxi-HbS
+    if (isPolymer && idx < tetOffsets.length - 1) {
+      const contact = new THREE.Mesh(new THREE.SphereGeometry(0.20, 10, 8), matBank.atpGlow);
+      contact.position.set((ox + tetOffsets[idx + 1]) * 0.5, 0.28, 0.22);
+      contact.userData = { pickable: true, pickMeta: { kind: 'val6_contact', label: 'Contato Val6 → Bolso Hidrofóbico (Phe85/Leu88)', title: 'Adesão Hidrofóbica Val6', subtitle: 'Nucleação da fibra de HbS', body: 'A troca Glu6→Val6 expõe um resíduo apolar que se ancora no bolso hidrofóbico do tetrâmero adjacente.' } };
+      tetGroup.add(contact);
+    }
   });
   group.add(tetGroup);
 
@@ -212,9 +320,11 @@ export function buildPathology3dScene(THREE, opts = {}, matBank) {
   rbc.position.set(2.55, 0, 0);
   group.add(rbc);
   group.userData.rbc = rbc;
+  group.userData.microGroup = tetGroup;
+  group.userData.macroGroup = rbc;
 
   group.userData.annotations = [
-    { id: 'sk-hb', anchor: [-2.35, 1.25, 0.2], label: isPolymer ? 'Fibras Desoxi-HbS (Val6)' : (isMut ? 'HbS Oxi (Estado R Solúvel)' : 'Tetrâmeros HbA (Glu6)'), basicLabel: isPolymer ? 'Fibras HbS' : 'Hemoglobina Livre', colorHex: isPolymer ? pal.danger : pal.accent, priority: 1 },
+    { id: 'sk-hb', anchor: [-2.35, 1.25, 0.2], label: isPolymer ? 'Fibras Desoxi-HbS (Val6)' : (isMut ? 'HbS Oxi (Estado R Solúvel)' : 'Tetrâmeros HbA Oxi (4 Hemes)'), basicLabel: isPolymer ? 'Fibras HbS' : 'Hemoglobina Livre', colorHex: isPolymer ? pal.danger : pal.accent, priority: 1 },
     { id: 'sk-rbc', anchor: [2.55, 1.15, 0.2], label: isPolymer ? 'Hemácia em Foice' : 'Hemácia Bicôncava', colorHex: pal.danger, priority: 1 }
   ];
   group.userData.legend = [
@@ -222,17 +332,23 @@ export function buildPathology3dScene(THREE, opts = {}, matBank) {
     { label: isMut ? 'β-Val6 (HbS)' : 'β-Glu6 (HbA)', colorHex: isMut ? pal.danger : pal.strandLead },
     { label: 'Eritrócito', colorHex: pal.danger }
   ];
+  group.userData.focusPresets = [
+    { label: 'Visão Geral', target: [0, 0, 0], radius: 11.2 },
+    { label: isPolymer ? 'Contato Val6' : 'Tetrâmero Hb', target: [-2.35, 0, 0], radius: 5.5 },
+    { label: 'Hemácia', target: [2.55, 0, 0], radius: 5.2 }
+  ];
+  updatePathology3dState(group, { peel });
   return group;
 }
 
 export function updatePathology3dFrame(group, dt, now) {
   if (!group) return;
   const t = (now || 0) * 0.001;
-  if (group.userData.rbc) group.userData.rbc.rotation.y += dt * 0.35;
+  if (group.userData.rbc) group.userData.rbc.rotation.y += dt * 0.28;
   if (group.userData.clIons) {
     group.userData.clIons.forEach((ion, idx) => {
       const u = ((t * 0.45 + idx * 0.25) % 1);
-      ion.position.y = -1.9 + u * 3.8;
+      ion.position.y = -1.7 + u * 3.6;
     });
   }
 }

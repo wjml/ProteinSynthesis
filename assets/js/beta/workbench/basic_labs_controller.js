@@ -399,7 +399,7 @@ export function createBasicLabsController({
 
     let unbindCoDrag = null;
     let link3dCtrl = null;
-    const getLink3dPayload = () => ({ mode: 'crossover', cmDist: Math.round(Number($('link-r')?.value ?? 0.2) * 100) });
+    const getLink3dPayload = () => ({ mode: 'crossover', cmDist: Math.round(Number($('link-r')?.value ?? 0.2) * 100), phase: $('link-phase')?.value || 'coupling' });
     const ensureLinkage3dBtn = () => {
       const host = $('link-crossover-svg');
       if (!host || $('link-view-3d-btn')) return;
@@ -559,6 +559,7 @@ export function createBasicLabsController({
       }
     });
     $('mendel-link-png-btn')?.addEventListener('click', () => {
+      if (link3dCtrl?.exportPng('crossing-over-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Crossing-Over 3D')) return;
       exportSvgAsPng($('link-crossover-svg')?.querySelector('svg'), 'crossing-over-ligacao-proteinsynthesis.png');
     });
     const renderThreePoint = () => {
@@ -1004,10 +1005,12 @@ export function createBasicLabsController({
       const philaBox = $('karyo-phila-box');
       if (philaBox) {
         const isPhila = key === 'philadelphia';
-        philaBox.hidden = !isPhila;
-        if (isPhila) {
-          import('../clinical_triad_visuals.js').then((m) => m.renderPhiladelphiaTranslocSvg?.($('karyo-phila-stage'), { progress: 1 })).catch(() => {});
+        const isRob = key === 'robertsonian' || key === 'rob_14_21';
+        philaBox.hidden = !(isPhila || isRob);
+        if (isPhila || isRob) {
+          if (isPhila) import('../clinical_triad_visuals.js').then((m) => m.renderPhiladelphiaTranslocSvg?.($('karyo-phila-stage'), { progress: 1 })).catch(() => {});
           ensurePhila3dBtn();
+          if (phila3dCtrl?.getMode() === '3d') phila3dCtrl.render({ mode: isRob ? 'robertsonian' : 'philadelphia' });
         } else {
           phila3dCtrl?.pause();
         }
@@ -1033,7 +1036,7 @@ export function createBasicLabsController({
       host.insertAdjacentElement('afterend', stg);
       btn.addEventListener('click', async () => {
         if (!phila3dCtrl) {
-          const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromosome3dScene, getChromosome3dTopologyKey, updateChromosome3dFrame }] = await Promise.all([
+          const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromosome3dScene, getChromosome3dTopologyKey, updateChromosome3dState, updateChromosome3dFrame }] = await Promise.all([
             import('../three/mol_stage_3d.js'),
             import('../three/mol_materials_3d.js'),
             import('../three/scene_chromosome_3d.js')
@@ -1043,26 +1046,34 @@ export function createBasicLabsController({
             stage3dEl: stg,
             hideEl: host,
             prefix: 'phila-3d',
-            ariaLabel: 'Translocação t(9;22) Filadélfia 3D',
+            ariaLabel: 'Translocação Cromossômica 3D',
             buildScene: buildChromosome3dScene,
             getTopologyKey: getChromosome3dTopologyKey,
+            updateState: updateChromosome3dState,
             onFrame: updateChromosome3dFrame,
             createMatBank: createMolMaterialBank
           });
         }
-        phila3dCtrl.toggle({ mode: 'philadelphia' });
+        const curVal = $('karyo-select')?.value;
+        const curMode = (curVal === 'robertsonian' || curVal === 'rob_14_21') ? 'robertsonian' : 'philadelphia';
+        phila3dCtrl.toggle({ mode: curMode });
       });
     };
     $('karyo-phila-anim-btn')?.addEventListener('click', () => {
       Promise.all([import('../core/explorable_runtime.js'), import('../clinical_triad_visuals.js')]).then(([{ createSimLoop, prefersReducedMotion }, { renderPhiladelphiaTranslocSvg }]) => {
         if (philaLoop?.isPlaying()) { philaLoop.pause(); return; }
-        if (prefersReducedMotion()) { renderPhiladelphiaTranslocSvg($('karyo-phila-stage'), { progress: 1 }); return; }
+        if (prefersReducedMotion()) {
+          renderPhiladelphiaTranslocSvg($('karyo-phila-stage'), { progress: 1 });
+          if (phila3dCtrl?.getMode() === '3d') phila3dCtrl.render({ mode: 'philadelphia', progress: 1 }, { fit: 'none' });
+          return;
+        }
         let prog = 0;
         philaLoop?.destroy();
         philaLoop = createSimLoop({
           onStep: (dt) => {
             prog = Math.min(1, prog + dt * 0.62);
             renderPhiladelphiaTranslocSvg($('karyo-phila-stage'), { progress: prog });
+            if (phila3dCtrl?.getMode() === '3d') phila3dCtrl.render({ mode: 'philadelphia', progress: prog }, { fit: 'none' });
             return prog < 1;
           }
         });
@@ -1106,7 +1117,8 @@ export function createBasicLabsController({
           });
         }
         const phase = $('karyo-meiosis-phase')?.value || 'meiosis1';
-        meiosis3dCtrl.toggle({ mode: 'meiosis', phase });
+        const origin = $('karyo-meiosis-origin')?.value || 'maternal';
+        meiosis3dCtrl.toggle({ mode: 'meiosis', phase, origin, nondisjunction: phase === 'meiosis2' ? 'm2' : 'm1' });
       });
     };
     const renderMeiosis = () => {
@@ -1121,7 +1133,7 @@ export function createBasicLabsController({
         renderMeiosisSvg($('karyo-meiosis-svg'), phase, origin, sim);
       }
       if (meiosis3dCtrl?.getMode() === '3d') {
-        meiosis3dCtrl.render({ mode: 'meiosis', phase });
+        meiosis3dCtrl.render({ mode: 'meiosis', phase, origin, compareSplit, nondisjunction: phase === 'meiosis2' ? 'm2' : 'm1' });
       }
       if ($('karyo-meiosis-out')) {
         $('karyo-meiosis-out').textContent = `Gametas: ${sim.gametes.join(' | ')} → Fecundação (n): ${sim.zygotes}`;
@@ -1136,6 +1148,7 @@ export function createBasicLabsController({
     $('karyo-meiosis-origin')?.addEventListener('change', renderMeiosis);
     $('karyo-meiosis-compare')?.addEventListener('change', renderMeiosis);
     $('karyo-meiosis-png-btn')?.addEventListener('click', () => {
+      if (meiosis3dCtrl?.exportPng('meiose-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Meiose 3D')) return;
       exportSvgAsPng($('karyo-meiosis-svg')?.querySelector('svg'), 'meiose-nao-disjuncao-proteinsynthesis.png');
     });
     renderKaryo();

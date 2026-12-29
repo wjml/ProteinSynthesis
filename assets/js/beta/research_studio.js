@@ -273,7 +273,10 @@ export function initResearchStudio({
       'gel-enzyme-select', 'gel-enzyme2-select', 'gel-topology-select', 'gel-pct-input', 'gel-ladder-select', 'gel-runtime-min', 'gel-het-lane'
     ].forEach(id => $(id)?.addEventListener('change', renderPcrAndGel));
     // Preview 3D opcional da topologia de plasmídeo (cccDNA / Nicked / Linear) preservando o Gel 2D + régua Rf (E7)
-    const getGelTopoPayload = () => ({ mode: 'topology', topology: $('gel-topology-select')?.value || 'linear' });
+    const getGelTopoPayload = (overrideTopo = null) => {
+      const raw = overrideTopo || $('gel-topology-select')?.value || 'linear';
+      return { mode: 'topology', topology: raw === 'circular' ? 'supercoiled' : raw };
+    };
     const gelTopoSel = $('gel-topology-select');
     if (gelTopoSel && !$('gel-topo-3d-btn')) {
       const btn = document.createElement('button');
@@ -309,6 +312,13 @@ export function initResearchStudio({
             buildScene: buildPlasmid3dScene,
             getTopologyKey: getPlasmid3dTopologyKey,
             onFrame: updatePlasmid3dFrame,
+            onFocusPresetCustom: (preset) => {
+              if (preset?.plasmidTopo) {
+                gelTopo3dCtrl?.render(getGelTopoPayload(preset.plasmidTopo), { fit: 'always' });
+                return true;
+              }
+              return false;
+            },
             createMatBank: createMolMaterialBank
           });
         }

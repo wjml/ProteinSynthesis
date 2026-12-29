@@ -182,25 +182,28 @@ export function renderAminoAcidSvg(abbr, type = '', opts = null) {
   }
 
   const c = resolveGroupColor(type);
+  const ph = Number.isFinite(Number(opts?.pH)) ? Number(opts.pH) : 7.4;
   const isPro = code === 'PRO';
-  const nLabel = isPro ? '⁺H₂N' : '⁺H₃N';
+  const nLabel = isPro ? (ph < 10.6 ? '⁺H₂N' : 'HN') : (ph < 9.4 ? '⁺H₃N' : 'H₂N');
+  const cLabel = ph <= 2.2 ? 'COOH' : 'COO⁻';
+  const phTag = ph <= 2.2 ? `pH ${ph.toFixed(1)} · CATIÔNICO` : (ph >= 9.4 ? `pH ${ph.toFixed(1)} · ANIÔNICO` : `pH ${ph.toFixed(1)} · ZWITTERION`);
   const sideSvg = SIDE_CHAINS[code](c);
 
   // Gancho 100% lazy para o palco 3D de Aminoácidos (E1, somente quando aberto em #aa-dialog!)
   scheduleDialog3d();
 
-  return `<svg class="aa-vec-svg" viewBox="0 0 220 166" role="img" aria-label="Fórmula estrutural 2D zwitteriônica de ${code} em pH 7,4">
+  return `<svg class="aa-vec-svg" viewBox="0 0 220 166" role="img" aria-label="Fórmula estrutural 2D de ${code} em pH ${ph.toFixed(1)}">
     <rect x="4" y="4" width="212" height="158" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>
-    <text x="14" y="20" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">pH 7,4 · ZWITTERION</text>
+    <text x="14" y="20" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${phTag}</text>
     <text x="206" y="20" text-anchor="end" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="${c}">Grupo R</text>
-    <!-- Esqueleto peptídico α: ⁺H₃N — Cα(H) — COO⁻ -->
+    <!-- Esqueleto peptídico α: ${nLabel} — Cα(H) — ${cLabel} -->
     <line x1="68" y1="62" x2="152" y2="62" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round"/>
     <line x1="110" y1="62" x2="110" y2="38" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round"/>
     <text x="110" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--muted)">H</text>
     <circle cx="110" cy="62" r="4.5" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/>
     <text x="122" y="54" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Cα</text>
     <text x="64" y="66" text-anchor="end" font-size="12.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-a)">${nLabel}</text>
-    <text x="156" y="66" text-anchor="start" font-size="12.5" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">COO⁻</text>
+    <text x="156" y="66" text-anchor="start" font-size="12.5" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${cLabel}</text>
     <!-- Cadeia lateral R destacada -->
     <g class="aa-r-group">${sideSvg}</g>
   </svg>`;
@@ -286,7 +289,7 @@ function ensureAa3dWidget(dialog, abbr, type, wildAbbr = '') {
     const viewBtn = document.getElementById('aa-view-3d-btn');
     viewBtn?.addEventListener('click', async () => {
       if (!aa3dState.ctrl) {
-        const [{ createToggleable3dController }, { createMolMaterialBank }, { buildAminoAcid3dScene, getAminoAcid3dTopologyKey, updateAminoAcid3dFrame }] = await Promise.all([
+        const [{ createToggleable3dController }, { createMolMaterialBank }, { buildAminoAcid3dScene, getAminoAcid3dTopologyKey, updateAminoAcid3dState, updateAminoAcid3dFrame }] = await Promise.all([
           import('./three/mol_stage_3d.js'),
           import('./three/mol_materials_3d.js'),
           import('./three/scene_aminoacid_3d.js')
@@ -299,6 +302,7 @@ function ensureAa3dWidget(dialog, abbr, type, wildAbbr = '') {
           ariaLabel: 'Estrutura 3D interativa do aminoácido (arraste para girar, rolagem para zoom)',
           buildScene: buildAminoAcid3dScene,
           getTopologyKey: getAminoAcid3dTopologyKey,
+          updateState: updateAminoAcid3dState,
           onFrame: updateAminoAcid3dFrame,
           createMatBank: createMolMaterialBank
         });
@@ -324,13 +328,28 @@ function ensureAa3dWidget(dialog, abbr, type, wildAbbr = '') {
       aa3dState.showMirror = !aa3dState.showMirror;
       e.currentTarget.classList.toggle('active', aa3dState.showMirror);
       e.currentTarget.setAttribute('aria-pressed', String(aa3dState.showMirror));
+      e.currentTarget.title = aa3dState.showMirror ? 'Espelho L/D ativo (desativa comparação WT→Mut)' : 'Comparar enantiômeros L vs. D';
       renderNow();
     });
     document.getElementById('aa-3d-ph-slider')?.addEventListener('input', (e) => {
       aa3dState.pH = Number(e.target.value) || 7.4;
       const valEl = document.getElementById('aa-3d-ph-val');
       if (valEl) valEl.textContent = aa3dState.pH.toFixed(1);
-      renderNow();
+      // Mantém fórmula 2D sincronizada ao pH do slider
+      const host2d = document.getElementById('aa-dlg-svg');
+      if (host2d && aa3dState.abbr !== 'STOP') {
+        host2d.innerHTML = renderAminoAcidSvg(aa3dState.abbr, aa3dState.type, { pH: aa3dState.pH });
+      }
+      if (aa3dState.ctrl?.getMode() === '3d') {
+        aa3dState.ctrl.render({
+          abbr: aa3dState.abbr,
+          type: aa3dState.type,
+          wildAbbr: aa3dState.wildAbbr,
+          repr: aa3dState.repr,
+          showMirror: aa3dState.showMirror,
+          pH: aa3dState.pH
+        }, { fit: 'none' });
+      }
     });
 
     dialog.addEventListener('close', () => {

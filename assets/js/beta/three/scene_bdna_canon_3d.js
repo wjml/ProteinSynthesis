@@ -1,9 +1,10 @@
 /**
  * assets/js/beta/three/scene_bdna_canon_3d.js
- * Expansão E3: Atlas Cap. 2 — Dupla-Hélice B-DNA Canônica & Regra de Chargaff 3D:
- * - 16 pb com proporção exata de A=T vs. C≡G sincronizada ao slider %A de Chargaff
- * - Sulco Maior (22 Å) vs. Sulco Menor (12 Å), antiparalelismo 5'→3' / 3'←5' e Purina (58%) vs. Pirimidina (42%)
- * - Conformações B-DNA (10,5 pb/volta), A-DNA (11 pb, inclinado) e Z-DNA (12 pb, levógiro) no Nível Avançado
+ * Expansão E3: Atlas Cap. 2 — Dupla-Hélice B/A/Z-DNA Canônica & Regra de Chargaff 3D:
+ * - 16 pb sincronizados ao slider %A de Chargaff, pares clicáveis e âncoras vivas dentro de helixRoot
+ * - Conformações verdadeiras: B-DNA (10,5 pb destro, 22 Å / 12 Å), A-DNA (11 pb destro, tilt ~20° + núcleo oco)
+ *   e Z-DNA (12 pb levógiro zig-zag, sulco único profundo)
+ * - Animação sincronizada ao botão "Pausar/Animar 3D" via updateBdnaCanon3dState (sem giro incondicional!)
  */
 
 import { addDnaBasePairVisuals } from './mol_primitives_3d.js';
@@ -12,6 +13,11 @@ const COMP = { A: 'T', T: 'A', C: 'G', G: 'C' };
 
 export function getBdnaCanon3dTopologyKey(opts = {}) {
   return `${Math.round(Number(opts.pctA ?? 28))}|${opts.form || 'B'}|${opts.detailLevel || 'intermediate'}`;
+}
+
+export function updateBdnaCanon3dState(group, opts = {}) {
+  if (!group?.userData) return;
+  if ('animated' in opts) group.userData.animating = Boolean(opts.animated);
 }
 
 function buildChargaffSeq(pctA = 28, n = 16) {
@@ -29,6 +35,7 @@ export function buildBdnaCanon3dScene(THREE, opts = {}, matBank) {
   const {
     pctA = 28,
     form = 'B',
+    animated = false,
     detailLevel = 'intermediate'
   } = opts;
 
@@ -39,10 +46,12 @@ export function buildBdnaCanon3dScene(THREE, opts = {}, matBank) {
 
   const isA = form === 'A';
   const isZ = form === 'Z';
-  const bpPerTurn = isZ ? -12.0 : (isA ? 11.0 : 10.5);
-  const rise = isA ? 0.36 : (isZ ? 0.50 : 0.44);
-  const radius = isA ? 1.18 : (isZ ? 0.88 : 1.04);
-  const phaseGap = isA ? 2.45 : (isZ ? 2.85 : 2.25);
+  // B-DNA e A-DNA: destras (right-handed -> ang negativo ao subir em +Y); Z-DNA: levógira (ang positivo!)
+  const bpPerTurn = isZ ? 12.0 : (isA ? 11.0 : 10.5);
+  const handSign = isZ ? 1 : -1;
+  const rise = isA ? 0.33 : (isZ ? 0.48 : 0.44);
+  const radius = isA ? 1.24 : (isZ ? 0.86 : 1.04);
+  const phaseGap = handSign * (isA ? 2.45 : (isZ ? 2.75 : 2.25));
 
   const helixRoot = new THREE.Group();
   helixRoot.userData.animRole = 'bdna-spin';
@@ -50,23 +59,43 @@ export function buildBdnaCanon3dScene(THREE, opts = {}, matBank) {
   const ptsA = [];
   const ptsB = [];
   const pairsData = [];
-  let atAnchor = null;
-  let cgAnchor = null;
+  let atAnchorPt = null;
+  let cgAnchorPt = null;
+
+  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+  const hitGeo = new THREE.SphereGeometry(0.28, 8, 6);
 
   for (let i = 0; i < n; i++) {
     const y = (i - (n - 1) * 0.5) * rise;
-    const ang = (i / bpPerTurn) * Math.PI * 2;
-    const zig = isZ ? ((i % 2) * 0.14) : 0;
-    const pA = new THREE.Vector3(Math.cos(ang) * (radius + zig), y, Math.sin(ang) * (radius + zig));
-    const pB = new THREE.Vector3(Math.cos(ang + phaseGap) * (radius - zig), y + (isA ? 0.18 : 0), Math.sin(ang + phaseGap) * (radius - zig));
+    const ang = handSign * (i / bpPerTurn) * Math.PI * 2;
+    const zig = isZ ? (i % 2 === 0 ? 0.22 : -0.16) : 0;
+    // Em A-DNA, os pares ficam deslocados do eixo central (núcleo oco) e inclinados ~20°
+    const aRadOff = isA ? 0.24 : 0;
+    const pA = new THREE.Vector3(Math.cos(ang) * (radius + zig) + Math.cos(ang + 0.4) * aRadOff, y, Math.sin(ang) * (radius + zig) + Math.sin(ang + 0.4) * aRadOff);
+    const pB = new THREE.Vector3(Math.cos(ang + phaseGap) * (radius - zig) + Math.cos(ang + 0.4) * aRadOff, y + (isA ? 0.34 : 0), Math.sin(ang + phaseGap) * (radius - zig) + Math.sin(ang + 0.4) * aRadOff);
     ptsA.push(pA);
     ptsB.push(pB);
     const b1 = seq[i];
     const b2 = COMP[b1];
     pairsData.push({ pA, pB, b1, b2 });
     const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
-    if (!atAnchor && (b1 === 'A' || b1 === 'T') && i >= 5 && i <= 11) atAnchor = mid;
-    if (!cgAnchor && (b1 === 'C' || b1 === 'G') && i >= 5 && i <= 11) cgAnchor = mid;
+    if (!atAnchorPt && (b1 === 'A' || b1 === 'T') && i >= 5 && i <= 11) atAnchorPt = mid.clone();
+    if (!cgAnchorPt && (b1 === 'C' || b1 === 'G') && i >= 5 && i <= 11) cgAnchorPt = mid.clone();
+
+    const isGc = b1 === 'C' || b1 === 'G';
+    const hit = new THREE.Mesh(hitGeo, hitMat);
+    hit.position.copy(mid);
+    hit.userData = {
+      pickable: true,
+      pickMeta: {
+        kind: 'bdna_bp',
+        label: `Par #${i + 1}: ${b1}${isGc ? '≡' : '='}${b2} (${isGc ? '3 pontes H' : '2 pontes H'}) · ${form}-DNA`,
+        title: `Par de Bases ${b1}${isGc ? '≡' : '='}${b2} (#${i + 1})`,
+        subtitle: `${isGc ? '3 pontes de hidrogênio (maior estabilidade térmica)' : '2 pontes de hidrogênio'} · ${form}-DNA`,
+        body: 'Pela Regra de Chargaff, uma purina (A/G, dois anéis) pareia sempre com uma pirimidina (T/C, um anel), mantendo o diâmetro constante.'
+      }
+    };
+    helixRoot.add(hit);
   }
 
   helixRoot.add(
@@ -84,30 +113,48 @@ export function buildBdnaCanon3dScene(THREE, opts = {}, matBank) {
   helixRoot.add(arrowA, arrowB);
 
   addDnaBasePairVisuals(THREE, helixRoot, pairsData, matBank, { detailLevel });
-  // Deitar suavemente ou manter vertical elegante (vertical estilo modelo Watson-Crick de museu!)
   helixRoot.rotation.z = 0.22;
   group.add(helixRoot);
 
-  const atPt = atAnchor || new THREE.Vector3(0, 0.4, 0);
-  const cgPt = cgAnchor || new THREE.Vector3(0, -0.4, 0);
+  const atPt = atAnchorPt || new THREE.Vector3(0, 0.4, 0);
+  const cgPt = cgAnchorPt || new THREE.Vector3(0, -0.4, 0);
   const pctGC = Math.round(100 - Number(pctA) * 2);
 
+  // Âncoras vivas dentro de helixRoot (acompanham a rotação da hélice sem flutuar!)
+  const makeAnchor = (v) => {
+    const o = new THREE.Object3D();
+    o.position.copy(v);
+    helixRoot.add(o);
+    return o;
+  };
+  const anchor53 = makeAnchor(ptsA[n - 1]);
+  const anchorMaj = makeAnchor(new THREE.Vector3(radius + 0.18, 0.65, 0.35));
+  const anchorBp = makeAnchor(cgPt);
+  const anchorMin = makeAnchor(new THREE.Vector3(-(radius + 0.18), -0.95, 0.35));
+
+  group.userData.helixRoot = helixRoot;
+  group.userData.ptsA = ptsA;
+  group.userData.form = form;
+  group.userData.animating = Boolean(animated);
+
+  const majLabel = isZ ? 'Z-DNA Levógiro (Zig-Zag · 12 pb/volta)' : (isA ? 'Sulco Maior Estreito/Profundo (A-DNA)' : 'Sulco Maior (22 Å)');
+  const minLabel = isZ ? 'Sulco Único Profundo (Z-DNA)' : (isA ? 'Sulco Menor Largo/Raso (A-DNA)' : 'Sulco Menor (12 Å)');
+
   group.userData.annotations = [
-    { id: 'bdna-53', anchor: ptsA[n - 1].clone(), label: "Fita 5'→3' (Antiparalela)", basicLabel: "Fita 5'→3'", colorHex: pal.accent, priority: 1 },
-    { id: 'bdna-maj', anchor: [1.15, 0.65, 0.35], label: 'Sulco Maior (22 Å)', basicLabel: 'Sulco Maior', colorHex: pal.strandLead, priority: 1 },
-    { id: 'bdna-bp', anchor: cgPt.clone(), label: `C≡G (3H) · GC ${pctGC}%`, basicLabel: 'Pares C≡G / A=T', colorHex: pal.success, priority: 1, cameraFocus: { target: cgPt.clone(), radius: 4.2 } },
-    { id: 'bdna-min', anchor: [-1.15, -0.95, 0.35], label: 'Sulco Menor (12 Å)', colorHex: pal.muted, priority: 2 }
+    { id: 'bdna-53', anchor: anchor53, label: "Fita 5'→3' (Antiparalela)", basicLabel: "Fita 5'→3'", colorHex: pal.accent, priority: 1 },
+    { id: 'bdna-maj', anchor: anchorMaj, label: majLabel, basicLabel: isZ ? 'Hélice Levógira (Z)' : 'Sulco Maior', colorHex: pal.strandLead, priority: 1 },
+    { id: 'bdna-bp', anchor: anchorBp, label: `C≡G (3H) · GC ${pctGC}%`, basicLabel: 'Pares C≡G / A=T', colorHex: pal.success, priority: 1, cameraFocus: { target: cgPt.clone(), radius: 4.2 } },
+    { id: 'bdna-min', anchor: anchorMin, label: minLabel, colorHex: pal.muted, priority: 2 }
   ];
   group.userData.legend = [
     { label: 'A=T (2H)', colorHex: pal.basic },
     { label: 'C≡G (3H)', colorHex: pal.success },
-    { label: `${form}-DNA (${Math.abs(bpPerTurn)} pb/volta)`, colorHex: pal.accent },
-    { label: 'PO₄⁻', colorHex: '#f59e0b', minLevel: 'advanced' }
+    { label: `${form}-DNA (${bpPerTurn} pb · ${isZ ? 'Levógiro' : 'Destro'})`, colorHex: pal.accent },
+    { label: 'PO₄⁻', colorHex: pal.warn, minLevel: 'advanced' }
   ];
   group.userData.focusPresets = [
     { label: 'Visão Geral', target: [0, 0, 0], radius: 10.2 },
-    { label: 'Par A=T (2H)', target: atPt.clone(), radius: 4.2 },
-    { label: 'Par C≡G (3H)', target: cgPt.clone(), radius: 4.2 },
+    { label: 'A=T / C≡G', target: atPt.clone(), radius: 4.4 },
     { label: 'B-DNA', target: [0, 0, 0], radius: 10.2, dnaForm: 'B', advancedOnly: true },
     { label: 'A-DNA', target: [0, 0, 0], radius: 10.2, dnaForm: 'A', advancedOnly: true },
     { label: 'Z-DNA', target: [0, 0, 0], radius: 10.2, dnaForm: 'Z', advancedOnly: true }
@@ -116,8 +163,6 @@ export function buildBdnaCanon3dScene(THREE, opts = {}, matBank) {
 }
 
 export function updateBdnaCanon3dFrame(group, dt) {
-  if (!group) return;
-  group.children.forEach((c) => {
-    if (c.userData?.animRole === 'bdna-spin') c.rotation.y += dt * 0.26;
-  });
+  if (!group?.userData?.animating) return;
+  if (group.userData.helixRoot) group.userData.helixRoot.rotation.y += dt * 0.28;
 }

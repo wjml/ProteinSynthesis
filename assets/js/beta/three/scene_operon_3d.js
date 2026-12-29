@@ -1,10 +1,11 @@
 /**
  * assets/js/beta/three/scene_operon_3d.js
  * Expansão E4: Operons lac & trp em 3D (Bancada Regulação + Atlas Cap. 10):
- * - Modo lac: Looping tetramérico de DNA por LacI (O1-O3), alosteria com alolactose,
- *   curvatura ~90° do DNA por CAP-cAMP e recrutamento da RNA Polimerase (todos os genótipos)
- * - Modo trp: Atenuação transcricional em trpL com Ribossomo 70S e formação física do
- *   grampo 2–3 (antiterminador, Trp baixo) vs. grampo 3–4 + poli-U (terminador, Trp alto)
+ * - Modo lac: respeita modo POE (sem spoiler!), suporta todos os 6 genótipos (wt, lacI-, lacIs, oc,
+ *   merodiploides F' cis/trans com epissomo F'), tetrâmero LacI em V pinçando laço O1–O3, dímero CAP-cAMP,
+ *   exclusão de indutor (EIIA^Glc) e mRNA nascente sem colisão com LacI.
+ * - Modo trp: suporta todos os 4 estados (low, medium, high, no_translation) com DNA molde + TrpR +
+ *   cauda 3'-UUUUU + grampos 1–2 / 2–3 (antiterminador) / 3–4 (terminador).
  */
 
 import { buildOrganicSurfaceGeometry, addDnaBasePairVisuals } from './mol_primitives_3d.js';
@@ -12,15 +13,24 @@ import { buildRnaPolClawGroup, buildRibosomeSculptedGroup } from './mol_choreo_3
 
 export function getOperon3dTopologyKey(opts = {}) {
   const mode = opts.mode || 'lac';
-  return `${mode}|${opts.repressorBound ? 1 : 0}|${opts.capActive ? 1 : 0}|${opts.trpHigh ? 1 : 0}|${opts.levelPct ?? 0}|${opts.detailLevel || 'intermediate'}`;
+  const trpMode = opts.trpMode || (opts.trpHigh ? 'high' : 'low');
+  return `${mode}|${opts.genotype || 'wt'}|${opts.repressorBound ? 1 : 0}|${opts.capActive ? 1 : 0}|${opts.inducerExclusion ? 1 : 0}|${trpMode}|${opts.poeHidden ? 1 : 0}|${opts.levelPct ?? 0}|${opts.detailLevel || 'intermediate'}`;
+}
+
+export function updateOperon3dState(_group, _opts = {}) {
+  // Mudanças estruturais usam topologyKey; reservado para futuras atualizações leves
 }
 
 export function buildOperon3dScene(THREE, opts = {}, matBank) {
   const {
     mode = 'lac',
+    genotype = 'wt',
     repressorBound = true,
     capActive = true,
+    inducerExclusion = false,
     trpHigh = false,
+    trpMode: rawTrpMode = '',
+    poeHidden = false,
     levelPct = 0,
     detailLevel = 'intermediate'
   } = opts;
@@ -28,75 +38,146 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
   const group = new THREE.Group();
   const pal = matBank.palette;
   const isBasic = detailLevel === 'basic';
+  const trpMode = ['low', 'medium', 'high', 'no_translation'].includes(rawTrpMode) ? rawTrpMode : (trpHigh ? 'high' : 'low');
 
   if (mode === 'trp') {
-    // ── OPERON trp: Atenuação em trpL (Ribossomo 70S + Grampo 2–3 vs. 3–4) ──
-    const ribo = buildRibosomeSculptedGroup(THREE, matBank, { isEuk: false, detailLevel: 'basic' });
-    ribo.scale.setScalar(0.58);
-    ribo.position.set(trpHigh ? -1.45 : -3.15, -0.35, 0.15);
-    group.add(ribo);
+    // ── OPERON trp: DNA Molde + TrpR + Atenuação em trpL (4 estados reais!) ──
+    const isNoTrans = trpMode === 'no_translation';
+    const isTerm = trpMode === 'high' || trpMode === 'medium' || isNoTrans;
+    const isHigh = trpMode === 'high';
 
-    // Fita de mRNA líder trpL dobrando fisicamente em grampo 2-3 (antiterminador) ou 3-4 (terminador)
-    const mrnaPts = [
-      new THREE.Vector3(-4.6, -0.58, 0.15),
-      new THREE.Vector3(-3.0, -0.58, 0.15),
-      new THREE.Vector3(-1.5, -0.58, 0.15)
-    ];
-    if (!trpHigh) {
-      // Grampo 2–3 (antiterminador): arco alto verde em x ≈ 0.3, liberando região 4 + trpEDCBA
+    // Fita dupla de DNA molde trpO/trpL abaixo do RNAm
+    const dnaY = -1.65;
+    const dnaA = [new THREE.Vector3(-4.8, dnaY + 0.14, -0.2), new THREE.Vector3(0, dnaY + 0.14, -0.2), new THREE.Vector3(4.8, dnaY + 0.14, -0.2)];
+    const dnaB = [new THREE.Vector3(-4.8, dnaY - 0.14, -0.2), new THREE.Vector3(0, dnaY - 0.14, -0.2), new THREE.Vector3(4.8, dnaY - 0.14, -0.2)];
+    group.add(
+      new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(dnaA), 32, 0.08, 8, false), matBank.backbone),
+      new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(dnaB), 32, 0.08, 8, false), matBank.chains[1])
+    );
+
+    // Repressor TrpR-Trp acoplado ao operador trpO quando Trp está alto
+    if (isHigh) {
+      const trpR = new THREE.Mesh(
+        buildOrganicSurfaceGeometry(THREE, [{ dir: [-0.6, 0.5, 0], r: 0.55, sharp: 1.8 }, { dir: [0.6, 0.5, 0], r: 0.55, sharp: 1.8 }], 1),
+        matBank.makeBioDomainMat(pal.danger, { roughness: 0.36, sheen: 0.44, vertexColors: true, allowClip: false })
+      );
+      trpR.position.set(-3.4, dnaY + 0.35, -0.1);
+      trpR.userData = { pickable: true, pickMeta: { kind: 'trpr', label: 'Repressor TrpR + Triptofano (bloqueia trpO ~70×)', title: 'Complexo TrpR–Trp', subtitle: 'Correpressão transcricional', body: 'O excesso de triptofano ativa o aporrepressor TrpR, que bloqueia o operador trpO (~70×).' } };
+      group.add(trpR);
+    }
+
+    // Ribossomo 70S (AUSENTE no modo no_translation!)
+    let ribo = null;
+    if (!isNoTrans) {
+      ribo = buildRibosomeSculptedGroup(THREE, matBank, { isEuk: false, detailLevel: 'basic' });
+      ribo.scale.setScalar(0.56);
+      ribo.position.set(isTerm ? -1.45 : -3.15, -0.30, 0.15);
+      ribo.userData.pickable = true;
+      ribo.userData.pickMeta = { kind: 'trp_ribo', label: isTerm ? 'Ribossomo 70S avança sobre UGG–UGG' : 'Ribossomo 70S pausado em UGG–UGG (Trp ↓)', title: 'Ribossomo 70S (trpL)', subtitle: 'Sensor de Trp-tRNA^Trp', body: 'A velocidade de tradução dos códons UGG-UGG em trpL define qual grampo de RNA se forma.' };
+      group.add(ribo);
+    }
+
+    // Fita de mRNA líder trpL dobrando fisicamente
+    const mrnaPts = [new THREE.Vector3(-4.6, -0.52, 0.15)];
+    if (isNoTrans) {
+      // Sem ribossomo: forma grampo 1-2 E grampo terminador 3-4!
       mrnaPts.push(
-        new THREE.Vector3(-0.2, -0.55, 0.15),
+        new THREE.Vector3(-3.3, -0.50, 0.15),
+        new THREE.Vector3(-3.05, 0.95, 0.22),
+        new THREE.Vector3(-2.65, 1.32, 0.24),
+        new THREE.Vector3(-2.25, 0.95, 0.22),
+        new THREE.Vector3(-2.0, -0.50, 0.15),
+        new THREE.Vector3(1.1, -0.50, 0.15),
+        new THREE.Vector3(1.42, 1.25, 0.22),
+        new THREE.Vector3(1.88, 1.72, 0.25),
+        new THREE.Vector3(2.34, 1.25, 0.22),
+        new THREE.Vector3(2.62, -0.50, 0.15),
+        new THREE.Vector3(4.1, -0.72, 0.15)
+      );
+    } else if (!isTerm) {
+      // Grampo 2–3 (antiterminador): arco verde alto em x ≈ 0.55
+      mrnaPts.push(
+        new THREE.Vector3(-3.0, -0.52, 0.15),
+        new THREE.Vector3(-1.5, -0.52, 0.15),
+        new THREE.Vector3(-0.2, -0.50, 0.15),
         new THREE.Vector3(0.05, 1.15, 0.25),
-        new THREE.Vector3(0.55, 1.55, 0.28),
+        new THREE.Vector3(0.55, 1.58, 0.28),
         new THREE.Vector3(1.05, 1.15, 0.25),
-        new THREE.Vector3(1.3, -0.55, 0.15),
-        new THREE.Vector3(3.4, -0.58, 0.15),
-        new THREE.Vector3(4.8, -0.58, 0.15)
+        new THREE.Vector3(1.3, -0.50, 0.15),
+        new THREE.Vector3(3.4, -0.52, 0.15),
+        new THREE.Vector3(4.7, -0.52, 0.15)
       );
     } else {
-      // Grampo 3–4 (terminador GC + poli-U): arco vermelho compacto em x ≈ 1.8 derrubando a RNA Pol!
+      // Grampo 3–4 (terminador GC + poli-U)
       mrnaPts.push(
-        new THREE.Vector3(0.2, -0.58, 0.15),
-        new THREE.Vector3(1.4, -0.55, 0.15),
-        new THREE.Vector3(1.62, 1.25, 0.22),
-        new THREE.Vector3(2.05, 1.72, 0.25),
-        new THREE.Vector3(2.48, 1.25, 0.22),
-        new THREE.Vector3(2.72, -0.55, 0.15),
-        new THREE.Vector3(4.2, -0.82, 0.15)
+        new THREE.Vector3(-3.0, -0.52, 0.15),
+        new THREE.Vector3(-1.5, -0.52, 0.15),
+        new THREE.Vector3(0.2, -0.52, 0.15),
+        new THREE.Vector3(1.3, -0.50, 0.15),
+        new THREE.Vector3(1.56, 1.25, 0.22),
+        new THREE.Vector3(2.00, 1.72, 0.25),
+        new THREE.Vector3(2.44, 1.25, 0.22),
+        new THREE.Vector3(2.70, -0.50, 0.15),
+        new THREE.Vector3(4.2, -0.74, 0.15)
       );
     }
-    const stemMat = trpHigh ? matBank.hbVal6 : matBank.acMark;
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mrnaPts), 64, 0.105, 9, false), stemMat));
+    const stemMat = isTerm ? matBank.hbVal6 : matBank.acMark;
+    const mrnaMesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mrnaPts), 72, 0.105, 9, false), stemMat);
+    mrnaMesh.userData = { pickable: true, pickMeta: { kind: 'trp_stem', label: isTerm ? 'Grampo Terminador 3–4 + 3\'-UUUUU' : 'Grampo Antiterminador 2–3 (trpEDCBA ON)', title: isTerm ? 'Terminador 3–4 (Rho-independente)' : 'Antiterminador 2–3', subtitle: isNoTrans ? 'Sem tradução: 1–2 e 3–4 formados' : `Estado: ${trpMode}`, body: isTerm ? 'O grampo rico em GC seguido de poli-U desestabiliza o híbrido RNA:DNA e derruba a RNA Pol.' : 'Impede a formação do terminador 3–4 permitindo transcrição completa de trpEDCBA.' } };
+    group.add(mrnaMesh);
 
-    // Pontes de H no grampo formado
-    const hbGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.76, 6);
+    // Pontes de H nos grampos + cauda 3'-UUUUU nos estados terminadores
+    const hbGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.72, 6);
     hbGeo.rotateZ(Math.PI / 2);
-    const stemX = trpHigh ? 2.05 : 0.55;
+    const stemX = isTerm ? (isNoTrans ? 1.88 : 2.00) : 0.55;
     for (let k = 0; k < 4; k++) {
       const b = new THREE.Mesh(hbGeo, matBank.hbondSolid);
       b.position.set(stemX, 0.05 + k * 0.34, 0.24);
       group.add(b);
     }
+    if (isTerm) {
+      const uGeo = new THREE.SphereGeometry(0.11, 10, 8);
+      for (let u = 0; u < 5; u++) {
+        const uDot = new THREE.Mesh(uGeo, matBank.bases?.U || matBank.rnaExon2);
+        uDot.position.set(2.88 + u * 0.28, -0.56 - u * 0.04, 0.16);
+        group.add(uDot);
+      }
+    }
 
     const rnaPol = buildRnaPolClawGroup(THREE, matBank, { isEuk: false, detailLevel: 'basic' });
-    rnaPol.scale.setScalar(0.62);
-    rnaPol.position.set(trpHigh ? 4.35 : 3.95, trpHigh ? 0.95 : -0.35, -0.1);
+    rnaPol.scale.setScalar(0.60);
+    rnaPol.position.set(isTerm ? 4.35 : 3.95, isTerm ? 0.95 : -0.30, -0.1);
     group.add(rnaPol);
     group.userData.rnaPol = rnaPol;
+    group.userData.hasRibosome = Boolean(ribo);
 
     group.userData.annotations = [
-      { id: 'trp-ribo', anchor: [ribo.position.x, 0.75, 0.2], label: trpHigh ? 'Ribossomo Avança (Trp ↑)' : 'Pausa em UGG-UGG (Trp ↓)', basicLabel: 'Ribossomo 70S', colorHex: pal.strandLead, priority: 1 },
-      { id: 'trp-stem', anchor: [stemX, 1.75, 0.25], label: trpHigh ? 'Grampo 3–4 (Terminador)' : 'Grampo 2–3 (Antiterminador)', basicLabel: trpHigh ? 'Grampo de Parada' : 'Grampo Aberto', colorHex: trpHigh ? pal.danger : pal.success, priority: 1 }
+      ...(ribo ? [{ id: 'trp-ribo', anchor: [ribo.position.x, 0.75, 0.2], label: isTerm ? 'Ribossomo Avança (Trp ↑)' : 'Pausa em UGG–UGG (Trp ↓)', basicLabel: 'Ribossomo 70S', colorHex: pal.strandLead, priority: 1 }]
+        : [{ id: 'trp-notr', anchor: [-2.65, 1.45, 0.25], label: 'Grampo 1–2 (Sem Ribossomo)', basicLabel: 'Sem Tradução', colorHex: pal.warn, priority: 1 }]),
+      { id: 'trp-stem', anchor: [stemX, 1.78, 0.25], label: isTerm ? "Grampo 3–4 + 3'-UUUUU (Terminador)" : 'Grampo 2–3 (Antiterminador)', basicLabel: isTerm ? 'Grampo de Parada' : 'Grampo Aberto', colorHex: isTerm ? pal.danger : pal.success, priority: 1 },
+      ...(isHigh ? [{ id: 'trp-reP', anchor: [-3.4, dnaY + 0.9, 0.1], label: 'TrpR–Trp (trpO OFF)', colorHex: pal.danger, priority: 2 }] : [])
     ];
     group.userData.legend = [
-      { label: 'Ribossomo 70S', colorHex: pal.strandLead },
-      { label: trpHigh ? 'Terminador 3–4' : 'Antiterminador 2–3', colorHex: trpHigh ? pal.danger : pal.success },
+      { label: isNoTrans ? 'Sem Ribossomo' : 'Ribossomo 70S', colorHex: pal.strandLead },
+      { label: isTerm ? "Terminador 3–4 + UUUUU" : 'Antiterminador 2–3', colorHex: isTerm ? pal.danger : pal.success },
       { label: 'RNA Pol', colorHex: pal.accent }
+    ];
+    group.userData.focusPresets = [
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 12.2 },
+      { label: 'Operon lac', target: [0, 0, 0], radius: 12.2, operonMode: 'lac' },
+      { label: 'Operon trp', target: [0, 0, 0], radius: 12.2, operonMode: 'trp' }
     ];
     return group;
   }
 
-  // ── OPERON lac: Looping de DNA por LacI + Curvatura ~90° por CAP-cAMP ──
+  // ── OPERON lac: Modo POE sem spoiler + 6 genótipos + LacI em V + CAP dímero + Epissomo F' ──
+  const effRepBound = poeHidden ? false : Boolean(repressorBound);
+  const effCapActive = poeHidden ? false : Boolean(capActive);
+  const isLacIMinus = genotype === 'lacI-';
+  const isOc = genotype === 'oc';
+  const isSuperRep = genotype === 'lacIs' || genotype === 'mero_is_trans';
+  const isMerodiploid = genotype === 'mero_oc_cis' || genotype === 'mero_is_trans';
+
   const n = 26;
   const topPts = [];
   const botPts = [];
@@ -109,14 +190,12 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
     let cx = (u - 0.5) * 10.6;
     let cy = 0;
     let cz = 0;
-    // Curvatura ~90° no sítio CAP (esquerda) quando CAP-cAMP está ligado!
-    if (capActive && i < 8) {
+    if (effCapActive && i < 8) {
       const f = (8 - i) / 8;
-      cy += f * f * 2.1;
+      cy += f * f * 2.05;
       cx += f * 0.85;
     }
-    // DNA Looping espacial (O1–O3) quando o tetrâmero LacI está ligado ao operador!
-    if (repressorBound && i >= 7 && i <= 17) {
+    if (effRepBound && i >= 7 && i <= 17) {
       const f = (i - 7) / 10;
       const arch = Math.sin(f * Math.PI);
       cy += arch * 1.95;
@@ -129,7 +208,7 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
     topPts.push(pA);
     botPts.push(pB);
     const b1 = seq[i % seq.length];
-    pairsData.push({ pA, pB, b1, b2: COMP[b1], isPam: i >= 10 && i <= 14 });
+    pairsData.push({ pA, pB, b1, b2: COMP[b1], isPam: i >= 10 && i <= 14, isMut: isOc && i >= 11 && i <= 13 });
   }
 
   group.add(
@@ -138,66 +217,125 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
   );
   addDnaBasePairVisuals(THREE, group, pairsData, matBank, { detailLevel });
 
-  // Dímero CAP-cAMP (curvando o DNA no sítio CAP quando glicose está baixa)
-  if (capActive) {
-    const capMesh = new THREE.Mesh(
-      buildOrganicSurfaceGeometry(THREE, [{ dir: [-0.7, 0.5, 0], r: 0.75, sharp: 1.8 }, { dir: [0.7, -0.5, 0], r: 0.72, sharp: 1.8 }], isBasic ? 1 : 2),
-      matBank.makeBioDomainMat(pal.basic, { roughness: 0.36, sheen: 0.48, vertexColors: true, allowClip: false })
-    );
-    capMesh.position.set(-3.45, 0.55, 0.25);
-    capMesh.userData = { pickable: true, pickMeta: { kind: 'cap', label: 'CAP-cAMP (curva DNA ~90° e recruta RNA Pol)', title: 'Ativador CAP-cAMP', subtitle: 'Glicose baixa → cAMP alto', body: 'A ligação de CAP-cAMP dobra o DNA em ~90°, facilitando o recrutamento da RNA Polimerase ao promotor.' } };
-    group.add(capMesh);
+  if (poeHidden) {
+    // Modo POE aguardando predição do aluno — ZERO spoiler de LacI ou nível %!
+    const qPol = buildRnaPolClawGroup(THREE, matBank, { isEuk: false, detailLevel: 'basic' });
+    qPol.scale.setScalar(0.65);
+    qPol.position.set(-1.5, 0.15, 0);
+    group.add(qPol);
+    group.userData.poeHidden = true;
+    group.userData.annotations = [
+      { id: 'op-poe', anchor: [0, 1.45, 0.2], label: 'Modo POE · Faça sua predição para revelar o estado 3D', basicLabel: 'Preveja o Operon lac', colorHex: pal.warn, priority: 1 }
+    ];
+    group.userData.legend = [
+      { label: 'Operon lac (POE)', colorHex: pal.warn },
+      { label: 'RNA Pol', colorHex: pal.accent }
+    ];
+    group.userData.focusPresets = [
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 12.2 },
+      { label: 'Operon lac', target: [0, 0, 0], radius: 12.2, operonMode: 'lac' },
+      { label: 'Operon trp', target: [0, 0, 0], radius: 12.2, operonMode: 'trp' }
+    ];
+    return group;
   }
 
-  // Tetrâmero Repressor LacI (ligado formando laço O1-O3 ou solto com alolactose)
-  const lacIGroup = new THREE.Group();
-  const lacIMat = matBank.makeBioDomainMat(repressorBound ? pal.danger : pal.muted, { roughness: 0.36, sheen: 0.46, vertexColors: true, allowClip: false });
-  const lacBody = new THREE.Mesh(
-    buildOrganicSurfaceGeometry(THREE, [
-      { dir: [-0.8, 0.7, 0], r: 0.68, sharp: 1.8 },
-      { dir: [0.8, 0.7, 0], r: 0.68, sharp: 1.8 },
-      { dir: [-0.7, -0.7, 0], r: 0.65, sharp: 1.8 },
-      { dir: [0.7, -0.7, 0], r: 0.65, sharp: 1.8 }
-    ], isBasic ? 1 : 2),
-    lacIMat
-  );
-  lacBody.userData = {
-    pickable: true,
-    pickMeta: {
-      kind: 'laci',
-      label: repressorBound ? 'Repressor LacI (tetrâmero · bloqueia Operador O)' : 'LacI + Alolactose (alosteria · liberado do DNA)',
-      title: 'Tetrâmero LacI',
-      subtitle: repressorBound ? 'Sem lactose: looping O1–O3 ativo' : 'Com lactose: mudança conformacional alostérica',
-      body: repressorBound
-        ? 'O tetrâmero LacI liga-se simultaneamente aos operadores O1 e O3 formando um laço de DNA que bloqueia a RNA Polimerase.'
-        : 'A alolactose liga-se a LacI reduzindo sua afinidade pelo operador e liberando a transcrição de lacZYA.'
-    }
-  };
-  lacIGroup.add(lacBody);
-  if (!repressorBound) {
-    const allo = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), matBank.atpGlow);
-    allo.position.set(0.62, 0.15, 0.55);
-    lacIGroup.add(allo);
+  // Dímero CAP-cAMP (2 lóbulos simétricos + 2 esferas cAMP)
+  if (effCapActive) {
+    const capGrp = new THREE.Group();
+    const capMat = matBank.makeBioDomainMat(pal.basic, { roughness: 0.36, sheen: 0.48, vertexColors: true, allowClip: false });
+    const lobeGeo = buildOrganicSurfaceGeometry(THREE, [{ dir: [-0.6, 0.5, 0], r: 0.58, sharp: 1.8 }, { dir: [0.6, -0.4, 0], r: 0.55, sharp: 1.8 }], isBasic ? 1 : 2);
+    const l1 = new THREE.Mesh(lobeGeo, capMat);
+    l1.position.set(-0.36, 0.14, 0);
+    const l2 = new THREE.Mesh(lobeGeo, capMat);
+    l2.position.set(0.36, -0.14, 0);
+    const camp1 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), matBank.atpGlow);
+    camp1.position.set(-0.32, 0.42, 0.36);
+    const camp2 = camp1.clone();
+    camp2.position.set(0.32, -0.38, 0.36);
+    const capMeta = { kind: 'cap', label: 'Dímero CAP-cAMP (curva DNA ~90° e recruta RNA Pol)', title: 'Ativador CAP-cAMP', subtitle: 'Glicose baixa → cAMP alto', body: 'O dímero CAP ligado a cAMP dobra o DNA em ~90°, facilitando o recrutamento da RNA Polimerase ao promotor.' };
+    [l1, l2, camp1, camp2].forEach((m) => { m.userData = { pickable: true, pickMeta: capMeta }; });
+    capGrp.add(l1, l2, camp1, camp2);
+    capGrp.position.set(-3.45, 0.58, 0.25);
+    group.add(capGrp);
   }
-  lacIGroup.position.set(repressorBound ? -0.15 : -0.15, repressorBound ? 0.25 : 2.35, repressorBound ? 0.15 : -0.35);
-  group.add(lacIGroup);
+
+  // Tetrâmero Repressor LacI em forma de V (OMITIDO em lacI-!)
+  let lacIGroup = null;
+  if (!isLacIMinus) {
+    lacIGroup = new THREE.Group();
+    const lacIMat = matBank.makeBioDomainMat(effRepBound ? pal.danger : pal.muted, { roughness: 0.36, sheen: 0.46, vertexColors: true, allowClip: false });
+    const armGeo = buildOrganicSurfaceGeometry(THREE, [{ dir: [0, 0.8, 0], r: 0.55, sharp: 1.8 }, { dir: [0, -0.8, 0], r: 0.52, sharp: 1.8 }], isBasic ? 1 : 2);
+    const leftDimer = new THREE.Mesh(armGeo, lacIMat);
+    leftDimer.position.set(-0.55, 0.18, 0);
+    leftDimer.rotation.z = -0.38;
+    const rightDimer = new THREE.Mesh(armGeo, lacIMat);
+    rightDimer.position.set(0.55, 0.18, 0);
+    rightDimer.rotation.z = 0.38;
+    const hinge = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), lacIMat);
+    hinge.position.set(0, 0.68, 0);
+    const lacMeta = {
+      kind: 'laci',
+      label: isSuperRep
+        ? 'Super-Repressor LacIˢ (insensível à alolactose · trans-dominante)'
+        : (isOc ? 'LacI incapaz de ligar ao Operador mutado Oᶜ' : (effRepBound ? 'Tetrâmero LacI em V (pinça laço O1–O3)' : 'LacI + Alolactose (alosteria · liberado do DNA)')),
+      title: isSuperRep ? 'Tetrâmero LacIˢ (Super-Repressor)' : 'Tetrâmero LacI (em V)',
+      subtitle: effRepBound ? 'Looping O1–O3 bloqueia o promotor' : 'Operador livre para transcrição',
+      body: isSuperRep
+        ? 'Mutação no sítio da alolactose mantém LacIˢ travado no operador mesmo na presença de lactose.'
+        : (effRepBound
+          ? 'Os dois dímeros em V de LacI pinçam simultaneamente O1 e O3 formando um laço de DNA.'
+          : 'A ligação da alolactose (ou mutação Oᶜ) libera o operador para a RNA Polimerase.')
+    };
+    [leftDimer, rightDimer, hinge].forEach((m) => { m.userData = { pickable: true, pickMeta: lacMeta }; });
+    lacIGroup.add(leftDimer, rightDimer, hinge);
+    if (!effRepBound && !isOc) {
+      const allo = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), matBank.atpGlow);
+      allo.position.set(0.75, 0.25, 0.45);
+      lacIGroup.add(allo);
+    }
+    lacIGroup.position.set(-0.15, effRepBound ? 0.18 : 2.38, effRepBound ? 0.18 : -0.35);
+    group.add(lacIGroup);
+  }
   group.userData.lacIGroup = lacIGroup;
 
-  // RNA Polimerase (bloqueada no promotor ou transcrevendo lacZYA!)
+  // Epissomo F' em merodiploides (mero_oc_cis / mero_is_trans)
+  let episomeMesh = null;
+  if (isMerodiploid) {
+    episomeMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(0.88, 0.085, 10, 28),
+      matBank.makeBioDomainMat(genotype === 'mero_oc_cis' ? pal.success : pal.danger, { roughness: 0.34, vertexColors: false, allowClip: false })
+    );
+    episomeMesh.position.set(3.45, 2.15, -0.35);
+    episomeMesh.rotation.x = 0.45;
+    episomeMesh.userData = {
+      pickable: true,
+      pickMeta: {
+        kind: 'episome_f',
+        label: genotype === 'mero_oc_cis' ? "Epissomo F' (Oᶜ atua apenas em cis)" : "Epissomo F' (lacIˢ difunde em trans)",
+        title: "Plasmídeo Merodiploide F'",
+        subtitle: genotype === 'mero_oc_cis' ? "I⁺OᶜZ⁻ / I⁻O⁺Z⁺ (efeito cis)" : "IˢO⁺Z⁺ / I⁺O⁺Z⁺ (trans-dominante)",
+        body: 'Permite testar se elementos regulatórios atuam apenas no mesmo DNA (cis, como Oᶜ) ou por proteínas difusíveis (trans, como LacI).'
+      }
+    };
+    group.add(episomeMesh);
+  }
+  group.userData.episomeMesh = episomeMesh;
+
+  // RNA Polimerase
   const rnaPol = buildRnaPolClawGroup(THREE, matBank, { isEuk: false, detailLevel: 'basic' });
   rnaPol.scale.setScalar(0.68);
-  rnaPol.position.set(repressorBound ? -1.85 : (levelPct >= 50 ? 2.45 : 1.15), 0.15, 0);
+  rnaPol.position.set(effRepBound ? -1.85 : (levelPct >= 50 ? 2.45 : 1.15), 0.15, 0);
   group.add(rnaPol);
   group.userData.rnaPol = rnaPol;
-  group.userData.isTranscribing = !repressorBound;
+  group.userData.isTranscribing = !effRepBound;
 
-  // Fita nascente de mRNA lacZYA quando ativo
-  if (!repressorBound) {
+  // Fita nascente de mRNA lacZYA roteada para CIMA-DIREITA (sem colidir com LacI!)
+  if (!effRepBound) {
     const mrna = new THREE.Mesh(
       new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(rnaPol.position.x - 0.3, 0.2, 0.2),
-        new THREE.Vector3(rnaPol.position.x - 1.4, 1.35, 0.4),
-        new THREE.Vector3(rnaPol.position.x - 2.6, 1.85, 0.25)
+        new THREE.Vector3(rnaPol.position.x + 0.15, 0.35, 0.25),
+        new THREE.Vector3(rnaPol.position.x + 1.15, 1.25, 0.55),
+        new THREE.Vector3(rnaPol.position.x + 2.25, 1.82, 0.45)
       ]), 24, 0.09, 8, false),
       matBank.rnaExon2
     );
@@ -205,15 +343,24 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
   }
 
   group.userData.annotations = [
-    { id: 'op-laci', anchor: lacIGroup, offset: [0, 1.05, 0], label: repressorBound ? 'LacI (Bloqueia O1–O3)' : 'LacI + Alolactose (Livre)', basicLabel: repressorBound ? 'Bloqueio LacI' : 'LacI Solto', colorHex: repressorBound ? pal.danger : pal.muted, priority: 1 },
-    { id: 'op-pol', anchor: rnaPol, offset: [0, 1.15, 0], label: repressorBound ? 'RNA Pol (Bloqueada)' : `RNA Pol (${levelPct}% lacZYA)`, basicLabel: 'RNA Polimerase', colorHex: pal.accent, priority: 1 },
-    ...(capActive ? [{ id: 'op-cap', anchor: [-3.45, 1.35, 0.25], label: 'CAP-cAMP (Curva ~90°)', colorHex: pal.basic, priority: 2 }] : [])
+    ...(lacIGroup
+      ? [{ id: 'op-laci', anchor: lacIGroup, offset: [0, 1.15, 0], label: isSuperRep ? 'LacIˢ (Bloqueio Trans-Dom.)' : (effRepBound ? 'LacI em V (Laço O1–O3)' : (isOc ? 'Oᶜ Mutado (LacI Livre)' : 'LacI + Alolactose (Livre)')), basicLabel: effRepBound ? 'Bloqueio LacI' : 'LacI Solto', colorHex: effRepBound ? pal.danger : pal.muted, priority: 1 }]
+      : [{ id: 'op-laci-miss', anchor: [-0.15, 1.25, 0.2], label: 'lacI⁻ (Repressor Ausente · Constitutivo)', basicLabel: 'Sem Repressor', colorHex: pal.warn, priority: 1 }]),
+    { id: 'op-pol', anchor: rnaPol, offset: [0, 1.15, 0], label: effRepBound ? 'RNA Pol (Bloqueada)' : `RNA Pol (${levelPct}% lacZYA)`, basicLabel: 'RNA Polimerase', colorHex: pal.accent, priority: 1 },
+    ...(effCapActive ? [{ id: 'op-cap', anchor: [-3.45, 1.45, 0.25], label: 'Dímero CAP-cAMP (~90°)', colorHex: pal.basic, priority: 2 }] : []),
+    ...(inducerExclusion ? [{ id: 'op-eiia', anchor: [-3.2, -1.15, 0.2], label: 'Exclusão de Indutor (EIIA^Glc ⊣ LacY)', colorHex: pal.warn, priority: 2, minLevel: 'intermediate' }] : []),
+    ...(episomeMesh ? [{ id: 'op-f', anchor: episomeMesh, offset: [0, 1.05, 0], label: "Epissomo F' (Merodiploide)", colorHex: pal.strandLag, priority: 2 }] : [])
   ];
   group.userData.legend = [
     { label: 'CAP-cAMP', colorHex: pal.basic },
-    { label: 'LacI', colorHex: repressorBound ? pal.danger : pal.muted },
+    { label: isLacIMinus ? 'lacI⁻ (Ausente)' : 'LacI', colorHex: effRepBound ? pal.danger : pal.muted },
     { label: 'RNA Pol', colorHex: pal.accent },
-    { label: 'Operador O', colorHex: '#fbbf24' }
+    { label: isOc ? 'Operador Oᶜ' : 'Operador O', colorHex: pal.warn }
+  ];
+  group.userData.focusPresets = [
+    { label: 'Visão Geral', target: [0, 0.3, 0], radius: 12.2 },
+    { label: 'Operon lac', target: [0, 0.3, 0], radius: 12.2, operonMode: 'lac' },
+    { label: 'Operon trp', target: [0, 0, 0], radius: 12.2, operonMode: 'trp' }
   ];
   return group;
 }
@@ -225,6 +372,6 @@ export function updateOperon3dFrame(group, _dt, now) {
     group.userData.rnaPol.position.y = 0.15 + Math.sin(t * 2.6) * 0.08;
   }
   if (group.userData.lacIGroup) {
-    group.userData.lacIGroup.rotation.y = Math.sin(t * 1.4) * 0.12;
+    group.userData.lacIGroup.rotation.y = Math.sin(t * 1.4) * 0.10;
   }
 }

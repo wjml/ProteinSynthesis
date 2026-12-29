@@ -23,6 +23,7 @@ const SCENE_LOADERS = {
     return {
       buildScene: m.buildBdnaCanon3dScene,
       getTopologyKey: m.getBdnaCanon3dTopologyKey,
+      updateState: m.updateBdnaCanon3dState,
       onFrame: m.updateBdnaCanon3dFrame,
       ariaLabel: 'Dupla-hélice B-DNA canônica 3D interativa no Atlas (arraste para girar, rolagem para zoom)'
     };
@@ -32,6 +33,7 @@ const SCENE_LOADERS = {
     return {
       buildScene: m.buildPathology3dScene,
       getTopologyKey: m.getPathology3dTopologyKey,
+      updateState: m.updatePathology3dState,
       onFrame: m.updatePathology3dFrame,
       ariaLabel: 'Patologia Molecular 3D interativa no Atlas (arraste para girar, rolagem para zoom)'
     };
@@ -61,6 +63,7 @@ const SCENE_LOADERS = {
     return {
       buildScene: m.buildChromosome3dScene,
       getTopologyKey: m.getChromosome3dTopologyKey,
+      updateState: m.updateChromosome3dState,
       onFrame: m.updateChromosome3dFrame,
       ariaLabel: 'Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)'
     };
@@ -74,7 +77,10 @@ const SCENE_LOADERS = {
     return {
       buildScene: (THREE, opts = {}, matBank) => {
         if (opts.atlasRegTab === 'lac' || opts.atlasRegTab === 'trp') return opMod.buildOperon3dScene(THREE, { ...opts, mode: opts.atlasRegTab }, matBank);
-        if (opts.atlasRegTab === 'parp') return repMod.buildDnaRepair3dScene(THREE, { pathway: 'HR', brcaStatus: opts.brcaMut ? 'hom' : 'wt', parpi: Boolean(opts.parpInhib), detailLevel: opts.detailLevel }, matBank);
+        if (opts.atlasRegTab === 'parp') {
+          const pw = opts.brcaMut && !opts.parpInhib ? 'BER' : 'HR';
+          return repMod.buildDnaRepair3dScene(THREE, { pathway: pw, brcaStatus: opts.brcaMut ? 'hom' : 'wt', parpi: Boolean(opts.parpInhib), detailLevel: opts.detailLevel }, matBank);
+        }
         return chrMod.buildChromatin3dScene(THREE, opts, matBank);
       },
       getTopologyKey: (opts = {}) => `${opts.atlasRegTab || 'chromatin'}|${opts.repressorBound ? 1 : 0}|${opts.capActive ? 1 : 0}|${opts.trpHigh ? 1 : 0}|${opts.brcaMut ? 1 : 0}|${opts.parpInhib ? 1 : 0}|${opts.impKey || 'normal_15q'}|${opts.detailLevel || 'intermediate'}`,
@@ -96,6 +102,7 @@ const SCENE_LOADERS = {
 let activeChapter = '';
 let activeCtrl = null;
 let activeBtn = null;
+let latestPayload = {};
 
 export function disposeAtlas3d() {
   if (activeCtrl) {
@@ -108,11 +115,13 @@ export function disposeAtlas3d() {
     activeBtn = null;
   }
   activeChapter = '';
+  latestPayload = {};
 }
 
 export function updateAtlas3dIfActive(chapterId, payload) {
   if (activeChapter === chapterId && activeCtrl?.getMode() === '3d') {
-    activeCtrl.render(payload, { fit: 'none' });
+    latestPayload = { ...latestPayload, ...(payload || {}) };
+    activeCtrl.render(latestPayload, { fit: 'none' });
   }
 }
 
@@ -129,6 +138,7 @@ export async function toggleAtlas3dStage({ chapterId, viewBtn, stage3dEl, hideEl
   const spec = await loader();
   activeChapter = chapterId;
   activeBtn = viewBtn || null;
+  latestPayload = { ...(payload || {}) };
   activeCtrl = createToggleable3dController({
     viewBtn,
     stage3dEl,
@@ -141,13 +151,18 @@ export async function toggleAtlas3dStage({ chapterId, viewBtn, stage3dEl, hideEl
     onFrame: spec.onFrame,
     onFocusPresetCustom: (preset) => {
       if (preset?.dnaForm && chapterId === 'dna') {
-        activeCtrl?.render({ ...(payload || {}), form: preset.dnaForm }, { fit: 'always' });
+        latestPayload = { ...latestPayload, form: preset.dnaForm };
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('ps:atlas-dna-form', { detail: { form: preset.dnaForm } }));
+        }
+        activeCtrl?.render(latestPayload, { fit: 'always' });
         return true;
       }
       if (Number.isFinite(preset?.dogmaProgress) && chapterId === 'dogma') {
         const p = preset.dogmaProgress;
         const phaseIdx = p < 24 ? 0 : (p < 52 ? 1 : (p < 64 ? 2 : (p < 84 ? 3 : 4)));
-        activeCtrl?.render({ ...(payload || {}), progress: p, phaseIdx }, { fit: 'none' });
+        latestPayload = { ...latestPayload, progress: p, phaseIdx };
+        activeCtrl?.render(latestPayload, { fit: 'none' });
         activeCtrl?.focusOn({ target: preset.target, radius: preset.radius });
         return true;
       }
@@ -158,5 +173,5 @@ export async function toggleAtlas3dStage({ chapterId, viewBtn, stage3dEl, hideEl
     btnText3d: 'Explorar em 3D',
     btnText2d: 'Voltar ao 2D'
   });
-  activeCtrl.setMode('3d', payload);
+  activeCtrl.setMode('3d', latestPayload);
 }
