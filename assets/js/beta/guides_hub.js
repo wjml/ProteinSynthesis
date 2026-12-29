@@ -89,7 +89,7 @@ export function initGuidesHub({
     if (actionId === 'exp_crispr_hbb') {
       closeOtherDialogs();
       await router.setMode('workbench');
-      router.setLayer('advanced');
+      router.setLayer('intermediate');
       $('wb-mission-pos-btn')?.click();
       return;
     }

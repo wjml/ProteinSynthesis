@@ -499,7 +499,7 @@
     "Arquivo excede o limite de 2 MB.": "يتجاوز الملف الحد الأقصى 2 ميجابايت.",
     "Backup local restaurado com sucesso!": "تمت استعادة النسخة الاحتياطية المحلية بنجاح!",
     "JSON inválido": "JSON غير صالح",
-    "Clique novamente para confirmar limpeza": "انقر مجددًا لتأكيد المسح",
+    "Clique novamente para confirmar limpeza": "انقر مرة أخرى لتأكيد المسح",
     "Progresso, flashcards e notas locais limpos.": "تم مسح التقدم والبطاقات التعليمية والملاحظات المحلية.",
     "Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.": "إشارة GPC/DNT نشطة في المتصفح — تم تعطيل القياس عن بُعد تلقائيًا.",
     "Telemetria anônima desativada neste navegador (LGPD Opt-Out).": "تم تعطيل القياس المجهول في هذا المتصفح (إلغاء الاشتراك وفق خصوصية البيانات).",
@@ -820,7 +820,6 @@
     "Fita Molde (3'→5')": "شريط القالب (3'→5')",
     "Fita Reversa (5'→3' ←)": "شريط عكسي (5'→3' ←)",
     "Sequência via Link (?seq=)": "التسلسل عبر الرابط (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "الطبقة الأساسية: تعرض التدفق الأساسي DNA → mRNA → بروتين، وهي مثالية للتعريف بالشفرة الوراثية.",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "الطبقة المتوسطة: تضيف الشريط المكمل المضاد للتوازي (5'→3')، والفئات البيوكيميائية للأحماض الأمينية، والمقارنة مع النوع البري (Wild-Type).",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "الطبقة المتقدمة: تفعيل أطر القراءة الستة (ORFs)، والمحاذاة نيوكليوتيد بنوكليوتيد، والكتلة الجزيئية (kDa)، ونقطة التساوي الكهربي المقدرة (pI)، والشحنة عند pH 7.4، ومخطط الهيدروباثي لـ Kyte-Doolittle.",
@@ -924,7 +923,15 @@
     "Rótulos": "التسميات",
     "Alternar rótulos 3D (L)": "تبديل التسميات ثلاثية الأبعاد (L)",
     "Visão Geral": "نظرة عامة",
-    "Fechar inspetor": "إغلاق الفاحص"
+    "Fechar inspetor": "إغلاق الفاحص",
+    "Modo de visualização 2D / 3D": "وضع العرض ثنائي / ثلاثي الأبعاد",
+    "Visualização 2D": "عرض ثنائي الأبعاد",
+    "Visualização dividida 2D + 3D": "عرض منقسم 2D + 3D",
+    "Visualização 3D": "عرض ثلاثي الأبعاد",
+    "Pausar Hélice": "إيقاف اللولب",
+    "Animar Hélice": "تحريك اللولب",
+    "Roteiros BNCC / DCN": "خطط الدروس (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL غير متاح على هذا الجهاز — يتم عرض الوضع ثنائي الأبعاد."
   },
   "patterns": [
     [

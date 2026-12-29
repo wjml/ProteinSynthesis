@@ -563,7 +563,7 @@ export const MODULE_MINI_GUIDES = [
     ],
     experiment: {
       title: 'Experimento rápido: Iniciar pelas Missões Práticas',
-      steps: ['Abra o acordeão "Missões Práticas (0 / 16)" no painel direito.', 'Filtre por "Deste módulo" ou "Todas (16)".', 'Clique em "Ir →" em qualquer missão para receber orientação direta.'],
+      steps: ['Abra o acordeão "Missões Práticas (0 / 16)" no painel direito.', 'Filtre por "Deste módulo" ou "Todas (16)".', 'Clique em "Iniciar →" em qualquer missão para receber orientação direta.'],
       actionLabel: 'Ir para a Bancada',
       actionId: 'open_sector_workbench'
     }

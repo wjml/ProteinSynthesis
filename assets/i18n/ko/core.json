@@ -499,7 +499,7 @@
     "Arquivo excede o limite de 2 MB.": "파일이 2 MB 제한을 초과합니다.",
     "Backup local restaurado com sucesso!": "로컬 백업이 성공적으로 복원되었습니다!",
     "JSON inválido": "유효하지 않은 JSON",
-    "Clique novamente para confirmar limpeza": "초기화를 확인하려면 다시 클릭하세요",
+    "Clique novamente para confirmar limpeza": "다시 클릭하여 초기화 확인",
     "Progresso, flashcards e notas locais limpos.": "로컬 진행률, 플래시카드 및 메모가 삭제되었습니다.",
     "Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.": "브라우저에 GPC/DNT 신호가 활성화되어 원격 측정이 자동으로 비활성화되었습니다.",
     "Telemetria anônima desativada neste navegador (LGPD Opt-Out).": "이 브라우저에서 익명 원격 측정이 비활성화되었습니다 (LGPD Opt-Out).",
@@ -818,7 +818,6 @@
     "Fita Molde (3'→5')": "주형 가닥 (3'→5')",
     "Fita Reversa (5'→3' ←)": "역가닥 (5'→3' ←)",
     "Sequência via Link (?seq=)": "링크를 통한 서열 (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "기본 레이어: 유전 코드 소개에 이상적인 DNA → mRNA → 단백질의 필수 흐름을 표시합니다.",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "중간 레이어: 역평행 상보 가닥(5'→3'), 아미노산의 생화학적 부류, 야생형과의 비교를 추가합니다.",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "고급 레이어: 6개의 해독 프레임(ORF), nt-a-nt 정렬, 분자량(kDa), 예상 pI, pH 7.4에서의 전하, Kyte-Doolittle 소수성 도표를 활성화합니다.",
@@ -924,7 +923,15 @@
     "Rótulos": "라벨",
     "Alternar rótulos 3D (L)": "3D 라벨 전환 (L)",
     "Visão Geral": "전체 보기",
-    "Fechar inspetor": "검사기 닫기"
+    "Fechar inspetor": "검사기 닫기",
+    "Modo de visualização 2D / 3D": "2D / 3D 보기 모드",
+    "Visualização 2D": "2D 보기",
+    "Visualização dividida 2D + 3D": "2D + 3D 분할 보기",
+    "Visualização 3D": "3D 보기",
+    "Pausar Hélice": "나선 일시정지",
+    "Animar Hélice": "나선 애니메이션",
+    "Roteiros BNCC / DCN": "수업 지도안 (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "이 기기에서 WebGL을 사용할 수 없어 2D 벡터 모드로 표시합니다."
   },
   "patterns": [
     [

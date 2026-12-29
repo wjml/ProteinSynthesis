@@ -428,7 +428,6 @@
     "Entrega tRNA": "Apporte l'ARNt",
     "tRNA trazendo aa →": "ARNt apportant aa →",
     "Poli-A 3'": "Poly-A 3'",
-    "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "Petite sous-unité · Lecture 5' → 3' ▶",
     "H₂O → PTC": "H₂O → PTC",
     "Túnel": "Tunnel",
@@ -955,7 +954,6 @@
     "Laço Lariat excisado": "Boucle lariat excisée",
     "Clivagem AAUAAA e Cauda Poli-A": "Clivage AAUAAA et queue poly-A",
     "Terminador Rho-independente em grampo GC + UUUUU": "Terminateur rho-indépendant en épingle à cheveux GC + UUUUU",
-    ").slice(0, 3).split(": ").slice(0, 3).split(",
     "Início (5')": "Début (5')",
     "m⁷G·eIF4E/4A → Kozak": "m⁷G·eIF4E/4A → Kozak",
     "SD 5'-AGGAGG ↔ 16S": "SD 5'-AGGAGG ↔ 16S",
@@ -1008,8 +1006,6 @@
     "Ampliar Fase 3: Exportação de mRNP pelo Poro Nuclear": "Élargir la phase 3 : Exportation de mRNP par le pore nucléaire",
     "Ampliar Fase 4: Tradução no Ribossomo": "Élargir la phase 4 : Traduction dans le ribosome",
     "Ampliar Fase 5: Dobramento Proteico 1ª a 4ª Ordem": "Élargir la phase 5 : Repliement protéique du 1er au 4e ordre",
-    ").slice(0, 18) + ((dna ||": ").slice(0, 18) + ((dna ||",
-    ").slice(0, 18) + ((mrna ||": ").slice(0, 18) + ((mrna ||",
     "DNA Girase (Topoisomerase II) (Alívio −)": "ADN Gyrase (Topoisomérase II) (Soulagement −)",
     "CMG (bot.) · Topo I/II · RPA": "CMG (bot.) · Topo I/II · RPA",
     "TFIID/TBP reconhece a TATA Box (-30) e posiciona a RNA Pol II + TFIIH sobre o sítio +1; a dupla-hélice B-DNA ainda está intacta.": "TFIID/TBP reconnaît la TATA box (-30) et positionne l'ARN Pol II + TFIIH sur le site +1 ; la double-hélice B-DNA est encore intacte.",
@@ -1258,7 +1254,25 @@
     "Pol δ + PCNA (Tardia)": "Pol δ + PCNA (Retardé)",
     "Pol III (Tardia · Okazaki)": "Pol III (Retardé · Okazaki)",
     "Pol Líder": "Pol Avancé",
-    "Pol Tardia": "Pol Retardé"
+    "Pol Tardia": "Pol Retardé",
+    "Modo de visualização 2D / 3D": "Mode d’affichage 2D / 3D",
+    "Visualização 2D": "Vue 2D",
+    "Visualização dividida 2D + 3D": "Vue partagée 2D + 3D",
+    "Visualização 3D": "Vue 3D",
+    "Pausar Hélice": "Pause Hélice",
+    "Animar Hélice": "Animer Hélice",
+    "Roteiros BNCC / DCN": "Plans de Cours (BNCC / DCN)",
+    "Clique novamente para confirmar limpeza": "Cliquez à nouveau pour confirmer",
+    "Ponte Dissulfeto (SSBOND)": "Pont Disulfure (SSBOND)",
+    "Ligante": "Ligand",
+    "Água": "Eau",
+    "Dogma Central 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Dogme Central 3D interactif dans l’Atlas (glisser pour tourner, molette pour zoomer)",
+    "Dupla-hélice B-DNA canônica 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "Double hélice B-ADN canonique 3D interactive dans l’Atlas (glisser pour tourner)",
+    "Patologia Molecular 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "Pathologie Moléculaire 3D interactive dans l’Atlas (glisser pour tourner)",
+    "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Transcription et Épissage 3D interactif dans l’Atlas (glisser pour tourner)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Complexe CRISPR-Cas9 / Cas12a 3D interactif dans l’Atlas (glisser pour tourner)",
+    "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "Cytogénétique et Chromosomes 3D interactifs dans l’Atlas (glisser pour tourner)",
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "Régulation Génique, Opérons, Réparation et Chromatine 3D interactifs dans l’Atlas"
   },
   "patterns": [
     [
@@ -1424,6 +1438,14 @@
     [
       "^Ativo \\((\\d+) apolares\\)$",
       "Actif ($1 apolaires)"
+    ],
+    [
+      "^Cadeia\\s+([A-Za-z0-9]+)$",
+      "Chaîne $1"
+    ],
+    [
+      "^Estrutura 3D carregada\\s*\\(([^)]+)\\):\\s*(.+)$",
+      "Structure 3D chargée ($1) : $2"
     ]
   ]
 }

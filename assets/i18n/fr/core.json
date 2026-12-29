@@ -499,7 +499,7 @@
     "Arquivo excede o limite de 2 MB.": "Le fichier dépasse la limite de 2 Mo.",
     "Backup local restaurado com sucesso!": "Sauvegarde locale restaurée avec succès !",
     "JSON inválido": "JSON invalide",
-    "Clique novamente para confirmar limpeza": "Cliquez à nouveau pour confirmer l'effacement",
+    "Clique novamente para confirmar limpeza": "Cliquez à nouveau pour confirmer",
     "Progresso, flashcards e notas locais limpos.": "Progression, flashcards et notes locales effacées.",
     "Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.": "Signal GPC/DNT actif dans le navigateur — télémétrie automatiquement désactivée.",
     "Telemetria anônima desativada neste navegador (LGPD Opt-Out).": "Télémétrie anonyme désactivée dans ce navigateur (Opt-Out RGPD).",
@@ -818,7 +818,6 @@
     "Fita Molde (3'→5')": "Brin matrice (3'→5')",
     "Fita Reversa (5'→3' ←)": "Brin inverse (5'→3' ←)",
     "Sequência via Link (?seq=)": "Séquence via Lien (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "Couche de Base : affiche le flux essentiel ADN → ARNm → Protéine, idéal pour une introduction au code génétique.",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "Couche Intermédiaire : ajoute le brin complémentaire antiparallèle (5'→3'), les classes biochimiques des acides aminés et la comparaison avec le type sauvage.",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "Couche Avancée : active les 6 cadres de lecture (ORFs), l'alignement nt-à-nt, la masse moléculaire (kDa), le pI estimé, la charge à pH 7.4 et le graphique d'hydropathie de Kyte-Doolittle.",
@@ -924,7 +923,15 @@
     "Rótulos": "Étiquettes",
     "Alternar rótulos 3D (L)": "Basculer les étiquettes 3D (L)",
     "Visão Geral": "Vue Générale",
-    "Fechar inspetor": "Fermer l'inspecteur"
+    "Fechar inspetor": "Fermer l'inspecteur",
+    "Modo de visualização 2D / 3D": "Mode d’affichage 2D / 3D",
+    "Visualização 2D": "Vue 2D",
+    "Visualização dividida 2D + 3D": "Vue partagée 2D + 3D",
+    "Visualização 3D": "Vue 3D",
+    "Pausar Hélice": "Pause Hélice",
+    "Animar Hélice": "Animer Hélice",
+    "Roteiros BNCC / DCN": "Plans de Cours (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL indisponible sur cet appareil — affichage en mode 2D vectoriel."
   },
   "patterns": [
     [

@@ -428,7 +428,6 @@
     "Entrega tRNA": "Delivers tRNA",
     "tRNA trazendo aa →": "tRNA bringing aa →",
     "Poli-A 3'": "3' Poly-A",
-    "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "Small Subunit · 5' → 3' Reading ▶",
     "H₂O → PTC": "H₂O → PTC",
     "Túnel": "Exit Tunnel",
@@ -955,7 +954,6 @@
     "Laço Lariat excisado": "Excised lariat loop",
     "Clivagem AAUAAA e Cauda Poli-A": "AAUAAA cleavage and Poly-A tail",
     "Terminador Rho-independente em grampo GC + UUUUU": "Rho-independent terminator in GC hairpin + UUUUU",
-    ").slice(0, 3).split(": ").slice(0, 3).split(",
     "Início (5')": "Start (5')",
     "m⁷G·eIF4E/4A → Kozak": "m⁷G·eIF4E/4A → Kozak",
     "SD 5'-AGGAGG ↔ 16S": "SD 5'-AGGAGG ↔ 16S",
@@ -1008,8 +1006,6 @@
     "Ampliar Fase 3: Exportação de mRNP pelo Poro Nuclear": "Zoom Phase 3: mRNP Export through the Nuclear Pore",
     "Ampliar Fase 4: Tradução no Ribossomo": "Zoom Phase 4: Translation on the Ribosome",
     "Ampliar Fase 5: Dobramento Proteico 1ª a 4ª Ordem": "Zoom Phase 5: Protein Folding 1st to 4th Order",
-    ").slice(0, 18) + ((dna ||": ").slice(0, 18) + ((dna ||",
-    ").slice(0, 18) + ((mrna ||": ").slice(0, 18) + ((mrna ||",
     "DNA Girase (Topoisomerase II) (Alívio −)": "DNA Gyrase (Topoisomerase II) (Relief −)",
     "CMG (bot.) · Topo I/II · RPA": "CMG (bot.) · Topo I/II · RPA",
     "TFIID/TBP reconhece a TATA Box (-30) e posiciona a RNA Pol II + TFIIH sobre o sítio +1; a dupla-hélice B-DNA ainda está intacta.": "TFIID/TBP recognizes the TATA Box (-30) and positions RNA Pol II + TFIIH over the +1 site; the B-DNA double helix is still intact.",
@@ -1258,7 +1254,25 @@
     "Pol δ + PCNA (Tardia)": "Pol δ + PCNA (Lagging)",
     "Pol III (Tardia · Okazaki)": "Pol III (Lagging · Okazaki)",
     "Pol Líder": "Leading Pol",
-    "Pol Tardia": "Lagging Pol"
+    "Pol Tardia": "Lagging Pol",
+    "Modo de visualização 2D / 3D": "2D / 3D view mode",
+    "Visualização 2D": "2D view",
+    "Visualização dividida 2D + 3D": "Split 2D + 3D view",
+    "Visualização 3D": "3D view",
+    "Pausar Hélice": "Pause Helix",
+    "Animar Hélice": "Animate Helix",
+    "Roteiros BNCC / DCN": "Lesson Plans (BNCC / DCN)",
+    "Clique novamente para confirmar limpeza": "Click again to confirm clear",
+    "Ponte Dissulfeto (SSBOND)": "Disulfide Bond (SSBOND)",
+    "Ligante": "Ligand",
+    "Água": "Water",
+    "Dogma Central 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Interactive 3D Central Dogma in Atlas (drag to orbit, scroll to zoom)",
+    "Dupla-hélice B-DNA canônica 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "Interactive 3D canonical B-DNA double helix in Atlas (drag to orbit, scroll to zoom)",
+    "Patologia Molecular 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "Interactive 3D Molecular Pathology in Atlas (drag to orbit, scroll to zoom)",
+    "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Interactive 3D Transcription & Splicing in Atlas (drag to orbit, scroll to zoom)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Interactive 3D CRISPR-Cas9 / Cas12a Complex in Atlas (drag to orbit, scroll to zoom)",
+    "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "Interactive 3D Cytogenetics & Chromosomes in Atlas (drag to orbit, scroll to zoom)",
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "Interactive 3D Gene Regulation, Operons, Repair & Chromatin in Atlas"
   },
   "patterns": [
     [
@@ -1424,6 +1438,18 @@
     [
       "^Ativo \\((\\d+) apolares\\)$",
       "Active ($1 nonpolar)"
+    ],
+    [
+      "^Cadeia\\s+([A-Za-z0-9]+)$",
+      "Chain $1"
+    ],
+    [
+      "^(Zwitterion|Catiônico|Aniônico)\\s*\\(([^)]+)\\)$",
+      "$1 ($2)"
+    ],
+    [
+      "^Estrutura 3D carregada\\s*\\(([^)]+)\\):\\s*(.+)$",
+      "3D structure loaded ($1): $2"
     ]
   ]
 }

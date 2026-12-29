@@ -9,6 +9,22 @@ import { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META } from './atlas_meta.js';
 
 export { ATLAS_CHAPTER_ORDER, ATLAS_CHAPTER_META };
 
+export function resolveAtlasChapterForQuestion(item = {}) {
+  const txt = `${item.q || ''} ${item.exp || ''}`;
+  const cat = String(item.cat || '').toLowerCase();
+  if (cat === 'regulation' || /\b(operon|lacI|trpL|atenuação|PARP1?|BRCA|letalidade sintética|imprinting|Angelman|Prader-Willi|XIST|NMD|EJC|50–55)\b/i.test(txt)) return 'regulation';
+  if (cat === 'clinical' || /\b(CPIC|CYP2D6|SLCO1B1|DPYD|VCF|VAF|SOR|SantaLucia|Pfaffl|ACMG|Huntington|FMR1|Sherman|DMPK|FXN|trincas)\b/i.test(txt)) return 'clinical';
+  if (cat === 'crispr') return 'crispr';
+  if (cat === 'mendel') return 'mendel';
+  if (cat === 'popgen') return 'popgen';
+  if (cat === 'pedigree' || cat === 'karyotype' || cat === 'citogenetica') return 'cytogen';
+  if (cat === 'dna' || /Chargaff|antiparalel|desoxirribose|purin|pirimidin|Okazaki|helicase|semiconservat|dupla[- ]hélice|Tm/i.test(txt)) return 'dna';
+  if (cat === 'rna' || /spliceossomo|splicing|lariat|íntron|éxon|Cap 5'|poli-A/i.test(txt)) return 'rna';
+  if (cat === 'mutacoes' || /falciforme|HbS|talassemia|fibrose cística|ΔF508|missense|nonsense|frameshift/i.test(txt)) return 'diseases';
+  if (cat === 'codons' || /wobble|degener|códon|anticódon|trinca/i.test(txt)) return 'codons';
+  return 'dogma';
+}
+
 let quizBankPromise = null;
 let cachedQuizBank = null;
 function getQuizBank() {
@@ -493,6 +509,7 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
   };
 
   const renderForChapter = (ch) => {
+    if (ch && ch !== curCh) cursor = 0;
     curCh = ch || curCh;
     if (!promptEl || !optsHost || !fbEl) return;
     const activeLayer = document.body?.getAttribute('data-layer');
@@ -516,8 +533,9 @@ export function createQuickCheckController({ onSolved, solvedSet } = {}) {
       return getQuizBank().then((bank) => {
         if (reqId !== qcReqId || curCh !== targetCh || !bank?.length) return;
         const meta = ATLAS_CHAPTER_META[curCh] || ATLAS_CHAPTER_META.dogma;
-        let pool = bank.filter(q => q.cat === meta.cat);
-        if (curCh === 'cytogen') pool = bank.filter(q => q.cat === 'karyotype' || q.cat === 'pedigree');
+        let pool = bank.filter(q => resolveAtlasChapterForQuestion(q) === targetCh);
+        if (!pool.length) pool = bank.filter(q => q.cat === meta.cat);
+        if (curCh === 'cytogen' && !pool.length) pool = bank.filter(q => q.cat === 'karyotype' || q.cat === 'pedigree');
         if (!pool.length) pool = bank;
         const diffPool = layerDiff !== 'all' ? pool.filter(q => q.diff === layerDiff) : pool;
         if (diffPool.length) pool = diffPool;

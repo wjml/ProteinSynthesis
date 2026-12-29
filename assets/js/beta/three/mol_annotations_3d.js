@@ -468,6 +468,15 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     }
   };
 
+  const onLangChanged = () => {
+    translateElementIfNeeded(pinsLayer);
+    translateElementIfNeeded(topBar);
+    if (!inspector.hidden) translateElementIfNeeded(inspector);
+    measuresDirty = true;
+    dirty = true;
+  };
+  if (typeof window !== 'undefined') window.addEventListener('ps:lang-changed', onLangChanged);
+
   return {
     setMeta,
     project,
@@ -484,6 +493,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     showInspector,
     hideInspector,
     dispose() {
+      if (typeof window !== 'undefined') window.removeEventListener('ps:lang-changed', onLangChanged);
       clearPins();
       svgEl.remove();
       pinsLayer.remove();

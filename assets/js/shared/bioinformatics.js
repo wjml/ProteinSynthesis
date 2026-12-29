@@ -298,7 +298,9 @@ export function analyzeSequence(rawInput, { geneticCode = 'standard' } = {}) {
   const { header, sequence: dna } = parseFasta(rawInput);
   const compDna = complementDna(dna);
   const mrna = transcribeTemplate(dna);
-  const { codons, protein } = translateRna(mrna, 0, codeKey);
+  const { codons, protein } = translateRna(mrna, 0, codeKey, {
+    forceInitMet: codeKey === 'mito_vert' && GENETIC_CODES.mito_vert.starts.has(mrna.slice(0, 3))
+  });
   const gcCount = (dna.match(/[GC]/g) || []).length;
   const gcPercent = dna.length ? Number(((gcCount / dna.length) * 100).toFixed(1)) : 0;
 

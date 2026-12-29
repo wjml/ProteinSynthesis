@@ -249,7 +249,21 @@ function dihedralDeg(p0, p1, p2, p3) {
   return Number.isFinite(deg) ? Number(deg.toFixed(1)) : null;
 }
 
-function classifyRamachandran(phi, psi) {
+function classifyRamachandran(phi, psi, resName = '') {
+  const rn = String(resName || '').toUpperCase();
+  if (rn === 'PRO') {
+    if (phi >= -95 && phi <= -35 && psi >= -65 && psi <= 5) return 'alpha_helix';
+    if (phi >= -95 && phi <= -35 && (psi >= 100 || psi <= -155)) return 'beta_sheet';
+    if (phi >= -105 && phi <= -25 && psi >= -80 && psi <= 180) return 'favored';
+    return 'outlier';
+  }
+  if (rn === 'GLY') {
+    if (phi >= -100 && phi <= -35 && psi >= -75 && psi <= -10) return 'alpha_helix';
+    if (phi >= -180 && phi <= -60 && (psi >= 85 || psi <= -155)) return 'beta_sheet';
+    if (phi >= 30 && phi <= 145 && psi >= -180 && psi <= 180) return 'favored';
+    if (phi >= -180 && phi <= -20 && psi >= -180 && psi <= 180) return 'favored';
+    return 'outlier';
+  }
   if (phi >= -100 && phi <= -35 && psi >= -75 && psi <= -10) return 'alpha_helix';
   if (phi >= -180 && phi <= -60 && (psi >= 85 || psi <= -155)) return 'beta_sheet';
   if (phi >= 35 && phi <= 95 && psi >= 10 && psi <= 75) return 'left_helix';
@@ -268,12 +282,14 @@ export function computeRamachandranAngles(residues = []) {
 
   for (let i = 0; i < residues.length; i++) {
     const cur = residues[i];
-    const prev = i > 0 && residues[i - 1].chain === cur.chain ? residues[i - 1] : null;
-    const next = i + 1 < residues.length && residues[i + 1].chain === cur.chain ? residues[i + 1] : null;
+    const prevRaw = i > 0 && residues[i - 1].chain === cur.chain ? residues[i - 1] : null;
+    const nextRaw = i + 1 < residues.length && residues[i + 1].chain === cur.chain ? residues[i + 1] : null;
+    const prev = (prevRaw?.C && cur.N && norm(sub(prevRaw.C, cur.N)) <= 2.5) ? prevRaw : null;
+    const next = (cur.C && nextRaw?.N && norm(sub(cur.C, nextRaw.N)) <= 2.5) ? nextRaw : null;
     const phi = prev ? dihedralDeg(prev.C, cur.N, cur.CA, cur.C) : null;
     const psi = next ? dihedralDeg(cur.N, cur.CA, cur.C, next.N) : null;
     if (phi === null || psi === null) continue;
-    const region = classifyRamachandran(phi, psi);
+    const region = classifyRamachandran(phi, psi, cur.resName);
     if (region === 'alpha_helix') { alpha++; favored++; }
     else if (region === 'beta_sheet') { beta++; favored++; }
     else if (region === 'left_helix' || region === 'favored') { favored++; }
@@ -300,22 +316,39 @@ function plddtColor(val) {
   return '#FF7D45';
 }
 
-function assignSecondaryStructure(residues = [], rama = null) {
+function assignSecondaryStructure(residues = [], rama = null, ssHints = null) {
   const raw = new Array(residues.length).fill('C');
   const pts = rama?.points || computeRamachandranAngles(residues).points;
   for (const pt of pts) {
     if (pt.region === 'alpha_helix') raw[pt.index] = 'H';
     else if (pt.region === 'beta_sheet') raw[pt.index] = 'E';
   }
-  // Suavização: mantém 'H' ou 'E' apenas em corridas >= 2 resíduos adjacentes
+  if (Array.isArray(ssHints) && ssHints.length) {
+    for (let i = 0; i < residues.length; i++) {
+      const r = residues[i];
+      for (const h of ssHints) {
+        if (h.chain === r.chain && r.resSeq >= h.start && r.resSeq <= h.end) {
+          raw[i] = h.type === 'H' ? 'H' : (h.type === 'E' ? 'E' : raw[i]);
+          break;
+        }
+      }
+    }
+  }
+  // Suavização: mantém 'H' em corridas >= 3 resíduos e 'E' em corridas >= 2 resíduos adjacentes
   return raw.map((ch, i) => {
     if (ch === 'C') return 'C';
+    if (ch === 'H') {
+      const len = (raw[i - 1] === 'H' ? 1 : 0) + 1 + (raw[i + 1] === 'H' ? 1 : 0)
+        + (raw[i - 1] === 'H' && raw[i - 2] === 'H' ? 1 : 0)
+        + (raw[i + 1] === 'H' && raw[i + 2] === 'H' ? 1 : 0);
+      return len >= 3 ? 'H' : 'C';
+    }
     if (raw[i - 1] === ch || raw[i + 1] === ch) return ch;
     return 'C';
   });
 }
 
-export function projectBackbone3d(residues = [], { rotX = 0.35, rotY = 0.55, width = 460, height = 320, rama = null } = {}) {
+export function projectBackbone3d(residues = [], { rotX = 0.35, rotY = 0.55, width = 460, height = 320, rama = null, ssHints = null } = {}) {
   if (!residues.length) return { points: [], segments: [], meanPlddt: 0 };
   let cx = 0;
   let cy = 0;
@@ -336,7 +369,7 @@ export function projectBackbone3d(residues = [], { rotX = 0.35, rotY = 0.55, wid
     if (d > maxR) maxR = d;
   }
 
-  const ssList = assignSecondaryStructure(residues, rama);
+  const ssList = assignSecondaryStructure(residues, rama, ssHints);
   const cosY = Math.cos(rotY);
   const sinY = Math.sin(rotY);
   const cosX = Math.cos(rotX);

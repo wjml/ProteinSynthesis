@@ -320,6 +320,8 @@ export function initAtlasStudio({
     }
     if ($('notebook-ch-tag')) $('notebook-ch-tag').textContent = `Cap. ${idx + 1}`;
     if ($('notebook-prompt-hint')) $('notebook-prompt-hint').textContent = meta.hint;
+    const peelSw = $('atlas-peel-switch');
+    if (peelSw) peelSw.hidden = ch !== 'diseases';
 
     renderChapterGlossary(ch);
     quickCheck.renderForChapter(ch);
@@ -657,33 +659,66 @@ export function initAtlasStudio({
   document.querySelectorAll('[data-open-lab]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const targetLab = btn.dataset.openLab;
+      const mSel = targetLab === 'mendel' ? $('atlas-mendel-select')?.value : null;
+      const curLayer = document.body?.getAttribute('data-layer') || 'intermediate';
+      const needsAdv = targetLab === 'regulation' || targetLab === 'clinical' || mSel === 'epistasis';
+      const needsInter = mSel === 'dihybrid' || mSel === 'abo';
+      if (curLayer === 'basic' && (needsAdv || needsInter)) {
+        const nextLayer = needsAdv ? 'advanced' : 'intermediate';
+        document.querySelector(`#beta-layer-switch [data-layer="${nextLayer}"]`)?.click();
+      }
       await setMode('workbench');
       document.querySelector(`#beta-lab-switcher [data-lab="${targetLab}"]`)?.click();
-      setTimeout(() => {
+      const applySub = () => {
         if (targetLab === 'regulation') {
-          const subMap = { lac: 'operon', trp: 'operon', parp: 'repair', chromatin: 'nmd', imprinting: 'epigenetics' };
+          const subMap = { lac: 'operon', trp: 'operon', parp: 'repair', chromatin: 'epigenetics', imprinting: 'epigenetics' };
           const sub = subMap[atlasRegTab];
-          if (sub) document.querySelector(`#reg-mode-tabs [data-reg-tab="${sub}"]`)?.click();
-        } else if (targetLab === 'clinical') {
+          const el = sub ? document.querySelector(`#reg-mode-tabs [data-reg-tab="${sub}"]`) : null;
+          if (!el) return false;
+          el.click();
+          return true;
+        }
+        if (targetLab === 'clinical') {
           const subMap = { cyp2c19: 'pgx', fmr1: 'repeats', artifact: 'ngs', hbs: 'ngs', brca1: 'ngs', tp53: 'ngs' };
           const sub = subMap[clinCase];
-          if (sub) document.querySelector(`#clin-mode-tabs [data-clin-tab="${sub}"]`)?.click();
-        } else if (targetLab === 'crispr') {
+          const el = sub ? document.querySelector(`#clin-mode-tabs [data-clin-tab="${sub}"]`) : null;
+          if (!el) return false;
+          el.click();
+          return true;
+        }
+        if (targetLab === 'crispr') {
           const nuc = $('crispr-nuclease');
-          if (nuc && (crisprEditor === 'cas9' || crisprEditor === 'cas12a')) {
+          if (!nuc) return false;
+          if (crisprEditor === 'cas9' || crisprEditor === 'cas12a') {
             nuc.value = crisprEditor;
             nuc.dispatchEvent(new Event('change', { bubbles: true }));
           }
-        } else if (targetLab === 'mendel') {
-          const mSel = $('atlas-mendel-select')?.value;
-          const mTab = mSel === 'epistasis' ? 'epistasis' : (mSel === 'dihybrid' ? 'dihybrid' : null);
-          if (mTab) document.querySelector(`#mendel-mode-tabs [data-mendel-tab="${mTab}"]`)?.click();
-        } else if (targetLab === 'pedigree') {
+          return true;
+        }
+        if (targetLab === 'mendel') {
+          const mendelMap = { dihybrid: 'di', abo: 'abo', epistasis: 'epistasis' };
+          const mTab = mendelMap[mSel] || null;
+          if (!mTab) return true;
+          const el = document.querySelector(`#mendel-mode-tabs [data-mendel-tab="${mTab}"]`);
+          if (!el) return false;
+          el.click();
+          return true;
+        }
+        if (targetLab === 'pedigree') {
           const pPat = $('atlas-pedigree-select')?.value;
           const pSel = $('pedigree-pattern-select');
-          if (pPat && pSel) { pSel.value = pPat; pSel.dispatchEvent(new Event('change', { bubbles: true })); }
+          if (!pSel) return false;
+          if (pPat) { pSel.value = pPat; pSel.dispatchEvent(new Event('change', { bubbles: true })); }
+          return true;
         }
-      }, 140);
+        return true;
+      };
+      let tries = 0;
+      const poll = () => {
+        if (applySub() || ++tries >= 20) return;
+        requestAnimationFrame(poll);
+      };
+      requestAnimationFrame(poll);
     });
   });
 
@@ -725,8 +760,8 @@ export function initAtlasStudio({
       tog.classList.toggle('active', chargaffAnimated);
       tog.setAttribute('aria-pressed', String(chargaffAnimated));
       tog.innerHTML = chargaffAnimated
-        ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar 3D'
-        : '<i class="fas fa-play" aria-hidden="true"></i> Animar 3D';
+        ? '<i class="fas fa-pause" aria-hidden="true"></i> Pausar Hélice'
+        : '<i class="fas fa-play" aria-hidden="true"></i> Animar Hélice';
       hydrateIcons(tog);
     }
   });

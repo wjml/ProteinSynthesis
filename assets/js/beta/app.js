@@ -542,7 +542,7 @@ function createLabLoader({ state, getMol, studios, refs, router }) {
           getContext: () => ({
             codingDna: state.currentAnalysis?.complementDna || String($('wb-dna-input')?.value || '').replace(/^>.*$/gm, '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '')
           }),
-          onApplyEditedDna: (newDna) => getMol().applyEditedDna(newDna),
+          onApplyEditedDna: (codingDna) => getMol().applyEditedDna($('wb-coding-mode')?.checked ? codingDna : convertCodingToTemplate(codingDna)),
           exportSvgAsPng,
           downloadBlob,
           showBetaToast

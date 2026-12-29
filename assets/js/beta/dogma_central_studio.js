@@ -430,7 +430,8 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
         if (wildDna[i] !== fullDna[i]) { fullMutIdx = i; break; }
       }
     }
-    const winStart = fullMutIdx >= 9 ? Math.max(0, Math.min(fullDna.length - 11, fullMutIdx - 5)) : 0;
+    const rawWinStart = fullMutIdx >= 9 ? Math.max(0, Math.min(fullDna.length - 11, fullMutIdx - 5)) : 0;
+    const winStart = Math.floor(rawWinStart / 3) * 3;
     const dna = fullDna.slice(winStart, winStart + 24);
     const mrna = fullMrna.slice(winStart, winStart + 24);
     const mutIdx = fullMutIdx >= 0 ? (fullMutIdx - winStart) : -1;
@@ -444,16 +445,20 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       return { model: m, ss: predictSecondaryStructure(m.residues) };
     });
     const wildProt = ctx.wildAnalysis?.protein?.filter(r => r && r.aa !== '*') || [];
-    const residues = model.residues.slice(0, 10);
+    const codonStart = Math.floor(winStart / 3);
+    const residues = model.residues.slice(codonStart, codonStart + 10);
 
-    let mutAaIdx = -1;
-    if (wildProt.length && residues.length) {
-      for (let i = 0; i < residues.length; i++) {
-        if (wildProt[i]?.aa && wildProt[i].aa !== residues[i].aa) { mutAaIdx = i; break; }
+    let fullMutAaIdx = -1;
+    if (wildProt.length && model.residues.length) {
+      for (let i = 0; i < model.residues.length; i++) {
+        if (wildProt[i]?.aa && wildProt[i].aa !== model.residues[i].aa) { fullMutAaIdx = i; break; }
       }
     } else if (fullMutIdx >= 0) {
-      mutAaIdx = Math.floor(fullMutIdx / 3);
+      fullMutAaIdx = Math.floor(fullMutIdx / 3);
     }
+    const mutAaIdx = fullMutAaIdx >= codonStart && fullMutAaIdx < codonStart + residues.length
+      ? (fullMutAaIdx - codonStart)
+      : (fullMutAaIdx >= 0 && fullMutAaIdx < residues.length ? fullMutAaIdx : -1);
 
     const isEuk = st.org === 'euk';
     const layer = document.body?.getAttribute('data-layer') || 'intermediate';

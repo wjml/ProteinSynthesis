@@ -918,6 +918,8 @@ body.dark-theme[data-theme-family="psychedelic"] {
   --accent-soft: rgba(0, 229, 255, 0.16);
   --accent-border: rgba(255, 79, 216, 0.58);
   --on-accent: #0c041c;
+  --warn: #ffd000;
+  --on-warn: #0c041c;
 
   --base-a: #00e5ff;
   --base-t: #d8ff1f;
@@ -1083,6 +1085,8 @@ body.dark-theme[data-theme-family="oscillo"] {
   --accent-soft: rgba(57, 232, 122, 0.14);
   --accent-border: rgba(57, 232, 122, 0.44);
   --on-accent: #05160c;
+  --warn: #ffc247;
+  --on-warn: #05160c;
 
   --base-a: #4de8ff;
   --base-t: #ffc247;

@@ -499,7 +499,7 @@
     "Arquivo excede o limite de 2 MB.": "Il file supera il limite di 2 MB.",
     "Backup local restaurado com sucesso!": "Backup locale ripristinato con successo!",
     "JSON inválido": "JSON non valido",
-    "Clique novamente para confirmar limpeza": "Clicca di nuovo per confermare la cancellazione",
+    "Clique novamente para confirmar limpeza": "Fai clic di nuovo per confermare",
     "Progresso, flashcards e notas locais limpos.": "Progressi, flashcard e note locali cancellati.",
     "Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.": "Segnale GPC/DNT attivo nel browser — telemetria disattivata automaticamente.",
     "Telemetria anônima desativada neste navegador (LGPD Opt-Out).": "Telemetria anonima disattivata in questo browser (LGPD Opt-Out).",
@@ -818,7 +818,6 @@
     "Fita Molde (3'→5')": "Filamento Stampo (3'→5')",
     "Fita Reversa (5'→3' ←)": "Filamento Inverso (5'→3' ←)",
     "Sequência via Link (?seq=)": "Sequenza via Link (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "Livello Base: mostra il flusso essenziale DNA → mRNA → Proteina, ideale per l'introduzione al codice genetico.",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "Livello Intermedio: aggiunge il filamento complementare antiparallelo (5'→3'), le classi biochimiche degli amminoacidi e il confronto con il Wild-Type.",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "Livello Avanzato: attiva i 6 quadri di lettura (ORF), l'allineamento nt-a-nt, la massa molecolare (kDa), il pI stimato, la carica a pH 7.4 e il grafico di idropatia di Kyte-Doolittle.",
@@ -924,7 +923,15 @@
     "Rótulos": "Etichette",
     "Alternar rótulos 3D (L)": "Attiva/disattiva etichette 3D (L)",
     "Visão Geral": "Panoramica",
-    "Fechar inspetor": "Chiudi ispettore"
+    "Fechar inspetor": "Chiudi ispettore",
+    "Modo de visualização 2D / 3D": "Modalità vista 2D / 3D",
+    "Visualização 2D": "Vista 2D",
+    "Visualização dividida 2D + 3D": "Vista divisa 2D + 3D",
+    "Visualização 3D": "Vista 3D",
+    "Pausar Hélice": "Pausa Elica",
+    "Animar Hélice": "Anima Elica",
+    "Roteiros BNCC / DCN": "Piani di Lezione (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL non disponibile su questo dispositivo — modalità 2D vettoriale."
   },
   "patterns": [
     [

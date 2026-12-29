@@ -428,7 +428,6 @@
     "Entrega tRNA": "Consegna tRNA",
     "tRNA trazendo aa →": "tRNA porta aa →",
     "Poli-A 3'": "Poli-A 3'",
-    "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "Subunità Minore · Lettura 5' → 3' ▶",
     "H₂O → PTC": "H₂O → PTC",
     "Túnel": "Tunnel",
@@ -955,7 +954,6 @@
     "Laço Lariat excisado": "Ansa Lariat eccisa",
     "Clivagem AAUAAA e Cauda Poli-A": "Scissione AAUAAA e Coda Poli-A",
     "Terminador Rho-independente em grampo GC + UUUUU": "Terminatore Rho-indipendente a forcina GC + UUUUU",
-    ").slice(0, 3).split(": "\").slice(0, 3).split(",
     "Início (5')": "Inizio (5')",
     "m⁷G·eIF4E/4A → Kozak": "m⁷G·eIF4E/4A → Kozak",
     "SD 5'-AGGAGG ↔ 16S": "SD 5'-AGGAGG ↔ 16S",
@@ -1008,8 +1006,6 @@
     "Ampliar Fase 3: Exportação de mRNP pelo Poro Nuclear": "Ingrandisci Fase 3: Esportazione di mRNP attraverso il Poro Nucleare",
     "Ampliar Fase 4: Tradução no Ribossomo": "Ingrandisci Fase 4: Traduzione nel Ribosoma",
     "Ampliar Fase 5: Dobramento Proteico 1ª a 4ª Ordem": "Ingrandisci Fase 5: Ripiegamento Proteico 1ª a 4ª Ordine",
-    ").slice(0, 18) + ((dna ||": "\").slice(0, 18) + ((dna ||",
-    ").slice(0, 18) + ((mrna ||": "\").slice(0, 18) + ((mrna ||",
     "DNA Girase (Topoisomerase II) (Alívio −)": "DNA Girasi (Topoisomerasi II) (Rilassamento −)",
     "CMG (bot.) · Topo I/II · RPA": "CMG (bot.) · Topo I/II · RPA",
     "TFIID/TBP reconhece a TATA Box (-30) e posiciona a RNA Pol II + TFIIH sobre o sítio +1; a dupla-hélice B-DNA ainda está intacta.": "TFIID/TBP riconosce il TATA Box (-30) e posiziona la RNA Pol II + TFIIH sul sito +1; la doppia elica B-DNA è ancora integra.",
@@ -1054,7 +1050,7 @@
     "Auto-girar": "Rotazione auto",
     "Resetar câmera": "Reimposta camera",
     "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "Alterna tra 3D WebGL (Three.js) e 2D Vettoriale",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL non disponibile su questo dispositivo — visualizzazione 2D vettoriale.",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL non disponibile su questo dispositivo — modalità 2D vettoriale.",
     "Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado": "Palco 3D interattivo di struttura proteica — trascina per ruotare o usa le frecce",
     "Controles do palco 3D": "Controlli del palco 3D",
     "Representação 3D": "Rappresentazione 3D",
@@ -1258,7 +1254,25 @@
     "Pol δ + PCNA (Tardia)": "Pol δ + PCNA (Ritardato)",
     "Pol III (Tardia · Okazaki)": "Pol III (Ritardato · Okazaki)",
     "Pol Líder": "Pol Guida",
-    "Pol Tardia": "Pol Ritardato"
+    "Pol Tardia": "Pol Ritardato",
+    "Modo de visualização 2D / 3D": "Modalità vista 2D / 3D",
+    "Visualização 2D": "Vista 2D",
+    "Visualização dividida 2D + 3D": "Vista divisa 2D + 3D",
+    "Visualização 3D": "Vista 3D",
+    "Pausar Hélice": "Pausa Elica",
+    "Animar Hélice": "Anima Elica",
+    "Roteiros BNCC / DCN": "Piani di Lezione (BNCC / DCN)",
+    "Clique novamente para confirmar limpeza": "Fai clic di nuovo per confermare",
+    "Ponte Dissulfeto (SSBOND)": "Ponte Disolfuro (SSBOND)",
+    "Ligante": "Ligando",
+    "Água": "Acqua",
+    "Dogma Central 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Dogma Centrale 3D interattivo nell’Atlante (trascina per ruotare, scorri per zoom)",
+    "Dupla-hélice B-DNA canônica 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "Doppia elica B-DNA canonica 3D interattiva nell’Atlante (trascina per ruotare)",
+    "Patologia Molecular 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "Patologia Molecolare 3D interattiva nell’Atlante (trascina per ruotare)",
+    "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Trascrizione e Splicing 3D interattivo nell’Atlante (trascina per ruotare)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Complesso CRISPR-Cas9 / Cas12a 3D interattivo nell’Atlante (trascina per ruotare)",
+    "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "Citogenetica e Cromosomi 3D interattivi nell’Atlante (trascina per ruotare)",
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "Regolazione Genica, Operoni, Riparazione e Cromatina 3D interattivi nell’Atlante"
   },
   "patterns": [
     [
@@ -1424,6 +1438,14 @@
     [
       "^Ativo \\((\\d+) apolares\\)$",
       "Attivo ($1 apolari)"
+    ],
+    [
+      "^Cadeia\\s+([A-Za-z0-9]+)$",
+      "Catena $1"
+    ],
+    [
+      "^Estrutura 3D carregada\\s*\\(([^)]+)\\):\\s*(.+)$",
+      "Struttura 3D caricata ($1): $2"
     ]
   ]
 }

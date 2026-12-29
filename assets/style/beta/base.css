@@ -245,7 +245,7 @@ html[dir="rtl"] .skip-link:focus {
 
 /* Convenções bioquímicas (5'->3', cariótipo, Sanger, hidropatia, VCF) permanecem estritamente LTR */
 html[dir="rtl"] svg,
-html[dir="rtl"] .atlas-svg-stage,
+html[dir="rtl"] .atlas-svg-stage > svg,
 html[dir="rtl"] .studio-stage,
 html[dir="rtl"] .duplex-box,
 html[dir="rtl"] .strand-scroll,
@@ -259,6 +259,26 @@ html[dir="rtl"] .mono-seq,
 html[dir="rtl"] [data-bio-ltr] {
   direction: ltr;
   unicode-bidi: isolate;
+}
+
+html[dir="rtl"] .three-stage-host,
+html[dir="rtl"] .three-pin-btn,
+html[dir="rtl"] .three-top-bar,
+html[dir="rtl"] .three-stage-hud,
+html[dir="rtl"] .three-tooltip,
+html[dir="rtl"] .three-inspector-card {
+  direction: rtl;
+}
+
+html[dir="rtl"] .three-pins-layer {
+  direction: ltr;
+}
+
+@media (forced-colors: active) {
+  .nt-wrap.is-mut {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
 }
 
 html[dir="rtl"] .side-edge-tab,

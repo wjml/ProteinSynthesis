@@ -445,8 +445,8 @@ export function mountEvolutionMsaSection({ exportSvgAsPng, copyTextSafe, showBet
 
   const runEvo = ({ cdsA, cdsB } = {}) => {
     const msa = computeMultipleSequenceAlignment(fastaInput?.value || '');
-    const a = cdsA || msa.aligned[0]?.replace(/-/g, '') || $('pw-seq-a')?.value || '';
-    const b = cdsB || msa.aligned[msa.aligned.length - 1]?.replace(/-/g, '') || $('pw-seq-b')?.value || '';
+    const a = cdsA || msa.aligned[0] || $('pw-seq-a')?.value || '';
+    const b = cdsB || msa.aligned[msa.aligned.length - 1] || $('pw-seq-b')?.value || '';
     const dnds = computeDnDsRatio(a, b);
     const nj = msa.names.length >= 2 ? buildNeighborJoiningTree(msa.names, msa.jcDistance) : { newick: '' };
     lastNewick = nj.newick || '';

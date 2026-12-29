@@ -176,8 +176,14 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
       if (operon3dCtrl?.is3dActive()) operon3dCtrl.render(lastOperon3dPayload);
     };
     import('./nextgen_synbio_studio.js').then(({ mountRnaFoldingWidget, mountSplicingPwmSection }) => {
+      const TPL_TO_RNA = { A: 'U', T: 'A', C: 'G', G: 'C' };
       mountRnaFoldingWidget?.({
-        getCurrentRna: () => String($('wb-dna-input')?.value || '').replace(/^>.*$/gm, '').toUpperCase().replace(/T/g, 'U').replace(/[^ACGU]/g, ''),
+        getCurrentRna: () => {
+          const raw = String($('wb-dna-input')?.value || '').replace(/^>.*$/gm, '').toUpperCase().replace(/[^ATCUG]/g, '');
+          if (!raw) return '';
+          if ($('wb-coding-mode')?.checked) return raw.replace(/T/g, 'U');
+          return raw.replace(/U/g, 'T').split('').map((b) => TPL_TO_RNA[b] || '').join('');
+        },
         exportSvgAsPng
       });
       mountSplicingPwmSection?.({ exportSvgAsPng });
@@ -536,9 +542,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
         return;
       }
       const gene = String(activeVar.gene || '').toUpperCase();
-      const payload = gene === 'HBB' ? 'hbs'
-        : (gene === 'BRCA1' ? 'brca1'
-          : (gene === 'TP53' ? 'tp53' : ['PM2', 'PP3']));
+      const payload = gene === 'HBB' ? 'hbs' : (gene === 'BRCA1' ? 'brca1' : (gene === 'TP53' ? 'tp53' : ['PM2', 'PP3']));
       onSendToAcmg?.(payload, activeVar);
     });
     $('vcf-send-bench-btn')?.addEventListener('click', () => {
@@ -547,8 +551,7 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     });
     $('vcf-reset-btn')?.addEventListener('click', () => {
       if ($('vcf-input')) $('vcf-input').value = VCF_PRESET_TEXT;
-      selectedVcfIdx = 0;
-      renderVcf();
+      selectedVcfIdx = 0; renderVcf();
     });
     renderVcf();
 
@@ -558,16 +561,12 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
       const locusKey = $('rep-locus-select')?.value || 'HTT';
       const sliderEl = $('rep-count-slider');
       const maxForLocus = LOCUS_SLIDER_MAX[locusKey] || 300;
-      if (sliderEl) {
-        sliderEl.max = String(maxForLocus);
-        if (Number(sliderEl.value) > maxForLocus) sliderEl.value = String(maxForLocus);
-      }
+      if (sliderEl) { sliderEl.max = String(maxForLocus); if (Number(sliderEl.value) > maxForLocus) sliderEl.value = String(maxForLocus); }
       const repeats = safeNumInput(sliderEl, 42, { min: 1, max: 1200 });
       const parentSex = $('rep-parent-sex')?.value || 'paternal';
       if ($('rep-count-val')) $('rep-count-val').textContent = `${repeats}×`;
       const cls = classifyRepeatExpansion(locusKey, repeats);
       const ped = simulateAnticipationPedigree(locusKey, repeats, parentSex);
-
       if ($('rep-class-badge')) $('rep-class-badge').textContent = cls.label;
       if ($('rep-summary-out')) {
         const genStr = ped.generations.map(g => `${g.gen}: ${g.repeats}× (${g.label})`).join(' → ');
@@ -575,7 +574,6 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
           `${cls.locus.gene} · ${cls.locus.disease} (Trinca ${cls.locus.motif} · ${cls.locus.inheritance})\n` +
           `${cls.clinicalNote}\nAntecipação (Transmissão ${parentSex === 'paternal' ? 'Paterna' : 'Materna'}): ${genStr}`;
       }
-
       renderRepeatsSvg($('rep-svg-host'), { cls, ped, parentSex });
     };
     const markClinMission = () => document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } }));
@@ -586,10 +584,5 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     renderRepeats();
   };
 
-  return {
-    mountLab: (labId) => {
-      if (labId === 'regulation') mountRegulationLab();
-      else if (labId === 'clinical') mountClinicalLab();
-    }
-  };
+  return { mountLab: (labId) => { if (labId === 'regulation') mountRegulationLab(); else if (labId === 'clinical') mountClinicalLab(); } };
 }

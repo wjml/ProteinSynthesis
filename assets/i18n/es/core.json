@@ -499,7 +499,7 @@
     "Arquivo excede o limite de 2 MB.": "El archivo supera el límite de 2 MB.",
     "Backup local restaurado com sucesso!": "¡Copia de seguridad local restaurada con éxito!",
     "JSON inválido": "JSON inválido",
-    "Clique novamente para confirmar limpeza": "Haz clic de nuevo para confirmar la limpieza",
+    "Clique novamente para confirmar limpeza": "Haz clic de nuevo para confirmar",
     "Progresso, flashcards e notas locais limpos.": "Progreso, tarjetas y notas locales borrados.",
     "Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.": "Señal GPC/DNT activa en el navegador — telemetría desactivada automáticamente.",
     "Telemetria anônima desativada neste navegador (LGPD Opt-Out).": "Telemetría anónima desactivada en este navegador (Opt-Out de privacidad).",
@@ -818,7 +818,6 @@
     "Fita Molde (3'→5')": "Hebra Molde (3'→5')",
     "Fita Reversa (5'→3' ←)": "Hebra Reversa (5'→3' ←)",
     "Sequência via Link (?seq=)": "Secuencia vía Link (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "Capa Básica: muestra el flujo esencial DNA → ARNm → Proteína, ideal para introducción al código genético.",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "Capa Intermedia: añade hebra complementaria antiparalela (5'→3'), clases bioquímicas de los aminoácidos y comparación con Wild-Type.",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "Capa Avanzada: activa los 6 marcos de lectura (ORFs), alineamiento nt-a-nt, masa molecular (kDa), pI estimado, carga en pH 7.4 y gráfico de hidropatía Kyte-Doolittle.",
@@ -924,7 +923,15 @@
     "Rótulos": "Etiquetas",
     "Alternar rótulos 3D (L)": "Alternar etiquetas 3D (L)",
     "Visão Geral": "Vista General",
-    "Fechar inspetor": "Cerrar inspector"
+    "Fechar inspetor": "Cerrar inspector",
+    "Modo de visualização 2D / 3D": "Modo de vista 2D / 3D",
+    "Visualização 2D": "Vista 2D",
+    "Visualização dividida 2D + 3D": "Vista dividida 2D + 3D",
+    "Visualização 3D": "Vista 3D",
+    "Pausar Hélice": "Pausar Hélice",
+    "Animar Hélice": "Animar Hélice",
+    "Roteiros BNCC / DCN": "Guías de Clase (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL no disponible en este dispositivo — mostrando modo 2D vectorial."
   },
   "patterns": [
     [

@@ -33,7 +33,7 @@ import {
   cancelDualStageMorph
 } from '../core/view_mode_3d.js';
 import { hydrateIcons } from '../icons.js';
-import { translateElementIfNeeded, ensureNamespace } from '../core/i18n.js';
+import { getLang, translateText, translateElementIfNeeded, ensureNamespace } from '../core/i18n.js';
 
 export { THREE, isWebGLAvailable, readDetailLevel3d };
 
@@ -72,9 +72,9 @@ export function ensureLazy3dCss() {
     '.three-webgl-canvas{cursor:grab;touch-action:none}',
     '.three-webgl-canvas.is-dragging{cursor:grabbing}',
     '.three-leaders-svg,.three-pins-layer{position:absolute;inset:0;pointer-events:none;z-index:var(--z-subtle)}',
-    '.three-pin-btn{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--surface-elevated) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--fg);border:1px solid var(--border);font-size:var(--text-xs);font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color 0.14s ease,box-shadow 0.14s ease,background-color 0.14s ease}',
+    '.three-pin-btn{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--surface-elevated) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--fg);border:1px solid var(--border);font-size:var(--text-xs);font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color 0.14s ease,box-shadow 0.14s ease,background-color 0.14s ease}',
     '.three-pin-btn:hover,.three-pin-btn:focus-visible,.three-pin-btn[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),var(--shadow-sm);outline:none}',
-    '.three-pin-dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 22%,transparent)}',
+    '.three-pin-dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--accent);outline:1px solid color-mix(in srgb,var(--fg) 35%,transparent)}',
     '.three-top-bar{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px;pointer-events:none;z-index:var(--z-subtle)}',
     '.three-legend-strip,.three-focus-bar{display:flex;flex-wrap:wrap;gap:4px;pointer-events:auto;max-width:100%}',
     '.three-legend-strip{padding:3px 7px;border-radius:var(--ctrl-radius-sm);background:color-mix(in srgb,var(--surface-elevated) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border-subtle);font-size:var(--text-xs)}',
@@ -88,7 +88,8 @@ export function ensureLazy3dCss() {
     '.three-ins-body{margin:0;line-height:1.4}',
     '.three-stage-hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:4px 14px 4px 6px;border-radius:var(--ctrl-radius);background:color-mix(in srgb,var(--surface-elevated) 86%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border-subtle);z-index:var(--z-subtle);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent)}',
     '.three-stage-hud::-webkit-scrollbar{display:none}',
-    '.three-stage-hud .beta-btn-mini,.three-stage-hud select.beta-btn-mini{flex:0 0 auto;white-space:nowrap;padding:2px 6px;font-size:10.5px}',
+    '.three-stage-hud .beta-btn-mini,.three-stage-hud select.beta-btn-mini{flex:0 0 auto;white-space:nowrap;min-height:24px;padding:2px 6px;font-size:11px}',
+    '@media (pointer:coarse){.three-pin-btn,.three-focus-chip,.three-stage-hud .beta-btn-mini{min-height:28px}}',
     '.three-tooltip{position:absolute;pointer-events:none;padding:4px 8px;border-radius:var(--ctrl-radius-sm);background:color-mix(in srgb,var(--surface-elevated) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--fg);border:1px solid var(--iridescent-border);box-shadow:var(--shadow-sm);font-size:var(--text-xs);font-weight:600;white-space:nowrap;z-index:var(--z-card)}',
     '.three-aa-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}',
     '.three-aa-ph-wrap{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}',
@@ -116,6 +117,15 @@ export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 
     hydrateIcons(hostEl);
     translateElementIfNeeded(hostEl);
     ensureNamespace?.('studios')?.then?.((ok) => { if (ok) translateElementIfNeeded(hostEl); });
+    if (typeof window !== 'undefined' && hostEl.dataset.langWired !== '1') {
+      hostEl.dataset.langWired = '1';
+      window.addEventListener('ps:lang-changed', () => {
+        if (!hostEl.isConnected) return;
+        const tip = hostEl.querySelector(`#${prefix}-3d-tooltip`);
+        if (tip) delete tip.dataset.lastRaw;
+        translateElementIfNeeded(hostEl);
+      });
+    }
     canvasEl = hostEl.querySelector('.three-canvas-slot');
   }
   return {
@@ -1035,19 +1045,20 @@ export function createToggleable3dController({
           const tip = shell?.tooltipEl;
           if (!tip) return;
           if (!meta?.label) { tip.hidden = true; return; }
-          if (tip.dataset.lastRaw !== meta.label) {
-            tip.dataset.lastRaw = meta.label;
-            tip.textContent = meta.label;
-            translateElementIfNeeded(tip);
+          const cacheKey = `${getLang()}|${meta.label}`;
+          if (tip.dataset.lastRaw !== cacheKey) {
+            tip.dataset.lastRaw = cacheKey;
+            tip.textContent = translateText(meta.label);
           }
           const rect = stage3dEl.getBoundingClientRect();
-          tip.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
+          const tipW = tip.offsetWidth || 180;
+          tip.style.left = `${Math.max(8, Math.min(rect.width - tipW - 8, cx - rect.left + 12))}px`;
           tip.style.top = `${Math.max(8, cy - rect.top - 28)}px`;
           tip.hidden = false;
         },
         onFallback: () => {
           setMode('2d', undefined, { persist: false, animate: false });
-          if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
+          if (statusEl) statusEl.textContent = translateText('WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.');
         },
         onThemeOrLevelChange: () => {
           matBank?.dispose?.();

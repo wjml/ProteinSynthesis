@@ -33,6 +33,11 @@ export function normalizeScientificSpeech(raw = '', langOverride = null) {
       .replace(/m⁷G/gi, tok.cap)
       .replace(/ΔF508/gi, `${tok.delta}F508`)
       .replace(/Δ/g, tok.delta)
+      .replace(/c\.(\d+)([ACGT])>([ACGT])/gi, `c $1 $2${tok.arrow}$3`)
+      .replace(/p\.([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2}|\*)/g, `p $1 $2${tok.arrow}$3`)
+      .replace(/χ²/g, 'chi-squared')
+      .replace(/Nₑ/g, 'N e')
+      .replace(/×/g, ' x ')
       .replace(/≥/g, tok.ge)
       .replace(/≤/g, tok.le)
       .replace(/→/g, tok.arrow)
@@ -93,16 +98,17 @@ export function cancelAllTts() {
   activeResetHandlers.forEach((fn) => fn());
 }
 
-export function bindTtsButton(btn, getTextFn, defaultHtml = '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir') {
+export function bindTtsButton(btn, getTextFn, defaultHtml = null) {
   if (!btn || btn.dataset.ttsBound === '1') return;
   btn.dataset.ttsBound = '1';
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     btn.hidden = true;
     return;
   }
+  const initialHtml = defaultHtml || btn.innerHTML || `<i class="fas fa-volume-up" aria-hidden="true"></i> ${translateText('Ouvir')}`;
   const resetBtn = () => {
     btn.setAttribute('aria-pressed', 'false');
-    btn.innerHTML = defaultHtml;
+    btn.innerHTML = initialHtml;
     hydrateIcons(btn);
   };
   activeResetHandlers.add(resetBtn);
@@ -151,10 +157,21 @@ export function bindAccessibleTablist(containerOrSelector, tabSelector = '[role=
     if (tab.dataset.lab) return `lab-panel-${tab.dataset.lab}`;
     if (tab.dataset.guideTab) return `guides-pane-${tab.dataset.guideTab}`;
     if (tab.dataset.atlasCh) return `atlas-ch-${tab.dataset.atlasCh}`;
+    if (tab.dataset.pedTab) return `ped-sub-${tab.dataset.pedTab}`;
+    if (tab.dataset.popTab) return `pop-sub-${tab.dataset.popTab}`;
+    if (tab.dataset.protLevel) return 'prot-stage-wrap';
     return '';
   };
 
   const getTabs = () => [...root.querySelectorAll(tabSelector)].filter(el => !el.disabled && !el.hidden);
+  const syncRoving = () => {
+    const tabs = getTabs();
+    tabs.forEach((tab) => {
+      const sel = tab.classList.contains('active') || tab.getAttribute('aria-selected') === 'true';
+      tab.setAttribute('aria-selected', String(sel));
+      tab.setAttribute('tabindex', sel ? '0' : '-1');
+    });
+  };
   getTabs().forEach((tab) => {
     if (!tab.getAttribute('role')) tab.setAttribute('role', 'tab');
     const isSel = tab.classList.contains('active');
@@ -167,6 +184,10 @@ export function bindAccessibleTablist(containerOrSelector, tabSelector = '[role=
       if (!panel.getAttribute('role')) panel.setAttribute('role', 'tabpanel');
     }
   });
+  if (typeof MutationObserver !== 'undefined') {
+    const mo = new MutationObserver(() => syncRoving());
+    mo.observe(root, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-selected'] });
+  }
 
   root.addEventListener('click', (e) => {
     const clicked = e.target.closest(tabSelector);

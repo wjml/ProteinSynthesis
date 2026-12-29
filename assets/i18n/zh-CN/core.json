@@ -818,7 +818,6 @@
     "Fita Molde (3'→5')": "模板链 (3'→5')",
     "Fita Reversa (5'→3' ←)": "反义链 (5'→3' ←)",
     "Sequência via Link (?seq=)": "通过链接的序列 (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "基础层：展示 DNA → mRNA → 蛋白质的核心流动，非常适合遗传密码入门。",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "中间层：添加反向互补链 (5'→3')、氨基酸生物化学分类以及与野生型（Wild-Type）的比较。",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "高级层：激活 6 种阅读框 (ORF)、nt-nt 比对、分子量 (kDa)、估计 pI、pH 7.4 下的电荷以及 Kyte-Doolittle 亲水性图。",
@@ -924,7 +923,15 @@
     "Rótulos": "标签",
     "Alternar rótulos 3D (L)": "切换 3D 标签 (L)",
     "Visão Geral": "总览",
-    "Fechar inspetor": "关闭检查器"
+    "Fechar inspetor": "关闭检查器",
+    "Modo de visualização 2D / 3D": "2D / 3D 视图模式",
+    "Visualização 2D": "2D视图",
+    "Visualização dividida 2D + 3D": "2D + 3D 分屏视图",
+    "Visualização 3D": "3D视图",
+    "Pausar Hélice": "暂停螺旋",
+    "Animar Hélice": "播放螺旋",
+    "Roteiros BNCC / DCN": "教案 (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 正在显示 2D 矢量模式。"
   },
   "patterns": [
     [

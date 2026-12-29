@@ -750,6 +750,10 @@ export function createTourEngine(ctx) {
     if (restore && savedWorkbench && savedWorkbench.dna) {
       const snap = savedWorkbench;
       savedWorkbench = null;
+      if (snap.layer && ctx.router?.setLayer) {
+        const curLayer = document.body?.getAttribute('data-layer');
+        if (curLayer !== snap.layer) ctx.router.setLayer(snap.layer);
+      }
       const codingEl = $('wb-coding-mode');
       const codeEl = $('wb-genetic-code');
       const wtEl = $('wb-compare-wt');

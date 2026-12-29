@@ -9,6 +9,7 @@
 
 import { getPref, setPref } from '../store.js';
 import { isReducedMotion } from './dom_utils.js';
+import { translateElementIfNeeded } from './i18n.js';
 
 export const VIEW_MODE_STORAGE_KEY = 'proteinSynthesis.viewMode3d';
 export const VIEW_MODE_EVENT = 'ps:viewmode-changed';
@@ -104,7 +105,8 @@ export function ensureViewModeCss() {
     '@keyframes psMorphBoth3dIn{0%{opacity:0;transform:translateY(8px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}',
     '@media (max-width:959px){.ps-dual-stage[data-view-mode="both"]{grid-template-columns:minmax(0,1fr);gap:8px}.ps-dual-stage[data-view-mode="both"]>.ps-dual-2d{min-height:185px}.ps-dual-stage[data-view-mode="both"]>.three-stage-host{height:255px;min-height:225px}}',
     '@media (max-width:640px){.ps-viewmode-seg .ps-vm-btn{min-height:38px;padding:4px 8px;font-size:11px}.beta-dialog-xl .ps-dual-stage[data-view-mode="both"]{overflow-y:visible;max-height:none;grid-template-rows:auto auto}.beta-dialog-xl .ps-dual-stage[data-view-mode="both"]>.ps-dual-2d{min-height:200px}.beta-dialog-xl .ps-dual-stage[data-view-mode="both"]>.three-stage-host{height:240px;min-height:220px}.ps-dual-stage[data-view-mode="3d"]>.three-stage-host{height:260px;min-height:220px}}',
-    '@media (prefers-reduced-motion:reduce){.ps-dual-stage.is-morphing>*,.ps-dual-stage.is-morph-to-both>*{animation:none!important}}'
+    '@media (prefers-reduced-motion:reduce){.ps-dual-stage.is-morphing>*,.ps-dual-stage.is-morph-to-both>*{animation:none!important}}',
+    'body.reduce-motion .ps-dual-stage.is-morphing>*,body.reduce-motion .ps-dual-stage.is-morph-to-both>*{animation:none!important}'
   ].join('');
   document.head.appendChild(st);
 }
@@ -125,31 +127,35 @@ export function mountViewModeSwitch(anchorBtn, { initialMode = '2d', onSelect, o
   const groupEl = document.createElement('div');
   groupEl.className = 'ps-viewmode-seg';
   groupEl.setAttribute('role', 'group');
-  groupEl.setAttribute('aria-label', '2D / 3D');
+  groupEl.setAttribute('aria-label', 'Modo de visualização 2D / 3D');
 
   const btn2d = document.createElement('button');
   btn2d.type = 'button';
   btn2d.className = 'ps-vm-btn';
   btn2d.dataset.vm = '2d';
-  btn2d.title = '2D';
+  btn2d.title = 'Visualização 2D';
+  btn2d.setAttribute('aria-label', 'Visualização 2D');
   btn2d.textContent = '2D';
 
   const btnBoth = document.createElement('button');
   btnBoth.type = 'button';
   btnBoth.className = 'ps-vm-btn';
   btnBoth.dataset.vm = 'both';
-  btnBoth.title = '2D + 3D';
+  btnBoth.title = 'Visualização dividida 2D + 3D';
+  btnBoth.setAttribute('aria-label', 'Visualização dividida 2D + 3D');
   btnBoth.textContent = '2D+3D';
 
   anchorBtn.parentNode?.insertBefore(groupEl, anchorBtn);
   anchorBtn.classList.add('ps-vm-btn');
   anchorBtn.dataset.vm = '3d';
-  anchorBtn.title = '3D';
+  anchorBtn.title = 'Visualização 3D';
+  anchorBtn.setAttribute('aria-label', 'Visualização 3D');
   const sp = anchorBtn.querySelector('span');
   if (sp) sp.textContent = '3D';
   else anchorBtn.textContent = '3D';
 
   groupEl.append(btn2d, btnBoth, anchorBtn);
+  translateElementIfNeeded?.(groupEl);
 
   const handle = {
     groupEl,
@@ -263,8 +269,12 @@ export function applyDualStageMode(pair, prevMode, nextMode, {
     el2d.removeAttribute?.('hidden');
     el3d.hidden = false;
     el3d.removeAttribute?.('hidden');
+    el3d.inert = false;
+    el3d.removeAttribute?.('aria-hidden');
     Promise.resolve(onBeforeShow3d?.()).then(() => {
       if (pair._morphToken !== token) return;
+      el2d.inert = true;
+      el2d.setAttribute?.('aria-hidden', 'true');
       wrap.classList.add('is-morphing', 'is-morph-to-3d');
       onResize3d?.();
       onMorph3dFrom2d?.();
@@ -272,8 +282,13 @@ export function applyDualStageMode(pair, prevMode, nextMode, {
         if (pair._morphToken !== token) return;
         wrap.classList.remove('is-morphing', 'is-morph-to-3d');
         wrap.style.minHeight = '';
+        if (typeof document !== 'undefined' && el2d.contains(document.activeElement)) {
+          (el3d.querySelector?.('.three-canvas-slot') || el3d)?.focus?.();
+        }
         el2d.hidden = true;
         el2d.setAttribute?.('hidden', '');
+        el2d.inert = false;
+        el2d.removeAttribute?.('aria-hidden');
         onResize3d?.();
       }, 520);
     }).catch(() => {});
@@ -283,15 +298,24 @@ export function applyDualStageMode(pair, prevMode, nextMode, {
   if (canAnim && prev === '3d' && next === '2d') {
     el2d.hidden = false;
     el2d.removeAttribute?.('hidden');
+    el2d.inert = false;
+    el2d.removeAttribute?.('aria-hidden');
     el3d.hidden = false;
     el3d.removeAttribute?.('hidden');
+    el3d.inert = true;
+    el3d.setAttribute?.('aria-hidden', 'true');
     wrap.classList.add('is-morphing', 'is-morph-to-2d');
     onMorph3dTo2d?.();
     pair._morphTimer = setTimeout(() => {
       if (pair._morphToken !== token) return;
       wrap.classList.remove('is-morphing', 'is-morph-to-2d');
+      if (typeof document !== 'undefined' && el3d.contains(document.activeElement)) {
+        el2d?.focus?.();
+      }
       el3d.hidden = true;
       el3d.setAttribute?.('hidden', '');
+      el3d.inert = false;
+      el3d.removeAttribute?.('aria-hidden');
       onAfterHide3d?.();
     }, 430);
     return;

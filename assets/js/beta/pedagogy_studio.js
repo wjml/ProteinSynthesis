@@ -19,6 +19,7 @@ import {
   BNCC_LESSON_PLANS,
   formatLessonPlanMarkdown,
   CLINICAL_CASE_TRAILS,
+  CASE_AXIS_MAP,
   evaluateClinicalCaseStep,
   computeStudentProgressSummary,
   formatStudentProgressMarkdown
@@ -383,6 +384,8 @@ export function initPedagogyHub({
           cProg.graded[activeCaseStep] = ev;
           cProg.unlocked = Math.min(c.steps.length - 1, Math.max(cProg.unlocked, activeCaseStep + 1));
           persistCaseProgress();
+          const caseAxis = CASE_AXIS_MAP[c.id] || 'molecular';
+          mergeMastery({ axisStatsDelta: { [caseAxis]: { ok: ev.ok ? 1 : 0, tot: 1 } } }).catch(() => {});
           const pills = stepper?.querySelectorAll('button');
           if (pills && pills[activeCaseStep + 1]) pills[activeCaseStep + 1].disabled = false;
           if (nextBtn) nextBtn.disabled = false;

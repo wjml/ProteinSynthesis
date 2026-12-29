@@ -614,6 +614,15 @@ export const CLINICAL_CASE_TRAILS = {
   }
 };
 
+export const CASE_AXIS_MAP = Object.freeze({
+  case_hbs: 'molecular',
+  case_lynch: 'regulation',
+  case_codeine: 'clinical',
+  case_fmr1: 'clinical',
+  case_crispr_casgevy: 'crispr',
+  case_abo_down: 'karyotype'
+});
+
 export function evaluateClinicalCaseStep(caseId, stepIdx, optionIdx) {
   const c = CLINICAL_CASE_TRAILS[caseId];
   const st = c?.steps?.[stepIdx];
@@ -631,11 +640,11 @@ export function evaluateClinicalCaseStep(caseId, stepIdx, optionIdx) {
 /* ═══════════════════════════════════════════════════════════════
  * 4. SIMULADO ENEM CRONOMETRADO
  * ═══════════════════════════════════════════════════════════════ */
-export function buildEnemMockExam(staticBank = [], { count = 10, seedOffset = 0 } = {}) {
+export function buildEnemMockExam(staticBank = [], { count = 10, seedOffset = 0, layer = '' } = {}) {
   const target = Math.max(4, Math.min(20, Math.round(Number(count) || 10)));
   const pool = (Array.isArray(staticBank) ? staticBank : []).filter(q => q && q.q && q.correct && Array.isArray(q.distractors));
   const enemFirst = pool.filter(q => q.enem);
-  const others = pool.filter(q => !q.enem);
+  const others = pool.filter(q => !q.enem && (layer !== 'basic' || (q.diff !== 'dificil' && q.cat !== 'regulation' && q.cat !== 'clinical')));
 
   const pickFrom = (arr, need, pickedList, salt = 1) => {
     if (!arr.length || pickedList.length >= target) return;
@@ -709,7 +718,7 @@ export function computeStudentProgressSummary({
   missionsDone = 0,
   totalMissions = MISSION_TOTAL,
   casesCompleted = [],
-  totalCases = 4,
+  totalCases = Object.keys(CLINICAL_CASE_TRAILS).length,
   mockHistory = [],
   srsMap = {},
   nowMs = Date.now()
@@ -788,7 +797,7 @@ export function formatStudentProgressMarkdown(summary = {}, axisLabels = {}) {
     `- **Avanço Global:** ${s.overallPct || 0}%`,
     `- **Acurácia no Quiz:** ${s.quizAccuracyPct || 0}% (${s.quizOk || 0}/${s.quizTot || 0})`,
     `- **Atlas:** ${s.atlasSolved || 0}/${s.atlasTotal || 11} capítulos concluídos`,
-    `- **Casos Clínicos & Missões:** ${s.casesDone || 0}/${s.totalCases || 4} casos · ${s.missionsDone || 0}/${s.totalMissions || MISSION_TOTAL} missões`,
+    `- **Casos Clínicos & Missões:** ${s.casesDone || 0}/${s.totalCases || Object.keys(CLINICAL_CASE_TRAILS).length} casos · ${s.missionsDone || 0}/${s.totalMissions || MISSION_TOTAL} missões`,
     `- **Simulados ENEM:** ${s.mockCount || 0} realizados (Melhor nota: ${s.mockBestPct || 0}%)`,
     `- **Flashcards SRS:** ${s.srsReviewed || 0} termos revisados (${s.srsDue || 0} pendentes hoje)`,
     `- **Caderno de Erros pendentes:** ${s.mistakesPending || 0}`,

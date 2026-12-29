@@ -428,7 +428,6 @@
     "Entrega tRNA": "tRNA वितरण",
     "tRNA trazendo aa →": "aa लाता tRNA →",
     "Poli-A 3'": "पॉली-A 3'",
-    "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "छोटी उपइकाई · वाचन 5' → 3' ▶",
     "H₂O → PTC": "H₂O → PTC",
     "Túnel": "टनल",
@@ -955,7 +954,6 @@
     "Laço Lariat excisado": "उत्सर्जित लिरिएट लूप",
     "Clivagem AAUAAA e Cauda Poli-A": "AAUAAA क्लीवेज और पॉली-ए टेल",
     "Terminador Rho-independente em grampo GC + UUUUU": "GC हेयरपिन + UUUUU पर रो-स्वतंत्र टर्मिनेटर",
-    ").slice(0, 3).split(": ").slice(0, 3).split(",
     "Início (5')": "प्रारंभ (5')",
     "m⁷G·eIF4E/4A → Kozak": "m⁷G·eIF4E/4A → कोजक",
     "SD 5'-AGGAGG ↔ 16S": "SD 5'-AGGAGG ↔ 16S",
@@ -1008,8 +1006,6 @@
     "Ampliar Fase 3: Exportação de mRNP pelo Poro Nuclear": "चरण 3 बड़ा करें: परमाणु छिद्र द्वारा mRNP का निर्यात",
     "Ampliar Fase 4: Tradução no Ribossomo": "चरण 4 बड़ा करें: राइबोसोम पर अनुवाद",
     "Ampliar Fase 5: Dobramento Proteico 1ª a 4ª Ordem": "चरण 5 बड़ा करें: 1 से 4 क्रम प्रोटीन फोल्डिंग",
-    ").slice(0, 18) + ((dna ||": ").slice(0, 18) + ((dna ||",
-    ").slice(0, 18) + ((mrna ||": ").slice(0, 18) + ((mrna ||",
     "DNA Girase (Topoisomerase II) (Alívio −)": "डीएनए गाइरेस (टोपोइज़ोमेरेस II) (राहत −)",
     "CMG (bot.) · Topo I/II · RPA": "CMG (bot.) · Topo I/II · RPA",
     "TFIID/TBP reconhece a TATA Box (-30) e posiciona a RNA Pol II + TFIIH sobre o sítio +1; a dupla-hélice B-DNA ainda está intacta.": "TFIID/TBP TATA Box (-30) को पहचानता है और साइट +1 पर RNA Pol II + TFIIH को रखता है; B-DNA डबल-हेलिक्स अभी भी बरकरार है।",
@@ -1258,7 +1254,25 @@
     "Pol δ + PCNA (Tardia)": "Pol δ + PCNA (लैगिंग)",
     "Pol III (Tardia · Okazaki)": "Pol III (लैगिंग · ओकाज़ाकी)",
     "Pol Líder": "लीडिंग Pol",
-    "Pol Tardia": "लैगिंग Pol"
+    "Pol Tardia": "लैगिंग Pol",
+    "Modo de visualização 2D / 3D": "2D / 3D दृश्य मोड",
+    "Visualização 2D": "2D दृश्य",
+    "Visualização dividida 2D + 3D": "विभाजित 2D + 3D दृश्य",
+    "Visualização 3D": "3D दृश्य",
+    "Pausar Hélice": "हेलिक्स रोकें",
+    "Animar Hélice": "हेलिक्स चलाएँ",
+    "Roteiros BNCC / DCN": "पाठ योजनाएँ (BNCC / DCN)",
+    "Clique novamente para confirmar limpeza": "पुष्टि करने के लिए फिर से क्लिक करें",
+    "Ponte Dissulfeto (SSBOND)": "डाइसल्फ़ाइड बंध (SSBOND)",
+    "Ligante": "लिगैंड",
+    "Água": "जल",
+    "Dogma Central 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "एटलस में इंटरएक्टिव 3D सेंट्रल डोग्मा (घुमाने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें)",
+    "Dupla-hélice B-DNA canônica 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "एटलस में इंटरएक्टिव 3D B-DNA डबल हेलिक्स (घुमाने के लिए खींचें)",
+    "Patologia Molecular 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "एटलस में इंटरएक्टिव 3D आणविक विकृति (घुमाने के लिए खींचें)",
+    "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "एटलस में इंटरएक्टिव 3D अनुलेखन और स्प्लाइसिंग (घुमाने के लिए खींचें)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "एटलस में इंटरएक्टिव 3D CRISPR-Cas9 / Cas12a कॉम्प्लेक्स (घुमाने के लिए खींचें)",
+    "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "एटलस में इंटरएक्टिव 3D साइटोजेनेटिक्स और गुणसूत्र (घुमाने के लिए खींचें)",
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "एटलस में इंटरएक्टिव 3D जीन नियमन, ओपेरॉन, मरम्मत और क्रोमैटिन"
   },
   "patterns": [
     [
@@ -1424,6 +1438,14 @@
     [
       "^Ativo \\((\\d+) apolares\\)$",
       "सक्रिय ($1 अध्रुवीय)"
+    ],
+    [
+      "^Cadeia\\s+([A-Za-z0-9]+)$",
+      "श्रृंखला $1"
+    ],
+    [
+      "^Estrutura 3D carregada\\s*\\(([^)]+)\\):\\s*(.+)$",
+      "3D संरचना लोड की गई ($1): $2"
     ]
   ]
 }

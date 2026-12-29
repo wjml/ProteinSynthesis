@@ -18,7 +18,12 @@ const PUBLIC_I18N_DIR = path.join(ROOT, 'assets', 'i18n');
 const VAULT_I18N_DIR = path.join(ROOT, 'src', 'i18n');
 const PLACEHOLDER_RE = /\{(\w+)\}/g;
 const CRITICAL_TOKENS = ['5\'', '3\'', 'AUG', 'UAA', 'UAG', 'UGA'];
-const REQUIRED_3D_HUD_KEYS = ['Rótulos', 'Corte', 'Auto-girar', 'Resetar câmera', 'Explorar em 3D', 'Voltar ao 2D', 'Visão Geral'];
+const REQUIRED_3D_HUD_KEYS = [
+  'Rótulos', 'Corte', 'Auto-girar', 'Resetar câmera', 'Explorar em 3D', 'Voltar ao 2D', 'Visão Geral',
+  'Modo de visualização 2D / 3D', 'Visualização 2D', 'Visualização dividida 2D + 3D', 'Visualização 3D',
+  'Pausar Hélice', 'Animar Hélice', 'Roteiros BNCC / DCN',
+  'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.'
+];
 
 function extractPlaceholders(str) {
   return [...String(str || '').matchAll(PLACEHOLDER_RE)].map((m) => m[1]).sort().join(',');
@@ -35,6 +40,10 @@ function validateDictPairs(fileLabel, obj, errors) {
     }
     if (!src.startsWith('[') && dst.startsWith('["')) {
       errors.push(`${fileLabel}: valor JSON serializado indevido em "${src.slice(0, 60)}"`);
+      continue;
+    }
+    if (src.includes('.slice(') || src.includes('? "')) {
+      errors.push(`${fileLabel}: chave-lixo JS residual detectada "${src.slice(0, 60)}"`);
       continue;
     }
     const pSrc = extractPlaceholders(src);

@@ -191,8 +191,10 @@ export function analyzeSequenceSplicing(wtDna = '', mutDna = '') {
  * ═══════════════════════════════════════════════════════════════ */
 const PE_SCAFFOLD_CORE = 'GUUUUAGAGCUAGAAAUAGCAAGUUAAAAUAAGGCUAGUCCGUUAUCAACUUGAAAAAGUGGCACCGAGUCGGUGC';
 
-export function designPrimeEditingPegRna(dna = '', { cutIdx = null, editSeq = 'T', replaceLen = 1, pbsLen = 13, rtLen = 14 } = {}) {
-  const seq = cleanDna(dna);
+export function designPrimeEditingPegRna(dna = '', { cutIdx = null, editSeq = 'T', replaceLen = 1, pbsLen = 13, rtLen = 14, strand = '+' } = {}) {
+  const rawSeq = cleanDna(dna);
+  const isMinus = strand === '-';
+  const seq = isMinus ? reverseComplementDna(rawSeq) : rawSeq;
   if (seq.length < 36) {
     return { valid: false, reason: 'Sequência precisa ter ≥ 36 nt para projetar pegRNA (spacer 20 nt + PBS + RTT).' };
   }
@@ -201,8 +203,8 @@ export function designPrimeEditingPegRna(dna = '', { cutIdx = null, editSeq = 'T
   const safeRep = Math.max(0, Math.min(10, Math.round(Number(replaceLen) || 1)));
   const cleanEdit = cleanDna(editSeq);
 
-  // Localiza nick SpCas9(H840A) (3 nt a montante do PAM NGG) ou usa cutIdx fornecido
-  let nick = Number.isInteger(cutIdx) ? cutIdx : -1;
+  // Localiza nick SpCas9(H840A) (3 nt a montante do PAM NGG) ou usa cutIdx fornecido (adaptado para fita '-')
+  let nick = Number.isInteger(cutIdx) ? (isMinus ? (seq.length - cutIdx) : cutIdx) : -1;
   let pamPos = -1;
   if (nick < 17 || nick > seq.length - 12) {
     const m = /[ATCG]GG/.exec(seq.slice(20, seq.length - 10));
@@ -233,7 +235,9 @@ export function designPrimeEditingPegRna(dna = '', { cutIdx = null, editSeq = 'T
   const rttDna = reverseComplementDna(editedFlapDna);
 
   const pamOriginal = seq.slice(pamPos, pamPos + 3);
-  const editedPam = editedFlapDna.slice(3, 6);
+  const editedLocus = `${seq.slice(0, nick + editOffset)}${cleanEdit}${seq.slice(postEditStart)}`;
+  const adjPamPos = pamPos + (cleanEdit.length - safeRep);
+  const editedPam = (editedFlapDna.length >= 6 && adjPamPos >= 0) ? editedLocus.slice(adjPamPos, adjPamPos + 3) : '';
   const pamRecutRisk = /^[ATCG]GG$/.test(pamOriginal) && /^[ATCG]GG$/.test(editedPam);
 
   let peScore = 88;

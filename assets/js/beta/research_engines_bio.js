@@ -237,16 +237,17 @@ export function computeGelMigration({
   const ladObj = GEL_LADDERS[ladderKey] || (mat === 'page' ? GEL_LADDERS.page_ultralow : GEL_LADDERS['100bp']);
 
   const bpToRf = (bp) => {
-    const logBp = Math.log10(Math.max(5, Number(bp) || 100));
+    const bpVal = Math.max(5, Number(bp) || 100);
     if (mat === 'page') {
+      const logBp = Math.log10(bpVal);
       const topLog = 2.95 + 0.06 * (10 - pct);
       const denom = Math.max(1.35, 1.95 - 0.03 * (pct - 10));
       const rf = ((topLog - logBp) / denom) * timeScale;
       return Number(Math.max(0.03, rf).toFixed(4));
     }
-    const topLog = (ladderKey === '1kb' ? 4.22 : 3.80) + 0.28 * (2.0 - pct);
-    const denom = Math.max(1.55, (ladderKey === '1kb' ? 2.45 : 2.15) + 0.20 * (2.0 - pct));
-    const rf = ((topLog - logBp) / denom) * timeScale;
+    // Curva Ferguson/Ogston estritamente monotônica e independente do ladderKey
+    const bp50 = 420 * Math.pow(2.0 / pct, 1.35);
+    const rf = (1.12 * timeScale) / (1 + Math.pow(bpVal / bp50, 0.62));
     return Number(Math.max(0.03, rf).toFixed(4));
   };
 

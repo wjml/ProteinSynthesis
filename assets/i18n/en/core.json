@@ -499,7 +499,7 @@
     "Arquivo excede o limite de 2 MB.": "File exceeds the 2 MB limit.",
     "Backup local restaurado com sucesso!": "Local backup restored successfully!",
     "JSON inválido": "Invalid JSON",
-    "Clique novamente para confirmar limpeza": "Click again to confirm clearing",
+    "Clique novamente para confirmar limpeza": "Click again to confirm clear",
     "Progresso, flashcards e notas locais limpos.": "Local progress, flashcards, and notes cleared.",
     "Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.": "Browser GPC/DNT signal active — telemetry automatically disabled.",
     "Telemetria anônima desativada neste navegador (LGPD Opt-Out).": "Anonymous telemetry disabled in this browser (Privacy Opt-Out).",
@@ -818,7 +818,6 @@
     "Fita Molde (3'→5')": "Template Strand (3'→5')",
     "Fita Reversa (5'→3' ←)": "Reverse Strand (5'→3' ←)",
     "Sequência via Link (?seq=)": "Sequence via Link (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "Basic Layer: displays the essential DNA → mRNA → Protein flow, ideal for an introduction to the genetic code.",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "Intermediate Layer: adds the antiparallel complementary strand (5'→3'), amino acid biochemical classes, and Wild-Type comparison.",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "Advanced Layer: enables all 6 reading frames (ORFs), nt-by-nt alignment, molecular mass (kDa), estimated pI, charge at pH 7.4, and Kyte-Doolittle hydropathy plot.",
@@ -924,7 +923,15 @@
     "Rótulos": "Labels",
     "Alternar rótulos 3D (L)": "Toggle 3D labels (L)",
     "Visão Geral": "Overview",
-    "Fechar inspetor": "Close inspector"
+    "Fechar inspetor": "Close inspector",
+    "Modo de visualização 2D / 3D": "2D / 3D view mode",
+    "Visualização 2D": "2D view",
+    "Visualização dividida 2D + 3D": "Split 2D + 3D view",
+    "Visualização 3D": "3D view",
+    "Pausar Hélice": "Pause Helix",
+    "Animar Hélice": "Animate Helix",
+    "Roteiros BNCC / DCN": "Lesson Plans (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL unavailable on this device — showing 2D vector mode."
   },
   "patterns": [
     [

@@ -678,7 +678,7 @@ export function initSettingsModal({
       if (navBtn) {
         navBtn.click();
       } else {
-        dialog.querySelector(`[data-cfg-sec="${focusSection}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        dialog.querySelector(`[data-cfg-sec="${focusSection}"]`)?.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth', block: 'start' });
       }
     }
   };

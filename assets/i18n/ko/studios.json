@@ -428,7 +428,6 @@
     "Entrega tRNA": "tRNA 전달",
     "tRNA trazendo aa →": "aa를 운반하는 tRNA →",
     "Poli-A 3'": "폴리-A 3'",
-    "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "소단위체 · 5' → 3' 해독 ▶",
     "H₂O → PTC": "H₂O → PTC",
     "Túnel": "출구 터널",
@@ -955,7 +954,6 @@
     "Laço Lariat excisado": "절제된 라리아트 루프",
     "Clivagem AAUAAA e Cauda Poli-A": "AAUAAA 절단 및 폴리-A 꼬리",
     "Terminador Rho-independente em grampo GC + UUUUU": "GC 헤어핀 + UUUUU 형태의 로-독립적 종결자",
-    ").slice(0, 3).split(": ").slice(0, 3).split(",
     "Início (5')": "개시 (5')",
     "m⁷G·eIF4E/4A → Kozak": "m⁷G·eIF4E/4A → 코작(Kozak)",
     "SD 5'-AGGAGG ↔ 16S": "SD 5'-AGGAGG ↔ 16S",
@@ -1008,8 +1006,6 @@
     "Ampliar Fase 3: Exportação de mRNP pelo Poro Nuclear": "3단계 확대: 핵공을 통한 mRNP 수출",
     "Ampliar Fase 4: Tradução no Ribossomo": "4단계 확대: 리보솜에서의 번역",
     "Ampliar Fase 5: Dobramento Proteico 1ª a 4ª Ordem": "5단계 확대: 1차~4차 단백질 접힘",
-    ").slice(0, 18) + ((dna ||": ").slice(0, 18) + ((dna ||",
-    ").slice(0, 18) + ((mrna ||": ").slice(0, 18) + ((mrna ||",
     "DNA Girase (Topoisomerase II) (Alívio −)": "DNA 자이라제 (토포이소머라제 II) (음성 완화)",
     "CMG (bot.) · Topo I/II · RPA": "CMG (버튼) · Topo I/II · RPA",
     "TFIID/TBP reconhece a TATA Box (-30) e posiciona a RNA Pol II + TFIIH sobre o sítio +1; a dupla-hélice B-DNA ainda está intacta.": "TFIID/TBP가 TATA 박스(-30)를 인식하고 RNA Pol II + TFIIH를 +1 자리에 위치시키며; B-DNA 이중나선은 여전히 온전합니다.",
@@ -1054,7 +1050,7 @@
     "Auto-girar": "자동 회전",
     "Resetar câmera": "카메라 초기화",
     "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js)와 2D 벡터 모드 전환",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "이 기기에서는 WebGL을 사용할 수 없습니다 — 2D 벡터 모드를 표시합니다.",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "이 기기에서 WebGL을 사용할 수 없어 2D 벡터 모드로 표시합니다.",
     "Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado": "대화형 3D 단백질 구조 스테이지 — 드래그하여 회전하거나 방향키 사용",
     "Controles do palco 3D": "3D 스테이지 컨트롤",
     "Representação 3D": "3D 표현 방식",
@@ -1258,7 +1254,25 @@
     "Pol δ + PCNA (Tardia)": "Pol δ + PCNA (지연 가닥)",
     "Pol III (Tardia · Okazaki)": "Pol III (지연 · 오카자키)",
     "Pol Líder": "선도 Pol",
-    "Pol Tardia": "지연 Pol"
+    "Pol Tardia": "지연 Pol",
+    "Modo de visualização 2D / 3D": "2D / 3D 보기 모드",
+    "Visualização 2D": "2D 보기",
+    "Visualização dividida 2D + 3D": "2D + 3D 분할 보기",
+    "Visualização 3D": "3D 보기",
+    "Pausar Hélice": "나선 일시정지",
+    "Animar Hélice": "나선 애니메이션",
+    "Roteiros BNCC / DCN": "수업 지도안 (BNCC / DCN)",
+    "Clique novamente para confirmar limpeza": "다시 클릭하여 초기화 확인",
+    "Ponte Dissulfeto (SSBOND)": "이황화 결합 (SSBOND)",
+    "Ligante": "리간드",
+    "Água": "물",
+    "Dogma Central 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "아틀라스 대화형 3D 중심 원리 (드래그하여 회전, 스크롤하여 확대)",
+    "Dupla-hélice B-DNA canônica 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "아틀라스 대화형 3D 표준 B-DNA 이중나선 (드래그하여 회전)",
+    "Patologia Molecular 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "아틀라스 대화형 3D 분자 병리학 (드래그하여 회전)",
+    "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "아틀라스 대화형 3D 전사 및 스플라이싱 (드래그하여 회전)",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "아틀라스 대화형 3D CRISPR-Cas9 / Cas12a 복합체 (드래그하여 회전)",
+    "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "아틀라스 대화형 3D 세포유전학 및 염색체 (드래그하여 회전)",
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "아틀라스 대화형 3D 유전자 조절, 오페론, 복구 및 염색질"
   },
   "patterns": [
     [
@@ -1424,6 +1438,14 @@
     [
       "^Ativo \\((\\d+) apolares\\)$",
       "활성 ($1 비극성)"
+    ],
+    [
+      "^Cadeia\\s+([A-Za-z0-9]+)$",
+      "사슬 $1"
+    ],
+    [
+      "^Estrutura 3D carregada\\s*\\(([^)]+)\\):\\s*(.+)$",
+      "3D 구조 로드됨 ($1): $2"
     ]
   ]
 }

@@ -63,10 +63,12 @@ for (const [rnaCodon, info] of Object.entries(CODON_TABLE)) {
 }
 
 const STOP_CODONS = new Set(['TAA', 'TAG', 'TGA']);
+const MITO_STOP_CODONS = new Set(['TAA', 'TAG', 'AGA', 'AGG']);
 
-export function computeCodonAdaptationIndex(codingDna = '', organism = 'ecoli') {
+export function computeCodonAdaptationIndex(codingDna = '', organism = 'ecoli', { sourceGeneticCode = 'standard' } = {}) {
   const org = CODON_WEIGHT_TABLES[organism] ? organism : 'ecoli';
   const weights = CODON_WEIGHT_TABLES[org];
+  const stopSet = sourceGeneticCode === 'mito_vert' ? MITO_STOP_CODONS : STOP_CODONS;
   const dna = cleanDna(codingDna);
   let sumLn = 0;
   let counted = 0;
@@ -75,7 +77,7 @@ export function computeCodonAdaptationIndex(codingDna = '', organism = 'ecoli') 
 
   for (let i = 0; i + 3 <= dna.length; i += 3) {
     const codon = dna.slice(i, i + 3);
-    if (STOP_CODONS.has(codon)) break;
+    if (stopSet.has(codon)) break;
     totalCodons++;
     const w = weights[codon];
     if (!w) continue;
@@ -98,13 +100,15 @@ export function computeCodonAdaptationIndex(codingDna = '', organism = 'ecoli') 
   };
 }
 
-export function optimizeCodonUsage(codingDna = '', organism = 'ecoli', { avoidSites = ['GAATTC', 'GGATCC', 'GGTCTC'] } = {}) {
+export function optimizeCodonUsage(codingDna = '', organism = 'ecoli', { avoidSites = ['GAATTC', 'GGATCC', 'GGTCTC'], sourceGeneticCode = 'standard' } = {}) {
   const org = CODON_WEIGHT_TABLES[organism] ? organism : 'ecoli';
   const weights = CODON_WEIGHT_TABLES[org];
+  const isMitoSrc = sourceGeneticCode === 'mito_vert';
+  const stopSet = isMitoSrc ? MITO_STOP_CODONS : STOP_CODONS;
   const dna = cleanDna(codingDna);
-  const beforeStats = computeCodonAdaptationIndex(dna, org);
+  const beforeStats = computeCodonAdaptationIndex(dna, org, { sourceGeneticCode });
   const beforeRna = dna.replace(/T/g, 'U');
-  const proteinBefore = translateRna(beforeRna, 0, 'standard').protein.map((r) => r.aa).join('');
+  const proteinBefore = translateRna(beforeRna, 0, isMitoSrc ? 'mito_vert' : 'standard').protein.map((r) => r.aa).join('');
 
   // Monta lista ordenada de sinônimos por peso decrescente
   const rankedByAa = {};
@@ -116,14 +120,17 @@ export function optimizeCodonUsage(codingDna = '', organism = 'ecoli', { avoidSi
   let trailingStop = '';
   for (let i = 0; i + 3 <= dna.length; i += 3) {
     const c = dna.slice(i, i + 3);
-    if (STOP_CODONS.has(c)) {
-      trailingStop = c;
+    if (stopSet.has(c)) {
+      trailingStop = isMitoSrc ? 'TAA' : c;
       break;
     }
-    const info = CODON_TABLE[c.replace(/T/g, 'U')];
-    if (!info) continue;
-    const best = rankedByAa[info.aa]?.[0] || c;
-    codons.push({ aa: info.aa, codon: best, rankIdx: 0 });
+    let aa = null;
+    if (isMitoSrc && c === 'TGA') aa = 'W';
+    else if (isMitoSrc && c === 'ATA') aa = 'M';
+    else aa = CODON_TABLE[c.replace(/T/g, 'U')]?.aa || null;
+    if (!aa) continue;
+    const best = rankedByAa[aa]?.[0] || c;
+    codons.push({ aa, codon: best, rankIdx: 0 });
   }
 
   const forbidden = [];
@@ -273,6 +280,15 @@ export function simulateGoldenGateAssembly(parts = [], { enzyme = 'BsaI' } = {})
     if (oh5 && oh5 === revComp(oh5)) {
       errors.push(`Overhang 5' palindrômico (${oh5}) em "${name}" favorece auto-ligação.`);
     }
+    if (oh3 && oh3 === revComp(oh3)) {
+      errors.push(`Overhang 3' palindrômico (${oh3}) em "${name}" favorece auto-ligação.`);
+    }
+    if (p.overhang5 && seq.length >= oh5.length && !seq.startsWith(oh5)) {
+      errors.push(`Sequência de "${name}" não inicia com o overhang 5' declarado (${oh5}).`);
+    }
+    if (p.overhang3 && seq.length >= oh3.length && !seq.endsWith(oh3)) {
+      errors.push(`Sequência de "${name}" não termina com o overhang 3' declarado (${oh3}).`);
+    }
     return { name, seq, oh5, oh3 };
   });
 
@@ -290,6 +306,10 @@ export function simulateGoldenGateAssembly(parts = [], { enzyme = 'BsaI' } = {})
     const rcOh3 = revComp(cur.oh3);
     if (rcOh3 !== cur.oh3 && seenOverhangs.has(rcOh3)) {
       errors.push(`Colisão de reverso-complemento entre overhangs (${cur.oh3} × ${rcOh3}) favorece inversão.`);
+    }
+    const rcOh5 = revComp(cur.oh5);
+    if (rcOh5 !== cur.oh5 && seenOverhangs.has(rcOh5)) {
+      errors.push(`Colisão de reverso-complemento entre overhangs (${cur.oh5} × ${rcOh5}) favorece inversão.`);
     }
     seenOverhangs.add(cur.oh3);
     junctions.push({ from: cur.name, to: next.name, overhang: cur.oh3, compatible });
@@ -602,8 +622,9 @@ function countCodonDiffs(cA, cB) {
 }
 
 export function computeDnDsRatio(cdsA = '', cdsB = '') {
-  const a = cleanDna(cdsA);
-  const b = cleanDna(cdsB);
+  const keepAligned = (s) => String(s || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG-]/g, '');
+  const a = keepAligned(cdsA);
+  const b = keepAligned(cdsB);
   const len = Math.min(a.length, b.length);
   let S = 0;
   let N = 0;
@@ -614,6 +635,7 @@ export function computeDnDsRatio(cdsA = '', cdsB = '') {
   for (let i = 0; i + 3 <= len; i += 3) {
     const cA = a.slice(i, i + 3);
     const cB = b.slice(i, i + 3);
+    if (cA.includes('-') || cB.includes('-')) continue;
     if (STOP_CODONS.has(cA) || STOP_CODONS.has(cB)) continue;
     codonsCompared++;
     const fA = codonSynFraction(cA);
@@ -627,6 +649,8 @@ export function computeDnDsRatio(cdsA = '', cdsB = '') {
 
   const pS = S > 0 ? Sd / S : 0;
   const pN = N > 0 ? Nd / N : 0;
+  const dSSaturated = pS >= 0.75;
+  const dNSaturated = pN >= 0.75;
   const jc = (p) => (p <= 0 ? 0 : -0.75 * Math.log(1 - (4 / 3) * Math.min(0.749, p)));
   const dS = jc(pS);
   const dN = jc(pN);
@@ -644,6 +668,8 @@ export function computeDnDsRatio(cdsA = '', cdsB = '') {
     pN: Number(pN.toFixed(4)),
     dS: Number(dS.toFixed(4)),
     dN: Number(dN.toFixed(4)),
+    dSSaturated,
+    dNSaturated,
     omega: Number(omega.toFixed(4)),
     omegaInfinite,
     selectionClass

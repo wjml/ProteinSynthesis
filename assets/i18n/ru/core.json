@@ -499,7 +499,7 @@
     "Arquivo excede o limite de 2 MB.": "Размер файла превышает 2 МБ.",
     "Backup local restaurado com sucesso!": "Локальная резервная копия успешно восстановлена!",
     "JSON inválido": "Неверный JSON",
-    "Clique novamente para confirmar limpeza": "Нажмите ещё раз для подтверждения очистки",
+    "Clique novamente para confirmar limpeza": "Нажмите ещё раз для подтверждения",
     "Progresso, flashcards e notas locais limpos.": "Локальный прогресс, карточки и заметки очищены.",
     "Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.": "В браузере активен сигнал GPC/DNT — телеметрия автоматически отключена.",
     "Telemetria anônima desativada neste navegador (LGPD Opt-Out).": "Анонимная телеметрия отключена в этом браузере (отказ LGPD).",
@@ -818,7 +818,6 @@
     "Fita Molde (3'→5')": "Матричная цепь (3'→5')",
     "Fita Reversa (5'→3' ←)": "Обратная цепь (5'→3' ←)",
     "Sequência via Link (?seq=)": "Последовательность по ссылке (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "Базовый слой: отображает основной поток ДНК → мРНК → Белок, идеально для введения в генетический код.",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "Промежуточный слой: добавляет антипараллельную комплементарную цепь (5'→3'), биохимические классы аминокислот и сравнение с диким типом (Wild-Type).",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "Расширенный слой: активирует 6 рамки считывания (ORFs), попарное выравнивание nt-nt, молекулярную массу (kDa), расчетный pI, заряд при pH 7,4 и график гидропатичности Ките-Дулиуттла (Kyte-Doolittle).",
@@ -924,7 +923,15 @@
     "Rótulos": "Метки",
     "Alternar rótulos 3D (L)": "Переключить 3D-метки (L)",
     "Visão Geral": "Обзор",
-    "Fechar inspetor": "Закрыть инспектор"
+    "Fechar inspetor": "Закрыть инспектор",
+    "Modo de visualização 2D / 3D": "Режим просмотра 2D / 3D",
+    "Visualização 2D": "Вид 2D",
+    "Visualização dividida 2D + 3D": "Разделённый вид 2D + 3D",
+    "Visualização 3D": "Вид 3D",
+    "Pausar Hélice": "Пауза спирали",
+    "Animar Hélice": "Анимировать спираль",
+    "Roteiros BNCC / DCN": "Планы уроков (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL недоступен на этом устройстве — показан векторный 2D-режим."
   },
   "patterns": [
     [

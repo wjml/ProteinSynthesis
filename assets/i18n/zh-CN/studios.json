@@ -428,7 +428,6 @@
     "Entrega tRNA": "递送 tRNA",
     "tRNA trazendo aa →": "携带 aa 的 tRNA →",
     "Poli-A 3'": "3' Poly-A",
-    "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "小亚基 · 5' → 3' 阅读 ▶",
     "H₂O → PTC": "H₂O → PTC",
     "Túnel": "出口通道",
@@ -955,7 +954,6 @@
     "Laço Lariat excisado": "切除的套索结构",
     "Clivagem AAUAAA e Cauda Poli-A": "AAUAAA切割与Poly-A尾巴",
     "Terminador Rho-independente em grampo GC + UUUUU": "带GC茎环和UUUUU的Rho独立终止子",
-    ").slice(0, 3).split(": ").slice(0, 3).split(",
     "Início (5')": "起始 (5')",
     "m⁷G·eIF4E/4A → Kozak": "m⁷G·eIF4E/4A → Kozak",
     "SD 5'-AGGAGG ↔ 16S": "SD 5'-AGGAGG ↔ 16S",
@@ -1008,8 +1006,6 @@
     "Ampliar Fase 3: Exportação de mRNP pelo Poro Nuclear": "展开阶段 3：通过核孔输出mRNP",
     "Ampliar Fase 4: Tradução no Ribossomo": "展开阶段 4：核糖体翻译",
     "Ampliar Fase 5: Dobramento Proteico 1ª a 4ª Ordem": "展开阶段 5：一级至四级蛋白质折叠",
-    ").slice(0, 18) + ((dna ||": ").slice(0, 18) + ((dna ||",
-    ").slice(0, 18) + ((mrna ||": ").slice(0, 18) + ((mrna ||",
     "DNA Girase (Topoisomerase II) (Alívio −)": "DNA促旋酶（拓扑异构酶II）（负超螺旋松弛）",
     "CMG (bot.) · Topo I/II · RPA": "CMG（起始复合体）· 拓扑异构酶 I/II · RPA",
     "TFIID/TBP reconhece a TATA Box (-30) e posiciona a RNA Pol II + TFIIH sobre o sítio +1; a dupla-hélice B-DNA ainda está intacta.": "TFIID/TBP识别TATA盒（-30）并将RNA Pol II + TFIIH定位在+1位点上；B-DNA双螺旋仍然完好。",
@@ -1258,7 +1254,25 @@
     "Pol δ + PCNA (Tardia)": "Pol δ + PCNA（后随链）",
     "Pol III (Tardia · Okazaki)": "Pol III（后随链·冈崎）",
     "Pol Líder": "前导Pol",
-    "Pol Tardia": "后随Pol"
+    "Pol Tardia": "后随Pol",
+    "Modo de visualização 2D / 3D": "2D / 3D 视图模式",
+    "Visualização 2D": "2D视图",
+    "Visualização dividida 2D + 3D": "2D + 3D 分屏视图",
+    "Visualização 3D": "3D视图",
+    "Pausar Hélice": "暂停螺旋",
+    "Animar Hélice": "播放螺旋",
+    "Roteiros BNCC / DCN": "教案 (BNCC / DCN)",
+    "Clique novamente para confirmar limpeza": "再次点击以确认清除",
+    "Ponte Dissulfeto (SSBOND)": "二硫键 (SSBOND)",
+    "Ligante": "配体",
+    "Água": "水",
+    "Dogma Central 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D 中心法则（拖动旋转，滚轮缩放）",
+    "Dupla-hélice B-DNA canônica 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D 经典 B-DNA 双螺旋（拖动旋转）",
+    "Patologia Molecular 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D 分子病理学（拖动旋转）",
+    "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D 转录与剪接（拖动旋转）",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D CRISPR-Cas9 / Cas12a 复合物（拖动旋转）",
+    "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D 细胞遗传学与染色体（拖动旋转）",
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "图谱中的交互式 3D 基因调控、操纵子、修复与染色质"
   },
   "patterns": [
     [
@@ -1424,6 +1438,14 @@
     [
       "^Ativo \\((\\d+) apolares\\)$",
       "激活（$1 个非极性）"
+    ],
+    [
+      "^Cadeia\\s+([A-Za-z0-9]+)$",
+      "链 $1"
+    ],
+    [
+      "^Estrutura 3D carregada\\s*\\(([^)]+)\\):\\s*(.+)$",
+      "已加载 3D 结构 ($1)：$2"
     ]
   ]
 }

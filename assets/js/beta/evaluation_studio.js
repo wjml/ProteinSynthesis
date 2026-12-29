@@ -10,7 +10,7 @@ import { getPref, setPref, loadMastery, mergeMastery, getJsonPrefArray } from '.
 import { PEDIGREE_PATTERNS, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS } from './labs_extra.js';
 import { STATIC_QUIZ_BANK, buildDynamicQuizItem, getQuizHint, buildVisualRendererFromSpec } from './quiz_bank.js';
 import { fetchQuizDeck, gradeQuizAnswer } from './core/content_client.js';
-import { ATLAS_CHAPTER_META } from './atlas_extras.js';
+import { ATLAS_CHAPTER_META, resolveAtlasChapterForQuestion } from './atlas_extras.js';
 import { renderKaryotypePreviewPairs } from './visuals_labs.js';
 import { renderQrCodeSvg } from './qrcode_svg.js';
 import { hydrateIcons } from './icons.js';
@@ -30,21 +30,7 @@ const CAT_LABELS = {
 };
 const DIFF_LABELS = { facil: 'Fácil', medio: 'Média', dificil: 'Difícil', em: 'Fácil + Média' };
 
-export function resolveAtlasChapterForQuestion(item = {}) {
-  const txt = `${item.q || ''} ${item.exp || ''}`;
-  const cat = String(item.cat || '').toLowerCase();
-  if (cat === 'regulation' || /\b(operon|lacI|trpL|atenuação|PARP1?|BRCA|letalidade sintética|imprinting|Angelman|Prader-Willi|XIST|NMD|EJC|50–55)\b/i.test(txt)) return 'regulation';
-  if (cat === 'clinical' || /\b(CPIC|CYP2D6|SLCO1B1|DPYD|VCF|VAF|SOR|SantaLucia|Pfaffl|ACMG|Huntington|FMR1|Sherman|DMPK|FXN|trincas)\b/i.test(txt)) return 'clinical';
-  if (cat === 'crispr') return 'crispr';
-  if (cat === 'mendel') return 'mendel';
-  if (cat === 'popgen') return 'popgen';
-  if (cat === 'pedigree' || cat === 'karyotype' || cat === 'citogenetica') return 'cytogen';
-  if (cat === 'dna' || /Chargaff|antiparalel|desoxirribose|purin|pirimidin|Okazaki|helicase|semiconservat|dupla[- ]hélice|Tm/i.test(txt)) return 'dna';
-  if (cat === 'rna' || /spliceossomo|splicing|lariat|íntron|éxon|Cap 5'|poli-A/i.test(txt)) return 'rna';
-  if (cat === 'mutacoes' || /falciforme|HbS|talassemia|fibrose cística|ΔF508|missense|nonsense|frameshift/i.test(txt)) return 'diseases';
-  if (cat === 'codons' || /wobble|degener|códon|anticódon|trinca/i.test(txt)) return 'codons';
-  return 'dogma';
-}
+export { resolveAtlasChapterForQuestion };
 
 const shuffleList = (arr) => {
   const out = [...arr];
@@ -343,7 +329,8 @@ export function generateDocenteList(forceReshuffle = false, getActiveDna = null)
     };
     const bnccCodes = [...new Set(form.items.map(it => CODE_BY_KIND[it.kind] || 'EM13CNT201'))];
     const title = document.createElement('h3');
-    title.textContent = `Lista de Exercícios A4 (Tipo ${form.code}) — Genética & Biologia Molecular (${count} questões · ${bnccCodes.join(' / ')})`;
+    const axisLabel = (axis && axis !== 'mixed' && CAT_LABELS[axis]) ? CAT_LABELS[axis] : 'Genética & Biologia Molecular';
+    title.textContent = `Lista de Exercícios A4 (Tipo ${form.code}) — ${axisLabel} (${count} questões · ${bnccCodes.join(' / ')})`;
     sheet.appendChild(title);
 
     const ol = document.createElement('ol');
@@ -356,7 +343,7 @@ export function generateDocenteList(forceReshuffle = false, getActiveDna = null)
       keyOl.appendChild(kLi);
     });
     sheet.appendChild(ol);
-    if (form.items.some(it => it.kind === 'molecular')) {
+    if (form.items.some(it => it.kind === 'molecular' || it.kind === 'crispr' || it.kind === 'regulation')) {
       const refBox = document.createElement('div');
       refBox.className = 'docente-codon-ref';
       const refTitle = document.createElement('h5');
@@ -703,8 +690,9 @@ export function initEvaluationStudio({
 
     if ($('quiz-meta-badge')) {
       const poolLen = vaultTotal || staticDeck.length || STATIC_QUIZ_BANK.length;
+      const savedBox = Math.max(1, Math.min(2, Number(item.box) || 1));
       const srcTag = item.isReview
-        ? `Caderno de Erros (${mistakesQueue.length})`
+        ? `Caderno de Erros (${mistakesQueue.length}) · Caixa ${savedBox}/2`
         : (item.isDynamic ? 'Gerada ao vivo' : `Banco (${poolLen})`);
       $('quiz-meta-badge').textContent = `${CAT_LABELS[item.cat] || item.cat} · ${DIFF_LABELS[item.diff] || 'Média'} · ${srcTag}`;
     }
@@ -889,7 +877,7 @@ export function initEvaluationStudio({
   const syncLayer = (layer) => {
     const diffEl = $('beta-quiz-diff');
     if (diffEl && !userPickedDiff) {
-      const targetDiff = layer === 'basic' ? 'em' : 'all';
+      const targetDiff = layer === 'basic' ? 'facil' : (layer === 'intermediate' ? 'em' : 'all');
       if (diffEl.value !== targetDiff) {
         diffEl.value = targetDiff;
         quizIdx = 0;
@@ -931,8 +919,10 @@ export function initEvaluationStudio({
     renderQuiz();
   });
 
-  if ((document.body?.getAttribute('data-layer') || 'intermediate') === 'basic' && $('beta-quiz-diff')) {
-    $('beta-quiz-diff').value = 'em';
+  const initLayer = document.body?.getAttribute('data-layer') || 'intermediate';
+  if ($('beta-quiz-diff')) {
+    if (initLayer === 'basic') $('beta-quiz-diff').value = 'facil';
+    else if (initLayer === 'intermediate') $('beta-quiz-diff').value = 'em';
   }
 
   document.addEventListener('keydown', (e) => {

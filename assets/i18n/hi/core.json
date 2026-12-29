@@ -499,7 +499,7 @@
     "Arquivo excede o limite de 2 MB.": "फ़ाइल 2 MB की सीमा से बड़ी है।",
     "Backup local restaurado com sucesso!": "स्थानीय बैकअप सफलतापूर्वक पुनर्स्थापित किया गया!",
     "JSON inválido": "अमान्य JSON",
-    "Clique novamente para confirmar limpeza": "मिटाने की पुष्टि के लिए फिर क्लिक करें",
+    "Clique novamente para confirmar limpeza": "पुष्टि करने के लिए फिर से क्लिक करें",
     "Progresso, flashcards e notas locais limpos.": "स्थानीय प्रगति, फ़्लैशकार्ड और नोट्स मिटा दिए गए।",
     "Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.": "ब्राउज़र में GPC/DNT सिग्नल सक्रिय है — टेलीमेट्री स्वतः बंद कर दी गई है।",
     "Telemetria anônima desativada neste navegador (LGPD Opt-Out).": "इस ब्राउज़र में गुमनाम टेलीमेट्री बंद कर दी गई है (LGPD ऑप्ट-आउट)।",
@@ -818,7 +818,6 @@
     "Fita Molde (3'→5')": "टेम्पलेट स्ट्रैंड (3'→5')",
     "Fita Reversa (5'→3' ←)": "रिवर्स स्ट्रैंड (5'→3' ←)",
     "Sequência via Link (?seq=)": "लिंक के माध्यम से अनुक्रम (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "बेसिक परत: डीएनए → mRNA → प्रोटीन आवश्यक प्रवाह को प्रदर्शित करती है, जो आनुवंशिक कोड के परिचय के लिए आदर्श है।",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "मध्यवर्ती परत: एंटीपैरेलल पूरक स्ट्रैंड (5'→3'), अमीनो एसिड के जैव रासायनिक वर्ग और Wild-Type के साथ तुलना जोड़ती है।",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "उन्नत परत: 6 रीडिंग फ्रेम (ORFs), nt-से-nt संरेखण, आणविक द्रव्यमान (kDa), अनुमानित pI, pH 7.4 पर चार्ज और Kyte-Doolittle हाइड्रॉपाथी ग्राफ को सक्रिय करती है।",
@@ -924,7 +923,15 @@
     "Rótulos": "लेबल",
     "Alternar rótulos 3D (L)": "3D लेबल टॉगल करें (L)",
     "Visão Geral": "अवलोकन",
-    "Fechar inspetor": "इंस्पेक्टर बंद करें"
+    "Fechar inspetor": "इंस्पेक्टर बंद करें",
+    "Modo de visualização 2D / 3D": "2D / 3D दृश्य मोड",
+    "Visualização 2D": "2D दृश्य",
+    "Visualização dividida 2D + 3D": "विभाजित 2D + 3D दृश्य",
+    "Visualização 3D": "3D दृश्य",
+    "Pausar Hélice": "हेलिक्स रोकें",
+    "Animar Hélice": "हेलिक्स चलाएँ",
+    "Roteiros BNCC / DCN": "पाठ योजनाएँ (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "इस डिवाइस पर WebGL उपलब्ध नहीं है — 2D वेक्टर मोड दिखाया जा रहा है।"
   },
   "patterns": [
     [

@@ -428,7 +428,6 @@
     "Entrega tRNA": "tRNA搬入",
     "tRNA trazendo aa →": "aaを運ぶtRNA →",
     "Poli-A 3'": "3'ポリA鎖",
-    "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5": "? \"m⁷G·eIF4E/4A → Kozak\" : \"SD 5",
     "Subunidade Menor · Leitura 5' → 3' ▶": "小サブユニット · 5' → 3' 読み取り ▶",
     "H₂O → PTC": "H₂O → PTC",
     "Túnel": "出口トンネル",
@@ -955,7 +954,6 @@
     "Laço Lariat excisado": "切除されたラリアットラージ",
     "Clivagem AAUAAA e Cauda Poli-A": "AAUAAA切断とポリAテール",
     "Terminador Rho-independente em grampo GC + UUUUU": "GCヘアピン + UUUUUを持つRho非依存性ターミネーター",
-    ").slice(0, 3).split(": ").slice(0, 3).split(",
     "Início (5')": "開始 (5')",
     "m⁷G·eIF4E/4A → Kozak": "m⁷G·eIF4E/4A → コザック",
     "SD 5'-AGGAGG ↔ 16S": "SD 5'-AGGAGG ↔ 16S",
@@ -1008,8 +1006,6 @@
     "Ampliar Fase 3: Exportação de mRNP pelo Poro Nuclear": "フェーズ3の拡大: 核膜孔を介したmRNPのエクスポート",
     "Ampliar Fase 4: Tradução no Ribossomo": "フェーズ4の拡大: リボソームでの翻訳",
     "Ampliar Fase 5: Dobramento Proteico 1ª a 4ª Ordem": "フェーズ5の拡大: 一次～四次タンパク質フォールディング",
-    ").slice(0, 18) + ((dna ||": ").slice(0, 18) + ((dna ||",
-    ").slice(0, 18) + ((mrna ||": ").slice(0, 18) + ((mrna ||",
     "DNA Girase (Topoisomerase II) (Alívio −)": "DNAジャイレース (トポイソメラーゼII) (緩和 −)",
     "CMG (bot.) · Topo I/II · RPA": "CMG (bot.) · トポ I/II · RPA",
     "TFIID/TBP reconhece a TATA Box (-30) e posiciona a RNA Pol II + TFIIH sobre o sítio +1; a dupla-hélice B-DNA ainda está intacta.": "TFIID/TBPはTATAボックス (-30) を認識し、RNAポリⅡ + TFIIHを+1サイトに配置します。B-DNA二重鎖はまだ無傷です。",
@@ -1054,7 +1050,7 @@
     "Auto-girar": "自動回転",
     "Resetar câmera": "カメラをリセット",
     "Alternar entre 3D WebGL (Three.js) e 2D Vetorial": "3D WebGL (Three.js) と 2D ベクターを切り替え",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "このデバイスではWebGLを利用できません — 2Dベクターモードを表示しています。",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "この端末ではWebGLが利用できません — 2Dベクターモードで表示します。",
     "Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado": "インタラクティブ3Dタンパク質構造ステージ — ドラッグで回転、または矢印キーで操作",
     "Controles do palco 3D": "3Dステージコントロール",
     "Representação 3D": "3D表示形式",
@@ -1258,7 +1254,25 @@
     "Pol δ + PCNA (Tardia)": "Pol δ + PCNA（ラギング）",
     "Pol III (Tardia · Okazaki)": "Pol III（ラギング・岡崎）",
     "Pol Líder": "リーディングPol",
-    "Pol Tardia": "ラギングPol"
+    "Pol Tardia": "ラギングPol",
+    "Modo de visualização 2D / 3D": "2D / 3D 表示モード",
+    "Visualização 2D": "2D表示",
+    "Visualização dividida 2D + 3D": "2D + 3D 分割表示",
+    "Visualização 3D": "3D表示",
+    "Pausar Hélice": "らせん一時停止",
+    "Animar Hélice": "らせん再生",
+    "Roteiros BNCC / DCN": "授業案 (BNCC / DCN)",
+    "Clique novamente para confirmar limpeza": "もう一度クリックして確認",
+    "Ponte Dissulfeto (SSBOND)": "ジスルフィド結合 (SSBOND)",
+    "Ligante": "リガンド",
+    "Água": "水",
+    "Dogma Central 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "アトラスの対話型3Dセントラルドグマ（ドラッグで回転、スクロールで拡大）",
+    "Dupla-hélice B-DNA canônica 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "アトラスの対話型3D B-DNA二重らせん（ドラッグで回転）",
+    "Patologia Molecular 3D interativa no Atlas (arraste para girar, rolagem para zoom)": "アトラスの対話型3D分子病理学（ドラッグで回転）",
+    "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "アトラスの対話型3D転写・スプライシング（ドラッグで回転）",
+    "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "アトラスの対話型3D CRISPR-Cas9/Cas12a複合体（ドラッグで回転）",
+    "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "アトラスの対話型3D細胞遺伝学・染色体（ドラッグで回転）",
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "アトラスの対話型3D遺伝子制御・オペロン・修復・クロマチン"
   },
   "patterns": [
     [
@@ -1424,6 +1438,14 @@
     [
       "^Ativo \\((\\d+) apolares\\)$",
       "活性 ($1 非極性)"
+    ],
+    [
+      "^Cadeia\\s+([A-Za-z0-9]+)$",
+      "鎖 $1"
+    ],
+    [
+      "^Estrutura 3D carregada\\s*\\(([^)]+)\\):\\s*(.+)$",
+      "3D構造を読み込みました ($1): $2"
     ]
   ]
 }

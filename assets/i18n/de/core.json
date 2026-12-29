@@ -499,7 +499,7 @@
     "Arquivo excede o limite de 2 MB.": "Datei überschreitet das Limit von 2 MB.",
     "Backup local restaurado com sucesso!": "Lokales Backup erfolgreich wiederhergestellt!",
     "JSON inválido": "Ungültiges JSON",
-    "Clique novamente para confirmar limpeza": "Erneut klicken, um das Löschen zu bestätigen",
+    "Clique novamente para confirmar limpeza": "Zum Bestätigen erneut klicken",
     "Progresso, flashcards e notas locais limpos.": "Lokaler Fortschritt, Karteikarten und Notizen gelöscht.",
     "Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.": "GPC/DNT-Signal im Browser aktiv — Telemetrie automatisch deaktiviert.",
     "Telemetria anônima desativada neste navegador (LGPD Opt-Out).": "Anonyme Telemetrie in diesem Browser deaktiviert (LGPD-Opt-out).",
@@ -818,7 +818,6 @@
     "Fita Molde (3'→5')": "Matrizenstrang (3'→5')",
     "Fita Reversa (5'→3' ←)": "Komplementärstrang (5'→3' ←)",
     "Sequência via Link (?seq=)": "Sequenz über Link (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "Basisschicht: Zeigt den wesentlichen Fluss DNA → mRNA → Protein, ideal für die Einführung in den genetischen Code.",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "Mittelschicht: Fügt einen antiparallelen Komplementärstrang (5'→3') hinzu, biochemische Aminosäurenklassen und Wildtyp-Vergleich.",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "Erweiterte Schicht: Aktiviert die 6 Leserahmen (ORFs), nt-nt-Ausrichtung, Molekularmasse (kDa), geschätzten pI, Ladung bei pH 7.4 und Kyte-Doolittle-Hydropathiediagramm.",
@@ -924,7 +923,15 @@
     "Rótulos": "Labels",
     "Alternar rótulos 3D (L)": "3D-Labels umschalten (L)",
     "Visão Geral": "Übersicht",
-    "Fechar inspetor": "Inspektor schließen"
+    "Fechar inspetor": "Inspektor schließen",
+    "Modo de visualização 2D / 3D": "2D- / 3D-Ansichtsmodus",
+    "Visualização 2D": "2D-Ansicht",
+    "Visualização dividida 2D + 3D": "Geteilte 2D+3D-Ansicht",
+    "Visualização 3D": "3D-Ansicht",
+    "Pausar Hélice": "Helix pausieren",
+    "Animar Hélice": "Helix animieren",
+    "Roteiros BNCC / DCN": "Unterrichtspläne (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL auf diesem Gerät nicht verfügbar — 2D-Vektormodus aktiv."
   },
   "patterns": [
     [

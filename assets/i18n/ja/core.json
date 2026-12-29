@@ -499,7 +499,7 @@
     "Arquivo excede o limite de 2 MB.": "ファイルサイズが上限の2 MBを超えています。",
     "Backup local restaurado com sucesso!": "ローカルバックアップを復元しました！",
     "JSON inválido": "無効なJSON",
-    "Clique novamente para confirmar limpeza": "もう一度クリックして消去を確認",
+    "Clique novamente para confirmar limpeza": "もう一度クリックして確認",
     "Progresso, flashcards e notas locais limpos.": "ローカルの進捗・単語カード・ノートを消去しました。",
     "Sinal GPC/DNT ativo no navegador — telemetria automaticamente desativada.": "ブラウザでGPC/DNT信号が有効なため、テレメトリーを自動的に無効化しました。",
     "Telemetria anônima desativada neste navegador (LGPD Opt-Out).": "このブラウザでの匿名テレメトリーを無効化しました（LGPDオプトアウト）。",
@@ -818,7 +818,6 @@
     "Fita Molde (3'→5')": "鋳型鎖 (3'→5')",
     "Fita Reversa (5'→3' ←)": "逆鎖 (5'→3' ←)",
     "Sequência via Link (?seq=)": "リンク経由の配列 (?seq=)",
-    ").slice(0, 15000) :": ").slice(0, 15000) :",
     "Camada Básica: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.": "基本レイヤー：DNA → mRNA → タンパク質の必須のフローを表示し、遺伝暗号の導入に最適です。",
     "Camada Intermediária: adiciona fita complementar antiparalela (5'→3'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.": "中間レイヤー：逆平行の相補鎖 (5'→3')、アミノ酸の生化学的クラス、および野生型との比較を追加します。",
     "Camada Avançada: ativa os 6 quadros de leitura (ORFs), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.": "高度レイヤー：6 つの読み枠 (ORF)、nt 間アラインメント、分子量 (kDa)、推定 pI、pH 7.4 での電荷、および Kyte-Doolittle 疎水性プロットを有効にします。",
@@ -924,7 +923,15 @@
     "Rótulos": "ラベル",
     "Alternar rótulos 3D (L)": "3Dラベルを切り替え (L)",
     "Visão Geral": "全体表示",
-    "Fechar inspetor": "インスペクターを閉じる"
+    "Fechar inspetor": "インスペクターを閉じる",
+    "Modo de visualização 2D / 3D": "2D / 3D 表示モード",
+    "Visualização 2D": "2D表示",
+    "Visualização dividida 2D + 3D": "2D + 3D 分割表示",
+    "Visualização 3D": "3D表示",
+    "Pausar Hélice": "らせん一時停止",
+    "Animar Hélice": "らせん再生",
+    "Roteiros BNCC / DCN": "授業案 (BNCC / DCN)",
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "この端末ではWebGLが利用できません — 2Dベクターモードで表示します。"
   },
   "patterns": [
     [
