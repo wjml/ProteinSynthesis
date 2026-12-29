@@ -63,10 +63,11 @@ export function createProteinStructureRenderer({
         `    <stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 7%, var(--bg))"/>`,
         `  </linearGradient>`,
         `  <radialGradient id="ps3d-rbc-healthy" cx="38%" cy="34%" r="68%">`,
-        `    <stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 35%, #ffffff)"/>`,
+        `    <stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 35%, var(--svg-spec-hi, #ffffff))"/>`,
         `    <stop offset="48%" stop-color="var(--danger)"/>`,
-        `    <stop offset="100%" stop-color="color-mix(in srgb, var(--danger) 75%, #090d16)"/>`,
+        `    <stop offset="100%" stop-color="color-mix(in srgb, var(--danger) 75%, var(--svg-shade-lo, #090d16))"/>`,
         `  </radialGradient>`,
+        `  <clipPath id="ps3d-hb-left"><rect x="12" y="18" width="698" height="296"/></clipPath>`,
         `</defs>`,
         `<g id="ps-bg" data-layer="bg"></g>`,
         `<g id="ps-under" data-layer="under"></g>`,
@@ -349,7 +350,7 @@ export function createProteinStructureRenderer({
           morphBackParts.push(`<line x1="${a.x2.toFixed(1)}" y1="${a.y2.toFixed(1)}" x2="${b.x2.toFixed(1)}" y2="${b.y2.toFixed(1)}" stroke="var(--supercoil)" stroke-width="1.7" stroke-dasharray="3 2.5" opacity="${(0.85 * fold2 * op2).toFixed(2)}"/>`);
         }
       }
-      underParts.push(`<text x="223" y="226" text-anchor="middle" font-size="7.4" font-family="var(--font-mono)" fill="var(--muted)">${isCollagen ? 'Prolinas impedem α-hélice; 3 cadeias levogiras formam tripla-hélice' : 'Pontes H C=O(i)···H–N(i+4) · Prolina (anel rígido) bloqueia H-bond'}</text>`);
+      underParts.push(`<text x="223" y="226" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)">${isCollagen ? 'Prolinas impedem α-hélice; 3 cadeias levogiras formam tripla-hélice' : 'Pontes H C=O(i)···H–N(i+4) · Prolina (anel rígido) bloqueia H-bond'}</text>`);
 
       // Card Direito: Folha-β Pregueada 3D em Trapézios Acordeão + Toggle Antiparalela/Paralela
       const isPara = st.betaMode === 'para';
@@ -395,7 +396,7 @@ export function createProteinStructureRenderer({
           });
         }
       });
-      underParts.push(`<text x="636" y="226" text-anchor="middle" font-size="7.4" font-family="var(--font-mono)" fill="var(--muted)">${isPara ? 'Pontes H inclinadas em fitas N→C paralelas (menor alinhamento)' : 'Ligações H inter-fitas colineares (mais estáveis que na folha paralela)'}</text>`);
+      underParts.push(`<text x="636" y="226" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)">${isPara ? 'Pontes H inclinadas em fitas N→C paralelas (menor alinhamento)' : 'Ligações H inter-fitas colineares (mais estáveis que na folha paralela)'}</text>`);
 
       // Faixa Inferior: Análise Dinâmica da Sequência Ativa
       const showShortCfNote = !isBasic && res.length < 15;
@@ -409,9 +410,9 @@ export function createProteinStructureRenderer({
         `<rect x="42" y="286" width="${wA.toFixed(1)}" height="18" rx="4" fill="var(--accent)"/>`,
         `<rect x="${(42 + wA).toFixed(1)}" y="286" width="${wB.toFixed(1)}" height="18" rx="4" fill="var(--base-c)"/>`,
         `<rect x="${(42 + wA + wB).toFixed(1)}" y="286" width="${wT.toFixed(1)}" height="18" rx="4" fill="var(--muted)" opacity="0.45"/>`,
-        `<text x="42" y="315" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">■ α-Hélice: ${ss.pctAlpha}%</text>`,
-        `<text x="210" y="315" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--base-c)">■ Folha-β: ${ss.pctBeta}%</text>`,
-        `<text x="370" y="315" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">■ Volta-β / Coil: ${ss.pctTurnCoil}%</text>`,
+        `<text x="42" y="315" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">■ α-Hélice: ${ss.pctAlpha}%</text>`,
+        `<text x="210" y="315" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--base-c)">■ Folha-β: ${ss.pctBeta}%</text>`,
+        `<text x="370" y="315" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">■ Volta-β / Coil: ${ss.pctTurnCoil}%</text>`,
         showShortCfNote ? `<text x="42" y="328" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)">Nota (&lt;15 aa): Chou-Fasman em trechos curtos superestima folha-β (na β-globina nativa, resíduos 5–18 formam a Hélice A).</text>` : '',
         `</g>`
       );
@@ -435,10 +436,10 @@ export function createProteinStructureRenderer({
           [gcx - rxGlob - 16, gcy + 46],
           [gcx + rxGlob + 16, gcy + 46]
         ].forEach(([wx, wy]) => {
-          underParts.push(`<text x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--strand-lead)" opacity="${(0.55 * foldNative3).toFixed(2)}">H₂O</text>`);
+          underParts.push(`<text x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--strand-lead)" opacity="${(0.55 * foldNative3).toFixed(2)}">H₂O</text>`);
         });
       } else {
-        underParts.push(`<text x="${gcx}" y="286" text-anchor="middle" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)" opacity="0.82">✕ Pontes H &amp; núcleo hidrofóbico rompidos (calor/pH)</text>`);
+        underParts.push(`<text x="${gcx}" y="286" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)" opacity="0.82">✕ Pontes H &amp; núcleo hidrofóbico rompidos (calor/pH)</text>`);
       }
 
       // Ondas sutis de agitação térmica quando tempC >= 60 °C
@@ -616,10 +617,10 @@ export function createProteinStructureRenderer({
           `<circle cx="574" cy="${(144 - sep).toFixed(1)}" r="3.2" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="1"/>`,
           `<circle cx="574" cy="${(202 + sep).toFixed(1)}" r="3.2" fill="var(--supercoil)" stroke="var(--surface)" stroke-width="1"/>`,
           `<rect x="256" y="164" width="60" height="18" rx="9" fill="var(--surface)" stroke="var(--supercoil)" stroke-width="1.3"/>`,
-          `<text x="286" y="176" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">S–S A7–B7</text>`,
+          `<text x="286" y="176" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">S–S A7–B7</text>`,
           `<rect x="540" y="164" width="68" height="18" rx="9" fill="var(--surface)" stroke="var(--supercoil)" stroke-width="1.3"/>`,
-          `<text x="574" y="176" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">S–S A20–B19</text>`,
-          `<text x="430" y="294" text-anchor="middle" font-size="7.4" font-family="var(--font-mono)" fill="var(--muted)">Nos grânulos das células β pancreáticas, 6 monômeros de insulina armazenam-se como hexâmero coordenado por 2 íons Zn²⁺ (dissocia em monômero ativo no sangue).</text>`
+          `<text x="574" y="176" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--supercoil)">S–S A20–B19</text>`,
+          `<text x="430" y="294" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="var(--muted)">Nos grânulos das células β pancreáticas, 6 monômeros de insulina armazenam-se como hexâmero coordenado por 2 íons Zn²⁺ (dissocia em monômero ativo no sangue).</text>`
         );
       } else if (model.quaternaryKind === 'truncated') {
         const shown = res.slice(0, 8);
@@ -714,6 +715,7 @@ export function createProteinStructureRenderer({
           const gapT = (1 - rt) * 28;
           const t1x = 214 - gapT * 0.45;
           const t2x = 514 + gapT * 0.45;
+          overlayParts.push(`<g clip-path="url(#ps3d-hb-left)">`);
           drawTetramer(t1x, 174, 0);
           drawTetramer(t2x, 174, 1);
           const dockOp = Math.max(0.28, smoothstep(0.15, 0.88, rt));
@@ -721,12 +723,15 @@ export function createProteinStructureRenderer({
           const arrowX1 = t2x - 90 - rt * 4;
           overlayParts.push(`<line x1="${arrowX0.toFixed(1)}" y1="140" x2="${arrowX1.toFixed(1)}" y2="140" stroke="var(--danger)" stroke-width="3.2" stroke-dasharray="5 3" opacity="${dockOp.toFixed(2)}"/>`);
           overlayParts.push(`<polygon points="${(arrowX1 - 6).toFixed(1)},135 ${(arrowX1 + 4).toFixed(1)},140 ${(arrowX1 - 6).toFixed(1)},145" fill="var(--danger)" opacity="${dockOp.toFixed(2)}"/>`);
-          overlayParts.push(`<text x="${((arrowX0 + arrowX1) * 0.5).toFixed(1)}" y="130" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)" opacity="${dockOp.toFixed(2)}">Val6 → bolso β₂</text>`);
-          overlayParts.push(`<text x="${(t2x + 100).toFixed(1)}" y="144" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)" opacity="${dockOp.toFixed(2)}">··· fibra 14-fil.</text>`);
+          overlayParts.push(`<text x="${((arrowX0 + arrowX1) * 0.5).toFixed(1)}" y="130" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)" opacity="${dockOp.toFixed(2)}">Val6 → bolso β₂</text>`);
+          overlayParts.push(`<text x="${(t2x + 48).toFixed(1)}" y="216" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)" opacity="${dockOp.toFixed(2)}">··· fibra 14-fil.</text>`);
+          overlayParts.push(`</g>`);
           overlayParts.push(`<text x="430" y="272" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">${isBasic ? 'HEMOGLOBINA FALCIFORME (HbS): sem O₂, as moléculas grudam em fibras rígidas' : 'POLIMERIZAÇÃO DE DESOXI-HbS: Val6 (cadeia β₁) encaixa no bolso Phe85/Leu88 (cadeia β₂ vizinha)'}</text>`);
         } else {
+          overlayParts.push(`<g clip-path="url(#ps3d-hb-left)">`);
           drawTetramer(208, 174, 0);
           drawTetramer(510, 174, 0);
+          overlayParts.push(`</g>`);
           overlayParts.push(`<text x="430" y="272" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">TETRÂMEROS HbA SOLÚVEIS (Glu6 polar carregado negativamente repele agregação anômala)</text>`);
         }
 
@@ -740,7 +745,7 @@ export function createProteinStructureRenderer({
             overlayParts.push(
               `<g opacity="${discOp.toFixed(2)}">`,
               `<ellipse cx="781" cy="92" rx="28" ry="18" fill="url(#ps3d-rbc-healthy)" stroke="var(--danger)" stroke-width="1.3"/>`,
-              `<ellipse cx="781" cy="92" rx="12" ry="7.5" fill="color-mix(in srgb, var(--danger) 58%, #090d16)" opacity="0.48"/>`,
+              `<ellipse cx="781" cy="92" rx="12" ry="7.5" fill="color-mix(in srgb, var(--danger) 58%, var(--svg-shade-lo, #090d16))" opacity="0.48"/>`,
               `</g>`
             );
           }
@@ -758,7 +763,7 @@ export function createProteinStructureRenderer({
         } else {
           overlayParts.push(
             `<ellipse cx="781" cy="92" rx="30" ry="20" fill="url(#ps3d-rbc-healthy)" stroke="var(--danger)" stroke-width="1.3"/>`,
-            `<ellipse cx="781" cy="92" rx="14" ry="8.5" fill="color-mix(in srgb, var(--danger) 58%, #090d16)" opacity="0.52"/>`,
+            `<ellipse cx="781" cy="92" rx="14" ry="8.5" fill="color-mix(in srgb, var(--danger) 58%, var(--svg-shade-lo, #090d16))" opacity="0.52"/>`,
             `<text x="781" y="134" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">Hemácia normal</text>`
           );
         }
@@ -768,7 +773,7 @@ export function createProteinStructureRenderer({
           const rtTag = st.allostericT > 0.05
             ? ` · R→T (${Math.round(st.allostericT * 100)}% desoxi-T)`
             : '';
-          overlayParts.push(`<text x="430" y="314" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">ESTADO T (DESOXI-HbS, BAIXA pO₂)${rtTag}: transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.</text>`);
+          overlayParts.push(`<text x="430" y="314" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--danger)">ESTADO T (DESOXI-HbS, BAIXA pO₂)${rtTag}: transição alostérica R→T expõe o bolso hidrofóbico Ala70/Phe85/Leu88 na cadeia β₂ vizinha.</text>`);
         }
       }
       overlayParts.push(`</g>`);

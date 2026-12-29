@@ -5,6 +5,7 @@
  */
 
 import { elSvg } from './core/svg_export.js';
+import { build3dDefs } from './svg_3d_defs.js';
 
 const FONT_MONO = 'var(--font-mono)';
 
@@ -126,8 +127,14 @@ export function renderRnaFoldingSvg(hostEl, foldRes, opts = {}) {
     }
   }
 
-  // Legenda e nota didática
-  svg.appendChild(elSvg('text', { x: 14, y: H - 14, 'font-size': 8, 'font-family': FONT_MONO, fill: 'var(--muted)' }, 'G≡C (sólido) · A=U (azul) · G·U wobble (tracejado) · Modelo didático Nussinov (sem empilhamento Turner completo)'));
+  // Legenda com micro-swatches SVG (independente de nomes fixos de cor nos 12 temas + cb-safe)
+  const legY = H - 14;
+  svg.appendChild(elSvg('line', { x1: 14, y1: legY - 3, x2: 26, y2: legY - 3, stroke: 'var(--accent)', 'stroke-width': 2.2 }));
+  svg.appendChild(elSvg('text', { x: 30, y: legY, 'font-size': 7.8, 'font-family': FONT_MONO, fill: 'var(--muted)' }, 'G≡C'));
+  svg.appendChild(elSvg('line', { x1: 56, y1: legY - 3, x2: 68, y2: legY - 3, stroke: 'var(--base-a)', 'stroke-width': 1.8 }));
+  svg.appendChild(elSvg('text', { x: 72, y: legY, 'font-size': 7.8, 'font-family': FONT_MONO, fill: 'var(--muted)' }, 'A=U'));
+  svg.appendChild(elSvg('line', { x1: 98, y1: legY - 3, x2: 110, y2: legY - 3, stroke: 'var(--warn)', 'stroke-width': 1.6, 'stroke-dasharray': '3 2' }));
+  svg.appendChild(elSvg('text', { x: 114, y: legY, 'font-size': 7.8, 'font-family': FONT_MONO, fill: 'var(--muted)' }, 'G·U wobble · Modelo didático Nussinov (sem empilhamento Turner)'));
   hostEl.appendChild(svg);
   return svg;
 }
@@ -172,6 +179,16 @@ export function renderCaiProfileSvg(hostEl, optRes, weightsBefore = [], weightsA
 
   const ptsBefore = weightsBefore.map((w, i) => `${xAt(i)},${yAt(w)}`).join(' ');
   const ptsAfter = weightsAfter.map((w, i) => `${xAt(i)},${yAt(w)}`).join(' ');
+  const defsCai = elSvg('defs', {});
+  const gradCai = elSvg('linearGradient', { id: 'cai-area-grad', x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+  gradCai.appendChild(elSvg('stop', { offset: '0%', 'stop-color': 'var(--accent)', 'stop-opacity': '0.26' }));
+  gradCai.appendChild(elSvg('stop', { offset: '100%', 'stop-color': 'var(--accent)', 'stop-opacity': '0.02' }));
+  defsCai.appendChild(gradCai);
+  svg.appendChild(defsCai);
+  if (n >= 2) {
+    const areaPts = `${xAt(0)},${(py0 + ph).toFixed(1)} ${ptsAfter} ${xAt(n - 1)},${(py0 + ph).toFixed(1)}`;
+    svg.appendChild(elSvg('polygon', { points: areaPts, fill: 'url(#cai-area-grad)' }));
+  }
   svg.appendChild(elSvg('polyline', { points: ptsBefore, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }));
   svg.appendChild(elSvg('polyline', { points: ptsAfter, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.4 }));
 
@@ -212,16 +229,30 @@ export function renderGoldenGatePlasmidSvg(hostEl, ggRes, parts = []) {
   const R = 74;
   const colors = ['var(--accent)', 'var(--base-u)', 'var(--strand-lead)', 'var(--warn)', 'var(--base-a)'];
 
-  // Anel base
-  svg.appendChild(elSvg('circle', { cx, cy, r: R, fill: 'none', stroke: 'var(--border)', 'stroke-width': 2 }));
+  // Defs editoriais SnapGene/BioRender + régua interna de 4 ticks de pb
+  const defsGg = elSvg('defs', {});
+  defsGg.innerHTML = build3dDefs('gg3d');
+  svg.appendChild(defsGg);
+  svg.appendChild(elSvg('circle', { cx, cy, r: R, fill: 'none', stroke: 'var(--border)', 'stroke-width': 2.2 }));
+  svg.appendChild(elSvg('circle', { cx, cy, r: R - 14, fill: 'none', stroke: 'var(--border)', 'stroke-width': 0.8, 'stroke-dasharray': '2 3', opacity: 0.7 }));
+  for (let t = 0; t < 4; t++) {
+    const ta = -Math.PI / 2 + (t * Math.PI) / 2;
+    const tx1 = Number((cx + (R - 18) * Math.cos(ta)).toFixed(1));
+    const ty1 = Number((cy + (R - 18) * Math.sin(ta)).toFixed(1));
+    const tx2 = Number((cx + (R - 12) * Math.cos(ta)).toFixed(1));
+    const ty2 = Number((cy + (R - 12) * Math.sin(ta)).toFixed(1));
+    svg.appendChild(elSvg('line', { x1: tx1, y1: ty1, x2: tx2, y2: ty2, stroke: 'var(--muted)', 'stroke-width': 1.1 }));
+  }
+
   const totalLen = Math.max(1, parts.reduce((acc, p) => acc + (p.sequence?.length || 20), 0));
   let angle = -Math.PI / 2;
 
   parts.forEach((p, idx) => {
     const frac = (p.sequence?.length || 20) / totalLen;
     const sweep = Math.max(0.25, frac * Math.PI * 2);
-    const a1 = angle + 0.05;
-    const a2 = angle + sweep - 0.05;
+    const a1 = angle + 0.06;
+    const a2 = angle + sweep - 0.14;
+    const aTip = angle + sweep - 0.04;
     const x1 = Number((cx + R * Math.cos(a1)).toFixed(1));
     const y1 = Number((cy + R * Math.sin(a1)).toFixed(1));
     const x2 = Number((cx + R * Math.cos(a2)).toFixed(1));
@@ -233,10 +264,32 @@ export function renderGoldenGatePlasmidSvg(hostEl, ggRes, parts = []) {
       fill: 'none',
       stroke: col,
       'stroke-width': 11,
-      'stroke-linecap': 'round'
+      'stroke-linecap': 'butt',
+      filter: 'url(#gg3d-shadow)'
     });
     arc.appendChild(elSvg('title', {}, `${p.name} (${p.sequence?.length || 0} pb) · ${p.overhang5}→${p.overhang3}`));
     svg.appendChild(arc);
+
+    // Ponta de seta direcional 5'→3' estilo SnapGene no sentido horário
+    const tipX = Number((cx + R * Math.cos(aTip)).toFixed(1));
+    const tipY = Number((cy + R * Math.sin(aTip)).toFixed(1));
+    const outX = Number((cx + (R + 8.5) * Math.cos(a2)).toFixed(1));
+    const outY = Number((cy + (R + 8.5) * Math.sin(a2)).toFixed(1));
+    const inX = Number((cx + (R - 8.5) * Math.cos(a2)).toFixed(1));
+    const inY = Number((cy + (R - 8.5) * Math.sin(a2)).toFixed(1));
+    svg.appendChild(elSvg('polygon', { points: `${outX},${outY} ${tipX},${tipY} ${inX},${inY}`, fill: col }));
+
+    // Símbolo dobrado de promotor na primeira peça (Promotor)
+    if (idx === 0) {
+      const pA = a1 + 0.04;
+      const pBaseX = Number((cx + (R + 7) * Math.cos(pA)).toFixed(1));
+      const pBaseY = Number((cy + (R + 7) * Math.sin(pA)).toFixed(1));
+      const pTopX = Number((cx + (R + 16) * Math.cos(pA)).toFixed(1));
+      const pTopY = Number((cy + (R + 16) * Math.sin(pA)).toFixed(1));
+      const pEndX = Number((cx + (R + 16) * Math.cos(pA + 0.16)).toFixed(1));
+      const pEndY = Number((cy + (R + 16) * Math.sin(pA + 0.16)).toFixed(1));
+      svg.appendChild(elSvg('polyline', { points: `${pBaseX},${pBaseY} ${pTopX},${pTopY} ${pEndX},${pEndY}`, fill: 'none', stroke: col, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    }
 
     // Junção de overhang no fim da peça
     const j = ggRes.junctions?.[idx];
@@ -315,10 +368,14 @@ export function renderSplicingTrackSvg(hostEl, spRes, seqLen = 40) {
   svg.appendChild(elSvg('line', { x1: x0, y1: yThreshWt, x2: x1, y2: yThreshWt, stroke: 'var(--border)', 'stroke-dasharray': '3 3' }));
   svg.appendChild(elSvg('line', { x1: x0, y1: yThreshMut, x2: x1, y2: yThreshMut, stroke: 'var(--border)', 'stroke-dasharray': '3 3' }));
 
-  // Pirulitos WT (para cima)
+  // Pirulitos WT (para cima) / Mut (para baixo) com de-colisão horizontal gulosa (mín. 18 px)
+  const placedTop = [];
+  const placedBot = [];
   const drawLollipops = (list, kind, dir) => {
     const col = kind === '5ss' ? 'var(--accent)' : 'var(--strand-lead)';
-    for (const item of (list || []).slice(0, 8)) {
+    const placed = dir < 0 ? placedTop : placedBot;
+    const sorted = (list || []).slice(0, 8).sort((a, b) => a.pos - b.pos);
+    for (const item of sorted) {
       const x = xAt(item.pos);
       const h = (Math.max(5, Math.min(100, item.score)) / 100) * maxH;
       const yTip = Number((midY + dir * h).toFixed(1));
@@ -326,7 +383,13 @@ export function renderSplicingTrackSvg(hostEl, spRes, seqLen = 40) {
       const dot = elSvg('circle', { cx: x, cy: yTip, r: 4.5, fill: col });
       dot.appendChild(elSvg('title', {}, `${kind.toUpperCase()} pos ${item.pos}: ${item.score} (${item.seq})`));
       svg.appendChild(dot);
-      svg.appendChild(elSvg('text', { x, y: dir < 0 ? yTip - 7 : yTip + 12, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': FONT_MONO, fill: col }, String(item.score)));
+      let lblX = x;
+      for (const prevX of placed) {
+        if (Math.abs(lblX - prevX) < 18) lblX = prevX + 18;
+      }
+      lblX = Math.min(x1 - 8, Math.max(x0 + 8, lblX));
+      placed.push(lblX);
+      svg.appendChild(elSvg('text', { x: Number(lblX.toFixed(1)), y: dir < 0 ? yTip - 7 : yTip + 12, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': FONT_MONO, fill: col }, String(item.score)));
     }
   };
   drawLollipops(spRes.donors, '5ss', -1);
@@ -351,7 +414,13 @@ export function renderSplicingTrackSvg(hostEl, spRes, seqLen = 40) {
     svg.appendChild(elSvg('polygon', { points: `${bx},${midY - 5} ${bx + 4},${midY} ${bx},${midY + 5} ${bx - 4},${midY}`, fill: 'var(--base-u)' }));
   }
 
-  svg.appendChild(elSvg('text', { x: 14, y: H - 12, 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--muted)' }, "5'SS (verde) · 3'SS (azul) · Branchpoint (losango) · Modelo didático PWM U2 (não substitui SpliceAI/MaxEntScan)"));
+  const spLegY = H - 12;
+  svg.appendChild(elSvg('circle', { cx: 18, cy: spLegY - 2.5, r: 3.5, fill: 'var(--accent)' }));
+  svg.appendChild(elSvg('text', { x: 25, y: spLegY, 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--muted)' }, "5'SS"));
+  svg.appendChild(elSvg('circle', { cx: 58, cy: spLegY - 2.5, r: 3.5, fill: 'var(--strand-lead)' }));
+  svg.appendChild(elSvg('text', { x: 65, y: spLegY, 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--muted)' }, "3'SS"));
+  svg.appendChild(elSvg('polygon', { points: `98,${spLegY - 6} 102,${spLegY - 2.5} 98,${spLegY + 1} 94,${spLegY - 2.5}`, fill: 'var(--base-u)' }));
+  svg.appendChild(elSvg('text', { x: 106, y: spLegY, 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--muted)' }, 'Branchpoint · Modelo didático PWM U2 (não substitui SpliceAI/MaxEntScan)'));
   hostEl.appendChild(svg);
   return svg;
 }
@@ -420,7 +489,8 @@ export function renderEvolutionMsaSvg(hostEl, { msa, dnds } = {}) {
         }
       }
     }
-    svg.appendChild(elSvg('text', { x: 14, y: H - 10, 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--muted)' }, `MSA (${msa.names.length} seqs · ${msa.length} cols · Identidade média: ${msa.meanIdentityPct}%) · Polimorfismos destacados em vermelho`));
+    svg.appendChild(elSvg('rect', { x: 14, y: H - 17, width: 8, height: 8, rx: 1.5, fill: 'var(--danger)', opacity: 0.72 }));
+    svg.appendChild(elSvg('text', { x: 26, y: H - 10, 'font-size': 7.5, 'font-family': FONT_MONO, fill: 'var(--muted)' }, `Polimorfismos · MSA (${msa.names.length} seqs · ${msa.length} cols · Identidade média: ${msa.meanIdentityPct}%)`));
   }
 
   hostEl.appendChild(svg);

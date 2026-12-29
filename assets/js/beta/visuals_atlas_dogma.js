@@ -422,8 +422,20 @@ export function renderCodonWheel(svgHost, detailHost, onSendCodon, onActiveChang
     }, `${run.info.abbr === 'STOP' ? 'STOP' : run.info.abbr}${run.isMitoHit ? '★' : ''}`));
   });
 
-  // Miolo central (5'→3')
-  svg.appendChild(elSvg('circle', { cx, cy, r: 32, fill: 'var(--surface)', stroke: 'var(--border)', 'stroke-width': 1.5 }));
+  // Defs editoriais de profundidade na Roda de Códons + anel externo nítido + miolo central (5'→3')
+  const cwDefs = elSvg('defs', {});
+  cwDefs.innerHTML = [
+    '<radialGradient id="cw-core-grad" cx="35%" cy="30%" r="72%">',
+    '  <stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 12%, var(--surface))"/>',
+    '  <stop offset="100%" stop-color="var(--surface-alt)"/>',
+    '</radialGradient>',
+    '<filter id="cw-shadow" x="-25%" y="-25%" width="150%" height="150%">',
+    '  <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="var(--svg-shadow-color, #0f172a)" flood-opacity="0.18"/>',
+    '</filter>'
+  ].join('');
+  svg.insertBefore(cwDefs, svg.firstChild);
+  svg.appendChild(elSvg('circle', { cx, cy, r: 174, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.2, 'pointer-events': 'none' }));
+  svg.appendChild(elSvg('circle', { cx, cy, r: 32, fill: 'url(#cw-core-grad)', stroke: 'var(--accent-border, var(--border))', 'stroke-width': 1.6, filter: 'url(#cw-shadow)' }));
   svg.appendChild(elSvg('text', { x: cx, y: cy - 2, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, "5'→3'"));
   svg.appendChild(elSvg('text', { x: cx, y: cy + 11, 'text-anchor': 'middle', 'font-size': 7.8, fill: isMito ? 'var(--danger)' : 'var(--muted)' }, isMito ? 'mtDNA #2' : 'Códons'));
 
@@ -660,8 +672,8 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     if (withMrna) {
       parent.appendChild(drawRnaWave(cx - 82 * sc, mrnaY, cx + 82 * sc, mrnaY, 1.0, 2, true, -1, [tx - 24 * sc, tx + 24 * sc]));
       if (sc >= 0.85) {
-        parent.appendChild(elSvg('text', { x: (cx - 82 * sc).toFixed(1), y: mrnaY + 11, 'font-size': 7.0, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)' }, "5'"));
-        parent.appendChild(elSvg('text', { x: (cx + 82 * sc).toFixed(1), y: mrnaY + 11, 'text-anchor': 'end', 'font-size': 7.0, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)' }, "3'"));
+        parent.appendChild(elSvg('text', { x: (cx - 82 * sc).toFixed(1), y: mrnaY + 11, 'font-size': 7.5, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)' }, "5'"));
+        parent.appendChild(elSvg('text', { x: (cx + 82 * sc).toFixed(1), y: mrnaY + 11, 'text-anchor': 'end', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)' }, "3'"));
       }
     }
 
@@ -678,10 +690,10 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     ];
     codonPairs.forEach(({ dx, mB, hb }) => {
       const bx = tx + dx;
-      // CONTRATO E2E: [data-atlas-mrna-base="1"] com y < 190 na visão flow!
+      // CONTRATO E2E: [data-atlas-mrna-base="1"] com y < 190 na visão flow! (piso >=7.5px; suprime micro-letra em sc < 0.8)
       emitContouredBase(pairParts, {
         x: bx, span: [mrnaY, mrnaY, mrnaY], yTip: mrnaY - 10.5 * sc, relief: 2.2 * sc, hw: 4.3 * sc, sgn: -1,
-        base: mB, col: BASE_COLORS[mB], opacity: 0.98, fontSize: sc < 0.8 ? 5.0 : 5.8
+        base: sc < 0.8 ? '' : mB, col: BASE_COLORS[mB], opacity: 0.98, fontSize: 7.5
       });
       pairParts.push(`<rect x="${(bx - 2.2 * sc).toFixed(1)}" y="${(mrnaY - 8.2 * sc).toFixed(1)}" width="${(4.4 * sc).toFixed(1)}" height="${(6.2 * sc).toFixed(1)}" fill="transparent" data-atlas-mrna-base="1"/>`);
       emitHBondDots(pairParts, { x: bx, yCenter: mrnaY - 12.6 * sc, hbCount: hb, opacity: 0.72, radius: 0.82 * sc, spacing: 2.0 * sc });
@@ -888,14 +900,14 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     gPRepl.appendChild(elSvg('ellipse', { cx: 134, cy: 178, rx: 52, ry: 22, fill: 'none', stroke: 'var(--tpl-top)', 'stroke-width': 2.8 }));
     gPRepl.appendChild(elSvg('ellipse', { cx: 134, cy: 178, rx: 38, ry: 13, fill: 'none', stroke: 'var(--strand-lead)', 'stroke-width': 2.2, 'stroke-dasharray': '5 3' }));
     gPRepl.appendChild(elSvg('rect', { x: 116, y: 171, width: 36, height: 14, rx: 7, fill: 'var(--surface)', stroke: 'var(--enz-hel)', 'stroke-width': 1.2 }));
-    gPRepl.appendChild(elSvg('text', { x: 134, y: 180.6, 'text-anchor': 'middle', 'font-size': 7.2, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--enz-hel)' }, 'oriC'));
+    gPRepl.appendChild(elSvg('text', { x: 134, y: 180.6, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--enz-hel)' }, 'oriC'));
     gPRepl.appendChild(elSvg('text', { x: 134, y: 222, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--strand-lead)' }, 'DNA Circular · DnaB + Pol III'));
-    gPRepl.appendChild(elSvg('text', { x: 134, y: 242, 'text-anchor': 'middle', 'font-size': 7.4, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, 'Sem histonas · Sem íntrons'));
+    gPRepl.appendChild(elSvg('text', { x: 134, y: 242, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, 'Sem histonas · Sem íntrons'));
     svg.appendChild(gPRepl);
 
     const gPTx = makeHitCard('transcription', 258, 42, 178, 240, '2. TRANSCRIÇÃO (σ⁷⁰)', 'var(--base-u)');
     gPTx.appendChild(drawTxBubbleUnit(347, 140, 74, 38));
-    gPTx.appendChild(elSvg('text', { x: 347, y: 236, 'text-anchor': 'middle', 'font-size': 7.4, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)' }, 'Sem Cap · Sem Splicing'));
+    gPTx.appendChild(elSvg('text', { x: 347, y: 236, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)' }, 'Sem Cap · Sem Splicing'));
     svg.appendChild(gPTx);
 
     svg.appendChild(elSvg('path', { d: 'M 438 162 H 454', stroke: 'var(--base-u)', 'stroke-width': 2.8, class: 'dogma-flow-dash', 'stroke-dasharray': '5 3' }));
@@ -918,7 +930,7 @@ export function renderCentralDogmaVisual(host, detailHost, { view = 'flow', acti
     });
     pkWrap.innerHTML = pkParts.join('');
     gPTr.appendChild(pkWrap);
-    gPTr.appendChild(elSvg('text', { x: 578, y: 262, 'text-anchor': 'middle', 'font-size': 7.4, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, 'Shine-Dalgarno ↔ 16S rRNA · 50S+30S'));
+    gPTr.appendChild(elSvg('text', { x: 578, y: 262, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, 'Shine-Dalgarno ↔ 16S rRNA · 50S+30S'));
     svg.appendChild(gPTr);
 
     const gPFold = makeHitCard('folding', 706, 42, 152, 240, '4. DOBRAMENTO', 'var(--base-c)');

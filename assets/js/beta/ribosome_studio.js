@@ -889,7 +889,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   };
 
   if (bindOpenBtn) openBtn.addEventListener('click', openModal);
-  closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); ribo3dCtrl?.dispose(); dialog.close(); });
+  closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); dialog.close(); });
   dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); ribo3dCtrl?.dispose(); });
   popCloseBtn?.addEventListener('click', closePopover);
   cpCloseBtn?.addEventListener('click', () => { if (cpCard) cpCard.hidden = true; });

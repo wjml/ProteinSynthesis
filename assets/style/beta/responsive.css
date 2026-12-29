@@ -561,11 +561,16 @@ body {
 
 .beta-dialog-xl > .dlg-head {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
-    align-items: start;
+    align-items: center;
     margin-bottom: 0;
     padding: 10px 12px;
+  }
+
+.beta-dialog-xl > .dlg-head > .studio-pipeline-nav {
+    grid-column: 1 / -1;
+    width: 100%;
   }
 
 .beta-dialog-xl .dlg-body {
@@ -591,9 +596,9 @@ body {
   }
 
 .beta-dialog-xl .repl-mode-switch .beta-btn-mini {
-    min-height: 32px;
+    min-height: 38px;
     font-size: var(--text-xs);
-    padding: 4px 8px;
+    padding: 6px 10px;
   }
 
 .beta-dialog-xl .prot-struct-tabs,
@@ -613,9 +618,11 @@ body {
 
 #ribo-close-btn,
   #tx-close-btn,
-  #repl-close-btn {
+  #repl-close-btn,
+  #prot-close-btn {
     margin-left: auto;
-    min-height: 32px;
+    min-width: 40px;
+    min-height: 40px;
   }
 
 .beta-dialog-xl .ribo-svg-wrap {
@@ -645,9 +652,9 @@ body {
   }
 
 .beta-dialog-xl .wb-actions > button {
-    padding: 6px 9px;
+    padding: 6px 10px;
     font-size: var(--text-xs);
-    min-height: 36px;
+    min-height: 40px;
   }
 
 .beta-dialog-xl .repl-right-controls {

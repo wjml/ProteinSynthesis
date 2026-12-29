@@ -84,9 +84,45 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     }
   };
 
+  const getTopOpenDialog = () => {
+    const openDlgs = document.querySelectorAll('dialog[open]');
+    return openDlgs.length ? openDlgs[openDlgs.length - 1] : null;
+  };
+
+  const syncProjectorOverlayHost = () => {
+    const remote = $('projector-remote');
+    if (!remote) return;
+    const isProj = document.body.classList.contains('projector-mode');
+    const host = isProj ? (getTopOpenDialog() || document.body) : document.body;
+    if (remote.parentElement !== host) host.appendChild(remote);
+  };
+
+  let dialogHooksBound = false;
+  const ensureDialogProjectorHooks = () => {
+    if (dialogHooksBound || typeof MutationObserver === 'undefined') return;
+    dialogHooksBound = true;
+    const obs = new MutationObserver(() => {
+      if (!document.body.classList.contains('projector-mode')) return;
+      syncProjectorOverlayHost();
+      if (document.body.classList.contains('projector-curtain')) {
+        applyAnswerCurtain(true);
+      }
+    });
+    document.querySelectorAll('dialog').forEach((dlg) => {
+      obs.observe(dlg, { attributes: true, attributeFilter: ['open'] });
+    });
+    document.addEventListener('close', () => {
+      syncProjectorOverlayHost();
+    }, true);
+  };
+
   const ensureProjectorRemote = () => {
+    ensureDialogProjectorHooks();
     let bar = $('projector-remote');
-    if (bar) return bar;
+    if (bar) {
+      syncProjectorOverlayHost();
+      return bar;
+    }
     bar = document.createElement('div');
     bar.id = 'projector-remote';
     bar.className = 'projector-remote';
@@ -125,7 +161,7 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     exitBtn.addEventListener('click', () => applyProjectorMode(false));
 
     bar.append(curtainBtn, laserBtn, exitBtn);
-    document.body.appendChild(bar);
+    (getTopOpenDialog() || document.body).appendChild(bar);
 
     if (!laserBound) {
       laserBound = true;
@@ -137,7 +173,7 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
         ring.setAttribute('aria-hidden', 'true');
         ring.style.left = `${e.clientX}px`;
         ring.style.top = `${e.clientY}px`;
-        document.body.appendChild(ring);
+        (getTopOpenDialog() || document.body).appendChild(ring);
         setTimeout(() => ring.remove(), 700);
       });
     }
@@ -147,7 +183,9 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
   const CURTAIN_TARGETS_SEL = [
     '.docente-answer-key', '#eval-feedback', '#atlas-qc-fb', '#eval-hint',
     '#case-step-feedback', '#enem-result-box', '#ribo-cp-fb', '#tx-cp-fb',
-    '#repl-cp-fb', '.repl-cp-fb', '#wb-mutation-badge', '.mutation-badge',
+    '#repl-cp-fb', '.repl-cp-fb', '#dogma-cp-fb', '#prot-cp-fb', '#prot-poe-fb',
+    '#prot-hbs-poe-fb', '#lac-poe-fb', '#ribo-game-fb', '#pedigree-guess-fb',
+    '.three-inspector-card', '#wb-mutation-badge', '.mutation-badge',
     '.aa-mut-detail', '#wb-track-rna', '#wb-protein-grid', '.punnett-cell:not(.punnett-head)'
   ].join(', ');
 
@@ -197,7 +235,10 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
       applyLaserMode(false);
       applyAnswerCurtain(false);
       const remote = $('projector-remote');
-      if (remote) remote.hidden = true;
+      if (remote) {
+        remote.hidden = true;
+        if (remote.parentElement !== document.body) document.body.appendChild(remote);
+      }
     }
     setPref('proteinSynthesis.projectorMode', flag ? '1' : '0');
   };

@@ -672,8 +672,8 @@ export function createReplicationSceneRenderer({
               `<g class="repl-svg-enz-hit" data-enz="tau" data-focus="lag" tabindex="0" role="button" aria-label="Acoplador ${hubLbl} (Alça Trombone)" opacity="${(0.85 * lagOp).toFixed(2)}">`,
               `<path d="M ${loopTipX.toFixed(1)} 48 C ${(loopTipX - 24).toFixed(1)} 22, ${(hubX - 18).toFixed(1)} 28, ${(lagCx + 8).toFixed(1)} 72" fill="none" stroke="var(--tpl-top)" stroke-opacity="0.45" stroke-width="2.0" stroke-dasharray="4 2"/>`,
               `<path d="M ${lagCx.toFixed(1)} 98 C ${(lagCx - 18).toFixed(1)} 136, ${(hubX - 24).toFixed(1)} 150, ${hubX.toFixed(1)} 165 C ${(hubX + 18).toFixed(1)} 180, ${(leadSyncX - 18).toFixed(1)} 212, ${leadSyncX.toFixed(1)} 232" fill="none" stroke="var(--strand-lag)" stroke-width="2.2" stroke-dasharray="5 3"/>`,
-              `<circle cx="${hubX.toFixed(1)}" cy="165" r="${o.key === 'euk' ? 11.5 : 8.5}" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.8"/>`,
-              `<text x="${hubX.toFixed(1)}" y="167.8" text-anchor="middle" font-size="${o.key === 'euk' ? 6.4 : 7.5}" font-weight="700" font-family="var(--font-mono)" fill="var(--pol-lag)">${hubLbl}</text>`,
+              `<circle cx="${hubX.toFixed(1)}" cy="165" r="${o.key === 'euk' ? 13.5 : 8.5}" fill="var(--surface)" stroke="var(--pol-lag)" stroke-width="1.8"/>`,
+              `<text x="${hubX.toFixed(1)}" y="167.8" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--pol-lag)">${hubLbl}</text>`,
               !isBasicRepl ? `<text x="${hubX.toFixed(1)}" y="183.5" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${o.key === 'euk' ? 'Ctf4 (dinâmico)' : 'τ (acoplado)'}</text>` : '',
               `</g>`
             );

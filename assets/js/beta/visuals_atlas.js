@@ -58,14 +58,14 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
   const d5Defs = elSvg('defs');
   d5Defs.innerHTML = build3dDefs('a5d') +
     `<radialGradient id="atlas-rbc-biconcave" cx="44%" cy="38%" r="60%">` +
-    `<stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 55%, white)"/>` +
+    `<stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 55%, var(--svg-spec-hi, #ffffff))"/>` +
     `<stop offset="38%" stop-color="var(--danger)"/>` +
-    `<stop offset="76%" stop-color="color-mix(in srgb, var(--danger) 76%, black)"/>` +
-    `<stop offset="100%" stop-color="color-mix(in srgb, var(--danger) 50%, black)"/>` +
+    `<stop offset="76%" stop-color="color-mix(in srgb, var(--danger) 76%, var(--svg-shade-lo, #090d16))"/>` +
+    `<stop offset="100%" stop-color="color-mix(in srgb, var(--danger) 50%, var(--svg-shade-lo, #090d16))"/>` +
     `</radialGradient>` +
     `<radialGradient id="atlas-rbc-dimple" cx="50%" cy="52%" r="54%">` +
-    `<stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 28%, black)" stop-opacity="0.68"/>` +
-    `<stop offset="58%" stop-color="color-mix(in srgb, var(--danger) 42%, black)" stop-opacity="0.30"/>` +
+    `<stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 28%, var(--svg-shade-lo, #090d16))" stop-opacity="0.68"/>` +
+    `<stop offset="58%" stop-color="color-mix(in srgb, var(--danger) 42%, var(--svg-shade-lo, #090d16))" stop-opacity="0.30"/>` +
     `<stop offset="100%" stop-color="var(--danger)" stop-opacity="0"/>` +
     `</radialGradient>`;
   svg.appendChild(d5Defs);
@@ -153,14 +153,14 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
     if (isPolymer) {
       rbcG.appendChild(elSvg('path', {
         d: 'M284 36 C268 58, 278 88, 316 92 C344 94, 360 80, 360 68 C344 76, 314 74, 304 54 C300 45, 294 38, 284 36 Z',
-        fill: 'url(#atlas-rbc-biconcave)', stroke: 'color-mix(in srgb, var(--danger) 55%, black)', 'stroke-width': 1.8, filter: 'url(#a5d-shadow)'
+        fill: 'url(#atlas-rbc-biconcave)', stroke: 'color-mix(in srgb, var(--danger) 55%, var(--svg-shade-lo, #090d16))', 'stroke-width': 1.8, filter: 'url(#a5d-shadow)'
       }));
       rbcG.appendChild(elSvg('path', { d: 'M284 54 Q306 78 346 80', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.3, 'stroke-dasharray': '4 2', opacity: 0.72, class: 'atlas-fiber-pulse' }));
       rbcG.appendChild(elSvg('path', { d: 'M288 64 Q310 84 342 84', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.1, 'stroke-dasharray': '3 2', opacity: 0.65, class: 'atlas-fiber-pulse' }));
       rbcG.appendChild(elSvg('text', { x: 313, y: 109, 'text-anchor': 'middle', 'font-size': 8.4, fill: 'var(--danger)', 'font-weight': 700 }, 'Foice rígida (vaso-oclusão)'));
     } else {
       rbcG.appendChild(elSvg('ellipse', { cx: 315, cy: 88, rx: 33, ry: 5, fill: 'var(--svg-ink-shadow)', opacity: 0.22 }));
-      rbcG.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 39, ry: 23.5, fill: 'url(#atlas-rbc-biconcave)', stroke: 'color-mix(in srgb, var(--danger) 55%, black)', 'stroke-width': 1.8, filter: 'url(#a5d-shadow)' }));
+      rbcG.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 39, ry: 23.5, fill: 'url(#atlas-rbc-biconcave)', stroke: 'color-mix(in srgb, var(--danger) 55%, var(--svg-shade-lo, #090d16))', 'stroke-width': 1.8, filter: 'url(#a5d-shadow)' }));
       rbcG.appendChild(elSvg('ellipse', { cx: 313, cy: 61, rx: 22.5, ry: 12, fill: 'url(#atlas-rbc-dimple)' }));
       rbcG.appendChild(elSvg('path', { d: 'M290 47 Q313 39 336 47', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.56 }));
       rbcG.appendChild(elSvg('path', { d: 'M296 71 Q313 76 330 71', fill: 'none', stroke: 'var(--surface)', 'stroke-width': 1.5, 'stroke-linecap': 'round', opacity: 0.45 }));
@@ -219,12 +219,12 @@ export function renderDiseaseSvg(host, diseaseKey = 'sickle', isMut = false, { d
 
     for (let px = 26; px <= 394; px += 12) {
       if (!isMut && px >= 176 && px <= 244) continue;
-      svg.appendChild(elSvg('circle', { cx: px, cy: 46, r: 4.0, fill: 'var(--base-t)', opacity: 0.72 }));
-      svg.appendChild(elSvg('line', { x1: px - 1.5, y1: 50, x2: px - 2, y2: 60, stroke: 'var(--muted)', 'stroke-width': 1.1, opacity: 0.65 }));
-      svg.appendChild(elSvg('line', { x1: px + 1.5, y1: 50, x2: px + 2, y2: 60, stroke: 'var(--muted)', 'stroke-width': 1.1, opacity: 0.65 }));
-      svg.appendChild(elSvg('circle', { cx: px, cy: 76, r: 4.0, fill: 'var(--base-t)', opacity: 0.72 }));
-      svg.appendChild(elSvg('line', { x1: px - 1.5, y1: 72, x2: px - 2, y2: 62, stroke: 'var(--muted)', 'stroke-width': 1.1, opacity: 0.65 }));
-      svg.appendChild(elSvg('line', { x1: px + 1.5, y1: 72, x2: px + 2, y2: 62, stroke: 'var(--muted)', 'stroke-width': 1.1, opacity: 0.65 }));
+      svg.appendChild(elSvg('circle', { cx: px, cy: 46, r: 4.1, fill: 'url(#a5d-bead-apolar)', stroke: 'var(--surface)', 'stroke-width': 0.6, opacity: 0.88 }));
+      svg.appendChild(elSvg('path', { d: `M ${px - 1.5} 50 Q ${px - 3.2} 55 ${px - 1.5} 60`, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.1, opacity: 0.68 }));
+      svg.appendChild(elSvg('path', { d: `M ${px + 1.5} 50 Q ${px + 3.2} 55 ${px + 1.5} 60`, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.1, opacity: 0.68 }));
+      svg.appendChild(elSvg('circle', { cx: px, cy: 76, r: 4.1, fill: 'url(#a5d-bead-apolar)', stroke: 'var(--surface)', 'stroke-width': 0.6, opacity: 0.88 }));
+      svg.appendChild(elSvg('path', { d: `M ${px - 1.5} 72 Q ${px - 3.2} 67 ${px - 1.5} 62`, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.1, opacity: 0.68 }));
+      svg.appendChild(elSvg('path', { d: `M ${px + 1.5} 72 Q ${px + 3.2} 67 ${px + 1.5} 62`, fill: 'none', stroke: 'var(--muted)', 'stroke-width': 1.1, opacity: 0.68 }));
     }
 
     const cfParts = [];
@@ -546,6 +546,11 @@ export function renderPurinePyrimidineSvg(host, pairMode = 'AT', captionHost = n
       ].join(' ');
       svg.appendChild(elSvg('polygon', { points: pentPts, fill: `color-mix(in srgb, ${info.color} 22%, var(--surface))`, stroke: info.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
       svg.appendChild(elSvg('polygon', { points: hexPts, fill: `color-mix(in srgb, ${info.color} 30%, var(--surface))`, stroke: info.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+      // Ligações duplas aromáticas conjugadas internas (purina)
+      svg.appendChild(elSvg('line', { x1: anchorX + dir * 28, y1: midY - 4, x2: anchorX + dir * 34, y2: midY - 9, stroke: info.color, 'stroke-width': 1.35, 'stroke-linecap': 'round', opacity: 0.8 }));
+      svg.appendChild(elSvg('line', { x1: xFuse + dir * 3, y1: midY - 6, x2: xFuse + dir * 3, y2: midY + 6, stroke: info.color, 'stroke-width': 1.35, 'stroke-linecap': 'round', opacity: 0.8 }));
+      svg.appendChild(elSvg('line', { x1: xOuter - dir * 3, y1: midY - 6, x2: xOuter - dir * 3, y2: midY + 6, stroke: info.color, 'stroke-width': 1.35, 'stroke-linecap': 'round', opacity: 0.8 }));
+      svg.appendChild(elSvg('line', { x1: xFuse + dir * 6, y1: midY + 10, x2: xMidHex, y2: midY + 13, stroke: info.color, 'stroke-width': 1.35, 'stroke-linecap': 'round', opacity: 0.8 }));
       if (!isBasic) {
         svg.appendChild(elSvg('text', { x: anchorX + dir * 34, y: midY + 2.5, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: info.color }, 'N9'));
       }
@@ -563,6 +568,10 @@ export function renderPurinePyrimidineSvg(host, pairMode = 'AT', captionHost = n
       `${xN1},${midY + 9}`
     ].join(' ');
     svg.appendChild(elSvg('polygon', { points: hexPts, fill: `color-mix(in srgb, ${info.color} 28%, var(--surface))`, stroke: info.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+    // Ligações duplas aromáticas conjugadas internas (pirimidina)
+    svg.appendChild(elSvg('line', { x1: xN1 + dir * 3, y1: midY - 6, x2: xN1 + dir * 3, y2: midY + 6, stroke: info.color, 'stroke-width': 1.35, 'stroke-linecap': 'round', opacity: 0.8 }));
+    svg.appendChild(elSvg('line', { x1: xMidP, y1: midY - 12.5, x2: xTipP - dir * 3, y2: midY - 7, stroke: info.color, 'stroke-width': 1.35, 'stroke-linecap': 'round', opacity: 0.8 }));
+    svg.appendChild(elSvg('line', { x1: xMidP, y1: midY + 12.5, x2: xTipP - dir * 3, y2: midY + 7, stroke: info.color, 'stroke-width': 1.35, 'stroke-linecap': 'round', opacity: 0.8 }));
     if (!isBasic) {
       svg.appendChild(elSvg('text', { x: xMidP, y: midY + 2.5, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: info.color }, 'N1'));
     }

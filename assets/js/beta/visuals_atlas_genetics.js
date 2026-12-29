@@ -110,10 +110,10 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
   emitHelixRibbon(helixRight, false, 'var(--tpl-bot)', hBack, hHalo, hFront, { widths: [2.2, 2.6, 3.0, 3.4] });
   gStatic.innerHTML = [
     ...hBack, ...hHalo, ...hFront,
-    `<text x="20" y="99" text-anchor="end" font-size="8.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--accent)">5'</text>`,
-    `<text x="408" y="99" font-size="8.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--accent)">3'</text>`,
-    `<text x="20" y="124" text-anchor="end" font-size="8" font-family="IBM Plex Mono, monospace" fill="var(--muted)">3'</text>`,
-    `<text x="408" y="124" font-size="8" font-family="IBM Plex Mono, monospace" fill="var(--muted)">5'</text>`,
+    `<text x="20" y="99" text-anchor="end" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">5'</text>`,
+    `<text x="408" y="99" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">3'</text>`,
+    `<text x="20" y="124" text-anchor="end" font-size="8" font-family="var(--font-mono)" fill="var(--muted)">3'</text>`,
+    `<text x="408" y="124" font-size="8" font-family="var(--font-mono)" fill="var(--muted)">5'</text>`,
     `<text x="330" y="204" text-anchor="middle" font-size="8.6" fill="var(--muted)">${edMeta.title} · ${edMeta.outcome}</text>`
   ].join('');
 
@@ -141,7 +141,7 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
       const isDone = sIdx < stg;
       progParts.push(
         `<rect x="${bx}" y="8" width="148" height="22" rx="11" fill="${isActive ? 'var(--accent)' : (isDone ? 'var(--accent-soft)' : 'var(--bg)')}" stroke="${isActive || isDone ? 'var(--accent)' : 'var(--border)'}" stroke-width="${isActive ? 1.6 : 1}"/>`,
-        `<text x="${bx + 74}" y="22.5" text-anchor="middle" font-size="8.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${isActive ? 'var(--on-accent)' : (isDone ? 'var(--accent)' : 'var(--muted)')}">${lbl}</text>`
+        `<text x="${bx + 74}" y="22.5" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${isActive ? 'var(--on-accent)' : (isDone ? 'var(--accent)' : 'var(--muted)')}">${lbl}</text>`
       );
       if (idx < 3) {
         progParts.push(`<path d="M ${bx + 149} 19 H ${bx + 157}" stroke="${isDone ? 'var(--accent)' : 'var(--border)'}" stroke-width="1.6"/>`);
@@ -159,11 +159,11 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
       fill: rnpFill, stroke: edMeta.rnpStroke, strokeWidth: 1.7,
       bilobed: true, shadowFilter: 'url(#a6c-shadow)'
     });
-    parts.push(`<text x="40" y="42" font-size="8.8" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${edMeta.rnpStroke}">${edMeta.title}</text>`);
+    parts.push(`<text x="40" y="42" font-size="8.8" font-weight="800" font-family="var(--font-mono)" fill="${edMeta.rnpStroke}">${edMeta.title}</text>`);
     if (!isBasic) {
       parts.push(
-        `<text x="110" y="173" text-anchor="middle" font-size="7.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--muted)" opacity="0.85">Lóbulo REC</text>`,
-        `<text x="374" y="173" text-anchor="middle" font-size="7.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--muted)" opacity="0.85">Lóbulo NUC</text>`
+        `<text x="110" y="173" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)" opacity="0.85">Lóbulo REC</text>`,
+        `<text x="374" y="173" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)" opacity="0.85">Lóbulo NUC</text>`
       );
     }
     parts.push('</g>');
@@ -186,7 +186,7 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
     const pamPulse = stg === 1 ? (0.4 + 0.6 * Math.abs(Math.sin(t * Math.PI * 3))) : 0;
     parts.push(
       `<rect x="${pamX}" y="84" width="64" height="24" rx="6" fill="${stg === 1 ? 'var(--base-t)' : 'color-mix(in srgb, var(--base-t) 85%, var(--surface))'}" stroke="${stg === 1 ? 'var(--fg)' : 'none'}" stroke-width="${(stg === 1 ? 1.4 + pamPulse * 1.1 : 0).toFixed(1)}"/>`,
-      `<text x="${pamX + 32}" y="99.5" text-anchor="middle" font-size="9" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--on-base-t)">${edMeta.pam}</text>`
+      `<text x="${pamX + 32}" y="99.5" text-anchor="middle" font-size="9" font-weight="800" font-family="var(--font-mono)" fill="var(--on-base-t)">${edMeta.pam}</text>`
     );
 
     if (stg === 1) {
@@ -209,8 +209,8 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
         const guideLbl = ed === 'cas12a' ? "crRNA 5'→3'" : (isBasic ? 'RNA Guia' : "sgRNA 5'→3'");
         parts.push(
           `<rect x="${seedX}" y="109" width="58" height="17" rx="4" fill="color-mix(in srgb, var(--base-a) 28%, var(--surface))"/>`,
-          `<text x="${seedX + 29}" y="120.5" text-anchor="middle" font-size="7.5" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--base-a)">Seed 8nt</text>`,
-          `<text x="${edMeta.pamAt5 ? 250 : 192}" y="120.5" text-anchor="middle" font-size="7.8" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--text)">${guideLbl}</text>`
+          `<text x="${seedX + 29}" y="120.5" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-a)">Seed 8nt</text>`,
+          `<text x="${edMeta.pamAt5 ? 250 : 192}" y="120.5" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="var(--text)">${guideLbl}</text>`
         );
       }
       parts.push('</g>');
@@ -254,14 +254,14 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
       `<polygon points="452,100 464,106 452,112" fill="var(--accent)" opacity="${outOpacity.toFixed(2)}"/>`,
       `<g opacity="${outOpacity.toFixed(2)}">`,
       `<rect x="468" y="46" width="176" height="120" rx="12" fill="${outFill}" stroke="${outStroke}" stroke-width="1.8"/>`,
-      `<text x="556" y="66" text-anchor="middle" font-size="9.6" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${outStroke}">${ed === 'base' ? 'BASE EDITING' : (isHdr ? 'VIA HDR (PRECISA)' : 'VIA NHEJ (INDEL)')}</text>`
+      `<text x="556" y="66" text-anchor="middle" font-size="9.6" font-weight="800" font-family="var(--font-mono)" fill="${outStroke}">${ed === 'base' ? 'BASE EDITING' : (isHdr ? 'VIA HDR (PRECISA)' : 'VIA NHEJ (INDEL)')}</text>`
     );
     if (ed === 'base') {
       parts.push(
         `<line x1="484" y1="84" x2="628" y2="84" stroke="var(--tpl-top)" stroke-width="2.4"/>`,
         `<line x1="484" y1="100" x2="628" y2="100" stroke="var(--tpl-bot)" stroke-width="2.4"/>`,
         `<rect x="536" y="76" width="40" height="32" rx="5" fill="var(--base-u)" opacity="0.22" stroke="var(--base-u)" stroke-width="1.2"/>`,
-        `<text x="556" y="95" text-anchor="middle" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--base-u)">C·G→T·A</text>`
+        `<text x="556" y="95" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">C·G→T·A</text>`
       );
     } else if (isHdr) {
       parts.push(
@@ -269,17 +269,17 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
         `<line x1="580" y1="84" x2="628" y2="84" stroke="var(--tpl-top)" stroke-width="2.4"/>`,
         `<line x1="484" y1="100" x2="532" y2="100" stroke="var(--tpl-bot)" stroke-width="2.4"/>`,
         `<line x1="580" y1="100" x2="628" y2="100" stroke="var(--tpl-bot)" stroke-width="2.4"/>`,
-        `<g transform="translate(0,${donorDy.toFixed(1)})"><rect x="532" y="78" width="48" height="28" rx="5" fill="var(--success)" stroke="var(--surface)" stroke-width="1.2"/><text x="556" y="95" text-anchor="middle" font-size="8.0" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--on-success)">Molde ✓</text></g>`
+        `<g transform="translate(0,${donorDy.toFixed(1)})"><rect x="532" y="78" width="48" height="28" rx="5" fill="var(--success)" stroke="var(--surface)" stroke-width="1.2"/><text x="556" y="95" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--on-success)">Molde ✓</text></g>`
       );
     } else {
       parts.push(
         `<path d="M 484 84 H 540 L 548 79 L 556 89 L 564 84 H 628" fill="none" stroke="var(--danger)" stroke-width="2.4"/>`,
         `<path d="M 484 100 H 540 L 548 95 L 556 105 L 564 100 H 628" fill="none" stroke="var(--danger)" stroke-width="2.4"/>`,
-        `<text x="556" y="77" text-anchor="middle" font-size="7.5" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--danger)">−2 pb (Indel)</text>`
+        `<text x="556" y="77" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">−2 pb (Indel)</text>`
       );
     }
     parts.push(
-      `<text x="556" y="124" text-anchor="middle" font-size="8.2" font-family="IBM Plex Mono, monospace" fill="currentColor">${ed === 'base' ? 'Sem quebra dupla (DSB = 0)' : (isHdr ? 'Fase S/G2 · sem frameshift' : 'Frameshift → Knockout')}</text>`,
+      `<text x="556" y="124" text-anchor="middle" font-size="8.2" font-family="var(--font-mono)" fill="currentColor">${ed === 'base' ? 'Sem quebra dupla (DSB = 0)' : (isHdr ? 'Fase S/G2 · sem frameshift' : 'Frameshift → Knockout')}</text>`,
       `<text x="556" y="152" text-anchor="middle" font-size="7.8" font-weight="700" fill="${outStroke}">${stg === 4 ? 'Desfecho celular ativo' : 'Avance p/ Etapa 4 (Reparo)'}</text></g>`
     );
     gAnim.innerHTML = parts.join('');
@@ -417,7 +417,7 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
     `</radialGradient>`;
   svg.appendChild(mDefs);
 
-  svg.appendChild(elSvg('text', { x: 16, y: 21, 'font-size': 10.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
+  svg.appendChild(elSvg('text', { x: 16, y: 21, 'font-size': 10.2, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' },
     isBasic ? sc.basicCross : sc.cross));
 
   const leftSpan = isDihybrid ? 372 : (isEpi ? 398 : 426);
@@ -498,9 +498,9 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
     }
 
     gCard.appendChild(elSvg('text', { x: cx, y: 88, 'text-anchor': 'middle', 'font-size': isDihybrid ? 8.1 : 9.2, 'font-weight': 700, fill: 'currentColor' }, it.label));
-    gCard.appendChild(elSvg('text', { x: cx, y: 102, 'text-anchor': 'middle', 'font-size': 8.4, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, it.ratio));
+    gCard.appendChild(elSvg('text', { x: cx, y: 102, 'text-anchor': 'middle', 'font-size': 8.4, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, it.ratio));
     if (it.sub) {
-      gCard.appendChild(elSvg('text', { x: cx, y: 117, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, it.sub));
+      gCard.appendChild(elSvg('text', { x: cx, y: 117, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, it.sub));
     }
     svg.appendChild(gCard);
   });
@@ -511,22 +511,22 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
     const boxW = 172;
     const boxCx = boxX + boxW / 2;
     svg.appendChild(elSvg('rect', { x: boxX, y: 32, width: boxW, height: 86, rx: 10, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
-    svg.appendChild(elSvg('text', { x: boxCx, y: 45, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'ROTA EPISTÁTICA'));
-    svg.appendChild(elSvg('text', { x: boxCx, y: 58, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, 'Precursor → B/b'));
-    svg.appendChild(elSvg('text', { x: boxCx, y: 69, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Preto (B_) · Choc (bb)'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 45, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, 'ROTA EPISTÁTICA'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 58, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'currentColor' }, 'Precursor → B/b'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 69, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, 'Preto (B_) · Choc (bb)'));
     svg.appendChild(elSvg('line', { x1: boxX + 26, y1: 75, x2: boxX + boxW - 26, y2: 75, stroke: 'var(--border)', 'stroke-dasharray': '3 2' }));
-    svg.appendChild(elSvg('text', { x: boxCx, y: 86, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'MC1R (ee) bloqueia'));
-    svg.appendChild(elSvg('text', { x: boxCx, y: 97, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '→ Amarelo (__ee)'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 86, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--danger)' }, 'MC1R (ee) bloqueia'));
+    svg.appendChild(elSvg('text', { x: boxCx, y: 97, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--danger)' }, '→ Amarelo (__ee)'));
     svg.appendChild(elSvg('text', { x: boxCx, y: 110, 'text-anchor': 'middle', 'font-size': 7.5, fill: 'var(--muted)' }, '9 B_E_ : 3 bbE_ : 4 __ee'));
   } else if (isDihybrid) {
     const boxX = 392;
     const boxW = 198;
     const gams = ['YR', 'Yr', 'yR', 'yr'];
     svg.appendChild(elSvg('rect', { x: boxX, y: 32, width: boxW, height: 118, rx: 10, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
-    svg.appendChild(elSvg('text', { x: boxX + boxW / 2, y: 45, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'PUNNETT 4×4 (CLIQUE)'));
+    svg.appendChild(elSvg('text', { x: boxX + boxW / 2, y: 45, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, 'PUNNETT 4×4 (CLIQUE)'));
     gams.forEach((g, i) => {
-      svg.appendChild(elSvg('text', { x: boxX + 44 + i * 38, y: 57, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, g));
-      svg.appendChild(elSvg('text', { x: boxX + 14, y: 74 + i * 21, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, g));
+      svg.appendChild(elSvg('text', { x: boxX + 44 + i * 38, y: 57, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, g));
+      svg.appendChild(elSvg('text', { x: boxX + 14, y: 74 + i * 21, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, g));
     });
     gams.forEach((gr, r) => {
       gams.forEach((gc, c) => {
@@ -543,7 +543,7 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
           fill: `color-mix(in srgb, ${sc.items[phenoIdx].color} 16%, var(--surface))`,
           stroke: 'var(--border)', 'stroke-width': 1
         }));
-        gCell.appendChild(elSvg('text', { x: rx + 17.5, y: ry + 11.8, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, `${yAlleles}${rAlleles}`));
+        gCell.appendChild(elSvg('text', { x: rx + 17.5, y: ry + 11.8, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'currentColor' }, `${yAlleles}${rAlleles}`));
         svg.appendChild(gCell);
       });
     });
@@ -556,9 +556,9 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
         ? { top: ['Iᴬ', 'i'], side: ['Iᴮ', 'i'], cells: [{ g: 'IᴬIᴮ', p: 0 }, { g: 'Iᴮi', p: 2 }, { g: 'Iᴬi', p: 1 }, { g: 'ii', p: 3 }] }
         : { top: ['Y', 'y'], side: ['Y', 'y'], cells: [{ g: 'YY', p: 0 }, { g: 'Yy', p: 0 }, { g: 'Yy', p: 0 }, { g: 'yy', p: 1 }] });
     svg.appendChild(elSvg('rect', { x: boxX, y: 32, width: boxW, height: cardH, rx: 10, fill: 'var(--surface-alt)', stroke: 'var(--border)' }));
-    svg.appendChild(elSvg('text', { x: boxX + boxW / 2, y: 46, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, 'PUNNETT 2×2 (CLIQUE)'));
-    [0, 1].forEach((c) => svg.appendChild(elSvg('text', { x: 492 + c * 42, y: 60, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, fill: 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' }, pCells.top[c])));
-    [0, 1].forEach((r) => svg.appendChild(elSvg('text', { x: 462, y: 78 + r * 22, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, fill: 'var(--muted)', 'font-family': 'IBM Plex Mono, monospace' }, pCells.side[r])));
+    svg.appendChild(elSvg('text', { x: boxX + boxW / 2, y: 46, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, 'PUNNETT 2×2 (CLIQUE)'));
+    [0, 1].forEach((c) => svg.appendChild(elSvg('text', { x: 492 + c * 42, y: 60, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, fill: 'var(--muted)', 'font-family': 'var(--font-mono)' }, pCells.top[c])));
+    [0, 1].forEach((r) => svg.appendChild(elSvg('text', { x: 462, y: 78 + r * 22, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, fill: 'var(--muted)', 'font-family': 'var(--font-mono)' }, pCells.side[r])));
     pCells.cells.forEach((cell, k) => {
       const rx = 474 + (k % 2) * 42;
       const ry = 65 + Math.floor(k / 2) * 22;
@@ -568,7 +568,7 @@ export function renderAtlasMendelSvg(host, mode = 'complete') {
         fill: `color-mix(in srgb, ${sc.items[cell.p].color} 14%, var(--surface))`,
         stroke: 'var(--border)', 'stroke-width': 1
       }));
-      gCell.appendChild(elSvg('text', { x: rx + 19, y: ry + 12, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'currentColor' }, cell.g));
+      gCell.appendChild(elSvg('text', { x: rx + 19, y: ry + 12, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'currentColor' }, cell.g));
       svg.appendChild(gCell);
     });
   }
@@ -668,7 +668,7 @@ export function renderAtlasPopgenSvg(host, p = 0.5, s = 0, summaryHost = null, {
   [0, 0.5, 1].forEach((yVal) => {
     const y = toY(yVal);
     svg.appendChild(elSvg('line', { x1: padL, x2: plotRight, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: padL - 5, y: y + 3, 'text-anchor': 'end', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `${Math.round(yVal * 100)}%`));
+    svg.appendChild(elSvg('text', { x: padL - 5, y: y + 3, 'text-anchor': 'end', 'font-size': 8.2, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `${Math.round(yVal * 100)}%`));
   });
 
   const buildCurve = (fn, color) => {
@@ -699,7 +699,7 @@ export function renderAtlasPopgenSvg(host, p = 0.5, s = 0, summaryHost = null, {
     const x20 = toX(Math.min(0.98, p20));
     svg.appendChild(elSvg('line', { x1: cx, y1: padT + 10, x2: x20, y2: padT + 10, stroke: 'var(--danger)', 'stroke-width': 2.2 }));
     svg.appendChild(elSvg('polygon', { points: `${(x20 - 5).toFixed(1)},${padT + 6} ${(x20 + 2).toFixed(1)},${padT + 10} ${(x20 - 5).toFixed(1)},${padT + 14}`, fill: 'var(--danger)' }));
-    svg.appendChild(elSvg('text', { x: Math.min(plotRight - 42, (cx + x20) / 2), y: padT + 22, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, `20 ger.→p=${p20.toFixed(2)}`));
+    svg.appendChild(elSvg('text', { x: Math.min(plotRight - 42, (cx + x20) / 2), y: padT + 22, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--danger)' }, `20 ger.→p=${p20.toFixed(2)}`));
   }
 
   [
@@ -711,10 +711,10 @@ export function renderAtlasPopgenSvg(host, p = 0.5, s = 0, summaryHost = null, {
   });
 
   [0, 0.25, 0.5, 0.75, 1].forEach((pv) => {
-    svg.appendChild(elSvg('text', { x: toX(pv), y: H - 11, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `p=${pv.toFixed(2)}`));
+    svg.appendChild(elSvg('text', { x: toX(pv), y: H - 11, 'text-anchor': 'middle', 'font-size': 8.2, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `p=${pv.toFixed(2)}`));
   });
 
-  svg.appendChild(elSvg('text', { x: 14, y: 22, 'font-size': 8.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--fg)' },
+  svg.appendChild(elSvg('text', { x: 14, y: 22, 'font-size': 8.4, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--fg)' },
     `p=${p.toFixed(2)} · q=${q.toFixed(2)}`));
   [
     { x: 112, color: 'var(--accent)', txt: `AA:${(p2 * 100).toFixed(0)}%` },
@@ -722,7 +722,7 @@ export function renderAtlasPopgenSvg(host, p = 0.5, s = 0, summaryHost = null, {
     { x: 274, color: 'var(--base-t)', txt: `aa:${(q2 * 100).toFixed(0)}%` }
   ].forEach((leg) => {
     svg.appendChild(elSvg('circle', { cx: leg.x, cy: 19, r: 3.6, fill: leg.color }));
-    svg.appendChild(elSvg('text', { x: leg.x + 7, y: 22, 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: leg.color, 'font-weight': 700 }, leg.txt));
+    svg.appendChild(elSvg('text', { x: leg.x + 7, y: 22, 'font-size': 8.2, 'font-family': 'var(--font-mono)', fill: leg.color, 'font-weight': 700 }, leg.txt));
   });
 
   if (onPickP) {
@@ -742,7 +742,7 @@ export function renderAtlasPopgenSvg(host, p = 0.5, s = 0, summaryHost = null, {
 
   // Painel direito: Grade Populacional 10×10 (100 indivíduos)
   svg.appendChild(elSvg('rect', { x: 378, y: 6, width: 216, height: H - 12, rx: 10, fill: 'var(--bg)', stroke: 'var(--border)' }));
-  svg.appendChild(elSvg('text', { x: 486, y: 22, 'text-anchor': 'middle', 'font-size': 8.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
+  svg.appendChild(elSvg('text', { x: 486, y: 22, 'text-anchor': 'middle', 'font-size': 8.4, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' },
     isBasic ? 'POPULAÇÃO (100 INDIV.)' : 'AMOSTRA 10×10 (100 INDIV.)'));
 
   const nAA100 = Math.round(p2 * 100);
@@ -762,7 +762,7 @@ export function renderAtlasPopgenSvg(host, p = 0.5, s = 0, summaryHost = null, {
     }
   }
   appendMarkupGroup(svg, gridParts.join(''));
-  svg.appendChild(elSvg('text', { x: 486, y: H - 12, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
+  svg.appendChild(elSvg('text', { x: 486, y: H - 12, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' },
     `${nAA100} AA · ${nAa100} Aa · ${naa100} aa${s > 0 ? ' (escudo Aa)' : ''}`));
 
   host.appendChild(svg);

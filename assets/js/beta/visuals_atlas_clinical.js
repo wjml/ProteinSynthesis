@@ -53,10 +53,10 @@ export function renderAtlasRegulationSvg(host, {
     const levelTxt = repBound ? 'BLOQUEADO (~1%)' : (capActive ? 'EXPRESSÃO MÁXIMA (100%)' : 'TRANSCRIÇÃO BASAL (~15%)');
     const levelClr = repBound ? 'var(--danger)' : (capActive ? 'var(--success)' : 'var(--base-t)');
 
-    svg.appendChild(elSvg('text', { x: 22, y: 26, 'font-size': 9.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
+    svg.appendChild(elSvg('text', { x: 22, y: 26, 'font-size': 9.4, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' },
       isBasic ? 'OPERON lac · INTERRUPTOR DE LACTOSE E GLICOSE' : 'OPERON lac (E. coli) · CONTROLE DUPLO (− LacI & + CAP-cAMP)'));
     svg.appendChild(elSvg('rect', { x: 454, y: 12, width: 164, height: 22, rx: 11, fill: `color-mix(in srgb, ${levelClr} 16%, var(--surface))`, stroke: levelClr, 'stroke-width': 1.4 }));
-    svg.appendChild(elSvg('text', { x: 536, y: 26.5, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: levelClr }, levelTxt));
+    svg.appendChild(elSvg('text', { x: 536, y: 26.5, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: levelClr }, levelTxt));
 
     svg.appendChild(elSvg('line', { x1: 24, y1: 114, x2: 616, y2: 114, stroke: 'var(--muted)', 'stroke-width': 3.4 }));
     const lacParts = [];
@@ -82,7 +82,7 @@ export function renderAtlasRegulationSvg(host, {
         label: 'CAP·cAMP ↑', ink: 'var(--base-a)', fontSize: 7.8, shadowFilter: 'url(#a10r-shadow)'
       });
     } else {
-      lacParts.push(`<text x="66" y="78" text-anchor="middle" font-size="7.8" font-family="IBM Plex Mono, monospace" fill="var(--muted)">Glicose ↑ (↓cAMP)</text>`);
+      lacParts.push(`<text x="66" y="78" text-anchor="middle" font-size="7.8" font-family="var(--font-mono)" fill="var(--muted)">Glicose ↑ (↓cAMP)</text>`);
     }
 
     const polX = repBound ? 132 : 254;
@@ -131,10 +131,10 @@ export function renderAtlasRegulationSvg(host, {
   if (tab === 'trp') {
     const trpParts = [];
     const trpClr = trpHigh ? 'var(--danger)' : 'var(--success)';
-    svg.appendChild(elSvg('text', { x: 22, y: 26, 'font-size': 9.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
+    svg.appendChild(elSvg('text', { x: 22, y: 26, 'font-size': 9.4, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' },
       'OPERON trp (E. coli) · ATENUAÇÃO TRANSCRICIONAL EM trpL'));
     svg.appendChild(elSvg('rect', { x: 432, y: 12, width: 186, height: 22, rx: 11, fill: `color-mix(in srgb, ${trpClr} 16%, var(--surface))`, stroke: trpClr, 'stroke-width': 1.4 }));
-    svg.appendChild(elSvg('text', { x: 525, y: 26.5, 'text-anchor': 'middle', 'font-size': 8.0, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: trpClr },
+    svg.appendChild(elSvg('text', { x: 525, y: 26.5, 'text-anchor': 'middle', 'font-size': 8.0, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: trpClr },
       trpHigh ? 'GRAMPO 3–4 (TERMINADOR)' : 'GRAMPO 2–3 (ANTITERMINADOR)'));
 
     // Fita de mRNA líder trpL (regiões 1, 2, 3, 4 + Poli-U)
@@ -168,7 +168,7 @@ export function renderAtlasRegulationSvg(host, {
         `<path d="M 284 110 C 284 54, 372 54, 372 110" fill="none" stroke="var(--danger)" stroke-width="3.2"/>`,
         `<line x1="304" y1="86" x2="352" y2="86" stroke="var(--danger)" stroke-width="1.6" stroke-dasharray="3 2"/>`,
         `<line x1="308" y1="74" x2="348" y2="74" stroke="var(--danger)" stroke-width="1.6" stroke-dasharray="3 2"/>`,
-        `<text x="328" y="61" text-anchor="middle" font-size="8.0" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--danger)">Grampo 3–4 + Poli-U</text>`
+        `<text x="328" y="61" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">Grampo 3–4 + Poli-U</text>`
       );
       emit3dEnzymeBlob(trpParts, {
         cx: 454, cy: 66, rx: 32, ry: 15, bilobed: true,
@@ -180,7 +180,7 @@ export function renderAtlasRegulationSvg(host, {
         `<path d="M 190 110 C 190 54, 278 54, 278 110" fill="none" stroke="var(--success)" stroke-width="3.2"/>`,
         `<line x1="210" y1="86" x2="258" y2="86" stroke="var(--success)" stroke-width="1.6" stroke-dasharray="3 2"/>`,
         `<line x1="214" y1="74" x2="254" y2="74" stroke="var(--success)" stroke-width="1.6" stroke-dasharray="3 2"/>`,
-        `<text x="234" y="61" text-anchor="middle" font-size="8.0" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--success)">Antiterminador 2–3</text>`
+        `<text x="234" y="61" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Antiterminador 2–3</text>`
       );
       emit3dEnzymeBlob(trpParts, {
         cx: 544, cy: 84, rx: 34, ry: 16, bilobed: true,
@@ -209,10 +209,10 @@ export function renderAtlasRegulationSvg(host, {
     const statusClr = isLethal ? 'var(--danger)' : (parpInhib ? 'var(--success)' : 'var(--base-t)');
     const statusTxt = isLethal ? 'LETALIDADE SINTÉTICA (APOPTOSE)' : (brcaMut ? 'TUMOR SOBREVIVE (BER ATIVO)' : 'CÉLULA SADIA SOBREVIVE (HR OK)');
 
-    svg.appendChild(elSvg('text', { x: 22, y: 26, 'font-size': 9.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
+    svg.appendChild(elSvg('text', { x: 22, y: 26, 'font-size': 9.4, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' },
       'REPARO DE DNA · LETALIDADE SINTÉTICA (BRCA1/2 × PARP1)'));
     svg.appendChild(elSvg('rect', { x: 404, y: 12, width: 214, height: 22, rx: 11, fill: `color-mix(in srgb, ${statusClr} 16%, var(--surface))`, stroke: statusClr, 'stroke-width': 1.4, 'data-peel-layer': 'macro' }));
-    svg.appendChild(elSvg('text', { x: 511, y: 26.5, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: statusClr, 'data-peel-layer': 'macro' }, statusTxt));
+    svg.appendChild(elSvg('text', { x: 511, y: 26.5, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: statusClr, 'data-peel-layer': 'macro' }, statusTxt));
 
     const pParts = ['<g data-peel-layer="meso">'];
     // Passo 1: Quebra Simples (SSB) & PARP1
@@ -222,7 +222,7 @@ export function renderAtlasRegulationSvg(host, {
       label: '', shadowFilter: 'url(#a10r-shadow)'
     });
     pParts.push(
-      `<text x="103" y="72" text-anchor="middle" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--accent)">1. VIA BER (SSB)</text>`,
+      `<text x="103" y="72" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">1. VIA BER (SSB)</text>`,
       `<line x1="40" y1="96" x2="94" y2="96" stroke="var(--tpl-top)" stroke-width="2.6"/>`,
       `<line x1="112" y1="96" x2="166" y2="96" stroke="var(--tpl-top)" stroke-width="2.6"/>`,
       `<line x1="40" y1="108" x2="166" y2="108" stroke="var(--tpl-bot)" stroke-width="2.6"/>`,
@@ -240,7 +240,7 @@ export function renderAtlasRegulationSvg(host, {
       label: '', shadowFilter: 'url(#a10r-shadow)'
     });
     pParts.push(
-      `<text x="303" y="72" text-anchor="middle" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${parpInhib ? 'var(--danger)' : 'var(--muted)'}">2. FORQUILHA (FASE S)</text>`,
+      `<text x="303" y="72" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="${parpInhib ? 'var(--danger)' : 'var(--muted)'}">2. FORQUILHA (FASE S)</text>`,
       parpInhib
         ? `<g class="atlas-fork-collide" data-peel-layer="micro"><line x1="242" y1="96" x2="292" y2="96" stroke="var(--danger)" stroke-width="2.6"/><line x1="314" y1="96" x2="364" y2="96" stroke="var(--danger)" stroke-width="2.6"/><line x1="242" y1="108" x2="292" y2="108" stroke="var(--danger)" stroke-width="2.6"/><line x1="314" y1="108" x2="364" y2="108" stroke="var(--danger)" stroke-width="2.6"/><circle cx="303" cy="102" r="8" fill="none" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="2 2"/></g><text x="303" y="132" text-anchor="middle" font-size="7.8" font-weight="800" fill="var(--danger)">Colapso → Quebra Dupla (DSB)</text>`
         : `<g data-peel-layer="micro"><line x1="242" y1="96" x2="364" y2="96" stroke="var(--success)" stroke-width="2.6"/><line x1="242" y1="108" x2="364" y2="108" stroke="var(--success)" stroke-width="2.6"/></g><text x="303" y="132" text-anchor="middle" font-size="7.8" font-weight="700" fill="var(--success)">DNA íntegro (sem DSB)</text>`
@@ -256,7 +256,7 @@ export function renderAtlasRegulationSvg(host, {
       label: '', shadowFilter: 'url(#a10r-shadow)'
     });
     pParts.push(
-      `<text x="520" y="72" text-anchor="middle" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${statusClr}">3. VIA HR (BRCA1/2)</text>`,
+      `<text x="520" y="72" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="${statusClr}">3. VIA HR (BRCA1/2)</text>`,
       `<text x="520" y="98" text-anchor="middle" font-size="8.4" font-weight="800" fill="currentColor">${brcaMut ? 'BRCA⁻/⁻ (HR Ausente)' : 'BRCA⁺/⁺ (HR Funcional)'}</text>`,
       `<text x="520" y="118" text-anchor="middle" font-size="8.0" font-weight="700" fill="${statusClr}">${isLethal ? 'Acúmulo de DSB → Morte Tumoral' : (brcaMut ? 'Sem PARPi: BER ainda salva' : 'HR repara DSB → Célula intacta')}</text>`
     );
@@ -280,7 +280,7 @@ export function renderAtlasRegulationSvg(host, {
   if (tab === 'imprinting') {
     const isPatDel = imprintOrigin !== 'maternal';
     const synClr = isPatDel ? 'var(--accent)' : 'var(--base-u)';
-    svg.appendChild(elSvg('text', { x: 22, y: 26, 'font-size': 9.4, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: synClr },
+    svg.appendChild(elSvg('text', { x: 22, y: 26, 'font-size': 9.4, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: synClr },
       isBasic ? 'IMPRINTING 15q · ORIGEM MATERNA VS PATERNA' : 'IMPRINTING GENÔMICO 15q11–q13 (PRADER-WILLI vs ANGELMAN)'));
     const impParts = [];
     emit3dCapsule(impParts, {
@@ -289,8 +289,8 @@ export function renderAtlasRegulationSvg(host, {
       stroke: isPatDel ? 'var(--danger)' : 'var(--strand-lead)', strokeWidth: 1.5, label: '', shadowFilter: 'url(#a10r-shadow)'
     });
     impParts.push(
-      `<text x="42" y="64" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${isPatDel ? 'var(--danger)' : 'var(--strand-lead)'}">Cromossomo 15 Paterno (♂) ${isPatDel ? '— DELETADO!' : '— Íntegro'}</text>`,
-      `<text x="42" y="82" font-size="7.6" font-family="IBM Plex Mono, monospace" fill="currentColor">${isPatDel ? '✕ Perda de SNRPN/NDN (única cópia ativa)' : '✓ SNRPN ativo · UBE3A silenciado por antissenso'}</text>`
+      `<text x="42" y="64" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="${isPatDel ? 'var(--danger)' : 'var(--strand-lead)'}">Cromossomo 15 Paterno (♂) ${isPatDel ? '— DELETADO!' : '— Íntegro'}</text>`,
+      `<text x="42" y="82" font-size="7.6" font-family="var(--font-mono)" fill="currentColor">${isPatDel ? '✕ Perda de SNRPN/NDN (única cópia ativa)' : '✓ SNRPN ativo · UBE3A silenciado por antissenso'}</text>`
     );
     emit3dCapsule(impParts, {
       x: 28, y: 108, width: 284, height: 50, rx: 10,
@@ -298,18 +298,18 @@ export function renderAtlasRegulationSvg(host, {
       stroke: !isPatDel ? 'var(--danger)' : 'var(--base-u)', strokeWidth: 1.5, label: '', shadowFilter: 'url(#a10r-shadow)'
     });
     impParts.push(
-      `<text x="42" y="126" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${!isPatDel ? 'var(--danger)' : 'var(--base-u)'}">Cromossomo 15 Materno (♀) ${!isPatDel ? '— DELETADO!' : '— Íntegro'}</text>`,
-      `<text x="42" y="144" font-size="7.6" font-family="IBM Plex Mono, monospace" fill="currentColor">${!isPatDel ? '✕ Perda de UBE3A neuronal (única cópia ativa)' : '✓ UBE3A ativo · SNRPN metilado (CH₃ silenciado)'}</text>`
+      `<text x="42" y="126" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="${!isPatDel ? 'var(--danger)' : 'var(--base-u)'}">Cromossomo 15 Materno (♀) ${!isPatDel ? '— DELETADO!' : '— Íntegro'}</text>`,
+      `<text x="42" y="144" font-size="7.6" font-family="var(--font-mono)" fill="currentColor">${!isPatDel ? '✕ Perda de UBE3A neuronal (única cópia ativa)' : '✓ UBE3A ativo · SNRPN metilado (CH₃ silenciado)'}</text>`
     );
     emit3dCapsule(impParts, {
       x: 344, y: 52, width: 270, height: 100, rx: 12,
       fill: `color-mix(in srgb, ${synClr} 14%, var(--surface))`, stroke: synClr, strokeWidth: 1.8, label: '', shadowFilter: 'url(#a10r-shadow)'
     });
     impParts.push(
-      `<text x="479" y="76" text-anchor="middle" font-size="9.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${synClr}">${isPatDel ? 'SÍNDROME DE PRADER-WILLI' : 'SÍNDROME DE ANGELMAN'}</text>`,
+      `<text x="479" y="76" text-anchor="middle" font-size="9.4" font-weight="800" font-family="var(--font-mono)" fill="${synClr}">${isPatDel ? 'SÍNDROME DE PRADER-WILLI' : 'SÍNDROME DE ANGELMAN'}</text>`,
       `<text x="479" y="98" text-anchor="middle" font-size="8.0" font-weight="700" fill="currentColor">${isPatDel ? 'Perda da expressão paterna (SNRPN)' : 'Perda da expressão materna (UBE3A)'}</text>`,
       `<text x="479" y="118" text-anchor="middle" font-size="7.6" fill="var(--muted)">${isPatDel ? 'Hipotonia neonatal · hiperfagia · UPD mat.' : 'Ataxia · epilepsia · sorriso frequente · UPD pat.'}</text>`,
-      `<text x="479" y="138" text-anchor="middle" font-size="7.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="${synClr}">Mesma deleção 15q · fenótipo depende do genitor!</text>`
+      `<text x="479" y="138" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="${synClr}">Mesma deleção 15q · fenótipo depende do genitor!</text>`
     );
     appendGroup(svg, impParts.join(''));
     svg.appendChild(elSvg('text', { x: 320, y: 180, 'text-anchor': 'middle', 'font-size': 8.0, fill: 'var(--muted)' },
@@ -324,7 +324,7 @@ export function renderAtlasRegulationSvg(host, {
   }
 
   // Tab: Cromatina 3D & NMD (Eucarioto)
-  svg.appendChild(elSvg('text', { x: 22, y: 24, 'font-size': 9.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
+  svg.appendChild(elSvg('text', { x: 22, y: 24, 'font-size': 9.2, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' },
     acetylated
       ? (isBasic ? '1. CROMATINA ABERTA (Histonas livres · Gene LIGADO)' : '1. EUCROMATINA 3D (HAT · H3K27ac · RNA Pol II ON)')
       : (isBasic ? '1. CROMATINA FECHADA (DNA enrolado · Gene DESLIGADO)' : '1. HETEROCROMATINA 3D (HDAC · H3K9me3 · Silenciada)')));
@@ -364,7 +364,7 @@ export function renderAtlasRegulationSvg(host, {
 
   chrParts.push(`<line x1="22" y1="88" x2="618" y2="88" stroke="var(--border)" stroke-dasharray="4 3"/>`);
 
-  svg.appendChild(elSvg('text', { x: 22, y: 105, 'font-size': 9.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-u)' },
+  svg.appendChild(elSvg('text', { x: 22, y: 105, 'font-size': 9.2, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--base-u)' },
     isBasic ? '2. CONTROLE DE QUALIDADE NMD (Parada Prematura)' : '2. VIGILÂNCIA NMD 3D (REGRA ≥55 nt ANTES DA ÚLTIMA EJC)'));
 
   chrParts.push(`<line x1="26" y1="146" x2="454" y2="146" stroke="var(--accent)" stroke-width="3.2"/>`);
@@ -403,14 +403,14 @@ export function renderAtlasRegulationSvg(host, {
   chrParts.push(
     `<line x1="${ptcX}" y1="122" x2="${ptcX}" y2="162" stroke="var(--danger)" stroke-width="2.2"/>`,
     `<rect x="${ptcX - 20}" y="112" width="40" height="15" rx="4" fill="var(--danger)"/>`,
-    `<text x="${ptcX}" y="122.5" text-anchor="middle" font-size="7.6" font-weight="800" fill="var(--on-danger)" font-family="IBM Plex Mono, monospace">PTC*</text>`
+    `<text x="${ptcX}" y="122.5" text-anchor="middle" font-size="7.6" font-weight="800" fill="var(--on-danger)" font-family="var(--font-mono)">PTC*</text>`
   );
 
   if (ptcBeforeEjc) {
     // Chave de distância >= 55 nt entre PTC e última EJC
     chrParts.push(
       `<path d="M 198 166 V 172 H 294 V 166" fill="none" stroke="var(--base-u)" stroke-width="1.4"/>`,
-      `<text x="246" y="182" text-anchor="middle" font-size="7.6" font-weight="800" font-family="IBM Plex Mono, monospace" fill="var(--base-u)">≥ 55 nt</text>`
+      `<text x="246" y="182" text-anchor="middle" font-size="7.6" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">≥ 55 nt</text>`
     );
   }
 
@@ -421,7 +421,7 @@ export function renderAtlasRegulationSvg(host, {
     label: '', shadowFilter: 'url(#a10r-shadow)'
   });
   chrParts.push(
-    `<text x="541" y="131" text-anchor="middle" font-size="8.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${nmdClr}">${ptcBeforeEjc ? 'DEGRADAÇÃO NMD' : 'ESCAPA DO NMD'}</text>`,
+    `<text x="541" y="131" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${nmdClr}">${ptcBeforeEjc ? 'DEGRADAÇÃO NMD' : 'ESCAPA DO NMD'}</text>`,
     `<text x="541" y="147" text-anchor="middle" font-size="7.6" font-weight="700" fill="currentColor">${ptcBeforeEjc ? 'Complexo UPF1/SMG' : 'EJCs removidas'}</text>`,
     `<text x="541" y="162" text-anchor="middle" font-size="7.5" fill="var(--muted)">${ptcBeforeEjc ? 'RNAm clivado ✓' : 'Proteína truncada!'}</text>`
   );
@@ -501,7 +501,7 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
   svg.appendChild(c11Defs);
 
   svg.appendChild(elSvg('rect', { x: 8, y: 6, width: 644, height: 214, rx: 12, fill: 'var(--bg)', stroke: 'var(--border)' }));
-  svg.appendChild(elSvg('text', { x: 22, y: 25, 'font-size': 9.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: cfg.vcf.fail ? 'var(--danger)' : 'var(--accent)' }, `CASO CLÍNICO: ${cfg.title}`));
+  svg.appendChild(elSvg('text', { x: 22, y: 25, 'font-size': 9.8, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: cfg.vcf.fail ? 'var(--danger)' : 'var(--accent)' }, `CASO CLÍNICO: ${cfg.title}`));
 
   const parts = [];
   // Painel 1: Mini Pileup NGS Dinâmico Real
@@ -511,9 +511,9 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
     fill: 'var(--surface)', stroke: qcClr, strokeWidth: 1.6, label: '', shadowFilter: 'url(#a11c-shadow)'
   });
   parts.push(
-    `<text x="120" y="54" text-anchor="middle" font-size="8.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${qcClr}">${isBasic ? '1. LEITURA DO DNA (EXAME)' : (cfg.isRepeat ? '1. ENSAIO DE REPETIÇÕES (CGG)' : '1. MINI PILEUP NGS (VCF)')}</text>`,
-    `<text x="30" y="70" font-size="7.8" font-family="IBM Plex Mono, monospace" fill="currentColor">DP: ${cfg.vcf.dp} · SOR: ${cfg.vcf.sor}</text>`,
-    `<text x="30" y="83" font-size="7.6" font-weight="700" font-family="IBM Plex Mono, monospace" fill="${cfg.vcf.fail ? 'var(--danger)' : 'var(--accent)'}">VAF: ${cfg.vcf.vaf}</text>`,
+    `<text x="120" y="54" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${qcClr}">${isBasic ? '1. LEITURA DO DNA (EXAME)' : (cfg.isRepeat ? '1. ENSAIO DE REPETIÇÕES (CGG)' : '1. MINI PILEUP NGS (VCF)')}</text>`,
+    `<text x="30" y="70" font-size="7.8" font-family="var(--font-mono)" fill="currentColor">DP: ${cfg.vcf.dp} · SOR: ${cfg.vcf.sor}</text>`,
+    `<text x="30" y="83" font-size="7.6" font-weight="700" font-family="var(--font-mono)" fill="${cfg.vcf.fail ? 'var(--danger)' : 'var(--accent)'}">VAF: ${cfg.vcf.vaf}</text>`,
     `<line x1="118" y1="90" x2="118" y2="174" stroke="var(--danger)" stroke-width="1.1" stroke-dasharray="2 2" opacity="0.65"/>`
   );
   // 8 reads reais orientados (Fwd → / Rev ←)
@@ -530,7 +530,7 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
       `<text x="${isFwd ? rx - 7 : rx + rw + 6}" y="${ry + 6}" text-anchor="middle" font-size="7.5" font-weight="700" fill="${isAlt ? 'var(--danger)' : 'var(--muted)'}">${isFwd ? '→' : '←'}</text>`
     );
   }
-  parts.push(`<text x="120" y="189" text-anchor="middle" font-size="7.5" font-family="IBM Plex Mono, monospace" fill="${cfg.vcf.fail ? 'var(--danger)' : 'var(--success)'}">${cfg.vcf.strandBias ? 'ALT só na fita ← (Viés!)' : 'Leituras →/← equilibradas ✓'}</text>`);
+  parts.push(`<text x="120" y="189" text-anchor="middle" font-size="7.5" font-family="var(--font-mono)" fill="${cfg.vcf.fail ? 'var(--danger)' : 'var(--success)'}">${cfg.vcf.strandBias ? 'ALT só na fita ← (Viés!)' : 'Leituras →/← equilibradas ✓'}</text>`);
 
   // Seta 1 -> 2
   parts.push(`<path d="M 224 116 H 242" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="4 2"/><polygon points="240,111 248,116 240,121" fill="var(--accent)"/>`);
@@ -545,7 +545,7 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
     : (cfg.isRepeat
       ? (isBasic ? '2. TAMANHO DA REPETIÇÃO' : '2. FAIXAS DE EXPANSÃO CGG')
       : (isBasic ? '2. CLASSIFICAÇÃO DO RISCO' : '2. TERMÔMETRO ACMG/AMP'));
-  parts.push(`<text x="348" y="54" text-anchor="middle" font-size="8.2" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${cfg.acmg.clr}">${rulerTitle}</text>`);
+  parts.push(`<text x="348" y="54" text-anchor="middle" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="${cfg.acmg.clr}">${rulerTitle}</text>`);
   const tiers = cfg.isPgx
     ? [
       { lbl: 'PM', clr: 'var(--danger)' },
@@ -576,7 +576,7 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
     const active = idx === activeTierIdx;
     parts.push(
       `<rect x="${tx}" y="68" width="${boxW}" height="18" rx="4" fill="color-mix(in srgb, ${tr.clr} ${active ? '86%' : '18%'}, var(--surface))" stroke="${tr.clr}" stroke-width="${active ? '1.8' : '1'}"/>`,
-      `<text x="${tx + boxW / 2}" y="80" text-anchor="middle" font-size="7.5" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${active ? 'var(--surface)' : tr.clr}">${tr.lbl}</text>`
+      `<text x="${tx + boxW / 2}" y="80" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${active ? 'var(--surface)' : tr.clr}">${tr.lbl}</text>`
     );
     if (active) {
       parts.push(`<polygon points="${tx + boxW / 2},89 ${tx + boxW / 2 - 5},96 ${tx + boxW / 2 + 5},96" fill="${tr.clr}"/>`);
@@ -589,8 +589,8 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
       : (cfg.isRepeat ? 'Paradoxo de Sherman · transmissão materna' : 'Classificação padronizada 5 níveis'));
   parts.push(
     `<rect x="266" y="102" width="164" height="26" rx="8" fill="color-mix(in srgb, ${cfg.acmg.clr} 18%, var(--surface))" stroke="${cfg.acmg.clr}" stroke-width="1.3"/>`,
-    `<text x="348" y="119" text-anchor="middle" font-size="8.8" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${cfg.acmg.clr}">${cfg.acmg.cls}</text>`,
-    `<text x="348" y="148" text-anchor="middle" font-size="7.8" font-weight="700" font-family="IBM Plex Mono, monospace" fill="currentColor">${cfg.acmg.tags}</text>`,
+    `<text x="348" y="119" text-anchor="middle" font-size="8.8" font-weight="800" font-family="var(--font-mono)" fill="${cfg.acmg.clr}">${cfg.acmg.cls}</text>`,
+    `<text x="348" y="148" text-anchor="middle" font-size="7.8" font-weight="700" font-family="var(--font-mono)" fill="currentColor">${cfg.acmg.tags}</text>`,
     `<text x="348" y="178" text-anchor="middle" font-size="7.5" fill="var(--muted)">${rulerFoot}</text>`
   );
 
@@ -603,13 +603,13 @@ export function renderAtlasClinicalSvg(host, caseKey = 'hbs', captionHost = null
     fill: `color-mix(in srgb, ${cfg.action.clr} 10%, var(--surface))`, stroke: cfg.action.clr, strokeWidth: 1.6, label: '', shadowFilter: 'url(#a11c-shadow)'
   });
   parts.push(
-    `<text x="558" y="54" text-anchor="middle" font-size="8.4" font-weight="800" font-family="IBM Plex Mono, monospace" fill="${cfg.action.clr}">${isBasic ? '3. DECISÃO MÉDICA' : '3. LAUDO &amp; CONDUTA'}</text>`,
+    `<text x="558" y="54" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="${cfg.action.clr}">${isBasic ? '3. DECISÃO MÉDICA' : '3. LAUDO &amp; CONDUTA'}</text>`,
     `<circle cx="558" cy="84" r="15" fill="color-mix(in srgb, ${cfg.action.clr} 20%, var(--surface))" stroke="${cfg.action.clr}" stroke-width="1.6"/>`,
     `<text x="558" y="88.5" text-anchor="middle" font-size="11" font-weight="800" fill="${cfg.action.clr}">${cfg.vcf.fail ? '✕' : (caseKey === 'tp53' ? '?' : '✓')}</text>`,
     `<text x="558" y="118" text-anchor="middle" font-size="8.1" font-weight="800" fill="currentColor">${cfg.action.l1}</text>`,
     `<text x="558" y="136" text-anchor="middle" font-size="7.8" font-weight="700" fill="${cfg.action.clr}">${cfg.action.l2}</text>`,
     `<rect x="488" y="152" width="140" height="22" rx="6" fill="var(--surface)" stroke="${cfg.action.clr}" stroke-width="1"/>`,
-    `<text x="558" y="166" text-anchor="middle" font-size="7.5" font-weight="700" font-family="IBM Plex Mono, monospace" fill="${cfg.action.clr}">${cfg.action.badge}</text>`
+    `<text x="558" y="166" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="${cfg.action.clr}">${cfg.action.badge}</text>`
   );
 
   appendGroup(svg, parts.join(''));

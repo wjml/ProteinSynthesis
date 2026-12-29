@@ -57,7 +57,7 @@ export function createRibosomeSceneRenderer({
         `<path d="M -18 -26 L 18 -26 L 26 -4 L 12 34 L -12 34 L -26 -4 Z" fill="url(#rb3d-vol-u)" stroke="var(--base-u)" stroke-width="2.2" stroke-linejoin="round" filter="url(#rb3d-shadow)"/>`,
         `<text x="0" y="-8" text-anchor="middle" font-size="8.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${cargo}</text>`,
         `<text x="0" y="8" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">H₂O → PTC</text>`,
-        `<text x="0" y="25" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${anti}</text>`,
+        `<text x="0" y="25" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--base-u)">${anti}</text>`,
         `</g>`
       ].join('');
     }
@@ -236,7 +236,7 @@ export function createRibosomeSceneRenderer({
     largeParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="tunnel" tabindex="0" role="button" aria-label="Túnel de saída polipeptídica">`,
       `<rect x="358" y="38" width="44" height="40" rx="8" fill="url(#riboTunnelGrad)" stroke="var(--border)" stroke-dasharray="3 2" stroke-width="1.4"/>`,
-      `<text x="352" y="54" text-anchor="end" font-size="7.4" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Túnel</text>`,
+      `<text x="352" y="54" text-anchor="end" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Túnel</text>`,
       `</g>`
     );
     [
@@ -358,19 +358,19 @@ export function createRibosomeSceneRenderer({
       const nBadgeY = Math.max(8, nTip.y - 8);
       chainBeads.push(
         `<rect x="${nBadgeX.toFixed(1)}" y="${nBadgeY.toFixed(1)}" width="${nBadgeW}" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/>`,
-        `<text x="${(nBadgeX + nBadgeW / 2).toFixed(1)}" y="${(nBadgeY + 10.8).toFixed(1)}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${nBadgeText}</text>`
+        `<text x="${(nBadgeX + nBadgeW / 2).toFixed(1)}" y="${(nBadgeY + 10.8).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">${nBadgeText}</text>`
       );
       if (done) {
         if (canonicalDone) {
           chainBeads.push(
             `<rect x="442" y="18" width="128" height="20" rx="10" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.5"/>`,
-            `<text x="506" y="31" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Polipeptídeo liberado ✓</text>`
+            `<text x="506" y="31" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Polipeptídeo liberado ✓</text>`
           );
         } else {
           const nsdText = ribo.org === 'prok' ? 'Sem STOP · tmRNA (70S)' : 'Sem STOP · Estagnado (NSD)';
           chainBeads.push(
             `<rect x="424" y="18" width="154" height="20" rx="10" fill="color-mix(in srgb, var(--base-t) 16%, var(--surface))" stroke="var(--chem-apolar)" stroke-width="1.5"/>`,
-            `<text x="501" y="31" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--chem-apolar)">${nsdText}</text>`
+            `<text x="501" y="31" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--chem-apolar)">${nsdText}</text>`
           );
         }
       }
@@ -435,7 +435,7 @@ export function createRibosomeSceneRenderer({
         } else {
           trnaParts.push(
             `<g opacity="0.90">`,
-            `<text x="${SITE_P_X}" y="122" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">` +
+            `<text x="${SITE_P_X}" y="122" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)">` +
             `<tspan x="${SITE_P_X}" dy="0">${isProk ? `SD ↔ 16S (${m.smallSub})` : `Varredura (${m.smallSub})`}</tspan>` +
             `<tspan x="${SITE_P_X}" dy="12">${m.initTrna} → AUG</tspan></text>`,
             `</g>`
@@ -460,7 +460,7 @@ export function createRibosomeSceneRenderer({
           const guideClr = isStop ? 'var(--base-u)' : 'var(--base-t)';
           trnaParts.push(
             `<path d="M ${SITE_A_X - 18} 118 H ${SITE_A_X + 18} L ${SITE_A_X + 24} 152 H ${SITE_A_X - 24} Z" fill="none" stroke="${guideClr}" stroke-width="1.3" stroke-dasharray="3 2" opacity="0.65"/>`,
-            `<text x="${SITE_A_X}" y="131" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="${guideClr}" opacity="0.92">` +
+            `<text x="${SITE_A_X}" y="131" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${guideClr}" opacity="0.92">` +
             `<tspan x="${SITE_A_X}" dy="0">${isStop ? 'Aguardando' : 'Livre · Sítio A'}</tspan>` +
             `<tspan x="${SITE_A_X}" dy="12">${isStop ? rfShort : activeSt.codon}</tspan></text>`
           );
@@ -506,7 +506,7 @@ export function createRibosomeSceneRenderer({
           trnaParts.push(
             `<g class="dogma-svg-hit" data-ribo-hit="factor" tabindex="0" role="button" aria-label="Fator ${factorText}" opacity="${isTranslocPhase ? '1' : facSlide.opacity}">`,
             `<rect x="${fx.toFixed(1)}" y="102" width="114" height="22" rx="11" fill="color-mix(in srgb, var(--enz-topo) 18%, var(--surface))" stroke="var(--enz-topo)" stroke-width="1.6"/>`,
-            `<text x="${(fx + 57).toFixed(1)}" y="116" text-anchor="middle" font-size="7.4" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${factorText}</text>`,
+            `<text x="${(fx + 57).toFixed(1)}" y="116" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-topo)">${factorText}</text>`,
             `</g>`
           );
           if (!isStop && !isBasic && ((subPhase > 0.30 && subPhase < 0.62) || subPhase > 0.80)) {
@@ -515,7 +515,7 @@ export function createRibosomeSceneRenderer({
             const gx = 636 + gdpSlide.dx;
             const gy = 136 + gdpSlide.dy;
             if (gdpSlide.op > 0.08) {
-              trnaParts.push(`<text x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)" opacity="${gdpSlide.opacity}">GDP + Pi ↗</text>`);
+              trnaParts.push(`<text x="${gx.toFixed(1)}" y="${gy.toFixed(1)}" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)" opacity="${gdpSlide.opacity}">GDP + Pi ↗</text>`);
             }
           }
         }
@@ -525,8 +525,8 @@ export function createRibosomeSceneRenderer({
     if (!ribo.gameMode && !done && !isStop && ribo.idx > 0) {
       const flowRightLbl = isBasic ? 'tRNA trazendo aa →' : `aa-tRNA · ${ribo.org === 'prok' ? 'EF-Tu' : 'eEF1A'} →`;
       trnaParts.push(
-        `<text x="68" y="92" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)" opacity="0.78">← tRNA livre</text>`,
-        `<text x="676" y="92" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)" opacity="0.82">${flowRightLbl}</text>`
+        `<text x="68" y="92" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)" opacity="0.78">← tRNA livre</text>`,
+        `<text x="676" y="92" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--accent)" opacity="0.82">${flowRightLbl}</text>`
       );
     }
     // Indicador discreto do Desafio tRNA 2.0 no citosol (botões ficam apenas na barra #ribo-game-bar para evitar duplicação)
@@ -584,7 +584,7 @@ export function createRibosomeSceneRenderer({
     mrnaParts.push(
       `<g class="dogma-svg-hit" data-ribo-hit="initSignal" tabindex="0" role="button" aria-label="Sinal de iniciação 5' (${ribo.org === 'euk' ? 'm⁷G·eIF4E/4A → Kozak' : 'Shine-Dalgarno ↔ 16S rRNA'})">`,
       `<rect x="26" y="${mrnaY - 10.5}" width="110" height="21" rx="10.5" fill="var(--surface)" stroke="var(--border)" stroke-width="1.3"/>`,
-      `<text x="81" y="${mrnaY + 2.5}" text-anchor="middle" font-size="7.2" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? "Início (5')" : (ribo.org === 'euk' ? "m⁷G·eIF4E/4A → Kozak" : "SD 5'-AGGAGG ↔ 16S")}</text>`,
+      `<text x="81" y="${mrnaY + 2.5}" text-anchor="middle" font-size="7.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${isBasic ? "Início (5')" : (ribo.org === 'euk' ? "m⁷G·eIF4E/4A → Kozak" : "SD 5'-AGGAGG ↔ 16S")}</text>`,
       `</g>`
     );
 
@@ -616,7 +616,7 @@ export function createRibosomeSceneRenderer({
           base: b,
           col: BASE_COLORS[b] || 'var(--accent)',
           opacity: 0.98,
-          fontSize: 7.4,
+          fontSize: 7.5,
           maxAngle: 24
         });
       }
@@ -632,7 +632,7 @@ export function createRibosomeSceneRenderer({
       `<text x="380" y="${smallY + 26}" text-anchor="middle" font-size="9.4" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${isBasic ? "Subunidade Menor · Leitura 5' → 3' ▶" : `${m.smallSub} · Centro Decodificador · Leitura 5' → 3' ▶`}</text>`,
       `</g>`,
       translocT > 0.05
-        ? `<g pointer-events="none"><rect x="314" y="${smallY + 33}" width="132" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/><text x="380" y="${smallY + 43.5}" text-anchor="middle" font-size="7.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">mRNA desliza ◀ 3 nt</text></g>`
+        ? `<g pointer-events="none"><rect x="314" y="${smallY + 33}" width="132" height="16" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.3"/><text x="380" y="${smallY + 43.5}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">mRNA desliza ◀ 3 nt</text></g>`
         : ''
     ];
 

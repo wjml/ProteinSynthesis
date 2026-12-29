@@ -14,7 +14,7 @@ import { exportSvgAsPng, serializeStandaloneSvg, downloadBlob, showBetaToast } f
 import { bindAccessibleTablist } from '../a11y_tts.js';
 import { enforceUppercaseInput } from './molecular_controller.js';
 import { $ } from '../core/dom_utils.js';
-import { getGlobalViewMode, mountViewModeSwitch } from '../core/view_mode_3d.js';
+import { getGlobalViewMode, mountViewModeSwitch, mountLazyDual3dSlot } from '../core/view_mode_3d.js';
 import { hydrateIcons } from '../icons.js';
 
 export function createCrisprKaryoLabs({
@@ -458,17 +458,24 @@ export function createCrisprKaryoLabs({
       stg.className = 'three-stage-host is-compact u-mt-6';
       stg.hidden = true;
       host.insertAdjacentElement('afterend', stg);
-      mountViewModeSwitch(btn, {
-        initialMode: getGlobalViewMode(),
-        onSelect: async (m) => {
+      const getPhilaPayload = () => {
+        const curVal = $('karyo-select')?.value;
+        return { mode: (curVal === 'robertsonian' || curVal === 'rob_14_21') ? 'robertsonian' : 'philadelphia' };
+      };
+      mountLazyDual3dSlot({
+        anchorBtn: btn,
+        stage3dEl: stg,
+        hideEl: host,
+        sourceId: 'phila-3d',
+        getPayload: getPhilaPayload,
+        ensureCtrl: async () => {
           if (!phila3dCtrl) {
             const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromosome3dScene, getChromosome3dTopologyKey, updateChromosome3dState, updateChromosome3dFrame }] = await Promise.all([
               import('../three/mol_stage_3d.js'), import('../three/mol_materials_3d.js'), import('../three/scene_chromosome_3d.js')
             ]);
             phila3dCtrl = createToggleable3dController({ viewBtn: btn, stage3dEl: stg, hideEl: host, prefix: 'phila-3d', ariaLabel: 'Translocação Cromossômica 3D', buildScene: buildChromosome3dScene, getTopologyKey: getChromosome3dTopologyKey, updateState: updateChromosome3dState, onFrame: updateChromosome3dFrame, createMatBank: createMolMaterialBank });
           }
-          const curVal = $('karyo-select')?.value;
-          phila3dCtrl.setMode(m, { mode: (curVal === 'robertsonian' || curVal === 'rob_14_21') ? 'robertsonian' : 'philadelphia' }, { persist: true, animate: true });
+          return phila3dCtrl;
         }
       });
     };
@@ -510,18 +517,25 @@ export function createCrisprKaryoLabs({
       stg.className = 'three-stage-host is-compact u-mt-6';
       stg.hidden = true;
       host.insertAdjacentElement('afterend', stg);
-      mountViewModeSwitch(btn, {
-        initialMode: getGlobalViewMode(),
-        onSelect: async (m) => {
+      const getMeiosisPayload = () => {
+        const phase = $('karyo-meiosis-phase')?.value || 'meiosis1';
+        const origin = $('karyo-meiosis-origin')?.value || 'maternal';
+        return { mode: 'meiosis', phase, origin, nondisjunction: phase === 'meiosis2' ? 'm2' : 'm1' };
+      };
+      mountLazyDual3dSlot({
+        anchorBtn: btn,
+        stage3dEl: stg,
+        hideEl: host,
+        sourceId: 'meiosis-3d',
+        getPayload: getMeiosisPayload,
+        ensureCtrl: async () => {
           if (!meiosis3dCtrl) {
             const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromosome3dScene, getChromosome3dTopologyKey, updateChromosome3dFrame }] = await Promise.all([
               import('../three/mol_stage_3d.js'), import('../three/mol_materials_3d.js'), import('../three/scene_chromosome_3d.js')
             ]);
             meiosis3dCtrl = createToggleable3dController({ viewBtn: btn, stage3dEl: stg, hideEl: host, prefix: 'meiosis-3d', ariaLabel: 'Meiose e Não-Disjunção 3D', buildScene: buildChromosome3dScene, getTopologyKey: getChromosome3dTopologyKey, onFrame: updateChromosome3dFrame, createMatBank: createMolMaterialBank });
           }
-          const phase = $('karyo-meiosis-phase')?.value || 'meiosis1';
-          const origin = $('karyo-meiosis-origin')?.value || 'maternal';
-          meiosis3dCtrl.setMode(m, { mode: 'meiosis', phase, origin, nondisjunction: phase === 'meiosis2' ? 'm2' : 'm1' }, { persist: true, animate: true });
+          return meiosis3dCtrl;
         }
       });
     };

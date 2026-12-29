@@ -151,7 +151,13 @@ export async function setAtlas3dMode({ chapterId, mode = '3d', viewBtn, stage3dE
 
   disposeAtlas3d();
   const seq = ++bridgeSeq;
-  const spec = await loader();
+  stage3dEl.setAttribute('aria-busy', 'true');
+  let spec = null;
+  try {
+    spec = await loader();
+  } finally {
+    if (seq === bridgeSeq) stage3dEl.removeAttribute('aria-busy');
+  }
   if (seq !== bridgeSeq || !stage3dEl.isConnected) return;
   activeChapter = chapterId;
   latestPayload = { ...(payload || {}) };

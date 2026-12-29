@@ -16,7 +16,7 @@ test('Série 7D — Revisão Cap. 5: hemácia 3D opaca, legenda Heme/O₂ e barr
   assert.match(html, /data-hbs-oxy="oxy"/);
 
   // Hemácia bicôncava com color-mix opaco + arco especular inferior + legenda Heme/O2
-  assert.match(atlasJs, /color-mix\(in srgb, var\(--danger\) 28%, black\)" stop-opacity="0\.68"/);
+  assert.match(atlasJs, /color-mix\(in srgb, var\(--danger\) 28%, (?:black|var\(--svg-shade-lo[^)]*\))\)" stop-opacity="0\.68"/);
   assert.match(atlasJs, /M296 71 Q313 76 330 71/);
   assert.match(atlasJs, />O₂</);
   assert.match(atlasJs, /'Heme'/);

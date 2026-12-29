@@ -63,7 +63,7 @@ export function ensureLazy3dCss() {
   const st = document.createElement('style');
   st.id = 'ps-three-lazy-css';
   st.textContent = [
-    '.three-stage-host{position:relative;width:100%;height:340px;min-height:280px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border);background:radial-gradient(ellipse at 50% 42%,var(--surface) 38%,color-mix(in srgb,var(--bg) 78%,var(--surface)) 72%,var(--bg));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 7%,transparent),inset 0 0 38px color-mix(in srgb,var(--bg) 52%,transparent)}',
+    '.three-stage-host{position:relative;width:100%;height:340px;min-height:280px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border);container-type:inline-size;background:radial-gradient(ellipse at 50% 42%,var(--surface) 38%,color-mix(in srgb,var(--bg) 78%,var(--surface)) 72%,var(--bg));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 7%,transparent),inset 0 0 38px color-mix(in srgb,var(--bg) 52%,transparent)}',
     '.three-stage-host.is-dogma-tall{height:400px}',
     '.three-stage-host.is-aa-modal{height:260px;min-height:220px}',
     '.three-stage-host.is-compact{height:290px;min-height:240px}',
@@ -86,7 +86,7 @@ export function ensureLazy3dCss() {
     '.three-ins-title-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0}',
     '.three-ins-sub{color:var(--muted);font-size:11px;margin:2px 0 4px}',
     '.three-ins-body{margin:0;line-height:1.4}',
-    '.three-stage-hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:4px 6px;border-radius:var(--ctrl-radius);background:color-mix(in srgb,var(--surface-elevated) 86%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border-subtle);z-index:var(--z-subtle);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}',
+    '.three-stage-hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:4px 14px 4px 6px;border-radius:var(--ctrl-radius);background:color-mix(in srgb,var(--surface-elevated) 86%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border-subtle);z-index:var(--z-subtle);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent)}',
     '.three-stage-hud::-webkit-scrollbar{display:none}',
     '.three-stage-hud .beta-btn-mini,.three-stage-hud select.beta-btn-mini{flex:0 0 auto;white-space:nowrap;padding:2px 6px;font-size:10.5px}',
     '.three-tooltip{position:absolute;pointer-events:none;padding:4px 8px;border-radius:var(--ctrl-radius-sm);background:color-mix(in srgb,var(--surface-elevated) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--fg);border:1px solid var(--iridescent-border);box-shadow:var(--shadow-sm);font-size:var(--text-xs);font-weight:600;white-space:nowrap;z-index:var(--z-card)}',
@@ -97,8 +97,9 @@ export function ensureLazy3dCss() {
     '#aa-dialog.is-aa-3d .aa-dlg-grid{grid-template-columns:minmax(320px,1.35fr) 1fr}',
     '#aa-dialog.is-aa-3d .three-stage-host.is-aa-modal{height:290px;min-height:260px}',
     'svg[hidden],.three-stage-host[hidden]{display:none!important}',
+    '@container (max-width:440px){.three-stage-hud .beta-btn-mini,.three-stage-hud select.beta-btn-mini{padding:2px 5px;font-size:10px}.three-inspector-card{max-height:44%;overflow-y:auto}}',
     '@media (max-width:720px){#aa-dialog.is-aa-3d .aa-dlg-grid{grid-template-columns:1fr}}',
-    '@media (max-width:640px){dialog .three-stage-host{height:256px;min-height:220px;margin-bottom:8px}.three-top-bar,.three-stage-hud{left:6px;right:6px;gap:3px}.three-pin-btn,.three-legend-strip{font-size:10px;padding:2px 5px}.three-focus-bar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.three-focus-bar .three-focus-chip{flex:0 0 auto;white-space:nowrap}}'
+    '@media (max-width:640px){dialog .three-stage-host{height:256px;min-height:220px;margin-bottom:8px}dialog .ps-dual-stage>.three-stage-host{margin-bottom:0}.three-top-bar,.three-stage-hud{left:6px;right:6px;gap:3px}.three-pin-btn,.three-legend-strip{font-size:10px;padding:2px 5px}.three-focus-bar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.three-focus-bar .three-focus-chip{flex:0 0 auto;white-space:nowrap}}'
   ].join('');
   document.head.appendChild(st);
 }
@@ -798,6 +799,15 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       }
     },
     getSceneGroup: () => currentGroup,
+    refit() {
+      if (!lastFitBox) return;
+      const dist = computeFitDistance(lastFitBox, cam.def.target);
+      cam.def.radius = dist;
+      if (!userZoomed) {
+        cam.target.radius = dist;
+        requestRender();
+      }
+    },
     getCutawayPlane: () => cutawayPlane,
     setCutaway(enabled) {
       cutawayEnabled = Boolean(enabled) && Boolean(currentGroup?.userData?.supportsCutaway);
@@ -1006,6 +1016,9 @@ export function createToggleable3dController({
         stage?.setAutoSpin(autoSpin);
       });
       shell.resetBtn?.addEventListener('click', () => stage?.resetCamera(false));
+      shell.canvasEl?.addEventListener('pointerdown', (ev) => {
+        if (ev.pointerType === 'touch' && shell?.tooltipEl) shell.tooltipEl.hidden = true;
+      });
     }
     if (!stage) {
       stage = createMolStage3d(shell.canvasEl, {
@@ -1081,7 +1094,10 @@ export function createToggleable3dController({
           stage?.pause();
           if (shell?.tooltipEl) shell.tooltipEl.hidden = true;
         },
-        onResize3d: () => stage?.resize?.()
+        onResize3d: () => {
+          stage?.resize?.();
+          if (prevMode === '3d' && mode === 'both') stage?.refit?.();
+        }
       });
     } else if (!show3d) {
       if (stage3dEl) stage3dEl.hidden = true;
@@ -1125,6 +1141,7 @@ export function createToggleable3dController({
     pause: () => stage?.pause(),
     exportPng: (file, caption) => Boolean(is3dVisible(mode) && stage?.exportPng(file, caption)),
     dispose: () => {
+      if (!stage && !matBank && mode === '2d') return;
       cancelDualStageMorph(pair);
       disposeWebgl();
       setMode('2d', undefined, { persist: false, animate: false });

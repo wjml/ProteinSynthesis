@@ -198,13 +198,16 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
     role: 'img',
     'aria-label': `Diagrama de não-disjunção na ${phase} de origem ${origin}`
   });
+  const meiDefs = elSvg('defs', {});
+  meiDefs.innerHTML = build3dDefs('mei3d');
+  svg.appendChild(meiDefs);
 
   const isM1 = phase === 'meiosis1';
   const isOogenesis = origin === 'maternal';
   const originLabel = origin === 'paternal' ? 'Espermatogênese (XY)' : 'Ovogênese (XX)';
 
-  svg.appendChild(elSvg('circle', { cx: 56, cy: 78, r: 30, fill: 'color-mix(in srgb, var(--accent) 10%, var(--surface))', stroke: 'var(--accent)', 'stroke-width': 2.2 }));
-  svg.appendChild(elSvg('path', { d: 'M 36 66 A 22 22 0 0 1 66 53', fill: 'none', stroke: 'var(--ink-on-dark)', 'stroke-width': 2.0, 'stroke-linecap': 'round', opacity: 0.26 }));
+  svg.appendChild(elSvg('circle', { cx: 56, cy: 78, r: 30, fill: 'url(#mei3d-rad-accent)', stroke: 'var(--accent)', 'stroke-width': 2.2, filter: 'url(#mei3d-shadow)' }));
+  svg.appendChild(elSvg('path', { d: 'M 36 66 A 22 22 0 0 1 66 53', fill: 'none', stroke: 'var(--svg-spec-hi, #ffffff)', 'stroke-width': 2.0, 'stroke-linecap': 'round', opacity: 0.34 }));
   svg.appendChild(elSvg('line', { x1: 45, y1: 62, x2: 51, y2: 74, stroke: 'var(--accent)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
   svg.appendChild(elSvg('line', { x1: 51, y1: 62, x2: 45, y2: 74, stroke: 'var(--accent)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
   svg.appendChild(elSvg('line', { x1: 61, y1: isOogenesis ? 62 : 66, x2: 67, y2: 74, stroke: 'var(--base-t)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }));
@@ -225,9 +228,10 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
     const rad = isOogenesis && idx === 1 ? 16 : 22;
     svg.appendChild(elSvg('circle', {
       cx: 194, cy, r: rad,
-      fill: anom ? 'var(--danger-soft)' : 'color-mix(in srgb, var(--accent) 9%, var(--surface))',
-      stroke: strokeClr, 'stroke-width': 1.8
+      fill: anom ? 'url(#mei3d-rad-danger)' : 'url(#mei3d-rad-accent)',
+      stroke: strokeClr, 'stroke-width': 1.8, filter: 'url(#mei3d-shadow)'
     }));
+    svg.appendChild(elSvg('path', { d: `M ${194 - rad * 0.58} ${cy - rad * 0.34} A ${rad * 0.72} ${rad * 0.72} 0 0 1 ${194 + rad * 0.28} ${cy - rad * 0.68}`, fill: 'none', stroke: 'var(--svg-spec-hi, #ffffff)', 'stroke-width': 1.5, 'stroke-linecap': 'round', opacity: 0.34 }));
     const dyads = isM1 ? (idx === 0 ? [-7, 7] : []) : [0];
     dyads.forEach((dx, dIdx) => {
       const dc = isM1 ? (dIdx === 0 ? 'var(--accent)' : 'var(--base-t)') : strokeClr;

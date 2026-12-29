@@ -43,12 +43,21 @@ body.projector-mode .wb-center {
 
 body.projector-mode .wb-rail,
 body.projector-mode .wb-inspector,
-body.projector-mode #atlas-sidebar {
+body.projector-mode #atlas-sidebar,
+body.projector-mode .atlas-toc-rail,
+body.projector-mode .eval-nav-rail {
   display: none !important;
 }
 
-body.projector-mode .atlas-grid {
+body.projector-mode .atlas-grid,
+body.projector-mode .eval-shell-grid {
   grid-template-columns: 1fr;
+}
+
+body.projector-mode .three-pin-btn,
+body.projector-mode .three-legend-strip {
+  font-size: 13px;
+  padding: 5px 10px;
 }
 
 body.projector-mode .beta-card {
@@ -70,6 +79,14 @@ body.projector-curtain #ribo-cp-fb,
 body.projector-curtain #tx-cp-fb,
 body.projector-curtain #repl-cp-fb,
 body.projector-curtain .repl-cp-fb,
+body.projector-curtain #dogma-cp-fb,
+body.projector-curtain #prot-cp-fb,
+body.projector-curtain #prot-poe-fb,
+body.projector-curtain #prot-hbs-poe-fb,
+body.projector-curtain #lac-poe-fb,
+body.projector-curtain #ribo-game-fb,
+body.projector-curtain #pedigree-guess-fb,
+body.projector-curtain .three-inspector-card,
 body.projector-curtain #wb-mutation-badge,
 body.projector-curtain .mutation-badge,
 body.projector-curtain .aa-mut-detail,

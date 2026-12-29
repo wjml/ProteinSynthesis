@@ -11,7 +11,7 @@ import {
 import { renderPhenotypeBars, renderDriftSvg, renderCrossingOverSvg, renderThreePointMapSvg } from '../visuals_labs.js';
 import { exportSvgAsPng, numInput } from '../core/svg_export.js';
 import { $ } from '../core/dom_utils.js';
-import { getGlobalViewMode, mountViewModeSwitch } from '../core/view_mode_3d.js';
+import { mountLazyDual3dSlot } from '../core/view_mode_3d.js';
 import { hydrateIcons } from '../icons.js';
 
 export function createMendelPopgenLabs({ onMarkMission } = {}) {
@@ -190,16 +190,20 @@ export function createMendelPopgenLabs({ onMarkMission } = {}) {
       stg.className = 'three-stage-host is-compact u-mb-8';
       stg.hidden = true;
       host.insertAdjacentElement('afterend', stg);
-      mountViewModeSwitch(btn, {
-        initialMode: getGlobalViewMode(),
-        onSelect: async (m) => {
+      mountLazyDual3dSlot({
+        anchorBtn: btn,
+        stage3dEl: stg,
+        hideEl: host,
+        sourceId: 'link-3d',
+        getPayload: getLink3dPayload,
+        ensureCtrl: async () => {
           if (!link3dCtrl) {
             const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromosome3dScene, getChromosome3dTopologyKey, updateChromosome3dFrame }] = await Promise.all([
               import('../three/mol_stage_3d.js'), import('../three/mol_materials_3d.js'), import('../three/scene_chromosome_3d.js')
             ]);
             link3dCtrl = createToggleable3dController({ viewBtn: btn, stage3dEl: stg, hideEl: host, prefix: 'link-3d', ariaLabel: 'Crossing-over 3D (Quíasma)', buildScene: buildChromosome3dScene, getTopologyKey: getChromosome3dTopologyKey, onFrame: updateChromosome3dFrame, createMatBank: createMolMaterialBank });
           }
-          link3dCtrl.setMode(m, getLink3dPayload(), { persist: true, animate: true });
+          return link3dCtrl;
         }
       });
     };

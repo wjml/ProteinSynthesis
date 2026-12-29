@@ -104,32 +104,45 @@ export function renderAgaroseGelSvg(host, {
   const matLabel = mig.matrix === 'page' ? `PAGE ${mig.gelPct.toFixed(0)}%` : `AGAROSE ${mig.gelPct.toFixed(1)}%`;
   const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Simulador de eletroforese em gel ${matLabel} (${mig.runMin} min) com ladder e fragmentos de restrição` });
 
-  // Fundo escuro UV (transiluminador SYBR Safe / EtBr — tokens semânticos)
+  // Fundo escuro UV com filtro bloom e vinheta radial de transiluminador (tokens --gel-*)
+  const gelDefs = elSvg('defs', {});
+  gelDefs.innerHTML = [
+    '<filter id="gel-uv-bloom" x="-20%" y="-60%" width="140%" height="220%">',
+    '  <feGaussianBlur in="SourceGraphic" stdDeviation="2.0" result="blur"/>',
+    '  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>',
+    '</filter>',
+    '<radialGradient id="gel-uv-vignette" cx="50%" cy="46%" r="65%">',
+    '  <stop offset="0%" stop-color="var(--gel-uv-center, #172033)" stop-opacity="0.45"/>',
+    '  <stop offset="100%" stop-color="var(--gel-bg)" stop-opacity="0.96"/>',
+    '</radialGradient>'
+  ].join('');
+  svg.appendChild(gelDefs);
   svg.appendChild(elSvg('rect', { x: 4, y: 4, width: W - 8, height: H - 8, rx: 12, fill: 'var(--gel-bg)', stroke: 'var(--gel-border)', 'stroke-width': 1.5 }));
+  svg.appendChild(elSvg('rect', { x: 5, y: 5, width: W - 10, height: H - 10, rx: 11, fill: 'url(#gel-uv-vignette)', 'pointer-events': 'none' }));
   const voltTag = mig.voltage && mig.voltage !== 100 ? ` · ${mig.voltage} V` : '';
   const liveTag = frac < 0.99 ? ` · ${Math.round(mig.runMin * frac)}/${mig.runMin} min` : ` · ${mig.runMin} min`;
-  svg.appendChild(elSvg('text', { x: 16, y: 20, 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--gel-ink-muted)' },
+  svg.appendChild(elSvg('text', { x: 16, y: 20, 'font-size': 8.0, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--gel-ink-muted)' },
     `GEL ${matLabel}${liveTag}${voltTag} · UV 302 nm`));
-  svg.appendChild(elSvg('text', { x: W - 16, y: 20, 'text-anchor': 'end', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--gel-ladder)' }, 'Polo (−) topo → Polo (+) base'));
+  svg.appendChild(elSvg('text', { x: W - 16, y: 20, 'text-anchor': 'end', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--gel-ladder)' }, 'Polo (−) topo → Polo (+) base'));
 
-  // Corantes de rastreamento (Xileno Cianol & Azul de Bromofenol)
+  // Corantes de rastreamento (Xileno Cianol 6 3 vs Azul de Bromofenol 2 2 — daltonic-safe)
   [
-    { lbl: `XC ~${mig.dyes.xcBp}pb`, rf: mig.dyes.xcRf * frac, clr: '#a78bfa' },
-    { lbl: `BPB ~${mig.dyes.bpbBp}pb`, rf: mig.dyes.bpbRf * frac, clr: '#38bdf8' }
+    { lbl: `XC ~${mig.dyes.xcBp}pb`, rf: mig.dyes.xcRf * frac, clr: 'var(--gel-dye-xc, #a78bfa)', dash: '6 3' },
+    { lbl: `BPB ~${mig.dyes.bpbBp}pb`, rf: mig.dyes.bpbRf * frac, clr: 'var(--gel-dye-bpb, #38bdf8)', dash: '2 2' }
   ].forEach((d) => {
     if (d.rf >= 0.05 && d.rf <= 1.01) {
       const dy = rfToY(d.rf);
-      svg.appendChild(elSvg('line', { x1: 18, y1: dy.toFixed(1), x2: W - 18, y2: dy.toFixed(1), stroke: d.clr, 'stroke-width': 0.9, 'stroke-dasharray': '4 4', opacity: 0.45 }));
-      svg.appendChild(elSvg('text', { x: W - 18, y: (dy - 2.5).toFixed(1), 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: d.clr, opacity: 0.85 }, d.lbl));
+      svg.appendChild(elSvg('line', { x1: 18, y1: dy.toFixed(1), x2: W - 18, y2: dy.toFixed(1), stroke: d.clr, 'stroke-width': 1.0, 'stroke-dasharray': d.dash, opacity: 0.50 }));
+      svg.appendChild(elSvg('text', { x: W - 18, y: (dy - 2.5).toFixed(1), 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: d.clr, opacity: 0.85 }, d.lbl));
     }
   });
 
   // Borda inferior do gel para sinalizar run-off + eixo vertical de escala (pb)
-  svg.appendChild(elSvg('line', { x1: 16, y1: yBot, x2: W - 16, y2: yBot, stroke: '#475569', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
-  svg.appendChild(elSvg('line', { x1: 16, y1: yTop, x2: 16, y2: yBot, stroke: '#475569', 'stroke-width': 1 }));
+  svg.appendChild(elSvg('line', { x1: 16, y1: yBot, x2: W - 16, y2: yBot, stroke: 'var(--gel-border, #475569)', 'stroke-width': 1, 'stroke-dasharray': '2 3' }));
+  svg.appendChild(elSvg('line', { x1: 16, y1: yTop, x2: 16, y2: yBot, stroke: 'var(--gel-border, #475569)', 'stroke-width': 1 }));
   svg.appendChild(elSvg('text', {
     x: 11, y: (yTop + yBot) / 2, 'text-anchor': 'middle',
-    'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8',
+    'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--gel-ink-muted, #94a3b8)',
     transform: `rotate(-90 11 ${((yTop + yBot) / 2).toFixed(1)})`
   }, 'Tamanho (pb)'));
 
@@ -140,8 +153,8 @@ export function renderAgaroseGelSvg(host, {
     const cx = 44 + idx * colW + colW * 0.42;
     const bw = Math.min(52, colW * 0.50);
     // Poço (well) no topo
-    svg.appendChild(elSvg('rect', { x: cx - bw / 2, y: 30, width: bw, height: 10, rx: 2, fill: '#1e293b', stroke: '#64748b', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: cx, y: H - 12, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#e2e8f0' }, lane.label));
+    svg.appendChild(elSvg('rect', { x: cx - bw / 2, y: 30, width: bw, height: 10, rx: 2, fill: 'var(--gel-well-bg, #1e293b)', stroke: 'var(--gel-border, #64748b)', 'stroke-width': 1 }));
+    svg.appendChild(elSvg('text', { x: cx, y: H - 12, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--gel-ink, #e2e8f0)' }, lane.label));
 
     const runOffBps = [];
     const maxBp = Math.max(300, ...(lane.bands || []).map((b) => b.bp || 0));
@@ -168,7 +181,7 @@ export function renderAgaroseGelSvg(host, {
 
       const gBand = elSvg('g', { class: 'gel-band-anim' });
       gBand.appendChild(elSvg('title', {}, `${lane.label}: ${band.bp} pb · Rf ${Number(band.rf || 0).toFixed(2)}`));
-      gBand.appendChild(elSvg('rect', { x: cx - bw / 2 - 2, y: (y - bandH * 0.9).toFixed(1), width: bw + 4, height: (bandH * 1.8).toFixed(1), rx: 3.5, fill: glow, opacity: (0.28 * bandOp).toFixed(2) }));
+      gBand.appendChild(elSvg('rect', { x: cx - bw / 2 - 2, y: (y - bandH * 0.9).toFixed(1), width: bw + 4, height: (bandH * 1.8).toFixed(1), rx: 3.5, fill: glow, opacity: (0.28 * bandOp).toFixed(2), filter: 'url(#gel-uv-bloom)' }));
       gBand.appendChild(elSvg('rect', { x: cx - bw / 2, y: (y - bandH / 2).toFixed(1), width: bw, height: bandH.toFixed(1), rx: 1.8, fill: coreClr, opacity: bandOp.toFixed(2) }));
       // De-colisão vertical gulosa dos rótulos de tamanho
       let ly = y + 2.8;
@@ -176,11 +189,11 @@ export function renderAgaroseGelSvg(host, {
       placedLabelYs.push(ly);
       const lblX = lane.isLadder ? cx - bw / 2 - 4 : cx + bw / 2 + 4;
       const anchor = lane.isLadder ? 'end' : 'start';
-      gBand.appendChild(elSvg('text', { x: lblX, y: Math.min(yBot - 2, ly).toFixed(1), 'text-anchor': anchor, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: txtClr }, `${band.bp}pb`));
+      gBand.appendChild(elSvg('text', { x: lblX, y: Math.min(yBot - 2, ly).toFixed(1), 'text-anchor': anchor, 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: txtClr }, `${band.bp}pb`));
       svg.appendChild(gBand);
     });
     if (runOffBps.length) {
-      svg.appendChild(elSvg('text', { x: cx, y: yBot + 11, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#f87171' },
+      svg.appendChild(elSvg('text', { x: cx, y: yBot + 11, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--gel-runoff, #f87171)' },
         `${runOffBps.join('/')} pb ↓`));
     }
   });
@@ -201,10 +214,10 @@ export function renderAgaroseGelSvg(host, {
       'aria-valuenow': String(Math.round(rClamped * 100))
     });
     gRuler.appendChild(elSvg('rect', { x: 16, y: (ry - 8).toFixed(1), width: W - 32, height: 16, fill: 'transparent' }));
-    gRuler.appendChild(elSvg('line', { x1: 18, y1: ry.toFixed(1), x2: W - 18, y2: ry.toFixed(1), stroke: '#22d3ee', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' }));
-    gRuler.appendChild(elSvg('polygon', { points: `18,${(ry - 4.5).toFixed(1)} 25,${ry.toFixed(1)} 18,${(ry + 4.5).toFixed(1)}`, fill: '#22d3ee' }));
-    gRuler.appendChild(elSvg('rect', { x: W - 98, y: (ry - 9).toFixed(1), width: 78, height: 18, rx: 9, fill: '#0f172a', stroke: '#22d3ee', 'stroke-width': 1.2 }));
-    gRuler.appendChild(elSvg('text', { x: W - 59, y: (ry + 3).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: '#67e8f9' }, `↕ ~${estBp} pb`));
+    gRuler.appendChild(elSvg('line', { x1: 18, y1: ry.toFixed(1), x2: W - 18, y2: ry.toFixed(1), stroke: 'var(--gel-ruler, #22d3ee)', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' }));
+    gRuler.appendChild(elSvg('polygon', { points: `18,${(ry - 4.5).toFixed(1)} 25,${ry.toFixed(1)} 18,${(ry + 4.5).toFixed(1)}`, fill: 'var(--gel-ruler, #22d3ee)' }));
+    gRuler.appendChild(elSvg('rect', { x: W - 98, y: (ry - 9).toFixed(1), width: 78, height: 18, rx: 9, fill: 'var(--gel-bg, #0f172a)', stroke: 'var(--gel-ruler, #22d3ee)', 'stroke-width': 1.2 }));
+    gRuler.appendChild(elSvg('text', { x: W - 59, y: (ry + 3).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--gel-ruler-ink, #67e8f9)' }, `↕ ~${estBp} pb`));
     svg.appendChild(gRuler);
   }
 
@@ -274,22 +287,22 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
   if (showPhred) {
     svg.appendChild(elSvg('text', {
       x: 10, y: 28, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700,
-      'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', transform: 'rotate(-90 10 28)'
+      'font-family': 'var(--font-mono)', fill: 'var(--muted)', transform: 'rotate(-90 10 28)'
     }, 'Phred (Q)'));
   }
   svg.appendChild(elSvg('text', {
     x: 11, y: baseY - peakH * 0.5, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700,
-    'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)',
+    'font-family': 'var(--font-mono)', fill: 'var(--muted)',
     transform: `rotate(-90 11 ${(baseY - peakH * 0.5).toFixed(1)})`
   }, 'RFU'));
   // Ticks numéricos de RFU (0, 500, 1000) no eixo Y
   [[0, '0'], [0.5, '500'], [1.0, '1k']].forEach(([frac, lbl]) => {
     const ty = baseY - frac * peakH;
-    svg.appendChild(elSvg('text', { x: padL - 5, y: (ty + 2.5).toFixed(1), 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, lbl));
+    svg.appendChild(elSvg('text', { x: padL - 5, y: (ty + 2.5).toFixed(1), 'text-anchor': 'end', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, lbl));
   });
   svg.appendChild(elSvg('text', {
     x: (padL + traceW / 2).toFixed(1), y: H - 6, 'text-anchor': 'middle',
-    'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)'
+    'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)'
   }, 'Posição (pb)'));
 
   const clrMap = {
@@ -308,11 +321,11 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     const yQ40 = stripBase - (40 / 50) * stripH;
     svg.appendChild(elSvg('text', {
       x: padL - 5, y: (yQ40 + 2.5).toFixed(1), 'text-anchor': 'end',
-      'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)'
+      'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)'
     }, 'Q40'));
     svg.appendChild(elSvg('text', {
       x: padL - 5, y: (yQ20 + 2.5).toFixed(1), 'text-anchor': 'end',
-      'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)'
+      'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--danger)'
     }, 'Q20'));
     svg.appendChild(elSvg('line', {
       x1: padL, x2: padL + traceW, y1: yQ20.toFixed(1), y2: yQ20.toFixed(1),
@@ -399,7 +412,7 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     if (isIndelShift && i === indelPos) {
       svg.appendChild(elSvg('text', {
         x: cx.toFixed(1), y: (yCall - 11.8).toFixed(1), 'text-anchor': 'middle',
-        'font-size': 7.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)'
+        'font-size': 7.5, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--danger)'
       }, '▼ indel'));
     }
 
@@ -434,7 +447,7 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     const callEl = elSvg('text', {
       x: cx.toFixed(1), y: yCall, 'text-anchor': 'middle',
       'font-size': callFont, 'font-weight': 800,
-      'font-family': 'IBM Plex Mono, monospace', fill: callClr
+      'font-family': 'var(--font-mono)', fill: callClr
     }, callTxt);
     callEl.appendChild(elSvg('title', {}, `Pos ${i + 1}: ${callTxt} · Phred Q${qVal} (P_erro ${pErrPct}%)`));
     svg.appendChild(callEl);
@@ -443,7 +456,7 @@ export function renderSangerSvg(host, wtSeq = '', mutSeq = '', zygosity = 'het',
     if (isMajorTick && cx - lastTickX >= 18) {
       svg.appendChild(elSvg('text', {
         x: cx.toFixed(1), y: baseY + 18, 'text-anchor': 'middle',
-        'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace',
+        'font-size': 7.5, 'font-family': 'var(--font-mono)',
         fill: (isMixed && (isDiff || isIndelShift)) ? 'var(--danger)' : 'var(--muted)'
       }, String(i + 1)));
       lastTickX = cx;
@@ -510,18 +523,18 @@ export function renderQpcrMeltSvg(host, meltData) {
   [0, 0.5, 1].forEach((v) => {
     const y = padT + (1 - v) * plotH;
     svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: padL - 6, y: (y + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, v.toFixed(1)));
+    svg.appendChild(elSvg('text', { x: padL - 6, y: (y + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 7.8, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, v.toFixed(1)));
   });
   svg.appendChild(elSvg('text', {
     x: 13, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700,
-    'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)',
+    'font-family': 'var(--font-mono)', fill: 'var(--muted)',
     transform: `rotate(-90 13 ${(padT + plotH / 2).toFixed(1)})`
   }, '−dF/dT'));
   [65, 70, 75, 80, 85, 90, 95].forEach((t) => {
     const x = padL + ((t - 65) / 30) * plotW;
-    svg.appendChild(elSvg('text', { x: x.toFixed(1), y: H - 17, 'text-anchor': 'middle', 'font-size': 8.0, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `${t}°C`));
+    svg.appendChild(elSvg('text', { x: x.toFixed(1), y: H - 17, 'text-anchor': 'middle', 'font-size': 8.0, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `${t}°C`));
   });
-  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Temperatura (°C)'));
+  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, 'Temperatura (°C)'));
 
   const pts = meltData.curve.map((pt) => {
     const x = padL + ((pt.temp - 65) / 30) * plotW;
@@ -534,14 +547,14 @@ export function renderQpcrMeltSvg(host, meltData) {
 
   const tmX = padL + ((meltData.tmAmplicon - 65) / 30) * plotW;
   svg.appendChild(elSvg('line', { x1: tmX.toFixed(1), y1: padT, x2: tmX.toFixed(1), y2: padT + plotH, stroke: 'var(--accent)', 'stroke-dasharray': '3 3' }));
-  svg.appendChild(elSvg('text', { x: tmX.toFixed(1), y: 18, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' },
+  svg.appendChild(elSvg('text', { x: tmX.toFixed(1), y: 18, 'text-anchor': 'middle', 'font-size': 8.2, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' },
     `Amplicon Específico (Tm ${meltData.tmAmplicon} °C)`));
 
   if (meltData.hasPrimerDimer) {
     const dX = padL + ((73.5 - 65) / 30) * plotW;
     const dPeakY = padT + (1 - 0.34) * plotH;
     svg.appendChild(elSvg('line', { x1: dX.toFixed(1), y1: (dPeakY - 8).toFixed(1), x2: dX.toFixed(1), y2: padT + plotH, stroke: 'var(--danger)', 'stroke-dasharray': '3 3' }));
-    svg.appendChild(elSvg('text', { x: dX.toFixed(1), y: (dPeakY - 12).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, '⚠ Dímero (73,5 °C)'));
+    svg.appendChild(elSvg('text', { x: dX.toFixed(1), y: (dPeakY - 12).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--danger)' }, '⚠ Dímero (73,5 °C)'));
   }
 
   host.appendChild(svg);
@@ -578,25 +591,25 @@ export function renderQpcrSvg(host, params) {
   yTicks.forEach(({ n, lbl }) => {
     const y = padT + (1 - n) * plotH;
     svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: y.toFixed(1), y2: y.toFixed(1), stroke: 'var(--border)', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: padL - 6, y: (y + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 8.2, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, lbl));
+    svg.appendChild(elSvg('text', { x: padL - 6, y: (y + 3).toFixed(1), 'text-anchor': 'end', 'font-size': 8.2, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, lbl));
   });
   svg.appendChild(elSvg('text', {
     x: 12, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 8.0, 'font-weight': 700,
-    'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)',
+    'font-family': 'var(--font-mono)', fill: 'var(--muted)',
     transform: `rotate(-90 12 ${(padT + plotH / 2).toFixed(1)})`
   }, isLog ? 'log₁₀(ΔRn)' : 'ΔRn (Linear)'));
 
   [0, 10, 20, 30, 40].forEach((c) => {
     const x = padL + (c / 40) * plotW;
-    svg.appendChild(elSvg('text', { x, y: H - 18, 'text-anchor': 'middle', 'font-size': 8.4, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `C${c}`));
+    svg.appendChild(elSvg('text', { x, y: H - 18, 'text-anchor': 'middle', 'font-size': 8.4, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `C${c}`));
   });
-  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Ciclo PCR'));
+  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, 'Ciclo PCR'));
 
   // Limiar de detecção (Threshold arrastável verticalmente e operável por teclado!)
   let thFrac = Number(params.threshold ?? 0.15);
   const thY = padT + (1 - toNormY(thFrac)) * plotH;
   const thLine = elSvg('line', { x1: padL, x2: W - padR, y1: thY.toFixed(1), y2: thY.toFixed(1), stroke: 'var(--danger)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' });
-  const thLabel = elSvg('text', { x: W - padR - 2, y: (thY - 4).toFixed(1), 'text-anchor': 'end', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, `Threshold (${Math.round(thFrac * 100)}% · arraste)`);
+  const thLabel = elSvg('text', { x: W - padR - 2, y: (thY - 4).toFixed(1), 'text-anchor': 'end', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--danger)' }, `Threshold (${Math.round(thFrac * 100)}% · arraste)`);
   const thHit = elSvg('rect', {
     x: padL, y: (thY - 7).toFixed(1), width: plotW, height: 14, fill: 'transparent',
     tabindex: 0, role: 'slider', 'aria-label': 'Ajustar limiar Threshold Ct',
@@ -637,7 +650,7 @@ export function renderQpcrSvg(host, params) {
     const lx = padL + 4 + idx * 138;
     const ly = 15;
     svg.appendChild(elSvg('line', { x1: lx, y1: ly, x2: lx + 12, y2: ly, stroke: cv.clr, 'stroke-width': 2.2, 'stroke-dasharray': cv.dash }));
-    const legEl = elSvg('text', { x: lx + 16, y: ly + 2.8, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: cv.clr }, `${cv.label} (${ctAtTh.toFixed(1)})`);
+    const legEl = elSvg('text', { x: lx + 16, y: ly + 2.8, 'font-size': 7.5, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: cv.clr }, `${cv.label} (${ctAtTh.toFixed(1)})`);
     ctDots.push({ dot, legEl, label: cv.label, mid, k });
     svg.appendChild(dot);
     svg.appendChild(legEl);
@@ -692,7 +705,7 @@ export function renderQpcrSvg(host, params) {
     else if (ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' || ev.key === 'PageDown') { ev.preventDefault(); applyThreshold(thFrac - step); }
   });
 
-  svg.appendChild(elSvg('text', { x: padL + 4, y: padT + 10, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
+  svg.appendChild(elSvg('text', { x: padL + 4, y: padT + 10, 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' },
     `E_alvo=${Number(params.effTarget || 100).toFixed(0)}% · E_ref=${Number(params.effRef || 100).toFixed(0)}% · NTC basal`));
 
   host.appendChild(svg);
@@ -723,14 +736,14 @@ export function renderBulmerSvg(host, sim) {
   [minVal, (minVal + maxVal) / 2, maxVal].forEach((v) => {
     const y = toY(v);
     svg.appendChild(elSvg('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: 'var(--border)', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: padL - 5, y: y + 3, 'text-anchor': 'end', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, v.toFixed(0)));
+    svg.appendChild(elSvg('text', { x: padL - 5, y: y + 3, 'text-anchor': 'end', 'font-size': 7.8, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, v.toFixed(0)));
   });
-  svg.appendChild(elSvg('text', { x: 11, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)', transform: `rotate(-90 11 ${(padT + plotH / 2).toFixed(1)})` }, 'Média Fenot.'));
+  svg.appendChild(elSvg('text', { x: 11, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)', transform: `rotate(-90 11 ${(padT + plotH / 2).toFixed(1)})` }, 'Média Fenot.'));
   [1.0, 0.5, 0.0].forEach((hv) => {
     const hy = toH2Y(hv);
-    svg.appendChild(elSvg('text', { x: W - padR + 5, y: (hy + 3).toFixed(1), 'text-anchor': 'start', 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, hv.toFixed(1)));
+    svg.appendChild(elSvg('text', { x: W - padR + 5, y: (hy + 3).toFixed(1), 'text-anchor': 'start', 'font-size': 7.5, 'font-family': 'var(--font-mono)', fill: 'var(--base-t)' }, hv.toFixed(1)));
   });
-  svg.appendChild(elSvg('text', { x: W - 8, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)', transform: `rotate(90 ${W - 8} ${(padT + plotH / 2).toFixed(1)})` }, 'h²(t)'));
+  svg.appendChild(elSvg('text', { x: W - 8, y: padT + plotH / 2, 'text-anchor': 'middle', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--base-t)', transform: `rotate(90 ${W - 8} ${(padT + plotH / 2).toFixed(1)})` }, 'h²(t)'));
 
   const naivePts = sim.series.map(s => `${toX(s.gen).toFixed(1)},${toY(s.meanNaive).toFixed(1)}`).join(' ');
   const bulmerPts = sim.series.map(s => `${toX(s.gen).toFixed(1)},${toY(s.meanBulmer).toFixed(1)}`).join(' ');
@@ -741,16 +754,16 @@ export function renderBulmerSvg(host, sim) {
 
   // Legenda SVG com traços reais
   svg.appendChild(elSvg('line', { x1: padL, y1: 12, x2: padL + 14, y2: 12, stroke: 'var(--accent)', 'stroke-width': 2.4 }));
-  svg.appendChild(elSvg('text', { x: padL + 18, y: 15, 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--accent)' }, `Bulmer (Vₐ −${sim.pctReduction}%)`));
+  svg.appendChild(elSvg('text', { x: padL + 18, y: 15, 'font-size': 7.8, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--accent)' }, `Bulmer (Vₐ −${sim.pctReduction}%)`));
   svg.appendChild(elSvg('line', { x1: 215, y1: 12, x2: 229, y2: 12, stroke: 'var(--base-t)', 'stroke-width': 1.9, 'stroke-dasharray': '3 2' }));
-  svg.appendChild(elSvg('text', { x: 233, y: 15, 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--base-t)' }, `h²(t) → ${sim.h2Final}`));
+  svg.appendChild(elSvg('text', { x: 233, y: 15, 'font-size': 7.8, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--base-t)' }, `h²(t) → ${sim.h2Final}`));
   svg.appendChild(elSvg('line', { x1: 356, y1: 12, x2: 370, y2: 12, stroke: 'var(--muted)', 'stroke-width': 1.7, 'stroke-dasharray': '5 3' }));
-  svg.appendChild(elSvg('text', { x: 374, y: 15, 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `Sem Bulmer (h²=${sim.h2Init})`));
+  svg.appendChild(elSvg('text', { x: 374, y: 15, 'font-size': 7.8, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `Sem Bulmer (h²=${sim.h2Init})`));
 
   [0, 2, 4, 6, 8, 10].forEach((g) => {
-    svg.appendChild(elSvg('text', { x: toX(g), y: H - 15, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, `G${g}`));
+    svg.appendChild(elSvg('text', { x: toX(g), y: H - 15, 'text-anchor': 'middle', 'font-size': 7.8, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, `G${g}`));
   });
-  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 3, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Geração de Seleção (t)'));
+  svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 3, 'text-anchor': 'middle', 'font-size': 7.8, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, 'Geração de Seleção (t)'));
   host.appendChild(svg);
 }
 
@@ -841,7 +854,7 @@ export function initNsgcBuilder({ exportSvgAsPng, serializeStandaloneSvg, downlo
         ln(ii3.x + R, ii3.y + 3, ii4.x - R, ii4.y + 3, 'var(--danger)', 1.9);
         svg.appendChild(elSvg('text', {
           x: mid2, y: ii3.y - 9, 'text-anchor': 'middle', 'font-size': 8, 'font-weight': 800,
-          'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)'
+          'font-family': 'var(--font-mono)', fill: 'var(--danger)'
         }, 'Consang. (=)'));
         ln(mid2, ii3.y + 3, mid2, barY2);
       } else {
@@ -856,7 +869,7 @@ export function initNsgcBuilder({ exportSvgAsPng, serializeStandaloneSvg, downlo
 
     // Rótulos de geração I, II, III
     [['I', 46], ['II', 122], ['III', 198]].forEach(([lbl, y]) => {
-      svg.appendChild(elSvg('text', { x: 24, y, 'font-size': 11, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, lbl));
+      svg.appendChild(elSvg('text', { x: 24, y, 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, lbl));
     });
 
     members.forEach((m) => {
@@ -895,14 +908,14 @@ export function initNsgcBuilder({ exportSvgAsPng, serializeStandaloneSvg, downlo
           // Desloca para quadrante inferior direito para zero colisão com a diagonal de falecimento
           g.appendChild(elSvg('path', { d: `M ${m.x + 30} ${m.y + 27} L ${m.x + 18} ${m.y + 16}`, stroke: 'var(--danger)', 'stroke-width': 2, 'stroke-linecap': 'round' }));
           g.appendChild(elSvg('polygon', { points: `${m.x + 16},${m.y + 14} ${m.x + 23},${m.y + 15} ${m.x + 18},${m.y + 21}`, fill: 'var(--danger)' }));
-          g.appendChild(elSvg('text', { x: m.x + 34, y: m.y + 31, 'font-size': 8.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'P'));
+          g.appendChild(elSvg('text', { x: m.x + 34, y: m.y + 31, 'font-size': 8.5, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--danger)' }, 'P'));
         } else {
           g.appendChild(elSvg('path', { d: `M ${m.x - 30} ${m.y + 27} L ${m.x - 18} ${m.y + 16}`, stroke: 'var(--danger)', 'stroke-width': 2, 'stroke-linecap': 'round' }));
           g.appendChild(elSvg('polygon', { points: `${m.x - 16},${m.y + 14} ${m.x - 23},${m.y + 15} ${m.x - 18},${m.y + 21}`, fill: 'var(--danger)' }));
-          g.appendChild(elSvg('text', { x: m.x - 36, y: m.y + 31, 'font-size': 8.5, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, 'P'));
+          g.appendChild(elSvg('text', { x: m.x - 36, y: m.y + 31, 'font-size': 8.5, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--danger)' }, 'P'));
         }
       }
-      g.appendChild(elSvg('text', { x: m.x, y: m.y + 29, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, m.id));
+      g.appendChild(elSvg('text', { x: m.x, y: m.y + 29, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'var(--font-mono)', fill: 'var(--muted)' }, m.id));
 
       const toggle = (shiftKey = false, altKey = false, viaKbd = false) => {
         const mode = shiftKey ? 'sex' : (altKey ? 'deceased' : activeTool);

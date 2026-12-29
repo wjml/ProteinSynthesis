@@ -295,18 +295,21 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
       termLiftT > 0.6 ? `<g pointer-events="none"><rect x="${(polX - 48).toFixed(1)}" y="166" width="96" height="18" rx="9" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.3"/><text x="${polX.toFixed(1)}" y="177.8" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--success)">Terminação ✓</text></g>` : ''
     );
 
-    // Cofator regulatório dinâmico: Código CTD (Ser5P iniciação -> Ser2P elongação/splicing) livre do pill RNA Pol II
+    // Cofator regulatório dinâmico: Código CTD (Ser5P iniciação -> Ser2P elongação/splicing) sem colisão com RNA Pol II
     if (isEuk && !isBasic && animStep > 0.1 && animStep <= ph.elongEnd + 0.5) {
       const ctdGlow = smoothstep(0.1, 0.9, animStep);
       const ctdX = Math.max(158, polX - 102);
       const ctdSer2 = animStep >= ph.elongEnd * 0.45;
+      const collidesPol = (ctdX + 34) > (polX - 60);
+      const pillY = collidesPol ? 64 : 44;
+      const dotY = collidesPol ? 84 : 66;
       enzLayer.push(
         `<g class="dogma-svg-hit" data-tx-hit="ctd" tabindex="0" role="button" aria-label="Código CTD da RNA Pol II (${ctdSer2 ? 'CTD-Ser2P' : 'CTD-Ser5P'})" opacity="${ctdGlow.toFixed(2)}">`,
-        `<path d="M ${(polX - 82).toFixed(1)} 72 Q ${(polX - 94).toFixed(1)} 64 ${ctdX.toFixed(1)} 66" fill="none" stroke="var(--enz-lig)" stroke-width="2.4" stroke-linecap="round"/>`,
-        `<circle cx="${ctdX.toFixed(1)}" cy="66" r="6.5" fill="var(--enz-lig)"/>`,
-        `<text x="${ctdX.toFixed(1)}" y="68.6" text-anchor="middle" font-size="7.5" font-weight="800" fill="var(--on-enz-lig)">P</text>`,
-        `<rect x="${(ctdX - 32).toFixed(1)}" y="44" width="64" height="15" rx="7.5" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1"/>`,
-        `<text x="${ctdX.toFixed(1)}" y="54" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${ctdSer2 ? 'CTD-Ser2P' : 'CTD-Ser5P'}</text>`,
+        `<path d="M ${(polX - 82).toFixed(1)} 72 Q ${(polX - 94).toFixed(1)} ${dotY - 2} ${ctdX.toFixed(1)} ${dotY}" fill="none" stroke="var(--enz-lig)" stroke-width="2.4" stroke-linecap="round"/>`,
+        `<circle cx="${ctdX.toFixed(1)}" cy="${dotY}" r="6.5" fill="var(--enz-lig)"/>`,
+        `<text x="${ctdX.toFixed(1)}" y="${(dotY + 2.6).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" fill="var(--on-enz-lig)">P</text>`,
+        `<rect x="${(ctdX - 32).toFixed(1)}" y="${pillY}" width="64" height="15" rx="7.5" fill="var(--surface)" stroke="var(--enz-lig)" stroke-width="1"/>`,
+        `<text x="${ctdX.toFixed(1)}" y="${pillY + 10}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--enz-lig)">${ctdSer2 ? 'CTD-Ser2P' : 'CTD-Ser5P'}</text>`,
         `</g>`
       );
     } else if (!isEuk && animStep < 2.2) {

@@ -33,18 +33,19 @@ export function build3dDefs(prefix = 's3d') {
   const p = String(prefix || 's3d').replace(/[^a-zA-Z0-9_-]/g, '');
   const parts = [];
 
-  // Gradientes radiais esféricos com foco especular superior-esquerdo (32%, 28%)
+  // Gradientes radiais esféricos com foco especular superior-esquerdo (32%, 28%) + 4ª parada bounce-light
   SPHERE_PALETTE.forEach(({ key, cssVar }) => {
     parts.push(
       `<radialGradient id="${p}-bead-${key}" cx="32%" cy="28%" r="72%" fx="30%" fy="26%">`,
       `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 42%, var(--svg-spec-hi, #ffffff))"/>`,
-      `  <stop offset="52%" stop-color="${cssVar}"/>`,
-      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 74%, var(--svg-shade-lo, #090d16))"/>`,
+      `  <stop offset="50%" stop-color="${cssVar}"/>`,
+      `  <stop offset="86%" stop-color="color-mix(in srgb, ${cssVar} 74%, var(--svg-shade-lo, #090d16))"/>`,
+      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 84%, var(--svg-spec-hi, #ffffff))"/>`,
       `</radialGradient>`
     );
   });
 
-  // Gradientes volumétricos lineares reforçados (v2) + radiais (foco 32%, 28%) + cilindros 3D para cápsulas e cromátides
+  // Gradientes volumétricos lineares reforçados (v2) + radiais (4 paradas) + cilindros 3D para cápsulas e cromátides
   VOL_PALETTE.forEach(({ key, cssVar }) => {
     parts.push(
       `<linearGradient id="${p}-vol-${key}" x1="0%" y1="0%" x2="0%" y2="100%">`,
@@ -54,8 +55,9 @@ export function build3dDefs(prefix = 's3d') {
       `</linearGradient>`,
       `<radialGradient id="${p}-rad-${key}" cx="32%" cy="28%" r="74%" fx="30%" fy="26%">`,
       `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 30%, var(--svg-spec-hi, #ffffff))"/>`,
-      `  <stop offset="55%" stop-color="color-mix(in srgb, ${cssVar} 24%, var(--surface))"/>`,
-      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 40%, var(--surface-alt))"/>`,
+      `  <stop offset="52%" stop-color="color-mix(in srgb, ${cssVar} 24%, var(--surface))"/>`,
+      `  <stop offset="86%" stop-color="color-mix(in srgb, ${cssVar} 40%, var(--surface-alt))"/>`,
+      `  <stop offset="100%" stop-color="color-mix(in srgb, ${cssVar} 32%, var(--svg-spec-hi, #ffffff))"/>`,
       `</radialGradient>`,
       `<linearGradient id="${p}-cyl-${key}" x1="0%" y1="0%" x2="100%" y2="0%">`,
       `  <stop offset="0%" stop-color="color-mix(in srgb, ${cssVar} 28%, var(--surface-alt))"/>`,
@@ -87,13 +89,23 @@ export function build3dDefs(prefix = 's3d') {
     `  <stop offset="0%" stop-color="color-mix(in srgb, var(--base-t) 36%, var(--surface))"/>`,
     `  <stop offset="100%" stop-color="color-mix(in srgb, var(--base-t) 18%, var(--surface))"/>`,
     `</radialGradient>`,
+    `<radialGradient id="${p}-rbc" cx="35%" cy="32%" r="68%">`,
+    `  <stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 48%, var(--svg-spec-hi, #ffffff))"/>`,
+    `  <stop offset="58%" stop-color="var(--danger)"/>`,
+    `  <stop offset="100%" stop-color="color-mix(in srgb, var(--danger) 72%, var(--svg-shade-lo, #090d16))"/>`,
+    `</radialGradient>`,
     `<radialGradient id="${p}-ao-cleft" cx="50%" cy="50%" r="55%">`,
     `  <stop offset="0%" stop-color="var(--svg-shadow-color, #0f172a)" stop-opacity="0.34"/>`,
     `  <stop offset="70%" stop-color="var(--svg-shadow-color, #0f172a)" stop-opacity="0.10"/>`,
     `  <stop offset="100%" stop-color="var(--svg-shadow-color, #0f172a)" stop-opacity="0"/>`,
     `</radialGradient>`,
-    `<filter id="${p}-shadow" x="-18%" y="-18%" width="140%" height="145%">`,
-    `  <feDropShadow dx="0" dy="2.2" stdDeviation="2.4" flood-color="var(--svg-shadow-color, #0f172a)" flood-opacity="0.22"/>`,
+    `<filter id="${p}-shadow" x="-20%" y="-20%" width="144%" height="150%">`,
+    `  <feDropShadow dx="0" dy="1.1" stdDeviation="1.0" flood-color="var(--svg-shadow-color, #0f172a)" flood-opacity="0.22"/>`,
+    `  <feDropShadow dx="0" dy="3.4" stdDeviation="3.8" flood-color="var(--svg-shadow-color, #0f172a)" flood-opacity="0.14"/>`,
+    `</filter>`,
+    `<filter id="${p}-glow" x="-30%" y="-30%" width="160%" height="160%">`,
+    `  <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="blur"/>`,
+    `  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>`,
     `</filter>`
   );
 
@@ -176,7 +188,8 @@ export function emit3dSphere(targetArr, {
   }
   targetArr.push(
     `<circle cx="${xStr}" cy="${yStr}" r="${rStr}" fill="${fill}" stroke="${isMut ? 'var(--danger)' : stroke}" stroke-width="${isMut ? Math.max(2, strokeWidth).toFixed(1) : strokeWidth}"${filterAttr}/>`,
-    `<circle cx="${(cx - r * 0.30).toFixed(1)}" cy="${(cy - r * 0.32).toFixed(1)}" r="${Math.max(1.4, r * 0.24).toFixed(1)}" fill="#ffffff" opacity="0.34" pointer-events="none"/>`
+    `<circle cx="${(cx - r * 0.30).toFixed(1)}" cy="${(cy - r * 0.32).toFixed(1)}" r="${Math.max(1.4, r * 0.24).toFixed(1)}" fill="var(--svg-spec-hi, #ffffff)" opacity="0.34" pointer-events="none"/>`,
+    `<path d="M ${(cx + r * 0.25).toFixed(1)} ${(cy + r * 0.72).toFixed(1)} A ${(r * 0.78).toFixed(1)} ${(r * 0.78).toFixed(1)} 0 0 0 ${(cx + r * 0.74).toFixed(1)} ${(cy + r * 0.22).toFixed(1)}" fill="none" stroke="var(--svg-spec-hi, #ffffff)" stroke-width="1.1" stroke-linecap="round" opacity="0.22" pointer-events="none"/>`
   );
   if (label) {
     targetArr.push(
@@ -217,12 +230,12 @@ export function emit3dCapsule(targetArr, {
   if (opacity < 0.99) targetArr.push(`<g opacity="${opStr}">`);
   targetArr.push(
     `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${width.toFixed(1)}" height="${height.toFixed(1)}" rx="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"${filterAttr}/>`,
-    `<rect x="${specX.toFixed(1)}" y="${specY.toFixed(1)}" width="${specW.toFixed(1)}" height="${specH.toFixed(1)}" rx="${(specH / 2).toFixed(1)}" fill="#ffffff" opacity="0.28" pointer-events="none"/>`
+    `<rect x="${specX.toFixed(1)}" y="${specY.toFixed(1)}" width="${specW.toFixed(1)}" height="${specH.toFixed(1)}" rx="${(specH / 2).toFixed(1)}" fill="var(--svg-spec-hi, #ffffff)" opacity="0.26" pointer-events="none"/>`
   );
   if (label && sublabel) {
     targetArr.push(
       `<text x="${(x + width / 2).toFixed(1)}" y="${(y + height * 0.44).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="800" font-family="var(--font-mono)" fill="${ink}">${label}</text>`,
-      `<text x="${(x + width / 2).toFixed(1)}" y="${(y + height * 0.78).toFixed(1)}" text-anchor="middle" font-size="${Math.max(6.4, fontSize - 1.5).toFixed(1)}" font-family="var(--font-mono)" fill="${ink}" opacity="0.90">${sublabel}</text>`
+      `<text x="${(x + width / 2).toFixed(1)}" y="${(y + height * 0.78).toFixed(1)}" text-anchor="middle" font-size="${Math.max(7.5, fontSize - 1.5).toFixed(1)}" font-family="var(--font-mono)" fill="${ink}" opacity="0.90">${sublabel}</text>`
     );
   } else if (label) {
     targetArr.push(
@@ -273,12 +286,14 @@ export function emit3dEnzymeBlob(targetArr, {
     ].join(' ');
     targetArr.push(
       `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"${filterAttr}/>`,
-      `<path d="M ${(xL + rx * 0.22).toFixed(1)} ${(cy - ry * 0.48).toFixed(1)} Q ${(cx - rx * 0.42).toFixed(1)} ${(yT + ry * 0.14).toFixed(1)} ${(cx - rx * 0.10).toFixed(1)} ${(pinchT + ry * 0.12).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.38" pointer-events="none"/>`
+      `<path d="M ${(xL + rx * 0.22).toFixed(1)} ${(cy - ry * 0.48).toFixed(1)} Q ${(cx - rx * 0.42).toFixed(1)} ${(yT + ry * 0.14).toFixed(1)} ${(cx - rx * 0.10).toFixed(1)} ${(pinchT + ry * 0.12).toFixed(1)}" fill="none" stroke="var(--svg-spec-hi, #ffffff)" stroke-width="2.2" stroke-linecap="round" opacity="0.36" pointer-events="none"/>`,
+      `<path d="M ${(cx + rx * 0.18).toFixed(1)} ${(pinchB - ry * 0.08).toFixed(1)} Q ${(cx + rx * 0.56).toFixed(1)} ${(yB - ry * 0.14).toFixed(1)} ${(xR - rx * 0.18).toFixed(1)} ${(cy + ry * 0.36).toFixed(1)}" fill="none" stroke="var(--svg-spec-hi, #ffffff)" stroke-width="1.4" stroke-linecap="round" opacity="0.20" pointer-events="none"/>`
     );
   } else {
     targetArr.push(
       `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"${filterAttr}/>`,
-      `<path d="M ${(cx - rx * 0.56).toFixed(1)} ${(cy - ry * 0.34).toFixed(1)} Q ${(cx - rx * 0.18).toFixed(1)} ${(cy - ry * 0.72).toFixed(1)} ${(cx + rx * 0.22).toFixed(1)} ${(cy - ry * 0.52).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round" opacity="0.38" pointer-events="none"/>`
+      `<path d="M ${(cx - rx * 0.56).toFixed(1)} ${(cy - ry * 0.34).toFixed(1)} Q ${(cx - rx * 0.18).toFixed(1)} ${(cy - ry * 0.72).toFixed(1)} ${(cx + rx * 0.22).toFixed(1)} ${(cy - ry * 0.52).toFixed(1)}" fill="none" stroke="var(--svg-spec-hi, #ffffff)" stroke-width="2.0" stroke-linecap="round" opacity="0.36" pointer-events="none"/>`,
+      `<path d="M ${(cx + rx * 0.14).toFixed(1)} ${(cy + ry * 0.68).toFixed(1)} Q ${(cx + rx * 0.56).toFixed(1)} ${(cy + ry * 0.58).toFixed(1)} ${(cx + rx * 0.72).toFixed(1)} ${(cy + ry * 0.18).toFixed(1)}" fill="none" stroke="var(--svg-spec-hi, #ffffff)" stroke-width="1.3" stroke-linecap="round" opacity="0.20" pointer-events="none"/>`
     );
   }
   if (label) {
@@ -288,7 +303,7 @@ export function emit3dEnzymeBlob(targetArr, {
   }
   if (sublabel) {
     targetArr.push(
-      `<text x="${cx.toFixed(1)}" y="${(cy + fontSize + 1.5).toFixed(1)}" text-anchor="middle" font-size="${Math.max(6.2, fontSize - 1.4).toFixed(1)}" font-family="var(--font-mono)" fill="${ink}" opacity="0.86">${sublabel}</text>`
+      `<text x="${cx.toFixed(1)}" y="${(cy + fontSize + 1.5).toFixed(1)}" text-anchor="middle" font-size="${Math.max(7.5, fontSize - 1.4).toFixed(1)}" font-family="var(--font-mono)" fill="${ink}" opacity="0.86">${sublabel}</text>`
     );
   }
   if (opacity < 0.99) targetArr.push(`</g>`);
@@ -507,7 +522,7 @@ export function emitTrnaCloverleaf(targetArr, {
     `<g${gAttrs} transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" opacity="${opVal.toFixed(2)}">`,
     upperOpen,
     `<path d="M -11 -27 H 11 V -11 C 24 -15 33 -7 30 3 C 28 11 16 9 10 4 V 13 Q 10 17 18 17 H ${halfBar.toFixed(1)} V 28 H ${(-halfBar).toFixed(1)} V 17 H -18 Q -10 17 -10 13 V 4 C -16 9 -28 11 -30 3 C -33 -7 -24 -15 -11 -11 Z" fill="color-mix(in srgb, ${clr} 26%, var(--surface))" stroke="${clr}" stroke-width="2.1" stroke-linejoin="round"${filterAttr}/>`,
-    `<path d="M -7.5 -24.5 V -10 C -17 -12 -24.5 -6 -23 1.5 C -22 5.5 -16 5.5 -11.5 2.5" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.4" stroke-linecap="round"/>`,
+    `<path d="M -7.5 -24.5 V -10 C -17 -12 -24.5 -6 -23 1.5 C -22 5.5 -16 5.5 -11.5 2.5" fill="none" stroke="var(--svg-spec-hi, #ffffff)" stroke-width="1.4" stroke-linecap="round" opacity="0.46"/>`,
     `<circle cx="19.5" cy="-1.5" r="4.0" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
     `<circle cx="-19.5" cy="-1.5" r="4.0" fill="color-mix(in srgb, ${clr} 18%, var(--surface))" stroke="${clr}" stroke-width="1" opacity="0.72"/>`,
     showLabels ? `<text x="0" y="-16.2" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="${clr}">CCA</text>` : '',
@@ -547,7 +562,8 @@ export function emitRibosomeSubunits(targetArr, {
     `<g${largeG} opacity="${largeOpacity}">`,
     `<path d="M ${(cx - rw).toFixed(1)} ${(mrnaY - 10).toFixed(1)} C ${(cx - rw - 4 * sc).toFixed(1)} ${(mrnaY - 58 * sc).toFixed(1)}, ${(cx - 26 * sc).toFixed(1)} ${domeTop.toFixed(1)}, ${(cx - tunW).toFixed(1)} ${domeTop.toFixed(1)} L ${(cx - tunW * 0.85).toFixed(1)} ${(domeTop + 18 * sc).toFixed(1)} L ${(cx + tunW * 0.85).toFixed(1)} ${(domeTop + 18 * sc).toFixed(1)} L ${(cx + tunW).toFixed(1)} ${domeTop.toFixed(1)} C ${(cx + 26 * sc).toFixed(1)} ${domeTop.toFixed(1)}, ${(cx + rw + 4 * sc).toFixed(1)} ${(mrnaY - 58 * sc).toFixed(1)}, ${(cx + rw).toFixed(1)} ${(mrnaY - 10).toFixed(1)} Z" fill="url(#${gradPrefix}-rad-accent)" stroke="var(--accent)" stroke-width="${(2.0 * sc).toFixed(2)}" filter="url(#${gradPrefix}-shadow)"/>`,
     `<rect x="${(cx - tunW * 0.92).toFixed(1)}" y="${(domeTop - 2 * sc).toFixed(1)}" width="${(tunW * 1.84).toFixed(1)}" height="${(21 * sc).toFixed(1)}" rx="${(4 * sc).toFixed(1)}" fill="var(--surface)" stroke="var(--border)" stroke-dasharray="2.5 2" stroke-width="0.9" opacity="0.72"/>`,
-    `<path d="M ${(cx - 38 * sc).toFixed(1)} ${(domeTop + 20 * sc).toFixed(1)} C ${(cx - 34 * sc).toFixed(1)} ${(domeTop + 8 * sc).toFixed(1)}, ${(cx - 22 * sc).toFixed(1)} ${(domeTop + 4 * sc).toFixed(1)}, ${(cx - 12 * sc).toFixed(1)} ${(domeTop + 4 * sc).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="2.0" stroke-linecap="round" opacity="0.38" pointer-events="none"/>`
+    `<path d="M ${(cx - 38 * sc).toFixed(1)} ${(domeTop + 20 * sc).toFixed(1)} C ${(cx - 34 * sc).toFixed(1)} ${(domeTop + 8 * sc).toFixed(1)}, ${(cx - 22 * sc).toFixed(1)} ${(domeTop + 4 * sc).toFixed(1)}, ${(cx - 12 * sc).toFixed(1)} ${(domeTop + 4 * sc).toFixed(1)}" fill="none" stroke="var(--svg-spec-hi, #ffffff)" stroke-width="2.0" stroke-linecap="round" opacity="0.36" pointer-events="none"/>`,
+    `<path d="M ${(cx + 18 * sc).toFixed(1)} ${(mrnaY - 14 * sc).toFixed(1)} Q ${(cx + 42 * sc).toFixed(1)} ${(mrnaY - 22 * sc).toFixed(1)} ${(cx + rw - 4 * sc).toFixed(1)} ${(mrnaY - 40 * sc).toFixed(1)}" fill="none" stroke="var(--svg-spec-hi, #ffffff)" stroke-width="1.4" stroke-linecap="round" opacity="0.20" pointer-events="none"/>`
   );
   if (showPockets) {
     const pkW = 30 * sc;
@@ -562,7 +578,7 @@ export function emitRibosomeSubunits(targetArr, {
       const lblX = lbl === 'P' ? (px - 10 * sc) : px;
       targetArr.push(
         `<rect x="${(px - pkW / 2).toFixed(1)}" y="${pkY.toFixed(1)}" width="${pkW.toFixed(1)}" height="${pkH.toFixed(1)}" rx="${(6 * sc).toFixed(1)}" fill="color-mix(in srgb, ${clr} 8%, var(--surface))" stroke="${clr}" stroke-width="1.1" stroke-dasharray="3 2" opacity="0.88"/>`,
-        sc >= 0.78 ? `<text x="${lblX.toFixed(1)}" y="${(pkY - 2.5 * sc).toFixed(1)}" text-anchor="middle" font-size="${(7.2 * Math.min(1, sc + 0.12)).toFixed(1)}" font-weight="800" font-family="var(--font-mono)" fill="${clr}">${lbl}</text>` : ''
+        sc >= 0.78 ? `<text x="${lblX.toFixed(1)}" y="${(pkY - 2.5 * sc).toFixed(1)}" text-anchor="middle" font-size="${Math.max(7.5, 7.5 * Math.min(1, sc + 0.12)).toFixed(1)}" font-weight="800" font-family="var(--font-mono)" fill="${clr}">${lbl}</text>` : ''
       );
     });
   }
@@ -573,8 +589,8 @@ export function emitRibosomeSubunits(targetArr, {
     `</g>`,
     `<g${smallG} opacity="${smallOpacity}">`,
     `<rect x="${(cx - 50 * sc).toFixed(1)}" y="${(mrnaY + 5).toFixed(1)}" width="${(100 * sc).toFixed(1)}" height="${(22 * sc).toFixed(1)}" rx="${(11 * sc).toFixed(1)}" fill="url(#${gradPrefix}-vol-lead)" stroke="var(--strand-lead)" stroke-width="${(1.8 * sc).toFixed(2)}" filter="url(#${gradPrefix}-shadow)"/>`,
-    `<line x1="${(cx - 32 * sc).toFixed(1)}" y1="${(mrnaY + 8.5).toFixed(1)}" x2="${(cx + 22 * sc).toFixed(1)}" y2="${(mrnaY + 8.5).toFixed(1)}" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.34"/>`,
-    smallLabel ? `<text x="${cx.toFixed(1)}" y="${(mrnaY + 19.5 * sc).toFixed(1)}" text-anchor="middle" font-size="${sc < 0.8 ? 6.8 : 7.5}" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${smallLabel}</text>` : '',
+    `<line x1="${(cx - 32 * sc).toFixed(1)}" y1="${(mrnaY + 8.5).toFixed(1)}" x2="${(cx + 22 * sc).toFixed(1)}" y2="${(mrnaY + 8.5).toFixed(1)}" stroke="var(--svg-spec-hi, #ffffff)" stroke-width="1.4" stroke-linecap="round" opacity="0.32"/>`,
+    smallLabel ? `<text x="${cx.toFixed(1)}" y="${(mrnaY + 19.5 * sc).toFixed(1)}" text-anchor="middle" font-size="7.5" font-weight="800" font-family="var(--font-mono)" fill="var(--strand-lead)">${smallLabel}</text>` : '',
     `</g>`
   );
 }

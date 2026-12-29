@@ -101,7 +101,7 @@ export function baseInk(base) {
  */
 export function emitContouredBase(targetArr, {
   x, span, yTip, relief, hw, sgn, base, col,
-  isPrimerHighlight = false, opacity = 1, fontSize = 7.4
+  isPrimerHighlight = false, opacity = 1, fontSize = 7.5
 }) {
   const hCenter = (yTip - span[1]) * sgn;
   if (hCenter < 3.0 || opacity <= 0.02) return;
@@ -127,7 +127,7 @@ export function emitContouredBase(targetArr, {
  */
 export function emitLocalRotatedBase(targetArr, {
   x, yAttach, angleDeg, hLen, relief, hw, sgn, base, col,
-  isPrimerHighlight = false, opacity = 1, fontSize = 7.4, maxAngle = 34
+  isPrimerHighlight = false, opacity = 1, fontSize = 7.5, maxAngle = 34
 }) {
   if (hLen < 3.0 || opacity <= 0.02) return;
   const clampedAng = Math.max(-maxAngle, Math.min(maxAngle, angleDeg));

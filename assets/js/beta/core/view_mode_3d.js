@@ -78,7 +78,9 @@ export function ensureViewModeCss() {
     '.ps-dual-stage[data-view-mode="both"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}',
     '.ps-dual-stage[data-view-mode="both"].is-stack-both{grid-template-columns:minmax(0,1fr);gap:8px}',
     '.ps-dual-stage[data-view-mode="both"]>.ps-dual-2d,.ps-dual-stage[data-view-mode="both"]>.ps-dual-3d{min-width:0;min-height:240px;border-radius:var(--radius-md)}',
-    '.ps-dual-stage[data-view-mode="both"]>.ps-dual-2d{border:1px solid var(--border-subtle);background:var(--surface);padding:4px;overflow:hidden}',
+    '.ps-dual-stage[data-view-mode="both"]>.ps-dual-2d{border:1px solid var(--border);background:radial-gradient(ellipse at 50% 42%,var(--surface) 52%,var(--bg));display:flex;align-items:center;justify-content:center;padding:4px;overflow:hidden}',
+    '.ps-dual-stage[data-view-mode="both"]>.ps-dual-2d.repl-labels-col{overflow-y:auto;align-items:flex-start;justify-content:flex-start}',
+    '.ps-dual-stage[data-view-mode="both"] .repl-fork-scroll{min-height:220px}',
     '.ps-dual-stage[data-view-mode="both"]>.three-stage-host{height:100%;min-height:270px}',
     '.ps-dual-stage[data-view-mode="both"].is-stack-both>.ps-dual-2d{min-height:175px}',
     '.ps-dual-stage[data-view-mode="both"].is-stack-both>.three-stage-host{height:240px;min-height:215px}',
@@ -101,7 +103,7 @@ export function ensureViewModeCss() {
     '@keyframes psMorph2dIn{0%{opacity:0;transform:perspective(1200px) rotateX(10deg) rotateY(-8deg) scale(.96)}100%{opacity:1;transform:perspective(1200px) rotateX(0deg) rotateY(0deg) scale(1)}}',
     '@keyframes psMorphBoth3dIn{0%{opacity:0;transform:translateY(8px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}',
     '@media (max-width:959px){.ps-dual-stage[data-view-mode="both"]{grid-template-columns:minmax(0,1fr);gap:8px}.ps-dual-stage[data-view-mode="both"]>.ps-dual-2d{min-height:185px}.ps-dual-stage[data-view-mode="both"]>.three-stage-host{height:255px;min-height:225px}}',
-    '@media (max-width:640px){.ps-viewmode-seg .ps-vm-btn{min-height:30px;padding:2px 6px;font-size:10.5px}.beta-dialog-xl .ps-dual-stage[data-view-mode="both"]{overflow-y:auto;max-height:56dvh;grid-template-rows:auto auto}.beta-dialog-xl .ps-dual-stage[data-view-mode="both"]>.ps-dual-2d{min-height:165px}.beta-dialog-xl .ps-dual-stage[data-view-mode="both"]>.three-stage-host{height:220px;min-height:210px}.ps-dual-stage[data-view-mode="3d"]>.three-stage-host{height:260px;min-height:220px}}',
+    '@media (max-width:640px){.ps-viewmode-seg .ps-vm-btn{min-height:38px;padding:4px 8px;font-size:11px}.beta-dialog-xl .ps-dual-stage[data-view-mode="both"]{overflow-y:visible;max-height:none;grid-template-rows:auto auto}.beta-dialog-xl .ps-dual-stage[data-view-mode="both"]>.ps-dual-2d{min-height:200px}.beta-dialog-xl .ps-dual-stage[data-view-mode="both"]>.three-stage-host{height:240px;min-height:220px}.ps-dual-stage[data-view-mode="3d"]>.three-stage-host{height:260px;min-height:220px}}',
     '@media (prefers-reduced-motion:reduce){.ps-dual-stage.is-morphing>*,.ps-dual-stage.is-morph-to-both>*{animation:none!important}}'
   ].join('');
   document.head.appendChild(st);
@@ -224,6 +226,7 @@ export function cancelDualStageMorph(pair) {
     pair._morphTimer = 0;
   }
   pair.wrap.classList.remove('is-morphing', 'is-morph-to-3d', 'is-morph-to-2d', 'is-morph-to-both');
+  pair.wrap.style.minHeight = '';
 }
 
 export function applyDualStageMode(pair, prevMode, nextMode, {
@@ -254,23 +257,26 @@ export function applyDualStageMode(pair, prevMode, nextMode, {
   };
 
   if (canAnim && prev === '2d' && next === '3d') {
+    const startH = wrap.getBoundingClientRect?.().height || 0;
+    if (startH > 120) wrap.style.minHeight = `${Math.round(startH)}px`;
     el2d.hidden = false;
     el2d.removeAttribute?.('hidden');
     el3d.hidden = false;
     el3d.removeAttribute?.('hidden');
-    wrap.classList.add('is-morphing', 'is-morph-to-3d');
     Promise.resolve(onBeforeShow3d?.()).then(() => {
       if (pair._morphToken !== token) return;
+      wrap.classList.add('is-morphing', 'is-morph-to-3d');
       onResize3d?.();
       onMorph3dFrom2d?.();
+      pair._morphTimer = setTimeout(() => {
+        if (pair._morphToken !== token) return;
+        wrap.classList.remove('is-morphing', 'is-morph-to-3d');
+        wrap.style.minHeight = '';
+        el2d.hidden = true;
+        el2d.setAttribute?.('hidden', '');
+        onResize3d?.();
+      }, 520);
     }).catch(() => {});
-    pair._morphTimer = setTimeout(() => {
-      if (pair._morphToken !== token) return;
-      wrap.classList.remove('is-morphing', 'is-morph-to-3d');
-      el2d.hidden = true;
-      el2d.setAttribute?.('hidden', '');
-      onResize3d?.();
-    }, 520);
     return;
   }
 
@@ -329,4 +335,38 @@ export function applyDualStageMode(pair, prevMode, nextMode, {
   } else {
     onAfterHide3d?.();
   }
+}
+
+export function mountLazyDual3dSlot({ anchorBtn, stage3dEl, hideEl, sourceId = '', ensureCtrl, getPayload } = {}) {
+  if (!anchorBtn || typeof ensureCtrl !== 'function') return null;
+  let ctrlPromise = null;
+  let mounted = false;
+  const loadCtrl = () => {
+    if (!ctrlPromise) ctrlPromise = Promise.resolve().then(() => ensureCtrl());
+    return ctrlPromise;
+  };
+  const sw = mountViewModeSwitch(anchorBtn, {
+    initialMode: getGlobalViewMode(),
+    onSelect: async (m) => {
+      const c = await loadCtrl();
+      mounted = true;
+      c?.setMode(m, getPayload?.(), { persist: true, animate: true });
+    }
+  });
+  const syncIfNeeded = (gMode) => {
+    sw?.sync(gMode);
+    if (mounted) return;
+    if (gMode !== '2d' && isElementEffectivelyVisible(stage3dEl?.parentElement || hideEl || anchorBtn)) {
+      loadCtrl().then((c) => {
+        mounted = true;
+        c?.syncWithGlobal?.(getPayload?.());
+      }).catch(() => {});
+    }
+  };
+  const unsub = subscribeGlobalViewMode(({ mode: gMode, sourceId: src }) => {
+    if (src && sourceId && src === sourceId) return;
+    syncIfNeeded(gMode);
+  });
+  syncIfNeeded(getGlobalViewMode());
+  return { sw, sync: () => syncIfNeeded(getGlobalViewMode()), unsub };
 }

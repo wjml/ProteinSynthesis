@@ -914,9 +914,8 @@ export function buildDogmaSceneLayers({
   const op5 = opPhase(4);
   foldParts.push(
     `<g class="dogma-svg-hit" data-dogma-hit-phase="4" tabindex="0" role="button" aria-label="Ampliar Fase 5: Dobramento Proteico 1ª a 4ª Ordem" opacity="${op5.toFixed(2)}">`,
-    `<text x="532" y="236" font-size="8.2" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)">5. ENOVELAMENTO PROTEICO CONTÍNUO (1ª → 2ª → 3ª → 4ª)</text>`,
-    `<rect x="532" y="246" width="480" height="142" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.2" filter="url(#dg3d-shadow)"/>`,
-    `<defs><clipPath id="dg3d-fold-clip"><rect x="532" y="246" width="480" height="142" rx="12"/></clipPath></defs>`
+    `<text x="532" y="236" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--accent)" stroke="var(--surface)" stroke-width="2.4" paint-order="stroke">5. ENOVELAMENTO PROTEICO CONTÍNUO (1ª → 2ª → 3ª → 4ª)</text>`,
+    `<rect x="532" y="246" width="480" height="142" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.2" filter="url(#dg3d-shadow)"/>`
   );
 
   const cxFold = 666;

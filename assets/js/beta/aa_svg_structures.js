@@ -62,13 +62,13 @@ const SIDE_CHAINS = {
     <polygon points="124,90 144,102 144,126 124,138 104,126 104,102" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>
     <circle cx="124" cy="114" r="12" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="4 3"/>`,
 
-  TYR: (c) => `
+  TYR: (c, ph = 7.4) => `
     <polyline points="110,62 110,76 124,86" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <text x="102" y="79" text-anchor="end" font-size="8" font-weight="700" fill="var(--muted)">CH₂</text>
     <polygon points="124,86 144,97 144,119 124,130 104,119 104,97" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/>
     <circle cx="124" cy="108" r="11" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 3"/>
     <line x1="124" y1="130" x2="124" y2="143" stroke="${c}" stroke-width="2.3"/>
-    <text x="124" y="155" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--danger)">OH</text>`,
+    <text x="124" y="155" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--danger)">${ph < 10.1 ? 'OH' : 'O⁻'}</text>`,
 
   TRP: (c) => `
     <polyline points="110,62 96,76 110,88" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
@@ -77,8 +77,7 @@ const SIDE_CHAINS = {
     <line x1="108" y1="93" x2="95" y2="101" stroke="${c}" stroke-width="1.9" stroke-linecap="round"/>
     <polygon points="130,98 154,98 166,116 154,134 130,134 122,122" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>
     <circle cx="144" cy="116" r="10" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-    <rect x="87" y="114" width="22" height="14" rx="4" fill="var(--surface)"/>
-    <text x="98" y="125" text-anchor="middle" font-size="10" font-weight="800" fill="var(--base-a)">NH</text>`,
+    <text x="98" y="125" text-anchor="middle" font-size="10" font-weight="800" fill="var(--base-a)" stroke="var(--surface)" stroke-width="3.2" paint-order="stroke">NH</text>`,
 
   PRO: (c) => `
     <polyline points="110,62 110,104 82,114 62,92 66,70" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
@@ -94,9 +93,9 @@ const SIDE_CHAINS = {
     <text x="72" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--danger)">OH</text>
     <text x="148" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="${c}">CH₃</text>`,
 
-  CYS: (c) => `
+  CYS: (c, ph = 7.4) => `
     <polyline points="110,62 110,94 132,110" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="146" y="116" text-anchor="middle" font-size="12" font-weight="800" fill="${c}">SH</text>
+    <text x="146" y="116" text-anchor="middle" font-size="12" font-weight="800" fill="${c}">${ph < 8.3 ? 'SH' : 'S⁻'}</text>
     <text x="110" y="138" text-anchor="middle" font-size="9" fill="var(--muted)">Forma pontes S–S</text>`,
 
   ASN: (c) => `
@@ -114,45 +113,43 @@ const SIDE_CHAINS = {
     <text x="76" y="138" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--danger)">O</text>
     <text x="148" y="138" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--base-a)">NH₂</text>`,
 
-  ASP: (c) => `
+  ASP: (c, ph = 7.4) => `
     <polyline points="110,62 124,80 110,98 134,114" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <text x="131" y="83" text-anchor="start" font-size="8" font-weight="700" fill="var(--muted)">CH₂</text>
     <line x1="110" y1="98" x2="86" y2="112" stroke="${c}" stroke-width="2.2"/>
     <line x1="112" y1="102" x2="88" y2="116" stroke="${c}" stroke-width="2.2"/>
     <text x="76" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">O</text>
-    <text x="146" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">O⁻</text>`,
+    <text x="146" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">${ph < 3.9 ? 'OH' : 'O⁻'}</text>`,
 
-  GLU: (c) => `
+  GLU: (c, ph = 7.4) => `
     <polyline points="110,62 110,86 128,100 110,116 134,132" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <line x1="110" y1="116" x2="86" y2="130" stroke="${c}" stroke-width="2.2"/>
     <line x1="112" y1="120" x2="88" y2="134" stroke="${c}" stroke-width="2.2"/>
     <text x="76" y="138" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">O</text>
-    <text x="146" y="138" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">O⁻</text>`,
+    <text x="146" y="138" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">${ph < 4.1 ? 'OH' : 'O⁻'}</text>`,
 
-  LYS: (c) => `
+  LYS: (c, ph = 7.4) => `
     <polyline points="110,62 110,84 128,96 110,110 128,124 114,138" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    <text x="110" y="152" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">NH₃⁺</text>`,
+    <text x="110" y="152" text-anchor="middle" font-size="11.5" font-weight="800" fill="${c}">${ph < 10.5 ? 'NH₃⁺' : 'NH₂'}</text>`,
 
-  ARG: (c) => `
+  ARG: (c, ph = 7.4) => `
     <polyline points="110,62 110,78 126,90 110,102 124,114" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
     <text x="138" y="119" text-anchor="middle" font-size="10.5" font-weight="800" fill="${c}">NH</text>
     <line x1="126" y1="122" x2="110" y2="134" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>
     <line x1="110" y1="134" x2="132" y2="145" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>
     <line x1="108" y1="132" x2="88" y2="143" stroke="${c}" stroke-width="2.0" stroke-linecap="round"/>
     <line x1="111" y1="136" x2="91" y2="147" stroke="${c}" stroke-width="2.0" stroke-linecap="round"/>
-    <text x="74" y="152" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">H₂N⁺</text>
+    <text x="74" y="152" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">${ph < 12.5 ? 'H₂N⁺' : 'HN'}</text>
     <text x="148" y="152" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">NH₂</text>`,
 
-  HIS: (c) => `
+  HIS: (c, ph = 7.4) => `
     <polyline points="110,62 96,76 110,88" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     <text x="89" y="79" text-anchor="end" font-size="8" font-weight="700" fill="var(--muted)">CH₂</text>
     <polygon points="110,88 132,102 124,128 96,128 88,102" fill="color-mix(in srgb, ${c} 12%, transparent)" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/>
     <line x1="112" y1="93" x2="127" y2="103" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>
     <line x1="94" y1="106" x2="100" y2="123" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>
-    <rect x="78" y="96" width="14" height="13" rx="3" fill="var(--surface)"/>
-    <text x="85" y="106" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">N</text>
-    <rect x="118" y="121" width="22" height="13" rx="3" fill="var(--surface)"/>
-    <text x="129" y="131" text-anchor="middle" font-size="10" font-weight="800" fill="${c}">NH</text>
+    <text x="85" y="106" text-anchor="middle" font-size="9.5" font-weight="800" fill="${c}" stroke="var(--surface)" stroke-width="3.2" paint-order="stroke">${ph < 6.0 ? 'NH⁺' : 'N'}</text>
+    <text x="129" y="131" text-anchor="middle" font-size="9.5" font-weight="800" fill="${c}" stroke="var(--surface)" stroke-width="3.2" paint-order="stroke">NH</text>
     <text x="110" y="152" text-anchor="middle" font-size="8.8" fill="var(--muted)">Imidazol (pKa ≈ 6,0)</text>`
 };
 
@@ -186,10 +183,20 @@ export function renderAminoAcidSvg(abbr, type = '', opts = null) {
   const c = resolveGroupColor(type);
   const ph = Number.isFinite(Number(opts?.pH)) ? Number(opts.pH) : 7.4;
   const isPro = code === 'PRO';
+  const isChiral = code !== 'GLY';
   const nLabel = isPro ? (ph < 10.6 ? '⁺H₂N' : 'HN') : (ph < 9.4 ? '⁺H₃N' : 'H₂N');
   const cLabel = ph <= 2.2 ? 'COOH' : 'COO⁻';
-  const phTag = ph <= 2.2 ? `pH ${ph.toFixed(1)} · CATIÔNICO` : (ph >= 9.4 ? `pH ${ph.toFixed(1)} · ANIÔNICO` : `pH ${ph.toFixed(1)} · ZWITTERION`);
-  const sideSvg = SIDE_CHAINS[code](c);
+  const pKaN = isPro ? 10.6 : 9.4;
+  let qApprox = (1 / (1 + Math.pow(10, ph - pKaN))) - (1 / (1 + Math.pow(10, 2.2 - ph)));
+  const rPka = { ASP: -3.9, GLU: -4.1, HIS: 6.0, CYS: -8.3, TYR: -10.1, LYS: 10.5, ARG: 12.5 }[code];
+  if (rPka !== undefined) {
+    if (rPka < 0) qApprox -= 1 / (1 + Math.pow(10, Math.abs(rPka) - ph));
+    else qApprox += 1 / (1 + Math.pow(10, ph - rPka));
+  }
+  const qStr = `${qApprox >= 0.05 ? '+' : ''}${Math.abs(qApprox) < 0.05 ? '0.0' : qApprox.toFixed(1)}`;
+  const stateLbl = ph <= 2.2 ? 'CATIÔNICO' : (ph >= 9.4 ? 'ANIÔNICO' : 'ZWITTERION');
+  const phTag = `pH ${ph.toFixed(1)} · ${stateLbl} (${qStr})`;
+  const sideSvg = SIDE_CHAINS[code](c, ph);
 
   // Gancho 100% lazy para o palco 3D de Aminoácidos (E1, somente quando aberto em #aa-dialog!)
   scheduleDialog3d();
@@ -200,11 +207,13 @@ export function renderAminoAcidSvg(abbr, type = '', opts = null) {
 
   return `<svg class="aa-vec-svg" viewBox="0 0 220 166" role="img" aria-label="${aria2d}">
     <rect x="4" y="4" width="212" height="158" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>
-    <text x="14" y="20" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${phTag}</text>
-    <text x="206" y="20" text-anchor="end" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="${c}">Grupo R</text>
-    <!-- Esqueleto peptídico α: ${nLabel} — Cα(H) — ${cLabel} -->
+    <rect x="40" y="74" width="140" height="84" rx="8" fill="color-mix(in srgb, ${c} 7%, var(--surface))" stroke="color-mix(in srgb, ${c} 22%, var(--border))" stroke-width="0.9"/>
+    <text x="14" y="20" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${phTag}</text>
+    <text x="206" y="20" text-anchor="end" font-size="8.2" font-weight="700" font-family="var(--font-mono)" fill="${c}">${isChiral ? 'L-Grupo R' : 'Grupo R'}</text>
+    <!-- Esqueleto peptídico α com estereoquímica L (dash Cα⋯H + wedge Cα→R) -->
     <line x1="68" y1="62" x2="152" y2="62" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round"/>
-    <line x1="110" y1="62" x2="110" y2="38" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="110" y1="62" x2="110" y2="38" stroke="var(--muted)" stroke-width="${isChiral ? '2.2' : '1.8'}"${isChiral ? ' stroke-dasharray="2.4 2.2"' : ''} stroke-linecap="round"/>
+    ${isChiral ? `<polygon points="110,62 106.5,76 113.5,76" fill="${c}" opacity="0.88"/>` : ''}
     <text x="110" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--muted)">H</text>
     <circle cx="110" cy="62" r="4.5" fill="var(--surface)" stroke="var(--fg)" stroke-width="2"/>
     <text x="122" y="54" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">Cα</text>

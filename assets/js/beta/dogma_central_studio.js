@@ -335,6 +335,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       svgEl.innerHTML = [
         `<defs>`,
         build3dDefs('dg3d'),
+        `  <clipPath id="dg3d-fold-clip"><rect x="532" y="246" width="480" height="142" rx="12"/></clipPath>`,
         `  <marker id="dogma-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--strand-lead)"/></marker>`,
         `  <marker id="dogma-arrow-fold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/></marker>`,
         `</defs>`,
