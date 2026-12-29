@@ -9,7 +9,8 @@
 
 import { computeRamachandranAngles } from '../pdb_ramachandran_engine.js';
 import { placeCylinderMatrix } from './mol_materials_3d.js';
-import { buildBishopRibbonGeometry } from './mol_primitives_3d.js';
+import { getMolGeomPool } from './mol_geom_pool_3d.js';
+import { buildBishopRibbonGeometry, buildOrganicSurfaceGeometry } from './mol_primitives_3d.js';
 
 const AA3_TYPE = {
   ALA: 'Apolar', VAL: 'Apolar', LEU: 'Apolar', ILE: 'Apolar', PRO: 'Apolar', PHE: 'Apolar', TRP: 'Apolar', MET: 'Apolar',
@@ -239,7 +240,7 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
       const geo = buildBishopRibbonGeometry(THREE, sampledPts, styles, radialSegs, { guideNormals });
       const mesh = new THREE.Mesh(geo, matBank.vertexRibbon);
       group.add(mesh);
-      ribbonEntries.push({ geo, sampleResItems, chIdx, ring: radialSegs + 1 });
+      ribbonEntries.push({ geo, sampleResItems, chIdx, ring: radialSegs });
     }
   }
 
@@ -288,65 +289,162 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
   instMesh.userData = { pickable: true, pickItems: metaList, instanceMeta: metaList };
   group.add(instMesh);
 
-  // 4b. Pontes Dissulfeto nativas (SSBOND) e Heteroátomos/Ligantes (HETATM)
+  // 4b. Pontes Dissulfeto nativas (SSBOND) e Ligantes HETATM Ball-and-Stick em 2 InstancedMeshes
+  const pool = getMolGeomPool(THREE);
+  let primarySiteAnchor = null;
+  let primarySiteLabel = '';
   if (Array.isArray(parsed?.ssBonds) && parsed.ssBonds.length) {
     const byKey = new Map(centered.map((c) => [`${c.res.chain || 'A'}:${c.res.resSeq}`, c.v]));
-    const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
     const ssMtx = new THREE.Matrix4();
     for (const sb of parsed.ssBonds) {
       const pA = byKey.get(sb.a);
       const pB = byKey.get(sb.b);
       if (pA && pB) {
-        const mesh = new THREE.Mesh(cylGeo, matBank.disulfide);
+        const mesh = new THREE.Mesh(pool.cylUnit, matBank.disulfide);
         placeCylinderMatrix(THREE, ssMtx, pA, pB, 0.085);
         mesh.applyMatrix4(ssMtx);
         mesh.userData = { pickable: true, pickMeta: { kind: 'ssbond', label: `Ponte S–S (${sb.a} — ${sb.b})`, title: 'Ponte Dissulfeto (SSBOND)', subtitle: `${sb.a} ↔ ${sb.b}`, body: 'Ligação covalente entre cisteínas registrada no arquivo PDB/mmCIF.' } };
         group.add(mesh);
+        if (!primarySiteAnchor) {
+          primarySiteAnchor = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+          primarySiteLabel = `Ponte S–S (${sb.a})`;
+        }
       }
     }
   }
   if (Array.isArray(parsed?.hetAtoms) && parsed.hetAtoms.length) {
     const METALS = new Set(['ZN', 'MG', 'FE', 'CA', 'MN', 'CU', 'NA', 'K']);
-    const hetGeo = new THREE.SphereGeometry(0.20, 12, 10);
-    const hohGeo = new THREE.SphereGeometry(0.09, 8, 6);
-    for (const h of parsed.hetAtoms.slice(0, 160)) {
+    const CPK_HEX = { C: '#64748b', N: '#2563eb', O: '#dc2626', S: '#eab308', P: '#f97316', FE: '#d97706', ZN: '#6366f1', MG: '#16a34a' };
+    const filteredHet = parsed.hetAtoms.slice(0, 180).filter((h) => {
       const rn = String(h.resName || '').toUpperCase();
-      const isWater = rn === 'HOH' || rn === 'WAT';
-      if (isWater && detailLevel === 'basic') continue;
-      const v = new THREE.Vector3((h.x - cx) * scale, (h.y - cy) * scale, (h.z - cz) * scale);
-      const mat = isWater ? matBank.polar : (rn === 'HEM' ? matBank.hbHeme : (METALS.has(rn) ? matBank.hbIron : matBank.atpGlow));
-      const hm = new THREE.Mesh(isWater ? hohGeo : hetGeo, mat);
-      hm.position.copy(v);
-      hm.userData = { pickable: true, pickMeta: { kind: 'hetatm', label: `${isWater ? 'Água' : 'Ligante'} ${rn} (${h.name})`, title: `HETATM ${rn}`, subtitle: `Átomo ${h.name} · Cadeia ${h.chain}`, body: isWater ? 'Molécula de água cristalográfica.' : 'Cofator, íon metálico ou ligante ligado à estrutura 3D.' } };
-      group.add(hm);
+      return !(detailLevel === 'basic' && (rn === 'HOH' || rn === 'WAT'));
+    });
+    if (filteredHet.length) {
+      const hetItems = [];
+      const hetByGroup = new Map();
+      const hetMeta = [];
+      for (const h of filteredHet) {
+        const rn = String(h.resName || '').toUpperCase();
+        const isWater = rn === 'HOH' || rn === 'WAT';
+        const el = String(h.element || h.name || 'C').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 2);
+        const v = new THREE.Vector3((h.x - cx) * scale, (h.y - cy) * scale, (h.z - cz) * scale);
+        const r = isWater ? 0.09 : (METALS.has(rn) || METALS.has(el) ? 0.24 : 0.16);
+        const colHex = isWater ? matBank.palette.polar : (rn === 'HEM' && el === 'C' ? '#dc2626' : (CPK_HEX[el] || CPK_HEX[el[0]] || '#f59e0b'));
+        const entry = { h, rn, isWater, v, r, col: new THREE.Color(colHex) };
+        hetItems.push(entry);
+        hetMeta.push({
+          kind: 'hetatm',
+          label: `${isWater ? 'Água' : 'Ligante'} ${rn} (${h.name})`,
+          title: `HETATM ${rn}`,
+          subtitle: `Átomo ${h.name} · Cadeia ${h.chain}`,
+          body: isWater ? 'Molécula de água cristalográfica.' : 'Cofator, íon metálico ou ligante ligado à estrutura 3D.'
+        });
+        if (!isWater) {
+          const gk = `${h.chain || ''}:${h.resSeq ?? ''}:${rn}`;
+          if (!hetByGroup.has(gk)) hetByGroup.set(gk, []);
+          hetByGroup.get(gk).push(entry);
+        }
+      }
+      const hetAtomInst = new THREE.InstancedMesh(pool.sphereLow, matBank.basePlate, hetItems.length);
+      const hMtx = new THREE.Matrix4();
+      const hQ = new THREE.Quaternion();
+      const hSc = new THREE.Vector3();
+      for (let i = 0; i < hetItems.length; i++) {
+        hSc.setScalar(hetItems[i].r);
+        hMtx.compose(hetItems[i].v, hQ, hSc);
+        hetAtomInst.setMatrixAt(i, hMtx);
+        hetAtomInst.setColorAt(i, hetItems[i].col);
+      }
+      hetAtomInst.instanceMatrix.needsUpdate = true;
+      if (hetAtomInst.instanceColor) hetAtomInst.instanceColor.needsUpdate = true;
+      hetAtomInst.userData = { pickable: true, pickItems: hetMeta };
+      group.add(hetAtomInst);
+
+      // Ligações covalentes intra-ligante (0.4–1.95 Å reais) em 1 único InstancedMesh
+      const bondPairs = [];
+      let bestGrp = null;
+      for (const list of hetByGroup.values()) {
+        if (!bestGrp || list.length > bestGrp.length) bestGrp = list;
+        for (let i = 0; i < list.length; i++) {
+          for (let j = i + 1; j < list.length; j++) {
+            const dReal = Math.hypot(list[i].h.x - list[j].h.x, list[i].h.y - list[j].h.y, list[i].h.z - list[j].h.z);
+            if (dReal >= 0.4 && dReal <= 1.95) bondPairs.push([list[i].v, list[j].v]);
+          }
+        }
+      }
+      if (bondPairs.length) {
+        const hetBondInst = new THREE.InstancedMesh(pool.cylUnit, matBank.backbone, bondPairs.length);
+        for (let i = 0; i < bondPairs.length; i++) {
+          placeCylinderMatrix(THREE, hMtx, bondPairs[i][0], bondPairs[i][1], 0.052);
+          hetBondInst.setMatrixAt(i, hMtx);
+        }
+        hetBondInst.instanceMatrix.needsUpdate = true;
+        group.add(hetBondInst);
+      }
+      if (bestGrp?.length) {
+        const cent = new THREE.Vector3();
+        bestGrp.forEach((e) => cent.add(e.v));
+        cent.multiplyScalar(1 / bestGrp.length);
+        primarySiteAnchor = cent;
+        primarySiteLabel = `Ligante ${bestGrp[0].rn}`;
+      }
     }
   }
 
-  // Halo 3D de destaque para seleção bidirecional (PDB <-> Ramachandran / mutResIdx)
+  // 4c. Superfície molecular Fresnel + Corte Transversal em advanced + cartoon
+  if (detailLevel === 'advanced' && repr === 'cartoon' && centered.length >= 8) {
+    const lobes = [];
+    const stride = Math.max(2, Math.floor(centered.length / 10));
+    for (let i = 0; i < centered.length; i += stride) {
+      const p = centered[i].v;
+      const rad = p.length();
+      if (rad > 0.25) lobes.push({ dir: [p.x / rad, p.y / rad, p.z / rad], r: Math.min(5.8, rad + 0.95), sharp: 2.3 });
+    }
+    if (lobes.length) {
+      const surf = new THREE.Mesh(
+        buildOrganicSurfaceGeometry(THREE, lobes, 3),
+        matBank.makeEnzymeShell(matBank.palette.accent, { rimHex: matBank.palette.iridescentEnd, opacity: 0.09, vertexColors: true })
+      );
+      surf.renderOrder = 2;
+      group.add(surf);
+      group.userData.supportsCutaway = true;
+      group.userData.cutawayOffset = 0.25;
+    }
+  }
+
+  // Halo 3D de destaque + até 6 contatos espaciais (<= 5 Å) para seleção bidirecional (PDB <-> Ramachandran)
   const highlightRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.075, 10, 24), matBank.atpGlow);
   highlightRing.visible = false;
   group.add(highlightRing);
+  const contactInst = new THREE.InstancedMesh(pool.cylUnit, matBank.hbondSolid, 6);
+  contactInst.visible = false;
+  group.add(contactInst);
   if (Number.isInteger(mutResIdx) && mutResIdx >= 0 && mutResIdx < centered.length) {
     highlightRing.position.copy(centered[mutResIdx].v);
     highlightRing.visible = true;
   }
+  group.userData._THREE = THREE;
   group.userData.highlightRing = highlightRing;
+  group.userData.contactInst = contactInst;
+  group.userData.pdbScale = scale;
   group.userData.centeredCoords = centered.map((c) => c.v.clone());
   group.userData._pdbCache = { centered, chainOrder, instMesh, ribbonEntries };
 
-  // 5. Legenda cromática + Rótulos 3D + Foco Guiado
+  // 5. Legenda cromática + Rótulos 3D + Foco Guiado (inclui Ligante/SSBOND se presente)
   const pal = matBank.palette;
   const firstPt = centered[0].v;
   const lastPt = centered[centered.length - 1].v;
   group.userData.annotations = [
-    { id: 'pdb-n', anchor: firstPt.clone(), label: 'N-Terminal', basicLabel: 'Início (N)', colorHex: pal.basic, priority: 1, cameraFocus: { target: firstPt.clone(), radius: 5.2 } },
-    { id: 'pdb-c', anchor: lastPt.clone(), label: 'C-Terminal', basicLabel: 'Fim (C)', colorHex: pal.danger, priority: 1, cameraFocus: { target: lastPt.clone(), radius: 5.2 } }
+    { id: 'pdb-n', anchor: firstPt.clone(), label: 'N-Terminal', basicLabel: 'Início (N)', colorHex: pal.basic, priority: 1, cameraFocus: { target: firstPt.clone(), radius: 5.2, theta: -0.35, phi: 1.18 } },
+    { id: 'pdb-c', anchor: lastPt.clone(), label: 'C-Terminal', basicLabel: 'Fim (C)', colorHex: pal.danger, priority: 1, cameraFocus: { target: lastPt.clone(), radius: 5.2, theta: 0.45, phi: 1.18 } },
+    ...(primarySiteAnchor ? [{ id: 'pdb-site', anchor: primarySiteAnchor.clone(), label: primarySiteLabel, colorHex: pal.warn, priority: 1, cameraFocus: { target: primarySiteAnchor.clone(), radius: 4.8, theta: 0.62, phi: 1.10 } }] : [])
   ];
   group.userData.legend = buildPdbLegend(colorMode, pal, chainOrder);
   group.userData.focusPresets = [
-    { label: 'Visão Geral', target: [0, 0, 0], radius: 13 },
-    { label: 'N-Term', target: firstPt.clone(), radius: 5.5, advancedOnly: true },
-    { label: 'C-Term', target: lastPt.clone(), radius: 5.5, advancedOnly: true }
+    { label: 'Visão Geral', target: [0, 0, 0], radius: 13, theta: 0.42, phi: 1.24 },
+    ...(primarySiteAnchor ? [{ label: primarySiteLabel, target: primarySiteAnchor.clone(), radius: 4.8, theta: 0.62, phi: 1.10 }] : []),
+    { label: 'N-Term', target: firstPt.clone(), radius: 5.5, theta: -0.35, phi: 1.18, advancedOnly: true },
+    { label: 'C-Term', target: lastPt.clone(), radius: 5.5, theta: 0.45, phi: 1.18, advancedOnly: true }
   ];
 
   return group;
@@ -368,13 +466,30 @@ export function updatePdb3dState(group, parsed, { colorMode = 'chain' } = {}, TH
     if (!colAttr) continue;
     const arr = colAttr.array;
     let ptr = 0;
-    for (let s = 0; s < entry.sampleResItems.length; s++) {
+    const nSamples = entry.sampleResItems.length;
+    for (let s = 0; s < nSamples; s++) {
       const col = colorForResidue(THREE, entry.sampleResItems[s].res, entry.chIdx, colorMode, matBank.palette);
       for (let j = 0; j < entry.ring; j++) {
-        arr[ptr++] = col.r;
-        arr[ptr++] = col.g;
-        arr[ptr++] = col.b;
+        if (ptr + 2 < arr.length) {
+          arr[ptr++] = col.r;
+          arr[ptr++] = col.g;
+          arr[ptr++] = col.b;
+        }
       }
+    }
+    // Atualizar tampas finais (N-term e C-term)
+    const capVerts = entry.ring + 1;
+    const firstCol = colorForResidue(THREE, entry.sampleResItems[0].res, entry.chIdx, colorMode, matBank.palette);
+    const lastCol = colorForResidue(THREE, entry.sampleResItems[nSamples - 1].res, entry.chIdx, colorMode, matBank.palette);
+    for (let k = 0; k < capVerts && ptr + 2 < arr.length; k++) {
+      arr[ptr++] = firstCol.r * 0.94;
+      arr[ptr++] = firstCol.g * 0.94;
+      arr[ptr++] = firstCol.b * 0.94;
+    }
+    for (let k = 0; k < capVerts && ptr + 2 < arr.length; k++) {
+      arr[ptr++] = lastCol.r * 0.94;
+      arr[ptr++] = lastCol.g * 0.94;
+      arr[ptr++] = lastCol.b * 0.94;
     }
     colAttr.needsUpdate = true;
   }
@@ -385,12 +500,45 @@ export function updatePdb3dState(group, parsed, { colorMode = 'chain' } = {}, TH
 export function highlightPdbResidue(group, resIdx) {
   const ring = group?.userData?.highlightRing;
   const coords = group?.userData?.centeredCoords;
+  const contactInst = group?.userData?.contactInst;
+  const THREE = group?.userData?._THREE;
   if (!ring || !coords) return null;
   if (!Number.isInteger(resIdx) || resIdx < 0 || resIdx >= coords.length) {
     ring.visible = false;
+    if (contactInst) contactInst.visible = false;
     return null;
   }
-  ring.position.copy(coords[resIdx]);
+  const pt = coords[resIdx];
+  ring.position.copy(pt);
+  if (THREE && coords.length > 1) {
+    const prev = coords[Math.max(0, resIdx - 1)];
+    const next = coords[Math.min(coords.length - 1, resIdx + 1)];
+    const tang = new THREE.Vector3().subVectors(next, prev);
+    if (tang.lengthSq() > 1e-6) {
+      ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tang.normalize());
+    }
+  }
   ring.visible = true;
-  return coords[resIdx];
+  if (contactInst && THREE) {
+    const maxDist = 5.0 * (group.userData.pdbScale || 0.25);
+    const mtx = new THREE.Matrix4();
+    const zeroSc = new THREE.Vector3(0, 0, 0);
+    const qId = new THREE.Quaternion();
+    const upV = new THREE.Vector3(0, 1, 0);
+    let used = 0;
+    for (let j = 0; j < coords.length && used < 6; j++) {
+      if (Math.abs(j - resIdx) <= 2) continue;
+      if (pt.distanceTo(coords[j]) <= maxDist) {
+        placeCylinderMatrix(THREE, mtx, pt, coords[j], 0.028);
+        contactInst.setMatrixAt(used++, mtx);
+      }
+    }
+    for (let k = used; k < 6; k++) {
+      mtx.compose(upV, qId, zeroSc);
+      contactInst.setMatrixAt(k, mtx);
+    }
+    contactInst.instanceMatrix.needsUpdate = true;
+    contactInst.visible = used > 0;
+  }
+  return pt;
 }

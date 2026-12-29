@@ -107,7 +107,8 @@ test('v168: cenas P1 (Proteína curta/HbS/Insulina+DTT, PDB HELIX/Cα, Cutaway, 
 
   const ribo = buildRibosome3dScene(THREE, { org: 'euk', stepIdx: 0, detailLevel: 'advanced' }, bank);
   assert.equal(ribo.userData.supportsCutaway, true);
-  assert.ok(!ribo.userData.annotations.some((a) => a.id === 'ribo-e'), 'E-site label hidden when stepIdx === 0');
+  const riboE = ribo.userData.annotations.find((a) => a.id === 'ribo-e');
+  assert.ok(!riboE || riboE.visibleWhen?.() === false, 'E-site label hidden when stepIdx === 0');
 
   const tx = buildTranscription3dScene(THREE, { org: 'euk', step: 6, phases: { spliceAttack: 5, done: 10 }, detailLevel: 'advanced' }, bank);
   assert.equal(tx.userData.supportsCutaway, true);

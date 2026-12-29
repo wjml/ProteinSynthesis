@@ -9,6 +9,8 @@
  *   Ribossomo 80S/70S estilo ChimeraX (câmara frontal aberta + Braço L1 + PTC + túnel)
  */
 
+import { placeCylinderMatrix } from './mol_materials_3d.js';
+import { getMolGeomPool } from './mol_geom_pool_3d.js';
 import { buildOrganicSurfaceGeometry } from './mol_primitives_3d.js';
 import { smoothstep } from '../dna_glyphs.js';
 
@@ -54,6 +56,38 @@ export function applyActorPresence(obj, enterT, exitT = 0, {
   return presence;
 }
 
+const tubeScratchByThree = new WeakMap();
+function getTubeScratch(THREE) {
+  let s = tubeScratchByThree.get(THREE);
+  if (!s) {
+    s = {
+      P: new THREE.Vector3(),
+      pPrev: new THREE.Vector3(),
+      pNext: new THREE.Vector3(),
+      T: new THREE.Vector3(),
+      prevT: new THREE.Vector3(),
+      N: new THREE.Vector3(),
+      B: new THREE.Vector3(),
+      q: new THREE.Quaternion(),
+      mtx: new THREE.Matrix4(),
+      sc: new THREE.Vector3(),
+      dir: new THREE.Vector3(),
+      perp: new THREE.Vector3(),
+      pNorm: new THREE.Vector3(),
+      helixAxis: new THREE.Vector3(),
+      mid: new THREE.Vector3(),
+      p1: new THREE.Vector3(),
+      p2: new THREE.Vector3(),
+      basisMtx: new THREE.Matrix4(),
+      zeroSc: new THREE.Vector3(0, 0, 0),
+      idQ: new THREE.Quaternion(),
+      upY: new THREE.Vector3(0, 1, 0)
+    };
+    tubeScratchByThree.set(THREE, s);
+  }
+  return s;
+}
+
 export function updateCurveTubeGeometry(THREE, mesh, pts, radius = 0.10, segs = 40, radialSegs = 9) {
   if (!mesh) return;
   if (!pts || pts.length < 2) {
@@ -64,25 +98,37 @@ export function updateCurveTubeGeometry(THREE, mesh, pts, radius = 0.10, segs = 
   const curve = new THREE.CatmullRomCurve3(pts);
   const expectedVerts = (effSegs + 1) * (radialSegs + 1);
   const existingPos = mesh.geometry?.attributes?.position;
-  // Atualização in-place do Float32Array quando a topologia do tubo coincide (zero GC churn no rAF!)
+  // Transporte paralelo de Bishop in-place (zero pinches de Frenet e zero GC churn no rAF)
   if (existingPos && existingPos.count === expectedVerts && mesh.geometry?.userData?._tubeSig === `${effSegs}:${radialSegs}`) {
-    const frames = curve.computeFrenetFrames(effSegs, false);
-    const P = new THREE.Vector3();
-    const N = new THREE.Vector3();
-    const B = new THREE.Vector3();
+    const s = getTubeScratch(THREE);
     let ptr = 0;
     const arr = existingPos.array;
+    const eps = 0.5 / effSegs;
     for (let i = 0; i <= effSegs; i++) {
-      curve.getPointAt(i / effSegs, P);
-      N.copy(frames.normals[i]);
-      B.copy(frames.binormals[i]);
+      const u = i / effSegs;
+      curve.getPointAt(u, s.P);
+      curve.getPointAt(Math.max(0, u - eps), s.pPrev);
+      curve.getPointAt(Math.min(1, u + eps), s.pNext);
+      s.T.subVectors(s.pNext, s.pPrev);
+      if (s.T.lengthSq() < 1e-8) s.T.set(1, 0, 0);
+      else s.T.normalize();
+      if (i === 0) {
+        s.N.set(0, 1, 0);
+        if (Math.abs(s.N.dot(s.T)) > 0.92) s.N.set(1, 0, 0);
+        s.N.addScaledVector(s.T, -s.N.dot(s.T)).normalize();
+      } else {
+        s.q.setFromUnitVectors(s.prevT, s.T);
+        s.N.applyQuaternion(s.q).normalize();
+      }
+      s.prevT.copy(s.T);
+      s.B.crossVectors(s.T, s.N).normalize();
       for (let j = 0; j <= radialSegs; j++) {
         const v = (j / radialSegs) * Math.PI * 2;
         const sin = Math.sin(v);
         const cos = -Math.cos(v);
-        arr[ptr++] = P.x + radius * (cos * N.x + sin * B.x);
-        arr[ptr++] = P.y + radius * (cos * N.y + sin * B.y);
-        arr[ptr++] = P.z + radius * (cos * N.z + sin * B.z);
+        arr[ptr++] = s.P.x + radius * (cos * s.N.x + sin * s.B.x);
+        arr[ptr++] = s.P.y + radius * (cos * s.N.y + sin * s.B.y);
+        arr[ptr++] = s.P.z + radius * (cos * s.N.z + sin * s.B.z);
       }
     }
     existingPos.needsUpdate = true;
@@ -100,36 +146,155 @@ export function updateCurveTubeGeometry(THREE, mesh, pts, radius = 0.10, segs = 
   mesh.visible = true;
 }
 
+export function collectDnaPairInstances(THREE, acc, { pA, pB, b1 = 'A', b2 = 'T', axisDir = null, col1, col2, isBasic = false, isAdv = false, nextPA = null, nextPB = null } = {}) {
+  if (!pA || !pB) return;
+  const s = getTubeScratch(THREE);
+  s.dir.subVectors(pB, pA);
+  const dist = s.dir.length();
+  if (!Number.isFinite(dist) || dist < 0.12) return;
+  s.dir.multiplyScalar(1 / dist);
+  if (axisDir && axisDir.lengthSq?.() > 1e-5) s.helixAxis.copy(axisDir).normalize();
+  else s.helixAxis.set(1, 0, 0);
+  s.perp.crossVectors(s.dir, s.helixAxis);
+  if (s.perp.lengthSq() < 1e-4) s.perp.crossVectors(s.dir, s.upY);
+  if (s.perp.lengthSq() < 1e-4) s.perp.set(0, 0, 1);
+  s.perp.normalize();
+  s.pNorm.crossVectors(s.perp, s.dir).normalize();
+  s.basisMtx.makeBasis(s.dir, s.pNorm, s.perp);
+  const quat = new THREE.Quaternion().setFromRotationMatrix(s.basisMtx);
+
+  const isPur1 = b1 === 'A' || b1 === 'G';
+  const split = isBasic ? 0.50 : (isPur1 ? 0.58 : 0.42);
+  const mid = new THREE.Vector3().lerpVectors(pA, pB, split);
+  const len1 = Math.max(0.12, pA.distanceTo(mid) - (isBasic ? 0.04 : 0.09));
+  const len2 = Math.max(0.12, pB.distanceTo(mid) - (isBasic ? 0.04 : 0.09));
+  const it1 = {
+    pos: new THREE.Vector3().addVectors(pA, mid).multiplyScalar(0.5),
+    quat,
+    scale: new THREE.Vector3(len1, isPur1 ? 0.11 : 0.095, isBasic ? 0.20 : (isPur1 ? 0.34 : 0.25)),
+    color: col1
+  };
+  const it2 = {
+    pos: new THREE.Vector3().addVectors(pB, mid).multiplyScalar(0.5),
+    quat,
+    scale: new THREE.Vector3(len2, !isPur1 ? 0.11 : 0.095, isBasic ? 0.20 : (!isPur1 ? 0.34 : 0.25)),
+    color: col2
+  };
+  if (isPur1) { acc.pur.push(it1); acc.pyr.push(it2); }
+  else { acc.pyr.push(it1); acc.pur.push(it2); }
+
+  if (!isBasic && acc.hb) {
+    const hbCount = (b1 === 'G' || b1 === 'C') ? 3 : 2;
+    for (let h = 0; h < hbCount; h++) {
+      const off = (h - (hbCount - 1) / 2) * 0.085;
+      acc.hb.push([
+        mid.clone().addScaledVector(s.dir, -0.085).addScaledVector(s.perp, off),
+        mid.clone().addScaledVector(s.dir, 0.085).addScaledVector(s.perp, off)
+      ]);
+    }
+  }
+  if (isAdv && acc.po && nextPA && nextPB && pA.distanceTo(nextPA) < 1.35) {
+    acc.po.push(new THREE.Vector3().addVectors(pA, nextPA).multiplyScalar(0.5));
+    acc.po.push(new THREE.Vector3().addVectors(pB, nextPB).multiplyScalar(0.5));
+  }
+}
+
+export function flushDnaPairInstances(THREE, { purInst = null, pyrInst = null, hbInst = null, poInst = null }, acc) {
+  const s = getTubeScratch(THREE);
+  const writePlates = (inst, list) => {
+    if (!inst) return;
+    const cap = inst.count;
+    const n = Math.min(cap, list.length);
+    for (let i = 0; i < n; i++) {
+      const it = list[i];
+      s.mtx.compose(it.pos, it.quat, it.scale);
+      inst.setMatrixAt(i, s.mtx);
+      if (it.color) inst.setColorAt(i, it.color);
+    }
+    for (let i = n; i < cap; i++) {
+      s.mtx.compose(s.upY, s.idQ, s.zeroSc);
+      inst.setMatrixAt(i, s.mtx);
+    }
+    inst.instanceMatrix.needsUpdate = true;
+    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+  };
+  writePlates(purInst, acc.pur || []);
+  writePlates(pyrInst, acc.pyr || []);
+  if (hbInst && acc.hb) {
+    const cap = hbInst.count;
+    const n = Math.min(cap, acc.hb.length);
+    for (let i = 0; i < n; i++) {
+      placeCylinderMatrix(THREE, s.mtx, acc.hb[i][0], acc.hb[i][1], 0.022);
+      hbInst.setMatrixAt(i, s.mtx);
+    }
+    for (let i = n; i < cap; i++) {
+      s.mtx.compose(s.upY, s.idQ, s.zeroSc);
+      hbInst.setMatrixAt(i, s.mtx);
+    }
+    hbInst.instanceMatrix.needsUpdate = true;
+  }
+  if (poInst && acc.po) {
+    const cap = poInst.count;
+    const n = Math.min(cap, acc.po.length);
+    s.sc.set(0.10, 0.10, 0.10);
+    for (let i = 0; i < n; i++) {
+      s.mtx.compose(acc.po[i], s.idQ, s.sc);
+      poInst.setMatrixAt(i, s.mtx);
+    }
+    for (let i = n; i < cap; i++) {
+      s.mtx.compose(s.upY, s.idQ, s.zeroSc);
+      poInst.setMatrixAt(i, s.mtx);
+    }
+    poInst.instanceMatrix.needsUpdate = true;
+  }
+}
+
 export function buildHelicaseRingGroup(THREE, matBank, { isEuk = false, detailLevel = 'intermediate' } = {}) {
   const grp = new THREE.Group();
   const isBasic = detailLevel === 'basic';
   const isCb = Boolean(matBank.palette?.cbSafe);
-  const matA = matBank.makeBioDomainMat(isCb ? '#d55e00' : '#dc2626', { roughness: 0.34, sheen: 0.50, vertexColors: false });
-  const matB = matBank.makeBioDomainMat(isCb ? '#e69f00' : '#fb7185', { roughness: 0.36, sheen: 0.45, vertexColors: false });
-  const subGeo = THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.16, 0.24, 6, 12) : new THREE.SphereGeometry(0.22, 14, 10);
+  const matA = matBank.makeBioDomainMat(isCb ? '#d55e00' : '#dc2626', { roughness: 0.34, sheen: 0.50, vertexColors: true });
+  const matB = matBank.makeBioDomainMat(isCb ? '#e69f00' : '#fb7185', { roughness: 0.36, sheen: 0.45, vertexColors: true });
+  const collarMat = matBank.makeBioDomainMat(isCb ? '#b45309' : '#9f1239', { roughness: 0.42, sheen: 0.38, vertexColors: false });
+  const lobeGeo = buildOrganicSurfaceGeometry(THREE, [
+    { dir: [0.3, 0.9, 0.2], r: 0.32, sharp: 1.8 },
+    { dir: [-0.3, -0.7, -0.2], r: 0.26, sharp: 1.9 }
+  ], isBasic ? 2 : 2);
   const meta = {
     kind: 'helicase',
     label: isEuk ? 'Helicase CMG (desenrola B-DNA · ATP)' : 'Helicase DnaB (hexâmero · ATP)',
     title: isEuk ? 'Helicase CMG' : 'Helicase DnaB',
     subtitle: 'Rompe pontes de H com hidrólise de ATP',
-    body: 'Anel hexamérico em espiral que desliza pela forquilha separando as duas fitas parentais.'
+    body: 'Anel hexamérico em escada espiral (lock-washer) com colar N-terminal e domínios AAA+ ATPase separando as duas fitas parentais.'
   };
+  const atpDots = [];
+  // 6 subunidades em escada espiral (lock-washer)
   for (let s = 0; s < 6; s++) {
     const a = (s * Math.PI) / 3;
-    const sub = new THREE.Mesh(subGeo, s % 2 === 0 ? matA : matB);
-    sub.position.set((s - 2.5) * 0.065, Math.cos(a) * 0.86, Math.sin(a) * 0.86);
+    const xStep = (s - 2.5) * 0.09;
+    const sub = new THREE.Mesh(lobeGeo, s % 2 === 0 ? matA : matB);
+    sub.position.set(xStep, Math.cos(a) * 0.84, Math.sin(a) * 0.84);
     sub.rotation.x = a;
+    sub.scale.set(0.76, 0.92, 0.72);
     sub.userData = { pickable: true, pickMeta: meta };
     grp.add(sub);
     if (!isBasic && s % 2 === 0) {
-      const atp = new THREE.Mesh(new THREE.SphereGeometry(0.10, 10, 8), matBank.atpGlow);
-      atp.position.set((s - 2.5) * 0.065, Math.cos(a + 0.52) * 0.96, Math.sin(a + 0.52) * 0.96);
+      const atp = new THREE.Mesh(getMolGeomPool(THREE).sphereLow, matBank.atpGlow);
+      atp.scale.setScalar(0.11);
+      atp.position.set(xStep + 0.05, Math.cos(a + 0.52) * 0.96, Math.sin(a + 0.52) * 0.96);
       grp.add(atp);
+      atpDots.push(atp);
     }
   }
-  const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.08, 10, 28), matBank.disulfide);
+  // Colar N-terminal posterior + anel catalítico central
+  const nCollar = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.095, 10, 28), collarMat);
+  nCollar.rotation.y = Math.PI / 2;
+  nCollar.position.x = -0.26;
+  const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.065, 10, 28), matBank.disulfide);
   coreRing.rotation.y = Math.PI / 2;
-  grp.add(coreRing);
+  coreRing.position.x = 0.10;
+  grp.add(nCollar, coreRing);
+  grp.userData.atpDots = atpDots;
   return grp;
 }
 
@@ -155,7 +320,7 @@ export function buildTopoisomeraseGroup(THREE, matBank, { isEuk = false, detailL
   const jawGeo = buildOrganicSurfaceGeometry(THREE, [
     { dir: [0, 0.8, 0.4], r: 0.48, sharp: 1.8 },
     { dir: [0, -0.6, 0.5], r: 0.42, sharp: 1.9 }
-  ], isBasic ? 1 : 2);
+  ], isBasic ? 2 : 3);
   const jawTop = new THREE.Mesh(jawGeo, bodyMat);
   jawTop.position.set(0, 0.96, 0.42);
   jawTop.scale.set(0.85, 0.72, 0.92);
@@ -198,10 +363,11 @@ export function buildDnaPolHandGroup(THREE, matBank, { colorHex = null, isEuk = 
   };
 
   // Palma (base catalítica posterior)
+  const handDet = isBasic ? 2 : 3;
   const palm = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
     { dir: [0, -0.8, -0.4], r: 0.54, sharp: 1.7 },
     { dir: [0.5, -0.3, -0.6], r: 0.48, sharp: 1.8 }
-  ], isBasic ? 1 : 2), domMat);
+  ], handDet), domMat);
   palm.position.set(0, -0.18, -0.34);
   palm.scale.set(1.15, 0.78, 0.72);
   palm.userData = { pickable: true, pickMeta: meta };
@@ -210,7 +376,7 @@ export function buildDnaPolHandGroup(THREE, matBank, { colorHex = null, isEuk = 
   const fingers = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
     { dir: [0.8, 0.6, 0.2], r: 0.48, sharp: 1.9 },
     { dir: [0.3, 0.9, -0.2], r: 0.44, sharp: 1.8 }
-  ], isBasic ? 1 : 2), accentMat);
+  ], handDet), accentMat);
   fingers.position.set(0.36, 0.34, -0.06);
   fingers.scale.set(0.95, 0.85, 0.72);
   fingers.userData = { pickable: true, pickMeta: meta };
@@ -219,7 +385,7 @@ export function buildDnaPolHandGroup(THREE, matBank, { colorHex = null, isEuk = 
   const thumb = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
     { dir: [-0.8, 0.5, 0.3], r: 0.46, sharp: 1.9 },
     { dir: [-0.4, 0.8, -0.1], r: 0.40, sharp: 1.8 }
-  ], isBasic ? 1 : 2), domMat);
+  ], handDet), domMat);
   thumb.position.set(-0.34, 0.28, 0.08);
   thumb.scale.set(0.88, 0.82, 0.72);
   thumb.userData = { pickable: true, pickMeta: meta };
@@ -305,26 +471,41 @@ export function buildRnaPolClawGroup(THREE, matBank, { isEuk = true, detailLevel
   const frontShell = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
     { dir: [0, 0.55, 0.85], r: 1.25, sharp: 1.6 },
     { dir: [0, -0.55, 0.85], r: 1.20, sharp: 1.6 }
-  ], isBasic ? 1 : 2), frontGlassMat);
+  ], isBasic ? 2 : 3), frontGlassMat);
   frontShell.position.set(0.05, 0, 0.55);
   frontShell.scale.set(1.36, 1.08, 0.36);
   frontShell.renderOrder = 2;
 
   grp.add(backBody, jawTop, jawBot, frontShell);
 
-  // Bridge Helix atravessando o canal + sítio ativo Mg²⁺
+  // Bridge Helix espiralada + funil secundário de entrada de NTPs + sítio ativo Mg²⁺
   if (!isBasic) {
-    const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.55, 10), matBank.chains[4]);
-    bridge.position.set(0.28, 0, -0.28);
+    const bhPts = [];
+    for (let k = 0; k < 14; k++) {
+      const u = k / 13;
+      const a = u * Math.PI * 5;
+      bhPts.push(new THREE.Vector3(0.28 + Math.cos(a) * 0.11, -0.76 + u * 1.52, -0.28 + Math.sin(a) * 0.11));
+    }
+    const bridge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bhPts), 24, 0.075, 8, false), matBank.chains[4]);
     bridge.rotation.z = 0.22;
     grp.add(bridge);
+
+    const ntpFunnel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.30, 0.72, 12, 1, true),
+      matBank.makeEnzymeShell(pal.strandLead, { rimHex: pal.iridescentEnd, opacity: 0.22 })
+    );
+    ntpFunnel.position.set(0.28, -0.82, 0.22);
+    ntpFunnel.rotation.z = -0.18;
+    ntpFunnel.renderOrder = 2;
+    grp.add(ntpFunnel);
   }
   const mg = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), matBank.atpGlow);
   mg.position.set(0.22, -0.14, 0.12);
   grp.add(mg);
 
-  // Cauda CTD (Euk) ou Fator σ⁷⁰ desacoplável (Prok)
+  // Cauda CTD + marcadores Ser5-P / Ser2-P (Euk) ou Fator σ⁷⁰ desacoplável (Prok)
   let sigmaGroup = null;
+  const ctdPhosphos = [];
   if (!isBasic) {
     if (isEuk) {
       const ctdCurve = new THREE.CatmullRomCurve3([
@@ -333,6 +514,16 @@ export function buildRnaPolClawGroup(THREE, matBank, { isEuk = true, detailLevel
         new THREE.Vector3(-2.25, 1.28, 0.05)
       ]);
       grp.add(new THREE.Mesh(new THREE.TubeGeometry(ctdCurve, 18, 0.065, 8, false), matBank.disulfide));
+      const pool = getMolGeomPool(THREE);
+      for (const u of [0.35, 0.62, 0.88]) {
+        const pt = ctdCurve.getPointAt(u);
+        const ph = new THREE.Mesh(pool.sphereLow, matBank.atpGlow);
+        ph.position.copy(pt).add(new THREE.Vector3(0, 0.14, 0.08));
+        ph.scale.setScalar(0.10);
+        ph.visible = false;
+        grp.add(ph);
+        ctdPhosphos.push(ph);
+      }
     } else {
       sigmaGroup = new THREE.Group();
       const sigMat = matBank.makeBioDomainMat(pal.warn, { roughness: 0.38, sheen: 0.45, vertexColors: true });
@@ -350,6 +541,7 @@ export function buildRnaPolClawGroup(THREE, matBank, { isEuk = true, detailLevel
   grp.userData.jawBot = jawBot;
   grp.userData.mg = mg;
   grp.userData.sigmaGroup = sigmaGroup;
+  grp.userData.ctdPhosphos = ctdPhosphos;
   return grp;
 }
 
@@ -400,7 +592,7 @@ export function buildRibosomeSculptedGroup(THREE, matBank, { isEuk = true, detai
     { dir: [-0.95, 0.45, 0.35], r: 0.72, sharp: 2.1 },
     { dir: [-0.40, -0.65, 0.30], r: 0.54, sharp: 2.0 },
     { dir: [0.35, 0.20, -0.40], r: 0.48, sharp: 1.9 }
-  ], isBasic ? 1 : 2), stalkMat);
+  ], det), stalkMat);
   l1Stalk.position.set(-2.02, -0.14, -0.26);
   l1Stalk.scale.set(0.68, 0.96, 0.58);
   l1Stalk.rotation.z = 0.22;
@@ -412,7 +604,7 @@ export function buildRibosomeSculptedGroup(THREE, matBank, { isEuk = true, detai
     { dir: [0.95, 0.65, 0.25], r: 0.78, sharp: 2.2 },
     { dir: [0.35, -0.55, 0.20], r: 0.46, sharp: 2.1 },
     { dir: [-0.40, 0.15, -0.35], r: 0.44, sharp: 1.9 }
-  ], isBasic ? 1 : 2), stalkMat);
+  ], det), stalkMat);
   pStalk.position.set(2.04, -0.02, -0.26);
   pStalk.scale.set(0.74, 0.88, 0.52);
   pStalk.rotation.z = -0.28;
@@ -424,31 +616,50 @@ export function buildRibosomeSculptedGroup(THREE, matBank, { isEuk = true, detai
     { dir: [0, 0.8, 0.8], r: 1.55, sharp: 1.7 },
     { dir: [-0.8, 0, 0.8], r: 1.45, sharp: 1.8 },
     { dir: [0.8, 0, 0.8], r: 1.45, sharp: 1.8 }
-  ], isBasic ? 1 : 2), shellMat);
+  ], isBasic ? 2 : 3), shellMat);
   frontVeil.position.set(0, 0.05, 0.52);
   frontVeil.scale.set(1.18, 0.78, 0.42);
   frontVeil.renderOrder = 2;
   largeSub.add(frontVeil);
 
-  // Túnel de saída polipeptídico translúcido contrastado
+  // Túnel de saída polipeptídico anatômico (boca PTC → constrição uL4/uL22 → vestíbulo superior)
   if (!isBasic) {
-    const tunnel = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32, 0.40, 2.08, 14, 1, true),
-      matBank.makeEnzymeShell(pal.warn, { rimHex: pal.iridescentEnd, opacity: 0.22 })
-    );
-    tunnel.position.set(0.12, 0.88, -0.06);
-    tunnel.renderOrder = 2;
-    largeSub.add(tunnel);
+    const tunnelMat = matBank.makeEnzymeShell(pal.warn, { rimHex: pal.iridescentEnd, opacity: 0.22 });
+    const tunLower = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.42, 0.96, 14, 1, true), tunnelMat);
+    tunLower.position.set(0.12, 0.36, -0.06);
+    tunLower.renderOrder = 2;
+    const tunUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.24, 1.12, 14, 1, true), tunnelMat);
+    tunUpper.position.set(0.12, 1.40, -0.06);
+    tunUpper.renderOrder = 2;
+    largeSub.add(tunLower, tunUpper);
+    if (detailLevel === 'advanced') {
+      const uL4Ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.055, 8, 20), matBank.chains[2]);
+      uL4Ring.rotation.x = Math.PI / 2;
+      uL4Ring.position.set(0.12, 0.84, -0.06);
+      largeSub.add(uL4Ring);
+    }
   }
 
-  // Hélices de rRNA 28S/23S visíveis na parede interna (advanced)
+  // Hélices de rRNA 28S/23S + placas de r-proteínas periféricas (estilo Goodsell/PDB-101 em advanced)
   if (detailLevel === 'advanced') {
     const rrnaPts = [];
     for (let k = 0; k < 14; k++) {
       const a = (k / 13) * Math.PI * 1.8 - 0.9;
       rrnaPts.push(new THREE.Vector3(Math.sin(a) * 1.62, 0.12 + Math.cos(a * 2) * 0.42, -0.58 + Math.cos(a) * 0.25));
     }
-    largeSub.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rrnaPts), 28, 0.06, 8, false), matBank.chains[5] || matBank.polar));
+    largeSub.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rrnaPts), 28, 0.065, 8, false), matBank.chains[5] || matBank.polar));
+    const rProtMat = matBank.makeBioDomainMat(pal.strandLag || pal.apolar, { roughness: 0.46, sheen: 0.35, vertexColors: false });
+    const rpGeo = getMolGeomPool(THREE).sphereLow;
+    for (const [rx, ry, rz] of [[-1.35, 0.65, -0.52], [1.35, 0.70, -0.52], [-0.85, -0.35, -0.62], [0.95, -0.30, -0.62]]) {
+      const rp = new THREE.Mesh(rpGeo, rProtMat);
+      rp.position.set(rx, ry, rz);
+      rp.scale.set(0.28, 0.22, 0.18);
+      largeSub.add(rp);
+    }
+    const ptcMg = new THREE.Mesh(rpGeo, matBank.hbIron);
+    ptcMg.scale.setScalar(0.11);
+    ptcMg.position.set(0.12, -0.36, 0.24);
+    largeSub.add(ptcMg);
   }
 
   // Centro Peptidil Transferase (PTC) dourado

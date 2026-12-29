@@ -531,23 +531,28 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       insBodyEl.appendChild(ul);
     }
 
-    const built = buildDogmaSceneLayers({
-      dna, mrna, model, ss, residues, mutIdx, mutAaIdx,
-      isEuk, isBasic, showRt: st.showRt, progress: p, phaseIdx
-    });
+    const nowTs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const skipSvgFrame = st.playing && dogmaViewMode === 'both' && (nowTs - lastSvgPlayTs) < 33;
+    if (!skipSvgFrame) {
+      if (st.playing && dogmaViewMode === 'both') lastSvgPlayTs = nowTs;
+      const built = buildDogmaSceneLayers({
+        dna, mrna, model, ss, residues, mutIdx, mutAaIdx,
+        isEuk, isBasic, showRt: st.showRt, progress: p, phaseIdx
+      });
 
-    const envKey = `${isEuk ? 'euk' : 'prok'}|${isBasic ? 'basic' : 'full'}`;
-    dgPool.renderStaticLayer('env', envKey, () => built.env);
-    dgPool.patchLayer('dnaBack', () => built.dnaBack);
-    dgPool.patchLayer('rungsBack', () => built.rungsBack);
-    dgPool.patchLayer('rungs', () => built.rungs);
-    dgPool.patchLayer('halo', () => built.halo);
-    dgPool.patchLayer('dnaFront', () => built.dnaFront);
-    dgPool.patchLayer('rna', () => built.rna);
-    dgPool.patchLayer('npc', () => built.npc);
-    dgPool.patchLayer('ribo', () => built.ribo);
-    dgPool.patchLayer('fold', () => built.fold);
-    dgPool.renderStaticLayer('rt', `${st.showRt ? '1' : '0'}|${isEuk ? 'euk' : 'prok'}`, () => built.rt);
+      const envKey = `${isEuk ? 'euk' : 'prok'}|${isBasic ? 'basic' : 'full'}`;
+      dgPool.renderStaticLayer('env', envKey, () => built.env);
+      dgPool.patchLayer('dnaBack', () => built.dnaBack);
+      dgPool.patchLayer('rungsBack', () => built.rungsBack);
+      dgPool.patchLayer('rungs', () => built.rungs);
+      dgPool.patchLayer('halo', () => built.halo);
+      dgPool.patchLayer('dnaFront', () => built.dnaFront);
+      dgPool.patchLayer('rna', () => built.rna);
+      dgPool.patchLayer('npc', () => built.npc);
+      dgPool.patchLayer('ribo', () => built.ribo);
+      dgPool.patchLayer('fold', () => built.fold);
+      dgPool.renderStaticLayer('rt', `${st.showRt ? '1' : '0'}|${isEuk ? 'euk' : 'prok'}`, () => built.rt);
+    }
 
     if (!st.camTween) {
       applyViewBox(getTargetBox());
@@ -555,12 +560,14 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     syncCamButton();
     if (is3dVisible(dogmaViewMode)) {
       renderDogma3d({
-        dna, mrna, residues, mutIdx, progress: p, phaseIdx, isEuk, showRt: st.showRt,
+        dna, mrna, residues, ss, mutIdx, mutAaIdx, progress: p, phaseIdx, isEuk, showRt: st.showRt,
         isSickle: Boolean(model.isSickleMode),
         quaternaryKind: model.quaternaryKind || 'dimer'
       });
     }
   };
+
+  let lastSvgPlayTs = 0;
 
   const dogmaView3dBtn = document.getElementById('dogma-view-3d-btn');
   const dogmaStage3dEl = document.getElementById('dogma-stage-3d');
@@ -838,11 +845,16 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       st.zoomedPhase = null;
       st.camMode = 'overview';
       syncCamButton();
+      if (is3dVisible(dogmaViewMode)) dogmaStage3d?.resetCamera?.(false);
       if (!st.playing) animateTransition({ targetP: st.progress, targetBox: OVERVIEW_BOX, dur: 380 });
       return;
     }
     st.camMode = st.camMode === 'overview' ? 'follow' : 'overview';
     syncCamButton();
+    if (is3dVisible(dogmaViewMode)) {
+      if (st.camMode === 'overview') dogmaStage3d?.resetCamera?.(false);
+      else dogmaStage3d?.focusOn?.({ target: [0, 0.15, 0], radius: 9.8 });
+    }
     const targetBox = getTargetBox();
     if (!st.playing) animateTransition({ targetP: st.progress, targetBox, dur: 400 });
   });
@@ -935,6 +947,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   resetBtn?.addEventListener('click', () => {
     st.zoomedPhase = null;
     syncCamButton();
+    if (is3dVisible(dogmaViewMode)) dogmaStage3d?.resetCamera?.(false);
     animateTransition({ targetP: 0, targetBox: OVERVIEW_BOX, dur: 340 });
   });
 

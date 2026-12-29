@@ -11,9 +11,11 @@
 import { placeCylinderMatrix } from './mol_materials_3d.js';
 import {
   buildBishopRibbonGeometry,
+  updateBishopRibbonInPlace,
   buildOrganicSurfaceGeometry,
   buildDashedBondsInstanced,
-  buildPorphyrinHemeGroup
+  buildPorphyrinHemeGroup,
+  buildLipidBilayerInstanced
 } from './mol_primitives_3d.js';
 import { clamp, smoothstep, remap } from './mol_choreo_3d.js';
 
@@ -213,8 +215,8 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
       { label: 'Cadeia α3', colorHex: pal.strandLag }
     ];
     group.userData.focusPresets = [
-      { label: 'Visão Geral', target: [0, 0, 0], radius: 13.5 },
-      { label: 'Tripla-Hélice', target: [0, 0, 0], radius: 6.2 }
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 13.5, theta: 0.42, phi: 1.24 },
+      { label: 'Tripla-Hélice', target: [0, 0, 0], radius: 6.2, theta: 1.52, phi: 1.55 }
     ];
     return;
   }
@@ -275,8 +277,8 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
       { id: 'ins-ss', anchor: [-1.1, 0.1, 0.3], label: hasDtt ? 'Tióis –SH (DTT)' : 'Pontes S–S', colorHex: goldCol, priority: 2 }
     ];
     group.userData.focusPresets = [
-      { label: 'Visão Geral', target: [0, 0, 0], radius: 12.2 },
-      { label: 'Pontes S–S', target: [-1.1, 0.1, 0.3], radius: 5.5 }
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 12.2, theta: 0.42, phi: 1.24 },
+      { label: 'Pontes S–S', target: [-1.1, 0.1, 0.3], radius: 5.5, theta: 0.25, phi: 1.15 }
     ];
     return;
   }
@@ -328,16 +330,29 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
       return pts;
     };
 
-    const buildTetramer = (centerX, centerY, centerZ, rotY = 0) => {
+    const buildTetramer = (centerX, centerY, centerZ, rotY = 0, trackAllostery = false) => {
       const tet = new THREE.Group();
       tet.position.set(centerX, centerY, centerZ);
       tet.rotation.y = rotY;
+      const dimerA = new THREE.Group();
+      const dimerB = new THREE.Group();
+      tet.add(dimerA, dimerB);
+      const relAngle = shiftT * 0.26;
+      const bpgGap = shiftT * 0.22;
+      dimerA.rotation.y = -relAngle * 0.5;
+      dimerB.rotation.y = relAngle * 0.5;
+      dimerA.position.x = -bpgGap;
+      dimerB.position.x = bpgGap;
+      if (trackAllostery) {
+        group.userData.hbAnim = { tet, dimerA, dimerB, isSickle };
+      }
       subOffsets.forEach((s, si) => {
+        const hostDimer = (si === 0 || si === 2) ? dimerA : dimerB;
         const dockPos = si === 0
           ? s.pos
           : [s.pos[0] * (1 + spread * 0.42), s.pos[1] * (1 + spread * 0.35), s.pos[2] * (1 + spread * 0.42)];
         const pts = buildGlobinFold(dockPos, s.pocketDir, si);
-        addBishopChain(THREE, tet, pts, s.hex, {
+        addBishopChain(THREE, hostDimer, pts, s.hex, {
           w: 0.22, h: 0.08, segs: 96,
           pickMeta: {
             kind: 'subunit',
@@ -357,7 +372,7 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
           dockPos[2] + s.pocketDir[2] * 0.55
         );
         hemeGrp.rotation.set(0.55 + si * 0.2, si * 0.35, 0.15);
-        tet.add(hemeGrp);
+        hostDimer.add(hemeGrp);
 
         if (isSickle && si >= 2) {
           const v6 = new THREE.Mesh(valGeo, matBank.hbVal6);
@@ -372,24 +387,38 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
               body: 'A Valina apolar encaixa-se no bolso hidrofóbico da subunidade β vizinha quando desoxigenada.'
             }
           };
-          tet.add(v6);
+          hostDimer.add(v6);
         }
       });
+      if (!isBasic && shiftT > 0.3) {
+        const bpg = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), matBank.phosphate);
+        bpg.position.set(0, 0, 0);
+        bpg.userData = {
+          pickable: true,
+          pickMeta: {
+            kind: 'bpg',
+            label: 'Sítio Central 2,3-BPG (estabiliza Estado T)',
+            title: '2,3-Bisfosfoglicerato (2,3-BPG)',
+            subtitle: 'Efetor alostérico negativo',
+            body: 'Encaixa-se na cavidade central entre as cadeias β no estado T (desoxi), reduzindo a afinidade pelo O₂.'
+          }
+        };
+        tet.add(bpg);
+      }
       return tet;
     };
 
     if (!isSickle) {
-      // HbA solúvel: 2 tetrâmeros livres e separados (paridade com 2D)
-      group.add(buildTetramer(-3.2, 0, 0, 0.12));
-      const solB = buildTetramer(3.2, 0, 0, -0.18);
+      group.add(buildTetramer(-3.2, 0, 0, 0.12, true));
+      const solB = buildTetramer(3.2, 0, 0, -0.18, false);
       solB.scale.setScalar(0.92);
       group.add(solB);
     } else {
-      group.add(buildTetramer(0, 0, 0, shiftT * 0.14));
+      group.add(buildTetramer(0, 0, 0, shiftT * 0.14, true));
       if (shiftT > 0.25) {
         const copies = shiftT > 0.65 ? [-1, 1] : [1];
         for (const side of copies) {
-          const neighbor = buildTetramer(side * (5.6 - shiftT * 0.55), side * 0.25, 0, side * 0.32);
+          const neighbor = buildTetramer(side * (5.6 - shiftT * 0.55), side * 0.25, 0, side * 0.32, false);
           neighbor.scale.setScalar(0.86);
           group.add(neighbor);
         }
@@ -399,8 +428,8 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
     group.userData.cutawayOffset = 0.25;
     group.userData.annotations = [
       { id: 'hb-a1', anchor: [isSickle ? -2.05 : -4.6, 2.3, 0.85], label: 'Subunidade α₁', basicLabel: 'Cadeia α', colorHex: pal.accent, priority: 1 },
-      { id: 'hb-heme', anchor: [isSickle ? 1.72 : -1.5, 1.18, -0.72], label: boundO2 ? 'Heme Fe²⁺ + O₂ (Estado R)' : 'Heme Fe²⁺ (Desoxi · T)', basicLabel: 'Heme (Ferro)', colorHex: goldCol, priority: 1, cameraFocus: { target: [isSickle ? 1.72 : -1.5, 1.18, -0.72], radius: 4.8 } },
-      ...(isSickle ? [{ id: 'hb-val6', anchor: [-2.7, -1.3, -1.0], label: 'Val6 → Bolso Hidrofóbico', colorHex: pal.danger, priority: 1, cameraFocus: { target: [-2.7, -1.3, -1.0], radius: 5.0 } }] : [])
+      { id: 'hb-heme', anchor: [isSickle ? 1.72 : -1.5, 1.18, -0.72], label: boundO2 ? 'Heme Fe²⁺ + O₂ (Estado R)' : 'Heme Fe²⁺ (Desoxi · T)', basicLabel: 'Heme (Ferro)', colorHex: goldCol, priority: 1, cameraFocus: { target: [isSickle ? 1.72 : -1.5, 1.18, -0.72], radius: 4.8, theta: 0.65, phi: 1.15 } },
+      ...(isSickle ? [{ id: 'hb-val6', anchor: [-2.7, -1.3, -1.0], label: 'Val6 → Bolso Hidrofóbico', colorHex: pal.danger, priority: 1, cameraFocus: { target: [-2.7, -1.3, -1.0], radius: 5.0, theta: -0.75, phi: 1.25 } }] : [])
     ];
     group.userData.legend = [
       { label: 'α₁ / α₂', colorHex: pal.accent },
@@ -409,9 +438,9 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
       ...(isSickle ? [{ label: 'Val6 (HbS)', colorHex: pal.danger }] : [])
     ];
     group.userData.focusPresets = [
-      { label: 'Visão Geral', target: [0, 0, 0], radius: 14.2 },
-      { label: 'Heme Fe²⁺', target: [isSickle ? 1.72 : -1.5, 1.18, -0.72], radius: 4.8 },
-      ...(isSickle ? [{ label: 'Val6 HbS', target: [-2.7, -1.3, -1.0], radius: 5.0 }] : [])
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 14.2, theta: 0.42, phi: 1.24 },
+      { label: 'Heme Fe²⁺', target: [isSickle ? 1.72 : -1.5, 1.18, -0.72], radius: 4.8, theta: 0.65, phi: 1.15 },
+      ...(isSickle ? [{ label: 'Val6 HbS', target: [-2.7, -1.3, -1.0], radius: 5.0, theta: -0.75, phi: 1.25 }] : [])
     ];
     return;
   }
@@ -437,6 +466,13 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
   }
   if (kind === 'cftr') {
     const isMut = Boolean(model?.isMutant || model?.isDeltaF508);
+    group.add(buildLipidBilayerInstanced(THREE, matBank, {
+      width: 7.8,
+      depth: 4.2,
+      holeRadius: 1.45,
+      yCenter: 0,
+      detailLevel
+    }));
     const tmPts = [];
     for (let h = 0; h < 4; h++) {
       const a = (h * Math.PI) / 2;
@@ -446,11 +482,30 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
       }
     }
     addBishopChain(THREE, group, tmPts, isMut ? pal.danger : pal.accent, { w: 0.22, h: 0.085, segs: 96 }, matBank);
-    const nbd = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 12), isMut ? matBank.hbVal6 : matBank.chains[1]);
-    nbd.position.set(0, -2.25, 0);
-    group.add(nbd);
+    const nbdMat = matBank.makeBioDomainMat(isMut ? pal.danger : pal.strandLead, { roughness: 0.36, sheen: 0.45, vertexColors: true });
+    const nbdGeo = buildOrganicSurfaceGeometry(THREE, [
+      { dir: [0.8, -0.4, 0.3], r: 0.62, sharp: 1.8 },
+      { dir: [-0.6, 0.5, -0.2], r: 0.56, sharp: 1.8 }
+    ], isBasic ? 2 : 3);
+    const nbd1 = new THREE.Mesh(nbdGeo, nbdMat);
+    nbd1.position.set(-0.78, -2.18, 0.15);
+    const nbd2 = new THREE.Mesh(nbdGeo, isMut ? matBank.hbVal6 : nbdMat);
+    nbd2.position.set(0.78, -2.18, -0.15);
+    group.add(nbd1, nbd2);
+    const clGeo = new THREE.SphereGeometry(0.18, 12, 10);
+    const clYs = isMut ? [-1.55, -1.95] : [-1.25, 0.0, 1.35, 2.05];
+    for (const cy of clYs) {
+      const cl = new THREE.Mesh(clGeo, matBank.bases.C);
+      cl.position.set(0, cy, 0);
+      group.add(cl);
+    }
     group.userData.annotations = [
-      { id: 'cftr-ch', anchor: [0, 1.7, 0], label: isMut ? 'CFTR ΔF508 (Mal Dobrado · ERAD)' : 'Canal CFTR Monomérico (TMD + NBD)', colorHex: isMut ? pal.danger : pal.accent, priority: 1 }
+      { id: 'cftr-ch', anchor: [0, 1.7, 0], label: isMut ? 'CFTR ΔF508 (Mal Dobrado · ERAD)' : 'Canal CFTR (TMD + Cl⁻)', colorHex: isMut ? pal.danger : pal.accent, priority: 1 },
+      { id: 'cftr-nbd', anchor: [0, -2.2, 0.2], label: isMut ? 'NBD1 (ΔF508)' : 'Domínios NBD1/NBD2 (ATP)', colorHex: isMut ? pal.danger : pal.strandLead, priority: 2 }
+    ];
+    group.userData.focusPresets = [
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 11.8, theta: 0.45, phi: 1.22 },
+      { label: 'Poro Cl⁻', target: [0, 0.2, 0], radius: 5.6, theta: 0.12, phi: 1.02 }
     ];
     return;
   }
@@ -542,7 +597,10 @@ export function buildProtein3dScene(THREE, opts, matBank) {
       }
     }
     const ribbonGeo = buildBishopRibbonGeometry(THREE, sampled, styles, isBasic ? 8 : 12);
-    thermalGroup.add(new THREE.Mesh(ribbonGeo, matBank.vertexRibbon));
+    const ribbonMesh = new THREE.Mesh(ribbonGeo, matBank.vertexRibbon);
+    thermalGroup.add(ribbonMesh);
+    group.userData.ribbonMesh = ribbonMesh;
+    group.userData.ribbonRadialSegs = isBasic ? 8 : 12;
   }
 
   // 2. Esferas Cα clicáveis + planos peptídicos (Primária) + cadeias laterais
@@ -605,9 +663,29 @@ export function buildProtein3dScene(THREE, opts, matBank) {
         }
       }
       if (isAdv && planeGeo && idx + 1 < pts.length) {
-        const pl = new THREE.Mesh(planeGeo, planeMat);
-        pl.position.addVectors(p, pts[idx + 1]).multiplyScalar(0.5);
-        thermalGroup.add(pl);
+        const pNext = pts[idx + 1];
+        const segDir = new THREE.Vector3().subVectors(pNext, p);
+        const segLen = segDir.length();
+        if (segLen > 1e-4) {
+          segDir.multiplyScalar(1 / segLen);
+          const pl = new THREE.Mesh(planeGeo, planeMat);
+          pl.position.addVectors(p, pNext).multiplyScalar(0.5);
+          const upRef = new THREE.Vector3(0, 1, 0);
+          const sideN = new THREE.Vector3().crossVectors(segDir, upRef);
+          if (sideN.lengthSq() < 1e-4) sideN.set(0, 0, 1);
+          sideN.normalize();
+          const pUp = new THREE.Vector3().crossVectors(sideN, segDir).normalize();
+          const bMtx = new THREE.Matrix4().makeBasis(segDir, pUp, sideN);
+          pl.quaternion.setFromRotationMatrix(bMtx);
+          pl.rotateX(idx % 2 === 0 ? 0.24 : -0.24);
+          thermalGroup.add(pl);
+
+          const coAtom = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), matBank.hbVal6);
+          coAtom.position.copy(pl.position).addScaledVector(pUp, idx % 2 === 0 ? 0.20 : -0.20);
+          const nhAtom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), matBank.basic);
+          nhAtom.position.copy(pl.position).addScaledVector(pUp, idx % 2 === 0 ? -0.20 : 0.20);
+          thermalGroup.add(coAtom, nhAtom);
+        }
       }
     }
   });
@@ -660,6 +738,7 @@ export function buildProtein3dScene(THREE, opts, matBank) {
       const shell = new THREE.Mesh(shellGeo, matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: op, vertexColors: true }));
       shell.renderOrder = 2;
       thermalGroup.add(shell);
+      group.userData.cryoShell = shell;
     }
     if (t23 > 0.40) {
       const disPairs = [];
@@ -731,29 +810,103 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     : [{ label: 'Apolar', colorHex: pal.apolar }, { label: 'Polar', colorHex: pal.polar }, { label: 'Ácido', colorHex: pal.acid }, { label: 'Básico', colorHex: pal.basic }];
   group.userData.focusPresets = isSecPhase
     ? [
-      { label: 'Visão Geral', target: [0, 0, 0], radius: 11.8 },
-      { label: 'α-Hélice', target: [-2.4, 0, 0], radius: 5.8 },
-      { label: 'Folha-β', target: [1.5, 0, 0], radius: 5.8 }
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 11.8, theta: 0.42, phi: 1.24 },
+      { label: 'α-Hélice', target: [-2.4, 0, 0], radius: 5.8, theta: -0.42, phi: 1.18 },
+      { label: 'Folha-β', target: [1.5, 0, 0], radius: 5.8, theta: 0.55, phi: 1.12 }
     ]
     : (isTertPhase
       ? [
-        { label: 'Visão Geral', target: [0, 0, 0], radius: 10.5 },
-        { label: 'Núcleo Hidrofóbico', target: [0, 0, 0], radius: 5.0 }
+        { label: 'Visão Geral', target: [0, 0, 0], radius: 10.5, theta: 0.42, phi: 1.24 },
+        { label: 'Núcleo Hidrofóbico', target: [0, 0, 0], radius: 5.0, theta: 0.68, phi: 1.08 }
       ]
       : [
-        { label: 'Visão Geral', target: [0, 0, 0], radius: 12.5 },
-        { label: 'N-Term', target: nPt.clone(), radius: 4.8 },
-        { label: 'C-Term', target: cPt.clone(), radius: 4.8 }
+        { label: 'Visão Geral', target: [0, 0, 0], radius: 12.5, theta: 0.32, phi: 1.26 },
+        { label: 'N-Term', target: nPt.clone(), radius: 4.8, theta: -0.35, phi: 1.18 },
+        { label: 'C-Term', target: cPt.clone(), radius: 4.8, theta: 0.35, phi: 1.18 }
       ]);
 
   return group;
 }
 
+export function updateProtein3dState(group, opts = {}, THREE, matBank) {
+  if (!group?.userData || !THREE || !matBank) return false;
+  const ud = group.userData;
+  if (ud.hbAnim) {
+    const shiftT = clamp(opts.allostericT ?? 0, 0, 1);
+    const relAngle = shiftT * 0.26;
+    const bpgGap = shiftT * 0.22;
+    ud.hbAnim.dimerA.rotation.y = -relAngle * 0.5;
+    ud.hbAnim.dimerB.rotation.y = relAngle * 0.5;
+    ud.hbAnim.dimerA.position.x = -bpgGap;
+    ud.hbAnim.dimerB.position.x = bpgGap;
+    if (ud.hbAnim.isSickle) ud.hbAnim.tet.rotation.y = shiftT * 0.14;
+    return true;
+  }
+
+  const { model, ss, forces, level = 1, progress, betaMode = 'anti', repr = 'cartoon', colorMode = 'chem' } = opts;
+  const effP = Number.isFinite(Number(progress)) ? clamp(Number(progress), 0, 300) : clamp((level - 1) * 100, 0, 300);
+  if (effP > 205) return false;
+
+  const isCollagen = model?.quaternaryKind === 'collagen' || model?.key === 'collagen';
+  const residues = model?.residues?.length ? model.residues : [{ aa: 'M', name: 'Metionina', type: 'Apolar', mw: 149 }];
+  const nativePct = effP > 130 ? (forces?.foldedPct ?? forces?.nativePct ?? 100) : 100;
+  const { pts, ssOut, t12, t23 } = computeResiduePositions(THREE, { residues, ss, level, progress: effP, betaMode, nativePct, isCollagen });
+
+  if (Array.isArray(ud.residueMeshes) && ud.residueMeshes.length === pts.length) {
+    for (let i = 0; i < pts.length; i++) {
+      ud.residueMeshes[i].position.copy(pts[i]);
+      if (ud.residueMeshes[i].userData?.basePos) ud.residueMeshes[i].userData.basePos.copy(pts[i]);
+    }
+  }
+
+  if (ud.ribbonMesh && repr !== 'cpk' && pts.length >= 2) {
+    const pal = matBank.palette;
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const segs = Math.min(180, Math.max(24, pts.length * 4));
+    const sampled = [];
+    const styles = [];
+    const ribMorph = smoothstep(0.15, 0.85, t12);
+    for (let s = 0; s <= segs; s++) {
+      const u = s / segs;
+      sampled.push(curve.getPoint(u));
+      const rIdx = Math.min(pts.length - 1, Math.round(u * (pts.length - 1)));
+      const st = ssOut[rIdx] || 'C';
+      const resObj = residues[rIdx % residues.length];
+      const hex = (t12 > 0.5 && t23 < 0.5)
+        ? (st === 'E' ? pal.strandLead : pal.accent)
+        : colorHexForResidue(resObj, colorMode, nativePct, pal);
+      const col = new THREE.Color(hex);
+      if (repr === 'backbone' || ribMorph < 0.05) {
+        styles.push({ w: 0.11, h: 0.11, flat: false, color: col });
+      } else if (st === 'E') {
+        const isEnd = rIdx >= pts.length - 1 || ssOut[rIdx + 1] !== 'E';
+        const isPre = !isEnd && (rIdx + 2 >= pts.length || ssOut[rIdx + 2] !== 'E');
+        const isShoulder = !isEnd && !isPre && (rIdx + 3 >= pts.length || ssOut[rIdx + 3] !== 'E');
+        const targetW = isEnd ? 0.06 : (isPre ? 0.56 : (isShoulder ? 0.48 : 0.28));
+        styles.push({ w: 0.11 + (targetW - 0.11) * ribMorph, h: 0.11 - 0.04 * ribMorph, flat: ribMorph > 0.4, color: col });
+      } else if (st === 'H') {
+        styles.push({ w: 0.11 + 0.19 * ribMorph, h: 0.11 - 0.02 * ribMorph, flat: false, color: col });
+      } else {
+        styles.push({ w: 0.095, h: 0.095, flat: false, color: col });
+      }
+    }
+    updateBishopRibbonInPlace(THREE, ud.ribbonMesh.geometry, sampled, styles, ud.ribbonRadialSegs || 12);
+  }
+
+  if (ud.cryoShell?.material) {
+    const vis = nativePct > 35 && t23 > 0.25;
+    ud.cryoShell.visible = vis;
+    if (vis) ud.cryoShell.material.opacity = (0.04 + ((nativePct - 35) / 65) * 0.13) * remap(t23, 0.25, 1.0);
+  }
+  return true;
+}
+
 export function getProtein3dTopologyKey(opts = {}) {
   const m = opts.model || {};
-  const fPct = Math.round(opts.forces?.foldedPct ?? opts.forces?.nativePct ?? 100);
-  const pBucket = Number.isFinite(Number(opts.progress)) ? Math.round(Number(opts.progress)) : (opts.level || 1) * 100;
-  return `${m.key || 'wb'}|${m.isSickleMode ? 1 : 0}|L${opts.level || 1}|P${pBucket}|F${fPct}|${opts.betaMode || 'anti'}|${opts.repr || 'cartoon'}|${opts.colorMode || 'chem'}|${opts.hasDtt ? 1 : 0}|A${Math.round((opts.allostericT ?? 0) * 10)}|${opts.detailLevel || 'intermediate'}`;
+  const effP = Number.isFinite(Number(opts.progress)) ? clamp(Number(opts.progress), 0, 300) : clamp(((opts.level || 1) - 1) * 100, 0, 300);
+  const regime = effP > 205 ? 'Q' : (effP < 45 ? 'M1' : (effP <= 155 ? 'M2' : 'M3'));
+  const hbTier = (regime === 'Q' && m.isSickleMode) ? (opts.allostericT > 0.65 ? 'F2' : (opts.allostericT > 0.25 ? 'F1' : 'F0')) : '';
+  return `${m.key || 'wb'}|${m.isSickleMode ? 1 : 0}|${regime}${hbTier}|${opts.betaMode || 'anti'}|${opts.repr || 'cartoon'}|${opts.colorMode || 'chem'}|${opts.hasDtt ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
 }
 
 export function updateThermalVibration(group, phase, tempC) {

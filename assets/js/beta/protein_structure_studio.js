@@ -318,7 +318,10 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         detailLevel: curDetail
       };
       const topoKey = getProtein3dTopologyKey ? `prot:${getProtein3dTopologyKey(protOpts)}` : '';
-      if (topoKey && topoKey === lastTopoKey3d && stage3d.getSceneGroup?.()) {
+      const curGrp = stage3d.getSceneGroup?.();
+      if (topoKey && topoKey === lastTopoKey3d && curGrp) {
+        threeMods.updateProtein3dState?.(curGrp, protOpts, THREE, matBank3d);
+        stage3d.markAnnotationsDirty?.();
         return;
       }
       lastTopoKey3d = topoKey;
@@ -351,6 +354,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           readThemePalette3d: matMod.readThemePalette3d,
           readDetailLevel3d: matMod.readDetailLevel3d,
           buildProtein3dScene: protMod.buildProtein3dScene,
+          updateProtein3dState: protMod.updateProtein3dState,
           getProtein3dTopologyKey: protMod.getProtein3dTopologyKey,
           updateThermalVibration: protMod.updateThermalVibration,
           buildPdb3dScene: pdbMod.buildPdb3dScene,

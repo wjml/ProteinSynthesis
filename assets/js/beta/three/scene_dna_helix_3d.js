@@ -59,8 +59,21 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
   const leadTube = new THREE.Mesh(new THREE.BufferGeometry(), matBank.chains[0]);
   const lagTube = new THREE.Mesh(new THREE.BufferGeometry(), matBank.chains[2]);
   const tromboneTube = new THREE.Mesh(new THREE.BufferGeometry(), matBank.chains[2]);
-  const primerTube = new THREE.Mesh(new THREE.BufferGeometry(), matBank.disulfide);
-  group.add(topTube, botTube, leadTube, lagTube, tromboneTube, primerTube);
+  const primerTubes = [
+    new THREE.Mesh(new THREE.BufferGeometry(), matBank.disulfide),
+    new THREE.Mesh(new THREE.BufferGeometry(), matBank.disulfide),
+    new THREE.Mesh(new THREE.BufferGeometry(), matBank.disulfide)
+  ];
+  const primerTube = primerTubes[0];
+  const nickDots = [];
+  for (let k = 0; k < 3; k++) {
+    const nd = new THREE.Mesh(pool.sphereLow, matBank.atpGlow);
+    nd.scale.setScalar(0.115);
+    nd.visible = false;
+    group.add(nd);
+    nickDots.push(nd);
+  }
+  group.add(topTube, botTube, leadTube, lagTube, tromboneTube, ...primerTubes);
 
   // InstancedMesh de placas Purina/Pirimidina (pares parentais + pares recém-sintetizados)
   const plateMat = matBank.basePlate || new (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial)({
@@ -195,28 +208,42 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
     }
   };
 
-  // DNA Ligase (entra na maturação para selar nicks entre fragmentos de Okazaki)
-  const ligaseGroup = new THREE.Mesh(
-    new THREE.TorusGeometry(0.46, 0.11, 10, 24),
-    matBank.makeBioDomainMat(pal.accent, { roughness: 0.32, emissive: pal.accent, emissiveIntensity: 0.18, vertexColors: false })
-  );
-  ligaseGroup.rotation.y = Math.PI / 2;
-  ligaseGroup.userData = {
-    pickable: true,
-    pickMeta: {
-      kind: 'ligase',
-      label: 'DNA Ligase (sela ligação fosfodiéster entre Okazakis)',
-      title: 'DNA Ligase',
-      subtitle: 'Sela quebras (nicks) no esqueleto açúcar-fosfato',
-      body: 'Após remoção do primer RNA por Pol I/FEN1, catalisa a ligação covalente final tornando a fita tardia contínua.'
-    }
+  // DNA Ligase esculpida como anel C-clamp aberto + 2 domínios orgânicos + ATP brilhante
+  const ligaseGroup = new THREE.Group();
+  const ligMeta = {
+    kind: 'ligase',
+    label: 'DNA Ligase (sela ligação fosfodiéster entre Okazakis)',
+    title: 'DNA Ligase',
+    subtitle: 'Sela quebras (nicks) no esqueleto açúcar-fosfato',
+    body: 'Após remoção do primer RNA por Pol I/FEN1, catalisa a ligação covalente final tornando a fita tardia contínua.'
   };
+  const ligMat = matBank.makeBioDomainMat(pal.accent, { roughness: 0.32, emissive: pal.accent, emissiveIntensity: 0.16, vertexColors: true });
+  const ligArc = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.10, 10, 24, Math.PI * 1.65), matBank.makeBioDomainMat(pal.accent, { roughness: 0.32, vertexColors: false }));
+  ligArc.rotation.y = Math.PI / 2;
+  ligArc.userData = { pickable: true, pickMeta: ligMeta };
+  const ligLobGeo = buildOrganicSurfaceGeometry(THREE, [{ dir: [0.5, 0.7, 0.2], r: 0.32, sharp: 1.8 }], 2);
+  const ligDom1 = new THREE.Mesh(ligLobGeo, ligMat);
+  ligDom1.position.set(0.14, 0.36, 0.26);
+  ligDom1.userData = { pickable: true, pickMeta: ligMeta };
+  const ligDom2 = new THREE.Mesh(ligLobGeo, ligMat);
+  ligDom2.position.set(-0.14, -0.36, -0.26);
+  ligDom2.userData = { pickable: true, pickMeta: ligMeta };
+  const ligAtp = new THREE.Mesh(pool.sphereLow, matBank.atpGlow);
+  ligAtp.scale.setScalar(0.13);
+  ligAtp.position.set(0.22, 0, 0.42);
+  ligaseGroup.add(ligArc, ligDom1, ligDom2, ligAtp);
   ligaseGroup.visible = false;
 
-  // Tetrâmeros SSB / RPA no laço trombone
+  // Tetrâmeros orgânicos SSB / RPA (4 lóbulos tetraédricos) revestindo o laço trombone
   const ssbMeshes = [];
   if (!isBasic) {
-    const ssbGeo = new THREE.SphereGeometry(0.21, 12, 10);
+    const ssbGeo = buildOrganicSurfaceGeometry(THREE, [
+      { dir: [0.7, 0.7, 0.7], r: 0.24, sharp: 2.0 },
+      { dir: [-0.7, -0.7, 0.7], r: 0.24, sharp: 2.0 },
+      { dir: [-0.7, 0.7, -0.7], r: 0.24, sharp: 2.0 },
+      { dir: [0.7, -0.7, -0.7], r: 0.24, sharp: 2.0 }
+    ], 2);
+    const ssbMat = matBank.makeBioDomainMat(pal.polar, { roughness: 0.38, sheen: 0.42, vertexColors: true });
     const ssbMeta = {
       kind: 'ssb',
       label: isEuk ? 'Proteína RPA (estabiliza ssDNA)' : 'Tetrâmero SSB (impede reanelamento)',
@@ -225,7 +252,7 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
       body: 'Reveste o molde exposto da fita tardia impedindo reanelamento prematuro e grampos secundários.'
     };
     for (let k = 0; k < 4; k++) {
-      const ssb = new THREE.Mesh(ssbGeo, matBank.polar);
+      const ssb = new THREE.Mesh(ssbGeo, ssbMat);
       ssb.userData = { pickable: true, pickMeta: ssbMeta };
       ssb.visible = false;
       group.add(ssb);
@@ -287,7 +314,7 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
     polLeadGroup,
     polLagGroup,
     actors: {
-      topTube, botTube, leadTube, lagTube, tromboneTube, primerTube,
+      topTube, botTube, leadTube, lagTube, tromboneTube, primerTube, primerTubes, nickDots,
       purInst, pyrInst, hbInst, poInst,
       torsionGroup, torsionRings, torTube, leadArrow, lagArrow, telomeraseGroup, originAnchor, bpAnchor,
       helicaseGroup, topoGroup, polLeadGroup, polLagGroup, loaderMesh, primaseGroup, ligaseGroup,
@@ -316,10 +343,10 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
       { label: 'Primer RNA', colorHex: pal.cbSafe ? '#f0e442' : '#eab308', minLevel: 'intermediate' }
     ],
     focusPresets: [
-      { label: 'Visão Geral', target: [0, 0, 0], radius: 14.5 },
-      { label: 'Forquilha', target: [0, 0, 0], radius: 6.5 },
-      { label: 'Polimerases', target: [-1.2, 0, 0], radius: 6.0 },
-      { label: 'Topoisomerase', target: [2.2, 0, 0], radius: 6.2, advancedOnly: true }
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 14.5, theta: 0.36, phi: 1.24 },
+      { label: 'Forquilha', target: [0, 0, 0], radius: 6.5, theta: 0.16, phi: 1.18 },
+      { label: 'Polimerases', target: [-1.2, 0, 0], radius: 6.0, theta: -0.35, phi: 1.22 },
+      { label: 'Topoisomerase', target: [2.2, 0, 0], radius: 6.2, theta: 0.58, phi: 1.12, advancedOnly: true }
     ]
   };
 
@@ -567,12 +594,31 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
     A.ssbMeshes.forEach((s) => { s.visible = false; });
   }
 
-  // Primer RNA dourado destacado no fragmento de Okazaki mais recente (removido na maturação)
-  if (!isBasic && lagPts.length >= 2 && matT < 0.65) {
-    const pStart = Math.max(0, lagPts.length - 2);
-    updateCurveTubeGeometry(T, A.primerTube, [lagPts[pStart], lagPts[lagPts.length - 1]], 0.155, 10, 8);
+  // Primers RNA dourados segmentados por fragmento de Okazaki + micro-nicks (removidos progressivamente por matT)
+  if (!isBasic && lagPts.length >= 2 && matT < 0.72) {
+    const segStarts = [];
+    for (let sIdx = lagPts.length - 2; sIdx >= 0 && segStarts.length < 3; sIdx -= okLen) {
+      segStarts.push(sIdx);
+    }
+    A.primerTubes.forEach((ptube, k) => {
+      const sIdx = segStarts[k];
+      if (sIdx !== undefined && sIdx + 1 < lagPts.length && matT < 0.72 - k * 0.16) {
+        const p0 = lagPts[sIdx].clone().add(new T.Vector3(0, 0.03, 0.03 * dirSign));
+        const p1 = lagPts[sIdx + 1].clone().add(new T.Vector3(0, 0.03, 0.03 * dirSign));
+        updateCurveTubeGeometry(T, ptube, [p0, p1], 0.145, 10, 8);
+      } else {
+        ptube.visible = false;
+      }
+    });
+    A.nickDots.forEach((nd, k) => {
+      const sIdx = segStarts[k];
+      const vis = sIdx !== undefined && sIdx > 0 && matT < 0.82 - k * 0.12;
+      nd.visible = vis;
+      if (vis) nd.position.copy(lagPts[sIdx]);
+    });
   } else {
-    A.primerTube.visible = false;
+    A.primerTubes.forEach((ptube) => { ptube.visible = false; });
+    A.nickDots.forEach((nd) => { nd.visible = false; });
   }
 
   // Onda helicoidal de tensão torsional (+ΔLk) entre Forquilha e Topoisomerase
@@ -648,11 +694,11 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
   });
   A.polLagGroup.rotation.z = Math.PI;
 
-  // Clamp Loader recuado atrás do plano do DNA conectando as duas polimerases sem obstruir a frente
+  // Clamp Loader recuado atrás do plano do DNA (multiplicado por dirSign para não ocluir a forquilha em forkDir==='left'!)
   applyActorPresence(A.loaderMesh, lagPolEnter, forkDoneExit, {
-    basePos: [(leadAnchor.x + lagAnchor.x) * 0.5 - 0.25, 0, -0.78],
-    enterOffset: [-1.4, 0, -1.2],
-    exitOffset: [-1.4, 0, -1.2]
+    basePos: [(leadAnchor.x + lagAnchor.x) * 0.5 - 0.25, 0, -0.78 * dirSign],
+    enterOffset: [-1.4, 0, -1.2 * dirSign],
+    exitOffset: [-1.4, 0, -1.2 * dirSign]
   });
 
   // Primase acoplada DIRETAMENTE sobre o molde da fita tardia logo atrás da helicase (nunca flutuando no ar!)
@@ -661,9 +707,9 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
   const primExit = smoothstep(0.45, 0.72, okPhase) + forkDoneExit;
   const primBaseY = lagPts.length ? lagEnd.y + 0.35 : 1.75;
   applyActorPresence(A.primaseGroup, primEnter, clamp(primExit, 0, 1), {
-    basePos: [forkX - 0.72, primBaseY, 0.22],
-    enterOffset: [0.25, 0.65, 0.22],
-    exitOffset: [-0.35, 0.85, 0.22]
+    basePos: [forkX - 0.72, primBaseY, 0.22 * dirSign],
+    enterOffset: [0.25, 0.65, 0.22 * dirSign],
+    exitOffset: [-0.35, 0.85, 0.22 * dirSign]
   });
 
   // DNA Ligase entra na maturação selando nicks na fita tardia

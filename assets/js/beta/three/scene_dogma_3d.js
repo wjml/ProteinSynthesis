@@ -12,13 +12,21 @@
 
 import { placeCylinderMatrix } from './mol_materials_3d.js';
 import { getMolGeomPool } from './mol_geom_pool_3d.js';
-import { buildBishopRibbonGeometry, buildTrnaLShape } from './mol_primitives_3d.js';
+import {
+  buildBishopRibbonGeometry,
+  updateBishopRibbonInPlace,
+  buildOrganicSurfaceGeometry,
+  buildPorphyrinHemeGroup,
+  buildTrnaLShape
+} from './mol_primitives_3d.js';
 import {
   clamp,
   smoothstep,
   remap,
   applyActorPresence,
   updateCurveTubeGeometry,
+  collectDnaPairInstances,
+  flushDnaPairInstances,
   buildHelicaseRingGroup,
   buildTopoisomeraseGroup,
   buildDnaPolHandGroup,
@@ -48,7 +56,9 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
     isSickle = false,
     dna = '',
     residues = null,
+    ss = null,
     mutIdx = -1,
+    mutAaIdx = -1,
     quaternaryKind = 'dimer',
     detailLevel = 'intermediate'
   } = opts;
@@ -56,6 +66,7 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
   const group = new THREE.Group();
   const pal = matBank.palette;
   const isBasic = detailLevel === 'basic';
+  const isAdv = detailLevel === 'advanced';
   const pool = getMolGeomPool(THREE);
   const activeDna = (String(dna || '').replace(/[^ATCG]/gi, '').toUpperCase() || SEQ_DNA).slice(0, 24);
 
@@ -73,23 +84,20 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
     roughness: 0.26,
     metalness: 0.06
   });
-  const baseInst = new THREE.InstancedMesh(pool.purinePlate, plateMat, dnaN * 2);
+  const purInst = new THREE.InstancedMesh(pool.purinePlate, plateMat, dnaN);
+  const pyrInst = new THREE.InstancedMesh(pool.pyrimidinePlate, plateMat, dnaN);
+  const hbInst = !isBasic ? new THREE.InstancedMesh(pool.cylUnit, matBank.hbondSolid, dnaN * 3) : null;
+  const poInst = isAdv ? new THREE.InstancedMesh(pool.sphereLow, matBank.phosphate, dnaN * 2) : null;
   const baseColMap = {
-    A: new THREE.Color(pal.basic),
-    T: new THREE.Color(pal.apolar),
-    C: new THREE.Color(pal.success),
-    G: new THREE.Color(pal.acid)
+    A: new THREE.Color(pal.baseA || pal.basic),
+    T: new THREE.Color(pal.baseT || pal.apolar),
+    C: new THREE.Color(pal.baseC || pal.success),
+    G: new THREE.Color(pal.baseG || pal.acid)
   };
   const mutCol = new THREE.Color(pal.danger);
-  for (let i = 0; i < dnaN; i++) {
-    const b1 = activeDna[i % activeDna.length];
-    const b2 = COMP[b1] || 'T';
-    const isMutHere = Number.isInteger(mutIdx) && mutIdx >= 0 && i === mutIdx;
-    baseInst.setColorAt(i * 2, isMutHere ? mutCol : baseColMap[b1]);
-    baseInst.setColorAt(i * 2 + 1, isMutHere ? mutCol : baseColMap[b2]);
-  }
-  if (baseInst.instanceColor) baseInst.instanceColor.needsUpdate = true;
-  heroDna.add(baseInst);
+  heroDna.add(purInst, pyrInst);
+  if (hbInst) heroDna.add(hbInst);
+  if (poInst) heroDna.add(poInst);
   group.add(heroDna);
 
   // ── 2. ENZIMAS DO ATO 1 (Replicação: Helicase + DNA Pol + Topo + dNTPs) ───
@@ -154,9 +162,9 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
   const mrnaCap = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), matBank.atpGlow);
   mrnaCap.userData = { pickable: true, pickMeta: { phase: 1, label: "Cap 5' (7-metilguanosina · m⁷G)" } };
   const mrnaPolyA = new THREE.Mesh(new THREE.BufferGeometry(), matBank.basic);
-  const mrnaCodonInst = new THREE.InstancedMesh(pool.cylUnit, plateMat, 18);
+  const mrnaCodonInst = new THREE.InstancedMesh(pool.pyrimidinePlate, plateMat, 18);
   for (let k = 0; k < 18; k++) {
-    const c = [pal.basic, pal.apolar, pal.success, pal.acid][k % 4];
+    const c = [pal.baseA || pal.basic, pal.baseU || pal.strandLag, pal.baseC || pal.success, pal.baseG || pal.acid][k % 4];
     mrnaCodonInst.setColorAt(k, new THREE.Color(c));
   }
   if (mrnaCodonInst.instanceColor) mrnaCodonInst.instanceColor.needsUpdate = true;
@@ -258,13 +266,44 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
   }
   const partnerSub = new THREE.Mesh(new THREE.BufferGeometry(), matBank.vertexRibbon);
   partnerSub.visible = false;
+  const pepHbInst = !isBasic ? new THREE.InstancedMesh(pool.cylUnit, matBank.hbondSolid, 12) : null;
+  if (pepHbInst) pepHbInst.visible = false;
+  const cryoShell = new THREE.Mesh(
+    buildOrganicSurfaceGeometry(THREE, [
+      { dir: [-0.8, 0.5, 0.3], r: 1.15, sharp: 1.7 },
+      { dir: [0.9, -0.4, 0.2], r: 1.10, sharp: 1.8 },
+      { dir: [0, 0.7, -0.7], r: 1.05, sharp: 1.7 }
+    ], isBasic ? 2 : 3),
+    matBank.makeEnzymeShell(isSickle ? pal.danger : pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.14, vertexColors: true })
+  );
+  cryoShell.scale.set(1.45, 1.38, 1.12);
+  cryoShell.renderOrder = 2;
+  cryoShell.visible = false;
+
+  // Tetrâmero α₂β₂ com 4 grupos Heme Fe²⁺ para hemoglobina (hba/hbs/isSickle)
+  const isHb = isSickle || quaternaryKind === 'hba' || quaternaryKind === 'hbs' || quaternaryKind === 'hemoglobin';
+  let hbExtras = null;
+  if (isHb) {
+    hbExtras = new THREE.Group();
+    const hbPositions = [[-1.15, 0.78, 0.42], [1.15, 0.78, -0.42], [-1.15, -0.78, -0.42], [1.15, -0.78, 0.42]];
+    for (let h = 0; h < 4; h++) {
+      const heme = buildPorphyrinHemeGroup(THREE, matBank, { boundO2: !isSickle, detailLevel: isBasic ? 'basic' : 'intermediate' });
+      heme.position.set(hbPositions[h][0], hbPositions[h][1], hbPositions[h][2]);
+      heme.scale.setScalar(0.55);
+      hbExtras.add(heme);
+    }
+    hbExtras.visible = false;
+    heroPeptide.add(hbExtras);
+  }
+
   const val6Marker = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), isSickle ? matBank.hbVal6 : matBank.hbIron);
   val6Marker.visible = false;
   val6Marker.userData = {
     pickable: true,
     pickMeta: { phase: 4, label: isSickle ? '5. Dobramento · Variante HbS (Val6)' : '5. Dobramento 1ª–4ª · Proteína Nativa' }
   };
-  heroPeptide.add(pepRibbon, partnerSub, val6Marker);
+  heroPeptide.add(pepRibbon, partnerSub, cryoShell, val6Marker);
+  if (pepHbInst) heroPeptide.add(pepHbInst);
   heroPeptide.visible = false;
   group.add(heroPeptide);
 
@@ -285,28 +324,35 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
     isSickle,
     quaternaryKind,
     detailLevel,
+    activeDna,
+    mutIdx,
+    mutAaIdx,
+    ss,
+    baseColMap,
+    mutCol,
     progress,
     phaseIdx,
     lastPepKey: '',
+    fitObject: heroDna,
     focusRing,
     npcRing,
     mrnaPulse,
     supportsCutaway: true,
     cutawayOffset: 0.28,
     actors: {
-      heroDna, dnaN, dnaTopTube, dnaBotTube, leadSynthTube, lagSynthTube, baseInst,
+      heroDna, dnaN, dnaTopTube, dnaBotTube, leadSynthTube, lagSynthTube, purInst, pyrInst, hbInst, poInst,
       helicase, dnaPol, topo, dntpDots,
       rnaPol, spliceGroup, lariatTube, rtArc,
       heroMrna, mrnaExon1Tube, mrnaIntronTube, mrnaExon2Tube, mrnaCap, mrnaPolyA, mrnaCodonInst,
       npcGroup, riboGroup, prokTwinRibo, trnaPool,
-      heroPeptide, pepRibbon, pepBeads, pepN, partnerSub, val6Marker
+      heroPeptide, pepRibbon, pepBeads, pepN, partnerSub, pepHbInst, cryoShell, hbExtras, val6Marker
     },
     annotations: [
-      { id: 'dg-1', anchor: heroDna, offset: [-1.4, 1.45, 0.2], label: "1. Replicação (3'→5' / 5'→3')", basicLabel: '1. Replicação', colorHex: pal.strandLead, priority: 1, visibleWhen: () => group.userData.phaseIdx === 0, cameraFocus: { target: [0, 0, 0], radius: 10.5, dogmaProgress: 12 } },
-      { id: 'dg-2', anchor: rnaPol, offset: [0, 1.65, 0.2], label: "2. Transcrição (RNA 5'→3')", basicLabel: '2. Transcrição', colorHex: pal.accent, priority: 1, visibleWhen: () => group.userData.phaseIdx === 1, cameraFocus: { target: [0, 0, 0], radius: 10.5, dogmaProgress: 38 } },
-      { id: 'dg-3', anchor: isEuk ? npcGroup : riboGroup, offset: [0, 1.65, 0.3], label: isEuk ? "3. Poro Nuclear (Cap 5'→3')" : '3. Acoplamento 70S', basicLabel: isEuk ? '3. Poro Nuclear' : '3. Acoplamento 70S', colorHex: pal.success, priority: 1, visibleWhen: () => group.userData.phaseIdx === 2, cameraFocus: { target: [0, 0, 0], radius: 10.5, dogmaProgress: 58 } },
-      { id: 'dg-4', anchor: riboGroup, offset: [0, 2.35, 0.2], label: "4. Tradução (5'→3' · N→C)", basicLabel: '4. Tradução', colorHex: pal.strandLag, priority: 1, visibleWhen: () => group.userData.phaseIdx === 3, cameraFocus: { target: [0, 0.3, 0], radius: 10.5, dogmaProgress: 74 } },
-      { id: 'dg-5', anchor: heroPeptide, offset: [0, 2.15, 0.2], label: isSickle ? '5. Dobramento (HbS Val6)' : '5. Dobramento (N→C · 1ª–4ª)', basicLabel: '5. Dobramento', colorHex: isSickle ? pal.danger : pal.apolar, priority: 1, visibleWhen: () => group.userData.phaseIdx === 4, cameraFocus: { target: [0, 0.2, 0], radius: 9.2, dogmaProgress: 95 } }
+      { id: 'dg-1', anchor: heroDna, offset: [-1.4, 1.45, 0.2], label: "1. Replicação (3'→5' / 5'→3')", basicLabel: '1. Replicação', colorHex: pal.strandLead, priority: 1, visibleWhen: () => group.userData.phaseIdx === 0, cameraFocus: { target: [0, 0, 0], radius: 10.5, theta: 0.35, phi: 1.22, dogmaProgress: 12 } },
+      { id: 'dg-2', anchor: rnaPol, offset: [0, 1.65, 0.2], label: "2. Transcrição (RNA 5'→3')", basicLabel: '2. Transcrição', colorHex: pal.accent, priority: 1, visibleWhen: () => group.userData.phaseIdx === 1, cameraFocus: { target: [0, 0, 0], radius: 10.5, theta: 0.12, phi: 1.18, dogmaProgress: 38 } },
+      { id: 'dg-3', anchor: isEuk ? npcGroup : riboGroup, offset: [0, 1.65, 0.3], label: isEuk ? "3. Poro Nuclear (Cap 5'→3')" : '3. Acoplamento 70S', basicLabel: isEuk ? '3. Poro Nuclear' : '3. Acoplamento 70S', colorHex: pal.success, priority: 1, visibleWhen: () => group.userData.phaseIdx === 2, cameraFocus: { target: [0, 0, 0], radius: 10.2, theta: 0.92, phi: 1.15, dogmaProgress: 58 } },
+      { id: 'dg-4', anchor: riboGroup, offset: [0, 2.35, 0.2], label: "4. Tradução (5'→3' · N→C)", basicLabel: '4. Tradução', colorHex: pal.strandLag, priority: 1, visibleWhen: () => group.userData.phaseIdx === 3, cameraFocus: { target: [0, 0.3, 0], radius: 10.4, theta: 0.08, phi: 1.28, dogmaProgress: 74 } },
+      { id: 'dg-5', anchor: heroPeptide, offset: [0, 2.15, 0.2], label: isSickle ? '5. Dobramento (HbS Val6)' : '5. Dobramento (N→C · 1ª–4ª)', basicLabel: '5. Dobramento', colorHex: isSickle ? pal.danger : pal.apolar, priority: 1, visibleWhen: () => group.userData.phaseIdx === 4, cameraFocus: { target: [0, 0.2, 0], radius: 9.0, theta: 0.55, phi: 1.10, dogmaProgress: 95 } }
     ],
     legend: [
       { label: 'B-DNA', colorHex: pal.strandLead },
@@ -315,12 +361,12 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
       { label: 'Proteína', colorHex: pal.apolar }
     ],
     focusPresets: [
-      { label: 'Visão Geral', target: [0, 0.2, 0], radius: 11.8 },
-      { label: '1. DNA', target: [0, 0, 0], radius: 9.8, dogmaProgress: 12 },
-      { label: '2. RNA', target: [0, 0.2, 0], radius: 9.8, dogmaProgress: 38 },
-      { label: isEuk ? '3. Poro' : '3. 70S', target: [0, 0, 0], radius: 9.8, dogmaProgress: 58 },
-      { label: '4. Ribossomo', target: [0, 0.4, 0], radius: 9.8, dogmaProgress: 74 },
-      { label: '5. Proteína', target: [0, 0.2, 0], radius: 8.8, dogmaProgress: 95 }
+      { label: 'Visão Geral', target: [0, 0.2, 0], radius: 11.8, theta: 0.42, phi: 1.24 },
+      { label: '1. DNA', target: [0, 0, 0], radius: 9.8, theta: 0.35, phi: 1.22, dogmaProgress: 12 },
+      { label: '2. RNA', target: [0, 0.2, 0], radius: 9.8, theta: 0.12, phi: 1.18, dogmaProgress: 38 },
+      { label: isEuk ? '3. Poro' : '3. 70S', target: [0, 0, 0], radius: 9.6, theta: 0.92, phi: 1.15, dogmaProgress: 58 },
+      { label: '4. Ribossomo', target: [0, 0.4, 0], radius: 9.8, theta: 0.08, phi: 1.28, dogmaProgress: 74 },
+      { label: '5. Proteína', target: [0, 0.2, 0], radius: 8.8, theta: 0.55, phi: 1.10, dogmaProgress: 95 }
     ]
   };
 
@@ -367,12 +413,10 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
     const botPts = [];
     const leadPts = [];
     const lagPts = [];
-    const mtx = new Mat4();
-    const q = new Quat();
-    const sc = new Vec3();
-    const upV = new Vec3(0, 1, 0);
-    const dir = new Vec3();
-    const zeroSc = new Vec3(0, 0, 0);
+    const isBasic = ud.detailLevel === 'basic';
+    const isAdv = ud.detailLevel === 'advanced';
+    const activeDna = ud.activeDna || SEQ_DNA;
+    const axisX = new Vec3(1, 0, 0);
 
     for (let i = 0; i < n; i++) {
       const x = x0 + i * dx;
@@ -380,39 +424,51 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
       const distBub = Math.abs(x - bubbleX);
       const openBub = txOpen > 0.01 && distBub < 1.85 ? Math.cos((distBub / 1.85) * (Math.PI / 2)) * 1.15 * txOpen : 0;
       const ang = i * 0.60;
-      const rY = openRepl > 0.01 ? (0.72 + openRepl * 1.25) : 0.68;
+      const behindPol = openRepl > 0.35 && x < polX - 0.2 ? smoothstep(polX - 0.1, polX - 1.5, x) : 0;
+      const rY = openRepl > 0.01 ? (0.72 + openRepl * 1.12) : 0.68;
+      // Reenrolamento semiconservativo das 2 duplas-hélices filhas atrás da DNA Pol
+      const dAng = i * 0.65;
       const pTop = openRepl > 0.01
-        ? new Vec3(x, rY, Math.sin(i * 0.4) * 0.16)
+        ? new Vec3(x, rY + Math.cos(dAng) * 0.26 * behindPol, Math.sin(dAng) * (0.14 + 0.26 * behindPol))
         : new Vec3(x, Math.cos(ang) * 0.66 + openBub, Math.sin(ang) * (openBub > 0.2 ? 0.22 : 0.66));
       const pBot = openRepl > 0.01
-        ? new Vec3(x, -rY, -Math.sin(i * 0.4) * 0.16)
+        ? new Vec3(x, -rY + Math.cos(dAng) * 0.26 * behindPol, -Math.sin(dAng) * (0.14 + 0.26 * behindPol))
         : new Vec3(x, Math.cos(ang + 2.25) * 0.66 - openBub, Math.sin(ang + 2.25) * (openBub > 0.2 ? 0.22 : 0.66));
       topPts.push(pTop);
       botPts.push(pBot);
 
       if (openRepl > 0.35 && p < 25) {
-        leadPts.push(new Vec3(x, pBot.y + 0.44, pBot.z + 0.12));
-        if (i < forkFloat - 1.5) lagPts.push(new Vec3(x, pTop.y - 0.44, pTop.z - 0.12));
-      }
-
-      if (openRepl < 0.25 && openBub < 0.25) {
-        dir.subVectors(pBot, pTop);
-        const len = dir.length();
-        dir.normalize();
-        q.setFromUnitVectors(new Vec3(1, 0, 0), dir);
-        const mid = new Vec3().addVectors(pTop, pBot).multiplyScalar(0.5);
-        sc.set(len * 0.44, 0.10, 0.26);
-        mtx.compose(new Vec3().lerpVectors(pTop, mid, 0.5), q, sc);
-        A.baseInst.setMatrixAt(i * 2, mtx);
-        mtx.compose(new Vec3().lerpVectors(pBot, mid, 0.5), q, sc);
-        A.baseInst.setMatrixAt(i * 2 + 1, mtx);
-      } else {
-        mtx.compose(upV, q, zeroSc);
-        A.baseInst.setMatrixAt(i * 2, mtx);
-        A.baseInst.setMatrixAt(i * 2 + 1, mtx);
+        leadPts.push(new Vec3(x, -rY - Math.cos(dAng) * 0.26 * behindPol + 0.42 * (1 - behindPol), Math.sin(dAng) * 0.26 * behindPol + 0.10));
+        if (i < forkFloat - 1.5) lagPts.push(new Vec3(x, rY - Math.cos(dAng) * 0.26 * behindPol - 0.42 * (1 - behindPol), -Math.sin(dAng) * 0.26 * behindPol - 0.10));
       }
     }
-    A.baseInst.instanceMatrix.needsUpdate = true;
+
+    const pairAcc = { pur: [], pyr: [], hb: [], po: [] };
+    for (let i = 0; i < n; i++) {
+      const x = x0 + i * dx;
+      const openRepl = p < 26 ? smoothstep(i - 0.8, i + 2.0, forkFloat) * (1 - replClose) : 0;
+      const distBub = Math.abs(x - bubbleX);
+      const openBub = txOpen > 0.01 && distBub < 1.85 ? Math.cos((distBub / 1.85) * (Math.PI / 2)) * 1.15 * txOpen : 0;
+      if (openRepl < 0.25 && openBub < 0.25) {
+        const b1 = activeDna[i % activeDna.length];
+        const b2 = COMP[b1] || 'T';
+        const isMutHere = Number.isInteger(ud.mutIdx) && ud.mutIdx >= 0 && i === ud.mutIdx;
+        collectDnaPairInstances(T, pairAcc, {
+          pA: topPts[i],
+          pB: botPts[i],
+          b1,
+          b2,
+          axisDir: axisX,
+          col1: isMutHere ? ud.mutCol : ud.baseColMap[b1],
+          col2: isMutHere ? ud.mutCol : ud.baseColMap[b2],
+          isBasic,
+          isAdv,
+          nextPA: i + 1 < n ? topPts[i + 1] : null,
+          nextPB: i + 1 < n ? botPts[i + 1] : null
+        });
+      }
+    }
+    flushDnaPairInstances(T, { purInst: A.purInst, pyrInst: A.pyrInst, hbInst: A.hbInst, poInst: A.poInst }, pairAcc);
     updateCurveTubeGeometry(T, A.dnaTopTube, topPts, 0.105, 48, 8);
     updateCurveTubeGeometry(T, A.dnaBotTube, botPts, 0.105, 48, 8);
     updateCurveTubeGeometry(T, A.leadSynthTube, leadPts, 0.095, 24, 7);
@@ -502,18 +558,21 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
       A.mrnaPolyA.visible = false;
     }
 
-    // Bases de códon visíveis no mRNA durante Atos 3 e 4
+    // Bases de códon agrupadas visualmente em trincas (placas planares) durante Atos 3 e 4
     const showCodons = toLinear > 0.35;
     A.mrnaCodonInst.visible = showCodons;
     if (showCodons) {
       const mtx = new Mat4();
       const q = new Quat();
-      const sc = new Vec3(0.055, 0.22, 0.055);
+      const sc = new Vec3(0.18, 0.24, 0.07);
       const zeroSc = new Vec3(0, 0, 0);
       for (let k = 0; k < 18; k++) {
-        const idx = Math.min(pts.length - 1, Math.floor((k / 17) * (pts.length - 1)));
+        const codonGroup = Math.floor(k / 3);
+        const inTriplet = k % 3;
+        const u = clamp((codonGroup * 3.45 + inTriplet * 0.92) / 21.5, 0, 1);
+        const idx = Math.min(pts.length - 1, Math.floor(u * (pts.length - 1)));
         const pt = pts[idx];
-        mtx.compose(new Vec3(pt.x, pt.y + 0.14, pt.z), q, pt ? sc : zeroSc);
+        mtx.compose(new Vec3(pt.x + (inTriplet - 1) * 0.06, pt.y + 0.16, pt.z), q, pt ? sc : zeroSc);
         A.mrnaCodonInst.setMatrixAt(k, mtx);
       }
       A.mrnaCodonInst.instanceMatrix.needsUpdate = true;
@@ -611,18 +670,30 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
     const pts = [];
     const styles = [];
     const colA = new (Color || T.Color)(ud.isSickle ? pal.danger : pal.accent);
-    const colB = new (Color || T.Color)(pal.strandLead);
+    const colB = new (Color || T.Color)(pal.baseC || pal.strandLead);
+    const colMut = new (Color || T.Color)(pal.danger);
+    const ssArr = Array.isArray(ud.ss?.states) ? ud.ss.states : null;
+    const mutAa = Number.isInteger(ud.mutAaIdx) ? ud.mutAaIdx : -1;
+    const hCut = Math.ceil(count * 0.50);
+    const bMid = hCut + Math.ceil((count - hCut) * 0.5);
 
     for (let i = 0; i < count; i++) {
-      const u = i / Math.max(1, count - 1);
       // 1) Nascente saindo do túnel do Ribossomo
       const pNascent = new Vec3(0.12 + Math.cos(i * 0.85) * 0.22, 1.15 + i * 0.18, 0.08 + Math.sin(i * 0.85) * 0.22);
-      // 2) Secundária (α-hélice + folha-β) no centro do palco
-      const isHelix = i < Math.ceil(count * 0.55);
-      const pSec = isHelix
-        ? new Vec3(-1.35 + Math.cos(i * 1.75) * 0.62, -1.55 + (i / (count * 0.55)) * 3.1, Math.sin(i * 1.75) * 0.62)
-        : new Vec3(0.85 + ((i % 2) ? 0.35 : -0.35), 1.4 - ((i - count * 0.55) / (count * 0.45)) * 2.8, (i % 2) ? 0.18 : -0.18);
-      // 3) Terciária (domínio globular α+β suave e contínuo — zero origami pontiagudo!)
+      // 2) Secundária (α-hélice + hairpin β antiparalelo de 2 fitas com pontes H)
+      const ssTag = ssArr?.[i];
+      const isHelix = ssTag ? ssTag === 'H' : (i < hCut);
+      let pSec;
+      if (i < hCut) {
+        pSec = new Vec3(-1.42 + Math.cos(i * 1.75) * 0.58, -1.55 + (i / Math.max(1, hCut)) * 3.1, Math.sin(i * 1.75) * 0.58);
+      } else if (i < bMid) {
+        const f = (i - hCut) / Math.max(1, bMid - hCut - 1);
+        pSec = new Vec3(0.45, 1.38 - f * 2.65, (i % 2) ? 0.14 : -0.14);
+      } else {
+        const f = (i - bMid) / Math.max(1, count - bMid - 1);
+        pSec = new Vec3(1.22, -1.25 + f * 2.65, (i % 2) ? -0.14 : 0.14);
+      }
+      // 3) Terciária (domínio globular α+β suave e contínuo)
       let gx; let gy; let gz;
       if (i < 7) {
         const f = i / 6;
@@ -653,9 +724,12 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
       cur.lerp(pTert, fold3);
       pts.push(cur);
 
-      const w = 0.09 + fold2 * (isHelix ? 0.18 : 0.20);
+      const isBetaArrowTip = !isHelix && (i === bMid - 1 || i === count - 1);
+      const isBetaArrowBase = !isHelix && (i === bMid - 2 || i === count - 2);
+      const w = 0.09 + fold2 * (isHelix ? 0.18 : (isBetaArrowTip ? 0.06 : (isBetaArrowBase ? 0.34 : 0.21)));
       const h = 0.09 - fold2 * 0.015;
-      styles.push({ w, h, flat: fold2 > 0.4 && !isHelix, color: isHelix ? colA : colB });
+      const isMutHere = mutAa >= 0 && i === mutAa;
+      styles.push({ w, h, flat: fold2 > 0.4 && !isHelix, color: isMutHere ? colMut : (isHelix ? colA : colB) });
 
       const bead = A.pepBeads[i];
       if (bead) {
@@ -665,6 +739,46 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
     }
     for (let i = count; i < A.pepN; i++) {
       if (A.pepBeads[i]) A.pepBeads[i].visible = false;
+    }
+
+    // Pontes de H do grampo β fechando em zíper com fold2
+    if (A.pepHbInst) {
+      const showHb = fold2 > 0.35 && fold3 < 0.72 && pts.length > bMid + 1;
+      A.pepHbInst.visible = showHb;
+      if (showHb) {
+        const mtx = new Mat4();
+        const zeroSc = new Vec3(0, 0, 0);
+        const qId = new Quat();
+        const upV = new Vec3(0, 1, 0);
+        let used = 0;
+        const pairs = Math.min(4, bMid - hCut, count - bMid);
+        for (let k = 0; k < pairs && used < A.pepHbInst.count; k++) {
+          const p1 = pts[hCut + k];
+          const p2 = pts[count - 1 - k];
+          if (p1 && p2) {
+            placeCylinderMatrix(T, mtx, p1, p2, 0.024);
+            A.pepHbInst.setMatrixAt(used++, mtx);
+          }
+        }
+        for (let k = used; k < A.pepHbInst.count; k++) {
+          mtx.compose(upV, qId, zeroSc);
+          A.pepHbInst.setMatrixAt(k, mtx);
+        }
+        A.pepHbInst.instanceMatrix.needsUpdate = true;
+      }
+    }
+
+    // Envelope Cryo-EM Fresnel surgindo suavemente com fold3
+    if (A.cryoShell) {
+      A.cryoShell.visible = fold3 > 0.25;
+      if (A.cryoShell.visible) {
+        A.cryoShell.position.set(-fold4 * 1.15, 0, 0);
+        if (A.cryoShell.material) A.cryoShell.material.opacity = 0.04 + fold3 * 0.11;
+      }
+    }
+    if (A.hbExtras) {
+      A.hbExtras.visible = fold4 > 0.30;
+      if (A.hbExtras.visible) A.hbExtras.scale.setScalar(0.55 + fold4 * 0.45);
     }
 
     const pepKey = `${Math.round(p * 2)}|${count}`;
@@ -679,9 +793,11 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
         sampled.push(curve.getPoint(uu));
         sStyles.push(styles[Math.min(styles.length - 1, Math.round(uu * (styles.length - 1)))]);
       }
-      const nextGeo = buildBishopRibbonGeometry(T, sampled, sStyles, 8);
-      if (A.pepRibbon.geometry && !A.pepRibbon.geometry.userData?.pooled) A.pepRibbon.geometry.dispose?.();
-      A.pepRibbon.geometry = nextGeo;
+      if (!updateBishopRibbonInPlace(T, A.pepRibbon.geometry, sampled, sStyles, 8)) {
+        const nextGeo = buildBishopRibbonGeometry(T, sampled, sStyles, 8);
+        if (A.pepRibbon.geometry && !A.pepRibbon.geometry.userData?.pooled) A.pepRibbon.geometry.dispose?.();
+        A.pepRibbon.geometry = nextGeo;
+      }
       A.pepRibbon.visible = true;
 
       // Subunidade parceira voando para acoplar na 4ª ordem (apenas em oligômeros reais!)
@@ -689,9 +805,11 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
       if (fold4 > 0.04 && isOligomer) {
         const p2Pts = sampled.map((pt) => new Vec3(-pt.x + 1.9 + (1 - fold4) * 3.5, pt.y, -pt.z));
         const p2Styles = sStyles.map((st) => ({ ...st, color: colB }));
-        const p2Geo = buildBishopRibbonGeometry(T, p2Pts, p2Styles, 8);
-        if (A.partnerSub.geometry && !A.partnerSub.geometry.userData?.pooled) A.partnerSub.geometry.dispose?.();
-        A.partnerSub.geometry = p2Geo;
+        if (!updateBishopRibbonInPlace(T, A.partnerSub.geometry, p2Pts, p2Styles, 8)) {
+          const p2Geo = buildBishopRibbonGeometry(T, p2Pts, p2Styles, 8);
+          if (A.partnerSub.geometry && !A.partnerSub.geometry.userData?.pooled) A.partnerSub.geometry.dispose?.();
+          A.partnerSub.geometry = p2Geo;
+        }
         A.partnerSub.visible = true;
       } else {
         A.partnerSub.visible = false;

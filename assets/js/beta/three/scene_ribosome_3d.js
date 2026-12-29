@@ -11,7 +11,7 @@
  */
 
 import { getMolGeomPool } from './mol_geom_pool_3d.js';
-import { buildTrnaLShape, buildBishopRibbonGeometry } from './mol_primitives_3d.js';
+import { buildTrnaLShape, buildBishopRibbonGeometry, updateBishopRibbonInPlace, buildOrganicSurfaceGeometry } from './mol_primitives_3d.js';
 import {
   clamp,
   smoothstep,
@@ -21,6 +21,7 @@ import {
 } from './mol_choreo_3d.js';
 
 const DEFAULT_CODONS = ['AUG', 'GGC', 'CCU', 'GUG', 'GAU', 'GCC', 'UUG', 'UGA'];
+const RNA_COMP = { A: 'U', U: 'A', C: 'G', G: 'C' };
 const CODON_PITCH = 1.44;
 
 export function getRibosome3dTopologyKey(opts = {}) {
@@ -49,15 +50,22 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
   const riboModel = buildRibosomeSculptedGroup(THREE, matBank, { isEuk, detailLevel });
   group.add(riboModel);
 
-  // Modo Polissomo: 2 ribossomos adicionais alinhados a múltiplos exatos de CODON_PITCH (±3 códons) com peptídeos nascentes
+  // Modo Polissomo: polaridade 5'→3' real (peptídeo curto à esquerda 5', longo e dobrando à direita 3'!)
   const polyGroup = new THREE.Group();
   if (polysome) {
-    for (const [ox, sc, pepH] of [[-3 * CODON_PITCH, 0.76, 1.35], [3 * CODON_PITCH, 0.76, 0.55]]) {
+    for (const [ox, sc, pepLenN] of [[-3 * CODON_PITCH, 0.76, 4], [3 * CODON_PITCH, 0.76, 11]]) {
       const twin = buildRibosomeSculptedGroup(THREE, matBank, { isEuk, detailLevel: 'basic' });
       twin.position.set(ox, 0, -0.12);
       twin.scale.setScalar(sc);
-      const sprout = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, pepH, 8), matBank.apolar);
-      sprout.position.set(0.12, 2.2 + pepH * 0.4, 0.12);
+      const pPts = [];
+      for (let k = 0; k < pepLenN; k++) {
+        const a = k * 0.95;
+        pPts.push(new THREE.Vector3(0.12 + Math.cos(a) * 0.22, 2.15 + k * 0.22, 0.12 + Math.sin(a) * 0.22));
+      }
+      const sprout = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pPts), pepLenN * 3, 0.085, 7, false),
+        matBank.apolar
+      );
       twin.add(sprout);
       polyGroup.add(twin);
     }
@@ -87,12 +95,12 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
   cap5.position.set(-2.8, -0.46, 0.14);
   mrnaGroup.add(cap5);
 
-  // Placas de bases reais (3 bases por códon ao longo de toda a fita mRNA!)
+  // Placas de bases reais (3 bases por códon ao longo de toda a fita mRNA! Ocultadas em basic para silhueta limpa)
   const baseColMap = {
-    A: new THREE.Color(pal.basic),
-    U: new THREE.Color(pal.strandLag),
-    C: new THREE.Color(pal.success),
-    G: new THREE.Color(pal.acid)
+    A: new THREE.Color(pal.baseA || pal.basic),
+    U: new THREE.Color(pal.baseU || pal.strandLag),
+    C: new THREE.Color(pal.baseC || pal.success),
+    G: new THREE.Color(pal.baseG || pal.acid)
   };
   const baseMat = matBank.basePlate || new (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial)({
     color: 0xffffff,
@@ -118,6 +126,7 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
   }
   mrnaBasesInst.instanceMatrix.needsUpdate = true;
   if (mrnaBasesInst.instanceColor) mrnaBasesInst.instanceColor.needsUpdate = true;
+  mrnaBasesInst.visible = !isBasic;
   mrnaGroup.add(mrnaBasesInst);
   group.add(mrnaGroup);
 
@@ -152,13 +161,17 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
   const trnaP = makeTrnaActor(matBank.chains[0], matBank.disulfide, 'P', 'Sítio P (Peptidil-tRNA)');
   const trnaA = makeTrnaActor(matBank.chains[1], matBank.hbVal6, 'A', 'Sítio A (Aminoacil-tRNA entrante)');
 
-  // Fator de elongação EF-Tu / eEF1A escoltando o tRNA entrante
-  const eftuMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.34, 14, 12),
-    matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.48, vertexColors: false })
+  // Fator de elongação EF-Tu / eEF1A tri-lobado + GTP luminoso que destaca após hidrólise
+  const eftuMesh = new THREE.Group();
+  const eftuBody = new THREE.Mesh(
+    buildOrganicSurfaceGeometry(THREE, [
+      { dir: [0.8, 0.5, 0.2], r: 0.40, sharp: 1.9 },
+      { dir: [-0.7, 0.3, -0.2], r: 0.36, sharp: 1.9 },
+      { dir: [0.1, -0.8, 0.2], r: 0.34, sharp: 1.8 }
+    ], 2),
+    matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.48, vertexColors: true })
   );
-  eftuMesh.scale.set(1.2, 0.9, 0.9);
-  eftuMesh.userData = {
+  eftuBody.userData = {
     pickable: true,
     pickMeta: {
       kind: 'eftu',
@@ -168,6 +181,12 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
       body: 'Escolta o tRNA até o Sítio A e hidrolisa GTP após confirmar o pareamento correto códon–anticódon.'
     }
   };
+  const gtpOrb = new THREE.Mesh(pool.sphereLow, matBank.atpGlow);
+  gtpOrb.scale.setScalar(0.14);
+  gtpOrb.position.set(0.32, 0.24, 0.28);
+  eftuMesh.add(eftuBody, gtpOrb);
+  eftuMesh.userData.gtpOrb = gtpOrb;
+  if (isBasic) eftuMesh.visible = false;
   group.add(eftuMesh);
 
   // tRNA de rejeição estérica (para o mini-jogo Desafio tRNA)
@@ -175,13 +194,19 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
   rejectTrna.visible = false;
   group.add(rejectTrna);
 
-  // Fator de liberação eRF1/RF1 (aparece em códon STOP)
+  // Fator de liberação eRF1/RF1 esculpido como mimético em L tri-domínio (N/M/C) + ponta GGQ dourada
   const rfGroup = new THREE.Group();
-  const rfMat = matBank.makeBioDomainMat(pal.danger, { roughness: 0.34, sheen: 0.45, vertexColors: false });
-  const rfStem = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.45, 10), rfMat);
-  const rfHead = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), rfMat);
-  rfHead.position.y = 0.72;
-  rfGroup.add(rfStem, rfHead);
+  const rfMat = matBank.makeBioDomainMat(pal.danger, { roughness: 0.34, sheen: 0.45, vertexColors: true });
+  const rfDomN = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [{ dir: [0, -1, 0], r: 0.32, sharp: 1.8 }, { dir: [0, 0.8, 0], r: 0.26, sharp: 1.8 }], 2), rfMat);
+  rfDomN.scale.set(0.62, 1.25, 0.62);
+  rfDomN.position.set(0, -0.22, 0);
+  const rfDomM = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [{ dir: [-0.8, 0.6, 0], r: 0.34, sharp: 1.8 }], 2), rfMat);
+  rfDomM.scale.set(1.15, 0.62, 0.62);
+  rfDomM.position.set(-0.36, 0.56, 0.04);
+  const rfGgq = new THREE.Mesh(pool.sphereLow, matBank.atpGlow);
+  rfGgq.scale.setScalar(0.15);
+  rfGgq.position.set(-0.88, 0.68, 0.08);
+  rfGroup.add(rfDomN, rfDomM, rfGgq);
   rfGroup.visible = false;
   group.add(rfGroup);
 
@@ -198,11 +223,26 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
     pepBeads.push(b);
   }
 
-  // Pontes de hidrogênio temporárias entre códon e anticódon no Sítio A
-  const codonHb = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.36, 6), matBank.hbondSolid);
-  codonHb.position.set(1.44, -0.22, 0.14);
+  // 3 feixes de pontes H códon-anticódon (destaque 3ª posição wobble em advanced) + arco catalítico PTC
+  const codonHb = new THREE.Group();
+  const hbCyl = new THREE.CylinderGeometry(0.022, 0.022, 0.32, 6);
+  for (let b = 0; b < 3; b++) {
+    const isWobble = b === 2 && detailLevel === 'advanced';
+    const hMesh = new THREE.Mesh(hbCyl, isWobble ? matBank.atpGlow : matBank.hbondSolid);
+    hMesh.position.set(1.44 + (b - 1) * 0.18, -0.22, 0.14);
+    if (isWobble) hMesh.scale.set(1.35, 1.0, 1.35);
+    codonHb.add(hMesh);
+  }
   codonHb.visible = false;
   group.add(codonHb);
+
+  const ptcArc = new THREE.Mesh(
+    new THREE.TorusGeometry(0.68, 0.045, 8, 20, Math.PI),
+    matBank.atpGlow
+  );
+  ptcArc.position.set(0.72, 0.96, 0.24);
+  ptcArc.visible = false;
+  group.add(ptcArc);
 
   const ptcCol = pal.cbSafe ? '#e69f00' : '#eab308';
   group.userData = {
@@ -221,13 +261,13 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
     supportsCutaway: true,
     cutawayOffset: 0.28,
     actors: {
-      riboModel, mrnaGroup, trnaE, trnaP, trnaA, eftuMesh, rejectTrna, rfGroup, pepRibbon, pepBeads, codonHb
+      riboModel, mrnaGroup, trnaE, trnaP, trnaA, eftuMesh, rejectTrna, rfGroup, pepRibbon, pepBeads, codonHb, ptcArc
     },
     annotations: [
-      { id: 'ribo-a', anchor: [2.05, 0.65, 0.22], dx: 64, dy: -8, label: "Sítio A (Entrada · 3')", basicLabel: 'Sítio A', colorHex: pal.strandLead, priority: 1, cameraFocus: { target: [1.44, 0.4, 0], radius: 5.0 } },
-      { id: 'ribo-p', anchor: [0.12, 0.92, 0.35], dx: 58, dy: 24, label: 'Sítio P + PTC', basicLabel: 'Sítio P (Ligação)', colorHex: ptcCol, priority: 1, cameraFocus: { target: [0.12, 0.9, 0], radius: 5.0 } },
-      ...(stepIdx > 0 ? [{ id: 'ribo-e', anchor: [-2.05, 0.72, 0.22], dx: -68, dy: 12, label: "Sítio E (Saída · 5')", colorHex: pal.muted, priority: 2 }] : []),
-      { id: 'ribo-tun', anchor: [0.12, 2.78, 0.12], dx: -48, dy: -26, label: 'Túnel Polipeptídico (N→C)', basicLabel: 'Proteína Nascendo', colorHex: pal.apolar, priority: 1 }
+      { id: 'ribo-a', anchor: [2.05, 0.65, 0.22], dx: 64, dy: -8, label: "Sítio A (Entrada · 3')", basicLabel: 'Sítio A', colorHex: pal.strandLead, priority: 1, cameraFocus: { target: [1.44, 0.4, 0], radius: 5.0, theta: 0.38, phi: 1.24 } },
+      { id: 'ribo-p', anchor: [0.12, 0.92, 0.35], dx: 58, dy: 24, label: 'Sítio P + PTC', basicLabel: 'Sítio P (Ligação)', colorHex: ptcCol, priority: 1, cameraFocus: { target: [0.12, 0.9, 0], radius: 5.0, theta: -0.10, phi: 1.26 } },
+      { id: 'ribo-e', anchor: [-2.05, 0.72, 0.22], dx: -68, dy: 12, label: "Sítio E (Saída · 5')", colorHex: pal.muted, priority: 2, visibleWhen: () => group.userData.stepIdx > 0 },
+      { id: 'ribo-tun', anchor: [0.12, 2.78, 0.12], dx: -48, dy: -26, label: 'Túnel Polipeptídico (N→C)', basicLabel: 'Proteína Nascendo', colorHex: pal.apolar, priority: 1, cameraFocus: { target: [0.12, 2.4, 0], radius: 5.4, theta: 0.25, phi: 0.95 } }
     ],
     legend: [
       { label: isEuk ? '60S' : '50S', colorHex: pal.accent },
@@ -236,10 +276,10 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
       { label: 'PTC', colorHex: ptcCol }
     ],
     focusPresets: [
-      { label: 'Visão Geral', target: [0, 0.45, 0], radius: 8.8 },
-      { label: 'Sítio A', target: [1.44, 0.4, 0], radius: 5.0 },
-      { label: 'Sítio P + PTC', target: [0.12, 0.9, 0], radius: 5.0 },
-      { label: 'Túnel', target: [0.12, 2.4, 0], radius: 5.4, advancedOnly: true }
+      { label: 'Visão Geral', target: [0, 0.45, 0], radius: 8.8, theta: 0.28, phi: 1.24 },
+      { label: 'Sítio A', target: [1.44, 0.4, 0], radius: 5.0, theta: 0.38, phi: 1.24 },
+      { label: 'Sítio P + PTC', target: [0.12, 0.9, 0], radius: 5.0, theta: -0.10, phi: 1.26 },
+      { label: 'Túnel', target: [0.12, 2.4, 0], radius: 5.4, theta: 0.25, phi: 0.95, advancedOnly: true }
     ]
   };
 
@@ -311,6 +351,24 @@ export function updateRibosome3dState(group, opts = {}, THREE = null, matBank = 
   A.trnaP.userData.aaMesh.visible = isInit || bondT < 0.55;
 
   // Sítio A: vazio na Iniciação (stepIdx=0); tRNA entrante + EF-Tu na Elongação; eRF1 no STOP
+  const isBasic = ud.detailLevel === 'basic';
+  const curCodon = (ud.codonList?.[stepIdx] || 'AUG').toUpperCase();
+  const paintAnticodon = (trnaObj, cod) => {
+    if (!trnaObj || isBasic) return;
+    const baseMeshes = trnaObj.children.filter((ch) => ch.isMesh && ch.position.y < -0.5);
+    for (let b = 0; b < Math.min(3, baseMeshes.length); b++) {
+      const compCh = RNA_COMP[cod[b]] || 'A';
+      if (mb.bases?.[compCh]) baseMeshes[b].material = mb.bases[compCh];
+    }
+  };
+  paintAnticodon(A.trnaA, curCodon);
+  paintAnticodon(A.trnaP, ud.codonList?.[Math.max(0, stepIdx - 1)] || 'AUG');
+
+  if (A.ptcArc) {
+    A.ptcArc.visible = !isBasic && !isInit && !isStop && !opts.done && subPhase >= 0.34 && subPhase <= 0.62;
+    if (A.ptcArc.visible) A.ptcArc.scale.setScalar(0.85 + Math.sin(bondT * Math.PI) * 0.25);
+  }
+
   if (isInit && !isStop && !opts.done) {
     A.trnaA.visible = false;
     A.eftuMesh.visible = false;
@@ -324,14 +382,21 @@ export function updateRibosome3dState(group, opts = {}, THREE = null, matBank = 
     A.trnaA.position.set(ax, ay, 0.16);
     A.trnaA.rotation.y = (Math.PI - 0.18) * (1 - shiftT);
     A.trnaA.userData.aaMesh.visible = true;
-    A.codonHb.visible = arriveT > 0.72 && shiftT < 0.35;
+    A.codonHb.visible = !isBasic && arriveT > 0.72 && shiftT < 0.35;
 
-    // EF-Tu escolta o tRNA na chegada e sai flutuando após o encaixe
-    applyActorPresence(A.eftuMesh, smoothstep(0.0, 0.15, subPhase), smoothstep(0.28, 0.52, subPhase), {
-      basePos: [ax + 0.55, ay + 0.75, 0.35],
-      enterOffset: [1.4, 1.2, 0.4],
-      exitOffset: [2.2, 1.8, 0.5]
-    });
+    if (!isBasic) {
+      applyActorPresence(A.eftuMesh, smoothstep(0.0, 0.15, subPhase), smoothstep(0.28, 0.52, subPhase), {
+        basePos: [ax + 0.55, ay + 0.75, 0.35],
+        enterOffset: [1.4, 1.2, 0.4],
+        exitOffset: [2.2, 1.8, 0.5]
+      });
+      if (A.eftuMesh.userData.gtpOrb) {
+        const hyd = smoothstep(0.30, 0.48, subPhase);
+        A.eftuMesh.userData.gtpOrb.position.set(0.32 + hyd * 0.65, 0.24 + hyd * 0.55, 0.28);
+      }
+    } else {
+      A.eftuMesh.visible = false;
+    }
   } else {
     A.trnaA.visible = false;
     A.eftuMesh.visible = false;
@@ -378,9 +443,11 @@ export function updateRibosome3dState(group, opts = {}, THREE = null, matBank = 
       sampled.push(curve.getPoint(s / segs));
       styles.push({ w: 0.14, h: 0.065, flat: false, color: col });
     }
-    const nextGeo = buildBishopRibbonGeometry(T, sampled, styles, 8);
-    if (A.pepRibbon.geometry && !A.pepRibbon.geometry.userData?.pooled) A.pepRibbon.geometry.dispose?.();
-    A.pepRibbon.geometry = nextGeo;
+    if (!updateBishopRibbonInPlace(T, A.pepRibbon.geometry, sampled, styles, 8)) {
+      const nextGeo = buildBishopRibbonGeometry(T, sampled, styles, 8);
+      if (A.pepRibbon.geometry && !A.pepRibbon.geometry.userData?.pooled) A.pepRibbon.geometry.dispose?.();
+      A.pepRibbon.geometry = nextGeo;
+    }
     A.pepRibbon.visible = true;
   }
   for (let i = 0; i < A.pepBeads.length; i++) {
