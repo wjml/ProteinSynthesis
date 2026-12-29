@@ -1,7 +1,7 @@
-const CACHE_BETA = 'protein-synthesis-beta-v181';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v181';
-const CACHE_STATIC = 'protein-synthesis-static-v181';
-const CACHE_META = 'protein-synthesis-meta-v181';
+const CACHE_BETA = 'protein-synthesis-beta-v182';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v182';
+const CACHE_STATIC = 'protein-synthesis-static-v182';
+const CACHE_META = 'protein-synthesis-meta-v182';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 let offlineAuthCache = null;
@@ -54,6 +54,10 @@ const BETA_CORE_ASSETS = [
 
 // Módulos lazy e subconjuntos de fontes aquecidos em segundo plano após ativação (PWA 100% offline sem atrasar o install)
 const BETA_LAZY_ASSETS = [
+  './assets/fonts/inter-600-latin.woff2',
+  './assets/fonts/inter-600-latin-ext.woff2',
+  './assets/fonts/inter-700-latin.woff2',
+  './assets/fonts/inter-700-latin-ext.woff2',
   './assets/style/beta/studios_core.css',
   './assets/style/beta/studios.css',
   './assets/style/beta/labs.css',

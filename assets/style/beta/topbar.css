@@ -178,7 +178,7 @@
 .beta-card {
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-card), var(--card-highlight, none);
   border-radius: 12px;
   padding: 16px 18px;
 }
@@ -219,6 +219,7 @@
   white-space: nowrap;
   cursor: pointer;
   border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 
 .beta-btn-primary {
@@ -226,10 +227,33 @@
   color: var(--on-accent);
 }
 
+.beta-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
 .beta-btn-secondary {
   background: var(--surface-alt);
   color: var(--fg);
   border-color: var(--border);
+}
+
+.beta-btn-secondary:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow: var(--shadow-sm);
+}
+
+.beta-btn-primary:active:not(:disabled),
+.beta-btn-secondary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.beta-btn-primary:disabled,
+.beta-btn-secondary:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .full-width {

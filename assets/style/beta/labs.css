@@ -252,6 +252,7 @@
   text-align: right;
   font-weight: 600;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .pedigree-legend {

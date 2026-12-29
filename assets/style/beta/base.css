@@ -27,6 +27,9 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   background: var(--bg);
   color: var(--fg);
   min-height: 100dvh;
@@ -42,6 +45,9 @@ h1,
 h2,
 h3 {
   font-family: var(--font-serif);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   margin: 0 0 0.5rem;
 }
 
@@ -81,10 +87,8 @@ body[data-layer="advanced"] [data-visible-layers]:not([data-visible-layers~="adv
   align-items: center;
   gap: 6px 12px;
   flex-wrap: wrap;
-  padding: 4px 8px;
-  border-radius: var(--ctrl-radius);
-  background: var(--surface-alt);
-  border: 1px solid var(--border-subtle);
+  padding: 5px 2px 2px;
+  border-top: 1px dashed var(--border-subtle);
 }
 
 .wb-actions-bar .wb-compare-group select {
@@ -172,8 +176,8 @@ body[data-layer="advanced"] [data-visible-layers]:not([data-visible-layers~="adv
   border-radius: var(--card-radius);
   background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-lg, 0 12px 28px rgba(0, 0, 0, 0.16));
-  z-index: var(--z-popover, 1200);
+  box-shadow: var(--shadow-dropdown);
+  z-index: var(--z-popover);
   display: flex;
   flex-direction: column;
   gap: 2px;

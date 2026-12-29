@@ -44,9 +44,17 @@
 
 .atlas-article {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card), var(--card-highlight, none);
   border-radius: 12px;
   padding: 22px 26px;
+}
+
+.atlas-article h1 {
+  font-size: clamp(1.36rem, 2.1vw, 1.72rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.65rem;
 }
 
 .atlas-kicker {
@@ -122,12 +130,14 @@
 
 .eval-opt-btn.is-right .eval-opt-key {
   border-color: var(--success);
-  color: var(--success);
+  background: var(--success);
+  color: var(--on-success);
 }
 
 .eval-opt-btn.is-wrong .eval-opt-key {
   border-color: var(--danger);
-  color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
 }
 
 .quiz-controls-stack {
@@ -170,8 +180,9 @@
   font-weight: 700;
 }
 
-.eval-opt-btn.is-right::before {
-  content: '✓ ';
+.eval-opt-btn.is-right::after {
+  content: '✓';
+  margin-inline-start: auto;
   font-weight: 800;
   color: var(--success);
 }
@@ -181,8 +192,9 @@
   background: var(--danger-soft);
 }
 
-.eval-opt-btn.is-wrong::before {
-  content: '✗ ';
+.eval-opt-btn.is-wrong::after {
+  content: '✗';
+  margin-inline-start: auto;
   font-weight: 800;
   color: var(--danger);
 }
@@ -551,12 +563,14 @@
 }
 
 .atlas-utility-bar {
-  float: right;
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 6px 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
-  margin: 0 0 6px 12px;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .atlas-lead,
@@ -594,10 +608,17 @@
 }
 
 .concept-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid color-mix(in srgb, var(--accent) 42%, var(--border));
   border-radius: 10px;
   padding: 14px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.concept-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
 }
 
 .concept-card h2, .concept-card h3 {

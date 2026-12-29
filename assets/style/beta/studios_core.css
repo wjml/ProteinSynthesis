@@ -566,10 +566,12 @@
   z-index: var(--z-raised);
   max-width: 310px;
   padding: 9px 11px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--strand-lead);
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-dropdown);
   font-size: var(--text-xs);
   line-height: 1.42;
 }
@@ -711,8 +713,10 @@
   min-width: 38px;
   min-height: 36px;
   padding: 6px 11px;
+  border-radius: 999px;
   justify-content: center;
   gap: 0;
+  transition: background-color 0.15s ease, transform 0.12s ease;
 }
 
 

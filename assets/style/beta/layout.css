@@ -11,8 +11,11 @@
   gap: 8px;
   min-height: 52px;
   padding: 6px 14px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--topbar-bg, var(--surface));
+  backdrop-filter: blur(12px) saturate(1.18);
+  -webkit-backdrop-filter: blur(12px) saturate(1.18);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 0 var(--border-subtle), var(--shadow-sm);
 }
 
 .beta-brand-group {
@@ -477,10 +480,11 @@
 }
 
 .beta-dialog {
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--fg);
+  box-shadow: var(--dialog-shadow, var(--shadow-md)), var(--card-highlight, none);
   padding: 20px;
   width: min(520px, 92vw);
 }
@@ -600,13 +604,14 @@
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-  background: var(--bg);
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 5%, var(--bg)), var(--bg) 74%);
 }
 
 .studio-side-panel {
   padding: 14px 16px;
-  border-left: 1px solid var(--border-subtle);
+  border-inline-start: 1px solid var(--border-subtle);
   background: var(--surface);
+  box-shadow: -8px 0 24px color-mix(in srgb, var(--fg) 4%, transparent);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -625,7 +630,7 @@
 
 .beta-dialog-xl .dlg-footer {
   flex: 0 0 auto;
-  padding: 6px 16px 8px;
+  padding: 8px 18px 10px;
   border-top: 1px solid var(--border-subtle);
   background: var(--surface);
   display: flex;
@@ -664,7 +669,17 @@
 }
 
 .beta-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.55);
+  background: color-mix(in srgb, var(--svg-shadow-color) 54%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+@media (forced-colors: active) {
+  .beta-topbar,
+  .beta-dialog::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .dlg-head {

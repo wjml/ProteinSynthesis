@@ -333,7 +333,8 @@
   margin-bottom: 0;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card), var(--card-highlight, none);
 }
 
 .studio-stage-main .ribo-shell .ribo-svg-wrap {
@@ -358,7 +359,8 @@
   align-items: stretch;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card), var(--card-highlight, none);
 }
 
 .repl-stage .studio-stage-main {

@@ -87,9 +87,10 @@
 .duplex-box {
   display: flex;
   align-items: stretch;
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 70%, var(--surface-alt));
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--fg) 6%, transparent);
   overflow: hidden;
 }
 
@@ -143,7 +144,7 @@
   overflow-y: hidden;
   padding: 8px 18px 8px 14px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.34) transparent;
+  scrollbar-color: color-mix(in srgb, var(--muted) 34%, transparent) transparent;
 }
 
 .strand-scroll::-webkit-scrollbar,
@@ -158,13 +159,13 @@
 
 .strand-scroll::-webkit-scrollbar-thumb,
 .protein-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.34);
+  background: color-mix(in srgb, var(--muted) 34%, transparent);
   border-radius: 999px;
 }
 
 .strand-scroll.scroll-active::-webkit-scrollbar-thumb,
 .protein-scroll.scroll-active::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.62);
+  background: color-mix(in srgb, var(--muted) 58%, transparent);
 }
 
 .duplex-grid {
@@ -282,8 +283,16 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
 }
 
 .nt-wrap.is-mut {
-  filter:
-    drop-shadow(1.5px 0 0 var(--danger)) drop-shadow(-1.5px 0 0 var(--danger)) drop-shadow(0 1.5px 0 var(--danger)) drop-shadow(0 -1.5px 0 var(--danger));
+  filter: drop-shadow(0 0 2px var(--danger));
+}
+
+.nt-wrap.is-mut::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 4px;
+  border: 1.5px solid var(--danger);
+  pointer-events: none;
 }
 
 .nt-wrap.is-orf-start::after {
@@ -314,11 +323,11 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
   user-select: none;
 }
 
-.nt-shape.bg-A { background: var(--base-a); color: var(--on-base-a); }
-.nt-shape.bg-T { background: var(--base-t); color: var(--on-base-t); }
-.nt-shape.bg-C { background: var(--base-c); color: var(--on-base-c); }
-.nt-shape.bg-G { background: var(--base-g); color: var(--on-base-g); }
-.nt-shape.bg-U { background: var(--base-u); color: var(--on-base-u); }
+.nt-shape.bg-A { background: linear-gradient(180deg, color-mix(in srgb, var(--svg-spec-hi) 14%, var(--base-a)), var(--base-a)); color: var(--on-base-a); }
+.nt-shape.bg-T { background: linear-gradient(180deg, color-mix(in srgb, var(--svg-spec-hi) 14%, var(--base-t)), var(--base-t)); color: var(--on-base-t); }
+.nt-shape.bg-C { background: linear-gradient(180deg, color-mix(in srgb, var(--svg-spec-hi) 14%, var(--base-c)), var(--base-c)); color: var(--on-base-c); }
+.nt-shape.bg-G { background: linear-gradient(180deg, color-mix(in srgb, var(--svg-spec-hi) 14%, var(--base-g)), var(--base-g)); color: var(--on-base-g); }
+.nt-shape.bg-U { background: linear-gradient(180deg, color-mix(in srgb, var(--svg-spec-hi) 14%, var(--base-u)), var(--base-u)); color: var(--on-base-u); }
 
 .nt-top.nt-C {
   clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%);
@@ -425,7 +434,8 @@ body:not([data-layer="basic"]) .bp-col.has-phosphate-bottom::after,
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: 3px solid var(--accent);
-  border-radius: 7px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
   padding: 6px 3px;
   text-align: center;
   color: inherit;
@@ -440,7 +450,7 @@ button.aa-card {
 button.aa-card:hover {
   transform: translateY(-2px);
   border-color: var(--accent);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-md);
 }
 
 button.aa-card:focus-visible {
