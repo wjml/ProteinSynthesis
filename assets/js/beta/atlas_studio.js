@@ -10,6 +10,7 @@ import { hydrateIcons } from './icons.js';
 import { getPref, setPref, getJsonPrefArray } from './store.js';
 import { bindTtsButton, cancelAllTts } from './a11y_tts.js';
 import { shelveHost, unshelveHost } from './core/dom_shelf.js';
+import { getGlobalViewMode, subscribeGlobalViewMode, mountViewModeSwitch } from './core/view_mode_3d.js';
 import { CODON_64 } from './labs_extra.js';
 import {
   renderDiseaseSvg,
@@ -270,6 +271,7 @@ export function initAtlasStudio({
   let syncCytoRef = null;
   let crisprPlaying = false;
   let syncCrisprRef = null;
+  let syncAtlasChapter3dRef = null;
 
   const selectAtlasChapter = (ch) => {
     if (!ATLAS_CHAPTER_ORDER.includes(ch)) return;
@@ -294,6 +296,7 @@ export function initAtlasStudio({
     cancelAllTts();
 
     syncAtlasChapterShelf(ch);
+    syncAtlasChapter3dRef?.(ch);
     if (atlasChaptersReady && ch === 'dna' && chargaffAnimated) updateChargaffRef?.();
     if (atlasChaptersReady && ch === 'cytogen' && cytoPlaying) syncCytoRef?.();
     if (atlasChaptersReady && ch === 'crispr' && crisprPlaying) syncCrisprRef?.();
@@ -1010,6 +1013,22 @@ export function initAtlasStudio({
         };
       } }
     ];
+    const atlas3dEntries = new Map();
+    const applyAtlasMode = async (ch, mode, { persist = true, animate = true } = {}) => {
+      const ent = atlas3dEntries.get(ch);
+      if (!ent) return;
+      if (!atlas3dBridge) atlas3dBridge = await import('./three/atlas_3d_bridge.js');
+      await atlas3dBridge.setAtlas3dMode({
+        chapterId: ch,
+        mode,
+        viewBtn: ent.btn,
+        stage3dEl: ent.stageEl,
+        hideEl: ent.host,
+        payload: ent.getPayload(),
+        persist,
+        animate
+      });
+    };
     specs.forEach(({ ch, hostId, getPayload }) => {
       const host = $(hostId);
       if (!host || $(`atlas-3d-btn-${ch}`)) return;
@@ -1020,8 +1039,8 @@ export function initAtlasStudio({
       btn.id = `atlas-3d-btn-${ch}`;
       btn.className = 'beta-btn-mini prot-view-3d-btn atlas-view-3d-btn';
       btn.setAttribute('aria-pressed', 'false');
-      btn.title = 'Alternar entre 3D WebGL e 2D Vetorial';
-      btn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>Explorar em 3D</span>';
+      btn.title = '3D';
+      btn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span>';
       bar.appendChild(btn);
       hydrateIcons(bar);
       host.insertAdjacentElement('beforebegin', bar);
@@ -1030,16 +1049,25 @@ export function initAtlasStudio({
       stageEl.className = 'three-stage-host u-mb-10';
       stageEl.hidden = true;
       host.insertAdjacentElement('afterend', stageEl);
-      btn.addEventListener('click', async () => {
-        if (!atlas3dBridge) atlas3dBridge = await import('./three/atlas_3d_bridge.js');
-        await atlas3dBridge.toggleAtlas3dStage({
-          chapterId: ch,
-          viewBtn: btn,
-          stage3dEl: stageEl,
-          hideEl: host,
-          payload: getPayload()
-        });
+      const sw = mountViewModeSwitch(btn, {
+        initialMode: getGlobalViewMode(),
+        onSelect: (m) => { applyAtlasMode(ch, m, { persist: true, animate: true }); }
       });
+      atlas3dEntries.set(ch, { btn, stageEl, host, getPayload, sw });
+    });
+    syncAtlasChapter3dRef = (ch) => {
+      const gm = getGlobalViewMode();
+      atlas3dEntries.forEach((e) => e.sw?.sync(gm));
+      if (atlasChaptersReady && gm !== '2d' && atlas3dEntries.has(ch) && !$('view-atlas')?.hidden) {
+        applyAtlasMode(ch, gm, { persist: false, animate: false });
+      }
+    };
+    subscribeGlobalViewMode(({ mode, sourceId }) => {
+      atlas3dEntries.forEach((e) => e.sw?.sync(mode));
+      if (sourceId && sourceId.startsWith('atlas-3d-')) return;
+      if (!$('view-atlas')?.hidden && atlas3dEntries.has(currentAtlasCh)) {
+        applyAtlasMode(currentAtlasCh, mode, { persist: false, animate: true });
+      }
     });
   };
   mountAtlas3dTriggers();
@@ -1047,6 +1075,7 @@ export function initAtlasStudio({
   // Após todos os listeners dos 11 capítulos estarem vinculados, guarda os 10 inativos na prateleira (<2500 nós DOM)
   atlasChaptersReady = true;
   syncAtlasChapterShelf(currentAtlasCh);
+  syncAtlasChapter3dRef?.(currentAtlasCh);
 
   return {
     selectAtlasChapter,

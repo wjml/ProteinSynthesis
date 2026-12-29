@@ -14,6 +14,17 @@ import { readThemePalette3d, readDetailLevel3d, disposeObject3dTree } from './mo
 import { createAnnotationsLayer } from './mol_annotations_3d.js';
 import { exportStageCanvasPng } from './mol_export_3d.js';
 import { isReducedMotion } from '../core/dom_utils.js';
+import {
+  getGlobalViewMode,
+  setGlobalViewMode,
+  subscribeGlobalViewMode,
+  normalizeViewMode,
+  is3dVisible,
+  isElementEffectivelyVisible,
+  mountViewModeSwitch,
+  wrapDualStagePair,
+  applyDualStageMode
+} from '../core/view_mode_3d.js';
 import { hydrateIcons } from '../icons.js';
 import { translateElementIfNeeded, ensureNamespace } from '../core/i18n.js';
 
@@ -724,6 +735,26 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     },
     showInspector(info) { annotations?.showInspector(info); },
     resetCamera,
+    playMorphFrom2d() {
+      if (isReducedMotion()) return;
+      cam.cur.theta = 0;
+      cam.cur.phi = Math.PI * 0.5;
+      cam.cur.radius = cam.def.radius * 1.07;
+      cam.cur.target.copy(cam.def.target);
+      cam.dst.theta = cam.def.theta;
+      cam.dst.phi = cam.def.phi;
+      cam.dst.radius = cam.def.radius;
+      cam.dst.target.copy(cam.def.target);
+      cam.inFocus = true;
+      applyCamera();
+    },
+    playMorphTo2d() {
+      if (isReducedMotion()) return;
+      cam.dst.theta = 0;
+      cam.dst.phi = Math.PI * 0.5;
+      cam.dst.radius = cam.def.radius * 1.05;
+      cam.inFocus = true;
+    },
     syncTheme,
     resize,
     pause() {
@@ -786,7 +817,8 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
 
 export function createToggleable3dController({
   viewBtn, stage3dEl, hideEl, prefix, ariaLabel, statusEl, buildScene, updateState = null, getTopologyKey = null, onFrame, onPick, onFocusPresetCustom = null, createMatBank,
-  autoSpinDefault = false, getFitKey = null, preserveBtnText = false, btnText2d = '2D', btnText3d = '3D'
+  autoSpinDefault = false, getFitKey = null, preserveBtnText = false, btnText2d = '2D', btnText3d = '3D',
+  syncGlobal = true, singleToggle = false, stackBoth = false, onModeChange = null
 } = {}) {
   let mode = '2d';
   let autoSpin = Boolean(autoSpinDefault);
@@ -797,8 +829,19 @@ export function createToggleable3dController({
   let lastPayload = null;
   let lastFitKey = null;
   let lastTopoKey = null;
+  let disposedCtrl = false;
 
-  const dispose = () => {
+  const useSegmented = Boolean(!singleToggle && viewBtn && hideEl && stage3dEl);
+  const pair = useSegmented ? wrapDualStagePair(hideEl, stage3dEl, { stackBoth }) : null;
+  const sw = useSegmented
+    ? mountViewModeSwitch(viewBtn, {
+      initialMode: syncGlobal ? getGlobalViewMode() : '2d',
+      onSelect: (m) => setMode(m, lastPayload, { persist: syncGlobal, animate: true }),
+      overrideHandler: false
+    })
+    : null;
+
+  const disposeWebgl = () => {
     matBank?.dispose?.();
     matBank = null;
     stage?.dispose?.();
@@ -810,7 +853,7 @@ export function createToggleable3dController({
 
   const render = (payload = lastPayload, { fit = 'initial' } = {}) => {
     lastPayload = payload;
-    if (mode !== '3d' || !stage || !buildScene) return;
+    if (!is3dVisible(mode) || !stage || !buildScene) return;
     if (!matBank) {
       matBank = createMatBank(THREE, readThemePalette3d());
       matBank.setClipPlane?.(stage.getCutawayPlane?.());
@@ -833,26 +876,8 @@ export function createToggleable3dController({
     stage.setAutoSpin(autoSpin);
   };
 
-  const setMode = (nextMode, payload) => {
-    if (payload !== undefined) lastPayload = payload;
-    mode = nextMode === '3d' ? '3d' : '2d';
-    const is3d = mode === '3d';
-    if (viewBtn) {
-      viewBtn.setAttribute('aria-pressed', String(is3d));
-      viewBtn.classList.toggle('is-3d-active', is3d);
-      const sp = viewBtn.querySelector('span');
-      if (sp) sp.textContent = is3d ? (preserveBtnText ? btnText2d : '2D') : (preserveBtnText ? btnText3d : '3D');
-    }
-    if (!is3d) {
-      if (stage3dEl) stage3dEl.hidden = true;
-      if (hideEl) { hideEl.hidden = false; hideEl.removeAttribute?.('hidden'); }
-      stage?.pause();
-      if (shell?.tooltipEl) shell.tooltipEl.hidden = true;
-      return;
-    }
+  const ensureStageAndRender = () => {
     if (!stage3dEl) return;
-    if (hideEl) { hideEl.hidden = true; hideEl.setAttribute?.('hidden', ''); }
-    stage3dEl.hidden = false;
     if (!shell) {
       shell = ensureStage3dShell(stage3dEl, { prefix, ariaLabel });
       if (shell.spinBtn) {
@@ -902,7 +927,7 @@ export function createToggleable3dController({
           tip.hidden = false;
         },
         onFallback: () => {
-          setMode('2d');
+          setMode('2d', undefined, { persist: false, animate: false });
           if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
         },
         onThemeOrLevelChange: () => {
@@ -920,15 +945,89 @@ export function createToggleable3dController({
     render(lastPayload, { fit: 'initial' });
   };
 
+  const setMode = (nextMode, payload, { persist = false, animate = true } = {}) => {
+    if (payload !== undefined) lastPayload = payload;
+    const prevMode = mode;
+    const norm = normalizeViewMode(nextMode);
+    mode = singleToggle ? (norm === '2d' ? '2d' : '3d') : norm;
+    const show3d = is3dVisible(mode);
+
+    if (sw) {
+      sw.sync(mode);
+    } else if (viewBtn) {
+      viewBtn.setAttribute('aria-pressed', String(show3d));
+      viewBtn.classList.toggle('is-3d-active', show3d);
+      const sp = viewBtn.querySelector('span');
+      if (sp) sp.textContent = show3d ? (preserveBtnText ? btnText2d : '2D') : (preserveBtnText ? btnText3d : '3D');
+    }
+
+    if (persist && syncGlobal && !singleToggle) {
+      setGlobalViewMode(mode, { sourceId: prefix || '' });
+    }
+
+    if (pair) {
+      applyDualStageMode(pair, prevMode, mode, {
+        animate,
+        onBeforeShow3d: ensureStageAndRender,
+        onMorph3dFrom2d: () => stage?.playMorphFrom2d?.(),
+        onMorph3dTo2d: () => stage?.playMorphTo2d?.(),
+        onAfterHide3d: () => {
+          stage?.pause();
+          if (shell?.tooltipEl) shell.tooltipEl.hidden = true;
+        },
+        onResize3d: () => stage?.resize?.()
+      });
+    } else if (!show3d) {
+      if (stage3dEl) stage3dEl.hidden = true;
+      if (hideEl) { hideEl.hidden = false; hideEl.removeAttribute?.('hidden'); }
+      stage?.pause();
+      if (shell?.tooltipEl) shell.tooltipEl.hidden = true;
+    } else if (stage3dEl) {
+      if (hideEl) { hideEl.hidden = true; hideEl.setAttribute?.('hidden', ''); }
+      stage3dEl.hidden = false;
+      ensureStageAndRender();
+    }
+
+    onModeChange?.(mode);
+  };
+
+  const unsubGlobal = (syncGlobal && !singleToggle)
+    ? subscribeGlobalViewMode(({ mode: gMode, sourceId }) => {
+      if (disposedCtrl || sourceId === (prefix || '')) return;
+      sw?.sync(gMode);
+      if (isElementEffectivelyVisible(pair?.wrap || stage3dEl || viewBtn)) {
+        setMode(gMode, lastPayload, { persist: false, animate: true });
+      }
+    })
+    : null;
+
   return {
     getMode: () => mode,
+    is3dActive: () => is3dVisible(mode),
     setMode,
-    toggle: (payload) => setMode(mode === '3d' ? '2d' : '3d', payload),
+    toggle: (payload) => setMode(mode === '3d' ? '2d' : '3d', payload, { persist: syncGlobal && !singleToggle, animate: true }),
+    syncWithGlobal: (payload) => {
+      const gm = getGlobalViewMode();
+      sw?.sync(gm);
+      if (gm !== mode) setMode(gm, payload, { persist: false, animate: false });
+      else if (is3dVisible(mode)) render(payload ?? lastPayload, { fit: 'none' });
+    },
+    setDisabled: (d) => sw?.setDisabled(d),
     render: (payload, opts) => render(payload, opts || { fit: 'none' }),
     focusOn: (opts) => stage?.focusOn(opts),
     resize: () => stage?.resize(),
     pause: () => stage?.pause(),
-    exportPng: (file, caption) => Boolean(mode === '3d' && stage?.exportPng(file, caption)),
-    dispose: () => { dispose(); setMode('2d'); }
+    exportPng: (file, caption) => Boolean(is3dVisible(mode) && stage?.exportPng(file, caption)),
+    dispose: () => {
+      disposeWebgl();
+      setMode('2d', undefined, { persist: false, animate: false });
+      if (syncGlobal && sw) sw.sync(getGlobalViewMode());
+    },
+    destroy: () => {
+      disposedCtrl = true;
+      unsubGlobal?.();
+      disposeWebgl();
+      setMode('2d', undefined, { persist: false, animate: false });
+    }
   };
 }

@@ -4,6 +4,8 @@
  * 20 aminoácidos proteinogênicos, destacando a cadeia lateral (grupo R) na cor química.
  */
 
+import { getGlobalViewMode, mountViewModeSwitch } from './core/view_mode_3d.js';
+
 const R_COL_MAP = {
   apolar: 'var(--chem-apolar)',
   polar: 'var(--chem-polar)',
@@ -276,7 +278,7 @@ function ensureAa3dWidget(dialog, abbr, type, wildAbbr = '') {
   };
 
   const renderNow = () => {
-    if (aa3dState.ctrl?.getMode() === '3d') {
+    if (aa3dState.ctrl?.is3dActive()) {
       aa3dState.ctrl.render({
         abbr: aa3dState.abbr,
         type: aa3dState.type,
@@ -288,38 +290,49 @@ function ensureAa3dWidget(dialog, abbr, type, wildAbbr = '') {
     }
   };
 
+  const getAaPayload = () => ({
+    abbr: aa3dState.abbr,
+    type: aa3dState.type,
+    wildAbbr: aa3dState.wildAbbr,
+    repr: aa3dState.repr,
+    showMirror: aa3dState.showMirror,
+    pH: aa3dState.pH
+  });
+
+  const ensureAaCtrl = async () => {
+    if (!aa3dState.ctrl) {
+      const [{ createToggleable3dController }, { createMolMaterialBank }, { buildAminoAcid3dScene, getAminoAcid3dTopologyKey, updateAminoAcid3dState, updateAminoAcid3dFrame }] = await Promise.all([
+        import('./three/mol_stage_3d.js'),
+        import('./three/mol_materials_3d.js'),
+        import('./three/scene_aminoacid_3d.js')
+      ]);
+      aa3dState.ctrl = createToggleable3dController({
+        viewBtn: document.getElementById('aa-view-3d-btn'),
+        stage3dEl: stageEl,
+        hideEl: svgHost,
+        stackBoth: true,
+        prefix: 'aa-3d',
+        ariaLabel: 'Estrutura 3D interativa do aminoácido (arraste para girar, rolagem para zoom)',
+        buildScene: buildAminoAcid3dScene,
+        getTopologyKey: getAminoAcid3dTopologyKey,
+        updateState: updateAminoAcid3dState,
+        onFrame: updateAminoAcid3dFrame,
+        onModeChange: (m) => syncControls(m === '3d' || m === 'both'),
+        createMatBank: createMolMaterialBank
+      });
+    }
+    return aa3dState.ctrl;
+  };
+
   if (bar.dataset.wired !== '1') {
     bar.dataset.wired = '1';
     const viewBtn = document.getElementById('aa-view-3d-btn');
-    viewBtn?.addEventListener('click', async () => {
-      if (!aa3dState.ctrl) {
-        const [{ createToggleable3dController }, { createMolMaterialBank }, { buildAminoAcid3dScene, getAminoAcid3dTopologyKey, updateAminoAcid3dState, updateAminoAcid3dFrame }] = await Promise.all([
-          import('./three/mol_stage_3d.js'),
-          import('./three/mol_materials_3d.js'),
-          import('./three/scene_aminoacid_3d.js')
-        ]);
-        aa3dState.ctrl = createToggleable3dController({
-          viewBtn,
-          stage3dEl: stageEl,
-          hideEl: svgHost,
-          prefix: 'aa-3d',
-          ariaLabel: 'Estrutura 3D interativa do aminoácido (arraste para girar, rolagem para zoom)',
-          buildScene: buildAminoAcid3dScene,
-          getTopologyKey: getAminoAcid3dTopologyKey,
-          updateState: updateAminoAcid3dState,
-          onFrame: updateAminoAcid3dFrame,
-          createMatBank: createMolMaterialBank
-        });
+    aa3dState.sw = mountViewModeSwitch(viewBtn, {
+      initialMode: getGlobalViewMode(),
+      onSelect: async (m) => {
+        const ctrl = await ensureAaCtrl();
+        ctrl?.setMode(m, getAaPayload(), { persist: true, animate: true });
       }
-      aa3dState.ctrl.toggle({
-        abbr: aa3dState.abbr,
-        type: aa3dState.type,
-        wildAbbr: aa3dState.wildAbbr,
-        repr: aa3dState.repr,
-        showMirror: aa3dState.showMirror,
-        pH: aa3dState.pH
-      });
-      syncControls(aa3dState.ctrl.getMode() === '3d');
     });
 
     document.getElementById('aa-3d-cpk-btn')?.addEventListener('click', (e) => {
@@ -344,25 +357,23 @@ function ensureAa3dWidget(dialog, abbr, type, wildAbbr = '') {
       if (host2d && aa3dState.abbr !== 'STOP') {
         host2d.innerHTML = renderAminoAcidSvg(aa3dState.abbr, aa3dState.type, { pH: aa3dState.pH });
       }
-      if (aa3dState.ctrl?.getMode() === '3d') {
-        aa3dState.ctrl.render({
-          abbr: aa3dState.abbr,
-          type: aa3dState.type,
-          wildAbbr: aa3dState.wildAbbr,
-          repr: aa3dState.repr,
-          showMirror: aa3dState.showMirror,
-          pH: aa3dState.pH
-        }, { fit: 'none' });
+      if (aa3dState.ctrl?.is3dActive()) {
+        aa3dState.ctrl.render(getAaPayload(), { fit: 'none' });
       }
     });
 
     dialog.addEventListener('close', () => {
       aa3dState.ctrl?.dispose();
-      aa3dState.ctrl = null;
       syncControls(false);
       dialog.classList.remove('is-aa-3d');
     });
   } else {
     renderNow();
+  }
+
+  const gm = getGlobalViewMode();
+  aa3dState.sw?.sync(gm);
+  if (gm !== '2d') {
+    ensureAaCtrl().then((c) => c?.syncWithGlobal(getAaPayload())).catch(() => {});
   }
 }

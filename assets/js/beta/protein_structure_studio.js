@@ -21,6 +21,17 @@ import { createStudioTransport } from './studio_transport.js';
 import { getPref } from './store.js';
 import { createMemoCache } from './svg_scene_pool.js';
 import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
+import {
+  getGlobalViewMode,
+  setGlobalViewMode,
+  subscribeGlobalViewMode,
+  normalizeViewMode,
+  is2dVisible,
+  is3dVisible,
+  mountViewModeSwitch,
+  wrapDualStagePair,
+  applyDualStageMode
+} from './core/view_mode_3d.js';
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
 import { playFoldingChord, playScrubDetent } from './audio_synth.js';
 import { createProteinStructureRenderer } from './protein_structure_renderer.js';
@@ -41,6 +52,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   const svgEl = document.getElementById('prot-struct-svg');
   const view3dBtn = document.getElementById('prot-view-3d-btn');
   const stage3dEl = document.getElementById('prot-stage-3d');
+  const protDualPair = wrapDualStagePair(svgEl, stage3dEl);
+  let protViewSwitch = null;
   let shell3d = null;
   const denatBox = document.getElementById('prot-denat-box');
   const tempSlider = document.getElementById('prot-temp-slider');
@@ -257,7 +270,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   };
 
   const render3dScene = () => {
-    if (st.viewMode !== '3d' || !stage3d || !threeMods) return;
+    if (!is3dVisible(st.viewMode) || !stage3d || !threeMods) return;
     const { THREE, createMolMaterialBank, readThemePalette3d, buildProtein3dScene, getProtein3dTopologyKey, buildPdb3dScene, getPdb3dTopologyKey, updatePdb3dState } = threeMods;
     if (!matBank3d) {
       matBank3d = createMolMaterialBank(THREE, readThemePalette3d());
@@ -316,28 +329,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     stage3d.setAutoSpin(st.autoSpin3d);
   };
 
-  const setViewMode = async (mode) => {
-    const next = mode === '3d' ? '3d' : '2d';
-    st.viewMode = next;
-    const is3d = next === '3d';
-    if (view3dBtn) {
-      view3dBtn.setAttribute('aria-pressed', String(is3d));
-      view3dBtn.classList.toggle('is-3d-active', is3d);
-      const lbl = view3dBtn.querySelector('span');
-      if (lbl) lbl.textContent = is3d ? '2D' : '3D';
-    }
-    if (!is3d) {
-      if (stage3dEl) stage3dEl.hidden = true;
-      if (svgEl) { svgEl.hidden = false; svgEl.removeAttribute('hidden'); }
-      stage3d?.pause();
-      if (st.level === 3 && dialog.open) ensureSolventFx();
-      if (shell3d?.tooltipEl) shell3d.tooltipEl.hidden = true;
-      return;
-    }
+  const ensureProtStageAndRender = async () => {
     if (!stage3dEl) return;
-    solventFx?.stop();
-    if (svgEl) { svgEl.hidden = true; svgEl.setAttribute('hidden', ''); }
-    stage3dEl.hidden = false;
     try {
       if (!threeMods) {
         const [stageMod, matMod, protMod, pdbMod] = await Promise.all([
@@ -457,7 +450,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
             tip.hidden = false;
           },
           onFallback: () => {
-            setViewMode('2d');
+            setViewMode('2d', { persist: false, animate: false });
             if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
           },
           onFrame: (group, dt) => {
@@ -473,16 +466,46 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       stage3d.resize();
       render3dScene();
     } catch {
-      setViewMode('2d');
+      setViewMode('2d', { persist: false, animate: false });
       if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
     }
   };
 
-  view3dBtn?.addEventListener('click', () => { setViewMode(st.viewMode === '3d' ? '2d' : '3d'); });
+  const setViewMode = async (mode, { persist = false, animate = true } = {}) => {
+    const prevMode = st.viewMode;
+    const next = normalizeViewMode(mode);
+    st.viewMode = next;
+    protViewSwitch?.sync(next);
+    if (persist) setGlobalViewMode(next, { sourceId: 'prot-studio' });
+    if (is2dVisible(next) && st.level === 3 && dialog.open) ensureSolventFx();
+    else if (!is2dVisible(next)) solventFx?.stop();
+    if (!protDualPair) return;
+    applyDualStageMode(protDualPair, prevMode, next, {
+      animate,
+      onBeforeShow3d: ensureProtStageAndRender,
+      onMorph3dFrom2d: () => stage3d?.playMorphFrom2d?.(),
+      onMorph3dTo2d: () => stage3d?.playMorphTo2d?.(),
+      onAfterHide3d: () => {
+        stage3d?.pause();
+        if (shell3d?.tooltipEl) shell3d.tooltipEl.hidden = true;
+      },
+      onResize3d: () => stage3d?.resize?.()
+    });
+  };
+
+  protViewSwitch = mountViewModeSwitch(view3dBtn, {
+    initialMode: getGlobalViewMode(),
+    onSelect: (m) => { setViewMode(m, { persist: true, animate: true }); }
+  });
+  subscribeGlobalViewMode(({ mode: gMode, sourceId }) => {
+    if (sourceId === 'prot-studio') return;
+    protViewSwitch?.sync(gMode);
+    if (dialog.open) setViewMode(gMode, { persist: false, animate: true });
+  });
 
   const renderSvg = () => {
     psRenderer.render();
-    if (st.viewMode === '3d') render3dScene();
+    if (is3dVisible(st.viewMode)) render3dScene();
   };
 
   const animateToProgress = (targetP, { durationMs = null } = {}) => {
@@ -858,7 +881,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   nextBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(levelTargets[Math.min(4, st.level + 1)]); });
   resetBtn?.addEventListener('click', () => { st.renatureNote = ''; animateToProgress(0); });
   document.getElementById('prot-export-png-btn')?.addEventListener('click', () => {
-    if (st.viewMode === '3d' && stage3d) {
+    if (is3dVisible(st.viewMode) && stage3d) {
       stage3d.exportPng('estrutura-proteica-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Estrutura Polipeptídica 3D (WebGL)');
       return;
     }
@@ -892,7 +915,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       stopAllosteric();
       st.loadedPdb = parsed;
       const res = renderPdbBackboneSvg(svgEl, parsed);
-      if (st.viewMode === '3d') render3dScene();
+      if (is3dVisible(st.viewMode)) render3dScene();
       const r = res?.rama;
       st.lastStatusText = `Estrutura 3D carregada (${parsed.format.toUpperCase()}): ${parsed.title} · ${parsed.residueCount} resíduos (${parsed.chains.length} cadeia(s)) · Ramachandran α ${r?.alphaPct ?? 0}% / β ${r?.betaPct ?? 0}% / Fav ${r?.favoredPct ?? 0}%.`;
       if (statusEl) statusEl.textContent = st.lastStatusText;
@@ -912,8 +935,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   });
 
   bindTtsButton(ttsBtn, () => st.lastStatusText);
-  closeBtn?.addEventListener('click', () => { stopAnim(); stopThermal(); stopAllosteric(); disposeStage3d(); solventFx?.stop(); cancelAllTts(); dialog.close(); });
-  dialog.addEventListener('close', () => { stopAnim(); stopThermal(); stopAllosteric(); disposeStage3d(); solventFx?.stop(); cancelAllTts(); });
+  closeBtn?.addEventListener('click', () => { stopAnim(); stopThermal(); stopAllosteric(); disposeStage3d(); setViewMode('2d', { persist: false, animate: false }); protViewSwitch?.sync(getGlobalViewMode()); solventFx?.stop(); cancelAllTts(); dialog.close(); });
+  dialog.addEventListener('close', () => { stopAnim(); stopThermal(); stopAllosteric(); disposeStage3d(); setViewMode('2d', { persist: false, animate: false }); protViewSwitch?.sync(getGlobalViewMode()); solventFx?.stop(); cancelAllTts(); });
 
   return {
     openModal: (initialLevel = 1) => {
@@ -921,7 +944,6 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       stopThermal();
       stopAllosteric();
       st.loadedPdb = null;
-      setViewMode('2d');
       st.preset = 'workbench';
       st.forceHbS = false;
       st.allostericT = 1;
@@ -946,7 +968,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       if (cpCard) cpCard.hidden = true;
       if (!dialog.open) dialog.showModal();
       renderSvg();
-      ensureSolventFx();
+      setViewMode(getGlobalViewMode(), { persist: false, animate: false });
     },
     refresh: () => {
       if (dialog.open) renderSvg();

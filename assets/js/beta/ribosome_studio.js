@@ -9,6 +9,7 @@ import { createStudioTransport } from './studio_transport.js';
 import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref, setPref } from './store.js';
 import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
+import { getGlobalViewMode, mountViewModeSwitch } from './core/view_mode_3d.js';
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
 import { playCodonChime } from './audio_synth.js';
 import {
@@ -325,14 +326,17 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     });
     return ribo3dCtrl;
   };
-  document.getElementById('ribo-view-3d-btn')?.addEventListener('click', async () => {
-    if (!ribo.steps.length) return;
-    const ctrl = await ensureRibo3dCtrl();
-    ctrl?.toggle(getRibo3dPayload(ribo.idx, 1));
+  const riboViewSwitch = mountViewModeSwitch(document.getElementById('ribo-view-3d-btn'), {
+    initialMode: getGlobalViewMode(),
+    onSelect: async (m) => {
+      if (!ribo.steps.length) return;
+      const ctrl = await ensureRibo3dCtrl();
+      ctrl?.setMode(m, getRibo3dPayload(ribo.idx, 1), { persist: true, animate: true });
+    }
   });
   const renderRibosomeSvg = (stepIdx, subPhase = 1, opts = {}) => {
     riboRenderer.render(stepIdx, subPhase, opts);
-    if (ribo3dCtrl?.getMode() === '3d') ribo3dCtrl.render(getRibo3dPayload(stepIdx, subPhase, opts));
+    if (ribo3dCtrl?.is3dActive()) ribo3dCtrl.render(getRibo3dPayload(stepIdx, subPhase, opts));
   };
 
   // Micro-jogo interativo "Desafio tRNA 2.0": cliques no SVG ou barra + rebote físico de rejeição estérica
@@ -872,12 +876,16 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const hasSteps = ribo.steps.length > 0;
     if (emptyBox) emptyBox.hidden = hasSteps;
     if (stage) stage.hidden = !hasSteps;
-    const ribo3dBtn = document.getElementById('ribo-view-3d-btn');
-    if (ribo3dBtn) ribo3dBtn.disabled = !hasSteps;
-    if (!hasSteps) ribo3dCtrl?.setMode('2d');
+    riboViewSwitch?.setDisabled(!hasSteps);
+    if (!hasSteps) ribo3dCtrl?.setMode('2d', undefined, { persist: false, animate: false });
     if (hasSteps) resetStage();
 
     if (!dialog.open) dialog.showModal();
+    const gm = getGlobalViewMode();
+    riboViewSwitch?.sync(gm);
+    if (hasSteps && gm !== '2d') {
+      ensureRibo3dCtrl().then((c) => c?.syncWithGlobal(getRibo3dPayload(ribo.idx, 1))).catch(() => {});
+    }
   };
 
   if (bindOpenBtn) openBtn.addEventListener('click', openModal);

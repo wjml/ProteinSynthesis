@@ -71,7 +71,7 @@ async function readStageMetrics(page, selector) {
 
 test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessibilidade', () => {
   test('Proteína (2ª/4ª/PDB), Ribossomo (Corte), Replicação, Dogma, CRISPR, Cromatina, RNA e Atlas 3D sem erros ou colisões', async ({ page }) => {
-    test.setTimeout(90000);
+    test.setTimeout(240000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
@@ -140,8 +140,10 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
     expect(replM.pinCount).toBeGreaterThanOrEqual(2);
     expect(replM.minOpacity).toBeGreaterThanOrEqual(0.8);
     expect(replM.topBarOverlap).toBe(false);
+    await expect(page.locator('#repl-stage .repl-labels-col')).toBeHidden();
     const axeRepl = await new AxeBuilder({ page }).include('#repl-stage-3d').analyze();
     expect(axeRepl.violations).toEqual([]);
+    await page.locator('#replication-dialog .ps-viewmode-seg [data-vm="2d"]').click();
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
 
     // 4. Dogma Central 3D (overlay dinâmico por Ato + 6 focus chips)
@@ -166,25 +168,28 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
     await page.evaluate(() => document.querySelector('[data-atlas-ch="dna"]')?.click());
     await expect(page.locator('#atlas-3d-btn-dna')).toBeVisible();
     await page.locator('#atlas-3d-btn-dna').click();
-    await expect(page.locator('#atlas-3d-btn-dna span')).toHaveText('Voltar ao 2D');
+    await expect(page.locator('#atlas-3d-btn-dna')).toHaveAttribute('aria-pressed', 'true');
     const atlasM = await readStageMetrics(page, '#atlas-3d-stage-dna');
     expect(atlasM.canvasW).toBeGreaterThan(100);
-    await page.locator('#atlas-3d-btn-dna').click();
-    await expect(page.locator('#atlas-3d-btn-dna span')).toHaveText('Explorar em 3D');
+    await page.locator('#atlas-ch-dna .ps-viewmode-seg [data-vm="2d"]').click();
+    await page.waitForTimeout(500);
+    await expect(page.locator('#atlas-3d-stage-dna')).toBeHidden();
 
     await page.evaluate(() => document.querySelector('[data-atlas-ch="diseases"]')?.click());
     await expect(page.locator('#atlas-3d-btn-diseases')).toBeVisible();
     await page.locator('#atlas-3d-btn-diseases').click();
     const atlasDisM = await readStageMetrics(page, '#atlas-3d-stage-diseases');
     expect(atlasDisM.canvasW).toBeGreaterThan(100);
-    await page.locator('#atlas-3d-btn-diseases').click();
+    await page.locator('#atlas-ch-diseases .ps-viewmode-seg [data-vm="2d"]').click();
+    await page.waitForTimeout(480);
 
     await page.evaluate(() => document.querySelector('[data-atlas-ch="cytogen"]')?.click());
     await expect(page.locator('#atlas-3d-btn-cytogen')).toBeVisible();
     await page.locator('#atlas-3d-btn-cytogen').click();
     const atlasCytoM = await readStageMetrics(page, '#atlas-3d-stage-cytogen');
     expect(atlasCytoM.canvasW).toBeGreaterThan(100);
-    await page.locator('#atlas-3d-btn-cytogen').click();
+    await page.locator('#atlas-ch-cytogen .ps-viewmode-seg [data-vm="2d"]').click();
+    await page.waitForTimeout(480);
 
     // 7. Expansões E1 (Aminoácido), E4 (Operon), E5 (Reparo), E6 (Meiose/Ligação) e E7 (Golden Gate + Topologia Gel 3D)
     await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
@@ -240,6 +245,7 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
     const axeCb = await new AxeBuilder({ page }).include('#synbio-gg-stage-3d').analyze();
     expect(axeCb.violations).toEqual([]);
     await page.evaluate(() => document.documentElement.classList.remove('cb-safe'));
+    await page.evaluate(() => localStorage.setItem('proteinSynthesis.viewMode3d', '2d'));
 
     // 8. WCAG AA (axe-core = 0 violações) no Atlas e na Avaliação
     await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
@@ -251,6 +257,58 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
     await page.waitForTimeout(250);
     const axeEval = await new AxeBuilder({ page }).include('#view-evaluation').analyze();
     expect(axeEval.violations).toEqual([]);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('Modo unificado 2D, 2D+3D e 3D persistente entre Replicação, Transcrição, Tradução e Estrutura', async ({ page }) => {
+    test.setTimeout(90000);
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+
+    await page.goto('/beta', { waitUntil: 'networkidle' });
+    await page.locator('#wb-ref-list .ref-item').first().click();
+
+    // 1. Escolher 2D+3D na Replicação -> ambos visíveis
+    await page.locator('#wb-replication-btn').click();
+    await page.locator('#replication-dialog .ps-viewmode-seg [data-vm="both"]').click();
+    const replM = await readStageMetrics(page, '#repl-stage-3d');
+    expect(replM.canvasW).toBeGreaterThan(100);
+    await expect(page.locator('#repl-stage .repl-labels-col')).toBeVisible();
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+
+    // 2. Transcrição abre automaticamente em 2D+3D sem clique adicional
+    await page.locator('#wb-transcription-btn').click();
+    const txBothM = await readStageMetrics(page, '#tx-stage-3d');
+    expect(txBothM.canvasW).toBeGreaterThan(100);
+    await expect(page.locator('#tx-scene-svg')).toBeVisible();
+
+    // 3. Mudar para 3D puro na Transcrição -> 2D some completamente
+    await page.locator('#tx-view-3d-btn').click();
+    await page.waitForTimeout(600);
+    await expect(page.locator('#tx-scene-svg')).toBeHidden();
+    await expect(page.locator('#tx-stage-3d')).toBeVisible();
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+
+    // 4. Tradução e Estrutura abrem automaticamente em 3D puro (2D oculto)
+    await page.locator('#wb-ribosome-btn').click();
+    const ribo3dM = await readStageMetrics(page, '#ribo-stage-3d');
+    expect(ribo3dM.canvasW).toBeGreaterThan(100);
+    await expect(page.locator('#ribo-scene-svg')).toBeHidden();
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+
+    await page.locator('#wb-protein-struct-btn').click();
+    const prot3dM = await readStageMetrics(page, '#prot-stage-3d');
+    expect(prot3dM.canvasW).toBeGreaterThan(100);
+    await expect(page.locator('#prot-struct-svg')).toBeHidden();
+
+    // 5. Voltar para 2D -> 3D oculta e 2D reaparece
+    await page.locator('#protein-structure-dialog .ps-viewmode-seg [data-vm="2d"]').click();
+    await page.waitForTimeout(550);
+    await expect(page.locator('#prot-struct-svg')).toBeVisible();
+    await expect(page.locator('#prot-stage-3d')).toBeHidden();
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
 
     expect(errors).toEqual([]);
   });

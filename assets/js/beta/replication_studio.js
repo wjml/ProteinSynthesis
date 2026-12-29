@@ -10,6 +10,16 @@ import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref } from './store.js';
 import { build3dDefs } from './svg_3d_defs.js';
 import { isReducedMotion } from './core/dom_utils.js';
+import {
+  getGlobalViewMode,
+  setGlobalViewMode,
+  subscribeGlobalViewMode,
+  normalizeViewMode,
+  is3dVisible,
+  mountViewModeSwitch,
+  wrapDualStagePair,
+  applyDualStageMode
+} from './core/view_mode_3d.js';
 import { translateElementIfNeeded } from './core/i18n.js';
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
 import { playReplicationTick } from './audio_synth.js';
@@ -242,6 +252,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   const view3dBtn = document.getElementById('repl-view-3d-btn');
   const stage3dEl = document.getElementById('repl-stage-3d');
   const labelsColEl = trackFrame?.closest('.repl-labels-col');
+  const replDualPair = wrapDualStagePair(labelsColEl, stage3dEl, { stackBoth: true });
   let replViewMode = '2d';
   let replAutoSpin3d = false;
   let replLabelsVisible = true;
@@ -261,7 +272,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   };
 
   const renderRepl3d = (p = repl.animP) => {
-    if (replViewMode !== '3d' || !replStage3d || !replThreeMods) return;
+    if (!is3dVisible(replViewMode) || !replStage3d || !replThreeMods) return;
     const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildReplication3dScene, getReplication3dTopologyKey, updateReplication3dState } = replThreeMods;
     if (!replMatBank) {
       replMatBank = createMolMaterialBank(THREE, readThemePalette3d());
@@ -295,28 +306,12 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
 
   const renderReplicationScene = (p) => {
     renderReplSvg(p);
-    if (replViewMode === '3d') renderRepl3d(p);
+    if (is3dVisible(replViewMode)) renderRepl3d(p);
   };
 
-  const setReplViewMode = async (mode) => {
-    replViewMode = mode === '3d' ? '3d' : '2d';
-    const is3d = replViewMode === '3d';
-    if (view3dBtn) {
-      view3dBtn.setAttribute('aria-pressed', String(is3d));
-      view3dBtn.classList.toggle('is-3d-active', is3d);
-      const sp = view3dBtn.querySelector('span');
-      if (sp) sp.textContent = is3d ? '2D' : '3D';
-    }
-    if (!is3d) {
-      if (stage3dEl) stage3dEl.hidden = true;
-      if (labelsColEl) labelsColEl.hidden = false;
-      replStage3d?.pause();
-      if (replShell3d?.tooltipEl) replShell3d.tooltipEl.hidden = true;
-      return;
-    }
+  let replViewSwitch = null;
+  const ensureReplStageAndRender = async () => {
     if (!stage3dEl) return;
-    if (labelsColEl) labelsColEl.hidden = true;
-    stage3dEl.hidden = false;
     try {
       if (!replThreeMods) {
         const [stageMod, matMod, dnaMod] = await Promise.all([
@@ -409,7 +404,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
             tip.hidden = false;
           },
           onFallback: () => {
-            setReplViewMode('2d');
+            setReplViewMode('2d', { persist: false, animate: false });
             if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
           },
           onFrame: (grp, dt, now) => replThreeMods.updateReplication3dFrame(grp, dt, now)
@@ -420,12 +415,39 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       replStage3d.resize();
       renderRepl3d(repl.animP);
     } catch {
-      setReplViewMode('2d');
+      setReplViewMode('2d', { persist: false, animate: false });
       if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
     }
   };
 
-  view3dBtn?.addEventListener('click', () => { setReplViewMode(replViewMode === '3d' ? '2d' : '3d'); });
+  const setReplViewMode = async (mode, { persist = false, animate = true } = {}) => {
+    const prevMode = replViewMode;
+    replViewMode = normalizeViewMode(mode);
+    replViewSwitch?.sync(replViewMode);
+    if (persist) setGlobalViewMode(replViewMode, { sourceId: 'repl-studio' });
+    if (!replDualPair) return;
+    applyDualStageMode(replDualPair, prevMode, replViewMode, {
+      animate,
+      onBeforeShow3d: ensureReplStageAndRender,
+      onMorph3dFrom2d: () => replStage3d?.playMorphFrom2d?.(),
+      onMorph3dTo2d: () => replStage3d?.playMorphTo2d?.(),
+      onAfterHide3d: () => {
+        replStage3d?.pause();
+        if (replShell3d?.tooltipEl) replShell3d.tooltipEl.hidden = true;
+      },
+      onResize3d: () => replStage3d?.resize?.()
+    });
+  };
+
+  replViewSwitch = mountViewModeSwitch(view3dBtn, {
+    initialMode: getGlobalViewMode(),
+    onSelect: (m) => { setReplViewMode(m, { persist: true, animate: true }); }
+  });
+  subscribeGlobalViewMode(({ mode: gMode, sourceId }) => {
+    if (sourceId === 'repl-studio') return;
+    replViewSwitch?.sync(gMode);
+    if (dialog.open && repl.dna.length > 0) setReplViewMode(gMode, { persist: false, animate: true });
+  });
 
   const animateToTarget = (targetPos) => {
     const fromP = repl.animP;
@@ -1060,11 +1082,12 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     if (stage) stage.hidden = !hasDna;
     if (hasDna) resetStage();
     if (!dialog.open) dialog.showModal();
+    if (hasDna) setReplViewMode(getGlobalViewMode(), { persist: false, animate: false });
   };
 
   if (bindOpenBtn) openBtn.addEventListener('click', openModal);
-  closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); disposeRepl3d(); setReplViewMode('2d'); dialog.close(); });
-  dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); disposeRepl3d(); setReplViewMode('2d'); });
+  closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); disposeRepl3d(); setReplViewMode('2d', { persist: false, animate: false }); replViewSwitch?.sync(getGlobalViewMode()); dialog.close(); });
+  dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); disposeRepl3d(); setReplViewMode('2d', { persist: false, animate: false }); replViewSwitch?.sync(getGlobalViewMode()); });
 
   demoBtn?.addEventListener('click', async () => {
     await onLoadDemo?.();
@@ -1102,7 +1125,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
 
   resetBtn?.addEventListener('click', resetStage);
   document.getElementById('repl-export-png-btn')?.addEventListener('click', () => {
-    if (replViewMode === '3d' && replStage3d) {
+    if (is3dVisible(replViewMode) && replStage3d) {
       replStage3d.exportPng('replicacao-dna-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Replicação 3D (WebGL)');
       return;
     }
@@ -1149,7 +1172,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       clearTimers();
       setPlayUI(false);
       disposeRepl3d();
-      setReplViewMode('2d');
+      setReplViewMode('2d', { persist: false, animate: false });
       if (repl.layerEls) {
         Object.values(repl.layerEls).forEach((el) => {
           if (el) {

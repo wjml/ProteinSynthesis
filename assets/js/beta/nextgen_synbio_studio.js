@@ -17,6 +17,7 @@ import {
   buildNeighborJoiningTree
 } from './synbio_phylo_engines.js';
 import { analyzeSequenceSplicing, foldRnaNussinov } from './genomics_nextgen_engines.js';
+import { getGlobalViewMode, mountViewModeSwitch } from './core/view_mode_3d.js';
 import {
   renderRnaFoldingSvg,
   renderCaiProfileSvg,
@@ -153,7 +154,7 @@ export function mountSynbioSubtab({ getContext, onApplyEditedDna, exportSvgAsPng
     ggStage3d.hidden = true;
     ggSvgHost.insertAdjacentElement('afterend', ggStage3d);
   }
-  ggView3dBtn?.addEventListener('click', async () => {
+  const ensureGg3dCtrl = async () => {
     if (!gg3dCtrl) {
       const [{ createToggleable3dController }, { createMolMaterialBank }, { buildPlasmid3dScene, getPlasmid3dTopologyKey, updatePlasmid3dFrame }] = await Promise.all([
         import('./three/mol_stage_3d.js'),
@@ -172,7 +173,14 @@ export function mountSynbioSubtab({ getContext, onApplyEditedDna, exportSvgAsPng
         createMatBank: createMolMaterialBank
       });
     }
-    gg3dCtrl.toggle(lastGg3dPayload);
+    return gg3dCtrl;
+  };
+  mountViewModeSwitch(ggView3dBtn, {
+    initialMode: getGlobalViewMode(),
+    onSelect: async (m) => {
+      const ctrl = await ensureGg3dCtrl();
+      ctrl?.setMode(m, lastGg3dPayload, { persist: true, animate: true });
+    }
   });
   window.addEventListener('ps:pause-res-gg-3d', () => gg3dCtrl?.pause());
   const runGoldenGate = () => {
@@ -181,7 +189,7 @@ export function mountSynbioSubtab({ getContext, onApplyEditedDna, exportSvgAsPng
     const res = simulateGoldenGateAssembly(preset.parts, { enzyme: preset.enzyme });
     lastGg3dPayload = { mode: 'goldengate', valid: res.valid, enzyme: res.enzyme, parts: preset.parts, errors: res.errors || [] };
     renderGoldenGatePlasmidSvg(ggSvgHost, res, preset.parts);
-    if (gg3dCtrl?.getMode() === '3d') gg3dCtrl.render(lastGg3dPayload);
+    if (gg3dCtrl?.is3dActive()) gg3dCtrl.render(lastGg3dPayload);
     if (ggOut) {
       ggOut.textContent = res.valid
         ? `Plasmídeo circular montado (${res.lengthBp} pb, ${res.partCount} partes, ${res.enzyme}) sem sítios internos.`
@@ -260,9 +268,12 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
     });
     return rna3dCtrl;
   };
-  rnaView3dBtn?.addEventListener('click', async () => {
-    const ctrl = await ensureRna3dCtrl();
-    ctrl?.toggle(lastFold3dPayload);
+  mountViewModeSwitch(rnaView3dBtn, {
+    initialMode: getGlobalViewMode(),
+    onSelect: async (m) => {
+      const ctrl = await ensureRna3dCtrl();
+      ctrl?.setMode(m, lastFold3dPayload, { persist: true, animate: true });
+    }
   });
   window.addEventListener('ps:pause-reg-rna-3d', () => rna3dCtrl?.pause());
 
@@ -290,7 +301,7 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
       prefixLen
     };
     renderRnaFoldingSvg(host, displayRes, { tempC, prefixLen });
-    if (rna3dCtrl?.getMode() === '3d') rna3dCtrl.render(lastFold3dPayload);
+    if (rna3dCtrl?.is3dActive()) rna3dCtrl.render(lastFold3dPayload);
     if (summary) {
       summary.textContent = res.valid
         ? `Dot-bracket: ${res.dotBracket} | ΔG estim. (Nussinov): ${res.deltaG} kcal/mol | Pareado: ${res.pairedPct}% (${res.gcPairs} G≡C, ${res.auPairs} A=U, ${res.guPairs} G·U).`

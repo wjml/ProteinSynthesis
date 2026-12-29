@@ -307,6 +307,8 @@ export function initResearchStudio({
             viewBtn: btn,
             stage3dEl: stg,
             hideEl: null,
+            syncGlobal: false,
+            singleToggle: true,
             preserveBtnText: true,
             btnText3d: 'Topologia 3D',
             btnText2d: 'Ocultar 3D',

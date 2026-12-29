@@ -6,6 +6,7 @@
 
 import { createToggleable3dController } from './mol_stage_3d.js';
 import { createMolMaterialBank } from './mol_materials_3d.js';
+import { setGlobalViewMode } from '../core/view_mode_3d.js';
 
 const SCENE_LOADERS = {
   dogma: async () => {
@@ -101,48 +102,53 @@ const SCENE_LOADERS = {
 
 let activeChapter = '';
 let activeCtrl = null;
-let activeBtn = null;
 let latestPayload = {};
 
 export function disposeAtlas3d() {
   if (activeCtrl) {
-    activeCtrl.dispose();
+    activeCtrl.destroy?.() || activeCtrl.dispose?.();
     activeCtrl = null;
-  }
-  if (activeBtn) {
-    const sp = activeBtn.querySelector('span');
-    if (sp) sp.textContent = 'Explorar em 3D';
-    activeBtn = null;
   }
   activeChapter = '';
   latestPayload = {};
 }
 
 export function updateAtlas3dIfActive(chapterId, payload) {
-  if (activeChapter === chapterId && activeCtrl?.getMode() === '3d') {
+  if (activeChapter === chapterId && activeCtrl?.is3dActive?.()) {
     latestPayload = { ...latestPayload, ...(payload || {}) };
     activeCtrl.render(latestPayload, { fit: 'none' });
   }
 }
 
-export async function toggleAtlas3dStage({ chapterId, viewBtn, stage3dEl, hideEl, payload = {} } = {}) {
+export async function setAtlas3dMode({ chapterId, mode = '3d', viewBtn, stage3dEl, hideEl, payload = {}, persist = true, animate = true } = {}) {
   const loader = SCENE_LOADERS[chapterId];
   if (!loader || !stage3dEl) return;
 
+  if (persist) setGlobalViewMode(mode, { sourceId: `atlas-3d-${chapterId}` });
+
+  if (mode === '2d') {
+    if (activeChapter === chapterId && activeCtrl) {
+      activeCtrl.setMode('2d', payload, { persist: false, animate });
+    }
+    return;
+  }
+
   if (activeChapter === chapterId && activeCtrl) {
-    disposeAtlas3d();
+    latestPayload = { ...latestPayload, ...(payload || {}) };
+    activeCtrl.setMode(mode, latestPayload, { persist: false, animate });
     return;
   }
 
   disposeAtlas3d();
   const spec = await loader();
   activeChapter = chapterId;
-  activeBtn = viewBtn || null;
   latestPayload = { ...(payload || {}) };
   activeCtrl = createToggleable3dController({
     viewBtn,
     stage3dEl,
     hideEl,
+    syncGlobal: false,
+    stackBoth: true,
     prefix: `atlas-3d-${chapterId}`,
     ariaLabel: spec.ariaLabel,
     buildScene: spec.buildScene,
@@ -168,10 +174,12 @@ export async function toggleAtlas3dStage({ chapterId, viewBtn, stage3dEl, hideEl
       }
       return false;
     },
-    createMatBank: createMolMaterialBank,
-    preserveBtnText: true,
-    btnText3d: 'Explorar em 3D',
-    btnText2d: 'Voltar ao 2D'
+    createMatBank: createMolMaterialBank
   });
-  activeCtrl.setMode('3d', latestPayload);
+  activeCtrl.setMode(mode, latestPayload, { persist: false, animate });
+}
+
+export async function toggleAtlas3dStage({ chapterId, viewBtn, stage3dEl, hideEl, payload = {} } = {}) {
+  const next = (activeChapter === chapterId && activeCtrl?.is3dActive?.()) ? '2d' : '3d';
+  return setAtlas3dMode({ chapterId, mode: next, viewBtn, stage3dEl, hideEl, payload, persist: true, animate: true });
 }

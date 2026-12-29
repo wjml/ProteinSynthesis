@@ -22,6 +22,7 @@ import { createStudioTransport } from './studio_transport.js';
 import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref } from './store.js';
 import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
+import { getGlobalViewMode, mountViewModeSwitch } from './core/view_mode_3d.js';
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
 import { createTranscriptionRenderer } from './transcription_renderer.js';
 
@@ -359,13 +360,16 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     });
     return tx3dCtrl;
   };
-  document.getElementById('tx-view-3d-btn')?.addEventListener('click', async () => {
-    const ctrl = await ensureTx3dCtrl();
-    ctrl?.toggle(getTx3dPayload());
+  const txViewSwitch = mountViewModeSwitch(document.getElementById('tx-view-3d-btn'), {
+    initialMode: getGlobalViewMode(),
+    onSelect: async (m) => {
+      const ctrl = await ensureTx3dCtrl();
+      ctrl?.setMode(m, getTx3dPayload(), { persist: true, animate: true });
+    }
   });
   const renderTxSvg = (animStep, m) => {
     txRenderer.render(animStep, m);
-    if (tx3dCtrl?.getMode() === '3d') tx3dCtrl.render(getTx3dPayload(animStep, m));
+    if (tx3dCtrl?.is3dActive()) tx3dCtrl.render(getTx3dPayload(animStep, m));
   };
 
   const syncHudAndMeta = (step, m) => {
@@ -493,6 +497,11 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
     rebuildModel(true);
     renderSurgeonBar();
     if (!dialog.open) dialog.showModal();
+    const gm = getGlobalViewMode();
+    txViewSwitch?.sync(gm);
+    if (tx.model && gm !== '2d') {
+      ensureTx3dCtrl().then((c) => c?.syncWithGlobal(getTx3dPayload())).catch(() => {});
+    }
   };
 
   if (bindOpenBtn) openBtn.addEventListener('click', openModal);
