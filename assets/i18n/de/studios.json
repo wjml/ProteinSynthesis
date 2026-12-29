@@ -1244,7 +1244,13 @@
     "Proteína": "Protein",
     "Éxon 1 / 2": "Exon 1 / 2",
     "Íntron / Lariat": "Intron / Lariat",
-    "Grupo Fosfato (PO₄⁻)": "Phosphatgruppe (PO₄⁻)"
+    "Grupo Fosfato (PO₄⁻)": "Phosphatgruppe (PO₄⁻)",
+    "Topologia 3D": "3D-Topologie",
+    "Quiralidade L/D": "L/D-Chiralität",
+    "Exportar PNG": "PNG exportieren",
+    "Exportar imagem PNG 3D": "3D-PNG-Bild exportieren",
+    "Visualizar topologia do plasmídeo (cccDNA / relaxado / linear) em 3D": "Plasmid-Topologie (cccDNA / relaxiert / linear) in 3D anzeigen",
+    "Ocultar 3D": "3D ausblenden"
   },
   "patterns": [
     [

@@ -61,10 +61,11 @@ test('v165: mol_materials_3d usa MeshPhysicalMaterial, Fresnel depthWrite:false,
 
 test('v165: atlas_3d_bridge corrige Cap. 2 (buildReplication3dScene) e sw.js registra mol_annotations_3d.js', () => {
   const bridge = fs.readFileSync(path.join(ROOT, 'assets/js/beta/three/atlas_3d_bridge.js'), 'utf8');
-  assert.ok(bridge.includes('m.buildReplication3dScene'), 'atlas_3d_bridge Cap. 2 uses buildReplication3dScene');
+  assert.ok(bridge.includes('m.buildBdnaCanon3dScene') || bridge.includes('m.buildReplication3dScene'), 'atlas_3d_bridge Cap. 2 uses valid DNA 3D builder');
   assert.ok(!bridge.includes('m.buildDnaHelix3dScene'), 'no broken buildDnaHelix3dScene reference');
 
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.ok(/protein-synthesis-beta-v16[5-9]/.test(sw), 'sw.js >= v165');
+  const verNum = Number(sw.match(/protein-synthesis-beta-v(\d+)/)?.[1] || 0);
+  assert.ok(verNum >= 165, 'sw.js >= v165');
   assert.ok(sw.includes('./assets/js/beta/three/mol_annotations_3d.js'), 'sw.js registers mol_annotations_3d.js');
 });

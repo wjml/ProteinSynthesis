@@ -156,8 +156,10 @@ export function buildOrganicSurfaceGeometry(THREE, lobes = [], detail = 3) {
       wSum += g;
     }
     const baseR = (r / Math.max(0.25, wSum)) * 0.90 + 0.30;
-    const micro = 0.045 * Math.sin(v.x * 6.7 + v.y * 5.1) * Math.cos(v.z * 6.2);
-    v.multiplyScalar(baseR + micro);
+    // FBM 2 oitavas suave estilo mapa Cryo-EM 12 Å (ChimeraX)
+    const oct1 = 0.048 * Math.sin(v.x * 6.7 + v.y * 5.1) * Math.cos(v.z * 6.2);
+    const oct2 = 0.022 * Math.cos(v.x * 13.4 - v.z * 11.8) * Math.sin(v.y * 12.6);
+    v.multiplyScalar(baseR + oct1 + oct2);
     pos.setXYZ(i, v.x, v.y, v.z);
   }
 
@@ -176,7 +178,8 @@ export function buildOrganicSurfaceGeometry(THREE, lobes = [], detail = 3) {
   const colors = new Float32Array(wPos.count * 3);
   for (let i = 0; i < wPos.count; i++) {
     const t = Math.max(0, Math.min(1, (radii[i] - rMin) / span));
-    const shade = 0.78 + 0.22 * t;
+    // AO de cavidade real (0.58 nos sulcos -> 1.0 nas cristas)
+    const shade = 0.58 + 0.42 * t;
     colors[i * 3] = shade;
     colors[i * 3 + 1] = shade;
     colors[i * 3 + 2] = shade;
@@ -462,5 +465,74 @@ export function buildTrnaLShape(THREE, mat, { accentMat = mat, baseMats = null, 
     }
   }
   grp.scale.setScalar(scale);
+  return grp;
+}
+
+/**
+ * Bicamada fosfolipídica 3D procedural via InstancedMesh (cabeças polares + caudas hidrofóbicas duplas)
+ * com abertura circular central opcional para canais transmembrana (ex.: CFTR).
+ */
+export function buildLipidBilayerInstanced(THREE, matBank, {
+  width = 8.4,
+  depth = 4.6,
+  holeRadius = 1.35,
+  yCenter = 0,
+  detailLevel = 'intermediate'
+} = {}) {
+  const grp = new THREE.Group();
+  const pool = getMolGeomPool(THREE);
+  const isBasic = detailLevel === 'basic';
+  const step = isBasic ? 0.78 : 0.56;
+  const heads = [];
+  const tails = [];
+  const halfW = width * 0.5;
+  const halfD = depth * 0.5;
+
+  for (let x = -halfW; x <= halfW + 1e-4; x += step) {
+    for (let z = -halfD; z <= halfD + 1e-4; z += step) {
+      if (Math.hypot(x, z) < holeRadius) continue;
+      const jitter = Math.sin(x * 3.1 + z * 2.7) * 0.05;
+      heads.push(new THREE.Vector3(x, yCenter + 0.78 + jitter, z));
+      heads.push(new THREE.Vector3(x, yCenter - 0.78 + jitter, z));
+      if (!isBasic) {
+        tails.push([new THREE.Vector3(x - 0.07, yCenter + 0.68 + jitter, z), new THREE.Vector3(x - 0.05, yCenter + 0.06, z)]);
+        tails.push([new THREE.Vector3(x + 0.07, yCenter + 0.68 + jitter, z), new THREE.Vector3(x + 0.05, yCenter + 0.06, z)]);
+        tails.push([new THREE.Vector3(x - 0.07, yCenter - 0.68 + jitter, z), new THREE.Vector3(x - 0.05, yCenter - 0.06, z)]);
+        tails.push([new THREE.Vector3(x + 0.07, yCenter - 0.68 + jitter, z), new THREE.Vector3(x + 0.05, yCenter - 0.06, z)]);
+      }
+    }
+  }
+
+  const mtx = new THREE.Matrix4();
+  const qId = new THREE.Quaternion();
+  const hSc = new THREE.Vector3(0.20, 0.20, 0.20);
+  if (heads.length) {
+    const hInst = new THREE.InstancedMesh(pool.sphereLow, matBank.polar, heads.length);
+    for (let i = 0; i < heads.length; i++) {
+      mtx.compose(heads[i], qId, hSc);
+      hInst.setMatrixAt(i, mtx);
+    }
+    hInst.instanceMatrix.needsUpdate = true;
+    hInst.userData = {
+      pickable: true,
+      pickMeta: {
+        kind: 'bilayer',
+        label: 'Bicamada Fosfolipídica (cabeças polares + caudas apolares)',
+        title: 'Membrana Plasmática (Bicamada)',
+        subtitle: 'Barreira hidrofóbica seletiva',
+        body: 'Cabeças fosfato hidrofílicas voltadas aos meios aquosos e caudas lipídicas apolares voltadas ao interior da membrana.'
+      }
+    };
+    grp.add(hInst);
+  }
+  if (tails.length) {
+    const tInst = new THREE.InstancedMesh(pool.cylUnit, matBank.apolar, tails.length);
+    for (let i = 0; i < tails.length; i++) {
+      placeCylinderMatrix(THREE, mtx, tails[i][0], tails[i][1], 0.036);
+      tInst.setMatrixAt(i, mtx);
+    }
+    tInst.instanceMatrix.needsUpdate = true;
+    grp.add(tInst);
+  }
   return grp;
 }

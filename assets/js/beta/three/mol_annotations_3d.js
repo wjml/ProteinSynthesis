@@ -73,7 +73,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     const maxPrio = detailLevel === 'basic' ? 1 : (detailLevel === 'intermediate' ? 2 : 3);
 
     activeItems = (annotations || [])
-      .filter((a) => (a.priority ?? 1) <= maxPrio)
+      .filter((a) => (a.priority ?? 1) <= maxPrio && (typeof a.visibleWhen !== 'function' || a.visibleWhen()))
       .slice(0, maxPins);
 
     activeItems.forEach((item, idx) => {
@@ -198,7 +198,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     for (let i = 0; i < pinNodes.length; i++) {
       const node = pinNodes[i];
       const { item, btn, line, circle } = node;
-      if (i >= maxAllowed) {
+      if (placed.length >= maxAllowed || (typeof item.visibleWhen === 'function' && !item.visibleWhen())) {
         btn.hidden = true;
         line.setAttribute('visibility', 'hidden');
         circle.setAttribute('visibility', 'hidden');
@@ -259,8 +259,8 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
       placed.push({ node, sx, sy, lx, ly, halfW, halfH: 13, isBack });
     }
 
-    // 4 passadas de anticolisão 2D usando largura real de cada pílula
-    for (let pass = 0; pass < 4; pass++) {
+    // 6 passadas de anticolisão 2D usando largura real de cada pílula
+    for (let pass = 0; pass < 6; pass++) {
       for (let i = 0; i < placed.length; i++) {
         for (let j = i + 1; j < placed.length; j++) {
           const a = placed[i];

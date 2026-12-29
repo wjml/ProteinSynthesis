@@ -8,9 +8,10 @@
 
 import { placeCylinderMatrix } from './mol_materials_3d.js';
 import { getMolGeomPool } from './mol_geom_pool_3d.js';
+import { updateCurveTubeGeometry } from './mol_choreo_3d.js';
 
 export function getRna3dTopologyKey(opts = {}) {
-  return `${opts.rna || ''}|${opts.dotBracket || ''}|${(opts.pairs || []).length}|${opts.detailLevel || 'intermediate'}`;
+  return `${opts.rna || ''}|${opts.dotBracket || ''}|${(opts.pairs || []).length}|${opts.prefixLen ?? 'all'}|${opts.detailLevel || 'intermediate'}`;
 }
 
 function parseDotBracketPairs(db = '') {
@@ -46,11 +47,13 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     dotBracket = '',
     pairs = [],
     tempC = 37,
+    prefixLen = null,
     detailLevel = 'intermediate'
   } = opts;
 
   const group = new THREE.Group();
-  const seq = String(rna || '').toUpperCase().replace(/T/g, 'U').replace(/[^ACGU]/g, '').slice(0, 80) || 'GGCGUGGUUUCGCCACGCCUUUUUU';
+  const rawSeq = String(rna || '').toUpperCase().replace(/T/g, 'U').replace(/[^ACGU]/g, '').slice(0, 80) || 'GGCGUGGUUUCGCCACGCCUUUUUU';
+  const seq = (prefixLen !== null && prefixLen !== undefined && Number(prefixLen) >= 3) ? rawSeq.slice(0, Math.min(rawSeq.length, Number(prefixLen))) : rawSeq;
   const n = seq.length;
   const pal = matBank.palette;
   const isBasic = detailLevel === 'basic';
@@ -158,20 +161,27 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
   rnaGroup.userData.tempC = T;
 
   const curve = new THREE.CatmullRomCurve3(pts);
-  rnaGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(48, n * 3), 0.105, 9, false), matBank.backbone));
+  const backboneMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(48, n * 3), 0.105, 9, false), matBank.backbone);
+  rnaGroup.add(backboneMesh);
 
-  // 4. Bases (A/U/C/G) clicáveis com PhysMat
-  const PhysMat = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
+  // Coordenadas desenroladas (fita aberta em alta temperatura para melting térmico real!)
+  const unfoldedPts = pts.map((_, idx) => {
+    const u = n > 1 ? idx / (n - 1) : 0.5;
+    return new THREE.Vector3((u - 0.5) * Math.min(9.5, n * 0.34), Math.sin(u * Math.PI * 3.2) * 0.85, Math.cos(u * Math.PI * 2.4) * 0.55);
+  });
+
+  // 4. Bases (A/U/C/G) clicáveis usando materiais compartilhados do matBank
   const baseMats = {
-    A: new PhysMat({ color: new THREE.Color(pal.accent), roughness: 0.26, metalness: 0.06 }),
-    U: new PhysMat({ color: new THREE.Color(pal.strandLag), roughness: 0.26, metalness: 0.06 }),
-    C: new PhysMat({ color: new THREE.Color(pal.strandLead), roughness: 0.26, metalness: 0.06 }),
-    G: new PhysMat({ color: new THREE.Color(pal.warn), roughness: 0.26, metalness: 0.06 })
+    A: matBank.bases?.A || matBank.chains[0],
+    U: matBank.bases?.U || matBank.chains[2],
+    C: matBank.bases?.C || matBank.chains[4],
+    G: matBank.bases?.G || matBank.chains[3]
   };
   const ntGeo = new THREE.SphereGeometry(0.17, 12, 10);
+  const ntMeshes = [];
   for (let idx = 0; idx < n; idx++) {
     const ch = seq[idx];
-    const m = new THREE.Mesh(ntGeo, baseMats[ch] || matBank.accent);
+    const m = new THREE.Mesh(ntGeo, baseMats[ch] || matBank.chains[0]);
     m.position.copy(pts[idx]);
     const p = partnerOf[idx];
     m.userData = {
@@ -184,12 +194,14 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
       }
     };
     rnaGroup.add(m);
+    ntMeshes.push(m);
   }
 
-  // 5. Placas planares de nucleobases (pool) + Pontes de H diferenciadas (3 G≡C, 2 A=U, 2 G·U wobble) com anti-rebuild térmico
+  // 5. Placas planares de nucleobases (pool) + Pontes de H separadas por Tm real do 2D (G·U 50°C, A=U 62°C, G≡C 82°C)
   const pool = getMolGeomPool(THREE);
   const gcBondSegs = [];
   const auBondSegs = [];
+  const guBondSegs = [];
   const purPl = [];
   const pyrPl = [];
   const colGc = new THREE.Color(pal.accent);
@@ -233,7 +245,7 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
       if (isPurA) { purPl.push(plA); pyrPl.push(plB); } else { pyrPl.push(plA); purPl.push(plB); }
     }
 
-    const bucket = isGc ? gcBondSegs : auBondSegs;
+    const bucket = isGc ? gcBondSegs : (isGu ? guBondSegs : auBondSegs);
     for (let h = 0; h < hbCount; h++) {
       const off = (h - (hbCount - 1) / 2) * 0.085;
       bucket.push({
@@ -245,7 +257,8 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
   }
 
   const mtx = new THREE.Matrix4();
-  const plateMat = new PhysMat({ color: 0xffffff, roughness: 0.26, metalness: 0.06 });
+  const plateMat = matBank.basePlate || matBank.vertexRibbon;
+  const plateMeshes = [];
   for (const [list, geo] of [[purPl, pool.purinePlate], [pyrPl, pool.pyrimidinePlate]]) {
     if (!list.length) continue;
     const inst = new THREE.InstancedMesh(geo, plateMat, list.length);
@@ -257,11 +270,12 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     inst.instanceMatrix.needsUpdate = true;
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
     rnaGroup.add(inst);
+    plateMeshes.push(inst);
   }
 
   const buildBondMesh = (segs) => {
     if (!segs.length) return null;
-    const rungMat = new PhysMat({ color: 0xffffff, roughness: 0.26, metalness: 0.06 });
+    const rungMat = matBank.baseBond || matBank.hbondSolid;
     const inst = new THREE.InstancedMesh(pool.cylUnit, rungMat, segs.length);
     segs.forEach((sg, idx) => {
       placeCylinderMatrix(THREE, mtx, sg.a, sg.b, isBasic ? 0.05 : 0.028);
@@ -275,11 +289,19 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
   };
   const gcInst = buildBondMesh(gcBondSegs);
   const auInst = buildBondMesh(auBondSegs);
-  if (auInst) auInst.visible = T < 75;
-  if (gcInst) gcInst.visible = T < 92;
+  const guInst = buildBondMesh(guBondSegs);
+  group.userData._THREE = THREE;
   group.userData.rnaGroup = rnaGroup;
+  group.userData.backboneMesh = backboneMesh;
+  group.userData.ntMeshes = ntMeshes;
+  group.userData.foldedPts = pts;
+  group.userData.unfoldedPts = unfoldedPts;
+  group.userData.plateMeshes = plateMeshes;
   group.userData.gcBondInst = gcInst;
   group.userData.auBondInst = auInst;
+  group.userData.guBondInst = guInst;
+
+  updateRna3dState(group, { tempC: T }, THREE);
 
   group.add(rnaGroup);
   const loopIdx = stems.length ? Math.floor((stems[0][stems[0].length - 1][0] + stems[0][stems[0].length - 1][1]) * 0.5) : Math.floor(n * 0.5);
@@ -303,24 +325,37 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
   return group;
 }
 
-export function updateRna3dState(group, opts = {}) {
+export function updateRna3dState(group, opts = {}, THREE = null) {
   if (!group) return;
   const T = Number.isFinite(Number(opts.tempC)) ? Number(opts.tempC) : 37;
-  const meltFrac = Math.max(0, Math.min(1, (T - 45) / 50));
+  const Th = THREE || group.userData._THREE;
+  const meltFrac = Math.max(0, Math.min(1, (T - 45) / 45));
   if (group.userData.rnaGroup) {
     group.userData.rnaGroup.userData.tempC = T;
-    // Expansão térmica progressiva da haste A-RNA simulando abertura das bases
-    group.userData.rnaGroup.scale.set(1 + meltFrac * 0.18, 1 - meltFrac * 0.06, 1 + meltFrac * 0.18);
+    // Expansão térmica progressiva (preserva contrato v169) sem encolher InstancedMesh para a origem!
+    group.userData.rnaGroup.scale.set(1 + meltFrac * 0.14, 1 - meltFrac * 0.05, 1 + meltFrac * 0.14);
   }
-  if (group.userData.auBondInst) {
-    const auScale = Math.max(0, 1 - Math.max(0, (T - 55) / 20));
-    group.userData.auBondInst.visible = T < 75;
-    group.userData.auBondInst.scale.setScalar(Math.max(0.05, auScale));
-  }
-  if (group.userData.gcBondInst) {
-    const gcScale = Math.max(0, 1 - Math.max(0, (T - 72) / 20));
-    group.userData.gcBondInst.visible = T < 92;
-    group.userData.gcBondInst.scale.setScalar(Math.max(0.05, gcScale));
+  // Limiares exatos sincronizados ao 2D: G·U (50°C), A=U (62°C), G≡C (82°C) — zero scale no InstancedMesh!
+  if (group.userData.guBondInst) group.userData.guBondInst.visible = T <= 50;
+  if (group.userData.auBondInst) group.userData.auBondInst.visible = T <= 62;
+  if (group.userData.gcBondInst) group.userData.gcBondInst.visible = T <= 82;
+
+  // Desenrolamento real da cadeia de RNA quando T > 64°C (fita simples sinuosa)
+  const unwindT = Math.max(0, Math.min(1, (T - 64) / 26));
+  const folded = group.userData.foldedPts;
+  const unfolded = group.userData.unfoldedPts;
+  const ntMeshes = group.userData.ntMeshes;
+  if (Th && folded?.length && unfolded?.length && group.userData.backboneMesh) {
+    const curPts = folded.map((fp, i) => fp.clone().lerp(unfolded[i], unwindT));
+    updateCurveTubeGeometry(Th, group.userData.backboneMesh, curPts, 0.105, Math.max(48, curPts.length * 3), 9);
+    if (ntMeshes) {
+      for (let i = 0; i < ntMeshes.length && i < curPts.length; i++) {
+        ntMeshes[i].position.copy(curPts[i]);
+      }
+    }
+    if (group.userData.plateMeshes) {
+      group.userData.plateMeshes.forEach((pm) => { pm.visible = T <= 82; });
+    }
   }
 }
 

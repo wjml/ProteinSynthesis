@@ -18,11 +18,34 @@ function addTube(THREE, parent, pts, radius, mat, segs = 48) {
 const SAMPLE_SEQ = 'ATGGCCCTGTGGATGCGCCTCCTGCCCC';
 const COMP = { A: 'T', T: 'A', C: 'G', G: 'C' };
 
+export function getCrispr3dTopologyKey(opts = {}) {
+  const t = opts.target || {};
+  return `${opts.nuclease || t.nuclease || 'cas9'}|${t.protospacer || ''}|${t.pam || ''}|${opts.repairMode || 'nhej'}|${opts.baseEditor || ''}|${opts.detailLevel || 'intermediate'}`;
+}
+
+export function updateCrispr3dState(group, opts = {}, _THREE = null, matBank = null) {
+  if (!group?.userData?.rloopRungs) return;
+  const mmSet = new Set(Array.isArray(opts.mismatches) ? opts.mismatches : [...(opts.mismatches || [])]);
+  const mb = matBank || group.userData._matBank;
+  if (!mb) return;
+  group.userData.rloopRungs.forEach(({ mesh, protoIdx, baseMat, isSeed }) => {
+    const isMm = mmSet.has(protoIdx);
+    mesh.material = isMm ? mb.hbVal6 : (isSeed ? mb.disulfide : baseMat);
+    if (mesh.userData?.pickMeta) {
+      mesh.userData.pickMeta.subtitle = isMm ? 'Mismatch sgRNA:DNA' : 'Pareamento híbrido A-form';
+    }
+  });
+  if (group.userData.scanRange) group.userData.scanRange.hasMm = mmSet.size > 0;
+  if (group.userData.scanPulse) group.userData.scanPulse.material = mmSet.size ? mb.hbVal6 : mb.atpGlow;
+}
+
 export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   const {
     target = null,
     nuclease = 'cas9',
     mismatches = [],
+    repairMode = 'nhej',
+    baseEditor = null,
     detailLevel = 'intermediate'
   } = opts;
 
@@ -86,20 +109,20 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
       { dir: [-0.4, -0.8, -0.2], r: 1.25, sharp: 2.0 }
     ], isBasic ? 2 : 3);
     const hook = new THREE.Mesh(hookGeo, casBodyMat);
-    hook.scale.set(1.48, 1.05, 0.56);
-    hook.position.set(0.1, 0.1, -0.85);
+    hook.scale.set(1.48, 1.05, 0.42);
+    hook.position.set(0.1, 0.1, -1.18);
     hook.userData = {
       pickable: true,
       pickMeta: { kind: 'cas12a', label: "LbCas12a (Cpf1) · PAM 5'-TTTV-3' · Corte escalonado 5'-overhang", title: 'LbCas12a (Cpf1)', subtitle: "PAM 5'-TTTV-3' · Corte escalonado (+18/+23 nt)", body: 'Utiliza um único domínio RuvC distal ao PAM para produzir extremidades coesivas 5\'-overhang.' }
     };
     const frontHook = new THREE.Mesh(hookGeo, casMat);
-    frontHook.scale.set(1.42, 0.96, 0.42);
-    frontHook.position.set(0.1, 0.1, 0.45);
+    frontHook.scale.set(1.42, 0.96, 0.34);
+    frontHook.position.set(0.1, 0.1, 0.58);
     frontHook.renderOrder = 2;
     group.add(hook, frontHook);
   }
 
-  // 2. Dupla-hélice de DNA abrindo em R-Loop no protospacer (20 nt)
+  // 2. Dupla-hélice de DNA abrindo em R-Loop helicoidal A-form no protospacer real (20 nt)
   const n = 28;
   const dx = 0.42;
   const x0 = -(n - 1) * dx * 0.5;
@@ -107,6 +130,7 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   const nonTargetPts = [];
   const sgrnaPts = [];
   const dsPairs = [];
+  const rloopRungs = [];
   const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
   const mtx = new THREE.Matrix4();
 
@@ -115,41 +139,57 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   const protoStart = isCas12a ? 6 : 2;
   const protoEnd = isCas12a ? 25 : 21;
 
+  // Usa sequência real de target.protospacer + target.pam quando disponível!
+  const realProto = String(target?.protospacer || '').toUpperCase().replace(/[^ATCG]/g, '');
+  const realPam = String(target?.pam || '').toUpperCase().replace(/[^ATCG]/g, '');
+  const seqChars = SAMPLE_SEQ.split('');
+  if (realProto.length >= 20) {
+    for (let k = 0; k < 20; k++) seqChars[protoStart + k] = realProto[k];
+  }
+  if (realPam.length >= 3) {
+    for (let k = 0; k < Math.min(realPam.length, pamEnd - pamStart + 1); k++) seqChars[pamStart + k] = realPam[k];
+  }
+
   for (let i = 0; i < n; i++) {
     const x = x0 + i * dx;
     const inRloop = i >= protoStart && i <= protoEnd;
     const ang = i * 0.6;
+    const protoIdx = i - protoStart;
+    const aFormAng = protoIdx * 0.52;
     const tP = inRloop
-      ? new THREE.Vector3(x, -0.58, Math.sin(i * 0.35) * 0.20)
+      ? new THREE.Vector3(x, -0.52 + Math.cos(aFormAng) * 0.16, Math.sin(aFormAng) * 0.28)
       : new THREE.Vector3(x, Math.cos(ang) * 0.68, Math.sin(ang) * 0.68);
     const ntP = inRloop
-      ? new THREE.Vector3(x, 1.35 + Math.sin(((i - protoStart) / 19) * Math.PI) * 0.42, -0.32)
+      ? new THREE.Vector3(x, 1.38 + Math.sin((protoIdx / 19) * Math.PI) * 0.42, -0.34)
       : new THREE.Vector3(x, Math.cos(ang + 2.25) * 0.68, Math.sin(ang + 2.25) * 0.68);
 
     targetPts.push(tP);
     nonTargetPts.push(ntP);
 
-    const b1 = SAMPLE_SEQ[i % SAMPLE_SEQ.length];
-    const b2 = COMP[b1];
+    const b1 = seqChars[i % seqChars.length];
+    const b2 = COMP[b1] || 'T';
     const isPam = i >= pamStart && i <= pamEnd;
 
     if (inRloop) {
-      const rnaP = new THREE.Vector3(x, 0.22, Math.sin(i * 0.35) * 0.20 + 0.16);
+      const rnaP = new THREE.Vector3(x, 0.28 + Math.cos(aFormAng + 2.15) * 0.16, Math.sin(aFormAng + 2.15) * 0.28 + 0.16);
       sgrnaPts.push(rnaP);
-      const protoIdx = i - protoStart;
       const isMm = mismatchSet.has(protoIdx);
-      const rung = new THREE.Mesh(cylGeo, isMm ? matBank.hbVal6 : matBank.chains[2]);
-      placeCylinderMatrix(THREE, mtx, tP, rnaP, isMm ? 0.092 : 0.060);
+      const isSeed = isCas12a ? protoIdx < 8 : protoIdx >= 12;
+      const baseMat = matBank.bases?.[b1] || matBank.chains[2];
+      const rungMat = isMm ? matBank.hbVal6 : (isSeed ? matBank.disulfide : baseMat);
+      const rung = new THREE.Mesh(cylGeo, rungMat);
+      placeCylinderMatrix(THREE, mtx, tP, rnaP, isMm ? 0.095 : (isSeed ? 0.070 : 0.058));
       rung.applyMatrix4(mtx);
+      rloopRungs.push({ mesh: rung, protoIdx, baseMat, isSeed });
       rung.userData = {
         pickable: true,
         pickMeta: {
           kind: 'crispr_mm',
           protoIdx,
-          label: `Protospacer pos #${protoIdx + 1} (${b1}:${b2}) · ${isMm ? 'Mismatch ativo (clique para remover)' : 'Pareado (clique para simular mismatch)'}`,
-          title: `Posição #${protoIdx + 1} do R-Loop`,
-          subtitle: isMm ? 'Mismatch sgRNA:DNA' : 'Pareamento Watson-Crick',
-          body: 'Mismatches na região seed (próxima ao PAM) reduzem drasticamente a eficiência de clivagem.'
+          label: `Protospacer pos #${protoIdx + 1} (${b1}:${b2}${isSeed ? ' · Seed' : ''}) · ${isMm ? 'Mismatch ativo (clique para remover)' : 'Pareado (clique para simular mismatch)'}`,
+          title: `Posição #${protoIdx + 1} do R-Loop${isSeed ? ' (Região Seed)' : ''}`,
+          subtitle: isMm ? 'Mismatch sgRNA:DNA' : 'Pareamento híbrido A-form',
+          body: 'Mismatches na região seed (8 nt proximais ao PAM) reduzem drasticamente a eficiência de clivagem.'
         }
       };
       group.add(rung);
@@ -161,18 +201,39 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   addTube(THREE, group, targetPts, 0.10, matBank.chains[1], 64);
   addTube(THREE, group, nonTargetPts, 0.10, matBank.backbone, 64);
 
-  // Scaffold hairpin real do sgRNA
+  // Scaffold hairpin duplo real do sgRNA
   if (sgrnaPts.length >= 2) {
     const sEnd = sgrnaPts[isCas12a ? 0 : sgrnaPts.length - 1];
     const dir = isCas12a ? -1 : 1;
     const hairpinLoop = [
-      sEnd.clone().add(new THREE.Vector3(dir * 0.45, 0.85, 0.35)),
-      sEnd.clone().add(new THREE.Vector3(dir * 0.85, 1.65, 0.45)),
-      sEnd.clone().add(new THREE.Vector3(dir * 1.25, 1.35, 0.25)),
-      sEnd.clone().add(new THREE.Vector3(dir * 0.95, 0.65, 0.25))
+      sEnd.clone().add(new THREE.Vector3(dir * 0.35, 0.72, 0.30)),
+      sEnd.clone().add(new THREE.Vector3(dir * 0.65, 1.55, 0.42)),
+      sEnd.clone().add(new THREE.Vector3(dir * 1.05, 1.38, 0.25)),
+      sEnd.clone().add(new THREE.Vector3(dir * 0.90, 0.62, 0.22)),
+      sEnd.clone().add(new THREE.Vector3(dir * 1.32, 1.12, 0.18)),
+      sEnd.clone().add(new THREE.Vector3(dir * 1.58, 0.72, 0.15))
     ];
     const rnaFull = isCas12a ? [...hairpinLoop.reverse(), ...sgrnaPts] : [...sgrnaPts, ...hairpinLoop];
-    addTube(THREE, group, rnaFull, 0.105, matBank.chains[2], 64);
+    addTube(THREE, group, rnaFull, 0.105, matBank.chains[2], 72);
+  }
+
+  // Molde Doador HDR chegando abaixo do corte ou Desaminase (Base Editing CBE/ABE) acoplada
+  if (repairMode === 'hdr' && !isBasic) {
+    const donorPts = [
+      new THREE.Vector3(-2.4, -1.85, 0.55),
+      new THREE.Vector3(0, -1.65, 0.62),
+      new THREE.Vector3(2.4, -1.85, 0.55)
+    ];
+    addTube(THREE, group, donorPts, 0.085, matBank.chains[4], 24);
+  }
+  if (baseEditor && !isBasic) {
+    const deam = new THREE.Mesh(
+      new THREE.SphereGeometry(0.42, 14, 12),
+      matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.48, vertexColors: false })
+    );
+    deam.position.set(x0 + (protoStart + 6) * dx, 1.85, 0.25);
+    deam.userData = { pickable: true, pickMeta: { kind: 'base_editor', label: `Desaminase (${String(baseEditor).toUpperCase()} · janela nt 4–8)`, title: 'Editor de Base (CBE / ABE)', subtitle: 'Edição sem quebra DSB', body: 'Converte C→T (CBE) ou A→G (ABE) diretamente na fita deslocada do R-Loop.' } };
+    group.add(deam);
   }
 
   // 3. Marcadores de clivagem DSB + íons Mg²⁺ catalíticos (advanced)
@@ -209,6 +270,8 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   // Pulso de varredura PAM -> R-Loop -> Sítio de Corte
   const scanPulse = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), mismatchSet.size ? matBank.hbVal6 : matBank.atpGlow);
   group.add(scanPulse);
+  group.userData._matBank = matBank;
+  group.userData.rloopRungs = rloopRungs;
   group.userData.scanPulse = scanPulse;
   group.userData.scanRange = { xA: x0 + pamStart * dx, xB: cutX1, hasMm: mismatchSet.size > 0 };
   group.userData.cutGroup = cutGroup;

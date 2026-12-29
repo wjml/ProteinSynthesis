@@ -12,22 +12,36 @@ const SCENE_LOADERS = {
     const m = await import('./scene_dogma_3d.js');
     return {
       buildScene: m.buildDogma3dScene,
+      getTopologyKey: m.getDogma3dTopologyKey,
+      updateState: m.updateDogma3dState,
       onFrame: m.updateDogma3dFrame,
       ariaLabel: 'Dogma Central 3D interativo no Atlas (arraste para girar, rolagem para zoom)'
     };
   },
   dna: async () => {
-    const m = await import('./scene_dna_helix_3d.js');
+    const m = await import('./scene_bdna_canon_3d.js');
     return {
-      buildScene: m.buildReplication3dScene,
-      onFrame: m.updateReplication3dFrame,
-      ariaLabel: 'Dupla-hélice B-DNA 3D interativa no Atlas (arraste para girar, rolagem para zoom)'
+      buildScene: m.buildBdnaCanon3dScene,
+      getTopologyKey: m.getBdnaCanon3dTopologyKey,
+      onFrame: m.updateBdnaCanon3dFrame,
+      ariaLabel: 'Dupla-hélice B-DNA canônica 3D interativa no Atlas (arraste para girar, rolagem para zoom)'
+    };
+  },
+  diseases: async () => {
+    const m = await import('./scene_pathology_3d.js');
+    return {
+      buildScene: m.buildPathology3dScene,
+      getTopologyKey: m.getPathology3dTopologyKey,
+      onFrame: m.updatePathology3dFrame,
+      ariaLabel: 'Patologia Molecular 3D interativa no Atlas (arraste para girar, rolagem para zoom)'
     };
   },
   rna: async () => {
     const m = await import('./scene_transcription_3d.js');
     return {
       buildScene: m.buildTranscription3dScene,
+      getTopologyKey: m.getTranscription3dTopologyKey,
+      updateState: m.updateTranscription3dState,
       onFrame: m.updateTranscription3dFrame,
       ariaLabel: 'Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)'
     };
@@ -40,12 +54,34 @@ const SCENE_LOADERS = {
       ariaLabel: 'Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)'
     };
   },
-  regulation: async () => {
-    const m = await import('./scene_chromatin_3d.js');
+  cytogen: async () => {
+    const m = await import('./scene_chromosome_3d.js');
     return {
-      buildScene: m.buildChromatin3dScene,
-      onFrame: m.updateChromatin3dFrame,
-      ariaLabel: 'Cromatina e nucleossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)'
+      buildScene: m.buildChromosome3dScene,
+      getTopologyKey: m.getChromosome3dTopologyKey,
+      onFrame: m.updateChromosome3dFrame,
+      ariaLabel: 'Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)'
+    };
+  },
+  regulation: async () => {
+    const [chrMod, opMod, repMod] = await Promise.all([
+      import('./scene_chromatin_3d.js'),
+      import('./scene_operon_3d.js'),
+      import('./scene_dna_repair_3d.js')
+    ]);
+    return {
+      buildScene: (THREE, opts = {}, matBank) => {
+        if (opts.atlasRegTab === 'lac' || opts.atlasRegTab === 'trp') return opMod.buildOperon3dScene(THREE, { ...opts, mode: opts.atlasRegTab }, matBank);
+        if (opts.atlasRegTab === 'parp') return repMod.buildDnaRepair3dScene(THREE, { pathway: 'HR', brcaStatus: opts.brcaMut ? 'hom' : 'wt', parpi: Boolean(opts.parpInhib), detailLevel: opts.detailLevel }, matBank);
+        return chrMod.buildChromatin3dScene(THREE, opts, matBank);
+      },
+      getTopologyKey: (opts = {}) => `${opts.atlasRegTab || 'chromatin'}|${opts.repressorBound ? 1 : 0}|${opts.capActive ? 1 : 0}|${opts.trpHigh ? 1 : 0}|${opts.brcaMut ? 1 : 0}|${opts.parpInhib ? 1 : 0}|${opts.meth ?? 20}|${opts.acet ?? 80}|${opts.detailLevel || 'intermediate'}`,
+      onFrame: (g, dt, now) => {
+        chrMod.updateChromatin3dFrame(g, dt, now);
+        opMod.updateOperon3dFrame(g, dt, now);
+        repMod.updateDnaRepair3dFrame(g, dt, now);
+      },
+      ariaLabel: 'Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas'
     };
   }
 };
@@ -93,7 +129,16 @@ export async function toggleAtlas3dStage({ chapterId, viewBtn, stage3dEl, hideEl
     prefix: `atlas-3d-${chapterId}`,
     ariaLabel: spec.ariaLabel,
     buildScene: spec.buildScene,
+    getTopologyKey: spec.getTopologyKey || null,
+    updateState: spec.updateState || null,
     onFrame: spec.onFrame,
+    onFocusPresetCustom: (preset) => {
+      if (preset?.dnaForm && chapterId === 'dna') {
+        activeCtrl?.render({ ...(payload || {}), form: preset.dnaForm }, { fit: 'always' });
+        return true;
+      }
+      return false;
+    },
     createMatBank: createMolMaterialBank,
     preserveBtnText: true,
     btnText3d: 'Explorar em 3D',

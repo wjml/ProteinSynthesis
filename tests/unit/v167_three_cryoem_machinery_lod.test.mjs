@@ -83,6 +83,7 @@ test('v167: Cromatina (DNA local + H1), RNA multi-stem (2 hairpins) e Dogma Cent
   }
 
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.ok(/protein-synthesis-beta-v16[7-9]/.test(sw), 'sw.js >= v167');
+  const verNum = Number(sw.match(/protein-synthesis-beta-v(\d+)/)?.[1] || 0);
+  assert.ok(verNum >= 167, 'sw.js >= v167');
   bank.dispose();
 });

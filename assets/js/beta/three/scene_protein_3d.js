@@ -58,11 +58,18 @@ function computeResiduePositions(THREE, { residues, ss, level, progress, betaMod
       const ang = i * ((2 * Math.PI) / 3.6);
       p2 = new THREE.Vector3(-2.4 + Math.cos(ang) * 0.72, -2.15 + u * 4.3, Math.sin(ang) * 0.72);
       ss2 = 'H';
+    } else if (i === hCount || i === hCount + 1) {
+      // Loop conector suave em coil cilíndrico entre α-hélice e folha-β (sem dobra plana 90°)
+      const lu = (i - hCount + 1) / 3;
+      p2 = new THREE.Vector3(-1.4 + lu * 2.15, 2.25 + Math.sin(lu * Math.PI) * 0.45, 0.35 * (1 - lu));
+      ss2 = 'C';
     } else {
-      const ei = i - hCount;
-      const inSecond = ei >= e1Len;
-      const localLen = inSecond ? Math.max(2, eTotal - e1Len) : Math.max(2, e1Len);
-      const localPos = inSecond ? ei - e1Len : ei;
+      const ei = i - hCount - 2;
+      const eEff = Math.max(4, eTotal - 2);
+      const e1Eff = Math.ceil(eEff / 2);
+      const inSecond = ei >= e1Eff;
+      const localLen = inSecond ? Math.max(2, eEff - e1Eff) : Math.max(2, e1Eff);
+      const localPos = inSecond ? ei - e1Eff : ei;
       const u = localLen > 1 ? localPos / (localLen - 1) : 0;
       const dir = betaMode === 'para' ? 1 : (inSecond ? 1 : -1);
       const y = (dir > 0 ? (u - 0.5) : (0.5 - u)) * 3.9;
@@ -178,6 +185,16 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
       const hbInst = buildDashedBondsInstanced(THREE, hbPairs, matBank.hbondSolid, { radius: 0.028, dashes: 3 });
       if (hbInst) group.add(hbInst);
     }
+    if (detailLevel === 'advanced') {
+      const glyGeo = new THREE.SphereGeometry(0.14, 10, 8);
+      for (let i = 3; i < steps - 3; i += 3) {
+        const mid = new THREE.Vector3().addVectors(chainsPts[0][i], chainsPts[1][i]).add(chainsPts[2][i]).multiplyScalar(1 / 3);
+        const gMesh = new THREE.Mesh(glyGeo, matBank.polar);
+        gMesh.position.copy(mid);
+        gMesh.userData = { pickable: true, pickMeta: { kind: 'gly', label: 'Glicina (Gly · eixo da tripla-hélice)', title: 'Glicina (Gly)', subtitle: 'Resíduo compacto (R = H)', body: 'Apenas a Glicina cabe no eixo interno da tripla-hélice do Colágeno (Gly-X-Y).' } };
+        group.add(gMesh);
+      }
+    }
     group.userData.annotations = [
       { id: 'col-tri', anchor: [0, 0.9, 0], label: 'Tripla-Hélice (Gly-X-Y)', basicLabel: '3 Cadeias Trançadas', colorHex: pal.accent, priority: 1 },
       { id: 'col-hb', anchor: [1.2, -0.7, 0.5], label: 'Pontes de H Intercadeia', colorHex: '#facc15', priority: 2 }
@@ -253,24 +270,26 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
     const shiftT = clamp(allostericT, 0, 1);
     const boundO2 = shiftT < 0.55;
     const subOffsets = [
-      { label: 'α₁', pos: [-2.15, 1.45, 0.85], hex: pal.accent, pocketDir: [-0.35, 0.25, 0.90] },
-      { label: 'α₂', pos: [2.15, -1.45, 0.85], hex: pal.strandLead, pocketDir: [0.35, -0.25, 0.90] },
-      { label: 'β₁', pos: [2.15, 1.45, -0.85], hex: pal.strandLag, pocketDir: [0.45, 0.30, 0.85] },
-      { label: 'β₂', pos: [-2.15, -1.45, -0.85], hex: pal.apolar, pocketDir: [-0.45, -0.30, 0.85] }
+      { label: 'α₁', pos: [-1.45, 1.05, 0.65], hex: pal.accent, pocketDir: [-0.35, 0.25, 0.90] },
+      { label: 'α₂', pos: [1.45, -1.05, 0.65], hex: pal.strandLead, pocketDir: [0.35, -0.25, 0.90] },
+      { label: 'β₁', pos: [1.45, 1.05, -0.65], hex: pal.strandLag, pocketDir: [0.45, 0.30, 0.85] },
+      { label: 'β₂', pos: [-1.45, -1.05, -0.65], hex: pal.apolar, pocketDir: [-0.45, -0.30, 0.85] }
     ];
-    const valGeo = new THREE.SphereGeometry(0.36, 16, 14);
+    const valGeo = new THREE.SphereGeometry(0.32, 16, 14);
 
-    // Feixe globínico suave de 4 segmentos α-helicoidais abraçando a bolsa do Heme (sem mola poligonal!)
+    // Enovelamento globínico compacto de 6 segmentos α-helicoidais abraçando o bolso do Heme
     const buildGlobinFold = (center, pocketDir, si) => {
       const pts = [];
       const hAxes = [
-        { p0: [-0.95, -0.95, -0.45], p1: [-0.85, 0.95, -0.35] },
-        { p0: [-0.65, 1.05, -0.15], p1: [0.85, 0.85, -0.55] },
-        { p0: [0.95, 0.70, -0.35], p1: [0.85, -0.95, -0.15] },
-        { p0: [0.55, -1.05, 0.10], p1: [-0.75, -0.75, 0.35] }
+        { p0: [-0.72, -0.78, -0.35], p1: [-0.68, 0.72, -0.28] },
+        { p0: [-0.52, 0.78, -0.10], p1: [0.58, 0.65, -0.45] },
+        { p0: [0.68, 0.52, -0.30], p1: [0.65, -0.72, -0.15] },
+        { p0: [0.48, -0.78, 0.05], p1: [-0.55, -0.55, 0.25] },
+        { p0: [-0.48, -0.40, 0.35], p1: [0.15, 0.55, 0.22] },
+        { p0: [0.22, 0.45, 0.28], p1: [0.55, -0.35, 0.32] }
       ];
       hAxes.forEach((seg, hi) => {
-        const steps = 11;
+        const steps = 8;
         const a0 = new THREE.Vector3(...seg.p0);
         const a1 = new THREE.Vector3(...seg.p1);
         const dir = new THREE.Vector3().subVectors(a1, a0).normalize();
@@ -281,8 +300,8 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
           const f = k / (steps - 1);
           const ang = k * ((2 * Math.PI) / 3.6) + hi * 1.1 + si * 0.4;
           const p = new THREE.Vector3().lerpVectors(a0, a1, f)
-            .addScaledVector(u, Math.cos(ang) * 0.24)
-            .addScaledVector(v, Math.sin(ang) * 0.24);
+            .addScaledVector(u, Math.cos(ang) * 0.20)
+            .addScaledVector(v, Math.sin(ang) * 0.20);
           p.x += center[0];
           p.y += center[1];
           p.z += center[2];
@@ -438,8 +457,9 @@ export function buildProtein3dScene(THREE, opts, matBank) {
       } else if (st === 'E') {
         const isEnd = rIdx >= pts.length - 1 || ssOut[rIdx + 1] !== 'E';
         const isPre = !isEnd && (rIdx + 2 >= pts.length || ssOut[rIdx + 2] !== 'E');
-        const targetW = isEnd ? 0.08 : (isPre ? 0.50 : 0.30);
-        styles.push({ w: 0.11 + (targetW - 0.11) * ribMorph, h: 0.11 - 0.035 * ribMorph, flat: ribMorph > 0.4, color: col });
+        const isShoulder = !isEnd && !isPre && (rIdx + 3 >= pts.length || ssOut[rIdx + 3] !== 'E');
+        const targetW = isEnd ? 0.06 : (isPre ? 0.56 : (isShoulder ? 0.48 : 0.28));
+        styles.push({ w: 0.11 + (targetW - 0.11) * ribMorph, h: 0.11 - 0.04 * ribMorph, flat: ribMorph > 0.4, color: col });
       } else if (st === 'H') {
         styles.push({ w: 0.11 + 0.19 * ribMorph, h: 0.11 - 0.02 * ribMorph, flat: false, color: col });
       } else {
@@ -514,8 +534,12 @@ export function buildProtein3dScene(THREE, opts, matBank) {
   if (t12 > 0.20 && t23 < 0.65 && !isBasic && pts.length >= 5) {
     const allHbPairs = [];
     for (let i = 0; i + 4 < pts.length; i++) {
-      if (ssOut[i] === 'H' && ssOut[i + 4] === 'H' && pts[i].distanceTo(pts[i + 4]) < 3.8) {
-        allHbPairs.push([pts[i], pts[i + 4]]);
+      if (ssOut[i] === 'H' && ssOut[i + 4] === 'H') {
+        const pA = pts[i];
+        const pB = pts[i + 4];
+        if (Math.hypot(pA.x - pB.x, pA.z - pB.z) < 0.75 && pA.distanceTo(pB) < 2.2) {
+          allHbPairs.push([pA, pB]);
+        }
       }
     }
     const eIdx = [];
@@ -537,11 +561,17 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     group.userData.supportsCutaway = !isBasic && nativePct > 35;
     group.userData.cutawayOffset = 0.20;
     if (!isBasic && nativePct > 35) {
-      const shellGeo = buildOrganicSurfaceGeometry(THREE, [
-        { dir: [1, 0.5, 0.2], r: 3.1, sharp: 1.5 },
-        { dir: [-0.9, -0.4, 0.3], r: 2.9, sharp: 1.6 },
-        { dir: [0.1, 0.9, -0.7], r: 2.8, sharp: 1.7 }
-      ], 3);
+      // Superfície molecular ajustada às coordenadas Cα reais (abraça o glóbulo, sem esfera genérica!)
+      const lobes = [];
+      const stride = Math.max(2, Math.floor(pts.length / 8));
+      for (let i = 0; i < pts.length; i += stride) {
+        const p = pts[i];
+        const rad = p.length();
+        if (rad > 0.15) {
+          lobes.push({ dir: [p.x / rad, p.y / rad, p.z / rad], r: Math.min(2.35, rad + 0.82), sharp: 2.2 });
+        }
+      }
+      const shellGeo = buildOrganicSurfaceGeometry(THREE, lobes.length ? lobes : [{ dir: [1, 0, 0], r: 2.0, sharp: 1.8 }], 3);
       const op = (0.04 + ((nativePct - 35) / 65) * 0.13) * remap(t23, 0.25, 1.0);
       const shell = new THREE.Mesh(shellGeo, matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: op, vertexColors: true }));
       shell.renderOrder = 2;
@@ -583,6 +613,11 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     : [{ label: 'Apolar', colorHex: pal.apolar }, { label: 'Polar', colorHex: pal.polar }, { label: 'Ácido', colorHex: pal.acid }, { label: 'Básico', colorHex: pal.basic }];
 
   return group;
+}
+
+export function getProtein3dTopologyKey(opts = {}) {
+  const m = opts.model || {};
+  return `${m.key || 'wb'}|${m.isSickleMode ? 1 : 0}|${opts.level || 1}|${opts.repr || 'cartoon'}|${opts.colorMode || 'chem'}|${opts.hasDtt ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
 }
 
 export function updateThermalVibration(group, phase, tempC) {

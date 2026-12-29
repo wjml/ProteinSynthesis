@@ -8,6 +8,7 @@
  */
 
 import { computeRamachandranAngles } from '../pdb_ramachandran_engine.js';
+import { placeCylinderMatrix } from './mol_materials_3d.js';
 import { buildBishopRibbonGeometry } from './mol_primitives_3d.js';
 
 const AA3_TYPE = {
@@ -160,7 +161,14 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
         const rIdx = Math.min(seg.items.length - 1, Math.round(resPos));
         const item = seg.items[rIdx];
         const col = colorForResidue(THREE, item.res, chIdx, colorMode, matBank.palette);
-        if (item.res.C && item.res.O) {
+        if (item.ss === 'E' && rIdx > 0 && rIdx + 1 < seg.items.length) {
+          // Normal pelo plano de 3 Cα consecutivos: evita folha-β vista de quina!
+          const vPrev = new THREE.Vector3().subVectors(seg.items[rIdx - 1].v, item.v);
+          const vNext = new THREE.Vector3().subVectors(seg.items[rIdx + 1].v, item.v);
+          const plN = new THREE.Vector3().crossVectors(vPrev, vNext);
+          if (plN.lengthSq() > 1e-4) guideNormals.push(plN.normalize());
+          else guideNormals.push(new THREE.Vector3(0, 0, 1));
+        } else if (item.res.C && item.res.O) {
           guideNormals.push(new THREE.Vector3(
             item.res.O.x - item.res.C.x,
             item.res.O.y - item.res.C.y,
@@ -177,7 +185,7 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
         } else if (item.ss === 'E') {
           const isEndOfBeta = rIdx >= seg.items.length - 1 || seg.items[rIdx + 1]?.ss !== 'E';
           const isPreEnd = !isEndOfBeta && (rIdx + 2 >= seg.items.length || seg.items[rIdx + 2]?.ss !== 'E');
-          const w = isEndOfBeta ? 0.10 : (isPreEnd ? 0.44 : 0.28);
+          const w = isEndOfBeta ? 0.08 : (isPreEnd ? 0.50 : 0.30);
           styles.push({ w, h: 0.075, flat: true, color: col });
         } else {
           styles.push({ w: 0.08, h: 0.08, flat: false, color: col });
@@ -228,6 +236,41 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
   instMesh.userData = { pickable: true, pickItems: metaList, instanceMeta: metaList };
   group.add(instMesh);
 
+  // 4b. Pontes Dissulfeto nativas (SSBOND) e Heteroátomos/Ligantes (HETATM)
+  if (Array.isArray(parsed?.ssBonds) && parsed.ssBonds.length) {
+    const byKey = new Map(centered.map((c) => [`${c.res.chain || 'A'}:${c.res.resSeq}`, c.v]));
+    const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
+    const ssMtx = new THREE.Matrix4();
+    for (const sb of parsed.ssBonds) {
+      const pA = byKey.get(sb.a);
+      const pB = byKey.get(sb.b);
+      if (pA && pB) {
+        const mesh = new THREE.Mesh(cylGeo, matBank.disulfide);
+        placeCylinderMatrix(THREE, ssMtx, pA, pB, 0.085);
+        mesh.applyMatrix4(ssMtx);
+        mesh.userData = { pickable: true, pickMeta: { kind: 'ssbond', label: `Ponte S–S (${sb.a} — ${sb.b})`, title: 'Ponte Dissulfeto (SSBOND)', subtitle: `${sb.a} ↔ ${sb.b}`, body: 'Ligação covalente entre cisteínas registrada no arquivo PDB/mmCIF.' } };
+        group.add(mesh);
+      }
+    }
+  }
+  if (Array.isArray(parsed?.hetAtoms) && parsed.hetAtoms.length) {
+    const hetGeo = new THREE.SphereGeometry(0.20, 12, 10);
+    for (const h of parsed.hetAtoms.slice(0, 60)) {
+      const v = new THREE.Vector3((h.x - cx) * scale, (h.y - cy) * scale, (h.z - cz) * scale);
+      const hm = new THREE.Mesh(hetGeo, h.resName === 'HEM' ? matBank.hbHeme : matBank.hbIron);
+      hm.position.copy(v);
+      hm.userData = { pickable: true, pickMeta: { kind: 'hetatm', label: `Ligante ${h.resName} (${h.name})`, title: `HETATM ${h.resName}`, subtitle: `Átomo ${h.name} · Cadeia ${h.chain}`, body: 'Cofator, íon metálico ou ligante ligado à estrutura 3D.' } };
+      group.add(hm);
+    }
+  }
+
+  // Halo 3D de destaque para seleção bidirecional (PDB <-> Ramachandran)
+  const highlightRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.075, 10, 24), matBank.atpGlow);
+  highlightRing.visible = false;
+  group.add(highlightRing);
+  group.userData.highlightRing = highlightRing;
+  group.userData.centeredCoords = centered.map((c) => c.v.clone());
+
   // 5. Legenda cromática + Rótulos 3D + Foco Guiado
   const pal = matBank.palette;
   const firstPt = centered[0].v;
@@ -258,4 +301,17 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
   ];
 
   return group;
+}
+
+export function highlightPdbResidue(group, resIdx) {
+  const ring = group?.userData?.highlightRing;
+  const coords = group?.userData?.centeredCoords;
+  if (!ring || !coords) return null;
+  if (!Number.isInteger(resIdx) || resIdx < 0 || resIdx >= coords.length) {
+    ring.visible = false;
+    return null;
+  }
+  ring.position.copy(coords[resIdx]);
+  ring.visible = true;
+  return coords[resIdx];
 }

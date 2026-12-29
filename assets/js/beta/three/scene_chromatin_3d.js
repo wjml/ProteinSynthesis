@@ -41,10 +41,9 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
   const spacing = 1.45 + open * 1.15;
   const zigRadius = (1 - open) * 1.18 + 0.16;
 
-  const PhysMat = THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial;
-  const acMat = new PhysMat({ color: new THREE.Color(pal.success), emissive: new THREE.Color(pal.success), emissiveIntensity: 0.25, roughness: 0.24, metalness: 0.08 });
-  const meMat = new PhysMat({ color: new THREE.Color(pal.danger), emissive: new THREE.Color(pal.danger), emissiveIntensity: 0.25, roughness: 0.26, metalness: 0.10 });
-  const h1Mat = new PhysMat({ color: new THREE.Color(pal.warn), roughness: 0.30, metalness: 0.14 });
+  const acMat = matBank.acMark || matBank.chains[4];
+  const meMat = matBank.meMark || matBank.hbVal6;
+  const h1Mat = matBank.h1Linker || matBank.disulfide;
 
   const discGeo = new THREE.CylinderGeometry(0.66, 0.66, 0.52, 20);
   const subGeo = new THREE.SphereGeometry(0.30, 12, 10);
@@ -138,8 +137,8 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
     }
     fiber.add(nuc);
 
-    // 1,65 volta de DNA gerada no FRAME LOCAL do nucleossomo -> transformada por nuc.matrix (ZERO cortes!)
-    const wrapSteps = 14;
+    // 1,65 volta de DNA gerada no FRAME LOCAL do nucleossomo -> transformada por nuc.matrix (28 passos = circular sedoso!)
+    const wrapSteps = 28;
     const wrapR = 0.84;
     for (let s = 0; s <= wrapSteps; s++) {
       const f = s / wrapSteps;
@@ -175,8 +174,41 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
     }
   }
 
-  const strandAMesh = addTube(THREE, fiber, strandA, 0.072, matBank.backbone, 160);
-  const strandBMesh = addTube(THREE, fiber, strandB, 0.072, matBank.chains[1], 160);
+  const strandAMesh = addTube(THREE, fiber, strandA, 0.072, matBank.backbone, 220);
+  const strandBMesh = addTube(THREE, fiber, strandB, 0.072, matBank.chains[1], 220);
+
+  // Diferenciação visual dos cenários de Imprinting 15q / XIST
+  if (impKey === 'xist' || impKey === 'x_inactivation') {
+    const xistPts = [];
+    for (let k = 0; k <= 24; k++) {
+      const u = k / 24;
+      const a = u * Math.PI * 4;
+      xistPts.push(new THREE.Vector3((u - 0.5) * spacing * (nucCount - 0.5), Math.sin(a) * 1.15, Math.cos(a) * 1.15));
+    }
+    const xistVeil = addTube(THREE, fiber, xistPts, 0.09, matBank.rnaExon2, 64);
+    if (xistVeil) xistVeil.userData = { pickable: true, pickMeta: { kind: 'xist', label: 'lncRNA XIST · reveste e silencia o cromossomo X (Corpúsculo de Barr)', title: 'lncRNA XIST', subtitle: 'Inativação do Cromossomo X', body: 'RNA longo não-codificante que reveste em cis o cromossomo Xi recrutando PRC2 (H3K27me3).' } };
+  } else if (impKey === 'prader_willi' || impKey === 'angelman') {
+    const delRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.07, 10, 24), matBank.hbVal6);
+    delRing.position.copy(nucGroups[2].position);
+    delRing.userData = { pickable: true, pickMeta: { kind: 'imprinting', label: impKey === 'prader_willi' ? 'Deleção 15q11-q13 Paterna (Prader-Willi)' : 'Deleção 15q11-q13 Materna (Angelman)', title: impKey === 'prader_willi' ? 'Locus 15q11-q13 (PWS)' : 'Locus 15q11-q13 (AS)', subtitle: 'Imprinting Genômico Assimétrico', body: 'A perda do alelo ativo parental deixa apenas a cópia metilada (silenciada) no cromossomo homólogo.' } };
+    fiber.add(delRing);
+  }
+
+  // Pares de base sutis no DNA linker no Nível Avançado
+  if (detailLevel === 'advanced') {
+    const rungGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.14, 6);
+    for (let i = 0; i < nucCount - 1; i++) {
+      const pA = nucGroups[i].position;
+      const pB = nucGroups[i + 1].position;
+      for (let r = 1; r <= 3; r++) {
+        const pt = new THREE.Vector3().lerpVectors(pA, pB, r / 4);
+        const rung = new THREE.Mesh(rungGeo, matBank.hbondSolid);
+        rung.position.copy(pt);
+        fiber.add(rung);
+      }
+    }
+  }
+
   group.add(fiber);
   group.userData._THREE = THREE;
   group.userData.nucGroups = nucGroups;
@@ -185,15 +217,16 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
   group.userData.acMeshes = acMeshes;
   group.userData.meMeshes = meMeshes;
   group.userData.h1Meshes = h1Meshes;
+  group.userData.open = open;
 
-  const firstVisAc = acMeshes.find((a) => a.grp.visible)?.dot || acMeshes[0]?.dot;
-  const firstVisMe = meMeshes.find((m) => m.visible) || meMeshes[0];
-  const firstH1 = h1Meshes[2] || h1Meshes[0];
+  const acAnchor = acMeshes[2]?.dot || acMeshes[0]?.dot;
+  const meAnchor = meMeshes[4] || meMeshes[0];
+  const h1Anchor = h1Meshes[4] || h1Meshes[0];
   group.userData.annotations = [
     { id: 'chr-nuc', anchor: centerNucObj || [0, 0.85, 0.2], offset: [0, 0.65, 0], label: 'Octâmero (147 pb)', basicLabel: 'Nucleossomo', colorHex: pal.accent, priority: 1 },
-    ...(firstVisAc ? [{ id: 'chr-ac', anchor: firstVisAc, label: 'Acetilação HAT (Ac)', basicLabel: 'Marca Ac (Abre)', colorHex: pal.success, priority: 1 }] : []),
-    ...(firstVisMe ? [{ id: 'chr-me', anchor: firstVisMe, label: 'Metilação CpG (5mC)', basicLabel: 'Marca Me (Fecha)', colorHex: pal.danger, priority: 1 }] : []),
-    ...(open < 0.72 && firstH1 ? [{ id: 'chr-h1', anchor: firstH1, label: 'Histona H1 (30 nm)', colorHex: pal.warn, priority: 2 }] : [])
+    ...(acAnchor ? [{ id: 'chr-ac', anchor: acAnchor, visibleWhen: () => acMeshes.some((a) => a.grp.visible), label: 'Acetilação HAT (Ac)', basicLabel: 'Marca Ac (Abre)', colorHex: pal.success, priority: 1 }] : []),
+    ...(meAnchor ? [{ id: 'chr-me', anchor: meAnchor, visibleWhen: () => meMeshes.some((m) => m.visible), label: 'Metilação CpG (5mC)', basicLabel: 'Marca Me (Fecha)', colorHex: pal.danger, priority: 1 }] : []),
+    ...(h1Anchor ? [{ id: 'chr-h1', anchor: h1Anchor, visibleWhen: () => h1Meshes.some((h) => h.visible), label: 'Histona H1 (30 nm)', colorHex: pal.warn, priority: 2 }] : [])
   ];
   group.userData.legend = [
     { label: 'Histonas', colorHex: pal.accent },
@@ -245,8 +278,8 @@ export function updateChromatin3dState(group, opts = {}, THREE = null) {
       nuc.position.set(cx, cy, cz);
       nuc.rotation.set(0.28 * (1 - open), angle * 0.30, 0.18 * (i % 2 ? 1 : -1));
       nuc.updateMatrix();
-      for (let s = 0; s <= 14; s++) {
-        const f = s / 14;
+      for (let s = 0; s <= 28; s++) {
+        const f = s / 28;
         const theta = f * Math.PI * 3.3 + i * 0.4;
         const localY = (f - 0.5) * 0.48;
         strandA.push(new T.Vector3(Math.cos(theta) * 0.84, localY + 0.055, Math.sin(theta) * 0.84).applyMatrix4(nuc.matrix));
@@ -270,8 +303,8 @@ export function updateChromatin3dState(group, opts = {}, THREE = null) {
         }
       }
     }
-    updateCurveTubeGeometry(T, group.userData.strandAMesh, strandA, 0.072, 160, 8);
-    updateCurveTubeGeometry(T, group.userData.strandBMesh, strandB, 0.072, 160, 8);
+    updateCurveTubeGeometry(T, group.userData.strandAMesh, strandA, 0.072, 220, 8);
+    updateCurveTubeGeometry(T, group.userData.strandBMesh, strandB, 0.072, 220, 8);
   } else {
     meMeshes.forEach((m, i) => { m.visible = i < meTarget; });
   }

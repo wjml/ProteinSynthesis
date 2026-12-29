@@ -1244,7 +1244,13 @@
     "Proteína": "タンパク質",
     "Éxon 1 / 2": "エクソン 1 / 2",
     "Íntron / Lariat": "イントロン / ラリアット",
-    "Grupo Fosfato (PO₄⁻)": "リン酸基 (PO₄⁻)"
+    "Grupo Fosfato (PO₄⁻)": "リン酸基 (PO₄⁻)",
+    "Topologia 3D": "3Dトポロジー",
+    "Quiralidade L/D": "L/Dキラリティ",
+    "Exportar PNG": "PNG出力",
+    "Exportar imagem PNG 3D": "3D PNG画像を出力",
+    "Visualizar topologia do plasmídeo (cccDNA / relaxado / linear) em 3D": "プラスミドのトポロジー（cccDNA/弛緩/直鎖）を3D表示",
+    "Ocultar 3D": "3Dを隠す"
   },
   "patterns": [
     [

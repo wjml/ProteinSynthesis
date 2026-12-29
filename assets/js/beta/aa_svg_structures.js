@@ -176,6 +176,15 @@ export function renderAminoAcidSvg(abbr, type = '') {
   const nLabel = isPro ? '⁺H₂N' : '⁺H₃N';
   const sideSvg = SIDE_CHAINS[code](c);
 
+  // Gancho 100% lazy para o palco 3D de Aminoácidos (E1, 0 bytes adicionados ao Core!)
+  if (typeof document !== 'undefined') {
+    queueMicrotask(() => {
+      const dlg = document.getElementById('aa-dialog');
+      if (!dlg) return;
+      ensureAa3dWidget(dlg, code, type);
+    });
+  }
+
   return `<svg class="aa-vec-svg" viewBox="0 0 220 166" role="img" aria-label="Fórmula estrutural 2D zwitteriônica de ${code} em pH 7,4">
     <rect x="4" y="4" width="212" height="158" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>
     <text x="14" y="20" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">pH 7,4 · ZWITTERION</text>
@@ -194,3 +203,133 @@ export function renderAminoAcidSvg(abbr, type = '') {
 }
 
 export const SUPPORTED_AA_CODES = Object.keys(SIDE_CHAINS);
+
+let aa3dState = {
+  ctrl: null,
+  abbr: 'ALA',
+  type: 'Apolar',
+  wildAbbr: '',
+  repr: 'ballstick',
+  showMirror: false,
+  pH: 7.4
+};
+
+function parseWildAbbrFromDom() {
+  const mutEl = document.getElementById('aa-dlg-mut');
+  if (!mutEl || mutEl.hidden) return '';
+  const m = String(mutEl.textContent || '').match(/\(([A-Z]{3}),/);
+  return m ? m[1] : '';
+}
+
+function ensureAa3dWidget(dialog, abbr, type) {
+  const svgHost = document.getElementById('aa-dlg-svg');
+  if (!svgHost || !dialog) return;
+  aa3dState.abbr = abbr;
+  aa3dState.type = type || 'Apolar';
+  aa3dState.wildAbbr = parseWildAbbrFromDom();
+
+  let bar = document.getElementById('aa-3d-bar');
+  let stageEl = document.getElementById('aa-stage-3d');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'aa-3d-bar';
+    bar.className = 'three-aa-bar';
+    bar.innerHTML = [
+      '<button type="button" id="aa-view-3d-btn" class="beta-btn-mini prot-view-3d-btn" aria-pressed="false" title="Alternar entre 3D WebGL e 2D Vetorial"><span>3D</span></button>',
+      '<button type="button" id="aa-3d-cpk-btn" class="beta-btn-mini" aria-pressed="false" hidden>CPK</button>',
+      '<button type="button" id="aa-3d-mirror-btn" class="beta-btn-mini" aria-pressed="false" hidden>Espelho L/D</button>',
+      '<label id="aa-3d-ph-wrap" class="three-aa-ph-wrap" hidden>pH <input type="range" id="aa-3d-ph-slider" min="1" max="13" step="0.5" value="7.4"><span id="aa-3d-ph-val" class="mono">7.4</span></label>'
+    ].join('');
+    svgHost.insertAdjacentElement('beforebegin', bar);
+  }
+  if (!stageEl) {
+    stageEl = document.createElement('div');
+    stageEl.id = 'aa-stage-3d';
+    stageEl.className = 'three-stage-host is-aa-modal u-my-8';
+    stageEl.hidden = true;
+    svgHost.insertAdjacentElement('afterend', stageEl);
+  }
+
+  const syncControls = (is3d) => {
+    const cpkBtn = document.getElementById('aa-3d-cpk-btn');
+    const mirBtn = document.getElementById('aa-3d-mirror-btn');
+    const phWrap = document.getElementById('aa-3d-ph-wrap');
+    if (cpkBtn) cpkBtn.hidden = !is3d;
+    if (mirBtn) mirBtn.hidden = !is3d;
+    if (phWrap) phWrap.hidden = !is3d;
+  };
+
+  const renderNow = () => {
+    if (aa3dState.ctrl?.getMode() === '3d') {
+      aa3dState.ctrl.render({
+        abbr: aa3dState.abbr,
+        type: aa3dState.type,
+        wildAbbr: aa3dState.wildAbbr,
+        repr: aa3dState.repr,
+        showMirror: aa3dState.showMirror,
+        pH: aa3dState.pH
+      }, { fit: 'always' });
+    }
+  };
+
+  if (bar.dataset.wired !== '1') {
+    bar.dataset.wired = '1';
+    const viewBtn = document.getElementById('aa-view-3d-btn');
+    viewBtn?.addEventListener('click', async () => {
+      if (!aa3dState.ctrl) {
+        const [{ createToggleable3dController }, { createMolMaterialBank }, { buildAminoAcid3dScene, getAminoAcid3dTopologyKey, updateAminoAcid3dFrame }] = await Promise.all([
+          import('./three/mol_stage_3d.js'),
+          import('./three/mol_materials_3d.js'),
+          import('./three/scene_aminoacid_3d.js')
+        ]);
+        aa3dState.ctrl = createToggleable3dController({
+          viewBtn,
+          stage3dEl: stageEl,
+          hideEl: svgHost,
+          prefix: 'aa-3d',
+          ariaLabel: 'Estrutura 3D interativa do aminoácido (arraste para girar, rolagem para zoom)',
+          buildScene: buildAminoAcid3dScene,
+          getTopologyKey: getAminoAcid3dTopologyKey,
+          onFrame: updateAminoAcid3dFrame,
+          createMatBank: createMolMaterialBank
+        });
+      }
+      aa3dState.ctrl.toggle({
+        abbr: aa3dState.abbr,
+        type: aa3dState.type,
+        wildAbbr: aa3dState.wildAbbr,
+        repr: aa3dState.repr,
+        showMirror: aa3dState.showMirror,
+        pH: aa3dState.pH
+      });
+      syncControls(aa3dState.ctrl.getMode() === '3d');
+    });
+
+    document.getElementById('aa-3d-cpk-btn')?.addEventListener('click', (e) => {
+      aa3dState.repr = aa3dState.repr === 'cpk' ? 'ballstick' : 'cpk';
+      e.currentTarget.classList.toggle('active', aa3dState.repr === 'cpk');
+      e.currentTarget.setAttribute('aria-pressed', String(aa3dState.repr === 'cpk'));
+      renderNow();
+    });
+    document.getElementById('aa-3d-mirror-btn')?.addEventListener('click', (e) => {
+      aa3dState.showMirror = !aa3dState.showMirror;
+      e.currentTarget.classList.toggle('active', aa3dState.showMirror);
+      e.currentTarget.setAttribute('aria-pressed', String(aa3dState.showMirror));
+      renderNow();
+    });
+    document.getElementById('aa-3d-ph-slider')?.addEventListener('input', (e) => {
+      aa3dState.pH = Number(e.target.value) || 7.4;
+      const valEl = document.getElementById('aa-3d-ph-val');
+      if (valEl) valEl.textContent = aa3dState.pH.toFixed(1);
+      renderNow();
+    });
+
+    dialog.addEventListener('close', () => {
+      aa3dState.ctrl?.dispose();
+      aa3dState.ctrl = null;
+      syncControls(false);
+    });
+  } else {
+    renderNow();
+  }
+}

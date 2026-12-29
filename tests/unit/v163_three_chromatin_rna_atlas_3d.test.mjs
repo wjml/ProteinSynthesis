@@ -68,7 +68,8 @@ test('v163: RNA 3D gera stem-loop A-RNA, alças e pontes G≡C/A=U/G·U para trp
 
 test('v163: sw.js registra os 3 novos módulos lazy 3D e 11 idiomas cobrem Epigenética, RNA e Atlas 3D', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.ok(/protein-synthesis-beta-v16[3-9]/.test(sw), 'sw.js must be >= v163');
+  const verNum = Number(sw.match(/protein-synthesis-beta-v(\d+)/)?.[1] || 0);
+  assert.ok(verNum >= 163, 'sw.js must be >= v163');
   for (const f of ['scene_chromatin_3d.js', 'scene_rna_3d.js', 'atlas_3d_bridge.js']) {
     assert.ok(sw.includes(`./assets/js/beta/three/${f}`), `sw.js must register ${f}`);
   }

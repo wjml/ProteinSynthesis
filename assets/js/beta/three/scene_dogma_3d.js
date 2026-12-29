@@ -119,12 +119,21 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
 
   let rtArc = null;
   if (showRt) {
+    rtArc = new THREE.Group();
     const rtPts = [
       new THREE.Vector3(1.5, -0.7, 0.4),
       new THREE.Vector3(0, -1.75, 0.65),
       new THREE.Vector3(-1.5, -0.7, 0.4)
     ];
-    rtArc = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rtPts), 24, 0.08, 8, false), matBank.hbVal6);
+    rtArc.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rtPts), 24, 0.08, 8, false), matBank.hbVal6));
+    const rtBody = new THREE.Mesh(
+      new THREE.SphereGeometry(0.46, 14, 12),
+      matBank.makeBioDomainMat(pal.danger, { roughness: 0.36, sheen: 0.48, vertexColors: false })
+    );
+    rtBody.scale.set(1.25, 0.85, 0.85);
+    rtBody.position.set(0, -1.52, 0.58);
+    rtBody.userData = { pickable: true, pickMeta: { phase: 1, label: 'Transcriptase Reversa (RNA → cDNA)' } };
+    rtArc.add(rtBody);
     rtArc.visible = false;
     group.add(rtArc);
   }
@@ -147,18 +156,20 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
   heroMrna.visible = false;
   group.add(heroMrna);
 
-  // ── 5. ATO 3: Envelope Nuclear Fresnel + Poro Nuclear Octogonal (NPC) ─────
+  // ── 5. ATO 3: Envelope Nuclear Anular Curvo (dupla membrana perfurada) + NPC ──
   const npcGroup = new THREE.Group();
   let npcRing = null;
   if (isEuk) {
-    if (!isBasic && THREE.PlaneGeometry) {
-      const mem = new THREE.Mesh(
-        new THREE.PlaneGeometry(5.6, 5.4),
+    if (!isBasic) {
+      // Dupla membrana nuclear anular envolvendo o NPC (zero quinas quadradas cortando o palco!)
+      const outerMem = new THREE.Mesh(
+        new THREE.TorusGeometry(2.15, 0.88, 12, 36),
         matBank.makeEnzymeShell(pal.strandLead, { rimHex: pal.iridescentEnd, opacity: 0.14 })
       );
-      mem.rotation.y = Math.PI / 2;
-      mem.renderOrder = 1;
-      npcGroup.add(mem);
+      outerMem.rotation.y = Math.PI / 2;
+      outerMem.scale.set(1.0, 1.0, 0.16);
+      outerMem.renderOrder = 1;
+      npcGroup.add(outerMem);
     }
     npcRing = new THREE.Group();
     const poreSubGeo = new THREE.SphereGeometry(0.24, 12, 10);
@@ -238,9 +249,12 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
   heroPeptide.visible = false;
   group.add(heroPeptide);
 
-  // Anel discreto de foco no piso do palco
-  const focusRing = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.045, 10, 48), matBank.disulfide);
-  focusRing.position.set(0, -2.35, 0);
+  // Marcador discreto no piso abaixo da cena (preserva contrato focusRing sem atravessar membrana/ribossomo)
+  const focusRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.55, 0.032, 8, 32),
+    matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.24 })
+  );
+  focusRing.position.set(0, -2.85, 0);
   focusRing.rotation.x = Math.PI / 2;
   group.add(focusRing);
 
@@ -267,11 +281,11 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
       heroPeptide, pepRibbon, pepBeads, pepN, partnerSub, val6Marker
     },
     annotations: [
-      { id: 'dg-1', anchor: heroDna, offset: [-1.4, 1.45, 0.2], label: '1. Replicação', colorHex: pal.strandLead, priority: 1, cameraFocus: { target: [0, 0, 0], radius: 10.5 } },
-      { id: 'dg-2', anchor: rnaPol, offset: [0, 1.65, 0.2], label: '2. Transcrição', colorHex: pal.accent, priority: 1, cameraFocus: { target: [0, 0, 0], radius: 10.5 } },
-      { id: 'dg-3', anchor: npcGroup, offset: [0, 1.65, 0.3], label: isEuk ? '3. Poro Nuclear' : '3. Acoplamento 70S', colorHex: pal.success, priority: 2, cameraFocus: { target: [0, 0, 0], radius: 10.5 } },
-      { id: 'dg-4', anchor: riboGroup, offset: [0, 2.35, 0.2], label: '4. Tradução', colorHex: pal.strandLag, priority: 1, cameraFocus: { target: [0, 0.3, 0], radius: 10.5 } },
-      { id: 'dg-5', anchor: heroPeptide, offset: [0, 2.15, 0.2], label: '5. Dobramento', colorHex: pal.apolar, priority: 2, cameraFocus: { target: [0, 0.2, 0], radius: 9.2 } }
+      { id: 'dg-1', anchor: heroDna, offset: [-1.4, 1.45, 0.2], label: '1. Replicação', colorHex: pal.strandLead, priority: 1, visibleWhen: () => group.userData.phaseIdx === 0, cameraFocus: { target: [0, 0, 0], radius: 10.5, dogmaProgress: 12 } },
+      { id: 'dg-2', anchor: rnaPol, offset: [0, 1.65, 0.2], label: '2. Transcrição', colorHex: pal.accent, priority: 1, visibleWhen: () => group.userData.phaseIdx === 1, cameraFocus: { target: [0, 0, 0], radius: 10.5, dogmaProgress: 38 } },
+      { id: 'dg-3', anchor: isEuk ? npcGroup : riboGroup, offset: [0, 1.65, 0.3], label: isEuk ? '3. Poro Nuclear' : '3. Acoplamento 70S', colorHex: pal.success, priority: 1, visibleWhen: () => group.userData.phaseIdx === 2, cameraFocus: { target: [0, 0, 0], radius: 10.5, dogmaProgress: 58 } },
+      { id: 'dg-4', anchor: riboGroup, offset: [0, 2.35, 0.2], label: '4. Tradução', colorHex: pal.strandLag, priority: 1, visibleWhen: () => group.userData.phaseIdx === 3, cameraFocus: { target: [0, 0.3, 0], radius: 10.5, dogmaProgress: 74 } },
+      { id: 'dg-5', anchor: heroPeptide, offset: [0, 2.15, 0.2], label: '5. Dobramento', colorHex: pal.apolar, priority: 1, visibleWhen: () => group.userData.phaseIdx === 4, cameraFocus: { target: [0, 0.2, 0], radius: 9.2, dogmaProgress: 95 } }
     ],
     legend: [
       { label: 'B-DNA', colorHex: pal.strandLead },
@@ -281,11 +295,11 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
     ],
     focusPresets: [
       { label: 'Visão Geral', target: [0, 0.2, 0], radius: 11.8 },
-      { label: '1. DNA', target: [0, 0, 0], radius: 9.8 },
-      { label: '2. RNA', target: [0, 0.2, 0], radius: 9.8 },
-      { label: isEuk ? '3. Poro' : '3. 70S', target: [0, 0, 0], radius: 9.8 },
-      { label: '4. Ribossomo', target: [0, 0.4, 0], radius: 9.8 },
-      { label: '5. Proteína', target: [0, 0.2, 0], radius: 8.8 }
+      { label: '1. DNA', target: [0, 0, 0], radius: 9.8, dogmaProgress: 12 },
+      { label: '2. RNA', target: [0, 0.2, 0], radius: 9.8, dogmaProgress: 38 },
+      { label: isEuk ? '3. Poro' : '3. 70S', target: [0, 0, 0], radius: 9.8, dogmaProgress: 58 },
+      { label: '4. Ribossomo', target: [0, 0.4, 0], radius: 9.8, dogmaProgress: 74 },
+      { label: '5. Proteína', target: [0, 0.2, 0], radius: 8.8, dogmaProgress: 95 }
     ]
   };
 
@@ -318,14 +332,16 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
   const replClose = remap(p, 22, 26);
   const txBubbleT = remap(p, 27, 45);
   const txOpen = smoothstep(26, 30, p) * (1 - smoothstep(43, 47, p));
+  const n = A.dnaN;
+  const dx = 0.44;
+  const x0 = -(n - 1) * dx * 0.5;
+  const forkFloat = replT * (n - 3) * (1 - replClose);
+  const bubbleX = -2.4 + txBubbleT * 4.8;
+  const forkX = x0 + forkFloat * dx;
+  const polX = Math.max(x0 + 0.5, forkX - 1.35);
+  const topoX = Math.min(x0 + (n - 1) * dx, forkX + 2.15);
 
   if (T && A.heroDna.visible) {
-    const n = A.dnaN;
-    const dx = 0.44;
-    const x0 = -(n - 1) * dx * 0.5;
-    const forkFloat = replT * (n - 3) * (1 - replClose);
-    const bubbleX = -2.4 + txBubbleT * 4.8;
-
     const topPts = [];
     const botPts = [];
     const leadPts = [];
@@ -380,34 +396,31 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
     updateCurveTubeGeometry(T, A.dnaBotTube, botPts, 0.105, 48, 8);
     updateCurveTubeGeometry(T, A.leadSynthTube, leadPts, 0.095, 24, 7);
     updateCurveTubeGeometry(T, A.lagSynthTube, lagPts, 0.095, 20, 7);
+  }
 
-    // Enzimas do Ato 1 (entram em p=4..8, saem em p=21..25)
-    const forkX = x0 + forkFloat * dx;
-    const act1Enter = remap(p, 4, 9);
-    const act1Exit = remap(p, 21, 25);
-    applyActorPresence(A.helicase, act1Enter, act1Exit, { basePos: [forkX, 0, 0], enterOffset: [0, 3.2, 0.6], exitOffset: [0, 3.4, -0.5], baseScale: 0.92 });
-    const polX = Math.max(x0 + 0.5, forkX - 1.35);
-    applyActorPresence(A.dnaPol, remap(p, 7, 12), act1Exit, { basePos: [polX, -1.45, 0.22], enterOffset: [-1.5, -2.8, 0.8], exitOffset: [0, -3.2, 0.5], baseScale: 0.95 });
-    const topoX = Math.min(x0 + (n - 1) * dx, forkX + 2.15);
-    applyActorPresence(A.topo, remap(p, 6, 11), act1Exit, { basePos: [topoX, 0, 0], enterOffset: [2.4, 2.4, 0], exitOffset: [3.0, 2.2, 0], baseScale: 0.90 });
+  // Enzimas dos Atos 1 e 2 SEMPRE atualizadas (mesmo quando heroDna.visible === false nos Atos 4-5!)
+  const act1Enter = remap(p, 4, 9);
+  const act1Exit = remap(p, 21, 25);
+  applyActorPresence(A.helicase, act1Enter, act1Exit, { basePos: [forkX, 0, 0], enterOffset: [0, 3.2, 0.6], exitOffset: [0, 3.4, -0.5], baseScale: 0.92 });
+  applyActorPresence(A.dnaPol, remap(p, 7, 12), act1Exit, { basePos: [polX, -1.45, 0.22], enterOffset: [-1.5, -2.8, 0.8], exitOffset: [0, -3.2, 0.5], baseScale: 0.95 });
+  applyActorPresence(A.topo, remap(p, 6, 11), act1Exit, { basePos: [topoX, 0, 0], enterOffset: [2.4, 2.4, 0], exitOffset: [3.0, 2.2, 0], baseScale: 0.90 });
 
-    // dNTPs voando para a DNA Polimerase no Ato 1
-    const showDntp = p >= 8 && p <= 22;
-    A.dntpDots.forEach((d, k) => {
-      d.visible = showDntp;
-      if (showDntp) {
-        const u = ((p * 0.42 + k * 0.25) % 1);
-        d.position.set(polX + 1.8 * (1 - u), -1.45 - 1.4 * (1 - u) + Math.sin(u * Math.PI) * 0.45, 0.65 * (1 - u));
-      }
-    });
-
-    // Enzima do Ato 2: RNA Pol II entra em 24..28 e sai em 44..49
-    const pol2Enter = remap(p, 24, 28);
-    const pol2Exit = remap(p, 44, 49);
-    applyActorPresence(A.rnaPol, pol2Enter, pol2Exit, { basePos: [bubbleX, 0, 0], enterOffset: [0, 3.5, 0.6], exitOffset: [2.2, 3.6, -0.6], baseScale: 0.88 });
-    if (A.rnaPol.userData.sigmaGroup) {
-      applyActorPresence(A.rnaPol.userData.sigmaGroup, pol2Enter, remap(p, 30, 34), { basePos: [0, 0, 0], enterOffset: [0, 1.2, 0], exitOffset: [1.5, 2.5, 0.5] });
+  const showDntp = p >= 8 && p <= 22;
+  A.dntpDots.forEach((d, k) => {
+    d.visible = showDntp;
+    if (showDntp) {
+      const u = ((p * 0.42 + k * 0.25) % 1);
+      d.position.set(polX + 1.8 * (1 - u), -1.45 - 1.4 * (1 - u) + Math.sin(u * Math.PI) * 0.45, 0.65 * (1 - u));
     }
+  });
+
+  // Em procariotos (isEuk=false), RNA Pol permanece acoplada até p=62 durante acoplamento co-transcricional 70S!
+  const pol2Enter = remap(p, 24, 28);
+  const pol2Exit = ud.isEuk ? remap(p, 44, 49) : remap(p, 58, 63);
+  const pol2X = ud.isEuk ? bubbleX : (p < 46 ? bubbleX : -2.6);
+  applyActorPresence(A.rnaPol, pol2Enter, pol2Exit, { basePos: [pol2X, 0, 0], enterOffset: [0, 3.5, 0.6], exitOffset: [2.2, 3.6, -0.6], baseScale: 0.88 });
+  if (A.rnaPol.userData.sigmaGroup) {
+    applyActorPresence(A.rnaPol.userData.sigmaGroup, pol2Enter, remap(p, 30, 34), { basePos: [0, 0, 0], enterOffset: [0, 1.2, 0], exitOffset: [1.5, 2.5, 0.5] });
   }
 
   // ── HERO RNAm (nasce em p>=28, cruza NPC em 52..64, traduz em 64..84, sai em 84..90) ──
@@ -506,11 +519,12 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
     });
   }
 
-  // ── ATO 4: RIBOSSOMO 80S/70S + tRNAs EM L (entra 62..67, dissocia 82..87) ─
-  const riboEnter = remap(p, 62, 67);
+  // ── ATO 4: RIBOSSOMO 80S/70S + tRNAs EM L (entra 62..67 em Euk, ou 50..56 em Prok acoplado!) ─
+  const riboEnter = ud.isEuk ? remap(p, 62, 67) : remap(p, 50, 56);
   const riboExit = remap(p, 82, 87);
+  const riboBaseX = (!ud.isEuk && p < 64) ? 2.15 : 0;
   const riboPres = applyActorPresence(A.riboGroup, riboEnter, riboExit, {
-    basePos: [0, 0.1, 0],
+    basePos: [riboBaseX, 0.1, 0],
     enterOffset: [0, 0, 0],
     exitOffset: [0, 0, 0]
   });
@@ -572,10 +586,32 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
       const pSec = isHelix
         ? new Vec3(-1.35 + Math.cos(i * 1.75) * 0.62, -1.55 + (i / (count * 0.55)) * 3.1, Math.sin(i * 1.75) * 0.62)
         : new Vec3(0.85 + ((i % 2) ? 0.35 : -0.35), 1.4 - ((i - count * 0.55) / (count * 0.45)) * 2.8, (i % 2) ? 0.18 : -0.18);
-      // 3) Terciária (glóbulo compacto)
-      const phi = i * 2.399963;
-      const rG = 1.45 * Math.cbrt((i + 1) / count) + 0.35;
-      const pTert = new Vec3(Math.cos(phi) * rG - fold4 * 1.05, (u - 0.5) * 2.5, Math.sin(phi) * rG);
+      // 3) Terciária (domínio globular α+β suave e contínuo — zero origami pontiagudo!)
+      let gx; let gy; let gz;
+      if (i < 7) {
+        const f = i / 6;
+        const a = i * ((2 * Math.PI) / 3.6);
+        gx = -1.15 + Math.cos(a) * 0.48;
+        gy = -1.35 + f * 2.7;
+        gz = 0.42 + Math.sin(a) * 0.48;
+      } else if (i < 11) {
+        const f = (i - 7) / 3;
+        gx = -0.35 + f * 1.25;
+        gy = 1.25 - f * 2.5;
+        gz = -0.48 + (i % 2 ? 0.12 : -0.12);
+      } else if (i < 14) {
+        const f = (i - 11) / 2;
+        gx = 1.15 - f * 0.85;
+        gy = -1.25 + f * 2.5;
+        gz = -0.58 + (i % 2 ? -0.12 : 0.12);
+      } else {
+        const f = (i - 14) / Math.max(1, count - 15);
+        const a = (i - 14) * ((2 * Math.PI) / 3.6);
+        gx = 1.05 + Math.cos(a) * 0.46;
+        gy = 1.15 - f * 2.3;
+        gz = 0.48 + Math.sin(a) * 0.46;
+      }
+      const pTert = new Vec3(gx - fold4 * 1.15, gy, gz);
 
       const cur = new Vec3().lerpVectors(pNascent, pSec, fold2);
       cur.lerp(pTert, fold3);

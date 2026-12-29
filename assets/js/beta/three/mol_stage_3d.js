@@ -12,17 +12,51 @@ import * as THREE from './three_bridge.js';
 import { isWebGLAvailable } from './three_bridge.js';
 import { readThemePalette3d, readDetailLevel3d, disposeObject3dTree } from './mol_materials_3d.js';
 import { createAnnotationsLayer } from './mol_annotations_3d.js';
+import { exportStageCanvasPng } from './mol_export_3d.js';
 import { isReducedMotion } from '../core/dom_utils.js';
 import { hydrateIcons } from '../icons.js';
 import { translateElementIfNeeded, ensureNamespace } from '../core/i18n.js';
 
 export { THREE, isWebGLAvailable, readDetailLevel3d };
 
-const liveStages = new Set();
-function pauseOtherStages(activeStage) {
-  for (const s of liveStages) {
+const stageStack = [];
+function pushActiveStage(activeStage) {
+  const idx = stageStack.indexOf(activeStage);
+  if (idx !== -1) stageStack.splice(idx, 1);
+  stageStack.push(activeStage);
+  for (const s of stageStack) {
     if (s !== activeStage) s._pauseByRegistry?.();
   }
+}
+function popOrResumeParentStage(leavingStage, removeFromStack = false) {
+  const idx = stageStack.indexOf(leavingStage);
+  if (removeFromStack && idx !== -1) stageStack.splice(idx, 1);
+  for (let i = stageStack.length - 1; i >= 0; i--) {
+    const candidate = stageStack[i];
+    if (candidate !== leavingStage && candidate._canAutoResume?.()) {
+      candidate._resumeByRegistry?.();
+      break;
+    }
+  }
+}
+
+export function ensureLazy3dCss() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('ps-three-lazy-css')) return;
+  const st = document.createElement('style');
+  st.id = 'ps-three-lazy-css';
+  st.textContent = [
+    '.three-stage-hud{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}',
+    '.three-stage-hud::-webkit-scrollbar{display:none}',
+    '.three-stage-hud .beta-btn-mini,.three-stage-hud select.beta-btn-mini{flex:0 0 auto;white-space:nowrap;padding:2px 6px;font-size:10.5px}',
+    '.three-stage-host.is-aa-modal{height:260px;min-height:220px}',
+    '.three-stage-host.is-compact{height:290px;min-height:240px}',
+    '.three-aa-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}',
+    '.three-aa-ph-wrap{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}',
+    '.three-aa-ph-wrap input[type="range"]{width:84px;accent-color:var(--accent)}',
+    'svg[hidden],.three-stage-host[hidden]{display:none!important}',
+    '@media (max-width:640px){dialog .three-stage-host{height:256px;min-height:220px;margin-bottom:8px}.three-focus-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.three-focus-bar .three-focus-chip{flex:0 0 auto;white-space:nowrap}}'
+  ].join('');
+  document.head.appendChild(st);
 }
 
 function createStudioEnvMap(renderer, pal) {
@@ -66,6 +100,7 @@ function createStudioEnvMap(renderer, pal) {
 
 export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 3D interativo', showReprColor = false } = {}) {
   if (!hostEl) return null;
+  ensureLazy3dCss();
   let canvasEl = hostEl.querySelector('.three-canvas-slot');
   if (!canvasEl) {
     const reprHtml = showReprColor
@@ -89,11 +124,12 @@ export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 
   };
 }
 
-export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame, onThemeOrLevelChange, onLabelsChange, onCutawayChange, overlayHost = null, prefix = 'mol' } = {}) {
+export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame, onThemeOrLevelChange, onLabelsChange, onCutawayChange, onFocusPresetCustom = null, overlayHost = null, prefix = 'mol' } = {}) {
   if (!hostEl || !isWebGLAvailable()) {
     onFallback?.('webgl_unavailable');
     return null;
   }
+  ensureLazy3dCss();
 
   let renderer;
   try {
@@ -197,7 +233,10 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       onSelectPin: (pin) => {
         if (onPick) onPick({ kind: pin.detailKey, label: pin.label, title: pin.label, subtitle: pin.subtitle, body: pin.body, basicBody: pin.basicBody });
       },
-      onFocusPreset: (f) => focusOn(f)
+      onFocusPreset: (f) => {
+        if (onFocusPresetCustom && onFocusPresetCustom(f) === true) return;
+        focusOn(f);
+      }
     })
     : null;
 
@@ -518,6 +557,18 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
   const api = {
     THREE,
     _pauseByRegistry() { paused = true; },
+    _resumeByRegistry() {
+      if (!disposed) {
+        paused = false;
+        lastTs = performance.now();
+        annotations?.markDirty?.();
+      }
+    },
+    _canAutoResume() {
+      if (disposed || !hostEl?.isConnected) return false;
+      const parentHost = overlayHost || hostEl;
+      return !parentHost.hidden && parentHost.offsetParent !== null;
+    },
     setSceneGroup(group, { fit = 'initial', immediate = false, detailLevel = readDetailLevel3d() } = {}) {
       if (currentGroup) {
         contentRoot.remove(currentGroup);
@@ -534,12 +585,15 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
             obj.receiveShadow = true;
           }
         });
-        const box = new THREE.Box3().setFromObject(group);
+        const fullBox = new THREE.Box3().setFromObject(group);
+        const fitTargetObj = group.userData?.fitObject;
+        let box = fitTargetObj ? new THREE.Box3().setFromObject(fitTargetObj) : fullBox;
+        if (box.isEmpty()) box = fullBox;
         const sphere = new THREE.Sphere();
         box.getBoundingSphere(sphere);
         if (Number.isFinite(sphere.radius) && sphere.radius > 0.1) {
           sceneRadius = sphere.radius;
-          const d = Math.max(6, sphere.radius * 1.45);
+          const d = Math.max(6, sphere.radius * 1.65);
           keyLight.shadow.camera.left = -d;
           keyLight.shadow.camera.right = d;
           keyLight.shadow.camera.top = d;
@@ -547,8 +601,8 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
           keyLight.shadow.camera.near = 1;
           keyLight.shadow.camera.far = d * 4 + 24;
           keyLight.shadow.camera.updateProjectionMatrix();
-          if (shadowCatcher && Number.isFinite(box.min.y)) {
-            shadowCatcher.position.y = box.min.y - 0.22;
+          if (shadowCatcher && Number.isFinite(fullBox.min.y)) {
+            shadowCatcher.position.y = fullBox.min.y - 0.22;
           }
           // Projected Box3 Fit: projeta os 8 cantos da caixa na base da câmera padrão
           const boxCenter = new THREE.Vector3();
@@ -631,6 +685,12 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     },
     isCutaway: () => cutawayEnabled,
     markAnnotationsDirty() { annotations?.markDirty?.(); },
+    refreshAnnotations(detailLevel = readDetailLevel3d()) {
+      if (currentGroup) {
+        annotations?.setMeta(currentGroup.userData || {}, detailLevel);
+        annotations?.markDirty?.();
+      }
+    },
     focusOn,
     setAutoSpin(enabled) {
       cam.autoSpin = Boolean(enabled) && !isReducedMotion();
@@ -644,10 +704,13 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     resetCamera,
     syncTheme,
     resize,
-    pause() { paused = true; },
+    pause() {
+      paused = true;
+      popOrResumeParentStage(api, false);
+    },
     resume() {
       if (!disposed) {
-        pauseOtherStages(api);
+        pushActiveStage(api);
         paused = false;
         lastTs = performance.now();
         annotations?.markDirty?.();
@@ -655,131 +718,14 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     },
     exportPng(filename = 'estrutura-3d-proteinsynthesis.png', caption = '') {
       if (disposed) return false;
-      applyCamera();
-      renderer.render(scene, camera);
-      const pal = readThemePalette3d();
-      const padFooter = caption ? 38 : 0;
-      const out = document.createElement('canvas');
-      out.width = canvas.width;
-      out.height = canvas.height + padFooter;
-      const ctx = out.getContext('2d');
-      if (!ctx) return false;
-      // 1. Gradiente radial de estúdio científico
-      const grad = ctx.createRadialGradient(
-        canvas.width * 0.5, canvas.height * 0.42, canvas.width * 0.08,
-        canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height) * 0.72
-      );
-      grad.addColorStop(0, pal.surface);
-      grad.addColorStop(1, pal.bg);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, out.width, out.height);
-      ctx.drawImage(canvas, 0, 0);
-
-      // 2. Compor linhas líder, pílulas de rótulos 3D e legenda cromática (se visíveis)
-      if (overlayHost) {
-        const hRect = overlayHost.getBoundingClientRect();
-        const sx = hRect.width > 0 ? canvas.width / hRect.width : dpr;
-        const sy = hRect.height > 0 ? canvas.height / hRect.height : dpr;
-        if (annotations?.isVisible?.()) {
-          ctx.save();
-          overlayHost.querySelectorAll('.three-leaders-svg line').forEach((ln) => {
-            if (ln.getAttribute('visibility') === 'hidden') return;
-            ctx.beginPath();
-            ctx.setLineDash([4 * sx, 3 * sx]);
-            ctx.strokeStyle = ln.getAttribute('stroke') || pal.accent;
-            ctx.lineWidth = Math.max(1.2, 1.4 * sx);
-            ctx.moveTo(Number(ln.getAttribute('x1')) * sx, Number(ln.getAttribute('y1')) * sy);
-            ctx.lineTo(Number(ln.getAttribute('x2')) * sx, Number(ln.getAttribute('y2')) * sy);
-            ctx.stroke();
-          });
-          ctx.setLineDash([]);
-          overlayHost.querySelectorAll('.three-leaders-svg circle').forEach((c) => {
-            if (c.getAttribute('visibility') === 'hidden') return;
-            ctx.beginPath();
-            ctx.fillStyle = c.getAttribute('fill') || pal.accent;
-            ctx.arc(Number(c.getAttribute('cx')) * sx, Number(c.getAttribute('cy')) * sy, 3.5 * sx, 0, Math.PI * 2);
-            ctx.fill();
-          });
-          overlayHost.querySelectorAll('.three-pin-btn').forEach((btn) => {
-            if (btn.hidden) return;
-            const r = btn.getBoundingClientRect();
-            const px = (r.left - hRect.left) * sx;
-            const py = (r.top - hRect.top) * sy;
-            const pw = r.width * sx;
-            const ph = r.height * sy;
-            ctx.fillStyle = pal.dark ? 'rgba(22,27,34,0.92)' : 'rgba(255,255,255,0.94)';
-            ctx.strokeStyle = pal.dark ? 'rgba(148,163,184,0.35)' : 'rgba(28,25,23,0.22)';
-            ctx.lineWidth = Math.max(1, sx);
-            ctx.beginPath();
-            ctx.roundRect?.(px, py, pw, ph, ph * 0.5);
-            if (!ctx.roundRect) ctx.rect(px, py, pw, ph);
-            ctx.fill();
-            ctx.stroke();
-            const dot = btn.querySelector('.three-pin-dot');
-            const dotCol = dot?.style?.background || pal.accent;
-            ctx.beginPath();
-            ctx.fillStyle = dotCol;
-            ctx.arc(px + 10 * sx, py + ph * 0.5, 3.5 * sx, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = pal.fg;
-            ctx.font = `600 ${Math.round(11.5 * sx)}px Inter, system-ui, sans-serif`;
-            ctx.textBaseline = 'middle';
-            ctx.fillText(btn.textContent.trim(), px + 18 * sx, py + ph * 0.52);
-          });
-          ctx.restore();
-        }
-        const leg = overlayHost.querySelector('.three-legend-strip');
-        if (leg && !leg.hidden) {
-          const lr = leg.getBoundingClientRect();
-          const lx = (lr.left - hRect.left) * sx;
-          const ly = (lr.top - hRect.top) * sy;
-          const lw = lr.width * sx;
-          const lh = lr.height * sy;
-          ctx.save();
-          ctx.fillStyle = pal.dark ? 'rgba(22,27,34,0.92)' : 'rgba(255,255,255,0.94)';
-          ctx.strokeStyle = pal.dark ? 'rgba(148,163,184,0.3)' : 'rgba(28,25,23,0.18)';
-          ctx.lineWidth = Math.max(1, sx);
-          ctx.beginPath();
-          ctx.roundRect?.(lx, ly, lw, lh, 6 * sx);
-          if (!ctx.roundRect) ctx.rect(lx, ly, lw, lh);
-          ctx.fill();
-          ctx.stroke();
-          let curX = lx + 10 * sx;
-          ctx.font = `600 ${Math.round(11 * sx)}px Inter, system-ui, sans-serif`;
-          ctx.textBaseline = 'middle';
-          leg.querySelectorAll('.three-leg-item').forEach((it) => {
-            const dCol = it.querySelector('.three-pin-dot')?.style?.background || pal.accent;
-            const txt = it.textContent.trim();
-            ctx.beginPath();
-            ctx.fillStyle = dCol;
-            ctx.arc(curX, ly + lh * 0.5, 3.5 * sx, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = pal.fg;
-            ctx.fillText(txt, curX + 7 * sx, ly + lh * 0.52);
-            curX += ctx.measureText(txt).width + 18 * sx;
-          });
-          ctx.restore();
-        }
-      }
-
-      if (caption) {
-        ctx.fillStyle = pal.dark ? 'rgba(148,163,184,0.22)' : 'rgba(28,25,23,0.12)';
-        ctx.fillRect(0, canvas.height, out.width, 1);
-        ctx.fillStyle = pal.muted;
-        ctx.font = `600 ${Math.round(13 * Math.max(1, dpr * 0.85))}px Inter, system-ui, sans-serif`;
-        ctx.textBaseline = 'middle';
-        ctx.fillText(caption, 14, canvas.height + padFooter * 0.5);
-      }
-      const a = document.createElement('a');
-      a.download = filename;
-      a.href = out.toDataURL('image/png');
-      a.click();
-      return true;
+      return exportStageCanvasPng({
+        renderer, scene, camera, canvas, overlayHost, annotations, dpr, applyCamera, filename, caption
+      });
     },
     dispose() {
       if (disposed) return;
       disposed = true;
-      liveStages.delete(api);
+      popOrResumeParentStage(api, true);
       if (rafId) cancelAnimationFrame(rafId);
       ro?.disconnect();
       io?.disconnect();
@@ -812,13 +758,12 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       hostEl.textContent = '';
     }
   };
-  liveStages.add(api);
-  pauseOtherStages(api);
+  pushActiveStage(api);
   return api;
 }
 
 export function createToggleable3dController({
-  viewBtn, stage3dEl, hideEl, prefix, ariaLabel, statusEl, buildScene, updateState = null, getTopologyKey = null, onFrame, onPick, createMatBank,
+  viewBtn, stage3dEl, hideEl, prefix, ariaLabel, statusEl, buildScene, updateState = null, getTopologyKey = null, onFrame, onPick, onFocusPresetCustom = null, createMatBank,
   autoSpinDefault = false, getFitKey = null, preserveBtnText = false, btnText2d = '2D', btnText3d = '3D'
 } = {}) {
   let mode = '2d';
@@ -854,7 +799,7 @@ export function createToggleable3dController({
     const curGrp = stage.getSceneGroup?.();
     if (curGrp && updateState && topoKey !== null && topoKey === lastTopoKey) {
       updateState(curGrp, fullPayload, THREE, matBank);
-      stage.markAnnotationsDirty?.();
+      stage.refreshAnnotations?.(detailLevel);
       return;
     }
     const fitKey = getFitKey ? getFitKey(payload, detailLevel) : null;
@@ -878,13 +823,13 @@ export function createToggleable3dController({
     }
     if (!is3d) {
       if (stage3dEl) stage3dEl.hidden = true;
-      if (hideEl) hideEl.hidden = false;
+      if (hideEl) { hideEl.hidden = false; hideEl.removeAttribute?.('hidden'); }
       stage?.pause();
       if (shell?.tooltipEl) shell.tooltipEl.hidden = true;
       return;
     }
     if (!stage3dEl) return;
-    if (hideEl) hideEl.hidden = true;
+    if (hideEl) { hideEl.hidden = true; hideEl.setAttribute?.('hidden', ''); }
     stage3dEl.hidden = false;
     if (!shell) {
       shell = ensureStage3dShell(stage3dEl, { prefix, ariaLabel });
@@ -914,6 +859,7 @@ export function createToggleable3dController({
         overlayHost: stage3dEl,
         prefix,
         onPick,
+        onFocusPresetCustom,
         onLabelsChange: (vis) => {
           labelsVisible = Boolean(vis);
           shell?.labelsBtn?.classList.toggle('active', labelsVisible);

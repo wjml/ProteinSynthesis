@@ -1,7 +1,7 @@
-const CACHE_BETA = 'protein-synthesis-beta-v169';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v169';
-const CACHE_STATIC = 'protein-synthesis-static-v169';
-const CACHE_META = 'protein-synthesis-meta-v169';
+const CACHE_BETA = 'protein-synthesis-beta-v173';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v173';
+const CACHE_STATIC = 'protein-synthesis-static-v173';
+const CACHE_META = 'protein-synthesis-meta-v173';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 let offlineAuthCache = null;
@@ -118,6 +118,7 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/three/mol_primitives_3d.js',
   './assets/js/beta/three/mol_choreo_3d.js',
   './assets/js/beta/three/mol_annotations_3d.js',
+  './assets/js/beta/three/mol_export_3d.js',
   './assets/js/beta/three/mol_stage_3d.js',
   './assets/js/beta/three/scene_protein_3d.js',
   './assets/js/beta/three/scene_pdb_3d.js',
@@ -128,6 +129,13 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/three/scene_crispr_3d.js',
   './assets/js/beta/three/scene_chromatin_3d.js',
   './assets/js/beta/three/scene_rna_3d.js',
+  './assets/js/beta/three/scene_aminoacid_3d.js',
+  './assets/js/beta/three/scene_pathology_3d.js',
+  './assets/js/beta/three/scene_bdna_canon_3d.js',
+  './assets/js/beta/three/scene_operon_3d.js',
+  './assets/js/beta/three/scene_dna_repair_3d.js',
+  './assets/js/beta/three/scene_chromosome_3d.js',
+  './assets/js/beta/three/scene_plasmid_3d.js',
   './assets/js/beta/three/atlas_3d_bridge.js',
   './assets/js/beta/tour_engine.js',
   './assets/js/beta/transcription_renderer.js',

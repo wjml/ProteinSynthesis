@@ -25,7 +25,7 @@ const CODON_PITCH = 1.44;
 
 export function getRibosome3dTopologyKey(opts = {}) {
   const nSteps = Array.isArray(opts.steps) ? opts.steps.length : 0;
-  return `${opts.org || 'euk'}|${nSteps}|${opts.detailLevel || 'intermediate'}`;
+  return `${opts.org || 'euk'}|${nSteps}|${opts.polysome ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
 }
 
 export function buildRibosome3dScene(THREE, opts = {}, matBank) {
@@ -33,6 +33,7 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
     org = 'euk',
     stepIdx = 0,
     steps = null,
+    polysome = false,
     detailLevel = 'intermediate'
   } = opts;
 
@@ -45,6 +46,18 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
   // 1. Ribossomo 80S/70S Esculpido (câmara frontal aberta + cobertura Fresnel cortável)
   const riboModel = buildRibosomeSculptedGroup(THREE, matBank, { isEuk, detailLevel });
   group.add(riboModel);
+
+  // Modo Polissomo: 2 ribossomos adicionais escalonados sobre a mesma fita de mRNA
+  const polyGroup = new THREE.Group();
+  if (polysome) {
+    for (const [ox, sc] of [[-4.6, 0.72], [4.6, 0.72]]) {
+      const twin = buildRibosomeSculptedGroup(THREE, matBank, { isEuk, detailLevel: 'basic' });
+      twin.position.set(ox, 0, -0.15);
+      twin.scale.setScalar(sc);
+      polyGroup.add(twin);
+    }
+    group.add(polyGroup);
+  }
 
   // 2. Fita de mRNA real com trincas de bases (A/U/C/G) deslizando no canal de decodificação
   const codonList = (Array.isArray(steps) && steps.length)
@@ -197,16 +210,17 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
     largeSub: riboModel.userData.largeSub,
     ptc: riboModel.userData.ptc,
     trnaA,
+    fitObject: polysome ? group : riboModel,
     supportsCutaway: true,
     cutawayOffset: 0.28,
     actors: {
       riboModel, mrnaGroup, trnaE, trnaP, trnaA, eftuMesh, rejectTrna, rfGroup, pepRibbon, pepBeads, codonHb
     },
     annotations: [
-      { id: 'ribo-a', anchor: [1.44, 0.92, 0.22], label: 'Sítio A (Entrada)', basicLabel: 'Sítio A', colorHex: pal.strandLead, priority: 1, cameraFocus: { target: [1.44, 0.4, 0], radius: 5.4 } },
-      { id: 'ribo-p', anchor: [0.12, 1.02, 0.32], label: 'Sítio P + PTC', basicLabel: 'Sítio P (Ligação)', colorHex: '#eab308', priority: 1, cameraFocus: { target: [0.12, 0.9, 0], radius: 5.4 } },
-      ...(stepIdx > 0 ? [{ id: 'ribo-e', anchor: [-1.44, 0.65, 0.22], label: 'Sítio E (Saída)', colorHex: pal.muted, priority: 2 }] : []),
-      { id: 'ribo-tun', anchor: [0.12, 2.75, 0.12], label: 'Túnel Polipeptídico', basicLabel: 'Proteína Nascendo', colorHex: pal.apolar, priority: 1 }
+      { id: 'ribo-a', anchor: [2.05, 0.65, 0.22], dx: 64, dy: -8, label: 'Sítio A (Entrada)', basicLabel: 'Sítio A', colorHex: pal.strandLead, priority: 1, cameraFocus: { target: [1.44, 0.4, 0], radius: 5.4 } },
+      { id: 'ribo-p', anchor: [0.12, 0.92, 0.35], dx: 58, dy: 24, label: 'Sítio P + PTC', basicLabel: 'Sítio P (Ligação)', colorHex: '#eab308', priority: 1, cameraFocus: { target: [0.12, 0.9, 0], radius: 5.4 } },
+      ...(stepIdx > 0 ? [{ id: 'ribo-e', anchor: [-2.05, 0.72, 0.22], dx: -68, dy: 12, label: 'Sítio E (Saída)', colorHex: pal.muted, priority: 2 }] : []),
+      { id: 'ribo-tun', anchor: [0.12, 2.78, 0.12], dx: -48, dy: -26, label: 'Túnel Polipeptídico', basicLabel: 'Proteína Nascendo', colorHex: pal.apolar, priority: 1 }
     ],
     legend: [
       { label: isEuk ? '60S' : '50S', colorHex: pal.accent },

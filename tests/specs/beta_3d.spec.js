@@ -123,6 +123,7 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
     await page.locator('#wb-ribosome-btn').click();
     await page.locator('#ribo-view-3d-btn').click();
     await expect(page.locator('#ribo-3d-3d-cut-btn')).toBeVisible();
+    await page.locator('#ribo-3d-3d-cut-btn').evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.locator('#ribo-3d-3d-cut-btn').click();
     await expect(page.locator('#ribo-3d-3d-cut-btn')).toHaveAttribute('aria-pressed', 'true');
     const riboM = await readStageMetrics(page, '#ribo-stage-3d');
@@ -159,7 +160,7 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
     expect(crM.legendText).toContain('LbCas12a');
     expect(crM.topBarOverlap).toBe(false);
 
-    // 6. Atlas Cap. 2 DNA: botão alterna Explorar em 3D <-> Voltar ao 2D
+    // 6. Atlas Cap. 2 (E3 B-DNA), Cap. 5 (E2 Patologia CFTR) e Cap. 9 (E6 Citogenética)
     await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
     await expect(page.locator('#atlas-3d-btn-dogma')).toBeVisible();
     await page.evaluate(() => document.querySelector('[data-atlas-ch="dna"]')?.click());
@@ -170,6 +171,75 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
     expect(atlasM.canvasW).toBeGreaterThan(100);
     await page.locator('#atlas-3d-btn-dna').click();
     await expect(page.locator('#atlas-3d-btn-dna span')).toHaveText('Explorar em 3D');
+
+    await page.evaluate(() => document.querySelector('[data-atlas-ch="diseases"]')?.click());
+    await expect(page.locator('#atlas-3d-btn-diseases')).toBeVisible();
+    await page.locator('#atlas-3d-btn-diseases').click();
+    const atlasDisM = await readStageMetrics(page, '#atlas-3d-stage-diseases');
+    expect(atlasDisM.canvasW).toBeGreaterThan(100);
+    await page.locator('#atlas-3d-btn-diseases').click();
+
+    await page.evaluate(() => document.querySelector('[data-atlas-ch="cytogen"]')?.click());
+    await expect(page.locator('#atlas-3d-btn-cytogen')).toBeVisible();
+    await page.locator('#atlas-3d-btn-cytogen').click();
+    const atlasCytoM = await readStageMetrics(page, '#atlas-3d-stage-cytogen');
+    expect(atlasCytoM.canvasW).toBeGreaterThan(100);
+    await page.locator('#atlas-3d-btn-cytogen').click();
+
+    // 7. Expansões E1 (Aminoácido), E4 (Operon), E5 (Reparo), E6 (Meiose/Ligação) e E7 (Golden Gate + Topologia Gel 3D)
+    await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    await page.locator('#beta-lab-switcher [data-lab="molecular"]').click().catch(() => {});
+    const aaBtn = page.locator('#wb-protein-track .aa-pill, #wb-protein-track [data-aa], #wb-protein-track button').first();
+    if (await aaBtn.isVisible().catch(() => false)) {
+      await aaBtn.click();
+      if (await page.locator('#aa-view-3d-btn').isVisible().catch(() => false)) {
+        await page.locator('#aa-view-3d-btn').click();
+        const aaM = await readStageMetrics(page, '#aa-stage-3d');
+        expect(aaM.canvasW).toBeGreaterThan(100);
+      }
+      await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+    }
+
+    await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
+    if (await page.locator('#operon-view-3d-btn').isVisible().catch(() => false)) {
+      await page.locator('#operon-view-3d-btn').click();
+      const opM = await readStageMetrics(page, '#operon-stage-3d');
+      expect(opM.canvasW).toBeGreaterThan(100);
+      expect(opM.topBarOverlap).toBe(false);
+    }
+    if (await page.locator('#repair-view-3d-btn').isVisible().catch(() => false)) {
+      await page.locator('#repair-view-3d-btn').click();
+      const repM = await readStageMetrics(page, '#repair-stage-3d');
+      expect(repM.canvasW).toBeGreaterThan(100);
+      expect(repM.topBarOverlap).toBe(false);
+    }
+
+    await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click().catch(() => {});
+    if (await page.locator('#karyo-meiosis-3d-btn').isVisible().catch(() => false)) {
+      await page.locator('#karyo-meiosis-3d-btn').click();
+      const meiM = await readStageMetrics(page, '#karyo-meiosis-stage-3d');
+      expect(meiM.canvasW).toBeGreaterThan(100);
+    }
+
+    await page.locator('#beta-lab-switcher [data-lab="research"]').click();
+    if (await page.locator('#gel-topo-3d-btn').isVisible().catch(() => false)) {
+      await page.locator('#gel-topo-3d-btn').click();
+      const topoM = await readStageMetrics(page, '#gel-topo-stage-3d');
+      expect(topoM.canvasW).toBeGreaterThan(100);
+      await expect(page.locator('#gel-svg-host')).toBeVisible();
+    }
+    if (await page.locator('#gg-view-3d-btn').isVisible().catch(() => false)) {
+      await page.locator('#gg-view-3d-btn').click();
+      const ggM = await readStageMetrics(page, '#gg-stage-3d');
+      expect(ggM.canvasW).toBeGreaterThan(100);
+      expect(ggM.topBarOverlap).toBe(false);
+      // Validar modo cb-safe + axe-core 0 violações no palco 3D
+      await page.evaluate(() => document.documentElement.classList.add('cb-safe'));
+      await page.waitForTimeout(200);
+      const axeCb = await new AxeBuilder({ page }).include('#gg-stage-3d').analyze();
+      expect(axeCb.violations).toEqual([]);
+      await page.evaluate(() => document.documentElement.classList.remove('cb-safe'));
+    }
 
     expect(errors).toEqual([]);
   });

@@ -37,6 +37,8 @@ export function parsePdbOrCif(rawText = '') {
   const isCif = /(?:^|\n)\s*_atom_site\./m.test(text);
   const resMap = new Map();
   const ssHints = {};
+  const ssBonds = [];
+  const hetAtoms = [];
   let title = '';
 
   const upsertAtom = (chain, resSeq, resName, atomName, x, y, z, bFactor) => {
@@ -71,9 +73,38 @@ export function parsePdbOrCif(rawText = '') {
         cols.length = 0;
         continue;
       }
+      if (line.startsWith('_struct_conf.')) {
+        inAtomLoop = 'struct_conf';
+        cols.push(line.slice('_struct_conf.'.length));
+        continue;
+      }
+      if (line.startsWith('_struct_sheet_range.')) {
+        inAtomLoop = 'struct_sheet';
+        cols.push(line.slice('_struct_sheet_range.'.length));
+        continue;
+      }
       if (line.startsWith('_atom_site.')) {
         inAtomLoop = true;
         cols.push(line.slice('_atom_site.'.length));
+        continue;
+      }
+      if (inAtomLoop === 'struct_conf' || inAtomLoop === 'struct_sheet') {
+        if (line.startsWith('_') || line.startsWith('data_')) {
+          inAtomLoop = false;
+          continue;
+        }
+        const toks = splitCifTokens(line);
+        if (toks.length < cols.length) continue;
+        const iCh = cols.indexOf('beg_label_asym_id') >= 0 ? cols.indexOf('beg_label_asym_id') : cols.indexOf('beg_auth_asym_id');
+        const iS1 = cols.indexOf('beg_label_seq_id') >= 0 ? cols.indexOf('beg_label_seq_id') : cols.indexOf('beg_auth_seq_id');
+        const iS2 = cols.indexOf('end_label_seq_id') >= 0 ? cols.indexOf('end_label_seq_id') : cols.indexOf('end_auth_seq_id');
+        const ch = iCh >= 0 ? toks[iCh] : 'A';
+        const s1 = Number.parseInt(toks[iS1], 10);
+        const s2 = Number.parseInt(toks[iS2], 10);
+        const tag = inAtomLoop === 'struct_sheet' ? 'E' : 'H';
+        if (Number.isFinite(s1) && Number.isFinite(s2)) {
+          for (let q = s1; q <= s2; q++) ssHints[`${ch}:${q}`] = tag;
+        }
         continue;
       }
       if (inAtomLoop) {
@@ -88,7 +119,7 @@ export function parsePdbOrCif(rawText = '') {
           return i1 >= 0 ? i1 : (b ? cols.indexOf(b) : -1);
         };
         const iGrp = idx('group_PDB');
-        if (iGrp >= 0 && toks[iGrp] !== 'ATOM') continue;
+        const grpVal = iGrp >= 0 ? toks[iGrp] : 'ATOM';
         const iAtom = idx('label_atom_id', 'auth_atom_id');
         const iComp = idx('label_comp_id', 'auth_comp_id');
         const iChain = idx('label_asym_id', 'auth_asym_id');
@@ -98,6 +129,17 @@ export function parsePdbOrCif(rawText = '') {
         const iZ = idx('Cartn_z');
         const iB = idx('B_iso_or_equiv');
         if (iAtom < 0 || iX < 0 || iY < 0 || iZ < 0) continue;
+        if (grpVal === 'HETATM') {
+          const comp = iComp >= 0 ? toks[iComp] : 'HET';
+          if (comp !== 'HOH' && hetAtoms.length < 80) {
+            hetAtoms.push({
+              name: toks[iAtom], resName: comp, chain: iChain >= 0 ? toks[iChain] : 'A',
+              x: Number.parseFloat(toks[iX]), y: Number.parseFloat(toks[iY]), z: Number.parseFloat(toks[iZ])
+            });
+          }
+          continue;
+        }
+        if (grpVal !== 'ATOM') continue;
         upsertAtom(
           iChain >= 0 ? toks[iChain] : 'A',
           iSeq >= 0 ? (Number.parseInt(toks[iSeq], 10) || resMap.size + 1) : resMap.size + 1,
@@ -138,6 +180,26 @@ export function parsePdbOrCif(rawText = '') {
         }
         continue;
       }
+      if (line.startsWith('SSBOND')) {
+        const ch1 = (line[15] || 'A').trim() || 'A';
+        const s1 = Number.parseInt(line.slice(17, 21).trim(), 10);
+        const ch2 = (line[29] || 'A').trim() || 'A';
+        const s2 = Number.parseInt(line.slice(31, 35).trim(), 10);
+        if (Number.isFinite(s1) && Number.isFinite(s2)) ssBonds.push({ a: `${ch1}:${s1}`, b: `${ch2}:${s2}` });
+        continue;
+      }
+      if (line.startsWith('HETATM')) {
+        const resName = line.slice(17, 20).trim();
+        if (resName !== 'HOH' && hetAtoms.length < 80) {
+          const x = Number.parseFloat(line.slice(30, 38));
+          const y = Number.parseFloat(line.slice(38, 46));
+          const z = Number.parseFloat(line.slice(46, 54));
+          if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+            hetAtoms.push({ name: line.slice(12, 16).trim(), resName, chain: (line[21] || 'A').trim() || 'A', x, y, z });
+          }
+        }
+        continue;
+      }
       if (!line.startsWith('ATOM  ')) continue;
       const atomName = line.slice(12, 16).trim();
       const resName = line.slice(17, 20).trim() || 'UNK';
@@ -160,7 +222,9 @@ export function parsePdbOrCif(rawText = '') {
     chains,
     residueCount: residues.length,
     residues,
-    ssHints
+    ssHints,
+    ssBonds,
+    hetAtoms
   };
 }
 

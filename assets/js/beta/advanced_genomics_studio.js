@@ -46,6 +46,8 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
 
     // Sub-abas de Regulação & Reparo
     let epi3dCtrl = null;
+    let operon3dCtrl = null;
+    let repair3dCtrl = null;
     document.querySelectorAll('#reg-mode-tabs [data-reg-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.regTab;
@@ -55,10 +57,50 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
           if (p) p.hidden = t !== tab;
         });
         if (tab !== 'epigenetics') epi3dCtrl?.pause();
+        if (tab !== 'operon') operon3dCtrl?.pause();
+        if (tab !== 'repair') repair3dCtrl?.pause();
       });
     });
 
-    // 1. Operon lac & trp (Nature/BioRender 2D diagram + alças trpL + EIIA^Glc)
+    // 1. Operon lac & trp (2D + palco 3D lazy E4)
+    let lastOperon3dPayload = { mode: 'lac', repressorBound: true, capActive: true, trpHigh: false, levelPct: 0 };
+    const mountReg3dSlot = ({ prefix, svgId, pngId, btnId, stageId, ariaLabel, loadScene, getPayload, onCtrl }) => {
+      const svgHost = $(svgId), pngBtn = $(pngId);
+      let viewBtn = $(btnId), stageEl = $(stageId);
+      if (pngBtn && !viewBtn) {
+        viewBtn = document.createElement('button');
+        viewBtn.type = 'button'; viewBtn.id = btnId;
+        viewBtn.className = 'beta-btn-mini prot-view-3d-btn';
+        viewBtn.setAttribute('aria-pressed', 'false');
+        viewBtn.title = 'Alternar entre 3D WebGL e 2D Vetorial';
+        viewBtn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span>';
+        pngBtn.parentElement?.insertBefore(viewBtn, pngBtn);
+        hydrateIcons(viewBtn);
+      }
+      if (svgHost && !stageEl) {
+        stageEl = document.createElement('div');
+        stageEl.id = stageId; stageEl.className = 'three-stage-host u-my-8'; stageEl.hidden = true;
+        svgHost.insertAdjacentElement('afterend', stageEl);
+      }
+      let ctrl = null;
+      viewBtn?.addEventListener('click', async () => {
+        if (!ctrl) {
+          const [{ createToggleable3dController }, { createMolMaterialBank }, sceneMod] = await Promise.all([
+            import('./three/mol_stage_3d.js'), import('./three/mol_materials_3d.js'), loadScene()
+          ]);
+          ctrl = createToggleable3dController({ viewBtn, stage3dEl: stageEl, hideEl: svgHost, prefix, ariaLabel, ...sceneMod, createMatBank: createMolMaterialBank });
+          onCtrl(ctrl);
+        }
+        ctrl?.toggle(getPayload());
+      });
+    };
+    mountReg3dSlot({
+      prefix: 'operon-3d', svgId: 'operon-svg-host', pngId: 'operon-png-btn', btnId: 'operon-view-3d-btn', stageId: 'operon-stage-3d',
+      ariaLabel: 'Operon lac/trp 3D interativo (arraste para girar, rolagem para zoom)',
+      loadScene: () => import('./three/scene_operon_3d.js').then((m) => ({ buildScene: m.buildOperon3dScene, getTopologyKey: m.getOperon3dTopologyKey, onFrame: m.updateOperon3dFrame })),
+      getPayload: () => lastOperon3dPayload,
+      onCtrl: (c) => { operon3dCtrl = c; }
+    });
     const isPoeEnabled = () => getPref('proteinSynthesis.poeMode', 'on') !== 'off';
     let lacPoeRevealed = !isPoeEnabled();
     const renderOperons = () => {
@@ -87,7 +129,15 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
         $('operon-summary-out').textContent = `${lacLine}\n${trp.summary}`;
       }
 
+      lastOperon3dPayload = {
+        mode: lastOperon3dPayload.mode || 'lac',
+        repressorBound: Boolean(lac.repressorBound),
+        capActive: Boolean(lac.capActive),
+        trpHigh: trpMode === 'high',
+        levelPct: Number(lac.levelPct) || 0
+      };
       renderOperonsSvg($('operon-svg-host'), { lac, trp, trpMode, genotype, lacPoeRevealed });
+      if (operon3dCtrl?.getMode() === '3d') operon3dCtrl.render(lastOperon3dPayload);
     };
     import('./nextgen_synbio_studio.js').then(({ mountRnaFoldingWidget, mountSplicingPwmSection }) => {
       mountRnaFoldingWidget?.({
@@ -146,11 +196,22 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
       resetLacPoe();
       renderOperons();
     }));
-    $('trp-level-select')?.addEventListener('change', renderOperons);
-    $('operon-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('operon-svg-host')?.querySelector('svg'), 'operon-lac-trp.png'));
+    $('trp-level-select')?.addEventListener('change', () => { lastOperon3dPayload.mode = 'trp'; renderOperons(); });
+    $('operon-png-btn')?.addEventListener('click', () => {
+      if (operon3dCtrl?.exportPng('operon-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Operon lac/trp 3D')) return;
+      exportSvgAsPng?.($('operon-svg-host')?.querySelector('svg'), 'operon-lac-trp.png');
+    });
     renderOperons();
 
-    // 2. Reparo de DNA & Letalidade Sintética (BRCA WT / Het / Hom × PARPi)
+    // 2. Reparo de DNA & Letalidade Sintética (BRCA WT / Het / Hom × PARPi + palco 3D lazy E5)
+    let lastRepair3dPayload = { pathway: 'MMR', brcaStatus: 'wt', parpi: false };
+    mountReg3dSlot({
+      prefix: 'repair-3d', svgId: 'repair-svg-host', pngId: 'repair-png-btn', btnId: 'repair-view-3d-btn', stageId: 'repair-stage-3d',
+      ariaLabel: 'Reparo de DNA e Letalidade Sintética 3D interativo (arraste para girar, rolagem para zoom)',
+      loadScene: () => import('./three/scene_dna_repair_3d.js').then((m) => ({ buildScene: m.buildDnaRepair3dScene, getTopologyKey: m.getDnaRepair3dTopologyKey, onFrame: m.updateDnaRepair3dFrame })),
+      getPayload: () => lastRepair3dPayload,
+      onCtrl: (c) => { repair3dCtrl = c; }
+    });
     const renderRepair = () => {
       const pKey = $('repair-pathway-select')?.value || 'MMR';
       const pw = DNA_REPAIR_PATHWAYS[pKey] || DNA_REPAIR_PATHWAYS.MMR;
@@ -169,61 +230,26 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
         $('sl-summary-out').textContent = `${sl.status} (Viabilidade: ${sl.viabilityPct}%) — ${sl.mechanism}`;
       }
 
+      lastRepair3dPayload = { pathway: pKey, brcaStatus, parpi };
       renderRepairSvg($('repair-svg-host'), { pw, brcaStatus, parpi, evaluateSyntheticLethality });
+      if (repair3dCtrl?.getMode() === '3d') repair3dCtrl.render(lastRepair3dPayload);
     };
     const markRegClinMission = () => document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id: 'reg_clin_case' } }));
     ['repair-pathway-select', 'sl-brca-check', 'sl-brca-zygosity', 'sl-parpi-check'].forEach(id => $(id)?.addEventListener('change', () => { renderRepair(); markRegClinMission(); }));
-    $('repair-png-btn')?.addEventListener('click', () => exportSvgAsPng?.($('repair-svg-host')?.querySelector('svg'), 'reparo-dna-proteinsynthesis.png'));
+    $('repair-png-btn')?.addEventListener('click', () => {
+      if (repair3dCtrl?.exportPng('reparo-dna-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Reparo de DNA 3D')) return;
+      exportSvgAsPng?.($('repair-svg-host')?.querySelector('svg'), 'reparo-dna-proteinsynthesis.png');
+    });
     renderRepair();
 
     // 3. Epigenética & Imprinting 15q / XIST (Cromatina 3D + Ideograma Vivo MS-MLPA)
     let lastEpi3dPayload = { meth: 15, acet: 85, opennessPct: 80, impKey: 'normal_15q' };
-    const epiSvgHost = $('epi-svg-host');
-    const epiPngBtn = $('epi-png-btn');
-    let epiView3dBtn = $('epi-view-3d-btn');
-    let epiStage3d = $('epi-stage-3d');
-    if (epiPngBtn && !epiView3dBtn) {
-      epiView3dBtn = document.createElement('button');
-      epiView3dBtn.type = 'button';
-      epiView3dBtn.id = 'epi-view-3d-btn';
-      epiView3dBtn.className = 'beta-btn-mini prot-view-3d-btn';
-      epiView3dBtn.setAttribute('aria-pressed', 'false');
-      epiView3dBtn.title = 'Alternar entre 3D WebGL e 2D Vetorial';
-      epiView3dBtn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span>';
-      epiPngBtn.parentElement?.insertBefore(epiView3dBtn, epiPngBtn);
-      hydrateIcons(epiView3dBtn);
-    }
-    if (epiSvgHost && !epiStage3d) {
-      epiStage3d = document.createElement('div');
-      epiStage3d.id = 'epi-stage-3d';
-      epiStage3d.className = 'three-stage-host u-my-8';
-      epiStage3d.hidden = true;
-      epiSvgHost.insertAdjacentElement('afterend', epiStage3d);
-    }
-    const ensureEpi3dCtrl = async () => {
-      if (epi3dCtrl) return epi3dCtrl;
-      const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromatin3dScene, getChromatin3dTopologyKey, updateChromatin3dState, updateChromatin3dFrame }] = await Promise.all([
-        import('./three/mol_stage_3d.js'),
-        import('./three/mol_materials_3d.js'),
-        import('./three/scene_chromatin_3d.js')
-      ]);
-      epi3dCtrl = createToggleable3dController({
-        viewBtn: epiView3dBtn,
-        stage3dEl: epiStage3d,
-        hideEl: epiSvgHost,
-        prefix: 'epi-3d',
-        ariaLabel: 'Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)',
-        buildScene: buildChromatin3dScene,
-        getTopologyKey: getChromatin3dTopologyKey,
-        updateState: updateChromatin3dState,
-        onFrame: updateChromatin3dFrame,
-        createMatBank: createMolMaterialBank
-      });
-      return epi3dCtrl;
-    };
-    epiView3dBtn?.addEventListener('click', async () => {
-      const ctrl = await ensureEpi3dCtrl();
-      ctrl?.toggle(lastEpi3dPayload);
+    mountReg3dSlot({
+      prefix: 'epi-3d', svgId: 'epi-svg-host', pngId: 'epi-png-btn', btnId: 'epi-view-3d-btn', stageId: 'epi-stage-3d',
+      ariaLabel: 'Cromatina e nucleossomos 3D interativos (arraste para girar, rolagem para zoom)',
+      loadScene: () => import('./three/scene_chromatin_3d.js').then((m) => ({ buildScene: m.buildChromatin3dScene, getTopologyKey: m.getChromatin3dTopologyKey, updateState: m.updateChromatin3dState, onFrame: m.updateChromatin3dFrame })),
+      getPayload: () => lastEpi3dPayload,
+      onCtrl: (c) => { epi3dCtrl = c; }
     });
     const renderEpigenetics = () => {
       const meth = Number($('epi-meth-slider')?.value ?? 15);

@@ -142,7 +142,8 @@ test('v168: cenas P1 (Proteína curta/HbS/Insulina+DTT, PDB HELIX/Cα, Cutaway, 
 test('v168: sw.js em >= v168 registra mol_geom_pool_3d.js em BETA_LAZY_ASSETS e 11 idiomas traduzem Corte / Voltar ao 2D', () => {
   const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.ok(/protein-synthesis-beta-v16[89]/.test(sw), 'sw.js must be >= v168');
+  const verNum = Number(sw.match(/protein-synthesis-beta-v(\d+)/)?.[1] || 0);
+  assert.ok(verNum >= 168, `sw.js must be >= v168 (found v${verNum})`);
   const lazyBlock = sw.slice(sw.indexOf('BETA_LAZY_ASSETS'));
   const coreBlock = sw.slice(0, sw.indexOf('BETA_LAZY_ASSETS'));
   assert.ok(!coreBlock.includes('mol_geom_pool_3d.js'), 'mol_geom_pool_3d.js must not be in BETA_CORE_ASSETS');

@@ -60,8 +60,39 @@ export function updateCurveTubeGeometry(THREE, mesh, pts, radius = 0.10, segs = 
     mesh.visible = false;
     return;
   }
+  const effSegs = Math.max(8, segs);
   const curve = new THREE.CatmullRomCurve3(pts);
-  const nextGeo = new THREE.TubeGeometry(curve, Math.max(8, segs), radius, radialSegs, false);
+  const expectedVerts = (effSegs + 1) * (radialSegs + 1);
+  const existingPos = mesh.geometry?.attributes?.position;
+  // Atualização in-place do Float32Array quando a topologia do tubo coincide (zero GC churn no rAF!)
+  if (existingPos && existingPos.count === expectedVerts && mesh.geometry?.userData?._tubeSig === `${effSegs}:${radialSegs}`) {
+    const frames = curve.computeFrenetFrames(effSegs, false);
+    const P = new THREE.Vector3();
+    const N = new THREE.Vector3();
+    const B = new THREE.Vector3();
+    let ptr = 0;
+    const arr = existingPos.array;
+    for (let i = 0; i <= effSegs; i++) {
+      curve.getPointAt(i / effSegs, P);
+      N.copy(frames.normals[i]);
+      B.copy(frames.binormals[i]);
+      for (let j = 0; j <= radialSegs; j++) {
+        const v = (j / radialSegs) * Math.PI * 2;
+        const sin = Math.sin(v);
+        const cos = -Math.cos(v);
+        arr[ptr++] = P.x + radius * (cos * N.x + sin * B.x);
+        arr[ptr++] = P.y + radius * (cos * N.y + sin * B.y);
+        arr[ptr++] = P.z + radius * (cos * N.z + sin * B.z);
+      }
+    }
+    existingPos.needsUpdate = true;
+    mesh.geometry.computeVertexNormals();
+    mesh.geometry.computeBoundingSphere?.();
+    mesh.visible = true;
+    return;
+  }
+  const nextGeo = new THREE.TubeGeometry(curve, effSegs, radius, radialSegs, false);
+  nextGeo.userData._tubeSig = `${effSegs}:${radialSegs}`;
   if (mesh.geometry && !mesh.geometry.userData?.pooled) {
     mesh.geometry.dispose?.();
   }
@@ -106,6 +137,7 @@ export function buildTopoisomeraseGroup(THREE, matBank, { isEuk = false, detailL
   const grp = new THREE.Group();
   const isBasic = detailLevel === 'basic';
   const bodyMat = matBank.makeBioDomainMat('#d97706', { roughness: 0.36, sheen: 0.45, vertexColors: true });
+  const archMat = matBank.makeBioDomainMat('#d97706', { roughness: 0.34, sheen: 0.48, vertexColors: false });
   const meta = {
     kind: 'topo',
     label: isEuk ? 'Topoisomerase I/IIα (alivia +ΔLk)' : 'DNA Girase (Topo II · ATP)',
@@ -114,7 +146,7 @@ export function buildTopoisomeraseGroup(THREE, matBank, { isEuk = false, detailL
     body: 'Cliva transitoriamente a fita, passa o duplex pelo portão molecular e religa aliviando a torção (+ΔLk).'
   };
   // Corpo posterior em C + 2 mandíbulas articuladas (DNA-gate)
-  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.14, 0.18, 12, 28, Math.PI * 1.35), bodyMat);
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.14, 0.18, 12, 28, Math.PI * 1.35), archMat);
   arch.rotation.y = Math.PI / 2;
   arch.rotation.x = 0.4;
   arch.userData = { pickable: true, pickMeta: meta };
@@ -228,8 +260,8 @@ export function buildRnaPolClawGroup(THREE, matBank, { isEuk = true, detailLevel
   const det = isBasic ? 2 : 3;
 
   const coreMat = matBank.makeBioDomainMat(pal.accent, { roughness: 0.40, sheen: 0.48, vertexColors: true });
-  const clampMat = matBank.makeBioDomainMat(pal.iridescentEnd || pal.strandLead, { roughness: 0.42, sheen: 0.44, vertexColors: true });
-  const frontGlassMat = matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.14, vertexColors: true });
+  const clampMat = matBank.makeBioDomainMat(pal.polar || pal.accent, { roughness: 0.38, sheen: 0.46, vertexColors: true });
+  const frontGlassMat = matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.10, vertexColors: true });
 
   const meta = {
     kind: 'rnapol',
@@ -268,13 +300,13 @@ export function buildRnaPolClawGroup(THREE, matBank, { isEuk = true, detailLevel
   jawBot.scale.set(1.38, 0.50, 0.66);
   jawBot.userData = { pickable: true, pickMeta: meta };
 
-  // Tampa frontal translúcida Fresnel (responde ao Corte Transversal)
+  // Tampa frontal translúcida Fresnel envolvente (sem cruzar as mandíbulas)
   const frontShell = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
-    { dir: [0, 0.6, 0.8], r: 1.18, sharp: 1.7 },
-    { dir: [0, -0.6, 0.8], r: 1.14, sharp: 1.7 }
+    { dir: [0, 0.55, 0.85], r: 1.25, sharp: 1.6 },
+    { dir: [0, -0.55, 0.85], r: 1.20, sharp: 1.6 }
   ], isBasic ? 1 : 2), frontGlassMat);
-  frontShell.position.set(0.05, 0, 0.35);
-  frontShell.scale.set(1.28, 0.96, 0.45);
+  frontShell.position.set(0.05, 0, 0.55);
+  frontShell.scale.set(1.36, 1.08, 0.36);
   frontShell.renderOrder = 2;
 
   grp.add(backBody, jawTop, jawBot, frontShell);
@@ -326,9 +358,9 @@ export function buildRibosomeSculptedGroup(THREE, matBank, { isEuk = true, detai
   const isBasic = detailLevel === 'basic';
   const det = isBasic ? 2 : 3;
 
-  const largeMat = matBank.makeBioDomainMat(pal.accent, { roughness: 0.42, sheen: 0.46, vertexColors: true });
-  const smallMat = matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.42, sheen: 0.46, vertexColors: true });
-  const stalkMat = matBank.makeBioDomainMat(pal.iridescentEnd || pal.polar, { roughness: 0.38, sheen: 0.48, vertexColors: true });
+  const largeMat = matBank.makeBioDomainMat(pal.accent, { roughness: 0.42, sheen: 0.46, vertexColors: true, allowClip: true });
+  const smallMat = matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.42, sheen: 0.46, vertexColors: true, allowClip: false });
+  const stalkMat = matBank.makeBioDomainMat(pal.iridescentEnd || pal.polar, { roughness: 0.38, sheen: 0.48, vertexColors: true, allowClip: true });
   const shellMat = matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.13, vertexColors: true });
 
   const largeMeta = {
@@ -362,23 +394,27 @@ export function buildRibosomeSculptedGroup(THREE, matBank, { isEuk = true, detai
   crown.userData = { pickable: true, pickMeta: largeMeta };
   largeSub.add(crown);
 
-  // Braço L1 articulável (esquerda — ejeta o tRNA do Sítio E!)
+  // Braço L1 articulável (esquerda — silhueta assimétrica alongada, ejeta tRNA do Sítio E)
   const l1Stalk = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
-    { dir: [-0.8, 0.5, 0.4], r: 0.76, sharp: 1.8 },
-    { dir: [-0.3, -0.5, 0.3], r: 0.62, sharp: 1.9 }
+    { dir: [-0.95, 0.45, 0.35], r: 0.72, sharp: 2.1 },
+    { dir: [-0.40, -0.65, 0.30], r: 0.54, sharp: 2.0 },
+    { dir: [0.35, 0.20, -0.40], r: 0.48, sharp: 1.9 }
   ], isBasic ? 1 : 2), stalkMat);
-  l1Stalk.position.set(-2.05, -0.18, -0.22);
-  l1Stalk.scale.set(0.82, 0.92, 0.72);
+  l1Stalk.position.set(-2.02, -0.14, -0.26);
+  l1Stalk.scale.set(0.68, 0.96, 0.58);
+  l1Stalk.rotation.z = 0.22;
   l1Stalk.userData = { pickable: true, pickMeta: largeMeta };
   largeSub.add(l1Stalk);
 
-  // Haste P / L7-L12 (direita — recruta EF-Tu + tRNA no Sítio A!)
+  // Haste P / L7-L12 (direita — projeção delgada que recruta EF-Tu + tRNA no Sítio A)
   const pStalk = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
-    { dir: [0.9, 0.6, 0.3], r: 0.72, sharp: 1.8 },
-    { dir: [0.4, -0.4, 0.2], r: 0.56, sharp: 1.9 }
+    { dir: [0.95, 0.65, 0.25], r: 0.78, sharp: 2.2 },
+    { dir: [0.35, -0.55, 0.20], r: 0.46, sharp: 2.1 },
+    { dir: [-0.40, 0.15, -0.35], r: 0.44, sharp: 1.9 }
   ], isBasic ? 1 : 2), stalkMat);
-  pStalk.position.set(2.08, -0.06, -0.22);
-  pStalk.scale.set(0.84, 0.88, 0.68);
+  pStalk.position.set(2.04, -0.02, -0.26);
+  pStalk.scale.set(0.74, 0.88, 0.52);
+  pStalk.rotation.z = -0.28;
   pStalk.userData = { pickable: true, pickMeta: largeMeta };
   largeSub.add(pStalk);
 
@@ -393,13 +429,13 @@ export function buildRibosomeSculptedGroup(THREE, matBank, { isEuk = true, detai
   frontVeil.renderOrder = 2;
   largeSub.add(frontVeil);
 
-  // Túnel de saída polipeptídico translúcido
+  // Túnel de saída polipeptídico translúcido contrastado
   if (!isBasic) {
     const tunnel = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.34, 0.40, 2.05, 14, 1, true),
-      matBank.makeEnzymeShell(pal.iridescentEnd, { opacity: 0.16 })
+      new THREE.CylinderGeometry(0.32, 0.40, 2.08, 14, 1, true),
+      matBank.makeEnzymeShell(pal.warn, { rimHex: pal.iridescentEnd, opacity: 0.22 })
     );
-    tunnel.position.set(0.12, 0.88, -0.10);
+    tunnel.position.set(0.12, 0.88, -0.06);
     tunnel.renderOrder = 2;
     largeSub.add(tunnel);
   }

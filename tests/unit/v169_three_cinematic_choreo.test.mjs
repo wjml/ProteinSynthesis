@@ -138,6 +138,7 @@ test('v169: Dobramento Proteico contínuo 0->100->200->300, Cromatina/RNA contí
   assert.ok(replRend.includes('translate(${totalW}, 330) scale(-1, -1)'), 'left-fork reflection must use 330 for exact 0px shift');
   assert.ok(replRend.includes('--repl-svg-top') && replRend.includes('--repl-svg-h'), '2D replication syncs exact SVG metrics to left labels');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.ok(sw.includes('protein-synthesis-beta-v169') && sw.includes('./assets/js/beta/three/mol_choreo_3d.js'));
+  const verNum = Number(sw.match(/protein-synthesis-beta-v(\d+)/)?.[1] || 0);
+  assert.ok(verNum >= 169 && sw.includes('./assets/js/beta/three/mol_choreo_3d.js'));
   bank.dispose();
 });

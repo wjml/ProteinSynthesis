@@ -172,9 +172,9 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
     ],
     legend: [
       { label: 'DNA Molde', colorHex: pal.strandLead },
-      { label: 'Éxon 1 / 2', colorHex: pal.accent },
+      { label: 'Éxon 1 / 2', colorHex: pal.strandLag },
       ...(isEuk ? [{ label: 'Íntron / Lariat', colorHex: '#eab308' }] : [{ label: 'RNAm', colorHex: pal.strandLag }]),
-      { label: isEuk ? 'RNA Pol II' : 'RNA Pol', colorHex: pal.iridescentEnd }
+      { label: isEuk ? 'RNA Pol II' : 'RNA Pol', colorHex: pal.accent }
     ],
     focusPresets: [
       { label: 'Visão Geral', target: [0, 0.4, 0], radius: 13.5 },
@@ -358,8 +358,8 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
 
   // 3. Pré-RNAm: ZERO RNA em step === 0! Cresce suavemente a partir do sítio ativo na bolha
   const rnaGrow = smoothstep(0.12, 0.85, frac * 1.45);
-  const spliceStep = phases.spliceAttack || phases.spliceLariat || 5;
-  const splicedT = isEuk ? smoothstep(spliceStep - 0.5, spliceStep + 1.2, step) : 0;
+  const spliceStep = phases.spliceInit || phases.spliceAttack || phases.spliceLariat || Math.max(3, maxStep * 0.55);
+  const splicedT = isEuk ? smoothstep(spliceStep - 0.5, spliceStep + 1.4, step) : 0;
 
   if (step > 0.08 && rnaGrow > 0.02) {
     const startPt = hybridRnaPts.length ? hybridRnaPts[0] : new T.Vector3(bubbleCenter - 0.4, -0.15, 0.22);
@@ -374,15 +374,23 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
       ));
     }
     if (isEuk && rnaPts.length >= 6) {
-      const c1 = Math.max(2, Math.floor(rnaPts.length * 0.36));
-      const c2 = Math.max(c1 + 2, Math.floor(rnaPts.length * 0.68));
-      updateCurveTubeGeometry(T, A.rnaExon1Tube, rnaPts.slice(0, c1 + 1), 0.10, 18, 8);
-      if (splicedT < 0.85) {
-        updateCurveTubeGeometry(T, A.rnaIntronTube, rnaPts.slice(c1, c2 + 1), 0.095 * (1 - splicedT * 0.4), 16, 8);
+      const c1 = Math.max(2, Math.floor(rnaPts.length * (ud.altSplice ? 0.28 : 0.36)));
+      const c2 = Math.max(c1 + 2, Math.floor(rnaPts.length * (ud.altSplice ? 0.74 : 0.68)));
+      const ex1Pts = rnaPts.slice(0, c1 + 1);
+      const ex2Pts = rnaPts.slice(c2).map((pt) => pt.clone().lerp(rnaPts[c1], splicedT * 0.45));
+      updateCurveTubeGeometry(T, A.rnaExon1Tube, ex1Pts, 0.10, 18, 8);
+      if (splicedT < 0.88) {
+        // Arqueamento físico real do íntron em forma de ômega/Lariat antes da excisão!
+        const intPts = rnaPts.slice(c1, c2 + 1).map((pt, idx, arr) => {
+          const fu = arr.length > 1 ? idx / (arr.length - 1) : 0.5;
+          const arch = Math.sin(fu * Math.PI) * (0.25 + splicedT * 1.15);
+          return new T.Vector3(pt.x, pt.y + arch, pt.z + Math.sin(fu * Math.PI) * 0.32 * splicedT);
+        });
+        updateCurveTubeGeometry(T, A.rnaIntronTube, intPts, 0.095 * (1 - splicedT * 0.35), 16, 8);
       } else {
         A.rnaIntronTube.visible = false;
       }
-      updateCurveTubeGeometry(T, A.rnaExon2Tube, rnaPts.slice(c2), 0.10, 18, 8);
+      updateCurveTubeGeometry(T, A.rnaExon2Tube, ex2Pts, 0.10, 18, 8);
     } else {
       updateCurveTubeGeometry(T, A.rnaExon1Tube, rnaPts, 0.10, 36, 8);
       A.rnaIntronTube.visible = false;
@@ -397,10 +405,10 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
       enterOffset: [-1.4, 1.8, 0.6]
     });
 
-    // Spliceossomo + Laço Lariat entrando sobre o íntron e flutuando para fora após excisão
+    // Spliceossomo + Laço Lariat entrando sobre o íntron a partir de spliceInit e flutuando após excisão
     if (isEuk) {
       const spAnchor = rnaPts[Math.floor(rnaPts.length * 0.52)] || capTarget;
-      const spEnter = smoothstep(spliceStep - 0.9, spliceStep, step);
+      const spEnter = smoothstep(spliceStep - 1.1, spliceStep - 0.1, step);
       const spFloat = smoothstep(spliceStep + 0.8, maxStep, step);
       applyActorPresence(A.spliceGroup, spEnter, 0, {
         basePos: [spAnchor.x, spAnchor.y + 0.55 + spFloat * 1.15, spAnchor.z + 0.15],

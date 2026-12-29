@@ -858,7 +858,8 @@ test('Rodada L4 & K2: HBB real c.47G>A (p.Trp16*), Gel Ferguson/PAGE/Dupla, qPCR
   assert.match(progMd, /Genética Molecular:\*\* 80%/);
 
   const swSrc = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v169/);
+  const swVer1 = Number(swSrc.match(/protein-synthesis-beta-v(\d+)/)?.[1] || 0);
+  assert.ok(swVer1 >= 169, `sw.js deve estar em >= v169, obteve v${swVer1}`);
   assert.ok(swSrc.includes('./assets/js/beta/settings_modal.js'));
   assert.ok(swSrc.includes('./assets/js/beta/studio_transport.js'));
   assert.ok(swSrc.includes('./assets/js/beta/dna_glyphs.js'));
@@ -1664,7 +1665,8 @@ test('Rodada 5: Modularização estrutural (< 1.250 linhas em todo assets/js/bet
   assert.ok(betaJsFiles.length >= 45, `Esperava >= 45 arquivos em assets/js/beta, encontrou ${betaJsFiles.length}`);
 
   const swSrc = fs.readFileSync('sw.js', 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v169/);
+  const swVer2 = Number(swSrc.match(/protein-synthesis-beta-v(\d+)/)?.[1] || 0);
+  assert.ok(swVer2 >= 169, `sw.js deve estar em >= v169, obteve v${swVer2}`);
 
   const offenders = [];
   const missingFromSw = [];

@@ -21,7 +21,8 @@ const ROOT = path.resolve(__dirname, '../..');
 
 test('v147: i18n.js suporta tradução multilinha (\\n), rótulos com ":" e cache-buster ?v=v147', async () => {
   const i18nSrc = fs.readFileSync(path.join(ROOT, 'assets/js/beta/core/i18n.js'), 'utf8');
-  assert.match(i18nSrc, /I18N_REV\s*=\s*'v169'/);
+  const i18nRev = Number(i18nSrc.match(/I18N_REV\s*=\s*'v(\d+)'/)?.[1] || 0);
+  assert.ok(i18nRev >= 169, `I18N_REV deve estar em >= v169, obteve v${i18nRev}`);
   assert.match(i18nSrc, /\?v=\$\{I18N_REV\}/);
 
   const i18n = await import('../../assets/js/beta/core/i18n.js');
@@ -108,7 +109,8 @@ test('v147: correções científicas — wobble mitocondrial UGU/UGC, CYP2C19 PG
 
 test('v147: sw.js usa CACHE_STATIC sem cache-thrashing e admin.js aponta para /api/v1/admin/diagnostics', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.match(sw, /protein-synthesis-static-v169/);
+  const staticVer = Number(sw.match(/protein-synthesis-static-v(\d+)/)?.[1] || 0);
+  assert.ok(staticVer >= 169, `CACHE_STATIC deve estar em >= v169, obteve v${staticVer}`);
   assert.match(sw, /caches\.open\(CACHE_STATIC\)/);
 
   const sessClient = fs.readFileSync(path.join(ROOT, 'assets/js/beta/core/session_client.js'), 'utf8');

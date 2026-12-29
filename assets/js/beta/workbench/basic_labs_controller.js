@@ -24,6 +24,7 @@ import { exportSvgAsPng, serializeStandaloneSvg, downloadBlob, numInput, showBet
 import { bindAccessibleTablist } from '../a11y_tts.js';
 import { enforceUppercaseInput } from './molecular_controller.js';
 import { $ } from '../core/dom_utils.js';
+import { hydrateIcons } from '../icons.js';
 
 export function createBasicLabsController({
   state,
@@ -49,11 +50,12 @@ export function createBasicLabsController({
     const getCrispr3dPayload = () => ({
       target: lastCrisprTarget,
       nuclease: $('crispr-nuclease')?.value || lastCrisprTarget?.nuclease || 'cas9',
-      mismatches: [...crisprMismatches]
+      mismatches: [...crisprMismatches],
+      repairMode: document.querySelector('input[name="crispr-mode"]:checked')?.value || 'nhej'
     });
     const ensureCrispr3dCtrl = async () => {
       if (crispr3dCtrl) return crispr3dCtrl;
-      const [{ createToggleable3dController }, { createMolMaterialBank }, { buildCrispr3dScene, updateCrispr3dFrame }] = await Promise.all([
+      const [{ createToggleable3dController }, { createMolMaterialBank }, { buildCrispr3dScene, getCrispr3dTopologyKey, updateCrispr3dState, updateCrispr3dFrame }] = await Promise.all([
         import('../three/mol_stage_3d.js'),
         import('../three/mol_materials_3d.js'),
         import('../three/scene_crispr_3d.js')
@@ -65,6 +67,8 @@ export function createBasicLabsController({
         prefix: 'crispr-3d',
         ariaLabel: 'Complexo CRISPR-Cas9 / Cas12a 3D interativo (arraste para girar, rolagem para zoom)',
         buildScene: buildCrispr3dScene,
+        getTopologyKey: getCrispr3dTopologyKey,
+        updateState: updateCrispr3dState,
         onFrame: updateCrispr3dFrame,
         onPick: (meta) => {
           if (meta?.kind === 'crispr_mm' && Number.isInteger(meta.protoIdx)) {
@@ -379,7 +383,51 @@ export function createBasicLabsController({
     renderEpistasis();
 
     let unbindCoDrag = null;
+    let link3dCtrl = null;
+    const getLink3dPayload = () => ({ mode: 'crossover', cmDist: Math.round(Number($('link-r')?.value ?? 0.2) * 100) });
+    const ensureLinkage3dBtn = () => {
+      const host = $('link-crossover-svg');
+      if (!host || $('link-view-3d-btn')) return;
+      const bar = document.createElement('div');
+      bar.className = 'wb-compare-group u-mb-6';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'link-view-3d-btn';
+      btn.className = 'beta-btn-mini prot-view-3d-btn';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span>';
+      bar.appendChild(btn);
+      hydrateIcons(bar);
+      host.insertAdjacentElement('beforebegin', bar);
+      const stg = document.createElement('div');
+      stg.id = 'link-stage-3d';
+      stg.className = 'three-stage-host is-compact u-mb-8';
+      stg.hidden = true;
+      host.insertAdjacentElement('afterend', stg);
+      btn.addEventListener('click', async () => {
+        if (!link3dCtrl) {
+          const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromosome3dScene, getChromosome3dTopologyKey, updateChromosome3dFrame }] = await Promise.all([
+            import('../three/mol_stage_3d.js'),
+            import('../three/mol_materials_3d.js'),
+            import('../three/scene_chromosome_3d.js')
+          ]);
+          link3dCtrl = createToggleable3dController({
+            viewBtn: btn,
+            stage3dEl: stg,
+            hideEl: host,
+            prefix: 'link-3d',
+            ariaLabel: 'Crossing-over 3D (Quíasma)',
+            buildScene: buildChromosome3dScene,
+            getTopologyKey: getChromosome3dTopologyKey,
+            onFrame: updateChromosome3dFrame,
+            createMatBank: createMolMaterialBank
+          });
+        }
+        link3dCtrl.toggle(getLink3dPayload());
+      });
+    };
     const renderLinkage = () => {
+      ensureLinkage3dBtn();
       const r = Number($('link-r')?.value ?? 0.2);
       const phase = $('link-phase')?.value || 'coupling';
       const cross = $('link-cross')?.value || 'testcross';
@@ -389,6 +437,7 @@ export function createBasicLabsController({
         $('link-r-val').textContent = isUnlinked ? '50% recomb. (indep.)' : `${res.recombPct}% recomb. (${res.recombPct} u.m. brutas)`;
       }
       renderCrossingOverSvg($('link-crossover-svg'), r, phase);
+      if (link3dCtrl?.getMode() === '3d') link3dCtrl.render(getLink3dPayload());
       unbindCoDrag?.();
       unbindCoDrag = null;
       const coSvg = $('link-crossover-svg')?.querySelector('svg');
@@ -943,10 +992,50 @@ export function createBasicLabsController({
         philaBox.hidden = !isPhila;
         if (isPhila) {
           import('../clinical_triad_visuals.js').then((m) => m.renderPhiladelphiaTranslocSvg?.($('karyo-phila-stage'), { progress: 1 })).catch(() => {});
+          ensurePhila3dBtn();
         }
       }
     };
     let philaLoop = null;
+    let phila3dCtrl = null;
+    const ensurePhila3dBtn = () => {
+      const host = $('karyo-phila-stage');
+      if (!host || $('karyo-phila-3d-btn')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'karyo-phila-3d-btn';
+      btn.className = 'beta-btn-mini prot-view-3d-btn';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span>';
+      hydrateIcons(btn);
+      $('karyo-phila-anim-btn')?.insertAdjacentElement('afterend', btn);
+      const stg = document.createElement('div');
+      stg.id = 'karyo-phila-stage-3d';
+      stg.className = 'three-stage-host is-compact u-mt-6';
+      stg.hidden = true;
+      host.insertAdjacentElement('afterend', stg);
+      btn.addEventListener('click', async () => {
+        if (!phila3dCtrl) {
+          const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromosome3dScene, getChromosome3dTopologyKey, updateChromosome3dFrame }] = await Promise.all([
+            import('../three/mol_stage_3d.js'),
+            import('../three/mol_materials_3d.js'),
+            import('../three/scene_chromosome_3d.js')
+          ]);
+          phila3dCtrl = createToggleable3dController({
+            viewBtn: btn,
+            stage3dEl: stg,
+            hideEl: host,
+            prefix: 'phila-3d',
+            ariaLabel: 'Translocação t(9;22) Filadélfia 3D',
+            buildScene: buildChromosome3dScene,
+            getTopologyKey: getChromosome3dTopologyKey,
+            onFrame: updateChromosome3dFrame,
+            createMatBank: createMolMaterialBank
+          });
+        }
+        phila3dCtrl.toggle({ mode: 'philadelphia' });
+      });
+    };
     $('karyo-phila-anim-btn')?.addEventListener('click', () => {
       Promise.all([import('../core/explorable_runtime.js'), import('../clinical_triad_visuals.js')]).then(([{ createSimLoop, prefersReducedMotion }, { renderPhiladelphiaTranslocSvg }]) => {
         if (philaLoop?.isPlaying()) { philaLoop.pause(); return; }
@@ -963,7 +1052,48 @@ export function createBasicLabsController({
         philaLoop.play();
       }).catch(() => {});
     });
+    let meiosis3dCtrl = null;
+    const ensureMeiosis3dBtn = () => {
+      const host = $('karyo-meiosis-svg');
+      if (!host || $('karyo-meiosis-3d-btn')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'karyo-meiosis-3d-btn';
+      btn.className = 'beta-btn-mini prot-view-3d-btn';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span>';
+      hydrateIcons(btn);
+      $('karyo-meiosis-png-btn')?.insertAdjacentElement('beforebegin', btn);
+      const stg = document.createElement('div');
+      stg.id = 'karyo-meiosis-stage-3d';
+      stg.className = 'three-stage-host is-compact u-mt-6';
+      stg.hidden = true;
+      host.insertAdjacentElement('afterend', stg);
+      btn.addEventListener('click', async () => {
+        if (!meiosis3dCtrl) {
+          const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromosome3dScene, getChromosome3dTopologyKey, updateChromosome3dFrame }] = await Promise.all([
+            import('../three/mol_stage_3d.js'),
+            import('../three/mol_materials_3d.js'),
+            import('../three/scene_chromosome_3d.js')
+          ]);
+          meiosis3dCtrl = createToggleable3dController({
+            viewBtn: btn,
+            stage3dEl: stg,
+            hideEl: host,
+            prefix: 'meiosis-3d',
+            ariaLabel: 'Meiose e Não-Disjunção 3D',
+            buildScene: buildChromosome3dScene,
+            getTopologyKey: getChromosome3dTopologyKey,
+            onFrame: updateChromosome3dFrame,
+            createMatBank: createMolMaterialBank
+          });
+        }
+        const phase = $('karyo-meiosis-phase')?.value || 'meiosis1';
+        meiosis3dCtrl.toggle({ mode: 'meiosis', phase });
+      });
+    };
     const renderMeiosis = () => {
+      ensureMeiosis3dBtn();
       const phase = $('karyo-meiosis-phase')?.value || 'meiosis1';
       const origin = $('karyo-meiosis-origin')?.value || 'maternal';
       const compareSplit = Boolean($('karyo-meiosis-compare')?.checked);
@@ -972,6 +1102,9 @@ export function createBasicLabsController({
         import('../clinical_triad_visuals.js').then((m) => m.renderMeiosisSplitCompareSvg?.($('karyo-meiosis-svg'), origin)).catch(() => {});
       } else {
         renderMeiosisSvg($('karyo-meiosis-svg'), phase, origin, sim);
+      }
+      if (meiosis3dCtrl?.getMode() === '3d') {
+        meiosis3dCtrl.render({ mode: 'meiosis', phase });
       }
       if ($('karyo-meiosis-out')) {
         $('karyo-meiosis-out').textContent = `Gametas: ${sim.gametes.join(' | ')} → Fecundação (n): ${sim.zygotes}`;

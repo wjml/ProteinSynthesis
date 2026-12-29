@@ -1244,7 +1244,13 @@
     "Proteína": "단백질",
     "Éxon 1 / 2": "엑손 1 / 2",
     "Íntron / Lariat": "인트론 / 올가미",
-    "Grupo Fosfato (PO₄⁻)": "인산기 (PO₄⁻)"
+    "Grupo Fosfato (PO₄⁻)": "인산기 (PO₄⁻)",
+    "Topologia 3D": "3D 위상",
+    "Quiralidade L/D": "L/D 카이랄성",
+    "Exportar PNG": "PNG 내보내기",
+    "Exportar imagem PNG 3D": "3D PNG 이미지 내보내기",
+    "Visualizar topologia do plasmídeo (cccDNA / relaxado / linear) em 3D": "플라스미드 위상(cccDNA/이완/선형)을 3D로 보기",
+    "Ocultar 3D": "3D 숨기기"
   },
   "patterns": [
     [

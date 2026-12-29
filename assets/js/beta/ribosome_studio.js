@@ -280,6 +280,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
   let ribo3dCtrl = null;
   const getRibo3dPayload = (stepIdx = ribo.idx, subPhase = 1, opts = {}) => ({
     org: ribo.org,
+    polysome: ribo.polysome,
     stepIdx,
     subPhase,
     steps: ribo.steps,

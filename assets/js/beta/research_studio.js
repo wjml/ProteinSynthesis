@@ -33,6 +33,7 @@ import {
 } from './research_engines.js';
 import { convertCodingToTemplate } from './bio.js';
 import { elSvg } from './core/svg_export.js';
+import { hydrateIcons } from './icons.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -268,6 +269,53 @@ export function initResearchStudio({
       'pcr-primer-len', 'pcr-na-mm', 'pcr-mg-mm', 'pcr-dntp-mm', 'pcr-primer-nm', 'pcr-ta-override', 'pcr-cycles',
       'gel-enzyme-select', 'gel-enzyme2-select', 'gel-topology-select', 'gel-pct-input', 'gel-ladder-select', 'gel-runtime-min', 'gel-het-lane'
     ].forEach(id => $(id)?.addEventListener('change', renderPcrAndGel));
+    // Preview 3D opcional da topologia de plasmídeo (cccDNA / Nicked / Linear) preservando o Gel 2D + régua Rf (E7)
+    let gelTopo3dCtrl = null;
+    const getGelTopoPayload = () => ({ mode: 'topology', topology: $('gel-topology-select')?.value || 'linear' });
+    const gelTopoSel = $('gel-topology-select');
+    if (gelTopoSel && !$('gel-topo-3d-btn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'gel-topo-3d-btn';
+      btn.className = 'beta-btn-mini prot-view-3d-btn';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.title = 'Visualizar topologia do plasmídeo (cccDNA / relaxado / linear) em 3D';
+      btn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>Topologia 3D</span>';
+      hydrateIcons(btn);
+      gelTopoSel.insertAdjacentElement('afterend', btn);
+      const stg = document.createElement('div');
+      stg.id = 'gel-topo-stage-3d';
+      stg.className = 'three-stage-host is-compact u-mt-8 u-mb-8';
+      stg.hidden = true;
+      $('gel-svg-host')?.insertAdjacentElement('afterend', stg);
+      btn.addEventListener('click', async () => {
+        if (!gelTopo3dCtrl) {
+          const [{ createToggleable3dController }, { createMolMaterialBank }, { buildPlasmid3dScene, getPlasmid3dTopologyKey, updatePlasmid3dFrame }] = await Promise.all([
+            import('./three/mol_stage_3d.js'),
+            import('./three/mol_materials_3d.js'),
+            import('./three/scene_plasmid_3d.js')
+          ]);
+          gelTopo3dCtrl = createToggleable3dController({
+            viewBtn: btn,
+            stage3dEl: stg,
+            hideEl: null,
+            preserveBtnText: true,
+            btnText3d: 'Topologia 3D',
+            btnText2d: 'Ocultar 3D',
+            prefix: 'gel-topo-3d',
+            ariaLabel: 'Topologia de Plasmídeo 3D interativa (cccDNA / Nicked / Linear)',
+            buildScene: buildPlasmid3dScene,
+            getTopologyKey: getPlasmid3dTopologyKey,
+            onFrame: updatePlasmid3dFrame,
+            createMatBank: createMolMaterialBank
+          });
+        }
+        gelTopo3dCtrl.toggle(getGelTopoPayload());
+      });
+      gelTopoSel.addEventListener('change', () => {
+        if (gelTopo3dCtrl?.getMode() === '3d') gelTopo3dCtrl.render(getGelTopoPayload());
+      });
+    }
     $('pcr-load-hbb294-btn')?.addEventListener('click', () => {
       useHbbDiagnostic = !useHbbDiagnostic;
       $('pcr-load-hbb294-btn')?.classList.toggle('active', useHbbDiagnostic);

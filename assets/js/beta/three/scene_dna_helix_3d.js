@@ -28,7 +28,7 @@ const COMP = { A: 'T', T: 'A', C: 'G', G: 'C' };
 
 export function getReplication3dTopologyKey(opts = {}) {
   const seq = (String(opts.dna || '').replace(/[^ATCG]/gi, '').toUpperCase() || 'TACAAACTGCTAGACTGTAA').slice(0, 36);
-  return `${seq}|${opts.org || 'prok'}|${opts.trombone !== false ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
+  return `${seq}|${opts.org || 'prok'}|${opts.trombone !== false ? 1 : 0}|${opts.eukCtx || 'internal'}|${opts.detailLevel || 'intermediate'}`;
 }
 
 export function buildReplication3dScene(THREE, opts = {}, matBank) {
@@ -37,6 +37,8 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
     wildDna = '',
     progress = 0,
     org = 'prok',
+    eukCtx = 'internal',
+    forkDir = 'right',
     trombone = true,
     mismatchCol = -1,
     detailLevel = 'intermediate'
@@ -90,23 +92,53 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
     group.add(poInst);
   }
 
-  // Anéis de tensão torsional (+ΔLk) entre Forquilha e Topoisomerase
+  // Fita helicoidal orgânica de tensão torsional (+ΔLk) entre Forquilha e Topoisomerase (sem aros de arame!)
   const torsionGroup = new THREE.Group();
   const torsionRings = [];
-  const torMat = matBank.makeBioDomainMat(pal.supercoil || '#ea580c', {
-    roughness: 0.28,
-    emissive: pal.supercoil || '#ea580c',
-    emissiveIntensity: 0.35,
-    vertexColors: false
+  const torMat = matBank.makeEnzymeShell(pal.supercoil || '#ea580c', {
+    rimHex: pal.warn || '#f59e0b',
+    opacity: 0.34
   });
-  for (let k = 0; k < 3; k++) {
-    const tr = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.048, 8, 24), torMat);
-    tr.rotation.y = Math.PI / 2;
-    torsionGroup.add(tr);
-    torsionRings.push(tr);
-  }
+  const torTube = new THREE.Mesh(new THREE.BufferGeometry(), torMat);
+  torsionGroup.add(torTube);
+  torsionRings.push(torTube);
   torsionGroup.visible = false;
   group.add(torsionGroup);
+
+  // Setas direcionais 5'->3' nas pontas nascentes Líder e Tardia
+  const dirArrowGeo = new THREE.CylinderGeometry(0.01, 0.16, 0.36, 8);
+  const leadArrow = new THREE.Mesh(dirArrowGeo, matBank.chains[0]);
+  leadArrow.rotation.z = -Math.PI / 2;
+  leadArrow.visible = false;
+  const lagArrow = new THREE.Mesh(dirArrowGeo, matBank.chains[2]);
+  lagArrow.rotation.z = Math.PI / 2;
+  lagArrow.visible = false;
+  group.add(leadArrow, lagArrow);
+
+  // Telomerase (TERT + molde RNA TERC) no modo telômero eucarioto
+  let telomeraseGroup = null;
+  if (isEuk && eukCtx === 'telomere') {
+    telomeraseGroup = new THREE.Group();
+    const tertBody = new THREE.Mesh(
+      buildOrganicSurfaceGeometry(THREE, [
+        { dir: [0.8, 0.5, 0], r: 0.72, sharp: 1.8 },
+        { dir: [-0.7, -0.5, 0.2], r: 0.65, sharp: 1.8 }
+      ], isBasic ? 1 : 2),
+      matBank.makeBioDomainMat(pal.warn, { roughness: 0.36, sheen: 0.45, vertexColors: true })
+    );
+    tertBody.userData = {
+      pickable: true,
+      pickMeta: {
+        kind: 'telomerase',
+        label: 'Telomerase (TERT + RNA TERC · repetições TTAGGG)',
+        title: 'Telomerase (TERT + TERC)',
+        subtitle: 'Problema da replicação terminal (eucariotos)',
+        body: 'Transcriptase reversa especializada que alonga a extremidade 3\' telomérica (TTAGGG) usando seu próprio molde de RNA (TERC).'
+      }
+    };
+    telomeraseGroup.add(tertBody);
+    group.add(telomeraseGroup);
+  }
 
   // Atores do Replissoma Esculpido
   const helicaseGroup = buildHelicaseRingGroup(THREE, matBank, { isEuk, detailLevel });
@@ -218,6 +250,9 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
 
   group.add(helicaseGroup, topoGroup, polLeadGroup, polLagGroup, loaderMesh, primaseGroup, ligaseGroup);
 
+  const originAnchor = new THREE.Object3D();
+  group.add(originAnchor);
+
   group.userData = {
     _THREE: THREE,
     _matBank: matBank,
@@ -225,6 +260,8 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
     wildDna,
     n,
     org,
+    eukCtx,
+    forkDir,
     isEuk,
     trombone,
     detailLevel,
@@ -237,7 +274,7 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
     actors: {
       topTube, botTube, leadTube, lagTube, tromboneTube, primerTube,
       purInst, pyrInst, hbInst, poInst,
-      torsionGroup, torsionRings,
+      torsionGroup, torsionRings, torTube, leadArrow, lagArrow, telomeraseGroup, originAnchor,
       helicaseGroup, topoGroup, polLeadGroup, polLagGroup, loaderMesh, primaseGroup, ligaseGroup,
       ssbMeshes, dntpDots, mutMarker
     },
@@ -246,7 +283,7 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
       { id: 'dna-pol', anchor: polLeadGroup, offset: [0, -1.1, 0], label: isEuk ? 'Pol ε/δ + PCNA' : 'Pol III + β-clamp', basicLabel: 'DNA Polimerase', colorHex: pal.strandLead, priority: 1 },
       { id: 'dna-topo', anchor: topoGroup, offset: [0, 1.35, 0], label: isEuk ? 'Topoisomerase (+ΔLk)' : 'DNA Girase (+ΔLk)', colorHex: '#eab308', priority: 2 },
       { id: 'dna-prim', anchor: primaseGroup, offset: [0, 0.85, 0], label: isEuk ? 'Pol α-Primase' : 'Primase DnaG', colorHex: pal.success, priority: 3 },
-      { id: 'dna-ori', anchor: [-(n - 1) * 0.28, 1.15, 0.2], label: isEuk ? 'Origem (ORC · B-DNA)' : 'Origem (oriC · B-DNA)', basicLabel: 'Início (B-DNA)', colorHex: pal.accent, priority: 2 },
+      { id: 'dna-ori', anchor: originAnchor, offset: [0, 0.55, 0], label: isEuk ? 'Origem (ORC · B-DNA)' : 'Origem (oriC · B-DNA)', basicLabel: 'Início (B-DNA)', colorHex: pal.accent, priority: 2 },
       { id: 'dna-bp', anchor: [1.2, -1.1, 0.3], label: 'Purina (58%) · Pirimidina (42%)', basicLabel: 'Pares de Bases', colorHex: pal.strandLead, priority: 3 }
     ],
     legend: [
@@ -287,17 +324,21 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
   ud.progress = p;
   ud.mismatchCol = mismatchCol;
 
-  const dx = 0.56;
+  const dx = 0.64;
   const xOrigin = -(n - 1) * dx * 0.5;
   const xMax = xOrigin + (n - 1) * dx;
   const helixR = 0.94;
   const phaseGap = 2.25;
 
+  // Respeitar direção da forquilha (esquerda vs direita)
+  const dirSign = (opts.forkDir || ud.forkDir) === 'left' ? -1 : 1;
+  group.scale.x = dirSign;
+
   // Progresso 100% contínuo: 0..1 entrada na origem; 1..(n+1) abertura contínua; >n+1 maturação Okazaki
   const entryT = smoothstep(0, 1, p);
   const forkFloat = clamp(Math.max(0, p - 1), 0, n + 1.5);
   const forkX = xOrigin + clamp(forkFloat, 0, n - 0.5) * dx;
-  const topoX = Math.min(xMax, forkX + 2.65);
+  const topoX = Math.min(xMax, forkX + 3.05);
   const matT = remap(p, n + 0.5, n + 3.5);
   const forkDoneExit = remap(p, n + 1.0, n + 2.8);
 
@@ -492,15 +533,41 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
     A.primerTube.visible = false;
   }
 
-  // Anéis de tensão torsional (+ΔLk) visíveis entre Forquilha e Topoisomerase
+  // Onda helicoidal de tensão torsional (+ΔLk) entre Forquilha e Topoisomerase
   const strainSpan = topoX - forkX;
   const showStrain = entryT > 0.15 && strainSpan > 1.15 && forkDoneExit < 0.8;
   A.torsionGroup.visible = showStrain;
-  if (showStrain) {
-    A.torsionRings.forEach((r, idx) => {
-      const f = (idx + 1) / (A.torsionRings.length + 1);
-      r.position.set(forkX + strainSpan * f, 0, 0);
-    });
+  if (showStrain && A.torTube) {
+    const tPts = [];
+    for (let k = 0; k <= 20; k++) {
+      const f = k / 20;
+      const ang = f * Math.PI * 5.2 + p * 0.7;
+      tPts.push(new T.Vector3(forkX + 0.35 + f * (strainSpan - 0.65), Math.cos(ang) * 1.12, Math.sin(ang) * 1.12));
+    }
+    updateCurveTubeGeometry(T, A.torTube, tPts, 0.055, 32, 7);
+  }
+
+  // Ancorar rótulo de Origem exatamente no primeiro par da fita parental
+  if (A.originAnchor && topPts.length) {
+    A.originAnchor.position.copy(topPts[0]);
+  }
+  // Setas direcionais 5'->3' nas extremidades nascentes
+  if (A.leadArrow) {
+    A.leadArrow.visible = leadPts.length >= 2 && forkDoneExit < 0.85;
+    if (A.leadArrow.visible) A.leadArrow.position.copy(leadPts[leadPts.length - 1]).add(new T.Vector3(0.28, 0, 0));
+  }
+  if (A.lagArrow) {
+    A.lagArrow.visible = lagPts.length >= 2 && forkDoneExit < 0.85;
+    if (A.lagArrow.visible) A.lagArrow.position.copy(lagPts[0]).add(new T.Vector3(-0.28, 0, 0));
+  }
+  if (A.telomeraseGroup) {
+    A.telomeraseGroup.position.set(xMax + 0.9, -0.45, 0.25);
+  }
+  // Atualizar focusPresets dinamicamente acompanhando o avanço da forquilha!
+  if (Array.isArray(ud.focusPresets) && ud.focusPresets.length >= 4) {
+    ud.focusPresets[1].target = [forkX * dirSign, 0, 0];
+    ud.focusPresets[2].target = [(forkX - 1.45) * dirSign, 0, 0];
+    ud.focusPresets[3].target = [topoX * dirSign, 0, 0];
   }
 
   // Posicionamento & Entrada/Saída Coreografada de TODAS as Enzimas do Replissoma
@@ -516,7 +583,7 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
     exitOffset: [3.2, 1.8, 0]
   });
 
-  const leadAnchor = leadPts.length ? leadPts[leadPts.length - 1] : new T.Vector3(forkX - 1.0, -1.65, 0.18);
+  const leadAnchor = leadPts.length ? leadPts[leadPts.length - 1].clone().add(new T.Vector3(-0.45, 0, 0)) : new T.Vector3(forkX - 1.45, -1.65, 0.18);
   const polEnter = smoothstep(0.6, 1.8, p);
   applyActorPresence(A.polLeadGroup, polEnter, forkDoneExit, {
     basePos: [leadAnchor.x, leadAnchor.y, leadAnchor.z],
@@ -524,7 +591,7 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
     exitOffset: [0, -2.8, 0.4]
   });
 
-  const lagAnchor = lagPts.length ? lagPts[lagPts.length - 1] : new T.Vector3(forkX - 1.35, 1.65, -0.16);
+  const lagAnchor = lagPts.length ? lagPts[lagPts.length - 1].clone().add(new T.Vector3(-0.45, 0, 0)) : new T.Vector3(forkX - 1.80, 1.65, -0.16);
   const lagPolEnter = smoothstep(1.4, 2.6, p);
   applyActorPresence(A.polLagGroup, lagPolEnter, forkDoneExit, {
     basePos: [lagAnchor.x, lagAnchor.y, lagAnchor.z],

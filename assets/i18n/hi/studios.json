@@ -1244,7 +1244,13 @@
     "Proteína": "प्रोटीन",
     "Éxon 1 / 2": "एक्सॉन 1 / 2",
     "Íntron / Lariat": "इंट्रॉन / लैरिएट",
-    "Grupo Fosfato (PO₄⁻)": "फॉस्फेट समूह (PO₄⁻)"
+    "Grupo Fosfato (PO₄⁻)": "फॉस्फेट समूह (PO₄⁻)",
+    "Topologia 3D": "3D टोपोलॉजी",
+    "Quiralidade L/D": "L/D काइरेलिटी",
+    "Exportar PNG": "PNG निर्यात करें",
+    "Exportar imagem PNG 3D": "3D PNG छवि निर्यात करें",
+    "Visualizar topologia do plasmídeo (cccDNA / relaxado / linear) em 3D": "प्लाज्मिड टोपोलॉजी (cccDNA / रिलैक्स्ड / लीनियर) को 3D में देखें",
+    "Ocultar 3D": "3D छिपाएँ"
   },
   "patterns": [
     [

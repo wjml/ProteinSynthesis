@@ -64,6 +64,7 @@ export function initAtlasStudio({
   loadCodingDemo
 }) {
   let currentAtlasCh = 'dogma';
+  let atlas3dBridge = null;
 
   // Camada Raio-X do Atlas (Macro / Meso / Micro · Onda 3 · v156)
   const applyAtlasPeel = (mode = 'micro') => {
@@ -101,6 +102,7 @@ export function initAtlasStudio({
     if ($('atlas-inline-pheno')) $('atlas-inline-pheno').textContent = info[2];
     if ($('atlas-inline-adv')) $('atlas-inline-adv').textContent = info[3];
     renderDiseaseSvg($('atlas-disease-svg'), dKey, isMut, { deoxy: hbsDeoxy });
+    atlas3dBridge?.updateAtlas3dIfActive?.('diseases', { diseaseKey: dKey, isMut, deoxy: hbsDeoxy });
   };
   $('atlas-disease-select')?.addEventListener('change', renderAtlasDisease);
   document.querySelectorAll('#atlas-hbs-oxy-bar [data-hbs-oxy]').forEach((btn) => {
@@ -155,8 +157,6 @@ export function initAtlasStudio({
     }
   });
 
-  let atlas3dBridge = null;
-
   // Cap. 1: Dogma Central da Biologia Molecular (Fluxo Geral + Visão Celular + Atalhos aos 4 Simuladores)
   let dogmaView = 'flow';
   let dogmaStage = 'replication';
@@ -199,11 +199,12 @@ export function initAtlasStudio({
       },
       onOpenSim: openDogmaSimulator
     });
+    const dogmaStageProgress = { replication: 14, transcription: 40, reverse: 42, translation: 74, folding: 95 };
     atlas3dBridge?.updateAtlas3dIfActive?.('dogma', {
-      phaseIdx: dogmaStage === 'transcription' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)),
+      phaseIdx: dogmaStage === 'transcription' || dogmaStage === 'reverse' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)),
       isEuk: dogmaView !== 'prok',
       showRt: dogmaStage === 'reverse',
-      progress: 0.5
+      progress: dogmaStageProgress[dogmaStage] ?? 14
     });
   };
   $('dogma-view-flow')?.addEventListener('click', () => { dogmaView = 'flow'; renderDogmaChapter(); });
@@ -527,6 +528,7 @@ export function initAtlasStudio({
       },
       captionHost: $('atlas-cyto-caption')
     });
+    atlas3dBridge?.updateAtlas3dIfActive?.('cytogen', { mode: cytoMode === 'philadelphia' ? 'philadelphia' : (cytoMode === 'robertsonian' ? 'robertsonian' : 'meiosis'), phase: cytoPhase, nondisjunction: cytoMode === 'ndj1' || cytoMode === 'ndj2' });
   };
   document.querySelectorAll('[data-atlas-cyto]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -568,6 +570,22 @@ export function initAtlasStudio({
       parpInhib: Boolean($('atlas-parp-drug')?.checked),
       imprintOrigin: $('atlas-imp-maternal')?.checked ? 'maternal' : 'paternal',
       captionHost: $('atlas-reg-caption')
+    });
+    const isAcet = Boolean($('atlas-chrom-acet')?.checked);
+    const lactose = Boolean($('atlas-lac-lactose')?.checked);
+    const glucose = Boolean($('atlas-lac-glucose')?.checked);
+    atlas3dBridge?.updateAtlas3dIfActive?.('regulation', {
+      atlasRegTab,
+      repressorBound: !lactose,
+      capActive: !glucose,
+      levelPct: lactose ? (!glucose ? 100 : 12) : 0,
+      trpHigh: Boolean($('atlas-trp-high')?.checked),
+      brcaMut: Boolean($('atlas-parp-brca')?.checked),
+      parpInhib: Boolean($('atlas-parp-drug')?.checked),
+      meth: isAcet ? 15 : 85,
+      acet: isAcet ? 85 : 15,
+      opennessPct: isAcet ? 82 : 22,
+      impKey: atlasRegTab === 'imprinting' ? ($('atlas-imp-maternal')?.checked ? 'angelman' : 'prader_willi') : 'normal_15q'
     });
   };
   document.querySelectorAll('#atlas-reg-tabs [data-atlas-reg]').forEach((btn) => {
@@ -656,6 +674,7 @@ export function initAtlasStudio({
       });
     }
     renderChargaffVisual($('chargaff-bar'), $('chargaff-helix-svg'), a, { animated: chargaffAnimated });
+    atlas3dBridge?.updateAtlas3dIfActive?.('dna', { pctA: a, form: 'B' });
   };
   $('chargaff-a')?.addEventListener('input', updateChargaff);
   $('chargaff-anim-toggle')?.addEventListener('click', () => {
@@ -926,11 +945,30 @@ export function initAtlasStudio({
   // Palcos "Explorar em 3D" sob demanda nos 5 capítulos moleculares do Atlas Vivo (v163)
   const mountAtlas3dTriggers = () => {
     const specs = [
-      { ch: 'dogma', hostId: 'atlas-dogma-svg', getPayload: () => ({ phaseIdx: dogmaStage === 'transcription' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)), isEuk: dogmaView !== 'prok', showRt: dogmaStage === 'reverse', progress: 0.5 }) },
-      { ch: 'dna', hostId: 'chargaff-helix-svg', getPayload: () => ({ dna: getCurrentDna?.() || 'ATGGCCCTGTGGATGCGCCTCCTG', progress: 10, org: 'euk' }) },
+      { ch: 'dogma', hostId: 'atlas-dogma-svg', getPayload: () => ({ phaseIdx: dogmaStage === 'transcription' || dogmaStage === 'reverse' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)), isEuk: dogmaView !== 'prok', showRt: dogmaStage === 'reverse', progress: ({ replication: 14, transcription: 40, reverse: 42, translation: 74, folding: 95 }[dogmaStage] ?? 14) }) },
+      { ch: 'dna', hostId: 'chargaff-helix-svg', getPayload: () => ({ pctA: Number($('chargaff-a')?.value || 28), form: 'B' }) },
       { ch: 'rna', hostId: 'atlas-splicing-diagram', getPayload: () => ({ org: 'euk', step: 6, phases: { spliceInit: 4, spliceLariat: 6, polyA: 8, done: 10 }, altSplice: Boolean($('atlas-splicing-alt')?.checked), rnaLen: 24 }) },
+      { ch: 'diseases', hostId: 'atlas-disease-svg', getPayload: () => ({ diseaseKey: $('atlas-disease-select')?.value || 'sickle', isMut: document.querySelector('.inline-allele-btn.active')?.dataset.allele === 'mut', deoxy: hbsDeoxy }) },
       { ch: 'crispr', hostId: 'atlas-crispr-svg', getPayload: () => ({ nuclease: 'cas9', target: { pam: 'TGG', strand: '+', nuclease: 'cas9' }, mismatches: [] }) },
-      { ch: 'regulation', hostId: 'atlas-reg-svg', getPayload: () => ({ meth: 20, acet: 80, opennessPct: 78, impKey: 'normal_15q' }) }
+      { ch: 'cytogen', hostId: 'atlas-cytogen-svg', getPayload: () => ({ mode: cytoMode === 'philadelphia' ? 'philadelphia' : (cytoMode === 'robertsonian' ? 'robertsonian' : 'meiosis'), phase: cytoPhase, nondisjunction: cytoMode === 'ndj1' || cytoMode === 'ndj2' }) },
+      { ch: 'regulation', hostId: 'atlas-reg-svg', getPayload: () => {
+        const isAcet = Boolean($('atlas-chrom-acet')?.checked);
+        const lactose = Boolean($('atlas-lac-lactose')?.checked);
+        const glucose = Boolean($('atlas-lac-glucose')?.checked);
+        return {
+          atlasRegTab,
+          repressorBound: !lactose,
+          capActive: !glucose,
+          levelPct: lactose ? (!glucose ? 100 : 12) : 0,
+          trpHigh: Boolean($('atlas-trp-high')?.checked),
+          brcaMut: Boolean($('atlas-parp-brca')?.checked),
+          parpInhib: Boolean($('atlas-parp-drug')?.checked),
+          meth: isAcet ? 15 : 85,
+          acet: isAcet ? 85 : 15,
+          opennessPct: isAcet ? 82 : 22,
+          impKey: atlasRegTab === 'imprinting' ? ($('atlas-imp-maternal')?.checked ? 'angelman' : 'prader_willi') : 'normal_15q'
+        };
+      } }
     ];
     specs.forEach(({ ch, hostId, getPayload }) => {
       const host = $(hostId);

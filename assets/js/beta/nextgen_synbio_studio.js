@@ -126,15 +126,61 @@ export function mountSynbioSubtab({ getContext, onApplyEditedDna, exportSvgAsPng
     exportSvgAsPng?.(caiSvgHost?.querySelector('svg'), 'otimizacao-codons-cai-proteinsynthesis.png');
   });
 
-  // Passo 2: Golden Gate (Type IIS)
+  // Passo 2: Golden Gate (Type IIS) + E7 Plasmídeo 3D lazy
   const ggSel = $('synbio-gg-preset');
   const ggSvgHost = $('synbio-gg-svg-host');
   const ggOut = $('synbio-gg-summary');
+  const ggPngBtn = $('synbio-gg-png-btn');
+  let gg3dCtrl = null;
+  let lastGg3dPayload = { mode: 'goldengate', valid: true, enzyme: 'BsaI', parts: [] };
+  let ggView3dBtn = $('synbio-gg-view-3d-btn');
+  let ggStage3d = $('synbio-gg-stage-3d');
+  if (ggPngBtn && !ggView3dBtn) {
+    ggView3dBtn = document.createElement('button');
+    ggView3dBtn.type = 'button';
+    ggView3dBtn.id = 'synbio-gg-view-3d-btn';
+    ggView3dBtn.className = 'beta-btn-mini prot-view-3d-btn';
+    ggView3dBtn.setAttribute('aria-pressed', 'false');
+    ggView3dBtn.title = 'Alternar entre 3D WebGL e 2D Vetorial';
+    ggView3dBtn.innerHTML = '<i class="fas fa-cubes" aria-hidden="true"></i> <span>3D</span>';
+    ggPngBtn.parentElement?.insertBefore(ggView3dBtn, ggPngBtn);
+    hydrateIcons(ggView3dBtn);
+  }
+  if (ggSvgHost && !ggStage3d) {
+    ggStage3d = document.createElement('div');
+    ggStage3d.id = 'synbio-gg-stage-3d';
+    ggStage3d.className = 'three-stage-host is-compact u-my-8';
+    ggStage3d.hidden = true;
+    ggSvgHost.insertAdjacentElement('afterend', ggStage3d);
+  }
+  ggView3dBtn?.addEventListener('click', async () => {
+    if (!gg3dCtrl) {
+      const [{ createToggleable3dController }, { createMolMaterialBank }, { buildPlasmid3dScene, getPlasmid3dTopologyKey, updatePlasmid3dFrame }] = await Promise.all([
+        import('./three/mol_stage_3d.js'),
+        import('./three/mol_materials_3d.js'),
+        import('./three/scene_plasmid_3d.js')
+      ]);
+      gg3dCtrl = createToggleable3dController({
+        viewBtn: ggView3dBtn,
+        stage3dEl: ggStage3d,
+        hideEl: ggSvgHost,
+        prefix: 'gg-3d',
+        ariaLabel: 'Plasmídeo Golden Gate 3D interativo (arraste para girar, rolagem para zoom)',
+        buildScene: buildPlasmid3dScene,
+        getTopologyKey: getPlasmid3dTopologyKey,
+        onFrame: updatePlasmid3dFrame,
+        createMatBank: createMolMaterialBank
+      });
+    }
+    gg3dCtrl.toggle(lastGg3dPayload);
+  });
   const runGoldenGate = () => {
     const key = ggSel?.value || 'moclo_valid';
     const preset = GOLDEN_GATE_PRESETS[key] || GOLDEN_GATE_PRESETS.moclo_valid;
     const res = simulateGoldenGateAssembly(preset.parts, { enzyme: preset.enzyme });
+    lastGg3dPayload = { mode: 'goldengate', valid: res.valid, enzyme: res.enzyme, parts: preset.parts };
     renderGoldenGatePlasmidSvg(ggSvgHost, res, preset.parts);
+    if (gg3dCtrl?.getMode() === '3d') gg3dCtrl.render(lastGg3dPayload);
     if (ggOut) {
       ggOut.textContent = res.valid
         ? `Plasmídeo circular montado (${res.lengthBp} pb, ${res.partCount} partes, ${res.enzyme}) sem sítios internos.`
@@ -143,7 +189,8 @@ export function mountSynbioSubtab({ getContext, onApplyEditedDna, exportSvgAsPng
   };
   $('synbio-gg-run-btn')?.addEventListener('click', runGoldenGate);
   ggSel?.addEventListener('change', runGoldenGate);
-  $('synbio-gg-png-btn')?.addEventListener('click', () => {
+  ggPngBtn?.addEventListener('click', () => {
+    if (gg3dCtrl?.exportPng('golden-gate-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Plasmídeo Golden Gate 3D')) return;
     exportSvgAsPng?.(ggSvgHost?.querySelector('svg'), 'golden-gate-plasmid-proteinsynthesis.png');
   });
 
@@ -234,7 +281,8 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
       rna: displayRes.rna || seqForFold,
       dotBracket: displayRes.dotBracket || '',
       pairs: displayRes.pairs || [],
-      tempC
+      tempC,
+      prefixLen
     };
     renderRnaFoldingSvg(host, displayRes, { tempC, prefixLen });
     if (rna3dCtrl?.getMode() === '3d') rna3dCtrl.render(lastFold3dPayload);

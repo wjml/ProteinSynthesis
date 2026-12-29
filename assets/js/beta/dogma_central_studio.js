@@ -577,6 +577,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     const curGrp = dogmaStage3d.getSceneGroup?.();
     if (curGrp && updateDogma3dState && topoKey && topoKey === dogmaLastTopoKey) {
       updateDogma3dState(curGrp, fullPayload, THREE, dogmaMatBank);
+      dogmaStage3d.refreshAnnotations?.(detailLevel);
     } else {
       dogmaLastTopoKey = topoKey;
       const grp = buildDogma3dScene(THREE, fullPayload, dogmaMatBank);
@@ -673,6 +674,14 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
             } else if (meta?.title || meta?.body || meta?.label) {
               dogmaStage3d?.showInspector?.({ title: meta.title || meta.label || '', subtitle: meta.subtitle || '', body: meta.body || '' });
             }
+          },
+          onFocusPresetCustom: (preset) => {
+            if (Number.isFinite(preset?.dogmaProgress)) {
+              animateTransition({ targetP: preset.dogmaProgress, dur: 360 });
+              dogmaStage3d?.focusOn({ target: preset.target, radius: preset.radius });
+              return true;
+            }
+            return false;
           },
           onHover: (meta, cx, cy) => {
             const tip = dogmaShell3d?.tooltipEl;
