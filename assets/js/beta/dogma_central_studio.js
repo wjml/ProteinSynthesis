@@ -28,7 +28,8 @@ import {
   isElementEffectivelyVisible,
   mountViewModeSwitch,
   wrapDualStagePair,
-  applyDualStageMode
+  applyDualStageMode,
+  cancelDualStageMorph
 } from './core/view_mode_3d.js';
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
 import { playFoldingChord } from './audio_synth.js';
@@ -614,8 +615,10 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     }
   };
 
+  let dogmaEnsureToken = 0;
   const ensureDogmaStageAndRender = async () => {
     if (!dogmaStage3dEl) return;
+    const token = ++dogmaEnsureToken;
     try {
       if (!dogmaThreeMods) {
         const [stageMod, matMod, dgMod] = await Promise.all([
@@ -623,6 +626,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
           import('./three/mol_materials_3d.js'),
           import('./three/scene_dogma_3d.js')
         ]);
+        if (token !== dogmaEnsureToken || !is3dVisible(dogmaViewMode)) return;
         dogmaThreeMods = {
           THREE: stageMod.THREE,
           createMolStage3d: stageMod.createMolStage3d,
@@ -989,6 +993,8 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     },
     pause: () => { stopPlay(); dogmaStage3d?.pause(); cancelAllTts(); },
     purgeStage: () => {
+      dogmaEnsureToken++;
+      cancelDualStageMorph(dogmaDualPair);
       stopPlay();
       disposeDogma3d();
       setDogmaViewMode('2d', { persist: false, animate: false });

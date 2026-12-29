@@ -67,6 +67,7 @@ export function createStudioTransport({
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    if (e.target?.closest?.('.three-stage-host')) return;
 
     if (e.code === 'Space' || e.key === ' ') {
       if (typeof onTogglePlay === 'function') {
@@ -110,6 +111,14 @@ export function createStudioTransport({
     if (val >= 0.5 && val <= 2) {
       speedMult = clampSpeedMult(val);
       onSpeedChange?.(speedMult);
+    } else if (val >= 100 && speedSelectEl.options?.length >= 2) {
+      const sorted = [...speedSelectEl.options].map((o) => Number(o.value)).filter((n) => n >= 100).sort((a, b) => b - a);
+      const idx = sorted.indexOf(val);
+      if (idx !== -1 && sorted.length >= 2) {
+        const ratio = idx / (sorted.length - 1);
+        speedMult = clampSpeedMult(0.5 + ratio * 1.5);
+        onSpeedChange?.(speedMult);
+      }
     }
   };
 

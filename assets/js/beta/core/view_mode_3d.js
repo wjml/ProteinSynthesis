@@ -216,6 +216,16 @@ export function wrapDualStagePair(el2d, el3d, { stackBoth = false } = {}) {
   return pair;
 }
 
+export function cancelDualStageMorph(pair) {
+  if (!pair || !pair.wrap) return;
+  pair._morphToken = (pair._morphToken || 0) + 1;
+  if (pair._morphTimer) {
+    clearTimeout(pair._morphTimer);
+    pair._morphTimer = 0;
+  }
+  pair.wrap.classList.remove('is-morphing', 'is-morph-to-3d', 'is-morph-to-2d', 'is-morph-to-both');
+}
+
 export function applyDualStageMode(pair, prevMode, nextMode, {
   animate = true,
   onBeforeShow3d,
@@ -229,13 +239,8 @@ export function applyDualStageMode(pair, prevMode, nextMode, {
   const next = normalizeViewMode(nextMode);
   const { wrap, el2d, el3d } = pair;
 
-  pair._morphToken = (pair._morphToken || 0) + 1;
+  cancelDualStageMorph(pair);
   const token = pair._morphToken;
-  if (pair._morphTimer) {
-    clearTimeout(pair._morphTimer);
-    pair._morphTimer = 0;
-  }
-  wrap.classList.remove('is-morphing', 'is-morph-to-3d', 'is-morph-to-2d', 'is-morph-to-both');
   wrap.dataset.viewMode = next;
 
   const canAnim = Boolean(animate && prev !== next && !isReducedMotion() && typeof window !== 'undefined');

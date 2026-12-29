@@ -40,23 +40,39 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
   inspector.setAttribute('role', 'region');
   inspector.setAttribute('aria-live', 'polite');
   inspector.hidden = true;
-  inspector.innerHTML = `<div class="three-ins-head"><strong id="${prefix}-3d-ins-title"></strong><button type="button" class="beta-btn-mini" id="${prefix}-3d-ins-close" aria-label="Fechar inspetor">✕</button></div><div class="mono three-ins-sub" id="${prefix}-3d-ins-sub"></div><p class="three-ins-body" id="${prefix}-3d-ins-body"></p>`;
+  inspector.innerHTML = `<div class="three-ins-head"><span class="three-ins-title-wrap"><span class="three-pin-dot" id="${prefix}-3d-ins-dot" hidden></span><strong id="${prefix}-3d-ins-title"></strong></span><button type="button" class="beta-btn-mini" id="${prefix}-3d-ins-close" aria-label="Fechar inspetor">✕</button></div><div class="mono three-ins-sub" id="${prefix}-3d-ins-sub"></div><p class="three-ins-body" id="${prefix}-3d-ins-body"></p>`;
   translateElementIfNeeded(inspector);
 
   hostEl.append(svgEl, pinsLayer, topBar, inspector);
 
+  const insDot = inspector.querySelector(`#${prefix}-3d-ins-dot`);
   const insTitle = inspector.querySelector(`#${prefix}-3d-ins-title`);
   const insSub = inspector.querySelector(`#${prefix}-3d-ins-sub`);
   const insBody = inspector.querySelector(`#${prefix}-3d-ins-body`);
-  inspector.querySelector(`#${prefix}-3d-ins-close`)?.addEventListener('click', () => {
+  let lastFocusEl = null;
+  let activePinBtn = null;
+  const hideInspector = () => {
     inspector.hidden = true;
-  });
+    if (activePinBtn) {
+      activePinBtn.removeAttribute('aria-current');
+      activePinBtn = null;
+    }
+    if (lastFocusEl && lastFocusEl.isConnected) {
+      try { lastFocusEl.focus({ preventScroll: true }); } catch {}
+    }
+    lastFocusEl = null;
+  };
+  inspector.querySelector(`#${prefix}-3d-ins-close`)?.addEventListener('click', hideInspector);
 
   let visible = true;
   let activeItems = [];
   let pinNodes = [];
   let maxPinsCap = 5;
   let dirty = true;
+  let measuresDirty = true;
+  let cachedTopSafe = 16;
+  let cachedBottomSafe = 58;
+  let lastSizeKey = '';
   let lastSig = '';
   let lastMetaSig = '';
   let tmpVec = null;
@@ -66,8 +82,10 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     pinsLayer.textContent = '';
     svgEl.textContent = '';
     pinNodes = [];
+    activePinBtn = null;
     lastMetaSig = '';
     dirty = true;
+    measuresDirty = true;
   };
 
   const setMeta = ({ annotations = [], legend = [], focusPresets = [] } = {}, detailLevel = 'intermediate') => {
@@ -114,28 +132,62 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
       btn.append(dot, txt);
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (activePinBtn && activePinBtn !== btn) activePinBtn.removeAttribute('aria-current');
+        activePinBtn = btn;
+        btn.setAttribute('aria-current', 'true');
+        lastFocusEl = btn;
         if (item.cameraFocus) onFocusPreset?.(item.cameraFocus);
         if (onSelectPin) onSelectPin(item);
         else if (item.body || item.basicBody || item.label) {
           showInspector({
             title: txt.textContent,
             subtitle: item.subtitle || '',
-            body: (detailLevel === 'basic' && item.basicBody) ? item.basicBody : (item.body || '')
+            body: (detailLevel === 'basic' && item.basicBody) ? item.basicBody : (item.body || ''),
+            colorHex: item.colorHex || ''
           });
         }
       });
       pinsLayer.appendChild(btn);
 
-      const line = document.createElementNS(SVG_NS, 'line');
+      const haloLine = document.createElementNS(SVG_NS, 'polyline');
+      haloLine.setAttribute('fill', 'none');
+      haloLine.setAttribute('stroke', 'var(--surface)');
+      haloLine.setAttribute('stroke-width', '3.4');
+      haloLine.setAttribute('stroke-linecap', 'round');
+      haloLine.setAttribute('stroke-linejoin', 'round');
+      haloLine.setAttribute('opacity', '0.72');
+
+      const line = document.createElementNS(SVG_NS, 'polyline');
+      line.setAttribute('fill', 'none');
       line.setAttribute('stroke', item.colorHex || 'currentColor');
-      line.setAttribute('stroke-width', '1.4');
-      line.setAttribute('stroke-dasharray', '3 2');
-      line.setAttribute('opacity', '0.82');
+      line.setAttribute('stroke-width', '1.5');
+      line.setAttribute('stroke-linecap', 'round');
+      line.setAttribute('stroke-linejoin', 'round');
+      line.setAttribute('opacity', '0.92');
+
+      const haloCircle = document.createElementNS(SVG_NS, 'circle');
+      haloCircle.setAttribute('r', '5');
+      haloCircle.setAttribute('fill', 'var(--surface)');
+      haloCircle.setAttribute('opacity', '0.88');
+
       const circle = document.createElementNS(SVG_NS, 'circle');
-      circle.setAttribute('r', '3.5');
+      circle.setAttribute('r', '3');
       circle.setAttribute('fill', item.colorHex || 'currentColor');
-      svgEl.append(line, circle);
-      pinNodes.push({ item, btn, line, circle, halfW: 54 });
+
+      svgEl.append(haloLine, line, haloCircle, circle);
+      pinNodes.push({
+        item,
+        btn,
+        haloLine,
+        line,
+        haloCircle,
+        circle,
+        halfW: 54,
+        halfH: 13,
+        lastLx: NaN,
+        lastLy: NaN,
+        lastBack: null
+      });
     });
     translateElementIfNeeded(pinsLayer);
 
@@ -164,9 +216,15 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'beta-btn-mini three-focus-chip';
+        b.setAttribute('aria-pressed', 'false');
         b.textContent = f.label || '';
         b.addEventListener('click', (e) => {
           e.stopPropagation();
+          focusBar.querySelectorAll('.three-focus-chip').forEach((chip) => {
+            const on = chip === b;
+            chip.classList.toggle('active', on);
+            chip.setAttribute('aria-pressed', String(on));
+          });
           onFocusPreset?.(f);
         });
         focusBar.appendChild(b);
@@ -185,10 +243,38 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
         if (ok) {
           translateElementIfNeeded(pinsLayer);
           translateElementIfNeeded(topBar);
+          measuresDirty = true;
+          dirty = true;
         }
       });
     }
+    measuresDirty = true;
     dirty = true;
+  };
+
+  const refreshMeasurements = () => {
+    const hudEl = hostEl.querySelector('.three-stage-hud');
+    cachedTopSafe = topBar.hidden ? 16 : Math.ceil(topBar.getBoundingClientRect().height) + 18;
+    cachedBottomSafe = hudEl ? Math.ceil(hudEl.getBoundingClientRect().height) + 22 : 58;
+    for (let i = 0; i < pinNodes.length; i++) {
+      const node = pinNodes[i];
+      const wasHidden = node.btn.hidden;
+      if (wasHidden) node.btn.hidden = false;
+      const w = node.btn.offsetWidth || 96;
+      const h = node.btn.offsetHeight || 24;
+      node.halfW = Math.max(38, w * 0.5 + 4);
+      node.halfH = Math.max(11, h * 0.5 + 1);
+      if (wasHidden) node.btn.hidden = true;
+    }
+    measuresDirty = false;
+  };
+
+  const hideNode = (node) => {
+    node.btn.hidden = true;
+    node.haloLine.setAttribute('visibility', 'hidden');
+    node.line.setAttribute('visibility', 'hidden');
+    node.haloCircle.setAttribute('visibility', 'hidden');
+    node.circle.setAttribute('visibility', 'hidden');
   };
 
   const project = (camera, width, height, THREE, { target = null, force = false } = {}) => {
@@ -201,17 +287,21 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     for (let i = 0; i < pinNodes.length; i++) {
       if (pinNodes[i].item.anchor?.getWorldPosition) { hasDynamicAnchor = true; break; }
     }
-    const sig = `${width}x${height}|${m[0].toFixed(3)},${m[5].toFixed(3)},${m[10].toFixed(3)},${m[12].toFixed(2)},${m[13].toFixed(2)},${m[14].toFixed(2)}`;
+    const sizeKey = `${width}x${height}`;
+    if (sizeKey !== lastSizeKey) {
+      lastSizeKey = sizeKey;
+      measuresDirty = true;
+    }
+    const sig = `${sizeKey}|${m[0].toFixed(3)},${m[5].toFixed(3)},${m[10].toFixed(3)},${m[12].toFixed(2)},${m[13].toFixed(2)},${m[14].toFixed(2)}`;
     if (!force && !dirty && !hasDynamicAnchor && sig === lastSig) return;
     lastSig = sig;
     dirty = false;
 
+    if (measuresDirty) refreshMeasurements();
+
     svgEl.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    const hudEl = hostEl.querySelector('.three-stage-hud');
-    const topSafe = topBar.hidden ? 16 : Math.ceil(topBar.getBoundingClientRect().height) + 18;
-    const bottomSafe = hudEl ? Math.ceil(hudEl.getBoundingClientRect().height) + 22 : 58;
-    const minY = Math.min(height - 30, topSafe + 14);
-    const maxY = Math.max(minY + 12, height - bottomSafe - 14);
+    const minY = Math.min(height - 30, cachedTopSafe + 14);
+    const maxY = Math.max(minY + 12, height - cachedBottomSafe - 14);
     const centerX = width * 0.5;
     const centerY = (minY + maxY) * 0.5;
     const camDist = target ? camera.position.distanceTo(target) : camera.position.length();
@@ -220,11 +310,9 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
 
     for (let i = 0; i < pinNodes.length; i++) {
       const node = pinNodes[i];
-      const { item, btn, line, circle } = node;
+      const { item, btn } = node;
       if (placed.length >= maxAllowed || (typeof item.visibleWhen === 'function' && !item.visibleWhen())) {
-        btn.hidden = true;
-        line.setAttribute('visibility', 'hidden');
-        circle.setAttribute('visibility', 'hidden');
+        hideNode(node);
         continue;
       }
       if (item.anchor?.getWorldPosition) {
@@ -233,9 +321,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
           if (o.visible === false) { vis = false; break; }
         }
         if (!vis) {
-          btn.hidden = true;
-          line.setAttribute('visibility', 'hidden');
-          circle.setAttribute('visibility', 'hidden');
+          hideNode(node);
           continue;
         }
         item.anchor.getWorldPosition(worldVec);
@@ -244,9 +330,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
       } else if (Array.isArray(item.anchor)) {
         worldVec.set(item.anchor[0] || 0, item.anchor[1] || 0, item.anchor[2] || 0);
       } else {
-        btn.hidden = true;
-        line.setAttribute('visibility', 'hidden');
-        circle.setAttribute('visibility', 'hidden');
+        hideNode(node);
         continue;
       }
       if (Array.isArray(item.offset)) {
@@ -257,15 +341,12 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
       const ptDist = camera.position.distanceTo(worldVec);
       tmpVec.copy(worldVec).project(camera);
       if (!Number.isFinite(tmpVec.x) || !Number.isFinite(tmpVec.y) || tmpVec.z > 1 || tmpVec.z < -1) {
-        btn.hidden = true;
-        line.setAttribute('visibility', 'hidden');
-        circle.setAttribute('visibility', 'hidden');
+        hideNode(node);
         continue;
       }
       btn.hidden = false;
-      const measuredW = btn.offsetWidth || 96;
-      const halfW = Math.max(38, measuredW * 0.5 + 4);
-      node.halfW = halfW;
+      const halfW = node.halfW;
+      const halfH = node.halfH;
 
       const sx = (tmpVec.x * 0.5 + 0.5) * width;
       const sy = (-tmpVec.y * 0.5 + 0.5) * height;
@@ -279,17 +360,17 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
       const lx = Math.max(halfW + 8, Math.min(width - halfW - 8, sx + dx));
       const ly = Math.max(minY, Math.min(maxY, sy + dy));
       const isBack = Number.isFinite(camDist) && ptDist > camDist + 1.8;
-      placed.push({ node, sx, sy, lx, ly, halfW, halfH: 13, isBack });
+      placed.push({ node, sx, sy, lx, ly, halfW, halfH, isBack });
     }
 
-    // 6 passadas de anticolisão 2D usando largura real de cada pílula
+    // 6 passadas de anticolisão 2D (pílula × pílula + repulsão contra âncoras alheias)
     for (let pass = 0; pass < 6; pass++) {
       for (let i = 0; i < placed.length; i++) {
+        const a = placed[i];
         for (let j = i + 1; j < placed.length; j++) {
-          const a = placed[i];
           const b = placed[j];
           const minDx = a.halfW + b.halfW + 6;
-          const minDy = 28;
+          const minDy = a.halfH + b.halfH + 4;
           const overlapX = minDx - Math.abs(a.lx - b.lx);
           const overlapY = minDy - Math.abs(a.ly - b.ly);
           if (overlapX > 0 && overlapY > 0) {
@@ -301,7 +382,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
               b.ly = Math.max(minY, b.ly - pushY);
               a.ly = Math.min(maxY, a.ly + pushY);
             }
-            if (Math.abs(a.ly - b.ly) < 22) {
+            if (Math.abs(a.ly - b.ly) < minDy * 0.8) {
               const pushX = Math.min(28, overlapX * 0.35);
               if (a.lx <= b.lx) {
                 a.lx = Math.max(a.halfW + 8, a.lx - pushX);
@@ -313,38 +394,67 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
             }
           }
         }
+        // Evitar que a pílula cubra a âncora (sx, sy) de outro pino
+        for (let k = 0; k < placed.length; k++) {
+          if (k === i) continue;
+          const anc = placed[k];
+          const ox = (a.halfW + 8) - Math.abs(a.lx - anc.sx);
+          const oy = (a.halfH + 8) - Math.abs(a.ly - anc.sy);
+          if (ox > 0 && oy > 0) {
+            a.ly = Math.max(minY, Math.min(maxY, a.ly + (a.ly <= anc.sy ? -oy * 0.5 : oy * 0.5)));
+          }
+        }
       }
     }
 
     for (const p of placed) {
-      const { btn, line, circle } = p.node;
-      btn.style.transform = `translate3d(${p.lx.toFixed(1)}px, ${p.ly.toFixed(1)}px, 0) translate(-50%, -50%)`;
-      btn.style.opacity = p.isBack ? '0.84' : '1';
-      // Termina a linha líder na borda da pílula voltada ao ponto 3D
-      const dx = p.sx - p.lx;
-      const dy = p.sy - p.ly;
-      let ex = p.lx;
-      let ey = p.ly;
-      if (Math.hypot(dx, dy) > 4) {
-        const tx = Math.abs(dx) > 1e-3 ? p.halfW / Math.abs(dx) : Infinity;
-        const ty = Math.abs(dy) > 1e-3 ? p.halfH / Math.abs(dy) : Infinity;
-        const s = Math.min(1, Math.min(tx, ty));
-        ex = p.lx + dx * s;
-        ey = p.ly + dy * s;
+      const { btn, haloLine, line, haloCircle, circle } = p.node;
+      const moved = Number.isNaN(p.node.lastLx) || Math.hypot(p.lx - p.node.lastLx, p.ly - p.node.lastLy) >= 0.3;
+      if (moved) {
+        p.node.lastLx = p.lx;
+        p.node.lastLy = p.ly;
+        btn.style.transform = `translate3d(${p.lx.toFixed(1)}px, ${p.ly.toFixed(1)}px, 0) translate(-50%, -50%)`;
       }
+      if (p.node.lastBack !== p.isBack) {
+        p.node.lastBack = p.isBack;
+        btn.style.opacity = p.isBack ? '0.80' : '1';
+      }
+      // Termina a linha líder com cotovelo horizontal editorial (10 px) na borda da pílula
+      const sideSign = p.sx >= p.lx ? 1 : -1;
+      const ex = p.lx + sideSign * p.halfW;
+      const ey = p.ly;
+      const elbowLen = Math.min(10, Math.abs(p.sx - ex) * 0.45);
+      const kx = ex + sideSign * elbowLen;
+      const ptsStr = `${p.sx.toFixed(1)},${p.sy.toFixed(1)} ${kx.toFixed(1)},${ey.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`;
+      const lineOp = p.isBack ? '0.48' : '0.92';
+      const haloOp = p.isBack ? '0.38' : '0.72';
+
+      haloLine.setAttribute('visibility', 'visible');
+      haloLine.setAttribute('points', ptsStr);
+      haloLine.setAttribute('opacity', haloOp);
+
       line.setAttribute('visibility', 'visible');
-      line.setAttribute('x1', p.sx.toFixed(1));
-      line.setAttribute('y1', p.sy.toFixed(1));
-      line.setAttribute('x2', ex.toFixed(1));
-      line.setAttribute('y2', ey.toFixed(1));
+      line.setAttribute('points', ptsStr);
+      line.setAttribute('opacity', lineOp);
+
+      haloCircle.setAttribute('visibility', 'visible');
+      haloCircle.setAttribute('cx', p.sx.toFixed(1));
+      haloCircle.setAttribute('cy', p.sy.toFixed(1));
+      haloCircle.setAttribute('opacity', p.isBack ? '0.52' : '0.88');
+
       circle.setAttribute('visibility', 'visible');
       circle.setAttribute('cx', p.sx.toFixed(1));
       circle.setAttribute('cy', p.sy.toFixed(1));
+      circle.setAttribute('opacity', p.isBack ? '0.62' : '1');
     }
   };
 
-  const showInspector = ({ title = '', subtitle = '', body = '' } = {}) => {
-    if (!title && !body) { inspector.hidden = true; return; }
+  const showInspector = ({ title = '', subtitle = '', body = '', colorHex = '' } = {}) => {
+    if (!title && !body) { hideInspector(); return; }
+    if (insDot) {
+      insDot.hidden = !colorHex;
+      if (colorHex) insDot.style.background = colorHex;
+    }
     if (insTitle) insTitle.textContent = title;
     if (insSub) {
       insSub.textContent = subtitle;
@@ -362,6 +472,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     setMeta,
     project,
     markDirty() { dirty = true; },
+    invalidateMeasurements() { measuresDirty = true; dirty = true; },
     setVisible(v) {
       visible = Boolean(v);
       pinsLayer.hidden = !visible || !pinNodes.length;
@@ -371,7 +482,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     isVisible: () => visible,
     isInspectorOpen: () => !inspector.hidden,
     showInspector,
-    hideInspector: () => { inspector.hidden = true; },
+    hideInspector,
     dispose() {
       clearPins();
       svgEl.remove();

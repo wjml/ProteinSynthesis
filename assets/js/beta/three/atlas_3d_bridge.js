@@ -103,8 +103,10 @@ const SCENE_LOADERS = {
 let activeChapter = '';
 let activeCtrl = null;
 let latestPayload = {};
+let bridgeSeq = 0;
 
 export function disposeAtlas3d() {
+  bridgeSeq++;
   if (activeCtrl) {
     activeCtrl.destroy?.() || activeCtrl.dispose?.();
     activeCtrl = null;
@@ -140,7 +142,9 @@ export async function setAtlas3dMode({ chapterId, mode = '3d', viewBtn, stage3dE
   }
 
   disposeAtlas3d();
+  const seq = ++bridgeSeq;
   const spec = await loader();
+  if (seq !== bridgeSeq || !stage3dEl.isConnected) return;
   activeChapter = chapterId;
   latestPayload = { ...(payload || {}) };
   activeCtrl = createToggleable3dController({

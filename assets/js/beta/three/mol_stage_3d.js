@@ -10,7 +10,13 @@
 
 import * as THREE from './three_bridge.js';
 import { isWebGLAvailable } from './three_bridge.js';
-import { readThemePalette3d, readDetailLevel3d, disposeObject3dTree } from './mol_materials_3d.js';
+import {
+  readThemePalette3d,
+  readDetailLevel3d,
+  disposeObject3dTree,
+  createStudioEnvMap,
+  createContactAoMaterial
+} from './mol_materials_3d.js';
 import { createAnnotationsLayer } from './mol_annotations_3d.js';
 import { exportStageCanvasPng } from './mol_export_3d.js';
 import { isReducedMotion } from '../core/dom_utils.js';
@@ -23,7 +29,8 @@ import {
   isElementEffectivelyVisible,
   mountViewModeSwitch,
   wrapDualStagePair,
-  applyDualStageMode
+  applyDualStageMode,
+  cancelDualStageMorph
 } from '../core/view_mode_3d.js';
 import { hydrateIcons } from '../icons.js';
 import { translateElementIfNeeded, ensureNamespace } from '../core/i18n.js';
@@ -56,29 +63,33 @@ export function ensureLazy3dCss() {
   const st = document.createElement('style');
   st.id = 'ps-three-lazy-css';
   st.textContent = [
-    '.three-stage-host{position:relative;width:100%;height:340px;min-height:280px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border);background:radial-gradient(ellipse at 50% 42%,var(--surface) 45%,var(--bg))}',
+    '.three-stage-host{position:relative;width:100%;height:340px;min-height:280px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border);background:radial-gradient(ellipse at 50% 42%,var(--surface) 38%,color-mix(in srgb,var(--bg) 78%,var(--surface)) 72%,var(--bg));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 7%,transparent),inset 0 0 38px color-mix(in srgb,var(--bg) 52%,transparent)}',
     '.three-stage-host.is-dogma-tall{height:400px}',
     '.three-stage-host.is-aa-modal{height:260px;min-height:220px}',
     '.three-stage-host.is-compact{height:290px;min-height:240px}',
     '.three-canvas-slot,.three-webgl-canvas{width:100%;height:100%;display:block;outline:0}',
+    '.three-canvas-slot:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
     '.three-webgl-canvas{cursor:grab;touch-action:none}',
     '.three-webgl-canvas.is-dragging{cursor:grabbing}',
     '.three-leaders-svg,.three-pins-layer{position:absolute;inset:0;pointer-events:none;z-index:var(--z-subtle)}',
-    '.three-pin-btn{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:var(--surface-elevated);color:var(--fg);border:1px solid var(--border);font-size:var(--text-xs);font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-sm)}',
+    '.three-pin-btn{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--surface-elevated) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--fg);border:1px solid var(--border);font-size:var(--text-xs);font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color 0.14s ease,box-shadow 0.14s ease,background-color 0.14s ease}',
+    '.three-pin-btn:hover,.three-pin-btn:focus-visible,.three-pin-btn[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),var(--shadow-sm);outline:none}',
     '.three-pin-dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 22%,transparent)}',
     '.three-top-bar{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px;pointer-events:none;z-index:var(--z-subtle)}',
     '.three-legend-strip,.three-focus-bar{display:flex;flex-wrap:wrap;gap:4px;pointer-events:auto;max-width:100%}',
-    '.three-legend-strip{padding:3px 7px;border-radius:var(--ctrl-radius-sm);background:var(--surface-elevated);border:1px solid var(--border-subtle);font-size:var(--text-xs)}',
+    '.three-legend-strip{padding:3px 7px;border-radius:var(--ctrl-radius-sm);background:color-mix(in srgb,var(--surface-elevated) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border-subtle);font-size:var(--text-xs)}',
     '.three-leg-item{display:inline-flex;align-items:center;gap:4px;font-weight:600}',
     '.three-focus-bar{justify-content:flex-end}',
-    '.three-inspector-card{position:absolute;right:8px;bottom:48px;width:min(280px,calc(100% - 16px));padding:8px 10px;border-radius:var(--radius-md);background:var(--surface-elevated);border:1px solid var(--iridescent-border);font-size:var(--text-xs);z-index:var(--z-card)}',
+    '.three-focus-chip.active,.three-focus-chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}',
+    '.three-inspector-card{position:absolute;inset-inline-end:8px;bottom:48px;width:min(280px,calc(100% - 16px));padding:8px 10px;border-radius:var(--radius-md);background:color-mix(in srgb,var(--surface-elevated) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--iridescent-border);box-shadow:var(--shadow-md);font-size:var(--text-xs);z-index:var(--z-card)}',
     '.three-ins-head{display:flex;align-items:center;justify-content:space-between;gap:6px}',
+    '.three-ins-title-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0}',
     '.three-ins-sub{color:var(--muted);font-size:11px;margin:2px 0 4px}',
     '.three-ins-body{margin:0;line-height:1.4}',
-    '.three-stage-hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:4px 6px;border-radius:var(--ctrl-radius);background:color-mix(in srgb,var(--surface) 84%,transparent);border:1px solid var(--border-subtle);z-index:var(--z-subtle);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}',
+    '.three-stage-hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:4px 6px;border-radius:var(--ctrl-radius);background:color-mix(in srgb,var(--surface-elevated) 86%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border-subtle);z-index:var(--z-subtle);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}',
     '.three-stage-hud::-webkit-scrollbar{display:none}',
     '.three-stage-hud .beta-btn-mini,.three-stage-hud select.beta-btn-mini{flex:0 0 auto;white-space:nowrap;padding:2px 6px;font-size:10.5px}',
-    '.three-tooltip{position:absolute;pointer-events:none;padding:4px 8px;border-radius:var(--ctrl-radius-sm);background:var(--surface-elevated);color:var(--fg);border:1px solid var(--iridescent-border);box-shadow:var(--shadow-sm);font-size:var(--text-xs);font-weight:600;white-space:nowrap;z-index:var(--z-card)}',
+    '.three-tooltip{position:absolute;pointer-events:none;padding:4px 8px;border-radius:var(--ctrl-radius-sm);background:color-mix(in srgb,var(--surface-elevated) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--fg);border:1px solid var(--iridescent-border);box-shadow:var(--shadow-sm);font-size:var(--text-xs);font-weight:600;white-space:nowrap;z-index:var(--z-card)}',
     '.three-aa-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}',
     '.three-aa-ph-wrap{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}',
     '.three-aa-ph-wrap input[type="range"]{width:84px;accent-color:var(--accent)}',
@@ -90,45 +101,6 @@ export function ensureLazy3dCss() {
     '@media (max-width:640px){dialog .three-stage-host{height:256px;min-height:220px;margin-bottom:8px}.three-top-bar,.three-stage-hud{left:6px;right:6px;gap:3px}.three-pin-btn,.three-legend-strip{font-size:10px;padding:2px 5px}.three-focus-bar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.three-focus-bar .three-focus-chip{flex:0 0 auto;white-space:nowrap}}'
   ].join('');
   document.head.appendChild(st);
-}
-
-function createStudioEnvMap(renderer, pal) {
-  if (!THREE.PMREMGenerator || !THREE.BoxGeometry || !THREE.MeshBasicMaterial) return null;
-  try {
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envScene = new THREE.Scene();
-    const boxGeo = new THREE.BoxGeometry(22, 16, 22);
-    const boxMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(pal.dark ? '#0b1222' : '#dfe7f2'),
-      side: THREE.BackSide
-    });
-    envScene.add(new THREE.Mesh(boxGeo, boxMat));
-
-    const unitBox = new THREE.BoxGeometry(1, 1, 1);
-    const tempMats = [boxMat];
-    const addPanel = (pos, scale, hex, mult) => {
-      const col = new THREE.Color(hex).multiplyScalar(mult);
-      const m = new THREE.MeshBasicMaterial({ color: col });
-      tempMats.push(m);
-      const mesh = new THREE.Mesh(unitBox, m);
-      mesh.position.set(pos[0], pos[1], pos[2]);
-      mesh.scale.set(scale[0], scale[1], scale[2]);
-      envScene.add(mesh);
-    };
-    addPanel([0, 6.6, 2.4], [9.5, 0.2, 4.6], '#fff7ed', pal.dark ? 3.5 : 2.8);
-    addPanel([-8.8, 1.6, 4.0], [0.2, 6.2, 7.2], '#e0f2fe', pal.dark ? 1.9 : 1.5);
-    addPanel([7.8, 3.0, -7.8], [6.2, 4.0, 0.2], pal.iridescentEnd || pal.accent, pal.dark ? 2.7 : 2.1);
-    addPanel([0, -6.6, 0], [12, 0.2, 12], pal.dark ? '#1e293b' : '#cbd5e1', 0.72);
-
-    const envRT = pmrem.fromScene(envScene, 0.04);
-    boxGeo.dispose();
-    unitBox.dispose();
-    tempMats.forEach((m) => m.dispose());
-    pmrem.dispose();
-    return envRT;
-  } catch {
-    return null;
-  }
 }
 
 export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 3D interativo', showReprColor = false } = {}) {
@@ -191,7 +163,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
   hostEl.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 260);
+  const camera = new THREE.PerspectiveCamera(35, 16 / 9, 0.1, 260);
   const contentRoot = new THREE.Group();
   scene.add(contentRoot);
 
@@ -208,10 +180,12 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
   fillLight.position.set(-12, 3, 9);
   const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.15);
   rimLight.position.set(-9, 7, -14);
-  scene.add(hemiLight, keyLight, fillLight, rimLight);
+  scene.add(hemiLight, keyLight, keyLight.target, fillLight, rimLight);
 
-  // Shadow catcher discreto ancorando a molécula no espaço
+  // Shadow catcher + Contact AO radial discreto ancorando a molécula no espaço
   let shadowCatcher = null;
+  let contactAoMesh = null;
+  let contactAoDark = null;
   if (THREE.PlaneGeometry && THREE.ShadowMaterial) {
     shadowCatcher = new THREE.Mesh(
       new THREE.PlaneGeometry(44, 44),
@@ -222,12 +196,30 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     shadowCatcher.receiveShadow = true;
     scene.add(shadowCatcher);
   }
+  if (THREE.PlaneGeometry) {
+    const aoMat = createContactAoMaterial(THREE, false);
+    if (aoMat) {
+      contactAoMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), aoMat);
+      contactAoMesh.rotation.x = -Math.PI / 2;
+      contactAoMesh.position.y = -2.99;
+      contactAoMesh.renderOrder = -1;
+      contactAoMesh.visible = false;
+      contactAoDark = false;
+      scene.add(contactAoMesh);
+    }
+  }
 
   let envRT = null;
   let hasFittedOnce = false;
   let sceneRadius = 6;
   let viewW = 640;
   let viewH = 340;
+  let lastFitBox = null;
+  let lastFitAspect = 16 / 9;
+  let userZoomed = false;
+  let fogBaseDens = 0.008;
+  let lastFogRadius = 0;
+  let needsRender = true;
 
   const cam = {
     cur: { theta: 0.42, phi: 1.24, radius: 14, target: new THREE.Vector3(0, 0, 0) },
@@ -284,6 +276,48 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     camera.updateMatrixWorld();
   };
 
+  const requestRender = () => {
+    needsRender = true;
+    if (!disposed && !paused && !hiddenByIo && !rafId) {
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  const computeFitDistance = (box, boxCenter) => {
+    const sinP = Math.sin(cam.def.phi);
+    const viewDir = new THREE.Vector3(
+      sinP * Math.sin(cam.def.theta),
+      Math.cos(cam.def.phi),
+      sinP * Math.cos(cam.def.theta)
+    ).normalize();
+    const rightAxis = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), viewDir).normalize();
+    const upAxis = new THREE.Vector3().crossVectors(viewDir, rightAxis).normalize();
+    const xs = [box.min.x, box.max.x];
+    const ys = [box.min.y, box.max.y];
+    const zs = [box.min.z, box.max.z];
+    let halfW = 0.5;
+    let halfH = 0.5;
+    let halfD = 0.5;
+    const rel = new THREE.Vector3();
+    for (const cx of xs) {
+      for (const cy of ys) {
+        for (const cz of zs) {
+          rel.set(cx - boxCenter.x, cy - boxCenter.y, cz - boxCenter.z);
+          halfW = Math.max(halfW, Math.abs(rel.dot(rightAxis)));
+          halfH = Math.max(halfH, Math.abs(rel.dot(upAxis)));
+          halfD = Math.max(halfD, Math.abs(rel.dot(viewDir)));
+        }
+      }
+    }
+    const vFov = (camera.fov * Math.PI) / 180;
+    const hFov = 2 * Math.atan(Math.tan(vFov * 0.5) * camera.aspect);
+    const usableFrac = Math.max(0.56, (viewH - 96) / Math.max(220, viewH));
+    const distH = halfH / Math.tan((vFov * usableFrac) * 0.5);
+    const distW = halfW / Math.tan((hFov * 0.86) * 0.5);
+    return Math.min(55, Math.max(3.8, Math.max(distH, distW) * 1.12 + halfD * 0.35));
+  };
+
   const syncTheme = () => {
     const pal = readThemePalette3d();
     renderer.toneMappingExposure = pal.dark ? 1.12 : 1.04;
@@ -294,14 +328,27 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     keyLight.intensity = pal.dark ? 1.82 : 1.58;
     fillLight.intensity = pal.dark ? 0.42 : 0.50;
     if (shadowCatcher?.material) shadowCatcher.material.opacity = pal.dark ? 0.34 : 0.16;
-    const baseDens = pal.dark ? 0.014 : 0.008;
-    scene.fog = new THREE.FogExp2(new THREE.Color(pal.surface), baseDens * (14 / Math.max(9, cam.def.radius)));
+    if (contactAoMesh && contactAoDark !== Boolean(pal.dark)) {
+      const nextAo = createContactAoMaterial(THREE, Boolean(pal.dark));
+      if (nextAo) {
+        contactAoMesh.material?.map?.dispose?.();
+        contactAoMesh.material?.dispose?.();
+        contactAoMesh.material = nextAo;
+        contactAoDark = Boolean(pal.dark);
+      }
+    }
+    fogBaseDens = pal.dark ? 0.014 : 0.008;
+    const fogCol = new THREE.Color(pal.bg).lerp(new THREE.Color(pal.surface), 0.38);
+    const effR = Math.max(9, cam.def.radius, cam.cur.radius);
+    scene.fog = new THREE.FogExp2(fogCol, fogBaseDens * (14 / effR));
+    lastFogRadius = cam.cur.radius;
     if (envRT) { envRT.dispose(); envRT = null; }
-    envRT = createStudioEnvMap(renderer, pal);
+    envRT = createStudioEnvMap(THREE, renderer, pal);
     if (envRT) {
       scene.environment = envRT.texture;
       scene.environmentIntensity = pal.dark ? 0.90 : 0.76;
     }
+    requestRender();
     return pal;
   };
   syncTheme();
@@ -311,10 +358,19 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     const rect = hostEl.getBoundingClientRect();
     viewW = Math.max(240, Math.floor(rect.width || hostEl.clientWidth || 640));
     viewH = Math.max(220, Math.floor(rect.height || hostEl.clientHeight || 340));
-    camera.aspect = viewW / viewH;
+    const nextAspect = viewW / viewH;
+    camera.aspect = nextAspect;
     camera.updateProjectionMatrix();
     renderer.setSize(viewW, viewH, false);
+    if (lastFitBox && currentGroup && Math.abs(nextAspect - lastFitAspect) / Math.max(0.1, lastFitAspect) > 0.18) {
+      lastFitAspect = nextAspect;
+      const dist = computeFitDistance(lastFitBox, cam.def.target);
+      cam.def.radius = dist;
+      if (!userZoomed && !cam.inFocus) cam.dst.radius = dist;
+    }
+    annotations?.invalidateMeasurements?.();
     annotations?.markDirty?.();
+    requestRender();
   };
   resize();
 
@@ -326,8 +382,8 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       const vis = entries.some((en) => en.isIntersecting && en.intersectionRatio > 0);
       hiddenByIo = !vis;
       if (vis && !paused && !disposed) {
-        lastTs = performance.now();
         annotations?.markDirty?.();
+        requestRender();
       }
     }, { threshold: 0.01 })
     : null;
@@ -399,6 +455,8 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
         const minR = Math.max(2.2, sceneRadius * 0.45);
         const maxR = Math.max(45, sceneRadius * 5.2);
         cam.dst.radius = Math.max(minR, Math.min(maxR, cam.dst.radius * (cam.pinchDist / d)));
+        userZoomed = true;
+        requestRender();
       }
       cam.pinchDist = d;
       return;
@@ -415,6 +473,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
         cam.dst.theta -= dx * 0.0085;
         cam.dst.phi = Math.max(0.18, Math.min(Math.PI - 0.18, cam.dst.phi - dy * 0.0075));
       }
+      requestRender();
       return;
     }
     if (onHover) {
@@ -445,10 +504,12 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
   const onWheel = (e) => {
     e.preventDefault();
     cam.inFocus = false;
+    userZoomed = true;
     const factor = e.deltaY > 0 ? 1.1 : 0.91;
     const minR = Math.max(2.2, sceneRadius * 0.45);
     const maxR = Math.max(45, sceneRadius * 5.2);
     cam.dst.radius = Math.max(minR, Math.min(maxR, cam.dst.radius * factor));
+    requestRender();
   };
 
   const focusOn = ({ target = null, radius = null, theta = null, phi = null, immediate = false } = {}) => {
@@ -469,9 +530,11 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       cam.cur.phi = cam.dst.phi;
       cam.inFocus = false;
     }
+    requestRender();
   };
 
   const resetCamera = (immediate = false) => {
+    userZoomed = false;
     focusOn({
       target: cam.def.target,
       radius: cam.def.radius,
@@ -494,30 +557,37 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     }
     if (e.key === 'l' || e.key === 'L') {
       if (annotations) {
+        e.preventDefault();
+        e.stopPropagation();
         const nextVis = !annotations.isVisible();
         annotations.setVisible(nextVis);
         onLabelsChange?.(nextVis);
+        requestRender();
       }
       return;
     }
     if (e.key === 'c' || e.key === 'C') {
       if (currentGroup?.userData?.supportsCutaway) {
+        e.preventDefault();
+        e.stopPropagation();
         api.setCutaway(!cutawayEnabled);
       }
       return;
     }
     if (e.shiftKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
       e.preventDefault();
+      e.stopPropagation();
       applyPanDelta(e.key === 'ArrowLeft' ? 28 : (e.key === 'ArrowRight' ? -28 : 0), e.key === 'ArrowUp' ? 28 : (e.key === 'ArrowDown' ? -28 : 0));
+      requestRender();
       return;
     }
-    if (e.key === 'ArrowLeft') { cam.dst.theta -= 0.16; e.preventDefault(); }
-    else if (e.key === 'ArrowRight') { cam.dst.theta += 0.16; e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { cam.dst.phi = Math.max(0.2, cam.dst.phi - 0.12); e.preventDefault(); }
-    else if (e.key === 'ArrowDown') { cam.dst.phi = Math.min(Math.PI - 0.2, cam.dst.phi + 0.12); e.preventDefault(); }
-    else if (e.key === '+' || e.key === '=') { cam.dst.radius = Math.max(2.2, cam.dst.radius * 0.88); e.preventDefault(); }
-    else if (e.key === '-' || e.key === '_') { cam.dst.radius = Math.min(60, cam.dst.radius * 1.14); e.preventDefault(); }
-    else if (e.key === 'r' || e.key === 'R') { resetCamera(false); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { cam.dst.theta -= 0.16; e.preventDefault(); e.stopPropagation(); requestRender(); }
+    else if (e.key === 'ArrowRight') { cam.dst.theta += 0.16; e.preventDefault(); e.stopPropagation(); requestRender(); }
+    else if (e.key === 'ArrowUp') { cam.dst.phi = Math.max(0.2, cam.dst.phi - 0.12); e.preventDefault(); e.stopPropagation(); requestRender(); }
+    else if (e.key === 'ArrowDown') { cam.dst.phi = Math.min(Math.PI - 0.2, cam.dst.phi + 0.12); e.preventDefault(); e.stopPropagation(); requestRender(); }
+    else if (e.key === '+' || e.key === '=') { cam.dst.radius = Math.max(2.2, cam.dst.radius * 0.88); userZoomed = true; e.preventDefault(); e.stopPropagation(); requestRender(); }
+    else if (e.key === '-' || e.key === '_') { cam.dst.radius = Math.min(60, cam.dst.radius * 1.14); userZoomed = true; e.preventDefault(); e.stopPropagation(); requestRender(); }
+    else if (e.key === 'r' || e.key === 'R') { resetCamera(false); e.preventDefault(); e.stopPropagation(); }
   };
 
   const onContextLost = (e) => {
@@ -528,19 +598,36 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
 
   const onVisChange = () => {
     if (document.hidden) paused = true;
-    else if (!disposed) { paused = false; lastTs = performance.now(); }
+    else if (!disposed) { paused = false; requestRender(); }
   };
 
-  const onSettingsChanged = () => {
-    if (disposed) return;
-    syncTheme();
-    onThemeOrLevelChange?.();
+  const getThemeLevelSig = () => {
+    if (typeof document === 'undefined' || !document.body) return '';
+    const b = document.body;
+    return `${b.classList.contains('dark-theme') ? 1 : 0}|${b.classList.contains('cb-safe') ? 1 : 0}|${b.getAttribute('data-theme-family') || ''}|${b.getAttribute('data-layer') || ''}`;
   };
+  let lastThemeLevelSig = getThemeLevelSig();
+  let themeSyncQueued = false;
+  const scheduleThemeSync = (force = false) => {
+    if (disposed || themeSyncQueued) return;
+    themeSyncQueued = true;
+    queueMicrotask(() => {
+      themeSyncQueued = false;
+      if (disposed) return;
+      const sig = getThemeLevelSig();
+      if (!force && sig === lastThemeLevelSig) return;
+      lastThemeLevelSig = sig;
+      syncTheme();
+      onThemeOrLevelChange?.();
+    });
+  };
+
+  const onSettingsChanged = () => scheduleThemeSync(false);
 
   const bodyObserver = typeof MutationObserver !== 'undefined' && document.body
-    ? new MutationObserver(() => { if (!disposed) syncTheme(); })
+    ? new MutationObserver(() => scheduleThemeSync(false))
     : null;
-  bodyObserver?.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+  bodyObserver?.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme-family', 'data-layer'] });
 
   canvas.addEventListener('contextmenu', onContextMenu);
   canvas.addEventListener('pointerdown', onPointerDown);
@@ -555,10 +642,9 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
   document.addEventListener('visibilitychange', onVisChange);
   window.addEventListener('beta:settings-changed', onSettingsChanged);
 
-  const tick = (now) => {
-    if (disposed) return;
-    rafId = requestAnimationFrame(tick);
-    if (paused || hiddenByIo) return;
+  function tick(now) {
+    rafId = 0;
+    if (disposed || paused || hiddenByIo) return;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
     lastTs = now;
     if (cam.autoSpin && !cam.dragging && !isReducedMotion()) {
@@ -570,37 +656,64 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     cam.cur.phi += (cam.dst.phi - cam.cur.phi) * k;
     cam.cur.radius += (cam.dst.radius - cam.cur.radius) * k;
     cam.cur.target.lerp(cam.dst.target, k);
+    let cutErr = 0;
     if (cutawayPlane) {
       const targetConst = cutawayEnabled ? cutawayOffset : 999;
       if (isReducedMotion() || Math.abs(targetConst - cutawayPlane.constant) > 50) {
         cutawayPlane.constant = cutawayEnabled ? cutawayOffset : 999;
       } else {
         cutawayPlane.constant += (targetConst - cutawayPlane.constant) * k;
+        cutErr = Math.abs(targetConst - cutawayPlane.constant);
       }
     }
-    if (currentGroup && onFrame && !isReducedMotion()) {
+    if (scene.fog?.density !== undefined && Math.abs(cam.cur.radius - lastFogRadius) > 0.08) {
+      lastFogRadius = cam.cur.radius;
+      const effR = Math.max(9, cam.def.radius, cam.cur.radius);
+      scene.fog.density = fogBaseDens * (14 / effR);
+    }
+    const hasFrameAnim = Boolean(currentGroup && onFrame && !isReducedMotion());
+    if (hasFrameAnim) {
       onFrame(currentGroup, dt, now);
     }
     applyCamera();
     renderer.render(scene, camera);
     annotations?.project(camera, viewW, viewH, THREE, { target: cam.cur.target });
-  };
+
+    const camErr = Math.abs(cam.dst.theta - cam.cur.theta)
+      + Math.abs(cam.dst.phi - cam.cur.phi)
+      + Math.abs(cam.dst.radius - cam.cur.radius)
+      + cam.cur.target.distanceTo(cam.dst.target);
+    const keepGoing = hasFrameAnim || (cam.autoSpin && !isReducedMotion()) || cam.dragging || camErr > 1e-4 || cutErr > 1e-3;
+    if (keepGoing) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      needsRender = false;
+    }
+  }
   rafId = requestAnimationFrame(tick);
 
   const api = {
     THREE,
-    _pauseByRegistry() { paused = true; },
+    _pauseByRegistry() { paused = true; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } },
     _resumeByRegistry() {
       if (!disposed) {
         paused = false;
-        lastTs = performance.now();
         annotations?.markDirty?.();
+        requestRender();
       }
     },
     _canAutoResume() {
       if (disposed || !hostEl?.isConnected) return false;
       const parentHost = overlayHost || hostEl;
-      return !parentHost.hidden && parentHost.offsetParent !== null;
+      if (parentHost.hidden || parentHost.offsetParent === null) return false;
+      if (typeof document !== 'undefined') {
+        const openDlgs = document.querySelectorAll('dialog[open]');
+        if (openDlgs.length) {
+          const topDlg = openDlgs[openDlgs.length - 1];
+          if (!topDlg.contains(parentHost)) return false;
+        }
+      }
+      return true;
     },
     setSceneGroup(group, { fit = 'initial', immediate = false, detailLevel = readDetailLevel3d() } = {}) {
       if (currentGroup) {
@@ -626,67 +739,48 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
         box.getBoundingSphere(sphere);
         if (Number.isFinite(sphere.radius) && sphere.radius > 0.1) {
           sceneRadius = sphere.radius;
+          const boxCenter = new THREE.Vector3();
+          box.getCenter(boxCenter);
           const d = Math.max(6, sphere.radius * 1.65);
+          keyLight.target.position.copy(boxCenter);
+          keyLight.position.set(boxCenter.x + d * 0.72, boxCenter.y + d * 1.15, boxCenter.z + d * 0.85);
           keyLight.shadow.camera.left = -d;
           keyLight.shadow.camera.right = d;
           keyLight.shadow.camera.top = d;
           keyLight.shadow.camera.bottom = -d;
           keyLight.shadow.camera.near = 1;
-          keyLight.shadow.camera.far = d * 4 + 24;
+          keyLight.shadow.camera.far = d * 4.5 + 16;
           keyLight.shadow.camera.updateProjectionMatrix();
           if (shadowCatcher && Number.isFinite(fullBox.min.y)) {
-            shadowCatcher.position.y = fullBox.min.y - 0.22;
+            shadowCatcher.position.set(boxCenter.x, fullBox.min.y - 0.22, boxCenter.z);
           }
-          // Projected Box3 Fit: projeta os 8 cantos da caixa na base da câmera padrão
-          const boxCenter = new THREE.Vector3();
-          box.getCenter(boxCenter);
-          const sinP = Math.sin(cam.def.phi);
-          const viewDir = new THREE.Vector3(
-            sinP * Math.sin(cam.def.theta),
-            Math.cos(cam.def.phi),
-            sinP * Math.cos(cam.def.theta)
-          ).normalize();
-          const rightAxis = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), viewDir).normalize();
-          const upAxis = new THREE.Vector3().crossVectors(viewDir, rightAxis).normalize();
-          const xs = [box.min.x, box.max.x];
-          const ys = [box.min.y, box.max.y];
-          const zs = [box.min.z, box.max.z];
-          let halfW = 0.5;
-          let halfH = 0.5;
-          let halfD = 0.5;
-          const rel = new THREE.Vector3();
-          for (const cx of xs) {
-            for (const cy of ys) {
-              for (const cz of zs) {
-                rel.set(cx - boxCenter.x, cy - boxCenter.y, cz - boxCenter.z);
-                halfW = Math.max(halfW, Math.abs(rel.dot(rightAxis)));
-                halfH = Math.max(halfH, Math.abs(rel.dot(upAxis)));
-                halfD = Math.max(halfD, Math.abs(rel.dot(viewDir)));
-              }
-            }
+          if (contactAoMesh && Number.isFinite(fullBox.min.y)) {
+            const aoW = Math.max(2.2, (fullBox.max.x - fullBox.min.x) * 1.35);
+            const aoD = Math.max(2.2, (fullBox.max.z - fullBox.min.z) * 1.35);
+            contactAoMesh.position.set(boxCenter.x, fullBox.min.y - 0.21, boxCenter.z);
+            contactAoMesh.scale.set(aoW, aoD, 1);
+            contactAoMesh.visible = true;
           }
-          const vFov = (camera.fov * Math.PI) / 180;
-          const hFov = 2 * Math.atan(Math.tan(vFov * 0.5) * camera.aspect);
-          const usableFrac = Math.max(0.56, (viewH - 96) / Math.max(220, viewH));
-          const distH = halfH / Math.tan((vFov * usableFrac) * 0.5);
-          const distW = halfW / Math.tan((hFov * 0.86) * 0.5);
-          const dist = Math.min(55, Math.max(3.8, Math.max(distH, distW) * 1.12 + halfD * 0.35));
+          lastFitBox = box.clone();
+          lastFitAspect = camera.aspect;
+          const dist = computeFitDistance(box, boxCenter);
           cam.def.target.copy(boxCenter);
           cam.def.radius = dist;
           if (scene.fog?.isFogExp2 || scene.fog?.density !== undefined) {
-            const pal = readThemePalette3d();
-            const baseDens = pal.dark ? 0.014 : 0.008;
-            scene.fog.density = baseDens * (14 / Math.max(9, dist));
+            const effR = Math.max(9, dist, cam.cur.radius);
+            scene.fog.density = fogBaseDens * (14 / effR);
           }
           const shouldFit = fit === true || fit === 'always' || (fit === 'initial' && !hasFittedOnce);
           if (shouldFit) {
             const isFirstFit = !hasFittedOnce;
             hasFittedOnce = true;
+            userZoomed = false;
             focusOn({ target: boxCenter, radius: dist, immediate: immediate || isFirstFit });
           }
         }
         annotations?.setMeta(group.userData || {}, detailLevel);
         annotations?.markDirty?.();
+        requestRender();
         const supportsCut = Boolean(group.userData?.supportsCutaway);
         cutawayOffset = Number.isFinite(group.userData?.cutawayOffset) ? group.userData.cutawayOffset : 0.22;
         if (!supportsCut) {
@@ -715,23 +809,27 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
         cutBtn.setAttribute('aria-pressed', String(cutawayEnabled));
       }
       onCutawayChange?.(cutawayEnabled);
+      requestRender();
     },
     isCutaway: () => cutawayEnabled,
-    markAnnotationsDirty() { annotations?.markDirty?.(); },
+    markAnnotationsDirty() { annotations?.markDirty?.(); requestRender(); },
     refreshAnnotations(detailLevel = readDetailLevel3d()) {
       if (currentGroup) {
         annotations?.setMeta(currentGroup.userData || {}, detailLevel);
         annotations?.markDirty?.();
+        requestRender();
       }
     },
     focusOn,
     setAutoSpin(enabled) {
       cam.autoSpin = Boolean(enabled) && !isReducedMotion();
+      requestRender();
     },
     setLabelsVisible(v) {
       const next = Boolean(v);
       annotations?.setVisible(next);
       onLabelsChange?.(next);
+      requestRender();
     },
     showInspector(info) { annotations?.showInspector(info); },
     resetCamera,
@@ -747,6 +845,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       cam.dst.target.copy(cam.def.target);
       cam.inFocus = true;
       applyCamera();
+      requestRender();
     },
     playMorphTo2d() {
       if (isReducedMotion()) return;
@@ -754,32 +853,34 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       cam.dst.phi = Math.PI * 0.5;
       cam.dst.radius = cam.def.radius * 1.05;
       cam.inFocus = true;
+      requestRender();
     },
     syncTheme,
     resize,
     pause() {
       paused = true;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       popOrResumeParentStage(api, false);
     },
     resume() {
       if (!disposed) {
         pushActiveStage(api);
         paused = false;
-        lastTs = performance.now();
         annotations?.markDirty?.();
+        requestRender();
       }
     },
     exportPng(filename = 'estrutura-3d-proteinsynthesis.png', caption = '') {
       if (disposed) return false;
       return exportStageCanvasPng({
-        renderer, scene, camera, canvas, overlayHost, annotations, dpr, applyCamera, filename, caption
+        renderer, scene, camera, canvas, overlayHost, annotations, dpr, viewW, viewH, applyCamera, filename, caption
       });
     },
     dispose() {
       if (disposed) return;
       disposed = true;
       popOrResumeParentStage(api, true);
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       ro?.disconnect();
       io?.disconnect();
       bodyObserver?.disconnect();
@@ -800,6 +901,11 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       if (shadowCatcher) {
         shadowCatcher.geometry?.dispose?.();
         shadowCatcher.material?.dispose?.();
+      }
+      if (contactAoMesh) {
+        contactAoMesh.geometry?.dispose?.();
+        contactAoMesh.material?.map?.dispose?.();
+        contactAoMesh.material?.dispose?.();
       }
       if (currentGroup) {
         contentRoot.remove(currentGroup);
@@ -1019,12 +1125,14 @@ export function createToggleable3dController({
     pause: () => stage?.pause(),
     exportPng: (file, caption) => Boolean(is3dVisible(mode) && stage?.exportPng(file, caption)),
     dispose: () => {
+      cancelDualStageMorph(pair);
       disposeWebgl();
       setMode('2d', undefined, { persist: false, animate: false });
       if (syncGlobal && sw) sw.sync(getGlobalViewMode());
     },
     destroy: () => {
       disposedCtrl = true;
+      cancelDualStageMorph(pair);
       unsubGlobal?.();
       disposeWebgl();
       setMode('2d', undefined, { persist: false, animate: false });

@@ -44,6 +44,10 @@ function openDb() {
     req.onsuccess = () => {
       const db = req.result;
       db.onclose = () => { dbPromise = null; };
+      db.onversionchange = () => {
+        try { db.close(); } catch {}
+        dbPromise = null;
+      };
       resolve(db);
     };
     req.onerror = () => {
@@ -210,48 +214,55 @@ export async function loadFlashcardsSrs() {
 }
 
 /**
- * Mescla atômica de maestria (Quiz + Simulado ENEM + Atlas) para evitar sobrescrita por stale closures.
+ * Mescla atômica serializada de maestria (Quiz + Simulado ENEM + Atlas) para evitar sobrescrita por stale closures/corridas.
  */
-export async function mergeMastery({ bestScore, axisStatsDelta, axisStats, atlasSolved } = {}) {
-  const existing = (await loadMastery()) || {};
-  const mergedStats = {};
-  if (existing.axisStats && typeof existing.axisStats === 'object') {
-    Object.entries(existing.axisStats).forEach(([k, v]) => {
-      mergedStats[k] = { ok: Number(v?.ok) || 0, tot: Number(v?.tot) || 0 };
-    });
-  }
-  if (axisStats && typeof axisStats === 'object') {
-    Object.entries(axisStats).forEach(([k, v]) => {
-      const prev = mergedStats[k] || { ok: 0, tot: 0 };
-      mergedStats[k] = {
-        ok: Math.max(prev.ok, Number(v?.ok) || 0),
-        tot: Math.max(prev.tot, Number(v?.tot) || 0)
-      };
-    });
-  }
-  if (axisStatsDelta && typeof axisStatsDelta === 'object') {
-    Object.entries(axisStatsDelta).forEach(([k, d]) => {
-      const prev = mergedStats[k] || { ok: 0, tot: 0 };
-      mergedStats[k] = {
-        ok: prev.ok + (Number(d?.ok) || 0),
-        tot: prev.tot + (Number(d?.tot) || 0)
-      };
-    });
-  }
-  const solvedUnion = new Set([
-    ...(Array.isArray(existing.atlasSolved) ? existing.atlasSolved : []),
-    ...(Array.isArray(atlasSolved) ? atlasSolved : [])
-  ]);
-  const merged = {
-    bestScore: Math.max(Number(existing.bestScore) || 0, Number(bestScore) || 0),
-    axisStats: mergedStats,
-    atlasSolved: [...solvedUnion]
+let masteryQueue = Promise.resolve();
+export async function mergeMastery(delta = {}) {
+  const run = async () => {
+    const { bestScore, axisStatsDelta, axisStats, atlasSolved } = delta || {};
+    const existing = (await loadMastery()) || {};
+    const mergedStats = {};
+    if (existing.axisStats && typeof existing.axisStats === 'object') {
+      Object.entries(existing.axisStats).forEach(([k, v]) => {
+        mergedStats[k] = { ok: Number(v?.ok) || 0, tot: Number(v?.tot) || 0 };
+      });
+    }
+    if (axisStats && typeof axisStats === 'object') {
+      Object.entries(axisStats).forEach(([k, v]) => {
+        const prev = mergedStats[k] || { ok: 0, tot: 0 };
+        mergedStats[k] = {
+          ok: Math.max(prev.ok, Number(v?.ok) || 0),
+          tot: Math.max(prev.tot, Number(v?.tot) || 0)
+        };
+      });
+    }
+    if (axisStatsDelta && typeof axisStatsDelta === 'object') {
+      Object.entries(axisStatsDelta).forEach(([k, d]) => {
+        const prev = mergedStats[k] || { ok: 0, tot: 0 };
+        mergedStats[k] = {
+          ok: prev.ok + (Number(d?.ok) || 0),
+          tot: prev.tot + (Number(d?.tot) || 0)
+        };
+      });
+    }
+    const solvedUnion = new Set([
+      ...(Array.isArray(existing.atlasSolved) ? existing.atlasSolved : []),
+      ...(Array.isArray(atlasSolved) ? atlasSolved : [])
+    ]);
+    const merged = {
+      bestScore: Math.max(Number(existing.bestScore) || 0, Number(bestScore) || 0),
+      axisStats: mergedStats,
+      atlasSolved: [...solvedUnion]
+    };
+    await saveMastery(merged);
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('ps:progress-updated', { detail: merged }));
+    }
+    return merged;
   };
-  await saveMastery(merged);
-  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-    window.dispatchEvent(new CustomEvent('ps:progress-updated', { detail: merged }));
-  }
-  return merged;
+  const next = masteryQueue.then(run, run);
+  masteryQueue = next.catch(() => {});
+  return next;
 }
 
 export function notifyProgressCleared() {

@@ -52,9 +52,27 @@ export function buildBishopRibbonGeometry(THREE, pts, styles, radialSegs = 12, {
   const positions = [];
   const colors = [];
   const indices = [];
-  const ring = radialSegs + 1;
+  const ring = radialSegs;
   const B = new THREE.Vector3();
   const fallbackCol = new THREE.Color('#0f766e');
+
+  // Suavização leve de largura/altura fora de transições bruscas de ponta de seta β
+  const effW = new Float32Array(n);
+  const effH = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const st = styles[i] || styles[styles.length - 1] || {};
+    effW[i] = Number.isFinite(st.w) ? st.w : 0.16;
+    effH[i] = Number.isFinite(st.h) ? st.h : 0.16;
+  }
+  const smW = Float32Array.from(effW);
+  const smH = Float32Array.from(effH);
+  for (let i = 1; i < n - 1; i++) {
+    const jump = Math.abs(effW[i] - effW[i - 1]) + Math.abs(effW[i + 1] - effW[i]);
+    if (jump < 0.24) {
+      smW[i] = effW[i - 1] * 0.2 + effW[i] * 0.6 + effW[i + 1] * 0.2;
+      smH[i] = effH[i - 1] * 0.2 + effH[i] * 0.6 + effH[i + 1] * 0.2;
+    }
+  }
 
   for (let i = 0; i < n; i++) {
     const p = pts[i];
@@ -62,12 +80,12 @@ export function buildBishopRibbonGeometry(THREE, pts, styles, radialSegs = 12, {
     const N = normals[i];
     B.crossVectors(T, N).normalize();
     const st = styles[i] || styles[styles.length - 1] || {};
-    const w = Number.isFinite(st.w) ? st.w : 0.16;
-    const h = Number.isFinite(st.h) ? st.h : 0.16;
+    const w = smW[i];
+    const h = smH[i];
     const flat = Boolean(st.flat);
     const col = st.color || fallbackCol;
 
-    for (let j = 0; j <= radialSegs; j++) {
+    for (let j = 0; j < radialSegs; j++) {
       const a = (j / radialSegs) * Math.PI * 2;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
@@ -78,26 +96,137 @@ export function buildBishopRibbonGeometry(THREE, pts, styles, radialSegs = 12, {
         p.y + N.y * sx + B.y * sy,
         p.z + N.z * sx + B.z * sy
       );
-      colors.push(col.r, col.g, col.b);
+      const edgeShade = flat ? (0.90 + 0.10 * Math.abs(sa)) : (0.94 + 0.06 * Math.abs(sa));
+      colors.push(col.r * edgeShade, col.g * edgeShade, col.b * edgeShade);
     }
   }
 
   for (let i = 0; i < n - 1; i++) {
     for (let j = 0; j < radialSegs; j++) {
+      const jNext = (j + 1) % radialSegs;
       const a = i * ring + j;
       const b = (i + 1) * ring + j;
-      const c = (i + 1) * ring + j + 1;
-      const d = i * ring + j + 1;
+      const c = (i + 1) * ring + jNext;
+      const d = i * ring + jNext;
       indices.push(a, b, d, b, c, d);
     }
   }
+
+  // Tampas finais fechadas (N-terminal e C-terminal) com vértices dedicados para normal limpa
+  const addEndCap = (ringIdx, reverse) => {
+    const p = pts[ringIdx];
+    const st = styles[ringIdx] || styles[styles.length - 1] || {};
+    const col = st.color || fallbackCol;
+    const centerIdx = positions.length / 3;
+    positions.push(p.x, p.y, p.z);
+    colors.push(col.r * 0.94, col.g * 0.94, col.b * 0.94);
+    const ringStart = positions.length / 3;
+    for (let j = 0; j < radialSegs; j++) {
+      const src = (ringIdx * ring + j) * 3;
+      positions.push(positions[src], positions[src + 1], positions[src + 2]);
+      colors.push(col.r * 0.94, col.g * 0.94, col.b * 0.94);
+    }
+    for (let j = 0; j < radialSegs; j++) {
+      const jNext = (j + 1) % radialSegs;
+      if (reverse) indices.push(centerIdx, ringStart + j, ringStart + jNext);
+      else indices.push(centerIdx, ringStart + jNext, ringStart + j);
+    }
+  };
+  addEndCap(0, true);
+  addEndCap(n - 1, false);
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.setIndex(indices);
   geo.computeVertexNormals();
+  geo.userData.bishopMeta = { n, radialSegs };
   return geo;
+}
+
+export function updateBishopRibbonInPlace(THREE, geo, pts, styles, radialSegs = 12) {
+  const posAttr = geo?.attributes?.position;
+  const colAttr = geo?.attributes?.color;
+  const n = pts.length;
+  if (!posAttr || n < 2) return false;
+  const expectedVerts = n * radialSegs + 2 * (radialSegs + 1);
+  if (posAttr.count !== expectedVerts) return false;
+
+  const T = new THREE.Vector3();
+  const prevT = new THREE.Vector3();
+  const N = new THREE.Vector3();
+  const B = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  const fallbackCol = new THREE.Color('#0f766e');
+  const posArr = posAttr.array;
+  const colArr = colAttr ? colAttr.array : null;
+
+  for (let i = 0; i < n; i++) {
+    const pPrev = pts[Math.max(0, i - 1)];
+    const pNext = pts[Math.min(n - 1, i + 1)];
+    T.subVectors(pNext, pPrev);
+    if (T.lengthSq() < 1e-8) T.set(1, 0, 0);
+    else T.normalize();
+
+    if (i === 0) {
+      N.set(0, 1, 0);
+      if (Math.abs(N.dot(T)) > 0.92) N.set(1, 0, 0);
+      N.addScaledVector(T, -N.dot(T)).normalize();
+    } else {
+      q.setFromUnitVectors(prevT, T);
+      N.applyQuaternion(q).normalize();
+    }
+    prevT.copy(T);
+    B.crossVectors(T, N).normalize();
+
+    const p = pts[i];
+    const st = styles?.[i] || styles?.[styles.length - 1] || {};
+    const w = Number.isFinite(st.w) ? st.w : 0.16;
+    const h = Number.isFinite(st.h) ? st.h : 0.16;
+    const flat = Boolean(st.flat);
+    const col = st.color || fallbackCol;
+
+    for (let j = 0; j < radialSegs; j++) {
+      const a = (j / radialSegs) * Math.PI * 2;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      const sx = flat ? Math.sign(ca) * Math.pow(Math.abs(ca), 0.48) * w : ca * w;
+      const sy = flat ? Math.sign(sa) * Math.pow(Math.abs(sa), 0.48) * h : sa * h;
+      const o = (i * radialSegs + j) * 3;
+      posArr[o] = p.x + N.x * sx + B.x * sy;
+      posArr[o + 1] = p.y + N.y * sx + B.y * sy;
+      posArr[o + 2] = p.z + N.z * sx + B.z * sy;
+      if (colArr) {
+        const edgeShade = flat ? (0.90 + 0.10 * Math.abs(sa)) : (0.94 + 0.06 * Math.abs(sa));
+        colArr[o] = col.r * edgeShade;
+        colArr[o + 1] = col.g * edgeShade;
+        colArr[o + 2] = col.b * edgeShade;
+      }
+    }
+  }
+
+  // Atualizar tampas finais in-place
+  const syncCap = (capOffset, ringIdx) => {
+    const p = pts[ringIdx];
+    const oC = capOffset * 3;
+    posArr[oC] = p.x;
+    posArr[oC + 1] = p.y;
+    posArr[oC + 2] = p.z;
+    for (let j = 0; j < radialSegs; j++) {
+      const src = (ringIdx * radialSegs + j) * 3;
+      const dst = (capOffset + 1 + j) * 3;
+      posArr[dst] = posArr[src];
+      posArr[dst + 1] = posArr[src + 1];
+      posArr[dst + 2] = posArr[src + 2];
+    }
+  };
+  syncCap(n * radialSegs, 0);
+  syncCap(n * radialSegs + radialSegs + 1, n - 1);
+
+  posAttr.needsUpdate = true;
+  if (colAttr) colAttr.needsUpdate = true;
+  geo.computeVertexNormals();
+  return true;
 }
 
 export function weldAndComputeSmoothNormals(THREE, rawGeo) {
@@ -165,6 +294,7 @@ export function buildOrganicSurfaceGeometry(THREE, lobes = [], detail = 3) {
 
   const geo = weldAndComputeSmoothNormals(THREE, rawGeo);
   const wPos = geo.attributes.position;
+  const wNorm = geo.attributes.normal;
   let rMin = Infinity;
   let rMax = -Infinity;
   const radii = new Float32Array(wPos.count);
@@ -175,10 +305,34 @@ export function buildOrganicSurfaceGeometry(THREE, lobes = [], detail = 3) {
     if (rad > rMax) rMax = rad;
   }
   const span = Math.max(1e-4, rMax - rMin);
+  const rawCav = new Float32Array(wPos.count);
+  let cavMin = Infinity;
+  let cavMax = -Infinity;
+  for (let i = 0; i < wPos.count; i++) {
+    const px = wPos.getX(i);
+    const py = wPos.getY(i);
+    const pz = wPos.getZ(i);
+    const invR = 1 / Math.max(1e-5, radii[i]);
+    const ux = px * invR;
+    const uy = py * invR;
+    const uz = pz * invR;
+    const nDotR = wNorm
+      ? Math.max(0, Math.min(1, wNorm.getX(i) * ux + wNorm.getY(i) * uy + wNorm.getZ(i) * uz))
+      : 0.8;
+    const fbm = 0.048 * Math.sin(ux * 6.7 + uy * 5.1) * Math.cos(uz * 6.2)
+      + 0.022 * Math.cos(ux * 13.4 - uz * 11.8) * Math.sin(uy * 12.6);
+    const relief = Math.max(0, Math.min(1, (fbm + 0.07) / 0.14));
+    const tRad = Math.max(0, Math.min(1, (radii[i] - rMin) / span));
+    const c = nDotR * 0.45 + relief * 0.20 + tRad * 0.35;
+    rawCav[i] = c;
+    if (c < cavMin) cavMin = c;
+    if (c > cavMax) cavMax = c;
+  }
+  const cavSpan = Math.max(1e-4, cavMax - cavMin);
   const colors = new Float32Array(wPos.count * 3);
   for (let i = 0; i < wPos.count; i++) {
-    const t = Math.max(0, Math.min(1, (radii[i] - rMin) / span));
-    // AO de cavidade real (0.58 nos sulcos -> 1.0 nas cristas)
+    const t = Math.max(0, Math.min(1, (rawCav[i] - cavMin) / cavSpan));
+    // AO de cavidade por curvatura real + relevo local + parcela radial normalizada [0.58..1.0]
     const shade = 0.58 + 0.42 * t;
     colors[i * 3] = shade;
     colors[i * 3 + 1] = shade;
@@ -203,7 +357,7 @@ export function buildDashedBondsInstanced(THREE, pairs = [], mat, { radius = 0.0
     }
   }
   if (!segs.length) return null;
-  const geo = new THREE.CylinderGeometry(1, 1, 1, 7);
+  const geo = getMolGeomPool(THREE).cylUnit;
   const inst = new THREE.InstancedMesh(geo, mat, segs.length);
   const mtx = new THREE.Matrix4();
   for (let i = 0; i < segs.length; i++) {
@@ -278,11 +432,11 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
   const pool = getMolGeomPool(THREE);
 
   const baseColor = {
-    A: new THREE.Color(pal.basic),
-    T: new THREE.Color(pal.apolar),
-    U: new THREE.Color(pal.strandLag),
-    C: new THREE.Color(pal.success),
-    G: new THREE.Color(pal.acid)
+    A: new THREE.Color(pal.baseA || pal.basic),
+    T: new THREE.Color(pal.baseT || pal.apolar),
+    U: new THREE.Color(pal.baseU || pal.strandLag),
+    C: new THREE.Color(pal.baseC || pal.success),
+    G: new THREE.Color(pal.baseG || pal.acid)
   };
   const pamColor = new THREE.Color('#fbbf24');
   const mutColor = new THREE.Color(pal.danger);
@@ -334,7 +488,6 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
     const isPur1 = b1 === 'A' || b1 === 'G';
     const split = isBasic ? 0.50 : (isPur1 ? 0.58 : 0.42);
     const mid = new THREE.Vector3().lerpVectors(pA, pB, split);
-    const pairCenter = mids[idx];
 
     const len1 = Math.max(0.14, pA.distanceTo(mid) - (isBasic ? 0.04 : 0.10));
     const len2 = Math.max(0.14, pB.distanceTo(mid) - (isBasic ? 0.04 : 0.10));

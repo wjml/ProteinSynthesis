@@ -16,11 +16,8 @@ import {
   subscribeGlobalViewMode,
   normalizeViewMode,
   is3dVisible,
-  mountViewModeSwitch,
-  wrapDualStagePair,
-  applyDualStageMode
+  mountViewModeSwitch
 } from './core/view_mode_3d.js';
-import { translateElementIfNeeded } from './core/i18n.js';
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
 import { playReplicationTick } from './audio_synth.js';
 import {
@@ -254,191 +251,93 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   const view3dBtn = document.getElementById('repl-view-3d-btn');
   const stage3dEl = document.getElementById('repl-stage-3d');
   const labelsColEl = trackFrame?.closest('.repl-labels-col');
-  const replDualPair = wrapDualStagePair(labelsColEl, stage3dEl, { stackBoth: true });
-  let replViewMode = '2d';
-  let replAutoSpin3d = false;
-  let replLabelsVisible = true;
-  let replLastTopoKey = '';
-  let replShell3d = null;
-  let replStage3d = null;
-  let replThreeMods = null;
-  let replMatBank = null;
+  let repl3dCtrl = null;
+  let replEnsureToken = 0;
+
+  const getReplPayload = (p = repl.animP) => ({
+    dna: repl.dna,
+    wildDna: repl.wildDna,
+    progress: p,
+    org: repl.org,
+    eukCtx: repl.eukCtx,
+    trombone: Boolean(tromboneToggle?.checked),
+    forkDir: repl.forkDir,
+    mismatchCol: repl.mismatchCol,
+    mismatchPhase: repl.mismatchPhase
+  });
 
   const disposeRepl3d = () => {
-    replMatBank?.dispose?.();
-    replMatBank = null;
-    replStage3d?.dispose?.();
-    replStage3d = null;
-    replLastTopoKey = '';
-    if (replShell3d?.tooltipEl) replShell3d.tooltipEl.hidden = true;
-  };
-
-  const renderRepl3d = (p = repl.animP) => {
-    if (!is3dVisible(replViewMode) || !replStage3d || !replThreeMods) return;
-    const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildReplication3dScene, getReplication3dTopologyKey, updateReplication3dState } = replThreeMods;
-    if (!replMatBank) {
-      replMatBank = createMolMaterialBank(THREE, readThemePalette3d());
-      replMatBank.setClipPlane?.(replStage3d.getCutawayPlane?.());
-    }
-    const detailLevel = readDetailLevel3d();
-    const fullPayload = {
-      dna: repl.dna,
-      wildDna: repl.wildDna,
-      progress: p,
-      org: repl.org,
-      eukCtx: repl.eukCtx,
-      trombone: Boolean(tromboneToggle?.checked),
-      forkDir: repl.forkDir,
-      mismatchCol: repl.mismatchCol,
-      mismatchPhase: repl.mismatchPhase,
-      detailLevel
-    };
-    const topoKey = getReplication3dTopologyKey ? getReplication3dTopologyKey(fullPayload) : '';
-    const curGrp = replStage3d.getSceneGroup?.();
-    if (curGrp && updateReplication3dState && topoKey && topoKey === replLastTopoKey) {
-      updateReplication3dState(curGrp, fullPayload, THREE, replMatBank);
-      replStage3d.markAnnotationsDirty?.();
-      return;
-    }
-    replLastTopoKey = topoKey;
-    const group = buildReplication3dScene(THREE, fullPayload, replMatBank);
-    replStage3d.setSceneGroup(group, { fit: 'initial', detailLevel });
-    replStage3d.setAutoSpin(replAutoSpin3d);
+    replEnsureToken++;
+    repl3dCtrl?.dispose?.();
   };
 
   const renderReplicationScene = (p) => {
     renderReplSvg(p);
-    if (is3dVisible(replViewMode)) renderRepl3d(p);
+    if (repl3dCtrl?.is3dActive?.()) repl3dCtrl.render(getReplPayload(p), { fit: 'none' });
   };
 
   let replViewSwitch = null;
-  const ensureReplStageAndRender = async () => {
-    if (!stage3dEl) return;
-    try {
-      if (!replThreeMods) {
-        const [stageMod, matMod, dnaMod] = await Promise.all([
-          import('./three/mol_stage_3d.js'),
-          import('./three/mol_materials_3d.js'),
-          import('./three/scene_dna_helix_3d.js')
-        ]);
-        replThreeMods = {
-          THREE: stageMod.THREE,
-          createMolStage3d: stageMod.createMolStage3d,
-          ensureStage3dShell: stageMod.ensureStage3dShell,
-          createMolMaterialBank: matMod.createMolMaterialBank,
-          readThemePalette3d: matMod.readThemePalette3d,
-          readDetailLevel3d: matMod.readDetailLevel3d,
-          buildReplication3dScene: dnaMod.buildReplication3dScene,
-          getReplication3dTopologyKey: dnaMod.getReplication3dTopologyKey,
-          updateReplication3dState: dnaMod.updateReplication3dState,
-          updateReplication3dFrame: dnaMod.updateReplication3dFrame
+  const ensureReplCtrl = async () => {
+    if (repl3dCtrl) return repl3dCtrl;
+    const token = ++replEnsureToken;
+    const [stageMod, matMod, dnaMod] = await Promise.all([
+      import('./three/mol_stage_3d.js'),
+      import('./three/mol_materials_3d.js'),
+      import('./three/scene_dna_helix_3d.js')
+    ]);
+    if (token !== replEnsureToken) return null;
+    if (repl3dCtrl) return repl3dCtrl;
+    repl3dCtrl = stageMod.createToggleable3dController({
+      viewBtn: view3dBtn,
+      stage3dEl,
+      hideEl: labelsColEl,
+      statusEl,
+      syncGlobal: true,
+      stackBoth: true,
+      prefix: 'repl',
+      ariaLabel: 'Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado',
+      buildScene: dnaMod.buildReplication3dScene,
+      getTopologyKey: dnaMod.getReplication3dTopologyKey,
+      updateState: dnaMod.updateReplication3dState,
+      onFrame: dnaMod.updateReplication3dFrame,
+      createMatBank: matMod.createMolMaterialBank,
+      onPick: (meta) => {
+        if (meta?.kind === 'exo-fix') {
+          if (typeof startMismatchFixPhase === 'function') startMismatchFixPhase(true);
+          return;
+        }
+        const kindMap = {
+          helicase: 'hel',
+          pol_lead: 'pol',
+          pol_lag: 'pol',
+          clamp_loader: 'tau',
+          telomerase: 'tert',
+          mismatch: 'mut',
+          phosphate: 'dntp'
         };
+        const mapped = kindMap[meta?.kind] || meta?.kind;
+        if (mapped) openMolPopover(mapped);
       }
-      if (!replShell3d) {
-        replShell3d = replThreeMods.ensureStage3dShell(stage3dEl, {
-          prefix: 'repl',
-          ariaLabel: 'Palco 3D interativo da forquilha de replicação — arraste para girar ou use as setas do teclado'
-        });
-        replShell3d.labelsBtn?.addEventListener('click', () => {
-          replLabelsVisible = !replLabelsVisible;
-          replShell3d.labelsBtn.classList.toggle('active', replLabelsVisible);
-          replShell3d.labelsBtn.setAttribute('aria-pressed', String(replLabelsVisible));
-          replStage3d?.setLabelsVisible(replLabelsVisible);
-        });
-        replShell3d.cutBtn?.addEventListener('click', () => {
-          replStage3d?.setCutaway(!replStage3d.isCutaway());
-        });
-        replShell3d.spinBtn?.addEventListener('click', () => {
-          replAutoSpin3d = !replAutoSpin3d;
-          replShell3d.spinBtn.classList.toggle('active', replAutoSpin3d);
-          replShell3d.spinBtn.setAttribute('aria-pressed', String(replAutoSpin3d));
-          replStage3d?.setAutoSpin(replAutoSpin3d);
-        });
-        replShell3d.resetBtn?.addEventListener('click', () => replStage3d?.resetCamera());
-      }
-      if (!replStage3d) {
-        replStage3d = replThreeMods.createMolStage3d(replShell3d.canvasEl, {
-          overlayHost: stage3dEl,
-          prefix: 'repl',
-          onLabelsChange: (vis) => {
-            replLabelsVisible = Boolean(vis);
-            replShell3d?.labelsBtn?.classList.toggle('active', replLabelsVisible);
-            replShell3d?.labelsBtn?.setAttribute('aria-pressed', String(replLabelsVisible));
-          },
-          onThemeOrLevelChange: () => {
-            replMatBank?.dispose?.();
-            replMatBank = null;
-            replLastTopoKey = '';
-            renderRepl3d(repl.animP);
-          },
-          onPick: (meta) => {
-            if (meta?.kind === 'exo-fix') {
-              if (typeof startMismatchFixPhase === 'function') startMismatchFixPhase(true);
-              return;
-            }
-            const kindMap = {
-              helicase: 'hel',
-              pol_lead: 'pol',
-              pol_lag: 'pol',
-              clamp_loader: 'tau',
-              telomerase: 'tert',
-              mismatch: 'mut',
-              phosphate: 'dntp'
-            };
-            const mapped = kindMap[meta?.kind] || meta?.kind;
-            if (mapped) openMolPopover(mapped);
-            else if (meta?.title || meta?.body || meta?.label) {
-              replStage3d?.showInspector?.({ title: meta.title || meta.label || '', subtitle: meta.subtitle || '', body: meta.body || '' });
-            }
-          },
-          onHover: (meta, cx, cy) => {
-            const tip = replShell3d?.tooltipEl;
-            if (!tip) return;
-            if (!meta?.label) { tip.hidden = true; return; }
-            if (tip.dataset.lastRaw !== meta.label) {
-              tip.dataset.lastRaw = meta.label;
-              tip.textContent = meta.label;
-              translateElementIfNeeded(tip);
-            }
-            const rect = stage3dEl.getBoundingClientRect();
-            tip.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
-            tip.style.top = `${Math.max(8, cy - rect.top - 28)}px`;
-            tip.hidden = false;
-          },
-          onFallback: () => {
-            setReplViewMode('2d', { persist: false, animate: false });
-            if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
-          },
-          onFrame: (grp, dt, now) => replThreeMods.updateReplication3dFrame(grp, dt, now)
-        });
-      }
-      if (!replStage3d) return;
-      replStage3d.resume();
-      replStage3d.resize();
-      renderRepl3d(repl.animP);
-    } catch {
-      setReplViewMode('2d', { persist: false, animate: false });
-      if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
-    }
+    });
+    return repl3dCtrl;
   };
 
   const setReplViewMode = async (mode, { persist = false, animate = true } = {}) => {
-    const prevMode = replViewMode;
-    replViewMode = normalizeViewMode(mode);
-    replViewSwitch?.sync(replViewMode);
-    if (persist) setGlobalViewMode(replViewMode, { sourceId: 'repl-studio' });
-    if (!replDualPair) return;
-    applyDualStageMode(replDualPair, prevMode, replViewMode, {
-      animate,
-      onBeforeShow3d: ensureReplStageAndRender,
-      onMorph3dFrom2d: () => replStage3d?.playMorphFrom2d?.(),
-      onMorph3dTo2d: () => replStage3d?.playMorphTo2d?.(),
-      onAfterHide3d: () => {
-        replStage3d?.pause();
-        if (replShell3d?.tooltipEl) replShell3d.tooltipEl.hidden = true;
-      },
-      onResize3d: () => replStage3d?.resize?.()
-    });
+    const norm = normalizeViewMode(mode);
+    replViewSwitch?.sync(norm);
+    if (persist) setGlobalViewMode(norm, { sourceId: 'repl-studio' });
+    if (!is3dVisible(norm)) {
+      repl3dCtrl?.setMode('2d', getReplPayload(), { persist: false, animate });
+      return;
+    }
+    try {
+      const ctrl = await ensureReplCtrl();
+      if (!ctrl || !dialog.open || !repl.dna.length) return;
+      ctrl.setMode(norm, getReplPayload(), { persist: false, animate });
+    } catch {
+      replViewSwitch?.sync('2d');
+      if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
+    }
   };
 
   replViewSwitch = mountViewModeSwitch(view3dBtn, {
@@ -946,8 +845,14 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   };
 
   if (bindOpenBtn) openBtn.addEventListener('click', openModal);
-  closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); disposeRepl3d(); setReplViewMode('2d', { persist: false, animate: false }); replViewSwitch?.sync(getGlobalViewMode()); dialog.close(); });
-  dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); disposeRepl3d(); setReplViewMode('2d', { persist: false, animate: false }); replViewSwitch?.sync(getGlobalViewMode()); });
+  const onReplClosed = () => {
+    clearTimers();
+    setPlayUI(false);
+    disposeRepl3d();
+    replViewSwitch?.sync(getGlobalViewMode());
+  };
+  closeBtn?.addEventListener('click', () => { if (dialog.open) dialog.close(); else onReplClosed(); });
+  dialog.addEventListener('close', onReplClosed);
 
   demoBtn?.addEventListener('click', async () => {
     await onLoadDemo?.();
@@ -985,8 +890,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
 
   resetBtn?.addEventListener('click', resetStage);
   document.getElementById('repl-export-png-btn')?.addEventListener('click', () => {
-    if (is3dVisible(replViewMode) && replStage3d) {
-      replStage3d.exportPng('replicacao-dna-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Replicação 3D (WebGL)');
+    if (repl3dCtrl?.exportPng('replicacao-dna-3d-proteinsynthesis.png', 'ProteinSynthesis 3.0 · Replicação 3D (WebGL)')) {
       return;
     }
     const svg = repl.sceneSvg || forkTrack?.querySelector('svg');

@@ -11,12 +11,14 @@ function buildExtrudedPolygonPrism(THREE, polyXZ) {
   const positions = [];
   const indices = [];
   const halfY = 0.5;
+  const bevY = 0.38;
+  const bevS = 0.88;
 
-  // Top face (y = +0.5, fan from center 0)
+  // Top cap (y = +0.50, scaled 0.88 for 12% specular bevel)
   const topCenterIdx = 0;
   positions.push(0, halfY, 0);
   for (let i = 0; i < n; i++) {
-    positions.push(polyXZ[i][0], halfY, polyXZ[i][1]);
+    positions.push(polyXZ[i][0] * bevS, halfY, polyXZ[i][1] * bevS);
   }
   for (let i = 0; i < n; i++) {
     const a = 1 + i;
@@ -24,12 +26,12 @@ function buildExtrudedPolygonPrism(THREE, polyXZ) {
     indices.push(topCenterIdx, b, a);
   }
 
-  // Bottom face (y = -0.5)
+  // Bottom cap (y = -0.50, scaled 0.88)
   const botCenterIdx = positions.length / 3;
   positions.push(0, -halfY, 0);
   const botRingStart = botCenterIdx + 1;
   for (let i = 0; i < n; i++) {
-    positions.push(polyXZ[i][0], -halfY, polyXZ[i][1]);
+    positions.push(polyXZ[i][0] * bevS, -halfY, polyXZ[i][1] * bevS);
   }
   for (let i = 0; i < n; i++) {
     const a = botRingStart + i;
@@ -37,18 +39,27 @@ function buildExtrudedPolygonPrism(THREE, polyXZ) {
     indices.push(botCenterIdx, a, b);
   }
 
-  // Side quads (duplicated vertices for crisp prism bevel normals)
+  const pushQuad = (a0, a1, b1, b0) => {
+    const base = positions.length / 3;
+    positions.push(a0[0], a0[1], a0[2], a1[0], a1[1], a1[2], b1[0], b1[1], b1[2], b0[0], b0[1], b0[2]);
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  };
+
+  // Top bevel (~45°), vertical wall, and bottom bevel (~45°)
   for (let i = 0; i < n; i++) {
     const p0 = polyXZ[i];
     const p1 = polyXZ[(i + 1) % n];
-    const base = positions.length / 3;
-    positions.push(
-      p0[0], halfY, p0[1],
-      p1[0], halfY, p1[1],
-      p1[0], -halfY, p1[1],
-      p0[0], -halfY, p0[1]
-    );
-    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    const t0 = [p0[0] * bevS, halfY, p0[1] * bevS];
+    const t1 = [p1[0] * bevS, halfY, p1[1] * bevS];
+    const u0 = [p0[0], bevY, p0[1]];
+    const u1 = [p1[0], bevY, p1[1]];
+    const d0 = [p0[0], -bevY, p0[1]];
+    const d1 = [p1[0], -bevY, p1[1]];
+    const b0 = [p0[0] * bevS, -halfY, p0[1] * bevS];
+    const b1 = [p1[0] * bevS, -halfY, p1[1] * bevS];
+    pushQuad(t0, t1, u1, u0);
+    pushQuad(u0, u1, d1, d0);
+    pushQuad(d0, d1, b1, b0);
   }
 
   const geo = new THREE.BufferGeometry();
@@ -87,9 +98,9 @@ export function getMolGeomPool(THREE) {
   if (pool) return pool;
   const mark = (g) => { g.userData.pooled = true; return g; };
   pool = {
-    sphereLow: mark(new THREE.SphereGeometry(1, 10, 8)),
-    sphereMed: mark(new THREE.SphereGeometry(1, 14, 12)),
-    cylUnit: mark(new THREE.CylinderGeometry(1, 1, 1, 7)),
+    sphereLow: mark(new THREE.SphereGeometry(1, 14, 10)),
+    sphereMed: mark(new THREE.SphereGeometry(1, 20, 14)),
+    cylUnit: mark(new THREE.CylinderGeometry(1, 1, 1, 10)),
     hexRing: mark(new THREE.CylinderGeometry(1, 1, 1, 6)),
     purinePlate: buildExtrudedPolygonPrism(THREE, PURINE_POLY),
     pyrimidinePlate: buildExtrudedPolygonPrism(THREE, PYRIMIDINE_POLY)

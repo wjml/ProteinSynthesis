@@ -30,7 +30,8 @@ import {
   is3dVisible,
   mountViewModeSwitch,
   wrapDualStagePair,
-  applyDualStageMode
+  applyDualStageMode,
+  cancelDualStageMorph
 } from './core/view_mode_3d.js';
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
 import { playFoldingChord, playScrubDetent } from './audio_synth.js';
@@ -122,6 +123,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   let lastTopoKey3d = '';
   let beta3dBtn = null;
   let lastFitKey3d = '';
+  let protEnsureToken = 0;
 
   const levelTargets = { 1: 0, 2: 100, 3: 200, 4: 300 };
 
@@ -331,6 +333,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
 
   const ensureProtStageAndRender = async () => {
     if (!stage3dEl) return;
+    const token = ++protEnsureToken;
     try {
       if (!threeMods) {
         const [stageMod, matMod, protMod, pdbMod] = await Promise.all([
@@ -339,6 +342,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           import('./three/scene_protein_3d.js'),
           import('./three/scene_pdb_3d.js')
         ]);
+        if (token !== protEnsureToken || !dialog.open || !is3dVisible(st.viewMode)) return;
         threeMods = {
           THREE: stageMod.THREE,
           createMolStage3d: stageMod.createMolStage3d,
@@ -935,8 +939,20 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   });
 
   bindTtsButton(ttsBtn, () => st.lastStatusText);
-  closeBtn?.addEventListener('click', () => { stopAnim(); stopThermal(); stopAllosteric(); disposeStage3d(); setViewMode('2d', { persist: false, animate: false }); protViewSwitch?.sync(getGlobalViewMode()); solventFx?.stop(); cancelAllTts(); dialog.close(); });
-  dialog.addEventListener('close', () => { stopAnim(); stopThermal(); stopAllosteric(); disposeStage3d(); setViewMode('2d', { persist: false, animate: false }); protViewSwitch?.sync(getGlobalViewMode()); solventFx?.stop(); cancelAllTts(); });
+  const onDialogClosed = () => {
+    protEnsureToken++;
+    cancelDualStageMorph(protDualPair);
+    stopAnim();
+    stopThermal();
+    stopAllosteric();
+    disposeStage3d();
+    setViewMode('2d', { persist: false, animate: false });
+    protViewSwitch?.sync(getGlobalViewMode());
+    solventFx?.stop();
+    cancelAllTts();
+  };
+  closeBtn?.addEventListener('click', () => { if (dialog.open) dialog.close(); else onDialogClosed(); });
+  dialog.addEventListener('close', onDialogClosed);
 
   return {
     openModal: (initialLevel = 1) => {
@@ -974,11 +990,15 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       if (dialog.open) renderSvg();
     },
     purgeStage: () => {
+      protEnsureToken++;
+      cancelDualStageMorph(protDualPair);
       stopAnim();
       stopThermal();
       stopAllosteric();
       disposeStage3d();
-      solventFx?.stop();
+      solventFx?.destroy();
+      solventFx = null;
+      solventParticles = null;
       cancelAllTts();
       psRenderer.clear();
       dataMemo.invalidate();

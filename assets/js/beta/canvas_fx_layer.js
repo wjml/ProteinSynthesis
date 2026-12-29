@@ -171,14 +171,30 @@ export function mountCanvasFxLayer(hostEl, { dprCap = 2, onDraw } = {}) {
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
+  const scheduleNext = () => {
+    if (!running || rafId || !visible || (typeof document !== 'undefined' && document.hidden)) return;
+    lastTs = 0;
+    rafId = requestAnimationFrame(tick);
+  };
+
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   ro?.observe(hostEl);
   const io = typeof IntersectionObserver === 'function'
     ? new IntersectionObserver((entries) => {
       visible = entries.some((e) => e.isIntersecting);
+      if (visible) scheduleNext();
+      else if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     }, { threshold: 0.05 })
     : null;
   io?.observe(hostEl);
+  const onVisChange = () => {
+    if (typeof document !== 'undefined' && document.hidden) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    } else {
+      scheduleNext();
+    }
+  };
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisChange);
   resize();
 
   const drawOnce = (dt = 0) => {
@@ -186,17 +202,16 @@ export function mountCanvasFxLayer(hostEl, { dprCap = 2, onDraw } = {}) {
     onDraw?.(ctx, { width, height, dt, palette: paletteReader.get() });
   };
 
-  const tick = (now) => {
-    if (!running) return;
-    if (!visible || document.hidden) {
-      rafId = requestAnimationFrame(tick);
-      return;
-    }
+  function tick(now) {
+    rafId = 0;
+    if (!running || !visible || (typeof document !== 'undefined' && document.hidden)) return;
     const dt = lastTs ? Math.min(0.032, Math.max(0.001, (now - lastTs) / 1000)) : 0.016;
     lastTs = now;
     drawOnce(dt);
-    rafId = requestAnimationFrame(tick);
-  };
+    if (running && visible && !(typeof document !== 'undefined' && document.hidden)) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
 
   const start = () => {
     resize();
@@ -206,8 +221,7 @@ export function mountCanvasFxLayer(hostEl, { dprCap = 2, onDraw } = {}) {
     }
     if (running) return;
     running = true;
-    lastTs = 0;
-    rafId = requestAnimationFrame(tick);
+    scheduleNext();
   };
 
   const stop = () => {
@@ -226,6 +240,7 @@ export function mountCanvasFxLayer(hostEl, { dprCap = 2, onDraw } = {}) {
       stop();
       ro?.disconnect();
       io?.disconnect();
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisChange);
       paletteReader.destroy();
       canvas.remove();
     }
