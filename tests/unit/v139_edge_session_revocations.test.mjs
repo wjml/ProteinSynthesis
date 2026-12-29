@@ -126,15 +126,22 @@ test('v139 — /readyz mínimo, /admin/diagnostics, ps_boot, dealt-question + re
     assert.equal(wrongBody.isCorrect, false);
     assert.ok(wrongBody.reviewToken, 'Resposta incorreta deve emitir reviewToken para Leitner');
 
-    // Nova sessão (sem ter pedido /quiz) consegue corrigir via reviewToken válido
+    // Nova sessão (outro sid) NÃO pode reutilizar reviewToken cross-session (C4-E3-03 -> 403),
+    // enquanto a mesma sessão original consegue revisar com sucesso (200)
     const tokRes2 = await fetch(`${base}/api/v1/session/token`, {
       method: 'POST',
       headers: { 'User-Agent': ua, Cookie: bootCookie, Origin: base }
     });
     const { token: token2 } = await tokRes2.json();
-    const reviewCheck = await fetch(`${base}/api/v1/content/quiz/check`, {
+    const crossSessionReview = await fetch(`${base}/api/v1/content/quiz/check`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-PS-Session': token2, 'User-Agent': ua, Origin: base },
+      body: JSON.stringify({ id: dealtQ.id, chosenText: wrongBody.correctText, reviewToken: wrongBody.reviewToken })
+    });
+    assert.equal(crossSessionReview.status, 403, 'reviewToken não pode ser reutilizado em outra sessão');
+    const reviewCheck = await fetch(`${base}/api/v1/content/quiz/check`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-PS-Session': token, 'User-Agent': ua, Origin: base },
       body: JSON.stringify({ id: dealtQ.id, chosenText: wrongBody.correctText, reviewToken: wrongBody.reviewToken })
     });
     assert.equal(reviewCheck.status, 200);

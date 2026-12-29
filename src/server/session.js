@@ -5,6 +5,7 @@
  */
 
 import crypto from 'node:crypto';
+import { getClientIp } from './security.js';
 
 function toBase64Url(bufOrStr) {
   return Buffer.from(bufOrStr).toString('base64url');
@@ -150,12 +151,7 @@ export function verifyEphemeralToken(cfg, token, { userAgent = '', ip = '', nowM
 export function createRequireEphemeralSession(cfg) {
   return (req, res, next) => {
     const token = String(req.headers['x-ps-session'] || '').trim();
-    let ip = req.ip || req.socket?.remoteAddress || '';
-    if (cfg?.trustProxy) {
-      const hdr = req.headers['cf-connecting-ip'] || req.headers['true-client-ip'];
-      const first = hdr ? String(hdr).split(',')[0].trim() : '';
-      if (first && first.length <= 64 && /^[0-9a-fA-F:.]+$/.test(first)) ip = first;
-    }
+    const ip = getClientIp(req, cfg);
     const check = verifyEphemeralToken(cfg, token, {
       userAgent: req.headers['user-agent'] || '',
       ip

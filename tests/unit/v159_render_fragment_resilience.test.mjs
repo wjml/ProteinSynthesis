@@ -39,13 +39,14 @@ test('v159 infra: render.yaml e Dockerfile configuram TRUST_PROXY=2, SESSION_BIN
   assert.ok(cfg.rateBundleMax >= 600);
 });
 
-test('v159 proxy IP: getClientIp prioriza cf-connecting-ip/true-client-ip com trustProxy e bloqueia spoofing sem trustProxy', () => {
+test('v159 proxy IP: getClientIp prioriza cf-connecting-ip/true-client-ip com trustProxy+trustCfHeaders e bloqueia spoofing sem trustCfHeaders', () => {
   const req = {
     ip: '172.70.10.5',
     headers: { 'cf-connecting-ip': '198.51.100.42', 'true-client-ip': '203.0.113.9' }
   };
-  assert.equal(getClientIp(req, { trustProxy: 2 }), '198.51.100.42');
-  assert.equal(getClientIp({ ip: '172.70.10.5', headers: { 'true-client-ip': '203.0.113.9' } }, { trustProxy: true }), '203.0.113.9');
+  assert.equal(getClientIp(req, { trustProxy: 2, trustCfHeaders: true }), '198.51.100.42');
+  assert.equal(getClientIp({ ip: '172.70.10.5', headers: { 'true-client-ip': '203.0.113.9' } }, { trustProxy: true, trustCfHeaders: true }), '203.0.113.9');
+  assert.equal(getClientIp(req, { trustProxy: 2, trustCfHeaders: false }), '172.70.10.5');
   assert.equal(getClientIp(req, { trustProxy: false }), '172.70.10.5');
 });
 

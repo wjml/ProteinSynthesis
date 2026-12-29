@@ -6,10 +6,15 @@
  */
 
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
+import { getClientIp, isRequestHttps } from './security.js';
 
+const scryptAsync = promisify(crypto.scrypt);
 const ADMIN_COOKIE_NAME = 'ps_admin_sid';
-const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1 };
+const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1, maxmem: 32 * 1024 * 1024 };
 const DUMMY_SALT = '00112233445566778899aabbccddeeff';
+const MAX_CONCURRENT_SCRYPT = 4;
+const MAX_FAILED_KEYS = 5_000;
 
 function safeEqualBuf(a, b) {
   if (!Buffer.isBuffer(a) || !Buffer.isBuffer(b) || a.length !== b.length) return false;
@@ -46,7 +51,33 @@ export function verifyAdminPassword(password, storedHash) {
     return false;
   }
   try {
-    const derived = crypto.scryptSync(pwd, salt, 64, { N, r, p });
+    const derived = crypto.scryptSync(pwd, salt, 64, { N, r, p, maxmem: 32 * 1024 * 1024 });
+    const expected = Buffer.from(expectedHex, 'hex');
+    return safeEqualBuf(derived, expected);
+  } catch {
+    return false;
+  }
+}
+
+export async function verifyAdminPasswordAsync(password, storedHash) {
+  const pwd = String(password || '');
+  const raw = String(storedHash || '').trim();
+  const parts = raw.split('$');
+  if (parts.length !== 6 || parts[0] !== 'scrypt') {
+    await scryptAsync(pwd || 'dummy', DUMMY_SALT, 64, SCRYPT_PARAMS);
+    return false;
+  }
+  const N = Number.parseInt(parts[1], 10);
+  const r = Number.parseInt(parts[2], 10);
+  const p = Number.parseInt(parts[3], 10);
+  const salt = parts[4];
+  const expectedHex = parts[5];
+  if (!Number.isFinite(N) || !Number.isFinite(r) || !Number.isFinite(p) || !salt || !/^[a-f0-9]{128}$/i.test(expectedHex)) {
+    await scryptAsync(pwd || 'dummy', DUMMY_SALT, 64, SCRYPT_PARAMS);
+    return false;
+  }
+  try {
+    const derived = await scryptAsync(pwd, salt, 64, { N, r, p, maxmem: 32 * 1024 * 1024 });
     const expected = Buffer.from(expectedHex, 'hex');
     return safeEqualBuf(derived, expected);
   } catch {
@@ -133,7 +164,11 @@ export function createAdminAuthController(cfg, { revocationStore = null } = {}) 
   }, Math.max(30_000, Math.min(lockoutMs, 300_000)));
   cleanup.unref?.();
 
-  const isHttps = (req) => Boolean(cfg.enableHsts || req.secure || req.headers['x-forwarded-proto'] === 'https');
+  const revRefresh = setInterval(() => { hydrateRevocations(); }, 30_000);
+  revRefresh.unref?.();
+
+  let activeVerifies = 0;
+  const isHttps = (req) => Boolean(cfg.enableHsts || isRequestHttps(req, cfg));
 
   const getAdminSession = (req) => {
     const cookies = parseCookies(req.headers?.cookie || '');
@@ -172,9 +207,9 @@ export function createAdminAuthController(cfg, { revocationStore = null } = {}) 
     return next();
   };
 
-  const handleLogin = (req, res) => {
+  const handleLogin = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    const ip = req.ip || req.socket?.remoteAddress || 'local';
+    const ip = getClientIp(req, cfg);
     const now = Date.now();
     const rec = failedAttempts.get(ip);
     if (rec && rec.lockedUntil > now) {
@@ -183,18 +218,34 @@ export function createAdminAuthController(cfg, { revocationStore = null } = {}) 
       return res.status(429).json({ error: 'Muitas tentativas inválidas. Aguarde antes de tentar novamente.' });
     }
 
+    if (activeVerifies >= MAX_CONCURRENT_SCRYPT) {
+      res.setHeader('Retry-After', '2');
+      return res.status(503).json({ error: 'Serviço de autenticação temporariamente ocupado. Tente em instantes.' });
+    }
+
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     if (!cfg.adminPasswordHash) {
-      verifyAdminPassword(password, '');
+      activeVerifies += 1;
+      try { await verifyAdminPasswordAsync(password, ''); } finally { activeVerifies -= 1; }
       return res.status(503).json({
         error: 'Autenticação administrativa não configurada (defina ADMIN_PASSWORD_HASH no .env).'
       });
     }
 
-    const valid = verifyAdminPassword(password, cfg.adminPasswordHash);
+    let valid = false;
+    activeVerifies += 1;
+    try {
+      valid = await verifyAdminPasswordAsync(password, cfg.adminPasswordHash);
+    } finally {
+      activeVerifies -= 1;
+    }
     if (!valid) {
       const nextCount = (rec && now - rec.lastFailAt <= lockoutMs ? rec.count : 0) + 1;
       const lockedUntil = nextCount >= maxAttempts ? now + lockoutMs : 0;
+      if (!failedAttempts.has(ip) && failedAttempts.size >= MAX_FAILED_KEYS) {
+        const oldestKey = failedAttempts.keys().next().value;
+        if (oldestKey !== undefined) failedAttempts.delete(oldestKey);
+      }
       failedAttempts.set(ip, { count: nextCount, lastFailAt: now, lockedUntil });
       if (lockedUntil > now) {
         const retryAfter = Math.max(1, Math.ceil(lockoutMs / 1000));
@@ -335,7 +386,10 @@ export function createAdminAuthController(cfg, { revocationStore = null } = {}) 
     });
   };
 
-  const stop = () => clearInterval(cleanup);
+  const stop = () => {
+    clearInterval(cleanup);
+    clearInterval(revRefresh);
+  };
 
   return {
     ready: () => readyPromise,

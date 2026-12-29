@@ -653,9 +653,9 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#dogma-cp-opts button').first().click();
     await expect(page.locator('#dogma-cp-fb')).toBeVisible();
 
-    // 5. Avaliação auto-sincronizada em Básica -> 'em'
+    // 5. Avaliação auto-sincronizada em Básica -> 'facil' (C3-E2-02)
     await page.locator('[data-mode="evaluation"]').click();
-    await expect(page.locator('#beta-quiz-diff')).toHaveValue('em');
+    await expect(page.locator('#beta-quiz-diff')).toHaveValue('facil');
 
     // 6. Voltar para Intermediária & Bancada: Desafio tRNA 2.0 (SVG + rebote) e Modo Cirurgião
     await page.locator('[data-layer-target="intermediate"]').click();

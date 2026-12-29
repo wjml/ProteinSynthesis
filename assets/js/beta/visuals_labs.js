@@ -199,7 +199,10 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
     'aria-label': `Diagrama de não-disjunção na ${phase} de origem ${origin}`
   });
   const meiDefs = elSvg('defs', {});
-  meiDefs.innerHTML = build3dDefs('mei3d');
+  meiDefs.innerHTML =
+    '<radialGradient id="mei3d-rad-accent" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="color-mix(in srgb, var(--accent) 18%, var(--surface))"/><stop offset="100%" stop-color="color-mix(in srgb, var(--accent) 34%, var(--surface))"/></radialGradient>' +
+    '<radialGradient id="mei3d-rad-danger" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="color-mix(in srgb, var(--danger) 16%, var(--surface))"/><stop offset="100%" stop-color="color-mix(in srgb, var(--danger) 32%, var(--surface))"/></radialGradient>' +
+    '<filter id="mei3d-shadow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="var(--svg-shade-lo, #090d16)" flood-opacity="0.22"/></filter>';
   svg.appendChild(meiDefs);
 
   const isM1 = phase === 'meiosis1';

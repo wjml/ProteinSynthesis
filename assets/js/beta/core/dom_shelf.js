@@ -41,7 +41,7 @@ export function stylesForHost(host) {
   if (id === 'lab-panel-dogma' || /^(?:replication|transcription|ribosome|protein(?:-structure)?)-dialog$/.test(id)) {
     return ['/assets/style/beta/studios_core.css', '/assets/style/beta/studios.css'];
   }
-  if (id === 'lab-panel-research') return ['/assets/style/beta/labs.css', '/assets/style/beta/labs_research.css'];
+  if (id === 'lab-panel-research' || id === 'lab-panel-karyotype') return ['/assets/style/beta/labs.css', '/assets/style/beta/labs_research.css'];
   if (id.startsWith('lab-panel-')) return ['/assets/style/beta/labs.css'];
   return [];
 }

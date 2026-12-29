@@ -6,7 +6,6 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
 
@@ -15,6 +14,7 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const OUT_FILE = path.join(ROOT, 'assets', 'js', 'vendor', 'three.bundle.mjs');
 const FORBIDDEN_EVAL_RE = /\beval\s*\(|\bnew\s+Function\s*\(/;
+export const MAX_VENDOR_THREE_BYTES = 600_000;
 
 const TREE_SHAKE_ENTRY = `
 export {
@@ -88,9 +88,12 @@ export async function buildVendorThree({ silent = false } = {}) {
   if (FORBIDDEN_EVAL_RE.test(code)) {
     throw new Error('[build:vendor] Código proibido pela CSP (eval/new Function) encontrado no bundle three.');
   }
-  fs.writeFileSync(OUT_FILE, code, 'utf8');
-  execFileSync(process.execPath, ['--check', OUT_FILE], { stdio: 'pipe' });
   const sizeBytes = Buffer.byteLength(code, 'utf8');
+  if (sizeBytes >= MAX_VENDOR_THREE_BYTES) {
+    throw new Error(`[build:vendor] three.bundle.mjs excedeu o teto de ${MAX_VENDOR_THREE_BYTES} B (${sizeBytes} B).`);
+  }
+  await esbuild.transform(code, { loader: 'js', format: 'esm', target: 'es2022', sourcefile: 'three.bundle.mjs' });
+  fs.writeFileSync(OUT_FILE, code, 'utf8');
   if (!silent) {
     console.log(`[build:vendor OK] assets/js/vendor/three.bundle.mjs (${(sizeBytes / 1024).toFixed(1)} KB raw)`);
   }

@@ -9,6 +9,7 @@
  */
 
 import { STATIC_QUIZ_BANK } from './quiz_bank.js';
+import { ATLAS_CHAPTER_META } from './atlas_meta.js';
 import { MISSION_CATALOG, MISSION_TOTAL } from './workbench/missions_engine.js';
 import { getPref, setPref, loadMastery, mergeMastery, loadFlashcardsSrs, getJsonPrefArray } from './store.js';
 import { hydrateIcons } from './icons.js';

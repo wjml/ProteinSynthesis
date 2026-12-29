@@ -1,47 +1,5 @@
 /* ProteinSynthesis Beta 2.0 — Laboratórios Especializados (CRISPR, Mendel, PopGen, Pedigree, Cariótipo, Pesquisa, Regulação, Clínica) */
 
-.wb-modules-card {
-  padding: 12px;
-}
-
-.lab-switcher {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.lab-switcher .ref-item {
-  justify-content: flex-start;
-  padding: 7px 9px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  line-height: 1.3;
-  gap: 8px;
-}
-
-.lab-switcher .ref-item:hover {
-  background: var(--surface-alt);
-  color: var(--fg);
-}
-
-.lab-switcher .ref-item.active {
-  background: var(--iridescent-bg-soft);
-  color: var(--accent);
-  border-color: var(--accent-border);
-  font-weight: 500;
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
-.lab-switcher .ref-item i {
-  width: 16px;
-  text-align: center;
-  flex: 0 0 16px;
-}
-
 .crispr-controls,
 .mendel-controls,
 .popgen-controls {
@@ -164,6 +122,22 @@
   height: 7px;
   background: var(--base-t);
   border-radius: 4px;
+  opacity: 0.8;
+}
+
+.hw-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.hw-swatch.is-obs {
+  background: var(--accent);
+}
+
+.hw-swatch.is-exp {
+  background: var(--base-t);
   opacity: 0.8;
 }
 

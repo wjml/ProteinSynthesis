@@ -11,7 +11,8 @@ import {
   createPrecompressedStaticMiddleware,
   sendPrecompressedFile,
   createRateLimiter,
-  getClientIp
+  getClientIp,
+  isRequestHttps
 } from './src/server/security.js';
 import { createAnalyzePool } from './src/server/analyze_pool.js';
 import {
@@ -119,6 +120,18 @@ export function createApp(cfg = env) {
     cfg,
     message: 'Limite de carregamento de módulos excedido. Aguarde instantes.'
   });
+  const adminLoginLimiter = createRateLimiter({
+    windowMs: cfg.rateWindowMs,
+    maxReq: 15,
+    cfg,
+    message: 'Muitas tentativas de login administrativo. Aguarde instantes.'
+  });
+  const lmsExportLimiter = createRateLimiter({
+    windowMs: 15 * 60_000,
+    maxReq: 3,
+    cfg,
+    message: 'Limite de exportações LMS excedido. Aguarde 15 minutos.'
+  });
 
   app.use((req, res, next) => {
     if (req.path === '/healthz' || req.path === '/readyz') return next();
@@ -138,8 +151,7 @@ export function createApp(cfg = env) {
       'Path=/',
       'Max-Age=28800'
     ];
-    const fwdProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
-    const isHttps = Boolean(req.secure || fwdProto === 'https');
+    const isHttps = isRequestHttps(req, cfg);
     const hostOnly = String(req.headers.host || '').split(':')[0].trim().toLowerCase();
     const isLocalPlainHttp = !isHttps && /^(?:localhost|127\.0\.0\.1|\[::1\]|192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(hostOnly);
     if (isHttps || (cfg.enableHsts && !isLocalPlainHttp)) {
@@ -186,19 +198,38 @@ export function createApp(cfg = env) {
     return res.sendFile(path.join(__dirname, 'sw.js'));
   });
 
+  const escapeXml = (s = '') => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
+  const resolveSafePublicOrigin = (req) => {
+    if (cfg.canonicalOrigin) {
+      try {
+        const u = new URL(cfg.canonicalOrigin);
+        if (u.protocol === 'https:' || u.protocol === 'http:') return u.origin;
+      } catch { /* fallback below */ }
+    }
+    const proto = isRequestHttps(req, cfg) ? 'https' : 'http';
+    const rawHost = String(req.headers.host || '').trim();
+    const safeHost = /^[a-z0-9.-]+(?::\d{1,5})?$/i.test(rawHost) ? rawHost : 'localhost:8080';
+    return `${proto}://${safeHost}`;
+  };
+
   // SEO Zero-Vazamento: /robots.txt e /sitemap.xml públicos (sem expor /admin, /api ou /src)
   app.get('/robots.txt', (req, res) => {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
-    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-    const host = req.headers.host || 'localhost:8080';
+    const origin = resolveSafePublicOrigin(req);
     return res.send([
       'User-agent: *',
       'Allow: /',
       'Disallow: /admin',
       'Disallow: /api/',
       'Disallow: /src/',
-      `Sitemap: ${proto}://${host}/sitemap.xml`,
+      `Sitemap: ${origin}/sitemap.xml`,
       ''
     ].join('\n'));
   });
@@ -206,9 +237,7 @@ export function createApp(cfg = env) {
   app.get('/sitemap.xml', (req, res) => {
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
-    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-    const host = req.headers.host || 'localhost:8080';
-    const origin = `${proto}://${host}`;
+    const origin = escapeXml(resolveSafePublicOrigin(req));
     const locales = ['pt-BR', 'en', 'es', 'fr', 'it', 'de', 'ru', 'ar', 'hi', 'ja', 'zh-CN', 'ko'];
     const urls = [
       '/',
@@ -371,14 +400,14 @@ export function createApp(cfg = env) {
       return res.status(400).json({ error: 'Informe id da questão e resposta escolhida.' });
     }
     const dealt = wasQuestionDealtToSession(req.psSession.sid, id);
-    const validReview = !dealt && verifyQuizReviewToken(cfg.sessionSecret, id, reviewToken);
+    const validReview = !dealt && verifyQuizReviewToken(cfg.sessionSecret, id, reviewToken, req.psSession.sid);
     if (!dealt && !validReview) {
       return res.status(403).json({ error: 'Questão não pertence à sessão ativa.' });
     }
     const graded = checkQuizAnswer({ id, chosenText, chosenIndex, seed: req.psSession.sid, lang: reqLang(req) });
     if (!graded) return res.status(404).json({ error: 'Questão não encontrada.' });
     if (!graded.isCorrect) {
-      graded.reviewToken = issueQuizReviewToken(cfg.sessionSecret, graded.id);
+      graded.reviewToken = issueQuizReviewToken(cfg.sessionSecret, graded.id, req.psSession.sid);
     }
     return res.json(graded);
   });
@@ -426,14 +455,21 @@ export function createApp(cfg = env) {
     return res.json(graded);
   });
 
-  app.post('/api/v1/content/lms/export', contentLimiter, requireSession, (req, res) => {
+  app.post('/api/v1/content/lms/export', contentLimiter, requireSession, (req, res, next) => {
+    const isAdmin = Boolean(adminAuth.getAdminSession(req));
+    req._lmsIsAdmin = isAdmin;
+    if (isAdmin) return next();
+    return lmsExportLimiter(req, res, next);
+  }, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
+    const maxCount = req._lmsIsAdmin ? 50 : 15;
     return res.json(exportLmsPack({
       axis: req.body?.axis,
       count: req.body?.count,
       format: req.body?.format,
       seed: req.body?.seed,
-      lang: reqLang(req)
+      lang: reqLang(req),
+      maxCount
     }));
   });
 
@@ -514,7 +550,7 @@ export function createApp(cfg = env) {
   });
 
   // ── Autenticação Admin (scrypt + cookie HttpOnly + CSRF) & Offline Restrito ─
-  app.post('/api/v1/admin/login', adminAuth.handleLogin);
+  app.post('/api/v1/admin/login', adminLoginLimiter, adminAuth.handleLogin);
   app.post('/api/v1/admin/logout', adminAuth.requireAdmin, adminAuth.handleLogout);
   app.get('/api/v1/admin/me', adminAuth.handleMe);
   app.post('/api/v1/admin/offline/authorize', adminAuth.requireAdmin, adminAuth.handleAuthorizeOffline);
@@ -632,6 +668,20 @@ export function createApp(cfg = env) {
       etag: true,
       setHeaders: (res) => { res.setHeader('Cache-Control', 'no-cache'); }
     }));
+    const distLazyCssDir = path.join(distDir, 'assets/style/beta');
+    const ALLOWED_DIST_LAZY_CSS = new Set([
+      '/studios_core.css', '/studios.css', '/labs.css', '/labs_research.css',
+      '/atlas_eval.css', '/eval_pedagogy.css', '/guides.css', '/three_view_mode.css'
+    ]);
+    app.use('/assets/style/beta', (req, res, next) => {
+      if (ALLOWED_DIST_LAZY_CSS.has(req.path)) return next();
+      return res.status(404).end();
+    }, createPrecompressedStaticMiddleware(distLazyCssDir, { maxAgeSec: 3600 }), express.static(distLazyCssDir, {
+      dotfiles: 'ignore',
+      index: false,
+      etag: true,
+      maxAge: '1h'
+    }));
     // Bloqueio explícito de fontes brutos da aplicação principal quando servindo dist/
     app.use(['/assets/js/beta', '/assets/js/shared', '/assets/js/vendor', '/assets/style/beta', '/assets/style/beta.css', '/assets/style/fonts.css'], (req, res) => {
       return res.status(404).end();
@@ -685,6 +735,8 @@ export function createApp(cfg = env) {
     fragmentLimiter.stop();
     telemetryLimiter.stop();
     bundleLimiter.stop();
+    adminLoginLimiter.stop();
+    lmsExportLimiter.stop();
     adminAuth.stop();
     await telemetryStore.close();
     await analyzePool.shutdown();

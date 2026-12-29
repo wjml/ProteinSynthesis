@@ -65,13 +65,14 @@ test('v175: renderAminoAcidSvg suporta STOP e opts.forDialog em ambiente Node-sa
   assert.match(gluSvg, /ZWITTERION/);
 });
 
-test('v175: sw.js em >= v175 e regras .three-stage-host migradas de utilities.css para mol_stage_3d.js', () => {
+test('v175: sw.js em >= v175 e regras .three-stage-host migradas de utilities.css para three_view_mode.css lazy', () => {
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const m = swSrc.match(/protein-synthesis-beta-v(\d+)/);
   assert.ok(m && Number(m[1]) >= 175, 'sw.js deve estar em v175 ou superior');
   const utilCss = fs.readFileSync(path.join(ROOT, 'assets/style/beta/utilities.css'), 'utf8');
-  assert.equal(utilCss.includes('.three-stage-host'), false, '.three-stage-host deve ficar lazy em mol_stage_3d.js');
-  const stageSrc = fs.readFileSync(path.join(ROOT, 'assets/js/beta/three/mol_stage_3d.js'), 'utf8');
-  assert.equal(stageSrc.includes('.three-stage-host'), true);
-  assert.equal(stageSrc.includes('#aa-dialog.is-aa-3d'), true);
+  assert.equal(utilCss.includes('.three-stage-host'), false, '.three-stage-host deve ficar lazy fora de utilities.css');
+  const lazy3dCss = fs.readFileSync(path.join(ROOT, 'assets/style/beta/three_view_mode.css'), 'utf8');
+  assert.equal(lazy3dCss.includes('.three-stage-host'), true);
+  assert.equal(lazy3dCss.includes('#aa-dialog.is-aa-3d'), true);
+  assert.ok(swSrc.includes('./assets/style/beta/three_view_mode.css'), 'three_view_mode.css deve estar em BETA_LAZY_ASSETS');
 });

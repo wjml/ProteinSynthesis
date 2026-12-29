@@ -164,13 +164,25 @@ export function bindAccessibleTablist(containerOrSelector, tabSelector = '[role=
   };
 
   const getTabs = () => [...root.querySelectorAll(tabSelector)].filter(el => !el.disabled && !el.hidden);
+  let mo = null;
+  let syncing = false;
   const syncRoving = () => {
-    const tabs = getTabs();
-    tabs.forEach((tab) => {
-      const sel = tab.classList.contains('active') || tab.getAttribute('aria-selected') === 'true';
-      tab.setAttribute('aria-selected', String(sel));
-      tab.setAttribute('tabindex', sel ? '0' : '-1');
-    });
+    if (syncing) return;
+    syncing = true;
+    try {
+      const tabs = getTabs();
+      const anyActive = tabs.some((t) => t.classList.contains('active'));
+      tabs.forEach((tab, idx) => {
+        const sel = anyActive ? tab.classList.contains('active') : (tab.getAttribute('aria-selected') === 'true' || idx === 0);
+        const nextAria = String(sel);
+        const nextTabIdx = sel ? '0' : '-1';
+        if (tab.getAttribute('aria-selected') !== nextAria) tab.setAttribute('aria-selected', nextAria);
+        if (tab.getAttribute('tabindex') !== nextTabIdx) tab.setAttribute('tabindex', nextTabIdx);
+      });
+    } finally {
+      mo?.takeRecords?.();
+      syncing = false;
+    }
   };
   getTabs().forEach((tab) => {
     if (!tab.getAttribute('role')) tab.setAttribute('role', 'tab');
@@ -185,8 +197,8 @@ export function bindAccessibleTablist(containerOrSelector, tabSelector = '[role=
     }
   });
   if (typeof MutationObserver !== 'undefined') {
-    const mo = new MutationObserver(() => syncRoving());
-    mo.observe(root, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-selected'] });
+    mo = new MutationObserver(() => syncRoving());
+    mo.observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
   }
 
   root.addEventListener('click', (e) => {

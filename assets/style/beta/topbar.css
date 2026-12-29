@@ -633,3 +633,116 @@ i.fab {
 .wb-projector-nav {
   display: none;
 }
+
+.lab-switcher .ref-item[data-lab-level]::after {
+  content: "";
+  margin-left: auto;
+  width: 13px;
+  height: 11px;
+  flex: 0 0 auto;
+  display: inline-block;
+  background-repeat: no-repeat;
+  --tier-dim: color-mix(in srgb, var(--muted) 28%, transparent);
+}
+
+.lab-switcher .ref-item[data-lab-level="Básico"]::after {
+  background-image:
+    linear-gradient(var(--success), var(--success)),
+    linear-gradient(var(--tier-dim), var(--tier-dim)),
+    linear-gradient(var(--tier-dim), var(--tier-dim));
+  background-size: 3px 4px, 3px 7px, 3px 11px;
+  background-position: 0 100%, 5px 100%, 10px 100%;
+}
+
+.lab-switcher .ref-item[data-lab-level="Interm."]::after {
+  background-image:
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--tier-dim), var(--tier-dim));
+  background-size: 3px 4px, 3px 7px, 3px 11px;
+  background-position: 0 100%, 5px 100%, 10px 100%;
+}
+
+.lab-switcher .ref-item[data-lab-level="Avanç."]::after {
+  background-image:
+    linear-gradient(var(--base-t), var(--base-t)),
+    linear-gradient(var(--base-t), var(--base-t)),
+    linear-gradient(var(--base-t), var(--base-t));
+  background-size: 3px 4px, 3px 7px, 3px 11px;
+  background-position: 0 100%, 5px 100%, 10px 100%;
+}
+
+.lab-group-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 6px 4px 2px;
+  margin-top: 2px;
+  border-top: 1px dashed var(--border);
+}
+
+body[data-layer="basic"] .lab-group-label {
+  display: none;
+}
+
+body:not([data-layer="basic"]) .lab-more-summary {
+  display: none;
+}
+
+.lab-basic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+body:not([data-layer="basic"]) .lab-advanced-details,
+body:not([data-layer="basic"]) .lab-more-list {
+  display: contents;
+}
+
+body[data-layer="basic"] .lab-advanced-details {
+  margin-top: 6px;
+  border-top: 1px dashed var(--border);
+  padding-top: 6px;
+}
+
+body[data-layer="basic"] .lab-more-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  user-select: none;
+}
+
+body[data-layer="basic"] .lab-more-summary::-webkit-details-marker {
+  display: none;
+}
+
+body[data-layer="basic"] .lab-more-summary::after {
+  content: "▸";
+  font-size: var(--text-sm);
+  transition: transform 0.16s ease;
+}
+
+body[data-layer="basic"] .lab-advanced-details[open] .lab-more-summary::after {
+  transform: rotate(90deg);
+}
+
+body[data-layer="basic"] .lab-more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}

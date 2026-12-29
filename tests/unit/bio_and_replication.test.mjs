@@ -1795,6 +1795,7 @@ test('Rodada 6C: Todos os CSS modulares (exceto tokens.css) < 800 linhas, 100% n
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   const betaCss = fs.readFileSync('assets/style/beta.css', 'utf8');
   const domShelfSrc = fs.readFileSync('assets/js/beta/core/dom_shelf.js', 'utf8');
+  const viewModeSrc = fs.readFileSync('assets/js/beta/core/view_mode_3d.js', 'utf8');
   const cssDir = 'assets/style/beta';
   const cssFiles = fs.readdirSync(cssDir).filter(f => f.endsWith('.css'));
   assert.ok(cssFiles.length >= 16, `Esperava >= 16 módulos CSS, encontrou ${cssFiles.length}`);
@@ -1807,7 +1808,7 @@ test('Rodada 6C: Todos os CSS modulares (exceto tokens.css) < 800 linhas, 100% n
     const lines = fs.readFileSync(path.join(cssDir, f), 'utf8').split(/\r?\n/).length;
     if (f !== 'tokens.css' && lines >= 800) longCss.push(`${f} (${lines}L)`);
     if (!swSrc.includes(`'${rel}'`)) missingSwCss.push(rel);
-    if (!betaCss.includes(`/assets/style/beta/${f}`) && !domShelfSrc.includes(`/assets/style/beta/${f}`)) missingImportCss.push(f);
+    if (!betaCss.includes(`/assets/style/beta/${f}`) && !domShelfSrc.includes(`/assets/style/beta/${f}`) && !viewModeSrc.includes(`/assets/style/beta/${f}`)) missingImportCss.push(f);
   }
   assert.deepEqual(longCss, [], `CSS acima de 800 linhas: ${longCss.join(', ')}`);
   assert.deepEqual(missingSwCss, [], `CSS fora do sw.js: ${missingSwCss.join(', ')}`);

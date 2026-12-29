@@ -1,7 +1,7 @@
-const CACHE_BETA = 'protein-synthesis-beta-v187';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v187';
-const CACHE_STATIC = 'protein-synthesis-static-v187';
-const CACHE_META = 'protein-synthesis-meta-v187';
+const CACHE_BETA = 'protein-synthesis-beta-v188';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v188';
+const CACHE_STATIC = 'protein-synthesis-static-v188';
+const CACHE_META = 'protein-synthesis-meta-v188';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 let offlineAuthCache = null;
@@ -65,6 +65,7 @@ const BETA_LAZY_ASSETS = [
   './assets/style/beta/atlas_eval.css',
   './assets/style/beta/eval_pedagogy.css',
   './assets/style/beta/guides.css',
+  './assets/style/beta/three_view_mode.css',
   './assets/js/beta/aa_svg_structures.js',
   './assets/js/beta/atlas_extras.js',
   './assets/js/beta/audio_synth.js',

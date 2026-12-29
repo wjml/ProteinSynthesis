@@ -10,7 +10,7 @@ import {
   KARYOTYPE_CONDITIONS, DENVER_GROUPS, simulateNondisjunction
 } from '../labs_extra.js';
 import { renderChromosomeSvg, renderMeiosisSvg, renderCrisprMap } from '../visuals_labs.js';
-import { exportSvgAsPng, serializeStandaloneSvg, downloadBlob, showBetaToast } from '../core/svg_export.js';
+import { exportSvgAsPng, serializeStandaloneSvg, downloadBlob, numInput, showBetaToast } from '../core/svg_export.js';
 import { bindAccessibleTablist } from '../a11y_tts.js';
 import { enforceUppercaseInput } from './molecular_controller.js';
 import { $ } from '../core/dom_utils.js';

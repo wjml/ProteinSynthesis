@@ -10,15 +10,30 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
-import { execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 import { env } from '../src/server/env.js';
 import { buildVendorThree } from './build_vendor_three.mjs';
+
+const brotliCompressAsync = promisify(zlib.brotliCompress);
+const gzipAsync = promisify(zlib.gzip);
+
+async function runPool(items, concurrency, fn) {
+  let idx = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (idx < items.length) {
+      const i = idx++;
+      await fn(items[i], i);
+    }
+  });
+  await Promise.all(workers);
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -162,7 +177,8 @@ function parseCliArgs(argv = process.argv.slice(2)) {
 export async function buildProd(opts = {}) {
   const startedAt = Date.now();
   const builtIso = new Date().toISOString();
-  const distDir = path.resolve(opts.distDir || path.join(ROOT, 'dist'));
+  const finalDistDir = path.resolve(opts.distDir || path.join(ROOT, 'dist'));
+  const distDir = `${finalDistDir}.__tmp__`;
   const bundleDir = path.join(distDir, 'assets', 'b');
   const fragmentsDir = path.join(distDir, 'fragments');
   const rawLevel = String(opts.obfuscateLevel ?? env.buildObfuscateLevel ?? 'standard').trim().toLowerCase();
@@ -181,14 +197,25 @@ export async function buildProd(opts = {}) {
     .digest('hex')
     .slice(0, 16);
 
-  // 1. Limpar e recriar dist/ (+ garantir vendor three.bundle.mjs)
+  // 1. Garantir vendor three.bundle.mjs atualizado (mtimeMs) e preparar build atômico em dist.__tmp__
   const vendorThreePath = path.join(ROOT, 'assets', 'js', 'vendor', 'three.bundle.mjs');
-  if (!fs.existsSync(vendorThreePath)) {
+  const vendorInputs = [
+    path.join(ROOT, 'scripts', 'build_vendor_three.mjs'),
+    path.join(ROOT, 'node_modules', 'three', 'package.json')
+  ];
+  let needsVendorRebuild = !fs.existsSync(vendorThreePath);
+  if (!needsVendorRebuild) {
+    const outMtime = fs.statSync(vendorThreePath).mtimeMs;
+    needsVendorRebuild = vendorInputs.some((p) => fs.existsSync(p) && fs.statSync(p).mtimeMs > outMtime);
+  }
+  if (needsVendorRebuild) {
     await buildVendorThree({ silent: Boolean(opts.silent) });
   }
   fs.rmSync(distDir, { recursive: true, force: true });
   fs.mkdirSync(bundleDir, { recursive: true });
   fs.mkdirSync(fragmentsDir, { recursive: true });
+
+  try {
 
   // 2. Build do Web Worker bio_worker.js isolado com hash determinístico
   const workerRes = await esbuild.build({
@@ -216,8 +243,8 @@ export async function buildProd(opts = {}) {
   const threeHash = sha256Hex8(threeCode);
   const vendorThreeJsName = `v-three-${threeHash}.js`;
   const vendorThreeOut = path.join(bundleDir, vendorThreeJsName);
+  await esbuild.transform(threeCode, { loader: 'js', format: 'esm', target: 'es2022', sourcefile: vendorThreeJsName });
   fs.writeFileSync(vendorThreeOut, threeCode, 'utf8');
-  execFileSync(process.execPath, ['--check', vendorThreeOut], { stdio: 'pipe' });
 
   const externalizeVendorThreePlugin = {
     name: 'externalize-vendor-three',
@@ -254,9 +281,13 @@ export async function buildProd(opts = {}) {
       }));
       build.onLoad({ filter: /assets[\\/]js[\\/]beta[\\/]pedagogy_engines\.js$/ }, (args) => {
         const raw = fs.readFileSync(args.path, 'utf8').replace(/\r\n/g, '\n');
-        const contents = raw
-          .replace(/^export const BNCC_LESSON_PLANS = \{[\s\S]*?^\};/m, 'export const BNCC_LESSON_PLANS = {};')
-          .replace(/^export const CLINICAL_CASE_TRAILS = \{[\s\S]*?^\};/m, 'export const CLINICAL_CASE_TRAILS = {};');
+        const step1 = raw.replace(/^export const BNCC_LESSON_PLANS = \{[\s\S]*?^\};/m, 'export const BNCC_LESSON_PLANS = {};');
+        if (step1 === raw) throw new Error('[build] stripVaultDataPlugin falhou ao remover BNCC_LESSON_PLANS de pedagogy_engines.js');
+        const contents = step1.replace(/^export const CLINICAL_CASE_TRAILS = \{[\s\S]*?^\};/m, 'export const CLINICAL_CASE_TRAILS = {};');
+        if (contents === step1) throw new Error('[build] stripVaultDataPlugin falhou ao remover CLINICAL_CASE_TRAILS de pedagogy_engines.js');
+        if (/\brationale:\s*'[^']{20,}'/.test(contents) || !contents.includes('export const BNCC_LESSON_PLANS = {};') || !contents.includes('export const CLINICAL_CASE_TRAILS = {};')) {
+          throw new Error('[build] Vazamento potencial de PI detectado após stripVaultDataPlugin em pedagogy_engines.js');
+        }
         return { contents, loader: 'js' };
       });
     }
@@ -322,7 +353,7 @@ export async function buildProd(opts = {}) {
     if (FORBIDDEN_EVAL_RE.test(code)) {
       throw new Error(`[build] Código proibido pela CSP (eval/new Function) detectado em ${fileName}`);
     }
-    execFileSync(process.execPath, ['--check', fullPath], { stdio: 'pipe' });
+    await esbuild.transform(code, { loader: 'js', format: 'esm', target: 'es2022', sourcefile: fileName });
   }
 
   // 5. Bundling e minificação CSS
@@ -371,7 +402,7 @@ export async function buildProd(opts = {}) {
     .find((f) => /^fonts\.[A-Za-z0-9_-]+\.css$/.test(f));
   if (!fontsCssName) throw new Error('[build] Falha ao localizar fonts.[hash].css');
 
-  // 5b. Minificar os 7 CSS lazy preservando seus caminhos /assets/style/beta/*.css para ensureStylesheet()
+  // 5b. Minificar os 8 CSS lazy preservando seus caminhos /assets/style/beta/*.css para ensureStylesheet()
   const LAZY_BETA_CSS = [
     'studios_core.css',
     'studios.css',
@@ -379,7 +410,8 @@ export async function buildProd(opts = {}) {
     'labs_research.css',
     'atlas_eval.css',
     'eval_pedagogy.css',
-    'guides.css'
+    'guides.css',
+    'three_view_mode.css'
   ];
   const distLazyCssDir = path.join(distDir, 'assets/style/beta');
   fs.mkdirSync(distLazyCssDir, { recursive: true });
@@ -489,9 +521,10 @@ export async function buildProd(opts = {}) {
   ];
 
   const formatArray = (arr) => arr.map((item) => `  '${item}'`).join(',\n');
-  let distSw = swSrc
-    .replace(/const\s+BETA_CORE_ASSETS\s*=\s*\[[\s\S]*?\];/, `const BETA_CORE_ASSETS = [\n${formatArray(distCoreAssets)}\n];`)
-    .replace(/const\s+BETA_LAZY_ASSETS\s*=\s*\[[\s\S]*?\];/, 'const BETA_LAZY_ASSETS = [];');
+  const swStep1 = swSrc.replace(/const\s+BETA_CORE_ASSETS\s*=\s*\[[\s\S]*?\];/, `const BETA_CORE_ASSETS = [\n${formatArray(distCoreAssets)}\n];`);
+  if (swStep1 === swSrc) throw new Error('[build] Falha ao reescrever BETA_CORE_ASSETS em dist/sw.js');
+  let distSw = swStep1.replace(/const\s+BETA_LAZY_ASSETS\s*=\s*\[[\s\S]*?\];/, 'const BETA_LAZY_ASSETS = [];');
+  if (distSw === swStep1) throw new Error('[build] Falha ao reescrever BETA_LAZY_ASSETS em dist/sw.js');
 
   const swMin = await esbuild.transform(distSw, { loader: 'js', minify: true, legalComments: 'none', target: 'es2022' });
   distSw = swMin.code;
@@ -506,31 +539,34 @@ export async function buildProd(opts = {}) {
   if (FORBIDDEN_EVAL_RE.test(distSw)) {
     throw new Error('[build] Código proibido pela CSP (eval/new Function) detectado em dist/sw.js');
   }
+  await esbuild.transform(distSw, { loader: 'js', format: 'esm', target: 'es2022', sourcefile: 'sw.js' });
   fs.writeFileSync(path.join(distDir, 'sw.js'), distSw, 'utf8');
-  execFileSync(process.execPath, ['--check', path.join(distDir, 'sw.js')], { stdio: 'pipe' });
 
-  // 9. Pré-compressão estática (.br qualidade 11 e .gz nível 9)
+  // 9. Pré-compressão estática paralela (.br qualidade 11 e .gz nível 9)
   let rawTotal = 0;
   let brTotal = 0;
   let gzTotal = 0;
   let precompressedCount = 0;
 
-  for (const fullPath of walkFiles(distDir)) {
-    if (!COMPRESSIBLE_EXT_RE.test(fullPath)) continue;
+  const compressibleFiles = walkFiles(distDir).filter((p) => COMPRESSIBLE_EXT_RE.test(p));
+  const poolConc = Math.max(2, Math.min(8, os.availableParallelism?.() || os.cpus()?.length || 4));
+  await runPool(compressibleFiles, poolConc, async (fullPath) => {
     const raw = fs.readFileSync(fullPath);
     rawTotal += raw.length;
     if (raw.length < 512) {
       brTotal += raw.length;
       gzTotal += raw.length;
-      continue;
+      return;
     }
-    const br = zlib.brotliCompressSync(raw, {
-      params: {
-        [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
-        [zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT
-      }
-    });
-    const gz = zlib.gzipSync(raw, { level: 9 });
+    const [br, gz] = await Promise.all([
+      brotliCompressAsync(raw, {
+        params: {
+          [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
+          [zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT
+        }
+      }),
+      gzipAsync(raw, { level: 9 })
+    ]);
     if (br.length < raw.length) {
       fs.writeFileSync(`${fullPath}.br`, br);
       brTotal += br.length;
@@ -544,7 +580,7 @@ export async function buildProd(opts = {}) {
     } else {
       gzTotal += raw.length;
     }
-  }
+  });
 
   // 10. Manifesto interno de build (bloqueado via HTTP pelo security.js)
   const manifest = {
@@ -575,6 +611,10 @@ export async function buildProd(opts = {}) {
   };
   fs.writeFileSync(path.join(distDir, 'build-manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
 
+  // Swap atômico dist.__tmp__ -> dist/ somente após 100% das validações
+  fs.rmSync(finalDistDir, { recursive: true, force: true });
+  fs.renameSync(distDir, finalDistDir);
+
   if (!opts.silent) {
     console.log(
       `[build OK] ${version} (${obfuscateLevel}) em ${manifest.durationMs}ms | ` +
@@ -583,6 +623,10 @@ export async function buildProd(opts = {}) {
     );
   }
   return manifest;
+  } catch (err) {
+    fs.rmSync(distDir, { recursive: true, force: true });
+    throw err;
+  }
 }
 
 const isEntrypoint = process.argv[1] && path.resolve(process.argv[1]) === __filename;

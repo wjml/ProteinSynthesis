@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-export const BETA_CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';";
+export const BETA_CSP = "default-src 'self'; style-src 'self'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';";
 export const CLASSIC_CSP = "default-src 'self'; style-src 'self' https://fonts.googleapis.com https://use.fontawesome.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://use.fontawesome.com; img-src 'self' data: blob:; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://formspree.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';";
 
 const ALLOWED_METHODS = new Set(['GET', 'HEAD', 'POST', 'OPTIONS']);
@@ -36,8 +36,15 @@ export function isBlockedProbePath(rawPath = '') {
   return false;
 }
 
+export function isRequestHttps(req, cfg) {
+  if (req?.secure) return true;
+  if (!cfg?.trustProxy) return false;
+  const fwdProto = String(req?.headers?.['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return fwdProto === 'https';
+}
+
 export function getClientIp(req, cfg) {
-  if (cfg?.trustProxy) {
+  if (cfg?.trustProxy && cfg?.trustCfHeaders === true) {
     const hdr = req?.headers?.['cf-connecting-ip'] || req?.headers?.['true-client-ip'];
     if (hdr) {
       const first = String(hdr).split(',')[0].trim();
@@ -162,6 +169,11 @@ export function createSecurityMiddleware(cfg) {
       }
     }
 
+    if (req.method === 'OPTIONS') {
+      res.setHeader('Allow', 'GET, HEAD, POST, OPTIONS');
+      return res.status(204).end();
+    }
+
     // 4. Validação estrita de Origin/Referer/Sec-Fetch-Site em POST (proteção anti-CSRF/anti-scraping)
     if (req.method === 'POST') {
       const isApi = req.path.startsWith('/api/v1/');
@@ -201,7 +213,7 @@ export function createSecurityMiddleware(cfg) {
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
-    if (cfg.enableHsts || req.secure || req.headers['x-forwarded-proto'] === 'https') {
+    if (cfg.enableHsts || isRequestHttps(req, cfg)) {
       res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
 

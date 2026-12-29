@@ -19,14 +19,17 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
+      testIgnore: [/beta_mobile\.spec\.js/],
       use: { viewport: { width: 1440, height: 900 } },
     },
     {
       name: 'tablet',
+      testIgnore: [/beta_3d\.spec\.js/, /beta_mobile\.spec\.js/],
       use: { viewport: { width: 768, height: 1024 } },
     },
     {
       name: 'mobile',
+      testMatch: /beta_mobile\.spec\.js/,
       use: { viewport: { width: 375, height: 667 } },
     },
   ],

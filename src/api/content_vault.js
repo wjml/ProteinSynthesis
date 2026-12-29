@@ -140,18 +140,33 @@ export function wasQuestionDealtToSession(sid = '', id = '') {
   return rec.ids.has(qid);
 }
 
-export function issueQuizReviewToken(secret = '', id = '') {
+export function issueQuizReviewToken(secret = '', id = '', sid = '', ttlSec = 1800, nowMs = Date.now()) {
   const qid = String(id || '').trim();
   if (!qid) return '';
-  return crypto.createHmac('sha256', String(secret || '')).update(`review|${qid}`).digest('base64url').slice(0, 24);
+  const exp = Math.floor(nowMs / 1000) + Math.max(60, Math.min(86_400, Number(ttlSec) || 1800));
+  const sig = crypto
+    .createHmac('sha256', String(secret || ''))
+    .update(`review|${qid}|${String(sid || '')}|${exp}`)
+    .digest('base64url')
+    .slice(0, 24);
+  return `${exp}.${sig}`;
 }
 
-export function verifyQuizReviewToken(secret = '', id = '', token = '') {
+export function verifyQuizReviewToken(secret = '', id = '', token = '', sid = '', nowMs = Date.now()) {
   const t = String(token || '').trim();
-  if (!t || !id) return false;
-  const expected = issueQuizReviewToken(secret, id);
-  const a = Buffer.from(t, 'utf8');
-  const b = Buffer.from(expected, 'utf8');
+  const qid = String(id || '').trim();
+  if (!t || !qid) return false;
+  const parts = t.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return false;
+  const exp = Number.parseInt(parts[0], 10);
+  if (!Number.isFinite(exp) || exp <= Math.floor(nowMs / 1000)) return false;
+  const expectedSig = crypto
+    .createHmac('sha256', String(secret || ''))
+    .update(`review|${qid}|${String(sid || '')}|${exp}`)
+    .digest('base64url')
+    .slice(0, 24);
+  const a = Buffer.from(parts[1], 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
   if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
 }
@@ -316,9 +331,13 @@ export function startEnemExam({ count = 10, seedOffset = 0, sid = '', lang = 'pt
   };
 }
 
-export function gradeEnemExam({ examId = '', answers = {}, elapsedSec = 1, sid = '' } = {}) {
+export function gradeEnemExam({ examId = '', answers = {}, elapsedSec = 1, sid = '', nowMs = Date.now() } = {}) {
   const rec = activeEnemExams.get(String(examId || '').trim());
   if (!rec) return null;
+  if (nowMs - rec.createdAt > EXAM_TTL_MS) {
+    activeEnemExams.delete(rec.examId);
+    return null;
+  }
   if (rec.sid && sid && rec.sid !== sid) return null;
   activeEnemExams.delete(rec.examId);
   const graded = gradeEnemMockExam(rec.exam, answers || {}, Math.max(1, Number(elapsedSec) || 1));
@@ -336,9 +355,10 @@ export function gradeEnemExam({ examId = '', answers = {}, elapsedSec = 1, sid =
   };
 }
 
-export function exportLmsPack({ axis = 'mixed', count = 10, format = 'gift', seed = 0, lang = 'pt-BR' } = {}) {
+export function exportLmsPack({ axis = 'mixed', count = 10, format = 'gift', seed = 0, lang = 'pt-BR', maxCount = 50 } = {}) {
   const safeAxis = String(axis || 'mixed').trim().toLowerCase();
-  const safeCount = Math.max(1, Math.min(50, Number.parseInt(String(count), 10) || 10));
+  const cap = Math.max(1, Math.min(50, Number.parseInt(String(maxCount), 10) || 50));
+  const safeCount = Math.max(1, Math.min(cap, Number.parseInt(String(count), 10) || 10));
   const safeFormat = String(format || 'gift').trim().toLowerCase() === 'csv' ? 'csv' : 'gift';
   const offset = Math.max(0, Number.parseInt(String(seed), 10) || 0) * 3;
   const loc = loadVaultLocale(lang);
