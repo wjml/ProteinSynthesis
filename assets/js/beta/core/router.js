@@ -5,7 +5,7 @@
  */
 
 import { getPref, setPref } from '../store.js';
-import { cancelAllTts, bindAccessibleTablist } from '../a11y_tts.js';
+import { cancelAllTts } from '../a11y_tts.js';
 import { ATLAS_CHAPTER_META } from '../atlas_extras.js';
 import { shelveHost, unshelveHost } from './dom_shelf.js';
 import { $ } from './dom_utils.js';
@@ -46,12 +46,16 @@ export function createRouter({
     if (typeof window === 'undefined' || !window.history?.pushState || isPoppingHistory || !historyReady) return;
     try {
       const url = new URL(window.location.href);
+      const stateObj = { mode: activeMode, lab: activeLab, layer: document.body?.getAttribute('data-layer') || 'intermediate' };
+      if (replace && !window.location.search) {
+        window.history.replaceState(stateObj, '', `${url.pathname}${url.hash}`);
+        return;
+      }
       url.searchParams.set('mode', activeMode);
-      url.searchParams.set('layer', document.body?.getAttribute('data-layer') || 'intermediate');
+      url.searchParams.set('layer', stateObj.layer);
       if (activeMode === 'workbench') url.searchParams.set('lab', activeLab);
       else url.searchParams.delete('lab');
       const nextHref = `${url.pathname}${url.search}${url.hash}`;
-      const stateObj = { mode: activeMode, lab: activeLab, layer: url.searchParams.get('layer') };
       if (replace) window.history.replaceState(stateObj, '', nextHref);
       else if (nextHref !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
         window.history.pushState(stateObj, '', nextHref);
@@ -195,7 +199,10 @@ export function createRouter({
 
     if ($('view-workbench')) $('view-workbench').dataset.activeLab = target;
     document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.lab === target);
+      const isAct = b.dataset.lab === target;
+      b.classList.toggle('active', isAct);
+      if (isAct) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
     });
     const labsMore = $('wb-labs-more');
     const activeBtn = document.querySelector(`#beta-lab-switcher [data-lab="${target}"]`);
@@ -211,8 +218,8 @@ export function createRouter({
     document.querySelectorAll('.beta-mode-btn').forEach((btn) => {
       btn.addEventListener('click', () => { Promise.resolve(setMode(btn.dataset.mode)).catch(() => {}); });
     });
-    bindAccessibleTablist('#beta-lab-switcher', '[data-lab]');
     document.querySelectorAll('#beta-lab-switcher [data-lab]').forEach((btn) => {
+      if (btn.classList.contains('active')) btn.setAttribute('aria-current', 'page');
       btn.addEventListener('click', () => { Promise.resolve(switchLab(btn.dataset.lab)).catch(() => {}); });
     });
     if (typeof window !== 'undefined' && !window._psPopstateBound) {

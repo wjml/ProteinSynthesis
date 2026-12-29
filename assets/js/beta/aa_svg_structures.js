@@ -192,7 +192,11 @@ export function renderAminoAcidSvg(abbr, type = '', opts = null) {
   // Gancho 100% lazy para o palco 3D de Aminoácidos (E1, somente quando aberto em #aa-dialog!)
   scheduleDialog3d();
 
-  return `<svg class="aa-vec-svg" viewBox="0 0 220 166" role="img" aria-label="Fórmula estrutural 2D de ${code} em pH ${ph.toFixed(1)}">
+  const aria2d = Math.abs(ph - 7.4) < 0.05
+    ? `Fórmula estrutural 2D zwitteriônica de ${code} em pH 7,4`
+    : `Fórmula estrutural 2D de ${code} (pH ${ph.toFixed(1)})`;
+
+  return `<svg class="aa-vec-svg" viewBox="0 0 220 166" role="img" aria-label="${aria2d}">
     <rect x="4" y="4" width="212" height="158" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>
     <text x="14" y="20" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="var(--muted)">${phTag}</text>
     <text x="206" y="20" text-anchor="end" font-size="8.5" font-weight="700" font-family="var(--font-mono)" fill="${c}">Grupo R</text>

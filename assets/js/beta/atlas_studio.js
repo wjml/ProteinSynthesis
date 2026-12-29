@@ -677,7 +677,7 @@ export function initAtlasStudio({
           if (mTab) document.querySelector(`#mendel-mode-tabs [data-mendel-tab="${mTab}"]`)?.click();
         } else if (targetLab === 'pedigree') {
           const pPat = $('atlas-pedigree-select')?.value;
-          const pSel = $('pedigree-pattern');
+          const pSel = $('pedigree-pattern-select');
           if (pPat && pSel) { pSel.value = pPat; pSel.dispatchEvent(new Event('change', { bubbles: true })); }
         }
       }, 140);
@@ -982,7 +982,7 @@ export function initAtlasStudio({
     document.querySelector('#beta-lab-switcher [data-lab="molecular"]')?.click();
   });
 
-  // Palcos "Explorar em 3D" sob demanda nos 5 capítulos moleculares do Atlas Vivo (v163)
+  // Palcos "Explorar em 3D" sob demanda nos 7 capítulos moleculares do Atlas (v163–v178)
   const mountAtlas3dTriggers = () => {
     const specs = [
       { ch: 'dogma', hostId: 'atlas-dogma-svg', getPayload: () => ({ phaseIdx: dogmaStage === 'transcription' || dogmaStage === 'reverse' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)), isEuk: dogmaView !== 'prok', showRt: dogmaStage === 'reverse', progress: ({ replication: 14, transcription: 40, reverse: 42, translation: 74, folding: 95 }[dogmaStage] ?? 14) }) },

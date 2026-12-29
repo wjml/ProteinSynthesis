@@ -412,7 +412,7 @@
   padding: 14px;
 }
 
-.concept-card h3 {
+.concept-card h2, .concept-card h3 {
   font-size: var(--text-base);
   color: var(--accent);
 }

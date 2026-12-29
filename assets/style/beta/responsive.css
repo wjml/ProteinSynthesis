@@ -441,6 +441,11 @@ body {
     padding: 6px 8px;
     font-size: var(--text-xs);
     min-height: 40px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.22;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
 .wb-dna-input {
@@ -589,6 +594,21 @@ body {
     min-height: 32px;
     font-size: var(--text-xs);
     padding: 4px 8px;
+  }
+
+.beta-dialog-xl .prot-struct-tabs,
+.beta-dialog-xl .studio-pipeline-nav {
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+.beta-dialog-xl .prot-struct-tabs .beta-btn-mini,
+.beta-dialog-xl .studio-pipeline-nav .beta-btn-mini {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 
 #ribo-close-btn,

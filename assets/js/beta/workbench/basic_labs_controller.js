@@ -253,7 +253,10 @@ export function createBasicLabsController({
     document.querySelectorAll('#mendel-mode-tabs [data-mendel-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.mendelTab;
-        document.querySelectorAll('#mendel-mode-tabs [data-mendel-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('#mendel-mode-tabs [data-mendel-tab]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', String(b === btn));
+        });
         ['mono', 'di', 'abo', 'epistasis', 'linkage'].forEach(t => {
           const p = $(`mendel-sub-${t}`);
           if (p) p.hidden = t !== tab;
@@ -946,8 +949,11 @@ export function createBasicLabsController({
           const pairMorph = pair === 2 ? 'Submetacêntrico' : (pair === 16 ? 'Metacêntrico' : grp.morph);
           const box = document.createElement('div');
           box.className = 'karyo-pair';
+          box.tabIndex = 0;
+          box.setAttribute('role', 'group');
           const txNote = isTransloc ? ` · ${cond.translocLabel || 'Translocação estrutural'}` : '';
           box.title = `${pairMorph} (Grupo ${grp.group} · p=${Math.round(pairPRatio * 100)}%)${txNote}`;
+          box.setAttribute('aria-label', `Par ${pair} (${grp.group}): ${box.title}`);
           const chroms = document.createElement('div');
           chroms.className = 'karyo-chroms';
           for (let i = 0; i < count; i++) {
@@ -985,6 +991,9 @@ export function createBasicLabsController({
       });
       const sexBox = document.createElement('div');
       sexBox.className = 'karyo-pair';
+      sexBox.tabIndex = 0;
+      sexBox.setAttribute('role', 'group');
+      sexBox.setAttribute('aria-label', `Cromossomos sexuais: ${cond.sex.join('')}`);
       const sexChroms = document.createElement('div');
       sexChroms.className = 'karyo-chroms';
       cond.sex.forEach((s) => {

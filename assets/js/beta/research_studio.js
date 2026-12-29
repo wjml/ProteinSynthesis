@@ -83,7 +83,10 @@ export function initResearchStudio({
     document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.resTab;
-        document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', String(b === btn));
+        });
         ['pcr', 'sanger', 'pairwise', 'acmg'].forEach((id) => {
           const p = $(`research-sub-${id}`);
           if (p) p.hidden = id !== tab;
@@ -1092,9 +1095,9 @@ export function initResearchStudio({
       const ctrlCore = isCbSafe ? '#7dd3fc' : '#4ade80';
       const targGlow = isCbSafe ? '#f59e0b' : '#ef4444';
       const targCore = isCbSafe ? '#fde047' : '#f87171';
-      svg.appendChild(elSvg('rect', { x: 192, y: 6, width: 186, height: 193, rx: 10, fill: '#0c162b', stroke: '#233554' }));
+      svg.appendChild(elSvg('rect', { x: 192, y: 6, width: 186, height: 193, rx: 10, fill: 'var(--gel-bg)', stroke: 'var(--gel-border)' }));
       svg.appendChild(elSvg('text', { x: 202, y: 22, 'font-size': 8.6, 'font-weight': 800, 'font-family': 'IBM Plex Mono, monospace', fill: '#e2e8f0' }, '2. FISH (~100 kb)'));
-      svg.appendChild(elSvg('text', { x: 202, y: 34, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8' }, 'Núcleo DAPI · ■ Ctrl / ● Alvo'));
+      svg.appendChild(elSvg('text', { x: 202, y: 34, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--gel-ink-muted)' }, 'Núcleo DAPI · ■ Ctrl / ● Alvo'));
       svg.appendChild(elSvg('circle', { cx: 285, cy: 104, r: 54, fill: '#172d58', stroke: '#3b82f6', 'stroke-width': 1.8 }));
       [[262, 86], [308, 120]].forEach(([sx, sy]) => {
         svg.appendChild(elSvg('rect', { x: sx - 6, y: sy - 6, width: 12, height: 12, rx: 2, fill: ctrlGlow, opacity: 0.3 }));

@@ -189,16 +189,15 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
     // 7. Expansões E1 (Aminoácido), E4 (Operon), E5 (Reparo), E6 (Meiose/Ligação) e E7 (Golden Gate + Topologia Gel 3D)
     await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
     await page.locator('#beta-lab-switcher [data-lab="molecular"]').click().catch(() => {});
-    const aaBtn = page.locator('#wb-protein-track .aa-pill, #wb-protein-track [data-aa], #wb-protein-track button').first();
-    if (await aaBtn.isVisible().catch(() => false)) {
-      await aaBtn.click();
-      if (await page.locator('#aa-view-3d-btn').isVisible().catch(() => false)) {
-        await page.locator('#aa-view-3d-btn').click();
-        const aaM = await readStageMetrics(page, '#aa-stage-3d');
-        expect(aaM.canvasW).toBeGreaterThan(100);
-      }
-      await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
-    }
+    const aaBtn = page.locator('#wb-protein-grid .aa-card').first();
+    await expect(aaBtn).toBeVisible();
+    await aaBtn.click();
+    await expect(page.locator('#aa-view-3d-btn')).toBeVisible();
+    await page.locator('#aa-view-3d-btn').click();
+    const aaM = await readStageMetrics(page, '#aa-stage-3d');
+    expect(aaM.canvasW).toBeGreaterThan(100);
+    await expect(page.locator('#aa-dlg-svg')).toBeHidden();
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
 
     await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
     if (await page.locator('#operon-view-3d-btn').isVisible().catch(() => false)) {
@@ -228,18 +227,30 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
       expect(topoM.canvasW).toBeGreaterThan(100);
       await expect(page.locator('#gel-svg-host')).toBeVisible();
     }
-    if (await page.locator('#gg-view-3d-btn').isVisible().catch(() => false)) {
-      await page.locator('#gg-view-3d-btn').click();
-      const ggM = await readStageMetrics(page, '#gg-stage-3d');
-      expect(ggM.canvasW).toBeGreaterThan(100);
-      expect(ggM.topBarOverlap).toBe(false);
-      // Validar modo cb-safe + axe-core 0 violações no palco 3D
-      await page.evaluate(() => document.documentElement.classList.add('cb-safe'));
-      await page.waitForTimeout(200);
-      const axeCb = await new AxeBuilder({ page }).include('#gg-stage-3d').analyze();
-      expect(axeCb.violations).toEqual([]);
-      await page.evaluate(() => document.documentElement.classList.remove('cb-safe'));
-    }
+    await page.locator('#research-mode-tabs [data-res-tab="synbio"]').click();
+    await expect(page.locator('#synbio-gg-view-3d-btn')).toBeVisible();
+    await page.locator('#synbio-gg-view-3d-btn').click();
+    const ggM = await readStageMetrics(page, '#synbio-gg-stage-3d');
+    expect(ggM.canvasW).toBeGreaterThan(100);
+    expect(ggM.topBarOverlap).toBe(false);
+    await expect(page.locator('#synbio-gg-svg-host')).toBeHidden();
+    // Validar modo cb-safe + axe-core 0 violações no palco 3D e nos 3 modos principais
+    await page.evaluate(() => document.documentElement.classList.add('cb-safe'));
+    await page.waitForTimeout(200);
+    const axeCb = await new AxeBuilder({ page }).include('#synbio-gg-stage-3d').analyze();
+    expect(axeCb.violations).toEqual([]);
+    await page.evaluate(() => document.documentElement.classList.remove('cb-safe'));
+
+    // 8. WCAG AA (axe-core = 0 violações) no Atlas e na Avaliação
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await page.waitForTimeout(250);
+    const axeAtlas = await new AxeBuilder({ page }).include('#view-atlas').analyze();
+    expect(axeAtlas.violations).toEqual([]);
+
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await page.waitForTimeout(250);
+    const axeEval = await new AxeBuilder({ page }).include('#view-evaluation').analyze();
+    expect(axeEval.violations).toEqual([]);
 
     expect(errors).toEqual([]);
   });

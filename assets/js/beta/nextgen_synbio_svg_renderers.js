@@ -244,7 +244,7 @@ export function renderGoldenGatePlasmidSvg(hostEl, ggRes, parts = []) {
     const jy = Number((cy + (R + 22) * Math.sin(angle + sweep)).toFixed(1));
     const ok = j ? j.compatible : false;
     svg.appendChild(elSvg('rect', { x: jx - 17, y: jy - 8, width: 34, height: 15, rx: 4, fill: ok ? 'var(--surface-alt)' : 'var(--danger)', stroke: ok ? 'var(--success)' : 'var(--danger)', 'stroke-width': 1 }));
-    svg.appendChild(elSvg('text', { x: jx, y: jy + 2.5, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': FONT_MONO, 'font-weight': 700, fill: ok ? 'var(--fg)' : '#ffffff' }, p.overhang3 || '----'));
+    svg.appendChild(elSvg('text', { x: jx, y: jy + 2.5, 'text-anchor': 'middle', 'font-size': 7.5, 'font-family': FONT_MONO, 'font-weight': 700, fill: ok ? 'var(--fg)' : 'var(--on-danger)' }, p.overhang3 || '----'));
     angle += sweep;
   });
 

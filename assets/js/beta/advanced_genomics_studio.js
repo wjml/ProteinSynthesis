@@ -51,7 +51,10 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     document.querySelectorAll('#reg-mode-tabs [data-reg-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.regTab;
-        document.querySelectorAll('#reg-mode-tabs [data-reg-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('#reg-mode-tabs [data-reg-tab]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', String(b === btn));
+        });
         ['operon', 'repair', 'epigenetics', 'nmd'].forEach((t) => {
           const p = $(`reg-sub-${t}`);
           if (p) p.hidden = t !== tab;
@@ -335,7 +338,10 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
     document.querySelectorAll('#clin-mode-tabs [data-clin-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.clinTab;
-        document.querySelectorAll('#clin-mode-tabs [data-clin-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('#clin-mode-tabs [data-clin-tab]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', String(b === btn));
+        });
         ['pgx', 'ngs', 'repeats'].forEach((t) => {
           const p = $(`clin-sub-${t}`);
           if (p) p.hidden = t !== tab;

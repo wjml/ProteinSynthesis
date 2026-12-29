@@ -82,7 +82,7 @@ export function renderPhiladelphiaTranslocSvg(host, { progress = 1 } = {}) {
   const seg9X = x9 + (x22 - x9) * ease;
   const seg9Y = 98 - 20 * ease - Math.sin(ease * Math.PI) * 18;
   svg.appendChild(elSvg('rect', { x: (seg9X - 10).toFixed(1), y: seg9Y.toFixed(1), width: 20, height: 20, rx: 5, fill: 'var(--danger)', stroke: 'var(--surface)', 'stroke-width': 1.3 }));
-  svg.appendChild(elSvg('text', { x: seg9X.toFixed(1), y: (seg9Y + 12.5).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: '#ffffff' }, 'ABL1'));
+  svg.appendChild(elSvg('text', { x: seg9X.toFixed(1), y: (seg9Y + 12.5).toFixed(1), 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 800, 'font-family': 'var(--font-mono)', fill: 'var(--on-danger)' }, 'ABL1'));
 
   // Segmento móvel 22q11 (BCR distal) migrando de x22 -> x9
   const seg22X = x22 + (x9 - x22) * ease;

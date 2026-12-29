@@ -104,13 +104,13 @@ export function renderAgaroseGelSvg(host, {
   const matLabel = mig.matrix === 'page' ? `PAGE ${mig.gelPct.toFixed(0)}%` : `AGAROSE ${mig.gelPct.toFixed(1)}%`;
   const svg = elSvg('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Simulador de eletroforese em gel ${matLabel} (${mig.runMin} min) com ladder e fragmentos de restrição` });
 
-  // Fundo escuro UV (transiluminador SYBR Safe / EtBr)
-  svg.appendChild(elSvg('rect', { x: 4, y: 4, width: W - 8, height: H - 8, rx: 12, fill: '#0b1220', stroke: '#334155', 'stroke-width': 1.5 }));
+  // Fundo escuro UV (transiluminador SYBR Safe / EtBr — tokens semânticos)
+  svg.appendChild(elSvg('rect', { x: 4, y: 4, width: W - 8, height: H - 8, rx: 12, fill: 'var(--gel-bg)', stroke: 'var(--gel-border)', 'stroke-width': 1.5 }));
   const voltTag = mig.voltage && mig.voltage !== 100 ? ` · ${mig.voltage} V` : '';
   const liveTag = frac < 0.99 ? ` · ${Math.round(mig.runMin * frac)}/${mig.runMin} min` : ` · ${mig.runMin} min`;
-  svg.appendChild(elSvg('text', { x: 16, y: 20, 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#94a3b8' },
+  svg.appendChild(elSvg('text', { x: 16, y: 20, 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--gel-ink-muted)' },
     `GEL ${matLabel}${liveTag}${voltTag} · UV 302 nm`));
-  svg.appendChild(elSvg('text', { x: W - 16, y: 20, 'text-anchor': 'end', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: '#38bdf8' }, 'Polo (−) topo → Polo (+) base'));
+  svg.appendChild(elSvg('text', { x: W - 16, y: 20, 'text-anchor': 'end', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--gel-ladder)' }, 'Polo (−) topo → Polo (+) base'));
 
   // Corantes de rastreamento (Xileno Cianol & Azul de Bromofenol)
   [
@@ -162,9 +162,9 @@ export function renderAgaroseGelSvg(host, {
       const massNorm = Math.max(0.35, Math.min(1, Math.sqrt((band.bp || 150) / maxBp)));
       const bandH = isLadderRef ? 4.8 : (2.6 + massNorm * 1.8);
       const bandOp = isLadderRef ? 1 : (0.58 + massNorm * 0.42);
-      const glow = lane.isLadder ? '#38bdf8' : (isCbSafe ? '#f59e0b' : '#34d399');
-      const coreClr = lane.isLadder ? '#7dd3fc' : (isCbSafe ? '#fde047' : '#6ee7b7');
-      const txtClr = lane.isLadder ? '#94a3b8' : (isCbSafe ? '#fef08a' : '#a7f3d0');
+      const glow = lane.isLadder ? 'var(--gel-ladder)' : (isCbSafe ? 'var(--gel-band-mut)' : 'var(--gel-band-wt)');
+      const coreClr = lane.isLadder ? 'var(--gel-ladder)' : (isCbSafe ? 'var(--gel-band-mut-ink)' : 'var(--gel-band-wt-ink)');
+      const txtClr = lane.isLadder ? 'var(--gel-ink-muted)' : (isCbSafe ? 'var(--gel-band-mut-ink)' : 'var(--gel-band-wt-ink)');
 
       const gBand = elSvg('g', { class: 'gel-band-anim' });
       gBand.appendChild(elSvg('title', {}, `${lane.label}: ${band.bp} pb · Rf ${Number(band.rf || 0).toFixed(2)}`));
@@ -592,12 +592,16 @@ export function renderQpcrSvg(host, params) {
   });
   svg.appendChild(elSvg('text', { x: padL + plotW / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 8.0, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' }, 'Ciclo PCR'));
 
-  // Limiar de detecção (Threshold arrastável verticalmente!)
+  // Limiar de detecção (Threshold arrastável verticalmente e operável por teclado!)
   let thFrac = Number(params.threshold ?? 0.15);
   const thY = padT + (1 - toNormY(thFrac)) * plotH;
   const thLine = elSvg('line', { x1: padL, x2: W - padR, y1: thY.toFixed(1), y2: thY.toFixed(1), stroke: 'var(--danger)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' });
   const thLabel = elSvg('text', { x: W - padR - 2, y: (thY - 4).toFixed(1), 'text-anchor': 'end', 'font-size': 7.6, 'font-weight': 700, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--danger)' }, `Threshold (${Math.round(thFrac * 100)}% · arraste)`);
-  const thHit = elSvg('rect', { x: padL, y: (thY - 7).toFixed(1), width: plotW, height: 14, fill: 'transparent', role: 'slider', 'aria-label': 'Ajustar limiar Threshold Ct' });
+  const thHit = elSvg('rect', {
+    x: padL, y: (thY - 7).toFixed(1), width: plotW, height: 14, fill: 'transparent',
+    tabindex: 0, role: 'slider', 'aria-label': 'Ajustar limiar Threshold Ct',
+    'aria-valuemin': 3, 'aria-valuemax': 85, 'aria-valuenow': Math.round(thFrac * 100), 'aria-valuetext': `${Math.round(thFrac * 100)}%`
+  });
   svg.append(thLine, thLabel, thHit);
 
   // Linha basal NTC (No Template Control)
@@ -639,21 +643,19 @@ export function renderQpcrSvg(host, params) {
     svg.appendChild(legEl);
   });
 
-  // Interatividade: arrastar linha Threshold atualiza posição, pontos Ct, legenda e recalcula ΔΔCt/KPIs ao vivo
+  // Interatividade: arrastar ou usar teclado na linha Threshold atualiza posição, pontos Ct, legenda e ΔΔCt ao vivo
   let draggingTh = false;
-  const updateThFromClientY = (clientY) => {
-    const ctm = svg.getScreenCTM?.();
-    if (!ctm) return;
-    const pt = svg.createSVGPoint();
-    pt.x = 0; pt.y = clientY;
-    const localY = Math.max(padT + 8, Math.min(padT + plotH - 8, pt.matrixTransform(ctm.inverse()).y));
-    const norm = 1 - (localY - padT) / plotH;
-    thFrac = isLog ? Math.min(0.85, Math.max(0.02, Math.pow(10, -2.3 + norm * 2.3))) : Math.min(0.85, Math.max(0.03, norm));
+  const applyThreshold = (nextFrac) => {
+    thFrac = Math.min(0.85, Math.max(0.03, Number(nextFrac) || 0.15));
+    const localY = padT + (1 - toNormY(thFrac)) * plotH;
+    const pct = Math.round(thFrac * 100);
     thLine.setAttribute('y1', localY.toFixed(1));
     thLine.setAttribute('y2', localY.toFixed(1));
     thLabel.setAttribute('y', (localY - 4).toFixed(1));
-    thLabel.textContent = `Threshold (${Math.round(thFrac * 100)}% · arraste)`;
+    thLabel.textContent = `Threshold (${pct}% · arraste)`;
     thHit.setAttribute('y', (localY - 7).toFixed(1));
+    thHit.setAttribute('aria-valuenow', String(pct));
+    thHit.setAttribute('aria-valuetext', `${pct}%`);
     const effCts = [];
     ctDots.forEach(({ dot, legEl, label, mid, k }) => {
       const cAt = mid - Math.log(Math.max(0.01, (1 - thFrac) / thFrac)) / k;
@@ -671,9 +673,24 @@ export function renderQpcrSvg(host, params) {
       });
     }
   };
+  const updateThFromClientY = (clientY) => {
+    const ctm = svg.getScreenCTM?.();
+    if (!ctm) return;
+    const pt = svg.createSVGPoint();
+    pt.x = 0; pt.y = clientY;
+    const localY = Math.max(padT + 8, Math.min(padT + plotH - 8, pt.matrixTransform(ctm.inverse()).y));
+    const norm = 1 - (localY - padT) / plotH;
+    const nextFrac = isLog ? Math.pow(10, -2.3 + norm * 2.3) : norm;
+    applyThreshold(nextFrac);
+  };
   thHit.addEventListener('pointerdown', (ev) => { draggingTh = true; thHit.setPointerCapture?.(ev.pointerId); updateThFromClientY(ev.clientY); });
   thHit.addEventListener('pointermove', (ev) => { if (draggingTh) updateThFromClientY(ev.clientY); });
   thHit.addEventListener('pointerup', () => { draggingTh = false; });
+  thHit.addEventListener('keydown', (ev) => {
+    const step = ev.key === 'PageUp' || ev.key === 'PageDown' ? 0.10 : 0.02;
+    if (ev.key === 'ArrowUp' || ev.key === 'ArrowRight' || ev.key === 'PageUp') { ev.preventDefault(); applyThreshold(thFrac + step); }
+    else if (ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' || ev.key === 'PageDown') { ev.preventDefault(); applyThreshold(thFrac - step); }
+  });
 
   svg.appendChild(elSvg('text', { x: padL + 4, y: padT + 10, 'font-size': 7.5, 'font-family': 'IBM Plex Mono, monospace', fill: 'var(--muted)' },
     `E_alvo=${Number(params.effTarget || 100).toFixed(0)}% · E_ref=${Number(params.effRef || 100).toFixed(0)}% · NTC basal`));
