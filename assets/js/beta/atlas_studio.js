@@ -405,6 +405,17 @@ export function initAtlasStudio({
   let crisprRepair = 'nhej';
   let crisprStage = 4;
   let crisprEditor = 'cas9';
+  const getAtlasCrispr3dPayload = () => {
+    const nuc = crisprEditor === 'cas12a' ? 'cas12a' : 'cas9';
+    return {
+      nuclease: nuc,
+      baseEditor: crisprEditor === 'base' ? 'CBE' : null,
+      repairMode: crisprRepair,
+      stage: crisprStage,
+      target: { pam: nuc === 'cas12a' ? 'TTTA' : 'TGG', strand: '+', nuclease: nuc },
+      mismatches: []
+    };
+  };
   const syncCrispr = () => {
     const isBaseEd = crisprEditor === 'base';
     document.querySelectorAll('[data-atlas-crispr]').forEach((b) => {
@@ -430,9 +441,11 @@ export function initAtlasStudio({
       onStageChange: (nextStg) => {
         crisprStage = nextStg;
         document.querySelectorAll('[data-crispr-stage]').forEach(b => b.classList.toggle('active', Number(b.dataset.crisprStage) === nextStg));
+        atlas3dBridge?.updateAtlas3dIfActive?.('crispr', getAtlasCrispr3dPayload());
       },
       captionHost: $('atlas-crispr-caption')
     });
+    atlas3dBridge?.updateAtlas3dIfActive?.('crispr', getAtlasCrispr3dPayload());
   };
   document.querySelectorAll('[data-atlas-crispr]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -707,6 +720,17 @@ export function initAtlasStudio({
 
   // Cap. 3: Splicing (3 Etapas) & Splicing Alternativo
   let spliceStep = 3;
+  const getAtlasRna3dPayload = () => {
+    const spliced = Boolean($('atlas-splicing-toggle')?.checked);
+    const stepMap = { 1: 3, 2: 5.8, 3: 10 };
+    return {
+      org: 'euk',
+      step: spliced ? (stepMap[spliceStep] ?? 10) : 3,
+      phases: { cap5: 2, spliceInit: 4, spliceLariat: 6, polyA: 8, done: 10 },
+      altSplice: spliced && Boolean($('atlas-splicing-alt')?.checked),
+      rnaLen: 24
+    };
+  };
   const updateSplicing = () => {
     const spliced = Boolean($('atlas-splicing-toggle')?.checked);
     const skipExon2 = spliced && Boolean($('atlas-splicing-alt')?.checked);
@@ -715,6 +739,7 @@ export function initAtlasStudio({
       b.classList.toggle('active', Number(b.dataset.spliceStep) === spliceStep);
     });
     renderSplicingDiagram($('atlas-splicing-diagram'), { spliced, skipExon2, step: spliceStep });
+    atlas3dBridge?.updateAtlas3dIfActive?.('rna', getAtlasRna3dPayload());
     const view = $('atlas-splicing-view');
     if (view) {
       const isBasic = document.body?.getAttribute('data-layer') === 'basic';
@@ -745,10 +770,6 @@ export function initAtlasStudio({
   });
   $('atlas-splicing-alt')?.addEventListener('change', () => {
     updateSplicing();
-    atlas3dBridge?.updateAtlas3dIfActive?.('rna', {
-      org: 'euk', step: 6, phases: { spliceInit: 4, spliceLariat: 6, polyA: 8, done: 10 },
-      altSplice: Boolean($('atlas-splicing-alt')?.checked), rnaLen: 24
-    });
   });
   let spliceLoop = null;
   document.querySelectorAll('#atlas-splice-steps [data-splice-step]').forEach((btn) => {
@@ -947,9 +968,9 @@ export function initAtlasStudio({
     const specs = [
       { ch: 'dogma', hostId: 'atlas-dogma-svg', getPayload: () => ({ phaseIdx: dogmaStage === 'transcription' || dogmaStage === 'reverse' ? 1 : (dogmaStage === 'translation' ? 3 : (dogmaStage === 'folding' ? 4 : 0)), isEuk: dogmaView !== 'prok', showRt: dogmaStage === 'reverse', progress: ({ replication: 14, transcription: 40, reverse: 42, translation: 74, folding: 95 }[dogmaStage] ?? 14) }) },
       { ch: 'dna', hostId: 'chargaff-helix-svg', getPayload: () => ({ pctA: Number($('chargaff-a')?.value || 28), form: 'B' }) },
-      { ch: 'rna', hostId: 'atlas-splicing-diagram', getPayload: () => ({ org: 'euk', step: 6, phases: { spliceInit: 4, spliceLariat: 6, polyA: 8, done: 10 }, altSplice: Boolean($('atlas-splicing-alt')?.checked), rnaLen: 24 }) },
+      { ch: 'rna', hostId: 'atlas-splicing-diagram', getPayload: getAtlasRna3dPayload },
       { ch: 'diseases', hostId: 'atlas-disease-svg', getPayload: () => ({ diseaseKey: $('atlas-disease-select')?.value || 'sickle', isMut: document.querySelector('.inline-allele-btn.active')?.dataset.allele === 'mut', deoxy: hbsDeoxy }) },
-      { ch: 'crispr', hostId: 'atlas-crispr-svg', getPayload: () => ({ nuclease: 'cas9', target: { pam: 'TGG', strand: '+', nuclease: 'cas9' }, mismatches: [] }) },
+      { ch: 'crispr', hostId: 'atlas-crispr-svg', getPayload: getAtlasCrispr3dPayload },
       { ch: 'cytogen', hostId: 'atlas-cytogen-svg', getPayload: () => ({ mode: cytoMode === 'philadelphia' ? 'philadelphia' : (cytoMode === 'robertsonian' ? 'robertsonian' : 'meiosis'), phase: cytoPhase, nondisjunction: cytoMode === 'ndj1' || cytoMode === 'ndj2' }) },
       { ch: 'regulation', hostId: 'atlas-reg-svg', getPayload: () => {
         const isAcet = Boolean($('atlas-chrom-acet')?.checked);

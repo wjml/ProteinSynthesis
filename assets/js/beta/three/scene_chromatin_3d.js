@@ -177,7 +177,22 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
   const strandAMesh = addTube(THREE, fiber, strandA, 0.072, matBank.backbone, 220);
   const strandBMesh = addTube(THREE, fiber, strandB, 0.072, matBank.chains[1], 220);
 
-  // Diferenciação visual dos cenários de Imprinting 15q / XIST
+  // Diferenciação visual dos 7 cenários clínicos de Imprinting 15q / XIST (ancorados in-place)
+  let xistVeil = null;
+  const impMarkers = [];
+  let impAnnoLabel = '';
+  let impAnnoColor = pal.danger;
+  let impAnnoAnchor = null;
+
+  const addImpRing = (nucIdx, mat, radius, pickMeta) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.072, 10, 24), mat);
+    ring.position.copy(nucGroups[nucIdx].position);
+    ring.userData = { pickable: true, pickMeta };
+    fiber.add(ring);
+    impMarkers.push({ mesh: ring, nucIdx });
+    return ring;
+  };
+
   if (impKey === 'xist' || impKey === 'x_inactivation') {
     const xistPts = [];
     for (let k = 0; k <= 24; k++) {
@@ -185,38 +200,114 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
       const a = u * Math.PI * 4;
       xistPts.push(new THREE.Vector3((u - 0.5) * spacing * (nucCount - 0.5), Math.sin(a) * 1.15, Math.cos(a) * 1.15));
     }
-    const xistVeil = addTube(THREE, fiber, xistPts, 0.09, matBank.rnaExon2, 64);
-    if (xistVeil) xistVeil.userData = { pickable: true, pickMeta: { kind: 'xist', label: 'lncRNA XIST · reveste e silencia o cromossomo X (Corpúsculo de Barr)', title: 'lncRNA XIST', subtitle: 'Inativação do Cromossomo X', body: 'RNA longo não-codificante que reveste em cis o cromossomo Xi recrutando PRC2 (H3K27me3).' } };
-  } else if (impKey === 'prader_willi' || impKey === 'angelman') {
-    const delRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.07, 10, 24), matBank.hbVal6);
-    delRing.position.copy(nucGroups[2].position);
-    delRing.userData = { pickable: true, pickMeta: { kind: 'imprinting', label: impKey === 'prader_willi' ? 'Deleção 15q11-q13 Paterna (Prader-Willi)' : 'Deleção 15q11-q13 Materna (Angelman)', title: impKey === 'prader_willi' ? 'Locus 15q11-q13 (PWS)' : 'Locus 15q11-q13 (AS)', subtitle: 'Imprinting Genômico Assimétrico', body: 'A perda do alelo ativo parental deixa apenas a cópia metilada (silenciada) no cromossomo homólogo.' } };
-    fiber.add(delRing);
+    xistVeil = addTube(THREE, fiber, xistPts, 0.09, matBank.rnaExon2, 64);
+    if (xistVeil) {
+      xistVeil.userData = { pickable: true, pickMeta: { kind: 'xist', label: 'lncRNA XIST · reveste e silencia o cromossomo X (Corpúsculo de Barr)', title: 'lncRNA XIST', subtitle: 'Inativação do Cromossomo X', body: 'RNA longo não-codificante que reveste em cis o cromossomo Xi recrutando PRC2 (H3K27me3).' } };
+    }
+    impAnnoLabel = 'lncRNA XIST (Barr)';
+    impAnnoColor = pal.strandLag;
+    impAnnoAnchor = nucGroups[2];
+  } else if (impKey === 'pws_del_pat' || impKey === 'prader_willi') {
+    const r = addImpRing(2, matBank.hbVal6, 0.95, {
+      kind: 'imprinting',
+      label: 'Deleção 15q11-q13 Paterna (Prader-Willi · perda SNRPN)',
+      title: 'Locus 15q11-q13 (PWS · Del Paterna)',
+      subtitle: 'Imprinting Genômico · ~70% dos casos',
+      body: 'A deleção do alelo paterno deixa apenas o cromossomo 15 materno metilado (SNRPN silenciado).'
+    });
+    impAnnoLabel = 'Del 15q Paterna (PWS)';
+    impAnnoColor = pal.danger;
+    impAnnoAnchor = r;
+  } else if (impKey === 'pws_upd_mat') {
+    const meta = {
+      kind: 'imprinting',
+      label: 'Dissomia Uniparental Materna 15q (UPDmat · 2× SNRPN metilado)',
+      title: 'Prader-Willi (UPD Materna)',
+      subtitle: 'Imprinting Genômico · ~25% dos casos',
+      body: 'Duas cópias maternas de 15q11-q13 (ambas com SNRPN silenciado) e zero cópia paterna ativa.'
+    };
+    const r1 = addImpRing(2, matBank.meMark || matBank.hbVal6, 0.96, meta);
+    addImpRing(3, matBank.meMark || matBank.hbVal6, 0.96, meta);
+    impAnnoLabel = 'UPD Materna (2× Me · PWS)';
+    impAnnoColor = pal.warn;
+    impAnnoAnchor = r1;
+  } else if (impKey === 'as_del_mat' || impKey === 'angelman') {
+    const r = addImpRing(2, matBank.rnaExon2, 0.95, {
+      kind: 'imprinting',
+      label: 'Deleção 15q11-q13 Materna (Angelman · perda UBE3A)',
+      title: 'Locus 15q11-q13 (AS · Del Materna)',
+      subtitle: 'Imprinting Genômico · ~70% dos casos',
+      body: 'A perda do alelo materno deixa apenas o cromossomo 15 paterno, onde UBE3A é silenciado em neurônios.'
+    });
+    impAnnoLabel = 'Del 15q Materna (AS)';
+    impAnnoColor = pal.strandLag;
+    impAnnoAnchor = r;
+  } else if (impKey === 'as_upd_pat') {
+    const meta = {
+      kind: 'imprinting',
+      label: 'Dissomia Uniparental Paterna 15q (UPDpat · 0 cópia ativa UBE3A)',
+      title: 'Angelman (UPD Paterna)',
+      subtitle: 'Imprinting Genômico · ~5% dos casos',
+      body: 'Duas cópias paternas de 15q11-q13 com UBE3A silenciado por UBE3A-ATS em neurônios.'
+    };
+    const r1 = addImpRing(2, matBank.chains[0], 0.96, meta);
+    addImpRing(3, matBank.chains[0], 0.96, meta);
+    impAnnoLabel = 'UPD Paterna (0 UBE3A · AS)';
+    impAnnoColor = pal.accent;
+    impAnnoAnchor = r1;
+  } else if (impKey === 'as_ube3a_mut') {
+    const beaconGrp = new THREE.Group();
+    const meta = {
+      kind: 'imprinting',
+      label: 'Mutação Pontual UBE3A Materno (MS-MLPA 50/50 normal · AS)',
+      title: 'Variante UBE3A Materna (AS)',
+      subtitle: 'MS-MLPA normal · exige sequenciamento',
+      body: 'Dosagem e metilação 15q normais, mas a cópia materna de UBE3A carrega mutação LOF.'
+    };
+    const bRing = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.058, 10, 24), matBank.atpGlow);
+    const bDot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), matBank.atpGlow);
+    bDot.position.set(0.92, 0, 0);
+    bRing.userData = { pickable: true, pickMeta: meta };
+    bDot.userData = { pickable: true, pickMeta: meta };
+    beaconGrp.add(bRing, bDot);
+    beaconGrp.position.copy(nucGroups[2].position);
+    fiber.add(beaconGrp);
+    impMarkers.push({ mesh: beaconGrp, nucIdx: 2 });
+    impAnnoLabel = 'Mutação UBE3A (MS-MLPA Normal)';
+    impAnnoColor = pal.warn;
+    impAnnoAnchor = beaconGrp;
   }
 
-  // Pares de base sutis no DNA linker no Nível Avançado
+  // Pares de base sutis no DNA linker no Nível Avançado (armazenados para atualização in-place!)
+  const linkerRungs = [];
   if (detailLevel === 'advanced') {
     const rungGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.14, 6);
     for (let i = 0; i < nucCount - 1; i++) {
       const pA = nucGroups[i].position;
       const pB = nucGroups[i + 1].position;
       for (let r = 1; r <= 3; r++) {
-        const pt = new THREE.Vector3().lerpVectors(pA, pB, r / 4);
+        const frac = r / 4;
+        const pt = new THREE.Vector3().lerpVectors(pA, pB, frac);
         const rung = new THREE.Mesh(rungGeo, matBank.hbondSolid);
         rung.position.copy(pt);
         fiber.add(rung);
+        linkerRungs.push({ mesh: rung, segIdx: i, frac });
       }
     }
   }
 
   group.add(fiber);
   group.userData._THREE = THREE;
+  group.userData.impKey = impKey;
   group.userData.nucGroups = nucGroups;
   group.userData.strandAMesh = strandAMesh;
   group.userData.strandBMesh = strandBMesh;
   group.userData.acMeshes = acMeshes;
   group.userData.meMeshes = meMeshes;
   group.userData.h1Meshes = h1Meshes;
+  group.userData.linkerRungs = linkerRungs;
+  group.userData.xistVeil = xistVeil;
+  group.userData.impMarkers = impMarkers;
   group.userData.open = open;
 
   const acAnchor = acMeshes[2]?.dot || acMeshes[0]?.dot;
@@ -226,7 +317,9 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
     { id: 'chr-nuc', anchor: centerNucObj || [0, 0.85, 0.2], offset: [0, 0.65, 0], label: 'Octâmero (147 pb)', basicLabel: 'Nucleossomo', colorHex: pal.accent, priority: 1 },
     ...(acAnchor ? [{ id: 'chr-ac', anchor: acAnchor, visibleWhen: () => acMeshes.some((a) => a.grp.visible), label: 'Acetilação HAT (Ac)', basicLabel: 'Marca Ac (Abre)', colorHex: pal.success, priority: 1 }] : []),
     ...(meAnchor ? [{ id: 'chr-me', anchor: meAnchor, visibleWhen: () => meMeshes.some((m) => m.visible), label: 'Metilação CpG (5mC)', basicLabel: 'Marca Me (Fecha)', colorHex: pal.danger, priority: 1 }] : []),
-    ...(h1Anchor ? [{ id: 'chr-h1', anchor: h1Anchor, visibleWhen: () => h1Meshes.some((h) => h.visible), label: 'Histona H1 (30 nm)', colorHex: pal.warn, priority: 2 }] : [])
+    ...(h1Anchor ? [{ id: 'chr-h1', anchor: h1Anchor, visibleWhen: () => h1Meshes.some((h) => h.visible), label: 'Histona H1 (30 nm)', colorHex: pal.warn, priority: 2 }] : []),
+    ...(impAnnoAnchor ? [{ id: 'chr-imp', anchor: impAnnoAnchor, offset: [0, -1.05, 0.2], label: impAnnoLabel, colorHex: impAnnoColor, priority: 1 }] : []),
+    { id: 'chr-dir', anchor: nucGroups[0], offset: [-0.8, -0.75, 0], label: "DNA 5'→3'", colorHex: pal.strandLead, priority: 2, minLevel: 'intermediate' }
   ];
   group.userData.legend = [
     { label: 'Histonas', colorHex: pal.accent },
@@ -250,11 +343,18 @@ export function updateChromatin3dState(group, opts = {}, THREE = null) {
   const meMeshes = group.userData.meMeshes || [];
   const h1Meshes = group.userData.h1Meshes || [];
   const nucGroups = group.userData.nucGroups || [];
-  const acTarget = Math.round(Math.max(0, Math.min(1, Number(opts.acet ?? 85) / 100)) * acMeshes.length);
-  const meTarget = Math.round(Math.max(0, Math.min(1, Number(opts.meth ?? 15) / 100)) * meMeshes.length);
+  const acetPct = Math.round(Math.max(0, Math.min(100, Number(opts.acet ?? 85))));
+  const methPct = Math.round(Math.max(0, Math.min(100, Number(opts.meth ?? 15))));
+  const impKey = opts.impKey || group.userData.impKey || 'normal_15q';
+  const acTarget = Math.round((acetPct / 100) * acMeshes.length);
+  const meTarget = Math.round((methPct / 100) * meMeshes.length);
   acMeshes.forEach((a, i) => {
     a.grp.visible = i < acTarget;
     a.grp.scale.setScalar(i < acTarget ? 1 : 0.01);
+    if (a.dot?.userData?.pickMeta) {
+      a.dot.userData.pickMeta.label = `Acetilação HAT (${acetPct}%) · neutraliza Lys⁺ e abre a cromatina`;
+      a.dot.userData.pickMeta.subtitle = `Nível atual: ${acetPct}%`;
+    }
   });
   h1Meshes.forEach((h) => {
     const showH1 = open < 0.72;
@@ -298,6 +398,10 @@ export function updateChromatin3dState(group, opts = {}, THREE = null) {
           if (me) {
             me.position.copy(mid).add(new T.Vector3(m === 0 ? -0.14 : 0.14, m === 0 ? 0.16 : -0.16, 0.14));
             me.visible = meCursor < meTarget;
+            if (me.userData?.pickMeta) {
+              me.userData.pickMeta.label = `Metilação CpG / H3K27me3 (${methPct}%) · compacta cromatina (${impKey})`;
+              me.userData.pickMeta.subtitle = `Nível atual: ${methPct}%`;
+            }
           }
           meCursor++;
         }
@@ -305,8 +409,37 @@ export function updateChromatin3dState(group, opts = {}, THREE = null) {
     }
     updateCurveTubeGeometry(T, group.userData.strandAMesh, strandA, 0.072, 220, 8);
     updateCurveTubeGeometry(T, group.userData.strandBMesh, strandB, 0.072, 220, 8);
+
+    // Atualiza in-place os degraus do DNA linker, o véu XIST e os marcadores 15q (zero geometria flutuante!)
+    const linkerRungs = group.userData.linkerRungs || [];
+    for (let k = 0; k < linkerRungs.length; k++) {
+      const lr = linkerRungs[k];
+      if (nucGroups[lr.segIdx] && nucGroups[lr.segIdx + 1]) {
+        lr.mesh.position.lerpVectors(nucGroups[lr.segIdx].position, nucGroups[lr.segIdx + 1].position, lr.frac);
+      }
+    }
+    if (group.userData.xistVeil) {
+      const xistPts = [];
+      for (let k = 0; k <= 24; k++) {
+        const u = k / 24;
+        const a = u * Math.PI * 4;
+        xistPts.push(new T.Vector3((u - 0.5) * spacing * (nucCount - 0.5), Math.sin(a) * 1.15, Math.cos(a) * 1.15));
+      }
+      updateCurveTubeGeometry(T, group.userData.xistVeil, xistPts, 0.09, 64, 8);
+    }
+    const impMarkers = group.userData.impMarkers || [];
+    for (let k = 0; k < impMarkers.length; k++) {
+      const im = impMarkers[k];
+      if (nucGroups[im.nucIdx]) im.mesh.position.copy(nucGroups[im.nucIdx].position);
+    }
   } else {
-    meMeshes.forEach((m, i) => { m.visible = i < meTarget; });
+    meMeshes.forEach((m, i) => {
+      m.visible = i < meTarget;
+      if (m.userData?.pickMeta) {
+        m.userData.pickMeta.label = `Metilação CpG / H3K27me3 (${methPct}%) · compacta cromatina (${impKey})`;
+        m.userData.pickMeta.subtitle = `Nível atual: ${methPct}%`;
+      }
+    });
   }
 }
 

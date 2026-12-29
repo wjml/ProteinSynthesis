@@ -809,6 +809,7 @@ export function initResearchStudio({
         return;
       }
       const res = simulateBaseEditing(ctx.codingDna, target, editor);
+      window.dispatchEvent(new CustomEvent('ps:crispr-editor-changed', { detail: { baseEditor: editor } }));
       if (out) out.textContent = res.summary;
       const applyBtn = $('crispr-base-apply-btn');
       if (applyBtn) {
@@ -839,6 +840,7 @@ export function initResearchStudio({
         : `Nenhum off-target com ≤4 mismatches detectado no locus ativo nem em HBD/HBG1 (${nuclease === 'cas12a' ? 'LbCas12a' : 'SpCas9'} ✓).`;
     });
     $('crispr-pe-btn')?.addEventListener('click', async () => {
+      window.dispatchEvent(new CustomEvent('ps:crispr-editor-changed', { detail: { baseEditor: null } }));
       const ctx = getContext();
       const target = getActiveCrisprTarget?.();
       const out = $('crispr-base-edit-out');
@@ -851,6 +853,7 @@ export function initResearchStudio({
       if (sub) sub.textContent = `pegRNA: ${res.pegRna} · ${res.recommendation}`;
     });
     $('crispr-mmej-btn')?.addEventListener('click', async () => {
+      window.dispatchEvent(new CustomEvent('ps:crispr-editor-changed', { detail: { baseEditor: null } }));
       const ctx = getContext();
       const target = getActiveCrisprTarget?.();
       const out = $('crispr-base-edit-out');

@@ -320,17 +320,20 @@ export function renderCrisprMap(host, dna, target, opts = {}) {
   host.textContent = '';
   if (!opts.keepHidden) host.hidden = false;
   if (!dna || !target) {
-    // Ilustração esquemática inicial 3D (SpCas9 bilobada + gRNA + PAM NGG) antes da varredura
+    const isC12 = opts.nuclease === 'cas12a';
+    // Ilustração esquemática inicial 3D (SpCas9 bilobada ou LbCas12a) antes da varredura
     const svgEmpty = elSvg('svg', {
       viewBox: '0 0 640 132',
       role: 'img',
-      'aria-label': 'Esquema inicial CRISPR-Cas9: complexo ribonucleoproteico SpCas9, gRNA 20 nt e sítio PAM NGG'
+      'aria-label': isC12
+        ? 'Esquema inicial CRISPR-LbCas12a: nuclease, crRNA 20 nt e sítio PAM TTTV'
+        : 'Esquema inicial CRISPR-Cas9: complexo ribonucleoproteico SpCas9, gRNA 20 nt e sítio PAM NGG'
     });
     const parts = [`<defs>${build3dDefs('cr3d')}</defs>`];
     parts.push(`<rect x="4" y="4" width="632" height="124" rx="10" fill="var(--bg)" stroke="var(--border)"/>`);
     emit3dEnzymeBlob(parts, {
       cx: 320, cy: 64, rx: 168, ry: 46, bilobed: true,
-      fill: 'url(#cr3d-rad-accent)', stroke: 'var(--accent)', strokeWidth: 1.6,
+      fill: isC12 ? 'url(#cr3d-rad-u)' : 'url(#cr3d-rad-accent)', stroke: isC12 ? 'var(--base-u)' : 'var(--accent)', strokeWidth: 1.6,
       shadowFilter: 'url(#cr3d-shadow)'
     });
     parts.push(
@@ -339,18 +342,18 @@ export function renderCrisprMap(host, dna, target, opts = {}) {
       `<path d="M 184 52 Q 290 36 396 52" fill="none" stroke="var(--base-u)" stroke-width="2.1" stroke-dasharray="4 2"/>`
     );
     emit3dCapsule(parts, {
-      x: 184, y: 50, width: 212, height: 14, rx: 4,
+      x: isC12 ? 248 : 184, y: 50, width: 212, height: 14, rx: 4,
       fill: 'url(#cr3d-cap-lead)', stroke: 'var(--base-a)', strokeWidth: 1.2,
-      label: 'gRNA Protospacer (20 nt · Seed 8 nt)', ink: 'var(--on-base-a)', fontSize: 7.5
+      label: isC12 ? 'crRNA Protospacer (20 nt · Seed 5\')' : 'gRNA Protospacer (20 nt · Seed 8 nt)', ink: 'var(--on-base-a)', fontSize: 7.5
     });
     emit3dCapsule(parts, {
-      x: 400, y: 49, width: 64, height: 16, rx: 4,
+      x: isC12 ? 176 : 400, y: 49, width: 68, height: 16, rx: 4,
       fill: 'var(--base-t)', stroke: 'var(--surface)', strokeWidth: 1.1,
-      label: 'PAM NGG', ink: 'var(--on-base-t)', fontSize: 7.5
+      label: isC12 ? 'PAM TTTV' : 'PAM NGG', ink: 'var(--on-base-t)', fontSize: 7.5
     });
     parts.push(
-      `<line x1="364" y1="30" x2="364" y2="86" stroke="var(--danger)" stroke-width="2" stroke-dasharray="3 2"/>`,
-      `<text x="364" y="16" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)" stroke="var(--surface)" stroke-width="3" paint-order="stroke">DSB (−3 pb)</text>`,
+      `<line x1="${isC12 ? 430 : 364}" y1="30" x2="${isC12 ? 430 : 364}" y2="86" stroke="var(--danger)" stroke-width="2" stroke-dasharray="3 2"/>`,
+      `<text x="${isC12 ? 430 : 364}" y="16" text-anchor="middle" font-size="8.0" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)" stroke="var(--surface)" stroke-width="3" paint-order="stroke">${isC12 ? "5'-overhang (+18/+23)" : 'DSB (−3 pb)'}</text>`,
       `<text x="320" y="114" text-anchor="middle" font-size="8.4" font-family="var(--font-mono)" fill="var(--muted)">Carregue uma sequência (≥24 nt) e clique em "Buscar Sítios PAM" para mapear alvos reais SpCas9/Cas12a.</text>`
     );
     svgEmpty.innerHTML = parts.join('');

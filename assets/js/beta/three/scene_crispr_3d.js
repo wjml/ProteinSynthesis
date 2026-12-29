@@ -35,7 +35,16 @@ export function updateCrispr3dState(group, opts = {}, _THREE = null, matBank = n
       mesh.userData.pickMeta.subtitle = isMm ? 'Mismatch sgRNA:DNA' : 'Pareamento híbrido A-form';
     }
   });
-  if (group.userData.scanRange) group.userData.scanRange.hasMm = mmSet.size > 0;
+  const stage = Number(opts.stage ?? 4);
+  if (group.userData.cutGroup) group.userData.cutGroup.visible = stage >= 3;
+  if (group.userData.donorGroup) group.userData.donorGroup.visible = stage >= 4 && !group.userData.isBaseEd;
+  if (group.userData.deamGroup) group.userData.deamGroup.visible = stage >= 3;
+  if (group.userData.scanRange) {
+    group.userData.scanRange.hasMm = mmSet.size > 0;
+    group.userData.scanRange.xB = stage <= 1
+      ? group.userData.scanRange.xA + 0.8
+      : (group.userData.cutX1 ?? group.userData.scanRange.xB);
+  }
   if (group.userData.scanPulse) group.userData.scanPulse.material = mmSet.size ? mb.hbVal6 : mb.atpGlow;
 }
 
@@ -46,11 +55,13 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
     mismatches = [],
     repairMode = 'nhej',
     baseEditor = null,
+    stage = 4,
     detailLevel = 'intermediate'
   } = opts;
 
   const group = new THREE.Group();
   const isCas12a = nuclease === 'cas12a' || target?.nuclease === 'cas12a';
+  const isBaseEd = Boolean(baseEditor);
   const isBasic = detailLevel === 'basic';
   const isAdv = detailLevel === 'advanced';
   const mismatchSet = new Set(Array.isArray(mismatches) ? mismatches : [...(mismatches || [])]);
@@ -123,7 +134,7 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   }
 
   // 2. Dupla-hélice de DNA abrindo em R-Loop helicoidal A-form no protospacer real (20 nt)
-  const n = 28;
+  const n = isCas12a ? 30 : 28;
   const dx = 0.42;
   const x0 = -(n - 1) * dx * 0.5;
   const targetPts = [];
@@ -134,10 +145,10 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
   const mtx = new THREE.Matrix4();
 
-  const pamStart = isCas12a ? 2 : 22;
-  const pamEnd = isCas12a ? 5 : 24;
-  const protoStart = isCas12a ? 6 : 2;
-  const protoEnd = isCas12a ? 25 : 21;
+  const pamStart = isCas12a ? 1 : 22;
+  const pamEnd = isCas12a ? 4 : 24;
+  const protoStart = isCas12a ? 5 : 2;
+  const protoEnd = isCas12a ? 24 : 21;
 
   // Usa sequência real de target.protospacer + target.pam quando disponível!
   const realProto = String(target?.protospacer || '').toUpperCase().replace(/[^ATCG]/g, '');
@@ -218,35 +229,64 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   }
 
   // Molde Doador HDR chegando abaixo do corte ou Desaminase (Base Editing CBE/ABE) acoplada
-  if (repairMode === 'hdr' && !isBasic) {
+  let donorGroup = null;
+  if (repairMode === 'hdr' && !isBasic && !isBaseEd) {
+    donorGroup = new THREE.Group();
     const donorPts = [
       new THREE.Vector3(-2.4, -1.85, 0.55),
       new THREE.Vector3(0, -1.65, 0.62),
       new THREE.Vector3(2.4, -1.85, 0.55)
     ];
-    addTube(THREE, group, donorPts, 0.085, matBank.chains[4], 24);
+    addTube(THREE, donorGroup, donorPts, 0.085, matBank.chains[4], 24);
+    group.add(donorGroup);
   }
-  if (baseEditor && !isBasic) {
+  let deamGroup = null;
+  const editWinX = x0 + (protoStart + 5) * dx;
+  if (isBaseEd) {
+    deamGroup = new THREE.Group();
     const deam = new THREE.Mesh(
       new THREE.SphereGeometry(0.42, 14, 12),
       matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.48, vertexColors: false })
     );
-    deam.position.set(x0 + (protoStart + 6) * dx, 1.85, 0.25);
-    deam.userData = { pickable: true, pickMeta: { kind: 'base_editor', label: `Desaminase (${String(baseEditor).toUpperCase()} · janela nt 4–8)`, title: 'Editor de Base (CBE / ABE)', subtitle: 'Edição sem quebra DSB', body: 'Converte C→T (CBE) ou A→G (ABE) diretamente na fita deslocada do R-Loop.' } };
-    group.add(deam);
+    deam.position.set(editWinX, 1.98, 0.22);
+    deam.userData = {
+      pickable: true,
+      pickMeta: {
+        kind: 'base_editor',
+        label: `Desaminase (${String(baseEditor).toUpperCase()} · janela nt 4–8 · sem DSB)`,
+        title: `Editor de Base (${String(baseEditor).toUpperCase()})`,
+        subtitle: 'nCas9 nickase · Edição química sem quebra DSB',
+        body: 'Converte C→T (CBE) ou A→G (ABE) na janela nt 4–8 da fita não-alvo deslocada no R-Loop, sem gerar quebra de fita dupla.'
+      }
+    };
+    const winBar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.14, 4.4 * dx, 12),
+      matBank.atpGlow
+    );
+    winBar.rotation.z = Math.PI / 2;
+    winBar.position.set(editWinX, 1.68, -0.34);
+    deamGroup.add(deam, winBar);
+    group.add(deamGroup);
   }
 
-  // 3. Marcadores de clivagem DSB + íons Mg²⁺ catalíticos (advanced)
+  // 3. Marcadores de clivagem DSB (Cas9 -3 pb cego / Cas12a +18 não-alvo & +23 alvo) ou Nickase (Base Editing)
   const cutGroup = new THREE.Group();
   const cutGeo = new THREE.TorusGeometry(0.32, 0.065, 8, 20);
-  const cutX1 = x0 + (isCas12a ? protoStart + 14 : protoEnd - 3) * dx;
-  const cutX2 = isCas12a ? cutX1 + 4 * dx : cutX1;
-  const c1 = new THREE.Mesh(cutGeo, matBank.hbVal6);
+  const cutX1 = x0 + (isCas12a ? protoStart + 22 : protoEnd - 3) * dx;
+  const cutX2 = isCas12a ? x0 + (protoStart + 17) * dx : cutX1;
+  const c1 = new THREE.Mesh(cutGeo, isBaseEd ? matBank.disulfide : matBank.hbVal6);
   c1.position.set(cutX1, -0.58, 0);
   c1.rotation.y = Math.PI / 2;
+  if (isBaseEd) c1.scale.setScalar(0.72);
   c1.userData = {
     pickable: true,
-    pickMeta: {
+    pickMeta: isBaseEd ? {
+      kind: 'cut',
+      label: 'Nick simples nCas9 (fita-alvo · sem DSB)',
+      title: 'Nick Simples (nCas9)',
+      subtitle: 'Sem quebra de fita dupla (DSB)',
+      body: 'A nickase cliva apenas a fita-alvo para direcionar o reparo de mismatch em favor da base editada pela desaminase.'
+    } : {
       kind: 'cut',
       label: isCas12a ? "Corte escalonado Cas12a (+18/+23 nt · 5'-overhang)" : 'Corte DSB cego SpCas9 (−3 pb do PAM · HNH + RuvC)',
       title: isCas12a ? "Corte Escalonado (5'-overhang)" : 'Corte DSB Cego (SpCas9)',
@@ -257,8 +297,9 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   const c2 = new THREE.Mesh(cutGeo, matBank.hbVal6);
   c2.position.set(cutX2, 1.55, -0.32);
   c2.rotation.y = Math.PI / 2;
+  c2.visible = !isBaseEd;
   cutGroup.add(c1, c2);
-  if (isAdv) {
+  if (isAdv && !isBaseEd) {
     const mgGeo = new THREE.SphereGeometry(0.14, 10, 8);
     const mg1 = new THREE.Mesh(mgGeo, matBank.hbIron);
     mg1.position.set(cutX1, -0.58, 0.36);
@@ -273,6 +314,14 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
   group.userData._matBank = matBank;
   group.userData.rloopRungs = rloopRungs;
   group.userData.scanPulse = scanPulse;
+  group.userData.cutX1 = cutX1;
+  group.userData.cutX2 = cutX2;
+  group.userData.c1 = c1;
+  group.userData.c2 = c2;
+  group.userData.donorGroup = donorGroup;
+  group.userData.deamGroup = deamGroup;
+  group.userData.isBaseEd = isBaseEd;
+  group.userData.repairMode = repairMode;
   group.userData.scanRange = { xA: x0 + pamStart * dx, xB: cutX1, hasMm: mismatchSet.size > 0 };
   group.userData.cutGroup = cutGroup;
   group.userData.supportsCutaway = true;
@@ -280,22 +329,32 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
 
   const pamX = x0 + ((pamStart + pamEnd) * 0.5) * dx;
   group.userData.annotations = [
-    { id: 'cr-pam', anchor: [pamX, 0.55, 0.45], label: `PAM (${target?.pam || (isCas12a ? 'TTTV' : 'NGG')})`, basicLabel: 'Sítio PAM', colorHex: '#fbbf24', priority: 1, cameraFocus: { target: [pamX, 0, 0], radius: 5.5 } },
-    { id: 'cr-cut', anchor: [cutX1, -0.58, 0.2], label: isCas12a ? 'Corte 5\'-overhang' : 'Corte DSB (-3 pb)', basicLabel: 'Local do Corte', colorHex: pal.danger, priority: 1, cameraFocus: { target: [cutX1, 0.3, 0], radius: 5.5 } },
-    { id: 'cr-rloop', anchor: [0, 0.25, 0.3], label: 'R-Loop (sgRNA:DNA)', colorHex: pal.strandLag, priority: 2 }
+    { id: 'cr-pam', anchor: [pamX, 0.55, 0.45], label: `PAM (${target?.pam || (isCas12a ? 'TTTV' : 'NGG')})`, basicLabel: 'Sítio PAM', colorHex: pal.warn, priority: 1, cameraFocus: { target: [pamX, 0, 0], radius: 5.5 } },
+    {
+      id: 'cr-cut',
+      anchor: isBaseEd ? [editWinX, 2.05, 0.25] : [cutX1, -0.58, 0.2],
+      label: isBaseEd ? `Base Editing (${String(baseEditor).toUpperCase()} · nt 4–8 · sem DSB)` : (isCas12a ? "Corte 5'-overhang (+18/+23)" : 'Corte DSB (-3 pb)'),
+      basicLabel: isBaseEd ? 'Editor de Base' : 'Local do Corte',
+      colorHex: isBaseEd ? pal.warn : pal.danger,
+      priority: 1,
+      cameraFocus: { target: [isBaseEd ? editWinX : cutX1, isBaseEd ? 1.2 : 0.3, 0], radius: 5.5 }
+    },
+    { id: 'cr-rloop', anchor: [0, 0.25, 0.3], label: 'R-Loop (sgRNA:DNA)', colorHex: pal.strandLag, priority: 2 },
+    { id: 'cr-dir', anchor: [x0 + 1.2, -1.15, 0.25], label: target?.strand === '-' ? "Fita (−) · 3'←5'" : "DNA 5'→3'", colorHex: pal.strandLead, priority: 2, minLevel: 'intermediate' }
   ];
   group.userData.legend = [
     { label: isCas12a ? 'LbCas12a' : 'SpCas9', colorHex: isCas12a ? pal.strandLead : pal.accent },
     { label: 'sgRNA', colorHex: pal.strandLag },
-    { label: 'PAM', colorHex: '#fbbf24' },
-    { label: 'Corte DSB', colorHex: pal.danger }
+    { label: 'PAM', colorHex: pal.warn },
+    { label: isBaseEd ? 'Editor de Base (sem DSB)' : 'Corte DSB', colorHex: isBaseEd ? pal.warn : pal.danger }
   ];
   group.userData.focusPresets = [
     { label: 'Visão Geral', target: [0, 0.2, 0], radius: 13 },
     { label: 'Sítio PAM', target: [pamX, 0, 0], radius: 5.5 },
-    { label: 'Corte DSB', target: [cutX1, 0.3, 0], radius: 5.5 }
+    { label: isBaseEd ? 'Janela Base Edit' : 'Corte DSB', target: [isBaseEd ? editWinX : cutX1, isBaseEd ? 1.1 : 0.3, 0], radius: 5.5 }
   ];
 
+  updateCrispr3dState(group, { mismatches, stage }, THREE, matBank);
   return group;
 }
 

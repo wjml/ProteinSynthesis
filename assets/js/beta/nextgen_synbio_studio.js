@@ -253,6 +253,9 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
       getTopologyKey: getRna3dTopologyKey,
       updateState: updateRna3dState,
       onFrame: updateRna3dFrame,
+      onPick: (meta) => {
+        if (meta?.kind === 'rna_nt' && Number.isInteger(meta.ntIdx)) mutateBaseAt(meta.ntIdx);
+      },
       createMatBank: createMolMaterialBank
     });
     return rna3dCtrl;

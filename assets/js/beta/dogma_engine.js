@@ -507,6 +507,11 @@ export function buildTxPopoverInfo(kind, orgKey = 'euk', ctx = {}) {
       title: 'Complexo de Junção Éxon-Éxon (EJC · −20/−24 nt)',
       dir: 'Régua para NMD',
       body: 'Após a excisão do íntron em Lariat, o spliceossomo deposita o marcador proteico EJC ~20–24 nt a montante de cada junção éxon-éxon. Se o ribossomo encontrar um códon STOP prematuro >50–55 nt antes da última EJC, a via NMD (UPF1) degrada o RNAm defeituoso.'
+    },
+    phosphate: {
+      title: 'Grupo Fosfato (PO₄⁻) · Esqueleto Açúcar-Fosfato',
+      dir: "Ligação 3'→5'",
+      body: "Une covalentemente o carbono 3' de uma pentose ao carbono 5' da pentose seguinte por ligação fosfodiéster, conferindo carga negativa e polaridade química ao DNA e ao RNAm."
     }
   };
   return catalog[kind] || {

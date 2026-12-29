@@ -310,11 +310,14 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   // Camadas <g> estáticas + gradientes 3D criados uma única vez (gerenciadas via svg_scene_pool)
   const txRenderer = createTranscriptionRenderer({ svgEl, tx, getOrgMeta });
   let tx3dCtrl = null;
+  let onSurgeonExact = null;
   const getTx3dPayload = (animStep = tx.step, m = tx.model) => ({
     org: tx.org,
     step: animStep,
     phases: m?.phases || {},
     altSplice: Boolean(tx.altSplice),
+    dna: getDna?.() || '',
+    surgeonMode: Boolean(tx.surgeonMode),
     rnaLen: m?.matureMrna?.length || 18
   });
   const ensureTx3dCtrl = async () => {
@@ -336,6 +339,19 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       updateState: updateTranscription3dState,
       onFrame: updateTranscription3dFrame,
       onPick: (meta) => {
+        if (meta?.kind === 'lariat' && tx.org === 'euk' && tx.model) {
+          if (tx.surgeonMode && typeof onSurgeonExact === 'function') {
+            onSurgeonExact();
+            return;
+          }
+          if (tx.step < tx.model.phases.spliceLariat) {
+            clearTimers();
+            setPlayUI(false);
+            animateToStep(tx.model.phases.spliceLariat, false);
+            if (statusEl) statusEl.textContent = 'Splicing acionado manualmente! Spliceossomo catalítico excisa o íntron em Lariat e liga os éxons!';
+            return;
+          }
+        }
         if (meta?.kind && typeof openPopover === 'function') openPopover(meta.kind);
         if (statusEl && meta?.label) statusEl.textContent = meta.label;
       },
@@ -567,6 +583,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       }
     }
   };
+  onSurgeonExact = () => evaluateSurgeonCut('exact');
 
   const renderSurgeonBar = () => {
     if (!surgeonBar) return;

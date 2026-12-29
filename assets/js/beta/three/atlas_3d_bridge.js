@@ -50,6 +50,8 @@ const SCENE_LOADERS = {
     const m = await import('./scene_crispr_3d.js');
     return {
       buildScene: m.buildCrispr3dScene,
+      getTopologyKey: m.getCrispr3dTopologyKey,
+      updateState: m.updateCrispr3dState,
       onFrame: m.updateCrispr3dFrame,
       ariaLabel: 'Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)'
     };
@@ -75,7 +77,12 @@ const SCENE_LOADERS = {
         if (opts.atlasRegTab === 'parp') return repMod.buildDnaRepair3dScene(THREE, { pathway: 'HR', brcaStatus: opts.brcaMut ? 'hom' : 'wt', parpi: Boolean(opts.parpInhib), detailLevel: opts.detailLevel }, matBank);
         return chrMod.buildChromatin3dScene(THREE, opts, matBank);
       },
-      getTopologyKey: (opts = {}) => `${opts.atlasRegTab || 'chromatin'}|${opts.repressorBound ? 1 : 0}|${opts.capActive ? 1 : 0}|${opts.trpHigh ? 1 : 0}|${opts.brcaMut ? 1 : 0}|${opts.parpInhib ? 1 : 0}|${opts.meth ?? 20}|${opts.acet ?? 80}|${opts.detailLevel || 'intermediate'}`,
+      getTopologyKey: (opts = {}) => `${opts.atlasRegTab || 'chromatin'}|${opts.repressorBound ? 1 : 0}|${opts.capActive ? 1 : 0}|${opts.trpHigh ? 1 : 0}|${opts.brcaMut ? 1 : 0}|${opts.parpInhib ? 1 : 0}|${opts.impKey || 'normal_15q'}|${opts.detailLevel || 'intermediate'}`,
+      updateState: (g, opts = {}, THREE) => {
+        if (!opts.atlasRegTab || opts.atlasRegTab === 'chromatin' || opts.atlasRegTab === 'imprinting') {
+          chrMod.updateChromatin3dState(g, opts, THREE);
+        }
+      },
       onFrame: (g, dt, now) => {
         chrMod.updateChromatin3dFrame(g, dt, now);
         opMod.updateOperon3dFrame(g, dt, now);

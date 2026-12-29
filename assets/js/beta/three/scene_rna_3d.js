@@ -107,12 +107,13 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     }
 
     meta.stem.forEach(([a, b], step) => {
-      const ang = step * ((2 * Math.PI) / 11);
+      // Hélice A-RNA destra (right-handed): ao avançar em +axisDir, gira no sentido anti-horário em (uVec, vVec) -> ang negativo!
+      const ang = -step * ((2 * Math.PI) / 11);
       const rad = 0.88;
       const h = step * 0.36;
       const center = meta.baseOffset.clone().addScaledVector(meta.axisDir, h);
       pts[a] = center.clone().addScaledVector(meta.uVec, Math.cos(ang) * rad).addScaledVector(meta.vVec, Math.sin(ang) * rad);
-      pts[b] = center.clone().addScaledVector(meta.uVec, Math.cos(ang + 2.15) * rad).addScaledVector(meta.vVec, Math.sin(ang + 2.15) * rad);
+      pts[b] = center.clone().addScaledVector(meta.uVec, Math.cos(ang - 2.15) * rad).addScaledVector(meta.vVec, Math.sin(ang - 2.15) * rad);
       meta.topPos = center;
     });
   });
@@ -187,10 +188,12 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     m.userData = {
       pickable: true,
       pickMeta: {
-        label: p !== -1 ? `nt #${idx + 1} · ${ch} pareado com #${p + 1} (${seq[p]})` : `nt #${idx + 1} · ${ch} (alça / não pareado)`,
+        kind: 'rna_nt',
+        ntIdx: idx,
+        label: p !== -1 ? `nt #${idx + 1} · ${ch} pareado com #${p + 1} (${seq[p]}) · clique para mutar` : `nt #${idx + 1} · ${ch} (alça / não pareado) · clique para mutar`,
         title: `Base ${ch} (#${idx + 1})`,
         subtitle: p !== -1 ? `Pareada com ${seq[p]} (#${p + 1})` : 'Região de alça (hairpin / bulge)',
-        body: p !== -1 ? 'Estabiliza a hélice A-RNA por empilhamento π e pontes de hidrogênio.' : 'Região flexível exposta a interações com proteínas e ribozimas.'
+        body: p !== -1 ? 'Estabiliza a hélice A-RNA por empilhamento π e pontes de hidrogênio. Clique para simular mutação pontual.' : 'Região flexível exposta a interações com proteínas e ribozimas. Clique para simular mutação pontual.'
       }
     };
     rnaGroup.add(m);
@@ -199,22 +202,22 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
 
   // 5. Placas planares de nucleobases (pool) + Pontes de H separadas por Tm real do 2D (G·U 50°C, A=U 62°C, G≡C 82°C)
   const pool = getMolGeomPool(THREE);
-  const gcBondSegs = [];
-  const auBondSegs = [];
-  const guBondSegs = [];
-  const purPl = [];
-  const pyrPl = [];
   const colGc = new THREE.Color(pal.accent);
   const colAu = new THREE.Color(pal.strandLead);
   const colGu = new THREE.Color(pal.warn);
+  // Alinhado 100% com matBank.bases (esferas e placas com a mesma cor por base!)
   const baseColMap = {
-    A: new THREE.Color(pal.accent),
+    A: new THREE.Color(pal.basic),
     U: new THREE.Color(pal.strandLag),
-    C: new THREE.Color(pal.strandLead),
-    G: new THREE.Color(pal.warn)
+    C: new THREE.Color(pal.success),
+    G: new THREE.Color(pal.acid)
   };
-  const bMtx = new THREE.Matrix4();
 
+  let purCount = 0;
+  let pyrCount = 0;
+  let gcCount = 0;
+  let auCount = 0;
+  let guCount = 0;
   for (const [a, b] of validPairs) {
     const chA = seq[a];
     const chB = seq[b];
@@ -222,95 +225,93 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     const isGc = pair === 'GC' || pair === 'CG';
     const isGu = pair === 'GU' || pair === 'UG';
     const hbCount = isBasic ? 1 : (isGc ? 3 : 2);
-    const col = isGc ? colGc : (isGu ? colGu : colAu);
-    const dir = new THREE.Vector3().subVectors(pts[b], pts[a]);
-    const dist = dir.length();
-    if (!Number.isFinite(dist) || dist < 0.1) continue;
-    dir.normalize();
-    const perp = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
-    if (perp.lengthSq() < 0.01) perp.set(0, 0, 1);
-    perp.normalize();
-
     if (!isBasic) {
-      const pNorm = new THREE.Vector3().crossVectors(perp, dir).normalize();
-      bMtx.makeBasis(dir, pNorm, perp);
-      const q = new THREE.Quaternion().setFromRotationMatrix(bMtx);
-      const isPurA = chA === 'A' || chA === 'G';
-      const split = isPurA ? 0.56 : 0.44;
-      const mid = new THREE.Vector3().lerpVectors(pts[a], pts[b], split);
-      const lenA = Math.max(0.14, pts[a].distanceTo(mid) - 0.12);
-      const lenB = Math.max(0.14, pts[b].distanceTo(mid) - 0.12);
-      const plA = { pos: new THREE.Vector3().addVectors(pts[a], mid).multiplyScalar(0.5), q, sc: new THREE.Vector3(lenA, 0.09, isPurA ? 0.30 : 0.22), col: baseColMap[chA] || colAu };
-      const plB = { pos: new THREE.Vector3().addVectors(pts[b], mid).multiplyScalar(0.5), q, sc: new THREE.Vector3(lenB, 0.09, !isPurA ? 0.30 : 0.22), col: baseColMap[chB] || colAu };
-      if (isPurA) { purPl.push(plA); pyrPl.push(plB); } else { pyrPl.push(plA); purPl.push(plB); }
+      if (chA === 'A' || chA === 'G') purCount++; else pyrCount++;
+      if (chB === 'A' || chB === 'G') purCount++; else pyrCount++;
     }
-
-    const bucket = isGc ? gcBondSegs : (isGu ? guBondSegs : auBondSegs);
-    for (let h = 0; h < hbCount; h++) {
-      const off = (h - (hbCount - 1) / 2) * 0.085;
-      bucket.push({
-        a: pts[a].clone().addScaledVector(perp, off),
-        b: pts[b].clone().addScaledVector(perp, off),
-        col
-      });
-    }
+    if (isGc) gcCount += hbCount;
+    else if (isGu) guCount += hbCount;
+    else auCount += hbCount;
   }
 
-  const mtx = new THREE.Matrix4();
   const plateMat = matBank.basePlate || matBank.vertexRibbon;
+  const purInst = purCount > 0 ? new THREE.InstancedMesh(pool.purinePlate, plateMat, purCount) : null;
+  const pyrInst = pyrCount > 0 ? new THREE.InstancedMesh(pool.pyrimidinePlate, plateMat, pyrCount) : null;
   const plateMeshes = [];
-  for (const [list, geo] of [[purPl, pool.purinePlate], [pyrPl, pool.pyrimidinePlate]]) {
-    if (!list.length) continue;
-    const inst = new THREE.InstancedMesh(geo, plateMat, list.length);
-    list.forEach((pl, idx) => {
-      mtx.compose(pl.pos, pl.q, pl.sc);
-      inst.setMatrixAt(idx, mtx);
-      inst.setColorAt(idx, pl.col);
-    });
-    inst.instanceMatrix.needsUpdate = true;
-    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-    rnaGroup.add(inst);
-    plateMeshes.push(inst);
-  }
+  if (purInst) { rnaGroup.add(purInst); plateMeshes.push(purInst); }
+  if (pyrInst) { rnaGroup.add(pyrInst); plateMeshes.push(pyrInst); }
 
-  const buildBondMesh = (segs) => {
-    if (!segs.length) return null;
-    const rungMat = matBank.baseBond || matBank.hbondSolid;
-    const inst = new THREE.InstancedMesh(pool.cylUnit, rungMat, segs.length);
-    segs.forEach((sg, idx) => {
-      placeCylinderMatrix(THREE, mtx, sg.a, sg.b, isBasic ? 0.05 : 0.028);
-      inst.setMatrixAt(idx, mtx);
-      inst.setColorAt(idx, sg.col);
-    });
-    inst.instanceMatrix.needsUpdate = true;
-    if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+  const rungMat = matBank.baseBond || matBank.hbondSolid;
+  const makeBondInst = (cnt) => {
+    if (!cnt) return null;
+    const inst = new THREE.InstancedMesh(pool.cylUnit, rungMat, cnt);
     rnaGroup.add(inst);
     return inst;
   };
-  const gcInst = buildBondMesh(gcBondSegs);
-  const auInst = buildBondMesh(auBondSegs);
-  const guInst = buildBondMesh(guBondSegs);
+  const gcInst = makeBondInst(gcCount);
+  const auInst = makeBondInst(auCount);
+  const guInst = makeBondInst(guCount);
+
+  // Esfera de RNA Polimerase na ponta 3' durante dobramento co-transcricional (prefixLen ativo)
+  let polTipMesh = null;
+  if (prefixLen !== null && prefixLen !== undefined && Number(prefixLen) < rawSeq.length) {
+    polTipMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.32, 14, 12),
+      matBank.makeBioDomainMat(pal.accent, { roughness: 0.34, sheen: 0.46, vertexColors: false })
+    );
+    polTipMesh.position.copy(pts[n - 1]);
+    polTipMesh.userData = {
+      pickable: true,
+      pickMeta: { kind: 'rna_pol_tip', label: "RNA Polimerase (síntese co-transcricional 5'→3')", title: 'Síntese Co-transcricional', subtitle: `${n}/${rawSeq.length} nt sintetizados`, body: 'O RNA dobra-se em tempo real à medida que emerge da RNA Polimerase na extremidade 3\'.' }
+    };
+    rnaGroup.add(polTipMesh);
+  }
+
+  // Âncoras vivas Object3D dentro de rnaGroup (acompanham o desenrolamento térmico em tempo real!)
+  const loopIdx = stems.length ? Math.floor((stems[0][stems[0].length - 1][0] + stems[0][stems[0].length - 1][1]) * 0.5) : Math.floor(n * 0.5);
+  const loopPt = pts[Math.max(0, Math.min(n - 1, loopIdx))] || pts[0];
+  const stemMidIdx = stems.length ? stems[0][Math.floor(stems[0].length / 2)][0] : 0;
+  const stemMidPt = pts[stemMidIdx] || pts[0];
+  const anchor5 = new THREE.Object3D();
+  anchor5.position.copy(pts[0]);
+  const anchor3 = new THREE.Object3D();
+  anchor3.position.copy(pts[n - 1]);
+  const anchorStem = new THREE.Object3D();
+  anchorStem.position.copy(stemMidPt);
+  rnaGroup.add(anchor5, anchor3, anchorStem);
+
+  const stemBaseLabel = `Hélice A-RNA (${stems.length} stem${stems.length > 1 ? 's' : ''})`;
   group.userData._THREE = THREE;
   group.userData.rnaGroup = rnaGroup;
   group.userData.backboneMesh = backboneMesh;
   group.userData.ntMeshes = ntMeshes;
   group.userData.foldedPts = pts;
   group.userData.unfoldedPts = unfoldedPts;
+  group.userData.validPairs = validPairs;
+  group.userData.seq = seq;
+  group.userData.isBasic = isBasic;
+  group.userData.baseColMap = baseColMap;
+  group.userData.colGc = colGc;
+  group.userData.colAu = colAu;
+  group.userData.colGu = colGu;
+  group.userData.purInst = purInst;
+  group.userData.pyrInst = pyrInst;
   group.userData.plateMeshes = plateMeshes;
   group.userData.gcBondInst = gcInst;
   group.userData.auBondInst = auInst;
   group.userData.guBondInst = guInst;
-
-  updateRna3dState(group, { tempC: T }, THREE);
+  group.userData.polTipMesh = polTipMesh;
+  group.userData.anchor5 = anchor5;
+  group.userData.anchor3 = anchor3;
+  group.userData.anchorStem = anchorStem;
+  group.userData.stemMidIdx = stemMidIdx;
+  group.userData.stemBaseLabel = stemBaseLabel;
 
   group.add(rnaGroup);
-  const loopIdx = stems.length ? Math.floor((stems[0][stems[0].length - 1][0] + stems[0][stems[0].length - 1][1]) * 0.5) : Math.floor(n * 0.5);
-  const loopPt = pts[Math.max(0, Math.min(n - 1, loopIdx))] || pts[0];
-  const stemMidPt = stems.length ? pts[stems[0][Math.floor(stems[0].length / 2)][0]] : pts[0];
   group.userData.annotations = [
-    { id: 'rna-5', anchor: pts[0].clone(), label: "Extremidade 5'", basicLabel: "Início 5'", colorHex: pal.basic, priority: 1 },
-    { id: 'rna-3', anchor: pts[n - 1].clone(), label: "Extremidade 3'", basicLabel: "Fim 3'", colorHex: pal.danger, priority: 1 },
-    ...(stems.length ? [{ id: 'rna-stem', anchor: stemMidPt.clone(), label: `Hélice A-RNA (${stems.length} stem${stems.length > 1 ? 's' : ''})`, basicLabel: 'Haste Pareada', colorHex: pal.accent, priority: 1 }] : [])
+    { id: 'rna-5', anchor: anchor5, label: "Extremidade 5'", basicLabel: "Início 5'", colorHex: pal.basic, priority: 1 },
+    { id: 'rna-3', anchor: anchor3, label: "Extremidade 3'", basicLabel: "Fim 3'", colorHex: pal.danger, priority: 1 },
+    ...(stems.length ? [{ id: 'rna-stem', anchor: anchorStem, label: stemBaseLabel, basicLabel: 'Haste Pareada', colorHex: pal.accent, priority: 1 }] : [])
   ];
   group.userData.legend = [
     { label: 'G≡C (3H)', colorHex: pal.accent },
@@ -322,40 +323,142 @@ export function buildRna3dScene(THREE, opts = {}, matBank) {
     ...(stems.length ? [{ label: 'Haste A-RNA', target: stemMidPt.clone(), radius: 5.5 }, { label: 'Alça Hairpin', target: loopPt.clone(), radius: 5.2 }] : [])
   ];
 
+  updateRna3dState(group, { tempC: T }, THREE);
   return group;
 }
 
 export function updateRna3dState(group, opts = {}, THREE = null) {
   if (!group) return;
+  const ud = group.userData;
   const T = Number.isFinite(Number(opts.tempC)) ? Number(opts.tempC) : 37;
-  const Th = THREE || group.userData._THREE;
+  const Th = THREE || ud._THREE;
   const meltFrac = Math.max(0, Math.min(1, (T - 45) / 45));
-  if (group.userData.rnaGroup) {
-    group.userData.rnaGroup.userData.tempC = T;
+  if (ud.rnaGroup) {
+    ud.rnaGroup.userData.tempC = T;
     // Expansão térmica progressiva (preserva contrato v169) sem encolher InstancedMesh para a origem!
-    group.userData.rnaGroup.scale.set(1 + meltFrac * 0.14, 1 - meltFrac * 0.05, 1 + meltFrac * 0.14);
+    ud.rnaGroup.scale.set(1 + meltFrac * 0.14, 1 - meltFrac * 0.05, 1 + meltFrac * 0.14);
   }
   // Limiares exatos sincronizados ao 2D: G·U (50°C), A=U (62°C), G≡C (82°C) — zero scale no InstancedMesh!
-  if (group.userData.guBondInst) group.userData.guBondInst.visible = T <= 50;
-  if (group.userData.auBondInst) group.userData.auBondInst.visible = T <= 62;
-  if (group.userData.gcBondInst) group.userData.gcBondInst.visible = T <= 82;
+  if (ud.guBondInst) ud.guBondInst.visible = T <= 50;
+  if (ud.auBondInst) ud.auBondInst.visible = T <= 62;
+  if (ud.gcBondInst) ud.gcBondInst.visible = T <= 82;
 
   // Desenrolamento real da cadeia de RNA quando T > 64°C (fita simples sinuosa)
   const unwindT = Math.max(0, Math.min(1, (T - 64) / 26));
-  const folded = group.userData.foldedPts;
-  const unfolded = group.userData.unfoldedPts;
-  const ntMeshes = group.userData.ntMeshes;
-  if (Th && folded?.length && unfolded?.length && group.userData.backboneMesh) {
+  const folded = ud.foldedPts;
+  const unfolded = ud.unfoldedPts;
+  const ntMeshes = ud.ntMeshes;
+  if (Th && folded?.length && unfolded?.length && ud.backboneMesh) {
     const curPts = folded.map((fp, i) => fp.clone().lerp(unfolded[i], unwindT));
-    updateCurveTubeGeometry(Th, group.userData.backboneMesh, curPts, 0.105, Math.max(48, curPts.length * 3), 9);
+    updateCurveTubeGeometry(Th, ud.backboneMesh, curPts, 0.105, Math.max(48, curPts.length * 3), 9);
     if (ntMeshes) {
       for (let i = 0; i < ntMeshes.length && i < curPts.length; i++) {
         ntMeshes[i].position.copy(curPts[i]);
       }
     }
-    if (group.userData.plateMeshes) {
-      group.userData.plateMeshes.forEach((pm) => { pm.visible = T <= 82; });
+    if (ud.anchor5) ud.anchor5.position.copy(curPts[0]);
+    if (ud.anchor3) ud.anchor3.position.copy(curPts[curPts.length - 1]);
+    if (ud.anchorStem && curPts[ud.stemMidIdx]) ud.anchorStem.position.copy(curPts[ud.stemMidIdx]);
+    if (ud.polTipMesh) ud.polTipMesh.position.copy(curPts[curPts.length - 1]);
+
+    // Recalcula placas e pontes de H diretamente a partir de curPts (zero placas/pontes flutuantes entre 64-82°C!)
+    const validPairs = ud.validPairs || [];
+    const seq = ud.seq || '';
+    const isBasic = Boolean(ud.isBasic);
+    const baseColMap = ud.baseColMap || {};
+    const mtx = new Th.Matrix4();
+    const bMtx = new Th.Matrix4();
+    const upY = new Th.Vector3(0, 1, 0);
+    let purIdx = 0;
+    let pyrIdx = 0;
+    let gcIdx = 0;
+    let auIdx = 0;
+    let guIdx = 0;
+
+    for (let k = 0; k < validPairs.length; k++) {
+      const [a, b] = validPairs[k];
+      const pA = curPts[a];
+      const pB = curPts[b];
+      if (!pA || !pB) continue;
+      const chA = seq[a];
+      const chB = seq[b];
+      const pair = chA + chB;
+      const isGc = pair === 'GC' || pair === 'CG';
+      const isGu = pair === 'GU' || pair === 'UG';
+      const hbCount = isBasic ? 1 : (isGc ? 3 : 2);
+      const col = isGc ? ud.colGc : (isGu ? ud.colGu : ud.colAu);
+      const dir = new Th.Vector3().subVectors(pB, pA);
+      const dist = dir.length();
+      if (!Number.isFinite(dist) || dist < 0.1) continue;
+      dir.normalize();
+      const perp = new Th.Vector3().crossVectors(dir, upY);
+      if (perp.lengthSq() < 0.01) perp.set(0, 0, 1);
+      perp.normalize();
+
+      if (!isBasic) {
+        const pNorm = new Th.Vector3().crossVectors(perp, dir).normalize();
+        bMtx.makeBasis(dir, pNorm, perp);
+        const q = new Th.Quaternion().setFromRotationMatrix(bMtx);
+        const isPurA = chA === 'A' || chA === 'G';
+        const isPurB = chB === 'A' || chB === 'G';
+        const split = isPurA ? 0.56 : 0.44;
+        const mid = new Th.Vector3().lerpVectors(pA, pB, split);
+        const lenA = Math.max(0.14, pA.distanceTo(mid) - 0.12);
+        const lenB = Math.max(0.14, pB.distanceTo(mid) - 0.12);
+        const posA = new Th.Vector3().addVectors(pA, mid).multiplyScalar(0.5);
+        const posB = new Th.Vector3().addVectors(pB, mid).multiplyScalar(0.5);
+        const scA = new Th.Vector3(lenA, 0.09, isPurA ? 0.30 : 0.22);
+        const scB = new Th.Vector3(lenB, 0.09, isPurB ? 0.30 : 0.22);
+        if (isPurA && ud.purInst && purIdx < ud.purInst.count) {
+          mtx.compose(posA, q, scA);
+          ud.purInst.setMatrixAt(purIdx, mtx);
+          ud.purInst.setColorAt(purIdx, baseColMap[chA] || ud.colAu);
+          purIdx++;
+        } else if (!isPurA && ud.pyrInst && pyrIdx < ud.pyrInst.count) {
+          mtx.compose(posA, q, scA);
+          ud.pyrInst.setMatrixAt(pyrIdx, mtx);
+          ud.pyrInst.setColorAt(pyrIdx, baseColMap[chA] || ud.colAu);
+          pyrIdx++;
+        }
+        if (isPurB && ud.purInst && purIdx < ud.purInst.count) {
+          mtx.compose(posB, q, scB);
+          ud.purInst.setMatrixAt(purIdx, mtx);
+          ud.purInst.setColorAt(purIdx, baseColMap[chB] || ud.colAu);
+          purIdx++;
+        } else if (!isPurB && ud.pyrInst && pyrIdx < ud.pyrInst.count) {
+          mtx.compose(posB, q, scB);
+          ud.pyrInst.setMatrixAt(pyrIdx, mtx);
+          ud.pyrInst.setColorAt(pyrIdx, baseColMap[chB] || ud.colAu);
+          pyrIdx++;
+        }
+      }
+
+      const inst = isGc ? ud.gcBondInst : (isGu ? ud.guBondInst : ud.auBondInst);
+      if (inst) {
+        for (let h = 0; h < hbCount; h++) {
+          const off = (h - (hbCount - 1) / 2) * 0.085;
+          const bIdx = isGc ? gcIdx++ : (isGu ? guIdx++ : auIdx++);
+          if (bIdx < inst.count) {
+            placeCylinderMatrix(Th, mtx, pA.clone().addScaledVector(perp, off), pB.clone().addScaledVector(perp, off), isBasic ? 0.05 : 0.028);
+            inst.setMatrixAt(bIdx, mtx);
+            if (col) inst.setColorAt(bIdx, col);
+          }
+        }
+      }
     }
+
+    for (const inst of [ud.purInst, ud.pyrInst, ud.gcBondInst, ud.auBondInst, ud.guBondInst]) {
+      if (!inst) continue;
+      inst.instanceMatrix.needsUpdate = true;
+      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    }
+    if (ud.plateMeshes) {
+      ud.plateMeshes.forEach((pm) => { pm.visible = T <= 82; });
+    }
+  }
+  const stemAnno = (ud.annotations || []).find((a) => a.id === 'rna-stem');
+  if (stemAnno && ud.stemBaseLabel) {
+    stemAnno.label = T > 82 ? 'RNA Desnaturado (Fita Simples)' : ud.stemBaseLabel;
   }
 }
 

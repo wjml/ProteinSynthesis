@@ -46,12 +46,19 @@ export function createBasicLabsController({
   // CRISPR-Cas9 & LbCas12a (Dual-Strand na fita codificante 5'->3' + Checagem PAM no HDR + Base Editing)
   const mountCrisprLab = () => {
     let crispr3dCtrl = null;
+    let activeBaseEditor = null;
     const crisprMismatches = new Set();
     const getCrispr3dPayload = () => ({
       target: lastCrisprTarget,
       nuclease: $('crispr-nuclease')?.value || lastCrisprTarget?.nuclease || 'cas9',
       mismatches: [...crisprMismatches],
-      repairMode: document.querySelector('input[name="crispr-mode"]:checked')?.value || 'nhej'
+      repairMode: document.querySelector('input[name="crispr-mode"]:checked')?.value || 'nhej',
+      baseEditor: activeBaseEditor,
+      donorSeq: $('crispr-donor-input')?.value || ''
+    });
+    window.addEventListener('ps:crispr-editor-changed', (ev) => {
+      activeBaseEditor = ev?.detail?.baseEditor || null;
+      if (crispr3dCtrl?.getMode() === '3d') crispr3dCtrl.render(getCrispr3dPayload(), { fit: 'none' });
     });
     const ensureCrispr3dCtrl = async () => {
       if (crispr3dCtrl) return crispr3dCtrl;
@@ -114,7 +121,10 @@ export function createBasicLabsController({
       if (hit) { e.preventDefault(); toggleCrisprMismatch(hit); }
     });
     const selectCrisprTarget = (codingDna, target) => {
-      if (target !== lastCrisprTarget) crisprMismatches.clear();
+      if (target !== lastCrisprTarget) {
+        crisprMismatches.clear();
+        activeBaseEditor = null;
+      }
       lastCrisprCodingDna = codingDna;
       lastCrisprTarget = target;
       if ($('crispr-base-apply-btn')) $('crispr-base-apply-btn').hidden = true;
@@ -154,7 +164,10 @@ export function createBasicLabsController({
       listEl.textContent = '';
       const targets = findPamTargets(dna, { includeNag, grnaFilter, nuclease, bothStrands: true });
       if (!targets.length) {
-        renderCrisprMap($('crispr-map-svg'), dna, null, { keepHidden: crispr3dCtrl?.getMode() === '3d' });
+        lastCrisprTarget = null;
+        activeBaseEditor = null;
+        renderCrisprMap($('crispr-map-svg'), dna, null, { nuclease, keepHidden: crispr3dCtrl?.getMode() === '3d' });
+        if (crispr3dCtrl?.getMode() === '3d') crispr3dCtrl.render(getCrispr3dPayload());
         const cleanLen = dna.replace(/[^ATCG]/gi, '').length;
         if (cleanLen < 25) {
           listEl.textContent = '';
@@ -206,6 +219,7 @@ export function createBasicLabsController({
     });
     $('crispr-nuclease')?.addEventListener('change', () => {
       lastCrisprTarget = null;
+      activeBaseEditor = null;
       runCrisprScan();
       if (crispr3dCtrl?.getMode() === '3d') crispr3dCtrl.render(getCrispr3dPayload());
     });
@@ -213,13 +227,14 @@ export function createBasicLabsController({
     $('crispr-grna-filter')?.addEventListener('input', runCrisprScan);
     document.querySelectorAll('input[name="crispr-mode"]').forEach((r) => {
       r.addEventListener('change', () => {
+        activeBaseEditor = null;
         if (lastCrisprTarget && lastCrisprCodingDna) selectCrisprTarget(lastCrisprCodingDna, lastCrisprTarget);
       });
     });
     $('crispr-donor-input')?.addEventListener('input', () => {
       if (lastCrisprTarget && lastCrisprCodingDna) selectCrisprTarget(lastCrisprCodingDna, lastCrisprTarget);
     });
-    renderCrisprMap($('crispr-map-svg'), '', null);
+    renderCrisprMap($('crispr-map-svg'), '', null, { nuclease: $('crispr-nuclease')?.value || 'cas9' });
     if ($('crispr-apply-btn')) {
       $('crispr-apply-btn').addEventListener('click', () => {
         if (!lastCrisprEdited) return;
