@@ -75,7 +75,7 @@ export function createBasicLabsController({
             if (crisprMismatches.has(meta.protoIdx)) crisprMismatches.delete(meta.protoIdx);
             else crisprMismatches.add(meta.protoIdx);
             if (lastCrisprTarget && lastCrisprCodingDna) {
-              renderCrisprMap($('crispr-map-svg'), lastCrisprCodingDna, lastCrisprTarget, { mismatches: crisprMismatches });
+              renderCrisprMap($('crispr-map-svg'), lastCrisprCodingDna, lastCrisprTarget, { mismatches: crisprMismatches, keepHidden: crispr3dCtrl?.getMode() === '3d' });
             }
             crispr3dCtrl?.render(getCrispr3dPayload(), { fit: 'none' });
           }
@@ -100,7 +100,7 @@ export function createBasicLabsController({
       if (!Number.isInteger(idx) || idx < 0 || idx >= 20) return;
       if (crisprMismatches.has(idx)) crisprMismatches.delete(idx);
       else crisprMismatches.add(idx);
-      renderCrisprMap($('crispr-map-svg'), lastCrisprCodingDna, lastCrisprTarget, { mismatches: crisprMismatches });
+      renderCrisprMap($('crispr-map-svg'), lastCrisprCodingDna, lastCrisprTarget, { mismatches: crisprMismatches, keepHidden: crispr3dCtrl?.getMode() === '3d' });
       if (crispr3dCtrl?.getMode() === '3d') crispr3dCtrl.render(getCrispr3dPayload());
       import('../audio_synth.js').then(({ playScrubDetent }) => playScrubDetent?.()).catch(() => {});
     };
@@ -124,7 +124,7 @@ export function createBasicLabsController({
       const isCodingInput = Boolean($('wb-coding-mode')?.checked);
       // Aplica na Bancada respeitando o modo ativo (Codificante 5'->3' ou Molde 3'->5')
       lastCrisprEdited = isCodingInput ? editedCoding : convertCodingToTemplate(editedCoding);
-      renderCrisprMap($('crispr-map-svg'), codingDna, target, { mismatches: crisprMismatches });
+      renderCrisprMap($('crispr-map-svg'), codingDna, target, { mismatches: crisprMismatches, keepHidden: crispr3dCtrl?.getMode() === '3d' });
       if (crispr3dCtrl?.getMode() === '3d') {
         if ($('crispr-map-svg')) $('crispr-map-svg').hidden = true;
         crispr3dCtrl.render(getCrispr3dPayload());
@@ -154,7 +154,7 @@ export function createBasicLabsController({
       listEl.textContent = '';
       const targets = findPamTargets(dna, { includeNag, grnaFilter, nuclease, bothStrands: true });
       if (!targets.length) {
-        renderCrisprMap($('crispr-map-svg'), dna, null);
+        renderCrisprMap($('crispr-map-svg'), dna, null, { keepHidden: crispr3dCtrl?.getMode() === '3d' });
         const cleanLen = dna.replace(/[^ATCG]/gi, '').length;
         if (cleanLen < 25) {
           listEl.textContent = '';
@@ -993,6 +993,8 @@ export function createBasicLabsController({
         if (isPhila) {
           import('../clinical_triad_visuals.js').then((m) => m.renderPhiladelphiaTranslocSvg?.($('karyo-phila-stage'), { progress: 1 })).catch(() => {});
           ensurePhila3dBtn();
+        } else {
+          phila3dCtrl?.pause();
         }
       }
     };

@@ -45,16 +45,38 @@ export function ensureLazy3dCss() {
   const st = document.createElement('style');
   st.id = 'ps-three-lazy-css';
   st.textContent = [
-    '.three-stage-hud{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}',
-    '.three-stage-hud::-webkit-scrollbar{display:none}',
-    '.three-stage-hud .beta-btn-mini,.three-stage-hud select.beta-btn-mini{flex:0 0 auto;white-space:nowrap;padding:2px 6px;font-size:10.5px}',
+    '.three-stage-host{position:relative;width:100%;height:340px;min-height:280px;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border);background:radial-gradient(ellipse at 50% 42%,var(--surface) 45%,var(--bg))}',
+    '.three-stage-host.is-dogma-tall{height:400px}',
     '.three-stage-host.is-aa-modal{height:260px;min-height:220px}',
     '.three-stage-host.is-compact{height:290px;min-height:240px}',
-    '.three-aa-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}',
+    '.three-canvas-slot,.three-webgl-canvas{width:100%;height:100%;display:block;outline:0}',
+    '.three-webgl-canvas{cursor:grab;touch-action:none}',
+    '.three-webgl-canvas.is-dragging{cursor:grabbing}',
+    '.three-leaders-svg,.three-pins-layer{position:absolute;inset:0;pointer-events:none;z-index:var(--z-subtle)}',
+    '.three-pin-btn{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:var(--surface-elevated);color:var(--fg);border:1px solid var(--border);font-size:var(--text-xs);font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-sm)}',
+    '.three-pin-dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 22%,transparent)}',
+    '.three-top-bar{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px;pointer-events:none;z-index:var(--z-subtle)}',
+    '.three-legend-strip,.three-focus-bar{display:flex;flex-wrap:wrap;gap:4px;pointer-events:auto;max-width:100%}',
+    '.three-legend-strip{padding:3px 7px;border-radius:var(--ctrl-radius-sm);background:var(--surface-elevated);border:1px solid var(--border-subtle);font-size:var(--text-xs)}',
+    '.three-leg-item{display:inline-flex;align-items:center;gap:4px;font-weight:600}',
+    '.three-focus-bar{justify-content:flex-end}',
+    '.three-inspector-card{position:absolute;right:8px;bottom:48px;width:min(280px,calc(100% - 16px));padding:8px 10px;border-radius:var(--radius-md);background:var(--surface-elevated);border:1px solid var(--iridescent-border);font-size:var(--text-xs);z-index:var(--z-card)}',
+    '.three-ins-head{display:flex;align-items:center;justify-content:space-between;gap:6px}',
+    '.three-ins-sub{color:var(--muted);font-size:11px;margin:2px 0 4px}',
+    '.three-ins-body{margin:0;line-height:1.4}',
+    '.three-stage-hud{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:4px 6px;border-radius:var(--ctrl-radius);background:color-mix(in srgb,var(--surface) 84%,transparent);border:1px solid var(--border-subtle);z-index:var(--z-subtle);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}',
+    '.three-stage-hud::-webkit-scrollbar{display:none}',
+    '.three-stage-hud .beta-btn-mini,.three-stage-hud select.beta-btn-mini{flex:0 0 auto;white-space:nowrap;padding:2px 6px;font-size:10.5px}',
+    '.three-tooltip{position:absolute;pointer-events:none;padding:4px 8px;border-radius:var(--ctrl-radius-sm);background:var(--surface-elevated);color:var(--fg);border:1px solid var(--iridescent-border);box-shadow:var(--shadow-sm);font-size:var(--text-xs);font-weight:600;white-space:nowrap;z-index:var(--z-card)}',
+    '.three-aa-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}',
     '.three-aa-ph-wrap{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted)}',
     '.three-aa-ph-wrap input[type="range"]{width:84px;accent-color:var(--accent)}',
+    '#aa-dialog.is-aa-3d{width:min(760px,95vw)}',
+    '#aa-dialog.is-aa-3d .aa-dlg-grid{grid-template-columns:minmax(320px,1.35fr) 1fr}',
+    '#aa-dialog.is-aa-3d .three-stage-host.is-aa-modal{height:290px;min-height:260px}',
     'svg[hidden],.three-stage-host[hidden]{display:none!important}',
-    '@media (max-width:640px){dialog .three-stage-host{height:256px;min-height:220px;margin-bottom:8px}.three-focus-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.three-focus-bar .three-focus-chip{flex:0 0 auto;white-space:nowrap}}'
+    '@media (max-width:720px){#aa-dialog.is-aa-3d .aa-dlg-grid{grid-template-columns:1fr}}',
+    '@media (max-width:640px){dialog .three-stage-host{height:256px;min-height:220px;margin-bottom:8px}.three-top-bar,.three-stage-hud{left:6px;right:6px;gap:3px}.three-pin-btn,.three-legend-strip{font-size:10px;padding:2px 5px}.three-focus-bar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.three-focus-bar .three-focus-chip{flex:0 0 auto;white-space:nowrap}}'
   ].join('');
   document.head.appendChild(st);
 }
@@ -545,7 +567,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
         cutawayPlane.constant += (targetConst - cutawayPlane.constant) * k;
       }
     }
-    if (currentGroup && onFrame) {
+    if (currentGroup && onFrame && !isReducedMotion()) {
       onFrame(currentGroup, dt, now);
     }
     applyCamera();
@@ -869,7 +891,11 @@ export function createToggleable3dController({
           const tip = shell?.tooltipEl;
           if (!tip) return;
           if (!meta?.label) { tip.hidden = true; return; }
-          tip.textContent = meta.label;
+          if (tip.dataset.lastRaw !== meta.label) {
+            tip.dataset.lastRaw = meta.label;
+            tip.textContent = meta.label;
+            translateElementIfNeeded(tip);
+          }
           const rect = stage3dEl.getBoundingClientRect();
           tip.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
           tip.style.top = `${Math.max(8, cy - rect.top - 28)}px`;
@@ -900,6 +926,7 @@ export function createToggleable3dController({
     toggle: (payload) => setMode(mode === '3d' ? '2d' : '3d', payload),
     render: (payload, opts) => render(payload, opts || { fit: 'none' }),
     focusOn: (opts) => stage?.focusOn(opts),
+    resize: () => stage?.resize(),
     pause: () => stage?.pause(),
     exportPng: (file, caption) => Boolean(mode === '3d' && stage?.exportPng(file, caption)),
     dispose: () => { dispose(); setMode('2d'); }

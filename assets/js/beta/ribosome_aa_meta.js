@@ -181,7 +181,7 @@ export function openAaDialog(aa, wildAa = null) {
     img.alt = `Fórmula estrutural 2D de ${aa.name} (${aa.abbr})`;
   }
   if (svgHost) {
-    svgHost.innerHTML = renderAminoAcidSvg(aa.abbr, aa.type);
+    svgHost.innerHTML = renderAminoAcidSvg(aa.abbr, aa.type, { forDialog: true, wildAbbr: wildAa?.abbr || '' });
     svgHost.hidden = false;
     if (img) img.hidden = true;
   } else if (img) {

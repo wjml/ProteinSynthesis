@@ -480,8 +480,8 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   };
 
   if (bindOpenBtn) openBtn.addEventListener('click', openModal);
-  closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); dialog.close(); });
-  dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); });
+  closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); tx3dCtrl?.dispose(); dialog.close(); });
+  dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); tx3dCtrl?.dispose(); });
   popCloseBtn?.addEventListener('click', closePopover);
 
   demoBtn?.addEventListener('click', async () => {

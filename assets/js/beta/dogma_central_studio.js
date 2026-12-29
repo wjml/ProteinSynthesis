@@ -16,6 +16,7 @@ import { hydrateIcons } from './icons.js';
 import { createStudioTransport } from './studio_transport.js';
 import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref } from './store.js';
+import { translateElementIfNeeded } from './core/i18n.js';
 import { createSvgScenePool, createMemoCache } from './svg_scene_pool.js';
 import { isReducedMotion, shuffleCheckpointOptions } from './core/dom_utils.js';
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
@@ -604,13 +605,13 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     }
     if (!is3d) {
       if (dogmaStage3dEl) dogmaStage3dEl.hidden = true;
-      if (svgEl) svgEl.hidden = false;
+      if (svgEl) { svgEl.hidden = false; svgEl.removeAttribute('hidden'); }
       dogmaStage3d?.pause();
       if (dogmaShell3d?.tooltipEl) dogmaShell3d.tooltipEl.hidden = true;
       return;
     }
     if (!dogmaStage3dEl) return;
-    if (svgEl) svgEl.hidden = true;
+    if (svgEl) { svgEl.hidden = true; svgEl.setAttribute('hidden', ''); }
     dogmaStage3dEl.hidden = false;
     try {
       if (!dogmaThreeMods) {
@@ -687,7 +688,11 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
             const tip = dogmaShell3d?.tooltipEl;
             if (!tip) return;
             if (!meta?.label) { tip.hidden = true; return; }
-            tip.textContent = meta.label;
+            if (tip.dataset.lastRaw !== meta.label) {
+              tip.dataset.lastRaw = meta.label;
+              tip.textContent = meta.label;
+              translateElementIfNeeded(tip);
+            }
             const rect = dogmaStage3dEl.getBoundingClientRect();
             tip.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
             tip.style.top = `${Math.max(8, cy - rect.top - 28)}px`;

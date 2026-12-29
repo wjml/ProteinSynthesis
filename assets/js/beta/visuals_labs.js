@@ -318,7 +318,7 @@ export function renderMeiosisSvg(host, phase, origin, sim) {
 export function renderCrisprMap(host, dna, target, opts = {}) {
   if (!host) return;
   host.textContent = '';
-  host.hidden = false;
+  if (!opts.keepHidden) host.hidden = false;
   if (!dna || !target) {
     // Ilustração esquemática inicial 3D (SpCas9 bilobada + gRNA + PAM NGG) antes da varredura
     const svgEmpty = elSvg('svg', {

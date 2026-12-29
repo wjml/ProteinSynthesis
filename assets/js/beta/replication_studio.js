@@ -10,6 +10,7 @@ import { notifyMissionDone } from './workbench/missions_engine.js';
 import { getPref } from './store.js';
 import { build3dDefs } from './svg_3d_defs.js';
 import { isReducedMotion } from './core/dom_utils.js';
+import { translateElementIfNeeded } from './core/i18n.js';
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
 import { playReplicationTick } from './audio_synth.js';
 import {
@@ -376,7 +377,11 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
             const tip = replShell3d?.tooltipEl;
             if (!tip) return;
             if (!meta?.label) { tip.hidden = true; return; }
-            tip.textContent = meta.label;
+            if (tip.dataset.lastRaw !== meta.label) {
+              tip.dataset.lastRaw = meta.label;
+              tip.textContent = meta.label;
+              translateElementIfNeeded(tip);
+            }
             const rect = stage3dEl.getBoundingClientRect();
             tip.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
             tip.style.top = `${Math.max(8, cy - rect.top - 28)}px`;

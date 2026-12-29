@@ -58,6 +58,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
   let maxPinsCap = 5;
   let dirty = true;
   let lastSig = '';
+  let lastMetaSig = '';
   let tmpVec = null;
   let worldVec = null;
 
@@ -65,16 +66,40 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     pinsLayer.textContent = '';
     svgEl.textContent = '';
     pinNodes = [];
+    lastMetaSig = '';
     dirty = true;
   };
 
   const setMeta = ({ annotations = [], legend = [], focusPresets = [] } = {}, detailLevel = 'intermediate') => {
-    clearPins();
     maxPinsCap = detailLevel === 'basic' ? 3 : (detailLevel === 'intermediate' ? 5 : 7);
     const maxPrio = detailLevel === 'basic' ? 1 : (detailLevel === 'intermediate' ? 2 : 3);
 
-    activeItems = (annotations || [])
-      .filter((a) => (a.priority ?? 1) <= maxPrio);
+    const nextActive = (annotations || []).filter((a) => (a.priority ?? 1) <= maxPrio);
+    const legItems = (legend || []).filter((l) =>
+      !(l.minLevel === 'advanced' && detailLevel !== 'advanced') &&
+      !(l.minLevel === 'intermediate' && detailLevel === 'basic')
+    );
+    const fItems = (focusPresets || []).filter((f) => !(detailLevel === 'basic' && f.advancedOnly));
+
+    const metaSig = [
+      detailLevel,
+      nextActive.map((a) => `${(detailLevel === 'basic' && a.basicLabel) ? a.basicLabel : (a.label || '')}|${a.colorHex || ''}|${a.priority ?? 1}`).join(';'),
+      legItems.map((l) => `${l.label || ''}|${l.colorHex || ''}`).join(';'),
+      fItems.map((f) => f.label || '').join(';')
+    ].join('||');
+
+    if (metaSig === lastMetaSig && pinNodes.length === nextActive.length) {
+      activeItems = nextActive;
+      for (let i = 0; i < pinNodes.length; i++) pinNodes[i].item = nextActive[i];
+      pinsLayer.hidden = !visible || !pinNodes.length;
+      svgEl.style.display = (visible && pinNodes.length) ? '' : 'none';
+      dirty = true;
+      return;
+    }
+
+    clearPins();
+    lastMetaSig = metaSig;
+    activeItems = nextActive;
 
     activeItems.forEach((item, idx) => {
       const btn = document.createElement('button');
@@ -115,7 +140,6 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     translateElementIfNeeded(pinsLayer);
 
     legendEl.textContent = '';
-    const legItems = (legend || []).filter((l) => (l.minLevel !== 'advanced' || detailLevel === 'advanced'));
     if (legItems.length) {
       legItems.forEach((l) => {
         const sp = document.createElement('span');
@@ -135,7 +159,6 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     }
 
     focusBar.textContent = '';
-    const fItems = (focusPresets || []).filter((f) => !(detailLevel === 'basic' && f.advancedOnly));
     if (fItems.length) {
       fItems.forEach((f) => {
         const b = document.createElement('button');

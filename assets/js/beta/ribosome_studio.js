@@ -316,6 +316,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     return ribo3dCtrl;
   };
   document.getElementById('ribo-view-3d-btn')?.addEventListener('click', async () => {
+    if (!ribo.steps.length) return;
     const ctrl = await ensureRibo3dCtrl();
     ctrl?.toggle(getRibo3dPayload(ribo.idx, 1));
   });
@@ -861,14 +862,17 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const hasSteps = ribo.steps.length > 0;
     if (emptyBox) emptyBox.hidden = hasSteps;
     if (stage) stage.hidden = !hasSteps;
+    const ribo3dBtn = document.getElementById('ribo-view-3d-btn');
+    if (ribo3dBtn) ribo3dBtn.disabled = !hasSteps;
+    if (!hasSteps) ribo3dCtrl?.setMode('2d');
     if (hasSteps) resetStage();
 
     if (!dialog.open) dialog.showModal();
   };
 
   if (bindOpenBtn) openBtn.addEventListener('click', openModal);
-  closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); dialog.close(); });
-  dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); });
+  closeBtn?.addEventListener('click', () => { clearTimers(); setPlayUI(false); ribo3dCtrl?.dispose(); dialog.close(); });
+  dialog.addEventListener('close', () => { clearTimers(); setPlayUI(false); ribo3dCtrl?.dispose(); });
   popCloseBtn?.addEventListener('click', closePopover);
   cpCloseBtn?.addEventListener('click', () => { if (cpCard) cpCard.hidden = true; });
   challengeBtn?.addEventListener('click', openCheckpoint);

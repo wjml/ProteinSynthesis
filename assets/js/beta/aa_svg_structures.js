@@ -160,9 +160,19 @@ const SIDE_CHAINS = {
  * @param {string} type Classe química (ex: 'Apolar', 'Ácido')
  * @returns {string} Markup SVG pronto para inserção em container
  */
-export function renderAminoAcidSvg(abbr, type = '') {
+export function renderAminoAcidSvg(abbr, type = '', opts = null) {
   const code = String(abbr || '').toUpperCase().replace(/[^A-Z]/g, '');
+  const scheduleDialog3d = () => {
+    if (opts?.forDialog === true && typeof document !== 'undefined') {
+      queueMicrotask(() => {
+        const dlg = document.getElementById('aa-dialog');
+        if (!dlg) return;
+        ensureAa3dWidget(dlg, code, type, opts?.wildAbbr || '');
+      });
+    }
+  };
   if (code === 'STOP' || !SIDE_CHAINS[code]) {
+    if (code === 'STOP') scheduleDialog3d();
     return `<svg class="aa-vec-svg" viewBox="0 0 220 166" role="img" aria-label="Códon de parada (STOP)">
       <rect x="26" y="34" width="168" height="98" rx="14" fill="var(--surface-alt)" stroke="var(--danger)" stroke-width="2" stroke-dasharray="6 4"/>
       <text x="110" y="78" text-anchor="middle" font-size="18" font-weight="800" font-family="var(--font-mono)" fill="var(--danger)">STOP</text>
@@ -176,14 +186,8 @@ export function renderAminoAcidSvg(abbr, type = '') {
   const nLabel = isPro ? '⁺H₂N' : '⁺H₃N';
   const sideSvg = SIDE_CHAINS[code](c);
 
-  // Gancho 100% lazy para o palco 3D de Aminoácidos (E1, 0 bytes adicionados ao Core!)
-  if (typeof document !== 'undefined') {
-    queueMicrotask(() => {
-      const dlg = document.getElementById('aa-dialog');
-      if (!dlg) return;
-      ensureAa3dWidget(dlg, code, type);
-    });
-  }
+  // Gancho 100% lazy para o palco 3D de Aminoácidos (E1, somente quando aberto em #aa-dialog!)
+  scheduleDialog3d();
 
   return `<svg class="aa-vec-svg" viewBox="0 0 220 166" role="img" aria-label="Fórmula estrutural 2D zwitteriônica de ${code} em pH 7,4">
     <rect x="4" y="4" width="212" height="158" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1"/>
@@ -221,12 +225,12 @@ function parseWildAbbrFromDom() {
   return m ? m[1] : '';
 }
 
-function ensureAa3dWidget(dialog, abbr, type) {
+function ensureAa3dWidget(dialog, abbr, type, wildAbbr = '') {
   const svgHost = document.getElementById('aa-dlg-svg');
   if (!svgHost || !dialog) return;
   aa3dState.abbr = abbr;
   aa3dState.type = type || 'Apolar';
-  aa3dState.wildAbbr = parseWildAbbrFromDom();
+  aa3dState.wildAbbr = wildAbbr || parseWildAbbrFromDom();
 
   let bar = document.getElementById('aa-3d-bar');
   let stageEl = document.getElementById('aa-stage-3d');
@@ -251,12 +255,17 @@ function ensureAa3dWidget(dialog, abbr, type) {
   }
 
   const syncControls = (is3d) => {
+    const showChemCtrls = Boolean(is3d && aa3dState.abbr !== 'STOP');
     const cpkBtn = document.getElementById('aa-3d-cpk-btn');
     const mirBtn = document.getElementById('aa-3d-mirror-btn');
     const phWrap = document.getElementById('aa-3d-ph-wrap');
-    if (cpkBtn) cpkBtn.hidden = !is3d;
-    if (mirBtn) mirBtn.hidden = !is3d;
-    if (phWrap) phWrap.hidden = !is3d;
+    if (cpkBtn) cpkBtn.hidden = !showChemCtrls;
+    if (mirBtn) mirBtn.hidden = !showChemCtrls;
+    if (phWrap) phWrap.hidden = !showChemCtrls;
+    dialog.classList.toggle('is-aa-3d', Boolean(is3d));
+    if (is3d && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => aa3dState.ctrl?.resize?.());
+    }
   };
 
   const renderNow = () => {
@@ -328,6 +337,7 @@ function ensureAa3dWidget(dialog, abbr, type) {
       aa3dState.ctrl?.dispose();
       aa3dState.ctrl = null;
       syncControls(false);
+      dialog.classList.remove('is-aa-3d');
     });
   } else {
     renderNow();

@@ -9,6 +9,7 @@
  */
 
 import { hydrateIcons } from './icons.js';
+import { translateElementIfNeeded } from './core/i18n.js';
 import { bindTtsButton, cancelAllTts, bindAccessibleTablist } from './a11y_tts.js';
 import {
   resolveStructureModel,
@@ -303,13 +304,15 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     }
     if (!is3d) {
       if (stage3dEl) stage3dEl.hidden = true;
-      if (svgEl) svgEl.hidden = false;
+      if (svgEl) { svgEl.hidden = false; svgEl.removeAttribute('hidden'); }
       stage3d?.pause();
+      if (st.level === 3 && dialog.open) ensureSolventFx();
       if (shell3d?.tooltipEl) shell3d.tooltipEl.hidden = true;
       return;
     }
     if (!stage3dEl) return;
-    if (svgEl) svgEl.hidden = true;
+    solventFx?.stop();
+    if (svgEl) { svgEl.hidden = true; svgEl.setAttribute('hidden', ''); }
     stage3dEl.hidden = false;
     try {
       if (!threeMods) {
@@ -397,7 +400,11 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
             const tip = shell3d?.tooltipEl;
             if (!tip) return;
             if (!meta?.label) { tip.hidden = true; return; }
-            tip.textContent = meta.label;
+            if (tip.dataset.lastRaw !== meta.label) {
+              tip.dataset.lastRaw = meta.label;
+              tip.textContent = meta.label;
+              translateElementIfNeeded(tip);
+            }
             const rect = stage3dEl.getBoundingClientRect();
             tip.style.left = `${Math.max(8, Math.min(rect.width - 180, cx - rect.left + 12))}px`;
             tip.style.top = `${Math.max(8, cy - rect.top - 28)}px`;
@@ -426,16 +433,6 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   };
 
   view3dBtn?.addEventListener('click', () => { setViewMode(st.viewMode === '3d' ? '2d' : '3d'); });
-  if (typeof window !== 'undefined') {
-    window.addEventListener('beta:settings-changed', () => {
-      if (st.viewMode === '3d' && stage3d && threeMods) {
-        stage3d.syncTheme();
-        matBank3d?.dispose?.();
-        matBank3d = threeMods.createMolMaterialBank(threeMods.THREE, threeMods.readThemePalette3d());
-        render3dScene();
-      }
-    });
-  }
 
   const renderSvg = () => {
     psRenderer.render();

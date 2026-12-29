@@ -174,6 +174,7 @@ export function mountSynbioSubtab({ getContext, onApplyEditedDna, exportSvgAsPng
     }
     gg3dCtrl.toggle(lastGg3dPayload);
   });
+  window.addEventListener('ps:pause-res-gg-3d', () => gg3dCtrl?.pause());
   const runGoldenGate = () => {
     const key = ggSel?.value || 'moclo_valid';
     const preset = GOLDEN_GATE_PRESETS[key] || GOLDEN_GATE_PRESETS.moclo_valid;
@@ -260,6 +261,7 @@ export function mountRnaFoldingWidget({ getCurrentRna, exportSvgAsPng } = {}) {
     const ctrl = await ensureRna3dCtrl();
     ctrl?.toggle(lastFold3dPayload);
   });
+  window.addEventListener('ps:pause-reg-rna-3d', () => rna3dCtrl?.pause());
 
   const getTempC = () => {
     const val = Number($('rna-fold-temp')?.value ?? 37);

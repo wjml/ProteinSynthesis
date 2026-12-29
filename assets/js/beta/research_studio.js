@@ -79,6 +79,7 @@ export function initResearchStudio({
     mounted.add('research');
 
     // Sub-abas do Laboratório Pesquisa & Pós
+    let gelTopo3dCtrl = null;
     document.querySelectorAll('#research-mode-tabs [data-res-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.dataset.resTab;
@@ -87,6 +88,8 @@ export function initResearchStudio({
           const p = $(`research-sub-${id}`);
           if (p) p.hidden = id !== tab;
         });
+        if (tab !== 'pcr') gelTopo3dCtrl?.pause();
+        if (tab !== 'synbio') window.dispatchEvent(new CustomEvent('ps:pause-res-gg-3d'));
       });
     });
 
@@ -270,7 +273,6 @@ export function initResearchStudio({
       'gel-enzyme-select', 'gel-enzyme2-select', 'gel-topology-select', 'gel-pct-input', 'gel-ladder-select', 'gel-runtime-min', 'gel-het-lane'
     ].forEach(id => $(id)?.addEventListener('change', renderPcrAndGel));
     // Preview 3D opcional da topologia de plasmídeo (cccDNA / Nicked / Linear) preservando o Gel 2D + régua Rf (E7)
-    let gelTopo3dCtrl = null;
     const getGelTopoPayload = () => ({ mode: 'topology', topology: $('gel-topology-select')?.value || 'linear' });
     const gelTopoSel = $('gel-topology-select');
     if (gelTopoSel && !$('gel-topo-3d-btn')) {

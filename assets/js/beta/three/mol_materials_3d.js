@@ -263,7 +263,8 @@ export function createMolMaterialBank(THREE, palette = readThemePalette3d()) {
       });
       const rimCol = new THREE.Color(rimHex);
       const darkFlag = isDark ? 1.0 : 0.0;
-      m.customProgramCacheKey = () => (vertexColors ? 'ps-enz-vc-v2' : 'ps-enz-v2');
+      const cTag = planes ? 'clip' : 'noclip';
+      m.customProgramCacheKey = () => (vertexColors ? `ps-enz-vc-${cTag}-v3` : `ps-enz-${cTag}-v3`);
       m.onBeforeCompile = (shader) => {
         shader.uniforms.uRimColor = { value: rimCol };
         shader.uniforms.uIsDark = { value: darkFlag };
@@ -304,17 +305,42 @@ export function createMolMaterialBank(THREE, palette = readThemePalette3d()) {
   return bank;
 }
 
+const cylScratchByThree = new WeakMap();
+function getCylScratch(THREE) {
+  let s = cylScratchByThree.get(THREE);
+  if (!s) {
+    s = {
+      dir: new THREE.Vector3(),
+      mid: new THREE.Vector3(),
+      quat: new THREE.Quaternion(),
+      scale: new THREE.Vector3(),
+      up: new THREE.Vector3(0, 1, 0)
+    };
+    cylScratchByThree.set(THREE, s);
+  }
+  return s;
+}
+
 export function placeCylinderMatrix(THREE, outMatrix, pA, pB, radius = 0.08) {
-  const dir = new THREE.Vector3().subVectors(pB, pA);
-  const len = dir.length();
+  const s = getCylScratch(THREE);
+  s.dir.subVectors(pB, pA);
+  const len = s.dir.length();
   if (!Number.isFinite(len) || len < 1e-5) {
     outMatrix.makeScale(0, 0, 0);
     return;
   }
-  const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
-  const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-  const scale = new THREE.Vector3(radius, len, radius);
-  outMatrix.compose(mid, quat, scale);
+  s.mid.addVectors(pA, pB).multiplyScalar(0.5);
+  s.quat.setFromUnitVectors(s.up, s.dir.multiplyScalar(1 / len));
+  s.scale.set(radius, len, radius);
+  outMatrix.compose(s.mid, s.quat, s.scale);
+}
+
+function disposeMaterialSafe(m) {
+  if (!m || m.userData?.shared) return;
+  for (const key of ['map', 'normalMap', 'roughnessMap', 'emissiveMap']) {
+    if (m[key] && !m[key].userData?.shared) m[key].dispose?.();
+  }
+  m.dispose?.();
 }
 
 export function disposeObject3dTree(root) {
@@ -325,9 +351,9 @@ export function disposeObject3dTree(root) {
     }
     if (obj.material) {
       if (Array.isArray(obj.material)) {
-        obj.material.forEach((m) => { if (m && !m.userData?.shared) m.dispose?.(); });
-      } else if (!obj.material.userData?.shared) {
-        obj.material.dispose?.();
+        obj.material.forEach(disposeMaterialSafe);
+      } else {
+        disposeMaterialSafe(obj.material);
       }
     }
   });

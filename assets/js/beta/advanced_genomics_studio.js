@@ -57,7 +57,10 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
           if (p) p.hidden = t !== tab;
         });
         if (tab !== 'epigenetics') epi3dCtrl?.pause();
-        if (tab !== 'operon') operon3dCtrl?.pause();
+        if (tab !== 'operon') {
+          operon3dCtrl?.pause();
+          window.dispatchEvent(new CustomEvent('ps:pause-reg-rna-3d'));
+        }
         if (tab !== 'repair') repair3dCtrl?.pause();
       });
     });
@@ -251,6 +254,8 @@ export function initAdvancedGenomicsStudio({ exportSvgAsPng, downloadBlob, onSen
       getPayload: () => lastEpi3dPayload,
       onCtrl: (c) => { epi3dCtrl = c; }
     });
+    const epiSvgHost = $('epi-svg-host');
+    const epiPngBtn = $('epi-png-btn');
     const renderEpigenetics = () => {
       const meth = Number($('epi-meth-slider')?.value ?? 15);
       const acet = Number($('epi-acet-slider')?.value ?? 85);

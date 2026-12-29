@@ -287,7 +287,7 @@ export function addDnaBasePairVisuals(THREE, group, pairsData = [], matBank, { d
   const pamColor = new THREE.Color('#fbbf24');
   const mutColor = new THREE.Color(pal.danger);
 
-  const plateMat = new (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial)({
+  const plateMat = matBank.basePlate || new (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial)({
     color: 0xffffff,
     roughness: 0.25,
     metalness: 0.06,

@@ -66,7 +66,7 @@ test('v168: Cryo-EM soldada (indexed smooth normals + AO color) e Fresnel dual c
   const shDark = darkBank.makeEnzymeShell('#0ea5e9', { vertexColors: true });
   const shLight = lightBank.makeEnzymeShell('#0ea5e9', { vertexColors: true });
   assert.ok(shLight.opacity > shDark.opacity, 'light theme enzyme shell has higher base opacity for visibility');
-  assert.equal(shDark.customProgramCacheKey(), 'ps-enz-vc-v2');
+  assert.equal(shDark.customProgramCacheKey(), 'ps-enz-vc-noclip-v3');
   shDark.dispose();
   shLight.dispose();
   darkBank.dispose();
