@@ -22,7 +22,12 @@ const BRANCHED = new Set(['V', 'L', 'I']);
 
 function colorHexForResidue(r, colorMode, nativePct, pal) {
   if (colorMode === 'chain') return pal.accent;
-  if (colorMode === 'plddt') return nativePct >= 85 ? '#0053d6' : (nativePct >= 65 ? '#65cbf3' : (nativePct >= 45 ? '#ffdb13' : '#ff7d45'));
+  if (colorMode === 'plddt') {
+    const tiers = pal?.cbSafe
+      ? ['#0072b2', '#56b4e9', '#f0e442', '#d55e00']
+      : ['#0053d6', '#65cbf3', '#ffdb13', '#ff7d45'];
+    return nativePct >= 85 ? tiers[0] : (nativePct >= 65 ? tiers[1] : (nativePct >= 45 ? tiers[2] : tiers[3]));
+  }
   const t = String(r?.type || '').toLowerCase();
   if (t.includes('ácid') || t.includes('acid')) return pal.acid;
   if (t.includes('básic') || t.includes('basic')) return pal.basic;
@@ -30,7 +35,7 @@ function colorHexForResidue(r, colorMode, nativePct, pal) {
   return pal.apolar;
 }
 
-function computeResiduePositions(THREE, { residues, ss, level, progress, betaMode, nativePct }) {
+function computeResiduePositions(THREE, { residues, ss, level, progress, betaMode, nativePct, isCollagen = false }) {
   const n = Math.max(1, residues.length);
   const totalPts = Math.max(24, n);
   const unfold = 1 - clamp(nativePct / 100, 0, 1);
@@ -50,13 +55,14 @@ function computeResiduePositions(THREE, { residues, ss, level, progress, betaMod
     const span1 = Math.min(11.6, totalPts * 0.48);
     const p1 = new THREE.Vector3((t - 0.5) * span1, (i % 2 === 0 ? 0.42 : -0.42), Math.sin(i * 0.65) * 0.16);
 
-    // 2. Conformação Secundária canônica (α-hélice real + hairpin β com 2 fitas)
+    // 2. Conformação Secundária canônica (α-hélice real ou PP-II canhota no Colágeno + hairpin β)
     let p2;
     let ss2;
     if (i < hCount) {
       const u = hCount > 1 ? i / (hCount - 1) : 0;
-      const ang = i * ((2 * Math.PI) / 3.6);
-      p2 = new THREE.Vector3(-2.4 + Math.cos(ang) * 0.72, -2.15 + u * 4.3, Math.sin(ang) * 0.72);
+      const ang = isCollagen ? (-i * ((2 * Math.PI) / 3.0)) : (i * ((2 * Math.PI) / 3.6));
+      const hRad = isCollagen ? 0.52 : 0.72;
+      p2 = new THREE.Vector3(-2.4 + Math.cos(ang) * hRad, -2.15 + u * 4.3, Math.sin(ang) * hRad);
       ss2 = 'H';
     } else if (i === hCount || i === hCount + 1) {
       // Loop conector suave em coil cilíndrico entre α-hélice e folha-β (sem dobra plana 90°)
@@ -116,7 +122,7 @@ function computeResiduePositions(THREE, { residues, ss, level, progress, betaMod
     // Morph contínuo 1ª -> 2ª -> 3ª na MESMA cadeia!
     const cur = p1.clone().lerp(p2, t12).lerp(p3, t23);
     pts.push(cur);
-    const stBase = ss?.states?.[i % n] || ss2;
+    const stBase = ss?.items?.[i % n]?.ss || ss?.states?.[i % n] || ss2;
     if (t12 < 0.28 || (t23 > 0.5 && unfold > 0.55)) ssOut.push('C');
     else ssOut.push(t23 > 0.6 ? (stBase === 'H' || stBase === 'E' ? stBase : ss2) : ss2);
   }
@@ -143,6 +149,8 @@ function addBishopChain(THREE, parent, pts, colorHex, { w = 0.24, h = 0.085, fla
 function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, repr, detailLevel = 'intermediate', assembleT = 1 }, matBank) {
   const kind = model?.quaternaryKind || model?.key || 'workbench';
   const pal = matBank.palette;
+  const goldCol = pal.cbSafe ? '#e69f00' : '#eab308';
+  const hbCol = pal.cbSafe ? '#f0e442' : '#facc15';
   const isBasic = detailLevel === 'basic';
   const dockT = clamp(assembleT, 0, 1);
   const spread = (1 - dockT) * 3.4;
@@ -197,12 +205,16 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
     }
     group.userData.annotations = [
       { id: 'col-tri', anchor: [0, 0.9, 0], label: 'Tripla-Hélice (Gly-X-Y)', basicLabel: '3 Cadeias Trançadas', colorHex: pal.accent, priority: 1 },
-      { id: 'col-hb', anchor: [1.2, -0.7, 0.5], label: 'Pontes de H Intercadeia', colorHex: '#facc15', priority: 2 }
+      { id: 'col-hb', anchor: [1.2, -0.7, 0.5], label: 'Pontes de H Intercadeia', colorHex: hbCol, priority: 2 }
     ];
     group.userData.legend = [
       { label: 'Cadeia α1', colorHex: pal.accent },
       { label: 'Cadeia α2', colorHex: pal.strandLead },
       { label: 'Cadeia α3', colorHex: pal.strandLag }
+    ];
+    group.userData.focusPresets = [
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 13.5 },
+      { label: 'Tripla-Hélice', target: [0, 0, 0], radius: 6.2 }
     ];
     return;
   }
@@ -260,7 +272,11 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
     group.userData.annotations = [
       { id: 'ins-a', anchor: [0, 1.85 + dttShift, 0], label: 'Cadeia A (21 aa)', colorHex: pal.accent, priority: 1 },
       { id: 'ins-b', anchor: [0, -1.75 - dttShift, 0], label: 'Cadeia B (30 aa)', colorHex: pal.strandLead, priority: 1 },
-      { id: 'ins-ss', anchor: [-1.1, 0.1, 0.3], label: hasDtt ? 'Tióis –SH (DTT)' : 'Pontes S–S', colorHex: '#eab308', priority: 2 }
+      { id: 'ins-ss', anchor: [-1.1, 0.1, 0.3], label: hasDtt ? 'Tióis –SH (DTT)' : 'Pontes S–S', colorHex: goldCol, priority: 2 }
+    ];
+    group.userData.focusPresets = [
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 12.2 },
+      { label: 'Pontes S–S', target: [-1.1, 0.1, 0.3], radius: 5.5 }
     ];
     return;
   }
@@ -268,7 +284,7 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
   if (kind === 'hemoglobin' || kind === 'hba' || kind === 'hbs') {
     const isSickle = Boolean(model?.isSickleMode);
     const shiftT = clamp(allostericT, 0, 1);
-    const boundO2 = shiftT < 0.55;
+    const boundO2 = isSickle ? (shiftT < 0.55) : true;
     const subOffsets = [
       { label: 'α₁', pos: [-1.45, 1.05, 0.65], hex: pal.accent, pocketDir: [-0.35, 0.25, 0.90] },
       { label: 'α₂', pos: [1.45, -1.05, 0.65], hex: pal.strandLead, pocketDir: [0.35, -0.25, 0.90] },
@@ -362,36 +378,92 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
       return tet;
     };
 
-    group.add(buildTetramer(0, 0, 0, shiftT * 0.14));
-    if (isSickle && shiftT > 0.25) {
-      const copies = shiftT > 0.65 ? [-1, 1] : [1];
-      for (const side of copies) {
-        const neighbor = buildTetramer(side * (6.1 - shiftT * 0.65), side * 0.3, 0, side * 0.38);
-        neighbor.scale.setScalar(0.84);
-        group.add(neighbor);
+    if (!isSickle) {
+      // HbA solúvel: 2 tetrâmeros livres e separados (paridade com 2D)
+      group.add(buildTetramer(-3.2, 0, 0, 0.12));
+      const solB = buildTetramer(3.2, 0, 0, -0.18);
+      solB.scale.setScalar(0.92);
+      group.add(solB);
+    } else {
+      group.add(buildTetramer(0, 0, 0, shiftT * 0.14));
+      if (shiftT > 0.25) {
+        const copies = shiftT > 0.65 ? [-1, 1] : [1];
+        for (const side of copies) {
+          const neighbor = buildTetramer(side * (5.6 - shiftT * 0.55), side * 0.25, 0, side * 0.32);
+          neighbor.scale.setScalar(0.86);
+          group.add(neighbor);
+        }
       }
     }
+    group.userData.supportsCutaway = !isBasic;
+    group.userData.cutawayOffset = 0.25;
     group.userData.annotations = [
-      { id: 'hb-a1', anchor: [-2.05, 2.3, 0.85], label: 'Subunidade α₁', basicLabel: 'Cadeia α', colorHex: pal.accent, priority: 1 },
-      { id: 'hb-heme', anchor: [1.72, 1.18, -0.72], label: boundO2 ? 'Heme Fe²⁺ + O₂' : 'Heme Fe²⁺ (Desoxi)', basicLabel: 'Heme (Ferro)', colorHex: '#f59e0b', priority: 1, cameraFocus: { target: [1.72, 1.18, -0.72], radius: 4.8 } },
-      ...(isSickle ? [{ id: 'hb-val6', anchor: [-2.7, -1.3, -1.0], label: 'Val6 (HbS)', colorHex: pal.danger, priority: 1, cameraFocus: { target: [-2.7, -1.3, -1.0], radius: 5.0 } }] : [])
+      { id: 'hb-a1', anchor: [isSickle ? -2.05 : -4.6, 2.3, 0.85], label: 'Subunidade α₁', basicLabel: 'Cadeia α', colorHex: pal.accent, priority: 1 },
+      { id: 'hb-heme', anchor: [isSickle ? 1.72 : -1.5, 1.18, -0.72], label: boundO2 ? 'Heme Fe²⁺ + O₂ (Estado R)' : 'Heme Fe²⁺ (Desoxi · T)', basicLabel: 'Heme (Ferro)', colorHex: goldCol, priority: 1, cameraFocus: { target: [isSickle ? 1.72 : -1.5, 1.18, -0.72], radius: 4.8 } },
+      ...(isSickle ? [{ id: 'hb-val6', anchor: [-2.7, -1.3, -1.0], label: 'Val6 → Bolso Hidrofóbico', colorHex: pal.danger, priority: 1, cameraFocus: { target: [-2.7, -1.3, -1.0], radius: 5.0 } }] : [])
     ];
     group.userData.legend = [
       { label: 'α₁ / α₂', colorHex: pal.accent },
       { label: 'β₁ / β₂', colorHex: pal.strandLag },
-      { label: 'Heme Fe²⁺', colorHex: '#f59e0b' },
+      { label: 'Heme Fe²⁺', colorHex: goldCol },
       ...(isSickle ? [{ label: 'Val6 (HbS)', colorHex: pal.danger }] : [])
     ];
     group.userData.focusPresets = [
-      { label: 'Visão Geral', target: [0, 0, 0], radius: 13.5 },
-      { label: 'Heme Fe²⁺', target: [1.72, 1.18, -0.72], radius: 4.8 },
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 14.2 },
+      { label: 'Heme Fe²⁺', target: [isSickle ? 1.72 : -1.5, 1.18, -0.72], radius: 4.8 },
       ...(isSickle ? [{ label: 'Val6 HbS', target: [-2.7, -1.3, -1.0], radius: 5.0 }] : [])
     ];
     return;
   }
 
-  // Fallback quaternário (dímero da Bancada com subunidade B voando até acoplar!)
+  // Ramos quaternários específicos: Truncada (STOP), CFTR (Canal Monomérico) e Monômero Globular
   const res = model?.residues || [];
+  if (kind === 'truncated') {
+    const shortPts = [];
+    const nShort = Math.max(6, Math.min(12, res.length || 8));
+    for (let i = 0; i < nShort; i++) {
+      const t = i / (nShort - 1);
+      shortPts.push(new THREE.Vector3((t - 0.5) * 4.8, Math.sin(i * 1.1) * 0.55, Math.cos(i * 0.9) * 0.45));
+    }
+    addBishopChain(THREE, group, shortPts, pal.danger, { w: 0.20, h: 0.08, segs: 36 }, matBank);
+    const stopOrb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 12), matBank.hbVal6);
+    stopOrb.position.copy(shortPts[shortPts.length - 1]).add(new THREE.Vector3(0.42, 0, 0));
+    stopOrb.userData = { pickable: true, pickMeta: { kind: 'stop', label: 'Códon STOP Precoce (Truncamento / NMD)', title: 'Proteína Truncada', subtitle: 'Sem montagem quaternária funcional', body: 'A tradução é interrompida precocemente, impedindo a formação de domínio funcional.' } };
+    group.add(stopOrb);
+    group.userData.annotations = [
+      { id: 'tr-stop', anchor: stopOrb.position.clone(), label: 'Proteína Truncada (STOP)', colorHex: pal.danger, priority: 1 }
+    ];
+    return;
+  }
+  if (kind === 'cftr') {
+    const isMut = Boolean(model?.isMutant || model?.isDeltaF508);
+    const tmPts = [];
+    for (let h = 0; h < 4; h++) {
+      const a = (h * Math.PI) / 2;
+      for (let k = 0; k < 8; k++) {
+        const u = k / 7;
+        tmPts.push(new THREE.Vector3(Math.cos(a) * 1.1 + Math.cos(k * 1.7) * 0.22, -1.6 + u * 3.2, Math.sin(a) * 1.1 + Math.sin(k * 1.7) * 0.22));
+      }
+    }
+    addBishopChain(THREE, group, tmPts, isMut ? pal.danger : pal.accent, { w: 0.22, h: 0.085, segs: 96 }, matBank);
+    const nbd = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 12), isMut ? matBank.hbVal6 : matBank.chains[1]);
+    nbd.position.set(0, -2.25, 0);
+    group.add(nbd);
+    group.userData.annotations = [
+      { id: 'cftr-ch', anchor: [0, 1.7, 0], label: isMut ? 'CFTR ΔF508 (Mal Dobrado · ERAD)' : 'Canal CFTR Monomérico (TMD + NBD)', colorHex: isMut ? pal.danger : pal.accent, priority: 1 }
+    ];
+    return;
+  }
+  if (kind === 'monomer') {
+    const { pts: monoPts } = computeResiduePositions(THREE, { residues: res, ss: null, level: 3, progress: 200, betaMode: 'anti', nativePct: 100 });
+    addBishopChain(THREE, group, monoPts, pal.accent, { w: 0.24, h: 0.085, segs: 60 }, matBank);
+    group.userData.annotations = [
+      { id: 'mono-dom', anchor: [0, 1.8, 0], label: 'Domínio Monomérico Funcional', colorHex: pal.accent, priority: 1 }
+    ];
+    return;
+  }
+
+  // Fallback quaternário (dímero da Bancada com subunidade B voando até acoplar!)
   const { pts: basePts } = computeResiduePositions(THREE, { residues: res, ss: null, level: 3, progress: 200, betaMode: 'anti', nativePct: 100 });
   const subA = basePts.map((p) => p.clone().add(new THREE.Vector3(-2.1 * dockT, 0, 0)));
   const subB = basePts.map((p) => p.clone().multiply(new THREE.Vector3(-1, 1, -1)).add(new THREE.Vector3(2.1 + spread * 1.2, spread * 0.4, 0)));
@@ -404,11 +476,12 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     model,
     ss,
     forces,
+    wildRes = null,
     level = 1,
     progress,
     betaMode = 'anti',
     hasDtt = false,
-    allostericT = 1,
+    allostericT = 0,
     repr = 'cartoon',
     colorMode = 'chem',
     detailLevel = 'intermediate'
@@ -416,8 +489,10 @@ export function buildProtein3dScene(THREE, opts, matBank) {
 
   const group = new THREE.Group();
   const pal = matBank.palette;
+  const hbCol = pal.cbSafe ? '#f0e442' : '#facc15';
   const isBasic = detailLevel === 'basic';
   const isAdv = detailLevel === 'advanced';
+  const isCollagen = model?.quaternaryKind === 'collagen' || model?.key === 'collagen';
   const residues = model?.residues?.length ? model.residues : [{ aa: 'M', name: 'Metionina', type: 'Apolar', mw: 149 }];
   const effP = Number.isFinite(Number(progress)) ? clamp(Number(progress), 0, 300) : clamp((level - 1) * 100, 0, 300);
 
@@ -427,8 +502,8 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     return group;
   }
 
-  const nativePct = effP > 130 ? (forces?.nativePct ?? 100) : 100;
-  const { pts, ssOut, t12, t23 } = computeResiduePositions(THREE, { residues, ss, level, progress: effP, betaMode, nativePct });
+  const nativePct = effP > 130 ? (forces?.foldedPct ?? forces?.nativePct ?? 100) : 100;
+  const { pts, ssOut, t12, t23 } = computeResiduePositions(THREE, { residues, ss, level, progress: effP, betaMode, nativePct, isCollagen });
   const thermalGroup = new THREE.Group();
   group.add(thermalGroup);
   group.userData.thermalGroup = thermalGroup;
@@ -501,6 +576,13 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     thermalGroup.add(mesh);
     group.userData.residueMeshes.push(mesh);
 
+    // Realce 3D de resíduo mutado (paridade com ★ no 2D)
+    if (Array.isArray(wildRes) && wildRes[mappedIdx]?.aa && wildRes[mappedIdx].aa !== r.aa && idx < residues.length) {
+      const mRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.065, 8, 20), matBank.hbVal6);
+      mRing.position.copy(p);
+      thermalGroup.add(mRing);
+    }
+
     if (t12 < 0.45 && !isBasic) {
       const dirY = idx % 2 === 0 ? 1 : -1;
       if (r.aa !== 'G') {
@@ -530,15 +612,17 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     }
   });
 
-  // 3. Pontes de Hidrogênio 3D fechando em zíper durante 1ª -> 2ª (causa física do dobramento!)
+  // 3. Pontes de Hidrogênio 3D fechando em zíper durante 1ª -> 2ª (sem i->i+4 na PP-II do Colágeno!)
   if (t12 > 0.20 && t23 < 0.65 && !isBasic && pts.length >= 5) {
     const allHbPairs = [];
-    for (let i = 0; i + 4 < pts.length; i++) {
-      if (ssOut[i] === 'H' && ssOut[i + 4] === 'H') {
-        const pA = pts[i];
-        const pB = pts[i + 4];
-        if (Math.hypot(pA.x - pB.x, pA.z - pB.z) < 0.75 && pA.distanceTo(pB) < 2.2) {
-          allHbPairs.push([pA, pB]);
+    if (!isCollagen) {
+      for (let i = 0; i + 4 < pts.length; i++) {
+        if (ssOut[i] === 'H' && ssOut[i + 4] === 'H') {
+          const pA = pts[i];
+          const pB = pts[i + 4];
+          if (Math.hypot(pA.x - pB.x, pA.z - pB.z) < 0.75 && pA.distanceTo(pB) < 2.2) {
+            allHbPairs.push([pA, pB]);
+          }
         }
       }
     }
@@ -577,47 +661,99 @@ export function buildProtein3dScene(THREE, opts, matBank) {
       shell.renderOrder = 2;
       thermalGroup.add(shell);
     }
-    if (!hasDtt && t23 > 0.40) {
-      const cysIdx = [];
-      residues.forEach((r, i) => { if (r?.aa === 'C') cysIdx.push(i); });
-      const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
-      const mtx = new THREE.Matrix4();
-      for (let k = 0; k + 1 < cysIdx.length; k += 2) {
-        const p1 = pts[cysIdx[k]];
-        const p2 = pts[cysIdx[k + 1]];
-        if (p1 && p2) {
+    if (t23 > 0.40) {
+      const disPairs = [];
+      if (Array.isArray(forces?.disulfidePairs) && forces.disulfidePairs.length) {
+        for (const dp of forces.disulfidePairs) {
+          const ia = Array.isArray(dp) ? dp[0] : (dp?.a ?? dp?.i);
+          const ib = Array.isArray(dp) ? dp[1] : (dp?.b ?? dp?.j);
+          if (Number.isInteger(ia) && Number.isInteger(ib) && pts[ia] && pts[ib]) disPairs.push([pts[ia], pts[ib]]);
+        }
+      } else {
+        const cysIdx = [];
+        residues.forEach((r, i) => { if (r?.aa === 'C') cysIdx.push(i); });
+        for (let k = 0; k + 1 < cysIdx.length; k += 2) {
+          if (pts[cysIdx[k]] && pts[cysIdx[k + 1]]) disPairs.push([pts[cysIdx[k]], pts[cysIdx[k + 1]]]);
+        }
+      }
+      if (!hasDtt && disPairs.length) {
+        const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
+        const mtx = new THREE.Matrix4();
+        for (const [p1, p2] of disPairs) {
           const bond = new THREE.Mesh(cylGeo, matBank.disulfide);
           placeCylinderMatrix(THREE, mtx, p1, p2, 0.085);
           bond.applyMatrix4(mtx);
           thermalGroup.add(bond);
         }
+      } else if (hasDtt && disPairs.length) {
+        const shGeo = new THREE.SphereGeometry(0.16, 10, 8);
+        for (const [p1, p2] of disPairs) {
+          for (const pt of [p1, p2]) {
+            const sh = new THREE.Mesh(shGeo, matBank.disulfide);
+            sh.position.copy(pt);
+            sh.userData = { pickable: true, pickMeta: { kind: 'disulfide', label: 'Tiol reduzido (Cys–SH · DTT ativo)', title: 'Grupo Tiol Livre (–SH)', subtitle: 'Ponte S–S clivada por DTT', body: 'Agentes redutores convertem dissulfetos em grupos tiol livres.' } };
+            thermalGroup.add(sh);
+          }
+        }
+      }
+      // Pontes salinas (iônicas) no Nível 3
+      if (!isBasic && Array.isArray(forces?.saltBridges) && forces.saltBridges.length && nativePct > 40) {
+        const sbPairs = [];
+        for (const sb of forces.saltBridges) {
+          const ia = Array.isArray(sb) ? sb[0] : (sb?.a ?? sb?.posIdx ?? sb?.i);
+          const ib = Array.isArray(sb) ? sb[1] : (sb?.b ?? sb?.negIdx ?? sb?.j);
+          if (Number.isInteger(ia) && Number.isInteger(ib) && pts[ia] && pts[ib]) sbPairs.push([pts[ia], pts[ib]]);
+        }
+        const sbInst = buildDashedBondsInstanced(THREE, sbPairs, matBank.basic, { radius: 0.026, dashes: 3 });
+        if (sbInst) thermalGroup.add(sbInst);
       }
     }
   }
 
-  // 5. Anotações 3D + Legenda + Foco Guiado
+  // 5. Anotações 3D + Legenda + Foco Guiado (guiados por effP contínuo!)
   const nPt = pts[0];
   const cPt = pts[pts.length - 1];
-  group.userData.annotations = level === 2
+  const isSecPhase = effP >= 45 && effP <= 155;
+  const isTertPhase = effP > 155;
+  group.userData.annotations = isSecPhase
     ? [
-      { id: 'p2-h', anchor: [-2.6, 1.5, 0.4], label: 'α-Hélice (Ribbon)', basicLabel: 'Hélice α', colorHex: pal.accent, priority: 1 },
-      { id: 'p2-e', anchor: [1.85, 1.4, 0], label: 'Folha-β (Seta 3D)', basicLabel: 'Folha β', colorHex: pal.strandLead, priority: 1 },
-      { id: 'p2-hb', anchor: [1.1, 0, 0.2], label: 'Pontes de H', colorHex: '#facc15', priority: 2 }
+      { id: 'p2-h', anchor: [-2.6, 1.5, 0.4], label: isCollagen ? 'Hélice PP-II (Canhota)' : 'α-Hélice (Ribbon)', basicLabel: 'Hélice α', colorHex: pal.accent, priority: 1 },
+      { id: 'p2-e', anchor: [1.85, 1.4, 0], label: betaMode === 'para' ? 'Folha-β Paralela' : 'Folha-β Antiparalela', basicLabel: 'Folha β', colorHex: pal.strandLead, priority: 1 },
+      { id: 'p2-hb', anchor: [1.1, 0, 0.2], label: 'Pontes de H', colorHex: hbCol, priority: 2 }
     ]
     : [
       { id: 'p-n', anchor: nPt.clone(), label: 'N-Terminal', basicLabel: 'Início (N)', colorHex: pal.basic, priority: 1 },
-      { id: 'p-c', anchor: cPt.clone(), label: 'C-Terminal', basicLabel: 'Fim (C)', colorHex: pal.danger, priority: 1 }
+      { id: 'p-c', anchor: cPt.clone(), label: 'C-Terminal', basicLabel: 'Fim (C)', colorHex: pal.danger, priority: 1 },
+      ...(isTertPhase ? [{ id: 'p-fold', anchor: [0, 0.2, 0.6], label: nativePct < 60 ? `Desnaturada (${Math.round(nativePct)}%)` : 'Núcleo Hidrofóbico', colorHex: nativePct < 60 ? pal.danger : pal.apolar, priority: 2 }] : [])
     ];
-  group.userData.legend = level === 2
-    ? [{ label: 'α-Hélice', colorHex: pal.accent }, { label: 'Folha-β', colorHex: pal.strandLead }, { label: 'Pontes H', colorHex: '#facc15' }]
+  group.userData.legend = isSecPhase
+    ? [{ label: 'α-Hélice', colorHex: pal.accent }, { label: 'Folha-β', colorHex: pal.strandLead }, { label: 'Pontes H', colorHex: hbCol }]
     : [{ label: 'Apolar', colorHex: pal.apolar }, { label: 'Polar', colorHex: pal.polar }, { label: 'Ácido', colorHex: pal.acid }, { label: 'Básico', colorHex: pal.basic }];
+  group.userData.focusPresets = isSecPhase
+    ? [
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 11.8 },
+      { label: 'α-Hélice', target: [-2.4, 0, 0], radius: 5.8 },
+      { label: 'Folha-β', target: [1.5, 0, 0], radius: 5.8 }
+    ]
+    : (isTertPhase
+      ? [
+        { label: 'Visão Geral', target: [0, 0, 0], radius: 10.5 },
+        { label: 'Núcleo Hidrofóbico', target: [0, 0, 0], radius: 5.0 }
+      ]
+      : [
+        { label: 'Visão Geral', target: [0, 0, 0], radius: 12.5 },
+        { label: 'N-Term', target: nPt.clone(), radius: 4.8 },
+        { label: 'C-Term', target: cPt.clone(), radius: 4.8 }
+      ]);
 
   return group;
 }
 
 export function getProtein3dTopologyKey(opts = {}) {
   const m = opts.model || {};
-  return `${m.key || 'wb'}|${m.isSickleMode ? 1 : 0}|${opts.level || 1}|${opts.repr || 'cartoon'}|${opts.colorMode || 'chem'}|${opts.hasDtt ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
+  const fPct = Math.round(opts.forces?.foldedPct ?? opts.forces?.nativePct ?? 100);
+  const pBucket = Number.isFinite(Number(opts.progress)) ? Math.round(Number(opts.progress)) : (opts.level || 1) * 100;
+  return `${m.key || 'wb'}|${m.isSickleMode ? 1 : 0}|L${opts.level || 1}|P${pBucket}|F${fPct}|${opts.betaMode || 'anti'}|${opts.repr || 'cartoon'}|${opts.colorMode || 'chem'}|${opts.hasDtt ? 1 : 0}|A${Math.round((opts.allostericT ?? 0) * 10)}|${opts.detailLevel || 'intermediate'}`;
 }
 
 export function updateThermalVibration(group, phase, tempC) {

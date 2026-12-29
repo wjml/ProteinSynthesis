@@ -263,7 +263,10 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   const renderRepl3d = (p = repl.animP) => {
     if (replViewMode !== '3d' || !replStage3d || !replThreeMods) return;
     const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildReplication3dScene, getReplication3dTopologyKey, updateReplication3dState } = replThreeMods;
-    if (!replMatBank) replMatBank = createMolMaterialBank(THREE, readThemePalette3d());
+    if (!replMatBank) {
+      replMatBank = createMolMaterialBank(THREE, readThemePalette3d());
+      replMatBank.setClipPlane?.(replStage3d.getCutawayPlane?.());
+    }
     const detailLevel = readDetailLevel3d();
     const fullPayload = {
       dna: repl.dna,
@@ -274,6 +277,7 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
       trombone: Boolean(tromboneToggle?.checked),
       forkDir: repl.forkDir,
       mismatchCol: repl.mismatchCol,
+      mismatchPhase: repl.mismatchPhase,
       detailLevel
     };
     const topoKey = getReplication3dTopologyKey ? getReplication3dTopologyKey(fullPayload) : '';
@@ -344,6 +348,9 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
           replShell3d.labelsBtn.setAttribute('aria-pressed', String(replLabelsVisible));
           replStage3d?.setLabelsVisible(replLabelsVisible);
         });
+        replShell3d.cutBtn?.addEventListener('click', () => {
+          replStage3d?.setCutaway(!replStage3d.isCutaway());
+        });
         replShell3d.spinBtn?.addEventListener('click', () => {
           replAutoSpin3d = !replAutoSpin3d;
           replShell3d.spinBtn.classList.toggle('active', replAutoSpin3d);
@@ -368,7 +375,21 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
             renderRepl3d(repl.animP);
           },
           onPick: (meta) => {
-            if (meta?.kind) openMolPopover(meta.kind);
+            if (meta?.kind === 'exo-fix') {
+              if (typeof startMismatchFixPhase === 'function') startMismatchFixPhase(true);
+              return;
+            }
+            const kindMap = {
+              helicase: 'hel',
+              pol_lead: 'pol',
+              pol_lag: 'pol',
+              clamp_loader: 'tau',
+              telomerase: 'tert',
+              mismatch: 'mut',
+              phosphate: 'dntp'
+            };
+            const mapped = kindMap[meta?.kind] || meta?.kind;
+            if (mapped) openMolPopover(mapped);
             else if (meta?.title || meta?.body || meta?.label) {
               replStage3d?.showInspector?.({ title: meta.title || meta.label || '', subtitle: meta.subtitle || '', body: meta.body || '' });
             }

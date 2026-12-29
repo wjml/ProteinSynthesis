@@ -308,7 +308,17 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
       updateState: updateRibosome3dState,
       onFrame: updateRibosome3dFrame,
       onPick: (meta) => {
-        if (meta?.kind && typeof openPopover === 'function') openPopover(meta.kind);
+        const kindMap = {
+          trna_e: 'siteE',
+          trna_p: 'siteP',
+          trna_a: 'siteA',
+          eftu: 'factor',
+          large: 'largeSub',
+          small: 'smallSub',
+          ptc: 'ptc'
+        };
+        const mapped = kindMap[meta?.kind] || meta?.kind;
+        if (mapped && typeof openPopover === 'function') openPopover(mapped);
         if (statusEl && meta?.label) statusEl.textContent = meta.label;
       },
       createMatBank: createMolMaterialBank

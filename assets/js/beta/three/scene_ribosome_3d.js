@@ -24,8 +24,10 @@ const DEFAULT_CODONS = ['AUG', 'GGC', 'CCU', 'GUG', 'GAU', 'GCC', 'UUG', 'UGA'];
 const CODON_PITCH = 1.44;
 
 export function getRibosome3dTopologyKey(opts = {}) {
-  const nSteps = Array.isArray(opts.steps) ? opts.steps.length : 0;
-  return `${opts.org || 'euk'}|${nSteps}|${opts.polysome ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
+  const codonSig = Array.isArray(opts.steps) && opts.steps.length
+    ? opts.steps.map((s) => String(s?.codon || '')).join('')
+    : 'default';
+  return `${opts.org || 'euk'}|${codonSig}|${opts.polysome ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
 }
 
 export function buildRibosome3dScene(THREE, opts = {}, matBank) {
@@ -47,13 +49,16 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
   const riboModel = buildRibosomeSculptedGroup(THREE, matBank, { isEuk, detailLevel });
   group.add(riboModel);
 
-  // Modo Polissomo: 2 ribossomos adicionais escalonados sobre a mesma fita de mRNA
+  // Modo Polissomo: 2 ribossomos adicionais alinhados a múltiplos exatos de CODON_PITCH (±3 códons) com peptídeos nascentes
   const polyGroup = new THREE.Group();
   if (polysome) {
-    for (const [ox, sc] of [[-4.6, 0.72], [4.6, 0.72]]) {
+    for (const [ox, sc, pepH] of [[-3 * CODON_PITCH, 0.76, 1.35], [3 * CODON_PITCH, 0.76, 0.55]]) {
       const twin = buildRibosomeSculptedGroup(THREE, matBank, { isEuk, detailLevel: 'basic' });
-      twin.position.set(ox, 0, -0.15);
+      twin.position.set(ox, 0, -0.12);
       twin.scale.setScalar(sc);
+      const sprout = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, pepH, 8), matBank.apolar);
+      sprout.position.set(0.12, 2.2 + pepH * 0.4, 0.12);
+      twin.add(sprout);
       polyGroup.add(twin);
     }
     group.add(polyGroup);
@@ -87,9 +92,9 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
     A: new THREE.Color(pal.basic),
     U: new THREE.Color(pal.strandLag),
     C: new THREE.Color(pal.success),
-    G: new THREE.Color(pal.apolar)
+    G: new THREE.Color(pal.acid)
   };
-  const baseMat = new (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial)({
+  const baseMat = matBank.basePlate || new (THREE.MeshPhysicalMaterial || THREE.MeshStandardMaterial)({
     color: 0xffffff,
     roughness: 0.25,
     metalness: 0.06
@@ -199,6 +204,7 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
   codonHb.visible = false;
   group.add(codonHb);
 
+  const ptcCol = pal.cbSafe ? '#e69f00' : '#eab308';
   group.userData = {
     _THREE: THREE,
     _matBank: matBank,
@@ -207,6 +213,7 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
     codonList,
     stepIdx,
     subPhase: 1,
+    lastPepKey: '',
     largeSub: riboModel.userData.largeSub,
     ptc: riboModel.userData.ptc,
     trnaA,
@@ -217,22 +224,22 @@ export function buildRibosome3dScene(THREE, opts = {}, matBank) {
       riboModel, mrnaGroup, trnaE, trnaP, trnaA, eftuMesh, rejectTrna, rfGroup, pepRibbon, pepBeads, codonHb
     },
     annotations: [
-      { id: 'ribo-a', anchor: [2.05, 0.65, 0.22], dx: 64, dy: -8, label: 'Sítio A (Entrada)', basicLabel: 'Sítio A', colorHex: pal.strandLead, priority: 1, cameraFocus: { target: [1.44, 0.4, 0], radius: 5.4 } },
-      { id: 'ribo-p', anchor: [0.12, 0.92, 0.35], dx: 58, dy: 24, label: 'Sítio P + PTC', basicLabel: 'Sítio P (Ligação)', colorHex: '#eab308', priority: 1, cameraFocus: { target: [0.12, 0.9, 0], radius: 5.4 } },
-      ...(stepIdx > 0 ? [{ id: 'ribo-e', anchor: [-2.05, 0.72, 0.22], dx: -68, dy: 12, label: 'Sítio E (Saída)', colorHex: pal.muted, priority: 2 }] : []),
-      { id: 'ribo-tun', anchor: [0.12, 2.78, 0.12], dx: -48, dy: -26, label: 'Túnel Polipeptídico', basicLabel: 'Proteína Nascendo', colorHex: pal.apolar, priority: 1 }
+      { id: 'ribo-a', anchor: [2.05, 0.65, 0.22], dx: 64, dy: -8, label: "Sítio A (Entrada · 3')", basicLabel: 'Sítio A', colorHex: pal.strandLead, priority: 1, cameraFocus: { target: [1.44, 0.4, 0], radius: 5.0 } },
+      { id: 'ribo-p', anchor: [0.12, 0.92, 0.35], dx: 58, dy: 24, label: 'Sítio P + PTC', basicLabel: 'Sítio P (Ligação)', colorHex: ptcCol, priority: 1, cameraFocus: { target: [0.12, 0.9, 0], radius: 5.0 } },
+      ...(stepIdx > 0 ? [{ id: 'ribo-e', anchor: [-2.05, 0.72, 0.22], dx: -68, dy: 12, label: "Sítio E (Saída · 5')", colorHex: pal.muted, priority: 2 }] : []),
+      { id: 'ribo-tun', anchor: [0.12, 2.78, 0.12], dx: -48, dy: -26, label: 'Túnel Polipeptídico (N→C)', basicLabel: 'Proteína Nascendo', colorHex: pal.apolar, priority: 1 }
     ],
     legend: [
       { label: isEuk ? '60S' : '50S', colorHex: pal.accent },
       { label: isEuk ? '40S' : '30S', colorHex: pal.strandLead },
-      { label: 'mRNA', colorHex: pal.strandLag },
-      { label: 'PTC', colorHex: '#eab308' }
+      { label: "mRNA 5'→3'", colorHex: pal.strandLag },
+      { label: 'PTC', colorHex: ptcCol }
     ],
     focusPresets: [
-      { label: 'Visão Geral', target: [0, 0.45, 0], radius: 11.8 },
-      { label: 'Sítio A', target: [1.44, 0.4, 0], radius: 5.4 },
-      { label: 'Sítio P + PTC', target: [0.12, 0.9, 0], radius: 5.4 },
-      { label: 'Túnel', target: [0.12, 2.4, 0], radius: 5.8, advancedOnly: true }
+      { label: 'Visão Geral', target: [0, 0.45, 0], radius: 8.8 },
+      { label: 'Sítio A', target: [1.44, 0.4, 0], radius: 5.0 },
+      { label: 'Sítio P + PTC', target: [0.12, 0.9, 0], radius: 5.0 },
+      { label: 'Túnel', target: [0.12, 2.4, 0], radius: 5.4, advancedOnly: true }
     ]
   };
 
@@ -285,25 +292,31 @@ export function updateRibosome3dState(group, opts = {}, THREE = null, matBank = 
   if (ptc) ptc.scale.setScalar(1 + Math.sin(bondT * Math.PI) * 0.28);
 
   // 3. Posicionamento contínuo dos 3 tRNAs (E, P, A)
-  const hasE = stepIdx > 0;
+  const isInit = stepIdx === 0;
+  const hasE = stepIdx > 0 && shiftT <= 0.90;
   if (hasE) {
     A.trnaE.visible = true;
-    A.trnaE.position.set(-1.44 - shiftT * 2.45, 0.36 + shiftT * 1.15, 0.16);
+    A.trnaE.position.set(-1.44 - shiftT * 2.15, 0.36 + shiftT * 1.05, 0.16);
     A.trnaE.rotation.y = 0.18 + shiftT * 0.55;
-    A.trnaE.scale.setScalar(1.04 * (1 - shiftT * 0.55));
+    A.trnaE.scale.setScalar(1.04 * (1 - shiftT * 0.65));
     A.trnaE.userData.aaMesh.visible = false;
   } else {
     A.trnaE.visible = false;
   }
 
-  // Sítio P: transloca para Sítio E durante shiftT
+  // Sítio P: na iniciação (stepIdx=0), Met-tRNAi acopla diretamente no Sítio P (Sítio A permanece vazio!)
   A.trnaP.visible = !opts.done;
-  A.trnaP.position.set(0.0 - shiftT * 1.44, 0.36, 0.16);
-  A.trnaP.rotation.y = shiftT * 0.18;
-  A.trnaP.userData.aaMesh.visible = bondT < 0.55;
+  A.trnaP.position.set(isInit ? 0.0 : (0.0 - shiftT * 1.44), 0.36, 0.16);
+  A.trnaP.rotation.y = isInit ? 0 : shiftT * 0.18;
+  A.trnaP.userData.aaMesh.visible = isInit || bondT < 0.55;
 
-  // Sítio A: tRNA entrante + EF-Tu (ou eRF1 em STOP)
-  if (!isStop && !opts.done) {
+  // Sítio A: vazio na Iniciação (stepIdx=0); tRNA entrante + EF-Tu na Elongação; eRF1 no STOP
+  if (isInit && !isStop && !opts.done) {
+    A.trnaA.visible = false;
+    A.eftuMesh.visible = false;
+    A.codonHb.visible = false;
+    A.rfGroup.visible = false;
+  } else if (!isStop && !opts.done) {
     A.rfGroup.visible = false;
     A.trnaA.visible = true;
     const ax = 1.44 + (1 - arriveT) * 2.35 - shiftT * 1.44;
@@ -353,7 +366,9 @@ export function updateRibosome3dState(group, opts = {}, THREE = null, matBank = 
       0.08 + Math.sin(ang) * rad
     ));
   }
-  if (pepPts.length >= 2) {
+  const pepKey = `${stepIdx}|${Math.round(subPhase * 20)}|${pepLen}|${opts.done ? 1 : 0}`;
+  if (pepPts.length >= 2 && pepKey !== ud.lastPepKey) {
+    ud.lastPepKey = pepKey;
     const curve = new T.CatmullRomCurve3(pepPts);
     const segs = Math.min(80, pepPts.length * 4);
     const sampled = [];

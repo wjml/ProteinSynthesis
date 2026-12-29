@@ -65,9 +65,10 @@ test('v175: renderAminoAcidSvg suporta STOP e opts.forDialog em ambiente Node-sa
   assert.match(gluSvg, /ZWITTERION/);
 });
 
-test('v175: sw.js em v175 e regras .three-stage-host migradas de utilities.css para mol_stage_3d.js', () => {
+test('v175: sw.js em >= v175 e regras .three-stage-host migradas de utilities.css para mol_stage_3d.js', () => {
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  assert.match(swSrc, /protein-synthesis-beta-v175/);
+  const m = swSrc.match(/protein-synthesis-beta-v(\d+)/);
+  assert.ok(m && Number(m[1]) >= 175, 'sw.js deve estar em v175 ou superior');
   const utilCss = fs.readFileSync(path.join(ROOT, 'assets/style/beta/utilities.css'), 'utf8');
   assert.equal(utilCss.includes('.three-stage-host'), false, '.three-stage-host deve ficar lazy em mol_stage_3d.js');
   const stageSrc = fs.readFileSync(path.join(ROOT, 'assets/js/beta/three/mol_stage_3d.js'), 'utf8');

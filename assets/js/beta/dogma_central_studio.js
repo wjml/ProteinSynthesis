@@ -542,7 +542,11 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
     }
     syncCamButton();
     if (dogmaViewMode === '3d') {
-      renderDogma3d({ dna, mrna, residues, progress: p, phaseIdx, isEuk, showRt: st.showRt, isSickle: Boolean(model.isSickleMode) });
+      renderDogma3d({
+        dna, mrna, residues, mutIdx, progress: p, phaseIdx, isEuk, showRt: st.showRt,
+        isSickle: Boolean(model.isSickleMode),
+        quaternaryKind: model.quaternaryKind || 'dimer'
+      });
     }
   };
 
@@ -571,7 +575,10 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
   const renderDogma3d = (payload) => {
     if (dogmaViewMode !== '3d' || !dogmaStage3d || !dogmaThreeMods) return;
     const { THREE, createMolMaterialBank, readThemePalette3d, readDetailLevel3d, buildDogma3dScene, getDogma3dTopologyKey, updateDogma3dState, getDogma3dCameraTarget } = dogmaThreeMods;
-    if (!dogmaMatBank) dogmaMatBank = createMolMaterialBank(THREE, readThemePalette3d());
+    if (!dogmaMatBank) {
+      dogmaMatBank = createMolMaterialBank(THREE, readThemePalette3d());
+      dogmaMatBank.setClipPlane?.(dogmaStage3d.getCutawayPlane?.());
+    }
     const detailLevel = readDetailLevel3d();
     const fullPayload = { ...payload, detailLevel };
     const topoKey = getDogma3dTopologyKey ? getDogma3dTopologyKey(fullPayload) : '';
@@ -586,7 +593,7 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
       dogmaStage3d.setAutoSpin(dogmaAutoSpin3d);
     }
     if (getDogma3dCameraTarget && Number.isFinite(payload?.phaseIdx)) {
-      if (dogmaLastPhaseIdx !== -1 && payload.phaseIdx !== dogmaLastPhaseIdx) {
+      if (st.camMode === 'follow' && dogmaLastPhaseIdx !== -1 && payload.phaseIdx !== dogmaLastPhaseIdx) {
         const tx = getDogma3dCameraTarget(payload.phaseIdx);
         if (Number.isFinite(tx)) dogmaStage3d.focusOn({ target: [tx, 0.15, 0], radius: 10.6 });
       }
@@ -644,6 +651,9 @@ export function initDogmaCentralStudio({ getContext, onOpenModal } = {}) {
           dogmaShell3d.labelsBtn.classList.toggle('active', dogmaLabelsVisible);
           dogmaShell3d.labelsBtn.setAttribute('aria-pressed', String(dogmaLabelsVisible));
           dogmaStage3d?.setLabelsVisible(dogmaLabelsVisible);
+        });
+        dogmaShell3d.cutBtn?.addEventListener('click', () => {
+          dogmaStage3d?.setCutaway(!dogmaStage3d.isCutaway());
         });
         dogmaShell3d.spinBtn?.addEventListener('click', () => {
           dogmaAutoSpin3d = !dogmaAutoSpin3d;

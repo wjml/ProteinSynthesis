@@ -24,13 +24,20 @@ const AA3_SCALE = {
   HIS: 1.08, LYS: 1.12, PHE: 1.16, ARG: 1.18, TYR: 1.20, TRP: 1.28
 };
 
+function getPlddtHexes(palette) {
+  return palette?.cbSafe
+    ? ['#0072b2', '#56b4e9', '#f0e442', '#d55e00']
+    : ['#0053d6', '#65cbf3', '#ffdb13', '#ff7d45'];
+}
+
 function colorForResidue(THREE, res, chainIdx, colorMode, palette) {
   if (colorMode === 'plddt') {
     const s = Number(res.plddt) || 0;
-    if (s >= 90) return new THREE.Color('#0053d6');
-    if (s >= 70) return new THREE.Color('#65cbf3');
-    if (s >= 50) return new THREE.Color('#ffdb13');
-    return new THREE.Color('#ff7d45');
+    const tiers = getPlddtHexes(palette);
+    if (s >= 90) return new THREE.Color(tiers[0]);
+    if (s >= 70) return new THREE.Color(tiers[1]);
+    if (s >= 50) return new THREE.Color(tiers[2]);
+    return new THREE.Color(tiers[3]);
   }
   if (colorMode === 'chem') {
     const t = AA3_TYPE[String(res.resName || '').toUpperCase()] || 'Apolar';
@@ -41,6 +48,34 @@ function colorForResidue(THREE, res, chainIdx, colorMode, palette) {
   }
   const chainPalette = [palette.accent, palette.strandLead, palette.strandLag, palette.apolar, palette.success, palette.iridescentEnd];
   return new THREE.Color(chainPalette[chainIdx % chainPalette.length]);
+}
+
+function buildPdbLegend(colorMode, palette, chainOrder) {
+  if (colorMode === 'plddt') {
+    const tiers = getPlddtHexes(palette);
+    return [
+      { label: 'pLDDT >90', colorHex: tiers[0] },
+      { label: '70–90', colorHex: tiers[1] },
+      { label: '50–70', colorHex: tiers[2] },
+      { label: '<50', colorHex: tiers[3] }
+    ];
+  }
+  if (colorMode === 'chem') {
+    return [
+      { label: 'Apolar', colorHex: palette.apolar },
+      { label: 'Polar', colorHex: palette.polar },
+      { label: 'Ácido', colorHex: palette.acid },
+      { label: 'Básico', colorHex: palette.basic }
+    ];
+  }
+  return chainOrder.slice(0, 4).map((ch, idx) => ({
+    label: `Cadeia ${ch}`,
+    colorHex: [palette.accent, palette.strandLead, palette.strandLag, palette.apolar][idx % 4]
+  }));
+}
+
+export function getPdb3dTopologyKey(parsed, opts = {}) {
+  return `${parsed?.title || 'pdb'}|${parsed?.residues?.length || 0}|${opts.repr || 'cartoon'}|${opts.detailLevel || 'intermediate'}|${opts.mutResIdx ?? -1}`;
 }
 
 function dist3(a, b) {
@@ -98,12 +133,17 @@ function classifySecondary(residues, ssHints = null) {
   return out;
 }
 
-export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = 'chain', detailLevel = 'intermediate' } = {}, matBank) {
+export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = 'chain', detailLevel = 'intermediate', mutResIdx = -1 } = {}, matBank) {
   const group = new THREE.Group();
   const residues = (parsed?.residues || []).filter((r) => r && r.CA);
   if (!residues.length) return group;
 
   const ssArr = classifySecondary(residues, parsed?.ssHints);
+  const ramaMap = new Map();
+  try {
+    const rama = computeRamachandranAngles(residues);
+    for (const pt of rama.points || []) ramaMap.set(pt.index, pt);
+  } catch { /* fallback */ }
 
   // 1. Centralizar e normalizar escala (~11 unidades de diâmetro)
   let cx = 0; let cy = 0; let cz = 0;
@@ -142,8 +182,10 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
   }
 
   // 3. Cartoon Ribbon Bishop (com vertex colors reais pLDDT/chem/chain e ponta de seta β)
+  const ribbonEntries = [];
   if (repr !== 'cpk') {
     const subDiv = detailLevel === 'basic' ? 2 : 3;
+    const radialSegs = detailLevel === 'basic' ? 8 : 10;
     for (const seg of segments) {
       if (seg.items.length < 2) continue;
       const ptsRaw = seg.items.map((it) => it.v);
@@ -152,6 +194,7 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
       const sampledPts = [];
       const styles = [];
       const guideNormals = [];
+      const sampleResItems = [];
       const chIdx = chainIndexOf(seg.chain);
 
       for (let s = 0; s <= totalSamples; s++) {
@@ -160,6 +203,7 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
         const resPos = u * (seg.items.length - 1);
         const rIdx = Math.min(seg.items.length - 1, Math.round(resPos));
         const item = seg.items[rIdx];
+        sampleResItems.push(item);
         const col = colorForResidue(THREE, item.res, chIdx, colorMode, matBank.palette);
         if (item.ss === 'E' && rIdx > 0 && rIdx + 1 < seg.items.length) {
           // Normal pelo plano de 3 Cα consecutivos: evita folha-β vista de quina!
@@ -192,8 +236,10 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
         }
       }
 
-      const geo = buildBishopRibbonGeometry(THREE, sampledPts, styles, detailLevel === 'basic' ? 8 : 10, { guideNormals });
-      group.add(new THREE.Mesh(geo, matBank.vertexRibbon));
+      const geo = buildBishopRibbonGeometry(THREE, sampledPts, styles, radialSegs, { guideNormals });
+      const mesh = new THREE.Mesh(geo, matBank.vertexRibbon);
+      group.add(mesh);
+      ribbonEntries.push({ geo, sampleResItems, chIdx, ring: radialSegs + 1 });
     }
   }
 
@@ -222,12 +268,18 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
     instMesh.setMatrixAt(i, mtx);
     instMesh.setColorAt(i, colorForResidue(THREE, res, chainIndexOf(res.chain), colorMode, matBank.palette));
     const ssTag = ss === 'H' ? 'α-hélice' : (ss === 'E' ? 'Folha-β' : 'Loop');
+    const rm = ramaMap.get(i);
+    const dihedralStr = rm && Number.isFinite(rm.phi) && Number.isFinite(rm.psi)
+      ? ` · φ=${rm.phi.toFixed(0)}° ψ=${rm.psi.toFixed(0)}°`
+      : '';
     metaList.push({
       kind: 'pdb',
       resIdx: i,
-      label: `${res.resName} ${res.chain}:${res.resSeq} · ${ssTag}${res.plddt ? ` · pLDDT ${res.plddt.toFixed(1)}` : ''}`,
+      phi: rm?.phi ?? null,
+      psi: rm?.psi ?? null,
+      label: `${res.resName} ${res.chain}:${res.resSeq} · ${ssTag}${res.plddt ? ` · pLDDT ${res.plddt.toFixed(1)}` : ''}${dihedralStr}`,
       title: `${res.resName} (${res.chain}:${res.resSeq})`,
-      subtitle: `${ssTag}${res.plddt ? ` · pLDDT ${res.plddt.toFixed(1)}` : ''}`,
+      subtitle: `${ssTag}${res.plddt ? ` · pLDDT ${res.plddt.toFixed(1)}` : ''}${dihedralStr}`,
       body: `Classe bioquímica: ${AA3_TYPE[String(res.resName || '').toUpperCase()] || 'Apolar'}.`
     });
   }
@@ -254,22 +306,33 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
     }
   }
   if (Array.isArray(parsed?.hetAtoms) && parsed.hetAtoms.length) {
+    const METALS = new Set(['ZN', 'MG', 'FE', 'CA', 'MN', 'CU', 'NA', 'K']);
     const hetGeo = new THREE.SphereGeometry(0.20, 12, 10);
-    for (const h of parsed.hetAtoms.slice(0, 60)) {
+    const hohGeo = new THREE.SphereGeometry(0.09, 8, 6);
+    for (const h of parsed.hetAtoms.slice(0, 160)) {
+      const rn = String(h.resName || '').toUpperCase();
+      const isWater = rn === 'HOH' || rn === 'WAT';
+      if (isWater && detailLevel === 'basic') continue;
       const v = new THREE.Vector3((h.x - cx) * scale, (h.y - cy) * scale, (h.z - cz) * scale);
-      const hm = new THREE.Mesh(hetGeo, h.resName === 'HEM' ? matBank.hbHeme : matBank.hbIron);
+      const mat = isWater ? matBank.polar : (rn === 'HEM' ? matBank.hbHeme : (METALS.has(rn) ? matBank.hbIron : matBank.atpGlow));
+      const hm = new THREE.Mesh(isWater ? hohGeo : hetGeo, mat);
       hm.position.copy(v);
-      hm.userData = { pickable: true, pickMeta: { kind: 'hetatm', label: `Ligante ${h.resName} (${h.name})`, title: `HETATM ${h.resName}`, subtitle: `Átomo ${h.name} · Cadeia ${h.chain}`, body: 'Cofator, íon metálico ou ligante ligado à estrutura 3D.' } };
+      hm.userData = { pickable: true, pickMeta: { kind: 'hetatm', label: `${isWater ? 'Água' : 'Ligante'} ${rn} (${h.name})`, title: `HETATM ${rn}`, subtitle: `Átomo ${h.name} · Cadeia ${h.chain}`, body: isWater ? 'Molécula de água cristalográfica.' : 'Cofator, íon metálico ou ligante ligado à estrutura 3D.' } };
       group.add(hm);
     }
   }
 
-  // Halo 3D de destaque para seleção bidirecional (PDB <-> Ramachandran)
+  // Halo 3D de destaque para seleção bidirecional (PDB <-> Ramachandran / mutResIdx)
   const highlightRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.075, 10, 24), matBank.atpGlow);
   highlightRing.visible = false;
   group.add(highlightRing);
+  if (Number.isInteger(mutResIdx) && mutResIdx >= 0 && mutResIdx < centered.length) {
+    highlightRing.position.copy(centered[mutResIdx].v);
+    highlightRing.visible = true;
+  }
   group.userData.highlightRing = highlightRing;
   group.userData.centeredCoords = centered.map((c) => c.v.clone());
+  group.userData._pdbCache = { centered, chainOrder, instMesh, ribbonEntries };
 
   // 5. Legenda cromática + Rótulos 3D + Foco Guiado
   const pal = matBank.palette;
@@ -279,21 +342,7 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
     { id: 'pdb-n', anchor: firstPt.clone(), label: 'N-Terminal', basicLabel: 'Início (N)', colorHex: pal.basic, priority: 1, cameraFocus: { target: firstPt.clone(), radius: 5.2 } },
     { id: 'pdb-c', anchor: lastPt.clone(), label: 'C-Terminal', basicLabel: 'Fim (C)', colorHex: pal.danger, priority: 1, cameraFocus: { target: lastPt.clone(), radius: 5.2 } }
   ];
-  group.userData.legend = colorMode === 'plddt'
-    ? [
-      { label: 'pLDDT >90', colorHex: '#0053d6' },
-      { label: '70–90', colorHex: '#65cbf3' },
-      { label: '50–70', colorHex: '#ffdb13' },
-      { label: '<50', colorHex: '#ff7d45' }
-    ]
-    : (colorMode === 'chem'
-      ? [
-        { label: 'Apolar', colorHex: pal.apolar },
-        { label: 'Polar', colorHex: pal.polar },
-        { label: 'Ácido', colorHex: pal.acid },
-        { label: 'Básico', colorHex: pal.basic }
-      ]
-      : chainOrder.slice(0, 4).map((ch, idx) => ({ label: `Cadeia ${ch}`, colorHex: [pal.accent, pal.strandLead, pal.strandLag, pal.apolar][idx % 4] })));
+  group.userData.legend = buildPdbLegend(colorMode, pal, chainOrder);
   group.userData.focusPresets = [
     { label: 'Visão Geral', target: [0, 0, 0], radius: 13 },
     { label: 'N-Term', target: firstPt.clone(), radius: 5.5, advancedOnly: true },
@@ -301,6 +350,36 @@ export function buildPdb3dScene(THREE, parsed, { repr = 'cartoon', colorMode = '
   ];
 
   return group;
+}
+
+export function updatePdb3dState(group, parsed, { colorMode = 'chain' } = {}, THREE, matBank) {
+  const cache = group?.userData?._pdbCache;
+  if (!cache || !THREE || !matBank) return false;
+  const { centered, chainOrder, instMesh, ribbonEntries } = cache;
+  const chainIndexOf = (ch) => Math.max(0, chainOrder.indexOf(ch || 'A'));
+
+  for (let i = 0; i < centered.length; i++) {
+    instMesh.setColorAt(i, colorForResidue(THREE, centered[i].res, chainIndexOf(centered[i].res.chain), colorMode, matBank.palette));
+  }
+  if (instMesh.instanceColor) instMesh.instanceColor.needsUpdate = true;
+
+  for (const entry of ribbonEntries) {
+    const colAttr = entry.geo.attributes?.color;
+    if (!colAttr) continue;
+    const arr = colAttr.array;
+    let ptr = 0;
+    for (let s = 0; s < entry.sampleResItems.length; s++) {
+      const col = colorForResidue(THREE, entry.sampleResItems[s].res, entry.chIdx, colorMode, matBank.palette);
+      for (let j = 0; j < entry.ring; j++) {
+        arr[ptr++] = col.r;
+        arr[ptr++] = col.g;
+        arr[ptr++] = col.b;
+      }
+    }
+    colAttr.needsUpdate = true;
+  }
+  group.userData.legend = buildPdbLegend(colorMode, matBank.palette, chainOrder);
+  return true;
 }
 
 export function highlightPdbResidue(group, resIdx) {

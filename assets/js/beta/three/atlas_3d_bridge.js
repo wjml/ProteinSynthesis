@@ -137,6 +137,13 @@ export async function toggleAtlas3dStage({ chapterId, viewBtn, stage3dEl, hideEl
         activeCtrl?.render({ ...(payload || {}), form: preset.dnaForm }, { fit: 'always' });
         return true;
       }
+      if (Number.isFinite(preset?.dogmaProgress) && chapterId === 'dogma') {
+        const p = preset.dogmaProgress;
+        const phaseIdx = p < 24 ? 0 : (p < 52 ? 1 : (p < 64 ? 2 : (p < 84 ? 3 : 4)));
+        activeCtrl?.render({ ...(payload || {}), progress: p, phaseIdx }, { fit: 'none' });
+        activeCtrl?.focusOn({ target: preset.target, radius: preset.radius });
+        return true;
+      }
       return false;
     },
     createMatBank: createMolMaterialBank,

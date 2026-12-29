@@ -106,6 +106,8 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   let threeMods = null;
   let matBank3d = null;
   let thermal3dPhase = 0;
+  let lastTopoKey3d = '';
+  let beta3dBtn = null;
   let lastFitKey3d = '';
 
   const levelTargets = { 1: 0, 2: 100, 3: 200, 4: 300 };
@@ -250,29 +252,44 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     stage3d?.dispose?.();
     stage3d = null;
     lastFitKey3d = '';
+    lastTopoKey3d = '';
     if (shell3d?.tooltipEl) shell3d.tooltipEl.hidden = true;
   };
 
   const render3dScene = () => {
     if (st.viewMode !== '3d' || !stage3d || !threeMods) return;
-    const { THREE, createMolMaterialBank, readThemePalette3d, buildProtein3dScene, buildPdb3dScene } = threeMods;
+    const { THREE, createMolMaterialBank, readThemePalette3d, buildProtein3dScene, getProtein3dTopologyKey, buildPdb3dScene, getPdb3dTopologyKey, updatePdb3dState } = threeMods;
     if (!matBank3d) {
       matBank3d = createMolMaterialBank(THREE, readThemePalette3d());
       matBank3d.setClipPlane?.(stage3d.getCutawayPlane?.());
     }
     const curDetail = threeMods.readDetailLevel3d ? threeMods.readDetailLevel3d() : 'intermediate';
+    if (beta3dBtn) {
+      beta3dBtn.hidden = Boolean(st.loadedPdb || st.level !== 2);
+      beta3dBtn.textContent = st.betaMode === 'para' ? 'β: Paralela' : 'β: Antiparalela';
+    }
     let group;
     let fitKey;
     if (st.loadedPdb) {
+      const pdbOpts = { repr: st.repr3d, colorMode: st.color3d, detailLevel: curDetail };
+      const topoKey = getPdb3dTopologyKey ? `pdb:${getPdb3dTopologyKey(st.loadedPdb, pdbOpts)}` : '';
+      const curGrp = stage3d.getSceneGroup?.();
+      if (curGrp && updatePdb3dState && topoKey && topoKey === lastTopoKey3d) {
+        updatePdb3dState(curGrp, st.loadedPdb, pdbOpts, THREE, matBank3d);
+        stage3d.refreshAnnotations?.(curDetail);
+        return;
+      }
+      lastTopoKey3d = topoKey;
       fitKey = `pdb:${st.loadedPdb.title || ''}:${st.loadedPdb.residueCount || 0}`;
-      group = buildPdb3dScene(THREE, st.loadedPdb, { repr: st.repr3d, colorMode: st.color3d, detailLevel: curDetail }, matBank3d);
+      group = buildPdb3dScene(THREE, st.loadedPdb, pdbOpts, matBank3d);
     } else {
       const { model, ss, forces } = computeCurrentData();
-      fitKey = `model:${model?.key || 'wb'}:L${st.level}:${model?.isSickleMode ? 'hbs' : 'wt'}:${st.hasDtt ? 'dtt' : 'ok'}`;
-      group = buildProtein3dScene(THREE, {
+      const wildRes = getContext?.()?.wildProtein || null;
+      const protOpts = {
         model,
         ss,
         forces,
+        wildRes,
         level: st.level,
         progress: st.progress,
         betaMode: st.betaMode,
@@ -284,7 +301,14 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
         repr: st.repr3d,
         colorMode: st.color3d,
         detailLevel: curDetail
-      }, matBank3d);
+      };
+      const topoKey = getProtein3dTopologyKey ? `prot:${getProtein3dTopologyKey(protOpts)}` : '';
+      if (topoKey && topoKey === lastTopoKey3d && stage3d.getSceneGroup?.()) {
+        return;
+      }
+      lastTopoKey3d = topoKey;
+      fitKey = `model:${model?.key || 'wb'}:L${st.level}:${model?.isSickleMode ? 'hbs' : 'wt'}:${st.hasDtt ? 'dtt' : 'ok'}`;
+      group = buildProtein3dScene(THREE, protOpts, matBank3d);
     }
     const fitMode = fitKey !== lastFitKey3d ? 'always' : 'none';
     lastFitKey3d = fitKey;
@@ -330,8 +354,12 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           readThemePalette3d: matMod.readThemePalette3d,
           readDetailLevel3d: matMod.readDetailLevel3d,
           buildProtein3dScene: protMod.buildProtein3dScene,
+          getProtein3dTopologyKey: protMod.getProtein3dTopologyKey,
           updateThermalVibration: protMod.updateThermalVibration,
-          buildPdb3dScene: pdbMod.buildPdb3dScene
+          buildPdb3dScene: pdbMod.buildPdb3dScene,
+          getPdb3dTopologyKey: pdbMod.getPdb3dTopologyKey,
+          updatePdb3dState: pdbMod.updatePdb3dState,
+          highlightPdbResidue: pdbMod.highlightPdbResidue
         };
       }
       if (!shell3d) {
@@ -340,6 +368,20 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           ariaLabel: 'Palco 3D interativo de estrutura proteica — arraste para girar ou use as setas do teclado',
           showReprColor: true
         });
+        const hudEl = stage3dEl.querySelector('.three-stage-hud');
+        if (hudEl && !beta3dBtn) {
+          beta3dBtn = document.createElement('button');
+          beta3dBtn.type = 'button';
+          beta3dBtn.id = 'prot-3d-beta-btn';
+          beta3dBtn.className = 'beta-btn-mini';
+          beta3dBtn.hidden = true;
+          beta3dBtn.textContent = 'β: Antiparalela';
+          beta3dBtn.addEventListener('click', () => {
+            st.betaMode = st.betaMode === 'anti' ? 'para' : 'anti';
+            renderSvg();
+          });
+          hudEl.insertBefore(beta3dBtn, shell3d.labelsBtn || null);
+        }
         shell3d.reprSel?.addEventListener('change', () => { st.repr3d = shell3d.reprSel.value || 'cartoon'; render3dScene(); });
         shell3d.colorSel?.addEventListener('change', () => { st.color3d = shell3d.colorSel.value || 'chem'; render3dScene(); });
         shell3d.labelsBtn?.addEventListener('click', () => {
@@ -370,6 +412,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           onThemeOrLevelChange: () => {
             matBank3d?.dispose?.();
             matBank3d = null;
+            lastTopoKey3d = '';
             render3dScene();
           },
           onPick: (meta) => {
@@ -378,9 +421,9 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
               const aa = st.lastResidues[meta.resIdx];
               if (aa && onInspectAa) {
                 onInspectAa({
-                  pos: meta.resIdx + 1,
+                  position: meta.resIdx + 1,
+                  abbr: aa.abbr || aa.code3 || aa.aa,
                   aa: aa.aa,
-                  code3: aa.code3 || aa.aa,
                   name: aa.name || aa.aa,
                   type: aa.type || 'Apolar',
                   kd: aa.kd ?? 0,
@@ -389,6 +432,9 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
                 });
                 return;
               }
+            }
+            if (meta.kind === 'pdb' && Number.isInteger(meta.resIdx)) {
+              threeMods?.highlightPdbResidue?.(stage3d?.getSceneGroup?.(), meta.resIdx);
             }
             stage3d?.showInspector?.({
               title: meta.title || meta.label || '',
@@ -545,9 +591,10 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   });
 
   presetSel?.addEventListener('change', () => {
+    st.loadedPdb = null;
     st.preset = presetSel.value || 'workbench';
     resetDenatState();
-    if (st.preset === 'hemoglobin') st.forceHbS = false;
+    if (st.preset === 'hemoglobin') { st.forceHbS = false; st.allostericT = 0; }
     renderSvg();
   });
 
