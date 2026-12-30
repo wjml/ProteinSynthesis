@@ -309,6 +309,7 @@ export function initAtlasStudio({
     if ($('atlas-side-progress')) $('atlas-side-progress').textContent = `${visitedSet.size} / ${total} caps`;
     if ($('atlas-side-prog-fill')) $('atlas-side-prog-fill').style.width = `${Math.round((visitedSet.size / total) * 100)}%`;
     if ($('atlas-prev-btn')) $('atlas-prev-btn').disabled = idx === 0;
+    if ($('atlas-rail-prev-btn')) $('atlas-rail-prev-btn').disabled = idx === 0;
     const nextBtn = $('atlas-next-btn');
     if (nextBtn) {
       nextBtn.disabled = false;
@@ -317,6 +318,15 @@ export function initAtlasStudio({
         ? 'Ir para Avaliação Completa <i class="fas fa-graduation-cap" aria-hidden="true"></i>'
         : 'Próximo Capítulo <i class="fas fa-arrow-right" aria-hidden="true"></i>';
       hydrateIcons(nextBtn);
+    }
+    const railNextBtn = $('atlas-rail-next-btn');
+    if (railNextBtn) {
+      railNextBtn.disabled = false;
+      railNextBtn.dataset.action = isLast ? 'evaluation' : 'next';
+      railNextBtn.innerHTML = isLast
+        ? 'Avaliação <i class="fas fa-graduation-cap" aria-hidden="true"></i>'
+        : 'Próximo <i class="fas fa-arrow-right" aria-hidden="true"></i>';
+      hydrateIcons(railNextBtn);
     }
     if ($('notebook-ch-tag')) $('notebook-ch-tag').textContent = `Cap. ${idx + 1}`;
     if ($('notebook-prompt-hint')) $('notebook-prompt-hint').textContent = meta.hint;
@@ -380,24 +390,22 @@ export function initAtlasStudio({
     },
     '<i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir Resumo'
   );
-  $('atlas-jump-notebook-btn')?.addEventListener('click', () => {
-    $('atlas-sidebar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => $('notebook-input')?.focus({ preventScroll: true }), 350);
-  });
-
-  $('atlas-prev-btn')?.addEventListener('click', () => {
+  const goPrevChapter = () => {
     const idx = ATLAS_CHAPTER_ORDER.indexOf(currentAtlasCh);
     if (idx > 0) selectAtlasChapter(ATLAS_CHAPTER_ORDER[idx - 1]);
-  });
-  $('atlas-next-btn')?.addEventListener('click', () => {
-    const nextBtn = $('atlas-next-btn');
-    if (nextBtn?.dataset.action === 'evaluation') {
+  };
+  const goNextChapter = (btn) => {
+    if (btn?.dataset.action === 'evaluation') {
       setMode('evaluation');
       return;
     }
     const idx = ATLAS_CHAPTER_ORDER.indexOf(currentAtlasCh);
     if (idx < ATLAS_CHAPTER_ORDER.length - 1) selectAtlasChapter(ATLAS_CHAPTER_ORDER[idx + 1]);
-  });
+  };
+  $('atlas-prev-btn')?.addEventListener('click', goPrevChapter);
+  $('atlas-rail-prev-btn')?.addEventListener('click', goPrevChapter);
+  $('atlas-next-btn')?.addEventListener('click', () => goNextChapter($('atlas-next-btn')));
+  $('atlas-rail-next-btn')?.addEventListener('click', () => goNextChapter($('atlas-rail-next-btn')));
   const hasDeepCh = new URLSearchParams(window.location.search).has('ch');
   const savedLastCh = getPref('proteinSynthesis.atlasLastChapter', '');
   selectAtlasChapter(!hasDeepCh && ATLAS_CHAPTER_ORDER.includes(savedLastCh) ? savedLastCh : 'dogma');
@@ -530,7 +538,7 @@ export function initAtlasStudio({
   let cytoPhase = 'meiosis2';
   const getAtlasCyto3dPayload = () => {
     const mode = cytoMode === 'philadelphia' ? 'philadelphia' : (cytoMode === 'robertsonian' ? 'robertsonian' : (cytoMode === 'mitosis' ? 'mitosis' : 'meiosis'));
-    const nondisjunction = cytoMode === 'ndj1' ? 'm1' : (cytoMode === 'ndj2' ? 'm2' : false);
+    const nondisjunction = (cytoMode === 'm1' || cytoMode === 'ndj1') ? 'm1' : ((cytoMode === 'm2' || cytoMode === 'ndj2') ? 'm2' : false);
     return { mode, phase: cytoPhase, nondisjunction };
   };
   const syncCyto = () => {

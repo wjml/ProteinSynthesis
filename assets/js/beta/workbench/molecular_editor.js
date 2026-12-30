@@ -82,7 +82,10 @@ export async function renderSnapshotsList({ $, listRecords, pushUndoSnapshot, st
   if (!host) return;
   host.textContent = '';
   if (!list.length) {
-    host.textContent = 'Nenhuma sequência salva ainda.';
+    const p = document.createElement('p');
+    p.className = 'ins-empty-notice u-m-0';
+    p.textContent = 'Nenhuma sequência salva ainda.';
+    host.appendChild(p);
     return;
   }
   list.slice(0, 6).forEach((snap) => {

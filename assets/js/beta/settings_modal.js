@@ -43,7 +43,7 @@ import {
 
 const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
 const ALLOWED_BACKUP_PREF_KEYS = new Set(
-  'themeFamily theme cbSafe fontScale reduceMotion readingComfort soundFx ttsRate betaLayer betaMode inspectorMode defaultCodingMode defaultGeneticCode translationMode defaultCompareWt showRecentSeqs hydroWindow animSpeedMult studioDefaultOrg autoCheckpoint poeMode enemTimerMode projectorMode answerCurtain basicTourDismissed missionsDone atlasVisited atlasQuickChecks casesDone enemBest evalHistory recentSeqs docenteQrBase uiMode telemetryOptOut classCode'
+  'themeFamily theme cbSafe fontScale reduceMotion readingComfort soundFx ttsRate betaLayer betaMode inspectorMode defaultCodingMode defaultGeneticCode translationMode defaultCompareWt showRecentSeqs hydroWindow animSpeedMult studioDefaultOrg autoCheckpoint poeMode enemTimerMode projectorMode answerCurtain basicTourDismissed welcomeTourSeen seenModuleGuides missionsDone atlasVisited atlasQuickChecks casesDone enemBest evalHistory recentSeqs docenteQrBase uiMode telemetryOptOut classCode'
     .split(' ').map((k) => `proteinSynthesis.${k}`)
 );
 

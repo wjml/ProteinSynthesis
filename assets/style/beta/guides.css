@@ -1,3 +1,4 @@
+@layer components {
 /* ProteinSynthesis Beta 3.0 — Central de Guias (Guia Completo, 17 Mini-Guias & Portal da Básica) */
 
 .guides-dialog {
@@ -619,4 +620,5 @@ body.reduce-motion .ps-tour-card {
   .ps-tour-card {
     transition: none;
   }
+}
 }

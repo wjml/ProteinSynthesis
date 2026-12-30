@@ -575,8 +575,9 @@ export function computeAdvancedBioMetrics(analysis) {
  * Calcula Uso Relativo de Códons Sinônimos (RSCU) para os códons traduzidos na sequência.
  * RSCU = (observado do códon) / (esperado uniforme entre os k sinônimos do aminoácido).
  */
-export function computeCodonUsageRscu(analysis) {
-  const codons = (analysis?.codons || []).filter(c => c.abbr && c.abbr !== 'STOP');
+export function computeCodonUsageRscu(analysis, overrideCodons = null) {
+  const src = Array.isArray(overrideCodons) ? overrideCodons : (analysis?.codons || []);
+  const codons = src.filter(c => c && c.codon && c.abbr && c.abbr !== 'STOP');
   if (!codons.length) return [];
   const table = getCodonTable(analysis?.geneticCode || 'standard');
   const synCountsByAa = {};

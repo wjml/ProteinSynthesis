@@ -232,8 +232,14 @@ async function refreshWorkbench() {
       const el = $(id);
       if (el) el.textContent = '—';
     });
-    if ($('ins-restriction-box')) $('ins-restriction-box').textContent = 'Nenhum sítio de corte detectado.';
-    if ($('ins-rscu-box')) $('ins-rscu-box').textContent = '—';
+    if ($('ins-restriction-box')) {
+      $('ins-restriction-box').classList.add('ins-empty-notice');
+      $('ins-restriction-box').textContent = 'Nenhum sítio de corte detectado.';
+    }
+    if ($('ins-rscu-box')) {
+      $('ins-rscu-box').classList.remove('is-rscu-notice', 'ins-empty-notice');
+      $('ins-rscu-box').textContent = '—';
+    }
     renderCompositionChart($('ins-comp-chart'), []);
     return;
   }
@@ -555,31 +561,40 @@ async function refreshWorkbench() {
   if (restBox) {
     const dig = scanRestrictionSites(cur.complementDna || '');
     if (dig.hits.length) {
+      restBox.classList.remove('ins-empty-notice');
       const hitList = dig.hits.map(h => `${h.enzyme} (${h.site} @ nt ${h.start}, ${h.overhang})`).join(' · ');
       restBox.textContent = `${hitList} | Fragmentos (gel): ${dig.fragments.join(' + ')} pb`;
     } else {
+      restBox.classList.add('ins-empty-notice');
       restBox.textContent = 'Nenhum sítio palindrômico clássico (EcoRI/BamHI/HindIII/PstI/XbaI/SalI/SmaI/NotI) detectado.';
     }
   }
   const rscuBox = $('ins-rscu-box');
   if (rscuBox) {
-    const codonCount = cur.protein.length;
+    const orfCodons = (orfMeta && orfMeta.hasOrf && Array.isArray(orfMeta.protein) && orfMeta.protein.length)
+      ? orfMeta.protein
+      : null;
+    const senseCodons = orfCodons || (cur.codons || []).filter(c => c.abbr && c.abbr !== 'STOP');
+    const codonCount = senseCodons.length;
     if (codonCount === 0) {
-      rscuBox.classList.remove('is-rscu-notice');
+      rscuBox.classList.remove('is-rscu-notice', 'ins-empty-notice');
       rscuBox.textContent = '—';
-    } else if (codonCount < 50) {
-      rscuBox.classList.add('is-rscu-notice');
-      rscuBox.textContent = `Amostra curta (${codonCount} códons) — RSCU robusto requer ≥50 códons.`;
+    } else if (codonCount < 15) {
+      rscuBox.classList.add('is-rscu-notice', 'ins-empty-notice');
+      rscuBox.textContent = `Amostra curta (${codonCount} códons) — RSCU requer ≥15 códons.`;
     } else {
-      const rscu = computeCodonUsageRscu(cur);
-      rscuBox.classList.remove('is-rscu-notice');
-      rscuBox.textContent = rscu.length
-        ? rscu.slice(0, 8).map(r => `${r.codon}(${r.abbr}): ${r.rscu}`).join(' · ')
+      const rscu = computeCodonUsageRscu(cur, senseCodons);
+      rscuBox.classList.remove('is-rscu-notice', 'ins-empty-notice');
+      const topStr = rscu.slice(0, 8).map(r => `${r.codon}(${r.abbr}): ${r.rscu}`).join(' · ');
+      rscuBox.textContent = topStr
+        ? (codonCount < 50 ? `${topStr} (n=${codonCount})` : topStr)
         : '—';
     }
   }
   renderCompositionChart($('ins-comp-chart'), activeProtein);
 
+  const winAaStart = Math.floor(winStart / 3);
+  const winAaEnd = Math.ceil(winEnd / 3);
   const activeHydro = (orfMeta && orfMeta.hasOrf)
     ? activeProtein.map(p => ({ pos: p.position, abbr: p.abbr, kd: p.kd }))
     : (isWindowed ? cur.biochemistry.hydropathyProfile.slice(winAaStart, winAaEnd) : cur.biochemistry.hydropathyProfile);
@@ -983,12 +998,6 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     setPref('proteinSynthesis.translationMode', next);
     if (next === 'fragment') state.selectedOrfFrame = null;
     window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail: { translationMode: next } }));
-  });
-  $('wb-basic-reopen-tour-btn')?.addEventListener('click', () => {
-    setPref('proteinSynthesis.basicTourDismissed', '0');
-    const card = $('wb-basic-tour-card');
-    if (card) card.hidden = false;
-    $('wb-basic-reopen-tour-btn').hidden = true;
   });
   window.addEventListener('beta:settings-changed', (ev) => {
     const d = ev?.detail || {};

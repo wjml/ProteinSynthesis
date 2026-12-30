@@ -1,3 +1,4 @@
+@layer components {
 /* ProteinSynthesis Beta 3.0 — Laboratórios Avançados (Sanger, qPCR, Regulação, Clínica, Split Labs & Missões) */
 
 .sanger-stage-card {
@@ -90,12 +91,6 @@
   margin: 6px 0 0;
   font-size: var(--text-xs);
   color: var(--muted);
-}
-
-.atlas-tabs-shell .mendel-mode-tabs {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin-bottom: 0;
 }
 
 .hw-legend {
@@ -493,4 +488,4 @@ body:not([data-layer="advanced"]) .crispr-donor-row > #crispr-donor-input {
   gap: 6px;
   margin: 0 0 10px;
 }
-
+}

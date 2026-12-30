@@ -335,3 +335,95 @@ body.embed-mode .beta-main {
 .wb-pop-base.is-current { outline: 2px solid var(--fg); outline-offset: 1px; }
 .wb-pop-actions .is-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
 .wb-pop-actions .is-danger:hover { background: var(--danger-soft); }
+
+/* Estados vazios padronizados & Cabeçalhos de Módulos (eager para 0 layout shift) */
+.ins-empty-notice {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--surface-alt);
+  border: 1px dashed var(--border);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.snapshots-list {
+  margin-top: 6px;
+}
+
+.guide-ctx-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.lab-head-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.lab-head-title-row > h2,
+.lab-panel > .beta-card > .wb-section-head .lab-head-title-row > h2 {
+  margin: 0 auto 0 0;
+  min-width: 0;
+}
+
+.lab-panel > .beta-card > .wb-section-head {
+  align-items: flex-start;
+}
+
+/* Sugestão sutil flutuante de primeira visita (app e por módulo) */
+.ps-onboarding-hint {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: var(--z-popover);
+  max-width: min(440px, calc(100vw - 28px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-elevated) 94%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--accent-border);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-xs);
+  color: var(--fg);
+}
+
+.ps-onboarding-hint[hidden] {
+  display: none !important;
+}
+
+.ps-hint-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.35;
+}
+
+.ps-hint-text i {
+  color: var(--accent);
+}
+
+.ps-hint-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.ps-hint-actions .beta-btn-primary {
+  min-height: 26px;
+  padding: 3px 9px;
+  font-size: var(--text-xs);
+}

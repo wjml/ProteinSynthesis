@@ -205,13 +205,6 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
         delete el.dataset.curtainInert;
       });
     }
-    const btn = $('beta-curtain-btn');
-    const icon = $('beta-curtain-icon');
-    if (btn) btn.setAttribute('aria-pressed', String(flag));
-    if (icon) {
-      icon.className = flag ? 'fas fa-eye-slash' : 'fas fa-eye';
-      hydrateIconEl(icon);
-    }
     const remCurtain = $('projector-remote-curtain');
     if (remCurtain) {
       remCurtain.setAttribute('aria-pressed', String(flag));
@@ -225,8 +218,6 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     document.body.classList.toggle('projector-mode', flag);
     const btn = $('beta-projector-btn');
     if (btn) btn.setAttribute('aria-pressed', String(flag));
-    const curtainBtn = $('beta-curtain-btn');
-    if (curtainBtn) curtainBtn.hidden = !flag;
     if (flag) {
       const remote = ensureProjectorRemote();
       remote.hidden = false;
@@ -249,9 +240,6 @@ export function createDisplayController({ onThemeChange, onColorblindChange } = 
     });
     $('beta-projector-btn')?.addEventListener('click', () => {
       applyProjectorMode(!document.body.classList.contains('projector-mode'));
-    });
-    $('beta-curtain-btn')?.addEventListener('click', () => {
-      applyAnswerCurtain(!document.body.classList.contains('projector-curtain'));
     });
     $('beta-to-classic')?.addEventListener('click', () => setPref('proteinSynthesis.uiMode', 'classic'));
     const syncOfflineBadge = () => {

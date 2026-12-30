@@ -38,6 +38,7 @@
 </head>
 
 <body data-layer="intermediate">
+  <script src="/assets/js/beta/core/theme_boot.js"></script>
   <a href="#beta-main" class="skip-link">Pular para o conteúdo principal</a>
 
   <header class="beta-topbar">
@@ -79,11 +80,6 @@
       <button type="button" class="beta-icon-btn beta-icon-only" id="beta-projector-btn" aria-pressed="false"
         aria-label="Alternar Modo Projetor (atalho P)" title="Modo Projetor / Lousa Digital (atalho P)">
         <i class="fas fa-chalkboard-teacher" aria-hidden="true"></i>
-      </button>
-
-      <button type="button" class="beta-icon-btn beta-icon-only" id="beta-curtain-btn" aria-pressed="false"
-        hidden aria-label="Alternar Cortina de Resposta (atalho R)" title="Cortina de Resposta — oculta gabaritos na projeção (atalho R)">
-        <i class="fas fa-eye-slash" id="beta-curtain-icon" aria-hidden="true"></i>
       </button>
 
       <div class="topbar-lang-wrap">
@@ -133,20 +129,24 @@
           <div class="atlas-tabs-shell" id="atlas-tabs-shell">
             <button type="button" class="atlas-tabs-arrow is-prev" id="atlas-tabs-prev" aria-label="Rolar capítulos para a esquerda" hidden>‹</button>
             <div class="mendel-mode-tabs" id="atlas-chapter-tabs" role="tablist" aria-label="Capítulos do Atlas">
-              <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-atlas-ch="dogma">Cap. 1 · Dogma Central</button>
-              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="dna">Cap. 2 · DNA &amp; Chargaff</button>
-              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="rna">Cap. 3 · RNA &amp; Splicing</button>
-              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="codons">Cap. 4 · Código Genético</button>
-              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="diseases">Cap. 5 · Patologia Molecular</button>
-              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="crispr">Cap. 6 · CRISPR-Cas9</button>
-              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="mendel">Cap. 7 · Mendel &amp; Epistasia</button>
-              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="popgen">Cap. 8 · Populações (HW)</button>
-              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="cytogen">Cap. 9 · Citogenética</button>
-              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="regulation">Cap. 10 · Regulação &amp; NMD</button>
-              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="clinical">Cap. 11 · Genômica Clínica</button>
+              <button type="button" class="beta-btn-mini active" role="tab" aria-selected="true" data-atlas-ch="dogma"><i class="fas fa-project-diagram" aria-hidden="true"></i> Cap. 1 · Dogma Central</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="dna"><i class="fas fa-dna" aria-hidden="true"></i> Cap. 2 · DNA &amp; Chargaff</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="rna"><i class="fas fa-cut" aria-hidden="true"></i> Cap. 3 · RNA &amp; Splicing</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="codons"><i class="fas fa-table" aria-hidden="true"></i> Cap. 4 · Código Genético</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="diseases"><i class="fas fa-vial" aria-hidden="true"></i> Cap. 5 · Patologia Molecular</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="crispr"><i class="fas fa-crosshairs" aria-hidden="true"></i> Cap. 6 · CRISPR-Cas9</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="mendel"><i class="fas fa-seedling" aria-hidden="true"></i> Cap. 7 · Mendel &amp; Epistasia</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="popgen"><i class="fas fa-chart-line" aria-hidden="true"></i> Cap. 8 · Populações (HW)</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="cytogen"><i class="fas fa-th-large" aria-hidden="true"></i> Cap. 9 · Citogenética</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="regulation"><i class="fas fa-layer-group" aria-hidden="true"></i> Cap. 10 · Regulação &amp; NMD</button>
+              <button type="button" class="beta-btn-mini" role="tab" aria-selected="false" data-atlas-ch="clinical"><i class="fas fa-microscope" aria-hidden="true"></i> Cap. 11 · Genômica Clínica</button>
             </div>
             <button type="button" class="atlas-tabs-arrow is-next" id="atlas-tabs-next" aria-label="Rolar capítulos para a direita" hidden>›</button>
           </div>
+          <nav class="atlas-toc-pager" aria-label="Navegação rápida entre capítulos">
+            <button type="button" class="beta-btn-mini" id="atlas-rail-prev-btn"><i class="fas fa-arrow-left" aria-hidden="true"></i> Anterior</button>
+            <button type="button" class="beta-btn-mini" id="atlas-rail-next-btn">Próximo <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+          </nav>
         </nav>
         <article class="atlas-article">
           <div class="atlas-utility-bar">
@@ -158,7 +158,6 @@
               <button type="button" class="beta-btn-mini" data-peel-btn="meso" aria-pressed="false">Meso</button>
               <button type="button" class="beta-btn-mini active" data-peel-btn="micro" aria-pressed="true">Micro</button>
             </div>
-            <button type="button" class="beta-btn-mini atlas-jump-nb-btn" id="atlas-jump-notebook-btn"><i class="fas fa-book" aria-hidden="true"></i> Anotações ↓</button>
           </div>
 
           <div id="atlas-ch-dogma" class="atlas-chapter">
@@ -727,10 +726,6 @@
               <i class="fas fa-save" aria-hidden="true"></i>
               <span>Salvar Nota (<span id="notebook-ch-tag">Cap. 1</span>)</span>
             </button>
-            <div class="notebook-cer-actions u-mt-6">
-              <button type="button" class="beta-btn-mini" id="notebook-cer-tpl-btn" title="Inserir modelo científico CER (Afirmação, Evidência, Raciocínio)">Modelo CER</button>
-              <button type="button" class="beta-btn-mini" id="notebook-export-md-btn" title="Exportar caderno CER completo em Markdown (.md)">Exportar .md</button>
-            </div>
             <details class="notebook-reflect">
               <summary class="muted-text u-fs-78"><i class="fas fa-lightbulb" aria-hidden="true"></i> Sugestão de reflexão</summary>
               <p id="notebook-prompt-hint" class="muted-text u-fs-78">Registre hipóteses sobre o capítulo atual (salvo localmente neste navegador, mesmo offline).</p>
@@ -851,30 +846,6 @@
           </div>
           <button type="button" class="wb-inspector-edge-tab side-edge-tab is-right" id="wb-inspector-expand-btn" aria-label="Abrir painel lateral (Inspector)" title="Abrir painel lateral (Inspector)">‹</button>
           <div id="lab-panel-molecular" class="lab-panel">
-            <section class="beta-card wb-basic-tour-card" id="wb-basic-tour-card" hidden aria-label="Portal de Guias e Início Guiado">
-              <div class="wb-tour-head">
-                <div>
-                  <div class="card-kicker">Central de Guias · Nível Básico</div>
-                  <p class="wb-tour-desc">Aprenda na prática com o <strong>Tour Guiado Interativo</strong> (piloto automático) ou consulte o manual completo:</p>
-                </div>
-                <div class="wb-tour-dismiss">
-                  <button type="button" class="beta-btn-mini" id="wb-tour-dismiss-btn">Não mostrar novamente</button>
-                  <button type="button" class="beta-btn-mini" id="wb-tour-close-btn" aria-label="Ocultar roteiro nesta sessão">✕</button>
-                </div>
-              </div>
-              <div class="wb-tour-primary-row">
-                <button type="button" class="beta-btn-primary" id="wb-tour-interactive-btn" data-tour-start="essential"><i class="fas fa-play" aria-hidden="true"></i> Iniciar Tour Interativo</button>
-                <button type="button" class="beta-btn-mini" id="wb-tour-full-guide-btn" data-guide-open="full"><i class="fas fa-book-open" aria-hidden="true"></i> Guia Completo</button>
-                <button type="button" class="beta-btn-mini" id="wb-tour-mod-guide-btn" data-guide-open="molecular"><i class="fas fa-microscope" aria-hidden="true"></i> Guia deste Módulo</button>
-              </div>
-              <div class="wb-tour-quick-row">
-                <button type="button" class="beta-btn-mini" id="wb-tour-load-hbs-btn"><i class="fas fa-vial" aria-hidden="true"></i> Testar HbS</button>
-                <button type="button" class="beta-btn-mini" data-tour-go="atlas">1. Atlas Cap. 1</button>
-                <button type="button" class="beta-btn-mini" data-tour-go="missions">2. Missões Práticas</button>
-                <button type="button" class="beta-btn-mini" data-tour-go="dogma">3. Dogma Central</button>
-                <button type="button" class="beta-btn-mini" data-tour-go="structure">4. Estrutura (1ª–4ª)</button>
-              </div>
-            </section>
             <div class="beta-card">
               <div class="wb-header-row">
                 <div class="wb-title-group">
@@ -973,7 +944,6 @@
                     </div>
                   </details>
                   <button type="button" class="beta-btn-mini" id="wb-translation-mode-btn" aria-pressed="false" title="Alternar entre tradução ribossomal (exige códon de início AUG) e leitura livre de fragmento desde a 1ª base">Início: AUG</button>
-                  <button type="button" class="beta-btn-mini" id="wb-basic-reopen-tour-btn" data-visible-layers="basic" hidden title="Reabrir roteiro guiado do Nível Básico"><i class="fas fa-compass" aria-hidden="true"></i> Roteiro</button>
                   <button type="button" class="beta-btn-mini guide-ctx-btn" data-guide-open="molecular" title="Guia prático deste módulo"><i class="fas fa-book-open" aria-hidden="true"></i> Guia</button>
                   <button type="button" class="beta-btn-mini" data-jump-atlas="dogma" title="Ler teoria correspondente no Atlas"><i class="fas fa-book" aria-hidden="true"></i> Atlas</button>
                 </div>
@@ -3357,16 +3327,17 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
           <button type="button" class="orf-frame-badge repl-bidir-mini" id="repl-bidir-mini" aria-pressed="false" aria-label="Alternar visão da bolha bidirecional entre Forquilha Direita e Forquilha Esquerda" data-visible-layers="intermediate advanced" title="Bolha bidirecional: clique para alternar visão entre Forquilha Direita e Forquilha Esquerda"></button>
         </div>
 
+        <div class="repl-mol-popover" id="repl-mol-popover" hidden role="dialog" aria-label="Detalhes moleculares">
+          <div class="repl-mol-pop-head">
+            <strong id="repl-pop-title"></strong>
+            <span class="mono repl-pop-dir" id="repl-pop-dir"></span>
+            <button type="button" class="beta-btn-mini" id="repl-pop-close" aria-label="Fechar detalhe">✕</button>
+          </div>
+          <p id="repl-pop-body"></p>
+        </div>
+
         <div class="repl-labels-col">
           <div class="repl-track-frame is-pre-fork is-pre-synth is-right-closed" id="repl-track-frame">
-            <div class="repl-mol-popover" id="repl-mol-popover" hidden role="dialog" aria-label="Detalhes moleculares">
-              <div class="repl-mol-pop-head">
-                <strong id="repl-pop-title"></strong>
-                <span class="mono repl-pop-dir" id="repl-pop-dir"></span>
-                <button type="button" class="beta-btn-mini" id="repl-pop-close" aria-label="Fechar detalhe">✕</button>
-              </div>
-              <p id="repl-pop-body"></p>
-            </div>
             <div class="repl-side-labels">
               <span class="repl-lbl-tpl is-row-tpl-top">Molde Superior <small>Parental · Fosfodiéster</small></span>
               <span class="repl-lbl-lag is-row-lag">Fita Tardia <small id="repl-sub-lag">Okazaki (4 nt) · DnaG · Pol I/III</small></span>

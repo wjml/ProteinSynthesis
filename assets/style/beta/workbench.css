@@ -451,6 +451,20 @@
   flex-wrap: wrap;
 }
 
+.wb-case-return-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  font-size: var(--text-sm);
+}
+
 .wb-section-head h2,
 .wb-section-head h3 {
   margin: 0;

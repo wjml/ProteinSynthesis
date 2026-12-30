@@ -453,8 +453,7 @@
   margin-bottom: 4px;
 }
 
-#beta-projector-btn[aria-pressed="true"],
-#beta-curtain-btn[aria-pressed="true"] {
+#beta-projector-btn[aria-pressed="true"] {
   background: var(--accent);
   color: var(--on-accent);
   border-color: var(--accent);
