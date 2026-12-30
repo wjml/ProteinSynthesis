@@ -12,7 +12,7 @@ export default defineConfig({
   },
   use: {
     baseURL: 'http://localhost:8080',
-    screenshot: 'only-on-failure',
+    screenshot: 'on',
     trace: 'retain-on-failure',
     viewport: { width: 1440, height: 900 },
   },
@@ -36,6 +36,7 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { outputFolder: 'tests/report' }],
+    ['./scripts/playwright_evidence_reporter.mjs'],
   ],
   outputFolder: 'tests/test-results',
 });

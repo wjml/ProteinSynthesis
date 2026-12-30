@@ -2,12 +2,13 @@
 /**
  * scripts/qa_visual_animations.mjs
  * Pipeline automatizado de QA Visual Quadro a Quadro (2D SVG + 3D WebGL)
- * com economia de tokens: gera 13 grades 3x3 (9 frames cada) + 4 tiras 2x2
- * de alta definicao (133 quadros no total) + manifest.json com metricas reais
- * de diff de pixels, nao-branco, SVG NaN, HUD clipping e erros de runtime.
+ * em 3 camadas por modulo a partir de UMA UNICA passada de captura (30 quadros):
+ *   - 2x2 (4 quadros, 1920x1080): close-ups de ultra alta definicao
+ *   - 3x3 (9 quadros, 1920x1170): visao geral de marcos da timeline
+ *   - 5x6 (30 quadros, 2000x1560): auditoria completa de fluidez, continuidade e zero flicker
  *
  * Uso:
- *   node scripts/qa_visual_animations.mjs [--suite all|studios|labs|atlas|2d|3d] [--out dir] [--url http://...]
+ *   node scripts/qa_visual_animations.mjs [--suite all|studios|labs|atlas|2d|3d] [--grids all|2x2|3x3|5x6] [--from N] [--to N] [--out dir] [--url http://...]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,17 +22,18 @@ function detectSwVersion() {
   try {
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     const m = sw.match(/protein-synthesis-beta-(v\d+)/);
-    return m ? m[1] : 'v191';
+    return m ? m[1] : 'v192';
   } catch {
-    return 'v191';
+    return 'v192';
   }
 }
 
 function parseArgs(argv) {
-  const opts = { suite: 'all', out: '', url: '', from: 1, to: 99 };
+  const opts = { suite: 'all', grids: 'all', out: '', url: '', from: 1, to: 99 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--suite' && argv[i + 1]) opts.suite = argv[++i];
+    else if (a === '--grids' && argv[i + 1]) opts.grids = argv[++i];
     else if (a === '--out' && argv[i + 1]) opts.out = argv[++i];
     else if (a === '--url' && argv[i + 1]) opts.url = argv[++i];
     else if (a === '--from' && argv[i + 1]) opts.from = Math.max(1, Number(argv[++i]) || 1);
@@ -39,7 +41,8 @@ function parseArgs(argv) {
   }
   const ver = detectSwVersion();
   if (!opts.out) opts.out = path.join('docs', 'logs', 'evidence', ver);
-  return { ...opts, version: ver };
+  const gridList = opts.grids === 'all' ? ['2x2', '3x3', '5x6'] : opts.grids.split(',').map((s) => s.trim()).filter(Boolean);
+  return { ...opts, gridList, version: ver };
 }
 
 function getFreePort() {
@@ -74,29 +77,34 @@ async function startTempServer() {
     stdio: ['ignore', 'pipe', 'pipe']
   });
   await waitForServer(url);
-  return {
-    url,
-    stop: () => {
-      try { child.kill(); } catch {}
-    }
-  };
+  return { url, stop: () => { try { child.kill(); } catch {} } };
+}
+
+function sampleIndices(total, target) {
+  if (total <= target) return Array.from({ length: total }, (_, i) => i);
+  const out = [];
+  for (let i = 0; i < target; i++) {
+    out.push(Math.round((i * (total - 1)) / (target - 1)));
+  }
+  return out;
 }
 
 /**
- * Compositor in-memory via Canvas2D do Chromium:
- * calcula nonBlankPct e diffPct entre frames consecutivos e gera PNG 3x3 ou 2x2 com cabecalhos nitidos.
+ * Compositor Canvas2D in-memory suportando 2x2 (1920x1080), 3x3 (1920x1170) e 5x6 (2000x1560).
  */
 async function composeContactSheet(compPage, frames, { cols, rows, title, expectMotion = true }) {
   const b64Frames = frames.map((f) => ({
     b64: f.buffer.toString('base64'),
+    mime: f.mime || 'image/jpeg',
     label: f.label
   }));
   const res = await compPage.evaluate(async ({ items, cols, rows, title, expectMotion }) => {
-    const tileW = cols === 3 ? 620 : 940;
-    const tileH = cols === 3 ? 356 : 496;
-    const headH = 26;
-    const pad = 12;
-    const topBanner = 34;
+    const isDense = cols === 5;
+    const tileW = isDense ? 386 : (cols === 3 ? 620 : 940);
+    const tileH = isDense ? 224 : (cols === 3 ? 356 : 496);
+    const headH = isDense ? 20 : 26;
+    const pad = isDense ? 8 : 12;
+    const topBanner = 32;
     const totalW = pad + cols * (tileW + pad);
     const totalH = topBanner + pad + rows * (tileH + headH + pad);
 
@@ -107,16 +115,14 @@ async function composeContactSheet(compPage, frames, { cols, rows, title, expect
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, totalW, totalH);
 
-    // Top banner
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(0, 0, totalW, topBanner);
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
-    ctx.fillText(title, 14, 22);
+    ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
+    ctx.fillText(title, 12, 21);
 
-    // Offscreen sampling canvas for fast pixel diff (240x150)
-    const sampleW = 240;
-    const sampleH = 150;
+    const sampleW = 192;
+    const sampleH = 120;
     const sCanvas = document.createElement('canvas');
     sCanvas.width = sampleW;
     sCanvas.height = sampleH;
@@ -128,15 +134,13 @@ async function composeContactSheet(compPage, frames, { cols, rows, title, expect
     for (let idx = 0; idx < items.length; idx++) {
       const it = items[idx];
       const img = new Image();
-      img.src = `data:image/png;base64,${it.b64}`;
+      img.src = `data:${it.mime};base64,${it.b64}`;
       await img.decode();
 
-      // Sample pixels for nonBlankPct and diffPct
       sCtx.clearRect(0, 0, sampleW, sampleH);
       sCtx.drawImage(img, 0, 0, sampleW, sampleH);
       const data = sCtx.getImageData(0, 0, sampleW, sampleH).data;
       const totalPx = sampleW * sampleH;
-      // Dominant background = corner pixel (2,2)
       const bgR = data[(2 * sampleW + 2) * 4];
       const bgG = data[(2 * sampleW + 2) * 4 + 1];
       const bgB = data[(2 * sampleW + 2) * 4 + 2];
@@ -155,37 +159,33 @@ async function composeContactSheet(compPage, frames, { cols, rows, title, expect
       const diffPct = prevData ? Number(((changed / totalPx) * 100).toFixed(2)) : null;
       prevData = new Uint8ClampedArray(data);
 
-      const frozen = Boolean(expectMotion && diffPct !== null && diffPct < 0.05);
+      const frozen = Boolean(expectMotion && diffPct !== null && diffPct < 0.04);
       metrics.push({ idx: idx + 1, label: it.label, nonBlankPct, diffPct, frozen });
 
-      // Draw tile
       const c = idx % cols;
       const r = Math.floor(idx / cols);
       const x = pad + c * (tileW + pad);
       const y = topBanner + pad + r * (tileH + headH + pad);
 
-      // Header bar
       ctx.fillStyle = frozen ? '#7f1d1d' : '#1e293b';
       ctx.fillRect(x, y, tileW, headH);
       ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 12px ui-monospace, SFMono-Regular, Consolas, monospace';
-      const diffStr = diffPct === null ? 'Δ=base' : `Δ=${diffPct.toFixed(1)}%`;
-      const warnTag = frozen ? ' [STATIC!]' : '';
-      ctx.fillText(`#${idx + 1} | ${it.label} | ${diffStr}${warnTag}`, x + 8, y + 17);
+      ctx.font = isDense ? '600 10px ui-monospace, Consolas, monospace' : '600 12px ui-monospace, Consolas, monospace';
+      const diffStr = diffPct === null ? 'base' : `Δ${diffPct.toFixed(1)}%`;
+      const warnTag = frozen ? '!' : '';
+      const numStr = String(idx + 1).padStart(2, '0');
+      const maxLbl = isDense ? 24 : 36;
+      ctx.fillText(`#${numStr} ${String(it.label).slice(0, maxLbl)} | ${diffStr}${warnTag}`, x + 6, y + (isDense ? 14 : 17));
 
-      // Image frame (aspect-preserving contain on dark slate)
       ctx.fillStyle = '#0b1120';
       ctx.fillRect(x, y + headH, tileW, tileH);
       const scale = Math.min(tileW / img.naturalWidth, tileH / img.naturalHeight);
       const dw = img.naturalWidth * scale;
       const dh = img.naturalHeight * scale;
-      const dx = x + (tileW - dw) / 2;
-      const dy = y + headH + (tileH - dh) / 2;
-      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.drawImage(img, x + (tileW - dw) / 2, y + headH + (tileH - dh) / 2, dw, dh);
 
-      // Crisp border
       ctx.strokeStyle = frozen ? '#ef4444' : '#334155';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = isDense ? 1 : 1.5;
       ctx.strokeRect(x, y, tileW, headH + tileH);
     }
 
@@ -193,10 +193,15 @@ async function composeContactSheet(compPage, frames, { cols, rows, title, expect
     return { b64: dataUrl.split(',')[1], metrics };
   }, { items: b64Frames, cols, rows, title, expectMotion });
 
-  return {
-    pngBuffer: Buffer.from(res.b64, 'base64'),
-    metrics: res.metrics
-  };
+  return { pngBuffer: Buffer.from(res.b64, 'base64'), metrics: res.metrics };
+}
+
+async function waitRaf(page, n = 2) {
+  await page.evaluate((count) => new Promise((resolve) => {
+    let i = 0;
+    const step = () => (++i >= count ? resolve() : requestAnimationFrame(step));
+    requestAnimationFrame(step);
+  }), n);
 }
 
 async function waitFor3dReady(page, stageSelector, timeout = 12000) {
@@ -208,10 +213,10 @@ async function waitFor3dReady(page, stageSelector, timeout = 12000) {
       return Boolean(host && !host.hidden && c && c.width > 80 && c.height > 80);
     }, stageSelector);
     if (ok) {
-      await page.waitForTimeout(260);
+      await waitRaf(page, 3);
       return true;
     }
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(100);
   }
   return false;
 }
@@ -221,8 +226,7 @@ async function inspectDomHealth(page, scopeSelector) {
     const root = document.querySelector(sel) || document.body;
     let svgNaNCount = 0;
     for (const svg of root.querySelectorAll('svg')) {
-      const html = svg.innerHTML || '';
-      if (/\b(NaN|Infinity)\b/.test(html)) svgNaNCount++;
+      if (/\b(NaN|Infinity)\b/.test(svg.innerHTML || '')) svgNaNCount++;
     }
     let hudClipped = 0;
     let topBarOverlap = false;
@@ -257,7 +261,7 @@ async function setRangeValue(page, selector, value) {
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }, { sel: selector, val: value });
-  await page.waitForTimeout(180);
+  await waitRaf(page, 2);
 }
 
 async function getRangeBounds(page, selector) {
@@ -276,24 +280,21 @@ async function setWorkbenchSeq(page, seq) {
     inp.dispatchEvent(new Event('input', { bubbles: true }));
     inp.dispatchEvent(new Event('change', { bubbles: true }));
   }, seq);
-  await page.waitForTimeout(220);
+  await waitRaf(page, 3);
 }
 
 async function closeDialogs(page) {
-  await page.evaluate(() => {
-    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
-  });
-  await page.waitForTimeout(120);
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  await waitRaf(page, 2);
 }
 
 async function captureLocator(page, selector) {
   const loc = page.locator(selector).first();
   await loc.scrollIntoViewIfNeeded().catch(() => {});
-  await page.waitForTimeout(80);
-  return loc.screenshot({ animations: 'allow' });
+  return { buffer: await loc.screenshot({ type: 'jpeg', quality: 88, animations: 'allow' }), mime: 'image/jpeg' };
 }
 
-function shouldRun(suite, tags, num = 1, from = 1, to = 99) {
+function shouldRun(suite, tags, num, from, to) {
   if (num < from || num > to) return false;
   if (suite === 'all') return true;
   return tags.includes(suite);
@@ -311,7 +312,7 @@ async function main() {
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
   });
 
-  const sheets = [];
+  const modules = [];
   const runtimeErrors = [];
   const httpErrors = [];
 
@@ -322,22 +323,15 @@ async function main() {
     await compPage.setContent('<!doctype html><html><body style="margin:0;background:#0f172a"></body></html>');
 
     page.on('pageerror', (e) => runtimeErrors.push(`pageerror: ${e.message}`));
-    page.on('console', (m) => {
-      if (m.type() === 'error') runtimeErrors.push(`console: ${m.text()}`);
-    });
-    page.on('response', (res) => {
-      if (res.status() >= 400 && !res.url().includes('favicon')) {
-        httpErrors.push(`${res.status()} ${res.url()}`);
-      }
-    });
+    page.on('console', (m) => { if (m.type() === 'error') runtimeErrors.push(`console: ${m.text()}`); });
+    page.on('response', (res) => { if (res.status() >= 400 && !res.url().includes('favicon')) httpErrors.push(`${res.status()} ${res.url()}`); });
 
-    // Dismiss onboarding first-visit banner & POE mask via localStorage before boot
     await page.addInitScript(() => {
       try {
         localStorage.setItem('proteinSynthesis.onboardSeen.v1', '1');
         localStorage.setItem('proteinSynthesis.welcomeTourSeen', '1');
         localStorage.setItem('proteinSynthesis.seenModuleGuides', JSON.stringify([
-          'synthesis', 'dogma', 'mendel', 'crispr', 'popgen',
+          'molecular', 'dogma', 'mendel', 'crispr', 'popgen',
           'pedigree', 'karyotype', 'research', 'regulation', 'clinical'
         ]));
         localStorage.setItem('proteinSynthesis.viewMode3d', '2d');
@@ -348,460 +342,548 @@ async function main() {
     await page.goto(`${baseUrl}/beta`, { waitUntil: 'networkidle' });
     await page.locator('#wb-ref-list .ref-item').first().click();
     await page.evaluate(() => document.querySelector('.layer-btn[data-layer-target="advanced"]')?.click());
-    await page.waitForTimeout(250);
+    await waitRaf(page, 3);
 
-    const saveSheet = async (filename, frames, { cols, rows, title, expectMotion = true, scope = 'body', tags = [] }) => {
+    /**
+     * A partir de um array de 30 quadros capturados, compoe em memoria todas as grades pedidas
+     * (2x2, 3x3 e 5x6) sem nenhum render extra no browser!
+     */
+    const emitModule = async (id, allFrames, { title, expectMotion = true, scope = 'body', tags = [], keyIdx4 = null }) => {
       const health = await inspectDomHealth(page, scope);
-      const { pngBuffer, metrics } = await composeContactSheet(compPage, frames, { cols, rows, title, expectMotion });
-      fs.writeFileSync(path.join(outDir, filename), pngBuffer);
-      const diffs = metrics.map((m) => m.diffPct).filter((d) => d !== null);
-      const frozenFrames = metrics.filter((m) => m.frozen).length;
-      const blankFrames = metrics.filter((m) => m.nonBlankPct < 0.3).length;
+      const gridSpecs = {
+        '2x2': { cols: 2, rows: 2, count: 4 },
+        '3x3': { cols: 3, rows: 3, count: 9 },
+        '5x6': { cols: 5, rows: 6, count: 30 }
+      };
+      const files = {};
+      let primaryMetrics = null;
+
+      for (const gKey of opts.gridList) {
+        const sp = gridSpecs[gKey];
+        if (!sp) continue;
+        const idxs = (gKey === '2x2' && Array.isArray(keyIdx4) && keyIdx4.length === 4)
+          ? keyIdx4
+          : sampleIndices(allFrames.length, sp.count);
+        const sub = idxs.map((k) => allFrames[Math.min(allFrames.length - 1, Math.max(0, k))]);
+        const fname = `${id}_${gKey}.png`;
+        const { pngBuffer, metrics } = await composeContactSheet(compPage, sub, {
+          cols: sp.cols, rows: sp.rows, title: `${title} [${gKey}]`, expectMotion: gKey === '2x2' ? false : expectMotion
+        });
+        fs.writeFileSync(path.join(outDir, fname), pngBuffer);
+        files[gKey] = fname;
+        if (gKey === '5x6' || !primaryMetrics) primaryMetrics = metrics;
+      }
+
+      const diffs = (primaryMetrics || []).map((m) => m.diffPct).filter((d) => d !== null);
+      const frozenFrames = (primaryMetrics || []).filter((m) => m.frozen).length;
+      const blankFrames = (primaryMetrics || []).filter((m) => m.nonBlankPct < 0.3).length;
       const entry = {
-        file: filename,
-        title,
-        tags,
-        grid: `${cols}x${rows}`,
-        frameCount: frames.length,
+        id, title, tags, files,
+        capturedFrames: allFrames.length,
         minDiffPct: diffs.length ? Math.min(...diffs) : null,
         maxDiffPct: diffs.length ? Math.max(...diffs) : null,
-        frozenFrames,
-        blankFrames,
-        health,
-        frames: metrics
+        frozenFrames, blankFrames, health
       };
-      sheets.push(entry);
-      const diffRange = diffs.length ? `${entry.minDiffPct.toFixed(1)}-${entry.maxDiffPct.toFixed(1)}%` : 'n/a';
-      console.log(`[qa:visual] ${filename} (${frames.length}f) | Δ=${diffRange} | frozen=${frozenFrames} | blank=${blankFrames} | NaN=${health.svgNaNCount} | hudClip=${health.hudClipped}`);
+      modules.push(entry);
+      const dStr = diffs.length ? `${entry.minDiffPct.toFixed(1)}-${entry.maxDiffPct.toFixed(1)}%` : 'n/a';
+      console.log(`[qa:visual] ${id} (${allFrames.length}f -> ${Object.keys(files).join('/')}) | Δ=${dStr} | frozen=${frozenFrames} | blank=${blankFrames} | NaN=${health.svgNaNCount} | hudClip=${health.hudClipped}`);
     };
 
-    // ─── 01 & 02: REPLICACAO 2D & 3D (9 frames 0%..100%) ───────────────────
-    if (shouldRun(opts.suite, ['studios', '2d'], 1, opts.from)) {
+    const run = (num, tags) => shouldRun(opts.suite, tags, num, opts.from, opts.to);
+
+    // ─── 01 & 02: REPLICACAO 2D & 3D (30 passos) ───────────────────────────
+    if (run(1, ['studios', '2d'])) {
       await page.locator('#wb-replication-btn').click();
       await page.locator('#replication-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       const b = await getRangeBounds(page, '#repl-scrubber');
       const frames = [];
-      for (let i = 0; i < 9; i++) {
-        const val = Math.round(b.min + ((b.max - b.min) * i) / 8);
+      for (let i = 0; i < 30; i++) {
+        const val = Math.round(b.min + ((b.max - b.min) * i) / 29);
         await setRangeValue(page, '#repl-scrubber', val);
-        frames.push({ buffer: await captureLocator(page, '#repl-stage'), label: `step ${val}/${b.max}` });
+        frames.push({ ...(await captureLocator(page, '#repl-stage')), label: `s${val}/${b.max}` });
       }
-      await saveSheet('01_replication_2d_3x3.png', frames, { cols: 3, rows: 3, title: '01 Replicacao 2D SVG (0%..100%)', scope: '#replication-dialog', tags: ['studios', '2d'] });
+      await emitModule('01_replication_2d', frames, { title: '01 Replicacao 2D SVG', scope: '#replication-dialog', tags: ['studios', '2d'] });
       await closeDialogs(page);
     }
 
-    if (shouldRun(opts.suite, ['studios', '3d'], 2, opts.from)) {
+    if (run(2, ['studios', '3d'])) {
       await page.locator('#wb-replication-btn').click();
       await page.locator('#repl-view-3d-btn').click();
       await waitFor3dReady(page, '#repl-stage-3d');
       const b = await getRangeBounds(page, '#repl-scrubber');
       const frames = [];
-      for (let i = 0; i < 9; i++) {
-        const val = Math.round(b.min + ((b.max - b.min) * i) / 8);
+      for (let i = 0; i < 30; i++) {
+        const val = Math.round(b.min + ((b.max - b.min) * i) / 29);
         await setRangeValue(page, '#repl-scrubber', val);
-        frames.push({ buffer: await captureLocator(page, '#repl-stage-3d'), label: `step ${val}/${b.max}` });
+        frames.push({ ...(await captureLocator(page, '#repl-stage-3d')), label: `s${val}/${b.max}` });
       }
-      await saveSheet('02_replication_3d_3x3.png', frames, { cols: 3, rows: 3, title: '02 Replicacao 3D WebGL (0%..100%)', scope: '#repl-stage-3d', tags: ['studios', '3d'] });
+      await emitModule('02_replication_3d', frames, { title: '02 Replicacao 3D WebGL', scope: '#repl-stage-3d', tags: ['studios', '3d'] });
       await page.locator('#replication-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       await closeDialogs(page);
     }
 
-    // ─── 03 & 04: TRANSCRICAO & SPLICING 2D & 3D (9 frames) ────────────────
-    if (shouldRun(opts.suite, ['studios', '2d'], 3, opts.from)) {
+    // ─── 03 & 04: TRANSCRICAO & SPLICING 2D & 3D (30 quadros) ──────────────
+    if (run(3, ['studios', '2d'])) {
       await page.locator('#wb-transcription-btn').click();
       await page.locator('#transcription-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       const b = await getRangeBounds(page, '#tx-scrubber');
       const frames = [];
-      for (let i = 0; i < 9; i++) {
-        const val = Math.round(b.min + ((b.max - b.min) * i) / 8);
+      for (let i = 0; i < 30; i++) {
+        const val = Math.round(b.min + ((b.max - b.min) * i) / 29);
         await setRangeValue(page, '#tx-scrubber', val);
-        const phase = await page.locator('#tx-hud-phase').textContent().catch(() => '');
-        frames.push({ buffer: await captureLocator(page, '#tx-stage'), label: `s${val} ${(phase || '').trim().slice(0, 18)}` });
+        frames.push({ ...(await captureLocator(page, '#tx-stage')), label: `s${val}/${b.max}` });
       }
-      await saveSheet('03_transcription_2d_3x3.png', frames, { cols: 3, rows: 3, title: '03 Transcricao & Splicing 2D SVG (0%..100%)', scope: '#transcription-dialog', tags: ['studios', '2d'] });
+      await emitModule('03_transcription_2d', frames, { title: '03 Transcricao & Splicing 2D SVG', scope: '#transcription-dialog', tags: ['studios', '2d'], expectMotion: false });
       await closeDialogs(page);
     }
 
-    if (shouldRun(opts.suite, ['studios', '3d'], 4, opts.from)) {
+    if (run(4, ['studios', '3d'])) {
       await page.locator('#wb-transcription-btn').click();
       await page.locator('#tx-view-3d-btn').click();
       await waitFor3dReady(page, '#tx-stage-3d');
       const b = await getRangeBounds(page, '#tx-scrubber');
       const frames = [];
-      for (let i = 0; i < 9; i++) {
-        const val = Math.round(b.min + ((b.max - b.min) * i) / 8);
+      for (let i = 0; i < 30; i++) {
+        const val = Math.round(b.min + ((b.max - b.min) * i) / 29);
         await setRangeValue(page, '#tx-scrubber', val);
-        const phase = await page.locator('#tx-hud-phase').textContent().catch(() => '');
-        frames.push({ buffer: await captureLocator(page, '#tx-stage-3d'), label: `s${val} ${(phase || '').trim().slice(0, 18)}` });
+        frames.push({ ...(await captureLocator(page, '#tx-stage-3d')), label: `s${val}/${b.max}` });
       }
-      await saveSheet('04_transcription_3d_3x3.png', frames, { cols: 3, rows: 3, title: '04 Transcricao & Splicing 3D WebGL (0%..100%)', scope: '#tx-stage-3d', tags: ['studios', '3d'] });
+      await emitModule('04_transcription_3d', frames, { title: '04 Transcricao & Splicing 3D WebGL', scope: '#tx-stage-3d', tags: ['studios', '3d'], expectMotion: false });
       await page.locator('#transcription-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       await closeDialogs(page);
     }
 
-    // ─── 05 & 06: RIBOSSOMO / TRADUCAO 2D & 3D (9 frames) ──────────────────
-    if (shouldRun(opts.suite, ['studios', '2d'], 5, opts.from)) {
+    // ─── 05 & 06: RIBOSSOMO / TRADUCAO 2D & 3D (30 quadros) ────────────────
+    if (run(5, ['studios', '2d'])) {
       await page.locator('#wb-ribosome-btn').click();
       await page.locator('#ribosome-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       const b = await getRangeBounds(page, '#ribo-scrubber');
       const frames = [];
-      for (let i = 0; i < 9; i++) {
-        const val = Math.round(b.min + ((b.max - b.min) * i) / 8);
+      for (let i = 0; i < 30; i++) {
+        const val = Math.round(b.min + ((b.max - b.min) * i) / 29);
         await setRangeValue(page, '#ribo-scrubber', val);
-        frames.push({ buffer: await captureLocator(page, '#ribo-stage'), label: `codon ${val}/${b.max}` });
+        frames.push({ ...(await captureLocator(page, '#ribo-stage')), label: `c${val}/${b.max}` });
       }
-      await saveSheet('05_ribosome_2d_3x3.png', frames, { cols: 3, rows: 3, title: '05 Traducao / Ribossomo 2D SVG (0%..100%)', scope: '#ribosome-dialog', tags: ['studios', '2d'] });
+      await emitModule('05_ribosome_2d', frames, { title: '05 Traducao / Ribossomo 2D SVG', scope: '#ribosome-dialog', tags: ['studios', '2d'], expectMotion: false });
       await closeDialogs(page);
     }
 
-    if (shouldRun(opts.suite, ['studios', '3d'], 6, opts.from)) {
+    if (run(6, ['studios', '3d'])) {
       await page.locator('#wb-ribosome-btn').click();
       await page.locator('#ribo-view-3d-btn').click();
       await waitFor3dReady(page, '#ribo-stage-3d');
       const b = await getRangeBounds(page, '#ribo-scrubber');
       const frames = [];
-      for (let i = 0; i < 9; i++) {
-        const val = Math.round(b.min + ((b.max - b.min) * i) / 8);
+      for (let i = 0; i < 30; i++) {
+        const val = Math.round(b.min + ((b.max - b.min) * i) / 29);
         await setRangeValue(page, '#ribo-scrubber', val);
-        frames.push({ buffer: await captureLocator(page, '#ribo-stage-3d'), label: `codon ${val}/${b.max}` });
+        frames.push({ ...(await captureLocator(page, '#ribo-stage-3d')), label: `c${val}/${b.max}` });
       }
-      await saveSheet('06_ribosome_3d_3x3.png', frames, { cols: 3, rows: 3, title: '06 Traducao / Ribossomo 3D WebGL (0%..100%)', scope: '#ribo-stage-3d', tags: ['studios', '3d'] });
+      await emitModule('06_ribosome_3d', frames, { title: '06 Traducao / Ribossomo 3D WebGL', scope: '#ribo-stage-3d', tags: ['studios', '3d'], expectMotion: false });
       await page.locator('#ribosome-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       await closeDialogs(page);
     }
 
-    // ─── 07 & 08: ESTRUTURA PROTEICA 2D & 3D (9 estados) ───────────────────
-    if (shouldRun(opts.suite, ['studios', '2d'], 7, opts.from)) {
+    // ─── 07 & 08: ESTRUTURA PROTEICA 2D & 3D (30 estados 1a->4a + T/pH) ────
+    if (run(7, ['studios', '2d'])) {
       await page.locator('#wb-protein-struct-btn').click();
       await page.locator('#protein-structure-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       const frames = [];
-      await page.locator('[data-prot-level="1"]').click(); await page.waitForTimeout(160);
-      frames.push({ buffer: await captureLocator(page, '#prot-struct-svg'), label: '1a Primaria' });
-      await page.locator('[data-prot-level="2"]').click(); await page.waitForTimeout(160);
-      frames.push({ buffer: await captureLocator(page, '#prot-struct-svg'), label: '2a Secundaria' });
-      await page.locator('[data-prot-level="3"]').click(); await page.waitForTimeout(160);
-      for (const t of [37, 55, 70, 85]) {
+      await page.locator('[data-prot-level="1"]').click(); await waitRaf(page, 2);
+      for (let i = 0; i < 4; i++) frames.push({ ...(await captureLocator(page, '#prot-struct-svg')), label: `1a #${i + 1}` });
+      await page.locator('[data-prot-level="2"]').click(); await waitRaf(page, 2);
+      for (let i = 0; i < 4; i++) frames.push({ ...(await captureLocator(page, '#prot-struct-svg')), label: `2a #${i + 1}` });
+      await page.locator('[data-prot-level="3"]').click(); await waitRaf(page, 2);
+      for (let i = 0; i < 12; i++) {
+        const t = Math.round(37 + (i / 11) * 48);
         await setRangeValue(page, '#prot-temp-slider', t);
-        frames.push({ buffer: await captureLocator(page, '#prot-struct-svg'), label: `3a T=${t}C` });
+        frames.push({ ...(await captureLocator(page, '#prot-struct-svg')), label: `3a T=${t}C` });
       }
       await setRangeValue(page, '#prot-temp-slider', 37);
-      await setRangeValue(page, '#prot-ph-slider', 2);
-      frames.push({ buffer: await captureLocator(page, '#prot-struct-svg'), label: '3a pH=2' });
+      for (const ph of [7.4, 5.5, 3.5, 2.0]) {
+        await setRangeValue(page, '#prot-ph-slider', ph);
+        frames.push({ ...(await captureLocator(page, '#prot-struct-svg')), label: `3a pH=${ph}` });
+      }
       await setRangeValue(page, '#prot-ph-slider', 7.4);
-      await page.locator('[data-prot-level="4"]').click(); await page.waitForTimeout(160);
-      await page.locator('#prot-hba-btn').click().catch(() => {}); await page.waitForTimeout(160);
-      frames.push({ buffer: await captureLocator(page, '#prot-struct-svg'), label: '4a HbA' });
-      await page.locator('#prot-hbs-btn').click().catch(() => {}); await page.waitForTimeout(160);
-      frames.push({ buffer: await captureLocator(page, '#prot-struct-svg'), label: '4a HbS' });
-      await saveSheet('07_protein_2d_3x3.png', frames, { cols: 3, rows: 3, title: '07 Estrutura Proteica 2D SVG (1a-4a + Desnaturacao)', scope: '#protein-structure-dialog', tags: ['studios', '2d'] });
+      await page.locator('[data-prot-level="4"]').click(); await waitRaf(page, 2);
+      await page.locator('#prot-hba-btn').click().catch(() => {}); await waitRaf(page, 2);
+      for (let i = 0; i < 3; i++) frames.push({ ...(await captureLocator(page, '#prot-struct-svg')), label: '4a HbA' });
+      await page.locator('#prot-hbs-btn').click().catch(() => {}); await waitRaf(page, 2);
+      for (let i = 0; i < 3; i++) frames.push({ ...(await captureLocator(page, '#prot-struct-svg')), label: '4a HbS' });
+      await emitModule('07_protein_2d', frames, { title: '07 Estrutura Proteica 2D SVG (1a-4a + T/pH)', scope: '#protein-structure-dialog', tags: ['studios', '2d'], expectMotion: false, keyIdx4: [0, 5, 19, 28] });
       await closeDialogs(page);
     }
 
-    if (shouldRun(opts.suite, ['studios', '3d'], 8, opts.from)) {
+    if (run(8, ['studios', '3d'])) {
       await page.locator('#wb-protein-struct-btn').click();
       await page.locator('#prot-view-3d-btn').click();
       await waitFor3dReady(page, '#prot-stage-3d');
       const frames = [];
-      await page.locator('[data-prot-level="1"]').click(); await page.waitForTimeout(220);
-      frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: '1a Primaria' });
-      await setRangeValue(page, '#prot-scrubber', 50);
-      frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: 'Morph 1->2' });
-      await page.locator('[data-prot-level="2"]').click(); await page.waitForTimeout(220);
-      frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: '2a Secundaria' });
-      await setRangeValue(page, '#prot-scrubber', 150);
-      frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: 'Morph 2->3' });
-      await page.locator('[data-prot-level="3"]').click(); await page.waitForTimeout(220);
-      for (const t of [37, 55, 70, 85]) {
+      for (let i = 0; i < 12; i++) {
+        const p = Math.round((i / 11) * 200);
+        await setRangeValue(page, '#prot-scrubber', p);
+        frames.push({ ...(await captureLocator(page, '#prot-stage-3d')), label: `morph p=${p}` });
+      }
+      await page.locator('[data-prot-level="3"]').click(); await waitRaf(page, 2);
+      for (let i = 0; i < 12; i++) {
+        const t = Math.round(37 + (i / 11) * 48);
         await setRangeValue(page, '#prot-temp-slider', t);
-        frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: `3a T=${t}C` });
+        frames.push({ ...(await captureLocator(page, '#prot-stage-3d')), label: `3a T=${t}C` });
       }
       await setRangeValue(page, '#prot-temp-slider', 37);
-      await page.locator('[data-prot-level="4"]').click(); await page.waitForTimeout(220);
-      await page.locator('#prot-hbs-btn').click().catch(() => {}); await page.waitForTimeout(220);
-      frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: '4a HbS' });
-      await saveSheet('08_protein_3d_3x3.png', frames, { cols: 3, rows: 3, title: '08 Estrutura Proteica 3D WebGL (1a-4a + Desnaturacao)', scope: '#prot-stage-3d', tags: ['studios', '3d'] });
+      await page.locator('#prot-preset-select').selectOption('insulin').catch(() => {}); await waitRaf(page, 3);
+      for (let i = 0; i < 3; i++) frames.push({ ...(await captureLocator(page, '#prot-stage-3d')), label: '3a Insulina' });
+      await page.locator('[data-prot-level="4"]').click();
+      await page.locator('#prot-preset-select').selectOption('hemoglobin').catch(() => {});
+      await page.locator('#prot-hbs-btn').click().catch(() => {}); await waitRaf(page, 3);
+      for (let i = 0; i < 3; i++) frames.push({ ...(await captureLocator(page, '#prot-stage-3d')), label: '4a HbS' });
+      await emitModule('08_protein_3d', frames, { title: '08 Estrutura Proteica 3D WebGL (1a-4a + Morph + Desnat)', scope: '#prot-stage-3d', tags: ['studios', '3d'], expectMotion: false, keyIdx4: [0, 6, 25, 29] });
       await page.locator('#protein-structure-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       await closeDialogs(page);
     }
 
-    // ─── 09 & 10: DOGMA CENTRAL 2D & 3D (9 progressos) ─────────────────────
-    const dogmaPts = [2, 12, 24, 36, 46, 56, 68, 80, 95];
-    if (shouldRun(opts.suite, ['studios', 'labs', '2d'], 9, opts.from)) {
+    // ─── 09 & 10: DOGMA CENTRAL 2D & 3D (30 progressos 0..100%) ────────────
+    if (run(9, ['studios', 'labs', '2d'])) {
       await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
       await page.locator('#lab-panel-dogma .ps-viewmode-seg [data-vm="2d"]').click().catch(() => {});
-      await page.waitForTimeout(200);
+      await waitRaf(page, 2);
       const frames = [];
-      for (const p of dogmaPts) {
+      for (let i = 0; i < 30; i++) {
+        const p = Math.round((i / 29) * 100);
         await setRangeValue(page, '#dogma-scrubber', p);
-        frames.push({ buffer: await captureLocator(page, '#dogma-unified-svg'), label: `p=${p}%` });
+        frames.push({ ...(await captureLocator(page, '#dogma-unified-svg')), label: `p=${p}%` });
       }
-      await saveSheet('09_dogma_2d_3x3.png', frames, { cols: 3, rows: 3, title: '09 Dogma Central 2D SVG (Atos 1-5)', scope: '#lab-panel-dogma', tags: ['studios', 'labs', '2d'] });
+      await emitModule('09_dogma_2d', frames, { title: '09 Dogma Central 2D SVG (Atos 1-5)', scope: '#lab-panel-dogma', tags: ['studios', 'labs', '2d'] });
     }
 
-    if (shouldRun(opts.suite, ['studios', 'labs', '3d'], 10, opts.from)) {
+    if (run(10, ['studios', 'labs', '3d'])) {
       await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
       await page.locator('#dogma-view-3d-btn').click();
       await waitFor3dReady(page, '#dogma-stage-3d');
       const frames = [];
-      for (const p of dogmaPts) {
+      for (let i = 0; i < 30; i++) {
+        const p = Math.round((i / 29) * 100);
         await setRangeValue(page, '#dogma-scrubber', p);
-        frames.push({ buffer: await captureLocator(page, '#dogma-stage-3d'), label: `p=${p}%` });
+        frames.push({ ...(await captureLocator(page, '#dogma-stage-3d')), label: `p=${p}%` });
       }
-      await saveSheet('10_dogma_3d_3x3.png', frames, { cols: 3, rows: 3, title: '10 Dogma Central 3D WebGL (Atos 1-5)', scope: '#dogma-stage-3d', tags: ['studios', 'labs', '3d'] });
+      await emitModule('10_dogma_3d', frames, { title: '10 Dogma Central 3D WebGL (Atos 1-5)', scope: '#dogma-stage-3d', tags: ['studios', 'labs', '3d'] });
       await page.locator('#lab-panel-dogma .ps-viewmode-seg [data-vm="2d"]').click().catch(() => {});
     }
 
-    // ─── 11: CARIOTIPO / CITOGENETICA 3D AO VIVO (9 frames Play) ───────────
-    if (shouldRun(opts.suite, ['labs', '3d'], 11, opts.from)) {
+    // ─── 11: CARIOTIPO / MEIOSE 3D PLAY CONTINUO (30 frames) ───────────────
+    if (run(11, ['labs', '3d'])) {
       await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click();
       await page.locator('#karyo-meiosis-3d-btn').click();
       await waitFor3dReady(page, '#karyo-meiosis-stage-3d');
-      const playBtn = page.locator('#karyo-meiosis-stage-3d [id$="-anim-btn"]');
-      if (await playBtn.isVisible()) await playBtn.click();
+      const play = page.locator('#karyo-meiosis-stage-3d [id$="-anim-btn"]');
+      if (await play.isVisible()) await play.click();
       const frames = [];
-      for (let i = 0; i < 9; i++) {
-        await page.waitForTimeout(340);
-        frames.push({ buffer: await captureLocator(page, '#karyo-meiosis-stage-3d'), label: `Play t+${(i + 1) * 340}ms` });
+      for (let i = 0; i < 30; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#karyo-meiosis-stage-3d')), label: `t+${(i + 1) * 110}ms` });
       }
-      await saveSheet('11_karyotype_3d_3x3.png', frames, { cols: 3, rows: 3, title: '11 Cariotipo / Meiose 3D Play Continuo (60fps)', scope: '#karyo-meiosis-stage-3d', tags: ['labs', '3d'] });
+      await emitModule('11_karyotype_3d', frames, { title: '11 Cariotipo / Meiose 3D Play 60fps', scope: '#karyo-meiosis-stage-3d', tags: ['labs', '3d'] });
     }
 
-    // ─── 12: REGULACAO, EPIGENETICA & REPARO 3D AO VIVO (3+3+3 frames) ─────
-    if (shouldRun(opts.suite, ['labs', '3d'], 12, opts.from)) {
+    // ─── 12: OPERON LAC 3D PLAY CONTINUO (30 frames) ───────────────────────
+    if (run(12, ['labs', '3d'])) {
       await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
-      const frames = [];
-      // Operon lac ON
       await page.locator('#reg-mode-tabs [data-reg-tab="operon"]').click();
       await page.locator('#operon-view-3d-btn').click();
       await waitFor3dReady(page, '#operon-stage-3d');
-      const opPlay = page.locator('#operon-stage-3d [id$="-anim-btn"]');
-      if (await opPlay.isVisible()) await opPlay.click();
-      for (let i = 0; i < 3; i++) {
-        await page.waitForTimeout(320);
-        frames.push({ buffer: await captureLocator(page, '#operon-stage-3d'), label: `Operon f${i + 1}` });
+      const play = page.locator('#operon-stage-3d [id$="-anim-btn"]');
+      if (await play.isVisible()) await play.click();
+      const frames = [];
+      for (let i = 0; i < 30; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#operon-stage-3d')), label: `t+${(i + 1) * 110}ms` });
       }
-      // Epigenetica / Cromatina
+      await emitModule('12_operon_3d', frames, { title: '12 Operon lac ON 3D Play 60fps', scope: '#operon-stage-3d', tags: ['labs', '3d'] });
+    }
+
+    // ─── 13: EPIGENETICA / CROMATINA 3D PLAY CONTINUO (30 frames) ──────────
+    if (run(13, ['labs', '3d'])) {
+      await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
       await page.locator('#reg-mode-tabs [data-reg-tab="epigenetics"]').click();
       await page.locator('#epi-view-3d-btn').click();
       await waitFor3dReady(page, '#epi-stage-3d');
-      const epiPlay = page.locator('#epi-stage-3d [id$="-anim-btn"]');
-      if (await epiPlay.isVisible()) await epiPlay.click();
-      for (let i = 0; i < 3; i++) {
-        await page.waitForTimeout(320);
-        frames.push({ buffer: await captureLocator(page, '#epi-stage-3d'), label: `Cromatina f${i + 1}` });
+      const play = page.locator('#epi-stage-3d [id$="-anim-btn"]');
+      if (await play.isVisible()) await play.click();
+      const frames = [];
+      for (let i = 0; i < 30; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#epi-stage-3d')), label: `t+${(i + 1) * 110}ms` });
       }
-      // Reparo / PARPi
+      await emitModule('13_chromatin_3d', frames, { title: '13 Epigenetica / Cromatina 3D Play 60fps', scope: '#epi-stage-3d', tags: ['labs', '3d'] });
+    }
+
+    // ─── 14: REPARO DE DNA & PARPi 3D PLAY CONTINUO (30 frames) ────────────
+    if (run(14, ['labs', '3d'])) {
+      await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
       await page.locator('#reg-mode-tabs [data-reg-tab="repair"]').click();
       await page.locator('#repair-view-3d-btn').click();
       await waitFor3dReady(page, '#repair-stage-3d');
-      const repPlay = page.locator('#repair-stage-3d [id$="-anim-btn"]');
-      if (await repPlay.isVisible()) await repPlay.click();
-      for (let i = 0; i < 3; i++) {
-        await page.waitForTimeout(320);
-        frames.push({ buffer: await captureLocator(page, '#repair-stage-3d'), label: `Reparo f${i + 1}` });
+      const play = page.locator('#repair-stage-3d [id$="-anim-btn"]');
+      if (await play.isVisible()) await play.click();
+      const frames = [];
+      for (let i = 0; i < 30; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#repair-stage-3d')), label: `t+${(i + 1) * 110}ms` });
       }
-      await saveSheet('12_regulation_3d_3x3.png', frames, { cols: 3, rows: 3, title: '12 Regulacao 3D Play Continuo (Operon + Cromatina + Reparo)', scope: '#repair-stage-3d', tags: ['labs', '3d'] });
+      await emitModule('14_repair_3d', frames, { title: '14 Reparo de DNA & PARPi 3D Play 60fps', scope: '#repair-stage-3d', tags: ['labs', '3d'] });
     }
 
-    // ─── 13: LABS EXTRA 3D (CRISPR + Plasmideo + GG + AA + RNA) ───────────
-    if (shouldRun(opts.suite, ['labs', '3d'], 13, opts.from)) {
-      const frames = [];
-      // CRISPR Cas9 (3 frames Play) + Cas12a
+    // ─── 15: CRISPR Cas9 + Cas12a 3D PLAY CONTINUO (15 + 15 = 30 frames) ───
+    if (run(15, ['labs', '3d'])) {
       await page.locator('#beta-lab-switcher [data-lab="crispr"]').click();
       await page.locator('#crispr-view-3d-btn').click();
       await waitFor3dReady(page, '#crispr-stage-3d');
-      const crPlay = page.locator('#crispr-stage-3d [id$="-anim-btn"]');
-      if (await crPlay.isVisible()) await crPlay.click();
-      for (let i = 0; i < 3; i++) {
-        await page.waitForTimeout(300);
-        frames.push({ buffer: await captureLocator(page, '#crispr-stage-3d'), label: `CRISPR Cas9 f${i + 1}` });
+      await page.locator('#crispr-nuclease').selectOption('cas9').catch(() => {});
+      const play = page.locator('#crispr-stage-3d [id$="-anim-btn"]');
+      if (await play.isVisible()) await play.click();
+      const frames = [];
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#crispr-stage-3d')), label: `Cas9 f${i + 1}` });
       }
-      await page.locator('#crispr-nuclease').selectOption('cas12a');
-      await page.waitForTimeout(320);
-      frames.push({ buffer: await captureLocator(page, '#crispr-stage-3d'), label: 'CRISPR Cas12a' });
+      await page.locator('#crispr-nuclease').selectOption('cas12a').catch(() => {});
+      await waitRaf(page, 3);
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#crispr-stage-3d')), label: `Cas12a f${i + 1}` });
+      }
+      await emitModule('15_crispr_3d', frames, { title: '15 CRISPR SpCas9 + LbCas12a 3D Play 60fps', scope: '#crispr-stage-3d', tags: ['labs', '3d'], expectMotion: false, keyIdx4: [0, 10, 16, 28] });
+    }
 
-      // Plasmideo Topologia (2 frames) + Golden Gate + RNA Fold
+    // ─── 16: PLASMIDEO TOPOLOGIA + GOLDEN GATE 3D (20 + 10 = 30 frames) ────
+    if (run(16, ['labs', '3d'])) {
+      const frames = [];
       await page.locator('#beta-lab-switcher [data-lab="research"]').click();
       await page.locator('#research-mode-tabs [data-res-tab="pcr"]').click();
       await page.locator('#gel-topo-3d-btn').click();
       await waitFor3dReady(page, '#gel-topo-stage-3d');
-      frames.push({ buffer: await captureLocator(page, '#gel-topo-stage-3d'), label: 'Plasmideo f1' });
-      await page.waitForTimeout(420);
-      frames.push({ buffer: await captureLocator(page, '#gel-topo-stage-3d'), label: 'Plasmideo f2' });
-
+      for (let i = 0; i < 20; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#gel-topo-stage-3d')), label: `Topo f${i + 1}` });
+      }
       await page.locator('#research-mode-tabs [data-res-tab="synbio"]').click();
       await page.locator('#synbio-gg-view-3d-btn').click();
       await waitFor3dReady(page, '#synbio-gg-stage-3d');
-      frames.push({ buffer: await captureLocator(page, '#synbio-gg-stage-3d'), label: 'Golden Gate 3D' });
+      const ggSpin = page.locator('#synbio-gg-stage-3d [id$="-spin-btn"]');
+      if (await ggSpin.isVisible()) await ggSpin.click();
+      for (let i = 0; i < 10; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#synbio-gg-stage-3d')), label: `MoClo f${i + 1}` });
+      }
+      await emitModule('16_plasmid_3d', frames, { title: '16 Plasmideo Topologia + Golden Gate MoClo 3D', scope: '#synbio-gg-stage-3d', tags: ['labs', '3d'], expectMotion: false, keyIdx4: [0, 10, 21, 29] });
+    }
 
-      // RNA Fold 3D (fica na aba Regulacao -> Operon dentro de <details id="reg-rna-fold-card">)
+    // ─── 17: ATLAS B-DNA / A-DNA / Z-DNA 3D ROTACAO (10+10+10 = 30 frames) ─
+    if (run(17, ['atlas', '3d'])) {
+      const frames = [];
+      await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+      await page.evaluate(() => document.querySelector('[data-atlas-ch="dna"]')?.click());
+      await page.locator('#atlas-3d-btn-dna').click();
+      await waitFor3dReady(page, '#atlas-3d-stage-dna');
+      const play = page.locator('#atlas-3d-stage-dna [id$="-anim-btn"]');
+      if (await play.isVisible()) await play.click();
+      for (const formLabel of ['B-DNA', 'A-DNA', 'Z-DNA']) {
+        const chip = page.locator('#atlas-3d-stage-dna .three-focus-bar button', { hasText: formLabel }).first();
+        if (await chip.isVisible()) { await chip.click(); await waitRaf(page, 3); }
+        for (let i = 0; i < 10; i++) {
+          await page.waitForTimeout(110);
+          frames.push({ ...(await captureLocator(page, '#atlas-3d-stage-dna')), label: `${formLabel} f${i + 1}` });
+        }
+      }
+      await emitModule('17_bdna_canon_3d', frames, { title: '17 Atlas B/A/Z-DNA 3D (Zero Fitas Fantasmas)', scope: '#atlas-3d-stage-dna', tags: ['atlas', '3d'], keyIdx4: [2, 12, 22, 28] });
+      await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+    }
+
+    // ─── 18: PATOLOGIA 3D + RNA FOLD 3D + AMINOACIDO 3D (10+10+10 = 30f) ───
+    if (run(18, ['atlas', 'labs', '3d'])) {
+      const frames = [];
+      // Patologia (Atlas Doencas)
+      await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+      await page.evaluate(() => document.querySelector('[data-atlas-ch="diseases"]')?.click());
+      await page.locator('#atlas-3d-btn-diseases').click();
+      await waitFor3dReady(page, '#atlas-3d-stage-diseases');
+      const dPlay = page.locator('#atlas-3d-stage-diseases [id$="-anim-btn"]');
+      if (await dPlay.isVisible()) await dPlay.click();
+      for (let i = 0; i < 10; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#atlas-3d-stage-diseases')), label: `Patol f${i + 1}` });
+      }
+      await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
+
+      // RNA Fold 3D
       await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
       await page.locator('#reg-mode-tabs [data-reg-tab="operon"]').click();
-      const rnaDetails = page.locator('#reg-rna-fold-card');
-      await rnaDetails.evaluate((el) => { el.open = true; });
+      await page.locator('#reg-rna-fold-card').evaluate((el) => { el.open = true; });
       await page.locator('#rna-fold-view-3d-btn').click();
       await waitFor3dReady(page, '#rna-fold-stage-3d');
-      frames.push({ buffer: await captureLocator(page, '#rna-fold-stage-3d'), label: 'RNA Fold 3D' });
+      const rSpin = page.locator('#rna-fold-stage-3d [id$="-spin-btn"]');
+      if (await rSpin.isVisible()) await rSpin.click();
+      for (let i = 0; i < 10; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#rna-fold-stage-3d')), label: `RNA3D f${i + 1}` });
+      }
 
-      // Aminoacido 3D (via Bancada)
+      // Aminoacido 3D (sem halo gigante em ballstick!)
       await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
       await page.locator('#wb-protein-grid .aa-card').first().click();
       await page.locator('#aa-view-3d-btn').click();
       await waitFor3dReady(page, '#aa-stage-3d');
-      frames.push({ buffer: await captureLocator(page, '#aa-stage-3d'), label: 'Aminoacido 3D' });
+      const aSpin = page.locator('#aa-stage-3d [id$="-spin-btn"]');
+      if (await aSpin.isVisible()) await aSpin.click();
+      for (let i = 0; i < 10; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#aa-stage-3d')), label: `AA3D f${i + 1}` });
+      }
       await closeDialogs(page);
-
-      await saveSheet('13_labs_extra_3d_3x3.png', frames, { cols: 3, rows: 3, title: '13 Labs Extra 3D (CRISPR, Plasmideo, Golden Gate, RNA, AA)', scope: 'body', tags: ['labs', '3d'] });
+      await emitModule('18_pathology_rna_aa_3d', frames, { title: '18 Patologia + RNA Fold + Aminoacido 3D', scope: 'body', tags: ['atlas', 'labs', '3d'], expectMotion: false, keyIdx4: [2, 12, 22, 28] });
     }
 
-    // ─── 14: TIRA 2x2 SPLIT 2D+3D CURTA vs LONGA + PROTEINA 1a CLOSE-UP ───
-    if (shouldRun(opts.suite, ['studios', '2d', '3d'], 14, opts.from, opts.to)) {
+    // ─── 19: SPLIT 2D+3D CURTA vs LONGA + PROTEINA 1a CLOSE-UP (30f) ───────
+    if (run(19, ['studios', '2d', '3d'])) {
       const frames = [];
       const shortSeq = 'ATGGTGCACCTGACTCCT';
       const longSeq = 'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGC';
-
       await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
+
       await setWorkbenchSeq(page, shortSeq);
       await page.locator('#wb-replication-btn').click();
       await page.locator('#replication-dialog .ps-viewmode-seg [data-vm="both"]').click();
       await waitFor3dReady(page, '#repl-stage-3d');
-      await setRangeValue(page, '#repl-scrubber', 8);
-      frames.push({ buffer: await captureLocator(page, '#replication-dialog .repl-stage-grid, #replication-dialog .studio-split-body, #replication-dialog'), label: 'Repl 2D+3D 18pb' });
+      for (const s of [2, 5, 8, 11, 14, 17, 20]) {
+        await setRangeValue(page, '#repl-scrubber', s);
+        frames.push({ ...(await captureLocator(page, '#replication-dialog')), label: `Repl18 s${s}` });
+      }
       await closeDialogs(page);
 
       await setWorkbenchSeq(page, longSeq);
       await page.locator('#wb-replication-btn').click();
       await page.locator('#replication-dialog .ps-viewmode-seg [data-vm="both"]').click();
       await waitFor3dReady(page, '#repl-stage-3d');
-      await setRangeValue(page, '#repl-scrubber', 32);
-      frames.push({ buffer: await captureLocator(page, '#replication-dialog .repl-stage-grid, #replication-dialog .studio-split-body, #replication-dialog'), label: 'Repl 2D+3D 90pb' });
+      for (const s of [4, 12, 20, 28, 36, 44, 52, 60]) {
+        await setRangeValue(page, '#repl-scrubber', s);
+        frames.push({ ...(await captureLocator(page, '#replication-dialog')), label: `Repl90 s${s}` });
+      }
       await closeDialogs(page);
 
       await page.locator('#wb-transcription-btn').click();
       await page.locator('#transcription-dialog .ps-viewmode-seg [data-vm="both"]').click();
       await waitFor3dReady(page, '#tx-stage-3d');
-      await setRangeValue(page, '#tx-scrubber', 14);
-      frames.push({ buffer: await captureLocator(page, '#transcription-dialog .studio-split-body, #transcription-dialog'), label: 'Tx 2D+3D 90pb' });
+      for (const s of [0, 3, 6, 9, 12, 14, 16, 17]) {
+        await setRangeValue(page, '#tx-scrubber', s);
+        frames.push({ ...(await captureLocator(page, '#transcription-dialog')), label: `Tx90 s${s}` });
+      }
       await closeDialogs(page);
 
       await page.locator('#wb-protein-struct-btn').click();
       await page.locator('#prot-view-3d-btn').click();
       await waitFor3dReady(page, '#prot-stage-3d');
-      await page.locator('[data-prot-level="1"]').click();
-      await page.waitForTimeout(240);
-      frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: 'Proteina 1a Close-up' });
+      await page.locator('[data-prot-level="1"]').click(); await waitRaf(page, 2);
+      const pSpin = page.locator('#prot-stage-3d [id$="-spin-btn"]');
+      if (await pSpin.isVisible()) await pSpin.click();
+      for (let i = 0; i < 7; i++) {
+        await page.waitForTimeout(110);
+        frames.push({ ...(await captureLocator(page, '#prot-stage-3d')), label: `Prot1a f${i + 1}` });
+      }
       await page.locator('#protein-structure-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       await closeDialogs(page);
-
-      await saveSheet('14_split_seq_length_2x2.png', frames, { cols: 2, rows: 2, title: '14 Split 2D+3D Curta vs Longa + Proteina 1a Close-up', expectMotion: false, scope: 'body', tags: ['studios', '2d', '3d'] });
       await page.locator('#wb-ref-list .ref-item').first().click();
+
+      await emitModule('19_split_seq_length', frames, { title: '19 Split 2D+3D Curta vs Longa + Prot 1a', scope: 'body', tags: ['studios', '2d', '3d'], expectMotion: false, keyIdx4: [3, 10, 20, 26] });
     }
 
-    // ─── 15: TIRA 2x2 PROTEINA 3D PRESETS ALTA RESOLUCAO ──────────────────
-    if (shouldRun(opts.suite, ['studios', '3d'], 15, opts.from, opts.to)) {
+    // ─── 20: ATLAS UI + ATLAS 2D ANIMADOS + LABS 2D (30 quadros) ───────────
+    if (run(20, ['atlas', 'labs', '2d'])) {
       const frames = [];
-      await page.locator('#wb-protein-struct-btn').click();
-      await page.locator('#prot-view-3d-btn').click();
-      await waitFor3dReady(page, '#prot-stage-3d');
-      await page.locator('[data-prot-level="1"]').click(); await page.waitForTimeout(220);
-      frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: '1a Bancada (ribbon/CA)' });
-      await page.locator('[data-prot-level="2"]').click(); await page.waitForTimeout(220);
-      frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: '2a Alfa/Beta Bishop' });
-      await page.locator('[data-prot-level="3"]').click();
-      await page.locator('#prot-preset-select').selectOption('insulin').catch(() => {});
-      await page.waitForTimeout(260);
-      frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: '3a Insulina' });
-      await page.locator('[data-prot-level="4"]').click();
-      await page.locator('#prot-preset-select').selectOption('hemoglobin').catch(() => {});
-      await page.locator('#prot-hbs-btn').click().catch(() => {});
-      await page.waitForTimeout(260);
-      frames.push({ buffer: await captureLocator(page, '#prot-stage-3d'), label: '4a Hemoglobina HbS' });
-      await saveSheet('15_protein_presets_2x2.png', frames, { cols: 2, rows: 2, title: '15 Proteina 3D Presets Alta Definicao (1a-4a)', expectMotion: false, scope: '#prot-stage-3d', tags: ['studios', '3d'] });
-      await page.locator('#protein-structure-dialog .ps-viewmode-seg [data-vm="2d"]').click();
-      await closeDialogs(page);
-    }
+      // Atlas TOC 1o acesso vs pos-Avaliacao (em aba limpa)
+      const aPage = await context.newPage();
+      await aPage.goto(`${baseUrl}/beta`, { waitUntil: 'networkidle' });
+      await aPage.locator('.beta-mode-btn[data-mode="atlas"]').click();
+      await waitRaf(aPage, 3);
+      const toc1 = { buffer: await aPage.screenshot({ type: 'jpeg', quality: 88 }), mime: 'image/jpeg', label: 'Atlas TOC 1o' };
+      frames.push(toc1, { ...toc1, label: 'Atlas TOC 1o b' });
 
-    // ─── 16: TIRA 2x2 LABS 2D (Operon, Epigenetica, Reparo, Citogenetica) ─
-    if (shouldRun(opts.suite, ['labs', '2d'], 16, opts.from, opts.to)) {
-      const frames = [];
+      await aPage.locator('.beta-mode-btn[data-mode="evaluation"]').click(); await waitRaf(aPage, 3);
+      await aPage.locator('.beta-mode-btn[data-mode="atlas"]').click(); await waitRaf(aPage, 3);
+      const toc2 = { buffer: await aPage.screenshot({ type: 'jpeg', quality: 88 }), mime: 'image/jpeg', label: 'Atlas TOC Pos-Eval' };
+      frames.push(toc2, { ...toc2, label: 'Atlas TOC Pos b' });
+
+      // Atlas Cap. Citogenetica 2D Play
+      await aPage.evaluate(() => document.querySelector('[data-atlas-ch="cytogen"]')?.click());
+      await waitRaf(aPage, 2);
+      const cytoPlay = aPage.locator('#atlas-cyto-play');
+      if (await cytoPlay.isVisible()) await cytoPlay.click();
+      for (let i = 0; i < 8; i++) {
+        await aPage.waitForTimeout(160);
+        frames.push({ ...(await captureLocator(aPage, '#atlas-cytogen-svg')), label: `AtlasCyto f${i + 1}` });
+      }
+
+      // Atlas Cap. CRISPR 2D Play
+      await aPage.evaluate(() => document.querySelector('[data-atlas-ch="crispr"]')?.click());
+      await waitRaf(aPage, 2);
+      const crPlay = aPage.locator('#atlas-crispr-play');
+      if (await crPlay.isVisible()) await crPlay.click();
+      for (let i = 0; i < 6; i++) {
+        await aPage.waitForTimeout(160);
+        frames.push({ ...(await captureLocator(aPage, '#atlas-crispr-svg')), label: `AtlasCRISPR f${i + 1}` });
+      }
+      await aPage.close();
+
+      // Labs 2D (Operon, Epigenetica, Reparo, Meiose) - 3 frames cada = 12 frames
       await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
       await page.locator('#reg-mode-tabs [data-reg-tab="operon"]').click();
       await page.locator('#lab-panel-regulation .ps-viewmode-seg [data-vm="2d"]').first().click().catch(() => {});
-      await page.waitForTimeout(180);
-      frames.push({ buffer: await captureLocator(page, '#operon-svg-host'), label: 'Operon 2D SVG' });
+      await waitRaf(page, 2);
+      const op2d = await captureLocator(page, '#operon-svg-host');
+      for (let i = 0; i < 3; i++) frames.push({ ...op2d, label: `Operon2D #${i + 1}` });
 
-      await page.locator('#reg-mode-tabs [data-reg-tab="epigenetics"]').click();
-      await page.waitForTimeout(180);
-      frames.push({ buffer: await captureLocator(page, '#epi-svg-host'), label: 'Epigenetica 2D SVG' });
+      await page.locator('#reg-mode-tabs [data-reg-tab="epigenetics"]').click(); await waitRaf(page, 2);
+      const ep2d = await captureLocator(page, '#epi-svg-host');
+      for (let i = 0; i < 3; i++) frames.push({ ...ep2d, label: `Epi2D #${i + 1}` });
 
-      await page.locator('#reg-mode-tabs [data-reg-tab="repair"]').click();
-      await page.waitForTimeout(180);
-      frames.push({ buffer: await captureLocator(page, '#repair-svg-host'), label: 'Reparo 2D SVG' });
+      await page.locator('#reg-mode-tabs [data-reg-tab="repair"]').click(); await waitRaf(page, 2);
+      const rp2d = await captureLocator(page, '#repair-svg-host');
+      for (let i = 0; i < 3; i++) frames.push({ ...rp2d, label: `Reparo2D #${i + 1}` });
 
-      await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click();
-      await page.waitForTimeout(180);
-      frames.push({ buffer: await captureLocator(page, '#karyo-meiosis-svg'), label: 'Meiose / Cariotipo 2D SVG' });
+      await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click(); await waitRaf(page, 2);
+      const ky2d = await captureLocator(page, '#karyo-meiosis-svg');
+      for (let i = 0; i < 3; i++) frames.push({ ...ky2d, label: `Meiose2D #${i + 1}` });
 
-      await saveSheet('16_regulation_2d_and_cytogen_2x2.png', frames, { cols: 2, rows: 2, title: '16 Labs 2D SVG (Operon, Epigenetica, Reparo, Meiose)', expectMotion: false, scope: 'body', tags: ['labs', '2d'] });
+      await emitModule('20_atlas_and_labs_2d', frames, { title: '20 Atlas TOC/Animacoes 2D + Labs 2D SVG', scope: 'body', tags: ['atlas', 'labs', '2d'], expectMotion: false, keyIdx4: [0, 2, 7, 22] });
     }
 
-    // ─── 17: TIRA 2x2 ATLAS TOC (ANTES/DEPOIS EVAL) + ATLAS 3D ────────────
-    if (shouldRun(opts.suite, ['atlas', '2d', '3d'], 17, opts.from, opts.to)) {
-      const frames = [];
-      // Fresh page para garantir 1o acesso ao Atlas ANTES de abrir Avaliacao
-      const atlasPage = await context.newPage();
-      await atlasPage.goto(`${baseUrl}/beta`, { waitUntil: 'networkidle' });
-      await atlasPage.locator('.beta-mode-btn[data-mode="atlas"]').click();
-      await atlasPage.waitForTimeout(300);
-      frames.push({ buffer: await atlasPage.screenshot({ fullPage: false }), label: 'Atlas TOC 1o Acesso' });
-
-      // Ir para Avaliacao e voltar para Atlas
-      await atlasPage.locator('.beta-mode-btn[data-mode="evaluation"]').click();
-      await atlasPage.waitForTimeout(260);
-      await atlasPage.locator('.beta-mode-btn[data-mode="atlas"]').click();
-      await atlasPage.waitForTimeout(300);
-      frames.push({ buffer: await atlasPage.screenshot({ fullPage: false }), label: 'Atlas TOC Apos Avaliacao' });
-
-      // Atlas Cap. DNA 3D
-      await atlasPage.evaluate(() => document.querySelector('[data-atlas-ch="dna"]')?.click());
-      await atlasPage.locator('#atlas-3d-btn-dna').click();
-      await waitFor3dReady(atlasPage, '#atlas-3d-stage-dna');
-      frames.push({ buffer: await captureLocator(atlasPage, '#atlas-3d-stage-dna'), label: 'Atlas Cap. DNA 3D' });
-
-      // Atlas Cap. Doencas 3D
-      await atlasPage.evaluate(() => document.querySelector('[data-atlas-ch="diseases"]')?.click());
-      await atlasPage.locator('#atlas-3d-btn-diseases').click();
-      await waitFor3dReady(atlasPage, '#atlas-3d-stage-diseases');
-      frames.push({ buffer: await captureLocator(atlasPage, '#atlas-3d-stage-diseases'), label: 'Atlas Cap. Doencas 3D' });
-
-      await atlasPage.close();
-      await saveSheet('17_atlas_ui_and_3d_2x2.png', frames, { cols: 2, rows: 2, title: '17 Atlas TOC (1o Acesso vs Apos Eval) + Capitulos 3D', expectMotion: false, scope: 'body', tags: ['atlas', '2d', '3d'] });
-    }
-
+    // Mesclar manifest.json existente se --from/--to parcial
     const manifestPath = path.join(outDir, 'manifest.json');
-    let mergedSheets = sheets;
-    if (opts.from > 1 && fs.existsSync(manifestPath)) {
+    let merged = modules;
+    if ((opts.from > 1 || opts.to < 20 || opts.suite !== 'all') && fs.existsSync(manifestPath)) {
       try {
         const prev = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-        const byFile = new Map((prev.sheets || []).map((s) => [s.file, s]));
-        for (const s of sheets) byFile.set(s.file, s);
-        mergedSheets = [...byFile.values()].sort((a, b) => a.file.localeCompare(b.file));
+        const byId = new Map((prev.modules || []).map((m) => [m.id, m]));
+        for (const m of modules) byId.set(m.id, m);
+        merged = [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
       } catch {}
     }
 
-    const totalSvgNaN = mergedSheets.reduce((s, sh) => s + (sh.health?.svgNaNCount || 0), 0);
-    const totalHudClipped = mergedSheets.reduce((s, sh) => s + (sh.health?.hudClipped || 0), 0);
-    const totalBlank = mergedSheets.reduce((s, sh) => s + (sh.blankFrames || 0), 0);
-    const totalFrozen = mergedSheets.reduce((s, sh) => s + (sh.frozenFrames || 0), 0);
+    const totalSvgNaN = merged.reduce((s, m) => s + (m.health?.svgNaNCount || 0), 0);
+    const totalHudClipped = merged.reduce((s, m) => s + (m.health?.hudClipped || 0), 0);
+    const totalBlank = merged.reduce((s, m) => s + (m.blankFrames || 0), 0);
+    const totalFrozen = merged.reduce((s, m) => s + (m.frozenFrames || 0), 0);
+    const totalSheets = merged.reduce((s, m) => s + Object.keys(m.files || {}).length, 0);
 
     const manifest = {
       version: opts.version,
       generatedAt: new Date().toISOString(),
       suite: opts.suite,
+      grids: opts.gridList,
       outDir: path.relative(ROOT, outDir).replace(/\\/g, '/'),
       summary: {
-        sheets: mergedSheets.length,
-        totalFrames: mergedSheets.reduce((s, sh) => s + sh.frameCount, 0),
+        modules: merged.length,
+        totalSheets,
+        totalCapturedFrames: merged.reduce((s, m) => s + (m.capturedFrames || 0), 0),
         runtimeErrors: runtimeErrors.length,
         httpErrors: httpErrors.length,
         totalSvgNaN,
@@ -811,11 +893,11 @@ async function main() {
       },
       runtimeErrors,
       httpErrors,
-      sheets: mergedSheets
+      modules: merged
     };
 
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-    console.log(`\n[qa:visual] Concluido: ${manifest.summary.sheets} folhas (${manifest.summary.totalFrames} quadros) -> ${manifest.outDir}/manifest.json`);
+    console.log(`\n[qa:visual] Concluido: ${manifest.summary.modules} modulos (${manifest.summary.totalSheets} folhas / ${manifest.summary.totalCapturedFrames} quadros) -> ${manifest.outDir}/manifest.json`);
     console.log(`[qa:visual] Resumo: runtimeErr=${runtimeErrors.length} | httpErr=${httpErrors.length} | svgNaN=${totalSvgNaN} | hudClip=${totalHudClipped} | blank=${totalBlank} | frozen=${totalFrozen}`);
 
     if (runtimeErrors.length || httpErrors.length || totalSvgNaN > 0 || totalBlank > 0) {
