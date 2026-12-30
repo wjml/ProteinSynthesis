@@ -173,13 +173,40 @@ if (!matchBlock) {
     }
     const cssDir = path.join(ROOT, 'assets/style/beta');
     if (fs.existsSync(cssDir)) {
+      const lazyCssSet = new Set(['studios_core.css', 'studios.css', 'labs.css', 'labs_research.css', 'atlas_eval.css', 'eval_pedagogy.css', 'guides.css', 'three_view_mode.css']);
       for (const entry of fs.readdirSync(cssDir, { withFileTypes: true })) {
         if (!entry.isFile() || !entry.name.endsWith('.css') || entry.name === 'tokens.css') continue;
         const full = path.join(cssDir, entry.name);
-        const lineCount = fs.readFileSync(full, 'utf8').split(/\r?\n/).length;
+        const cssSrc = fs.readFileSync(full, 'utf8');
+        const lineCount = cssSrc.split(/\r?\n/).length;
         if (lineCount >= 800) {
           errors.push(`CSS module exceeds 800-line budget (${lineCount} lines): assets/style/beta/${entry.name}`);
         }
+        if (lazyCssSet.has(entry.name) && !/^@layer\s+components\s*\{/m.test(cssSrc)) {
+          errors.push(`Lazy CSS missing @layer components wrapper (cascade inversion risk): assets/style/beta/${entry.name}`);
+        }
+        if (entry.name === 'eval_pedagogy.css') {
+          const leakRe = /(?:^|\n)\s*(?:\.atlas-|#atlas-|\.codon-cell\b|\.wb-)/m;
+          if (leakRe.test(cssSrc)) {
+            errors.push('eval_pedagogy.css contains non-Evaluation selectors (.atlas-/#atlas-/.codon-cell/.wb-)');
+          }
+        }
+        if ((entry.name === 'labs.css' || entry.name === 'labs_research.css') && /(?:^|\n)\s*(?:\.atlas-|#atlas-)/m.test(cssSrc)) {
+          errors.push(`assets/style/beta/${entry.name} contains Atlas selectors`);
+        }
+      }
+    }
+    // Zero setInterval em controladores de animação 3D (devem usar requestAnimationFrame / onFrame 60fps)
+    const noInterval3dTargets = [
+      path.join(ROOT, 'assets/js/beta/advanced_genomics_studio.js'),
+      path.join(ROOT, 'assets/js/beta/workbench/lab_crispr_karyo.js'),
+      ...collectJsFiles(path.join(ROOT, 'assets/js/beta/three'))
+    ];
+    for (const f of noInterval3dTargets) {
+      if (!fs.existsSync(f)) continue;
+      const src = srcMap.get(f) || fs.readFileSync(f, 'utf8');
+      if (/\bsetInterval\s*\(/.test(src)) {
+        errors.push(`setInterval prohibited in 3D animation controller (use 60fps onFrame/RAF): ${path.relative(ROOT, f)}`);
       }
     }
   }

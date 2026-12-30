@@ -1272,7 +1272,8 @@
     "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "एटलस में इंटरएक्टिव 3D अनुलेखन और स्प्लाइसिंग (घुमाने के लिए खींचें)",
     "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "एटलस में इंटरएक्टिव 3D CRISPR-Cas9 / Cas12a कॉम्प्लेक्स (घुमाने के लिए खींचें)",
     "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "एटलस में इंटरएक्टिव 3D साइटोजेनेटिक्स और गुणसूत्र (घुमाने के लिए खींचें)",
-    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "एटलस में इंटरएक्टिव 3D जीन नियमन, ओपेरॉन, मरम्मत और क्रोमैटिन"
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "एटलस में इंटरएक्टिव 3D जीन नियमन, ओपेरॉन, मरम्मत और क्रोमैटिन",
+    "Reproduzir ou pausar animação 3D": "3D एनीमेशन चलाएं या रोकें"
   },
   "patterns": [
     [

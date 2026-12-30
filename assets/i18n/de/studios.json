@@ -1272,7 +1272,8 @@
     "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Interaktive 3D-Transkription & Spleißen im Atlas (Ziehen zum Drehen)",
     "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Interaktiver 3D-CRISPR-Cas9/Cas12a-Komplex im Atlas (Ziehen zum Drehen)",
     "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "Interaktive 3D-Zytogenetik & Chromosomen im Atlas (Ziehen zum Drehen)",
-    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "Interaktive 3D-Genregulation, Operons, Reparatur & Chromatin im Atlas"
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "Interaktive 3D-Genregulation, Operons, Reparatur & Chromatin im Atlas",
+    "Reproduzir ou pausar animação 3D": "3D-Animation abspielen oder pausieren"
   },
   "patterns": [
     [

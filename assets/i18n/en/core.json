@@ -931,7 +931,14 @@
     "Pausar Hélice": "Pause Helix",
     "Animar Hélice": "Animate Helix",
     "Roteiros BNCC / DCN": "Lesson Plans (BNCC / DCN)",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL unavailable on this device — showing 2D vector mode."
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL unavailable on this device — showing 2D vector mode.",
+    "Primeira vez aqui? Conheça o app com o Tour Interativo.": "First time here? Explore the app with the Interactive Tour.",
+    "Iniciar Tour": "Start Tour",
+    "Ver Guia": "View Guide",
+    "Mini-Tour": "Mini-Tour",
+    "Dispensar sugestão": "Dismiss suggestion",
+    "Sugestão de guia interativo": "Interactive guide suggestion",
+    "Primeira vez em ": "First time in "
   },
   "patterns": [
     [

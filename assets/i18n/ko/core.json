@@ -931,7 +931,14 @@
     "Pausar Hélice": "나선 일시정지",
     "Animar Hélice": "나선 애니메이션",
     "Roteiros BNCC / DCN": "수업 지도안 (BNCC / DCN)",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "이 기기에서 WebGL을 사용할 수 없어 2D 벡터 모드로 표시합니다."
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "이 기기에서 WebGL을 사용할 수 없어 2D 벡터 모드로 표시합니다.",
+    "Primeira vez aqui? Conheça o app com o Tour Interativo.": "처음이신가요? 인터랙티브 투어로 앱을 둘러보세요.",
+    "Iniciar Tour": "투어 시작",
+    "Ver Guia": "가이드 보기",
+    "Mini-Tour": "미니 투어",
+    "Dispensar sugestão": "제안 닫기",
+    "Sugestão de guia interativo": "인터랙티브 가이드 제안",
+    "Primeira vez em ": "처음 방문: "
   },
   "patterns": [
     [

@@ -978,7 +978,11 @@
     "Bolha & Pol": "Пузырь и Пол",
     "Sítio PAM": "PAM-сайт",
     "Corte DSB": "Разрез DSB",
-    "Nucleossomo": "Нуклеосома"
+    "Nucleossomo": "Нуклеосома",
+    "Anterior": "Назад",
+    "Próximo": "Далее",
+    "Navegação rápida entre capítulos": "Быстрая навигация по главам",
+    "Escreva alguma anotação antes de exportar.": "Сделайте заметку перед экспортом."
   },
   "patterns": [
     [

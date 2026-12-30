@@ -978,7 +978,11 @@
     "Bolha & Pol": "转录泡与聚合酶",
     "Sítio PAM": "PAM 位点",
     "Corte DSB": "DSB 切割",
-    "Nucleossomo": "核小体"
+    "Nucleossomo": "核小体",
+    "Anterior": "上一章",
+    "Próximo": "下一章",
+    "Navegação rápida entre capítulos": "章节快速导航",
+    "Escreva alguma anotação antes de exportar.": "导出前请先写一些笔记。"
   },
   "patterns": [
     [

@@ -978,7 +978,11 @@
     "Bolha & Pol": "Blase & Pol",
     "Sítio PAM": "PAM-Stelle",
     "Corte DSB": "DSB-Schnitt",
-    "Nucleossomo": "Nukleosom"
+    "Nucleossomo": "Nukleosom",
+    "Anterior": "Zurück",
+    "Próximo": "Weiter",
+    "Navegação rápida entre capítulos": "Schnellnavigation zwischen Kapiteln",
+    "Escreva alguma anotação antes de exportar.": "Schreibe vor dem Export eine Notiz."
   },
   "patterns": [
     [

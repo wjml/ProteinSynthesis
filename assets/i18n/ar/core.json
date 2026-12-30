@@ -931,7 +931,14 @@
     "Pausar Hélice": "إيقاف اللولب",
     "Animar Hélice": "تحريك اللولب",
     "Roteiros BNCC / DCN": "خطط الدروس (BNCC / DCN)",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL غير متاح على هذا الجهاز — يتم عرض الوضع ثنائي الأبعاد."
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL غير متاح على هذا الجهاز — يتم عرض الوضع ثنائي الأبعاد.",
+    "Primeira vez aqui? Conheça o app com o Tour Interativo.": "أول مرة هنا؟ تعرّف على التطبيق عبر الجولة التفاعلية.",
+    "Iniciar Tour": "بدء الجولة",
+    "Ver Guia": "عرض الدليل",
+    "Mini-Tour": "جولة سريعة",
+    "Dispensar sugestão": "إغلاق الاقتراح",
+    "Sugestão de guia interativo": "اقتراح الدليل التفاعلي",
+    "Primeira vez em ": "أول مرة في "
   },
   "patterns": [
     [

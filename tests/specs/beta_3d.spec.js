@@ -93,6 +93,9 @@ async function readStageMetricsOnce(page, selector) {
     const lr = leg && !leg.hidden ? leg.getBoundingClientRect() : null;
     const fr = foc && !foc.hidden ? foc.getBoundingClientRect() : null;
     const hdr = hud ? hud.getBoundingClientRect() : null;
+    const hudClipped = hud
+      ? [...hud.querySelectorAll('button, select')].filter((el) => !el.hidden && el.offsetParent !== null).filter((el) => el.getBoundingClientRect().right > hr.right + 1).length
+      : 0;
     return {
       missing: false,
       canvasW: canvas?.width || 0,
@@ -101,6 +104,7 @@ async function readStageMetricsOnce(page, selector) {
       pinCount: pins.length,
       minOpacity: pins.length ? Math.min(...pins.map((p) => p.opacity)) : 1,
       clippedPins: pins.filter((p) => p.clipped).length,
+      hudClipped,
       topBarOverlap: Boolean(lr && fr && lr.right > fr.left + 1 && fr.right > lr.left + 1 && lr.bottom > fr.top + 1 && lr.top < fr.bottom - 1),
       pinHudOverlap: Boolean(hdr && pins.some((p) => p.bottom > hdr.top + 2)),
       legendText: leg?.textContent?.trim() || ''
@@ -132,6 +136,7 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
     expect(protL2.minOpacity).toBeGreaterThanOrEqual(0.8);
     expect(protL2.topBarOverlap).toBe(false);
     expect(protL2.pinHudOverlap).toBe(false);
+    expect(protL2.hudClipped).toBe(0);
 
     await page.locator('[data-prot-level="4"]').click();
     await page.locator('#prot-preset-select').selectOption('hemoglobin');
@@ -384,5 +389,39 @@ test.describe('Palcos 3D WebGL — Qualidade Visual, Corte Transversal e Acessib
 
     expect(errors).toEqual([]);
     expect(httpErrors).toEqual([]);
+  });
+
+  test('hidpi_stability_and_live_motion: estabilidade HiDPI (dpr=2) sem crescimento infinito + animação 3D contínua', async ({ browser }) => {
+    test.setTimeout(90000);
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    try {
+      const { errors, httpErrors } = attachGuards(page);
+      await page.goto('/beta', { waitUntil: 'networkidle' });
+      await ensureWebGL(page);
+      await page.locator('#wb-ref-list .ref-item').first().click();
+      await page.evaluate(() => document.querySelector('.layer-btn[data-layer-target="advanced"]')?.click());
+
+      // Abrir Cariótipo / Meiose 3D em dpr=2 e validar altura estável + animação contínua ao dar Play
+      await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click();
+      await expect(page.locator('#karyo-meiosis-3d-btn')).toBeVisible();
+      await page.locator('#karyo-meiosis-3d-btn').click();
+      await waitForStageMetrics(page, '#karyo-meiosis-stage-3d');
+      const h0 = await page.evaluate(() => Math.round(document.getElementById('karyo-meiosis-stage-3d')?.getBoundingClientRect().height || 0));
+      await page.locator('#karyo-meiosis-stage-3d [id$="-anim-btn"]').click();
+      await page.waitForTimeout(450);
+      const h1 = await page.evaluate(() => Math.round(document.getElementById('karyo-meiosis-stage-3d')?.getBoundingClientRect().height || 0));
+      await page.waitForTimeout(450);
+      const h2 = await page.evaluate(() => Math.round(document.getElementById('karyo-meiosis-stage-3d')?.getBoundingClientRect().height || 0));
+      expect(h0).toBeGreaterThanOrEqual(200);
+      expect(h2).toBeLessThanOrEqual(460);
+      expect(Math.abs(h2 - h0)).toBeLessThanOrEqual(2);
+      expect(Math.abs(h1 - h0)).toBeLessThanOrEqual(2);
+
+      expect(errors).toEqual([]);
+      expect(httpErrors).toEqual([]);
+    } finally {
+      await context.close();
+    }
   });
 });

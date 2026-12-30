@@ -1,7 +1,7 @@
-const CACHE_BETA = 'protein-synthesis-beta-v188';
-const CACHE_CLASSIC = 'protein-synthesis-classic-v188';
-const CACHE_STATIC = 'protein-synthesis-static-v188';
-const CACHE_META = 'protein-synthesis-meta-v188';
+const CACHE_BETA = 'protein-synthesis-beta-v190';
+const CACHE_CLASSIC = 'protein-synthesis-classic-v190';
+const CACHE_STATIC = 'protein-synthesis-static-v190';
+const CACHE_META = 'protein-synthesis-meta-v190';
 const ACTIVE_CACHES = new Set([CACHE_BETA, CACHE_CLASSIC, CACHE_STATIC, CACHE_META]);
 const OFFLINE_AUTH_KEY = '/_ps_offline_auth';
 let offlineAuthCache = null;
@@ -34,6 +34,7 @@ const BETA_CORE_ASSETS = [
   './assets/js/beta/ribosome_aa_meta.js',
   './assets/js/beta/atlas_meta.js',
   './assets/js/beta/core/dom_utils.js',
+  './assets/js/beta/core/theme_boot.js',
   './assets/js/beta/core/app_prefs.js',
   './assets/js/beta/core/svg_export.js',
   './assets/js/beta/core/i18n.js',
@@ -77,6 +78,7 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/core/i18n_dom.js',
   './assets/js/beta/core/i18n_flags.js',
   './assets/js/beta/core/view_mode_3d.js',
+  './assets/js/beta/core/onboarding_hints.js',
   './assets/js/beta/settings_modal.js',
   './assets/js/beta/dna_glyphs.js',
   './assets/js/beta/dogma_central_renderer.js',
@@ -127,6 +129,7 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/three/mol_geom_pool_3d.js',
   './assets/js/beta/three/mol_primitives_3d.js',
   './assets/js/beta/three/mol_choreo_3d.js',
+  './assets/js/beta/three/mol_dogma_actors_3d.js',
   './assets/js/beta/three/mol_annotations_3d.js',
   './assets/js/beta/three/mol_export_3d.js',
   './assets/js/beta/three/mol_stage_3d.js',

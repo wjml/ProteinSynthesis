@@ -425,11 +425,29 @@ export async function buildProd(opts = {}) {
     distLazyCssAssets.push(`./assets/style/beta/${cssName}`);
   }
 
+  // 5c. Bundling do theme_boot.js síncrono (0 FOUC, IIFE CSP 'self')
+  const bootJsRes = await esbuild.build({
+    entryPoints: [path.join(ROOT, 'assets/js/beta/core/theme_boot.js')],
+    bundle: false,
+    minify: true,
+    format: 'iife',
+    target: 'es2020',
+    legalComments: 'none',
+    outdir: bundleDir,
+    entryNames: 'boot.[hash]',
+    metafile: true
+  });
+  const bootJsName = Object.keys(bootJsRes.metafile.outputs)
+    .map((p) => path.basename(p))
+    .find((f) => /^boot\.[A-Za-z0-9_-]+\.js$/.test(f));
+  if (!bootJsName) throw new Error('[build] Falha ao localizar boot.[hash].js');
+
   // 6. Extrair os 17 <template data-lazy-tpl> para dist/fragments/ e minificar dist/beta.html
   let betaHtml = fs.readFileSync(path.join(ROOT, 'beta.html'), 'utf8');
   betaHtml = betaHtml.replace(/^\s*<link\s+rel="preload"\s+as="style"\s+href="\/assets\/style\/beta\/[^"]+">\r?\n?/gm, '');
   betaHtml = betaHtml.replace('href="/assets/style/fonts.css"', `href="/assets/b/${fontsCssName}"`);
   betaHtml = betaHtml.replace('href="/assets/style/beta.css"', `href="/assets/b/${betaCssName}"`);
+  betaHtml = betaHtml.replace('src="/assets/js/beta/core/theme_boot.js"', `src="/assets/b/${bootJsName}"`);
   betaHtml = betaHtml.replace('src="/assets/js/beta/app.js"', `src="/assets/b/${appJsName}"`);
 
   const fragmentIds = [];
@@ -506,6 +524,7 @@ export async function buildProd(opts = {}) {
     './manifest.json',
     `./assets/b/${fontsCssName}`,
     `./assets/b/${betaCssName}`,
+    `./assets/b/${bootJsName}`,
     `./assets/b/${appJsName}`,
     `./assets/b/${workerJsName}`,
     ...coreFontFiles,

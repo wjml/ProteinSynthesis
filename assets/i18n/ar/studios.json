@@ -1272,7 +1272,8 @@
     "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "النسخ والربط ثلاثي الأبعاد في الأطلس (اسحب للتدوير)",
     "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "معقد CRISPR-Cas9 / Cas12a ثلاثي الأبعاد في الأطلس (اسحب للتدوير)",
     "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "الوراثة الخلوية والكروموسومات ثلاثية الأبعاد في الأطلس (اسحب للتدوير)",
-    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "تنظيم الجينات والأوبيرونات وإصلاح الحمض النووي والكروماتين ثلاثي الأبعاد"
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "تنظيم الجينات والأوبيرونات وإصلاح الحمض النووي والكروماتين ثلاثي الأبعاد",
+    "Reproduzir ou pausar animação 3D": "تشغيل أو إيقاف الرسوم ثلاثية الأبعاد"
   },
   "patterns": [
     [

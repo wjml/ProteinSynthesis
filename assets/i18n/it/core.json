@@ -931,7 +931,14 @@
     "Pausar Hélice": "Pausa Elica",
     "Animar Hélice": "Anima Elica",
     "Roteiros BNCC / DCN": "Piani di Lezione (BNCC / DCN)",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL non disponibile su questo dispositivo — modalità 2D vettoriale."
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL non disponibile su questo dispositivo — modalità 2D vettoriale.",
+    "Primeira vez aqui? Conheça o app com o Tour Interativo.": "Prima volta qui? Scopri l’app con il Tour Interattivo.",
+    "Iniciar Tour": "Avvia Tour",
+    "Ver Guia": "Vedi Guida",
+    "Mini-Tour": "Mini-Tour",
+    "Dispensar sugestão": "Chiudi suggerimento",
+    "Sugestão de guia interativo": "Suggerimento guida interattiva",
+    "Primeira vez em ": "Prima volta in "
   },
   "patterns": [
     [

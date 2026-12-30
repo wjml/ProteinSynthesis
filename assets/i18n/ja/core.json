@@ -931,7 +931,14 @@
     "Pausar Hélice": "らせん一時停止",
     "Animar Hélice": "らせん再生",
     "Roteiros BNCC / DCN": "授業案 (BNCC / DCN)",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "この端末ではWebGLが利用できません — 2Dベクターモードで表示します。"
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "この端末ではWebGLが利用できません — 2Dベクターモードで表示します。",
+    "Primeira vez aqui? Conheça o app com o Tour Interativo.": "初めてですか？インタラクティブツアーでアプリを体験しましょう。",
+    "Iniciar Tour": "ツアーを開始",
+    "Ver Guia": "ガイドを見る",
+    "Mini-Tour": "ミニツアー",
+    "Dispensar sugestão": "提案を閉じる",
+    "Sugestão de guia interativo": "インタラクティブガイドの案内",
+    "Primeira vez em ": "初めて開きました："
   },
   "patterns": [
     [

@@ -931,7 +931,14 @@
     "Pausar Hélice": "Пауза спирали",
     "Animar Hélice": "Анимировать спираль",
     "Roteiros BNCC / DCN": "Планы уроков (BNCC / DCN)",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL недоступен на этом устройстве — показан векторный 2D-режим."
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "WebGL недоступен на этом устройстве — показан векторный 2D-режим.",
+    "Primeira vez aqui? Conheça o app com o Tour Interativo.": "Впервые здесь? Познакомьтесь с приложением в интерактивном туре.",
+    "Iniciar Tour": "Начать тур",
+    "Ver Guia": "Открыть гид",
+    "Mini-Tour": "Мини-тур",
+    "Dispensar sugestão": "Скрыть подсказку",
+    "Sugestão de guia interativo": "Подсказка интерактивного гида",
+    "Primeira vez em ": "Впервые в "
   },
   "patterns": [
     [

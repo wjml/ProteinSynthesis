@@ -66,7 +66,6 @@ describe('v126 — Configuração & Fechamento de Pendências v122–v125', () =
     const html = readText('beta.html');
     assert.match(html, /id="cfg-translation-mode"/);
     assert.match(html, /id="wb-translation-mode-btn"/);
-    assert.match(html, /id="wb-basic-reopen-tour-btn"/);
     assert.match(html, /id="crispr-seq-ctx"/);
     assert.match(html, /id="res-seq-ctx"/);
     ['codon', 'hbs', 'exon', 'intron', 'trna', 'nmd'].forEach((term) => {

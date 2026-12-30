@@ -978,7 +978,11 @@
     "Bolha & Pol": "バブルとPol",
     "Sítio PAM": "PAM部位",
     "Corte DSB": "DSB切断",
-    "Nucleossomo": "ヌクレオソーム"
+    "Nucleossomo": "ヌクレオソーム",
+    "Anterior": "前へ",
+    "Próximo": "次へ",
+    "Navegação rápida entre capítulos": "チャプター間のクイック移動",
+    "Escreva alguma anotação antes de exportar.": "エクスポートする前にメモを入力してください。"
   },
   "patterns": [
     [

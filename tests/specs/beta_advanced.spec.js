@@ -877,11 +877,11 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     });
     expect(indexedDbTextCount).toBe(0);
 
-    // 2. Tour guiado automático na camada Básica + persistência "Não mostrar novamente"
-    await expect(page.locator('#wb-basic-tour-card')).toBeHidden();
+    // 2. Sugestão sutil de primeira visita (#ps-onboarding-hint) + ausência do cartão gigante na camada Básica
+    await expect(page.locator('#wb-basic-tour-card')).toHaveCount(0);
+    await expect(page.locator('#ps-onboarding-hint')).toBeVisible();
     await page.locator('.layer-btn[data-layer-target="basic"]').click();
-    await expect(page.locator('#wb-basic-tour-card')).toBeVisible();
-    await expect(page.locator('#wb-basic-tour-card [data-tour-go]')).toHaveCount(4);
+    await expect(page.locator('#wb-basic-tour-card')).toHaveCount(0);
 
     // 3. Abas docentes na Avaliação continuam acessíveis e clicáveis na Básica
     await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
@@ -891,14 +891,13 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('#eval-tab-bncc')).toBeVisible();
     await expect(page.locator('#eval-tab-bncc')).toContainText('Dogma Central');
 
-    // Retorna para Bancada e dispensa o Tour com persistência
+    // Retorna para Bancada e dispensa a sugestão com persistência
     await page.locator('.beta-mode-btn[data-mode="workbench"]').click();
-    await expect(page.locator('#wb-basic-tour-card')).toBeVisible();
-    await page.locator('#wb-tour-dismiss-btn').click();
-    await expect(page.locator('#wb-basic-tour-card')).toBeHidden();
+    await page.locator('#ps-hint-dismiss-btn').click();
+    await expect(page.locator('#ps-onboarding-hint')).toBeHidden();
     await page.reload();
     await page.locator('.layer-btn[data-layer-target="basic"]').click();
-    await expect(page.locator('#wb-basic-tour-card')).toBeHidden();
+    await expect(page.locator('#ps-onboarding-hint')).toBeHidden();
 
     // 4. Missão ("Salve a Hemácia"): curar HbS -> HbA e abrir Estrutura 4ª Ordem
     await expect(page.locator('#wb-missions-badge')).toHaveText('0 / 16');
@@ -1108,10 +1107,10 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await expect(page.locator('body')).not.toHaveClass(/reduce-motion/);
     await page.locator('#settings-close-btn').click();
 
-    // 3. Camada Básica: onboarding unificado + acordeão recolhido
+    // 3. Camada Básica: sem cartão gigante desalinhando + acordeão recolhido
     await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
     await page.locator('.layer-btn[data-layer-target="basic"]').click();
-    await expect(page.locator('#wb-basic-tour-card')).toBeVisible();
+    await expect(page.locator('#wb-basic-tour-card')).toHaveCount(0);
     await expect(page.locator('#wb-welcome-banner')).toBeHidden();
     const moreOpenOnBasic = await page.locator('#wb-labs-more').evaluate(el => el.open);
     expect(moreOpenOnBasic).toBe(false);
@@ -1577,9 +1576,10 @@ test.describe('Rodada I — Engenharia, Performance & Fluxos Avançados', () => 
     await page.locator('#beta-projector-btn').click();
     const iconsDistinct = await page.evaluate(() => {
       const cbGone = !document.getElementById('beta-cb-toggle');
+      const headerCurtainGone = !document.getElementById('beta-curtain-btn');
       const projIco = document.querySelector('#beta-projector-btn i')?.getAttribute('data-svg-icon') || '';
-      const curIco = document.querySelector('#beta-curtain-btn i')?.getAttribute('data-svg-icon') || '';
-      return Boolean(cbGone && projIco && curIco && projIco !== curIco);
+      const remoteCurtain = document.getElementById('projector-remote-curtain');
+      return Boolean(cbGone && headerCurtainGone && projIco && remoteCurtain);
     });
     expect(iconsDistinct).toBe(true);
     await page.locator('#wb-projector-exit-btn').click();

@@ -1496,7 +1496,8 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
     assert.ok(g.experiment?.title && g.experiment?.actionId, `Mini-guia ${g.id} sem experimento`);
   }
   assert.match(betaHtmlSrc, /id="guides-dialog"/);
-  assert.match(betaHtmlSrc, /id="wb-tour-interactive-btn"/);
+  const onboardingSrc = fs.readFileSync('assets/js/beta/core/onboarding_hints.js', 'utf8');
+  assert.match(onboardingSrc, /id="wb-tour-interactive-btn"/);
   assert.equal(fs.existsSync('assets/style/beta/guides.css'), true);
   // Rodada 4: Tour Guiado Interativo (zero "Ultra Guia" visível + 4 roteiros completos)
   assert.doesNotMatch(betaHtmlSrc, /ultra guia/i);

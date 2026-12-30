@@ -46,10 +46,10 @@ test('v130 — Primitivas compartilhadas emitTrnaCloverleaf e emitRibosomeSubuni
   assert.match(read('assets/js/beta/visuals_atlas_dogma.js'), /emitRibosomeSubunits\(/);
 });
 
-test('v130 — Botão Guia agrupado à direita em todos os laboratórios da Bancada (guides.css + beta.html)', () => {
-  const guidesCss = read('assets/style/beta/guides.css');
-  assert.match(guidesCss, /\.lab-head-title-row\s*\{[^}]*justify-content:\s*flex-start/);
-  assert.match(guidesCss, /\.lab-head-title-row\s*>\s*h2\s*\{[^}]*margin-right:\s*auto/);
+test('v130 — Botão Guia agrupado à direita em todos os laboratórios da Bancada (base.css + beta.html)', () => {
+  const baseCss = read('assets/style/beta/base.css');
+  assert.match(baseCss, /\.lab-head-title-row\s*\{[^}]*justify-content:\s*flex-start/);
+  assert.match(baseCss, /\.lab-head-title-row\s*>\s*h2[^{]*\{[^}]*margin:\s*0 auto 0 0/);
 
   const html = read('beta.html');
   const dogmaSlice = html.slice(html.indexOf('id="lab-panel-dogma"'), html.indexOf('id="dogma-seq-banner"'));

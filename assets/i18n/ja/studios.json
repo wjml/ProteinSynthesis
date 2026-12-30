@@ -1272,7 +1272,8 @@
     "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "アトラスの対話型3D転写・スプライシング（ドラッグで回転）",
     "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "アトラスの対話型3D CRISPR-Cas9/Cas12a複合体（ドラッグで回転）",
     "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "アトラスの対話型3D細胞遺伝学・染色体（ドラッグで回転）",
-    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "アトラスの対話型3D遺伝子制御・オペロン・修復・クロマチン"
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "アトラスの対話型3D遺伝子制御・オペロン・修復・クロマチン",
+    "Reproduzir ou pausar animação 3D": "3Dアニメーションを再生または一時停止"
   },
   "patterns": [
     [

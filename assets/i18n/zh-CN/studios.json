@@ -1272,7 +1272,8 @@
     "Transcrição e Splicing 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D 转录与剪接（拖动旋转）",
     "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D CRISPR-Cas9 / Cas12a 复合物（拖动旋转）",
     "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D 细胞遗传学与染色体（拖动旋转）",
-    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "图谱中的交互式 3D 基因调控、操纵子、修复与染色质"
+    "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "图谱中的交互式 3D 基因调控、操纵子、修复与染色质",
+    "Reproduzir ou pausar animação 3D": "播放或暂停 3D 动画"
   },
   "patterns": [
     [

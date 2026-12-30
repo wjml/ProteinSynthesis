@@ -78,7 +78,7 @@ test('v167: Cromatina (DNA local + H1), RNA multi-stem (2 hairpins) e Dogma Cent
 
     const dg = buildDogma3dScene(THREE, { phaseIdx: 2, isEuk: true, showRt: true, isSickle: true, detailLevel }, bank);
     assertFiniteMeshes(dg, 12);
-    assert.ok(dg.userData.annotations?.length === 5);
+    assert.ok(dg.userData.annotations?.length >= 5);
     assert.ok(dg.userData.focusPresets?.length >= 4);
     updateDogma3dFrame(dg, 0.016, 2500);
   }

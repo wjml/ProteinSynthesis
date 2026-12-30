@@ -77,7 +77,7 @@ test('v149: SEO /robots.txt, /sitemap.xml, 12 hreflang e botões UI PE/MMEJ/CER 
   for (const lang of ['pt-BR', 'en', 'es', 'fr', 'it', 'de', 'ru', 'ar', 'hi', 'ja', 'zh-CN', 'ko', 'x-default']) {
     assert.ok(html.includes(`hreflang="${lang}"`), `hreflang ausente: ${lang}`);
   }
-  for (const id of ['crispr-pe-btn', 'crispr-mmej-btn', 'notebook-cer-tpl-btn', 'notebook-export-md-btn']) {
+  for (const id of ['crispr-pe-btn', 'crispr-mmej-btn', 'notebook-export-btn']) {
     assert.ok(html.includes(`id="${id}"`), `Botão ausente em beta.html: ${id}`);
   }
 

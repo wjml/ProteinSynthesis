@@ -931,7 +931,14 @@
     "Pausar Hélice": "暂停螺旋",
     "Animar Hélice": "播放螺旋",
     "Roteiros BNCC / DCN": "教案 (BNCC / DCN)",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 正在显示 2D 矢量模式。"
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "此设备不支持 WebGL — 正在显示 2D 矢量模式。",
+    "Primeira vez aqui? Conheça o app com o Tour Interativo.": "第一次来这里？通过交互式导览了解应用。",
+    "Iniciar Tour": "开始导览",
+    "Ver Guia": "查看指南",
+    "Mini-Tour": "快速导览",
+    "Dispensar sugestão": "关闭提示",
+    "Sugestão de guia interativo": "交互式指南提示",
+    "Primeira vez em ": "首次进入 "
   },
   "patterns": [
     [

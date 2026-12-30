@@ -978,7 +978,11 @@
     "Bolha & Pol": "الفقاعة والبوليميراز",
     "Sítio PAM": "موقع PAM",
     "Corte DSB": "قطع DSB",
-    "Nucleossomo": "نيوكليوسوم"
+    "Nucleossomo": "نيوكليوسوم",
+    "Anterior": "السابق",
+    "Próximo": "التالي",
+    "Navegação rápida entre capítulos": "تنقل سريع بين الفصول",
+    "Escreva alguma anotação antes de exportar.": "اكتب ملاحظة قبل التصدير."
   },
   "patterns": [
     [

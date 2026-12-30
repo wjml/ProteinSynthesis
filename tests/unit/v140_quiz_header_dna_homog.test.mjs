@@ -68,7 +68,7 @@ test('v140 — Primitivas unificadas B-DNA 3D em dna_glyphs.js sem NaN e delegad
 test('v140 — Transcrição usa periodicidade 10,4 pb/volta, comprimento real sem cauda vazia e fonte >= 7.5px', () => {
   const txSrc = fs.readFileSync(path.join(ROOT, 'assets/js/beta/transcription_renderer.js'), 'utf8');
   assert.ok(txSrc.includes('Math.PI / (5.2 * basePitch)'), 'Transcrição deve usar periodicidade B-DNA real 10,4 pb/volta');
-  assert.ok(txSrc.includes('const dnaX1 = Math.min(maxDnaX1, Math.max(dnaX0 + 44, geneEndX + 18))'), 'Comprimento da dupla-hélice deve acompanhar o fim real da sequência');
+  assert.ok(txSrc.includes('const dnaX1 = Math.max(dnaX0 + 44, geneEndX + 18)'), 'Comprimento da dupla-hélice deve acompanhar o fim real da sequência');
   assert.ok(txSrc.includes('emitBackbonePhosphates('), 'Transcrição deve usar emitBackbonePhosphates unificado');
   assert.ok(txSrc.includes('emitNucleotideSubstrate('), 'Transcrição deve usar emitNucleotideSubstrate 3-partes');
   assert.ok(txSrc.includes('emit3dEnzymeBlob('), 'RNA Polimerase deve usar emit3dEnzymeBlob');

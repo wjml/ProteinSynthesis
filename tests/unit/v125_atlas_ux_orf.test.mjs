@@ -110,7 +110,7 @@ describe('v125 — Hotfix Estrutura 48%, Recentes Configurável & Atlas Vivo', (
     assert.match(html, /data-atlas-reg="imprinting"/);
     assert.match(html, /data-jump-atlas="clinical"/);
 
-    const css = readText('assets/style/beta/eval_pedagogy.css');
+    const css = readText('assets/style/beta/atlas_eval.css');
     assert.match(css, /\.atlas-toc-rail #atlas-chapter-tabs[\s\S]*?mask-image:\s*none;/);
   });
 });

@@ -491,4 +491,48 @@ test.describe('Modo Beta 2.0 & API Bioinformática', () => {
       await page.locator(closeSel).click();
     }
   });
+
+  test('Atlas TOC é independente da ordem de carregamento CSS (antes vs depois de Avaliação)', async ({ page }) => {
+    await page.goto('/beta', { waitUntil: 'networkidle' });
+    const isWide = await page.evaluate(() => window.innerWidth >= 1220);
+    if (!isWide) return;
+
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('.atlas-toc-rail')).toBeVisible();
+    await page.waitForTimeout(250);
+
+    const measureToc = () => page.evaluate(() => {
+      const tabs = document.getElementById('atlas-chapter-tabs');
+      const btns = [...(tabs?.querySelectorAll('button') || [])];
+      const pager = document.querySelector('.atlas-toc-pager');
+      const prev = document.getElementById('atlas-rail-prev-btn');
+      const next = document.getElementById('atlas-rail-next-btn');
+      const b0 = btns[0]?.getBoundingClientRect();
+      const b1 = btns[1]?.getBoundingClientRect();
+      const pr = prev?.getBoundingClientRect();
+      const nr = next?.getBoundingClientRect();
+      return {
+        flexDir: tabs ? getComputedStyle(tabs).flexDirection : '',
+        noHorizScroll: tabs ? tabs.scrollWidth <= tabs.clientWidth + 2 : false,
+        verticalStack: Boolean(b0 && b1 && b1.top >= b0.bottom - 1),
+        pagerDisplay: pager ? getComputedStyle(pager).display : '',
+        pagerAligned: Boolean(pr && nr && Math.abs(pr.top - nr.top) <= 2)
+      };
+    });
+
+    const beforeEval = await measureToc();
+    expect(beforeEval.flexDir).toBe('column');
+    expect(beforeEval.noHorizScroll).toBe(true);
+    expect(beforeEval.verticalStack).toBe(true);
+    expect(beforeEval.pagerDisplay).toBe('grid');
+    expect(beforeEval.pagerAligned).toBe(true);
+
+    // Visitar Avaliação e retornar ao Atlas: layout deve permanecer 100% idêntico
+    await page.locator('.beta-mode-btn[data-mode="evaluation"]').click();
+    await expect(page.locator('#view-evaluation')).toBeVisible();
+    await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+    await expect(page.locator('.atlas-toc-rail')).toBeVisible();
+    const afterEval = await measureToc();
+    expect(afterEval).toEqual(beforeEval);
+  });
 });

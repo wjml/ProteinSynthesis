@@ -20,7 +20,7 @@ test('Série 8B — Transcrição: pitch adaptativo sem isFlank fantasma, sample
   const tr = fs.readFileSync(path.join(root, 'assets/js/beta/transcription_renderer.js'), 'utf8');
   const dg = fs.readFileSync(path.join(root, 'assets/js/beta/dna_glyphs.js'), 'utf8');
 
-  assert.match(tr, /const geneCols = Math\.min\(dnaLen, 40\)/);
+  assert.match(tr, /const geneCols = dnaLen;/);
   assert.doesNotMatch(tr, /const isFlank = c >= dnaLen/);
   assert.match(tr, /const i0 = Math\.floor\(f\)/);
   assert.match(tr, /const splitT = smoothstep\(46, 66, absGap\)/);

@@ -978,7 +978,11 @@
     "Bolha & Pol": "बबल और पॉल",
     "Sítio PAM": "PAM साइट",
     "Corte DSB": "DSB कट",
-    "Nucleossomo": "न्यूक्लियोसोम"
+    "Nucleossomo": "न्यूक्लियोसोम",
+    "Anterior": "पिछला",
+    "Próximo": "अगला",
+    "Navegação rápida entre capítulos": "अध्यायों के बीच त्वरित नेविगेशन",
+    "Escreva alguma anotação antes de exportar.": "निर्यात करने से पहले कोई नोट लिखें।"
   },
   "patterns": [
     [

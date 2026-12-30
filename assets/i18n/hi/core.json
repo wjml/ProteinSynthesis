@@ -931,7 +931,14 @@
     "Pausar Hélice": "हेलिक्स रोकें",
     "Animar Hélice": "हेलिक्स चलाएँ",
     "Roteiros BNCC / DCN": "पाठ योजनाएँ (BNCC / DCN)",
-    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "इस डिवाइस पर WebGL उपलब्ध नहीं है — 2D वेक्टर मोड दिखाया जा रहा है।"
+    "WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.": "इस डिवाइस पर WebGL उपलब्ध नहीं है — 2D वेक्टर मोड दिखाया जा रहा है।",
+    "Primeira vez aqui? Conheça o app com o Tour Interativo.": "पहली बार यहाँ आए हैं? इंटरैक्टिव टूर के साथ ऐप को जानें।",
+    "Iniciar Tour": "टूर शुरू करें",
+    "Ver Guia": "गाइड देखें",
+    "Mini-Tour": "मिनी-टूर",
+    "Dispensar sugestão": "सुझाव बंद करें",
+    "Sugestão de guia interativo": "इंटरैक्टिव गाइड सुझाव",
+    "Primeira vez em ": "पहली बार "
   },
   "patterns": [
     [

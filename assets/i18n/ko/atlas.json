@@ -978,7 +978,11 @@
     "Bolha & Pol": "전사 버블 & Pol",
     "Sítio PAM": "PAM 부위",
     "Corte DSB": "DSB 절단",
-    "Nucleossomo": "뉴클레오솜"
+    "Nucleossomo": "뉴클레오솜",
+    "Anterior": "이전",
+    "Próximo": "다음",
+    "Navegação rápida entre capítulos": "챕터 빠른 이동",
+    "Escreva alguma anotação antes de exportar.": "내보내기 전에 메모를 작성하세요."
   },
   "patterns": [
     [
