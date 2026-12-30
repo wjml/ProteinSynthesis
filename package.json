@@ -25,6 +25,8 @@
     "test:desktop": "npx playwright test tests/specs/beta.spec.js tests/specs/beta_advanced.spec.js --project=desktop",
     "test:3d": "npx playwright test tests/specs/beta_3d.spec.js --project=desktop",
     "test:smoke": "npx playwright test tests/specs/beta.spec.js tests/specs/beta_3d.spec.js --project=desktop",
+    "test:anim": "npx playwright test tests/specs/beta_animations_qa.spec.js --project=desktop",
+    "qa:visual": "node scripts/qa_visual_animations.mjs",
     "test:mobile": "npx playwright test tests/specs/beta_mobile.spec.js --project=mobile",
     "test": "npx playwright test",
     "test:report": "npx playwright show-report tests/report"

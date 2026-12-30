@@ -49,7 +49,18 @@ npm run test:unit
 
 # Suíte E2E Playwright (Desktop & Mobile + axe-core WCAG AA)
 npm test
+
+# QA visual quadro a quadro 2D + 3D (17 grades 3x3 e 2x2 em docs/logs/evidence/v<N>/)
+npm run qa:visual
+
+# Suíte E2E dedicada de progressão e fluidez de animações 2D + 3D
+npm run test:anim
 ```
+
+### Logs & Estado do Projeto
+
+- `docs/PROJECT_STATE.md` — Resumo vivo de cold-start (versão atual, mapa de arquitetura, portões e inventário de animações).
+- `docs/logs/INDEX.md` e `docs/logs/v<N>.md` — Histórico enxuto de marcos, decisões técnicas, causas-raiz e matriz de evidências visuais 2D+3D.
 
 ---
 
