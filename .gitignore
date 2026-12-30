@@ -41,7 +41,7 @@ drawing-*.png
 
 # Configuração local do opencode
 opencode.json
-skills/
+/skills/
 
 # Open Design (pastas externas ao projeto)
 .od-skills/
