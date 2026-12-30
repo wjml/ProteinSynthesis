@@ -1,47 +1,39 @@
 # Log de Versao — v<N>
 
-> **Orcamento:** manter este arquivo em `<= 140` linhas para consulta rapida e economica em tokens.
+> **Orcamento:** `<= 140` linhas. Aplicavel a **qualquer tipo de mudanca** (`feat`, `fix`, `ui`, `backend`, `perf`, `i18n`, `security`, `refactor`, `test`, `chore`, `docs`).
 
 ## 1. Metadados
 
-- **Versao `sw.js`:** `v<N>`
-- **Data:** `YYYY-MM-DD`
+- **Versao `sw.js`:** `v<N>` | **Data:** `YYYY-MM-DD`
+- **Categorias:** `<feat | fix | ui | backend | perf | i18n | security | refactor | test | chore | docs>`
 - **Commits:** `<hash1>`, `<hash2>`
-- **Portoes:** `check` OK | `test:unit` N/N OK | `i18n:audit` OK | `test:smoke` OK | `test:anim` OK
+- **Portoes:** `build:fast` OK | `check` OK | `test:unit` N/N OK | `i18n:audit` OK | Playwright OK
 
 ## 2. Alteracoes e Decisoes Tecnicas
 
-- **Area 1:** resumo objetivo da mudanca (`caminho/do/arquivo.js`).
-- **Area 2:** resumo objetivo da mudanca (`caminho/do/arquivo.css`).
+- **[categoria] Area:** resumo objetivo (`caminho/do/arquivo`).
 
 ## 3. Causas-Raiz Resolvidas
 
-- **Sintoma:** descricao curta -> **Causa:** motivo raiz -> **Correcao:** mudanca aplicada -> **Blindagem:** teste/invariante adicionado.
+- **Sintoma:** descricao curta -> **Causa:** motivo raiz -> **Correcao:** mudanca -> **Blindagem:** teste/invariante.
 
-## 4. Matriz de Evidencias Visuais 2D + 3D (`evidence/v<N>/`)
+## 4. Prints Automaticos da Suite Playwright (`evidence/v<N>/playwright/`)
 
-Gerado por `npm run qa:visual` (13 grades `3x3` de 9 frames + 4 tiras `2x2` de alta definicao; telemetria completa em [manifest.json](evidence/v<N>/manifest.json)).
+- Manifesto: [run_manifest.json](evidence/v<N>/playwright/run_manifest.json)
+- Resumo: `N` testes executados (`N` aprovados, `0` falhos) | `M` screenshots arquivados automaticamente.
 
-| # | Folha de Contato | Tipo | Frames | Faixa `Δ%` | Veredito IA | Observacoes |
-| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| 01 | [01_replication_2d_3x3.png](evidence/v<N>/01_replication_2d_3x3.png) | 2D 3x3 | 9 | — | Pendente | |
-| 02 | [02_replication_3d_3x3.png](evidence/v<N>/02_replication_3d_3x3.png) | 3D 3x3 | 9 | — | Pendente | |
-| 03 | [03_transcription_2d_3x3.png](evidence/v<N>/03_transcription_2d_3x3.png) | 2D 3x3 | 9 | — | Pendente | |
-| 04 | [04_transcription_3d_3x3.png](evidence/v<N>/04_transcription_3d_3x3.png) | 3D 3x3 | 9 | — | Pendente | |
-| 05 | [05_ribosome_2d_3x3.png](evidence/v<N>/05_ribosome_2d_3x3.png) | 2D 3x3 | 9 | — | Pendente | |
-| 06 | [06_ribosome_3d_3x3.png](evidence/v<N>/06_ribosome_3d_3x3.png) | 3D 3x3 | 9 | — | Pendente | |
-| 07 | [07_protein_2d_3x3.png](evidence/v<N>/07_protein_2d_3x3.png) | 2D 3x3 | 9 | — | Pendente | |
-| 08 | [08_protein_3d_3x3.png](evidence/v<N>/08_protein_3d_3x3.png) | 3D 3x3 | 9 | — | Pendente | |
-| 09 | [09_dogma_2d_3x3.png](evidence/v<N>/09_dogma_2d_3x3.png) | 2D 3x3 | 9 | — | Pendente | |
-| 10 | [10_dogma_3d_3x3.png](evidence/v<N>/10_dogma_3d_3x3.png) | 3D 3x3 | 9 | — | Pendente | |
-| 11 | [11_karyotype_3d_3x3.png](evidence/v<N>/11_karyotype_3d_3x3.png) | 3D 3x3 | 9 | — | Pendente | |
-| 12 | [12_regulation_3d_3x3.png](evidence/v<N>/12_regulation_3d_3x3.png) | 3D 3x3 | 9 | — | Pendente | |
-| 13 | [13_labs_extra_3d_3x3.png](evidence/v<N>/13_labs_extra_3d_3x3.png) | 3D 3x3 | 9 | — | Pendente | |
-| 14 | [14_split_seq_length_2x2.png](evidence/v<N>/14_split_seq_length_2x2.png) | 2D+3D 2x2 | 4 | — | Pendente | |
-| 15 | [15_protein_presets_2x2.png](evidence/v<N>/15_protein_presets_2x2.png) | 3D 2x2 | 4 | — | Pendente | |
-| 16 | [16_regulation_2d_and_cytogen_2x2.png](evidence/v<N>/16_regulation_2d_and_cytogen_2x2.png) | 2D 2x2 | 4 | — | Pendente | |
-| 17 | [17_atlas_ui_and_3d_2x2.png](evidence/v<N>/17_atlas_ui_and_3d_2x2.png) | UI+3D 2x2 | 4 | — | Pendente | |
+## 5. Matriz de QA Visual 3 Camadas (`2x2` + `3x3` + `5x6` — `evidence/v<N>/`)
 
-## 5. Pendencias / Proximos Passos
+> Preencher quando houver alteracao visual, de animacao, estudio, lab ou Atlas (manifesto em [manifest.json](evidence/v<N>/manifest.json)).
+
+| # | Modulo | `5x6` (30f Fluidez) | `3x3` (9f) | `2x2` (4f HD) | `Δ%` | Veredito IA | Notas |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| 01 | Exemplo | [5x6](evidence/v<N>/01_exemplo_5x6.png) | [3x3](evidence/v<N>/01_exemplo_3x3.png) | [2x2](evidence/v<N>/01_exemplo_2x2.png) | — | Pendente | |
+
+## 6. Evolucao de Skills, Regras e Otimizacao de Tokens
+
+- Registrar melhorias feitas em `AGENTS.md`, `.agents/skills/`, scripts de QA ou limpeza local (ou `Sem alteracoes nesta rodada`).
+
+## 7. Pendencias / Proximos Passos
 
 - Nenhum item critico pendente.

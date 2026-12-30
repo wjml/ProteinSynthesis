@@ -1,31 +1,33 @@
 ---
 name: project-log-context
-description: Protocolo economico em tokens para contexto, cold-start e registro de logs de versao do ProteinSynthesis 3.0. Usar ao iniciar uma nova conversa no projeto, ao consultar historico/decisoes anteriores ou ao encerrar uma rodada relevante com atualizacao de docs/PROJECT_STATE.md e docs/logs/v<N>.md.
+description: Protocolo universal e economico em tokens para contexto, cold-start, arquivamento automatico de prints de testes e registro de logs para QUALQUER tipo de alteracao no ProteinSynthesis 3.0. Usar ao iniciar uma nova conversa, consultar historico ou encerrar qualquer rodada relevante.
 ---
 
-# Protocolo de Logs e Contexto Economico em Tokens (ProteinSynthesis 3.0)
+# Protocolo Universal de Logs e Contexto Economico em Tokens
 
-Este fluxo evita varrer dezenas de arquivos a cada nova sessao e garante rastreabilidade rapida de decisoes, causas-raiz e evidencias visuais 2D+3D.
+Este protocolo aplica-se a **qualquer tipo de mudanca** no projeto (`feat`, `fix`, `ui`, `backend`, `perf`, `i18n`, `security`, `refactor`, `test`, `chore`, `docs`) — nao apenas animacoes.
 
-## 1. Protocolo de Cold-Start (Nova Conversa — `< 1.500` tokens)
+## 1. Carregamento Progressivo em 4 Niveis (Economia Inteligente de Tokens)
 
-1. **Ler primeiro `docs/PROJECT_STATE.md`** (`<= 110` linhas): obtem versao atual do `sw.js`, mapa de arquitetura, inventario de animacoes, portoes e armadilhas conhecidas.
-2. **Se precisar de historico recente:** ler `docs/logs/INDEX.md` (1 linha por versao) e abrir apenas o `docs/logs/v<N>.md` mais recente ou relacionado ao modulo em foco.
-3. **Evidencias visuais sob demanda:** abrir imagens em `docs/logs/evidence/v<N>/*.png` apenas quando diagnosticar regressao visual ou validar mudancas no modulo correspondente.
+1. **Nivel 0 (~700 tokens — SEMPRE no cold-start):** ler `docs/PROJECT_STATE.md` (`<= 95` linhas).
+2. **Nivel 1 (~200 tokens — sob demanda):** ler `docs/logs/INDEX.md` (1 linha por versao) para localizar marcos anteriores.
+3. **Nivel 2 (~1.200 tokens — sob demanda):** abrir apenas o `docs/logs/v<N>.md` relevante ao modulo ou regressao investigada.
+4. **Nivel 3 (visual sob demanda):** abrir apenas as folhas `5x6` (30 frames em 1 imagem) / `2x2` (detalhes finos) ou prints em `docs/logs/evidence/v<N>/playwright/` pertinentes ao problema.
 
-## 2. Protocolo de Fechamento de Rodada / Versao
+## 2. Arquivamento Automatico de Prints de Testes
 
-Sempre que concluir uma rodada significativa de alteracoes (especialmente envolvendo animacoes 2D/3D, estúdios, labs, Atlas ou portoes):
+- **Playwright:** `playwright.config.js` usa `screenshot: 'on'` e `scripts/playwright_evidence_reporter.mjs`, salvando automaticamente TODOS os prints (aprovados e falhos) em `docs/logs/evidence/v<N>/playwright/<projeto>/` + `run_manifest.json`.
+  - Atencao: ao rodar Playwright pela CLI, **nao** passar `--reporter=list` isolado (sobrescreve o config e desativa o reporter de evidencias).
+- **QA Visual 2D+3D:** `npm run qa:visual` salva `*_2x2.png`, `*_3x3.png`, `*_5x6.png` e `manifest.json` em `docs/logs/evidence/v<N>/`.
 
-1. **Gerar e inspecionar evidencias visuais:** rodar `npm run qa:visual` (gera `docs/logs/evidence/v<N>/` com 17 folhas 3x3/2x2 e `manifest.json`) e validar com a skill `visual-animation-qa`.
-2. **Criar ou atualizar `docs/logs/v<N>.md`:**
-   - Basear-se em `docs/logs/TEMPLATE.md` mantendo o limite estrito de `<= 140` linhas.
-   - Registrar commits, decisoes tecnicas, causas-raiz (`Sintoma -> Causa -> Correcao -> Teste`) e preencher a matriz das 17 folhas de contato com `Δ%` e veredito IA.
-3. **Atualizar `docs/logs/INDEX.md`:** adicionar ou atualizar exatamente **1 linha** no topo da tabela para `v<N>`.
-4. **Atualizar `docs/PROJECT_STATE.md`:** atualizar versao, ultimo marco, status dos portoes e eventuais novas armadilhas criticas, mantendo estritamente `<= 110` linhas.
+## 3. Fechamento de Rodada / Versao (Qualquer Tipo de Mudanca)
 
-## 3. Higiene de Repositorio e Ciclo de Vida de Evidencias
+1. Executar as verificacoes pertinentes (`npm run verify`, `npm run i18n:audit`, Playwright e, se houver impacto visual/animacao, `npm run qa:visual`).
+2. Criar/atualizar `docs/logs/v<N>.md` a partir de `docs/logs/TEMPLATE.md` (`<= 140` linhas), registrando categoria(s), alteracoes, causas-raiz, prints Playwright (`run_manifest.json`), evidencias `2x2`/`3x3`/`5x6` (quando aplicavel) e melhorias em skills/regras.
+3. Adicionar/atualizar **1 linha** no topo de `docs/logs/INDEX.md` e atualizar `docs/PROJECT_STATE.md` (`<= 95` linhas).
 
-- `docs/PROJECT_STATE.md` e `docs/logs/*.md` sao **versionados no git** (texto puro, enxutos e diffaveis).
-- `docs/logs/evidence/` e **gitignored** (PNGs de alta resolucao e `manifest.json` ficam locais para revisao 1-clique sem inflar o repositorio git).
-- Nunca duplicar relatorios longos na raiz do projeto nem criar arquivos soltos de auditoria (`auditoria.md`, `drawing-*.png`, `final*.txt`).
+## 4. Higiene Local, Retencao e Evolucao Continua
+
+- `docs/PROJECT_STATE.md` e `docs/logs/*.md` sao versionados no git; `docs/logs/evidence/` e gitignored.
+- **Politica de retencao local:** manter localmente no maximo as **2 versoes mais recentes** em `docs/logs/evidence/` e remover pastas antigas duplicadas, alem de `tests/report/` e `tests/test-results/` residuais.
+- **Evolucao continua:** esta skill, o `TEMPLATE.md` e as regras do workspace devem ser refinados sempre que surgir uma forma mais limpa, rapida ou economica em tokens de manter contexto e rastreabilidade sem perder qualidade.
