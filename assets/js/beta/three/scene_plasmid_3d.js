@@ -197,8 +197,8 @@ export function buildPlasmid3dScene(THREE, opts = {}, matBank) {
   const arrowGeo = new THREE.CylinderGeometry(0.01, 0.28, 0.44, 10);
   const upY = new THREE.Vector3(0, 1, 0);
 
-  // Arco discreto do backbone do vetor receptor (pDest · ori/Res) ao fundo do anel MoClo
-  if (!isBasic) {
+  // Arco discreto do backbone receptor apenas quando a montagem é inválida (evita anel fantasma atrás de plasmídeo válido)
+  if (!isBasic && !valid) {
     const vecRing = new THREE.Mesh(
       new THREE.TorusGeometry(R, 0.055, 8, 64),
       matBank.makeEnzymeShell(pal.muted, { opacity: 0.24 })

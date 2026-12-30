@@ -123,32 +123,13 @@ export function buildBdnaCanon3dScene(THREE, opts = {}, matBank) {
   po4B.position.copy(ptsB[n - 1]);
   helixRoot.add(po4A, po4B);
 
-  // Guias translúcidas sutis dos sulcos Maior/Menor (intermediate/advanced) + eixo oco do A-DNA
-  if (detailLevel !== 'basic') {
-    const majPts = [];
-    const minPts = [];
-    for (let i = 2; i < n - 2; i++) {
-      const y = (i - (n - 1) * 0.5) * rise;
-      const ang = handSign * (i / bpPerTurn) * Math.PI * 2;
-      const majAng = ang + phaseGap * 0.5 + Math.PI;
-      const minAng = ang + phaseGap * 0.5;
-      majPts.push(new THREE.Vector3(Math.cos(majAng) * (radius + 0.14), y, Math.sin(majAng) * (radius + 0.14)));
-      minPts.push(new THREE.Vector3(Math.cos(minAng) * (radius + 0.08), y, Math.sin(minAng) * (radius + 0.08)));
-    }
-    const majGuide = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(majPts), 40, isZ ? 0.06 : 0.09, 6, false),
-      matBank.makeEnzymeShell(pal.strandLead, { opacity: 0.18 })
-    );
-    const minGuide = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(minPts), 40, 0.055, 6, false),
-      matBank.makeEnzymeShell(pal.muted, { opacity: 0.14 })
-    );
-    helixRoot.add(majGuide, minGuide);
-    if (isA) {
-      const axisGeo = new THREE.CylinderGeometry(0.055, 0.055, (n - 1) * rise, 10);
-      const hollowAxis = new THREE.Mesh(axisGeo, matBank.makeEnzymeShell(pal.accent, { opacity: 0.24 }));
-      helixRoot.add(hollowAxis);
-    }
+  // Sulcos Maior/Menor são espaço negativo vazio entre as 2 fitas (jamais tubos Fresnel extras!);
+  // apenas A-DNA exibe eixo central oco discreto (marca estrutural do núcleo oco do A-DNA).
+  if (detailLevel !== 'basic' && isA) {
+    const axisGeo = new THREE.CylinderGeometry(0.035, 0.035, (n - 1) * rise, 10);
+    const hollowAxis = new THREE.Mesh(axisGeo, matBank.makeEnzymeShell(pal.accent, { opacity: 0.20 }));
+    hollowAxis.userData.role = 'adna-hollow-axis';
+    helixRoot.add(hollowAxis);
   }
 
   addDnaBasePairVisuals(THREE, helixRoot, pairsData, matBank, { detailLevel });

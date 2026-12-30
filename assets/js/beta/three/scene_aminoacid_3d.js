@@ -526,8 +526,8 @@ export function buildAminoAcid3dScene(THREE, opts = {}, matBank) {
     molRoot.add(main.grp);
   }
 
-  // Halo hidrofóbico / polar no Nível Avançado
-  if (detailLevel === 'advanced' && !showMirror && !isWtMut) {
+  // Halo hidrofóbico / polar apenas no modo superfície (nunca cortar o tetraedro Cα em ballstick/cpk)
+  if (detailLevel === 'advanced' && repr === 'surface' && !showMirror && !isWtMut) {
     const halo = new THREE.Mesh(
       new THREE.SphereGeometry(2.35, 18, 14),
       matBank.makeEnzymeShell(type.toLowerCase().includes('polar') && !type.toLowerCase().includes('apolar') ? pal.polar : pal.apolar, { opacity: 0.10 })
