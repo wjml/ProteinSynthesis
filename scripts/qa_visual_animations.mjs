@@ -288,10 +288,26 @@ async function closeDialogs(page) {
   await waitRaf(page, 2);
 }
 
-async function captureLocator(page, selector) {
-  const loc = page.locator(selector).first();
-  await loc.scrollIntoViewIfNeeded().catch(() => {});
-  return { buffer: await loc.screenshot({ type: 'jpeg', quality: 88, animations: 'allow' }), mime: 'image/jpeg' };
+async function captureLocator(page, selector, cachedBox = null) {
+  let box = cachedBox;
+  if (!box) {
+    const loc = page.locator(selector).first();
+    await loc.scrollIntoViewIfNeeded().catch(() => {});
+    box = await loc.boundingBox();
+  }
+  if (box && box.width > 10 && box.height > 10) {
+    const vp = page.viewportSize() || { width: 1080, height: 720 };
+    const clip = {
+      x: Math.max(0, Math.floor(box.x)),
+      y: Math.max(0, Math.floor(box.y)),
+      width: Math.min(vp.width - Math.max(0, Math.floor(box.x)), Math.ceil(box.width)),
+      height: Math.min(vp.height - Math.max(0, Math.floor(box.y)), Math.ceil(box.height))
+    };
+    if (clip.width > 10 && clip.height > 10) {
+      return { buffer: await page.screenshot({ clip, type: 'jpeg', quality: 86, animations: 'allow' }), mime: 'image/jpeg', box };
+    }
+  }
+  return { buffer: await page.locator(selector).first().screenshot({ type: 'jpeg', quality: 86, animations: 'allow' }), mime: 'image/jpeg', box: null };
 }
 
 function shouldRun(suite, tags, num, from, to) {
@@ -317,7 +333,7 @@ async function main() {
   const httpErrors = [];
 
   try {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1 });
+    const context = await browser.newContext({ viewport: { width: 1080, height: 720 }, deviceScaleFactor: 1 });
     const page = await context.newPage();
     const compPage = await context.newPage();
     await compPage.setContent('<!doctype html><html><body style="margin:0;background:#0f172a"></body></html>');
@@ -682,7 +698,9 @@ async function main() {
     if (run(17, ['atlas', '3d'])) {
       const frames = [];
       await page.locator('.beta-mode-btn[data-mode="atlas"]').click();
+      await page.locator('#atlas-3d-btn-dogma').waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
       await page.evaluate(() => document.querySelector('[data-atlas-ch="dna"]')?.click());
+      await page.locator('#atlas-3d-btn-dna').waitFor({ state: 'visible', timeout: 12000 });
       await page.locator('#atlas-3d-btn-dna').click();
       await waitFor3dReady(page, '#atlas-3d-stage-dna');
       const play = page.locator('#atlas-3d-stage-dna [id$="-anim-btn"]');

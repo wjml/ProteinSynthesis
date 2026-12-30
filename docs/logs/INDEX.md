@@ -1,8 +1,9 @@
 # Indice de Logs — ProteinSynthesis 3.0
 
-Registro cronologico enxuto (1 linha por versao). Abra um log especifico apenas quando precisar investigar decisoes, causas-raiz ou evidencias visuais daquela versao.
+Registro cronologico enxuto (1 linha por versao, valido para qualquer tipo de mudanca). Abra um log especifico apenas sob demanda.
 
-| Versao | Data | Resumo | QA 2D+3D | Log | Evidencias Locais |
-| :--- | :--- | :--- | :---: | :--- | :--- |
-| `v191` | 2026-12-30 | Pipeline QA visual 2D+3D (17 folhas / 133 quadros), full-sweep unit/E2E e fix Transcricao `2D+3D` 90pb (`stackBoth` + `viewBox`) | Aprovado (17/17) | [v191.md](v191.md) | `docs/logs/evidence/v191/` |
-| `v190` | 2026-12-30 | Reconstrucao 3D 60fps, zero FOUC, RSCU >100pb, Atlas TOC `@layer`, limpeza repo, arquitetura de logs e skills | Aprovado (16/17 -> fix v191) | [v191.md](v191.md) | `docs/logs/evidence/v190/` |
+| Versao | Data | Categorias | Resumo | QA / Prints | Log | Evidencias Locais |
+| :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| `v192` | 2026-12-30 | `fix,test,chore,docs` | Remove fitas fantasmas B/A/Z-DNA 3D + artefatos AA/Plasmideo; reporter automatico prints Playwright; QA 3 camadas `2x2`/`3x3`/`5x6` (20 modulos / 600 quadros); logs universais e evolucao continua | 20/20 (600f) + 14/14 PW | [v192.md](v192.md) | `docs/logs/evidence/v192/` |
+| `v191` | 2026-12-30 | `fix,test,docs` | Pipeline QA visual 2D+3D inicial (17 folhas / 133 quadros), full-sweep unit/E2E e fix Transcricao `2D+3D` 90pb (`stackBoth` + `viewBox`) | 17/17 (133f) | [v191.md](v191.md) | *(podado pela politica de retencao)* |
+| `v190` | 2026-12-30 | `feat,fix,chore` | Reconstrucao 3D 60fps, zero FOUC, RSCU >100pb, Atlas TOC `@layer`, limpeza repo, arquitetura de logs e skills | 16/17 -> fix v191 | [v191.md](v191.md) | *(podado pela politica de retencao)* |
