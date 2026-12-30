@@ -93,7 +93,7 @@ test('Polimento Estúdios (v116) — transporte inline, botões-ícone, fundos h
   assert.match(topbarCss, /\.sim-transport-bar\s*\{[\s\S]*flex-direction:\s*row/);
   assert.match(topbarCss, /\.sim-icon-btn\s*\{/);
   assert.match(appJs, /const prevDialogs = \[\.\.\.document\.querySelectorAll\('dialog\.beta-dialog-xl\[open\]'\)\]/);
-  assert.match(txRend, /viewBox', '0 0 920 396'/);
+  assert.match(txRend, /viewBox',\s*`0 0 \$\{totalW\} 396`/);
   assert.doesNotMatch(txRend, /<rect x="12" y="10" width="796"/);
   assert.doesNotMatch(psRend, /<rect x="4" y="4" width="\$\{W - 8\}" height="\$\{H - 8\}" rx="12" fill="var\(--bg\)"/);
   assert.match(rbRend, /const lblX = pk\.id === 'siteP' \? \(pk\.x - 42\) : pk\.x;/);

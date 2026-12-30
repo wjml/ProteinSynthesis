@@ -337,6 +337,7 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
       viewBtn: document.getElementById('tx-view-3d-btn'),
       stage3dEl: document.getElementById('tx-stage-3d'),
       hideEl: svgEl,
+      stackBoth: true,
       prefix: 'tx-3d',
       ariaLabel: 'Transcrição e Splicing 3D interativo (arraste para girar, rolagem para zoom)',
       statusEl,

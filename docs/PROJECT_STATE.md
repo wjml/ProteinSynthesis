@@ -2,10 +2,10 @@
 
 > **Leitura de Cold-Start:** leia apenas este documento ao iniciar uma nova sessao (`< 900` tokens). Consulte [docs/logs/INDEX.md](logs/INDEX.md) e o log mais recente apenas quando precisar de historico detalhado ou evidencias visuais.
 
-- **Versao atual (`sw.js`):** `v190`
-- **Ultimo marco:** `81dba6c` (reconstrucao 3D 60fps, zero FOUC de tema, RSCU >100pb, Atlas TOC em `@layer components`, invariantes 3D)
-- **Portoes atuais:** `npm run check` OK (226 JS, 0 inline styles, 0 CDNs, `BETA_CORE_ASSETS = 940.9 KB`), `test:unit` 264/264 OK, `i18n:audit` OK (12 idiomas).
-- **Log mais recente:** [docs/logs/v190.md](logs/v190.md) | **Indice:** [docs/logs/INDEX.md](logs/INDEX.md)
+- **Versao atual (`sw.js`):** `v191`
+- **Ultimo marco:** QA visual quadro a quadro 2D+3D completo (17 folhas / 133 quadros aprovados), pipeline `qa:visual`, varredura `test:anim`, limpeza do repositorio e fix Transcricao `2D+3D` 90pb (`stackBoth` + `viewBox`).
+- **Portoes atuais:** `npm run check` OK (229 JS, 0 inline styles, 0 CDNs, `BETA_CORE_ASSETS = 940.9 KB`), `test:unit` 269/269 OK, `i18n:audit` OK (12 idiomas), Playwright `beta` + `beta_3d` + `beta_animations_qa` OK.
+- **Log mais recente:** [docs/logs/v191.md](logs/v191.md) | **Indice:** [docs/logs/INDEX.md](logs/INDEX.md)
 
 ## Mapa de Arquitetura (App Principal 3.0)
 

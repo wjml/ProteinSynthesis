@@ -20,20 +20,22 @@ const ROOT = process.cwd();
 function detectSwVersion() {
   try {
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    const m = sw.match(/ps-beta-(v\d+)/);
-    return m ? m[1] : 'v190';
+    const m = sw.match(/protein-synthesis-beta-(v\d+)/);
+    return m ? m[1] : 'v191';
   } catch {
-    return 'v190';
+    return 'v191';
   }
 }
 
 function parseArgs(argv) {
-  const opts = { suite: 'all', out: '', url: '' };
+  const opts = { suite: 'all', out: '', url: '', from: 1, to: 99 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--suite' && argv[i + 1]) opts.suite = argv[++i];
     else if (a === '--out' && argv[i + 1]) opts.out = argv[++i];
     else if (a === '--url' && argv[i + 1]) opts.url = argv[++i];
+    else if (a === '--from' && argv[i + 1]) opts.from = Math.max(1, Number(argv[++i]) || 1);
+    else if (a === '--to' && argv[i + 1]) opts.to = Math.max(1, Number(argv[++i]) || 99);
   }
   const ver = detectSwVersion();
   if (!opts.out) opts.out = path.join('docs', 'logs', 'evidence', ver);
@@ -291,7 +293,8 @@ async function captureLocator(page, selector) {
   return loc.screenshot({ animations: 'allow' });
 }
 
-function shouldRun(suite, tags) {
+function shouldRun(suite, tags, num = 1, from = 1, to = 99) {
+  if (num < from || num > to) return false;
   if (suite === 'all') return true;
   return tags.includes(suite);
 }
@@ -328,11 +331,17 @@ async function main() {
       }
     });
 
-    // Dismiss onboarding first-visit banner via localStorage before boot
+    // Dismiss onboarding first-visit banner & POE mask via localStorage before boot
     await page.addInitScript(() => {
       try {
         localStorage.setItem('proteinSynthesis.onboardSeen.v1', '1');
+        localStorage.setItem('proteinSynthesis.welcomeTourSeen', '1');
+        localStorage.setItem('proteinSynthesis.seenModuleGuides', JSON.stringify([
+          'synthesis', 'dogma', 'mendel', 'crispr', 'popgen',
+          'pedigree', 'karyotype', 'research', 'regulation', 'clinical'
+        ]));
         localStorage.setItem('proteinSynthesis.viewMode3d', '2d');
+        localStorage.setItem('proteinSynthesis.poeMode', 'off');
       } catch {}
     });
 
@@ -367,7 +376,7 @@ async function main() {
     };
 
     // ─── 01 & 02: REPLICACAO 2D & 3D (9 frames 0%..100%) ───────────────────
-    if (shouldRun(opts.suite, ['studios', '2d'])) {
+    if (shouldRun(opts.suite, ['studios', '2d'], 1, opts.from)) {
       await page.locator('#wb-replication-btn').click();
       await page.locator('#replication-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       const b = await getRangeBounds(page, '#repl-scrubber');
@@ -381,7 +390,7 @@ async function main() {
       await closeDialogs(page);
     }
 
-    if (shouldRun(opts.suite, ['studios', '3d'])) {
+    if (shouldRun(opts.suite, ['studios', '3d'], 2, opts.from)) {
       await page.locator('#wb-replication-btn').click();
       await page.locator('#repl-view-3d-btn').click();
       await waitFor3dReady(page, '#repl-stage-3d');
@@ -398,7 +407,7 @@ async function main() {
     }
 
     // ─── 03 & 04: TRANSCRICAO & SPLICING 2D & 3D (9 frames) ────────────────
-    if (shouldRun(opts.suite, ['studios', '2d'])) {
+    if (shouldRun(opts.suite, ['studios', '2d'], 3, opts.from)) {
       await page.locator('#wb-transcription-btn').click();
       await page.locator('#transcription-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       const b = await getRangeBounds(page, '#tx-scrubber');
@@ -413,7 +422,7 @@ async function main() {
       await closeDialogs(page);
     }
 
-    if (shouldRun(opts.suite, ['studios', '3d'])) {
+    if (shouldRun(opts.suite, ['studios', '3d'], 4, opts.from)) {
       await page.locator('#wb-transcription-btn').click();
       await page.locator('#tx-view-3d-btn').click();
       await waitFor3dReady(page, '#tx-stage-3d');
@@ -431,7 +440,7 @@ async function main() {
     }
 
     // ─── 05 & 06: RIBOSSOMO / TRADUCAO 2D & 3D (9 frames) ──────────────────
-    if (shouldRun(opts.suite, ['studios', '2d'])) {
+    if (shouldRun(opts.suite, ['studios', '2d'], 5, opts.from)) {
       await page.locator('#wb-ribosome-btn').click();
       await page.locator('#ribosome-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       const b = await getRangeBounds(page, '#ribo-scrubber');
@@ -445,7 +454,7 @@ async function main() {
       await closeDialogs(page);
     }
 
-    if (shouldRun(opts.suite, ['studios', '3d'])) {
+    if (shouldRun(opts.suite, ['studios', '3d'], 6, opts.from)) {
       await page.locator('#wb-ribosome-btn').click();
       await page.locator('#ribo-view-3d-btn').click();
       await waitFor3dReady(page, '#ribo-stage-3d');
@@ -462,7 +471,7 @@ async function main() {
     }
 
     // ─── 07 & 08: ESTRUTURA PROTEICA 2D & 3D (9 estados) ───────────────────
-    if (shouldRun(opts.suite, ['studios', '2d'])) {
+    if (shouldRun(opts.suite, ['studios', '2d'], 7, opts.from)) {
       await page.locator('#wb-protein-struct-btn').click();
       await page.locator('#protein-structure-dialog .ps-viewmode-seg [data-vm="2d"]').click();
       const frames = [];
@@ -488,7 +497,7 @@ async function main() {
       await closeDialogs(page);
     }
 
-    if (shouldRun(opts.suite, ['studios', '3d'])) {
+    if (shouldRun(opts.suite, ['studios', '3d'], 8, opts.from)) {
       await page.locator('#wb-protein-struct-btn').click();
       await page.locator('#prot-view-3d-btn').click();
       await waitFor3dReady(page, '#prot-stage-3d');
@@ -517,7 +526,7 @@ async function main() {
 
     // ─── 09 & 10: DOGMA CENTRAL 2D & 3D (9 progressos) ─────────────────────
     const dogmaPts = [2, 12, 24, 36, 46, 56, 68, 80, 95];
-    if (shouldRun(opts.suite, ['studios', 'labs', '2d'])) {
+    if (shouldRun(opts.suite, ['studios', 'labs', '2d'], 9, opts.from)) {
       await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
       await page.locator('#lab-panel-dogma .ps-viewmode-seg [data-vm="2d"]').click().catch(() => {});
       await page.waitForTimeout(200);
@@ -529,7 +538,7 @@ async function main() {
       await saveSheet('09_dogma_2d_3x3.png', frames, { cols: 3, rows: 3, title: '09 Dogma Central 2D SVG (Atos 1-5)', scope: '#lab-panel-dogma', tags: ['studios', 'labs', '2d'] });
     }
 
-    if (shouldRun(opts.suite, ['studios', 'labs', '3d'])) {
+    if (shouldRun(opts.suite, ['studios', 'labs', '3d'], 10, opts.from)) {
       await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
       await page.locator('#dogma-view-3d-btn').click();
       await waitFor3dReady(page, '#dogma-stage-3d');
@@ -543,7 +552,7 @@ async function main() {
     }
 
     // ─── 11: CARIOTIPO / CITOGENETICA 3D AO VIVO (9 frames Play) ───────────
-    if (shouldRun(opts.suite, ['labs', '3d'])) {
+    if (shouldRun(opts.suite, ['labs', '3d'], 11, opts.from)) {
       await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click();
       await page.locator('#karyo-meiosis-3d-btn').click();
       await waitFor3dReady(page, '#karyo-meiosis-stage-3d');
@@ -558,7 +567,7 @@ async function main() {
     }
 
     // ─── 12: REGULACAO, EPIGENETICA & REPARO 3D AO VIVO (3+3+3 frames) ─────
-    if (shouldRun(opts.suite, ['labs', '3d'])) {
+    if (shouldRun(opts.suite, ['labs', '3d'], 12, opts.from)) {
       await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
       const frames = [];
       // Operon lac ON
@@ -595,7 +604,7 @@ async function main() {
     }
 
     // ─── 13: LABS EXTRA 3D (CRISPR + Plasmideo + GG + AA + RNA) ───────────
-    if (shouldRun(opts.suite, ['labs', '3d'])) {
+    if (shouldRun(opts.suite, ['labs', '3d'], 13, opts.from)) {
       const frames = [];
       // CRISPR Cas9 (3 frames Play) + Cas12a
       await page.locator('#beta-lab-switcher [data-lab="crispr"]').click();
@@ -625,12 +634,17 @@ async function main() {
       await waitFor3dReady(page, '#synbio-gg-stage-3d');
       frames.push({ buffer: await captureLocator(page, '#synbio-gg-stage-3d'), label: 'Golden Gate 3D' });
 
+      // RNA Fold 3D (fica na aba Regulacao -> Operon dentro de <details id="reg-rna-fold-card">)
+      await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
+      await page.locator('#reg-mode-tabs [data-reg-tab="operon"]').click();
+      const rnaDetails = page.locator('#reg-rna-fold-card');
+      await rnaDetails.evaluate((el) => { el.open = true; });
       await page.locator('#rna-fold-view-3d-btn').click();
       await waitFor3dReady(page, '#rna-fold-stage-3d');
       frames.push({ buffer: await captureLocator(page, '#rna-fold-stage-3d'), label: 'RNA Fold 3D' });
 
       // Aminoacido 3D (via Bancada)
-      await page.locator('#beta-lab-switcher [data-lab="synthesis"]').click();
+      await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
       await page.locator('#wb-protein-grid .aa-card').first().click();
       await page.locator('#aa-view-3d-btn').click();
       await waitFor3dReady(page, '#aa-stage-3d');
@@ -641,12 +655,12 @@ async function main() {
     }
 
     // ─── 14: TIRA 2x2 SPLIT 2D+3D CURTA vs LONGA + PROTEINA 1a CLOSE-UP ───
-    if (shouldRun(opts.suite, ['studios', '2d', '3d'])) {
+    if (shouldRun(opts.suite, ['studios', '2d', '3d'], 14, opts.from, opts.to)) {
       const frames = [];
       const shortSeq = 'ATGGTGCACCTGACTCCT';
       const longSeq = 'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGC';
 
-      await page.locator('#beta-lab-switcher [data-lab="synthesis"]').click();
+      await page.locator('#beta-lab-switcher [data-lab="molecular"]').click();
       await setWorkbenchSeq(page, shortSeq);
       await page.locator('#wb-replication-btn').click();
       await page.locator('#replication-dialog .ps-viewmode-seg [data-vm="both"]').click();
@@ -684,7 +698,7 @@ async function main() {
     }
 
     // ─── 15: TIRA 2x2 PROTEINA 3D PRESETS ALTA RESOLUCAO ──────────────────
-    if (shouldRun(opts.suite, ['studios', '3d'])) {
+    if (shouldRun(opts.suite, ['studios', '3d'], 15, opts.from, opts.to)) {
       const frames = [];
       await page.locator('#wb-protein-struct-btn').click();
       await page.locator('#prot-view-3d-btn').click();
@@ -708,7 +722,7 @@ async function main() {
     }
 
     // ─── 16: TIRA 2x2 LABS 2D (Operon, Epigenetica, Reparo, Citogenetica) ─
-    if (shouldRun(opts.suite, ['labs', '2d'])) {
+    if (shouldRun(opts.suite, ['labs', '2d'], 16, opts.from, opts.to)) {
       const frames = [];
       await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
       await page.locator('#reg-mode-tabs [data-reg-tab="operon"]').click();
@@ -732,7 +746,7 @@ async function main() {
     }
 
     // ─── 17: TIRA 2x2 ATLAS TOC (ANTES/DEPOIS EVAL) + ATLAS 3D ────────────
-    if (shouldRun(opts.suite, ['atlas', '2d', '3d'])) {
+    if (shouldRun(opts.suite, ['atlas', '2d', '3d'], 17, opts.from, opts.to)) {
       const frames = [];
       // Fresh page para garantir 1o acesso ao Atlas ANTES de abrir Avaliacao
       const atlasPage = await context.newPage();
@@ -764,10 +778,21 @@ async function main() {
       await saveSheet('17_atlas_ui_and_3d_2x2.png', frames, { cols: 2, rows: 2, title: '17 Atlas TOC (1o Acesso vs Apos Eval) + Capitulos 3D', expectMotion: false, scope: 'body', tags: ['atlas', '2d', '3d'] });
     }
 
-    const totalSvgNaN = sheets.reduce((s, sh) => s + (sh.health?.svgNaNCount || 0), 0);
-    const totalHudClipped = sheets.reduce((s, sh) => s + (sh.health?.hudClipped || 0), 0);
-    const totalBlank = sheets.reduce((s, sh) => s + (sh.blankFrames || 0), 0);
-    const totalFrozen = sheets.reduce((s, sh) => s + (sh.frozenFrames || 0), 0);
+    const manifestPath = path.join(outDir, 'manifest.json');
+    let mergedSheets = sheets;
+    if (opts.from > 1 && fs.existsSync(manifestPath)) {
+      try {
+        const prev = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+        const byFile = new Map((prev.sheets || []).map((s) => [s.file, s]));
+        for (const s of sheets) byFile.set(s.file, s);
+        mergedSheets = [...byFile.values()].sort((a, b) => a.file.localeCompare(b.file));
+      } catch {}
+    }
+
+    const totalSvgNaN = mergedSheets.reduce((s, sh) => s + (sh.health?.svgNaNCount || 0), 0);
+    const totalHudClipped = mergedSheets.reduce((s, sh) => s + (sh.health?.hudClipped || 0), 0);
+    const totalBlank = mergedSheets.reduce((s, sh) => s + (sh.blankFrames || 0), 0);
+    const totalFrozen = mergedSheets.reduce((s, sh) => s + (sh.frozenFrames || 0), 0);
 
     const manifest = {
       version: opts.version,
@@ -775,8 +800,8 @@ async function main() {
       suite: opts.suite,
       outDir: path.relative(ROOT, outDir).replace(/\\/g, '/'),
       summary: {
-        sheets: sheets.length,
-        totalFrames: sheets.reduce((s, sh) => s + sh.frameCount, 0),
+        sheets: mergedSheets.length,
+        totalFrames: mergedSheets.reduce((s, sh) => s + sh.frameCount, 0),
         runtimeErrors: runtimeErrors.length,
         httpErrors: httpErrors.length,
         totalSvgNaN,
@@ -786,10 +811,10 @@ async function main() {
       },
       runtimeErrors,
       httpErrors,
-      sheets
+      sheets: mergedSheets
     };
 
-    fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
     console.log(`\n[qa:visual] Concluido: ${manifest.summary.sheets} folhas (${manifest.summary.totalFrames} quadros) -> ${manifest.outDir}/manifest.json`);
     console.log(`[qa:visual] Resumo: runtimeErr=${runtimeErrors.length} | httpErr=${httpErrors.length} | svgNaN=${totalSvgNaN} | hudClip=${totalHudClipped} | blank=${totalBlank} | frozen=${totalFrozen}`);
 

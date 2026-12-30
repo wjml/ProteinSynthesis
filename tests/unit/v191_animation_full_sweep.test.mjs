@@ -187,3 +187,13 @@ test('v191 3D Full-Sweep: 60 frames continuos onFrame em todos os Labs 3D sem Na
   }
   mb.dispose();
 });
+
+test('v191 Regressao QA Visual: Transcricao 2D+3D usa stackBoth, preserva viewBox proporcional e nao aplica display:flex em #tx-scene-svg', async () => {
+  const fs = await import('node:fs');
+  const txSrc = fs.readFileSync('assets/js/beta/transcription_studio.js', 'utf8');
+  const txRend = fs.readFileSync('assets/js/beta/transcription_renderer.js', 'utf8');
+  const vmCss = fs.readFileSync('assets/style/beta/three_view_mode.css', 'utf8');
+  assert.match(txSrc, /stackBoth:\s*true/, 'transcription_studio.js deve usar stackBoth: true em 2D+3D');
+  assert.doesNotMatch(txRend, /setAttribute\('viewBox',\s*'0 0 920 396'\)/, 'transcription_renderer.js nao deve sobrescrever viewBox proporcional com 920 fixo');
+  assert.match(vmCss, /\.ps-dual-2d#tx-scene-svg\s*\{[^}]*display:\s*block/, 'three_view_mode.css deve manter display:block para #tx-scene-svg em modo both');
+});

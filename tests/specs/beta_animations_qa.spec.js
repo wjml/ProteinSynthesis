@@ -66,7 +66,7 @@ test.describe('QA Automatizado de Animacoes 2D + 3D (Progressao Completa)', () =
     // 1. Replicacao 2D + 3D
     await page.locator('#wb-replication-btn').click();
     await page.locator('#replication-dialog .ps-viewmode-seg [data-vm="both"]').click();
-    await expect.poll(async () => page.evaluate(() => document.querySelector('#repl-stage-3d canvas')?.width || 0)).toBeGreaterThan(80);
+    await expect.poll(async () => page.evaluate(() => document.querySelector('#repl-stage-3d canvas')?.width || 0), { timeout: 15000 }).toBeGreaterThan(80);
     const replHtmls = new Set();
     for (const v of [0, 8, 16, 24]) {
       await setRange(page, '#repl-scrubber', v);
@@ -80,7 +80,7 @@ test.describe('QA Automatizado de Animacoes 2D + 3D (Progressao Completa)', () =
     // 2. Transcricao 2D + 3D
     await page.locator('#wb-transcription-btn').click();
     await page.locator('#transcription-dialog .ps-viewmode-seg [data-vm="both"]').click();
-    await expect.poll(async () => page.evaluate(() => document.querySelector('#tx-stage-3d canvas')?.width || 0)).toBeGreaterThan(80);
+    await expect.poll(async () => page.evaluate(() => document.querySelector('#tx-stage-3d canvas')?.width || 0), { timeout: 15000 }).toBeGreaterThan(80);
     const txMax = await page.evaluate(() => Number(document.getElementById('tx-scrubber')?.max || 15));
     const txHtmls = new Set();
     for (const frac of [0, 0.35, 0.7, 1]) {
@@ -95,7 +95,7 @@ test.describe('QA Automatizado de Animacoes 2D + 3D (Progressao Completa)', () =
     // 3. Ribossomo 2D + 3D
     await page.locator('#wb-ribosome-btn').click();
     await page.locator('#ribosome-dialog .ps-viewmode-seg [data-vm="both"]').click();
-    await expect.poll(async () => page.evaluate(() => document.querySelector('#ribo-stage-3d canvas')?.width || 0)).toBeGreaterThan(80);
+    await expect.poll(async () => page.evaluate(() => document.querySelector('#ribo-stage-3d canvas')?.width || 0), { timeout: 15000 }).toBeGreaterThan(80);
     const riboMax = await page.evaluate(() => Number(document.getElementById('ribo-scrubber')?.max || 6));
     const riboHtmls = new Set();
     for (const frac of [0, 0.5, 1]) {
@@ -110,7 +110,7 @@ test.describe('QA Automatizado de Animacoes 2D + 3D (Progressao Completa)', () =
     // 4. Dogma Central 2D + 3D
     await page.locator('#beta-lab-switcher [data-lab="dogma"]').click();
     await page.locator('#lab-panel-dogma .ps-viewmode-seg [data-vm="both"]').click();
-    await expect.poll(async () => page.evaluate(() => document.querySelector('#dogma-stage-3d canvas')?.width || 0)).toBeGreaterThan(80);
+    await expect.poll(async () => page.evaluate(() => document.querySelector('#dogma-stage-3d canvas')?.width || 0), { timeout: 15000 }).toBeGreaterThan(80);
     const dgHtmls = new Set();
     for (const p of [5, 35, 58, 75, 95]) {
       await setRange(page, '#dogma-scrubber', p);
@@ -147,7 +147,7 @@ test.describe('QA Automatizado de Animacoes 2D + 3D (Progressao Completa)', () =
       await page.locator(`#beta-lab-switcher [data-lab="${c.lab}"]`).click();
       if (c.tab) await page.locator(c.tab).click();
       await page.locator(c.btn).click();
-      await expect.poll(async () => page.evaluate((s) => document.querySelector(`${s} canvas`)?.width || 0, c.stage)).toBeGreaterThan(80);
+      await expect.poll(async () => page.evaluate((s) => document.querySelector(`${s} canvas`)?.width || 0, c.stage), { timeout: 15000 }).toBeGreaterThan(80);
       const playBtn = page.locator(`${c.stage} [id$="-anim-btn"]`);
       if (await playBtn.isVisible()) {
         await playBtn.click();

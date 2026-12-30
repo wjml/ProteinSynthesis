@@ -88,7 +88,11 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
 
     svgEl.setAttribute('viewBox', `0 0 ${totalW} 396`);
     const wrapEl = svgEl.parentElement;
-    if (wrapEl) {
+    if (wrapEl && wrapEl.dataset.viewMode === 'both') {
+      svgEl.style.width = '';
+      svgEl.style.height = '';
+      svgEl.style.margin = '';
+    } else if (wrapEl) {
       const availH = wrapEl.clientHeight || 360;
       const availW = wrapEl.clientWidth || 720;
       const pxPerUnit = Math.max(0.68, Math.min(1.0, (availH - 12) / 396));
@@ -461,7 +465,6 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     }
 
     // ─── FAIXA 2: PROCESSAMENTO PROGRESSIVO DO PRÉ-RNAm (CAP 5' · U1/U2 · ATAQUE 2'-OH · LARIAT · POLI-A) ───
-    svgEl.setAttribute('viewBox', '0 0 920 396');
     const procLayer = [];
     procLayer.push(`<text x="16" y="224" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">${isEuk ? "2. PROCESSAMENTO PASSO A PASSO DO PRÉ-RNAm (CAP 5' · U1/U2 → ATAQUE 2'-OH → LARIAT · POLI-A)" : "2. TRANSCRITO PROCARIÓTICO CONTÍNUO & TERMINADOR RHO-INDEPENDENTE"}</text>`);
 
