@@ -1,3 +1,4 @@
+@layer components {
 /* ProteinSynthesis Beta 3.0 — Estúdios Moleculares (Track Replicação, Checkpoints, Split Stage & Dogma) */
 
 .repl-side-ends-left,
@@ -108,8 +109,8 @@
 
 .repl-scene-svg {
   display: block;
-  width: 100%;
-  height: auto;
+  flex: 0 0 auto;
+  max-width: none;
   user-select: none;
 }
 
@@ -344,7 +345,6 @@
 }
 
 .studio-stage-main .ribo-scene-svg,
-#transcription-dialog .studio-stage-main .ribo-scene-svg,
 #ribosome-dialog .studio-stage-main .ribo-scene-svg,
 .studio-stage-main .prot-struct-svg {
   width: 100%;
@@ -352,9 +352,24 @@
   max-height: 100%;
 }
 
+#transcription-dialog .studio-stage-main .tx-svg-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+#transcription-dialog .studio-stage-main #tx-scene-svg {
+  flex: 0 0 auto;
+  max-width: none;
+  display: block;
+}
+
 .studio-stage-main .repl-track-frame {
   flex: 1 1 auto;
-  min-height: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 205px;
   display: flex;
   align-items: stretch;
   background: var(--surface);
@@ -614,6 +629,30 @@
   margin-bottom: 2px;
 }
 
+.codon-cell {
+  font-size: var(--text-2xs);
+  padding: 2px 5px;
+  border-radius: 4px;
+  color: var(--fg);
+  border: 1px solid transparent;
+}
+
+.codon-cell.is-start {
+  color: var(--ok, var(--success));
+  font-weight: 700;
+}
+
+.codon-cell.is-stop {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.codon-cell.is-active-codon {
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  border-color: var(--accent);
+  font-weight: 800;
+}
+
 .repl-svg-enz-hit.is-mismatch-reflex {
   cursor: pointer;
 }
@@ -703,5 +742,4 @@ body[data-layer="basic"] .repl-legend-details {
     fill-opacity: 0.10;
   }
 }
-
-
+}

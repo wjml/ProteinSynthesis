@@ -187,6 +187,14 @@ export function cancelDualStageMorph(pair) {
   }
   pair.wrap.classList.remove('is-morphing', 'is-morph-to-3d', 'is-morph-to-2d', 'is-morph-to-both');
   pair.wrap.style.minHeight = '';
+  if (pair.el2d) {
+    pair.el2d.inert = false;
+    pair.el2d.removeAttribute?.('aria-hidden');
+  }
+  if (pair.el3d) {
+    pair.el3d.inert = false;
+    pair.el3d.removeAttribute?.('aria-hidden');
+  }
 }
 
 export function applyDualStageMode(pair, prevMode, nextMode, {
@@ -278,8 +286,12 @@ export function applyDualStageMode(pair, prevMode, nextMode, {
   if (next === 'both') {
     el2d.hidden = false;
     el2d.removeAttribute?.('hidden');
+    el2d.inert = false;
+    el2d.removeAttribute?.('aria-hidden');
     el3d.hidden = false;
     el3d.removeAttribute?.('hidden');
+    el3d.inert = false;
+    el3d.removeAttribute?.('aria-hidden');
     if (canAnim && prev === '2d') {
       wrap.classList.add('is-morph-to-both');
       pair._morphTimer = setTimeout(() => {
@@ -298,10 +310,14 @@ export function applyDualStageMode(pair, prevMode, nextMode, {
   const show2d = is2dVisible(next);
   const show3d = is3dVisible(next);
   el2d.hidden = !show2d;
+  el2d.inert = false;
+  el2d.removeAttribute?.('aria-hidden');
   if (show2d) el2d.removeAttribute?.('hidden');
   else el2d.setAttribute?.('hidden', '');
 
   el3d.hidden = !show3d;
+  el3d.inert = false;
+  el3d.removeAttribute?.('aria-hidden');
   if (show3d) el3d.removeAttribute?.('hidden');
   else el3d.setAttribute?.('hidden', '');
 

@@ -339,7 +339,9 @@ export function renderAtlasCytogenSvg(host, mode = 'normal', { phase = 'meiosis2
         stopLoop();
         return;
       }
-      if (host.offsetParent !== null) {
+      const chEl = host.closest?.('.atlas-chapter');
+      const isVisible = host.offsetParent !== null || (chEl && !chEl.hidden);
+      if (isVisible) {
         const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
         curFloat = (curFloat + dt * 0.62) % 4.6;
         const discrete = Math.min(4, Math.round(curFloat));

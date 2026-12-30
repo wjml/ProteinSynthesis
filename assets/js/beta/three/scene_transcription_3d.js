@@ -22,12 +22,22 @@ import {
   updateCurveTubeGeometry,
   buildRnaPolClawGroup
 } from './mol_choreo_3d.js';
+import {
+  BDNA_CONST,
+  computeDnaHalfSpan,
+  computeDnaOverviewRadius,
+  updateSingleStrandBases,
+  buildCap5Group,
+  buildSpliceosomeLariatGroup
+} from './mol_dogma_actors_3d.js';
 
 const SAMPLE_DNA = 'ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGG';
 const COMP = { A: 'T', T: 'A', C: 'G', G: 'C' };
 
 export function getTranscription3dTopologyKey(opts = {}) {
-  return `${opts.org || 'euk'}|${opts.altSplice ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
+  const seq = (String(opts.dna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '') || SAMPLE_DNA).slice(0, 120);
+  const hasIntrons = opts.org !== 'prok' && seq.length >= 9 ? 1 : 0;
+  return `${seq.length}|${seq}|${opts.org || 'euk'}|${hasIntrons}|${opts.altSplice ? 1 : 0}|${opts.detailLevel || 'intermediate'}`;
 }
 
 export function buildTranscription3dScene(THREE, opts = {}, matBank) {
@@ -46,8 +56,9 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
   const isAdv = detailLevel === 'advanced';
   const pal = matBank.palette;
   const pool = getMolGeomPool(THREE);
-  const n = 34;
-  const cleanDna = String(dna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '') || SAMPLE_DNA;
+  const cleanDna = (String(dna || '').toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '') || SAMPLE_DNA).slice(0, 120);
+  const n = Math.max(6, cleanDna.length);
+  const halfSpan = computeDnaHalfSpan(n, BDNA_CONST.dx);
 
   // 1. Tubos dinâmicos do B-DNA e do pré-RNAm (Éxon 1 / Íntron 1 / Éxon 2 / Íntron 2 / Éxon 3 + Poli-A / Grampo)
   const topTube = new THREE.Mesh(new THREE.BufferGeometry(), matBank.backbone);
@@ -75,12 +86,20 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
   ejcRing2.userData = { pickable: true, pickMeta: ejcMeta };
   group.add(topTube, botTube, rnaExon1Tube, rnaIntronTube, rnaExon2Tube, rnaIntron2Tube, rnaExon3Tube, polyATube, termHairpinTube, ejcRing, ejcRing2);
 
-  // Placas planares Purina/Pirimidina + Pontes H + Fosfatos integrados no eixo (advanced)
+  // Placas planares Purina/Pirimidina do DNA + híbrido + bases nitrogenadas do RNA emergente/maduro
   const plateMat = matBank.basePlate || matBank.vertexRibbon;
   const purInst = new THREE.InstancedMesh(pool.purinePlate, plateMat, n * 2);
   const pyrInst = new THREE.InstancedMesh(pool.pyrimidinePlate, plateMat, n * 2);
+  const rnaPurInst = new THREE.InstancedMesh(pool.purinePlate, plateMat, Math.max(48, n * 2));
+  const rnaPyrInst = new THREE.InstancedMesh(pool.pyrimidinePlate, plateMat, Math.max(48, n * 2));
   const hbInst = new THREE.InstancedMesh(pool.cylUnit, matBank.hbondSolid, n * 4);
-  group.add(purInst, pyrInst, hbInst);
+  const zeroInitM = new THREE.Matrix4().makeScale(0, 0, 0);
+  [purInst, pyrInst, rnaPurInst, rnaPyrInst, hbInst].forEach((inst) => {
+    inst.frustumCulled = false;
+    for (let i = 0; i < inst.count; i++) inst.setMatrixAt(i, zeroInitM);
+    inst.instanceMatrix.needsUpdate = true;
+  });
+  group.add(purInst, pyrInst, rnaPurInst, rnaPyrInst, hbInst);
 
   let poInst = null;
   if (isAdv) {
@@ -112,7 +131,7 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
       ], 2),
       matBank.makeBioDomainMat(pal.warn, { roughness: 0.36, sheen: 0.45, vertexColors: true })
     );
-    tbpMesh.position.set(-4.35, 0.65, 0.25);
+    tbpMesh.position.set(-halfSpan + BDNA_CONST.dx * 2, 0.72, 0.25);
     tbpMesh.scale.set(1.15, 0.72, 0.85);
     tbpMesh.userData = {
       pickable: true,
@@ -169,102 +188,24 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
     ntpDots.push(d);
   }
 
-  // 3. Cap 5' (m⁷G) com anel trifosfato 5'–5' soldado à ponta 5' do Éxon 1
-  const capMesh = new THREE.Group();
-  const capSphere = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), matBank.atpGlow);
-  const capCollar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.045, 8, 18), matBank.disulfide);
-  capCollar.position.set(0.16, -0.06, 0);
-  capCollar.rotation.y = Math.PI / 2;
-  const capMeta = {
-    kind: 'cap5',
-    label: "Cap 5' (7-metilguanosina · m⁷G)",
-    title: "Cap 5' (m⁷G)",
-    subtitle: 'Proteção contra exonucleases + exportação',
-    body: "Adicionado co-transcricionalmente por ligação trifosfato 5'–5' assim que a ponta 5' emerge da Pol II."
-  };
-  capSphere.userData = { pickable: true, pickMeta: capMeta };
-  capMesh.add(capSphere, capCollar);
-  capMesh.visible = false;
+  // 3. Cap 5' (m⁷G) + Spliceossomo & Lariat (reutilizados de mol_dogma_actors_3d.js)
+  const capMesh = buildCap5Group(THREE, matBank);
   group.add(capMesh);
 
-  // 4. Spliceossomo (5 snRNPs U1/U2/U4/U5/U6 em berço catalítico + Laço Lariat em gota com cauda 3'-OH + Adenosina branchpoint)
-  const spliceGroup = new THREE.Group();
-  const lariatMat = altSplice ? matBank.hbVal6 : matBank.rnaIntron;
-  const spMeta = {
-    kind: 'lariat',
-    label: altSplice ? 'Spliceossomo · Exon Skipping (Isoforma Alternativa)' : 'Spliceossomo (U1–U6) + Laço Lariat',
-    title: 'Spliceossomo & Laço Lariat',
-    subtitle: 'Transesterificação GU–A–AG',
-    body: 'Remove íntrons com precisão de 1 nucleotídeo formando o laço Lariat (alça + cauda 3\') na adenosina branchpoint.'
-  };
-  // Alça Lariat em forma de gota fechada no nó 2'–5' (0, 0.12, 0)
-  const lariatLoopPts = [
-    new THREE.Vector3(0.0, 0.12, 0.0),
-    new THREE.Vector3(-0.36, 0.42, 0.08),
-    new THREE.Vector3(-0.42, 0.88, 0.04),
-    new THREE.Vector3(0.0, 1.12, -0.04),
-    new THREE.Vector3(0.42, 0.88, 0.04),
-    new THREE.Vector3(0.36, 0.42, 0.08),
-    new THREE.Vector3(0.0, 0.12, 0.0)
-  ];
-  const lariatMesh = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lariatLoopPts, false), 36, 0.085, 8, false),
-    lariatMat
-  );
-  lariatMesh.userData = { pickable: true, pickMeta: spMeta };
-  // Cauda 3'-OH livre pendente do nó 2'–5' (formato real de laço / Lariat!)
-  const lariatTailPts = [
-    new THREE.Vector3(0.0, 0.12, 0.0),
-    new THREE.Vector3(0.28, -0.14, 0.08),
-    new THREE.Vector3(0.58, -0.28, 0.02)
-  ];
-  const lariatTailMesh = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lariatTailPts), 16, 0.075, 8, false),
-    lariatMat
-  );
-  lariatTailMesh.userData = { pickable: true, pickMeta: spMeta };
-  // Adenosina Branchpoint (nó 2'–5')
-  const branchDot = new THREE.Mesh(new THREE.SphereGeometry(0.135, 12, 10), matBank.atpGlow);
-  branchDot.position.set(0.0, 0.12, 0.0);
-  branchDot.userData = { pickable: true, pickMeta: spMeta };
-  spliceGroup.add(lariatMesh, lariatTailMesh, branchDot);
-
-  if (!isBasic) {
-    // Berço catalítico orgânico bi-lobado (U2/U6 + U5) + partículas de snRNP diferenciadas
-    const cradleMat = matBank.makeBioDomainMat(pal.accent, { roughness: 0.40, sheen: 0.45, vertexColors: true });
-    const cradle = new THREE.Mesh(buildOrganicSurfaceGeometry(THREE, [
-      { dir: [-0.8, -0.2, -0.3], r: 0.44, sharp: 1.8 },
-      { dir: [0.8, -0.2, -0.3], r: 0.44, sharp: 1.8 }
-    ], 2), cradleMat);
-    cradle.position.set(0, -0.10, -0.22);
-    cradle.scale.set(1.15, 0.62, 0.58);
-    cradle.userData = { pickable: true, pickMeta: spMeta };
-    spliceGroup.add(cradle);
-
-    const snOffsets = [
-      [-0.32, -0.02, -0.10, 0.17],
-      [-0.14, -0.16, -0.12, 0.15],
-      [0.06, -0.18, -0.10, 0.19],
-      [0.26, -0.10, -0.10, 0.16],
-      [0.18, 0.08, -0.12, 0.14]
-    ];
-    for (let u = 0; u < 5; u++) {
-      const sn = new THREE.Mesh(pool.sphereLow, matBank.makeBioDomainMat(
-        [pal.accent, pal.strandLead, pal.strandLag, pal.success, pal.warn][u],
-        { roughness: 0.36, sheen: 0.44, vertexColors: false }
-      ));
-      sn.position.set(snOffsets[u][0], snOffsets[u][1], snOffsets[u][2]);
-      sn.scale.setScalar(snOffsets[u][3]);
-      sn.userData = { pickable: true, pickMeta: spMeta };
-      spliceGroup.add(sn);
-    }
-  }
-  spliceGroup.visible = false;
+  const spliceGroup = buildSpliceosomeLariatGroup(THREE, matBank, pool, { altSplice, isBasic });
+  const lariatMesh = spliceGroup.userData.lariatMesh;
+  const branchDot = spliceGroup.userData.branchDot;
+  const spliceGroup2 = (isEuk && !altSplice) ? buildSpliceosomeLariatGroup(THREE, matBank, pool, { altSplice: false, isBasic }) : null;
   group.add(spliceGroup);
+  if (spliceGroup2) group.add(spliceGroup2);
 
   const rnaLabelAnchor = new THREE.Object3D();
   const polyALabelAnchor = new THREE.Object3D();
-  group.add(rnaLabelAnchor, polyALabelAnchor);
+  const promAnchor = new THREE.Object3D();
+  const dirAnchor = new THREE.Object3D();
+  promAnchor.position.set(-halfSpan + BDNA_CONST.dx * 1.5, -0.55, 0.15);
+  dirAnchor.position.set(halfSpan - BDNA_CONST.dx * 1.5, -0.55, 0.15);
+  group.add(rnaLabelAnchor, polyALabelAnchor, promAnchor, dirAnchor);
 
   group.userData = {
     _THREE: THREE,
@@ -274,24 +215,27 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
     detailLevel,
     dnaSeq: cleanDna,
     n,
+    halfSpan,
     step,
     phases,
     lariatGroup: spliceGroup,
+    lariatGroup2: spliceGroup2,
     supportsCutaway: true,
     cutawayOffset: 0.24,
     actors: {
       topTube, botTube, rnaExon1Tube, rnaIntronTube, rnaExon2Tube, rnaIntron2Tube, rnaExon3Tube, polyATube, termHairpinTube, ejcRing, ejcRing2,
-      purInst, pyrInst, hbInst, poInst,
-      polGroup, tbpMesh, polyABeads, papMesh, hairpinHbInst, hairpinUBeads, ntpDots, capMesh, spliceGroup, lariatMesh, branchDot, rnaLabelAnchor, polyALabelAnchor
+      purInst, pyrInst, rnaPurInst, rnaPyrInst, hbInst, poInst,
+      polGroup, tbpMesh, polyABeads, papMesh, hairpinHbInst, hairpinUBeads, ntpDots, capMesh, spliceGroup, spliceGroup2, lariatMesh, branchDot, rnaLabelAnchor, polyALabelAnchor, promAnchor, dirAnchor
     },
     annotations: [
-      { id: 'tx-pol', anchor: polGroup, offset: [0, 1.45, 0.2], label: isEuk ? 'RNA Pol II (Garra)' : 'RNA Pol + σ⁷⁰', basicLabel: 'RNA Polimerase', colorHex: pal.accent, priority: 1, visibleWhen: () => polGroup.visible },
-      { id: 'tx-rna', anchor: rnaLabelAnchor, offset: [0, 0.55, 0], label: isEuk ? (altSplice ? "RNAm Alternativo (ΔÉxon 2)" : "Pré-RNAm / RNAm + Cap 5'") : 'RNAm Bacteriano', basicLabel: 'RNAm Nascente', colorHex: pal.strandLag, priority: 1, visibleWhen: () => group.userData.step > 0.08 && rnaExon1Tube.visible },
-      { id: 'tx-prom', anchor: [-4.8, -0.95, 0.2], label: isEuk ? 'Promotor TATA (-30)' : 'Promotor -35 / -10', basicLabel: 'Promotor', colorHex: pal.strandLead, priority: 2 },
-      { id: 'tx-dir', anchor: [4.8, -0.95, 0.2], label: "DNA 5'→3' (Molde 3'→5')", colorHex: pal.strandLead, priority: 2, minLevel: 'intermediate' },
+      { id: 'tx-pol', anchor: polGroup, offset: [0, 0.65, 0.15], label: isEuk ? 'RNA Pol II (Garra)' : 'RNA Pol + σ⁷⁰', basicLabel: 'RNA Polimerase', subtitle: 'Síntese 5\'→3\'', body: 'Abre a bolha de transcrição e sintetiza RNA complementar ao molde de DNA 3\'→5\'.', colorHex: pal.accent, priority: 1, visibleWhen: () => polGroup.visible },
+      { id: 'tx-rna', anchor: rnaLabelAnchor, offset: [0, 0.35, 0], label: isEuk ? (altSplice ? 'RNAm Alternativo (ΔÉxon 2)' : 'RNAm (Bases A/U/C/G)') : 'RNAm Bacteriano', basicLabel: 'RNAm Nascente', subtitle: 'Transcrito com bases nitrogenadas', body: 'Fita simples de RNA com Uracila (U) no lugar de Timina (T), emergindo pelo canal traseiro da polimerase.', colorHex: pal.strandLag, priority: 1, visibleWhen: () => group.userData.step > 0.08 && rnaExon1Tube.visible },
+      { id: 'tx-prom', anchor: promAnchor, offset: [0, -0.30, 0], label: isEuk ? 'Promotor TATA (-30)' : 'Promotor -35 / -10', basicLabel: 'Promotor', subtitle: 'Sítio de iniciação', body: 'Região reconhecida por TBP/TFIID (eucariotos) ou fator σ⁷⁰ (procariotos) para posicionar a RNA Polimerase.', colorHex: pal.strandLead, priority: 2 },
+      { id: 'tx-dir', anchor: dirAnchor, offset: [0, -0.30, 0], label: "DNA 5'→3' (Molde 3'→5')", subtitle: 'Polaridade antiparalela', body: "A RNA Polimerase lê o molde 3'→5' para polimerizar o transcrito no sentido 5'→3'.", colorHex: pal.strandLead, priority: 2, minLevel: 'intermediate' },
       ...(isEuk ? [
-        { id: 'tx-sp', anchor: spliceGroup, offset: [0, 1.05, 0], label: altSplice ? 'Spliceossomo (ΔÉxon 2)' : 'Spliceossomo + Lariat', colorHex: pal.warn, priority: 2, visibleWhen: () => spliceGroup.visible },
-        { id: 'tx-polya', anchor: polyALabelAnchor, offset: [0, -0.55, 0], label: "Cauda Poli-A (3')", colorHex: pal.basic, priority: 2, visibleWhen: () => polyATube.visible }
+        { id: 'tx-cap', anchor: capMesh, offset: [0, 0.32, 0], label: "Cap 5' (m⁷G)", subtitle: 'Proteção 5\'', body: "7-metilguanosina adicionada à ponta 5' protegendo o RNAm e auxiliando a exportação nuclear.", colorHex: pal.warn, priority: 2, visibleWhen: () => capMesh.visible && capMesh.scale.x > 0.5 },
+        { id: 'tx-sp', anchor: spliceGroup, offset: [0, 0.55, 0], label: altSplice ? 'Spliceossomo (ΔÉxon 2)' : 'Spliceossomo + Lariat', subtitle: 'Remoção de íntrons', body: 'Remove íntrons em formato de laço Lariat após a liberação do transcrito e une os éxons.', colorHex: pal.warn, priority: 2, visibleWhen: () => spliceGroup.visible && spliceGroup.scale.x > 0.45 },
+        { id: 'tx-polya', anchor: polyALabelAnchor, offset: [0, -0.35, 0], label: "Cauda Poli-A (3')", subtitle: 'Estabilidade e tradução', body: 'Sequência de adeninas adicionada pela Poli-A Polimerase (PAP) na extremidade 3\' após clivagem.', colorHex: pal.basic, priority: 2, visibleWhen: () => polyATube.visible }
       ] : [])
     ],
     legend: [
@@ -301,9 +245,9 @@ export function buildTranscription3dScene(THREE, opts = {}, matBank) {
       { label: isEuk ? 'RNA Pol II' : 'RNA Pol', colorHex: pal.accent }
     ],
     focusPresets: [
-      { label: 'Visão Geral', target: [0, 0.4, 0], radius: 13.5, theta: 0.36, phi: 1.24 },
+      { label: 'Visão Geral', target: [0, 0.5, 0], radius: computeDnaOverviewRadius(n, BDNA_CONST.dx), theta: 0.36, phi: 1.24 },
       { label: 'Bolha & Pol', target: [0, 0, 0], radius: 6.4, theta: 0.14, phi: 1.18 },
-      ...(isEuk ? [{ label: 'Splicing', target: [-1.6, 2.0, 0.3], radius: 5.8, theta: -0.45, phi: 1.10, advancedOnly: true }] : [])
+      ...(isEuk ? [{ label: 'Splicing', target: [0, 2.2, 0.3], radius: 6.4, theta: -0.35, phi: 1.12, advancedOnly: true }] : [])
     ]
   };
 
@@ -324,22 +268,39 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
   const isBasic = ud.detailLevel === 'basic';
   const phases = opts.phases || ud.phases || {};
   const step = Math.max(0, Number(opts.step ?? ud.step ?? 0));
-  const maxStep = Math.max(1, phases.done || phases.polyA || 10);
-  const frac = clamp(step / maxStep, 0, 1);
+  const inferredElong = phases.spliceInit ? phases.spliceInit - 1 : (phases.spliceAttack ? phases.spliceAttack - 2 : 6);
+  const elongEnd = Math.max(1, Number(phases.elongEnd || opts.txSteps || inferredElong));
+  const matureStep = Math.max(elongEnd + 1, Number(phases.mature || phases.done || opts.totalSteps || (isEuk ? elongEnd + 5 : elongEnd + 2)));
+  const hasIntrons = isEuk && (phases.spliceInit != null ? phases.spliceInit < elongEnd + 50 : ud.n >= 9);
+  const spliceInit = hasIntrons ? Number(phases.spliceInit || (phases.spliceAttack ? phases.spliceAttack - 1 : elongEnd + 1)) : elongEnd + 99;
+  const spliceAttack = hasIntrons ? Number(phases.spliceAttack || spliceInit + 1) : elongEnd + 99;
+  const spliceLariat = hasIntrons ? Number(phases.spliceLariat || spliceAttack + 1) : elongEnd + 99;
+  const polyAStep = isEuk ? Number(phases.polyA || (hasIntrons ? spliceLariat + 1 : elongEnd + 1)) : elongEnd + 99;
+  const prokTermStep = !isEuk ? Number(phases.terminator || elongEnd + 1) : elongEnd + 99;
   ud.step = step;
 
   if (opts.dna) {
-    const cleaned = String(opts.dna).toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '');
+    const cleaned = String(opts.dna).toUpperCase().replace(/U/g, 'T').replace(/[^ATCG]/g, '').slice(0, 120);
     if (cleaned.length >= 6) ud.dnaSeq = cleaned;
   }
   const dnaSeq = ud.dnaSeq || SAMPLE_DNA;
+  const rnaSeq = (opts.rawRna || dnaSeq.replace(/T/g, 'U')).toUpperCase();
 
   const n = ud.n;
-  const spliceStep = phases.spliceInit || phases.spliceAttack || phases.spliceLariat || Math.max(3, maxStep * 0.55);
-  const termStart = Math.max(spliceStep + 1.6, maxStep - 1.1);
-  const termT = smoothstep(termStart, maxStep, step);
-  const bubbleOpenT = smoothstep(0.05, 0.95, step) * (1 - termT);
-  const bubbleCenter = -3.0 + clamp(frac * 1.32, 0, 1) * 5.6;
+  const dx = BDNA_CONST.dx;
+  const helixR = BDNA_CONST.helixR;
+  const halfSpan = computeDnaHalfSpan(n, dx);
+  const xStart = -halfSpan;
+  const elongT = step <= 0 ? 0 : clamp((step - 0.15) / Math.max(0.85, elongEnd - 0.15), 0, 1);
+
+  // Terminação estritamente após elongEnd (Pol II sai e bolha fecha ANTES de iniciar o splicing!)
+  const termT = isEuk
+    ? smoothstep(elongEnd + 0.05, elongEnd + 0.70, step)
+    : smoothstep(prokTermStep + 0.15, matureStep, step);
+  const bubbleOpenT = smoothstep(0.05, 0.85, step) * (1 - termT);
+  const sweepMin = xStart + Math.min(1.6, halfSpan * 0.45);
+  const sweepMax = halfSpan - Math.min(1.4, halfSpan * 0.35);
+  const bubbleCenter = sweepMin + elongT * Math.max(0.6, sweepMax - sweepMin);
 
   // 1. B-DNA com bolha de transcrição abrindo suavemente apenas quando step > 0
   const topPts = [];
@@ -392,23 +353,23 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
   };
 
   for (let i = 0; i < n; i++) {
-    const t = i / (n - 1);
-    const x = (t - 0.5) * 11.4;
+    const x = xStart + i * dx;
     const dist = Math.abs(x - bubbleCenter);
-    const inBubble = bubbleOpenT > 0.02 && dist < 2.25;
-    const open = inBubble ? Math.cos((dist / 2.25) * (Math.PI / 2)) * 1.15 * bubbleOpenT : 0;
-    const ang = i * 0.62;
-    const zAmp = inBubble ? (0.62 - 0.40 * bubbleOpenT) : 0.62;
-    const pTop = new T.Vector3(x, Math.cos(ang) * 0.62 + open, Math.sin(ang) * zAmp);
-    const pBot = new T.Vector3(x, Math.cos(ang + 2.25) * 0.62 - open, Math.sin(ang + 2.25) * zAmp);
+    const bubHalf = Math.min(2.35, Math.max(1.45, halfSpan * 0.45));
+    const inBubble = bubbleOpenT > 0.02 && dist < bubHalf;
+    const open = inBubble ? Math.cos((dist / bubHalf) * (Math.PI / 2)) * 1.05 * bubbleOpenT : 0;
+    const ang = i * BDNA_CONST.twistStep;
+    const zAmp = inBubble ? (helixR - 0.58 * bubbleOpenT) : helixR;
+    const pTop = new T.Vector3(x, Math.cos(ang) * helixR + open, Math.sin(ang) * zAmp);
+    const pBot = new T.Vector3(x, Math.cos(ang + BDNA_CONST.phaseGap) * helixR - open, Math.sin(ang + BDNA_CONST.phaseGap) * zAmp);
     topPts.push(pTop);
     botPts.push(pBot);
-    const b1 = dnaSeq[i % dnaSeq.length];
+    const b1 = dnaSeq[i] || 'A';
     const b2 = COMP[b1] || 'T';
     if (!inBubble || open < 0.28) {
-      pushPair(pTop, pBot, b1, b2, i >= 2 && i <= 6);
-    } else if (x <= bubbleCenter + 0.55 && x >= bubbleCenter - 1.55) {
-      const rP = pBot.clone().add(new T.Vector3(0, 0.56, 0.22));
+      pushPair(pTop, pBot, b1, b2, i >= 1 && i <= Math.min(4, n - 2));
+    } else if (x <= bubbleCenter + 0.52 && x >= bubbleCenter - 1.45) {
+      const rP = pBot.clone().add(new T.Vector3(0, 0.56, 0.24));
       hybridRnaPts.push(rP);
       pushPair(pBot, rP, b2, b1 === 'T' ? 'U' : b1);
     }
@@ -421,8 +382,8 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
     }
   }
 
-  updateCurveTubeGeometry(T, A.topTube, topPts, 0.11, 72, 9);
-  updateCurveTubeGeometry(T, A.botTube, botPts, 0.11, 72, 9);
+  updateCurveTubeGeometry(T, A.topTube, topPts, BDNA_CONST.backboneR, Math.max(48, n * 3), 9);
+  updateCurveTubeGeometry(T, A.botTube, botPts, BDNA_CONST.backboneR, Math.max(48, n * 3), 9);
 
   const mtx = new T.Matrix4();
   const qId = new T.Quaternion();
@@ -466,23 +427,23 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
     A.poInst.instanceMatrix.needsUpdate = true;
   }
 
-  // 2. RNA Polimerase II / Core posicionada na bolha + saída na terminação + σ⁷⁰ saindo após iniciação
-  const polExit = isEuk ? termT : remap(frac, 0.86, 0.98);
+  // 2. RNA Polimerase II / Core posicionada na bolha + saída limpa ANTES do splicing
+  const polExit = termT;
   applyActorPresence(A.polGroup, 1, polExit, {
     basePos: [bubbleCenter, 0, 0],
     enterOffset: [0, 2.5, 0],
     exitOffset: [1.8, 2.8, 0]
   });
   if (A.polGroup.userData.sigmaGroup) {
-    applyActorPresence(A.polGroup.userData.sigmaGroup, 1, remap(step, 1.2, 2.6), {
+    applyActorPresence(A.polGroup.userData.sigmaGroup, 1, remap(step, 1.2, 2.4), {
       basePos: [0, 0, 0],
       enterOffset: [0, 1.5, 0],
       exitOffset: [2.2, 2.4, 0.5]
     });
   }
   if (A.tbpMesh) {
-    applyActorPresence(A.tbpMesh, 1, remap(step, 1.2, 2.2), {
-      basePos: [-4.35, 0.65, 0.25],
+    applyActorPresence(A.tbpMesh, 1, remap(step, 1.1, 2.1), {
+      basePos: [xStart + dx * 2, 0.72, 0.25],
       enterOffset: [0, 1.4, 0.2],
       exitOffset: [-0.8, 1.8, 0.3],
       baseScale: 1
@@ -490,12 +451,15 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
   }
   if (Array.isArray(A.polGroup.userData.ctdPhosphos)) {
     A.polGroup.userData.ctdPhosphos.forEach((ph, idx) => {
-      ph.visible = step >= (idx === 0 ? 0.8 : (idx === 1 ? spliceStep - 0.8 : spliceStep + 0.2));
+      ph.visible = step >= (idx === 0 ? 0.8 : (idx === 1 ? Math.max(2, elongEnd * 0.6) : elongEnd));
     });
   }
+  if (Array.isArray(ud.focusPresets) && ud.focusPresets.length >= 2) {
+    ud.focusPresets[1].target = [bubbleCenter, 0, 0];
+  }
 
-  // NTPs entrando no funil catalítico durante elongação
-  const showNtp = step > 0.25 && frac < 0.82 && termT < 0.2;
+  // NTPs entrando no funil catalítico apenas durante elongação ativa
+  const showNtp = step > 0.25 && step <= elongEnd && termT < 0.15;
   A.ntpDots.forEach((d, k) => {
     d.visible = showNtp;
     if (!showNtp) return;
@@ -503,33 +467,37 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
     d.position.set(bubbleCenter + 0.25 + (1 - u) * 1.4, -0.15 - (1 - u) * 1.9, 0.18 + (1 - u) * 0.9);
   });
 
-  // 3. Pré-RNAm contínuo: nasce DENTRO do híbrido RNA:DNA no sítio ativo Mg²⁺ da Pol II (ordem 5' [0] -> 3' [fim])
-  const rnaGrow = smoothstep(0.08, 0.80, frac * 1.45);
-  const splicedT = isEuk ? smoothstep(spliceStep - 0.5, spliceStep + 1.3, step) : 0;
+  // 3. Pré-RNAm contínuo: sai pelo canal traseiro-esquerdo da Pol II (sem colidir com jawTop/frontShell/DNA!)
+  const rnaGrow = elongT;
+  const splicedT = hasIntrons ? smoothstep(spliceInit + 0.35, spliceLariat, step) : 0;
 
   if (step > 0.08 && rnaGrow > 0.02) {
-    // Pontos internos do híbrido RNA:DNA dentro da bolha (do canal de saída esquerdo até o sítio ativo 3' direito)
-    const hybridChain = hybridRnaPts.length >= 2
+    // Mantém comprimento estável de hybridChain durante termT > 0 para evitar salto de índice na entrada do splicing
+    const hybridChain = (termT < 0.02 && hybridRnaPts.length >= 2)
       ? hybridRnaPts.map((p) => p.clone())
       : [new T.Vector3(bubbleCenter - 1.25, -0.25, 0.24), new T.Vector3(bubbleCenter + 0.35, -0.22, 0.22)];
     const exitPt = hybridChain[0];
 
-    // Trilha emergente saindo pelo canal superior-esquerdo da RNA Pol II até a ponta 5' à esquerda
-    const tailCount = Math.max(8, Math.round(8 + rnaGrow * 14));
+    // Canal de saída livre atrás de jawTop (x < bubbleCenter - 1.75, z = +0.62) antes de arquear para cima!
+    const tailLen = Math.min(halfSpan * 1.65, Math.max(3.2, (n * dx) * 0.72)) * rnaGrow;
+    const tailCount = Math.max(10, Math.min(48, Math.round(6 + n * 0.55 * rnaGrow)));
     const emergentPts = [];
     for (let i = tailCount; i >= 1; i--) {
-      const u = i / tailCount; // u=1 na ponta 5' (esquerda); u->0 no canal de saída da Pol II
-      const x = exitPt.x - u * (4.6 * rnaGrow);
-      const y = exitPt.y + 0.55 * Math.sqrt(u) + u * (1.85 * rnaGrow) + Math.sin(u * Math.PI * 2.5) * 0.16;
-      const z = exitPt.z + 0.28 * Math.sin(u * Math.PI) + 0.18;
+      const u = i / tailCount; // u=1 na ponta 5' (esquerda); u->0 no canal de saída
+      const clearOut = smoothstep(0.0, 0.22, u);
+      const liftUp = smoothstep(0.18, 1.0, u);
+      const x = exitPt.x - clearOut * 0.85 - u * tailLen;
+      const y = exitPt.y * (1 - liftUp * 0.7) + liftUp * (2.55 + Math.sin(u * Math.PI * 2.2) * 0.14);
+      const z = exitPt.z + 0.58 * clearOut + Math.sin(u * Math.PI) * 0.22;
       emergentPts.push(new T.Vector3(x, y, z));
     }
-    // Na terminação (termT -> 1), o RNAm maduro se destaca suavemente em fita horizontal limpa acima do DNA fechado
+    // Após liberação pela Pol II (termT -> 1), RNAm posiciona-se horizontalmente acima do DNA fechado
     const rawFullPts = [...emergentPts, ...hybridChain];
+    const ribbonHalf = Math.min(halfSpan * 0.92, Math.max(2.6, n * dx * 0.44));
     const fullRnaPts = termT > 0.005
       ? rawFullPts.map((pt, idx) => {
         const u = rawFullPts.length > 1 ? idx / (rawFullPts.length - 1) : 0.5;
-        const ribbonPt = new T.Vector3(-4.2 + u * 7.4, 2.05 + Math.sin(u * Math.PI * 3) * 0.09, 0.24);
+        const ribbonPt = new T.Vector3(-ribbonHalf + u * (ribbonHalf * 2), 2.35 + Math.sin(u * Math.PI * 3) * 0.08, 0.45);
         return pt.clone().lerp(ribbonPt, termT);
       })
       : rawFullPts;
@@ -538,10 +506,11 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
     let capAnchorPt = fullRnaPts[0];
     let rnaMidPt = fullRnaPts[Math.floor(emLen * 0.45)] || fullRnaPts[0];
     let spliceAnchorPt = fullRnaPts[Math.floor(emLen * 0.5)] || fullRnaPts[0];
+    let spliceAnchorPt2 = null;
     const end3Pt = fullRnaPts[fullRnaPts.length - 1];
+    let activeRnaBasePts = fullRnaPts;
 
-    if (isEuk && emLen >= 8) {
-      // Arquitetura real 3 Éxons / 2 Íntrons (5'->3'): Éxon 1 | Íntron 1 | Éxon 2 | Íntron 2 | Éxon 3 (+ híbrido)
+    if (hasIntrons && emLen >= 8) {
       const c1 = Math.max(2, Math.floor(emLen * 0.22));
       const c2 = Math.max(c1 + 2, Math.floor(emLen * 0.42));
       const c3 = Math.max(c2 + 2, Math.floor(emLen * 0.62));
@@ -551,14 +520,14 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
       const ex3Pts = fullRnaPts.slice(c4);
 
       if (ud.altSplice) {
-        // Splicing Alternativo (Exon 2 Skipping): Éxon 1 solda diretamente em Éxon 3; Íntron 1 + Éxon 2 + Íntron 2 excisados!
         const skipPull = fullRnaPts[c4].clone().sub(fullRnaPts[c1]);
         const ex1Slid = ex1Raw.map((pt) => pt.clone().addScaledVector(skipPull, splicedT));
         updateCurveTubeGeometry(T, A.rnaExon1Tube, ex1Slid, 0.105, 22, 8);
         updateCurveTubeGeometry(T, A.rnaExon3Tube, ex3Pts, 0.105, 26, 8);
         capAnchorPt = ex1Slid[0];
         rnaMidPt = ex1Slid[Math.floor(ex1Slid.length * 0.5)] || ex1Slid[0];
-        spliceAnchorPt = fullRnaPts[Math.floor((c1 + c4) * 0.5)] || ex3Pts[0];
+        spliceAnchorPt = new T.Vector3().lerpVectors(ex1Slid[ex1Slid.length - 1], ex3Pts[0], 0.5);
+        activeRnaBasePts = [...ex1Slid, ...ex3Pts];
 
         if (A.ejcRing) {
           A.ejcRing.visible = splicedT > 0.78;
@@ -584,7 +553,6 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
           A.rnaIntron2Tube.visible = false;
         }
       } else {
-        // Splicing Canônico (Éxons 1–2–3): remove Íntron 1 e Íntron 2; solda E1->E2->E3 com 2 EJCs!
         const pull2 = fullRnaPts[c4].clone().sub(fullRnaPts[c3]);
         const pull1 = fullRnaPts[c2].clone().sub(fullRnaPts[c1]);
         const totalPull1 = pull1.clone().add(pull2);
@@ -597,7 +565,9 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
 
         capAnchorPt = ex1Slid[0];
         rnaMidPt = ex2Slid[Math.floor(ex2Slid.length * 0.5)] || ex1Slid[0];
-        spliceAnchorPt = fullRnaPts[Math.floor((c1 + c2) * 0.5)] || ex2Slid[0];
+        spliceAnchorPt = new T.Vector3().lerpVectors(ex1Slid[ex1Slid.length - 1], ex2Slid[0], 0.5);
+        spliceAnchorPt2 = new T.Vector3().lerpVectors(ex2Slid[ex2Slid.length - 1], ex3Pts[0], 0.5);
+        activeRnaBasePts = [...ex1Slid, ...ex2Slid, ...ex3Pts];
 
         if (A.ejcRing) {
           A.ejcRing.visible = splicedT > 0.78;
@@ -609,20 +579,22 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
         }
 
         if (splicedT < 0.84) {
-          const archIntron = (slicePts, startAnchor, endAnchor, shiftVec) => slicePts.map((pt, idx, arr) => {
+          const zeroShift = new T.Vector3(0, 0, 0);
+          const archIntron = (slicePts, startAnchor, endAnchor, startShift, endShift) => slicePts.map((pt, idx, arr) => {
             const fu = arr.length > 1 ? idx / (arr.length - 1) : 0.5;
             const p = pt.clone();
             if (idx === 0) p.copy(startAnchor);
             else if (idx === arr.length - 1) p.copy(endAnchor);
             else {
-              p.addScaledVector(shiftVec, splicedT * (1 - fu));
+              const curShift = startShift.clone().lerp(endShift, fu);
+              p.addScaledVector(curShift, splicedT);
               p.y += Math.sin(fu * Math.PI) * (0.28 + splicedT * 1.15);
               p.z += (1 - Math.abs(fu - 0.5) * 2) * 0.30 * splicedT;
             }
             return p;
           });
-          updateCurveTubeGeometry(T, A.rnaIntronTube, archIntron(fullRnaPts.slice(c1, c2 + 1), ex1Slid[ex1Slid.length - 1], ex2Slid[0], totalPull1), 0.095 * (1 - splicedT * 0.3), 16, 8);
-          updateCurveTubeGeometry(T, A.rnaIntron2Tube, archIntron(fullRnaPts.slice(c3, c4 + 1), ex2Slid[ex2Slid.length - 1], ex3Pts[0], pull2), 0.095 * (1 - splicedT * 0.3), 16, 8);
+          updateCurveTubeGeometry(T, A.rnaIntronTube, archIntron(fullRnaPts.slice(c1, c2 + 1), ex1Slid[ex1Slid.length - 1], ex2Slid[0], totalPull1, pull2), 0.095 * (1 - splicedT * 0.3), 16, 8);
+          updateCurveTubeGeometry(T, A.rnaIntron2Tube, archIntron(fullRnaPts.slice(c3, c4 + 1), ex2Slid[ex2Slid.length - 1], ex3Pts[0], pull2, zeroShift), 0.095 * (1 - splicedT * 0.3), 16, 8);
         } else {
           A.rnaIntronTube.visible = false;
           A.rnaIntron2Tube.visible = false;
@@ -638,76 +610,106 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
       if (A.ejcRing2) A.ejcRing2.visible = false;
     }
 
-    // Atualizar âncora do rótulo de RNA exatamente sobre a fita magenta visível
+    // Bases nitrogenadas reais (Purinas/Pirimidinas A/U/C/G) ao longo de toda a fita de RNA emergente/madura!
+    updateSingleStrandBases(T, A.rnaPurInst, A.rnaPyrInst, activeRnaBasePts, rnaSeq, baseCol, {
+      maxBases: Math.min(n, Math.max(4, Math.round(n * rnaGrow)))
+    });
+
     if (A.rnaLabelAnchor) A.rnaLabelAnchor.position.copy(rnaMidPt);
 
-    // Cap 5' soldado exatamente à ponta 5' viva de Éxon 1 (acompanha o deslizamento do splicing!)
-    const capT = isEuk ? smoothstep((phases.cap5 || 1) - 0.35, (phases.cap5 || 1) + 0.35, step) : 0;
+    // Cap 5' surge suavemente quando step >= phases.cap5
+    const capStep = Number(phases.cap5 || Math.max(2, Math.ceil(elongEnd * 0.35)));
+    const capT = isEuk ? smoothstep(capStep - 0.35, capStep + 0.35, step) : 0;
     applyActorPresence(A.capMesh, capT, 0, {
       basePos: [capAnchorPt.x, capAnchorPt.y, capAnchorPt.z],
       enterOffset: [-0.45, 0.45, 0.18]
     });
 
-    // Spliceossomo + Laço Lariat progressivo acoplado a splicedT
-    if (isEuk) {
-      const spEnter = smoothstep(spliceStep - 0.9, spliceStep - 0.05, step);
-      const spFloat = smoothstep(spliceStep + 0.7, maxStep, step);
-      applyActorPresence(A.spliceGroup, spEnter, termT, {
-        basePos: [spliceAnchorPt.x, spliceAnchorPt.y + 0.45 + spFloat * 0.55, spliceAnchorPt.z + 0.12],
-        enterOffset: [0, 1.1, 0.30],
-        exitOffset: [-0.6, 2.2, 0.25]
+    // Spliceossomo(s) + Laço Lariat ancorados às junções deslizantes (Lariat só cresce a partir de spliceAttack!)
+    const applySpliceActor = (spGrp, anchorPt) => {
+      if (!spGrp || !anchorPt) {
+        if (spGrp) spGrp.visible = false;
+        return;
+      }
+      const spEnter = smoothstep(spliceInit - 0.15, spliceInit + 0.35, step);
+      const spExit = smoothstep(spliceLariat + 0.25, polyAStep + 0.35, step);
+      const spFloat = smoothstep(spliceAttack, spliceLariat + 0.5, step);
+      const lariatGrow = smoothstep(spliceAttack - 0.15, spliceLariat, step);
+      applyActorPresence(spGrp, spEnter, spExit, {
+        basePos: [anchorPt.x, anchorPt.y + 0.42 + spFloat * 0.65, anchorPt.z + 0.18],
+        enterOffset: [0, 0.9, 0.25],
+        exitOffset: [0, 1.9, 0.25]
       });
-      if (A.lariatMesh) A.lariatMesh.scale.setScalar(0.45 + splicedT * 0.55);
-      if (A.branchDot) A.branchDot.scale.setScalar(0.85 + Math.sin(splicedT * Math.PI) * 0.45);
+      const lar = spGrp.userData.lariatMesh;
+      const tail = spGrp.userData.lariatTailMesh;
+      const pivot = lar?.parent;
+      if (pivot && pivot !== spGrp) {
+        pivot.visible = lariatGrow > 0.04;
+        pivot.scale.setScalar(0.15 + lariatGrow * 0.85);
+      } else if (lar) {
+        lar.visible = lariatGrow > 0.04;
+        lar.scale.setScalar(0.15 + lariatGrow * 0.85);
+        if (tail) tail.visible = lariatGrow > 0.04;
+      }
+      if (spGrp.userData.branchDot) {
+        spGrp.userData.branchDot.scale.setScalar(0.85 + Math.sin(lariatGrow * Math.PI) * 0.45);
+      }
+    };
+    if (hasIntrons) {
+      applySpliceActor(A.spliceGroup, spliceAnchorPt);
+      applySpliceActor(A.spliceGroup2, spliceAnchorPt2);
     } else {
       A.spliceGroup.visible = false;
+      if (A.spliceGroup2) A.spliceGroup2.visible = false;
     }
 
-    // Cauda Poli-A + pérolas A + PAP (Euk) ou Grampo GC com pontes H + UUUU (Prok)
-    const polyStep = phases.polyA || maxStep - 1;
-    if (isEuk && step >= polyStep - 0.3) {
-      const pGrow = smoothstep(polyStep - 0.3, maxStep, step);
-      const pMid = end3Pt.clone().add(new T.Vector3(0.95 * pGrow, -0.45 * pGrow * (1 - termT), 0.35 * pGrow));
-      const pEnd = end3Pt.clone().add(new T.Vector3(2.05 * pGrow, -0.72 * pGrow * (1 - termT), 0.42 * pGrow));
+    // Cauda Poli-A cresce APENAS em polyAStep com adeninas voltadas para o MESMO lado (-Y, +Z) das bases do RNAm!
+    if (isEuk && step >= polyAStep - 0.25) {
+      const pGrow = smoothstep(polyAStep - 0.25, matureStep, step);
+      const pMid = end3Pt.clone().add(new T.Vector3(1.05 * pGrow, 0.06 * pGrow, 0.10 * pGrow));
+      const pEnd = end3Pt.clone().add(new T.Vector3(2.15 * pGrow, 0.0, 0.16 * pGrow));
       updateCurveTubeGeometry(T, A.polyATube, [end3Pt.clone(), pMid, pEnd], 0.10, 18, 8);
       if (A.polyALabelAnchor) A.polyALabelAnchor.position.copy(pMid);
+      const polyCurve = new T.CatmullRomCurve3([end3Pt.clone(), pMid, pEnd]);
       A.polyABeads?.forEach((ab, idx) => {
         const u = (idx + 1) / (A.polyABeads.length + 1);
-        ab.visible = pGrow > 0.25;
-        ab.position.lerpVectors(end3Pt, pEnd, u).add(new T.Vector3(0, 0.16, 0));
+        ab.visible = pGrow > 0.22;
+        ab.position.copy(polyCurve.getPoint(u)).add(new T.Vector3(0, -0.18, 0.05));
       });
       if (A.papMesh) {
-        A.papMesh.visible = pGrow > 0.2 && termT < 0.85;
-        A.papMesh.position.copy(pEnd).add(new T.Vector3(0.35, 0, 0.1));
+        A.papMesh.visible = pGrow > 0.15 && pGrow < 0.92;
+        A.papMesh.position.copy(pEnd).add(new T.Vector3(0.38, 0, 0.1));
       }
       A.termHairpinTube.visible = false;
-    } else if (!isEuk && frac > 0.65) {
-      const hp = end3Pt;
-      const stemL1 = hp.clone().add(new T.Vector3(0.28, 0.78, 0.14));
-      const stemR1 = hp.clone().add(new T.Vector3(0.96, 0.78, 0.14));
-      const uEnd = hp.clone().add(new T.Vector3(1.42, 0.06, 0.08));
+    } else if (!isEuk && step >= prokTermStep - 0.35) {
+      const hpGrow = smoothstep(prokTermStep - 0.35, prokTermStep + 0.35, step);
+      const hpAnchor = emergentPts.length ? emergentPts[Math.min(emergentPts.length - 1, Math.floor(emergentPts.length * 0.82))] : end3Pt;
+      const hp = hpAnchor.clone().add(new T.Vector3(-0.35, 0.18, 0.28));
+      const stemL1 = hp.clone().add(new T.Vector3(-0.22, 0.78 * hpGrow, 0.14));
+      const stemR1 = hp.clone().add(new T.Vector3(0.46, 0.78 * hpGrow, 0.14));
+      const uEnd = hp.clone().add(new T.Vector3(0.92 * hpGrow, 0.06, 0.08));
       updateCurveTubeGeometry(T, A.termHairpinTube, [
         hp.clone(),
         stemL1,
-        hp.clone().add(new T.Vector3(0.62, 1.26, 0.20)),
+        hp.clone().add(new T.Vector3(0.12, 1.24 * hpGrow, 0.18)),
         stemR1,
-        hp.clone().add(new T.Vector3(0.86, 0.16, 0.08)),
+        hp.clone().add(new T.Vector3(0.42, 0.16, 0.08)),
         uEnd
       ], 0.085, 28, 8);
       if (A.hairpinHbInst) {
-        A.hairpinHbInst.visible = true;
+        A.hairpinHbInst.visible = hpGrow > 0.3;
         for (let k = 0; k < 4; k++) {
           const u = 0.2 + k * 0.2;
           const pL = new T.Vector3().lerpVectors(hp, stemL1, u);
-          const pR = new T.Vector3().lerpVectors(hp.clone().add(new T.Vector3(0.86, 0.16, 0.08)), stemR1, u);
+          const pR = new T.Vector3().lerpVectors(hp.clone().add(new T.Vector3(0.42, 0.16, 0.08)), stemR1, u);
           placeCylinderMatrix(T, mtx, pL, pR, 0.024);
           A.hairpinHbInst.setMatrixAt(k, mtx);
         }
         A.hairpinHbInst.instanceMatrix.needsUpdate = true;
       }
       A.hairpinUBeads?.forEach((ub, idx) => {
-        ub.visible = true;
-        ub.position.lerpVectors(hp.clone().add(new T.Vector3(0.86, 0.16, 0.08)), uEnd, (idx + 0.5) / 4);
+        ub.visible = hpGrow > 0.45;
+        ub.position.lerpVectors(hp.clone().add(new T.Vector3(0.42, 0.16, 0.08)), uEnd, (idx + 0.5) / 4);
       });
       A.polyATube.visible = false;
     } else {
@@ -719,7 +721,7 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
       A.hairpinUBeads?.forEach((ub) => { ub.visible = false; });
     }
   } else {
-    // Em step === 0: NENHUM pré-RNAm, Cap, Spliceossomo ou Poli-A existe!
+    updateSingleStrandBases(T, A.rnaPurInst, A.rnaPyrInst, [], '', baseCol);
     A.rnaExon1Tube.visible = false;
     A.rnaIntronTube.visible = false;
     A.rnaExon2Tube.visible = false;
@@ -729,6 +731,7 @@ export function updateTranscription3dState(group, opts = {}, THREE = null, matBa
     A.termHairpinTube.visible = false;
     A.capMesh.visible = false;
     A.spliceGroup.visible = false;
+    if (A.spliceGroup2) A.spliceGroup2.visible = false;
     A.polyABeads?.forEach((ab) => { ab.visible = false; });
     if (A.papMesh) A.papMesh.visible = false;
     if (A.hairpinHbInst) A.hairpinHbInst.visible = false;
@@ -746,6 +749,11 @@ export function updateTranscription3dFrame(group, _dt, now) {
   if (lar?.visible) {
     lar.rotation.z = Math.sin(t * 1.35) * 0.065;
     lar.rotation.x = Math.cos(t * 1.05) * 0.045;
+  }
+  const lar2 = group.userData.lariatGroup2;
+  if (lar2?.visible) {
+    lar2.rotation.z = Math.sin(t * 1.35 + 1.1) * 0.065;
+    lar2.rotation.x = Math.cos(t * 1.05 + 0.9) * 0.045;
   }
   const pol = group.userData.actors?.polGroup;
   if (pol?.visible && pol.userData.mg) {

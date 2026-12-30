@@ -315,9 +315,14 @@ export function initTranscriptionController({ getDna, onLoadDemo, onOpenRibosome
   const getTx3dPayload = (animStep = tx.step, m = tx.model) => ({
     org: tx.org,
     step: animStep,
+    txSteps: m?.txSteps || 6,
+    totalSteps: m?.totalSteps || 10,
     phases: m?.phases || {},
+    segments: m?.segments || [],
     altSplice: Boolean(tx.altSplice),
     dna: getDna?.() || '',
+    rawRna: m?.rawRna || '',
+    matureMrna: m?.matureMrna || '',
     surgeonMode: Boolean(tx.surgeonMode),
     rnaLen: m?.matureMrna?.length || 18
   });

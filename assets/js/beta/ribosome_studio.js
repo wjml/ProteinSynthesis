@@ -331,7 +331,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     onSelect: async (m) => {
       if (!ribo.steps.length) return;
       const ctrl = await ensureRibo3dCtrl();
-      ctrl?.setMode(m, getRibo3dPayload(ribo.idx, 1), { persist: true, animate: true });
+      ctrl?.setMode(m, getRibo3dPayload(ribo.idx, 0), { persist: true, animate: true });
     }
   });
   const renderRibosomeSvg = (stepIdx, subPhase = 1, opts = {}) => {
@@ -884,7 +884,7 @@ export function initRibosomeController({ getContext, onLoadDemo, onOpenStructure
     const gm = getGlobalViewMode();
     riboViewSwitch?.sync(gm);
     if (hasSteps && gm !== '2d') {
-      ensureRibo3dCtrl().then((c) => c?.syncWithGlobal(getRibo3dPayload(ribo.idx, 1))).catch(() => {});
+      ensureRibo3dCtrl().then((c) => c?.syncWithGlobal(getRibo3dPayload(ribo.idx, 0))).catch(() => {});
     }
   };
 

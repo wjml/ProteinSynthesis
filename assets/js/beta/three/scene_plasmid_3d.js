@@ -301,10 +301,10 @@ export function buildPlasmid3dScene(THREE, opts = {}, matBank) {
   const ovSummary = ovMarkers.map((o) => o.seq).filter((s) => s !== '4 nt').slice(0, 5).join(' · ');
 
   group.userData.annotations = [
-    { id: 'gg-ring', anchor: makeAnchor(0, R + 0.42, 0), label: valid ? `Plasmídeo MoClo (${enzyme} · Válido)` : `Falha MoClo: Sítio Interno ${enzyme}`, basicLabel: valid ? 'Plasmídeo Montado' : `Corte Interno ${enzyme}`, colorHex: valid ? pal.success : pal.danger, priority: 1 },
+    { id: 'gg-ring', anchor: makeAnchor(0, R + 0.30, 0), label: valid ? `Plasmídeo MoClo (${enzyme} · Válido)` : `Falha MoClo: Sítio Interno ${enzyme}`, basicLabel: valid ? 'Plasmídeo Montado' : `Corte Interno ${enzyme}`, subtitle: 'Montagem Golden Gate', body: valid ? 'Partes genéticas montadas sem cicatrizes usando overhangs compatíveis de 4 nt.' : `Sítio interno de restrição ${enzyme} detectado dentro de uma parte codificante.`, colorHex: valid ? pal.success : pal.danger, priority: 1 },
     ...(internalCutAnchor
       ? [{ id: 'gg-cut', anchor: internalCutAnchor, label: `Corte Interno ${enzyme} (CDS)`, basicLabel: 'Sítio Interno', colorHex: pal.danger, priority: 1 }]
-      : [{ id: 'gg-ov', anchor: makeAnchor(R, 0, 0.2), label: ovSummary ? `Overhangs 4 nt: ${ovSummary}` : 'Overhangs Coesivos (4 nt)', basicLabel: 'Encaixe 4 nt', colorHex: pal.warn, priority: 2 }])
+      : [{ id: 'gg-ov', anchor: ovMarkers[0]?.mesh || makeAnchor(R, 0, 0.2), label: ovSummary ? `Overhangs 4 nt: ${ovSummary}` : 'Overhangs Coesivos (4 nt)', basicLabel: 'Encaixe 4 nt', subtitle: 'Extremidades coesivas', body: 'Sequências de 4 nt geradas por enzimas Type IIS garantindo montagem ordenada.', colorHex: pal.warn, priority: 2 }])
   ];
   group.userData.legend = list.slice(0, 6).map((p, i) => ({
     label: p.label || p.name || `P${i + 1}`,
@@ -317,6 +317,17 @@ export function buildPlasmid3dScene(THREE, opts = {}, matBank) {
   return group;
 }
 
-export function updatePlasmid3dFrame(_group, _dt) {
-  // Sem giro forçado incondicional: respeita o botão "Auto-girar" do palco 3D!
+export function updatePlasmid3dFrame(group, dt, now) {
+  if (!group?.userData) return;
+  const t = (now || 0) * 0.001;
+  const safeDt = Math.min(0.05, Number(dt) || 0.016);
+  if (Array.isArray(group.userData.ovMarkers)) {
+    group.userData.ovMarkers.forEach((o, i) => {
+      o.mesh.scale.setScalar(1 + Math.sin(t * 3.5 + i * 0.9) * 0.14);
+    });
+  } else if (group.children.length) {
+    // Modo topologia (cccDNA / nicked / linear): rotação torsional contínua suave
+    group.rotation.y += safeDt * 0.22;
+    group.rotation.x = Math.sin(t * 0.9) * 0.08;
+  }
 }

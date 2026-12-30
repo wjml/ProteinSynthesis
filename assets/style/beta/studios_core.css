@@ -1,3 +1,4 @@
+@layer components {
 /* ProteinSynthesis Beta 2.0 — Estúdios Moleculares (Ribossomo, Transcrição, Replicação, Proteína 1ª–4ª, Dogma) */
 
 #ribo-kicker,
@@ -345,6 +346,7 @@
 }
 
 .repl-stage {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -563,7 +565,7 @@
   position: absolute;
   top: 8px;
   right: 52px;
-  z-index: var(--z-raised);
+  z-index: var(--z-popover);
   max-width: 310px;
   padding: 9px 11px;
   border-radius: var(--radius-md);
@@ -718,5 +720,4 @@
   gap: 0;
   transition: background-color 0.15s ease, transform 0.12s ease;
 }
-
-
+}

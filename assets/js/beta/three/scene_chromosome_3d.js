@@ -6,6 +6,8 @@
  * - 100% Node-safe (fallback de cor sólida quando document/canvas não existir em node --test)
  */
 
+import { clamp, smoothstep, updateCurveTubeGeometry } from './mol_choreo_3d.js';
+
 const ISCN_BANDS = {
   9: [0.14, 0.28, 0.44, 0.62, 0.78, 0.90],
   14: [0.22, 0.40, 0.56, 0.74, 0.86],
@@ -14,20 +16,140 @@ const ISCN_BANDS = {
   default: [0.18, 0.34, 0.56, 0.74, 0.88]
 };
 
+const PHASE_TO_PROG = { prophase: 0.25, metaphase: 1.35, anaphase: 2.55, telophase: 3.65, meiosis1: 2.55, meiosis2: 3.45 };
+
 export function getChromosome3dTopologyKey(opts = {}) {
+  const mode = opts.mode || 'philadelphia';
   const ndj = opts.nondisjunction === undefined ? 'auto' : String(opts.nondisjunction);
-  return `${opts.mode || 'philadelphia'}|${opts.phase || 'meiosis1'}|${ndj}|${opts.origin || 'maternal'}|${Math.round(Number(opts.cmDist ?? 25))}|${opts.detailLevel || 'intermediate'}`;
+  const phasePart = (mode === 'meiosis' || mode === 'mitosis')
+    ? (opts.phase === 'meiosis2' ? 'm2' : 'cycle')
+    : (opts.phase || 'meiosis1');
+  return `${mode}|${phasePart}|${ndj}|${opts.origin || 'maternal'}|${Math.round(Number(opts.cmDist ?? 25))}|${opts.detailLevel || 'intermediate'}`;
+}
+
+function applyCellCyclePose(group, phaseProg) {
+  const rig = group?.userData?.cellRig;
+  const T = group?.userData?._THREE;
+  if (!rig || !T) return;
+  const p = ((Number(phaseProg) % 4) + 4) % 4;
+  group.userData.phaseProgress = p;
+  const { c1, c2, pL, pR, kin1L, kin1R, kin2L, kin2R, fiber1, fiber2, cellL, cellR, cleaveRing, envCenter, envL, envR, metaPlate, isNdj } = rig;
+
+  // Fases contínuas: 0..1 Prófase -> 1..2 Metáfase -> 2..3 Anáfase -> 3..4 Telófase
+  const tMeta = smoothstep(0.15, 1.25, p);
+  const tAna = smoothstep(1.65, 2.85, p);
+  const tTelo = smoothstep(2.90, 3.70, p);
+
+  // Polos do centrossomo afastam-se suavemente na anáfase/telófase
+  const poleX = 3.6 + tAna * 0.75 + tTelo * 0.25;
+  pL.position.set(-poleX, 0, 0);
+  pR.position.set(poleX, 0, 0);
+
+  // Posição contínua dos cromossomos (Prófase disperso -> Metáfase placa -> Anáfase polos -> Telófase núcleos)
+  const sepX = 0.55 * (1 - tMeta) + 0.28 * tMeta + tAna * 2.15 + tTelo * 0.55;
+  const alignY = 0.55 * tMeta * (1 - tAna * 0.75);
+  if (isNdj) {
+    // Não-disjunção: ambos os cromossomos migram juntos para o polo direito (+X) na anáfase/telófase!
+    const c1X = (-0.55 * (1 - tMeta) - 0.22 * tMeta) * (1 - tAna) + (1.75 + tTelo * 0.75) * tAna;
+    const c2X = (0.55 * (1 - tMeta) + 0.22 * tMeta) * (1 - tAna) + (1.85 + tTelo * 0.75) * tAna;
+    c1.position.set(c1X, 0.52 + tAna * 0.35, 0.18);
+    c2.position.set(c2X, -0.52 - tAna * 0.35, -0.18);
+    c1.rotation.z = 0.22 * (1 - tMeta) + 0.18 * tAna;
+    c2.rotation.z = -0.22 * (1 - tMeta) - 0.16 * tAna;
+  } else {
+    c1.position.set(-sepX, alignY + 0.12 * (1 - tAna), 0.14);
+    c2.position.set(sepX, -alignY - 0.12 * (1 - tAna), -0.14);
+    c1.rotation.z = -0.18 * (1 - tMeta) - 0.16 * tAna;
+    c2.rotation.z = 0.18 * (1 - tMeta) + 0.16 * tAna;
+  }
+  group.userData._c1BaseY = c1.position.y;
+  group.userData._c2BaseY = c2.position.y;
+
+  // Cinetócoros acompanham centrômeros
+  if (kin1L) kin1L.position.set(c1.position.x - 0.28, c1.position.y, c1.position.z);
+  if (kin1R) kin1R.position.set(c1.position.x + 0.28, c1.position.y, c1.position.z);
+  if (kin2L) kin2L.position.set(c2.position.x - 0.28, c2.position.y, c2.position.z);
+  if (kin2R) kin2R.position.set(c2.position.x + 0.28, c2.position.y, c2.position.z);
+
+  // Microtúbulos cinetocóricos atualizados in-place!
+  const f1Target = isNdj && tAna > 0.15 ? pR.position : pL.position;
+  const f1Mid = new T.Vector3().lerpVectors(c1.position, f1Target, 0.5).add(new T.Vector3(0, 0.18, 0.06));
+  const f2Mid = new T.Vector3().lerpVectors(c2.position, pR.position, 0.5).add(new T.Vector3(0, -0.18, -0.06));
+  updateCurveTubeGeometry(T, fiber1, [c1.position.clone(), f1Mid, f1Target.clone()], 0.030, 14, 6);
+  updateCurveTubeGeometry(T, fiber2, [c2.position.clone(), f2Mid, pR.position.clone()], 0.030, 14, 6);
+
+  // Córtex celular (membrana plasmática 3D): esfera única -> elipsoide -> constrição em duas células-filhas!
+  const lobeShift = tAna * 0.72 + tTelo * 1.45;
+  const lobeScaleX = 1.0 + tAna * 0.12 - tTelo * 0.28;
+  const lobeScaleYZ = 1.0 - tAna * 0.06 - tTelo * 0.20;
+  cellL.position.set(-lobeShift, 0, 0);
+  cellR.position.set(lobeShift, 0, 0);
+  cellL.scale.set(lobeScaleX, lobeScaleYZ, lobeScaleYZ * 0.76);
+  cellR.scale.set(lobeScaleX, lobeScaleYZ, lobeScaleYZ * 0.76);
+
+  // Placa metafásica (visível na metáfase)
+  if (metaPlate) {
+    const mpAlpha = tMeta * (1 - smoothstep(1.75, 2.25, p));
+    metaPlate.visible = mpAlpha > 0.03;
+    if (metaPlate.material) metaPlate.material.opacity = 0.24 * mpAlpha;
+  }
+
+  // Envelope nuclear central (Prófase -> fragmenta na Prometáfase) e envelopes filhos (Telófase)
+  if (envCenter) {
+    const nucAlpha = 1 - smoothstep(0.35, 1.05, p);
+    envCenter.visible = nucAlpha > 0.03;
+    envCenter.scale.setScalar(0.95 + (1 - nucAlpha) * 0.25);
+    if (envCenter.material) envCenter.material.opacity = 0.18 * nucAlpha;
+  }
+  if (envL && envR) {
+    envL.visible = tTelo > 0.05;
+    envR.visible = tTelo > 0.05;
+    const sc = 0.55 + 0.45 * tTelo;
+    envL.position.set(-2.45 * (0.7 + 0.3 * tTelo), 0, 0);
+    envR.position.set(2.45 * (0.7 + 0.3 * tTelo), 0, 0);
+    envL.scale.setScalar(sc);
+    envR.scale.setScalar(sc);
+    if (envL.material) envL.material.opacity = 0.18 * tTelo;
+  }
+
+  // Anel contrátil de actina-miosina (sulco de clivagem na anáfase tardia -> telófase)
+  if (cleaveRing) {
+    const crAlpha = smoothstep(2.45, 3.20, p);
+    cleaveRing.visible = crAlpha > 0.03;
+    const ringScale = 1.65 - 1.15 * tTelo;
+    cleaveRing.scale.setScalar(Math.max(0.35, ringScale));
+    if (cleaveRing.material) cleaveRing.material.opacity = 0.42 * crAlpha;
+  }
 }
 
 export function updateChromosome3dState(group, opts = {}) {
   if (!group?.userData) return;
+  if (group.userData.cellRig) {
+    const targetP = Number.isFinite(Number(opts.phaseProgress))
+      ? Number(opts.phaseProgress)
+      : (PHASE_TO_PROG[opts.phase] ?? group.userData.phaseProgress ?? 1.35);
+    applyCellCyclePose(group, targetP);
+    return;
+  }
   // Animação suave da translocação Filadélfia t(9;22) via progress ∈ [0..1]
   if (group.userData.philaSwap && Number.isFinite(Number(opts.progress))) {
-    const p = Math.max(0, Math.min(1, Number(opts.progress)));
+    const p = clamp(Number(opts.progress), 0, 1);
     const { der9, der22, fusionHalo } = group.userData.philaSwap;
     if (der9) der9.position.x = -2.2 + p * 1.1;
     if (der22) der22.position.x = 2.4 - p * 1.1;
     if (fusionHalo) fusionHalo.visible = p >= 0.65;
+  }
+  // Animação suave da fusão cêntrica Robertsoniana der(14;21) via progress ∈ [0..1]
+  if (group.userData.robSwap && Number.isFinite(Number(opts.progress))) {
+    const p = clamp(Number(opts.progress), 0, 1);
+    const { chr14, der1421, chr21, centHalo } = group.userData.robSwap;
+    if (chr14) chr14.position.x = -2.7 - p * 0.25;
+    if (chr21) chr21.position.x = 3.0 + p * 0.25;
+    if (der1421) {
+      der1421.position.y = (1 - p) * 0.35;
+      der1421.scale.setScalar(0.86 + p * 0.14);
+    }
+    if (centHalo) centHalo.visible = p >= 0.55;
   }
 }
 
@@ -270,141 +392,132 @@ export function buildChromosome3dScene(THREE, opts = {}, matBank) {
   }
 
   if (mode === 'meiosis' || mode === 'mitosis') {
-    // ── MITOSE & MEIOSE (Normal vs. Não-Disjunção M-I/M-II + 5 Fases + Cromátides-irmãs em M-II!) ──
+    // ── MITOSE & MEIOSE 3D COM CÉLULA COMPLETA (Córtex Plasmático, Envelopes Nucleares, Centríolos, Fuso Dinâmico e Sulco de Clivagem) ──
     const isMitosis = mode === 'mitosis';
     const isNdj = !isMitosis && nondisjunction !== false && nondisjunction !== 'none';
     const isM2 = phase === 'meiosis2' || nondisjunction === 'm2';
     const singleChrom = isM2 || (isMitosis && (phase === 'anaphase' || phase === 'telophase'));
 
-    const poleGeo = new THREE.SphereGeometry(0.32, 12, 10);
-    const pL = new THREE.Mesh(poleGeo, matBank.disulfide);
-    pL.position.set(-4.2, 0, 0);
-    const pR = new THREE.Mesh(poleGeo, matBank.disulfide);
-    pR.position.set(4.2, 0, 0);
+    // Membrana Plasmática / Córtex Celular translúcido Fresnel (elipsoide que se alonga e divide em 2 células-filhas!)
+    const cellMat = matBank.makeEnzymeShell(pal.strandLead, { rimHex: pal.iridescentEnd, opacity: 0.13 });
+    const cellGeo = new THREE.SphereGeometry(3.45, 24, 18);
+    const cellL = new THREE.Mesh(cellGeo, cellMat);
+    const cellR = new THREE.Mesh(cellGeo, cellMat);
+    cellL.renderOrder = 1;
+    cellR.renderOrder = 1;
+    group.add(cellL, cellR);
+
+    // Centrossomos com par de centríolos ortogonais + halo pericentriolar
+    const makeCentrosome = (xPos) => {
+      const gPole = new THREE.Group();
+      const barrelGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.34, 9);
+      const b1 = new THREE.Mesh(barrelGeo, matBank.disulfide);
+      const b2 = new THREE.Mesh(barrelGeo, matBank.disulfide);
+      b2.rotation.z = Math.PI / 2;
+      b2.position.set(0, -0.14, 0.12);
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.30, 12, 10), matBank.makeEnzymeShell(pal.warn, { opacity: 0.24 }));
+      gPole.add(b1, b2, halo);
+      gPole.position.set(xPos, 0, 0);
+      return gPole;
+    };
+    const pL = makeCentrosome(-4.0);
+    const pR = makeCentrosome(4.0);
     group.add(pL, pR);
 
-    // Posições por fase (Prófase -> Metáfase -> Anáfase -> Telófase / Meiose II)
-    let leftX = -2.1;
-    let rightX = 2.1;
-    if (phase === 'prophase') { leftX = -0.55; rightX = 0.55; }
-    else if (phase === 'metaphase') { leftX = -0.35; rightX = 0.35; }
-    else if (phase === 'telophase') { leftX = -2.85; rightX = 2.85; }
-
     const c1 = buildMetaphaseChromosome(THREE, matBank, {
-      height: 2.7,
+      height: 2.55,
       pRatio: 0.36,
       colorHex: pal.accent,
       singleChromatid: singleChrom,
       label: isNdj ? 'Cromossomo 1 (Não-Disjunção → Polo +)' : (singleChrom ? 'Cromátide-irmã 1 (Polo Esquerdo)' : 'Homólogo 1 (Polo Esquerdo)')
     });
     const c2 = buildMetaphaseChromosome(THREE, matBank, {
-      height: 2.7,
+      height: 2.55,
       pRatio: 0.36,
       colorHex: pal.strandLag,
       singleChromatid: singleChrom,
       label: isNdj ? 'Cromossomo 2 (Arrastado junto → n+1)' : (singleChrom ? 'Cromátide-irmã 2 (Polo Direito)' : 'Homólogo 2 (Polo Direito)')
     });
-
-    if (isNdj && phase !== 'prophase' && phase !== 'metaphase') {
-      c1.position.set(1.75, 0.85, 0.22);
-      c1.rotation.z = 0.20;
-      c2.position.set(1.85, -0.85, -0.22);
-      c2.rotation.z = -0.18;
-    } else {
-      c1.position.set(leftX, phase === 'metaphase' ? 0.65 : 0.12, 0.15);
-      c1.rotation.z = phase === 'metaphase' ? 0 : -0.15;
-      c2.position.set(rightX, phase === 'metaphase' ? -0.65 : -0.12, -0.15);
-      c2.rotation.z = phase === 'metaphase' ? 0 : 0.15;
-    }
     group.add(c1, c2);
 
-    // Envelopes nucleares + anel contrátil em formação na Telófase
-    if (phase === 'telophase') {
-      const envMat = matBank.makeEnzymeShell(pal.iridescentEnd, { opacity: 0.18 });
-      const envL = new THREE.Mesh(new THREE.SphereGeometry(1.75, 16, 12), envMat);
-      envL.position.set(-2.65, 0, 0);
-      const envR = envL.clone();
-      envR.position.set(2.65, 0, 0);
-      const cleaveRing = new THREE.Mesh(
-        new THREE.TorusGeometry(1.65, 0.065, 8, 32),
-        matBank.makeEnzymeShell(pal.warn, { opacity: 0.36 })
-      );
-      cleaveRing.rotation.y = Math.PI / 2;
-      group.add(envL, envR, cleaveRing);
-    }
+    // Envelopes nucleares (Prófase central + Telófase filhos) + Placa Metafásica + Anel Contrátil (Citocinese)
+    const envCenterMat = matBank.makeEnzymeShell(pal.iridescentEnd, { opacity: 0.18 });
+    const envCenter = new THREE.Mesh(new THREE.SphereGeometry(2.15, 18, 14), envCenterMat);
+    const envChildMat = matBank.makeEnzymeShell(pal.iridescentEnd, { opacity: 0.18 });
+    const envL = new THREE.Mesh(new THREE.SphereGeometry(1.68, 16, 12), envChildMat);
+    const envR = new THREE.Mesh(new THREE.SphereGeometry(1.68, 16, 12), envChildMat);
+    const metaPlate = new THREE.Mesh(
+      new THREE.TorusGeometry(1.42, 0.045, 8, 32),
+      matBank.makeEnzymeShell(pal.accent, { opacity: 0.24 })
+    );
+    metaPlate.rotation.y = Math.PI / 2;
+    const cleaveRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.65, 0.068, 8, 32),
+      matBank.makeEnzymeShell(pal.warn, { opacity: 0.38 })
+    );
+    cleaveRing.rotation.y = Math.PI / 2;
+    group.add(envCenter, envL, envR, metaPlate, cleaveRing);
 
-    // Cinetócoros bilaterais + feixe de microtúbulos cinetocóricos, interpolares e raios astrais
-    if (!isBasic && phase !== 'prophase') {
-      const kinGeo = new THREE.TorusGeometry(0.18, 0.055, 8, 16);
-      const kinMat = matBank.atpGlow;
-      [c1, c2].forEach((chr) => {
-        const kL = new THREE.Mesh(kinGeo, kinMat);
-        kL.rotation.y = Math.PI / 2;
-        kL.position.set(chr.position.x - 0.30, chr.position.y, chr.position.z);
-        const kR = kL.clone();
-        kR.position.x = chr.position.x + 0.30;
-        group.add(kL, kR);
-      });
+    // Cinetócoros bilaterais + microtúbulos cinetocóricos dinâmicos + interpolares + raios astrais
+    const kinGeo = new THREE.TorusGeometry(0.16, 0.05, 8, 16);
+    const kin1L = !isBasic ? new THREE.Mesh(kinGeo, matBank.atpGlow) : null;
+    const kin1R = !isBasic ? new THREE.Mesh(kinGeo, matBank.atpGlow) : null;
+    const kin2L = !isBasic ? new THREE.Mesh(kinGeo, matBank.atpGlow) : null;
+    const kin2R = !isBasic ? new THREE.Mesh(kinGeo, matBank.atpGlow) : null;
+    [kin1L, kin1R, kin2L, kin2R].forEach((k) => { if (k) { k.rotation.y = Math.PI / 2; group.add(k); } });
 
-      const addFiber = (fromV, toV, bowY = 0, bowZ = 0, radius = 0.028) => {
-        const mid = new THREE.Vector3().lerpVectors(fromV, toV, 0.5);
-        mid.y += bowY;
-        mid.z += bowZ;
-        group.add(new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3([fromV.clone(), mid, toV.clone()]), 16, radius, 6, false),
-          matBank.backbone
-        ));
-      };
-      if (isNdj && phase !== 'metaphase') {
-        addFiber(c1.position, pR.position, 0.25, 0.08, 0.032);
-        addFiber(c2.position, pR.position, -0.25, -0.08, 0.032);
-      } else {
-        addFiber(c1.position, pL.position, 0.16, 0.06, 0.032);
-        addFiber(c2.position, pR.position, -0.16, -0.06, 0.032);
-      }
-      // 6 microtúbulos interpolares curvos + raios astrais nos polos
-      const spindleShell = matBank.makeEnzymeShell(pal.muted, { opacity: 0.32 });
-      const bowPairs = [[1.55, 0.35], [-1.55, 0.35], [1.15, -0.75], [-1.15, -0.75], [0.45, 1.20], [-0.45, -1.20]];
-      bowPairs.forEach(([by, bz]) => {
-        const mid = new THREE.Vector3(0, by, bz);
-        group.add(new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pL.position.clone(), mid, pR.position.clone()]), 20, 0.018, 5, false),
-          spindleShell
-        ));
-      });
+    const fiber1 = new THREE.Mesh(new THREE.BufferGeometry(), matBank.backbone);
+    const fiber2 = new THREE.Mesh(new THREE.BufferGeometry(), matBank.backbone);
+    group.add(fiber1, fiber2);
+
+    const spindleShell = matBank.makeEnzymeShell(pal.muted, { opacity: 0.28 });
+    const bowPairs = [[1.48, 0.32], [-1.48, 0.32], [1.05, -0.70], [-1.05, -0.70]];
+    bowPairs.forEach(([by, bz]) => {
+      const mid = new THREE.Vector3(0, by, bz);
+      group.add(new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-3.9, 0, 0), mid, new THREE.Vector3(3.9, 0, 0)]), 18, 0.018, 5, false),
+        spindleShell
+      ));
+    });
+    if (!isBasic) {
       const astralDirs = [[-1, 0.65, 0.3], [-1, -0.65, 0.3], [-1, 0.2, -0.7], [-1, -0.2, 0.7]];
       astralDirs.forEach(([dxA, dyA, dzA]) => {
-        const endL = new THREE.Vector3(pL.position.x + dxA * 0.95, dyA * 0.95, dzA * 0.95);
-        const endR = new THREE.Vector3(pR.position.x - dxA * 0.95, dyA * 0.95, dzA * 0.95);
-        group.add(
-          new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pL.position.clone(), endL]), 6, 0.016, 5, false), spindleShell),
-          new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pR.position.clone(), endR]), 6, 0.016, 5, false), spindleShell)
-        );
+        pL.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(dxA * 0.9, dyA * 0.9, dzA * 0.9)]), 6, 0.016, 5, false), spindleShell));
+        pR.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(-dxA * 0.9, dyA * 0.9, dzA * 0.9)]), 6, 0.016, 5, false), spindleShell));
       });
     }
 
     const originTag = origin === 'paternal' ? 'Espermatogênese (4 esperm.)' : 'Ovogênese (1 ovócito + CP)';
     const phaseLabel = isMitosis
-      ? `Mitose (${phase} · Segregação Equacional 2n)`
+      ? `Mitose (${phase})`
       : (isNdj
-        ? (isM2 ? `Não-Disjunção M-II (Cromátides · n+1) · ${originTag}` : `Não-Disjunção M-I (Homólogos · n+1) · ${originTag}`)
-        : `Meiose Normal (${phase} · Segregação Balanceada)`);
+        ? (isM2 ? 'Não-Disjunção M-II (n+1)' : 'Não-Disjunção M-I (n+1)')
+        : `Meiose Normal (${phase})`);
 
+    group.userData._THREE = THREE;
     group.userData.c1 = c1;
     group.userData.c2 = c2;
     group.userData.isNdj = isNdj;
+    group.userData.cellCortex = cellL;
+    group.userData.cellRig = {
+      c1, c2, pL, pR, kin1L, kin1R, kin2L, kin2R, fiber1, fiber2,
+      cellL, cellR, cleaveRing, envCenter, envL, envR, metaPlate, isNdj
+    };
+    const initProg = Number.isFinite(Number(opts.phaseProgress)) ? Number(opts.phaseProgress) : (PHASE_TO_PROG[phase] ?? 2.55);
+    applyCellCyclePose(group, initProg);
+
     group.userData.annotations = [
-      { id: 'mei-nd', anchor: [c2.position.x, 1.55, 0.2], label: phaseLabel, basicLabel: isNdj ? 'Par Preso (n+1)' : 'Segregação Normal', colorHex: isNdj ? pal.danger : pal.success, priority: 1 },
-      { id: 'mei-emp', anchor: [-3.4, 0.72, 0], label: isNdj ? 'Polo Vazio (Gameta n−1)' : 'Polo Esquerdo (Balanceado)', basicLabel: isNdj ? 'Falta 1 Cromossomo' : 'Polo Esquerdo', colorHex: isNdj ? pal.muted : pal.accent, priority: 1 }
+      { id: 'mei-nd', anchor: c2, offset: [0, 0.55, 0.15], label: phaseLabel, basicLabel: isNdj ? 'Par Preso (n+1)' : 'Segregação Normal', subtitle: originTag, body: isNdj ? 'Falha na separação cromossômica gera gametas aneuploides (n+1 e n−1).' : 'Segregação balanceada distribuindo igualmente os cromossomos aos polos.', colorHex: isNdj ? pal.danger : pal.success, priority: 1 },
+      { id: 'mei-emp', anchor: pL, offset: [0, 0.55, 0], label: isNdj ? 'Polo Vazio (Gameta n−1)' : 'Centrossomo / Fuso', basicLabel: isNdj ? 'Falta 1 Cromossomo' : 'Polo Celular', subtitle: 'Córtex celular + Fuso', body: isNdj ? 'Polo celular sem cópia deste cromossomo devido à migração conjunta ao polo oposto.' : 'Centrossomo com par de centríolos tracionando fibras do fuso dentro da célula.', colorHex: isNdj ? pal.muted : pal.accent, priority: 1 }
     ];
     group.userData.legend = [
+      { label: 'Célula / Córtex', colorHex: pal.strandLead },
       { label: 'Centrossomos', colorHex: pal.warn },
-      { label: singleChrom ? 'Cromátides-irmãs' : 'Cromossomos Homólogos', colorHex: pal.accent },
-      { label: origin === 'paternal' ? 'Paterno' : 'Materno', colorHex: pal.strandLag, minLevel: 'intermediate' }
+      { label: singleChrom ? 'Cromátides-irmãs' : 'Cromossomos Homólogos', colorHex: pal.accent }
     ];
     group.userData.focusPresets = [
-      { label: 'Visão Geral', target: [0, 0, 0], radius: 11.2 },
-      { label: 'Cromossomos', target: [c2.position.x * 0.5, 0, 0], radius: 6.2 }
+      { label: 'Visão Geral', target: [0, 0, 0], radius: 12.6 },
+      { label: 'Cromossomos', target: [c2.position.x * 0.5, 0, 0], radius: 6.8 }
     ];
     return group;
   }
@@ -421,10 +534,11 @@ export function buildChromosome3dScene(THREE, opts = {}, matBank) {
     centHalo.position.set(0.4, 0, 0.30);
     group.add(chr14, der1421, chr21, centHalo);
     group.userData.pulseObj = centHalo;
+    group.userData.robSwap = { chr14, der1421, chr21, centHalo };
 
     group.userData.annotations = [
-      { id: 'rob-der', anchor: [0.4, 2.25, 0.25], label: 'der(14;21) · Fusão Cêntrica (21q+14q · 45 cr.)', basicLabel: 'Fusão 14+21', colorHex: pal.danger, priority: 1 },
-      { id: 'rob-21', anchor: [3.0, 0.95, 0], label: 'Chr 21 Livre', colorHex: pal.strandLag, priority: 1 }
+      { id: 'rob-der', anchor: der1421, offset: [0, 0.55, 0.15], label: 'der(14;21) · Fusão Cêntrica (21q+14q)', basicLabel: 'Fusão 14+21', subtitle: 'Translocação Robertsoniana (45 cr.)', body: 'Fusão dos braços longos de dois cromossomos acrocêntricos (14q e 21q) com perda dos braços curtos.', colorHex: pal.danger, priority: 1 },
+      { id: 'rob-21', anchor: chr21, offset: [0, 0.45, 0.1], label: 'Chr 21 Livre', subtitle: 'Acrocêntrico livre', body: 'Cópia livre do cromossomo 21; portadores balanceados podem gerar prole com trissomia 21.', colorHex: pal.strandLag, priority: 1 }
     ];
     group.userData.legend = [
       { label: 'Chr 14q', colorHex: pal.strandLead },
@@ -448,14 +562,15 @@ export function buildChromosome3dScene(THREE, opts = {}, matBank) {
   chr22.position.set(3.2, -0.25, 0);
 
   const fusionHalo = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.075, 10, 24), matBank.atpGlow);
-  fusionHalo.position.set(1.3, -1.05, 0.28);
-  group.add(chr9, der9, der22, chr22, fusionHalo);
+  fusionHalo.position.set(0, -0.70, 0.05);
+  der22.add(fusionHalo);
+  group.add(chr9, der9, der22, chr22);
   group.userData.pulseObj = fusionHalo;
   group.userData.philaSwap = { der9, der22, fusionHalo };
 
   group.userData.annotations = [
-    { id: 'ph-der22', anchor: [1.3, -1.05, 0.3], label: 'Filadélfia der(22) · BCR::ABL1', basicLabel: 'Fusão BCR::ABL1', colorHex: pal.danger, priority: 1, cameraFocus: { target: [1.3, -0.5, 0.2], radius: 5.2 } },
-    { id: 'ph-der9', anchor: [-1.1, 2.25, 0.15], label: 'der(9) (9q+)', colorHex: pal.strandLead, priority: 1 }
+    { id: 'ph-der22', anchor: der22, offset: [0, -0.55, 0.15], label: 'Filadélfia der(22) · BCR::ABL1', basicLabel: 'Fusão BCR::ABL1', subtitle: 't(9;22)(q34;q11)', body: 'Translocação recíproca que cria o oncogene quimérico BCR::ABL1 (tirosina quinase constitutiva na LMC).', colorHex: pal.danger, priority: 1, cameraFocus: { target: [1.3, -0.5, 0.2], radius: 5.2 } },
+    { id: 'ph-der9', anchor: der9, offset: [0, 0.55, 0.1], label: 'der(9) (9q+)', subtitle: 'Cromossomo derivativo 9', body: 'Recebe o segmento distal de 22q na troca recíproca com o cromossomo 22.', colorHex: pal.strandLead, priority: 1 }
   ];
   group.userData.legend = [
     { label: 'Chr 9 (ABL1)', colorHex: pal.strandLead },
@@ -470,8 +585,22 @@ export function buildChromosome3dScene(THREE, opts = {}, matBank) {
   return group;
 }
 
-export function updateChromosome3dFrame(group, _dt, now) {
-  if (!group?.userData?.pulseObj) return;
+export function updateChromosome3dFrame(group, dt, now) {
+  if (!group?.userData) return;
   const t = (now || 0) * 0.001;
-  group.userData.pulseObj.scale.setScalar(1 + Math.sin(t * 4.5) * 0.12);
+  const safeDt = Math.min(0.05, Number(dt) || 0.016);
+  if (group.userData.pulseObj) {
+    group.userData.pulseObj.scale.setScalar(1 + Math.sin(t * 4.5) * 0.12);
+  }
+  if (group.userData.cellRig) {
+    if (group.userData.playing) {
+      applyCellCyclePose(group, (group.userData.phaseProgress ?? 0) + safeDt * 0.55);
+    }
+    if (group.userData.c1 && group.userData.c2) {
+      const b1 = group.userData._c1BaseY ?? group.userData.c1.position.y;
+      const b2 = group.userData._c2BaseY ?? group.userData.c2.position.y;
+      group.userData.c1.position.y = b1 + Math.sin(t * 2.2) * 0.05;
+      group.userData.c2.position.y = b2 + Math.cos(t * 2.2) * 0.05;
+    }
+  }
 }

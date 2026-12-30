@@ -66,6 +66,7 @@ export function createCrisprKaryoLabs({
         getTopologyKey: getCrispr3dTopologyKey,
         updateState: updateCrispr3dState,
         onFrame: updateCrispr3dFrame,
+        animToggle: true,
         onPick: (meta) => {
           if (meta?.kind === 'crispr_mm' && Number.isInteger(meta.protoIdx)) {
             if (crisprMismatches.has(meta.protoIdx)) crisprMismatches.delete(meta.protoIdx);
@@ -482,9 +483,11 @@ export function createCrisprKaryoLabs({
     $('karyo-phila-anim-btn')?.addEventListener('click', () => {
       Promise.all([import('../core/explorable_runtime.js'), import('../clinical_triad_visuals.js')]).then(([{ createSimLoop, prefersReducedMotion }, { renderPhiladelphiaTranslocSvg }]) => {
         if (philaLoop?.isPlaying()) { philaLoop.pause(); return; }
+        const curVal = $('karyo-select')?.value;
+        const activeMode = (curVal === 'robertsonian' || curVal === 'rob_14_21') ? 'robertsonian' : 'philadelphia';
         if (prefersReducedMotion()) {
           renderPhiladelphiaTranslocSvg($('karyo-phila-stage'), { progress: 1 });
-          if (phila3dCtrl?.is3dActive()) phila3dCtrl.render({ mode: 'philadelphia', progress: 1 }, { fit: 'none' });
+          if (phila3dCtrl?.is3dActive()) phila3dCtrl.render({ mode: activeMode, progress: 1 }, { fit: 'none' });
           return;
         }
         let prog = 0;
@@ -493,7 +496,7 @@ export function createCrisprKaryoLabs({
           onStep: (dt) => {
             prog = Math.min(1, prog + dt * 0.62);
             renderPhiladelphiaTranslocSvg($('karyo-phila-stage'), { progress: prog });
-            if (phila3dCtrl?.is3dActive()) phila3dCtrl.render({ mode: 'philadelphia', progress: prog }, { fit: 'none' });
+            if (phila3dCtrl?.is3dActive()) phila3dCtrl.render({ mode: activeMode, progress: prog }, { fit: 'none' });
             return prog < 1;
           }
         });
@@ -518,9 +521,10 @@ export function createCrisprKaryoLabs({
       stg.hidden = true;
       host.insertAdjacentElement('afterend', stg);
       const getMeiosisPayload = () => {
-        const phase = $('karyo-meiosis-phase')?.value || 'meiosis1';
+        const rawPhase = $('karyo-meiosis-phase')?.value || 'meiosis1';
         const origin = $('karyo-meiosis-origin')?.value || 'maternal';
-        return { mode: 'meiosis', phase, origin, nondisjunction: phase === 'meiosis2' ? 'm2' : 'm1' };
+        const phase = rawPhase === 'meiosis2' ? 'meiosis2' : 'anaphase';
+        return { mode: 'meiosis', phase, origin, nondisjunction: rawPhase === 'meiosis2' ? 'm2' : 'm1' };
       };
       mountLazyDual3dSlot({
         anchorBtn: btn,
@@ -530,10 +534,14 @@ export function createCrisprKaryoLabs({
         getPayload: getMeiosisPayload,
         ensureCtrl: async () => {
           if (!meiosis3dCtrl) {
-            const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromosome3dScene, getChromosome3dTopologyKey, updateChromosome3dFrame }] = await Promise.all([
+            const [{ createToggleable3dController }, { createMolMaterialBank }, { buildChromosome3dScene, getChromosome3dTopologyKey, updateChromosome3dState, updateChromosome3dFrame }] = await Promise.all([
               import('../three/mol_stage_3d.js'), import('../three/mol_materials_3d.js'), import('../three/scene_chromosome_3d.js')
             ]);
-            meiosis3dCtrl = createToggleable3dController({ viewBtn: btn, stage3dEl: stg, hideEl: host, prefix: 'meiosis-3d', ariaLabel: 'Meiose e Não-Disjunção 3D', buildScene: buildChromosome3dScene, getTopologyKey: getChromosome3dTopologyKey, onFrame: updateChromosome3dFrame, createMatBank: createMolMaterialBank });
+            meiosis3dCtrl = createToggleable3dController({
+              viewBtn: btn, stage3dEl: stg, hideEl: host, prefix: 'meiosis-3d', ariaLabel: 'Meiose e Não-Disjunção 3D',
+              buildScene: buildChromosome3dScene, getTopologyKey: getChromosome3dTopologyKey, updateState: updateChromosome3dState, onFrame: updateChromosome3dFrame, createMatBank: createMolMaterialBank,
+              animToggle: true
+            });
           }
           return meiosis3dCtrl;
         }

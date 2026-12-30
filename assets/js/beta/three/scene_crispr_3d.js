@@ -442,18 +442,21 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
 
   const pamX = x0 + ((pamStart + pamEnd) * 0.5) * dx;
   group.userData.annotations = [
-    { id: 'cr-pam', anchor: [pamX, 0.55, 0.45], label: `PAM (${target?.pam || (isCas12a ? 'TTTV' : 'NGG')})`, basicLabel: 'Sítio PAM', colorHex: pal.warn, priority: 1, cameraFocus: { target: [pamX, 0, 0], radius: 5.5 } },
+    { id: 'cr-pam', anchor: [pamX, 0.45, 0.35], label: `PAM (${target?.pam || (isCas12a ? 'TTTV' : 'NGG')})`, basicLabel: 'Sítio PAM', subtitle: 'Motivo adjacente ao protoespaçador', body: 'Sequência obrigatória reconhecida pela nuclease antes de abrir a dupla-hélice.', colorHex: pal.warn, priority: 1, cameraFocus: { target: [pamX, 0, 0], radius: 5.5 } },
     {
       id: 'cr-cut',
-      anchor: isBaseEd ? [editWinX, 2.05, 0.25] : [cutX1, -0.58, 0.2],
+      anchor: isBaseEd ? [editWinX, 1.45, 0.25] : [cutX1, -0.45, 0.2],
       label: isBaseEd ? `Base Editing (${String(baseEditor).toUpperCase()} · nt 4–8 · sem DSB)` : (isCas12a ? "Corte 5'-overhang (+18/+23)" : 'Corte DSB (-3 pb)'),
       basicLabel: isBaseEd ? 'Editor de Base' : 'Local do Corte',
+      subtitle: isBaseEd ? 'Edição sem quebra dupla' : 'Clivagem HNH / RuvC',
+      body: isBaseEd ? 'Converte quimicamente uma base dentro da janela de edição sem gerar quebra dupla fita.' : 'Os domínios catalíticos HNH e RuvC clivam as duas fitas do DNA-alvo.',
       colorHex: isBaseEd ? pal.warn : pal.danger,
       priority: 1,
+      visibleWhen: () => Boolean(group.userData.cutGroup?.visible ?? true),
       cameraFocus: { target: [isBaseEd ? editWinX : cutX1, isBaseEd ? 1.2 : 0.3, 0], radius: 5.5 }
     },
-    { id: 'cr-rloop', anchor: [0, 0.25, 0.3], label: 'R-Loop (sgRNA:DNA)', colorHex: pal.strandLag, priority: 2 },
-    { id: 'cr-dir', anchor: [x0 + 1.2, -1.15, 0.25], label: target?.strand === '-' ? "Fita (−) · 3'←5'" : "DNA 5'→3'", colorHex: pal.strandLead, priority: 2, minLevel: 'intermediate' }
+    { id: 'cr-rloop', anchor: [0, 0.25, 0.3], label: 'R-Loop (sgRNA:DNA)', subtitle: 'Pareamento 20 nt', body: 'O RNA guia hibridiza com a fita-alvo formando um híbrido RNA:DNA de 20 nucleotídeos.', colorHex: pal.strandLag, priority: 2 },
+    { id: 'cr-dir', anchor: [x0 + 1.2, -0.68, 0.2], label: target?.strand === '-' ? "Fita (−) · 3'←5'" : "DNA 5'→3'", colorHex: pal.strandLead, priority: 2, minLevel: 'intermediate' }
   ];
   group.userData.legend = [
     { label: isCas12a ? 'LbCas12a' : 'SpCas9', colorHex: isCas12a ? pal.strandLead : pal.accent },
@@ -472,25 +475,35 @@ export function buildCrispr3dScene(THREE, opts = {}, matBank) {
 }
 
 export function updateCrispr3dFrame(group, dt, now) {
+  if (!group?.userData) return;
   const t = (now || 0) * 0.001;
-  if (group?.userData?.cutRings) {
-    const s = 1 + Math.sin(t * 5.2) * 0.12;
+  const safeDt = Math.min(0.05, Number(dt) || 0.016);
+  const playing = Boolean(group.userData.playing);
+  if (playing) {
+    group.userData._animPhase = ((group.userData._animPhase || 0) + safeDt * 0.65) % 4;
+    const nextStage = Math.floor(group.userData._animPhase) + 1;
+    if (nextStage !== group.userData._lastStage) {
+      group.userData._lastStage = nextStage;
+      updateCrispr3dState(group, { stage: nextStage });
+    }
+  }
+  if (group.userData.cutRings) {
+    const s = 1 + Math.sin(t * 5.2) * (playing ? 0.18 : 0.12);
     group.userData.cutRings.forEach((m) => {
       m.scale.setScalar(s);
       m.rotation.x = Math.sin(t * 4.0) * 0.16;
     });
   }
-  if (group?.userData?.mgIons?.length) {
+  if (group.userData.mgIons?.length) {
     group.userData.mgIons.forEach((mg, idx) => {
       mg.position.z = (idx === 0 ? 0.36 : 0.04) + Math.sin(t * 3.2 + idx * 1.6) * 0.05;
     });
   }
-  if (group?.userData?.scanPulse && group.userData.scanRange) {
+  if (group.userData.scanPulse && group.userData.scanRange) {
     const { xA, xB, hasMm } = group.userData.scanRange;
-    const u = (t * 0.55) % 1;
+    const u = (t * (playing ? 0.85 : 0.55)) % 1;
     const effU = hasMm ? Math.min(0.45, u) : u;
     group.userData.scanPulse.position.set(xA + (xB - xA) * effU, 0.22 + Math.sin(effU * Math.PI) * 0.18, 0.36);
     group.userData.scanPulse.scale.setScalar(hasMm && u > 0.45 ? (1.2 + Math.sin(t * 16) * 0.35) : 1.0);
   }
-  void dt;
 }

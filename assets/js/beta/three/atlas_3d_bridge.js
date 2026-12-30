@@ -94,8 +94,11 @@ const SCENE_LOADERS = {
         return `${tab}|${chrMod.getChromatin3dTopologyKey(opts)}`;
       },
       updateState: (g, opts = {}, THREE) => {
-        if (!opts.atlasRegTab || opts.atlasRegTab === 'chromatin' || opts.atlasRegTab === 'imprinting') {
+        const tab = opts.atlasRegTab || 'chromatin';
+        if (tab === 'chromatin' || tab === 'imprinting') {
           chrMod.updateChromatin3dState(g, opts, THREE);
+        } else if (tab === 'lac' || tab === 'trp') {
+          opMod.updateOperon3dState?.(g, opts, THREE);
         }
       },
       onFrame: (g, dt, now) => {
@@ -161,6 +164,37 @@ export async function setAtlas3dMode({ chapterId, mode = '3d', viewBtn, stage3dE
   if (seq !== bridgeSeq || !stage3dEl.isConnected) return;
   activeChapter = chapterId;
   latestPayload = { ...(payload || {}) };
+  let atlasAnimRaf = 0;
+  const stopAtlasAnim = () => {
+    if (atlasAnimRaf) { cancelAnimationFrame(atlasAnimRaf); atlasAnimRaf = 0; }
+    activeCtrl?.syncAnimBtn?.();
+  };
+  const dogmaAnimToggle = chapterId === 'dogma'
+    ? {
+      getPlaying: () => Boolean(atlasAnimRaf),
+      onToggle: () => {
+        if (atlasAnimRaf) { stopAtlasAnim(); return; }
+        let lastTs = performance.now();
+        let curP = Number(latestPayload?.progress || 0);
+        if (curP >= 98) curP = 0;
+        const tick = (ts) => {
+          if (!activeCtrl?.is3dActive?.() || activeChapter !== 'dogma') { stopAtlasAnim(); return; }
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          curP = (curP + dt * 6.5) % 100;
+          const phaseIdx = curP < 24 ? 0 : (curP < 52 ? 1 : (curP < 64 ? 2 : (curP < 84 ? 3 : 4)));
+          latestPayload = { ...latestPayload, progress: curP, phaseIdx };
+          activeCtrl.render(latestPayload, { fit: 'none' });
+          atlasAnimRaf = requestAnimationFrame(tick);
+        };
+        atlasAnimRaf = requestAnimationFrame(tick);
+        activeCtrl?.syncAnimBtn?.();
+      }
+    }
+    : null;
+  const chapterAnimToggle = chapterId === 'dogma'
+    ? dogmaAnimToggle
+    : (['dna', 'diseases', 'crispr', 'cytogen', 'regulation'].includes(chapterId) ? true : null);
   activeCtrl = createToggleable3dController({
     viewBtn,
     stage3dEl,
@@ -173,6 +207,7 @@ export async function setAtlas3dMode({ chapterId, mode = '3d', viewBtn, stage3dE
     getTopologyKey: spec.getTopologyKey || null,
     updateState: spec.updateState || null,
     onFrame: spec.onFrame,
+    animToggle: chapterAnimToggle,
     onFocusPresetCustom: (preset) => {
       if (preset?.dnaForm && chapterId === 'dna') {
         latestPayload = { ...latestPayload, form: preset.dnaForm };

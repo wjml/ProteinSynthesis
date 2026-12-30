@@ -268,9 +268,9 @@ export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
   group.userData.pathway = pw;
   group.userData.parpMesh = parpMesh;
   group.userData.annotations = [
-    { id: 'rep-main', anchor: [0, 1.75, 0.2], label: mainLabel, basicLabel: subLabel, colorHex: isLethal ? pal.danger : pal.accent, priority: 1 },
-    { id: 'rep-dna', anchor: [-3.2, -1.05, 0.2], label: isDsb ? 'Quebra Dupla (DSB)' : 'B-DNA com Lesão', basicLabel: 'DNA Lesionado', colorHex: pal.strandLead, priority: 1 },
-    ...(parpMesh && pw !== 'HR' ? [{ id: 'rep-parp', anchor: parpMesh, offset: [0, 1.05, 0], label: isLethal ? 'PARP1 Presa (Letal!)' : 'PARP1-Trapping', colorHex: isLethal ? pal.danger : pal.warn, priority: 2 }] : [])
+    { id: 'rep-main', anchor: enzGroup, offset: [0, pw === 'HR' ? -0.35 : 0.75, 0.2], label: mainLabel, basicLabel: subLabel, subtitle: `Via ${pw}`, body: isLethal ? 'Inibição de PARP1 em células BRCA⁻/⁻ bloqueia o reparo de SSBs causando colapso letal na forquilha.' : `Complexo enzimático da via ${pw} atuando diretamente sobre o sítio da lesão no DNA.`, colorHex: isLethal ? pal.danger : pal.accent, priority: 1 },
+    { id: 'rep-dna', anchor: [-2.8, -0.55, 0.2], label: isDsb ? 'Quebra Dupla (DSB)' : 'B-DNA com Lesão', basicLabel: 'DNA Lesionado', subtitle: 'Dupla-hélice alvo', body: isDsb ? 'Ruptura simultânea das duas fitas exigindo NHEJ ou Recombinação Homóloga (HR).' : 'Dano em fita simples ou malpareamento reconhecido pelas enzimas de reparo.', colorHex: pal.strandLead, priority: 1 },
+    ...(parpMesh && pw !== 'HR' ? [{ id: 'rep-parp', anchor: parpMesh, offset: [0, 0.55, 0], label: isLethal ? 'PARP1 Presa (Letal!)' : 'PARP1-Trapping', subtitle: 'Inibidor de PARP1', body: 'O inibidor aprisiona PARP1 sobre a quebra de fita simples impedindo a conclusão do reparo BER.', colorHex: isLethal ? pal.danger : pal.warn, priority: 2 }] : [])
   ];
   group.userData.legend = [
     { label: 'B-DNA', colorHex: pal.strandLead },
@@ -284,10 +284,31 @@ export function buildDnaRepair3dScene(THREE, opts = {}, matBank) {
   return group;
 }
 
-export function updateDnaRepair3dFrame(group, _dt, now) {
-  if (!group) return;
+export function updateDnaRepair3dFrame(group, dt, now) {
+  if (!group?.userData) return;
   const t = (now || 0) * 0.001;
+  const safeDt = Math.min(0.05, Number(dt) || 0.016);
+  const playing = Boolean(group.userData.playing);
+  if (playing) group.userData._animT = (group.userData._animT || 0) + safeDt;
+  const pt = group.userData._animT || 0;
+  const pw = group.userData.pathway || 'MMR';
+
   group.children.forEach((c) => {
-    if (c.userData?.animRole === 'repair-enz') c.position.y = Math.sin(t * 2.2) * 0.07;
+    if (c.userData?.animRole === 'repair-enz') {
+      if (playing) {
+        // Coreografia contínua 60fps específica da via ativa (varredura, excisão, ponte DSB ou invasão HR)
+        const scanAmp = (pw === 'MMR' || pw === 'NER') ? 1.15 : (pw === 'HR' ? 0.65 : 0.42);
+        c.position.x = Math.sin(pt * 1.35) * scanAmp;
+        c.position.y = Math.sin(pt * 2.7) * 0.22;
+        c.rotation.z = Math.sin(pt * 1.8) * 0.11;
+      } else {
+        c.position.y = Math.sin(t * 2.2) * 0.09;
+        c.rotation.z = Math.sin(t * 1.4) * 0.04;
+      }
+    }
   });
+  if (group.userData.parpMesh) {
+    group.userData.parpMesh.rotation.y = Math.sin((playing ? pt : t) * (playing ? 3.2 : 2.0)) * (playing ? 0.28 : 0.14);
+    group.userData.parpMesh.scale.setScalar(1 + Math.sin((playing ? pt : t) * 4.0) * (playing ? 0.08 : 0.03));
+  }
 }

@@ -167,9 +167,11 @@ export function buildBdnaCanon3dScene(THREE, opts = {}, matBank) {
     return o;
   };
   const anchor53 = makeAnchor(ptsA[n - 1]);
-  const anchorMaj = makeAnchor(new THREE.Vector3(radius + 0.18, 0.65, 0.35));
+  const majIdx = Math.min(n - 1, Math.floor(n * 0.62));
+  const minIdx = Math.max(0, Math.floor(n * 0.30));
+  const anchorMaj = makeAnchor(ptsA[majIdx].clone().lerp(ptsB[majIdx], 0.5).add(new THREE.Vector3(0.22, 0.25, 0.25)));
   const anchorBp = makeAnchor(cgPt);
-  const anchorMin = makeAnchor(new THREE.Vector3(-(radius + 0.18), -0.95, 0.35));
+  const anchorMin = makeAnchor(ptsA[minIdx].clone().lerp(ptsB[minIdx], 0.5).add(new THREE.Vector3(-0.22, -0.25, 0.25)));
 
   group.userData.helixRoot = helixRoot;
   group.userData.ptsA = ptsA;
@@ -202,6 +204,6 @@ export function buildBdnaCanon3dScene(THREE, opts = {}, matBank) {
 }
 
 export function updateBdnaCanon3dFrame(group, dt) {
-  if (!group?.userData?.animating) return;
-  if (group.userData.helixRoot) group.userData.helixRoot.rotation.y += dt * 0.28;
+  if (!group?.userData?.animating && !group?.userData?.playing) return;
+  if (group.userData.helixRoot) group.userData.helixRoot.rotation.y += Math.min(0.05, Number(dt) || 0.016) * 0.28;
 }

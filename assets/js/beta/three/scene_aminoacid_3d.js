@@ -563,11 +563,19 @@ export function buildAminoAcid3dScene(THREE, opts = {}, matBank) {
       { id: 'aa-mut', anchor: makeAnchor(2.35, 1.55, 0), label: `Mutante: L-${code}`, colorHex: pal.danger, priority: 1 }
     ];
   } else {
+    let minY = -1.05;
+    let rPos = [0, -1.05, 0.1];
+    for (const am of allAtomMeshes) {
+      if (am.position.y < minY) {
+        minY = am.position.y;
+        rPos = [am.position.x, am.position.y, am.position.z];
+      }
+    }
     group.userData.annotations = [
-      { id: 'aa-ca', anchor: makeAnchor(0, 0.25, 0), label: 'Cα (Tetraedro 109,5°)', basicLabel: 'Centro Cα', colorHex: pal.accent, priority: 1 },
-      { id: 'aa-n', anchor: makeAnchor(-1.18, 0.95, -0.68), label: code === 'PRO' ? '⁺H₂N (Imina)' : '⁺H₃N (Amina)', basicLabel: 'Grupo Amina', colorHex: pal.basic, priority: 1 },
-      { id: 'aa-c', anchor: makeAnchor(1.45, 1.25, -0.55), label: 'COO⁻ (Carboxilato)', basicLabel: 'Grupo Ácido', colorHex: pal.danger, priority: 1 },
-      { id: 'aa-r', anchor: makeAnchor(0.2, -1.85, 0.25), label: `Cadeia R (${code})`, basicLabel: 'Cadeia Lateral R', colorHex: pal.apolar, priority: 2 }
+      { id: 'aa-ca', anchor: makeAnchor(0, 0.25, 0), label: 'Cα (Tetraedro 109,5°)', basicLabel: 'Centro Cα', subtitle: 'Carbono alfa quiral', body: 'Carbono central ligado ao grupo amino, carboxila, hidrogênio e cadeia lateral R.', colorHex: pal.accent, priority: 1 },
+      { id: 'aa-n', anchor: makeAnchor(-1.18, 0.85, -0.68), label: code === 'PRO' ? '⁺H₂N (Imina)' : '⁺H₃N (Amina)', basicLabel: 'Grupo Amina', colorHex: pal.basic, priority: 1 },
+      { id: 'aa-c', anchor: makeAnchor(1.45, 1.05, -0.55), label: 'COO⁻ (Carboxilato)', basicLabel: 'Grupo Ácido', colorHex: pal.danger, priority: 1 },
+      { id: 'aa-r', anchor: makeAnchor(rPos[0], rPos[1], rPos[2]), label: `Cadeia R (${code})`, basicLabel: 'Cadeia Lateral R', subtitle: 'Determina propriedades químicas', body: 'Define polaridade, carga, tamanho e papel estrutural do aminoácido na proteína.', colorHex: pal.apolar, priority: 2 }
     ];
   }
 

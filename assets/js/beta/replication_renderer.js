@@ -59,11 +59,21 @@ export function createReplicationSceneRenderer({
     const colX = (i) => startX + i * pitch;
     const xEnd = colX(n - 1) + 18;
     const isTelomereActive = o.key === 'euk' && repl.eukCtx === 'telomere';
-    const totalW = Math.max(820, xEnd + (isTelomereActive ? 116 : 24));
+    const totalW = Math.max(240, xEnd + (isTelomereActive ? 116 : 36));
     const yMid = 165;
 
-    svg.setAttribute('width', n > 28 ? String(totalW) : '100%');
     svg.setAttribute('viewBox', `0 -10 ${totalW} 352`);
+    const scrollEl = svg.parentElement;
+    const availH = scrollEl?.clientHeight || trackFrame?.clientHeight || 332;
+    const availW = scrollEl?.clientWidth || 640;
+    const pxPerUnit = Math.max(0.68, Math.min(1.0, (availH - 10) / 352));
+    const renderW = Math.round(totalW * pxPerUnit);
+    const renderH = Math.round(352 * pxPerUnit);
+    svg.setAttribute('width', String(totalW));
+    svg.style.width = `${renderW}px`;
+    svg.style.height = `${renderH}px`;
+    svg.style.margin = renderW < availW ? '0 auto' : '0';
+    svg.dataset.pxPerUnit = pxPerUnit.toFixed(4);
 
     // Classes síncronas no DOM preservando contrato dos controles & Playwright
     const syncOpen = pos === 0 ? 0 : Math.min(n, pos - 1);

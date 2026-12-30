@@ -72,19 +72,38 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     const stepFrac = animStep - Math.floor(animStep);
 
     const dnaX0 = 132;
-    const maxDnaX1 = 846;
     const dnaMidY = 104;
     const dnaLen = Math.max(1, m.templateDna.length);
-    const geneCols = Math.min(dnaLen, 40);
-    const basePitch = geneCols <= 1 ? 29 : Math.max(17, Math.min(29, (maxDnaX1 - dnaX0 - 28) / (geneCols - 1)));
+    const geneCols = dnaLen;
+    const basePitch = 29;
     const geneEndX = dnaX0 + 14 + (geneCols - 1) * basePitch;
-    const dnaX1 = Math.min(maxDnaX1, Math.max(dnaX0 + 44, geneEndX + 18));
+    const dnaX1 = Math.max(dnaX0 + 44, geneEndX + 18);
+    const totalW = Math.max(920, dnaX1 + 74);
     const strandSpan = dnaX1 - dnaX0;
     const bubHalf = Math.min(96, Math.max(38, strandSpan * 0.42));
     const polRx = Math.min(92, Math.max(46, strandSpan * 0.42));
     const polStartX = Math.min(geneEndX, dnaX0 + Math.min(52, strandSpan * 0.28));
     const polEndX = Math.max(polStartX, geneEndX - Math.min(36, strandSpan * 0.16));
     const polX = polStartX + elongFrac * (polEndX - polStartX);
+
+    svgEl.setAttribute('viewBox', `0 0 ${totalW} 396`);
+    const wrapEl = svgEl.parentElement;
+    if (wrapEl) {
+      const availH = wrapEl.clientHeight || 360;
+      const availW = wrapEl.clientWidth || 720;
+      const pxPerUnit = Math.max(0.68, Math.min(1.0, (availH - 12) / 396));
+      const renderW = Math.round(totalW * pxPerUnit);
+      const renderH = Math.round(396 * pxPerUnit);
+      svgEl.style.width = `${renderW}px`;
+      svgEl.style.height = `${renderH}px`;
+      svgEl.style.margin = renderW < availW ? '0 auto' : '0';
+      if (renderW > availW + 6 && animStep > 0 && animStep <= ph.elongEnd + 0.5) {
+        const targetScroll = Math.max(0, polX * pxPerUnit - availW * 0.48);
+        if (Math.abs(wrapEl.scrollLeft - targetScroll) > 16) {
+          wrapEl.scrollLeft = targetScroll;
+        }
+      }
+    }
 
     const bgLayer = [];
     const polBackLayer = [];
@@ -98,7 +117,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
 
     // ─── FAIXA 1: DUPLA-HÉLICE B-DNA 3D + BOLHA DE TRANSCRIÇÃO DESLIZANTE ───
     bgLayer.push(`<text x="16" y="20" font-size="9.0" font-weight="800" font-family="var(--font-mono)" fill="var(--muted)">1. TRANSCRIÇÃO NO B-DNA 3D (MOLDE 3'→5' · SÍNTESE RNA 5'→3' · RE-ENROLAMENTO TRASEIRO)</text>`);
-    bgLayer.push(`<line x1="16" y1="206" x2="904" y2="206" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="4 4"/>`);
+    bgLayer.push(`<line x1="16" y1="206" x2="${totalW - 16}" y2="206" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="4 4"/>`);
 
     // Promotor com TBP/TFIID esculpido em formato de sela (ou complexo σ⁷⁰) abraçando o DNA
     enzLayer.push(
@@ -268,9 +287,9 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
     const polTermSlide = edgeSlideTransform({
       enterT: 1,
       exitT: termLiftT,
-      toX: 120,
-      toY: -95,
-      minOp: 0.35
+      toX: 38,
+      toY: -32,
+      minOp: 0.42
     });
     const polOp = termLiftT > 0 ? Math.min(0.96, polTermSlide.op) : 0.96;
     polBackLayer.push(`<g transform="${polTermSlide.transform}" opacity="${polOp.toFixed(2)}" pointer-events="none">`);
@@ -618,7 +637,7 @@ export function createTranscriptionRenderer({ svgEl, tx, getOrgMeta }) {
 
     if (conduitSvg) procLayer.push(conduitSvg);
 
-    txPool.renderStaticLayer('bg', `${tx.org}|${m.totalSteps}|${isBasic ? 1 : 0}`, () => bgLayer.join(''));
+    txPool.renderStaticLayer('bg', `${tx.org}|${m.totalSteps}|${totalW}|${isBasic ? 1 : 0}`, () => bgLayer.join(''));
     txPool.patchLayer('polBack', () => polBackLayer.join(''));
     txPool.patchLayer('back', () => backLayer.join(''));
     txPool.patchLayer('rungsBack', () => rungsBackLayer.join(''));

@@ -23,12 +23,19 @@ import {
   buildTopoisomeraseGroup,
   buildDnaPolHandGroup
 } from './mol_choreo_3d.js';
+import {
+  BDNA_CONST,
+  computeDnaOverviewRadius,
+  sampleContinuousStrandPoint
+} from './mol_dogma_actors_3d.js';
+import { computeReplicationStepLimits } from '../replication_engine.js';
 
 const COMP = { A: 'T', T: 'A', C: 'G', G: 'C' };
 
 export function getReplication3dTopologyKey(opts = {}) {
-  const seq = (String(opts.dna || '').replace(/[^ATCG]/gi, '').toUpperCase() || 'TACAAACTGCTAGACTGTAA').slice(0, 36);
-  return `${seq}|${opts.org || 'prok'}|${opts.trombone !== false ? 1 : 0}|${opts.eukCtx || 'internal'}|${opts.detailLevel || 'intermediate'}`;
+  const seq = (String(opts.dna || '').replace(/[^ATCG]/gi, '').toUpperCase() || 'TACAAACTGCTAGACTGTAA').slice(0, 120);
+  const wild = String(opts.wildDna || '').replace(/[^ATCG]/gi, '').toUpperCase().slice(0, 120);
+  return `${seq.length}|${seq}|${wild}|${opts.org || 'prok'}|${opts.trombone !== false ? 1 : 0}|${opts.eukCtx || 'internal'}|${opts.detailLevel || 'intermediate'}`;
 }
 
 export function buildReplication3dScene(THREE, opts = {}, matBank) {
@@ -49,8 +56,8 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
   const isEuk = org === 'euk';
   const isBasic = detailLevel === 'basic';
   const isAdv = detailLevel === 'advanced';
-  const seq = (String(dna || '').replace(/[^ATCG]/gi, '').toUpperCase() || 'TACAAACTGCTAGACTGTAA').slice(0, 36);
-  const n = Math.max(8, seq.length);
+  const seq = (String(dna || '').replace(/[^ATCG]/gi, '').toUpperCase() || 'TACAAACTGCTAGACTGTAA').slice(0, 120);
+  const n = Math.max(6, seq.length);
   const pool = getMolGeomPool(THREE);
 
   // Tubos dinâmicos (atualizados in-place em updateReplication3dState)
@@ -321,14 +328,15 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
       ssbMeshes, dntpDots, mutMarker
     },
     annotations: [
-      { id: 'dna-hel', anchor: helicaseGroup, offset: [0, 1.20, 0], label: isEuk ? 'Helicase CMG' : 'Helicase DnaB', basicLabel: 'Helicase (Abre DNA)', colorHex: helHex, priority: 1, visibleWhen: () => helicaseGroup.visible },
-      { id: 'dna-pol', anchor: polLeadGroup, offset: [0, -1.25, 0], label: isEuk ? "Pol ε + PCNA (Líder 5'→3')" : "Pol III + β-clamp (Líder 5'→3')", basicLabel: "DNA Pol (Líder 5'→3')", colorHex: polLeadHex, priority: 1, visibleWhen: () => polLeadGroup.visible },
-      { id: 'dna-pol-lag', anchor: polLagGroup, offset: [0, 1.20, 0], label: isEuk ? "Pol δ + PCNA (Tardia 5'→3')" : "Pol III (Tardia · Okazaki 5'→3')", colorHex: polLagHex, priority: 2, visibleWhen: () => polLagGroup.visible },
-      { id: 'dna-topo', anchor: topoGroup, offset: [0, 1.35, 0], label: isEuk ? 'Topoisomerase (+ΔLk)' : 'DNA Girase (+ΔLk)', colorHex: pal.cbSafe ? '#e69f00' : '#d97706', priority: 2, visibleWhen: () => topoGroup.visible },
-      { id: 'dna-prim', anchor: primaseGroup, offset: [0, 0.85, 0], label: isEuk ? 'Pol α-Primase' : 'Primase DnaG', colorHex: pal.success, priority: 3, visibleWhen: () => primaseGroup.visible && primaseGroup.scale.x > 0.62 },
-      ...(telomeraseGroup ? [{ id: 'dna-tert', anchor: telomeraseGroup, offset: [0, 1.05, 0], label: "Telomerase (TERT + TERC · 3' overhang)", basicLabel: 'Telomerase (TERT)', colorHex: pal.warn, priority: 1 }] : []),
-      { id: 'dna-ori', anchor: originAnchor, offset: [0, 0.65, 0], label: isEuk ? "Origem (ORC · 3'→5' / 5'→3')" : "Origem (oriC · 3'→5' / 5'→3')", basicLabel: 'Início (B-DNA)', colorHex: pal.accent, priority: 2, visibleWhen: () => group.userData.progress < 2.2 },
-      { id: 'dna-bp', anchor: bpAnchor, offset: [0, -0.55, 0], label: 'Purina (58%) · Pirimidina (42%)', basicLabel: 'Pares de Bases', colorHex: pal.strandLead, priority: 3 }
+      { id: 'dna-hel', anchor: helicaseGroup, offset: [0, 0.45, 0], label: isEuk ? 'Helicase CMG' : 'Helicase DnaB', basicLabel: 'Helicase (Abre DNA)', subtitle: 'Rompimento de pontes de H', body: 'Desenrola a dupla-hélice parental consumindo ATP e cria a forquilha de replicação.', colorHex: helHex, priority: 1, visibleWhen: () => helicaseGroup.visible },
+      { id: 'dna-pol', anchor: polLeadGroup, offset: [0, -0.45, 0], label: isEuk ? "Pol ε + PCNA (Líder 5'→3')" : "Pol III + β-clamp (Líder 5'→3')", basicLabel: "DNA Pol (Líder 5'→3')", subtitle: 'Síntese contínua', body: "Polimeriza a fita líder de forma contínua no sentido 5'→3' acompanhando a forquilha.", colorHex: polLeadHex, priority: 1, visibleWhen: () => polLeadGroup.visible },
+      { id: 'dna-pol-lag', anchor: polLagGroup, offset: [0, 0.45, 0], label: isEuk ? "Pol δ + PCNA (Tardia 5'→3')" : "Pol III (Tardia · Okazaki 5'→3')", subtitle: 'Síntese descontínua (Okazaki)', body: "Sintetiza fragmentos de Okazaki em 5'→3' no sentido oposto ao avanço da forquilha.", colorHex: polLagHex, priority: 2, visibleWhen: () => polLagGroup.visible },
+      { id: 'dna-topo', anchor: topoGroup, offset: [0, 0.50, 0], label: isEuk ? 'Topoisomerase (+ΔLk)' : 'DNA Girase (+ΔLk)', subtitle: 'Alívio de superenrolamento', body: 'Cliva e religa o esqueleto fosfodiéster adiante da forquilha aliviando tensão torsional.', colorHex: pal.cbSafe ? '#e69f00' : '#d97706', priority: 2, visibleWhen: () => topoGroup.visible },
+      { id: 'dna-prim', anchor: primaseGroup, offset: [0, 0.35, 0], label: isEuk ? 'Pol α-Primase' : 'Primase DnaG', subtitle: 'Primer de RNA', body: "Deposita um curto iniciador de RNA fornecendo extremidade 3'-OH livre para a polimerase.", colorHex: pal.success, priority: 3, visibleWhen: () => primaseGroup.visible && primaseGroup.scale.x > 0.62 },
+      { id: 'dna-lig', anchor: ligaseGroup, offset: [0, 0.40, 0], label: 'DNA Ligase', subtitle: 'Selagem de nicks', body: 'Une os fragmentos de Okazaki formando a ligação fosfodiéster final após remoção dos primers.', colorHex: pal.accent, priority: 2, visibleWhen: () => ligaseGroup.visible && ligaseGroup.scale.x > 0.5 },
+      ...(telomeraseGroup ? [{ id: 'dna-tert', anchor: telomeraseGroup, offset: [0, 0.45, 0], label: "Telomerase (TERT + TERC · 3' overhang)", basicLabel: 'Telomerase (TERT)', subtitle: 'Replicação terminal', body: 'Alonga extremidades teloméricas usando seu próprio molde interno de RNA.', colorHex: pal.warn, priority: 1 }] : []),
+      { id: 'dna-ori', anchor: originAnchor, offset: [0, 0.35, 0], label: isEuk ? "Origem (ORC · 3'→5' / 5'→3')" : "Origem (oriC · 3'→5' / 5'→3')", basicLabel: 'Origem do B-DNA', subtitle: 'Início da replicação', body: 'Ponto onde o complexo de iniciação separa as duas fitas antiparalelas do B-DNA.', colorHex: pal.accent, priority: 1, visibleWhen: () => group.userData.progress < 2.2 },
+      { id: 'dna-bp', anchor: bpAnchor, offset: [0, -0.25, 0], label: 'Purina (58%) · Pirimidina (42%)', basicLabel: 'Pares de Bases', subtitle: 'Complementaridade Watson-Crick', body: 'A=T (2 pontes H) e C≡G (3 pontes H) mantêm o diâmetro uniforme de 2,0 nm da hélice.', colorHex: pal.strandLead, priority: 3, visibleWhen: () => group.userData.progress < n * 0.85 }
     ],
     supportsCutaway: !isBasic,
     cutawayOffset: 0.25,
@@ -343,7 +351,7 @@ export function buildReplication3dScene(THREE, opts = {}, matBank) {
       { label: 'Primer RNA', colorHex: pal.cbSafe ? '#f0e442' : '#eab308', minLevel: 'intermediate' }
     ],
     focusPresets: [
-      { label: 'Visão Geral', target: [0, 0, 0], radius: 14.5, theta: 0.36, phi: 1.24 },
+      { label: 'Visão Geral', target: [0, 0, 0], radius: computeDnaOverviewRadius(n, BDNA_CONST.dx), theta: 0.36, phi: 1.24 },
       { label: 'Forquilha', target: [0, 0, 0], radius: 6.5, theta: 0.16, phi: 1.18 },
       { label: 'Polimerases', target: [-1.2, 0, 0], radius: 6.0, theta: -0.35, phi: 1.22 },
       { label: 'Topoisomerase', target: [2.2, 0, 0], radius: 6.2, theta: 0.58, phi: 1.12, advancedOnly: true }
@@ -371,26 +379,29 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
   const mismatchCol = opts.mismatchCol ?? ud.mismatchCol ?? -1;
   ud.progress = p;
   ud.mismatchCol = mismatchCol;
+  if (opts.wildDna !== undefined) ud.wildDna = String(opts.wildDna || '');
   if (opts.trombone !== undefined) ud.trombone = Boolean(opts.trombone);
 
-  const dx = 0.64;
+  const dx = BDNA_CONST.dx;
   const xOrigin = -(n - 1) * dx * 0.5;
   const xMax = xOrigin + (n - 1) * dx;
-  const helixR = 0.94;
-  const phaseGap = 2.25;
+  const helixR = BDNA_CONST.helixR;
+  const phaseGap = BDNA_CONST.phaseGap;
 
   // Respeitar direção da forquilha sem espelhar quiralidade do B-DNA (rotação Y preserva hélice destra!)
   const dirSign = (opts.forkDir || ud.forkDir) === 'left' ? -1 : 1;
   group.scale.x = 1;
   group.rotation.y = dirSign < 0 ? Math.PI : 0;
 
-  // Progresso 100% contínuo: 0..1 entrada na origem; 1..(n+1) abertura contínua; >n+1 maturação Okazaki
+  const okLen = isEuk ? 3 : 4;
+  const limits = computeReplicationStepLimits(n, okLen);
+  // Progresso 100% contínuo: 0..1 entrada na origem; 1..(n+1) abertura contínua; >completeOpen maturação Okazaki
   const entryT = smoothstep(0, 1, p);
   const forkFloat = clamp(Math.max(0, p - 1), 0, n + 1.5);
   const forkX = xOrigin + clamp(forkFloat, 0, n - 0.5) * dx;
   const topoX = Math.min(xMax, forkX + 3.05);
-  const matT = remap(p, n + 0.5, n + 3.5);
-  const forkDoneExit = remap(p, n + 1.0, n + 2.8);
+  const matT = remap(p, limits.completeOpen - 0.4, limits.maxPos);
+  const forkDoneExit = remap(p, limits.completeOpen, limits.maxPos - 0.35);
 
   // Construção contínua das fitas parentais + superenrolamento positivo (+ΔLk) entre forkX e topoX
   const topPts = [];
@@ -414,7 +425,7 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
 
   let phiAcc = 0;
   let mutPt = null;
-  const daughterR = 0.54;
+  const daughterR = BDNA_CONST.daughterR;
   for (let i = 0; i < n; i++) {
     const x = xOrigin + i * dx;
     // Abertura contínua suave sem saltos discretos!
@@ -571,11 +582,16 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
     A.poInst.instanceMatrix.needsUpdate = true;
   }
 
+  // Posição contínua suave das pontas das fitas líder e tardia (sem saltos discretos ao cruzar cada base!)
+  const leadTipFloat = clamp(forkFloat - 1.15, 0, Math.max(0, leadPts.length - 1));
+  const lagTipFloat = clamp(forkFloat - 1.85, 0, Math.max(0, lagPts.length - 1));
+  const smoothLeadPt = leadPts.length ? sampleContinuousStrandPoint(T, leadPts, leadTipFloat) : new T.Vector3(forkX - 1.45, -1.95, 0.18);
+  const smoothLagPt = lagPts.length ? sampleContinuousStrandPoint(T, lagPts, lagTipFloat) : new T.Vector3(forkX - 1.75, 1.95, -0.16);
+
   // Laço Trombone + Primer RNA dourado + SSB/RPA
-  const okLen = isEuk ? 3 : 4;
   if (ud.trombone && lagPts.length >= 3 && matT < 0.75) {
-    const anchor = lagPts[lagPts.length - 1];
-    const back = lagPts[Math.max(0, lagPts.length - 3)];
+    const anchor = smoothLagPt;
+    const back = sampleContinuousStrandPoint(T, lagPts, Math.max(0, lagTipFloat - 2.2));
     const loopPts = [
       anchor.clone(),
       anchor.clone().add(new T.Vector3(0.45, 0.92, 0.85)),
@@ -594,14 +610,15 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
     A.ssbMeshes.forEach((s) => { s.visible = false; });
   }
 
-  // Primers RNA dourados segmentados por fragmento de Okazaki + micro-nicks (removidos progressivamente por matT)
+  // Primers RNA dourados ancorados nos inícios fixos 5' (k * okLen) de cada fragmento de Okazaki
   if (!isBasic && lagPts.length >= 2 && matT < 0.72) {
-    const segStarts = [];
-    for (let sIdx = lagPts.length - 2; sIdx >= 0 && segStarts.length < 3; sIdx -= okLen) {
-      segStarts.push(sIdx);
+    const fixedStarts = [];
+    for (let sIdx = 0; sIdx + 1 < lagPts.length; sIdx += okLen) {
+      fixedStarts.push(sIdx);
     }
+    const recentStarts = fixedStarts.slice(-3);
     A.primerTubes.forEach((ptube, k) => {
-      const sIdx = segStarts[k];
+      const sIdx = recentStarts[k];
       if (sIdx !== undefined && sIdx + 1 < lagPts.length && matT < 0.72 - k * 0.16) {
         const p0 = lagPts[sIdx].clone().add(new T.Vector3(0, 0.03, 0.03 * dirSign));
         const p1 = lagPts[sIdx + 1].clone().add(new T.Vector3(0, 0.03, 0.03 * dirSign));
@@ -611,7 +628,7 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
       }
     });
     A.nickDots.forEach((nd, k) => {
-      const sIdx = segStarts[k];
+      const sIdx = recentStarts[k];
       const vis = sIdx !== undefined && sIdx > 0 && matT < 0.82 - k * 0.12;
       nd.visible = vis;
       if (vis) nd.position.copy(lagPts[sIdx]);
@@ -639,9 +656,9 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
   if (A.originAnchor && topPts.length) {
     A.originAnchor.position.copy(topPts[0]);
   }
-  if (A.bpAnchor) {
-    const bpX = Math.min(xMax - 0.8, Math.max(1.2, topoX + 2.0));
-    A.bpAnchor.position.set(bpX, -1.05, 0.25);
+  if (A.bpAnchor && topPts.length && botPts.length) {
+    const bpIdx = Math.min(n - 1, Math.max(0, Math.round(clamp(forkFloat + 3, 1, n - 1))));
+    A.bpAnchor.position.lerpVectors(topPts[bpIdx], botPts[bpIdx], 0.5);
   }
   // Setas direcionais 5'->3' nas extremidades nascentes
   if (A.leadArrow) {
@@ -675,8 +692,7 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
     exitOffset: [3.2, 1.8, 0]
   });
 
-  const leadEnd = leadPts.length ? leadPts[leadPts.length - 1] : new T.Vector3(forkX - 1.45, -1.95, 0.18);
-  const leadAnchor = new T.Vector3(Math.min(forkX - 1.35, leadEnd.x - 0.35), leadEnd.y - 0.15, leadEnd.z);
+  const leadAnchor = new T.Vector3(Math.min(forkX - 1.25, smoothLeadPt.x - 0.28), smoothLeadPt.y - 0.12, smoothLeadPt.z);
   const polEnter = smoothstep(0.6, 1.8, p);
   applyActorPresence(A.polLeadGroup, polEnter, forkDoneExit, {
     basePos: [leadAnchor.x, leadAnchor.y, leadAnchor.z],
@@ -684,8 +700,7 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
     exitOffset: [0, -2.4, 0.4]
   });
 
-  const lagEnd = lagPts.length ? lagPts[lagPts.length - 1] : new T.Vector3(forkX - 1.75, 1.95, -0.16);
-  const lagAnchor = new T.Vector3(Math.min(forkX - 1.65, lagEnd.x - 0.35), lagEnd.y + 0.15, lagEnd.z);
+  const lagAnchor = new T.Vector3(Math.min(forkX - 1.55, smoothLagPt.x - 0.28), smoothLagPt.y + 0.12, smoothLagPt.z);
   const lagPolEnter = smoothstep(1.4, 2.6, p);
   applyActorPresence(A.polLagGroup, lagPolEnter, forkDoneExit, {
     basePos: [lagAnchor.x, lagAnchor.y, lagAnchor.z],
@@ -701,11 +716,11 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
     exitOffset: [-1.4, 0, -1.2 * dirSign]
   });
 
-  // Primase acoplada DIRETAMENTE sobre o molde da fita tardia logo atrás da helicase (nunca flutuando no ar!)
+  // Primase acoplada DIRETAMENTE sobre o molde da fita tardia logo atrás da helicase (suave sem saltos!)
   const okPhase = (forkFloat % okLen) / okLen;
   const primEnter = forkFloat > 0.8 ? smoothstep(0.0, 0.25, okPhase) : 0;
   const primExit = smoothstep(0.45, 0.72, okPhase) + forkDoneExit;
-  const primBaseY = lagPts.length ? lagEnd.y + 0.35 : 1.75;
+  const primBaseY = lagPts.length ? smoothLagPt.y + 0.35 : 1.75;
   applyActorPresence(A.primaseGroup, primEnter, clamp(primExit, 0, 1), {
     basePos: [forkX - 0.72, primBaseY, 0.22 * dirSign],
     enterOffset: [0.25, 0.65, 0.22 * dirSign],
@@ -743,7 +758,7 @@ export function updateReplication3dState(group, opts = {}, THREE = null, matBank
   if (mutPt) {
     A.mutMarker.position.copy(mutPt);
     if (A.mutMarker.userData?.pickMeta) {
-      A.mutMarker.userData.pickMeta.kind = opts.mismatchPhase === 'waiting' ? 'exo-fix' : 'mut';
+      A.mutMarker.userData.pickMeta.kind = (opts.mismatchPhase === 'waiting' || opts.mismatchWaiting) ? 'exo-fix' : 'mut';
     }
   }
 }

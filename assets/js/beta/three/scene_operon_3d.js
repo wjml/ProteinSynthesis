@@ -182,41 +182,15 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
     rnaPol.position.set(isTerm ? 4.35 : 3.95, isTerm ? 0.95 : -0.30, -0.1);
     group.add(rnaPol);
     group.userData.rnaPol = rnaPol;
+    group.userData.trpRibo = ribo || null;
     group.userData.hasRibosome = Boolean(ribo);
-
-    // Exclusão de indutor: Permease LacY em arco na membrana + EIIA^Glc bloqueando o canal
-  if (inducerExclusion) {
-    const eiiaGrp = new THREE.Group();
-    const lacYMat = matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.40, sheen: 0.42, vertexColors: false, allowClip: false });
-    const lacYArch = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.14, 10, 20, Math.PI), lacYMat);
-    lacYArch.position.set(0, -0.18, 0);
-    const eiiaMesh = new THREE.Mesh(
-      buildOrganicSurfaceGeometry(THREE, [
-        { dir: [-0.5, 0.4, 0.2], r: 0.36, sharp: 1.8 },
-        { dir: [0.5, -0.3, -0.2], r: 0.34, sharp: 1.8 }
-      ], isBasic ? 1 : 2),
-      matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.48, vertexColors: true, allowClip: false })
-    );
-    eiiaMesh.position.set(0, 0.24, 0.08);
-    const eiiaMeta = {
-      kind: 'eiia_lacy',
-      label: 'Exclusão de Indutor: EIIA^Glc bloqueia a permease LacY',
-      title: 'EIIA^Glc ⊣ Permease LacY',
-      subtitle: 'Glicose alta impede entrada de lactose',
-      body: 'Quando há glicose disponível, EIIA^Glc desfosforilada liga-se diretamente à permease LacY na membrana, impedindo a importação de lactose.'
-    };
-    lacYArch.userData = { pickable: true, pickMeta: eiiaMeta };
-    eiiaMesh.userData = { pickable: true, pickMeta: eiiaMeta };
-    eiiaGrp.add(lacYArch, eiiaMesh);
-    eiiaGrp.position.set(-3.2, -1.35, 0.2);
-    group.add(eiiaGrp);
-  }
+    group.userData.isTrpMode = true;
 
   group.userData.annotations = [
-      ...(ribo ? [{ id: 'trp-ribo', anchor: [ribo.position.x, 0.75, 0.2], label: isTerm ? 'Ribossomo Avança (Trp ↑)' : 'Pausa em UGG–UGG (Trp ↓)', basicLabel: 'Ribossomo 70S', colorHex: pal.strandLead, priority: 1 }]
-        : [{ id: 'trp-notr', anchor: [-2.65, 1.45, 0.25], label: 'Grampo 1–2 (Sem Ribossomo)', basicLabel: 'Sem Tradução', colorHex: pal.warn, priority: 1 }]),
-      { id: 'trp-stem', anchor: [stemX, 1.78, 0.25], label: isTerm ? "Grampo 3–4 + 3'-UUUUU (Terminador)" : 'Grampo 2–3 (Antiterminador)', basicLabel: isTerm ? 'Grampo de Parada' : 'Grampo Aberto', colorHex: isTerm ? pal.danger : pal.success, priority: 1 },
-      ...(isHigh ? [{ id: 'trp-reP', anchor: [-3.4, dnaY + 0.9, 0.1], label: 'TrpR–Trp (trpO OFF)', colorHex: pal.danger, priority: 2 }] : [])
+      ...(ribo ? [{ id: 'trp-ribo', anchor: ribo, offset: [0, 0.55, 0.15], label: isTerm ? 'Ribossomo Avança (Trp ↑)' : 'Pausa em UGG–UGG (Trp ↓)', basicLabel: 'Ribossomo 70S', subtitle: 'Atenuação traducional', body: isTerm ? 'Com Trp abundante, o ribossomo lê UGG–UGG rapidamente e permite o grampo terminador 3–4.' : 'Com Trp escasso, o ribossomo pausa nos códons UGG favorecendo o antiterminador 2–3.', colorHex: pal.strandLead, priority: 1 }]
+        : [{ id: 'trp-notr', anchor: [-2.65, 1.05, 0.2], label: 'Grampo 1–2 (Sem Ribossomo)', basicLabel: 'Sem Tradução', subtitle: 'Ausência de ribossomo', body: 'Sem acoplamento ribossomal, os segmentos 1–2 e 3–4 pareiam encerrando a transcrição.', colorHex: pal.warn, priority: 1 }]),
+      { id: 'trp-stem', anchor: [stemX, 1.25, 0.2], label: isTerm ? "Grampo 3–4 + 3'-UUUUU (Terminador)" : 'Grampo 2–3 (Antiterminador)', basicLabel: isTerm ? 'Grampo de Parada' : 'Grampo Aberto', subtitle: 'Estrutura secundária trpL', body: isTerm ? 'O grampo rico em GC seguido de poli-U desacopla a RNA Polimerase.' : 'O pareamento 2–3 impede a formação do terminador 3–4 permitindo transcrever trpEDCBA.', colorHex: isTerm ? pal.danger : pal.success, priority: 1 },
+      ...(isHigh ? [{ id: 'trp-reP', anchor: [-3.4, dnaY + 0.45, 0.1], label: 'TrpR–Trp (trpO OFF)', subtitle: 'Correpressor ativo', body: 'O triptofano ativa o aporrepressor TrpR, que bloqueia o operador trpO.', colorHex: pal.danger, priority: 2 }] : [])
     ];
     group.userData.legend = [
       { label: isNoTrans ? 'Sem Ribossomo' : 'Ribossomo 70S', colorHex: pal.strandLead },
@@ -306,36 +280,9 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
     qPol.position.set(-1.5, 0.15, 0);
     group.add(qPol);
     group.userData.poeHidden = true;
-    // Exclusão de indutor: Permease LacY em arco na membrana + EIIA^Glc bloqueando o canal
-  if (inducerExclusion) {
-    const eiiaGrp = new THREE.Group();
-    const lacYMat = matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.40, sheen: 0.42, vertexColors: false, allowClip: false });
-    const lacYArch = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.14, 10, 20, Math.PI), lacYMat);
-    lacYArch.position.set(0, -0.18, 0);
-    const eiiaMesh = new THREE.Mesh(
-      buildOrganicSurfaceGeometry(THREE, [
-        { dir: [-0.5, 0.4, 0.2], r: 0.36, sharp: 1.8 },
-        { dir: [0.5, -0.3, -0.2], r: 0.34, sharp: 1.8 }
-      ], isBasic ? 1 : 2),
-      matBank.makeBioDomainMat(pal.warn, { roughness: 0.34, sheen: 0.48, vertexColors: true, allowClip: false })
-    );
-    eiiaMesh.position.set(0, 0.24, 0.08);
-    const eiiaMeta = {
-      kind: 'eiia_lacy',
-      label: 'Exclusão de Indutor: EIIA^Glc bloqueia a permease LacY',
-      title: 'EIIA^Glc ⊣ Permease LacY',
-      subtitle: 'Glicose alta impede entrada de lactose',
-      body: 'Quando há glicose disponível, EIIA^Glc desfosforilada liga-se diretamente à permease LacY na membrana, impedindo a importação de lactose.'
-    };
-    lacYArch.userData = { pickable: true, pickMeta: eiiaMeta };
-    eiiaMesh.userData = { pickable: true, pickMeta: eiiaMeta };
-    eiiaGrp.add(lacYArch, eiiaMesh);
-    eiiaGrp.position.set(-3.2, -1.35, 0.2);
-    group.add(eiiaGrp);
-  }
 
   group.userData.annotations = [
-      { id: 'op-poe', anchor: [0, 1.45, 0.2], label: 'Modo POE · Faça sua predição para revelar o estado 3D', basicLabel: 'Preveja o Operon lac', colorHex: pal.warn, priority: 1 }
+      { id: 'op-poe', anchor: qPol, offset: [0, 0.65, 0.15], label: 'Modo POE · Faça sua predição para revelar o estado 3D', basicLabel: 'Preveja o Operon lac', colorHex: pal.warn, priority: 1 }
     ];
     group.userData.legend = [
       { label: 'Operon lac (POE)', colorHex: pal.warn },
@@ -482,12 +429,12 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
 
   group.userData.annotations = [
     ...(lacIGroup
-      ? [{ id: 'op-laci', anchor: lacIGroup, offset: [0, 1.15, 0], label: isSuperRep ? 'LacIˢ (Bloqueio Trans-Dom.)' : (effRepBound ? 'LacI em V (Laço O1–O3)' : (isOc ? 'Oᶜ Mutado (LacI Livre)' : 'LacI + Alolactose (Livre)')), basicLabel: effRepBound ? 'Bloqueio LacI' : 'LacI Solto', colorHex: effRepBound ? pal.danger : pal.muted, priority: 1 }]
-      : [{ id: 'op-laci-miss', anchor: [-0.15, 1.25, 0.2], label: 'lacI⁻ (Repressor Ausente · Constitutivo)', basicLabel: 'Sem Repressor', colorHex: pal.warn, priority: 1 }]),
-    { id: 'op-pol', anchor: rnaPol, offset: [0, 1.15, 0], label: effRepBound ? 'RNA Pol (Bloqueada)' : `RNA Pol (${levelPct}% lacZYA)`, basicLabel: 'RNA Polimerase', colorHex: pal.accent, priority: 1 },
-    ...(effCapActive ? [{ id: 'op-cap', anchor: [-3.45, 1.45, 0.25], label: 'Dímero CAP-cAMP (~90°)', colorHex: pal.basic, priority: 2 }] : []),
-    ...(inducerExclusion ? [{ id: 'op-eiia', anchor: [-3.2, -1.15, 0.2], label: 'Exclusão de Indutor (EIIA^Glc ⊣ LacY)', colorHex: pal.warn, priority: 2, minLevel: 'intermediate' }] : []),
-    ...(episomeMesh ? [{ id: 'op-f', anchor: episomeMesh, offset: [0, 1.05, 0], label: "Epissomo F' (Merodiploide)", colorHex: pal.strandLag, priority: 2 }] : [])
+      ? [{ id: 'op-laci', anchor: lacIGroup, offset: [0, 0.55, 0], label: isSuperRep ? 'LacIˢ (Bloqueio Trans-Dom.)' : (effRepBound ? 'LacI em V (Laço O1–O3)' : (isOc ? 'Oᶜ Mutado (LacI Livre)' : 'LacI + Alolactose (Livre)')), basicLabel: effRepBound ? 'Bloqueio LacI' : 'LacI Solto', subtitle: 'Repressor lac', body: effRepBound ? 'Tetrâmero LacI bloqueia o operador impedindo o avanço da RNA Polimerase.' : 'Operador livre para transcrição dos genes estruturais lacZYA.', colorHex: effRepBound ? pal.danger : pal.muted, priority: 1 }]
+      : [{ id: 'op-laci-miss', anchor: [-0.15, 0.85, 0.2], label: 'lacI⁻ (Repressor Ausente · Constitutivo)', basicLabel: 'Sem Repressor', subtitle: 'Expressão constitutiva', body: 'Sem proteína LacI funcional, o operador permanece desbloqueado.', colorHex: pal.warn, priority: 1 }]),
+    { id: 'op-pol', anchor: rnaPol, offset: [0, 0.60, 0], label: effRepBound ? 'RNA Pol (Bloqueada)' : `RNA Pol (${levelPct}% lacZYA)`, basicLabel: 'RNA Polimerase', subtitle: 'Transcrição bacteriana', body: effRepBound ? 'Retida no promotor enquanto o operador estiver ocupado por LacI.' : 'Transcreve o RNAm policistrônico lacZYA (β-galactosidase, permease e transacetilase).', colorHex: pal.accent, priority: 1 },
+    ...(effCapActive ? [{ id: 'op-cap', anchor: [-3.45, 1.05, 0.25], label: 'Dímero CAP-cAMP (~90°)', subtitle: 'Ativação catabólica', body: 'Recruta a RNA Polimerase quando a glicose está baixa e cAMP elevado.', colorHex: pal.basic, priority: 2 }] : []),
+    ...(inducerExclusion ? [{ id: 'op-eiia', anchor: [-3.2, -0.95, 0.2], label: 'Exclusão de Indutor (EIIA^Glc ⊣ LacY)', subtitle: 'Controle por glicose', body: 'EIIA^Glc bloqueia a permease LacY impedindo a entrada de lactose.', colorHex: pal.warn, priority: 2, minLevel: 'intermediate' }] : []),
+    ...(episomeMesh ? [{ id: 'op-f', anchor: episomeMesh, offset: [0, 0.55, 0], label: "Epissomo F' (Merodiploide)", subtitle: 'Teste cis vs trans', body: 'Permite distinguir mutações cis-atuantes (Oᶜ) de fatores trans-difusíveis (LacI).', colorHex: pal.strandLag, priority: 2 }] : [])
   ];
   group.userData.legend = [
     { label: 'CAP-cAMP', colorHex: pal.basic },
@@ -503,13 +450,39 @@ export function buildOperon3dScene(THREE, opts = {}, matBank) {
   return group;
 }
 
-export function updateOperon3dFrame(group, _dt, now) {
-  if (!group) return;
+export function updateOperon3dFrame(group, dt, now) {
+  if (!group?.userData) return;
   const t = (now || 0) * 0.001;
-  if (group.userData.isTranscribing && group.userData.rnaPol) {
-    group.userData.rnaPol.position.y = 0.15 + Math.sin(t * 2.6) * 0.08;
+  const safeDt = Math.min(0.05, Number(dt) || 0.016);
+  const playing = Boolean(group.userData.playing);
+  if (playing) group.userData._animT = (group.userData._animT || 0) + safeDt;
+  const pt = group.userData._animT || 0;
+
+  if (group.userData.rnaPol) {
+    if (group.userData._basePolX === undefined) group.userData._basePolX = group.userData.rnaPol.position.x;
+    if (group.userData.isTranscribing) {
+      if (playing) {
+        const u = (pt * 0.28) % 1;
+        group.userData.rnaPol.position.x = -1.8 + u * 5.2;
+        group.userData.rnaPol.position.y = 0.18 + Math.sin(u * Math.PI * 4) * 0.14;
+      } else {
+        group.userData.rnaPol.position.x = group.userData._basePolX + Math.sin(t * 1.4) * 0.35;
+        group.userData.rnaPol.position.y = 0.15 + Math.sin(t * 2.6) * 0.08;
+      }
+    } else if (playing) {
+      // Bloqueada por LacI: aproxima-se do operador e recua suavemente
+      const bump = Math.sin(pt * 2.4);
+      group.userData.rnaPol.position.x = group.userData._basePolX + Math.max(0, bump) * 0.72;
+      group.userData.rnaPol.position.y = 0.15 + Math.abs(bump) * 0.08;
+    }
+  }
+  if (group.userData.isTrpMode && group.userData.trpRibo) {
+    if (group.userData._baseRiboX === undefined) group.userData._baseRiboX = group.userData.trpRibo.position.x;
+    const amp = playing ? 0.85 : 0.16;
+    const freq = playing ? 1.35 : 1.8;
+    group.userData.trpRibo.position.x = group.userData._baseRiboX + Math.sin((playing ? pt : t) * freq) * amp;
   }
   if (group.userData.lacIGroup) {
-    group.userData.lacIGroup.rotation.y = Math.sin(t * 1.4) * 0.10;
+    group.userData.lacIGroup.rotation.y = Math.sin(t * (playing ? 2.4 : 1.4)) * (playing ? 0.18 : 0.10);
   }
 }

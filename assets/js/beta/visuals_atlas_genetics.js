@@ -307,7 +307,9 @@ export function renderAtlasCrisprSvg(host, repairMode = 'nhej', { stage = 4, edi
         stopLoop();
         return;
       }
-      if (host.offsetParent !== null) {
+      const chEl = host.closest?.('.atlas-chapter');
+      const isVisible = host.offsetParent !== null || (chEl && !chEl.hidden);
+      if (isVisible) {
         const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
         curT = (curT + dt * 0.44) % 4.35;
         drawFrame(Math.min(4, curT));

@@ -82,21 +82,23 @@ export function buildBishopRibbonGeometry(THREE, pts, styles, radialSegs = 12, {
     const st = styles[i] || styles[styles.length - 1] || {};
     const w = smW[i];
     const h = smH[i];
-    const flat = Boolean(st.flat);
+    const flatAmt = typeof st.flatness === 'number' ? Math.max(0, Math.min(1, st.flatness)) : (st.flat ? 1 : 0);
     const col = st.color || fallbackCol;
 
     for (let j = 0; j < radialSegs; j++) {
       const a = (j / radialSegs) * Math.PI * 2;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
-      const sx = flat ? Math.sign(ca) * Math.pow(Math.abs(ca), 0.48) * w : ca * w;
-      const sy = flat ? Math.sign(sa) * Math.pow(Math.abs(sa), 0.48) * h : sa * h;
+      const flatX = Math.sign(ca) * Math.pow(Math.abs(ca), 0.48) * w;
+      const flatY = Math.sign(sa) * Math.pow(Math.abs(sa), 0.48) * h;
+      const sx = ca * w + (flatX - ca * w) * flatAmt;
+      const sy = sa * h + (flatY - sa * h) * flatAmt;
       positions.push(
         p.x + N.x * sx + B.x * sy,
         p.y + N.y * sx + B.y * sy,
         p.z + N.z * sx + B.z * sy
       );
-      const edgeShade = flat ? (0.90 + 0.10 * Math.abs(sa)) : (0.94 + 0.06 * Math.abs(sa));
+      const edgeShade = (0.94 - 0.04 * flatAmt) + (0.06 + 0.04 * flatAmt) * Math.abs(sa);
       colors.push(col.r * edgeShade, col.g * edgeShade, col.b * edgeShade);
     }
   }
@@ -161,6 +163,23 @@ export function updateBishopRibbonInPlace(THREE, geo, pts, styles, radialSegs = 
   const posArr = posAttr.array;
   const colArr = colAttr ? colAttr.array : null;
 
+  const effW = new Float32Array(n);
+  const effH = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const st = styles?.[i] || styles?.[styles.length - 1] || {};
+    effW[i] = Number.isFinite(st.w) ? st.w : 0.16;
+    effH[i] = Number.isFinite(st.h) ? st.h : 0.16;
+  }
+  const smW = Float32Array.from(effW);
+  const smH = Float32Array.from(effH);
+  for (let i = 1; i < n - 1; i++) {
+    const jump = Math.abs(effW[i] - effW[i - 1]) + Math.abs(effW[i + 1] - effW[i]);
+    if (jump < 0.24) {
+      smW[i] = effW[i - 1] * 0.2 + effW[i] * 0.6 + effW[i + 1] * 0.2;
+      smH[i] = effH[i - 1] * 0.2 + effH[i] * 0.6 + effH[i + 1] * 0.2;
+    }
+  }
+
   for (let i = 0; i < n; i++) {
     const pPrev = pts[Math.max(0, i - 1)];
     const pNext = pts[Math.min(n - 1, i + 1)];
@@ -181,23 +200,25 @@ export function updateBishopRibbonInPlace(THREE, geo, pts, styles, radialSegs = 
 
     const p = pts[i];
     const st = styles?.[i] || styles?.[styles.length - 1] || {};
-    const w = Number.isFinite(st.w) ? st.w : 0.16;
-    const h = Number.isFinite(st.h) ? st.h : 0.16;
-    const flat = Boolean(st.flat);
+    const w = smW[i];
+    const h = smH[i];
+    const flatAmt = typeof st.flatness === 'number' ? Math.max(0, Math.min(1, st.flatness)) : (st.flat ? 1 : 0);
     const col = st.color || fallbackCol;
 
     for (let j = 0; j < radialSegs; j++) {
       const a = (j / radialSegs) * Math.PI * 2;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
-      const sx = flat ? Math.sign(ca) * Math.pow(Math.abs(ca), 0.48) * w : ca * w;
-      const sy = flat ? Math.sign(sa) * Math.pow(Math.abs(sa), 0.48) * h : sa * h;
+      const flatX = Math.sign(ca) * Math.pow(Math.abs(ca), 0.48) * w;
+      const flatY = Math.sign(sa) * Math.pow(Math.abs(sa), 0.48) * h;
+      const sx = ca * w + (flatX - ca * w) * flatAmt;
+      const sy = sa * h + (flatY - sa * h) * flatAmt;
       const o = (i * radialSegs + j) * 3;
       posArr[o] = p.x + N.x * sx + B.x * sy;
       posArr[o + 1] = p.y + N.y * sx + B.y * sy;
       posArr[o + 2] = p.z + N.z * sx + B.z * sy;
       if (colArr) {
-        const edgeShade = flat ? (0.90 + 0.10 * Math.abs(sa)) : (0.94 + 0.06 * Math.abs(sa));
+        const edgeShade = (0.94 - 0.04 * flatAmt) + (0.06 + 0.04 * flatAmt) * Math.abs(sa);
         colArr[o] = col.r * edgeShade;
         colArr[o + 1] = col.g * edgeShade;
         colArr[o + 2] = col.b * edgeShade;
@@ -609,11 +630,11 @@ export function buildTrnaLShape(THREE, mat, { accentMat = mat, baseMats = null, 
     cca.rotation.z = -1.15;
     grp.add(cca);
     // 3 placas das bases do anticódon na ponta inferior voltadas ao códon do mRNA
-    const bGeo = THREE.BoxGeometry ? new THREE.BoxGeometry(0.09, 0.24, 0.14) : new THREE.CylinderGeometry(0.045, 0.045, 0.24, 6);
+    const bGeo = THREE.BoxGeometry ? new THREE.BoxGeometry(0.13, 0.22, 0.15) : new THREE.CylinderGeometry(0.055, 0.055, 0.22, 6);
     for (let k = -1; k <= 1; k++) {
       const bMat = Array.isArray(baseMats) ? (baseMats[k + 1] || accentMat) : accentMat;
       const b = new THREE.Mesh(bGeo, bMat);
-      b.position.set(k * 0.14, -0.74, 0);
+      b.position.set(k * 0.24, -0.70, 0);
       grp.add(b);
     }
   }

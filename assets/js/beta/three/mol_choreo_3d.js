@@ -690,11 +690,37 @@ export function buildRibosomeSculptedGroup(THREE, matBank, { isEuk = true, detai
   smallBody.userData = { pickable: true, pickMeta: smallMeta };
   smallSub.add(smallBody);
 
+  // Canal de decodificação de mRNA esculpido no topo da 40S/30S (abraçando o mRNA em y≈-0.46, z≈0.14)
+  const grooveMat = matBank.makeBioDomainMat(pal.strandLead, { roughness: 0.48, sheen: 0.35, vertexColors: false });
+  const grooveRear = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 0.22), grooveMat);
+  grooveRear.position.set(0, 0.64, -0.10);
+  grooveRear.userData = { pickable: true, pickMeta: smallMeta };
+  const grooveFloor = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.16, 0.56), grooveMat);
+  grooveFloor.position.set(0, 0.52, 0.10);
+  grooveFloor.userData = { pickable: true, pickMeta: smallMeta };
+  smallSub.add(grooveRear, grooveFloor);
+
+  // Arcos sutis delimitando os 3 bolsos catalíticos E / P / A entre 40S e 60S
+  if (!isBasic) {
+    const pocketMat = matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: 0.20 });
+    for (const sx of [-0.90, 0.0, 0.90]) {
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 8, 16, Math.PI), pocketMat);
+      arch.position.set(sx, -0.58, -0.05);
+      arch.renderOrder = 1;
+      largeSub.add(arch);
+    }
+  }
+
+  const tunAnchor = new THREE.Object3D();
+  tunAnchor.position.set(0.12, 1.45, 0.12);
+  largeSub.add(tunAnchor);
+
   grp.add(largeSub, smallSub);
   grp.userData.largeSub = largeSub;
   grp.userData.smallSub = smallSub;
   grp.userData.l1Stalk = l1Stalk;
   grp.userData.pStalk = pStalk;
   grp.userData.ptc = ptc;
+  grp.userData.tunAnchor = tunAnchor;
   return grp;
 }

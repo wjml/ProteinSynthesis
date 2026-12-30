@@ -143,12 +143,6 @@
     white-space: nowrap;
   }
 
-.atlas-jump-nb-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
 .wb-modules-card .lab-switcher {
     align-items: center;
   }
@@ -267,6 +261,19 @@ body[data-layer] .wb-modules-card .lab-more-list {
     overflow-y: auto;
     padding: 10px 12px;
     gap: 10px;
+  }
+
+  .beta-dialog-xl .ps-dual-stage {
+    height: auto;
+    overflow: visible;
+  }
+
+  .beta-dialog-xl .ps-dual-stage[data-view-mode="3d"] > .three-stage-host {
+    height: 340px;
+  }
+
+  .beta-dialog-xl .ps-dual-stage[data-view-mode="both"] > .three-stage-host {
+    height: 280px;
   }
 
 .studio-stage-main {

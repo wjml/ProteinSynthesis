@@ -92,7 +92,11 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     maxPinsCap = detailLevel === 'basic' ? 3 : (detailLevel === 'intermediate' ? 5 : 7);
     const maxPrio = detailLevel === 'basic' ? 1 : (detailLevel === 'intermediate' ? 2 : 3);
 
-    const nextActive = (annotations || []).filter((a) => (a.priority ?? 1) <= maxPrio);
+    const nextActive = (annotations || []).filter((a) =>
+      (a.priority ?? 1) <= maxPrio &&
+      !(a.minLevel === 'advanced' && detailLevel !== 'advanced') &&
+      !(a.minLevel === 'intermediate' && detailLevel === 'basic')
+    );
     const legItems = (legend || []).filter((l) =>
       !(l.minLevel === 'advanced' && detailLevel !== 'advanced') &&
       !(l.minLevel === 'intermediate' && detailLevel === 'basic')
@@ -132,18 +136,19 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
       btn.append(dot, txt);
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
+        const curItem = pinNodes[idx]?.item || item;
         if (activePinBtn && activePinBtn !== btn) activePinBtn.removeAttribute('aria-current');
         activePinBtn = btn;
         btn.setAttribute('aria-current', 'true');
         lastFocusEl = btn;
-        if (item.cameraFocus) onFocusPreset?.(item.cameraFocus);
-        if (onSelectPin) onSelectPin(item);
-        else if (item.body || item.basicBody || item.label) {
+        if (curItem.cameraFocus) onFocusPreset?.(curItem.cameraFocus);
+        if (onSelectPin) onSelectPin(curItem);
+        else if (curItem.body || curItem.basicBody || curItem.label) {
           showInspector({
             title: txt.textContent,
-            subtitle: item.subtitle || '',
-            body: (detailLevel === 'basic' && item.basicBody) ? item.basicBody : (item.body || ''),
-            colorHex: item.colorHex || ''
+            subtitle: curItem.subtitle || '',
+            body: (detailLevel === 'basic' && curItem.basicBody) ? curItem.basicBody : (curItem.body || ''),
+            colorHex: curItem.colorHex || ''
           });
         }
       });
@@ -254,8 +259,10 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
 
   const refreshMeasurements = () => {
     const hudEl = hostEl.querySelector('.three-stage-hud');
-    cachedTopSafe = topBar.hidden ? 16 : Math.ceil(topBar.getBoundingClientRect().height) + 18;
-    cachedBottomSafe = hudEl ? Math.ceil(hudEl.getBoundingClientRect().height) + 22 : 58;
+    const topH = topBar.hidden ? 0 : Math.ceil(topBar.getBoundingClientRect().height);
+    const hudH = hudEl ? Math.ceil(hudEl.getBoundingClientRect().height) : 0;
+    cachedTopSafe = topBar.hidden ? 16 : (topH > 6 ? topH : 28) + 18;
+    cachedBottomSafe = (hudH > 8 ? hudH : 36) + 22;
     for (let i = 0; i < pinNodes.length; i++) {
       const node = pinNodes[i];
       const wasHidden = node.btn.hidden;
@@ -292,7 +299,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
       lastSizeKey = sizeKey;
       measuresDirty = true;
     }
-    const sig = `${sizeKey}|${m[0].toFixed(3)},${m[5].toFixed(3)},${m[10].toFixed(3)},${m[12].toFixed(2)},${m[13].toFixed(2)},${m[14].toFixed(2)}`;
+    const sig = `${sizeKey}|${m[0].toFixed(3)},${m[1].toFixed(3)},${m[2].toFixed(3)},${m[4].toFixed(3)},${m[5].toFixed(3)},${m[6].toFixed(3)},${m[8].toFixed(3)},${m[9].toFixed(3)},${m[10].toFixed(3)},${m[12].toFixed(2)},${m[13].toFixed(2)},${m[14].toFixed(2)}`;
     if (!force && !dirty && !hasDynamicAnchor && sig === lastSig) return;
     lastSig = sig;
     dirty = false;
@@ -417,7 +424,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
       }
       if (p.node.lastBack !== p.isBack) {
         p.node.lastBack = p.isBack;
-        btn.style.opacity = p.isBack ? '0.80' : '1';
+        btn.style.opacity = p.isBack ? '0.82' : '1';
       }
       // Termina a linha líder com cotovelo horizontal editorial (10 px) na borda da pílula
       const sideSign = p.sx >= p.lx ? 1 : -1;

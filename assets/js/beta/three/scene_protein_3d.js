@@ -82,9 +82,10 @@ function computeResiduePositions(THREE, { residues, ss, level, progress, betaMod
       const dir = betaMode === 'para' ? 1 : (inSecond ? 1 : -1);
       const y = (dir > 0 ? (u - 0.5) : (0.5 - u)) * 3.9;
       const x = inSecond ? 2.15 : 0.78;
-      const z = (localPos % 2 === 0 ? 0.18 : -0.18);
+      const isParaCross = betaMode === 'para' && inSecond && localPos === 0;
+      const z = isParaCross ? -1.15 : (localPos % 2 === 0 ? 0.18 : -0.18);
       p2 = new THREE.Vector3(x, y, z);
-      ss2 = 'E';
+      ss2 = isParaCross ? 'C' : 'E';
     }
 
     // 3. Conformação Terciária (domínio globular α+β compacto; desdobra com unfold)
@@ -121,14 +122,50 @@ function computeResiduePositions(THREE, { residues, ss, level, progress, betaMod
       gz * (1 - unfold) + cz * unfold
     );
 
-    // Morph contínuo 1ª -> 2ª -> 3ª na MESMA cadeia!
+    // Morph contínuo 1ª -> 2ª -> 3ª na MESMA cadeia (sem degrau binário em unfold > 0.55!)
     const cur = p1.clone().lerp(p2, t12).lerp(p3, t23);
     pts.push(cur);
-    const stBase = ss?.items?.[i % n]?.ss || ss?.states?.[i % n] || ss2;
-    if (t12 < 0.28 || (t23 > 0.5 && unfold > 0.55)) ssOut.push('C');
-    else ssOut.push(t23 > 0.6 ? (stBase === 'H' || stBase === 'E' ? stBase : ss2) : ss2);
+    const rawBase = ss?.items?.[i % n]?.ss || ss?.states?.[i % n] || ss2;
+    const normBase = rawBase === 'alpha' ? 'H' : (rawBase === 'beta' ? 'E' : (rawBase === 'H' || rawBase === 'E' ? rawBase : ss2));
+    ssOut.push(t23 > 0.6 ? normBase : ss2);
   }
   return { pts, ssOut, effP, t12, t23 };
+}
+
+function buildRibbonProfile(THREE, { pts, ssOut, residues, repr, colorMode, nativePct, t12, t23, pal }) {
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const segs = Math.min(180, Math.max(24, pts.length * 4));
+  const sampled = [];
+  const styles = [];
+  const unfold = clamp(1 - nativePct / 100, 0, 1);
+  const denatKeep = 1 - t23 * smoothstep(0.05, 0.88, unfold);
+  const effRib = smoothstep(0.15, 0.85, t12) * denatKeep;
+  const baseW = 0.095 + 0.015 * (1 - t23 * unfold);
+  for (let s = 0; s <= segs; s++) {
+    const u = s / segs;
+    sampled.push(curve.getPoint(u));
+    const rIdx = Math.min(pts.length - 1, Math.round(u * (pts.length - 1)));
+    const st = ssOut[rIdx] || 'C';
+    const resObj = residues[rIdx % residues.length];
+    const hex = (t12 > 0.5 && t23 < 0.5)
+      ? (st === 'E' ? pal.strandLead : pal.accent)
+      : colorHexForResidue(resObj, colorMode, nativePct, pal);
+    const col = new THREE.Color(hex);
+    if (repr === 'backbone' || effRib < 0.01) {
+      styles.push({ w: baseW, h: baseW, flatness: 0, color: col });
+    } else if (st === 'E') {
+      const isEnd = rIdx >= pts.length - 1 || ssOut[rIdx + 1] !== 'E';
+      const isPre = !isEnd && (rIdx + 2 >= pts.length || ssOut[rIdx + 2] !== 'E');
+      const isShoulder = !isEnd && !isPre && (rIdx + 3 >= pts.length || ssOut[rIdx + 3] !== 'E');
+      const targetW = isEnd ? 0.06 : (isPre ? 0.56 : (isShoulder ? 0.48 : 0.28));
+      styles.push({ w: baseW + (targetW - baseW) * effRib, h: baseW + (0.07 - baseW) * effRib, flatness: effRib, color: col });
+    } else if (st === 'H') {
+      styles.push({ w: baseW + (0.30 - baseW) * effRib, h: baseW + (0.09 - baseW) * effRib, flatness: 0, color: col });
+    } else {
+      styles.push({ w: baseW, h: baseW, flatness: 0, color: col });
+    }
+  }
+  return { sampled, styles };
 }
 
 function addBishopChain(THREE, parent, pts, colorHex, { w = 0.24, h = 0.085, flat = false, segs = 72, pickMeta = null } = {}, matBank) {
@@ -565,37 +602,9 @@ export function buildProtein3dScene(THREE, opts, matBank) {
   group.userData.basePoints = pts.map((p) => p.clone());
   group.userData.residueMeshes = [];
 
-  // 1. Bishop Cartoon Ribbon (larga continuamente de tubo 1ª -> ribbon α/β 2ª -> glóbulo 3ª!)
+  // 1. Bishop Cartoon Ribbon (larga continuamente de tubo 1ª -> ribbon α/β 2ª -> glóbulo 3ª -> coil desnaturado!)
   if (repr !== 'cpk' && pts.length >= 2) {
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const segs = Math.min(180, Math.max(24, pts.length * 4));
-    const sampled = [];
-    const styles = [];
-    const ribMorph = smoothstep(0.15, 0.85, t12);
-    for (let s = 0; s <= segs; s++) {
-      const u = s / segs;
-      sampled.push(curve.getPoint(u));
-      const rIdx = Math.min(pts.length - 1, Math.round(u * (pts.length - 1)));
-      const st = ssOut[rIdx] || 'C';
-      const resObj = residues[rIdx % residues.length];
-      const hex = (t12 > 0.5 && t23 < 0.5)
-        ? (st === 'E' ? pal.strandLead : pal.accent)
-        : colorHexForResidue(resObj, colorMode, nativePct, pal);
-      const col = new THREE.Color(hex);
-      if (repr === 'backbone' || ribMorph < 0.05) {
-        styles.push({ w: 0.11, h: 0.11, flat: false, color: col });
-      } else if (st === 'E') {
-        const isEnd = rIdx >= pts.length - 1 || ssOut[rIdx + 1] !== 'E';
-        const isPre = !isEnd && (rIdx + 2 >= pts.length || ssOut[rIdx + 2] !== 'E');
-        const isShoulder = !isEnd && !isPre && (rIdx + 3 >= pts.length || ssOut[rIdx + 3] !== 'E');
-        const targetW = isEnd ? 0.06 : (isPre ? 0.56 : (isShoulder ? 0.48 : 0.28));
-        styles.push({ w: 0.11 + (targetW - 0.11) * ribMorph, h: 0.11 - 0.04 * ribMorph, flat: ribMorph > 0.4, color: col });
-      } else if (st === 'H') {
-        styles.push({ w: 0.11 + 0.19 * ribMorph, h: 0.11 - 0.02 * ribMorph, flat: false, color: col });
-      } else {
-        styles.push({ w: 0.095, h: 0.095, flat: false, color: col });
-      }
-    }
+    const { sampled, styles } = buildRibbonProfile(THREE, { pts, ssOut, residues, repr, colorMode, nativePct, t12, t23, pal });
     const ribbonGeo = buildBishopRibbonGeometry(THREE, sampled, styles, isBasic ? 8 : 12);
     const ribbonMesh = new THREE.Mesh(ribbonGeo, matBank.vertexRibbon);
     thermalGroup.add(ribbonMesh);
@@ -603,13 +612,17 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     group.userData.ribbonRadialSegs = isBasic ? 8 : 12;
   }
 
-  // 2. Esferas Cα clicáveis + planos peptídicos (Primária) + cadeias laterais
+  // 2. Esferas Cα clicáveis + cadeias laterais conectadas sem vão de ar (Primária)
   const showCaSpheres = t12 < 0.45 || repr === 'cpk' || repr === 'backbone';
+  const showPrimDecor = t12 < 0.45 && !isBasic && repr !== 'cpk' && repr !== 'backbone';
   const sphereGeo = new THREE.SphereGeometry(repr === 'cpk' ? 0.48 : (t12 < 0.45 ? 0.28 : 0.22), 14, 12);
-  const ringGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.06, 6);
-  const stubGeo = new THREE.CylinderGeometry(0.055, 0.07, 0.46, 7);
-  const planeGeo = THREE.BoxGeometry ? new THREE.BoxGeometry(0.62, 0.34, 0.04) : null;
-  const planeMat = planeGeo ? matBank.makeEnzymeShell(pal.iridescentEnd, { opacity: 0.18 }) : null;
+  const ringGeo = new THREE.CylinderGeometry(0.20, 0.20, 0.06, 6);
+  const stubGeo = new THREE.CylinderGeometry(0.052, 0.065, 0.34, 7);
+  const branchGeo = new THREE.CylinderGeometry(0.044, 0.052, 0.26, 7);
+
+  const mutRings = [];
+  const sidechainRefs = [];
+  const sharedMutGeo = new THREE.TorusGeometry(0.42, 0.065, 8, 20);
 
   pts.forEach((p, idx) => {
     const mappedIdx = idx % residues.length;
@@ -624,6 +637,7 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     mesh.position.copy(p);
     mesh.userData = {
       pickable: true,
+      origMat: mat,
       basePos: p.clone(),
       pickMeta: {
         kind: 'residue',
@@ -634,176 +648,231 @@ export function buildProtein3dScene(THREE, opts, matBank) {
     thermalGroup.add(mesh);
     group.userData.residueMeshes.push(mesh);
 
-    // Realce 3D de resíduo mutado (paridade com ★ no 2D)
+    // Realce 3D de resíduo mutado (rastreado para acompanhar qualquer morph!)
     if (Array.isArray(wildRes) && wildRes[mappedIdx]?.aa && wildRes[mappedIdx].aa !== r.aa && idx < residues.length) {
-      const mRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.065, 8, 20), matBank.hbVal6);
+      const mRing = new THREE.Mesh(sharedMutGeo, matBank.hbVal6);
       mRing.position.copy(p);
       thermalGroup.add(mRing);
+      mutRings.push({ idx, mesh: mRing });
     }
 
-    if (t12 < 0.45 && !isBasic) {
+    if (showPrimDecor && r.aa !== 'G') {
       const dirY = idx % 2 === 0 ? 1 : -1;
-      if (r.aa !== 'G') {
-        if (AROMATIC.has(r.aa)) {
-          const ring = new THREE.Mesh(ringGeo, mat);
-          ring.position.set(p.x, p.y + dirY * 0.56, p.z);
-          ring.rotation.x = Math.PI / 2;
-          thermalGroup.add(ring);
-        } else {
-          const side = new THREE.Mesh(stubGeo, r.aa === 'C' || r.aa === 'M' ? matBank.disulfide : mat);
-          side.position.set(p.x, p.y + dirY * 0.38, p.z);
-          thermalGroup.add(side);
-          if (BRANCHED.has(r.aa)) {
-            const tip = new THREE.Mesh(stubGeo, mat);
-            tip.scale.set(0.8, 0.55, 0.8);
-            tip.position.set(p.x + 0.16, p.y + dirY * 0.58, p.z);
-            tip.rotation.z = dirY * -0.5;
-            thermalGroup.add(tip);
-          }
-        }
-      }
-      if (isAdv && planeGeo && idx + 1 < pts.length) {
-        const pNext = pts[idx + 1];
-        const segDir = new THREE.Vector3().subVectors(pNext, p);
-        const segLen = segDir.length();
-        if (segLen > 1e-4) {
-          segDir.multiplyScalar(1 / segLen);
-          const pl = new THREE.Mesh(planeGeo, planeMat);
-          pl.position.addVectors(p, pNext).multiplyScalar(0.5);
-          const upRef = new THREE.Vector3(0, 1, 0);
-          const sideN = new THREE.Vector3().crossVectors(segDir, upRef);
-          if (sideN.lengthSq() < 1e-4) sideN.set(0, 0, 1);
-          sideN.normalize();
-          const pUp = new THREE.Vector3().crossVectors(sideN, segDir).normalize();
-          const bMtx = new THREE.Matrix4().makeBasis(segDir, pUp, sideN);
-          pl.quaternion.setFromRotationMatrix(bMtx);
-          pl.rotateX(idx % 2 === 0 ? 0.24 : -0.24);
-          thermalGroup.add(pl);
+      const stemMat = (r.aa === 'C' || r.aa === 'M') ? matBank.disulfide : mat;
+      // Haste Cα→Cβ fisicamente conectada à esfera Cα (0.19..0.53 sobrepondo r=0.28, zero vão de ar!)
+      const side = new THREE.Mesh(stubGeo, stemMat);
+      side.position.set(p.x, p.y + dirY * 0.36, p.z);
+      thermalGroup.add(side);
+      sidechainRefs.push({ idx, mesh: side, dx: 0, dy: dirY * 0.36 });
 
-          const coAtom = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), matBank.hbVal6);
-          coAtom.position.copy(pl.position).addScaledVector(pUp, idx % 2 === 0 ? 0.20 : -0.20);
-          const nhAtom = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), matBank.basic);
-          nhAtom.position.copy(pl.position).addScaledVector(pUp, idx % 2 === 0 ? -0.20 : 0.20);
-          thermalGroup.add(coAtom, nhAtom);
-        }
+      if (AROMATIC.has(r.aa)) {
+        // Anel aromático hexagonal acoplado diretamente na ponta da haste Cβ (zero flutuação!)
+        const ring = new THREE.Mesh(ringGeo, mat);
+        ring.position.set(p.x, p.y + dirY * 0.58, p.z);
+        ring.rotation.x = Math.PI / 2;
+        thermalGroup.add(ring);
+        sidechainRefs.push({ idx, mesh: ring, dx: 0, dy: dirY * 0.58 });
+      } else if (BRANCHED.has(r.aa)) {
+        // Bifurcação em Y (Cγ1 / Cγ2) acoplada diretamente no topo da haste Cβ
+        const tipL = new THREE.Mesh(branchGeo, mat);
+        tipL.position.set(p.x - 0.09, p.y + dirY * 0.54, p.z);
+        tipL.rotation.z = dirY * 0.55;
+        const tipR = new THREE.Mesh(branchGeo, mat);
+        tipR.position.set(p.x + 0.09, p.y + dirY * 0.54, p.z);
+        tipR.rotation.z = dirY * -0.55;
+        thermalGroup.add(tipL, tipR);
+        sidechainRefs.push(
+          { idx, mesh: tipL, dx: -0.09, dy: dirY * 0.54 },
+          { idx, mesh: tipR, dx: 0.09, dy: dirY * 0.54 }
+        );
       }
     }
   });
 
-  // 3. Pontes de Hidrogênio 3D fechando em zíper durante 1ª -> 2ª (sem i->i+4 na PP-II do Colágeno!)
-  if (t12 > 0.20 && t23 < 0.65 && !isBasic && pts.length >= 5) {
+  // 3. Pontes de Hidrogênio 3D dinâmicas (zeradas na criação e ativadas apenas na 2ª ordem!)
+  let hbInst = null;
+  if (!isBasic && pts.length >= 5) {
+    hbInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6), matBank.hbondSolid, 160);
+    const zeroInitM = new THREE.Matrix4().makeScale(0, 0, 0);
+    for (let i = 0; i < hbInst.count; i++) hbInst.setMatrixAt(i, zeroInitM);
+    hbInst.instanceMatrix.needsUpdate = true;
+    hbInst.frustumCulled = false;
+    hbInst.visible = false;
+    thermalGroup.add(hbInst);
+  }
+  const updateDynamicHbonds = (curPts, curSs, curT12, curT23) => {
+    if (!hbInst) return;
+    if (curT12 <= 0.48 || curT23 >= 0.70 || curPts.length < 5) {
+      hbInst.visible = false;
+      return;
+    }
     const allHbPairs = [];
     if (!isCollagen) {
-      for (let i = 0; i + 4 < pts.length; i++) {
-        if (ssOut[i] === 'H' && ssOut[i + 4] === 'H') {
-          const pA = pts[i];
-          const pB = pts[i + 4];
-          if (Math.hypot(pA.x - pB.x, pA.z - pB.z) < 0.75 && pA.distanceTo(pB) < 2.2) {
+      for (let i = 0; i + 4 < curPts.length; i++) {
+        if (curSs[i] === 'H' && curSs[i + 4] === 'H') {
+          const pA = curPts[i];
+          const pB = curPts[i + 4];
+          if (Math.hypot(pA.x - pB.x, pA.z - pB.z) < 0.78 && pA.distanceTo(pB) < 2.25) {
             allHbPairs.push([pA, pB]);
           }
         }
       }
     }
     const eIdx = [];
-    ssOut.forEach((s, i) => { if (s === 'E') eIdx.push(i); });
+    curSs.forEach((s, i) => { if (s === 'E') eIdx.push(i); });
     const halfE = Math.floor(eIdx.length / 2);
     for (let k = 0; k < halfE; k += 2) {
-      const a = pts[eIdx[k]];
-      const b = pts[eIdx[betaMode === 'para' ? (halfE + k) : (eIdx.length - 1 - k)]];
+      const a = curPts[eIdx[k]];
+      const b = curPts[eIdx[betaMode === 'para' ? (halfE + k) : (eIdx.length - 1 - k)]];
       if (a && b && a.distanceTo(b) < 2.8) allHbPairs.push([a, b]);
     }
-    const zipFrac = remap(t12, 0.20, 0.90) * (1 - remap(t23, 0.25, 0.65));
-    const hbPairs = allHbPairs.slice(0, Math.max(0, Math.round(allHbPairs.length * zipFrac)));
-    const hbInst = buildDashedBondsInstanced(THREE, hbPairs, matBank.hbondSolid, { radius: 0.03, dashes: 4 });
-    if (hbInst) thermalGroup.add(hbInst);
-  }
+    const zipFrac = remap(curT12, 0.48, 0.90) * (1 - remap(curT23, 0.25, 0.68));
+    const activePairs = allHbPairs.slice(0, Math.max(0, Math.round(allHbPairs.length * zipFrac)));
+    const mtx = new THREE.Matrix4();
+    const zeroMtx = new THREE.Matrix4().makeScale(0, 0, 0);
+    const segA = new THREE.Vector3();
+    const segB = new THREE.Vector3();
+    let idxOut = 0;
+    for (const [pA, pB] of activePairs) {
+      for (let d = 0; d < 4 && idxOut < hbInst.count; d++) {
+        const u0 = (d + 0.14) / 4;
+        const u1 = (d + 0.76) / 4;
+        segA.lerpVectors(pA, pB, u0);
+        segB.lerpVectors(pA, pB, u1);
+        placeCylinderMatrix(THREE, mtx, segA, segB, 0.03);
+        hbInst.setMatrixAt(idxOut++, mtx);
+      }
+    }
+    for (let i = idxOut; i < hbInst.count; i++) hbInst.setMatrixAt(i, zeroMtx);
+    hbInst.instanceMatrix.needsUpdate = true;
+    hbInst.visible = idxOut > 0;
+  };
+  updateDynamicHbonds(pts, ssOut, t12, t23);
 
-  // 4. Nível 3: Envelope Cryo-EM Fresnel surgindo suavemente em 2ª -> 3ª + Pontes S–S
+  // 4. Nível 3: Envelope Cryo-EM Fresnel construído da forma nativa canônica (effP=200, unfold=0) e modulado continuamente
+  const disulfideRefs = [];
+  const saltBridgeRefs = [];
   if (t23 > 0.25) {
-    group.userData.supportsCutaway = !isBasic && nativePct > 35;
+    group.userData.supportsCutaway = !isBasic;
     group.userData.cutawayOffset = 0.20;
-    if (!isBasic && nativePct > 35) {
-      // Superfície molecular ajustada às coordenadas Cα reais (abraça o glóbulo, sem esfera genérica!)
+    if (!isBasic) {
+      const canonPts = computeResiduePositions(THREE, { residues, ss, level: 3, progress: 200, betaMode, nativePct: 100, isCollagen }).pts;
       const lobes = [];
-      const stride = Math.max(2, Math.floor(pts.length / 8));
-      for (let i = 0; i < pts.length; i += stride) {
-        const p = pts[i];
+      const stride = Math.max(2, Math.floor(canonPts.length / 8));
+      for (let i = 0; i < canonPts.length; i += stride) {
+        const p = canonPts[i];
         const rad = p.length();
         if (rad > 0.15) {
           lobes.push({ dir: [p.x / rad, p.y / rad, p.z / rad], r: Math.min(2.35, rad + 0.82), sharp: 2.2 });
         }
       }
       const shellGeo = buildOrganicSurfaceGeometry(THREE, lobes.length ? lobes : [{ dir: [1, 0, 0], r: 2.0, sharp: 1.8 }], 3);
-      const op = (0.04 + ((nativePct - 35) / 65) * 0.13) * remap(t23, 0.25, 1.0);
+      const shellFade = 1 - smoothstep(0.12, 0.88, clamp(1 - nativePct / 100, 0, 1));
+      const op = 0.16 * shellFade * remap(t23, 0.25, 1.0);
       const shell = new THREE.Mesh(shellGeo, matBank.makeEnzymeShell(pal.accent, { rimHex: pal.iridescentEnd, opacity: op, vertexColors: true }));
       shell.renderOrder = 2;
+      shell.visible = op > 0.008;
       thermalGroup.add(shell);
       group.userData.cryoShell = shell;
     }
-    if (t23 > 0.40) {
-      const disPairs = [];
-      if (Array.isArray(forces?.disulfidePairs) && forces.disulfidePairs.length) {
-        for (const dp of forces.disulfidePairs) {
-          const ia = Array.isArray(dp) ? dp[0] : (dp?.a ?? dp?.i);
-          const ib = Array.isArray(dp) ? dp[1] : (dp?.b ?? dp?.j);
-          if (Number.isInteger(ia) && Number.isInteger(ib) && pts[ia] && pts[ib]) disPairs.push([pts[ia], pts[ib]]);
-        }
-      } else {
-        const cysIdx = [];
-        residues.forEach((r, i) => { if (r?.aa === 'C') cysIdx.push(i); });
-        for (let k = 0; k + 1 < cysIdx.length; k += 2) {
-          if (pts[cysIdx[k]] && pts[cysIdx[k + 1]]) disPairs.push([pts[cysIdx[k]], pts[cysIdx[k + 1]]]);
+    const disPairIndices = [];
+    if (Array.isArray(forces?.disulfidePairs) && forces.disulfidePairs.length) {
+      for (const dp of forces.disulfidePairs) {
+        const ia = Array.isArray(dp) ? dp[0] : (dp?.a ?? dp?.i);
+        const ib = Array.isArray(dp) ? dp[1] : (dp?.b ?? dp?.j);
+        if (Number.isInteger(ia) && Number.isInteger(ib) && pts[ia] && pts[ib]) disPairIndices.push([ia, ib]);
+      }
+    } else {
+      const cysIdx = [];
+      residues.forEach((r, i) => { if (r?.aa === 'C') cysIdx.push(i); });
+      for (let k = 0; k + 1 < cysIdx.length; k += 2) {
+        if (pts[cysIdx[k]] && pts[cysIdx[k + 1]]) disPairIndices.push([cysIdx[k], cysIdx[k + 1]]);
+      }
+    }
+    if (!hasDtt && disPairIndices.length) {
+      const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
+      for (const [ia, ib] of disPairIndices) {
+        const bond = new THREE.Mesh(cylGeo, matBank.disulfide);
+        bond.matrixAutoUpdate = false;
+        thermalGroup.add(bond);
+        disulfideRefs.push({ kind: 'bond', ia, ib, mesh: bond });
+      }
+    } else if (hasDtt && disPairIndices.length) {
+      const shGeo = new THREE.SphereGeometry(0.16, 10, 8);
+      for (const [ia, ib] of disPairIndices) {
+        for (const iEnd of [ia, ib]) {
+          const sh = new THREE.Mesh(shGeo, matBank.disulfide);
+          sh.userData = { pickable: true, pickMeta: { kind: 'disulfide', label: 'Tiol reduzido (Cys–SH · DTT ativo)', title: 'Grupo Tiol Livre (–SH)', subtitle: 'Ponte S–S clivada por DTT', body: 'Agentes redutores convertem dissulfetos em grupos tiol livres.' } };
+          thermalGroup.add(sh);
+          disulfideRefs.push({ kind: 'thiol', ia: iEnd, mesh: sh });
         }
       }
-      if (!hasDtt && disPairs.length) {
-        const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
-        const mtx = new THREE.Matrix4();
-        for (const [p1, p2] of disPairs) {
-          const bond = new THREE.Mesh(cylGeo, matBank.disulfide);
-          placeCylinderMatrix(THREE, mtx, p1, p2, 0.085);
-          bond.applyMatrix4(mtx);
-          thermalGroup.add(bond);
+    }
+    if (!isBasic && Array.isArray(forces?.saltBridges) && forces.saltBridges.length) {
+      const sbCyl = new THREE.CylinderGeometry(1, 1, 1, 6);
+      for (const sb of forces.saltBridges) {
+        const ia = Array.isArray(sb) ? sb[0] : (sb?.a ?? sb?.posIdx ?? sb?.i);
+        const ib = Array.isArray(sb) ? sb[1] : (sb?.b ?? sb?.negIdx ?? sb?.j);
+        if (Number.isInteger(ia) && Number.isInteger(ib) && pts[ia] && pts[ib]) {
+          const sbMesh = new THREE.Mesh(sbCyl, matBank.basic);
+          sbMesh.matrixAutoUpdate = false;
+          thermalGroup.add(sbMesh);
+          saltBridgeRefs.push({ ia, ib, mesh: sbMesh });
         }
-      } else if (hasDtt && disPairs.length) {
-        const shGeo = new THREE.SphereGeometry(0.16, 10, 8);
-        for (const [p1, p2] of disPairs) {
-          for (const pt of [p1, p2]) {
-            const sh = new THREE.Mesh(shGeo, matBank.disulfide);
-            sh.position.copy(pt);
-            sh.userData = { pickable: true, pickMeta: { kind: 'disulfide', label: 'Tiol reduzido (Cys–SH · DTT ativo)', title: 'Grupo Tiol Livre (–SH)', subtitle: 'Ponte S–S clivada por DTT', body: 'Agentes redutores convertem dissulfetos em grupos tiol livres.' } };
-            thermalGroup.add(sh);
-          }
-        }
-      }
-      // Pontes salinas (iônicas) no Nível 3
-      if (!isBasic && Array.isArray(forces?.saltBridges) && forces.saltBridges.length && nativePct > 40) {
-        const sbPairs = [];
-        for (const sb of forces.saltBridges) {
-          const ia = Array.isArray(sb) ? sb[0] : (sb?.a ?? sb?.posIdx ?? sb?.i);
-          const ib = Array.isArray(sb) ? sb[1] : (sb?.b ?? sb?.negIdx ?? sb?.j);
-          if (Number.isInteger(ia) && Number.isInteger(ib) && pts[ia] && pts[ib]) sbPairs.push([pts[ia], pts[ib]]);
-        }
-        const sbInst = buildDashedBondsInstanced(THREE, sbPairs, matBank.basic, { radius: 0.026, dashes: 3 });
-        if (sbInst) thermalGroup.add(sbInst);
       }
     }
   }
 
-  // 5. Anotações 3D + Legenda + Foco Guiado (guiados por effP contínuo!)
-  const nPt = pts[0];
-  const cPt = pts[pts.length - 1];
+  const updateTertiaryBonds = (curPts, curT23, curNative) => {
+    const showBonds = curT23 > 0.40;
+    const mtx = new THREE.Matrix4();
+    for (const ref of disulfideRefs) {
+      ref.mesh.visible = showBonds;
+      if (!showBonds) continue;
+      if (ref.kind === 'bond' && curPts[ref.ia] && curPts[ref.ib]) {
+        placeCylinderMatrix(THREE, mtx, curPts[ref.ia], curPts[ref.ib], 0.085);
+        ref.mesh.matrix.copy(mtx);
+      } else if (ref.kind === 'thiol' && curPts[ref.ia]) {
+        ref.mesh.position.copy(curPts[ref.ia]);
+      }
+    }
+    const showSb = showBonds && curNative > 40;
+    for (const ref of saltBridgeRefs) {
+      ref.mesh.visible = showSb;
+      if (showSb && curPts[ref.ia] && curPts[ref.ib]) {
+        placeCylinderMatrix(THREE, mtx, curPts[ref.ia], curPts[ref.ib], 0.032);
+        ref.mesh.matrix.copy(mtx);
+      }
+    }
+  };
+  updateTertiaryBonds(pts, t23, nativePct);
+
+  group.userData.dynamicExtras = {
+    mutRings,
+    sidechainRefs,
+    hbInst,
+    updateDynamicHbonds,
+    updateTertiaryBonds
+  };
+
+  // 5. Anotações 3D ancoradas diretamente em Object3Ds vivos (acompanham morph e vibração!)
+  const nMesh = group.userData.residueMeshes[0];
+  const cMesh = group.userData.residueMeshes[group.userData.residueMeshes.length - 1];
+  const hIdxMid = Math.max(0, ssOut.indexOf('H') >= 0 ? Math.min(pts.length - 1, ssOut.indexOf('H') + 4) : 2);
+  const eIdxFirst = ssOut.indexOf('E');
+  const eIdxMid = eIdxFirst >= 0 ? Math.min(pts.length - 1, eIdxFirst + 2) : Math.max(0, pts.length - 3);
   const isSecPhase = effP >= 45 && effP <= 155;
   const isTertPhase = effP > 155;
   group.userData.annotations = isSecPhase
     ? [
-      { id: 'p2-h', anchor: [-2.6, 1.5, 0.4], label: isCollagen ? 'Hélice PP-II (Canhota)' : 'α-Hélice (Ribbon)', basicLabel: 'Hélice α', colorHex: pal.accent, priority: 1 },
-      { id: 'p2-e', anchor: [1.85, 1.4, 0], label: betaMode === 'para' ? 'Folha-β Paralela' : 'Folha-β Antiparalela', basicLabel: 'Folha β', colorHex: pal.strandLead, priority: 1 },
-      { id: 'p2-hb', anchor: [1.1, 0, 0.2], label: 'Pontes de H', colorHex: hbCol, priority: 2 }
+      { id: 'p2-h', anchor: group.userData.residueMeshes[hIdxMid], offset: [-0.35, 0.35, 0.2], label: isCollagen ? 'Hélice PP-II (Canhota)' : 'α-Hélice (Ribbon)', basicLabel: 'Hélice α', subtitle: 'Estrutura secundária', body: 'Estabilizada por pontes de hidrogênio intracadeia entre resíduos i e i+4.', colorHex: pal.accent, priority: 1 },
+      { id: 'p2-e', anchor: group.userData.residueMeshes[eIdxMid], offset: [0.35, 0.35, 0.2], label: betaMode === 'para' ? 'Folha-β Paralela' : 'Folha-β Antiparalela', basicLabel: 'Folha β', subtitle: 'Fitas β estendidas', body: 'Fitas adjacentes estabilizadas por pontes de hidrogênio inter-fitas.', colorHex: pal.strandLead, priority: 1 },
+      { id: 'p2-hb', anchor: group.userData.residueMeshes[eIdxMid], offset: [0, -0.35, 0.15], label: 'Pontes de H', subtitle: 'Estabilização secundária', body: 'Ligações não covalentes C=O···H–N que mantêm α-hélices e folhas-β.', colorHex: hbCol, priority: 2, visibleWhen: () => Boolean(hbInst?.visible) }
     ]
     : [
-      { id: 'p-n', anchor: nPt.clone(), label: 'N-Terminal', basicLabel: 'Início (N)', colorHex: pal.basic, priority: 1 },
-      { id: 'p-c', anchor: cPt.clone(), label: 'C-Terminal', basicLabel: 'Fim (C)', colorHex: pal.danger, priority: 1 },
-      ...(isTertPhase ? [{ id: 'p-fold', anchor: [0, 0.2, 0.6], label: nativePct < 60 ? `Desnaturada (${Math.round(nativePct)}%)` : 'Núcleo Hidrofóbico', colorHex: nativePct < 60 ? pal.danger : pal.apolar, priority: 2 }] : [])
+      { id: 'p-n', anchor: nMesh, offset: [0, 0.35, 0], label: 'N-Terminal', basicLabel: 'Início (N)', subtitle: 'Extremidade amino livre (−NH₃⁺)', body: 'Primeiro aminoácido incorporado na tradução ribossomal.', colorHex: pal.basic, priority: 1 },
+      { id: 'p-c', anchor: cMesh, offset: [0, 0.35, 0], label: 'C-Terminal', basicLabel: 'Fim (C)', subtitle: 'Extremidade carboxila livre (−COO⁻)', body: 'Último aminoácido adicionado antes do códon STOP.', colorHex: pal.danger, priority: 1 },
+      ...(isTertPhase ? [{ id: 'p-fold', anchor: group.userData.residueMeshes[Math.floor(pts.length * 0.5)], offset: [0, 0.35, 0.25], label: nativePct < 60 ? `Desnaturada (${Math.round(nativePct)}%)` : 'Núcleo Hidrofóbico', subtitle: 'Dobramento terciário', body: 'Resíduos apolares colapsam para o interior excluindo água (efeito hidrofóbico).', colorHex: nativePct < 60 ? pal.danger : pal.apolar, priority: 2 }] : [])
     ];
   group.userData.legend = isSecPhase
     ? [{ label: 'α-Hélice', colorHex: pal.accent }, { label: 'Folha-β', colorHex: pal.strandLead }, { label: 'Pontes H', colorHex: hbCol }]
@@ -821,8 +890,8 @@ export function buildProtein3dScene(THREE, opts, matBank) {
       ]
       : [
         { label: 'Visão Geral', target: [0, 0, 0], radius: 12.5, theta: 0.32, phi: 1.26 },
-        { label: 'N-Term', target: nPt.clone(), radius: 4.8, theta: -0.35, phi: 1.18 },
-        { label: 'C-Term', target: cPt.clone(), radius: 4.8, theta: 0.35, phi: 1.18 }
+        { label: 'N-Term', target: pts[0].clone(), radius: 4.8, theta: -0.35, phi: 1.18 },
+        { label: 'C-Term', target: pts[pts.length - 1].clone(), radius: 4.8, theta: 0.35, phi: 1.18 }
       ]);
 
   return group;
@@ -853,50 +922,42 @@ export function updateProtein3dState(group, opts = {}, THREE, matBank) {
   const { pts, ssOut, t12, t23 } = computeResiduePositions(THREE, { residues, ss, level, progress: effP, betaMode, nativePct, isCollagen });
 
   if (Array.isArray(ud.residueMeshes) && ud.residueMeshes.length === pts.length) {
+    const showCa = t12 < 0.45 || repr === 'cpk' || repr === 'backbone';
     for (let i = 0; i < pts.length; i++) {
-      ud.residueMeshes[i].position.copy(pts[i]);
-      if (ud.residueMeshes[i].userData?.basePos) ud.residueMeshes[i].userData.basePos.copy(pts[i]);
+      const m = ud.residueMeshes[i];
+      m.position.copy(pts[i]);
+      if (m.userData?.basePos) m.userData.basePos.copy(pts[i]);
+      if (m.userData?.origMat) m.material = showCa ? m.userData.origMat : matBank.hitProxy;
     }
   }
 
-  if (ud.ribbonMesh && repr !== 'cpk' && pts.length >= 2) {
-    const pal = matBank.palette;
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const segs = Math.min(180, Math.max(24, pts.length * 4));
-    const sampled = [];
-    const styles = [];
-    const ribMorph = smoothstep(0.15, 0.85, t12);
-    for (let s = 0; s <= segs; s++) {
-      const u = s / segs;
-      sampled.push(curve.getPoint(u));
-      const rIdx = Math.min(pts.length - 1, Math.round(u * (pts.length - 1)));
-      const st = ssOut[rIdx] || 'C';
-      const resObj = residues[rIdx % residues.length];
-      const hex = (t12 > 0.5 && t23 < 0.5)
-        ? (st === 'E' ? pal.strandLead : pal.accent)
-        : colorHexForResidue(resObj, colorMode, nativePct, pal);
-      const col = new THREE.Color(hex);
-      if (repr === 'backbone' || ribMorph < 0.05) {
-        styles.push({ w: 0.11, h: 0.11, flat: false, color: col });
-      } else if (st === 'E') {
-        const isEnd = rIdx >= pts.length - 1 || ssOut[rIdx + 1] !== 'E';
-        const isPre = !isEnd && (rIdx + 2 >= pts.length || ssOut[rIdx + 2] !== 'E');
-        const isShoulder = !isEnd && !isPre && (rIdx + 3 >= pts.length || ssOut[rIdx + 3] !== 'E');
-        const targetW = isEnd ? 0.06 : (isPre ? 0.56 : (isShoulder ? 0.48 : 0.28));
-        styles.push({ w: 0.11 + (targetW - 0.11) * ribMorph, h: 0.11 - 0.04 * ribMorph, flat: ribMorph > 0.4, color: col });
-      } else if (st === 'H') {
-        styles.push({ w: 0.11 + 0.19 * ribMorph, h: 0.11 - 0.02 * ribMorph, flat: false, color: col });
-      } else {
-        styles.push({ w: 0.095, h: 0.095, flat: false, color: col });
+  // Atualizar TODOS os elementos decorativos (cadeias laterais, planos peptídicos, anéis de mutação, pontes H, S–S e salinas) in-place!
+  const ex = ud.dynamicExtras;
+  if (ex) {
+    for (const mr of ex.mutRings) {
+      if (pts[mr.idx]) mr.mesh.position.copy(pts[mr.idx]);
+    }
+    const showSc = t12 < 0.45;
+    for (const sc of ex.sidechainRefs) {
+      sc.mesh.visible = showSc;
+      if (showSc && pts[sc.idx]) {
+        sc.mesh.position.set(pts[sc.idx].x + sc.dx, pts[sc.idx].y + sc.dy, pts[sc.idx].z);
       }
     }
+    ex.updateDynamicHbonds?.(pts, ssOut, t12, t23);
+    ex.updateTertiaryBonds?.(pts, t23, nativePct);
+  }
+
+  if (ud.ribbonMesh && repr !== 'cpk' && pts.length >= 2) {
+    const { sampled, styles } = buildRibbonProfile(THREE, { pts, ssOut, residues, repr, colorMode, nativePct, t12, t23, pal: matBank.palette });
     updateBishopRibbonInPlace(THREE, ud.ribbonMesh.geometry, sampled, styles, ud.ribbonRadialSegs || 12);
   }
 
   if (ud.cryoShell?.material) {
-    const vis = nativePct > 35 && t23 > 0.25;
-    ud.cryoShell.visible = vis;
-    if (vis) ud.cryoShell.material.opacity = (0.04 + ((nativePct - 35) / 65) * 0.13) * remap(t23, 0.25, 1.0);
+    const shellFade = 1 - smoothstep(0.12, 0.88, clamp(1 - nativePct / 100, 0, 1));
+    const op = 0.16 * shellFade * remap(t23, 0.25, 1.0);
+    ud.cryoShell.visible = op > 0.008;
+    if (ud.cryoShell.visible) ud.cryoShell.material.opacity = op;
   }
   return true;
 }

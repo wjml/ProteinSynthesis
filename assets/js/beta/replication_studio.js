@@ -263,7 +263,8 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     trombone: Boolean(tromboneToggle?.checked),
     forkDir: repl.forkDir,
     mismatchCol: repl.mismatchCol,
-    mismatchPhase: repl.mismatchPhase
+    mismatchPhase: repl.mismatchPhase,
+    mismatchWaiting: repl.mismatchCol >= 0 && repl.mismatchPhase > 0 && repl.mismatchPhase < 0.85
   });
 
   const disposeRepl3d = () => {
@@ -325,15 +326,18 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
   const setReplViewMode = async (mode, { persist = false, animate = true } = {}) => {
     const norm = normalizeViewMode(mode);
     replViewSwitch?.sync(norm);
-    if (persist) setGlobalViewMode(norm, { sourceId: 'repl-studio' });
     if (!is3dVisible(norm)) {
-      repl3dCtrl?.setMode('2d', getReplPayload(), { persist: false, animate });
+      if (repl3dCtrl) {
+        repl3dCtrl.setMode('2d', getReplPayload(), { persist, animate });
+      } else if (persist) {
+        setGlobalViewMode(norm, { sourceId: 'repl' });
+      }
       return;
     }
     try {
       const ctrl = await ensureReplCtrl();
       if (!ctrl || !dialog.open || !repl.dna.length) return;
-      ctrl.setMode(norm, getReplPayload(), { persist: false, animate });
+      ctrl.setMode(norm, getReplPayload(), { persist, animate });
     } catch {
       replViewSwitch?.sync('2d');
       if (statusEl) statusEl.textContent = 'WebGL indisponível neste dispositivo — exibindo modo 2D vetorial.';
@@ -345,9 +349,11 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     onSelect: (m) => { setReplViewMode(m, { persist: true, animate: true }); }
   });
   subscribeGlobalViewMode(({ mode: gMode, sourceId }) => {
-    if (sourceId === 'repl-studio') return;
+    if (sourceId === 'repl') return;
     replViewSwitch?.sync(gMode);
-    if (dialog.open && repl.dna.length > 0) setReplViewMode(gMode, { persist: false, animate: true });
+    if (dialog.open && repl.dna.length > 0 && !repl3dCtrl) {
+      setReplViewMode(gMode, { persist: false, animate: true });
+    }
   });
 
   const animateToTarget = (targetPos) => {
@@ -388,8 +394,9 @@ export function initReplicationController({ getDna, getWildDna, getPreferredOrg,
     const n = repl.dna.length;
     const focusCol = Math.min(Math.max(0, n - 1), Math.max(0, repl.idx - 1));
     const totalW = Number(repl.sceneSvg?.getAttribute('width') || 820);
+    const scale = Number(repl.sceneSvg?.dataset.pxPerUnit || 1);
     const rawX = repl.idx === 0 ? 0 : (48 + focusCol * 29);
-    const visualX = repl.forkDir === 'left' ? Math.max(0, totalW - rawX) : rawX;
+    const visualX = (repl.forkDir === 'left' ? Math.max(0, totalW - rawX) : rawX) * scale;
     const target = Math.max(0, visualX - forkTrack.clientWidth * 0.42);
     forkTrack.scrollTo({ left: target, behavior: (instant || isReducedMotion()) ? 'auto' : 'smooth' });
   };

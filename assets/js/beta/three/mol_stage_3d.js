@@ -63,7 +63,7 @@ export function ensureLazy3dCss() {
   ensureStylesheet('/assets/style/beta/three_view_mode.css');
 }
 
-export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 3D interativo', showReprColor = false } = {}) {
+export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 3D interativo', showReprColor = false, showAnimToggle = false } = {}) {
   if (!hostEl) return null;
   ensureLazy3dCss();
   let canvasEl = hostEl.querySelector('.three-canvas-slot');
@@ -71,7 +71,10 @@ export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 
     const reprHtml = showReprColor
       ? `<select id="${prefix}-3d-repr" class="beta-btn-mini" aria-label="Representação 3D"><option value="cartoon" selected>Ribbon</option><option value="backbone">Backbone</option><option value="cpk">CPK</option></select><select id="${prefix}-3d-color" class="beta-btn-mini" aria-label="Coloração 3D"><option value="chem" selected>Bioquímica</option><option value="chain">Cadeia</option><option value="plddt">pLDDT</option></select>`
       : '';
-    hostEl.innerHTML = `<div id="${prefix}-canvas-3d" class="three-canvas-slot" tabindex="0" role="application" aria-label="${ariaLabel}"></div><div class="three-stage-hud" role="toolbar" aria-label="Controles do palco 3D">${reprHtml}<button type="button" class="beta-btn-mini active" id="${prefix}-3d-labels-btn" aria-pressed="true" title="Alternar rótulos 3D (L)"><i class="fas fa-eye" aria-hidden="true"></i> Rótulos</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-cut-btn" aria-pressed="false" title="Corte transversal (C)" hidden><i class="fas fa-cut" aria-hidden="true"></i> Corte</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-spin-btn" aria-pressed="false" title="Auto-girar"><i class="fas fa-redo" aria-hidden="true"></i> Auto-girar</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-reset-cam-btn" title="Resetar câmera (R)"><i class="fas fa-undo" aria-hidden="true"></i> Resetar câmera</button></div><div id="${prefix}-3d-tooltip" class="three-tooltip" hidden></div>`;
+    const animHtml = showAnimToggle
+      ? `<button type="button" class="beta-btn-mini" id="${prefix}-3d-anim-btn" aria-pressed="false" title="Reproduzir ou pausar animação 3D"><i class="fas fa-play" aria-hidden="true"></i> <span>Reproduzir</span></button>`
+      : '';
+    hostEl.innerHTML = `<div id="${prefix}-canvas-3d" class="three-canvas-slot" tabindex="0" role="application" aria-label="${ariaLabel}"></div><div class="three-stage-hud" role="toolbar" aria-label="Controles do palco 3D">${animHtml}${reprHtml}<button type="button" class="beta-btn-mini active" id="${prefix}-3d-labels-btn" aria-pressed="true" title="Alternar rótulos 3D (L)"><i class="fas fa-eye" aria-hidden="true"></i> Rótulos</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-cut-btn" aria-pressed="false" title="Corte transversal (C)" hidden><i class="fas fa-cut" aria-hidden="true"></i> Corte</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-spin-btn" aria-pressed="false" title="Auto-girar"><i class="fas fa-redo" aria-hidden="true"></i> Auto-girar</button><button type="button" class="beta-btn-mini" id="${prefix}-3d-reset-cam-btn" title="Resetar câmera (R)"><i class="fas fa-undo" aria-hidden="true"></i> Resetar câmera</button></div><div id="${prefix}-3d-tooltip" class="three-tooltip" hidden></div>`;
     hydrateIcons(hostEl);
     translateElementIfNeeded(hostEl);
     ensureNamespace?.('studios')?.then?.((ok) => { if (ok) translateElementIfNeeded(hostEl); });
@@ -88,6 +91,7 @@ export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 
   }
   return {
     canvasEl,
+    animBtn: hostEl.querySelector(`#${prefix}-3d-anim-btn`),
     reprSel: hostEl.querySelector(`#${prefix}-3d-repr`),
     colorSel: hostEl.querySelector(`#${prefix}-3d-color`),
     labelsBtn: hostEl.querySelector(`#${prefix}-3d-labels-btn`),
@@ -98,7 +102,7 @@ export function ensureStage3dShell(hostEl, { prefix = 'mol', ariaLabel = 'Palco 
   };
 }
 
-export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame, onThemeOrLevelChange, onLabelsChange, onCutawayChange, onFocusPresetCustom = null, overlayHost = null, prefix = 'mol' } = {}) {
+export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame, onThemeOrLevelChange, onLabelsChange, onCutawayChange, onAutoSpinChange, onFocusPresetCustom = null, overlayHost = null, prefix = 'mol' } = {}) {
   if (!hostEl || !isWebGLAvailable()) {
     onFallback?.('webgl_unavailable');
     return null;
@@ -225,7 +229,14 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     ? createAnnotationsLayer(overlayHost, {
       prefix,
       onSelectPin: (pin) => {
-        if (onPick) onPick({ kind: pin.detailKey, label: pin.label, title: pin.label, subtitle: pin.subtitle, body: pin.body, basicBody: pin.basicBody });
+        const level = readDetailLevel3d();
+        const title = (level === 'basic' && pin.basicLabel) ? pin.basicLabel : (pin.label || '');
+        const body = (level === 'basic' && pin.basicBody) ? pin.basicBody : (pin.body || '');
+        if (pin.detailKey && onPick) {
+          onPick({ kind: pin.detailKey, label: title, title, subtitle: pin.subtitle || '', body, basicBody: pin.basicBody });
+        } else if (title || body) {
+          annotations?.showInspector({ title, subtitle: pin.subtitle || '', body, colorHex: pin.colorHex || '' });
+        }
       },
       onFocusPreset: (f) => {
         if (onFocusPresetCustom && onFocusPresetCustom(f) === true) return;
@@ -284,7 +295,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     const usableFrac = Math.max(0.56, (viewH - 96) / Math.max(220, viewH));
     const distH = halfH / Math.tan((vFov * usableFrac) * 0.5);
     const distW = halfW / Math.tan((hFov * 0.86) * 0.5);
-    return Math.min(55, Math.max(3.8, Math.max(distH, distW) * 1.12 + halfD * 0.35));
+    return Math.min(120, Math.max(3.8, Math.max(distH, distW) * 1.12 + halfD * 0.35));
   };
 
   const syncTheme = () => {
@@ -325,8 +336,11 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
   const resize = () => {
     if (disposed) return;
     const rect = hostEl.getBoundingClientRect();
-    viewW = Math.max(240, Math.floor(rect.width || hostEl.clientWidth || 640));
-    viewH = Math.max(220, Math.floor(rect.height || hostEl.clientHeight || 340));
+    const nextW = Math.max(240, Math.min(3200, Math.floor(rect.width || hostEl.clientWidth || 640)));
+    const nextH = Math.max(220, Math.min(2000, Math.floor(rect.height || hostEl.clientHeight || 340)));
+    if (Math.abs(nextW - viewW) < 1 && Math.abs(nextH - viewH) < 1 && renderer.domElement.width > 0) return;
+    viewW = nextW;
+    viewH = nextH;
     const nextAspect = viewW / viewH;
     camera.aspect = nextAspect;
     camera.updateProjectionMatrix();
@@ -399,7 +413,10 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     canvas.setPointerCapture?.(e.pointerId);
     cam.inFocus = false;
-    cam.autoSpin = false;
+    if (cam.autoSpin) {
+      cam.autoSpin = false;
+      onAutoSpinChange?.(false);
+    }
     if (cam.pointers.size === 1) {
       cam.dragging = true;
       cam.dragMode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'rotate';
@@ -422,7 +439,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       if (cam.pinchDist > 0 && d > 0) {
         const minR = Math.max(2.2, sceneRadius * 0.45);
-        const maxR = Math.max(45, sceneRadius * 5.2);
+        const maxR = Math.max(120, sceneRadius * 5.2);
         cam.dst.radius = Math.max(minR, Math.min(maxR, cam.dst.radius * (cam.pinchDist / d)));
         userZoomed = true;
         requestRender();
@@ -476,7 +493,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     userZoomed = true;
     const factor = e.deltaY > 0 ? 1.1 : 0.91;
     const minR = Math.max(2.2, sceneRadius * 0.45);
-    const maxR = Math.max(45, sceneRadius * 5.2);
+    const maxR = Math.max(120, sceneRadius * 5.2);
     cam.dst.radius = Math.max(minR, Math.min(maxR, cam.dst.radius * factor));
     requestRender();
   };
@@ -486,7 +503,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
     cam.autoSpin = false;
     if (Array.isArray(target)) cam.dst.target.set(target[0] || 0, target[1] || 0, target[2] || 0);
     else if (target && typeof target.x === 'number') cam.dst.target.copy(target);
-    if (Number.isFinite(radius)) cam.dst.radius = Math.max(2.2, Math.min(60, radius));
+    if (Number.isFinite(radius)) cam.dst.radius = Math.max(2.2, Math.min(120, radius));
     if (Number.isFinite(theta)) {
       const diff = ((theta - cam.cur.theta + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
       cam.dst.theta = cam.cur.theta + diff;
@@ -772,7 +789,7 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       const dist = computeFitDistance(lastFitBox, cam.def.target);
       cam.def.radius = dist;
       if (!userZoomed) {
-        cam.target.radius = dist;
+        cam.dst.radius = dist;
         requestRender();
       }
     },
@@ -902,11 +919,12 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
 export function createToggleable3dController({
   viewBtn, stage3dEl, hideEl, prefix, ariaLabel, statusEl, buildScene, updateState = null, getTopologyKey = null, onFrame, onPick, onFocusPresetCustom = null, createMatBank,
   autoSpinDefault = false, getFitKey = null, preserveBtnText = false, btnText2d = '2D', btnText3d = '3D',
-  syncGlobal = true, singleToggle = false, stackBoth = false, onModeChange = null
+  syncGlobal = true, singleToggle = false, stackBoth = false, onModeChange = null, animToggle = null
 } = {}) {
   let mode = '2d';
   let autoSpin = Boolean(autoSpinDefault);
   let labelsVisible = true;
+  let isAnimPlaying = false;
   let shell = null;
   let stage = null;
   let matBank = null;
@@ -914,6 +932,16 @@ export function createToggleable3dController({
   let lastFitKey = null;
   let lastTopoKey = null;
   let disposedCtrl = false;
+  const resolvedAnimToggle = animToggle === true
+    ? {
+      getPlaying: () => isAnimPlaying,
+      onToggle: () => {
+        isAnimPlaying = !isAnimPlaying;
+        const g = stage?.getSceneGroup?.();
+        if (g?.userData) g.userData.playing = isAnimPlaying;
+      }
+    }
+    : animToggle;
 
   const useSegmented = Boolean(!singleToggle && viewBtn && hideEl && stage3dEl);
   const pair = useSegmented ? wrapDualStagePair(hideEl, stage3dEl, { stackBoth }) : null;
@@ -947,8 +975,9 @@ export function createToggleable3dController({
     const topoKey = getTopologyKey ? getTopologyKey(fullPayload) : null;
     const curGrp = stage.getSceneGroup?.();
     if (curGrp && updateState && topoKey !== null && topoKey === lastTopoKey) {
-      updateState(curGrp, fullPayload, THREE, matBank);
-      stage.refreshAnnotations?.(detailLevel);
+      const res = updateState(curGrp, fullPayload, THREE, matBank);
+      if (res === 'refresh') stage.refreshAnnotations?.(detailLevel);
+      else stage.markAnnotationsDirty?.();
       return;
     }
     const fitKey = getFitKey ? getFitKey(payload, detailLevel) : null;
@@ -956,14 +985,37 @@ export function createToggleable3dController({
     lastFitKey = fitKey;
     lastTopoKey = topoKey;
     const grp = buildScene(THREE, fullPayload, matBank);
+    if (grp?.userData && animToggle === true) grp.userData.playing = isAnimPlaying;
     stage.setSceneGroup(grp, { fit: effectiveFit, detailLevel });
     stage.setAutoSpin(autoSpin);
+  };
+
+  const syncAnimBtn = () => {
+    if (!shell?.animBtn || !resolvedAnimToggle) return;
+    const playing = Boolean(resolvedAnimToggle.getPlaying?.());
+    shell.animBtn.classList.toggle('active', playing);
+    shell.animBtn.setAttribute('aria-pressed', String(playing));
+    const sp = shell.animBtn.querySelector('span');
+    if (sp) sp.textContent = translateText(playing ? (resolvedAnimToggle.labelPause || 'Pausar') : (resolvedAnimToggle.labelPlay || 'Reproduzir'));
+    const ico = shell.animBtn.querySelector('i');
+    if (ico) {
+      ico.className = playing ? 'fas fa-pause' : 'fas fa-play';
+      delete ico.dataset.svgIcon;
+      hydrateIcons(shell.animBtn);
+    }
   };
 
   const ensureStageAndRender = () => {
     if (!stage3dEl) return;
     if (!shell) {
-      shell = ensureStage3dShell(stage3dEl, { prefix, ariaLabel });
+      shell = ensureStage3dShell(stage3dEl, { prefix, ariaLabel, showAnimToggle: Boolean(resolvedAnimToggle) });
+      if (shell.animBtn && resolvedAnimToggle) {
+        syncAnimBtn();
+        shell.animBtn.addEventListener('click', () => {
+          resolvedAnimToggle.onToggle?.();
+          syncAnimBtn();
+        });
+      }
       if (shell.spinBtn) {
         shell.spinBtn.classList.toggle('active', autoSpin);
         shell.spinBtn.setAttribute('aria-pressed', String(autoSpin));
@@ -998,6 +1050,11 @@ export function createToggleable3dController({
           labelsVisible = Boolean(vis);
           shell?.labelsBtn?.classList.toggle('active', labelsVisible);
           shell?.labelsBtn?.setAttribute('aria-pressed', String(labelsVisible));
+        },
+        onAutoSpinChange: (on) => {
+          autoSpin = Boolean(on);
+          shell?.spinBtn?.classList.toggle('active', autoSpin);
+          shell?.spinBtn?.setAttribute('aria-pressed', String(autoSpin));
         },
         onHover: (meta, cx, cy) => {
           const tip = shell?.tooltipEl;
@@ -1107,7 +1164,16 @@ export function createToggleable3dController({
     render: (payload, opts) => render(payload, opts || { fit: 'none' }),
     focusOn: (opts) => stage?.focusOn(opts),
     resize: () => stage?.resize(),
-    pause: () => stage?.pause(),
+    syncAnimBtn,
+    pause: () => {
+      if (animToggle === true && isAnimPlaying) {
+        isAnimPlaying = false;
+        const g = stage?.getSceneGroup?.();
+        if (g?.userData) g.userData.playing = false;
+        syncAnimBtn();
+      }
+      stage?.pause();
+    },
     exportPng: (file, caption) => Boolean(is3dVisible(mode) && stage?.exportPng(file, caption)),
     dispose: () => {
       if (!stage && !matBank && mode === '2d') return;

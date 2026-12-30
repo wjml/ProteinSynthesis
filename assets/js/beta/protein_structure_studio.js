@@ -298,8 +298,7 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
       fitKey = `pdb:${st.loadedPdb.title || ''}:${st.loadedPdb.residueCount || 0}`;
       group = buildPdb3dScene(THREE, st.loadedPdb, pdbOpts, matBank3d);
     } else {
-      const { model, ss, forces } = computeCurrentData();
-      const wildRes = getContext?.()?.wildProtein || null;
+      const { model, ss, forces, wildRes } = computeCurrentData();
       const protOpts = {
         model,
         ss,
@@ -545,6 +544,17 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
   };
 
   const togglePlay = () => {
+    if (st.loadedPdb && stage3d) {
+      st.pdbSpin = !st.pdbSpin;
+      stage3d.setAutoSpin(st.pdbSpin);
+      if (playBtn) {
+        playBtn.setAttribute('aria-pressed', String(st.pdbSpin));
+        playBtn.setAttribute('aria-label', st.pdbSpin ? 'Pausar' : 'Reproduzir');
+        playBtn.innerHTML = st.pdbSpin ? '<i class="fas fa-pause" aria-hidden="true"></i>' : '<i class="fas fa-play" aria-hidden="true"></i>';
+        hydrateIcons(playBtn);
+      }
+      return;
+    }
     if (st.playing) {
       stopAnim();
       syncThermalLoop();

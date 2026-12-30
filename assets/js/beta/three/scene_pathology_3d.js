@@ -235,14 +235,14 @@ export function buildPathology3dScene(THREE, opts = {}, matBank) {
     group.userData.cutawayOffset = 0.25;
     group.userData.annotations = isMut
       ? [
-        { id: 'cf-muc', anchor: [-2.0, memY + 1.45, 0], label: 'Muco Espesso (Sem CFTR)', basicLabel: 'Muco Espesso', colorHex: pal.warn, priority: 1 },
-        { id: 'cf-mut', anchor: [-0.45, -1.25, 0.3], label: 'CFTR ΔF508 + Ub (RE)', basicLabel: 'Proteína Retida', colorHex: pal.danger, priority: 1 },
-        { id: 'cf-prot', anchor: [2.15, -0.55, 0.2], label: 'Proteassomo 26S (ERAD)', colorHex: pal.warn, priority: 2 }
+        { id: 'cf-muc', anchor: [-2.0, memY + 1.15, 0], label: 'Muco Espesso (Sem CFTR)', basicLabel: 'Muco Espesso', colorHex: pal.warn, priority: 1 },
+        { id: 'cf-mut', anchor: [-0.45, -1.15, 0.3], label: 'CFTR ΔF508 + Ub (RE)', basicLabel: 'Proteína Retida', colorHex: pal.danger, priority: 1, visibleWhen: () => Boolean(group.userData.microGroup?.visible) },
+        { id: 'cf-prot', anchor: [2.15, -0.55, 0.2], label: 'Proteassomo 26S (ERAD)', colorHex: pal.warn, priority: 2, visibleWhen: () => Boolean(group.userData.microGroup?.visible) }
       ]
       : [
-        { id: 'cf-poro', anchor: [0, memY + 1.55, 0.2], label: 'Fluxo Cl⁻ (CFTR Ativo)', basicLabel: 'Íons Cl⁻ Saindo', colorHex: pal.success, priority: 1 },
-        { id: 'cf-mem', anchor: [-2.4, memY + 0.85, 0], label: 'Bicamada Lipídica', basicLabel: 'Membrana Celular', colorHex: pal.polar, priority: 1 },
-        { id: 'cf-nbd', anchor: [0.85, memY - 1.55, 0.2], label: 'NBD1/NBD2 + Domínio R', colorHex: pal.strandLead, priority: 2 }
+        { id: 'cf-poro', anchor: [0, memY + 1.15, 0.2], label: 'Fluxo Cl⁻ (CFTR Ativo)', basicLabel: 'Íons Cl⁻ Saindo', colorHex: pal.success, priority: 1, visibleWhen: () => Boolean(group.userData.microGroup?.visible) },
+        { id: 'cf-mem', anchor: [-2.4, memY + 0.65, 0], label: 'Bicamada Lipídica', basicLabel: 'Membrana Celular', colorHex: pal.polar, priority: 1 },
+        { id: 'cf-nbd', anchor: [0.85, memY - 1.25, 0.2], label: 'NBD1/NBD2 + Domínio R', colorHex: pal.strandLead, priority: 2, visibleWhen: () => Boolean(group.userData.microGroup?.visible) }
       ];
     group.userData.legend = [
       { label: 'Bicamada', colorHex: pal.polar },
@@ -402,8 +402,8 @@ export function buildPathology3dScene(THREE, opts = {}, matBank) {
   group.userData.macroGroup = rbc;
 
   group.userData.annotations = [
-    { id: 'sk-hb', anchor: [-2.35, 1.25, 0.2], label: isPolymer ? 'Fibras Desoxi-HbS (Val6)' : (isMut ? 'HbS Oxi (Estado R Solúvel)' : 'Tetrâmeros HbA Oxi (4 Hemes)'), basicLabel: isPolymer ? 'Fibras HbS' : 'Hemoglobina Livre', colorHex: isPolymer ? pal.danger : pal.accent, priority: 1 },
-    { id: 'sk-rbc', anchor: [2.55, 1.15, 0.2], label: isPolymer ? 'Hemácia em Foice' : 'Hemácia Bicôncava', colorHex: pal.danger, priority: 1 }
+    { id: 'sk-hb', anchor: [-2.35, 0.95, 0.2], label: isPolymer ? 'Fibras Desoxi-HbS (Val6)' : (isMut ? 'HbS Oxi (Estado R Solúvel)' : 'Tetrâmeros HbA Oxi (4 Hemes)'), basicLabel: isPolymer ? 'Fibras HbS' : 'Hemoglobina Livre', colorHex: isPolymer ? pal.danger : pal.accent, priority: 1, visibleWhen: () => Boolean(group.userData.microGroup?.visible) },
+    { id: 'sk-rbc', anchor: [2.55, 0.95, 0.2], label: isPolymer ? 'Hemácia em Foice' : 'Hemácia Bicôncava', colorHex: pal.danger, priority: 1 }
   ];
   group.userData.legend = [
     { label: 'Cadeias α', colorHex: pal.accent },
@@ -422,11 +422,17 @@ export function buildPathology3dScene(THREE, opts = {}, matBank) {
 export function updatePathology3dFrame(group, dt, now) {
   if (!group) return;
   const t = (now || 0) * 0.001;
-  if (group.userData.rbc) group.userData.rbc.rotation.y += dt * 0.28;
+  const safeDt = Math.min(0.05, Number(dt) || 0.016);
+  if (group.userData.rbc) group.userData.rbc.rotation.y += safeDt * 0.28;
   if (group.userData.clIons) {
     group.userData.clIons.forEach((ion, idx) => {
       const u = ((t * 0.45 + idx * 0.25) % 1);
       ion.position.y = -1.7 + u * 3.6;
     });
+  }
+  // Animação fisiológica contínua para CFTR ΔF508 (proteassomo/ubiquitina) e Talassemia (NMD/ribossomo)
+  if (!group.userData.rbc && !group.userData.clIons) {
+    if (group.userData.macroGroup) group.userData.macroGroup.rotation.y += safeDt * 0.32;
+    if (group.userData.microGroup) group.userData.microGroup.position.y = Math.sin(t * 1.8) * 0.08;
   }
 }

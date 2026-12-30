@@ -319,16 +319,16 @@ export function buildChromatin3dScene(THREE, opts = {}, matBank) {
   group.userData.impMarkers = impMarkers;
   group.userData.open = open;
 
-  const acAnchor = acMeshes[2]?.dot || acMeshes[0]?.dot;
-  const meAnchor = meMeshes[4] || meMeshes[0];
-  const h1Anchor = h1Meshes[4] || h1Meshes[0];
+  const acAnchor = acMeshes[0]?.dot;
+  const meAnchor = meMeshes[0];
+  const h1Anchor = h1Meshes[0];
   group.userData.annotations = [
-    { id: 'chr-nuc', anchor: centerNucObj || [0, 0.85, 0.2], offset: [0, 0.65, 0], label: 'Octâmero (147 pb)', basicLabel: 'Nucleossomo', colorHex: pal.accent, priority: 1 },
-    ...(acAnchor ? [{ id: 'chr-ac', anchor: acAnchor, visibleWhen: () => acMeshes.some((a) => a.grp.visible), label: 'Acetilação HAT (Ac)', basicLabel: 'Marca Ac (Abre)', colorHex: pal.success, priority: 1 }] : []),
-    ...(meAnchor ? [{ id: 'chr-me', anchor: meAnchor, visibleWhen: () => meMeshes.some((m) => m.visible), label: 'Metilação CpG (5mC)', basicLabel: 'Marca Me (Fecha)', colorHex: pal.danger, priority: 1 }] : []),
-    ...(h1Anchor ? [{ id: 'chr-h1', anchor: h1Anchor, visibleWhen: () => h1Meshes.some((h) => h.visible), label: 'Histona H1 (30 nm)', colorHex: pal.warn, priority: 2 }] : []),
-    ...(impAnnoAnchor ? [{ id: 'chr-imp', anchor: impAnnoAnchor, offset: [0, -1.05, 0.2], label: impAnnoLabel, colorHex: impAnnoColor, priority: 1 }] : []),
-    { id: 'chr-dir', anchor: nucGroups[0], offset: [-0.8, -0.75, 0], label: "DNA 5'→3'", colorHex: pal.strandLead, priority: 2, minLevel: 'intermediate' }
+    { id: 'chr-nuc', anchor: centerNucObj || [0, 0.65, 0.2], offset: [0, 0.45, 0], label: 'Octâmero (147 pb)', basicLabel: 'Nucleossomo', subtitle: 'Histonas H2A/H2B/H3/H4', body: 'Enrola 147 pb de DNA ao redor do octâmero de histonas regulando a acessibilidade gênica.', colorHex: pal.accent, priority: 1 },
+    ...(acAnchor ? [{ id: 'chr-ac', anchor: acAnchor, visibleWhen: () => acMeshes.some((a) => a.grp.visible), label: 'Acetilação HAT (Ac)', basicLabel: 'Marca Ac (Abre)', subtitle: 'Eucromatina ativa', body: 'Neutraliza cargas positivas das lisinas das histonas, afrouxando a fibra para transcrição.', colorHex: pal.success, priority: 1 }] : []),
+    ...(meAnchor ? [{ id: 'chr-me', anchor: meAnchor, visibleWhen: () => meMeshes.some((m) => m.visible), label: 'Metilação CpG (5mC)', basicLabel: 'Marca Me (Fecha)', subtitle: 'Silenciamento epigenético', body: 'Recruta proteínas leitoras (MeCP2/HDAC) compactando a cromatina em heterocromatina.', colorHex: pal.danger, priority: 1 }] : []),
+    ...(h1Anchor ? [{ id: 'chr-h1', anchor: h1Anchor, visibleWhen: () => h1Meshes.some((h) => h.visible), label: 'Histona H1 (30 nm)', subtitle: 'Compactação de fibra', body: 'Sela o DNA na entrada/saída do nucleossomo promovendo empacotamento em fibra de 30 nm.', colorHex: pal.warn, priority: 2 }] : []),
+    ...(impAnnoAnchor ? [{ id: 'chr-imp', anchor: impAnnoAnchor, offset: [0, -0.55, 0.2], label: impAnnoLabel, colorHex: impAnnoColor, priority: 1 }] : []),
+    { id: 'chr-dir', anchor: nucGroups[0], offset: [-0.35, -0.45, 0], label: "DNA 5'→3'", colorHex: pal.strandLead, priority: 2, minLevel: 'intermediate' }
   ];
   group.userData.legend = [
     { label: 'Histonas', colorHex: pal.accent },
@@ -456,9 +456,20 @@ export function updateChromatin3dState(group, opts = {}, THREE = null) {
   }
 }
 
-export function updateChromatin3dFrame(group, _dt, now) {
+export function updateChromatin3dFrame(group, dt, now) {
   if (!group) return;
   const t = (now || 0) * 0.001;
+  const safeDt = Math.min(0.05, Number(dt) || 0.016);
+  if (group.userData?.playing && group.userData._THREE) {
+    group.userData._playPhase = (group.userData._playPhase || 0) + safeDt * 0.85;
+    const pct = 50 + Math.sin(group.userData._playPhase) * 44;
+    updateChromatin3dState(group, {
+      opennessPct: pct,
+      acet: Math.round(pct),
+      meth: Math.round(100 - pct),
+      impKey: group.userData.impKey
+    }, group.userData._THREE);
+  }
   group.children.forEach((child) => {
     if (child.userData?.animRole === 'chromatin-fiber') {
       child.position.y = Math.sin(t * 1.1) * 0.06;
