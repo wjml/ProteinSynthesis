@@ -21,15 +21,15 @@ documentacao-interface.md
 build-simulator.mjs
 *.artifact.json
 
-# Testes (apenas artefatos gerados) e logs
+# Testes (apenas artefatos gerados) e evidencias visuais locais de QA
 tests/report/
 tests/test-results/
 tests/screenshots/
 playwright-report/
 test-results/
-audit/logs.json
-audit/screenshots/
-audit/relatorio-testes.md
+# PNGs 3x3/2x2 e manifests de QA visual ficam locais e linkados em docs/logs/v<N>.md
+docs/logs/evidence/
+audit/
 out*.txt
 debug*.txt
 a11y*.txt
