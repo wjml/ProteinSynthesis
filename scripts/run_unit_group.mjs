@@ -14,7 +14,7 @@ const ROOT = process.cwd();
 const UNIT_DIR = path.join(ROOT, 'tests', 'unit');
 
 export const GROUP_PATTERNS = {
-  bio: /(bio_and_replication|bioinformatics_properties|v126_translation|v149_nextgen|v150_wave3|v152_synbio|v153_splicing)/i,
+  bio: /(bio_and_replication|bioinformatics_properties|scientific_engines_properties|v126_translation|v149_nextgen|v150_wave3|v152_synbio|v153_splicing)/i,
   '3d': /(three|v190_3d|v191_animation|v192_all_scenes|v180_view_mode)/i,
   server: /(security_hardening|server_contract_security|v131_|v132_|v133_|v134_|v135_|v136_|v137_|v138_|v139_|v143_perf)/i,
   i18n: /(i18n)/i,

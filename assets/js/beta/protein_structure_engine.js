@@ -147,7 +147,7 @@ export function predictSecondaryStructure(input) {
   }
 
   const pctAlpha = Math.round((counts.alpha / n) * 100);
-  const pctBeta = Math.round((counts.beta / n) * 100);
+  const pctBeta = Math.min(100 - pctAlpha, Math.round((counts.beta / n) * 100));
   const pctTurnCoil = Math.max(0, 100 - pctAlpha - pctBeta);
 
   return {

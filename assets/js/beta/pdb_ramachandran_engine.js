@@ -132,10 +132,15 @@ export function parsePdbOrCif(rawText = '') {
         if (grpVal === 'HETATM') {
           const comp = iComp >= 0 ? toks[iComp] : 'HET';
           if (comp !== 'HOH' && hetAtoms.length < 80) {
-            hetAtoms.push({
-              name: toks[iAtom], resName: comp, chain: iChain >= 0 ? toks[iChain] : 'A',
-              x: Number.parseFloat(toks[iX]), y: Number.parseFloat(toks[iY]), z: Number.parseFloat(toks[iZ])
-            });
+            const hx = Number.parseFloat(toks[iX]);
+            const hy = Number.parseFloat(toks[iY]);
+            const hz = Number.parseFloat(toks[iZ]);
+            if (Number.isFinite(hx) && Number.isFinite(hy) && Number.isFinite(hz)) {
+              hetAtoms.push({
+                name: toks[iAtom], resName: comp, chain: iChain >= 0 ? toks[iChain] : 'A',
+                x: hx, y: hy, z: hz
+              });
+            }
           }
           continue;
         }

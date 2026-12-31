@@ -38,7 +38,7 @@
 - `assets/js/beta/linked_lens_bus.js` (154L) — exports: getActiveLensCodon, emitLensFocus, clearLensFocus, captureCodonRects, runFrameshiftFlip (+1)
 - `assets/js/beta/motion_springs.js` (138L) — exports: SPRING_PRESETS, createSpring, createStudioClock
 - `assets/js/beta/nextgen_synbio_studio.js` (482L) — exports: mountSynbioSubtab, mountRnaFoldingWidget, mountSplicingPwmSection, mountEvolutionMsaSection
-- `assets/js/beta/pdb_ramachandran_engine.js` (573L) — exports: parsePdbOrCif, computeRamachandranAngles, projectBackbone3d, renderPdbBackboneSvg
+- `assets/js/beta/pdb_ramachandran_engine.js` (578L) — exports: parsePdbOrCif, computeRamachandranAngles, projectBackbone3d, renderPdbBackboneSvg
 - `assets/js/beta/qrcode_svg.js` (341L) — exports: renderQrCodeSvg, encodeQrMatrix
 - `assets/js/beta/quiz_bank_static_clinical.js` (647L) — exports: STATIC_QUIZ_BANK_CLINICAL
 - `assets/js/beta/quiz_bank_static_core.js` (724L) — exports: STATIC_QUIZ_BANK_CORE
