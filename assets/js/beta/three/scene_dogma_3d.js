@@ -49,6 +49,32 @@ import {
 const SEQ_DNA = 'ATGGCCCTGTGGATGCGCCTCC';
 const COMP = { A: 'T', T: 'A', C: 'G', G: 'C' };
 
+function polylineLength(pts) {
+  let len = 0;
+  for (let i = 1; i < pts.length; i++) len += pts[i].distanceTo(pts[i - 1]);
+  return len;
+}
+
+function resamplePolylineUniform(T, pts, count) {
+  if (!pts || pts.length < 2 || count < 2) return pts || [];
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) {
+    cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+  }
+  const total = cum[cum.length - 1];
+  if (total < 1e-4) return [];
+  const out = [];
+  let seg = 0;
+  for (let k = 0; k < count; k++) {
+    const target = (k / (count - 1)) * total;
+    while (seg < cum.length - 2 && cum[seg + 1] < target) seg++;
+    const span = Math.max(1e-6, cum[seg + 1] - cum[seg]);
+    const t = clamp((target - cum[seg]) / span, 0, 1);
+    out.push(new T.Vector3().lerpVectors(pts[seg], pts[seg + 1], t));
+  }
+  return out;
+}
+
 export function getDogma3dCameraTarget(phaseIdx = 0) {
   const idx = clamp(Number(phaseIdx) || 0, 0, 4);
   if (idx <= 1) return -0.6;
@@ -176,12 +202,21 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
 
   // ── 4. HERO RNAm (bases nitrogenadas reais + Cap 5' + EJC + Poli-A) ───────
   const heroMrna = new THREE.Group();
-  const mrnaExon1Tube = new THREE.Mesh(new THREE.BufferGeometry(), matBank.rnaExon1);
+  const mrnaExon1Tube = new THREE.Mesh(new THREE.BufferGeometry(), matBank.rnaExon2);
   const mrnaIntronTube = new THREE.Mesh(new THREE.BufferGeometry(), matBank.rnaIntron);
   const mrnaExon2Tube = new THREE.Mesh(new THREE.BufferGeometry(), matBank.rnaExon2);
   const mrnaCap = buildCap5Group(THREE, matBank);
   const mrnaPolyA = new THREE.Mesh(new THREE.BufferGeometry(), matBank.basic);
+  const mrnaPolyABeads = [];
+  for (let k = 0; k < 5; k++) {
+    const ab = new THREE.Mesh(pool.sphereLow, matBank.bases.A);
+    ab.scale.setScalar(0.105);
+    ab.visible = false;
+    heroMrna.add(ab);
+    mrnaPolyABeads.push(ab);
+  }
   const ejcRing = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.045, 8, 18), matBank.atpGlow);
+  ejcRing.rotation.y = Math.PI / 2;
   ejcRing.visible = false;
   const mrnaPurInst = new THREE.InstancedMesh(pool.purinePlate, plateMat, 40);
   const mrnaPyrInst = new THREE.InstancedMesh(pool.pyrimidinePlate, plateMat, 40);
@@ -372,7 +407,7 @@ export function buildDogma3dScene(THREE, opts = {}, matBank) {
       heroDna, dnaN, dnaTopTube, dnaBotTube, leadSynthTube, lagSynthTube, tromboneTube, primerTubes, purInst, pyrInst, hbInst, poInst,
       helicase, dnaPol, dnaPolLag, topo, primase, ligase, ssbMeshes, dntpDots,
       rnaPol, spliceGroup, lariatTube, rtArc,
-      heroMrna, mrnaExon1Tube, mrnaIntronTube, mrnaExon2Tube, mrnaCap, mrnaPolyA, ejcRing, mrnaPurInst, mrnaPyrInst,
+      heroMrna, mrnaExon1Tube, mrnaIntronTube, mrnaExon2Tube, mrnaCap, mrnaPolyA, mrnaPolyABeads, ejcRing, mrnaPurInst, mrnaPyrInst,
       npcGroup, riboGroup, prokTwinRibo, trnaPool,
       heroPeptide, pepRibbon, pepBeads, pepN, partnerSub, pepHbInst, cryoShell, hbExtras, val6Marker,
       mrnaAnchor, pepTopAnchor
@@ -644,23 +679,37 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
   const mrnaExit = smoothstep(83.5, 87.5, p);
 
   if (p >= 27.2 && mrnaExit < 0.99) {
-    A.heroMrna.visible = true;
+    applyActorPresence(A.heroMrna, 1, mrnaExit, { basePos: [0, 0, 0], exitOffset: [-2.2, -2.0, 0] });
     const txBubX = ud._lastTxBubX ?? -0.6;
     const mPts = [];
     const segCount = 26;
-    // Transição espacial real: no Ato 2 RNAm fica acima do DNA (x ≈ -3.6..+1.8);
-    // no Ato 3 desliza 5'-Cap PRIMEIRO (ponta direita) através do NPC estacionário (x=-1.2) rumo ao Citoplasma (x=+1.8)!
-    const cytoShift = npcCrossT * 4.8 - riboSlideT * 2.2;
-    const cytoY = toLinear * (1 - smoothstep(52, 62, p)) * 1.95 + smoothstep(52, 62, p) * 0.25 - smoothstep(62, 66, p) * 0.72;
+    const hybGrow = smoothstep(0.0, 0.25, rnaGrow);
+    // Transição espacial contínua: Ato 2A emerge pelo canal traseiro da Pol II;
+    // Ato 2B/3/4 percorre a pista horizontal atravessando o NPC estacionário (x=-1.2) e o Ribossomo (x=+1.8).
+    const preSpan = isEuk ? 8.4 : 6.3;
+    const linCenter = -0.50 + npcCrossT * 3.85 - riboSlideT * 3.20;
+    const cytoY = toLinear * (1 - smoothstep(52, 62, p)) * 2.15 + smoothstep(52, 62, p) * 0.25 - smoothstep(62, 66, p) * 0.72;
     for (let i = 0; i <= segCount; i++) {
       const u = i / segCount; // u=0 ponta 5' (Cap 5' à esquerda), u=1 ponta 3' (Poli-A à direita)
-      // Saída limpa pelo canal traseiro da Pol II durante Ato 2 (zero colisão com jaws/DNA!)
-      const txX = (txBubX - 1.55) - (1 - u) * (4.4 * rnaGrow);
-      const txY = -0.15 + smoothstep(0.0, 0.28, 1 - u) * 1.2 + (1 - u) * (1.75 * rnaGrow) + Math.sin(u * Math.PI * 2.2) * 0.14;
-      const txZ = 0.58 + Math.sin(u * Math.PI) * 0.18;
-      // Fita linear orientada 5' Cap (esquerda) -> 3' Poli-A (direita), deslizando pelo NPC rumo ao Citoplasma!
-      const linX = -4.2 + u * 5.6 + cytoShift;
-      const linY = cytoY + Math.sin(u * Math.PI * 3) * 0.06;
+      const s = 1 - u; // s=0 na ponta 3' dentro da Pol II, s=1 na ponta 5'
+      let txX;
+      let txY;
+      let txZ;
+      if (s <= 0.16) {
+        const f = s / 0.16;
+        txX = txBubX + 0.35 - f * 1.45 * hybGrow;
+        txY = -0.22;
+        txZ = 0.24;
+      } else {
+        const v = (s - 0.16) / 0.84;
+        const clearOut = smoothstep(0.0, 0.22, v) * rnaGrow;
+        const liftUp = smoothstep(0.14, 1.0, v) * rnaGrow;
+        txX = (txBubX + 0.35 - 1.45 * hybGrow) - clearOut * 0.65 - v * (4.6 * rnaGrow);
+        txY = -0.22 * (1 - liftUp * 0.85) + liftUp * (2.20 + Math.sin(v * Math.PI * 2.0) * 0.12);
+        txZ = 0.24 + 0.42 * clearOut + Math.sin(v * Math.PI) * 0.14 * rnaGrow;
+      }
+      const linX = linCenter + (u - 0.5) * preSpan;
+      const linY = cytoY + Math.sin(u * Math.PI * 2.5) * 0.04;
       const linZ = 0.16;
       mPts.push(new T.Vector3(
         txX + (linX - txX) * toLinear,
@@ -669,67 +718,119 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
       ));
     }
 
-    const c1 = Math.floor(segCount * 0.34);
-    const c2 = Math.floor(segCount * 0.64);
-    const ex1 = mPts.slice(0, c1 + 1);
-    const ex2 = mPts.slice(c2);
+    const c1 = Math.floor(segCount * 0.35);
+    const c2 = Math.floor(segCount * 0.60);
     const pull = mPts[c2].clone().sub(mPts[c1]);
-    const ex1Slid = ex1.map((pt) => pt.clone().addScaledVector(pull, spliceT));
-    const activePts = spliceT > 0.7 ? [...ex1Slid, ...ex2] : mPts;
+    const ex1Slid = mPts.slice(0, c1 + 1).map((pt) => pt.clone().addScaledVector(pull, 0.5 * spliceT));
+    const ex2Slid = mPts.slice(c2).map((pt) => pt.clone().addScaledVector(pull, -0.5 * spliceT));
 
-    updateCurveTubeGeometry(T, A.mrnaExon1Tube, ex1Slid, 0.095, 22, 8);
-    updateCurveTubeGeometry(T, A.mrnaExon2Tube, ex2, 0.095, 22, 8);
-
-    if (isEuk && spliceT < 0.85) {
-      const intrPts = mPts.slice(c1, c2 + 1).map((pt, idx, arr) => {
-        const fu = arr.length > 1 ? idx / (arr.length - 1) : 0.5;
-        const pCur = pt.clone();
-        if (idx === 0) pCur.copy(ex1Slid[ex1Slid.length - 1]);
-        else if (idx === arr.length - 1) pCur.copy(ex2[0]);
-        else {
-          pCur.addScaledVector(pull, spliceT * (1 - fu));
-          pCur.y += Math.sin(fu * Math.PI) * (0.28 + spliceT * 1.15);
-          pCur.z += Math.sin(fu * Math.PI) * 0.25 * spliceT;
-        }
-        return pCur;
-      });
-      updateCurveTubeGeometry(T, A.mrnaIntronTube, intrPts, 0.088 * (1 - spliceT * 0.35), 14, 7);
-    } else {
-      A.mrnaIntronTube.visible = false;
-    }
-
-    // Bases nitrogenadas reais ao longo de toda a fita de RNAm (gira suavemente de -Y no Ato 2 para +Y voltado aos anticódons no Ato 4!)
+    // Bases nitrogenadas reais ao longo da fita de RNAm (gira suavemente de -Y no Ato 2 para +Y no Ato 4!)
     const rnaSeq = ud.activeDna.replace(/T/g, 'U');
     const flipAngle = Math.PI * smoothstep(52.0, 64.0, p);
     const mrnaBaseNormal = new T.Vector3(0, -Math.cos(flipAngle), Math.sin(flipAngle) * 0.85 + 0.22).normalize();
-    updateSingleStrandBases(T, A.mrnaPurInst, A.mrnaPyrInst, activePts, rnaSeq, ud.baseColMap, {
-      maxBases: Math.min(28, Math.max(6, Math.round(24 * rnaGrow))),
+    const baseOpts = {
       toothLenPur: 0.30,
       toothLenPyr: 0.22,
+      thickness: 0.08,
+      widthPur: 0.21,
+      widthPyr: 0.16,
       normalDir: mrnaBaseNormal
-    });
+    };
+
+    const placeUniformBases = (pts, seq, opts = {}) => {
+      const len = polylineLength(pts);
+      if (len < 0.28) {
+        if (opts.clearFirst !== false) {
+          return updateSingleStrandBases(T, A.mrnaPurInst, A.mrnaPyrInst, [], '', ud.baseColMap, opts);
+        }
+        return { purIdx: opts.purOffset || 0, pyrIdx: opts.pyrOffset || 0 };
+      }
+      const maxBases = opts.maxBases ?? Math.min(28, Math.max(2, Math.round(len / 0.32)));
+      const uniformPts = resamplePolylineUniform(T, pts, Math.max(2, maxBases * 2));
+      return updateSingleStrandBases(T, A.mrnaPurInst, A.mrnaPyrInst, uniformPts, seq, ud.baseColMap, {
+        ...baseOpts,
+        ...opts,
+        maxBases
+      });
+    };
+
+    if (!isEuk) {
+      updateCurveTubeGeometry(T, A.mrnaExon1Tube, mPts, 0.10, 44, 8);
+      A.mrnaExon2Tube.visible = false;
+      A.mrnaIntronTube.visible = false;
+      placeUniformBases(mPts, rnaSeq, { maxBases: Math.min(28, Math.max(2, Math.round(polylineLength(mPts) / 0.32))) });
+    } else if (spliceT >= 0.95) {
+      const maturePts = [...ex1Slid, ...ex2Slid.slice(1)];
+      updateCurveTubeGeometry(T, A.mrnaExon1Tube, maturePts, 0.10, 44, 8);
+      A.mrnaExon2Tube.visible = false;
+      A.mrnaIntronTube.visible = false;
+      placeUniformBases(maturePts, rnaSeq, { maxBases: Math.min(26, Math.max(6, Math.round(polylineLength(maturePts) / 0.32))) });
+    } else if (spliceT < 0.02) {
+      updateCurveTubeGeometry(T, A.mrnaExon1Tube, ex1Slid, 0.10, 22, 8);
+      updateCurveTubeGeometry(T, A.mrnaIntronTube, mPts.slice(c1, c2 + 1), 0.092, 16, 8);
+      updateCurveTubeGeometry(T, A.mrnaExon2Tube, ex2Slid, 0.10, 22, 8);
+      placeUniformBases(mPts, rnaSeq, { maxBases: Math.min(28, Math.max(2, Math.round(polylineLength(mPts) / 0.32))) });
+    } else {
+      updateCurveTubeGeometry(T, A.mrnaExon1Tube, ex1Slid, 0.10, 22, 8);
+      updateCurveTubeGeometry(T, A.mrnaExon2Tube, ex2Slid, 0.10, 22, 8);
+      if (spliceT < 0.85) {
+        const intrPts = mPts.slice(c1, c2 + 1).map((pt, idx, arr) => {
+          const fu = arr.length > 1 ? idx / (arr.length - 1) : 0.5;
+          const pCur = pt.clone();
+          if (idx === 0) pCur.copy(ex1Slid[ex1Slid.length - 1]);
+          else if (idx === arr.length - 1) pCur.copy(ex2Slid[0]);
+          else {
+            pCur.addScaledVector(pull, (0.5 - fu) * spliceT);
+            pCur.y += Math.sin(fu * Math.PI) * (0.28 + spliceT * 1.15);
+            pCur.z += Math.sin(fu * Math.PI) * 0.25 * spliceT;
+          }
+          return pCur;
+        });
+        updateCurveTubeGeometry(T, A.mrnaIntronTube, intrPts, 0.092 * (1 - spliceT * 0.3), 16, 8);
+      } else {
+        A.mrnaIntronTube.visible = false;
+      }
+      const n1 = Math.min(12, Math.max(2, Math.round(polylineLength(ex1Slid) / 0.33)));
+      const n2 = Math.min(14, Math.max(2, Math.round(polylineLength(ex2Slid) / 0.33)));
+      const r1 = placeUniformBases(ex1Slid, rnaSeq, {
+        clearFirst: false, purOffset: 0, pyrOffset: 0, maxBases: n1
+      });
+      const rnaSeq2 = rnaSeq.slice(n1 % rnaSeq.length) + rnaSeq;
+      placeUniformBases(ex2Slid, rnaSeq2, {
+        clearFirst: true, purOffset: r1.purIdx, pyrOffset: r1.pyrIdx, maxBases: n2
+      });
+    }
 
     const capPt = ex1Slid[0];
-    const tail3Pt = ex2[ex2.length - 1];
-    A.mrnaAnchor.position.copy(ex2[Math.floor(ex2.length * 0.5)]);
+    const tail3Pt = ex2Slid[ex2Slid.length - 1];
+    A.mrnaAnchor.position.copy(ex2Slid[Math.floor(ex2Slid.length * 0.5)]);
     const capShow = isEuk ? smoothstep(30.5, 33.0, p) : 0;
-    applyActorPresence(A.mrnaCap, capShow, mrnaExit, { basePos: [capPt.x, capPt.y, capPt.z] });
+    applyActorPresence(A.mrnaCap, capShow, 0, { basePos: [capPt.x, capPt.y, capPt.z] });
     if (A.ejcRing) {
-      A.ejcRing.visible = isEuk && spliceT > 0.78 && mrnaExit < 0.5;
-      if (A.ejcRing.visible) A.ejcRing.position.copy(ex2[0]);
+      A.ejcRing.visible = isEuk && spliceT > 0.78 && p < 72 && mrnaExit < 0.5;
+      if (A.ejcRing.visible) A.ejcRing.position.copy(ex2Slid[0]);
     }
     if (polyAGrow > 0.05) {
-      const pEnd = tail3Pt.clone().add(new T.Vector3(1.35 * polyAGrow, 0, 0));
-      updateCurveTubeGeometry(T, A.mrnaPolyA, [tail3Pt.clone(), pEnd], 0.085, 10, 7);
+      const pMid = tail3Pt.clone().add(new T.Vector3(0.75 * polyAGrow, 0, 0));
+      const pEnd = tail3Pt.clone().add(new T.Vector3(1.50 * polyAGrow, 0, 0));
+      updateCurveTubeGeometry(T, A.mrnaPolyA, [tail3Pt.clone(), pMid, pEnd], 0.095, 14, 8);
+      const polyCurve = new T.CatmullRomCurve3([tail3Pt.clone(), pMid, pEnd]);
+      const beadOff = mrnaBaseNormal.clone().multiplyScalar(0.18);
+      A.mrnaPolyABeads?.forEach((ab, idx) => {
+        const u = (idx + 1) / (A.mrnaPolyABeads.length + 1);
+        ab.visible = polyAGrow > 0.20;
+        if (ab.visible) ab.position.copy(polyCurve.getPoint(u)).add(beadOff);
+      });
     } else {
       A.mrnaPolyA.visible = false;
+      A.mrnaPolyABeads?.forEach((ab) => { ab.visible = false; });
     }
 
     // Spliceossomo bi-lobado + Lariat em gota ancorado dinamicamente na junção deslizante Éxon 1–Éxon 2
     if (isEuk) {
       const spEnter = smoothstep(42.2, 44.0, p);
       const spExit = smoothstep(48.5, 51.2, p);
-      const spAnchor = new T.Vector3().lerpVectors(ex1Slid[ex1Slid.length - 1], ex2[0], 0.5);
+      const spAnchor = new T.Vector3().lerpVectors(ex1Slid[ex1Slid.length - 1], ex2Slid[0], 0.5);
       applyActorPresence(A.spliceGroup, spEnter, spExit, {
         basePos: [spAnchor.x, spAnchor.y + 0.55 + spliceT * 0.45, spAnchor.z + 0.16],
         enterOffset: [0, 1.1, 0.25],
@@ -741,6 +842,7 @@ export function updateDogma3dState(group, opts = {}, THREE = null, matBank = nul
     }
   } else {
     A.heroMrna.visible = false;
+    A.mrnaPolyABeads?.forEach((ab) => { ab.visible = false; });
     A.spliceGroup.visible = false;
     updateSingleStrandBases(T, A.mrnaPurInst, A.mrnaPyrInst, [], '', ud.baseColMap);
   }

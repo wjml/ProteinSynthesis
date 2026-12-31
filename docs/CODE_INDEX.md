@@ -1,4 +1,4 @@
-# Indice Compacto de Codigo — ProteinSynthesis 3.0 (v193)
+# Indice Compacto de Codigo — ProteinSynthesis 3.0 (v194)
 
 > **Nivel 1.5 (sob demanda):** gerado por `npm run context:index`. Use para localizar modulos e exports sem varrer o repositorio.
 
@@ -64,7 +64,7 @@
 
 ## Estudios 2D (17)
 - `assets/js/beta/advanced_genomics_renderers.js` (818L) — exports: renderOperonsSvg, renderRepairSvg, renderEpigeneticsSvg, renderNmdSvg, renderPgxSvg (+2)
-- `assets/js/beta/dogma_central_renderer.js` (1055L) — exports: buildDogmaSceneLayers
+- `assets/js/beta/dogma_central_renderer.js` (1104L) — exports: buildDogmaSceneLayers
 - `assets/js/beta/dogma_central_studio.js` (1026L) — exports: initDogmaCentralStudio
 - `assets/js/beta/nextgen_synbio_svg_renderers.js` (498L) — exports: renderRnaFoldingSvg, renderCaiProfileSvg, renderGoldenGatePlasmidSvg, renderSplicingTrackSvg, renderEvolutionMsaSvg
 - `assets/js/beta/protein_structure_engine.js` (381L) — exports: CHOU_FASMAN, normalizeResidues, PROTEIN_STRUCTURE_PRESETS, predictSecondaryStructure, analyzeTertiaryForces (+1)
@@ -98,7 +98,7 @@
 - `assets/js/beta/three/scene_crispr_3d.js` (509L) — exports: getCrispr3dTopologyKey, updateCrispr3dState, buildCrispr3dScene, updateCrispr3dFrame
 - `assets/js/beta/three/scene_dna_helix_3d.js` (796L) — exports: getReplication3dTopologyKey, buildReplication3dScene, updateReplication3dState, updateReplication3dFrame
 - `assets/js/beta/three/scene_dna_repair_3d.js` (314L) — exports: getDnaRepair3dTopologyKey, updateDnaRepair3dState, buildDnaRepair3dScene, updateDnaRepair3dFrame
-- `assets/js/beta/three/scene_dogma_3d.js` (963L) — exports: getDogma3dCameraTarget, getDogma3dTopologyKey, buildDogma3dScene, updateDogma3dState, updateDogma3dFrame
+- `assets/js/beta/three/scene_dogma_3d.js` (1065L) — exports: getDogma3dCameraTarget, getDogma3dTopologyKey, buildDogma3dScene, updateDogma3dState, updateDogma3dFrame
 - `assets/js/beta/three/scene_operon_3d.js` (488L) — exports: getOperon3dTopologyKey, updateOperon3dState, buildOperon3dScene, updateOperon3dFrame
 - `assets/js/beta/three/scene_pathology_3d.js` (438L) — exports: getPathology3dTopologyKey, updatePathology3dState, buildPathology3dScene, updatePathology3dFrame
 - `assets/js/beta/three/scene_pdb_3d.js` (544L) — exports: getPdb3dTopologyKey, buildPdb3dScene, updatePdb3dState, highlightPdbResidue

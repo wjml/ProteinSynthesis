@@ -259,6 +259,9 @@ export function buildDogmaSceneLayers({
   emitHelixRibbon(ptsRep, true, 'var(--tpl-top)', dnaBackParts, haloParts, dnaFrontParts, { flatKey: 'openEnv', widths: [3.6, 4.2, 4.9, 5.5] });
   emitHelixRibbon(ptsRep, false, 'var(--tpl-bot)', dnaBackParts, haloParts, dnaFrontParts, { flatKey: 'openEnv', widths: [3.6, 4.2, 4.9, 5.5] });
 
+  const leadEndX = Math.min(repX1, Math.max(repX0 + 8, forkX - 8));
+  const lagEndX = Math.min(repX1, Math.max(repX0 + 8, forkX - 14));
+
   for (let i = 0; i < repCols; i++) {
     const bx = repX0 + 14 + i * repPitch;
     if (bx > repX1 - 8) break;
@@ -269,9 +272,10 @@ export function buildDogmaSceneLayers({
     const topB = COMP_DNA[botB] || 'T';
     // 1 fosfato unificado entre bases (ligação fosfodiéster real, como nos Estúdios 1 e 2)
     if (i > 0) {
-      const pPos = sampleLinear(ptsRep, repX0, 4, bx - repPitch * 0.5);
+      const px = bx - repPitch * 0.5;
+      const pPos = sampleLinear(ptsRep, repX0, 4, px);
       emitBackbonePhosphates(dnaBackParts, dnaFrontParts, {
-        x: bx - repPitch * 0.5,
+        x: px,
         yTop: pPos.yTop,
         yBot: pPos.yBot,
         frontTop: pPos.openEnv > 0.42 || pPos.dTop >= 0,
@@ -279,6 +283,15 @@ export function buildDogmaSceneLayers({
         r: 2.3,
         strokeWidth: 1.25
       });
+      if (sp.openEnv > 0.45 && forkVis > 0.04) {
+        const dPhOp = (0.94 * sp.openEnv * forkVis).toFixed(2);
+        if (px <= leadEndX) {
+          dnaFrontParts.push(`<circle cx="${px.toFixed(1)}" cy="122" r="2.2" fill="var(--surface)" stroke="var(--strand-lead)" stroke-width="1.25" opacity="${dPhOp}"/>`);
+        }
+        if (px <= lagEndX && (i % 4 !== 0 || rT > 0.95)) {
+          dnaFrontParts.push(`<circle cx="${px.toFixed(1)}" cy="106" r="2.2" fill="var(--surface)" stroke="var(--strand-lag)" stroke-width="1.25" opacity="${dPhOp}"/>`);
+        }
+      }
     }
     if (sp.openEnv > 0.45) {
       emitContouredBase(rungsParts, {
@@ -289,15 +302,17 @@ export function buildDogmaSceneLayers({
         x: bx, span: [spL.yBot, sp.yBot, spR.yBot], yTip: sp.yBot - 12.8, relief: 3.1, hw: 6.4, sgn: -1,
         base: botB, col: BASE_COLORS[botB], opacity: 0.98, fontSize: 7.5
       });
-      emitContouredBase(rungsParts, {
-        x: bx, span: [122, 122, 122], yTip: 133.5, relief: 2.8, hw: 6.0, sgn: 1,
-        base: topB, col: BASE_COLORS[topB], opacity: 0.94 * sp.openEnv, fontSize: 7.5
-      });
-      if (i % 4 !== 3 || rT > 0.95) {
+      if (bx <= leadEndX + 2) {
+        emitContouredBase(rungsParts, {
+          x: bx, span: [122, 122, 122], yTip: 133.5, relief: 2.8, hw: 6.2, sgn: 1,
+          base: topB, col: BASE_COLORS[topB], opacity: 0.94 * sp.openEnv, fontSize: 7.5
+        });
+      }
+      if (bx <= lagEndX + 2 && (i % 4 !== 3 || rT > 0.95)) {
         const isPrimer = i % 4 === 2 && rT < 0.95;
         const lagB = isPrimer && botB === 'T' ? 'U' : botB;
         emitContouredBase(rungsParts, {
-          x: bx, span: [106, 106, 106], yTip: 94.5, relief: 2.8, hw: 5.8, sgn: -1,
+          x: bx, span: [106, 106, 106], yTip: 94.5, relief: 2.8, hw: 6.2, sgn: -1,
           base: lagB, col: BASE_COLORS[lagB], isPrimerHighlight: isPrimer, opacity: 0.90 * sp.openEnv, fontSize: 7.5
         });
       }
@@ -341,15 +356,13 @@ export function buildDogmaSceneLayers({
   }
   if (forkVis > 0.04) {
     const helX = Math.min(repX1 - 6, forkX + 6);
-    const leadEndX = Math.min(repX1, Math.max(repX0 + 8, forkX - 8));
-    const lagEndX = Math.min(repX1, Math.max(repX0 + 8, forkX - 14));
     const helSlide = edgeSlideTransform({ enterT: forkVis, exitT: smoothstep(20.5, 24, p), fromX: -72, toX: 86 });
     const polSlide = edgeSlideTransform({ enterT: smoothstep(0.10, 0.30, rT), exitT: smoothstep(21, 24, p), fromY: 48, toX: 52, toY: 36 });
     const topoSlide = edgeSlideTransform({ enterT: forkVis, exitT: smoothstep(repX1 - 86, repX1 - 44, forkX), fromX: 80, fromY: -55, toX: 110, toY: -25 });
     dnaFrontParts.push(
       `<g opacity="${forkVis.toFixed(2)}">`,
-      `<line x1="${repX0}" y1="122" x2="${leadEndX.toFixed(1)}" y2="122" stroke="var(--strand-lead)" stroke-width="3.2" stroke-linecap="round"/>`,
-      `<line x1="${repX0}" y1="106" x2="${lagEndX.toFixed(1)}" y2="106" stroke="var(--strand-lag)" stroke-width="2.6" stroke-dasharray="${rT > 0.95 ? 'none' : '14 6'}" stroke-linecap="round"/>`
+      `<line x1="${repX0}" y1="122" x2="${leadEndX.toFixed(1)}" y2="122" stroke="var(--strand-lead)" stroke-width="4.9" opacity="0.94" stroke-linecap="round"/>`,
+      `<line x1="${repX0}" y1="106" x2="${lagEndX.toFixed(1)}" y2="106" stroke="var(--strand-lag)" stroke-width="4.9" opacity="0.94" stroke-dasharray="${rT > 0.95 ? 'none' : '14 9'}" stroke-linecap="round"/>`
     );
     if (leadEndX > repX0 + 36 && polSlide.op > 0.05) {
       dnaFrontParts.push(`<g transform="${polSlide.transform}" opacity="${polSlide.opacity}">`);
@@ -475,6 +488,21 @@ export function buildDogmaSceneLayers({
   emitHelixRibbon(ptsTx, true, 'var(--tpl-top)', dnaBackParts, haloParts, dnaFrontParts, { flatKey: 'bubEnv', widths: [3.4, 4.0, 4.7, 5.2] });
   emitHelixRibbon(ptsTx, false, 'var(--tpl-bot)', dnaBackParts, haloParts, dnaFrontParts, { flatKey: 'bubEnv', widths: [3.4, 4.0, 4.7, 5.2] });
 
+  const geneFirstX = txX0 + 14;
+  const geneLastX = txX0 + 14 + (txCols - 1) * repPitch;
+  const rnaSynthT = smoothstep(25.6, 40.2, p);
+  const rnaHeadX = geneFirstX + rnaSynthT * Math.max(0, geneLastX - geneFirstX);
+  const exitAnchorX = txPolX - 22;
+  const yRna = txMidY + 1;
+  const yExitBase = 294;
+  const yRnaAt = (x) => {
+    if (x >= exitAnchorX) return yRna;
+    const tExit = smoothstep(exitAnchorX - 52, exitAnchorX, x);
+    const wave = 3.0 * Math.sin((x - txX0) * 0.085) * (1 - tExit);
+    return (yExitBase + wave) * (1 - tExit) + yRna * tExit;
+  };
+  const exitedRnaBases = [];
+
   for (let i = 0; i < txCols; i++) {
     const bx = txX0 + 14 + i * repPitch;
     if (bx > txX1 - 8) break;
@@ -497,26 +525,30 @@ export function buildDogmaSceneLayers({
       });
     }
     if (sp.bubEnv > 0.42) {
-      const yRna = txMidY + 1;
       emitContouredBase(rungsParts, {
         x: bx, span: [spL.yTop, sp.yTop, spR.yTop], yTip: sp.yTop + 11.2, relief: 2.7, hw: 6.0, sgn: 1,
         base: cb, col: BASE_COLORS[cb], opacity: 0.92, fontSize: 7.5
       });
-      emitContouredBase(rungsParts, {
-        x: bx, span: [yRna, yRna, yRna], yTip: yRna + 11.5, relief: 2.7, hw: 6.0, sgn: 1,
-        base: rb, col: BASE_COLORS[rb], opacity: 0.98, fontSize: 7.5
-      });
+      if (bx <= rnaHeadX + 4 && bx >= exitAnchorX - 4) {
+        const rnaIn = smoothstep(bx - 12, bx + 2, rnaHeadX);
+        if (rnaIn > 0.04) {
+          emitContouredBase(rungsParts, {
+            x: bx, span: [yRna, yRna, yRna], yTip: yRna + 11.5, relief: 2.7, hw: 6.0, sgn: 1,
+            base: rb, col: BASE_COLORS[rb], opacity: 0.98 * rnaIn, fontSize: 7.5
+          });
+          emitHBondDots(rungsParts, { x: bx, yCenter: (yRna + sp.yBot) * 0.5, hbCount: (tb === 'A' || tb === 'T') ? 2 : 3, opacity: 0.72 * rnaIn, radius: 0.95, spacing: 2.3 });
+          if (i === mutIdx) {
+            rnaParts.push(
+              `<circle cx="${bx}" cy="${(yRna - 8).toFixed(1)}" r="4.6" fill="var(--danger)" stroke="var(--surface)" stroke-width="0.9" opacity="${rnaIn.toFixed(2)}"/>`,
+              `<text x="${bx}" y="${(yRna - 5.5).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="var(--on-danger)" opacity="${rnaIn.toFixed(2)}">★</text>`
+            );
+          }
+        }
+      }
       emitContouredBase(rungsParts, {
         x: bx, span: [spL.yBot, sp.yBot, spR.yBot], yTip: sp.yBot - 11.5, relief: 2.7, hw: 6.0, sgn: -1,
         base: tb, col: BASE_COLORS[tb], opacity: 0.94, fontSize: 7.5
       });
-      emitHBondDots(rungsParts, { x: bx, yCenter: (yRna + sp.yBot) * 0.5, hbCount: (tb === 'A' || tb === 'T') ? 2 : 3, opacity: 0.72, radius: 0.95, spacing: 2.3 });
-      if (i === mutIdx) {
-        rnaParts.push(
-          `<circle cx="${bx}" cy="${(yRna - 8).toFixed(1)}" r="4.6" fill="var(--danger)" stroke="var(--surface)" stroke-width="0.9"/>`,
-          `<text x="${bx}" y="${(yRna - 5.5).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="var(--on-danger)">★</text>`
-        );
-      }
     } else {
       const gapY = sp.yBot - sp.yTop;
       const absGap = Math.abs(gapY);
@@ -538,37 +570,54 @@ export function buildDogmaSceneLayers({
         }
       }
     }
+    if (bubOpen > 0.08 && bx < exitAnchorX - 4 && bx <= rnaHeadX + 2) {
+      exitedRnaBases.push({ bx, rb, i });
+    }
   }
 
-  // Cauda ssRNA emergente durante a Transcrição (p = 25 → 42); ao terminar, desce para a pista de Splicing (y = 334)!
+  // Cauda ssRNA crescendo progressivamente 5'→3' (ponta 5' fixa à esquerda, zero arraste elástico!)
   if (bubOpen > 0.08) {
-    const rnaHeadX = txPolX + 16;
-    const rnaExitX = Math.max(76, txPolX - 24);
-    const tailTipX = Math.max(66, rnaExitX - 32 - txT * 185);
-    const tailP0 = [rnaExitX, txMidY + 1];
-    const tailP1 = [(rnaExitX + tailTipX) * 0.5, txMidY + 26];
-    const tailP2 = [tailTipX, 294];
+    const tailStartX = geneFirstX - 6;
+    const rnaTipRight = Math.max(tailStartX + 4, rnaHeadX + 4);
+    const rnaPathPts = [];
+    for (let x = tailStartX; x <= rnaTipRight; x += 4) {
+      rnaPathPts.push([x, yRnaAt(x)]);
+    }
+    const lastX = rnaPathPts[rnaPathPts.length - 1]?.[0] ?? tailStartX;
+    if (lastX < rnaTipRight - 0.5) {
+      rnaPathPts.push([rnaTipRight, yRnaAt(rnaTipRight)]);
+    }
+    const rnaD = `M ${rnaPathPts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')}`;
     rnaParts.push(
       `<g opacity="${bubOpen.toFixed(2)}">`,
-      `<path d="M ${rnaHeadX.toFixed(1)} ${(txMidY + 1).toFixed(1)} H ${rnaExitX.toFixed(1)} Q ${tailP1[0].toFixed(1)} ${tailP1[1].toFixed(1)}, ${tailP2[0].toFixed(1)} ${tailP2[1].toFixed(1)}" fill="none" stroke="var(--base-u)" stroke-width="3.6" stroke-linecap="round"/>`
+      `<path d="${rnaD}" fill="none" stroke="var(--surface)" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+      `<path d="${rnaD}" fill="none" stroke="var(--base-u)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>`
     );
-    const tailBaseCount = Math.max(2, Math.min(6, Math.round(2 + txT * 4)));
-    for (let k = 1; k <= tailBaseCount; k++) {
-      const u = k / (tailBaseCount + 0.6);
-      const pt = evalQuad(tailP0, tailP1, tailP2, u);
-      const rb = mrna[(k - 1) % mrna.length] || 'A';
+    exitedRnaBases.forEach(({ bx, rb, i }, idx) => {
+      const ry = yRnaAt(bx);
+      const deg = Math.max(-42, Math.min(42, (Math.atan2(yRnaAt(bx + 3) - yRnaAt(bx - 3), 6) * 180) / Math.PI));
+      if (idx > 0) {
+        const px = bx - repPitch * 0.5;
+        rnaParts.push(`<circle cx="${px.toFixed(1)}" cy="${yRnaAt(px).toFixed(1)}" r="2.1" fill="var(--surface)" stroke="var(--base-u)" stroke-width="1.25"/>`);
+      }
       emitLocalRotatedBase(rnaParts, {
-        x: pt.x, yAttach: pt.y, angleDeg: pt.angleDeg + 180,
-        hLen: 9.0, relief: 2.3, hw: 4.8, sgn: -1,
-        base: rb, col: BASE_COLORS[rb], opacity: 0.96, fontSize: 7.5
+        x: bx, yAttach: ry, angleDeg: deg,
+        hLen: 9.8, relief: 2.5, hw: 5.4, sgn: 1,
+        base: rb, col: BASE_COLORS[rb], opacity: 0.96, fontSize: 7.5, maxAngle: 42
       });
-    }
+      if (i === mutIdx) {
+        rnaParts.push(
+          `<circle cx="${bx}" cy="${(ry - 8).toFixed(1)}" r="4.6" fill="var(--danger)" stroke="var(--surface)" stroke-width="0.9"/>`,
+          `<text x="${bx}" y="${(ry - 5.5).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="var(--on-danger)">★</text>`
+        );
+      }
+    });
     if (isEuk) {
       const capSlide = edgeSlideTransform({ enterT: smoothstep(28, 33, p), fromY: -42 });
       if (capSlide.op > 0.05) {
         rnaParts.push(`<g transform="${capSlide.transform}" opacity="${capSlide.opacity}">`);
         emit3dSphere(rnaParts, {
-          cx: tailP2[0] - 8, cy: tailP2[1], r: 8.6,
+          cx: tailStartX - 8, cy: yRnaAt(tailStartX), r: 8.6,
           fill: 'url(#dg3d-bead-topo)', label: isBasic ? 'Cap' : 'm⁷G',
           ink: 'var(--on-enz-topo)', fontSize: 7.5, shadowFilter: 'url(#dg3d-shadow)'
         });

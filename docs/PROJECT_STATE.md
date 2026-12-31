@@ -1,11 +1,11 @@
 # Estado do Projeto — ProteinSynthesis 3.0
 
-> **Cold-Start (Nivel 0, `< 800` tokens):** leia primeiro este arquivo. Sob demanda (Nivel 1/1.5): [docs/CODE_INDEX.md](CODE_INDEX.md) (modulos/exports), [docs/DOM_IDS_MAP.md](DOM_IDS_MAP.md) (IDs de `beta.html`), [docs/PITFALLS.md](PITFALLS.md) (armadilhas), [docs/logs/INDEX.md](logs/INDEX.md) e [docs/logs/v193.md](logs/v193.md).
+> **Cold-Start (Nivel 0, `< 800` tokens):** leia primeiro este arquivo. Sob demanda (Nivel 1/1.5): [docs/CODE_INDEX.md](CODE_INDEX.md) (modulos/exports), [docs/DOM_IDS_MAP.md](DOM_IDS_MAP.md) (IDs de `beta.html`), [docs/PITFALLS.md](PITFALLS.md) (armadilhas), [docs/logs/INDEX.md](logs/INDEX.md) e [docs/logs/v194.md](logs/v194.md).
 
-- **Versao atual (`sw.js`):** `v193`
-- **Ultimo marco:** Fechamento `v193` — hardening `.php`, `build_prod` em memoria, `BETA_CORE_ASSETS` `784.2 KB`, GPU WebGL zero-leak, Mobile/Tablet `2D+3D`, `fast-check` 4 motores, mutacao 3D ao vivo em cascata, WT vs. Mutante (HbS/ΔF508/β-talassemia), Aula Pronta (Link & QR) e i18n 12 idiomas + RTL.
-- **Portoes atuais:** `verify:quiet` OK (`784.2 KB` core), `lint:ox` OK, `i18n:audit` OK (12 idiomas, 63.617 entradas), `build:fast` OK, `qa:visual` 20/20 (0 frozen, 0 NaN), Playwright 9/9 + `axe-core` WCAG AA OK.
-- **Log mais recente:** [docs/logs/v193.md](logs/v193.md) | **Indice:** [docs/logs/INDEX.md](logs/INDEX.md)
+- **Versao atual (`sw.js`):** `v194`
+- **Ultimo marco:** Fechamento `v194` — Dogma Central 2D (fitas filhas `4.9` + fosfatos na replicacao e crescimento progressivo real 5'->3' do RNA sem elastico) e Dogma Central 3D (fita RNA magenta canonica, `resamplePolylineUniform`, splicing simetrico, Poli-A e travessia do ribossomo `80S`).
+- **Portoes atuais:** `verify:quiet` OK (`784.2 KB` core), `lint:ox` OK, `i18n:audit` OK (12 idiomas, 63.617 entradas), `qa:visual` `09_dogma_2d` + `10_dogma_3d` OK (0 frozen, 0 NaN).
+- **Log mais recente:** [docs/logs/v194.md](logs/v194.md) | **Indice:** [docs/logs/INDEX.md](logs/INDEX.md)
 
 ## Mapa de Arquitetura (App Principal 3.0)
 
