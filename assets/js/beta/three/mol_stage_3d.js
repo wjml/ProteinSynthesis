@@ -39,6 +39,29 @@ import { getLang, translateText, translateElementIfNeeded, ensureNamespace } fro
 export { THREE, isWebGLAvailable, readDetailLevel3d };
 
 const stageStack = [];
+
+export function getWebGLTelemetry() {
+  let geometries = 0;
+  let textures = 0;
+  let programs = 0;
+  const stages = [];
+  for (const s of stageStack) {
+    const st = s.getGpuStats?.();
+    if (!st || st.disposed) continue;
+    geometries += st.geometries;
+    textures += st.textures;
+    programs += st.programs;
+    stages.push(st);
+  }
+  const activeCanvases = typeof document !== 'undefined'
+    ? [...document.querySelectorAll('canvas.three-webgl-canvas')].filter((c) => c.isConnected && c.offsetParent !== null && c.width > 0).length
+    : stages.length;
+  return { geometries, textures, programs, activeStages: stages.length, activeCanvases, stages };
+}
+if (typeof window !== 'undefined') {
+  window.__psWebGLTelemetry = getWebGLTelemetry;
+}
+
 function pushActiveStage(activeStage) {
   const idx = stageStack.indexOf(activeStage);
   if (idx !== -1) stageStack.splice(idx, 1);
@@ -870,6 +893,17 @@ export function createMolStage3d(hostEl, { onPick, onHover, onFallback, onFrame,
       return exportStageCanvasPng({
         renderer, scene, camera, canvas, overlayHost, annotations, dpr, viewW, viewH, applyCamera, filename, caption
       });
+    },
+    getGpuStats() {
+      const mem = renderer?.info?.memory || {};
+      return {
+        prefix,
+        disposed,
+        paused,
+        geometries: Number(mem.geometries) || 0,
+        textures: Number(mem.textures) || 0,
+        programs: Array.isArray(renderer?.info?.programs) ? renderer.info.programs.length : 0
+      };
     },
     dispose() {
       if (disposed) return;

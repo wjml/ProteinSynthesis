@@ -89,7 +89,7 @@
 - `assets/js/beta/three/mol_geom_pool_3d.js` (110L) — exports: getMolGeomPool
 - `assets/js/beta/three/mol_materials_3d.js` (476L) — exports: readDetailLevel3d, readThemePalette3d, createStudioEnvMap, createContactAoMaterial, createMolMaterialBank (+2)
 - `assets/js/beta/three/mol_primitives_3d.js` (712L) — exports: buildBishopRibbonGeometry, updateBishopRibbonInPlace, weldAndComputeSmoothNormals, buildOrganicSurfaceGeometry, buildDashedBondsInstanced (+4)
-- `assets/js/beta/three/mol_stage_3d.js` (1193L) — exports: ensureLazy3dCss, ensureStage3dShell, createMolStage3d, createToggleable3dController, THREE (+2)
+- `assets/js/beta/three/mol_stage_3d.js` (1227L) — exports: getWebGLTelemetry, ensureLazy3dCss, ensureStage3dShell, createMolStage3d, createToggleable3dController (+3)
 - `assets/js/beta/three/scene_aminoacid_3d.js` (599L) — exports: computeAminoAcidNetCharge, getAminoAcid3dTopologyKey, updateAminoAcid3dState, buildAminoAcid3dScene, updateAminoAcid3dFrame
 - `assets/js/beta/three/scene_bdna_canon_3d.js` (190L) — exports: getBdnaCanon3dTopologyKey, updateBdnaCanon3dState, buildBdnaCanon3dScene, updateBdnaCanon3dFrame
 - `assets/js/beta/three/scene_chromatin_3d.js` (494L) — exports: getChromatin3dTopologyKey, buildChromatin3dScene, updateChromatin3dState, updateChromatin3dFrame
@@ -159,10 +159,10 @@
 - `assets/style/beta/labs_research.css` (491L) — @layer components
 - `assets/style/beta/labs.css` (563L) — @layer components
 - `assets/style/beta/layout.css` (770L) — base/tokens
-- `assets/style/beta/responsive.css` (701L) — base/tokens
+- `assets/style/beta/responsive.css` (708L) — base/tokens
 - `assets/style/beta/studios_core.css` (723L) — @layer components
 - `assets/style/beta/studios.css` (745L) — @layer components
-- `assets/style/beta/three_view_mode.css` (392L) — @layer components
+- `assets/style/beta/three_view_mode.css` (398L) — @layer components
 - `assets/style/beta/tokens.css` (1294L) — base/tokens
 - `assets/style/beta/topbar.css` (747L) — base/tokens
 - `assets/style/beta/utilities.css` (163L) — base/tokens
@@ -171,7 +171,7 @@
 
 ## Scripts & QA (22)
 - `scripts/affected_tests.mjs` (82L) — side-effect/script
-- `scripts/build_prod.mjs` (694L) — exports: minifyHtmlSafe, buildProd
+- `scripts/build_prod.mjs` (691L) — exports: minifyHtmlSafe, buildProd
 - `scripts/build_vendor_three.mjs` (109L) — exports: MAX_VENDOR_THREE_BYTES, buildVendorThree, ACESFilmicToneMapping, AmbientLight, BackSide (+43)
 - `scripts/deploy_check.mjs` (95L) — side-effect/script
 - `scripts/gen_code_index.mjs` (144L) — side-effect/script

@@ -3,8 +3,8 @@
 > **Cold-Start (Nivel 0, `< 800` tokens):** leia primeiro este arquivo. Sob demanda (Nivel 1/1.5): [docs/CODE_INDEX.md](CODE_INDEX.md) (modulos/exports), [docs/DOM_IDS_MAP.md](DOM_IDS_MAP.md) (IDs de `beta.html`), [docs/PITFALLS.md](PITFALLS.md) (armadilhas), [docs/logs/INDEX.md](logs/INDEX.md) e [docs/logs/v193.md](logs/v193.md).
 
 - **Versao atual (`sw.js`):** `v193`
-- **Ultimo marco:** Hardening HTTP `.php`, `build_prod.mjs` em memoria (`write: false`), limpeza deadcode (`knip` 64->21, 0 duplicados), `oxlint` no CI e correcao do quadro congelado `09_dogma_2d` (QA visual 20/20).
-- **Portoes atuais:** `verify:quiet` OK, `lint:ox` OK, `i18n:audit` OK (12 idiomas), `build:fast` OK, `qa:visual` 20/20 (0 frozen, 0 NaN).
+- **Ultimo marco:** Hardening `.php`, `build_prod` em memoria, limpeza deadcode (`knip` 64->21), `oxlint` no CI, fix `09_dogma_2d` (QA 20/20), `BETA_CORE_ASSETS` `777.5 KB`, telemetria GPU WebGL zero-leak e polimento Mobile/Tablet `2D+3D` + Atlas 3D.
+- **Portoes atuais:** `verify:quiet` OK (`777.5 KB` core), `lint:ox` OK, `i18n:audit` OK (12 idiomas), `build:fast` OK, `qa:visual` 20/20 (0 frozen), Playwright perf/mobile/tablet 6/6 OK.
 - **Log mais recente:** [docs/logs/v193.md](logs/v193.md) | **Indice:** [docs/logs/INDEX.md](logs/INDEX.md)
 
 ## Mapa de Arquitetura (App Principal 3.0)

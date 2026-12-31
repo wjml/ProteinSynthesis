@@ -541,9 +541,6 @@ export async function buildProd(opts = {}) {
   // 8. Gerar dist/sw.js minificado/ofuscado SEM expor o catálogo dos 37 chunks lazy
   const coreFontFiles = [
     './assets/fonts/ibm-plex-mono-400-latin.woff2',
-    './assets/fonts/ibm-plex-mono-600-latin.woff2',
-    './assets/fonts/ibm-plex-mono-700-latin.woff2',
-    './assets/fonts/ibm-plex-serif-700-latin.woff2',
     './assets/fonts/inter-400-latin.woff2'
   ];
   const coreFontSet = new Set(coreFontFiles);

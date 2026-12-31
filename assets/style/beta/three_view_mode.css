@@ -353,31 +353,37 @@ svg[hidden],
 @media (pointer: coarse) {
   .three-pin-btn,
   .three-focus-chip,
-  .three-stage-hud .beta-btn-mini { min-height: 28px; }
+  .three-stage-hud .beta-btn-mini,
+  .three-stage-hud select.beta-btn-mini { min-height: 32px; padding: 3px 8px; }
 }
 @container (max-width: 440px) {
   .three-stage-hud .beta-btn-mini,
-  .three-stage-hud select.beta-btn-mini { padding: 2px 5px; font-size: 10px; }
+  .three-stage-hud select.beta-btn-mini { padding: 3px 6px; font-size: 10.5px; }
   .three-inspector-card { max-height: 44%; overflow-y: auto; }
 }
 @media (max-width: 900px) {
+  .ps-viewmode-seg .ps-vm-btn { min-height: 34px; padding: 4px 10px; }
   .ps-dual-stage[data-view-mode="both"] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .ps-dual-stage[data-view-mode="both"] > .ps-dual-2d { min-height: 185px; }
   .ps-dual-stage[data-view-mode="both"] > .three-stage-host { height: 255px; min-height: 225px; }
+  .three-stage-hud { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .three-legend-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
 }
 @media (max-width: 640px) {
   #aa-dialog.is-aa-3d .aa-dlg-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 640px) {
   .ps-viewmode-seg .ps-vm-btn { min-height: 38px; padding: 4px 8px; font-size: 11px; }
   .beta-dialog-xl .ps-dual-stage[data-view-mode="both"] { overflow-y: visible; max-height: none; grid-template-rows: auto auto; }
   .beta-dialog-xl .ps-dual-stage[data-view-mode="both"] > .ps-dual-2d { min-height: 200px; }
-  .beta-dialog-xl .ps-dual-stage[data-view-mode="both"] > .three-stage-host { height: 240px; min-height: 220px; }
+  .beta-dialog-xl .ps-dual-stage[data-view-mode="both"] > .three-stage-host { height: 248px; min-height: 220px; }
+  .ps-dual-stage[data-view-mode="both"] > .three-stage-host { height: 248px; min-height: 220px; }
   .ps-dual-stage[data-view-mode="3d"] > .three-stage-host { height: 260px; min-height: 220px; }
   dialog .three-stage-host { height: 256px; min-height: 220px; margin-bottom: 8px; }
   dialog .ps-dual-stage > .three-stage-host { margin-bottom: 0; }
-  .three-top-bar,
-  .three-stage-hud { left: 6px; right: 6px; gap: 3px; }
+  .three-top-bar { flex-direction: column; align-items: stretch; gap: 4px; left: 6px; right: 6px; }
+  .three-stage-hud { left: 6px; right: 6px; gap: 4px; }
+  .three-stage-hud .beta-btn-mini,
+  .three-stage-hud select.beta-btn-mini { min-height: 32px; padding: 4px 8px; font-size: 11px; }
+  .three-inspector-card { left: 6px; right: 6px; inset-inline-end: 6px; width: auto; bottom: 48px; max-height: 46%; overflow-y: auto; }
   .three-pin-btn,
   .three-legend-strip { font-size: 10px; padding: 2px 5px; }
   .three-focus-bar { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
