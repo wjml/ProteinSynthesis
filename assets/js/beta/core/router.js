@@ -32,13 +32,13 @@ export function buildShareActivityUrl({ mode = 'workbench', lab = 'molecular', c
   return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
 }
 
-export const LAYER_GUIDES = {
+const LAYER_GUIDES = {
   basic: 'Nível Básico: exibe o fluxo essencial DNA → RNAm → Proteína, ideal para introdução ao código genético.',
   intermediate: 'Nível Intermediário: adiciona fita complementar antiparalela (5\'→3\'), classes bioquímicas dos aminoácidos e comparação com Wild-Type.',
   advanced: 'Nível Avançado: ativa os 6 quadros de leitura (Frames), alinhamento nt-a-nt, massa molecular (kDa), pI estimado, carga em pH 7.4 e gráfico de hidropatia Kyte-Doolittle.'
 };
 
-export const ALL_LAB_IDS = [
+const ALL_LAB_IDS = [
   'molecular', 'dogma', 'crispr', 'mendel', 'popgen',
   'pedigree', 'karyotype', 'research', 'regulation', 'clinical'
 ];

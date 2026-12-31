@@ -320,9 +320,13 @@ async function main() {
 
   let tempSrv = null;
   const baseUrl = opts.url || (tempSrv = await startTempServer()).url;
+  const useSwiftShader = Boolean(process.env.CI) || process.argv.includes('--swiftshader');
+  const glArgs = useSwiftShader
+    ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
+    : ['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'];
   const browser = await chromium.launch({
     headless: true,
-    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
+    args: glArgs
   });
 
   const modules = [];
@@ -593,8 +597,8 @@ async function main() {
       if (await play.isVisible()) await play.click();
       const frames = [];
       for (let i = 0; i < 30; i++) {
-        await page.waitForTimeout(110);
-        frames.push({ ...(await captureLocator(page, '#karyo-meiosis-stage-3d')), label: `t+${(i + 1) * 110}ms` });
+        await page.waitForTimeout(140);
+        frames.push({ ...(await captureLocator(page, '#karyo-meiosis-stage-3d')), label: `t+${(i + 1) * 140}ms` });
       }
       await emitModule('11_karyotype_3d', frames, { title: '11 Cariotipo / Meiose 3D Play 60fps', scope: '#karyo-meiosis-stage-3d', tags: ['labs', '3d'] });
     }
@@ -850,22 +854,32 @@ async function main() {
       await aPage.close();
 
       // Labs 2D (Operon, Epigenetica, Reparo, Meiose) - 3 frames cada = 12 frames
+      const ensureVisible2d = async (scopeSel) => {
+        await page.evaluate((sel) => {
+          document.querySelectorAll(`${sel} .ps-viewmode-seg [data-vm="2d"]`).forEach((btn) => {
+            if (btn.offsetParent !== null) btn.click();
+          });
+        }, scopeSel);
+        await waitRaf(page, 2);
+      };
       await page.locator('#beta-lab-switcher [data-lab="regulation"]').click();
       await page.locator('#reg-mode-tabs [data-reg-tab="operon"]').click();
-      await page.locator('#lab-panel-regulation .ps-viewmode-seg [data-vm="2d"]').first().click().catch(() => {});
-      await waitRaf(page, 2);
+      await ensureVisible2d('#lab-panel-regulation');
       const op2d = await captureLocator(page, '#operon-svg-host');
       for (let i = 0; i < 3; i++) frames.push({ ...op2d, label: `Operon2D #${i + 1}` });
 
-      await page.locator('#reg-mode-tabs [data-reg-tab="epigenetics"]').click(); await waitRaf(page, 2);
+      await page.locator('#reg-mode-tabs [data-reg-tab="epigenetics"]').click();
+      await ensureVisible2d('#lab-panel-regulation');
       const ep2d = await captureLocator(page, '#epi-svg-host');
       for (let i = 0; i < 3; i++) frames.push({ ...ep2d, label: `Epi2D #${i + 1}` });
 
-      await page.locator('#reg-mode-tabs [data-reg-tab="repair"]').click(); await waitRaf(page, 2);
+      await page.locator('#reg-mode-tabs [data-reg-tab="repair"]').click();
+      await ensureVisible2d('#lab-panel-regulation');
       const rp2d = await captureLocator(page, '#repair-svg-host');
       for (let i = 0; i < 3; i++) frames.push({ ...rp2d, label: `Reparo2D #${i + 1}` });
 
-      await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click(); await waitRaf(page, 2);
+      await page.locator('#beta-lab-switcher [data-lab="karyotype"]').click();
+      await ensureVisible2d('#lab-panel-karyotype');
       const ky2d = await captureLocator(page, '#karyo-meiosis-svg');
       for (let i = 0; i < 3; i++) frames.push({ ...ky2d, label: `Meiose2D #${i + 1}` });
 

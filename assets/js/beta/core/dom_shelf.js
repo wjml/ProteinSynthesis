@@ -32,7 +32,7 @@ export function ensureStylesheet(href) {
   return p;
 }
 
-export function stylesForHost(host) {
+function stylesForHost(host) {
   const id = String(host?.id || '');
   if (!id) return [];
   if (id === 'view-atlas') return ['/assets/style/beta/atlas_eval.css'];
@@ -46,7 +46,7 @@ export function stylesForHost(host) {
   return [];
 }
 
-export function ensureStylesForHost(host) {
+function ensureStylesForHost(host) {
   const list = stylesForHost(host);
   if (!list.length) return Promise.resolve(true);
   return Promise.all(list.map((href) => ensureStylesheet(href))).then(() => true);
@@ -345,16 +345,4 @@ export function unshelveHost(host) {
 
 export function isHostShelved(host) {
   return Boolean(host && shelfMap.has(host));
-}
-
-/**
- * Limpa conteúdo SVG pesado de seletores internos (ex.: ao sair de uma view ou fechar estúdio).
- */
-export function purgeSvgContainers(rootEl, selectors = []) {
-  if (!rootEl || !selectors.length) return;
-  for (const sel of selectors) {
-    rootEl.querySelectorAll(sel).forEach((el) => {
-      if (el) el.innerHTML = '';
-    });
-  }
 }

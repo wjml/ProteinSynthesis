@@ -174,7 +174,7 @@ export function notifyMissionDone(id) {
   document.dispatchEvent(new CustomEvent('ps:mission', { detail: { id } }));
 }
 
-export function getMissionsForLab(activeLab = 'molecular', showAll = false) {
+function getMissionsForLab(activeLab = 'molecular', showAll = false) {
   if (showAll) return MISSION_CATALOG;
   const matched = MISSION_CATALOG.filter((m) => m.lab === activeLab || (m.extraLabs && m.extraLabs.includes(activeLab)));
   return matched.length ? matched : MISSION_CATALOG.filter((m) => m.level === 'basic');

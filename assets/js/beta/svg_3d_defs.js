@@ -112,10 +112,6 @@ export function build3dDefs(prefix = 's3d') {
   return parts.join('');
 }
 
-export function wrap3dDefs(prefix = 's3d', extraDefs = '') {
-  return `<defs>${build3dDefs(prefix)}${extraDefs}</defs>`;
-}
-
 /**
  * Mapeia a classe química do aminoácido para o gradiente esférico correspondente.
  */

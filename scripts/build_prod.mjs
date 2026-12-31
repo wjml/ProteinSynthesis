@@ -217,6 +217,9 @@ export async function buildProd(opts = {}) {
 
   try {
 
+  const inMemoryBuffers = new Map();
+  const bundleCodeByFile = new Map();
+
   // 2. Build do Web Worker bio_worker.js isolado com hash determinístico
   const workerRes = await esbuild.build({
     entryPoints: [path.join(ROOT, 'assets/js/beta/bio_worker.js')],
@@ -233,7 +236,7 @@ export async function buildProd(opts = {}) {
   const workerCode = workerRes.outputFiles[0].text;
   const workerHash = sha256Hex8(workerCode);
   const workerJsName = `w-${workerHash}.js`;
-  fs.writeFileSync(path.join(bundleDir, workerJsName), workerCode, 'utf8');
+  bundleCodeByFile.set(workerJsName, workerCode);
 
   // 2b. Copiar vendor Three.js pré-bundlado como chunk externo imutável (Tier V, sem ofuscação)
   const threeCode = fs.readFileSync(vendorThreePath, 'utf8');
@@ -244,7 +247,9 @@ export async function buildProd(opts = {}) {
   const vendorThreeJsName = `v-three-${threeHash}.js`;
   const vendorThreeOut = path.join(bundleDir, vendorThreeJsName);
   await esbuild.transform(threeCode, { loader: 'js', format: 'esm', target: 'es2022', sourcefile: vendorThreeJsName });
-  fs.writeFileSync(vendorThreeOut, threeCode, 'utf8');
+  const threeBuf = Buffer.from(threeCode, 'utf8');
+  fs.writeFileSync(vendorThreeOut, threeBuf);
+  inMemoryBuffers.set(vendorThreeOut, threeBuf);
 
   const externalizeVendorThreePlugin = {
     name: 'externalize-vendor-three',
@@ -308,8 +313,16 @@ export async function buildProd(opts = {}) {
     entryNames: 'app.[hash]',
     chunkNames: 'c-[hash]',
     metafile: true,
+    write: false,
     plugins: [rewriteWorkerPlugin, externalizeVendorThreePlugin, stripVaultDataPlugin]
   });
+
+  for (const outFile of appRes.outputFiles || []) {
+    const baseName = path.basename(outFile.path);
+    if (baseName.endsWith('.js')) {
+      bundleCodeByFile.set(baseName, outFile.text);
+    }
+  }
 
   const inputsByFile = new Map();
   for (const [outPath, meta] of Object.entries(appRes.metafile.outputs)) {
@@ -324,17 +337,18 @@ export async function buildProd(opts = {}) {
   if (!appJsName) throw new Error('[build] Falha ao localizar bundle principal app.[hash].js');
   const chunkJsNames = jsOutputs.filter((f) => f !== appJsName).sort();
 
-  // Injetar marca d'água criptográfica de autoria no bundle de entrada antes da ofuscação RC4
-  const appEntryPath = path.join(bundleDir, appJsName);
-  const appEntrySrc = fs.readFileSync(appEntryPath, 'utf8');
-  fs.writeFileSync(appEntryPath, `${appEntrySrc}\nglobalThis[Symbol.for("ps.build.wm")]="${watermarkHex}";`, 'utf8');
+  // Injetar marca d'água criptográfica de autoria no bundle de entrada em memória antes da ofuscação RC4
+  const appEntrySrc = bundleCodeByFile.get(appJsName);
+  if (typeof appEntrySrc !== 'string') throw new Error(`[build] Conteúdo ausente em memória para ${appJsName}`);
+  bundleCodeByFile.set(appJsName, `${appEntrySrc}\nglobalThis[Symbol.for("ps.build.wm")]="${watermarkHex}";`);
 
-  // 4. Ofuscação seletiva em 3 tiers + Tier V (vendor WebGL sem ofuscação, 60 fps garantidos)
+  // 4. Ofuscação seletiva em 3 tiers + Tier V (vendor WebGL sem ofuscação, 60 fps garantidos), 100% em memória antes de gravar uma única vez
   const tierCounts = { H: 0, M: 0, S: 0, V: 1 };
   const allBundleJs = [workerJsName, appJsName, ...chunkJsNames];
   for (const fileName of allBundleJs) {
     const fullPath = path.join(bundleDir, fileName);
-    let code = fs.readFileSync(fullPath, 'utf8');
+    let code = bundleCodeByFile.get(fileName);
+    if (typeof code !== 'string') throw new Error(`[build] Bundle ausente em memória: ${fileName}`);
     const isWorker = fileName === workerJsName;
     const tier = classifyChunkTier(fileName, inputsByFile.get(fileName) || [], { workerJsName, appJsName });
     tierCounts[tier] += 1;
@@ -347,13 +361,15 @@ export async function buildProd(opts = {}) {
         domainLockList
       });
       code = JavaScriptObfuscator.obfuscate(code, obfOpts).getObfuscatedCode();
-      fs.writeFileSync(fullPath, code, 'utf8');
     }
 
     if (FORBIDDEN_EVAL_RE.test(code)) {
       throw new Error(`[build] Código proibido pela CSP (eval/new Function) detectado em ${fileName}`);
     }
     await esbuild.transform(code, { loader: 'js', format: 'esm', target: 'es2022', sourcefile: fileName });
+    const outBuf = Buffer.from(code, 'utf8');
+    fs.writeFileSync(fullPath, outBuf);
+    inMemoryBuffers.set(fullPath, outBuf);
   }
 
   // 5. Bundling e minificação CSS
@@ -379,8 +395,14 @@ export async function buildProd(opts = {}) {
     outdir: bundleDir,
     entryNames: 'beta.[hash]',
     metafile: true,
+    write: false,
     plugins: [cssResolvePlugin]
   });
+  for (const outFile of betaCssRes.outputFiles || []) {
+    const buf = Buffer.from(outFile.contents);
+    fs.writeFileSync(outFile.path, buf);
+    inMemoryBuffers.set(outFile.path, buf);
+  }
   const betaCssName = Object.keys(betaCssRes.metafile.outputs)
     .map((p) => path.basename(p))
     .find((f) => /^beta\.[A-Za-z0-9_-]+\.css$/.test(f));
@@ -395,8 +417,14 @@ export async function buildProd(opts = {}) {
     outdir: bundleDir,
     entryNames: 'fonts.[hash]',
     metafile: true,
+    write: false,
     plugins: [cssResolvePlugin]
   });
+  for (const outFile of fontsCssRes.outputFiles || []) {
+    const buf = Buffer.from(outFile.contents);
+    fs.writeFileSync(outFile.path, buf);
+    inMemoryBuffers.set(outFile.path, buf);
+  }
   const fontsCssName = Object.keys(fontsCssRes.metafile.outputs)
     .map((p) => path.basename(p))
     .find((f) => /^fonts\.[A-Za-z0-9_-]+\.css$/.test(f));
@@ -435,8 +463,14 @@ export async function buildProd(opts = {}) {
     legalComments: 'none',
     outdir: bundleDir,
     entryNames: 'boot.[hash]',
-    metafile: true
+    metafile: true,
+    write: false
   });
+  for (const outFile of bootJsRes.outputFiles || []) {
+    const buf = Buffer.from(outFile.contents);
+    fs.writeFileSync(outFile.path, buf);
+    inMemoryBuffers.set(outFile.path, buf);
+  }
   const bootJsName = Object.keys(bootJsRes.metafile.outputs)
     .map((p) => path.basename(p))
     .find((f) => /^boot\.[A-Za-z0-9_-]+\.js$/.test(f));
@@ -559,7 +593,10 @@ export async function buildProd(opts = {}) {
     throw new Error('[build] Código proibido pela CSP (eval/new Function) detectado em dist/sw.js');
   }
   await esbuild.transform(distSw, { loader: 'js', format: 'esm', target: 'es2022', sourcefile: 'sw.js' });
-  fs.writeFileSync(path.join(distDir, 'sw.js'), distSw, 'utf8');
+  const swOutPath = path.join(distDir, 'sw.js');
+  const swBuf = Buffer.from(distSw, 'utf8');
+  fs.writeFileSync(swOutPath, swBuf);
+  inMemoryBuffers.set(swOutPath, swBuf);
 
   // 9. Pré-compressão estática paralela (.br qualidade 11 e .gz nível 9)
   let rawTotal = 0;
@@ -570,7 +607,7 @@ export async function buildProd(opts = {}) {
   const compressibleFiles = walkFiles(distDir).filter((p) => COMPRESSIBLE_EXT_RE.test(p));
   const poolConc = Math.max(2, Math.min(8, os.availableParallelism?.() || os.cpus()?.length || 4));
   await runPool(compressibleFiles, poolConc, async (fullPath) => {
-    const raw = fs.readFileSync(fullPath);
+    const raw = inMemoryBuffers.get(fullPath) ?? fs.readFileSync(fullPath);
     rawTotal += raw.length;
     if (raw.length < 512) {
       brTotal += raw.length;

@@ -19,7 +19,7 @@ let visibleSince = 0;
 let activeAccumMs = 0;
 let flushTimer = null;
 
-export function sanitizeClassCode(raw = '') {
+function sanitizeClassCode(raw = '') {
   return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
 }
 
@@ -83,7 +83,7 @@ function getCurrentContext() {
   };
 }
 
-export function flushTelemetry() {
+function flushTelemetry() {
   if (!queue.length || isTelemetryOptedOut()) {
     queue.length = 0;
     return;

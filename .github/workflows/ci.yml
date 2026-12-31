@@ -29,6 +29,9 @@ jobs:
       - name: Run static lint & architecture invariants
         run: npm run check
 
+      - name: Run fast static linter (oxlint)
+        run: npm run lint:ox
+
       - name: Run i18n dictionary integrity audit (12 languages)
         run: npm run i18n:audit
 

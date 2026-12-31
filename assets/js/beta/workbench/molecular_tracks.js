@@ -12,7 +12,7 @@ export const NT_BASE_GAP = 3;
 export const NT_CODON_GAP = 9;
 let lensBusWired = false;
 
-export function makeBaseShape(base, posClass, isMut = false) {
+function makeBaseShape(base, posClass, isMut = false) {
   const wrap = document.createElement('span');
   wrap.className = `nt-wrap${isMut ? ' is-mut' : ''}`;
   const el = document.createElement('span');
@@ -329,7 +329,7 @@ export function renderMrnaTrack(container, dna, compDna, mrna, orfMeta = null, s
   }
 }
 
-export function applyHydroWindow(arr, winSize = 1) {
+function applyHydroWindow(arr, winSize = 1) {
   if (!arr || winSize <= 1) return arr || [];
   const half = Math.floor(winSize / 2);
   return arr.map((item, idx) => {

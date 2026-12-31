@@ -12,7 +12,7 @@ import { MISSION_TOTAL } from './workbench/missions_engine.js';
 import { csvSafeCell } from './core/dom_utils.js';
 
 const ESC_GIFT_RE = /([\\~=#{}:])/g;
-export function escapeGiftText(text = '') {
+function escapeGiftText(text = '') {
   return String(text || '').replace(ESC_GIFT_RE, '\\$1').replace(/\r?\n/g, ' ').trim();
 }
 

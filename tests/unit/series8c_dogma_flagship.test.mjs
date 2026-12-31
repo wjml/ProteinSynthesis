@@ -73,6 +73,35 @@ test('Série 8C — Dogma Central Bancada: início em 0%, 10 sub-etapas, rAF uni
       if (progress === 74) assert.ok(allSvg.includes('N-term'), 'Fase 4 deve exibir N-term');
     }
   }
+  const f0 = Object.values(buildDogmaSceneLayers({
+    dna: 'TACCACGTGGACTGAGGACTCCTC',
+    mrna: 'AUGGUGCACCUGACUCCUGAGGAG',
+    model: mockModel,
+    ss: { pctAlpha: 62, pctBeta: 14 },
+    residues: mockModel.residues,
+    mutIdx: -1,
+    mutAaIdx: -1,
+    isEuk: true,
+    isBasic: false,
+    showRt: false,
+    progress: 0,
+    phaseIdx: 0
+  })).join('');
+  const f3 = Object.values(buildDogmaSceneLayers({
+    dna: 'TACCACGTGGACTGAGGACTCCTC',
+    mrna: 'AUGGUGCACCUGACUCCUGAGGAG',
+    model: mockModel,
+    ss: { pctAlpha: 62, pctBeta: 14 },
+    residues: mockModel.residues,
+    mutIdx: -1,
+    mutAaIdx: -1,
+    isEuk: true,
+    isBasic: false,
+    showRt: false,
+    progress: 3,
+    phaseIdx: 0
+  })).join('');
+  assert.notEqual(f0, f3, 'Dogma 2D deve progredir visualmente entre p=0% e p=3% (sem quadro congelado)');
 });
 
 test('Série 8C — Atlas Cap. 1 Dogma Central: zero hex fixo, núcleo --enz-topo, Polissomo 70S duplo e Flagship 3D', () => {

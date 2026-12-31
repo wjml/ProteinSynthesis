@@ -39,8 +39,7 @@ export const CLASS_META = [
   { key: 'basic', label: 'Básico (+)', color: 'var(--base-a)', match: (t) => t.includes('Básico') }
 ];
 
-export const COMP_RNA = { A: 'U', U: 'A', C: 'G', G: 'C' };
-export const COMP_DNA = { A: 'T', T: 'A', C: 'G', G: 'C' };
+const COMP_RNA = { A: 'U', U: 'A', C: 'G', G: 'C' };
 
 export function anticodonFor(codon = '') {
   return String(codon).split('').map(b => COMP_RNA[b] || '?').join('');

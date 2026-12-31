@@ -204,8 +204,6 @@ export const TOUR_TRACK_CATALOG = [
   }
 ];
 
-export const ULTRA_TRACK_CATALOG = TOUR_TRACK_CATALOG;
-
 export const MODULE_MINI_GUIDES = [
   {
     id: 'molecular',

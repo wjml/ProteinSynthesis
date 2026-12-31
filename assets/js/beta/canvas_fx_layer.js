@@ -94,39 +94,6 @@ export function drawBrownianField(ctx, particles, dt, tempC = 37, { width = 640,
   ctx.globalAlpha = 1;
 }
 
-export function drawShadedSphereAO(ctx, x, y, r, color = '#0f766e', aoFactor = 0.22) {
-  if (!ctx || !Number.isFinite(x) || !Number.isFinite(y) || r <= 0) return;
-  ctx.save();
-  // Sombra de contato / AO suave
-  ctx.beginPath();
-  ctx.arc(x, y + r * 0.16, r * 1.08, 0, Math.PI * 2);
-  ctx.fillStyle = `rgba(9, 13, 22, ${Math.max(0, Math.min(0.45, aoFactor))})`;
-  ctx.fill();
-
-  const grad = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.08, x, y, r);
-  grad.addColorStop(0, '#ffffff');
-  grad.addColorStop(0.32, color);
-  grad.addColorStop(1, 'rgba(9, 13, 22, 0.85)');
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fillStyle = grad;
-  ctx.fill();
-  ctx.restore();
-}
-
-export function drawUvGelBand(ctx, x, y, w, h, color = '#38bdf8', diffusion = 6, intensity = 0.85) {
-  if (!ctx || w <= 0 || h <= 0) return;
-  ctx.save();
-  ctx.globalAlpha = Math.max(0.1, Math.min(1, intensity));
-  ctx.shadowColor = color;
-  ctx.shadowBlur = Math.max(2, Math.min(18, diffusion));
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.roundRect ? ctx.roundRect(x, y, w, h, Math.min(3, h / 2)) : ctx.fillRect(x, y, w, h);
-  ctx.fill();
-  ctx.restore();
-}
-
 export function drawPopulationSwarm(ctx, agents = [], palette = {}) {
   if (!ctx || !agents.length) return;
   const colA = palette['--accent'] || '#0f766e';

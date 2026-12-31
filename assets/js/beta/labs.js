@@ -223,7 +223,7 @@ export function computeDihybrid(p1, p2) {
   return { g1, g2, cells, counts, phenoCounts };
 }
 
-export const EPISTASIS_SCENARIOS = {
+const EPISTASIS_SCENARIOS = {
   recessive: {
     name: 'Epistasia Recessiva (9:3:4)',
     desc: 'Homozigose recessiva (aa) mascara o locus B — ex.: pelagem de labradores (B=preto, b=marrom, aa=dourado).',

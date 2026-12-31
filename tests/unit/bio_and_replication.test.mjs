@@ -1487,7 +1487,7 @@ test('Frente 4 v3: dialogs.css modular sem hex/font-size solto, tokens --z-* e C
   // Rodada 3: Central de Guias (Guia Completo + 17 Mini-Guias + Portal da Básica + lazy template)
   const guidesData = await import('../../assets/js/beta/guides_data.js');
   assert.equal(guidesData.APP_COMPLETE_GUIDE.length, 4);
-  assert.equal(guidesData.ULTRA_TRACK_CATALOG.length, 4);
+  assert.equal(guidesData.TOUR_TRACK_CATALOG.length, 4);
   assert.equal(guidesData.MODULE_MINI_GUIDES.length, 17);
   for (const g of guidesData.MODULE_MINI_GUIDES) {
     assert.ok(g.id && g.title && g.purpose.length > 20, `Mini-guia inválido: ${g.id}`);

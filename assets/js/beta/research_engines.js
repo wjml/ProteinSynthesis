@@ -33,7 +33,7 @@ export {
 /* ═══════════════════════════════════════════════════════════════
  * 4. MAPEAMENTO DE 3 PONTOS (8 CLASSES FENOTÍPICAS BRUTAS + LOD)
  * ═══════════════════════════════════════════════════════════════ */
-export function computeLodScore(recombinants, total) {
+function computeLodScore(recombinants, total) {
   if (!total || total <= 0) return 0;
   const r = Math.min(0.5, Math.max(1e-6, recombinants / total));
   if (r >= 0.5) return 0;

@@ -136,35 +136,3 @@ export function createStudioClock({ onTick, isActive = () => true } = {}) {
     }
   };
 }
-
-export function flipChildren(containerEl, keySelector, mutateFn, { durationMs = 240, easing = 'cubic-bezier(0.22, 1, 0.36, 1)' } = {}) {
-  if (!containerEl || typeof mutateFn !== 'function') return;
-  if (isReducedMotion() || typeof Element === 'undefined' || typeof Element.prototype.animate !== 'function') {
-    mutateFn();
-    return;
-  }
-  const firstRects = new Map();
-  containerEl.querySelectorAll(keySelector).forEach((el) => {
-    const key = el.dataset.flipKey || el.dataset.codonIdx || el.id;
-    if (key) firstRects.set(key, el.getBoundingClientRect());
-  });
-  mutateFn();
-  containerEl.querySelectorAll(keySelector).forEach((el) => {
-    const key = el.dataset.flipKey || el.dataset.codonIdx || el.id;
-    const prev = key ? firstRects.get(key) : null;
-    if (!prev) return;
-    const next = el.getBoundingClientRect();
-    const dx = prev.left - next.left;
-    const dy = prev.top - next.top;
-    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-    try {
-      el.animate(
-        [
-          { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)` },
-          { transform: 'translate3d(0, 0, 0)' }
-        ],
-        { duration: durationMs, easing }
-      );
-    } catch { /* ignore */ }
-  });
-}

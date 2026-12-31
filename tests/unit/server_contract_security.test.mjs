@@ -9,7 +9,7 @@ test('security: BETA_CSP e estrito (zero unsafe-eval) e isBlockedProbePath bloqu
   assert.ok(typeof BETA_CSP === 'string' && BETA_CSP.includes("default-src 'self'"));
   assert.equal(BETA_CSP.includes('unsafe-eval'), false, 'BETA_CSP nao pode conter unsafe-eval');
 
-  for (const probe of ['/.env', '/.git/config', '/wp-admin', '/server.js']) {
+  for (const probe of ['/.env', '/.git/config', '/wp-admin', '/wp-login.php', '/xmlrpc.php', '/index.php', '/admin/config.PHP', '/server.js']) {
     assert.equal(isBlockedProbePath(probe), true, `Esperava bloqueio para ${probe}`);
   }
   assert.equal(isBlockedProbePath('/beta'), false);

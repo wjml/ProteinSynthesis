@@ -1,11 +1,11 @@
 # Estado do Projeto — ProteinSynthesis 3.0
 
-> **Cold-Start (Nivel 0, `< 800` tokens):** leia primeiro este arquivo. Sob demanda (Nivel 1/1.5): [docs/CODE_INDEX.md](CODE_INDEX.md) (modulos/exports), [docs/DOM_IDS_MAP.md](DOM_IDS_MAP.md) (IDs de `beta.html`), [docs/PITFALLS.md](PITFALLS.md) (armadilhas), [docs/logs/INDEX.md](logs/INDEX.md) e [docs/logs/v192.md](logs/v192.md).
+> **Cold-Start (Nivel 0, `< 800` tokens):** leia primeiro este arquivo. Sob demanda (Nivel 1/1.5): [docs/CODE_INDEX.md](CODE_INDEX.md) (modulos/exports), [docs/DOM_IDS_MAP.md](DOM_IDS_MAP.md) (IDs de `beta.html`), [docs/PITFALLS.md](PITFALLS.md) (armadilhas), [docs/logs/INDEX.md](logs/INDEX.md) e [docs/logs/v193.md](logs/v193.md).
 
-- **Versao atual (`sw.js`):** `v192`
-- **Ultimo marco:** Remocao de fitas fantasmas B/A/Z-DNA 3D + limpeza AA/Plasmideo; QA 3 camadas (`2x2` PNG + `3x3`/`5x6` WebP); hooks Antigravity + git `commit-msg`; 6 skills de dominio; `CODE_INDEX.md`, `DOM_IDS_MAP.md`, `PITFALLS.md`, `HANDOFF.md`; tetos JS `< 1.500L` / CSS `< 1.050L`; `oxlint`, `knip` e `fast-check`.
-- **Portoes atuais:** `verify:quiet` OK (check + unitarios + property-based + seguranca + hooks), `lint:ox` OK, `i18n:audit` OK (12 idiomas), Playwright 14/14 OK.
-- **Log mais recente:** [docs/logs/v192.md](logs/v192.md) | **Indice:** [docs/logs/INDEX.md](logs/INDEX.md)
+- **Versao atual (`sw.js`):** `v193`
+- **Ultimo marco:** Hardening HTTP `.php`, `build_prod.mjs` em memoria (`write: false`), limpeza deadcode (`knip` 64->21, 0 duplicados), `oxlint` no CI e correcao do quadro congelado `09_dogma_2d` (QA visual 20/20).
+- **Portoes atuais:** `verify:quiet` OK, `lint:ox` OK, `i18n:audit` OK (12 idiomas), `build:fast` OK, `qa:visual` 20/20 (0 frozen, 0 NaN).
+- **Log mais recente:** [docs/logs/v193.md](logs/v193.md) | **Indice:** [docs/logs/INDEX.md](logs/INDEX.md)
 
 ## Mapa de Arquitetura (App Principal 3.0)
 

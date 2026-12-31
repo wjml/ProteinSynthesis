@@ -61,7 +61,7 @@ export function isElementEffectivelyVisible(el) {
   return el.offsetParent !== null || Boolean(dlg && dlg.open);
 }
 
-export function ensureViewModeCss() {
+function ensureViewModeCss() {
   ensureStylesheet('/assets/style/beta/three_view_mode.css');
 }
 

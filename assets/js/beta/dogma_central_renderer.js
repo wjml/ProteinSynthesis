@@ -212,8 +212,8 @@ export function buildDogmaSceneLayers({
   }
 
   // ─── 1. FASE 1: REPLICAÇÃO NO B-DNA 3D (p = 0 → 24, TERMINA ANTES DA FASE 2!) ───
-  const rT = smoothstep(2, 22, p);
-  const forkVis = smoothstep(0.02, 0.14, rT);
+  const rT = smoothstep(0, 22, p);
+  const forkVis = smoothstep(0.005, 0.14, rT);
   const op1 = opPhase(0);
   const repX0 = 56;
   const repPitch = 24;

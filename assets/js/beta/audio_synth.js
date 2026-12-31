@@ -5,10 +5,10 @@
  * para síntese procedural leve (~4 KB, zero arquivos externos).
  */
 
-import { getPref, setPref } from './store.js';
+import { getPref } from './store.js';
 import { isReducedMotion } from './core/dom_utils.js';
 
-export const SOUND_PREF_KEY = 'proteinSynthesis.soundFx';
+const SOUND_PREF_KEY = 'proteinSynthesis.soundFx';
 
 export const BASE_FREQS = Object.freeze({
   A: 440.0, // Lá4
@@ -33,15 +33,6 @@ export function isSoundFxEnabled() {
   if (typeof window === 'undefined') return false;
   if (isReducedMotion()) return false;
   return getPref(SOUND_PREF_KEY, '0') === '1';
-}
-
-export function setSoundFxEnabled(enabled) {
-  const on = Boolean(enabled);
-  setPref(SOUND_PREF_KEY, on ? '1' : '0');
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail: { soundFx: on } }));
-  }
-  return on;
 }
 
 function getAudioContext() {

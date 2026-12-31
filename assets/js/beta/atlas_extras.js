@@ -35,7 +35,7 @@ function getQuizBank() {
   return quizBankPromise;
 }
 
-export const LEITNER_INTERVALS_MS = [
+const LEITNER_INTERVALS_MS = [
   0,
   1 * 86400000,
   3 * 86400000,

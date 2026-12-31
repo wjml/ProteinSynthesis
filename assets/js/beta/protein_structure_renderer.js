@@ -13,17 +13,7 @@ import {
 import { createSvgScenePool } from './svg_scene_pool.js';
 import { smoothstep } from './core/dom_utils.js';
 
-export { smoothstep };
-
-export function classColor(type = '') {
-  if (type.includes('Apolar')) return 'var(--base-t)';
-  if (type.includes('Polar')) return 'var(--chem-polar)';
-  if (type.includes('Ácido')) return 'var(--base-g)';
-  if (type.includes('Básico')) return 'var(--base-a)';
-  return 'var(--accent)';
-}
-
-export function chemInk(type = '') {
+function chemInk(type = '') {
   if (type.includes('Apolar')) return 'var(--on-chem-apolar)';
   if (type.includes('Polar')) return 'var(--on-chem-polar)';
   if (type.includes('Ácido')) return 'var(--on-chem-acid)';
@@ -31,7 +21,7 @@ export function chemInk(type = '') {
   return 'var(--on-accent)';
 }
 
-export function upperKeepGreek(str = '') {
+function upperKeepGreek(str = '') {
   return String(str || '').replace(/[a-zà-ü]/g, ch => ch.toUpperCase());
 }
 

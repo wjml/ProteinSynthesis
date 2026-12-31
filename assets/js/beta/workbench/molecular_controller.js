@@ -41,7 +41,6 @@ import {
 } from './molecular_editor.js';
 import { $, isReducedMotion, csvSafeCell } from '../core/dom_utils.js';
 
-export { MISSION_CATALOG, MISSION_TITLES, MISSION_TOTAL };
 const MAX_VISUAL_NT = 360;
 
 export function enforceUppercaseInput(el, preserveHeader = false) {

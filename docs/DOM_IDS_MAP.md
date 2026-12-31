@@ -1,4 +1,4 @@
-# Mapa de IDs DOM (beta.html) — ProteinSynthesis 3.0 (v192)
+# Mapa de IDs DOM (beta.html) — ProteinSynthesis 3.0 (v193)
 
 > **Nivel 1.5 (sob demanda):** gerado por `npm run context:dom` a partir de `beta.html` (4054 linhas). Use para ir direto a linha/seletor sem ler `beta.html` inteiro.
 

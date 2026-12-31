@@ -12,7 +12,7 @@ export const BETA_CSP = "default-src 'self'; style-src 'self'; style-src-elem 's
 export const CLASSIC_CSP = "default-src 'self'; style-src 'self' https://fonts.googleapis.com https://use.fontawesome.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://use.fontawesome.com; img-src 'self' data: blob:; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://formspree.io; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';";
 
 const ALLOWED_METHODS = new Set(['GET', 'HEAD', 'POST', 'OPTIONS']);
-const BLOCKED_EXT_RE = /\.(?:env|git|map|bak|swp|sql|sqlite|sqlite3|db|log|pem|key|crt)$/i;
+const BLOCKED_EXT_RE = /\.(?:env|git|map|bak|swp|sql|sqlite|sqlite3|db|log|pem|key|crt|php)$/i;
 const BLOCKED_PREFIX_RE = /^\/(?:src|tests|scripts|scratch|data|audit|node_modules|\.git|\.github|wp-admin|wp-login|phpinfo)(?:\/|$)/i;
 const BLOCKED_ROOT_FILES = new Set([
   '/server.js', '/package.json', '/package-lock.json', '/dockerfile',

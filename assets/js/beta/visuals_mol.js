@@ -1,18 +1,8 @@
 /**
  * assets/js/beta/visuals_mol.js
- * Barrel de compatibilidade que re-exporta os estúdios modulares de Tradução e Replicação.
+ * Barrel de compatibilidade mínimo para utilitários de replicação.
  */
 
 export {
-  AA_DETAILS,
-  anticodonFor,
-  classColorForType,
-  renderCompositionChart,
-  openAaDialog,
-  initRibosomeController
-} from './ribosome_studio.js';
-
-export {
-  computeReplicationStepLimits,
-  initReplicationController
+  computeReplicationStepLimits
 } from './replication_studio.js';

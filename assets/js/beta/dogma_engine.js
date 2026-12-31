@@ -319,7 +319,7 @@ export const TX_MODELS = {
 const INTRON_1_RNA = 'GUAAGUAUCUAG'; // 12 nt: 5'-GU ... Branch A ... trato Py (UCU) ... AG-3'
 const INTRON_2_RNA = 'GUGAGUAUCUAG'; // 12 nt: 5'-GU ... Branch A ... trato Py (UCU) ... AG-3'
 
-export function transcribeTemplateToRna(templateDna = '') {
+function transcribeTemplateToRna(templateDna = '') {
   return String(templateDna)
     .toUpperCase()
     .replace(/[^ATCG]/g, '')
@@ -328,7 +328,7 @@ export function transcribeTemplateToRna(templateDna = '') {
     .join('');
 }
 
-export function complementTemplateToCoding(templateDna = '') {
+function complementTemplateToCoding(templateDna = '') {
   return String(templateDna)
     .toUpperCase()
     .replace(/[^ATCG]/g, '')
