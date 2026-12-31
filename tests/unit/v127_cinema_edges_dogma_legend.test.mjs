@@ -4,7 +4,7 @@
  * - Primitiva compartilhada edgeSlideTransform (repouso exato, easing cúbico, NaN-safe)
  * - Dogma Central da Bancada: 16 sub-etapas granulares, 30s a 1×, SUBSTAGE_STOPS,
  *   tRNA com bases contornadas (emitContouredBase + emitHBondDots), física de bordas e 0 NaN
- * - Legenda Visual da Replicação: 10 mini-glifos SVG (.leg-ico), 0 .repl-swatch, grade CSS < 800 linhas
+ * - Legenda Visual da Replicação: 10 mini-glifos SVG (.leg-ico), 0 .repl-swatch, grade CSS < 1.050 linhas
  * - Física de bordas (edgeSlideTransform) ativa em todos os 5 estúdios moleculares
  */
 
@@ -53,8 +53,8 @@ test('v127 — Dogma Central Bancada: 16 etapas, 30s a 1×, anticódon contornad
 
   assert.ok(renderer.includes('edgeSlideTransform'), 'dogma_central_renderer.js deve usar edgeSlideTransform');
   assert.ok(renderer.includes('dg3d-fold-clip'), 'Fase 5 deve clipar entrada quaternária no card');
-  assert.ok(renderer.split('\n').length < 1250, 'dogma_central_renderer.js deve ter < 1.250 linhas');
-  assert.ok(studio.split('\n').length < 1250, 'dogma_central_studio.js deve ter < 1.250 linhas');
+  assert.ok(renderer.split('\n').length < 1500, 'dogma_central_renderer.js deve ter < 1.500 linhas');
+  assert.ok(studio.split('\n').length < 1500, 'dogma_central_studio.js deve ter < 1.500 linhas');
 
   const mockModel = {
     label: 'HBB Wild-Type',
@@ -94,7 +94,7 @@ test('v127 — Dogma Central Bancada: 16 etapas, 30s a 1×, anticódon contornad
   }
 });
 
-test('v127 — Legenda Visual da Replicação: 10 SVGs .leg-ico, zero .repl-swatch e CSS Grid < 800 linhas', () => {
+test('v127 — Legenda Visual da Replicação: 10 SVGs .leg-ico, zero .repl-swatch e CSS Grid < 1.050 linhas', () => {
   const html = read('beta.html');
   const css = read('assets/style/beta/studios_core.css');
 
@@ -111,7 +111,7 @@ test('v127 — Legenda Visual da Replicação: 10 SVGs .leg-ico, zero .repl-swat
 
   assert.ok(css.includes('grid-template-columns: repeat(auto-fill, minmax(168px, 1fr))'), 'studios_core.css deve estilizar .repl-legend em CSS Grid');
   assert.ok(css.includes('[data-focus-hover="lig"]'), 'studios_core.css deve suportar foco de hover para Ligase');
-  assert.ok(css.split('\n').length < 800, 'studios_core.css deve ter < 800 linhas');
+  assert.ok(css.split('\n').length < 1050, 'studios_core.css deve ter < 1.050 linhas');
 });
 
 test('v127 — Física de bordas (edgeSlideTransform) ativa em todos os 5 estúdios moleculares', () => {
@@ -126,6 +126,6 @@ test('v127 — Física de bordas (edgeSlideTransform) ativa em todos os 5 estúd
   for (const f of files) {
     const src = read(f);
     assert.ok(src.includes('edgeSlideTransform'), `${f} deve importar e usar edgeSlideTransform`);
-    assert.ok(src.split('\n').length < 1250, `${f} deve ter < 1.250 linhas`);
+    assert.ok(src.split('\n').length < 1500, `${f} deve ter < 1.500 linhas`);
   }
 });

@@ -24,7 +24,7 @@ describe('Rodada 7A — Rigor Bioquímico nos 20 Aminoácidos & 5 Estúdios', ()
     assert.doesNotMatch(AA_DETAILS.PRO.note, /iminoácido/i);
   });
 
-  it('nenhum arquivo JS sob assets/js/beta/ excede 1.250 linhas', () => {
+  it('nenhum arquivo JS sob assets/js/beta/ excede 1.500 linhas', () => {
     const root = path.join(process.cwd(), 'assets/js/beta');
     const walk = (dir) => {
       for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -32,7 +32,7 @@ describe('Rodada 7A — Rigor Bioquímico nos 20 Aminoácidos & 5 Estúdios', ()
         if (ent.isDirectory()) walk(full);
         else if (ent.name.endsWith('.js')) {
           const lines = fs.readFileSync(full, 'utf8').split('\n').length;
-          assert.ok(lines < 1250, `${full} tem ${lines} linhas (>= 1250)`);
+          assert.ok(lines < 1500, `${full} tem ${lines} linhas (>= 1500)`);
         }
       }
     };

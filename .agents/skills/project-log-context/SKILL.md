@@ -13,6 +13,7 @@ Este protocolo aplica-se a **qualquer tipo de mudanca** no projeto (`feat`, `fix
 2. **Nivel 1 (~250 tokens — sob demanda):** ler `docs/logs/INDEX.md` (1 linha por versao, com coluna `Modulos/Tags` para grep rapido).
 3. **Nivel 1.5 (sob demanda por dominio):**
    - `docs/CODE_INDEX.md` (`npm run context:index`): localizar arquivo, contagem de linhas e exports principais sem multiplas buscas exploratorias.
+   - `docs/DOM_IDS_MAP.md` (`npm run context:dom`): localizar `<template data-lazy-tpl>`, `<dialog>`, labs, Atlas e palcos 2D/3D sem ler as ~4.050 linhas de `beta.html`.
    - `docs/PITFALLS.md` (`<= 140` linhas): armadilhas e invariantes por subsistema (`3D`, `2D SVG`, `CSS @layer`, `SW`, `i18n`, `Playwright`).
 4. **Nivel 2 (~1.200 tokens — sob demanda):** abrir apenas o `docs/logs/v<N>.md` relevante ao modulo ou regressao investigada.
 5. **Nivel 3 (visual sob demanda):** abrir apenas as folhas `5x6` (30 frames em 1 imagem) / `2x2` (detalhes HD) ou prints em `docs/logs/evidence/v<N>/playwright/` pertinentes ao problema.
@@ -36,5 +37,5 @@ Este protocolo aplica-se a **qualquer tipo de mudanca** no projeto (`feat`, `fix
 
 1. Executar `npm run verify:quiet`, `npm run i18n:audit` e, se houver impacto visual, `npm run qa:visual`.
 2. Rodar `npm run logs:sync` (ou `npm run logs:sync -- --init` para nova versao) para puxar metricas reais de `sw.js`, `git log`, `manifest.json` e `run_manifest.json` sem transcricao manual.
-3. Atualizar `docs/logs/v<N>.md` (`<= 140` linhas), a 1 linha de topo em `docs/logs/INDEX.md`, `docs/PROJECT_STATE.md` (`<= 95` linhas) e, se houver novos arquivos/exports, `npm run context:index`.
+3. Atualizar `docs/logs/v<N>.md` (`<= 140` linhas), a 1 linha de topo em `docs/logs/INDEX.md`, `docs/PROJECT_STATE.md` (`<= 95` linhas) e, se houver novos arquivos/exports/IDs, rodar `npm run context:all`.
 4. **Retencao automatica:** `qa_visual_animations.mjs` e `playwright_evidence_reporter.mjs` podam automaticamente versoes alem das **2 mais recentes** em `docs/logs/evidence/`; use `npm run evidence:prune` para limpar tambem `tests/report/` e `tests/test-results/`.

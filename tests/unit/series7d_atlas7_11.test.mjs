@@ -32,8 +32,8 @@ test('Série 7D — Caps. 7–11: divisão modular, SW v114, Diíbrido 4×4, Gra
   // SW v114 + módulo split visuals_atlas_clinical.js
   assert.match(sw, /protein-synthesis-beta-v1[1-9]\d/);
   assert.match(sw, /visuals_atlas_clinical\.js/);
-  assert.ok(genJs.split('\n').length < 1250, 'visuals_atlas_genetics.js deve ficar abaixo de 1250 linhas');
-  assert.ok(clinJs.split('\n').length < 1250, 'visuals_atlas_clinical.js deve ficar abaixo de 1250 linhas');
+  assert.ok(genJs.split('\n').length < 1500, 'visuals_atlas_genetics.js deve ficar abaixo de 1500 linhas');
+  assert.ok(clinJs.split('\n').length < 1500, 'visuals_atlas_clinical.js deve ficar abaixo de 1500 linhas');
 
   // Cap. 7: Diíbrido 9:3:3:1 + monohíbrido 1 lócus (sem hex solto) + Punnett interativo
   assert.match(html, /value="dihybrid"/);

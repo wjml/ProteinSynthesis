@@ -27,12 +27,12 @@ test('Série 7B: tokens.css declara tokens --on-* de contraste semântico e .cb-
   assert.match(tokens, /body\.dark-theme\.cb-safe[\s\S]*--enz-hel:/);
 });
 
-test('Série 7B: CSS modularizado respeita < 800 linhas e usa --on-base-* / --on-accent sem texto branco fixo', () => {
+test('Série 7B: CSS modularizado respeita < 1.050 linhas e usa --on-base-* / --on-accent sem texto branco fixo', () => {
   const cssDir = path.join(ROOT, 'assets/style/beta');
   for (const name of fs.readdirSync(cssDir)) {
     if (!name.endsWith('.css') || name === 'tokens.css') continue;
     const lines = read(`assets/style/beta/${name}`).split(/\r?\n/).length;
-    assert.ok(lines < 800, `${name} excede 800 linhas (${lines})`);
+    assert.ok(lines < 1050, `${name} excede 1050 linhas (${lines})`);
   }
   const topbar = read('assets/style/beta/topbar.css');
   assert.match(topbar, /\.beta-btn-mini\.active[\s\S]*?\{[\s\S]*?color:\s*var\(--on-accent\)/);

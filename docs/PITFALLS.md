@@ -22,11 +22,11 @@
 - **`@layer components` obrigatorio:** todo CSS lazy (`studios_core.css`, `studios.css`, `labs.css`, `labs_research.css`, `atlas_eval.css`, `eval_pedagogy.css`, `guides.css`, `three_view_mode.css`) deve envolver regras em `@layer components { ... }` para impedir inversao de cascata independente da ordem de carregamento (ex.: Atlas TOC antes vs. depois de Avaliacao).
 - **Isolamento de seletores:** `eval_pedagogy.css` nao pode conter `.atlas-`/`#atlas-`/`.codon-cell`/`.wb-`; `labs.css`/`labs_research.css` nao podem conter `.atlas-`/`#atlas-`.
 - **Split-stages horizontais (`three_view_mode.css`):** manter `stackBoth: true` em Replicacao e Transcricao no modo `2D+3D`.
-- **Orcamento:** cada `.css` (exceto `tokens.css`) `< 800` linhas; `beta.html` com `0` atributos `style="..."` e `0` `<style>`.
+- **Orcamento:** cada `.css` (exceto `tokens.css`) `< 1.050` linhas (aviso `>= 900`); `beta.html` com `0` atributos `style="..."` e `0` `<style>`.
 
 ## Service Worker, Build & PWA (`sw.js`, `beta.html`)
 
-- **Cobertura total no `sw.js`:** todo `.js` sob `assets/js/beta/` deve ter `< 1.250` linhas e constar em `BETA_CORE_ASSETS` ou `BETA_LAZY_ASSETS` (nunca nos dois, sem duplicatas).
+- **Cobertura total no `sw.js`:** todo `.js` sob `assets/js/beta/` deve ter `< 1.500` linhas (aviso `>= 1.300`) e constar em `BETA_CORE_ASSETS` ou `BETA_LAZY_ASSETS` (nunca nos dois, sem duplicatas).
 - **Orcamento de precache:** `BETA_CORE_ASSETS <= 1,05 MB` raw; `0` CDNs externos em `beta.html`; minimo 8 `<template data-lazy-tpl>`.
 - **Icones (`icons.js`):** proibido `MutationObserver` global; toda classe `fa-*` usada em `beta.html` ou `assets/js/beta/` precisa existir em `icons.js`.
 - **Nao tocar legado:** nunca alterar `index.html` nem `/classic`.

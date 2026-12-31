@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "off"
+  },
+  "rules": {
+    "no-unused-vars": "off",
+    "no-empty": "off",
+    "no-control-regex": "off",
+    "no-misleading-character-class": "off",
+    "no-useless-escape": "off",
+    "unicorn/no-new-array": "off",
+    "unicorn/no-useless-fallback-in-spread": "off",
+    "unicorn/no-useless-spread": "off",
+    "unicorn/prefer-string-starts-ends-with": "off",
+    "oxc/erasing-op": "off",
+    "oxc/double-comparisons": "off",
+    "no-unused-expressions": "off"
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "assets/js/vendor/**",
+    "node_modules/**",
+    "tests/**"
+  ]
+}

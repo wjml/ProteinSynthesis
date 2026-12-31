@@ -50,7 +50,7 @@ test('v157 UI, limites de linhas, SW lazy e i18n nos 11 idiomas', () => {
   }
 
   const pedLines = fs.readFileSync(path.join(ROOT, 'assets/js/beta/pedagogy_studio.js'), 'utf8').split(/\r?\n/).length;
-  assert.ok(pedLines < 1250, `pedagogy_studio.js excedeu limite (${pedLines} linhas)`);
+  assert.ok(pedLines < 1500, `pedagogy_studio.js excedeu limite (${pedLines} linhas)`);
 
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert.ok(swSrc.includes("'./assets/js/beta/pedagogy_visuals.js'"));

@@ -128,9 +128,62 @@ test('gen_code_index.mjs --check e log_release.mjs executam com exit code 0', ()
   });
   assert.ok(idxOut.includes('context:index OK'));
 
+  const domOut = execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'gen_dom_ids_map.mjs'), '--check'], {
+    cwd: ROOT,
+    encoding: 'utf8'
+  });
+  assert.ok(domOut.includes('context:dom OK'));
+
+  const affOut = execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'affected_tests.mjs'), '--dry-run'], {
+    cwd: ROOT,
+    encoding: 'utf8'
+  });
+  assert.ok(affOut.includes('[affected]'));
+
   const syncOut = execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'log_release.mjs')], {
     cwd: ROOT,
     encoding: 'utf8'
   });
   assert.ok(syncOut.includes('[logs:sync]'));
+});
+
+test('plugin global dev-context-kit possui manifesto valido e hooks funcionais com deferencia', () => {
+  const pluginDir = path.join(os.homedir(), '.gemini', 'config', 'plugins', 'dev-context-kit');
+  const manifestPath = path.join(pluginDir, 'plugin.json');
+  assert.ok(fs.existsSync(manifestPath), 'plugin.json de dev-context-kit deve existir');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  assert.equal(manifest.name, 'dev-context-kit');
+
+  // Deferência inteligente: em workspace com .agents/hooks.json (como este repo), global_session_start retorna {}
+  const deferred = JSON.parse(execFileSync(
+    process.execPath,
+    [path.join(pluginDir, 'scripts', 'hooks', 'global_session_start.mjs')],
+    { cwd: pluginDir, input: JSON.stringify({ cwd: ROOT }), encoding: 'utf8', timeout: 5000 }
+  ));
+  assert.deepEqual(deferred, {});
+
+  // Guardrail global protege arquivo .env real e bloqueia rm -rf /
+  const envGuard = JSON.parse(execFileSync(
+    process.execPath,
+    [path.join(pluginDir, 'scripts', 'hooks', 'global_pre_tool_guard.mjs')],
+    {
+      cwd: pluginDir,
+      input: JSON.stringify({ cwd: ROOT, toolCall: { name: 'edit_file', args: { Path: path.join(ROOT, '.env') } } }),
+      encoding: 'utf8',
+      timeout: 5000
+    }
+  ));
+  assert.equal(envGuard.decision, 'ask');
+
+  const rmGuard = JSON.parse(execFileSync(
+    process.execPath,
+    [path.join(pluginDir, 'scripts', 'hooks', 'global_pre_tool_guard.mjs')],
+    {
+      cwd: pluginDir,
+      input: JSON.stringify({ cwd: ROOT, toolCall: { name: 'run_command', args: { CommandLine: 'rm -rf /' } } }),
+      encoding: 'utf8',
+      timeout: 5000
+    }
+  ));
+  assert.equal(rmGuard.decision, 'deny');
 });

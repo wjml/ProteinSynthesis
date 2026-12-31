@@ -14,7 +14,7 @@ Esta skill define os padrões técnicos, estéticos e pedagógicos obrigatórios
 - **Orçamento do Core (`BETA_CORE_ASSETS` em `sw.js`):** `<= 1.050.000 B`.
   - Todo módulo em `assets/js/beta/three/*.js` DEVE ficar em `BETA_LAZY_ASSETS` (impacto zero no boot).
   - Evitar crescer `beta.html` ou CSS core (`utilities.css`) acima de `~1,2 KB`; preferir montagem DOM lazy nos controladores 3D.
-- **Limites de arquivo:** `< 1.250` linhas por `.js` sob `assets/js/beta/`; `< 800` linhas por `.css` (exceto `tokens.css`); zero `style="..."` inline em `beta.html`.
+- **Limites de arquivo:** `< 1.500` linhas por `.js` sob `assets/js/beta/` (aviso `>= 1.300`); `< 1.050` linhas por `.css` (exceto `tokens.css`, aviso `>= 900`); zero `style="..."` inline em `beta.html`.
 - **100% Node-safe:** `build*Scene`, `update*State` e `update*Frame` jamais acessam `window` ou `document` diretamente (testados diretamente em `node --test`).
 - **Portão de i18n 3D (12 idiomas) + 12 temas + `cb-safe` + WCAG AA:** toda string em `annotations` (`label`/`basicLabel`/`body`), `legend`, `focusPresets`, `pickMeta` e HUD 3D DEVE estar registrada nos 11 pacotes `assets/i18n/<lang>/*.json`, reagir a `beta:settings-changed` e preservar contraste `>= 4.5:1`.
 

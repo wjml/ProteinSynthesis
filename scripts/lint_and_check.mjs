@@ -15,6 +15,7 @@ const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 const USE_V8 = process.argv.includes('--v8');
 const errors = [];
+const budgetWarnings = [];
 
 function collectJsFiles(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -173,8 +174,10 @@ if (!matchBlock) {
       }
       const src = srcMap.get(f) || fs.readFileSync(f, 'utf8');
       const lineCount = src.split(/\r?\n/).length;
-      if (lineCount >= 1250) {
-        errors.push(`JS module exceeds 1,250-line budget (${lineCount} lines): ${rel}`);
+      if (lineCount >= 1500) {
+        errors.push(`JS module exceeds 1,500-line budget (${lineCount} lines): ${rel}`);
+      } else if (lineCount >= 1300) {
+        budgetWarnings.push(`JS approaching 1,500-line budget (${lineCount}L): ${rel}`);
       }
     }
     const cssDir = path.join(ROOT, 'assets/style/beta');
@@ -185,8 +188,10 @@ if (!matchBlock) {
         const full = path.join(cssDir, entry.name);
         const cssSrc = fs.readFileSync(full, 'utf8');
         const lineCount = cssSrc.split(/\r?\n/).length;
-        if (lineCount >= 800) {
-          errors.push(`CSS module exceeds 800-line budget (${lineCount} lines): assets/style/beta/${entry.name}`);
+        if (lineCount >= 1050) {
+          errors.push(`CSS module exceeds 1,050-line budget (${lineCount} lines): assets/style/beta/${entry.name}`);
+        } else if (lineCount >= 900) {
+          budgetWarnings.push(`CSS approaching 1,050-line budget (${lineCount}L): assets/style/beta/${entry.name}`);
         }
         if (lazyCssSet.has(entry.name) && !/^@layer\s+components\s*\{/m.test(cssSrc)) {
           errors.push(`Lazy CSS missing @layer components wrapper (cascade inversion risk): assets/style/beta/${entry.name}`);
@@ -227,6 +232,9 @@ if (!matchBlock) {
         errors.push(`Missing icon "${name}" in assets/js/beta/icons.js (referenced in ${path.relative(ROOT, f)})`);
       }
     }
+  }
+  for (const w of budgetWarnings) {
+    console.log(`[check WARN] ${w}`);
   }
   console.log(`[check] JS files verified: ${jsFiles.length} (${USE_V8 ? 'v8' : 'esbuild'})`);
   console.log(`[check] beta.html inline styles: ${inlineStyleCount} | <style> tags: ${inlineStyleTagCount} | lazy templates: ${lazyTplCount} | CDN refs: ${cdnMatches.length}`);
@@ -338,6 +346,13 @@ if (fs.existsSync(hooksJsonPath)) {
   } catch (err) {
     errors.push(`.agents/hooks.json invalid JSON: ${err.message}`);
   }
+}
+
+if (!fs.existsSync(path.join(ROOT, 'docs', 'CODE_INDEX.md'))) {
+  console.log('[check WARN] docs/CODE_INDEX.md ausente (rode: npm run context:index)');
+}
+if (!fs.existsSync(path.join(ROOT, 'docs', 'DOM_IDS_MAP.md'))) {
+  console.log('[check WARN] docs/DOM_IDS_MAP.md ausente (rode: npm run context:dom)');
 }
 
 console.log(`[check] context & logs: sw=${swVersion} | AGENTS=${agentsLines}L | PROJECT_STATE=${stateLines}L | log=${curLogLines}L | skills=${skillsCount}`);

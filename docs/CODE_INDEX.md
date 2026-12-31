@@ -169,11 +169,13 @@
 - `assets/style/beta/workbench_tracks.css` (672L) — base/tokens
 - `assets/style/beta/workbench.css` (767L) — base/tokens
 
-## Scripts & QA (18)
+## Scripts & QA (22)
+- `scripts/affected_tests.mjs` (82L) — side-effect/script
 - `scripts/build_prod.mjs` (657L) — exports: minifyHtmlSafe, buildProd
 - `scripts/build_vendor_three.mjs` (109L) — exports: MAX_VENDOR_THREE_BYTES, buildVendorThree, ACESFilmicToneMapping, AmbientLight, BackSide (+43)
 - `scripts/deploy_check.mjs` (95L) — side-effect/script
 - `scripts/gen_code_index.mjs` (144L) — side-effect/script
+- `scripts/gen_dom_ids_map.mjs` (108L) — side-effect/script
 - `scripts/hash_admin_password.mjs` (39L) — side-effect/script
 - `scripts/hooks/pre_tool_guard.mjs` (112L) — side-effect/script
 - `scripts/hooks/session_start.mjs` (118L) — side-effect/script
@@ -181,10 +183,12 @@
 - `scripts/i18n_audit.mjs` (138L) — side-effect/script
 - `scripts/i18n_dom_audit.mjs` (244L) — side-effect/script
 - `scripts/i18n_extract.mjs` (372L) — side-effect/script
+- `scripts/install_git_hooks.mjs` (37L) — side-effect/script
 - `scripts/lib/context_utils.mjs` (92L) — exports: detectSwVersion, countLines, parseProjectStateVersion, parseIndexTopVersion, pruneEvidence
-- `scripts/lint_and_check.mjs` (349L) — side-effect/script
+- `scripts/lint_and_check.mjs` (364L) — side-effect/script
 - `scripts/load_test.mjs` (174L) — exports: runLoadTest
 - `scripts/log_release.mjs` (157L) — side-effect/script
 - `scripts/playwright_evidence_reporter.mjs` (119L) — exports: PlaywrightEvidenceReporter
 - `scripts/prune_evidence.mjs` (13L) — side-effect/script
 - `scripts/qa_visual_animations.mjs` (947L) — side-effect/script
+- `scripts/run_unit_group.mjs` (54L) — exports: GROUP_PATTERNS, resolveGroupFiles

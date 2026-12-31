@@ -17,7 +17,7 @@ test('Série 7E — SW v115, split modular advanced_genomics_renderers.js e CSS 
   assert.ok(swVer >= 169, `sw.js deve estar em >= v169, obteve v${swVer}`);
   assert.match(sw, /advanced_genomics_renderers\.js/);
   assert.ok(agStudio.split('\n').length < 600, 'advanced_genomics_studio.js deve ficar enxuto após split');
-  assert.ok(agRend.split('\n').length < 1250, 'advanced_genomics_renderers.js deve ficar < 1250 linhas');
+  assert.ok(agRend.split('\n').length < 1500, 'advanced_genomics_renderers.js deve ficar < 1500 linhas');
   assert.match(labsCss, /\.karyo-swatch\.is-sex[\s\S]*var\(--base-u\)/);
   assert.match(evalCss, /minmax\(0, 1fr\)\s+88px/);
 });

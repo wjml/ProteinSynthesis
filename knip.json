@@ -1,0 +1,21 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "sw.js",
+    "assets/js/beta/app.js",
+    "assets/js/beta/bio_worker.js",
+    "assets/js/beta/core/theme_boot.js",
+    "assets/js/beta/three/*.js",
+    "src/admin/admin.js",
+    "src/server/analyze_worker.js",
+    "scripts/**/*.mjs",
+    "tests/**/*.mjs",
+    "tests/**/*.js"
+  ],
+  "project": [
+    "assets/js/beta/**/*.js",
+    "assets/js/shared/**/*.js",
+    "src/**/*.js",
+    "scripts/**/*.mjs"
+  ]
+}

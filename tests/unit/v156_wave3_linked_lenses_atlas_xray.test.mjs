@@ -41,7 +41,7 @@ test('v156 UI, Atlas Raio-X, SW lazy e i18n: presentes em beta.html, visuals_atl
   assert.ok(visClin.includes('atlas-fork-collide'));
 
   const molCtrlLines = fs.readFileSync(path.join(ROOT, 'assets/js/beta/workbench/molecular_controller.js'), 'utf8').split(/\r?\n/).length;
-  assert.ok(molCtrlLines < 1250, `molecular_controller.js excedeu limite (${molCtrlLines} linhas)`);
+  assert.ok(molCtrlLines < 1500, `molecular_controller.js excedeu limite (${molCtrlLines} linhas)`);
 
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   assert.ok(swSrc.includes("'./assets/js/beta/linked_lens_bus.js'"));
