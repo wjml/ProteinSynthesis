@@ -857,14 +857,25 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     copyTextSafe(aa1, $('wb-copy-prot1-btn'));
   });
   $('wb-share-btn')?.addEventListener('click', async () => {
-    const url = buildShareActivityUrl({
-      mode: 'workbench',
-      lab: $('view-workbench')?.dataset.activeLab || 'molecular',
-      seq: state.currentAnalysis?.dna || $('wb-dna-input').value || ''
-    });
-    try { await navigator.clipboard?.writeText(url); } catch { /* fallback */ }
-    flashButtonFeedback($('wb-share-btn'), '<i class="fas fa-check" aria-hidden="true"></i> Copiado!');
-    showBetaToast('Link da atividade copiado! Cole no Classroom, Moodle ou WhatsApp.', 'fa-link');
+    try {
+      const { openShareLessonModal } = await import('../share_lesson_modal.js');
+      openShareLessonModal({
+        router: { getActiveMode: () => 'workbench', getActiveLab: () => $('view-workbench')?.dataset.activeLab || 'molecular' },
+        state,
+        showBetaToast,
+        copyTextSafe,
+        downloadBlob
+      });
+    } catch {
+      const url = buildShareActivityUrl({
+        mode: 'workbench',
+        lab: $('view-workbench')?.dataset.activeLab || 'molecular',
+        seq: state.currentAnalysis?.dna || $('wb-dna-input').value || ''
+      });
+      try { await navigator.clipboard?.writeText(url); } catch { /* fallback */ }
+      flashButtonFeedback($('wb-share-btn'), '<i class="fas fa-check" aria-hidden="true"></i> Copiado!');
+      showBetaToast('Link da atividade copiado! Cole no Classroom, Moodle ou WhatsApp.', 'fa-link');
+    }
   });
   $('wb-export-fasta-btn')?.addEventListener('click', () => {
     const cur = state.currentAnalysis;
@@ -1044,6 +1055,30 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     refreshWorkbench();
   };
 
+  const mutateBaseAt = async (ntIdx, newBase) => {
+    const base = String(newBase || '').toUpperCase().replace(/[^ATCG]/g, '').slice(0, 1);
+    const curDna = String(state.currentAnalysis?.dna || $('wb-dna-input')?.value || '').toUpperCase().replace(/[^ATCG]/g, '');
+    if (!base || !curDna || !Number.isInteger(ntIdx) || ntIdx < 0 || ntIdx >= curDna.length) return false;
+    if (curDna[ntIdx] === base) return false;
+    if (!state.wildDna) state.wildDna = curDna;
+    pushUndoSnapshot($('wb-dna-input')?.value || '');
+    const nextDna = curDna.slice(0, ntIdx) + base + curDna.slice(ntIdx + 1);
+    if ($('wb-compare-wt') && !$('wb-compare-wt').checked) $('wb-compare-wt').checked = true;
+    writeTemplateToInput(nextDna);
+    await refreshWorkbench();
+    const mut = classifyMutation(state.wildAnalysis, state.currentAnalysis);
+    showBetaToast(`Mutação aplicada ao vivo (nt ${ntIdx + 1}: ${curDna[ntIdx]}→${base}) · ${mut.label}`, 'fa-dna');
+    return true;
+  };
+
+  if (typeof window !== 'undefined' && !window._psLiveMutBound) {
+    window._psLiveMutBound = true;
+    window.addEventListener('ps:live-mutation-request', (ev) => {
+      const { ntIdx, newBase } = ev?.detail || {};
+      mutateBaseAt(ntIdx, newBase).catch(() => {});
+    });
+  }
+
   const selectDiseaseByObj = (d) => {
     if (!d) return;
     selectReferenceDisease(d);
@@ -1112,6 +1147,7 @@ const exportMarkdownReport = () => exportWorkbenchMarkdownReport({ $, state, sho
     loadCodingDemo,
     loadSequenceInWorkbench,
     applyEditedDna,
+    mutateBaseAt,
     selectDiseaseByObj,
     syncMissionsUI,
     markMissionDone,

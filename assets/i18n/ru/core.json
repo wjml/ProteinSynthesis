@@ -938,7 +938,22 @@
     "Mini-Tour": "Мини-тур",
     "Dispensar sugestão": "Скрыть подсказку",
     "Sugestão de guia interativo": "Подсказка интерактивного гида",
-    "Primeira vez em ": "Впервые в "
+    "Primeira vez em ": "Впервые в ",
+    "Compartilhamento Docente": "Поделиться уроком",
+    "Aula Pronta (Link & QR)": "Готовый урок (Ссылка и QR)",
+    "Gerar link e QR Code para projetar ou enviar aos alunos": "Создайте прямую ссылку и QR-код для проектора или отправки ученикам",
+    "Cena / Módulo": "Сцена / Модуль",
+    "Mutação / Caso": "Мутация / Кейс",
+    "Camada Cognitiva": "Уровень сложности",
+    "Idioma": "Язык",
+    "Modo POE": "Режим POE",
+    "Visualização": "Отображение",
+    "Sequência atual": "Текущая последовательность",
+    "Ativo (POE)": "Активен (POE)",
+    "Desativado": "Отключён",
+    "Link gerado": "Сформированная ссылка",
+    "Copiar Link": "Копировать ссылку",
+    "Baixar QR (SVG)": "Скачать QR (SVG)"
   },
   "patterns": [
     [

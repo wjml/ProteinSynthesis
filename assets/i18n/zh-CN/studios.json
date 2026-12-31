@@ -1273,7 +1273,15 @@
     "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D CRISPR-Cas9 / Cas12a 复合物（拖动旋转）",
     "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "图谱中的交互式 3D 细胞遗传学与染色体（拖动旋转）",
     "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "图谱中的交互式 3D 基因调控、操纵子、修复与染色质",
-    "Reproduzir ou pausar animação 3D": "播放或暂停 3D 动画"
+    "Reproduzir ou pausar animação 3D": "播放或暂停 3D 动画",
+    "Comparação WT vs. Mutante": "WT 与突变体对比",
+    "Reverter WT": "恢复 WT",
+    "Mutar base ao vivo:": "实时突变碱基：",
+    "Ver Aminoácido": "查看氨基酸",
+    "Sítio ΔF508": "ΔF508 位点",
+    "Sítio STOP": "STOP 位点",
+    "Proteína 3D:": "3D 蛋白质：",
+    "Fenótipo:": "表型："
   },
   "patterns": [
     [

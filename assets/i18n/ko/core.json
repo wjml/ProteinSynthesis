@@ -938,7 +938,22 @@
     "Mini-Tour": "미니 투어",
     "Dispensar sugestão": "제안 닫기",
     "Sugestão de guia interativo": "인터랙티브 가이드 제안",
-    "Primeira vez em ": "처음 방문: "
+    "Primeira vez em ": "처음 방문: ",
+    "Compartilhamento Docente": "교사용 공유",
+    "Aula Pronta (Link & QR)": "맞춤 수업 (링크 및 QR)",
+    "Gerar link e QR Code para projetar ou enviar aos alunos": "학생들에게 투사하거나 공유할 링크와 QR 코드를 생성합니다",
+    "Cena / Módulo": "장면 / 모듈",
+    "Mutação / Caso": "돌연변이 / 사례",
+    "Camada Cognitiva": "학습 단계",
+    "Idioma": "언어",
+    "Modo POE": "POE 모드",
+    "Visualização": "보기 모드",
+    "Sequência atual": "현재 서열",
+    "Ativo (POE)": "활성 (POE)",
+    "Desativado": "비활성",
+    "Link gerado": "생성된 링크",
+    "Copiar Link": "링크 복사",
+    "Baixar QR (SVG)": "QR 다운로드 (SVG)"
   },
   "patterns": [
     [

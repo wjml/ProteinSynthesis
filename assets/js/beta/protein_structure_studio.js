@@ -36,6 +36,11 @@ import {
 import { exportSvgAsPng, exportSvgAsFile } from './core/svg_export.js';
 import { playFoldingChord, playScrubDetent } from './audio_synth.js';
 import { createProteinStructureRenderer } from './protein_structure_renderer.js';
+import {
+  emitLensFocusFrom3d,
+  emitLiveMutationRequest,
+  buildMutationCascadeSummary
+} from './linked_lens_bus.js';
 
 export function initProteinStructureController({ getContext, onCureHbS, onLevelView, onInspectAa } = {}) {
   const dialog = document.getElementById('protein-structure-dialog');
@@ -417,18 +422,49 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
           },
           onPick: (meta) => {
             if (!meta) return;
+            emitLensFocusFrom3d(meta, '3d-protein');
             if (meta.kind === 'residue' && Number.isInteger(meta.resIdx)) {
               const aa = st.lastResidues[meta.resIdx];
-              if (aa && onInspectAa) {
-                onInspectAa({
-                  position: meta.resIdx + 1,
-                  abbr: aa.abbr || aa.code3 || aa.aa,
-                  aa: aa.aa,
-                  name: aa.name || aa.aa,
-                  type: aa.type || 'Apolar',
-                  kd: aa.kd ?? 0,
-                  mw: aa.mw ?? 110,
-                  codon: aa.codon || ''
+              if (aa) {
+                const ntIdx = meta.resIdx * 3 + 1;
+                const ctx = getContext?.() || {};
+                const curDna = String(ctx.analysis?.dna || '');
+                const curBase = curDna[ntIdx] || '';
+                const actions = curDna.length > ntIdx
+                  ? [
+                    { kind: 'label', label: 'Mutar base ao vivo:' },
+                    ...['A', 'T', 'C', 'G'].map((b) => ({
+                      label: b,
+                      ariaLabel: `Mutar base ${ntIdx + 1} para ${b}`,
+                      active: curBase === b,
+                      onClick: () => {
+                        emitLiveMutationRequest({ ntIdx, codonIdx: meta.resIdx, newBase: b, source: '3d-protein' });
+                      }
+                    }))
+                  ]
+                  : [];
+                if (onInspectAa) {
+                  actions.push({
+                    label: 'Ver Aminoácido',
+                    onClick: () => onInspectAa({
+                      position: meta.resIdx + 1,
+                      abbr: aa.abbr || aa.code3 || aa.aa,
+                      aa: aa.aa,
+                      name: aa.name || aa.aa,
+                      type: aa.type || 'Apolar',
+                      kd: aa.kd ?? 0,
+                      mw: aa.mw ?? 110,
+                      codon: aa.codon || ''
+                    })
+                  });
+                }
+                stage3d?.showInspector?.({
+                  title: `${aa.abbr || aa.aa} #${meta.resIdx + 1} (${aa.name || aa.aa})`,
+                  subtitle: `${aa.type || 'Apolar'}${aa.codon ? ` · ${aa.codon}` : ''}`,
+                  body: curDna.length > ntIdx
+                    ? 'Clique em A/T/C/G para mutar ao vivo este códon na Bancada e observar o impacto em cascata (DNA → mRNA → Dobra 3D).'
+                    : (meta.body || meta.label || ''),
+                  actions
                 });
                 return;
               }
@@ -510,8 +546,59 @@ export function initProteinStructureController({ getContext, onCureHbS, onLevelV
     if (dialog.open) setViewMode(gMode, { persist: false, animate: true });
   });
 
+  const cascadeCard = document.getElementById('prot-cascade-card');
+  const cascadeSiteEl = document.getElementById('prot-cascade-site');
+  const cascadeDnaEl = document.getElementById('prot-cascade-dna');
+  const cascadeMrnaEl = document.getElementById('prot-cascade-mrna');
+  const cascadeProtEl = document.getElementById('prot-cascade-protein');
+  const cascadePhenoEl = document.getElementById('prot-cascade-pheno');
+
+  const syncCascadeCard = () => {
+    if (!cascadeCard) return;
+    const ctx = getContext?.() || {};
+    const { model } = computeCurrentData();
+    const summary = buildMutationCascadeSummary({
+      wildAnalysis: ctx.wildAnalysis || null,
+      curAnalysis: ctx.analysis || null,
+      activeRef: ctx.activeRef || null,
+      model
+    });
+    cascadeCard.classList.toggle('is-mutated', Boolean(summary.hasMutation));
+    if (cascadeSiteEl) cascadeSiteEl.textContent = summary.siteLabel;
+    if (cascadeDnaEl) cascadeDnaEl.textContent = summary.dnaStage;
+    if (cascadeMrnaEl) cascadeMrnaEl.textContent = summary.mrnaStage;
+    if (cascadeProtEl) cascadeProtEl.textContent = summary.proteinStage;
+    if (cascadePhenoEl) cascadePhenoEl.textContent = summary.phenotypeStage;
+    translateElementIfNeeded(cascadeCard);
+  };
+
+  cascadeCard?.addEventListener('click', (e) => {
+    const btn = e.target.closest?.('[data-prot-clinical-cmp]');
+    if (!btn) return;
+    const target = btn.dataset.protClinicalCmp;
+    if (target === 'wt') {
+      st.preset = 'workbench';
+      if (presetSel) presetSel.value = 'workbench';
+      st.forceSickleVariant = false;
+      onCureHbS?.();
+      document.getElementById('wb-revert-wt-btn')?.click();
+      setTimeout(() => renderSvg(), 60);
+      return;
+    }
+    if (target === 'sickle' || target === 'cftr' || target === 'thalassemia') {
+      st.preset = 'workbench';
+      if (presetSel) presetSel.value = 'workbench';
+      st.forceSickleVariant = target === 'sickle';
+      const refBtn = document.querySelector(`#wb-ref-list .ref-item[data-ref-id="${target}"]`);
+      if (refBtn) refBtn.click();
+      st.progress = 300;
+      setTimeout(() => renderSvg(), 80);
+    }
+  });
+
   const renderSvg = () => {
     psRenderer.render();
+    syncCascadeCard();
     if (is3dVisible(st.viewMode)) render3dScene();
   };
 

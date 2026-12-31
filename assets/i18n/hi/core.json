@@ -938,7 +938,22 @@
     "Mini-Tour": "मिनी-टूर",
     "Dispensar sugestão": "सुझाव बंद करें",
     "Sugestão de guia interativo": "इंटरैक्टिव गाइड सुझाव",
-    "Primeira vez em ": "पहली बार "
+    "Primeira vez em ": "पहली बार ",
+    "Compartilhamento Docente": "शिक्षक साझाकरण",
+    "Aula Pronta (Link & QR)": "तैयार पाठ (लिंक और QR)",
+    "Gerar link e QR Code para projetar ou enviar aos alunos": "छात्रों को दिखाने या साझा करने के लिए लिंक और QR कोड बनाएँ",
+    "Cena / Módulo": "दृश्य / मॉड्यूल",
+    "Mutação / Caso": "उत्परिवर्तन / केस",
+    "Camada Cognitiva": "संज्ञानात्मक स्तर",
+    "Idioma": "भाषा",
+    "Modo POE": "POE मोड",
+    "Visualização": "दृश्य मोड",
+    "Sequência atual": "वर्तमान अनुक्रम",
+    "Ativo (POE)": "सक्रिय (POE)",
+    "Desativado": "निष्क्रिय",
+    "Link gerado": "निर्मित लिंक",
+    "Copiar Link": "लिंक कॉपी करें",
+    "Baixar QR (SVG)": "QR डाउनलोड करें (SVG)"
   },
   "patterns": [
     [

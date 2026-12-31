@@ -492,17 +492,31 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
       shortPts.push(new THREE.Vector3((t - 0.5) * 4.8, Math.sin(i * 1.1) * 0.55, Math.cos(i * 0.9) * 0.45));
     }
     addBishopChain(THREE, group, shortPts, pal.danger, { w: 0.20, h: 0.08, segs: 36 }, matBank);
+    const stopPos = shortPts[shortPts.length - 1].clone().add(new THREE.Vector3(0.42, 0, 0));
     const stopOrb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 12), matBank.hbVal6);
-    stopOrb.position.copy(shortPts[shortPts.length - 1]).add(new THREE.Vector3(0.42, 0, 0));
+    stopOrb.position.copy(stopPos);
     stopOrb.userData = { pickable: true, pickMeta: { kind: 'stop', label: 'Códon STOP Precoce (Truncamento / NMD)', title: 'Proteína Truncada', subtitle: 'Sem montagem quaternária funcional', body: 'A tradução é interrompida precocemente, impedindo a formação de domínio funcional.' } };
-    group.add(stopOrb);
+    const stopRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.065, 8, 22), matBank.hbVal6);
+    stopRing.position.copy(stopPos);
+    // Silhueta translúcida comparativa da porção WT perdida após o STOP precoce
+    const ghostPts = [];
+    for (let i = 0; i < 6; i++) {
+      ghostPts.push(new THREE.Vector3(stopPos.x + 0.55 + i * 0.62, Math.sin((nShort + i) * 1.1) * 0.52, Math.cos((nShort + i) * 0.9) * 0.42));
+    }
+    const ghostGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ghostPts), 24, 0.11, 8, false);
+    const ghostMesh = new THREE.Mesh(ghostGeo, matBank.makeEnzymeShell(pal.muted || '#94a3b8', 0.22));
+    group.add(stopOrb, stopRing, ghostMesh);
     group.userData.annotations = [
-      { id: 'tr-stop', anchor: stopOrb.position.clone(), label: 'Proteína Truncada (STOP)', colorHex: pal.danger, priority: 1 }
+      { id: 'tr-stop', anchor: stopPos.clone(), label: 'Sítio STOP', basicLabel: 'STOP Precoce', colorHex: pal.danger, priority: 1, cameraFocus: { target: [stopPos.x, stopPos.y, stopPos.z], radius: 5.2, theta: 0.4, phi: 1.2 } }
+    ];
+    group.userData.focusPresets = [
+      { label: 'Visão Geral', target: [0.6, 0, 0], radius: 10.6, theta: 0.42, phi: 1.24 },
+      { label: 'Sítio STOP', target: [stopPos.x, stopPos.y, stopPos.z], radius: 5.2, theta: 0.4, phi: 1.2 }
     ];
     return;
   }
   if (kind === 'cftr') {
-    const isMut = Boolean(model?.isMutant || model?.isDeltaF508);
+    const isMut = Boolean(model?.isMutant || model?.isDeltaF508 || (Array.isArray(wildRes) && wildRes.length !== res.length));
     group.add(buildLipidBilayerInstanced(THREE, matBank, {
       width: 7.8,
       depth: 4.2,
@@ -528,7 +542,19 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
     nbd1.position.set(-0.78, -2.18, 0.15);
     const nbd2 = new THREE.Mesh(nbdGeo, isMut ? matBank.hbVal6 : nbdMat);
     nbd2.position.set(0.78, -2.18, -0.15);
-    group.add(nbd1, nbd2);
+    const f508Marker = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.075, 8, 22), matBank.hbVal6);
+    f508Marker.position.set(-0.78, -2.18, 0.58);
+    f508Marker.userData = {
+      pickable: true,
+      pickMeta: {
+        kind: 'cftr_f508',
+        label: 'Sítio ΔF508 (Domínio NBD1 · CFTR)',
+        title: 'Deleção ΔF508 (Phe508)',
+        subtitle: 'Fibrose Cística · Misfolding no RE (ERAD)',
+        body: 'A deleção in-frame de 3 nt (TTT) remove a Fenilalanina 508 no domínio NBD1, impedindo o dobramento estável do canal Cl⁻.'
+      }
+    };
+    group.add(nbd1, nbd2, f508Marker);
     const clGeo = new THREE.SphereGeometry(0.18, 12, 10);
     const clYs = isMut ? [-1.55, -1.95] : [-1.25, 0.0, 1.35, 2.05];
     for (const cy of clYs) {
@@ -538,11 +564,12 @@ function addQuaternaryPreset(THREE, group, { model, hasDtt, allostericT = 1, rep
     }
     group.userData.annotations = [
       { id: 'cftr-ch', anchor: [0, 1.7, 0], label: isMut ? 'CFTR ΔF508 (Mal Dobrado · ERAD)' : 'Canal CFTR (TMD + Cl⁻)', colorHex: isMut ? pal.danger : pal.accent, priority: 1 },
-      { id: 'cftr-nbd', anchor: [0, -2.2, 0.2], label: isMut ? 'NBD1 (ΔF508)' : 'Domínios NBD1/NBD2 (ATP)', colorHex: isMut ? pal.danger : pal.strandLead, priority: 2 }
+      { id: 'cftr-nbd', anchor: [-0.78, -2.18, 0.58], label: 'Sítio ΔF508', basicLabel: 'Sítio ΔF508', colorHex: pal.danger, priority: 1, cameraFocus: { target: [-0.78, -2.18, 0.3], radius: 5.2, theta: -0.35, phi: 1.3 } }
     ];
     group.userData.focusPresets = [
       { label: 'Visão Geral', target: [0, 0, 0], radius: 11.8, theta: 0.45, phi: 1.22 },
-      { label: 'Poro Cl⁻', target: [0, 0.2, 0], radius: 5.6, theta: 0.12, phi: 1.02 }
+      { label: 'Poro Cl⁻', target: [0, 0.2, 0], radius: 5.6, theta: 0.12, phi: 1.02 },
+      { label: 'Sítio ΔF508', target: [-0.78, -2.18, 0.3], radius: 5.2, theta: -0.35, phi: 1.3 }
     ];
     return;
   }

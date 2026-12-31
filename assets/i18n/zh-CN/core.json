@@ -938,7 +938,22 @@
     "Mini-Tour": "快速导览",
     "Dispensar sugestão": "关闭提示",
     "Sugestão de guia interativo": "交互式指南提示",
-    "Primeira vez em ": "首次进入 "
+    "Primeira vez em ": "首次进入 ",
+    "Compartilhamento Docente": "教师分享",
+    "Aula Pronta (Link & QR)": "即用课堂 (链接与QR)",
+    "Gerar link e QR Code para projetar ou enviar aos alunos": "生成可直接投影或发送给学生的链接与 QR 二维码",
+    "Cena / Módulo": "场景 / 模块",
+    "Mutação / Caso": "突变 / 病例",
+    "Camada Cognitiva": "认知层级",
+    "Idioma": "语言",
+    "Modo POE": "POE 模式",
+    "Visualização": "视图模式",
+    "Sequência atual": "当前序列",
+    "Ativo (POE)": "启用 (POE)",
+    "Desativado": "已关闭",
+    "Link gerado": "生成的链接",
+    "Copiar Link": "复制链接",
+    "Baixar QR (SVG)": "下载 QR (SVG)"
   },
   "patterns": [
     [

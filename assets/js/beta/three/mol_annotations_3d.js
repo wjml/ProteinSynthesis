@@ -40,7 +40,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
   inspector.setAttribute('role', 'region');
   inspector.setAttribute('aria-live', 'polite');
   inspector.hidden = true;
-  inspector.innerHTML = `<div class="three-ins-head"><span class="three-ins-title-wrap"><span class="three-pin-dot" id="${prefix}-3d-ins-dot" hidden></span><strong id="${prefix}-3d-ins-title"></strong></span><button type="button" class="beta-btn-mini" id="${prefix}-3d-ins-close" aria-label="Fechar inspetor">✕</button></div><div class="mono three-ins-sub" id="${prefix}-3d-ins-sub"></div><p class="three-ins-body" id="${prefix}-3d-ins-body"></p>`;
+  inspector.innerHTML = `<div class="three-ins-head"><span class="three-ins-title-wrap"><span class="three-pin-dot" id="${prefix}-3d-ins-dot" hidden></span><strong id="${prefix}-3d-ins-title"></strong></span><button type="button" class="beta-btn-mini" id="${prefix}-3d-ins-close" aria-label="Fechar inspetor">✕</button></div><div class="mono three-ins-sub" id="${prefix}-3d-ins-sub"></div><p class="three-ins-body" id="${prefix}-3d-ins-body"></p><div class="three-ins-actions" id="${prefix}-3d-ins-actions" hidden></div>`;
   translateElementIfNeeded(inspector);
 
   hostEl.append(svgEl, pinsLayer, topBar, inspector);
@@ -49,6 +49,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
   const insTitle = inspector.querySelector(`#${prefix}-3d-ins-title`);
   const insSub = inspector.querySelector(`#${prefix}-3d-ins-sub`);
   const insBody = inspector.querySelector(`#${prefix}-3d-ins-body`);
+  const insActions = inspector.querySelector(`#${prefix}-3d-ins-actions`);
   let lastFocusEl = null;
   let activePinBtn = null;
   const hideInspector = () => {
@@ -456,7 +457,7 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
     }
   };
 
-  const showInspector = ({ title = '', subtitle = '', body = '', colorHex = '' } = {}) => {
+  const showInspector = ({ title = '', subtitle = '', body = '', colorHex = '', actions = [] } = {}) => {
     if (!title && !body) { hideInspector(); return; }
     if (insDot) {
       insDot.hidden = !colorHex;
@@ -468,6 +469,35 @@ export function createAnnotationsLayer(hostEl, { prefix = 'mol', onSelectPin, on
       insSub.hidden = !subtitle;
     }
     if (insBody) insBody.textContent = body;
+    if (insActions) {
+      insActions.textContent = '';
+      const list = Array.isArray(actions) ? actions : [];
+      if (list.length) {
+        for (const act of list) {
+          if (act.kind === 'label') {
+            const lbl = document.createElement('span');
+            lbl.className = 'three-ins-actions-label';
+            lbl.textContent = act.label || '';
+            insActions.appendChild(lbl);
+            continue;
+          }
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `beta-btn-mini${act.active ? ' active' : ''}`;
+          b.textContent = act.label || '';
+          if (act.ariaLabel) b.setAttribute('aria-label', act.ariaLabel);
+          if (act.active) b.setAttribute('aria-pressed', 'true');
+          b.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            act.onClick?.();
+          });
+          insActions.appendChild(b);
+        }
+        insActions.hidden = false;
+      } else {
+        insActions.hidden = true;
+      }
+    }
     inspector.hidden = false;
     if (typeof document !== 'undefined') {
       translateElementIfNeeded(inspector);

@@ -700,3 +700,53 @@
     grid-template-columns: 1fr;
   }
 }
+
+.share-lesson-dialog {
+  width: min(680px, 95vw);
+}
+
+.share-lesson-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.85fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.share-lesson-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.share-lesson-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.share-lesson-qr-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.share-lesson-preview input[readonly] {
+  width: 100%;
+  font-size: var(--text-xs);
+  padding: 6px 8px;
+  border-radius: var(--ctrl-radius);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+@media (max-width: 640px) {
+  .share-lesson-grid,
+  .share-lesson-fields {
+    grid-template-columns: 1fr;
+  }
+}

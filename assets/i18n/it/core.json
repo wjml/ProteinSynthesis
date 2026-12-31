@@ -938,7 +938,22 @@
     "Mini-Tour": "Mini-Tour",
     "Dispensar sugestão": "Chiudi suggerimento",
     "Sugestão de guia interativo": "Suggerimento guida interattiva",
-    "Primeira vez em ": "Prima volta in "
+    "Primeira vez em ": "Prima volta in ",
+    "Compartilhamento Docente": "Condivisione Docente",
+    "Aula Pronta (Link & QR)": "Lezione Pronta (Link e QR)",
+    "Gerar link e QR Code para projetar ou enviar aos alunos": "Genera link diretto e QR Code da proiettare o inviare agli studenti",
+    "Cena / Módulo": "Scena / Modulo",
+    "Mutação / Caso": "Mutazione / Caso",
+    "Camada Cognitiva": "Livello Cognitivo",
+    "Idioma": "Lingua",
+    "Modo POE": "Modalità POE",
+    "Visualização": "Visualizzazione",
+    "Sequência atual": "Sequenza attuale",
+    "Ativo (POE)": "Attivo (POE)",
+    "Desativado": "Disattivato",
+    "Link gerado": "Link generato",
+    "Copiar Link": "Copia Link",
+    "Baixar QR (SVG)": "Scarica QR (SVG)"
   },
   "patterns": [
     [

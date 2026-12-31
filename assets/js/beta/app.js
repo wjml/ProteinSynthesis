@@ -1024,16 +1024,21 @@ async function init() {
     onToggleProjector: () => display.applyProjectorMode(!document.body.classList.contains('projector-mode'))
   });
 
-  const shareCurrentActivity = () => {
-    const mode = router?.getActiveMode?.() || 'workbench';
-    const url = buildShareActivityUrl({
-      mode,
-      lab: $('view-workbench')?.dataset.activeLab || router?.getActiveLab?.() || 'molecular',
-      chapter: refs.atlasStudioApi?.getCurrentChapter?.() || '',
-      seq: state.currentAnalysis?.dna || $('wb-dna-input')?.value || ''
-    });
-    copyTextSafe(url);
-    showBetaToast('Link da atividade copiado! Cole no Classroom, Moodle ou WhatsApp.', 'fa-link');
+  const shareCurrentActivity = async () => {
+    try {
+      const { openShareLessonModal } = await import('./share_lesson_modal.js');
+      openShareLessonModal({ router, state, refs, showBetaToast, copyTextSafe, downloadBlob });
+    } catch {
+      const mode = router?.getActiveMode?.() || 'workbench';
+      const url = buildShareActivityUrl({
+        mode,
+        lab: $('view-workbench')?.dataset.activeLab || router?.getActiveLab?.() || 'molecular',
+        chapter: refs.atlasStudioApi?.getCurrentChapter?.() || '',
+        seq: state.currentAnalysis?.dna || $('wb-dna-input')?.value || ''
+      });
+      copyTextSafe(url);
+      showBetaToast('Link da atividade copiado! Cole no Classroom, Moodle ou WhatsApp.', 'fa-link');
+    }
   };
 
   applyBootDisplayClasses(getAppSettings());
@@ -1092,7 +1097,7 @@ async function init() {
   initGlossaryTooltips();
   bindDialogFocusRestore();
 
-  const { dlMode, dlLab } = await router.applyDeepLinks({ selectAtlasChapter: views.selectAtlasChapter, ensureLabMounted });
+  const { dlMode, dlLab } = await router.applyDeepLinks({ selectAtlasChapter: views.selectAtlasChapter, ensureLabMounted, studios, molApi });
   const savedInitialMode = getPref('proteinSynthesis.betaMode', 'workbench');
   if (savedInitialMode === 'atlas' && !dlMode && !dlLab) await lazyHooks.atlas?.();
   else if (savedInitialMode === 'evaluation' && !dlMode && !dlLab) await lazyHooks.evaluation?.();

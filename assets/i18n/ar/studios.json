@@ -1273,7 +1273,15 @@
     "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "معقد CRISPR-Cas9 / Cas12a ثلاثي الأبعاد في الأطلس (اسحب للتدوير)",
     "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "الوراثة الخلوية والكروموسومات ثلاثية الأبعاد في الأطلس (اسحب للتدوير)",
     "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "تنظيم الجينات والأوبيرونات وإصلاح الحمض النووي والكروماتين ثلاثي الأبعاد",
-    "Reproduzir ou pausar animação 3D": "تشغيل أو إيقاف الرسوم ثلاثية الأبعاد"
+    "Reproduzir ou pausar animação 3D": "تشغيل أو إيقاف الرسوم ثلاثية الأبعاد",
+    "Comparação WT vs. Mutante": "مقارنة النمط البري WT مقابل الطافر",
+    "Reverter WT": "استعادة WT",
+    "Mutar base ao vivo:": "تطفير القاعدة مباشرة:",
+    "Ver Aminoácido": "عرض الحمض الأميني",
+    "Sítio ΔF508": "موقع ΔF508",
+    "Sítio STOP": "موقع STOP",
+    "Proteína 3D:": "البروتين ثلاثي الأبعاد:",
+    "Fenótipo:": "النمط الظاهري:"
   },
   "patterns": [
     [

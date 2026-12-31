@@ -1,11 +1,11 @@
 # Mapa de IDs DOM (beta.html) — ProteinSynthesis 3.0 (v193)
 
-> **Nivel 1.5 (sob demanda):** gerado por `npm run context:dom` a partir de `beta.html` (4054 linhas). Use para ir direto a linha/seletor sem ler `beta.html` inteiro.
+> **Nivel 1.5 (sob demanda):** gerado por `npm run context:dom` a partir de `beta.html` (4073 linhas). Use para ir direto a linha/seletor sem ler `beta.html` inteiro.
 
 ## Dialogs / Modais (9)
 - `#fasta-dialog` (L2926) · `#aa-dialog` (L2943) · `#ribosome-dialog` (L2986)
 - `#transcription-dialog` (L3152) · `#replication-dialog` (L3291) · `#protein-structure-dialog` (L3477)
-- `#search-dialog` (L3632) · `#guides-dialog` (L3648) · `#settings-dialog` (L3707)
+- `#search-dialog` (L3651) · `#guides-dialog` (L3667) · `#settings-dialog` (L3726)
 
 ## Templates Lazy (`<template data-lazy-tpl>`: 17)
 - `#tpl-1` (L119) · `#tpl-2` (L1135) · `#tpl-3` (L1237)
@@ -13,7 +13,7 @@
 - `#tpl-7` (L1740) · `#tpl-8` (L1833) · `#tpl-9` (L2145)
 - `#tpl-10` (L2357) · `#tpl-11` (L2611) · `#ribo-kicker` (L2987)
 - `#tx-kicker` (L3153) · `#repl-kicker` (L3292) · `#prot-struct-kicker` (L3478)
-- `#tpl-16` (L3649) · `#tpl-17` (L3708)
+- `#tpl-16` (L3668) · `#tpl-17` (L3727)
 
 ## Paineis de Labs (10)
 - `#lab-panel-molecular` (L848) · `#lab-panel-dogma` (L1134) · `#lab-panel-crispr` (L1236)
@@ -49,4 +49,4 @@
 - `#tx-svg-wrap` (L3183) · `#tx-scene-svg` (L3192) · `#tx-stage-3d` (L3193)
 - `#tx-export-svg-btn` (L3274) · `#repl-stage` (L3320) · `#repl-stage-3d` (L3365)
 - `#repl-export-svg-btn` (L3454) · `#prot-struct-svg` (L3508) · `#prot-stage-3d` (L3509)
-- `#prot-export-svg-btn` (L3613) · `#guides-full-stage` (L3676) · `#guides-mini-stage` (L3692)
+- `#prot-export-svg-btn` (L3632) · `#guides-full-stage` (L3695) · `#guides-mini-stage` (L3711)

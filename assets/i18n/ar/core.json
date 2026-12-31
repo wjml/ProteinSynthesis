@@ -938,7 +938,22 @@
     "Mini-Tour": "جولة سريعة",
     "Dispensar sugestão": "إغلاق الاقتراح",
     "Sugestão de guia interativo": "اقتراح الدليل التفاعلي",
-    "Primeira vez em ": "أول مرة في "
+    "Primeira vez em ": "أول مرة في ",
+    "Compartilhamento Docente": "مشاركة للمعلمين",
+    "Aula Pronta (Link & QR)": "درس جاهز (رابط و QR)",
+    "Gerar link e QR Code para projetar ou enviar aos alunos": "إنشاء رابط مباشر ورمز QR للعرض أو الإرسال للطلاب",
+    "Cena / Módulo": "المشهد / الوحدة",
+    "Mutação / Caso": "الطفرة / الحالة",
+    "Camada Cognitiva": "المستوى المعرفي",
+    "Idioma": "اللغة",
+    "Modo POE": "وضع POE",
+    "Visualização": "وضع العرض",
+    "Sequência atual": "التسلسل الحالي",
+    "Ativo (POE)": "مفعّل (POE)",
+    "Desativado": "معطّل",
+    "Link gerado": "الرابط المُنشأ",
+    "Copiar Link": "نسخ الرابط",
+    "Baixar QR (SVG)": "تنزيل QR (SVG)"
   },
   "patterns": [
     [

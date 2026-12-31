@@ -1273,7 +1273,15 @@
     "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "아틀라스 대화형 3D CRISPR-Cas9 / Cas12a 복합체 (드래그하여 회전)",
     "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "아틀라스 대화형 3D 세포유전학 및 염색체 (드래그하여 회전)",
     "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "아틀라스 대화형 3D 유전자 조절, 오페론, 복구 및 염색질",
-    "Reproduzir ou pausar animação 3D": "3D 애니메이션 재생 또는 일시정지"
+    "Reproduzir ou pausar animação 3D": "3D 애니메이션 재생 또는 일시정지",
+    "Comparação WT vs. Mutante": "WT 대 돌연변이 비교",
+    "Reverter WT": "WT 복원",
+    "Mutar base ao vivo:": "염기 실시간 변이:",
+    "Ver Aminoácido": "아미노산 보기",
+    "Sítio ΔF508": "ΔF508 부위",
+    "Sítio STOP": "STOP 부위",
+    "Proteína 3D:": "3D 단백질:",
+    "Fenótipo:": "표현형:"
   },
   "patterns": [
     [

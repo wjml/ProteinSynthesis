@@ -296,6 +296,21 @@
 .three-ins-title-wrap { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .three-ins-sub { color: var(--muted); font-size: 11px; margin: 2px 0 4px; }
 .three-ins-body { margin: 0; line-height: 1.4; }
+.three-ins-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+.three-ins-actions-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-inline-end: 2px;
+}
 .three-stage-hud {
   position: absolute;
   left: 8px;

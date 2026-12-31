@@ -2,10 +2,10 @@
 
 > **Nivel 1.5 (sob demanda):** gerado por `npm run context:index`. Use para localizar modulos e exports sem varrer o repositorio.
 
-## Core & Estado (52)
+## Core & Estado (53)
 - `assets/js/beta/a11y_tts.js` (234L) — exports: normalizeScientificSpeech, getTtsRate, setTtsRate, cancelAllTts, bindTtsButton (+1)
 - `assets/js/beta/aa_svg_structures.js` (388L) — exports: renderAminoAcidSvg, SUPPORTED_AA_CODES
-- `assets/js/beta/app.js` (1111L) — side-effect/script
+- `assets/js/beta/app.js` (1116L) — side-effect/script
 - `assets/js/beta/audio_synth.js` (180L) — exports: BASE_FREQS, AA_VOICE_MAP, isSoundFxEnabled, playBaseClick, playCodonChime (+7)
 - `assets/js/beta/canvas_fx_layer.js` (215L) — exports: createThemePaletteReader, createBrownianParticles, drawBrownianField, drawPopulationSwarm, mountCanvasFxLayer
 - `assets/js/beta/clinical_triad_visuals.js` (211L) — exports: computeMultidoseBatemanSeries, renderPhiladelphiaTranslocSvg, renderMeiosisSplitCompareSvg, renderBayesRibbonSvg
@@ -20,7 +20,7 @@
 - `assets/js/beta/core/i18n.js` (408L) — exports: SUPPORTED_LANGS, normalizeLangCode, getLang, getLangMeta, isRtl (+12)
 - `assets/js/beta/core/onboarding_hints.js` (152L) — exports: createOnboardingHints
 - `assets/js/beta/core/projector.js` (264L) — exports: THEME_FAMILIES, createDisplayController
-- `assets/js/beta/core/router.js` (308L) — exports: buildShareActivityUrl, MOL_HEAVY_TRACK_IDS, createRouter
+- `assets/js/beta/core/router.js` (364L) — exports: buildShareActivityUrl, MOL_HEAVY_TRACK_IDS, createRouter
 - `assets/js/beta/core/search_palette.js` (339L) — exports: initSearchPalette
 - `assets/js/beta/core/session_client.js` (242L) — exports: fetchTimed, getEphemeralSessionToken, vaultFetch, syncOfflineAuthorizationWithSw, getAdminStatus (+4)
 - `assets/js/beta/core/svg_export.js` (257L) — exports: elSvg, downloadBlob, serializeStandaloneSvg, exportSvgAsFile, exportSvgAsPng (+4)
@@ -35,7 +35,7 @@
 - `assets/js/beta/icons.js` (128L) — exports: hydrateIconEl, hydrateIcons, initLocalIcons
 - `assets/js/beta/labs_extra.js` (377L) — exports: PEDIGREE_PATTERNS, computeBayesianCarrierRisk, renderPedigreeSvg, KARYOTYPE_CONDITIONS, DENVER_GROUPS (+2)
 - `assets/js/beta/labs.js` (571L) — exports: findPamTargets, simulateCrisprRepair, checkHdrPamPreservation, computePunnett, computeDihybrid (+9)
-- `assets/js/beta/linked_lens_bus.js` (154L) — exports: getActiveLensCodon, emitLensFocus, clearLensFocus, captureCodonRects, runFrameshiftFlip (+1)
+- `assets/js/beta/linked_lens_bus.js` (280L) — exports: getActiveLensCodon, emitLensFocus, clearLensFocus, emitLensFocusFrom3d, emitLiveMutationRequest (+5)
 - `assets/js/beta/motion_springs.js` (138L) — exports: SPRING_PRESETS, createSpring, createStudioClock
 - `assets/js/beta/nextgen_synbio_studio.js` (482L) — exports: mountSynbioSubtab, mountRnaFoldingWidget, mountSplicingPwmSection, mountEvolutionMsaSection
 - `assets/js/beta/pdb_ramachandran_engine.js` (578L) — exports: parsePdbOrCif, computeRamachandranAngles, projectBackbone3d, renderPdbBackboneSvg
@@ -47,6 +47,7 @@
 - `assets/js/beta/research_engines.js` (739L) — exports: analyzeThreePointEightClasses, simulateBulmerEffect, ACMG_CRITERIA, classifyAcmg2015, computeQpcrStandardCurve (+19)
 - `assets/js/beta/research_studio.js` (826L) — exports: initResearchStudio, renderAgaroseGelSvg, computeSangerPhred, renderSangerSvg, renderQpcrMeltSvg (+2)
 - `assets/js/beta/settings_modal.js` (692L) — exports: initSettingsModal, SETTINGS_DEFAULTS, applyFontScale, getAppSettings, isReducedMotionPreferred (+2)
+- `assets/js/beta/share_lesson_modal.js` (190L) — exports: openShareLessonModal
 - `assets/js/beta/store.js` (272L) — exports: addRecord, listRecords, deleteRecord, getPref, setPref (+8)
 - `assets/js/beta/studio_transport.js` (145L) — exports: SPEED_PRESETS, clampSpeedMult, createStudioTransport
 - `assets/js/beta/svg_3d_defs.js` (592L) — exports: build3dDefs, classSphereFill, catmullRomPath, emit3dSphere, emit3dCapsule (+5)
@@ -68,7 +69,7 @@
 - `assets/js/beta/nextgen_synbio_svg_renderers.js` (498L) — exports: renderRnaFoldingSvg, renderCaiProfileSvg, renderGoldenGatePlasmidSvg, renderSplicingTrackSvg, renderEvolutionMsaSvg
 - `assets/js/beta/protein_structure_engine.js` (381L) — exports: CHOU_FASMAN, normalizeResidues, PROTEIN_STRUCTURE_PRESETS, predictSecondaryStructure, analyzeTertiaryForces (+1)
 - `assets/js/beta/protein_structure_renderer.js` (785L) — exports: createProteinStructureRenderer
-- `assets/js/beta/protein_structure_studio.js` (1022L) — exports: initProteinStructureController
+- `assets/js/beta/protein_structure_studio.js` (1109L) — exports: initProteinStructureController
 - `assets/js/beta/replication_engine.js` (264L) — exports: computeReplicationStepLimits, sampleRibbonAt, findMismatchBase, buildMolecularPopoverInfo, buildReplicationCheckpoints (+1)
 - `assets/js/beta/replication_primitives.js` (288L) — exports: REPL_ORG_MODELS, computeStrandAngle, drawPairCapsules, renderCalloutLane, drawSubstrateArrive (+2)
 - `assets/js/beta/replication_renderer.js` (1083L) — exports: createReplicationSceneRenderer, REPL_ORG_MODELS
@@ -82,7 +83,7 @@
 
 ## Cenas & Engine 3D (26)
 - `assets/js/beta/three/atlas_3d_bridge.js` (246L) — exports: disposeAtlas3d, updateAtlas3dIfActive, setAtlas3dMode, toggleAtlas3dStage
-- `assets/js/beta/three/mol_annotations_3d.js` (511L) — exports: createAnnotationsLayer
+- `assets/js/beta/three/mol_annotations_3d.js` (541L) — exports: createAnnotationsLayer
 - `assets/js/beta/three/mol_choreo_3d.js` (726L) — exports: clamp, easeInOutCubic, remap, applyActorPresence, updateCurveTubeGeometry (+8)
 - `assets/js/beta/three/mol_dogma_actors_3d.js` (304L) — exports: BDNA_CONST, computeDnaHalfSpan, computeDnaOverviewRadius, sampleContinuousStrandPoint, updateSingleStrandBases (+5)
 - `assets/js/beta/three/mol_export_3d.js` (218L) — exports: exportStageCanvasPng
@@ -102,7 +103,7 @@
 - `assets/js/beta/three/scene_pathology_3d.js` (438L) — exports: getPathology3dTopologyKey, updatePathology3dState, buildPathology3dScene, updatePathology3dFrame
 - `assets/js/beta/three/scene_pdb_3d.js` (544L) — exports: getPdb3dTopologyKey, buildPdb3dScene, updatePdb3dState, highlightPdbResidue
 - `assets/js/beta/three/scene_plasmid_3d.js` (333L) — exports: getPlasmid3dTopologyKey, updatePlasmid3dState, buildPlasmid3dScene, updatePlasmid3dFrame
-- `assets/js/beta/three/scene_protein_3d.js` (987L) — exports: buildProtein3dScene, updateProtein3dState, getProtein3dTopologyKey, updateThermalVibration
+- `assets/js/beta/three/scene_protein_3d.js` (1014L) — exports: buildProtein3dScene, updateProtein3dState, getProtein3dTopologyKey, updateThermalVibration
 - `assets/js/beta/three/scene_ribosome_3d.js` (483L) — exports: getRibosome3dTopologyKey, buildRibosome3dScene, updateRibosome3dState, updateRibosome3dFrame
 - `assets/js/beta/three/scene_rna_3d.js` (537L) — exports: getRna3dTopologyKey, buildRna3dScene, updateRna3dState, updateRna3dFrame
 - `assets/js/beta/three/scene_transcription_3d.js` (762L) — exports: getTranscription3dTopologyKey, buildTranscription3dScene, updateTranscription3dState, updateTranscription3dFrame
@@ -116,7 +117,7 @@
 - `assets/js/beta/workbench/lab_crispr_karyo.js` (593L) — exports: createCrisprKaryoLabs
 - `assets/js/beta/workbench/lab_mendel_popgen.js` (601L) — exports: createMendelPopgenLabs
 - `assets/js/beta/workbench/missions_engine.js` (300L) — exports: MISSION_CATALOG, MISSION_TITLES, MISSION_TOTAL, notifyMissionDone, renderMissionsList (+1)
-- `assets/js/beta/workbench/molecular_controller.js` (1126L) — exports: enforceUppercaseInput, initMolecularWorkbench
+- `assets/js/beta/workbench/molecular_controller.js` (1162L) — exports: enforceUppercaseInput, initMolecularWorkbench
 - `assets/js/beta/workbench/molecular_editor.js` (460L) — exports: recordRecentSequence, renderRecentSequences, bindFastaDropZone, renderSnapshotsList, renderNotebookList (+4)
 - `assets/js/beta/workbench/molecular_tracks.js` (614L) — exports: NT_COL_W, NT_BASE_GAP, NT_CODON_GAP, getActiveOrfMeta, resolveEffectiveOrf (+11)
 
@@ -153,7 +154,7 @@
 ## CSS Beta (17)
 - `assets/style/beta/atlas_eval.css` (698L) — @layer components
 - `assets/style/beta/base.css` (429L) — base/tokens
-- `assets/style/beta/dialogs.css` (702L) — base/tokens
+- `assets/style/beta/dialogs.css` (752L) — base/tokens
 - `assets/style/beta/eval_pedagogy.css` (624L) — @layer components
 - `assets/style/beta/guides.css` (624L) — @layer components
 - `assets/style/beta/labs_research.css` (491L) — @layer components
@@ -161,8 +162,8 @@
 - `assets/style/beta/layout.css` (770L) — base/tokens
 - `assets/style/beta/responsive.css` (708L) — base/tokens
 - `assets/style/beta/studios_core.css` (723L) — @layer components
-- `assets/style/beta/studios.css` (745L) — @layer components
-- `assets/style/beta/three_view_mode.css` (398L) — @layer components
+- `assets/style/beta/studios.css` (784L) — @layer components
+- `assets/style/beta/three_view_mode.css` (413L) — @layer components
 - `assets/style/beta/tokens.css` (1294L) — base/tokens
 - `assets/style/beta/topbar.css` (747L) — base/tokens
 - `assets/style/beta/utilities.css` (163L) — base/tokens

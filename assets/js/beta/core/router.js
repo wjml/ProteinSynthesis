@@ -11,25 +11,50 @@ import { shelveHost, unshelveHost } from './dom_shelf.js';
 import { $ } from './dom_utils.js';
 import { trackEvent, getClassCode } from './telemetry.js';
 
-export function buildShareActivityUrl({ mode = 'workbench', lab = 'molecular', chapter = '', seq = '' } = {}) {
+export function buildShareActivityUrl({
+  mode = 'workbench',
+  lab = 'molecular',
+  chapter = '',
+  seq = '',
+  studio = '',
+  mut = '',
+  layer = '',
+  lang = '',
+  poe = '',
+  vm = ''
+} = {}) {
   const params = new URLSearchParams();
   params.set('mode', mode);
-  params.set('layer', document.body?.getAttribute('data-layer') || 'intermediate');
-  const lang = document.documentElement?.lang || 'pt-BR';
-  if (lang && lang !== 'pt-BR') params.set('lang', lang);
+  const resolvedLayer = layer || (typeof document !== 'undefined' ? document.body?.getAttribute('data-layer') : '') || 'intermediate';
+  params.set('layer', resolvedLayer);
+  const resolvedLang = lang || (typeof document !== 'undefined' ? document.documentElement?.lang : '') || 'pt-BR';
+  if (resolvedLang && resolvedLang !== 'pt-BR') params.set('lang', resolvedLang);
   if (mode === 'workbench') {
-    params.set('lab', lab || $('view-workbench')?.dataset.activeLab || 'molecular');
-    const shareCode = $('wb-genetic-code')?.value || 'standard';
+    const activeLabDom = typeof document !== 'undefined' ? $('view-workbench')?.dataset?.activeLab : '';
+    params.set('lab', lab || activeLabDom || 'molecular');
+    const shareCode = typeof document !== 'undefined' ? ($('wb-genetic-code')?.value || 'standard') : 'standard';
     if (shareCode === 'mito_vert') params.set('code', 'mito_vert');
-    if ($('wb-coding-mode')?.checked) params.set('coding', '1');
-    const cleanSeq = String(seq || $('wb-dna-input')?.value || '').trim().toUpperCase().replace(/[^ATCG]/g, '').slice(0, 600);
-    if (cleanSeq) params.set('seq', cleanSeq);
+    if (typeof document !== 'undefined' && $('wb-coding-mode')?.checked) params.set('coding', '1');
+    if (studio && ['replication', 'transcription', 'ribosome', 'structure'].includes(studio)) {
+      params.set('studio', studio);
+    }
+    if (mut) {
+      params.set('mut', String(mut).trim().slice(0, 32));
+    } else {
+      const rawSeq = seq || (typeof document !== 'undefined' ? $('wb-dna-input')?.value : '') || '';
+      const cleanSeq = String(rawSeq).trim().toUpperCase().replace(/[^ATCG]/g, '').slice(0, 600);
+      if (cleanSeq) params.set('seq', cleanSeq);
+    }
   } else if (mode === 'atlas' && chapter) {
     params.set('ch', chapter);
   }
+  if (poe === 'on' || poe === 'off') params.set('poe', poe);
+  if (vm === '2d' || vm === 'both' || vm === '3d') params.set('vm', vm);
   const turma = getClassCode();
   if (turma) params.set('turma', turma);
-  return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+  const origin = globalThis.window?.location?.origin || 'https://proteinsynthesis.local';
+  const pathname = globalThis.window?.location?.pathname || '/beta';
+  return `${origin}${pathname}?${params.toString()}`;
 }
 
 const LAYER_GUIDES = {
@@ -263,8 +288,19 @@ export function createRouter({
     }
   };
 
-  const applyDeepLinks = async ({ selectAtlasChapter, ensureLabMounted } = {}) => {
+  const applyDeepLinks = async ({ selectAtlasChapter, ensureLabMounted, studios, molApi } = {}) => {
     const dl = new URLSearchParams(window.location.search);
+    const dlPoe = dl.get('poe');
+    if (dlPoe === 'on' || dlPoe === 'off') {
+      setPref('proteinSynthesis.poeMode', dlPoe);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('beta:settings-changed', { detail: { poeMode: dlPoe } }));
+      }
+    }
+    const dlVm = dl.get('vm');
+    if (dlVm === '2d' || dlVm === 'both' || dlVm === '3d') {
+      setPref('proteinSynthesis.viewMode3d', dlVm);
+    }
     const dlLayer = dl.get('layer');
     if (['basic', 'intermediate', 'advanced'].includes(dlLayer)) setLayer(dlLayer);
     const dlMode = dl.get('mode');
@@ -283,6 +319,26 @@ export function createRouter({
       if (dlLab === 'pedigree' && dlTab === 'nsgc') {
         document.querySelector('#pedigree-mode-tabs [data-ped-tab="nsgc"]')?.click();
       }
+    }
+    const dlMut = String(dl.get('mut') || '').trim();
+    if (dlMut && molApi) {
+      if (/^(sickle|cftr|thalassemia)$/i.test(dlMut)) {
+        const refBtn = document.querySelector(`#wb-ref-list .ref-item[data-ref-id="${dlMut.toLowerCase()}"]`);
+        if (refBtn) {
+          refBtn.click();
+          await new Promise((r) => setTimeout(r, 60));
+        }
+      } else if (/^\d+:[ATCG]$/i.test(dlMut)) {
+        const [idxStr, base] = dlMut.split(':');
+        await molApi.mutateBaseAt?.(Number(idxStr), base.toUpperCase());
+      }
+    }
+    const dlStudio = dl.get('studio');
+    if (dlStudio && studios) {
+      if (dlStudio === 'replication') await studios.openReplication?.();
+      else if (dlStudio === 'transcription') await studios.openTranscription?.();
+      else if (dlStudio === 'ribosome') await studios.openRibosome?.();
+      else if (dlStudio === 'structure') await studios.openProtein?.(dlMut ? 4 : 1);
     }
     if (dl.get('blind') === '1' && $('pedigree-blind-mode')) {
       $('pedigree-blind-mode').checked = true;

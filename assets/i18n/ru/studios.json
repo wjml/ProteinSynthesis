@@ -1273,7 +1273,15 @@
     "Complexo CRISPR-Cas9 / Cas12a 3D interativo no Atlas (arraste para girar, rolagem para zoom)": "Интерактивный 3D комплекс CRISPR-Cas9 / Cas12a в Атласе (перетащите для вращения)",
     "Citogenética e Cromossomos 3D interativos no Atlas (arraste para girar, rolagem para zoom)": "Интерактивная 3D цитогенетика и хромосомы в Атласе (перетащите для вращения)",
     "Regulação Gênica, Operons, Reparo e Cromatina 3D interativos no Atlas": "Интерактивная 3D регуляция генов, опероны, репарация и хроматин в Атласе",
-    "Reproduzir ou pausar animação 3D": "Запустить или приостановить 3D-анимацию"
+    "Reproduzir ou pausar animação 3D": "Запустить или приостановить 3D-анимацию",
+    "Comparação WT vs. Mutante": "Сравнение WT и мутанта",
+    "Reverter WT": "Вернуть WT",
+    "Mutar base ao vivo:": "Мутировать базу онлайн:",
+    "Ver Aminoácido": "Показать аминокислоту",
+    "Sítio ΔF508": "Сайт ΔF508",
+    "Sítio STOP": "Сайт STOP",
+    "Proteína 3D:": "3D-белок:",
+    "Fenótipo:": "Фенотип:"
   },
   "patterns": [
     [

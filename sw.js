@@ -97,6 +97,7 @@ const BETA_LAZY_ASSETS = [
   './assets/js/beta/protein_structure_renderer.js',
   './assets/js/beta/protein_structure_studio.js',
   './assets/js/beta/qrcode_svg.js',
+  './assets/js/beta/share_lesson_modal.js',
   './assets/js/beta/quiz_bank_static_core.js',
   './assets/js/beta/quiz_bank_static_clinical.js',
   './assets/js/beta/quiz_bank.js',

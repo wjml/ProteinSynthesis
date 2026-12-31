@@ -3,8 +3,8 @@
 > **Cold-Start (Nivel 0, `< 800` tokens):** leia primeiro este arquivo. Sob demanda (Nivel 1/1.5): [docs/CODE_INDEX.md](CODE_INDEX.md) (modulos/exports), [docs/DOM_IDS_MAP.md](DOM_IDS_MAP.md) (IDs de `beta.html`), [docs/PITFALLS.md](PITFALLS.md) (armadilhas), [docs/logs/INDEX.md](logs/INDEX.md) e [docs/logs/v193.md](logs/v193.md).
 
 - **Versao atual (`sw.js`):** `v193`
-- **Ultimo marco:** Hardening `.php`, `build_prod` em memoria, limpeza deadcode (`knip`), `oxlint` CI, fix `09_dogma_2d` (QA 20/20), `BETA_CORE_ASSETS` `777.6 KB`, telemetria GPU WebGL zero-leak, Mobile/Tablet `2D+3D` e `fast-check` nos 4 motores cientificos.
-- **Portoes atuais:** `verify:quiet` OK (`777.6 KB` core, +9 suites `fast-check`), `lint:ox` OK, `i18n:audit` OK (12 idiomas), `build:fast` OK, `qa:visual` 20/20 (0 frozen), Playwright perf/mobile/tablet 6/6 OK.
+- **Ultimo marco:** Fechamento `v193` — hardening `.php`, `build_prod` em memoria, `BETA_CORE_ASSETS` `784.2 KB`, GPU WebGL zero-leak, Mobile/Tablet `2D+3D`, `fast-check` 4 motores, mutacao 3D ao vivo em cascata, WT vs. Mutante (HbS/ΔF508/β-talassemia), Aula Pronta (Link & QR) e i18n 12 idiomas + RTL.
+- **Portoes atuais:** `verify:quiet` OK (`784.2 KB` core), `lint:ox` OK, `i18n:audit` OK (12 idiomas, 63.617 entradas), `build:fast` OK, `qa:visual` 20/20 (0 frozen, 0 NaN), Playwright 9/9 + `axe-core` WCAG AA OK.
 - **Log mais recente:** [docs/logs/v193.md](logs/v193.md) | **Indice:** [docs/logs/INDEX.md](logs/INDEX.md)
 
 ## Mapa de Arquitetura (App Principal 3.0)

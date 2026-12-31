@@ -938,7 +938,22 @@
     "Mini-Tour": "ミニツアー",
     "Dispensar sugestão": "提案を閉じる",
     "Sugestão de guia interativo": "インタラクティブガイドの案内",
-    "Primeira vez em ": "初めて開きました："
+    "Primeira vez em ": "初めて開きました：",
+    "Compartilhamento Docente": "教員向け共有",
+    "Aula Pronta (Link & QR)": "即席レッスン (リンク・QR)",
+    "Gerar link e QR Code para projetar ou enviar aos alunos": "投影または生徒への配布用リンクとQRコードを生成します",
+    "Cena / Módulo": "シーン / モジュール",
+    "Mutação / Caso": "変異 / 症例",
+    "Camada Cognitiva": "学習レベル",
+    "Idioma": "言語",
+    "Modo POE": "POE モード",
+    "Visualização": "表示モード",
+    "Sequência atual": "現在の配列",
+    "Ativo (POE)": "有効 (POE)",
+    "Desativado": "無効",
+    "Link gerado": "生成リンク",
+    "Copiar Link": "リンクをコピー",
+    "Baixar QR (SVG)": "QRをダウンロード (SVG)"
   },
   "patterns": [
     [

@@ -3528,6 +3528,25 @@ ATGGTTGAGTGGACAGATGCCGAGCGCACCGCCATCCTGGGTCTGTGGGGCAAAGTGAAC</textarea>
           <span class="orf-frame-badge" id="prot-hud-fold">Enovelamento Nativo: 100%</span>
         </div>
 
+        <div class="prot-cascade-card" id="prot-cascade-card" role="region" aria-label="Comparação WT vs. Mutante">
+          <div class="wb-section-head u-mb-6">
+            <span class="strand-panel-title">Comparação WT vs. Mutante</span>
+            <span class="orf-frame-badge mono" id="prot-cascade-site">Wild-Type</span>
+          </div>
+          <div class="inline-toggle-group prot-cascade-presets" role="group" aria-label="Variantes clínicas WT vs. Mutante">
+            <button type="button" class="beta-btn-mini" data-prot-clinical-cmp="sickle">HbA/HbS</button>
+            <button type="button" class="beta-btn-mini" data-prot-clinical-cmp="cftr">ΔF508</button>
+            <button type="button" class="beta-btn-mini" data-prot-clinical-cmp="thalassemia">β-Talassemia</button>
+            <button type="button" class="beta-btn-mini" data-prot-clinical-cmp="wt">Reverter WT</button>
+          </div>
+          <ol class="prot-cascade-steps mono">
+            <li class="prot-cascade-step"><strong>DNA:</strong> <span id="prot-cascade-dna">—</span></li>
+            <li class="prot-cascade-step"><strong>mRNA:</strong> <span id="prot-cascade-mrna">—</span></li>
+            <li class="prot-cascade-step"><strong>Proteína 3D:</strong> <span id="prot-cascade-protein">—</span></li>
+            <li class="prot-cascade-step"><strong>Fenótipo:</strong> <span id="prot-cascade-pheno">—</span></li>
+          </ol>
+        </div>
+
         <!-- Sandbox de Desnaturação (Anfinsen) & Interações 3D -->
         <div class="prot-denat-box" id="prot-denat-box" hidden>
           <div class="wb-section-head u-mb-6">
