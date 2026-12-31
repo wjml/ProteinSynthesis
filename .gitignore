@@ -29,6 +29,7 @@ playwright-report/
 test-results/
 # PNGs 3x3/2x2 e manifests de QA visual ficam locais e linkados em docs/logs/v<N>.md
 docs/logs/evidence/
+docs/HANDOFF.md
 audit/
 out*.txt
 debug*.txt

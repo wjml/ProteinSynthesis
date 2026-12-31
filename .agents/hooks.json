@@ -1,0 +1,34 @@
+{
+  "session-context": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ../scripts/hooks/session_start.mjs",
+        "timeout": 5
+      }
+    ]
+  },
+  "workspace-guardrails": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ../scripts/hooks/pre_tool_guard.mjs",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "release-log-check": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ../scripts/hooks/stop_log_reminder.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}

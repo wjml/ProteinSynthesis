@@ -9,19 +9,19 @@ Testes unitarios nao capturam pecas soltas, fitas fantasmas, flicker entre quadr
 
 ## 1. Piramide de Evidencias e Estrategia de Tokens
 
-| Grade | Quadros | Resolucao | Uso Principal | Economia de Tokens |
+| Grade | Quadros | Resolucao / Formato | Uso Principal | Economia de Tokens |
 | :--- | :---: | :---: | :--- | :--- |
-| **`5x6`** | **30** | `2000x1560` | Auditoria completa de **fluidez, continuidade, flicker e geometria fantasma** em 30 angulos/etapas | **30x** menos tokens vs. prints soltos |
-| **`3x3`** | **9** | `1920x1170` | Visao geral balanceada de marcos da timeline (`0%..100%`) para revisao rapida | **9x** menos tokens |
-| **`2x2`** | **4** | `1920x1080` | Close-ups de ultra alta definicao (bases, pontes H, tipografia, HUD, curta vs. longa) | Detalhe maximo |
+| **`5x6`** | **30** | `2000x1560` WebP q88 | Auditoria completa de **fluidez, continuidade, flicker e geometria fantasma** em 30 angulos/etapas | **30x** menos tokens vs. prints soltos |
+| **`3x3`** | **9** | `1920x1170` WebP q88 | Visao geral balanceada de marcos da timeline (`0%..100%`) para revisao rapida | **9x** menos tokens |
+| **`2x2`** | **4** | `1920x1080` PNG HD | Close-ups de ultra alta definicao (bases, pontes H, tipografia, HUD, curta vs. longa) | Detalhe maximo |
 
-- **Fluxo inteligente de leitura com IA:** inspecionar primeiro **`*_5x6.png`** (30 quadros em 1 unica leitura!) em `MediaResolution: "high"` + **`*_2x2.png`** para detalhes finos; consultar `*_3x3.png` em resumos/comparacoes rapidas.
+- **Fluxo inteligente de leitura com IA:** inspecionar primeiro **`*_5x6.webp`** (ou `.png` em versoes anteriores — 30 quadros em 1 unica leitura!) em `MediaResolution: "high"` + **`*_2x2.png`** para detalhes finos; consultar `*_3x3.webp` em resumos/comparacoes rapidas. (`--format png` disponivel se precisar PNG em todas as grades.)
 
 ## 2. Comandos
 
 ```bash
-npm run qa:visual                        # Todos os 20 modulos x 3 grades (2x2, 3x3, 5x6 = 60 folhas / 600 quadros)
-npm run qa:visual:fast                   # Apenas grades 5x6 (fluidez 30 quadros)
+npm run qa:visual                        # Todos os 20 modulos x 3 grades (2x2 PNG + 3x3/5x6 WebP; poda auto > 2 versoes)
+npm run qa:visual:fast                   # Apenas grades 5x6 (mescla manifest.json preservando 2x2/3x3)
 npm run qa:visual -- --from 17 --to 18   # Re-captura cirurgica de modulos especificos (mescla manifest.json)
 npm run qa:visual -- --suite studios|labs|atlas|2d|3d
 npm run test:anim                        # E2E Playwright (arquiva prints automaticamente em playwright/)

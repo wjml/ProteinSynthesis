@@ -4,6 +4,12 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { transform } from 'esbuild';
+import {
+  countLines,
+  detectSwVersion,
+  parseIndexTopVersion,
+  parseProjectStateVersion
+} from './lib/context_utils.mjs';
 
 const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
@@ -226,6 +232,115 @@ if (!matchBlock) {
   console.log(`[check] beta.html inline styles: ${inlineStyleCount} | <style> tags: ${inlineStyleTagCount} | lazy templates: ${lazyTplCount} | CDN refs: ${cdnMatches.length}`);
   console.log(`[check] sw.js precache entries: ${entries.length} | raw size: ${(totalBytes / 1024).toFixed(1)} KB`);
 }
+
+// Context, logs, skills & hooks governance checks
+let swVersion = 'unknown';
+try {
+  swVersion = detectSwVersion(ROOT);
+} catch (err) {
+  errors.push(err.message);
+}
+
+const agentsPath = path.join(ROOT, 'AGENTS.md');
+const agentsLines = countLines(agentsPath);
+if (!fs.existsSync(agentsPath)) {
+  errors.push('AGENTS.md missing at repository root.');
+} else {
+  if (agentsLines > 45) errors.push(`AGENTS.md exceeds 45-line budget (${agentsLines} lines).`);
+  const agentsText = fs.readFileSync(agentsPath, 'utf8');
+  if (!agentsText.includes('<type>: v<N> -')) {
+    errors.push('AGENTS.md must document commit format "<type>: v<N> -".');
+  }
+}
+
+const statePath = path.join(ROOT, 'docs', 'PROJECT_STATE.md');
+const stateLines = countLines(statePath);
+if (!fs.existsSync(statePath)) {
+  errors.push('docs/PROJECT_STATE.md missing.');
+} else {
+  if (stateLines > 95) errors.push(`docs/PROJECT_STATE.md exceeds 95-line budget (${stateLines} lines).`);
+  const stateVer = parseProjectStateVersion(ROOT);
+  if (swVersion !== 'unknown' && stateVer !== swVersion) {
+    errors.push(`docs/PROJECT_STATE.md version (${stateVer || 'missing'}) out of sync with sw.js (${swVersion}).`);
+  }
+}
+
+const indexPath = path.join(ROOT, 'docs', 'logs', 'INDEX.md');
+if (!fs.existsSync(indexPath)) {
+  errors.push('docs/logs/INDEX.md missing.');
+} else {
+  const indexVer = parseIndexTopVersion(ROOT);
+  if (swVersion !== 'unknown' && indexVer !== swVersion) {
+    errors.push(`docs/logs/INDEX.md top row version (${indexVer || 'missing'}) out of sync with sw.js (${swVersion}).`);
+  }
+}
+
+const logsDir = path.join(ROOT, 'docs', 'logs');
+const curLogPath = path.join(logsDir, `${swVersion}.md`);
+const curLogLines = countLines(curLogPath);
+if (swVersion !== 'unknown' && !fs.existsSync(curLogPath)) {
+  errors.push(`docs/logs/${swVersion}.md missing for current sw.js version.`);
+}
+if (fs.existsSync(logsDir)) {
+  for (const entry of fs.readdirSync(logsDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !/^v\d+\.md$/.test(entry.name)) continue;
+    const lc = countLines(path.join(logsDir, entry.name));
+    if (lc > 140) errors.push(`docs/logs/${entry.name} exceeds 140-line budget (${lc} lines).`);
+  }
+}
+
+const pitfallsPath = path.join(ROOT, 'docs', 'PITFALLS.md');
+if (fs.existsSync(pitfallsPath)) {
+  const pitLines = countLines(pitfallsPath);
+  if (pitLines > 140) errors.push(`docs/PITFALLS.md exceeds 140-line budget (${pitLines} lines).`);
+}
+
+let skillsCount = 0;
+const skillsDir = path.join(ROOT, '.agents', 'skills');
+if (fs.existsSync(skillsDir)) {
+  for (const entry of fs.readdirSync(skillsDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const skillMd = path.join(skillsDir, entry.name, 'SKILL.md');
+    if (!fs.existsSync(skillMd)) {
+      errors.push(`.agents/skills/${entry.name}/SKILL.md missing.`);
+      continue;
+    }
+    skillsCount++;
+    const raw = fs.readFileSync(skillMd, 'utf8');
+    const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!fm || !/^name:\s*\S+/m.test(fm[1]) || !/^description:\s*\S+/m.test(fm[1])) {
+      errors.push(`.agents/skills/${entry.name}/SKILL.md missing valid YAML frontmatter (name/description).`);
+    }
+  }
+}
+
+const hooksJsonPath = path.join(ROOT, '.agents', 'hooks.json');
+if (fs.existsSync(hooksJsonPath)) {
+  try {
+    const hooksCfg = JSON.parse(fs.readFileSync(hooksJsonPath, 'utf8'));
+    const hooksDir = path.dirname(hooksJsonPath);
+    const cmds = [];
+    const collectCmds = (node) => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) { node.forEach(collectCmds); return; }
+      if (typeof node.command === 'string') cmds.push(node.command);
+      Object.values(node).forEach(collectCmds);
+    };
+    collectCmds(hooksCfg);
+    for (const cmd of cmds) {
+      for (const m of cmd.matchAll(/(?:\.\.\/|\.\/)[\w./-]+\.(?:mjs|js|sh|ps1)/g)) {
+        const target = path.resolve(hooksDir, m[0]);
+        if (!fs.existsSync(target)) {
+          errors.push(`.agents/hooks.json references missing script: ${m[0]}`);
+        }
+      }
+    }
+  } catch (err) {
+    errors.push(`.agents/hooks.json invalid JSON: ${err.message}`);
+  }
+}
+
+console.log(`[check] context & logs: sw=${swVersion} | AGENTS=${agentsLines}L | PROJECT_STATE=${stateLines}L | log=${curLogLines}L | skills=${skillsCount}`);
 
 if (errors.length) {
   for (const e of errors) console.error(`[check FAIL] ${e}`);

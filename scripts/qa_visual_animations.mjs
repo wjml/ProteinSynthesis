@@ -8,38 +8,32 @@
  *   - 5x6 (30 quadros, 2000x1560): auditoria completa de fluidez, continuidade e zero flicker
  *
  * Uso:
- *   node scripts/qa_visual_animations.mjs [--suite all|studios|labs|atlas|2d|3d] [--grids all|2x2|3x3|5x6] [--from N] [--to N] [--out dir] [--url http://...]
+ *   node scripts/qa_visual_animations.mjs [--suite all|studios|labs|atlas|2d|3d] [--grids all|2x2|3x3|5x6] [--format auto|png|webp|jpeg] [--no-prune] [--from N] [--to N] [--out dir] [--url http://...]
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { detectSwVersion, pruneEvidence } from './lib/context_utils.mjs';
 
 const ROOT = process.cwd();
-
-function detectSwVersion() {
-  try {
-    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    const m = sw.match(/protein-synthesis-beta-(v\d+)/);
-    return m ? m[1] : 'v192';
-  } catch {
-    return 'v192';
-  }
-}
+const TOTAL_MODULES = 20;
 
 function parseArgs(argv) {
-  const opts = { suite: 'all', grids: 'all', out: '', url: '', from: 1, to: 99 };
+  const opts = { suite: 'all', grids: 'all', format: 'auto', noPrune: false, out: '', url: '', from: 1, to: 99 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--suite' && argv[i + 1]) opts.suite = argv[++i];
     else if (a === '--grids' && argv[i + 1]) opts.grids = argv[++i];
+    else if (a === '--format' && argv[i + 1]) opts.format = argv[++i];
+    else if (a === '--no-prune') opts.noPrune = true;
     else if (a === '--out' && argv[i + 1]) opts.out = argv[++i];
     else if (a === '--url' && argv[i + 1]) opts.url = argv[++i];
     else if (a === '--from' && argv[i + 1]) opts.from = Math.max(1, Number(argv[++i]) || 1);
     else if (a === '--to' && argv[i + 1]) opts.to = Math.max(1, Number(argv[++i]) || 99);
   }
-  const ver = detectSwVersion();
+  const ver = detectSwVersion(ROOT);
   if (!opts.out) opts.out = path.join('docs', 'logs', 'evidence', ver);
   const gridList = opts.grids === 'all' ? ['2x2', '3x3', '5x6'] : opts.grids.split(',').map((s) => s.trim()).filter(Boolean);
   return { ...opts, gridList, version: ver };
@@ -92,13 +86,15 @@ function sampleIndices(total, target) {
 /**
  * Compositor Canvas2D in-memory suportando 2x2 (1920x1080), 3x3 (1920x1170) e 5x6 (2000x1560).
  */
-async function composeContactSheet(compPage, frames, { cols, rows, title, expectMotion = true }) {
+async function composeContactSheet(compPage, frames, { cols, rows, title, expectMotion = true, format = 'png' }) {
   const b64Frames = frames.map((f) => ({
     b64: f.buffer.toString('base64'),
     mime: f.mime || 'image/jpeg',
     label: f.label
   }));
-  const res = await compPage.evaluate(async ({ items, cols, rows, title, expectMotion }) => {
+  const mime = format === 'webp' ? 'image/webp' : format === 'jpeg' ? 'image/jpeg' : 'image/png';
+  const quality = format === 'png' ? undefined : 0.88;
+  const res = await compPage.evaluate(async ({ items, cols, rows, title, expectMotion, mime, quality }) => {
     const isDense = cols === 5;
     const tileW = isDense ? 386 : (cols === 3 ? 620 : 940);
     const tileH = isDense ? 224 : (cols === 3 ? 356 : 496);
@@ -189,11 +185,12 @@ async function composeContactSheet(compPage, frames, { cols, rows, title, expect
       ctx.strokeRect(x, y, tileW, headH + tileH);
     }
 
-    const dataUrl = canvas.toDataURL('image/png');
+    const dataUrl = quality === undefined ? canvas.toDataURL(mime) : canvas.toDataURL(mime, quality);
     return { b64: dataUrl.split(',')[1], metrics };
-  }, { items: b64Frames, cols, rows, title, expectMotion });
+  }, { items: b64Frames, cols, rows, title, expectMotion, mime, quality });
 
-  return { pngBuffer: Buffer.from(res.b64, 'base64'), metrics: res.metrics };
+  const ext = format === 'jpeg' ? 'jpg' : format;
+  return { buffer: Buffer.from(res.b64, 'base64'), ext, metrics: res.metrics };
 }
 
 async function waitRaf(page, n = 2) {
@@ -381,11 +378,12 @@ async function main() {
           ? keyIdx4
           : sampleIndices(allFrames.length, sp.count);
         const sub = idxs.map((k) => allFrames[Math.min(allFrames.length - 1, Math.max(0, k))]);
-        const fname = `${id}_${gKey}.png`;
-        const { pngBuffer, metrics } = await composeContactSheet(compPage, sub, {
-          cols: sp.cols, rows: sp.rows, title: `${title} [${gKey}]`, expectMotion: gKey === '2x2' ? false : expectMotion
+        const fmt = opts.format === 'auto' ? (gKey === '2x2' ? 'png' : 'webp') : opts.format;
+        const { buffer, ext, metrics } = await composeContactSheet(compPage, sub, {
+          cols: sp.cols, rows: sp.rows, title: `${title} [${gKey}]`, expectMotion: gKey === '2x2' ? false : expectMotion, format: fmt
         });
-        fs.writeFileSync(path.join(outDir, fname), pngBuffer);
+        const fname = `${id}_${gKey}.${ext}`;
+        fs.writeFileSync(path.join(outDir, fname), buffer);
         files[gKey] = fname;
         if (gKey === '5x6' || !primaryMetrics) primaryMetrics = metrics;
       }
@@ -874,15 +872,23 @@ async function main() {
       await emitModule('20_atlas_and_labs_2d', frames, { title: '20 Atlas TOC/Animacoes 2D + Labs 2D SVG', scope: 'body', tags: ['atlas', 'labs', '2d'], expectMotion: false, keyIdx4: [0, 2, 7, 22] });
     }
 
-    // Mesclar manifest.json existente se --from/--to parcial
+    // Mesclar manifest.json existente sempre que execucao for parcial (modulos, suite ou grades)
     const manifestPath = path.join(outDir, 'manifest.json');
+    const isFullRun = opts.suite === 'all' && opts.from <= 1 && opts.to >= TOTAL_MODULES && opts.gridList.length === 3;
     let merged = modules;
-    if ((opts.from > 1 || opts.to < 20 || opts.suite !== 'all') && fs.existsSync(manifestPath)) {
+    let mergedGrids = [...opts.gridList];
+    if (!isFullRun && fs.existsSync(manifestPath)) {
       try {
         const prev = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
         const byId = new Map((prev.modules || []).map((m) => [m.id, m]));
-        for (const m of modules) byId.set(m.id, m);
+        for (const m of modules) {
+          const prevMod = byId.get(m.id);
+          byId.set(m.id, prevMod ? { ...prevMod, ...m, files: { ...(prevMod.files || {}), ...(m.files || {}) } } : m);
+        }
         merged = [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
+        const gridOrder = ['2x2', '3x3', '5x6'];
+        const gridSet = new Set([...(prev.grids || []), ...opts.gridList]);
+        mergedGrids = gridOrder.filter((g) => gridSet.has(g));
       } catch {}
     }
 
@@ -896,7 +902,7 @@ async function main() {
       version: opts.version,
       generatedAt: new Date().toISOString(),
       suite: opts.suite,
-      grids: opts.gridList,
+      grids: mergedGrids,
       outDir: path.relative(ROOT, outDir).replace(/\\/g, '/'),
       summary: {
         modules: merged.length,
@@ -915,6 +921,12 @@ async function main() {
     };
 
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+    if (!opts.noPrune) {
+      const pruned = pruneEvidence(ROOT, { keep: 2 });
+      if (pruned.removed.length) {
+        console.log(`[qa:visual] Retencao local: removidas versoes antigas ${pruned.removed.join(', ')}`);
+      }
+    }
     console.log(`\n[qa:visual] Concluido: ${manifest.summary.modules} modulos (${manifest.summary.totalSheets} folhas / ${manifest.summary.totalCapturedFrames} quadros) -> ${manifest.outDir}/manifest.json`);
     console.log(`[qa:visual] Resumo: runtimeErr=${runtimeErrors.length} | httpErr=${httpErrors.length} | svgNaN=${totalSvgNaN} | hudClip=${totalHudClipped} | blank=${totalBlank} | frozen=${totalFrozen}`);
 

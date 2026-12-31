@@ -6,8 +6,11 @@
 
 - **Versao `sw.js`:** `v<N>` | **Data:** `YYYY-MM-DD`
 - **Categorias:** `<feat | fix | ui | backend | perf | i18n | security | refactor | test | chore | docs>`
+- **Modulos/Tags:** `<tag1, tag2>`
 - **Commits:** `<hash1>`, `<hash2>`
-- **Portoes:** `build:fast` OK | `check` OK | `test:unit` N/N OK | `i18n:audit` OK | Playwright OK
+- **Portoes:** `build:fast` OK | `verify:quiet` OK | `i18n:audit` OK | Playwright OK
+
+> Dica: rode `npm run logs:sync` (ou `npm run logs:sync -- --init` para criar o rascunho) para preencher commits, prints Playwright e matriz QA Visual diretamente dos manifestos sem erro de transcricao.
 
 ## 2. Alteracoes e Decisoes Tecnicas
 

@@ -6,17 +6,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { detectSwVersion, pruneEvidence } from './lib/context_utils.mjs';
 
 const ROOT = process.cwd();
 
-function detectSwVersion() {
-  try {
-    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    const m = sw.match(/protein-synthesis-beta-(v\d+)/);
-    return m ? m[1] : 'v192';
-  } catch {
-    return 'v192';
-  }
+function escapeRegExp(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function slugify(str) {
@@ -29,7 +24,7 @@ function slugify(str) {
 
 export default class PlaywrightEvidenceReporter {
   constructor() {
-    this.version = detectSwVersion();
+    this.version = detectSwVersion(ROOT);
     this.outDir = path.join(ROOT, 'docs', 'logs', 'evidence', this.version, 'playwright');
     this.entries = [];
   }
@@ -45,15 +40,24 @@ export default class PlaywrightEvidenceReporter {
     const saved = [];
 
     const attachments = result.attachments || [];
+    const projDir = path.join(this.outDir, project);
+    const prefix = `${specFile}__${testSlug}`;
+    if (fs.existsSync(projDir)) {
+      const orphanRe = new RegExp(`^${escapeRegExp(prefix)}(_\\d+)?\\.(png|jpg|webp)$`);
+      for (const f of fs.readdirSync(projDir)) {
+        if (orphanRe.test(f)) {
+          try { fs.rmSync(path.join(projDir, f), { force: true }); } catch {}
+        }
+      }
+    }
     let imgIdx = 0;
     for (const att of attachments) {
       if (!att.contentType || !att.contentType.startsWith('image/')) continue;
       imgIdx++;
-      const ext = att.contentType.includes('jpeg') ? '.jpg' : '.png';
+      const ext = att.contentType.includes('jpeg') ? '.jpg' : att.contentType.includes('webp') ? '.webp' : '.png';
       const suffix = imgIdx > 1 ? `_${imgIdx}` : '';
-      const projDir = path.join(this.outDir, project);
       fs.mkdirSync(projDir, { recursive: true });
-      const fileName = `${specFile}__${testSlug}${suffix}${ext}`;
+      const fileName = `${prefix}${suffix}${ext}`;
       const destPath = path.join(projDir, fileName);
       try {
         if (att.path && fs.existsSync(att.path)) {
@@ -84,7 +88,7 @@ export default class PlaywrightEvidenceReporter {
     const manifestPath = path.join(this.outDir, 'run_manifest.json');
     const byId = new Map();
 
-    if (fs.existsSync(manifestPath)) {
+    if (process.env.PW_EVIDENCE_RESET !== '1' && fs.existsSync(manifestPath)) {
       try {
         const prev = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
         for (const t of prev.tests || []) byId.set(t.id, t);
@@ -110,5 +114,6 @@ export default class PlaywrightEvidenceReporter {
       tests
     };
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+    try { pruneEvidence(ROOT, { keep: 2 }); } catch {}
   }
 }
